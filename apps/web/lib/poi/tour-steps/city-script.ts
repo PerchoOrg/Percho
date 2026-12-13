@@ -430,8 +430,12 @@ export function cityViews(
   blanked: ReadonlySet<string> = new Set(),
 ): PoolPhoto[] {
   const city = cityName.replace(/[^A-Za-z0-9 ]/g, '.');
+  // The city as the picture's subject — "Aerial view of Hoschton city center",
+  // "…over downtown Canton" — not where something else is: Flowery Branch's
+  // first board opened on "…the Sterling on the Lake residential community
+  // in Flowery Branch, GA" (phase1022.1).
   const names = new RegExp(
-    `\\b(${city}|downtown|city cent(er|re)|town cent(er|re)|main street|skyline)\\b`,
+    `\\b(of|over|above|across) (the )?((city of|downtown|historic) )*${city}(?=$|[,.]|['’]s| (city|town) cent| downtown| skyline| showing| with| featuring| from| at | and )|\\b(downtown|city cent(er|re)|town cent(er|re)|main street|skyline)\\b`,
     'i',
   );
   return places
@@ -442,7 +446,7 @@ export function cityViews(
           (p) =>
             isWideView(p.description) &&
             !blanked.has(p.id) &&
-            (place.general || names.test(p.description)),
+            (place.general || (names.test(p.description) && !showsHomes(p.description))),
         )
         .map((p) => ({ p, general: place.general })),
     )
@@ -978,7 +982,7 @@ export function schoolsRule(places: readonly ScriptPlace[]): string {
     .map((p) => `${p.name}${about(p) ? ` (${about(p)})` : ''}`)
     .join('; ')}.${
     single
-      ? ' A school with 1 photo never has a line to itself: it shares a line with another school, each named over its own photo, so no photo is held a whole line.'
+      ? ` A school with 1 photo shares its line with another school, each named over its own photo, wherever the photos allow — and Schools STILL has its 2 lines (a one-line Schools section cannot be cut: Flowery Branch's first plan was refused for it). With fewer than 4 school photos, a Schools line may stand on one photo: keep that line to ${LINE_WORDS - 6} words so the photo is not held long.`
       : ''
   }${
     missing.length
