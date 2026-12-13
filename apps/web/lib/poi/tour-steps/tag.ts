@@ -70,6 +70,21 @@ export async function runTag(sb: TourDb, run: RunRow) {
       .is('tagged_at', null)) as { data: Array<{ id: string }> | null };
     untagged.push(...(data ?? []).map((r) => r.id));
   }
+  // Tagged before words were asked for, and described with words on it: asked
+  // again, so the enhance job can take them out (`needsWordsAsked`).
+  const { needsWordsAsked } = await import('@/lib/poi/overlay-text');
+  const askAgain = new Set<string>();
+  for (let i = 0; i < poiIds.length; i += 100) {
+    const { data } = (await sb
+      .from('poi_photos')
+      .select('id, ai_tags')
+      .in('poi_id', poiIds.slice(i, i + 100))
+      .neq('status', 'rejected')
+      .not('tagged_at', 'is', null)
+      .is('ai_tags->text', null)) as { data: Array<{ id: string; ai_tags: unknown }> | null };
+    for (const r of data ?? []) if (needsWordsAsked(r.ai_tags)) askAgain.add(r.id);
+  }
+  untagged.push(...askAgain);
 
   const { tagPoiPhoto } = await import('@/lib/poi/vision-tagger');
   const startedAt = Date.now();
@@ -81,7 +96,7 @@ export async function runTag(sb: TourDb, run: RunRow) {
   await mapLimit(untagged, 8, async (id) => {
     if (Date.now() - startedAt > TAG_BUDGET_MS) return;
     attempted += 1;
-    const r = await tagPoiPhoto(id);
+    const r = await tagPoiPhoto(id, { again: askAgain.has(id) });
     if (r.ok) tagged += 1;
     else if (r.error) errors[id] = r.error;
   });

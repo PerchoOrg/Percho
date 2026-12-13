@@ -306,8 +306,11 @@ export const NOT_OWN_PLACE_DROP_REASON =
  * residential …" and "Public plaza area within a mixed-use development" played
  * as IveyBrooke's own (phase825) — the first reads as residential too.
  */
+// …and a shop's goods: "Row of zero-turn lawn mowers displayed for sale
+// outside a retail store at night" was Hamilton Mill's Green Space on Google
+// (owner on the batch-1 board, phase1031: 「不要第7」).
 const RETAIL_OWN =
-  /^(an? |the )?(exterior |front )?(storefronts?|shopfronts?)\b|\bmixed-use (development|retail|center|centre|district)\b/i;
+  /^(an? |the )?(exterior |front )?(storefronts?|shopfronts?)\b|\bmixed-use (development|retail|center|centre|district)\b|\b(displayed |offered )?for sale (outside|in front of|at) (a|an|the) [\w ]{0,20}(store|shop|dealer\w*)\b|\b(outside|in front of) (a|an|the) (retail |hardware |home improvement )?(store|shop|dealership)\b/i;
 export function isNotOwnPlace(tags: { primary_category?: string; description?: string }) {
   const description = (tags.description ?? '').trim();
   return (
@@ -548,6 +551,42 @@ export function isSignOfPlace(description: string | undefined): boolean {
   return SIGN_START.test((description ?? '').trim());
 }
 export const SIGN_DROP_REASON = 'a sign — not the place it stands at';
+
+/**
+ * Around the community, a close-up of a thing is not the place either, and nor
+ * is a place seen through a net or a fence (phase1031, owner on the batch-1
+ * board: Eagle Watch 「不要11 15」 — "A close-up of a tabletop covered in a
+ * collage of vintage cassette album art" for The Blue Ghost Arcade, and
+ * "Panoramic view of a baseball field at Etowah High School seen through
+ * protective netting"). PURE.
+ */
+const CLOSE_UP_START = /^\W*(an? |the )?(extreme )?(close-?up|detail(ed)? (shot|view)|macro)\b/i;
+const THROUGH_A_NET =
+  /\b(seen |viewed |shot |taken )?through (the |a |an )?([\w-]+ ){0,2}(netting|nets?|fence|fencing|chain-link|chainlink)\b/i;
+export const CLOSE_UP_DROP_REASON = 'a close-up of a thing — not the place';
+export const THROUGH_A_NET_DROP_REASON = 'seen through a net or a fence — the place half hidden';
+
+/** Why a photo of a place AROUND the community does not show it, or null. PURE. */
+export function aroundNotThePlace(description: string | undefined): string | null {
+  const d = (description ?? '').trim();
+  if (isSignOfPlace(d)) return SIGN_DROP_REASON;
+  if (CLOSE_UP_START.test(d)) return CLOSE_UP_DROP_REASON;
+  if (THROUGH_A_NET.test(d)) return THROUGH_A_NET_DROP_REASON;
+  return null;
+}
+
+/**
+ * Words the enhance job found but could not take out (phase1031): Cherokee
+ * Bluff High's aerial carries a graphic over 23% of the frame, `untext.py`
+ * skips anything that large, and the photo stayed in Village at Deaton
+ * Creek's plan after the owner's 「12 去文字」. A photo still carrying its
+ * words is not shown. PURE.
+ */
+export function wordsLeftOn(meta: unknown): boolean {
+  const removed = (meta as { text_removed?: { skipped?: unknown } } | null)?.text_removed;
+  return typeof removed?.skipped === 'string' && removed.skipped.length > 0;
+}
+export const WORDS_LEFT_DROP_REASON = 'words on the photo too large to take out';
 
 export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
@@ -957,6 +996,10 @@ export async function computeFinalShots(
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: PEOPLE_DROP_REASON });
       continue;
     }
+    if (!(p.reviewed_by && p.status === 'approved') && wordsLeftOn(p.enhanced_meta)) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: WORDS_LEFT_DROP_REASON });
+      continue;
+    }
     // Measure the file the render will actually read. The worker reads the
     // enhanced file once an admin approves it (approved_enhanced_path in
     // scripts/render-worker/worker.py), and Real-ESRGAN x2 doubles both
@@ -1014,13 +1057,12 @@ export async function computeFinalShots(
       // and a fairway, and its Google place — the stone clubhouse — got none
       // (phase366.12). Ranked together, the best of them win.
       key = `amenities${GROUP_SEP}${amenity}`;
-    } else if (
-      !(p.reviewed_by && p.status === 'approved') &&
-      p.source !== 'agent_upload' &&
-      isSignOfPlace(tags.description)
-    ) {
-      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: SIGN_DROP_REASON });
-      continue;
+    } else if (!(p.reviewed_by && p.status === 'approved') && p.source !== 'agent_upload') {
+      const reason = aroundNotThePlace(tags.description);
+      if (reason) {
+        dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason });
+        continue;
+      }
     }
     const arr = byPoi.get(key) ?? [];
     arr.push(p);

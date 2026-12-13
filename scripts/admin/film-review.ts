@@ -603,7 +603,14 @@ async function communityBoardPage(name: string, slugs: string[]) {
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    const planned = ((run?.step_results as { photos?: Plan } | null)?.photos ?? {}) as Plan;
+    const results = (run?.step_results ?? {}) as {
+      photos?: Plan;
+      board?: { photo_ids?: string[] };
+    };
+    const planned = (results.photos ?? {}) as Plan;
+    // What the owner saw on the last board (phase1031): a re-plan re-ranks the
+    // surroundings, so the shots it brought in are marked 新.
+    const seen = results.board?.photo_ids ? new Set(results.board.photo_ids) : null;
     const shots = [...(planned.shots ?? [])];
     if (shots.length === 0) throw new Error(`${slug}: its newest run has no plan`);
     const rows = new Map<string, { path: string; source: string; flag: string }>();
@@ -638,14 +645,34 @@ async function communityBoardPage(name: string, slugs: string[]) {
             ? '商业'
             : '周边';
       const line = s.vo_line ? `<div class="vo">${esc(s.vo_line)}</div>` : '';
-      return `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(r?.path ?? '')}"><figcaption><b>${i + 1}</b> · ${esc(s.label ?? s.poi_name ?? '')} · <span class="tag">${kind}</span>${esc(s.label_distance ?? '')} · ${esc(r?.source ?? '找不到照片')}${s.engine === 'seedance' ? ' · <span class="un">AI 动效</span>' : ''} · ${s.photo_id.slice(0, 8)} ${r?.flag ?? ''}${line}</figcaption></figure>`;
+      const fresh = seen && !seen.has(s.photo_id) ? '<span class="no">新</span> ' : '';
+      return `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(r?.path ?? '')}"><figcaption>${fresh}<b>${i + 1}</b> · ${esc(s.label ?? s.poi_name ?? '')} · <span class="tag">${kind}</span>${esc(s.label_distance ?? '')} · ${esc(r?.source ?? '找不到照片')}${s.engine === 'seedance' ? ' · <span class="un">AI 动效</span>' : ''} · ${s.photo_id.slice(0, 8)} ${r?.flag ?? ''}${line}</figcaption></figure>`;
     });
     const notes = (planned.plan?.warnings ?? []).map(
       (w) => `<li>${esc(w.code)}${w.detail ? ` — ${esc(w.detail)}` : ''}</li>`,
     );
+    const gone = seen ? [...seen].filter((id) => !shots.some((s) => s.photo_id === id)).length : 0;
+    const changes = seen
+      ? ` · 和上次看的比：新 ${shots.filter((s) => !seen.has(s.photo_id)).length} 张，去掉 ${gone} 张`
+      : '';
+    if (run) {
+      await sb
+        .from('community_tour_runs')
+        .update({
+          step_results: {
+            ...results,
+            board: {
+              photo_ids: shots.map((s) => s.photo_id),
+              page: name,
+              at: new Date().toISOString(),
+            },
+          },
+        })
+        .eq('id', run.id);
+    }
     nav.push(`<a href="#${slug}">${esc(place.name)}</a>`);
     sections.push(
-      `<h2 id="${slug}">${esc(place.name)} · ${esc(place.city ?? '')}</h2><p class="sub">${shots.length} 个镜头（社区内 ${own}）· 画面约 ${seconds} 秒 · <code>${slug}</code></p><div class="grid">${figures.join('')}</div>${notes.length ? `<details><summary>管线自己记下的 ${notes.length} 条备注</summary><ul class="shots">${notes.join('')}</ul></details>` : ''}`,
+      `<h2 id="${slug}">${esc(place.name)} · ${esc(place.city ?? '')}</h2><p class="sub">${shots.length} 个镜头（社区内 ${own}）${changes}· 画面约 ${seconds} 秒 · <code>${slug}</code></p><div class="grid">${figures.join('')}</div>${notes.length ? `<details><summary>管线自己记下的 ${notes.length} 条备注</summary><ul class="shots">${notes.join('')}</ul></details>` : ''}`,
     );
     console.log(`${slug}: ${shots.length} shots, ${own} in the community, ~${seconds} s`);
   }
