@@ -34,7 +34,7 @@ def stale_queue_entries():
 
 def test_clip_tables_are_restricted_to_local_engines():
     block = stale_queue_entries()
-    for table in ("listing_photo_clips", "photo_clips"):
+    for table in ("photo_clips",):
         entry = block[block.index(f'"{table}"'):]
         entry = entry[: entry.index("),")]
         assert "engine.eq.depthflow" in entry, f"{table} must filter to local engines"
@@ -45,18 +45,16 @@ def test_seedance_is_never_reclaimed():
     assert "engine.eq.seedance" not in stale_queue_entries()
 
 
-def test_both_clip_tables_are_covered():
-    # The home tour's table was the one that stranded a clip; the community's
-    # has the identical mechanics and the identical gap.
-    block = stale_queue_entries()
-    assert '"listing_photo_clips"' in block
-    assert '"photo_clips"' in block
+def test_the_clip_table_is_covered():
+    # The home tour's table was the one that stranded a clip (and left with
+    # that pipeline, phase1027); the community's has the identical mechanics.
+    assert '"photo_clips"' in stale_queue_entries()
 
 
 def test_both_assembly_tables_are_covered():
     block = stale_queue_entries()
-    assert '"listing_tour_assemblies"' in block
     assert '"tour_assemblies"' in block
+    assert '"city_tour_assemblies"' in block
 
 
 def test_generated_videos_is_excluded():

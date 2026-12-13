@@ -169,7 +169,7 @@ job.
 
 | Folder | Responsibility |
 |---|---|
-| `render-worker/` | The main worker. Polls job tables on the Mac mini, renders Ken Burns / DepthFlow clips, assembles tours, muxes BGM, uploads to storage. Python + ffmpeg. |
+| `render-worker/` | The main worker. Polls job tables on the Mac mini — film assemblies (`tour_assemblies`, `city_tour_assemblies`), per-photo clips (`photo_clips`: Ken Burns / DepthFlow / footage), outpainting and enhancement — muxes narration and BGM, uploads to Cloudflare Stream. Python + ffmpeg. The three retired queues (listing walkthrough, home tour, bucket video) left `worker.py` in phase1027; restart the workers after any merge that touches this folder. `pnpm test:py` runs its tests. |
 | `seedance-worker/` | Owns `ai_tour_videos`: submits to OpenRouter, polls, stores the result. |
 | `ken-burns/` | The Ken Burns renderer itself, callable standalone. |
 | `caption-render/` | Burns captions into frames. |
