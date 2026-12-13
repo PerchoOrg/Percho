@@ -26,6 +26,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 07:41 UTC — phase1037: four feed cards at /demos
+
+Compare the same St Ives and Laurel Springs films in four layouts. Phones
+switch by tabs or horizontal swipes, keeping playback position. Vertical
+swipes change communities. Desktop shows all four together. B opens details
+from its sheet, D expands the film. Reuses the prior demo's supporting
+screens and media. The earlier /demos/life-v1/index.html remains accessible.
+All figures and listings are examples. No native app changes.
+
 ## 2026-12-13 07:26 UTC — phase1022.11: wave 2 on /review; Gemini's credit ran out mid-render — a silent cut now fails; Mableton's census as a CDP
 
 **Objective**: owner: 「为啥admin review 里没看到？」, then 「Loganville Stopped: "error": {」, then 「充值好了」.

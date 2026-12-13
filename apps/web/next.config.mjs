@@ -30,7 +30,7 @@ const nextConfig = {
   async redirects() {
     const to = (destination) => (source) => ({ source, destination, permanent: false });
     return [
-      { source: '/demos', destination: '/demos/life-v1/index.html', permanent: false },
+      { source: '/demos', destination: '/demos/cards-v1/index.html', permanent: false },
       ...[
         '/browse',
         '/browse/:path*',

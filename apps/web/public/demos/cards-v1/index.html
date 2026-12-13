@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Percho · 四种社区卡片</title>
+<link rel="icon" href="../../site/icon.png">
+<style>
+@font-face{font-family:DM;src:url(../feed-header-v4/DMSerifDisplay-Regular.ttf)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eaf0ec;color:#112f24;font:14px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif}
+button,a{color:inherit;font:inherit;cursor:pointer;background:none;border:none;padding:0;text-decoration:none}
+header,main,footer{width:min(96vw,1660px,calc((100dvh - 169px)*2.02));margin:auto}
+header,header div,footer,.caption,nav,nav div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{height:82px}
+.brand{font:32px DM,Georgia;letter-spacing:-1px}
+.brand img{width:36px;border-radius:11px}
+header button,header a{border-radius:30px;padding:10px 16px;background:#ffffffbd}
+header button:hover,header a:hover{background:white}
+main{display:grid;grid-template-columns:repeat(4,23.45%);justify-content:space-between}
+section{min-width:0}
+.caption{justify-content:flex-start;padding-bottom:14px;font-size:16px;font-weight:600;gap:10px}
+.caption b{background:#174c39;color:white;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:italic 18px Georgia}
+.phone{position:relative;isolation:isolate;overflow:hidden;background:white;aspect-ratio:390/820;border-radius:8% / 3.8%;box-shadow:0 12px 32px -16px #11291e55,0 0 0 1px #12261513}
+.page{position:absolute;inset:0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.page::-webkit-scrollbar{display:none}
+.film{touch-action:none;overflow:hidden}
+svg{width:100%;display:block;position:relative;user-select:none;-webkit-user-select:none}
+[role=button]{cursor:pointer}
+[role=button]:active{opacity:.7}
+video{position:absolute;object-fit:cover;pointer-events:none;background:#162d29}
+.dock{position:absolute;bottom:0;background:white}
+footer{font-size:13px;color:#4c6258;padding-top:19px}
+nav{display:none}
+dialog{color:#112f24;padding:24px;border:none;border-radius:22px;width:min(92vw,450px);line-height:1.65}
+dialog::backdrop{background:#11261dbc}
+dialog h2{margin:0 0 14px}
+dialog button{float:right;font-size:22px;width:36px}
+dialog a{text-decoration:underline;margin-right:14px}
+dialog small{display:block;color:#59655d;margin:16px 0}
+@media(prefers-reduced-motion:no-preference){
+video{transition:width .36s ease,height .36s ease,left .36s ease,top .36s ease,border-radius .36s ease}
+.film svg{animation:fade .3s ease-out}
+.page:not(.film){animation:lift .3s ease-out}
+@keyframes lift{from{opacity:.3;transform:translateY(38px)}}
+@keyframes fade{from{opacity:.45}}
+}
+@media(min-width:901px) and (max-height:730px){main,header,footer{width:min(96vw,1190px)}}
+@media(max-width:900px){
+header,footer,.caption{display:none}
+body{overscroll-behavior:none}
+nav{display:flex;height:52px;padding:6px;gap:4px;background:#eaf0ec}
+nav div{flex:1;gap:2px}
+nav button{flex:1;border-radius:24px;font-size:clamp(12px,3.4vw,15px);font-weight:500;height:40px}
+nav button[aria-pressed=true]{background:#0e4534;color:white}
+nav button:last-child.info{flex:0 0 40px;font-size:12px;color:#486055}
+nav,main{width:min(100vw,480px,calc((100dvh - 52px)*.72));margin:auto}
+main{display:block}
+.phone{aspect-ratio:auto;height:calc(100dvh - 52px);border-radius:0;box-shadow:none}
+}
+</style>
+<header><div class="brand"><img src="../../site/icon.png" alt="">Percho</div><div>
+<button id="next"></button><a href="../life-v1/index.html" id="prior"></a><button id="language"></button><button class="info"></button></div></header>
+<nav><div></div><button class="info" aria-label="说明">示例 ⓘ</button></nav>
+<main></main>
+<footer><span></span><span></span></footer>
+<dialog><button aria-label="关闭" onclick="this.parentElement.close()">×</button><div></div></dialog>
+<script src="../life-v1/screens.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</html>
