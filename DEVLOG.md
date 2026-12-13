@@ -26,6 +26,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:41 UTC — phase1028: cleanup stage D, part 3 — the phone: the unrendered ListingFace removed; the feed's home path kept
+
+**Objective**: the phone's share of stage D. The review found ≈2,650 lines the release bundle cannot reach behind `LISTINGS_IN_APP = false` (house cards, the 29 house questions, `TradeoffFace`, `OptionsFace`, `STAGE_MIX`).
+**Decision — most of it stays**: the owner's answer was 「主feed里暂时不放房源 可以放取舍题」. "暂时" is not "never": the home-dealing path is switched off, not abandoned, and trade-off questions may come back to the feed. Deleting it would be deleting a feature he has paused. Removed only what no switch would bring back.
+**Actions**:
+- `components/cards/ListingFace.tsx` (489 lines) removed: nothing has rendered it since the home card became `HomePhotoFace` (`<ListingFace` appeared nowhere). Three faces and the feed imported three string ids from it — now `components/cards/tap-targets.ts`.
+- `theme/listing-layout.test.ts`: the assertions that read ListingFace's source removed (two whole cases and ten lines); what it pins about `AreaFace`, `CommunityFace`, `CardCorner` and the feed's tap routing is unchanged.
+- `lib/listings-in-app.ts`: the header said "whether this build shows home listings at all" and "no listing row reaches the phone". Neither has been true since phase562. It now says what `false` switches: homes in the main feed, and `listings=0` on the feed's requests.
+**Not done**: theme tokens that look unreferenced (a name scan flags 20 of `questionCard`'s 22 keys, which are plainly in use through an alias — the scan cannot be trusted here); `signals.scope` writers with no caller (`skipLayer`, `setScope`, `removeDim`) — the field is persisted on phones and synced to `buyer_tastes`.
+**Ships**: nothing changes on screen. No OTA asked for by this phase; the You tab's FMLS line from phase1024 is still waiting for one.
+**Verification**: `pnpm check` green (mobile 1,419 tests).
+
 ## 2026-12-13 03:38 UTC — phase1027: cleanup stage D, part 2 — the render worker drains only live queues (worker.py 4,932 → 2,686 lines)
 
 **Objective**: take the three retired pipelines out of `scripts/render-worker/worker.py`, where they were 42% of the file and the first queues every worker polled on every pass.
