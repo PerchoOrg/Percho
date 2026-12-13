@@ -26,6 +26,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 22:29 UTC — phase1040: demo — subtitles in digits, even lines, a face of their own
+
+**Objective**: owner on the city and community cards' subtitles: 「数字应该用阿拉伯数字 / 长短总不一致 一行要尽量占满 / 字体和大小其他地方一样 感觉辨识度不高？ 你觉得呢 看看别人怎么做的 给我设计」.
+**Found**: (1) the script spells figures out for the voice ("four hundred eight thousand dollars") and the cues copy it. (2) `captions.split_line` (phase997) cut at 32 characters greedily — a sentence's tail fell to a line of its own ("employed", "stadium", "of nearly") — and characters are not width: over 13 films' scripts (the recut review pages' lines, 481 subtitle lines), 23% of lines are under 60% of the card's 246 pt, 7% under 45%, and 46 run over it and are shrunk by the phone (`minimumFontScale` 0.8), so the size changes too. (3) The words are 16 pt semibold white, the same as the place label and the buttons.
+**Actions**:
+- `scripts/render-worker/captions.py` rewritten on the branch (not merged): figures in digits for display ($408,000, 44%, 2,300, the 1960s, 19th-century, $62 million; a lone "one", "half", first–ninth stay words; a second figure right after another stays a word); a sentence, semicolon or colon starts a line; inside one, the fewest lines that fit, then as even as the words allow (a small DP over break points: squared distance from the even width, a cost for ending on a small word or a figure or inside a name, a small saving at a comma); width measured in the subtitle face (SF Pro Heavy advance table, measured in Chrome on this Mac) against 246 pt at 18 pt, so no line is over; a comma between two figures is kept ("48 minutes, 72 at rush hour"); "U.S." keeps its dots; each line's time is its share of the SPOKEN letters, so "$408,000" stays as long as it takes to say. Tests rewritten (19). Same 13 scripts: 529 lines, 9% under 60%, none under 45%, none over.
+- Demo `apps/web/public/demos/film-subtitles-v9/index.html`: why, what others do (Netflix, YouTube/Instagram, TikTok/Reels/CapCut, Apple TV+/NYT), the new cut, then five phones playing the same city film in step (Buford, Peachtree Corners, Suwanee; live Stream + the live cues re-cut along their spoken lines): now / A 18 pt Heavy + shadow / B 17 pt on a dark plate / C 19 pt New York serif / D A with the spoken word lit; and a now-vs-new line-cut comparison with each line's real width.
+**Decisions**: my pick A — the card's bottom gradient already darkens the words' place, so no plate; size and weight set it apart from the labels. B hides footage; C's thin strokes blur on moving video at this size; D's word timing is estimated by letters and would visibly drift.
+**Not done**: nothing on the phone or in the worker yet; no film re-cut. The width table is for A; B or C need their own (`/tmp` measurements, one line each).
+**Next steps**: his letter → width table for that face, `TourHero` + `CommunityFace` subtitle style, `backfill_film_cues.py --playing --apply` (no re-voicing, no render), restart the render workers, OTA on his word.
+
 ## 2026-12-13 22:20 UTC — phase1039: /review on a phone — the five queues as count tiles, one queue at a time
 
 **Objective**: owner, phone screenshot of `/review`: 「admin review界面在手机上看不出几个queues 再增加一下易用程度 尽量简单明了让人一看就会」. On a phone the five columns stacked, so To review's 71 cards hid Fixing / Rendering / To watch / On show below them; the pill said "70 waiting" while the column said 71 (the pill left out a board another reviewer held).
