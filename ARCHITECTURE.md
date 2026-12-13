@@ -58,8 +58,8 @@ convention, and the fonts in it are build output of `scripts/icon-fonts/`);
 to `brand/` in phase54 left exactly one folder called `assets`, so the name now
 means one thing.
 
-Root files: `CLAUDE.md` (rules for agents), `DEVLOG.md` (current month;
-older months in `docs/devlog/`), `RELEASE.md` (non-technical changelog),
+Root files: `CLAUDE.md` (rules for agents), `DEVLOG.md` (current week;
+older weeks and months in `docs/devlog/`), `RELEASE.md` (non-technical changelog),
 `biome.base.json` (lint rules both apps extend).
 
 ---
@@ -105,7 +105,7 @@ No React in here. If it renders, it belongs in `app/`.
 | `fmls-stats/` | The FMLS market file `/admin/fmls` reads, and nothing buyer-facing. `cube.ts` is its shape and arithmetic: closed sales and active listings counted by month × city × home type × new/resale × price bin, packed as columns, summed in the browser by `sliceCube`; a median is read off the price histogram, since a median cannot be summed. `build.ts` turns feed rows into that file and holds the judgement — what one community is (`normalizeSubdivision`, the cross-county merge), what counts as new construction, which Percho community a feed name is. The feed is paged by `scripts/admin/build-fmls-stats.ts`; the file lives in the private `fmls-stats` bucket and its shape is checked on load by `lib/zod/fmls-stats.ts`. Counts and sums only — listing rows never leave the Mac that builds it. `targets.ts` picks a phase's film targets from the same ranking — the top cities by what their communities sell, and each community in them that sells ten homes a year and is one place (a city's own name, a non-name, or a plain name scattered over a county is left out); `scripts/admin/build-film-targets.ts` writes them to `film_targets`, shown on the page's Phase 1 targets tab. |
 | `zod/` | Request and payload schemas. Every API route validates through here — TypeScript types are not runtime checks (CLAUDE.md §4). |
 | `auth/` | Who is asking: `requireAdmin`, and `after-sign-in.ts` — where a sign-in on the site ends (an admin in the console, everyone else on `/welcome`). |
-| `geo/` | Geometry — `distance.ts` (the one haversine, miles and meters, plus bounding boxes), point-in-polygon, and `find-community.ts`, which asks the `match_community` RPC rather than computing anything itself. |
+| `geo/` | Geometry — `distance.ts` (the one haversine, miles and meters, plus bounding boxes), point-in-polygon. |
 | `bgm/` | Background-music library: catalogue, storage paths, vibe state. |
 | `cloudflare/` | Cloudflare Stream URLs and thumbnails. |
 | `billing/` | Community Partner billing (phase341): an agent pays monthly through Stripe for one of a community's two partner seats. `stripe.ts` is Stripe over plain fetch plus webhook signature checks (no SDK); `partnership.ts` is the rules without I/O — seat count, hold times, and the one row update each Stripe event implies. Routes: `api/billing/checkout`, `api/billing/portal` (both 404 unless `BILLING_ENABLED=true`) and `api/webhooks/stripe`, the only writer of a partnership's status. Seats are held in SQL by `claim_partner_seat`, which only the service role may run. Nothing in the dashboard or the app links to any of it yet. |
@@ -132,10 +132,10 @@ copied per entity.
 | `bucket-video-core.ts` | Approved photos → shot selection → a `generated_videos` row. |
 | `{listing,community}-actions.ts` | `'use server'` adapters over the two cores. No logic. |
 | `{listing,community}-video-actions.ts` | Same, for the video pipeline. |
-| `tour-steps/` | The place-tour steps — research, resolve, photos, ingest, tag, filter, plan, generate (which also owns regenerate-all), assemble — one module each, plus `shared.ts` and `shots.ts`. A city film's own steps sit beside them (phase843, phase849): `city-sites.ts` (its `ingest`), `city-commons.ts`, `city-homes.ts` (its `listings`), `city-profile.ts` + `city-facts.ts` (fundamentals, and each highlight's fact checked against a page), `city-script.ts` (the lines, from highlights), `city-plan.ts`, with `city-places.ts` for what they share. Since phase318 they film a community OR a city: `scope.ts` (`TourScope`) names each kind's tables (`community_*` / `city_*`, mirrored), every run carries its scope, and `step-route.ts` / `admin-handlers.ts` are the route bodies both `/api/admin/community-tour` and `/api/admin/city-tour` call. |
+| `tour-steps/` | The place-tour steps — research, resolve, photos, ingest, tag, filter, plan, generate (which also owns regenerate-all), assemble — one module each, plus `shared.ts` and `shots.ts`. A city film's own steps sit beside them (phase843, phase849): `city-sites.ts` (its `ingest`), `city-commons.ts`, `city-homes.ts` (its `listings`), `city-profile.ts` (fundamentals, and each highlight's fact checked against a page), `city-script.ts` (the lines, from highlights), `city-plan.ts`, with `city-places.ts` for what they share. Since phase318 they film a community OR a city: `scope.ts` (`TourScope`) names each kind's tables (`community_*` / `city_*`, mirrored), every run carries its scope, and `step-route.ts` / `admin-handlers.ts` are the route bodies both `/api/admin/community-tour` and `/api/admin/city-tour` call. |
 | `listing-tour-steps/` | The home tour's four steps — tag, plan, generate, assemble — same shape, same `step_results` persistence. `tag` and `plan` queue work to the render worker because their logic is Python; the other two are database writes. A sibling of `tour-steps/` rather than a merge: the two pipelines run different steps, and only the generic plumbing is shared (imported, not copied). |
 | `tour-orchestrator/` | The planning layer: Curator (describes photos), Scheduler (orders and times them), Guard (compliance), VO Pass (narration). Pure functions, well tested. |
-| `google-places.ts` | The POI pipeline's Places client — nearby/text search, photo binaries. Distinct from `lib/listings/address-autocomplete.ts`, which is the address form's. |
+| `google-places.ts` | The POI pipeline's Places client — nearby/text search, photo binaries. |
 | `vision-tagger.ts`, `narrative.ts` | Per-photo tagging and voiceover generation. |
 | `subject-box.ts` | The part of a photo its clip must keep on screen (phase600): `poi_photos.subject_box`, found by the model in the photo's tag call (`vision-tagger.ts`; a catch-up call for photos tagged before phase601) or drawn by a person in the app's photo viewer. The render worker hands it to `generate.py` (`keep_plan`); it is part of a clip's render key. A person's box is never overwritten, and saving one changes no film until the re-cut is asked for. |
 
@@ -161,8 +161,10 @@ copied per entity.
 
 ## `scripts/`
 
-Nothing here is imported by the apps. Each folder is either a long-running
-worker or a one-shot job.
+Nothing here is imported by the apps; two pipeline steps do shell out to a
+script here (`admin/dhash.py`, `admin/blank-bands.py`, and `city-page.ts` to
+`city-around.ts`). Each folder is either a long-running worker or a one-shot
+job.
 
 | Folder | Responsibility |
 |---|---|
@@ -200,7 +202,7 @@ regenerated `database.types.ts` in the same PR.
 | `design/` | UX specification. `spec-v3/` is authoritative for the mobile app; the rest are product design notes. |
 | `prototypes/` | Standalone HTML/JS/Python sketches that predate a feature. Source only, not maintained; kept because `packages/shared` cites them as the origin of live decisions. |
 | `pipelines/` | How the media pipelines work, end to end. |
-| `devlog/` | Finished months of `DEVLOG.md`. Rotate when the month turns. |
+| `devlog/` | Finished weeks of `DEVLOG.md` (`YYYY-Www.md`; whole months, `YYYY-MM.md`, through November 2026). Rotate when the week turns. |
 | `marketing/` | Voice, templates, account notes, daily logs. |
 | `references/` | External data sources and their terms. |
 | `bgm/` | Music vibe mapping. |

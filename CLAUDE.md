@@ -7,10 +7,11 @@ Read this file in full at the start of every session. `ARCHITECTURE.md`
 is the map — what every folder in the repo is responsible for; read it
 before you decide where a new file goes. Then read `DEVLOG.md`
 (reverse-chronological log) to find the current state and pick up from there.
-`DEVLOG.md` holds the **current month**; older months are split into
-`docs/devlog/YYYY-MM.md` and indexed from the top of `DEVLOG.md`. Read the
-current month by default and reach for an archive only when you need history
-that far back — the whole log is ~1 MB and will not fit in one context.
+`DEVLOG.md` holds the **current week**; older weeks are split into
+`docs/devlog/YYYY-Www.md` (months, `YYYY-MM.md`, through November 2026) and
+indexed from the top of `DEVLOG.md`. Read the current week by default and
+reach for an archive only when you need history that far back — the whole log
+is several MB and will not fit in one context.
 v1 has shipped — there is no IMPLEMENTATION.md / phase backlog. Work is now
 ad-hoc fixes, polish, and feature requests from the owner / first agent.
 
@@ -131,10 +132,9 @@ These are mandated by the owner. Breaking any of them ends the session badly:
    (`pnpm --filter @percho/web claude:spend`). Agent sessions still run on
    the plain CLI auth.
 
-   NOTE: the app runtime (`apps/web/lib/poi/*`, `scripts/render-worker/*`)
-   still reads `process.env.ANTHROPIC_API_KEY` and is currently BROKEN on
-   this host as a result. Those call sites still need porting — see
-   DEVLOG 2026-07-26. Do not "fix" them by re-adding a personal key.
+   NOTE: nothing in `apps/` or `scripts/` reads
+   `process.env.ANTHROPIC_API_KEY` any more (checked 2026-12-13); the one
+   Claude entry point is `apps/web/lib/ai/claude.ts`. Do not add a read of it.
 
 1. **No false completion claims.** Never say "merged" / "pushed" / "deployed" /
    "done" without first running `git log origin/main --oneline -5` (or the
@@ -147,11 +147,13 @@ These are mandated by the owner. Breaking any of them ends the session badly:
    `## Archive` index block (above the most recent existing entry). Each entry
    leads with `## YYYY-MM-DD HH:MM UTC — <title>`.
 
-   **Rotation**: `DEVLOG.md` carries only the current month. When the month
-   turns, move the finished month's entries into `docs/devlog/YYYY-MM.md`
-   (newest-first, same format), add a line for it under `## Archive`, and
-   start the new month in `DEVLOG.md`. Never let the live file grow past a
-   few hundred KB — it is read at the start of every session.
+   **Rotation** (weekly since 2026-12-13, owner's word — a month had reached
+   2 MB): `DEVLOG.md` carries only the current ISO week, Monday–Sunday UTC.
+   When the week turns, move the finished week's entries into
+   `docs/devlog/YYYY-Www.md` (newest-first, same format), add a line for it
+   under `## Archive`, and start the new week in `DEVLOG.md`. Never let the
+   live file grow past a few hundred KB — it is read at the start of every
+   session.
 
 3. **One branch per phase, not per task.** Branch name is `phaseN/<phase-slug>`
    (e.g. `phase1/auth-and-dashboard`, `phase2/video-upload`). All tasks within
@@ -164,7 +166,7 @@ These are mandated by the owner. Breaking any of them ends the session badly:
 1. **Always read DEVLOG.md first** at the start of a session — newest entry
    at the top tells you what actually happened most recently. Pick up from
    the last unresolved item or the user's current ask. Only open
-   `docs/devlog/YYYY-MM.md` when you actually need older history.
+   `docs/devlog/` when you actually need older history.
 2. **Plan before coding.** For each task, post a short plan (3-6 bullets)
    before touching files. Wait for user OK on non-trivial work.
 3. **Commit messages**: imperative, prefix with phase + task:
@@ -409,8 +411,8 @@ These are the rules that, if broken, the user will be very unhappy:
 
 ## 7. Cost & quota guardrails
 
-- Anthropic: pin to `claude-sonnet-4-5` (or whatever `ANTHROPIC_MODEL` env is).
-  Never call `opus` from V1 code paths. Add a `max_tokens` cap on every call.
+- Anthropic: app code calls Claude only through `apps/web/lib/ai/claude.ts`
+  (ledger + hard cap, §2.1 rule 0). Add a `max_tokens` cap on every model call.
 - Google Places: cache autocomplete results client-side per session. Never call
   Places API in a render loop.
 - Cloudflare Stream: cap upload size at **2 GB** and duration at **5 min** in

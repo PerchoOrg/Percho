@@ -30,11 +30,7 @@ import {
  * community and city hero is not one of them since phase401: it draws the
  * feed card's own `CardCorner` row, asserted below.
  */
-const SURFACES = [
-	"components/listing/explore/MediaCarousel.tsx",
-	"components/listing/explore/CollapsedAppBar.tsx",
-	"components/listing/explore/ActionDock.tsx",
-];
+const SURFACES = ["components/listing/explore/ActionDock.tsx"];
 
 /**
  * Source with comments removed.

@@ -23,18 +23,6 @@ import {
   regenerateCommunityBucketVideoNarrative,
 } from '@/lib/poi/community-video-actions';
 import type { BucketVideoStatus, GenerateBucketVideoResult } from '@/lib/poi/entity-scope';
-import {
-  discoverPoisForListing,
-  fetchPhotosForListingPoi,
-  loadNearbyPoisForListing,
-  setListingPhotoStatus,
-} from '@/lib/poi/listing-actions';
-import {
-  generateListingBucketVideo,
-  getListingBucketEligiblePhotoCount,
-  getListingBucketVideoStatus,
-  regenerateListingBucketVideoNarrative,
-} from '@/lib/poi/listing-video-actions';
 import type { DiscoverResult, NearbyPoi, PhotoFetchResult } from '@/lib/poi/poi-actions-core';
 import type { IntentBucket, PhotoStatus } from '@/lib/poi/types';
 
@@ -123,19 +111,6 @@ const LISTING_BUCKETS: IntentBucket[] = [
 ];
 
 const COMMUNITY_BUCKETS: IntentBucket[] = ['amenities', ...LISTING_BUCKETS];
-
-export const LISTING_NEARBY_SCOPE: NearbyPanelScope = {
-  buckets: LISTING_BUCKETS,
-  videoTitle: 'Nearby listing video',
-  loadPois: loadNearbyPoisForListing,
-  discover: (id) => discoverPoisForListing(id),
-  fetchPhotos: (id, poiId) => fetchPhotosForListingPoi(id, poiId),
-  setPhotoStatus: setListingPhotoStatus,
-  getVideoStatus: getListingBucketVideoStatus,
-  getEligiblePhotoCount: getListingBucketEligiblePhotoCount,
-  generateVideo: generateListingBucketVideo,
-  regenerateNarrative: regenerateListingBucketVideoNarrative,
-};
 
 export const COMMUNITY_NEARBY_SCOPE: NearbyPanelScope = {
   buckets: COMMUNITY_BUCKETS,

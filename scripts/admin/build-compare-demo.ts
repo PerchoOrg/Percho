@@ -43,7 +43,7 @@ import {
   sourceSummary,
 } from '../../packages/shared/src/lenses.js';
 import { buildAreaCompareTable } from '../../apps/mobile/lib/areas/compare-areas.js';
-import { defaultWeights } from '../../apps/mobile/lib/priorities.js';
+import { defaultWeights } from '../../packages/shared/src/priorities.js';
 
 const API = 'https://www.percho.co/api/mobile/areas';
 

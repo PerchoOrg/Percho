@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { LeadCreate } from './leads';
-import { ListingCreate } from './schemas';
 
 describe('zod schemas', () => {
   it('rejects a lead with neither email nor phone', () => {
@@ -64,23 +63,5 @@ describe('zod schemas', () => {
       message: 'x'.repeat(2001),
     });
     expect(result.success).toBe(false);
-  });
-
-  it('rejects a listing slug with uppercase', () => {
-    const result = ListingCreate.safeParse({
-      slug: 'Buckhead-Manor',
-      address: '3450 Tuxedo Rd NW',
-      city: 'Atlanta',
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('accepts a minimal listing', () => {
-    const result = ListingCreate.safeParse({
-      slug: 'tuxedo-manor',
-      address: '3450 Tuxedo Rd NW',
-      city: 'Atlanta',
-    });
-    expect(result.success).toBe(true);
   });
 });

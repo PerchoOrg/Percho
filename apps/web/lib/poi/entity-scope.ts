@@ -62,24 +62,6 @@ export interface PoiEntityScope extends PoiPlaceScope {
   readonly notFoundReason: 'listing_not_found' | 'community_not_found';
 }
 
-export const LISTING_SCOPE: PoiEntityScope = {
-  kind: 'listing',
-  logPrefix: '[listing-poi]',
-  entityTable: 'listings',
-  labelColumn: 'address',
-  labelFallback: 'this listing',
-  idColumn: 'listing_id',
-  otherIdColumn: 'community_id',
-  poiTable: 'listing_pois',
-  photoJoinTable: 'listing_poi_photos',
-  videoScope: 'listing_intent_bucket',
-  notFoundReason: 'listing_not_found',
-  notFoundMessage: 'Listing not found or not owned by you.',
-  anchorNotFound: (id) => `listing ${id} not found or not owned`,
-  missingLatLng: (label) => `listing "${label}" has no lat/lng — geocode before running discovery`,
-  revalidatePathFor: (id) => `/dashboard/listings/${id}/edit`,
-};
-
 export const COMMUNITY_SCOPE: PoiEntityScope = {
   kind: 'community',
   logPrefix: '[community-poi]',
@@ -96,7 +78,7 @@ export const COMMUNITY_SCOPE: PoiEntityScope = {
   anchorNotFound: (id) => `community ${id} not found`,
   missingLatLng: (label) =>
     `community "${label}" has no lat/lng — geocode the subdivision anchor first`,
-  revalidatePathFor: (id) => `/dashboard/communities/${id}`,
+  revalidatePathFor: (id) => `/admin/pipeline/community-nearby/${id}`,
 };
 
 export const CITY_SCOPE: PoiPlaceScope = {
