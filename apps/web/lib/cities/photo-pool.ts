@@ -78,6 +78,17 @@ export function describesNoPlace(description: string): boolean {
     // opened its history on the "Historic Downtown Dacula" sign, and Archer
     // High was a scoreboard at night. A building with a sign on it stays.
     /^\W*(a |an |the )?([\w'’-]+ ){0,5}(sign|marker|scoreboard)\b/i.test(description) ||
+    // A photo taken through a car's window is blurred and framed by the car
+    // (phase1022.3 — owner on Acworth's "McCall Primary School seen from a
+    // moving vehicle": 「糊了」).
+    /\b(moving (car|vehicle)|from a (car|vehicle)|through (a |the )?(car |vehicle )?(window|windshield)|dashboard)\b/i.test(
+      description,
+    ) ||
+    // A wall inside is not the place: Acworth's school played "a wall display …
+    // featuring a portrait … and historical plaques" (owner: 「人物照片不好看」).
+    /\b(wall display|display case|trophy case|bulletin board|plaques|(displayed|hung|hanging) on (a|the) ([\w-]+ )?wall)\b/i.test(
+      description,
+    ) ||
     // Nor is a thing on a table: Flowery Branch's farmers market was "a basket
     // filled with various fresh, colorful vegetables" (phase1022.1).
     /^\W*(a |an |the )?([\w-]+ ){0,2}(basket|plate|bowl|tray|bouquet|crate)\b/i.test(description) ||
@@ -104,6 +115,21 @@ export function fillsTheFrame(width: number | null, height: number | null): bool
 }
 
 /**
+ * Words laid over the whole picture that the enhance job did not take out
+ * (phase1022.3): Cherokee Bluff High's only photo was "Aerial view … with
+ * overlaid text and logo" — the school's name and paw across the frame, tagged
+ * before the tagger reported words (phase971), so `untext` never saw it.
+ * Owner: 「全是字 都不行」. A photo the enhance job took the words off
+ * (`enhanced_meta.text_removed`) is kept. PURE.
+ */
+export function overlaidWords(description: string, enhancedMeta: unknown): boolean {
+  if ((enhancedMeta as { text_removed?: unknown } | null)?.text_removed) return false;
+  return /\b(overlaid|overlay(ed)?) (text|logos?|graphics?|words|headlines?)\b|\b(text|graphic) overlay\b|\bwith (a |the )?(logo|text) (over|across)\b/i.test(
+    description,
+  );
+}
+
+/**
  * A photo whose own description has people in it. `showsPeople` leans on the
  * Curator's reading, and a city's photos are not read by the Curator until
  * `plan` — after the script has chosen them: Roswell's second cut put a
@@ -113,7 +139,7 @@ export function fillsTheFrame(width: number | null, height: number | null): bool
  */
 export function describesPeople(description: string): boolean {
   return (
-    /\b(people|person|man|woman|men|women|visitors|vendors|guests|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
+    /\b(people|person|man|woman|men|women|visitors|vendors|guests|portraits?|cheerleaders?|athletes?|fans|crews?|marching band|players?|child(ren)?|kids?|crowds?|students?|spectators|pedestrians|shoppers|diners|audience|families|couple|cyclists?|runners?|golfers?|swimmers?|kayakers?|rowers?|rowing|crew team|rafters|performers?)\b/i.test(
       description,
     ) ||
     // An event is its crowd, whatever the description leaves out (phase1022):
@@ -154,6 +180,7 @@ type Row = {
   content_hash: string | null;
   dhash: string | null;
   attribution: Json;
+  enhanced_meta: Json;
 };
 
 /** Which of two photos to keep: the better scored, then the larger. */
@@ -269,7 +296,7 @@ export async function readCityPhotoPool(
         sb
           .from('poi_photos')
           .select(
-            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash, dhash, attribution',
+            'id, poi_id, width_px, height_px, status, rejection_reason, ai_score, ai_tags, curator_tags, source, content_hash, dhash, attribution, enhanced_meta',
           )
           .in('poi_id', chunk)
           .order('id')
@@ -310,7 +337,9 @@ export async function readCityPhotoPool(
                   ? 'traffic, a gas station or a sign — not a place'
                   : !fillsTheFrame(r.width_px, r.height_px)
                     ? 'too small to fill the frame'
-                    : undefined;
+                    : overlaidWords(tags.description, r.enhanced_meta)
+                      ? 'words laid over the picture'
+                      : undefined;
     return {
       id: r.id,
       poiId: r.poi_id,

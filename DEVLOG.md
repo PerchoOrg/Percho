@@ -26,6 +26,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 04:37 UTC — phase1022.3: the owner's notes on wave 1's board made rules; Flowery Branch and Acworth re-boarded; Decatur, Dallas, Smyrna rendering
+
+**Objective**: owner on `demos/city-wave1-board-v1`: 「fb - 第六张图有人 第11张图全是字 都不行 / d - 渲 / a - 25糊了 26人物照片不好看 / d - 渲 / s - 渲」, and 「brookhaven重跑」.
+**Rules** (`lib/cities/photo-pool.ts`, `city-plan.ts`, `chapters.ts`, `film.ts`; tests in `highlights`, `chapters`, new `city-plan.test.ts`):
+- Words over the picture the enhance job did not take off are not offered (`overlaidWords`; Cherokee Bluff's only photo was tagged before phase971, so `untext` never saw its logo; a photo with `enhanced_meta.text_removed` stays).
+- A photo taken from a moving car, a wall display / plaques / art hung on a wall are not places (McCall Primary's three photos); portraits, cheerleaders, athletes, fans, crews are people.
+- `withoutPeople`: `plan` drops a shot whose photo the Curator — which first looks at a city's photos in `plan` — finds people in, when its line keeps another shot, and stores the film so board and cut agree (Flowery Branch's Falcons patio; Acworth's cheerleaders).
+- `sectionStretch`: a section short of 15% by ≤3 s holds its pictures longer instead of the plan refusing the film (Flowery Branch's rewritten Schools ran 16 s where 17 were needed).
+**Actions**: `--steps section --section schools` (one Carbon call each) then `plan` — Flowery Branch: Cherokee Bluff has no usable photo left, so it is no longer named (its #119 card gone); Schools = Flowery Branch High, West Hall High, one photo a line, 15 words each; 20 shots. Acworth: McCall Primary has none left, no longer named; Schools = Barber Middle + North Cobb High, Allatoona High; 26 shots. Board `demos/city-wave1-board-v2`. Decatur, Dallas, Smyrna: `tour:batch --city --render` (started before these rules; their boards were approved as they were). Brookhaven: research re-run (`tour:batch --city`).
+**Learnings**: Flowery Branch's Falcons line now plays one photo (~8 s), as do both its Schools lines — the city has no more usable pictures of those places; the rule stops a bad photo, it cannot make a good one.
+
 ## 2026-12-13 04:35 UTC — phase1029: community films in batches to a storyboard before the render; the next targets by rank, each on its own row
 
 **Objective**: owner on the community growth plan: 「批量跑 每次我批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音等」, then 「ce的结果我需要review」 (Chateau Elan, the first run).

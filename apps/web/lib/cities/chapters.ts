@@ -71,6 +71,37 @@ export function shortSections(
     );
 }
 
+/** The most a short section's pictures are held past its voice to reach the floor. */
+export const MAX_SECTION_STRETCH_S = 3;
+
+/**
+ * Seconds to add to each section short of `MIN_SECTION_SHARE`, when no more
+ * than `MAX_SECTION_STRETCH_S` brings it there (phase1022.3). Flowery Branch's
+ * Schools, rewritten after the owner took out its only Cherokee Bluff photo,
+ * ran 16 s where the floor was 17 and the plan refused the film for a second
+ * (owner 2026-12-11: 「永远不要退稿」). Its photos are held that much longer
+ * instead — a pause, not a refusal. Rounded up to half a second. PURE.
+ */
+export function sectionStretch(
+  parts: ReadonlyArray<{ chapter: string | undefined; seconds: number }>,
+): Map<string, number> {
+  const total = parts.reduce((a, p) => a + p.seconds, 0);
+  const bySection = new Map<string, number>();
+  for (const part of parts) {
+    const section = part.chapter ? sectionOf(part.chapter) : null;
+    if (section) bySection.set(section.key, (bySection.get(section.key) ?? 0) + part.seconds);
+  }
+  const out = new Map<string, number>();
+  if (total <= 0) return out;
+  for (const [key, seconds] of bySection) {
+    if (seconds / total >= MIN_SECTION_SHARE) continue;
+    // (s + d) / (T + d) ≥ share  ⇔  d ≥ (share·T − s) / (1 − share)
+    const d = Math.ceil((((MIN_SECTION_SHARE * total - seconds) / (1 - MIN_SECTION_SHARE)) * 2) - 1e-9) / 2;
+    if (d <= MAX_SECTION_STRETCH_S) out.set(key, d);
+  }
+  return out;
+}
+
 /** The section a chapter belongs to; null for a key that is not a chapter. */
 export function sectionOf(chapter: string): { key: string; label: string } | null {
   const section = CITY_FILM_SECTIONS.find((s) =>
