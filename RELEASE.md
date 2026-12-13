@@ -17,6 +17,10 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-13
+- App: 25 more neighborhoods have their own tour — Chateau Elan, The Manor, Country Club of the South, Hamilton Mill, Indian Hills, Horseshoe Bend, Atlanta Country Club, Polo Golf & Country Club, Crooked Creek, Eagle Watch, Village at Deaton Creek, Harmony on the Lakes, Woodlands, Evanshire, Seven Oaks, Creekstone Estates, The Falls of Autry Mill, Willow Springs, Soleil, Glen Abbey, Towne Mill, Morningview, Olde Atlanta Club, Rivermont and Avalon — each about a minute, with the page of nearby places after it
+- App: a neighborhood now shows the city it is actually in, not its mailing city — The Manor and Crooked Creek read Milton, Country Club of the South and three others Johns Creek, Avalon Sandy Springs
+
 ### 2026-12-12
 - App: Hoschton is a new city, with its own city tour — downtown and its water tower, the 1883 train depot, Twin Lakes and the newer townhomes, what homes cost, the middle schools, the drive to Atlanta and the parks
 - App: Dacula is a new city, with its own city tour — the historic downtown, Dacula's middle and high schools, the drive to Atlanta and Buckhead, Dacula Park and the library, Maple Creek Park and what homes cost

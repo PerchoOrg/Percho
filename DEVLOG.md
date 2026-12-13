@@ -26,6 +26,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 08:05 UTC — phase1034.1: community batch 1 on show — 25 films
+
+**Objective**: owner on `demos/community-batch1-films-v1`: 「都有最后一页吧 全部上线」.
+**Last page checked first**: `GET /api/mobile/community/<slug>/around?film=1` on production for all 25 — each answers with six kinds (Groceries & errands, Shopping, Eat & drink, Things to do, Outdoors, Schools), 2–3 schools, 28–30 links, the film's body file; the same shape as Bridgemill's and Harvest Park's (`filmPlaces` 0–2: the film's places not already in a row).
+**Actions**: `film:review live <25>` → each "on show": Chateau Elan 63be7090, The Manor c1c3f743, Country Club of the South 0052be24, Hamilton Mill a74ab68d, Indian Hills 4c85f6aa, Horseshoe Bend 43fb2273, Atlanta Country Club 4f0ce3b7, Polo Golf & Country Club 1cfd82db, Crooked Creek d99a22a0, Eagle Watch 0ad6fb61, Village at Deaton Creek 42104c32, Harmony on the Lakes 473a28a4, Woodlands 5c12a4ce, Evanshire 0e329846, Seven Oaks 15a094d0, Creekstone Estates 165590bc, The Falls of Autry Mill f528811d, Willow Springs 46f661dd, Soleil 588b34f0, Glen Abbey 6c8e9eb3, Towne Mill 69421e49, Morningview b76e3d42, Olde Atlanta Club 6608df88, Rivermont b6c2b041, Avalon bbd05a0e. `/api/mobile/community/<slug>` serves a video and the card for all 25, cities as set in phase1034. RELEASE.md bullet.
+**Checked, not a problem**: the 13 "no own home-value estimate" communities carry the city's Zillow figure in `glance.cells` (Canton's three all $512K), but the app (`place-block.ts`) and the website (`(site)/c/[slug]`) read `glance.named` first — each community's own FMLS price range (Indian Hills $605K–$2.4M, Soleil $450K–$714K). Only builds that read `cells` alone show the city figure.
+**Phase-1 state**: 55 of 534 community targets filmed (30 + 25).
+**Next steps**: batch 2 from `pnpm film:queue --take 25 --except Atlanta` to a board, on his word.
+
 ## 2026-12-13 07:32 UTC — phase1032: /review — storyboards reviewed by several people
 
 **Objective**: owner on the sample (`demos/review-console-v1`): 「可以」. Build it: several reviewers pass a film's photos (render, off air) or send back marked shots (only those replaced), watch the cut, put it on show.
