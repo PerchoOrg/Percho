@@ -290,7 +290,9 @@ describe('describesPeople', () => {
   });
   it('takes an event for its crowd (phase1022)', () => {
     expect(
-      describesPeople('A classic car show taking place in front of the Hoschton City Hall building.'),
+      describesPeople(
+        'A classic car show taking place in front of the Hoschton City Hall building.',
+      ),
     ).toBe(true);
     expect(describesPeople('A farmers market in progress on the town green')).toBe(true);
     expect(describesPeople('A stage on the event lawn beside the depot')).toBe(false);

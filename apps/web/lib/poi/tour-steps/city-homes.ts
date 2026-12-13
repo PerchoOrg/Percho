@@ -47,7 +47,8 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
     .eq('state', city.state)
     .eq('tour_assemblies.status', 'ready')
     .is('tour_assemblies.agent_film_id', null);
-  if (filmedErr) return { error: 'read_failed', message: `filmed communities: ${filmedErr.message}` };
+  if (filmedErr)
+    return { error: 'read_failed', message: `filmed communities: ${filmedErr.message}` };
   const filmed = (communities ?? [])
     // `communities.city` is the mailing city — White Columns is Milton's by
     // its limits and Alpharetta's by post, and was missed (phase866). The
@@ -60,18 +61,16 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
     if (!poiId) continue;
     await mustWrite(
       'link a filmed community to the city',
-      sb
-        .from('city_pois')
-        .upsert(
-          {
-            city_id: city.id,
-            poi_id: poiId,
-            intent_bucket: 'other',
-            status: 'approved',
-            distance_m: null,
-          },
-          { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
-        ),
+      sb.from('city_pois').upsert(
+        {
+          city_id: city.id,
+          poi_id: poiId,
+          intent_bucket: 'other',
+          status: 'approved',
+          distance_m: null,
+        },
+        { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+      ),
     );
     linked.push(c.name);
   }

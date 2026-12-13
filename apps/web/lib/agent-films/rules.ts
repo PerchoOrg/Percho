@@ -164,8 +164,18 @@ export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
 
 /** Words that say nothing about WHICH place it is. */
 const GENERIC = new Set([
-  'the', 'at', 'of', 'and', 'neighborhood', 'neighbourhood', 'community', 'subdivision',
-  'sub', 'hoa', 'area', 'homes',
+  'the',
+  'at',
+  'of',
+  'and',
+  'neighborhood',
+  'neighbourhood',
+  'community',
+  'subdivision',
+  'sub',
+  'hoa',
+  'area',
+  'homes',
 ]);
 
 function nameTokens(name: string): string[] {
@@ -193,10 +203,7 @@ export function nameScore(typed: string, candidate: string): number {
  * `precision`: the share of our name's words the agent said — what tells
  * "Windermere" from "Orchards Muirfield at Windermere" when both contain it.
  */
-export function nameMatch(
-  typed: string,
-  candidate: string,
-): { recall: number; precision: number } {
+export function nameMatch(typed: string, candidate: string): { recall: number; precision: number } {
   const want = nameTokens(typed);
   const have = nameTokens(candidate);
   if (want.length === 0 || have.length === 0) return { recall: 0, precision: 0 };

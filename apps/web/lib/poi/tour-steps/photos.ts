@@ -398,8 +398,7 @@ export function missedOverlays(
           ? (p.enhanced_meta as Record<string, unknown>)
           : {};
       return (
-        (boxes(p.pins) && !('pins_removed' in meta)) ||
-        (boxes(p.text) && !('text_removed' in meta))
+        (boxes(p.pins) && !('pins_removed' in meta)) || (boxes(p.text) && !('text_removed' in meta))
       );
     })
     .map((p) => p.id);

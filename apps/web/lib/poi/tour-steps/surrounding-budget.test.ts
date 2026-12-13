@@ -166,13 +166,17 @@ describe('missedOverlays', () => {
 
   it('re-queues a finished enhance that was owed its pins (Dacula, Del Mar Club)', () => {
     expect(
-      missedOverlays([{ id: 'a', enhanced_status: 'approved', pins: pin, text: [], enhanced_meta: { sr: 'x' } }]),
+      missedOverlays([
+        { id: 'a', enhanced_status: 'approved', pins: pin, text: [], enhanced_meta: { sr: 'x' } },
+      ]),
     ).toEqual(['a']);
   });
 
   it('re-queues one that was owed its laid-on words', () => {
     expect(
-      missedOverlays([{ id: 'a', enhanced_status: 'ready', pins: null, text: words, enhanced_meta: null }]),
+      missedOverlays([
+        { id: 'a', enhanced_status: 'ready', pins: null, text: words, enhanced_meta: null },
+      ]),
     ).toEqual(['a']);
   });
 
@@ -180,8 +184,18 @@ describe('missedOverlays', () => {
     expect(
       missedOverlays([
         { id: 'a', enhanced_status: 'approved', pins: pin, enhanced_meta: { pins_removed: 1 } },
-        { id: 'b', enhanced_status: 'approved', text: words, enhanced_meta: { text_removed: { error: 'x' } } },
-        { id: 'c', enhanced_status: 'approved', pins: pin, enhanced_meta: { pins_removed: 0, pins_error: 'no LaMa' } },
+        {
+          id: 'b',
+          enhanced_status: 'approved',
+          text: words,
+          enhanced_meta: { text_removed: { error: 'x' } },
+        },
+        {
+          id: 'c',
+          enhanced_status: 'approved',
+          pins: pin,
+          enhanced_meta: { pins_removed: 0, pins_error: 'no LaMa' },
+        },
       ]),
     ).toEqual([]);
   });

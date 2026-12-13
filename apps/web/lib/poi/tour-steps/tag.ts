@@ -1,3 +1,4 @@
+import { mapLimit } from '@/lib/utils/map-limit';
 /**
  * `tag` step — a Gemini description for every photo the tour can see, and then
  * the initial filter over what it described.
@@ -22,7 +23,6 @@
  * keep `remaining` above zero for ever and the review gate would never open.
  */
 import { tourPoiIds } from '../tour-poi-set';
-import { mapLimit } from '@/lib/utils/map-limit';
 import { runFilter } from './filter';
 import { enhanceTargets, missedOverlays } from './photos';
 import { type RunRow, type TourDb, getRun, mustWrite, saveStep, setRunStatus } from './shared';

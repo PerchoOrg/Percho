@@ -49,18 +49,16 @@ export async function ensureCityPlace(
   if (error || !poi) throw new Error(`place not stored: ${error?.message ?? 'no row'}`);
   await mustWrite(
     'link the place to the city',
-    sb
-      .from('city_pois')
-      .upsert(
-        {
-          city_id: city.id,
-          poi_id: poi.id,
-          intent_bucket: 'other',
-          status: 'approved',
-          distance_m: 0,
-        },
-        { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
-      ),
+    sb.from('city_pois').upsert(
+      {
+        city_id: city.id,
+        poi_id: poi.id,
+        intent_bucket: 'other',
+        status: 'approved',
+        distance_m: 0,
+      },
+      { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+    ),
   );
   return poi.id;
 }

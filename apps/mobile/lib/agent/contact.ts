@@ -8,7 +8,12 @@ import type { SpotlightBy } from "../feed/card-types";
 export function contactAgent(by: SpotlightBy): void {
 	const ways = [
 		...(by.phone
-			? [{ label: `Call ${by.phone}`, url: `tel:${by.phone.replace(/[^\d+]/g, "")}` }]
+			? [
+					{
+						label: `Call ${by.phone}`,
+						url: `tel:${by.phone.replace(/[^\d+]/g, "")}`,
+					},
+				]
 			: []),
 		{ label: `Email ${by.email}`, url: `mailto:${by.email}` },
 	];

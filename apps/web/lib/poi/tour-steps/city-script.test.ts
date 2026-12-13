@@ -27,8 +27,8 @@ import {
   schoolsRule,
   scriptPlaces,
   settleEnds,
-  showsHomes,
   shapeProblems,
+  showsHomes,
   storedLine,
   timeCallouts,
   twoAPlace,
@@ -920,10 +920,16 @@ describe('schools and the closing view, from the photos (phase903)', () => {
       photo('centre01', 'Aerial view of Hoschton city center featuring a water tower'),
       photo('homes001', 'Aerial view showing a row of townhomes'),
     ]);
-    const hall = place('Hoschton City Hall', [photo('hall0001', 'Drone view of Hoschton City Hall')]);
-    const school = place('West Jackson Middle', [photo('school01', 'Aerial view of Hoschton campus')], {
-      bucket: 'schools',
-    });
+    const hall = place('Hoschton City Hall', [
+      photo('hall0001', 'Drone view of Hoschton City Hall'),
+    ]);
+    const school = place(
+      'West Jackson Middle',
+      [photo('school01', 'Aerial view of Hoschton campus')],
+      {
+        bucket: 'schools',
+      },
+    );
     expect(closingReserve([square, hall, school])).toBeNull();
     expect(cityViews([square, hall, school], 'Hoschton').map((p) => p.id)).toEqual([
       'centre01',
@@ -1147,19 +1153,25 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
 
   it('knows a photo of homes from a photo of the pool', () => {
     expect(
-      showsHomes('Aerial view of a neighborhood community featuring a large lake and surrounding residential homes'),
+      showsHomes(
+        'Aerial view of a neighborhood community featuring a large lake and surrounding residential homes',
+      ),
     ).toBe(true);
     expect(showsHomes('Aerial view of the Cambridge at Towne Center residential community')).toBe(
       true,
     );
     expect(
-      showsHomes('Aerial view of the Twin Lakes community clubhouse, featuring swimming pools, surrounding parking'),
+      showsHomes(
+        'Aerial view of the Twin Lakes community clubhouse, featuring swimming pools, surrounding parking',
+      ),
     ).toBe(false);
     expect(showsHomes('Aerial view of a community pool and clubhouse at Creekside Village')).toBe(
       false,
     );
     expect(
-      showsHomes('A wooden open-air pavilion in a grassy field, with residential homes visible in the background.'),
+      showsHomes(
+        'A wooden open-air pavilion in a grassy field, with residential homes visible in the background.',
+      ),
     ).toBe(false);
     expect(showsHomes('Aerial view of a wooded area at Deer Creek Farms')).toBe(false);
   });
@@ -1187,11 +1199,16 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     );
     const park = place('Hoschton Park', [photo('park0001', 'x'), photo('park0002', 'y')]);
     const lines = [
-      { say: 'Hoschton and Legacy Sports Complex.', shots: [{ photo: 'metal001' }, { photo: 'field001' }] },
+      {
+        say: 'Hoschton and Legacy Sports Complex.',
+        shots: [{ photo: 'metal001' }, { photo: 'field001' }],
+      },
       { say: 'Hoschton Park.', shots: [{ photo: 'park0001' }, { photo: 'park0002' }] },
     ];
     // Without the city's name: the sharp wide view of line 1's place, as before.
-    expect(settleEnds(lines, [complex, square, park], short)[0]?.shots?.[0]?.photo).toBe('metal001');
+    expect(settleEnds(lines, [complex, square, park], short)[0]?.shots?.[0]?.photo).toBe(
+      'metal001',
+    );
     const settled = settleEnds(lines, [complex, square, park], short, new Set(), 'Hoschton');
     expect(settled[0]?.shots?.map((s) => s.photo)).toEqual(['centre01', 'field001']);
   });
@@ -1216,7 +1233,14 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     ).toBe(1);
     // Life has three and ends the film: its middle line, never the last.
     expect(
-      lineToDrop([line('overview'), line('homes'), line('homes'), line('outdoor'), line('daily'), line('events')]),
+      lineToDrop([
+        line('overview'),
+        line('homes'),
+        line('homes'),
+        line('outdoor'),
+        line('daily'),
+        line('events'),
+      ]),
     ).toBe(4);
     expect(lineToDrop([line('overview'), line('homes'), line('homes')])).toBe(-1);
   });
@@ -1225,13 +1249,18 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     const farms = place('Deer Creek Farms', [photo('a', 'x')], { made: true, chapter: 'homes' });
     const notes = commuteFromANeighbourhood(
       [
-        { say: 'From wooded lots in Deer Creek Farms, downtown Atlanta is an hour.', chapter: 'commute' },
+        {
+          say: 'From wooded lots in Deer Creek Farms, downtown Atlanta is an hour.',
+          chapter: 'commute',
+        },
         { say: 'From Hoschton, the airport is seventy minutes.', chapter: 'commute' },
         { say: 'Deer Creek Farms has multi-acre lots.', chapter: 'homes' },
       ],
       [farms],
       'Hoschton',
     );
-    expect(notes).toEqual(["line 1 tells the commute from Deer Creek Farms — the drive is the city's"]);
+    expect(notes).toEqual([
+      "line 1 tells the commute from Deer Creek Farms — the drive is the city's",
+    ]);
   });
 });

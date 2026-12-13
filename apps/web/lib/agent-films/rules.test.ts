@@ -3,12 +3,12 @@ import {
   INSIDE_RADIUS_M,
   MIN_ITEMS,
   canPublish,
+  circleBoundary,
   filmLine,
   isInside,
   missing,
-  pickPlace,
-  circleBoundary,
   nameScore,
+  pickPlace,
   remakeState,
   sameName,
   scoreArea,
@@ -147,7 +147,7 @@ describe('remakeState', () => {
 });
 
 describe('nameScore', () => {
-  it('reads the agent\'s spelling against ours', () => {
+  it("reads the agent's spelling against ours", () => {
     expect(nameScore('St Ives', 'St. Ives Country Club')).toBe(1);
     expect(nameScore('Saint Ives', 'St. Ives Country Club')).toBe(1);
     expect(nameScore('the Windermere neighborhood', 'Windermere')).toBe(1);
@@ -173,7 +173,9 @@ describe('scoreArea', () => {
   const c = (id: string, name: string, overlap: number) => ({ id, name, overlap, distance_m: 0 });
 
   it('takes a matching name beside the circle, even with no overlap', () => {
-    expect(scoreArea('St Ives', [c('a', 'Abbotts Bridge', 1), c('b', 'St. Ives Country Club', 0)])?.id).toBe('b');
+    expect(
+      scoreArea('St Ives', [c('a', 'Abbotts Bridge', 1), c('b', 'St. Ives Country Club', 0)])?.id,
+    ).toBe('b');
   });
 
   it('takes the subdivision under a well-placed circle when the name half-matches', () => {

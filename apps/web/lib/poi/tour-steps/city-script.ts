@@ -560,8 +560,7 @@ export function settleEnds(
     const place = placeOf(line.shots[i]?.photo);
     const free = fit.filter((p) => !used().has(short(p.id)));
     const spare =
-      free.find((p) => place?.photos.some((q) => q.id === p.id)) ??
-      (anyFree ? free[0] : undefined);
+      free.find((p) => place?.photos.some((q) => q.id === p.id)) ?? (anyFree ? free[0] : undefined);
     const target = line.shots[i];
     if (spare && target) target.photo = short(spare.id);
   };
@@ -1785,7 +1784,9 @@ export function lineToDrop(lines: readonly DraftLine[]): number {
   return (
     lines
       .map((line, i) => ({ line, i }))
-      .filter(({ line, i }) => i > 0 && i < lines.length - 1 && (count.get(section(line)) ?? 0) >= 3)
+      .filter(
+        ({ line, i }) => i > 0 && i < lines.length - 1 && (count.get(section(line)) ?? 0) >= 3,
+      )
       .sort((a, b) => cards(a.line) - cards(b.line) || b.i - a.i)[0]?.i ?? -1
   );
 }

@@ -76,9 +76,7 @@ describe('parsePlaceNotes', () => {
   it('keeps a sentence per id and drops what is not one', () => {
     expect(
       parsePlaceNotes(
-        '```json\n{"p1": "  Weekly shop with a hot-food counter. ", "p2": 4, "p3": "", "p4": "' +
-          'x'.repeat(200) +
-          '"}\n```',
+        `\`\`\`json\n{"p1": "  Weekly shop with a hot-food counter. ", "p2": 4, "p3": "", "p4": "${'x'.repeat(200)}"}\n\`\`\``,
       ),
     ).toEqual({ p1: 'Weekly shop with a hot-food counter.' });
     expect(parsePlaceNotes('no json here')).toEqual({});

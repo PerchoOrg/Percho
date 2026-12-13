@@ -120,8 +120,9 @@ export const FilmOptions = z
       d.active !== undefined ||
       d.portrait !== undefined,
     {
-    message: 'nothing to change',
-  });
+      message: 'nothing to change',
+    },
+  );
 
 /** The agent's photo, after the phone has uploaded it to the path it was given. */
 export const PhotoDone = z.object({

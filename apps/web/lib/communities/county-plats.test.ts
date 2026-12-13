@@ -39,7 +39,9 @@ describe('pickPlat', () => {
   });
 
   it('keeps the circle when no plat carries all the typed words', () => {
-    expect(pickPlat('Hidden Pines', [plat('Hidden Lake', 0, 0), plat('Pine Valley', 0, 0)])).toBeNull();
+    expect(
+      pickPlat('Hidden Pines', [plat('Hidden Lake', 0, 0), plat('Pine Valley', 0, 0)]),
+    ).toBeNull();
     expect(pickPlat('Brookstone Lakes', [plat('Brookstone', 0, 0)])).toBeNull();
   });
 });

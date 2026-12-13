@@ -133,11 +133,7 @@ export function pickPlat(
     const { recall, precision } = nameMatch(typed, name);
     if (recall < 1 || precision < 0.5 || isSectionOf(typed, name)) continue;
     const area = geoms.reduce((sum, g) => sum + areaOf(g), 0);
-    if (
-      !best ||
-      precision > best.precision ||
-      (precision === best.precision && area > best.area)
-    )
+    if (!best || precision > best.precision || (precision === best.precision && area > best.area))
       best = { name, geoms, precision, area };
   }
   if (!best) return null;
@@ -168,16 +164,15 @@ export async function platOutline(
       const where = layer.residential
         ? `${layer.residential.codeField} IN (${layer.residential.keep.map((k) => `'${k}'`).join(',')})`
         : '1=1';
-      const url =
-        `${layer.url}/query?where=${encodeURIComponent(where)}` +
-        `&geometry=${envelope}&geometryType=esriGeometryEnvelope&inSR=4326` +
-        '&spatialRel=esriSpatialRelIntersects' +
-        `&outFields=${layer.nameField}&returnGeometry=true&outSR=4326&geometryPrecision=6&f=geojson`;
+      const url = `${layer.url}/query?where=${encodeURIComponent(where)}&geometry=${envelope}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${layer.nameField}&returnGeometry=true&outSR=4326&geometryPrecision=6&f=geojson`;
       try {
         const res = await fetch(url, { signal: AbortSignal.timeout(6_000) });
         if (!res.ok) return [];
         const page = (await res.json()) as {
-          features?: { properties?: Record<string, unknown>; geometry?: GeoJsonPolygonLike | null }[];
+          features?: {
+            properties?: Record<string, unknown>;
+            geometry?: GeoJsonPolygonLike | null;
+          }[];
         };
         return (page.features ?? []).flatMap((f) => {
           const name = f.properties?.[layer.nameField];
