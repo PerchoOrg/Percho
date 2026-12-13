@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 06:22 UTC — phase1032: Review console — design agreed, clickable sample page (nothing built)
+
+**Objective**: owner: 「在admin里增加一个review city 和community故事板的功能 … 现在就是我一个人在看 需要让多个人开始审核快速进行到渲染上线 先给我设计」, then 「按照建议 做demo」.
+**Design he agreed to** (my four recommendations, taken as proposed): a Review tab in `/admin` — a queue in five states (To review → Fixing → Rendering → To watch → On show), a board a reviewer holds while it is open (released after 30 min idle), tap a photo to mark it with one reason, then Pass (render queued, off air) or Send back (only the marked shots are replaced; the rest stay as seen), the cut watched on the same page and put on show by any reviewer. (1) A reviewer role that sees only Review, apart from `is_admin`. (2) Any reviewer puts a watched cut on show; the owner spot-checks. (3) One reviewer per board. (4) English chrome.
+**Actions**: `apps/web/public/demos/review-console-v1/index.html` — one static page, the queue, both board kinds, the cut page and Activity, with the shots of two boards already on main (`community-board-batch1-v2`'s five, `city-wave1-board-v3`'s Brookhaven) and the Decatur / Dallas / Smyrna films. The states, reviewer names and Activity figures are staged; no button writes anything. Checked in headless Chrome (queue → mark → send back → v3, city board, cut, phone width; no page errors).
+**Not built, and what building it needs**: two tables (a board version: run, photos shown, state, who, when; a shot's rejection: photo, reason, who) with RLS; a reviewer flag on `agents` and a gate for it; the scope's own verdict tables (`community_poi_photos` / `city_poi_photos`) take the rejection — nothing global, nothing deleted; re-plan and render asked of the Mac through `host_commands`. The piece with no code behind it yet: a re-plan that keeps the shots a reviewer did not mark (phase1030's open item). For a city the shots are named by the script's lines, so how one photo is swapped there has to be read before it is promised.
+**Next steps**: his look at the sample → build, tables first.
+
 ## 2026-12-13 06:21 UTC — phase1022.6: Decatur, Dallas, Smyrna on show; wave 1's other three rendering; wave 2 started
 
 **Objective**: owner: 「三个渲染好的都上线 三个故事版都渲染 然后上线 进行下一批」.
