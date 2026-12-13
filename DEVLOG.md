@@ -26,6 +26,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 07:26 UTC — phase1022.11: wave 2 on /review; Gemini's credit ran out mid-render — a silent cut now fails; Mableton's census as a CDP
+
+**Objective**: owner: 「为啥admin review 里没看到？」, then 「Loganville Stopped: "error": {」, then 「充值好了」.
+**/review**: wave 2's boards were written before phase1032 merged, so `openBoard` never ran for them. `film:review board … --city` from main put Kennesaw, Loganville, Sandy Springs, Gainesville, then Lilburn, Powder Springs, Snellville on the queue (`demos/city-wave2-board-v2` is the second page's copy).
+**What happened**: the owner passed Gainesville and sent Loganville back. At ~07:15 UTC Gemini answered 402 "prepayment credits are depleted" on every model. Loganville's keep-board re-plan died in `plan` (the Curator's file upload) and its board read only `"error": {`. Gainesville's render finished as assembly 1eb0d8f3 with "0 narration line(s)" — a silent film — then its `page` step failed (402), so the board stayed in `rendering` and the silent cut never reached To watch.
+**Code** (main 1c4957ece):
+- `worker.py`: a cut whose script has lines and none was voiced raises ("no narration line was voiced … the film would be silent") instead of muxing music alone.
+- `mac-report.ts`: a stopped board command's error is the last step line and everything printed after it, on one line.
+- `census.ts`: a city incorporated after 2020 is read as its 2020 census designated place (layer 28; 2010's 36) — Mableton (a city since 2023) was "Mableton CDP", GEOID 1348288, and ACS 2020–2024 answers on the same GEOID. Note: ACS population 77,678 (the city's limits) against the 2020 CDP's 40,834.
+**After the top-up** (two 200s in a row on flash-lite): both boards' commands re-sent with `askMac` and no requester (`retryBoard` with the owner's agent id broke `host_commands_requested_by_fkey` after clearing Gainesville's error); Mableton continued from `profile` on its paid research (run 82729594). The reference worktree held six untracked `demos/life-v1` files byte-equal to main's; removed and restored from main so the pull could land.
+**Not done**: render workers and the Mac reporter still run old code (both load at start) — restart once idle. `devlog-order.test.ts` fails on main between phase1036 (07:19) and phase1034.1 (08:05) — another session's entries, not touched.
+
 ## 2026-12-13 07:19 UTC — phase1036: Percho mobile design demo
 
 The owner needs a public link away from the Mac mini. The previously unused
