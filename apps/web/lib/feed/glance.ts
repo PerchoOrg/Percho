@@ -26,15 +26,16 @@
  * Pure — the callers hand in rows they have already read.
  */
 
+import { haversineMiles } from '@/lib/geo/distance';
 import type { CityFundamentals } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { GlanceCell, PlaceGlance } from '@percho/shared/glance';
+import { usdShort } from '@percho/shared/money';
 import { rankShare } from '@percho/shared/rank-share';
 import { schoolGrade, typicalShare } from '@percho/shared/school-grade';
 
 /** Five Points — where "downtown Atlanta" is measured from. */
 const DOWNTOWN = { lat: 33.7537, lng: -84.3901 };
-const EARTH_MILES = 3958.8;
 const COMPASS = [
   'north',
   'northeast',
@@ -50,12 +51,8 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Straight-line miles from downtown and the compass point the place lies on. */
 export function fromDowntown(at: { lat: number; lng: number }): { miles: number; side: string } {
-  const dLat = rad(at.lat - DOWNTOWN.lat);
   const dLng = rad(at.lng - DOWNTOWN.lng);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(DOWNTOWN.lat)) * Math.cos(rad(at.lat)) * Math.sin(dLng / 2) ** 2;
-  const miles = 2 * EARTH_MILES * Math.asin(Math.sqrt(h));
+  const miles = haversineMiles(DOWNTOWN, at);
   const y = Math.sin(dLng) * Math.cos(rad(at.lat));
   const x =
     Math.cos(rad(DOWNTOWN.lat)) * Math.sin(rad(at.lat)) -
@@ -171,12 +168,6 @@ function distanceCell(at: { lat: number; lng: number } | null): GlanceCell | nul
   const { miles, side } = fromDowntown(at);
   if (miles < 1.5) return null;
   return { value: `${Math.round(miles)} mi`, label: `${side} of Atlanta`, topic: 'convenience' };
-}
-
-/** "$649K", "$1.2M" — a community profile's own `display` form (`profile-build.ts`). */
-function usdShort(value: number): string {
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  return `$${Math.round(value / 1000)}K`;
 }
 
 const present = (cells: Array<GlanceCell | null>): GlanceCell[] =>

@@ -1,3 +1,4 @@
+import { usdShort } from '@percho/shared/money';
 import { describe, expect, it } from 'vitest';
 import { communityProfileSchema } from '../zod/community-profile';
 import {
@@ -8,7 +9,6 @@ import {
   buildProfile,
   mergeProfile,
   milesBetween,
-  usdShort,
 } from './profile-build';
 
 const years = (from: number, values: number[]) =>

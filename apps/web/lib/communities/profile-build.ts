@@ -39,6 +39,8 @@
  *   list of what may be charted; everything else is left out.
  */
 
+import { haversineMiles } from '@/lib/geo/distance';
+import { usdShort } from '@percho/shared/money';
 import { MIN_SALES } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
 import { CITY_DISTRICTS, CITY_SITES, COUNTY_LINKS, REDFIN_CITIES } from './local-links';
@@ -269,12 +271,6 @@ const SLIGHT_WORDS: ReadonlySet<string> = new Set([
 const key = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
 const count = (n: number) => n.toLocaleString('en-US');
 
-/** "$747K", "$1.2M" */
-export function usdShort(value: number): string {
-  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  return `$${Math.round(value / 1000)}K`;
-}
-
 /** "1,050" → 1050. The column is text. */
 function number(v: string | number | null): number | null {
   if (v === null) return null;
@@ -284,11 +280,7 @@ function number(v: string | number | null): number | null {
 
 /** Great-circle miles between two points. */
 export function milesBetween(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const h =
-    Math.sin(rad(bLat - aLat) / 2) ** 2 +
-    Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLng - aLng) / 2) ** 2;
-  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+  return haversineMiles({ lat: aLat, lng: aLng }, { lat: bLat, lng: bLng });
 }
 
 /** Where a value stands among `sorted` (largest first): its rank, and the share ranked below it. */

@@ -1,5 +1,6 @@
+import { usdPrice } from '@percho/shared/money';
 import { describe, expect, it } from 'vitest';
-import { agentPush, buyerPush, buyerPushes, homesWords, shortPrice } from './push';
+import { agentPush, buyerPush, buyerPushes, homesWords } from './push';
 
 const wc = { id: 'h1', price: 649_000, community: 'White Columns' };
 const sl = { id: 'h2', price: 712_000, community: 'Sugarloaf' };
@@ -7,9 +8,9 @@ const sw = { id: 'h3', price: 1_250_000, community: 'St Ives' };
 
 describe('words', () => {
   it('prints prices short', () => {
-    expect(shortPrice(649_000)).toBe('$649K');
-    expect(shortPrice(1_250_000)).toBe('$1.25M');
-    expect(shortPrice(2_000_000)).toBe('$2M');
+    expect(usdPrice(649_000)).toBe('$649K');
+    expect(usdPrice(1_250_000)).toBe('$1.25M');
+    expect(usdPrice(2_000_000)).toBe('$2M');
   });
 
   it('names two homes and counts the rest', () => {

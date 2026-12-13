@@ -8,6 +8,7 @@
  * city's history, a plan — is taken as right since phase909 and dropped only
  * when obviously wrong (`isCurrent` for a ranking's year).
  */
+import { haversineMiles } from '@/lib/geo/distance';
 import type { CityCensus } from './census';
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -101,23 +102,13 @@ export function locationNote(
 ): string {
   const rad = Math.PI / 180;
   const dLng = (city.lng - anchor.lng) * rad;
-  const miles = straightMiles(city, anchor);
+  const miles = haversineMiles(city, anchor);
   const y = Math.sin(dLng) * Math.cos(city.lat * rad);
   const x =
     Math.cos(anchor.lat * rad) * Math.sin(city.lat * rad) -
     Math.sin(anchor.lat * rad) * Math.cos(city.lat * rad) * Math.cos(dLng);
   const bearing = (Math.atan2(y, x) / rad + 360) % 360;
   return `${Math.round(miles)} mi ${COMPASS[Math.round(bearing / 22.5) % 16]} of ${anchor.name}`;
-}
-
-function straightMiles(p: { lat: number; lng: number }, q: { lat: number; lng: number }): number {
-  const rad = Math.PI / 180;
-  const dLat = (p.lat - q.lat) * rad;
-  const dLng = (p.lng - q.lng) * rad;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(q.lat * rad) * Math.cos(p.lat * rad) * Math.sin(dLng / 2) ** 2;
-  return 3958.8 * 2 * Math.asin(Math.sqrt(a));
 }
 
 /**
@@ -130,7 +121,7 @@ export function anchorsAway<A extends { lat: number; lng: number }>(
   city: { lat: number; lng: number },
   anchors: readonly A[],
 ): A[] {
-  return anchors.filter((a) => straightMiles(city, a) >= 3);
+  return anchors.filter((a) => haversineMiles(city, a) >= 3);
 }
 
 /** A ranking is news for two years: this year's list or last year's. */

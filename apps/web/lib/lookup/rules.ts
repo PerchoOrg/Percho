@@ -3,6 +3,7 @@
  * be tested: which home on the feed is the one asked about, and which filmed
  * places are nearest. Pure.
  */
+import { haversineMiles } from '@/lib/geo/distance';
 
 /** Street kinds, dropped so "Dr" and "Drive" read alike. */
 export const STREET_KINDS = new Set([
@@ -81,13 +82,7 @@ export function milesBetween(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
 ): number {
-  const toRad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * toRad;
-  const dLng = (b.lng - a.lng) * toRad;
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(a.lat * toRad) * Math.cos(b.lat * toRad) * Math.sin(dLng / 2) ** 2;
-  return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+  return haversineMiles(a, b);
 }
 
 /** The `count` places nearest the point, nearest first, each with its distance; one without a point is left out. */

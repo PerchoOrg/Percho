@@ -16,6 +16,7 @@
  *     still comes at most once a day. A follow they stopped stops the push
  *     too. `push_pick_told` keeps what each has been pushed.
  */
+import { usdPrice } from '@percho/shared/money';
 import type { PushMessage } from '../push/payload';
 import { withAdded } from './rules';
 
@@ -25,15 +26,7 @@ export interface PushHome {
   community: string;
 }
 
-/** "$649K", "$1.25M". */
-export function shortPrice(n: number): string {
-  return n >= 1_000_000
-    ? `$${(n / 1_000_000).toFixed(2).replace(/\.?0+$/, '')}M`
-    : `$${Math.round(n / 1000)}K`;
-}
-
-const homeWords = (h: PushHome) =>
-  h.price ? `${h.community} ${shortPrice(h.price)}` : h.community;
+const homeWords = (h: PushHome) => (h.price ? `${h.community} ${usdPrice(h.price)}` : h.community);
 
 /** "White Columns $649K, Sugarloaf $712K and 2 more". */
 export function homesWords(homes: readonly PushHome[]): string {
@@ -68,7 +61,7 @@ export function buyerPush(p: {
   return {
     title:
       p.homes.length === 1 && only
-        ? `New home in your budget in ${only.community}${only.price ? `, ${shortPrice(only.price)}` : ''}`
+        ? `New home in your budget in ${only.community}${only.price ? `, ${usdPrice(only.price)}` : ''}`
         : `${p.homes.length} new homes in your budget`,
     body: p.homes.length === 1 ? from : `${homesWords(p.homes)}. ${from}`,
     path: `/picks/${p.code}`,

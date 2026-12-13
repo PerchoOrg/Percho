@@ -14,7 +14,8 @@
  * Promote to PostGIS + earth_box() if/when this becomes a hot path.
  */
 
-const EARTH_RADIUS_MI = 3959;
+/** The mean radius; the copies this replaced (phase1025) used it, the old 3959 here did not. */
+const EARTH_RADIUS_MI = 3958.8;
 const EARTH_RADIUS_M = 6371000;
 
 export interface LatLng {

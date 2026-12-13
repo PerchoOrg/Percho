@@ -26,6 +26,7 @@ import {
 	type HomeKind,
 } from "./community-profile";
 import { SCHOOL_GRADES } from "./glance";
+import { usdPrice } from "./money";
 import type { ItemFeatures } from "./recommend";
 
 /** A community as the finder reads it. */
@@ -351,20 +352,10 @@ export function priceWords(price: readonly PriceBand[]): string {
 	);
 }
 
-/**
- * "$675K", "$1.2M" — `priceLabel`'s, written again here: the feed's module
- * reaches this one, and importing it back makes a loop.
- */
-function money(value: number): string {
-	return value >= 1_000_000
-		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
-		: `$${Math.round(value / 1000)}K`;
-}
-
 /** "$450K – $900K"; one figure when the two ends print alike. */
 export function rangeWords(range: { lo: number; hi: number }): string {
-	const lo = money(range.lo);
-	const hi = money(range.hi);
+	const lo = usdPrice(range.lo);
+	const hi = usdPrice(range.hi);
 	return lo === hi ? lo : `${lo} – ${hi}`;
 }
 

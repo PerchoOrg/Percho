@@ -17,6 +17,7 @@
     "./insights": "./src/insights.ts",
     "./lenses": "./src/lenses.ts",
     "./lookup": "./src/lookup.ts",
+    "./money": "./src/money.ts",
     "./picks": "./src/picks.ts",
     "./priorities": "./src/priorities.ts",
     "./recommend": "./src/recommend.ts",
