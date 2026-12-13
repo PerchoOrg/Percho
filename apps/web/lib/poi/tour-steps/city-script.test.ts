@@ -117,6 +117,13 @@ describe('scriptPlaces', () => {
     expect(place).toMatchObject({ key: 'P1', chapter: 'signature', fact: 'Built in 1839.' });
     expect(place?.photos.map((p) => p.id)).toEqual(['a', 'b', 'd']);
   });
+  it('offers a highlight with one photo when asked to (phase1022.13 — small towns)', () => {
+    const one = [photo('a')];
+    expect(scriptPlaces(one, [mill], 'Lithonia')).toEqual([]);
+    expect(scriptPlaces(one, [mill], 'Lithonia', new Set(), 1).map((p) => p.name)).toEqual([
+      'Old Mill Park',
+    ]);
+  });
   it('withholds a fact that did not stand on its page', () => {
     const photos = [photo('a'), photo('b'), photo('c')];
     expect(scriptPlaces(photos, [mill], 'Roswell')[0]?.fact).toBeNull();

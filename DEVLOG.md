@@ -26,6 +26,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 14:19 UTC — phase1022.13: a small town is filmed with what it has — every place with a photo offered; Lithonia
+
+**Objective**: Lithonia's `script` refused: "18 usable photo(s) of 6 place(s) — a film needs two dozen". I offered to skip it; owner: 「不跳过 有啥拍啥」.
+**Found**: the first round had taken everything there was — Google's photos of all 11 places research named (~60), 2 from the city's site, 9 from Commons, 0 FMLS (no gallery for any of its 6 neighbourhoods). The 24-photo floor was a refusal, against 「永远不要退稿」.
+**Code** (`city-script.ts`): under `FULL_POOL` (24) offered photos, `scriptPlaces(…, minPhotos = 1)` offers every highlight with a usable photo; the step stops only under `MIN_POOL` (12). Tested.
+**Lithonia**: 18 photos / 6 places → 22 / 10 (Bruce Street School, City of Lithonia, the library, Lucious Sanders Recreation Center added). Weak spots, said before the run: no neighbourhood photos (Homes has only Granite Crossing Apartments' two); no wide view of the city to open on. `--steps script,plan --run 6089d6e0` (one Carbon call), then its board.
+
 ## 2026-12-13 07:41 UTC — phase1037: four feed cards at /demos
 
 Compare the same St Ives and Laurel Springs films in four layouts. Phones

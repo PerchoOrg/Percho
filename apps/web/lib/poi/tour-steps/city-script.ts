@@ -65,6 +65,10 @@ const PHOTOS_OF_THE_CITY = 14;
  * itself fails (no answer, an HTTP error) is asked once more.
  */
 const ATTEMPTS = 2;
+/** A pool this size makes a film the usual way; below it every place is offered (phase1022.13). */
+const FULL_POOL = 24;
+/** Fewer photos than this cannot make a film of five sections at all. */
+const MIN_POOL = 12;
 /** Shots under a line: enough for a cut every three to five seconds. */
 const MIN_SHOTS_PER_LINE = 2;
 /** The longest a photo may stay up. Roswell's first highlight script held them 6–8 s. */
@@ -198,6 +202,12 @@ export function scriptPlaces(
   cityName: string,
   /** Places the `shots` step found for the direction's wanted pictures (phase859). */
   found: ReadonlySet<string> = new Set(),
+  /**
+   * The fewest photos a highlight needs to be offered (phase1022.13): one, for
+   * a town whose places do not hold `FILM_READY_PHOTOS` — owner on Lithonia:
+   * 「不跳过 有啥拍啥」.
+   */
+  minPhotos = FILM_READY_PHOTOS,
 ): ScriptPlace[] {
   const byPlace = new Map<string, PoolPhoto[]>();
   for (const p of pool) {
@@ -217,7 +227,7 @@ export function scriptPlaces(
       ? 1
       : highlight.kind === 'schools'
         ? FILM_READY_SCHOOL_PHOTOS
-        : FILM_READY_PHOTOS;
+        : Math.min(FILM_READY_PHOTOS, minPhotos);
     if (own.length < need) continue;
     if (general && !own.some((p) => isWideView(p.description))) continue;
     places.push({
@@ -1409,12 +1419,17 @@ export async function runCityScript(
     run.step_results.shots as { beat_places?: Record<string, string[]> } | undefined
   )?.beat_places ?? {}) as Record<string, string[]>;
   const found = new Set(Object.values(beatPlaces).flat());
-  const places = scriptPlaces(pool, highlights, city.name, found);
+  // A small town whose places hold few photos offers every place with one
+  // (phase1022.13 — owner on Lithonia's 18: 「不跳过 有啥拍啥」); only a pool
+  // too small to make a film at all stops the step.
+  const standard = scriptPlaces(pool, highlights, city.name, found);
+  const few = standard.flatMap((p) => p.photos).length < FULL_POOL;
+  const places = few ? scriptPlaces(pool, highlights, city.name, found, 1) : standard;
   const offered = places.flatMap((p) => p.photos);
-  if (offered.length < 24) {
+  if (offered.length < MIN_POOL) {
     return {
       error: 'too_few_photos',
-      message: `${offered.length} usable photo(s) of ${places.length} place(s) in ${city.name} — a film needs two dozen at least. Run the fetch steps (Fetch POIs, Fetch Sites, Commons, Homes, School Sites) and Tag & Filter.`,
+      message: `${offered.length} usable photo(s) of ${places.length} place(s) in ${city.name} — too few for any film (${MIN_POOL} at least). Run the fetch steps (Fetch POIs, Fetch Sites, Commons, Homes, School Sites) and Tag & Filter.`,
     };
   }
   const short = (id: string) => id.slice(0, 8);
