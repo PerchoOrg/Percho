@@ -1,5 +1,4 @@
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
-import { POI_PHOTO_BUCKET } from '../entity-scope';
 /**
  * `schools` step — photos from a school's own website, for a school Google has
  * no photo of (phase837).
@@ -18,8 +17,9 @@ import { POI_PHOTO_BUCKET } from '../entity-scope';
  * mentioned in the narration instead (`narration.ts`).
  */
 import { getPlaceWebsite } from '../google-places';
-import { collectPagePhotos, extensionFor } from '../ingest-page-photos';
+import { collectPagePhotos } from '../ingest-page-photos';
 import { sameImage } from '../same-image';
+import { storePoiPhoto } from '../store-photo';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
@@ -121,24 +121,16 @@ export async function runSchoolSites(sb: TourDb, run: RunRow) {
 
     let here = 0;
     for (const image of kept) {
-      const storagePath = `poi/${link.poi_id}/${image.contentHash.slice(0, 32)}${extensionFor(image.contentType)}`;
-      const { error: upErr } = await sb.storage
-        .from(POI_PHOTO_BUCKET)
-        .upload(storagePath, image.bytes, { contentType: image.contentType, upsert: true });
-      if (upErr) continue;
-      const { error: rowErr } = await sb.from('poi_photos').insert({
-        poi_id: link.poi_id,
+      const stored = await storePoiPhoto(sb, link.poi_id, {
+        bytes: image.bytes,
+        contentType: image.contentType,
+        width: image.width,
+        height: image.height,
         source: 'school_site',
-        storage_path: storagePath,
-        content_hash: image.contentHash,
-        width_px: image.width,
-        height_px: image.height,
-        bytes: image.bytes.length,
         attribution: { source_page: page, source_image: image.url },
-        status: 'pending',
-        enhanced_status: 'queued',
+        contentHash: image.contentHash,
       });
-      if (!rowErr) here += 1;
+      if (stored.ok) here += 1;
     }
     added += here;
     schools.push({ school: name, result: `${here} photo(s) from ${page}` });

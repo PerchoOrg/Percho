@@ -33,9 +33,8 @@
 import { createHash } from 'node:crypto';
 import { BridgeClient, hasBridgeCredentials } from '@/lib/mls/bridge-client';
 import type { ResoMedia, ResoProperty } from '@/lib/mls/reso-types';
-import { POI_PHOTO_BUCKET } from '@/lib/poi/entity-scope';
 import { imageSizeOf } from '@/lib/poi/image-size';
-import { extensionFor } from '@/lib/poi/ingest-page-photos';
+import { storePoiPhoto } from '@/lib/poi/store-photo';
 import { type RunRow, type TourDb, mustWrite, saveStep } from './shared';
 
 /** Newest listings read. Agents reuse the same amenity set; eight is plenty. */
@@ -154,35 +153,29 @@ export async function storeGalleryPhotos(
     if (known.has(contentHash)) continue;
     known.add(contentHash);
 
-    const storagePath = `poi/${poiId}/${contentHash.slice(0, 32)}${extensionFor(contentType)}`;
-    const { error: upErr } = await sb.storage
-      .from(POI_PHOTO_BUCKET)
-      .upload(storagePath, bytes, { contentType, upsert: true });
-    if (upErr) continue;
-    await mustWrite(
-      'listings: poi_photos',
-      sb.from('poi_photos').insert({
-        poi_id: poiId,
-        source: 'community_site',
-        storage_path: storagePath,
-        content_hash: contentHash,
-        width_px: size.width,
-        height_px: size.height,
-        bytes: bytes.length,
-        attribution: {
-          source_note: sourceNote(listing),
-          fmls: {
-            listing_id: listing.ListingId ?? null,
-            listing_key: listing.ListingKey,
-            pool_private: listing.PoolPrivateYN ?? null,
-            order: media.Order,
-            image_of: media.ImageOf ?? null,
-          },
+    const stored = await storePoiPhoto(sb, poiId, {
+      bytes,
+      contentType,
+      width: size.width,
+      height: size.height,
+      source: 'community_site',
+      attribution: {
+        source_note: sourceNote(listing),
+        fmls: {
+          listing_id: listing.ListingId ?? null,
+          listing_key: listing.ListingKey,
+          pool_private: listing.PoolPrivateYN ?? null,
+          order: media.Order,
+          image_of: media.ImageOf ?? null,
         },
-        status: 'pending',
-        enhanced_status: 'queued',
-      }),
-    );
+      },
+      contentHash,
+    });
+    // A failed upload skips the photo; a failed row stops the step, as before.
+    if (!stored.ok) {
+      if (stored.stage === 'upload') continue;
+      throw new Error(`listings: poi_photos: ${stored.message}`);
+    }
     added += 1;
     used.add(listing.ListingId ?? listing.ListingKey);
   }

@@ -14,9 +14,9 @@
 import { createHash } from 'node:crypto';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
-import { POI_PHOTO_BUCKET } from './entity-scope';
 import { imageSizeOf } from './image-size';
 import { filenameWidth, sameImage } from './same-image';
+import { storePoiPhoto } from './store-photo';
 
 /** A page's own chrome — logos, spacers, share icons — is never content. */
 const MIN_EDGE_PX = 400;
@@ -374,19 +374,6 @@ export async function collectPagePhotos(
 }
 
 /**
- * The file extension the stored object must carry.
- *
- * It has to match the bytes: the render worker and the enhancer open the file
- * by path, and a WebP saved as `.jpg` is a decode error two steps later rather
- * than here.
- */
-export function extensionFor(contentType: string): string {
-  if (contentType.includes('png')) return '.png';
-  if (contentType.includes('webp')) return '.webp';
-  return '.jpg';
-}
-
-/**
  * Content hashes of every photo on every POI linked to the community, and the
  * site photos it holds (source URL and size), for `sameImage`.
  */
@@ -507,38 +494,24 @@ export async function ingestPagePhotos(
     known.add(contentHash);
     sitePhotos.push(image);
 
-    const storagePath = `poi/${poi.id}/${contentHash.slice(0, 32)}${extensionFor(contentType)}`;
-    const { error: upErr } = await sb.storage
-      .from(POI_PHOTO_BUCKET)
-      .upload(storagePath, bytes, { contentType, upsert: true });
-    if (upErr) {
-      skipped.push({ url, reason: `upload failed: ${upErr.message}` });
+    const stored = await storePoiPhoto(sb, poi.id, {
+      bytes,
+      contentType,
+      width: image.width,
+      height: image.height,
+      source: 'community_site',
+      attribution: { source_page: pageUrl, source_image: url },
+      contentHash,
+    });
+    if (!stored.ok) {
+      skipped.push({
+        url,
+        reason: `${stored.stage === 'upload' ? 'upload' : 'insert'} failed: ${stored.message}`,
+      });
       continue;
     }
 
-    const { data: row, error: rowErr } = (await sb
-      .from('poi_photos')
-      .insert({
-        poi_id: poi.id,
-        source: 'community_site',
-        storage_path: storagePath,
-        content_hash: contentHash,
-        width_px: image.width,
-        height_px: image.height,
-        bytes: bytes.length,
-        attribution: { source_page: pageUrl, source_image: url },
-        // Pending, always. The whole point of this path is human review.
-        status: 'pending',
-        enhanced_status: 'queued',
-      })
-      .select('id')
-      .single()) as { data: { id: string } | null; error: { message: string } | null };
-    if (rowErr || !row) {
-      skipped.push({ url, reason: `insert failed: ${rowErr?.message ?? 'unknown'}` });
-      continue;
-    }
-
-    queued.push(row.id);
+    queued.push(stored.id);
     added += 1;
   }
 

@@ -1,16 +1,4 @@
-/**
- * What the city film's fetch steps share (phase849): the places a city's
- * photos are filed under, and storing a photo on one.
- *
- * A highlight research placed on the map has Google's place. A photo that is
- * of the city rather than of one listed place — a page of the city's own
- * site, a Commons file found by the city's name, a neighbourhood's listing
- * gallery — is filed under a synthetic place (`percho:city:…`), as the
- * hand-made cities' Commons labels were (`scripts/admin/city-photos.ts`).
- */
-import { createHash } from 'node:crypto';
-import { POI_PHOTO_BUCKET } from '../entity-scope';
-import { extensionFor } from '../ingest-page-photos';
+import { contentHashOf, storePoiPhoto } from '../store-photo';
 import { type TourDb, asJson, mustWrite } from './shared';
 
 /** The place the city's general views are filed under. Named for the city. */
@@ -90,26 +78,14 @@ export async function storePhoto(
     attribution: Record<string, unknown>;
   },
 ): Promise<boolean> {
-  const contentHash = createHash('sha256').update(photo.bytes).digest('hex');
+  const contentHash = contentHashOf(photo.bytes);
   if (held.has(contentHash)) return false;
-  const storagePath = `poi/${poiId}/${contentHash.slice(0, 32)}${extensionFor(photo.contentType)}`;
-  const { error: upErr } = await sb.storage
-    .from(POI_PHOTO_BUCKET)
-    .upload(storagePath, photo.bytes, { contentType: photo.contentType, upsert: true });
-  if (upErr) return false;
-  const { error } = await sb.from('poi_photos').insert({
-    poi_id: poiId,
-    source: photo.source,
-    storage_path: storagePath,
-    content_hash: contentHash,
-    width_px: photo.width,
-    height_px: photo.height,
-    bytes: photo.bytes.length,
+  const stored = await storePoiPhoto(sb, poiId, {
+    ...photo,
     attribution: asJson(photo.attribution),
-    status: 'pending',
-    enhanced_status: 'queued',
+    contentHash,
   });
-  if (error) return false;
+  if (!stored.ok) return false;
   held.add(contentHash);
   return true;
 }
