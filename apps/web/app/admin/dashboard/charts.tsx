@@ -181,8 +181,11 @@ export function LineChart({
 
 export function ColumnChart({
   points,
+  prefix = '',
 }: {
   points: { label: string; value: number }[];
+  /** Written before every figure — `$`. */
+  prefix?: string;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const top = Math.max(1, ...points.map((p) => p.value));
@@ -190,8 +193,11 @@ export function ColumnChart({
     <div>
       <div className="flex gap-2">
         <div className="flex h-24 flex-col justify-between text-right text-[10px] text-muted tabular-nums">
-          <span>{top}</span>
-          <span>0</span>
+          <span>
+            {prefix}
+            {top}
+          </span>
+          <span>{prefix}0</span>
         </div>
         <div
           className="flex h-24 flex-1 items-end gap-0.5 border-line border-b"
@@ -213,7 +219,8 @@ export function ColumnChart({
               />
               {hover === i && (
                 <span className="-translate-x-1/2 pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] text-bg tabular-nums">
-                  {p.label}: {p.value}
+                  {p.label}: {prefix}
+                  {p.value}
                 </span>
               )}
             </div>

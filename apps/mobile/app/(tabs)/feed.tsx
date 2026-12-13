@@ -1325,6 +1325,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					at,
 					card,
 					verdict: "left",
+					option: optionIndex,
 					funnelStage: stage,
 					sessionN,
 					activeIndex: index,
@@ -1389,6 +1390,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						sessionN,
 						activeIndex: activeIndexRef.current,
 						...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+						...(option !== undefined ? { option: index } : {}),
 					}),
 				);
 				fresh =

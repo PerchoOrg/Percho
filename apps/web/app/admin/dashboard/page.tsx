@@ -10,6 +10,16 @@
  * what is in the app, film making, the Mac mini), then the detail the old
  * /admin/usage page was: day by day, reviews, every install and its steps.
  *
+ * phase1038 (owner 2026-12-13, 「全做」 on a review of this page against what
+ * had shipped since): what waits on someone (storyboards, cuts to watch,
+ * feedback, reviews) under the headline figures; Community Picks, homes
+ * looked up, question answers, app builds and the taps the app recorded but
+ * the page never showed; the website's own visits (`site_views`) apart from
+ * the links handed out; the pipeline's spend from the Mac's ledgers
+ * (`spend_daily`). A film counts as in the app only when it is on show — an
+ * off-air cut waiting for review is not (`isOffAir`). Leads (none ever) and
+ * the communities-on-the-map count went.
+ *
  * Team devices are left out unless asked for — an install that ever sent an
  * event signed in as an admin agent. With a few dozen installs the team is a
  * third of them, and every film watch in the first days was ours.
@@ -19,7 +29,16 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
+import {
+  type SiteRow,
+  isSiteButton,
+  questionRows,
+  siteSummary,
+  taps,
+  versionRows,
+} from '@/lib/usage/activity';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
 import {
   type InstallRow,
@@ -32,7 +51,6 @@ import {
   funnel,
   lastDays,
 } from '@/lib/usage/summary';
-import { loadSpend } from '@/lib/worker-hub/activity';
 import { REPORT_STALE_SEC } from '@/lib/worker-hub/alerts';
 import { formatDuration, formatUsd } from '@/lib/worker-hub/format';
 import { reportAgeSec } from '@/lib/worker-hub/report';
@@ -102,6 +120,11 @@ const shortDay = (day: string) =>
     day: 'numeric',
     timeZone: 'UTC',
   });
+const PROVIDER_NAMES: Record<string, string> = {
+  gemini: 'Gemini',
+  claude: 'Claude',
+  'google-maps': 'Google Maps',
+};
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
 function returned(r: { back: number; of: number } | null): string {
@@ -128,6 +151,53 @@ function filmLabel(id: string, names: Map<string, string>): string {
   return names.get(id) ?? id.slice(0, 8);
 }
 
+type Cut = {
+  place: string | null;
+  status: string;
+  error: string | null;
+  created_at: string;
+  updated_at: string | null;
+};
+
+/**
+ * Where each place's films stand. On show: a ready cut that is not off air
+ * (the app plays the newest of those). Withdrawn: none on show and the newest
+ * cut taken down by the owner. Waiting: a ready off-air cut newer than what
+ * is on show — a review or a cut to watch. Putting a cut on show dates it
+ * then (`film-review live`), so `created_at` in the week is "went on show
+ * this week".
+ */
+function filmState(cuts: readonly Cut[], weekAgo: string) {
+  const byPlace = new Map<string, Cut[]>();
+  for (const c of cuts) {
+    if (c.place) byPlace.set(c.place, [...(byPlace.get(c.place) ?? []), c]);
+  }
+  let onShow = 0;
+  let withdrawn = 0;
+  let waiting = 0;
+  let firstThisWeek = 0;
+  let shownThisWeek = 0;
+  let offAirThisWeek = 0;
+  for (const list of byPlace.values()) {
+    const shown = list
+      .filter((c) => c.status === 'ready' && !isOffAir(c.created_at))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const newest = [...list].sort((a, b) =>
+      (a.updated_at ?? a.created_at).localeCompare(b.updated_at ?? b.created_at),
+    );
+    const latest = shown.at(-1);
+    if (latest) onShow += 1;
+    else if (/^(withdrawn|pulled)/i.test(newest.at(-1)?.error ?? '')) withdrawn += 1;
+    if (shown[0] && shown[0].created_at > weekAgo) firstThisWeek += 1;
+    shownThisWeek += shown.filter((c) => c.created_at > weekAgo).length;
+    const offAir = list.filter((c) => c.status === 'ready' && isOffAir(c.created_at));
+    offAirThisWeek += offAir.filter((c) => (c.updated_at ?? '') > weekAgo).length;
+    const since = latest?.created_at ?? '';
+    if (offAir.some((c) => (c.updated_at ?? '') > since)) waiting += 1;
+  }
+  return { onShow, withdrawn, waiting, firstThisWeek, shownThisWeek, offAirThisWeek };
+}
+
 function Card({
   title,
   note,
@@ -140,6 +210,26 @@ function Card({
       {note ? <p className="mt-0.5 mb-3 text-muted text-xs">{note}</p> : <div className="mb-3" />}
       {children}
     </section>
+  );
+}
+
+function Waiting({
+  href,
+  n,
+  what,
+  note,
+  quiet = false,
+}: { href: string; n: number; what: string; note?: string; quiet?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`rounded-full border px-3 py-1 hover:border-line-strong ${
+        n > 0 && !quiet ? 'border-green/40 bg-surface' : 'bg-surface text-ink2'
+      }`}
+    >
+      <span className="font-semibold tabular-nums">{n}</span> {what}
+      {note ? <span className="text-muted"> · {note}</span> : null}
+    </Link>
   );
 }
 
@@ -239,10 +329,12 @@ export default async function DashboardPage({
     return `/admin/dashboard?${q}`;
   };
 
-  const agentsRead = await sb.from('agents').select('user_id, is_admin, created_at');
+  const agentsRead = await sb.from('agents').select('id, user_id, is_admin, created_at');
   if (agentsRead.error) throw new Error(`agents read failed: ${agentsRead.error.message}`);
   const agents = agentsRead.data ?? [];
   const adminUsers = agents.filter((a) => a.is_admin).map((a) => a.user_id);
+  const adminAgents = new Set(agents.filter((a) => a.is_admin).map((a) => a.id));
+  const windowStart = new Date(now.getTime() - window * DAY_MS).toISOString();
 
   const [
     eventsRead,
@@ -255,18 +347,24 @@ export default async function DashboardPage({
     requests,
     films,
     cuts,
-    leads,
     assemblies,
     cityAssemblies,
     homes,
-    communities,
     clipsReady,
     clipsFailed,
-    spend,
     host,
     incidents,
     reviewsRead,
     timeline,
+    boards,
+    picks,
+    pickReactions,
+    pickFollows,
+    lookups,
+    feedbackOpen,
+    spendRead,
+    seedance,
+    siteRead,
   ] = await Promise.all([
     readAll<UsageRow>(
       (from, to) =>
@@ -338,19 +436,27 @@ export default async function DashboardPage({
       .limit(6),
     sb.from('agent_films').select('status'),
     sb.from('share_cuts').select('id', { count: 'exact', head: true }).eq('status', 'ready'),
-    sb.from('leads').select('id', { count: 'exact', head: true }),
-    sb
-      .from('tour_assemblies')
-      .select('community_id, status, error, updated_at')
-      .order('updated_at', { ascending: true })
-      .limit(1000),
-    sb
-      .from('city_tour_assemblies')
-      .select('city_id, status, updated_at')
-      .order('updated_at', { ascending: true })
-      .limit(1000),
+    // Every cut, paged: a place's film is its newest ready cut on show, and
+    // the newest are the ones a capped read would drop.
+    readAll(
+      (from, to) =>
+        sb
+          .from('tour_assemblies')
+          .select('community_id, status, error, created_at, updated_at')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'community cuts',
+    ),
+    readAll(
+      (from, to) =>
+        sb
+          .from('city_tour_assemblies')
+          .select('city_id, status, error, created_at, updated_at')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'city cuts',
+    ),
     sb.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-    sb.from('communities').select('id', { count: 'estimated', head: true }),
     sb
       .from('photo_clips')
       .select('id', { count: 'exact', head: true })
@@ -361,7 +467,6 @@ export default async function DashboardPage({
       .select('id', { count: 'exact', head: true })
       .eq('status', 'failed')
       .gte('updated_at', weekAgo),
-    loadSpend().catch(() => null),
     readHostStatus().catch(() => null),
     readHostAlerts().catch(() => []),
     sb
@@ -380,6 +485,45 @@ export default async function DashboardPage({
           .order('id', { ascending: false })
           .limit(PAGE)
       : null,
+    sb.from('film_boards').select('kind, state, created_at, updated_at'),
+    sb
+      .from('community_picks')
+      .select('id, agent_id, draft, sent_at, opened_at, closed_at, watch_new, created_at'),
+    sb.from('community_pick_reactions').select('pick_id, verdict, watched_at, opened_homes'),
+    sb.from('community_pick_follows').select('pick_id'),
+    sb
+      .from('address_lookups')
+      .select('user_id, community_id, filmed, q, address, created_at')
+      .gte('created_at', windowStart)
+      .order('created_at', { ascending: false })
+      .limit(500),
+    sb.from('app_feedback').select('kind, created_at').is('handled_at', null),
+    sb
+      .from('spend_daily')
+      .select('day, provider, item, calls, failed, unpriced, usd, updated_at')
+      .gte('day', days[0] ?? today)
+      .limit(5000),
+    readAll(
+      (from, to) =>
+        sb
+          .from('photo_clips')
+          .select('cost_usd, created_at')
+          .gte('created_at', windowStart)
+          .not('cost_usd', 'is', null)
+          .order('id', { ascending: true })
+          .range(from, to),
+      'Seedance clips',
+    ),
+    readAll<SiteRow>(
+      (from, to) =>
+        sb
+          .from('site_views')
+          .select('at, path, visit, referrer, source, phone')
+          .gte('at', windowStart)
+          .order('id', { ascending: true })
+          .range(from, to),
+      'site views',
+    ),
   ]);
   if (timeline?.error) throw new Error(`timeline read failed: ${timeline.error.message}`);
   if (reviewsRead.error) throw new Error(`reviews read failed: ${reviewsRead.error.message}`);
@@ -389,13 +533,16 @@ export default async function DashboardPage({
     requests,
     films,
     cuts,
-    leads,
-    assemblies,
-    cityAssemblies,
     homes,
-    communities,
     clipsReady,
     clipsFailed,
+    boards,
+    picks,
+    pickReactions,
+    pickFollows,
+    lookups,
+    feedbackOpen,
+    spendRead,
   })) {
     if (r.error) throw new Error(`${what} read failed: ${r.error.message}`);
   }
@@ -464,7 +611,8 @@ export default async function DashboardPage({
   }
   const bySource = new Map<string, number>();
   for (const c of clicks.rows) {
-    if (!within(c.created_at, inWindow)) continue;
+    // The site's own buttons are counted with the website's visits.
+    if (!within(c.created_at, inWindow) || isSiteButton(c.source)) continue;
     const key = c.source ?? '(no name on the link)';
     bySource.set(key, (bySource.get(key) ?? 0) + 1);
   }
@@ -480,21 +628,14 @@ export default async function DashboardPage({
   const emptyTop = [...empty.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   // ── supply ────────────────────────────────────────────────────────────
-  const lastCut = new Map<string, { status: string; error: string | null }>();
-  for (const a of assemblies.data ?? []) {
-    if (a.community_id) lastCut.set(a.community_id, { status: a.status, error: a.error });
-  }
-  const live = [...lastCut.values()].filter((c) => c.status === 'ready').length;
-  const withdrawn = [...lastCut.values()].filter(
-    (c) => c.status !== 'ready' && /^(withdrawn|pulled)/i.test(c.error ?? ''),
-  ).length;
-  const cityLive = new Set(
-    (cityAssemblies.data ?? []).filter((a) => a.status === 'ready').map((a) => a.city_id),
-  ).size;
-  const cutThisWeek =
-    (assemblies.data ?? []).filter((a) => a.status === 'ready' && a.updated_at > weekAgo).length +
-    (cityAssemblies.data ?? []).filter((a) => a.status === 'ready' && a.updated_at > weekAgo)
-      .length;
+  const communityFilms = filmState(
+    assemblies.rows.map((a) => ({ place: a.community_id, ...a })),
+    weekAgo,
+  );
+  const cityFilms = filmState(
+    cityAssemblies.rows.map((a) => ({ place: a.city_id, ...a })),
+    weekAgo,
+  );
   const made = clipsReady.count ?? 0;
   const failed = clipsFailed.count ?? 0;
   const spotlights = films.data ?? [];
@@ -502,6 +643,88 @@ export default async function DashboardPage({
   const daemons = (host?.report.processes ?? []).filter((p) => p.installed && !p.schedule);
   const openIncidents = incidents.filter((i) => !i.closedAt);
   const macOk = host !== null && hostAge !== null && hostAge <= REPORT_STALE_SEC;
+
+  // ── waiting on someone ────────────────────────────────────────────────
+  const boardRows = boards.data ?? [];
+  const boardsIn = (...states: string[]) => boardRows.filter((b) => states.includes(b.state));
+  const toReview = boardsIn('review');
+  const oldestReview = toReview.map((b) => b.created_at).sort()[0] ?? null;
+  const feedbackWaiting = feedbackOpen.data ?? [];
+
+  // ── Community Picks and homes looked up ───────────────────────────────
+  const pickRows = (picks.data ?? []).filter((p) => showTeam || !adminAgents.has(p.agent_id));
+  const pickIds = new Set(pickRows.map((p) => p.id));
+  const sentPicks = pickRows.filter((p) => p.sent_at && !p.draft);
+  const reactions = (pickReactions.data ?? []).filter((r) => pickIds.has(r.pick_id));
+  const follows = (pickFollows.data ?? []).filter((f) => pickIds.has(f.pick_id)).length;
+  const lookupRows = (lookups.data ?? []).filter(
+    (l) => showTeam || !l.user_id || !teamUsers.has(l.user_id),
+  );
+  const unfilmedIds = [
+    ...new Set(lookupRows.flatMap((l) => (l.community_id && !l.filmed ? [l.community_id] : []))),
+  ];
+  const unfilmedNames = new Map<string, string>();
+  if (unfilmedIds.length > 0) {
+    const named = await sb.from('communities').select('id, name, city').in('id', unfilmedIds);
+    for (const c of named.data ?? []) {
+      unfilmedNames.set(c.id, c.city ? `${c.name} · ${c.city}` : c.name);
+    }
+  }
+  const askedFor = [
+    ...(requests.data ?? []).map((r) => ({
+      what: r.place_name ?? `"${r.q}"${requestPin(r)}`,
+      how: `Request${r.community_id ? ' · matched' : ''}`,
+      at: r.created_at,
+    })),
+    ...lookupRows.flatMap((l) =>
+      l.community_id && !l.filmed
+        ? [
+            {
+              what: unfilmedNames.get(l.community_id) ?? l.community_id.slice(0, 8),
+              how: 'Home looked up, no film',
+              at: l.created_at,
+            },
+          ]
+        : [],
+    ),
+  ]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 8);
+
+  // ── answers, builds, taps ─────────────────────────────────────────────
+  const questions = questionRows(windowEvents).slice(0, 8);
+  const versions = versionRows(events.filter((r) => r.at > weekAgo));
+  const tapped = taps(windowEvents);
+
+  // ── the website ───────────────────────────────────────────────────────
+  const site = siteSummary(siteRead.rows.filter((r) => within(r.at, inWindow)));
+  const siteButtonTaps = clicks.rows.filter(
+    (c) => within(c.created_at, inWindow) && isSiteButton(c.source),
+  ).length;
+
+  // ── spend ─────────────────────────────────────────────────────────────
+  const spendDays = new Map<string, number>(days.map((d) => [d, 0]));
+  const byProvider = new Map<string, { usd: number; calls: number }>();
+  const byItem = new Map<string, number>();
+  let unpricedCalls = 0;
+  let ledgerAt: string | null = null;
+  const addSpend = (day: string, provider: string, item: string, usd: number, calls: number) => {
+    if (!spendDays.has(day)) return;
+    spendDays.set(day, (spendDays.get(day) ?? 0) + usd);
+    const p = byProvider.get(provider) ?? { usd: 0, calls: 0 };
+    byProvider.set(provider, { usd: p.usd + usd, calls: p.calls + calls });
+    byItem.set(`${provider} · ${item}`, (byItem.get(`${provider} · ${item}`) ?? 0) + usd);
+  };
+  for (const r of spendRead.data ?? []) {
+    addSpend(r.day, PROVIDER_NAMES[r.provider] ?? r.provider, r.item, Number(r.usd), r.calls);
+    unpricedCalls += r.unpriced;
+    if (!ledgerAt || r.updated_at > ledgerAt) ledgerAt = r.updated_at;
+  }
+  for (const c of seedance.rows) {
+    addSpend(dayKey(c.created_at), 'Seedance', 'clips', Number(c.cost_usd ?? 0), 1);
+  }
+  const spendTotal = [...spendDays.values()].reduce((a, b) => a + b, 0);
+  const topItems = [...byItem.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   // Every review still waiting, however old, ahead of the newest 50: one
   // nobody has read must not scroll out of the list.
@@ -641,6 +864,29 @@ export default async function DashboardPage({
           value={buyersCounted.filter((b) => within(b.created_at, inWindow)).length}
           sub={`${buyersCounted.length} accounts in all`}
         />
+      </div>
+
+      <div className="flex flex-wrap gap-2 text-[13px]">
+        <span className="self-center text-ink2 text-xs">Waiting on someone:</span>
+        <Waiting
+          href="/review"
+          n={toReview.length}
+          what="storyboards to review"
+          note={
+            oldestReview
+              ? `oldest ${formatDuration((now.getTime() - Date.parse(oldestReview)) / 1000)}`
+              : undefined
+          }
+        />
+        <Waiting href="/review" n={boardsIn('watch').length} what="cuts to watch" />
+        <Waiting
+          href="/review"
+          n={boardsIn('fixing', 'rendering').length}
+          what="on the Mac"
+          quiet
+        />
+        <Waiting href="/admin/feedback" n={feedbackWaiting.length} what="feedback not handled" />
+        <Waiting href="#reviews" n={waitingReviews} what="reviews to approve" />
       </div>
 
       <div className="grid gap-3 xl:grid-cols-2">
@@ -787,9 +1033,51 @@ export default async function DashboardPage({
         </Card>
         <Card
           title="Where they came from"
-          note="Taps on percho.co/app links, by the name on the link (?s=). A tap is not an install; link previews are not counted."
+          note="Taps on handed-out percho.co/app links, by the name on the link (?s=). The site's own App Store buttons are under Website. A tap is not an install."
         >
           <Table head={['Link', 'Taps']} rows={sources} />
+        </Card>
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-2">
+        <Card
+          title="Website"
+          note={`percho.co in these ${window} days, counted by the page itself since phase1038. A visit is one browser tab; the team's visits are in here.`}
+        >
+          <div className="mb-3 grid grid-cols-4 gap-2 text-center">
+            {[
+              ['Visits', site.visits],
+              ['Pages', site.views],
+              ['On a phone', pct(site.phoneShare)],
+              ['App Store taps', siteButtonTaps],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl bg-bg px-2 py-2">
+                <div className="font-semibold text-xl tabular-nums">{v}</div>
+                <div className="text-muted text-xs">{k}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Table head={['Page', 'Views']} rows={site.pages} />
+            <Table head={['Came from', 'Visits']} rows={site.from} />
+          </div>
+        </Card>
+        <Card
+          title="Question cards"
+          note={`What people answered in these ${window} days, each person's last answer. Builds before phase1038 say only which door, not its words.`}
+        >
+          <Table
+            head={['Question', 'People', 'Answers']}
+            rows={questions.map((q) => [
+              <span key={q.id} className="font-mono text-xs">
+                {q.id}
+              </span>,
+              q.installs,
+              <span key={`${q.id}-a`} className="text-xs">
+                {q.answers.map((a) => `${a.answer} ${a.installs}`).join(' · ')}
+              </span>,
+            ])}
+          />
         </Card>
       </div>
 
@@ -814,13 +1102,74 @@ export default async function DashboardPage({
         >
           <Table head={['Typed', 'Times']} rows={emptyTop} />
         </Card>
-        <Card title="Places people asked for" note='Taps on "Request" after an empty search'>
+        <Card
+          title="Places people asked for"
+          note='Taps on "Request" after an empty search, and homes looked up in a community with no film'
+        >
           <Table
-            head={['Asked for', 'When']}
-            rows={(requests.data ?? []).map((r) => [
-              r.place_name ?? `"${r.q}"${requestPin(r)}`,
-              `${dateFormat.format(new Date(r.created_at))}${r.community_id ? ' · matched' : ''}`,
-            ])}
+            head={['Asked for', 'How', 'When']}
+            rows={askedFor.map((r) => [r.what, r.how, dateFormat.format(new Date(r.at))])}
+          />
+        </Card>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <Card
+          title="Community Picks"
+          note={
+            showTeam ? 'Every list, the team’s included' : 'Lists sent by agents outside the team'
+          }
+        >
+          <Pairs
+            rows={[
+              ['Lists sent', sentPicks.length],
+              [
+                `Sent in ${window} days`,
+                sentPicks.filter((p) => within(p.sent_at ?? '', inWindow)).length,
+              ],
+              ['Opened by the client', sentPicks.filter((p) => p.opened_at).length],
+              [
+                'Places liked · passed',
+                `${reactions.filter((r) => r.verdict === 'like').length} · ${reactions.filter((r) => r.verdict === 'pass').length}`,
+              ],
+              ['Tours watched', reactions.filter((r) => r.watched_at).length],
+              ['Clients following new homes', follows],
+              ['Agents who sent one', new Set(sentPicks.map((p) => p.agent_id)).size],
+            ]}
+          />
+        </Card>
+        <Card title="Homes looked up" note={`Agents' "Look up a home", these ${window} days`}>
+          <Pairs
+            rows={[
+              ['Looked up', lookupRows.length],
+              ['In a community with a film', lookupRows.filter((l) => l.filmed).length],
+              [
+                'In a community with no film',
+                lookupRows.filter((l) => l.community_id && !l.filmed).length,
+              ],
+              ['In no community Percho knows', lookupRows.filter((l) => !l.community_id).length],
+            ]}
+          />
+        </Card>
+        <Card
+          title="App builds"
+          note="People active in the last 7 days, by the app they last opened"
+        >
+          <Table head={['Version', 'People']} rows={versions.map((v) => [v.version, v.installs])} />
+        </Card>
+        <Card title="Other taps" note={`These ${window} days`}>
+          <Pairs
+            rows={[
+              ['First open: buyer · agent', `${tapped.buyers} · ${tapped.agents}`],
+              ['Share sheet opened → sent', `${tapped.shareOpened} → ${tapped.shareSent}`],
+              ['Sign-in tries · failed', `${tapped.signInTries} · ${tapped.signInFailed}`],
+              ['Explore taps', tapped.exploreTaps],
+              ['Finder places opened', tapped.finderOpens],
+              [
+                'Tutorials finished · skipped',
+                `${tapped.tutorialsDone} · ${tapped.tutorialsSkipped}`,
+              ],
+            ]}
           />
         </Card>
       </div>
@@ -837,18 +1186,20 @@ export default async function DashboardPage({
               ['Spotlights live', spotlights.filter((f) => f.status === 'live').length],
               ['Spotlights in progress', spotlights.filter((f) => f.status !== 'live').length],
               ['Videos made to share as a file', cuts.count ?? 0],
-              ['Leads sent to agents', leads.count ?? 0],
             ]}
           />
         </Card>
-        <Card title="What is in the app" note="Places and homes a buyer can open">
+        <Card
+          title="What is in the app"
+          note="Films on show — an off-air cut waiting for review is not"
+        >
           <Pairs
             rows={[
-              ['Communities with a film', live],
-              ['Withdrawn, waiting for footage', withdrawn],
-              ['Cities with a film', cityLive],
+              ['Communities with a film', communityFilms.onShow],
+              ['Cities with a film', cityFilms.onShow],
+              ['New cut waiting (review or watch)', communityFilms.waiting + cityFilms.waiting],
+              ['Withdrawn, waiting for footage', communityFilms.withdrawn + cityFilms.withdrawn],
               ['Homes for sale', homes.count ?? 0],
-              ['Communities on the map', (communities.count ?? 0).toLocaleString()],
             ]}
           />
         </Card>
@@ -862,10 +1213,17 @@ export default async function DashboardPage({
         >
           <Pairs
             rows={[
-              ['Films cut', cutThisWeek],
+              [
+                'Places on show for the first time',
+                communityFilms.firstThisWeek + cityFilms.firstThisWeek,
+              ],
+              [
+                'Cuts put on show, re-cuts included',
+                communityFilms.shownThisWeek + cityFilms.shownThisWeek,
+              ],
+              ['Cuts made off air', communityFilms.offAirThisWeek + cityFilms.offAirThisWeek],
               ['Clips made', made.toLocaleString()],
               ['Clips that failed', `${failed} · ${pct(share(failed, made + failed))}`],
-              ['Paid clips (Seedance)', spend ? formatUsd(spend.last7d) : '—'],
             ]}
           />
         </Card>
@@ -909,6 +1267,51 @@ export default async function DashboardPage({
         </Card>
       </div>
 
+      <Card
+        title={`Spend · ${window} days · ${formatUsd(spendTotal)}`}
+        note={
+          <>
+            The pipeline's paid calls at list price, before any free monthly allowance — the
+            providers' bills are the truth. From the Mac's ledgers
+            {ledgerAt
+              ? `, last added up ${formatDuration((now.getTime() - Date.parse(ledgerAt)) / 1000)} ago`
+              : ' (nothing reported yet)'}
+            ; Seedance from the clips themselves. Not in any ledger: Gemini's search fees, text to
+            speech, and calls made on Vercel.
+            {unpricedCalls > 0
+              ? ` ${unpricedCalls.toLocaleString()} calls on a model with no price written down are counted at $0.`
+              : ''}
+          </>
+        }
+      >
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1.2fr]">
+          <ColumnChart
+            prefix="$"
+            points={[...spendDays.entries()].map(([d, v]) => ({
+              label: shortDay(d),
+              value: Math.round(v),
+            }))}
+          />
+          <Pairs
+            rows={[...byProvider.entries()]
+              .sort((a, b) => b[1].usd - a[1].usd)
+              .map(([name, v]) => [
+                `${name} · ${v.calls.toLocaleString()} calls`,
+                formatUsd(v.usd),
+              ])}
+          />
+          <Table
+            head={['Biggest items', '']}
+            rows={topItems.map(([item, usd]) => [
+              <span key={item} className="text-xs">
+                {item}
+              </span>,
+              formatUsd(usd),
+            ])}
+          />
+        </div>
+      </Card>
+
       <Section
         title="Store app vs main"
         note="The dev build on your phone runs main. Store users run their build's last OTA — what main has that they don't is listed here until the next OTA."
@@ -916,12 +1319,25 @@ export default async function DashboardPage({
         <ReleaseGap rows={releaseRead.data ?? []} now={now.getTime()} />
       </Section>
 
-      <Section
-        title="Reviews"
-        note={`${waitingReviews} waiting. A review is shown to nobody until it is approved here. Hide takes one off the page; the writer cannot bring it back.`}
-      >
-        <ReviewList rows={reviews} />
-      </Section>
+      <section id="reviews" className="space-y-2">
+        <h2 className="font-semibold text-base">Reviews</h2>
+        <p className="text-ink2 text-xs">
+          {waitingReviews} waiting. A review is shown to nobody until it is approved here. Hide
+          takes one off the page; the writer cannot bring it back.
+        </p>
+        {waitingReviews > 0 ? (
+          <ReviewList rows={reviews} />
+        ) : (
+          <details>
+            <summary className="cursor-pointer text-ink2 text-sm">
+              Nothing waiting — show the {reviews.length} approved or hidden
+            </summary>
+            <div className="mt-2">
+              <ReviewList rows={reviews} />
+            </div>
+          </details>
+        )}
+      </section>
 
       <Section
         title="Day by day"

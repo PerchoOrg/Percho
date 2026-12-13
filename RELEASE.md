@@ -18,6 +18,13 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-13
+- Admin: the Dashboard counts a neighborhood or city as having a film only once its film is on show — a new cut still waiting for review no longer counts (it had shown 30 cities with a film; 25 are on show)
+- Admin: the Dashboard now shows what is waiting on someone — storyboards to review, cuts to watch, feedback not yet handled, reviews to approve — each a link to where it is done
+- Admin: new on the Dashboard — Community Picks (sent, opened, liked, followed), homes agents looked up, what people answered on the question cards, which app version people run, and taps that were recorded but never shown (sharing, sign-in attempts, Explore, tutorials)
+- Admin: the Dashboard shows what the film pipeline spends each day — Claude, Gemini, Google Maps and Seedance — at list price
+- Website: page visits are now counted (no cookies, nothing that identifies a visitor), and the Dashboard shows them apart from the links handed out to agents
+- Admin: "Leads sent to agents" and the count of communities on the map are gone from the Dashboard; the reviews list folds away when none are waiting
+- App: the answer chosen on a question card, and whether someone said buyer or agent on the first open, are now recorded for the Dashboard (with the next app update)
 - App: 25 more neighborhoods have their own tour — Chateau Elan, The Manor, Country Club of the South, Hamilton Mill, Indian Hills, Horseshoe Bend, Atlanta Country Club, Polo Golf & Country Club, Crooked Creek, Eagle Watch, Village at Deaton Creek, Harmony on the Lakes, Woodlands, Evanshire, Seven Oaks, Creekstone Estates, The Falls of Autry Mill, Willow Springs, Soleil, Glen Abbey, Towne Mill, Morningview, Olde Atlanta Club, Rivermont and Avalon — each about a minute, with the page of nearby places after it
 - App: a neighborhood now shows the city it is actually in, not its mailing city — The Manor and Crooked Creek read Milton, Country Club of the South and three others Johns Creek, Avalon Sandy Springs
 

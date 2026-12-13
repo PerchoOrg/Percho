@@ -3,7 +3,8 @@ import { SITE_DESCRIPTION } from '@/lib/copy/site';
 import { APP_STORE_ID } from '@/lib/share/app-links';
 import type { Metadata } from 'next';
 import { Inter, Source_Serif_4 } from 'next/font/google';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
+import { PageViewBeacon } from './_components/PageViewBeacon';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -31,7 +32,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${serifDisplay.variable}`}>
-      <body className="bg-bg text-ink antialiased">{children}</body>
+      <body className="bg-bg text-ink antialiased">
+        {children}
+        {/* Reads the address's `?s=`, so it waits for the page (Next's rule for useSearchParams). */}
+        <Suspense fallback={null}>
+          <PageViewBeacon />
+        </Suspense>
+      </body>
     </html>
   );
 }
