@@ -21,6 +21,9 @@
  *   pnpm film:review board <name> <city-slug…> --city
  *       writes the storyboard of each city's written film (phase1012): every
  *       shot's photo in film order with its line and card, before rendering.
+ *   pnpm film:review board <name> <slug…>
+ *       the same for communities (phase1029): the shots of each one's newest
+ *       plan, after `pnpm tour:batch <slug…> --board`.
  *   pnpm film:review live <slug…> [--city]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
@@ -559,6 +562,105 @@ ${sections.join('')}
   console.log(`→ apps/web/public/demos/${name}/index.html`);
 }
 
+/**
+ * The storyboard of each community's planned film (phase1029): the shots of
+ * its newest run's plan, each one's photo as the film will show it, in film
+ * order, with its line — sent BEFORE `generate,assemble`. Owner 2026-12-13:
+ * 「每次我批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音」.
+ */
+async function communityBoardPage(name: string, slugs: string[]) {
+  const SOURCE: Record<string, string> = {
+    google_places: 'Google',
+    google_streetview: 'Google 街景',
+    community_site: '社区网站',
+    school_site: '学校官网',
+    agent_upload: '上传的',
+  };
+  type Shot = {
+    photo_id: string;
+    poi_name?: string;
+    label?: string;
+    bucket?: string;
+    engine?: string;
+    vo_line?: string | null;
+    duration_s?: number;
+    label_distance?: string;
+  };
+  type Plan = { shots?: Shot[]; plan?: { warnings?: Array<{ code: string; detail?: string }> } };
+  const sections: string[] = [];
+  const nav: string[] = [];
+  for (const slug of slugs) {
+    const { data: place } = await sb
+      .from('communities')
+      .select('id, name, city')
+      .eq('slug', slug)
+      .maybeSingle();
+    if (!place) throw new Error(`${slug}: no such community`);
+    const { data: run } = await sb
+      .from('community_tour_runs')
+      .select('id, step_results')
+      .eq('community_id', place.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const planned = ((run?.step_results as { photos?: Plan } | null)?.photos ?? {}) as Plan;
+    const shots = [...(planned.shots ?? [])];
+    if (shots.length === 0) throw new Error(`${slug}: its newest run has no plan`);
+    const rows = new Map<string, { path: string; source: string; flag: string }>();
+    const { data } = await sb
+      .from('poi_photos')
+      .select('id, source, attribution, storage_path, enhanced_path, ai_tags, enhanced_meta')
+      .in('id', [...new Set(shots.map((s) => s.photo_id))]);
+    for (const r of data ?? []) {
+      const tags = (r.ai_tags ?? {}) as { pins?: unknown[]; text?: unknown[] };
+      const meta = (r.enhanced_meta ?? {}) as Record<string, unknown>;
+      const marked = (tags.pins?.length ?? 0) > 0 || (tags.text?.length ?? 0) > 0;
+      const cleaned = 'pins_removed' in meta || 'text_removed' in meta;
+      rows.set(r.id, {
+        path: r.enhanced_path ?? r.storage_path,
+        // A listing gallery's photo is filed as the community's site, with its listing.
+        source: (r.attribution as { fmls?: unknown } | null)?.fmls
+          ? 'FMLS'
+          : (SOURCE[r.source] ?? r.source),
+        flag: marked
+          ? `<span class="${cleaned ? 'ok' : 'no'}">${tags.pins?.length ? '定位针' : '叠字'}${cleaned ? '已去掉' : '未去掉'}</span>`
+          : '',
+      });
+    }
+    const own = shots.filter((s) => s.bucket === 'amenities').length;
+    const seconds = Math.round(shots.reduce((n, s) => n + (s.duration_s ?? 0), 0));
+    const figures = shots.map((s, i) => {
+      const r = rows.get(s.photo_id);
+      const kind =
+        s.bucket === 'amenities'
+          ? '社区内'
+          : s.bucket && COMMERCIAL_BUCKETS.has(s.bucket)
+            ? '商业'
+            : '周边';
+      const line = s.vo_line ? `<div class="vo">${esc(s.vo_line)}</div>` : '';
+      return `<figure><img loading="lazy" src="${URL}/storage/v1/object/public/listing-photos/${esc(r?.path ?? '')}"><figcaption><b>${i + 1}</b> · ${esc(s.label ?? s.poi_name ?? '')} · <span class="tag">${kind}</span>${esc(s.label_distance ?? '')} · ${esc(r?.source ?? '找不到照片')}${s.engine === 'seedance' ? ' · <span class="un">AI 动效</span>' : ''} · ${s.photo_id.slice(0, 8)} ${r?.flag ?? ''}${line}</figcaption></figure>`;
+    });
+    const notes = (planned.plan?.warnings ?? []).map(
+      (w) => `<li>${esc(w.code)}${w.detail ? ` — ${esc(w.detail)}` : ''}</li>`,
+    );
+    nav.push(`<a href="#${slug}">${esc(place.name)}</a>`);
+    sections.push(
+      `<h2 id="${slug}">${esc(place.name)} · ${esc(place.city ?? '')}</h2><p class="sub">${shots.length} 个镜头（社区内 ${own}）· 画面约 ${seconds} 秒 · <code>${slug}</code></p><div class="grid">${figures.join('')}</div>${notes.length ? `<details><summary>管线自己记下的 ${notes.length} 条备注</summary><ul class="shots">${notes.join('')}</ul></details>` : ''}`,
+    );
+    console.log(`${slug}: ${shots.length} shots, ${own} in the community, ~${seconds} s`);
+  }
+  const title = `照片与编排 · ${name}`;
+  const css = `${STORY_CSS}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}figure{margin:0}img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#eee}figcaption{font-size:11px;color:#555;line-height:1.35;margin-top:3px}.vo{color:#141414;font-size:12px;margin-top:2px}nav a{display:inline-block;margin:0 12px 4px 0}details{margin-top:6px;font-size:13px;color:#555}`;
+  const html = `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title}</title><style>${css}</style></head><body><main>
+<h1>${title}</h1><p class="sub">${slugs.length} 个社区，都还没有渲染、没有配音。每个镜头是片子里会用的那张照片，按片中顺序，竖屏裁切预览，下面是这个镜头上要说的话。看照片和顺序：整部可以就回社区名 + 可以；要换的告诉我社区名和镜头编号。</p><nav>${nav.join('')}</nav>
+${sections.join('')}
+</main></body></html>`;
+  const dir = resolve(__dirname, '../../apps/web/public/demos', name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), html);
+  console.log(`→ apps/web/public/demos/${name}/index.html`);
+}
+
 /** A city's Tools and limits — what does not wait on the film. */
 async function cityToolsGaps(slug: string): Promise<string[]> {
   const { data: city, error } = await sb
@@ -656,7 +758,10 @@ async function main() {
     return materialsPage(rest[0] as string, rest[1] as string);
   if (command === 'story' && rest.length === 2)
     return storyPage(rest[0] as string, rest[1] as string);
-  if (command === 'board' && rest.length >= 2) return boardPage(rest[0] as string, rest.slice(1));
+  if (command === 'board' && rest.length >= 2)
+    return scope === CITY_TOUR
+      ? boardPage(rest[0] as string, rest.slice(1))
+      : communityBoardPage(rest[0] as string, rest.slice(1));
   console.error(
     'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',
   );

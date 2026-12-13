@@ -23,6 +23,15 @@
  *     builds the owner's review page and `pnpm film:review live <slug…>` puts
  *     a film on show, on his word.
  *
+ * In batches the owner reviews before the render (phase1029 — 「批量跑 每次我
+ * 批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音」):
+ *   pnpm tour:batch <slug…> --board
+ *     research → plan, nothing rendered; `pnpm film:review board <name>
+ *     <slug…>` then shows him every film's photos in order with its lines.
+ *   pnpm tour:batch <slug…> --render
+ *     generate → explore → assemble on the plan he saw (not planned again),
+ *     off air; `film:review page` and `… live` as above.
+ *
  * City films (phase1022 — owner on the expansion plan: 「波次可以」):
  *   pnpm tour:batch <city-slug…> --city
  *     each city (added first with `pnpm city:add`) from research to `plan`,
@@ -53,6 +62,9 @@ import { createClient } from '@supabase/supabase-js';
 
 const FIRST_HALF = 'research,resolve,photos,ingest,listings,schools,tag,around';
 const SECOND_HALF = 'plan,generate,explore,assemble';
+/** A community film up to its plan — what the board shows — and the plan he saw, rendered. */
+const TO_PLAN = `${FIRST_HALF},plan`;
+const RENDER = 'generate,explore,assemble';
 /** A city film up to its plan — what the board shows — and from there to its page. */
 const CITY_TO_PLAN = 'research,resolve,profile,photos,ingest,listings,tag,shots,tag,script,plan';
 const CITY_RENDER = 'plan,generate,assemble,page';
@@ -119,7 +131,8 @@ async function main() {
   const fresh = argv.includes('--fresh');
   const city = argv.includes('--city');
   const render = argv.includes('--render');
-  if (city) referenceEnv();
+  const board = argv.includes('--board');
+  if (city || board || render) referenceEnv();
   const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
   const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
@@ -127,7 +140,7 @@ async function main() {
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
     console.error(
-      'Usage: pnpm tour:batch <slug…> [--triage] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]\n       pnpm tour:batch <city-slug…> --city [--render]',
+      'Usage: pnpm tour:batch <slug…> [--triage | --board | --render] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]\n       pnpm tour:batch <city-slug…> --city [--render]',
     );
     process.exit(1);
   }
@@ -142,15 +155,17 @@ async function main() {
     const s = stepLines(path.join(logs, `${slug}.log`));
     const failed = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
     const ok = code === 0 && !failed;
-    if (ok && stage === 'first' && !triage && !city) return true;
+    if (ok && stage === 'first' && !triage && !city && !board) return true;
     const line = ok
-      ? city
-        ? stage === 'first'
-          ? `script ${s.script ?? '?'} | plan ${s.plan ?? '?'}`
-          : `${s.assemble ?? '?'} | page ${s.page ?? '?'}`
-        : triage
-          ? `tag ${s.tag ?? '?'}`
-          : `plan ${s.plan ?? '?'} | explore ${s.explore ?? '?'} | ${s.assemble ?? '?'}`
+      ? board
+        ? `plan ${s.plan ?? '?'}`
+        : city
+          ? stage === 'first'
+            ? `script ${s.script ?? '?'} | plan ${s.plan ?? '?'}`
+            : `${s.assemble ?? '?'} | page ${s.page ?? '?'}`
+          : triage
+            ? `tag ${s.tag ?? '?'}`
+            : `${render ? '' : `plan ${s.plan ?? '?'} | `}explore ${s.explore ?? '?'} | ${s.assemble ?? '?'}`
       : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 160)}`;
     results.set(slug, { ok, line });
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
@@ -170,7 +185,7 @@ async function main() {
         ...(city ? ['--city', '--no-seedance'] : []),
         // Every batch film is cut off air (phase841): the owner reviews it on
         // `pnpm film:review page` and `… live` puts it on show.
-        ...(steps === SECOND_HALF ? ['--off-air'] : []),
+        ...(steps === SECOND_HALF || steps === RENDER ? ['--off-air'] : []),
       ],
       path.join(logs, `${slug}.log`),
     );
@@ -216,6 +231,27 @@ async function main() {
     if (!render && ready.length > 0) {
       console.log(`\nnext: pnpm film:review board <name> ${ready.join(' ')} --city`);
     }
+    return;
+  }
+  if (board || render) {
+    // One stage a call, as a city's: to the plan (the board is next), or the
+    // render of the plan the owner saw.
+    const queue = [...slugs];
+    const worker = async () => {
+      for (let slug = queue.shift(); slug; slug = queue.shift()) {
+        finish(slug, await tour(slug, render ? RENDER : TO_PLAN), render ? 'second' : 'first');
+      }
+    };
+    await Promise.all(
+      Array.from({ length: Math.min(render ? parallel : apiParallel, slugs.length) }, worker),
+    );
+    const ready = slugs.filter((s) => results.get(s)?.ok);
+    if (ready.length === 0) return;
+    console.log(
+      board
+        ? `\nnext: pnpm film:review board <name> ${ready.join(' ')}`
+        : `\nnext: pnpm film:review page <name> ${ready.join(' ')}`,
+    );
     return;
   }
   await Promise.all([

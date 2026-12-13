@@ -26,6 +26,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 04:35 UTC — phase1029: community films in batches to a storyboard before the render; the next targets by rank, each on its own row
+
+**Objective**: owner on the community growth plan: 「批量跑 每次我批量review 照片和编排 在渲染视频之前 approve之后再出视频加配音等」, then 「ce的结果我需要review」 (Chateau Elan, the first run).
+**State read** (production, before the run): 30 of phase 1's 534 community targets filmed (11.8% of their yearly volume, $0.86B of $7.27B); 55 community films on show. 200 targets are plain neighbourhoods or condo buildings, which the community film cannot show (`no_community_footage`) — held until the owner chooses a form for them.
+**Found**: `film_targets.community_id` was matched by name alone. 36 of 442 matched rows sit more than 1.5 km from the target's sales: Morningside (Atlanta, rank 1) → `morningside-alpharetta` 30 km off; Avalon (Alpharetta) → a Fairburn row; Riverside (Atlanta) → Roswell; St Ives → `st-ives-country-club` beside the filmed `st-ives` (it would have been filmed twice); Polo Golf and Country Club → a county plat "Phase 6 Sheet 2".
+**Code**:
+- `lib/fmls-stats/target-queue.ts` (pure, 10 tests): `pickRow` — the target's row among the rows of its name (or its longer / shorter form, filler words ignored: "Del Webb at Chateau Elan") within 3 km of its sales; the row already worked on first, then the exact name, not a `county_gis` plat, the shorter slug, the nearer. `queueTargets` — amenity / new targets in a city with a film on show, with a row, never run before, by rank; the rest held with why.
+- `pnpm film:queue [--take N] [--city …] [--except …] [--held]` (`scripts/admin/film-target-queue.ts`): reads only; prints the batch's slugs. `film_targets` itself is not rewritten.
+- `pnpm tour:batch <slug…> --board`: research → plan, nothing rendered or voiced. `--render`: generate → explore → assemble on the plan he saw (not planned again), off air.
+- `pnpm film:review board <name> <slug…>` (no `--city`): the community storyboard — each shot's enhanced photo in film order (9:16 crop), its line, own / around / shop, distance, source (FMLS from the photo's attribution), Seedance marked, pins / words taken out, the plan's own warnings.
+**Batch 1** (25, cities with a film on show, Atlanta left for later, by rank): Chateau Elan, The Manor, Country Club of the South, Hamilton Mill, Indian Hills, Horseshoe Bend, Atlanta Country Club, Polo Golf and Country Club, Crooked Creek, Eagle Watch, Village at Deaton Creek, Harmony on the Lakes, Woodlands, Evanshire, Seven Oaks, Creekstone Estates, The Falls of Autry Mill, Willow Springs, Soleil Laurel Canyon, Glen Abbey, Towne Mill, Morningview, Olde Atlanta Club, Rivermont, Avalon. Research on Opus cached (`GEMINI_RESEARCH_MODEL` / `GEMINI_VO_MODEL=claude-opus-5-5`, phase1016).
+**Chateau Elan** (run first, alone): research 146 s, 25 places resolved; 16 new Google photos, 12 from the community's site, 40 from 4 FMLS listings; plan 19 shots, 8 in the community, ~64 s, 2 Seedance (~$0.28 at render). Claude $0.83 (ledger $30.58 → $31.41). Page `demos/chateau-elan-board-v1`. Noticed, not changed (his review): line 11 says Duncan Creek Elementary "is located in the heart of the community" — it is 2.2 mi off; the last five shots are restaurants, three of them chains.
+**Queue after batch 1 is taken**: 165 ready; held — form 79, started 39, city without a film 48, no row 28.
+**Next steps**: the other 24 run to their plans (started from ws2 on the phase's first commit); one board for all 25; his notes become rules and the plans are re-made; `--render` for those he approves; `film:review live` on his word.
+
 ## 2026-12-13 04:12 UTC — phase1022.2: wave 1's board — five cities planned, Brookhaven's research unreadable; a long answer that will not parse is kept
 
 **Objective**: wave 1 to `plan`, one board page for the owner (phase1022).
