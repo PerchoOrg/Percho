@@ -26,6 +26,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 09:20 UTC — phase1029.2: community batches 2 and 3 on /review — 48 boards
+
+**Objective**: owner: 「接着做下25个」, then 「是像city一样在admin review页面去做审核 第一步是审核照片和编排」 (no demo page: `/review`, phase1032), then 「再接着做」.
+**Actions**: `pnpm film:queue --take 25 --except Atlanta` → `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour:batch <25> --board` from ws2 on main, twice. The batch opens a `/review` board per planned film at its end (`openBoards`, phase1032).
+- Batch 2 (ranks 23–165; Acworth, Dallas, Smyrna, Decatur and Brookhaven now have city films on show): 25 planned, 25 boards. Thin in the community: Brookshire 1 own shot of 14, Litchfield Hundred 2/15, Wyngate 2/16, Brookstone 3/17, Foundry 3/10, Ellis 4/13; the rest 6–8.
+- Batch 3 (ranks 169–216): 23 planned, 23 boards. Vines at Mill Creek and Wexford FAILED at `plan` with `no_community_footage` — every own photo dropped, FMLS galleries included — not retried, no film (the 2026-11-22 rule). Thin: Deer Run, Edenwilde, Silverton (9 shots) 1 own shot each; Azalea Square 3, Suwanee Station 4.
+**State**: 48 community boards in `review`, none passed yet. Claude ledger $105.04 of $330 (~$1 a community). Queue after batch 3: 125 ready; held — form 79, started 89+, no row 41.
+**Next steps**: his passes render on the Mac (`mac-report` → `generate,explore,assemble --off-air`), send-backs re-plan keeping the board; reasons he writes become rules. Batch 4 on his word.
+
 ## 2026-12-13 16:38 UTC — phase1022.14: city wave 4 started; its links
 
 **Objective**: owner 「接着做」 with waves 1–3 on /review → wave 4, the next twelve by twelve-month sold volume (waves 1–3 together: 80.4% of $34.9B): Villa Rica, Rome, Jasper, Fairburn, Tucker, Ball Ground, Ellijay, Norcross, Stockbridge, Grayson, Dahlonega, Calhoun (~+5.5%). All added inactive; `tour:batch … --city --api-parallel 3` run detached (`nohup`, logs /tmp/city-wave4) — a session's background job ends at two hours and takes its children with it.
