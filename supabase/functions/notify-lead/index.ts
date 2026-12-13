@@ -17,7 +17,9 @@
 //
 // Email payload: English only (CLAUDE.md §1 — no _zh, no WeChat). Subject
 // template "New inquiry · {address}", body has buyer name + email + phone +
-// message, CTA links to /dashboard/leads/{lead.id}. Plain-text + minimal HTML.
+// message, CTA links to /admin/leads/{lead.id} (the agent dashboard went in
+// phase816). A lead on a community names the community instead of an address.
+// Plain-text + minimal HTML.
 //
 // Required environment (set via `supabase secrets set` before deploy):
 //   RESEND_API_KEY    — Resend API token (re_…)
@@ -43,7 +45,8 @@ const PUBLIC_APP_URL = Deno.env.get('PUBLIC_APP_URL') ?? 'https://percho.co';
 
 type Lead = {
   id: string;
-  listing_id: string;
+  listing_id: string | null;
+  community_id: string | null;
   agent_id: string;
   name: string;
   email: string | null;
@@ -53,12 +56,13 @@ type Lead = {
   created_at: string;
 };
 
-type Listing = { id: string; address: string; city: string; state: string };
+/** What the lead is about, as the email names it: a home's address or a community. */
+type Subject = { title: string; where: string };
 type Agent = { id: string; name: string; email: string };
 
-function buildEmail(lead: Lead, listing: Listing, agent: Agent) {
-  const subject = `New inquiry · ${listing.address}`;
-  const ctaUrl = `${PUBLIC_APP_URL}/dashboard/leads/${lead.id}`;
+function buildEmail(lead: Lead, about: Subject, agent: Agent) {
+  const subject = `New inquiry · ${about.title}`;
+  const ctaUrl = `${PUBLIC_APP_URL}/admin/leads/${lead.id}`;
   const contactLine = [
     lead.email ? `Email: ${lead.email}` : null,
     lead.phone ? `Phone: ${lead.phone}` : null,
@@ -69,13 +73,13 @@ function buildEmail(lead: Lead, listing: Listing, agent: Agent) {
   const text = [
     `Hi ${agent.name.split(' ')[0]},`,
     '',
-    `${lead.name} just inquired about ${listing.address}, ${listing.city}, ${listing.state}.`,
+    `${lead.name} just inquired about ${about.title}${about.where ? `, ${about.where}` : ''}.`,
     '',
     contactLine,
     '',
     lead.message ? `Message:\n${lead.message}` : '(No message)',
     '',
-    `Reply in your dashboard: ${ctaUrl}`,
+    `Open the lead: ${ctaUrl}`,
     '',
     '— Percho',
   ].join('\n');
@@ -86,11 +90,11 @@ function buildEmail(lead: Lead, listing: Listing, agent: Agent) {
     s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c);
   const html = `<!doctype html><html><body style="font-family:system-ui,sans-serif;color:#111;line-height:1.5;max-width:560px">
 <p>Hi ${esc(agent.name.split(' ')[0])},</p>
-<p><strong>${esc(lead.name)}</strong> just inquired about <strong>${esc(listing.address)}</strong>, ${esc(listing.city)}, ${esc(listing.state)}.</p>
+<p><strong>${esc(lead.name)}</strong> just inquired about <strong>${esc(about.title)}</strong>${about.where ? `, ${esc(about.where)}` : ''}.</p>
 ${lead.email ? `<p>Email: <a href="mailto:${esc(lead.email)}">${esc(lead.email)}</a></p>` : ''}
 ${lead.phone ? `<p>Phone: ${esc(lead.phone)}</p>` : ''}
 ${lead.message ? `<p style="background:#f4f4f4;padding:12px;border-radius:6px;white-space:pre-wrap">${esc(lead.message)}</p>` : ''}
-<p><a href="${esc(ctaUrl)}" style="display:inline-block;background:#c9a86a;color:#111;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600">Reply in dashboard</a></p>
+<p><a href="${esc(ctaUrl)}" style="display:inline-block;background:#c9a86a;color:#111;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600">Open the lead</a></p>
 <p style="color:#666;font-size:12px">— Percho</p>
 </body></html>`;
 
@@ -140,21 +144,37 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const [{ data: listing }, { data: agent }] = await Promise.all([
-    supabase
+  // A lead is on a home or, with no home, on a community (`api/leads`).
+  let about: Subject | null = null;
+  if (lead.listing_id) {
+    const { data } = await supabase
       .from('listings')
-      .select('id, address, city, state')
+      .select('address, city, state')
       .eq('id', lead.listing_id)
-      .maybeSingle<Listing>(),
-    supabase.from('agents').select('id, name, email').eq('id', lead.agent_id).maybeSingle<Agent>(),
-  ]);
+      .maybeSingle<{ address: string; city: string; state: string }>();
+    if (data) about = { title: data.address, where: `${data.city}, ${data.state}` };
+  } else if (lead.community_id) {
+    const { data } = await supabase
+      .from('communities')
+      .select('name, city, state')
+      .eq('id', lead.community_id)
+      .maybeSingle<{ name: string; city: string | null; state: string | null }>();
+    if (data) {
+      about = { title: data.name, where: [data.city, data.state].filter(Boolean).join(', ') };
+    }
+  }
+  const { data: agent } = await supabase
+    .from('agents')
+    .select('id, name, email')
+    .eq('id', lead.agent_id)
+    .maybeSingle<Agent>();
 
-  if (!listing || !agent || !agent.email) {
-    console.error('[notify-lead] missing listing/agent for lead', lead.id);
+  if (!about || !agent || !agent.email) {
+    console.error('[notify-lead] missing listing/community/agent for lead', lead.id);
     return new Response(JSON.stringify({ error: 'related_rows_missing' }), { status: 500 });
   }
 
-  const { subject, text, html } = buildEmail(lead, listing, agent);
+  const { subject, text, html } = buildEmail(lead, about, agent);
 
   const resendRes = await fetch('https://api.resend.com/emails', {
     method: 'POST',

@@ -1550,6 +1550,9 @@ export async function runCityScript(
 
   let problems: string[] = [];
   let last: string | null = null;
+  // A call that failed is not a draft that was refused: it is asked again
+  // with the same prompt, never told to "fix" the HTTP error (phase1024).
+  let callError: string | null = null;
   let attempts = 0;
   for (; attempts < ATTEMPTS; attempts++) {
     const live = places;
@@ -1594,9 +1597,10 @@ export async function runCityScript(
             { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL, continuations: 1 },
           );
     if (!asked.ok) {
-      problems = [asked.error];
+      callError = asked.error;
       continue;
     }
+    callError = null;
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
     const placeOfShort = (photo: string) =>
       live.find((p) => p.photos.some((ph) => short(ph.id) === photo))?.poiId;
@@ -1763,14 +1767,16 @@ export async function runCityScript(
   if (!opts.dry) {
     await saveStep(sb, run, 'script', {
       error: 'script_refused',
-      problems,
+      problems: callError ? [callError] : problems,
       attempts,
       draft: last ? JSON.parse(last) : null,
     });
   }
   return {
     error: 'script_refused',
-    message: `the draft did not pass — stopped for review:\n  ${problems.join('\n  ')}`,
+    message: callError
+      ? `the writer's call failed — no draft: ${callError}`
+      : `the draft did not pass — stopped for review:\n  ${problems.join('\n  ')}`,
   };
 }
 
