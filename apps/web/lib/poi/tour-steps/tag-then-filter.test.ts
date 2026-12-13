@@ -29,12 +29,16 @@ vi.mock('./shared', () => ({ saveStep, setRunStatus, getRun }));
 
 const { runTag } = await import('./tag');
 
-/** `sb` only has to answer the untagged-photo query. */
+/** `sb` only has to answer the untagged-photo queries. */
 function fakeSb(photoIds: string[]) {
   const from = vi.fn().mockImplementation(() => ({
     select: () => ({
       in: () => ({
-        neq: () => ({ is: async () => ({ data: photoIds.map((id) => ({ id })) }) }),
+        neq: () => ({
+          is: async () => ({ data: photoIds.map((id) => ({ id })) }),
+          // Tagged photos never asked for their words (phase1031): none here.
+          not: () => ({ is: async () => ({ data: [] }) }),
+        }),
       }),
     }),
   }));

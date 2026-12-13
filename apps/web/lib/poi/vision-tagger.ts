@@ -251,7 +251,11 @@ async function callVision(opts: {
  * Tag one photo. Idempotent (skips if already tagged). Non-throwing —
  * errors are logged so this can be called fire-and-forget from server actions.
  */
-export async function tagPoiPhoto(poiPhotoId: string): Promise<{
+export async function tagPoiPhoto(
+  poiPhotoId: string,
+  /** Tag a photo tagged before: one never asked for its words (`needsWordsAsked`). */
+  opts: { again?: boolean } = {},
+): Promise<{
   ok: boolean;
   skipped?: 'already_tagged' | 'no_key';
   error?: string;
@@ -271,7 +275,7 @@ export async function tagPoiPhoto(poiPhotoId: string): Promise<{
     console.error(`[vision-tagger] photo ${poiPhotoId} not found:`, photoErr);
     return { ok: false, error: 'photo_not_found' };
   }
-  if (photo.tagged_at) {
+  if (photo.tagged_at && !opts.again) {
     return { ok: true, skipped: 'already_tagged' };
   }
 

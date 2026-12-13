@@ -38,3 +38,20 @@ export function textFromModel(value: unknown): number[][] {
     .slice(0, MAX_BLOCKS)
     .map((b) => b.map((n) => Math.round(n)));
 }
+
+/**
+ * A photo tagged before the tagger was asked for words (phase971) has no
+ * `text` at all, so nothing ever took its words out — Cherokee Bluff High's
+ * aerial "with overlaid text and logo" played in Village at Deaton Creek's
+ * plan (owner on the batch-1 board, phase1031: 「12 去文字」). Its own
+ * description says so; such a photo is tagged again. PURE.
+ */
+const SAYS_OVERLAY =
+  /\b(overlaid|overlay|superimposed|watermark(ed)?|caption(ed)?|headline|text (banner|band|box)|with (the )?(text|logo|words)( and (a )?logo)?)\b/i;
+export function needsWordsAsked(tags: unknown): boolean {
+  if (!tags || typeof tags !== 'object') return false;
+  const t = tags as { text?: unknown; description?: unknown };
+  return (
+    t.text === undefined && typeof t.description === 'string' && SAYS_OVERLAY.test(t.description)
+  );
+}

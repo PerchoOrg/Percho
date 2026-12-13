@@ -26,6 +26,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 06:20 UTC — phase1031: the owner's batch-1 notes made rules; five re-planned, board v2; twenty rendering
+
+**Objective**: owner: 「可以」 on Chateau Elan's v2 board, then on `demos/community-board-batch1-v1`: Hamilton Mill 「不要第7 第11」, Eagle Watch 「不要11 15」, Village at Deaton Creek 「12 去文字」, Soleil 「16糊了」, Towne Mill 「4糊了」, 「其他没问题」.
+**Render**: `tour:batch <20> --render` (Chateau Elan + the 19 he passed), off air, from ws2 on main `adfae646` — running.
+**What the seven shots were** (tags): Hamilton Mill 7 — "Row of zero-turn lawn mowers displayed for sale outside a retail store at night", filed as the community's Green Space on Google; 11 — Duncan Creek Park's entrance sign (phase1030's rule, the plan predated it). Eagle Watch 11 — "A close-up of a tabletop covered in a collage of vintage cassette album art" (The Blue Ghost Arcade); 15 — Etowah High's baseball field "seen through protective netting". Village at Deaton Creek 12 — Cherokee Bluff High's aerial "with overlaid text and logo", tagged before words were asked for (phase971), so `ai_tags.text` was missing and nothing took them out. Soleil 16 and Towne Mill 4 — the same photo, "The outdoor marquee sign at M.A. Teasley Middle School", 1304 × 824 upscaled ×2 (a sign, phase1030).
+**Rules** (`tour-steps/shots.ts`, tests in `sign-of-place.test.ts`, `overlay-words-asked.test.ts`):
+- `aroundNotThePlace`: around the community, a sign (phase1030), a close-up of a thing, or a place seen through a net or fence is not the place.
+- `isNotOwnPlace` (`RETAIL_OWN`): goods for sale outside a store is not the community's own place.
+- `needsWordsAsked` (`overlay-text.ts`) + `tag.ts`: a photo with no `text` in its tags whose description says words are laid over it is tagged again (`tagPoiPhoto(id, { again })`), so the enhance job can take them out.
+- `wordsLeftOn`: a photo whose words `untext.py` could not take out (Cherokee Bluff's graphic covers 23% — "too much to paint") is not shown.
+- No blur measure: both blurry shots were the one sign photo. Not built without a second case.
+**Board**: `film:review board` writes what it showed to `step_results.board` and marks a re-plan's new shots 新, with "new N, gone M" per community (`demos/community-board-batch1-v2`). Re-plans (`tag,plan`): Hamilton Mill 19 shots, 5 new / 6 gone; Eagle Watch 21, 7 / 6; Village at Deaton Creek 15, 3 / 4; Soleil 19, 0 / 1; Towne Mill 14, 3 / 3. vitest lib/poi lib/communities lib/cities 948 passed; tsc clean.
+**Not solved**: a re-plan still re-ranks the surroundings — the board now shows what moved, it does not stop it moving.
+**Next steps**: his look at v2 → `--render` for those he passes; the twenty to a review page when rendered.
+
 ## 2026-12-13 05:41 UTC — phase1022.5: Decatur, Dallas, Smyrna cut off air — review page; Brookhaven planned — board
 
 **Actions**: render workers restarted (all nine, 21:01 local; the two `processing` enhance rows are August leftovers). Decatur re-assembled on phase1022.4: its Life section "cut, not kept" (413 again) and the film finished — assembly b3d2057f, Stream 55ada123…, 19 shots, 93 s. Review page `demos/city-wave1-review-v1`: Decatur 93 s, Dallas b0c285aa 104 s, Smyrna e498d2e7 104 s, all off air. Brookhaven: research re-run (owner 「brookhaven重跑」) answered whole this time — run 195d802c, 11 lines, 212 words, 106 s; `plan` re-run on phase1022.3 left out 77a62bb4 (City Centre's rooftop event) and 4e6fe7bc (Village Place's patio) for people → 23 shots. Board `demos/city-wave1-board-v3`.
