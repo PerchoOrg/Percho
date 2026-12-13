@@ -286,7 +286,11 @@ export function describeEvent(r: UsageRow): string {
         num(p, 'loops') ? ` (looped ${num(p, 'loops')}×)` : ''
       }`;
     case 'swipe':
-      return `Swiped ${str(p, 'verdict') === 'R' ? 'right' : 'left'} on ${str(p, 'cardId')}`;
+      return str(p, 'answer')
+        ? `Answered ${str(p, 'cardId')}: "${str(p, 'answer')}"`
+        : `Swiped ${str(p, 'verdict') === 'R' ? 'right' : 'left'} on ${str(p, 'cardId')}`;
+    case 'role_pick':
+      return `Said they are ${str(p, 'role') === 'agent' ? 'an agent' : 'a buyer'}`;
     case 'explore_tap':
       return `Tapped Explore on ${str(p, 'cardId')}`;
     case 'save':

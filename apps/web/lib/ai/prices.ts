@@ -17,6 +17,24 @@ export const GEMINI_PRICE: Record<string, [number, number]> = {
   'gemini-4-hydrogen': [1.5, 7.5],
   'gemini-3.1-pro-preview': [2, 12],
   'gemini-3.7-flash': [0.75, 3.75],
+  // ai.google.dev/gemini-api/docs/pricing, read 2026-12-13 (phase1038): photo tagging.
+  'gemini-3.1-flash-lite': [0.25, 1.5],
+};
+
+/**
+ * US dollars per 1,000 Google Maps calls, by the method name the ledger
+ * writes (`recordPlaces`), at the SKU each call's field mask lands in
+ * (phase1038): a mask with `rating` is Enterprise. List prices, before the
+ * monthly free calls each SKU carries — the Cloud bill is the truth.
+ */
+export const MAPS_PRICE: Record<string, number> = {
+  SearchText: 35,
+  'SearchText (location only)': 32,
+  SearchNearby: 35,
+  GetPlace: 20,
+  'GetPlace (website)': 20,
+  GetPhotoMedia: 7,
+  ComputeRoutes: 5,
 };
 
 /** US dollars per million tokens: input, output, cache read, cache write (5 min). */

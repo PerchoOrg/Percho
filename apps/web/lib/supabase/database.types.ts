@@ -4503,6 +4503,69 @@ export type Database = {
           },
         ]
       }
+      spend_daily: {
+        Row: {
+          calls: number
+          day: string
+          failed: number
+          item: string
+          provider: string
+          unpriced: number
+          updated_at: string
+          usd: number
+        }
+        Insert: {
+          calls?: number
+          day: string
+          failed?: number
+          item: string
+          provider: string
+          unpriced?: number
+          updated_at?: string
+          usd?: number
+        }
+        Update: {
+          calls?: number
+          day?: string
+          failed?: number
+          item?: string
+          provider?: string
+          unpriced?: number
+          updated_at?: string
+          usd?: number
+        }
+        Relationships: []
+      }
+      site_views: {
+        Row: {
+          at: string
+          id: number
+          path: string
+          phone: boolean
+          referrer: string | null
+          source: string | null
+          visit: string | null
+        }
+        Insert: {
+          at?: string
+          id?: never
+          path: string
+          phone?: boolean
+          referrer?: string | null
+          source?: string | null
+          visit?: string | null
+        }
+        Update: {
+          at?: string
+          id?: never
+          path?: string
+          phone?: boolean
+          referrer?: string | null
+          source?: string | null
+          visit?: string | null
+        }
+        Relationships: []
+      }
       spatial_ref_sys: {
         Row: {
           auth_name: string | null

@@ -8,6 +8,8 @@
  *
  *   host_status    the latest full reading, one row
  *   host_samples   load / memory / agents up, every five minutes (eight days kept)
+ *   spend_daily    the pipeline's spend ledgers added up per day, with each
+ *                  sample (phase1038 — they are files on this Mac)
  *
  * and, with each report, runs what the page has left for it in
  * `host_commands`: a restart of one agent, or one of the two film steps that
@@ -37,7 +39,9 @@ import { existsSync, openSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { createClient } from '@supabase/supabase-js';
+import { type SupabaseClient, createClient } from '@supabase/supabase-js';
+import { spendRows } from '../../apps/web/lib/spend/ledgers.js';
+import { dayKey } from '../../apps/web/lib/usage/summary.js';
 import { deriveAlerts } from '../../apps/web/lib/worker-hub/alerts.js';
 import {
   findManaged,
@@ -62,6 +66,8 @@ import { macStepArgs } from '../../apps/web/lib/zod/mac-steps.js';
 
 const EVERY_MS = 30_000;
 const SAMPLE_EVERY_MS = 5 * 60_000;
+/** Days of the spend ledgers re-added into `spend_daily` with each sample. */
+const SPEND_DAYS = 35;
 const KEEP_SAMPLES_MS = 8 * 86_400_000;
 /** A restart nobody ran within this long was asked of a Mac that was away. */
 const COMMAND_TTL_MS = 10 * 60_000;
@@ -128,6 +134,39 @@ async function buildReport(before: HostReport | null, at: string): Promise<HostR
   };
 }
 
+/**
+ * The spend ledgers on this Mac, added up per day into `spend_daily`
+ * (phase1038), with the five-minute sample. The last 35 days each time: the
+ * files only grow, so a day's rows only ever go up. A failure is a log line —
+ * the health report matters more.
+ */
+async function reportSpend(sb: SupabaseClient, now: number): Promise<void> {
+  const ledger = (env: string, file: string) => {
+    const p = process.env[env] ?? join(homedir(), '.config', 'percho', file);
+    return existsSync(p) ? readFileSync(p, 'utf8') : '';
+  };
+  try {
+    const since = dayKey(new Date(now - SPEND_DAYS * 86_400_000));
+    const rows = spendRows(
+      {
+        claude: ledger('PERCHO_ANTHROPIC_LEDGER', 'anthropic-ledger.jsonl'),
+        gemini: ledger('PERCHO_GEMINI_LEDGER', 'gemini-ledger.jsonl'),
+        places: ledger('PERCHO_PLACES_LEDGER', 'places-ledger.jsonl'),
+      },
+      since,
+    );
+    const at = new Date(now).toISOString();
+    for (let i = 0; i < rows.length; i += 500) {
+      const { error } = await sb
+        .from('spend_daily')
+        .upsert(rows.slice(i, i + 500).map((r) => ({ ...r, updated_at: at })));
+      if (error) throw new Error(error.message);
+    }
+  } catch (e) {
+    say(`spend not written: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
 async function once(dry: boolean): Promise<void> {
   if (dry) {
     const report = await buildReport(null, new Date().toISOString());
@@ -177,6 +216,7 @@ async function once(dry: boolean): Promise<void> {
       .delete()
       .eq('host', HOST_NAME)
       .lt('at', new Date(now - KEEP_SAMPLES_MS).toISOString());
+    await reportSpend(sb, now);
   }
 
   const waiting = await sb
