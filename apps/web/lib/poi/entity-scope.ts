@@ -1,20 +1,4 @@
 /**
- * What distinguishes a listing from a community in the POI pipelines.
- * Everything else about the two flows is identical.
- *
- * Before this existed, `listing-actions.ts` / `community-actions.ts` and
- * `listing-video-actions.ts` / `community-video-actions.ts` were four files
- * that were really two: 403 of 429 and 435 of 451 lines matched once the
- * entity noun was normalised away. Every fix had to be made twice, and in
- * practice they drifted (see the link-error and scope-guard notes in
- * poi-actions-core.ts and bucket-video-core.ts).
- *
- * Adding a third scope now means adding one object here, not copying two
- * ~500-line files.
- */
-import type { IntentBucket } from './types';
-
-/**
  * What the POI discovery and photo fetch need (`poi-actions-core.ts`). A city
  * (phase318) is one of these, but not a `PoiEntityScope`: it has no bucket
  * videos, and `generated_videos` has no `city_id`.
@@ -99,46 +83,3 @@ export const CITY_SCOPE: PoiPlaceScope = {
 
 /** Storage bucket for POI photos. Shared by every scope. */
 export const POI_PHOTO_BUCKET = 'listing-photos';
-
-// ─── bucket-video result shapes ─────────────────────────────────────────
-
-export type GenerateBucketVideoResult<NotFound extends string> =
-  | {
-      ok: true;
-      video_id: string;
-      photo_count: number;
-      status: 'pending' | 'processing';
-    }
-  | {
-      ok: false;
-      reason:
-        | 'unauthorized'
-        | NotFound
-        | 'not_enough_photos'
-        | 'already_in_progress'
-        | 'internal_error';
-      message: string;
-      approved_count?: number;
-    };
-
-export type BucketVideoRow = {
-  video_id: string;
-  bucket: IntentBucket;
-  status: 'pending' | 'processing' | 'ready' | 'approved' | 'rejected' | 'failed' | 'superseded';
-  cf_stream_uid: string | null;
-  duration_s: number | null;
-  photo_count: number;
-  error: string | null;
-  created_at: string;
-};
-
-export type BucketVideoStatus = {
-  video_id: string;
-  status: 'pending' | 'processing' | 'ready' | 'approved' | 'rejected' | 'failed';
-  cf_stream_uid: string | null;
-  duration_s: number | null;
-  photo_count: number;
-  error: string | null;
-  created_at: string;
-  narrative?: (import('./narrative').VideoNarrative & { source?: string }) | null;
-} | null;

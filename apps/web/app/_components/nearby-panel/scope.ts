@@ -16,13 +16,6 @@ import {
   loadNearbyPoisForCommunity,
   setCommunityPhotoStatus,
 } from '@/lib/poi/community-actions';
-import {
-  generateCommunityBucketVideo,
-  getCommunityBucketEligiblePhotoCount,
-  getCommunityBucketVideoStatus,
-  regenerateCommunityBucketVideoNarrative,
-} from '@/lib/poi/community-video-actions';
-import type { BucketVideoStatus, GenerateBucketVideoResult } from '@/lib/poi/entity-scope';
 import type { DiscoverResult, NearbyPoi, PhotoFetchResult } from '@/lib/poi/poi-actions-core';
 import type { IntentBucket, PhotoStatus } from '@/lib/poi/types';
 
@@ -31,24 +24,10 @@ export type NearbyPanelPoi = NearbyPoi;
 export interface NearbyPanelScope {
   /** Buckets rendered, in order. */
   buckets: IntentBucket[];
-  /** `title` on the inline Cloudflare Stream iframe. */
-  videoTitle: string;
   loadPois: (entityId: string) => Promise<NearbyPoi[]>;
   discover: (entityId: string) => Promise<DiscoverResult>;
   fetchPhotos: (entityId: string, poiId: string) => Promise<PhotoFetchResult>;
   setPhotoStatus: (entityId: string, poiPhotoId: string, status: PhotoStatus) => Promise<unknown>;
-  getVideoStatus: (entityId: string, bucket: IntentBucket) => Promise<BucketVideoStatus>;
-  getEligiblePhotoCount: (entityId: string, bucket: IntentBucket) => Promise<number>;
-  generateVideo: (
-    entityId: string,
-    bucket: IntentBucket,
-  ) => Promise<GenerateBucketVideoResult<string>>;
-  regenerateNarrative: (
-    videoId: string,
-  ) => Promise<
-    | { ok: true; narrative: NonNullable<BucketVideoStatus>['narrative'] }
-    | { ok: false; message: string }
-  >;
 }
 
 export const BUCKET_LABELS: Record<IntentBucket, string> = {
@@ -114,13 +93,8 @@ const COMMUNITY_BUCKETS: IntentBucket[] = ['amenities', ...LISTING_BUCKETS];
 
 export const COMMUNITY_NEARBY_SCOPE: NearbyPanelScope = {
   buckets: COMMUNITY_BUCKETS,
-  videoTitle: 'Nearby community video',
   loadPois: loadNearbyPoisForCommunity,
   discover: (id) => discoverPoisForCommunity(id),
   fetchPhotos: (id, poiId) => fetchPhotosForCommunityPoi(id, poiId),
   setPhotoStatus: setCommunityPhotoStatus,
-  getVideoStatus: getCommunityBucketVideoStatus,
-  getEligiblePhotoCount: getCommunityBucketEligiblePhotoCount,
-  generateVideo: generateCommunityBucketVideo,
-  regenerateNarrative: regenerateCommunityBucketVideoNarrative,
 };

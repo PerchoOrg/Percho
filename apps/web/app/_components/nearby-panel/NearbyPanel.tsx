@@ -1,17 +1,13 @@
 'use client';
 
 /**
- * NearbyPanel — POI triage + generated-videos UI for one entity, listing or
- * community. Which one it is comes entirely from `scope` (see `scope.ts`);
- * this file knows only "an entity with an id".
+ * NearbyPanel — POI triage for one entity. Which one it is comes entirely
+ * from `scope` (see `scope.ts`); this file knows only "an entity with an id".
  *
- * Two sections:
- *   1. Generated Videos — one bucket card each. Rendered CF Stream video when
- *      ready, an English structured description synthesized from the tagged
- *      photos (for TTS later), and Generate / Regenerate controls.
- *   2. POI list — auto-discovered places grouped by bucket. Approved photos
- *      show their vision-tagged description underneath so the agent can
- *      spot-check the caption pipeline.
+ * The POI list: auto-discovered places grouped by bucket. Approved photos
+ * show their vision-tagged description underneath so the caption pipeline can
+ * be spot-checked. (Until phase1026 a "Generated Videos" section sat above it —
+ * one short video per bucket, a pipeline unused since August and retired.)
  *
  * Photos already carry `ai_tags.description` (500-char cap) written by the
  * fire-and-forget vision tagger on approve. If a photo has no description
@@ -22,7 +18,6 @@ import type { IntentBucket } from '@/lib/poi/types';
 import { startAsyncTransition } from '@/lib/utils/start-async-transition';
 import { ImagePlus, Loader2, MapPinned, RefreshCw } from 'lucide-react';
 import { useState, useTransition } from 'react';
-import { GeneratedVideosSection } from './generated-videos';
 import { PhotoReviewGrid } from './photo-review';
 import { BUCKET_LABELS, BUCKET_SHORT, type NearbyPanelPoi, type NearbyPanelScope } from './scope';
 
@@ -184,10 +179,7 @@ export function NearbyPanel({
 
   return (
     <div className="space-y-8">
-      {/* ─── Section 1: Generated Videos ──────────────────────────────────── */}
-      <GeneratedVideosSection entityId={entityId} scope={scope} />
-
-      {/* ─── Section 2: Nearby POI list ───────────────────────────────────── */}
+      {/* ─── Nearby POI list ──────────────────────────────────────────────── */}
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
