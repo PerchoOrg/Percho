@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 06:23 UTC — phase1022.8: wave 1 done — Flowery Branch, Acworth, Brookhaven on show; wave 2's links
+
+**Objective**: owner: 「三个故事版都渲染 然后上线 进行下一批」.
+**Rendered and on show** (`tour:batch … --city --render`, then `film:review live --city`): Flowery Branch 2a68b088 (Stream 0d30b029…, 56 subtitles), Acworth 395fd921 (53be849f…, 58), Brookhaven 35718295 (7ad8ae86…, 60). Brookhaven's `page` step failed once at "places after the film: \"residential_scope\"" — one photo's tag answer came back without that field; `city:around brookhaven-ga` once more tagged it and the page was whole. Notes: thin kinds Flowery Branch Outdoors 3 / Shopping 3 / errands 2 / Schools 3, Brookhaven errands 3. `community:safety --cities`: entries added for the three, nothing else changed.
+**Wave 1** (approved 2026-12-13): all six new cities on show — Flowery Branch, Decatur, Acworth, Dallas, Smyrna, Brookhaven; 24 cities live.
+**Wave 2 links** (main 9a1883307): `COUNTY_LINKS` walton (waltoncountyga.gov, /255/Tax-Assessors, walton.k12.ga.us — the district refuses a script, confirmed by search); Gainesville's city page links Gainesville City Schools (gcssk12.net); `REDFIN_CITIES` gainesville 8150, kennesaw 10991, lilburn 11823, loganville 30755, mableton 24344, powder springs 16060, sandy springs 17553, snellville 18285.
+**Running**: wave 2's eight cities to the plan (`tour:batch --city --api-parallel 3`); board to the owner when all eight are planned.
+
 ## 2026-12-13 06:22 UTC — phase1032: Review console — design agreed, clickable sample page (nothing built)
 
 **Objective**: owner: 「在admin里增加一个review city 和community故事板的功能 … 现在就是我一个人在看 需要让多个人开始审核快速进行到渲染上线 先给我设计」, then 「按照建议 做demo」.
