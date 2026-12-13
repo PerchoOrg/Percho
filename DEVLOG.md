@@ -26,6 +26,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 16:38 UTC — phase1022.14: city wave 4 started; its links
+
+**Objective**: owner 「接着做」 with waves 1–3 on /review → wave 4, the next twelve by twelve-month sold volume (waves 1–3 together: 80.4% of $34.9B): Villa Rica, Rome, Jasper, Fairburn, Tucker, Ball Ground, Ellijay, Norcross, Stockbridge, Grayson, Dahlonega, Calhoun (~+5.5%). All added inactive; `tour:batch … --city --api-parallel 3` run detached (`nohup`, logs /tmp/city-wave4) — a session's background job ends at two hours and takes its children with it.
+**Links** (opened once each; 403 = refuses a script, kept where search and the county's own link confirm it): `COUNTY_LINKS` carroll, floyd (floydboe.net 403), gilmer (assessor = the county's link to qPublic, 403), gordon, lumpkin, pickens; Rome City Schools and Calhoun City Schools on their cities' pages (`CITY_PAGE_DISTRICTS`); twelve `REDFIN_CITIES` rows (Grayson's id 8828 from its sub-pages; the base answered 200).
+**Wave 3 / Lithonia**: on /review with waves 2–3 (18 boards awaiting the owner).
+
 ## 2026-12-13 14:19 UTC — phase1022.13: a small town is filmed with what it has — every place with a photo offered; Lithonia
 
 **Objective**: Lithonia's `script` refused: "18 usable photo(s) of 6 place(s) — a film needs two dozen". I offered to skip it; owner: 「不跳过 有啥拍啥」.

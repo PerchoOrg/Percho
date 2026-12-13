@@ -43,6 +43,8 @@ export interface CityPlace {
  */
 const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   atlanta: 'https://www.atlantapublicschools.us/',
+  // Calhoun City Schools (phase1022.14).
+  calhoun: 'https://www.calhounschools.org/',
   // City school systems of wave 3 (phase1022.12); both refuse a script (403),
   // confirmed by search.
   cartersville: 'https://www.cartersvilleschools.org/',
@@ -56,6 +58,8 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   // The city runs its own schools; most "Marietta" addresses outside it are
   // Cobb County's, so this is the city page's only, not a community's.
   marietta: 'https://www.marietta-city.org/',
+  // Rome City Schools (phase1022.14).
+  rome: 'https://www.rcs.rome.ga.us/',
 };
 
 /**
