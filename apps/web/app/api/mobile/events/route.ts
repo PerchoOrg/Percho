@@ -18,29 +18,17 @@
  * Honest drains are ~1 request per app-foreground, far under the cap.
  */
 
+import { mobileUser } from '@/lib/agent-films/server';
 import type { Json } from '@/lib/supabase/database.types';
-import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/server';
+import { rateLimiter } from '@/lib/utils/rate-limit';
 import { mobileEventsPayloadSchema } from '@/lib/zod/mobile-events';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
 const RATE_LIMIT_PER_MIN = 12;
-const recentByInstall = new Map<string, number[]>();
-
-function rateLimited(installId: string, now: number): boolean {
-  const cutoff = now - 60_000;
-  const stamps = (recentByInstall.get(installId) ?? []).filter((t) => t > cutoff);
-  if (stamps.length >= RATE_LIMIT_PER_MIN) {
-    recentByInstall.set(installId, stamps);
-    return true;
-  }
-  stamps.push(now);
-  recentByInstall.set(installId, stamps);
-  // Unbounded growth guard: this map lives for the instance's lifetime.
-  if (recentByInstall.size > 10_000) recentByInstall.clear();
-  return false;
-}
+const rateLimited = rateLimiter(RATE_LIMIT_PER_MIN);
 
 export async function POST(req: Request) {
   let body: unknown;
@@ -55,16 +43,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   }
 
-  if (rateLimited(parsed.data.installId, Date.now())) {
+  if (rateLimited(parsed.data.installId)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
-  let userId: string | null = null;
-  const authHeader = req.headers.get('authorization') ?? '';
-  if (authHeader.startsWith('Bearer ')) {
-    const { data } = await createAnonClient().auth.getUser(authHeader.slice('Bearer '.length));
-    userId = data.user?.id ?? null;
-  }
+  const userId = (await mobileUser(req))?.id ?? null;
 
   const rows = parsed.data.events.map((e) => ({
     install_id: parsed.data.installId,

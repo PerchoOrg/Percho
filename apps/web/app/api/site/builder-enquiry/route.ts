@@ -17,6 +17,7 @@
 
 import { createHash } from 'node:crypto';
 import { createServiceClient } from '@/lib/supabase/server';
+import { rateLimiter } from '@/lib/utils/rate-limit';
 import { builderEnquirySchema, enquiryBody } from '@/lib/zod/builder-enquiry';
 import { NextResponse } from 'next/server';
 
@@ -26,20 +27,7 @@ export const dynamic = 'force-dynamic';
 const PER_MINUTE = 3;
 const PER_DAY = 10;
 
-const recentBySender = new Map<string, number[]>();
-
-function rateLimited(sender: string, now: number): boolean {
-  const cutoff = now - 60_000;
-  const stamps = (recentBySender.get(sender) ?? []).filter((t) => t > cutoff);
-  if (stamps.length >= PER_MINUTE) {
-    recentBySender.set(sender, stamps);
-    return true;
-  }
-  stamps.push(now);
-  recentBySender.set(sender, stamps);
-  if (recentBySender.size > 10_000) recentBySender.clear();
-  return false;
-}
+const rateLimited = rateLimiter(PER_MINUTE);
 
 /** The caller's address, hashed into the uuid shape `install_id` takes; the address itself is not kept. */
 function senderId(req: Request): string {
@@ -64,7 +52,7 @@ export async function POST(req: Request) {
   if (f.website) return NextResponse.json({ ok: true });
 
   const sender = senderId(req);
-  if (rateLimited(sender, Date.now())) {
+  if (rateLimited(sender)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 

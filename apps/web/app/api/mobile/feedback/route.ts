@@ -21,6 +21,7 @@
 
 import { mobileUser } from '@/lib/agent-films/server';
 import { createServiceClient } from '@/lib/supabase/server';
+import { rateLimiter } from '@/lib/utils/rate-limit';
 import { mobileFeedbackSchema } from '@/lib/zod/mobile-feedback';
 import { NextResponse } from 'next/server';
 
@@ -36,20 +37,7 @@ const EXT: Record<string, string> = {
   'image/heic': 'heic',
 };
 
-const recentByInstall = new Map<string, number[]>();
-
-function rateLimited(installId: string, now: number): boolean {
-  const cutoff = now - 60_000;
-  const stamps = (recentByInstall.get(installId) ?? []).filter((t) => t > cutoff);
-  if (stamps.length >= PER_MINUTE) {
-    recentByInstall.set(installId, stamps);
-    return true;
-  }
-  stamps.push(now);
-  recentByInstall.set(installId, stamps);
-  if (recentByInstall.size > 10_000) recentByInstall.clear();
-  return false;
-}
+const rateLimited = rateLimiter(PER_MINUTE);
 
 export async function POST(req: Request) {
   let raw: unknown;
@@ -64,7 +52,7 @@ export async function POST(req: Request) {
   }
   const f = parsed.data;
 
-  if (rateLimited(f.installId, Date.now())) {
+  if (rateLimited(f.installId)) {
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   }
 
