@@ -26,6 +26,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:10 UTC — phase1022.1: Flowery Branch's plan refused on a one-line Schools section — my new schools rule; three faults fixed
+
+**Objective**: wave 1 started (phase1022). Flowery Branch resumed from `shots` on run 3aea0b5f (the first try passed the short run id — "run vanished", nothing ran, nothing spent).
+**Issue**: script wrote one draft (10 lines, 197 words, 98 s — the length rule held; the commute said "from Flowery Branch"; Homes over townhomes), then `plan` refused: "the Schools section runs 11s, 10% of the film — a section needs 15%". Cause: phase1022's `schoolsRule` said a school with one photo "never has a line to itself"; with three one-photo schools the writer wrote ONE Schools line. The same draft showed two more faults: the film opened on "Aerial view of the Sterling on the Lake residential community in Flowery Branch, GA" (`cityViews` took any description holding the city's name), and the farmers market played "A man relaxing under a red umbrella …" and "A basket filled with … vegetables" (both usable in the pool).
+**Fix**: `schoolsRule` — pairs schools where the photos allow, says Schools STILL has two lines, and a line on one photo is kept to 15 words; `cityViews` — the city must be the picture's subject ("of / over <city>", "downtown", "city center"), never a photo of homes; `describesPeople` adds man / woman / visitors / vendors / guests; `describesNoPlace` adds a basket, plate, bowl, tray. Tests updated (85 pass in the three suites).
+**Actions**: Decatur's and Acworth's runs had loaded the old rules (the tour script imports its steps at start) — stopped in `profile` after research (572 s, 577 s; kept), resumed `--steps profile,…,plan --run <id>` on the fixed code. Dallas, Smyrna, Brookhaven started after the fix. Flowery Branch: `script,plan` once more on the fixed rules — a second script call (~$0.4) for a fault that was mine; if it fails again it stops for the owner.
+**Learnings**: `--run` takes the full id. A batch started before a rule change keeps the old rules until its processes end. The plan's 15% refusal is still a refusal (owner: 「永远不要退稿」) — not changed here; the writer is now told what causes it.
+
 ## 2026-12-13 03:07 UTC — phase1023: codebase review; cleanup stage A — checks green again, DEVLOG by week, unreachable code removed
 
 **Objective**: owner: 「有一段时间没有做refactoring了 … review现在的code base 给出清理整合重构计划」, then approved the plan's seven decisions (bucket-video pipeline retired; home-tour pipeline retired; no homes in the main feed for now, trade-off questions may stay; zero-reference tables may be dropped after checking their contents; demo retention rule; stale CLAUDE.md clauses; DEVLOG by week).

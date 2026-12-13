@@ -226,6 +226,7 @@ describe('describesNoPlace', () => {
       describesNoPlace('Architectural elevation drawing of the Old Block House in Hoschton'),
     ).toBe(true);
     expect(describesNoPlace('Architectural rendering of the new Concourse D')).toBe(true);
+    expect(describesNoPlace('A basket filled with various fresh, colorful vegetables')).toBe(true);
     // A building with a sign on it is still the building.
     expect(
       describesNoPlace(
@@ -295,6 +296,9 @@ describe('describesPeople', () => {
       ),
     ).toBe(true);
     expect(describesPeople('A farmers market in progress on the town green')).toBe(true);
+    expect(
+      describesPeople('A man relaxing under a red umbrella at the Flowery Branch Farmers Market'),
+    ).toBe(true);
     expect(describesPeople('A stage on the event lawn beside the depot')).toBe(false);
   });
   it('leaves a place on its own alone', () => {
