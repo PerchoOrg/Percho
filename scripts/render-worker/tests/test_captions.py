@@ -6,34 +6,36 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "render-worker"))
 
-from captions import FIGURE_SLACK, MAX_CHARS, film_narration, line_cues, split_line  # noqa: E402
+from captions import MAX_EM, film_narration, line_cues, split_line, text_width  # noqa: E402
 
 WOODSTOCK = (
     "Woodstock is an 1897 railroad city ranked first in Georgia, "
     "where Woodstock Downtown puts townhomes beside the tracks."
 )
+WATERHAVEN = (
+    "Waterhaven anchors daily life around a brick clubhouse, swimming pool, and "
+    "dedicated tennis and pickleball courts. Stone fire pits gather neighbors "
+    "outside, beside multi-story townhouses framing green outdoor space. Here, "
+    "residential comfort pairs seamlessly with immediate access to quiet "
+    "neighborhood waters."
+)
 
 
-def test_each_line_is_filled_to_the_width_without_punctuation():
-    assert split_line(WOODSTOCK) == [
-        "Woodstock is an 1897 railroad",
-        "city ranked first in Georgia",
-        "where Woodstock Downtown puts",
-        "townhomes beside the tracks",
-    ]
+def test_no_line_is_wider_than_the_card_and_no_word_is_lost():
+    lines = split_line(WATERHAVEN)
+    assert all(text_width(x) <= MAX_EM for x in lines)
+    assert " ".join(lines).split() == [w.strip(",.") for w in WATERHAVEN.split()]
 
 
-def test_no_line_is_wider_than_one_line_and_no_word_is_lost():
-    line = (
-        "Waterhaven anchors daily life around a brick clubhouse, swimming pool, and "
-        "dedicated tennis and pickleball courts. Stone fire pits gather neighbors "
-        "outside, beside multi-story townhouses framing green outdoor space. Here, "
-        "residential comfort pairs seamlessly with immediate access to quiet "
-        "neighborhood waters."
-    )
-    lines = split_line(line)
-    assert all(len(x) <= MAX_CHARS for x in lines)
-    assert " ".join(lines).split() == [w.strip(",.") for w in line.split()]
+def test_a_sentence_takes_the_fewest_lines_and_they_are_even():
+    # A little over one line is two halves, not a full line and a word.
+    lines = split_line("Buford grew up as the Leather City of the South.")
+    assert len(lines) == 2
+    widths = [text_width(x) for x in lines]
+    assert max(widths) - min(widths) < 0.3 * MAX_EM
+    # Across a film's worth of lines none is left nearly empty.
+    for line in split_line(WATERHAVEN) + split_line(WOODSTOCK):
+        assert text_width(line) > 0.45 * MAX_EM, line
 
 
 def test_a_new_line_starts_with_each_sentence():
@@ -56,25 +58,33 @@ def test_a_line_does_not_end_on_a_small_word_or_half_a_name():
 
 def test_a_last_word_alone_is_evened_out_with_the_line_before():
     lines = split_line("Stone fire pits gather neighbors outside beside multi-story townhouses framing green outdoor space.")
-    assert len(lines[-1].split()) > 1
+    assert all(len(x.split()) > 1 for x in lines)
+
+
+TWO = "Woodstock is an 1897 railroad city. Woodstock Downtown puts its townhomes beside the tracks."
 
 
 def test_phrases_share_the_lines_time_by_their_letters():
-    cues = line_cues(WOODSTOCK, 10.0, 9.0, max_chars=64)
-    assert [c["text"] for c in cues] == split_line(WOODSTOCK, 64)
+    cues = line_cues(TWO, 10.0, 9.0)
+    assert [c["text"] for c in cues] == split_line(TWO)
     assert cues[0]["start_s"] == 10.0 and cues[-1]["end_s"] == 19.0
-    assert cues[0]["end_s"] == cues[1]["start_s"]
-    assert 14.0 < cues[0]["end_s"] < 15.0
+    assert all(a["end_s"] == b["start_s"] for a, b in zip(cues, cues[1:]))
+    wide = line_cues(TWO, 10.0, 9.0, max_em=4 * MAX_EM)
+    assert [c["text"] for c in wide] == [
+        "Woodstock is an 1897 railroad city",
+        "Woodstock Downtown puts its townhomes beside the tracks",
+    ]
+    assert 13.0 < wide[0]["end_s"] < 14.0
 
 
 def test_a_boundary_moves_onto_a_pause_nearby():
-    cues = line_cues(WOODSTOCK, 0.0, 9.0, silences=[(4.9, 5.1)], max_chars=64)
-    assert cues[0]["end_s"] == 5.0
+    cues = line_cues(TWO, 0.0, 9.0, silences=[(3.7, 3.9)], max_em=4 * MAX_EM)
+    assert cues[0]["end_s"] == 3.8
 
 
 def test_a_pause_far_away_or_at_the_edge_is_left():
-    far = line_cues(WOODSTOCK, 0.0, 9.0, silences=[(7.0, 7.2)], max_chars=64)
-    assert far[0]["end_s"] == line_cues(WOODSTOCK, 0.0, 9.0, max_chars=64)[0]["end_s"]
+    far = line_cues(TWO, 0.0, 9.0, silences=[(7.0, 7.2)], max_em=4 * MAX_EM)
+    assert far[0]["end_s"] == line_cues(TWO, 0.0, 9.0, max_em=4 * MAX_EM)[0]["end_s"]
     cues = line_cues("Here we are now, all of us together again.", 0.0, 1.0, silences=[(0.3, 0.34)])
     assert all(c["end_s"] > c["start_s"] for c in cues)
 
@@ -97,16 +107,72 @@ def test_cues_copied_from_another_cut_are_replaced_or_dropped():
     assert "cues" not in film_narration(old, [])
 
 
-def test_a_spoken_figure_stays_on_one_line():
+def test_a_spoken_figure_is_shown_in_digits_on_one_line():
     lines = split_line(
         "At The Woodlands, median home value nears four hundred forty thousand dollars, "
         "topping Georgia's. Median income tops one hundred three thousand, beating Georgia's."
     )
-    assert "four hundred forty thousand dollars" in lines
-    assert any("one hundred three thousand" in x for x in lines)
-    assert all(len(x) <= MAX_CHARS + FIGURE_SLACK for x in lines)
+    text = " | ".join(lines)
+    assert "$440,000" in text and "103,000" in text
+    assert "thousand" not in text
+    assert all(text_width(x) <= MAX_EM for x in lines)
 
 
-def test_a_name_stays_on_one_line():
-    lines = split_line("The Forsyth County Public Library welcomes visitors under banner displays.")
-    assert lines[0] == "The Forsyth County Public Library"
+def test_figures_in_digits():
+    cases = {
+        "a city of eighteen thousand": "a city of 18,000",
+        "grew forty-four percent": "grew 44%",
+        "worth four hundred eighty-five thousand dollars": "worth $485,000",
+        "a median of seventeen hundred dollars a month": "a median of $1,700 a month",
+        "some twenty-three hundred businesses": "some 2,300 businesses",
+        "a sixty-two million dollar stadium": "a $62 million stadium",
+        "planned in the nineteen sixties": "planned in the 1960s",
+        "restored nineteenth-century storefronts": "restored 19th-century storefronts",
+        "the one-acre Brown Park": "the 1-acre Brown Park",
+        "forty-six three-story townhomes": "46 three-story townhomes",
+        "seven days a week": "7 days a week",
+        "about a hundred acres": "about 100 acres",
+    }
+    for spoken, shown in cases.items():
+        assert " ".join(split_line(spoken, 10 * MAX_EM)) == shown, spoken
+
+
+def test_words_that_are_not_figures_stay_words():
+    for line in (
+        "one of the oldest parks",
+        "Technology Park came first",
+        "nearly half the homes",
+        "a second downtown park",
+    ):
+        assert " ".join(split_line(line, 10 * MAX_EM)) == line
+
+
+def test_a_comma_before_a_figure_is_kept():
+    lines = split_line("Atlanta is 30 miles down Interstate 85: forty-eight minutes, seventy-two at rush hour.", 10 * MAX_EM)
+    assert lines == ["Atlanta is 30 miles down Interstate 85", "48 minutes, 72 at rush hour"]
+
+
+def test_a_figure_takes_as_long_as_it_is_to_say():
+    # "$408,000" is shown in 6 letters but said in 30.
+    cues = line_cues(
+        "The median home is worth four hundred eight thousand dollars. It is quiet here.",
+        0.0,
+        10.0,
+    )
+    first = [c for c in cues if "$408,000" in c["text"]][0]
+    assert first["end_s"] - first["start_s"] > 3.0
+
+
+def test_a_semicolon_or_colon_starts_a_line_and_an_abbreviation_is_not_a_sentence():
+    assert split_line("Technology Park came first; businesses followed.", 10 * MAX_EM) == [
+        "Technology Park came first",
+        "businesses followed",
+    ]
+    assert split_line("U.S. News ranks it first.", 10 * MAX_EM) == ["U.S. News ranks it first"]
+
+
+def test_a_name_is_not_cut_when_the_line_can_hold_it():
+    lines = split_line("Turtles swim beneath the wooden pier at Sims Lake Park every summer morning.")
+    assert any("Sims Lake Park" in x for x in lines)
+    lines = split_line("Morning mist drifts across Settles Bridge Park and the old metal truss bridge.")
+    assert any("Settles Bridge Park" in x for x in lines)
