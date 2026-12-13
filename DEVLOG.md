@@ -26,6 +26,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 06:21 UTC — phase1022.6: Decatur, Dallas, Smyrna on show; wave 1's other three rendering; wave 2 started
+
+**Objective**: owner: 「三个渲染好的都上线 三个故事版都渲染 然后上线 进行下一批」.
+**Links** (main f669a2f07): `COUNTY_LINKS` dekalb (dekalbcountyga.gov, its property-appraisal page, dekalbschoolsga.org) and paulding (paulding.gov, /252/Board-of-Assessors, paulding.k12.ga.us); Decatur's city page links City Schools of Decatur (`CITY_PAGE_DISTRICTS`); `REDFIN_CITIES` acworth 81, brookhaven 35852, dallas 5500, decatur 5684, smyrna 18261 (ids off Redfin's indexed pages). The two districts and csdecatur.net refuse a script (403) — confirmed by search.
+**On show**: `film:review live decatur-ga dallas-ga smyrna-ga --city` — Decatur b3d2057f, Dallas b0c285aa, Smyrna e498d2e7; each page whole (Tools, limits, highlights); `--fill` ran on thin kinds (notes left: Decatur errands 3 / schools 3, Dallas shopping 3 / errands 3, Smyrna shopping 3). Production `/api/mobile/city/<slug>` serves 55ada123 / b3ee0ece / abe9739c with 51 / 58 / 59 subtitles. `community:safety --cities`: entries added for Decatur, Dallas, Smyrna and the missing Hoschton, Dacula — nothing else changed.
+**Running**: `tour:batch flowery-branch-ga acworth-ga brookhaven-ga --city --render` (on show after, on his word above); wave 2 `tour:batch gainesville-ga kennesaw-ga loganville-ga sandy-springs-ga powder-springs-ga snellville-ga lilburn-ga mableton-ga --city --api-parallel 3` to the plan, all eight added inactive.
+
 ## 2026-12-13 06:20 UTC — phase1031: the owner's batch-1 notes made rules; five re-planned, board v2; twenty rendering
 
 **Objective**: owner: 「可以」 on Chateau Elan's v2 board, then on `demos/community-board-batch1-v1`: Hamilton Mill 「不要第7 第11」, Eagle Watch 「不要11 15」, Village at Deaton Creek 「12 去文字」, Soleil 「16糊了」, Towne Mill 「4糊了」, 「其他没问题」.
