@@ -878,9 +878,9 @@ export default async function DashboardPage({
               : undefined
           }
         />
-        <Waiting href="/review" n={boardsIn('watch').length} what="cuts to watch" />
+        <Waiting href="/review?q=watch" n={boardsIn('watch').length} what="cuts to watch" />
         <Waiting
-          href="/review"
+          href="/review?q=rendering"
           n={boardsIn('fixing', 'rendering').length}
           what="on the Mac"
           quiet
