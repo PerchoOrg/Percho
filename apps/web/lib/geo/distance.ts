@@ -54,3 +54,11 @@ export function haversineMiles(a: LatLng, b: LatLng): number {
 export function haversineMeters(a: LatLng, b: LatLng): number {
   return EARTH_RADIUS_M * centralAngle(a, b);
 }
+
+/**
+ * The two radii the pipeline reaches for, in metres. Each was written out as a
+ * bare number in three or four files before phase1025.
+ */
+export const FIVE_MILES_M = 8047;
+/** ≈ a 15-minute suburban drive. */
+export const SEVEN_MILES_M = 11265;

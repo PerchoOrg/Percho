@@ -1,3 +1,4 @@
+import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 /**
  * `schools` step — photos from a school's own website, for a school Google has
@@ -23,7 +24,7 @@ import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 /** As far as the plan reaches for a school: seven miles. */
-const SCHOOL_RADIUS_M = 11_265;
+const SCHOOL_RADIUS_M = SEVEN_MILES_M;
 /** The largest of a site's photos, per school — the tagger is the filter. */
 const PHOTOS_PER_SCHOOL = 8;
 /** A city's school has its site read until it holds this many photos. */

@@ -25,6 +25,7 @@
  * listing refresh (~100 photos) is ~$0.02-0.05.
  */
 
+import { geminiGenerate } from '@/lib/ai/gemini';
 import { PIN_RULES, pinsFromModel } from '@/lib/poi/map-pins';
 import { TEXT_RULES, textFromModel } from '@/lib/poi/overlay-text';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
@@ -33,8 +34,6 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 
 const VISION_MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
-const API_BASE = (m: string) =>
-  `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
 const POI_PHOTO_BUCKET = 'listing-photos';
 
 const PHOTO_CATEGORIES = [
@@ -219,56 +218,31 @@ async function callVision(opts: {
   mediaType: string;
   userPrompt: string;
 }): Promise<string> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('GEMINI_API_KEY not set');
+  if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
 
-  // Tag runs eight photos at a time (phase524), so a per-minute limit is
-  // reachable: back off and retry a 429/503 instead of failing the photo.
-  const call = () =>
-    fetch(API_BASE(VISION_MODEL), {
-      method: 'POST',
-      headers: {
-        'x-goog-api-key': key,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                inlineData: {
-                  mimeType: opts.mediaType,
-                  data: opts.imageBase64,
-                },
-              },
-              { text: opts.userPrompt },
-            ],
-          },
-        ],
-        generationConfig: { maxOutputTokens: 512 },
-      }),
-      // A call that never answers would hold its slot in the tag loop for ever
-      // and stop the run silently — the same way the
-      // un-deadlined Places calls did (see google-places.ts, owner 2026-08-23).
-      // tagPoiPhoto already reports a throw as `{ ok: false }` and moves on.
-      signal: AbortSignal.timeout(60_000),
-    });
-  let res = await call();
-  for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt += 1) {
-    await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
-    res = await call();
-  }
-  if (!res.ok) {
-    throw new Error(`Gemini vision ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  }
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
-  if (!text) throw new Error('Gemini vision returned no text');
-  return text;
+  const res = await geminiGenerate(
+    VISION_MODEL,
+    {
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: opts.mediaType, data: opts.imageBase64 } },
+            { text: opts.userPrompt },
+          ],
+        },
+      ],
+      generationConfig: { maxOutputTokens: 512 },
+    },
+    // Tag runs eight photos at a time (phase524), so a per-minute limit is
+    // reachable: back off and retry a 429/503 instead of failing the photo.
+    // tagPoiPhoto already reports a throw as `{ ok: false }` and moves on.
+    { label: 'tag', retries: 3 },
+  );
+  if (!res.ok) throw new Error(`Gemini vision ${res.status}: ${res.body}`);
+  if (!res.text) throw new Error('Gemini vision returned no text');
+  return res.text;
 }
 
 // ─── main entry ────────────────────────────────────────────────────────────

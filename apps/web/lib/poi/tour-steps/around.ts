@@ -18,7 +18,7 @@ import { aroundKind } from '@/lib/communities/around';
  * Cost per community: five Nearby searches, then for each new place one Place
  * photo and one tag call — at most `AROUND_NEW_MAX` of each.
  */
-import { haversineMeters } from '@/lib/geo/distance';
+import { FIVE_MILES_M, haversineMeters } from '@/lib/geo/distance';
 import { fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { mapLimit } from '@/lib/utils/map-limit';
@@ -30,7 +30,7 @@ import { idColumnOf, ownerOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep } from './shared';
 
 /** Five miles — the page's own reach (`AROUND_MAX_M`). */
-const RADIUS_M = 8047;
+const RADIUS_M = FIVE_MILES_M;
 /** A place few people have rated is not one a buyer would be shown. */
 const MIN_RATING = 4.2;
 const MIN_REVIEWS = 40;

@@ -15,7 +15,7 @@
  * admin page renders history instead of re-running.
  */
 
-import { haversineMeters } from '@/lib/geo/distance';
+import { SEVEN_MILES_M, haversineMeters } from '@/lib/geo/distance';
 import { type PlaceResult, searchNearby, searchText } from './google-places';
 import { PLACES_TYPE_TO_BUCKET } from './google-places';
 import { RELIGIOUS_DROP_REASON, isReligiousPlace } from './religious-content';
@@ -110,7 +110,7 @@ export function bucketFromPlace(p: { primaryType?: string; types?: string[] }): 
  * The second is a prompt rule, not code, so it is the weaker of the two. If a
  * town centre reappears in a film, tighten here rather than re-argue there.
  */
-export const MAX_DISTANCE_M = 11265; // 7 miles ≈ a 15-minute suburban drive
+export const MAX_DISTANCE_M = SEVEN_MILES_M;
 
 /**
  * How much a POI's score decays with distance. 1.0 for anything inside the

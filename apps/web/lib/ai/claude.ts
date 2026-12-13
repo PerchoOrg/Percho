@@ -19,6 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
+import { CLAUDE_PRICE } from './prices';
 
 const HOME_DIR = path.join(homedir(), '.config', 'percho');
 const KEY_FILE = process.env.PERCHO_ANTHROPIC_KEY_FILE ?? path.join(HOME_DIR, 'anthropic-key');
@@ -26,13 +27,6 @@ const LEDGER_FILE =
   process.env.PERCHO_ANTHROPIC_LEDGER ?? path.join(HOME_DIR, 'anthropic-ledger.jsonl');
 const CAP_USD = Number(process.env.PERCHO_ANTHROPIC_CAP_USD ?? 330);
 
-/** US dollars per million tokens: input, output, cache read, cache write (5 min). */
-const PRICE: Record<string, [number, number, number, number]> = {
-  'claude-fable-5-1': [10, 50, 1, 12.5],
-  'claude-opus-5-5': [4, 20, 0.2, 5],
-  'claude-sonnet-5-5': [2, 10, 0.2, 2.5],
-  'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
-};
 /** Web search is billed per search, on top of the tokens its results add. */
 const SEARCH_USD = 10 / 1000;
 
@@ -67,7 +61,7 @@ export interface ClaudeUsage {
 
 /** What a call cost at list price, in dollars. Unknown models are priced as Fable. PURE. */
 export function claudeCost(model: string, u: ClaudeUsage): number {
-  const [i, o, cr, cw] = PRICE[model] ?? [10, 50, 1, 12.5];
+  const [i, o, cr, cw] = CLAUDE_PRICE[model] ?? [10, 50, 1, 12.5];
   return (
     (u.input * i + u.output * o + u.cacheRead * cr + u.cacheWrite * cw) / 1e6 +
     u.searches * SEARCH_USD

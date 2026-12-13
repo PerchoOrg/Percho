@@ -7,6 +7,7 @@
  * queue; this step writes its result back under that step's `photos` key,
  * because the whole admin surface reads the shot list from there.
  */
+import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
@@ -637,7 +638,7 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
  * step result so the admin table can say why the column is empty.
  */
 /** Schools within this of the community are said when the film cannot show them. */
-const UNSEEN_SCHOOL_RADIUS_M = 11_265;
+const UNSEEN_SCHOOL_RADIUS_M = SEVEN_MILES_M;
 
 async function writeNarration(
   sb: TourDb,

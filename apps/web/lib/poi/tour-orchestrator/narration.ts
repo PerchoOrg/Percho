@@ -23,6 +23,8 @@
  */
 
 import { askClaude, isClaudeModel } from '@/lib/ai/claude';
+import { geminiGenerate } from '@/lib/ai/gemini';
+import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import {
   ANGLE_BRIEF,
   type InsightAngle,
@@ -31,25 +33,11 @@ import {
   filmFacts,
   renderFacts,
 } from './insights';
+import { NARRATION_WORDS_PER_SECOND } from './pace';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
-/**
- * Words per second, measured on this voice rather than assumed.
- *
- * The VO pass's WORDS_PER_SECOND_FIT is 2.4. Timing three real Gemini TTS lines
- * in Aoede gave 2.20, 2.26 and 2.37 — so budgets built on 2.4 came out about 9%
- * long, and at 92% fill that was enough to leave 0.1s between the Halcyon line
- * and the schools line. They did not technically overlap; they simply ran into
- * each other, which sounds the same (owner 2026-08-21: "before the elementary,
- * tts overlaps").
- */
-const NARRATION_WORDS_PER_SECOND = 2.25;
-
 const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-3.5-flash';
-
-const GENERATE_URL = (model: string) =>
-  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 /**
  * Narration covers this share of a section's runtime, not all of it.
@@ -87,9 +75,10 @@ const MULTI_SENTENCE_SECONDS = 11;
  */
 export const MIN_SECTION_SECONDS = 2.0;
 
-/**
- * The crossfade between two clips, which the finished film is 15 seconds
- * shorter than the sum of its parts because of.
+/*
+ * `TOUR_XFADE_S` (lib/feed/tour-segments): the crossfade between two clips,
+ * which the finished film is 15 seconds shorter than the sum of its parts
+ * because of.
  *
  * Must match `xfade` in scripts/render-worker/worker.py — that is the timeline
  * audio is actually placed against, and this file's only job is to be right
@@ -104,7 +93,6 @@ export const MIN_SECTION_SECONDS = 2.0;
  * top of each other (owner 2026-08-23: "there is overlap of the tts for last
  * two sentences").
  */
-const TOUR_XFADE_S = 0.5;
 
 /**
  * When each clip begins, and when the film ends, on the CROSSFADED timeline.
@@ -726,8 +714,7 @@ export async function runNarration(
     }
     return { ...base, ok: false, error };
   }
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return { ...base, ok: false, error: 'GEMINI_API_KEY not set' };
+  if (!process.env.GEMINI_API_KEY) return { ...base, ok: false, error: 'GEMINI_API_KEY not set' };
 
   // Retried, because the failure mode is transient and the cost of accepting it
   // is a silent film. One live call came back with unparseable JSON — a
@@ -735,41 +722,34 @@ export async function runNarration(
   // overwrote a perfectly good script.
   let lastError = 'unknown';
   for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      const res = await fetch(GENERATE_URL(NARRATION_MODEL), {
-        method: 'POST',
-        headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            // Room for the reasoning AND the answer. 8192 was enough while the
-            // sections carried only names; with facts under each one, and a
-            // denser script asked for, a reply ran out of room mid-object.
-            maxOutputTokens: 16384,
-            temperature: 1.1,
-            responseMimeType: 'application/json',
-          },
-        }),
-      });
-      if (!res.ok) {
-        lastError = `narration ${res.status}: ${(await res.text()).slice(0, 200)}`;
-        continue;
-      }
-      const data = (await res.json()) as {
-        candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-      };
-      // Skip the thinking block: it is parts[0] often enough that reading
-      // parts[0].text returned prose instead of JSON on every call.
-      const raw = (data.candidates?.[0]?.content?.parts ?? [])
-        .filter((p) => !p.thought)
-        .map((p) => p.text ?? '')
-        .join('');
-      const { segments, warnings } = parseNarration(raw, sections);
-      if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
-      lastError = warnings[0] ?? 'no lines';
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
+    const res = await geminiGenerate(
+      NARRATION_MODEL,
+      {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          // Room for the reasoning AND the answer. 8192 was enough while the
+          // sections carried only names; with facts under each one, and a
+          // denser script asked for, a reply ran out of room mid-object.
+          maxOutputTokens: 16384,
+          temperature: 1.1,
+          responseMimeType: 'application/json',
+        },
+      },
+      { label: `narration ${ctx.seed ?? ctx.communityName}`, timeoutMs: 300_000 },
+    );
+    if (!res.ok) {
+      lastError = res.status ? `narration ${res.status}: ${res.body.slice(0, 200)}` : res.body;
+      continue;
     }
+    // Skip the thinking block: it is parts[0] often enough that reading
+    // parts[0].text returned prose instead of JSON on every call.
+    const raw = (res.data.candidates?.[0]?.content?.parts ?? [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text ?? '')
+      .join('');
+    const { segments, warnings } = parseNarration(raw, sections);
+    if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
+    lastError = warnings[0] ?? 'no lines';
   }
   return { ...base, ok: false, error: lastError };
 }

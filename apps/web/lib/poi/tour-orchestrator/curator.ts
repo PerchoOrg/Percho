@@ -18,6 +18,7 @@
  * keeps "one generateContent call for the batch" true at any batch size.
  */
 
+import { geminiGenerate } from '@/lib/ai/gemini';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { normalizeAnnotations } from './annotations';
 import type { PhotoAnnotation, PlanWarning } from './types';
@@ -39,8 +40,6 @@ export const CURATOR_MODEL =
 export const CURATOR_VERSION = 3;
 
 const FILES_UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
-const GENERATE_URL = (model: string) =>
-  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 /** ~230 output tokens per photo, plus headroom for a long batch. */
 const MAX_OUTPUT_TOKENS = 8192;
@@ -317,7 +316,6 @@ async function callCurator(
   prompt: string,
   files: UploadedFile[],
   photos: CuratorPhoto[],
-  apiKey: string,
 ): Promise<string> {
   const parts: Array<Record<string, unknown>> = [{ text: prompt }];
   files.forEach((file, i) => {
@@ -325,10 +323,9 @@ async function callCurator(
     parts.push({ fileData: { mimeType: file.mimeType, fileUri: file.uri } });
   });
 
-  const res = await fetch(GENERATE_URL(CURATOR_MODEL), {
-    method: 'POST',
-    headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
-    body: JSON.stringify({
+  const res = await geminiGenerate(
+    CURATOR_MODEL,
+    {
       contents: [{ role: 'user', parts }],
       generationConfig: {
         maxOutputTokens: MAX_OUTPUT_TOKENS,
@@ -337,15 +334,11 @@ async function callCurator(
         temperature: 0,
         responseMimeType: 'application/json',
       },
-    }),
-  });
-  if (!res.ok) {
-    throw new Error(`curator ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  }
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
+    },
+    { label: 'curator', timeoutMs: 300_000 },
+  );
+  if (!res.ok) throw new Error(`curator ${res.status}: ${res.body}`);
+  const text = res.text;
   if (!text) throw new Error('curator returned no text');
   return text;
 }
@@ -396,13 +389,13 @@ export async function curateBatch(photos: CuratorPhoto[]): Promise<CuratorResult
 
   const ids = photos.map((p) => p.photo_id);
   const prompt = buildCuratorPrompt(photos);
-  let raw = await callCurator(prompt, files, photos, apiKey);
+  let raw = await callCurator(prompt, files, photos);
   try {
     return { ...parseCuratorResponse(raw, ids), attempts: 1, model: CURATOR_MODEL, raw };
   } catch (err) {
     if (!(err instanceof CuratorParseError)) throw err;
     const retryPrompt = `${prompt}\n\nYour previous reply could not be parsed (${err.message}). Return ONLY a JSON array of objects, no prose and no markdown fences.`;
-    raw = await callCurator(retryPrompt, files, photos, apiKey);
+    raw = await callCurator(retryPrompt, files, photos);
     return { ...parseCuratorResponse(raw, ids), attempts: 2, model: CURATOR_MODEL, raw };
   }
 }

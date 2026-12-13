@@ -18,6 +18,8 @@
  * photo: choosing is the editor's job, done when the line is written.
  */
 
+import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
+import { WORDS_PER_SECOND } from '@/lib/poi/tour-orchestrator/pace';
 import type { CityFilmCallout, CityProfile } from '@/lib/zod/city-profile';
 import { shortSections } from './chapters';
 
@@ -84,13 +86,8 @@ export interface CityFilm {
 
 // ─── timing ─────────────────────────────────────────────────────────────────
 
-/**
- * The narrator's pace, MEASURED on the worker's TTS voice (Gemini, 2026-11-15):
- * 2.0–2.4 words a second.
- */
-const WORDS_PER_SECOND = 2.3;
-/** `TOUR_XFADE_S` in the worker: every clip gives this much to the crossfade. */
-const XFADE_S = 0.5;
+/** Every clip gives this much to the crossfade (`TOUR_XFADE_S`, the worker's own). */
+const XFADE_S = TOUR_XFADE_S;
 /**
  * Silence a line needs besides its clips' crossfades: the worker keeps 0.35s
  * between lines (`NARRATION_MIN_GAP_S`), and the pace above is an average.

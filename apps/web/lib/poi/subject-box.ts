@@ -36,6 +36,7 @@
  * that only a manual Regenerate calls that engine again.
  */
 
+import { geminiGenerate } from '@/lib/ai/gemini';
 import { POI_PHOTO_BUCKET } from '@/lib/poi/entity-scope';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import type { createServiceClient } from '@/lib/supabase/server';
@@ -251,39 +252,28 @@ export function centredFrameCuts(box: SubjectBox, width: number, height: number)
 async function askModel(
   bytes: Buffer,
   mimeType: string,
-  key: string,
   placeName: string,
   model: string,
 ): Promise<{ box: SubjectBox | null; kind: SubjectKind | null }> {
-  const call = () =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { inlineData: { mimeType, data: bytes.toString('base64') } },
-              { text: promptFor(placeName) },
-            ],
-          },
-        ],
-        // The strong model thinks before it answers and the thinking counts.
-        generationConfig: { maxOutputTokens: model === MODEL ? 200 : 2_000, temperature: 0 },
-      }),
-      signal: AbortSignal.timeout(90_000),
-    });
-  let res = await call();
-  for (let attempt = 0; (res.status === 429 || res.status === 503) && attempt < 3; attempt += 1) {
-    await new Promise((r) => setTimeout(r, 2_000 * 2 ** attempt));
-    res = await call();
-  }
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
+  const res = await geminiGenerate(
+    model,
+    {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType, data: bytes.toString('base64') } },
+            { text: promptFor(placeName) },
+          ],
+        },
+      ],
+      // The strong model thinks before it answers and the thinking counts.
+      generationConfig: { maxOutputTokens: model === MODEL ? 200 : 2_000, temperature: 0 },
+    },
+    { label: 'subject-box', timeoutMs: 90_000, retries: 3 },
+  );
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${res.body.slice(0, 200)}`);
+  const text = res.text;
   if (!text) throw new Error('Gemini returned no text');
   const box = parseSubjectBox(text);
   const kind = /"kind"\s*:\s*"text"/.test(text) ? 'text' : 'place';
@@ -356,7 +346,6 @@ export async function findSubjectBoxes(
       const { box, kind } = await askModel(
         Buffer.from(await blob.arrayBuffer()),
         blob.type || 'image/jpeg',
-        key,
         p.poi?.display_name ?? '',
         opts.model ?? MODEL,
       );

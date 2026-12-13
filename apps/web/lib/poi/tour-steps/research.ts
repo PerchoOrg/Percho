@@ -1,3 +1,6 @@
+import { request } from 'node:https';
+import { type ClaudeAnswer, askClaude, isClaudeModel } from '@/lib/ai/claude';
+import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
 /**
  * `research` step — dual Gemini grounding calls (gemini_a / gemini_b).
  *
@@ -7,9 +10,7 @@
  * (That was the two-agent version. The one grounded call it became takes
  * 100-330 s — see `researchWithFallback`.)
  */
-import { request } from 'node:https';
-import { type ClaudeAnswer, askClaude, isClaudeModel } from '@/lib/ai/claude';
-import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
+import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
 import { askLong } from '@/lib/cities/ask';
 import {
   CITY_RESEARCH_MODEL,
@@ -168,6 +169,7 @@ export async function askFromMemory(
       candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
       usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
     };
+    recordGemini({ label: 'askFromMemory', model: model, ok: true, usage: geminiUsage(data) });
     const answer =
       data.candidates?.[0]?.content?.parts?.find((p) => p.text && !p.thought)?.text ?? '';
     if (!answer) return { ok: false, text: '', error: 'Gemini returned no text content' };
@@ -289,6 +291,12 @@ async function geminiResearch(opts: {
           candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
           usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
         };
+        recordGemini({
+          label: `research ${opts.run.entity_id}`,
+          model: model,
+          ok: true,
+          usage: geminiUsage(data),
+        });
         const answer =
           data.candidates?.[0]?.content?.parts?.find((p) => p.text && !p.thought)?.text ?? '';
         if (!answer) return { ok: false, text: '', error: 'Gemini returned no text content' };

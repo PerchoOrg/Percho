@@ -10,9 +10,8 @@
  * nothing is dropped.
  */
 import { TOUR_XFADE_S } from '../../feed/tour-segments';
+import { WORDS_PER_SECOND } from './pace';
 
-/** Slower than the 2.4–2.5 words a second the voice delivers, for margin. */
-const WORDS_PER_SECOND = 2.3;
 /** The worker's gap between two lines (`NARRATION_MIN_GAP_S`). */
 const LINE_GAP_S = 0.35;
 /** As long as a still photo's clip is ever held (the recut tool's ceiling). */

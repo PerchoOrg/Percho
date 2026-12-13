@@ -12,7 +12,7 @@
  * enough that an editorial pass still leaves the plan its fifteen. The plan's
  * own budget decides what is actually filmed.
  */
-import { haversineMeters } from '@/lib/geo/distance';
+import { FIVE_MILES_M, haversineMeters } from '@/lib/geo/distance';
 import {
   ADMINISTRATIVE_TYPES,
   type ResolvedPoi,
@@ -27,7 +27,7 @@ export const FILL_TARGET = 24;
 /** No more than this many fill places of one kind. */
 const FILL_PER_BUCKET = 3;
 /** Closer than a community tour's 7-mile ceiling: a fill place has no research behind it. */
-const FILL_MAX_M = 8047;
+const FILL_MAX_M = FIVE_MILES_M;
 /** A place few people have rated is not one a buyer would be shown. */
 const MIN_RATING = 4.3;
 const MIN_REVIEWS = 50;

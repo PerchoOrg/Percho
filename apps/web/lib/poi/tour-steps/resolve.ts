@@ -1,11 +1,12 @@
+import { cityLimits } from '@/lib/cities/add-city';
+import { type CityHighlight, homesPlaceId } from '@/lib/cities/highlights';
+import { insideLimits } from '@/lib/cities/region';
 /**
  * `resolve` step — Google Places Text Search firewall over the agents'
  * candidate POIs. A name the agents invented resolves to nothing and is
  * dropped here rather than reaching the photo fetch.
  */
-import { cityLimits } from '@/lib/cities/add-city';
-import { type CityHighlight, homesPlaceId } from '@/lib/cities/highlights';
-import { insideLimits } from '@/lib/cities/region';
+import { FIVE_MILES_M } from '@/lib/geo/distance';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep, setRunStatus } from './shared';
 
@@ -85,7 +86,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   // What neighbouring communities' runs already stored (phase707): read once,
   // used for the researched names and for the fill.
   const { storedPlacesNear } = await import('@/lib/poi/stored-places');
-  const stored = await storedPlacesNear(sb, center, Math.max(radiusMeters, 8047));
+  const stored = await storedPlacesNear(sb, center, Math.max(radiusMeters, FIVE_MILES_M));
   const result = await resolveCandidates(candidates, center, radiusMeters, locality, stored);
 
   // The community's own clubhouse / pool / HOA on Google feeds its amenity act

@@ -36,6 +36,7 @@
  * `agent_film_id` null. Each film a ruling touches gets its own cut.
  */
 
+import { geminiGenerate } from '@/lib/ai/gemini';
 import { appliedBox, boxAwaitsRecut, requeueClipsForBox } from '@/lib/poi/subject-box';
 import type { Json } from '@/lib/supabase/database.types';
 import type { createServiceClient } from '@/lib/supabase/server';
@@ -157,8 +158,7 @@ export function narrationFor(
 
 /** One line, said again without the places that are no longer shown. Null on any failure. */
 export async function lineWithout(text: string, places: string[]): Promise<string | null> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return null;
+  if (!process.env.GEMINI_API_KEY) return null;
   const prompt = `This is one line of narration from a short neighbourhood video:
 
 "${text}"
@@ -168,34 +168,20 @@ The video no longer shows: ${places.map((p) => `"${p}"`).join(', ')}.
 Rewrite the line so it does not mention ${places.length > 1 ? 'those places' : 'that place'}, changing as little as possible: keep every other place, the tone and the tense, and do not add anything new. It must not be longer than the original.
 
 Answer with the rewritten line only, no quotes.`;
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 200, temperature: 0 },
-        }),
-        signal: AbortSignal.timeout(30_000),
-      },
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const line = data.candidates?.[0]?.content?.parts
-      ?.find((p) => p.text)
-      ?.text?.trim()
-      .replace(/^["“]|["”]$/g, '');
-    if (!line || line.length > text.length + 20) return null;
-    // A rewrite that still names a removed place has not done its job.
-    if (places.some((p) => line.toLowerCase().includes(p.toLowerCase()))) return null;
-    return line;
-  } catch {
-    return null;
-  }
+  const res = await geminiGenerate(
+    MODEL,
+    {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { maxOutputTokens: 200, temperature: 0 },
+    },
+    { label: 'film-recut', timeoutMs: 30_000 },
+  );
+  if (!res.ok) return null;
+  const line = res.text?.trim().replace(/^["“]|["”]$/g, '');
+  if (!line || line.length > text.length + 20) return null;
+  // A rewrite that still names a removed place has not done its job.
+  if (places.some((p) => line.toLowerCase().includes(p.toLowerCase()))) return null;
+  return line;
 }
 
 /** Whose films: a community's, or a city's (phase612). */

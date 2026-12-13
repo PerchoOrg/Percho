@@ -6,6 +6,7 @@
  * 每一步的input and output的显示出来」. Each step's result was on the run all
  * along; the page showed a chip and at most a count.
  */
+import { CLAUDE_PRICE, GEMINI_PRICE } from '@/lib/ai/prices';
 
 export interface IORow {
   title: string;
@@ -33,23 +34,20 @@ const str = (v: unknown): string | undefined =>
 const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-/** US dollars per million tokens, input and output (thinking is billed as output). */
-const PRICE: Record<string, [number, number]> = {
-  'gemini-4-carbon': [4, 20],
-  'gemini-4-neon': [3, 15],
-  'gemini-4-hydrogen': [1.5, 7.5],
-  'gemini-3.1-pro-preview': [2, 12],
-  'gemini-3.7-flash': [0.75, 3.75],
-  // Searches are billed apart ($10 per 1,000) and not in these figures.
-  'claude-opus-5-5': [4, 20],
-  'claude-sonnet-5-5': [2, 10],
-  'claude-haiku-5-5': [0.1, 0.5],
+/**
+ * US dollars per million tokens, input and output — the two clients' own
+ * tables (`lib/ai/prices.ts`). Searches are billed apart
+ * and not in these figures.
+ */
+const priceOf = (model: string): [number, number] | undefined => {
+  const claude = CLAUDE_PRICE[model];
+  return GEMINI_PRICE[model] ?? (claude ? [claude[0], claude[1]] : undefined);
 };
 
 /** "$0.72", from a call's tokens at the model's list price. PURE. */
 export function costOf(model: string | undefined, usage: unknown): string | undefined {
   const u = obj(usage);
-  const price = model ? PRICE[model] : undefined;
+  const price = model ? priceOf(model) : undefined;
   const input = num(u.input) ?? num(u.input_tokens);
   if (!price || input === undefined) return undefined;
   const output = (num(u.output) ?? num(u.output_tokens) ?? 0) + (num(u.thinking) ?? 0);

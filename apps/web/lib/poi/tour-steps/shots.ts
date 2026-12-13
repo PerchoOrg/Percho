@@ -5,6 +5,7 @@
  * persists it, assemble reads it back.
  */
 
+import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
@@ -24,8 +25,6 @@ import type { PhotoAnnotation } from '@/lib/poi/tour-orchestrator/types';
 import { type TourScope, idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite } from './shared';
 
-/** The render worker's crossfade between clips (worker.py `xfade = 0.5`). */
-const TOUR_CROSSFADE_S = 0.5;
 /** A community film shorter than this, as played, gets a `film_short` warning. */
 export const FILM_SHORT_S = 55;
 
@@ -1391,7 +1390,7 @@ export async function computeFinalShots(
   // Hedgerows' 59s of clips played as 52s (owner 2026-11-21).
   const filmSeconds =
     labelled.reduce((t, s) => t + Number(s.duration_s ?? 0), 0) -
-    TOUR_CROSSFADE_S * Math.max(0, labelled.length - 1);
+    TOUR_XFADE_S * Math.max(0, labelled.length - 1);
   const lengthWarnings =
     filmSeconds < FILM_SHORT_S
       ? [

@@ -16,6 +16,7 @@
  * film (`names_community` in the scheduler). Not found: the middle frame, as
  * before, and the video takes its usual place.
  */
+import { geminiGenerate } from '@/lib/ai/gemini';
 
 const VISION_MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
 
@@ -62,42 +63,28 @@ export async function findNameSignFrame(
   frames: Buffer[],
   communityName: string,
 ): Promise<number | null> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key || frames.length === 0) return null;
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${VISION_MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'x-goog-api-key': key, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                ...frames.map((f) => ({
-                  inlineData: { mimeType: 'image/jpeg', data: f.toString('base64') },
-                })),
-                { text: PROMPT(communityName, frames.length) },
-              ],
-            },
+  if (!process.env.GEMINI_API_KEY || frames.length === 0) return null;
+  const res = await geminiGenerate(
+    VISION_MODEL,
+    {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            ...frames.map((f) => ({
+              inlineData: { mimeType: 'image/jpeg', data: f.toString('base64') },
+            })),
+            { text: PROMPT(communityName, frames.length) },
           ],
-          generationConfig: { maxOutputTokens: 64 },
-        }),
-        signal: AbortSignal.timeout(60_000),
-      },
-    );
-    if (!res.ok) {
-      console.warn(`[name-sign] Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
-      return null;
-    }
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const text = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text ?? '';
-    return parseNameSignAnswer(text, frames.length);
-  } catch (err) {
-    console.warn('[name-sign] call failed:', err);
+        },
+      ],
+      generationConfig: { maxOutputTokens: 64 },
+    },
+    { label: 'name-sign' },
+  );
+  if (!res.ok) {
+    console.warn(`[name-sign] Gemini ${res.status}: ${res.body.slice(0, 200)}`);
     return null;
   }
+  return parseNameSignAnswer(res.text ?? '', frames.length);
 }

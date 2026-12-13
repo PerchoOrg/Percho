@@ -2,6 +2,7 @@ import { cityLinks } from '@/lib/cities/links';
 import { type CityRegion, insideLimits, limitsRing, regionAnchors } from '@/lib/cities/region';
 import { parsePoint } from '@/lib/feed/segment-points';
 import { bodyStopAt, endCardStart } from '@/lib/feed/tour-segments';
+import { FIVE_MILES_M } from '@/lib/geo/distance';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import { CHAIN_NAMES } from '@/lib/poi/chains';
 import { isReligiousPlace } from '@/lib/poi/religious-content';
@@ -59,7 +60,7 @@ const END_CARD_LEAD_S = 1;
 const BODY_LEAD_S = 0.3;
 
 /** Farther than this is not "around" a community. */
-export const AROUND_MAX_M = 8047;
+export const AROUND_MAX_M = FIVE_MILES_M;
 /**
  * Places a kind may show; the nearest win. Six since phase669 — the page
  * scrolls now, and three a kind was 「内容不够多」.

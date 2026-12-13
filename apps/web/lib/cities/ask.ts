@@ -1,8 +1,9 @@
+import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 /**
  * One question to the research model, answered as JSON (phase843) — for the
  * city pipeline's `profile` and `script` steps.
  */
-import { askClaude, isClaudeModel } from '@/lib/ai/claude';
+import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
 import { GEMINI_API_BASE, postJson } from '@/lib/poi/tour-steps/research';
 
 /** A searching call reads a dozen pages before it answers. */
@@ -77,6 +78,7 @@ export async function askJson(
     const data = JSON.parse(res.text) as {
       candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
     };
+    recordGemini({ label: 'askJson', model: model, ok: true, usage: geminiUsage(data) });
     const text = (data.candidates?.[0]?.content?.parts ?? [])
       .filter((p) => p.text && !p.thought)
       .map((p) => p.text)
@@ -185,6 +187,12 @@ export async function askLong(
           thoughtsTokenCount?: number;
         };
       };
+      recordGemini({
+        label: 'askLong',
+        model: opts.model,
+        ok: true,
+        usage: geminiUsage(data),
+      });
       usage.input += data.usageMetadata?.promptTokenCount ?? 0;
       usage.output += data.usageMetadata?.candidatesTokenCount ?? 0;
       usage.thinking += data.usageMetadata?.thoughtsTokenCount ?? 0;
