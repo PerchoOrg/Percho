@@ -119,7 +119,7 @@ function stepLines(log: string): Record<string, string> {
     const m = raw.match(/^(\w+) … (.*)$/);
     if (m?.[1] && m[2] !== undefined)
       lines[m[1]] = (m[2].split('\r').pop() ?? '')
-        .replace(/^\s*(rendering|enhancing|approved) [^…]*…\s*/, '')
+        .replace(/^\s*(rendering|enhancing|approved|cutting) [^…]*…\s*/, '')
         .trim();
   }
   return lines;
