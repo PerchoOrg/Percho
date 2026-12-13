@@ -26,6 +26,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-13 03:38 UTC — phase1027: cleanup stage D, part 2 — the render worker drains only live queues (worker.py 4,932 → 2,686 lines)
+
+**Objective**: take the three retired pipelines out of `scripts/render-worker/worker.py`, where they were 42% of the file and the first queues every worker polled on every pass.
+**Actions**:
+- Main loop: the `render_jobs` render claim (`claim_job` / `process_job`), the home-tour tag/plan claim, the bucket-video claim, the home-tour assembly claim and the home-tour clip claim removed. `STALE_QUEUES` loses `listing_photo_clips` and `listing_tour_assemblies`; the `render_jobs` reclaim block goes.
+- Then everything only those reached, found by a call-graph walk from `main` (32 top-level functions and tables, 2,022 lines): `process_job`, `process_bucket_job`, `process_tag_job`, `process_plan_job`, `process_listing_clip`, `process_listing_assembly`, their claims, `build_overlay`, the bucket and POI label tables, `_load_listing_photos`, `canvas_overflow`, … Before the loop edit the same walk found nothing dead, so the list is exactly what the three pipelines owned.
+- `hero_prompt.py` and its test removed (only `process_plan_job` used it). Unused imports dropped (`numpy`, `photo_selector`, `photo_tagger`, `depthflow_modes`, `hero_prompt`) and the module-level `photo_tagger.MODEL` re-point with them.
+- Header docstring rewritten to say what the worker does now; `tests/test_reclaim_config.py` pins the two live assembly tables and the one clip table.
+- Web: the Mac mini console no longer lists five queues nothing drains (`lib/worker-hub/queues.ts`). The Seedance worker's home-tour clip queue is still listed — that worker still polls it.
+**Kept on purpose**: `pick_clip` (read by `backfill_film_timeline.py` and its test); `photo_selector.py` (no caller left, but four test files and the DepthFlow mode-mapping test are written against its vocabulary); `photo_tagger.py` (two probe scripts import it).
+**Verification**: `py_compile`; 237 Python tests pass, including `test_no_undefined_names`; the module imported with production settings and `reclaim_stale_jobs()` run (a no-op pass against the three live queues); `pnpm check` green.
+**Risks / not done**:
+- The running workers still hold the OLD code (Python keeps what it booted with). They poll three empty queues and are otherwise unaffected; the new file takes effect at their next restart. Not restarted here — see the entry's follow-up line below for what was checked.
+- `scripts/ken-burns/generate.py` still has the whole-film flags only the removed handlers passed (`--captions`, `--listing-overlay`, `--bgm`, `--ending-card`, `--transition`, `--archetype`), and `scripts/caption-render/` now has no caller. Left for a pass of its own: `generate.py` renders every clip.
+**Next steps**: restart the render workers when no film is rendering; part 3 (the phone's homes-deck).
+
 ## 2026-12-13 03:35 UTC — phase1026: cleanup stage D, part 1 — home-tour and bucket-video generators removed from the web side; five empty tables dropped
 
 **Objective**: owner's decisions on phase1023's plan — the per-bucket community video pipeline 「是的」 (retired), the home-tour pipeline 「下线」, zero-reference tables 「可 先查清楚」.
