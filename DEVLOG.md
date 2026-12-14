@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 22:39 UTC — phase1043.1: the B boards sent back, re-checked, passed or handed to him
+
+**Owner**: 「b 按照你说的改 我来审核c」.
+**Round 1**: `sendBack` as his account on the 53 B boards still in review — the 112 red shots of board-flags-v1, reason from the rule, my note on each. All re-planned on the Mac. A re-plan mostly does not find a better photo: 13 boards came back with nothing new (the marked shots dropped), 40 with 76 new shots. I looked at every new shot. Passed: 9 with nothing new (script) + 16 whose new shots were clean.
+**Round 2**: 15 community boards whose new shots broke the same rule again (a sign for a sign, a homes aerial for a homes aerial, the covered pool for another covered pool, Seven Hills given NatureWalk's sign, Atley's Cambridge High under Northwestern Middle again) sent back once more; 6 came back clean and were passed. Left to him: Tuxford (opens on homes), Edgewater, Village Grove (townhome fronts with a for-sale sign), Sugar Mill, Chimney Springs, Governors Towne Club (homes aerials again), Flowers Crossing (pool through an iron fence), Towne Lake Hills, Atley — no third round.
+**Also to him**: 10 city boards whose lines have no photo in the pool (Lilburn's commute aerial with a red map pin, Norcross, Tucker, Grayson's drawn circle, Douglasville's vendor table with phone numbers, Powder Springs, Calhoun, McDonough, Conyers), Dawsonville stopped (`script cannot be cut as written` — the school photo sent back was its line's only photo), Ashbury and Bridle Ridge (a sign opener again, wider), Woodstock Knoll, Bailey Fence (his own send-back).
+**Learnings**: removing a shot does not make the pipeline find a better one; the recurring kinds are pipeline rules to write — sign as opener, more than one homes shot, a school photo that is not its school, a city line with no photo of its own.
+
 ## 2026-12-14 18:52 UTC — phase1043 (board flags; the number raced with the city-card entry): tier A passed; the B shots on a page for him
 
 **Owner**: 「a 上线 / b 给我看你觉得哪些照片有问题 / c 好的」.
