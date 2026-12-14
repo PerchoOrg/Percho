@@ -282,6 +282,9 @@ function citySchoolsCell(schools: ReadonlyArray<{ share: number }> | undefined):
  * downtown") until phase404.20, and beside a community's straight-line "28 mi"
  * the two read as a contradiction (owner 2026-11-27: 「city card上的距离dt和进入
  * community后的这个数字不一致」).
+ *
+ * The label names Atlanta: "drive to downtown" on Smyrna's card read as
+ * Smyrna's own downtown (owner 2026-12-14: 「不清楚是哪个dt」).
  */
 function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell | null {
   // Atlanta is downtown and is not measured to it (`anchorsAway`): its card
@@ -293,7 +296,7 @@ function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell
   const { min, max } = row.minutes;
   return {
     value: `${Math.round((min + max) / 2)} min`,
-    label: downtown ? 'drive to downtown' : 'drive to the airport',
+    label: downtown ? 'to downtown Atlanta' : 'drive to the airport',
     topic: 'convenience',
   };
 }

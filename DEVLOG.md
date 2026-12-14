@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 18:43 UTC — phase1043: city card names the downtown it is measured to
+
+**Objective**: owner on Smyrna's card: 「卡片距离downtown 33 mins 不清楚是哪个dt」. The figure is the drive to Downtown Atlanta (mean of the city's off-peak and rush `gettingAround` minutes), but the label said only "drive to downtown" — Smyrna has its own.
+**Actions**: `apps/web/lib/feed/glance.ts` `driveCell` label `drive to downtown` → `to downtown Atlanta` (same form as a community's `to I-85`); test updated. The airport label (Atlanta's own card) unchanged.
+**Decisions**: the label is built per request in `/api/mobile/feed`, so it reaches the phone with the Vercel deploy, no OTA. A label starting "to " is read as a highway name by `glanceFigures` (`packages/shared/src/recommend.ts`) and by `liked-facts.ts`; checked both — `cityItem` drops `highway` and liked-facts reads community cells only, so the city's drive stays out of the highway question and rows. 19 characters, shorter than `drive to the airport`, fits the third column.
+**Issues**: `pnpm check` is red on main before this change — `apps/web` lint, 10 biome format/organizeImports errors in `lib/cities/{chapters,highlights,ask}.ts` and `lib/poi/tour-steps/{city-plan,city-shots,city-script.test,research}.ts` (last touched b23bddc7e). Not touched here. Typecheck green; web `lib/feed` 249 tests and mobile `lib/feed` + `lib/you` 538 tests green; the two changed files lint clean.
+**Next steps**: whoever owns those city files runs `biome check --write` on them.
+
 ## 2026-12-14 04:56 UTC — phase1042.1: one-step review ran on the Mac; the 100 waiting boards sorted
 
 **Mac**: reference worktree pulled to `3e3a49cd3`. First board through the new path: Apalachee Farms — `board render` 04:51, `board live` 04:55, on show `f659b3c8`, one command. The 11 boards the old flow left in `watch` (8 at the merge, 3 whose renders had started before it) were put on show by hand with `film:review live` (Fairburn's page checks passed); none is left in `watch`.
