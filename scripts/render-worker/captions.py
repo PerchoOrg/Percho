@@ -37,29 +37,30 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-#: The subtitle face's advance widths, in ems: SF Pro Heavy (800), as
-#: the phone draws the line (measured with the system font, 2026-12-13).
+#: The subtitle face's advance widths, in ems: New York semibold (600), the
+#: app's display serif, as the phone draws the line (owner's pick, 2026-12-13,
+#: `/demos/film-subtitles-v9` C; measured from the system font that day).
 #: A character not listed counts as `_ADVANCE_OTHER`.
 _ADVANCE = {
-    **dict(zip("0123456789", (0.677, 0.501, 0.629, 0.656, 0.674, 0.651, 0.672, 0.606, 0.685, 0.672))),
+    **dict(zip("0123456789", (0.665, 0.437, 0.522, 0.578, 0.612, 0.561, 0.624, 0.497, 0.624, 0.624))),
     **dict(zip(
         "abcdefghijklmnopqrstuvwxyz",
-        (0.575, 0.636, 0.57, 0.635, 0.583, 0.401, 0.629, 0.619, 0.272, 0.272, 0.591, 0.281, 0.923,
-         0.614, 0.602, 0.631, 0.632, 0.426, 0.544, 0.406, 0.614, 0.569, 0.843, 0.571, 0.587, 0.547),
+        (0.577, 0.624, 0.527, 0.638, 0.556, 0.377, 0.58, 0.666, 0.329, 0.314, 0.609, 0.329, 0.985,
+         0.666, 0.624, 0.635, 0.625, 0.469, 0.497, 0.385, 0.647, 0.532, 0.831, 0.558, 0.531, 0.491),
     )),
     **dict(zip(
         "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-        (0.725, 0.677, 0.724, 0.727, 0.603, 0.578, 0.739, 0.768, 0.307, 0.595, 0.698, 0.575, 0.89,
-         0.748, 0.765, 0.658, 0.765, 0.68, 0.66, 0.64, 0.739, 0.709, 0.996, 0.719, 0.698, 0.653),
+        (0.696, 0.705, 0.699, 0.775, 0.652, 0.604, 0.766, 0.833, 0.376, 0.346, 0.718, 0.602, 0.938,
+         0.773, 0.833, 0.673, 0.833, 0.705, 0.6, 0.683, 0.744, 0.695, 1.079, 0.705, 0.667, 0.621),
     )),
-    " ": 0.222, "$": 0.66, "%": 1.035, "&": 0.728, "'": 0.334, "’": 0.33, "-": 0.461,
-    ".": 0.331, ",": 0.331, "/": 0.318, "é": 0.583, "ñ": 0.614,
+    " ": 0.245, "$": 0.556, "%": 0.992, "&": 0.805, "'": 0.264, "’": 0.277, "-": 0.39,
+    ".": 0.277, ",": 0.277, "/": 0.352, "é": 0.556, "ñ": 0.666,
 }
 _ADVANCE_OTHER = 0.6
 #: A line is at most this wide, in ems of the face: the card's lower left
 #: beside its round buttons on a 390-wide phone is 246 pt (358 card − 24 left −
-#: 88 for the buttons), at 18 pt. Wider phones show the same lines with air.
-MAX_EM = 246 / 18
+#: 88 for the buttons), at 19 pt. Wider phones show the same lines with air.
+MAX_EM = 246 / 19
 #: A boundary moves onto a measured pause no further away than this.
 SNAP_S = 0.6
 #: A pause is not taken when it would leave a phrase on screen less than this.
@@ -68,7 +69,7 @@ MIN_CUE_S = 0.6
 #: the cutter's units (a line's distance from the even width, as a share of the
 #: full width, squared): ending on "the" is as bad as a line 25% off even.
 _BAD_END_COST = 0.06
-_NAME_CUT_COST = 0.08
+_NAME_CUT_COST = 0.16
 _PAUSE_SAVING = 0.01
 #: Words a phrase should not end on when it is cut between words.
 _WEAK_ENDS = frozenset(

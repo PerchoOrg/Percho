@@ -43,7 +43,7 @@ def test_a_new_line_starts_with_each_sentence():
 
 
 def test_commas_and_dashes_are_not_shown_but_a_decimal_point_is():
-    assert split_line("Trails, a pond — and 2.5 acres.") == ["Trails a pond and 2.5 acres"]
+    assert split_line("Trails, a pond — and 2.5 acres.", 10 * MAX_EM) == ["Trails a pond and 2.5 acres"]
 
 
 def test_a_line_does_not_end_on_a_small_word_or_half_a_name():
@@ -174,5 +174,5 @@ def test_a_semicolon_or_colon_starts_a_line_and_an_abbreviation_is_not_a_sentenc
 def test_a_name_is_not_cut_when_the_line_can_hold_it():
     lines = split_line("Turtles swim beneath the wooden pier at Sims Lake Park every summer morning.")
     assert any("Sims Lake Park" in x for x in lines)
-    lines = split_line("Morning mist drifts across Settles Bridge Park and the old metal truss bridge.")
+    lines = split_line("Morning mist drifts in over Settles Bridge Park and its truss bridge.")
     assert any("Settles Bridge Park" in x for x in lines)

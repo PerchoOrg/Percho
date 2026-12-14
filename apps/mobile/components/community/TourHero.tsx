@@ -945,15 +945,19 @@ const styles = StyleSheet.create({
 	},
 	footLeft: { flexShrink: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
 	/** The subtitles, as the feed card draws them (phase990). */
-	subtitleBox: { minHeight: 21, justifyContent: "flex-end" },
+	subtitleBox: { minHeight: 24, justifyContent: "flex-end" },
 	subtitle: {
-		fontSize: 16,
-		lineHeight: 21,
+		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
+		// 2026-12-13: 「辨识度不高」 in the labels' own face). The worker cuts
+		// each line to fit this face at this size (`captions.py` `_ADVANCE`).
+		fontFamily: fonts.display,
+		fontSize: 19,
+		lineHeight: 24,
 		fontWeight: "600",
 		color: "#FFFFFF",
-		textShadowColor: "rgba(0,0,0,0.75)",
+		textShadowColor: "rgba(0,0,0,0.85)",
 		textShadowOffset: { width: 0, height: 1 },
-		textShadowRadius: 4,
+		textShadowRadius: 3,
 	},
 	titleBlock: { gap: 1 },
 	titleName: {
