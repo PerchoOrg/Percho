@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 03:42 UTC — phase1029.5: community batch 5 on /review; batches paused
+
+**Objective**: owner 「不用停接着跑」 (no minimum-shots stop; keep running), then, with batch 5 started, 「再跑一批就停」 — read as: finish the running batch, start no more.
+**Actions**: a loop (`/tmp/growth/run-batches.sh`, nohup, from ws2 on main 410ca6a6) of `film:queue --take 25 --except Atlanta` → `tour:batch --board` on Opus research; stopped after batch 5 started (the running batch left to finish).
+**Results**: 25 taken (ranks to ~300), 22 planned, 22 boards. Hampton Trace, Ivey Township, Stratford Square FAILED at `plan` with `no_community_footage` (not retried). Thin: Avignon 1 own of 14; Alcovy Meadows 4/12, Chimney Lakes 4/14, Leafmore Hills 4/17, Mountain View 4/14, Post Brook Farms 4/14. Claude for the batch $24.86 (research $22.81, narration $1.76, `askFromMemory` $0.29); ledger $169.69 of $330.
+**State**: 93 community boards from batches 2–5 on `/review`. Queue: ~74 non-Atlanta ready, then Atlanta's 54.
+**Next steps**: batch 6 or Atlanta only on his word.
+
 ## 2026-12-14 03:20 UTC — phase1040: subtitles in New York 19 pt, digits, even lines — built
 
 **Objective**: owner picked C off `/demos/film-subtitles-v9` (「c」): the narrator's words in the app's display serif.
