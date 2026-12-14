@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 03:20 UTC — phase1040: subtitles in New York 19 pt, digits, even lines — built
+
+**Objective**: owner picked C off `/demos/film-subtitles-v9` (「c」): the narrator's words in the app's display serif.
+**Actions**:
+- `scripts/render-worker/captions.py`: the phase1040 cutter (digits, fewest lines then even, measured width) now measures New York semibold (`_ADVANCE` from `NewYork.ttf` at 600, measured in Chrome) against 246 pt at 19 pt (`MAX_EM = 246 / 19`). Cutting a name costs 0.16 (was 0.08): over the 13 scripts, 40 lines end inside a capitalised run instead of 46, short lines unchanged (10% under 60% of the width, 1% under 45%, none over; today's: 23%, 7%, 46 over). Tests 19 (242 in the worker suite).
+- App: `CommunityFace` (feed card) and `TourHero` (community and city pages) draw the subtitle in `fonts.display` 19/24 semibold white, shadow 0.85 / radius 3; the box 24 tall. `SUBTITLE_LIFT` unchanged — baseline to be checked on the phone.
+**Checks**: mobile + web typecheck, mobile tests 1420, mobile lint clean, unreachable clean. NOT green and not mine: web lint (10 errors in `lib/cities/*`, `lib/poi/tour-steps/*` from other phases) and `devlog-order.test.ts` (phase1032 at 07:32 sits below phase1036 at 07:19).
+**Next steps**: pull the reference worktree (Metro), restart the render workers, re-cut the films on show (`backfill_film_cues.py --playing`, dry run first; no voice, no render), OTA on his word.
+
 ## 2026-12-14 02:12 UTC — phase1029.4: batch 4's Claude cost was not higher; my community entries' times corrected
 
 **Objective**: owner 「查」 on phase1029.3's "~$1.60 a community, not looked into".
