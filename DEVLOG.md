@@ -28,6 +28,11 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 01:30 UTC — phase1041.1: first billed figures in; the account total is at least its two projects
+
+**Result**: the first budget messages arrived ~01:16 UTC and the Mac stored them — month to date (gross, before credits): Gemini API **$308.21**, Google Maps **$198.36**. The "All Google" budget had not published yet, so the card read "Google, billed $0.00" and this month's total left Google out.
+**Fix**: `monthToDate` takes the account's total as at least the sum of the two projects (`Math.max`); tested.
+
 ## 2026-12-14 01:10 UTC — phase1041: the Dashboard's Google spend is Google's own bill; DEVLOG rotated to week 51
 
 **Objective**: owner 「我需要dashboard看所有的ai花费 google这两天账单都300多了 你有access」 — phase1038's Spend card read only the Mac's ledgers (Google ≈ $70 for Dec 12–13 against a bill of $300+).
