@@ -21,7 +21,6 @@ export const boardActionBody = z.discriminatedUnion('action', [
       .min(1)
       .max(100),
   }),
-  z.object({ action: z.literal('show') }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal('retry') }),
 ]);

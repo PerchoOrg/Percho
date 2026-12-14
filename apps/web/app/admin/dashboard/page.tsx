@@ -11,8 +11,8 @@
  * /admin/usage page was: day by day, reviews, every install and its steps.
  *
  * phase1038 (owner 2026-12-13, 「全做」 on a review of this page against what
- * had shipped since): what waits on someone (storyboards, cuts to watch,
- * feedback, reviews) under the headline figures; Community Picks, homes
+ * had shipped since): what waits on someone (storyboards, feedback,
+ * reviews) under the headline figures; Community Picks, homes
  * looked up, question answers, app builds and the taps the app recorded but
  * the page never showed; the website's own visits (`site_views`) apart from
  * the links handed out; the pipeline's spend from the Mac's ledgers
@@ -165,7 +165,7 @@ type Cut = {
  * Where each place's films stand. On show: a ready cut that is not off air
  * (the app plays the newest of those). Withdrawn: none on show and the newest
  * cut taken down by the owner. Waiting: a ready off-air cut newer than what
- * is on show — a review or a cut to watch. Putting a cut on show dates it
+ * is on show — a board still in review or rendering. Putting a cut on show dates it
  * then (`film-review live`), so `created_at` in the week is "went on show
  * this week".
  */
@@ -937,7 +937,6 @@ export default async function DashboardPage({
               : undefined
           }
         />
-        <Waiting href="/review?q=watch" n={boardsIn('watch').length} what="cuts to watch" />
         <Waiting
           href="/review?q=rendering"
           n={boardsIn('fixing', 'rendering').length}
@@ -1256,7 +1255,7 @@ export default async function DashboardPage({
             rows={[
               ['Communities with a film', communityFilms.onShow],
               ['Cities with a film', cityFilms.onShow],
-              ['New cut waiting (review or watch)', communityFilms.waiting + cityFilms.waiting],
+              ['New cut waiting (not yet on show)', communityFilms.waiting + cityFilms.waiting],
               ['Withdrawn, waiting for footage', communityFilms.withdrawn + cityFilms.withdrawn],
               ['Homes for sale', homes.count ?? 0],
             ]}

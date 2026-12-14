@@ -36,6 +36,7 @@ export const BOARD_STATES = [
   'review',
   'fixing',
   'rendering',
+  // Not entered since phase1042: a rendered film goes straight on show.
   'watch',
   'live',
   'show',

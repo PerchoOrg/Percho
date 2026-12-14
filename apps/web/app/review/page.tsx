@@ -1,6 +1,6 @@
 /**
  * The review queue (phase1032): every open storyboard by where it stands —
- * to review, being fixed, rendering, to watch, on show this week — one
+ * to review, being fixed, rendering, on show this week — one
  * queue at a time (`?q=`, count tiles on top; phase1039), and
  * `?view=activity`: who did what this week and why shots were sent back.
  */
@@ -13,7 +13,7 @@ import { Refresh } from './_components/Refresh';
 
 export const dynamic = 'force-dynamic';
 
-type Queue = 'review' | 'fixing' | 'rendering' | 'watch' | 'show';
+type Queue = 'review' | 'fixing' | 'rendering' | 'show';
 
 /** One tab per queue; `act` = a person's turn, the rest wait on the Mac. */
 const QUEUES: Array<{
@@ -42,21 +42,14 @@ const QUEUES: Array<{
     title: 'Rendering',
     states: ['rendering'],
     act: false,
-    hint: 'Nothing to do. The Mac is making the film; it moves to To watch when ready.',
-  },
-  {
-    key: 'watch',
-    title: 'To watch',
-    states: ['watch'],
-    act: true,
-    hint: 'Your turn. Open a film, watch it through, then Put on show or Send back.',
+    hint: 'Nothing to do. The Mac is making the film; it goes on show when ready.',
   },
   {
     key: 'show',
     title: 'On show',
     states: ['live', 'show'],
     act: false,
-    hint: 'Films put on show this week. Nothing to do.',
+    hint: 'Films put on show this week. Open one to watch it; send it back if something is wrong.',
   },
 ];
 
@@ -79,8 +72,6 @@ function status(it: QueueItem): { text: string; tone: string } | null {
       return { text: 'Replacing the shots sent back', tone: 'text-amber-700' };
     case 'rendering':
       return { text: `Passed by ${it.who ?? 'someone'} · on the Mac mini`, tone: 'text-amber-700' };
-    case 'watch':
-      return { text: `Passed by ${it.who ?? 'someone'} · cut ready`, tone: 'text-amber-700' };
     case 'live':
       return { text: 'Going on show…', tone: 'text-green' };
     case 'show':
@@ -92,7 +83,10 @@ function status(it: QueueItem): { text: string; tone: string } | null {
 
 function Card({ it }: { it: QueueItem }) {
   const s = status(it);
-  const open = (it.state === 'review' && !it.heldBy) || it.state === 'watch' || Boolean(it.error);
+  const open =
+    (it.state === 'review' && !it.heldBy) ||
+    (it.state === 'show' && Boolean(it.stream)) ||
+    Boolean(it.error);
   const body = (
     <>
       {it.stream && it.state !== 'review' ? (
@@ -138,11 +132,11 @@ function Card({ it }: { it: QueueItem }) {
   );
 }
 
-/** The five queues as count tiles, always on top, so every queue is one tap away on a phone. */
+/** The queues as count tiles, always on top, so every queue is one tap away on a phone. */
 function Tabs({ on, items }: { on: Queue | 'activity'; items: QueueItem[] }) {
   return (
     <div className="mb-3">
-      <div className="grid grid-cols-5 gap-1.5 sm:max-w-2xl">
+      <div className="grid grid-cols-4 gap-1.5 sm:max-w-2xl">
         {QUEUES.map((q) => {
           const n = items.filter((i) => q.states.includes(i.state)).length;
           const active = on === q.key;
