@@ -100,5 +100,12 @@ describe('monthToDate', () => {
       all: 20,
     });
     expect(monthToDate([])).toBeNull();
+    // Before the account's own budget publishes, its total is the two projects'.
+    expect(
+      monthToDate([
+        row('gemini-api', 308.21, '2026-12-14T01:15:00Z'),
+        row('google-maps', 198.36, '2026-12-14T01:16:00Z'),
+      ])?.all,
+    ).toBeCloseTo(506.57);
   });
 });

@@ -154,5 +154,9 @@ export function monthToDate(rows: readonly CloudCostRow[]): {
   const m = latest('google-maps');
   const a = latest('all-google');
   const at = [g, m, a].reduce((t, r) => (r && r.published_at > t ? r.published_at : t), '');
-  return { period, at, gemini: g?.cost_mtd ?? 0, maps: m?.cost_mtd ?? 0, all: a?.cost_mtd ?? 0 };
+  const gemini = g?.cost_mtd ?? 0;
+  const maps = m?.cost_mtd ?? 0;
+  // The account's total holds both projects; until its own budget has
+  // published (or when it lags theirs), it is at least their sum.
+  return { period, at, gemini, maps, all: Math.max(a?.cost_mtd ?? 0, gemini + maps) };
 }
