@@ -416,11 +416,13 @@ async function runCommand(id: number): Promise<void> {
  * A storyboard's next piece of work (phase1032), asked from /review:
  *   replan  `pnpm tour <slug> --run <run> --steps plan --keep-board <id>` — the
  *           marked shots replaced, every other kept — then a new board
- *   render  the batch's render of a passed plan, off air — then To watch
+ *   render  the batch's render of a passed plan, off air — then `live`
+ *           straight away (owner 2026-12-14: a passed board needs no second
+ *           look before its film goes on show)
  *   live    `pnpm film:review live <slug>` — the owner's own command, with a
- *           city's page checks — then On show
+ *           city's page checks — then On show; asked alone only by Try again
  * A failure is written on the board, which keeps its place in the queue with
- * Try again.
+ * Try again (of the part that failed: the board is `rendering` or `live`).
  */
 async function runBoardCommand(
   // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb; this client is untyped
@@ -448,6 +450,7 @@ async function runBoardCommand(
       .update({ error: message.slice(0, 300), updated_at: new Date().toISOString() })
       .eq('id', board.id);
   };
+  const live = ['film:review', 'live', slug];
   const args =
     cmd.target === 'replan'
       ? ['tour', slug, '--run', board.run_id, '--steps', 'plan', '--keep-board', board.id]
@@ -471,61 +474,85 @@ async function runBoardCommand(
               'generate,explore,assemble',
               '--off-air',
             ]
-        : ['film:review', 'live', slug];
-  say(`board ${cmd.target} for ${slug} (board ${board.id})`);
-  const run = spawnSync('pnpm', ['--silent', ...args, ...(city ? ['--city'] : [])], {
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    timeout: (cmd.target === 'render' ? 120 : 45) * 60_000,
-  });
-  const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
-  process.stdout.write(out);
-  const lines = out
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  // A step that fails stops the tour with exit 1; a render the worker could
-  // not finish is printed `assemble … FAILED` and exits 0.
-  const failed = lines.find((l) => / … FAILED/.test(l));
-  if (run.status !== 0 || failed) {
+        : live;
+  /** Runs one command; what stopped it, or null when it went through. */
+  const failure = (command: string[], minutes: number): string | null => {
+    const run = spawnSync('pnpm', ['--silent', ...command, ...(city ? ['--city'] : [])], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: minutes * 60_000,
+    });
+    const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
+    process.stdout.write(out);
+    const lines = out
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    // A step that fails stops the tour with exit 1; a render the worker could
+    // not finish is printed `assemble … FAILED` and exits 0.
+    const failed = lines.find((l) => / … FAILED/.test(l));
+    if (run.status === 0 && !failed) return null;
     // The step that stopped and what it printed after, on one line
     // (phase1022.11): Loganville's board read only `"error": {` — the first
     // line of a 402 whose message said Gemini's credit was gone.
     const lastStep = lines.findLastIndex((l) => /^\w+ … /.test(l));
     const stepTail =
       lastStep >= 0 ? lines.slice(lastStep).join(' ').replace(/\s+/g, ' ') : undefined;
-    const why =
+    return (
       lines.find((l) => l.startsWith('stopped:')) ??
       failed ??
       stepTail ??
       lines.filter((l) => /FAILED|error/i.test(l)).at(-1) ??
       lines.at(-1) ??
-      (run.error ? run.error.message : `exit ${run.status}`);
+      (run.error ? run.error.message : `exit ${run.status}`)
+    );
+  };
+  say(`board ${cmd.target} for ${slug} (board ${board.id})`);
+  const why = failure(args, cmd.target === 'render' ? 120 : 45);
+  if (why) {
     await stopped(why);
     return;
   }
-  const now = new Date().toISOString();
   if (cmd.target === 'replan') {
     const next = await openBoard(db, board.kind, placeId, board.run_id);
     await finish(true, `board v${next.version}`);
-  } else if (cmd.target === 'render') {
+    return;
+  }
+  if (cmd.target === 'render') {
     const cut = await newestOffAirCut(db, board.kind, placeId);
     if (!cut) {
       await stopped('the render finished but no off-air cut is ready');
       return;
     }
+    // The reviewer who passed the photos is the one who put the film on show.
+    const { data: passed } = await db
+      .from('film_boards')
+      .select('passed_by')
+      .eq('id', board.id)
+      .maybeSingle();
     await db
       .from('film_boards')
-      .update({ state: 'watch', assembly_id: cut.id, error: null, updated_at: now })
+      .update({
+        state: 'live',
+        assembly_id: cut.id,
+        shown_by: passed?.passed_by ?? null,
+        error: null,
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', board.id);
-    await finish(true, `cut ${cut.id.slice(0, 8)}`);
-  } else {
-    await db
-      .from('film_boards')
-      .update({ state: 'show', shown_at: now, error: null, updated_at: now })
-      .eq('id', board.id);
-    await finish(true, 'on show');
+    say(`board live for ${slug} (board ${board.id})`);
+    const notShown = failure(live, 45);
+    if (notShown) {
+      await stopped(notShown);
+      return;
+    }
   }
+  const now = new Date().toISOString();
+  await db
+    .from('film_boards')
+    .update({ state: 'show', shown_at: now, error: null, updated_at: now })
+    .eq('id', board.id);
+  await finish(true, 'on show');
 }
 
 async function main() {

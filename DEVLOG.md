@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 04:49 UTC — phase1042: /review — a passed board goes on show without a second look
+
+**Objective**: owner 「admin review to watch和on show合成一步 照片审核完可以直接上线」 — 100 boards were waiting, and each film needed two visits (photos, then the cut).
+**Actions**:
+- `scripts/admin/mac-report.ts` `runBoardCommand`: a `render` that ends with an off-air cut sets the board `live` (`shown_by` = who passed it) and runs `film:review live <slug>` in the same command, then `show`. The run-and-read-the-failure part is one helper used for both. A failed render leaves the board `rendering`, a failed put-on-show (a city's page checks) leaves it `live` — Try again asks for the part that failed, as before.
+- `/review`: four queues (To review → Fixing → Rendering → On show); the To watch tab, the `show` action and `showCut` are gone. A film on show opens from the On show queue and can be sent back with a note there (`cutBack` now takes a board on show; the film stays up until the new board's film replaces it).
+- Dashboard: the "cuts to watch" waiting tile is gone.
+**Decisions**: `watch` stays in the table's check constraint and in `BOARD_STATES` (no migration) — nothing enters it. Boards already in `watch` are put on show by hand after the merge (passed boards, by the new rule).
+**Checks**: web typecheck, `lib/review` tests 15, unreachable clean. NOT green and not mine, as phase1040 recorded: web lint (10 errors in other files) and `devlog-order.test.ts`. No test covers `runBoardCommand` (it spawns the pipeline); its first real pass is watched on the Mac log.
+**Risk**: nobody watches a cut before it is public. What still stops a film: the pipeline's own failures and a city's page checks.
+**Next steps**: pull the reference worktree (the Mac runs `mac-report` from it), move the boards in `watch`, read `~/Library/Logs/percho-tour-steps.log` on the first board through.
+
 ## 2026-12-14 03:59 UTC — phase1040.1: the films on show re-cut to the new subtitles; workers restarted
 
 **Objective**: put phase1040's cut (digits, even lines, New York 19 pt width) on every film on show, as promised with the pick — no voice, no render.

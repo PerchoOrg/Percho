@@ -1,11 +1,11 @@
 /**
  * Storyboards as the reviewers see them (phase1032): opened when a film's plan
- * is made, held by one reviewer at a time, passed (rendered off air) or sent
- * back (the marked shots replaced), the cut watched, then put on show.
+ * is made, held by one reviewer at a time, passed (rendered, then put on show
+ * — one step since phase1042) or sent back (the marked shots replaced).
  *
  * Everything here runs with the service key: from the /review routes after
  * `requireReviewer`, and from the Mac's scripts (CLAUDE.md §3). The Mac does
- * the minutes of work — re-plan, render, put on show — when a board leaves it
+ * the minutes of work — re-plan, render and put on show — when a board leaves it
  * a `host_commands` row (`action = 'board'`); `scripts/admin/mac-report.ts`
  * runs it and moves the board on.
  */
@@ -303,7 +303,7 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
       const place = places.get((b.city_id ?? b.community_id) as string);
       const before = b.state === 'review' ? await previousIds(sb, b) : null;
       const held = b.state === 'review' && heldByOther(b, me, now);
-      const who = b.state === 'show' ? b.shown_by : b.state === 'review' ? null : b.passed_by;
+      const who = b.state === 'review' ? null : b.state === 'show' ? b.shown_by : b.passed_by;
       return {
         id: b.id,
         kind,
@@ -326,9 +326,7 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
         who: who ? (names.get(who) ?? null) : null,
         at: b.shown_at ?? b.passed_at ?? b.updated_at,
         stream:
-          b.state === 'watch' || b.state === 'show' || b.state === 'live'
-            ? await streamOf(sb, kind, b.assembly_id)
-            : null,
+          b.state === 'show' || b.state === 'live' ? await streamOf(sb, kind, b.assembly_id) : null,
       };
     }),
   );
@@ -503,7 +501,7 @@ export class BoardError extends Error {
   }
 }
 
-/** Pass: the film is rendered as shown, off air. */
+/** Pass: the film is rendered as shown and put on show. */
 export async function passBoard(sb: TourDb, id: string, me: string, userId: string) {
   const b = await boardOf(sb, id);
   if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
@@ -585,26 +583,14 @@ export async function sendBack(
   await askMac(sb, id, 'replan', userId);
 }
 
-/** Put the watched cut on show (the Mac runs `film:review live`, its checks with it). */
-export async function showCut(sb: TourDb, id: string, me: string, userId: string) {
-  const b = await boardOf(sb, id);
-  if (b.state !== 'watch') throw new BoardError(409, 'this cut is not waiting to be watched');
-  const now = new Date().toISOString();
-  const { error } = await sb
-    .from('film_boards')
-    .update({ state: 'live', shown_by: me, error: null, updated_at: now })
-    .eq('id', id);
-  if (error) throw new Error(error.message);
-  await askMac(sb, id, 'live', userId);
-}
-
 /**
- * The cut is not right: the same shots go back on a new board with the note
- * on top, so a reviewer can mark the photos the note is about.
+ * The film on show is not right: the same shots go back on a new board with
+ * the note on top, so a reviewer can mark the photos the note is about. The
+ * film stays on show until the new board's cut replaces it.
  */
 export async function cutBack(sb: TourDb, id: string, me: string, note: string) {
   const b = await boardOf(sb, id);
-  if (b.state !== 'watch') throw new BoardError(409, 'this cut is not waiting to be watched');
+  if (b.state !== 'show') throw new BoardError(409, 'this film is not on show');
   const placeId = (b.city_id ?? b.community_id) as string;
   const names = await agentNames(sb, [me]);
   await openBoard(

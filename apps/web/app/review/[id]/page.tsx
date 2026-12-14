@@ -1,6 +1,6 @@
 /**
  * One storyboard (phase1032): the board to mark while it waits for review, its
- * cut once rendered, and where it stands in between.
+ * film once on show, and where it stands in between.
  */
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import { readBoard } from '@/lib/review/boards';
@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
 const WHERE: Record<string, string> = {
   fixing:
     'The shots sent back are being replaced on the Mac mini. The board comes back under “To review”.',
-  rendering: 'Passed. Rendering on the Mac mini; the cut comes back under “To watch”.',
+  rendering: 'Passed. Rendering on the Mac mini; the film goes on show when it is ready.',
   live: 'Going on show.',
   show: 'On show.',
   closed: 'A newer board of this place replaced this one.',
@@ -33,12 +33,7 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
   if (!board) notFound();
 
   if (board.state === 'review' && !board.error) return <BoardReview board={board} />;
-  if (
-    (board.state === 'watch' || board.state === 'show' || board.state === 'live') &&
-    board.stream
-  ) {
-    return <CutReview board={board} />;
-  }
+  if (board.state === 'show' && board.stream) return <CutReview board={board} />;
   return (
     <div>
       <Refresh />
