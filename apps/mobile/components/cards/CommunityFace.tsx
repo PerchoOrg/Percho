@@ -188,7 +188,7 @@ import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
-import { colors, redline, redlineRadii } from "../../theme/tokens";
+import { colors, fonts, redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
@@ -1522,18 +1522,22 @@ const styles = StyleSheet.create({
 	 * 16/21 line sets its baseline about 5 above its box.
 	 */
 	subtitleBox: {
-		minHeight: 21,
+		minHeight: 24,
 		marginBottom: SUBTITLE_LIFT,
 		justifyContent: "flex-end",
 	},
 	subtitle: {
-		fontSize: 16,
-		lineHeight: 21,
+		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
+		// 2026-12-13: 「辨识度不高」 in the labels' own face). The worker cuts
+		// each line to fit this face at this size (`captions.py` `_ADVANCE`).
+		fontFamily: fonts.display,
+		fontSize: 19,
+		lineHeight: 24,
 		fontWeight: "600",
 		color: "#FFFFFF",
-		textShadowColor: "rgba(0,0,0,0.75)",
+		textShadowColor: "rgba(0,0,0,0.85)",
 		textShadowOffset: { width: 0, height: 1 },
-		textShadowRadius: 4,
+		textShadowRadius: 3,
 	},
 	/**
 	 * The rail of parts — down the card's LEFT edge since phase581 (owner,
