@@ -17,6 +17,9 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-14
+- Admin: the Dashboard's spend card now shows what Google actually bills for the Gemini API, Google Maps and everything else on the account — this month and per day — next to Claude and Seedance, instead of an estimate that missed search fees, voice and calls made outside the film pipeline
+
 ### 2026-12-13
 - Admin: the Dashboard counts a neighborhood or city as having a film only once its film is on show — a new cut still waiting for review no longer counts (it had shown 30 cities with a film; 25 are on show)
 - Admin: the Dashboard now shows what is waiting on someone — storyboards to review, cuts to watch, feedback not yet handled, reviews to approve — each a link to where it is done

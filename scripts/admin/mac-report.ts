@@ -10,6 +10,8 @@
  *   host_samples   load / memory / agents up, every five minutes (eight days kept)
  *   spend_daily    the pipeline's spend ledgers added up per day, with each
  *                  sample (phase1038 — they are files on this Mac)
+ *   cloud_costs    Google's billed spend this month, pulled from Pub/Sub with
+ *                  each sample (phase1041)
  *
  * and, with each report, runs what the page has left for it in
  * `host_commands`: a restart of one agent, or one of the two film steps that
@@ -40,6 +42,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
+import {
+  BILLING_PROJECT,
+  BILLING_SUBSCRIPTION,
+  parsePulled,
+} from '../../apps/web/lib/spend/cloud-costs.js';
 import { spendRows } from '../../apps/web/lib/spend/ledgers.js';
 import { dayKey } from '../../apps/web/lib/usage/summary.js';
 import { deriveAlerts } from '../../apps/web/lib/worker-hub/alerts.js';
@@ -167,6 +174,56 @@ async function reportSpend(sb: SupabaseClient, now: number): Promise<void> {
   }
 }
 
+/**
+ * Google's own spend so far this month (phase1041): the three "Percho
+ * dashboard" budgets publish it to Pub/Sub several times a day; pulled here
+ * with the owner's gcloud sign-in, written to `cloud_costs`, then
+ * acknowledged — a message is only let go once it is stored.
+ */
+async function reportCloudCosts(sb: SupabaseClient): Promise<void> {
+  const gcloud = process.env.PERCHO_GCLOUD ?? '/opt/homebrew/share/google-cloud-sdk/bin/gcloud';
+  if (!existsSync(gcloud)) return;
+  const project = `--project=${BILLING_PROJECT}`;
+  try {
+    const { stdout } = await exec(
+      gcloud,
+      [
+        'pubsub',
+        'subscriptions',
+        'pull',
+        BILLING_SUBSCRIPTION,
+        project,
+        '--limit=100',
+        '--format=json',
+      ],
+      { timeout: 60_000 },
+    );
+    const { ackIds, rows } = parsePulled(JSON.parse(stdout || '[]'));
+    if (rows.length > 0) {
+      const { error } = await sb
+        .from('cloud_costs')
+        .upsert(rows, { onConflict: 'budget,published_at', ignoreDuplicates: true });
+      if (error) throw new Error(error.message);
+    }
+    if (ackIds.length > 0) {
+      await exec(
+        gcloud,
+        [
+          'pubsub',
+          'subscriptions',
+          'ack',
+          BILLING_SUBSCRIPTION,
+          project,
+          `--ack-ids=${ackIds.join(',')}`,
+        ],
+        { timeout: 60_000 },
+      );
+    }
+  } catch (e) {
+    say(`cloud costs not written: ${e instanceof Error ? e.message.split('\n')[0] : e}`);
+  }
+}
+
 async function once(dry: boolean): Promise<void> {
   if (dry) {
     const report = await buildReport(null, new Date().toISOString());
@@ -217,6 +274,7 @@ async function once(dry: boolean): Promise<void> {
       .eq('host', HOST_NAME)
       .lt('at', new Date(now - KEEP_SAMPLES_MS).toISOString());
     await reportSpend(sb, now);
+    await reportCloudCosts(sb);
   }
 
   const waiting = await sb
