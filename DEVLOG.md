@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 04:56 UTC — phase1042.1: one-step review ran on the Mac; the 100 waiting boards sorted
+
+**Mac**: reference worktree pulled to `3e3a49cd3`. First board through the new path: Apalachee Farms — `board render` 04:51, `board live` 04:55, on show `f659b3c8`, one command. The 11 boards the old flow left in `watch` (8 at the merge, 3 whose renders had started before it) were put on show by hand with `film:review live` (Fairburn's page checks passed); none is left in `watch`.
+**Triage** (owner: 「还剩100个要审 太多了 … 告诉我那些需要我看 哪些你可以approve」): contact sheets of all 100 boards in `review` (75 community, 25 city; 12 shots a sheet, from Storage, not through percho.co), each read shot by shot against his written rules by five agents. Nothing was passed or sent back — a pass now publishes.
+- No board came back clean. 10 have only looks-level remarks (parking lot, railing, dull frame); 62 have at least one shot that breaks a written rule (210 such shots); 28 need him (own footage of 1–3 shots, whole chapters without their subject, boards to rebuild).
+- What breaks the rules, by count: not the place its label says 55 (schools above all: Milton High as Northwestern Middle, Lassiter as Marietta High, River Ridge as Woodstock High, a New Mexico stadium for Roswell High, the Dallas, Texas library for Dallas, Georgia, a playground as a dog park), homes rules 35 (second homes aerial, one house, pool under its winter cover), words or marks on the picture 32 (a small logo in the corner of school aerials, drawn outlines, a date stamp), sign as the frame 31 (monument signs opening the film), a city line without its picture 25, same scene twice 24, animal close up 8 (one turtle photo in several Suwanee films).
+- Against that, he has passed 24 boards and sent back 3: the agents read stricter than he does. Two boards' findings were checked against the sheets by me and held (Doublegate opens on for-sale signs; Three Chimneys Farm's school shot is a garden).
+**Not done**: the recurring kinds are pipeline rules to write (sign-filled opener, one homes shot, school photo must match its school, corner logo), not hand fixes. Sheets and verdicts are in `/tmp/review-triage/` on the Mac (`triage.json`), not in the repo.
+**Next steps**: his word on who passes the 10 and sends back the 62's rule-breaking shots.
+
 ## 2026-12-14 04:49 UTC — phase1042: /review — a passed board goes on show without a second look
 
 **Objective**: owner 「admin review to watch和on show合成一步 照片审核完可以直接上线」 — 100 boards were waiting, and each film needed two visits (photos, then the cut).
