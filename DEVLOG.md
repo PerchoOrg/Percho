@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 03:59 UTC — phase1040.1: the films on show re-cut to the new subtitles; workers restarted
+
+**Objective**: put phase1040's cut (digits, even lines, New York 19 pt width) on every film on show, as promised with the pick — no voice, no render.
+**Actions**: reference worktree pulled to `0422cfe0f` (Metro). All nine render workers kickstarted (they were enhancing poi_photos; `reclaim_stale_jobs` re-queues on boot; new processes 19:21 PST). `backfill_film_cues.py city_tour_assemblies --playing` dry run 30/30 within 0.01 s → `--apply` 30/30; `tour_assemblies --playing` dry run 80/80 → `--apply` 80/80. Live check: `/api/mobile/city/buford-ga` serves 59 lines, "of 18,000 that runs", "a $62 million stadium", "employed 2,200 people".
+**Not done**: OTA — the store and TestFlight apps still draw the subtitles in 16 pt semibold until one is published (the new lines are narrower than the old ones, so they fit there too). An OTA from main also carries the other app changes merged since phase1009.2 (phase1023 cleanup, 1024.1 FMLS statement on You, 1025.2, 1028, 1035, 1038).
+**Next steps**: his look on Metro (baseline of the serif against Explore's word, `SUBTITLE_LIFT`); OTA on his word.
+
 ## 2026-12-14 03:42 UTC — phase1029.5: community batch 5 on /review; batches paused
 
 **Objective**: owner 「不用停接着跑」 (no minimum-shots stop; keep running), then, with batch 5 started, 「再跑一批就停」 — read as: finish the running batch, start no more.
