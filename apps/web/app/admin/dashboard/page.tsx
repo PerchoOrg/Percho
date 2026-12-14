@@ -16,7 +16,8 @@
  * looked up, question answers, app builds and the taps the app recorded but
  * the page never showed; the website's own visits (`site_views`) apart from
  * the links handed out; the pipeline's spend from the Mac's ledgers
- * (`spend_daily`). A film counts as in the app only when it is on show — an
+ * (`spend_daily`) — and since phase1041 Google's own billed figures
+ * (`cloud_costs`) in place of the ledger estimate wherever Google has them. A film counts as in the app only when it is on show — an
  * off-air cut waiting for review is not (`isOffAir`). Leads (none ever) and
  * the communities-on-the-map count went.
  *
@@ -30,6 +31,7 @@
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
+import { type CloudBudget, cloudByDay, monthToDate } from '@/lib/spend/cloud-costs';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import {
   type SiteRow,
@@ -335,6 +337,9 @@ export default async function DashboardPage({
   const adminUsers = agents.filter((a) => a.is_admin).map((a) => a.user_id);
   const adminAgents = new Set(agents.filter((a) => a.is_admin).map((a) => a.id));
   const windowStart = new Date(now.getTime() - window * DAY_MS).toISOString();
+  // Spend reads cover this month as well as the window, for the month's totals.
+  const monthStart = `${today.slice(0, 8)}01`;
+  const spendFrom = [days[0] ?? today, monthStart].sort()[0] ?? today;
 
   const [
     eventsRead,
@@ -365,6 +370,7 @@ export default async function DashboardPage({
     spendRead,
     seedance,
     siteRead,
+    cloudRead,
   ] = await Promise.all([
     readAll<UsageRow>(
       (from, to) =>
@@ -501,14 +507,14 @@ export default async function DashboardPage({
     sb
       .from('spend_daily')
       .select('day, provider, item, calls, failed, unpriced, usd, updated_at')
-      .gte('day', days[0] ?? today)
+      .gte('day', spendFrom)
       .limit(5000),
     readAll(
       (from, to) =>
         sb
           .from('photo_clips')
           .select('cost_usd, created_at')
-          .gte('created_at', windowStart)
+          .gte('created_at', `${spendFrom}T00:00:00-05:00`)
           .not('cost_usd', 'is', null)
           .order('id', { ascending: true })
           .range(from, to),
@@ -524,6 +530,13 @@ export default async function DashboardPage({
           .range(from, to),
       'site views',
     ),
+    // A few messages a day per budget: four months is a few thousand rows.
+    sb
+      .from('cloud_costs')
+      .select('budget, cost_mtd, currency, period_start, published_at')
+      .gte('published_at', new Date(now.getTime() - 120 * DAY_MS).toISOString())
+      .order('published_at', { ascending: true })
+      .limit(5000),
   ]);
   if (timeline?.error) throw new Error(`timeline read failed: ${timeline.error.message}`);
   if (reviewsRead.error) throw new Error(`reviews read failed: ${reviewsRead.error.message}`);
@@ -543,6 +556,7 @@ export default async function DashboardPage({
     lookups,
     feedbackOpen,
     spendRead,
+    cloudRead,
   })) {
     if (r.error) throw new Error(`${what} read failed: ${r.error.message}`);
   }
@@ -703,27 +717,72 @@ export default async function DashboardPage({
   ).length;
 
   // ── spend ─────────────────────────────────────────────────────────────
-  const spendDays = new Map<string, number>(days.map((d) => [d, 0]));
-  const byProvider = new Map<string, { usd: number; calls: number }>();
+  // Google's own figures (`cloud_costs`, phase1041) where it has published
+  // them; before that, the Mac's ledger estimate. Claude: the ledger is all
+  // there is. Seedance: each clip's own cost.
+  const cloudRows = (cloudRead.data ?? []).map((r) => ({
+    ...r,
+    budget: r.budget as CloudBudget,
+    cost_mtd: Number(r.cost_mtd),
+  }));
+  const ledgerOf = new Map<string, number>();
   const byItem = new Map<string, number>();
   let unpricedCalls = 0;
   let ledgerAt: string | null = null;
-  const addSpend = (day: string, provider: string, item: string, usd: number, calls: number) => {
-    if (!spendDays.has(day)) return;
-    spendDays.set(day, (spendDays.get(day) ?? 0) + usd);
-    const p = byProvider.get(provider) ?? { usd: 0, calls: 0 };
-    byProvider.set(provider, { usd: p.usd + usd, calls: p.calls + calls });
-    byItem.set(`${provider} · ${item}`, (byItem.get(`${provider} · ${item}`) ?? 0) + usd);
-  };
   for (const r of spendRead.data ?? []) {
-    addSpend(r.day, PROVIDER_NAMES[r.provider] ?? r.provider, r.item, Number(r.usd), r.calls);
+    const key = `${r.day}|${r.provider}`;
+    ledgerOf.set(key, (ledgerOf.get(key) ?? 0) + Number(r.usd));
+    if (!inWindow.has(r.day)) continue;
+    const item = `${PROVIDER_NAMES[r.provider] ?? r.provider} · ${r.item}`;
+    byItem.set(item, (byItem.get(item) ?? 0) + Number(r.usd));
     unpricedCalls += r.unpriced;
     if (!ledgerAt || r.updated_at > ledgerAt) ledgerAt = r.updated_at;
   }
+  const seedanceOf = new Map<string, number>();
   for (const c of seedance.rows) {
-    addSpend(dayKey(c.created_at), 'Seedance', 'clips', Number(c.cost_usd ?? 0), 1);
+    const d = dayKey(c.created_at);
+    seedanceOf.set(d, (seedanceOf.get(d) ?? 0) + Number(c.cost_usd ?? 0));
   }
-  const spendTotal = [...spendDays.values()].reduce((a, b) => a + b, 0);
+  const monthDays = lastDays(Number(today.slice(8, 10)), now);
+  const cloudDays = new Map(
+    cloudByDay(cloudRows, [...new Set([...monthDays, ...days])].sort()).map((c) => [c.day, c]),
+  );
+  const spendOn = (day: string) => {
+    const c = cloudDays.get(day);
+    const billed = c?.gemini !== null && c?.gemini !== undefined;
+    return {
+      claude: ledgerOf.get(`${day}|claude`) ?? 0,
+      gemini: billed ? (c?.gemini ?? 0) : (ledgerOf.get(`${day}|gemini`) ?? 0),
+      maps: c?.maps ?? ledgerOf.get(`${day}|google-maps`) ?? 0,
+      otherGoogle: c?.other ?? 0,
+      seedance: seedanceOf.get(day) ?? 0,
+      billed,
+    };
+  };
+  const sumOf = (list: readonly string[]) =>
+    list.map(spendOn).reduce(
+      (t, d) => ({
+        claude: t.claude + d.claude,
+        gemini: t.gemini + d.gemini,
+        maps: t.maps + d.maps,
+        otherGoogle: t.otherGoogle + d.otherGoogle,
+        seedance: t.seedance + d.seedance,
+      }),
+      { claude: 0, gemini: 0, maps: 0, otherGoogle: 0, seedance: 0 },
+    );
+  const inWindowSpend = sumOf(days);
+  const spendTotal =
+    inWindowSpend.claude +
+    inWindowSpend.gemini +
+    inWindowSpend.maps +
+    inWindowSpend.otherGoogle +
+    inWindowSpend.seedance;
+  const firstBilled = days.find((d) => spendOn(d).billed) ?? null;
+  // This month: Google's running total as it last published it.
+  const googleMonth = monthToDate(
+    cloudRows.filter((r) => r.period_start.slice(0, 7) === today.slice(0, 7)),
+  );
+  const monthLedger = sumOf(monthDays);
   const topItems = [...byItem.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
   // Every review still waiting, however old, ahead of the newest 50: one
@@ -1268,40 +1327,78 @@ export default async function DashboardPage({
       </div>
 
       <Card
-        title={`Spend · ${window} days · ${formatUsd(spendTotal)}`}
+        title={`AI and API spend · ${window} days · ${formatUsd(spendTotal)}`}
         note={
           <>
-            The pipeline's paid calls at list price, before any free monthly allowance — the
-            providers' bills are the truth. From the Mac's ledgers
+            Google (Gemini API, Maps and anything else on the billing account) is Google's own
+            figure, published by three "Percho dashboard" budgets
+            {googleMonth
+              ? `, last ${formatDuration((now.getTime() - Date.parse(googleMonth.at)) / 1000)} ago`
+              : ' — none published yet'}
+            ; it lags the calls by a few hours and counts before any credit.
+            {firstBilled === days[0]
+              ? ''
+              : ` Days before ${firstBilled ? shortDay(firstBilled) : 'that'} show the Mac's ledger estimate for Gemini and Maps, which misses search fees, text to speech and calls made off the Mac.`}{' '}
+            Claude is the Mac's ledger at list price
             {ledgerAt
-              ? `, last added up ${formatDuration((now.getTime() - Date.parse(ledgerAt)) / 1000)} ago`
-              : ' (nothing reported yet)'}
-            ; Seedance from the clips themselves. Not in any ledger: Gemini's search fees, text to
-            speech, and calls made on Vercel.
+              ? `, added up ${formatDuration((now.getTime() - Date.parse(ledgerAt)) / 1000)} ago`
+              : ''}
+            ; Seedance is each clip's own cost.
             {unpricedCalls > 0
-              ? ` ${unpricedCalls.toLocaleString()} calls on a model with no price written down are counted at $0.`
+              ? ` ${unpricedCalls.toLocaleString()} ledger calls on a model with no price are counted at $0.`
               : ''}
           </>
         }
       >
+        <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-5">
+          {[
+            [
+              'This month, all',
+              formatUsd(
+                (googleMonth?.all ?? monthLedger.gemini + monthLedger.maps) +
+                  monthLedger.claude +
+                  monthLedger.seedance,
+              ),
+            ],
+            [
+              googleMonth ? 'Google, billed' : 'Google, estimated',
+              formatUsd(googleMonth?.all ?? monthLedger.gemini + monthLedger.maps),
+            ],
+            ['· Gemini API', formatUsd(googleMonth?.gemini ?? monthLedger.gemini)],
+            ['· Google Maps', formatUsd(googleMonth?.maps ?? monthLedger.maps)],
+            [
+              'Claude · Seedance',
+              `${formatUsd(monthLedger.claude)} · ${formatUsd(monthLedger.seedance)}`,
+            ],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-bg px-3 py-2">
+              <div className="font-semibold text-xl tabular-nums">{v}</div>
+              <div className="text-muted text-xs">{k}</div>
+            </div>
+          ))}
+        </div>
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1.2fr]">
           <ColumnChart
             prefix="$"
-            points={[...spendDays.entries()].map(([d, v]) => ({
-              label: shortDay(d),
-              value: Math.round(v),
-            }))}
+            points={days.map((d) => {
+              const s = spendOn(d);
+              return {
+                label: shortDay(d),
+                value: Math.round(s.claude + s.gemini + s.maps + s.otherGoogle + s.seedance),
+              };
+            })}
           />
           <Pairs
-            rows={[...byProvider.entries()]
-              .sort((a, b) => b[1].usd - a[1].usd)
-              .map(([name, v]) => [
-                `${name} · ${v.calls.toLocaleString()} calls`,
-                formatUsd(v.usd),
-              ])}
+            rows={[
+              ['Gemini API', formatUsd(inWindowSpend.gemini)],
+              ['Claude', formatUsd(inWindowSpend.claude)],
+              ['Google Maps', formatUsd(inWindowSpend.maps)],
+              ['Other Google', formatUsd(inWindowSpend.otherGoogle)],
+              ['Seedance', formatUsd(inWindowSpend.seedance)],
+            ]}
           />
           <Table
-            head={['Biggest items', '']}
+            head={['By step — the Mac’s ledgers, estimates', '']}
             rows={topItems.map(([item, usd]) => [
               <span key={item} className="text-xs">
                 {item}

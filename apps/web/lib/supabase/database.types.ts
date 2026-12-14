@@ -4503,6 +4503,33 @@ export type Database = {
           },
         ]
       }
+      cloud_costs: {
+        Row: {
+          budget: string
+          cost_mtd: number
+          currency: string
+          id: number
+          period_start: string
+          published_at: string
+        }
+        Insert: {
+          budget: string
+          cost_mtd: number
+          currency?: string
+          id?: never
+          period_start: string
+          published_at: string
+        }
+        Update: {
+          budget?: string
+          cost_mtd?: number
+          currency?: string
+          id?: never
+          period_start?: string
+          published_at?: string
+        }
+        Relationships: []
+      }
       spend_daily: {
         Row: {
           calls: number
