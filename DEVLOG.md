@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 02:12 UTC — phase1029.4: batch 4's Claude cost was not higher; my community entries' times corrected
+
+**Objective**: owner 「查」 on phase1029.3's "~$1.60 a community, not looked into".
+**Found** (`~/.config/percho/anthropic-ledger.jsonl`, by label inside each batch's run window): batch 1 $12.93 for 12 researched, batch 2 $24.94, batch 3 $24.13, batch 4 $24.07 — research ~$0.88, narration ~$0.08, `askFromMemory` ~$0.01 a community, ~24 searches each. The $39.79 I quoted was the ledger's delta, which also held six `askLong` calls at 21:18–21:37 UTC ($15.72, ~$2.60 each, 24–25 searches): phase1022.16's city research on Opus — the ledger is shared by every session. Per-batch cost is read by label and window, not by the total.
+**DEVLOG**: my eight W50 entries (phase1029 … phase1034.1, phase1029.2, phase1029.3) carried guessed times, not the clock — phase1029.2 "09:20" (committed 17:40), phase1029.3 "10:45" (22:39), phase1034.1 "08:05" (06:25) and others. Set to their commit times and re-seated in `docs/devlog/2026-W50.md` (main 286086d9); no one else's entry moved. `devlog-order` still fails on phase1032 (07:32) below phase1036 (07:19) — other sessions' entries, left as they are.
+**Learnings**: take an entry's time from `date -u`, never from the conversation.
+
 ## 2026-12-14 01:30 UTC — phase1041.1: first billed figures in; the account total is at least its two projects
 
 **Result**: the first budget messages arrived ~01:16 UTC and the Mac stored them — month to date (gross, before credits): Gemini API **$308.21**, Google Maps **$198.36**. The "All Google" budget had not published yet, so the card read "Google, billed $0.00" and this month's total left Google out.
