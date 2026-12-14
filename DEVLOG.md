@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-14 18:52 UTC — phase1043 (board flags; the number raced with the city-card entry): tier A passed; the B shots on a page for him
+
+**Owner**: 「a 上线 / b 给我看你觉得哪些照片有问题 / c 好的」.
+**A**: passed as his account (`passBoard`, Qiao) — Auburn Glen, Somerset and Park Lane, Edgewater (Lawrenceville), Centennial Lakes, Parkstone, Cartersville, Covington; render + on show run on the Mac. Kennison Creek and Orange Shoals he had passed himself, Leafmore Hills he had sent back.
+**B**: `percho.co/demos/board-flags-v1` — the 53 B boards still in review (9 he had already passed or sent back), 112 rule-breaking shots in red (default send back) and 176 looks-only shots folded (default keep), a toggle on each, the changes as one line to paste back. Live page loaded; all 288 photo URLs 200.
+**Calibration**: today he passed boards with shots I called rule-breaking (Saddle Creek's Cambridge High under a Milton High label, Lee's Crossing's covered pool) and sent back two I called looks-only (Leafmore Hills #11, Bailey Fence #14). My split is not his — the page says so.
+**C**: 28 boards left to him on /review.
+**Next steps**: send back per his reply (`sendBack`, reason mapped from the rule), then check only the replaced shots on the v2 boards.
+
 ## 2026-12-14 18:43 UTC — phase1043: city card names the downtown it is measured to
 
 **Objective**: owner on Smyrna's card: 「卡片距离downtown 33 mins 不清楚是哪个dt」. The figure is the drive to Downtown Atlanta (mean of the city's off-peak and rush `gettingAround` minutes), but the label said only "drive to downtown" — Smyrna has its own.
