@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-14
+- App: a city card's drive time now says it is the drive to downtown Atlanta — on a city like Smyrna, "drive to downtown" read as the city's own downtown
 - Review: a film now goes on show as soon as its storyboard is passed and rendered — there is no second step to watch the cut first. Films on show can still be opened from the review page and sent back with a note
 - Admin: the Dashboard's spend card now shows what Google actually bills for the Gemini API, Google Maps and everything else on the account — this month and per day — next to Claude and Seedance, instead of an estimate that missed search fees, voice and calls made outside the film pipeline
 
