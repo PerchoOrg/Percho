@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 00:20 UTC — phase1045: a pair is one amenity; Vivian's two Spotlights re-cut
+
+**Objective**: owner on the two Spotlights: 「三张一样的照片只留第一张」 (Canterbury Reserve) and 「dove lake第二张是大门应该放到第一个」.
+**Actions**:
+- Canterbury Reserve: Vivian's 2nd and 3rd uploads (same entrance sign) taken out of use, files kept — `poi_photos` `2fced758`, `6402f121` → `rejected` (reason names his word), `agent_film_media` `6d459296`, `1746159e` → `not_used`. Kept `5e9ce315` (first uploaded, first in the cut). `pnpm tour canterbury-reserve --run 5b118bd2 --agent-film 20b88d2a --steps plan,generate,assemble` → assembly `1a875195` ready, 12 shots, ~48 s (under the 55 s target — 12 clips cannot reach it).
+- Dove Lake: the Curator had paired her lake (wide, opener) with her entrance sign (close); `buildUnits` plays a pair wide → close and files it under the wide half's amenity, so the gate played second, under "Lake". `lib/poi/tour-orchestrator/scheduler.ts` `buildUnits`: two photos pair only when their amenity is the same. Test reproduces Dove Lake (fails before, passes after); `lib/poi` 669 tests green, typecheck green. Main `2db2a7658`. Re-cut `dove-lake --run 296eba04 --agent-film 8bfe0c91 --steps plan,generate,assemble` → assembly `5b67a177` ready, 16 shots, opens on "Dove Lake Entrance" then "Dove Lake Lake" (frames checked).
+**Decisions**: a rule, not a hand re-order (pipeline runs hands-off). Same-amenity pairs (pool wide + pool close) are unchanged; surroundings photos carry no amenity and pair as before.
+**Issues**: `pnpm check` still red on `apps/web` lint — the 10 pre-existing errors (phase1043 entry); the changed files are clean. The Canterbury /review board `71e96516` still shows the three sign photos as shots 1–3 until it is re-planned (the two are now rejected). Both Spotlights still `submitted` — Publish is his.
+**Next steps**: his Publish on each Spotlight page; the two-boards-vs-Spotlights question from phase1044.2 stands.
+
 ## 2026-12-16 00:00 UTC — phase1044.2: Vivian's two Grayson Spotlights cut; Canterbury's first cut failed on a timeout
 
 **Objective**: owner: 「有一个vivian的 make spotlight」. Vivian submitted Spotlights for both requested Grayson communities: Dove Lake `8bfe0c91` (2 photos, 16:05 UTC) and Canterbury Reserve `20b88d2a` (3 photos, all of the entrance sign, 23:24 UTC).
