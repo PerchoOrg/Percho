@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-15 05:25 UTC — phase1044: Dove Lake (Grayson) requested — board v1 on /review
+
+**Objective**: owner: 「有一个新的request — Dove Lake, Grayson」. `community_requests` #6, 2026-12-15 01:58 UTC, a signed-in account, q "dove lake", matched server-side to `dove-lake` (`8c590de8`, county_gis row, Grayson, 33.8874 / -83.9524). Standing rule 「community 层级有求必应」.
+**Actions**: from ws3 on main 58400091a, `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour:batch dove-lake --board` — run `2cbd1368`. research 169 s; 26 places resolved; 33 new Google photos; 17 community photos from 6 FMLS listings; 0 from the HOA site or the school site; 50/50 tagged; plan 17 shots, 3 in the community, 16 approved, 2 unapproved. Board `b643a87d` v1, state `review`. Claude ledger $169.69 → $170.74 (the credit still answered after its ~12-14 date).
+**Decisions**: board, not render — every film goes through the /review pass since phase1042; a Pass publishes, so it is his (or a reviewer's) to give.
+**Issues**: only 3 of 17 shots are inside the community (FMLS listing photos are the only in-community source); Grayson's own city film is not on show yet (its board is with him).
+**Next steps**: his pass or send-back on /review. When the film is on show, `com.percho.request-notify` emails the requester once with `/watch/c/dove-lake`.
+
 ## 2026-12-14 22:39 UTC — phase1043.1: the B boards sent back, re-checked, passed or handed to him
 
 **Owner**: 「b 按照你说的改 我来审核c」.
