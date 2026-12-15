@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 00:00 UTC — phase1044.2: Vivian's two Grayson Spotlights cut; Canterbury's first cut failed on a timeout
+
+**Objective**: owner: 「有一个vivian的 make spotlight」. Vivian submitted Spotlights for both requested Grayson communities: Dove Lake `8bfe0c91` (2 photos, 16:05 UTC) and Canterbury Reserve `20b88d2a` (3 photos, all of the entrance sign, 23:24 UTC).
+**Actions**: the watcher cut both. Dove Lake: assembly `7d1a4d25` ready (stream `60393fa6…`). Canterbury: assembly `2dd81911` failed in the render worker — `ReadTimeout` reading Supabase (30 s) — while the watcher's log said "cut queued". One re-run of `assemble` only (no paid step): assembly `6e28e4d4` ready (stream `6fdb05b5…`), linked on the Spotlight. Both `submitted`, `live_at` null — nothing published.
+**Issues**: after the opener the two cuts are near the same film (park pavilion, the lake, the granite outcrop, the field, the library, Grayson football, the school, the ballpark aerial) — the same overlap as the two /review boards. Dove Lake's cut has a delivery-truck loading yard (two frames) and a shop front. The watcher reports "cut queued" before the worker finishes, so a failed render reads as success in its log.
+**Next steps**: his call: Publish the Spotlights, the platform boards, or both (an agent's film of an unfilmed community is its film once watched — 2026-11-28 rule). Proposed fixes, not built: the watcher waits for the assembly's status; the neighbouring-film overlap rule from phase1044.1.
+
 ## 2026-12-15 23:40 UTC — phase1044.1: Canterbury Reserve (Grayson) requested — board v1 on /review; shares 11 photos with Dove Lake's
 
 **Objective**: owner: 「Canterbury Reserve, Grayson 这个呢」. `community_requests` #8 (and #7, Dove Lake again), 2026-12-15 16:02–16:03 UTC, from Vivian's account. Matched to `canterbury-reserve` (`0e013bc4`, county_gis, Grayson, 33.9158 / -83.9414). Dove Lake's first request (#6) came from a new account that signed up as an agent (eXp Realty) on store 1.2.0 a minute before asking.
