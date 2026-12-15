@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-15 23:40 UTC — phase1044.1: Canterbury Reserve (Grayson) requested — board v1 on /review; shares 11 photos with Dove Lake's
+
+**Objective**: owner: 「Canterbury Reserve, Grayson 这个呢」. `community_requests` #8 (and #7, Dove Lake again), 2026-12-15 16:02–16:03 UTC, from Vivian's account. Matched to `canterbury-reserve` (`0e013bc4`, county_gis, Grayson, 33.9158 / -83.9414). Dove Lake's first request (#6) came from a new account that signed up as an agent (eXp Realty) on store 1.2.0 a minute before asking.
+**Actions**: ws3 on main, `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour:batch canterbury-reserve --board` — run `dfa36add`. research 188 s; 25 places; 14 new Google photos; FMLS skipped (no listing with a community photo); no HOA-site or school photos; plan 16 shots, 4 in the community, 8 approved, 4 unapproved. Board `71e96516` v1, `review`. Claude ledger → $171.80.
+**Issues**: the two Grayson boards share 11 photos (Dove Lake's 17 vs Canterbury Reserve's 25) — the communities are ~3.5 km apart and the plan draws the same surroundings. Side by side they would read as one film twice.
+**Next steps**: his look at both boards on /review. If the overlap matters to him, it is a pipeline rule (a photo already on a neighbouring board/film is not reused), not a hand edit.
+
 ## 2026-12-15 05:25 UTC — phase1044: Dove Lake (Grayson) requested — board v1 on /review
 
 **Objective**: owner: 「有一个新的request — Dove Lake, Grayson」. `community_requests` #6, 2026-12-15 01:58 UTC, a signed-in account, q "dove lake", matched server-side to `dove-lake` (`8c590de8`, county_gis row, Grayson, 33.8874 / -83.9524). Standing rule 「community 层级有求必应」.
