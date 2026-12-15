@@ -393,7 +393,15 @@ function buildUnits(entries: Entry[]): Unit[] {
     if (consumed.has(id)) continue;
     const partnerId = e.annotation.poi_pair_with;
     const partner = partnerId ? byId.get(partnerId) : undefined;
-    if (partner && !consumed.has(partnerId!) && partner.annotation.poi_pair_with === id) {
+    // A pair is one subject, wide then close. Two amenities are two subjects:
+    // Dove Lake's lake (wide) and entrance sign (close) played lake → sign and
+    // filed the gate under the lake (owner 2026-12-16: 「第二张是大门应该放到第一个」).
+    if (
+      partner &&
+      !consumed.has(partnerId!) &&
+      partner.annotation.poi_pair_with === id &&
+      e.meta.amenity === partner.meta.amenity
+    ) {
       const wide = e.annotation.pair_role === 'wide' ? e : partner;
       const close = wide === e ? partner : e;
       consumed.add(id);

@@ -345,6 +345,33 @@ describe('scheduleClips — golden fixture', () => {
     expect(clips[1]!.photo_id).toBe(base[1]!.photo_id);
   });
 
+  it('does not pair two amenities — the entrance still opens (Dove Lake, phase1045)', () => {
+    // Vivian's Dove Lake Spotlight: the Curator paired her lake (wide, opener)
+    // with her entrance sign (close), and the pair played lake → sign (owner
+    // 2026-12-16: 「第二张是大门应该放到第一个」).
+    const base = GOLDEN_PHOTOS.slice(0, 2);
+    const layout: Amenity[] = ['lake', 'entrance'];
+    const photos: PhotoMeta[] = base.map((p, i) => ({
+      ...p,
+      bucket: 'amenities',
+      poi_id: 'one-synthetic-poi',
+      poi_name: 'Dove Lake',
+      amenity: layout[i]!,
+    }));
+    const [lake, sign] = [base[0]!.photo_id, base[1]!.photo_id];
+    const annotations: PhotoAnnotation[] = GOLDEN_ANNOTATIONS.filter(
+      (a) => a.photo_id === lake || a.photo_id === sign,
+    ).map((a) => ({
+      ...a,
+      poi_pair_with: a.photo_id === lake ? sign : lake,
+      pair_role: a.photo_id === lake ? 'wide' : 'close',
+      narrative_role: a.photo_id === lake ? 'opener' : 'detail',
+    }));
+
+    const { clips } = scheduleClips(annotations, photos);
+    expect(clips.map((c) => c.photo_id)).toEqual([sign, lake]);
+  });
+
   it('leaves the opener alone on a tour with no amenities bucket', () => {
     // The listing path must be untouched by the community bias.
     const { clips } = plan();
