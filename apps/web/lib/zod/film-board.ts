@@ -23,5 +23,6 @@ export const boardActionBody = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal('retry') }),
+  z.object({ action: z.literal('too-few') }),
 ]);
 export type BoardActionBody = z.infer<typeof boardActionBody>;

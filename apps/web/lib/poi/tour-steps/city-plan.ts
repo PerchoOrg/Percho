@@ -11,9 +11,15 @@
  * current cut. For a city that verdict is the city's own (`city_poi_photos`,
  * phase343), so the review page and the film cannot disagree.
  */
-import { type CityFilm, type FilmPhoto, type FilmShot, buildCityFilm } from '@/lib/cities/film';
-import { describesPeople, streetWithPassersBy } from '@/lib/cities/photo-pool';
+import {
+  type CityFilm,
+  type FilmPhoto,
+  type FilmShot,
+  buildCityFilm,
+  swapRejectedPhotos,
+} from '@/lib/cities/film';
 import { directCityFilm } from '@/lib/cities/motion';
+import { describesPeople, streetWithPassersBy } from '@/lib/cities/photo-pool';
 import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { readAllPages } from '@/lib/supabase/paginate';
@@ -21,8 +27,8 @@ import { parseCityProfile } from '@/lib/zod/city-profile';
 import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
-import { showsPeople } from './shots';
 import { type RunRow, type TourDb, asJson, mustWrite } from './shared';
+import { showsPeople } from './shots';
 
 /**
  * A film's lines without the shots whose photos show people, where the line
@@ -157,7 +163,26 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     })(),
   }));
 
+  // A photo rejected since the script was written (a board's "Not this
+  // place") gives way to another of the same place, stored in the script so
+  // the board, the cut and the next plan agree (phase1049). A hand-written
+  // script is still told.
+  const swaps = run.step_results.script
+    ? swapRejectedPhotos(profile.film.lines, photos)
+    : { lines: profile.film.lines, swapped: [] };
+  if (swaps.swapped.length > 0) {
+    profile = { ...profile, film: { ...profile.film, lines: swaps.lines } };
+    await mustWrite(
+      'store the film with its rejected photos swapped',
+      sb
+        .from('cities')
+        .update({ profile: asJson(profile) })
+        .eq('id', run.entity_id),
+    );
+  }
+
   let film = buildCityFilm({ profile, photos });
+  film.warnings.push(...swaps.swapped);
   if (film.problems.length > 0) {
     // Owner 2026-11-15: "最好是全部都有对应的照片". A line without its photo is
     // fixed in the script or in the photo table, never by planning around it.
@@ -179,7 +204,9 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
         .filter((s) => {
           const a = annotations.get(s.photo_id);
           const d = metas.get(s.photo_id)?.description ?? '';
-          return (showsPeople(a, { description: d }) || describesPeople(d)) && !streetWithPassersBy(d, a);
+          return (
+            (showsPeople(a, { description: d }) || describesPeople(d)) && !streetWithPassersBy(d, a)
+          );
         })
         .map((s) => s.photo_id),
     );
@@ -190,7 +217,10 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
       profile = { ...profile, film: { ...profile.film, lines: trimmed.lines } };
       await mustWrite(
         'store the film without its photos of people',
-        sb.from('cities').update({ profile: asJson(profile) }).eq('id', run.entity_id),
+        sb
+          .from('cities')
+          .update({ profile: asJson(profile) })
+          .eq('id', run.entity_id),
       );
       film = buildCityFilm({ profile, photos });
       film.warnings.push(`left out ${trimmed.dropped.join(', ')}: people in the picture`);

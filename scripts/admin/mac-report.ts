@@ -421,6 +421,9 @@ async function runCommand(id: number): Promise<void> {
  *           look before its film goes on show)
  *   live    `pnpm film:review live <slug>` — the owner's own command, with a
  *           city's page checks — then On show; asked alone only by Try again
+ *   resource  a community board marked "Too few photos" (phase1049): research
+ *           anew through `plan` on a new run; more shots inside the community
+ *           → a new board, none → the board waits for photos
  * A failure is written on the board, which keeps its place in the queue with
  * Try again (of the part that failed: the board is `rendering` or `live`).
  */
@@ -429,7 +432,9 @@ async function runBoardCommand(
   db: any,
   cmd: { id: number; target: string; args: unknown },
 ): Promise<void> {
-  const { newestOffAirCut, openBoard } = await import('../../apps/web/lib/review/boards.js');
+  const { newestOffAirCut, openBoard, ownShotsOf } = await import(
+    '../../apps/web/lib/review/boards.js'
+  );
   const { askedBoard } = await import('../../apps/web/lib/review/mac.js');
   const finish = (ok: boolean, message: string) =>
     db
@@ -454,27 +459,35 @@ async function runBoardCommand(
   const args =
     cmd.target === 'replan'
       ? ['tour', slug, '--run', board.run_id, '--steps', 'plan', '--keep-board', board.id]
-      : cmd.target === 'render'
-        ? city
-          ? [
-              'tour',
-              slug,
-              '--run',
-              board.run_id,
-              '--steps',
-              'plan,generate,assemble,page',
-              '--no-seedance',
-            ]
-          : [
-              'tour',
-              slug,
-              '--run',
-              board.run_id,
-              '--steps',
-              'generate,explore,assemble',
-              '--off-air',
-            ]
-        : live;
+      : cmd.target === 'resource'
+        ? [
+            'tour',
+            slug,
+            '--steps',
+            'research,resolve,photos,ingest,listings,schools,tag,around,plan',
+            '--fresh',
+          ]
+        : cmd.target === 'render'
+          ? city
+            ? [
+                'tour',
+                slug,
+                '--run',
+                board.run_id,
+                '--steps',
+                'plan,generate,assemble,page',
+                '--no-seedance',
+              ]
+            : [
+                'tour',
+                slug,
+                '--run',
+                board.run_id,
+                '--steps',
+                'generate,explore,assemble',
+                '--off-air',
+              ]
+          : live;
   /** Runs one command; what stopped it, or null when it went through. */
   const failure = (command: string[], minutes: number): string | null => {
     const run = spawnSync('pnpm', ['--silent', ...command, ...(city ? ['--city'] : [])], {
@@ -509,6 +522,41 @@ async function runBoardCommand(
   };
   say(`board ${cmd.target} for ${slug} (board ${board.id})`);
   const why = failure(args, cmd.target === 'render' ? 120 : 45);
+  if (cmd.target === 'resource' && (!why || why.includes('no_community_footage'))) {
+    // The newest run is the one just researched; more shots inside the
+    // community than the board had is a new board, else the board waits.
+    const { data: fresh } = await db
+      .from('community_tour_runs')
+      .select('id')
+      .eq('community_id', placeId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const before = await ownShotsOf(db, board.run_id);
+    const after = !why && fresh ? await ownShotsOf(db, fresh.id) : 0;
+    if (fresh && after > before) {
+      const next = await openBoard(
+        db,
+        'community',
+        placeId,
+        fresh.id,
+        `Looked again for photos: ${after} inside the community (the last board had ${before})`,
+      );
+      await finish(true, `board v${next.version}`);
+      return;
+    }
+    await db
+      .from('film_boards')
+      .update({
+        state: 'waiting',
+        error: null,
+        note: `Looked again: ${after} photos inside the community (the last board had ${before}). Waiting for photos from someone there.`,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', board.id);
+    await finish(true, 'waiting for photos');
+    return;
+  }
   if (why) {
     await stopped(why);
     return;

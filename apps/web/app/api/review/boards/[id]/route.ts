@@ -1,8 +1,9 @@
 /**
  * POST /api/review/boards/<id> — what a reviewer does with a storyboard
  * (phase1032): hold / release it, pass it (render and put on show), send marked shots back
- * (re-plan keeping the rest), send the film on show back with a note, or try
- * the Mac's failed work again. See `lib/review/boards.ts`.
+ * (re-plan keeping the rest), say a community has too few photos (look again,
+ * phase1049), send the film on show back with a note, or try the Mac's failed
+ * work again. See `lib/review/boards.ts`.
  *
  * Reviewer-gated; the board tables are service-role only, so the write runs
  * with the service key after the check (CLAUDE.md §3 rule 7).
@@ -16,6 +17,7 @@ import {
   releaseBoard,
   retryBoard,
   sendBack,
+  tooFew,
 } from '@/lib/review/boards';
 import { createServiceClient } from '@/lib/supabase/server';
 import { boardActionBody } from '@/lib/zod/film-board';
@@ -51,6 +53,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         break;
       case 'retry':
         await retryBoard(sb, id, me.user_id);
+        break;
+      case 'too-few':
+        await tooFew(sb, id, me.id, me.user_id);
         break;
     }
     return NextResponse.json({ ok: true });

@@ -13,7 +13,7 @@ import { Refresh } from './_components/Refresh';
 
 export const dynamic = 'force-dynamic';
 
-type Queue = 'review' | 'fixing' | 'rendering' | 'show';
+type Queue = 'review' | 'fixing' | 'rendering' | 'show' | 'waiting';
 
 /** One tab per queue; `act` = a person's turn, the rest wait on the Mac. */
 const QUEUES: Array<{
@@ -51,6 +51,13 @@ const QUEUES: Array<{
     act: false,
     hint: 'Films put on show this week. Open one to watch it; send it back if something is wrong.',
   },
+  {
+    key: 'waiting',
+    title: 'Need photos',
+    states: ['waiting'],
+    act: false,
+    hint: 'Too few photos inside the community, after one more look. No film until someone there adds photos (a Spotlight, a shoot).',
+  },
 ];
 
 const ago = (iso: string) => {
@@ -76,6 +83,8 @@ function status(it: QueueItem): { text: string; tone: string } | null {
       return { text: 'Going on show…', tone: 'text-green' };
     case 'show':
       return { text: `Put on show by ${it.who ?? 'someone'} · ${ago(it.at)}`, tone: 'text-green' };
+    case 'waiting':
+      return it.note ? { text: it.note, tone: 'text-ink2' } : null;
     default:
       return null;
   }
@@ -136,7 +145,7 @@ function Card({ it }: { it: QueueItem }) {
 function Tabs({ on, items }: { on: Queue | 'activity'; items: QueueItem[] }) {
   return (
     <div className="mb-3">
-      <div className="grid grid-cols-4 gap-1.5 sm:max-w-2xl">
+      <div className="grid grid-cols-5 gap-1.5 sm:max-w-2xl">
         {QUEUES.map((q) => {
           const n = items.filter((i) => q.states.includes(i.state)).length;
           const active = on === q.key;

@@ -15,12 +15,14 @@
  * listed under it and no others, and a line whose photo this city does not
  * hold is a PROBLEM, not something to paper over with a related picture — the
  * plan step refuses to plan until there are none. Nothing here chooses a
- * photo: choosing is the editor's job, done when the line is written.
+ * photo: choosing is the editor's job, done when the line is written — except
+ * that a rejected photo gives way to another of the SAME place
+ * (`swapRejectedPhotos`, phase1049).
  */
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { WORDS_PER_SECOND } from '@/lib/poi/tour-orchestrator/pace';
-import type { CityFilmCallout, CityProfile } from '@/lib/zod/city-profile';
+import type { CityFilmCallout, CityFilmLine, CityProfile } from '@/lib/zod/city-profile';
 import { MIN_SECTION_SHARE, sectionOf, sectionStretch, shortSections } from './chapters';
 
 /** What the cut needs to know about one of the city's photos. */
@@ -167,6 +169,44 @@ export function defaultMove(photo: Pick<FilmPhoto, 'width' | 'height'>, nth: num
 }
 
 // ─── the cut ────────────────────────────────────────────────────────────────
+
+/**
+ * A script shot whose photo the city rejected plays another photo of the same
+ * place (phase1049): the first one not rejected and not named anywhere in the
+ * script. The line keeps its words; the move and any Seedance ask were for the
+ * old picture and are left to the directing step. Only a place with no photo
+ * left stays a problem for `buildCityFilm` to report (owner 2026-12-16, on
+ * Ellijay and Dawsonville stopped by a board's "Not this place").
+ */
+export function swapRejectedPhotos(
+  lines: readonly CityFilmLine[],
+  photos: readonly FilmPhoto[],
+): { lines: CityFilmLine[]; swapped: string[] } {
+  const named = (p: FilmPhoto, ref: string) => p.id === ref || p.id.startsWith(ref);
+  const taken = new Set(
+    photos
+      .filter((p) => lines.some((l) => l.shots.some((s) => named(p, s.photo))))
+      .map((p) => p.id),
+  );
+  const swapped: string[] = [];
+  const out = lines.map((line, li) => ({
+    ...line,
+    shots: line.shots.map((s) => {
+      const hits = photos.filter((p) => named(p, s.photo));
+      const hit = hits.length === 1 ? hits[0] : undefined;
+      if (!hit?.rejected) return s;
+      const next = photos.find((p) => p.poiId === hit.poiId && !p.rejected && !taken.has(p.id));
+      if (!next) return s;
+      taken.add(next.id);
+      swapped.push(
+        `line ${li + 1}: ${s.photo} is ${hit.rejected} — plays ${next.id.slice(0, 8)} of the same place`,
+      );
+      const { move: _move, seedance: _seedance, ...rest } = s;
+      return { ...rest, photo: next.id };
+    }),
+  }));
+  return { lines: out, swapped };
+}
 
 export function buildCityFilm(input: {
   profile: CityProfile;

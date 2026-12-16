@@ -28,7 +28,7 @@ export const scopeOf = (kind: BoardKind): TourScope =>
   kind === 'city' ? CITY_TOUR : COMMUNITY_TOUR;
 
 /** What the Mac is asked to do for a board. */
-export const BOARD_COMMANDS = ['replan', 'render', 'live'] as const;
+export const BOARD_COMMANDS = ['replan', 'render', 'live', 'resource'] as const;
 export type BoardCommand = (typeof BOARD_COMMANDS)[number];
 
 /** Boards past this state stay on the queue's last column this long. */
@@ -59,6 +59,12 @@ async function runOf(sb: TourDb, kind: BoardKind, runId: string) {
     .eq('id', runId)
     .maybeSingle();
   return data as { id: string; step_results: unknown } | null;
+}
+
+/** The shots of a community run's plan taken inside the community. */
+export async function ownShotsOf(sb: TourDb, runId: string): Promise<number> {
+  const run = await runOf(sb, 'community', runId);
+  return (planOf(run?.step_results).shots ?? []).filter((s) => s.bucket === 'amenities').length;
 }
 
 /**
@@ -583,6 +589,56 @@ export async function sendBack(
   await askMac(sb, id, 'replan', userId);
 }
 
+/** Whether the Mac was ever asked to look for more of a community's photos. */
+async function lookedForMore(sb: TourDb, communityId: string): Promise<boolean> {
+  const { data: boards } = await sb
+    .from('film_boards')
+    .select('id')
+    .eq('community_id', communityId)
+    .limit(200);
+  const ids = ((boards ?? []) as Array<{ id: string }>).map((b) => b.id);
+  if (ids.length === 0) return false;
+  const { count } = await sb
+    .from('host_commands')
+    .select('id', { count: 'exact', head: true })
+    .eq('action', 'board')
+    .eq('target', 'resource')
+    .in('args->>boardId', ids);
+  return (count ?? 0) > 0;
+}
+
+/**
+ * Too few photos of the community (phase1049; owner 2026-12-16 on Adagio, sent
+ * back twice as 「太少了」 and planned down from 3 shots to 1): a send-back can
+ * only take shots away. The first time, the Mac looks again — research anew,
+ * then plan — and a plan with more shots inside the community comes back as a
+ * new board. When it finds none, or it has looked once already, the board
+ * waits for photos from someone there (an agent's Spotlight, a shoot).
+ */
+export async function tooFew(sb: TourDb, id: string, me: string, userId: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
+  if (b.kind !== 'community')
+    throw new BoardError(400, 'only a community board can ask for photos');
+  if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  const again = await lookedForMore(sb, b.community_id as string);
+  const now = new Date().toISOString();
+  const { error } = await sb
+    .from('film_boards')
+    .update({
+      state: again ? 'waiting' : 'fixing',
+      held_by: null,
+      held_at: null,
+      error: null,
+      ...(again ? { note: 'Too few photos inside the community, after one more look' } : {}),
+      updated_at: now,
+    })
+    .eq('id', id)
+    .eq('state', 'review');
+  if (error) throw new Error(error.message);
+  if (!again) await askMac(sb, id, 'resource', userId);
+}
+
 /**
  * The film on show is not right: the same shots go back on a new board with
  * the note on top, so a reviewer can mark the photos the note is about. The
@@ -605,9 +661,21 @@ export async function cutBack(sb: TourDb, id: string, me: string, note: string) 
 /** Ask the Mac again for what failed. */
 export async function retryBoard(sb: TourDb, id: string, userId: string) {
   const b = await boardOf(sb, id);
+  // A board in `fixing` was sent back or asked for more photos: retry what it
+  // asked last.
+  const { data: last } = await sb
+    .from('host_commands')
+    .select('target')
+    .eq('action', 'board')
+    .eq('args->>boardId', id)
+    .order('id', { ascending: false })
+    .limit(1)
+    .maybeSingle();
   const command: BoardCommand | null =
     b.state === 'fixing'
-      ? 'replan'
+      ? (last as { target?: string } | null)?.target === 'resource'
+        ? 'resource'
+        : 'replan'
       : b.state === 'rendering'
         ? 'render'
         : b.state === 'live'

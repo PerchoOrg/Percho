@@ -325,14 +325,33 @@ export function BoardReview({ board }: { board: BoardDetail }) {
             Send back {k} shot{k > 1 ? 's' : ''}
           </button>
         ) : (
-          <button
-            type="button"
-            disabled={busy || board.stale || held !== 'mine'}
-            onClick={() => act({ action: 'pass' })}
-            className="whitespace-nowrap rounded-lg bg-green px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
-          >
-            Pass — render
-          </button>
+          <>
+            {board.kind === 'community' ? (
+              <button
+                type="button"
+                disabled={busy || board.stale || held !== 'mine'}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Too few photos inside the community? Percho looks for more once; if it finds none, the film waits for someone to add photos.',
+                    )
+                  )
+                    act({ action: 'too-few' });
+                }}
+                className="whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 disabled:opacity-50 sm:px-4"
+              >
+                Too few photos
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={busy || board.stale || held !== 'mine'}
+              onClick={() => act({ action: 'pass' })}
+              className="whitespace-nowrap rounded-lg bg-green px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
+            >
+              Pass — render
+            </button>
+          </>
         )}
       </div>
     </div>

@@ -40,6 +40,8 @@ export const BOARD_STATES = [
   'watch',
   'live',
   'show',
+  // A community with too few photos of its own, after one more look (phase1049).
+  'waiting',
   'closed',
 ] as const;
 export type BoardState = (typeof BOARD_STATES)[number];

@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 06:35 UTC — phase1049: a city line plays another photo of its place; "Too few photos" on a community board looks once more, then waits
+
+**Objective**: owner on phase1048's two proposals: 「做12」 — (1) a city line whose photo a board rejected takes another photo of the same place, (2) a community board marked "too few" looks for more photos once instead of re-planning down (Adagio 3 → 2 → 1 shots).
+**Actions**:
+- `lib/cities/film.ts` `swapRejectedPhotos`: a script shot whose photo is rejected for the city plays the first photo of the SAME place that is not rejected and not named elsewhere in the script; its `move` and Seedance ask are dropped (they were for the old picture). A place with no photo left is still the `buildCityFilm` problem. `city-plan.ts` runs it on pipeline-written scripts only and stores the swapped script, so board, cut and next plan agree; each swap is a plan warning. Tests: 2 new in `film.test.ts`.
+- Migration `20261216050000_film_boards_waiting.sql`: `film_boards.state` may be `waiting`.
+- `lib/review/boards.ts` `tooFew` (API action `too-few`, button "Too few photos" on community boards): the first time for a community → `fixing` + Mac command `resource`; asked before (any board of the community has a `resource` command) → `waiting`. `retryBoard` retries `resource` when that was the board's last command.
+- `mac-report.ts` `resource`: `pnpm tour <slug> --steps research,…,around,plan --fresh` (a new run); more shots inside the community than the board had → new board with a note; fewer/none or `no_community_footage` → board `waiting` with a note.
+- `/review`: fifth tile "Need photos" (state `waiting`, not clickable).
+- DEVLOG: phase1047 (04:31) and phase1046.3 (04:40) swapped — `devlog-order.test.ts` was red on main.
+**Checks**: typecheck 0 (web + scripts + mobile); web 2330 tests, mobile 1427 green; my files lint clean. `pnpm check` still red on `apps/web` lint — the 8 pre-existing errors (`lib/cities/{ask,chapters,highlights}`, `city-shots`, `city-script.test`, `research`, admin a11y), none touched.
+**Decisions**: the replacement photo is the first eligible by id, not judged for people here — the plan's people check still runs after, and the board is the gate. A waiting board leaves the queue's work; a new `tour:batch --board` for the community closes it as before.
+**Next steps**: db push; Ellijay, Dawsonville retried (replan → swap); Adagio "Too few photos". Silverton / Edenwilde: his call (phase1048).
+
 ## 2026-12-16 04:45 UTC — phase1048: /review queue checked — Sugar Mill on show, Canterbury's board closed, five boards need footage or a script line
 
 **Objective**: owner: 「To review 两个 一个太少 一个已经上线了 / fix和render你再查一下需要我介入吗？」.
@@ -38,19 +52,6 @@ rotation, not on the way in.
 **Actions**: Try again on Sugar Mill (`retryBoard`, his account) → `generate` 0 new clips, `assemble` 21/21, on show — `88b2ee4d`. Canterbury board `71e96516` → `closed` (his word: the Spotlight is the film on show).
 **Open (his call)**: Adagio, Silverton, Edenwilde — no in-community footage source; close (no film, like Ashebrooke / The Maxwell) or wait for a shoot. Ellijay, Dawsonville — re-write the line's section (`--steps section`, one text call each), board back to To review.
 **Learnings**: "too few" on a board cannot be answered by a send-back — a re-plan only subtracts. Thin plans (phase1029.3 "minimum-shots stop") are still un-built.
-
-## 2026-12-16 04:31 UTC — phase1047: the "new homes" send screen says what is new; the buyer's message greets them and says what the home is
-
-**Objective**: owner, on a screenshot of the send screen for client "t5" (subtitle "In t5, 4 communities I'd love to show you · since you last sent", one community card below): 「4 community哪来的只看到一个 界面和给buyer消息再优化一下」.
-**Found**: the subtitle was `In ${pick.title}` — the list's own letter title ("t5, 4 communities I'd love to show you"), which reads as four new communities. The list has 4; only Reunion has a new home. The screen showed only communities with new homes, correctly.
-**Actions** (`apps/mobile` only, `lib/agent/picks.ts`, `app/agent/picks/send.tsx`):
-- Title "New homes for t5"; subtitle from `newHomesSummary`: "1 new home in Reunion since you last sent the list. The other 3 on it have nothing new."
-- `newHomesMessage(clientName, homes, places)` drafts in the agent's voice: "Hi Marcus, a new home just listed in Reunion: 4 bd, 3 ba, $523,990. / It's marked NEW on your list below. Want to go see it?"; several homes give a price range ("$489K to $612K") and "Which ones would you like to see?". No em dash, no bare address (phase953).
-- When every ticked home is in one community the link is `…/p/<code>#<slug>` (the anchor `SendToClient` already uses) so the page opens at it.
-- The message box is labelled "Your message to t5" and shows the link under the text, in place of the uppercase "THE LINK TO THE LIST GOES UNDER YOUR MESSAGE."; "Listed 7 h ago" in sentence case (it was `caption`, uppercase — "7 H AGO").
-- Tests: `picks.test.ts` 21 (new `newHomesSummary`, rewritten `newHomesMessage`). mobile tsc 0, mobile lint 0 errors.
-**Issues**: `pnpm check` is red on `apps/web` lint — 10 errors in `app/admin/_components/*` and `nearby-panel/photo-review.tsx`, none touched here.
-**Next steps**: Metro shows it now; on his phone's builds it needs an OTA (his 「ota」).
 
 ## 2026-12-16 04:40 UTC — phase1046.3: Homes count reverted (the deck plays photos; "That's all" was a Supabase outage); shared-link fix by OTA to 36, 34, 33
 
@@ -64,6 +65,19 @@ rotation, not on the way in.
   - 33 (1.1.4, `8aeb975e…`) on `ota/40d5cbd0` → `42724059-4c6d-4771-8576-0bb8cdfef570`.
   Tagged `ota/<group>` and pushed; update list re-read before and after, nothing foreign between.
 **Next steps**: live on his phone's second cold start. Rollback: `eas update:rollback --channel production` per runtime. Unseen on a phone. The database: look at the Supabase dashboard's Reports (CPU / memory / connections) for 23:20 and 02:40 UTC — compute size is a spend question for him.
+
+## 2026-12-16 04:31 UTC — phase1047: the "new homes" send screen says what is new; the buyer's message greets them and says what the home is
+
+**Objective**: owner, on a screenshot of the send screen for client "t5" (subtitle "In t5, 4 communities I'd love to show you · since you last sent", one community card below): 「4 community哪来的只看到一个 界面和给buyer消息再优化一下」.
+**Found**: the subtitle was `In ${pick.title}` — the list's own letter title ("t5, 4 communities I'd love to show you"), which reads as four new communities. The list has 4; only Reunion has a new home. The screen showed only communities with new homes, correctly.
+**Actions** (`apps/mobile` only, `lib/agent/picks.ts`, `app/agent/picks/send.tsx`):
+- Title "New homes for t5"; subtitle from `newHomesSummary`: "1 new home in Reunion since you last sent the list. The other 3 on it have nothing new."
+- `newHomesMessage(clientName, homes, places)` drafts in the agent's voice: "Hi Marcus, a new home just listed in Reunion: 4 bd, 3 ba, $523,990. / It's marked NEW on your list below. Want to go see it?"; several homes give a price range ("$489K to $612K") and "Which ones would you like to see?". No em dash, no bare address (phase953).
+- When every ticked home is in one community the link is `…/p/<code>#<slug>` (the anchor `SendToClient` already uses) so the page opens at it.
+- The message box is labelled "Your message to t5" and shows the link under the text, in place of the uppercase "THE LINK TO THE LIST GOES UNDER YOUR MESSAGE."; "Listed 7 h ago" in sentence case (it was `caption`, uppercase — "7 H AGO").
+- Tests: `picks.test.ts` 21 (new `newHomesSummary`, rewritten `newHomesMessage`). mobile tsc 0, mobile lint 0 errors.
+**Issues**: `pnpm check` is red on `apps/web` lint — 10 errors in `app/admin/_components/*` and `nearby-panel/photo-review.tsx`, none touched here.
+**Next steps**: Metro shows it now; on his phone's builds it needs an OTA (his 「ota」).
 
 ## 2026-12-16 03:40 UTC — phase1046: a shared link left the feed on its skeleton; Homes offered for homes the deck cannot show
 

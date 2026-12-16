@@ -15,6 +15,7 @@ const STATE_FOR: Record<(typeof BOARD_COMMANDS)[number], string> = {
   replan: 'fixing',
   render: 'rendering',
   live: 'live',
+  resource: 'fixing',
 };
 
 export interface AskedBoard {
