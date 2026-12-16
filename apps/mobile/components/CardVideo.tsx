@@ -61,6 +61,7 @@ import {
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
 import { letGo, takeOver } from "../lib/media/one-player";
+import { markFilmStart } from "../lib/usage/timing";
 import { useFilmWatch } from "../lib/usage/use-film-watch";
 import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
@@ -239,6 +240,13 @@ export function CardVideo({
 	 * (phase844).
 	 */
 	const [framed, setFramed] = useState(false);
+	/**
+	 * When this card came to the front with no frame drawn yet — what a person
+	 * waits through before the film moves (phase1054). Null once filed.
+	 */
+	const waitingSince = useRef<number | null>(null);
+	/** `framed`, readable by the play gate the moment a new player arrives. */
+	const framedNow = useRef(false);
 
 	/**
 	 * Whether this card's film is loaded. The top card's always is; a card
@@ -273,6 +281,7 @@ export function CardVideo({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
 	useEffect(() => {
 		setFramed(false);
+		framedNow.current = false;
 	}, [player]);
 
 	/**
@@ -329,7 +338,10 @@ export function CardVideo({
 		// previous card must not be left holding the bar against it.
 		pendingSeek.current = null;
 		if (progress) progress.value = 0;
+		waitingSince.current = null;
 		if (isTop) {
+			if (framedNow.current) markFilmStart(0);
+			else waitingSince.current = Date.now();
 			if (player.status !== "readyToPlay") frontFilm.start(player);
 			player.currentTime = 0;
 			player.muted = !soundOn;
@@ -598,7 +610,14 @@ export function CardVideo({
 			)}
 			<VideoView
 				player={player}
-				onFirstFrameRender={() => setFramed(true)}
+				onFirstFrameRender={() => {
+					setFramed(true);
+					framedNow.current = true;
+					if (waitingSince.current != null) {
+						markFilmStart(Date.now() - waitingSince.current);
+						waitingSince.current = null;
+					}
+				}}
 				style={StyleSheet.absoluteFill}
 				// The owner's rule, for every aspect ratio. Never `cover` —
 				// EXCEPT when the caller knows the source aspect already matches

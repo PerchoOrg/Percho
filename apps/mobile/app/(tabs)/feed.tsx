@@ -197,6 +197,7 @@ import {
 } from "../../lib/share/share-link";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
+import { markFeedReady } from "../../lib/usage/timing";
 import { useAgentStore } from "../../state/agent";
 import { useAroundStore } from "../../state/around";
 import { useAuthStore } from "../../state/auth";
@@ -939,6 +940,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sharing =
 		pendingShare !== null ||
 		unconsumedShare(shared, consumedShare.current) !== null;
+	// The first card of this launch is on screen (phase1054).
+	const dealt = deck.length > 0 && !sharing;
+	useEffect(() => {
+		if (dealt) markFeedReady();
+	}, [dealt]);
 	useEffect(() => {
 		if (!pendingShare || deck.length === 0) return;
 		const card = sharedCardInPool(pool, pendingShare);
