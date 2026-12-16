@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 18:50 UTC — phase1052.1: Atlanta — 39 community boards on /review, 3 stopped without own footage, 5 held for plat names
+
+**Objective**: owner 「规则 Atlanta 我等着review plans」 — Atlanta's phase-1 community targets to boards, with phase1052's rules.
+**Actions**: from ws3 on main `090bab406` (reference worktree pulled to it too, for /review send-backs), detached `/tmp/atlanta/run.sh`: `GEMINI_RESEARCH_MODEL=claude-opus-5-5 GEMINI_VO_MODEL=claude-opus-5-5 pnpm tour:batch <slugs> --board --api-parallel 4`, batch 1 (23) 17:24–18:09, batch 2 (19) 18:09–18:49 UTC; logs `/tmp/atlanta/b1`, `/tmp/atlanta/b2`. Slugs from `film:queue --city Atlanta`.
+**Results**: 39 boards v1 in `review`. Stopped `no_community_footage` at plan (not retried): Lockridge Forest (Doraville), Heritage Park of East Point, Magnolia Walk (College Park). Thin (≤2 own shots): River's Station (6 shots, 1 own), Hammond Hills 1, Boulevard Heights 1, Bedford Estates 1 (8 shots), Branches 2, Westside Bend 2, Parkview Estates 2 (10 shots), Briar Creek 2 (9 shots), Amhurst 2, Sable Chase 2. Claude ledger $171.80 → $210.17 ($38.37 for 42, ~$0.91 each); the credit still answered.
+**Rules at work**: the stamp check dropped a marked Google photo in 14 of batch 1's 23 plans — 9 distinct photos, all school aerials (North Atlanta High, Campbell High / Middle, Dunwoody High, Peachtree Middle, North Springs, Westlake High, Wolf Creek Elementary); each corner looked at, all marked.
+**Held (not run)**: the queue's row for five targets is a county plat whose name would be spoken and shown — "Chosewood Townhomes Lots 1-14", "Skylar at Hills Street Phase", "1871 Hollywood Rd", "Cascade Parc Phase B", "The Cascades Unit One". Renaming rows is his call.
+**DB**: pinged every 2 min through both batches, none over 3 s; the one 522 of the session was at 17:09, during my full-table read of `poi_photos` (stopped; reads since are filtered server-side).
+**Next steps**: his pass / send-back on /review. Of Atlanta's targets: 39 boards, 3 without footage, 5 held, 7 `no_row`, 121 plain/building forms (no film form yet).
+
 ## 2026-12-16 17:25 UTC — phase1052: plan rules from the 12-14 triage — a stock photo's corner mark, another school's photo, a dog park's playground
 
 **Objective**: owner, on my coverage read-out (Atlanta 0 community films, 47 targets ready; recurring board findings not yet rules): 「规则 Atlanta 我等着review plans」 — write the rules first, then run Atlanta to boards.
