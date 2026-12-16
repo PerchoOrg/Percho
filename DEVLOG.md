@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 03:40 UTC — phase1046: a shared link left the feed on its skeleton; Homes offered for homes the deck cannot show
+
+**Objective**: owner, tapping `www.percho.co/watch/c/dove-lake`: 「进了feed但是一直白屏 下午也有几次没load … 是不是数据库？」 (screenshot: the deck skeleton), 「如果我自己去搜索名字点开就能看到社区视频」, then 「显示了homes 点击后却是thats all 如果没有房子就不应该显示」.
+**Found**:
+- Not the database for the link. His three cold starts from the link (02:29, 02:32, 02:38 UTC) all landed on `/feed`; every request 200; the read-ahead fetched `community/dove-lake` as the FRONT card — the card was in place, the skeleton stayed. `sharing` (phase771) is true while the `shared` param parses, and a link that starts the app kept the param after `router.setParams({ shared: undefined })`. phase771 was never seen on a phone.
+- The database did stall in the afternoon: 23:23 UTC `statement timeout` (`[city] films unavailable`, `/api/mobile/agent/picks/…`), 23:29 UTC `Timed out acquiring connection from connection pool` (`[picks] list listings`) — the minutes Canterbury Reserve's board run and Vivian's Spotlight cut were reading and writing (that cut's assembly failed on a 30 s Supabase `ReadTimeout`). Another 32 s anon read at ~02:45 UTC; then 60 ms reads, project `ACTIVE_HEALTHY`. Nothing heavy running on the Mac then. Not fixed — watch for it.
+- Homes: `homesForSale` counted every active listing in the community (Dove Lake 3); the phone's deck asks `videosOnly=1`, which keeps only homes with a playable `listing_videos` row (Dove Lake 0) → "That's all of Dove Lake for now".
+- Also: Dove Lake has a platform film on show since 00:02 UTC (assembly `9c05ba1c`, no agent film) — its /review board was passed; the feed card plays it.
+**Actions**:
+- `4e9096171` (mobile): `unconsumedShare(param, consumed)` in `lib/share/share-link.ts` (4 tests); `feed.tsx` remembers the param it took, so the skeleton waits only for a share not yet acted on. mobile tsc 0, vitest lib/share + lib/feed 544.
+- `0480e5050` (web): `fetchHomesForSale(ids, { videosOnly })` counts, under the flag, only homes with a playable video (`PLAYABLE_LISTING_VIDEO`, shared with `fetchBrowseCardsVideosOnly`); the feed route passes its `videosOnly`. Checked on production data before merge (Dove Lake 3 → none, Hillbrooke 4 → 2 = its deck) and live after the deploy (Dove Lake no `homesForSale`, Hillbrooke 2). web vitest lib/feed 254; typecheck green.
+- Reference worktree pulled to `0480e5050` (Metro).
+**Next steps**: the link fix reaches his phone and the store app only by OTA — on his 「ota」 (runtime `18e8bc6a…` from main). Unseen on a device. The DB stalls: if they recur, look at what runs at the time (batch runs, render workers) before anything else.
+
 ## 2026-12-16 01:15 UTC — phase1045.2: Dove Lake back to Vivian's card; Austin asked by Percho email
 
 **Objective**: Vivian (WeChat, shown by the owner): send it to him through the platform — he is registered — and remind him that with a headshot he gets a video with his photo; she wants his direct reaction. Owner: 「按照vivian建议的 给update 但是不要给logo 问他」.
