@@ -68,7 +68,6 @@ import {
   resolvePoolFocus,
 } from '@/lib/feed/pool-focus';
 import {
-  fetchVerticalVideoCommunityIds,
   fetchVerticalVideoListingIds,
   fetchVerticalVideos,
   streamManifestUrl,
@@ -270,16 +269,6 @@ export async function GET(request: Request) {
   // Communities are Stage 3's main card type; earlier stages don't show them.
   const needsCommunities = stage >= 3;
   /**
-   * Which communities have a film — needed by BOTH community branches below
-   * (`videosOnly` for the phone, `videoFirst` for the dev sampler).
-   *
-   * It takes no argument and depends on nothing, so it belongs in this batch.
-   * It used to be awaited on its own, between the listing tail and the
-   * community read that consumes it — one round trip whose only reason for
-   * being serial was where it sat in the file.
-   */
-  const needsVideoCommunityIds = needsCommunities && (videosOnly || videoFirst);
-  /**
    * The page of communities in the buyer's cities. Under `videosOnly` the
    * response is every filmed community instead and `done` does not look at
    * the page, so all it is still read for is pairing liked ids with a city
@@ -290,32 +279,32 @@ export async function GET(request: Request) {
   const needsCommunityPage = needsCommunities && (!videosOnly || needsListingRows);
   const filmsClient = createUncachedServiceClient();
 
-  const [pageRows, cityUnits, communities, verticalVideos, videoCommunityIds, cityFilms] =
-    await Promise.all([
-      needsListingRows
-        ? videosOnly
-          ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
-          : fetchBrowseCards(offset, limit, listingPlace)
-        : Promise.resolve([] as BrowseCard[]),
-      fetchCityGeoUnits(),
-      needsCommunityPage
-        ? focus?.kind === 'community'
-          ? fetchCommunityPoolByIds([focus.communityId])
-          : // A focused city pages its own communities, not the metro's.
-            fetchCommunityPool({
-              offset,
-              limit,
-              cities: focus?.kind === 'city' ? [focus.city] : cities,
-            })
-        : Promise.resolve([] as PoolCommunityDTO[]),
-      // Cheap (15 ready rows) and needed for both listings and communities.
-      // Uncached, so a new or re-cut film reaches the phone (phase312).
-      fetchVerticalVideos(filmsClient),
-      needsVideoCommunityIds
-        ? fetchVerticalVideoCommunityIds(filmsClient)
-        : Promise.resolve([] as string[]),
-      fetchCityFilms(filmsClient),
-    ]);
+  const [pageRows, cityUnits, communities, verticalVideos, cityFilms] = await Promise.all([
+    needsListingRows
+      ? videosOnly
+        ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
+        : fetchBrowseCards(offset, limit, listingPlace)
+      : Promise.resolve([] as BrowseCard[]),
+    fetchCityGeoUnits(),
+    needsCommunityPage
+      ? focus?.kind === 'community'
+        ? fetchCommunityPoolByIds([focus.communityId])
+        : // A focused city pages its own communities, not the metro's.
+          fetchCommunityPool({
+            offset,
+            limit,
+            cities: focus?.kind === 'city' ? [focus.city] : cities,
+          })
+      : Promise.resolve([] as PoolCommunityDTO[]),
+    // Needed for both listings and communities. Uncached, so a new or
+    // re-cut film reaches the phone (phase312).
+    fetchVerticalVideos(filmsClient),
+    fetchCityFilms(filmsClient),
+  ]);
+  // Which communities have a film, for `videosOnly` (the phone) and
+  // `videoFirst` (the dev sampler). Read from the films above: it used to be a
+  // second read of every ready cut, in parallel with the first (phase1050).
+  const videoCommunityIds = [...verticalVideos.byCommunity.keys()];
 
   /**
    * `videoFirst` has to FETCH the video-bearing listings, not just sort the page.

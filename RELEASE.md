@@ -17,6 +17,9 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-16
+- App and website: pages and the main feed load faster — the servers now sit next to the database instead of across the country, and the feed no longer reads every film ever made to find the ones on show
+
 ### 2026-12-14
 - App: a city card's drive time now says it is the drive to downtown Atlanta — on a city like Smyrna, "drive to downtown" read as the city's own downtown
 - Review: a film now goes on show as soon as its storyboard is passed and rendered — there is no second step to watch the cut first. Films on show can still be opened from the review page and sent back with a note

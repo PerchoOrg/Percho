@@ -92,13 +92,18 @@ describe('fetchVerticalVideos', () => {
   // A stand-in client: every query on a table resolves to that table's rows.
   const clientWith = (tables: Record<string, unknown[]>) => {
     const read: string[] = [];
+    const ins: [string, string, unknown][] = [];
     const query = (table: string) => {
       const q: Record<string, unknown> = {
         // biome-ignore lint/suspicious/noThenProperty: a Supabase query is awaited, so its stand-in must be too.
         then: (done: (r: { data: unknown[]; error: null }) => void) =>
           done({ data: tables[table] ?? [], error: null }),
       };
-      for (const step of ['select', 'eq', 'order', 'in']) q[step] = () => q;
+      for (const step of ['select', 'eq', 'order']) q[step] = () => q;
+      q.in = (column: string, values: unknown) => {
+        ins.push([table, column, values]);
+        return q;
+      };
       return q;
     };
     const client = {
@@ -107,7 +112,7 @@ describe('fetchVerticalVideos', () => {
         return query(table);
       },
     } as unknown as TypedClient;
-    return { client, read };
+    return { client, read, ins };
   };
 
   it('plays a community only its ready assembly — no older video stands in', async () => {
@@ -121,5 +126,28 @@ describe('fetchVerticalVideos', () => {
     expect([...videos.byCommunity]).toEqual([['a', 'film']]);
     expect(read).not.toContain('generated_videos');
     expect(read).not.toContain('ai_tour_videos');
+  });
+
+  it('reads the shot lists of the cuts that play only (phase1050)', async () => {
+    const { client, ins } = clientWith({
+      tour_assemblies: [
+        { ...row('a', 'new'), id: 'new' },
+        { ...row('a', 'superseded'), id: 'superseded' },
+        { ...row('b', 'spotlight', 'f1'), id: 'spotlight' },
+        { ...row('b', 'unpublished', 'f2'), id: 'unpublished' },
+      ],
+      agent_films: [
+        { id: 'f1', active: true, status: 'live', assembly_id: 'spotlight', live_at: null },
+        { id: 'f2', active: true, status: 'submitted', assembly_id: 'unpublished', live_at: null },
+      ],
+    });
+    const videos = await fetchVerticalVideos(client);
+    expect(ins.filter(([table]) => table === 'tour_assemblies')).toEqual([
+      ['tour_assemblies', 'id', ['new', 'spotlight']],
+    ]);
+    expect([...videos.byCommunity]).toEqual([
+      ['a', 'new'],
+      ['b', 'spotlight'],
+    ]);
   });
 });

@@ -161,11 +161,12 @@ export async function fetchVerticalVideos(
    */
   only?: { communityId: string },
 ): Promise<HeroVideoIndex> {
+  // Shot lists and subtitles are read below for the cuts that play only
+  // (phase1050): this read took every ready cut's — 531 rows on 2026-12-16,
+  // superseded cuts and all, 0.8 s a feed request on average and up to 4.8 s.
   const assemblies = supabase
     .from('tour_assemblies')
-    .select(
-      'id, community_id, cf_stream_uid, body_stream_uid, created_at, ordered_clips, cues:narration->cues, agent_film_id, portrait',
-    )
+    .select('id, community_id, cf_stream_uid, body_stream_uid, created_at, agent_film_id, portrait')
     .eq('status', 'ready');
   const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
     only
@@ -224,8 +225,17 @@ export async function fetchVerticalVideos(
   const filmsByCommunity = new Map<string, CommunityFilm[]>();
   if (!assemblyRes.error) {
     const playing = playingCuts(spotlightRes.data ?? []);
-    const playable = ((assemblyRes.data ?? []) as AssemblyRow[]).filter(
-      (r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id,
+    const liveAt = new Map((spotlightRes.data ?? []).map((f) => [f.id, f.live_at] as const));
+    const light = ((assemblyRes.data ?? []) as Omit<AssemblyRow, 'ordered_clips'>[])
+      .map((r) => ({ ...r, ordered_clips: null }))
+      .filter((r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id);
+    // Every cut that plays anywhere is one `listCommunityFilms` lists, and the
+    // cut `pickCommunityAssemblies` picks is among them: on these rows both
+    // give the answer they gave on all of them.
+    const shown = new Set([...listCommunityFilms(light, liveAt).values()].flat().map((r) => r.id));
+    const playable = await withShotLists(
+      supabase,
+      light.filter((r) => shown.has(r.id)),
     );
     const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
@@ -259,7 +269,6 @@ export async function fetchVerticalVideos(
       fillSegmentPoints(supabase, [...segmentsByCommunity.values()].flat()),
     ]);
 
-    const liveAt = new Map((spotlightRes.data ?? []).map((f) => [f.id, f.live_at] as const));
     for (const [communityId, rows] of listCommunityFilms(playable, liveAt)) {
       filmsByCommunity.set(
         communityId,
@@ -385,6 +394,40 @@ export function listCommunityFilms(
     out.set(row.community_id as string, [...films, row]);
   }
   return out;
+}
+
+/**
+ * `rows` with their shot lists and subtitles (phase1050), read by id, in
+ * order. A failed read leaves a film without its bar and subtitles: it still
+ * plays.
+ */
+async function withShotLists(
+  supabase: TypedClient,
+  rows: readonly AssemblyRow[],
+): Promise<AssemblyRow[]> {
+  const ids = rows.flatMap((r) => (r.id ? [r.id] : []));
+  const chunks: string[][] = [];
+  // 100 ids keep the request's URL under ~4 KB.
+  for (let at = 0; at < ids.length; at += 100) chunks.push(ids.slice(at, at + 100));
+  const reads = await Promise.all(
+    chunks.map((chunk) =>
+      supabase
+        .from('tour_assemblies')
+        .select('id, ordered_clips, cues:narration->cues')
+        .in('id', chunk),
+    ),
+  );
+  const byId = new Map<string, { ordered_clips: unknown; cues: unknown }>();
+  for (const { data, error } of reads) {
+    if (error) console.warn('[films] shot lists unavailable:', error.message);
+    for (const r of (data ?? []) as { id: string; ordered_clips: unknown; cues: unknown }[]) {
+      byId.set(r.id, r);
+    }
+  }
+  return rows.map((r) => {
+    const got = r.id ? byId.get(r.id) : undefined;
+    return got ? { ...r, ordered_clips: got.ordered_clips, cues: got.cues } : r;
+  });
 }
 
 /**

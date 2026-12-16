@@ -28,6 +28,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 13:05 UTC — phase1050: functions next to the database (pdx1); the feed reads the shot lists of the films on show only
+
+**Objective**: owner: 「现在最大的问题就是卡死和延迟 主feed not loading 其他页面加载很慢等等」, then 「做12」 on the two proposals below.
+**Found** (Vercel logs, `supabase inspect db`, `pg_stat_statements` since the 02:40 UTC restart):
+- Functions ran in `iad1` (`x-vercel-id: pdx1::iad1::…`), the database is `us-west-2` (pooler `aws-1-us-west-2`): every Supabase call crossed the country, ~70 ms a round trip, several sequential rounds a page. `/api/mobile/feed` cold: 2.7–3.6 s, 353 KB.
+- `fetchVerticalVideos` read every `ready` `tour_assemblies` row WITH `ordered_clips` and `narration->cues` on every feed request, uncached — 531 rows (488 Percho, 43 Spotlight) for 177 communities; its comment still said "15 ready rows". Mean 770 ms, max 4.8 s in the database. Under `videosOnly` (the phone) the route ran it TWICE in parallel: `fetchVerticalVideoCommunityIds` calls it again.
+- The database: Micro compute (`shared_buffers` 256 MB, `max_connections` 60), 901 MB of data, `communities` 481 MB of it (`boundary` jsonb 327 MB, `boundary_geom` 194 MB, `profile` 125 MB, `nearby` 69 MB). Restarted ~02:40 UTC (uptime 3 h 57 m at 06:40); `statement timeout` again at 06:35 on `/api/mobile/feed` (community-by-id) and `/api/mobile/city/grayson-ga` (holding cost). Total query time is small (~250 s in 4 h) — memory/IO, not query volume.
+- Render workers' stale-claim UPDATEs (~14k each on `photo_clips`, `tour_assemblies`) are no-op and ~1 ms; not the cause.
+**Actions**:
+- `apps/web/vercel.json` (new): `"regions": ["pdx1"]` (Portland, next to `us-west-2`). The project's root directory is `apps/web`.
+- `lib/feed/vertical-videos.ts`: the ready-cuts read takes the light columns only; `listCommunityFilms` on them names the cuts that play (it lists every one `pickCommunityAssemblies` can pick); `withShotLists` reads `ordered_clips` + cues for those ids only (chunks of 100). A failed shot-list read leaves films playing without bar/subtitles.
+- `app/api/mobile/feed/route.ts`: `videoCommunityIds` from `verticalVideos.byCommunity` — the second full read is gone.
+- Test: `vertical-videos.test.ts` — a superseded cut's and an unpublished Spotlight's shot lists are not read.
+- `docs/devlog/2026-W50.md`: 43 entries stable-sorted by their time (`devlog-order.test.ts` was red on main; lines unchanged, checked with a sorted diff).
+**Checks**: production data, old vs new `fetchVerticalVideos`: identical (177 communities, 179 films, 171 subtitled, 177 with bars); from the Mac 690–812 ms → 518–735 ms per read. typecheck 0 (all packages); web 2331 tests, mobile 1427 green; unreachable scan ok; `pnpm check` red only on the 8 pre-existing `apps/web` lint errors (admin components, `photo-review.tsx`, `bgm/select.test.ts`), none touched.
+**Decisions**: two reads (light, then by id) over a view or RPC — no migration, and the pick rules stay in one place in TS.
+**Open (his call)**: (3) the database itself — Small compute (2 GB) is a monthly spend; or drop `communities.boundary` if `boundary_geom` covers every reader (data change, needs his word). Not done.
+**Next steps**: after the deploy, re-time `/api/mobile/feed` and read the logs for `statement timeout`; confirm `x-vercel-id` ends `::pdx1::`.
+
 ## 2026-12-16 06:50 UTC — phase1049.1: Silverton and Edenwilde Roswell to Need photos; Ellijay and Dawsonville on show
 
 **Owner**: 「挪」 (move the two stopped boards to Need photos).
