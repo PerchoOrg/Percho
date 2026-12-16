@@ -9,6 +9,7 @@ import {
 	shareTargetForCard,
 	shareUrl,
 	sharedCardInPool,
+	unconsumedShare,
 } from "./share-link";
 
 describe("shareUrl", () => {
@@ -247,5 +248,28 @@ describe("putOnTop", () => {
 			"b",
 			"s",
 		]);
+	});
+});
+
+describe("unconsumedShare", () => {
+	it("reads a param the feed has not taken", () => {
+		expect(unconsumedShare("community:dove-lake", null)).toEqual({
+			kind: "community",
+			slug: "dove-lake",
+		});
+	});
+	it("is null for the param already taken, though it is still there", () => {
+		expect(
+			unconsumedShare("community:dove-lake", "community:dove-lake"),
+		).toBeNull();
+	});
+	it("reads a different link that arrives later", () => {
+		expect(unconsumedShare("city:grayson-ga", "community:dove-lake")).toEqual({
+			kind: "city",
+			slug: "grayson-ga",
+		});
+	});
+	it("is null with no param", () => {
+		expect(unconsumedShare(undefined, "community:dove-lake")).toBeNull();
 	});
 });

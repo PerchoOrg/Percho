@@ -132,6 +132,20 @@ export function parseSharedParam(value: unknown): SharedRef | null {
 }
 
 /**
+ * The feed's `shared` param as a ref the feed has not acted on yet — null once
+ * it has been taken (`consumed`). A link that starts the app can leave the
+ * param in place after `router.setParams` cleared it, and the deck kept its
+ * skeleton for good with Dove Lake's card already in front (owner 2026-12-16:
+ * 「打开刚才你给的链接就卡在这个页面」).
+ */
+export function unconsumedShare(
+	value: unknown,
+	consumed: string | null,
+): SharedRef | null {
+	return value === consumed ? null : parseSharedParam(value);
+}
+
+/**
  * The deck card for a shared ref, built from the pool the deck is built from
  * — the same card a swipe would have reached — or null while the pool has
  * not loaded it.
