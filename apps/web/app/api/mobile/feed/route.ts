@@ -557,10 +557,7 @@ export async function GET(request: Request) {
     // The homes each community's own deck holds (phase783). Counted whatever
     // `listings` says: a number is not a listing, and the card's "Homes"
     // button is drawn from it.
-    fetchHomesForSale(
-      communityRowsWithGeo.map((c) => c.id),
-      { videosOnly },
-    ),
+    fetchHomesForSale(communityRowsWithGeo.map((c) => c.id)),
   ]);
   const communitiesWithVideo = communityRowsWithGeo.map((row) => {
     const homes = homesForSale.get(row.id);

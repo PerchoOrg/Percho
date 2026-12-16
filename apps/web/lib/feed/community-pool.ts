@@ -20,7 +20,6 @@
 
 import type { SpotlightBy } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
-import { PLAYABLE_LISTING_VIDEO } from '@/lib/feed/browse-cards';
 import type { TourSegment } from '@/lib/feed/tour-segments';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
@@ -290,34 +289,21 @@ export async function fetchCommunityPoolByIds(ids: string[]): Promise<PoolCommun
 /**
  * Active listings per community, for `homesForSale`. An empty map on error:
  * the cards go out without their "Homes" button rather than not at all.
- *
- * `videosOnly`: only the homes the community's deck will show under the same
- * flag (`fetchBrowseCardsVideosOnly`) — Dove Lake's card said 3 for three
- * homes with no film, and its Homes button opened on "That's all" (owner
- * 2026-12-16: 「如果没有房子就不应该显示」).
  */
-export async function fetchHomesForSale(
-  communityIds: string[],
-  { videosOnly = false }: { videosOnly?: boolean } = {},
-): Promise<Map<string, number>> {
+export async function fetchHomesForSale(communityIds: string[]): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   if (communityIds.length === 0) return out;
   const supabase = createUncachedAnonClient();
   try {
-    const rows = await readAllPages<{ community_id: string | null }>((from, to) => {
-      const active = videosOnly
-        ? supabase
-            .from('listings')
-            .select('community_id, listing_videos!inner(listing_id)')
-            .eq('listing_videos.status', 'ready')
-            .or(PLAYABLE_LISTING_VIDEO, { referencedTable: 'listing_videos' })
-        : supabase.from('listings').select('community_id');
-      return active
+    const rows = await readAllPages<{ community_id: string | null }>((from, to) =>
+      supabase
+        .from('listings')
+        .select('community_id')
         .eq('status', 'active')
         .in('community_id', communityIds)
         .order('id')
-        .range(from, to);
-    });
+        .range(from, to),
+    );
     for (const { community_id: id } of rows) if (id) out.set(id, (out.get(id) ?? 0) + 1);
   } catch (err) {
     console.warn(

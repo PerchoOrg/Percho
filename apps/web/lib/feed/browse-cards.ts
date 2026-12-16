@@ -579,14 +579,6 @@ export async function fetchBrowseCards(
 }
 
 /**
- * A `listing_videos` row that plays, as a PostgREST `or` (with `status` =
- * ready). Square counts too: omitting it hid every square-only listing from
- * /browse entirely (the videosOnly page), not just its player.
- */
-export const PLAYABLE_LISTING_VIDEO =
-  'cf_video_id.not.is.null,cf_video_id_landscape.not.is.null,cf_video_id_square.not.is.null,external_url.not.is.null';
-
-/**
  * Mobile dev variant: return only listings that have at least one
  * playable `listing_videos` row (real `cf_video_id`, landscape variant,
  * or `external_url`). Same card shape as `fetchBrowseCards` so the mobile
@@ -606,7 +598,11 @@ export async function fetchBrowseCardsVideosOnly(
     .from('listing_videos')
     .select('listing_id')
     .eq('status', 'ready')
-    .or(PLAYABLE_LISTING_VIDEO)) as {
+    .or(
+      // Square counts too. Omitting it here hid every square-only listing from
+      // /browse entirely (the videosOnly page), not just its player.
+      'cf_video_id.not.is.null,cf_video_id_landscape.not.is.null,cf_video_id_square.not.is.null,external_url.not.is.null',
+    )) as {
     data: Array<{ listing_id: string }> | null;
   };
 
