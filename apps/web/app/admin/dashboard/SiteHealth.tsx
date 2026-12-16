@@ -101,11 +101,6 @@ export async function SiteHealth() {
             [
               ['Feed build', quarters.map((b) => b.feed_p50), quarters.map((b) => b.feed_p95)],
               ['One database read', quarters.map((b) => b.db_p50), quarters.map((b) => b.db_p95)],
-              [
-                'Whole check, from the database',
-                quarters.map((b) => b.total_p50),
-                quarters.map((b) => b.total_p95),
-              ],
             ] as const
           ).map(([label, mid, high]) => (
             <div key={label} className="contents">
