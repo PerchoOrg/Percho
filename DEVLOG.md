@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 17:06 UTC — phase1051.3: OTA — the first-frame poster on 36, 34 and 33
+
+**Objective**: owner: 「ota」 for phase1051's app half.
+**Actions**: narrow, `git diff b8f94cbb5^ b8f94cbb5 -- apps/mobile packages/shared` (four app files + two tests) on each runtime's newest tag; `update:list` re-read before each publish — nothing foreign between.
+- 36 (store 1.2.0, `18e8bc6a…`) → group `f4b8ead4-ebaa-4857-9992-930dd23e8e71` on `ota/a40df762`
+- 34 (`5e73a027…`) → group `4cf6fde3-d274-45c2-9f0b-be38bcfecb79` on `ota/2965c55f`
+- 33 (1.1.4, `8aeb975e…`) → group `ad7030b7-cb9e-4ad0-8554-414e14a6f13d` on `ota/42724059`
+All three tagged and pushed (`ota/f4b8ead4`, `ota/4cf6fde3`, `ota/ad7030b7`).
+**Checks**: on each tree before publishing: patch applies clean, fingerprint equals the runtime, `tsc` 0, `lib/feed` tests green (516 / 520 / 520). Not seen on a device. The risk is small (a different image URL for an existing poster), but the first card of a signed-out deck is a community card.
+**Undo**: `eas update:republish --group <previous group> --platform ios --non-interactive` from `apps/mobile` with a40df762 / 2965c55f / 42724059.
+**Next bases**: 36 `ota/f4b8ead4`, 34 `ota/4cf6fde3`, 33 `ota/ad7030b7`. Still unreleased app work on main: phase1038's app half, phase1040 subtitles face.
+
 ## 2026-12-16 16:46 UTC — phase1051.2: 88 community covers replaced with their films' own shots
 
 **Objective**: owner, after the sheets at `percho.co/demos/community-covers-2/` (phase1051.1): 「全换好」.
