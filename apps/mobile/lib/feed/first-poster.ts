@@ -13,8 +13,9 @@ export function cardPoster(card: FeedCardV3): string | undefined {
 		case "area":
 			return card.unit.heroUrl || undefined;
 		case "listing":
-		case "community":
 			return card.heroUrl || undefined;
+		case "community":
+			return card.posterUrl || card.heroUrl || undefined;
 		case "tradeoff":
 			return undefined;
 	}

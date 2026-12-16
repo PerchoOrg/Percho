@@ -842,7 +842,7 @@ export function CommunityFace({
 				<CardVideo
 					watchId={card.id}
 					url={card.videoUrl}
-					poster={card.heroUrl}
+					poster={card.posterUrl ?? card.heroUrl}
 					isTop={isTop}
 					suspended={suspended || ended}
 					progress={progress}

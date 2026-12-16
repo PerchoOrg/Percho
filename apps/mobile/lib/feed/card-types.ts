@@ -239,6 +239,12 @@ export interface CommunityCardV3 {
 	county?: string;
 	heroUrl: string;
 	videoUrl?: string;
+	/**
+	 * The film's opening frame, sent with `videoUrl`: what the card shows while
+	 * the film loads. `heroUrl` is the community's cover, kept for thumbnails —
+	 * it is not a frame of the film (owner, 2026-12-16, Chestnut Hill).
+	 */
+	posterUrl?: string;
 	geoUnitId?: string;
 	/**
 	 * The community's own centroid — the point the map endpoint draws its dot

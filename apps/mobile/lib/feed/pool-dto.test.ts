@@ -204,6 +204,19 @@ describe("parseListing", () => {
 });
 
 describe("parseCommunity", () => {
+	it("carries the film's opening frame only with the film", () => {
+		const posterUrl =
+			"https://videodelivery.net/u/thumbnails/thumbnail.jpg?time=0s";
+		expect(
+			parseCommunity({ ...COMMUNITY, videoUrl: "https://v/m.m3u8", posterUrl })
+				?.posterUrl,
+		).toBe(posterUrl);
+		expect(
+			parseCommunity({ ...COMMUNITY, videoUrl: undefined, posterUrl })
+				?.posterUrl,
+		).toBeUndefined();
+	});
+
 	it("carries the Spotlight's agent, and drops one with no email", () => {
 		const spotlightBy = {
 			name: "Qiaoxuan",
