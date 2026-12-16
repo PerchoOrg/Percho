@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 23:20 UTC — phase1054.1: OTA of the phone's timing to 36, 34, 33
+
+**Objective**: owner: 「ota」 on phase1054.
+**Actions**: narrow, phase1054's `apps/mobile` diff only (`4d5b81008`), from an own checkout (`git worktree add --detach /tmp/percho-ota-1054`, `pnpm install --frozen-lockfile --ignore-scripts` per base). `lib/usage/events.ts` did not apply on any base (main carries event types the store trees lack): the rest by `git apply --3way --exclude`, the `TimingEvent` type added by hand. Per runtime: fingerprint equal, tsc 0, lib/usage + lib/share 38 tests, `update:list` re-read before publishing — nothing foreign between.
+- 36 (store 1.2.0, `18e8bc6a…`) on `ota/f4b8ead4` → group `58eec419-7667-4de9-9cba-1b8a1595123a`
+- 34 (TestFlight 1.2.0, `5e73a027…`) on `ota/4cf6fde3` → `50e9eb12-4ea6-4b9b-a067-9c73120f247c`
+- 33 (1.1.4, `8aeb975e…`) on `ota/ad7030b7` → `dd770045-cd61-45e0-bcd4-5e4d526d4467`
+Tagged `ota/<group>` and pushed.
+**Undo**: `eas update:republish --group <previous group> --platform ios --non-interactive` from `apps/mobile` with f4b8ead4 / 4cf6fde3 / ad7030b7.
+**Risks**: unseen on a device — the `fetch` wrap sits under every request the app makes. A phone takes the update on its second cold start.
+**Next steps**: read `phone_timings(24)` once phones have restarted twice; if the Dashboard stays empty or anything misbehaves, republish the previous groups first.
+
 ## 2026-12-16 22:33 UTC — phase1056: the films on show audited against phase1052 / 1055 — 68 planned again, boards on /review
 
 **Objective**: owner: 「你也查查库里其他已经有视频的有多少类似的问题」, then on the read-out 「直接批量 做123」.
