@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 01:15 UTC — phase1045.2: Dove Lake back to Vivian's card; Austin asked by Percho email
+
+**Objective**: Vivian (WeChat, shown by the owner): send it to him through the platform — he is registered — and remind him that with a headshot he gets a video with his photo; she wants his direct reaction. Owner: 「按照vivian建议的 给update 但是不要给logo 问他」.
+**Actions**: phase1045.1 undone — `agent_films` `8bfe0c91` `agent_id` back to Vivian (`6b018021`); `--steps assemble` → assembly `ecb23465` ready (stream `dbd72115…`), end card checked: Vivian's photo, "Vivian", "Keller Williams", "Dove Lake". The owner's Gmail draft (it said his name was on the film) deleted. Percho email to Austin through Resend (same from / reply-to as `requests:notify`, replies reach the owner), Resend id `01a27c30-8e21-750c-9ea4-ae28f25b65c4`: the video is ready + `/watch/c/dove-lake`; as an agent he can have his own version with photo, name and number; add a headshot (Agent tab → the AM circle → Change photo), check his details, reply. Request #6 `notified_at` set first (the notifier's claim), so the launchd job will not write again.
+**Next steps**: if he replies yes and adds a headshot, his own Spotlight of Dove Lake (owner's call how: a copy of Vivian's material under his name, or his own uploads).
+
 ## 2026-12-16 00:45 UTC — phase1045.1: Dove Lake's live Spotlight credited to the agent who asked for it
 
 **Objective**: owner, after publishing Vivian's Dove Lake Spotlight: 「我觉得另外那个agent也要求了 就把头像换成他的」, then 「你他发邮箱更新状态 并且要求他上传头像和别的信息 draft now」.
