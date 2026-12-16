@@ -25,6 +25,7 @@ import { createEventsTransport } from "../lib/events-transport";
 import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
+import { installRequestTiming } from "../lib/usage/timing";
 import { trackUsage } from "../lib/usage/track";
 import { initAuth, useAuthStore } from "../state/auth";
 // Loaded for its subscriptions: a signed-in buyer's taste follows the account.
@@ -80,6 +81,9 @@ export default function RootLayout() {
 
 	// App open / put away, as events (phase586).
 	useEffect(() => startUsageLifecycle(), []);
+
+	// Every call to the API is timed from here on (phase1054).
+	useEffect(() => installRequestTiming(), []);
 
 	// A Spotlight's photos and videos the last launch did not finish sending
 	// (phase653): taken up again once it is known who is signed in.
