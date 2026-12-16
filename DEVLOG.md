@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 20:02 UTC — phase1051.1 (site health): live; an empty table read as a day down
+
+**Actions**: phase1051 (site health, `5d70e78eb` — the number was also taken by the first-frame poster work the same hour) deployed; `/api/health` on production: `{"ok":true,"dbMs":108,"feedMs":887}`. `echo | pnpm db:push` from the reference worktree applied `20261216140000_site_checks.sql`; pg_cron job `site-check` registered.
+**Issues**: with no answered check yet, `site_check_buckets` gave every quarter hour 15 checks due and 0 up — `least` / `greatest` skip the null bounds. Migration `20261216150000_site_check_buckets_empty.sql`: nothing is due before the first answer.
+**Next steps**: owner looks at /admin/dashboard → Site health. An alert email on a failed check is not built (not asked).
+
 ## 2026-12-16 19:58 UTC — phase1051: Site health on the Dashboard — a check every minute from the database, uptime and feed latency
 
 **Objective**: owner, after the compute upgrade to Small (his click; `shared_buffers` 512 MB, `max_connections` 90, feed 0.9–1.2 s once warm): 「好像好一点 需要加一个关于availability和latency的monitoring 加在admin dashboard里」.
