@@ -58,6 +58,15 @@ export function streamPosterUrl(uid: string): string {
   return `${CF_STREAM_BASE}/${uid}/thumbnails/thumbnail.jpg?time=1s`;
 }
 
+/**
+ * The film's opening frame — what a feed card shows while its film loads, so
+ * the picture does not change when the film starts (owner, 2026-12-16, on
+ * Chestnut Hill: the cover showed first, then a different first shot).
+ */
+export function streamFirstFrameUrl(uid: string): string {
+  return `${CF_STREAM_BASE}/${uid}/thumbnails/thumbnail.jpg?time=0s`;
+}
+
 type ListingVideoRow = {
   listing_id: string;
   cf_video_id: string | null;

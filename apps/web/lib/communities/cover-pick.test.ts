@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CoverPhotoTags, pickCoverPhotoId } from './cover-pick';
+import { type CoverPhotoTags, isImportedCover, pickCoverPhotoId } from './cover-pick';
 
 const own = (photo_id: string, label: string) => ({ photo_id, bucket: 'amenities', label });
 
@@ -81,5 +81,13 @@ describe('pickCoverPhotoId', () => {
       }),
     ).toBe('sign');
     expect(pick([], {})).toBeNull();
+  });
+});
+
+describe('isImportedCover', () => {
+  it('is the cover the community came with, not one of its own shots', () => {
+    expect(isImportedCover('nextdoor/chestnut-hill-2.jpg')).toBe(true);
+    expect(isImportedCover('b7ff8a76-9d18-4e61-a82e-504b2d8d1d68/1f2e.jpg')).toBe(false);
+    expect(isImportedCover(null)).toBe(false);
   });
 });

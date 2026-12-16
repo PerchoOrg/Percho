@@ -28,6 +28,22 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 15:45 UTC — phase1051: a filmed community's card waits on its film's first frame; imported covers give way to the film's own shots
+
+**Objective**: owner: 「打开feed 等待的时候好像出现了一张封面照片 不是视频里第一帧 你查查chestnut hill」, then 「都做」 on the two proposals below.
+**Found**:
+- A community card's poster while its film loads was `heroUrl` = `communities.cover_storage_path` (`lib/feed/community-pool.ts`). Cities already wait on their film's frame (phase327); communities never did. Chestnut Hill (Acworth, `chestnut-hill-2`, film `03696f21`, uid `48eb337a…`): cover `nextdoor/chestnut-hill-2.jpg`, a tree-lined street; the film opens on an aerial of the tennis courts and pool.
+- 92 of the 177 communities with a ready film still had their imported `nextdoor/<slug>.jpg` cover: `ensureCover` (phase564) only filled an EMPTY cover, so every film made since phase564 on a community imported with one kept it.
+**Actions**:
+- `lib/feed/vertical-videos.ts`: `streamFirstFrameUrl(uid)` (`thumbnail.jpg?time=0s`; the films have no fade-in). `app/api/mobile/feed/route.ts`: a community with a film gets `posterUrl` from the uid that plays. `heroUrl` stays the cover — Saved, Search, You, recent and "You may also like" thumbnails are unchanged.
+- App: `CommunityCardV3.posterUrl` (`card-types.ts`), parsed only alongside `videoUrl` (`pool-dto.ts`); `cardPoster` (splash gate + prefetch) and `CommunityFace`'s `CardVideo` poster prefer it. Needs an OTA; an older app ignores the field.
+- `lib/communities/cover-pick.ts`: `isImportedCover` (`nextdoor/` prefix). `scripts/admin/community-explore-step.ts`: `ensureCover` and `runExplore` replace an imported cover too; the update is guarded on the old path.
+- Tests: `first-poster.test.ts`, `pool-dto.test.ts`, `cover-pick.test.ts`.
+- Dry run of the 92 (no writes): 88 picks by `pickCoverPhotoId` from each community's latest Percho film, all `amenities` shots (lake / pool / courts / golf / green), none byte-identical. 4 have only an agent's Spotlight and stay as they are (phase564's rule: park-meadows, nottingham-gate, st-ives, laurel-springs-2). Old/new sheets sent to the owner.
+**Checks**: typecheck 0; web 2332, mobile 1429 green; mobile lint clean; unreachable scan ok; web lint's 8 errors are main's (none in touched files).
+**Decisions**: a separate `posterUrl` rather than overwriting `heroUrl` — the cover is also every thumbnail, and phase564 chose covers so thumbnails do not look alike; the film's first frame is usually its entrance.
+**Open**: (1) OTA for the app half — on his 「ota」. (2) The 88 covers are written on his word after he sees the sheets (`pnpm community:cover <slug> --apply` per slug). Weak picks on the sheet: flowers-crossing (ground cover close up), riverwalk-3 (dark woods), willow-point (treetops only).
+
 ## 2026-12-16 14:44 UTC — phase1050.1: `communities.boundary` stays; compute upgrade is the owner's click
 
 **Objective**: owner on phase1050's open item: 「可以升级 你再查查能不能删去这个列」.

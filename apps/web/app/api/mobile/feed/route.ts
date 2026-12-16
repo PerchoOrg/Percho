@@ -70,6 +70,7 @@ import {
 import {
   fetchVerticalVideoListingIds,
   fetchVerticalVideos,
+  streamFirstFrameUrl,
   streamManifestUrl,
 } from '@/lib/feed/vertical-videos';
 import {
@@ -565,6 +566,7 @@ export async function GET(request: Request) {
       return {
         ...c,
         videoUrl: streamManifestUrl(uid),
+        posterUrl: streamFirstFrameUrl(uid),
         ...(segments ? { tourSegments: segments } : {}),
         ...(subtitles ? { subtitles } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),

@@ -120,6 +120,11 @@ export interface PoolCommunityDTO {
    */
   videoUrl?: string;
   /**
+   * The film's opening frame, with `videoUrl`: what the card shows while the
+   * film loads. `heroUrl` stays the community's cover for thumbnails.
+   */
+  posterUrl?: string;
+  /**
    * One entry per PLACE in the attached tour, so the card can draw its progress
    * as one dash per place instead of one continuous bar (owner 2026-08-22).
    * Attached by the route from `tour_assemblies`; absent whenever the video did

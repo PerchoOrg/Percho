@@ -43,6 +43,16 @@ function qualifies(shot: CoverShot, tags: CoverPhotoTags | undefined): tags is C
   return !/entrance|gate|neighbou?rhood|homes/i.test(shot.label ?? '');
 }
 
+/**
+ * A cover imported with the community (`nextdoor/<slug>.jpg`) — a picture
+ * from outside, mostly the same tree-lined street. A filmed community's
+ * cover is replaced by one of its own shots (phase1051; 92 of 177 still had
+ * one, because the step only filled an empty cover).
+ */
+export function isImportedCover(path: string | null | undefined): boolean {
+  return Boolean(path?.startsWith('nextdoor/'));
+}
+
 export function pickCoverPhotoId(
   shots: readonly CoverShot[],
   tagsOf: (photoId: string) => CoverPhotoTags | undefined,

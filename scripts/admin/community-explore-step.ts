@@ -12,7 +12,8 @@
  * What it does, for one community:
  *   1. `community:values`, `:highway`, `:safety` — the three data files
  *   2. `community:profile --apply`
- *   3. a cover from one of the film's own shots when the community has none
+ *   3. a cover from one of the film's own shots when the community has none,
+ *      or only the one it was imported with
  *   4. `exploreIssues` — a blocking issue fails the step
  *
  * The data files are shared JSON, so the batch's parallel tours take turns
@@ -29,6 +30,7 @@ import { type CityLimits, cityToCarry } from '../../apps/web/lib/communities/cit
 import {
   type CoverPhotoTags,
   type CoverShot,
+  isImportedCover,
   pickCoverPhotoId,
 } from '../../apps/web/lib/communities/cover-pick.js';
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
@@ -126,7 +128,8 @@ export async function coverPick(
 
 /**
  * One of the film's own shots becomes the cover when the community has none
- * (the feed skips a coverless row) — which one is `pickCoverPhotoId`'s call.
+ * (the feed skips a coverless row) or only its imported one — which shot is
+ * `pickCoverPhotoId`'s call.
  */
 export async function ensureCover(sb: SupabaseClient, communityId: string): Promise<string> {
   const { data: c } = await sb
@@ -134,7 +137,8 @@ export async function ensureCover(sb: SupabaseClient, communityId: string): Prom
     .select('cover_storage_path')
     .eq('id', communityId)
     .single();
-  if (c?.cover_storage_path) return 'already has one';
+  const old = c?.cover_storage_path ?? null;
+  if (old && !isImportedCover(old)) return 'already has one';
   const { data: runRow } = await sb
     .from('community_tour_runs')
     .select('id')
@@ -146,11 +150,11 @@ export async function ensureCover(sb: SupabaseClient, communityId: string): Prom
   if (!pick) return 'no shots';
   const copied = await coverFromPhoto(sb, communityId, pick);
   if ('error' in copied) return copied.error;
-  await sb
+  const set = sb
     .from('communities')
     .update({ cover_storage_path: copied.path })
-    .eq('id', communityId)
-    .is('cover_storage_path', null);
+    .eq('id', communityId);
+  await (old ? set.eq('cover_storage_path', old) : set.is('cover_storage_path', null));
   return copied.path;
 }
 
@@ -193,7 +197,7 @@ export async function runExplore(sb: SupabaseClient, slug: string): Promise<Expl
     .eq('slug', slug)
     .single();
   if (!c) return { error: 'explore_incomplete', message: `no community "${slug}"` };
-  if (!c.cover_storage_path) {
+  if (!c.cover_storage_path || isImportedCover(c.cover_storage_path as string)) {
     const cover = await ensureCover(sb, c.id as string);
     if (/failed|no shots|no file/.test(cover)) notes.push(`cover: ${cover}`);
     else c.cover_storage_path = cover;
