@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 19:41 UTC — phase1052.2: four Atlanta plat rows renamed and on /review; "Cascades" left out
+
+**Objective**: owner on the five held plat names: 「改」.
+**Actions**: `communities.name` (slug unchanged, guarded on the old name) — `chosewood-townhomes-lots-1-14` "Chosewood Townhomes Lots 1-14" → "Chosewood"; `skylar-at-hills-street-phase` "Skylar at Hills Street Phase" → "Skylar"; `1871-hollywood-rd` "1871 Hollywood Rd" → "1871 Hollywood"; `cascade-parc-phase-b` "Cascade Parc Phase B" → "Cascade Parc" — the `film_targets` names, each row within ~1 km of its target's sales. Then `tour:batch … --board` from ws3 on `fa69359fa` (`/tmp/atlanta/run3.sh`, logs `/tmp/atlanta/b3`), 19:33–19:40 UTC.
+**Results**: four boards v1 in `review`; narration speaks the new names. Chosewood 18 shots (7 own), Skylar 19 (7), Cascade Parc 7 (3), 1871 Hollywood 10 (1 own — opens on schools). Claude ledger → $214.07.
+**Not renamed**: "The Cascades Unit One" — the FMLS target "Cascades" sells around 33.745, -84.503, 2.9 km from this plat; some 40 Cascade-named rows lie in that area (Villages of Cascade 0.6 km, Cascade Cove Townhomes 0.9 km), so which place the target is cannot be read off the row. Left unfilmed.
+**Undo**: set each `name` back to the old value above.
+
 ## 2026-12-16 18:50 UTC — phase1052.1: Atlanta — 39 community boards on /review, 3 stopped without own footage, 5 held for plat names
 
 **Objective**: owner 「规则 Atlanta 我等着review plans」 — Atlanta's phase-1 community targets to boards, with phase1052's rules.
