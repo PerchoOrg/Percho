@@ -566,12 +566,76 @@ const THROUGH_A_NET =
 export const CLOSE_UP_DROP_REASON = 'a close-up of a thing — not the place';
 export const THROUGH_A_NET_DROP_REASON = 'seen through a net or a fence — the place half hidden';
 
+/**
+ * A school's photo that names another school (phase1052). The 2026-12-14
+ * board triage found twelve: Wikimedia's photo of Cambridge High played as
+ * Milton High, River Ridge's as Woodstock High (four boards), Lassiter's as
+ * Marietta High, Milton High's as Northwestern Middle, and the Goddard-Roswell
+ * stadium in New Mexico as Roswell High (three boards). The tagger read the
+ * name off the building each time. A school is named when "High / Middle /
+ * Elementary School" follows a capitalised name. It is this place when the
+ * level is the same and one name holds the other ("Florine Dial Johnston
+ * Elementary" is Johnston Elementary); a hyphenated name is one word, so
+ * Goddard-Roswell is not Roswell. The photo is another school's when it names
+ * one and none of those it names is this place. Initials are left out
+ * ("M.A. Teasley"). PURE.
+ */
+const SCHOOL_NAMED = /((?:[A-Z][\w'’.-]*\s+){1,4})([Hh]igh|[Mm]iddle|[Ee]lementary)\s+[Ss]chool\b/g;
+const schoolNameWords = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .split(/[^a-z0-9-]+/)
+    .filter((w) => w.length > 1 && !['the', 'of', 'at', 'and'].includes(w));
+/** "Dawson County Junior High" is the county's middle school. */
+const schoolOf = (name: string, level: string) => {
+  const words = schoolNameWords(name);
+  const junior = level.toLowerCase() === 'high' && words.at(-1) === 'junior';
+  return {
+    words: junior ? words.slice(0, -1) : words,
+    level: junior ? 'middle' : level.toLowerCase(),
+  };
+};
+export function namesAnotherSchool(description: string | undefined, placeName: string): boolean {
+  const ownMatch = placeName.match(/^(.*?)\b(high|middle|elementary) school\b/i);
+  if (!ownMatch) return false;
+  const own = schoolOf(ownMatch[1] ?? '', ownMatch[2] ?? '');
+  // "Mc Connell" and "McConnell" are one name.
+  const holds = (a: string[], b: string[]) =>
+    a.every((w) => b.includes(w)) || a.join('') === b.join('');
+  let named = false;
+  for (const m of (description ?? '').matchAll(SCHOOL_NAMED)) {
+    const named_ = schoolOf(m[1] ?? '', m[2] ?? '');
+    const words = named_.words;
+    if (words.length === 0) continue;
+    const same = named_.level === own.level && (holds(words, own.words) || holds(own.words, words));
+    if (same) return false;
+    named = true;
+  }
+  return named;
+}
+export const OTHER_SCHOOL_DROP_REASON = 'names another school — not the one its label says';
+
+/**
+ * A dog park's photo of a playground (phase1052): Pitner Road Dog Park's and
+ * Newtown Dream Dog Park's Google photos are the park's playground, and three
+ * boards played one under "Dog Park" while the narration spoke of dogs. PURE.
+ */
+const PLAY_ONLY = /\b(playground|play structure|play area|swings?|spring-riders?)\b/i;
+export function playgroundAsDogPark(description: string | undefined, placeName: string): boolean {
+  const d = description ?? '';
+  return /\bdog park\b/i.test(placeName) && PLAY_ONLY.test(d) && !/\bdogs?\b/i.test(d);
+}
+export const NOT_THE_DOG_PARK_DROP_REASON = 'a playground — not the dog park its label says';
+
 /** Why a photo of a place AROUND the community does not show it, or null. PURE. */
-export function aroundNotThePlace(description: string | undefined): string | null {
+export function aroundNotThePlace(description: string | undefined, placeName = ''): string | null {
   const d = (description ?? '').trim();
   if (isSignOfPlace(d)) return SIGN_DROP_REASON;
   if (CLOSE_UP_START.test(d)) return CLOSE_UP_DROP_REASON;
   if (THROUGH_A_NET.test(d)) return THROUGH_A_NET_DROP_REASON;
+  if (namesAnotherSchool(d, placeName)) return OTHER_SCHOOL_DROP_REASON;
+  if (playgroundAsDogPark(d, placeName)) return NOT_THE_DOG_PARK_DROP_REASON;
   return null;
 }
 
@@ -587,6 +651,8 @@ export function wordsLeftOn(meta: unknown): boolean {
   return typeof removed?.skipped === 'string' && removed.skipped.length > 0;
 }
 export const WORDS_LEFT_DROP_REASON = 'words on the photo too large to take out';
+/** Found by `hasStampMark` (`lib/poi/stamp-mark.ts`) in `runPlan`, phase1052. */
+export const STAMP_DROP_REASON = "a stock photo's mark stamped in the corner";
 
 export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
@@ -849,6 +915,8 @@ export async function computeFinalShots(
   liveOpener?: LiveOpener,
   /** Photos a previous pass found people up close in (`showsPeople`). */
   crowded: ReadonlySet<string> = new Set(),
+  /** Photos a previous pass found a stock-photo mark on (`hasStampMark`). */
+  stamped: ReadonlySet<string> = new Set(),
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
   const { data: photosRaw } = (await sb
     .from('poi_photos')
@@ -996,6 +1064,10 @@ export async function computeFinalShots(
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: PEOPLE_DROP_REASON });
       continue;
     }
+    if (stamped.has(p.id)) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: STAMP_DROP_REASON });
+      continue;
+    }
     if (!(p.reviewed_by && p.status === 'approved') && wordsLeftOn(p.enhanced_meta)) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: WORDS_LEFT_DROP_REASON });
       continue;
@@ -1058,7 +1130,7 @@ export async function computeFinalShots(
       // (phase366.12). Ranked together, the best of them win.
       key = `amenities${GROUP_SEP}${amenity}`;
     } else if (!(p.reviewed_by && p.status === 'approved') && p.source !== 'agent_upload') {
-      const reason = aroundNotThePlace(tags.description);
+      const reason = aroundNotThePlace(tags.description, poiName.get(p.poi_id) ?? '');
       if (reason) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason });
         continue;

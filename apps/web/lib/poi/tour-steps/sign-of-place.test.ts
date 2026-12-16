@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   CLOSE_UP_DROP_REASON,
+  NOT_THE_DOG_PARK_DROP_REASON,
+  OTHER_SCHOOL_DROP_REASON,
   SIGN_DROP_REASON,
   THROUGH_A_NET_DROP_REASON,
   aroundNotThePlace,
   isNotOwnPlace,
   isSignOfPlace,
+  namesAnotherSchool,
   wordsLeftOn,
 } from './shots';
 
@@ -94,5 +97,84 @@ describe('wordsLeftOn (phase1031)', () => {
     );
     expect(wordsLeftOn({ width: 3200 })).toBe(false);
     expect(wordsLeftOn(null)).toBe(false);
+  });
+});
+
+describe('aroundNotThePlace — another school, a playground as the dog park (phase1052)', () => {
+  it("drops the triage's school photos of another school", () => {
+    const cases: Array<[string, string]> = [
+      [
+        'Milton High School',
+        'Exterior facade of Cambridge High School featuring red brick construction.',
+      ],
+      [
+        'Woodstock High School',
+        'Exterior view of the River Ridge High School entrance and parking area.',
+      ],
+      [
+        'Marietta High School',
+        'Exterior view of the Lassiter High School entrance and theater building.',
+      ],
+      [
+        'Northwestern Middle School',
+        'Exterior view of Milton High School, showing the neoclassical main building.',
+      ],
+      [
+        'Roswell High School',
+        'Aerial view of the Goddard-Roswell high school football stadium, known as the Wool Bowl.',
+      ],
+    ];
+    for (const [place, description] of cases)
+      expect(aroundNotThePlace(description, place)).toBe(OTHER_SCHOOL_DROP_REASON);
+  });
+
+  it('keeps the school under another form of its own name', () => {
+    expect(
+      namesAnotherSchool(
+        'Exterior view of the entrance to Florine Dial Johnston Elementary School',
+        'Johnston Elementary School',
+      ),
+    ).toBe(false);
+    expect(
+      namesAnotherSchool('Long hallway inside McConnell Middle School', 'Mc Connell Middle School'),
+    ).toBe(false);
+    expect(
+      namesAnotherSchool(
+        "Signage for Poole's Mill Elementary School",
+        'Pooles Mill Elementary School',
+      ),
+    ).toBe(false);
+    expect(
+      namesAnotherSchool(
+        'Front entrance of Dawson County Middle School',
+        'Dawson County Junior High School',
+      ),
+    ).toBe(false);
+    expect(
+      namesAnotherSchool(
+        'The outdoor marquee at M.A. Teasley Middle School',
+        'Teasley Middle School',
+      ),
+    ).toBe(false);
+    expect(namesAnotherSchool('Aerial view of a school campus', 'Milton High School')).toBe(false);
+  });
+
+  it('tells a high school from the middle school of the same name', () => {
+    expect(namesAnotherSchool('Front of Mill Creek Middle School', 'Mill Creek High School')).toBe(
+      true,
+    );
+  });
+
+  it("drops a dog park's playground", () => {
+    expect(
+      aroundNotThePlace(
+        'A green and tan playground structure situated behind a wooden fence with trees.',
+        'Pitner Road Dog Park',
+      ),
+    ).toBe(NOT_THE_DOG_PARK_DROP_REASON);
+    expect(
+      aroundNotThePlace('Two dogs playing on the agility equipment', 'Pitner Road Dog Park'),
+    ).toBeNull();
+    expect(aroundNotThePlace('A colorful playground structure', 'Wills Park')).toBeNull();
   });
 });

@@ -263,6 +263,8 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   const lead = story?.lead ?? [];
 
   const liveOpener = await liveOpenerOf(sb, run);
+  // Google photos found to carry a stock photo's mark (`hasStampMark`).
+  const stamped = new Set<string>();
   const compute = (ids: string[]) =>
     computeFinalShots(
       sb,
@@ -272,6 +274,7 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
       lead,
       liveOpener,
       crowded,
+      stamped,
     );
   let cutPoiIds = cut();
   let computed = await compute(cutPoiIds);
@@ -296,13 +299,17 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // bring its own crowd — Ameris Bank Amphitheatre has a crowd in most of its
   // photos, and three passes ended on one of them in Harlow's plan. Until
   // none is found, eight passes at most.
+  //
+  // A Google photo in the cut is also looked at for a stock photo's mark
+  // (phase1052) — only once it is in the cut, as the Curator's tags are, since
+  // it means reading the file.
   for (let pass = 0; pass < 8; pass++) {
     const ids = (computed.shots as Array<{ photo_id?: string }>)
       .map((sh) => sh.photo_id)
       .filter((id): id is string => Boolean(id));
     const { data: tagged } = (await sb
       .from('poi_photos')
-      .select('id, source, status, reviewed_by, ai_tags, curator_tags')
+      .select('id, source, status, reviewed_by, ai_tags, curator_tags, storage_path')
       .in('id', ids)) as {
       data: Array<{
         id: string;
@@ -311,17 +318,22 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
         reviewed_by: string | null;
         ai_tags: { description?: string; tags?: string[] } | null;
         curator_tags: unknown;
+        storage_path: string | null;
       }> | null;
     };
-    const found = (tagged ?? []).filter(
-      (p) =>
-        !crowded.has(p.id) &&
-        !(p.reviewed_by && p.status === 'approved') &&
-        p.source !== 'agent_upload' &&
-        showsPeople(p.curator_tags, p.ai_tags ?? {}),
+    const open = (tagged ?? []).filter(
+      (p) => !(p.reviewed_by && p.status === 'approved') && p.source !== 'agent_upload',
     );
-    if (found.length === 0) break;
+    const found = open.filter(
+      (p) => !crowded.has(p.id) && showsPeople(p.curator_tags, p.ai_tags ?? {}),
+    );
+    const marked = await stampedOf(
+      sb,
+      open.filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
+    );
+    if (found.length === 0 && marked.length === 0) break;
     for (const p of found) crowded.add(p.id);
+    for (const id of marked) stamped.add(id);
     cutPoiIds = cut();
     computed = await compute(cutPoiIds);
   }
@@ -834,6 +846,31 @@ async function writeNarration(
     return { ...previous, error: fresh.error, stale: true } as typeof fresh & { stale: true };
   }
   return fresh;
+}
+
+/** A photo's file read once a process: a batch plans dozens of films over shared schools. */
+const stampVerdicts = new Map<string, boolean>();
+
+/** Of these photos, the ids carrying a stock photo's mark (`hasStampMark`). */
+async function stampedOf(
+  sb: TourDb,
+  photos: Array<{ id: string; storage_path: string | null }>,
+): Promise<string[]> {
+  const { hasStampMark } = await import('../stamp-mark');
+  const verdicts = await Promise.all(
+    photos.map(async (p) => {
+      const known = stampVerdicts.get(p.id);
+      if (known !== undefined) return known;
+      if (!p.storage_path) return false;
+      const { data: blob } = await sb.storage.from('listing-photos').download(p.storage_path);
+      // An unread file is left in: the render reads it again and fails loudly.
+      if (!blob) return false;
+      const marked = await hasStampMark(new Uint8Array(await blob.arrayBuffer()));
+      stampVerdicts.set(p.id, marked);
+      return marked;
+    }),
+  );
+  return photos.filter((_, i) => verdicts[i]).map((p) => p.id);
 }
 
 // ─── step: tag ──────────────────────────────────────────────────────────────

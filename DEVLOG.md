@@ -28,6 +28,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 17:25 UTC — phase1052: plan rules from the 12-14 triage — a stock photo's corner mark, another school's photo, a dog park's playground
+
+**Objective**: owner, on my coverage read-out (Atlanta 0 community films, 47 targets ready; recurring board findings not yet rules): 「规则 Atlanta 我等着review plans」 — write the rules first, then run Atlanta to boards.
+**Data**: the 75 community boards of the 12-14 triage (`/tmp/review-triage/`, 1,271 shots, 139 rule findings), joined to `poi_photos` through `film_boards.photo_ids`; each candidate rule measured on that set and on the whole table before writing it.
+**Actions**:
+- `lib/poi/stamp-mark.ts` (+ `stamp-mark-template.json`, test): 22 of the 24 "words/logo over the picture" findings were one small six-blade mark in the lower-right corner of Google photos — commercial real-estate aerials posted under several contributor names (Saki Yamotoshi, Kenshima Hishito, Xaiver Houston; an apartment account, The National, too). The Curator's `has_overlay_text` was false on all of them. The mark is found in the pixels: the corner's fine detail matched against the mark's average (23 marked photos), a few sizes and offsets. 130 photos of those contributors + 250 others: 97 marked found (the 33 missed are the contributors' own unmarked photos, checked by eye on corner sheets), 0 of the 250, max 0.24 against a 0.30 threshold; ~0.1–0.3 s a photo.
+- `runPlan` (`plan.ts`): the people-up-close loop also reads each Google photo in the cut once (`stampedOf`, cached per process) and plans again without the marked ones; `computeFinalShots` drops them with `STAMP_DROP_REASON`. The owner's own approvals and agent uploads are not checked, as for people.
+- `shots.ts` `aroundNotThePlace(description, placeName)`: `namesAnotherSchool` — a school's photo that names another school (same level, one name holding the other, hyphenated names one word, "Junior High" = middle). On the triage: 12 of 12 such findings (Cambridge as Milton High ×2, River Ridge as Woodstock High ×4, Lassiter as Marietta High, Milton High as Northwestern Middle ×2, the Goddard-Roswell Wool Bowl as Roswell High ×3), no other shot. On all 1,382 photos of the 405 school places: 18 dropped, each read — another school, or an event banner / award graphic naming one. `playgroundAsDogPark` — 3 of 3 (Pitner Road ×2, Newtown Dream).
+- Tests: `stamp-mark.test.ts` (synthetic marked / unmarked / unreadable), `sign-of-place.test.ts` (+4: the triage's schools, the same school under other spellings, High vs Middle of one name, the dog park).
+**Decisions — not written, and why**:
+- "Sign as the opener" (26 findings): his own word is the other way — 「dove lake第二张是大门应该放到第一个」 (phase1045) and the gate-name video opens the film (phase655).
+- "More than one homes shot": the "Neighborhood" shot is already capped at one; the extra ones the triage counted are lake / golf / pool aerials with many roofs, and the tagger's words cannot tell those from the amenity shots he keeps (96 of 441 own shots are `multiple_homes`).
+- "A photo already on a neighbouring film" (Dove Lake / Canterbury): withdrawn by him once (2026-11-21, 「互相独立」, phase366.1).
+- Covered pools: he passed them (phase1043 calibration).
+**Checks**: web typecheck 0; `lib/poi` 676 tests; `pnpm test` web 2339 / mobile 1429 green; unreachable ok. `pnpm check` stops on `apps/web` lint — 9 errors, all in files not touched here (`nearby-panel/photo-review.tsx`, `admin/leads/leads-live.tsx`, `admin/_components/*`, `lib/bgm/select.test.ts`).
+**Risk**: the mark test is one mark; another stock agency's mark is not looked for. A plan now downloads the Google photos of its cut once (≈20 files).
+
 ## 2026-12-16 17:06 UTC — phase1051.3: OTA — the first-frame poster on 36, 34 and 33
 
 **Objective**: owner: 「ota」 for phase1051's app half.
