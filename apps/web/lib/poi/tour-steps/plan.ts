@@ -19,10 +19,14 @@ import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
 import {
   COMMERCIAL_BUCKETS,
+  SURROUNDING_POI_BUDGET,
   commercialAllowance,
+  fillSurroundings,
   oneStorePerChain,
   preferNearPois,
   surroundingCut,
+  surroundingShotBudget,
+  trimSurroundingShots,
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
@@ -239,6 +243,10 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     for (const r of refused ?? []) crowded.add(r.poi_photo_id);
   }
   let shopAllowance = Number.POSITIVE_INFINITY;
+  // Places in a cut that gave it no shot, and the places a cut may hold — see
+  // `fillSurroundings`.
+  const barren = new Set<string>();
+  let placeBudget = SURROUNDING_POI_BUDGET;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
   // written that column, so this ranking was comparing nulls and the winner
@@ -252,8 +260,10 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
       scoreOf: (id) => scoreByPoiId.get(id) ?? 0,
       incumbents: lastCut,
       shown: (id) =>
+        !barren.has(id) &&
         linkedPhotos.some((p) => p.poi_id === id && p.status !== 'rejected' && !crowded.has(p.id)),
       shopAllowance,
+      budget: placeBudget,
     }),
   ];
 
@@ -279,7 +289,7 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   let cutPoiIds = cut();
   let computed = await compute(cutPoiIds);
   // Shops are a garnish, never the filler — see `commercialAllowance`. Known
-  // only once the cut is: the allowance follows the community's own shots.
+  // only once the cut is: the allowance follows the film's other shots.
   {
     const cutShots = computed.shots as Array<{ bucket?: string | null }>;
     const count = (test: (b: string) => boolean) =>
@@ -303,7 +313,11 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // A Google photo in the cut is also looked at for a stock photo's mark
   // (phase1052) — only once it is in the cut, as the Curator's tags are, since
   // it means reading the file.
-  for (let pass = 0; pass < 8; pass++) {
+  //
+  // And a cut short of its surroundings is filled (phase1055,
+  // `fillSurroundings`): a place that gave no shot hands its slot on, and the
+  // cut takes more places while there are any.
+  for (let pass = 0; pass < 14; pass++) {
     const ids = (computed.shots as Array<{ photo_id?: string }>)
       .map((sh) => sh.photo_id)
       .filter((id): id is string => Boolean(id));
@@ -331,11 +345,34 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
       sb,
       open.filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
     );
-    if (found.length === 0 && marked.length === 0) break;
     for (const p of found) crowded.add(p.id);
     for (const id of marked) stamped.add(id);
+    if (found.length === 0 && marked.length === 0) {
+      const cutShots = computed.shots as Array<{ poi_id?: string | null; bucket?: string | null }>;
+      const fill = fillSurroundings({ shots: cutShots, cutPoiIds, bucketOf, placeBudget });
+      if (!fill) break;
+      for (const id of fill.barren) barren.add(id);
+      placeBudget = fill.placeBudget;
+      // Shops may fill what parks and schools leave (`commercialAllowance`).
+      if (Number.isFinite(shopAllowance)) {
+        const shops = (sh: { bucket?: string | null }) => COMMERCIAL_BUCKETS.has(sh.bucket ?? '');
+        const around = cutShots.filter((sh) => sh.bucket !== 'amenities');
+        shopAllowance = commercialAllowance({
+          ownShots: cutShots.length - around.length,
+          otherShots: around.filter((sh) => !shops(sh)).length,
+        });
+      }
+      const next = cut();
+      if (fill.barren.length === 0 && next.join() === cutPoiIds.join()) break;
+    }
     cutPoiIds = cut();
     computed = await compute(cutPoiIds);
+  }
+  // The surroundings in balance with the community (`surroundingShotBudget`).
+  {
+    const all = computed.shots as Array<{ poi_id?: string | null; bucket?: string | null }>;
+    const own = all.filter((sh) => sh.bucket === 'amenities').length;
+    computed = { ...computed, shots: trimSurroundingShots(all, surroundingShotBudget(own)) };
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.

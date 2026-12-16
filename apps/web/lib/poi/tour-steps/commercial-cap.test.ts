@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   capCommercialPois,
   commercialAllowance,
+  fillSurroundings,
   oneStorePerChain,
   selectSurroundingPois,
   surroundingCut,
+  surroundingShotBudget,
+  trimSurroundingShots,
 } from './photos';
 
 /** Avensong's surrounding places on 2026-12-04, with their distance in miles. */
@@ -27,17 +30,95 @@ const AVENSONG: Record<string, [string, number]> = {
 const bucketOf = (id: string) => AVENSONG[id]?.[0] ?? 'other';
 const distanceOf = (id: string) => (AVENSONG[id] ? AVENSONG[id][1] * 1609 : null);
 
-describe('commercialAllowance', () => {
-  it('follows the community: never more shops than its own shots', () => {
-    expect(commercialAllowance({ ownShots: 5, otherShots: 20 })).toBe(5);
-    expect(commercialAllowance({ ownShots: 13, otherShots: 30 })).toBe(13);
-    expect(commercialAllowance({ ownShots: 3, otherShots: 12 })).toBe(3);
+describe('commercialAllowance (phase1055)', () => {
+  it('keeps shops to a third of the act outside the community', () => {
+    expect(commercialAllowance({ ownShots: 5, otherShots: 20 })).toBe(10);
+    expect(commercialAllowance({ ownShots: 13, otherShots: 18 })).toBe(9);
   });
 
-  it('keeps shops to a third of the act outside the community', () => {
-    // Avensong: 5 own; schools and parks 8 shots.
+  it('lets shops bring the surroundings to their budget when parks and schools are few', () => {
+    // Avensong: 5 own; schools and parks 8 shots — 2 fill the ten, half of 8 is 4.
     expect(commercialAllowance({ ownShots: 5, otherShots: 8 })).toBe(4);
-    expect(commercialAllowance({ ownShots: 13, otherShots: 18 })).toBe(9);
+    expect(commercialAllowance({ ownShots: 8, otherShots: 3 })).toBe(7);
+  });
+
+  it("fills a film short of its own shots: River's Station, Cascade Parc", () => {
+    // One own shot and six of parks and schools held the film to six shots.
+    expect(commercialAllowance({ ownShots: 1, otherShots: 6 })).toBe(8);
+    expect(commercialAllowance({ ownShots: 3, otherShots: 3 })).toBe(9);
+  });
+});
+
+describe('surroundingShotBudget / trimSurroundingShots (phase1055)', () => {
+  const shot = (poi_id: string, bucket: string) => ({ poi_id, bucket });
+
+  it('gives ten shots to the surroundings, more when the community has few of its own', () => {
+    expect(surroundingShotBudget(8)).toBe(10);
+    expect(surroundingShotBudget(5)).toBe(10);
+    expect(surroundingShotBudget(4)).toBe(11);
+    expect(surroundingShotBudget(1)).toBe(14);
+  });
+
+  it("takes a place's extra shots first, a school's last, then a shop", () => {
+    const film = [
+      shot('own', 'amenities'),
+      shot('high', 'schools'),
+      shot('high', 'schools'),
+      shot('park', 'outdoor'),
+      shot('park', 'outdoor'),
+      shot('publix', 'daily_errands'),
+      shot('library', 'civic'),
+    ];
+    const ids = (max: number) => trimSurroundingShots(film, max).map((s) => s.poi_id);
+    expect(ids(6)).toEqual(['own', 'high', 'high', 'park', 'park', 'publix', 'library']);
+    expect(ids(5)).toEqual(['own', 'high', 'high', 'park', 'publix', 'library']);
+    expect(ids(4)).toEqual(['own', 'high', 'park', 'publix', 'library']);
+    expect(ids(3)).toEqual(['own', 'high', 'park', 'library']);
+    expect(ids(2)).toEqual(['own', 'high', 'park']);
+    expect(ids(1)).toEqual(['own', 'high']);
+  });
+
+  it('numbers the shots again', () => {
+    const film = [
+      { poi_id: 'own', bucket: 'amenities', sort_order: 0 },
+      { poi_id: 'a', bucket: 'outdoor', sort_order: 1 },
+      { poi_id: 'a', bucket: 'outdoor', sort_order: 2 },
+      { poi_id: 'b', bucket: 'civic', sort_order: 3 },
+    ];
+    expect(trimSurroundingShots(film, 2).map((s) => s.sort_order)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('fillSurroundings (phase1055)', () => {
+  const kinds: Record<string, string> = {
+    own: 'amenities',
+    park: 'outdoor',
+    high: 'schools',
+    kroger: 'daily_errands',
+    aldi: 'daily_errands',
+  };
+  const bucketOf = (id: string) => kinds[id] ?? 'other';
+  const shot = (poi_id: string) => ({ poi_id, bucket: bucketOf(poi_id) });
+
+  it('hands on the slot of a place that gave no shot, and asks for the places it is short of', () => {
+    // River's Station: one own shot, so fourteen of its surroundings; three so far.
+    const fill = fillSurroundings({
+      shots: [shot('own'), shot('park'), shot('high'), shot('aldi')],
+      cutPoiIds: ['own', 'park', 'high', 'kroger', 'aldi'],
+      bucketOf,
+      placeBudget: 9,
+    });
+    expect(fill).toEqual({ barren: ['kroger'], placeBudget: 14 });
+  });
+
+  it('leaves a cut that has its surroundings', () => {
+    const shots = [
+      ...Array.from({ length: 6 }, () => shot('own')),
+      ...Array.from({ length: 10 }, () => shot('park')),
+    ];
+    expect(
+      fillSurroundings({ shots, cutPoiIds: ['own', 'park', 'kroger'], bucketOf, placeBudget: 9 }),
+    ).toBeNull();
   });
 });
 

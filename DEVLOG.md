@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 21:50 UTC — phase1055: the surroundings in balance with the community — ten shots beside a community that carries its film, a thin one filled to fifteen
+
+**Objective**: owner, on Atlanta's boards of 6–10 shots: 「周边不能多于社区这个说法不妥 逻辑是 尽量多找社区 如果足量多于5个 周边不要太多10好几个 显得不平衡 … 如果社区本身实在没有 周边再少于社区那就没有信息量了 比头重脚轻更严重」.
+**Found**: the short boards are 10–24 km from downtown (South Fulton, Clayton), not in town (0–8 km: 10 boards, 12–22 shots). Research found ~25 places each; the plan cut them: shops were held to the community's own shot count (phase660 — River's Station, 1 own shot → 1 shop → 6 shots), and the budget counts PLACES (9) while a place often gives one shot or none (Kroger: all interiors; Riverdale Regional Park: all crowds).
+**Actions** (`lib/poi/tour-steps/photos.ts`, `plan.ts`):
+- `surroundingShotBudget(own)` = max(10, 15 − own): ten shots of surroundings from five own shots up; fewer own shots, the film is filled to fifteen.
+- `commercialAllowance`: the own-shots bound is gone — half the other shots, or what brings the surroundings to their budget.
+- `fillSurroundings` in the plan's re-cut loop: a place in the cut that gave no shot is left out and its slot handed on; a cut short of its budget takes that many more places (the 9-place budget grows) until none is left.
+- `trimSurroundingShots`: surroundings over the budget lose a place's extra shots first (a school's last), then shops from the end.
+- Tests: `commercial-cap.test.ts` (allowance rewritten; budget, trim, fill).
+**Checks**: typecheck 0; web 2352 / mobile 1432 tests; unreachable ok; the three files lint clean (repo lint still red on others' files). River's Station re-planned (`--steps plan`): 6 → 12 shots, ~49 s, every near place with a usable photo in.
+**Decisions**: the numbers (5 / 10 / 15) are my reading of his words. Films with ≥5 own shots get SHORTER surroundings than before (Northcrest had 15). `trim-film-shops.ts` reads the same allowance.
+**Next steps**: re-plan the boards still in review; his look.
+
 ## 2026-12-16 21:41 UTC — phase1054: the phone times what a person waits for — every request, app open to first card, card to film moving
 
 **Objective**: owner on phase1053's server-side timings: 「要检测端到端 用户体验的延迟」.

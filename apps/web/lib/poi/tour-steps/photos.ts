@@ -141,16 +141,36 @@ export const COMMERCIAL_BUCKETS = new Set([
   'other',
 ]);
 
+/** From this many shots of its own, a community carries its film. */
+export const OWN_ENOUGH_SHOTS = 5;
+/** The shots a film with enough of its own gives to the places around it. */
+export const SURROUNDING_MAX_SHOTS = 10;
+/** The shots a film short of its own is filled to. */
+export const THIN_FILM_SHOTS = 15;
+
 /**
- * How many commercial shots a film may carry (phase660). PURE.
+ * The shots a film gives to the places around the community (phase1055). PURE.
+ *
+ * Owner 2026-12-16, on Atlanta's boards of six to ten shots: 「周边不能多于社区
+ * 这个说法不妥 … 如果足量多于5个 周边不要太多10好几个 显得不平衡 … 如果社区本身
+ * 实在没有 周边再少于社区那就没有信息量了 比头重脚轻更严重」. A community with
+ * five shots of its own or more gets ten of its surroundings; one with fewer
+ * is filled to fifteen shots in all — River's Station's one own shot no longer
+ * holds its film to six.
+ */
+export function surroundingShotBudget(ownShots: number): number {
+  return Math.max(SURROUNDING_MAX_SHOTS, THIN_FILM_SHOTS - ownShots);
+}
+
+/**
+ * How many commercial shots a film may carry (phase660, phase1055). PURE.
  *
  * No fixed number — owner 2026-12-04: 「不要写死 有的可以多 有的可以少 要有变化
- * 但是不要头轻脚重」. Two bounds, whichever is smaller:
- *  - the community's own shots: the film's head is the community, and its
- *    shops never outnumber it (Avensong's 5 own shots allow 5, Aberdeen's 13
- *    allow 13);
- *  - half the act's other shots — schools, parks, the lake — so shops stay at
- *    most a third of what the film shows outside the community.
+ * 但是不要头轻脚重」. Half the act's other shots — schools, parks, the lake —
+ * so shops stay at most a third of what the film shows outside the community;
+ * or, when those are few, what brings the surroundings to their budget
+ * (`surroundingShotBudget`). Until phase1055 the community's own shots were a
+ * bound too, which left a community with little footage a film of nothing.
  */
 export function commercialAllowance({
   ownShots,
@@ -159,7 +179,79 @@ export function commercialAllowance({
   ownShots: number;
   otherShots: number;
 }): number {
-  return Math.max(0, Math.min(ownShots, Math.floor(otherShots / 2)));
+  return Math.max(0, Math.floor(otherShots / 2), surroundingShotBudget(ownShots) - otherShots);
+}
+
+/**
+ * The surroundings cut to their budget (phase1055). PURE.
+ *
+ * A place's extra shots go first — from the place with the most, a school
+ * last among equals, the later place first — then whole places: a shop, then
+ * any place that is not a school, from the end of the film.
+ */
+export function trimSurroundingShots<
+  T extends { poi_id?: string | null; bucket?: string | null; sort_order?: number },
+>(shots: readonly T[], max: number): T[] {
+  const out = [...shots];
+  const around = () => out.filter((s) => s.bucket !== 'amenities');
+  while (around().length > max) {
+    const count = new Map<string, number>();
+    for (const s of around()) count.set(s.poi_id ?? '', (count.get(s.poi_id ?? '') ?? 0) + 1);
+    const lastIndex = (test: (s: T) => boolean) => {
+      for (let i = out.length - 1; i >= 0; i--) {
+        const s = out[i];
+        if (s && s.bucket !== 'amenities' && test(s)) return i;
+      }
+      return -1;
+    };
+    const most = Math.max(...count.values());
+    const ofMost = (s: T) => count.get(s.poi_id ?? '') === most;
+    let at = -1;
+    if (most > 1) {
+      at = lastIndex((s) => ofMost(s) && s.bucket !== 'schools');
+      if (at < 0) at = lastIndex(ofMost);
+    } else {
+      at = lastIndex((s) => COMMERCIAL_BUCKETS.has(s.bucket ?? ''));
+      if (at < 0) at = lastIndex((s) => s.bucket !== 'schools');
+      if (at < 0) at = lastIndex(() => true);
+    }
+    out.splice(at, 1);
+  }
+  return out.length === shots.length
+    ? out
+    : out.map((s, i) => (s.sort_order === undefined ? s : { ...s, sort_order: i }));
+}
+
+/**
+ * What a cut short of its surroundings asks for next (phase1055). PURE.
+ *
+ * The budget counts places, and a place does not always give a shot: River's
+ * Station's nine were chosen, Kroger's photos were all interiors and Riverdale
+ * Regional Park's all crowds, the rest gave one shot each — eight shots, with
+ * five more places a few miles off never looked at. A place in the cut with no
+ * shot is `barren` and hands its slot on; and the cut takes as many more
+ * places as it is shots short. Null when the surroundings have their shots or
+ * there is nothing to change.
+ */
+export function fillSurroundings({
+  shots,
+  cutPoiIds,
+  bucketOf,
+  placeBudget,
+}: {
+  shots: ReadonlyArray<{ poi_id?: string | null; bucket?: string | null }>;
+  cutPoiIds: readonly string[];
+  bucketOf: (id: string) => string;
+  placeBudget: number;
+}): { barren: string[]; placeBudget: number } | null {
+  const around = shots.filter((s) => s.bucket !== 'amenities');
+  const short = surroundingShotBudget(shots.length - around.length) - around.length;
+  if (short <= 0) return null;
+  const withShots = new Set(around.map((s) => s.poi_id ?? ''));
+  const barren = cutPoiIds.filter((id) => bucketOf(id) !== 'amenities' && !withShots.has(id));
+  const want = withShots.size + short;
+  if (barren.length === 0 && want <= placeBudget) return null;
+  return { barren, placeBudget: Math.max(placeBudget, want) };
 }
 
 /**
