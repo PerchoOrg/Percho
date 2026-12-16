@@ -9,12 +9,13 @@
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
 import { listPicks, sendPicks } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { pickCreateSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent/picks', 'GET', async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   try {
@@ -22,9 +23,9 @@ export async function GET(req: Request) {
   } catch (err) {
     return failed('list', err);
   }
-}
+});
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent/picks', 'POST', async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   const body = await readBody(req, pickCreateSchema);
@@ -34,4 +35,4 @@ export async function POST(req: Request) {
   } catch (err) {
     return failed('create', err);
   }
-}
+});

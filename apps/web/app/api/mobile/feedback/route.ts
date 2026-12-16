@@ -20,6 +20,7 @@
  */
 
 import { mobileUser } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { rateLimiter } from '@/lib/utils/rate-limit';
 import { mobileFeedbackSchema } from '@/lib/zod/mobile-feedback';
@@ -39,7 +40,7 @@ const EXT: Record<string, string> = {
 
 const rateLimited = rateLimiter(PER_MINUTE);
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/feedback', 'POST', async function POST(req: Request) {
   let raw: unknown;
   try {
     raw = await req.json();
@@ -105,4 +106,4 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ id, uploads });
-}
+});

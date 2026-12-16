@@ -8,12 +8,13 @@
 import { mobileUser, unauthorized } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
 import { claimPick } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { pickClaimSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/picks/claim', 'POST', async function POST(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
   const body = await readBody(req, pickClaimSchema);
@@ -25,4 +26,4 @@ export async function POST(req: Request) {
   } catch (err) {
     return failed('claim', err);
   }
-}
+});

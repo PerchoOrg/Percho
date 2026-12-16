@@ -14,29 +14,34 @@
  */
 
 import { fetchCommunityDetail } from '@/lib/communities/detail';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const { id } = await ctx.params;
-  if (!id?.trim()) {
-    return NextResponse.json({ error: 'community id or slug required' }, { status: 400 });
-  }
-
-  try {
-    const detail = await fetchCommunityDetail(id.trim());
-    if (!detail) {
-      return NextResponse.json({ error: 'community not found' }, { status: 404 });
+export const GET = timed(
+  '/api/mobile/community/[id]',
+  'GET',
+  async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const { id } = await ctx.params;
+    if (!id?.trim()) {
+      return NextResponse.json({ error: 'community id or slug required' }, { status: 400 });
     }
-    // Public and the same for everyone, and ~2 s to build: let the CDN hold it
-    // (phase465). Shared-cache only, as on the feed — no `max-age`, so the
-    // phone always asks and a rebuilt film shows within the minute.
-    return NextResponse.json(detail, {
-      headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
+
+    try {
+      const detail = await fetchCommunityDetail(id.trim());
+      if (!detail) {
+        return NextResponse.json({ error: 'community not found' }, { status: 404 });
+      }
+      // Public and the same for everyone, and ~2 s to build: let the CDN hold it
+      // (phase465). Shared-cache only, as on the feed — no `max-age`, so the
+      // phone always asks and a rebuilt film shows within the minute.
+      return NextResponse.json(detail, {
+        headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'unknown error';
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
+  },
+);

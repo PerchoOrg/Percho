@@ -10,27 +10,32 @@
  */
 import { canPublish } from '@/lib/agent-films/rules';
 import { actingAgentId, filmDetail, requireAgent } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  if (!auth.agent.super_admin) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
-  const { id } = await ctx.params;
+export const POST = timed(
+  '/api/mobile/agent/films/[id]/publish',
+  'POST',
+  async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    if (!auth.agent.super_admin) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+    const { id } = await ctx.params;
 
-  const film = await filmDetail(await actingAgentId(auth.agent, id), id);
-  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  if (!canPublish(film.status, film.film !== null))
-    return NextResponse.json({ error: 'not_ready' }, { status: 409 });
+    const film = await filmDetail(await actingAgentId(auth.agent, id), id);
+    if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    if (!canPublish(film.status, film.film !== null))
+      return NextResponse.json({ error: 'not_ready' }, { status: 409 });
 
-  const { error } = await createServiceClient()
-    .from('agent_films')
-    .update({ status: 'live', live_at: new Date().toISOString() })
-    .eq('id', id)
-    .eq('status', 'submitted');
-  if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
-  return NextResponse.json({ status: 'live' });
-}
+    const { error } = await createServiceClient()
+      .from('agent_films')
+      .update({ status: 'live', live_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('status', 'submitted');
+    if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
+    return NextResponse.json({ status: 'live' });
+  },
+);

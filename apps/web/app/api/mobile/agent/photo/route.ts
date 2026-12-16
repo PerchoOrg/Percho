@@ -10,13 +10,14 @@
  * `agents.headshot_url`.
  */
 import { agentCard, agentOf, requireAgent } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { PhotoDone } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent/photo', 'POST', async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   const path = `agents/${auth.agent.id}/${crypto.randomUUID()}.jpg`;
@@ -26,9 +27,9 @@ export async function POST(req: Request) {
   if (error || !data)
     return NextResponse.json({ error: 'upload_provider_failed' }, { status: 502 });
   return NextResponse.json({ url: data.signedUrl, path });
-}
+});
 
-export async function PATCH(req: Request) {
+export const PATCH = timed('/api/mobile/agent/photo', 'PATCH', async function PATCH(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   let body: unknown;
@@ -49,4 +50,4 @@ export async function PATCH(req: Request) {
   return agent
     ? NextResponse.json({ agent: agentCard(agent) })
     : NextResponse.json({ error: 'save_failed' }, { status: 500 });
-}
+});

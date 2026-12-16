@@ -21,6 +21,7 @@
  * whatever Google answers. The inline base64 body of phase440 still works.
  */
 import { agentCard, agentOf, requireAgent, useVoiceCut } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { VoiceCreate } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
@@ -89,7 +90,7 @@ async function recordingsOf(
   }
 }
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent/voice', 'POST', async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
 
@@ -177,22 +178,26 @@ export async function POST(req: Request) {
   return agent
     ? NextResponse.json({ agent: agentCard(agent) })
     : NextResponse.json({ error: 'save_failed' }, { status: 500 });
-}
+});
 
-export async function DELETE(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const previous = auth.agent.voice_id;
-  const db = createServiceClient();
-  await db
-    .from('agents')
-    .update({ voice_id: null, voice_created_at: null })
-    .eq('id', auth.agent.id);
-  // A Spotlight set to the agent's voice goes back to Percho's.
-  await db.from('agent_films').update({ narration: 'percho' }).eq('agent_id', auth.agent.id);
-  if (previous) await deleteVoice(previous);
-  const agent = await agentOf(auth.user.id);
-  return agent
-    ? NextResponse.json({ agent: agentCard(agent) })
-    : NextResponse.json({ error: 'save_failed' }, { status: 500 });
-}
+export const DELETE = timed(
+  '/api/mobile/agent/voice',
+  'DELETE',
+  async function DELETE(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const previous = auth.agent.voice_id;
+    const db = createServiceClient();
+    await db
+      .from('agents')
+      .update({ voice_id: null, voice_created_at: null })
+      .eq('id', auth.agent.id);
+    // A Spotlight set to the agent's voice goes back to Percho's.
+    await db.from('agent_films').update({ narration: 'percho' }).eq('agent_id', auth.agent.id);
+    if (previous) await deleteVoice(previous);
+    const agent = await agentOf(auth.user.id);
+    return agent
+      ? NextResponse.json({ agent: agentCard(agent) })
+      : NextResponse.json({ error: 'save_failed' }, { status: 500 });
+  },
+);

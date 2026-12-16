@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 20:18 UTC — phase1053: every request the app makes is timed; Site health shows them per route
+
+**Objective**: owner on the Site health card: 「不止是health api 我要看实际请求的latency」.
+**Actions**:
+- `lib/site-health/timed.ts`: `timed(route, method, handler)` — after the handler answers, one row (route as its folder names it, method, status, ms) to `request_timings` through `waitUntil`, so the caller does not wait for the write. Production only (`VERCEL_ENV`); a thrown handler is filed as 500 and rethrown; a request carrying `x-percho-probe` (the health check's own feed build) is not filed. 3 tests.
+- All 65 handlers in the 50 `app/api/mobile/**/route.ts` files wrapped by a codemod: `export async function GET(` → `export const GET = timed('/api/mobile/…', 'GET', async function GET(`. Bodies untouched.
+- Migration `20261216210000_request_timings.sql`: table (RLS on, no policies), `request_timing_routes(p_hours)` and `request_timing_buckets(p_hours, p_minutes)` (service role only), pg_cron `request-timings-trim` daily, 14 days kept. Types added by hand.
+- `SiteHealth.tsx`: "Requests from the app, last 24 hours" — a line chart of typical (p50) and slow (p95) per hour, and a table per route: count, typical, slow, slowest, failed.
+- New dependency `@vercel/functions` (server only) for `waitUntil` — Next 14 has no `after()`.
+**Decisions**: timed on the server, not on the phone — it is live for every installed build today with no OTA; the trip to the phone is not in the figure. The phone's own measure (what a person waits) needs a client change and an OTA: not built. Only `/api/mobile` — the website's pages are server-rendered, not handlers. One insert a request is fine at this traffic; at volume it should be sampled.
+**Checks**: typecheck 0; web 2346 tests; unreachable ok; my files lint clean.
+**Next steps**: db push after the deploy; read the first rows.
+
 ## 2026-12-16 20:02 UTC — phase1051.1 (site health): live; an empty table read as a day down
 
 **Actions**: phase1051 (site health, `5d70e78eb` — the number was also taken by the first-frame poster work the same hour) deployed; `/api/health` on production: `{"ok":true,"dbMs":108,"feedMs":887}`. `echo | pnpm db:push` from the reference worktree applied `20261216140000_site_checks.sql`; pg_cron job `site-check` registered.

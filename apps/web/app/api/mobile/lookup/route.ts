@@ -13,6 +13,7 @@
 import { mobileUser } from '@/lib/agent-films/server';
 import { keepLookup, lookupHome } from '@/lib/lookup/server';
 import { tooMany } from '@/lib/picks/limit';
+import { timed } from '@/lib/site-health/timed';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { mobileLookupQuerySchema } from '@/lib/zod/mobile-lookup';
 import { NextResponse } from 'next/server';
@@ -21,7 +22,7 @@ export const dynamic = 'force-dynamic';
 
 const PER_MINUTE = 30;
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/lookup', 'GET', async function GET(req: Request) {
   const url = new URL(req.url);
   const parsed = mobileLookupQuerySchema.safeParse({
     q: url.searchParams.get('q') ?? '',
@@ -45,4 +46,4 @@ export async function GET(req: Request) {
     console.error(`[lookup] ${message}`);
     return NextResponse.json({ error: 'lookup_failed' }, { status: 500 });
   }
-}
+});

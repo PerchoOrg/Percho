@@ -16,34 +16,39 @@
  */
 import { requireAgent, shareCardEnabled, shareCut, sharedFilm } from '@/lib/agent-films/server';
 import { agentSharer } from '@/lib/share/share-cut';
+import { timed } from '@/lib/site-health/timed';
 import { ShareVideo } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
+export const POST = timed(
+  '/api/mobile/agent/share-video',
+  'POST',
+  async function POST(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const parsed = ShareVideo.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    }
+    const parsed = ShareVideo.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  const film = await sharedFilm(auth.agent.id, parsed.data);
-  if (!film) return NextResponse.json({ error: 'no_film' }, { status: 404 });
+    const film = await sharedFilm(auth.agent.id, parsed.data);
+    if (!film) return NextResponse.json({ error: 'no_film' }, { status: 404 });
 
-  const carded = await shareCardEnabled(auth.agent.id);
-  const cut = await shareCut(film.uid, carded ? auth.agent.id : null, {
-    place: film.place,
-    sub: film.sub,
-    trimS: film.trimS,
-    sharer: carded ? agentSharer(auth.agent, film.own) : null,
-  });
-  if (cut === 'later') return NextResponse.json({ error: 'try_later' }, { status: 503 });
-  return NextResponse.json(cut);
-}
+    const carded = await shareCardEnabled(auth.agent.id);
+    const cut = await shareCut(film.uid, carded ? auth.agent.id : null, {
+      place: film.place,
+      sub: film.sub,
+      trimS: film.trimS,
+      sharer: carded ? agentSharer(auth.agent, film.own) : null,
+    });
+    if (cut === 'later') return NextResponse.json({ error: 'try_later' }, { status: 503 });
+    return NextResponse.json(cut);
+  },
+);

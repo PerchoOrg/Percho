@@ -10,6 +10,7 @@
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { locateText } from '@/lib/poi/google-places';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -17,15 +18,19 @@ export const dynamic = 'force-dynamic';
 /** Metro Atlanta, where every community so far is: roughly Cartersville to Griffin, Carrollton to Monroe. */
 const METRO = { low: { lat: 33.25, lng: -85.1 }, high: { lat: 34.6, lng: -83.6 } };
 
-export async function GET(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const q = (new URL(req.url).searchParams.get('q') ?? '').trim().slice(0, 120);
-  if (q.length < 2) return NextResponse.json({ at: null });
-  try {
-    return NextResponse.json({ at: await locateText(`${q}, Georgia`, METRO) });
-  } catch (err) {
-    console.error('[mobile/agent/places/locate]', (err as Error).message);
-    return NextResponse.json({ at: null });
-  }
-}
+export const GET = timed(
+  '/api/mobile/agent/places/locate',
+  'GET',
+  async function GET(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const q = (new URL(req.url).searchParams.get('q') ?? '').trim().slice(0, 120);
+    if (q.length < 2) return NextResponse.json({ at: null });
+    try {
+      return NextResponse.json({ at: await locateText(`${q}, Georgia`, METRO) });
+    } catch (err) {
+      console.error('[mobile/agent/places/locate]', (err as Error).message);
+      return NextResponse.json({ at: null });
+    }
+  },
+);

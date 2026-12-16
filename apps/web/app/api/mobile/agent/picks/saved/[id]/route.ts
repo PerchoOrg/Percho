@@ -9,6 +9,7 @@
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
 import { deleteSaved, patchSaved, savedDetail } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { savedPatchSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -18,44 +19,56 @@ type Ctx = { params: Promise<{ id: string }> };
 const notFound = () => NextResponse.json({ error: 'not_found' }, { status: 404 });
 const UUID = /^[0-9a-f-]{36}$/i;
 
-export async function GET(req: Request, { params }: Ctx) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-  if (!UUID.test(id)) return notFound();
-  try {
-    const saved = await savedDetail(auth.agent.id, id);
-    return saved ? NextResponse.json({ saved }) : notFound();
-  } catch (err) {
-    return failed('saved detail', err);
-  }
-}
+export const GET = timed(
+  '/api/mobile/agent/picks/saved/[id]',
+  'GET',
+  async function GET(req: Request, { params }: Ctx) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
+    if (!UUID.test(id)) return notFound();
+    try {
+      const saved = await savedDetail(auth.agent.id, id);
+      return saved ? NextResponse.json({ saved }) : notFound();
+    } catch (err) {
+      return failed('saved detail', err);
+    }
+  },
+);
 
-export async function PATCH(req: Request, { params }: Ctx) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-  if (!UUID.test(id)) return notFound();
-  const body = await readBody(req, savedPatchSchema);
-  if ('response' in body) return body.response;
-  try {
-    const saved = await patchSaved(auth.agent.id, id, body.data);
-    return saved ? NextResponse.json({ saved }) : notFound();
-  } catch (err) {
-    return failed('saved patch', err);
-  }
-}
+export const PATCH = timed(
+  '/api/mobile/agent/picks/saved/[id]',
+  'PATCH',
+  async function PATCH(req: Request, { params }: Ctx) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
+    if (!UUID.test(id)) return notFound();
+    const body = await readBody(req, savedPatchSchema);
+    if ('response' in body) return body.response;
+    try {
+      const saved = await patchSaved(auth.agent.id, id, body.data);
+      return saved ? NextResponse.json({ saved }) : notFound();
+    } catch (err) {
+      return failed('saved patch', err);
+    }
+  },
+);
 
-export async function DELETE(req: Request, { params }: Ctx) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-  if (!UUID.test(id)) return notFound();
-  try {
-    return (await deleteSaved(auth.agent.id, id))
-      ? NextResponse.json({ deleted: true })
-      : notFound();
-  } catch (err) {
-    return failed('saved delete', err);
-  }
-}
+export const DELETE = timed(
+  '/api/mobile/agent/picks/saved/[id]',
+  'DELETE',
+  async function DELETE(req: Request, { params }: Ctx) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
+    if (!UUID.test(id)) return notFound();
+    try {
+      return (await deleteSaved(auth.agent.id, id))
+        ? NextResponse.json({ deleted: true })
+        : notFound();
+    } catch (err) {
+      return failed('saved delete', err);
+    }
+  },
+);

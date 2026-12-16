@@ -19,6 +19,7 @@ import {
 } from '@/lib/agent-films/rules';
 import { listFilms, requireAgent } from '@/lib/agent-films/server';
 import { platOutline } from '@/lib/communities/county-plats';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
 import { FilmCreate } from '@/lib/zod/agent-films';
@@ -26,15 +27,15 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent/films', 'GET', async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   return NextResponse.json({
     films: await listFilms(auth.agent.id, auth.agent.super_admin),
   });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent/films', 'POST', async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
 
@@ -128,7 +129,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'save_failed' }, { status: 500 });
   }
   return NextResponse.json({ filmId: film.id, created: true });
-}
+});
 
 /**
  * The community near the pin already called what the agent typed — an active

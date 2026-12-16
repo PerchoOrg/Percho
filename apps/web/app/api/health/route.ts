@@ -5,6 +5,7 @@
  * took. Nothing of either is returned.
  */
 import { GET as feed } from '@/app/api/mobile/feed/route';
+import { PROBE_HEADER } from '@/lib/site-health/timed';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
@@ -16,7 +17,11 @@ export async function GET() {
   const dbMs = Date.now() - started;
 
   const feedStarted = Date.now();
-  const feedStatus = await feed(new Request('https://www.percho.co/api/mobile/feed?videosOnly=1'))
+  const feedStatus = await feed(
+    new Request('https://www.percho.co/api/mobile/feed?videosOnly=1', {
+      headers: { [PROBE_HEADER]: '1' },
+    }),
+  )
     .then((r) => r.status)
     .catch(() => 500);
   const feedMs = Date.now() - feedStarted;

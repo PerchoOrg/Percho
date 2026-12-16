@@ -9,11 +9,12 @@
  */
 
 import { mapPlaces } from '@/lib/listings/search';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export const GET = timed('/api/mobile/map/places', 'GET', async function GET() {
   try {
     return NextResponse.json(
       { places: await mapPlaces() },
@@ -28,4 +29,4 @@ export async function GET() {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
+});

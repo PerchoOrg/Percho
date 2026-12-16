@@ -15,6 +15,7 @@
  */
 
 import { coLikeScores } from '@/lib/feed/co-like';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -33,7 +34,7 @@ const paramsSchema = z.object({
   likedIds: z.array(z.string().uuid()).min(1).max(50),
 });
 
-export async function GET(request: Request) {
+export const GET = timed('/api/mobile/similar', 'GET', async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const parsed = paramsSchema.safeParse({
     likedIds: (searchParams.get('likedIds') ?? '').split(',').filter((s) => s.length > 0),
@@ -71,4 +72,4 @@ export async function GET(request: Request) {
       },
     },
   );
-}
+});

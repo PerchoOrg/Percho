@@ -10,24 +10,29 @@
  */
 
 import { fetchCityAround } from '@/lib/communities/around';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
-  const { slug } = await ctx.params;
-  if (!slug?.trim()) {
-    return NextResponse.json({ error: 'city id or slug required' }, { status: 400 });
-  }
-  try {
-    const around = await fetchCityAround(slug.trim());
-    if (!around) return NextResponse.json({ error: 'city not found' }, { status: 404 });
-    // Public and the same for everyone, as the city detail is.
-    return NextResponse.json(around, {
-      headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
+export const GET = timed(
+  '/api/mobile/city/[slug]/around',
+  'GET',
+  async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
+    const { slug } = await ctx.params;
+    if (!slug?.trim()) {
+      return NextResponse.json({ error: 'city id or slug required' }, { status: 400 });
+    }
+    try {
+      const around = await fetchCityAround(slug.trim());
+      if (!around) return NextResponse.json({ error: 'city not found' }, { status: 404 });
+      // Public and the same for everyone, as the city detail is.
+      return NextResponse.json(around, {
+        headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'unknown error';
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
+  },
+);

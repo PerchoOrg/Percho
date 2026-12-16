@@ -11,11 +11,12 @@
  */
 
 import { fetchMortgageRates } from '@/lib/rates/pmms';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export const GET = timed('/api/mobile/rates', 'GET', async function GET() {
   try {
     const rates = await fetchMortgageRates();
     if (!rates) {
@@ -28,4 +29,4 @@ export async function GET() {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 503 });
   }
-}
+});

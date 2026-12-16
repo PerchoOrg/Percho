@@ -29,6 +29,7 @@
 
 import { mobileUser } from '@/lib/agent-films/server';
 import { resolveSearchPlace } from '@/lib/listings/search-place';
+import { timed } from '@/lib/site-health/timed';
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
 import { rateLimiter } from '@/lib/utils/rate-limit';
 import { mobileCommunityRequestSchema } from '@/lib/zod/mobile-community-request';
@@ -39,57 +40,61 @@ export const runtime = 'nodejs';
 const RATE_LIMIT_PER_MIN = 10;
 const rateLimited = rateLimiter(RATE_LIMIT_PER_MIN);
 
-export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
+export const POST = timed(
+  '/api/mobile/community-request',
+  'POST',
+  async function POST(req: Request) {
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    }
 
-  const parsed = mobileCommunityRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-  }
+    const parsed = mobileCommunityRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    }
 
-  if (rateLimited(parsed.data.installId)) {
-    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
-  }
+    if (rateLimited(parsed.data.installId)) {
+      return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+    }
 
-  const userId = (await mobileUser(req))?.id ?? null;
+    const userId = (await mobileUser(req))?.id ?? null;
 
-  const { q, installId, communityId, pin } = parsed.data;
-  let settled: Settled;
-  if (communityId) {
-    const picked = await pickedCommunity(communityId);
-    if (!picked) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-    settled = picked;
-  } else if (pin) {
-    settled = {
-      ...UNPLACED,
-      lat: pin.lat,
-      lng: pin.lng,
-      pin_near: await nearestTo(pin),
-    };
-  } else {
-    settled = await namedByWords(q);
-  }
+    const { q, installId, communityId, pin } = parsed.data;
+    let settled: Settled;
+    if (communityId) {
+      const picked = await pickedCommunity(communityId);
+      if (!picked) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+      settled = picked;
+    } else if (pin) {
+      settled = {
+        ...UNPLACED,
+        lat: pin.lat,
+        lng: pin.lng,
+        pin_near: await nearestTo(pin),
+      };
+    } else {
+      settled = await namedByWords(q);
+    }
 
-  const { error } = await createServiceClient()
-    .from('community_requests')
-    .upsert(
-      { q, install_id: installId, user_id: userId, ...settled },
-      // The bare words never overwrite what an earlier request said.
-      { onConflict: 'install_id,q', ignoreDuplicates: !communityId && !pin },
-    );
+    const { error } = await createServiceClient()
+      .from('community_requests')
+      .upsert(
+        { q, install_id: installId, user_id: userId, ...settled },
+        // The bare words never overwrite what an earlier request said.
+        { onConflict: 'install_id,q', ignoreDuplicates: !communityId && !pin },
+      );
 
-  if (error) {
-    console.error('[community-request] insert failed', error.message);
-    return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
-  }
+    if (error) {
+      console.error('[community-request] insert failed', error.message);
+      return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
+    }
 
-  return NextResponse.json({ ok: true });
-}
+    return NextResponse.json({ ok: true });
+  },
+);
 
 /** The place columns of one request. A replaced row keeps none of the old ones. */
 type Settled = {

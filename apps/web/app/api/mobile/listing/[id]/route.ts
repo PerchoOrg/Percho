@@ -12,27 +12,32 @@
  */
 
 import { fetchListingDetail } from '@/lib/listings/detail';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const { id } = await ctx.params;
-  if (!id?.trim()) {
-    return NextResponse.json({ error: 'listing id or slug required' }, { status: 400 });
-  }
-
-  try {
-    const detail = await fetchListingDetail(id.trim());
-    if (!detail) {
-      // Also covers a listing that exists but is no longer active: from the
-      // buyer's side an off-market home is gone, and a shell page with a
-      // "status" badge is not something this screen offers.
-      return NextResponse.json({ error: 'listing not found' }, { status: 404 });
+export const GET = timed(
+  '/api/mobile/listing/[id]',
+  'GET',
+  async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const { id } = await ctx.params;
+    if (!id?.trim()) {
+      return NextResponse.json({ error: 'listing id or slug required' }, { status: 400 });
     }
-    return NextResponse.json(detail);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
+
+    try {
+      const detail = await fetchListingDetail(id.trim());
+      if (!detail) {
+        // Also covers a listing that exists but is no longer active: from the
+        // buyer's side an off-market home is gone, and a shell page with a
+        // "status" badge is not something this screen offers.
+        return NextResponse.json({ error: 'listing not found' }, { status: 404 });
+      }
+      return NextResponse.json(detail);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'unknown error';
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
+  },
+);

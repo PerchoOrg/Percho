@@ -29,6 +29,7 @@
 import { pickPlace } from '@/lib/agent-films/rules';
 import { type MatchedPlace, matchPoint, mobileUser, unauthorized } from '@/lib/agent-films/server';
 import { createBasicDirectUpload } from '@/lib/cloudflare/stream';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { type MediaItem, VIDEO_MAX_SECONDS } from '@/lib/zod/agent-films';
 import { ContributionCreate } from '@/lib/zod/contributions';
@@ -45,7 +46,7 @@ const EXT: Record<string, string> = {
   'image/webp': 'webp',
 };
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/contributions', 'POST', async function POST(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
 
@@ -113,7 +114,7 @@ export async function POST(req: Request) {
         : null,
     uploads,
   });
-}
+});
 
 /** The city the app named, when it is one we hold. */
 async function cityOf(id: string): Promise<{ id: string; name: string } | null> {

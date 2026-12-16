@@ -17,6 +17,7 @@
  * like the pool endpoint — the profile is what the buyer did, not who they are.
  */
 import { type Catalogue, loadCatalogue } from '@/lib/feed/ranked/catalogue';
+import { timed } from '@/lib/site-health/timed';
 import { feedRankedBodySchema } from '@/lib/zod/feed-ranked';
 import {
   type ItemFeatures,
@@ -32,7 +33,7 @@ export const dynamic = 'force-dynamic';
 
 const HEADERS = { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' };
 
-export async function POST(request: Request) {
+export const POST = timed('/api/mobile/feed/ranked', 'POST', async function POST(request: Request) {
   let raw: unknown;
   try {
     raw = await request.json();
@@ -113,4 +114,4 @@ export async function POST(request: Request) {
     },
     { headers: HEADERS },
   );
-}
+});

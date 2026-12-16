@@ -19,6 +19,7 @@
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { type FilmScope, pendingFilmChanges, recutFilm } from '@/lib/poi/film-recut';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { FilmRecut } from '@/lib/zod/subject-box';
 import { NextResponse } from 'next/server';
@@ -36,7 +37,7 @@ async function scopeOf(kind: 'community' | 'city', slug: string): Promise<FilmSc
   return data ? { kind, id: data.id } : null;
 }
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent/film-recut', 'GET', async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   if (!auth.agent.super_admin) return NextResponse.json({ error: 'not_yours' }, { status: 403 });
@@ -47,34 +48,38 @@ export async function GET(req: Request) {
   const scope = await scopeOf(parsed.data.kind, parsed.data.slug);
   if (!scope) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   return NextResponse.json(await pendingFilmChanges(createServiceClient(), scope));
-}
+});
 
-export async function POST(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  if (!auth.agent.super_admin) return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+export const POST = timed(
+  '/api/mobile/agent/film-recut',
+  'POST',
+  async function POST(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    if (!auth.agent.super_admin) return NextResponse.json({ error: 'not_yours' }, { status: 403 });
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const parsed = FilmRecut.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-  const scope = await scopeOf(parsed.data.kind, parsed.data.slug);
-  if (!scope) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    }
+    const parsed = FilmRecut.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    const scope = await scopeOf(parsed.data.kind, parsed.data.slug);
+    if (!scope) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
-  try {
-    const result = await recutFilm(createServiceClient(), scope);
-    if (!result.ok) return NextResponse.json({ error: result.reason }, { status: 409 });
-    return NextResponse.json({
-      removed: result.removed,
-      rendering: result.rendering,
-      rewritten: result.rewritten,
-    });
-  } catch (e) {
-    console.error('[mobile/agent/film-recut] failed', e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
-  }
-}
+    try {
+      const result = await recutFilm(createServiceClient(), scope);
+      if (!result.ok) return NextResponse.json({ error: result.reason }, { status: 409 });
+      return NextResponse.json({
+        removed: result.removed,
+        rendering: result.rendering,
+        rewritten: result.rewritten,
+      });
+    } catch (e) {
+      console.error('[mobile/agent/film-recut] failed', e instanceof Error ? e.message : e);
+      return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
+    }
+  },
+);

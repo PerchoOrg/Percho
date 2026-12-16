@@ -10,6 +10,7 @@
  */
 
 import { fetchCityDetail } from '@/lib/cities/detail';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
@@ -21,18 +22,22 @@ const slugSchema = z
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(80);
 
-export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
-  const parsed = slugSchema.safeParse((await ctx.params).slug);
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'a city slug is required' }, { status: 400 });
-  }
+export const GET = timed(
+  '/api/mobile/city/[slug]',
+  'GET',
+  async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
+    const parsed = slugSchema.safeParse((await ctx.params).slug);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'a city slug is required' }, { status: 400 });
+    }
 
-  try {
-    const detail = await fetchCityDetail(parsed.data);
-    if (!detail) return NextResponse.json({ error: 'city not found' }, { status: 404 });
-    return NextResponse.json(detail);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown error';
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-}
+    try {
+      const detail = await fetchCityDetail(parsed.data);
+      if (!detail) return NextResponse.json({ error: 'city not found' }, { status: 404 });
+      return NextResponse.json(detail);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'unknown error';
+      return NextResponse.json({ error: message }, { status: 500 });
+    }
+  },
+);

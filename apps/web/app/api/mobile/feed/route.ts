@@ -73,6 +73,7 @@ import {
   streamFirstFrameUrl,
   streamManifestUrl,
 } from '@/lib/feed/vertical-videos';
+import { timed } from '@/lib/site-health/timed';
 import {
   createAnonClient,
   createServiceClient,
@@ -243,7 +244,7 @@ function projectListing(card: BrowseCard, verticalUid?: string): PoolListingDTO 
   };
 }
 
-export async function GET(request: Request) {
+export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: Request) {
   const url = new URL(request.url);
   const {
     stage,
@@ -663,4 +664,4 @@ export async function GET(request: Request) {
       'Access-Control-Allow-Origin': '*',
     },
   });
-}
+});

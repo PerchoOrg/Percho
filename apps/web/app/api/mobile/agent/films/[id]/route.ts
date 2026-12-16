@@ -32,117 +32,130 @@ import {
   useVoiceCut,
 } from '@/lib/agent-films/server';
 import { deleteVideo } from '@/lib/cloudflare/stream';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { FilmOptions } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-  const film = await filmDetail(await actingAgentId(auth.agent, id), id);
-  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  // The super admin's Publish button (phase555).
-  const publishable = auth.agent.super_admin && canPublish(film.status, film.film !== null);
-  return NextResponse.json({ film: { ...film, canPublish: publishable } });
-}
-
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const parsed = FilmOptions.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-  const owner = await actingAgentId(auth.agent, id);
-  if (parsed.data.narration === 'agent') {
-    // The Spotlight's agent's voice — the caller's unless the super admin acts for them.
-    const { data: who } = await createServiceClient()
-      .from('agents')
-      .select('voice_id')
-      .eq('id', owner)
-      .maybeSingle();
-    if (!who?.voice_id) return NextResponse.json({ error: 'no_voice' }, { status: 409 });
-  }
-  // The talking portrait is a paid cut: only for agents it is switched on for
-  // (phase505). Switching it off is always allowed.
-  if (parsed.data.portrait === true && !(await portraitAllowed(owner))) {
-    return NextResponse.json({ error: 'portrait_not_enabled' }, { status: 403 });
-  }
-  if (parsed.data.active !== undefined) {
-    const film = await filmDetail(owner, id);
+export const GET = timed(
+  '/api/mobile/agent/films/[id]',
+  'GET',
+  async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
+    const film = await filmDetail(await actingAgentId(auth.agent, id), id);
     if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-    if (film.status !== 'live') return NextResponse.json({ error: 'not_live' }, { status: 409 });
-  }
+    // The super admin's Publish button (phase555).
+    const publishable = auth.agent.super_admin && canPublish(film.status, film.film !== null);
+    return NextResponse.json({ film: { ...film, canPublish: publishable } });
+  },
+);
 
-  const patch = {
-    ...(parsed.data.showName !== undefined ? { show_name: parsed.data.showName } : {}),
-    ...(parsed.data.narration !== undefined ? { narration: parsed.data.narration } : {}),
-    ...(parsed.data.active !== undefined ? { active: parsed.data.active } : {}),
-    ...(parsed.data.portrait !== undefined ? { portrait: parsed.data.portrait } : {}),
-  };
-  const { data, error } = await createServiceClient()
-    .from('agent_films')
-    .update(patch)
-    .eq('id', id)
-    .eq('agent_id', owner)
-    .select('id');
-  if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
-  if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  // The voice switches the cut that plays, at once when it exists (phase471).
-  // ...and so does the talking portrait (phase475).
-  if (parsed.data.narration || parsed.data.portrait !== undefined) await useVoiceCut(id);
-  return NextResponse.json({ film: await filmDetail(owner, id) });
-}
+export const PATCH = timed(
+  '/api/mobile/agent/films/[id]',
+  'PATCH',
+  async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
 
-export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await params;
-  const owner = await actingAgentId(auth.agent, id);
-  const db = createServiceClient();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    }
+    const parsed = FilmOptions.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    const owner = await actingAgentId(auth.agent, id);
+    if (parsed.data.narration === 'agent') {
+      // The Spotlight's agent's voice — the caller's unless the super admin acts for them.
+      const { data: who } = await createServiceClient()
+        .from('agents')
+        .select('voice_id')
+        .eq('id', owner)
+        .maybeSingle();
+      if (!who?.voice_id) return NextResponse.json({ error: 'no_voice' }, { status: 409 });
+    }
+    // The talking portrait is a paid cut: only for agents it is switched on for
+    // (phase505). Switching it off is always allowed.
+    if (parsed.data.portrait === true && !(await portraitAllowed(owner))) {
+      return NextResponse.json({ error: 'portrait_not_enabled' }, { status: 403 });
+    }
+    if (parsed.data.active !== undefined) {
+      const film = await filmDetail(owner, id);
+      if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+      if (film.status !== 'live') return NextResponse.json({ error: 'not_live' }, { status: 409 });
+    }
 
-  const { data: film } = await db
-    .from('agent_films')
-    .select('id')
-    .eq('id', id)
-    .eq('agent_id', owner)
-    .maybeSingle();
-  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    const patch = {
+      ...(parsed.data.showName !== undefined ? { show_name: parsed.data.showName } : {}),
+      ...(parsed.data.narration !== undefined ? { narration: parsed.data.narration } : {}),
+      ...(parsed.data.active !== undefined ? { active: parsed.data.active } : {}),
+      ...(parsed.data.portrait !== undefined ? { portrait: parsed.data.portrait } : {}),
+    };
+    const { data, error } = await createServiceClient()
+      .from('agent_films')
+      .update(patch)
+      .eq('id', id)
+      .eq('agent_id', owner)
+      .select('id');
+    if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
+    if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    // The voice switches the cut that plays, at once when it exists (phase471).
+    // ...and so does the talking portrait (phase475).
+    if (parsed.data.narration || parsed.data.portrait !== undefined) await useVoiceCut(id);
+    return NextResponse.json({ film: await filmDetail(owner, id) });
+  },
+);
 
-  const { data: media } = await db
-    .from('agent_film_media')
-    .select('storage_path, cf_video_id, poi_photo_id')
-    .eq('film_id', id);
-  const rows = media ?? [];
-  const { data: cuts } = await db
-    .from('tour_assemblies')
-    .select('cf_stream_uid')
-    .eq('agent_film_id', id);
-  const copies = rows.flatMap((m) => (m.poi_photo_id ? [m.poi_photo_id] : []));
-  if (copies.length > 0)
-    await db.from('poi_photos').update({ status: 'rejected' }).in('id', copies);
+export const DELETE = timed(
+  '/api/mobile/agent/films/[id]',
+  'DELETE',
+  async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await params;
+    const owner = await actingAgentId(auth.agent, id);
+    const db = createServiceClient();
 
-  const { error } = await db.from('agent_films').delete().eq('id', id);
-  if (error) return NextResponse.json({ error: 'delete_failed' }, { status: 500 });
+    const { data: film } = await db
+      .from('agent_films')
+      .select('id')
+      .eq('id', id)
+      .eq('agent_id', owner)
+      .maybeSingle();
+    if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
-  // The files go after the rows: a file left behind is storage, a row left
-  // pointing at a missing file is a broken grid.
-  const paths = rows.flatMap((m) => (m.storage_path ? [m.storage_path] : []));
-  if (paths.length > 0) await db.storage.from('agent-uploads').remove(paths);
-  await Promise.all(
-    [
-      ...rows.flatMap((m) => (m.cf_video_id ? [m.cf_video_id] : [])),
-      ...(cuts ?? []).flatMap((c) => (c.cf_stream_uid ? [c.cf_stream_uid] : [])),
-    ].map((uid) => deleteVideo(uid)),
-  );
-  return NextResponse.json({ deleted: true });
-}
+    const { data: media } = await db
+      .from('agent_film_media')
+      .select('storage_path, cf_video_id, poi_photo_id')
+      .eq('film_id', id);
+    const rows = media ?? [];
+    const { data: cuts } = await db
+      .from('tour_assemblies')
+      .select('cf_stream_uid')
+      .eq('agent_film_id', id);
+    const copies = rows.flatMap((m) => (m.poi_photo_id ? [m.poi_photo_id] : []));
+    if (copies.length > 0)
+      await db.from('poi_photos').update({ status: 'rejected' }).in('id', copies);
+
+    const { error } = await db.from('agent_films').delete().eq('id', id);
+    if (error) return NextResponse.json({ error: 'delete_failed' }, { status: 500 });
+
+    // The files go after the rows: a file left behind is storage, a row left
+    // pointing at a missing file is a broken grid.
+    const paths = rows.flatMap((m) => (m.storage_path ? [m.storage_path] : []));
+    if (paths.length > 0) await db.storage.from('agent-uploads').remove(paths);
+    await Promise.all(
+      [
+        ...rows.flatMap((m) => (m.cf_video_id ? [m.cf_video_id] : [])),
+        ...(cuts ?? []).flatMap((c) => (c.cf_stream_uid ? [c.cf_stream_uid] : [])),
+      ].map((uid) => deleteVideo(uid)),
+    );
+    return NextResponse.json({ deleted: true });
+  },
+);

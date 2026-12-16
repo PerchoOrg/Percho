@@ -7,11 +7,12 @@
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed } from '@/lib/picks/http';
 import { listSaved } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent/picks/saved', 'GET', async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
   try {
@@ -19,4 +20,4 @@ export async function GET(req: Request) {
   } catch (err) {
     return failed('saved', err);
   }
-}
+});

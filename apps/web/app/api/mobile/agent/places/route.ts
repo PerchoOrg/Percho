@@ -13,12 +13,13 @@
  */
 import { pickPlace } from '@/lib/agent-films/rules';
 import { hasFilm, matchPoint, requireAgent } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { PlaceFromPoints } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent/places', 'POST', async function POST(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
 
@@ -39,4 +40,4 @@ export async function POST(req: Request) {
   return NextResponse.json({
     place: { ...place, count: vote.count, located: vote.located, hasFilm: await hasFilm(place.id) },
   });
-}
+});

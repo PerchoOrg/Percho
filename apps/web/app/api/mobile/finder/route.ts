@@ -9,6 +9,7 @@
  */
 import { findCommunities } from '@/lib/feed/finder';
 import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
+import { timed } from '@/lib/site-health/timed';
 import { finderQuerySchema } from '@/lib/zod/finder';
 import { NextResponse } from 'next/server';
 
@@ -19,7 +20,7 @@ const UNCACHED = { ...CORS, 'Cache-Control': 'no-store' };
 /** The same conditions are the same request; the figures move once a week. */
 const CACHED = { ...CORS, 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' };
 
-export async function GET(request: Request) {
+export const GET = timed('/api/mobile/finder', 'GET', async function GET(request: Request) {
   const parsed = finderQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400, headers: UNCACHED });
@@ -38,4 +39,4 @@ export async function GET(request: Request) {
       { status: 500, headers: UNCACHED },
     );
   }
-}
+});

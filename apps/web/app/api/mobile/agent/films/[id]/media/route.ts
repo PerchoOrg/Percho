@@ -19,6 +19,7 @@
 import { MAX_ITEMS, isInside } from '@/lib/agent-films/rules';
 import { actingAgentId, matchPoint, requireAgent } from '@/lib/agent-films/server';
 import { createBasicDirectUpload } from '@/lib/cloudflare/stream';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { MediaAdd, type MediaItem, MediaUploaded, VIDEO_MAX_SECONDS } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
@@ -42,66 +43,71 @@ async function ownDraft(agentId: string, filmId: string) {
   return data;
 }
 
-export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await ctx.params;
+export const POST = timed(
+  '/api/mobile/agent/films/[id]/media',
+  'POST',
+  async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await ctx.params;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const parsed = MediaAdd.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: 'invalid_input', issues: parsed.error.flatten() },
-      { status: 400 },
-    );
-  }
-
-  const film = await ownDraft(await actingAgentId(auth.agent, id), id);
-  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  // Material can be added in any state (phase439): to a draft, to one being
-  // made (it goes into the cut), to a live one (the next cut uses it), and to
-  // one that needs changes — that is the fix.
-
-  const db = createServiceClient();
-  const { count } = await db
-    .from('agent_film_media')
-    .select('id', { count: 'exact', head: true })
-    .eq('film_id', id)
-    .neq('status', 'uploading');
-  if ((count ?? 0) + parsed.data.items.length > MAX_ITEMS) {
-    return NextResponse.json({ error: 'too_many_items', max: MAX_ITEMS }, { status: 400 });
-  }
-
-  const point =
-    film.communities?.lat != null && film.communities?.lng != null
-      ? { lat: film.communities.lat, lng: film.communities.lng }
-      : null;
-  const confirmedAt = new Date().toISOString();
-
-  const uploads = [];
-  for (const item of parsed.data.items) {
-    const located = item.lat != null && item.lng != null ? { lat: item.lat, lng: item.lng } : null;
-    const matched = located ? await matchPoint(located.lat, located.lng) : null;
-    const inside = isInside({
-      matchedCommunityId: matched?.id ?? null,
-      filmCommunityId: film.community_id,
-      item: located,
-      communityPoint: point,
-    });
+    let body: unknown;
     try {
-      uploads.push(await addOne(id, item, located, inside, confirmedAt));
-    } catch (err) {
-      console.error('[mobile/agent/media] could not prepare an upload', (err as Error).message);
-      return NextResponse.json({ error: 'upload_provider_failed', uploads }, { status: 502 });
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
     }
-  }
-  return NextResponse.json({ uploads });
-}
+    const parsed = MediaAdd.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: 'invalid_input', issues: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const film = await ownDraft(await actingAgentId(auth.agent, id), id);
+    if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    // Material can be added in any state (phase439): to a draft, to one being
+    // made (it goes into the cut), to a live one (the next cut uses it), and to
+    // one that needs changes — that is the fix.
+
+    const db = createServiceClient();
+    const { count } = await db
+      .from('agent_film_media')
+      .select('id', { count: 'exact', head: true })
+      .eq('film_id', id)
+      .neq('status', 'uploading');
+    if ((count ?? 0) + parsed.data.items.length > MAX_ITEMS) {
+      return NextResponse.json({ error: 'too_many_items', max: MAX_ITEMS }, { status: 400 });
+    }
+
+    const point =
+      film.communities?.lat != null && film.communities?.lng != null
+        ? { lat: film.communities.lat, lng: film.communities.lng }
+        : null;
+    const confirmedAt = new Date().toISOString();
+
+    const uploads = [];
+    for (const item of parsed.data.items) {
+      const located =
+        item.lat != null && item.lng != null ? { lat: item.lat, lng: item.lng } : null;
+      const matched = located ? await matchPoint(located.lat, located.lng) : null;
+      const inside = isInside({
+        matchedCommunityId: matched?.id ?? null,
+        filmCommunityId: film.community_id,
+        item: located,
+        communityPoint: point,
+      });
+      try {
+        uploads.push(await addOne(id, item, located, inside, confirmedAt));
+      } catch (err) {
+        console.error('[mobile/agent/media] could not prepare an upload', (err as Error).message);
+        return NextResponse.json({ error: 'upload_provider_failed', uploads }, { status: 502 });
+      }
+    }
+    return NextResponse.json({ uploads });
+  },
+);
 
 async function addOne(
   filmId: string,
@@ -163,30 +169,34 @@ async function addOne(
   };
 }
 
-export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const { id } = await ctx.params;
+export const PATCH = timed(
+  '/api/mobile/agent/films/[id]/media',
+  'PATCH',
+  async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const { id } = await ctx.params;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const parsed = MediaUploaded.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
+    }
+    const parsed = MediaUploaded.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  const film = await ownDraft(await actingAgentId(auth.agent, id), id);
-  if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+    const film = await ownDraft(await actingAgentId(auth.agent, id), id);
+    if (!film) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
-  const { data, error } = await createServiceClient()
-    .from('agent_film_media')
-    .update({ status: 'uploaded' })
-    .eq('film_id', id)
-    .eq('status', 'uploading')
-    .in('id', parsed.data.mediaIds)
-    .select('id');
-  if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
-  return NextResponse.json({ uploaded: (data ?? []).length });
-}
+    const { data, error } = await createServiceClient()
+      .from('agent_film_media')
+      .update({ status: 'uploaded' })
+      .eq('film_id', id)
+      .eq('status', 'uploading')
+      .in('id', parsed.data.mediaIds)
+      .select('id');
+    if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 });
+    return NextResponse.json({ uploaded: (data ?? []).length });
+  },
+);

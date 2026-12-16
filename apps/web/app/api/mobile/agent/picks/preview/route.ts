@@ -13,28 +13,33 @@ import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
 import { defaultTitle } from '@/lib/picks/rules';
 import { previewCities, previewPicks } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { pickPreviewSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
-  const body = await readBody(req, pickPreviewSchema);
-  if ('response' in body) return body.response;
-  try {
-    const { filters, kind } = body.data;
-    const [places, cities] = await Promise.all([
-      previewPicks(filters, kind),
-      previewCities(filters),
-    ]);
-    return NextResponse.json({
-      places,
-      cities,
-      title: defaultTitle(filters),
-    });
-  } catch (err) {
-    return failed('preview', err);
-  }
-}
+export const POST = timed(
+  '/api/mobile/agent/picks/preview',
+  'POST',
+  async function POST(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
+    const body = await readBody(req, pickPreviewSchema);
+    if ('response' in body) return body.response;
+    try {
+      const { filters, kind } = body.data;
+      const [places, cities] = await Promise.all([
+        previewPicks(filters, kind),
+        previewCities(filters),
+      ]);
+      return NextResponse.json({
+        places,
+        cities,
+        title: defaultTitle(filters),
+      });
+    } catch (err) {
+      return failed('preview', err);
+    }
+  },
+);

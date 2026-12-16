@@ -15,6 +15,7 @@
  * (CLAUDE.md §3.7); RLS on `push_devices` has no policies.
  */
 import { mobileUser, unauthorized } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { pushDeviceForgetSchema, pushDeviceSchema } from '@/lib/zod/push-device';
 import { NextResponse } from 'next/server';
@@ -30,7 +31,7 @@ async function body(req: Request): Promise<unknown> {
   }
 }
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/push-device', 'POST', async function POST(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
   const parsed = pushDeviceSchema.safeParse(await body(req));
@@ -51,22 +52,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'server_error' }, { status: 500 });
   }
   return NextResponse.json({ ok: true });
-}
+});
 
-export async function DELETE(req: Request) {
-  const user = await mobileUser(req);
-  if (!user) return unauthorized();
-  const parsed = pushDeviceForgetSchema.safeParse(await body(req));
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+export const DELETE = timed(
+  '/api/mobile/push-device',
+  'DELETE',
+  async function DELETE(req: Request) {
+    const user = await mobileUser(req);
+    if (!user) return unauthorized();
+    const parsed = pushDeviceForgetSchema.safeParse(await body(req));
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  const { error } = await createServiceClient()
-    .from('push_devices')
-    .delete()
-    .eq('token', parsed.data.token)
-    .eq('user_id', user.id);
-  if (error) {
-    console.error('push-device forget failed:', error.message);
-    return NextResponse.json({ error: 'server_error' }, { status: 500 });
-  }
-  return NextResponse.json({ ok: true });
-}
+    const { error } = await createServiceClient()
+      .from('push_devices')
+      .delete()
+      .eq('token', parsed.data.token)
+      .eq('user_id', user.id);
+    if (error) {
+      console.error('push-device forget failed:', error.message);
+      return NextResponse.json({ error: 'server_error' }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true });
+  },
+);

@@ -13,15 +13,16 @@
  */
 
 import { fetchAreas } from '@/lib/areas/areas';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export const GET = timed('/api/mobile/areas', 'GET', async function GET() {
   try {
     return NextResponse.json(await fetchAreas());
   } catch (err) {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
+});

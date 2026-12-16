@@ -19,6 +19,7 @@
  */
 
 import { mobileUser } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import type { Json } from '@/lib/supabase/database.types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { rateLimiter } from '@/lib/utils/rate-limit';
@@ -30,7 +31,7 @@ export const runtime = 'nodejs';
 const RATE_LIMIT_PER_MIN = 12;
 const rateLimited = rateLimiter(RATE_LIMIT_PER_MIN);
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/events', 'POST', async function POST(req: Request) {
   let body: unknown;
   try {
     body = await req.json();
@@ -71,4 +72,4 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ accepted: rows.length });
-}
+});

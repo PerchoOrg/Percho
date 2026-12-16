@@ -32,10 +32,12 @@ const clock = new Intl.DateTimeFormat('en-US', {
 
 export async function SiteHealth() {
   const db = createUncachedServiceClient();
-  const [day, week, month, last] = await Promise.all([
+  const [day, week, month, routes, hours, last] = await Promise.all([
     db.rpc('site_check_buckets', { p_hours: 24, p_minutes: QUARTER }),
     db.rpc('site_check_buckets', { p_hours: 24 * 7, p_minutes: 120 }),
     db.rpc('site_check_buckets', { p_hours: 24 * 30, p_minutes: 24 * 60 }),
+    db.rpc('request_timing_routes', { p_hours: 24 }),
+    db.rpc('request_timing_buckets', { p_hours: 24, p_minutes: 60 }),
     db
       .from('site_checks')
       .select('at, ok, feed_ms, db_ms, total_ms, error')
@@ -47,6 +49,9 @@ export async function SiteHealth() {
   const quarters = ((day.data ?? []) as CheckBucket[]).filter((b) => b.expected > 0);
   const now = last.data;
   const failed = day.error ?? week.error ?? month.error ?? last.error;
+  const asked = routes.data ?? [];
+  const hourly = hours.data ?? [];
+  const requests = asked.reduce((n, r) => n + r.requests, 0);
 
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-surface p-4">
@@ -175,6 +180,64 @@ export async function SiteHealth() {
           ) : null}
         </div>
       </div>
+
+      <h3 className="mt-5 font-semibold text-[13px]">Requests from the app, last 24 hours</h3>
+      <p className="mt-0.5 mb-3 text-muted text-xs">
+        Every request the app made, timed on the server from arrival to answer — the trip to the
+        phone is not in it. Typical is the middle request; slow is the one 19 in 20 beat.
+      </p>
+      {routes.error || hours.error ? (
+        <p className="text-red-600 text-xs">
+          ● The timings could not be read: {(routes.error ?? hours.error)?.message}
+        </p>
+      ) : requests === 0 ? (
+        <p className="text-muted text-xs">No request has been timed yet.</p>
+      ) : (
+        <div className="grid gap-4 xl:grid-cols-[1fr_1fr]">
+          <LineChart
+            title="Request time each hour of the last 24, in milliseconds"
+            labels={hourly.map((b) => `${clock.format(new Date(b.bucket))} ET`)}
+            unit=" ms"
+            series={[
+              { name: 'Typical', color: SERIES_COLORS[0], values: hourly.map((b) => b.p50) },
+              { name: 'Slow', color: SERIES_COLORS[1], values: hourly.map((b) => b.p95) },
+            ]}
+          />
+          <div className="max-h-72 overflow-auto">
+            <table className="w-full text-[13px]">
+              <thead className="text-left text-muted text-xs">
+                <tr>
+                  <th className="pb-1 font-normal">Request</th>
+                  <th className="pb-1 text-right font-normal">Count</th>
+                  <th className="pb-1 text-right font-normal">Typical</th>
+                  <th className="pb-1 text-right font-normal">Slow</th>
+                  <th className="pb-1 text-right font-normal">Slowest</th>
+                  <th className="pb-1 text-right font-normal">Failed</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {asked.map((r) => (
+                  <tr key={`${r.method} ${r.route}`} className="border-line border-t">
+                    <td className="py-1 pr-2">
+                      {r.method === 'GET' ? '' : `${r.method} `}
+                      {r.route.replace('/api/mobile/', '')}
+                    </td>
+                    <td className="text-right">{r.requests}</td>
+                    <td className="text-right">{formatMs(r.p50)}</td>
+                    <td className={`text-right ${r.p95 > SLOW_FEED_MS ? 'text-amber-600' : ''}`}>
+                      {formatMs(r.p95)}
+                    </td>
+                    <td className="text-right">{formatMs(r.slowest)}</td>
+                    <td className={`text-right ${r.failed > 0 ? 'text-red-600' : 'text-muted'}`}>
+                      {r.failed}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

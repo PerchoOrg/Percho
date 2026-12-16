@@ -10,13 +10,14 @@
  */
 
 import { mapEntities } from '@/lib/listings/search';
+import { timed } from '@/lib/site-health/timed';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { mobileMapBoundsSchema } from '@/lib/zod/mobile-map';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/map', 'GET', async function GET(req: Request) {
   const p = new URL(req.url).searchParams;
   const parsed = mobileMapBoundsSchema.safeParse({
     minLat: p.get('minLat'),
@@ -36,4 +37,4 @@ export async function GET(req: Request) {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
+});

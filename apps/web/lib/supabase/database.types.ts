@@ -4230,6 +4230,33 @@ export type Database = {
           },
         ]
       }
+      request_timings: {
+        Row: {
+          at: string
+          id: number
+          method: string
+          ms: number
+          route: string
+          status: number
+        }
+        Insert: {
+          at?: string
+          id?: never
+          method: string
+          ms: number
+          route: string
+          status: number
+        }
+        Update: {
+          at?: string
+          id?: never
+          method?: string
+          ms?: number
+          route?: string
+          status?: number
+        }
+        Relationships: []
+      }
       research_responses: {
         Row: {
           answers: Json
@@ -5293,6 +5320,28 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      request_timing_buckets: {
+        Args: { p_hours: number; p_minutes: number }
+        Returns: {
+          bucket: string
+          failed: number
+          p50: number
+          p95: number
+          requests: number
+        }[]
+      }
+      request_timing_routes: {
+        Args: { p_hours: number }
+        Returns: {
+          failed: number
+          method: string
+          p50: number
+          p95: number
+          requests: number
+          route: string
+          slowest: number
+        }[]
+      }
       site_check: { Args: never; Returns: undefined }
       site_check_buckets: {
         Args: { p_hours: number; p_minutes: number }

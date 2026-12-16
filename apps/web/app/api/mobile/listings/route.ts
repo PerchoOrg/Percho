@@ -10,11 +10,12 @@
  */
 
 import { fetchListingSummaries, parseSummaryIds } from '@/lib/listings/summaries';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/listings', 'GET', async function GET(req: Request) {
   const ids = parseSummaryIds(new URL(req.url).searchParams.get('ids'));
   if (ids.length === 0) {
     return NextResponse.json({ error: 'ids required (comma-separated uuids)' }, { status: 400 });
@@ -27,4 +28,4 @@ export async function GET(req: Request) {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
+});

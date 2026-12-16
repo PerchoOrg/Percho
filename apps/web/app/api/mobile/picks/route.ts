@@ -11,11 +11,12 @@
 import { mobileUser, unauthorized } from '@/lib/agent-films/server';
 import { failed } from '@/lib/picks/http';
 import { picksForBuyer } from '@/lib/picks/server';
+import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/picks', 'GET', async function GET(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
   try {
@@ -23,4 +24,4 @@ export async function GET(req: Request) {
   } catch (err) {
     return failed('buyer', err);
   }
-}
+});

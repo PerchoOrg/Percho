@@ -20,6 +20,7 @@
 
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
 import { resolveSearchPlace, searchCandidates } from '@/lib/listings/search-place';
+import { timed } from '@/lib/site-health/timed';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
@@ -27,7 +28,7 @@ import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/search', 'GET', async function GET(req: Request) {
   const raw = new URL(req.url).searchParams.get('q') ?? '';
   const parsed = mobileSearchQuerySchema.safeParse(raw);
   if (!parsed.success) {
@@ -53,7 +54,7 @@ export async function GET(req: Request) {
     const message = err instanceof Error ? err.message : 'unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
+});
 
 async function logSearch(r: SearchResultDTO): Promise<void> {
   const { error } = await createUncachedServiceClient()

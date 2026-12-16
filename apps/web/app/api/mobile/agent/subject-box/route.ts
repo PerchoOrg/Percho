@@ -48,6 +48,7 @@ import {
   saveSubjectBox,
   subjectKeep,
 } from '@/lib/poi/subject-box';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import {
   PhotoDelete,
@@ -60,7 +61,7 @@ import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent/subject-box', 'GET', async function GET(req: Request) {
   const auth = await requireAgent(req);
   if ('response' in auth) return auth.response;
 
@@ -86,83 +87,93 @@ export async function GET(req: Request) {
     deleted: data?.status === 'rejected',
     awaitsRecut: await boxAwaitsRecut(sb, photo.data),
   });
-}
+});
 
-export async function POST(req: Request) {
-  const auth = await requireAgent(req);
-  if ('response' in auth) return auth.response;
+export const POST = timed(
+  '/api/mobile/agent/subject-box',
+  'POST',
+  async function POST(req: Request) {
+    const auth = await requireAgent(req);
+    if ('response' in auth) return auth.response;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
-  }
-  const recut = SubjectBoxRecut.safeParse(body);
-  if (recut.success) {
-    const sb = createServiceClient();
-    if (!(await mayEditBox(sb, auth.agent, recut.data.photoId)))
-      return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+    let body: unknown;
     try {
-      return NextResponse.json({ requeued: await requeueClipsForBox(sb, recut.data.photoId) });
-    } catch (e) {
-      console.error('[mobile/agent/subject-box] recut failed', e instanceof Error ? e.message : e);
-      return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
     }
-  }
+    const recut = SubjectBoxRecut.safeParse(body);
+    if (recut.success) {
+      const sb = createServiceClient();
+      if (!(await mayEditBox(sb, auth.agent, recut.data.photoId)))
+        return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+      try {
+        return NextResponse.json({ requeued: await requeueClipsForBox(sb, recut.data.photoId) });
+      } catch (e) {
+        console.error(
+          '[mobile/agent/subject-box] recut failed',
+          e instanceof Error ? e.message : e,
+        );
+        return NextResponse.json({ error: 'recut_failed' }, { status: 502 });
+      }
+    }
 
-  const del = PhotoDelete.safeParse(body);
-  if (del.success) {
+    const del = PhotoDelete.safeParse(body);
+    if (del.success) {
+      const sb = createServiceClient();
+      if (!(await mayEditBox(sb, auth.agent, del.data.photoId)))
+        return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+      try {
+        await deletePhoto(sb, del.data.photoId, auth.agent.id, del.data.reason);
+        return NextResponse.json({ ok: true });
+      } catch (e) {
+        // Somebody else's upload is theirs to remove (phase616).
+        if (e instanceof UploadedByOther)
+          return NextResponse.json({ error: 'uploaded_by_other' }, { status: 403 });
+        console.error(
+          '[mobile/agent/subject-box] delete failed',
+          e instanceof Error ? e.message : e,
+        );
+        return NextResponse.json({ error: 'save_failed' }, { status: 502 });
+      }
+    }
+
+    const approve = SubjectBoxApprove.safeParse(body);
+    if (approve.success) {
+      const sb = createServiceClient();
+      if (!(await mayEditBox(sb, auth.agent, approve.data.photoId)))
+        return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+      try {
+        await approveSubjectBox(sb, approve.data.photoId, auth.agent.id, approve.data.reason);
+        return NextResponse.json({ ok: true });
+      } catch (e) {
+        console.error(
+          '[mobile/agent/subject-box] approve failed',
+          e instanceof Error ? e.message : e,
+        );
+        return NextResponse.json({ error: 'save_failed' }, { status: 502 });
+      }
+    }
+
+    const parsed = SubjectBoxSave.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+    const { photoId } = parsed.data;
+    const drawn = parsed.data.box;
+    const box = drawn && normalizeBox(drawn[0], drawn[1], drawn[0] + drawn[2], drawn[1] + drawn[3]);
+    // A box too thin to be a subject, or one around the whole photo, is a slip
+    // of the finger rather than an answer.
+    if (drawn && !box) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+
     const sb = createServiceClient();
-    if (!(await mayEditBox(sb, auth.agent, del.data.photoId)))
+    if (!(await mayEditBox(sb, auth.agent, photoId)))
       return NextResponse.json({ error: 'not_yours' }, { status: 403 });
+
     try {
-      await deletePhoto(sb, del.data.photoId, auth.agent.id, del.data.reason);
-      return NextResponse.json({ ok: true });
+      await saveSubjectBox(sb, photoId, box, auth.agent.id, parsed.data.reason);
+      return NextResponse.json({ box, awaitsRecut: await boxAwaitsRecut(sb, photoId) });
     } catch (e) {
-      // Somebody else's upload is theirs to remove (phase616).
-      if (e instanceof UploadedByOther)
-        return NextResponse.json({ error: 'uploaded_by_other' }, { status: 403 });
-      console.error('[mobile/agent/subject-box] delete failed', e instanceof Error ? e.message : e);
+      console.error('[mobile/agent/subject-box] save failed', e instanceof Error ? e.message : e);
       return NextResponse.json({ error: 'save_failed' }, { status: 502 });
     }
-  }
-
-  const approve = SubjectBoxApprove.safeParse(body);
-  if (approve.success) {
-    const sb = createServiceClient();
-    if (!(await mayEditBox(sb, auth.agent, approve.data.photoId)))
-      return NextResponse.json({ error: 'not_yours' }, { status: 403 });
-    try {
-      await approveSubjectBox(sb, approve.data.photoId, auth.agent.id, approve.data.reason);
-      return NextResponse.json({ ok: true });
-    } catch (e) {
-      console.error(
-        '[mobile/agent/subject-box] approve failed',
-        e instanceof Error ? e.message : e,
-      );
-      return NextResponse.json({ error: 'save_failed' }, { status: 502 });
-    }
-  }
-
-  const parsed = SubjectBoxSave.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-  const { photoId } = parsed.data;
-  const drawn = parsed.data.box;
-  const box = drawn && normalizeBox(drawn[0], drawn[1], drawn[0] + drawn[2], drawn[1] + drawn[3]);
-  // A box too thin to be a subject, or one around the whole photo, is a slip
-  // of the finger rather than an answer.
-  if (drawn && !box) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-
-  const sb = createServiceClient();
-  if (!(await mayEditBox(sb, auth.agent, photoId)))
-    return NextResponse.json({ error: 'not_yours' }, { status: 403 });
-
-  try {
-    await saveSubjectBox(sb, photoId, box, auth.agent.id, parsed.data.reason);
-    return NextResponse.json({ box, awaitsRecut: await boxAwaitsRecut(sb, photoId) });
-  } catch (e) {
-    console.error('[mobile/agent/subject-box] save failed', e instanceof Error ? e.message : e);
-    return NextResponse.json({ error: 'save_failed' }, { status: 502 });
-  }
-}
+  },
+);

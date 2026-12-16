@@ -20,6 +20,7 @@ import {
   shareCardEnabled,
   unauthorized,
 } from '@/lib/agent-films/server';
+import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { nextCandidate, slugify } from '@/lib/utils/slug';
 import { AgentJoin } from '@/lib/zod/agent-films';
@@ -42,15 +43,15 @@ const ownCard = async (agent: AgentRow) => ({
   canReviewPhotos: agent.super_admin === true,
 });
 
-export async function GET(req: Request) {
+export const GET = timed('/api/mobile/agent', 'GET', async function GET(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
   const agent = await agentOf(user.id);
   if (!agent) return notAgent();
   return NextResponse.json({ agent: await ownCard(agent) });
-}
+});
 
-export async function POST(req: Request) {
+export const POST = timed('/api/mobile/agent', 'POST', async function POST(req: Request) {
   const user = await mobileUser(req);
   if (!user) return unauthorized();
 
@@ -119,4 +120,4 @@ export async function POST(req: Request) {
   return agent
     ? NextResponse.json({ agent: await ownCard(agent) })
     : NextResponse.json({ error: 'save_failed' }, { status: 500 });
-}
+});

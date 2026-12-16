@@ -16,12 +16,13 @@
  * `buyer_tastes.user_id` reference `auth.users on delete cascade`.
  */
 
+import { timed } from '@/lib/site-health/timed';
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function DELETE(req: Request) {
+export const DELETE = timed('/api/mobile/account', 'DELETE', async function DELETE(req: Request) {
   const authHeader = req.headers.get('authorization') ?? '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : '';
   if (!token) {
@@ -39,4 +40,4 @@ export async function DELETE(req: Request) {
   }
 
   return new NextResponse(null, { status: 204 });
-}
+});
