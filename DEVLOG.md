@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 00:45 UTC — phase1045.1: Dove Lake's live Spotlight credited to the agent who asked for it
+
+**Objective**: owner, after publishing Vivian's Dove Lake Spotlight: 「我觉得另外那个agent也要求了 就把头像换成他的」, then 「你他发邮箱更新状态 并且要求他上传头像和别的信息 draft now」.
+**Actions**: `agent_films` `8bfe0c91` `agent_id` Vivian (`6b018021`) → Austin Magnon (`fd217a0f`, the eXp agent behind request #6); he had no Dove Lake Spotlight of his own. `pnpm tour dove-lake --run 296eba04 --agent-film 8bfe0c91 --steps assemble` → assembly `f2382186` ready (stream `5f9342fd…`), replacing the live cut. End card checked: "AM" initials (no headshot), "Austin Magnon", "eXp Realty · 6789772647", "Dove Lake". `percho.co/watch/c/dove-lake?agent=austin-magnon` → 200, names him. Gmail draft to him in the owner's account (not sent): film live + link, add a headshot (Agent tab → the AM circle → Change photo), check name/brokerage/phone, add licence no., his own photos welcome.
+**Issues**: the end card's photo is burned into the video — once he adds a headshot the cut needs `--steps assemble` again (by hand). The phone prints unformatted. `requests:notify` has not emailed requests #6/#7: it reads "live" off `/api/mobile/map/places`, which may not list a Spotlight-only community — the owner's draft covers Austin.
+**Next steps**: owner sends the draft; re-cut the end card when `agents.headshot_url` is set.
+
 ## 2026-12-16 00:20 UTC — phase1045: a pair is one amenity; Vivian's two Spotlights re-cut
 
 **Objective**: owner on the two Spotlights: 「三张一样的照片只留第一张」 (Canterbury Reserve) and 「dove lake第二张是大门应该放到第一个」.
