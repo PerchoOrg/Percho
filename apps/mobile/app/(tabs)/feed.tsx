@@ -190,10 +190,10 @@ import { openLink } from "../../lib/open-link";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
-	parseSharedParam,
 	putOnTop,
 	shareTargetForCard,
 	sharedCardInPool,
+	unconsumedShare,
 } from "../../lib/share/share-link";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
@@ -924,9 +924,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const { shared } = useLocalSearchParams<{ shared?: string }>();
 	const [pendingShare, setPendingShare] = useState<SharedRef | null>(null);
+	const consumedShare = useRef<string | null>(null);
 	useEffect(() => {
-		const ref = parseSharedParam(shared);
-		if (!ref) return;
+		const ref = unconsumedShare(shared, consumedShare.current);
+		if (!ref || typeof shared !== "string") return;
+		consumedShare.current = shared;
 		setPendingShare(ref);
 		router.setParams({ shared: undefined });
 	}, [shared]);
@@ -934,7 +936,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// owner 2026-12-07, opening a link: 「突然闪出问题卡片然后再显示community
 	// card」). The deck's own first card — a question since phase769 — was drawn
 	// for the moment between the pool's arrival and `putOnTop`.
-	const sharing = pendingShare !== null || parseSharedParam(shared) !== null;
+	const sharing =
+		pendingShare !== null ||
+		unconsumedShare(shared, consumedShare.current) !== null;
 	useEffect(() => {
 		if (!pendingShare || deck.length === 0) return;
 		const card = sharedCardInPool(pool, pendingShare);
