@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 21:55 UTC — phase1055.1: the 43 Atlanta boards planned again under the balance rule — v2 on /review
+
+**Actions**: every community board in `review` (43, all Atlanta's) re-planned on its own run (`pnpm tour <slug> --run <id> --steps plan`, three at a time, `/tmp/atlanta/replan.sh`, logs `/tmp/atlanta/replan/`), then `openBoard` with a note saying why; v1 closed by it. No research, no fetch, nothing rendered.
+**Results**: 43 of 43 planned; shots now 12–18 (were 6–23). Thin ones filled: River's Station 6 → 12, Cascade Parc 7 → 15, Bedford Estates 8 → 15, Briar Creek 9 → 15, Parkview Estates 10 → 15, Hammond Hills 11 → 15, Amhurst 11 → 15, Sable Chase 11 → 15, 1871 Hollywood 10 → 12. Long ones trimmed to ten surroundings: Northcrest 23 → 18, Reynoldstown 22 → 17, Cross Creek 22 → 18, Brookwood Hills 21 → 18, Georgetown 21 → 18. River's Station and 1871 Hollywood stay under 15: no more near places with a usable photo.
+**Open**: the films with 1–2 own shots are now mostly their surroundings — his call on the boards whether that is a film.
+
 ## 2026-12-16 21:50 UTC — phase1055: the surroundings in balance with the community — ten shots beside a community that carries its film, a thin one filled to fifteen
 
 **Objective**: owner, on Atlanta's boards of 6–10 shots: 「周边不能多于社区这个说法不妥 逻辑是 尽量多找社区 如果足量多于5个 周边不要太多10好几个 显得不平衡 … 如果社区本身实在没有 周边再少于社区那就没有信息量了 比头重脚轻更严重」.
