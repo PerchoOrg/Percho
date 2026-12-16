@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 04:40 UTC — phase1046.3: Homes count reverted (the deck plays photos; "That's all" was a Supabase outage); shared-link fix by OTA to 36, 34, 33
+
+**Objective**: owner: 「ota」 and 「现在我们的房子展示是实时生产的自动滑动视频 homes要根据实际数据显示 点进去就自动播放 难道不是这个逻辑？」.
+**Found**: he is right. A community's Homes deck asks the feed WITHOUT `videosOnly` (`use-feed-pool.ts`, `homesOfPlace`) and draws every home from its photos — Dove Lake's deck request returns its 3 homes. phase1046.1 counted only filmed homes: wrong. What emptied his deck: Supabase's origin was down 02:40–02:43 UTC — Cloudflare `521 Web server is down`, `522 Connection timed out`, `525 SSL handshake failed` on `/api/mobile/feed` ("community pool fetch failed", 500s), `/api/mobile/picks`, `/api/mobile/events`, 401s on `/api/mobile/agent`. His Homes tap at 02:41:11 got a 200 whose listing read had failed → "That's all of Dove Lake". Supabase status page: all operational — our project alone. Together with the afternoon's statement timeout / pool exhaustion (23:23–23:29 UTC) and a 32 s read at ~02:45: the database instance is under strain or restarting.
+**Actions**:
+- `fc346c181` reverts phase1046.1 (`fetchHomesForSale` counts every active home again).
+- OTA of phase1046 only (narrow), checkouts with their own `pnpm install --frozen-lockfile --ignore-scripts`, fingerprints equal, tsc 0, lib/share 29 tests each:
+  - 36 (store 1.2.0, `18e8bc6a…`) — the FIRST OTA to it: base build 36's commit `47bd7f98a` + app.json `buildNumber` "36" (without it the fingerprint reads `d6a8b46c…`) → group `a40df762-128c-4541-93d4-b37a34a0ac76`.
+  - 34 (TestFlight 1.2.0, `5e73a027…`) on `ota/5a680473` → `2965c55f-222c-451f-bb1c-be2689841f33`.
+  - 33 (1.1.4, `8aeb975e…`) on `ota/40d5cbd0` → `42724059-4c6d-4771-8576-0bb8cdfef570`.
+  Tagged `ota/<group>` and pushed; update list re-read before and after, nothing foreign between.
+**Next steps**: live on his phone's second cold start. Rollback: `eas update:rollback --channel production` per runtime. Unseen on a phone. The database: look at the Supabase dashboard's Reports (CPU / memory / connections) for 23:20 and 02:40 UTC — compute size is a spend question for him.
+
 ## 2026-12-16 03:40 UTC — phase1046: a shared link left the feed on its skeleton; Homes offered for homes the deck cannot show
 
 **Objective**: owner, tapping `www.percho.co/watch/c/dove-lake`: 「进了feed但是一直白屏 下午也有几次没load … 是不是数据库？」 (screenshot: the deck skeleton), 「如果我自己去搜索名字点开就能看到社区视频」, then 「显示了homes 点击后却是thats all 如果没有房子就不应该显示」.
