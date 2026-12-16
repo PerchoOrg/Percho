@@ -4563,6 +4563,42 @@ export type Database = {
         }
         Relationships: []
       }
+      site_checks: {
+        Row: {
+          at: string
+          db_ms: number | null
+          error: string | null
+          feed_ms: number | null
+          id: number
+          ok: boolean | null
+          request_id: number | null
+          status: number | null
+          total_ms: number | null
+        }
+        Insert: {
+          at?: string
+          db_ms?: number | null
+          error?: string | null
+          feed_ms?: number | null
+          id?: never
+          ok?: boolean | null
+          request_id?: number | null
+          status?: number | null
+          total_ms?: number | null
+        }
+        Update: {
+          at?: string
+          db_ms?: number | null
+          error?: string | null
+          feed_ms?: number | null
+          id?: never
+          ok?: boolean | null
+          request_id?: number | null
+          status?: number | null
+          total_ms?: number | null
+        }
+        Relationships: []
+      }
       site_views: {
         Row: {
           at: string
@@ -5257,6 +5293,21 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      site_check: { Args: never; Returns: undefined }
+      site_check_buckets: {
+        Args: { p_hours: number; p_minutes: number }
+        Returns: {
+          bucket: string
+          db_p50: number
+          db_p95: number
+          expected: number
+          feed_p50: number
+          feed_p95: number
+          total_p50: number
+          total_p95: number
+          up: number
+        }[]
+      }
       st_3dclosestpoint: {
         Args: { geom1: unknown; geom2: unknown }
         Returns: unknown

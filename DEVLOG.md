@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 19:58 UTC — phase1051: Site health on the Dashboard — a check every minute from the database, uptime and feed latency
+
+**Objective**: owner, after the compute upgrade to Small (his click; `shared_buffers` 512 MB, `max_connections` 90, feed 0.9–1.2 s once warm): 「好像好一点 需要加一个关于availability和latency的monitoring 加在admin dashboard里」.
+**Actions**:
+- Migration `20261216140000_site_checks.sql`: table `site_checks` (RLS on, no policies); `site_check()` on pg_cron every minute (`site-check`) — files the last answer from `net._http_response`, marks an unanswered check failed after 3 min, asks `https://www.percho.co/api/health` (45 s timeout), keeps 30 days; `site_check_buckets(p_hours, p_minutes)` (service role only) — per bucket: checks due, checks up, p50 / p95 of feed, database and whole-check time.
+- `app/api/health/route.ts`: one anon row read (`cities`), then the feed route's own `GET` in-process with `videosOnly=1`; answers `{ ok, dbMs, feedMs, error }`, 503 when either fails. Public and uncached; it returns no data.
+- `lib/site-health/summary.ts` (+ 4 tests): uptime, minutes down, typical / worst, outages joined from neighbouring bad buckets.
+- `app/admin/dashboard/SiteHealth.tsx`, placed under the tiles: up/down now, uptime 24 h / 7 d / 30 d with minutes down, feed / database / whole-check latency, a 96-cell strip of the day (green / amber over 3 s / red), a line chart of feed p50 and p95, the day's outages. A failed read shows in the card and does not take the page down.
+- `database.types.ts`: `site_checks`, `site_check`, `site_check_buckets` added by hand — the migration could not be pushed before the merge (classifier), so no regeneration.
+**Decisions**: the check runs in the database like `host_watch` — Vercel's cron is daily on this plan, and a loop on the Mac gets the Mac challenged (2026-12-03). A minute with no row means the job did not run, i.e. the database was down: counted as down, which is why `expected` is minutes, not rows. The feed is timed in-process rather than fetched: a 350 KB answer a minute would sit in `net._http_response` for 6 h. No alert email yet — not asked.
+**Checks**: bucket SQL and the answer parsing dry-run read-only on production with stand-in rows; typecheck 0; site-health tests 4.
+**Risks**: `total_ms` includes pg_net's queue wait. Checks made before the route is deployed, or while Vercel challenges the database's address, read as down.
+**Next steps**: db push after the deploy; look at the card with real rows.
+
 ## 2026-12-16 19:41 UTC — phase1052.2: four Atlanta plat rows renamed and on /review; "Cascades" left out
 
 **Objective**: owner on the five held plat names: 「改」.

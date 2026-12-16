@@ -63,6 +63,7 @@ import { z } from 'zod';
 import { AutoRefresh } from './AutoRefresh';
 import { ReleaseGap } from './ReleaseGap';
 import { ReviewList, type ReviewListRow } from './ReviewList';
+import { SiteHealth } from './SiteHealth';
 import { BRAND_GREEN, SERIES_COLORS } from './chart-colors';
 import { ColumnChart, LineChart } from './charts';
 
@@ -924,6 +925,8 @@ export default async function DashboardPage({
           sub={`${buyersCounted.length} accounts in all`}
         />
       </div>
+
+      <SiteHealth />
 
       <div className="flex flex-wrap gap-2 text-[13px]">
         <span className="self-center text-ink2 text-xs">Waiting on someone:</span>

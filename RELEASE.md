@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-16
+- Admin: the Dashboard now shows whether the site is up and how fast it answers — checked every minute, with the share of time up over the last day, week and month, how long the feed takes to load, and when any trouble happened
 - App: while a neighborhood's film is loading, its card now shows the film's own opening picture, so nothing changes when the film starts — before, a different photo showed first and then the film jumped in
 - App and website: 88 filmed neighborhoods now have a picture from their own film (a lake, the pool, the courts, the golf course) as their small photo in search, saved and "You may also like", instead of the same tree-lined street most of them came with
 - App and website: pages and the main feed load faster — the servers now sit next to the database instead of across the country, and the feed no longer reads every film ever made to find the ones on show
