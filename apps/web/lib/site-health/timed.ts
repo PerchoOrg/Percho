@@ -25,6 +25,18 @@ async function record(route: string, method: string, status: number, ms: number)
   }
 }
 
+/** Names the route on its answer, for the phone's own timing of it (phase1054). */
+export const ROUTE_HEADER = 'x-percho-route';
+
+function named(response: Response, route: string): Response {
+  try {
+    response.headers.set(ROUTE_HEADER, route);
+  } catch {
+    // A response whose headers cannot be changed goes out as it is.
+  }
+  return response;
+}
+
 export function timed<A extends unknown[]>(
   /** The route as its folder names it: `/api/mobile/community/[id]`. */
   route: string,
@@ -37,14 +49,14 @@ export function timed<A extends unknown[]>(
       process.env.VERCEL_ENV !== 'production' ||
       (request instanceof Request && request.headers.has(PROBE_HEADER))
     ) {
-      return handler(...args);
+      return named(await handler(...args), route);
     }
     const started = Date.now();
     let status = 500;
     try {
       const response = await handler(...args);
       status = response.status;
-      return response;
+      return named(response, route);
     } finally {
       waitUntil(record(route, method, status, Date.now() - started));
     }

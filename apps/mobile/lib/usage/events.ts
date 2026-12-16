@@ -128,6 +128,18 @@ export interface FinderOpenEvent extends UsageBase {
 	kind: string;
 }
 
+/**
+ * A wait, as the phone saw it (phase1054) — see `timing.ts`. `route` and
+ * `status` are a request's; `status` 0 is no answer at all.
+ */
+export interface TimingEvent extends UsageBase {
+	type: "timing";
+	what: "request" | "feed_ready" | "film_start";
+	ms: number;
+	route?: string;
+	status?: number;
+}
+
 export type UsageEvent =
 	| AppOpenEvent
 	| AppBackgroundEvent
@@ -140,7 +152,8 @@ export type UsageEvent =
 	| FinderOpenEvent
 	| TutorialEndEvent
 	| RolePickEvent
-	| AuthEvent;
+	| AuthEvent
+	| TimingEvent;
 
 type Unstamped<T> = T extends unknown ? Omit<T, "seq" | "at"> : never;
 /** A usage event before the queue numbers and dates it. */

@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 21:41 UTC — phase1054: the phone times what a person waits for — every request, app open to first card, card to film moving
+
+**Objective**: owner on phase1053's server-side timings: 「要检测端到端 用户体验的延迟」.
+**Actions**:
+- `apps/mobile/lib/usage/timing.ts` (+ 3 tests): a `timing` usage event, three kinds. `request` — `installRequestTiming()` (root layout) wraps `globalThis.fetch` once: every call to `apiBase()/api/…` is timed from asked to received (React Native's `fetch` resolves when the body is in), filed under the route the server names, status 0 when there was no answer; `/api/mobile/events` is not timed. `feed_ready` — once a launch, from the module's load to the feed's first dealt card (`feed.tsx`). `film_start` — `CardVideo`: a card coming to the front to `onFirstFrameRender`, 0 when its frame was already drawn.
+- `timed` (web) puts `x-percho-route` on every answer, so the phone files a request under `/api/mobile/community/[id]`, not a path with an id in it.
+- Migration `20261216230000_phone_timings.sql`: `phone_timings(p_hours)` over `mobile_events` (per kind and route: phones, count, failed, p50, p95, slowest) and a partial index on `at` for `type = 'timing'`. No new table: the events route already takes any type.
+- Dashboard: Site health gets "What people waited for, last 24 hours" — app opened → first card, card in front → film moving, phones reporting, and a per-request table. The Dashboard's two all-events reads now leave `timing` out (one per request would have run them past their page cap).
+**Decisions**: one wrap of `fetch` over touching the ~25 call sites — nothing can be missed, and a new call is timed without knowing about it. Events ride the existing queue (cap 500, drained at 20 and on background).
+**Risks**: `feed_ready` counts from JS start (native launch is before it), and a launch that sits on onboarding before the feed reads long — read the typical, not the slowest. A film that stalls AFTER its first frame is not seen. Unseen on a device.
+**Checks**: mobile tsc 0, web tsc 0; usage + site-health tests green.
+**Next steps**: db push; phones report only after an OTA — his 「ota」.
+
 ## 2026-12-16 20:18 UTC — phase1053: every request the app makes is timed; Site health shows them per route
 
 **Objective**: owner on the Site health card: 「不止是health api 我要看实际请求的latency」.

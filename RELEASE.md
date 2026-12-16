@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-16
+- Admin: Site health will also show what people actually wait for on their phones — how long from opening the app to the first card, from a card to its film moving, and each kind of request, network included (starts with the next app update)
 - Admin: the Dashboard's Site health now times every request the app really makes — how long each kind takes typically and at its slowest, how many there were and how many failed, over the last day
 - Admin: the Dashboard now shows whether the site is up and how fast it answers — checked every minute, with the share of time up over the last day, week and month, how long the feed takes to load, and when any trouble happened
 - App: while a neighborhood's film is loading, its card now shows the film's own opening picture, so nothing changes when the film starts — before, a different photo showed first and then the film jumped in

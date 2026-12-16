@@ -379,6 +379,8 @@ export default async function DashboardPage({
           .from('mobile_events')
           .select('install_id, type, at, payload')
           .gte('at', since)
+          // One per request the app makes; Site health reads them itself (phase1054).
+          .neq('type', 'timing')
           .order('at', { ascending: true })
           .order('id', { ascending: true })
           .range(from, to),
@@ -401,6 +403,7 @@ export default async function DashboardPage({
           .from('mobile_events')
           .select('install_id')
           .in('user_id', adminUsers.length ? adminUsers : ['00000000-0000-0000-0000-000000000000'])
+          .neq('type', 'timing')
           .order('id', { ascending: true })
           .range(from, to),
       'team devices',

@@ -32,12 +32,13 @@ const clock = new Intl.DateTimeFormat('en-US', {
 
 export async function SiteHealth() {
   const db = createUncachedServiceClient();
-  const [day, week, month, routes, hours, last] = await Promise.all([
+  const [day, week, month, routes, hours, phone, last] = await Promise.all([
     db.rpc('site_check_buckets', { p_hours: 24, p_minutes: QUARTER }),
     db.rpc('site_check_buckets', { p_hours: 24 * 7, p_minutes: 120 }),
     db.rpc('site_check_buckets', { p_hours: 24 * 30, p_minutes: 24 * 60 }),
     db.rpc('request_timing_routes', { p_hours: 24 }),
     db.rpc('request_timing_buckets', { p_hours: 24, p_minutes: 60 }),
+    db.rpc('phone_timings', { p_hours: 24 }),
     db
       .from('site_checks')
       .select('at, ok, feed_ms, db_ms, total_ms, error')
@@ -52,6 +53,9 @@ export async function SiteHealth() {
   const asked = routes.data ?? [];
   const hourly = hours.data ?? [];
   const requests = asked.reduce((n, r) => n + r.requests, 0);
+  const waits = phone.data ?? [];
+  const wait = (what: string) => waits.find((w) => w.what === what);
+  const phoneRequests = waits.filter((w) => w.what === 'request');
 
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-surface p-4">
@@ -223,6 +227,79 @@ export async function SiteHealth() {
                       {r.route.replace('/api/mobile/', '')}
                     </td>
                     <td className="text-right">{r.requests}</td>
+                    <td className="text-right">{formatMs(r.p50)}</td>
+                    <td className={`text-right ${r.p95 > SLOW_FEED_MS ? 'text-amber-600' : ''}`}>
+                      {formatMs(r.p95)}
+                    </td>
+                    <td className="text-right">{formatMs(r.slowest)}</td>
+                    <td className={`text-right ${r.failed > 0 ? 'text-red-600' : 'text-muted'}`}>
+                      {r.failed}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <h3 className="mt-5 font-semibold text-[13px]">What people waited for, last 24 hours</h3>
+      <p className="mt-0.5 mb-3 text-muted text-xs">
+        Timed on the phones themselves, network and all. A request runs from asked to fully
+        received; one with no answer at all counts as failed.
+      </p>
+      {phone.error ? (
+        <p className="text-red-600 text-xs">
+          ● The phones' timings could not be read: {phone.error.message}
+        </p>
+      ) : waits.length === 0 ? (
+        <p className="text-muted text-xs">
+          No phone has reported yet — it starts with the app update that carries the timing.
+        </p>
+      ) : (
+        <div className="grid gap-4 xl:grid-cols-[1fr_2fr]">
+          <dl className="grid grid-cols-[1fr_auto] content-start gap-x-3 gap-y-1.5 text-[13px]">
+            {(
+              [
+                ['App opened → first card', wait('feed_ready')],
+                ['Card in front → film moving', wait('film_start')],
+              ] as const
+            ).map(([label, w]) => (
+              <div key={label} className="contents">
+                <dt>
+                  {label}
+                  <span className="text-muted"> · {w?.waits ?? 0} times</span>
+                </dt>
+                <dd className="text-right font-semibold tabular-nums">
+                  {formatMs(w?.p50 ?? null)}
+                  <span className="font-normal text-muted"> · slow {formatMs(w?.p95 ?? null)}</span>
+                </dd>
+              </div>
+            ))}
+            <div className="contents">
+              <dt>Phones reporting</dt>
+              <dd className="text-right font-semibold tabular-nums">
+                {Math.max(0, ...waits.map((w) => w.phones))}
+              </dd>
+            </div>
+          </dl>
+          <div className="max-h-72 overflow-auto">
+            <table className="w-full text-[13px]">
+              <thead className="text-left text-muted text-xs">
+                <tr>
+                  <th className="pb-1 font-normal">Request, on the phone</th>
+                  <th className="pb-1 text-right font-normal">Count</th>
+                  <th className="pb-1 text-right font-normal">Typical</th>
+                  <th className="pb-1 text-right font-normal">Slow</th>
+                  <th className="pb-1 text-right font-normal">Slowest</th>
+                  <th className="pb-1 text-right font-normal">Failed</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {phoneRequests.map((r) => (
+                  <tr key={r.route} className="border-line border-t">
+                    <td className="py-1 pr-2">{r.route.replace('/api/mobile/', '')}</td>
+                    <td className="text-right">{r.waits}</td>
                     <td className="text-right">{formatMs(r.p50)}</td>
                     <td className={`text-right ${r.p95 > SLOW_FEED_MS ? 'text-amber-600' : ''}`}>
                       {formatMs(r.p95)}

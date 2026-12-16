@@ -25,6 +25,7 @@ describe('timed', () => {
     const response = await handler(new Request('https://www.percho.co/api/mobile/feed?x=1'));
     await Promise.all(waited);
     expect(response.status).toBe(201);
+    expect(response.headers.get('x-percho-route')).toBe('/api/mobile/feed');
     expect(insert).toHaveBeenCalledWith({
       route: '/api/mobile/feed',
       method: 'GET',

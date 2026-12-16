@@ -5320,6 +5320,19 @@ export type Database = {
       }
       postgis_version: { Args: never; Returns: string }
       postgis_wagyu_version: { Args: never; Returns: string }
+      phone_timings: {
+        Args: { p_hours: number }
+        Returns: {
+          failed: number
+          p50: number
+          p95: number
+          phones: number
+          route: string
+          slowest: number
+          waits: number
+          what: string
+        }[]
+      }
       request_timing_buckets: {
         Args: { p_hours: number; p_minutes: number }
         Returns: {
