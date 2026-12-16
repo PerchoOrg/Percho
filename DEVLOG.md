@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 06:50 UTC — phase1049.1: Silverton and Edenwilde Roswell to Need photos; Ellijay and Dawsonville on show
+
+**Owner**: 「挪」 (move the two stopped boards to Need photos).
+**Actions**: `film_boards` `3d9ab1c7` (Silverton) and `fc7c46a0` (Edenwilde Roswell), stopped `no_community_footage` in `fixing`, → `waiting` with a note; no re-source run (no FMLS listing, the batch's research already found one own shot each). Adagio went to `waiting` through the new `resource` command (run `dc6bbee7`: 25 places, 0 new photos, still 1 own shot).
+**Results**: the phase1049 swap re-planned Ellijay (line 7 → `5beae586`, Tabor House front; held with "only photos with people" — a small figure on the porch) and Dawsonville (line 8 → `2282b193`, the school front); he passed both at 06:35; on show — Dawsonville `8b19eeec`, Ellijay `737f5ac1`, pages whole.
+**State**: /review — To review 0, Fixing 0, Rendering 0, Need photos 3 (Adagio, Silverton, Edenwilde Roswell).
+
 ## 2026-12-16 06:35 UTC — phase1049: a city line plays another photo of its place; "Too few photos" on a community board looks once more, then waits
 
 **Objective**: owner on phase1048's two proposals: 「做12」 — (1) a city line whose photo a board rejected takes another photo of the same place, (2) a community board marked "too few" looks for more photos once instead of re-planning down (Adagio 3 → 2 → 1 shots).
