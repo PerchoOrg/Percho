@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 16:46 UTC — phase1051.2: 88 community covers replaced with their films' own shots
+
+**Objective**: owner, after the sheets at `percho.co/demos/community-covers-2/` (phase1051.1): 「全换好」.
+**Actions**: `pnpm community:cover <slug> --apply` from the reference worktree for each of the 88 (the pipeline's pick from the latest Percho film, as on the sheets). Production data only; no code.
+**Checks**: 88/88 rows off `nextdoor/`; each new file byte-identical (md5) to the sheet's picture; live `/api/mobile/feed?stage=4&videosOnly=1`: 177 filmed, 4 still imported — the Spotlight-only laurel-springs-2, park-meadows, nottingham-gate, st-ives, left by phase564's rule.
+**Restore**: every one was `nextdoor/<slug>.jpg`, still in the bucket: `pnpm community:cover <slug> --path nextdoor/<slug>.jpg --apply`.
+**Open**: the app half of phase1051 (the first-frame poster) waits on his 「ota」.
+
 ## 2026-12-16 15:45 UTC — phase1051: a filmed community's card waits on its film's first frame; imported covers give way to the film's own shots
 
 **Objective**: owner: 「打开feed 等待的时候好像出现了一张封面照片 不是视频里第一帧 你查查chestnut hill」, then 「都做」 on the two proposals below.
