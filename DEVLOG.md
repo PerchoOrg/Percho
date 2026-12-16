@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 22:33 UTC — phase1056: the films on show audited against phase1052 / 1055 — 68 planned again, boards on /review
+
+**Objective**: owner: 「你也查查库里其他已经有视频的有多少类似的问题」, then on the read-out 「直接批量 做123」.
+**Audit** (read only, `/tmp/percho-rules/audit.mts`, the 171 Percho community films on show, their `ordered_clips`): a stock photo's mark in 55 films (every one a school photo; `hasStampMark` over the 2,108 photos in the films); a school photo of another school in 7 (Wildwood Springs, Litchfield Hundred, North Farm, Deer Run, Brookshire, Lee's Crossing, Saddle Creek); a playground as Newtown Dream Dog Park in 3 (Rivermont, Bellmoore Park, Hillbrooke); thin — under 5 own shots and under 15 in all — 15 (Towne Village 8, The Foundry 10); own ≥ 5 with more than ten surroundings 101 (19 with fifteen or more; River Walk 25) — left alone on his word (1, 2, 3 only).
+**Actions**: the union of the first four, 68 films: each planned again on the run its film on show was cut from (`pnpm tour <slug> --run <id> --steps plan`, three at a time, `/tmp/atlanta/fix.sh`, logs `/tmp/atlanta/fix/`), then `openBoard` with a note naming what was wrong — as `cutBack` does: the film stays on show until the new board's cut replaces it. Saddle Creek first as a check (Cambridge High's photo and the marked one out, Milton High still two shots), then the 67.
+**Results**: 68 of 68 planned, 68 boards in `review`; shots 15–18, except Towne Village 9 (1 own shot; no more near places with a usable photo). Nothing rendered, nothing passed. Claude ledger → $223.79.
+**Note**: a re-plan re-ranks the whole film under today's rules, so these boards differ from the film on show by more than the named shots (surroundings at ten; opener kept by `openerFirst`).
+**Next steps**: his Pass on each renders and replaces the film (one TTS request a film — 100 a day per model, three models).
+
 ## 2026-12-16 21:55 UTC — phase1055.1: the 43 Atlanta boards planned again under the balance rule — v2 on /review
 
 **Actions**: every community board in `review` (43, all Atlanta's) re-planned on its own run (`pnpm tour <slug> --run <id> --steps plan`, three at a time, `/tmp/atlanta/replan.sh`, logs `/tmp/atlanta/replan/`), then `openBoard` with a note saying why; v1 closed by it. No research, no fetch, nothing rendered.
