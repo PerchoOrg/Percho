@@ -524,6 +524,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 
 	const county = str(raw.county);
 	const videoUrl = str(raw.videoUrl);
+	const posterUrl = str(raw.posterUrl);
 	const geoUnitId = str(raw.geoUnitId);
 	// Both or neither — a lone coordinate cannot place a point.
 	const lat = num(raw.lat);
@@ -554,6 +555,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(county ? { county } : {}),
 		heroUrl,
 		...(videoUrl ? { videoUrl } : {}),
+		...(videoUrl && posterUrl ? { posterUrl } : {}),
 		...(geoUnitId ? { geoUnitId } : {}),
 		...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		...(priceLabel ? { priceLabel } : {}),
