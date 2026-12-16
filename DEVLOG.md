@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 14:44 UTC — phase1050.1: `communities.boundary` stays; compute upgrade is the owner's click
+
+**Objective**: owner on phase1050's open item: 「可以升级 你再查查能不能删去这个列」.
+**Found**: `boundary` is not a duplicate — it is the source; `boundary_geom` is derived from it by trigger `communities_set_geom_trg` (phase189). Readers and writers of the jsonb: `lib/communities/list.ts` (logo covers), `around.ts`, `city-of-point.ts`, `app/api/mobile/agent/films/route.ts` (writes), `scripts/admin/{import-county-subdivisions,merge-communities,import-community-values}.ts`, `nextdoor-seed`. On disk (compressed, TOAST): boundary 135 MB, boundary_geom 97 MB, profile 56 MB, nearby 23 MB — phase1050's 327 / 194 MB were uncompressed sizes. TOAST is read only by a query that selects the column, and the feed/page reads do not, so dropping it would not relieve memory.
+**Decisions**: not dropped. Dropping `boundary_geom` instead would break `match_community` and the in-area RPCs.
+**Issues**: the compute upgrade could not be made from the shell — no add-on command in the CLI, and the Management API token sits in the keychain (the read hung on a prompt). Owner: Supabase dashboard → Project Settings → Compute and Disk → Small; the project restarts for about a minute or two.
+**Next steps**: after his upgrade, check `shared_buffers` and watch the logs for `statement timeout`.
+
 ## 2026-12-16 13:05 UTC — phase1050: functions next to the database (pdx1); the feed reads the shot lists of the films on show only
 
 **Objective**: owner: 「现在最大的问题就是卡死和延迟 主feed not loading 其他页面加载很慢等等」, then 「做12」 on the two proposals below.
