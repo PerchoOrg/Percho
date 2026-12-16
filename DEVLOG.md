@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 04:45 UTC — phase1048: /review queue checked — Sugar Mill on show, Canterbury's board closed, five boards need footage or a script line
+
+**Objective**: owner: 「To review 两个 一个太少 一个已经上线了 / fix和render你再查一下需要我介入吗？」.
+**Found** (`film_boards`, `~/Library/Logs/percho-tour-steps.log`):
+- To review: Adagio v3, 1 shot — his two send-backs (「社区素材太少 重新做」, 「太少了」) only re-planned, and a re-plan replaces marked shots, so the board went 3 → 2 → 1. Canterbury Reserve v1 (25 shots) — Vivian's Spotlight `20b88d2a` went live 2026-12-15 23:59 UTC.
+- Rendering: Sugar Mill (passed by him 2026-12-14 23:22) — assemble failed `403 Forbidden` reading `clip-renders/clips/6b2dbbe5…-depthflow.mp4`; the file exists (uploaded 23:26:48, before the cut asked for it), so a transient storage refusal.
+- Fixing: Silverton (Dacula) and Edenwilde Roswell stopped `no_community_footage` — each had 1 own shot, he sent it back, nothing left; Adagio is the same case. None of the three has an FMLS listing matched (`listings.community_id`: 0 each). Ellijay and Dawsonville (cities) stopped `script cannot be cut as written` — a line's only photo was marked "Not this place"; by the 2026-11-15 rule the line is fixed in the script, not planned around.
+**Actions**: Try again on Sugar Mill (`retryBoard`, his account) → `generate` 0 new clips, `assemble` 21/21, on show — `88b2ee4d`. Canterbury board `71e96516` → `closed` (his word: the Spotlight is the film on show).
+**Open (his call)**: Adagio, Silverton, Edenwilde — no in-community footage source; close (no film, like Ashebrooke / The Maxwell) or wait for a shoot. Ellijay, Dawsonville — re-write the line's section (`--steps section`, one text call each), board back to To review.
+**Learnings**: "too few" on a board cannot be answered by a send-back — a re-plan only subtracts. Thin plans (phase1029.3 "minimum-shots stop") are still un-built.
+
 ## 2026-12-16 04:31 UTC — phase1047: the "new homes" send screen says what is new; the buyer's message greets them and says what the home is
 
 **Objective**: owner, on a screenshot of the send screen for client "t5" (subtitle "In t5, 4 communities I'd love to show you · since you last sent", one community card below): 「4 community哪来的只看到一个 界面和给buyer消息再优化一下」.
