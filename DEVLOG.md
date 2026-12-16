@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-16 04:31 UTC — phase1047: the "new homes" send screen says what is new; the buyer's message greets them and says what the home is
+
+**Objective**: owner, on a screenshot of the send screen for client "t5" (subtitle "In t5, 4 communities I'd love to show you · since you last sent", one community card below): 「4 community哪来的只看到一个 界面和给buyer消息再优化一下」.
+**Found**: the subtitle was `In ${pick.title}` — the list's own letter title ("t5, 4 communities I'd love to show you"), which reads as four new communities. The list has 4; only Reunion has a new home. The screen showed only communities with new homes, correctly.
+**Actions** (`apps/mobile` only, `lib/agent/picks.ts`, `app/agent/picks/send.tsx`):
+- Title "New homes for t5"; subtitle from `newHomesSummary`: "1 new home in Reunion since you last sent the list. The other 3 on it have nothing new."
+- `newHomesMessage(clientName, homes, places)` drafts in the agent's voice: "Hi Marcus, a new home just listed in Reunion: 4 bd, 3 ba, $523,990. / It's marked NEW on your list below. Want to go see it?"; several homes give a price range ("$489K to $612K") and "Which ones would you like to see?". No em dash, no bare address (phase953).
+- When every ticked home is in one community the link is `…/p/<code>#<slug>` (the anchor `SendToClient` already uses) so the page opens at it.
+- The message box is labelled "Your message to t5" and shows the link under the text, in place of the uppercase "THE LINK TO THE LIST GOES UNDER YOUR MESSAGE."; "Listed 7 h ago" in sentence case (it was `caption`, uppercase — "7 H AGO").
+- Tests: `picks.test.ts` 21 (new `newHomesSummary`, rewritten `newHomesMessage`). mobile tsc 0, mobile lint 0 errors.
+**Issues**: `pnpm check` is red on `apps/web` lint — 10 errors in `app/admin/_components/*` and `nearby-panel/photo-review.tsx`, none touched here.
+**Next steps**: Metro shows it now; on his phone's builds it needs an OTA (his 「ota」).
+
 ## 2026-12-16 04:40 UTC — phase1046.3: Homes count reverted (the deck plays photos; "That's all" was a Supabase outage); shared-link fix by OTA to 36, 34, 33
 
 **Objective**: owner: 「ota」 and 「现在我们的房子展示是实时生产的自动滑动视频 homes要根据实际数据显示 点进去就自动播放 难道不是这个逻辑？」.
