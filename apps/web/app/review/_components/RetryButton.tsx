@@ -4,8 +4,16 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { boardAction } from './board-api';
 
-/** Ask the Mac again for a board's work that stopped. */
-export function RetryButton({ id }: { id: string }) {
+/** Ask the Mac again for a board's work that stopped, or bring a waiting board back to review. */
+export function RetryButton({
+  id,
+  action = 'retry',
+  label = 'Try again',
+}: {
+  id: string;
+  action?: 'retry' | 'reopen';
+  label?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -16,14 +24,14 @@ export function RetryButton({ id }: { id: string }) {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const r = await boardAction(id, { action: 'retry' });
+          const r = await boardAction(id, { action });
           setBusy(false);
           if (r.ok) router.refresh();
           else setError(r.error ?? 'failed');
         }}
         className="rounded-lg border border-line bg-surface px-4 py-2 disabled:opacity-50"
       >
-        Try again
+        {label}
       </button>
       {error ? <span className="text-red-700 text-sm">{error}</span> : null}
     </div>

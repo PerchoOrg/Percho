@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 06:09 UTC — phase1062: a board in Need photos opens, and can be reviewed again
+
+**Objective**: owner, with 19 boards parked there by phase1061: 「need photos 不能点击review」. The tile's cards were not links (phase1049 made the queue a dead end: "not clickable").
+**Actions**:
+- `/review`: a `waiting` card opens its board. The board page shows why it waits (the note), its shots in order, and **Review this board**.
+- `reopenBoard` (`lib/review/boards.ts`), action `reopen` (`lib/zod/film-board.ts`, `/api/review/boards/<id>`): `waiting` → `review`, as it stands; from there Pass / Send back / Too few photos work as on any board. `RetryButton` takes the action and its label.
+- The queue's hint says what is parked there now (too few own photos, or a shot with no better photo).
+**Checks**: typecheck 0; web 2357 / mobile 1432 tests (`film-board.test.ts` new); unreachable ok; the touched files lint clean.
+**Decisions**: back to To review rather than Pass buttons on the waiting page — one place where a board is judged, with its hold and its marks.
+**Next steps**: seen on the live page after the deploy.
+
 ## 2026-12-17 05:16 UTC — phase1061: the /review queue closed out on the owner's word — To review 0
 
 **Owner**: 「你来审」 on the 37 boards left (and on his pick `e46c8edd`).

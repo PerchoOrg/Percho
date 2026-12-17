@@ -589,6 +589,23 @@ export async function sendBack(
   await askMac(sb, id, 'replan', userId);
 }
 
+/**
+ * A board waiting for photos, brought back to be reviewed (phase1062; owner
+ * 2026-12-17: 「need photos 不能点击review」). Waiting is a reviewer's call, and
+ * it is theirs to take back: the board returns to To review as it stands, and
+ * can be passed, marked or parked again.
+ */
+export async function reopenBoard(sb: TourDb, id: string) {
+  const { data, error } = await sb
+    .from('film_boards')
+    .update({ state: 'review', held_by: null, held_at: null, updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .eq('state', 'waiting')
+    .select('id');
+  if (error) throw new Error(error.message);
+  if ((data ?? []).length === 0) throw new BoardError(409, 'this board is not waiting for photos');
+}
+
 /** Whether the Mac was ever asked to look for more of a community's photos. */
 async function lookedForMore(sb: TourDb, communityId: string): Promise<boolean> {
   const { data: boards } = await sb

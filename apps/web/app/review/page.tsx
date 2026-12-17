@@ -56,7 +56,7 @@ const QUEUES: Array<{
     title: 'Need photos',
     states: ['waiting'],
     act: false,
-    hint: 'Too few photos inside the community, after one more look. No film until someone there adds photos (a Spotlight, a shoot).',
+    hint: 'Parked: too few photos inside the community, or a shot with no better photo to take. Open one to see why, and review it again if you would pass it.',
   },
 ];
 
@@ -95,6 +95,7 @@ function Card({ it }: { it: QueueItem }) {
   const open =
     (it.state === 'review' && !it.heldBy) ||
     (it.state === 'show' && Boolean(it.stream)) ||
+    it.state === 'waiting' ||
     Boolean(it.error);
   const body = (
     <>

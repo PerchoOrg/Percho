@@ -34,6 +34,39 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
 
   if (board.state === 'review' && !board.error) return <BoardReview board={board} />;
   if (board.state === 'show' && board.stream) return <CutReview board={board} />;
+  if (board.state === 'waiting') {
+    return (
+      <div>
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+          <Link href="/review?q=waiting" className="text-ink2">
+            ← Need photos
+          </Link>
+          <span className="font-semibold text-[17px]">{board.name}</span>
+          <span className="text-ink2">
+            {board.place} · {board.shots.length} shots · board v{board.version}
+          </span>
+        </div>
+        <div className="mb-3 rounded-[10px] border border-line bg-surface p-4">
+          <p className="m-0">{board.note ?? 'Waiting for photos of the community.'}</p>
+          <RetryButton id={board.id} action="reopen" label="Review this board" />
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+          {board.shots.map((s) => (
+            <figure key={s.photoId} className="m-0">
+              <img
+                src={s.url}
+                alt=""
+                className="aspect-[9/16] w-full rounded bg-line object-cover"
+              />
+              <figcaption className="mt-0.5 text-[11.5px] text-ink2 leading-tight">
+                {s.n} · {s.label}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    );
+  }
   return (
     <div>
       <Refresh />
