@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 01:30 UTC — phase1058.2: the 23 no-school boards after both fixes — 8 show a school, 15 have none to show
+
+**Actions**: the 23 boards run `--steps schools,tag,plan` on their own runs twice (before and after phase1058.1), new boards opened with a note; ~70 more Google school photos fetched. The 8 with a school shot read once more on contact sheets (`/tmp/review7`).
+**Results**: a school shot on 8 — James Creek, The Village at Towne Lake, Princeton Lakes, IveyBrooke (4), Vinings on the Chattahoochee (2), Towne Mill, Loch Highland, Arbor View (2). None passed: each has a marked new shot (a soccer ball on turf for North Atlanta High, foil art for Deerwood Academy, Milton High's building under Northwestern Middle again, a school as a strip on the horizon, half a road sign at the frame edge on Lassiter's front). 15 still without: what Google holds of their schools is interiors, pupils, team photos, marquee signs, or nothing (Cascade Parc's three schools, Frederick Douglass High, Mason / Parsons / Burnette Elementary: no photo at all).
+**State**: /review — 56 boards for the owner; 52 passed since phase1057, all on show (no render failed).
+**Learnings**: a school's usable picture is its front or its campus from the air, and Google's contributors mostly post what happens inside. For the schools with none, the narration already names them (phase837); a street-level or county image source would be a new paid service — his call.
+
 ## 2026-12-17 01:22 UTC — phase1058.1: a far school is not dropped for a near one
 
 **Found**: phase1058's top-up ran on the 23 boards and only 6 gained a school shot. Vinings on the Chattahoochee: North Atlanta High (4.1 mi) now held a clean front with its name, and was not in the cut — `preferNearPois` drops a place past 4 miles when its KIND has a nearer one, and Bolton Academy (1.4 mi, its only exterior too small to use) is a school too. The same rule had kept Milton High (4.2 mi) out of IveyBrooke's film.
