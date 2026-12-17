@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 05:16 UTC — phase1061: the /review queue closed out on the owner's word — To review 0
+
+**Owner**: 「你来审」 on the 37 boards left (and on his pick `e46c8edd`).
+**Calls made as reviewer**:
+- `e46c8edd` (under Cherokee High, canopy lettered CANTON ELEMENTARY): taken out (`rejected`, reason written); Towne Mill and Mountain View planned again, both still with a school.
+- Thin own footage no longer holds a board by itself — phase1055 is his rule for it (a thin community is filled, not refused). A board with no school shot may pass: the narration names the schools (his 2026-12-09 「实在没有照片就先在介绍里说一下」).
+- A board that does not open on the community is not passed.
+**Rounds** (sheets `/tmp/review9`, `/tmp/review10`; every shot read, not only the new ones):
+- 35 boards read in full: 6 passed; 6 → `waiting` (1–2 own shots and the film opens on a school or a park: Boulevard Heights, Bedford Estates, Overlook at Peachtree Corners, Hammond Hills, 1871 Hollywood, Towne Village); 23 sent back (60 shots).
+- 22 came back with 18 new shots (42 slots emptied): 13 passed; 9 → `waiting` with what is still wrong in the note (West Highlands, Briarmoor Manor, Chosewood, Woodstock Knoll, Woodbury Park, Avignon, Parkview Estates, Georgetown of Atlanta, Martin Springs). River's Station stopped `no_community_footage` (its one own shot was sent back) → `waiting`.
+**State**: /review — To review 0, Fixing 0, Need photos 19, 13 rendering. Passed by me since phase1057: 92.
+**Risk**: short films among the passes — Cascade Parc, Reynoldstown, Lakeside Preserve, Rosewood Farm at 10 shots; The Foundry, The Palisades, Ellis, Briar Creek at 11. Branches, Deer Run and Avalon have one shot inside the community (they open on it).
+**Learnings**: five rounds of send-backs is the wrong tool — each round empties about two slots in three. The marks that recur (a car cut off at the frame edge, a frame mostly asphalt, a business interior, a rendering) belong in the plan's filters, so a board arrives clean instead of being whittled.
+
 ## 2026-12-17 04:05 UTC — phase1060.1: the 30 boards with his school picks read — 21 passed and on show, 9 left to him
 
 **Owner**: 「接着审」.
