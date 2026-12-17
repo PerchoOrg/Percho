@@ -87,8 +87,16 @@ export function preferNearPois({
     return d == null || d <= nearM;
   };
   const kindsWithNear = new Set(surrounding.filter(isNear).map(bucketOf));
+  // A school is the one a home is zoned for, not the nearest of its kind
+  // (phase1058): an elementary a mile off put North Atlanta High, 4.1 miles,
+  // out of Vinings on the Chattahoochee's film — and the elementary had no
+  // photo to show, so the film had no school at all.
   return surrounding.filter(
-    (id) => isNear(id) || handPicked.has(id) || !kindsWithNear.has(bucketOf(id)),
+    (id) =>
+      isNear(id) ||
+      handPicked.has(id) ||
+      bucketOf(id) === 'schools' ||
+      !kindsWithNear.has(bucketOf(id)),
   );
 }
 

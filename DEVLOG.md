@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 01:22 UTC — phase1058.1: a far school is not dropped for a near one
+
+**Found**: phase1058's top-up ran on the 23 boards and only 6 gained a school shot. Vinings on the Chattahoochee: North Atlanta High (4.1 mi) now held a clean front with its name, and was not in the cut — `preferNearPois` drops a place past 4 miles when its KIND has a nearer one, and Bolton Academy (1.4 mi, its only exterior too small to use) is a school too. The same rule had kept Milton High (4.2 mi) out of IveyBrooke's film.
+**Actions**: `preferNearPois` (`photos.ts`) never drops a school: a home is zoned for its schools, they are not the nearest of a kind, and the three school slots and the 7-mile ceiling already bound them. Test added (`prefer-near.test.ts`).
+**Checks**: `lib/poi` 685 tests, web typecheck 0. Vinings on the Chattahoochee re-planned: North Atlanta High, two shots.
+**Next steps**: the 23 boards planned again.
+
 ## 2026-12-17 01:14 UTC — phase1058: a plan with no school fetches the rest of its schools' Google photos
 
 **Objective**: owner on the 17+ boards held for having no school shot: 「没有学校的这些你再找找？」.

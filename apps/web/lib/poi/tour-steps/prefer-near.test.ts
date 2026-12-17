@@ -16,6 +16,8 @@ const places: Record<string, { bucket: string; miles: number | null }> = {
   reveille: { bucket: 'dining', miles: 0.8 },
   far_dining: { bucket: 'dining', miles: 5.0 },
   mystery: { bucket: 'fitness', miles: null },
+  bolton: { bucket: 'schools', miles: 1.4 },
+  north_atlanta_high: { bucket: 'schools', miles: 4.1 },
 };
 const at = (id: string) => places[id] ?? { bucket: 'other', miles: null };
 const pick = (ids: string[], handPicked?: Set<string>) =>
@@ -51,5 +53,13 @@ describe('preferNearPois', () => {
 
   it('draws the line at four miles', () => {
     expect(NEAR_TIER_M / MI).toBeCloseTo(4, 1);
+  });
+
+  it('keeps a far school beside a near one (phase1058)', () => {
+    expect(pick(['bolton', 'north_atlanta_high', 'matt', 'ducktown'])).toEqual([
+      'bolton',
+      'north_atlanta_high',
+      'matt',
+    ]);
   });
 });
