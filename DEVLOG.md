@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 02:40 UTC — phase1060: the owner's school picks approved, less Homes.com's; the corner mark outranks an approval
+
+**Objective**: owner, from `demos/school-photos-v1`: 46 photos to use, and 「有一些看着不错 好像是homes拍的？ 如果是不要用 有竞争关系」.
+**Found**: he is right — the six-blade corner mark phase1052 looks for is CoStar's (Homes.com). 22 of his 46 picks carry it (`stampScore` 0.39–0.94; every one by Saki Yamotoshi, Kenshima Hishito or Xaiver Houston); none of the other 24 is by those accounts. Two more are the wrong school by their own Wikimedia titles: `cc1afc71` under Milton High is "Cambridge High School, Milton, GA March 2017", `ee6c849a` under Woodstock High is "River Ridge High School, Woodstock GA".
+**Actions**:
+- 22 photos approved as his (`poi_photos.status` approved, `reviewed_by` his agent id); the 17 `community_poi_photos` send-backs on them lifted. Not approved: the 22 marked, the 2 mislabelled.
+- `plan.ts`: the stamp check now reads every Google photo in the cut, his approvals included — a competitor's mark is not his to wave through by accident (`stamp-mark.ts` says whose mark it is).
+- 30 plans made again (`--steps plan`): the 28 boards in review near a picked school, and Richland and Edgewater (Lawrenceville), on show with no school — new boards with a note; those two films stay on show.
+**Results**: all 30 now show a school (1–4 shots). `lib/poi` 685 tests, typecheck 0.
+**Open**: four of his picks are under the resolution floor (Bolton Academy 720×432, Mill Creek Middle 750×557, Woodstock Middle 710×400, Pope High 752×500) — approved, but the plan's size gate may still leave them out. 15 boards' schools had no pick.
+
 ## 2026-12-17 01:45 UTC — phase1059: the school photos the filters put aside, on a page for the owner
 
 **Objective**: owner: 「你把筛掉的照片也给我review一遍 学校照片本里就少不要错过可以用的 / 之前别的社区也有类似的情况吗 如果有 你再给他们找找学校的照片」.

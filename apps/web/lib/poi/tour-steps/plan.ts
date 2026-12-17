@@ -341,9 +341,11 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     const found = open.filter(
       (p) => !crowded.has(p.id) && showsPeople(p.curator_tags, p.ai_tags ?? {}),
     );
+    // Every Google photo, the owner's own approvals too (phase1060): the mark
+    // is Homes.com's, a competitor's — 「如果是不要用 有竞争关系」.
     const marked = await stampedOf(
       sb,
-      open.filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
+      (tagged ?? []).filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
     );
     for (const p of found) crowded.add(p.id);
     for (const id of marked) stamped.add(id);

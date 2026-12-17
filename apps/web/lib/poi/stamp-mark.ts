@@ -1,5 +1,7 @@
 /**
- * A stock-photo mark stamped in a photo's corner (phase1052).
+ * A stock-photo mark stamped in a photo's corner (phase1052) — the mark of
+ * CoStar's Homes.com, a competitor: a photo carrying it is never shown, the
+ * owner's own approval included (phase1060).
  *
  * The 2026-12-14 board triage found a small logo in the lower-right corner of
  * 22 school aerials across 13 community boards (Kings Cove, Brookstone I,
