@@ -28,6 +28,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 01:02 UTC — phase1057: the /review queue worked through for the owner — 52 boards passed over four rounds, 56 left to him
+
+**Objective**: owner, with 108 community boards waiting (43 Atlanta, 65 re-plans of films on show): 「你来做审核 我已经做了一个 太多 / 有争议的我在审核 其他直接上线」, then on the first read-out 「再审再改」.
+**How**: contact sheets of every board in `review` (`/tmp/review2`…`/tmp/review6`, the phase1042.1 `sheets.js`), read shot by shot by agents against `/tmp/review2/RULES.md` — his rules with his calibration written in (the community's own entrance sign may open, a covered pool passes, lake/golf aerials with roofs pass). Verdict PASS or OWNER per board. Passes and send-backs made as his account (`passBoard` / `sendBack`, `/tmp/review2/act.mts`); a Pass renders and puts on show on the Mac. I looked at two PASS boards myself (Bridle Ridge, Loch Highland).
+**Rounds**:
+- 1 (94 boards; the 14 with ≤2 own shots left to him unread): 6 clean → passed. 88 with 2–8 marked shots each — a car cut off / mostly parking lot 122, not the place its label says 54, interior or close-up 31, people 22. 69 sent back (259 shots); 19 with too many marks or marks on the community act held.
+- 2 (69 back; 131 new shots, 128 slots emptied): 29 clean; 7 of them had lost every school shot (the marked photo was the school's only one) and were held → 22 passed.
+- 3 (「再审再改」: the 40 + the 19 held, 189 shots sent back; 105 new): 25 clean; 10 held (8 without a school shot, 2 under 12 shots) → 15 passed.
+- 4 (34 sent back, 63 shots; 33 new): 17 clean; 8 held → 9 passed. No fifth round: what is left has no better photo to take.
+**Results**: 52 passed (43 on show by 00:58 UTC, no render failed; the last 9 rendering). Left in `review` for him, 56: 17 still with a marked shot (Rowan Walk, Chosewood, Brookwood, Georgetown of Atlanta, Northcrest, North Farm, Reynoldstown, Cross Creek, Westside Commons, Chateau Elan, Vinings Central, Cascade Parc, Woodstock Knoll, Ellington, Village at Deaton Creek, Avalon, Princeton Lakes); 25 clean but held — 17 with no school shot, 8 under 12 shots; 14 with ≤2 own shots.
+**Learnings**:
+- A send-back subtracts as often as it replaces (half the slots emptied each round): four rounds took the boards from 15–18 shots to 11–17. Schools go first — a school's photos are few, and the marked one (the stock mark, an empty infield, a car park) is often the only one. North Atlanta High has no usable photo left and ten Atlanta boards share it.
+- Agents under his calibration still pass few boards on first sight (6 of 94), with reasons he has given himself (half a car, a parking lot). The pipeline's own filters are the place for those: a car cut off at the frame edge, a frame that is mostly asphalt, a business interior.
+**Next steps**: school photos need a second source (district / school site ingest found none for these); rules for the recurring marks; his look at the 56.
+
 ## 2026-12-16 23:20 UTC — phase1054.1: OTA of the phone's timing to 36, 34, 33
 
 **Objective**: owner: 「ota」 on phase1054.
