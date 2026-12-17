@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 01:45 UTC — phase1059: the school photos the filters put aside, on a page for the owner
+
+**Objective**: owner: 「你把筛掉的照片也给我review一遍 学校照片本里就少不要错过可以用的 / 之前别的社区也有类似的情况吗 如果有 你再给他们找找学校的照片」.
+**Others like it**: of the 187 Percho community films on show, 5 have no school shot — Bridgemill, Richland, Edgewater (Lawrenceville), Fripp Island, Twin Lakes; `--steps schools,tag` run on each film's run (phase1058's top-up): Richland +13 Google photos, Bridgemill +1, the rest 0 (Twin Lakes' three have none on Google; Fripp Island has no school linked). Nothing planned again. Also counted: 96 films show ONE school only — phase1058.1's far-school rule would have cost some of them their high school; not touched.
+**Page**: `percho.co/demos/school-photos-v1/` — the 52 schools of the 28 communities (the 23 boards + these 5), every photo held (282), each with why it is out (people 112, interior / graphic 62, stock mark 22, sent back on a board 14, filter 13, sign 6, too small 5, words 4, another school 3, unranked 20; in a film now 21). Photos with people or interiors (174) are folded. A tap marks a photo to use; the line at the bottom is pasted back. 12 schools hold no photo at all.
+**Next steps**: his picks → `poi_photos` approved with `reviewed_by` (his approval overrides the plan's filters), then those films planned again.
+
 ## 2026-12-17 01:30 UTC — phase1058.2: the 23 no-school boards after both fixes — 8 show a school, 15 have none to show
 
 **Actions**: the 23 boards run `--steps schools,tag,plan` on their own runs twice (before and after phase1058.1), new boards opened with a note; ~70 more Google school photos fetched. The 8 with a school shot read once more on contact sheets (`/tmp/review7`).
