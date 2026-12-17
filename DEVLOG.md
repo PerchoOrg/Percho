@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 04:05 UTC — phase1060.1: the 30 boards with his school picks read — 21 passed and on show, 9 left to him
+
+**Owner**: 「接着审」.
+**Actions**: contact sheets of the 30 boards (`/tmp/review8`, 97 new shots), read by agents under `/tmp/review2/RULES.md` with one addition — a school shot is his pick and is flagged only when it plainly shows another school. 21 clean → `passBoard` as his account; all 21 rendered and on show by 04:02 UTC, none failed.
+**Left to him (9)**: Towne Mill and Mountain View — his pick `e46c8edd` under Cherokee High shows a canopy lettered CANTON ELEMENTARY (asked; not undone); Woodstock Knoll (one Woodstock High photo twice running) and Deer Run (two near-identical; 1 own shot); 1871 Hollywood (1 own shot, opens on three school shots); Richland (4 marked shots); Edgewater (Lawrenceville), West Highlands, Rowan Walk (one each).
+**State**: /review — 37 community boards in review, 123 on show. Passed by me since phase1057: 73, every render clean.
+**Learnings**: one photo of a school planned twice in a row (Woodstock Knoll 13–14) — an owner-approved photo is taken outside the per-place ranking and its plain copy was ranked in again; to look at.
+
 ## 2026-12-17 02:40 UTC — phase1060: the owner's school picks approved, less Homes.com's; the corner mark outranks an approval
 
 **Objective**: owner, from `demos/school-photos-v1`: 46 photos to use, and 「有一些看着不错 好像是homes拍的？ 如果是不要用 有竞争关系」.
