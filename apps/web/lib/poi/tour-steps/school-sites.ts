@@ -18,10 +18,12 @@ import { SEVEN_MILES_M } from '@/lib/geo/distance';
  */
 import { getPlaceWebsite } from '../google-places';
 import { collectPagePhotos } from '../ingest-page-photos';
+import { fetchPhotosForPoi } from '../poi-actions-core';
 import { sameImage } from '../same-image';
 import { storePoiPhoto } from '../store-photo';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
+import { plannedShots } from './shots';
 
 /** As far as the plan reaches for a school: seven miles. */
 const SCHOOL_RADIUS_M = SEVEN_MILES_M;
@@ -49,6 +51,32 @@ export function sameDistrict(a: string, b: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** A film with no shot of a school looks again at this many, nearest first. */
+const UNSEEN_SCHOOLS = 4;
+/** Every photo Google holds of a place. */
+const ALL_PLACE_PHOTOS = 10;
+
+/**
+ * Whether a school's remaining Google photos are fetched (phase1058). PURE.
+ *
+ * A community's place gets three Google photos, and a school's three are
+ * often a stock agency's aerials with its mark in the corner, a sign, a car
+ * park — after four rounds of /review on 2026-12-16, 23 boards had no school
+ * shot while every school of theirs "held" photos (owner: 「没有学校的这些你再
+ * 找找？」). Its own site is no help there: the home pages of Cobb's schools
+ * gave 24 photos, every one of pupils at an event. So when a plan has no
+ * school in it, the nearest few schools are given the rest of what Google
+ * holds — up to ten each — and the tagger and the plan choose again.
+ */
+export function topsUpSchool(school: {
+  /** A plan exists and no school is in it. */
+  filmHasNoSchool: boolean;
+  /** 0 for the nearest school. */
+  nearRank: number;
+}): boolean {
+  return school.filmHasNoSchool && school.nearRank >= 0 && school.nearRank < UNSEEN_SCHOOLS;
 }
 
 /** Where a school's link ends up, if it stays inside the district. */
@@ -86,10 +114,31 @@ export async function runSchoolSites(sb: TourDb, run: RunRow) {
     }> | null;
   };
 
+  // A community's plan with no school in it (`topsUpSchool`).
+  const planned = (city ? [] : plannedShots(run)) as Array<{ bucket?: string | null }>;
+  const filmHasNoSchool = planned.length > 0 && !planned.some((sh) => sh.bucket === 'schools');
+  const nearest = [...(links ?? [])].sort(
+    (a, b) =>
+      (a.distance_m ?? Number.POSITIVE_INFINITY) - (b.distance_m ?? Number.POSITIVE_INFINITY),
+  );
+
   const schools: Array<{ school: string; result: string }> = [];
   let added = 0;
   for (const link of links ?? []) {
     const name = link.pois?.display_name ?? link.poi_id;
+    if (
+      topsUpSchool({ filmHasNoSchool, nearRank: nearest.indexOf(link) }) &&
+      link.pois?.google_place_id &&
+      !link.pois.google_place_id.startsWith('percho:')
+    ) {
+      const more = await fetchPhotosForPoi(run.scope.poiScope, run.entity_id, link.poi_id, {
+        max: ALL_PLACE_PHOTOS,
+        topUp: true,
+        actor: 'service',
+      });
+      added += more.fetched;
+      schools.push({ school: name, result: `${more.fetched} more Google photo(s)` });
+    }
     const { count } = await sb
       .from('poi_photos')
       .select('id', { count: 'exact', head: true })

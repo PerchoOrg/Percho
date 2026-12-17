@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-17 01:14 UTC — phase1058: a plan with no school fetches the rest of its schools' Google photos
+
+**Objective**: owner on the 17+ boards held for having no school shot: 「没有学校的这些你再找找？」.
+**Found** (23 boards in review, their 43 school places): every school "held" photos — three Google photos each (a community place's allowance), of which the usable one had been sent back, carried the stock mark, or was a sign / car park / crowd. The `schools` step reads a school's own site only when it holds NO photo, so it had never run for them. Tried on Loch Highland with that condition widened: the three Cobb school home pages gave 24 photos, every one of pupils at an event — all rejected by the tagger, rightly. Not a source.
+**Actions**: `lib/poi/tour-steps/school-sites.ts` — `topsUpSchool`: when a community's plan has no school shot, the four nearest schools get the rest of what Google holds (`fetchPhotosForPoi`, `topUp`, up to ten each) in the `schools` step; `tag` and `plan` then choose again. The site read is as it was. Test added.
+**Checks**: typecheck 0; web 2354 / mobile 1432; unreachable ok. Loch Highland (`--steps schools,tag,plan`): Lassiter High +7 photos → one shot, its front with the name on the wall (looked at); 11 → 15 shots.
+**Cost**: a Place Photo each, at most 28 a film, only for a film with no school.
+**Next steps**: the other 22 boards the same way; new boards, new shots reviewed as in phase1057.
+
 ## 2026-12-17 01:02 UTC — phase1057: the /review queue worked through for the owner — 52 boards passed over four rounds, 56 left to him
 
 **Objective**: owner, with 108 community boards waiting (43 Atlanta, 65 re-plans of films on show): 「你来做审核 我已经做了一个 太多 / 有争议的我在审核 其他直接上线」, then on the first read-out 「再审再改」.
