@@ -9,6 +9,7 @@
  * not pass over is new.
  */
 import { randomBytes } from 'node:crypto';
+import type { PickBrief } from '@/lib/zod/buyer-brief';
 import {
   type FinderFilters,
   KIND_WORDS,
@@ -18,6 +19,7 @@ import {
 } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
 import { budgetWords } from '@percho/shared/picks';
+import { type BriefHome, homeFitsBrief } from '../buyer-briefs/page';
 
 export { budgetWords };
 
@@ -26,6 +28,17 @@ export function inBudget(price: number | null, bands: readonly PriceBand[]): boo
   if (bands.length === 0) return true;
   if (price === null) return false;
   return PRICE_BANDS.some((b) => bands.includes(b.value) && price >= b.from && price < b.to);
+}
+
+/**
+ * The homes a list shows and follows: those that fit its buyer's brief when it
+ * holds one (phase1063), else those in its price bands.
+ */
+export function fitsList(
+  home: BriefHome,
+  list: { bands: readonly PriceBand[]; brief: PickBrief | null },
+): boolean {
+  return list.brief ? homeFitsBrief(home, list.brief) : inBudget(home.price, list.bands);
 }
 
 /** The homes in budget that are neither sent nor passed over, in their order. */

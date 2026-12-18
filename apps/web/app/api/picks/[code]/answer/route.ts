@@ -1,0 +1,29 @@
+import { failed } from '@/lib/picks/http';
+/**
+ * POST /api/picks/<code>/answer — the client sends their answers to the agent
+ * (phase1063). Each answer was saved as it was given; this marks the moment,
+ * and the notifier (`scripts/admin/notify-community-picks.ts`) tells the
+ * agent. No mail is sent from here.
+ *
+ *   → 200 { ok: true } | 404 | 429
+ */
+import { tooMany } from '@/lib/picks/limit';
+import { answered } from '@/lib/picks/server';
+import { pickCodeSchema } from '@/lib/zod/community-picks';
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  const code = pickCodeSchema.safeParse((await params).code);
+  if (!code.success) return NextResponse.json({ error: 'not_found' }, { status: 404 });
+  if (tooMany(req, 'picks-answer', 10))
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  try {
+    return (await answered(code.data))
+      ? NextResponse.json({ ok: true })
+      : NextResponse.json({ error: 'not_found' }, { status: 404 });
+  } catch (err) {
+    return failed('answer', err);
+  }
+}

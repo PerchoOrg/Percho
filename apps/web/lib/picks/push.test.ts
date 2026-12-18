@@ -1,6 +1,6 @@
 import { usdPrice } from '@percho/shared/money';
 import { describe, expect, it } from 'vitest';
-import { agentPush, buyerPush, buyerPushes, homesWords } from './push';
+import { agentPush, answersPush, buyerPush, buyerPushes, homesWords } from './push';
 
 const wc = { id: 'h1', price: 649_000, community: 'White Columns' };
 const sl = { id: 'h2', price: 712_000, community: 'Sugarloaf' };
@@ -138,5 +138,18 @@ describe('buyerPushes', () => {
       told: [{ pick_id: 'p1', user_id: 'u1', told: [] }],
     });
     expect(plans).toEqual([]);
+  });
+});
+
+describe('answersPush', () => {
+  it('counts the answers and opens the list', () => {
+    expect(
+      answersPush({ pickId: 'p1', clientName: 'Lily & Tom', liked: 3, maybe: 2, passed: 1 }),
+    ).toEqual({
+      title: 'Lily & Tom sent you their shortlist',
+      body: '3 liked · 2 maybe · 1 not for them',
+      path: '/agent/picks/p1',
+      thread: 'p1',
+    });
   });
 });

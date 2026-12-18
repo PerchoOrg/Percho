@@ -50,6 +50,22 @@ export function agentPush(p: {
   };
 }
 
+/** The agent's phone when a client sends their shortlist from a buyer's page (phase1063). */
+export function answersPush(p: {
+  pickId: string;
+  clientName: string;
+  liked: number;
+  maybe: number;
+  passed: number;
+}): PushMessage {
+  return {
+    title: `${p.clientName} sent you their shortlist`,
+    body: `${p.liked} liked · ${p.maybe} maybe · ${p.passed} not for them`,
+    path: `/agent/picks/${p.pickId}`,
+    thread: p.pickId,
+  };
+}
+
 export function buyerPush(p: {
   pickId: string;
   code: string;

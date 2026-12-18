@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentMail, clientMail, homeLine, homesByPlace, wherePhrase } from './mail';
+import { agentMail, answersMail, clientMail, homeLine, homesByPlace, wherePhrase } from './mail';
 
 const home = {
   price: 539000,
@@ -28,6 +28,39 @@ describe('agentMail', () => {
     expect(m.subject).toBe('2 new homes for Lily & Tom Chen');
     expect(m.text).toContain('You → Community Picks → Lily & Tom Chen');
     expect(m.text).toContain('They are not sent until you do.');
+  });
+});
+
+describe('answersMail', () => {
+  it('lists what was liked, what is a maybe and what was passed with its reason and note', () => {
+    const m = answersMail({
+      clientName: 'Lily & Tom Chen',
+      title: 'Lily & Tom, 4 communities I would love to show you',
+      url: 'https://www.percho.co/p/abc234defg',
+      answers: [
+        { name: 'Harvest Park', verdict: 'like', note: 'Love the green' },
+        { name: 'Village Grove', verdict: 'maybe' },
+        { name: 'Wild Timber', verdict: 'pass', reason: 'Too far' },
+        { name: 'Edinburgh', verdict: null },
+      ],
+    });
+    expect(m.subject).toBe('Lily & Tom Chen sent you their shortlist');
+    expect(m.text).toContain('Liked (1)\n· Harvest Park — "Love the green"');
+    expect(m.text).toContain('Maybe (1)\n· Village Grove');
+    expect(m.text).toContain('Not for them (1)\n· Wild Timber — Too far');
+    expect(m.text).toContain('No answer yet (1)\n· Edinburgh');
+    expect(m.text).toContain('https://www.percho.co/p/abc234defg?preview=1');
+  });
+
+  it('leaves out a heading with nothing under it', () => {
+    const m = answersMail({
+      clientName: 'Marcus',
+      title: 't',
+      url: 'u',
+      answers: [{ name: 'Harvest Park', verdict: 'like' }],
+    });
+    expect(m.text).not.toContain('Maybe');
+    expect(m.text).not.toContain('Not for them');
   });
 });
 

@@ -1,14 +1,36 @@
+import { pickBriefSchema } from '@/lib/zod/buyer-brief';
 import { describe, expect, it } from 'vitest';
 import {
   budgetWords,
   buyerPicks,
   criteriaWords,
   defaultTitle,
+  fitsList,
   inBudget,
   newHomes,
   pickCode,
   withAdded,
 } from './rules';
+
+describe('fitsList', () => {
+  const home = { price: 760_000, beds: 3, high: 'North Gwinnett', middle: null };
+  const brief = pickBriefSchema.parse({
+    price: { min: 650_000, max: 850_000 },
+    bedsMin: 4,
+    high: ['North Gwinnett'],
+    readOn: '2026-12-18',
+  });
+
+  it('goes by the price bands on a list made in the app', () => {
+    expect(fitsList(home, { bands: ['to1m'], brief: null })).toBe(true);
+    expect(fitsList(home, { bands: ['to750'], brief: null })).toBe(false);
+  });
+
+  it('goes by the brief alone on a buyer’s own page', () => {
+    expect(fitsList(home, { bands: ['to1m'], brief })).toBe(false);
+    expect(fitsList({ ...home, beds: 4 }, { bands: [], brief })).toBe(true);
+  });
+});
 
 describe('inBudget', () => {
   it('takes any price when no band is chosen', () => {

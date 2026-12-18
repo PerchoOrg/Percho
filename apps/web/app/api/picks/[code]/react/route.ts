@@ -4,7 +4,8 @@ import { failed, readBody } from '@/lib/picks/http';
  * community of an agent's Community Picks (phase888). No account: holding the
  * link is the right to answer it, as `/p/<code>` shows it.
  *
- *   body { communityId, verdict?: 'like'|'pass'|null, note?: string|null }
+ *   body { communityId, verdict?: 'like'|'maybe'|'pass'|null, note?: string|null,
+ *          passReason?: 'far'|'old'|'price'|'style'|'other'|null }
  *   → 200 { ok: true } | 400 | 404 | 429
  */
 import { tooMany } from '@/lib/picks/limit';
@@ -22,8 +23,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const body = await readBody(req, pickReactSchema);
   if ('response' in body) return body.response;
   try {
-    const { communityId, verdict, note } = body.data;
-    return (await react(code.data, communityId, { verdict, note }))
+    const { communityId, verdict, note, passReason } = body.data;
+    return (await react(code.data, communityId, { verdict, note, passReason }))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {

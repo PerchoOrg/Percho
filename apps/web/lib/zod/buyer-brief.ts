@@ -26,3 +26,34 @@ export const buyerBriefSchema = z
   })
   .strict();
 export type BuyerBrief = z.infer<typeof buyerBriefSchema>;
+
+/** What the feed said of one community of a page when the page was made. */
+const placeFactsSchema = z.object({
+  /** Homes that fit the brief sold there in the twelve months before; of them, the new. */
+  sold: z.number().int().nonnegative(),
+  soldNew: z.number().int().nonnegative(),
+  /** Year built across the fitting homes, for sale and sold. */
+  built: z.object({ from: z.number().int(), to: z.number().int() }).nullable(),
+});
+export type BriefPlaceFacts = z.infer<typeof placeFactsSchema>;
+
+/**
+ * The brief as a list holds it (`community_picks.brief`): the conditions a
+ * home answers, and each community's facts by its id. Where the buyer will
+ * live is the list's communities, so the brief's cities are not kept.
+ */
+export const pickBriefSchema = buyerBriefSchema
+  .omit({ label: true, cities: true, notCities: true })
+  .extend({
+    facts: z.record(z.string().uuid(), placeFactsSchema).default({}),
+    /** The day the feed was read, YYYY-MM-DD. */
+    readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  });
+export type PickBrief = z.infer<typeof pickBriefSchema>;
+
+/** A stored brief read back; null for a list without one, or one that no longer fits the shape. */
+export function pickBriefOf(value: unknown): PickBrief | null {
+  if (value === null || value === undefined) return null;
+  const parsed = pickBriefSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}

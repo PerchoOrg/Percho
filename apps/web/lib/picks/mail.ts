@@ -57,6 +57,57 @@ export function agentMail(p: { clientName: string; title: string; homes: readonl
   };
 }
 
+/** One place of a list as the client answered it, for the agent's mail (phase1063). */
+export interface MailAnswer {
+  name: string;
+  verdict: 'like' | 'maybe' | 'pass' | null;
+  /** Why it was passed, in the page's words ("Too far"). */
+  reason?: string | null;
+  note?: string | null;
+}
+
+/**
+ * To the agent when their client presses "Send my shortlist" on a buyer's
+ * page (phase1063): what was liked, what is a maybe, what was passed and why,
+ * and the notes — the whole answer in the mail, since the app does not show a
+ * maybe or a reason yet.
+ */
+export function answersMail(p: {
+  clientName: string;
+  title: string;
+  url: string;
+  answers: readonly MailAnswer[];
+}): { subject: string; text: string } {
+  const group = (verdict: MailAnswer['verdict'], heading: string) => {
+    const rows = p.answers.filter((a) => a.verdict === verdict);
+    return rows.length === 0
+      ? []
+      : [
+          '',
+          `${heading} (${rows.length})`,
+          ...rows.map((a) =>
+            [`· ${a.name}`, a.reason ? `— ${a.reason}` : null, a.note ? `— "${a.note}"` : null]
+              .filter(Boolean)
+              .join(' '),
+          ),
+        ];
+  };
+  return {
+    subject: `${p.clientName} sent you their shortlist`,
+    text: [
+      `${p.clientName} went through "${p.title}" and sent you their answers:`,
+      ...group('like', 'Liked'),
+      ...group('maybe', 'Maybe'),
+      ...group('pass', 'Not for them'),
+      ...group(null, 'No answer yet'),
+      '',
+      `Their page: ${p.url}?preview=1`,
+      '',
+      'Percho',
+    ].join('\n'),
+  };
+}
+
 /** A community of the list as its card on the page shows it, for the client's mail. */
 export interface MailPlace {
   id: string;

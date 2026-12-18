@@ -15,11 +15,19 @@ import { attachHls } from '@/app/_components/attach-hls';
 import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
+import { PASS_REASONS, PASS_REASON_WORDS, type PassReason } from '@percho/shared/picks';
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { PicksMap } from './ExploreMap';
 import { PlaceExplore } from './PlaceExplore';
 
 type OpenPage = Extract<PickPage, { closed: false }>;
-type Verdict = 'like' | 'pass' | null;
+type Verdict = PickPagePlace['reaction']['verdict'];
+
+/** Apple's MapKit JS token, public by design; without it the page has no map of its picks. */
+const MAPKIT_TOKEN = process.env.NEXT_PUBLIC_MAPKIT_TOKEN ?? '';
+
+const passReasonOf = (value: string | null): PassReason | null =>
+  PASS_REASONS.find((r) => r === value) ?? null;
 
 const GREEN = '#0E4534';
 
@@ -71,6 +79,19 @@ export function PicksView({
 
   const { agent } = page;
   const communities = page.places.filter((p) => p.kind === 'community').length;
+  const agentFirst = agent.name.split(' ')[0] ?? agent.name;
+  // Each card keeps its own answer; the page keeps the count of them for the send box.
+  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>(() =>
+    Object.fromEntries(page.places.map((p) => [p.id, p.reaction.verdict])),
+  );
+  const [mapOpen, setMapOpen] = useState(false);
+  const send = (path: string, body: unknown) =>
+    preview ? Promise.resolve(true) : post(page.code, path, body);
+  const points = page.places.flatMap((p, i) =>
+    p.at ? [{ id: p.slug, name: p.name, n: i + 1, ...p.at }] : [],
+  );
+  // The map, the third answer and the send box are a buyer's own page's; a list made in the app is as it was.
+  const hasMap = page.homesAre === 'brief' && MAPKIT_TOKEN !== '' && points.length > 1;
   /**
    * Where each of the page's ways into the app goes (phase933; owner 「都做」 on
    * the download prompts): the app link counted by what was tapped and whose
@@ -124,28 +145,58 @@ export function PicksView({
             <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
           ) : null}
 
+          {/* Where the picks are, all on one map (phase1063); a number is its card's. */}
+          {hasMap ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!mapOpen) void send('event', { kind: 'map' });
+                  setMapOpen((o) => !o);
+                }}
+                aria-expanded={mapOpen}
+                className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
+                style={{ color: GREEN, borderColor: GREEN }}
+              >
+                See all {points.length} on a map {mapOpen ? '▾' : '›'}
+              </button>
+              {mapOpen ? (
+                <div className="mt-2 h-[340px] overflow-hidden rounded-2xl border border-[#E2E2E2]">
+                  <PicksMap token={MAPKIT_TOKEN} points={points} />
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
           <div className="mt-5 space-y-5">
-            {page.places.map((place) => (
+            {page.places.map((place, i) => (
               <PlaceCard
                 key={place.id}
                 code={page.code}
                 place={place}
+                number={hasMap && place.at ? i + 1 : null}
                 agent={agent}
                 appHref={appLink('more')}
                 similarHref={appLink('similar')}
                 mark={page.mark}
+                homesAre={page.homesAre}
+                onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
               />
             ))}
           </div>
 
+          {page.homesAre === 'brief' ? (
+            <SendAnswers
+              agentFirst={agentFirst}
+              verdicts={Object.values(verdicts)}
+              sentAt={page.answeredAt}
+              onSend={() => send('answer', {})}
+            />
+          ) : null}
+
           {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
           {communities > 0 ? (
-            <Follow
-              code={page.code}
-              count={communities}
-              agentFirst={agent.name.split(' ')[0] ?? agent.name}
-              cta={cta}
-            />
+            <Follow code={page.code} count={communities} agentFirst={agentFirst} cta={cta} />
           ) : null}
 
           <a
@@ -200,22 +251,30 @@ function Pill({ href, children }: { href: string; children: string }) {
 function PlaceCard({
   code,
   place,
+  number,
   agent,
   appHref,
   similarHref,
   mark,
+  homesAre,
+  onVerdict,
 }: {
   code: string;
   place: PickPagePlace;
+  /** Its number on the page's map of the picks; null when the page has no map. */
+  number: number | null;
   agent: OpenPage['agent'];
   appHref: string;
   /** "Communities like this" is the app's (phase933). */
   similarHref: string;
   mark: boolean;
+  homesAre: OpenPage['homesAre'];
+  onVerdict: (v: Verdict) => void;
 }) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
   const [verdict, setVerdict] = useState<Verdict>(place.reaction.verdict);
+  const [passReason, setPassReason] = useState(passReasonOf(place.reaction.passReason));
   const [note, setNote] = useState(place.reaction.note ?? '');
   const [saved, setSaved] = useState(place.reaction.note ?? '');
   const [writing, setWriting] = useState(false);
@@ -224,8 +283,16 @@ function PlaceCard({
   const choose = (v: Exclude<Verdict, null>) => {
     const next = verdict === v ? null : v;
     setVerdict(next);
+    if (next !== 'pass') setPassReason(null);
+    onVerdict(next);
     void send('react', { communityId: place.id, verdict: next });
   };
+  const chooseReason = (r: PassReason) => {
+    const next = passReason === r ? null : r;
+    setPassReason(next);
+    void send('react', { communityId: place.id, passReason: next });
+  };
+  const fit = homesAre === 'brief';
   const saveNote = () => {
     const text = note.trim();
     setSaved(text);
@@ -258,6 +325,7 @@ function PlaceCard({
             url={place.film.url}
             poster={place.film.poster}
             onStart={() => void send('seen', { communityId: place.id, watched: true })}
+            onReach={(pct) => void send('event', { kind: 'watch', placeId: place.id, pct })}
           />
           {mark ? <FilmMark /> : null}
         </div>
@@ -280,8 +348,23 @@ function PlaceCard({
       )}
 
       <div className="px-3.5 pb-3.5 pt-3">
-        <h2 className="text-[19px] font-bold leading-tight">{place.name}</h2>
+        <h2 className="text-[19px] font-bold leading-tight">
+          {number !== null ? (
+            <span
+              className="mr-2 inline-flex h-[24px] min-w-[24px] items-center justify-center rounded-full px-1 align-[2px] text-[13px] font-bold text-white"
+              style={{ background: GREEN }}
+            >
+              {number}
+            </span>
+          ) : null}
+          {place.name}
+        </h2>
         <p className="text-[13px] text-[#5E5E5E]">{place.place}</p>
+        {place.basis.length > 0 ? (
+          <p className="mt-1 text-[13px] font-semibold" style={{ color: GREEN }}>
+            {place.basis.join(' · ')}
+          </p>
+        ) : null}
         {place.reason ? (
           <div className="mt-2 flex items-start gap-2 rounded-lg bg-[#F2F2F2] px-2.5 py-2">
             <Face agent={agent} size={22} />
@@ -305,20 +388,27 @@ function PlaceCard({
         {place.kind === 'city' ? null : homes.length > 0 ? (
           <button
             type="button"
-            onClick={() => setHomesOpen((o) => !o)}
+            onClick={() => {
+              if (!homesOpen) void send('event', { kind: 'homes', placeId: place.id });
+              setHomesOpen((o) => !o);
+            }}
             aria-expanded={homesOpen}
             className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
             style={{ color: GREEN, borderColor: GREEN }}
           >
             {/* How many, and how many of them are new (phase951). */}
             {freshCount > 0
-              ? `${homes.length} for sale in your budget · ${freshCount} new`
-              : `${homes.length} ${homes.length === 1 ? 'home' : 'homes'} for sale in your budget`}{' '}
+              ? `${homes.length} for sale ${fit ? 'that fit' : 'in your budget'} · ${freshCount} new`
+              : `${homes.length} ${homes.length === 1 ? 'home' : 'homes'} for sale ${
+                  fit ? (homes.length === 1 ? 'that fits' : 'that fit') : 'in your budget'
+                }`}{' '}
             {homesOpen ? '▾' : '›'}
           </button>
         ) : (
           <p className="mt-3 text-[14px] text-[#5E5E5E]">
-            No homes for sale in your budget right now
+            {fit
+              ? 'No homes for sale that fit right now'
+              : 'No homes for sale in your budget right now'}
           </p>
         )}
         {homesOpen ? (
@@ -327,18 +417,22 @@ function PlaceCard({
               <HomeRow
                 key={h.id}
                 home={h}
+                showBuilt={fit}
                 onOpen={() => void send('seen', { communityId: place.id, homeId: h.id })}
               />
             ))}
             {outside > 0 ? (
               <p className="pt-2 text-[13px] text-[#5E5E5E]">
-                {outside} more for sale here outside your budget
+                {outside} more for sale here {fit ? 'outside your search' : 'outside your budget'}
               </p>
             ) : null}
           </div>
         ) : null}
 
-        <div className="mt-4 flex gap-2">
+        {/* Four answers in the row of three: a size down on a narrow phone, each word on one line. */}
+        <div
+          className={`mt-4 flex gap-2 ${fit ? '[&>button]:whitespace-nowrap max-[399px]:[&>button]:text-[13px]' : ''}`}
+        >
           <Choice
             on={verdict === 'like'}
             onClick={() => choose('like')}
@@ -347,6 +441,17 @@ function PlaceCard({
           >
             Like
           </Choice>
+          {/* A third answer on a buyer's own page (phase1063); the lists made in the app keep two. */}
+          {fit ? (
+            <Choice
+              on={verdict === 'maybe'}
+              onClick={() => choose('maybe')}
+              tone="maybe"
+              icon={<QuestionIcon />}
+            >
+              Maybe
+            </Choice>
+          ) : null}
           <Choice
             on={verdict === 'pass'}
             onClick={() => choose('pass')}
@@ -364,6 +469,22 @@ function PlaceCard({
             Note
           </Choice>
         </div>
+        {/* Why not, in one tap — what the agent learns most from (phase1063). */}
+        {fit && verdict === 'pass' ? (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {PASS_REASONS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => chooseReason(r)}
+                aria-pressed={passReason === r}
+                className={`min-h-[36px] rounded-full border-[1.5px] px-3 text-[13px] font-semibold ${passReason === r ? 'border-[#111] bg-[#111] text-white' : 'border-[#E2E2E2] text-[#111]'}`}
+              >
+                {PASS_REASON_WORDS[r]}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {saved && !writing ? (
           <p className="mt-2 rounded-lg bg-[#F2F2F2] px-3 py-2 text-[14px] leading-[1.45]">
             {saved}
@@ -429,16 +550,18 @@ function Choice({
 }: {
   on: boolean;
   onClick: () => void;
-  tone: 'like' | 'pass' | 'note';
+  tone: 'like' | 'maybe' | 'pass' | 'note';
   icon: ReactNode;
   children: string;
 }) {
   const active =
     tone === 'like'
       ? 'border-[#B3261E] bg-[#FCEDEC] text-[#B3261E]'
-      : tone === 'pass'
-        ? 'border-[#111] bg-[#F2F2F2] text-[#111]'
-        : 'border-[#0E4534] text-[#0E4534]';
+      : tone === 'maybe'
+        ? 'border-[#0E4534] bg-[#E2EDE7] text-[#0E4534]'
+        : tone === 'pass'
+          ? 'border-[#111] bg-[#F2F2F2] text-[#111]'
+          : 'border-[#0E4534] text-[#0E4534]';
   return (
     <button
       type="button"
@@ -482,6 +605,21 @@ function CrossIcon() {
   );
 }
 
+function QuestionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
+      <path
+        d="M8.6 9a3.5 3.5 0 1 1 5.2 3c-1 .6-1.8 1.3-1.8 2.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <circle cx="12" cy="18.6" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
 function PencilIcon() {
   return (
     <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
@@ -504,11 +642,21 @@ function PlayIcon() {
   );
 }
 
-function HomeRow({ home, onOpen }: { home: PickPageHome; onOpen: () => void }) {
+function HomeRow({
+  home,
+  showBuilt,
+  onOpen,
+}: {
+  home: PickPageHome;
+  /** On a buyer's own page the year a home was built is part of the answer (phase1063). */
+  showBuilt: boolean;
+  onOpen: () => void;
+}) {
   const specs = [
     home.beds ? `${home.beds} bd` : null,
     home.baths ? `${home.baths} ba` : null,
     home.sqft ? `${home.sqft.toLocaleString('en-US')} sq ft` : null,
+    showBuilt && home.built ? `built ${home.built}` : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -530,6 +678,14 @@ function HomeRow({ home, onOpen }: { home: PickPageHome; onOpen: () => void }) {
               style={{ background: GREEN }}
             >
               NEW
+            </span>
+          ) : null}
+          {home.fresh ? (
+            <span
+              className="rounded border px-1.5 text-[11px] font-bold"
+              style={{ borderColor: GREEN, color: GREEN }}
+            >
+              {home.fresh === 'new' ? 'New build' : 'Updated'}
             </span>
           ) : null}
         </span>
@@ -565,9 +721,21 @@ function HomeRow({ home, onOpen }: { home: PickPageHome; onOpen: () => void }) {
 }
 
 /** The tour, played in the card where the cover was; the tap that opened it lets it play with sound. */
-function Film({ url, poster, onStart }: { url: string; poster: string; onStart: () => void }) {
+function Film({
+  url,
+  poster,
+  onStart,
+  onReach,
+}: {
+  url: string;
+  poster: string;
+  onStart: () => void;
+  /** A quarter, a half and nine tenths of the tour reached, each told once (phase1063). */
+  onReach: (pct: 25 | 50 | 90) => void;
+}) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const started = useRef(false);
+  const reached = useRef(0);
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
@@ -587,8 +755,82 @@ function Film({ url, poster, onStart }: { url: string; poster: string; onStart: 
         started.current = true;
         onStart();
       }}
+      onTimeUpdate={(e) => {
+        const { currentTime, duration } = e.currentTarget;
+        if (!(duration > 0)) return;
+        for (const pct of [25, 50, 90] as const) {
+          if (pct > reached.current && currentTime / duration >= pct / 100) {
+            reached.current = pct;
+            onReach(pct);
+          }
+        }
+      }}
       className="block aspect-[1080/1576] max-h-[85dvh] w-full bg-black object-cover"
     />
+  );
+}
+
+/**
+ * The foot of a buyer's own page (phase1063): their answers counted, and one
+ * button that tells the agent they are done. The answers were saved as they
+ * were given; the button is the moment the agent hears of them.
+ */
+function SendAnswers({
+  agentFirst,
+  verdicts,
+  sentAt,
+  onSend,
+}: {
+  agentFirst: string;
+  verdicts: Verdict[];
+  sentAt: string | null;
+  onSend: () => Promise<boolean>;
+}) {
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>(
+    sentAt ? 'sent' : 'idle',
+  );
+  const count = (v: Verdict) => verdicts.filter((x) => x === v).length;
+  const answered = verdicts.filter((v) => v !== null).length;
+  // An answer changed after sending: the button comes back.
+  const tally = verdicts.join();
+  const sentTally = useRef(sentAt ? tally : null);
+  const stale = state === 'sent' && sentTally.current !== tally;
+  const submit = async () => {
+    setState('sending');
+    const ok = await onSend();
+    if (ok) sentTally.current = tally;
+    setState(ok ? 'sent' : 'failed');
+  };
+  return (
+    <section className="mt-8 rounded-2xl border border-[#E2E2E2] p-4">
+      <h2 className="text-[18px] font-bold">Your shortlist</h2>
+      <p className="mt-1 text-[14px] text-[#5E5E5E]">
+        {answered === 0
+          ? `Tap Like, Maybe or Not for us on the communities above, then send them to ${agentFirst}.`
+          : `${count('like')} liked · ${count('maybe')} maybe · ${count('pass')} not for us`}
+      </p>
+      {state === 'sent' && !stale ? (
+        <p
+          className="mt-3 rounded-xl bg-[#E2EDE7] py-3 text-center text-[15px] font-semibold"
+          style={{ color: GREEN }}
+        >
+          Sent to {agentFirst}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={submit}
+          disabled={answered === 0 || state === 'sending'}
+          className="mt-3 w-full rounded-xl py-3 text-[16px] font-semibold text-white disabled:opacity-40"
+          style={{ background: GREEN }}
+        >
+          {stale ? `Send my changes to ${agentFirst}` : `Send my shortlist to ${agentFirst}`}
+        </button>
+      )}
+      {state === 'failed' ? (
+        <p className="mt-2 text-[13px] text-[#B3261E]">That didn’t go through. Please try again.</p>
+      ) : null}
+    </section>
   );
 }
 

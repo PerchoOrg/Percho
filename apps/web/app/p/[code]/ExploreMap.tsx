@@ -71,6 +71,8 @@ const HEART_RED = '#E5484D';
 const HEART = 36;
 /** A place's photo pin, as the app's `PhotoPin`. */
 const PIN = 26;
+/** A numbered pin of the page's map of its picks. */
+const NUMBER = 28;
 const GREEN = '#0E4534';
 
 let loading: Promise<MapKit> | null = null;
@@ -199,6 +201,81 @@ export function ExploreMap({ token, map }: { token: string; map: PickExplore['ma
       view?.destroy();
     };
   }, [token, map]);
+
+  if (failed)
+    return (
+      <p className="flex h-full items-center justify-center text-[13px] text-[#737373]">
+        The map could not load.
+      </p>
+    );
+  return <div ref={ref} className="h-full w-full" />;
+}
+
+/** A pick on the page's map of its picks: its card's number in a green circle. */
+function numberPin(n: number, onTap: () => void): Element {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = String(n);
+  el.style.cssText = `width:${NUMBER}px;height:${NUMBER}px;border-radius:50%;border:2px solid #fff;background:${GREEN};color:#fff;font:700 13px/1 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:pointer;padding:0`;
+  el.addEventListener('click', onTap);
+  return el;
+}
+
+/**
+ * Every community of a list on one map (phase1063), each a numbered pin that
+ * brings its card into view — where the picks sit against each other and the
+ * roads is the first thing a buyer asks of a shortlist. `id` is the card's.
+ */
+export function PicksMap({
+  token,
+  points,
+}: {
+  token: string;
+  points: readonly { id: string; name: string; n: number; lat: number; lng: number }[];
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [failed, setFailed] = useState(refused);
+
+  useEffect(() => {
+    let gone = false;
+    let view: MkMap | null = null;
+    const fail = () => {
+      if (!gone) setFailed(true);
+    };
+    onRefused.add(fail);
+    loadMapKit(token)
+      .then((mk) => {
+        const el = ref.current;
+        if (gone || !el || refused) return;
+        view = new mk.Map(el, {
+          mapType: mk.Map.MapTypes.MutedStandard,
+          showsCompass: mk.FeatureVisibility.Hidden,
+          showsMapTypeControl: false,
+          showsZoomControl: true,
+          isRotationEnabled: false,
+          showsPointsOfInterest: false,
+        });
+        const pins = points.map(
+          (p) =>
+            new mk.Annotation(
+              new mk.Coordinate(p.lat, p.lng),
+              () =>
+                numberPin(p.n, () =>
+                  document.getElementById(p.id)?.scrollIntoView({ behavior: 'smooth' }),
+                ),
+              { title: p.name, anchorOffset: new DOMPoint(0, NUMBER / 2), displayPriority: 1000 },
+            ),
+        );
+        view.addAnnotations(pins);
+        view.showItems(pins, { animate: false, padding: new mk.Padding(48, 40, 40, 40) });
+      })
+      .catch(fail);
+    return () => {
+      gone = true;
+      onRefused.delete(fail);
+      view?.destroy();
+    };
+  }, [token, points]);
 
   if (failed)
     return (

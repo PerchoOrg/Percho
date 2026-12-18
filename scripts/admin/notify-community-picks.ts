@@ -44,17 +44,27 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import {
+  type MailAnswer,
   type MailHome,
   type MailPlace,
   agentMail,
+  answersMail,
   clientMail,
 } from '../../apps/web/lib/picks/mail.js';
-import { type PushHome, agentPush, buyerPush, buyerPushes } from '../../apps/web/lib/picks/push.js';
-import { inBudget, newHomes } from '../../apps/web/lib/picks/rules.js';
+import {
+  type PushHome,
+  agentPush,
+  answersPush,
+  buyerPush,
+  buyerPushes,
+} from '../../apps/web/lib/picks/push.js';
+import { fitsList, newHomes } from '../../apps/web/lib/picks/rules.js';
 import { type PushDevice, apnsFromEnv } from '../../apps/web/lib/push/apns.js';
 import type { PushMessage } from '../../apps/web/lib/push/payload.js';
 import { maskEmail } from '../../apps/web/lib/requests/ready-email.js';
+import { pickBriefOf } from '../../apps/web/lib/zod/buyer-brief.js';
 import type { PriceBand } from '../../packages/shared/src/finder.js';
+import { PASS_REASONS, PASS_REASON_WORDS } from '../../packages/shared/src/picks.js';
 
 const HOST = 'https://www.percho.co';
 const LOOK_EVERY_MS = 30 * 60_000;
@@ -113,13 +123,20 @@ type Pick = {
   client_name: string;
   title: string;
   filters: { price?: PriceBand[] } | null;
+  /** A buyer's brief (phase1063): the homes that are the list's are those that fit it. */
+  brief: unknown;
+  /** The client pressed "Send my shortlist"; and when the agent was told of it. */
+  answered_at: string | null;
+  answer_told_at: string | null;
+  city_ids: string[];
   community_ids: string[];
   watch_new: boolean;
   homes_sent: string[];
   homes_skipped: string[];
   agent_told: string[];
 };
-type Home = MailHome & PushHome & { communityId: string };
+type Home = MailHome &
+  PushHome & { communityId: string; high: string | null; middle: string | null };
 
 /**
  * A list a buyer opened in the app while signed in. The table comes from
@@ -164,7 +181,9 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
     for (let from = 0; ; from += 1000) {
       const { data, error } = await sb
         .from('listings')
-        .select('id, community_id, price, beds, baths, address, source, source_id')
+        .select(
+          'id, community_id, price, beds, baths, address, source, source_id, high:home_details->schools->>high, middle:home_details->schools->>middle',
+        )
         .in('community_id', ids)
         .eq('status', 'active')
         .order('id')
@@ -178,6 +197,8 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
           beds: r.beds,
           baths: r.baths,
           address: r.address,
+          high: r.high ?? null,
+          middle: r.middle ?? null,
           community: names.get(r.community_id) ?? '',
           // Its page on the site, as the list's own page links it (phase953).
           path:
@@ -195,7 +216,8 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
 const inBudgetOf = (pick: Pick, homes: readonly Home[]) =>
   homes.filter(
     (h) =>
-      pick.community_ids.includes(h.communityId) && inBudget(h.price, pick.filters?.price ?? []),
+      pick.community_ids.includes(h.communityId) &&
+      fitsList(h, { bands: pick.filters?.price ?? [], brief: pickBriefOf(pick.brief) }),
   );
 
 /**
@@ -244,7 +266,7 @@ async function once(dry: boolean): Promise<void> {
   const { data: picks, error } = await sb
     .from('community_picks')
     .select(
-      'id, code, agent_id, client_name, title, filters, community_ids, watch_new, homes_sent, homes_skipped, agent_told',
+      'id, code, agent_id, client_name, title, filters, brief, answered_at, answer_told_at, city_ids, community_ids, watch_new, homes_sent, homes_skipped, agent_told',
     )
     .is('closed_at', null)
     // A draft has not gone to the client yet (phase921): nothing to tell the agent.
@@ -371,6 +393,110 @@ async function once(dry: boolean): Promise<void> {
     sent += 1;
     console.log(
       `told agent ${who}: ${told.length} for list ${pick.id}${mailed ? ' by email' : ''}${pushed ? ' by push' : ''}`,
+    );
+  }
+
+  // ── A client sent their shortlist (phase1063) ─────────────────────────────
+  for (const pick of all) {
+    if (sent >= MAX_PER_PASS) break;
+    if (!pick.answered_at || (pick.answer_told_at && pick.answer_told_at >= pick.answered_at)) {
+      continue;
+    }
+    const agent = agentOf.get(pick.agent_id);
+    const phones = agent?.user_id ? (phonesOf.get(agent.user_id) ?? []) : [];
+    if (!agent || (!agent.email && phones.length === 0)) continue;
+    const [places, cities, cityNames] = await Promise.all([
+      sb
+        .from('community_pick_reactions')
+        .select('community_id, verdict, pass_reason, note')
+        .eq('pick_id', pick.id),
+      sb
+        .from('community_pick_city_reactions')
+        .select('city_id, verdict, pass_reason, note')
+        .eq('pick_id', pick.id),
+      sb.from('city_geo_units').select('id, name').in('id', pick.city_ids),
+    ]);
+    if (places.error || cities.error || cityNames.error) {
+      console.error(`answers read failed for list ${pick.id}`);
+      continue;
+    }
+    const cityName = new Map((cityNames.data ?? []).map((c) => [c.id, c.name as string]));
+    const answerOf = new Map<string, { verdict: unknown; pass_reason: unknown; note: unknown }>([
+      ...(places.data ?? []).map((r) => [r.community_id as string, r] as const),
+      ...(cities.data ?? []).map((r) => [r.city_id as string, r] as const),
+    ]);
+    const answers: MailAnswer[] = [...pick.city_ids, ...pick.community_ids].map((id) => {
+      const r = answerOf.get(id);
+      const reason = PASS_REASONS.find((x) => x === r?.pass_reason);
+      return {
+        name: cityName.get(id) ?? names.get(id) ?? 'A community',
+        verdict:
+          r?.verdict === 'like' || r?.verdict === 'maybe' || r?.verdict === 'pass'
+            ? r.verdict
+            : null,
+        reason: reason ? PASS_REASON_WORDS[reason] : null,
+        note: typeof r?.note === 'string' && r.note ? r.note : null,
+      };
+    });
+    const who = agent.email ? maskEmail(agent.email) : `agent ${agent.id}`;
+    if (dry) {
+      console.log(`would tell agent ${who}: the shortlist of list ${pick.id} was sent`);
+      sent += 1;
+      continue;
+    }
+    // Claimed first, as the new homes are: two passes at once tell the agent once.
+    const claim = await sb
+      .from('community_picks')
+      .update({ answer_told_at: pick.answered_at })
+      .eq('id', pick.id)
+      .eq('answered_at', pick.answered_at)
+      .select('id');
+    if (claim.error || !claim.data?.length) continue;
+    const count = (v: MailAnswer['verdict']) => answers.filter((a) => a.verdict === v).length;
+    const pushed =
+      phones.length > 0 && agent.user_id && pushes < MAX_PUSHES_PER_PASS
+        ? await pushTo(
+            agent.user_id,
+            answersPush({
+              pickId: pick.id,
+              clientName: pick.client_name,
+              liked: count('like'),
+              maybe: count('maybe'),
+              passed: count('pass'),
+            }),
+          )
+        : false;
+    let mailed = false;
+    if (agent.email) {
+      try {
+        await send(
+          agent.email,
+          answersMail({
+            clientName: pick.client_name,
+            title: pick.title,
+            url: `${HOST}/p/${pick.code}`,
+            answers,
+          }),
+          { name: 'Percho' },
+        );
+        mailed = true;
+      } catch (err) {
+        console.error(
+          `answers mail failed for list ${pick.id}:`,
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+    if (!mailed && !pushed) {
+      await sb
+        .from('community_picks')
+        .update({ answer_told_at: pick.answer_told_at })
+        .eq('id', pick.id);
+      continue;
+    }
+    sent += 1;
+    console.log(
+      `told agent ${who}: shortlist sent for list ${pick.id}${mailed ? ' by email' : ''}${pushed ? ' by push' : ''}`,
     );
   }
 

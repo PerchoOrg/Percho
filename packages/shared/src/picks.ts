@@ -18,6 +18,17 @@ export const PICKS_MAX = 10;
 /** A "why I picked it" line, at most. */
 export const PICKS_REASON_MAX = 200;
 
+/** Why a client passed a place (phase1063): the page's few, and the words each is shown as. */
+export const PASS_REASONS = ["far", "old", "price", "style", "other"] as const;
+export type PassReason = (typeof PASS_REASONS)[number];
+export const PASS_REASON_WORDS: Record<PassReason, string> = {
+	far: "Too far",
+	old: "Homes too old",
+	price: "Over budget",
+	style: "Not our style",
+	other: "Something else",
+};
+
 /**
  * How the letter greets them: "Marcus" for "Marcus Reed", "Lily & Tom" for
  * "Lily & Tom Chen" — a couple keeps both first names and drops the shared

@@ -9,7 +9,7 @@
 import { HOME_AMENITIES, HOME_KINDS } from '@percho/shared/community-profile';
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
-import { PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
+import { PASS_REASONS, PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
 import { z } from 'zod';
 
 const bands = PRICE_BANDS.map((b) => b.value) as [PriceBand, ...PriceBand[]];
@@ -137,10 +137,27 @@ export const pickCodeSchema = z.string().regex(/^[a-z0-9]{6,16}$/);
 /** `communityId` names a city of the list too (phase916). */
 export const pickReactSchema = z.object({
   communityId: placeId,
-  /** null takes a heart or a pass back. */
-  verdict: z.enum(['like', 'pass']).nullable().optional(),
+  /** null takes a heart, a maybe or a pass back. */
+  verdict: z.enum(['like', 'maybe', 'pass']).nullable().optional(),
   note: note.nullable().optional(),
+  /** Why a place was passed (phase1063): one of the page's few, or null to take it back. */
+  passReason: z.enum(PASS_REASONS).nullable().optional(),
 });
+
+/**
+ * What only the page can tell (phase1063): how far a tour was watched, the
+ * map of the picks opened, a community's homes opened.
+ */
+export const pickEventSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('watch'),
+    placeId,
+    pct: z.union([z.literal(25), z.literal(50), z.literal(90)]),
+  }),
+  z.object({ kind: z.literal('map'), placeId: placeId.optional() }),
+  z.object({ kind: z.literal('homes'), placeId }),
+]);
+export type PickEvent = z.infer<typeof pickEventSchema>;
 
 /** What the page saw: the list opened, a tour played, a home opened. */
 export const pickSeenSchema = z.object({
