@@ -65,7 +65,12 @@ export type BuyerPickHome = {
 	office: string | null;
 	updatedAt: string | null;
 	isNew: boolean;
+	/** On a buyer's own page (phase1063): the year built, and new or redone by the listing's word. */
+	built?: number | null;
+	fresh?: "new" | "redone" | null;
 };
+
+export type BuyerVerdict = "like" | "maybe" | "pass";
 
 export type BuyerPickPlace = {
 	kind?: "community" | "city";
@@ -80,7 +85,16 @@ export type BuyerPickPlace = {
 	reason: string | null;
 	film: { url: string; poster: string } | null;
 	homesInBudget: BuyerPickHome[];
-	reaction: { verdict: "like" | "pass" | null; note: string | null };
+	/** A maybe and a pass's reason are a buyer's own page's (phase1063). */
+	reaction: {
+		verdict: BuyerVerdict | null;
+		note: string | null;
+		passReason?: string | null;
+	};
+	/** Why it is on a buyer's own page: "Built 2019–2022", "4 homes that fit sold here in the past year". */
+	basis?: string[];
+	/** Where a community is, for the map of the picks; null for a city. */
+	at?: { lat: number; lng: number } | null;
 };
 
 export type BuyerPickPage =
@@ -100,6 +114,10 @@ export type BuyerPickPage =
 				photoUrl: string | null;
 			};
 			places: BuyerPickPlace[];
+			/** "brief" on a page made for one buyer (phase1063); absent from an older server. */
+			homesAre?: "budget" | "brief";
+			/** The answers as they stand have been sent to the agent. */
+			answersSent?: boolean;
 	  };
 
 export async function getPickPage(
@@ -117,16 +135,24 @@ export async function getPickPage(
 	}
 }
 
-/** A heart, a pass, a note — or what was looked at — as the page sends them. */
+/**
+ * A heart, a maybe, a pass, a note — what was looked at — and, on a buyer's
+ * own page, how far a tour was watched and the shortlist sent (phase1063.8),
+ * as the web page sends them.
+ */
 export function answerPick(
 	code: string,
-	path: "react" | "seen",
+	path: "react" | "seen" | "event" | "answer",
 	body: {
 		communityId?: string;
-		verdict?: "like" | "pass" | null;
+		verdict?: BuyerVerdict | null;
 		note?: string | null;
+		passReason?: string | null;
 		watched?: boolean;
 		homeId?: string;
+		kind?: "watch" | "map" | "homes";
+		placeId?: string;
+		pct?: 25 | 50 | 90;
 	},
 ): Promise<boolean> {
 	return fetch(`${apiBase()}/api/picks/${encodeURIComponent(code)}/${path}`, {
