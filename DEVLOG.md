@@ -28,6 +28,22 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 05:11 UTC — phase1063.6: the agent's app shows a maybe and a pass's reason (OTA to 36, 34, 33); the two new films watched
+
+**Owner**: 「ota」 on the two faults the review left in the app, and 「片子也要审核」 on the two films that went on show from their boards.
+**App** (main `2293cfd07`): the agent's API carries the whole answer beside the old field — `answer` (like / maybe / pass) and `passReason` ("Too far") on a place, `answer` on a list mark, `maybe` on the list; `verdict` stays heart-or-pass so a bundle from before still reads it (an old `PickRow` draws anything that is not a heart as a pass). `agent/picks/[id]`: "Maybe", and "✕ Not for us · Too far"; the list row's strip marks a maybe with "?"; the summary line counts them. `lib/push/rules.ts` takes `/agent/picks/<id>` — the shortlist notification now opens the list.
+**OTA, narrow, the phase's app diff alone** (`git diff 2293cfd07^ 2293cfd07 -- apps/mobile packages/shared`), each on the runtime's last tag, fingerprint matched, tsc 0, tests green, `update:list` re-read before each, tagged:
+- 1.2.0 (36), runtime `18e8bc6a…`: group `32198c53-c636-4306-810d-e37aaf83e090` on `ota/58eec419`.
+- 1.2.0 (34), runtime `5e73a027…`: group `cc54f4e5-c48d-48c8-8aa9-d9d79254fa3c` on `ota/50e9eb12`.
+- 1.1.4 (33), runtime `8aeb975e…`: group `1d6c48aa-1af8-46c3-9bc8-053a65282dc6` on `ota/dd770045` — without the two `lib/push` files, which that build does not have (no push there).
+**Next bases**: 36 `ota/32198c53-c636-4306-810d-e37aaf83e090`, 34 `ota/cc54f4e5-c48d-48c8-8aa9-d9d79254fa3c`, 33 `ota/1d6c48aa-1af8-46c3-9bc8-053a65282dc6`. Not seen on a device.
+**Still not in the app**: a BUYER who opens `/p/<code>` with the app installed lands on the app's own Picks screen, which has no Maybe, no reasons, no map and no "Send my shortlist". The five buyers' links are meant for the browser; if one of them has the app, their page is the app's. Raised with the owner.
+**The two films, watched** (a frame every two seconds off each cut — 25 and 24 frames — beside the shot list, the spoken lines and where each in-community photo came from; nothing changed, nothing taken off — his call, [[review-after-every-render]]):
+- **Echo Park** (`1f7c1366`, 15 shots, 57.7 s) — should not be on show as it is. (1) Its opening shot, and its only in-community one, is a photo off the builder's Echo Park page filed there as `area-2`: a lawn, a stone swale and detached white houses. Echo Park is townhouses and condominiums only (its 24 listings: 13 + 11), so this is the builder's picture of the area, labelled "Echo Park Green Space · 0 mi". The film has no shot that is surely Echo Park. (2) Five shopfronts (StillFire, Taco Mac, Warm Waves, H Mart, Publix) to that one own shot — his rule is shops no more than own shots. (3) Sims Lake's turtles are the subject of a shot. (4) Publix: a car cut off at the frame's edge. (5) Nothing in it says what Echo Park is — the lines never mention a townhome. Schools are right (Roberts, North Gwinnett Middle and High, as its 24 listings name them).
+- **Creekside Landing** (`79531f27`, 14 shots, 55 s) — holds up. Its entrance is a listing's own "Community" photo, its street a Google photo of the place; Riverside Elementary and North Gwinnett are what its listings name. Small: the line "Riverside Elementary, North Gwinnett High, and North Gwinnett Middle lie 2.7 miles away" gives three schools one distance (the cards say 1.5 and 2.1 mi); the turtles again; Windermere Park's second shot is a bare field under a grey sky; Publix is half car park. Eight of fourteen shots are parks.
+**Learnings**: a builder's page carries pictures of the surroundings among its own, and the `ingest` step files every picture of that page under the community. The file name said so here (`area-…`); a rule for the pipeline, not a hand fix. And a board passed is a film on show with nobody watching the cut (phase 12-14) — these two went up that way.
+**Next steps**: his word on Echo Park (off show until it has a shot of its own; the ingest rule) and on whether a cut is watched before it shows.
+
 ## 2026-12-18 04:58 UTC — phase1064.1–.2: a community's schools are the ones its listings name
 
 **Owner**, on the count below: 「一共找到哪些communities？有没有我们没有的？」 and 「应该以fmls找到的数据为准 学校要包括这个学区的所有 并且要知道哪个是最好的」.
