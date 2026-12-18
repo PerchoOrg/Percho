@@ -17,6 +17,9 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-18
+- Community Picks: a page can now be made for one buyer from what they asked for — a school, a number of bedrooms, a price range. Under each neighborhood it shows only the homes for sale that fit, says how many like them sold there in the past year and when the homes were built, and marks new and updated homes. The buyer has a Maybe next to Like and Not for us, can say in one tap why a place is not for them, can see all the picks on one map, and sends the finished shortlist to their agent with one button. Made by the Percho team for each buyer for now
+
 ### 2026-12-16
 - Admin: Site health will also show what people actually wait for on their phones — how long from opening the app to the first card, from a card to its film moving, and each kind of request, network included (starts with the next app update)
 - Admin: the Dashboard's Site health now times every request the app really makes — how long each kind takes typically and at its slowest, how many there were and how many failed, over the last day
