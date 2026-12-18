@@ -2,47 +2,42 @@
 
 /**
  * Highlights · Map · Tools at the foot of a card (phase923; owner:
- * 「网页上有没有可能显示我们app里卡片结束后的highlights 地图和tools？」) — the
- * three tabs of the page the app shows after a film, closed until one is
- * tapped, and then opened in the card, never over the page.
+ * 「网页上有没有可能显示我们app里卡片结束后的highlights 地图和tools？」) — what
+ * the app shows after a film, opened in the card, never over the page.
  *
- * Since phase926 (owner: 「highlights 和tool太占地方了 能不能短一些 … 或者放到
- * 最底下 并且这三个在网页里做成button 不要混在一起」) they are three buttons
- * of their own under the answers, and short: one strip of highlights, a kind
- * at a time, and two rows of tools; the rest is the app's, a link away.
+ * Since phase1063.7 (owner on a buyer's page: 「highlights直接显示一行 点击more看
+ * 更多 先别急着让人下载app 先把内容做好了再想着引流」) the highlights are there
+ * without a tap: one strip, a kind at a time, and More opens the rest in the
+ * card. Map and Tools stay two buttons under it. Nothing here sends anyone to
+ * the app — what did ("More in the Percho app") now opens here.
  *
- * Nothing is read until a tab is first opened (`/api/picks/<code>/explore/<id>`),
- * so the list loads as fast as it did. The Map tab is there only once the
- * MapKit JS token is set (`NEXT_PUBLIC_MAPKIT_TOKEN`).
+ * A card reads its places when it comes near the screen
+ * (`/api/picks/<code>/explore/<id>`), so a long list still loads as fast as
+ * its first card. The Map button is there only once the MapKit JS token is
+ * set (`NEXT_PUBLIC_MAPKIT_TOKEN`).
  */
 import { type PickExplore, takeTurns } from '@/lib/picks/explore';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExploreMap } from './ExploreMap';
 
-type Tab = 'highlights' | 'map' | 'tools';
+type Tab = 'map' | 'tools';
 type Load = { status: 'idle' | 'loading' | 'failed' } | { status: 'ready'; data: PickExplore };
 
 const GREEN = '#0E4534';
 const MAPKIT_TOKEN = process.env.NEXT_PUBLIC_MAPKIT_TOKEN ?? '';
-/** One strip of highlights; two rows of tools. */
+/** One strip of highlights; two rows of tools. More opens the rest. */
 const HIGHLIGHTS_SHOWN = 8;
 const TOOLS_SHOWN = 8;
+/** How far below the screen a card starts reading its places. */
+const NEAR = '600px';
 
-export function PlaceExplore({
-  code,
-  placeId,
-  appHref,
-}: {
-  code: string;
-  placeId: string;
-  /** Where "More in the Percho app" goes: the page's own app link. */
-  appHref: string;
-}) {
+export function PlaceExplore({ code, placeId }: { code: string; placeId: string }) {
   const [tab, setTab] = useState<Tab | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'idle' });
   const asked = useRef(false);
+  const box = useRef<HTMLDivElement | null>(null);
 
-  const read = () => {
+  const read = useCallback(() => {
     if (asked.current) return;
     asked.current = true;
     setLoad({ status: 'loading' });
@@ -53,42 +48,34 @@ export function PlaceExplore({
         asked.current = false;
         setLoad({ status: 'failed' });
       });
-  };
-  const open = (t: Tab) => {
-    setTab((cur) => (cur === t ? null : t));
-    read();
-  };
+  }, [code, placeId]);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          seen.disconnect();
+          read();
+        }
+      },
+      { rootMargin: NEAR },
+    );
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [read]);
 
   const data = load.status === 'ready' ? load.data : null;
-  // As the app: no Tools tab for a place with no links.
+  // As the app: no Tools for a place with no links.
   const tabs: { key: Tab; label: string }[] = [
-    { key: 'highlights', label: 'Highlights' },
     ...(MAPKIT_TOKEN ? [{ key: 'map' as const, label: 'Map' }] : []),
     ...(data && data.tools.length === 0 ? [] : [{ key: 'tools' as const, label: 'Tools' }]),
   ];
 
   return (
-    <div className="mt-4">
-      <div className="flex gap-2">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => open(t.key)}
-            aria-expanded={tab === t.key}
-            className="min-h-[44px] flex-1 rounded-xl border-[1.5px] text-[15px] font-semibold"
-            style={
-              tab === t.key
-                ? { background: GREEN, borderColor: GREEN, color: '#FFFFFF' }
-                : { borderColor: GREEN, color: GREEN }
-            }
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === null ? null : load.status === 'failed' ? (
+    <div ref={box} className="mt-4">
+      {load.status === 'failed' ? (
         <button
           type="button"
           onClick={read}
@@ -97,38 +84,83 @@ export function PlaceExplore({
           That didn’t load. Tap to try again.
         </button>
       ) : !data ? (
-        <p className="py-6 text-center text-[13px] text-[#737373]">Loading…</p>
-      ) : tab === 'highlights' ? (
-        <Highlights rows={data.highlights} appHref={appHref} />
-      ) : tab === 'map' ? (
+        // The strip's own height, so the card does not jump when its places arrive.
+        <div className="h-[146px]" />
+      ) : (
+        <Highlights rows={data.highlights} />
+      )}
+
+      {tabs.length > 0 ? (
+        <div className="mt-3 flex gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab((cur) => (cur === t.key ? null : t.key))}
+              aria-expanded={tab === t.key}
+              className="min-h-[44px] flex-1 rounded-xl border-[1.5px] text-[15px] font-semibold"
+              style={
+                tab === t.key
+                  ? { background: GREEN, borderColor: GREEN, color: '#FFFFFF' }
+                  : { borderColor: GREEN, color: GREEN }
+              }
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {tab === null || !data ? null : tab === 'map' ? (
         <div className="mt-3 h-[300px] overflow-hidden rounded-[14px] bg-[#EEF0EE]">
           <ExploreMap token={MAPKIT_TOKEN} map={data.map} />
         </div>
       ) : (
-        <Tools groups={data.tools} appHref={appHref} />
+        <Tools groups={data.tools} />
       )}
     </div>
+  );
+}
+
+/** "More" under a strip, "Less" once it is open. */
+function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-expanded={open}
+      className="mt-1 block w-full py-2 text-center text-[14px] font-semibold"
+      style={{ color: GREEN }}
+    >
+      {open ? 'Less' : 'More ›'}
+    </button>
   );
 }
 
 /**
  * One strip of photos, a kind at a time — the first place of each kind, then
  * the second… (`takeTurns`), the film's own places first in their kind. Each
- * tile says its kind. The rest are in the app.
+ * tile says its kind. More lays every place out under it, three across.
  */
-function Highlights({ rows, appHref }: { rows: PickExplore['highlights']; appHref: string }) {
-  if (rows.length === 0)
-    return <p className="py-6 text-center text-[13px] text-[#737373]">No highlights here yet.</p>;
+function Highlights({ rows }: { rows: PickExplore['highlights'] }) {
+  const [more, setMore] = useState(false);
+  if (rows.length === 0) return null;
+  const all = rows.reduce((n, r) => n + r.places.length, 0);
   const tiles = takeTurns(
     rows.map((r) => r.places.map((p) => ({ ...p, kind: r.kind }))),
-    HIGHLIGHTS_SHOWN,
+    more ? all : HIGHLIGHTS_SHOWN,
   );
-  const all = rows.reduce((n, r) => n + r.places.length, 0);
   return (
-    <div className="mt-3">
-      <div className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <div>
+      <div
+        className={
+          more
+            ? 'grid grid-cols-3 gap-x-2 gap-y-3'
+            : 'flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none]'
+        }
+      >
         {tiles.map((p) => (
-          <div key={p.id} className="w-[132px] shrink-0 snap-start">
+          <div key={p.id} className={more ? 'min-w-0' : 'w-[132px] shrink-0 snap-start'}>
             <img
               src={p.photo}
               alt=""
@@ -142,36 +174,26 @@ function Highlights({ rows, appHref }: { rows: PickExplore['highlights']; appHre
           </div>
         ))}
       </div>
-      {all > tiles.length ? <MoreInApp href={appHref} /> : null}
+      {all > HIGHLIGHTS_SHOWN ? (
+        <MoreButton open={more} onClick={() => setMore((m) => !m)} />
+      ) : null}
     </div>
-  );
-}
-
-/** The way to the rest: the place's whole page is in the app. */
-function MoreInApp({ href }: { href: string }) {
-  return (
-    <a
-      href={href}
-      className="mt-2 block py-2 text-center text-[14px] font-semibold"
-      style={{ color: GREEN }}
-    >
-      More in the Percho app ›
-    </a>
   );
 }
 
 /**
  * The place's links as the app's site icons, four across, two rows: a link
- * from each group in turn, so every kind is there. The rest are in the app.
+ * from each group in turn, so every kind is there. More shows the rest.
  */
-function Tools({ groups, appHref }: { groups: PickExplore['tools']; appHref: string }) {
+function Tools({ groups }: { groups: PickExplore['tools'] }) {
+  const [more, setMore] = useState(false);
   if (groups.length === 0)
     return <p className="py-6 text-center text-[13px] text-[#737373]">No tools for this place.</p>;
+  const all = groups.reduce((n, g) => n + g.links.length, 0);
   const links = takeTurns(
     groups.map((g) => g.links),
-    TOOLS_SHOWN,
+    more ? all : TOOLS_SHOWN,
   );
-  const all = groups.reduce((n, g) => n + g.links.length, 0);
   return (
     <div className="mt-3">
       <section>
@@ -192,7 +214,7 @@ function Tools({ groups, appHref }: { groups: PickExplore['tools']; appHref: str
           ))}
         </div>
       </section>
-      {all > links.length ? <MoreInApp href={appHref} /> : null}
+      {all > TOOLS_SHOWN ? <MoreButton open={more} onClick={() => setMore((m) => !m)} /> : null}
     </div>
   );
 }

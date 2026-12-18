@@ -5,17 +5,17 @@
  * The agent's card at the top, the title and their note, then one card per
  * community: its tour (played in the page, never over it), its figures, the
  * Active homes there in budget, and a heart / a pass / a note that the agent
- * sees in the app. At the foot the client may follow the list by email.
+ * sees in the app. At the foot the client may follow the list by email. Nothing
+ * on the page sends the client to the app (phase1063.7).
  *
  * No account and no app: the link is the right to see and answer it, so it is
  * kept out of search engines. A closed list says so and shows nothing else.
  * `?preview=1` is the agent's own look at it (phase911): nothing is recorded.
  */
 import { pickPage } from '@/lib/picks/server';
-import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
+import { sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
 import { pickCodeSchema } from '@/lib/zod/community-picks';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { PicksView } from './PicksView';
@@ -70,11 +70,5 @@ export default async function PicksPage({
       </main>
     );
   }
-  return (
-    <PicksView
-      page={page}
-      cta={watchCta({ userAgent: (await headers()).get('user-agent'), agent: page.agent.slug })}
-      preview={(await searchParams).preview === '1'}
-    />
-  );
+  return <PicksView page={page} preview={(await searchParams).preview === '1'} />;
 }

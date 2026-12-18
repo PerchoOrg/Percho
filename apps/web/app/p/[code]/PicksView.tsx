@@ -13,7 +13,6 @@ import { FmlsLogo } from '@/app/_components/FmlsListingTag';
  */
 import { attachHls } from '@/app/_components/attach-hls';
 import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
-import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import { PASS_REASONS, PASS_REASON_WORDS, type PassReason } from '@percho/shared/picks';
 import {
@@ -74,11 +73,9 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 export function PicksView({
   page,
-  cta,
   preview,
 }: {
   page: OpenPage;
-  cta: WatchCta;
   preview: boolean;
 }) {
   useEffect(() => {
@@ -107,14 +104,6 @@ export function PicksView({
   );
   // The map, the third answer and the send box are a buyer's own page's; a list made in the app is as it was.
   const hasMap = page.homesAre === 'brief' && MAPKIT_TOKEN !== '' && points.length > 1;
-  /**
-   * Where each of the page's ways into the app goes (phase933; owner 「都做」 on
-   * the download prompts): the app link counted by what was tapped and whose
-   * list it was. WeChat keeps links in its own browser, so there it is the
-   * page's own Open-in-Safari link.
-   */
-  const appLink = (what: string) =>
-    cta.wechat ? cta.href : `/app?s=${`picks-${what}-${agent.slug}`.slice(0, 40)}`;
   return (
     <Previewing.Provider value={preview}>
       <main className="min-h-[100dvh] bg-white text-[#111]">
@@ -191,8 +180,6 @@ export function PicksView({
                 place={place}
                 number={hasMap && place.at ? i + 1 : null}
                 agent={agent}
-                appHref={appLink('more')}
-                similarHref={appLink('similar')}
                 mark={page.mark}
                 homesAre={page.homesAre}
                 onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
@@ -222,18 +209,13 @@ export function PicksView({
               count={communities}
               agentFirst={agentFirst}
               fit={page.homesAre === 'brief'}
-              cta={cta}
             />
           ) : null}
 
-          <a
-            href={cta.href}
-            className="mt-3 block rounded-xl border-[1.5px] py-3 text-center text-[16px] font-semibold"
-            style={{ borderColor: GREEN, color: GREEN }}
-          >
-            {cta.wechat ? cta.label : 'Open in the Percho app'}
-          </a>
-          <p className="mt-1.5 text-center text-[12px] text-[#737373]">{cta.note}</p>
+          {/* No way into the app from this page (phase1063.7; owner: 「先别急着让人
+              下载app 先把内容做好了再想着引流」): the phase933 prompts — the button
+              here, the one after a follow, "More in the Percho app" and
+              "Communities like …" — are gone until he says otherwise. */}
 
           <FmlsDisclosure variant="results" className="mt-8" />
         </div>
@@ -280,8 +262,6 @@ function PlaceCard({
   place,
   number,
   agent,
-  appHref,
-  similarHref,
   mark,
   homesAre,
   onVerdict,
@@ -292,9 +272,6 @@ function PlaceCard({
   /** Its number on the page's map of the picks; null when the page has no map. */
   number: number | null;
   agent: OpenPage['agent'];
-  appHref: string;
-  /** "Communities like this" is the app's (phase933). */
-  similarHref: string;
   mark: boolean;
   homesAre: OpenPage['homesAre'];
   onVerdict: (v: Verdict) => void;
@@ -545,16 +522,7 @@ function PlaceCard({
         ) : null}
 
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
-        <PlaceExplore code={code} placeId={place.id} appHref={appHref} />
-        {place.kind === 'community' ? (
-          <a
-            href={similarHref}
-            className="mt-3 block text-center text-[14px] font-semibold"
-            style={{ color: GREEN }}
-          >
-            Communities like {place.name}, in the Percho app ›
-          </a>
-        ) : null}
+        <PlaceExplore code={code} placeId={place.id} />
       </div>
     </article>
   );
@@ -872,14 +840,12 @@ function Follow({
   count,
   agentFirst,
   fit,
-  cta,
 }: {
   code: string;
   count: number;
   agentFirst: string;
   /** A buyer's own page (phase1063): the homes told of are those that fit, not those in a budget. */
   fit: boolean;
-  cta: WatchCta;
 }) {
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
@@ -901,33 +867,6 @@ function Follow({
             Done. We’ll email you when a home {fit ? 'that fits lists' : 'lists in your budget'}{' '}
             here.
           </p>
-          {/* Once they follow, the way to an account (phase910; owner: 「这里如果用户
-              选择follow communities可以给注册页面」, then 「a」 — sign-up stays in
-              the app, phase820). */}
-          <div className="mt-4 rounded-xl bg-[#E2EDE7] p-4">
-            <p className="text-[16px] font-bold" style={{ color: GREEN }}>
-              Save these communities in the Percho app
-            </p>
-            <p className="mt-1 text-[14px] leading-[1.45] text-[#2F3B35]">
-              Make an account to keep {agentFirst}’s picks, the tours and every home you like in one
-              place, on your phone.
-            </p>
-            {/* The app finds the picks by this email (phase912). */}
-            <p className="mt-2 text-[14px] leading-[1.45] text-[#2F3B35]">
-              Sign up with <span className="font-semibold break-all">{email.trim()}</span> and
-              they’ll be there.
-            </p>
-            <a
-              href={cta.href}
-              className="mt-3 block rounded-xl py-3 text-center text-[16px] font-semibold text-white"
-              style={{ background: GREEN }}
-            >
-              {cta.wechat ? cta.label : 'Get the app and sign up'}
-            </a>
-            {cta.wechat ? (
-              <p className="mt-1.5 text-center text-[12px] text-[#5E5E5E]">{cta.note}</p>
-            ) : null}
-          </div>
         </>
       ) : (
         <form onSubmit={submit}>
