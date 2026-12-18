@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Monitor,
   Music,
+  Users,
 } from 'lucide-react';
 import type { AdminNavTab } from './AdminNav';
 
@@ -58,6 +59,8 @@ export const ADMIN_TABS: AdminNavTab[] = [
     icon: <MessageSquare size={15} />,
   },
   { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
+  // phase1063.9: what each buyer did with the page made for them.
+  { id: 'buyers', label: 'Buyer pages', href: '/admin/picks', icon: <Users size={15} /> },
 ];
 
 /** What a reviewer who is not an admin sees: Review alone. */

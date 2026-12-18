@@ -18,6 +18,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-18
+- Admin: a new Buyer pages tab shows what each buyer did with the page made for them — when they opened it and whether they came back, which tours they watched and how far, what they liked, were unsure of or passed on and why, their notes, and whether they sent their shortlist to the agent, with everything they did listed in order
+- Community Picks page: the row of places on each neighborhood now has its heading, Nearby
 - Community Picks page: each neighborhood now shows a row of what is around it right on the card, with More to see the rest; the Percho mark over a tour is a small name at the top instead of a large word across the picture; and the page no longer asks the client to download the app
 - App, for agents: on a page made for one buyer, the agent now sees a Maybe as a Maybe (it showed as not looked at) and, under a Not for us, the reason the buyer tapped; the notification that a buyer sent their shortlist opens that list
 - App and website: a neighborhood's schools are now the ones its own home listings name, not simply the closest on the map — the closest was sometimes a charter or magnet school, or one across a county line. 42 filmed neighborhoods changed (Hamilton Mill now shows Puckett's Mill Elementary and Osborne Middle). Where two schools serve one neighborhood, both are named with where each stands in the state, best first

@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 15:59 UTC — phase1063.9: /admin/picks — what each buyer did with their page; the card's row says "Nearby"
+
+**Owner**: 「后台页面」 (the reading of the pages' events, owed since the plan), and on the card's new row: 「显示highlights或者nearby。不然有点突兀」.
+**Actions**:
+- `lib/picks/readout.ts` (+ test, 6): from a page's events and reaction rows — visits and the days they fell on (came back = a second day), per community the tour (started / 25 / 50 / to the end), the homes list and how many homes opened, the answer with a pass's reason, the note; whether the shortlist was sent and whether an answer changed after it; and every act as a line, oldest first ("Watched half of Harvest Park", "Not for us: … — Too far", "Sent the shortlist").
+- `/admin/picks` (admin-gated in the layout and on the page; service-role read): a line over all pages with the buyer — opened, played a tour, answered, came back another day, sent their shortlist — then one block a page: the client and agent, Draft / With the buyer / Closed, the link, five figures, a table of its communities, the timeline (open when 40 acts or fewer). Eastern time. A community still waiting for its film is counted in a line, not in the table. Lists with a brief only.
+- A tenth tab, **Buyer pages** (`admin-tabs.tsx`).
+- `PlaceExplore`: the strip of places has its word above it — "Nearby" for a community (its places carry distances), "Highlights" for a city.
+**Decisions**: no average, no chart — five buyers, and the order of what one did says more than a rate. "With the buyer" is `draft = false` (the app's share, or the client's own send): the one moment the row holds; when a link was actually sent is not recorded anywhere.
+**Checks**: local run against production data, signed in as the owner (his leave for admin checks; the cookie file deleted after): a throwaway list under his own agent walked through the public routes — the block read 1 of 3 tours played · 1 past half, 1 · 1 · 1, one note, the map, the shortlist sent, twelve lines in order; the real page's block read "Not opened yet" with its nine communities. Signed out the address redirects to sign-in. The throwaway list was deleted before the notifier ran. web tsc 0; touched files lint clean.
+**Next steps**: the live look after the deploy; then the language switch and briefs 2–5. The app's buyer side (phase1063.8) still waits for his 「ota」.
+
 ## 2026-12-18 06:51 UTC — phase1063.7–.8: the picks page after the owner's look; Echo Park off show; the buyer's page in the app
 
 **Owner**, on the live page and my three questions: 「水印去掉或者弄得再浅不要影响观看  highlights直接显示一行 点击more看更多 先别急着让人下载app 先把内容做好了再想着引流 / 去掉那个communities like 。。。」; 「下线 去need photos」 (Echo Park); 「不 审完直接上线」 (no step to watch a cut — a passed board still goes straight on show); 「app买家侧也做」.

@@ -20,6 +20,9 @@
  * phase1032: a Review tab — it opens `/review`, outside this layout, whose
  * gate also lets a reviewer in. The tab list is `app/_components/admin-tabs.tsx`.
  *
+ * phase1063.9: a Buyer pages tab — `/admin/picks`, what each buyer did with
+ * the page made for them.
+ *
  * Still reachable without a tab: `/admin/pipeline/poi-library` (linked from
  * the photo tables). Home Nearby (`/admin/pipeline/listing-nearby`) went with
  * the old Jobs list in phase610 — nothing linked to it any more.

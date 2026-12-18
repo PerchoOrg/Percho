@@ -7,8 +7,9 @@
  *
  * Since phase1063.7 (owner on a buyer's page: 「highlights直接显示一行 点击more看
  * 更多 先别急着让人下载app 先把内容做好了再想着引流」) the highlights are there
- * without a tap: one strip, a kind at a time, and More opens the rest in the
- * card. Map and Tools stay two buttons under it. Nothing here sends anyone to
+ * without a tap: one strip under its own word — "Nearby" for a community,
+ * "Highlights" for a city (owner, on the first look: 「显示highlights或者nearby。
+ * 不然有点突兀」) — a kind at a time, and More opens the rest in the card. Map and Tools stay two buttons under it. Nothing here sends anyone to
  * the app — what did ("More in the Percho app") now opens here.
  *
  * A card reads its places when it comes near the screen
@@ -85,9 +86,10 @@ export function PlaceExplore({ code, placeId }: { code: string; placeId: string 
         </button>
       ) : !data ? (
         // The strip's own height, so the card does not jump when its places arrive.
-        <div className="h-[146px]" />
+        <div className="h-[176px]" />
       ) : (
-        <Highlights rows={data.highlights} />
+        // A community's places are the ones around it, each with its distance; a city's are its own.
+        <Highlights rows={data.highlights} title={data.map.home ? 'Nearby' : 'Highlights'} />
       )}
 
       {tabs.length > 0 ? (
@@ -142,7 +144,7 @@ function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
  * the second… (`takeTurns`), the film's own places first in their kind. Each
  * tile says its kind. More lays every place out under it, three across.
  */
-function Highlights({ rows }: { rows: PickExplore['highlights'] }) {
+function Highlights({ rows, title }: { rows: PickExplore['highlights']; title: string }) {
   const [more, setMore] = useState(false);
   if (rows.length === 0) return null;
   const all = rows.reduce((n, r) => n + r.places.length, 0);
@@ -152,6 +154,7 @@ function Highlights({ rows }: { rows: PickExplore['highlights'] }) {
   );
   return (
     <div>
+      <h3 className="mb-2 text-[15px] font-bold">{title}</h3>
       <div
         className={
           more
