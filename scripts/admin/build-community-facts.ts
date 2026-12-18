@@ -241,6 +241,7 @@ async function main() {
     dues_monthly: f.duesMonthly,
     amenity_share: f.amenityShare,
     price: f.price,
+    schools: f.schools,
     window_from,
     window_to,
     computed_at: now.toISOString(),

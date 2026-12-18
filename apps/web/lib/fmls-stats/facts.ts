@@ -54,6 +54,9 @@ export const FACTS_SELECT = [
   'AssociationFee',
   'AssociationFeeFrequency',
   'CommunityFeatures',
+  'ElementarySchool',
+  'MiddleOrJuniorSchool',
+  'HighSchool',
 ] as const;
 
 export interface FactsRow {
@@ -73,6 +76,10 @@ export interface FactsRow {
   AssociationFee: number | null;
   AssociationFeeFrequency: string | null;
   CommunityFeatures: string[] | string | null;
+  /** As the listing's agent typed them. */
+  ElementarySchool?: string | null;
+  MiddleOrJuniorSchool?: string | null;
+  HighSchool?: string | null;
 }
 
 export type HomeKind = 'house' | 'townhome' | 'condo';
@@ -104,6 +111,18 @@ export interface PriceRange extends Span {
   count: number;
 }
 
+export type SchoolLevel = 'elementary' | 'middle' | 'high';
+
+/** One school a community's listings name, and how many of them do. */
+export interface NamedSchool {
+  /** The feed's commonest spelling: "Puckett's Mill". */
+  name: string;
+  listings: number;
+}
+
+/** The schools named at each level, most-named first; a level no listing names is absent. */
+export type NamedSchools = Partial<Record<SchoolLevel, NamedSchool[]>>;
+
 export interface HomeFacts {
   communityId: string;
   /** The feed's names the sales were found under, normalised. */
@@ -121,10 +140,15 @@ export interface HomeFacts {
   /** Share of the sales whose listing named it, 0–1, two decimals. */
   amenityShare: Record<Amenity, number>;
   price: PriceRange | null;
+  /** The schools its listings name, sold and for sale; null when too few name any. */
+  schools: NamedSchools | null;
 }
 
 /** Fewer sales than this say nothing dependable about a place. */
 export const MIN_SALES = 5;
+/** A school fewer listings than this name, or a smaller share of them, is one agent's slip. */
+const MIN_SCHOOL_LISTINGS = 2;
+const MIN_SCHOOL_SHARE = 0.15;
 /** A group of another spelling counts when it is centred this near. */
 const NEAR_KM = 2.5;
 /** A sale further than this from the community is a namesake's. */
@@ -317,6 +341,79 @@ export function rowsByCommunity(
   return out;
 }
 
+const SCHOOL_FIELD: Record<
+  SchoolLevel,
+  'ElementarySchool' | 'MiddleOrJuniorSchool' | 'HighSchool'
+> = {
+  elementary: 'ElementarySchool',
+  middle: 'MiddleOrJuniorSchool',
+  high: 'HighSchool',
+};
+/** What agents type when they name no school: "Other", "Cobb - Other", "None". */
+const NO_SCHOOL = /^(other|none|n ?a|unknown|unassigned|tbd|call\b.*|see remarks)$|\bother$/;
+
+/**
+ * A school's name as a key: "Davis - Cobb", "DAVIS ELEMENTARY" and "Davis"
+ * are one school; "" when the field names none.
+ *
+ * The feed's own list disambiguates by county after a dash ("Woodland -
+ * Fulton"); initials are written with and without their stops ("E. T. Booth",
+ * "E.T. Booth"), so they are dropped.
+ */
+export function schoolKey(name: string | null | undefined): string {
+  const flat = (name ?? '')
+    .toLowerCase()
+    .replace(/\s-\s.*$/, '')
+    .replace(/\b[a-z]\.\s*/g, ' ')
+    .replace(/['’.]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/( (elementary|middle|high|junior|school))+$/, '');
+  return NO_SCHOOL.test((name ?? '').toLowerCase().trim()) ? '' : flat;
+}
+
+/**
+ * The schools a community's listings name, level by level.
+ *
+ * Why (phase1064): a page named the NEAREST school at each level, and for a
+ * third of communities that is not the school their own listings name — the
+ * nearest can be a charter, a magnet, or over a district line. The school on
+ * a listing is typed by its agent, so one listing is not evidence (Hedgerows:
+ * 1 of 31 named another high school); a school counts when at least
+ * `MIN_SCHOOL_LISTINGS` listings and `MIN_SCHOOL_SHARE` of those naming any
+ * name it. A community two schools serve keeps both.
+ */
+export function schoolsNamed(rows: readonly FactsRow[]): NamedSchools | null {
+  const out: NamedSchools = {};
+  for (const level of Object.keys(SCHOOL_FIELD) as SchoolLevel[]) {
+    const tally = new Map<string, { listings: number; spelled: Map<string, number> }>();
+    let naming = 0;
+    for (const row of rows) {
+      const raw = (row[SCHOOL_FIELD[level]] ?? '').trim();
+      const key = schoolKey(raw);
+      if (!key) continue;
+      naming += 1;
+      const at = tally.get(key) ?? { listings: 0, spelled: new Map<string, number>() };
+      at.listings += 1;
+      const spelling = raw.replace(/\s-\s.*$/, '').trim();
+      at.spelled.set(spelling, (at.spelled.get(spelling) ?? 0) + 1);
+      tally.set(key, at);
+    }
+    if (naming < MIN_SALES) continue;
+    const named = [...tally.values()]
+      .filter((t) => t.listings >= MIN_SCHOOL_LISTINGS && t.listings / naming >= MIN_SCHOOL_SHARE)
+      .map((t) => ({
+        name: [...t.spelled.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '',
+        listings: t.listings,
+      }))
+      .filter((t) => t.name)
+      .sort((a, b) => b.listings - a.listings || a.name.localeCompare(b.name));
+    if (named.length > 0) out[level] = named;
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
 function prices(rows: readonly FactsRow[], field: 'ClosePrice' | 'ListPrice'): number[] {
   return rows
     .map((r) => r[field])
@@ -352,6 +449,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
     const sold = rowsOf(community, closed, closedByName, aliases);
     const forSale = rowsOf(community, active, activeByName, aliases).rows;
     const price = priceRange(sold.rows, forSale);
+    const schools = schoolsNamed([...sold.rows, ...forSale]);
     if (sold.rows.length < MIN_SALES) {
       if (price) {
         out.push({
@@ -368,6 +466,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
             Object.keys(AMENITIES).map((name) => [name, 0]),
           ) as Record<Amenity, number>,
           price,
+          schools,
         });
       }
       continue;
@@ -413,6 +512,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
       duesMonthly: duesSpan ? { ...duesSpan, sales: dues.length } : null,
       amenityShare,
       price,
+      schools,
     });
   }
   return out;

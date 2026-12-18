@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type FactsRow, buildHomeFacts, monthlyDues, rowsByCommunity } from './facts';
+import {
+  type FactsRow,
+  buildHomeFacts,
+  monthlyDues,
+  rowsByCommunity,
+  schoolKey,
+  schoolsNamed,
+} from './facts';
 
 const AT = { lat: 34.05, lng: -84.2 };
 
@@ -215,5 +222,43 @@ describe('rowsByCommunity', () => {
     const by = rowsByCommunity({ rows, communities: [windward, shore] });
     expect(keys(by.get('w'))).toEqual(['near-master']);
     expect(keys(by.get('s'))).toEqual(['in-section']);
+  });
+});
+
+describe('schoolsNamed', () => {
+  const named = (ElementarySchool: string | null, n: number) =>
+    Array.from({ length: n }, () => sale({ ElementarySchool }));
+
+  it('names the school the listings name, under its commonest spelling', () => {
+    const rows = [...named("Puckett's Mill", 6), ...named('PUCKETTS MILL ELEMENTARY', 2)];
+    expect(schoolsNamed(rows)).toEqual({
+      elementary: [{ name: "Puckett's Mill", listings: 8 }],
+    });
+  });
+
+  it("leaves out one agent's slip, and keeps both where two schools serve a place", () => {
+    const rows = [
+      ...named('Creek View', 30),
+      ...named('Lake Windward', 12),
+      ...named('Manning Oaks', 1),
+    ];
+    expect(schoolsNamed(rows)?.elementary).toEqual([
+      { name: 'Creek View', listings: 30 },
+      { name: 'Lake Windward', listings: 12 },
+    ]);
+  });
+
+  it('says nothing of a level fewer than five listings name', () => {
+    expect(
+      schoolsNamed([...named('Creek View', 4), ...named('Other', 9), ...named(null, 9)]),
+    ).toBeNull();
+  });
+
+  it("reads the feed's county suffix and initials as part of no name", () => {
+    expect(schoolKey('Davis - Cobb')).toBe('davis');
+    expect(schoolKey('E. T. Booth')).toBe(schoolKey('E.T. Booth'));
+    expect(schoolKey('High Point Elementary School')).toBe('high point');
+    expect(schoolKey('Cobb - Other')).toBe('');
+    expect(schoolsNamed(named('Woodland - Fulton', 5))?.elementary?.[0]?.name).toBe('Woodland');
   });
 });

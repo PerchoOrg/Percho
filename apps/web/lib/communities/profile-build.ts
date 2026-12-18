@@ -25,10 +25,12 @@
  *
  * THREE THINGS THIS DOES NOT SAY, ON PURPOSE
  *
- * · A school here is a NEARBY one, never the assigned one. `attendance_zones`
- *   has no polygons (`lib/schools/map-pins.ts`), and the tour narration is
- *   already forbidden attendance phrasing (`school-language.ts`). The ranks
- *   block carries that sentence in its `note`.
+ * · A school here is never called the ASSIGNED one. `attendance_zones` has no
+ *   polygons (`lib/schools/map-pins.ts`), and the tour narration is already
+ *   forbidden attendance phrasing (`school-language.ts`). The schools are the
+ *   ones the community's own listings name (phase1064) and, only where too few
+ *   listings name any, the nearest in its district; the ranks block says which
+ *   in its `note`, and sends an address to the district either way.
  * · No verdict line is ever a low school score. A neighbourhood's page telling
  *   a buyer to think twice because of its schools is steering; the rank is
  *   drawn, neutrally, on the track, and that is all.
@@ -41,7 +43,7 @@
 
 import { haversineMiles } from '@/lib/geo/distance';
 import { usdShort } from '@percho/shared/money';
-import { MIN_SALES } from '../fmls-stats/facts';
+import { MIN_SALES, type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
 import { CITY_DISTRICTS, CITY_SITES, COUNTY_LINKS, REDFIN_CITIES } from './local-links';
 
@@ -64,7 +66,7 @@ export interface BuildCommunity {
   /**
    * Schools the community's own place list names (`community_pois`), which is
    * what its film visits. Preferred over the nearest, so the page and the film
-   * name the same schools.
+   * name the same schools — where its listings name none.
    */
   schoolNames?: readonly string[];
 }
@@ -78,6 +80,10 @@ export interface BuildSchool {
   lng: number;
   /** % proficient or above on Georgia Milestones. */
   pct: number;
+  /** Who runs it: "Gwinnett County", "Atlanta Public Schools". */
+  district?: string | null;
+  /** A charter or a magnet: it enrols by application, so it is no place's nearest school. */
+  choice?: boolean;
 }
 
 /** `scripts/admin/data/zhvi-ga.json`, written by `import-zhvi.ts`. */
@@ -159,6 +165,8 @@ export interface SoldFacts {
   amenityShare: Partial<Record<HomeAmenity, number>>;
   /** Sold, or asking where too few sold (phase776); null before that build. */
   price: NonNullable<Profile['priceRange']> | null;
+  /** The schools its listings name (phase1064); absent where too few name any. */
+  schools?: NamedSchools | null;
 }
 
 export interface BuildInputs {
@@ -185,6 +193,8 @@ export interface BuildInputs {
 
 /** A school further than this is not "the nearest school" in any useful sense. */
 const MAX_SCHOOL_MILES = 10;
+/** A school its listings name is looked for this far out; past it, the name is another county's. */
+const MAX_NAMED_MILES = 25;
 /**
  * The words that describe a place — what is there, how it is kept, how it
  * sounds. Nextdoor's vocabulary, minus the words about the people who live
@@ -309,7 +319,7 @@ interface WordScope {
 
 export interface BuildContext {
   inputs: BuildInputs;
-  schools: Record<SchoolLevel, { all: BuildSchool[]; scores: number[] }>;
+  schools: Record<SchoolLevel, { all: BuildSchool[]; scores: number[]; keys: string[] }>;
   words: { byCity: ReadonlyMap<string, WordScope>; all: WordScope };
   sizes: ReadonlyMap<string, number[]>;
   zhvi: {
@@ -345,7 +355,14 @@ export function buildContext(inputs: BuildInputs): BuildContext {
   const schools = Object.fromEntries(
     LEVELS.map((level) => {
       const all = inputs.schools.filter((s) => s.level === level);
-      return [level, { all, scores: all.map((s) => s.pct).sort((a, b) => b - a) }];
+      return [
+        level,
+        {
+          all,
+          scores: all.map((s) => s.pct).sort((a, b) => b - a),
+          keys: all.map((s) => feedSchoolKey(s.name)),
+        },
+      ];
     }),
   ) as BuildContext['schools'];
 
@@ -413,52 +430,192 @@ const schoolKey = (name: string) =>
     .replace(/\s+school$/, '')
     .trim();
 
-/** The school the page names at each level, nearest first. */
-function nearestSchools(
-  c: BuildCommunity,
-  ctx: BuildContext,
-): Array<{ level: SchoolLevel; school: BuildSchool }> {
-  if (c.lat === null || c.lng === null) return [];
-  const named = new Set((c.schoolNames ?? []).map(schoolKey));
-  const out: Array<{ level: SchoolLevel; school: BuildSchool }> = [];
-  for (const level of LEVELS) {
-    // The nearest of the schools the community's own list names, else the
-    // nearest of all.
-    const all = ctx.schools[level].all;
-    const listed = all.filter((s) => named.has(schoolKey(s.name)));
-    let near: BuildSchool | undefined;
-    let nearMiles = MAX_SCHOOL_MILES;
-    for (const s of listed.length > 0 ? listed : all) {
-      const miles = milesBetween(c.lat, c.lng, s.lat, s.lng);
-      if (miles < nearMiles) {
-        near = s;
-        nearMiles = miles;
-      }
-    }
-    if (near) out.push({ level, school: near });
-  }
-  return out;
+/** Whether a school is run by the community's own district — its county's, or its city's. */
+function inDistrict(c: BuildCommunity, s: BuildSchool): boolean {
+  const district = key(s.district);
+  const county = key(c.county).replace(/ county$/, '');
+  if (!district || !county) return true;
+  if (district === `${county} county`) return true;
+  const city = key(c.city);
+  return city !== '' && !district.endsWith(' county') && district.split(/\s+/).includes(city);
 }
 
-function schoolRows(c: BuildCommunity, ctx: BuildContext): RankRow[] {
+/** The nearest school at one level, of those its place list names, else of all. */
+function nearestSchool(
+  c: BuildCommunity,
+  ctx: BuildContext,
+  level: SchoolLevel,
+): BuildSchool | undefined {
+  if (c.lat === null || c.lng === null) return undefined;
+  const named = new Set((c.schoolNames ?? []).map(schoolKey));
+  // Never a charter or a magnet, which no address is sent to, and never
+  // another district's: Branches, in Fulton, read three DeKalb schools.
+  const all = ctx.schools[level].all.filter((s) => !s.choice && inDistrict(c, s));
+  const listed = all.filter((s) => named.has(schoolKey(s.name)));
+  let near: BuildSchool | undefined;
+  let nearMiles = MAX_SCHOOL_MILES;
+  for (const s of listed.length > 0 ? listed : all) {
+    const miles = milesBetween(c.lat, c.lng, s.lat, s.lng);
+    if (miles < nearMiles) {
+      near = s;
+      nearMiles = miles;
+    }
+  }
+  return near;
+}
+
+/**
+ * The scored school a listing's school field names: the same name, else one
+ * whose words hold it ("Jones" is "Glenn C. Jones"), the nearest such.
+ */
+function namedSchool(
+  c: BuildCommunity,
+  ctx: BuildContext,
+  level: SchoolLevel,
+  name: string,
+): BuildSchool | undefined {
+  if (c.lat === null || c.lng === null) return undefined;
+  const want = feedSchoolKey(name);
+  if (!want) return undefined;
+  const words = want.split(' ');
+  const { all, keys } = ctx.schools[level];
+  let found: BuildSchool | undefined;
+  let foundExact = false;
+  let foundMiles = MAX_NAMED_MILES;
+  all.forEach((s, i) => {
+    const have = keys[i] ?? '';
+    const exact = have === want;
+    if (!exact) {
+      const theirs = have.split(' ');
+      if (
+        !have ||
+        !(words.every((w) => theirs.includes(w)) || theirs.every((w) => words.includes(w)))
+      )
+        return;
+    }
+    // `c.lat` and `c.lng` are numbers here; the closure loses the narrowing.
+    const miles = milesBetween(c.lat ?? 0, c.lng ?? 0, s.lat, s.lng);
+    if (miles >= MAX_NAMED_MILES || (foundExact && !exact)) return;
+    if ((exact && !foundExact) || miles < foundMiles) {
+      found = s;
+      foundExact = exact;
+      foundMiles = miles;
+    }
+  });
+  return found;
+}
+
+interface PageSchools {
+  /** Where the schools are from: the community's own listings, or the map. */
+  basis: 'listings' | 'nearest';
+  /** A level with no scored school is left out; more than one school where two serve a place. */
+  levels: Array<{ level: SchoolLevel; schools: BuildSchool[] }>;
+}
+
+/**
+ * The schools the page names at each level.
+ *
+ * Owner 2026-12-17: 「应该以fmls找到的数据为准 学校要包括这个学区的所有 并且
+ * 要知道哪个是最好的」 — the nearest school was not the listings' school for a
+ * third of the communities the feed can judge (DEVLOG, phase1064). So: every
+ * school the community's listings name (`schoolsNamed`), best first; and
+ * where its listings name none, the nearest as before. Where listings name
+ * schools, a level they do not name — or name only a school with no score —
+ * gets no row: the nearest there would be the guess this replaces.
+ */
+function pageSchools(c: BuildCommunity, ctx: BuildContext): PageSchools {
+  const named = ctx.inputs.sold?.get(c.slug)?.schools;
+  if (named && c.lat !== null && c.lng !== null) {
+    const levels = LEVELS.flatMap((level) => {
+      const schools = [
+        ...new Set((named[level] ?? []).flatMap((n) => namedSchool(c, ctx, level, n.name) ?? [])),
+      ].sort((a, b) => b.pct - a.pct);
+      return schools.length > 0 ? [{ level, schools }] : [];
+    });
+    if (levels.length > 0) return { basis: 'listings', levels };
+  }
+  return {
+    basis: 'nearest',
+    levels: LEVELS.flatMap((level) => {
+      const near = nearestSchool(c, ctx, level);
+      return near ? [{ level, schools: [near] }] : [];
+    }),
+  };
+}
+
+const COUNT_WORDS = ['two', 'three', 'four', 'five'];
+
+function schoolRows(c: BuildCommunity, ctx: BuildContext, page: PageSchools): RankRow[] {
   const rows: RankRow[] = [];
-  for (const { level, school: near } of nearestSchools(c, ctx)) {
-    const at = standing(ctx.schools[level].scores, near.pct);
+  for (const { level, schools } of page.levels) {
+    const [best] = schools;
+    const worst = schools[schools.length - 1];
+    if (!best || !worst) continue;
+    const at = standing(ctx.schools[level].scores, best.pct);
+    if (schools.length === 1) {
+      rows.push({
+        group: 'Schools',
+        label: LEVEL_LABEL[level],
+        note: shortSchool(best.name),
+        // A school is only found for a community with a point.
+        ...(c.lat !== null && c.lng !== null
+          ? { distance: `${round1(milesBetween(c.lat, c.lng, best.lat, best.lng))} mi` }
+          : {}),
+        rank: `#${count(at.rank)}`,
+        of: `of ${count(at.of)} in GA`,
+        percentile: round1(at.percentile),
+        tile: `#${count(at.rank)}`,
+      });
+      continue;
+    }
+    // Two schools or more serve it: the best and the least of them on one row,
+    // as a researched profile writes it ("two serve it", "#3 · #6"). Each is
+    // named among the page's links.
+    const low = standing(ctx.schools[level].scores, worst.pct);
+    const tile = `#${at.rank}–${low.rank}`;
     rows.push({
       group: 'Schools',
       label: LEVEL_LABEL[level],
-      note: shortSchool(near.name),
-      // `nearestSchools` only returns a school for a community with a point.
-      ...(c.lat !== null && c.lng !== null
-        ? { distance: `${round1(milesBetween(c.lat, c.lng, near.lat, near.lng))} mi` }
-        : {}),
-      rank: `#${count(at.rank)}`,
+      note: `${COUNT_WORDS[schools.length - 2] ?? 'several'} serve it`,
+      rank: `#${count(at.rank)} · #${count(low.rank)}`,
       of: `of ${count(at.of)} in GA`,
       percentile: round1(at.percentile),
-      tile: `#${count(at.rank)}`,
+      percentile2: round1(low.percentile),
+      ...(tile.length <= 6 ? { tile } : {}),
     });
   }
   return rows;
+}
+
+const greatSchools = (school: BuildSchool) =>
+  `https://www.greatschools.org/search/search.page?q=${encodeURIComponent(school.name)}&state=GA`;
+
+/**
+ * Each school of a level that two or more serve, best first, with where it
+ * stands: "Creek View ES · Top 4%". The row for such a level carries a count
+ * and two ranks, not a name — this is where the sheet names them, and says
+ * which is the best.
+ */
+function sharedLevelSchools(
+  ctx: BuildContext,
+  page: PageSchools,
+): NonNullable<NonNullable<Profile['ranks']>['schools']> {
+  return page.levels
+    .filter(({ schools }) => schools.length > 1)
+    .flatMap(({ level, schools }) =>
+      schools.map((school) => {
+        const at = standing(ctx.schools[level].scores, school.pct);
+        // Rounded up, as `rankShare` does: never better than the rank.
+        const tail = ` ${LEVEL_ABBR[level]} · Top ${Math.max(1, Math.ceil((at.rank / at.of) * 100))}%`;
+        const short = school.name.replace(/\s+(Elementary|Middle|High)?\s*School$/i, '').trim();
+        const room = 28 - tail.length;
+        return {
+          name: `${short.length > room ? `${short.slice(0, room - 1).trimEnd()}…` : short}${tail}`,
+          url: greatSchools(school),
+        };
+      }),
+    )
+    .slice(0, 6);
 }
 
 function homeRows(c: BuildCommunity, ctx: BuildContext): RankRow[] {
@@ -762,13 +919,13 @@ function profileLinks(
     links.push({
       group: 'Schools',
       label: linkLabel(`${short} ${LEVEL_ABBR[level]}`),
-      url: `https://www.greatschools.org/search/search.page?q=${encodeURIComponent(school.name)}&state=GA`,
+      url: greatSchools(school),
     });
   }
   const district = CITY_DISTRICTS[key(c.city)] ?? county?.district;
   if (district) links.push({ group: 'Schools', label: 'School district', url: district });
-  // The page's schools are the nearby ones; the district's own lookup is where
-  // an address's zoned schools are confirmed. Not for a city with its own
+  // The page's schools are its listings' or the nearby ones; the district's own
+  // lookup is where an address's zoned schools are confirmed. Not for a city with its own
   // schools (Buford), whose zones are not the county's.
   if (county?.zones && !CITY_DISTRICTS[key(c.city)])
     links.push({ group: 'Schools', label: 'School zones', url: county.zones });
@@ -987,7 +1144,9 @@ function priceRange(c: BuildCommunity, ctx: BuildContext): Profile['priceRange']
 }
 
 export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | null {
-  const schools = schoolRows(c, ctx);
+  const page = pageSchools(c, ctx);
+  const schools = schoolRows(c, ctx, page);
+  const shared = sharedLevelSchools(ctx, page);
   const homes = homeRows(c, ctx);
   const rankRows = [...schools, ...homes, ...sizeRow(c, ctx)];
   const value = homeValue(c, ctx);
@@ -995,7 +1154,10 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (rankRows.length === 0 && !value && !said) return null;
 
   const cityEvents = ctx.inputs.events.get(key(c.city));
-  const links = profileLinks(c, nearestSchools(c, ctx));
+  const links = profileLinks(
+    c,
+    page.levels.flatMap(({ level, schools: at }) => at.map((school) => ({ level, school }))),
+  );
   const safe = safety(c, ctx);
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
@@ -1013,7 +1175,8 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (safe || ramp) sources.push({ name: 'OpenStreetMap' });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });
-  if (sold || prices) sources.push({ name: 'First Multiple Listing Service (FMLS)' });
+  if (sold || prices || (schools.length > 0 && page.basis === 'listings'))
+    sources.push({ name: 'First Multiple Listing Service (FMLS)' });
 
   return {
     asOf: ctx.inputs.asOf,
@@ -1022,8 +1185,14 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
       ? {
           ranks: {
             rows: rankRows,
+            ...(shared.length > 0 ? { schools: shared } : {}),
             ...(schools.length > 0
-              ? { note: 'Nearby schools at each level — not an attendance zone.' }
+              ? {
+                  note:
+                    page.basis === 'listings'
+                      ? 'The schools its listings name. Confirm an address with the district.'
+                      : 'Nearby schools at each level — not an attendance zone.',
+                }
               : {}),
           },
         }

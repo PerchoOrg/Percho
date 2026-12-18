@@ -2,8 +2,8 @@
  * Write `communities.profile` — what a community's explore page says — for
  * one community or for all of them.
  *
- * A profile is computed from what Percho already holds (nearest schools
- * against the state, the city's home value against the metro, the words
+ * A profile is computed from what Percho already holds (the schools its
+ * listings name against the state, the city's home value against the metro, the words
  * residents use against their neighbours — `lib/communities/profile-build.ts`)
  * and then overlaid, block by block, with whatever was researched by hand for
  * that community under `scripts/admin/community-profiles/<slug>.json`. This
@@ -190,11 +190,13 @@ async function main() {
       level: string | null;
       lat: number | null;
       lng: number | null;
+      district: string | null;
+      school_type: string | null;
       test_scores: unknown;
     }>((from, to) =>
       sb
         .from('k12_schools')
-        .select('name, level, lat, lng, test_scores')
+        .select('name, level, lat, lng, district, school_type, test_scores')
         .order('id')
         .range(from, to),
     ),
@@ -229,7 +231,15 @@ async function main() {
     const m = milestones(s.test_scores as Parameters<typeof milestones>[0]);
     if (!m || typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
     if (s.level !== 'elementary' && s.level !== 'middle' && s.level !== 'high') continue;
-    schools.push({ name: s.name, level: s.level, lat: s.lat, lng: s.lng, pct: Math.round(m.pct) });
+    schools.push({
+      name: s.name,
+      level: s.level,
+      lat: s.lat,
+      lng: s.lng,
+      pct: Math.round(m.pct),
+      district: s.district,
+      choice: s.school_type === 'charter' || /\bmagnet\b/i.test(s.name),
+    });
   }
 
   const zhvi = json<ZhviExtract>('data/zhvi-ga.json');
@@ -281,11 +291,12 @@ async function main() {
     dues_monthly: SoldFacts['duesMonthly'];
     amenity_share: SoldFacts['amenityShare'];
     price: SoldFacts['price'];
+    schools: SoldFacts['schools'];
   }>((from, to) =>
     sb
       .from('community_home_facts')
       .select(
-        'community_id, sales, window_from, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share, price',
+        'community_id, sales, window_from, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share, price, schools',
       )
       .order('community_id')
       .range(from, to),
@@ -307,6 +318,7 @@ async function main() {
                 duesMonthly: r.dues_monthly,
                 amenityShare: r.amenity_share,
                 price: r.price,
+                schools: r.schools,
               },
             ] as const,
           ]

@@ -5,6 +5,7 @@ import {
   type BuildCommunity,
   type BuildInputs,
   type BuildSchool,
+  type SoldFacts,
   buildContext,
   buildProfile,
   mergeProfile,
@@ -144,6 +145,98 @@ describe('buildProfile', () => {
     const listed = buildProfile({ ...subject, schoolNames: ['Listed High'] }, ctx);
     const high = listed?.ranks?.rows.find((r) => r.label === 'High');
     expect([high?.note, high?.rank]).toEqual(['Listed', '#1']);
+  });
+
+  describe('where its listings name schools', () => {
+    const sold = (schools: NonNullable<SoldFacts['schools']>) =>
+      buildContext({
+        ...inputs,
+        sold: new Map([
+          [
+            'windward',
+            {
+              sales: 0,
+              from: '2024-12-01',
+              kindShare: { house: 0, townhome: 0, condo: 0 },
+              built: null,
+              sqft: null,
+              lotAcres: null,
+              duesMonthly: null,
+              amenityShare: {},
+              price: null,
+              schools,
+            },
+          ],
+        ]),
+      });
+
+    it('ranks the school the listings name, not the nearest', () => {
+      const named = buildProfile(
+        subject,
+        sold({
+          elementary: [{ name: 'Far', listings: 30 }],
+          high: [{ name: 'Listed - Fulton', listings: 28 }],
+        }),
+      );
+      const rows = named?.ranks?.rows.filter((r) => r.group === 'Schools');
+      // No middle row: the listings name none, and the nearest would be a guess.
+      expect(rows?.map((r) => [r.label, r.note, r.rank])).toEqual([
+        ['Elementary', 'Far', '#1'],
+        ['High', 'Listed', '#1'],
+      ]);
+      expect(named?.ranks?.note).toMatch(/its listings name/);
+      expect(named?.sources.map((x) => x.name)).toContain('First Multiple Listing Service (FMLS)');
+      expect(named?.links?.map((l) => l.label)).toEqual(
+        expect.arrayContaining(['Far ES', 'Listed HS']),
+      );
+    });
+
+    it('keeps every school of a level two serve, and says which is the best', () => {
+      const named = buildProfile(
+        subject,
+        sold({
+          elementary: [
+            { name: 'Near', listings: 30 },
+            { name: 'Far', listings: 12 },
+          ],
+        }),
+      );
+      const parsed = communityProfileSchema.safeParse(named);
+      expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
+      expect(named?.ranks?.rows.find((r) => r.label === 'Elementary')).toMatchObject({
+        note: 'two serve it',
+        rank: '#1 · #2',
+        tile: '#1–2',
+      });
+      expect(named?.ranks?.schools?.map((x) => x.name)).toEqual([
+        'Far ES · Top 1%',
+        'Near ES · Top 2%',
+      ]);
+    });
+
+    it('falls back to the nearest when no named school has a score', () => {
+      const named = buildProfile(subject, sold({ high: [{ name: 'Unscored New', listings: 9 }] }));
+      expect(named?.ranks?.note).toMatch(/not an attendance zone/);
+      expect(named?.ranks?.rows.filter((r) => r.group === 'Schools')).toHaveLength(3);
+    });
+  });
+
+  it('never takes a charter, a magnet or another district for the nearest school', () => {
+    const near = (over: Partial<BuildSchool>) =>
+      buildProfile(
+        { ...subject, lat: 34.05 },
+        buildContext({
+          ...inputs,
+          schools: [
+            ...inputs.schools,
+            { ...school('Closest High School', 'high', 90, 34.05), ...over },
+          ],
+        }),
+      )?.ranks?.rows.find((r) => r.label === 'High')?.note;
+    expect(near({})).toBe('Closest');
+    expect(near({ choice: true })).toBe('Near');
+    expect(near({ district: 'Forsyth County' })).toBe('Near');
+    expect(near({ district: 'Fulton County' })).toBe('Closest');
   });
 
   it('ranks the city against metro cities only, and the community against its city', () => {
