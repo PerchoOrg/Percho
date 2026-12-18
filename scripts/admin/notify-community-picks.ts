@@ -270,6 +270,7 @@ async function once(dry: boolean): Promise<void> {
     )
     .is('closed_at', null)
     // A draft has not gone to the client yet (phase921): nothing to tell the agent.
+    // (A client's sent shortlist clears it — `answered` in lib/picks/server.ts.)
     .eq('draft', false)
     .limit(1000);
   if (error) throw new Error(`community_picks: ${error.message}`);
@@ -425,32 +426,42 @@ async function once(dry: boolean): Promise<void> {
       ...(places.data ?? []).map((r) => [r.community_id as string, r] as const),
       ...(cities.data ?? []).map((r) => [r.city_id as string, r] as const),
     ]);
-    const answers: MailAnswer[] = [...pick.city_ids, ...pick.community_ids].map((id) => {
-      const r = answerOf.get(id);
-      const reason = PASS_REASONS.find((x) => x === r?.pass_reason);
-      return {
-        name: cityName.get(id) ?? names.get(id) ?? 'A community',
-        verdict:
-          r?.verdict === 'like' || r?.verdict === 'maybe' || r?.verdict === 'pass'
-            ? r.verdict
-            : null,
-        reason: reason ? PASS_REASON_WORDS[reason] : null,
-        note: typeof r?.note === 'string' && r.note ? r.note : null,
-      };
-    });
+    // Only the places the page shows: a community still waiting for its film
+    // is not one the client left unanswered.
+    const onPage = new Set((await placesOf(pick.code)).map((x) => x.id));
+    const shown = (id: string) => onPage.size === 0 || onPage.has(id);
+    const answers: MailAnswer[] = [...pick.city_ids, ...pick.community_ids.filter(shown)].map(
+      (id) => {
+        const r = answerOf.get(id);
+        // A reason is a pass's: one left behind by an answer since changed is not said.
+        const reason =
+          r?.verdict === 'pass' ? PASS_REASONS.find((x) => x === r.pass_reason) : undefined;
+        return {
+          name: cityName.get(id) ?? names.get(id) ?? 'A community',
+          verdict:
+            r?.verdict === 'like' || r?.verdict === 'maybe' || r?.verdict === 'pass'
+              ? r.verdict
+              : null,
+          reason: reason ? PASS_REASON_WORDS[reason] : null,
+          note: typeof r?.note === 'string' && r.note ? r.note : null,
+        };
+      },
+    );
     const who = agent.email ? maskEmail(agent.email) : `agent ${agent.id}`;
     if (dry) {
       console.log(`would tell agent ${who}: the shortlist of list ${pick.id} was sent`);
       sent += 1;
       continue;
     }
-    // Claimed first, as the new homes are: two passes at once tell the agent once.
-    const claim = await sb
+    // Claimed first, on the field the claim changes: two passes at once tell the agent once.
+    const unclaimed = sb
       .from('community_picks')
       .update({ answer_told_at: pick.answered_at })
-      .eq('id', pick.id)
-      .eq('answered_at', pick.answered_at)
-      .select('id');
+      .eq('id', pick.id);
+    const claim = await (pick.answer_told_at
+      ? unclaimed.eq('answer_told_at', pick.answer_told_at)
+      : unclaimed.is('answer_told_at', null)
+    ).select('id');
     if (claim.error || !claim.data?.length) continue;
     const count = (v: MailAnswer['verdict']) => answers.filter((a) => a.verdict === v).length;
     const pushed =

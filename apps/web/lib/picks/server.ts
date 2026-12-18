@@ -20,7 +20,6 @@ import { findCommunities } from '@/lib/feed/finder';
 import { fetchCityGeoUnits } from '@/lib/feed/geo-units';
 import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
-import { parseHomeDetails } from '@/lib/listings/home-details';
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
@@ -109,7 +108,7 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
   const { data, error } = await db
     .from('listings')
     .select(
-      'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, home_details',
+      'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
     )
     .in('community_id', [...communityIds])
     .eq('status', 'active')
@@ -135,7 +134,6 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
     }
   }
   return rows.flatMap((r) => {
-    const details = parseHomeDetails(r.home_details);
     return r.community_id
       ? [
           {
@@ -160,9 +158,11 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
                 : null,
             listedAt: r.created_at,
             built: r.year_built,
-            condition: details?.features?.condition ?? [],
-            high: details?.schools?.high ?? null,
-            middle: details?.schools?.middle ?? null,
+            condition: Array.isArray(r.condition)
+              ? r.condition.filter((c): c is string => typeof c === 'string')
+              : [],
+            high: typeof r.high === 'string' && r.high ? r.high : null,
+            middle: typeof r.middle === 'string' && r.middle ? r.middle : null,
           },
         ]
       : [];
@@ -872,7 +872,18 @@ export async function patchPick(
     );
   }
   if (patch.communityIds !== undefined) {
-    const ids = [...new Set(patch.communityIds)];
+    // A buyer's page keeps a community that is waiting for its film
+    // (phase1063): the app shows — and so sends back — only the filmed ones,
+    // and its save must not be what takes the others off the list.
+    const waiting = row.brief
+      ? await (async () => {
+          const shown = new Set(
+            (await tilesFor(row.community_ids, listOf(row), [])).map((t) => t.id),
+          );
+          return row.community_ids.filter((c) => !shown.has(c));
+        })()
+      : [];
+    const ids = [...new Set([...patch.communityIds, ...waiting])];
     // A community added later comes with the homes in budget it has now, as
     // a new list would; only homes listed after that are new.
     const added = ids.filter((c) => !row.community_ids.includes(c));
@@ -983,8 +994,11 @@ export type PickPage =
       criteria: string[];
       /** What the homes under each community are: in the budget, or fitting the buyer's brief (phase1063). */
       homesAre: 'budget' | 'brief';
-      /** When the client last sent their answers to the agent. */
-      answeredAt: string | null;
+      /**
+       * The client's answers as they stand have been sent to the agent: false
+       * before the first send, and again once an answer changes after it.
+       */
+      answersSent: boolean;
       agent: ReturnType<typeof agentCard>;
       places: PickPagePlace[];
       /** Percho's mark over the films (phase932) — off when the agent has paid it away. */
@@ -1048,7 +1062,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
         reaction: {
           verdict: verdictOf(r?.verdict),
           note: r?.note ?? null,
-          passReason: r?.pass_reason ?? null,
+          passReason: r?.verdict === 'pass' ? (r.pass_reason ?? null) : null,
         },
       },
     ];
@@ -1061,7 +1075,12 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     note: row.note,
     criteria: brief ? briefWords(brief) : criteriaWords(row.filters as Partial<PickFilters> | null),
     homesAre: brief ? 'brief' : 'budget',
-    answeredAt: row.answered_at,
+    answersSent:
+      row.answered_at !== null &&
+      !reactions.some(
+        (r) =>
+          (r.verdict || r.note) && Date.parse(r.updated_at) > Date.parse(row.answered_at ?? ''),
+      ),
     agent: agentCard(agentRow as AgentRow),
     places,
     mark: !agentRow.watermark_off,
@@ -1136,6 +1155,8 @@ export async function react(
   const row = await openByCode(code);
   if (!row) return false;
   if (!row.city_ids.includes(communityId) && !row.community_ids.includes(communityId)) return false;
+  // The third answer and the reasons are a buyer's own page's; a list made in the app has neither.
+  if (!row.brief && (change.verdict === 'maybe' || change.passReason)) return false;
   if (change.verdict !== undefined || change.passReason !== undefined) {
     await logEvent(row.id, 'verdict', communityId, {
       ...(change.verdict !== undefined ? { verdict: change.verdict } : {}),
@@ -1268,10 +1289,16 @@ export async function noted(code: string, event: PickEvent): Promise<boolean> {
  */
 export async function answered(code: string): Promise<boolean> {
   const row = await openByCode(code);
-  if (!row) return false;
+  // Only a buyer's own page has the button, and only answers can be sent.
+  if (!row?.brief) return false;
+  const given = (await reactionsOf([row.id])).some((r) => r.verdict || r.note);
+  if (!given) return false;
   const { error } = await createUncachedServiceClient()
     .from('community_picks')
-    .update({ answered_at: new Date().toISOString() })
+    // A list its client has answered has reached them: no longer the agent's
+    // draft, whichever way the link went out — and the notifier tells nobody
+    // of a draft.
+    .update({ answered_at: new Date().toISOString(), draft: false })
     .eq('id', row.id);
   if (error) throw new Error(`community_picks answered: ${error.message}`);
   await logEvent(row.id, 'send', null);

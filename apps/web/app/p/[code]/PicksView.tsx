@@ -92,6 +92,8 @@ export function PicksView({
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>(() =>
     Object.fromEntries(page.places.map((p) => [p.id, p.reaction.verdict])),
   );
+  // Any answer given since the last send: a heart, a reason, a note.
+  const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
   const send = (path: string, body: unknown) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
@@ -194,6 +196,7 @@ export function PicksView({
                 mark={page.mark}
                 homesAre={page.homesAre}
                 onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
+                onAnswer={() => setUnsent(true)}
               />
             ))}
           </div>
@@ -202,8 +205,13 @@ export function PicksView({
             <SendAnswers
               agentFirst={agentFirst}
               verdicts={Object.values(verdicts)}
-              sentAt={page.answeredAt}
-              onSend={() => send('answer', {})}
+              unsent={unsent}
+              sentBefore={page.answersSent}
+              onSend={async () => {
+                const ok = await send('answer', {});
+                if (ok) setUnsent(false);
+                return ok;
+              }}
             />
           ) : null}
 
@@ -277,6 +285,7 @@ function PlaceCard({
   mark,
   homesAre,
   onVerdict,
+  onAnswer,
 }: {
   code: string;
   place: PickPagePlace;
@@ -289,6 +298,8 @@ function PlaceCard({
   mark: boolean;
   homesAre: OpenPage['homesAre'];
   onVerdict: (v: Verdict) => void;
+  /** An answer of any kind was given: what was sent to the agent is no longer all of it. */
+  onAnswer: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
@@ -304,11 +315,13 @@ function PlaceCard({
     setVerdict(next);
     if (next !== 'pass') setPassReason(null);
     onVerdict(next);
+    onAnswer();
     void send('react', { communityId: place.id, verdict: next });
   };
   const chooseReason = (r: PassReason) => {
     const next = passReason === r ? null : r;
     setPassReason(next);
+    onAnswer();
     void send('react', { communityId: place.id, passReason: next });
   };
   const fit = homesAre === 'brief';
@@ -316,6 +329,7 @@ function PlaceCard({
     const text = note.trim();
     setSaved(text);
     setWriting(false);
+    onAnswer();
     void send('react', { communityId: place.id, note: text || null });
   };
 
@@ -797,28 +811,28 @@ function Film({
 function SendAnswers({
   agentFirst,
   verdicts,
-  sentAt,
+  unsent,
+  sentBefore,
   onSend,
 }: {
   agentFirst: string;
   verdicts: Verdict[];
-  sentAt: string | null;
+  /** An answer has been given since the last send (or nothing was ever sent). */
+  unsent: boolean;
+  /** The answers were sent on an earlier visit: what is unsent now is a change. */
+  sentBefore: boolean;
   onSend: () => Promise<boolean>;
 }) {
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>(
-    sentAt ? 'sent' : 'idle',
-  );
+  const [state, setState] = useState<'idle' | 'sending' | 'failed'>('idle');
+  const [sentHere, setSentHere] = useState(false);
   const count = (v: Verdict) => verdicts.filter((x) => x === v).length;
   const answered = verdicts.filter((v) => v !== null).length;
-  // An answer changed after sending: the button comes back.
-  const tally = verdicts.join();
-  const sentTally = useRef(sentAt ? tally : null);
-  const stale = state === 'sent' && sentTally.current !== tally;
+  const stale = unsent && (sentBefore || sentHere);
   const submit = async () => {
     setState('sending');
     const ok = await onSend();
-    if (ok) sentTally.current = tally;
-    setState(ok ? 'sent' : 'failed');
+    if (ok) setSentHere(true);
+    setState(ok ? 'idle' : 'failed');
   };
   return (
     <section className="mt-8 rounded-2xl border border-[#E2E2E2] p-4">
@@ -828,7 +842,7 @@ function SendAnswers({
           ? `Tap Like, Maybe or Not for us on the communities above, then send them to ${agentFirst}.`
           : `${count('like')} liked · ${count('maybe')} maybe · ${count('pass')} not for us`}
       </p>
-      {state === 'sent' && !stale ? (
+      {!unsent ? (
         <p
           className="mt-3 rounded-xl bg-[#E2EDE7] py-3 text-center text-[15px] font-semibold"
           style={{ color: GREEN }}

@@ -297,7 +297,7 @@ async function main() {
   const homes = await sb
     .from('listings')
     .select(
-      'id, price, beds, high:home_details->schools->>high, middle:home_details->schools->>middle',
+      'id, community_id, price, beds, high:home_details->schools->>high, middle:home_details->schools->>middle',
     )
     .in('community_id', pageIds)
     .eq('status', 'active');
@@ -335,17 +335,24 @@ async function main() {
   if (code) {
     const before = await sb
       .from('community_picks')
-      .select('client_name, title, community_ids')
+      .select('client_name, title, community_ids, homes_sent')
       .eq('code', code)
       .not('brief', 'is', null)
       .maybeSingle();
     if (before.error || !before.data) throw new Error(`no buyer's page with the code ${code}`);
-    const { client_name: name, title, community_ids: old } = before.data;
+    const { client_name: name, title, community_ids: old, homes_sent: sent } = before.data;
+    // A community added now comes with the homes that fit there today, as one
+    // added in the app does: only a home listed after this is new.
+    const added = new Set(pageIds.filter((id) => !old.includes(id)));
+    const there = (homes.data ?? [])
+      .filter((h) => added.has(h.community_id) && fitting.includes(h.id))
+      .map((h) => h.id as string);
     const { error } = await sb
       .from('community_picks')
       .update({
         community_ids: pageIds,
         brief: stored,
+        homes_sent: [...new Set([...(sent as string[]), ...there])],
         // The drafted title counts the communities; one the agent wrote is theirs.
         ...(title === letterTitle(name, old.length)
           ? { title: letterTitle(name, pageIds.length) }
