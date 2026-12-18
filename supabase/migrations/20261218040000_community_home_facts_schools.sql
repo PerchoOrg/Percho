@@ -7,7 +7,7 @@
 --   schools   {elementary?, middle?, high?}, each [{name, listings}] — the
 --             schools the community's listings name (two years of sales and
 --             what is for sale), most-named first. A school counts from two
---             listings and 15% of those naming one, so one agent's slip is
+--             listings and a fifth of those naming one, so one agent's slip is
 --             not a school and a community two schools serve keeps both.
 --             Null where fewer than five listings name a school.
 --

@@ -148,7 +148,7 @@ export interface HomeFacts {
 export const MIN_SALES = 5;
 /** A school fewer listings than this name, or a smaller share of them, is one agent's slip. */
 const MIN_SCHOOL_LISTINGS = 2;
-const MIN_SCHOOL_SHARE = 0.15;
+const MIN_SCHOOL_SHARE = 0.2;
 /** A group of another spelling counts when it is centred this near. */
 const NEAR_KM = 2.5;
 /** A sale further than this from the community is a namesake's. */

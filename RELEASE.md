@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-18
+- App and website: a neighborhood's schools are now the ones its own home listings name, not simply the closest on the map — the closest was sometimes a charter or magnet school, or one across a county line. 42 filmed neighborhoods changed (Hamilton Mill now shows Puckett's Mill Elementary and Osborne Middle). Where two schools serve one neighborhood, both are named with where each stands in the state, best first
 - Community Picks: a page can now be made for one buyer from what they asked for — a school, a number of bedrooms, a price range. Under each neighborhood it shows only the homes for sale that fit, says how many like them sold there in the past year and when the homes were built, and marks new and updated homes. The buyer has a Maybe next to Like and Not for us, can say in one tap why a place is not for them, can see all the picks on one map, and sends the finished shortlist to their agent with one button. Made by the Percho team for each buyer for now
 
 ### 2026-12-16

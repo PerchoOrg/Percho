@@ -607,7 +607,7 @@ function sharedLevelSchools(
         const at = standing(ctx.schools[level].scores, school.pct);
         // Rounded up, as `rankShare` does: never better than the rank.
         const tail = ` ${LEVEL_ABBR[level]} · Top ${Math.max(1, Math.ceil((at.rank / at.of) * 100))}%`;
-        const short = school.name.replace(/\s+(Elementary|Middle|High)?\s*School$/i, '').trim();
+        const short = school.name.replace(/(\s+(Elementary|Middle|High))?(\s+School)?$/i, '').trim();
         const room = 28 - tail.length;
         return {
           name: `${short.length > room ? `${short.slice(0, room - 1).trimEnd()}…` : short}${tail}`,
@@ -615,7 +615,7 @@ function sharedLevelSchools(
         };
       }),
     )
-    .slice(0, 6);
+    .slice(0, 9);
 }
 
 function homeRows(c: BuildCommunity, ctx: BuildContext): RankRow[] {

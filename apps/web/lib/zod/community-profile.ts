@@ -50,7 +50,8 @@ export const communityProfileSchema = z.object({
       rows: z.array(rank).min(1).max(10),
       schools: z
         .array(z.object({ name: z.string().min(1).max(28), url: link }))
-        .max(6)
+        // Three levels, and three schools at one where a place is that divided.
+        .max(9)
         .optional(),
       note: z.string().max(80).optional(),
     })
