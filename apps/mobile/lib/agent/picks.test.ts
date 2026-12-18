@@ -141,6 +141,9 @@ describe("pickStatus / pickWhen", () => {
 describe("pickSummary / pickName", () => {
 	it("says what the client did, in figures", () => {
 		expect(pickSummary(item, now)).toBe("♥ 2 · ✕ 1 · 1 note · watched 3 of 5");
+		expect(pickSummary({ ...item, maybe: 2 }, now)).toBe(
+			"♥ 2 · 2 maybe · ✕ 1 · 1 note · watched 3 of 5",
+		);
 		expect(
 			pickSummary({ ...item, liked: 0, passed: 0, notes: 0, watched: 0 }, now),
 		).toBe("Opened 2 h ago · watched 0 of 5");
