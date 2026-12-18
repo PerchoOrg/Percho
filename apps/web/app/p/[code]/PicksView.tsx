@@ -16,7 +16,15 @@ import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import type { WatchCta } from '@/lib/share/app-links';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import { PASS_REASONS, PASS_REASON_WORDS, type PassReason } from '@percho/shared/picks';
-import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { PicksMap } from './ExploreMap';
 import { PlaceExplore } from './PlaceExplore';
 
@@ -87,8 +95,13 @@ export function PicksView({
   const [mapOpen, setMapOpen] = useState(false);
   const send = (path: string, body: unknown) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
-  const points = page.places.flatMap((p, i) =>
-    p.at ? [{ id: p.slug, name: p.name, n: i + 1, ...p.at }] : [],
+  // Kept across renders: the map is drawn again whenever its points are new ones.
+  const points = useMemo(
+    () =>
+      page.places.flatMap((p, i) =>
+        p.at ? [{ id: p.slug, name: p.name, n: i + 1, ...p.at }] : [],
+      ),
+    [page.places],
   );
   // The map, the third answer and the send box are a buyer's own page's; a list made in the app is as it was.
   const hasMap = page.homesAre === 'brief' && MAPKIT_TOKEN !== '' && points.length > 1;
@@ -196,7 +209,13 @@ export function PicksView({
 
           {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
           {communities > 0 ? (
-            <Follow code={page.code} count={communities} agentFirst={agentFirst} cta={cta} />
+            <Follow
+              code={page.code}
+              count={communities}
+              agentFirst={agentFirst}
+              fit={page.homesAre === 'brief'}
+              cta={cta}
+            />
           ) : null}
 
           <a
@@ -838,11 +857,14 @@ function Follow({
   code,
   count,
   agentFirst,
+  fit,
   cta,
 }: {
   code: string;
   count: number;
   agentFirst: string;
+  /** A buyer's own page (phase1063): the homes told of are those that fit, not those in a budget. */
+  fit: boolean;
   cta: WatchCta;
 }) {
   const [email, setEmail] = useState('');
@@ -862,7 +884,8 @@ function Follow({
       {state === 'done' ? (
         <>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            Done. We’ll email you when a home lists in your budget here.
+            Done. We’ll email you when a home {fit ? 'that fits lists' : 'lists in your budget'}{' '}
+            here.
           </p>
           {/* Once they follow, the way to an account (phase910; owner: 「这里如果用户
               选择follow communities可以给注册页面」, then 「a」 — sign-up stays in
@@ -895,7 +918,8 @@ function Follow({
       ) : (
         <form onSubmit={submit}>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            Get an email when a home lists in your budget. {agentFirst} still sends you picks too.
+            Get an email when a home {fit ? 'that fits lists here' : 'lists in your budget'}.{' '}
+            {agentFirst} still sends you picks too.
           </p>
           <input
             type="email"

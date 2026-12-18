@@ -196,7 +196,11 @@ async function main() {
   // not put a community on a page).
   const asksSchool = brief.high.length + brief.middle.length > 0;
   const everyListing: SchoolRow[] = [];
-  const spelled = named.map((c) => c.name).filter(Boolean);
+  // By the normalised name where the feed's spelling holds it ("Wild Timber Ph 02"
+  // would find one phase alone); else as the feed spells it ("St. Ives").
+  const spelled = named
+    .map((c) => (c.name.toLowerCase().includes(c.key) ? c.key : c.name))
+    .filter(Boolean);
   for (let i = 0; asksSchool && i < spelled.length; i += NAMES_PER_READ) {
     const names = spelled.slice(i, i + NAMES_PER_READ);
     everyListing.push(

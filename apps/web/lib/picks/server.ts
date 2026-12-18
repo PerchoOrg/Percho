@@ -215,7 +215,11 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
 }
 
 /** Tiles for the communities a list holds, in its order; one no longer filmed drops out. */
-async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], homes: PickHome[]) {
+async function tilesFor(
+  ids: readonly string[],
+  list: Parameters<typeof fitsList>[1],
+  homes: PickHome[],
+) {
   const [{ communities }, films] = await Promise.all([
     loadCatalogue({ stage: AGENT_STAGE, homes: false }),
     filmsBySlug(),
@@ -234,7 +238,7 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
         place: `${c.city}, ${c.state}`,
         cover: c.heroUrl,
         ...tourFigures(c.glance),
-        homes: here.filter((h) => inBudget(h.price, bands)).length,
+        homes: here.filter((h) => fitsList(h, list)).length,
         homesAll: here.length,
         film: films.get(c.slug) ?? null,
         at: pointOf(c),
@@ -245,7 +249,7 @@ async function tilesFor(ids: readonly string[], bands: readonly PriceBand[], hom
 
 /** Filmed communities as tiles, every Active home counted — the address lookup's cards (phase977). */
 export async function communityTiles(ids: readonly string[]): Promise<PickTile[]> {
-  return ids.length === 0 ? [] : tilesFor(ids, [], await activeHomes(ids));
+  return ids.length === 0 ? [] : tilesFor(ids, { bands: [], brief: null }, await activeHomes(ids));
 }
 
 /**
@@ -290,12 +294,12 @@ export async function filmedCities(): Promise<PickTile[]> {
 async function placesFor(
   cityIds: readonly string[],
   communityIds: readonly string[],
-  bands: readonly PriceBand[],
+  list: Parameters<typeof fitsList>[1],
   homes: PickHome[],
 ): Promise<PickTile[]> {
   const [cities, communities] = await Promise.all([
     cityIds.length > 0 ? filmedCities() : Promise.resolve([]),
-    tilesFor(communityIds, bands, homes),
+    tilesFor(communityIds, list, homes),
   ]);
   const byId = new Map(cities.map((c) => [c.id, c]));
   return [...cityIds.flatMap((id) => byId.get(id) ?? []), ...communities];
@@ -470,7 +474,8 @@ function listItem(
       id,
       cover: covers.get(id) ?? null,
       verdict,
-      seen: Boolean(r && (verdict || r.note || r.watched_at || r.opened_homes.length > 0)),
+      // Any answer counts as seen — a maybe too (phase1063), though it is not drawn as a mark.
+      seen: Boolean(r && (r.verdict || r.note || r.watched_at || r.opened_homes.length > 0)),
     };
   });
   return {
@@ -559,8 +564,7 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
       .eq('pick_id', row.id)
       .is('stopped_at', null),
   ]);
-  const bands = bandsOf(row.filters);
-  const tiles = await placesFor(row.city_ids, row.community_ids, bands, homes);
+  const tiles = await placesFor(row.city_ids, row.community_ids, listOf(row), homes);
   const addressOf = new Map(homes.map((h) => [h.id, h.address]));
   const fresh = row.closed_at ? [] : freshHomes(row, homes);
   const covers = new Map(tiles.map((t) => [t.id, t.cover]));
@@ -773,7 +777,12 @@ export async function savedDetail(agentId: string, id: string): Promise<SavedDet
   if (!saved) return null;
   const homes = await activeHomes(saved.communityIds);
   const [places, lists] = await Promise.all([
-    placesFor(saved.cityIds, saved.communityIds, bandsOf(saved.filters), homes),
+    placesFor(
+      saved.cityIds,
+      saved.communityIds,
+      { bands: bandsOf(saved.filters), brief: null },
+      homes,
+    ),
     listPicks(agentId),
   ]);
   return { ...saved, places, lists: lists.filter((l) => l.savedId === id) };
@@ -997,14 +1006,14 @@ export async function pickPage(code: string): Promise<PickPage | null> {
   if (row.closed_at) return { closed: true, agentName: agentRow.name };
 
   const list = listOf(row);
-  const { bands, brief } = list;
+  const { brief } = list;
   const [homes, reactions, site, spotlights] = await Promise.all([
     activeHomes(row.community_ids),
     reactionsOf([row.id]),
     fetchSiteData(),
     agentSpotlights(row.agent_id, row.community_ids),
   ]);
-  const tiles = await placesFor(row.city_ids, row.community_ids, bands, homes);
+  const tiles = await placesFor(row.city_ids, row.community_ids, list, homes);
   const reasons = reasonsOf(row.reasons);
   const tourBySlug = new Map(site.tours.map((t) => [t.slug, t]));
   const fresh = new Set(row.homes_new);
@@ -1128,12 +1137,12 @@ export async function react(
   if (!row) return false;
   if (!row.city_ids.includes(communityId) && !row.community_ids.includes(communityId)) return false;
   if (change.verdict !== undefined || change.passReason !== undefined) {
-    void logEvent(row.id, 'verdict', communityId, {
+    await logEvent(row.id, 'verdict', communityId, {
       ...(change.verdict !== undefined ? { verdict: change.verdict } : {}),
       ...(change.passReason ? { reason: change.passReason } : {}),
     });
   }
-  if (change.note !== undefined) void logEvent(row.id, 'note', communityId);
+  if (change.note !== undefined) await logEvent(row.id, 'note', communityId);
   if (row.city_ids.includes(communityId)) {
     const city: Database['public']['Tables']['community_pick_city_reactions']['Insert'] = {
       pick_id: row.id,
@@ -1188,10 +1197,10 @@ export async function seen(
   const inList =
     what.communityId !== undefined &&
     (row.city_ids.includes(what.communityId) || row.community_ids.includes(what.communityId));
-  if (!what.communityId) void logEvent(row.id, 'open', null);
-  else if (inList && what.watched) void logEvent(row.id, 'play', what.communityId);
+  if (!what.communityId) await logEvent(row.id, 'open', null);
+  else if (inList && what.watched) await logEvent(row.id, 'play', what.communityId);
   else if (inList && what.homeId)
-    void logEvent(row.id, 'home', what.communityId, { home: what.homeId });
+    await logEvent(row.id, 'home', what.communityId, { home: what.homeId });
   // A city's film played (phase916).
   if (what.communityId && what.watched && row.city_ids.includes(what.communityId)) {
     const { error: cErr } = await db
@@ -1221,8 +1230,9 @@ export async function seen(
 
 /**
  * One line of what a client did on their page (phase1063), for the order of
- * things and the return visits. Never waited on and never fatal: the page's
- * answers are saved by their own writes.
+ * things and the return visits. Awaited — a serverless function is frozen once
+ * it has answered, and a write left running is lost — but never fatal: the
+ * page's answers are saved by their own writes.
  */
 async function logEvent(
   pickId: string,
@@ -1264,7 +1274,7 @@ export async function answered(code: string): Promise<boolean> {
     .update({ answered_at: new Date().toISOString() })
     .eq('id', row.id);
   if (error) throw new Error(`community_picks answered: ${error.message}`);
-  void logEvent(row.id, 'send', null);
+  await logEvent(row.id, 'send', null);
   return true;
 }
 
