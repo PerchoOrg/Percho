@@ -1293,6 +1293,7 @@ export type Database = {
           lot_acres: Json | null
           price: Json | null
           sales: number
+          schools: Json | null
           sqft: Json | null
           window_from: string
           window_to: string
@@ -1309,6 +1310,7 @@ export type Database = {
           lot_acres?: Json | null
           price?: Json | null
           sales: number
+          schools?: Json | null
           sqft?: Json | null
           window_from: string
           window_to: string
@@ -1325,6 +1327,7 @@ export type Database = {
           lot_acres?: Json | null
           price?: Json | null
           sales?: number
+          schools?: Json | null
           sqft?: Json | null
           window_from?: string
           window_to?: string
