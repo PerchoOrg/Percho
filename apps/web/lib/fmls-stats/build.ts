@@ -520,7 +520,9 @@ export function rankCommunities(sales: Sale[], active: StatsRow[]): RankedCommun
 /** Finds the Percho communities a ranked community is, by name and position. */
 export function perchoMatcher(
   percho: PerchoCommunity[],
-): (c: RankedCommunity) => PerchoCommunity[] {
+): (
+  c: Pick<RankedCommunity, 'key' | 'lat' | 'lng'> & { out: Pick<StatsCommunity, 'county'> },
+) => PerchoCommunity[] {
   const perchoByName = new Map<string, PerchoCommunity[]>();
   for (const p of percho) {
     const key = `${normalizeSubdivision(p.name)}|${(p.county ?? '').trim()}`;

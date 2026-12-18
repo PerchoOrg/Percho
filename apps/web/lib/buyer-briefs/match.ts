@@ -1,0 +1,248 @@
+/**
+ * Which communities answer a buyer's brief (phase1063) — the rules, pure. The
+ * read is `scripts/admin/buyer-brief.ts`.
+ *
+ * Why: what an agent's client asks for is said of a HOME — a named high
+ * school, four bedrooms, new or redone, a price — and the Search finder finds
+ * communities by what is true of the place as a whole. So the brief is asked
+ * of the FMLS feed home by home and the answer is counted by community: how
+ * many homes for sale there fit today, and how many that fit were sold there
+ * in the last year, which says whether today's count is the place or luck.
+ *
+ * A community is a normalised subdivision name within a county, as everywhere
+ * else the feed is counted (`fmls-stats/build.ts`). Counts and spans only:
+ * no row leaves this file.
+ */
+import type { BuyerBrief } from '@/lib/zod/buyer-brief';
+import { cityName, countyName, isNewConstruction, normalizeSubdivision } from '../fmls-stats/build';
+
+/** The fields asked of the feed — nothing that names a person or an address. */
+export const BRIEF_SELECT = [
+  'ListingKey',
+  'SubdivisionName',
+  'CountyOrParish',
+  'City',
+  'Latitude',
+  'Longitude',
+  'YearBuilt',
+  'BedroomsTotal',
+  'ListPrice',
+  'ClosePrice',
+  'PropertyCondition',
+  'HighSchool',
+  'MiddleOrJuniorSchool',
+] as const;
+
+export interface BriefRow {
+  ListingKey: string;
+  SubdivisionName: string | null;
+  CountyOrParish: string | null;
+  City: string | null;
+  Latitude: number | null;
+  Longitude: number | null;
+  YearBuilt: number | null;
+  BedroomsTotal: number | null;
+  ListPrice: number | null;
+  /** Closed rows only. */
+  ClosePrice?: number | null;
+  PropertyCondition: string[] | string | null;
+  HighSchool: string | null;
+  MiddleOrJuniorSchool: string | null;
+}
+
+type Status = 'Active' | 'Closed';
+
+const quoted = (s: string) => s.toLowerCase().replace(/'/g, "''");
+
+function anyOf(field: string, names: readonly string[]): string[] {
+  if (names.length === 0) return [];
+  return [`(${names.map((n) => `contains(tolower(${field}),'${quoted(n)}')`).join(' or ')})`];
+}
+
+/**
+ * The feed's filter for a brief: what narrows the read. `fitsBrief` decides —
+ * every condition here is checked again there.
+ */
+export function briefFilter(brief: BuyerBrief, status: Status, closedSince?: string): string {
+  const price = status === 'Active' ? 'ListPrice' : 'ClosePrice';
+  return [
+    "PropertyType eq 'Residential'",
+    `StandardStatus eq '${status}'`,
+    ...(status === 'Closed' && closedSince ? [`CloseDate ge ${closedSince}`] : []),
+    `${price} ge ${brief.price.min}`,
+    `${price} le ${brief.price.max}`,
+    `BedroomsTotal ge ${brief.bedsMin}`,
+    ...anyOf('HighSchool', brief.high),
+    ...anyOf('MiddleOrJuniorSchool', brief.middle),
+  ].join(' and ');
+}
+
+const named = (value: string | null, names: readonly string[]) =>
+  names.length === 0 || names.some((n) => (value ?? '').toLowerCase().includes(n.toLowerCase()));
+
+const priceOf = (row: BriefRow, status: Status) =>
+  status === 'Active' ? row.ListPrice : (row.ClosePrice ?? null);
+
+export function fitsBrief(row: BriefRow, brief: BuyerBrief, status: Status): boolean {
+  const price = priceOf(row, status);
+  const city = cityName(row.City).toLowerCase();
+  return (
+    price !== null &&
+    price >= brief.price.min &&
+    price <= brief.price.max &&
+    (row.BedroomsTotal ?? 0) >= brief.bedsMin &&
+    named(row.HighSchool, brief.high) &&
+    named(row.MiddleOrJuniorSchool, brief.middle) &&
+    (brief.cities.length === 0 || brief.cities.some((c) => c.toLowerCase() === city)) &&
+    !brief.notCities.some((c) => c.toLowerCase() === city)
+  );
+}
+
+/** New: the feed says so, or it was built since the year the brief names. */
+export function isNew(row: BriefRow, brief: BuyerBrief): boolean {
+  return (
+    isNewConstruction(row.PropertyCondition) ||
+    (brief.builtSince !== undefined && (row.YearBuilt ?? 0) >= brief.builtSince)
+  );
+}
+
+/** Redone: the listing agent's own mark, and the only one the feed has. */
+export function isRedone(row: BriefRow): boolean {
+  const list = Array.isArray(row.PropertyCondition)
+    ? row.PropertyCondition
+    : [row.PropertyCondition];
+  return list.includes('Updated/Remodeled');
+}
+
+export interface BriefCommunity {
+  /** The normalised subdivision name; `''` gathers the homes that name none. */
+  key: string;
+  /** The feed's commonest spelling. */
+  name: string;
+  county: string;
+  city: string;
+  lat: number | null;
+  lng: number | null;
+  /** Homes for sale that fit; of them, the new and the redone. */
+  active: number;
+  activeNew: number;
+  activeRedone: number;
+  /** What the fitting homes for sale ask. */
+  asking: { from: number; to: number } | null;
+  /** Fitting homes sold in the window; of them, the new. */
+  sold: number;
+  soldNew: number;
+  /** Year built across every fitting home, for sale or sold. */
+  built: { from: number; to: number } | null;
+}
+
+interface Group {
+  names: Map<string, number>;
+  cities: Map<string, number>;
+  county: string;
+  lats: number[];
+  lngs: number[];
+  years: number[];
+  asking: number[];
+  active: number;
+  activeNew: number;
+  activeRedone: number;
+  sold: number;
+  soldNew: number;
+}
+
+function commonest(counts: Map<string, number>): string {
+  let best = '';
+  let n = 0;
+  for (const [k, v] of counts) {
+    if (v > n) {
+      best = k;
+      n = v;
+    }
+  }
+  return best;
+}
+
+function middle(values: number[]): number | null {
+  if (values.length === 0) return null;
+  return [...values].sort((a, b) => a - b)[values.length >> 1] ?? null;
+}
+
+function span(values: number[]): { from: number; to: number } | null {
+  return values.length === 0 ? null : { from: Math.min(...values), to: Math.max(...values) };
+}
+
+/**
+ * The communities with a fitting home, for sale or sold: most for sale first,
+ * then most sold. The homes that name no subdivision come last, as one line.
+ */
+export function tallyBrief(input: {
+  brief: BuyerBrief;
+  active: readonly BriefRow[];
+  closed: readonly BriefRow[];
+}): BriefCommunity[] {
+  const groups = new Map<string, Group>();
+  const add = (row: BriefRow, status: Status) => {
+    if (!fitsBrief(row, input.brief, status)) return;
+    const key = normalizeSubdivision(row.SubdivisionName);
+    const county = countyName(row.CountyOrParish);
+    const id = key ? `${key}|${county}` : '';
+    const g: Group = groups.get(id) ?? {
+      names: new Map(),
+      cities: new Map(),
+      county: key ? county : '',
+      lats: [],
+      lngs: [],
+      years: [],
+      asking: [],
+      active: 0,
+      activeNew: 0,
+      activeRedone: 0,
+      sold: 0,
+      soldNew: 0,
+    };
+    groups.set(id, g);
+    const raw = (row.SubdivisionName ?? '').trim();
+    if (key && raw) g.names.set(raw, (g.names.get(raw) ?? 0) + 1);
+    const city = cityName(row.City);
+    g.cities.set(city, (g.cities.get(city) ?? 0) + 1);
+    if (typeof row.Latitude === 'number' && typeof row.Longitude === 'number') {
+      g.lats.push(row.Latitude);
+      g.lngs.push(row.Longitude);
+    }
+    if (row.YearBuilt) g.years.push(row.YearBuilt);
+    const fresh = isNew(row, input.brief);
+    if (status === 'Active') {
+      g.active += 1;
+      if (fresh) g.activeNew += 1;
+      else if (isRedone(row)) g.activeRedone += 1;
+      if (row.ListPrice !== null) g.asking.push(row.ListPrice);
+    } else {
+      g.sold += 1;
+      if (fresh) g.soldNew += 1;
+    }
+  };
+  for (const row of input.active) add(row, 'Active');
+  for (const row of input.closed) add(row, 'Closed');
+
+  return [...groups]
+    .map(([id, g]) => ({
+      key: id.split('|')[0] ?? '',
+      name: commonest(g.names),
+      county: g.county,
+      city: id ? commonest(g.cities) : '',
+      lat: id ? middle(g.lats) : null,
+      lng: id ? middle(g.lngs) : null,
+      active: g.active,
+      activeNew: g.activeNew,
+      activeRedone: g.activeRedone,
+      asking: span(g.asking),
+      sold: g.sold,
+      soldNew: g.soldNew,
+      built: span(g.years),
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.key === '') - Number(b.key === '') || b.active - a.active || b.sold - a.sold,
+    );
+}

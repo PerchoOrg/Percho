@@ -1,0 +1,157 @@
+import { buyerBriefSchema } from '@/lib/zod/buyer-brief';
+import { describe, expect, it } from 'vitest';
+import { type BriefRow, briefFilter, fitsBrief, isNew, isRedone, tallyBrief } from './match';
+
+const brief = buyerBriefSchema.parse({
+  label: 'test',
+  price: { min: 650_000, max: 850_000 },
+  bedsMin: 4,
+  high: ['North Gwinnett'],
+  notCities: ['Buford'],
+  builtSince: 2020,
+});
+
+let n = 0;
+function home(over: Partial<BriefRow> = {}): BriefRow {
+  n += 1;
+  return {
+    ListingKey: `k${n}`,
+    SubdivisionName: 'Harvest Park',
+    CountyOrParish: 'Gwinnett - GA',
+    City: 'Suwanee',
+    Latitude: 34.06,
+    Longitude: -84.07,
+    YearBuilt: 2016,
+    BedroomsTotal: 5,
+    ListPrice: 760_000,
+    ClosePrice: 750_000,
+    PropertyCondition: ['Resale'],
+    HighSchool: 'North Gwinnett',
+    MiddleOrJuniorSchool: 'North Gwinnett',
+    ...over,
+  };
+}
+
+describe('briefFilter', () => {
+  it('asks the feed for the price, the bedrooms and the school', () => {
+    expect(briefFilter(brief, 'Active')).toBe(
+      "PropertyType eq 'Residential' and StandardStatus eq 'Active' and ListPrice ge 650000 and " +
+        "ListPrice le 850000 and BedroomsTotal ge 4 and (contains(tolower(HighSchool),'north gwinnett'))",
+    );
+  });
+
+  it('reads sold homes by what they closed at, since a date', () => {
+    const filter = briefFilter(brief, 'Closed', '2025-12-01');
+    expect(filter).toContain("StandardStatus eq 'Closed' and CloseDate ge 2025-12-01");
+    expect(filter).toContain('ClosePrice ge 650000 and ClosePrice le 850000');
+  });
+
+  it('offers several schools as either, and doubles a quote', () => {
+    const two = buyerBriefSchema.parse({
+      label: 't',
+      price: { max: 1 },
+      high: ['Northview', "St Pius'"],
+    });
+    expect(briefFilter(two, 'Active')).toContain(
+      "(contains(tolower(HighSchool),'northview') or contains(tolower(HighSchool),'st pius'''))",
+    );
+  });
+});
+
+describe('fitsBrief', () => {
+  it('takes a home that meets every condition', () => {
+    expect(fitsBrief(home(), brief, 'Active')).toBe(true);
+  });
+
+  it('leaves out the wrong school, too few bedrooms, a price outside and a city ruled out', () => {
+    expect(fitsBrief(home({ HighSchool: 'Lanier' }), brief, 'Active')).toBe(false);
+    expect(fitsBrief(home({ HighSchool: null }), brief, 'Active')).toBe(false);
+    expect(fitsBrief(home({ BedroomsTotal: 3 }), brief, 'Active')).toBe(false);
+    expect(fitsBrief(home({ ListPrice: 900_000 }), brief, 'Active')).toBe(false);
+    expect(fitsBrief(home({ City: 'BUFORD' }), brief, 'Active')).toBe(false);
+  });
+
+  it('judges a sold home by what it closed at', () => {
+    expect(fitsBrief(home({ ListPrice: 900_000, ClosePrice: 840_000 }), brief, 'Closed')).toBe(
+      true,
+    );
+    expect(fitsBrief(home({ ClosePrice: null }), brief, 'Closed')).toBe(false);
+  });
+
+  it('keeps to the cities named, when any are', () => {
+    const here = buyerBriefSchema.parse({
+      label: 't',
+      price: { max: 900_000 },
+      cities: ['Suwanee'],
+    });
+    expect(fitsBrief(home(), here, 'Active')).toBe(true);
+    expect(fitsBrief(home({ City: 'Sugar Hill' }), here, 'Active')).toBe(false);
+  });
+});
+
+describe('isNew, isRedone', () => {
+  it('counts a home new by the feed’s word or by its year', () => {
+    expect(isNew(home({ PropertyCondition: ['New Construction'], YearBuilt: null }), brief)).toBe(
+      true,
+    );
+    expect(isNew(home({ YearBuilt: 2021 }), brief)).toBe(true);
+    expect(isNew(home({ YearBuilt: 2016 }), brief)).toBe(false);
+  });
+
+  it('counts a home redone only where the listing says so', () => {
+    expect(isRedone(home({ PropertyCondition: 'Updated/Remodeled' }))).toBe(true);
+    expect(isRedone(home())).toBe(false);
+  });
+});
+
+describe('tallyBrief', () => {
+  it('counts the fitting homes by community, most for sale first', () => {
+    const out = tallyBrief({
+      brief,
+      active: [
+        home({ SubdivisionName: 'Harvest Park Ph 2', ListPrice: 700_000 }),
+        home({ SubdivisionName: 'HARVEST PARK', ListPrice: 820_000, YearBuilt: 2022 }),
+        home({ SubdivisionName: 'Harvest Park', PropertyCondition: ['Updated/Remodeled'] }),
+        home({ SubdivisionName: 'Edinburgh', YearBuilt: 2004 }),
+        home({ SubdivisionName: 'Edinburgh', BedroomsTotal: 3 }),
+      ],
+      closed: [
+        home({ SubdivisionName: 'Edinburgh', YearBuilt: 2003 }),
+        home({ SubdivisionName: 'Edinburgh', YearBuilt: 2005 }),
+        home({ SubdivisionName: 'Harvest Park', PropertyCondition: ['New Construction'] }),
+      ],
+    });
+    expect(out.map((c) => [c.key, c.active, c.sold])).toEqual([
+      ['harvest park', 3, 1],
+      ['edinburgh', 1, 2],
+    ]);
+    expect(out[0]).toMatchObject({
+      county: 'Gwinnett',
+      city: 'Suwanee',
+      activeNew: 1,
+      activeRedone: 1,
+      soldNew: 1,
+      asking: { from: 700_000, to: 820_000 },
+      built: { from: 2016, to: 2022 },
+    });
+    expect(out[1]?.built).toEqual({ from: 2003, to: 2005 });
+  });
+
+  it('keeps the same name in two counties apart, and the nameless as one last line', () => {
+    const out = tallyBrief({
+      brief,
+      active: [
+        home({ SubdivisionName: 'None' }),
+        home({ SubdivisionName: null }),
+        home({ SubdivisionName: 'Edinburgh', CountyOrParish: 'Forsyth - GA' }),
+        home({ SubdivisionName: 'Edinburgh' }),
+      ],
+      closed: [],
+    });
+    expect(out.map((c) => `${c.key}|${c.county}|${c.active}`)).toEqual([
+      'edinburgh|Forsyth|1',
+      'edinburgh|Gwinnett|1',
+      '||2',
+    ]);
+  });
+});
