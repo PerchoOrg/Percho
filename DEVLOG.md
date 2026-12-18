@@ -28,6 +28,30 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 04:42 UTC — phase1063.5: the buyer's page reviewed again — one loss of data waiting to happen, and eleven smaller faults
+
+**Owner**: 「你再review一下」, after the zone error below. Read as: go over what phase1063 built once more. Two reads: my own, and one by a fresh agent given the diff and not my conclusions (`ed31f2b01..5273d4029`).
+**Found and fixed** (main `850e70c2b` + this commit):
+1. **The app's Save would have taken a community off a buyer's page.** The app shows — and sends back — only the filmed communities of a list, and `patchPick` wrote that as the whole list: Vivian writing her lines (the next step I had given her) would have dropped a community still waiting for its film. `patchPick` now keeps those on a list with a brief.
+2. A client's sent shortlist on a list still marked draft never reached the agent (the notifier skips drafts; a draft is cleared only by the app's share). `answered` clears the draft: a list its client has answered has reached them.
+3. `/answer` took any list: now only one with a brief and at least one answer (a hand-made POST could have mailed an agent an empty shortlist every pass).
+4. Event writes were not awaited — `open` and `send`, the two the 72-hour reading is about, return straight after and a frozen function loses them. All awaited.
+5. The map of the picks was torn down and drawn again at every answer (a new `points` array each render). Memoised.
+6. "Sent to <agent>" came from a count of verdicts taken at load: a changed answer on a later visit, a reason or a note showed as sent. The page now gets `answersSent` (no answer newer than the send) and any answer given turns the button back to "Send my changes".
+7. A maybe or a reason on a list without a brief is refused; a reason is shown and mailed only beside a pass (a reason left behind by a changed answer was printed under Liked).
+8. The notifier's claim compared the field it does not change — two passes at once told the agent twice. It claims on `answer_told_at` now. The mail lists only the places the page shows.
+9. `tilesFor` counted a brief list's homes by price band (none set → every home): the agent's app read "23 for sale in budget" where the page said five fit. By `fitsList` now.
+10. `activeHomes` read the whole `home_details` for every caller; three JSON paths now, and the page and the notifier read the school the same way.
+11. A maybe counts as seen in the agent's list marks.
+12. `--code` refresh: a community added comes with the homes that fit there today (as in the app); a draft's refresh counts every fitting home as there. The school count asks by the normalised name, so one phase's spelling does not stand for a community. Follow's line says "a home that fits" on a buyer's page.
+**Found, not fixed — the app is not touched in this phase**: the shortlist push opens nothing (the app knows two paths, neither the list's own screen); a maybe reads "Not looked at yet" on the agent's screen. The mail carries the whole answer meanwhile. Both are one app change and an OTA on the owner's word.
+**Found, his call**: one home on the page (Morningview) is Pending in the feed and is counted "for sale that fits" — `listings.status` is still active for it; the open question of Pending homes (phase783) shows here.
+**My own slips**: (a) the zone claim, corrected below; (b) checking the live page I printed one home row's text — price, rooms, year, FMLS number, office — into my own output. That is listing data read by a model (§3.7); checks of a page with homes read counts and structure only from here on. (c) I wrote the client's first name into this log once; taken out — a brief file and this log carry conditions, not people.
+**Live check** (after the deploy, a throwaway two-community list under the owner's own agent, through the public routes, then deleted): `/answer` before any answer 404; open → maybe → pass + "far" → watch 25 → map → send, every one a row in `community_pick_events` in that order; a place not on the list 404; the draft cleared and `answered_at` set; the page's `answersSent` true, then false after one more answer, the reason gone with the pass. `picks:notify --dry`: "would tell agent …: the shortlist … was sent". Test list deleted before a pass ran; no mail went.
+**State**: both boards were passed by a reviewer and are on show; B1's page shows all nine, still a draft, unopened. Creekside Landing's homes come with the next feed refresh — run `--code` once more before it is shared.
+**Checks**: web 2385 / mobile 1432 tests; web + scripts tsc 0; unreachable ok; touched files lint clean.
+**Learnings**: a feature that leans on a table the app also writes needs the app's writes read too, not only its reads — the worst fault here was in a file the diff never touched. And the reviewer who had not built it found it; I had not.
+
 ## 2026-12-18 03:35 UTC — phase1064: a count — the nearest school is not the listings' school for a third of communities
 
 **Owner**: 「距离近的学校一定是归属学区内吗？如果不是我们现在很有可能给了很多假的学校数据！」

@@ -335,18 +335,21 @@ async function main() {
   if (code) {
     const before = await sb
       .from('community_picks')
-      .select('client_name, title, community_ids, homes_sent')
+      .select('client_name, title, community_ids, homes_sent, draft')
       .eq('code', code)
       .not('brief', 'is', null)
       .maybeSingle();
     if (before.error || !before.data) throw new Error(`no buyer's page with the code ${code}`);
-    const { client_name: name, title, community_ids: old, homes_sent: sent } = before.data;
+    const { client_name: name, title, community_ids: old, homes_sent: sent, draft } = before.data;
     // A community added now comes with the homes that fit there today, as one
-    // added in the app does: only a home listed after this is new.
+    // added in the app does: only a home listed after this is new. A draft has
+    // not been seen at all, so every home that fits today is there when it is.
     const added = new Set(pageIds.filter((id) => !old.includes(id)));
-    const there = (homes.data ?? [])
-      .filter((h) => added.has(h.community_id) && fitting.includes(h.id))
-      .map((h) => h.id as string);
+    const there = draft
+      ? fitting
+      : (homes.data ?? [])
+          .filter((h) => added.has(h.community_id) && fitting.includes(h.id))
+          .map((h) => h.id as string);
     const { error } = await sb
       .from('community_picks')
       .update({
