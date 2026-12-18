@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 06:51 UTC — phase1063.7–.8: the picks page after the owner's look; Echo Park off show; the buyer's page in the app
+
+**Owner**, on the live page and my three questions: 「水印去掉或者弄得再浅不要影响观看  highlights直接显示一行 点击more看更多 先别急着让人下载app 先把内容做好了再想着引流 / 去掉那个communities like 。。。」; 「下线 去need photos」 (Echo Park); 「不 审完直接上线」 (no step to watch a cut — a passed board still goes straight on show); 「app买家侧也做」.
+**Echo Park** (his word): assembly `1f7c1366` → `failed` with the reason in `error` (stream kept, reversible), board `322c4640` `show` → `waiting` with the same note — it stands in Need photos. No `generated_videos` fallback existed. Checked live: `/c/echo-park` carries no film, the app's detail none.
+**Web, `/p/<code>` — every list, not only a buyer's** (main `442016f61`):
+- `FilmMark`: the icon and the name at the top only, smaller and at four fifths, the shade lighter; the large "Percho" across the picture is gone. The same component marks `/watch/*`, so the shared film pages changed with it. The shared video FILES keep their mark (`share-cut.ts`) — not his subject here.
+- `PlaceExplore`: the highlights are on the card without a tap — one strip, eight tiles, a kind at a time — and **More ›** lays every place out three across in the card (**Less** closes it). A card reads its places when it comes within 600 px of the screen, so nine cards do not make nine reads at load. Map and Tools stay buttons; Tools has its own More.
+- Nothing sends the client to the app: "Open in the Percho app" and its line at the foot, "Save these communities in the Percho app … Get the app and sign up" after a follow, "More in the Percho app" under Highlights and Tools, "Communities like <name>, in the Percho app" — all removed (the phase933 prompts, on his word then, off on his word now). `watchCta` is no longer read by this page.
+**App, the buyer's side** (main `9dfad361e`, NOT published — an OTA waits for his word): `app/picks/[code].tsx` reads a brief list as the web does — "See all N on a map" (react-native-maps, numbered pins that bring a card up, the cards numbered), the basis line, "N homes for sale that fit" with the year and New build / Updated, Maybe, the five reasons under a pass, "Your shortlist" with the send button and its sent / changed state. `SpotlightPlayer.onReach` tells 25 / 50 / 90 %. A maybe is neither a like nor a hide to the app's own verdicts, and one given on the web does not undo a like made in the app. `homesButtonLabel` / `homeSpecs` take the fit wording and the year (tests).
+**Checks**: web 2393 / mobile 1434 tests; both tsc 0; unreachable ok; touched files lint clean. Live, headless Chrome at phone size: nine cards, no word of the app anywhere on the page, eight highlight tiles on the first card and 33 after More, the read made for two cards of nine at load, the film under the small mark alone. The app screen is typechecked and tested, not seen on a device.
+**For the OTA when he says so**: the app diff is `9dfad361e` (and `2293cfd07` is already out); the store trees also need `packages/shared/src/picks.ts`'s `PASS_REASONS` (from `dbdff0346`) — carry that file's diff too. 33 has no push files and may not have `lib/you/agent-picks.ts` as main has it: apply and read the refusals.
+**Not done**: the rule for a builder page's pictures of the surroundings (`area-…` filed as the community's own) — Echo Park stands in Need photos until it is a rule and there are photos; the 72-hour readout page; the language switch; briefs 2–5.
+
 ## 2026-12-18 05:11 UTC — phase1063.6: the agent's app shows a maybe and a pass's reason (OTA to 36, 34, 33); the two new films watched
 
 **Owner**: 「ota」 on the two faults the review left in the app, and 「片子也要审核」 on the two films that went on show from their boards.
