@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 16:14 UTC — phase1063.8.1: the buyer's side in the app, OTA to 36, 34, 33
+
+**Owner**: 「ota」.
+**What went**: `9dfad361e` (the buyer's own page in `app/picks/[code].tsx`, the player's watch marks, the fit wording) with `packages/shared/src/picks.ts`'s `PASS_REASONS` from `dbdff0346`, which the store trees lacked — one patch, six files, clean on all three. Each on the runtime's last tag, fingerprint matched, tsc 0, tests green, `update:list` re-read before each, tagged:
+- 1.2.0 (36), `18e8bc6a…`: group `65455a02-c017-4748-a824-27f4015d54b2` on `ota/32198c53`.
+- 1.2.0 (34), `5e73a027…`: group `b72f981d-dd42-46be-b934-e22cd019bb05` on `ota/cc54f4e5`.
+- 1.1.4 (33), `8aeb975e…`: group `d4a6da42-776c-4c72-a583-28aa198631bc` on `ota/1d6c48aa` (react-native-maps is in 33 too).
+**Next bases**: 36 `ota/65455a02-c017-4748-a824-27f4015d54b2`, 34 `ota/b72f981d-dd42-46be-b934-e22cd019bb05`, 33 `ota/d4a6da42-776c-4c72-a583-28aa198631bc`. Not seen on a device.
+
 ## 2026-12-18 15:59 UTC — phase1063.9: /admin/picks — what each buyer did with their page; the card's row says "Nearby"
 
 **Owner**: 「后台页面」 (the reading of the pages' events, owed since the plan), and on the card's new row: 「显示highlights或者nearby。不然有点突兀」.

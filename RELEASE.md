@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-18
+- App, for buyers: a page made for one buyer now reads in the app as it does on the web - the map of the picks, why each neighborhood is there, the homes that fit, Maybe, a reason under Not for us, and the button that sends the shortlist to the agent
 - Admin: a new Buyer pages tab shows what each buyer did with the page made for them — when they opened it and whether they came back, which tours they watched and how far, what they liked, were unsure of or passed on and why, their notes, and whether they sent their shortlist to the agent, with everything they did listed in order
 - Community Picks page: the row of places on each neighborhood now has its heading, Nearby
 - Community Picks page: each neighborhood now shows a row of what is around it right on the card, with More to see the rest; the Percho mark over a tour is a small name at the top instead of a large word across the picture; and the page no longer asks the client to download the app
