@@ -5,7 +5,7 @@
  * lets go when the page closes.
  */
 import { VideoView, useVideoPlayer } from "expo-video";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { colors, explore, radii } from "../../theme/tokens";
@@ -17,6 +17,7 @@ export function SpotlightPlayer({
 	width,
 	fit = "cover",
 	onStart,
+	onReach,
 }: {
 	url: string;
 	poster: string;
@@ -27,6 +28,8 @@ export function SpotlightPlayer({
 	fit?: "cover" | "contain";
 	/** Its first play — a client's picks tell the agent a tour was watched (phase919). */
 	onStart?: () => void;
+	/** A quarter, a half and nine tenths of it reached, each told once (phase1063.8). */
+	onReach?: (pct: 25 | 50 | 90) => void;
 }) {
 	const [playing, setPlaying] = useState(false);
 	const [started, setStarted] = useState(false);
@@ -34,6 +37,26 @@ export function SpotlightPlayer({
 		p.loop = true;
 		p.muted = false;
 	});
+	const reached = useRef(0);
+	const told = useRef(onReach);
+	told.current = onReach;
+	const watched = onReach !== undefined;
+
+	useEffect(() => {
+		if (!watched) return;
+		player.timeUpdateEventInterval = 1;
+		const sub = player.addListener("timeUpdate", (e) => {
+			const length = player.duration;
+			if (!(length > 0)) return;
+			for (const pct of [25, 50, 90] as const) {
+				if (pct > reached.current && e.currentTime / length >= pct / 100) {
+					reached.current = pct;
+					told.current?.(pct);
+				}
+			}
+		});
+		return () => sub.remove();
+	}, [player, watched]);
 
 	useEffect(() => {
 		const sub = player.addListener("playingChange", (e) =>

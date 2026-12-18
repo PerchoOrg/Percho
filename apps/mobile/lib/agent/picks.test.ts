@@ -79,6 +79,9 @@ describe("homeSpecs / sendText / initials", () => {
 			"4 bd · 4 ba · 2,235 sq ft",
 		);
 		expect(homeSpecs({ beds: null, baths: null, sqft: null })).toBe("");
+		expect(homeSpecs({ beds: 4, baths: 4, sqft: 2805 }, 2019)).toBe(
+			"4 bd · 4 ba · 2,805 sq ft · built 2019",
+		);
 	});
 	it("puts the link under the message", () => {
 		expect(sendText(" Two new ones ", "u")).toBe("Two new ones\n\nu");
@@ -278,5 +281,10 @@ describe("homesButtonLabel", () => {
 		expect(homesButtonLabel(3, 0)).toBe("3 homes for sale in your budget");
 		expect(homesButtonLabel(1, 0)).toBe("1 home for sale in your budget");
 		expect(homesButtonLabel(3, 2)).toBe("3 for sale in your budget · 2 new");
+	});
+	it("says they fit on a buyer's own page", () => {
+		expect(homesButtonLabel(1, 0, true)).toBe("1 home for sale that fits");
+		expect(homesButtonLabel(5, 0, true)).toBe("5 homes for sale that fit");
+		expect(homesButtonLabel(5, 2, true)).toBe("5 for sale that fit · 2 new");
 	});
 });
