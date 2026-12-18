@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 03:20 UTC — phase1063.4: a correction — a profile's schools are the nearest, not the zone; the zone check is now the listings' own count
+
+**Owner**: 「实际划片学区你在哪找到确认的？」, and on Echo Park: 「不在预算范围的话就不要加 但是不影响…社区review和上线」.
+**The answer, and my error**: in the entry below I took Hedgerows off B1 "because its profile is Seckinger HS" and called two profiles' schools wrong. A profile's schools are the NEAREST school at each level, by design (`profile-build.ts`: "A school here is a NEARBY one, never the assigned one"; `attendance_zones` has no polygons) — so that was not a zone and nothing there was "wrong". Peachtree Ridge HS is simply the high school nearest Echo Park's point, Riverwatch MS the middle school nearest Creekside Landing's. What does bear on the zone:
+- every listing of each community over two years, for sale and sold, counted by the school its agent typed: Hedgerows — Seckinger 30, North Gwinnett 1; the nine on the page — North Gwinnett on all of theirs (Morningview 60 of 61, the others every one: 37, 55, 32, 42, 38, 38, 44, 3); Echo Park 24 of 24;
+- the communities' own sites for the two new ones (UnionMain's Echo Park page and creeksidelandingga.com/schools: the North Gwinnett cluster).
+No district lookup was made: GCPS publishes an approximate cluster map and sends exact zones to its Planning Department (678-301-7085); I found no public zone layer. Hedgerows stays off — on the count, not on the profile.
+**Actions**: `schoolShare` + `namesFilter` (`lib/buyer-briefs/match.ts`, tests): a second feed read of every listing of the communities found, whatever its price, 24 months; `buyer:brief` prints "school on N of M" per community and marks `SCHOOL?` under four fifths (B1: Hedgerows 1 of 31, Townes 333 2 of 6 — and no other). The profile-schools flag (`ZONE?`) is removed. `--page --code` moves a still-drafted title to the new count. B1's list refreshed without Echo Park: nine communities, title "Nikhila, 9 communities I'd love to show you"; Echo Park's board is untouched on /review.
+**Learnings**: on a buyer's page built around a school, the card's school figure and the Explore links are still the nearest schools' — for Creekside Landing the page will name a Forsyth middle school beside a North Gwinnett brief. The same count that checks a page could give every community its listings' majority school; not built, raised with the owner.
+**Checks**: 23 tests in `lib/buyer-briefs`; web + scripts tsc 0; the touched files lint clean.
+
 ## 2026-12-18 02:56 UTC — phase1063.2–.3: the buyer's own page on Community Picks; two communities sent to be filmed
 
 **Objective**: owner on B1's table: 「补拍」 (film Echo Park and Creekside Landing; the page waits for them). Then the page itself — step 3 of the plan below.

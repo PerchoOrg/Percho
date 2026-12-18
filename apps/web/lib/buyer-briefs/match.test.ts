@@ -1,6 +1,15 @@
 import { buyerBriefSchema } from '@/lib/zod/buyer-brief';
 import { describe, expect, it } from 'vitest';
-import { type BriefRow, briefFilter, fitsBrief, isNew, isRedone, tallyBrief } from './match';
+import {
+  type BriefRow,
+  briefFilter,
+  fitsBrief,
+  isNew,
+  isRedone,
+  namesFilter,
+  schoolShare,
+  tallyBrief,
+} from './match';
 
 const brief = buyerBriefSchema.parse({
   label: 'test',
@@ -153,5 +162,48 @@ describe('tallyBrief', () => {
       'edinburgh|Gwinnett|1',
       '||2',
     ]);
+  });
+});
+
+describe('schoolShare', () => {
+  it('counts, of a community’s listings that name a school, those that name the brief’s', () => {
+    const rows = [
+      ...Array.from({ length: 30 }, () =>
+        home({ SubdivisionName: 'Hedgerows', HighSchool: 'Seckinger' }),
+      ),
+      home({ SubdivisionName: 'Hedgerows Ph 2', HighSchool: 'North Gwinnett' }),
+      home({ SubdivisionName: 'Hedgerows', HighSchool: null }),
+      home({ SubdivisionName: 'Harvest Park' }),
+      home({ SubdivisionName: 'None' }),
+    ];
+    const share = schoolShare(rows, brief);
+    expect(share.get('hedgerows|Gwinnett')).toEqual({ named: 1, of: 31 });
+    expect(share.get('harvest park|Gwinnett')).toEqual({ named: 1, of: 1 });
+    expect(share.size).toBe(2);
+  });
+
+  it('asks both schools of a brief that names both, and nothing of one that names none', () => {
+    const both = buyerBriefSchema.parse({
+      label: 't',
+      price: { max: 1 },
+      high: ['Lambert'],
+      middle: ['Riverwatch'],
+    });
+    const rows = [
+      home({ HighSchool: 'Lambert', MiddleOrJuniorSchool: 'Riverwatch' }),
+      home({ HighSchool: 'Lambert', MiddleOrJuniorSchool: 'South Forsyth' }),
+    ];
+    expect(schoolShare(rows, both).get('harvest park|Gwinnett')).toEqual({ named: 1, of: 2 });
+    const none = buyerBriefSchema.parse({ label: 't', price: { max: 1 } });
+    expect(schoolShare(rows, none).size).toBe(0);
+  });
+});
+
+describe('namesFilter', () => {
+  it('asks for every listing of the named subdivisions, sold ones since a date', () => {
+    expect(namesFilter(['Hedgerows', "St. Ive's"], 'Closed', '2024-12-01')).toBe(
+      "PropertyType eq 'Residential' and StandardStatus eq 'Closed' and CloseDate ge 2024-12-01 and " +
+        "(contains(tolower(SubdivisionName),'hedgerows') or contains(tolower(SubdivisionName),'st. ive''s'))",
+    );
   });
 });

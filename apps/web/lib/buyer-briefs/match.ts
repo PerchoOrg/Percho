@@ -114,6 +114,70 @@ export function isRedone(row: BriefRow): boolean {
   return list.includes('Updated/Remodeled');
 }
 
+/** The fields of the second read: every listing of the communities found, whatever its price. */
+export const SCHOOL_SELECT = [
+  'ListingKey',
+  'SubdivisionName',
+  'CountyOrParish',
+  'HighSchool',
+  'MiddleOrJuniorSchool',
+] as const;
+
+export type SchoolRow = Pick<
+  BriefRow,
+  'ListingKey' | 'SubdivisionName' | 'CountyOrParish' | 'HighSchool' | 'MiddleOrJuniorSchool'
+>;
+
+/** The feed's filter for every Residential listing of these subdivisions, as the feed spells them. */
+export function namesFilter(
+  names: readonly string[],
+  status: Status,
+  closedSince?: string,
+): string {
+  return [
+    "PropertyType eq 'Residential'",
+    `StandardStatus eq '${status}'`,
+    ...(status === 'Closed' && closedSince ? [`CloseDate ge ${closedSince}`] : []),
+    ...anyOf('SubdivisionName', names),
+  ].join(' and ');
+}
+
+/**
+ * Of a community's listings that name a school, how many name the brief's —
+ * by community (`key|county`, as `tallyBrief` files them).
+ *
+ * Why: the school on a listing is typed by its agent, and one slip puts a
+ * community on a buyer's page that is zoned elsewhere (Hedgerows: one listing
+ * said North Gwinnett, thirty said Seckinger). Nothing Percho holds says which
+ * school an address is assigned — a profile's schools are the NEAREST
+ * (`communities/profile-build.ts`) — so the agents' own count over every
+ * listing there is the evidence, and a district's lookup the proof.
+ */
+export function schoolShare(
+  rows: readonly SchoolRow[],
+  brief: Pick<BuyerBrief, 'high' | 'middle'>,
+): Map<string, { named: number; of: number }> {
+  const out = new Map<string, { named: number; of: number }>();
+  const asked = (value: string | null, names: readonly string[]) =>
+    names.length === 0 ? null : (value ?? '').trim() === '' ? undefined : named(value, names);
+  for (const row of rows) {
+    const key = normalizeSubdivision(row.SubdivisionName);
+    if (!key) continue;
+    const answers = [
+      asked(row.HighSchool, brief.high),
+      asked(row.MiddleOrJuniorSchool, brief.middle),
+    ];
+    // A listing that names no school the brief asks about says nothing either way.
+    if (answers.every((a) => a === null) || answers.some((a) => a === undefined)) continue;
+    const id = `${key}|${countyName(row.CountyOrParish)}`;
+    const tally = out.get(id) ?? { named: 0, of: 0 };
+    tally.of += 1;
+    if (answers.every((a) => a !== false)) tally.named += 1;
+    out.set(id, tally);
+  }
+  return out;
+}
+
 export interface BriefCommunity {
   /** The normalised subdivision name; `''` gathers the homes that name none. */
   key: string;

@@ -34,7 +34,11 @@ import {
   BRIEF_SELECT,
   type BriefCommunity,
   type BriefRow,
+  SCHOOL_SELECT,
+  type SchoolRow,
   briefFilter,
+  namesFilter,
+  schoolShare,
   tallyBrief,
 } from '../../apps/web/lib/buyer-briefs/match.js';
 import { homeFitsBrief } from '../../apps/web/lib/buyer-briefs/page.js';
@@ -92,6 +96,12 @@ const km = (aLat: number, aLng: number, bLat: number, bLng: number) =>
   Math.hypot((aLat - bLat) * 111, (aLng - bLng) * 92);
 /** Percho's row further than this from the feed's homes of that name is likely another place. */
 const SAME_PLACE_KM = 1.5;
+/** Fewer of a community's listings than this naming the brief's school: marked for a person to check. */
+const SCHOOL_SHARE = 0.8;
+/** The school count reads two years of every listing there. */
+const SCHOOL_MONTHS = 24;
+/** Subdivision names asked for in one request; the filter is a URL. */
+const NAMES_PER_READ = 12;
 
 function line(c: BriefCommunity, film: string, name: string, notes: string): string {
   const asking = c.asking ? ` ${money(c.asking.from)}–${money(c.asking.to)}` : '';
@@ -133,6 +143,9 @@ async function main() {
     BRIEF_SELECT,
   );
   const found = tallyBrief({ brief, active, closed });
+  const schoolSince = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - SCHOOL_MONTHS, 1))
+    .toISOString()
+    .slice(0, 10);
 
   const communities = await readAllPages<PerchoCommunity & { slug: string }>((from, to) =>
     sb.from('communities').select('id, slug, name, county, lat, lng').order('id').range(from, to),
@@ -165,47 +178,48 @@ async function main() {
   );
   const held = matches.map((all) => all.find((p) => filmed.has(p.id)) ?? all[0] ?? null);
   const ids = held.flatMap((p) => (p ? [p.id] : []));
-  // What Percho's own profile says of each: the card's highway figure, and the
-  // schools it is zoned to — the listing's school is typed by its agent, so a
-  // community whose profile names another school is marked for a person to check.
+  // The card's highway figure, from Percho's own profile.
   const highway = new Map<string, string>();
-  const zone = new Map<string, string>();
   for (let i = 0; i < ids.length; i += ID_BATCH) {
     const { data, error } = await sb
       .from('communities')
-      .select('id, highway:profile->highway, links:profile->links')
+      .select('id, highway:profile->highway')
       .in('id', ids.slice(i, i + ID_BATCH));
     if (error) throw new Error(`profile read failed: ${error.message}`);
     for (const row of data ?? []) {
       const h = row.highway as { display?: string; label?: string } | null;
       if (h?.display && h.label) highway.set(row.id, `${h.display} ${h.label}`);
-      const links = (row.links ?? []) as { label?: string; group?: string }[];
-      const schools = links
-        .filter((l) => l.group === 'Schools' && / (HS|MS)$/.test(l.label ?? ''))
-        .map((l) => l.label ?? '');
-      if (schools.length > 0) zone.set(row.id, schools.join(', '));
     }
   }
-  const notesOf = (c: BriefCommunity, p: PerchoCommunity): string => {
-    const schools = zone.get(p.id);
-    const wanted = [...brief.high.map((n) => `${n} HS`), ...brief.middle.map((n) => `${n} MS`)];
-    const kinds = [
-      ...(brief.high.length > 0 ? ['HS'] : []),
-      ...(brief.middle.length > 0 ? ['MS'] : []),
-    ];
-    const off =
-      schools !== undefined &&
-      kinds.some(
-        (kind) =>
-          !wanted.some((w) => w.endsWith(kind) && schools.toLowerCase().includes(w.toLowerCase())),
-      );
+  // Every listing of the communities found, whatever its price: how many of
+  // them name the brief's school (see `schoolShare` — one agent's slip must
+  // not put a community on a page).
+  const asksSchool = brief.high.length + brief.middle.length > 0;
+  const everyListing: SchoolRow[] = [];
+  const spelled = named.map((c) => c.name).filter(Boolean);
+  for (let i = 0; asksSchool && i < spelled.length; i += NAMES_PER_READ) {
+    const names = spelled.slice(i, i + NAMES_PER_READ);
+    everyListing.push(
+      ...(await bridge.selectProperties<SchoolRow>(
+        { raw: namesFilter(names, 'Active') },
+        SCHOOL_SELECT,
+      )),
+      ...(await bridge.selectProperties<SchoolRow>(
+        { raw: namesFilter(names, 'Closed', schoolSince) },
+        SCHOOL_SELECT,
+      )),
+    );
+  }
+  const share = schoolShare(everyListing, brief);
+  const notesOf = (c: BriefCommunity, p: PerchoCommunity | null): string => {
+    const s = share.get(`${c.key}|${c.county}`);
     const away =
-      c.lat !== null && c.lng !== null && p.lat !== null && p.lng !== null
+      p && c.lat !== null && c.lng !== null && p.lat !== null && p.lng !== null
         ? km(c.lat, c.lng, p.lat, p.lng)
         : null;
     return [
-      highway.get(p.id) ?? '',
-      schools ? `${off ? 'ZONE? ' : ''}${schools}` : '',
+      p ? (highway.get(p.id) ?? '') : '',
+      s ? `${s.named / s.of < SCHOOL_SHARE ? 'SCHOOL? ' : ''}school on ${s.named} of ${s.of}` : '',
       away !== null && away > SAME_PLACE_KM ? `ROW ${away.toFixed(1)} km AWAY` : '',
     ]
       .filter(Boolean)
@@ -225,7 +239,7 @@ async function main() {
         : board.has(p.id)
           ? `board: ${board.get(p.id)}`
           : 'no film';
-    console.log(line(c, film, p?.name.trim() ?? c.name, p ? notesOf(c, p) : ''));
+    console.log(line(c, film, p?.name.trim() ?? c.name, notesOf(c, p)));
   });
   const loose = found.find((c) => !c.key);
   if (loose) {
@@ -296,9 +310,18 @@ async function main() {
   console.log(`\nThe page: ${chosen.length} communities, ${fitting.length} homes that fit today.`);
   for (const c of chosen) {
     const f = facts[c.id];
+    const counts = named
+      .filter((_, i) => matches[i]?.some((p) => p.id === c.id))
+      .flatMap((g) => share.get(`${g.key}|${g.county}`) ?? []);
+    const namedBy = counts.reduce((n, x) => n + x.named, 0);
+    const of = counts.reduce((n, x) => n + x.of, 0);
+    const school =
+      of > 0
+        ? `, school on ${namedBy} of ${of}${namedBy / of < SCHOOL_SHARE ? ' — SCHOOL?' : ''}`
+        : '';
+    const built = f?.built ? `${f.built.from}–${f.built.to}` : '—';
     console.log(
-      `  ${filmed.has(c.id) ? 'FILM   ' : 'no film'} ${c.name.trim()} — sold ${f?.sold ?? 0}, ` +
-        `built ${f?.built ? `${f.built.from}–${f.built.to}` : '—'}`,
+      `  ${filmed.has(c.id) ? 'FILM   ' : 'no film'} ${c.name.trim()} — sold ${f?.sold ?? 0}, built ${built}${school}`,
     );
   }
   if (!APPLY) {
@@ -306,17 +329,27 @@ async function main() {
     return;
   }
   if (code) {
-    const { data, error } = await sb
+    const before = await sb
+      .from('community_picks')
+      .select('client_name, title, community_ids')
+      .eq('code', code)
+      .not('brief', 'is', null)
+      .maybeSingle();
+    if (before.error || !before.data) throw new Error(`no buyer's page with the code ${code}`);
+    const { client_name: name, title, community_ids: old } = before.data;
+    const { error } = await sb
       .from('community_picks')
       .update({
         community_ids: pageIds,
         brief: stored,
+        // The drafted title counts the communities; one the agent wrote is theirs.
+        ...(title === letterTitle(name, old.length)
+          ? { title: letterTitle(name, pageIds.length) }
+          : {}),
         updated_at: now.toISOString(),
       })
-      .eq('code', code)
-      .not('brief', 'is', null)
-      .select('code');
-    if (error || !data?.length) throw new Error(`no buyer's page with the code ${code}`);
+      .eq('code', code);
+    if (error) throw new Error(`community_picks update: ${error.message}`);
     console.log(`refreshed: ${HOST}/p/${code}?preview=1`);
     return;
   }
