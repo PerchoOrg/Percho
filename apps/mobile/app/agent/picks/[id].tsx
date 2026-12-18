@@ -282,14 +282,23 @@ export default function PickScreen() {
 				<Text style={styles.section}>Communities</Text>
 				{pick.places.map((p) => {
 					const r = p.reaction;
+					// A maybe and a pass's reason come from a buyer's own page (phase1063).
+					const said = r?.answer ?? r?.verdict;
 					const answer =
-						r?.verdict === "like"
+						said === "like"
 							? { text: "♥ Liked", style: styles.liked }
-							: r?.verdict === "pass"
-								? { text: "✕ Not for us", style: styles.passed }
-								: r?.watchedAt
-									? { text: "Watched", style: styles.watched }
-									: { text: "Not looked at yet", style: styles.unseen };
+							: said === "maybe"
+								? { text: "Maybe", style: styles.maybe }
+								: said === "pass"
+									? {
+											text: r?.passReason
+												? `✕ Not for us · ${r.passReason}`
+												: "✕ Not for us",
+											style: styles.passed,
+										}
+									: r?.watchedAt
+										? { text: "Watched", style: styles.watched }
+										: { text: "Not looked at yet", style: styles.unseen };
 					const own = pick.reasons?.[p.id];
 					// New homes there not sent yet (phase952; owner: 「agent那边也要加」).
 					const fresh = pick.fresh.some((h) => h.communityId === p.id);
@@ -494,6 +503,7 @@ const styles = StyleSheet.create({
 	answer: { ...textStyles.footnote, fontWeight: "700" },
 	liked: { color: redline.saved },
 	passed: { color: colors.ink },
+	maybe: { color: colors.accent },
 	watched: { color: colors.accent },
 	unseen: { color: colors.ink3, fontWeight: "500" },
 	quote: {

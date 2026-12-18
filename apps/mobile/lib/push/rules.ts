@@ -27,9 +27,12 @@ export function apnsEnvironment(
 /** The screens a push may open, as expo-router takes them. */
 export type PushHref =
 	| { pathname: "/agent/picks/send"; params: { id: string } }
+	| { pathname: "/agent/picks/[id]"; params: { id: string } }
 	| { pathname: "/picks/[code]"; params: { code: string } };
 
 const SEND = /^\/agent\/picks\/send\?id=([0-9a-zA-Z-]+)$/;
+/** A client sent their shortlist (phase1063): the list itself, with what they said. */
+const LIST = /^\/agent\/picks\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 const PICKS = /^\/picks\/([0-9a-zA-Z]+)$/;
 
 /**
@@ -44,6 +47,9 @@ export function notificationHref(data: unknown): PushHref | null {
 	const send = SEND.exec(path);
 	if (send?.[1])
 		return { pathname: "/agent/picks/send", params: { id: send[1] } };
+	const list = LIST.exec(path);
+	if (list?.[1])
+		return { pathname: "/agent/picks/[id]", params: { id: list[1] } };
 	const picks = PICKS.exec(path);
 	if (picks?.[1])
 		return { pathname: "/picks/[code]", params: { code: picks[1] } };
