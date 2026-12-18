@@ -1,5 +1,10 @@
+import {
+	PASS_REASONS,
+	PASS_REASON_WORDS,
+	type PassReason,
+} from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
@@ -33,7 +38,16 @@ import {
  * agent's line, the three figures as tiles, "N homes for sale in your budget"
  * (with how many are new, phase951) as a full-width button, the answers, then "Explore this neighborhood" at
  * the foot — the app's own page standing for the web's Highlights / Map / Tools.
+ *
+ * A page made for one buyer (phase1063.8; owner: 「app买家侧也做」) reads here as
+ * it does on the web: what they asked for under the letter, one map of the
+ * picks with each card's number, why each community is there, the homes that
+ * fit with their year, a Maybe beside the heart and the pass, a reason under a
+ * pass, and "Your shortlist" at the foot with the button that tells the agent.
+ * How far a tour was watched, the map and a community's homes opened are told
+ * to the page's own routes, as the web tells them.
  */
+import MapView, { Marker } from "react-native-maps";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { NewBadge } from "../../components/agent/picks/NewBadge";
@@ -54,6 +68,7 @@ import { askForPush } from "../../lib/push/device";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
+	type BuyerVerdict,
 	answerPick,
 	claimPick,
 	getPickPage,
@@ -77,8 +92,16 @@ const asPlace = (p: BuyerPickPlace): RecentPlace => ({
 	...(p.cover ? { thumbUrl: p.cover } : {}),
 });
 
-/** Make the app's own verdict on a place match the one given on the list. */
-function matchApp(place: BuyerPickPlace, verdict: "like" | "pass" | null) {
+const passReasonOf = (value: string | null | undefined): PassReason | null =>
+	PASS_REASONS.find((r) => r === value) ?? null;
+
+/**
+ * Make the app's own verdict on a place match the one given on the list. A
+ * maybe is neither a like nor a pass to the app: the place is not saved and
+ * not hidden.
+ */
+function matchApp(place: BuyerPickPlace, answer: BuyerVerdict | null) {
+	const verdict = answer === "maybe" ? null : answer;
 	const id = place.id;
 	const liked = useSavedStore.getState().isSaved(id);
 	const hidden = useFeedSession.getState().hiddenIds.includes(id);
@@ -116,7 +139,9 @@ export default function BuyerPicksScreen() {
 			// What they answered on the web page, taken into the app.
 			if (useAuthStore.getState().session) {
 				for (const p of r.data.page.places) {
-					if (p.reaction.verdict) matchApp(p, p.reaction.verdict);
+					// A maybe says nothing to the app: what they liked or hid there stays.
+					const said = p.reaction.verdict;
+					if (said === "like" || said === "pass") matchApp(p, said);
 				}
 				// A new home in budget here comes to the phone first (phase945).
 				void askForPush();
@@ -125,6 +150,30 @@ export default function BuyerPicksScreen() {
 	}, [code]);
 
 	const open = page && !page.closed ? page : null;
+	const fit = open?.homesAre === "brief";
+	// Each card keeps its own answer; the screen keeps the count for the send box.
+	const [verdicts, setVerdicts] = useState<Record<string, BuyerVerdict | null>>(
+		{},
+	);
+	const [unsent, setUnsent] = useState(true);
+	const [mapOpen, setMapOpen] = useState(false);
+	const scroller = useRef<ScrollView | null>(null);
+	const cardTops = useRef<Record<string, number>>({});
+	useEffect(() => {
+		if (!open) return;
+		setVerdicts(
+			Object.fromEntries(open.places.map((p) => [p.id, p.reaction.verdict])),
+		);
+		setUnsent(!open.answersSent);
+	}, [open]);
+	const points = useMemo(
+		() =>
+			(open?.places ?? []).flatMap((p, i) =>
+				p.at ? [{ id: p.id, name: p.name, n: i + 1, ...p.at }] : [],
+			),
+		[open],
+	);
+	const hasMap = fit && points.length > 1;
 	return (
 		<View style={styles.screen}>
 			<PageBar
@@ -148,6 +197,7 @@ export default function BuyerPicksScreen() {
 				</View>
 			) : (
 				<ScrollView
+					ref={scroller}
 					contentContainerStyle={styles.body}
 					onScroll={onScroll}
 					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
@@ -160,14 +210,65 @@ export default function BuyerPicksScreen() {
 					{page.criteria.length > 0 ? (
 						<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
 					) : null}
-					{page.places.map((p) => (
-						<PlaceCard
+					{hasMap ? (
+						<>
+							<Pressable
+								style={styles.homesBtn}
+								onPress={() => {
+									if (!mapOpen)
+										void answerPick(page.code, "event", { kind: "map" });
+									setMapOpen((o) => !o);
+								}}
+								accessibilityRole="button"
+								accessibilityState={{ expanded: mapOpen }}
+							>
+								<Text style={styles.homesTxt}>
+									See all {points.length} on a map {mapOpen ? "▾" : "›"}
+								</Text>
+							</Pressable>
+							{mapOpen ? (
+								<PicksMap
+									points={points}
+									onPick={(id) => {
+										const y = cardTops.current[id];
+										if (y !== undefined)
+											scroller.current?.scrollTo({ y, animated: true });
+									}}
+								/>
+							) : null}
+						</>
+					) : null}
+					{page.places.map((p, i) => (
+						<View
 							key={p.id}
-							code={page.code}
-							place={p}
-							agent={page.agent}
-						/>
+							onLayout={(e) => {
+								cardTops.current[p.id] = e.nativeEvent.layout.y;
+							}}
+						>
+							<PlaceCard
+								code={page.code}
+								place={p}
+								number={hasMap && p.at ? i + 1 : null}
+								agent={page.agent}
+								fit={fit}
+								onVerdict={(v) => setVerdicts((all) => ({ ...all, [p.id]: v }))}
+								onAnswer={() => setUnsent(true)}
+							/>
+						</View>
 					))}
+					{fit ? (
+						<SendAnswers
+							agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
+							verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
+							unsent={unsent}
+							sentBefore={page.answersSent === true}
+							onSend={async () => {
+								const ok = await answerPick(page.code, "answer", {});
+								if (ok) setUnsent(false);
+								return ok;
+							}}
+						/>
+					) : null}
 				</ScrollView>
 			)}
 		</View>
@@ -224,17 +325,78 @@ function AgentRow({ agent }: { agent: Agent }) {
 	);
 }
 
+/** Every community of a buyer's page on one map, each a numbered pin that brings its card up. */
+function PicksMap({
+	points,
+	onPick,
+}: {
+	points: readonly {
+		id: string;
+		name: string;
+		n: number;
+		lat: number;
+		lng: number;
+	}[];
+	onPick: (id: string) => void;
+}) {
+	const lats = points.map((p) => p.lat);
+	const lngs = points.map((p) => p.lng);
+	const span = (v: number[]) => Math.max(...v) - Math.min(...v);
+	const mid = (v: number[]) => (Math.max(...v) + Math.min(...v)) / 2;
+	return (
+		<MapView
+			style={styles.map}
+			initialRegion={{
+				latitude: mid(lats),
+				longitude: mid(lngs),
+				// Room around the outermost pins.
+				latitudeDelta: Math.max(span(lats) * 1.5, 0.02),
+				longitudeDelta: Math.max(span(lngs) * 1.5, 0.02),
+			}}
+			rotateEnabled={false}
+			pitchEnabled={false}
+		>
+			{points.map((p) => (
+				<Marker
+					key={p.id}
+					coordinate={{ latitude: p.lat, longitude: p.lng }}
+					title={p.name}
+					onPress={() => onPick(p.id)}
+				>
+					<View style={styles.pin}>
+						<Text style={styles.pinTxt}>{p.n}</Text>
+					</View>
+				</Marker>
+			))}
+		</MapView>
+	);
+}
+
 function PlaceCard({
 	code,
 	place,
+	number,
 	agent,
+	fit,
+	onVerdict,
+	onAnswer,
 }: {
 	code: string;
 	place: BuyerPickPlace;
+	/** Its number on the map of the picks; null when the page has no map. */
+	number: number | null;
 	agent: Agent;
+	/** A page made for one buyer: a Maybe, reasons, the homes that fit. */
+	fit: boolean;
+	onVerdict: (v: BuyerVerdict | null) => void;
+	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
+	onAnswer: () => void;
 }) {
 	const { width } = useWindowDimensions();
 	const [verdict, setVerdict] = useState(place.reaction.verdict);
+	const [passReason, setPassReason] = useState(
+		passReasonOf(place.reaction.passReason),
+	);
 	const [note, setNote] = useState(place.reaction.note ?? "");
 	const [saved, setSaved] = useState(place.reaction.note ?? "");
 	const [writing, setWriting] = useState(false);
@@ -246,16 +408,26 @@ function PlaceCard({
 	// The films are cut tall; the card shows them tall, not past most of a screen.
 	const filmHeight = Math.min(Math.round((width - 40) * 1.46), 520);
 
-	const choose = (v: "like" | "pass") => {
+	const choose = (v: BuyerVerdict) => {
 		const next = verdict === v ? null : v;
 		setVerdict(next);
+		if (next !== "pass") setPassReason(null);
+		onVerdict(next);
+		onAnswer();
 		void answerPick(code, "react", { communityId: place.id, verdict: next });
 		if (useAuthStore.getState().session) matchApp(place, next);
+	};
+	const chooseReason = (r: PassReason) => {
+		const next = passReason === r ? null : r;
+		setPassReason(next);
+		onAnswer();
+		void answerPick(code, "react", { communityId: place.id, passReason: next });
 	};
 	const saveNote = () => {
 		const text = note.trim();
 		setSaved(text);
 		setWriting(false);
+		onAnswer();
 		void answerPick(code, "react", {
 			communityId: place.id,
 			note: text || null,
@@ -275,6 +447,16 @@ function PlaceCard({
 							watched: true,
 						})
 					}
+					{...(fit
+						? {
+								onReach: (pct: 25 | 50 | 90) =>
+									void answerPick(code, "event", {
+										kind: "watch",
+										placeId: place.id,
+										pct,
+									}),
+							}
+						: {})}
 				/>
 			) : (
 				<Image
@@ -286,8 +468,18 @@ function PlaceCard({
 			    标记一个new」); the button below says how many. */}
 			{freshCount > 0 ? <NewBadge /> : null}
 			<View style={styles.cardBody}>
-				<Text style={styles.name}>{place.name}</Text>
+				<View style={styles.nameRow}>
+					{number !== null ? (
+						<View style={styles.number}>
+							<Text style={styles.pinTxt}>{number}</Text>
+						</View>
+					) : null}
+					<Text style={[styles.name, styles.nameText]}>{place.name}</Text>
+				</View>
 				<Text style={styles.sub}>{place.place}</Text>
+				{place.basis && place.basis.length > 0 ? (
+					<Text style={styles.basis}>{place.basis.join(" · ")}</Text>
+				) : null}
 				{place.reason ? (
 					<View style={styles.reason}>
 						<Face agent={agent} size={22} />
@@ -304,7 +496,14 @@ function PlaceCard({
 				{city ? null : homes.length > 0 ? (
 					<Pressable
 						style={styles.homesBtn}
-						onPress={() => setHomesOpen((o) => !o)}
+						onPress={() => {
+							if (fit && !homesOpen)
+								void answerPick(code, "event", {
+									kind: "homes",
+									placeId: place.id,
+								});
+							setHomesOpen((o) => !o);
+						}}
 						accessibilityRole="button"
 						accessibilityState={{ expanded: homesOpen }}
 					>
@@ -314,13 +513,15 @@ function PlaceCard({
 							adjustsFontSizeToFit
 							minimumFontScale={0.8}
 						>
-							{homesButtonLabel(homes.length, freshCount)}{" "}
+							{homesButtonLabel(homes.length, freshCount, fit)}{" "}
 							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
 					<Text style={styles.homesNone}>
-						No homes for sale in your budget right now
+						{fit
+							? "No homes for sale that fit right now"
+							: "No homes for sale in your budget right now"}
 					</Text>
 				)}
 				{homesOpen
@@ -349,9 +550,14 @@ function PlaceCard({
 									<Text style={styles.homePrice}>
 										{dollars(h.price)}
 										{h.isNew ? <Text style={styles.newTag}> NEW</Text> : null}
+										{h.fresh ? (
+											<Text style={styles.freshTag}>
+												{h.fresh === "new" ? "  New build" : "  Updated"}
+											</Text>
+										) : null}
 									</Text>
 									<Text style={styles.sub} numberOfLines={1}>
-										{homeSpecs(h)}
+										{homeSpecs(h, fit ? h.built : null)}
 									</Text>
 									{h.address ? (
 										<Text style={styles.sub} numberOfLines={1}>
@@ -374,7 +580,8 @@ function PlaceCard({
 					: null}
 				{homesOpen && outside > 0 ? (
 					<Text style={styles.homesNone}>
-						{outside} more for sale here outside your budget
+						{outside} more for sale here{" "}
+						{fit ? "outside your search" : "outside your budget"}
 					</Text>
 				) : null}
 
@@ -386,6 +593,15 @@ function PlaceCard({
 						on={verdict === "like"}
 						onPress={() => choose("like")}
 					/>
+					{fit ? (
+						<Choice
+							label="Maybe"
+							glyph="?"
+							tone="maybe"
+							on={verdict === "maybe"}
+							onPress={() => choose("maybe")}
+						/>
+					) : null}
 					<Choice
 						label="Not for us"
 						glyph="✕"
@@ -401,6 +617,28 @@ function PlaceCard({
 						onPress={() => setWriting((w) => !w)}
 					/>
 				</View>
+				{fit && verdict === "pass" ? (
+					<View style={styles.reasons}>
+						{PASS_REASONS.map((r) => (
+							<Pressable
+								key={r}
+								style={[styles.reasonChip, passReason === r && styles.reasonOn]}
+								onPress={() => chooseReason(r)}
+								accessibilityRole="button"
+								accessibilityState={{ selected: passReason === r }}
+							>
+								<Text
+									style={[
+										styles.reasonChipTxt,
+										passReason === r && styles.reasonOnTxt,
+									]}
+								>
+									{PASS_REASON_WORDS[r]}
+								</Text>
+							</Pressable>
+						))}
+					</View>
+				) : null}
 				{writing ? (
 					<View style={styles.noteBox}>
 						<TextInput
@@ -477,7 +715,7 @@ function Choice({
 }: {
 	label: string;
 	glyph: string;
-	tone: "like" | "pass" | "note";
+	tone: "like" | "maybe" | "pass" | "note";
 	on: boolean;
 	onPress: () => void;
 }) {
@@ -488,9 +726,11 @@ function Choice({
 				on &&
 					(tone === "like"
 						? styles.choiceLike
-						: tone === "pass"
-							? styles.choicePass
-							: styles.choiceNote),
+						: tone === "maybe"
+							? styles.choiceMaybe
+							: tone === "pass"
+								? styles.choicePass
+								: styles.choiceNote),
 			]}
 			onPress={onPress}
 			accessibilityRole="button"
@@ -501,7 +741,7 @@ function Choice({
 				style={[
 					styles.choiceGlyph,
 					tone === "like" && styles.heart,
-					on && tone === "note" && styles.noteOn,
+					on && (tone === "note" || tone === "maybe") && styles.noteOn,
 				]}
 			>
 				{glyph}
@@ -510,12 +750,82 @@ function Choice({
 				style={[
 					styles.choiceTxt,
 					on && tone === "like" && styles.heart,
-					on && tone === "note" && styles.noteOn,
+					on && (tone === "note" || tone === "maybe") && styles.noteOn,
 				]}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={0.8}
 			>
 				{label}
 			</Text>
 		</Pressable>
+	);
+}
+
+/**
+ * The foot of a buyer's own page: the answers counted, and one button that
+ * tells the agent. Each answer was saved as it was given; the button is the
+ * moment the agent hears of them, and comes back when an answer changes.
+ */
+function SendAnswers({
+	agentFirst,
+	verdicts,
+	unsent,
+	sentBefore,
+	onSend,
+}: {
+	agentFirst: string;
+	verdicts: (BuyerVerdict | null)[];
+	unsent: boolean;
+	sentBefore: boolean;
+	onSend: () => Promise<boolean>;
+}) {
+	const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
+	const [sentHere, setSentHere] = useState(false);
+	const count = (v: BuyerVerdict) => verdicts.filter((x) => x === v).length;
+	const answered = verdicts.filter((v) => v !== null).length;
+	const stale = unsent && (sentBefore || sentHere);
+	const submit = async () => {
+		setState("sending");
+		const ok = await onSend();
+		if (ok) setSentHere(true);
+		setState(ok ? "idle" : "failed");
+	};
+	return (
+		<View style={styles.send}>
+			<Text style={styles.sendTitle}>Your shortlist</Text>
+			<Text style={styles.sub}>
+				{answered === 0
+					? `Tap Like, Maybe or Not for us on the communities above, then send them to ${agentFirst}.`
+					: `${count("like")} liked · ${count("maybe")} maybe · ${count("pass")} not for us`}
+			</Text>
+			{!unsent ? (
+				<View style={styles.sent}>
+					<Text style={styles.sentTxt}>Sent to {agentFirst}</Text>
+				</View>
+			) : (
+				<Pressable
+					style={[
+						styles.explore,
+						(answered === 0 || state === "sending") && styles.dim,
+					]}
+					onPress={submit}
+					disabled={answered === 0 || state === "sending"}
+					accessibilityRole="button"
+				>
+					<Text style={styles.exploreTxt}>
+						{stale
+							? `Send my changes to ${agentFirst}`
+							: `Send my shortlist to ${agentFirst}`}
+					</Text>
+				</Pressable>
+			)}
+			{state === "failed" ? (
+				<Text style={styles.failed}>
+					That didn’t go through. Please try again.
+				</Text>
+			) : null}
+		</View>
 	);
 }
 
@@ -644,6 +954,76 @@ const styles = StyleSheet.create({
 		gap: 2,
 	},
 	choiceLike: { borderColor: redline.saved, backgroundColor: "#FDECEE" },
+	choiceMaybe: { borderColor: colors.accent, backgroundColor: "#E2EDE7" },
+	reasons: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 },
+	reasonChip: {
+		minHeight: 36,
+		paddingHorizontal: 12,
+		borderRadius: radii.pill,
+		borderWidth: 1.5,
+		borderColor: colors.border,
+		justifyContent: "center",
+	},
+	reasonOn: { borderColor: colors.ink, backgroundColor: colors.ink },
+	reasonChipTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink,
+	},
+	reasonOnTxt: { color: colors.bg },
+	nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+	nameText: { flexShrink: 1 },
+	number: {
+		minWidth: 24,
+		height: 24,
+		borderRadius: 12,
+		paddingHorizontal: 4,
+		backgroundColor: colors.accent,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	basis: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
+		marginTop: 4,
+	},
+	freshTag: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	map: {
+		height: 320,
+		marginTop: 8,
+		borderRadius: radii.tile,
+		overflow: "hidden",
+	},
+	pin: {
+		width: 28,
+		height: 28,
+		borderRadius: 14,
+		borderWidth: 2,
+		borderColor: colors.bg,
+		backgroundColor: colors.accent,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	pinTxt: { fontSize: 13, fontWeight: "700", color: colors.bg },
+	send: {
+		marginTop: 28,
+		borderRadius: radii.tile + 4,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		padding: 16,
+	},
+	sendTitle: { ...textStyles.headline, color: colors.ink, marginBottom: 4 },
+	sent: {
+		marginTop: 14,
+		borderRadius: radii.btn,
+		backgroundColor: "#E2EDE7",
+		paddingVertical: 12,
+		alignItems: "center",
+	},
+	sentTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	dim: { opacity: 0.4 },
+	failed: { ...textStyles.footnote, color: redline.saved, marginTop: 8 },
 	choicePass: { borderColor: colors.ink, backgroundColor: colors.surface2 },
 	choiceNote: { borderColor: colors.accent },
 	choiceGlyph: { fontSize: 19, color: colors.ink },
