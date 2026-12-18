@@ -39,15 +39,20 @@ export const dollars = (n: number | null) =>
 	n === null ? "Price on request" : `$${n.toLocaleString("en-US")}`;
 
 /** "4 bd · 4 ba · 2,235 sq ft" */
-export function homeSpecs(h: {
-	beds: number | null;
-	baths: number | null;
-	sqft: number | null;
-}): string {
+export function homeSpecs(
+	h: {
+		beds: number | null;
+		baths: number | null;
+		sqft: number | null;
+	},
+	/** The year it was built, on a buyer's own page (phase1063.8). */
+	built?: number | null,
+): string {
 	return [
 		h.beds ? `${h.beds} bd` : null,
 		h.baths ? `${h.baths} ba` : null,
 		h.sqft ? `${h.sqft.toLocaleString("en-US")} sq ft` : null,
+		built ? `built ${built}` : null,
 	]
 		.filter(Boolean)
 		.join(" · ");
@@ -92,7 +97,17 @@ export function newHomesMessage(homes: number, places: readonly string[]) {
  * The homes button on a buyer's card (phase951; owner: 「下面一个button写清楚几个
  * 房子on sale 包括几个新的」): "3 for sale in your budget · 2 new".
  */
-export function homesButtonLabel(homes: number, fresh: number): string {
+export function homesButtonLabel(
+	homes: number,
+	fresh: number,
+	/** On a buyer's own page the homes are those that fit what they asked for (phase1063.8). */
+	fit = false,
+): string {
+	if (fit) {
+		return fresh > 0
+			? `${homes} for sale that fit · ${fresh} new`
+			: `${homes} ${homes === 1 ? "home" : "homes"} for sale that ${homes === 1 ? "fits" : "fit"}`;
+	}
 	const sale = `${homes} ${homes === 1 ? "home" : "homes"} for sale in your budget`;
 	return fresh > 0 ? `${homes} for sale in your budget · ${fresh} new` : sale;
 }
