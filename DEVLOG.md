@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-18 03:35 UTC — phase1064: a count — the nearest school is not the listings' school for a third of communities
+
+**Owner**: 「距离近的学校一定是归属学区内吗？如果不是我们现在很有可能给了很多假的学校数据！」
+**Objective**: the question the entry below left open, measured: how often is the school a community's profile names (the nearest at each level, `nearestSchools` in `profile-build.ts`) the school its own listings name?
+**Method** (read only; a scratch script, not committed, its feed cache deleted after): every Residential listing sold in the last twelve months plus everything for sale (71,599 + 27,895), filed by subdivision and county as `fmls-stats` does, matched to Percho rows with `perchoMatcher` and kept only where the row's point is within 2.5 km of the listings' median. A level is judged when at least five listings name a school and four fifths of them name the same one; a split community is left out (1,008 levels). Names compared loosely — initials dropped, one name's words all inside the other's — so the count errs toward "same".
+**Result**:
+- every Percho community the feed can judge — 3,555: Elementary 1,122 of 3,247 differ (34.6%), Middle 1,144 of 3,363 (34.0%), High 1,274 of 3,468 (36.7%); **2,249 communities (63.3%) differ on at least one level**. Much the same in every county: Gwinnett 36.2%, Fulton 38.1%, DeKalb 38.8%, Cobb 32.9%, Forsyth 29.4%.
+- on show (a film) — 192 judged: Elementary 12 of 180 (6.7%), Middle 14 of 184 (7.6%), High 5 of 190 (2.6%); **22 communities (11.5%)** on at least one level. Better because a filmed community's research names its schools and `nearestSchools` takes the nearest of THOSE first (`schoolNames`).
+- on show and differing: auburn-glen, branches (all three), brookstone-i (all three), cascade-parc-phase-b, chastain-park, daniel-park, dupont-commons, glenwood-park, governors-towne-club (2), hamilton-mill (Puckett's Mill ES 112/116 and Osborne MS 113/116 against the page's Fort Daniel and Twin Rivers), highland-pointe-2, m-west-ii, reynoldstown (2), sable-chase, the-plantation-at-lenox (2), towne-mill, traditions, vinings-on-the-chattahoochee (2), westside-bend-at-proctor-creek, westside-station, windsor-oaks, and windward (its page already says "two serve it").
+- one plain fault inside the nearest rule: it picks schools that have no zone at all — charters and magnets (KIPP Soul Academy, Kittredge Magnet, Hapeville Charter, Atlanta Neighborhood Charter, John Lewis Invictus) — and schools across a county or district line (branches: three DeKalb schools for a Fulton community; brookstone-i and governors-towne-club: Cobb schools for Paulding).
+**What the page says today**: the sheet is titled "Schools nearby" and carries "Nearby schools at each level — not an attendance zone", so no sentence claims an assignment. But the school's name, its state rank, the card's schools grade and the compare row are all read as the community's schools, and they are built on it.
+**Limits**: the listings' school is what agents typed — evidence, not the district's word (Hedgerows had one slip in 31). Not measured: how far the grade moves when the school changes; the 19,000-odd communities with too few listings to judge.
+**Next steps** (proposed to the owner, nothing built): where a community's listings agree, name THEIR school at each level and rank on that; elsewhere keep the nearest, but never a charter or magnet and never one in another district; a split community says so. Then rebuild the profiles and re-read this count.
+
 ## 2026-12-18 03:20 UTC — phase1063.4: a correction — a profile's schools are the nearest, not the zone; the zone check is now the listings' own count
 
 **Owner**: 「实际划片学区你在哪找到确认的？」, and on Echo Park: 「不在预算范围的话就不要加 但是不影响…社区review和上线」.
