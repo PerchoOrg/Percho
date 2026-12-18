@@ -73,15 +73,24 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 									/>
 								) : null}
 							</View>
-							{m.verdict ? (
+							{/* A maybe comes from a buyer's own page (phase1063). */}
+							{(m.answer ?? m.verdict) ? (
 								<View
 									style={[
 										styles.mark,
-										m.verdict === "like" ? styles.like : styles.pass,
+										(m.answer ?? m.verdict) === "like"
+											? styles.like
+											: (m.answer ?? m.verdict) === "maybe"
+												? styles.maybe
+												: styles.pass,
 									]}
 								>
 									<Text style={styles.markTxt}>
-										{m.verdict === "like" ? "♥" : "✕"}
+										{(m.answer ?? m.verdict) === "like"
+											? "♥"
+											: (m.answer ?? m.verdict) === "maybe"
+												? "?"
+												: "✕"}
 									</Text>
 								</View>
 							) : null}
@@ -184,6 +193,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	like: { backgroundColor: redline.saved },
+	maybe: { backgroundColor: colors.accent },
 	pass: { backgroundColor: colors.ink2 },
 	markTxt: {
 		color: colors.onCard,

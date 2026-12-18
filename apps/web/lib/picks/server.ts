@@ -29,7 +29,7 @@ import { photoPublicUrl } from '@/lib/supabase/storage';
 import { pickBriefOf } from '@/lib/zod/buyer-brief';
 import type { PickEvent, PickFilters } from '@/lib/zod/community-picks';
 import type { FinderKind, PriceBand } from '@percho/shared/finder';
-import { letterNote, letterTitle } from '@percho/shared/picks';
+import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
 import { type PickExplore, shapeExplore } from './explore';
 import {
   type BuyerPick,
@@ -319,6 +319,8 @@ export type PickListItem = {
   communities: number;
   cities: number;
   liked: number;
+  /** Maybes, on a buyer's own page (phase1063). */
+  maybe: number;
   passed: number;
   notes: number;
   watched: number;
@@ -339,12 +341,23 @@ export type PickListItem = {
   marks: PickMark[];
 };
 
+/** A pass's reason in the page's words ("Too far"); null for none, or an answer that is not a pass. */
+const passWords = (r: Pick<ReactionRow, 'verdict' | 'pass_reason'> | undefined): string | null => {
+  const reason = r?.verdict === 'pass' ? PASS_REASONS.find((x) => x === r.pass_reason) : undefined;
+  return reason ? PASS_REASON_WORDS[reason] : null;
+};
+
 export type PickMark = {
   id: string;
   cover: string | null;
   verdict: 'like' | 'pass' | null;
   /** Watched its tour, opened a home there or answered it. */
   seen: boolean;
+  /**
+   * The answer in full (phase1063): a maybe too. `verdict` stays the heart or
+   * the pass alone — an app bundle from before reads anything else as a pass.
+   */
+  answer: PickVerdict | null;
 };
 
 export type PickReaction = {
@@ -352,6 +365,9 @@ export type PickReaction = {
   note: string | null;
   watchedAt: string | null;
   openedHomes: { id: string; address: string | null }[];
+  /** The answer in full, a maybe too, and why a place was passed (phase1063). */
+  answer: PickVerdict | null;
+  passReason: string | null;
 };
 
 export type PickDetail = PickListItem & {
@@ -474,6 +490,7 @@ function listItem(
       id,
       cover: covers.get(id) ?? null,
       verdict,
+      answer: verdictOf(r?.verdict),
       // Any answer counts as seen — a maybe too (phase1063), though it is not drawn as a mark.
       seen: Boolean(r && (r.verdict || r.note || r.watched_at || r.opened_homes.length > 0)),
     };
@@ -489,6 +506,7 @@ function listItem(
     communities: row.community_ids.length,
     cities: row.city_ids.length,
     liked: mine.filter((r) => r.verdict === 'like').length,
+    maybe: mine.filter((r) => r.verdict === 'maybe').length,
     passed: mine.filter((r) => r.verdict === 'pass').length,
     notes: mine.filter((r) => r.note).length,
     watched: mine.filter((r) => r.watched_at).length,
@@ -584,6 +602,8 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
         reaction: r
           ? {
               verdict: r.verdict === 'like' || r.verdict === 'pass' ? r.verdict : null,
+              answer: verdictOf(r.verdict),
+              passReason: passWords(r),
               note: r.note,
               watchedAt: r.watched_at,
               openedHomes: r.opened_homes.map((h) => ({

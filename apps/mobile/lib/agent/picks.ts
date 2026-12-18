@@ -232,6 +232,7 @@ function clientLine(p: PickListItem, now: number): string {
 	if (!p.openedAt) return `Sent ${ago(p.createdAt, now)} · not opened yet`;
 	const answered = [
 		p.liked > 0 ? `♥ ${p.liked}` : null,
+		(p.maybe ?? 0) > 0 ? `${p.maybe} maybe` : null,
 		p.passed > 0 ? `✕ ${p.passed}` : null,
 		p.notes > 0 ? `${p.notes} ${p.notes === 1 ? "note" : "notes"}` : null,
 	].filter(Boolean);

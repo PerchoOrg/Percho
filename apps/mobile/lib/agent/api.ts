@@ -510,6 +510,8 @@ export type PickListItem = {
 	/** Cities picked (phase916); absent from an older server. */
 	cities?: number;
 	liked: number;
+	/** Maybes, on a buyer's own page (phase1063); absent from an older server. */
+	maybe?: number;
 	passed: number;
 	notes: number;
 	watched: number;
@@ -530,11 +532,17 @@ export type PickMark = {
 	id: string;
 	cover: string | null;
 	verdict: "like" | "pass" | null;
+	/** The answer in full, a maybe too (phase1063); absent from an older server. */
+	answer?: "like" | "maybe" | "pass" | null;
 	seen: boolean;
 };
 
 export type PickReaction = {
 	verdict: "like" | "pass" | null;
+	/** The answer in full, a maybe too (phase1063); absent from an older server. */
+	answer?: "like" | "maybe" | "pass" | null;
+	/** Why a place was passed, in the page's words: "Too far". */
+	passReason?: string | null;
 	note: string | null;
 	watchedAt: string | null;
 	openedHomes: { id: string; address: string | null }[];

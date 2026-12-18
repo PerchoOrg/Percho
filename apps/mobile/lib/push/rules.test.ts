@@ -30,6 +30,17 @@ describe("notificationHref", () => {
 		});
 	});
 
+	it("opens the list itself when a client has sent their shortlist", () => {
+		expect(
+			notificationHref({
+				path: "/agent/picks/0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f",
+			}),
+		).toEqual({
+			pathname: "/agent/picks/[id]",
+			params: { id: "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f" },
+		});
+	});
+
 	it("opens nothing for anything else", () => {
 		for (const data of [
 			null,
