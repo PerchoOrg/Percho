@@ -1541,6 +1541,41 @@ export type Database = {
           },
         ]
       }
+      community_pick_events: {
+        Row: {
+          at: string
+          detail: Json | null
+          id: number
+          kind: string
+          pick_id: string
+          place_id: string | null
+        }
+        Insert: {
+          at?: string
+          detail?: Json | null
+          id?: never
+          kind: string
+          pick_id: string
+          place_id?: string | null
+        }
+        Update: {
+          at?: string
+          detail?: Json | null
+          id?: never
+          kind?: string
+          pick_id?: string
+          place_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_pick_events_pick_id_fkey"
+            columns: ["pick_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_pick_follows: {
         Row: {
           created_at: string
@@ -1612,6 +1647,7 @@ export type Database = {
         Row: {
           city_id: string
           note: string | null
+          pass_reason: string | null
           pick_id: string
           updated_at: string
           verdict: string | null
@@ -1620,6 +1656,7 @@ export type Database = {
         Insert: {
           city_id: string
           note?: string | null
+          pass_reason?: string | null
           pick_id: string
           updated_at?: string
           verdict?: string | null
@@ -1628,6 +1665,7 @@ export type Database = {
         Update: {
           city_id?: string
           note?: string | null
+          pass_reason?: string | null
           pick_id?: string
           updated_at?: string
           verdict?: string | null
@@ -1654,6 +1692,7 @@ export type Database = {
         Row: {
           community_id: string
           note: string | null
+          pass_reason: string | null
           opened_homes: string[]
           pick_id: string
           updated_at: string
@@ -1663,6 +1702,7 @@ export type Database = {
         Insert: {
           community_id: string
           note?: string | null
+          pass_reason?: string | null
           opened_homes?: string[]
           pick_id: string
           updated_at?: string
@@ -1672,6 +1712,7 @@ export type Database = {
         Update: {
           community_id?: string
           note?: string | null
+          pass_reason?: string | null
           opened_homes?: string[]
           pick_id?: string
           updated_at?: string
@@ -1699,6 +1740,9 @@ export type Database = {
         Row: {
           agent_id: string
           agent_told: string[]
+          answer_told_at: string | null
+          answered_at: string | null
+          brief: Json | null
           city_ids: string[]
           client_name: string
           closed_at: string | null
@@ -1724,6 +1768,9 @@ export type Database = {
         Insert: {
           agent_id: string
           agent_told?: string[]
+          answer_told_at?: string | null
+          answered_at?: string | null
+          brief?: Json | null
           city_ids?: string[]
           client_name: string
           closed_at?: string | null
@@ -1749,6 +1796,9 @@ export type Database = {
         Update: {
           agent_id?: string
           agent_told?: string[]
+          answer_told_at?: string | null
+          answered_at?: string | null
+          brief?: Json | null
           city_ids?: string[]
           client_name?: string
           closed_at?: string | null
