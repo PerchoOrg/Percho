@@ -28,15 +28,7 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-19 15:31 UTC — phase1063.22: the buyers' pages' films made again under the new photo rules — the first page's nine on /review, the other 29 running
-
-**Owner**: 「这里所有的community tour都是用新的照片拒绝规则之后的 更丰富的版本吗？包括nikhila看过的」 — no: of the forty communities on the five pages only Mayfair on Main was cut after phase1066.1 (and Old Town Suwanee is the version he reviewed by hand); the nine B1's buyer has been watching were cut 2026-12-08 … 12-18, and last night's seventeen were planned three hours before the rule. Checked film by film: the cut's time and how many of its shots carry `picture_rule` 2. Then: 「重做」.
-**B1's nine first** (harvest-park, village-grove, three-bridges, morningview, ruby-forest, rivermoore-park, wild-timber, edinburgh, creekside-landing): `rejudge-photos --out` — of 158 / 90 / 83 / 89 / 97 / 141 / 69 / 101 / 75 looked at, 92 / 41 / 39 / 45 / 53 / 78 / 41 / 58 / 42 would come back; `--apply` returned 91 / 8 / 8 / 19 / 8 / 16 / 16 / 7 / 7 to `pending` — the later ones mostly "stayed" because Harvest Park, first, had already returned the places they share. `tour:batch … --board` (research kept): nine boards on /review, 15–18 shots, six to eight inside the community on seven of them (Creekside Landing two); Rivermoore Park and Wild Timber took 34 and 40 more community photos from listings the old exact-name step had not found. Not passed by me. The films on show stay until a passed board's cut replaces them.
-**The other 29** (the four draft pages' communities less Mayfair): `--out` done — between 5 and 71 would come back each; `--apply` and their boards are running.
-**Listings step**: the feed is now asked only around the community (`subdivisionsFilter` takes its point, ±3 km) — sixty candidates of a name the metro has ten of were being spent on the other nine before the distance check.
-**For the reviewers**: 38 boards in all. A page is sent, or sent again, when its communities' new cuts are on show.
-
-## 2026-12-19 18:30 UTC — phase1066.9: the whole library looked at again — 2,049 rejected photos would come back; a sample for the owner first
+## 2026-12-19 16:00 UTC — phase1066.9: the whole library looked at again — 2,049 rejected photos would come back; a sample for the owner first
 
 **Owner**: 「做」 to job 5 as proposed — every photo once, whatever shares it; a sample page before anything is written.
 **`rejudge-photos.ts --all`**: reads the library (33,174 photos with a file). Rejected for their kind: 4,813 (not a person's, not a duplicate / wrong / outdated place); in use but tagged before the PICTURE rule with food, an interior, people or a dog in them: 4,046 — every 20th looked at (203). ~5,000 flash-lite calls, nothing written.
@@ -45,7 +37,15 @@ rotation, not on the way in.
 **Page**: `/demos/rejudged-all-v1` — 60 of the returning, 30 of those staying out, 20 of the in-use ones that would be taken out; toggles both ways. Seen on it: a playground photo with "#gardencityrealtor" written across it came back as usable — words on a photo are the enhance step's to take off, not the tagger's.
 **Apply, when he has marked it** (`--all --from … --apply`): the returning are tagged again and go to `pending`; the in-use ones are all tagged again and those the tagger now calls no picture go to `rejected` (`tagger-unusable`) unless a person approved them or an agent uploaded them; every city's automated rejection of a photo now usable is cleared. Live films do not change; tiles and the Photos wall do, at once.
 
-## 2026-12-19 16:10 UTC — phase1066.7–.8: a chain is not shown from a centre's photo; another business's front not played under a shop's name; city films take the place in use; Sandy Springs board v4
+## 2026-12-19 15:31 UTC — phase1063.22: the buyers' pages' films made again under the new photo rules — the first page's nine on /review, the other 29 running
+
+**Owner**: 「这里所有的community tour都是用新的照片拒绝规则之后的 更丰富的版本吗？包括nikhila看过的」 — no: of the forty communities on the five pages only Mayfair on Main was cut after phase1066.1 (and Old Town Suwanee is the version he reviewed by hand); the nine B1's buyer has been watching were cut 2026-12-08 … 12-18, and last night's seventeen were planned three hours before the rule. Checked film by film: the cut's time and how many of its shots carry `picture_rule` 2. Then: 「重做」.
+**B1's nine first** (harvest-park, village-grove, three-bridges, morningview, ruby-forest, rivermoore-park, wild-timber, edinburgh, creekside-landing): `rejudge-photos --out` — of 158 / 90 / 83 / 89 / 97 / 141 / 69 / 101 / 75 looked at, 92 / 41 / 39 / 45 / 53 / 78 / 41 / 58 / 42 would come back; `--apply` returned 91 / 8 / 8 / 19 / 8 / 16 / 16 / 7 / 7 to `pending` — the later ones mostly "stayed" because Harvest Park, first, had already returned the places they share. `tour:batch … --board` (research kept): nine boards on /review, 15–18 shots, six to eight inside the community on seven of them (Creekside Landing two); Rivermoore Park and Wild Timber took 34 and 40 more community photos from listings the old exact-name step had not found. Not passed by me. The films on show stay until a passed board's cut replaces them.
+**The other 29** (the four draft pages' communities less Mayfair): `--out` done — between 5 and 71 would come back each; `--apply` and their boards are running.
+**Listings step**: the feed is now asked only around the community (`subdivisionsFilter` takes its point, ±3 km) — sixty candidates of a name the metro has ten of were being spent on the other nine before the distance check.
+**For the reviewers**: 38 boards in all. A page is sent, or sent again, when its communities' new cuts are on show.
+
+## 2026-12-19 15:14 UTC — phase1066.7–.8: a chain is not shown from a centre's photo; another business's front not played under a shop's name; city films take the place in use; Sandy Springs board v4
 
 **Owner**: 「开始做1234 然后给我看最终的规则 然后做5 你想怎么做5」.
 **1 — a chain shown from a shopping centre's photo** (`showsAChain`, `lib/poi/chains.ts`; dropped in `computeFinalShots`, tests). `withoutChains` reads a place's name; a centre is no chain, and its Google photos are of the Target or Publix in it (Parkview Estates, Avignon). Read from the description's SUBJECT only — the words before "at / with / featuring …" — and a brand written lower case is a word ("subway tiles", "home goods"). 128 photos in the live library; Ponce City Market "with a CVS at the base" and the Big Chicken "at a KFC" stay. An approval does not keep one.
