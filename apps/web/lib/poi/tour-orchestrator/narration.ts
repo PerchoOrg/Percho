@@ -273,6 +273,13 @@ export interface NarrationContext {
    * buyer可以听到」).
    */
   unseenSchools?: Array<{ name: string; miles: number }>;
+  /**
+   * The chains near the community (phase1065): a film shows only the places
+   * that are particular to it, and the everyday chains are said in passing
+   * (owner 2026-12-18: 「可以一句带过周边的连锁便民服务 但是镜头里展示的要
+   * unique」). Brand names, nearest store's distance.
+   */
+  unseenChains?: Array<{ name: string; miles: number }>;
   sections: NarrationSection[];
 }
 
@@ -311,7 +318,7 @@ export function buildNarrationPrompt(ctx: NarrationContext): string {
 
   return `Write the spoken narration for a ${ctx.sections.at(-1)?.endS.toFixed(0)}-second video tour of ${ctx.communityName}${where ? `, ${where}` : ''}.
 
-${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
+${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.unseenChains?.length ? `CHAINS NEARBY, NOT IN THE FILM: ${ctx.unseenChains.map((c) => `${c.name} (${c.miles.toFixed(1)} mi)`).join('; ')}. The film shows only what is particular to this place, so no shot shows these. Say them ONCE, in passing: a clause inside one line — the line over the shops or restaurants if there is one, otherwise the last line about the surroundings — that the everyday errands are close by. Brand names only, no distance for each, never a line of their own, never a second mention. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
 The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 

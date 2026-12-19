@@ -135,6 +135,30 @@ export function oneStorePerChain({
 }
 
 /**
+ * A chain is said, not shown (phase1065). PURE.
+ *
+ * Owner 2026-12-18: 「讲周边的时候多播放一些特色镜头 少放一点连锁 比如publix 还是
+ * 可以一句带过周边的连锁便民服务 但是镜头里展示的要unique」. One store of a chain
+ * (`oneStorePerChain`, now only `trim-film-shops.ts`'s) still put a Publix
+ * front in 70 of 184 films. A known chain (`chainOf`) is not among the places
+ * a film is cut from: its slot goes to the next place that is only here
+ * (`surroundingCut`), and the narration names the nearest chains in a clause
+ * (`chainsToSay`). Keeps the input's order.
+ */
+export function withoutChains({
+  surrounding,
+  nameOf,
+}: {
+  surrounding: string[];
+  nameOf: (id: string) => string | null;
+}): string[] {
+  return surrounding.filter((id) => {
+    const name = nameOf(id);
+    return !(name && chainOf(name));
+  });
+}
+
+/**
  * Places a buyer passes on errands rather than visits for the place itself:
  * shops, restaurants, gyms, a cinema. `other` is in: the research files
  * restaurants there (Avensong's Eclipse di Luna and Rumi's Kitchen).

@@ -123,6 +123,11 @@ RULES
 - Skip what looks identical in every US suburb, or has nothing to look at:
   urgent care, dentists, chain pharmacies, self-storage, insurance offices,
   recycling and waste sites, car washes, bank branches.
+- No chain in "pois" — Publix, Kroger, Target, Starbucks, Chick-fil-A, Planet
+  Fitness and their like look the same in every suburb, and the film shows
+  only what is particular to this place: the local market, the brewery, the
+  square, the trail, the restaurant people drive in for. The chains residents
+  use belong under AROUND below.
 - Skip the community's own gate, pool, clubhouse and courts — those come from
   the community's website through a separate path.
 - Names are resolved against Google Places, so spell each one exactly as Google

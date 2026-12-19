@@ -11,6 +11,7 @@ import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import { keepCityShots } from '../../review/keep-city';
 import { keepShots } from '../../review/keep-shots';
+import { chainsToSay } from '../chains';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
@@ -19,14 +20,15 @@ import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
 import {
   COMMERCIAL_BUCKETS,
+  NEAR_TIER_M,
   SURROUNDING_POI_BUDGET,
   commercialAllowance,
   fillSurroundings,
-  oneStorePerChain,
   preferNearPois,
   surroundingCut,
   surroundingShotBudget,
   trimSurroundingShots,
+  withoutChains,
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
@@ -205,7 +207,7 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   }
   // Near places first, on every plan — see `preferNearPois`.
   const distanceByPoiId = new Map(links.map((l) => [l.poi_id, l.distance_m]));
-  // One store of a chain — see `oneStorePerChain`.
+  // A chain is said, not shown — see `withoutChains`.
   const nameByPoiId = new Map<string, string>();
   const outsideIds = resolvedPoiIds.filter((id) => bucketByPoiId.get(id) !== 'amenities');
   for (let i = 0; i < outsideIds.length; i += 100) {
@@ -216,10 +218,9 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     for (const row of named ?? []) nameByPoiId.set(row.id, row.display_name);
   }
   const surrounding = preferNearPois({
-    surrounding: oneStorePerChain({
+    surrounding: withoutChains({
       surrounding: outsideIds,
       nameOf: (id) => nameByPoiId.get(id) ?? null,
-      distanceOf: (id) => distanceByPoiId.get(id) ?? null,
     }),
     bucketOf: (id) => bucketByPoiId.get(id) ?? 'other',
     distanceOf: (id) => distanceByPoiId.get(id) ?? null,
@@ -850,6 +851,30 @@ async function writeNarration(
     }
   }
 
+  // The chains nearby are said in a clause, never shown (phase1065,
+  // `withoutChains`).
+  let unseenChains: Array<{ name: string; miles: number }> = [];
+  if (run.scope.kind !== 'city') {
+    const { data: near } = (await sb
+      .from('community_pois')
+      .select('distance_m, poi:pois(display_name)')
+      .eq('community_id', run.entity_id)
+      .neq('status', 'rejected')
+      .neq('intent_bucket', 'amenities')
+      .lte('distance_m', NEAR_TIER_M)) as {
+      data: Array<{
+        distance_m: number | null;
+        poi: { display_name: string | null } | null;
+      }> | null;
+    };
+    unseenChains = chainsToSay(
+      (near ?? []).flatMap((l) =>
+        l.poi?.display_name ? [{ name: l.poi.display_name, distance_m: l.distance_m }] : [],
+      ),
+      NEAR_TIER_M,
+    );
+  }
+
   const fresh = await runNarration(
     shots as Array<{
       bucket?: string | null;
@@ -868,6 +893,7 @@ async function writeNarration(
       seed: run.entity_id,
       voiceOverride: community?.narration_voice ?? null,
       ...(unseenSchools.length ? { unseenSchools } : {}),
+      ...(unseenChains.length ? { unseenChains } : {}),
       facts,
     },
   );

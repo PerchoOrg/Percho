@@ -28,6 +28,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 04:55 UTC — phase1065: a chain is said, not shown — a community's film shows the places that are only there
+
+**Owner**: 「我希望看到社区tour讲周边的时候多播放一些特色镜头 少放一点连锁 比如publix 还是可以一句带过周边的连锁便民服务 但是镜头里展示的要unique 改规则 然后可以从need photos里的tour开始整改」.
+**Found**: since phase762 a film held one store of each chain, and that was still a Publix front in 70 of 184 planned films (110 with some chain, 138 chain shots — 7% of the surroundings' shots, but the same seven storefronts in every film). The places to take their slots exist: each of the 18 Need photos communities has 23–64 linked places with a photo that its plan did not use, most of them not chains.
+**Actions**:
+- `lib/poi/tour-steps/photos.ts` `withoutChains`, used by the plan in place of `oneStorePerChain` (`plan.ts`): a known chain is not among the places a community's film is cut from. Its slot goes on like any freed slot (`surroundingCut`, `fillSurroundings`) — no new budget, no cap to tune. `oneStorePerChain` stays for `trim-film-shops.ts`.
+- `lib/poi/chains.ts`: `chainBrand` (the brand as written — "Publix", "Ace Hardware" out of "Morgan's Ace Hardware") and `chainsToSay` (nearest store of each chain within the daily orbit, `NEAR_TIER_M`; a grocer first, then the nearest two others). `CHAIN_NAMES` is longer by the chains the plans held and the national fast-food and casual names: Ingles, The Fresh Market, HomeGoods, Barnes & Noble, Ace Hardware (anywhere in the name), The UPS Store, the post office, Snap / Crunch / Anytime Fitness, Golden Krust, Mellow Mushroom, Five Guys and so on. The page after the film reads the same list, so these also move behind the local places there (phase721's order).
+- Narration (`tour-orchestrator/narration.ts`, `writeNarration`): `unseenChains` — "CHAINS NEARBY, NOT IN THE FILM: Publix (0.9 mi); …" — said once, as a clause inside the line over the shops or the last line about the surroundings, brands only, never a line of their own.
+- Research prompt (`lib/ai/community-tour-prompt.ts`): no chain in `pois`; the chains residents use go under AROUND. Takes effect when a community is researched anew.
+- Tests: `chains.test.ts` (the new names, what must stay local — H Mart, a brewery, a farmers market; `chainBrand`, `chainsToSay`), `commercial-cap.test.ts` (`withoutChains` on Bedford Estates' board), `narration.test.ts` (the prompt's block).
+**Decisions**:
+- No chain shot at all, rather than "fewer" with a fallback: the pool behind each film is deep enough that a freed slot is filled (below), and a rule with a number in it would be tuned for ever. If a community turns up with nothing but chains around it, that is the case to bring back to the owner.
+- H Mart and the other Asian grocers are NOT on the list: for the buyers they are named for, one being near is a fact about the place, not a storefront every suburb has. Regional names (Taco Mac, Onelife) stay off too. A shopping centre is not a chain by its name, though some are only a Publix and a car park — left alone.
+- Community films only: a city's film is its script's (`planCityFilm`), untouched.
+- A send-back keeps the shots a reviewer did not mark (`keepShots`), so a chain shot on a board already open stays until it is marked or the film is planned afresh.
+**Checks**: typecheck 0; web 2436 / mobile 1434 tests; unreachable ok; the touched files lint clean. `pnpm lint` is red on main without this change (11 errors in web, 2 in mobile, none in these files — `PhotoTable.tsx`, `AdminTable.tsx`, `around.test.ts`, mobile's `dist/` among them), so `pnpm check` stops there.
+**Next steps**: the Need photos boards planned again (phase1065.1). 112 of the 155 boards on show carry a chain shot (161 shots) — planning those again means new renders and a review each; the owner's call on when and how many.
+
 ## 2026-12-19 04:48 UTC — phase1063.18: Old Town Suwanee's rejected photos on one page for the owner
 
 **Owner**, asked what else the place has: 「我看看你拒绝掉的有没有能用的」.

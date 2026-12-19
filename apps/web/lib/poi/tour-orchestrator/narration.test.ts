@@ -309,3 +309,26 @@ describe('buildNarrationPrompt — schools with no picture (phase837)', () => {
     expect(buildNarrationPrompt(base)).not.toContain('SCHOOLS WITH NO PICTURE');
   });
 });
+
+describe('buildNarrationPrompt — chains said, not shown (phase1065)', () => {
+  const base = {
+    communityName: 'Bedford Estates',
+    city: 'Atlanta',
+    state: 'GA',
+    sections: buildSections([clip('amenities', 'Entrance', 20)]),
+  };
+  it('asks for the nearby chains once, in passing', () => {
+    const prompt = buildNarrationPrompt({
+      ...base,
+      unseenChains: [
+        { name: 'Publix', miles: 1.9 },
+        { name: 'Starbucks', miles: 0.8 },
+      ],
+    });
+    expect(prompt).toContain('CHAINS NEARBY, NOT IN THE FILM: Publix (1.9 mi); Starbucks (0.8 mi)');
+    expect(prompt).toContain('never a line of their own');
+  });
+  it('says nothing about chains when none is near', () => {
+    expect(buildNarrationPrompt(base)).not.toContain('CHAINS NEARBY');
+  });
+});

@@ -8,6 +8,7 @@ import {
   surroundingCut,
   surroundingShotBudget,
   trimSurroundingShots,
+  withoutChains,
 } from './photos';
 
 /** Avensong's surrounding places on 2026-12-04, with their distance in miles. */
@@ -184,6 +185,32 @@ describe('oneStorePerChain', () => {
       'shakerag',
       'park',
     ]);
+  });
+});
+
+describe('withoutChains', () => {
+  // Bedford Estates' board on 2026-12-18: four chain fronts among 14 shots.
+  const PLACES: Record<string, string> = {
+    marketplace: 'Camp Creek Marketplace',
+    publix: 'Publix Super Market at Sandtown Crossing',
+    pub: 'Sandtown Pub',
+    starbucks: 'Starbucks Coffee Company',
+    amphitheater: 'Wolf Creek Amphitheater',
+    chickfila: 'Chick-fil-A',
+    gym: 'Planet Fitness',
+  };
+  const nameOf = (id: string) => PLACES[id] ?? null;
+
+  it('leaves every chain out and the places that are only here in, in order', () => {
+    expect(withoutChains({ surrounding: Object.keys(PLACES), nameOf })).toEqual([
+      'marketplace',
+      'pub',
+      'amphitheater',
+    ]);
+  });
+
+  it('keeps a place whose name is not known', () => {
+    expect(withoutChains({ surrounding: ['pub', 'unnamed'], nameOf })).toEqual(['pub', 'unnamed']);
   });
 });
 
