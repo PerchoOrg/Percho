@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 20:18 UTC — phase1067.2: the phone credits each Google photo on the frame, lower right
+
+**Owner**, on his phone (the card: the credit under the progress dashes; full screen: "Google Photo: Swa", cut by the side crop): burned in cannot sit in the corner of both, so 「好」 to the phone drawing it.
+**Mayfair on Main** put back on its own cut (`b51b2e4e…`); the two credited samples (`fc3b87d7…`, `7bf8cc02…`) are unreferenced pipeline uploads the orphan cleanup takes.
+**How** (tests on the timing):
+- The film carries its authors: `tour-steps/assemble.ts` writes `credit` (Google's first `authorAttributions[].displayName`, Google photos only — `creditOf`) on every clip of `ordered_clips`. `scripts/admin/backfill-photo-credits.ts --apply` wrote it onto every ready cut: 711 community films (11,054 clips), 166 city films (2,579); re-run reports 0 left. Nothing else in the rows changed.
+- `lib/feed/photo-credits.ts` `photoCredits`: one stretch per credited clip, from mid-crossfade in to mid-crossfade out, as fractions of the film — the subtitles' shape (`FilmSubtitle`). Sent as `frameCredits` by the feed (community and city cards), the community page and the city page (`@percho/shared` `CityDetailDTO`). The page's old `photoCredits` (the list at its foot) is unchanged.
+- App: `components/FrameCredit.tsx` — "Google Photo: <author>", 9 pt, white with a soft shadow, one line. On the card (`CommunityFace`) under the progress bar (12 pt up), its right end on the bar's (24 pt in — the rounded corner would cut it closer); read off `progress` like the subtitles. In the full-screen player and on the page hero (`TourHero`) under the jump strip, 14 pt in, clear of the home indicator. Shown always, not tied to the subtitles setting.
+- Old apps ignore the new field; the store app shows nothing until an OTA.
+**Live check**: the community endpoint returns Mayfair's 9 credits. Metro restarted on the reference worktree (`--clear`, `EXPO_PUBLIC_TEST_HOMES=1`, port 443) with the ngrok v3 tunnel; it bundles `FrameCredit`.
+**Checks**: typecheck 0; web 2,479 and mobile 1,434 tests; unreachable ok; touched files lint clean.
+**Next**: his look in the dev client; an OTA to the store app only on his word.
+
 ## 2026-12-19 19:23 UTC — phase1067.1: the credit was cut off by the card — moved under the progress bar, inside the crop
 
 **Owner**: 「视频里看不见这个tag」. The Stream file had it (frame at 19 s). The card plays the film `cover`: Mayfair's cut is 1080×1576, wider than the card (~0.55), so ~9.6% of each side is off screen and a credit 1.2% from the edge was gone; it was also ~15 pt tall on the card, not ~9. And the first four shots are the community's own photos, uncredited, so nothing shows before 0:15.
