@@ -7,6 +7,7 @@
  * admin page, which shows each highlight against the photos it has.
  */
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
+import { judgedAsPicture } from '@/lib/poi/picture-rule';
 import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import {
@@ -330,7 +331,12 @@ export async function readCityPhotoPool(
             ? 'the tagger found it unusable'
             : isEditorialReject(tags)
               ? 'food, an interior or a close-up — not a place'
-              : (showsPeople(r.curator_tags, tags) || describesPeople(tags.description)) &&
+              : // A photo the tagger judged as a picture has had its people
+                // judged too — a picture OF a person is unusable there; the
+                // place in use is not (phase1066, owner 2026-12-19: the same
+                // rule for city films, 「要」).
+                !judgedAsPicture(tags) &&
+                  (showsPeople(r.curator_tags, tags) || describesPeople(tags.description)) &&
                   !streetWithPassersBy(tags.description, r.curator_tags)
                 ? 'people in the picture'
                 : describesNoPlace(tags.description)

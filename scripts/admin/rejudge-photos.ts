@@ -1,5 +1,6 @@
 /**
- * A community's rejected photos, judged again as pictures (phase1066).
+ * A community's or a city's rejected photos, judged again as pictures
+ * (phase1066).
  *
  * Owner 2026-12-19: the photos the old rules refused by kind — every plate,
  * every room of a business, every face — are to be judged again (「要」), one
@@ -17,6 +18,12 @@
  *       looks, writes nothing to the database; the verdicts go to the file
  *   pnpm tsx ../../scripts/admin/rejudge-photos.ts --community <slug> --from /tmp/x.json --apply
  *       tags the photos the file brought back and returns them to `pending`
+ *   … --city <slug> --out /tmp/x.json   |   --city <slug> --from /tmp/x.json --apply
+ *       a city: the photos its pool leaves out for the tagger, food or an
+ *       interior, or people — and its own automated rejections (a city's
+ *       verdicts live on `city_poi_photos`; the shared status binds it only for
+ *       a legal reason). Apply tags them again and clears only those automated
+ *       city rejections; a person's stands.
  *
  * A photo back in `pending` is a candidate for every film and page that shares
  * its place. No film on show changes until it is planned and rendered again.
@@ -27,9 +34,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
+import { readCityPhotoPool } from '../../apps/web/lib/cities/photo-pool.js';
+import { readCityVerdictRows } from '../../apps/web/lib/cities/photo-verdict-store.js';
 import { PICTURE_RULE } from '../../apps/web/lib/poi/picture-rule.js';
 import { initialVerdict } from '../../apps/web/lib/poi/tour-steps/shots.js';
 import { callVision, tagPoiPhoto, userPromptForPoi } from '../../apps/web/lib/poi/vision-tagger.js';
+import type { Database } from '../../apps/web/lib/supabase/database.types.js';
 import { extractJsonObject } from '../../apps/web/lib/utils/extract-json.js';
 
 const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
@@ -48,12 +58,13 @@ if (!url || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_R
 const arg = (name: string) =>
   process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined;
 const SLUG = arg('--community');
+const CITY = arg('--city');
 const OUT = arg('--out');
 const FROM = arg('--from');
 const APPLY = process.argv.includes('--apply');
-if (!SLUG || (APPLY ? !FROM : !OUT)) {
+if (!(SLUG || CITY) || (APPLY ? !FROM : !OUT)) {
   throw new Error(
-    'usage: --community <slug> --out <file> | --community <slug> --from <file> --apply',
+    'usage: --community|--city <slug> --out <file> | --community|--city <slug> --from <file> --apply',
   );
 }
 
@@ -78,8 +89,157 @@ export interface Rejudged {
   score: number | null;
 }
 
+const connect = () =>
+  createClient<Database>(url as string, key as string, { auth: { persistSession: false } });
+type Db = ReturnType<typeof connect>;
+type Judgeable = Record<string, unknown> & { id: string; poi_id: string };
+
+/** One photo looked at again under the PICTURE rule; nothing is written. */
+async function lookAgain(
+  sb: Db,
+  p: Judgeable,
+  place: { name: string; type: string | null; distance_m: number | null },
+): Promise<Rejudged | null> {
+  const { data: blob } = await sb.storage.from('listing-photos').download(String(p.storage_path));
+  if (!blob) return null;
+  try {
+    const raw = await callVision({
+      imageBase64: Buffer.from(await blob.arrayBuffer()).toString('base64'),
+      mediaType: 'image/jpeg',
+      userPrompt: userPromptForPoi({
+        name: place.name || 'unknown',
+        primary_type: place.type,
+        intent_bucket: null,
+      }),
+    });
+    const j = JSON.parse(extractJsonObject(raw) ?? '{}') as Record<string, unknown>;
+    const v = initialVerdict(
+      {
+        ...(p as Parameters<typeof initialVerdict>[0]),
+        ai_tags: { ...j, usable: j.usable !== false, picture_rule: PICTURE_RULE },
+      },
+      { life: true },
+    );
+    return {
+      id: p.id,
+      poi_id: p.poi_id,
+      poi_name: place.name,
+      distance_m: place.distance_m,
+      path: String(p.enhanced_path ?? p.storage_path),
+      was: String(p.rejection_reason ?? ''),
+      back: v.ok,
+      why: v.ok ? null : v.reason === 'tagger-unusable' ? String(j.reason ?? v.reason) : v.reason,
+      description: String(j.description ?? ''),
+      score: typeof j.score === 'number' ? j.score : null,
+    };
+  } catch (err) {
+    console.warn(`[rejudge] ${p.id}: ${err instanceof Error ? err.message : err}`);
+    return null;
+  }
+}
+
+/** Why a city's pool leaves a photo out that the PICTURE rule may judge again. */
+const CITY_OUT_FOR_KIND = new Set([
+  'the tagger found it unusable',
+  'food, an interior or a close-up — not a place',
+  'people in the picture',
+]);
+
+async function cityMode(sb: Db) {
+  const { data: city } = await sb
+    .from('cities')
+    .select('id, name')
+    .eq('slug', CITY as string)
+    .single();
+  if (!city) throw new Error(`no city ${CITY}`);
+  const c = city as { id: string; name: string };
+
+  if (APPLY) {
+    const rows = (JSON.parse(readFileSync(FROM as string, 'utf8')) as Rejudged[]).filter(
+      (r) => r.back,
+    );
+    let tagged = 0;
+    for (let i = 0; i < rows.length; i += 8) {
+      await Promise.all(
+        rows.slice(i, i + 8).map(async (r) => {
+          if ((await tagPoiPhoto(r.id, { again: true })).ok) tagged += 1;
+        }),
+      );
+    }
+    // The city's own automated rejections of them, cleared; a person's stands.
+    const { data: cleared, error } = await sb
+      .from('city_poi_photos')
+      .update({ status: 'pending', rejection_reason: null })
+      .eq('city_id', c.id)
+      .in(
+        'poi_photo_id',
+        rows.map((r) => r.id),
+      )
+      .eq('status', 'rejected')
+      .is('reviewed_by', null)
+      .select('poi_photo_id');
+    if (error) throw error;
+    console.log(
+      `${c.name}: ${tagged} of ${rows.length} tagged again, ${(cleared ?? []).length} city rejections cleared`,
+    );
+    return;
+  }
+
+  const pool = await readCityPhotoPool(sb as never, c.id, c.name);
+  const verdicts = await readCityVerdictRows(sb as never, c.id);
+  const candidates = pool.filter((p) => {
+    if (p.usable) return false;
+    const v = verdicts.get(p.id);
+    if (v?.status === 'rejected') {
+      return (
+        !v.reviewed_by &&
+        ABOUT_THE_PICTURE.test(v.rejection_reason ?? '') &&
+        !NOT_ABOUT_THE_PICTURE.test(v.rejection_reason ?? '')
+      );
+    }
+    return CITY_OUT_FOR_KIND.has(p.why ?? '');
+  });
+  const rows: Judgeable[] = [];
+  for (let i = 0; i < candidates.length; i += 100) {
+    const { data, error } = await sb
+      .from('poi_photos')
+      .select(
+        'id, poi_id, source, ai_tags, width_px, height_px, enhanced_status, enhanced_meta, enhanced_path, storage_path, attribution',
+      )
+      .in(
+        'id',
+        candidates.slice(i, i + 100).map((p) => p.id),
+      )
+      .not('storage_path', 'is', null);
+    if (error) throw error;
+    rows.push(...((data ?? []) as Judgeable[]));
+  }
+  const byId = new Map(candidates.map((p) => [p.id, p]));
+  console.log(`${c.name}: ${pool.length} photos, ${rows.length} to look at again`);
+  const out: Rejudged[] = [];
+  for (let i = 0; i < rows.length; i += 8) {
+    const looked = await Promise.all(
+      rows.slice(i, i + 8).map((r) => {
+        const p = byId.get(r.id);
+        const was = verdicts.get(r.id)?.rejection_reason ?? p?.why ?? '';
+        return lookAgain(
+          sb,
+          { ...r, rejection_reason: was },
+          { name: p?.place ?? '', type: p?.placeType ?? null, distance_m: null },
+        );
+      }),
+    );
+    for (const r of looked) if (r) out.push(r);
+  }
+  writeFileSync(OUT as string, JSON.stringify(out));
+  console.log(
+    `looked at ${out.length}: ${out.filter((r) => r.back).length} would come back, ${out.filter((r) => !r.back).length} stay out → ${OUT}`,
+  );
+}
+
 async function main() {
-  const sb = createClient(url as string, key as string, { auth: { persistSession: false } });
+  const sb = connect();
+  if (CITY) return cityMode(sb);
   const { data: community } = await sb
     .from('communities')
     .select('id, name')
@@ -171,44 +331,13 @@ async function main() {
   );
 
   const out: Rejudged[] = [];
-  const look = async (p: (typeof again)[number]): Promise<Rejudged | null> => {
+  const look = (p: (typeof again)[number]) => {
     const poi = pois.get(p.poi_id);
-    const { data: blob } = await sb.storage.from('listing-photos').download(String(p.storage_path));
-    if (!blob) return null;
-    try {
-      const raw = await callVision({
-        imageBase64: Buffer.from(await blob.arrayBuffer()).toString('base64'),
-        mediaType: 'image/jpeg',
-        userPrompt: userPromptForPoi({
-          name: poi?.poi?.display_name ?? 'unknown',
-          primary_type: poi?.poi?.primary_type ?? null,
-          intent_bucket: null,
-        }),
-      });
-      const j = JSON.parse(extractJsonObject(raw) ?? '{}') as Record<string, unknown>;
-      const v = initialVerdict(
-        {
-          ...(p as Parameters<typeof initialVerdict>[0]),
-          ai_tags: { ...j, usable: j.usable !== false, picture_rule: PICTURE_RULE },
-        },
-        { life: true },
-      );
-      return {
-        id: p.id,
-        poi_id: p.poi_id,
-        poi_name: poi?.poi?.display_name ?? '',
-        distance_m: poi?.distance_m ?? null,
-        path: String(p.enhanced_path ?? p.storage_path),
-        was: String(p.rejection_reason ?? ''),
-        back: v.ok,
-        why: v.ok ? null : v.reason === 'tagger-unusable' ? String(j.reason ?? v.reason) : v.reason,
-        description: String(j.description ?? ''),
-        score: typeof j.score === 'number' ? j.score : null,
-      };
-    } catch (err) {
-      console.warn(`[rejudge] ${p.id}: ${err instanceof Error ? err.message : err}`);
-      return null;
-    }
+    return lookAgain(sb, p, {
+      name: poi?.poi?.display_name ?? '',
+      type: poi?.poi?.primary_type ?? null,
+      distance_m: poi?.distance_m ?? null,
+    });
   };
   for (let i = 0; i < again.length; i += 8) {
     for (const r of await Promise.all(again.slice(i, i + 8).map(look))) if (r) out.push(r);

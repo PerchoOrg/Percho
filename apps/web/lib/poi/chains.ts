@@ -8,6 +8,43 @@
 export const CHAIN_NAMES =
   /^(chick-fil-a|mcdonald'?s|starbucks|dunkin'?|chipotle|panera|subway|wendy'?s|taco bell|burger king|zaxby'?s|waffle house|cracker barrel|olive garden|cheesecake factory|cooper'?s hawk|main event|dave & buster'?s|publix|kroger|aldi|lidl|costco|sam'?s club|walmart|target|whole foods|trader joe'?s|sprouts|(the )?home depot|lowe'?s|macy'?s|dillard'?s|nordstrom|marshalls|tj maxx|t\.j\. maxx|ross|kohl'?s|dollar tree|dollar general|best buy|planet fitness|la fitness|life time|lifetime|orangetheory|amc\b|regal\b|cvs|walgreens|ingles|(the )?fresh market|food lion|home ?goods|barnes & noble|bass pro|belk\b|tractor supply|academy sports|petsmart|petco\b|hobby lobby|five below|(the )?ups store|fedex|united states postal service|snap fitness|crunch fitness|anytime fitness|workout anytime|burn boot camp|stretchlab|movie tavern|ncg cinemas?|dd'?s discounts|five guys|dairy queen|cava\b|mellow mushroom|golden krust|huey magoo'?s|playa bowls|eggs up grill|firebirds|pappadeaux|fogo de ch[aã]o|bb\.q chicken|popeyes|kfc\b|arby'?s|sonic drive-in|culver'?s|jersey mike'?s|jimmy john'?s|firehouse subs|wingstop|domino'?s|pizza hut|papa john'?s|little caesars|panda express|ihop\b|applebee'?s|chili'?s\b|longhorn steakhouse|outback steakhouse|texas roadhouse|red lobster|krispy kreme|shake shack|whataburger|cook out\b|raising cane'?s|moe'?s southwest|tropical smoothie|smoothie king|crumbl)|\bace hardware\b/i;
 
+/** `CHAIN_NAMES` anywhere in a text, as a whole word. */
+const CHAIN_IN_TEXT = (() => {
+  const m = /^\^\((.*)\)\|(.*)$/s.exec(CHAIN_NAMES.source);
+  if (!m) throw new Error('CHAIN_NAMES changed shape');
+  return new RegExp(`\\b(?:${m[1]})(?![\\w-])|${m[2]}`, 'gi');
+})();
+/** Where a description's subject ends: what follows says where it is or what is near. */
+const SUBJECT_END =
+  /\s(?:at|in|inside|within|with|featuring|showing|near|beside|behind|next to|located|under|during|surrounded|overlooking|along|on|from|for)\s|,/i;
+
+/**
+ * The chain a photo shows as its subject, when its place is not that chain
+ * (phase1066). PURE.
+ *
+ * `withoutChains` keeps a chain out of a film by its place's NAME; a shopping
+ * centre is no chain, and its Google photos are of the Target or the Publix in
+ * it — Parkview Estates' board played "Storefront entrance of a Target store"
+ * as Camp Creek Marketplace, Avignon's "Storefront of a Publix" as Cumming 400
+ * Shopping Center. A chain is said, not shown (owner, phase1065). Read from
+ * the description's subject only — the words before "at", "with",
+ * "featuring" … — so Ponce City Market "with a CVS pharmacy at the base"
+ * stays, and the Big Chicken "landmark sign at a KFC restaurant" too. A brand
+ * written lower case is a word, not the brand ("subway tiles", "home goods").
+ */
+export function showsAChain(description: string | undefined, placeName = ''): string | null {
+  const subject = (description ?? '').replace(/’/g, "'").split(SUBJECT_END)[0] ?? '';
+  for (const m of subject.matchAll(CHAIN_IN_TEXT)) {
+    const brand = m[0];
+    if (!/^[A-Z0-9]/.test(brand)) continue;
+    const after = subject.slice((m.index ?? 0) + brand.length);
+    if (/^\s+(station|tiles?)\b/i.test(after)) continue;
+    if (placeName.replace(/’/g, "'").toLowerCase().includes(brand.toLowerCase())) continue;
+    return brand;
+  }
+  return null;
+}
+
 /**
  * The chains worth saying, by the errand each is for, the weekly shop first.
  * A chain of no kind here — a restaurant, a cinema, a department store, the

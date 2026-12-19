@@ -6,6 +6,7 @@
  */
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
+import { showsAChain } from '@/lib/poi/chains';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
@@ -674,6 +675,59 @@ export function playgroundAsDogPark(description: string | undefined, placeName: 
 export const NOT_THE_DOG_PARK_DROP_REASON = 'a playground — not the dog park its label says';
 
 /** Why a photo of a place AROUND the community does not show it, or null. PURE. */
+/**
+ * A place that is one business — a restaurant, a café, a shop, a gym. Not a
+ * centre, a district or a park, whose photos rightly show the businesses in
+ * them (Arden on Lanier's Tin Cup Grill, Avalon's Regal).
+ */
+const ONE_BUSINESS =
+  /(restaurant|cafe|coffee_shop|bakery|^bar$|bar_and_grill|^pub$|brewery|winery|ice_cream_shop|dessert_shop|sandwich_shop|pizza|meal_takeaway|^store$|_store$|gym|fitness_center|yoga_studio|^spa$|beauty_salon|deli|tea_house|juice_shop|donut_shop|bagel_shop|confectionery|steak_house|bistro|diner)/;
+const BUSINESS_SUBJECT =
+  /^(?:an? |the )?(?:[\w-]+ ){0,3}?(?:storefront|exterior|facade|façade|front|entrance|signage|interior)s?(?: (?:view|facade|exterior|entrance|area))? of ((?:[A-Z0-9][\w'’&.-]*\s?){1,5})/;
+const NAME_WORD_FILLER = new Set(
+  'the a an of at and inc llc co restaurant cafe café coffee bar grill kitchen store shop market center centre house company studio fitness gym'.split(
+    ' ',
+  ),
+);
+const nameWords = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/['’]s\b/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !NAME_WORD_FILLER.has(w));
+export const ANOTHER_BUSINESS_DROP_REASON =
+  "another business's front or inside, under this place's name";
+export const CHAIN_SHOWN_DROP_REASON = 'a chain store shown — a chain is said, not shown';
+
+/**
+ * A one-business place's photo whose subject is ANOTHER business by name
+ * (phase1066). PURE.
+ *
+ * Google files a neighbour's front under a place now and then: Briarmoor
+ * Manor's board played "Storefront of Shibam Coffee, a cafe" as Raduni Indian
+ * Bangladeshi Cuisine. Only the front or the inside, named without an article
+ * — a proper name — and sharing no word with the place's own name.
+ */
+export function showsAnotherBusiness(
+  description: string | undefined,
+  placeName: string,
+  placeType: string | null | undefined,
+): boolean {
+  if (!ONE_BUSINESS.test(placeType ?? '')) return false;
+  const d = (description ?? '').trim();
+  const m = BUSINESS_SUBJECT.exec(d.charAt(0).toLowerCase() + d.slice(1));
+  const named = nameWords((m?.[1] ?? '').trim());
+  if (named.length === 0) return false;
+  const own = nameWords(placeName);
+  if (named.some((w) => own.some((o) => o.startsWith(w) || w.startsWith(o)))) return false;
+  // The place named anywhere in it — "Paden Station strip mall featuring Al
+  // Huda Groceries" is Al Huda's — or its name's first word ("Morty's Bar{n}"
+  // under "Bar{n} booze {n} bites").
+  const lower = d.toLowerCase();
+  const first = placeName.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+  return !own.some((o) => lower.includes(o)) && !(first.length > 2 && lower.includes(first));
+}
+
 export function aroundNotThePlace(description: string | undefined, placeName = ''): string | null {
   const d = (description ?? '').trim();
   if (isSignOfPlace(d)) return SIGN_DROP_REASON;
@@ -1076,6 +1130,7 @@ export async function computeFinalShots(
     data: Array<{ id: string; display_name: string | null; primary_type: string | null }> | null;
   };
   const poiName = new Map((poiRows ?? []).map((p) => [p.id, p.display_name ?? '']));
+  const poiType = new Map((poiRows ?? []).map((p) => [p.id, p.primary_type]));
   const { kept, copies } = oneCopyPerPicture(photosRaw ?? []);
   for (const p of copies) {
     dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: COPY_DROP_REASON });
@@ -1112,6 +1167,19 @@ export async function computeFinalShots(
       isNoPicture(tags)
     ) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NO_PICTURE_DROP_REASON });
+      continue;
+    }
+    // A chain's store, and another business under this one's name: facts about
+    // the photo, so an approval does not keep it (phase1066).
+    if (p.source !== 'agent_upload' && showsAChain(tags.description, poiName.get(p.poi_id))) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: CHAIN_SHOWN_DROP_REASON });
+      continue;
+    }
+    if (
+      p.source !== 'agent_upload' &&
+      showsAnotherBusiness(tags.description, poiName.get(p.poi_id) ?? '', poiType.get(p.poi_id))
+    ) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: ANOTHER_BUSINESS_DROP_REASON });
       continue;
     }
     if (crowded.has(p.id)) {
