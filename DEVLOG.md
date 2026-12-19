@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 04:27 UTC — phase1063.16: the red pin on Old Town Suwanee's aerials — found by the tagger, dropped by the size cap
+
+**Owner**, on the board: 「第三张图有图针 去掉它」. He had sent the third shot back twice (v1 → v2 → v3) and each time got another aerial of the same two listings with the same red teardrop on it.
+**Cause**: all three were tagged `pins: []`. Asked again, the tagger's model boxes the pin every time — 219, 246 and 215 tall on 0-1000. `pinsFromModel` (`lib/poi/map-pins.ts`) took any box over 200 on either side for no pin, so the box was dropped before it was stored and the enhance job had nothing to paint out. The cap was set on Woodstock's two pins (137 and 103 tall); a listing agent's pin on a 3:2 aerial is larger.
+**Fix** (tests): a pin may be 300 tall, still 200 wide (`MAX_TALL`, `MAX_WIDE`). `unpin.py` has no cap of its own; a trial on a copy of the enhanced file filled the hole with trees.
+**Run**: `tagged_at` cleared by hand on the three photos (`32f49e4c`, `be07bac4`, `c3b1aa02` — nothing else marks a photo tagged under the old cap), then `pnpm tour old-town-suwanee --run ccac7e91… --steps tag`: 3/3 tagged with one pin each, queued again by `missedOverlays`, `pins_removed: 1` on each within a minute. The plan was not run again: board v3 is the one he has open, same fifteen shots, its third now without the pin (the stored file and the public copy read back and looked at).
+**Not done**: no other photo was tagged again. Any aerial whose pin was dropped by the old cap still shows `pins: []` and nothing tells them apart from photos with no pin — one more pass over FMLS aerials (`attribution.fmls.image_of = 'Aerial View'`) would find them; proposed, not run.
+**Tension left as it is**: the 2026-12-08 contact-sheet rule rejects an aerial "with a listing's red marker" as the listing's own picture; `isListingFrame` does so only when the description says marker or pin, and the second of these three now says "with a location pin" — a re-plan would drop that one while keeping the other two. Painted out, they are neighbourhood aerials; which rule should win is the owner's call.
+**Checks**: web tests, tsc; touched files lint clean (the repo's lint is red on ten files this phase did not touch).
+
 ## 2026-12-19 03:53 UTC — phase1063.15: Old Town Suwanee sent to be filmed for B1's buyer; a community's feed names count its homes for sale
 
 **Objective**: B1's buyer told the agent they still like a new home they saw that is on no list — 3990 Scales Street, Suwanee. Owner: which community is it, can it be done; then 「go」.
