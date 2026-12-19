@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 18:38 UTC — phase1063.25: a send-back is of two kinds — the photo itself (out everywhere) or a good photo not right here (out of this film only)
+
+**Owner**, after looking at `/demos/old-marks-v1`: 「这些打回来的分成两类 第一类是照片本身的问题 这种是全局的 第二种是照片没问题但是不是对的地方 不能影响在别的地方用」.
+**Reasons** (`lib/review/board-view.ts`, tests): `PHOTO_REASONS` — Sign, not the place · Blurry · Words or pins on it · People close up · Close-up or goods · Other: the photo; `PLACE_REASONS` — Not this place · Same scene twice · Other: not for this film. The single "Other" is two now (its 335 notes were both kinds). `/review` shows the chips in two rows under "The photo itself — out of every film" and "A good photo, not right here — out of this film only". `sendBack` calls `rejectEverywhere` for the first kind alone; the board's mark and the place's own row are written for both, as before.
+**Applied to every mark so far** (757 on 608 photos; scratch script, dry run first): a photo with any mark of the first kind → rejected everywhere as the reviewer, at the mark's time — **392 written** (+15 already rejected); a photo with only second-kind marks → the place's own rejection alone: **194**, and **3** I had rejected everywhere this afternoon were put back to `pending`. 7 left alone: approved by a person after the mark.
+**The old "Other" notes** were split by their words, not by eye: a note speaking of the film — a shot number, "second / another … shot", "per film", "under a … line", "repeat", "same … as", "already", "not this community", "unrelated" — read as not right here (43); the rest as the photo (292: a fence or net across the frame, a winter cover, turtles or a deer close up, one house as the subject, night, "半个汽车不好看"). One doubtful: "你确定这是泳池？" read as the photo.
+**Left as it is — for the owner**: of the first-kind photos, the 16th and 17th's were marked by me as reviewer under that day's rules (people, plates, interiors) — now out everywhere by his rule; they can be put back in one pass by their `reviewed_at` if he wants. **78 films on show still play a shot now rejected everywhere (124 shots)**; 14 boards rendering and 13 fixing hold one too. A film changes only when it is planned again.
+**Checks**: web tsc 0; review + pipeline tests green; unreachable ok; touched files lint clean.
+
 ## 2026-12-19 18:26 UTC — phase1066.12–.14: the library write reviewed by the owner; no new Seedance; ten live films planned again on the new material
 
 **Owner**, on `/demos/rejudged-written-v1` (what the write did: 60 of the 1,570 returned, 40 of the 1,599 taken out, the 3 photos in live cuts now refused, and the films with most new material): 96 of 103 as written. Four returned he does not want (a restaurant front with patrons and a dog close, a bakery's room with patrons, a venue's lobby, a Freddy's interior — a chain); three taken out he keeps (a table laid at Logan Farm House, children in a garden, a school's grounds behind a drop-off sign). Written as his own; the page's 102 joined the labels (513). Freddy's added to `CHAIN_NAMES`.

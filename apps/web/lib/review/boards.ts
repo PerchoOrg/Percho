@@ -21,7 +21,14 @@ import {
 } from '@/lib/poi/tour-steps/scope';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { HOST_NAME } from '@/lib/worker-hub/report';
-import { type BoardGroup, type BoardState, groupShots, heldByOther, newSince } from './board-view';
+import {
+  type BoardGroup,
+  type BoardState,
+  groupShots,
+  heldByOther,
+  isPhotoProblem,
+  newSince,
+} from './board-view';
 
 export type BoardKind = 'community' | 'city';
 export const scopeOf = (kind: BoardKind): TourScope =>
@@ -540,8 +547,10 @@ export async function passBoard(sb: TourDb, id: string, me: string, userId: stri
  * keeping every other shot.
  */
 /**
- * A photo a reviewer sends back is out of every film, not this board's alone
- * (owner 2026-12-19: 「手工拒绝的照片是全局拒绝 要记录到库里」).
+ * A photo a reviewer sends back FOR WHAT IT IS is out of every film, not this
+ * board's alone (owner 2026-12-19: 「手工拒绝的照片是全局拒绝 要记录到库里」, then
+ * the two kinds of `PHOTO_REASONS` / `PLACE_REASONS` in `board-view.ts`: a
+ * photo sent back as not right HERE stays usable elsewhere).
  *
  * Until then a send-back wrote the board's mark and the place's own row
  * (`community_poi_photos` / `city_poi_photos`) and left `poi_photos.status`
@@ -620,7 +629,12 @@ export async function sendBack(
           })),
         );
   if (v.error) throw new Error(v.error.message);
-  await rejectEverywhere(sb, rows, me, now);
+  await rejectEverywhere(
+    sb,
+    rows.filter((r) => isPhotoProblem(r.reason)),
+    me,
+    now,
+  );
   const { error } = await sb
     .from('film_boards')
     .update({ state: 'fixing', held_by: null, held_at: null, error: null, updated_at: now })

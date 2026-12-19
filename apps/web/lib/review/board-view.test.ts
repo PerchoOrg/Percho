@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { HOLD_MS, groupShots, heldByOther, newSince } from './board-view';
+import {
+  HOLD_MS,
+  MARK_REASONS,
+  groupShots,
+  heldByOther,
+  isPhotoProblem,
+  needsNote,
+  newSince,
+} from './board-view';
 
 describe('groupShots', () => {
   it('lays each spoken line over its shots, numbered from 1', () => {
@@ -56,5 +64,31 @@ describe('newSince', () => {
   it('marks what the last version did not show, and nothing on a first board', () => {
     expect([...newSince(['a', 'b', 'c'], ['a', 'x'])]).toEqual(['b', 'c']);
     expect(newSince(['a'], null).size).toBe(0);
+  });
+});
+
+describe('the two kinds of reason', () => {
+  it('puts a photo that is wrong in itself out everywhere, one not right here only here', () => {
+    for (const r of [
+      'Blurry',
+      'Words or pins on it',
+      'People close up',
+      'Sign, not the place',
+      'Close-up or goods',
+      'Other: the photo',
+    ]) {
+      expect(isPhotoProblem(r)).toBe(true);
+    }
+    for (const r of ['Not this place', 'Same scene twice', 'Other: not for this film']) {
+      expect(isPhotoProblem(r)).toBe(false);
+    }
+  });
+
+  it('reads the old one-word Other as not a photo problem, and asks a note of both Others', () => {
+    expect(isPhotoProblem('Other')).toBe(false);
+    expect(MARK_REASONS.filter(needsNote)).toEqual([
+      'Other: the photo',
+      'Other: not for this film',
+    ]);
   });
 });

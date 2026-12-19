@@ -8,7 +8,13 @@
  * The board is held while it is open — taken on arrival, kept every few
  * minutes, let go on leaving — so two reviewers never judge one film.
  */
-import { MARK_REASONS, type MarkReason, REVIEW_CHECKLIST } from '@/lib/review/board-view';
+import {
+  type MarkReason,
+  PHOTO_REASONS,
+  PLACE_REASONS,
+  REVIEW_CHECKLIST,
+  needsNote,
+} from '@/lib/review/board-view';
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -113,19 +119,41 @@ function Shot({
             </span>
           </>
         ) : null}
+        {/* Two kinds (owner 2026-12-19): the photo itself is out of every film;
+            a good photo in the wrong film is out of this one only. */}
         {picking && !mark ? (
-          <span className="mt-1.5 flex flex-wrap gap-1">
-            {MARK_REASONS.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => onMark(r)}
-                className="rounded-full border border-line bg-surface px-2 py-0.5 text-ink text-xs hover:border-red-700 hover:text-red-700"
-              >
-                {r}
-              </button>
-            ))}
-          </span>
+          <>
+            <span className="mt-1.5 block text-[11px] text-ink2">
+              The photo itself — out of every film
+            </span>
+            <span className="mt-0.5 flex flex-wrap gap-1">
+              {PHOTO_REASONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => onMark(r)}
+                  className="rounded-full border border-line bg-surface px-2 py-0.5 text-ink text-xs hover:border-red-700 hover:text-red-700"
+                >
+                  {r}
+                </button>
+              ))}
+            </span>
+            <span className="mt-1.5 block text-[11px] text-ink2">
+              A good photo, not right here — out of this film only
+            </span>
+            <span className="mt-0.5 flex flex-wrap gap-1">
+              {PLACE_REASONS.map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => onMark(r)}
+                  className="rounded-full border border-line bg-surface px-2 py-0.5 text-ink text-xs hover:border-amber-700 hover:text-amber-700"
+                >
+                  {r}
+                </button>
+              ))}
+            </span>
+          </>
         ) : null}
       </figcaption>
     </figure>
@@ -171,7 +199,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   };
   const mark = (n: number, reason: MarkReason) => {
     let note: string | null = null;
-    if (reason === 'Other') {
+    if (needsNote(reason)) {
       note = (window.prompt('What is wrong with it?') ?? '').trim();
       if (!note) return;
     }

@@ -3,18 +3,42 @@
  * the /review pages and the scripts that open boards.
  */
 
-/** The reasons a reviewer gives for a shot they send back. */
-export const MARK_REASONS = [
+/**
+ * The reasons a reviewer gives for a shot they send back, in two kinds
+ * (owner 2026-12-19: 「第一类是照片本身的问题 这种是全局的 第二种是照片没问题但是
+ * 不是对的地方 不能影响在别的地方用」):
+ *
+ *   · the photo itself is wrong — it is out of every film (`poi_photos` is
+ *     rejected, by a person);
+ *   · the photo is fine but not right here — the wrong place, the same scene
+ *     twice in this film, a shot this film has enough of — it is out of this
+ *     community's or city's film only.
+ *
+ * "Other" was one reason until then, and its notes were both kinds ("a fence
+ * across the foreground", "a second homes shot"); it is two now.
+ */
+export const PHOTO_REASONS = [
   'Sign, not the place',
   'Blurry',
   'Words or pins on it',
   'People close up',
-  'Not this place',
   'Close-up or goods',
-  'Same scene twice',
-  'Other',
+  'Other: the photo',
 ] as const;
+export const PLACE_REASONS = [
+  'Not this place',
+  'Same scene twice',
+  'Other: not for this film',
+] as const;
+export const MARK_REASONS = [...PHOTO_REASONS, ...PLACE_REASONS] as const;
 export type MarkReason = (typeof MARK_REASONS)[number];
+
+/** The photo itself is wrong: out of every film. PURE. */
+export const isPhotoProblem = (reason: string): boolean =>
+  (PHOTO_REASONS as readonly string[]).includes(reason);
+
+/** A reason the reviewer explains in their own words. */
+export const needsNote = (reason: string): boolean => reason.startsWith('Other');
 
 /**
  * What a reviewer marks: every kind of photo the owner has sent back so far
