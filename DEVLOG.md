@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 19:10 UTC — phase1067: a Google photo's credit on the film's frame — demos, then a sample on Mayfair on Main's live film
+
+**Owner**: 「我们需要给Google的照片标记来源 减少legal的风险 能不能用小字角标？给我个demo看看」. Then, off `/demos/photo-credit-v1` (bottom right / under the place name / along the right edge): 「不需要这些地点名字啥的 就右下角的作者来源就好」 (`photo-credit-v2`); 「另外本地增强只是颜色变化没问题」. Asked for the burned-in way, then 「google photo： 作者 紧靠右下角 给我看app里的效果」.
+**Data**: every Google photo carries `attribution.authorAttributions[].displayName` (1,000 of 1,000 sampled); 12,532 of 22,236 photos in use are Google's. Often the "author" is the business itself (Table & Main, Sky Zone).
+**Corrected to him**: I first said the film's words are burned in; the place label and the subtitles are the phone's (phase174, phase990) — the phone has every shot's times. Burned in is still his pick: one change, every surface (app, web, a shared file), no app update.
+**How the sample was made** (scratch scripts in /tmp, not committed): the live cut downloaded from Stream; for each Google shot (9 of 15) a PNG of "Google Photo: <author>" drawn with the callouts' sans (the Mac's ffmpeg has no `drawtext`), overlaid from the shot's start to its end (`ordered_clips[].duration_s`, 0.5 s crossfades), 1.2% from the right edge and 0.6% from the bottom, 3.4% of the width tall; sound copied. No model, no Seedance, no voice. Page: `/demos/photo-credit-v3` (the first placement, 12% in, "Photo: … · Google").
+**On his phone**: uploaded to Stream (`fc3b87d7…`, meta scope `community_tour_assemble`) and Mayfair on Main's ready assembly `3211cf2c…` pointed at it (`cf_stream_uid`, `body_stream_uid`, `video_url`); was `b51b2e4e…`. The community endpoint served the new uid at once; the feed's cache may lag minutes. **To swap back**: set the three fields to `b51b2e4eee0a34929889f965406ddb68` (Stream may have dropped it as an orphan — the original mp4 is also in /tmp/prb/credit-out on the Mac).
+**Open**: the card's two round buttons (Homes/Communities, Explore) stand on the progress bar at the lower right, and `contentFit="cover"` crops the sides of a 9:16 film on a taller screen — the corner credit may sit under the buttons or be cut. His look on the phone decides; then the credit goes into `process_assembly` (worker.py) and every film is re-assembled picture-only with `audio_from` (no voice call).
+
 ## 2026-12-19 18:57 UTC — phase1068: the ten boards in Need photos tried again under the new photo rules — two back in To review
 
 **Owner**: 「还有10个 need photos的是啥情况 用新规则再试试？」
