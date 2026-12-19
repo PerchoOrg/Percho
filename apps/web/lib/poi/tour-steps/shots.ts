@@ -7,6 +7,7 @@
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
+import { judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
   isReligiousPhoto,
@@ -263,7 +264,11 @@ export const NO_PICTURE_DROP_REASON =
   'a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — no picture of the place';
 export function isNoPicture(tags: { description?: string }) {
   return (
-    isPet(tags.description ?? '') ||
+    // A dog by its word in the description, only for a photo the tagger has not
+    // judged as a picture (`picture-rule.ts`): it now tells a dog wading in a
+    // creek, which the owner kept, from a dog filling the frame — and the word
+    // also caught the Olde Blind Dog Irish Pub's patio (phase1066).
+    (!judgedAsPicture(tags) && isPet(tags.description ?? '')) ||
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
     PLAN_START.test((tags.description ?? '').trim()) ||
@@ -276,11 +281,14 @@ export function isNoPicture(tags: { description?: string }) {
 }
 
 /**
- * The same, and food and the inside of a business too: still the rule for a
- * city's film, the page's tiles and the Photos wall, which the owner has not
- * been shown without it. PURE.
+ * The same, and food and the inside of a business too — for a photo the tagger
+ * has not yet judged as a picture (`picture-rule.ts`). The rule for a city's
+ * film, the page's tiles and the Photos wall. PURE.
  */
 export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
+  // A photo judged as a picture is not refused for its kind anywhere
+  // (phase1066, owner 2026-12-19: the same rule for cities, tiles and the wall).
+  if (judgedAsPicture(tags)) return isNoPicture(tags);
   return EDITORIAL_CATEGORIES.has(String(tags.primary_category)) || isNoPicture(tags);
 }
 

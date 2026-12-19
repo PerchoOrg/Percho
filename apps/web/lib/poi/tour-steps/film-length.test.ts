@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { onScreenS } from '../tour-orchestrator/scheduler';
-import { fitToSeconds, lengthBudget, namedSeconds } from './film-length';
+import { fitToSeconds, lengthBudget, materialSeconds, namedSeconds } from './film-length';
 
 describe('namedSeconds', () => {
   it('reads the length named on a run', () => {
@@ -13,6 +13,26 @@ describe('namedSeconds', () => {
     expect(namedSeconds({ length: { seconds: 20 } })).toBeNull();
     expect(namedSeconds({ length: { seconds: 600 } })).toBeNull();
     expect(namedSeconds({ length: { seconds: '90' } })).toBeNull();
+  });
+});
+
+describe('materialSeconds (phase1066)', () => {
+  it('leaves a film its minute when nine places or fewer have a strong picture', () => {
+    expect(materialSeconds({ places: 6, shops: 3 })).toBeNull();
+    expect(materialSeconds({ places: 0, shops: 0 })).toBeNull();
+    // One more place is not worth changing the film's length for.
+    expect(materialSeconds({ places: 7, shops: 3 })).toBeNull();
+  });
+
+  it('grows with each further place that has one, to ninety seconds', () => {
+    expect(materialSeconds({ places: 8, shops: 3 })).toBe(70);
+    expect(materialSeconds({ places: 9, shops: 4 })).toBe(80);
+    expect(materialSeconds({ places: 10, shops: 5 })).toBe(90);
+    expect(materialSeconds({ places: 30, shops: 30 })).toBe(90);
+  });
+
+  it('does not count shops beyond the garnish they are', () => {
+    expect(materialSeconds({ places: 4, shops: 20 })).toBeNull();
   });
 });
 

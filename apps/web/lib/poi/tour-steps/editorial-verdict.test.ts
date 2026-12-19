@@ -407,3 +407,37 @@ describe('batch 3 re-plans, phase825: what the contact sheets still showed', () 
     ).toBe(false);
   });
 });
+
+describe('a photo the tagger judged as a picture (phase1066)', () => {
+  const judged = { picture_rule: 2 };
+
+  it('is not refused for being food or an interior — in a city, on a tile or on the wall either', () => {
+    for (const primary_category of ['food', 'interior']) {
+      expect(isEditorialReject({ primary_category, description: 'x' })).toBe(true);
+      expect(isEditorialReject({ primary_category, description: 'x', ...judged })).toBe(false);
+      expect(initialVerdict(photo({ primary_category, ...judged }))).toEqual({ ok: true });
+    }
+  });
+
+  it('is not refused for a dog by its word — the tagger has looked', () => {
+    const description = 'A dog wading in a creek within Nickajack Park, surrounded by foliage.';
+    expect(isNoPicture({ description })).toBe(true);
+    expect(isNoPicture({ description, ...judged })).toBe(false);
+    expect(
+      isNoPicture({
+        description: 'Outdoor patio seating area of the Olde Blind Dog Irish Pub.',
+        ...judged,
+      }),
+    ).toBe(false);
+  });
+
+  it('is still refused as a logo, a plan or a building site, and when the tagger says so', () => {
+    expect(isNoPicture({ description: 'Logo for La Grotta Ristorante Italiano', ...judged })).toBe(
+      true,
+    );
+    expect(initialVerdict(photo({ primary_category: 'food', usable: false, ...judged }))).toEqual({
+      ok: false,
+      reason: 'tagger-unusable',
+    });
+  });
+});

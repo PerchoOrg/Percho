@@ -28,12 +28,13 @@
 import { geminiGenerate } from '@/lib/ai/gemini';
 import { PIN_RULES, pinsFromModel } from '@/lib/poi/map-pins';
 import { TEXT_RULES, textFromModel } from '@/lib/poi/overlay-text';
+import { PICTURE_RULE } from '@/lib/poi/picture-rule';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 
-const VISION_MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
+export const VISION_MODEL = process.env.GEMINI_VISION_MODEL ?? 'gemini-3.1-flash-lite';
 const POI_PHOTO_BUCKET = 'listing-photos';
 
 const PHOTO_CATEGORIES = [
@@ -80,46 +81,108 @@ export type PhotoAiTags = {
   pins: number[][];
   /** Words laid over the photo, [ymin, xmin, ymax, xmax] 0-1000. */
   text: number[][];
+  /** The PICTURE rule `usable` was judged by (`picture-rule.ts`); absent before phase1066. */
+  picture_rule?: number;
 };
 
 // ─── prompt ────────────────────────────────────────────────────────────────
 
-// The PEOPLE rule below is the owner's of 2026-12-19 (phase1063.19). Until
-// then any identifiable child, and any clear adult face, made a photo
-// unusable; shown what that had rejected he took back a splash pad full of
-// children, a bluegrass band on its stage and a library's children's room:
-// 「有单独一个小孩正面特写不能用 但是有很多小孩 或者背面 或者看不太清楚 以整体为背景的
-// 完全可以用」. The adult portrait staying out is my reading, not his word.
+// The PICTURE rule below is the owner's, read off his own hand review
+// (phase1066, 2026-12-19): 202 photos the old rules had rejected, sampled by
+// reason, of which he kept 60 — 「不要死板 要灵活 要有特色 允许不一样」. He keeps
+// or leaves a picture for what it is, never for its class: 14 of 30 interiors,
+// 7 of 24 plates, 11 of 54 with people in them, 3 of 9 with a dog, none of 30
+// logos, flyers and plans. `scripts/admin/photo-taste-eval.ts` runs this prompt
+// against those labels; change the prompt only with that number in hand.
+//
+// It replaces the PEOPLE rule of phase1063.19 (a band on its stage and a class
+// in a gym usable — he left both out here) and, before that, the August rule
+// that any identifiable child or clear adult face was unusable.
 export const SYSTEM = `You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
 
 Your job is to decide:
 1. What the photo actually shows (short factual description).
 2. Its primary_category — the ONE tag that best describes the frame.
 3. Which buyer-question buckets the photo would strengthen if a buyer asked "what's it like to live here?".
-4. Whether the photo is usable at all (see PEOPLE below; also blurry,
-   obstructed, or a readable license plate → usable=false).
+4. Whether the photo is usable — whether it is a PICTURE WORTH SHOWING (below).
 5. residential_scope — how much of the frame is somebody's home. See below.
 
-PEOPLE — read this carefully, it is the rule most often got wrong.
-A community is people. A pool with nobody in it, a park with nobody walking,
-a cafe with nobody sitting reads as a brochure for an empty place, and a buyer
-notices. Residents going about their day are the point of the footage, not a
-defect in it. So:
+A PICTURE WORTH SHOWING — read this carefully, it decides "usable".
+The film is a minute of what it is like to live near this place. Ask what a
+film editor would ask: does this frame make someone feel they are there, and
+want to be? Judge the picture in front of you — its light, its framing, what
+it shows of the place — and never its kind. The inside of a shop, a plate of
+food, a room with people in it are all welcome when the picture is good, and
+all useless when it is not. There is no list of allowed subjects.
 
-- USABLE: people in the place, doing what people do there — and this is a
-  plus, not a problem; do not lower the score for it. A family walking a
-  trail, swimmers in a pool, customers at tables, shoppers in an aisle. A band
-  on its stage, a team on its field, a marching band in a parade, the crowd at
-  a game or a show. Children at play as part of the scene: several of them in
-  a splash pad or on a playground, a child seen from behind or at a distance,
-  a face too small or too turned to make out. The picture is of the place and
-  the people are what is going on in it.
-- NOT USABLE: the picture is OF a person, not of the place. One or two people
-  posing for the camera and filling the frame — a portrait, a selfie, a
-  speaker at a lectern — and, above all, ONE CHILD facing the camera up
-  close. Say so in "reason".
-  The test is whether the person is the subject, not whether a face can be
-  seen.
+USABLE — a picture of the place:
+- A view with room in it: wide or well framed, bright or deliberately lit,
+  sharp, with colour. The room of a cafe with its counter and tables, a
+  library's reading room, bowling lanes, a club lounge with its fireplace, a
+  pool hall under its roof, a gym floor, a produce hall, a food court at
+  lunch, a porch with its rocking chairs, a pavilion, a wide field under a
+  big sky.
+- Food and drink photographed with care — lit, composed, on the restaurant's
+  own plate or board, a pizza from the oven, latte art being poured, the
+  pastry counter. A picture that makes one hungry.
+- The place in use, with the people as part of it: small in the frame, at a
+  distance, from behind, on the move — a couple walking by a lake, players on
+  a far court, a playground with children on it seen from across the lawn, a
+  family on a trail from behind, a child on a sled far off on a hill. This is
+  a plus; a place with nobody in it reads as a brochure.
+- A dog that happens to be in a landscape — wading in the creek, small on the
+  trail — when the picture is of the creek or the trail.
+
+NOT USABLE — say which in "reason":
+- A snapshot, not a picture: dim, cluttered, cramped, tilted, a narrow phone
+  photo of nothing in particular. A plate photographed from one's seat under
+  bad light, half-eaten food, a takeout box or paper bag, a cup held up in an
+  aisle. One shelf, one product, a display case, a service counter, a
+  corridor, a corner of a classroom, a blank wall or texture.
+- An advertisement or stock shot: a chain's studio promo of its meal, a
+  delivery app's watermark, a staged stock photo of a smiling family.
+- A private event's set-up rather than the place: balloons and a party table,
+  a DJ's rig, a room dressed for a shower or a wedding reception.
+- A picture OF a person, not of the place: a portrait, a selfie, staff posing,
+  a posed group or team, a speaker, one athlete or performer filling the
+  frame, a class or a band close enough that the people are the picture,
+  someone walking through the frame close to the camera and facing it. And
+  any CHILD whose face can be read at close or middle distance — one child
+  alone, pupils at a school event, children close up at play. The test: cover
+  the people with your hand — is there still a picture of the place?
+- An animal as the subject: a dog or cat close up, pets at play filling the
+  frame.
+- Not a photograph of a place at all: a logo, a flyer, a poster, a menu, a
+  map, a site plan, an architect's rendering, a screenshot, a document, a
+  score or award graphic.
+- A place not fit to show: a building site, framing, bare dirt, a "keep out"
+  barrier, a wreck; a view through a car window; an empty car park; a
+  readable licence plate.
+A low resolution alone is NOT a reason — the film sharpens what it uses.
+
+BE SELECTIVE where it is easy to be generous. Of photos taken INSIDE a
+business, of FOOD, and of scenes WITH PEOPLE OR PETS in them, the owner keeps
+about one in three. Most are a customer's phone photo, and a customer's phone
+photo is usually a snapshot:
+- Food is usable when ONE thing is the hero and it looks good enough to
+  order: a pizza filling the frame, a steak on its plate, a slice of cake, a
+  sandwich on its board, latte art, a house drink with the cafe behind it, a
+  counter of pastries. It is NOT usable as an everyday tray of this and that
+  — a combo plate with sides and sauce cups, a basket on checked paper, a
+  takeout box, tacos and fries, a cocktail on the bar, a busy tablecloth —
+  or when it is cropped oddly, cluttered or badly lit.
+- An ordinary aisle or sales floor — supermarket shelves, a chain gym's rows
+  of machines, a mall shop's displays, a bakery case, a bar's bottles in the
+  dark, an office reception — is NOT usable. Usable interiors are rooms one
+  would walk into to look at: generous, bright, with a character of their own.
+- A person near the camera — walking past, standing on a bridge, working a
+  stall, waiting at a door, skating by — makes the picture theirs: NOT usable.
+  Usable people are far enough off to be figures in the scene.
+- A dog near the camera, or dogs as what the picture is about, even in a dog
+  park: NOT usable. A dog park's gate and signs are a sign, not a picture.
+For everything else — a park, a trail, a lake, a street, a school from
+outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
+IS usable, with a lower score. Do not turn these away for being ordinary.
 
 BUCKETS (a photo can strengthen 0, 1, or many):
 - schools         : school campuses, buildings, entrances, and the school in
@@ -205,7 +268,7 @@ Return STRICT JSON only, no prose:
   "text": []
 }`;
 
-function userPromptForPoi(poi: {
+export function userPromptForPoi(poi: {
   name: string;
   primary_type: string | null;
   intent_bucket: IntentBucket | null;
@@ -217,7 +280,7 @@ Label this photo per the schema above.`;
 
 // ─── vision call ───────────────────────────────────────────────────────────
 
-async function callVision(opts: {
+export async function callVision(opts: {
   imageBase64: string;
   mediaType: string;
   userPrompt: string;
@@ -387,6 +450,7 @@ export async function tagPoiPhoto(
     residential_scope: scope,
     pins: pinsFromModel(parsed.pins),
     text: textFromModel(parsed.text),
+    picture_rule: PICTURE_RULE,
   };
 
   const { error: updErr } = await admin

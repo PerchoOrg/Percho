@@ -233,6 +233,15 @@ export function trimSurroundingShots<
    * first and his pick was the later one.
    */
   approved: (s: T) => boolean = () => false,
+  /**
+   * How far a shot's place is from the community. Given it, a WHOLE place
+   * leaves by distance — the farthest shop, then the farthest place that is
+   * not a school — and an approval no longer holds a place's seat
+   * (phase1066): Old Town Suwanee kept a dog park 5.4 km off, its photo
+   * approved, and lost the greenway at 1.4 km. An approval says the photo may
+   * be shown, never which place a film is cut from (owner 2026-12-04).
+   */
+  distanceOf?: (s: T) => number | null,
 ): T[] {
   const out = [...shots];
   const around = () => out.filter((s) => s.bucket !== 'amenities');
@@ -254,6 +263,22 @@ export function trimSurroundingShots<
       if (most > 1) {
         at = lastIndex((s) => ofMost(s) && s.bucket !== 'schools');
         if (at < 0) at = lastIndex(ofMost);
+      }
+      if (at < 0 && distanceOf) {
+        const farthest = (test: (s: T) => boolean) => {
+          let far = -1;
+          for (let i = 0; i < out.length; i++) {
+            const s = out[i];
+            if (!s || s.bucket === 'amenities' || !test(s)) continue;
+            const best = out[far];
+            if (!best || (distanceOf(s) ?? 0) >= (distanceOf(best) ?? 0)) far = i;
+          }
+          return far;
+        };
+        at = farthest((s) => COMMERCIAL_BUCKETS.has(s.bucket ?? ''));
+        if (at < 0) at = farthest((s) => s.bucket !== 'schools');
+        if (at < 0) at = farthest(() => true);
+        return at;
       }
       if (at < 0 && (most === 1 || spare)) {
         at = lastIndex((s) => COMMERCIAL_BUCKETS.has(s.bucket ?? ''));

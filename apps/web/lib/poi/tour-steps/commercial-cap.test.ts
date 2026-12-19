@@ -105,6 +105,37 @@ describe('surroundingShotBudget / trimSurroundingShots (phase1055)', () => {
     ]);
   });
 
+  it('takes the farthest place first when it knows how far each is, approved or not (phase1066)', () => {
+    const film = [
+      { id: 'own', poi_id: 'own', bucket: 'amenities' },
+      { id: 'trail', poi_id: 'greenway', bucket: 'outdoor' },
+      { id: 'main', poi_id: 'town-center', bucket: 'outdoor' },
+      { id: 'dogs', poi_id: 'dog-park', bucket: 'outdoor' },
+      { id: 'high', poi_id: 'high', bucket: 'schools' },
+      { id: 'tacos', poi_id: 'tacos', bucket: 'dining' },
+    ];
+    const metres: Record<string, number> = {
+      greenway: 1400,
+      'town-center': 800,
+      'dog-park': 5400,
+      high: 6000,
+      tacos: 300,
+    };
+    const ids = (max: number) =>
+      trimSurroundingShots(
+        film,
+        max,
+        (s) => s.id === 'dogs',
+        (s) => metres[s.poi_id] ?? null,
+      ).map((s) => s.id);
+    // A shop first, however near.
+    expect(ids(4)).toEqual(['own', 'trail', 'main', 'dogs', 'high']);
+    // Then the dog park 5.4 km off, though its photo is the approved one.
+    expect(ids(3)).toEqual(['own', 'trail', 'main', 'high']);
+    // A school last, however far.
+    expect(ids(1)).toEqual(['own', 'high']);
+  });
+
   it('numbers the shots again', () => {
     const film = [
       { poi_id: 'own', bucket: 'amenities', sort_order: 0 },

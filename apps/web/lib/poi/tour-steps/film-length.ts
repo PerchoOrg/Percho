@@ -9,7 +9,9 @@
  *
  * The length is named per film (`pnpm tour <slug> --seconds 90`), kept on the
  * run as `step_results.length` and carried to the community's later runs. A
- * film nobody named a length for is planned exactly as before.
+ * film nobody named a length for takes the length its material asks for
+ * (`materialSeconds`, phase1066) — a minute, as before, unless more than nine
+ * places around it have a strong picture.
  */
 import { DURATION_MAX, DURATION_MIN, onScreenS } from '../tour-orchestrator/scheduler';
 import { SURROUNDING_POI_BUDGET } from './photos';
@@ -24,6 +26,49 @@ const STEP_S = 0.5;
 export function namedSeconds(stepResults: unknown): number | null {
   const s = (stepResults as { length?: { seconds?: unknown } } | null)?.length?.seconds;
   return typeof s === 'number' && s >= FILM_SECONDS_MIN && s <= FILM_SECONDS_MAX ? s : null;
+}
+
+/** The longest a film grows to on its own material; longer is the owner's to name. */
+export const MATERIAL_SECONDS_MAX = 90;
+/** Shots a place around a community gives on average: a school three, a park two, a shop one. */
+const SHOTS_A_PLACE = 1.7;
+/** A photo scored this or better by the tagger's PICTURE rule is one worth a film's time. */
+export const STRONG_PICTURE_SCORE = 0.85;
+
+/**
+ * The length a community's own material asks for, when nobody named one
+ * (phase1066). PURE.
+ *
+ * Owner 2026-12-19: 「如果是可以充分反映这个社区的不要局限在一个固定的数目和形式」,
+ * then, on the rules laid out for him, 「不要死板 要灵活 要有特色 允许不一样」.
+ * Every film was a minute cut from nine places whatever the community had
+ * around it. A film now grows past the minute when MORE than nine places
+ * around it have a strong picture — one the tagger has judged as a picture
+ * (`picture-rule.ts`) and scored `STRONG_PICTURE_SCORE` or better — by what
+ * showing each further place takes, to a minute and a half. Shops count only
+ * as the garnish they are: half the other places at most.
+ *
+ * Null otherwise, and the film is planned as it always was. Having many places
+ * nearby is not material — most communities have forty — and a longer film is
+ * not a better one (owner 2026-12-04: 「long video doesnt mean value」).
+ */
+export function materialSeconds({
+  places,
+  shops,
+}: {
+  /** Places around it with a strong picture that are not shops. */
+  places: number;
+  /** Shops, restaurants and gyms with one. */
+  shops: number;
+}): number | null {
+  const around = places + Math.min(shops, Math.floor(places / 2));
+  const more = around - SURROUNDING_POI_BUDGET;
+  if (more <= 0) return null;
+  const seconds = Math.min(
+    MATERIAL_SECONDS_MAX,
+    Math.round((60 + more * SHOTS_A_PLACE * SECONDS_A_SHOT) / 5) * 5,
+  );
+  return seconds >= 70 ? seconds : null;
 }
 
 /** The places and shots a film of `seconds` is cut from, given the community's own shots. PURE. */

@@ -12,13 +12,20 @@ import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import { keepCityShots } from '../../review/keep-city';
 import { keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
+import { PICTURE_RULE } from '../picture-rule';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
-import { fitToSeconds, lengthBudget, namedSeconds } from './film-length';
+import {
+  STRONG_PICTURE_SCORE,
+  fitToSeconds,
+  lengthBudget,
+  materialSeconds,
+  namedSeconds,
+} from './film-length';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,
@@ -152,12 +159,15 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     id: string;
     poi_id: string;
     status: string | null;
+    ai_score: number | null;
+    /** `ai_tags.picture_rule` — see `picture-rule.ts`. */
+    picture_rule: number | null;
   };
   const linkedPhotos: LinkedPhoto[] = [];
   for (let i = 0; i < linkPoiIds.length; i += 100) {
     const { data: photoRows } = (await sb
       .from('poi_photos')
-      .select('id, poi_id, status')
+      .select('id, poi_id, status, ai_score, picture_rule:ai_tags->picture_rule')
       .in('poi_id', linkPoiIds.slice(i, i + 100))) as { data: LinkedPhoto[] | null };
     linkedPhotos.push(...(photoRows ?? []));
   }
@@ -267,7 +277,26 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // `fillSurroundings`.
   const barren = new Set<string>();
   // A length the owner named for this film — see `film-length.ts`.
-  const seconds = namedSeconds(run.step_results);
+  // Else the length its material asks for (`materialSeconds`): a community's
+  // film only, and not an agent's Spotlight, which is cut from the agent's own.
+  const strong = surrounding.filter((id) =>
+    linkedPhotos.some(
+      (p) =>
+        p.poi_id === id &&
+        p.status !== 'rejected' &&
+        !crowded.has(p.id) &&
+        (p.picture_rule ?? 0) >= PICTURE_RULE &&
+        (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE,
+    ),
+  );
+  const seconds =
+    namedSeconds(run.step_results) ??
+    (run.scope.kind === 'community' && !spotlightId && !keep
+      ? materialSeconds({
+          places: strong.filter((id) => !COMMERCIAL_BUCKETS.has(bucketOf(id))).length,
+          shops: strong.filter((id) => COMMERCIAL_BUCKETS.has(bucketOf(id))).length,
+        })
+      : null);
   let placeBudget = seconds ? lengthBudget(seconds, 0).places : SURROUNDING_POI_BUDGET;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
@@ -410,6 +439,7 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
         all,
         seconds ? lengthBudget(seconds, own).surroundingShots : surroundingShotBudget(own),
         (sh) => approved.has(sh.photo_id ?? ''),
+        (sh) => distanceByPoiId.get(sh.poi_id ?? '') ?? null,
       ),
     };
     if (seconds) {
