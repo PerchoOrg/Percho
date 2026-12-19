@@ -82,7 +82,13 @@ export const briefBlockSchema = z.object({
     .array(z.object({ label: wordsSchema, values: z.array(wordsSchema).min(1).max(6) }))
     .min(1)
     .max(24),
-  source: wordsSchema.optional(),
+  /** Where the figures are from, and what they leave out — longer than a cell. */
+  source: z
+    .object({
+      en: z.string().trim().min(1).max(600),
+      zh: z.string().trim().min(1).max(600).optional(),
+    })
+    .optional(),
 });
 export type BriefBlock = z.infer<typeof briefBlockSchema>;
 

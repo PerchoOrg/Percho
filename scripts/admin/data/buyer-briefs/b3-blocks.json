@@ -125,5 +125,114 @@
       "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho.",
       "zh": "FMLS 成交记录，2021 年 12 月至 2026 年 11 月，由 Percho 统计。"
     }
+  },
+  {
+    "title": {
+      "en": "Buying at about $2M: here and three other cities",
+      "zh": "200 万左右买房：这里和另外三个城市"
+    },
+    "columns": [
+      {
+        "en": "Alpharetta"
+      },
+      {
+        "en": "Johns Creek"
+      },
+      {
+        "en": "San Francisco",
+        "zh": "旧金山"
+      },
+      {
+        "en": "Boston",
+        "zh": "波士顿"
+      },
+      {
+        "en": "Seattle",
+        "zh": "西雅图"
+      }
+    ],
+    "rows": [
+      {
+        "label": {
+          "en": "Typical single-family home value",
+          "zh": "独栋房典型价值"
+        },
+        "values": [
+          {
+            "en": "$722K"
+          },
+          {
+            "en": "$692K"
+          },
+          {
+            "en": "$1.67M"
+          },
+          {
+            "en": "$835K"
+          },
+          {
+            "en": "$874K"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Property tax a year on a $2M home",
+          "zh": "200 万的房子每年房产税"
+        },
+        "values": [
+          {
+            "en": "about $25–26K",
+            "zh": "约 $2.5–2.6 万"
+          },
+          {
+            "en": "about $24K",
+            "zh": "约 $2.4 万"
+          },
+          {
+            "en": "about $23.6K",
+            "zh": "约 $2.36 万"
+          },
+          {
+            "en": "about $20.4K",
+            "zh": "约 $2.04 万"
+          },
+          {
+            "en": "about $19.8K",
+            "zh": "约 $1.98 万"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "State income tax on a $400K household income",
+          "zh": "家庭年收入 40 万的州所得税率"
+        },
+        "values": [
+          {
+            "en": "4.99%"
+          },
+          {
+            "en": "4.99%"
+          },
+          {
+            "en": "9.3% (top rate 13.3%)",
+            "zh": "9.3%（最高 13.3%）"
+          },
+          {
+            "en": "5% (9% above about $1.1M)",
+            "zh": "5%（约 110 万以上部分 9%）"
+          },
+          {
+            "en": "None on wages",
+            "zh": "工资不征州所得税"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "en": "Home values: Zillow Home Value Index, single-family, November 2026. Property tax: each city and county's published 2026 rates applied to $2M, before Georgia homestead exemptions and after Boston's residential exemption. Income tax: 2026 state rates, married filing jointly.",
+      "zh": "房价：Zillow 房价指数（独栋），2026 年 11 月。房产税：按各市县公布的 2026 年税率计算 200 万房价，佐治亚未扣自住减免，波士顿已扣自住减免。所得税：2026 年各州税率，夫妻合并申报。"
+    }
   }
 ]

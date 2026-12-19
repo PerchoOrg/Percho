@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-18
+- Community Picks, pages made for one buyer: the page can now be read in English or Chinese with one tap; it says how long the drive is to the place the buyer wants to stay near and shows that place on the map; it marks one-level homes and what each neighborhood's association charges, or that it has none; it can open with a city's own tour and draw the city's limits; and it can carry a short table answering what that buyer asked, such as how a neighborhood ranks in its city or how taxes compare with another metro
 - App, for buyers: a page made for one buyer now reads in the app as it does on the web - the map of the picks, why each neighborhood is there, the homes that fit, Maybe, a reason under Not for us, and the button that sends the shortlist to the agent
 - Admin: a new Buyer pages tab shows what each buyer did with the page made for them — when they opened it and whether they came back, which tours they watched and how far, what they liked, were unsure of or passed on and why, their notes, and whether they sent their shortlist to the agent, with everything they did listed in order
 - Community Picks page: the row of places on each neighborhood now has its heading, Nearby
