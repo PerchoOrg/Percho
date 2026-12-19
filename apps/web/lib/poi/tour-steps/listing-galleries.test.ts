@@ -7,7 +7,13 @@
 
 import type { ResoMedia } from '@/lib/mls/reso-types';
 import { describe, expect, it } from 'vitest';
-import { pickCommunityMedia, subdivisionFilter } from './listing-galleries';
+import {
+  isOfCommunity,
+  pickCommunityMedia,
+  subdivisionFilter,
+  subdivisionKeys,
+  subdivisionsFilter,
+} from './listing-galleries';
 
 const gallery = (labels: Array<string | null>): ResoMedia[] =>
   labels.map((ImageOf, i) => ({
@@ -76,5 +82,49 @@ describe('pickCommunityMedia — a listing with its own pool (phase840)', () => 
   });
   it('keeps the Pool photos of a listing without one', () => {
     expect(pickCommunityMedia(gallery, false).map((m) => m.Order)).toEqual([2, 3, 4]);
+  });
+});
+
+describe('a community’s listings by every name the feed has for it (phase1063.14)', () => {
+  const at = { lat: 34.0729, lng: -84.1213 };
+
+  it('makes one spelling of each name, the row’s own stray space included', () => {
+    expect(subdivisionKeys('Bridleton ', ['Bridleton', 'BRIDLETON PH 2'])).toEqual(['bridleton']);
+    expect(subdivisionKeys('Manor Golf Course & Country Club', ['The Manor'])).toEqual([
+      'manor golf course and country club',
+      'manor',
+    ]);
+  });
+
+  it('asks the feed for any subdivision holding a name, without the city', () => {
+    const f = subdivisionsFilter("St. Ive's ", ['st ives']);
+    expect(f).toContain(
+      "(contains(tolower(SubdivisionName),'st. ive''s') or contains(tolower(SubdivisionName),'st ives'))",
+    );
+    expect(f).not.toContain('City eq');
+    expect(f).toContain("StandardStatus eq 'Closed'");
+    expect(f).not.toContain('Withdrawn');
+  });
+
+  it('keeps a listing of the same name near the community, not one across the metro', () => {
+    const near = { SubdivisionName: 'Bridleton Ph 2', Latitude: 34.074, Longitude: -84.12 };
+    expect(isOfCommunity(near, ['bridleton'], at)).toBe(true);
+    expect(isOfCommunity({ ...near, Latitude: 33.77, Longitude: -84.29 }, ['bridleton'], at)).toBe(
+      false,
+    );
+    expect(
+      isOfCommunity({ ...near, SubdivisionName: 'Bridleton Crossing' }, ['bridleton'], at),
+    ).toBe(false);
+  });
+
+  it('goes by the name alone where either has no point', () => {
+    const noPoint = { SubdivisionName: 'Bridleton', Latitude: null, Longitude: null };
+    expect(isOfCommunity(noPoint, ['bridleton'], at)).toBe(true);
+    expect(
+      isOfCommunity({ ...noPoint, Latitude: 33.77, Longitude: -84.29 }, ['bridleton'], {
+        lat: null,
+        lng: null,
+      }),
+    ).toBe(true);
   });
 });

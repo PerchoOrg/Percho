@@ -31,6 +31,7 @@
  * Photos wall until a film uses them (`LISTING_MATERIAL`, phase572).
  */
 import { createHash } from 'node:crypto';
+import { normalizeSubdivision } from '@/lib/fmls-stats/build';
 import { BridgeClient, hasBridgeCredentials } from '@/lib/mls/bridge-client';
 import type { ResoMedia, ResoProperty } from '@/lib/mls/reso-types';
 import { imageSizeOf } from '@/lib/poi/image-size';
@@ -39,6 +40,10 @@ import { type RunRow, type TourDb, mustWrite, saveStep } from './shared';
 
 /** Newest listings read. Agents reuse the same amenity set; eight is plenty. */
 const MAX_LISTINGS = 8;
+/** Read from the feed before the name and the place are checked: other subdivisions share the words. */
+const CANDIDATES = 60;
+/** A listing further than this from the community is another place of the same name. */
+const REACH_KM = 3;
 const MAX_PER_LISTING = 12;
 const MAX_PHOTOS = 40;
 /** The same floor a site photo has to clear (`ingest-page-photos.ts`). */
@@ -103,6 +108,51 @@ export function subdivisionFilter(name: string, city: string | null): string {
   // in Decatur).
   if (city) parts.push(`City eq ${quote(city)}`);
   return parts.join(' and ');
+}
+
+/**
+ * The names a community's homes are listed under: its own, and the feed's
+ * spellings the facts build has already counted as its (`fmls_names` — "Wild
+ * Timber Ph 02", "The Gates at Old Atlanta", a hand-kept other name). One
+ * spelling each (`normalizeSubdivision`). PURE.
+ *
+ * Why (phase1063.14): the step asked the feed for the row's name EXACTLY, in
+ * the row's city. Six of twenty communities then read "0 FMLS listings" and
+ * stopped for want of footage — a name with a trailing space (Bridleton), a
+ * row filed under the next town (Reserve at Old Atlanta), the feed's own name
+ * for the place (The Manor, Alcovy Place) — while the feed held their homes.
+ */
+export function subdivisionKeys(name: string, feedNames: readonly string[]): string[] {
+  return [...new Set([name, ...feedNames].map(normalizeSubdivision).filter(Boolean))];
+}
+
+/** The feed's listings whose subdivision holds any of the keys, to be checked by `isOfCommunity`. PURE. */
+export function subdivisionsFilter(name: string, keys: readonly string[]): string {
+  // The name as written too: "St. Ives" does not hold its own key "st ives".
+  const terms = [...new Set([name.trim().toLowerCase(), ...keys])].filter(Boolean);
+  return [
+    `(${terms.map((t) => `contains(tolower(SubdivisionName),${quote(t)})`).join(' or ')})`,
+    `PropertyType eq 'Residential'`,
+    `(${DISPLAYABLE.map((s) => `StandardStatus eq ${quote(s)}`).join(' or ')})`,
+  ].join(' and ');
+}
+
+/**
+ * The listing is this community's: its subdivision is one of the names, and
+ * it stands within reach of the community where both carry a point —
+ * subdivision names repeat across the metro (Harvest Park is in Suwanee and
+ * in Decatur), which the city used to settle. PURE.
+ */
+export function isOfCommunity(
+  p: Pick<ResoProperty, 'SubdivisionName' | 'Latitude' | 'Longitude'>,
+  keys: readonly string[],
+  at: { lat: number | null; lng: number | null },
+): boolean {
+  if (!keys.includes(normalizeSubdivision(p.SubdivisionName ?? null))) return false;
+  if (at.lat === null || at.lng === null || p.Latitude === null || p.Longitude === null)
+    return true;
+  // Flat-earth is exact enough at 34°N over a few kilometres.
+  return Math.hypot((p.Latitude - at.lat) * 111, (p.Longitude - at.lng) * 92) <= REACH_KM;
 }
 
 function sourceNote(p: ResoProperty): string {
@@ -198,17 +248,26 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
 
   const { data: community } = await sb
     .from('communities')
-    .select('id, name, city, state')
+    .select('id, name, city, state, lat, lng')
     .eq('id', run.entity_id)
     .maybeSingle();
   if (!community) return { error: 'not_found', message: 'No such community.' };
 
-  const feed = await new BridgeClient().listProperties(
-    { raw: subdivisionFilter(community.name, community.city) },
-    MAX_LISTINGS,
+  const { data: facts } = await sb
+    .from('community_home_facts')
+    .select('fmls_names')
+    .eq('community_id', community.id)
+    .maybeSingle();
+  const keys = subdivisionKeys(community.name, facts?.fmls_names ?? []);
+  const candidates = await new BridgeClient().listProperties(
+    { raw: subdivisionsFilter(community.name, keys) },
+    CANDIDATES,
     0,
     'ListingContractDate desc',
   );
+  const feed = {
+    value: candidates.value.filter((p) => isOfCommunity(p, keys, community)).slice(0, MAX_LISTINGS),
+  };
   const picked = feed.value.flatMap((p) =>
     pickCommunityMedia(p.Media ?? [], p.PoolPrivateYN === true)
       .slice(0, MAX_PER_LISTING)
