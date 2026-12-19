@@ -486,6 +486,9 @@ async function runBoardCommand(
                 '--steps',
                 'generate,explore,assemble',
                 '--off-air',
+                // No new paid clip (owner 2026-12-19: 「不用新的seedance 我觉得
+                // 效果很一般 很假 不如一张好看的高清照片」); one already made is reused.
+                '--no-seedance',
               ]
           : live;
   /** Runs one command; what stopped it, or null when it went through. */
