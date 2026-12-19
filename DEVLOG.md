@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 05:50 UTC — phase1066: the film's rules as they run and 202 rejected photos by reason, on one page for the owner
+
+**Owner**, opening the batch thread (Old Town Suwanee stays with the buyer-pages thread): 「先给我看你现在的编排规则 以及拒绝掉的照片 我来人工review一些 你来学习 总结新的规则 不要死板 不要固定模式和格式」.
+**Objective**: he reviews by hand first; the new rules for a film's count and form, and for which photos are out, are written from what he picks — not from a plan of mine.
+**Page**: `/demos/photo-rules-review-v1`. Part one, the community film's arrangement as the code runs it, with every fixed number named: 55–65 s, nine surrounding places, hand-approved → three schools → incumbents → round-robin, 4 miles near / 7 ceiling, clips per kind 3/3/2/1, ten surrounding shots or fifteen in all, the trim's order, the community first then one of seven stories. Part two, 202 of the 11,226 rejected photos in ten groups by reason — old class rule: interiors 30 of 1,911, food 24 of 878, what `isNoPicture` still refuses 28 of 266; tagger: adults 30 of 614, children 24 of 653, graphics and other 16 of 388; my by-eye rejections: interiors 14, food 10, "no information" / building site / outdated 16; single-home listing photos 10 of 5,234. One photo a place, picked by a hash of the id, no place of Old Town Suwanee's, nothing a person rejected (`reviewed_by`), no duplicates, wrong places or religious subjects. A toggle per photo and a line to paste back.
+**Decisions**: a sample by reason across the whole library rather than one community's rejections — the question is whether each rule is right, and one community shows a rule three times and another not at all. The first plan for the budget (a time ceiling in place of the shot count, posted to him before this) is set aside until his picks are read.
+**Nothing changed in the data**; no model call, no Google call. Built by a scratch script (not committed) from `poi_photos` and `pois`.
+**Next steps**: his picks and remarks → the rules written out for him → then code, proved on a community that is not Old Town Suwanee.
+
 ## 2026-12-19 05:20 UTC — phase1063.19: a community film shows a place in use — the bans on food, interiors and people were mine, and wrong
 
 **Owner**, after going through Old Town Suwanee's 132 rejected photos and taking 40 back: 「我发现一个问题 你拒绝的很多是高质量 很有信息量 很贴近生活 很有色彩 很有沉浸感的 / 有单独一个小孩正面特写不能用 但是有很多小孩 或者背面 或者看不太清楚 以整体为背景的完全可以用 / 店面的室内也是可以用的 不要只放外面 没有内容 / 你好好想想」.
