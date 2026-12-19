@@ -133,106 +133,114 @@
     },
     "columns": [
       {
-        "en": "Alpharetta"
+        "en": "Typical house",
+        "zh": "独栋典型价值"
       },
       {
-        "en": "Johns Creek"
+        "en": "Tax a year on $2M",
+        "zh": "200 万房产税/年"
       },
       {
-        "en": "San Francisco",
-        "zh": "旧金山"
-      },
-      {
-        "en": "Boston",
-        "zh": "波士顿"
-      },
-      {
-        "en": "Seattle",
-        "zh": "西雅图"
+        "en": "State income tax at $400K",
+        "zh": "40 万收入州税率"
       }
     ],
     "rows": [
       {
         "label": {
-          "en": "Typical single-family home value",
-          "zh": "独栋房典型价值"
+          "en": "Alpharetta"
         },
         "values": [
           {
             "en": "$722K"
           },
           {
-            "en": "$692K"
+            "en": "about $25–26K",
+            "zh": "约 $2.5–2.6 万"
           },
           {
-            "en": "$1.67M"
-          },
-          {
-            "en": "$835K"
-          },
-          {
-            "en": "$874K"
+            "en": "4.99%"
           }
         ]
       },
       {
         "label": {
-          "en": "Property tax a year on a $2M home",
-          "zh": "200 万的房子每年房产税"
+          "en": "Johns Creek"
         },
         "values": [
           {
-            "en": "about $25–26K",
-            "zh": "约 $2.5–2.6 万"
+            "en": "$692K"
           },
           {
             "en": "about $24K",
             "zh": "约 $2.4 万"
           },
           {
+            "en": "4.99%"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "San Francisco",
+          "zh": "旧金山"
+        },
+        "values": [
+          {
+            "en": "$1.67M"
+          },
+          {
             "en": "about $23.6K",
             "zh": "约 $2.36 万"
+          },
+          {
+            "en": "9.3%",
+            "zh": "9.3%"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Boston",
+          "zh": "波士顿"
+        },
+        "values": [
+          {
+            "en": "$835K"
           },
           {
             "en": "about $20.4K",
             "zh": "约 $2.04 万"
           },
           {
-            "en": "about $19.8K",
-            "zh": "约 $1.98 万"
+            "en": "5%",
+            "zh": "5%"
           }
         ]
       },
       {
         "label": {
-          "en": "State income tax on a $400K household income",
-          "zh": "家庭年收入 40 万的州所得税率"
+          "en": "Seattle",
+          "zh": "西雅图"
         },
         "values": [
           {
-            "en": "4.99%"
+            "en": "$874K"
           },
           {
-            "en": "4.99%"
+            "en": "about $19.8K",
+            "zh": "约 $1.98 万"
           },
           {
-            "en": "9.3% (top rate 13.3%)",
-            "zh": "9.3%（最高 13.3%）"
-          },
-          {
-            "en": "5% (9% above about $1.1M)",
-            "zh": "5%（约 110 万以上部分 9%）"
-          },
-          {
-            "en": "None on wages",
-            "zh": "工资不征州所得税"
+            "en": "None",
+            "zh": "无"
           }
         ]
       }
     ],
     "source": {
-      "en": "Home values: Zillow Home Value Index, single-family, November 2026. Property tax: each city and county's published 2026 rates applied to $2M, before Georgia homestead exemptions and after Boston's residential exemption. Income tax: 2026 state rates, married filing jointly.",
-      "zh": "房价：Zillow 房价指数（独栋），2026 年 11 月。房产税：按各市县公布的 2026 年税率计算 200 万房价，佐治亚未扣自住减免，波士顿已扣自住减免。所得税：2026 年各州税率，夫妻合并申报。"
+      "en": "Home values: Zillow Home Value Index, single-family, November 2026. Property tax: each city and county's published 2026 rates applied to $2M, before Georgia homestead exemptions and after Boston's residential exemption. Income tax: 2026 state rates, married filing jointly. California tops out at 13.3%; Massachusetts adds 4% above about $1.1M; Washington taxes no wages.",
+      "zh": "房价：Zillow 房价指数（独栋），2026 年 11 月。房产税：按各市县公布的 2026 年税率计算 200 万房价，佐治亚未扣自住减免，波士顿已扣自住减免。所得税：2026 年各州税率，夫妻合并申报。 加州最高 13.3%；麻州约 110 万以上部分加 4%；华盛顿州工资不征州所得税。"
     }
   }
 ]
