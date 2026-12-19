@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 22:55 UTC — phase1068.4: every Georgia city our communities sit in has a row; 611 unincorporated communities get their postal city
+
+**Owner**: 「现在做所有缺失的城市」, then 「先摸清情况 计划 不要直接做」; on the plan, 「都按照你建议的做」: city rows only (no city films), city-hall centres, postal cities for the unincorporated with none, no relabelling of named rows now.
+**Found** (read only): 22,733 communities in GA, 1 in SC. Of GA's 538 incorporated places 117 hold a community; 53 had a `cities` row, **64 did not** (1,732 communities — Dunwoody 319, Stonecrest 268, Mulberry 219, Chamblee 120, Union City 85, Austell 68, East Point 64, Peachtree City 50, Doraville 48, College Park 44, …). 12,632 communities are outside every city's limits. 1,277 had no city: 537 inside a city with a row, 109 inside a missing one, 630 unincorporated (Gwinnett 208, Cobb 207, DeKalb 132, Forsyth 80), 1 with no point.
+**Actions**:
+- `pnpm city:add "<name>" GA` × 64, all `inactive`, each with Census limits, county and its city hall as the centre (64 Places lookups, ~$2). The Census names Athens "Athens-Clarke County unified government (balance)": that row renamed by hand to `Athens` / `athens-ga` / `city:athens-ga` (centre Athens City Hall). Its Census figures are looked up by name (`fetchCityCensus`), so a city film for Athens will need that lookup to know the long name.
+- `scripts/admin/backfill-community-city.ts` (new): an unincorporated community with no city takes the city most of its ZIP's other unincorporated communities carry — our rows, no outside call; only `city is null` rows written. Ran `--apply`: **611 filled** (Marietta 111, Cumming 56, Lawrenceville 52, Atlanta 36, Stone Mountain 29, Decatur 29, …). 14 took a ZIP's leader under 60% (30518 Buford over Sugar Hill, 30340 Atlanta over Doraville, 30071 Norcross) — each the ZIP's own postal name. Ids by city: `scripts/admin/data/backfill-community-city-2026-12-19.json` (to take back: set `city` null on them).
+**Left without a city: 666** — 646 inside a city with a row (`explore` sets them when filmed, phase1034), 19 in 30288 (Conley; no neighbour in our rows to read), Regency Park (no ZIP).
+**Buyer-facing**: none now. Inactive rows show nowhere (`c/[slug]` `cityPage`, `around.ts` read `active` only; picks read by slug / geo unit then `active`); the admin city list grows by 64. Cards change only as films are made: the 1,732 in the new cities then carry their real city (Lithonia → Stonecrest, Atlanta → Dunwoody), as Sandy Springs' 546 will.
+**Checks**: web `tsc` + `tsconfig.scripts.json` 0; the new script lint clean; `pnpm unreachable` ok. `pnpm check` red at lint on others' files (admin tables, mobile feed, two tests) — not touched here; tests not run (no app or lib code changed).
+
 ## 2026-12-19 22:15 UTC — phase1068.3: South Fulton added as a city — Fulton communities inside it get a city at explore
 
 **Owner**: 「加城市」 (after phase1068.2: Bedford Estates stopped at explore with no city — its point is inside South Fulton, which had no `cities` row).
