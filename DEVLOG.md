@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 03:41 UTC — phase1063.14: the batch for briefs 2–5 — 18 boards on /review, 2 stopped; why six first read "0 FMLS listings"
+
+**The first pass**: 14 boards, 6 stopped `no_community_footage` — and five of the six said "no community photo in 0 FMLS listing(s)" of places the feed plainly lists.
+**Cause**: the `listings` step asked the feed for the row's name EXACTLY, in the row's city (`subdivisionFilter`). So: "Bridleton " (a Nextdoor row's trailing space) matched nothing; Reserve at Old Atlanta is filed under Duluth and listed under Suwanee; the feed says "The Manor" and "Alcovy Place" where the rows say "Manor Golf Course & Country Club" and "Alcovy at Alpharetta". The step that is "THE source of a community's own footage" was missing communities for a spelling.
+**Fix** (`lib/poi/tour-steps/listing-galleries.ts`, tests): `subdivisionKeys` — the row's name and every feed name the facts build has counted as its (`community_home_facts.fmls_names`), one spelling each; `subdivisionsFilter` — any subdivision holding one of them, no city; `isOfCommunity` — the normalised name is one of the keys and the listing stands within 3 km of the community (the city's old job: Harvest Park is in Suwanee and in Decatur). Sixty candidates read, the newest eight that pass kept. `subdivisionFilter` stays for a city's neighbourhoods (`city-homes.ts`).
+**Then**: `community:facts --apply` from the reference worktree, so the two feed names added in phase1063.11 are counted — 143,899 sold + 27,883 for sale, 8,732 rows written, 31 removed (no `--profiles`). The six run again:
+- Bridleton — 40 community photos from 5 listings → board (3 shots in the community). Reserve at Old Atlanta — 36 from 6 → board (3). Alcovy at Alpharetta — 26 from 4 → board (2). Manor Golf Course & Country Club — 2 from 1 → board (1).
+- **Still stopped**: Gates at Old Atlanta (4 photos from 2 listings, none kept by the tag and the filters) and Creekview Glen (8 listings, no photo labelled for the community). Both were B4's near neighbours, not its one true fit; they wait for photos.
+**On /review now, 18**: B2 bridleton, paddocks, reserve-at-old-atlanta, brookmere-at-johns-creek · B3 park-walke (8 in the community), hawthorn (1), alcovy-at-alpharetta, manor-golf-course-country-club (1), mayfair-on-main, hearthstone · B4 villages-at-shakerag (1), overlook-at-old-atlanta · B5 courtyards-at-traditions, piedmont-corners, westbrook-village (1), west-oaks-2, summerfield-cumming, parkside-on-post. Not passed by me. Four open on one shot inside the community — the reviewers' call, by the rule that parked such boards on 2026-12-17.
+**Row names the films will carry**: "Manor Golf Course & Country Club" and "Alcovy at Alpharetta" are the county's plat names; people say The Manor and Alcovy Place. Renaming a row is the owner's call.
+**Cost**: Claude ledger $252.37 of $330 (the batch about $20; the re-runs kept their research).
+**Learnings**: every community that had stopped `no_community_footage` before this fix may have stopped for a spelling. The 19 parked in Need photos on 2026-12-17 and the Atlanta ones of phase1052 are worth one more `listings` pass — proposed, not run.
+
 ## 2026-12-19 03:16 UTC — phase1063.11–.13: twenty communities sent to be filmed for briefs 2–5; the page learns Chinese, one level, the association, the drive, city limits and tables of facts
 
 **Owner**, on the four reports: 「按你的 我们按照最高定制标准 该改的改 该拍的拍 不需要compromise」.
