@@ -223,30 +223,47 @@ export function commercialAllowance({
  */
 export function trimSurroundingShots<
   T extends { poi_id?: string | null; bucket?: string | null; sort_order?: number },
->(shots: readonly T[], max: number): T[] {
+>(
+  shots: readonly T[],
+  max: number,
+  /**
+   * A shot of a photo the owner approved by hand: the last to go
+   * (phase1063.19). Old Town Suwanee's H Mart kept its storefront and lost the
+   * produce hall he had just taken back, because a place's later shot went
+   * first and his pick was the later one.
+   */
+  approved: (s: T) => boolean = () => false,
+): T[] {
   const out = [...shots];
   const around = () => out.filter((s) => s.bucket !== 'amenities');
   while (around().length > max) {
     const count = new Map<string, number>();
     for (const s of around()) count.set(s.poi_id ?? '', (count.get(s.poi_id ?? '') ?? 0) + 1);
-    const lastIndex = (test: (s: T) => boolean) => {
-      for (let i = out.length - 1; i >= 0; i--) {
-        const s = out[i];
-        if (s && s.bucket !== 'amenities' && test(s)) return i;
-      }
-      return -1;
-    };
     const most = Math.max(...count.values());
     const ofMost = (s: T) => count.get(s.poi_id ?? '') === most;
-    let at = -1;
-    if (most > 1) {
-      at = lastIndex((s) => ofMost(s) && s.bucket !== 'schools');
-      if (at < 0) at = lastIndex(ofMost);
-    } else {
-      at = lastIndex((s) => COMMERCIAL_BUCKETS.has(s.bucket ?? ''));
-      if (at < 0) at = lastIndex((s) => s.bucket !== 'schools');
-      if (at < 0) at = lastIndex(() => true);
-    }
+    // Among the shots nobody approved first; an approved one only when there is no other.
+    const choose = (spare: boolean) => {
+      const lastIndex = (test: (s: T) => boolean) => {
+        for (let i = out.length - 1; i >= 0; i--) {
+          const s = out[i];
+          if (s && s.bucket !== 'amenities' && !(spare && approved(s)) && test(s)) return i;
+        }
+        return -1;
+      };
+      let at = -1;
+      if (most > 1) {
+        at = lastIndex((s) => ofMost(s) && s.bucket !== 'schools');
+        if (at < 0) at = lastIndex(ofMost);
+      }
+      if (at < 0 && (most === 1 || spare)) {
+        at = lastIndex((s) => COMMERCIAL_BUCKETS.has(s.bucket ?? ''));
+        if (at < 0) at = lastIndex((s) => s.bucket !== 'schools');
+        if (at < 0) at = lastIndex(() => true);
+      }
+      return at;
+    };
+    let at = choose(true);
+    if (at < 0) at = choose(false);
     out.splice(at, 1);
   }
   return out.length === shots.length

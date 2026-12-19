@@ -79,6 +79,32 @@ describe('surroundingShotBudget / trimSurroundingShots (phase1055)', () => {
     expect(ids(1)).toEqual(['own', 'high']);
   });
 
+  it('trims what the owner approved by hand last (phase1063.19)', () => {
+    const film = [
+      { id: 'own', poi_id: 'own', bucket: 'amenities' },
+      { id: 'front', poi_id: 'hmart', bucket: 'asian_community' },
+      { id: 'produce', poi_id: 'hmart', bucket: 'asian_community' },
+      { id: 'trail', poi_id: 'greenway', bucket: 'outdoor' },
+      { id: 'band', poi_id: 'barn', bucket: 'other' },
+    ];
+    const byHand = new Set(['produce', 'band']);
+    const ids = (max: number) =>
+      trimSurroundingShots(film, max, (s) => byHand.has(s.id)).map((s) => s.id);
+    // The storefront goes, not the produce hall he took back.
+    expect(ids(3)).toEqual(['own', 'produce', 'trail', 'band']);
+    // Then a place nobody approved, before one he did.
+    expect(ids(2)).toEqual(['own', 'produce', 'band']);
+    // Only when nothing else is left does an approved shot go.
+    expect(ids(1)).toEqual(['own', 'produce']);
+    // Without approvals, as before: the place's later shot.
+    expect(trimSurroundingShots(film, 3).map((s) => s.id)).toEqual([
+      'own',
+      'front',
+      'trail',
+      'band',
+    ]);
+  });
+
   it('numbers the shots again', () => {
     const film = [
       { poi_id: 'own', bucket: 'amenities', sort_order: 0 },

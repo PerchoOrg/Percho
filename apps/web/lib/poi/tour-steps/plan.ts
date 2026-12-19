@@ -228,7 +228,24 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   const bucketOf = (id: string) => bucketByPoiId.get(id) ?? 'other';
   // Incumbents are the places in THIS community's last cut (phase660), not
   // every photo some other community's plan stamped `approved`.
-  const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
+  //
+  // And only once there is a film (phase1063.19). The rule keeps what has been
+  // reviewed and rendered from being re-shuffled; a plan that has only ever
+  // been a board has neither. Old Town Suwanee's first board was planned while
+  // PlayTown, Ippolito's and Everett's Music Barn had every photo rejected, so
+  // far parks took their places — and when the owner took those photos back,
+  // the nine incumbents still held every seat.
+  const { data: cutBefore } = await sb
+    .from('tour_assemblies')
+    .select('id')
+    .eq('community_id', run.entity_id)
+    .eq('status', 'ready')
+    .limit(1);
+  const lastCut = new Set(
+    cutBefore?.length || run.scope.kind !== 'community'
+      ? plannedShots(run).map((sh) => sh.poi_id)
+      : [],
+  );
   // Photos this community has refused, and the shop allowance once the first
   // cut has shown it is needed. (Until phase1063.19 also every photo with
   // people up close — `showsPeople`; the owner wants those in.)
@@ -367,9 +384,29 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   }
   // The surroundings in balance with the community (`surroundingShotBudget`).
   {
-    const all = computed.shots as Array<{ poi_id?: string | null; bucket?: string | null }>;
+    const all = computed.shots as Array<{
+      photo_id?: string;
+      poi_id?: string | null;
+      bucket?: string | null;
+    }>;
     const own = all.filter((sh) => sh.bucket === 'amenities').length;
-    computed = { ...computed, shots: trimSurroundingShots(all, surroundingShotBudget(own)) };
+    // What the owner approved by hand is the last to be trimmed.
+    const { data: byHand } = await sb
+      .from('poi_photos')
+      .select('id')
+      .in(
+        'id',
+        all.map((sh) => sh.photo_id).filter((id): id is string => Boolean(id)),
+      )
+      .eq('status', 'approved')
+      .not('reviewed_by', 'is', null);
+    const approved = new Set((byHand ?? []).map((r) => r.id as string));
+    computed = {
+      ...computed,
+      shots: trimSurroundingShots(all, surroundingShotBudget(own), (sh) =>
+        approved.has(sh.photo_id ?? ''),
+      ),
+    };
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.
