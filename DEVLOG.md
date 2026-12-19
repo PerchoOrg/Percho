@@ -47,6 +47,13 @@ rotation, not on the way in.
 **Checks**: typecheck 0; web 2468 / mobile 1434 tests; unreachable ok; the touched files lint clean (`pnpm lint` still red on main in other files).
 **Next steps**: when the photo rules settle — one batch: the 112 on-show boards and the 16, planned again under both sets of rules, on the owner's word.
 
+## 2026-12-19 14:45 UTC — phase1066.6: the nine boards on show; Georgetown of Atlanta's city; his one send-back
+
+**Owner**: 「都批准了」 — he passed the eight himself (14:06–14:09). All nine are on show: Mayfair on Main v5, Avignon v5, Briarmoor Manor v7, West Highlands v9, Woodstock Knoll v10, Woodbury Park v7, Parkview Estates v5, Georgetown of Atlanta v7, and Chosewood v8 after one send-back.
+**Georgetown of Atlanta stopped at `explore`** — `explore_incomplete: no city`; the row came from county GIS with `city` null (DeKalb, 30341). Told him; he said 「和离他近的社区保持一致」. The nearest community is Atlanta's (Hawthorne Cove, 320 m), three of the nearest five, and Briarmoor Manor, filmed beside it, is Atlanta; the nearest ten and twenty split evenly with Chamblee, and I said so. `communities.city = 'Atlanta'`, the board retried (`retryBoard`), rendered and on show at 14:22.
+**His send-back** — Chosewood v7, shot 17, "People close up": OxFit's kettlebell class, six people in a row facing the lens. On Mayfair he had kept a Pilates class seen from the side. Added to the labels (304) and the prompt now says a class is usable from the side or behind, not lined up facing the camera — **the tagger still calls this photo usable (0.95)**; 99 of his 112 kept, 47 of 192 let in, 80%. The prompt has stopped moving that number: the board is where such a shot is caught.
+**Still to do**: a chain shown inside a shopping centre; a neighbour's shopfront under a shop's name; snapshots where a place has nothing better; one city's people filters and a board; the remaining communities' rejections.
+
 ## 2026-12-19 08:10 UTC — phase1066.4–.5: the eight boards under review made again the new way
 
 **Owner**: Mayfair on Main's board v5 passed by him (07:05, on show); on the other eight 「我看4个 你学习 然后你做另外4个」, then 「这4个」 for his four pages with no mark on any (`/demos/rejudged-west-highlands`, `-briarmoor-manor`, `-avignon-cumming`, `-georgetown-of-atlanta`). So nothing new to learn from them; all eight went through as the tagger had them.

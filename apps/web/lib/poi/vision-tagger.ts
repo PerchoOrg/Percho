@@ -183,7 +183,8 @@ photo is usually a snapshot:
 But the place doing what it is FOR is usable, people and all, when they are
 busy with it and not with the camera: the show on an amphitheatre's stage
 seen with its stage and lights, horses being groomed at the stables, friends
-at the bar of a sports lounge, a class under way in a bright studio, the hot
+at the bar of a sports lounge, a class under way in a bright studio seen
+from the side or behind (NOT a class lined up facing the camera), the hot
 line at a cafeteria, a pair of cocktails on the bar. A glass display case of
 cakes or ice cream is still only a case; one small child alone in the middle
 of the frame is still that child's picture.
