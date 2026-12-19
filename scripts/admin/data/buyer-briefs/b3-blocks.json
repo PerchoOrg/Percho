@@ -1,8 +1,7 @@
 [
   {
     "title": {
-      "en": "Alpharetta and Johns Creek by the numbers",
-      "zh": "Alpharetta 和 Johns Creek 的社区数"
+      "en": "Alpharetta and Johns Creek by the numbers"
     },
     "columns": [
       {
@@ -15,8 +14,7 @@
     "rows": [
       {
         "label": {
-          "en": "Among metro Atlanta's 3,000 most traded communities",
-          "zh": "在亚特兰大成交最活跃的 3,000 个社区里"
+          "en": "Among metro Atlanta's 3,000 most traded communities"
         },
         "values": [
           {
@@ -29,8 +27,7 @@
       },
       {
         "label": {
-          "en": "Selling 5 or more homes a year",
-          "zh": "每年成交 5 套以上"
+          "en": "Selling 5 or more homes a year"
         },
         "values": [
           {
@@ -43,8 +40,7 @@
       },
       {
         "label": {
-          "en": "Selling 10 or more a year",
-          "zh": "每年成交 10 套以上"
+          "en": "Selling 10 or more a year"
         },
         "values": [
           {
@@ -57,92 +53,76 @@
       },
       {
         "label": {
-          "en": "Most homes sold",
-          "zh": "成交最多的社区"
+          "en": "Most homes sold"
         },
         "values": [
           {
-            "en": "Windward, 77 a year",
-            "zh": "Windward，每年 77 套"
+            "en": "Windward, 77 a year"
           },
           {
-            "en": "Country Club of the South, 29 a year",
-            "zh": "Country Club of the South，每年 29 套"
+            "en": "Country Club of the South, 29 a year"
           }
         ]
       }
     ],
     "source": {
-      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho. A community is one subdivision name within a county.",
-      "zh": "FMLS 成交记录，2021 年 12 月至 2026 年 11 月，由 Percho 统计。同一个县内同名的小区算一个社区。"
+      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho. A community is one subdivision name within a county."
     }
   },
   {
     "title": {
-      "en": "Where Windward stands in Alpharetta",
-      "zh": "Windward 在 Alpharetta 排第几"
+      "en": "Where Windward stands in Alpharetta"
     },
     "columns": [],
     "rows": [
       {
         "label": {
-          "en": "Homes sold a year",
-          "zh": "每年成交套数"
+          "en": "Homes sold a year"
         },
         "values": [
           {
-            "en": "77 — 1st of 161",
-            "zh": "77 套，161 个里第 1"
+            "en": "77 — 1st of 161"
           }
         ]
       },
       {
         "label": {
-          "en": "Sales volume a year",
-          "zh": "每年成交总额"
+          "en": "Sales volume a year"
         },
         "values": [
           {
-            "en": "$86M — 1st in Alpharetta, 7th in metro Atlanta",
-            "zh": "$86M，Alpharetta 第 1，全亚特兰大第 7"
+            "en": "$86M — 1st in Alpharetta, 7th in metro Atlanta"
           }
         ]
       },
       {
         "label": {
-          "en": "Median sale price",
-          "zh": "成交中位价"
+          "en": "Median sale price"
         },
         "values": [
           {
-            "en": "$914K — 16th of the 84 selling 5 or more a year",
-            "zh": "$914K，在每年成交 5 套以上的 84 个社区里第 16"
+            "en": "$914K — 16th of the 84 selling 5 or more a year"
           }
         ]
       }
     ],
     "source": {
-      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho.",
-      "zh": "FMLS 成交记录，2021 年 12 月至 2026 年 11 月，由 Percho 统计。"
+      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho."
     }
   },
   {
     "title": {
-      "en": "Buying at about $2M: here and three other cities",
-      "zh": "200 万左右买房：这里和另外三个城市"
+      "en": "Buying at about $2M: here and three other cities"
     },
     "columns": [
       {
-        "en": "Typical house",
-        "zh": "独栋典型价值"
+        "en": "Typical house"
       },
       {
-        "en": "Tax a year on $2M",
-        "zh": "200 万房产税/年"
+        "en": "Tax a year on $2M"
       },
       {
-        "en": "State income tax at $400K",
-        "zh": "40 万收入州税率"
+        "en": "State income tax at $400K"
       }
     ],
     "rows": [
@@ -155,8 +135,7 @@
             "en": "$722K"
           },
           {
-            "en": "about $25–26K",
-            "zh": "约 $2.5–2.6 万"
+            "en": "about $25–26K"
           },
           {
             "en": "4.99%"
@@ -172,8 +151,7 @@
             "en": "$692K"
           },
           {
-            "en": "about $24K",
-            "zh": "约 $2.4 万"
+            "en": "about $24K"
           },
           {
             "en": "4.99%"
@@ -182,65 +160,55 @@
       },
       {
         "label": {
-          "en": "San Francisco",
-          "zh": "旧金山"
+          "en": "San Francisco"
         },
         "values": [
           {
             "en": "$1.67M"
           },
           {
-            "en": "about $23.6K",
-            "zh": "约 $2.36 万"
+            "en": "about $23.6K"
           },
           {
-            "en": "9.3%",
-            "zh": "9.3%"
+            "en": "9.3%"
           }
         ]
       },
       {
         "label": {
-          "en": "Boston",
-          "zh": "波士顿"
+          "en": "Boston"
         },
         "values": [
           {
             "en": "$835K"
           },
           {
-            "en": "about $20.4K",
-            "zh": "约 $2.04 万"
+            "en": "about $20.4K"
           },
           {
-            "en": "5%",
-            "zh": "5%"
+            "en": "5%"
           }
         ]
       },
       {
         "label": {
-          "en": "Seattle",
-          "zh": "西雅图"
+          "en": "Seattle"
         },
         "values": [
           {
             "en": "$874K"
           },
           {
-            "en": "about $19.8K",
-            "zh": "约 $1.98 万"
+            "en": "about $19.8K"
           },
           {
-            "en": "None",
-            "zh": "无"
+            "en": "None"
           }
         ]
       }
     ],
     "source": {
-      "en": "Home values: Zillow Home Value Index, single-family, November 2026. Property tax: each city and county's published 2026 rates applied to $2M, before Georgia homestead exemptions and after Boston's residential exemption. Income tax: 2026 state rates, married filing jointly. California tops out at 13.3%; Massachusetts adds 4% above about $1.1M; Washington taxes no wages.",
-      "zh": "房价：Zillow 房价指数（独栋），2026 年 11 月。房产税：按各市县公布的 2026 年税率计算 200 万房价，佐治亚未扣自住减免，波士顿已扣自住减免。所得税：2026 年各州税率，夫妻合并申报。 加州最高 13.3%；麻州约 110 万以上部分加 4%；华盛顿州工资不征州所得税。"
+      "en": "Home values: Zillow Home Value Index, single-family, November 2026. Property tax: each city and county's published 2026 rates applied to $2M, before Georgia homestead exemptions and after Boston's residential exemption. Income tax: 2026 state rates, married filing jointly. California tops out at 13.3%; Massachusetts adds 4% above about $1.1M; Washington taxes no wages."
     }
   }
 ]

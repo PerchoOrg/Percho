@@ -404,7 +404,6 @@ async function main() {
     middle: brief.middle,
     ...(brief.builtSince !== undefined ? { builtSince: brief.builtSince } : {}),
     builtRequired: brief.builtRequired,
-    lang: brief.lang,
     oneLevel: brief.oneLevel,
     noHoa: brief.noHoa,
     ...(brief.anchor ? { anchor: brief.anchor } : {}),
@@ -498,25 +497,14 @@ async function main() {
   }
   const agent = await sb.from('agents').select('id, name').eq('slug', agentSlug).maybeSingle();
   if (agent.error || !agent.data) throw new Error(`no agent with the slug ${agentSlug}`);
-  // The letter is the agent's to rewrite; on a Chinese page its draft is Chinese.
-  const first = (name: string) => name.trim().split(/\s+/)[0] ?? name.trim();
-  const letter =
-    brief.lang === 'zh'
-      ? {
-          // The name as given: a Chinese name has no first word to greet by.
-          title: `${(client ?? '').trim()}，为你挑的 ${pageIds.length} 个小区`,
-          note: [
-            `${(client ?? '').trim()} 你好，`,
-            '',
-            '这几个小区是我按你说的条件一个个挑的。有空先看看视频，喜欢的点“喜欢”，拿不准的点“再看看”，看完发给我，我来安排看房。',
-            '',
-            `— ${first(agent.data.name)}`,
-          ].join('\n'),
-        }
-      : {
-          title: letterTitle(client ?? '', pageIds.length),
-          note: letterNote(client ?? '', agent.data.name),
-        };
+  // The letter is the agent's to rewrite; it promises nothing the page does not have.
+  const letter = {
+    title: letterTitle(client ?? '', pageIds.length, cityIds.length),
+    note: letterNote(client ?? '', agent.data.name).replace(
+      ', and left a line under each one on why I picked it.',
+      '.',
+    ),
+  };
   const fresh = pickCode();
   const { error } = await sb.from('community_picks').insert({
     code: fresh,

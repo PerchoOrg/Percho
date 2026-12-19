@@ -8,12 +8,13 @@
   "builtRequired": true,
   "oneLevel": true,
   "noHoa": true,
-  "notCities": ["Buford"],
+  "notCities": [
+    "Buford"
+  ],
   "anchor": {
     "name": "Windermere",
     "lat": 34.1387,
     "lng": -84.1179,
     "minutes": 30
-  },
-  "lang": "zh"
+  }
 }

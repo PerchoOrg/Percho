@@ -1043,8 +1043,6 @@ export type PickPage =
       cityLimits: { name: string; ring: { lat: number; lng: number }[] }[];
       /** Blocks of facts above the communities, written for this buyer; empty on every other list. */
       blocks: BriefBlock[];
-      /** The language a buyer's own page opens in (phase1063.13); "en" for every other list. */
-      lang: 'en' | 'zh';
       /** The place the buyer wants to stay near, for the map of the picks; null when the brief names none. */
       anchor: { name: string; lat: number; lng: number } | null;
       /** What the homes under each community are: in the budget, or fitting the buyer's brief (phase1063). */
@@ -1145,7 +1143,6 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     note: row.note,
     criteria: brief ? briefWords(brief) : criteriaWords(row.filters as Partial<PickFilters> | null),
     homesAre: brief ? 'brief' : 'budget',
-    lang: brief?.lang ?? 'en',
     blocks: brief?.blocks ?? [],
     cityLimits,
     anchor: brief?.anchor

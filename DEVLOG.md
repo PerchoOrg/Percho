@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 21:35 UTC — phase1063.27: the buyer's pages English only
+
+**Owner**, reviewing the four drafts: 「不要中文 全英文就好」 — his 2026-12-18 「中英可以互换」 withdrawn; CLAUDE.md §1 stands for these pages too.
+**Code**: the EN | 中文 switch, the Chinese dictionary and the shape-turning of the server's lines are gone (`app/p/[code]/words.ts` is the page's English words, gathered; a test that none of it is Chinese); `lang` is out of the brief; a block's lines are `{ en }` alone; the drafted letter is English and no longer promises "a line under each one". `pickBriefSchema` now strips a field it does not know, so a stored brief that still carried `lang` is read, not dropped — without that, every buyer page would have read as an ordinary list the moment this deployed.
+**Data**: `lang` and every `zh` taken out of the six stored briefs and the brief files; the three Chinese drafts rewritten in English — Baojun "Baojun, 10 places I'd love to show you", Amanda "Amanda, 3 communities I'd love to show you", and the fifth "[Name], 9 communities I'd love to show you" (a placeholder nobody could send by mistake; Vivian types the name). Pages with the buyer untouched but for the field.
+**Also from my own review before his** (phase1063.26): Ruoling's letter no longer promises lines nobody wrote; the brief line says a preferred build year; the five-city table turned on its side for a phone.
+**Checks**: web 2475 / mobile 1434 tests; tsc 0; unreachable ok.
+
 ## 2026-12-19 20:18 UTC — phase1067.2: the phone credits each Google photo on the frame, lower right
 
 **Owner**, on his phone (the card: the credit under the progress dashes; full screen: "Google Photo: Swa", cut by the side crop): burned in cannot sit in the corner of both, so 「好」 to the phone drawing it.

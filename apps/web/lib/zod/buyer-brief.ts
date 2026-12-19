@@ -25,8 +25,6 @@ export const buyerBriefSchema = z
     builtSince: z.number().int().min(1900).max(2100).optional(),
     /** The buyer said new or nearly new, not "prefer": only homes built since (or new by the listing's word) fit. */
     builtRequired: z.boolean().default(false),
-    /** The language the page opens in; the buyer can switch it. */
-    lang: z.enum(['en', 'zh']).default('en'),
     /** Preferences, counted beside the fit: one level, no association. */
     oneLevel: z.boolean().default(false),
     noHoa: z.boolean().default(false),
@@ -61,11 +59,8 @@ const placeFactsSchema = z.object({
 });
 export type BriefPlaceFacts = z.infer<typeof placeFactsSchema>;
 
-/** A line in both of the page's languages; the Chinese is shown where there is one. */
-const wordsSchema = z.object({
-  en: z.string().trim().min(1).max(240),
-  zh: z.string().trim().min(1).max(240).optional(),
-});
+/** A line of a block. Kept as `{ en }`: the page is English only (owner 2026-12-19). */
+const wordsSchema = z.object({ en: z.string().trim().min(1).max(240) });
 
 /**
  * A block of facts above a page's communities, answering what one buyer asked
@@ -83,12 +78,7 @@ export const briefBlockSchema = z.object({
     .min(1)
     .max(24),
   /** Where the figures are from, and what they leave out — longer than a cell. */
-  source: z
-    .object({
-      en: z.string().trim().min(1).max(600),
-      zh: z.string().trim().min(1).max(600).optional(),
-    })
-    .optional(),
+  source: z.object({ en: z.string().trim().min(1).max(600) }).optional(),
 });
 export type BriefBlock = z.infer<typeof briefBlockSchema>;
 
@@ -104,7 +94,11 @@ export const pickBriefSchema = buyerBriefSchema
     blocks: z.array(briefBlockSchema).max(6).default([]),
     /** The day the feed was read, YYYY-MM-DD. */
     readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  });
+  })
+  // A stored brief may carry a field since dropped (`lang`, 2026-12-19): read
+  // past it rather than lose the whole brief — a list without one reads as an
+  // ordinary list and its buyer's page falls apart.
+  .strip();
 export type PickBrief = z.infer<typeof pickBriefSchema>;
 
 /** A stored brief read back; null for a list without one, or one that no longer fits the shape. */

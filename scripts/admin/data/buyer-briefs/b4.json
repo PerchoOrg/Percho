@@ -4,8 +4,9 @@
     "max": 600000
   },
   "bedsMin": 4,
-  "middle": ["Riverwatch"],
+  "middle": [
+    "Riverwatch"
+  ],
   "builtSince": 2015,
-  "builtRequired": false,
-  "lang": "zh"
+  "builtRequired": false
 }

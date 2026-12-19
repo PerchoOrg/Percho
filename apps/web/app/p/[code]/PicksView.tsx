@@ -26,7 +26,7 @@ import {
 } from 'react';
 import { PicksMap } from './ExploreMap';
 import { PlaceExplore } from './PlaceExplore';
-import { LANGS, type Lang, WORDS, type Words } from './words';
+import { WORDS, type Words } from './words';
 
 type OpenPage = Extract<PickPage, { closed: false }>;
 type Verdict = PickPagePlace['reaction']['verdict'];
@@ -56,9 +56,8 @@ function post(code: string, path: string, body: unknown): Promise<boolean> {
  */
 const Previewing = createContext(false);
 
-/** The page's words in the language chosen (phase1063.13) — English on every list but a buyer's own. */
-const PageWords = createContext<Words>(WORDS.en);
-const LANG_KEY = 'percho-picks-lang';
+/** The page's words (`./words.ts`). */
+const PageWords = createContext<Words>(WORDS);
 
 function usePost(code: string) {
   const previewing = useContext(Previewing);
@@ -97,18 +96,7 @@ export function PicksView({
   // Any answer given since the last send: a heart, a reason, a note.
   const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
-  // The list's own language first; what this reader chose before, once the page is theirs.
-  const [lang, setLang] = useState<Lang>(page.lang);
-  useEffect(() => {
-    if (page.homesAre !== 'brief') return;
-    const kept = window.localStorage.getItem(LANG_KEY);
-    if (kept === 'en' || kept === 'zh') setLang(kept);
-  }, [page.homesAre]);
-  const chooseLang = (next: Lang) => {
-    setLang(next);
-    window.localStorage.setItem(LANG_KEY, next);
-  };
-  const w = WORDS[page.homesAre === 'brief' ? lang : 'en'];
+  const w = WORDS;
   const send = (path: string, body: unknown) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
   // Kept across renders: the map is drawn again whenever its points are new ones.
@@ -156,28 +144,7 @@ export function PicksView({
           <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
             {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
             诚意一些」): their picture, the title, the note in their words. */}
-            <div className="flex items-start justify-between">
-              <Face agent={agent} size={64} />
-              {/* The page in the reader's language (phase1063.13) — a buyer's own page only. */}
-              {page.homesAre === 'brief' ? (
-                <div className="flex overflow-hidden rounded-full border border-[#E2E2E2] text-[13px] font-semibold">
-                  {LANGS.map((l) => (
-                    <button
-                      key={l.key}
-                      type="button"
-                      onClick={() => chooseLang(l.key)}
-                      aria-pressed={lang === l.key}
-                      className="min-h-[32px] px-3"
-                      style={
-                        lang === l.key ? { background: GREEN, color: '#FFFFFF' } : { color: '#111' }
-                      }
-                    >
-                      {l.label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            <Face agent={agent} size={64} />
             <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
               {page.title}
             </h1>
@@ -185,9 +152,7 @@ export function PicksView({
               <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
             ) : null}
             {page.criteria.length > 0 ? (
-              <p className="mt-3 text-[13px] text-[#5E5E5E]">
-                {page.criteria.map(w.criteria).join(' · ')}
-              </p>
+              <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
             ) : null}
 
             {/* Where the picks are, all on one map (phase1063); a number is its card's. */}
@@ -220,7 +185,7 @@ export function PicksView({
 
             {/* What this buyer asked that no card answers (phase1063.13), in the page's language. */}
             {page.blocks.map((block) => (
-              <FactsBlock key={block.title.en} block={block} lang={w === WORDS.zh ? 'zh' : 'en'} />
+              <FactsBlock key={block.title.en} block={block} />
             ))}
 
             <div className="mt-5 space-y-5">
@@ -276,10 +241,9 @@ export function PicksView({
   );
 }
 
-/** A small table of facts written for one buyer; a line's Chinese is shown where it has one. */
-function FactsBlock({ block, lang }: { block: OpenPage['blocks'][number]; lang: Lang }) {
-  const say = (line: { en: string; zh?: string | undefined }) =>
-    lang === 'zh' && line.zh ? line.zh : line.en;
+/** A small table of facts written for one buyer. */
+function FactsBlock({ block }: { block: OpenPage['blocks'][number] }) {
+  const say = (line: { en: string }) => line.en;
   return (
     <section className="mt-5 overflow-hidden rounded-2xl border border-[#E2E2E2]">
       <h2 className="px-3.5 pt-3 text-[17px] font-bold leading-tight">{say(block.title)}</h2>
@@ -468,7 +432,7 @@ function PlaceCard({
         <p className="text-[13px] text-[#5E5E5E]">{place.place}</p>
         {place.basis.length > 0 ? (
           <p className="mt-1 text-[13px] font-semibold" style={{ color: GREEN }}>
-            {place.basis.map(w.basis).join(' · ')}
+            {place.basis.join(' · ')}
           </p>
         ) : null}
         {place.reason ? (
@@ -483,13 +447,7 @@ function PlaceCard({
           {place.facts.slice(0, 2).map((f) => {
             // "A+ schools", "6 min to I-85": the figure, then what it is.
             const m = /^(\S+(?: min)?)\s+(.*)$/.exec(f);
-            return (
-              <Figure
-                key={f}
-                value={w.figureValue(m?.[1] ?? f)}
-                label={w.figureLabel(m?.[2] ?? '')}
-              />
-            );
+            return <Figure key={f} value={m?.[1] ?? f} label={m?.[2] ?? ''} />;
           })}
         </div>
 
@@ -754,16 +712,14 @@ function HomeRow({
   onOpen: () => void;
 }) {
   const w = useContext(PageWords);
-  const specs = w.specs(
-    [
-      home.beds ? `${home.beds} bd` : null,
-      home.baths ? `${home.baths} ba` : null,
-      home.sqft ? `${home.sqft.toLocaleString('en-US')} sq ft` : null,
-      showBuilt && home.built ? `built ${home.built}` : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
-  );
+  const specs = [
+    home.beds ? `${home.beds} bd` : null,
+    home.baths ? `${home.baths} ba` : null,
+    home.sqft ? `${home.sqft.toLocaleString('en-US')} sq ft` : null,
+    showBuilt && home.built ? `built ${home.built}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const number = fmlsNumberLabel(home.mls);
   const body = (
     <>
@@ -798,7 +754,7 @@ function HomeRow({
               className="rounded border px-1.5 text-[11px] font-bold"
               style={{ borderColor: GREEN, color: GREEN }}
             >
-              {w.tag(tag)}
+              {tag}
             </span>
           ))}
         </span>

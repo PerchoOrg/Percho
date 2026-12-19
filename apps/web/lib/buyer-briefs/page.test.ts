@@ -132,6 +132,10 @@ describe('homeFreshness', () => {
 });
 
 describe('pickBriefOf', () => {
+  it('reads a stored brief that still carries a dropped field', () => {
+    expect(pickBriefOf({ ...brief, lang: 'zh' })?.bedsMin).toBe(4);
+  });
+
   it('reads a stored brief, and nothing from a list without one or one out of shape', () => {
     expect(pickBriefOf(brief)?.bedsMin).toBe(4);
     expect(pickBriefOf(null)).toBeNull();

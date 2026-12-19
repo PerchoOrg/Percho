@@ -1,7 +1,12 @@
 {
   "label": "B1 — North Gwinnett High, 4+ beds, $650K–$850K",
-  "price": { "min": 650000, "max": 850000 },
+  "price": {
+    "min": 650000,
+    "max": 850000
+  },
   "bedsMin": 4,
-  "high": ["North Gwinnett"],
+  "high": [
+    "North Gwinnett"
+  ],
   "builtSince": 2020
 }

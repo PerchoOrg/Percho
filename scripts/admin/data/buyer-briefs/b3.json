@@ -4,8 +4,10 @@
     "min": 1500000,
     "max": 2300000
   },
-  "cities": ["Alpharetta", "Johns Creek"],
+  "cities": [
+    "Alpharetta",
+    "Johns Creek"
+  ],
   "builtSince": 2015,
-  "builtRequired": true,
-  "lang": "zh"
+  "builtRequired": true
 }

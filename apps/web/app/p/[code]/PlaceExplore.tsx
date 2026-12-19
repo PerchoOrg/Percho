@@ -190,7 +190,7 @@ function Highlights({
             />
             <p className="mt-1 truncate text-[13px] font-semibold">{p.name}</p>
             <p className="truncate text-[12px] text-[#5E5E5E]">
-              {p.distance ? `${w.kind(p.kind)} · ${p.distance}` : w.kind(p.kind)}
+              {p.distance ? `${p.kind} · ${p.distance}` : p.kind}
             </p>
           </div>
         ))}
