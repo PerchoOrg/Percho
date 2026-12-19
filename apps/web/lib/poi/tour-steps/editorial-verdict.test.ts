@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { showsAChain } from '../chains';
 import {
   EDITORIAL_DROP_REASON,
   NO_PICTURE_DROP_REASON,
@@ -7,6 +8,7 @@ import {
   isNoPicture,
   isNotOwnPlace,
   sameScene,
+  showsAnotherBusiness,
   showsPeople,
 } from './shots';
 
@@ -439,5 +441,89 @@ describe('a photo the tagger judged as a picture (phase1066)', () => {
       ok: false,
       reason: 'tagger-unusable',
     });
+  });
+});
+
+describe('a chain shown, another business under the name (phase1066)', () => {
+  it("finds the chain a centre's photo is of", () => {
+    expect(
+      showsAChain(
+        'Storefront entrance of a Target store at twilight with illuminated signage.',
+        'Camp Creek Marketplace',
+      ),
+    ).toBe('Target');
+    expect(
+      showsAChain(
+        'Storefront of a Publix grocery store at dusk, with illuminated signage.',
+        'Cumming 400 Shopping Center',
+      ),
+    ).toBe('Publix');
+    expect(
+      showsAChain(
+        'Storefronts of Marshalls and Five Below at the Monroe Pavilion',
+        'Monroe Pavilion',
+      ),
+    ).toBe('Marshalls');
+  });
+
+  it('leaves a place whose subject is itself, with a chain only nearby', () => {
+    expect(
+      showsAChain(
+        'Exterior view of Ponce City Market brick building with a CVS pharmacy at the base.',
+        'Ponce City Market',
+      ),
+    ).toBeNull();
+    expect(
+      showsAChain('The famous Big Chicken landmark sign at a KFC restaurant.', 'The big chicken'),
+    ).toBeNull();
+    expect(
+      showsAChain(
+        'Exterior view of the Village Shoppes at Gainesville retail strip center at dusk, featuring Starbucks',
+        'Village Shoppes at Gainesville',
+      ),
+    ).toBeNull();
+  });
+
+  it('does not take a word for a brand', () => {
+    expect(
+      showsAChain('Interior view of the Fancy Flea home goods store with furniture.', 'Fancy Flea'),
+    ).toBeNull();
+    expect(showsAChain('Subway station platform interior at night', 'Five Points')).toBeNull();
+    expect(
+      showsAChain('Interior counter of Cast Iron Creamery with white subway tiles', 'Cast Iron'),
+    ).toBeNull();
+  });
+
+  it("finds a neighbour's front under a one-business place", () => {
+    expect(
+      showsAnotherBusiness(
+        'Storefront of Shibam Coffee, a cafe with outdoor seating',
+        'Raduni Indian Bangladeshi Cuisine',
+        'indian_restaurant',
+      ),
+    ).toBe(true);
+    expect(
+      showsAnotherBusiness(
+        'Storefront facade of Shibam Coffee shop on a sunny day',
+        'Shibam Coffee',
+        'coffee_shop',
+      ),
+    ).toBe(false);
+    // A centre or a district shows the businesses in it.
+    expect(
+      showsAnotherBusiness(
+        'Exterior facade of Tin Cup Grill restaurant with patio seating',
+        'Arden on Lanier',
+        'park',
+      ),
+    ).toBe(false);
+    // "a Mexican restaurant" is a kind, not a name.
+    expect(
+      showsAnotherBusiness(
+        'interior view of a Mexican restaurant with patrons at tables',
+        'México Lindo Restaurant',
+        'mexican_restaurant',
+      ),
+    ).toBe(false);
   });
 });
