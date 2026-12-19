@@ -1292,8 +1292,11 @@ export async function computeFinalShots(
     // promotion made every shop its shopfront — BODYBAR Pilates' brick wall
     // over its bright studio on Mayfair on Main's board — which is what the
     // owner had just called 「不要只放外面 没有内容」. The label names the place.
+    // Not a shopping place: a mall or a centre is known from outside, and
+    // what is inside it is another business — Avalon's promenade at night
+    // gave way to an ice-cream counter on the same board.
     const inside =
-      !groupAmenity && allowed === 1
+      !groupAmenity && allowed === 1 && buckets?.get(arr[0]?.poi_id ?? '') !== 'shopping'
         ? ranked.find(
             (r) =>
               r.status !== 'rejected' &&
