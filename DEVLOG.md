@@ -36,6 +36,15 @@ rotation, not on the way in.
 **Listings step**: the feed is now asked only around the community (`subdivisionsFilter` takes its point, ±3 km) — sixty candidates of a name the metro has ten of were being spent on the other nine before the distance check.
 **For the reviewers**: 38 boards in all. A page is sent, or sent again, when its communities' new cuts are on show.
 
+## 2026-12-19 18:30 UTC — phase1066.9: the whole library looked at again — 2,049 rejected photos would come back; a sample for the owner first
+
+**Owner**: 「做」 to job 5 as proposed — every photo once, whatever shares it; a sample page before anything is written.
+**`rejudge-photos.ts --all`**: reads the library (33,174 photos with a file). Rejected for their kind: 4,813 (not a person's, not a duplicate / wrong / outdated place); in use but tagged before the PICTURE rule with food, an interior, people or a dog in them: 4,046 — every 20th looked at (203). ~5,000 flash-lite calls, nothing written.
+**Result**: of the rejected, **2,049 would come back, 2,747 stay out**. Of the in-use sample, **86 of 203 (42%) the new tagger would refuse** — about 1,700 photos now in use would leave if applied. Their reasons are mostly right (supermarket aisles, a service counter, a selfie, a flyer, a rendering, a classroom corner), but it refuses marching bands and a bluegrass band on stage, which he has kept twice (Old Town Suwanee, Mayfair on Main): stricter than him on performers.
+**Kept out of the return, by rule**: 15 rejections whose reason cites him ("owner 2026-11-21: no clubhouse interiors", "owner: no dog photos", food close-ups "show the storefront, not the plate") — his word written down, even if he has since said the opposite of some of it; they wait for him. And a watermark / stamp / overlaid-words reason is a defect, not a kind (one photo).
+**Page**: `/demos/rejudged-all-v1` — 60 of the returning, 30 of those staying out, 20 of the in-use ones that would be taken out; toggles both ways. Seen on it: a playground photo with "#gardencityrealtor" written across it came back as usable — words on a photo are the enhance step's to take off, not the tagger's.
+**Apply, when he has marked it** (`--all --from … --apply`): the returning are tagged again and go to `pending`; the in-use ones are all tagged again and those the tagger now calls no picture go to `rejected` (`tagger-unusable`) unless a person approved them or an agent uploaded them; every city's automated rejection of a photo now usable is cleared. Live films do not change; tiles and the Photos wall do, at once.
+
 ## 2026-12-19 16:10 UTC — phase1066.7–.8: a chain is not shown from a centre's photo; another business's front not played under a shop's name; city films take the place in use; Sandy Springs board v4
 
 **Owner**: 「开始做1234 然后给我看最终的规则 然后做5 你想怎么做5」.

@@ -84,7 +84,7 @@ const ABOUT_THE_PICTURE =
   /^(food, a business interior|a pet, a logo|tagger-unusable$|people up close|editorial:)/;
 /** …and the "editorial:" ones that were about something else. */
 const NOT_ABOUT_THE_PICTURE =
-  /duplicate|the same (image|picture|photo)|another size|not (inside|the community|a \w+ amenity)|wrong (place|school)|another (place|school)|outdated|rebuilt|builder-site copy|homes\.com/i;
+  /duplicate|the same (image|picture|photo)|another size|water ?mark|stamp|overlaid|words on|not (inside|the community|a \w+ amenity)|wrong (place|school)|another (place|school)|outdated|rebuilt|builder-site copy|homes\.com/i;
 
 export interface Rejudged {
   id: string;
