@@ -143,6 +143,8 @@ export interface CityDetailDTO extends CityFundamentals {
   bodyTourSegments?: CityDetailDTO['tourSegments'];
   /** The film's subtitles (phase990) — the same on its body cut; absent when it has none. */
   subtitles?: FilmSubtitle[];
+  /** Who took each Google photo the film shows, credited on the frame (phase1067). */
+  frameCredits?: FilmSubtitle[];
   /**
    * The film's photos as stills, in film order (phase574) — the other half of
    * the hero's Video / Photos switch. The community page's shape

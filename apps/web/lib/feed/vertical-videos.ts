@@ -40,6 +40,7 @@
  */
 
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
+import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
@@ -118,6 +119,11 @@ export interface HeroVideoIndex {
    * since — or backfilled with — the cues.
    */
   subtitlesByCommunity: Map<string, FilmSubtitle[]>;
+  /**
+   * community id → who took each Google photo the film shows, timed as the
+   * subtitles are (phase1067, `photo-credits.ts`). Absent when it shows none.
+   */
+  creditsByCommunity: Map<string, FilmSubtitle[]>;
   /**
    * community id → the agent's Spotlight (`agent_films.id`) its film is, when
    * the community has no film of Percho's own (phase442). Absent for every
@@ -208,6 +214,7 @@ export async function fetchVerticalVideos(
   const bodyByCommunity = new Map<string, { uid: string; segments: TourSegment[] }>();
   const segmentsByCommunity = new Map<string, TourSegment[]>();
   const subtitlesByCommunity = new Map<string, FilmSubtitle[]>();
+  const creditsByCommunity = new Map<string, FilmSubtitle[]>();
 
   // A video is an enhancement, not the card. A failed read must not take the
   // whole feed down — the cards still render with photos.
@@ -267,6 +274,8 @@ export async function fetchVerticalVideos(
         ? []
         : filmSubtitles(row.cues, row.orderedClips, body !== null);
       if (subtitles.length > 0) subtitlesByCommunity.set(communityId, subtitles);
+      const credits = photoCredits(row.orderedClips, body !== null);
+      if (credits.length > 0) creditsByCommunity.set(communityId, credits);
       if (row.portrait) portraitCommunities.add(communityId);
     }
     agentFilmByCommunity = new Map(
@@ -309,6 +318,7 @@ export async function fetchVerticalVideos(
     bodyByCommunity,
     segmentsByCommunity,
     subtitlesByCommunity,
+    creditsByCommunity,
     agentFilmByCommunity,
     portraitCommunities,
     filmsByCommunity,

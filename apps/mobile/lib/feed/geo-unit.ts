@@ -64,6 +64,8 @@ export interface GeoUnit {
 	tourChapters?: readonly { name: string; endFraction: number }[];
 	/** The film's subtitles (phase990); absent when it has none. */
 	subtitles?: readonly FilmSubtitle[];
+	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	frameCredits?: readonly FilmSubtitle[];
 	/** The place line and figures above a filmed city's card (phase378). */
 	glance?: PlaceGlance;
 	communityCount: number;

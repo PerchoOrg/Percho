@@ -562,6 +562,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       // populated from the same row that produced this uid.
       const segments = body?.segments ?? verticalVideos.segmentsByCommunity.get(c.id);
       const subtitles = verticalVideos.subtitlesByCommunity.get(c.id);
+      const frameCredits = verticalVideos.creditsByCommunity.get(c.id);
       const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
       const spotlightBy = filmId ? credits.get(filmId) : undefined;
       return {
@@ -570,6 +571,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
         posterUrl: streamFirstFrameUrl(uid),
         ...(segments ? { tourSegments: segments } : {}),
         ...(subtitles ? { subtitles } : {}),
+        ...(frameCredits ? { frameCredits } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),
         ...(spotlightBy && verticalVideos.portraitCommunities.has(c.id)
           ? { spotlightPortrait: true as const }
@@ -610,6 +612,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
       ...(film.chapters.length > 0 ? { tourChapters: film.chapters } : {}),
       ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
+      ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
       heroUrl: film.posterUrl,
       ...(glance ? { glance } : {}),
     };

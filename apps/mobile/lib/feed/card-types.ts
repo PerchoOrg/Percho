@@ -309,6 +309,8 @@ export interface CommunityCardV3 {
 	 * card's lower left in place of the name. Absent for a film with none.
 	 */
 	subtitles?: readonly FilmSubtitle[];
+	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	frameCredits?: readonly FilmSubtitle[];
 	/**
 	 * The place line and figures printed above the card (phase378) — worded
 	 * by the server, drawn as sent. Absent from an older server; the block

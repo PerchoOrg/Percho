@@ -2,6 +2,7 @@
  * `assemble` step — turn the planned shot list into a `tour_assemblies` row
  * for the render worker to concat.
  */
+import { creditOf } from '@/lib/feed/photo-credits';
 import { type TourScope, assembliesTableOf, ownerOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
@@ -120,6 +121,19 @@ export async function runAssemble(
   // phase69.
   const planned = shots as Array<{ photo_id: string; engine: string }>;
   const photoIds = [...new Set(planned.map((sh) => sh.photo_id))];
+  // Each Google photo's author, carried on its clip for the phone to credit on
+  // the frame (phase1067, `lib/feed/photo-credits.ts`).
+  const { data: sourced } = (await sb
+    .from('poi_photos')
+    .select('id, source, attribution')
+    .in('id', photoIds)) as {
+    data: Array<{ id: string; source: string | null; attribution: unknown }> | null;
+  };
+  const creditById = new Map((sourced ?? []).map((p) => [p.id, creditOf(p)]));
+  const credited = (shots as Array<Record<string, unknown>>).map((sh) => {
+    const credit = creditById.get(String(sh.photo_id)) ?? null;
+    return credit ? { ...sh, credit } : sh;
+  });
   const { data: clipRows } = (await sb
     .from('photo_clips')
     .select('photo_id, status')
@@ -144,7 +158,7 @@ export async function runAssemble(
           run_id: run.id,
           status: 'pending',
           ...(offAir ? { created_at: OFF_AIR_AT } : {}),
-          ordered_clips: asJson(shots),
+          ordered_clips: asJson(credited),
           photos_dropped: asJson(dropped),
           // Carried, not recomputed: the script belongs to the cut it was written
           // against, and `shots` above is that same cut.

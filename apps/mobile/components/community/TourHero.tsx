@@ -85,6 +85,7 @@ import { useSubtitlesStore } from "../../state/subtitles";
 import { GUTTER } from "../../theme/feed-page";
 import { colors, explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
+import { FrameCredit } from "../FrameCredit";
 import {
 	CORNER_DISC,
 	CORNER_GAP,
@@ -185,6 +186,11 @@ export interface TourHeroProps {
 	 * film; switched off in Settings, none are shown.
 	 */
 	subtitles?: readonly FilmSubtitle[];
+	/**
+	 * Who took each Google photo the film shows (phase1067), credited at the
+	 * frame's lower right while it is on screen. Always shown, not a setting.
+	 */
+	frameCredits?: readonly FilmSubtitle[];
 }
 
 /** Air between the row's foot and a talking portrait's circle. */
@@ -375,6 +381,7 @@ export function TourHero(props: TourHeroProps) {
 		title,
 		aroundOf,
 		subtitles,
+		frameCredits,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const frame =
@@ -423,6 +430,10 @@ export function TourHero(props: TourHeroProps) {
 		subtitles.length > 0
 			? { text: subtitleAt(subtitles, ratio)?.text ?? "" }
 			: null;
+	const credit =
+		videoUrl && !showingPhotos && frameCredits && frameCredits.length > 0
+			? subtitleAt(frameCredits, ratio)?.text
+			: undefined;
 	const onPhotoScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
 		const next = Math.round(e.nativeEvent.contentOffset.x / width);
 		if (stills && next !== photoIndex && next >= 0 && next < stills.length) {
@@ -740,6 +751,15 @@ export function TourHero(props: TourHeroProps) {
 						))}
 					</View>
 				</Pressable>
+			)}
+
+			{/* The photo credit (phase1067), under the strip at the lower right;
+			    at the whole screen, clear of the home indicator's band. */}
+			{!showAround && (
+				<FrameCredit
+					author={credit}
+					style={{ right: 14, bottom: expanded ? Math.max(2, lift - 20) : 1 }}
+				/>
 			)}
 
 			{/* Over the strip's line: the place at the left, the switch at the

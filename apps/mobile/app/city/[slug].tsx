@@ -316,6 +316,7 @@ export default function CityScreen() {
 		: (data.tourSegments ?? []);
 	// The film's words (phase990), the same on either cut.
 	const subtitles = parseSubtitles(data.subtitles);
+	const frameCredits = parseSubtitles(data.frameCredits);
 
 	return (
 		<View style={styles.root}>
@@ -337,6 +338,7 @@ export default function CityScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					subtitles={subtitles}
+					frameCredits={frameCredits}
 					showPlace
 					photos={photos}
 					onOpenPhoto={setViewing}

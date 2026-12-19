@@ -24,6 +24,7 @@
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
+import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
@@ -61,6 +62,8 @@ export interface CityFilm {
   chapters: Array<{ name: string; endFraction: number }>;
   /** The film's subtitles (phase990); empty when it has none. */
   subtitles: FilmSubtitle[];
+  /** Who took each Google photo, on the frame (phase1067); empty when none. */
+  frameCredits: FilmSubtitle[];
   /** What the card's glance is built from (`lib/feed/glance.ts`, phase378). */
   place: {
     name: string;
@@ -192,6 +195,7 @@ export async function fetchCityFilms(
         endFraction: c.endFraction,
       })),
       subtitles: filmSubtitles(film.cues, film.ordered_clips, body !== null),
+      frameCredits: photoCredits(film.ordered_clips, body !== null),
       place: {
         name: city.name,
         state: city.state,
@@ -269,6 +273,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
   let segments: CityDetailDTO['tourSegments'] = [];
   let subtitles: CityDetailDTO['subtitles'] = [];
+  let frameCredits: CityDetailDTO['frameCredits'] = [];
   let credits: CityFilmCredits = { google: [], commons: [] };
   let stills: CityDetailDTO['photos'] = [];
   try {
@@ -301,6 +306,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
       const body = bodyUid(row);
       // Percho's films carry no end card, so the whole cut and the body are one length.
       subtitles = filmSubtitles(row.cues, row.ordered_clips, body !== null);
+      frameCredits = photoCredits(row.ordered_clips, body !== null);
       if (body) {
         bodyCut = { bodyVideoUrl: streamManifestUrl(body), bodyTourSegments: pageSegments(true) };
       }
@@ -343,6 +349,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
     ...(video ?? {}),
     tourSegments: segments,
     ...(subtitles && subtitles.length > 0 ? { subtitles } : {}),
+    ...(frameCredits && frameCredits.length > 0 ? { frameCredits } : {}),
     ...bodyCut,
     ...(stills && stills.length > 0 ? { photos: stills } : {}),
     ...shared,
