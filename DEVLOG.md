@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 18:26 UTC — phase1066.12–.14: the library write reviewed by the owner; no new Seedance; ten live films planned again on the new material
+
+**Owner**, on `/demos/rejudged-written-v1` (what the write did: 60 of the 1,570 returned, 40 of the 1,599 taken out, the 3 photos in live cuts now refused, and the films with most new material): 96 of 103 as written. Four returned he does not want (a restaurant front with patrons and a dog close, a bakery's room with patrons, a venue's lobby, a Freddy's interior — a chain); three taken out he keeps (a table laid at Logan Farm House, children in a garden, a school's grounds behind a drop-off sign). Written as his own; the page's 102 joined the labels (513). Freddy's added to `CHAIN_NAMES`.
+**Then**: 「先做10个可以 不用新的seedance 我觉得效果很一般 很假 不如一张好看的高清照片」 and 「记着时长不要太死板 内容也要灵活 一切从buyer角度出发」.
+**No new Seedance** (.13, `scripts/admin/mac-report.ts`): a community board's render passes `--no-seedance` — a planned Seedance shot with no clip made plays as Ken Burns, a clip already made is reused. Seen in the Mac's process list minutes later on another thread's render, so the reporter job had picked the change up. The plan still marks one or two shots `seedance`; they are swapped at `generate`.
+**Ten live films planned again, boards only** (`tour:batch … --board`; none touched today by another thread): the two whose cut holds a photo now refused, and the eight with most places gaining a strong picture. On /review, none passed by me:
+- Lindmoor Woods v2 — 18 shots, 11 places; Princeton Lakes v8 — 18, 10; Chimney Lakes v4 — 16 (was 14), 10; Waterside v4 — 18 (14), 11; Atlanta Country Club v2 — 18, 12; Kings Cove v4 — 15, 10; Rowan Walk v8 — 17, 14; Highlands of Sandy Springs v4 — 17 (13), 9: all about a minute.
+- **Martin's Landing v5 — 24 shots (was 13), about 80 s**, and **Horseshoe Bend v2 — 22 (18), about 75 s**: more than nine places around each have a strong picture, so `materialSeconds` let them run. Martin's Landing's extra is the river — the Chattahoochee, Island Ford's boardwalk, Roswell Mill's waterfall, the nature centre — which is what living there is; Horseshoe Bend's is a library room, a plate at di Paolo, a coffee, a market's aisle, a brewery hall.
+**My read of four sheets, said to him**: good and more alive than the cuts they replace. Faults: Centennial High's softball player close up (in two films) — a picture of a person; Highlands opens on three views of its entrance; its school shows the band twice from near the same seat; Esther Jackson Elementary is an architect's banner strip; Chimney Lakes' clubhouse shot is a narrow phone photo of people at the pool.
+**Checks**: typecheck 0; `lib/poi` + `lib/docs` tests green; touched files lint clean.
+**Next steps**: his passes and send-backs → the next batch of about thirty, same way.
+
 ## 2026-12-19 18:22 UTC — phase1063.24: a reviewer's send-back rejects the photo everywhere, and is written on the photo
 
 **Owner**, after his first pass over the 38 boards: 「再确认一下 手工拒绝的照片是全局拒绝 要记录到库里」.
