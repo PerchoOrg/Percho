@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 17:15 UTC — phase1066.10–.11: the owner's marks on the library sample; the whole library judged again and written
+
+**Owner**, on `/demos/rejudged-all-v1` (110 photos): 104 as the tagger had them. Not wanted though returning: a community pool with swimmers filling it, an evening cornhole crowd at Vickery Village, a man and a boy saddling a horse. Wanted though refused: a bluegrass band on Everett's stage, a bright primary classroom, an architect's rendering of an airport terminal. Of the 20 in-use photos the tagger would take out, he kept 2 — about nine in ten right.
+**Prompt** (.10): performers on their stage or field and a bright classroom are pictures; a child's readable face close at the middle of a scene, and swimmers filling a pool's foreground, make the picture theirs. The 110 joined the labels (411): **82%** (151 of his 171 kept, 53 of 240 let in); both of his rescues now kept. The rendering stays a rule (he left architects' renderings out in the first sample) — his approval holds for that photo only. His six written as his own (`reviewed_by` him). `photo-taste-eval.ts` reads in hundreds (16 KB header limit).
+**Applied** (`rejudge-photos --all --apply`, .11): 5,770 photos tagged again (1 failed, done by hand after): **1,569 back to `pending`, 1,598 in use now `rejected` as no picture (`tagger-unusable`), 1,082 automated city rejections cleared.** The look had said 2,049 would return — tagged a second time, about a quarter flipped; the tagger is not deterministic at the edge, and the write used the second look. Not touched: a person's verdict, an agent's upload, the 15 rejections citing him, a watermark. Library now 33,710 photos, 10,589 rejected, 7,295 judged under the PICTURE rule.
+**What changes on show**: no film — every live film is its rendered cut. The Around tiles and the Photos wall read the photos live, so they change now: food, rooms and places in use come in, aisles, counters and portraits go.
+**Cost**: ~11,000 flash-lite calls across the look and the write (≈ $12 at the ledger's rate). No Google call; no Claude.
+**Next steps**: films are re-planned only on his word, film by film. Sandy Springs' board v4 waits on /review. Photos tagged before today with no food, interior, people or dog in them keep their old tags — the old class rule never touched them.
+
 ## 2026-12-19 16:02 UTC — phase1063.23: the other 29 boards made again under the new photo rules — all 38 of the buyers' pages' films on /review
 
 **Run**: `rejudge-photos --from … --apply` for the 29, then `tour:batch … --board` (research kept). The first start passed the list as one word (zsh does not split a variable) and did nothing; run again from an array. All 29 planned, none stopped: 29 boards on /review beside B1's nine.
