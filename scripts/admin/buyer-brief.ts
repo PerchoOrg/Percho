@@ -17,6 +17,8 @@
  * BRIDGE_SERVER_TOKEN, BRIDGE_DATASET_ID):
  *   pnpm --filter @percho/web buyer:brief ../../scripts/admin/data/buyer-briefs/b1.json
  *     reads only: the communities, most fitting homes for sale first.
+ *   … b1.json --no-drives
+ *     the same without measuring drives to the brief's anchor (they are paid).
  *   … b1.json --page --agent <agent-slug> --client "<name>" --communities <slug,slug,…> [--apply]
  *     the buyer's page: a Community Picks list of the agent's, a DRAFT, holding
  *     the brief and what the feed says of each chosen community today. The
@@ -91,6 +93,8 @@ const arg = (name: string) => {
 };
 const PAGE = process.argv.includes('--page');
 const APPLY = process.argv.includes('--apply');
+/** Skip the paid drive measurements: a second look at a brief already measured. */
+const NO_DRIVES = process.argv.includes('--no-drives');
 const HOST = 'https://www.percho.co';
 const sb = createClient(url, key, { auth: { persistSession: false } });
 const here = dirname(fileURLToPath(import.meta.url));
@@ -164,6 +168,7 @@ async function main() {
     sb.from('communities').select('id, slug, name, county, lat, lng').order('id').range(from, to),
   );
   const match = perchoMatcher(communities);
+  const slugOf = new Map(communities.map((c) => [c.id, c.slug]));
   const films = await readAllPages<{ community_id: string | null }>((from, to) =>
     sb
       .from('tour_assemblies')
@@ -251,7 +256,7 @@ async function main() {
     (brief.oneLevel ? c.activeOneLevel * 2 + c.soldOneLevel : 0) +
     (brief.noHoa ? c.activeNoHoa * 2 + c.soldNoHoa : 0);
   const drives = new Map<string, DriveTimes>();
-  if (anchor) {
+  if (anchor && !NO_DRIVES) {
     const near = named
       .filter(
         (c) =>
@@ -287,6 +292,9 @@ async function main() {
       p ? (highway.get(p.id) ?? '') : '',
       s ? `${s.named / s.of < SCHOOL_SHARE ? 'SCHOOL? ' : ''}school on ${s.named} of ${s.of}` : '',
       away !== null && away > SAME_PLACE_KM ? `ROW ${away.toFixed(1)} km AWAY` : '',
+      // What `--communities` takes, and where the feed's homes of that name are.
+      p ? `slug ${slugOf.get(p.id) ?? '?'}` : '',
+      c.lat !== null && c.lng !== null ? `@${c.lat.toFixed(4)},${c.lng.toFixed(4)}` : '',
     ]
       .filter(Boolean)
       .join(' · ');

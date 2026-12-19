@@ -65,6 +65,38 @@ export function isFurniture(url: string): boolean {
   return CHROME_PATH.test(pathname) || /\.svg$/i.test(pathname);
 }
 
+/**
+ * A picture the site itself files as the AREA, not the community: its file is
+ * named `area-…`, `nearby-…` or `surroundings-…`.
+ *
+ * Why (phase1063.11): a builder's community page carries pictures of the town
+ * around it among its own — a park, a main street, another neighbourhood's
+ * green — and every picture of that page is ingested under the community.
+ * UnionMain's Echo Park page had `…/community/<id>/area-2-….webp`, a lawn and
+ * detached houses, on a community of townhomes and condos; the tagger named it
+ * "Echo Park Green Space", the plan opened the film on it as its one shot
+ * inside the community, and the film went on show (taken off 2026-12-18).
+ *
+ * Only the START of the file's name counts: `play-area-1.jpg` is the
+ * community's own playground. An image proxy (`/_next/image?url=…`) is read
+ * through to the file it serves.
+ */
+const AREA_FILE = /^(area|nearby|surroundings?)[-_]/i;
+
+export function isOfTheArea(url: string): boolean {
+  const parsed = new URL(url);
+  const behind = parsed.searchParams.get('url');
+  const paths = [parsed.pathname];
+  if (behind) {
+    try {
+      paths.push(new URL(behind, parsed).pathname);
+    } catch {
+      // Not a URL: the proxy's own path is all there is to judge.
+    }
+  }
+  return paths.some((path) => AREA_FILE.test(decodeURIComponent(path.split('/').pop() ?? '')));
+}
+
 export interface IngestResult {
   poi_id: string;
   poi_name: string;
@@ -319,6 +351,8 @@ export async function collectPagePhotos(
   for (const url of urls) {
     if (isFurniture(url)) {
       skipped.push({ url, reason: 'site furniture, not content' });
+    } else if (isOfTheArea(url)) {
+      skipped.push({ url, reason: 'the site’s picture of the area, not the community' });
     } else {
       candidates.push(url);
     }

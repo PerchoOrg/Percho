@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractImageUrls, isFurniture, redirectedAway } from './ingest-page-photos';
+import { extractImageUrls, isFurniture, isOfTheArea, redirectedAway } from './ingest-page-photos';
 import { filenameWidth, sameImage, variantKey } from './same-image';
 
 const PAGE = 'https://www.aberdeencommunity.org/photo-album/';
@@ -116,6 +116,29 @@ describe('extractImageUrls', () => {
   it('survives a malformed src rather than throwing the page away', () => {
     const urls = extractImageUrls(`<img src="http://"><img src="/real.jpg">`, PAGE);
     expect(urls).toContain('https://www.aberdeencommunity.org/real.jpg');
+  });
+});
+
+describe('isOfTheArea', () => {
+  it('knows a picture the site files as the area, through an image proxy too', () => {
+    expect(
+      isOfTheArea(
+        'https://www.unionmainhomes.com/_next/image?url=https%3A%2F%2Fx.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fcontent-media%2Fcommunity%2Fa4ec%2Farea-2-1784050734494-j6som8.webp&w=3840&q=62',
+      ),
+    ).toBe(true);
+    expect(isOfTheArea('https://builder.example.com/media/echo-park/nearby_3.jpg')).toBe(true);
+    expect(isOfTheArea('https://builder.example.com/media/Surroundings-1.JPG')).toBe(true);
+  });
+
+  it('keeps the community’s own pictures, a play area among them', () => {
+    expect(isOfTheArea('https://builder.example.com/media/echo-park/play-area-1.jpg')).toBe(false);
+    expect(isOfTheArea('https://builder.example.com/media/echo-park/exterior-2.webp')).toBe(false);
+    expect(
+      isOfTheArea(
+        'https://www.unionmainhomes.com/_next/image?url=https%3A%2F%2Fx.supabase.co%2Fcommunity%2Fa4ec%2Fhero-1.webp&w=3840',
+      ),
+    ).toBe(false);
+    expect(isOfTheArea('https://builder.example.com/area/echo-park/pool.jpg')).toBe(false);
   });
 });
 
