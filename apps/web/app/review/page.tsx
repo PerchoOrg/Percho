@@ -5,7 +5,12 @@
  * `?view=activity`: who did what this week and why shots were sent back.
  */
 import { requireReviewer } from '@/lib/auth/require-reviewer';
-import { type QueueItem, readActivity, readQueue } from '@/lib/review/boards';
+import {
+  type QueueItem,
+  readActivity,
+  readQueue,
+  readWithoutOwnFootage,
+} from '@/lib/review/boards';
 import { createServiceClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -122,6 +127,11 @@ function Card({ it }: { it: QueueItem }) {
         <span className="ml-1.5 rounded border border-line px-1 align-[1px] font-normal text-[11px] text-ink2 capitalize">
           {it.kind}
         </span>
+        {it.withoutOwnFootage ? (
+          <span className="ml-1.5 rounded border border-amber-300 bg-amber-50 px-1 align-[1px] font-normal text-[11px] text-amber-800">
+            No community footage
+          </span>
+        ) : null}
       </div>
       <div className="text-[12.5px] text-ink2">
         {[it.place, `${it.shots} shots`, `board v${it.version}`].filter(Boolean).join(' · ')}
@@ -283,6 +293,7 @@ export default async function ReviewPage({
   }
 
   const queue = QUEUES.find((q) => q.key === params.q) ?? QUEUES[0];
+  const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
   // Boards someone else holds go last: the ones you can open come first.
   const list = items
     .filter((i) => queue?.states.includes(i.state))
@@ -302,6 +313,26 @@ export default async function ReviewPage({
           ))}
         </div>
       )}
+      {tracked.length > 0 ? (
+        <div className="mt-4 rounded-[10px] border border-line bg-surface p-3 text-sm">
+          <div className="font-semibold">On show without community footage · {tracked.length}</div>
+          <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">
+            Filmed from the places around them. Film again when photos of the community itself come
+            in (an agent's Spotlight, a shoot).
+          </p>
+          <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+            {tracked.map((t) => (
+              <div key={t.slug} className="py-0.5">
+                {t.name}
+                <span className="text-ink2">
+                  {' '}
+                  · {t.place} · since {t.since.slice(0, 10)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

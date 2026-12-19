@@ -169,6 +169,8 @@ export interface QueueItem {
   at: string;
   /** The cut's Stream uid, once rendered. */
   stream: string | null;
+  /** The owner let it go on show without footage of the community itself (phase1068). */
+  withoutOwnFootage: boolean;
 }
 
 type BoardRow = {
@@ -201,21 +203,33 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
   ];
   const [communities, cities] = await Promise.all([
     ids('community_id').length
-      ? sb.from('communities').select('id, name, slug, city, state').in('id', ids('community_id'))
+      ? sb
+          .from('communities')
+          .select('id, name, slug, city, state, film_without_own_footage_at')
+          .in('id', ids('community_id'))
       : Promise.resolve({ data: [] }),
     ids('city_id').length
       ? sb.from('cities').select('id, name, slug, county').in('id', ids('city_id'))
       : Promise.resolve({ data: [] }),
   ]);
-  const out = new Map<string, { name: string; slug: string; place: string }>();
+  const out = new Map<
+    string,
+    { name: string; slug: string; place: string; withoutOwnFootage?: boolean }
+  >();
   for (const c of (communities.data ?? []) as Array<{
     id: string;
     name: string;
     slug: string;
     city: string | null;
     state: string | null;
+    film_without_own_footage_at: string | null;
   }>)
-    out.set(c.id, { name: c.name, slug: c.slug, place: c.city ?? '' });
+    out.set(c.id, {
+      name: c.name,
+      slug: c.slug,
+      place: c.city ?? '',
+      withoutOwnFootage: Boolean(c.film_without_own_footage_at),
+    });
   for (const c of (cities.data ?? []) as Array<{
     id: string;
     name: string;
@@ -344,9 +358,33 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
         at: b.shown_at ?? b.passed_at ?? b.updated_at,
         stream:
           b.state === 'show' || b.state === 'live' ? await streamOf(sb, kind, b.assembly_id) : null,
+        withoutOwnFootage: place?.withoutOwnFootage ?? false,
       };
     }),
   );
+}
+
+/**
+ * Communities whose film the owner let go on show without footage of the
+ * community itself (phase1068, 2026-12-19: 「没有社区内容也上线 但是内部我们要
+ * 标记track」) — the list kept on /review until the footage comes and the mark
+ * is cleared.
+ */
+export async function readWithoutOwnFootage(
+  sb: TourDb,
+): Promise<Array<{ name: string; slug: string; place: string; since: string }>> {
+  const { data, error } = await sb
+    .from('communities')
+    .select('name, slug, city, film_without_own_footage_at')
+    .not('film_without_own_footage_at', 'is', null)
+    .order('name');
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((c) => ({
+    name: c.name,
+    slug: c.slug,
+    place: c.city ?? '',
+    since: c.film_without_own_footage_at as string,
+  }));
 }
 
 export interface BoardShot {

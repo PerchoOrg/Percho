@@ -1025,6 +1025,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          film_without_own_footage_at: string | null
           hero_image_url: string | null
           highlights: string[] | null
           hoa_fee_monthly: number | null
@@ -1073,6 +1074,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          film_without_own_footage_at?: string | null
           hero_image_url?: string | null
           highlights?: string[] | null
           hoa_fee_monthly?: number | null
@@ -1121,6 +1123,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          film_without_own_footage_at?: string | null
           hero_image_url?: string | null
           highlights?: string[] | null
           hoa_fee_monthly?: number | null

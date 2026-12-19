@@ -475,11 +475,14 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
   // shots were a shopping centre's page banners, and with those gone the cut
   // would have been 24 nearby storefronts under the community's name
-  // (phase530). Stops before narration is written or a clip rendered.
+  // (phase530). Stops before narration is written or a clip rendered —
+  // unless the owner let the community go on show without it (phase1068,
+  // 2026-12-19: 「没有社区内容也上线 但是内部我们要标记track」); /review tags
+  // and lists those as still waiting for footage.
   const ownShots = (computed.shots as Array<{ bucket?: string | null }>).filter(
     (sh) => sh.bucket === 'amenities',
   ).length;
-  if (ownShots === 0) {
+  if (ownShots === 0 && !(await filmWithoutOwnFootage(sb, run.entity_id))) {
     return {
       error: 'no_community_footage',
       message:
@@ -1027,6 +1030,16 @@ async function liveOpenerOf(sb: TourDb, run: RunRow): Promise<LiveOpener | undef
   const first = Array.isArray(data?.ordered_clips) ? data.ordered_clips[0] : null;
   if (!first || typeof first !== 'object' || Array.isArray(first)) return undefined;
   return typeof first.photo_id === 'string' ? (first as LiveOpener) : undefined;
+}
+
+/** Whether the owner let this community's film go on show without its own footage (phase1068). */
+async function filmWithoutOwnFootage(sb: TourDb, communityId: string): Promise<boolean> {
+  const { data } = await sb
+    .from('communities')
+    .select('film_without_own_footage_at')
+    .eq('id', communityId)
+    .maybeSingle();
+  return Boolean(data?.film_without_own_footage_at);
 }
 
 /**
