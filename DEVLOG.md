@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 22:15 UTC — phase1068.3: South Fulton added as a city — Fulton communities inside it get a city at explore
+
+**Owner**: 「加城市」 (after phase1068.2: Bedford Estates stopped at explore with no city — its point is inside South Fulton, which had no `cities` row).
+**Actions**: `pnpm city:add "South Fulton" GA` → `south-fulton-ga` (`d42fd2d3…`), `inactive`, county Fulton, centre at city hall (33.7381, -84.5645), Census limits stored (MultiPolygon). No film, no research started; nothing paid but one Places lookup.
+**Buyer-facing**: none. The website's community page links a city only when it is `active` with a profile (`c/[slug]` `cityPage`); the card's city is the row's text; the admin place box lists it (admin only).
+**What it changes**: the explore step (phase1034 `cityToCarry`) now finds South Fulton's limits. Dry run over Fulton's 4,119 communities, read only: 446 would move to South Fulton when next explored (Atlanta 216, College Park 85, Fairburn 81, Union City 18, Riverdale 15, Palmetto 1, no city 30). The 8 left in 30331 with no city: 4 → South Fulton (Regency Hills, Prose Cascade, West Fulton Commerce Park, Burton on Cascade), 4 → Atlanta. Nothing written to communities: a row moves only when its film is made (explore), as for every other city.
+**Seen, not done**: the same dry run shows the library still carries postal cities wherever no film was made since phase1034 — Atlanta → Sandy Springs 546, Alpharetta → Milton 236, Alpharetta → Johns Creek 201, and others. And 219 Fulton communities stay without a city after this (Chattahoochee Hills, Palmetto, East Point's Camp Creek have no row) — each stops at explore if filmed.
+
 ## 2026-12-19 21:50 UTC — phase1068.2: the two boards stuck in Fixing and Rendering, unblocked
 
 **Owner**: 「1 rendering and 1 fixing 还是能看到 咋回事 你查查如何unblock」. Neither was running: both had stopped with an error and stay in their column until tried again.
