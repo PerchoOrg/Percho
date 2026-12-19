@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 03:53 UTC — phase1063.15: Old Town Suwanee sent to be filmed for B1's buyer; a community's feed names count its homes for sale
+
+**Objective**: B1's buyer told the agent they still like a new home they saw that is on no list — 3990 Scales Street, Suwanee. Owner: which community is it, can it be done; then 「go」.
+**What it is**: FMLS 7868894 — Active, new construction, no association, North Gwinnett High; it fits B1's brief whole. Not a subdivision: infill in the old town. The feed files it under "Old Town Suwanee/Main Street"; the same office's home next door (7857181, Pending) under "Old Town Suwanee". Percho holds three county-GIS rows on that ground — `old-town-suwanee` (73 m), `olde-town-suwanee` (64 m), `old-town-suwanee-at-main-street` (26 m) — none with a film, a board or a target. `old-town-suwanee` is the one filmed; the other two are left as they are.
+**Issue**: I had said the feed's name would be added to `community-fmls-names.json`. It would not have reached the `listings` step: `community_home_facts.fmls_names` was the names the SALES were found under, and nothing has sold under either name in the 24-month window — the row read `fmls_names: []` with one home for sale counted (the sections rule had already taken "old town suwanee main street" for the price range). So the step phase1063.14 taught to look by every feed name had no name to look by.
+**Fix** (`lib/fmls-stats/facts.ts`, test): `fmlsNames` is the names the sales AND the homes for sale were found under. `community:facts --apply` run from ws4 on the reference worktree's keys: 143,899 sold + 27,884 for sale, 8,732 rows written, 0 removed (no `--profiles`). The row now reads `["old town suwanee main street"]`. No hand-kept name was added.
+**Film**: `tour:batch old-town-suwanee --board` (Opus research): 24 places resolved, 19 community photos from the 2 listings, plan of 15 shots — 3 in the community (all from the listings' galleries), then North Gwinnett High, Suwanee Creek Greenway ×2, Peachtree Ridge Park, Suwanee Creek Park, Town Center on Main ×2, Settles Bridge Park, the library, StillFire Brewing, H Mart, Chick-fil-A. On /review as board v1, state `review`. Not passed by me, and its photos not looked at by me.
+**Risks**: three own shots is the count that parked boards on 2026-12-17 — the reviewers' call. The card's price will be one asking price (the Pending home is not counted as for sale; nothing sold). The builder's page gave no photo (`ingest`: 0 from 1 page).
+**Cost**: Claude ledger $253.34 of $330.
+**Next steps**: on a pass, the film renders and goes on show; `fmls:refresh --community old-town-suwanee --apply` brings its homes in; then `buyer:brief b1.json --page --code 26mj9ewsxd --communities …` with `old-town-suwanee` added.
+
 ## 2026-12-19 03:41 UTC — phase1063.14: the batch for briefs 2–5 — 18 boards on /review, 2 stopped; why six first read "0 FMLS listings"
 
 **The first pass**: 14 boards, 6 stopped `no_community_footage` — and five of the six said "no community photo in 0 FMLS listing(s)" of places the feed plainly lists.
