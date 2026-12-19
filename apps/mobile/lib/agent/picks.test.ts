@@ -10,6 +10,7 @@ import {
 	homesButtonLabel,
 	initials,
 	newHomesMessage,
+	newHomesSummary,
 	pickLine,
 	pickName,
 	pickStatus,
@@ -211,18 +212,52 @@ describe("emailUrl", () => {
 });
 
 describe("newHomesMessage", () => {
-	it("names where the new homes are", () => {
-		expect(newHomesMessage(1, ["Hillbrooke"])).toBe(
-			"A new home just listed in Hillbrooke.",
+	const home = (price: number | null, beds = 4, baths = 3) => ({
+		price,
+		beds,
+		baths,
+	});
+	it("greets the client and says what the one home is", () => {
+		expect(newHomesMessage("Marcus Reed", [home(523990)], ["Reunion"])).toBe(
+			"Hi Marcus, a new home just listed in Reunion: 4 bd, 3 ba, $523,990.\nIt's marked NEW on your list below. Want to go see it?",
 		);
-		expect(newHomesMessage(3, ["Hillbrooke", "Windward"])).toBe(
-			"3 new homes just listed in Hillbrooke and Windward.",
+	});
+	it("gives several homes as a price range, named where they are", () => {
+		expect(
+			newHomesMessage(
+				"Lily & Tom Chen",
+				[home(612000), home(489000), home(null)],
+				["Hillbrooke", "Windward"],
+			),
+		).toBe(
+			"Hi Lily & Tom, 3 new homes just listed in Hillbrooke and Windward, $489K to $612K.\nThey're marked NEW on your list below. Which ones would you like to see?",
 		);
-		expect(newHomesMessage(5, ["A", "B", "C"])).toBe(
-			"5 new homes just listed in 3 of your communities.",
+		expect(
+			newHomesMessage("Ann", [home(5e5), home(5e5)], ["A", "B", "C"]),
+		).toBe(
+			"Hi Ann, 2 new homes just listed in 3 communities, $500K.\nThey're marked NEW on your list below. Which ones would you like to see?",
 		);
-		expect(newHomesMessage(2, [])).toBe(
-			"2 new homes just listed in your picks.",
+	});
+	it("leaves out what it does not know", () => {
+		expect(newHomesMessage("Ann", [home(null, 0, 0)], [])).toBe(
+			"Hi Ann, a new home just listed in your communities.\nIt's marked NEW on your list below. Want to go see it?",
+		);
+	});
+});
+
+describe("newHomesSummary", () => {
+	it("says how many are new, where, and that the rest have none", () => {
+		expect(newHomesSummary(1, ["Reunion"], 4)).toBe(
+			"1 new home in Reunion since you last sent the list. The other 3 on it have nothing new.",
+		);
+		expect(newHomesSummary(3, ["Hillbrooke", "Windward"], 3)).toBe(
+			"3 new homes in Hillbrooke and Windward since you last sent the list. The other 1 on it has nothing new.",
+		);
+		expect(newHomesSummary(2, ["A", "B"], 2)).toBe(
+			"2 new homes in A and B since you last sent the list.",
+		);
+		expect(newHomesSummary(0, [], 4)).toBe(
+			"Nothing new since you last sent the list.",
 		);
 	});
 });

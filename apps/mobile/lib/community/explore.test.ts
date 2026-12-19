@@ -1,4 +1,5 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import { usdShort } from "@percho/shared/money";
 import { topShare } from "@percho/shared/rank-share";
 import { describe, expect, it } from "vitest";
 import {
@@ -20,7 +21,6 @@ import {
 	schoolRanks,
 	strokes,
 	upcomingEvents,
-	usdShort,
 } from "./explore";
 
 const seg = (name: string, distance: string, bucket: string) => ({

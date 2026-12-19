@@ -273,6 +273,7 @@ export default function CommunityWhyScreen() {
 			: (data.tourSegments ?? []);
 	// Percho's own film's words (phase990); a Spotlight picked here has none.
 	const subtitles = ownFilm ? parseSubtitles(data.subtitles) : [];
+	const frameCredits = ownFilm ? parseSubtitles(data.frameCredits) : [];
 	// With one film the page's own fields say whose it is (phase858).
 	const filmBy = film ? film.by : data.videoBy;
 	const filmPortrait = film
@@ -330,6 +331,7 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					subtitles={subtitles}
+					frameCredits={frameCredits}
 					showPlace
 					chipClasses
 					photos={photos}

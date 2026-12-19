@@ -27,6 +27,7 @@ import { Stack, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type RoleStage, roleRoute } from "../lib/agent/role-ask";
+import { trackUsage } from "../lib/usage/track";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
 import { useRoleAsk } from "../state/role-ask";
@@ -78,6 +79,9 @@ export default function WelcomeScreen() {
 	const setStage = useRoleAsk((s) => s.set);
 
 	const answer = (stage: RoleStage) => {
+		if (stage === "buyer" || stage === "agent") {
+			trackUsage({ type: "role_pick", role: stage });
+		}
 		setStage(stage);
 		const agent = useAgentStore.getState();
 		const next = roleRoute({

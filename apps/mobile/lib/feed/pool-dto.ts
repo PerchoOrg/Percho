@@ -322,6 +322,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	);
 	const placeGlance = glance(raw.glance);
 	const subs = parseSubtitles(raw.subtitles);
+	const frameCredits = parseSubtitles(raw.frameCredits);
 	return {
 		id,
 		level: lvl,
@@ -335,6 +336,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
 		...(subs.length > 0 ? { subtitles: subs } : {}),
+		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		communityCount: num(raw.communityCount) ?? 0,
 		sampleCommunityNames: strings(raw.sampleCommunityNames).slice(0, 3),
@@ -540,6 +542,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const signalList = signals(raw.signals);
 	const segments = tourSegments(raw.tourSegments);
 	const subs = parseSubtitles(raw.subtitles);
+	const frameCredits = parseSubtitles(raw.frameCredits);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
 	const prices = priceRange(raw.priceRange);
@@ -566,6 +569,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(signalList.length > 0 ? { signals: signalList } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(subs.length > 0 ? { subtitles: subs } : {}),
+		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
 		...(prices ? { priceRange: prices } : {}),

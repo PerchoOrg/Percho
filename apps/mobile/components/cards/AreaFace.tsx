@@ -15,7 +15,7 @@ import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
 import { CardCorner } from "./CardCorner";
 import { CardSurface } from "./CardSurface";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 interface AreaFaceProps {
 	card: AreaCardV3;

@@ -99,6 +99,8 @@ export interface CommunityDetailDTO {
 	 * is, not the Spotlights in `films`. Absent when it has none.
 	 */
 	subtitles?: FilmSubtitle[];
+	/** Who took each Google photo, credited on the frame (phase1067). */
+	frameCredits?: FilmSubtitle[];
 	/**
 	 * The film without its end card, and its segments — what the feed card
 	 * plays where it draws its own last page. The page plays it too, so both

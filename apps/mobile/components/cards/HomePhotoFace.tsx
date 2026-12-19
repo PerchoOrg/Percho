@@ -94,7 +94,7 @@ import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { FmlsLogo } from "../FmlsListingTag";
 import { CardCorner } from "./CardCorner";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /** The JS side redraws the strip's window each time it moves this far. */
 const WINDOW_STEP = 120;

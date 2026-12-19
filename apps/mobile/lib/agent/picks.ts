@@ -3,7 +3,8 @@
  * (phase888) — the lines under a client's name. Pure.
  */
 import type { PlaceGlance } from "@percho/shared/glance";
-import { placesWords } from "@percho/shared/picks";
+import { usdShort } from "@percho/shared/money";
+import { greetingName, placesWords } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
 
 /** "just now", "12 min ago", "2 h ago", "3 days ago". */
@@ -74,23 +75,82 @@ export function sendText(message: string, url: string): string {
 	return said ? `${said}\n\n${url}` : url;
 }
 
-/**
- * The line new homes go with, naming where they are (phase947): "A new home
- * just listed in Hillbrooke.", "3 new homes just listed in Hillbrooke and
- * Windward.", "5 new homes just listed in 3 of your communities."
- */
-export function newHomesMessage(homes: number, places: readonly string[]) {
-	const what = homes === 1 ? "A new home" : `${homes} new homes`;
+/** "Hillbrooke", "Hillbrooke and Windward", "3 communities"; null for none. */
+function whereWords(places: readonly string[]): string | null {
 	const named = places.filter(Boolean);
-	const where =
-		named.length === 0
-			? "your picks"
-			: named.length === 1
-				? named[0]
-				: named.length === 2
-					? `${named[0]} and ${named[1]}`
-					: `${named.length} of your communities`;
-	return `${what} just listed in ${where}.`;
+	if (named.length === 0) return null;
+	if (named.length === 1) return named[0] ?? null;
+	if (named.length === 2) return `${named[0]} and ${named[1]}`;
+	return `${named.length} communities`;
+}
+
+/**
+ * What the send screen says under its title (phase1047; owner, of "In t5, 4
+ * communities I'd love to show you · since you last sent": 「4 community哪来的
+ * 只看到一个」): the new homes and where, and that the rest of the list has
+ * none — "1 new home in Reunion since you last sent the list. The other 3 on
+ * it have nothing new."
+ */
+export function newHomesSummary(
+	homes: number,
+	places: readonly string[],
+	onList: number,
+): string {
+	if (homes === 0) return "Nothing new since you last sent the list.";
+	const what = homes === 1 ? "1 new home" : `${homes} new homes`;
+	const where = whereWords(places);
+	const head = `${what}${where ? ` in ${where}` : ""} since you last sent the list.`;
+	const rest = onList - places.filter(Boolean).length;
+	return rest > 0
+		? `${head} The other ${rest} on it ${rest === 1 ? "has" : "have"} nothing new.`
+		: head;
+}
+
+/**
+ * The message new homes go with, drafted in the agent's voice (phase947,
+ * phase1047): the client greeted, where the homes are, what they are, where
+ * to find them, a question back — "Hi Marcus, a new home just listed in
+ * Reunion: 4 bd, 3 ba, $523,990.\nIt's marked NEW on your list below. Want
+ * to go see it?"
+ */
+export function newHomesMessage(
+	clientName: string,
+	homes: readonly {
+		price: number | null;
+		beds: number | null;
+		baths: number | null;
+	}[],
+	places: readonly string[],
+): string {
+	const one = homes.length === 1 ? homes[0] : undefined;
+	const where = whereWords(places) ?? "your communities";
+	const prices = homes
+		.map((h) => h.price)
+		.filter((n): n is number => n !== null)
+		.sort((a, b) => a - b);
+	const low = prices[0];
+	const high = prices[prices.length - 1];
+	const detail = one
+		? [
+				one.beds ? `${one.beds} bd` : null,
+				one.baths ? `${one.baths} ba` : null,
+				one.price !== null ? dollars(one.price) : null,
+			]
+				.filter(Boolean)
+				.join(", ")
+		: low === undefined || high === undefined
+			? ""
+			: low === high
+				? usdShort(low)
+				: `${usdShort(low)} to ${usdShort(high)}`;
+	const what = one ? "a new home" : `${homes.length} new homes`;
+	const lead = `Hi ${greetingName(clientName)}, ${what} just listed in ${where}${
+		detail ? `${one ? ":" : ","} ${detail}` : ""
+	}.`;
+	const ask = one
+		? "It's marked NEW on your list below. Want to go see it?"
+		: "They're marked NEW on your list below. Which ones would you like to see?";
+	return `${lead}\n${ask}`;
 }
 
 /**

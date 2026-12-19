@@ -64,6 +64,7 @@ import {
 	initials,
 } from "../../lib/agent/picks";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { askForPush } from "../../lib/push/device";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
@@ -142,6 +143,8 @@ export default function BuyerPicksScreen() {
 					const said = p.reaction.verdict;
 					if (said === "like" || said === "pass") matchApp(p, said);
 				}
+				// A new home in budget here comes to the phone first (phase945).
+				void askForPush();
 			}
 		});
 	}, [code]);

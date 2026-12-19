@@ -437,10 +437,3 @@ export function axisTop(values: readonly number[]): number {
 	const step = 10 ** Math.floor(Math.log10(max));
 	return Math.ceil(max / step) * step;
 }
-
-/** "$747K", "$1.2M" */
-export function usdShort(value: number): string {
-	if (value >= 1_000_000)
-		return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-	return `$${Math.round(value / 1000)}K`;
-}

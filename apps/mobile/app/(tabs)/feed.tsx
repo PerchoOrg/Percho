@@ -62,11 +62,6 @@ import {
 	CommunityFace,
 } from "../../components/cards/CommunityFace";
 import { HomePhotoFace } from "../../components/cards/HomePhotoFace";
-import {
-	EXPLORE_TAP_TARGET,
-	FMLS_DMCA_TAP_TARGET,
-	SAVE_TAP_TARGET,
-} from "../../components/cards/ListingFace";
 import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
 	QuestionFace,
@@ -77,6 +72,11 @@ import {
 	type DoorOpening,
 	TradeoffFace,
 } from "../../components/cards/TradeoffFace";
+import {
+	EXPLORE_TAP_TARGET,
+	FMLS_DMCA_TAP_TARGET,
+	SAVE_TAP_TARGET,
+} from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
@@ -1335,6 +1335,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					at,
 					card,
 					verdict: "left",
+					option: optionIndex,
 					funnelStage: stage,
 					sessionN,
 					activeIndex: index,
@@ -1399,6 +1400,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						sessionN,
 						activeIndex: activeIndexRef.current,
 						...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+						...(option !== undefined ? { option: index } : {}),
 					}),
 				);
 				fresh =

@@ -92,6 +92,7 @@ import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { useHomesOn } from "../../hooks/use-test-homes";
 import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
@@ -209,6 +210,7 @@ function recentHref(
 
 export default function YouTab() {
 	const insets = useSafeAreaInsets();
+	const homesOn = useHomesOn();
 	const signals = useFeedSession((s) => s.signals);
 	const clearSignals = useFeedSession((s) => s.clearSignals);
 	const allRecent = useFeedSession((s) => s.recent);
@@ -585,8 +587,10 @@ export default function YouTab() {
 					{buildLabel()}
 				</Text>
 				{/* FMLS IDX rule 13.8 — who runs and supports the listing display.
-				    Only a build that shows FMLS listings has one to disclose. */}
-				{LISTINGS_IN_APP && (
+				    Shown wherever this phone shows FMLS homes: they have been open
+				    to everyone since phase562, while `LISTINGS_IN_APP` (homes in
+				    the main feed) stayed off and hid this line with it. */}
+				{(LISTINGS_IN_APP || homesOn) && (
 					<Text style={styles.footerTxt}>{TECHNICAL_ENTITY_STATEMENT}</Text>
 				)}
 			</View>

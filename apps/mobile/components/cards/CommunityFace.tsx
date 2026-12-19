@@ -1,3 +1,4 @@
+import type { FilmSubtitle } from "@percho/shared/subtitles";
 /**
  * CommunityFace (§1.4) — the community (subdivision) front face.
  *
@@ -188,10 +189,11 @@ import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
-import { colors, redline, redlineRadii } from "../../theme/tokens";
+import { colors, fonts, redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
+import { FrameCredit } from "../FrameCredit";
 import { AroundPage } from "../community/AroundPage";
 import { ActionGlyph } from "./ActionGlyph";
 import {
@@ -200,7 +202,7 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /**
  * Tour progress. 3pt and inset, up from a 2pt hairline flush with the card's
@@ -209,6 +211,8 @@ import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
  * the radius to read at all.
  */
 const PROGRESS_H = 3;
+/** A film with no Google photo credits nothing; one array, so the memo holds. */
+const NO_CREDITS: readonly FilmSubtitle[] = [];
 /** Between dashes. Wide enough to separate, narrow enough to still read as
  *  one bar rather than as a row of pills. */
 const DASH_GAP = 3;
@@ -532,6 +536,39 @@ export function CommunityFace({
 	const subtitle =
 		spoken?.id === card.id && spoken.index >= 0
 			? subtitles[spoken.index]
+			: undefined;
+
+	/**
+	 * Who took the Google photo on screen (phase1067), read off `progress` as
+	 * the phrase is — always, whatever the subtitles setting.
+	 */
+	const credits = card.frameCredits ?? NO_CREDITS;
+	const creditBounds = useMemo(
+		() => credits.flatMap((c) => [c.from, c.to]),
+		[credits],
+	);
+	const [credited, setCredited] = useState<{
+		id: string;
+		index: number;
+	} | null>(null);
+	useAnimatedReaction(
+		() => {
+			const at = progress.value;
+			for (let i = 0; i + 1 < creditBounds.length; i += 2) {
+				if (at < (creditBounds[i] ?? 1)) return -1;
+				if (at < (creditBounds[i + 1] ?? 0)) return i / 2;
+			}
+			return -1;
+		},
+		(index, previous) => {
+			if (index === previous) return;
+			runOnJS(setCredited)({ id: card.id, index });
+		},
+		[creditBounds, card.id],
+	);
+	const credit =
+		credited?.id === card.id && credited.index >= 0
+			? credits[credited.index]
 			: undefined;
 
 	/**
@@ -1263,6 +1300,9 @@ export function CommunityFace({
 					</GestureDetector>
 				</>
 			)}
+			{!!card.videoUrl && !showAround && (
+				<FrameCredit author={credit?.text} style={styles.frameCredit} />
+			)}
 			{!!card.videoUrl && !byChapter && !showAround && (
 				<GestureDetector gesture={scrub}>
 					{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
@@ -1522,18 +1562,22 @@ const styles = StyleSheet.create({
 	 * 16/21 line sets its baseline about 5 above its box.
 	 */
 	subtitleBox: {
-		minHeight: 21,
+		minHeight: 24,
 		marginBottom: SUBTITLE_LIFT,
 		justifyContent: "flex-end",
 	},
 	subtitle: {
-		fontSize: 16,
-		lineHeight: 21,
+		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
+		// 2026-12-13: 「辨识度不高」 in the labels' own face). The worker cuts
+		// each line to fit this face at this size (`captions.py` `_ADVANCE`).
+		fontFamily: fonts.display,
+		fontSize: 19,
+		lineHeight: 24,
 		fontWeight: "600",
 		color: "#FFFFFF",
-		textShadowColor: "rgba(0,0,0,0.75)",
+		textShadowColor: "rgba(0,0,0,0.85)",
 		textShadowOffset: { width: 0, height: 1 },
-		textShadowRadius: 4,
+		textShadowRadius: 3,
 	},
 	/**
 	 * The rail of parts — down the card's LEFT edge since phase581 (owner,
@@ -1696,6 +1740,12 @@ const styles = StyleSheet.create({
 	 * hairline. `justifyContent: flex-end` keeps the bar itself pinned to the
 	 * bottom of the band, where it was before the band existed.
 	 */
+	/**
+	 * The photo credit (phase1067): under the progress bar, which stands 12 up,
+	 * its right end on the bar's — the card's rounded corner would cut a
+	 * credit set closer to it.
+	 */
+	frameCredit: { right: 24, bottom: 1 },
 	progressHit: {
 		position: "absolute",
 		left: 24,

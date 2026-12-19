@@ -10,6 +10,13 @@
  * 一下」): its cover, name, figures and what the client said of it (liked /
  * passed), the header opening the community's page. The message names the
  * communities of the ticked homes until the agent edits it.
+ *
+ * phase1047 (owner: 「4 community哪来的只看到一个 界面和给buyer消息再优化一下」):
+ * the line under the title had been the list's own title ("t5, 4 communities
+ * I'd love to show you"), read as four new communities; it now says how many
+ * homes are new, where, and that the rest of the list has none. The message
+ * greets the client and says what the home is; the box shows the link that
+ * goes under it — to the community itself when all the homes are in one.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -45,6 +52,7 @@ import {
 	figuresLine,
 	homeSpecs,
 	newHomesMessage,
+	newHomesSummary,
 	sendText,
 } from "../../../lib/agent/picks";
 import { useAgentStore } from "../../../state/agent";
@@ -86,7 +94,7 @@ export default function SendHomesScreen() {
 		);
 	}
 
-	const title = `New for ${pick.clientName}`;
+	const title = `New homes for ${pick.clientName}`;
 
 	const sent = pick.fresh.filter((h) => !left.has(h.id)).map((h) => h.id);
 	const skipped = pick.fresh.filter((h) => left.has(h.id)).map((h) => h.id);
@@ -104,14 +112,17 @@ export default function SendHomesScreen() {
 			),
 		},
 	].filter((g) => g.homes.length > 0);
+	const ticked = groups.filter((g) => g.homes.some((h) => !left.has(h.id)));
 	const said = edited
 		? message
 		: newHomesMessage(
-				sent.length,
-				groups
-					.filter((g) => g.homes.some((h) => !left.has(h.id)))
-					.map((g) => g.place?.name ?? ""),
+				pick.clientName,
+				pick.fresh.filter((h) => !left.has(h.id)),
+				ticked.map((g) => g.place?.name ?? ""),
 			);
+	// All the homes in one community: the link opens the list at it.
+	const only = ticked.length === 1 ? ticked[0]?.place : null;
+	const url = only ? `${pick.url}#${only.slug}` : pick.url;
 	const firstName = pick.clientName.split(" ")[0] ?? pick.clientName;
 	const toggle = (homeId: string) =>
 		setLeft((s) => {
@@ -123,7 +134,7 @@ export default function SendHomesScreen() {
 
 	const send = async () => {
 		const shared = await Share.share({
-			message: sendText(said, pick.url),
+			message: sendText(said, url),
 		}).catch(() => null);
 		if (!shared || shared.action === Share.dismissedAction) return;
 		setBusy(true);
@@ -159,9 +170,11 @@ export default function SendHomesScreen() {
 					{title}
 				</PageTitle>
 				<Text style={styles.sub}>
-					{pick.fresh.length === 0
-						? "Nothing new since you last sent."
-						: `In ${pick.title} · since you last sent`}
+					{newHomesSummary(
+						pick.fresh.length,
+						groups.map((g) => g.place?.name ?? ""),
+						pick.places.length,
+					)}
 				</Text>
 				{groups.map(({ place, homes }) => (
 					<View key={place?.id ?? "other"} style={styles.group}>
@@ -228,7 +241,7 @@ export default function SendHomesScreen() {
 												{h.address}
 											</Text>
 										) : null}
-										<Text style={styles.small}>Listed {ago(h.listedAt)}</Text>
+										<Text style={styles.when}>Listed {ago(h.listedAt)}</Text>
 									</View>
 									<View style={[styles.tick, !on && styles.tickOff]}>
 										{on ? <Text style={styles.tickTxt}>✓</Text> : null}
@@ -239,7 +252,7 @@ export default function SendHomesScreen() {
 					</View>
 				))}
 				<View style={styles.field}>
-					<Text style={styles.fieldLabel}>Your message</Text>
+					<Text style={styles.fieldLabel}>Your message to {firstName}</Text>
 					<TextInput
 						style={styles.fieldInput}
 						value={said}
@@ -250,10 +263,11 @@ export default function SendHomesScreen() {
 						multiline
 						maxLength={1000}
 					/>
+					{/* What goes under it, as the client will see it. */}
+					<Text style={styles.link} numberOfLines={1}>
+						{url.replace(/^https?:\/\/(www\.)?/, "")}
+					</Text>
 				</View>
-				<Text style={styles.small}>
-					The link to the list goes under your message.
-				</Text>
 			</ScrollView>
 			<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
 				<Pressable
@@ -379,7 +393,7 @@ const styles = StyleSheet.create({
 	homeText: { flex: 1, minWidth: 0 },
 	price: { ...textStyles.headline, color: colors.ink },
 	line: { ...textStyles.footnote, color: colors.ink2 },
-	small: { ...textStyles.caption, color: colors.ink3, marginTop: 2 },
+	when: { ...textStyles.footnote, color: colors.ink3, marginTop: 2 },
 	field: {
 		backgroundColor: colors.surface2,
 		borderRadius: radii.btn,
@@ -390,6 +404,7 @@ const styles = StyleSheet.create({
 		marginBottom: 6,
 	},
 	fieldLabel: { ...textStyles.footnote, color: colors.ink2 },
+	link: { ...textStyles.footnote, color: colors.accent, marginTop: 6 },
 	fieldInput: {
 		...textStyles.body,
 		color: colors.ink,

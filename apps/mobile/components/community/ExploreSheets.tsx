@@ -1,3 +1,8 @@
+import type {
+	CommunityHomeFacts,
+	CommunityProfile,
+	CommunityRank,
+} from "@percho/shared/community-profile";
 /**
  * What a tile on the community explore page opens (phase339): the full chart
  * behind the tile's finding, in a bottom sheet.
@@ -5,11 +10,7 @@
  * The page is one screen because nobody reads eight sections (owner
  * 2026-11-15); the charts that prove each finding live here, on demand.
  */
-import type {
-	CommunityHomeFacts,
-	CommunityProfile,
-	CommunityRank,
-} from "@percho/shared/community-profile";
+import { usdShort } from "@percho/shared/money";
 import { rankShare, topShare } from "@percho/shared/rank-share";
 import {
 	rankState,
@@ -27,7 +28,6 @@ import {
 	otherRanks,
 	rankGroups,
 	schoolRanks,
-	usdShort,
 } from "../../lib/community/explore";
 import { homeFactRows } from "../../lib/community/home-facts";
 import { openLink } from "../../lib/open-link";

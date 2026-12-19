@@ -106,6 +106,15 @@ export interface AuthEvent extends UsageBase {
 	ok: boolean;
 }
 
+/**
+ * The first open's question (`/welcome`, phase876): buyer or agent
+ * (phase1038). Sent before any sign-in, so it counts everyone asked.
+ */
+export interface RolePickEvent extends UsageBase {
+	type: "role_pick";
+	role: "buyer" | "agent";
+}
+
 /** A place opened from the Search tab's finder: what had been asked, and where in the result it was. */
 export interface FinderOpenEvent extends UsageBase {
 	type: "finder_open";
@@ -142,6 +151,7 @@ export type UsageEvent =
 	| SearchEvent
 	| FinderOpenEvent
 	| TutorialEndEvent
+	| RolePickEvent
 	| AuthEvent
 	| TimingEvent;
 

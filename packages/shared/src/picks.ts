@@ -10,6 +10,7 @@
  */
 
 import { KIND_WORDS, PRICE_BANDS, type FinderFilters, type PriceBand } from "./finder";
+import { usdPrice } from "./money";
 
 /** At most this many communities in one list (owner: 「一次最多可以选10个分享」). */
 export const PICKS_MAX = 10;
@@ -93,15 +94,9 @@ export function budgetWords(price: readonly PriceBand[]): string | null {
 	const first = bands[0];
 	const last = bands[bands.length - 1];
 	if (!first || !last) return null;
-	if (first.from === 0 && Number.isFinite(last.to)) return `under ${money(last.to)}`;
-	if (!Number.isFinite(last.to)) return `over ${money(first.from)}`;
-	return `${money(first.from)} – ${money(last.to)}`;
-}
-
-function money(value: number): string {
-	return value >= 1_000_000
-		? `$${(value / 1_000_000).toFixed(2).replace(/\.?0+$/, "")}M`
-		: `$${Math.round(value / 1000)}K`;
+	if (first.from === 0 && Number.isFinite(last.to)) return `under ${usdPrice(last.to)}`;
+	if (!Number.isFinite(last.to)) return `over ${usdPrice(first.from)}`;
+	return `${usdPrice(first.from)} – ${usdPrice(last.to)}`;
 }
 
 /**

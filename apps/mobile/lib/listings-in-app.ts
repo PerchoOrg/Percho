@@ -1,5 +1,16 @@
 /**
- * Whether this build shows home listings at all.
+ * Whether the main feed deals homes, and whether the pool / search / map
+ * requests ask the server for listings.
+ *
+ * NOT "whether this build shows homes at all" — that is what it meant when it
+ * was written, and what the rest of this note describes. Since phase562
+ * (owner, 2026-12-02) a filmed community's homes are open to everyone through
+ * the community page, Saved and Compare: those screens read `useHomesOn()`
+ * (`hooks/use-test-homes.ts`), which is always true, and OR it with this flag.
+ * Owner 2026-12-13: 「主feed里暂时不放房源」 — so this stays false, and the
+ * feed's home-dealing code behind it stays in place for the day it turns on.
+ *
+ * The original note, for what `false` still switches off:
  *
  * Off for v1.0 (owner, 2026-10-24 — DEVLOG phase308): the first App Store
  * release is communities only, and FMLS listings arrive in a later version
@@ -12,11 +23,10 @@
  *   Vendor System. The app may not show FMLS data until a signed amendment
  *   adds it.
  *
- * Off means two things. Every listing-bearing request asks the server for no
- * listings (`listings=0`, see `lib/api/base.ts`), so no listing row and no
- * listing photo reaches the phone — the trade-off doors were built from those
- * photos. And every listing surface is hidden or redirected, so a save, a deep
- * link or a recent-strip entry left by an earlier build cannot open one.
+ * Off means the feed's own requests ask the server for no listings
+ * (`listings=0`, see `lib/api/base.ts`) — the trade-off doors were built from
+ * listing photos — and the You tab's recent strip leaves out a listing swiped
+ * in an earlier build.
  */
 export const LISTINGS_IN_APP = false;
 
