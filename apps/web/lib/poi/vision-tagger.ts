@@ -180,6 +180,13 @@ photo is usually a snapshot:
   Usable people are far enough off to be figures in the scene.
 - A dog near the camera, or dogs as what the picture is about, even in a dog
   park: NOT usable. A dog park's gate and signs are a sign, not a picture.
+But the place doing what it is FOR is usable, people and all, when they are
+busy with it and not with the camera: the show on an amphitheatre's stage
+seen with its stage and lights, horses being groomed at the stables, friends
+at the bar of a sports lounge, a class under way in a bright studio, the hot
+line at a cafeteria, a pair of cocktails on the bar. A glass display case of
+cakes or ice cream is still only a case; one small child alone in the middle
+of the frame is still that child's picture.
 For everything else — a park, a trail, a lake, a street, a school from
 outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
 IS usable, with a lower score. Do not turn these away for being ordinary.
