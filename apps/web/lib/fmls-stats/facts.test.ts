@@ -103,6 +103,20 @@ describe('buildHomeFacts', () => {
     expect(facts?.built).toBeNull();
   });
 
+  it('names what the homes for sale are listed under, with nothing sold', () => {
+    const oldTown = { id: 'o', name: 'Old Town Suwanee', county: 'Gwinnett', ...AT };
+    const active = [
+      sale({
+        SubdivisionName: 'Old Town Suwanee/Main Street',
+        CountyOrParish: 'Gwinnett - GA',
+        ListPrice: 849_900,
+      }),
+    ];
+    const [facts] = buildHomeFacts({ closed: [], active, communities: [oldTown] });
+    expect(facts?.active).toBe(1);
+    expect(facts?.fmlsNames).toEqual(['old town suwanee main street']);
+  });
+
   it('leaves out a price that is a lot or a typo', () => {
     const closed = [1, 2, 3, 4, 5].map(() => sale({ ClosePrice: 500_000 }));
     closed.push(sale({ ClosePrice: 5_000 }));

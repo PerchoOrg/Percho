@@ -125,7 +125,12 @@ export type NamedSchools = Partial<Record<SchoolLevel, NamedSchool[]>>;
 
 export interface HomeFacts {
   communityId: string;
-  /** The feed's names the sales were found under, normalised. */
+  /**
+   * The feed's names the sales and the homes for sale were found under,
+   * normalised. The for-sale names too (phase1063.15): the `listings` step
+   * finds a community's galleries by these, and a place with nothing sold in
+   * the window had none — its one home for sale was counted and never found.
+   */
   fmlsNames: string[];
   sales: number;
   /** Homes for sale today under the same names. */
@@ -447,14 +452,16 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   for (const community of input.communities) {
     const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
     const sold = rowsOf(community, closed, closedByName, aliases);
-    const forSale = rowsOf(community, active, activeByName, aliases).rows;
+    const listed = rowsOf(community, active, activeByName, aliases);
+    const forSale = listed.rows;
+    const fmlsNames = [...new Set([...sold.names, ...listed.names])].sort();
     const price = priceRange(sold.rows, forSale);
     const schools = schoolsNamed([...sold.rows, ...forSale]);
     if (sold.rows.length < MIN_SALES) {
       if (price) {
         out.push({
           communityId: community.id,
-          fmlsNames: sold.names,
+          fmlsNames,
           sales: sold.rows.length,
           active: forSale.length,
           kindShare: { house: 0, townhome: 0, condo: 0 },
@@ -491,7 +498,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
 
     out.push({
       communityId: community.id,
-      fmlsNames: sold.names,
+      fmlsNames,
       sales: rows.length,
       active: forSale.length,
       kindShare,
