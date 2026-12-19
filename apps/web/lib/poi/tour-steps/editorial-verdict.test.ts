@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   EDITORIAL_DROP_REASON,
+  NO_PICTURE_DROP_REASON,
   initialVerdict,
   isEditorialReject,
+  isNoPicture,
   isNotOwnPlace,
   sameScene,
   showsPeople,
@@ -14,6 +16,71 @@ const photo = (tags: Record<string, unknown>, source?: string) => ({
   height_px: 1080,
   storage_path: 'poi/x/y.jpg',
   ...(source ? { source } : {}),
+});
+
+describe("initialVerdict — a community film's rule (phase1063.19)", () => {
+  const life = { life: true };
+
+  it('keeps food and the inside of a business — Old Town Suwanee, taken back by the owner', () => {
+    for (const tags of [
+      {
+        primary_category: 'food',
+        description:
+          'A plate of fried calamari served with lemon wedges and dipping sauce at an Italian restaurant.',
+      },
+      {
+        primary_category: 'interior',
+        description:
+          'Produce section inside an H Mart grocery store, featuring bins of fruit and produce displays.',
+      },
+      {
+        primary_category: 'interior',
+        description:
+          'Wide-angle interior view of the Gwinnett County Public Library Suwanee Branch, showing high vaulted ceilings.',
+      },
+    ]) {
+      expect(initialVerdict(photo(tags), life)).toEqual({ ok: true });
+      expect(initialVerdict(photo(tags)).ok).toBe(false);
+    }
+  });
+
+  it('still drops what is no picture of the place', () => {
+    for (const description of [
+      "Trader Joe's logo on a black background",
+      'Informational map sign for Big Creek Greenway',
+      'A French Bulldog standing on the tiled floor of a veterinary clinic',
+      'Row of townhomes under construction by Stanley Martin Homes.',
+    ]) {
+      expect(initialVerdict(photo({ primary_category: 'interior', description }), life)).toEqual({
+        ok: false,
+        reason: NO_PICTURE_DROP_REASON,
+      });
+    }
+  });
+
+  it('still drops what the tagger calls unusable, and one house', () => {
+    expect(initialVerdict(photo({ usable: false }), life)).toEqual({
+      ok: false,
+      reason: 'tagger-unusable',
+    });
+    expect(initialVerdict(photo({ residential_scope: 'single_home' }), life).ok).toBe(false);
+  });
+
+  it('takes a dog park, or a walker with a dog far off, for the park and not a pet', () => {
+    expect(
+      isNoPicture({
+        description:
+          'A paved path leading to a fenced-in dog park area at Settles Bridge Park under a blue sky with clouds.',
+      }),
+    ).toBe(false);
+    expect(
+      isNoPicture({
+        description:
+          'A gravel trail winding through a wooded area in a park with a person walking a dog in the distance.',
+      }),
+    ).toBe(false);
+    expect(isNoPicture({ description: 'A golden retriever sitting in a dog park.' })).toBe(true);
+  });
 });
 
 describe('initialVerdict — the editorial rejects', () => {

@@ -113,7 +113,9 @@ export async function runFilter(
   // in one session (owner 2026-08-20: "we need to add reasons").
   const byReason = new Map<string, string[]>();
   for (const row of toJudge) {
-    const v = initialVerdict(row as Parameters<typeof initialVerdict>[0]);
+    const v = initialVerdict(row as Parameters<typeof initialVerdict>[0], {
+      life: run.scope.kind === 'community',
+    });
     if (v.ok) continue;
     const ids = byReason.get(v.reason) ?? [];
     ids.push(row.id);

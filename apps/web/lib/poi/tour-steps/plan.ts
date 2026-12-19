@@ -32,7 +32,7 @@ import {
 } from './photos';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { type LiveOpener, asFootage, computeFinalShots, plannedShots, showsPeople } from './shots';
+import { type LiveOpener, asFootage, computeFinalShots, plannedShots } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -229,8 +229,9 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // Incumbents are the places in THIS community's last cut (phase660), not
   // every photo some other community's plan stamped `approved`.
   const lastCut = new Set(plannedShots(run).map((sh) => sh.poi_id));
-  // Photos found to show people up close (`showsPeople`), and the shop
-  // allowance once the first cut has shown it is needed.
+  // Photos this community has refused, and the shop allowance once the first
+  // cut has shown it is needed. (Until phase1063.19 also every photo with
+  // people up close — `showsPeople`; the owner wants those in.)
   const crowded = new Set<string>(keep?.rejected ?? []);
   // This community's own verdicts (phase1032): a photo rejected here — a
   // board's send-back writes one — is never a candidate again. The shared
@@ -336,21 +337,14 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
         storage_path: string | null;
       }> | null;
     };
-    const open = (tagged ?? []).filter(
-      (p) => !(p.reviewed_by && p.status === 'approved') && p.source !== 'agent_upload',
-    );
-    const found = open.filter(
-      (p) => !crowded.has(p.id) && showsPeople(p.curator_tags, p.ai_tags ?? {}),
-    );
     // Every Google photo, the owner's own approvals too (phase1060): the mark
     // is Homes.com's, a competitor's — 「如果是不要用 有竞争关系」.
     const marked = await stampedOf(
       sb,
       (tagged ?? []).filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
     );
-    for (const p of found) crowded.add(p.id);
     for (const id of marked) stamped.add(id);
-    if (found.length === 0 && marked.length === 0) {
+    if (marked.length === 0) {
       const cutShots = computed.shots as Array<{ poi_id?: string | null; bucket?: string | null }>;
       const fill = fillSurroundings({ shots: cutShots, cutPoiIds, bucketOf, placeBudget });
       if (!fill) break;

@@ -84,6 +84,12 @@ export type PhotoAiTags = {
 
 // ─── prompt ────────────────────────────────────────────────────────────────
 
+// The PEOPLE rule below is the owner's of 2026-12-19 (phase1063.19). Until
+// then any identifiable child, and any clear adult face, made a photo
+// unusable; shown what that had rejected he took back a splash pad full of
+// children, a bluegrass band on its stage and a library's children's room:
+// 「有单独一个小孩正面特写不能用 但是有很多小孩 或者背面 或者看不太清楚 以整体为背景的
+// 完全可以用」. The adult portrait staying out is my reading, not his word.
 export const SYSTEM = `You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
 
 Your job is to decide:
@@ -100,27 +106,25 @@ a cafe with nobody sitting reads as a brochure for an empty place, and a buyer
 notices. Residents going about their day are the point of the footage, not a
 defect in it. So:
 
-- USABLE: people present but incidental to the frame — in the background, at a
-  distance, turned away, in motion, small in a wide shot. A family walking a
-  trail, swimmers in a pool, customers at tables. This is a plus, not a
-  problem. Do not lower the score for it.
-- NOT USABLE: an identifiable ADULT is the subject of the photo — a portrait,
-  a posed group, one or two people filling the frame with clear faces. That is
-  a picture of a person, not of a place, and we have no likeness release.
-- NEVER USABLE: any IDENTIFIABLE minor. If a child's face is resolved clearly
-  enough that someone who knows them could pick them out, usable=false
-  whatever else the photo shows, and say so in "reason". This one has no
-  exceptions.
-  Identifiable is the test, not present. A distant figure whose face is a few
-  pixels across, someone turned away, a silhouette, a blurred passer-by — none
-  of those is identifiable, and none of them makes a photo unusable. Do not
-  guess an age you cannot see: if you cannot tell whether a small distant
-  figure is a child, it is not identifiable either way.
+- USABLE: people in the place, doing what people do there — and this is a
+  plus, not a problem; do not lower the score for it. A family walking a
+  trail, swimmers in a pool, customers at tables, shoppers in an aisle. A band
+  on its stage, a team on its field, a marching band in a parade, the crowd at
+  a game or a show. Children at play as part of the scene: several of them in
+  a splash pad or on a playground, a child seen from behind or at a distance,
+  a face too small or too turned to make out. The picture is of the place and
+  the people are what is going on in it.
+- NOT USABLE: the picture is OF a person, not of the place. One or two people
+  posing for the camera and filling the frame — a portrait, a selfie, a
+  speaker at a lectern — and, above all, ONE CHILD facing the camera up
+  close. Say so in "reason".
+  The test is whether the person is the subject, not whether a face can be
+  seen.
 
 BUCKETS (a photo can strengthen 0, 1, or many):
-- schools         : school campuses, buildings, entrances. Campuses are where
-                    the minors rule bites hardest — a wide shot of a building
-                    is fine, a photo with pupils' faces in it is not.
+- schools         : school campuses, buildings, entrances, and the school in
+                    use — a band, a game, a hall full for a concert. One pupil
+                    posed for the camera is a portrait, as anywhere.
 - dining          : restaurants, cafes, bakeries — food + interior + storefront
 - nightlife       : bars, clubs, movie theaters, evening/night ambience
 - shopping        : malls, department stores, boutiques, retail interiors

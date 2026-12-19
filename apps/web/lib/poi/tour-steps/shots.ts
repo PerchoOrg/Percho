@@ -174,8 +174,12 @@ const EDITORIAL_CATEGORIES = new Set(['food', 'interior']);
 // veterinary clinic" played in Echelon's re-make (phase808). A school's mascot
 // is not a pet — "a Bulldog mascot statue", a field painted 'BULLDOGS' — so
 // quoted words and a mascot do not count.
+// Nor is a dog park, or someone walking a dog down a trail: Settles Bridge
+// Park's "paved path leading to a fenced-in dog park" and "a person walking a
+// dog in the distance" were both dropped as pets (phase1063.19).
+const NOT_THE_PET = /\bdog[- ](parks?|runs?|areas?)\b|\bwalking (an?|the|their|his|her) dogs?\b/gi;
 const isPet = (description: string) => {
-  const said = description.replace(/'[^']*'|"[^"]*"/g, '');
+  const said = description.replace(/'[^']*'|"[^"]*"/g, '').replace(NOT_THE_PET, '');
   return PET_WORDS.test(said) && !/\bmascots?\b/i.test(said);
 };
 const PET_WORDS =
@@ -238,10 +242,27 @@ const AD_IN_FRAME = /\b(movie poster|film poster|advertisement|advertising|billb
 export const EDITORIAL_DROP_REASON =
   'food, a business interior, a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — nothing for a buyer';
 
-/** PURE. Shared by the filter and the shot list, so the two cannot disagree. */
-export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
+/**
+ * What is no picture of a place, whatever it is a picture of: a pet, a logo, a
+ * flyer, a map, an advert, a parking lot, a building site, a view from a car,
+ * a figure of a child. PURE.
+ *
+ * A community film is held to this and no more (phase1063.19). Until then it
+ * was held to `isEditorialReject`, which also drops every photo the tagger
+ * files as food or as the inside of a business — my editorial cuts of
+ * phase511–521 made into a rule. Owner 2026-12-19, shown Old Town Suwanee's
+ * 132 rejected photos, took 40 back — a produce hall, a library's reading
+ * room, a bar, a plate of calamari, an arena during a game — and said:
+ * 「你拒绝的很多是高质量 很有信息量 很贴近生活 很有色彩 很有沉浸感的 … 店面的室内
+ * 也是可以用的 不要只放外面 没有内容」. What a place is like inside, and what
+ * one eats there, is what the shot is for; the door from the car park says
+ * the least. The rule had already given way twice — an agent's own uploads
+ * (2026-11-29) and the page's tiles (phase727) — each time as an exception.
+ */
+export const NO_PICTURE_DROP_REASON =
+  'a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — no picture of the place';
+export function isNoPicture(tags: { description?: string }) {
   return (
-    EDITORIAL_CATEGORIES.has(String(tags.primary_category)) ||
     isPet(tags.description ?? '') ||
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
@@ -255,6 +276,15 @@ export function isEditorialReject(tags: { primary_category?: string; description
 }
 
 /**
+ * The same, and food and the inside of a business too: still the rule for a
+ * city's film, the page's tiles and the Photos wall, which the owner has not
+ * been shown without it. PURE.
+ */
+export function isEditorialReject(tags: { primary_category?: string; description?: string }) {
+  return EDITORIAL_CATEGORIES.has(String(tags.primary_category)) || isNoPicture(tags);
+}
+
+/**
  * People up close (phase825). Batch 3 lost a dozen shots by hand to them — a
  * crowd under fireworks, a packed amphitheatre plaza, a marching band, walkers
  * filling a boardwalk, children on playgrounds — and every one was already
@@ -263,6 +293,13 @@ export function isEditorialReject(tags: { primary_category?: string; description
  * street stays. Judged on the Curator's tags, which exist only once a photo has
  * been in a plan, so `runPlan` re-plans without these until none is left.
  * PURE.
+ */
+/**
+ * No longer a community film's rule (phase1063.19): the owner took back a
+ * band on its stage, a marching band, an arena mid-game and children in a
+ * splash pad — 「有很多小孩 或者背面 或者看不太清楚 以整体为背景的完全可以用」. A
+ * city's film still reads `showsPeople`; a community's plan uses this reason
+ * only for a photo a board sent back.
  */
 export const PEOPLE_DROP_REASON = 'people up close — a crowd, an event, or children at play';
 const PLAY_WORDS = /\b(playground|play area|play structure|splash pad|swings?|slides?)\b/i;
@@ -656,16 +693,20 @@ export const STAMP_DROP_REASON = "a stock photo's mark stamped in the corner";
 
 export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
-export function initialVerdict(p: {
-  ai_tags?: Record<string, unknown> | null;
-  width_px?: number | null;
-  height_px?: number | null;
-  enhanced_status?: string | null;
-  enhanced_meta?: { width?: number; height?: number } | null;
-  storage_path?: string | null;
-  source?: string | null;
-  attribution?: unknown;
-}): { ok: true } | { ok: false; reason: string } {
+export function initialVerdict(
+  p: {
+    ai_tags?: Record<string, unknown> | null;
+    width_px?: number | null;
+    height_px?: number | null;
+    enhanced_status?: string | null;
+    enhanced_meta?: { width?: number; height?: number } | null;
+    storage_path?: string | null;
+    source?: string | null;
+    attribution?: unknown;
+  },
+  /** `life`: a community film's rule — food and interiors are pictures like any other (`isNoPicture`). */
+  opts: { life?: boolean } = {},
+): { ok: true } | { ok: false; reason: string } {
   const tags = (p.ai_tags ?? {}) as {
     description?: string;
     tags?: string[];
@@ -696,7 +737,10 @@ export function initialVerdict(p: {
   if (!agentOwn && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
     return { ok: false, reason: LISTING_PHOTO_DROP_REASON };
   }
-  if (!agentOwn && isEditorialReject(tags)) {
+  if (!agentOwn && opts.life && isNoPicture(tags)) {
+    return { ok: false, reason: NO_PICTURE_DROP_REASON };
+  }
+  if (!agentOwn && !opts.life && isEditorialReject(tags)) {
     return { ok: false, reason: EDITORIAL_DROP_REASON };
   }
   const enhanced = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
@@ -1055,9 +1099,9 @@ export async function computeFinalShots(
     if (
       !(p.reviewed_by && p.status === 'approved') &&
       p.source !== 'agent_upload' &&
-      isEditorialReject(tags)
+      isNoPicture(tags)
     ) {
-      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: EDITORIAL_DROP_REASON });
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NO_PICTURE_DROP_REASON });
       continue;
     }
     if (crowded.has(p.id)) {
