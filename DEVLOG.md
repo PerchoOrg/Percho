@@ -28,6 +28,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 19:11 UTC — phase1068.1: the ten go on show without community footage, marked; their boards on one page
+
+**Owner**: 「给我看这10个故事版 没有社区内容也上线 但是内部我们要标记track」.
+**The mark** (`20261219190000_communities_film_without_own_footage.sql`, pushed): `communities.film_without_own_footage_at`. Set now on the ten. What it does:
+- `plan.ts`: the `no_community_footage` stop (owner 2026-11-22, phase530) stands aside for a marked community — Silverton, with no photo of its own, is planned from what is around it.
+- `/review`: a "No community footage" tag on the card, and under Need photos the list "On show without community footage" (name, city, since) — it stays there after the film leaves the week's On show.
+- Cleared by hand when the footage comes and the film is made again. Nothing buyer-facing reads it.
+**Boards**: the eight not planned since 04:51 planned again on today's material (`tour:batch … --board`); all ten in To review, none passed by me. Shots inside the community: Towne Village 7, Edenwilde Roswell 6, Echo Park 4, Hammond Hills 2, Overlook 2, Bedford Estates 2, Adagio 1, 1871 Hollywood 1, Boulevard Heights 1, Silverton 0. Page: https://www.percho.co/demos/need-photos-v1/index.html
+**My read, said to him**:
+- Boulevard Heights shot 14 is Ebenezer Baptist Church's sanctuary — a religious subject, out of every tour (fair-housing). The rule reads the photo's rejection reason, and this one's tag did not say it. Send it back.
+- Echo Park shots 3 and 4 are architects' renderings filed under the community's own places, and shot 2 a drainage swale.
+- Overlook, Adagio, 1871 Hollywood, Boulevard Heights end on their one or two own shots rather than open on them; Adagio opens on a school front.
+- Hammond Hills: a hospital waiting room, and Riverwood's three shots all have the car park in them.
+- Towne Village (above): model-home kitchens filed as the clubhouse; the "lake" aerial may be Lake Lanier.
+**Checks**: web tsc 0; `lib/review` + `lib/poi/tour-steps` 319 tests green; touched files lint clean.
+**Next steps**: his marks on the boards → renders (no new Seedance) → on show; the ten stay on the list until someone there sends footage.
+
 ## 2026-12-19 19:10 UTC — phase1067: a Google photo's credit on the film's frame — demos, then a sample on Mayfair on Main's live film
 
 **Owner**: 「我们需要给Google的照片标记来源 减少legal的风险 能不能用小字角标？给我个demo看看」. Then, off `/demos/photo-credit-v1` (bottom right / under the place name / along the right edge): 「不需要这些地点名字啥的 就右下角的作者来源就好」 (`photo-credit-v2`); 「另外本地增强只是颜色变化没问题」. Asked for the burned-in way, then 「google photo： 作者 紧靠右下角 给我看app里的效果」.
