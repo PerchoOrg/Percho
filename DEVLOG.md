@@ -47,6 +47,23 @@ rotation, not on the way in.
 **Checks**: typecheck 0; web 2468 / mobile 1434 tests; unreachable ok; the touched files lint clean (`pnpm lint` still red on main in other files).
 **Next steps**: when the photo rules settle — one batch: the 112 on-show boards and the 16, planned again under both sets of rules, on the owner's word.
 
+## 2026-12-19 08:10 UTC — phase1066.4–.5: the eight boards under review made again the new way
+
+**Owner**: Mayfair on Main's board v5 passed by him (07:05, on show); on the other eight 「我看4个 你学习 然后你做另外4个」, then 「这4个」 for his four pages with no mark on any (`/demos/rejudged-west-highlands`, `-briarmoor-manor`, `-avignon-cumming`, `-georgetown-of-atlanta`). So nothing new to learn from them; all eight went through as the tagger had them.
+**Looked at again** (`rejudge-photos --out`, nothing written): West Highlands 60 back of 91, Briarmoor Manor 40 of 93, Avignon 58 of 102, Georgetown of Atlanta 43 of 86, Chosewood 53 of 87, Woodstock Knoll 42 of 77, Woodbury Park 18 of 48, Parkview Estates 22 of 42.
+**Applied**: 50 / 40 / 18 / 14 back to `pending` for my four, 37 / 34 / 56 / 13 for his. "Stayed" is mostly a photo a neighbour community had already returned — the places are shared (Georgetown 30, West Highlands 23) — not a second look that disagreed; the script's line does not tell the two apart.
+**Boards on /review, none passed by me**: Chosewood v7 (18 shots, 9 from re-judged photos), Woodstock Knoll v10 (18, 2), Woodbury Park v7 (15, 8), Parkview Estates v5 (15, 7), West Highlands v9 (18, 7), Briarmoor Manor v7 (15, 3), Avignon v5 (15, 8), Georgetown of Atlanta v7 (17, 3). All a minute: none has more than nine places with a strong picture.
+**He said 「前四个board没问题」 while the old boards (04:50) were still the ones on the queue** — told him so; nothing was passed on that word.
+**My read of the sheets** — good: Chosewood (clubhouse bar, the park in use, the aquarium tunnel, latte art, a kettlebell class), West Highlands (the High Museum's atrium, a library's reading room, a brewery hall, a coffee room). Weak, and named to him:
+- Snapshots still get through where a place has little else: a cup of matcha, a sideline with a camp chair, a dim spin room (Woodbury Park, Parkview Estates); a deli's display case (Avignon) — the kind he marked out on Mayfair.
+- Sandtown Middle's library with pupils at tables, faces readable (two boards).
+- A dog as the subject in a tunnel (Parkview Estates).
+- Chains still shown from older plans' approvals: Target at Camp Creek Marketplace, Publix at Cumming 400 — a `shopping` centre's photo is of a chain inside it, which `withoutChains` does not see (it reads the place's name).
+- Avignon plays a hospital's lobby as its second shot, straight after the entrance sign; it has one shot of its own.
+- Briarmoor Manor shows "Shibam Coffee"'s front under Raduni Indian Bangladeshi Cuisine's name.
+**Not done**: the city film's people filters; the remaining communities.
+**Next steps**: his passes and send-backs on the eight → what he sends back joins the labels → the chain-inside-a-centre and wrong-shop cases as rules → one city.
+
 ## 2026-12-19 07:05 UTC — phase1066.2–.3: the owner's marks on Mayfair on Main; its photos back; board v5 made the new way
 
 **Owner**, on the page of Mayfair's 101: four of the 49 that came back he does not want (two bakery cases, an ice-cream counter, one small child alone in a plaza), seven of the 52 left out he does (a show on the amphitheatre's stage, two of horses being washed at the equestrian centre, two buffet lines, a pair of cocktails, the library's stacks). **90 of 101 as the tagger had them** — the first set it had not been tuned on.
