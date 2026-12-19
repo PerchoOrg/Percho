@@ -18,9 +18,19 @@ export const PIN_RULES = `A map pin, location marker or similar map-style icon D
 const MAX_PINS = 4;
 
 /**
+ * A pin's box at its largest, on 0-1000: a fifth of the frame wide, three
+ * tenths tall. A teardrop is taller than it is wide, and on a 3:2 photo a
+ * listing's own pin runs to a quarter of the height — a fifth both ways
+ * (until phase1063.16) dropped the red pin on all three of Old Town Suwanee's
+ * aerials (215, 219 and 246 tall), and the board showed them with it.
+ */
+const MAX_WIDE = 200;
+const MAX_TALL = 300;
+
+/**
  * The model's pins as boxes [ymin, xmin, ymax, xmax] on 0-1000, the form
- * `unpin.py` reads. Anything malformed is dropped; a box over a fifth of the
- * frame on either side is no pin. PURE.
+ * `unpin.py` reads. Anything malformed is dropped; a box wider than
+ * `MAX_WIDE` or taller than `MAX_TALL` is no pin. PURE.
  */
 export function pinsFromModel(value: unknown): number[][] {
   if (!Array.isArray(value)) return [];
@@ -34,7 +44,7 @@ export function pinsFromModel(value: unknown): number[][] {
     .filter(([ymin, xmin, ymax, xmax]) => {
       const h = (ymax as number) - (ymin as number);
       const w = (xmax as number) - (xmin as number);
-      return h > 0 && w > 0 && h <= 200 && w <= 200;
+      return h > 0 && w > 0 && h <= MAX_TALL && w <= MAX_WIDE;
     })
     .slice(0, MAX_PINS)
     .map((b) => b.map((n) => Math.round(n)));

@@ -16,8 +16,15 @@ describe('pinsFromModel', () => {
     expect(pinsFromModel([[0, 0, 1200, 50]])).toEqual([]);
   });
 
-  it('takes a box over a fifth of the frame for no pin', () => {
-    expect(pinsFromModel([[100, 100, 400, 150]])).toEqual([]);
+  it("keeps a listing's tall teardrop — Old Town Suwanee's three aerials", () => {
+    expect(pinsFromModel([[612, 617, 831, 712]])).toEqual([[612, 617, 831, 712]]);
+    expect(pinsFromModel([[622, 276, 868, 385]])).toEqual([[622, 276, 868, 385]]);
+    expect(pinsFromModel([[423, 498, 638, 592]])).toEqual([[423, 498, 638, 592]]);
+  });
+
+  it('takes a box over three tenths of the frame tall, or a fifth wide, for no pin', () => {
+    expect(pinsFromModel([[100, 100, 420, 150]])).toEqual([]);
+    expect(pinsFromModel([[100, 100, 250, 320]])).toEqual([]);
   });
 
   it('keeps at most four', () => {
