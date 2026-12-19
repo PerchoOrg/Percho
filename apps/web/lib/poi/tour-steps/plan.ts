@@ -12,20 +12,14 @@ import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import { keepCityShots } from '../../review/keep-city';
 import { keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
-import { PICTURE_RULE } from '../picture-rule';
+import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
-import {
-  STRONG_PICTURE_SCORE,
-  fitToSeconds,
-  lengthBudget,
-  materialSeconds,
-  namedSeconds,
-} from './film-length';
+import { fitToSeconds, lengthBudget, materialSeconds, namedSeconds } from './film-length';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,

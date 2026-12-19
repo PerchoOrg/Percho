@@ -32,8 +32,6 @@ export function namedSeconds(stepResults: unknown): number | null {
 export const MATERIAL_SECONDS_MAX = 90;
 /** Shots a place around a community gives on average: a school three, a park two, a shop one. */
 const SHOTS_A_PLACE = 1.7;
-/** A photo scored this or better by the tagger's PICTURE rule is one worth a film's time. */
-export const STRONG_PICTURE_SCORE = 0.85;
 
 /**
  * The length a community's own material asks for, when nobody named one
@@ -44,7 +42,7 @@ export const STRONG_PICTURE_SCORE = 0.85;
  * Every film was a minute cut from nine places whatever the community had
  * around it. A film now grows past the minute when MORE than nine places
  * around it have a strong picture — one the tagger has judged as a picture
- * (`picture-rule.ts`) and scored `STRONG_PICTURE_SCORE` or better — by what
+ * and scored well (`isStrongPicture`, `picture-rule.ts`) — by what
  * showing each further place takes, to a minute and a half. Shops count only
  * as the garnish they are: half the other places at most.
  *

@@ -17,3 +17,11 @@ export function judgedAsPicture(tags: unknown): boolean {
   const rule = (tags as { picture_rule?: unknown } | null | undefined)?.picture_rule;
   return typeof rule === 'number' && rule >= PICTURE_RULE;
 }
+
+/** A photo so judged and scored this or better is one worth a film's time. */
+export const STRONG_PICTURE_SCORE = 0.85;
+
+/** A strong picture: judged as one, and scored `STRONG_PICTURE_SCORE` or better. PURE. */
+export function isStrongPicture(p: { ai_tags?: unknown; ai_score?: number | null }): boolean {
+  return judgedAsPicture(p.ai_tags) && (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE;
+}

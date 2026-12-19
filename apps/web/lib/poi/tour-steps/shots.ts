@@ -7,7 +7,7 @@
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
-import { judgedAsPicture } from '@/lib/poi/picture-rule';
+import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
   isReligiousPhoto,
@@ -1028,6 +1028,8 @@ export async function computeFinalShots(
     'building',
     'exterior',
   ]);
+  /** What a place is like inside, and what one eats there. */
+  const INSIDE_CATEGORIES = new Set(['interior', 'food']);
   const photos: NonNullable<typeof photosRaw> = [];
   const dropped: Array<{ photo_id: string; poi_id: string; reason: string }> = [];
 
@@ -1285,7 +1287,24 @@ export async function computeFinalShots(
       ESTABLISHING_CATEGORIES.has(
         ((r.ai_tags ?? {}) as { primary_category?: string }).primary_category ?? '',
       );
-    const lead = ranked.find((r) => establishing(r) && !handPicked(r));
+    // …unless the place gets one shot and has a strong picture of its inside
+    // or its food (phase1066): then that is the shot. With one clip a shop the
+    // promotion made every shop its shopfront — BODYBAR Pilates' brick wall
+    // over its bright studio on Mayfair on Main's board — which is what the
+    // owner had just called 「不要只放外面 没有内容」. The label names the place.
+    const inside =
+      !groupAmenity && allowed === 1
+        ? ranked.find(
+            (r) =>
+              r.status !== 'rejected' &&
+              !handPicked(r) &&
+              isStrongPicture(r) &&
+              INSIDE_CATEGORIES.has(
+                ((r.ai_tags ?? {}) as { primary_category?: string }).primary_category ?? '',
+              ),
+          )
+        : undefined;
+    const lead = inside ?? ranked.find((r) => establishing(r) && !handPicked(r));
     const places = ranked.filter((r) => !handPicked(r) && r !== lead);
     // The owner's own approvals are not subject to `allowed`. The cap exists to
     // stop a POI monopolising the film with interchangeable Places photos; it
