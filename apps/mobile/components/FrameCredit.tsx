@@ -43,10 +43,12 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontSize: 9,
 		lineHeight: 11,
-		color: "rgba(255,255,255,0.88)",
-		textShadowColor: "rgba(0,0,0,0.85)",
+		// Faint on purpose — the owner's B off `/demos/photo-credit-v5`
+		// (「字再浅一点 不要影响视频体验」): read when looked for, not seen while watching.
+		color: "rgba(255,255,255,0.4)",
+		textShadowColor: "rgba(0,0,0,0.25)",
 		textShadowOffset: { width: 0, height: 0.5 },
-		textShadowRadius: 2,
+		textShadowRadius: 1,
 		zIndex: 4,
 	},
 });
