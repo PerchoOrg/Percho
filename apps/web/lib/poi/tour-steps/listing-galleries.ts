@@ -127,11 +127,29 @@ export function subdivisionKeys(name: string, feedNames: readonly string[]): str
 }
 
 /** The feed's listings whose subdivision holds any of the keys, to be checked by `isOfCommunity`. PURE. */
-export function subdivisionsFilter(name: string, keys: readonly string[]): string {
+export function subdivisionsFilter(
+  name: string,
+  keys: readonly string[],
+  /**
+   * The community's point: the feed is asked only around it, so a name the
+   * metro has ten of (Creekside Landing, Harvest Park) does not spend the
+   * candidates on the other nine.
+   */
+  at?: { lat: number | null; lng: number | null },
+): string {
   // The name as written too: "St. Ives" does not hold its own key "st ives".
   const terms = [...new Set([name.trim().toLowerCase(), ...keys])].filter(Boolean);
+  const lat = REACH_KM / 111;
+  const lng = REACH_KM / 92;
+  const n = (v: number) => v.toFixed(4);
   return [
     `(${terms.map((t) => `contains(tolower(SubdivisionName),${quote(t)})`).join(' or ')})`,
+    ...(at && at.lat !== null && at.lng !== null
+      ? [
+          `Latitude ge ${n(at.lat - lat)} and Latitude le ${n(at.lat + lat)}`,
+          `Longitude ge ${n(at.lng - lng)} and Longitude le ${n(at.lng + lng)}`,
+        ]
+      : []),
     `PropertyType eq 'Residential'`,
     `(${DISPLAYABLE.map((s) => `StandardStatus eq ${quote(s)}`).join(' or ')})`,
   ].join(' and ');
@@ -260,7 +278,7 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
     .maybeSingle();
   const keys = subdivisionKeys(community.name, facts?.fmls_names ?? []);
   const candidates = await new BridgeClient().listProperties(
-    { raw: subdivisionsFilter(community.name, keys) },
+    { raw: subdivisionsFilter(community.name, keys, community) },
     CANDIDATES,
     0,
     'ListingContractDate desc',

@@ -106,6 +106,15 @@ describe('a community’s listings by every name the feed has for it (phase1063.
     expect(f).not.toContain('Withdrawn');
   });
 
+  it('asks only around the community when it has a point', () => {
+    const f = subdivisionsFilter('Harvest Park', ['harvest park'], at);
+    expect(f).toContain('Latitude ge 34.0459 and Latitude le 34.0999');
+    expect(f).toContain('Longitude ge -84.1539 and Longitude le -84.0887');
+    expect(
+      subdivisionsFilter('Harvest Park', ['harvest park'], { lat: null, lng: null }),
+    ).not.toContain('Latitude');
+  });
+
   it('keeps a listing of the same name near the community, not one across the metro', () => {
     const near = { SubdivisionName: 'Bridleton Ph 2', Latitude: 34.074, Longitude: -84.12 };
     expect(isOfCommunity(near, ['bridleton'], at)).toBe(true);
