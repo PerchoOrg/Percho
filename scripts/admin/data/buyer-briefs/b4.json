@@ -1,8 +1,11 @@
 {
-  "label": "B4 — Riverwatch Middle, 4+ beds, under $600K, new or nearly new",
-  "price": { "max": 600000 },
+  "label": "B4 — Riverwatch Middle, 4+ beds, under $600K, new preferred",
+  "price": {
+    "max": 600000
+  },
   "bedsMin": 4,
   "middle": ["Riverwatch"],
   "builtSince": 2015,
-  "builtRequired": true
+  "builtRequired": false,
+  "lang": "zh"
 }

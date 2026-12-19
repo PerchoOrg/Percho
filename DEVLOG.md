@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 14:41 UTC — phase1063.15: seventeen of the eighteen films on show; the pages for briefs 2–5 made as Vivian's drafts
+
+**Owner**: 「进度如何」.
+**Films**: the reviewers passed the boards overnight — 17 of the 18 are on show. The eighteenth, The Manor, was passed and stopped at render with `explore_incomplete: no city`: its county row had no city, and the place is outside any city's limits, so the `explore` step's lookup found none. The row now carries the city its listings do (Alpharetta; set only where it was null) and its render was asked for again (`retryBoard`). Gates at Old Atlanta and Creekview Glen still have no board.
+**Pages** (`buyer:brief … --page --apply`, all drafts of `vivzh123`, checked on the live site by their structure — titles, brief lines, communities, why-lines, counts; no home row read):
+- **B2** `/p/ptr8mzwtnk` (English): ten communities, the five nearly new first (Bellmoore Park, Bridleton, Paddocks, Reserve at Old Atlanta, Brookmere at Johns Creek), then St Marlo, Seven Oaks, Sugar Mill, Olde Atlanta Club, Grand Cascades; each with its minutes to Duluth (9–24); nine homes fit today, none of them new.
+- **B3** `/p/xhw6nf27tr` (Chinese): the Alpharetta and Johns Creek films first with their limits on the map, the three tables, then Park Walke, Hawthorn, Alcovy, Mayfair on Main, Hearthstone, Echelon, Windward; The Manor joins when its film is on. Ten homes fit today.
+- **B4** `/p/tfdrzck7ky` (Chinese): Villages at Shakerag, Riverbrooke, Aberdeen. Her brief as said (built 2015 on) has one community behind it, so on the page the year is shown, not required: each community says when it was built and a home built since 2015 is marked. Four homes fit.
+- **B5** `/p/z24yh945aa` (Chinese; client entered as a placeholder — Vivian gives the name): nine communities within 18–28 minutes of Windermere, each with its one-level count and what its association asks; 26 homes fit today.
+**Script**: for a page the drives measured are its own communities' (38 requests for the two pages, not 90 a brief); a Chinese page's letter greets by the name as given.
+**B1**: its buyer came back a second day (2026-12-19): six visits over two days, still one answer, no shortlist sent.
+**Next steps**: the owner reads B3's tables; Vivian previews the four, writes her lines, names B5's buyer, shares from the app. Then the readout.
+
 ## 2026-12-19 07:35 UTC — phase1065.2: the chain rule finished — which chains are said, and in which line; the batch waits for the photo rules
 
 **Owner**, on phase1065.1's report: 「先把这个规则写好 另一个thread还在改照片的规则 结束后一起批量改进」. So the rule is finished here and nothing is planned again: the 112 boards on show with a chain shot, and a second pass over the 16 already planned, wait for the photo rules (phase1066.x) and are done in one batch with them.

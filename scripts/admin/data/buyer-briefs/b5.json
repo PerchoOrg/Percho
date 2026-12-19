@@ -1,18 +1,19 @@
 {
-  "label": "B5 \u2014 3+ beds under $700K, new or nearly new, within 30 min of Windermere",
-  "price": { "max": 700000 },
+  "label": "B5 — 3+ beds under $700K, new or nearly new, within 30 min of Windermere",
+  "price": {
+    "max": 700000
+  },
   "bedsMin": 3,
   "builtSince": 2015,
   "builtRequired": true,
   "oneLevel": true,
   "noHoa": true,
-  "notCities": [
-    "Buford"
-  ],
+  "notCities": ["Buford"],
   "anchor": {
     "name": "Windermere",
     "lat": 34.1387,
     "lng": -84.1179,
     "minutes": 30
-  }
+  },
+  "lang": "zh"
 }

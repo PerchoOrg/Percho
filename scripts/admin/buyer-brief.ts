@@ -266,10 +266,15 @@ async function main() {
     (brief.oneLevel ? c.activeOneLevel * 2 + c.soldOneLevel : 0) +
     (brief.noHoa ? c.activeNoHoa * 2 + c.soldNoHoa : 0);
   const drives = new Map<string, DriveTimes>();
+  // For a page, the drives that matter are its own communities': those first, whatever their count.
+  const pageSlugs = PAGE ? (arg('--communities') ?? '').split(',').filter(Boolean) : [];
+  const onPage = (c: BriefCommunity) =>
+    matches[named.indexOf(c)]?.some((p) => pageSlugs.includes(slugOf.get(p.id) ?? '')) ?? false;
   if (anchor && !NO_DRIVES) {
     const near = named
       .filter(
         (c) =>
+          (pageSlugs.length === 0 || onPage(c)) &&
           c.lat !== null &&
           c.lng !== null &&
           km(c.lat, c.lng, anchor.lat, anchor.lng) <= anchor.minutes * KM_A_MINUTE,
@@ -498,9 +503,10 @@ async function main() {
   const letter =
     brief.lang === 'zh'
       ? {
-          title: `${first(client ?? '')}，为你挑的 ${pageIds.length} 个小区`,
+          // The name as given: a Chinese name has no first word to greet by.
+          title: `${(client ?? '').trim()}，为你挑的 ${pageIds.length} 个小区`,
           note: [
-            `${first(client ?? '')} 你好，`,
+            `${(client ?? '').trim()} 你好，`,
             '',
             '这几个小区是我按你说的条件一个个挑的。有空先看看视频，喜欢的点“喜欢”，拿不准的点“再看看”，看完发给我，我来安排看房。',
             '',
