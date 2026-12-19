@@ -33,6 +33,8 @@
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
  *                      # re-plan after a /review send-back: only the marked shots change
  *                      # (phase1032; the Mac runs it for the board)
+ *   pnpm tour old-town-suwanee --steps plan --seconds 90         # a film of the length the owner
+ *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -224,6 +226,8 @@ function parseArgs(): {
   /** No Seedance clip is bought (phase897). */
   noSeedance: boolean;
   fresh: boolean;
+  /** `--seconds N`: the film's length, as typed. */
+  seconds?: string;
   /** The cut stays off air (a city's always does). */
   offAir: boolean;
   agentFilm?: string;
@@ -276,6 +280,7 @@ function parseArgs(): {
     notesOnly: argv.includes('--notes-only'),
     noSeedance: argv.includes('--no-seedance'),
     fresh: argv.includes('--fresh'),
+    seconds: flagValue(argv, 'seconds'),
     // A city's cut is always off air: only the owner puts a city on show
     // (`film:review live`, or Put on show on the page). So is a whole film.
     offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
@@ -321,6 +326,7 @@ async function main() {
     notesOnly,
     noSeedance,
     fresh,
+    seconds,
     offAir,
   } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
@@ -388,6 +394,14 @@ async function main() {
         break;
       }
     }
+    // A length the owner named for this film stays the film's (`film-length.ts`).
+    const named = (earlier ?? [])
+      .map(
+        (run: { step_results: unknown }) =>
+          (run.step_results as { length?: unknown } | null)?.length,
+      )
+      .find(Boolean);
+    if (carried && named) carried.steps.length = named;
   }
   if (!runId) {
     const { data: created, error } = await sb
@@ -406,6 +420,24 @@ async function main() {
     runId = created.id;
   }
   console.log(`run ${runId}\n`);
+
+  // `--seconds 90`: this film's length, on the owner's word (`film-length.ts`).
+  if (seconds !== undefined) {
+    const { FILM_SECONDS_MAX, FILM_SECONDS_MIN } = await import(
+      '../../apps/web/lib/poi/tour-steps/film-length.js'
+    );
+    const n = Number(seconds);
+    if (city || !(n >= FILM_SECONDS_MIN && n <= FILM_SECONDS_MAX)) {
+      throw new Error(
+        `--seconds is a community film's length, ${FILM_SECONDS_MIN}–${FILM_SECONDS_MAX}; got "${seconds}"`,
+      );
+    }
+    const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+    const current = await getRun(sb, runId as string, scope);
+    if (!current) throw new Error(`run ${runId} vanished`);
+    await saveStep(sb, current, 'length', { seconds: n });
+    console.log(`length … ${n} s\n`);
+  }
 
   const { runResearch } = await import('../../apps/web/lib/poi/tour-steps/research.js');
   const { runResolve } = await import('../../apps/web/lib/poi/tour-steps/resolve.js');

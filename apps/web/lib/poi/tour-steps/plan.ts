@@ -18,6 +18,7 @@ import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
+import { fitToSeconds, lengthBudget, namedSeconds } from './film-length';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,
@@ -265,7 +266,9 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   // Places in a cut that gave it no shot, and the places a cut may hold — see
   // `fillSurroundings`.
   const barren = new Set<string>();
-  let placeBudget = SURROUNDING_POI_BUDGET;
+  // A length the owner named for this film — see `film-length.ts`.
+  const seconds = namedSeconds(run.step_results);
+  let placeBudget = seconds ? lengthBudget(seconds, 0).places : SURROUNDING_POI_BUDGET;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
   // written that column, so this ranking was comparing nulls and the winner
@@ -403,10 +406,21 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     const approved = new Set((byHand ?? []).map((r) => r.id as string));
     computed = {
       ...computed,
-      shots: trimSurroundingShots(all, surroundingShotBudget(own), (sh) =>
-        approved.has(sh.photo_id ?? ''),
+      shots: trimSurroundingShots(
+        all,
+        seconds ? lengthBudget(seconds, own).surroundingShots : surroundingShotBudget(own),
+        (sh) => approved.has(sh.photo_id ?? ''),
       ),
     };
+    if (seconds) {
+      computed = {
+        ...computed,
+        shots: fitToSeconds(
+          computed.shots as Array<{ duration_s: number; engine?: string | null }>,
+          seconds,
+        ),
+      };
+    }
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.
