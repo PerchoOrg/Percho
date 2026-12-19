@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 15:31 UTC — phase1063.22: the buyers' pages' films made again under the new photo rules — the first page's nine on /review, the other 29 running
+
+**Owner**: 「这里所有的community tour都是用新的照片拒绝规则之后的 更丰富的版本吗？包括nikhila看过的」 — no: of the forty communities on the five pages only Mayfair on Main was cut after phase1066.1 (and Old Town Suwanee is the version he reviewed by hand); the nine B1's buyer has been watching were cut 2026-12-08 … 12-18, and last night's seventeen were planned three hours before the rule. Checked film by film: the cut's time and how many of its shots carry `picture_rule` 2. Then: 「重做」.
+**B1's nine first** (harvest-park, village-grove, three-bridges, morningview, ruby-forest, rivermoore-park, wild-timber, edinburgh, creekside-landing): `rejudge-photos --out` — of 158 / 90 / 83 / 89 / 97 / 141 / 69 / 101 / 75 looked at, 92 / 41 / 39 / 45 / 53 / 78 / 41 / 58 / 42 would come back; `--apply` returned 91 / 8 / 8 / 19 / 8 / 16 / 16 / 7 / 7 to `pending` — the later ones mostly "stayed" because Harvest Park, first, had already returned the places they share. `tour:batch … --board` (research kept): nine boards on /review, 15–18 shots, six to eight inside the community on seven of them (Creekside Landing two); Rivermoore Park and Wild Timber took 34 and 40 more community photos from listings the old exact-name step had not found. Not passed by me. The films on show stay until a passed board's cut replaces them.
+**The other 29** (the four draft pages' communities less Mayfair): `--out` done — between 5 and 71 would come back each; `--apply` and their boards are running.
+**Listings step**: the feed is now asked only around the community (`subdivisionsFilter` takes its point, ±3 km) — sixty candidates of a name the metro has ten of were being spent on the other nine before the distance check.
+**For the reviewers**: 38 boards in all. A page is sent, or sent again, when its communities' new cuts are on show.
+
 ## 2026-12-19 16:10 UTC — phase1066.7–.8: a chain is not shown from a centre's photo; another business's front not played under a shop's name; city films take the place in use; Sandy Springs board v4
 
 **Owner**: 「开始做1234 然后给我看最终的规则 然后做5 你想怎么做5」.
