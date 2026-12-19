@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 18:22 UTC — phase1063.24: a reviewer's send-back rejects the photo everywhere, and is written on the photo
+
+**Owner**, after his first pass over the 38 boards: 「再确认一下 手工拒绝的照片是全局拒绝 要记录到库里」.
+**What was true**: it was not global. A send-back wrote the mark (`film_board_marks`: board, photo, reason, note, who) and the place's own row (`community_poi_photos` / `city_poi_photos` → rejected) and left `poi_photos.status` alone. Counted: 711 marks on community boards, 563 photos; 3 of them rejected globally, 522 `pending`, 34 `approved`. **109 boards of other communities hold a photo some reviewer had marked — 183 shots, 87 of those boards on show.** A park's photo refused on one board came back on the next community that shares the park.
+**Now** (`rejectEverywhere` in `lib/review/boards.ts`, called by `sendBack` for a community's board and a city's): the photo's own row is written as his click in the admin writes it — `rejected`, `rejection_reason` "board: <reason> — <note>", `reviewed_by`, `reviewed_at`. The plan never picks a rejected photo and never touches one; `rejudge-photos` and the tagger leave a person's rejection alone. The place's own row and the mark are written as before.
+**Approvals are untouched** — his 2026-11-15 rule (each place approves for itself, 「不要搞全局」) stands for what may be shown; a person's "no" is the photo's.
+**Applied to his own marks since 2026-12-18**: 19 marks, 13 photos, all 13 now rejected everywhere with his name and the mark's time. None had been approved by a person since.
+**Not applied — his call**: the 692 marks before that (2026-12-13 … 12-17). They are all under his account, but on the 16th and 17th I was the reviewer on his word (phase1057–1061) and marked by the rules of that day — people in a frame, a plate, an interior — which he has since called wrong (phase1063.19, 1066.1). Written as global rejections by a person, nothing would bring those back. And 87 films on show still play a shot that was marked on another board.
+**Checks**: web tsc 0; touched file lint clean; pipeline + review tests green.
+
 ## 2026-12-19 17:15 UTC — phase1066.10–.11: the owner's marks on the library sample; the whole library judged again and written
 
 **Owner**, on `/demos/rejudged-all-v1` (110 photos): 104 as the tagger had them. Not wanted though returning: a community pool with swimmers filling it, an evening cornhole crowd at Vickery Village, a man and a boy saddling a horse. Wanted though refused: a bluegrass band on Everett's stage, a bright primary classroom, an architect's rendering of an airport terminal. Of the 20 in-use photos the tagger would take out, he kept 2 — about nine in ten right.

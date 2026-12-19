@@ -325,12 +325,10 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
         version: b.version,
         shots: b.photo_ids.length,
         fresh: newSince(b.photo_ids, before).size,
-        thumbs: b.photo_ids
-          .slice(0, 4)
-          .flatMap((id) => {
-            const p = paths.get(id);
-            return p?.path ? [photoSizedUrl(p.path, 'square', p.at)] : [];
-          }),
+        thumbs: b.photo_ids.slice(0, 4).flatMap((id) => {
+          const p = paths.get(id);
+          return p?.path ? [photoSizedUrl(p.path, 'square', p.at)] : [];
+        }),
         heldBy: held && b.held_by ? (names.get(b.held_by) ?? 'someone') : null,
         heldMine: b.held_by === me && !heldByOther(b, me, now) && b.state === 'review',
         error: b.error,
@@ -541,6 +539,41 @@ export async function passBoard(sb: TourDb, id: string, me: string, userId: stri
  * table — never `poi_photos.status`, never a delete) and the Mac re-plans
  * keeping every other shot.
  */
+/**
+ * A photo a reviewer sends back is out of every film, not this board's alone
+ * (owner 2026-12-19: 「手工拒绝的照片是全局拒绝 要记录到库里」).
+ *
+ * Until then a send-back wrote the board's mark and the place's own row
+ * (`community_poi_photos` / `city_poi_photos`) and left `poi_photos.status`
+ * as it was — so a photo he had refused on one board came back on the next
+ * community's that shares the park, and 109 boards held a shot some reviewer
+ * had marked. Approvals stay each place's own (his 2026-11-15 rule); a
+ * rejection by a person is the photo's.
+ *
+ * Written as his own click in the admin writes it — `rejected`, the reason,
+ * `reviewed_by`, `reviewed_at` — which is also what keeps `rejudge-photos`
+ * and the tagger from bringing it back: nothing overturns a person.
+ */
+async function rejectEverywhere(
+  sb: TourDb,
+  rows: ReadonlyArray<{ photo_id: string; reason: string; note: string | null }>,
+  me: string,
+  now: string,
+) {
+  for (const r of rows) {
+    const { error } = await sb
+      .from('poi_photos')
+      .update({
+        status: 'rejected',
+        rejection_reason: `board: ${r.reason}${r.note ? ` — ${r.note}` : ''}`.slice(0, 500),
+        reviewed_by: me,
+        reviewed_at: now,
+      })
+      .eq('id', r.photo_id);
+    if (error) throw new Error(error.message);
+  }
+}
+
 export async function sendBack(
   sb: TourDb,
   id: string,
@@ -587,6 +620,7 @@ export async function sendBack(
           })),
         );
   if (v.error) throw new Error(v.error.message);
+  await rejectEverywhere(sb, rows, me, now);
   const { error } = await sb
     .from('film_boards')
     .update({ state: 'fixing', held_by: null, held_at: null, error: null, updated_at: now })
