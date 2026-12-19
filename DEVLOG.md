@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 06:25 UTC — phase1063.21: Old Town Suwanee on show; its new house in; a page of it for B1's buyer, Vivian's draft
+
+**Owner**: 「修改后的版本已经批准了 上线后 给Vivian创建一个community pick可以分享给这个buyer 你来draft措辞」.
+**The film**: he passed board v7 (v6 less Everett's second shot, sent back with nothing to fill it: 26 shots, 87 s on screen — a send-back keeps the board and does not re-fit the length). The Mac rendered it and put it on show at 06:11 (assembly `11550cc8`). `explore`: 29 links, Safety rows; `community:values` failed (Gwinnett parcel service 403), so the card's first figure is Suwanee's value ($589K), the named one the one asking price ($850K).
+**The house**: `fmls:refresh --community old-town-suwanee --apply` from the reference worktree — #7868894 brought in (80 photos as the feed's URLs); the same pass did the 6-hourly job's work (1,493 updated, 7 withdrawn).
+**The page**: `buyer:brief b1.json --page --agent vivzh123 --client "Nikhila" --communities old-town-suwanee --apply` → `/p/spyfy8pkca`, a DRAFT of Vivian's: B1's brief, one community, one home that fits. Title, letter and the community's line written by me in her voice (plain, short, no em dash; no price, school or "still listed" in the letter — the home card carries those live), set on the row; the letter is hers to change. Checked: the preview renders the letter, the brief line ($650K–$850K · 4+ bedrooms · North Gwinnett High) and the film's card; the homes list was not opened. B1's first page `/p/26mj9ewsxd` (shared 2026-12-18) is untouched.
+**Next steps**: his word on the wording; Vivian shares it from her app (sharing makes it active) or sends the link; watch `/admin/picks`.
+
 ## 2026-12-19 06:20 UTC — phase1066.1: the tagger judges the picture, not its kind — from the owner's 60 of 202; a film grows with strong pictures; Mayfair on Main looked at again
 
 **Owner**, back from the page with 60 of the 202 kept: 「按照你的建议修改规则 不要死板 要灵活 要有特色 允许不一样」.
