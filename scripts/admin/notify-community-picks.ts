@@ -136,7 +136,14 @@ type Pick = {
   agent_told: string[];
 };
 type Home = MailHome &
-  PushHome & { communityId: string; high: string | null; middle: string | null };
+  PushHome & {
+    communityId: string;
+    high: string | null;
+    middle: string | null;
+    /** For a brief that takes only new or nearly new homes. */
+    built: number | null;
+    condition: string[];
+  };
 
 /**
  * A list a buyer opened in the app while signed in. The table comes from
@@ -182,7 +189,7 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
       const { data, error } = await sb
         .from('listings')
         .select(
-          'id, community_id, price, beds, baths, address, source, source_id, high:home_details->schools->>high, middle:home_details->schools->>middle',
+          'id, community_id, price, beds, baths, address, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
         )
         .in('community_id', ids)
         .eq('status', 'active')
@@ -199,6 +206,10 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
           address: r.address,
           high: r.high ?? null,
           middle: r.middle ?? null,
+          built: r.year_built ?? null,
+          condition: Array.isArray(r.condition)
+            ? r.condition.filter((c): c is string => typeof c === 'string')
+            : [],
           community: names.get(r.community_id) ?? '',
           // Its page on the site, as the list's own page links it (phase953).
           path:

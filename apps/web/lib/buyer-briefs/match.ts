@@ -31,6 +31,8 @@ export const BRIEF_SELECT = [
   'PropertyCondition',
   'HighSchool',
   'MiddleOrJuniorSchool',
+  'Levels',
+  'AssociationYN',
 ] as const;
 
 export interface BriefRow {
@@ -48,7 +50,12 @@ export interface BriefRow {
   PropertyCondition: string[] | string | null;
   HighSchool: string | null;
   MiddleOrJuniorSchool: string | null;
+  Levels?: string[] | string | null;
+  AssociationYN?: boolean | null;
 }
+
+/** How far a drive of `minutes` can reach, for the box the feed is read in: a generous 72 km/h. */
+const KM_A_MINUTE = 1.2;
 
 type Status = 'Active' | 'Closed';
 
@@ -74,6 +81,26 @@ export function briefFilter(brief: BuyerBrief, status: Status, closedSince?: str
     `BedroomsTotal ge ${brief.bedsMin}`,
     ...anyOf('HighSchool', brief.high),
     ...anyOf('MiddleOrJuniorSchool', brief.middle),
+    ...anyOf('City', brief.cities),
+    // New by the listing's word has no year yet as often as not: the year narrows only resales.
+    ...(brief.builtRequired && brief.builtSince !== undefined && status === 'Closed'
+      ? [`YearBuilt ge ${brief.builtSince}`]
+      : []),
+    ...(brief.anchor ? [anchorBox(brief.anchor)] : []),
+  ].join(' and ');
+}
+
+/** The box around an anchor that a drive of its minutes could reach. */
+function anchorBox(anchor: NonNullable<BuyerBrief['anchor']>): string {
+  const km = anchor.minutes * KM_A_MINUTE;
+  const lat = km / 111;
+  const lng = km / 92;
+  const n = (v: number) => v.toFixed(4);
+  return [
+    `Latitude ge ${n(anchor.lat - lat)}`,
+    `Latitude le ${n(anchor.lat + lat)}`,
+    `Longitude ge ${n(anchor.lng - lng)}`,
+    `Longitude le ${n(anchor.lng + lng)}`,
   ].join(' and ');
 }
 
@@ -94,9 +121,19 @@ export function fitsBrief(row: BriefRow, brief: BuyerBrief, status: Status): boo
     named(row.HighSchool, brief.high) &&
     named(row.MiddleOrJuniorSchool, brief.middle) &&
     (brief.cities.length === 0 || brief.cities.some((c) => c.toLowerCase() === city)) &&
-    !brief.notCities.some((c) => c.toLowerCase() === city)
+    !brief.notCities.some((c) => c.toLowerCase() === city) &&
+    (!brief.builtRequired || isNew(row, brief))
   );
 }
+
+/** One level, by the listing's own word — "One and One Half" is not. */
+export function isOneLevel(row: BriefRow): boolean {
+  const list = Array.isArray(row.Levels) ? row.Levels : [row.Levels];
+  return list.some((l) => typeof l === 'string' && /^one$/i.test(l.trim()));
+}
+
+/** No association, by the listing's own word. */
+export const hasNoHoa = (row: BriefRow) => row.AssociationYN === false;
 
 /** New: the feed says so, or it was built since the year the brief names. */
 export function isNew(row: BriefRow, brief: BuyerBrief): boolean {
@@ -193,9 +230,14 @@ export interface BriefCommunity {
   activeRedone: number;
   /** What the fitting homes for sale ask. */
   asking: { from: number; to: number } | null;
-  /** Fitting homes sold in the window; of them, the new. */
+  /** Of the fitting homes for sale: on one level, and with no association. */
+  activeOneLevel: number;
+  activeNoHoa: number;
+  /** Fitting homes sold in the window; of them, the new, the one-level and those with no association. */
   sold: number;
   soldNew: number;
+  soldOneLevel: number;
+  soldNoHoa: number;
   /** Year built across every fitting home, for sale or sold. */
   built: { from: number; to: number } | null;
 }
@@ -213,6 +255,10 @@ interface Group {
   activeRedone: number;
   sold: number;
   soldNew: number;
+  activeOneLevel: number;
+  activeNoHoa: number;
+  soldOneLevel: number;
+  soldNoHoa: number;
 }
 
 function commonest(counts: Map<string, number>): string {
@@ -264,6 +310,10 @@ export function tallyBrief(input: {
       activeRedone: 0,
       sold: 0,
       soldNew: 0,
+      activeOneLevel: 0,
+      activeNoHoa: 0,
+      soldOneLevel: 0,
+      soldNoHoa: 0,
     };
     groups.set(id, g);
     const raw = (row.SubdivisionName ?? '').trim();
@@ -281,9 +331,13 @@ export function tallyBrief(input: {
       if (fresh) g.activeNew += 1;
       else if (isRedone(row)) g.activeRedone += 1;
       if (row.ListPrice !== null) g.asking.push(row.ListPrice);
+      if (isOneLevel(row)) g.activeOneLevel += 1;
+      if (hasNoHoa(row)) g.activeNoHoa += 1;
     } else {
       g.sold += 1;
       if (fresh) g.soldNew += 1;
+      if (isOneLevel(row)) g.soldOneLevel += 1;
+      if (hasNoHoa(row)) g.soldNoHoa += 1;
     }
   };
   for (const row of input.active) add(row, 'Active');
@@ -301,8 +355,12 @@ export function tallyBrief(input: {
       activeNew: g.activeNew,
       activeRedone: g.activeRedone,
       asking: span(g.asking),
+      activeOneLevel: g.activeOneLevel,
+      activeNoHoa: g.activeNoHoa,
       sold: g.sold,
       soldNew: g.soldNew,
+      soldOneLevel: g.soldOneLevel,
+      soldNoHoa: g.soldNoHoa,
       built: span(g.years),
     }))
     .sort(

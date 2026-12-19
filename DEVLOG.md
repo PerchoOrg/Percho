@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 01:43 UTC — phase1063.10: briefs 2–5 read against the feed; the brief learns a required year, a place to stay near, one level and no association
+
+**Owner**: 「vivian已经分享给buyer了 接着做其他几个」. B1 is with its buyer; the other four start at step one — which communities answer each brief, and which of them have a film.
+**Brief, new terms** (`lib/zod/buyer-brief.ts`, `lib/buyer-briefs/match.ts`, tests): `builtRequired` (the buyer said new or nearly new, not "prefer" — only homes built since the year, or new by the listing's word, fit; the page's stored homes are held to it too, `homeFitsBrief`); `anchor` (a place and minutes — the feed is read in the box a drive could reach, and each community's drive is measured with `driveTimes`, off-peak and rush, at most 45 a brief, those that answer the preferences first); `oneLevel` / `noHoa` (preferences, counted beside the fit from `Levels` and `AssociationYN`). A page's facts carry the drive, and the card's line leads with "24 min to Duluth". The report's totals count fitting homes (they counted the feed's rows); a community is known by its hand-kept feed names too (`community-fmls-names.json` — Sawnee Village's "Promenade at Sawnee Village" read "not in Percho").
+**Found** (feed read 2026-12-18; counts and spans only):
+- **B2** — Northview or Lambert High, 5+ beds, $800K–$1.2M, 30 min of Duluth: 22 for sale, 145 sold in a year, 52 communities, every one inside 30 minutes. New construction: none for sale. Filmed: Grand Cascades, Seven Oaks, Olde Atlanta Club, St Marlo Country Club, Sugar Mill, Bellmoore Park (2016–2023), Bridle Ridge. The nearly new without a film: Bridleton (2014–17), Paddocks (2015–18), Reserve at Old Atlanta (2015–17), Brookmere at Johns Creek (2017–18), Arbor Chase at Brookwood, Adair Manor.
+- **B3** — Alpharetta or Johns Creek, built 2015 on, $1.5M–$2.3M (my reading of "about $2M"): 46 communities, most of them one or two new homes; filmed among them only Echelon, with Windward and Country Club of the South at one sale each. The feed's "Avalon" matched a Percho row 10 km away — not the same place. Leading and unfilmed: Park Walke, Hawthorn, Alcovy Place (no row), The Manor (no row), Mayfair on Main, Hearthstone.
+- **B4** — Riverwatch Middle, 4+ beds, under $600K, built 2015 on: 2 homes for sale (both Villages at Shakerag, spelled two ways), 2 sold in a year. Any age: 6 for sale / 22 sold in 16 communities (filmed: Riverbrooke, Aberdeen, Olde Atlanta Club). To $700K: 3 / 5. With 3 bedrooms: 2 / 5. The brief as said has almost nothing behind it — told plainly in chat.
+- **B5** — 3+ beds under $700K, built 2015 on, 30 min of Windermere, not Buford: the box holds 1,472 communities, so the read is of the ones that answer her preferences. One level and inside 30 minutes: Gatherings at Herrington (13 min, no row), Courtyards at Traditions (18), Promenade at Sawnee Village (19 — Sawnee Village, filmed), Westbrook Village (20), Piedmont Corners (21), Settendown Reserve (24), Mountain Crest (25, filmed), Parkside on Post (26), West Oaks (28), Summerfield (28), Hillshire (28, filmed). No association and new is a handful of listings: Harvest Park 1, Hillshire 1, Sentinel Grove 1.
+**Decisions**: "new or nearly new" is 2015 on, for all three who said it. B5's page will say one level, an association or none, its dues — facts of the home and the place, nothing of who it suits.
+**Cost**: about 180 Routes requests across B2 and two runs of B5 (the first measured the busiest communities, not the ones she asked for).
+**Not built yet**: the pages (they wait for the owner's and Vivian's picks and the films); one level / association shown per home on B5's page; B3's map, community count, Windward's place among them and the cross-metro table; the language switch for the three who read Chinese.
+**Checks**: web 2405 / mobile 1434 tests; web + scripts tsc 0; unreachable ok; touched files lint clean.
+
 ## 2026-12-18 16:14 UTC — phase1063.8.1: the buyer's side in the app, OTA to 36, 34, 33
 
 **Owner**: 「ota」.

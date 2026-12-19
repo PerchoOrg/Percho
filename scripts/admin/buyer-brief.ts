@@ -29,6 +29,8 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import {
   BRIEF_SELECT,
@@ -42,7 +44,12 @@ import {
   tallyBrief,
 } from '../../apps/web/lib/buyer-briefs/match.js';
 import { homeFitsBrief } from '../../apps/web/lib/buyer-briefs/page.js';
-import { type PerchoCommunity, perchoMatcher } from '../../apps/web/lib/fmls-stats/build.js';
+import { type DriveTimes, driveTimes } from '../../apps/web/lib/cities/drive-times.js';
+import {
+  type PerchoCommunity,
+  normalizeSubdivision,
+  perchoMatcher,
+} from '../../apps/web/lib/fmls-stats/build.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import { pickCode } from '../../apps/web/lib/picks/rules.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
@@ -86,6 +93,7 @@ const PAGE = process.argv.includes('--page');
 const APPLY = process.argv.includes('--apply');
 const HOST = 'https://www.percho.co';
 const sb = createClient(url, key, { auth: { persistSession: false } });
+const here = dirname(fileURLToPath(import.meta.url));
 const bridge = new BridgeClient({ timeoutMs: 60_000 });
 
 const money = (v: number) =>
@@ -102,6 +110,11 @@ const SCHOOL_SHARE = 0.8;
 const SCHOOL_MONTHS = 24;
 /** Subdivision names asked for in one request; the filter is a URL. */
 const NAMES_PER_READ = 12;
+/** Drives measured for one brief, most fitting homes first: two paid requests each. */
+const DRIVES_MAX = 45;
+/** A community further than this in a straight line is not within any drive the briefs ask for. */
+const KM_A_MINUTE = 0.9;
+const ZONE = 'America/New_York';
 
 function line(c: BriefCommunity, film: string, name: string, notes: string): string {
   const asking = c.asking ? ` ${money(c.asking.from)}–${money(c.asking.to)}` : '';
@@ -173,9 +186,25 @@ async function main() {
   const board = new Map(boards.map((b) => [b.community_id, b.state]));
 
   const named = found.filter((c) => c.key);
-  const matches = named.map((c) =>
-    match({ key: c.key, lat: c.lat, lng: c.lng, out: { county: c.county } }),
+  // The feed's other names for a community, kept by hand ("Promenade at Sawnee
+  // Village" is Sawnee Village's): the name rules alone would call it unknown.
+  const otherNames = JSON.parse(
+    readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8'),
+  ) as { communities: Record<string, string[]> };
+  const byOtherName = new Map(
+    communities.flatMap((c) =>
+      (otherNames.communities[c.slug] ?? []).map(
+        (name) => [`${normalizeSubdivision(name)}|${(c.county ?? '').trim()}`, c] as const,
+      ),
+    ),
   );
+  const matches = named.map((c) => {
+    const known = byOtherName.get(`${c.key}|${c.county}`);
+    return [
+      ...(known ? [known] : []),
+      ...match({ key: c.key, lat: c.lat, lng: c.lng, out: { county: c.county } }),
+    ];
+  });
   const held = matches.map((all) => all.find((p) => filmed.has(p.id)) ?? all[0] ?? null);
   const ids = held.flatMap((p) => (p ? [p.id] : []));
   // The card's highway figure, from Percho's own profile.
@@ -215,13 +244,46 @@ async function main() {
     );
   }
   const share = schoolShare(everyListing, brief);
+  // The drive to the place the buyer wants to stay near, from the middle of
+  // each community's fitting homes — only for those that could be in reach.
+  const anchor = brief.anchor;
+  const wants = (c: BriefCommunity) =>
+    (brief.oneLevel ? c.activeOneLevel * 2 + c.soldOneLevel : 0) +
+    (brief.noHoa ? c.activeNoHoa * 2 + c.soldNoHoa : 0);
+  const drives = new Map<string, DriveTimes>();
+  if (anchor) {
+    const near = named
+      .filter(
+        (c) =>
+          c.lat !== null &&
+          c.lng !== null &&
+          km(c.lat, c.lng, anchor.lat, anchor.lng) <= anchor.minutes * KM_A_MINUTE,
+      )
+      // Where the brief has preferences, the communities that answer them are measured first.
+      .sort((a, b) => wants(b) - wants(a) || b.active - a.active || b.sold - a.sold)
+      .slice(0, DRIVES_MAX);
+    for (const c of near) {
+      drives.set(
+        `${c.key}|${c.county}`,
+        await driveTimes({ lat: c.lat ?? 0, lng: c.lng ?? 0 }, anchor, ZONE, now),
+      );
+    }
+  }
   const notesOf = (c: BriefCommunity, p: PerchoCommunity | null): string => {
     const s = share.get(`${c.key}|${c.county}`);
     const away =
       p && c.lat !== null && c.lng !== null && p.lat !== null && p.lng !== null
         ? km(c.lat, c.lng, p.lat, p.lng)
         : null;
+    const d = drives.get(`${c.key}|${c.county}`);
     return [
+      anchor
+        ? d
+          ? `${d.min > anchor.minutes ? 'FAR ' : ''}${d.min} min to ${anchor.name} (${d.max} at rush)`
+          : 'out of reach'
+        : '',
+      brief.oneLevel ? `one level ${c.activeOneLevel} for sale, ${c.soldOneLevel} sold` : '',
+      brief.noHoa ? `no association ${c.activeNoHoa} for sale, ${c.soldNoHoa} sold` : '',
       p ? (highway.get(p.id) ?? '') : '',
       s ? `${s.named / s.of < SCHOOL_SHARE ? 'SCHOOL? ' : ''}school on ${s.named} of ${s.of}` : '',
       away !== null && away > SAME_PLACE_KM ? `ROW ${away.toFixed(1)} km AWAY` : '',
@@ -230,8 +292,10 @@ async function main() {
       .join(' · ');
   };
 
+  // Counted after the fit: the feed's filter only narrows the read.
+  const total = (pick: (c: BriefCommunity) => number) => found.reduce((n, c) => n + pick(c), 0);
   console.log(
-    `${brief.label}: ${active.length} homes for sale fit, ${closed.length} sold since ${since}; ` +
+    `${brief.label}: ${total((c) => c.active)} homes for sale fit, ${total((c) => c.sold)} sold since ${since}; ` +
       `${named.length} communities.`,
   );
   named.forEach((c, i) => {
@@ -272,12 +336,14 @@ async function main() {
     chosen.map((c) => {
       const groups = named.filter((_, i) => matches[i]?.some((p) => p.id === c.id));
       const years = groups.flatMap((g) => (g.built ? [g.built.from, g.built.to] : []));
+      const drive = groups.flatMap((g) => drives.get(`${g.key}|${g.county}`) ?? [])[0];
       return [
         c.id,
         {
           sold: groups.reduce((n, g) => n + g.sold, 0),
           soldNew: groups.reduce((n, g) => n + g.soldNew, 0),
           built: years.length > 0 ? { from: Math.min(...years), to: Math.max(...years) } : null,
+          ...(drive ? { drive: { min: drive.min, max: drive.max } } : {}),
         },
       ];
     }),
@@ -288,6 +354,10 @@ async function main() {
     high: brief.high,
     middle: brief.middle,
     ...(brief.builtSince !== undefined ? { builtSince: brief.builtSince } : {}),
+    builtRequired: brief.builtRequired,
+    oneLevel: brief.oneLevel,
+    noHoa: brief.noHoa,
+    ...(brief.anchor ? { anchor: brief.anchor } : {}),
     facts,
     readOn: now.toISOString().slice(0, 10),
   });
@@ -297,7 +367,7 @@ async function main() {
   const homes = await sb
     .from('listings')
     .select(
-      'id, community_id, price, beds, high:home_details->schools->>high, middle:home_details->schools->>middle',
+      'id, community_id, price, beds, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
     )
     .in('community_id', pageIds)
     .eq('status', 'active');
@@ -305,7 +375,14 @@ async function main() {
   const fitting = (homes.data ?? [])
     .filter((h) =>
       homeFitsBrief(
-        { price: h.price, beds: h.beds, high: h.high ?? null, middle: h.middle ?? null },
+        {
+          price: h.price,
+          beds: h.beds,
+          high: h.high ?? null,
+          middle: h.middle ?? null,
+          built: h.year_built ?? null,
+          condition: Array.isArray(h.condition) ? (h.condition as string[]) : [],
+        },
         stored,
       ),
     )

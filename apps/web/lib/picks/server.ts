@@ -1077,7 +1077,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
         ...t,
         film,
         reason: reasons[t.id] ?? null,
-        basis: basisWords(brief?.facts[t.id]),
+        basis: basisWords(brief?.facts[t.id], brief?.anchor?.name),
         homesInBudget: inBudgetHomes,
         reaction: {
           verdict: verdictOf(r?.verdict),

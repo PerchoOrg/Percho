@@ -4,7 +4,9 @@ import {
   type BriefRow,
   briefFilter,
   fitsBrief,
+  hasNoHoa,
   isNew,
+  isOneLevel,
   isRedone,
   namesFilter,
   schoolShare,
@@ -205,5 +207,70 @@ describe('namesFilter', () => {
       "PropertyType eq 'Residential' and StandardStatus eq 'Closed' and CloseDate ge 2024-12-01 and " +
         "(contains(tolower(SubdivisionName),'hedgerows') or contains(tolower(SubdivisionName),'st. ive''s'))",
     );
+  });
+});
+
+describe('a brief that takes only new homes, counts one level and no association, and names a place', () => {
+  const b = buyerBriefSchema.parse({
+    label: 't',
+    price: { max: 700_000 },
+    bedsMin: 3,
+    builtSince: 2015,
+    builtRequired: true,
+    oneLevel: true,
+    noHoa: true,
+    cities: ['Cumming'],
+    anchor: { name: 'Windermere', lat: 34.1, lng: -84.15, minutes: 30 },
+  });
+
+  it('asks the feed for the city and the box a drive could reach, and for the year on sold homes', () => {
+    const active = briefFilter(b, 'Active');
+    expect(active).toContain("(contains(tolower(City),'cumming'))");
+    expect(active).toContain(
+      'Latitude ge 33.7757 and Latitude le 34.4243 and Longitude ge -84.5413 and Longitude le -83.7587',
+    );
+    expect(active).not.toContain('YearBuilt');
+    expect(briefFilter(b, 'Closed', '2025-12-01')).toContain('YearBuilt ge 2015');
+  });
+
+  it('fits only a home built since the year or new by the listing', () => {
+    const cumming = { City: 'Cumming', ListPrice: 600_000 };
+    expect(fitsBrief(home({ ...cumming, YearBuilt: 2018 }), b, 'Active')).toBe(true);
+    expect(fitsBrief(home({ ...cumming, YearBuilt: 2004 }), b, 'Active')).toBe(false);
+    expect(
+      fitsBrief(
+        home({ ...cumming, YearBuilt: null, PropertyCondition: ['Under Construction'] }),
+        b,
+        'Active',
+      ),
+    ).toBe(true);
+  });
+
+  it('reads one level and no association from the listing’s own words', () => {
+    expect(isOneLevel(home({ Levels: ['One'] }))).toBe(true);
+    expect(isOneLevel(home({ Levels: ['One and One Half'] }))).toBe(false);
+    expect(isOneLevel(home({ Levels: 'Two' }))).toBe(false);
+    expect(hasNoHoa(home({ AssociationYN: false }))).toBe(true);
+    expect(hasNoHoa(home({ AssociationYN: null }))).toBe(false);
+  });
+
+  it('counts them beside the fit', () => {
+    const base = { City: 'Cumming', ListPrice: 600_000, ClosePrice: 600_000, YearBuilt: 2019 };
+    const out = tallyBrief({
+      brief: b,
+      active: [
+        home({ ...base, Levels: ['One'], AssociationYN: false }),
+        home({ ...base, Levels: ['Two'], AssociationYN: true }),
+      ],
+      closed: [home({ ...base, Levels: ['One'], AssociationYN: true })],
+    });
+    expect(out[0]).toMatchObject({
+      active: 2,
+      activeOneLevel: 1,
+      activeNoHoa: 1,
+      sold: 1,
+      soldOneLevel: 1,
+      soldNoHoa: 0,
+    });
   });
 });

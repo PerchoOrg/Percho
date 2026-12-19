@@ -14,6 +14,9 @@ export interface BriefHome {
   /** The schools the listing names; null when it names none. */
   high: string | null;
   middle: string | null;
+  /** The year built and the listing's word on its state, where the caller holds them. */
+  built?: number | null;
+  condition?: readonly string[];
 }
 
 const named = (value: string | null, names: readonly string[]) =>
@@ -22,7 +25,10 @@ const named = (value: string | null, names: readonly string[]) =>
   value === null ||
   names.some((n) => value.toLowerCase().includes(n.toLowerCase()));
 
-type Conditions = Pick<PickBrief, 'price' | 'bedsMin' | 'high' | 'middle'>;
+type Conditions = Pick<
+  PickBrief,
+  'price' | 'bedsMin' | 'high' | 'middle' | 'builtSince' | 'builtRequired'
+>;
 
 export function homeFitsBrief(home: BriefHome, brief: Conditions): boolean {
   return (
@@ -31,7 +37,10 @@ export function homeFitsBrief(home: BriefHome, brief: Conditions): boolean {
     home.price <= brief.price.max &&
     (home.beds ?? 0) >= brief.bedsMin &&
     named(home.high, brief.high) &&
-    named(home.middle, brief.middle)
+    named(home.middle, brief.middle) &&
+    (!brief.builtRequired ||
+      homeFreshness({ built: home.built ?? null, condition: home.condition ?? [] }, brief) ===
+        'new')
   );
 }
 
@@ -51,10 +60,15 @@ export function briefWords(brief: Conditions): string[] {
  * "4 homes that fit sold here in the past year". Empty when nothing was read
  * of it.
  */
-export function basisWords(facts: BriefPlaceFacts | undefined): string[] {
+export function basisWords(
+  facts: BriefPlaceFacts | undefined,
+  /** Where the buyer wants to stay near, when the brief names a place: "Duluth". */
+  anchor?: string,
+): string[] {
   if (!facts) return [];
-  const { built, sold } = facts;
+  const { built, sold, drive } = facts;
   return [
+    ...(drive && anchor ? [`${drive.min} min to ${anchor}`] : []),
     ...(built
       ? [built.from === built.to ? `Built ${built.from}` : `Built ${built.from}–${built.to}`]
       : []),

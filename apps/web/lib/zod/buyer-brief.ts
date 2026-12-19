@@ -23,6 +23,23 @@ export const buyerBriefSchema = z
     notCities: names,
     /** A preference, not a condition: homes built since are counted beside the rest. */
     builtSince: z.number().int().min(1900).max(2100).optional(),
+    /** The buyer said new or nearly new, not "prefer": only homes built since (or new by the listing's word) fit. */
+    builtRequired: z.boolean().default(false),
+    /** Preferences, counted beside the fit: one level, no association. */
+    oneLevel: z.boolean().default(false),
+    noHoa: z.boolean().default(false),
+    /**
+     * A place the buyer wants to stay within a drive of ("30 minutes from
+     * Duluth"). The feed is read around it and each community's drive measured.
+     */
+    anchor: z
+      .object({
+        name: z.string().trim().min(1).max(40),
+        lat: z.number().min(-90).max(90),
+        lng: z.number().min(-180).max(180),
+        minutes: z.number().int().min(5).max(120),
+      })
+      .optional(),
   })
   .strict();
 export type BuyerBrief = z.infer<typeof buyerBriefSchema>;
@@ -34,6 +51,8 @@ const placeFactsSchema = z.object({
   soldNew: z.number().int().nonnegative(),
   /** Year built across the fitting homes, for sale and sold. */
   built: z.object({ from: z.number().int(), to: z.number().int() }).nullable(),
+  /** The drive to the brief's anchor, off-peak and at rush, in minutes. */
+  drive: z.object({ min: z.number().int(), max: z.number().int() }).optional(),
 });
 export type BriefPlaceFacts = z.infer<typeof placeFactsSchema>;
 

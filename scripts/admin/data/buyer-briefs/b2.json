@@ -1,0 +1,8 @@
+{
+  "label": "B2 — Northview or Lambert High, 5+ beds, $800K–$1.2M, within 30 min of Duluth",
+  "price": { "min": 800000, "max": 1200000 },
+  "bedsMin": 5,
+  "high": ["Northview", "Lambert"],
+  "builtSince": 2020,
+  "anchor": { "name": "Duluth", "lat": 34.0029, "lng": -84.1446, "minutes": 30 }
+}
