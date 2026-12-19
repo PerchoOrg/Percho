@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 04:58 UTC — phase1065.1: the Need photos boards planned again without chains — 16 of 18, 8 back in To review
+
+**Objective**: the second half of the owner's word in phase1065 — 「可以从need photos里的tour开始整改」.
+**Actions**: `pnpm tour <slug> --run <board's run> --steps plan` for the 18 boards in Need photos, three at a time, on phase1065's code; then a new board for each plan that changed (`openBoard`, by a scratch script). Main was pushed and the reference checkout pulled before the boards were opened, so a send-back's re-plan on the Mac follows the same rule.
+**Result**: 16 planned; before, 10 of the 18 held 17 chain shots (Bedford Estates four: Publix, Starbucks, Chick-fil-A, Planet Fitness); after, none of the 16 holds one. The slots went to places that are only there — Bedford Estates: Princeton Lakes Shopping Center, Tom Lowe's shooting range, Whisk Breakfast & Brunch; Avignon: Cumming City Center, Marie's Italian Deli; Woodstock Knoll: FoxTale Book Shoppe, Reformation Brewery, the library; Edenwilde: The Nest Cafe, Crabapple Market, 967 Coffee. Each film says its chains once ("Cumming Town Center and 400 keep Publix, Kohl's, and T.J. Maxx close"; "Errands at Publix, Planet Fitness, and Whole Foods end at Verde Taqueria").
+- **To review, 8** — the boards that waited on "no better photo to take": a plan made afresh has new shots nobody has read, and the ones held back are out for good (this community's own verdicts). Georgetown of Atlanta v6 (13 → 17 shots), Parkview Estates v4 (14 → 13), Avignon v4 (11 → 15), Woodbury Park v6 (9 → 10), Woodstock Knoll v9 (17 → 18), Chosewood v6 (9 → 12), Briarmoor Manor v6 (10 → 14), West Highlands v8 (17 → 18). The note on each says why it left Need photos and what the last board waited on.
+- **Still in Need photos, 8** — waiting on footage of the community itself, which this rule does not bring: Towne Village v2 (9 → 8), 1871 Hollywood v4, Hammond Hills v3, Overlook at Peachtree Corners v2, Bedford Estates v3, Boulevard Heights v3, Edenwilde Roswell v2, Adagio v4 (1 → 3). New plan on the board, the old reason kept in the note.
+- **Not planned, 2** — Echo Park and Silverton stop at `no_community_footage` (their one own shot was sent back or flagged). Their old boards stand; Echo Park's still ends on a Publix.
+**Issues**:
+- Towne Village lost a shot (9 → 8, one of its own): its resolved places are used up, so the chain's slot found no taker. The one thin case of the sixteen.
+- Seen in the new lines, not from this change: a short section handed three unseen schools comes out as a list ("Forsyth, Mashburn 1.9, Lakeside 2.3."), and a chain clause in a short section can too ("Ponce City Market, Grove Park Recreation Center, Publix, Ace, and USPS."). The post office and a parcel shop are poor things to say; `chainsToSay` takes the nearest after the grocer, whatever it is.
+- Several of the eight still waiting open on a school or a shop with the community last ("Back home, …") — why they wait, and a matter for the opener rule, not this one.
+**Next steps**: the owner's look at the eight in To review. Then his call on the 112 boards on show with a chain shot: planned again they need a render and a review each (no Seedance clip is made again; the TTS quota is 100 requests a day).
+
 ## 2026-12-19 04:55 UTC — phase1065: a chain is said, not shown — a community's film shows the places that are only there
 
 **Owner**: 「我希望看到社区tour讲周边的时候多播放一些特色镜头 少放一点连锁 比如publix 还是可以一句带过周边的连锁便民服务 但是镜头里展示的要unique 改规则 然后可以从need photos里的tour开始整改」.
