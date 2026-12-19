@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 04:48 UTC — phase1063.18: Old Town Suwanee's rejected photos on one page for the owner
+
+**Owner**, asked what else the place has: 「我看看你拒绝掉的有没有能用的」.
+**Why he asked**: the research names what makes the old town itself — a 56-acre historic district of houses from 1871 on along Main Street and the rail line, PlayTown, Everett's Music Barn (the city's page refused my fetch, so those figures are the research's, not read by me) — and the board shows none of it: its three own shots are a pocket park and an aerial. PlayTown holds 13 photos, all rejected; Everett's 3, two rejected; White Street Park 12, seven rejected.
+**Page**: `/demos/old-town-rejected-v1` — all 132 rejected photos of the community's 39 places that have any, nearest first, each with its reason (40 were rejected in earlier reviews of other films, dated; the rest by the tagger or the rules), a toggle per photo and a line to paste back. Built by a scratch script from `community_pois` → `poi_photos`; nothing in the data was changed.
+**Seen on the way**: several of the community's 14 pending FMLS aerials are described "with a location pin" — tagged under the old cap, not tagged again, pin still on them. Not on the board.
+**Next steps**: what he picks goes back to `pending` and the plan is run again for a new board; a rule that rejected a photo he wants is then the thing to change.
+
 ## 2026-12-19 04:32 UTC — phase1063.17: a board photo written again at its path gets a new address
 
 **Owner**, after the pin was painted out: 「给我review最新的版本」.
