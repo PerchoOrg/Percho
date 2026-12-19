@@ -25,6 +25,8 @@ export const buyerBriefSchema = z
     builtSince: z.number().int().min(1900).max(2100).optional(),
     /** The buyer said new or nearly new, not "prefer": only homes built since (or new by the listing's word) fit. */
     builtRequired: z.boolean().default(false),
+    /** The language the page opens in; the buyer can switch it. */
+    lang: z.enum(['en', 'zh']).default('en'),
     /** Preferences, counted beside the fit: one level, no association. */
     oneLevel: z.boolean().default(false),
     noHoa: z.boolean().default(false),
@@ -53,6 +55,9 @@ const placeFactsSchema = z.object({
   built: z.object({ from: z.number().int(), to: z.number().int() }).nullable(),
   /** The drive to the brief's anchor, off-peak and at rush, in minutes. */
   drive: z.object({ min: z.number().int(), max: z.number().int() }).optional(),
+  /** Of the fitting homes, for sale and sold: those on one level, those with no association. */
+  oneLevel: z.number().int().nonnegative().optional(),
+  noHoa: z.number().int().nonnegative().optional(),
 });
 export type BriefPlaceFacts = z.infer<typeof placeFactsSchema>;
 

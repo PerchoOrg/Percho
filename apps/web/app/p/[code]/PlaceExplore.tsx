@@ -20,6 +20,7 @@
 import { type PickExplore, takeTurns } from '@/lib/picks/explore';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExploreMap } from './ExploreMap';
+import type { Words } from './words';
 
 type Tab = 'map' | 'tools';
 type Load = { status: 'idle' | 'loading' | 'failed' } | { status: 'ready'; data: PickExplore };
@@ -32,7 +33,16 @@ const TOOLS_SHOWN = 8;
 /** How far below the screen a card starts reading its places. */
 const NEAR = '600px';
 
-export function PlaceExplore({ code, placeId }: { code: string; placeId: string }) {
+export function PlaceExplore({
+  code,
+  placeId,
+  w,
+}: {
+  code: string;
+  placeId: string;
+  /** The page's words in the reader's language. */
+  w: Words;
+}) {
   const [tab, setTab] = useState<Tab | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'idle' });
   const asked = useRef(false);
@@ -70,8 +80,8 @@ export function PlaceExplore({ code, placeId }: { code: string; placeId: string 
   const data = load.status === 'ready' ? load.data : null;
   // As the app: no Tools for a place with no links.
   const tabs: { key: Tab; label: string }[] = [
-    ...(MAPKIT_TOKEN ? [{ key: 'map' as const, label: 'Map' }] : []),
-    ...(data && data.tools.length === 0 ? [] : [{ key: 'tools' as const, label: 'Tools' }]),
+    ...(MAPKIT_TOKEN ? [{ key: 'map' as const, label: w.map }] : []),
+    ...(data && data.tools.length === 0 ? [] : [{ key: 'tools' as const, label: w.tools }]),
   ];
 
   return (
@@ -82,14 +92,14 @@ export function PlaceExplore({ code, placeId }: { code: string; placeId: string 
           onClick={read}
           className="block w-full py-6 text-center text-[13px] text-[#5E5E5E]"
         >
-          That didn’t load. Tap to try again.
+          {w.loadFailed}
         </button>
       ) : !data ? (
         // The strip's own height, so the card does not jump when its places arrive.
         <div className="h-[176px]" />
       ) : (
         // A community's places are the ones around it, each with its distance; a city's are its own.
-        <Highlights rows={data.highlights} title={data.map.home ? 'Nearby' : 'Highlights'} />
+        <Highlights rows={data.highlights} title={data.map.home ? w.nearby : w.highlights} w={w} />
       )}
 
       {tabs.length > 0 ? (
@@ -118,14 +128,14 @@ export function PlaceExplore({ code, placeId }: { code: string; placeId: string 
           <ExploreMap token={MAPKIT_TOKEN} map={data.map} />
         </div>
       ) : (
-        <Tools groups={data.tools} />
+        <Tools groups={data.tools} w={w} />
       )}
     </div>
   );
 }
 
 /** "More" under a strip, "Less" once it is open. */
-function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+function MoreButton({ open, onClick, w }: { open: boolean; onClick: () => void; w: Words }) {
   return (
     <button
       type="button"
@@ -134,7 +144,7 @@ function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
       className="mt-1 block w-full py-2 text-center text-[14px] font-semibold"
       style={{ color: GREEN }}
     >
-      {open ? 'Less' : 'More ›'}
+      {open ? w.less : w.more}
     </button>
   );
 }
@@ -144,7 +154,15 @@ function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
  * the second… (`takeTurns`), the film's own places first in their kind. Each
  * tile says its kind. More lays every place out under it, three across.
  */
-function Highlights({ rows, title }: { rows: PickExplore['highlights']; title: string }) {
+function Highlights({
+  rows,
+  title,
+  w,
+}: {
+  rows: PickExplore['highlights'];
+  title: string;
+  w: Words;
+}) {
   const [more, setMore] = useState(false);
   if (rows.length === 0) return null;
   const all = rows.reduce((n, r) => n + r.places.length, 0);
@@ -172,13 +190,13 @@ function Highlights({ rows, title }: { rows: PickExplore['highlights']; title: s
             />
             <p className="mt-1 truncate text-[13px] font-semibold">{p.name}</p>
             <p className="truncate text-[12px] text-[#5E5E5E]">
-              {p.distance ? `${p.kind} · ${p.distance}` : p.kind}
+              {p.distance ? `${w.kind(p.kind)} · ${p.distance}` : w.kind(p.kind)}
             </p>
           </div>
         ))}
       </div>
       {all > HIGHLIGHTS_SHOWN ? (
-        <MoreButton open={more} onClick={() => setMore((m) => !m)} />
+        <MoreButton open={more} onClick={() => setMore((m) => !m)} w={w} />
       ) : null}
     </div>
   );
@@ -188,10 +206,10 @@ function Highlights({ rows, title }: { rows: PickExplore['highlights']; title: s
  * The place's links as the app's site icons, four across, two rows: a link
  * from each group in turn, so every kind is there. More shows the rest.
  */
-function Tools({ groups }: { groups: PickExplore['tools'] }) {
+function Tools({ groups, w }: { groups: PickExplore['tools']; w: Words }) {
   const [more, setMore] = useState(false);
   if (groups.length === 0)
-    return <p className="py-6 text-center text-[13px] text-[#737373]">No tools for this place.</p>;
+    return <p className="py-6 text-center text-[13px] text-[#737373]">{w.noTools}</p>;
   const all = groups.reduce((n, g) => n + g.links.length, 0);
   const links = takeTurns(
     groups.map((g) => g.links),
@@ -217,7 +235,9 @@ function Tools({ groups }: { groups: PickExplore['tools'] }) {
           ))}
         </div>
       </section>
-      {all > TOOLS_SHOWN ? <MoreButton open={more} onClick={() => setMore((m) => !m)} /> : null}
+      {all > TOOLS_SHOWN ? (
+        <MoreButton open={more} onClick={() => setMore((m) => !m)} w={w} />
+      ) : null}
     </div>
   );
 }

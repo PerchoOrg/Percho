@@ -119,6 +119,12 @@ export const homeDetailsSchema = z.object({
   taxYear: z.number().int().optional(),
   hoa: z
     .object({
+      /**
+       * The listing says there is no association (`AssociationYN` false) —
+       * kept apart from "nothing known" since phase1063.12: a buyer who asks
+       * for no association is shown it on the home.
+       */
+      none: z.literal(true).optional(),
       /** `AssociationFee` brought to a year by `AssociationFeeFrequency`. */
       annualUsd: z.number().positive().optional(),
       includes: list.optional(),
@@ -253,7 +259,7 @@ export function homeDetailsFromReso(row: Row): HomeDetails {
   const perYear = PER_YEAR[text(row, 'AssociationFeeFrequency')?.toLowerCase() ?? ''];
   const hoa =
     row.AssociationYN === false
-      ? undefined
+      ? { none: true as const }
       : orNone({
           annualUsd: fee !== undefined && perYear !== undefined ? fee * perYear : undefined,
           includes: items(row, 'AssociationFeeIncludes'),

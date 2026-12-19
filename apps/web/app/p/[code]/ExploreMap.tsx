@@ -226,12 +226,24 @@ function numberPin(n: number, onTap: () => void): Element {
  * brings its card into view — where the picks sit against each other and the
  * roads is the first thing a buyer asks of a shortlist. `id` is the card's.
  */
+/** The place the buyer wants to stay near: a dark pin with its name, apart from the numbered ones. */
+function anchorPin(name: string): Element {
+  const el = document.createElement('div');
+  el.textContent = name;
+  el.style.cssText =
+    'padding:3px 8px;border-radius:12px;border:2px solid #fff;background:#111;color:#fff;font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap';
+  return el;
+}
+
 export function PicksMap({
   token,
   points,
+  anchor,
 }: {
   token: string;
   points: readonly { id: string; name: string; n: number; lat: number; lng: number }[];
+  /** "Duluth", "Windermere": where the brief's drive is measured to; null when it names none. */
+  anchor: { name: string; lat: number; lng: number } | null;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(refused);
@@ -266,8 +278,20 @@ export function PicksMap({
               { title: p.name, anchorOffset: new DOMPoint(0, NUMBER / 2), displayPriority: 1000 },
             ),
         );
-        view.addAnnotations(pins);
-        view.showItems(pins, { animate: false, padding: new mk.Padding(48, 40, 40, 40) });
+        const near = anchor
+          ? [
+              new mk.Annotation(
+                new mk.Coordinate(anchor.lat, anchor.lng),
+                () => anchorPin(anchor.name),
+                { anchorOffset: new DOMPoint(0, 12), displayPriority: 900 },
+              ),
+            ]
+          : [];
+        view.addAnnotations([...pins, ...near]);
+        view.showItems([...pins, ...near], {
+          animate: false,
+          padding: new mk.Padding(48, 40, 40, 40),
+        });
       })
       .catch(fail);
     return () => {
@@ -275,7 +299,7 @@ export function PicksMap({
       onRefused.delete(fail);
       view?.destroy();
     };
-  }, [token, points]);
+  }, [token, points, anchor]);
 
   if (failed)
     return (

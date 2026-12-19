@@ -352,6 +352,12 @@ async function main() {
           soldNew: groups.reduce((n, g) => n + g.soldNew, 0),
           built: years.length > 0 ? { from: Math.min(...years), to: Math.max(...years) } : null,
           ...(drive ? { drive: { min: drive.min, max: drive.max } } : {}),
+          ...(brief.oneLevel
+            ? { oneLevel: groups.reduce((n, g) => n + g.activeOneLevel + g.soldOneLevel, 0) }
+            : {}),
+          ...(brief.noHoa
+            ? { noHoa: groups.reduce((n, g) => n + g.activeNoHoa + g.soldNoHoa, 0) }
+            : {}),
         },
       ];
     }),
@@ -363,6 +369,7 @@ async function main() {
     middle: brief.middle,
     ...(brief.builtSince !== undefined ? { builtSince: brief.builtSince } : {}),
     builtRequired: brief.builtRequired,
+    lang: brief.lang,
     oneLevel: brief.oneLevel,
     noHoa: brief.noHoa,
     ...(brief.anchor ? { anchor: brief.anchor } : {}),
@@ -454,13 +461,31 @@ async function main() {
   }
   const agent = await sb.from('agents').select('id, name').eq('slug', agentSlug).maybeSingle();
   if (agent.error || !agent.data) throw new Error(`no agent with the slug ${agentSlug}`);
+  // The letter is the agent's to rewrite; on a Chinese page its draft is Chinese.
+  const first = (name: string) => name.trim().split(/\s+/)[0] ?? name.trim();
+  const letter =
+    brief.lang === 'zh'
+      ? {
+          title: `${first(client ?? '')}，为你挑的 ${pageIds.length} 个小区`,
+          note: [
+            `${first(client ?? '')} 你好，`,
+            '',
+            '这几个小区是我按你说的条件一个个挑的。有空先看看视频，喜欢的点“喜欢”，拿不准的点“再看看”，看完发给我，我来安排看房。',
+            '',
+            `— ${first(agent.data.name)}`,
+          ].join('\n'),
+        }
+      : {
+          title: letterTitle(client ?? '', pageIds.length),
+          note: letterNote(client ?? '', agent.data.name),
+        };
   const fresh = pickCode();
   const { error } = await sb.from('community_picks').insert({
     code: fresh,
     agent_id: agent.data.id,
     client_name: client,
-    title: letterTitle(client ?? '', pageIds.length),
-    note: letterNote(client ?? '', agent.data.name),
+    title: letter.title,
+    note: letter.note,
     filters: pickFiltersSchema.parse({}),
     kind: 'all',
     community_ids: pageIds,

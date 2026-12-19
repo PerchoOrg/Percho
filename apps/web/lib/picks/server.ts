@@ -13,7 +13,7 @@
  */
 import type { AgentRow } from '@/lib/agent-films/server';
 import { agentCard } from '@/lib/agent-films/server';
-import { basisWords, briefWords, homeFreshness } from '@/lib/buyer-briefs/page';
+import { basisWords, briefWords, homeFreshness, homeTags } from '@/lib/buyer-briefs/page';
 import { fetchCityAround, fetchCommunityAround } from '@/lib/communities/around';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { findCommunities } from '@/lib/feed/finder';
@@ -72,6 +72,8 @@ export type PickTile = {
   film: { url: string; poster: string } | null;
   /** Where a community is, for the page's map of its picks (phase1063); null for a city. */
   at: { lat: number; lng: number } | null;
+  /** What its association asks a month at the middle sale, where the feed says; null for a city. */
+  duesMonthly: number | null;
 };
 
 export type PickHome = {
@@ -96,7 +98,20 @@ export type PickHome = {
   condition: string[];
   high: string | null;
   middle: string | null;
+  /** One level by the listing's word; its association — none, or what it asks a month where known. */
+  oneLevel: boolean;
+  hoa: { none: boolean; monthly: number | null } | null;
 };
+
+/** A stored home's association, read safely: none by the listing's word, or its dues by the month. */
+function hoaOf(value: Json): PickHome['hoa'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const annual = value.annualUsd;
+  return {
+    none: value.none === true,
+    monthly: typeof annual === 'number' && annual > 0 ? annual / 12 : null,
+  };
+}
 
 const pointOf = (c: { lat?: number | undefined; lng?: number | undefined }) =>
   c.lat !== undefined && c.lng !== undefined ? { lat: c.lat, lng: c.lng } : null;
@@ -108,7 +123,7 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
   const { data, error } = await db
     .from('listings')
     .select(
-      'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
+      'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa',
     )
     .in('community_id', [...communityIds])
     .eq('status', 'active')
@@ -163,6 +178,12 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
               : [],
             high: typeof r.high === 'string' && r.high ? r.high : null,
             middle: typeof r.middle === 'string' && r.middle ? r.middle : null,
+            oneLevel:
+              Array.isArray(r.stories) &&
+              r.stories.length === 1 &&
+              typeof r.stories[0] === 'string' &&
+              /^one$/i.test(r.stories[0]),
+            hoa: hoaOf(r.hoa),
           },
         ]
       : [];
@@ -209,6 +230,7 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
         homesAll: here.length,
         film: films.get(c.slug) ?? null,
         at: pointOf(c),
+        duesMonthly: c.homeFacts?.duesMonthly ?? null,
       },
     ];
   });
@@ -242,6 +264,7 @@ async function tilesFor(
         homesAll: here.length,
         film: films.get(c.slug) ?? null,
         at: pointOf(c),
+        duesMonthly: c.homeFacts?.duesMonthly ?? null,
       },
     ];
   });
@@ -283,6 +306,7 @@ export async function filmedCities(): Promise<PickTile[]> {
               homesAll: 0,
               film: { url: u.videoUrl, poster: posterOf.get(u.citySlug) ?? u.heroUrl ?? '' },
               at: null,
+              duesMonthly: null,
             },
           ]
         : [],
@@ -985,6 +1009,8 @@ export type PickPageHome = PickHome & {
   isNew: boolean;
   /** New or redone, on a list with a brief (phase1063); null otherwise. */
   fresh: 'new' | 'redone' | null;
+  /** What the brief prefers, as this home's listing has it: "One level", "No HOA". */
+  tags: string[];
 };
 
 export type PickVerdict = 'like' | 'maybe' | 'pass';
@@ -1012,6 +1038,10 @@ export type PickPage =
       title: string;
       note: string | null;
       criteria: string[];
+      /** The language a buyer's own page opens in (phase1063.13); "en" for every other list. */
+      lang: 'en' | 'zh';
+      /** The place the buyer wants to stay near, for the map of the picks; null when the brief names none. */
+      anchor: { name: string; lat: number; lng: number } | null;
       /** What the homes under each community are: in the budget, or fitting the buyer's brief (phase1063). */
       homesAre: 'budget' | 'brief';
       /**
@@ -1070,6 +1100,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
         ...h,
         isNew: fresh.has(h.id),
         fresh: brief ? homeFreshness(h, brief) : null,
+        tags: brief ? homeTags(h, brief) : [],
       }))
       .sort((a, b) => Number(b.isNew) - Number(a.isNew));
     return [
@@ -1077,7 +1108,11 @@ export async function pickPage(code: string): Promise<PickPage | null> {
         ...t,
         film,
         reason: reasons[t.id] ?? null,
-        basis: basisWords(brief?.facts[t.id], brief?.anchor?.name),
+        basis: basisWords(brief?.facts[t.id], brief?.anchor?.name, {
+          oneLevel: brief?.oneLevel ?? false,
+          noHoa: brief?.noHoa ?? false,
+          duesMonthly: t.duesMonthly,
+        }),
         homesInBudget: inBudgetHomes,
         reaction: {
           verdict: verdictOf(r?.verdict),
@@ -1095,6 +1130,10 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     note: row.note,
     criteria: brief ? briefWords(brief) : criteriaWords(row.filters as Partial<PickFilters> | null),
     homesAre: brief ? 'brief' : 'budget',
+    lang: brief?.lang ?? 'en',
+    anchor: brief?.anchor
+      ? { name: brief.anchor.name, lat: brief.anchor.lat, lng: brief.anchor.lng }
+      : null,
     answersSent:
       row.answered_at !== null &&
       !reactions.some(

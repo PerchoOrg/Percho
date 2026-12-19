@@ -79,8 +79,8 @@ describe('homeDetailsFromReso', () => {
     });
   });
 
-  it('has no HOA when the listing says there is none', () => {
-    expect(homeDetailsFromReso({ ...ROW, AssociationYN: false }).hoa).toBeUndefined();
+  it('says there is no HOA when the listing says there is none', () => {
+    expect(homeDetailsFromReso({ ...ROW, AssociationYN: false }).hoa).toEqual({ none: true });
   });
 
   it('leaves the fee out when its frequency is not one it knows', () => {

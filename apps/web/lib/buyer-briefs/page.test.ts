@@ -1,6 +1,6 @@
 import { pickBriefOf, pickBriefSchema } from '@/lib/zod/buyer-brief';
 import { describe, expect, it } from 'vitest';
-import { basisWords, briefWords, homeFitsBrief, homeFreshness } from './page';
+import { basisWords, briefWords, homeFitsBrief, homeFreshness, homeTags } from './page';
 
 const brief = pickBriefSchema.parse({
   price: { min: 650_000, max: 850_000 },
@@ -48,6 +48,27 @@ describe('homeFitsBrief', () => {
 describe('briefWords', () => {
   it('says the price, the bedrooms and the school', () => {
     expect(briefWords(brief)).toEqual(['$650K – $850K', '4+ bedrooms', 'North Gwinnett High']);
+  });
+
+  it('says the year, the place to stay near and the preferences where the buyer asked', () => {
+    const b = pickBriefSchema.parse({
+      price: { max: 700_000 },
+      bedsMin: 3,
+      builtSince: 2015,
+      builtRequired: true,
+      oneLevel: true,
+      noHoa: true,
+      anchor: { name: 'Windermere', lat: 34.1, lng: -84.1, minutes: 30 },
+      readOn: '2026-12-18',
+    });
+    expect(briefWords(b)).toEqual([
+      'Under $700K',
+      '3+ bedrooms',
+      'Built 2015 or later',
+      'Within 30 min of Windermere',
+      'One level preferred',
+      'No HOA preferred',
+    ]);
   });
 
   it('says a price with no floor as under, and two schools as either', () => {
@@ -110,5 +131,47 @@ describe('pickBriefOf', () => {
     expect(pickBriefOf(brief)?.bedsMin).toBe(4);
     expect(pickBriefOf(null)).toBeNull();
     expect(pickBriefOf({ price: 'cheap' })).toBeNull();
+  });
+});
+
+describe('what a brief prefers, said of the place and of the home', () => {
+  const facts = { sold: 3, soldNew: 3, built: { from: 2024, to: 2025 }, oneLevel: 4, noHoa: 0 };
+
+  it('counts the one-level homes and says what the association asks', () => {
+    expect(
+      basisWords(facts, undefined, { oneLevel: true, noHoa: true, duesMonthly: 238.6 }),
+    ).toEqual([
+      '4 one-level homes for sale or sold this year',
+      'HOA about $239 a month',
+      'Built 2024–2025',
+      '3 homes that fit sold here in the past year',
+    ]);
+    expect(
+      basisWords({ ...facts, oneLevel: 1, noHoa: 2 }, undefined, { oneLevel: true, noHoa: true }),
+    ).toEqual([
+      '1 one-level home for sale or sold this year',
+      '2 homes with no HOA for sale or sold this year',
+      'Built 2024–2025',
+      '3 homes that fit sold here in the past year',
+    ]);
+  });
+
+  it('says neither for a brief that prefers neither', () => {
+    expect(basisWords(facts)).toEqual([
+      'Built 2024–2025',
+      '3 homes that fit sold here in the past year',
+    ]);
+  });
+
+  it('tags a home by its own listing', () => {
+    const prefers = { oneLevel: true, noHoa: true };
+    expect(homeTags({ oneLevel: true, hoa: { none: true, monthly: null } }, prefers)).toEqual([
+      'One level',
+      'No HOA',
+    ]);
+    expect(homeTags({ oneLevel: false, hoa: { none: false, monthly: 95.4 } }, prefers)).toEqual([
+      'HOA $95/mo',
+    ]);
+    expect(homeTags({ oneLevel: true, hoa: null }, { oneLevel: false, noHoa: false })).toEqual([]);
   });
 });
