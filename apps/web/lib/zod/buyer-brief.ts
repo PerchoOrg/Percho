@@ -61,6 +61,31 @@ const placeFactsSchema = z.object({
 });
 export type BriefPlaceFacts = z.infer<typeof placeFactsSchema>;
 
+/** A line in both of the page's languages; the Chinese is shown where there is one. */
+const wordsSchema = z.object({
+  en: z.string().trim().min(1).max(240),
+  zh: z.string().trim().min(1).max(240).optional(),
+});
+
+/**
+ * A block of facts above a page's communities, answering what one buyer asked
+ * that no community card answers — how many communities a city has and where
+ * one stands among them, what the budget buys here against another metro. A
+ * small table: a title, optional column heads, rows of a label and its values,
+ * and where the figures are from. Written per buyer and read by the owner
+ * before the page goes out.
+ */
+export const briefBlockSchema = z.object({
+  title: wordsSchema,
+  columns: z.array(wordsSchema).max(6).default([]),
+  rows: z
+    .array(z.object({ label: wordsSchema, values: z.array(wordsSchema).min(1).max(6) }))
+    .min(1)
+    .max(24),
+  source: wordsSchema.optional(),
+});
+export type BriefBlock = z.infer<typeof briefBlockSchema>;
+
 /**
  * The brief as a list holds it (`community_picks.brief`): the conditions a
  * home answers, and each community's facts by its id. Where the buyer will
@@ -70,6 +95,7 @@ export const pickBriefSchema = buyerBriefSchema
   .omit({ label: true, cities: true, notCities: true })
   .extend({
     facts: z.record(z.string().uuid(), placeFactsSchema).default({}),
+    blocks: z.array(briefBlockSchema).max(6).default([]),
     /** The day the feed was read, YYYY-MM-DD. */
     readOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   });

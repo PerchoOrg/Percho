@@ -25,6 +25,12 @@
  *     client's name is given here and kept on the list alone — never in the
  *     brief file. A community without a film is kept on the list and joins
  *     the page the day its film is on show. Dry run without --apply.
+ *   … --page … --cities <city-slug,…>
+ *     cities whose own films lead the page, and whose limits its map draws.
+ *   … --page … --blocks <file.json>
+ *     blocks of facts above the communities, written for this buyer (see
+ *     `briefBlockSchema`): what a city's communities number, what the budget
+ *     buys against another metro. A refresh without the flag clears them.
  *   … --page --code <code> --communities <…> --apply
  *     the same list again: its communities and the feed's figures refreshed,
  *     its title, note and answers left alone.
@@ -55,7 +61,11 @@ import {
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import { pickCode } from '../../apps/web/lib/picks/rules.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
-import { buyerBriefSchema, pickBriefSchema } from '../../apps/web/lib/zod/buyer-brief.js';
+import {
+  briefBlockSchema,
+  buyerBriefSchema,
+  pickBriefSchema,
+} from '../../apps/web/lib/zod/buyer-brief.js';
 import { pickFiltersSchema } from '../../apps/web/lib/zod/community-picks.js';
 import { PICKS_MAX, letterNote, letterTitle } from '../../packages/shared/src/picks.js';
 
@@ -335,6 +345,26 @@ async function main() {
       `--page needs --communities (1–${PICKS_MAX} slugs) and either --code, or --agent and --client`,
     );
   }
+  // Cities whose own films lead the page (`--cities alpharetta,johns-creek`): a
+  // buyer still choosing a city sees the city first.
+  const cityIds = (arg('--cities') ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((slug) => `city:${slug}-ga`);
+  if (slugs.length + cityIds.length > PICKS_MAX) {
+    throw new Error(`a page holds at most ${PICKS_MAX} places, cities and communities together`);
+  }
+  if (cityIds.length > 0) {
+    const known = await sb.from('city_geo_units').select('id').in('id', cityIds);
+    if (known.error || (known.data ?? []).length !== cityIds.length) {
+      throw new Error(`not every city of --cities is known: ${cityIds.join(', ')}`);
+    }
+  }
+  // Blocks of facts written for this buyer (`--blocks <file.json>`, an array).
+  const blocksFile = arg('--blocks');
+  const blocks = blocksFile
+    ? briefBlockSchema.array().parse(JSON.parse(readFileSync(blocksFile, 'utf8')))
+    : [];
   const chosen = slugs.map((slug) => {
     const c = communities.find((x) => x.slug === slug);
     if (!c) throw new Error(`no community with the slug ${slug}`);
@@ -374,6 +404,7 @@ async function main() {
     noHoa: brief.noHoa,
     ...(brief.anchor ? { anchor: brief.anchor } : {}),
     facts,
+    blocks,
     readOn: now.toISOString().slice(0, 10),
   });
   const pageIds = chosen.map((c) => c.id);
@@ -446,6 +477,7 @@ async function main() {
       .from('community_picks')
       .update({
         community_ids: pageIds,
+        city_ids: cityIds,
         brief: stored,
         homes_sent: [...new Set([...(sent as string[]), ...there])],
         // The drafted title counts the communities; one the agent wrote is theirs.
@@ -489,7 +521,7 @@ async function main() {
     filters: pickFiltersSchema.parse({}),
     kind: 'all',
     community_ids: pageIds,
-    city_ids: [],
+    city_ids: cityIds,
     // The agent's until they share it: the notifier tells nobody of a draft.
     draft: true,
     watch_new: true,

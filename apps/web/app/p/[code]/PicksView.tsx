@@ -207,11 +207,21 @@ export function PicksView({
                 </button>
                 {mapOpen ? (
                   <div className="mt-2 h-[340px] overflow-hidden rounded-2xl border border-[#E2E2E2]">
-                    <PicksMap token={MAPKIT_TOKEN} points={points} anchor={page.anchor} />
+                    <PicksMap
+                      token={MAPKIT_TOKEN}
+                      points={points}
+                      anchor={page.anchor}
+                      outlines={page.cityLimits}
+                    />
                   </div>
                 ) : null}
               </>
             ) : null}
+
+            {/* What this buyer asked that no card answers (phase1063.13), in the page's language. */}
+            {page.blocks.map((block) => (
+              <FactsBlock key={block.title.en} block={block} lang={w === WORDS.zh ? 'zh' : 'en'} />
+            ))}
 
             <div className="mt-5 space-y-5">
               {page.places.map((place, i) => (
@@ -263,6 +273,49 @@ export function PicksView({
         </main>
       </PageWords.Provider>
     </Previewing.Provider>
+  );
+}
+
+/** A small table of facts written for one buyer; a line's Chinese is shown where it has one. */
+function FactsBlock({ block, lang }: { block: OpenPage['blocks'][number]; lang: Lang }) {
+  const say = (line: { en: string; zh?: string | undefined }) =>
+    lang === 'zh' && line.zh ? line.zh : line.en;
+  return (
+    <section className="mt-5 overflow-hidden rounded-2xl border border-[#E2E2E2]">
+      <h2 className="px-3.5 pt-3 text-[17px] font-bold leading-tight">{say(block.title)}</h2>
+      <div className="overflow-x-auto px-3.5 pb-3 pt-2">
+        <table className="w-full border-collapse text-left text-[14px]">
+          {block.columns.length > 0 ? (
+            <thead>
+              <tr className="text-[12px] text-[#5E5E5E]">
+                <th className="py-1 pr-3 font-medium" />
+                {block.columns.map((c) => (
+                  <th key={c.en} className="py-1 pr-3 font-semibold">
+                    {say(c)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+          ) : null}
+          <tbody>
+            {block.rows.map((row) => (
+              <tr key={row.label.en} className="border-t border-[#EDEDED] align-top">
+                <th className="py-1.5 pr-3 font-medium text-[#5E5E5E]">{say(row.label)}</th>
+                {row.values.map((v, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of cells, two may read alike
+                  <td key={i} className="py-1.5 pr-3 font-semibold">
+                    {say(v)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {block.source ? (
+          <p className="mt-2 text-[11px] leading-[1.4] text-[#737373]">{say(block.source)}</p>
+        ) : null}
+      </div>
+    </section>
   );
 }
 

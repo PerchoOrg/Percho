@@ -239,11 +239,14 @@ export function PicksMap({
   token,
   points,
   anchor,
+  outlines,
 }: {
   token: string;
   points: readonly { id: string; name: string; n: number; lat: number; lng: number }[];
   /** "Duluth", "Windermere": where the brief's drive is measured to; null when it names none. */
   anchor: { name: string; lat: number; lng: number } | null;
+  /** The limits of the cities the page holds, drawn under the pins. */
+  outlines: readonly { name: string; ring: readonly { lat: number; lng: number }[] }[];
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(refused);
@@ -287,8 +290,25 @@ export function PicksMap({
               ),
             ]
           : [];
+        const limits = outlines
+          .filter((o) => o.ring.length > 2)
+          .map(
+            (o) =>
+              new mk.PolygonOverlay(
+                o.ring.map((p) => new mk.Coordinate(p.lat, p.lng)),
+                {
+                  style: new mk.Style({
+                    strokeColor: GREEN,
+                    lineWidth: 2,
+                    fillColor: GREEN,
+                    fillOpacity: 0.08,
+                  }),
+                },
+              ),
+          );
+        view.addOverlays(limits);
         view.addAnnotations([...pins, ...near]);
-        view.showItems([...pins, ...near], {
+        view.showItems([...limits, ...pins, ...near], {
           animate: false,
           padding: new mk.Padding(48, 40, 40, 40),
         });
@@ -299,7 +319,7 @@ export function PicksMap({
       onRefused.delete(fail);
       view?.destroy();
     };
-  }, [token, points, anchor]);
+  }, [token, points, anchor, outlines]);
 
   if (failed)
     return (

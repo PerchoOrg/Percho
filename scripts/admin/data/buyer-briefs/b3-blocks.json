@@ -1,0 +1,129 @@
+[
+  {
+    "title": {
+      "en": "Alpharetta and Johns Creek by the numbers",
+      "zh": "Alpharetta 和 Johns Creek 的社区数"
+    },
+    "columns": [
+      {
+        "en": "Alpharetta"
+      },
+      {
+        "en": "Johns Creek"
+      }
+    ],
+    "rows": [
+      {
+        "label": {
+          "en": "Among metro Atlanta's 3,000 most traded communities",
+          "zh": "在亚特兰大成交最活跃的 3,000 个社区里"
+        },
+        "values": [
+          {
+            "en": "161"
+          },
+          {
+            "en": "46"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Selling 5 or more homes a year",
+          "zh": "每年成交 5 套以上"
+        },
+        "values": [
+          {
+            "en": "84"
+          },
+          {
+            "en": "24"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Selling 10 or more a year",
+          "zh": "每年成交 10 套以上"
+        },
+        "values": [
+          {
+            "en": "28"
+          },
+          {
+            "en": "10"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Most homes sold",
+          "zh": "成交最多的社区"
+        },
+        "values": [
+          {
+            "en": "Windward, 77 a year",
+            "zh": "Windward，每年 77 套"
+          },
+          {
+            "en": "Country Club of the South, 29 a year",
+            "zh": "Country Club of the South，每年 29 套"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho. A community is one subdivision name within a county.",
+      "zh": "FMLS 成交记录，2021 年 12 月至 2026 年 11 月，由 Percho 统计。同一个县内同名的小区算一个社区。"
+    }
+  },
+  {
+    "title": {
+      "en": "Where Windward stands in Alpharetta",
+      "zh": "Windward 在 Alpharetta 排第几"
+    },
+    "columns": [],
+    "rows": [
+      {
+        "label": {
+          "en": "Homes sold a year",
+          "zh": "每年成交套数"
+        },
+        "values": [
+          {
+            "en": "77 — 1st of 161",
+            "zh": "77 套，161 个里第 1"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Sales volume a year",
+          "zh": "每年成交总额"
+        },
+        "values": [
+          {
+            "en": "$86M — 1st in Alpharetta, 7th in metro Atlanta",
+            "zh": "$86M，Alpharetta 第 1，全亚特兰大第 7"
+          }
+        ]
+      },
+      {
+        "label": {
+          "en": "Median sale price",
+          "zh": "成交中位价"
+        },
+        "values": [
+          {
+            "en": "$914K — 16th of the 84 selling 5 or more a year",
+            "zh": "$914K，在每年成交 5 套以上的 84 个社区里第 16"
+          }
+        ]
+      }
+    ],
+    "source": {
+      "en": "FMLS closed sales, Dec 2021 – Nov 2026, counted by Percho.",
+      "zh": "FMLS 成交记录，2021 年 12 月至 2026 年 11 月，由 Percho 统计。"
+    }
+  }
+]

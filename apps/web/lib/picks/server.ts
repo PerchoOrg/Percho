@@ -14,6 +14,7 @@
 import type { AgentRow } from '@/lib/agent-films/server';
 import { agentCard } from '@/lib/agent-films/server';
 import { basisWords, briefWords, homeFreshness, homeTags } from '@/lib/buyer-briefs/page';
+import { limitsRing } from '@/lib/cities/region';
 import { fetchCityAround, fetchCommunityAround } from '@/lib/communities/around';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { findCommunities } from '@/lib/feed/finder';
@@ -26,7 +27,7 @@ import { fetchSiteData, tourFigures } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
-import { pickBriefOf } from '@/lib/zod/buyer-brief';
+import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
 import type { PickEvent, PickFilters } from '@/lib/zod/community-picks';
 import type { FinderKind, PriceBand } from '@percho/shared/finder';
 import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
@@ -1038,6 +1039,10 @@ export type PickPage =
       title: string;
       note: string | null;
       criteria: string[];
+      /** The limits of the cities a buyer's page holds, for its map (phase1063.13); empty otherwise. */
+      cityLimits: { name: string; ring: { lat: number; lng: number }[] }[];
+      /** Blocks of facts above the communities, written for this buyer; empty on every other list. */
+      blocks: BriefBlock[];
       /** The language a buyer's own page opens in (phase1063.13); "en" for every other list. */
       lang: 'en' | 'zh';
       /** The place the buyer wants to stay near, for the map of the picks; null when the brief names none. */
@@ -1122,6 +1127,16 @@ export async function pickPage(code: string): Promise<PickPage | null> {
       },
     ];
   });
+  // A buyer who asked where the cities are gets their limits on the map of the picks.
+  const citySlugs = brief ? tiles.filter((t) => t.kind === 'city').map((t) => t.slug) : [];
+  const { data: cityRows } =
+    citySlugs.length > 0
+      ? await db.from('cities').select('slug, name, boundary').in('slug', citySlugs)
+      : { data: [] };
+  const cityLimits = (cityRows ?? []).flatMap((c) => {
+    const ring = limitsRing(c.boundary, 120);
+    return ring ? [{ name: c.name, ring }] : [];
+  });
   return {
     closed: false,
     code: row.code,
@@ -1131,6 +1146,8 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     criteria: brief ? briefWords(brief) : criteriaWords(row.filters as Partial<PickFilters> | null),
     homesAre: brief ? 'brief' : 'budget',
     lang: brief?.lang ?? 'en',
+    blocks: brief?.blocks ?? [],
+    cityLimits,
     anchor: brief?.anchor
       ? { name: brief.anchor.name, lat: brief.anchor.lat, lng: brief.anchor.lng }
       : null,
