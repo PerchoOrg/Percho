@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 18:57 UTC — phase1068: the ten boards in Need photos tried again under the new photo rules — two back in To review
+
+**Owner**: 「还有10个 need photos的是啥情况 用新规则再试试？」
+**What they wait on**: all ten for footage of the community itself, not of what is around it — Adagio, Edenwilde Roswell, Boulevard Heights, Bedford Estates, Overlook at Peachtree Corners, Hammond Hills, 1871 Hollywood, Towne Village (planned again 04:51 without chains, still one or two own shots), Echo Park (off show 2026-12-18, the builder's picture of the area) and Silverton (nothing of its own left after a send-back).
+**The new photo rules** (`rejudge-photos --community … --out`, then `--apply`): 474 looked at across the ten, 55 would come back, 25 returned to `pending` on the second look — all of places around, none inside a community (one within 400 m: a garden path at White Street Park, Echo Park's neighbour). The 17:15 library pass had already returned most. What keeps the communities' own photos out is a rule the new rules do not touch: "listing photo — one home, not the community" — Silverton 149 of its 153, Overlook 130 of its 133, Adagio 10, Echo Park 11.
+**The listings step around the point** (phase1063.22, after these were last planned; `tour:batch … --triage`): own photos kept, before → after — Bedford Estates 1 → 5 (four from one FMLS listing), Towne Village 8 → 14 (two more own places); the other eight unchanged (Adagio 3, Edenwilde 19, Boulevard Heights 3, Overlook 6, Hammond Hills 6, 1871 Hollywood 2, Echo Park 5, Silverton 0). Overlook, Echo Park and Silverton each have 8 FMLS listings with no community photo in them.
+**Boards** (`--board`, only the two that gained): Towne Village v3 — 17 shots, **7 inside** (was 1); Bedford Estates v4 — 15 shots, 2 inside (was 1), opening on its pool-and-courts aerial. Both on /review, not passed by me. The other eight boards are left as they were, waiting.
+**Seen on the two plans, for the reviewer**: Towne Village opens on Ridge Lake Park, not on itself; three of its seven own shots are kitchens with islands and one a hallway with a mudroom bench — filed as the clubhouse, they read like a builder's model home; its "lake" aerial of a wooded island with a yacht may be Lake Lanier. Bedford Estates still has the airport terminal rendering (his approval of that one photo, phase1066.10) and a blueberry pancake under Gocha's Tapas Bar's name.
+**Cost**: flash-lite only (~500 tagger calls, plus the triage's tag of new places' photos); research kept; the two plans' lines on the Claude ledger.
+**Next steps**: the eight still need photos from someone there (an agent's Spotlight, a shoot), or his word on the one-home rule for builder-site photos — Overlook and Silverton have 130 and 149 of those.
+
 ## 2026-12-19 18:38 UTC — phase1063.25: a send-back is of two kinds — the photo itself (out everywhere) or a good photo not right here (out of this film only)
 
 **Owner**, after looking at `/demos/old-marks-v1`: 「这些打回来的分成两类 第一类是照片本身的问题 这种是全局的 第二种是照片没问题但是不是对的地方 不能影响在别的地方用」.
