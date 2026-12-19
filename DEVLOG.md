@@ -36,6 +36,19 @@ rotation, not on the way in.
 **Decisions**: a sample by reason across the whole library rather than one community's rejections — the question is whether each rule is right, and one community shows a rule three times and another not at all. The first plan for the budget (a time ceiling in place of the shot count, posted to him before this) is set aside until his picks are read.
 **Nothing changed in the data**; no model call, no Google call. Built by a scratch script (not committed) from `poi_photos` and `pois`.
 **Next steps**: his picks and remarks → the rules written out for him → then code, proved on a community that is not Old Town Suwanee.
+## 2026-12-19 05:49 UTC — phase1063.20: a community film of a length the owner named; Old Town Suwanee planned at ninety seconds, board v6
+
+**Owner**, on board v5 (13 of 15 shots his, the greenway and Town Center on Main trimmed out): 「如果是可以充分反映这个社区的不要局限在一个固定的数目和形式」; then, splitting the work: 「这个thread接着做old town 社区上线90秒 另一个做批量改进」. The general rule for a film's count and form is the other thread's (session "照片规则批量重审"); this is the one film.
+**What a length changes** (`lib/poi/tour-steps/film-length.ts`, tests; `plan.ts`; `run-community-tour.ts`):
+- `pnpm tour <slug> --steps plan --seconds 90` (60–120, communities only) saves `step_results.length` on the run; a later run of the community carries it with the research, so a send-back or a new board keeps the length.
+- `lengthBudget`: places = 9 × seconds / 60 (14 at ninety), shots = seconds / 3.3 less the community's own (24 around Old Town's three). Used at the two call sites in `plan.ts` only — `surroundingShotBudget`, `selectSurroundingPois` and `trimSurroundingShots` are untouched, and `fillSurroundings` still asks for more places only below the old twelve.
+- `fitToSeconds`: the scheduler fits clips to a minute BEFORE the cut is trimmed, so the cut that is left gets the same nudge to the named length — shortest clip grows first, longest shrinks first, a paid clip and footage left alone.
+- A film with no named length is planned exactly as before.
+**Old Town Suwanee**: 27 shots, 90.0 s on screen, 12 places, 17 of the shots from the forty he took back. The community ×3 (courts, pavilion lawn, the aerial with its pin out); North Gwinnett High ×2 (stadium, marching band); Town Center Park ×2 (the splash pad); PlayTown ×2; Suwanee Creek Greenway ×2; George Pierce Park ×2; Town Center on Main ×2; Settles Bridge Park ×2; the library ×3; Ippolito's ×2; Everett's Music Barn ×2; Tequila Mama; H Mart's produce hall; StillFire. Two shots are the paid engine's (greenway, George Pierce Park). Board v6 on /review (`14037a8a…`), not passed by me: a Pass renders and puts on show, and three of its shots he has not seen.
+**PlayTown — unsettled**: the playground was rebuilt in recycled plastic and reopened on 2024-06-01 (Suwanee Magazine; AJC). The two photos he took back are by Google contributors with no date in our rows; the swings one has a twin that a November pass rejected as "the 2004 PlayTown", yet its ground reads as poured rubber, which the 2004 one did not have. I cannot tell old from new from here; the narration says "wooden climbing structures". His to say.
+**Not in the film**: White Street Park / Harvest Farm (566 m, three photos he took back) and Big Splash are the page's second-tier places — research named them for the page, not the film — so no length brings them in.
+**Checks**: web tests, tsc (app and scripts); touched files lint clean.
+**Next steps**: his Pass on v6 (or his word for me to); then the render's `explore` gate — a place with no association and one asking price may come up short there; `fmls:refresh --community old-town-suwanee --apply`; `buyer:brief b1.json --page --code 26mj9ewsxd` with the community added.
 
 ## 2026-12-19 05:20 UTC — phase1063.19: a community film shows a place in use — the bans on food, interiors and people were mine, and wrong
 
