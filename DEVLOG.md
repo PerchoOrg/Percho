@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 21:50 UTC — phase1068.2: the two boards stuck in Fixing and Rendering, unblocked
+
+**Owner**: 「1 rendering and 1 fixing 还是能看到 咋回事 你查查如何unblock」. Neither was running: both had stopped with an error and stay in their column until tried again.
+**Bedford Estates** (board v5, `rendering`, passed 20:08): `explore_incomplete: no city`. `communities.city` was null since the import; the explore step sets the city from city limits, but the point (33.6554, -84.5440, ZIP 30331) is inside **South Fulton** (Census geocoder: "South Fulton city"), which has no `cities` row, so nothing was set. Owner's pick: South Fulton (where it is, phase1034's rule) over the postal Atlanta. Set `city = 'South Fulton'`, cleared the board's error, asked the Mac to render again (`host_commands` 637): on show 21:39, assembly `90fae5f5…`.
+**River's Station** (board v2, `fixing`): `board_changed` — the run had been planned again since the board was made, so the send-back could not keep its shots. Owner: 「按照最新的规则再试一次 我来review」.
+- `rejudge-photos --community river-s-station`: 21 rule rejections looked at again, 2 would come back, 1 returned to `pending`.
+- `tour:batch river-s-station --board`: 15 shots, **4 inside the community** (entrance, three of the pool), then Flat Shoals Park, Delta Flight Museum, the library, the airport, North Clayton High, H Mart Riverdale and others. None of the five photos sent back on v1/v2 is on it. Board v3 in To review; the old one closed by `openBoard`. Not passed by me.
+- I set `film_without_own_footage_at` before planning (phase1068) in case nothing of its own came back; the plan found four, so I cleared it — it has footage of its own.
+**Left**: 30331 holds 9 more communities with no city — each will stop the same way at explore. Either a South Fulton row in `cities` (limits from the Census) or the step falling back to the postal city; neither done.
+**Next steps**: his review of River's Station v3.
+
 ## 2026-12-19 21:35 UTC — phase1063.27: the buyer's pages English only
 
 **Owner**, reviewing the four drafts: 「不要中文 全英文就好」 — his 2026-12-18 「中英可以互换」 withdrawn; CLAUDE.md §1 stands for these pages too.
