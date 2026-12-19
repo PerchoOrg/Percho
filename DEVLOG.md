@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 04:32 UTC — phase1063.17: a board photo written again at its path gets a new address
+
+**Owner**, after the pin was painted out: 「给我review最新的版本」.
+**What stood in the way**: the board draws each shot from `/api/photo/full/<enhanced path>`, which answers `max-age=31536000, immutable` on the route's own premise that "a photo at a path never changes". An enhanced file does: `missedOverlays` (phase1012) and this pin send a photo through the enhance job again and it is written at the same path. Storage's public copy had the new file, and so did the CDN when read at 04:30 (an entry 22 s old — the push before it had just deployed, which is my guess at why the old one was gone); a browser that had drawn the pinned one keeps it for a year and never asks again. Board v3 would have shown him the pin he had asked to be rid of.
+**Fix** (`lib/photos/sizes.ts`, test; `lib/review/boards.ts`): `photoSizedUrl` takes when the file was written and adds `?v=<seconds>`; the board passes `enhanced_at` for a shot's picture and a queue tile's thumbs. The route ignores the query; the browser and the CDN key on it.
+**Not changed**: the other readers of `/api/photo` on an enhanced path (the Photos wall, admin) still use the bare address — a photo cleaned after someone has seen it stays stale for that person there. Raised, not done.
+**Checks**: web tests, tsc; touched files lint clean.
+
 ## 2026-12-19 04:27 UTC — phase1063.16: the red pin on Old Town Suwanee's aerials — found by the tagger, dropped by the size cap
 
 **Owner**, on the board: 「第三张图有图针 去掉它」. He had sent the third shot back twice (v1 → v2 → v3) and each time got another aerial of the same two listings with the same red teardrop on it.

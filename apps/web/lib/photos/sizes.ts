@@ -56,10 +56,20 @@ export function isPhotoPath(path: string): boolean {
  * The photo at a size. The site's own host, `www` — the bare domain answers
  * every request with a redirect first. A photo not in Storage (an FMLS home's,
  * a whole URL) is returned as it is.
+ *
+ * `writtenAt` is for a file that is written again at the same path — an
+ * enhanced photo whose map pin was painted out later (phase1063.17). The
+ * route's answer is kept a year by the browser, so without a new address the
+ * reviewer who had seen the pin went on seeing it.
  */
-export function photoSizedUrl(storagePath: string, size: PhotoSize): string {
+export function photoSizedUrl(
+  storagePath: string,
+  size: PhotoSize,
+  writtenAt?: string | null,
+): string {
   if (storagePath.startsWith('https://')) return storagePath;
   const origin = siteOrigin().replace('://percho.co', '://www.percho.co');
   const path = storagePath.split('/').map(encodeURIComponent).join('/');
-  return `${origin}/api/photo/${size}/${path}`;
+  const at = writtenAt ? Date.parse(writtenAt) : Number.NaN;
+  return `${origin}/api/photo/${size}/${path}${Number.isNaN(at) ? '' : `?v=${Math.floor(at / 1000)}`}`;
 }

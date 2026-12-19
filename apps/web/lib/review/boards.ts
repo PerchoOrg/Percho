@@ -231,6 +231,8 @@ async function photoPaths(sb: TourDb, ids: string[]) {
     string,
     {
       path: string;
+      /** When the enhanced file was last written: it is rewritten in place. */
+      at: string | null;
       source: string;
       fmls: boolean;
       pins: number;
@@ -241,13 +243,16 @@ async function photoPaths(sb: TourDb, ids: string[]) {
   for (let i = 0; i < ids.length; i += 100) {
     const { data } = await sb
       .from('poi_photos')
-      .select('id, source, attribution, storage_path, enhanced_path, ai_tags, enhanced_meta')
+      .select(
+        'id, source, attribution, storage_path, enhanced_path, enhanced_at, ai_tags, enhanced_meta',
+      )
       .in('id', ids.slice(i, i + 100));
     for (const r of data ?? []) {
       const tags = (r.ai_tags ?? {}) as { pins?: unknown[]; text?: unknown[] };
       const meta = (r.enhanced_meta ?? {}) as Record<string, unknown>;
       out.set(r.id, {
         path: r.enhanced_path ?? r.storage_path ?? '',
+        at: r.enhanced_path ? r.enhanced_at : null,
         source: r.source ?? '',
         fmls: Boolean((r.attribution as { fmls?: unknown } | null)?.fmls),
         pins: tags.pins?.length ?? 0,
@@ -322,9 +327,10 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
         fresh: newSince(b.photo_ids, before).size,
         thumbs: b.photo_ids
           .slice(0, 4)
-          .map((id) => paths.get(id)?.path)
-          .filter((p): p is string => Boolean(p))
-          .map((p) => photoSizedUrl(p, 'square')),
+          .flatMap((id) => {
+            const p = paths.get(id);
+            return p?.path ? [photoSizedUrl(p.path, 'square', p.at)] : [];
+          }),
         heldBy: held && b.held_by ? (names.get(b.held_by) ?? 'someone') : null,
         heldMine: b.held_by === me && !heldByOther(b, me, now) && b.state === 'review',
         error: b.error,
@@ -417,7 +423,7 @@ export async function readBoard(sb: TourDb, id: string, me: string): Promise<Boa
     return {
       n: i + 1,
       photoId,
-      url: p?.path ? photoSizedUrl(p.path, 'full') : '',
+      url: p?.path ? photoSizedUrl(p.path, 'full', p.at) : '',
       label: s?.label ?? s?.poi_name ?? '',
       kind: kindOf,
       distance: s?.label_distance ?? '',
