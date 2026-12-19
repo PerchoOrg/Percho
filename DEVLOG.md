@@ -28,6 +28,28 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 05:20 UTC — phase1063.19: a community film shows a place in use — the bans on food, interiors and people were mine, and wrong
+
+**Owner**, after going through Old Town Suwanee's 132 rejected photos and taking 40 back: 「我发现一个问题 你拒绝的很多是高质量 很有信息量 很贴近生活 很有色彩 很有沉浸感的 / 有单独一个小孩正面特写不能用 但是有很多小孩 或者背面 或者看不太清楚 以整体为背景的完全可以用 / 店面的室内也是可以用的 不要只放外面 没有内容 / 你好好想想」.
+**What was wrong**: not forty photos — the rules. Each ban began as one bad frame I cut by eye (a latte, a dog at a vet, an empty gym, a crowd) and was written into code as a whole class: every photo the tagger files as `food` or `interior` (`isEditorialReject`, phase511–521), every crowd, event and child at play (`showsPeople`, phase825), every identifiable child and every clear adult face (the tagger's PEOPLE rule, August). None was checked against what else it removed. The films' surroundings became shopfronts and empty parks. He had overruled the same bans twice — an agent's uploads (2026-11-29), the page's tiles (phase727) — and both times I wrote an exception instead of asking whether the rule was right.
+**The rule now, for a community's film** (tests):
+- `isNoPicture` (`shots.ts`): a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car, a figure of a child. Food and the inside of a business are pictures like any other. `initialVerdict(…, { life: true })` from the filter for a community; `computeFinalShots` uses it too. A dog PARK, or someone walking a dog far off, is not a pet (two of his forty).
+- The plan no longer drops `showsPeople` photos.
+- The tagger's PEOPLE rule (`vision-tagger.ts`): unusable only when the picture is OF a person — one or two people posing and filling the frame, above all one child facing the camera up close. A band on its stage, a crowd at a game, children in a splash pad, a child from behind are the place in use. **The adult portrait staying out is my reading; his words were about the child.**
+- Dry run of the new prompt on this community's photos, nothing written: the 11 of his forty the tagger had refused all read usable; 5 lone children, 2 dancers posed, a speaker at a lectern and an advert stay out; 9 group scenes he had not picked also read usable (two of them two or three people fairly close — the edge).
+**Not changed**: a city's film, the page's tiles and the Photos wall still call `isEditorialReject` and `showsPeople` as before — he has not seen those without the bans. Photos the old rules rejected stay rejected (`filter` judges only `pending`): apart from his forty nothing was re-judged, here or anywhere.
+**His forty**: `poi_photos` — `approved`, `reviewed_by` him, the reason cleared: what his own click in the admin writes. 12 tagged again (the 11, and the aerial with the pin); the community's 11 other FMLS aerials tagged again for their pins.
+**Then the plan ignored them** — board v4 held 4 of the forty. Two causes, both in the plan:
+- *Incumbents.* A place in the last cut keeps its seat, so a re-run does not re-shuffle what has been reviewed and rendered. v1 was planned while PlayTown, Ippolito's and Everett's Music Barn had every photo rejected, so far parks took their seats — and held them when the photos came back. Now a community with no film cut (`tour_assemblies` ready) has no incumbents (`plan.ts`; not unit-tested — it is a read).
+- *The trim.* `trimSurroundingShots` takes a place's later shot first, and at H Mart the later shot was the produce hall he had approved; the storefront stayed. It now takes what nobody approved by hand first (test).
+I had first written his picks into `community_poi_photos` to seat their places ahead of others, and took it out before it ran: his 2026-12-04 rule is that an approval says a photo may be shown, never which place a film is cut from (phase661).
+**Board v5** on /review, 15 shots, 13 of them his: the community's courts ×2 and the aerial (pin painted out); North Gwinnett High's marching band; PlayTown ×2; Settles Bridge Park ×2; the library's children's room ×2; Everett's Music Barn ×2; H Mart's produce hall; StillFire; Ippolito's. Not passed by me.
+**For him to weigh on the board**: (1) Suwanee Creek Greenway and Town Center on Main are gone — the twelve surrounding shots went to approved photos first, so a dog park 5.4 km off stayed and a trail 1.4 km off did not. (2) PlayTown's two photos show wooden towers and a donor fence; two sibling photos were rejected in November as "the 2004 PlayTown, rebuilt in 2024" — these may be the old one too. (3) Gas South Arena's two signs read "Infinite Energy Arena" (not in this cut). (4) 20 of the forty are of places the film is not cut from (the page's second tier: White Street Park, Big Splash, Gas South Arena, Medieval Times …); they are approved and wait. (5) The plan un-approves an approved photo it did not pick, so his approval holds for one plan — as before; noted, not changed.
+**Risk said to him**: a recognisable child in a group scene, in a marketing film, can still bring a parent asking for it to come down.
+**Cost**: Claude ledger $253.64 of $330.
+**Checks**: `vitest lib/poi lib/communities lib/cities lib/review` 1015 passed; tsc 0; touched files lint clean.
+**Next steps**: his review of v5; on his word the same rule for cities, tiles and the wall; whether other communities' old rejections are judged again (a backfill — one first).
+
 ## 2026-12-19 04:58 UTC — phase1065.1: the Need photos boards planned again without chains — 16 of 18, 8 back in To review
 
 **Objective**: the second half of the owner's word in phase1065 — 「可以从need photos里的tour开始整改」.
