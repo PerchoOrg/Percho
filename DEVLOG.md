@@ -39,6 +39,12 @@ rotation, not on the way in.
 **Left**: 30331 holds 9 more communities with no city — each will stop the same way at explore. Either a South Fulton row in `cities` (limits from the Census) or the step falling back to the postal city; neither done.
 **Next steps**: his review of River's Station v3.
 
+## 2026-12-19 21:41 UTC — phase1067.3: the frame credit faint — the owner's B
+
+**Owner**, off `/demos/photo-credit-v4` (his own two screenshots, the old burned text patched out from the clean frame, the credit drawn where `FrameCredit` puts it): 「字再浅一点 不要影响视频体验」. `/demos/photo-credit-v5` showed A (55% white, shadow halved) and B (40%, fainter shadow); he picked 「b」.
+**Change**: `FrameCredit` — `rgba(255,255,255,0.4)`, shadow `rgba(0,0,0,0.25)` radius 1. Position and size as before (9 pt; the card: under the progress bar, right end on the bar's; full screen: under the jump strip, 14 pt in). On main `ece89eb5e`, the reference worktree pulled; Metro serves it.
+**Not done**: the OTA. Against the last runtime-36 OTA (`ota/65455a02`, a narrow publish) main's `apps/mobile` also differs in phase1038 / 1047 / 1054 / 1063.8 files (usage timing, the send screen, picks) — which of those reached the store app by other OTAs I have not traced. A narrow OTA (the last released tree plus the credit's ten files, the phase517 recipe) is the safe form; his word first.
+
 ## 2026-12-19 21:35 UTC — phase1063.27: the buyer's pages English only
 
 **Owner**, reviewing the four drafts: 「不要中文 全英文就好」 — his 2026-12-18 「中英可以互换」 withdrawn; CLAUDE.md §1 stands for these pages too.
