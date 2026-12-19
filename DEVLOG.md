@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 19:23 UTC — phase1067.1: the credit was cut off by the card — moved under the progress bar, inside the crop
+
+**Owner**: 「视频里看不见这个tag」. The Stream file had it (frame at 19 s). The card plays the film `cover`: Mayfair's cut is 1080×1576, wider than the card (~0.55), so ~9.6% of each side is off screen and a credit 1.2% from the edge was gone; it was also ~15 pt tall on the card, not ~9. And the first four shots are the community's own photos, uncredited, so nothing shows before 0:15.
+**Where it can sit**: the progress bar is 12 pt above the card's bottom, 24 pt in from each side; the two round buttons stand 31 pt up at the right, 8 pt in. Free at the lower right: the strip under the bar. Now 22 px (≈9 pt), its right end at 90.5% of the width less 20 px, 2 px off the bottom. A wider screen or the web player shows it further from the corner.
+**Swapped again**: Mayfair's assembly `3211cf2c…` → stream `7bf8cc02…` (was `fc3b87d7…`, first `b51b2e4e…`). The plain endpoint URL is cached at the CDN for a short while; a fresh request served the new uid.
+
 ## 2026-12-19 19:11 UTC — phase1068.1: the ten go on show without community footage, marked; their boards on one page
 
 **Owner**: 「给我看这10个故事版 没有社区内容也上线 但是内部我们要标记track」.
