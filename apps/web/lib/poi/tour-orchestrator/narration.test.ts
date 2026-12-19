@@ -8,6 +8,7 @@ import {
   MIN_SECTION_SECONDS,
   buildNarrationPrompt,
   buildSections,
+  chainSection,
   mergeShortSections,
   parseNarration,
 } from './narration';
@@ -310,6 +311,93 @@ describe('buildNarrationPrompt — schools with no picture (phase837)', () => {
   });
 });
 
+describe('chainSection (phase1065.2)', () => {
+  it('is the longest line over shops that has room for a sentence', () => {
+    const sections = buildSections([
+      clip('amenities', 'Pool', 14),
+      clip('outdoor', 'Henderson Park', 12),
+      clip('shopping', 'Plaza Fiesta', 7),
+      clip('dining', 'Verde Taqueria', 9),
+    ]);
+    expect(chainSection(sections)?.places).toEqual(['Verde Taqueria']);
+  });
+
+  it('is the longest line over the surroundings when the shops have no room', () => {
+    // West Highlands' close: four seconds over a market and a gym.
+    const sections = buildSections([
+      clip('amenities', 'Lake', 14),
+      clip('outdoor', 'Westside Park', 12),
+      clip('schools', 'Boyd Elementary School', 20),
+      clip('shopping', 'Ponce City Market', 4),
+    ]);
+    expect(chainSection(sections)?.places).toEqual(['Westside Park']);
+  });
+
+  it('is never the schools or the community itself', () => {
+    const sections = buildSections([
+      clip('amenities', 'Entrance', 20),
+      clip('schools', 'Lakeside High School', 20),
+    ]);
+    expect(chainSection(sections)).toBeUndefined();
+  });
+});
+
+describe('parseNarration — the chains are said once (phase1065.2)', () => {
+  const sections = buildSections([
+    clip('outdoor', 'Henderson Park', 12),
+    clip('dining', 'Verde Taqueria', 12),
+  ]);
+  const raw = (a: string, b: string) =>
+    JSON.stringify({
+      lines: [
+        { index: 0, text: a },
+        { index: 1, text: b },
+      ],
+    });
+  const chains = { names: ['Publix', 'The Home Depot'], line: 1 };
+
+  it('is quiet when one line names them', () => {
+    const { warnings } = parseNarration(
+      raw(
+        'Henderson Park keeps a deck over the lake.',
+        'Verde Taqueria is dinner, with Publix and Home Depot close.',
+      ),
+      sections,
+      chains,
+    );
+    expect(warnings.filter((w) => w.startsWith('chains'))).toEqual([]);
+  });
+
+  it('says so when no line does, or two do', () => {
+    const none = parseNarration(
+      raw('Henderson Park keeps a deck over the lake.', 'Verde Taqueria is dinner.'),
+      sections,
+      chains,
+    );
+    expect(none.warnings).toContain('chains: named in 0 lines, asked for one');
+    const two = parseNarration(
+      raw('Henderson Park is past the Publix.', 'Verde Taqueria sits by The Home Depot.'),
+      sections,
+      chains,
+    );
+    expect(two.warnings).toContain('chains: named in 2 lines, asked for one');
+  });
+
+  it('says so when another line names them than the one chosen', () => {
+    const { warnings } = parseNarration(
+      raw('Henderson Park is a short way past Publix.', 'Verde Taqueria is dinner.'),
+      sections,
+      chains,
+    );
+    expect(warnings).toContain('chains: named in line 0, asked for line 1');
+  });
+
+  it('is not asked of a film with no chains to say', () => {
+    const { warnings } = parseNarration(raw('Henderson Park.', 'Verde Taqueria.'), sections);
+    expect(warnings.filter((w) => w.startsWith('chains'))).toEqual([]);
+  });
+});
+
 describe('buildNarrationPrompt — chains said, not shown (phase1065)', () => {
   const base = {
     communityName: 'Bedford Estates',
@@ -327,6 +415,21 @@ describe('buildNarrationPrompt — chains said, not shown (phase1065)', () => {
     });
     expect(prompt).toContain('CHAINS NEARBY, NOT IN THE FILM: Publix (1.9 mi); Starbucks (0.8 mi)');
     expect(prompt).toContain('never a line of their own');
+    // Only the community's own act is on screen: no line to name.
+    expect(prompt).toContain('Say them ONCE, in the last line');
+  });
+  it('names the line that carries them', () => {
+    const prompt = buildNarrationPrompt({
+      ...base,
+      sections: buildSections([
+        clip('amenities', 'Entrance', 12),
+        clip('outdoor', 'Welcome All Park', 8),
+        clip('dining', 'Sandtown Pub', 9),
+      ]),
+      unseenChains: [{ name: 'Publix', miles: 1.9 }],
+    });
+    expect(prompt).toContain('Say them ONCE, in line 2:');
+    expect(prompt).toMatch(/2\. .*dining: Sandtown Pub — THE CHAINS NEARBY ARE SAID IN THIS LINE/);
   });
   it('says nothing about chains when none is near', () => {
     expect(buildNarrationPrompt(base)).not.toContain('CHAINS NEARBY');

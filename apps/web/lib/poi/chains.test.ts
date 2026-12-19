@@ -49,22 +49,25 @@ describe('chainBrand', () => {
 
 describe('chainsToSay', () => {
   const MILE = 1609;
+  // Avignon's chains on 2026-12-18, with a deli that is only there.
   const places = [
     { name: 'Kohl’s', distance_m: 0.6 * MILE },
     { name: 'T.J. Maxx & HomeGoods', distance_m: 0.4 * MILE },
     { name: 'Publix Super Market at Cruse Marketplace', distance_m: 1.9 * MILE },
     { name: 'Publix Super Market at Cumming 400 Shopping Center', distance_m: 0.9 * MILE },
+    { name: 'ALDI', distance_m: 2.1 * MILE },
     { name: 'The Home Depot', distance_m: 0.8 * MILE },
+    { name: 'Planet Fitness', distance_m: 1.3 * MILE },
     { name: 'Marie’s Italian Deli, Bakery & Market', distance_m: 0.7 * MILE },
     { name: 'Costco Wholesale', distance_m: 6 * MILE },
     { name: 'Starbucks', distance_m: null },
   ];
 
-  it('says the nearest grocer first, then the nearest of the other chains', () => {
+  it('says the grocer first, then one chain of each other kind of errand, nearest first', () => {
     expect(chainsToSay(places, 4 * MILE).map((c) => c.name)).toEqual([
       'Publix',
       'T.J. Maxx',
-      "Kohl's",
+      'The Home Depot',
     ]);
   });
 
@@ -73,9 +76,27 @@ describe('chainsToSay', () => {
     expect(publix?.miles).toBeCloseTo(0.9, 5);
   });
 
-  it('leaves out a chain beyond the reach, one with no distance, and every local place', () => {
+  it('says one of a kind: not a second supermarket, not a second clothes shop', () => {
     const said = chainsToSay(places, 4 * MILE, 10).map((c) => c.name);
-    expect(said).toEqual(['Publix', 'T.J. Maxx', "Kohl's", 'The Home Depot']);
+    expect(said).toEqual(['Publix', 'T.J. Maxx', 'The Home Depot', 'Planet Fitness']);
+  });
+
+  it('does not say a restaurant, a cinema, a department store, the post office or a parcel shop', () => {
+    // West Highlands' line read "Publix, Ace, and USPS"; Bedford Estates' named Golden Krust.
+    const said = chainsToSay(
+      [
+        { name: 'United States Postal Service', distance_m: 0.3 * MILE },
+        { name: 'The UPS Store', distance_m: 0.4 * MILE },
+        { name: 'Golden Krust Caribbean Restaurant', distance_m: 0.5 * MILE },
+        { name: 'Chick-fil-A', distance_m: 0.6 * MILE },
+        { name: 'AMC Camp Creek 14', distance_m: 0.7 * MILE },
+        { name: 'Dillard’s', distance_m: 0.8 * MILE },
+        { name: 'Bates Ace Hardware', distance_m: 2.1 * MILE },
+        { name: 'Publix Super Market at Moores Mill Center', distance_m: 2.4 * MILE },
+      ],
+      4 * MILE,
+    ).map((c) => c.name);
+    expect(said).toEqual(['Publix', 'Ace Hardware']);
   });
 
   it('is empty when no chain is near', () => {

@@ -34,6 +34,7 @@ import {
   renderFacts,
 } from './insights';
 import { NARRATION_WORDS_PER_SECOND } from './pace';
+import { SHOP_KINDS } from './scheduler';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
@@ -283,6 +284,38 @@ export interface NarrationContext {
   sections: NarrationSection[];
 }
 
+/** Words a line needs before a clause about the chains fits inside it. */
+const CHAIN_CLAUSE_ROOM = 14;
+
+/**
+ * The line that says the chains (phase1065.2). PURE.
+ *
+ * Left to the writer, the clause landed wherever the shops were, however short
+ * the section: West Highlands' four-second close came back "Ponce City Market,
+ * Grove Park Recreation Center, Publix, Ace, and USPS." So the line is chosen
+ * here: the longest line over shops that has room for a sentence, else the
+ * longest line over the surroundings. Never the community's own act, and never
+ * the schools — their line has its own rules and its own list to carry.
+ */
+export function chainSection(sections: readonly NarrationSection[]): NarrationSection | undefined {
+  const kinds = (s: NarrationSection) => s.bucket.split(' + ');
+  const around = sections.filter(
+    (s) => !kinds(s).includes('schools') && kinds(s).some((k) => k !== 'amenities'),
+  );
+  const longest = (list: readonly NarrationSection[]) =>
+    list.reduce<NarrationSection | undefined>(
+      (best, s) => (!best || s.wordBudget > best.wordBudget ? s : best),
+      undefined,
+    );
+  return (
+    longest(
+      around.filter(
+        (s) => s.wordBudget >= CHAIN_CLAUSE_ROOM && kinds(s).some((k) => SHOP_KINDS.has(k)),
+      ),
+    ) ?? longest(around)
+  );
+}
+
 /**
  * The prompt. Structure is fixed; VOICE is not.
  *
@@ -294,6 +327,7 @@ export interface NarrationContext {
 export function buildNarrationPrompt(ctx: NarrationContext): string {
   const where = [ctx.city, ctx.state].filter(Boolean).join(', ');
   const facts = ctx.facts ?? {};
+  const chainLine = ctx.unseenChains?.length ? chainSection(ctx.sections) : undefined;
   const timeline = ctx.sections
     .map((s) => {
       const secs = s.endS - s.startS;
@@ -302,7 +336,7 @@ export function buildNarrationPrompt(ctx: NarrationContext): string {
         secs >= MULTI_SENTENCE_SECONDS
           ? ` — needs ${secs >= 20 ? 'three sentences' : 'two sentences'}`
           : '';
-      const head = `  ${s.index}. ${s.startS.toFixed(1)}–${s.endS.toFixed(1)}s (${secs.toFixed(1)}s, ${min}-${s.wordBudget} words${ask}) — ${s.bucket}: ${s.places.join(', ') || '(unnamed)'}`;
+      const head = `  ${s.index}. ${s.startS.toFixed(1)}–${s.endS.toFixed(1)}s (${secs.toFixed(1)}s, ${min}-${s.wordBudget} words${ask}) — ${s.bucket}: ${s.places.join(', ') || '(unnamed)'}${s === chainLine ? ' — THE CHAINS NEARBY ARE SAID IN THIS LINE' : ''}`;
       // The facts, indented under the section. This is the whole difference
       // between a line that captions the picture and one that tells you
       // something: before this, the model had nothing but the name.
@@ -318,7 +352,7 @@ export function buildNarrationPrompt(ctx: NarrationContext): string {
 
   return `Write the spoken narration for a ${ctx.sections.at(-1)?.endS.toFixed(0)}-second video tour of ${ctx.communityName}${where ? `, ${where}` : ''}.
 
-${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.unseenChains?.length ? `CHAINS NEARBY, NOT IN THE FILM: ${ctx.unseenChains.map((c) => `${c.name} (${c.miles.toFixed(1)} mi)`).join('; ')}. The film shows only what is particular to this place, so no shot shows these. Say them ONCE, in passing: a clause inside one line — the line over the shops or restaurants if there is one, otherwise the last line about the surroundings — that the everyday errands are close by. Brand names only, no distance for each, never a line of their own, never a second mention. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
+${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.unseenChains?.length ? `CHAINS NEARBY, NOT IN THE FILM: ${ctx.unseenChains.map((c) => `${c.name} (${c.miles.toFixed(1)} mi)`).join('; ')}. The film shows only what is particular to this place, so no shot shows these. Say them ONCE, in ${chainLine ? `line ${chainLine.index}` : 'the last line'}: a short clause of a full sentence, after what that line says of the places on screen, telling the buyer the everyday errands are close and naming these chains — in your own words, not a stock phrase. Their names as written here, no distance for each. Never a bare list of names, never strung onto the names of the places on screen, never a line of their own, and in no other line. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
 The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 
@@ -452,6 +486,8 @@ export interface NarrationSegment {
 export function parseNarration(
   raw: string,
   sections: NarrationSection[],
+  /** The chains the script was asked to say once, and in which line (`chainSection`). */
+  chains: { names: readonly string[]; line?: number } = { names: [] },
 ): { segments: NarrationSegment[]; warnings: string[] } {
   const warnings: string[] = [];
   const start = raw.indexOf('{');
@@ -555,6 +591,23 @@ export function parseNarration(
     warnings.push(
       `distance-heavy: ${heavy} of ${segments.length} lines mention how far something is`,
     );
+  }
+
+  // The chains are asked for once, in a line chosen for them (phase1065.2) —
+  // counted for the same reason.
+  if (chains.names.length > 0) {
+    const brands = chains.names.map((c) => c.toLowerCase().replace(/^the /, ''));
+    const said = segments
+      .filter((seg) => {
+        const text = seg.text.toLowerCase().replace(/’/g, "'");
+        return brands.some((b) => text.includes(b));
+      })
+      .map((seg) => seg.index);
+    if (said.length !== 1) {
+      warnings.push(`chains: named in ${said.length} lines, asked for one`);
+    } else if (chains.line !== undefined && said[0] !== chains.line) {
+      warnings.push(`chains: named in line ${said[0]}, asked for line ${chains.line}`);
+    }
   }
   return { segments, warnings };
 }
@@ -703,6 +756,10 @@ export async function runNarration(
 
   if (sections.length === 0) return { ...base, ok: true };
   const prompt = buildNarrationPrompt({ ...ctx, sections, angles });
+  const chains = {
+    names: (ctx.unseenChains ?? []).map((c) => c.name),
+    line: chainSection(sections)?.index,
+  };
   if (isClaudeModel(NARRATION_MODEL)) {
     let error = 'unknown';
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -715,7 +772,7 @@ export async function runNarration(
         error = asked.error;
         continue;
       }
-      const { segments, warnings } = parseNarration(asked.text, sections);
+      const { segments, warnings } = parseNarration(asked.text, sections, chains);
       if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
       error = warnings[0] ?? 'no lines';
     }
@@ -754,7 +811,7 @@ export async function runNarration(
       .filter((p) => !p.thought)
       .map((p) => p.text ?? '')
       .join('');
-    const { segments, warnings } = parseNarration(raw, sections);
+    const { segments, warnings } = parseNarration(raw, sections, chains);
     if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
     lastError = warnings[0] ?? 'no lines';
   }

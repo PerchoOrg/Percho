@@ -28,14 +28,24 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-19 06:25 UTC — phase1063.21: Old Town Suwanee on show; its new house in; a page of it for B1's buyer, Vivian's draft
+## 2026-12-19 07:35 UTC — phase1065.2: the chain rule finished — which chains are said, and in which line; the batch waits for the photo rules
 
-**Owner**: 「修改后的版本已经批准了 上线后 给Vivian创建一个community pick可以分享给这个buyer 你来draft措辞」.
-**The film**: he passed board v7 (v6 less Everett's second shot, sent back with nothing to fill it: 26 shots, 87 s on screen — a send-back keeps the board and does not re-fit the length). The Mac rendered it and put it on show at 06:11 (assembly `11550cc8`). `explore`: 29 links, Safety rows; `community:values` failed (Gwinnett parcel service 403), so the card's first figure is Suwanee's value ($589K), the named one the one asking price ($850K).
-**The house**: `fmls:refresh --community old-town-suwanee --apply` from the reference worktree — #7868894 brought in (80 photos as the feed's URLs); the same pass did the 6-hourly job's work (1,493 updated, 7 withdrawn).
-**The page**: `buyer:brief b1.json --page --agent vivzh123 --client "Nikhila" --communities old-town-suwanee --apply` → `/p/spyfy8pkca`, a DRAFT of Vivian's: B1's brief, one community, one home that fits. Title, letter and the community's line written by me in her voice (plain, short, no em dash; no price, school or "still listed" in the letter — the home card carries those live), set on the row; the letter is hers to change. Checked: the preview renders the letter, the brief line ($650K–$850K · 4+ bedrooms · North Gwinnett High) and the film's card; the homes list was not opened. B1's first page `/p/26mj9ewsxd` (shared 2026-12-18) is untouched.
-**Then** (owner 「上线」, 06:3x): `draft` set false on the row — what sharing from her app does — so the page is active and the notifier treats it as sent. Wording unchanged.
-**Next steps**: Vivian sends https://www.percho.co/p/spyfy8pkca to the buyer; watch `/admin/picks`.
+**Owner**, on phase1065.1's report: 「先把这个规则写好 另一个thread还在改照片的规则 结束后一起批量改进」. So the rule is finished here and nothing is planned again: the 112 boards on show with a chain shot, and a second pass over the 16 already planned, wait for the photo rules (phase1066.x) and are done in one batch with them.
+**What was not yet right** (phase1065.1's own list): the clause came out as a list where the section was short ("Ponce City Market, Grove Park Recreation Center, Publix, Ace, and USPS."), and what was said was simply the nearest chains after the grocer — the post office, a parcel shop, Golden Krust, a second and third supermarket.
+**Actions**:
+- `lib/poi/chains.ts` `chainsToSay`: one chain of each KIND of errand (`ERRANDS`: the weekly shop, hardware, pharmacy, coffee, gym, everyday store), the grocer first and the other kinds nearest first, three in all. A chain of no kind there — a restaurant, a cinema, a department store, the post office, a parcel shop — is neither shown nor said. A chain added to `CHAIN_NAMES` later is unsaid until it is given a kind.
+- `tour-orchestrator/narration.ts` `chainSection`: the line that carries the clause is chosen in code, not by the writer — the longest line over shops with room for a sentence (14 words), else the longest line over the surroundings; never the community's own act, never the schools' line. The prompt names that line and marks it in the timeline itself ("— THE CHAINS NEARBY ARE SAID IN THIS LINE"); with the line named only in the preamble, two of six scripts still put the clause in the community's or the schools' line.
+- `parseNarration` counts it, like the distance rule: a warning when the chains are named in no line, in more than one, or in another line than the one chosen. A warning, never a rejection.
+- `SHOP_KINDS` exported from `scheduler.ts` for `chainSection`.
+- Tests: `chains.test.ts` (one of a kind; what is never said), `narration.test.ts` (`chainSection`, the prompt's marker, the three warnings).
+**Checked without touching a board**: a scratch script wrote the narration each of the 16 planned films would get now (the plan's own shots and facts; nothing saved). 13 came back before a model call hung: all 13 say the chains once, in the chosen line, as a sentence or a clause of one, no warning — "Henderson Park trails overlook the lake; quick trips reach Publix, Planet Fitness, and Ace Hardware."; "Verde Taqueria patios and E-Gyu lights anchor dining, while Publix and Orangetheory handle quick daily errands."; West Highlands' close no longer carries them (they moved to the line over its three parks).
+**Decisions**:
+- The 16 boards planned in phase1065.1 keep the lines written under the first wording until the batch. Eight of them are in To review: one passed before the batch renders with its first wording.
+- Still mine and not yet contradicted: no chain shot at all; H Mart and regional names are not chains; a shopping centre is not one by its name.
+- Not changed: Towne Village's thin plan (its resolved places are used up) — the plan's scope is the places `resolve` picked, and widening that is not this rule.
+**Also**: phase1063.21's entry stood above a later one and `devlog-order.test.ts` was red on main; moved back into time order.
+**Checks**: typecheck 0; web 2468 / mobile 1434 tests; unreachable ok; the touched files lint clean (`pnpm lint` still red on main in other files).
+**Next steps**: when the photo rules settle — one batch: the 112 on-show boards and the 16, planned again under both sets of rules, on the owner's word.
 
 ## 2026-12-19 07:05 UTC — phase1066.2–.3: the owner's marks on Mayfair on Main; its photos back; board v5 made the new way
 
@@ -49,6 +59,15 @@ rotation, not on the way in.
 **Checks**: web tests 2459 passed, tsc 0, unreachable ok, touched files lint clean.
 **Cost**: ~450 more flash-lite vision calls; three plans' narration and curation.
 **Next steps**: his word on board v5 → the other eight boards under review, each `--out` first and then applied (he has seen one; ask before the batch) → one city's people filters and a board → the remaining communities' rejections.
+
+## 2026-12-19 06:25 UTC — phase1063.21: Old Town Suwanee on show; its new house in; a page of it for B1's buyer, Vivian's draft
+
+**Owner**: 「修改后的版本已经批准了 上线后 给Vivian创建一个community pick可以分享给这个buyer 你来draft措辞」.
+**The film**: he passed board v7 (v6 less Everett's second shot, sent back with nothing to fill it: 26 shots, 87 s on screen — a send-back keeps the board and does not re-fit the length). The Mac rendered it and put it on show at 06:11 (assembly `11550cc8`). `explore`: 29 links, Safety rows; `community:values` failed (Gwinnett parcel service 403), so the card's first figure is Suwanee's value ($589K), the named one the one asking price ($850K).
+**The house**: `fmls:refresh --community old-town-suwanee --apply` from the reference worktree — #7868894 brought in (80 photos as the feed's URLs); the same pass did the 6-hourly job's work (1,493 updated, 7 withdrawn).
+**The page**: `buyer:brief b1.json --page --agent vivzh123 --client "Nikhila" --communities old-town-suwanee --apply` → `/p/spyfy8pkca`, a DRAFT of Vivian's: B1's brief, one community, one home that fits. Title, letter and the community's line written by me in her voice (plain, short, no em dash; no price, school or "still listed" in the letter — the home card carries those live), set on the row; the letter is hers to change. Checked: the preview renders the letter, the brief line ($650K–$850K · 4+ bedrooms · North Gwinnett High) and the film's card; the homes list was not opened. B1's first page `/p/26mj9ewsxd` (shared 2026-12-18) is untouched.
+**Then** (owner 「上线」, 06:3x): `draft` set false on the row — what sharing from her app does — so the page is active and the notifier treats it as sent. Wording unchanged.
+**Next steps**: Vivian sends https://www.percho.co/p/spyfy8pkca to the buyer; watch `/admin/picks`.
 
 ## 2026-12-19 06:20 UTC — phase1066.1: the tagger judges the picture, not its kind — from the owner's 60 of 202; a film grows with strong pictures; Mayfair on Main looked at again
 

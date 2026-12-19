@@ -632,7 +632,7 @@ function orderSurroundingsAct(
  * `tour-steps/photos.ts`, repeated here so the scheduler stays free of the
  * steps' imports.
  */
-const SHOP_KINDS = new Set([
+export const SHOP_KINDS = new Set([
   'shopping',
   'dining',
   'daily_errands',

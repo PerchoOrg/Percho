@@ -8,9 +8,20 @@
 export const CHAIN_NAMES =
   /^(chick-fil-a|mcdonald'?s|starbucks|dunkin'?|chipotle|panera|subway|wendy'?s|taco bell|burger king|zaxby'?s|waffle house|cracker barrel|olive garden|cheesecake factory|cooper'?s hawk|main event|dave & buster'?s|publix|kroger|aldi|lidl|costco|sam'?s club|walmart|target|whole foods|trader joe'?s|sprouts|(the )?home depot|lowe'?s|macy'?s|dillard'?s|nordstrom|marshalls|tj maxx|t\.j\. maxx|ross|kohl'?s|dollar tree|dollar general|best buy|planet fitness|la fitness|life time|lifetime|orangetheory|amc\b|regal\b|cvs|walgreens|ingles|(the )?fresh market|food lion|home ?goods|barnes & noble|bass pro|belk\b|tractor supply|academy sports|petsmart|petco\b|hobby lobby|five below|(the )?ups store|fedex|united states postal service|snap fitness|crunch fitness|anytime fitness|workout anytime|burn boot camp|stretchlab|movie tavern|ncg cinemas?|dd'?s discounts|five guys|dairy queen|cava\b|mellow mushroom|golden krust|huey magoo'?s|playa bowls|eggs up grill|firebirds|pappadeaux|fogo de ch[aã]o|bb\.q chicken|popeyes|kfc\b|arby'?s|sonic drive-in|culver'?s|jersey mike'?s|jimmy john'?s|firehouse subs|wingstop|domino'?s|pizza hut|papa john'?s|little caesars|panda express|ihop\b|applebee'?s|chili'?s\b|longhorn steakhouse|outback steakhouse|texas roadhouse|red lobster|krispy kreme|shake shack|whataburger|cook out\b|raising cane'?s|moe'?s southwest|tropical smoothie|smoothie king|crumbl)|\bace hardware\b/i;
 
-/** The chains where the weekly shop is done — the first a film says. */
-const GROCERS =
-  /^(publix|kroger|aldi|lidl|costco|samsclub|walmart|target|wholefoods|traderjoes|sprouts|ingles|freshmarket|foodlion)$/;
+/**
+ * The chains worth saying, by the errand each is for, the weekly shop first.
+ * A chain of no kind here — a restaurant, a cinema, a department store, the
+ * post office, a parcel shop — is not shown and not said either: "Publix, Ace, and USPS" told a
+ * buyer nothing (phase1065.2).
+ */
+const ERRANDS: ReadonlyArray<RegExp> = [
+  /^(publix|kroger|aldi|lidl|costco|samsclub|walmart|target|wholefoods|traderjoes|sprouts|ingles|freshmarket|foodlion)$/,
+  /^(homedepot|lowes|acehardware|tractorsupply)$/,
+  /^(cvs|walgreens)$/,
+  /^(starbucks|dunkin)$/,
+  /^(planetfitness|lafitness|lifetime|orangetheory|crunchfitness|anytimefitness|snapfitness|workoutanytime|burnbootcamp)$/,
+  /^(kohls|tjmaxx|marshalls|ross|homegoods|bestbuy|dollartree|dollargeneral|fivebelow|petsmart|petco|hobbylobby|academysports|barnes&noble)$/,
+];
 
 /**
  * The chain's name as the place writes it — "Publix" for "Publix Super Market
@@ -38,27 +49,35 @@ export function chainOf(name: string): string | null {
 /**
  * The chains a film says instead of showing (phase1065). PURE.
  *
- * The nearest store of each chain within `withinM`, a grocer first — the
- * weekly shop is what a buyer asks about — then the nearest of the rest, `max`
- * in all. Each under its brand, not its branch.
+ * One chain of each kind of errand (`ERRANDS`) — its nearest store within
+ * `withinM` — the grocer first, since the weekly shop is what a buyer asks
+ * about, then the other kinds nearest first, `max` in all: "Publix, The Home
+ * Depot, Starbucks", not three supermarkets. Each under its brand, not its
+ * branch.
  */
 export function chainsToSay(
   places: ReadonlyArray<{ name: string; distance_m: number | null }>,
   withinM: number,
   max = 3,
 ): Array<{ name: string; miles: number }> {
-  const nearest = new Map<string, { name: string; distance_m: number }>();
+  const nearest = new Map<number, { name: string; distance_m: number }>();
   for (const p of places) {
     const chain = chainOf(p.name);
     const brand = chainBrand(p.name);
     if (!chain || !brand || p.distance_m == null || p.distance_m > withinM) continue;
-    const held = nearest.get(chain);
+    const kind = ERRANDS.findIndex((re) => re.test(chain));
+    if (kind < 0) continue;
+    const held = nearest.get(kind);
     if (!held || p.distance_m < held.distance_m) {
-      nearest.set(chain, { name: brand, distance_m: p.distance_m });
+      nearest.set(kind, { name: brand, distance_m: p.distance_m });
     }
   }
-  const byDistance = [...nearest.entries()].sort((a, b) => a[1].distance_m - b[1].distance_m);
-  const grocer = byDistance.find(([chain]) => GROCERS.test(chain));
-  const order = grocer ? [grocer, ...byDistance.filter((e) => e !== grocer)] : byDistance;
-  return order.slice(0, max).map(([, p]) => ({ name: p.name, miles: p.distance_m / 1609 }));
+  const grocer = nearest.get(0);
+  const rest = [...nearest.entries()]
+    .filter(([kind]) => kind !== 0)
+    .map(([, p]) => p)
+    .sort((a, b) => a.distance_m - b.distance_m);
+  return [...(grocer ? [grocer] : []), ...rest]
+    .slice(0, max)
+    .map((p) => ({ name: p.name, miles: p.distance_m / 1609 }));
 }
