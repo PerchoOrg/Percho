@@ -47,6 +47,15 @@ rotation, not on the way in.
 **Left**: 30331 holds 9 more communities with no city — each will stop the same way at explore. Either a South Fulton row in `cities` (limits from the Census) or the step falling back to the postal city; neither done.
 **Next steps**: his review of River's Station v3.
 
+## 2026-12-19 21:47 UTC — phase1067.4: OTA — every mainline app change, to 36, 34 and 33
+
+**Owner**: 「ota 全部的mainline changes」.
+**36 (store 1.2.0)** and **34 (TestFlight 1.2.0)**: main `0ec08d25e` whole — its fingerprint as build 36 reads `18e8bc6a…` and as 34 `5e73a027…`, so no recipe was needed beyond `buildNumber`. Groups `4c3b190f…` (36) and `a404156c…` (34), tagged `ota/4c3b190f…`, `ota/a404156c…`. The store app's JS now equals main's `apps/mobile`: the frame credit (phase1067.2–.3) and everything held back by the narrow OTAs since 1.2.0 — phase1038's app half, 1040, 1047, 1054, 1063.3–.8.
+**33 (1.1.4)**: native-different, so `ota/d4a6da42…` plus main's whole app diff, less `app.json`, `apps/mobile/package.json` and `lib/push/*` (no `expo-notifications` in 33). Main's `_layout.tsx`, `picks/[code].tsx` and `agent/picks/new.tsx` import `lib/push/device` — a do-nothing `lib/push/device.ts` with the same exports went in that tree; `packages/shared/package.json` took its `./money` export line. tsc clean on 33's own lockfile, mobile tests 1,429 passed, fingerprint `8aeb975e…`. Group `c50f0f6f…`, tagged `ota/c50f0f6f…` — the 1.1.4-era listing screens main deleted are gone from it too.
+**Checked before**: `update:list` showed nothing published after the last tags. Temp checkouts in /tmp removed.
+**Next bases**: 36 and 34 — main, while the fingerprints read as above; 33 — `ota/c50f0f6f-cba1-4f0d-8ad8-7dc48ffff43a`.
+**RELEASE.md**: 2026-12-19 bullets — photos judged as pictures, flexible length, the inside of a one-shot shop, the frame credit, ten tours re-made.
+
 ## 2026-12-19 21:41 UTC — phase1067.3: the frame credit faint — the owner's B
 
 **Owner**, off `/demos/photo-credit-v4` (his own two screenshots, the old burned text patched out from the clean frame, the credit drawn where `FrameCredit` puts it): 「字再浅一点 不要影响视频体验」. `/demos/photo-credit-v5` showed A (55% white, shadow halved) and B (40%, fainter shadow); he picked 「b」.

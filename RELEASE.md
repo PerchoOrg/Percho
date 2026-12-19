@@ -17,6 +17,13 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-19
+- Neighborhood tours show life: photos are now judged on whether they are a good picture of the place, not on what kind of picture they are — the inside of a cafe or library, a plate of food, a band on stage, people out enjoying a park now make the cut, while snapshots, shelves, posed portraits and close-ups of a child stay out. About 1,600 photos that had been turned away came back across the library, and about 1,600 weaker ones were retired
+- Tours can run longer when a neighborhood has more worth seeing nearby — up to about a minute and a half — and stay at about a minute otherwise
+- A shop or restaurant with a single moment in a tour shows its best picture from inside when it has one, rather than its front door
+- App: whenever a tour shows a photo that came from Google, the photographer's name appears in small, faint type at the lower right of the picture
+- Ten neighborhood tours were re-made with the new photos and are on the review queue
+
 ### 2026-12-18
 - Neighborhood tours: the part about what is around a neighborhood now shows the places that are particular to it — the local market, the brewery, the town square, the trail — instead of the front of a supermarket or coffee chain that looks the same everywhere. The chains nearby are still mentioned in the narration, in a few words. New and re-made tours follow this; tours already on show change as they are re-made
 - Community Picks, pages made for one buyer: the page can now be read in English or Chinese with one tap; it says how long the drive is to the place the buyer wants to stay near and shows that place on the map; it marks one-level homes and what each neighborhood's association charges, or that it has none; it can open with a city's own tour and draw the city's limits; and it can carry a short table answering what that buyer asked, such as how a neighborhood ranks in its city or how taxes compare with another metro
