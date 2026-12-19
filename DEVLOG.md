@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 14:45 UTC — phase1066.6: the nine boards on show; Georgetown of Atlanta's city; his one send-back
+
+**Owner**: 「都批准了」 — he passed the eight himself (14:06–14:09). All nine are on show: Mayfair on Main v5, Avignon v5, Briarmoor Manor v7, West Highlands v9, Woodstock Knoll v10, Woodbury Park v7, Parkview Estates v5, Georgetown of Atlanta v7, and Chosewood v8 after one send-back.
+**Georgetown of Atlanta stopped at `explore`** — `explore_incomplete: no city`; the row came from county GIS with `city` null (DeKalb, 30341). Told him; he said 「和离他近的社区保持一致」. The nearest community is Atlanta's (Hawthorne Cove, 320 m), three of the nearest five, and Briarmoor Manor, filmed beside it, is Atlanta; the nearest ten and twenty split evenly with Chamblee, and I said so. `communities.city = 'Atlanta'`, the board retried (`retryBoard`), rendered and on show at 14:22.
+**His send-back** — Chosewood v7, shot 17, "People close up": OxFit's kettlebell class, six people in a row facing the lens. On Mayfair he had kept a Pilates class seen from the side. Added to the labels (304) and the prompt now says a class is usable from the side or behind, not lined up facing the camera — **the tagger still calls this photo usable (0.95)**; 99 of his 112 kept, 47 of 192 let in, 80%. The prompt has stopped moving that number: the board is where such a shot is caught.
+**Still to do**: a chain shown inside a shopping centre; a neighbour's shopfront under a shop's name; snapshots where a place has nothing better; one city's people filters and a board; the remaining communities' rejections.
+
 ## 2026-12-19 14:41 UTC — phase1063.15: seventeen of the eighteen films on show; the pages for briefs 2–5 made as Vivian's drafts
 
 **Owner**: 「进度如何」.
@@ -40,6 +47,23 @@ rotation, not on the way in.
 **Script**: for a page the drives measured are its own communities' (38 requests for the two pages, not 90 a brief); a Chinese page's letter greets by the name as given.
 **B1**: its buyer came back a second day (2026-12-19): six visits over two days, still one answer, no shortlist sent.
 **Next steps**: the owner reads B3's tables; Vivian previews the four, writes her lines, names B5's buyer, shares from the app. Then the readout.
+
+## 2026-12-19 08:10 UTC — phase1066.4–.5: the eight boards under review made again the new way
+
+**Owner**: Mayfair on Main's board v5 passed by him (07:05, on show); on the other eight 「我看4个 你学习 然后你做另外4个」, then 「这4个」 for his four pages with no mark on any (`/demos/rejudged-west-highlands`, `-briarmoor-manor`, `-avignon-cumming`, `-georgetown-of-atlanta`). So nothing new to learn from them; all eight went through as the tagger had them.
+**Looked at again** (`rejudge-photos --out`, nothing written): West Highlands 60 back of 91, Briarmoor Manor 40 of 93, Avignon 58 of 102, Georgetown of Atlanta 43 of 86, Chosewood 53 of 87, Woodstock Knoll 42 of 77, Woodbury Park 18 of 48, Parkview Estates 22 of 42.
+**Applied**: 50 / 40 / 18 / 14 back to `pending` for my four, 37 / 34 / 56 / 13 for his. "Stayed" is mostly a photo a neighbour community had already returned — the places are shared (Georgetown 30, West Highlands 23) — not a second look that disagreed; the script's line does not tell the two apart.
+**Boards on /review, none passed by me**: Chosewood v7 (18 shots, 9 from re-judged photos), Woodstock Knoll v10 (18, 2), Woodbury Park v7 (15, 8), Parkview Estates v5 (15, 7), West Highlands v9 (18, 7), Briarmoor Manor v7 (15, 3), Avignon v5 (15, 8), Georgetown of Atlanta v7 (17, 3). All a minute: none has more than nine places with a strong picture.
+**He said 「前四个board没问题」 while the old boards (04:50) were still the ones on the queue** — told him so; nothing was passed on that word.
+**My read of the sheets** — good: Chosewood (clubhouse bar, the park in use, the aquarium tunnel, latte art, a kettlebell class), West Highlands (the High Museum's atrium, a library's reading room, a brewery hall, a coffee room). Weak, and named to him:
+- Snapshots still get through where a place has little else: a cup of matcha, a sideline with a camp chair, a dim spin room (Woodbury Park, Parkview Estates); a deli's display case (Avignon) — the kind he marked out on Mayfair.
+- Sandtown Middle's library with pupils at tables, faces readable (two boards).
+- A dog as the subject in a tunnel (Parkview Estates).
+- Chains still shown from older plans' approvals: Target at Camp Creek Marketplace, Publix at Cumming 400 — a `shopping` centre's photo is of a chain inside it, which `withoutChains` does not see (it reads the place's name).
+- Avignon plays a hospital's lobby as its second shot, straight after the entrance sign; it has one shot of its own.
+- Briarmoor Manor shows "Shibam Coffee"'s front under Raduni Indian Bangladeshi Cuisine's name.
+**Not done**: the city film's people filters; the remaining communities.
+**Next steps**: his passes and send-backs on the eight → what he sends back joins the labels → the chain-inside-a-centre and wrong-shop cases as rules → one city.
 
 ## 2026-12-19 07:35 UTC — phase1065.2: the chain rule finished — which chains are said, and in which line; the batch waits for the photo rules
 
@@ -59,30 +83,6 @@ rotation, not on the way in.
 **Also**: phase1063.21's entry stood above a later one and `devlog-order.test.ts` was red on main; moved back into time order.
 **Checks**: typecheck 0; web 2468 / mobile 1434 tests; unreachable ok; the touched files lint clean (`pnpm lint` still red on main in other files).
 **Next steps**: when the photo rules settle — one batch: the 112 on-show boards and the 16, planned again under both sets of rules, on the owner's word.
-
-## 2026-12-19 14:45 UTC — phase1066.6: the nine boards on show; Georgetown of Atlanta's city; his one send-back
-
-**Owner**: 「都批准了」 — he passed the eight himself (14:06–14:09). All nine are on show: Mayfair on Main v5, Avignon v5, Briarmoor Manor v7, West Highlands v9, Woodstock Knoll v10, Woodbury Park v7, Parkview Estates v5, Georgetown of Atlanta v7, and Chosewood v8 after one send-back.
-**Georgetown of Atlanta stopped at `explore`** — `explore_incomplete: no city`; the row came from county GIS with `city` null (DeKalb, 30341). Told him; he said 「和离他近的社区保持一致」. The nearest community is Atlanta's (Hawthorne Cove, 320 m), three of the nearest five, and Briarmoor Manor, filmed beside it, is Atlanta; the nearest ten and twenty split evenly with Chamblee, and I said so. `communities.city = 'Atlanta'`, the board retried (`retryBoard`), rendered and on show at 14:22.
-**His send-back** — Chosewood v7, shot 17, "People close up": OxFit's kettlebell class, six people in a row facing the lens. On Mayfair he had kept a Pilates class seen from the side. Added to the labels (304) and the prompt now says a class is usable from the side or behind, not lined up facing the camera — **the tagger still calls this photo usable (0.95)**; 99 of his 112 kept, 47 of 192 let in, 80%. The prompt has stopped moving that number: the board is where such a shot is caught.
-**Still to do**: a chain shown inside a shopping centre; a neighbour's shopfront under a shop's name; snapshots where a place has nothing better; one city's people filters and a board; the remaining communities' rejections.
-
-## 2026-12-19 08:10 UTC — phase1066.4–.5: the eight boards under review made again the new way
-
-**Owner**: Mayfair on Main's board v5 passed by him (07:05, on show); on the other eight 「我看4个 你学习 然后你做另外4个」, then 「这4个」 for his four pages with no mark on any (`/demos/rejudged-west-highlands`, `-briarmoor-manor`, `-avignon-cumming`, `-georgetown-of-atlanta`). So nothing new to learn from them; all eight went through as the tagger had them.
-**Looked at again** (`rejudge-photos --out`, nothing written): West Highlands 60 back of 91, Briarmoor Manor 40 of 93, Avignon 58 of 102, Georgetown of Atlanta 43 of 86, Chosewood 53 of 87, Woodstock Knoll 42 of 77, Woodbury Park 18 of 48, Parkview Estates 22 of 42.
-**Applied**: 50 / 40 / 18 / 14 back to `pending` for my four, 37 / 34 / 56 / 13 for his. "Stayed" is mostly a photo a neighbour community had already returned — the places are shared (Georgetown 30, West Highlands 23) — not a second look that disagreed; the script's line does not tell the two apart.
-**Boards on /review, none passed by me**: Chosewood v7 (18 shots, 9 from re-judged photos), Woodstock Knoll v10 (18, 2), Woodbury Park v7 (15, 8), Parkview Estates v5 (15, 7), West Highlands v9 (18, 7), Briarmoor Manor v7 (15, 3), Avignon v5 (15, 8), Georgetown of Atlanta v7 (17, 3). All a minute: none has more than nine places with a strong picture.
-**He said 「前四个board没问题」 while the old boards (04:50) were still the ones on the queue** — told him so; nothing was passed on that word.
-**My read of the sheets** — good: Chosewood (clubhouse bar, the park in use, the aquarium tunnel, latte art, a kettlebell class), West Highlands (the High Museum's atrium, a library's reading room, a brewery hall, a coffee room). Weak, and named to him:
-- Snapshots still get through where a place has little else: a cup of matcha, a sideline with a camp chair, a dim spin room (Woodbury Park, Parkview Estates); a deli's display case (Avignon) — the kind he marked out on Mayfair.
-- Sandtown Middle's library with pupils at tables, faces readable (two boards).
-- A dog as the subject in a tunnel (Parkview Estates).
-- Chains still shown from older plans' approvals: Target at Camp Creek Marketplace, Publix at Cumming 400 — a `shopping` centre's photo is of a chain inside it, which `withoutChains` does not see (it reads the place's name).
-- Avignon plays a hospital's lobby as its second shot, straight after the entrance sign; it has one shot of its own.
-- Briarmoor Manor shows "Shibam Coffee"'s front under Raduni Indian Bangladeshi Cuisine's name.
-**Not done**: the city film's people filters; the remaining communities.
-**Next steps**: his passes and send-backs on the eight → what he sends back joins the labels → the chain-inside-a-centre and wrong-shop cases as rules → one city.
 
 ## 2026-12-19 07:05 UTC — phase1066.2–.3: the owner's marks on Mayfair on Main; its photos back; board v5 made the new way
 

@@ -17,7 +17,6 @@
 import { CITY_FILM_CHAPTERS, type CityFilmChapter } from '@/lib/zod/city-profile';
 import { sectionOf } from './chapters';
 import { FILM_READY_PHOTOS, FILM_READY_SCHOOL_PHOTOS } from './highlights';
-import { describesPeople } from './photo-pool';
 
 /**
  * Owner 2026-12-09: first 「对于城市大概90-100秒」, then 「时长在2分钟以内就好」
@@ -56,6 +55,10 @@ export const REFERENCE_FILM = 'sugar-hill-ga';
  * since phase875 (owner: 「neon or carbon should do this」); Carbon by default,
  * Neon beside it on Johns Creek for the owner to choose.
  */
+/** A shot asked for that is a picture OF people: a portrait, a pose, a team photo. */
+const PICTURE_OF_PEOPLE =
+  /\b(portraits?|selfies?|headshots?|posing|posed|poses|team photo|group photo|close-?ups? of (a |the )?(man|woman|child|person|people|family|students?))\b/i;
+
 export const STORY_MODEL = 'gemini-4-carbon';
 
 export interface StoryFact {
@@ -642,9 +645,11 @@ export function storyProblems(
   // The pictures asked for: places, not people, and never one house.
   for (const [i, b] of story.beats.entries()) {
     for (const shot of b.shots) {
-      if (describesPeople(shot)) {
+      // The place in use may be asked for — a market under way, rowers on the
+      // river (phase1066); a picture OF people may not.
+      if (PICTURE_OF_PEOPLE.test(shot)) {
         problems.push(
-          `beat ${i + 1} asks for "${shot}" — people are never the picture; ask for the place itself`,
+          `beat ${i + 1} asks for "${shot}" — a picture of people is not a picture of the place; ask for the place, in use if you like`,
         );
       } else if (
         b.chapter === 'commute' &&

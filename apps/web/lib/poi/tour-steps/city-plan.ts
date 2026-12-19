@@ -24,6 +24,7 @@ import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-v
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { parseCityProfile } from '@/lib/zod/city-profile';
+import { judgedAsPicture } from '../picture-rule';
 import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
@@ -193,7 +194,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
 
   // Direct it: engine and move per shot, by the code that directs a community
   // tour, and a Seedance prompt for the shots the script spends one on.
-  const { annotations, metas } = await readShots(sb, film.shots);
+  const { annotations, metas, judged } = await readShots(sb, film.shots);
 
   // A shot whose photo the Curator now sees people in leaves a script the
   // pipeline wrote (phase1022.3); the film is stored without it, so the
@@ -205,7 +206,9 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
           const a = annotations.get(s.photo_id);
           const d = metas.get(s.photo_id)?.description ?? '';
           return (
-            (showsPeople(a, { description: d }) || describesPeople(d)) && !streetWithPassersBy(d, a)
+            !judged.has(s.photo_id) &&
+            (showsPeople(a, { description: d }) || describesPeople(d)) &&
+            !streetWithPassersBy(d, a)
           );
         })
         .map((s) => s.photo_id),
@@ -309,10 +312,16 @@ const CURATOR_BATCH = 16;
 async function readShots(
   sb: TourDb,
   shots: readonly FilmShot[],
-): Promise<{ annotations: Map<string, PhotoAnnotation>; metas: Map<string, PhotoMeta> }> {
+): Promise<{
+  annotations: Map<string, PhotoAnnotation>;
+  metas: Map<string, PhotoMeta>;
+  /** Photos the tagger judged as pictures, people and all (`picture-rule.ts`). */
+  judged: Set<string>;
+}> {
   const annotations = new Map<string, PhotoAnnotation>();
   const metas = new Map<string, PhotoMeta>();
-  if (shots.length === 0) return { annotations, metas };
+  const judged = new Set<string>();
+  if (shots.length === 0) return { annotations, metas, judged };
 
   const { data: rows } = (await sb
     .from('poi_photos')
@@ -332,6 +341,7 @@ async function readShots(
     }> | null;
   };
   const rowById = new Map((rows ?? []).map((r) => [r.id, r]));
+  for (const r of rows ?? []) if (judgedAsPicture(r.ai_tags)) judged.add(r.id);
 
   const uncached: CuratorPhoto[] = [];
   for (const shot of shots) {
@@ -390,5 +400,5 @@ async function readShots(
       );
     }
   }
-  return { annotations, metas };
+  return { annotations, metas, judged };
 }

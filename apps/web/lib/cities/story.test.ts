@@ -182,7 +182,7 @@ describe('storyProblems', () => {
       ...good.slice(2, 8),
       {
         ...(good[8] as Beat),
-        shots: ['traffic on Georgia 400', 'diners on a patio', 'a classic brick home'],
+        shots: ['traffic on Georgia 400', 'a portrait of the mayor', 'a classic brick home'],
       },
       good[9] as Beat,
     ]);
@@ -194,7 +194,7 @@ describe('storyProblems', () => {
         "beat 2 carries nothing concrete — give it a year, a figure or the place's name",
         'no hook — the one true story people tell about the city',
         `beat 9 asks for "traffic on Georgia 400" — no traffic; ask for the named road, bridge or station, or the city's streets`,
-        'beat 9 asks for "diners on a patio" — people are never the picture; ask for the place itself',
+        'beat 9 asks for "a portrait of the mayor" — a picture of people is not a picture of the place; ask for the place, in use if you like',
         'beat 9 asks for "a classic brick home" — never one house; ask for a street or a neighbourhood from the air',
       ]),
     );
