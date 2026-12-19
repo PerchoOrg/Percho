@@ -37,8 +37,15 @@ describe('the page’s words', () => {
         'Within 30 min of Windermere',
         'One level preferred',
         'No HOA preferred',
+        'Built 2015 or later preferred',
       ].map(zh.criteria),
-    ).toEqual(['2015 年以后建成', '距 Windermere 30 分钟内', '优先单层', '优先无 HOA']);
+    ).toEqual([
+      '2015 年以后建成',
+      '距 Windermere 30 分钟内',
+      '优先单层',
+      '优先无 HOA',
+      '优先 2015 年以后建成',
+    ]);
   });
 
   it('turns why a community is there', () => {

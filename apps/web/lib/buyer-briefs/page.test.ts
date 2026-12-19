@@ -47,7 +47,12 @@ describe('homeFitsBrief', () => {
 
 describe('briefWords', () => {
   it('says the price, the bedrooms and the school', () => {
-    expect(briefWords(brief)).toEqual(['$650K – $850K', '4+ bedrooms', 'North Gwinnett High']);
+    expect(briefWords(brief)).toEqual([
+      '$650K – $850K',
+      '4+ bedrooms',
+      'North Gwinnett High',
+      'Built 2020 or later preferred',
+    ]);
   });
 
   it('says the year, the place to stay near and the preferences where the buyer asked', () => {

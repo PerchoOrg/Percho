@@ -112,8 +112,8 @@ function criteriaZh(s: string): string {
   if (under) return `${under[1]} 以内`;
   const beds = /^(\d+)\+ bedrooms$/.exec(s);
   if (beds) return `${beds[1]} 房以上`;
-  const built = /^Built (\d{4}) or later$/.exec(s);
-  if (built) return `${built[1]} 年以后建成`;
+  const built = /^Built (\d{4}) or later( preferred)?$/.exec(s);
+  if (built) return built[2] ? `优先 ${built[1]} 年以后建成` : `${built[1]} 年以后建成`;
   const near = /^Within (\d+) min of (.+)$/.exec(s);
   if (near) return `距 ${near[2]} ${near[1]} 分钟内`;
   if (s === 'One level preferred') return '优先单层';

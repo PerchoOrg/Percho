@@ -58,8 +58,12 @@ export function briefWords(
     ...(brief.bedsMin > 1 ? [`${brief.bedsMin}+ bedrooms`] : []),
     ...(brief.high.length > 0 ? [`${brief.high.join(' or ')} High`] : []),
     ...(brief.middle.length > 0 ? [`${brief.middle.join(' or ')} Middle`] : []),
-    ...(brief.builtRequired && brief.builtSince !== undefined
-      ? [`Built ${brief.builtSince} or later`]
+    ...(brief.builtSince !== undefined
+      ? [
+          brief.builtRequired
+            ? `Built ${brief.builtSince} or later`
+            : `Built ${brief.builtSince} or later preferred`,
+        ]
       : []),
     ...(brief.anchor ? [`Within ${brief.anchor.minutes} min of ${brief.anchor.name}`] : []),
     ...(brief.oneLevel ? ['One level preferred'] : []),
