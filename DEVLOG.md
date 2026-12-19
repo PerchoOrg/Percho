@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-19 16:02 UTC — phase1063.23: the other 29 boards made again under the new photo rules — all 38 of the buyers' pages' films on /review
+
+**Run**: `rejudge-photos --from … --apply` for the 29, then `tour:batch … --board` (research kept). The first start passed the list as one word (zsh does not split a variable) and did nothing; run again from an array. All 29 planned, none stopped: 29 boards on /review beside B1's nine.
+**What changed on the boards**: 15–24 shots (Bellmoore Park 24, Windward 20). Shots inside the community, against last night's boards of the same places: The Manor 1 → 8, Bridleton 3 → 8, Reserve at Old Atlanta 3 → 6, Alcovy 2 → 6, Hawthorn 1 → 3, Villages at Shakerag 1 → 4, Westbrook Village 1 → 2, Courtyards at Traditions 2 → 2. That gain is the listings step finding the communities' own homes (phase1063.14, .22) as much as the photo rule.
+**Not passed by me**; the cuts on show stay until a passed board's render replaces them. Claude ledger $258.25 of $330.
+**Next steps**: the reviewers' passes → renders → then the four draft pages are ready for Vivian, and B1's buyer sees the new cuts on the page she already has.
+
 ## 2026-12-19 16:00 UTC — phase1066.9: the whole library looked at again — 2,049 rejected photos would come back; a sample for the owner first
 
 **Owner**: 「做」 to job 5 as proposed — every photo once, whatever shares it; a sample page before anything is written.
