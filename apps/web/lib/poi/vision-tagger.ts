@@ -185,7 +185,13 @@ busy with it and not with the camera: the show on an amphitheatre's stage
 seen with its stage and lights, horses being groomed at the stables, friends
 at the bar of a sports lounge, a class under way in a bright studio seen
 from the side or behind (NOT a class lined up facing the camera), the hot
-line at a cafeteria, a pair of cocktails on the bar. A glass display case of
+line at a cafeteria, a pair of cocktails on the bar. Performers are the place
+in use too, even close: a band or an orchestra on its stage, a marching band
+on its field — the stage, the lights and the instruments are the place. A
+bright classroom or a library room with character is a room like any other.
+But a child whose face can be read, close and at the middle of a scene (a boy
+helping saddle a horse), and swimmers filling the foreground of a pool, make
+the picture theirs. A glass display case of
 cakes or ice cream is still only a case; one small child alone in the middle
 of the frame is still that child's picture.
 For everything else — a park, a trail, a lake, a street, a school from

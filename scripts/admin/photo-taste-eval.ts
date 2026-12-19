@@ -61,14 +61,19 @@ async function main() {
   ).filter((l) => !only || l.group === only);
 
   const sb = createClient(url as string, key as string, { auth: { persistSession: false } });
-  const { data: photos, error } = await sb
-    .from('poi_photos')
-    .select('id, storage_path, poi:pois(display_name, primary_type)')
-    .in(
-      'id',
-      labels.map((l) => l.id),
-    );
-  if (error) throw error;
+  // A hundred ids a request: PostgREST's headers stop near 16 KB.
+  const photos: unknown[] = [];
+  for (let i = 0; i < labels.length; i += 100) {
+    const { data, error } = await sb
+      .from('poi_photos')
+      .select('id, storage_path, poi:pois(display_name, primary_type)')
+      .in(
+        'id',
+        labels.slice(i, i + 100).map((l) => l.id),
+      );
+    if (error) throw error;
+    photos.push(...(data ?? []));
+  }
   const byId = new Map(
     (
       photos as unknown as Array<{
