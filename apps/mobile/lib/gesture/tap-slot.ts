@@ -164,10 +164,9 @@ export function optionTapIndex(target: string): number | null {
 export const QUESTION_SKIP_TAP_TARGET = "question-skip";
 
 /**
- * A question card's reply line (phase979): "Next up · …" opens what comes
- * next, and the arrow beside it takes the answer (or the skip) back.
+ * The arrow on a skipped question card's foot (phase979): takes the skip
+ * back. Its "Next up · …" line, after an answer, went in phase1075.
  */
-export const QUESTION_NEXT_TAP_TARGET = "question-next";
 export const QUESTION_UNDO_TAP_TARGET = "question-undo";
 
 /** The exclusive-tap gesture's slot; never read by the card faces. */
