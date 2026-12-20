@@ -140,6 +140,15 @@ export interface TimingEvent extends UsageBase {
 	status?: number;
 }
 
+/** Temporary (phase1077): what the feed's players did; see `film-trace.ts`. */
+export interface FilmTraceEvent extends UsageBase {
+	type: "film_trace";
+	/** Which batch of the launch, from 1. */
+	batch: number;
+	/** [ms since the trace began, which player, what, value]. */
+	rows: [number, string, string, string | number | boolean][];
+}
+
 export type UsageEvent =
 	| AppOpenEvent
 	| AppBackgroundEvent
@@ -153,7 +162,8 @@ export type UsageEvent =
 	| TutorialEndEvent
 	| RolePickEvent
 	| AuthEvent
-	| TimingEvent;
+	| TimingEvent
+	| FilmTraceEvent;
 
 type Unstamped<T> = T extends unknown ? Omit<T, "seq" | "at"> : never;
 /** A usage event before the queue numbers and dates it. */
