@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:20 UTC — phase1080.1: OTA — the main feed deals no homes; the players' trace out; narrow, 36 + 34 + 33
+
+**Owner**: asked what on main had not gone out, was told phase1072 and phase1080, then 「ota」. Two patches from main's merges (`git diff --binary <merge>^1 <merge> -- apps/mobile packages/shared`): phase1072 (`0557507c6`, the tab hands the composer no homes + its test) and phase1080 (`442d9405f`, merged as phase1079/trace-out: `useFilmTrace` out of `CardVideo`, `FilmTraceEvent` out of `events.ts`, the three `film-trace` files deleted). Clean `git apply` on every tree, seen applied (no `homes: testHomesRef.current` left in `feed.tsx`, the three files gone, the new test present). Done in ws5 with its own node_modules (main's lockfile).
+- 36 → `5032d0c9…` on `ota/83c5be97`, fingerprint `18e8bc6a…`, vitest 1440/1440
+- 34 → `6793cd9d…` on `ota/c9c3c39e`, fingerprint `5e73a027…`, vitest 1440/1440
+- 33 → `b237f86d…` on `ota/02e5ab36`, fingerprint `8aeb975e…`, vitest 1435/1435
+tsc clean on all three; `update:list` re-read before each publish (nothing foreign between); all tagged. **Next bases: 36 `ota/5032d0c9-eff3-4567-82c2-0ff03964ac56`, 34 `ota/6793cd9d-c6ca-415c-be3a-6338c6c44f34`, 33 `ota/b237f86d-bede-4cb0-bed6-c55cc6f8d794`.** The 36 tree now equals main for `apps/mobile` + `packages/shared`; 34 differs only by app.json's `buildNumber`. Not in it, and cannot be: phase1079's device id (`phase1079/device-id-app`, a native module — next store build).
+
 ## 2026-12-20 19:20 UTC — phase1069.11: one rule — a photo is usable or it is not; every earlier film supplemented once
 
 **Owner**, after the page: 「绿的照片没有问题 是好照片可以用 红的确实有问题 不能用」; then 「你现在搞得我有点乱 一会儿批准的 补的 拒绝的 等等等等 别搞那么复杂 就一个：根据我们最新的标准和tag 照片能不能用一目了然 然后对之前的视频做一次补充就好」.
