@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 02:00 UTC — phase1069.2: ten communities and five cities as a sample; a reviewer's send-back reaches city films
+
+**Owner**: 「先别做80个 做10个community 5个city我看看效果 改修的修」.
+**The fix** (`lib/cities/photo-verdict.ts`, tests): `bindsEveryCity` — a city is bound by a legal global rejection, as before, and now also by a reviewer's send-back of the photo itself (`board: …`, written by `rejectEverywhere`; all 400 such rows are photo-kind reasons). `cityVerdict` and `elsewhereNote` read it. So a city's pool, its plan's `swapRejectedPhotos` and its review table drop such a photo. Merged so the Mac's city render (`plan,generate,assemble,page` from the reference worktree) plans with it.
+**Ten communities** (`GEMINI_VO_MODEL=claude-opus-5-5 tour:batch … --replan`, from the 104 with a rejected shot, spread over cities and plan dates): Apalachee Farms v2, Academy Park v2, Westside Bend at Proctor Creek v3, Windsor Oaks v3, River Walk v1, Water Oak Estates v1, Arbor View v8, Harlow v3, Leafmore Hills v3, Mountain Crest v4 — all on /review, none passed by me. Every rejected shot gone. Across the ten, shots outside 182 → 133, interiors 3 → 31, food 0 → 4: two to four rooms a film (a library's reading room, a coffee house, a YMCA pool, a band on the Ameris stage), Westside Bend 7 of 15.
+**For the reviewer**: River Walk's cut was a 2026-12-03 film of 33 shots; planned now it is 17 — a minute, because `materialSeconds` counts only places with a photo stamped under the PICTURE rule, and a plain park photo tagged before 2026-12-19 carries no stamp (the library pass re-tagged only food, interiors, people, dogs). Its river parks (Rogers Bridge, Chattahoochee Pointe, Cauley Creek's bridge, Town Center) are gone. Not changed: counting unstamped photos would send most films to 90 s, which the stamp has been keeping out — his call. Weak shots seen: Atlantic Station "an AT&T store and a Kilwins" (AT&T is no name in `CHAIN_NAMES`), Beat The Bomb's check-in counter, Topgolf's event room set with tables, Manning Oaks Elementary twice as a road and an intersection, Spiller Park's muffins on a tray, a strip centre's signs (Brighten Park), Onelife Fitness's logo wall.
+**Five cities** (`tour <city> --city --steps script,plan --run <the film's run>` on this branch's code, research kept; boards by `openBoard`): Woodstock first — 11 lines, 22 shots of 12 places, 97 s, board v1. The other four running.
+
 ## 2026-12-20 01:50 UTC — phase1069.1: narration by Opus; Stonehaven Pointe v3; what the city films leave out
 
 **Owner**: 「旁白用opus」.
