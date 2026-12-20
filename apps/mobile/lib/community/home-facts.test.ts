@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { builtLine, homeFactRows, homeKindsLine, sizeLine } from "./home-facts";
+import {
+	builtLine,
+	homeFactRows,
+	homeKindsLine,
+	homesFinding,
+	sizeLine,
+} from "./home-facts";
 
 /** Windward, as counted on 2026-12-07. */
 const WINDWARD = {
@@ -49,5 +55,29 @@ describe("homeFactRows", () => {
 			"0.03 – 0.1 acre",
 		);
 		expect(sizeLine(fresh)).toBe("2,500 – 7,300 sq ft");
+	});
+});
+
+describe("homesFinding", () => {
+	// phase1083: the page's tile is one figure over one line.
+	it("says when the homes were built, over which kinds they are", () => {
+		expect(homesFinding(WINDWARD)).toEqual({
+			figure: "1986 – 2000",
+			line: "built · houses",
+		});
+	});
+
+	it("falls back to the kinds over their size, then to the size alone", () => {
+		const { built: _built, ...undated } = WINDWARD;
+		expect(homesFinding(undated)).toEqual({
+			figure: "Houses",
+			line: "2,500 – 7,300 sq ft",
+		});
+		expect(homesFinding({ ...undated, kinds: [] })).toEqual({
+			figure: "2,500 – 7,300 sq ft",
+		});
+		expect(
+			homesFinding({ sales: 6, since: "2024-12", kinds: [], amenities: [] }),
+		).toBeNull();
 	});
 });

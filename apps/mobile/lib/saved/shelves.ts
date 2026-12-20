@@ -51,8 +51,6 @@ export interface ShelfEntry {
 	 * County". Read only when `lines` is missing.
 	 */
 	placeLine?: string;
-	/** `area` only: the lens key, for `/compare-areas`. Absent outside metro. */
-	areaKey?: string;
 	/** Where it is, for the map view. */
 	center?: { lat: number; lng: number };
 }
@@ -70,7 +68,7 @@ export interface Shelf {
 	/** The town. Also the React key — one shelf per place, by construction. */
 	place: string;
 	/** Set when this town is ALSO saved as an area; it becomes the header. */
-	area?: { id: string; areaKey?: string };
+	area?: { id: string };
 	cards: ShelfCard[];
 }
 
@@ -123,12 +121,7 @@ export function buildShelves(entries: readonly ShelfEntry[]): Shelves {
 		if (e.kind === "area") {
 			// Two saved cities inside one town cannot happen (the place IS the
 			// city), so the first area wins and a second would be the same row.
-			if (!shelf.area) {
-				shelf.area = {
-					id: e.id,
-					...(e.areaKey ? { areaKey: e.areaKey } : {}),
-				};
-			}
+			if (!shelf.area) shelf.area = { id: e.id };
 			continue;
 		}
 		const card = toCard(e);
@@ -155,7 +148,6 @@ export interface SavedTile {
 	href?: string;
 	center?: { lat: number; lng: number };
 	mlsNumber?: string;
-	areaKey?: string;
 }
 
 /** Every save that has resolved, in saved order (newest first). */
@@ -172,7 +164,6 @@ export function buildTiles(entries: readonly ShelfEntry[]): SavedTile[] {
 				...(e.href ? { href: e.href } : {}),
 				...(e.center ? { center: e.center } : {}),
 				...(e.mlsNumber ? { mlsNumber: e.mlsNumber } : {}),
-				...(e.areaKey ? { areaKey: e.areaKey } : {}),
 			},
 		];
 	});

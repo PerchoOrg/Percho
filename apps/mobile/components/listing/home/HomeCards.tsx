@@ -225,9 +225,11 @@ export function useCommunity(
 }
 
 /**
- * The home's community: its picture, its name, the figures its own page
- * leads with, and what the listing says the neighbourhood has. Opens the
- * community's page.
+ * The home's community: its picture, its name, and what the listing says the
+ * neighbourhood has. Opens the community's page. Three census figures
+ * (residents, owner-occupied, median age) sat under the name until phase1083 —
+ * the community's own page stopped showing them, and the owner (2026-12-20, on
+ * `/demos/app-subtraction-v1`) took them off here too.
  */
 export function LivingInCard({
 	community,
@@ -265,18 +267,6 @@ export function LivingInCard({
 						{community.name}
 					</Text>
 					{!!where && <Text style={styles.rowAside}>{where}</Text>}
-					<View style={styles.figures}>
-						{community.stats.slice(0, 3).map((stat) => (
-							<View key={stat.label} style={styles.figure}>
-								<Text style={styles.figureValue} numberOfLines={1}>
-									{stat.value}
-								</Text>
-								<Text style={styles.figureLabel} numberOfLines={1}>
-									{stat.label}
-								</Text>
-							</View>
-						))}
-					</View>
 				</View>
 			</View>
 			{!!features?.length && (
@@ -487,15 +477,6 @@ const styles = StyleSheet.create({
 	},
 	communityText: { flex: 1, minWidth: 0, gap: 2 },
 	communityName: { ...textStyles.headline, fontSize: 19, color: colors.ink },
-	figures: { flexDirection: "row", gap: 12, marginTop: 8 },
-	figure: { flex: 1, minWidth: 0 },
-	figureValue: {
-		...textStyles.title2,
-		fontSize: 19,
-		fontWeight: "800",
-		color: colors.ink,
-	},
-	figureLabel: { ...textStyles.note, color: colors.ink2 },
 	chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 11 },
 	chip: {
 		minHeight: 28,

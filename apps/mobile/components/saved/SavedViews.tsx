@@ -6,6 +6,11 @@
  * A save is written in the three lines of `lib/place/lines.ts` (phase958), as
  * a `PlaceTile` with the kind a word tag on the photograph. A list of rows
  * saying the same words stood beside it until phase1083.
+ *
+ * Each tile carries its save's heart (phase1083): a tap takes the save off
+ * and the tile stays, faded, for a second tap to put it back. While picking
+ * for a comparison the tick has that corner, and a tile whose heart is off
+ * cannot be picked.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
@@ -19,7 +24,13 @@ export interface SavedViewProps {
 	picked: readonly string[];
 	/** The kind the first pick locked the selection to. */
 	lockedKind: SavedTile["kind"] | null;
+	/** Tiles kept on the page with their heart off (`lib/saved/lifted.ts`). */
+	unsaved: ReadonlySet<string>;
+	/** Tiles that open no comparison: a city with no page of its own. */
+	unpickable: ReadonlySet<string>;
 	onPress: (tile: SavedTile) => void;
+	/** The tile's heart: off if it is saved, back on if it is not. */
+	onHeart: (tile: SavedTile) => void;
 }
 
 const PAGE_PAD = 20;
@@ -29,7 +40,11 @@ const GRID_GAP = 10;
 function pickState(tile: SavedTile, p: SavedViewProps) {
 	return {
 		on: p.picked.includes(tile.id),
-		dim: p.selecting && p.lockedKind !== null && p.lockedKind !== tile.kind,
+		dim:
+			p.selecting &&
+			((p.lockedKind !== null && p.lockedKind !== tile.kind) ||
+				p.unsaved.has(tile.id) ||
+				p.unpickable.has(tile.id)),
 	};
 }
 
@@ -62,7 +77,14 @@ export function SavedGrid(props: SavedViewProps) {
 						lines={tileLines(t.lines, t.kind)}
 						{...(foot ? { foot } : {})}
 						corner={<PlaceTag word={KIND_WORD[t.kind]} />}
-						{...(props.selecting ? { picked: on } : {})}
+						{...(props.selecting
+							? { picked: on }
+							: {
+									heart: {
+										saved: !props.unsaved.has(t.id),
+										onPress: () => props.onHeart(t),
+									},
+								})}
 						dim={dim}
 						onPress={() => props.onPress(t)}
 						accessibilityLabel={spoken(t)}

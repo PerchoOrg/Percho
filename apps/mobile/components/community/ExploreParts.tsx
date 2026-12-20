@@ -1,8 +1,9 @@
 /**
  * What the community Explore page and the city page are both built from
- * (phase371): the titled tile, the rows a wide tile holds, and the Resources
- * block. They were `ExploreBody`'s own until the owner asked for the city page
- * to be brought in line with it (2026-11-22: "把city card explore也做对应的优化").
+ * (phase371): the tile — small, one figure, since phase1083 — the rows and
+ * rings their sheets draw, and the Resources block. They were `ExploreBody`'s
+ * own until the owner asked for the city page to be brought in line with it
+ * (2026-11-22: "把city card explore也做对应的优化").
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../../theme/tokens";
@@ -13,24 +14,38 @@ import { ResourceGrid } from "./ResourceGrid";
 export const PAGE_PAD = 18;
 export const GAP = 10;
 
+/**
+ * A tile as both pages draw it (phase1083): half the row, its head, ONE
+ * figure and one line of words under it — and, for Potential, its small chart
+ * as `children`. The whole of it opens its sheet.
+ *
+ * The owner's rule for these pages is a screen under the film: a tile is a
+ * figure or a word, at most one line, the chart behind a tap (2026-11-16).
+ * They had drifted to a full row each, 120–190 pt of rows, rings and a donut
+ * that the sheet drew again; he took the small form on
+ * `/demos/app-subtraction-v1` (2026-12-20: 「全部按照推荐的做」). What a tile
+ * no longer draws is in its sheet.
+ */
 export function Tile({
 	label,
-	wide,
+	figure,
+	line,
 	width,
 	onPress,
 	children,
 }: {
 	label: string;
-	wide?: boolean;
+	figure: string;
+	line?: string | undefined;
 	width: number;
 	onPress: () => void;
-	children: React.ReactNode;
+	children?: React.ReactNode;
 }) {
 	return (
 		<Pressable
 			style={({ pressed }) => [
 				styles.tile,
-				{ width: wide ? width * 2 + GAP : width },
+				{ width },
 				pressed && styles.pressed,
 			]}
 			onPress={onPress}
@@ -41,6 +56,20 @@ export function Tile({
 				<Text style={parts.tileLabel}>{label}</Text>
 				<Text style={styles.chevron}>›</Text>
 			</View>
+			{/* One line: a long figure ("2002 – 2025") shrinks before it wraps. */}
+			<Text
+				style={parts.figure}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+				minimumFontScale={0.6}
+			>
+				{figure}
+			</Text>
+			{!!line && (
+				<Text style={parts.foot} numberOfLines={2}>
+					{line}
+				</Text>
+			)}
 			{children}
 		</Pressable>
 	);
@@ -79,46 +108,33 @@ export const parts = StyleSheet.create({
 	 * chart.
 	 */
 	tileLabel: { ...textStyles.sectionHead, color: colors.ink },
+	/**
+	 * A small tile's one figure: 26, the size a figure had in half a tile's
+	 * width when tiles were a full row of cells (phase390).
+	 */
 	figure: {
 		...textStyles.title2,
-		fontSize: 28,
+		fontSize: 26,
 		fontWeight: "800",
 		color: colors.ink,
+		fontVariant: ["tabular-nums"],
 		marginTop: 4,
 	},
-	figureUnit: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
 	foot: {
 		...textStyles.footnote,
 		fontSize: 13,
 		color: colors.ink2,
 		marginTop: 5,
 	},
-	footSecond: {
-		...textStyles.footnote,
-		fontSize: 13,
-		color: colors.ink2,
-		marginTop: 1,
-	},
 	/**
-	 * A wide tile's rows, every tile the same three voices (phase382 — owner
-	 * 2026-11-23: "每一个section 字体 粗细 名字 类型 距离 排名 看不出重点"):
-	 * a name in plain ink, a quieter grey word before or after it, and ONE
-	 * semibold figure at the right edge — the row's finding. Names were
-	 * semibold too, so a tile was bold from edge to edge, and which of the
-	 * distance, the rank or the time was bold changed from tile to tile.
+	 * A row, every one the same three voices (phase382 — owner 2026-11-23:
+	 * "每一个section 字体 粗细 名字 类型 距离 排名 看不出重点"): a name in
+	 * plain ink, a quieter grey word after it, and ONE semibold figure at the
+	 * right edge — the row's finding. Names were semibold too, so a tile was
+	 * bold from edge to edge, and which of the distance, the rank or the time
+	 * was bold changed from tile to tile. The tiles hold no rows since
+	 * phase1083; these are the city sheets'.
 	 */
-	rows: { marginTop: 4 },
-	row: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		gap: 10,
-		paddingVertical: 4,
-	},
-	rowKind: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		width: 96,
-	},
 	rowName: {
 		...textStyles.footnote,
 		fontSize: 16,
@@ -145,20 +161,14 @@ export const parts = StyleSheet.create({
 	rowShare: { width: 78 },
 
 	/**
-	 * A tile as columns rather than rows (phase390): one cell a thing — a
-	 * school with its ring, a hospital with its distance, a rank as a badge.
+	 * Columns rather than rows (phase390): one cell a school — its ring, its
+	 * name, its distance. The Schools tile's until phase1083, now the top of
+	 * the sheet it opens.
 	 */
 	cells: { flexDirection: "row", gap: 10, marginTop: 8 },
 	cell: { flex: 1, minWidth: 0, gap: 2 },
 	cellCenter: { alignItems: "center", gap: 4 },
 	cellLabel: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
-	cellFigure: {
-		...textStyles.title2,
-		fontSize: 26,
-		fontWeight: "800",
-		color: colors.ink,
-		fontVariant: ["tabular-nums"],
-	},
 	cellName: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
 	cellNameCenter: { textAlign: "center", lineHeight: 18 },
 	/** Inside a ring: a small word over the figure. */
@@ -175,33 +185,6 @@ export const parts = StyleSheet.create({
 		lineHeight: 19,
 		color: colors.ink,
 	},
-	/** A row with a bar under it: the bar hangs off the row's own baseline. */
-	rowBar: { marginTop: -1, marginBottom: 3 },
-	/** A donut on the left, what it is made of on the right. */
-	split: { flexDirection: "row", alignItems: "center", gap: 16, marginTop: 8 },
-	splitRows: { flex: 1, gap: 3 },
-	splitRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-	swatch: { width: 9, height: 9, borderRadius: 2 },
-	splitLabel: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		flex: 1,
-	},
-	splitValue: {
-		...textStyles.footnote,
-		fontSize: 14,
-		fontWeight: "600",
-		color: colors.ink,
-		fontVariant: ["tabular-nums"],
-	},
-	donutValue: {
-		...textStyles.footnote,
-		fontSize: 16,
-		fontWeight: "600",
-		color: colors.ink,
-	},
-	donutUnit: { ...textStyles.footnote, fontSize: 12, color: colors.ink2 },
 });
 
 const styles = StyleSheet.create({

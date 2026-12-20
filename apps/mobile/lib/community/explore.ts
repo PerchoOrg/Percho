@@ -10,18 +10,18 @@ import type {
 	CommunityProfile,
 	CommunityRank,
 } from "@percho/shared/community-profile";
+import { rankShare, topShare } from "@percho/shared/rank-share";
 import type { TourSegment } from "@percho/shared/tour-buckets";
+import { homesFinding } from "./home-facts";
 
 // ─── nearby: the film's own stops, by distance ──────────────────────────────
 
-/** A stop counts as near inside this many miles. */
-export const NEAR_MILES = 3;
 /** Fewer stops than this is an anecdote, not a finding. */
 const MIN_STOPS = 4;
 
 /**
- * `intent_bucket` → the row a stop is drawn on. Five rows, not sixteen: the
- * strip answers "how far is the kind of thing I do every week".
+ * `intent_bucket` → the kind a stop is filed under. Five kinds, not sixteen:
+ * they answer "how far is the kind of thing I do every week".
  */
 const STOP_GROUPS: Record<string, string> = {
 	daily_errands: "Errands",
@@ -44,10 +44,8 @@ export interface NearbyStop {
 
 export interface NearbyView {
 	stops: NearbyStop[];
-	/** The strip's rows, in a fixed order, empty rows dropped. */
+	/** The stops by kind, in a fixed order, empty kinds dropped. */
 	rows: { group: string; stops: NearbyStop[] }[];
-	/** Where the axis ends, in whole miles. */
-	axisMiles: number;
 }
 
 /** The miles in a segment's distance label ("1.4 mi"), or null. */
@@ -87,19 +85,19 @@ export function nearbyStops(
 			group,
 			stops: stops.filter((s) => s.group === group),
 		})).filter((r) => r.stops.length > 0),
-		axisMiles: Math.max(5, Math.ceil(stops[stops.length - 1]?.miles ?? 0)),
 	};
 }
 
 /**
- * The Nearby tile's rows: one place of each kind with its distance, the
- * closest the film visits — "Errands · Costco Wholesale · 0.8 mi".
+ * One place of each kind with its distance, the closest the film visits —
+ * "Errands · Costco Wholesale · 0.8 mi". The Convenience sheet's rows since
+ * phase1083; the tile's until then.
  *
  * The tile used to print "15 of 15" over "stops within 3 miles", a count of
  * the film's own stops that told the owner nothing (2026-11-22: "nearby 15 of
  * 15是啥意思 太confuse了"). A named place and how far it is reads on its own.
- * Schools have their own tile and "More" is not a kind, so both are left to
- * the sheet unless nothing else was filmed.
+ * Schools have their own tile and "More" is not a kind, so both are left out
+ * unless nothing else was filmed.
  */
 export function closeBy(
 	view: NearbyView,
@@ -320,6 +318,153 @@ export function upcomingEvents(
 				...(e.url ? { url: e.url } : {}),
 			};
 		});
+}
+
+// ─── the tiles (phase1083) ──────────────────────────────────────────────────
+
+/** A tile on the page, named for the sheet it opens. */
+export type ExploreTileKey =
+	| "safety"
+	| "schools"
+	| "nearby"
+	| "homeValue"
+	| "cost"
+	| "dues"
+	| "homes"
+	| "events";
+
+/** What a tile says: ONE figure and the line of words under it. */
+export interface Finding {
+	figure: string;
+	line?: string;
+}
+
+export interface ExploreTile extends Finding {
+	key: ExploreTileKey;
+	/** The tile's head: "Safety". */
+	label: string;
+}
+
+/**
+ * Safety: how far the first place with a distance is — the hospital — and the
+ * flood zone after it: "4.3 mi" over "to the hospital · flood zone X". With
+ * no distance, the flood zone alone.
+ */
+export function safetyFinding(
+	safety: NonNullable<CommunityProfile["safety"]>,
+): Finding | null {
+	const near = safety.rows.find((r) => milesOf(r.note) !== null);
+	const flood = safety.rows.find((r) => /flood/i.test(r.label));
+	if (near?.note) {
+		const zone = flood?.note?.replace(/^zone\s+/i, "");
+		return {
+			figure: near.note,
+			line: `to the ${near.label.toLowerCase()}${zone ? ` · flood zone ${zone}` : ""}`,
+		};
+	}
+	return flood?.note ? { figure: flood.note, line: flood.name } : null;
+}
+
+/**
+ * Schools: the best standing of the three, by the share the sheet's rings
+ * print, over that school's full name and how far it is.
+ */
+export function schoolsFinding(
+	ranks: CommunityProfile["ranks"],
+): Finding | null {
+	const [first, ...rest] = schoolRanks(ranks);
+	if (!first) return null;
+	const best = rest.reduce(
+		(a, r) => (rankShare(r) < rankShare(a) ? r : a),
+		first,
+	);
+	return {
+		figure: topShare(best),
+		line: [schoolName(best), best.distance].filter(Boolean).join(", "),
+	};
+}
+
+/**
+ * Convenience: the drive to the highway — the figure the feed card prints
+ * (phase404.20) — or, for a community without one, its nearest place.
+ */
+export function convenienceFinding(
+	highway: CommunityProfile["highway"],
+	view: NearbyView,
+): Finding | null {
+	if (highway) return { figure: highway.display, line: highway.label };
+	const [first, ...rest] = closeBy(view);
+	if (!first) return null;
+	const nearest = rest.reduce((a, s) => (s.miles < a.miles ? s : a), first);
+	return { figure: `${nearest.miles} mi`, line: nearest.name };
+}
+
+/** What the builder's month is made of: its tax row and these. */
+const UTILITIES = new Set(["Electricity", "Water", "Trash"]);
+
+/**
+ * The Cost tile's line. "Tax and utilities" only for a month that is nothing
+ * else; a researched one can carry dues or a fee, and then the line says the
+ * one thing every `basis` does.
+ */
+export function holdingLine(holding: {
+	rows: readonly { label: string }[];
+}): string {
+	return holding.rows.every(
+		(r) => r.label === "Property tax" || UTILITIES.has(r.label),
+	)
+		? "a month · tax and utilities"
+		: "a month, before the mortgage";
+}
+
+/**
+ * The page's tiles, in the order they are drawn: the four directions as the
+ * owner names them (安 学 便 潜 — spec-v3 03 §3.3; titles his, 2026-11-22:
+ * "safety, schools, convenience, potential, cost"), then what it costs and
+ * what the homes are. A tile with nothing behind it is not in the list.
+ *
+ * Each is ONE figure and one line (phase1083, owner 2026-12-20 「全部按照推荐
+ * 的做」 on `/demos/app-subtraction-v1`): the rows, rings and donut a tile
+ * used to draw are in the sheet it opens.
+ */
+export function exploreTiles(
+	profile: CommunityProfile,
+	nearby: NearbyView | null,
+	events: readonly EventView[],
+): ExploreTile[] {
+	const { safety, homeValue, estimate, dues, homeFacts } = profile;
+	const holding = homeValue?.holding;
+	const next = events[0];
+	const all: [ExploreTileKey, string, Finding | null | undefined][] = [
+		["safety", "Safety", safety && safetyFinding(safety)],
+		["schools", "Schools", schoolsFinding(profile.ranks)],
+		[
+			"nearby",
+			"Convenience",
+			nearby && convenienceFinding(profile.highway, nearby),
+		],
+		// The community's own estimate where there is one — the figure its
+		// feed card prints (phase404.16); else its city's or ZIP's value.
+		[
+			"homeValue",
+			"Potential",
+			homeValue && {
+				figure: estimate?.display ?? homeValue.display,
+				line: estimate?.label ?? homeValue.change,
+			},
+		],
+		[
+			"cost",
+			"Cost",
+			holding && { figure: holding.display, line: holdingLine(holding) },
+		],
+		["dues", "Dues", dues && { figure: dues.display, line: dues.period }],
+		["homes", "Homes here", homeFacts && homesFinding(homeFacts)],
+		["events", "Coming up", next && { figure: next.when, line: next.title }],
+	];
+	return all.flatMap(([key, label, finding]) =>
+		finding ? [{ key, label, ...finding }] : [],
+	);
 }
 
 // ─── lines ──────────────────────────────────────────────────────────────────

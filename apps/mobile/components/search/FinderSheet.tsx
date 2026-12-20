@@ -35,9 +35,18 @@ import {
  *
  * Choosing applies at once; the button at the foot only closes, and says how
  * many places that leaves.
+ *
+ * Phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
+ * `/demos/app-subtraction-v1`): Where is its list of cities — a picture of
+ * the communities as dots stood over it, which took no tap and said what the
+ * map says. And More has "Lot size": the row of kinds over the grid went, and
+ * big lots was the one kind no option here already offered. It is still the
+ * finder's `kind` underneath, so a caller that hands no `onKind` (the agent's
+ * Picks) has no such section.
  */
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { LOTS_KIND } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
@@ -50,6 +59,8 @@ interface Props {
 	filters: FinderFilters;
 	kind: FinderKind;
 	onChange: (patch: Partial<FinderFilters>) => void;
+	/** Lets More's "Lot size" set the kind; without it the section is not drawn. */
+	onKind?: (kind: FinderKind) => void;
 	onClose: () => void;
 }
 
@@ -61,7 +72,7 @@ const TITLE: Record<FinderSheetName, string> = {
 };
 
 export function FinderSheet(props: Props) {
-	const { sheet, places, filters, kind, onChange, onClose } = props;
+	const { sheet, places, filters, kind, onChange, onKind, onClose } = props;
 	const left = findPlaces(places, filters, kind).length;
 	const reset = () => {
 		if (sheet === "where") onChange({ where: [] });
@@ -69,6 +80,7 @@ export function FinderSheet(props: Props) {
 		else if (sheet === "kinds") onChange({ kinds: [] });
 		else if (sheet === "more") {
 			onChange(Object.fromEntries(MORE_GROUPS.map((g) => [g, NO_FILTERS[g]])));
+			onKind?.("all");
 		}
 	};
 	return (
@@ -213,11 +225,6 @@ function Several<
 
 // ─── Where ───────────────────────────────────────────────────────────────────
 
-const PLOT_H = 150;
-const DOT = 7;
-/** A place this far from the middle of them all is off the picture (an island in another state). */
-const PLOT_REACH_DEG = 1.5;
-
 function Where({ places, filters, kind, onChange }: Props) {
 	const counts = new Map<string, number>();
 	for (const p of places) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
@@ -225,62 +232,18 @@ function Where({ places, filters, kind, onChange }: Props) {
 		(a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
 	);
 
-	const points = places.flatMap((p) =>
-		p.features.point ? [{ ...p.features.point, city: p.city }] : [],
-	);
-	const mid = (values: number[]) =>
-		[...values].sort((a, b) => a - b)[values.length >> 1] ?? 0;
-	const midLat = mid(points.map((p) => p.lat));
-	const midLng = mid(points.map((p) => p.lng));
-	const shown = points.filter(
-		(p) =>
-			Math.abs(p.lat - midLat) < PLOT_REACH_DEG &&
-			Math.abs(p.lng - midLng) < PLOT_REACH_DEG,
-	);
-	const lats = shown.map((p) => p.lat);
-	const lngs = shown.map((p) => p.lng);
-	const [south, north] = [Math.min(...lats), Math.max(...lats)];
-	const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
-
 	return (
-		<>
-			{shown.length > 1 && (
-				<View style={styles.plot} accessibilityElementsHidden>
-					{shown.map((p, i) => {
-						const on = filters.where.includes(p.city);
-						const dim = filters.where.length > 0 && !on;
-						return (
-							<View
-								// biome-ignore lint/suspicious/noArrayIndexKey: the dots are a fixed picture of the list, never reordered.
-								key={i}
-								style={[
-									styles.dot,
-									dim && styles.dotDim,
-									{
-										left: `${4 + ((p.lng - west) / (east - west || 1)) * 90}%`,
-										top:
-											8 +
-											(1 - (p.lat - south) / (north - south || 1)) *
-												(PLOT_H - 16 - DOT),
-									},
-								]}
-							/>
-						);
-					})}
-				</View>
-			)}
-			<View style={styles.options}>
-				{cities.map(([city]) => (
-					<Option
-						key={city}
-						label={city}
-						on={filters.where.includes(city)}
-						count={countWith(places, filters, kind, "where", city)}
-						onPress={() => onChange({ where: toggled(filters.where, city) })}
-					/>
-				))}
-			</View>
-		</>
+		<View style={styles.options}>
+			{cities.map(([city]) => (
+				<Option
+					key={city}
+					label={city}
+					on={filters.where.includes(city)}
+					count={countWith(places, filters, kind, "where", city)}
+					onPress={() => onChange({ where: toggled(filters.where, city) })}
+				/>
+			))}
+		</View>
 	);
 }
 
@@ -297,7 +260,7 @@ function Kinds(props: Props) {
 }
 
 function More(props: Props) {
-	const { places, filters, kind, onChange } = props;
+	const { places, filters, kind, onChange, onKind } = props;
 	return (
 		<>
 			<Section title="School grade">
@@ -339,6 +302,19 @@ function More(props: Props) {
 			<Section title="Home size" note="sq ft">
 				<Several {...props} group="size" options={SIZE_OPTIONS} />
 			</Section>
+			{/* Held as the finder's kind, not a group (`BIG_LOT_ACRES` in the
+			    shared finder, by the middle sale): on, the other options grey
+			    by it as they do by each other. */}
+			{onKind && (
+				<Section title="Lot size">
+					<Option
+						label="1/3 acre or more"
+						on={kind === LOTS_KIND}
+						count={findPlaces(places, filters, LOTS_KIND).length}
+						onPress={() => onKind(kind === LOTS_KIND ? "all" : LOTS_KIND)}
+					/>
+				</Section>
+			)}
 			<Section title="HOA dues" note="a month">
 				<Several {...props} group="dues" options={DUES_OPTIONS} />
 			</Section>
@@ -410,18 +386,4 @@ const styles = StyleSheet.create({
 	optionTxtOn: { color: colors.accent, fontWeight: "600" },
 	optionCount: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
 	optionNone: { color: colors.border },
-	plot: {
-		height: PLOT_H,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-		overflow: "hidden",
-	},
-	dot: {
-		position: "absolute",
-		width: DOT,
-		height: DOT,
-		borderRadius: DOT / 2,
-		backgroundColor: colors.accent,
-	},
-	dotDim: { backgroundColor: colors.ink3, opacity: 0.4 },
 });

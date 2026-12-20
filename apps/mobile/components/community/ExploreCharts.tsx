@@ -1,22 +1,15 @@
 /**
- * The small charts the community explore page is made of (phase339): a line,
- * a strip of stops by distance. Each is drawn twice —
- * small on a tile, full in a sheet — so they live here, apart from both.
+ * The chart the community explore page draws (phase339): a line. Drawn twice
+ * — small on the Potential tile, full in its sheet — so it lives here, apart
+ * from both.
  *
  * Plain Views, like `components/city/CityCharts.tsx`: the app ships no chart or
  * SVG library. The geometry is `lib/community/explore.ts` (pure, tested).
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-	NEAR_MILES,
-	type NearbyStop,
-	type NearbyView,
-	pointAt,
-	strokes,
-} from "../../lib/community/explore";
+import { StyleSheet, View } from "react-native";
+import { pointAt, strokes } from "../../lib/community/explore";
 import { colors } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
 
 // ─── lines ──────────────────────────────────────────────────────────────────
 
@@ -87,81 +80,6 @@ export function Lines({
 	);
 }
 
-// ─── stops by distance ──────────────────────────────────────────────────────
-
-const along = (miles: number, axisMiles: number) =>
-	`${Math.min(100, (miles / axisMiles) * 100)}%` as const;
-
-/** One row per kind of stop; tap a dot to read which place it is. */
-export function StopStrip({
-	view,
-	selected,
-	onSelect,
-}: {
-	view: NearbyView;
-	selected: NearbyStop | null;
-	onSelect: (stop: NearbyStop) => void;
-}) {
-	const ticks = Array.from({ length: view.axisMiles + 1 }, (_, mi) => mi);
-	return (
-		<View>
-			{view.rows.map((row) => (
-				<View key={row.group} style={styles.stopRow}>
-					<Text style={styles.stopGroup}>{row.group}</Text>
-					<View style={styles.stopTrack}>
-						<View
-							style={[
-								styles.nearBand,
-								{ width: along(NEAR_MILES, view.axisMiles) },
-							]}
-						/>
-						{ticks.map((mi) => (
-							<View
-								key={mi}
-								style={[styles.stopTick, { left: along(mi, view.axisMiles) }]}
-							/>
-						))}
-						{row.stops.map((s) => (
-							<Pressable
-								key={s.name}
-								hitSlop={10}
-								onPress={() => onSelect(s)}
-								accessibilityRole="button"
-								accessibilityLabel={`${s.name}, ${s.miles} miles`}
-								style={[
-									styles.stop,
-									{ left: along(s.miles, view.axisMiles) },
-									selected?.name === s.name && styles.stopOn,
-								]}
-							/>
-						))}
-					</View>
-				</View>
-			))}
-			<View style={styles.stopRow}>
-				<View style={styles.stopGroupSpace} />
-				<View style={styles.stopAxis}>
-					{ticks.map((mi) => (
-						<Text
-							key={mi}
-							style={[
-								styles.stopAxisLabel,
-								{ left: along(mi, view.axisMiles) },
-							]}
-						>
-							{mi === 0 ? "home" : `${mi} mi`}
-						</Text>
-					))}
-				</View>
-			</View>
-		</View>
-	);
-}
-
-const STOP_ROW_H = 32;
-const STOP = 14;
-const GROUP_W = 92;
-
 const styles = StyleSheet.create({
 	endDot: {
 		position: "absolute",
@@ -170,62 +88,5 @@ const styles = StyleSheet.create({
 		borderRadius: 5,
 		borderWidth: 2,
 		borderColor: colors.surface,
-	},
-
-	nearBand: {
-		position: "absolute",
-		left: 0,
-		top: 0,
-		bottom: 0,
-		borderRadius: 4,
-		backgroundColor: colors.accent,
-		opacity: 0.08,
-	},
-
-	stopRow: { flexDirection: "row", alignItems: "center" },
-	stopGroup: {
-		...textStyles.footnote,
-		fontSize: 15,
-		fontWeight: "500",
-		color: colors.ink,
-		width: GROUP_W,
-	},
-	stopGroupSpace: { width: GROUP_W },
-	// The track is inset by half a dot each side, so a stop at 0 or at the
-	// axis's end is drawn whole.
-	stopTrack: {
-		flex: 1,
-		height: STOP_ROW_H,
-		marginHorizontal: STOP / 2,
-	},
-	stopTick: {
-		position: "absolute",
-		top: 0,
-		bottom: 0,
-		width: StyleSheet.hairlineWidth,
-		backgroundColor: colors.border,
-	},
-	stop: {
-		position: "absolute",
-		top: (STOP_ROW_H - STOP) / 2,
-		width: STOP,
-		height: STOP,
-		marginLeft: -STOP / 2,
-		borderRadius: STOP / 2,
-		backgroundColor: colors.accent,
-		borderWidth: 2,
-		borderColor: colors.surface,
-	},
-	stopOn: { backgroundColor: colors.ink },
-	stopAxis: { flex: 1, height: 18, marginHorizontal: STOP / 2 },
-	stopAxisLabel: {
-		...textStyles.footnote,
-		fontSize: 12,
-		color: colors.ink2,
-		position: "absolute",
-		top: 3,
-		width: 40,
-		marginLeft: -20,
-		textAlign: "center",
 	},
 });
