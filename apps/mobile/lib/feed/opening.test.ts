@@ -197,28 +197,31 @@ describe("the bank's opening questions", () => {
 
 describe("where the deck asks", () => {
 	/**
-	 * Owner, 2026-12-12, on `/demos/questions-and-guide-v1`: 「全部」 — the
-	 * opening run (phase989): the first eight cards, then one in four.
+	 * Owner, 2026-12-20 (phase1083): two question cards before the first
+	 * film, the trade-offs between the films. Until then (phase989, 「全部」)
+	 * the first eight cards asked.
 	 */
-	it("the first eight cards, then one in four", () => {
+	it("the first two cards, then one in four from the seventh", () => {
 		const at = Array.from({ length: 24 }, (_, i) => i).filter(
 			isQuestionPosition,
 		);
-		expect(at).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 14, 18, 22]);
+		expect(at).toEqual([0, 1, 6, 10, 14, 18, 22]);
 	});
 
-	it("opens on why, the budget, then the trade-offs — one after another, then the films", () => {
-		const cards = deal(EMPTY_SIGNALS, 14);
+	it("opens on why and the budget, then films, a trade-off every fourth card", () => {
+		const cards = deal(EMPTY_SIGNALS, 26);
 		expect(cards[0]?.id).toBe("q-why");
 		expect(cards[1]?.id).toBe("q-budget");
-		const run = cards.findIndex((c) => c.kind !== "tradeoff");
-		// Every trade-off the live pool can ask, in a row, then no more.
-		expect(run).toBeGreaterThanOrEqual(6);
-		expect(run).toBeLessThanOrEqual(RUN_LENGTH);
-		for (const c of cards.slice(2, run)) {
-			expect(c.kind === "tradeoff" && c.first, c.id).toBeUndefined();
+		// The first film is the third card.
+		expect(cards.findIndex((c) => c.kind !== "tradeoff")).toBe(RUN_LENGTH);
+		const asked = cards.flatMap((c, i) =>
+			i >= RUN_LENGTH && c.kind === "tradeoff" ? [i] : [],
+		);
+		expect(asked.slice(0, 3)).toEqual([6, 10, 14]);
+		for (const i of asked) {
+			const c = cards[i];
+			expect(c?.kind === "tradeoff" && c.first, c?.id).toBeUndefined();
 		}
-		expect(cards.slice(run).some((c) => c.kind === "tradeoff")).toBe(false);
 	});
 
 	it("deals a door question with pictures on both doors, a list question with its rows", () => {
@@ -255,9 +258,9 @@ describe("where the deck asks", () => {
 		const cards = deal(done, 10);
 		expect(ids(cards)).not.toContain("q-why");
 		expect(ids(cards)).not.toContain("q-budget");
-		// The trade-offs still open come first, then the films.
-		expect(cards[0]?.kind).toBe("tradeoff");
-		expect(cards.findIndex((c) => c.kind !== "tradeoff")).toBeGreaterThan(0);
+		// A film first; the trade-offs still open wait for their place.
+		expect(cards[0]?.kind).not.toBe("tradeoff");
+		expect(cards.findIndex((c) => c.kind === "tradeoff")).toBe(6);
 	});
 
 	it("does not ask the budget of someone who chose a Price in Search", () => {
@@ -271,8 +274,8 @@ describe("where the deck asks", () => {
 			search: { ...NO_SEARCH, filters: { ...NO_FILTERS, price: ["to750"] } },
 		}).cards;
 		expect(ids(cards)).not.toContain("q-budget");
-		// The trade-offs follow why straight away.
-		expect(cards[1]?.kind).toBe("tradeoff");
+		// A film follows why straight away.
+		expect(cards[1]?.kind).not.toBe("tradeoff");
 	});
 });
 
@@ -373,11 +376,12 @@ describe("why they are here", () => {
 		]);
 	});
 
-	it("a renter is asked no budget: the trade-offs, then the films", () => {
+	it("a renter is asked no budget: films, and the trade-offs between them", () => {
 		const cards = deal(said({ "q-why": "renting" }));
-		// why is said: the run opens on the trade-offs.
-		expect(cards[0]?.kind).toBe("tradeoff");
-		expect(cards[0]?.kind === "tradeoff" && cards[0].first).toBeUndefined();
+		// why is said: the deck opens on a film.
+		expect(cards[0]?.kind).not.toBe("tradeoff");
+		const first = cards.find((c) => c.kind === "tradeoff");
+		expect(first?.kind === "tradeoff" && first.first).toBeUndefined();
 		expect(ids(cards)).not.toContain("q-budget");
 		expect(strengthOf(said({ "q-why": "renting" }).answers)).toBe("soft");
 	});
@@ -621,6 +625,6 @@ describe("an answer, as it is kept and read", () => {
 			rotateEnd: first.nextRotate,
 		});
 		expect(next[1]?.id).toBe("q-budget");
-		expect(next[2]?.kind).toBe("tradeoff");
+		expect(next[2]?.kind).not.toBe("tradeoff");
 	});
 });
