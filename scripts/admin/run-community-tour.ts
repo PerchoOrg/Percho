@@ -628,9 +628,13 @@ async function main() {
           const argv = process.argv.slice(2);
           // `--supplement <file>`: a JSON list of photo ids (phase1069.8).
           const listed = flagValue(argv, 'supplement');
-          const supplement = listed
-            ? new Set<string>(JSON.parse(readFileSync(listed, 'utf8')) as string[])
-            : undefined;
+          // `--supplement usable`: the photos the latest rule judges worth a film.
+          const supplement =
+            listed === 'usable'
+              ? ('usable' as const)
+              : listed
+                ? new Set<string>(JSON.parse(readFileSync(listed, 'utf8')) as string[])
+                : undefined;
           result = await runPlan(
             sb,
             current,

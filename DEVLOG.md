@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:20 UTC — phase1069.11: one rule — a photo is usable or it is not; every earlier film supplemented once
+
+**Owner**, after the page: 「绿的照片没有问题 是好照片可以用 红的确实有问题 不能用」; then 「你现在搞得我有点乱 一会儿批准的 补的 拒绝的 等等等等 别搞那么复杂 就一个：根据我们最新的标准和tag 照片能不能用一目了然 然后对之前的视频做一次补充就好」.
+**Data**: the eleven photos the plan bug had turned `approved` (all `board: …` defects — treetops, mostly road, dark night field, turtles close up…) set back to `rejected` (status only; reason and reviewer untouched; before-state in /tmp/percho-scratch/unflip-before.json).
+**The rule, one**: unusable = `rejected` (a person's defect, or the latest tagger's no); usable = the rest, and worth adding = judged under the latest rule and scored 0.85+ (`isStrongPicture`). No list of "returned" photos any more: `--supplement usable` (`plan.ts`: the supplement set is the community's usable strong photos). `tour:batch … --replan --supplement usable`: the film's unusable shots out — each filled from the same place or kind where it can be (`keepShots`), else left out — and usable strong photos added (more of a place it shows, then nearby places, nearest first; no more shop places than others; to 90 s); untouched sections keep their lines and recordings; Opus writes the rest.
+**First, the four with unusable shots** (boards on /review): Waterhaven v2 (2 out, both filled, 31 shots, 7 of 8 lines kept), Millcroft v3 (1 out, filled), Windermere v2 (1 out, filled), IveyBrooke v9 (1 out, filled, 3 added → 28).
+**Then every earlier film** — the 217 on show other than the twenty reworked today and Old Town Suwanee (`/tmp/percho-scratch/supplement-all.txt`), running; ~$22 of Opus expected (ledger $262.78 before).
+
+## 2026-12-20 19:05 UTC — phase1069.10: the rejected photos the ten supplemented films use, on one page for the owner
+
+**State**: he passed all ten supplemented boards (17:13–17:17; Avensong after one send-back, v2 at 18:56) — on show. Then: 「给我看你用了哪些"被拒绝"的照片 我审核」.
+**Page** `/demos/supplement-review-v1` (live-checked in headless Chrome, images 200): per film, the shots of the film on show that the cut before did not have — 91 photos, each with why it was rejected before (`was` from the re-judge files, the library write's returned list, or "kept by you on a label page") — and the shots in it a board send-back rejected: 5 (Millcroft 13, Waterhaven 21 and 22, IveyBrooke 15, Windermere 17), all among the eleven the plan bug turned `approved`, so read by their `board: …` reason. Keep / Out per photo (added: keep by default; rejected: out by default); a reply line names what he changed (`<slug>#<shot>`).
+**Next**: his line → the shots he marks out leave the films as a send-back would (the shots around them stay, the lines of untouched sections too) and the films are cut again; and his word on putting the eleven back to `rejected`.
+
 ## 2026-12-20 16:50 UTC — phase1069.8–.9: ten older films supplemented with the photos the re-judge returned; a kept rejected shot no longer turns `approved`
 
 **Owner** (the ten grown films passed by him 05:42–08:09 and on show; then): 「我们的目的是对以前的片子增补哪些 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的 而不是删掉新拒绝的照片 但是如果照片确实有问题 让我review 我来决定 你再做10个我来review」.

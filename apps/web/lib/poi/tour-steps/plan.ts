@@ -78,7 +78,7 @@ export async function runPlan(
      * 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的」): every shot
      * of the film stays, a rejected one too, for the reviewer to judge.
      */
-    supplement?: ReadonlySet<string>;
+    supplement?: ReadonlySet<string> | 'usable';
   } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
@@ -211,7 +211,22 @@ export async function runPlan(
   // 是大部分tour新增好的素材 而不是减少很多」) may take any place within seven
   // miles with a strong picture, not only what `resolve` picked: the places
   // the page after the film found, whose photos are fetched and judged.
-  const supplement = opts.supplement;
+  // `'usable'` (owner 2026-12-20: 「就一个：根据我们最新的标准和tag 照片能不能
+  // 用一目了然 然后对之前的视频做一次补充就好」): the photos judged under the
+  // latest rule and worth a film — `isStrongPicture`, not rejected.
+  const supplement =
+    opts.supplement === 'usable'
+      ? new Set(
+          linkedPhotos
+            .filter(
+              (p) =>
+                p.status !== 'rejected' &&
+                (p.picture_rule ?? 0) >= PICTURE_RULE &&
+                (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE,
+            )
+            .map((p) => p.id),
+        )
+      : opts.supplement;
   const growing = Boolean(
     (opts.grow || supplement) &&
       keep &&

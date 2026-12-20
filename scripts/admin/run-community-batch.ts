@@ -408,7 +408,9 @@ async function main() {
         }
         let rejected: string[] = [];
         if (supplementFile) {
-          // Nothing is taken out: what is rejected now is the reviewer's call.
+          // A photo the latest rule calls unusable leaves the film (owner
+          // 2026-12-20: 「红的确实有问题 不能用」), filled from the same place or
+          // kind where it can be.
           rejected = await rejectedIn(sb, film);
         } else if (!whole) {
           rejected = await rejectedIn(sb, film);
@@ -421,7 +423,13 @@ async function main() {
           slug,
           whole ? REPLAN : 'plan',
           supplementFile
-            ? ['--run', film.runId, '--supplement', supplementFile]
+            ? [
+                '--run',
+                film.runId,
+                '--supplement',
+                supplementFile,
+                ...(rejected.length ? ['--replace', rejected.join(',')] : []),
+              ]
             : whole
               ? ['--run', film.runId, '--keep-lines']
               : [
@@ -474,26 +482,10 @@ async function main() {
         const replaced = photos.kept?.replaced ?? [];
         const emptied = photos.kept?.emptied ?? [];
         const grown = photos.kept?.added ?? [];
-        // The shots of the film rejected since it was cut, kept for the reviewer.
-        const { data: why } = rejected.length
-          ? await sb.from('poi_photos').select('id, rejection_reason').in('id', rejected)
-          : { data: [] };
-        const reasonOf = new Map(
-          ((why ?? []) as Array<{ id: string; rejection_reason: string | null }>).map((r) => [
-            r.id,
-            (r.rejection_reason ?? 'sent back for this community').replace(
-              /^board: /,
-              'sent back: ',
-            ),
-          ]),
-        );
-        const flagged = ids.flatMap((id, i) =>
-          rejected.includes(id) ? [`shot ${i + 1} (${reasonOf.get(id) ?? 'rejected'})`] : [],
-        );
         const what = whole
           ? `${ids.length} shots (was ${film.photoIds.length}), ${fresh} new`
           : supplementFile
-            ? `${grown.length} added (${film.photoIds.length} → ${ids.length} shots), ${flagged.length} rejected kept for review`
+            ? `${grown.length} added, ${rejected.length} unusable out (${replaced.length} filled) — ${film.photoIds.length} → ${ids.length} shots`
             : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}${grow ? `, ${grown.length} added (${film.photoIds.length} → ${ids.length} shots)` : ''}`;
         try {
           const b = await openBoard(
@@ -504,7 +496,7 @@ async function main() {
             whole
               ? null
               : supplementFile
-                ? `Every shot kept. Added ${grown.length} photo(s) rejected before and usable now: shots ${grown.join(', ') || '—'}. ${flagged.length ? `Rejected since the film was cut, kept for your call: ${flagged.join('; ')}.` : 'Nothing in it is rejected.'} ${lines}.`
+                ? `Supplemented: ${grown.length} usable photo(s) added (shots ${grown.join(', ') || '—'})${rejected.length ? `; ${rejected.length} unusable taken out (${replaced.length} filled from the same place or kind, ${emptied.length} left out)` : ''}; ${lines}.`
                 : grow
                   ? `Every shot kept; rejected ones filled again, new nearby places added (${what}); ${lines}.`
                   : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
