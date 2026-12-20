@@ -17,6 +17,9 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-20
+- Review: the review page lists every film on show, not only the latest 200 or those put on show this week, and the counts on top are the real totals
+
 ### 2026-12-19
 - Neighborhood tours show life: photos are now judged on whether they are a good picture of the place, not on what kind of picture they are — the inside of a cafe or library, a plate of food, a band on stage, people out enjoying a park now make the cut, while snapshots, shelves, posed portraits and close-ups of a child stay out. About 1,600 photos that had been turned away came back across the library, and about 1,600 weaker ones were retired
 - Tours can run longer when a neighborhood has more worth seeing nearby — up to about a minute and a half — and stay at about a minute otherwise
