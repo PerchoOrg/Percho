@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 08:35 UTC — phase1072.1: his phone was an iPhone Duo — the store build runs there in a 375×667 box
+
+**Owner**: 「型号你自己查duo」 (follow-up to phase1072's no block / no subtitles).
+**What runs on it**: store 1.2.0 (36), EAS build `f9779a24…`, was compiled on image `macos-tahoe-26.5-xcode-26.6` (its build log) — the iOS 26 SDK. `eas.json` pins no image. Apple (tech talk 111461): an app not built with the iOS 27 SDK runs on iPhone Duo at "a familiar size and aspect ratio"; third-party Xcode 27.1 simulator measurements (iphoneduobestpractices.com/ios/sdk-compatibility — not Apple's figures): a 375×667 pt window on both displays, open or closed, safe area 16 top / 20 bottom.
+**So**: `feedPage(375, 569)` — film 515 tall, 24 pt left where the name row needs 46 → `rows: "none"`, no block, and no subtitles (`nameAbove`). The same on an iPhone SE (2nd/3rd gen, 375×667, room 40). Not a wide screen, as phase1072 guessed — a short one.
+**Ahead**: a store build compiled with Xcode 27.1 goes edge to edge on the Duo — inner 669×951, and Apple's talk says the inner display does not honor supported orientations (a portrait-only 27.1 build was measured in landscape, 951×669). The feed is not laid out for either. Apple's news (2026-10-05): from April 2027 submissions need iPhone Duo screenshots.
+**Proposed** (awaits his word): on such a screen the block (name + three figures) stays and the film is drawn whole and smaller — on the Duo's box 297×433 instead of 353×515, 39 pt of paper each side; the neighbours' peek, the block's width and the tutorial's frame follow the card; the subtitles scale with the card (their lines are cut for a 368-wide card). Phones from the 13 mini up unchanged.
+
 ## 2026-12-20 09:00 UTC — phase1075: an answered question card's foot is empty; every question and its pictures on one page
 
 **Owner**: 「给我review你所有的问题以及对应的照片」 and 「每次选择答案后不要在底部显示那个next up啥的 因为会自动切换下一个」.
