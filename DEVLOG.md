@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 22:18 UTC — phase1082.3–.5: workers restarted, OTA 36 + 34 + 33, every film on show re-cut; two pages for him
+
+**Owner**: 「15」 (the size and the OTA were in the message he answered), then 「给我看切好的link」, then 「给我feed link」.
+**Workers**: the 215-film batch (phase1069.14) renders one cut at a time, so waiting for it was hours; all nine render workers kickstarted at 20:58:31 UTC at a moment with no assembly processing and no clip pending (polled every 5 s). Every cut since is voiced with the new cutter (39 so far).
+**OTA** (narrow, merge `926da2525`'s two app files): 36 → `f32caa45…` on `ota/5032d0c9`, 34 → `71bccfde…` on `ota/6793cd9d`, 33 → `39443493…` on `ota/b237f86d`; fingerprints `18e8bc6a…` / `5e73a027…` / `8aeb975e…` with ws5's node_modules, tsc + vitest green on each (1440 / 1440 / 1435), `update:list` showed the bases on top before and the three on top after, all tagged. **Next bases: 36 `ota/f32caa45-1895-4b16-96b9-84834d1bef3f`, 34 `ota/71bccfde-ae29-4172-b2c3-6f2d37519b9a`, 33 `ota/39443493-56d1-4f2d-b04e-7993526543ec`.** 36's tree equals main for apps/mobile + packages/shared.
+**Re-cut**: before-state of all 294 playing cuts' cues in /tmp/percho-scratch/subs/cues-before-phase1082.json. `backfill_film_cues.py --playing --apply` from the reference worktree: cities 56/56, communities 237/238 (~20 s a film, 20:59–22:15). Skipped: Atlanta Country Club (`d679b461`, cut 20:53 by the old workers) — "a line is heard 0.64 s from where it was placed"; its stored cues grouped exactly by line under the old cutter, so each line was re-cut inside its own stored span (no pause snapping; before-state /tmp/percho-scratch/subs/atlanta-country-club-cues-before.json). Checked after: all 294 playing cuts hold exactly what the new cutter makes of the lines in the film (21 have lines the film left out — as voiced). Words a cue 4.06 (communities) / 4.07 (cities).
+**Pages**: `/demos/film-subtitles-v12` — six films, before (19 pt, from the backup) beside now (15 pt, read from the rows), and every cue of each. `/demos/feed-subtitles-v1` — a web feed of every film on show (291 with subtitles), one card a screen, reading `/api/mobile/feed?stage=3&videosOnly=1` at load (60 s CDN cache), so it shows what the app gets. Both live-checked (HTML 200, every video manifest 200, headless render).
+**Learnings**: the backfill prints nothing until it ends when redirected (no flush) — progress is read off the rows against the backup. The harness worktree's `scripts/render-worker` is an old commit: run anything that imports `captions` from the reference worktree.
+
 ## 2026-12-20 21:35 UTC — phase1083: the app's subtraction — every page audited; the feed's part built; a demo for the rest
 
 **Objective**: owner, 2026-12-20: 「需要对app做减法 更沉浸 你对每一个页面做一次评估然后给一个精简的方案」. Every screen of `apps/mobile` read (four inventories: feed; Search / Saved / Compare; the place pages; You / account / the agent's side), a plan of 25 numbered cuts given, and his answer per group: 一 「好 好 好」, 二 「淡出…需要讨论 / 好 / 好」, 三 四 「好」, 五 「给我demo」, 六 「好 好」, 七八九十 「给我demo」, 「全屏要裁剪 合并不方便 都先不做」.
