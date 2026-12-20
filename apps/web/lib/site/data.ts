@@ -27,6 +27,8 @@ export type SiteTour = {
   cover: string;
   videoUrl: string;
   posterUrl: string;
+  /** How long the film runs; null when its shot list cannot be read. */
+  seconds: number | null;
   /** What homes there cost, as the card prints it; null when the card has none. */
   price: string | null;
   /** The card's other figures: "A+ schools", "3 min to GA-400". */
@@ -53,7 +55,7 @@ export function tourFigures(glance: PlaceGlance | undefined): {
   return { price, facts };
 }
 
-type Films = Pick<HeroVideoIndex, 'byCommunity' | 'bodyByCommunity'>;
+type Films = Pick<HeroVideoIndex, 'byCommunity' | 'bodyByCommunity' | 'secondsByCommunity'>;
 
 export function projectSite(
   rows: readonly PoolCommunityDTO[],
@@ -73,6 +75,7 @@ export function projectSite(
       cover: row.heroUrl,
       videoUrl: streamManifestUrl(uid),
       posterUrl: streamPosterUrl(uid),
+      seconds: films.secondsByCommunity.get(row.id) ?? null,
       ...tourFigures(row.glance),
     });
   }

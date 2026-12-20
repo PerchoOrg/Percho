@@ -39,11 +39,35 @@ const passReasonOf = (value: string | null): PassReason | null =>
 
 const GREEN = '#0E4534';
 
-function post(code: string, path: string, body: unknown): Promise<boolean> {
+/** How long a card stays on the screen before it counts as looked at. */
+const VIEW_REST_MS = 1000;
+
+const BROWSER_KEY = 'percho-picks-browser';
+
+/**
+ * A random id this browser keeps (phase1071), sent with every act on the page:
+ * one phone's visits read as one visitor's, and a browser that turns up on
+ * several buyers' pages is ours. Nothing in it says who. Undefined where
+ * storage is closed — the act is recorded without it.
+ */
+function browserId(): string | undefined {
+  try {
+    let id = localStorage.getItem(BROWSER_KEY);
+    if (!id) {
+      id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+      localStorage.setItem(BROWSER_KEY, id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+
+function post(code: string, path: string, body: Record<string, unknown>): Promise<boolean> {
   return fetch(`/api/picks/${code}/${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, browser: browserId() }),
   })
     .then((r) => r.ok)
     .catch(() => false);
@@ -61,7 +85,7 @@ const PageWords = createContext<Words>(WORDS);
 
 function usePost(code: string) {
   const previewing = useContext(Previewing);
-  return (path: string, body: unknown): Promise<boolean> =>
+  return (path: string, body: Record<string, unknown>): Promise<boolean> =>
     previewing ? Promise.resolve(true) : post(code, path, body);
 }
 
@@ -97,7 +121,7 @@ export function PicksView({
   const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
   const w = WORDS;
-  const send = (path: string, body: unknown) =>
+  const send = (path: string, body: Record<string, unknown>) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
   // Kept across renders: the map is drawn again whenever its points are new ones.
   const points = useMemo(
@@ -346,6 +370,33 @@ function PlaceCard({
   const [saved, setSaved] = useState(place.reaction.note ?? '');
   const [writing, setWriting] = useState(false);
   const send = usePost(code);
+  const previewing = useContext(Previewing);
+
+  // The card come to rest on the screen, told once a visit (phase1071): half
+  // of it in view for a second — a flick past it to the foot of the page is
+  // not a look. It tells a card passed over from one never scrolled to.
+  const card = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = card.current;
+    if (previewing || !el || typeof IntersectionObserver === 'undefined') return;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(rest);
+        if (!entry?.isIntersecting) return;
+        rest = setTimeout(() => {
+          watcher.disconnect();
+          void post(code, 'event', { kind: 'view', placeId: place.id });
+        }, VIEW_REST_MS);
+      },
+      { threshold: 0.5 },
+    );
+    watcher.observe(el);
+    return () => {
+      clearTimeout(rest);
+      watcher.disconnect();
+    };
+  }, [code, place.id, previewing]);
 
   const choose = (v: Exclude<Verdict, null>) => {
     const next = verdict === v ? null : v;
@@ -377,6 +428,7 @@ function PlaceCard({
   return (
     // The id is what a follower's email links to (phase950).
     <article
+      ref={card}
       id={place.slug}
       className="relative scroll-mt-4 overflow-hidden rounded-2xl border border-[#E2E2E2]"
     >
@@ -407,11 +459,19 @@ function PlaceCard({
           style={{ backgroundImage: `url(${place.cover})` }}
           aria-label={`Explore ${place.name}`}
         >
-          {/* Owner: 「watch tour改成explore this neighborhood」. */}
+          {/* Owner: 「watch tour改成explore this neighborhood」. The film's length
+              beside his words (phase1071) is what says it is a film: the first
+              buyer opened the homes of seven communities and played one of
+              their tours. */}
           {place.film ? (
             <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-black/65 py-2 pr-4 pl-3 text-[15px] font-semibold text-white">
               <PlayIcon />
               {place.kind === 'city' ? w.exploreCity : w.exploreCommunity}
+              {place.film.seconds ? (
+                <span className="font-medium tabular-nums opacity-85">
+                  · {w.filmLength(place.film.seconds)}
+                </span>
+              ) : null}
             </span>
           ) : null}
         </button>

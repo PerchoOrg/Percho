@@ -9,6 +9,11 @@
  * on how many days, which tours and how far, what was answered and why, and
  * whether the shortlist was sent. With five buyers each one's own line of
  * events says more than any average.
+ *
+ * Since phase1071 an act names the browser it came from (`detail.browser`, a
+ * random id the page keeps there; the app sends none) and a card come to rest
+ * on the screen is an act of its own (`view`) — so one visitor's visits can be
+ * told from another's, and a card passed over from one never scrolled to.
  */
 import { PASS_REASONS, PASS_REASON_WORDS } from '@percho/shared/picks';
 
@@ -34,6 +39,8 @@ export interface ReadoutPlace {
 export type Answer = 'like' | 'maybe' | 'pass';
 
 export interface PlaceReadout extends ReadoutPlace {
+  /** Its card came to rest on the screen, or something on it was tapped. */
+  seen: boolean;
   /** The tour was started; and the furthest mark it reached, of 25 / 50 / 90. */
   played: boolean;
   watched: 0 | 25 | 50 | 90;
@@ -65,8 +72,15 @@ export interface Readout {
   /** The last time the shortlist was sent; and whether an answer changed after it. */
   sentAt: string | null;
   changedSince: boolean;
+  /**
+   * Whether any visit told which cards came on screen. Those before phase1071
+   * did not: of a page read only then, "not seen" cannot be said.
+   */
+  seenTold: boolean;
+  /** The browsers its acts came from, in the order they first appeared. */
+  browsers: string[];
   places: PlaceReadout[];
-  timeline: { at: string; text: string }[];
+  timeline: { at: string; text: string; browser: string | null }[];
 }
 
 const answerOf = (value: unknown): Answer | null =>
@@ -78,6 +92,9 @@ const reasonWords = (value: unknown): string | null => {
 };
 
 const MARKS = [25, 50, 90] as const;
+
+const browserOf = (e: ReadoutEvent): string | null =>
+  typeof e.detail?.browser === 'string' ? e.detail.browser : null;
 
 /** One event as a line: "Watched half of Harvest Park". */
 function line(e: ReadoutEvent, name: string): string {
@@ -96,6 +113,8 @@ function line(e: ReadoutEvent, name: string): string {
     }
     case 'map':
       return 'Opened the map';
+    case 'view':
+      return `Scrolled to ${name}`;
     case 'homes':
       return `Looked at the homes in ${name}`;
     case 'home':
@@ -146,6 +165,7 @@ export function readout(input: {
     );
     return {
       ...p,
+      seen: mine.length > 0,
       played: mine.some((e) => e.kind === 'play' || e.kind === 'watch'),
       watched: reached.length > 0 ? (Math.max(...reached) as 25 | 50 | 90) : 0,
       homesSeen: mine.some((e) => e.kind === 'homes' || e.kind === 'home'),
@@ -175,10 +195,13 @@ export function readout(input: {
       events.some(
         (e) => (e.kind === 'verdict' || e.kind === 'note') && Date.parse(e.at) > Date.parse(sentAt),
       ),
+    seenTold: events.some((e) => e.kind === 'view'),
+    browsers: [...new Set(events.flatMap((e) => browserOf(e) ?? []))],
     places,
     timeline: events.map((e) => ({
       at: e.at,
       text: line(e, (e.placeId && nameOf.get(e.placeId)) || 'a place no longer on the page'),
+      browser: browserOf(e),
     })),
   };
 }

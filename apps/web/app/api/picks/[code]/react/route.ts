@@ -23,8 +23,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const body = await readBody(req, pickReactSchema);
   if ('response' in body) return body.response;
   try {
-    const { communityId, verdict, note, passReason } = body.data;
-    return (await react(code.data, communityId, { verdict, note, passReason }))
+    const { communityId, verdict, note, passReason, browser } = body.data;
+    return (await react(code.data, communityId, { verdict, note, passReason }, browser))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {

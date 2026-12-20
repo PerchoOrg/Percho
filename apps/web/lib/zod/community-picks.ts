@@ -134,6 +134,19 @@ export const pickSendSchema = z.object({
 
 export const pickCodeSchema = z.string().regex(/^[a-z0-9]{6,16}$/);
 
+/**
+ * Which browser an act on the page came from (phase1071): a random id the page
+ * keeps in the browser, so one phone's visits read as one visitor's and ours
+ * can be told from the buyer's. The app sends none.
+ */
+const browser = z
+  .string()
+  .regex(/^[a-z0-9]{8,32}$/)
+  .optional();
+
+/** A request that says nothing but who sent it: the shortlist's send. */
+export const pickBrowserSchema = z.object({ browser });
+
 /** `communityId` names a city of the list too (phase916). */
 export const pickReactSchema = z.object({
   communityId: placeId,
@@ -142,20 +155,25 @@ export const pickReactSchema = z.object({
   note: note.nullable().optional(),
   /** Why a place was passed (phase1063): one of the page's few, or null to take it back. */
   passReason: z.enum(PASS_REASONS).nullable().optional(),
+  browser,
 });
 
 /**
  * What only the page can tell (phase1063): how far a tour was watched, the
- * map of the picks opened, a community's homes opened.
+ * map of the picks opened, a community's homes opened — and a place's card
+ * come to rest on the screen (`view`, phase1071), which tells a card passed
+ * over from one never scrolled to.
  */
 export const pickEventSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('watch'),
     placeId,
     pct: z.union([z.literal(25), z.literal(50), z.literal(90)]),
+    browser,
   }),
-  z.object({ kind: z.literal('map'), placeId: placeId.optional() }),
-  z.object({ kind: z.literal('homes'), placeId }),
+  z.object({ kind: z.literal('map'), placeId: placeId.optional(), browser }),
+  z.object({ kind: z.literal('homes'), placeId, browser }),
+  z.object({ kind: z.literal('view'), placeId, browser }),
 ]);
 export type PickEvent = z.infer<typeof pickEventSchema>;
 
@@ -164,6 +182,7 @@ export const pickSeenSchema = z.object({
   communityId: placeId.optional(),
   watched: z.boolean().optional(),
   homeId: z.string().uuid().optional(),
+  browser,
 });
 
 export const pickFollowSchema = z.object({
