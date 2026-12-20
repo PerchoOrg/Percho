@@ -75,6 +75,7 @@ import {
 	aroundLinkUrl,
 	aroundPlaceId,
 } from "../../lib/gesture/tap-slot";
+import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
 import { openLink } from "../../lib/open-link";
@@ -275,7 +276,7 @@ function TourVideo({
 	useFilmWatch(player, watchId, "page", true);
 
 	useEffect(() => {
-		player.muted = !soundOn;
+		setMuted(player, !soundOn);
 	}, [player, soundOn]);
 
 	// A place's deck opens OVER this page (phase404.5) and its first card
