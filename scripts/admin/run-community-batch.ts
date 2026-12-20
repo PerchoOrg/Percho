@@ -400,7 +400,7 @@ async function main() {
         const emptied = photos.kept?.emptied ?? [];
         const what = whole
           ? `${ids.length} shots (was ${film.photoIds.length}), ${fresh} new`
-          : `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ') || '—'} filled again${emptied.length ? `, ${emptied.length} left out` : ''}`;
+          : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}`;
         try {
           const b = await openBoard(
             sb,

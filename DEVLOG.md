@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 03:15 UTC — phase1069.5: ten films mended — what was filled, what was left out
+
+**Run**: `GEMINI_VO_MODEL=claude-opus-5-5 tour:batch … --replan` on ten of the 104 with a rejected shot (M West II first, then River Club, Suwanee Green, Summerwind, Heritage at Roswell, Eagle Watch, Parkview Estates, Jamestown, Highland Pointe, Cambridge). All ten on /review with a note; none passed by me. Every other shot in its place, every voice the one it had; 2–6 sections a film kept their lines word for word. Opus: 10 calls, $0.70 ($0.04 where one line was written, $0.08–0.09 for three) — ledger $260.18 of $330.
+**Of 24 rejected shots, 12 were filled and 12 left out**: `keepShots` fills a slot only from the fresh plan's own shots not already in the film, and a minute's plan has few to spare. What went: mostly school shots (Parkview Estates' three — Sandtown Middle's library, Westlake High's ball field and courts — so it is 12 shots now; Dacula Middle and High in Summerwind; Crabapple Middle; DeSana Middle's scoreboard), two chains (Bates Ace Hardware, John's Creek Ace Hardware, LA Fitness), a deer on a trail, The Fresh Market at night. A school whose other photos are already in the film has nothing to give.
+**Suwanee Green: 25 → 29.** Its cut (2026-12-03) had dropped four shots its plan holds; a mend starts from the plan, so they are back — among them a Martin Farm Park sign and Tequila Mama's front with an employee in the doorway. The reviewer sees them on the board.
+**The Mac**: restarts its reporter (`com.percho.mac-report`) once nothing is rendering, so its send-back re-plans run with Opus and keep the standing lines. `tour:batch` says "nothing filled again" when a film only lost shots.
+
 ## 2026-12-20 03:00 UTC — phase1069.4: a film mended, not re-written — only its rejected shots filled again, only their sections' lines written
 
 **Owner**, on the ten re-planned films: 「检查有没有照片变动 如果没有 就不需要调用opus 对吧？如果有变化 能只对那一个模块的视频 编排 配音变动但是不改变其它部分吗？」 → plan laid out → 「做」, then 「先给我做10个模块的」.
