@@ -89,6 +89,20 @@ const USD_PER_MINUTE_MONTH = 5 / 1000;
  */
 const MIN_AGE_HOURS = 24;
 
+/**
+ * Is a video shown to be the pipeline's own? PURE.
+ *
+ * By the worker's stamp (`madeByPipeline`), or — phase1069.15 — by being a
+ * replaced cut: an assembly row names it and nothing that plays does. An
+ * assembly is the pipeline's own output, and Cloudflare keeps only a video's
+ * `name`, so the stamp is on none of the account's 1,006 videos (2026-12-20,
+ * the account full at 1,000 minutes; owner: 「b」 — delete the replaced cuts).
+ * A video nothing points at still needs the stamp: it may be someone's upload.
+ */
+export function provenOurs(stamped: boolean | undefined, klass: ClassifiedAsset['klass']): boolean {
+  return stamped === true || klass === 'superseded';
+}
+
 export function classifyStreamAssets(input: {
   assets: StreamAsset[];
   /** uid → what still points at it. Absent = nothing in the database does. */
@@ -123,7 +137,7 @@ export function classifyStreamAssets(input: {
   const deletable = assets.filter(
     (a) =>
       a.klass !== 'live' &&
-      a.madeByPipeline === true &&
+      provenOurs(a.madeByPipeline, a.klass) &&
       now - new Date(a.created).getTime() >= minAge,
   );
 

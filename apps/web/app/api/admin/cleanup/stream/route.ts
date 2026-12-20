@@ -87,7 +87,8 @@ export async function POST(req: Request) {
       skipped.push({ uid, why: 'became live since the list was built' });
       continue;
     }
-    if (!ours.has(uid)) {
+    // A replaced cut is the pipeline's own by its assembly row (`provenOurs`).
+    if (!ours.has(uid) && refs.get(uid) !== 'superseded') {
       skipped.push({ uid, why: 'not made by the pipeline — an upload is never deleted here' });
       continue;
     }
