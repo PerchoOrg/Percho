@@ -158,4 +158,19 @@ describe('only what the pipeline made can be deleted', () => {
     });
     expect(report.deletable.map((a) => a.uid)).toEqual(['old-cut']);
   });
+
+  it('takes a replaced cut as the pipeline own without the stamp, and nothing else (phase1069.15)', () => {
+    const old = '2026-01-01T00:00:00Z';
+    const report = classifyStreamAssets({
+      assets: [
+        { uid: 'replaced', created: old, duration: 60, state: 'ready' },
+        { uid: 'playing', created: old, duration: 60, state: 'ready' },
+        { uid: 'loose', created: old, duration: 60, state: 'ready' },
+        { uid: 'just-replaced', created: '2026-12-02T12:00:00Z', duration: 60, state: 'ready' },
+      ],
+      refs: buildRefMap({ live: ['playing'], assemblies: ['replaced', 'just-replaced'] }),
+      now: Date.parse('2026-12-03T00:00:00Z'),
+    });
+    expect(report.deletable.map((a) => a.uid)).toEqual(['replaced']);
+  });
 });
