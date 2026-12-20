@@ -15,7 +15,9 @@
  *   - writes 0..1 playback progress into the caller's `progress` shared value,
  *     for a caller that wants to draw a progress bar (see `CommunityFace`),
  *   - a card that is not on top leaves the network to a top card that is
- *     still starting cold (`lib/media/front-film.ts`).
+ *     still starting cold (`lib/media/front-film.ts`),
+ *   - the app's first film loads only once the audio session is held for it
+ *     (`lib/media/session-hold.ts`).
  *
  * A no-video card is a first-class state elsewhere (task-1 renders a static
  * hero); this component assumes a real `url`.
@@ -61,6 +63,7 @@ import {
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
 import { letGo, takeOver } from "../lib/media/one-player";
+import { sessionHold } from "../lib/media/session-hold-clip";
 import { markFilmStart } from "../lib/usage/timing";
 import { useFilmWatch } from "../lib/usage/use-film-watch";
 import { useSoundStore } from "../state/sound";
@@ -271,11 +274,27 @@ export function CardVideo({
 		return () => clearTimeout(timer);
 	}, [load, isTop, frontStarting]);
 
-	const player = useVideoPlayer(load || isTop ? url : null, (p) => {
-		p.loop = true;
-		p.muted = true;
-		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
-	});
+	/**
+	 * The app's first film waits for the audio session to be held for it —
+	 * until a silent local clip plays, once per launch, a second at most
+	 * (`lib/media/session-hold.ts`). Every later film finds it ready.
+	 */
+	const sessionReady = useSyncExternalStore(
+		sessionHold.subscribe,
+		sessionHold.ready,
+	);
+	useEffect(() => {
+		sessionHold.request();
+	}, []);
+
+	const player = useVideoPlayer(
+		sessionReady && (load || isTop) ? url : null,
+		(p) => {
+			p.loop = true;
+			p.muted = true;
+			p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
+		},
+	);
 	useFilmWatch(player, watchId, "feed", isTop);
 	// A new source is a new player, and it starts unframed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
@@ -419,6 +438,7 @@ export function CardVideo({
 		const sub = player.addListener("timeUpdate", ({ currentTime }) => {
 			if (!isTop) return;
 			if (currentTime >= UNDER_WAY_S) frontFilm.settle(player);
+			sessionHold.playedTo(currentTime);
 			const dur = player.duration;
 			if (!dur || dur <= 0) return;
 			const ratio = currentTime / dur;
