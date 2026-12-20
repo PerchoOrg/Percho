@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:16 UTC — phase1079: the first film's sound confirmed fixed on his phone; the trace taken out
+
+**Owner**: 「修好了！！」 (install `2b3e1094`, fresh, store 1.2.0 (36) with phase1078.1's update `01a29432…`, 16:15 UTC).
+**The trace agrees**: the first film card (`…10c06b`) came to the front loading (`film_start` 400 ms), went `readyToPlay` 53 ms later, waited out the tutorial and played from 21.456 s of the trace; across the whole session not one `mutedChange` — the 15 `muted` rows are each player's first reading at mount, all `false`. The run before the fix had 1,200 flips in 0.6 s at the same point.
+**Change**: phase1077's trace removed (`film-trace.ts` + test, `use-film-trace.ts`, `FilmTraceEvent`, its line in `CardVideo`). It sent up to 16 events a launch from every phone running it. Rows already stored stay in `mobile_events` (type `film_trace`); nothing reads them.
+**Kept**: phase1076's `ready` latch — added on a wrong reading, but it is what the fixed build was heard with (this first film took that path), and it only keeps a loading film from being rewound and played before it is loaded. phase1078's `setMuted` rule is the fix.
+**Checks**: mobile tsc 0, vitest 1439, biome clean on the touched files.
+**Next**: OTA on his word (the trace is on 36/34/33 until then).
+
 ## 2026-12-20 16:06 UTC — phase1078.1: OTA — a player's muted written once, narrow, 36 + 34 + 33
 
 **Owner**: 「ota」. Narrow: `git diff 3451fac96^ 3451fac96 -- apps/mobile packages/shared` (`mute.ts` + test, `CardVideo`, `HomePhotoFace`, `TourHero`, `one-player.ts` + test) on each runtime's newest tag (phase1077.1's, so the trace is still in). Per base: own checkout and install, the patch seen applied, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before the publish (nothing foreign), tagged and pushed.
