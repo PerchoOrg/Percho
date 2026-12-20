@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:58 UTC — phase1069.12: 217 earlier films supplemented — all on /review
+
+**Run**: `GEMINI_VO_MODEL=claude-opus-5-5 tour:batch <217> --replan --supplement usable` — every film on show but the twenty reworked today and Old Town Suwanee. 217 ok, 0 failed.
+**Checked after** (against each film's cut before 19:20): shots 3,535 → 5,298 (1,892 photos added, unusable ones out and mostly filled); film length summed 11,094 s → 16,916 s (a film averages 51 → 78 s; 73 reach ~90 s); every film grew. No usable shot of a film lost; no unusable photo in any new plan; no photo `approved` with a board defect's reason (the phase1069.9 fix held).
+**Cost**: Opus 221 calls, $25.82 — the Claude ledger is at $288.65 of its $330 cap ($41 left). A send-back's re-plan writes with Opus too (phase1069.4).
+**Boards**: 217 in To review, none passed by me. A film's cut changes only when its board is passed.
+**Learnings**: never switch branches in a worktree a batch is running from — the merge into main went through ws4 mid-run (a second's window; no run read the old files, checked).
+
 ## 2026-12-20 19:20 UTC — phase1080.1: OTA — the main feed deals no homes; the players' trace out; narrow, 36 + 34 + 33
 
 **Owner**: asked what on main had not gone out, was told phase1072 and phase1080, then 「ota」. Two patches from main's merges (`git diff --binary <merge>^1 <merge> -- apps/mobile packages/shared`): phase1072 (`0557507c6`, the tab hands the composer no homes + its test) and phase1080 (`442d9405f`, merged as phase1079/trace-out: `useFilmTrace` out of `CardVideo`, `FilmTraceEvent` out of `events.ts`, the three `film-trace` files deleted). Clean `git apply` on every tree, seen applied (no `homes: testHomesRef.current` left in `feed.tsx`, the three files gone, the new test present). Done in ws5 with its own node_modules (main's lockfile).
