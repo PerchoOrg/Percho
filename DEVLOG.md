@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 08:10 UTC — phase1073.1: OTA — question-card pictures, narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff b13ef2e3f^1 b13ef2e3f -- apps/mobile packages/shared` (content.ts, question-frames.ts and its test) on each runtime's newest tag, plus the 16 `question-doors` files so the tagged tree's test passes (the app reads them from percho.co, live since `b13ef2e3f`). phase1072's app change (main feed deals no homes) is NOT in it.
+- 36 → `e05af0bd…` on `ota/4c3b190f`, fingerprint `18e8bc6a…`
+- 34 → `5b445436…` on `ota/a404156c`, fingerprint `5e73a027…` (`buildNumber` "34" already in the tag's app.json)
+- 33 → `3ee765b5…` on `ota/c50f0f6f`, fingerprint `8aeb975e…` with main's node_modules
+All clean applies, tsc clean, feed tests 519/519 on each tree, `update:list` re-read before each publish (nothing foreign between), all three tagged. **Next bases: 36 `ota/e05af0bd-3e4c-4ece-937a-87cb1539dc62`, 34 `ota/5b445436-2e17-4404-98ac-0a6b302bb063`, 33 `ota/3ee765b5-100d-46f4-a384-3785deda022a`.** Arrives on the second cold start.
+
 ## 2026-12-20 07:45 UTC — phase1073: question-card pictures are fixed files, never a film's frame
 
 **Owner**, photo of "Established or brand new?" with two grey plates: 「这个页面一直加载不出来图片」; then, mid-fix: 「问题和tradeoff卡上的背景不能被动态的视频影响」.
