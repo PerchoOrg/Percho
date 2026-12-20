@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:45 UTC — phase1081.1: OTA — question cards (foot, photos, each person's questions), narrow, 36 + 34 + 33
+
+**Owner**: 「改完ota」. Three patches from main's merges, applied in order on each runtime's newest tag (`git apply --3way --binary`): phase1075 (`4fdfad102`, the empty foot), phase1078 question photos (`cb7f5315b`, incl. the two PNGs deleted), phase1081 (`c4e855957`); plus `apps/web/public/question-doors` checked out so the tag tree's test finds its files. Seen applied on every tree (no "Next up", `q-agent-area` present, `drive.jpg` named, PNGs gone), no conflicts.
+- 36 → `83c5be97…` on `ota/b7ed5913`, fingerprint `18e8bc6a…`, vitest 1444/1444
+- 34 → `c9c3c39e…` on `ota/6a54d2c1`, fingerprint `5e73a027…`, vitest 1444/1444
+- 33 → `02e5ab36…` on `ota/15c3e161`, fingerprint `8aeb975e…`, vitest 1439/1439
+tsc clean on all three; `update:list` re-read before each publish (nothing foreign between); all tagged. **Next bases: 36 `ota/83c5be97-7ba9-43ab-9fa6-2a291cf43429`, 34 `ota/c9c3c39e-aa5a-4ed9-a36a-b83f88002e9c`, 33 `ota/02e5ab36-1c90-40bd-aaac-a0ebc0fce4f1`.** Not in it: phase1079's removal of the players' trace (another session's; the store trees still carry phase1077's temporary trace).
+
 ## 2026-12-20 16:25 UTC — phase1081: each kind of person is asked their own questions; an agent is asked where their clients buy
 
 **Owner**, on `/demos/question-review-v2` part A: 「租房也问新旧」「经纪人不问价位」, then 「改完ota」.
