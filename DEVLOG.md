@@ -28,7 +28,9 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-20 16:16 UTC — phase1079: the first film's sound confirmed fixed on his phone; the trace taken out
+## 2026-12-20 16:16 UTC — phase1080: the first film's sound confirmed fixed on his phone; the trace taken out
+
+**Number**: committed and merged as `phase1079` (`e35a12ce9`, merge `442d9405f`, branch `phase1079/trace-out`) — the number was already taken by `phase1079/device-id`; the check saw it and the merge went on. This entry is phase1080.
 
 **Owner**: 「修好了！！」 (install `2b3e1094`, fresh, store 1.2.0 (36) with phase1078.1's update `01a29432…`, 16:15 UTC).
 **The trace agrees**: the first film card (`…10c06b`) came to the front loading (`film_start` 400 ms), went `readyToPlay` 53 ms later, waited out the tutorial and played from 21.456 s of the trace; across the whole session not one `mutedChange` — the 15 `muted` rows are each player's first reading at mount, all `false`. The run before the fix had 1,200 flips in 0.6 s at the same point.
