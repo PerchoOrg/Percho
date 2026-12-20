@@ -28,7 +28,7 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-20 09:40 UTC — phase1076: the first card's sound — the session hold did not fix it and is taken out; the first card now starts as every later card does
+## 2026-12-20 08:48 UTC — phase1076: the first card's sound — the session hold did not fix it and is taken out; the first card now starts as every later card does
 
 **Owner**, on the store app with phase1074.1's OTA (install `44e01d3f`, update `01a2928d…` = group `141b9c7d`, confirmed in `mobile_events`): 「声音还是有问题」, then 「只有第一个卡 第二个不卡 滑回第一个还是接着卡」 and 「explore里也不卡 就feed卡」.
 **What that rules out**: phase1074's reading (the audio session first activated under the first film) — wrong: the hold clip was in place and the first card still dropped sound, and a session cause would not come back on returning to the card. The film itself: the same film is fine on its Explore page, and the audio renditions of a film that dropped (Acworth, Glen Abbey) and one that did not (St Marlo) are alike — AAC-LC 48 kHz stereo, 4 s segments, no timestamp jump in any packet.
