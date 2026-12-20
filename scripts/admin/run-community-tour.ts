@@ -30,6 +30,10 @@
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
  *                      # cut it without putting it on show; `pnpm film:review` shows and
  *                      # releases it (phase841)
+ *   pnpm tour windward --run <id> --steps plan --replace <photo-id,…>
+ *                      # those shots filled again, every other shot and line kept (phase1069.4)
+ *   pnpm tour windward --run <id> --steps plan --keep-lines
+ *                      # planned again; a section showing the same photos keeps its line
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
  *                      # re-plan after a /review send-back: only the marked shots change
  *                      # (phase1032; the Mac runs it for the board)
@@ -243,7 +247,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--notes' &&
       argv[argv.indexOf(a) - 1] !== '--section' &&
       argv[argv.indexOf(a) - 1] !== '--draft' &&
-      argv[argv.indexOf(a) - 1] !== '--keep-board',
+      argv[argv.indexOf(a) - 1] !== '--keep-board' &&
+      argv[argv.indexOf(a) - 1] !== '--replace',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -285,6 +290,23 @@ function parseArgs(): {
     // (`film:review live`, or Put on show on the page). So is a whole film.
     offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
     ...(agentFilm ? { agentFilm } : {}),
+  };
+}
+
+/**
+ * `--replace <photo-id,…>` (phase1069.4): the run's plan as it stands, these
+ * shots filled again the way a send-back fills them and every other shot, its
+ * line and its recording kept — how `tour:batch --replan` takes the photos
+ * rejected since a film was cut out of it.
+ */
+function replacing(stepResults: unknown, ids: string | undefined) {
+  if (!ids) return undefined;
+  const shots =
+    (stepResults as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)?.photos?.shots ??
+    [];
+  return {
+    shown: shots.map((s) => s.photo_id ?? ''),
+    rejected: new Set(ids.split(',').filter(Boolean)),
   };
 }
 
@@ -595,11 +617,17 @@ async function main() {
             process.stdout.write(`${(printed as { hashed: number }).hashed} fingerprinted · `);
           }
         }
-        result = await runPlan(
-          sb,
-          await getRun(sb, runId as string, scope).then((r) => r ?? run),
-          await keepBoardOf(sb, flagValue(process.argv.slice(2), 'keep-board'), runId as string),
-        );
+        {
+          const current = (await getRun(sb, runId as string, scope)) ?? run;
+          const argv = process.argv.slice(2);
+          result = await runPlan(
+            sb,
+            current,
+            (await keepBoardOf(sb, flagValue(argv, 'keep-board'), runId as string)) ??
+              replacing(current.step_results, flagValue(argv, 'replace')),
+            { keepLines: argv.includes('--keep-lines') },
+          );
+        }
         // The community's own photos were all dropped by `tag`, so `listings`
         // saw them pending and stood aside. Now that they are gone it runs
         // (owner 2026-12-03: FMLS listing photos when there is no footage).

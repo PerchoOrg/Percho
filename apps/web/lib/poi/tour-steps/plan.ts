@@ -15,6 +15,7 @@ import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
+import type { StandingScript } from '../tour-orchestrator/narration';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
@@ -53,7 +54,17 @@ export interface KeepBoard {
   rejected: ReadonlySet<string>;
 }
 
-export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
+export async function runPlan(
+  sb: TourDb,
+  run: RunRow,
+  keep?: KeepBoard,
+  /**
+   * `keepLines`: a section showing the same photos as in the run's last plan
+   * keeps its line and its recording (`standingLines`, phase1069.4). Always so
+   * for a send-back.
+   */
+  opts: { keepLines?: boolean } = {},
+) {
   const photosStep = (run.step_results.photos ?? {}) as {
     results?: Record<string, unknown>;
     auto_tag?: unknown;
@@ -519,7 +530,15 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
   //
   // Text only. Synthesis and placement belong to the worker, which is the only
   // place the real timeline is known — see `NarrationSection.startClip`.
-  const narration = await writeNarration(sb, run, plannedCut, story?.brief ?? null);
+  const narration = await writeNarration(
+    sb,
+    run,
+    plannedCut,
+    story?.brief ?? null,
+    keep || opts.keepLines
+      ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
+      : undefined,
+  );
   // A failed call used to leave the previous cut's script in place, marked ok
   // (phase825: Hemingway re-planned to 20 shots under a script written for
   // 17). A script belongs to its cut: with no fresh one the plan stops, and
@@ -615,7 +634,12 @@ export async function runPlan(sb: TourDb, run: RunRow, keep?: KeepBoard) {
     unapproved: demote.length,
     ownShots,
     plan,
-    narration: { lines: narration.segments.length, voice: narration.voice, error: narration.error },
+    narration: {
+      lines: narration.segments.length,
+      voice: narration.voice,
+      error: narration.error,
+      ...(narration.kept ? { kept: narration.kept } : {}),
+    },
     bgm,
   };
 }
@@ -822,6 +846,7 @@ async function writeNarration(
   run: RunRow,
   shots: unknown[],
   story: string | null = null,
+  standing?: StandingScript,
 ) {
   const { runNarration } = await import('../tour-orchestrator/narration');
   // A city (phase318) has no `city` or `narration_voice` column — its name is
@@ -952,6 +977,7 @@ async function writeNarration(
       bucket?: string | null;
       poi_name?: string | null;
       poi_id?: string | null;
+      photo_id?: string | null;
       duration_s: number;
     }>,
     {
@@ -968,6 +994,7 @@ async function writeNarration(
       ...(unseenChains.length ? { unseenChains } : {}),
       facts,
     },
+    standing,
   );
 
   // A FAILED RUN MUST NOT ERASE A GOOD SCRIPT.

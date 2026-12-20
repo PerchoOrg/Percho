@@ -117,6 +117,8 @@ function timeline(clips: NarrationClip[], xfade: number): { starts: number[]; en
 export interface NarrationClip {
   poi_name?: string | null;
   poi_id?: string | null;
+  /** The shot's photo — what `standingLines` matches a section by. */
+  photo_id?: string | null;
   bucket?: string | null;
   duration_s: number;
   label_distance?: string | null;
@@ -282,6 +284,12 @@ export interface NarrationContext {
    */
   unseenChains?: Array<{ name: string; miles: number }>;
   sections: NarrationSection[];
+  /**
+   * Sections whose line already stands (`standingLines`): section index → its
+   * words, or null where it was left silent. Only the other sections are
+   * written.
+   */
+  kept?: ReadonlyMap<number, string | null>;
 }
 
 /** Words a line needs before a clause about the chains fits inside it. */
@@ -327,7 +335,10 @@ export function chainSection(sections: readonly NarrationSection[]): NarrationSe
 export function buildNarrationPrompt(ctx: NarrationContext): string {
   const where = [ctx.city, ctx.state].filter(Boolean).join(', ');
   const facts = ctx.facts ?? {};
-  const chainLine = ctx.unseenChains?.length ? chainSection(ctx.sections) : undefined;
+  const kept = ctx.kept ?? new Map<number, string | null>();
+  const chainLine = ctx.unseenChains?.length
+    ? chainSection(ctx.sections.filter((s) => !kept.has(s.index)))
+    : undefined;
   const timeline = ctx.sections
     .map((s) => {
       const secs = s.endS - s.startS;
@@ -340,10 +351,22 @@ export function buildNarrationPrompt(ctx: NarrationContext): string {
       // The facts, indented under the section. This is the whole difference
       // between a line that captions the picture and one that tells you
       // something: before this, the model had nothing but the name.
+      if (kept.has(s.index)) {
+        const line = kept.get(s.index);
+        return `${head}\n     ALREADY SPOKEN — ${line ? `stays word for word: "${line}"` : 'stays silent'}`;
+      }
       const known = s.poiIds.map((id) => facts[id]).filter((f): f is PlaceFact => !!f);
       return known.length > 0 ? `${head}\n${renderFacts(known)}` : head;
     })
     .join('\n');
+  const recut =
+    kept.size > 0
+      ? `\nTHIS FILM IS BEING RE-CUT, NOT RE-WRITTEN. The sections marked ALREADY SPOKEN
+are recorded and stay exactly as they are: do not return them, and do not
+repeat what they say. Write lines ONLY for the other sections — they hold new
+shots — so that each new line belongs with the lines around it, in the same
+voice. Every rule below applies to the lines you write.\n`
+      : '';
 
   const angles = ctx.angles ?? [];
   const noun = ctx.placeKind ?? 'community';
@@ -357,7 +380,7 @@ The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 
 ${timeline}
-${
+${recut}${
   overall.length > 0
     ? `\nTrue of the film as a whole:\n${overall.map((f) => `  · ${f}`).join('\n')}\n`
     : ''
@@ -718,6 +741,74 @@ export interface NarrationResult {
   warnings: string[];
   ok: boolean;
   error?: string;
+  /** Sections whose line stood as it was (`standingLines`); absent when none did. */
+  kept?: number;
+}
+
+/** A film's script as it stands: the cut it was written for, and its lines. */
+export interface StandingScript {
+  /** The photos of that cut, in film order. */
+  photoIds: readonly string[];
+  /** Its sections — clip ranges into `photoIds`. */
+  sections: ReadonlyArray<{ index: number; startClip: number; endClip: number }>;
+  /** Its lines, by section index; a section with none was left silent. */
+  segments: ReadonlyArray<{ index: number; text: string }>;
+  voice: string;
+}
+
+/**
+ * The script a run's last plan wrote (`step_results.photos`), or undefined when
+ * it has none to keep. PURE.
+ */
+export function standingScriptOf(photosStep: unknown): StandingScript | undefined {
+  const step = photosStep as {
+    shots?: Array<{ photo_id?: string | null }>;
+    narration?: {
+      sections?: Array<{ index: number; startClip: number; endClip: number }>;
+      segments?: Array<{ index: number; text: string }>;
+      voice?: string;
+    };
+  } | null;
+  const n = step?.narration;
+  if (!step?.shots?.length || !n?.sections?.length || !n.voice) return undefined;
+  return {
+    photoIds: step.shots.map((s) => s.photo_id ?? ''),
+    sections: n.sections,
+    segments: n.segments ?? [],
+    voice: n.voice,
+  };
+}
+
+/**
+ * The lines that stand when a film is cut again (phase1069.4). PURE.
+ *
+ * Owner 2026-12-20: 「如果有变化 能只对那一个模块的视频 编排 配音变动但是不
+ * 改变其它部分吗」. A section of the new cut that shows exactly the photos, in
+ * the same order, of a section of the cut the script was written for keeps
+ * that section's line word for word — or its silence — and so its recording
+ * (the worker reads a line voiced before back by its words, phase594). Returns
+ * section index → words, null for a silent one; a section not in it is new.
+ */
+export function standingLines(
+  sections: readonly NarrationSection[],
+  clips: readonly NarrationClip[],
+  standing: StandingScript,
+): Map<number, string | null> {
+  const before = new Map<string, string | null>();
+  for (const s of standing.sections) {
+    const ids = standing.photoIds.slice(s.startClip, s.endClip + 1);
+    if (ids.length === 0 || ids.some((id) => !id)) continue;
+    const line = standing.segments.find((g) => g.index === s.index)?.text ?? null;
+    before.set(ids.join(), line);
+  }
+  const kept = new Map<number, string | null>();
+  for (const s of sections) {
+    const ids = clips.slice(s.startClip, s.endClip + 1).map((c) => c.photo_id ?? '');
+    if (ids.some((id) => !id)) continue;
+    const key = ids.join();
+    if (before.has(key)) kept.set(s.index, before.get(key) ?? null);
+  }
+  return kept;
 }
 
 /**
@@ -739,26 +830,79 @@ export interface NarrationResult {
  */
 export async function runNarration(
   clips: NarrationClip[],
-  ctx: Omit<NarrationContext, 'sections'>,
+  ctx: Omit<NarrationContext, 'sections' | 'kept'>,
+  /** The script the film has now: its unchanged sections keep their lines. */
+  standing?: StandingScript,
 ): Promise<NarrationResult> {
   const sections = mergeShortSections(buildSections(clips));
+  const kept = standing ? standingLines(sections, clips, standing) : new Map<number, string>();
   // Seeded on the community's id where we have one — a rename must not change
-  // the narrator. Falls back to the name for callers that pass no seed.
-  const voice = voiceForCommunity(
-    ctx.seed ?? ctx.communityName,
-    sections.map((s) => s.bucket),
-    ctx.voiceOverride,
-  );
+  // the narrator. Falls back to the name for callers that pass no seed. Lines
+  // that stand keep the voice they were recorded in.
+  const voice =
+    standing && kept.size > 0
+      ? standing.voice
+      : voiceForCommunity(
+          ctx.seed ?? ctx.communityName,
+          sections.map((s) => s.bucket),
+          ctx.voiceOverride,
+        );
   // Which insight angles this film leans on, seeded so a community keeps its
   // own emphasis while two communities differ.
   const angles = ctx.angles ?? anglesForCommunity(ctx.seed ?? ctx.communityName);
   const base = { segments: [], sections, voice, angles, warnings: [] };
 
   if (sections.length === 0) return { ...base, ok: true };
-  const prompt = buildNarrationPrompt({ ...ctx, sections, angles });
+  const keptSegments: NarrationSegment[] = sections.flatMap((s) => {
+    const text = kept.get(s.index);
+    return text
+      ? [
+          {
+            index: s.index,
+            startClip: s.startClip,
+            endClip: s.endClip,
+            startS: s.startS,
+            endS: s.endS,
+            text,
+            words: countWords(text),
+            trimmed: false,
+          },
+        ]
+      : [];
+  });
+  const toWrite = sections.filter((s) => !kept.has(s.index));
+  const keptNote = kept.size > 0 ? { kept: kept.size } : {};
+  // Nothing new on screen: nothing to write, and no call.
+  if (toWrite.length === 0) {
+    return { ...base, segments: keptSegments, ok: true, ...keptNote };
+  }
+  // What a standing line already says is not asked for again: the chains are
+  // said once in a film, and a school with no picture once.
+  const said = keptSegments.map((g) => g.text.toLowerCase()).join('\n');
+  const named = (name: string) => said.includes(name.toLowerCase().replace(/^the /, ''));
+  const unseenChains = (ctx.unseenChains ?? []).some((c) => named(c.name)) ? [] : ctx.unseenChains;
+  const unseenSchools = ctx.unseenSchools?.filter((sc) => !named(sc.name));
+  const prompt = buildNarrationPrompt({
+    ...ctx,
+    unseenChains,
+    unseenSchools,
+    sections,
+    angles,
+    kept,
+  });
   const chains = {
-    names: (ctx.unseenChains ?? []).map((c) => c.name),
-    line: chainSection(sections)?.index,
+    names: (unseenChains ?? []).map((c) => c.name),
+    line: chainSection(toWrite)?.index,
+  };
+  /** The new lines with the standing ones, or null when the answer was no script at all. */
+  const joined = (
+    parsed: ReturnType<typeof parseNarration>,
+  ): Omit<NarrationResult, 'ok'> | null => {
+    const failed =
+      parsed.warnings[0] === 'no JSON in response' || parsed.warnings[0] === 'unparseable JSON';
+    if (parsed.segments.length === 0 && (kept.size === 0 || failed)) return null;
+    const segments = [...keptSegments, ...parsed.segments].sort((a, b) => a.startS - b.startS);
+    return { segments, sections, voice, angles, warnings: parsed.warnings, ...keptNote };
   };
   if (isClaudeModel(NARRATION_MODEL)) {
     let error = 'unknown';
@@ -772,8 +916,10 @@ export async function runNarration(
         error = asked.error;
         continue;
       }
-      const { segments, warnings } = parseNarration(asked.text, sections, chains);
-      if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
+      const parsed = parseNarration(asked.text, toWrite, chains);
+      const result = joined(parsed);
+      if (result) return { ...result, ok: true };
+      const { warnings } = parsed;
       error = warnings[0] ?? 'no lines';
     }
     return { ...base, ok: false, error };
@@ -811,9 +957,10 @@ export async function runNarration(
       .filter((p) => !p.thought)
       .map((p) => p.text ?? '')
       .join('');
-    const { segments, warnings } = parseNarration(raw, sections, chains);
-    if (segments.length > 0) return { segments, sections, voice, angles, warnings, ok: true };
-    lastError = warnings[0] ?? 'no lines';
+    const parsed = parseNarration(raw, toWrite, chains);
+    const result = joined(parsed);
+    if (result) return { ...result, ok: true };
+    lastError = parsed.warnings[0] ?? 'no lines';
   }
   return { ...base, ok: false, error: lastError };
 }
