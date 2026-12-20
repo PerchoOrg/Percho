@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:50 UTC — phase1069.8–.9: ten older films supplemented with the photos the re-judge returned; a kept rejected shot no longer turns `approved`
+
+**Owner** (the ten grown films passed by him 05:42–08:09 and on show; then): 「我们的目的是对以前的片子增补哪些 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的 而不是删掉新拒绝的照片 但是如果照片确实有问题 让我review 我来决定 你再做10个我来review」.
+**The list** (`scripts/admin/data/returned-photos-2026-12-19.json`, 2,567 ids): every photo a re-judge said would come back — the 62 `rejudge-photos --out` files of 2026-12-19 (per community, the ten of phase1068, the library pass's `rj-all`) and the library write's returned list — plus the 229 the owner kept on his label pages; less the 260 rejected now and 8 the tagger calls unusable. Nothing in the database marks a returned photo (`pending`, reason cleared), hence the file.
+**`--supplement <file>`** (`plan.ts` `opts.supplement`, `growShots(…, only)`, tests): every shot of the film stays — a rejected one too; the pool leaves the film's own photos out so a place's OTHER photos surface; only listed photos come in — more of a place the film shows right after it (the community's own in the opening act), new places by kind, nearest first; no more shop places than other places; to 90 s. `tour:batch … --replan --supplement <file>` writes on the board which shots are rejected since the cut and why, "kept for your call".
+**A run's plan put back to its film first** (`tour:batch`): Millcroft's run held a plan made after its cut (12-07) and never rendered — Texas Roadhouse, Publix, Planet Fitness, Home Depot in it, nine of the film's shots not; its v1 board showed that. When a run's shots are not its film's, the film's clips and narration (the assembly keeps both) are written back as the plan first. Millcroft v2: the film's 24 kept, 7 added.
+**The ten** (Opus; none passed by me; every film shot kept, every added photo on the list): Ward's Crossing 20→27 shots (58→77 s), Millcroft 24→31 (68→89), Country Club of the South 17→27 (55→90), Sugarloaf Country Club 17→29 (53→90), Avensong 16→25 (43→68), Waterhaven 22→31 (62→90), Cardinal Lake 18→29 (56→89), Medlock Bridge 21→26 (58→73), IveyBrooke 15→25 (48→78), Windermere 17→28 (55→89). Added: 45 interiors, 30 landscapes, 13 storefronts, 9 food. Kept for his call: Waterhaven 2, IveyBrooke 1, Windermere 1 (Millcroft's turtle shot — below).
+**The bug** (.9): the plan stamps every photo in its cut `approved` ("approved = in the cut") and read only `status !== 'approved'`, so a REJECTED photo a plan kept was stamped approved — the reviewer's "the photo itself" undone. Nothing kept rejected photos before keep-mode plans: a send-back's other shots (phase1032) and the supplement's kept shots. Found on Millcroft (its turtle shot read as not rejected on the second run). **Eleven photos** are `approved` with a `board: …` reason (rejected 12-14…12-17, no person's approval since). Fixed: the plan never promotes a rejected photo. **Not yet put back**: setting the eleven to `rejected` was refused by the auto-mode check as a production write without his word — asked. Their ids are in /tmp/percho-scratch/unflip.mjs's query (`status = approved and rejection_reason like 'board: %'`).
+**Checks**: keep-shots 12 tests; web tsc + scripts tsc 0; touched files lint clean.
+
 ## 2026-12-20 16:45 UTC — phase1081.1: OTA — question cards (foot, photos, each person's questions), narrow, 36 + 34 + 33
 
 **Owner**: 「改完ota」. Three patches from main's merges, applied in order on each runtime's newest tag (`git apply --3way --binary`): phase1075 (`4fdfad102`, the empty foot), phase1078 question photos (`cb7f5315b`, incl. the two PNGs deleted), phase1081 (`c4e855957`); plus `apps/web/public/question-doors` checked out so the tag tree's test finds its files. Seen applied on every tree (no "Next up", `q-agent-area` present, `drive.jpg` named, PNGs gone), no conflicts.
@@ -122,6 +132,13 @@ tsc clean on all three; `update:list` re-read before each publish (nothing forei
 **Temporary**: remove `film-trace.ts`, `use-film-trace.ts`, the `FilmTraceEvent` type and the hook's line in `CardVideo` when the cause is found.
 **Next steps**: OTA on his word; he plays the first film ~30 s and the second ~20 s; read `film_trace` rows for his install.
 
+## 2026-12-20 09:00 UTC — phase1075: an answered question card's foot is empty; every question and its pictures on one page
+
+**Owner**: 「给我review你所有的问题以及对应的照片」 and 「每次选择答案后不要在底部显示那个next up啥的 因为会自动切换下一个」.
+**Foot** (`QuestionFace.tsx`): "Skip for now" until an answer is given, then nothing — the page turns 650 ms after the tap (`QUESTION_ADVANCE_MS`), so the "Next up · …" / "Got it · …" line only flashed past. A skipped card, come back to, still reads "Skipped · Feed unchanged" with its undo arrow (his words were about answers; skip left as it was). The Up next sheet opened only from that line and went with it: `UpNextSheet`/`UpNext`, `openUpNext`, `QUESTION_NEXT_TAP_TARGET`, the `play` glyph, and the bank's `next`/`note` fields (nothing else read them). `open` stays — `place-score`/`opening` read it. Mobile tsc clean, vitest 1447/1447.
+**Review page**: `percho.co/demos/question-review-v1` — the eight live questions in the order the opening asks them (why, budget, then the six trade-offs, whose order the deal decides), each drawn as the card and beside it every picture it uses: which shows, which is the spare a door needs for `SIDE_MIN`, the place and where the photo came from. Generated from the bank itself (`TRADEOFFS`, dumped with tsx), so it shows what the app holds.
+**Next**: his notes on the pictures; the store app needs an OTA for the foot, on his word (bases moved with phase1074.1).
+
 ## 2026-12-20 08:56 UTC — phase1076.1: OTA — the first card starts once loaded, session hold out; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」. Narrow: `git diff 34b938188^ 34b938188 -- apps/mobile packages/shared` on each runtime's newest tag (phase1074.1's), own checkout and install per base, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before each publish (nothing foreign), tagged and pushed.
@@ -130,6 +147,14 @@ tsc clean on all three; `update:list` re-read before each publish (nothing forei
 - 33 → group `082898eb…` on `ota/439ab39d`, `8aeb975e…`; 1431/1431
 **Issue**: the first run for 36 published nothing — the patch deleted `assets/media/session-hold.mp4`, which phase1074.1's tags do not hold (`*.mp4` is git-ignored and `tag-ota.sh` adds with `git add -A`), so `git apply` refused the whole patch and the export then failed on the missing file. Patch remade without that file; the run now stops unless the patch is seen applied. **So the three `ota/…` tags of phase1074.1 are not the whole of what was published** (the clip is missing from them); they are superseded here. An OTA that adds an ignored file needs `git add -f` before `tag-ota.sh`.
 **Next bases: 36 `ota/edf62ef4-252a-4ec9-a2eb-f8a0a8c7eecc`, 34 `ota/1d37db2a-dc4e-4f81-973c-741b4987623d`, 33 `ota/082898eb-64b9-4eb7-afd2-36433fa31026`.** Arrives on the second cold start. Not yet heard on a phone.
+
+## 2026-12-20 08:55 UTC — phase1074.1: OTA — the first film's session hold, narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff b1265c371^ b1265c371 -- apps/mobile packages/shared` (the clip asset, `session-hold.ts` + test, `session-hold-clip.ts`, `CardVideo`, `TourHero`) on each runtime's newest tag, own detached checkout and `pnpm install --frozen-lockfile --ignore-scripts` per base. phase1072's app change (main feed deals no homes) is NOT in it.
+- 36 → group `141b9c7d…` on `ota/e05af0bd`, fingerprint `18e8bc6a…`; tsc 0, vitest 1446/1446
+- 34 → group `5858e01a…` on `ota/5b445436`, fingerprint `5e73a027…`; tsc 0, vitest 1446/1446
+- 33 → group `439ab39d…` on `ota/3ee765b5`, fingerprint `8aeb975e…`; tsc 0, vitest 1441/1441
+Clean applies on all three; `update:list` read before each publish (the previous tags, then this phase's own, nothing foreign); all three tagged and pushed. Arrives on the second cold start. **Next bases: 36 `ota/141b9c7d-9b85-4710-b660-aaf86e274d6d`, 34 `ota/5858e01a-2330-4634-82cd-57c1e274022d`, 33 `ota/439ab39d-d59e-4070-8de9-d8ae0afdc5b6`.** Rollback: `eas update:rollback --channel production`. Not yet heard on a phone.
 
 ## 2026-12-20 08:48 UTC — phase1076: the first card's sound — the session hold did not fix it and is taken out; the first card now starts as every later card does
 
@@ -155,21 +180,6 @@ tsc clean on all three; `update:list` re-read before each publish (nothing forei
 **So**: `feedPage(375, 569)` — film 515 tall, 24 pt left where the name row needs 46 → `rows: "none"`, no block, and no subtitles (`nameAbove`). The same on an iPhone SE (2nd/3rd gen, 375×667, room 40). Not a wide screen, as phase1072 guessed — a short one.
 **Ahead**: a store build compiled with Xcode 27.1 goes edge to edge on the Duo — inner 669×951, and Apple's talk says the inner display does not honor supported orientations (a portrait-only 27.1 build was measured in landscape, 951×669). The feed is not laid out for either. Apple's news (2026-10-05): from April 2027 submissions need iPhone Duo screenshots.
 **Proposed** (awaits his word): on such a screen the block (name + three figures) stays and the film is drawn whole and smaller — on the Duo's box 297×433 instead of 353×515, 39 pt of paper each side; the neighbours' peek, the block's width and the tutorial's frame follow the card; the subtitles scale with the card (their lines are cut for a 368-wide card). Phones from the 13 mini up unchanged.
-
-## 2026-12-20 09:00 UTC — phase1075: an answered question card's foot is empty; every question and its pictures on one page
-
-**Owner**: 「给我review你所有的问题以及对应的照片」 and 「每次选择答案后不要在底部显示那个next up啥的 因为会自动切换下一个」.
-**Foot** (`QuestionFace.tsx`): "Skip for now" until an answer is given, then nothing — the page turns 650 ms after the tap (`QUESTION_ADVANCE_MS`), so the "Next up · …" / "Got it · …" line only flashed past. A skipped card, come back to, still reads "Skipped · Feed unchanged" with its undo arrow (his words were about answers; skip left as it was). The Up next sheet opened only from that line and went with it: `UpNextSheet`/`UpNext`, `openUpNext`, `QUESTION_NEXT_TAP_TARGET`, the `play` glyph, and the bank's `next`/`note` fields (nothing else read them). `open` stays — `place-score`/`opening` read it. Mobile tsc clean, vitest 1447/1447.
-**Review page**: `percho.co/demos/question-review-v1` — the eight live questions in the order the opening asks them (why, budget, then the six trade-offs, whose order the deal decides), each drawn as the card and beside it every picture it uses: which shows, which is the spare a door needs for `SIDE_MIN`, the place and where the photo came from. Generated from the bank itself (`TRADEOFFS`, dumped with tsx), so it shows what the app holds.
-**Next**: his notes on the pictures; the store app needs an OTA for the foot, on his word (bases moved with phase1074.1).
-
-## 2026-12-20 08:55 UTC — phase1074.1: OTA — the first film's session hold, narrow, 36 + 34 + 33
-
-**Owner**: 「ota」. Narrow: `git diff b1265c371^ b1265c371 -- apps/mobile packages/shared` (the clip asset, `session-hold.ts` + test, `session-hold-clip.ts`, `CardVideo`, `TourHero`) on each runtime's newest tag, own detached checkout and `pnpm install --frozen-lockfile --ignore-scripts` per base. phase1072's app change (main feed deals no homes) is NOT in it.
-- 36 → group `141b9c7d…` on `ota/e05af0bd`, fingerprint `18e8bc6a…`; tsc 0, vitest 1446/1446
-- 34 → group `5858e01a…` on `ota/5b445436`, fingerprint `5e73a027…`; tsc 0, vitest 1446/1446
-- 33 → group `439ab39d…` on `ota/3ee765b5`, fingerprint `8aeb975e…`; tsc 0, vitest 1441/1441
-Clean applies on all three; `update:list` read before each publish (the previous tags, then this phase's own, nothing foreign); all three tagged and pushed. Arrives on the second cold start. **Next bases: 36 `ota/141b9c7d-9b85-4710-b660-aaf86e274d6d`, 34 `ota/5858e01a-2330-4634-82cd-57c1e274022d`, 33 `ota/439ab39d-d59e-4070-8de9-d8ae0afdc5b6`.** Rollback: `eas update:rollback --channel production`. Not yet heard on a phone.
 
 ## 2026-12-20 08:25 UTC — phase1074: the first film's sound — a quarter of it dropped, measured; the session is now held before that film starts
 
@@ -613,6 +623,7 @@ All clean applies, tsc clean, feed tests 519/519 on each tree, `update:list` re-
 **Decisions**: a sample by reason across the whole library rather than one community's rejections — the question is whether each rule is right, and one community shows a rule three times and another not at all. The first plan for the budget (a time ceiling in place of the shot count, posted to him before this) is set aside until his picks are read.
 **Nothing changed in the data**; no model call, no Google call. Built by a scratch script (not committed) from `poi_photos` and `pois`.
 **Next steps**: his picks and remarks → the rules written out for him → then code, proved on a community that is not Old Town Suwanee.
+
 ## 2026-12-19 05:49 UTC — phase1063.20: a community film of a length the owner named; Old Town Suwanee planned at ninety seconds, board v6
 
 **Owner**, on board v5 (13 of 15 shots his, the greenway and Town Center on Main trimmed out): 「如果是可以充分反映这个社区的不要局限在一个固定的数目和形式」; then, splitting the work: 「这个thread接着做old town 社区上线90秒 另一个做批量改进」. The general rule for a film's count and form is the other thread's (session "照片规则批量重审"); this is the one film.
@@ -828,6 +839,7 @@ I had first written his picks into `community_poi_photos` to seat their places a
 - A split is read off two years: where a school opened or a line moved inside them, the old school can still hold its fifth (Traditions: New Hope 25, Midway 5 — kept out at a fifth, in at 15%, which is why the share is a fifth).
 **Not done**: the unfilmed communities' profiles (the header of `build-community-facts.ts` still holds: the name rules give some small complexes a neighbourhood's sales, so `community:profile --all` waits on that); the feed card still says "best school nearby" under a figure with no letter; the films themselves — a film's schools come from its research, and where the page changed the film may show the school the page no longer names (42 communities to look at); the sheet's title in the app is still "Schools nearby".
 **Next steps**: owner's word on the 1,473; commit the three data files; load the weekly job; a pass over the 42 films.
+
 ## 2026-12-18 04:42 UTC — phase1063.5: the buyer's page reviewed again — one loss of data waiting to happen, and eleven smaller faults
 
 **Owner**: 「你再review一下」, after the zone error below. Read as: go over what phase1063 built once more. Two reads: my own, and one by a fresh agent given the diff and not my conclusions (`ed31f2b01..5273d4029`).

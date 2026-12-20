@@ -152,3 +152,48 @@ describe("growShots — nearest first, at the film's pace", () => {
     expect(out.shots[3]?.duration_s).toBe(4);
   });
 });
+
+describe('growShots — only the photos rejected before and usable now (phase1069.8)', () => {
+  const s = (photo_id: string, poi_id: string, bucket: string, duration_s = 4) => ({
+    photo_id,
+    poi_id,
+    bucket,
+    duration_s,
+  });
+  const film = [
+    s('c1', 'club', 'amenities'),
+    s('p1', 'park', 'outdoor'),
+    s('d1', 'cafe', 'dining'),
+    s('k1', 'school', 'schools'),
+    s('c2', 'club', 'amenities'),
+  ];
+  const isShop = (b: string) => b === 'dining';
+
+  it('adds more of a place the film shows right after it, and only listed photos', () => {
+    const fresh = [
+      s('c9', 'club', 'amenities'),
+      s('d2', 'cafe', 'dining'),
+      s('p2', 'park', 'outdoor'),
+      s('x1', 'trail', 'outdoor'),
+    ];
+    const listed = new Set(['c9', 'd2', 'x1']);
+    const out = growShots(film, fresh, 60, 0.5, isShop, undefined, (id) => listed.has(id));
+    expect(out.shots.map((x) => x.photo_id)).toEqual([
+      'c1',
+      'c9',
+      'p1',
+      'x1',
+      'd1',
+      'd2',
+      'k1',
+      'c2',
+    ]);
+  });
+
+  it('keeps no more shop places than other places', () => {
+    const fresh = [s('b1', 'bar', 'dining'), s('b2', 'bakery', 'dining')];
+    const out = growShots(film, fresh, 60, 0.5, isShop, undefined, () => true);
+    // the film has one shop (cafe) and two other places (park, school): one more shop fits
+    expect(out.shots.filter((x) => x.bucket === 'dining')).toHaveLength(2);
+  });
+});
