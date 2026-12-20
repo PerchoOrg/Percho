@@ -12,6 +12,8 @@ import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import {
   CROWD_WORDS,
+  SIGN_DROP_REASON,
+  aroundNotThePlace,
   isEditorialReject,
   sameScene,
   sameSubject,
@@ -21,6 +23,12 @@ import type { Json } from '@/lib/supabase/database.types';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { cityVerdict } from './photo-verdict';
 import { readCityVerdictRows } from './photo-verdict-store';
+
+/** `aroundNotThePlace` less its sign rule, for a city's pool. PURE. */
+export function notThePlace(description: string | undefined, placeName: string): string | null {
+  const why = aroundNotThePlace(description, placeName);
+  return why === SIGN_DROP_REASON ? null : why;
+}
 
 export interface PoolPhoto {
   id: string;
@@ -341,11 +349,19 @@ export async function readCityPhotoPool(
                 ? 'people in the picture'
                 : describesNoPlace(tags.description)
                   ? 'traffic, a gas station or a sign — not a place'
-                  : !fillsTheFrame(r.width_px, r.height_px)
-                    ? 'too small to fill the frame'
-                    : overlaidWords(tags.description, r.enhanced_meta)
-                      ? 'words laid over the picture'
-                      : undefined;
+                  : // What a community's film drops as not the place — a
+                    // close-up, a place seen through a net, another school's
+                    // photo — is not a city's place either (phase1069.3:
+                    // Etowah High's field through netting, which the owner
+                    // had refused on Eagle Watch, came back in Woodstock's).
+                    // Not its sign rule: a landmark's entrance is a city's
+                    // to show, and `describesNoPlace` already has the rest.
+                    (notThePlace(tags.description, link?.pois?.display_name ?? '') ??
+                    (!fillsTheFrame(r.width_px, r.height_px)
+                      ? 'too small to fill the frame'
+                      : overlaidWords(tags.description, r.enhanced_meta)
+                        ? 'words laid over the picture'
+                        : undefined));
     return {
       id: r.id,
       poiId: r.poi_id,

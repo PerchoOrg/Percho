@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 02:20 UTC — phase1069.3: the five cities' boards; a city's pool drops what a community's film drops as not the place
+
+**Five cities written again** (`tour <city> --city --steps script,plan --run <the film's run>`, Carbon, research kept; `openBoard`), none passed by me:
+- **Woodstock v2** `293ce8d5…` — 10 lines, 20 shots, 103 s. Its five shots rejected everywhere are gone. v1 (written before the rule below) had played Etowah High's field "seen through protective netting" — the photo the owner refused on Eagle Watch's board in phase1031 — so it was written again. In: the amphitheatre in concert ×2, Etowah's field with a practice. For the reviewer: River Ridge High's only photo left is "a crowded gymnasium during a school event" (its others were sent back on community boards).
+- **Douglasville v3** `d6abb4be…` — 11 lines, 22 shots, 105 s. In: GreyStone Amphitheater (the lawn at sunset, a band on stage) and the Cultural Arts Council, both left out before; Arbor Place mall's atrium twice (weak).
+- **Decatur v1** `1c3e1fca…` — 11 lines, 21 shots, 105 s. In: Eddie's Attic (its alley door, a guitarist on its stage), the MARTA platform, John Lewis at the courthouse, Harmony Park. For the reviewer: Decatur High's graduation on its field (a school event); Glenlake Park's pool full of swimmers.
+- **Cartersville v2** `dce80f20…` — 11 lines, 25 shots, 99 s. In: Tellus (front, the Wright Flyer hall), Booth Western Art Museum's stagecoach, Rose Lawn inside and out, the Welcome Center's mural, a choir on the high school's stage.
+- **Powder Springs v4** `9835eaed…` — 11 lines, 22 shots, 108 s. In: Wild Horse Creek's riders, the Silver Comet Trail ×2, Thurman Springs' amphitheatre, market and lawn, McEachern's marching band, a South Cobb game at sunset, the Seven Springs Museum, the arts centre's stage.
+**The rule** (`lib/cities/photo-pool.ts` `notThePlace`, tests): the pool now drops what `aroundNotThePlace` drops around a community — a close-up, a place seen through a net or a fence, another school's photo, a playground under a dog park's name — less its sign rule (a landmark's entrance is a city's to show; `describesNoPlace` already has traffic and signs). Looked at first over the 12,560 usable photos of every city's places: net 22 (youth baseball through backstops), close-up 215 (a trillium, a plaque, a pasta plate), another school 16 (River Ridge's entrance under Woodstock High, a Loganville banner under Monroe Area High), dog park 2; the sign rule would have taken 642, MLK National Historical Park's entrance among them — left out.
+**Checked**: the subtitles a city page plays come from its cut's `narration.cues`; the new script in `cities.profile.film` shows nowhere until the board's render.
+**Cost**: six Carbon scripts (Woodstock twice); Claude since 01:30 11 calls, $1.23 (ledger $259.48 of $330).
+**Checks**: web tsc 0; `lib/cities` 149 tests; the two files lint clean.
+
 ## 2026-12-20 02:00 UTC — phase1069.2: ten communities and five cities as a sample; a reviewer's send-back reaches city films
 
 **Owner**: 「先别做80个 做10个community 5个city我看看效果 改修的修」.
