@@ -40,6 +40,10 @@
  *     filled again, as a send-back fills them (`plan --replace`), and only
  *     their sections' lines are written; every other shot, line and recording
  *     stays. A film with nothing rejected is skipped — no call, no board.
+ *   pnpm tour:batch <slug…> --replan --grow
+ *     the same, and grown (phase1069.7 — 「大部分tour新增好的素材 而不是减少很多」):
+ *     nearby places with a strong picture the film does not show come in, to
+ *     the length the material asks for (`growShots`).
  *   pnpm tour:batch <slug…> --replan --whole
  *     the film arranged again from the photos as they are judged now
  *     (phase1069 — 「不要重来research 就只是编排部分」): `tag,plan` on that
@@ -335,6 +339,7 @@ async function main() {
   if (replan) {
     const { openBoard } = await import('../../apps/web/lib/review/boards.js');
     const whole = argv.includes('--whole');
+    const grow = argv.includes('--grow');
     const queue = [...slugs];
     const worker = async () => {
       for (let slug = queue.shift(); slug; slug = queue.shift()) {
@@ -351,7 +356,7 @@ async function main() {
         let rejected: string[] = [];
         if (!whole) {
           rejected = await rejectedIn(sb, film);
-          if (rejected.length === 0) {
+          if (rejected.length === 0 && !grow) {
             console.log(`skip ${slug} — nothing in the film is rejected; no call, no board`);
             continue;
           }
@@ -361,7 +366,12 @@ async function main() {
           whole ? REPLAN : 'plan',
           whole
             ? ['--run', film.runId, '--keep-lines']
-            : ['--run', film.runId, '--replace', rejected.join(',')],
+            : [
+                '--run',
+                film.runId,
+                ...(rejected.length ? ['--replace', rejected.join(',')] : []),
+                ...(grow ? ['--grow'] : []),
+              ],
         );
         if (!finish(slug, code, 'first')) continue;
         const { data: after } = await sb
@@ -374,7 +384,7 @@ async function main() {
             after?.step_results as {
               photos?: {
                 shots?: Array<{ photo_id?: string }>;
-                kept?: { replaced?: number[]; emptied?: number[] };
+                kept?: { replaced?: number[]; emptied?: number[]; added?: number[] };
                 narration?: { segments?: unknown[]; kept?: number; sections?: unknown[] };
               };
             } | null
@@ -383,7 +393,11 @@ async function main() {
         const shown = new Set(film.photoIds);
         const fresh = ids.filter((id) => !shown.has(id)).length;
         const lines = `${photos.narration?.kept ?? 0} of ${photos.narration?.sections?.length ?? 0} sections' lines kept`;
-        if (ids.join() === film.photoIds.join()) {
+        const planned = (
+          (before?.step_results as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)
+            ?.photos?.shots ?? []
+        ).map((s) => String(s.photo_id ?? ''));
+        if (ids.join() === film.photoIds.join() || (grow && ids.join() === planned.join())) {
           // Nothing to look at: the run goes back to the plan the film was cut from.
           const put = await sb
             .from('community_tour_runs')
@@ -392,15 +406,16 @@ async function main() {
           console.log(
             put.error
               ? `FAIL ${slug} — same shots, but the run was not put back: ${put.error.message}`
-              : `same ${slug} — the ${ids.length} shots on show; no board`,
+              : `same ${slug} — ${grow ? 'nothing to add or fill' : `the ${ids.length} shots on show`}; no board`,
           );
           continue;
         }
         const replaced = photos.kept?.replaced ?? [];
         const emptied = photos.kept?.emptied ?? [];
+        const grown = photos.kept?.added ?? [];
         const what = whole
           ? `${ids.length} shots (was ${film.photoIds.length}), ${fresh} new`
-          : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}`;
+          : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}${grow ? `, ${grown.length} added (${film.photoIds.length} → ${ids.length} shots)` : ''}`;
         try {
           const b = await openBoard(
             sb,
@@ -409,7 +424,9 @@ async function main() {
             film.runId,
             whole
               ? null
-              : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
+              : grow
+                ? `Every shot kept; rejected ones filled again, new nearby places added (${what}); ${lines}.`
+                : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
           );
           console.log(`ok   ${slug} — ${what}; ${lines} | board v${b.version}`);
         } catch (e) {
