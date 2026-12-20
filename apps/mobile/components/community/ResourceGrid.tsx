@@ -1,8 +1,8 @@
 /**
- * A place's Resources as a grid of site icons, four across, the name under
- * each (phase686; owner's pick "2" off `/demos/nearby-ending-v4`, after
- * 「加的resource tab里有点乱 要显示每个链接的logo」). The Explore page's Resources
- * and the third tab of the page after a film are this one grid.
+ * A place's Tools on its Explore page: one line a group, each link its
+ * site's icon and the word beside it (phase691, 696). Until phase1083 it was
+ * also a grid of icons four across, the third tab of the page after a film
+ * (phase686); that tab is gone.
  *
  * A site with no icon — the read failed, or the link is not https — wears its
  * label's initial on the green.
@@ -20,29 +20,23 @@ import { logoFor } from "../../lib/community/explore";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
 
-const ACROSS = 4;
-
-function Logo({
-	url,
-	label,
-	small = false,
-}: { url: string; label: string; small?: boolean }) {
+function Logo({ url, label }: { url: string; label: string }) {
 	const logo = logoFor(url);
 	const [failed, setFailed] = useState(false);
 	if (!logo || failed) {
 		return (
-			<View style={[styles.logo, styles.initial, small && styles.logoSmall]}>
-				<Text style={[styles.initialText, small && styles.initialTextSmall]}>
+			<View style={[styles.logo, styles.initial]}>
+				<Text style={styles.initialText}>
 					{label.trim().charAt(0).toUpperCase()}
 				</Text>
 			</View>
 		);
 	}
 	return (
-		<View style={[styles.logo, small && styles.logoSmall]}>
+		<View style={styles.logo}>
 			<Image
 				source={{ uri: logo }}
-				style={small ? styles.logoImageSmall : styles.logoImage}
+				style={styles.logoImage}
 				onError={() => setFailed(true)}
 			/>
 		</View>
@@ -51,7 +45,6 @@ function Logo({
 
 export function ResourceGrid({
 	groups,
-	touch,
 	rows,
 }: {
 	groups: readonly {
@@ -59,94 +52,44 @@ export function ResourceGrid({
 		links: readonly { label: string; url: string }[];
 	}[];
 	/**
-	 * On a deck card a `Pressable` does not fire (the deck owns the tap): the
-	 * card passes its own touch-start handler per link, and the feed opens it.
-	 * Absent, a tile opens its link itself.
-	 */
-	touch?: (url: string) => () => void;
-	/**
 	 * One line a group, its name at the left and its links — a small icon and
 	 * the word beside it (phase696: 「图标再小一点 make this section very
-	 * concise」) — scrolling sideways to the screen's edge `bleed` away — the Explore page's Tools (phase691;
-	 * owner: 「dont make tools too long, just one category one line, and you
-	 * can swipe to see more」). The tab on the page after a film keeps the grid.
+	 * concise」) — scrolling sideways to the screen's edge `bleed` away
+	 * (phase691; owner: 「dont make tools too long, just one category one line,
+	 * and you can swipe to see more」).
 	 */
-	rows?: { bleed: number };
+	rows: { bleed: number };
 }) {
-	if (rows) {
-		return (
-			<View style={styles.lines}>
-				{groups.map((g) => (
-					<View key={g.group} style={styles.line}>
-						<Text style={styles.lineLabel} numberOfLines={1}>
-							{g.group}
-						</Text>
-						<ScrollView
-							horizontal
-							showsHorizontalScrollIndicator={false}
-							style={{ marginRight: -rows.bleed }}
-							contentContainerStyle={{ paddingRight: rows.bleed }}
-						>
-							{g.links.map((l) => (
-								<Pressable
-									key={l.url}
-									style={({ pressed }) => [
-										styles.lineTile,
-										pressed && styles.pressed,
-									]}
-									onPress={() => void openLink(l.url)}
-									accessibilityRole="link"
-								>
-									<Logo url={l.url} label={l.label} small />
-									<Text style={styles.lineText} numberOfLines={1}>
-										{l.label}
-									</Text>
-								</Pressable>
-							))}
-						</ScrollView>
-					</View>
-				))}
-			</View>
-		);
-	}
 	return (
-		<View>
+		<View style={styles.lines}>
 			{groups.map((g) => (
-				<View key={g.group} style={styles.group}>
-					<Text style={styles.groupLabel}>{g.group}</Text>
-					<View style={styles.tiles}>
-						{g.links.map((l) =>
-							touch ? (
-								<View
-									key={l.url}
-									style={styles.tile}
-									onTouchStart={touch(l.url)}
-									accessibilityRole="link"
-									accessibilityLabel={l.label}
-								>
-									<Logo url={l.url} label={l.label} />
-									<Text style={styles.label} numberOfLines={2}>
-										{l.label}
-									</Text>
-								</View>
-							) : (
-								<Pressable
-									key={l.url}
-									style={({ pressed }) => [
-										styles.tile,
-										pressed && styles.pressed,
-									]}
-									onPress={() => void openLink(l.url)}
-									accessibilityRole="link"
-								>
-									<Logo url={l.url} label={l.label} />
-									<Text style={styles.label} numberOfLines={2}>
-										{l.label}
-									</Text>
-								</Pressable>
-							),
-						)}
-					</View>
+				<View key={g.group} style={styles.line}>
+					<Text style={styles.lineLabel} numberOfLines={1}>
+						{g.group}
+					</Text>
+					<ScrollView
+						horizontal
+						showsHorizontalScrollIndicator={false}
+						style={{ marginRight: -rows.bleed }}
+						contentContainerStyle={{ paddingRight: rows.bleed }}
+					>
+						{g.links.map((l) => (
+							<Pressable
+								key={l.url}
+								style={({ pressed }) => [
+									styles.lineTile,
+									pressed && styles.pressed,
+								]}
+								onPress={() => void openLink(l.url)}
+								accessibilityRole="link"
+							>
+								<Logo url={l.url} label={l.label} />
+								<Text style={styles.lineText} numberOfLines={1}>
+									{l.label}
+								</Text>
+							</Pressable>
+						))}
+					</ScrollView>
 				</View>
 			))}
 		</View>
@@ -174,47 +117,23 @@ const styles = StyleSheet.create({
 		fontWeight: "500",
 		color: colors.ink,
 	},
-	logoSmall: { width: 22, height: 22, borderRadius: 6 },
-	logoImageSmall: { width: 16, height: 16, borderRadius: 3 },
-	initialTextSmall: { fontSize: 12 },
-	group: { marginBottom: 14 },
-	groupLabel: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		fontWeight: "600",
-		color: colors.ink2,
-		letterSpacing: 0.6,
-		textTransform: "uppercase",
-		marginBottom: 8,
-	},
-	tiles: { flexDirection: "row", flexWrap: "wrap", rowGap: 12 },
-	tile: { width: `${100 / ACROSS}%`, alignItems: "center", gap: 5 },
 	pressed: { opacity: 0.6 },
 	logo: {
-		width: 48,
-		height: 48,
-		borderRadius: 13,
+		width: 22,
+		height: 22,
+		borderRadius: 6,
 		alignItems: "center",
 		justifyContent: "center",
 		backgroundColor: colors.bg,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
 	},
-	logoImage: { width: 32, height: 32, borderRadius: 6 },
+	logoImage: { width: 16, height: 16, borderRadius: 3 },
 	initial: { backgroundColor: colors.accent, borderWidth: 0 },
 	initialText: {
 		fontFamily: fonts.ui,
-		fontSize: 21,
+		fontSize: 12,
 		fontWeight: "700",
 		color: colors.bg,
-	},
-	label: {
-		fontFamily: fonts.ui,
-		fontSize: 12,
-		lineHeight: 15,
-		fontWeight: "500",
-		color: colors.ink,
-		textAlign: "center",
-		paddingHorizontal: 2,
 	},
 });

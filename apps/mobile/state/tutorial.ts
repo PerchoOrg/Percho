@@ -14,10 +14,16 @@
  *
  * `stepsDone` (phase989): the walk-through of one thing a step, which everyone
  * is shown once more — `done` is the four-step one they may have finished. A
- * field rather than a new key, so the Search tab's walk-through is not shown
+ * field rather than a new key, so the Search tab's walk-through was not shown
  * again with it. `agentStepsDone`: the Agent tab's own walk-through. Both
  * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
  * person who had seen the first draw of them, sees the fixed one.
+ *
+ * The Search tab's walk-through (phase758) and its `searchDone` went in
+ * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
+ * `/demos/app-subtraction-v1`): its three steps said what the buttons already
+ * say. A phone that kept `searchDone` reads it back as a field nothing asks
+ * for, and it is not written again.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -31,9 +37,6 @@ interface TutorialState {
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
 	finish: () => void;
-	/** The Search tab's own walk-through (phase758), kept the same way. */
-	searchDone: boolean;
-	finishSearch: () => void;
 	/** The Agent tab's walk-through (phase989), kept the same way. */
 	agentStepsDone: boolean;
 	finishAgent: () => void;
@@ -53,8 +56,6 @@ export const useTutorialStore = create<TutorialState>()(
 			stepsDone: false,
 			hydrated: false,
 			finish: () => set({ done: true, stepsDone: true }),
-			searchDone: false,
-			finishSearch: () => set({ searchDone: true }),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
 			barSpot: null,
@@ -66,7 +67,6 @@ export const useTutorialStore = create<TutorialState>()(
 			partialize: (s) => ({
 				done: s.done,
 				stepsDone: s.stepsDone,
-				searchDone: s.searchDone,
 				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {

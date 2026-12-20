@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	cityTiles,
 	costRows,
 	crimeFigure,
 	crimeLevel,
@@ -10,7 +11,6 @@ import {
 	glancePart,
 	glanceTiles,
 	hazardLevel,
-	hazardRows,
 	otherRankings,
 	percentOf,
 	schoolColumns,
@@ -274,28 +274,10 @@ describe("the five tiles", () => {
 		);
 	});
 
-	it("rates natural hazards: overall, flood, then the highest of the rest", () => {
-		const hazards = {
-			overall: "Relatively Low",
-			tracts: 14,
-			miles: 3,
-			version: "December 2025",
-			rows: [
-				{ label: "Tornado", rating: "Relatively High" },
-				{ label: "Hail", rating: "Relatively Moderate" },
-				{ label: "Flood", rating: "Relatively Moderate" },
-				{ label: "Wildfire", rating: "Very Low" },
-			],
-		};
-		expect(hazardRows({ hazards })).toEqual([
-			{ label: "Natural hazards, overall", rating: "Low", level: 2 },
-			{ label: "Flood", rating: "Moderate", level: 3 },
-			{ label: "Tornado", rating: "High", level: 4 },
-			{ label: "Hail", rating: "Moderate", level: 3 },
-		]);
-		expect(hazardRows({})).toEqual([]);
-		// A rating off FEMA's five steps draws no pips.
+	it("places a FEMA rating on its five steps, for the sheet's pips", () => {
+		expect(hazardLevel("Relatively Low")).toBe(2);
 		expect(hazardLevel("Very High")).toBe(5);
+		// A rating off FEMA's five steps draws no pips.
 		expect(hazardLevel("No Rating")).toBe(0);
 	});
 
@@ -348,7 +330,7 @@ describe("the five tiles", () => {
 		]);
 	});
 
-	it("puts home value and rent under Cost, and each figure in one place", () => {
+	it("puts home value, rent and the share owned under Cost, the rest under Potential", () => {
 		expect(costRows(city)).toEqual([
 			{
 				label: "Median home value · county",
@@ -358,13 +340,102 @@ describe("the five tiles", () => {
 			{ label: "Median rent", value: "$2,090", note: "a month" },
 		]);
 		const where = glanceTiles(city).map((t) => [t.label, glancePart(t)]);
+		// "At a glance" left the page in phase1083: every card is in a sheet.
 		expect(where).toEqual([
 			["Residents", "potential"],
-			["Median household income", "glance"],
+			["Median household income", "rest"],
 			["Median home value · county", "cost"],
-			["Homes owner-occupied", "glance"],
-			["Parks", "glance"],
+			["Homes owner-occupied", "cost"],
+			["Parks", "rest"],
 			["Median rent", "cost"],
 		]);
+	});
+
+	// phase1083, owner 2026-12-20 「全部按照推荐的做」 on
+	// `/demos/app-subtraction-v1`: a tile is ONE figure and one line.
+	it("says each tile as one figure over one line, in the page's order", () => {
+		const crime = {
+			violent: "Well below" as const,
+			against: "Georgia",
+			year: 2025,
+			agency: "Cumming Police Department",
+			source: { name: "FBI Crime Data Explorer" },
+		};
+		const holding = {
+			display: "≈ $740",
+			basis:
+				"a month to hold the typical Cumming home, before mortgage and HOA",
+			rows: [
+				{ label: "Property tax", usd: 481 },
+				{ label: "Electricity", usd: 159 },
+			],
+		};
+		expect(cityTiles({ ...city, crime, holding })).toEqual([
+			{
+				key: "safety",
+				label: "Safety",
+				figure: "Well below",
+				line: "Georgia's violent-crime rate",
+			},
+			{
+				key: "schools",
+				label: "Schools",
+				figure: "#5",
+				line: "in Georgia · Alliance Academy for Innovation",
+			},
+			{
+				key: "convenience",
+				label: "Convenience",
+				figure: "52–83 min",
+				line: "to downtown Atlanta",
+			},
+			{
+				key: "potential",
+				label: "Potential",
+				figure: "20,786",
+				line: "residents · 8.6× since 1990",
+			},
+			{
+				key: "cost",
+				label: "Cost",
+				figure: "≈ $740",
+				line: "a month · tax and utilities",
+			},
+		]);
+	});
+
+	it("falls back to what the city does have, and draws no tile for nothing", () => {
+		const hazards = {
+			overall: "Relatively Low",
+			tracts: 14,
+			miles: 3,
+			version: "December 2025",
+			rows: [{ label: "Tornado", rating: "Relatively High" }],
+		};
+		const everyday = [
+			{ kind: "Groceries", places: [{ name: "Publix", miles: 0.9 }] },
+			{ kind: "Park", places: [{ name: "Taylor Park", miles: 0.1 }] },
+		];
+		const tiles = cityTiles({
+			...city,
+			hazards,
+			everyday,
+			gettingAround: [{ label: "Georgia 400", value: "the county's highway" }],
+			growth: { ...city.growth, series: [] },
+		});
+		expect(tiles.map((t) => [t.key, t.figure, t.line])).toEqual([
+			// No crime figure: FEMA's overall rating, in the tile's short word.
+			["safety", "Low", "natural hazards, overall"],
+			["schools", "#5", "in Georgia · Alliance Academy for Innovation"],
+			// No drive with a time: the nearest everyday place.
+			["convenience", "0.1 mi", "Taylor Park"],
+			// No month of holding: what a home is worth.
+			["cost", "$550,400", "median home value · county"],
+		]);
+		expect(
+			cityTiles({ ...base, rankings: [], planning: [], gettingAround: [] }).map(
+				(t) => t.key,
+			),
+		).toEqual(["potential"]);
 	});
 });

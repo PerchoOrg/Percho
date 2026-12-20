@@ -177,6 +177,13 @@ export function misses(place: FinderPlace, filters: FinderFilters): number {
 /**
  * A kind of community: one word a buyer browses by, laid over the conditions.
  * Each is a fact about the homes sold there or what the association shares.
+ *
+ * The phone drew these as a row of words over the Search list until phase1083
+ * (owner, 2026-12-20, on `/demos/app-subtraction-v1`). It now sets one of
+ * them, `lots`, from More's "Lot size" — the others say what Home and More
+ * already offer. All of them are still answered: a build that has the row
+ * asks by them, and the Picks routes take a kind as well
+ * (`apps/web/lib/zod/community-picks.ts`).
  */
 export const FINDER_KINDS = [
 	{ key: "all", label: "All" },

@@ -121,6 +121,19 @@ describe("findPlaces", () => {
 				.length,
 		).toBeLessThan(lake.length);
 	});
+
+	// The one kind the phone still sets (phase1083): More's "Lot size" option
+	// reads "1/3 acre or more", and this is what holds it to that.
+	it("finds by big lots the places whose middle lot is a third of an acre or more", () => {
+		const big = findPlaces(PLACES, NO_FILTERS, "lots");
+		expect(big.length).toBeGreaterThan(0);
+		expect(big.length).toBeLessThan(PLACES.length);
+		const found = new Set(big.map((p) => p.id));
+		for (const p of PLACES) {
+			const acres = p.features.lotAcres;
+			expect(found.has(p.id)).toBe(acres !== undefined && acres >= 0.33);
+		}
+	});
 });
 
 describe("counts beside the options", () => {

@@ -75,7 +75,7 @@ export function RankingBadges({
 	);
 }
 
-// ─── at a glance ────────────────────────────────────────────────────────────
+// ─── the sheets' small cards ────────────────────────────────────────────────
 
 /** A tile that opens its source when it has one. */
 function Linked({
@@ -186,7 +186,7 @@ export function GlanceTiles({
 	only,
 }: {
 	city: CityDetailDTO;
-	/** Which tiles to draw — the page shows growth and cost apart from the rest. */
+	/** Which cards to draw — each sheet draws its own part (`glancePart`). */
 	only?: (tile: GlanceTile) => boolean;
 }) {
 	return (

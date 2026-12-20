@@ -7,7 +7,7 @@
 import { create } from "zustand";
 import type { AroundLevel } from "../lib/community/around";
 
-export type AroundMode = "photos" | "map" | "resources";
+export type AroundMode = "photos" | "map";
 
 interface AroundState {
 	mode: Record<string, AroundMode>;

@@ -48,9 +48,12 @@ describe("roleRoute", () => {
 			"done",
 		);
 	});
-	it("sends a buyer to sign up; signed in, the buyer is done", () => {
-		expect(roleRoute({ ...out, stage: "buyer" })).toBe("/auth?role=buyer");
+	it("owes a buyer no sign-up: a phone left on that step is done, signed in or not", () => {
+		expect(roleRoute({ ...out, stage: "buyer" })).toBe("done");
 		expect(roleRoute({ ...signedIn, stage: "buyer" })).toBe("done");
+		expect(roleRoute({ ...signedIn, stage: "buyer", agentKnown: false })).toBe(
+			"done",
+		);
 	});
 	it("asks nothing more of a finished phone", () => {
 		expect(roleRoute({ ...out, stage: "done" })).toBe(null);
