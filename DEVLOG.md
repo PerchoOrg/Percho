@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 01:44 UTC — phase1070: /review shows every open board — On show was cut at 200
+
+**Owner**: 「admin review里只显示200个in total？不是全部的吧 这里要包括所有的」.
+**Found**: `readQueue` (`lib/review/boards.ts`) read the 200 most recently updated open boards (`.limit(200)`), then dropped `show` boards older than 7 days. `film_boards` held 229 open (228 `show`, 1 `review`) and 542 `closed`, so the tiles summed to 200 and On show lost 29. The week window would have started dropping the 2026-12-13 boards within hours. One `show` board per place (opening a board closes the place's older ones), so no duplicates once the cap goes.
+**Actions**:
+- `readQueue`: every open board, paged by 1000 (`updated_at desc, id`) past the PostgREST cap; the 7-day window on On show removed (`SHOWN_FOR_MS` gone) — On show is every film on show, hint now "Every film on show."
+- `placesOf`: `.in()` split into 100-id chunks — a filter of ~600 uuids failed outright ("fetch failed", checked on production), and `placesOf` ignores errors, so every name would have shown "—" past that size. `readActivity` uses it too.
+- `streamsOf`: the cuts' Stream uids read in chunked batches instead of one query per board on show (229 per load, every 20 s while the tab is open). `streamOf` stays for the single board page.
+- Card thumbnails `loading="lazy"`: the On show list now grows with every film.
+**Checks**: `readQueue` on production data: 229 boards ({review 1, show 228}), 0 without a name, 0 on show without a stream, 31 cities, 1.1 s. Web `tsc` (app + scripts) 0; biome clean on both files; `lib/review` vitest 17 passed.
+**Seen, not done**: the Dashboard reads `film_boards` whole with no paging (`app/admin/dashboard/page.tsx`) — 771 rows now, so its board figures will undercount past 1000. `readActivity` caps at 500 boards / 2000 marks for the week (312 / 760 now).
+
 ## 2026-12-19 22:55 UTC — phase1068.4: every Georgia city our communities sit in has a row; 611 unincorporated communities get their postal city
 
 **Owner**: 「现在做所有缺失的城市」, then 「先摸清情况 计划 不要直接做」; on the plan, 「都按照你建议的做」: city rows only (no city films), city-hall centres, postal cities for the unincorporated with none, no relabelling of named rows now.

@@ -38,8 +38,12 @@ export const scopeOf = (kind: BoardKind): TourScope =>
 export const BOARD_COMMANDS = ['replan', 'render', 'live', 'resource'] as const;
 export type BoardCommand = (typeof BOARD_COMMANDS)[number];
 
-/** Boards past this state stay on the queue's last column this long. */
-const SHOWN_FOR_MS = 7 * 86_400_000;
+/** Ids per `.in()` read: a filter of ~600 uuids is a URL the API refuses. */
+const IN_CHUNK = 100;
+const chunks = <T>(xs: T[]): T[][] =>
+  Array.from({ length: Math.ceil(xs.length / IN_CHUNK) }, (_, i) =>
+    xs.slice(i * IN_CHUNK, (i + 1) * IN_CHUNK),
+  );
 
 interface PlanShot {
   photo_id: string;
@@ -202,21 +206,25 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
     ...new Set(boards.map((b) => b[k]).filter((x): x is string => Boolean(x))),
   ];
   const [communities, cities] = await Promise.all([
-    ids('community_id').length
-      ? sb
+    Promise.all(
+      chunks(ids('community_id')).map((part) =>
+        sb
           .from('communities')
           .select('id, name, slug, city, state, film_without_own_footage_at')
-          .in('id', ids('community_id'))
-      : Promise.resolve({ data: [] }),
-    ids('city_id').length
-      ? sb.from('cities').select('id, name, slug, county').in('id', ids('city_id'))
-      : Promise.resolve({ data: [] }),
+          .in('id', part),
+      ),
+    ),
+    Promise.all(
+      chunks(ids('city_id')).map((part) =>
+        sb.from('cities').select('id, name, slug, county').in('id', part),
+      ),
+    ),
   ]);
   const out = new Map<
     string,
     { name: string; slug: string; place: string; withoutOwnFootage?: boolean }
   >();
-  for (const c of (communities.data ?? []) as Array<{
+  for (const c of communities.flatMap((r) => r.data ?? []) as Array<{
     id: string;
     name: string;
     slug: string;
@@ -230,7 +238,7 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
       place: c.city ?? '',
       withoutOwnFootage: Boolean(c.film_without_own_footage_at),
     });
-  for (const c of (cities.data ?? []) as Array<{
+  for (const c of cities.flatMap((r) => r.data ?? []) as Array<{
     id: string;
     name: string;
     slug: string;
@@ -308,25 +316,60 @@ async function streamOf(sb: TourDb, kind: BoardKind, assemblyId: string | null) 
   return (data as { cf_stream_uid: string | null } | null)?.cf_stream_uid ?? null;
 }
 
+/** The cuts' Stream uids by assembly id, for every board on show at once. */
+async function streamsOf(sb: TourDb, boards: BoardRow[]) {
+  const out = new Map<string, string>();
+  for (const kind of ['community', 'city'] as const) {
+    const ids = [
+      ...new Set(
+        boards
+          .filter((b) => b.kind === kind && (b.state === 'show' || b.state === 'live'))
+          .map((b) => b.assembly_id)
+          .filter((x): x is string => Boolean(x)),
+      ),
+    ];
+    const reads = await Promise.all(
+      chunks(ids).map((part) =>
+        sb
+          .from(kind === 'city' ? 'city_tour_assemblies' : 'tour_assemblies')
+          .select('id, cf_stream_uid')
+          .in('id', part),
+      ),
+    );
+    for (const r of reads.flatMap(
+      (x) => (x.data ?? []) as Array<{ id: string; cf_stream_uid: string | null }>,
+    ))
+      if (r.cf_stream_uid) out.set(r.id, r.cf_stream_uid);
+  }
+  return out;
+}
+
+/**
+ * Every open board — On show is every film on show, not a week's worth
+ * (owner 2026-12-19: 「这里要包括所有的」) — paged past the API's 1000-row cap.
+ */
 export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
-  const since = new Date(Date.now() - SHOWN_FOR_MS).toISOString();
-  const { data, error } = await sb
-    .from('film_boards')
-    .select(BOARD_COLUMNS)
-    .neq('state', 'closed')
-    .order('updated_at', { ascending: false })
-    .limit(200);
-  if (error) throw new Error(error.message);
-  const boards = ((data ?? []) as BoardRow[]).filter(
-    (b) => b.state !== 'show' || b.updated_at >= since,
-  );
-  const [places, names, paths] = await Promise.all([
+  const boards: BoardRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb
+      .from('film_boards')
+      .select(BOARD_COLUMNS)
+      .neq('state', 'closed')
+      .order('updated_at', { ascending: false })
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    boards.push(...((data ?? []) as BoardRow[]));
+    if ((data ?? []).length < 1000) break;
+  }
+  const [places, names, paths, streams] = await Promise.all([
     placesOf(sb, boards),
     agentNames(
       sb,
       boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
     ),
     photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids.slice(0, 4)))]),
+    streamsOf(sb, boards),
   ]);
   const now = Date.now();
   return Promise.all(
@@ -357,7 +400,9 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
         who: who ? (names.get(who) ?? null) : null,
         at: b.shown_at ?? b.passed_at ?? b.updated_at,
         stream:
-          b.state === 'show' || b.state === 'live' ? await streamOf(sb, kind, b.assembly_id) : null,
+          (b.state === 'show' || b.state === 'live') && b.assembly_id
+            ? (streams.get(b.assembly_id) ?? null)
+            : null,
         withoutOwnFootage: place?.withoutOwnFootage ?? false,
       };
     }),
