@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 07:45 UTC — phase1073: question-card pictures are fixed files, never a film's frame
+
+**Owner**, photo of "Established or brand new?" with two grey plates: 「这个页面一直加载不出来图片」; then, mid-fix: 「问题和tradeoff卡上的背景不能被动态的视频影响」.
+**Cause**: `question-frames.ts` held Cloudflare Stream thumbnails of community films, by video id (phase427). A re-cut gives a film a new id and the old one is gone — 24 of 27 URLs 404'd (Edinburgh, Harvest Park, Wild Timber, Towne Village … re-cut 2026-12-19 alone). Both live questions that used them were blank: Established/Brand new (all six) and the Saturday grid (all four). Gated/Lower fees and House/Townhome had no frames and drew the covers of the places on each side (`withDoors`) — covers the `explore` step re-picks from each new cut, so those moved with the films too.
+**Changes**:
+- 16 hand-cropped files in `apps/web/public/question-doors/` (beside the highway CC0s), served from percho.co: two per door for the three two-door questions (only the first is drawn; `SIDE_MIN` needs two), one per Saturday answer. Door pictures cropped 3:4 on the subject; the grid's whole.
+- `question-frames.ts`: every key a `/question-doors/` file; `walkable` and `tuckedAway` (retired questions only) dropped with their two `frames:` lines. `to-gate` and `to-home-kind` get `frames` (gated / lowerFees, house / townhome).
+- `question-frames.test.ts`: every frame a file under `/question-doors/` that exists; every door of every live two-door question has two frames, every grid answer one — so no question asked can fall back to covers.
+**Picks** (each checked against its community's FMLS figures): Established — Medlock Bridge aerial (built ~1993); Brand new — Summerwind aerial (2022); House — Hillshire (builder site); Townhome — Waterside (builder site); Gated — Westover Plantation's gatehouse and arm; Lower fees — Mountain View aerial ($50/mo); Saturday — Wild Timber's lake trail (HOA site), a CC0 Commons photo of Antico Pizza's patio at Avalon, Sugarloaf CC's pool and courts, Medlock Bridge's yards on the pond. Sources and `poi_photos` ids in `CREDITS.md`.
+**Decisions**: no Google Places photo (its author must be shown — no room on a door); dining had no non-Google photo in any film, hence Commons. 7 of 16 are FMLS community aerials/entrances, the films' own source — no single listing's house, no private pool (`pool_private`); `CREDITS.md` lists them by listing id for §13.4. Files in the repo, as the highway ones are, rather than Storage: versioned with the code that names them.
+**Checks**: mobile vitest 519/519 (2 new), mobile `tsc` clean, biome clean on the changed files. `pnpm check` is red on main itself: web biome errors in files this does not touch (`lib/cities/ask.ts`, `highlights.test.ts`, `city-shots.ts` import order, a `noParameterAssign`).
+**Next**: the store app needs an OTA, on his word.
+
 ## 2026-12-20 07:40 UTC — phase1072: the main feed deals no homes; why a short screen shows no block and no subtitles
 
 **Owner**, after trying the app on a new iPhone: 「为啥buyer身份可以在主feed里看到房子卡片？ 为啥所有的卡片只显示卡片本身 没有上方的数据 为啥没有字幕？」
