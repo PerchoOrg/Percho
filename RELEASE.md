@@ -18,6 +18,12 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
+- App: a new buyer sees a first tour after two question cards (what brings you here, your budget) instead of eight in a row; the other questions come one at a time between tours (reaches phones with the next app update)
+- App: the first-visit walk-through is four steps instead of nine — swiping, the heart, the thumbs-down and Explore (reaches phones with the next app update)
+- App: less on each card. The word "Map" under the name is gone — the place label on the tour opens the same map — and a tour with no subtitles no longer writes the neighborhood's name a second time on the picture (reaches phones with the next app update)
+- App: the page after a tour has two tabs, Highlights and Map. The links are on the neighborhood's own page, and the sound button is not shown once the tour has stopped (reaches phones with the next app update)
+- App: Saved has one layout, the photo grid; the Grid / List switch is gone (reaches phones with the next app update)
+- App: comparing neighborhoods no longer repeats the same figures in a "full table" under the charts (reaches phones with the next app update)
 - App: the main feed shows neighborhood and city tours only — someone who said they were buying a home was still being shown a home for sale every few cards. A neighborhood's own page still shows its homes
 - App: the questions at the start of the feed now depend on who you are. Renters are no longer asked about gated entry or HOA fees; people just exploring are asked two light questions after they like a neighborhood; agents are asked one question, where most of their clients buy, and see that part of Atlanta first (reaches phones with the next app update)
 - App: the two question cards about the drive and about schools now open on a photo instead of a drawing, like the other question cards; two more question cards lead with a different picture (reaches phones with the next app update)

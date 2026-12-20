@@ -28,6 +28,29 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 21:35 UTC — phase1083: the app's subtraction — every page audited; the feed's part built; a demo for the rest
+
+**Objective**: owner, 2026-12-20: 「需要对app做减法 更沉浸 你对每一个页面做一次评估然后给一个精简的方案」. Every screen of `apps/mobile` read (four inventories: feed; Search / Saved / Compare; the place pages; You / account / the agent's side), a plan of 25 numbered cuts given, and his answer per group: 一 「好 好 好」, 二 「淡出…需要讨论 / 好 / 好」, 三 四 「好」, 五 「给我demo」, 六 「好 好」, 七八九十 「给我demo」, 「全屏要裁剪 合并不方便 都先不做」.
+**What the audit counted** (code, not a device): a community card while its film plays has 16–19 things to tap on the screen and 9–12 layers over the film; a new buyer met Welcome, sign-up, up to 8 question cards and an 8–9 step walk-through before a first film; Search's first view has 15 controls, 7 of its 9 kinds being options the sheets already hold; a community page is 13–15 sections; one pick has 7 screens on the agent's side. The film itself cannot be made larger — its canvas is 1080×1576 and the card is already 94% of the width.
+**Built** (`apps/mobile`, phase1083.1–.2; not seen on a device, not OTA'd):
+- 2 — `generate-feed.ts`: the deck asks at 0 and 1 (why, a buyer's budget — openers only, so a visit never starts on a trade-off), then at 6, 10, 14 …; `RUN_LENGTH` 8 → 2. This takes back phase989's 「全部」 (2026-12-12), on his word.
+- 3 — the walk-through is four steps, one thing each (his 12-12 「一次一个」 kept): the swipe, the heart, the thumbs-down, Explore. Share, the deck button and the four tab steps are out (`TUTORIAL_STEPS`; `captionAtFoot` / `atFoot` went with them). I had said "three steps, the heart and the thumbs-down together"; that would have lit two controls at once.
+- 5 — the feed hands `PlaceBlock` no `onOpenMap`: no "Map" after the grey words. The place label on the film opens the same map; a film whose parts could not be read has no label, and its map is on the Explore page.
+- 6 — `CommunityFace`: where the block above names the place, the tag and the name are not drawn on the film even with no subtitles (`nameOnFilm`).
+- 7 — the page after a film: no Tools tab (`AroundMode` is photos | map; `ResourceGrid` keeps only the Explore page's one-line layout; the tap targets and their handlers in `feed.tsx` / `TourHero.tsx` are gone) and no sound disc. Takes back his 2026-12-05 「两边都要」, on his word. The server still sends `around.links` — phones on older bundles read it.
+- 13 — Saved is the grid: the Grid | List switch, `SavedList` and `state/saved-view.ts` are gone; the Filter stands alone at the right of its row.
+- 14 — the community compare has no "Show the full table"; the table is the screen only when no place has a profile to draw, as before phase386.
+**Not built, and why**:
+- 1 (a buyer goes from Welcome straight to the feed): he said 「好」, but `lib/agent/role-ask.ts` records his 2026-12-10 word — 「the current design makes them skip the login.. thats wrong」, buyers are led to sign up with a quiet "Not now". My plan did not mark it as overturning that. Asked again with that said; untouched.
+- 4 (controls fading while the film plays): my own advice now is not to — feed apps keep the heart and share on the film; players are where controls hide. Left for a demo with a film really playing, if the card still reads as crowded after 5–7.
+- 14's other half: the communities' and the cities' compare screens already draw the same parts, so one route file for both changes nothing on the phone; the county table (`/compare-areas`) can only go with the county page (10), which waits for his answer.
+**Demo**: `apps/web/public/demos/app-subtraction-v1` — Search (8–12), the community and city pages (15–17), the home page (18–19), You (20–23), the agent's side (24–25); now beside after, what goes in a red box with its number. Edinburgh's and Suwanee's own figures from the live API; drawn from code, not captures; long pages to scale with a line at each screenful (Edinburgh 2.6 → 2.0 screens as drawn, Suwanee 3.5 → 2.1). In chat I had said a community page ran "four or five screens" — it is about three; corrected there.
+**Checks**: mobile typecheck clean, 1437/1437 tests (nine rewritten for the new positions, the tutorial's rewritten), web 2497/2497, unreachable scan ok. `pnpm lint` fails in `apps/web` on ten format / import-order errors in files of other sessions (`lib/cities/*`, `lib/communities/profile-build.ts`, `lib/poi/tour-steps/*`, `stamp-mark-template.json`) — on main before this branch; not touched, their sessions are live. ws6 had a `apps/mobile/dist` from a 2026-12-04 export that `biome check .` reads; set aside for the run and put back.
+**Left in the code, for the clean-up phase**: `PlaceBlock`'s `onOpenMap` and both Map buttons (no caller passes it; `theme/place-block.test.ts` pins their source); the tab bar's lit-tab ring (`spot` is only ever `[]` now); every unreachable piece the inventories list (`TradeoffFace`, `OptionsFace`, `AreaFace` on the main feed, the home card's "more" sheet, Search's listing branches and `searching` map branches, Saved's shelf model, `agent/picks/saved/[id]`'s "Send to a client").
+**Also found**: `app/agent/picks/preview.tsx` opens `pick.url` without `?preview=1` ("Open in browser"), so an agent's own look is recorded as the client's. Told to the owner; goes with 25 or alone.
+**Not read**: `mobile_events` (which screens are opened, where the walk-through is left) — the read was refused by the session's permissions; the plan rests on what the screens hold, not on use.
+**Next**: his answers on 1 and on the demo's numbers; then the OTA on his 「ota」 (36 / 34 / 33, narrow, from the bases in phase1080.1's entry).
+
 ## 2026-12-20 20:56 UTC — phase1082.2: subtitles at 15 pt, each line filled, the remainder last — built
 
 **Owner**: 「15」 on `/demos/film-subtitles-v11` (option ① at 15 pt).
