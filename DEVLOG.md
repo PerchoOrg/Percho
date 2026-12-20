@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 08:45 UTC — phase1072.2: demo — the feed on the Duo's 375×667 box, now and as proposed
+
+**Owner**: 「先给demo」.
+**Page**: `/demos/duo-feed-v1` — four phones drawn to their points (shown at 0.8), the same live film playing in each (Rivermoore Park, Hillshire, Grand Cascades; HLS from Stream, subtitles, place pill and progress from the production feed pool): now on the Duo (card 353×515, no block, the name on the film); A — the block over the card at the card's width, the card 297×433 with everything on it scaled with it, subtitles back; B — the same with the block at the screen's width; a 16 Pro as it is. Geometry is `feedPage`'s, and the proposed one: the block always, `MIN_ROOM` above it, the card what is left, whole. "显示尺寸" labels the card and block sizes.
+**Asked**: A or B (A recommended); then the build, then an OTA on his word.
+
 ## 2026-12-20 08:35 UTC — phase1072.1: his phone was an iPhone Duo — the store build runs there in a 375×667 box
 
 **Owner**: 「型号你自己查duo」 (follow-up to phase1072's no block / no subtitles).
