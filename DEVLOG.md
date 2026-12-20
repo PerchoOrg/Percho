@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 03:00 UTC — phase1069.4: a film mended, not re-written — only its rejected shots filled again, only their sections' lines written
+
+**Owner**, on the ten re-planned films: 「检查有没有照片变动 如果没有 就不需要调用opus 对吧？如果有变化 能只对那一个模块的视频 编排 配音变动但是不改变其它部分吗？」 → plan laid out → 「做」, then 「先给我做10个模块的」.
+**What a whole re-plan did**: of the ten films' 74 sections, 24 held a photo rejected since the cut; the re-plan changed 57 and left 17 as they were, and wrote every line again (so every line was voiced again). And `--replan` called the model before it compared the shots — a film whose shots came back the same had paid for a script it threw away.
+**Changes**:
+- `narration.ts`: `standingLines` (PURE, tests) — a section of the new cut showing exactly the photos, in order, of a section of the cut its script was written for keeps that section's line word for word, or its silence; `standingScriptOf` reads the run's last plan. `runNarration(clips, ctx, standing)` asks only for the other sections (the prompt shows the standing lines as ALREADY SPOKEN, "re-cut, not re-written"; the chains' line is chosen among the sections being written; chains or unseen schools a standing line already names are not asked for again), keeps the voice the standing lines were recorded in, and makes no call when nothing changed. The worker already reads a line voiced before back by its words (phase594), so a kept line keeps its recording.
+- `plan.ts`: a send-back's re-plan (`keep`) always keeps the standing lines; `runPlan(…, { keepLines })` for a whole re-plan. The music already stays: the plan reaches first for the track the community last shipped with.
+- `run-community-tour.ts`: `--replace <photo-id,…>` — those shots filled again exactly as a send-back fills them (`keepShots`: same place, then same kind; a slot nothing fits is left out), everything else as it stands; `--keep-lines`.
+- `tour:batch --replan` now mends: the film's photos rejected everywhere or for that community (`rejectedIn`) go to `--replace`; a film with none is skipped (no call, no board). The board's note says which shots were filled again and how many sections kept their lines. The old way is `--replan --whole` (with `--keep-lines`).
+- `mac-report.ts`: the Mac's `tour` commands run with `GEMINI_VO_MODEL=claude-opus-5-5` unless set — its send-back re-plans had been writing every line again with Flash.
+**First mended**: M West II v6 — four rejected shots; three filled again (Westside Park's solar pergola, North Atlanta High's field, Beat The Bomb's counter), one left out (Bates Ace Hardware, a chain — nothing of its kind to take its place); 14 shots, every other in its place; 2 of 5 lines word for word, voice Achird kept; one Opus call, $0.09 (3,645 tokens out — most of it thinking, so a mend costs nearly what a whole script did).
+**Too late for two**: Academy Park v3 and Harlow v4 were re-planned by the Mac (his send-backs) before this, with Flash writing every line, and he passed them (02:54, 02:55): on show with Flash's lines.
+**Checks**: web tests 2,485 passed; tsc (app + scripts) 0; touched files lint clean.
+
 ## 2026-12-20 02:20 UTC — phase1069.3: the five cities' boards; a city's pool drops what a community's film drops as not the place
 
 **Five cities written again** (`tour <city> --city --steps script,plan --run <the film's run>`, Carbon, research kept; `openBoard`), none passed by me:
