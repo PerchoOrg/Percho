@@ -18,20 +18,20 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
-- App, Search: the row of kinds under the four buttons is gone — the same choices are inside Home and More, and "big lots" is now More → Lot size. Tapping a neighborhood on the map opens its tour first, like everywhere else. Counties on the map are outlines only; the county page is gone. With past searches, the search box shows just those. The first-visit walk-through and the dot picture in the Where sheet are gone (reaches phones with the next app update)
-- App, Saved: each saved place has a heart on its photo — tap it to remove the place, tap again to put it back (reaches phones with the next app update)
-- App, neighborhood and city pages: the facts under the tour are small tiles, two across, each with one number and one line; tap a tile for the chart and the details. A city's page no longer has the "At a glance" block — those figures are inside the tiles' panels (reaches phones with the next app update)
-- App, a home's page: the bar at the bottom is one button, Request a tour; "How it fits you" and the three population figures are gone (reaches phones with the next app update)
-- App, You: "What matters to you" is one line that opens to set it; the "Your Percho type" card is gone; the Subtitles switch is here, next to Sound, so it works without an account (reaches phones with the next app update)
-- App, first open: someone who says they are moving goes straight to the tours; the app asks them to sign in the first time they save a place. Agents still create an account first (reaches phones with the next app update)
-- App, agents: the "new homes" banner no longer drops over whatever is on screen — the number on the Agent tab and the line on the Agent page still say it. "Preview what your client sees" opens the real page; the separate list of Spotlights is gone, the strip on the Agent page has them all (reaches phones with the next app update)
+- App, Search: the row of kinds under the four buttons is gone — the same choices are inside Home and More, and "big lots" is now More → Lot size. Tapping a neighborhood on the map opens its tour first, like everywhere else. Counties on the map are outlines only; the county page is gone. With past searches, the search box shows just those. The first-visit walk-through and the dot picture in the Where sheet are gone
+- App, Saved: each saved place has a heart on its photo — tap it to remove the place, tap again to put it back
+- App, neighborhood and city pages: the facts under the tour are small tiles, two across, each with one number and one line; tap a tile for the chart and the details. A city's page no longer has the "At a glance" block — those figures are inside the tiles' panels
+- App, a home's page: the bar at the bottom is one button, Request a tour; "How it fits you" and the three population figures are gone
+- App, You: "What matters to you" is one line that opens to set it; the "Your Percho type" card is gone; the Subtitles switch is here, next to Sound, so it works without an account
+- App, first open: someone who says they are moving goes straight to the tours; the app asks them to sign in the first time they save a place. Agents still create an account first
+- App, agents: the "new homes" banner no longer drops over whatever is on screen — the number on the Agent tab and the line on the Agent page still say it. "Preview what your client sees" opens the real page; the separate list of Spotlights is gone, the strip on the Agent page has them all
 - App: subtitles on neighborhood and city tours use a smaller type and fill each line before going to the next, so each one shows more of the sentence at a time (about four words instead of three) and fewer lines are a single word; a middle initial, "zero-entry", "two and a half" and years now read correctly. Every tour on show was updated; the new size reaches phones with the app update sent today
-- App: a new buyer sees a first tour after two question cards (what brings you here, your budget) instead of eight in a row; the other questions come one at a time between tours (reaches phones with the next app update)
-- App: the first-visit walk-through is four steps instead of nine — swiping, the heart, the thumbs-down and Explore (reaches phones with the next app update)
-- App: less on each card. The word "Map" under the name is gone — the place label on the tour opens the same map — and a tour with no subtitles no longer writes the neighborhood's name a second time on the picture (reaches phones with the next app update)
-- App: the page after a tour has two tabs, Highlights and Map. The links are on the neighborhood's own page, and the sound button is not shown once the tour has stopped (reaches phones with the next app update)
-- App: Saved has one layout, the photo grid; the Grid / List switch is gone (reaches phones with the next app update)
-- App: comparing neighborhoods no longer repeats the same figures in a "full table" under the charts (reaches phones with the next app update)
+- App: a new buyer sees a first tour after two question cards (what brings you here, your budget) instead of eight in a row; the other questions come one at a time between tours
+- App: the first-visit walk-through is four steps instead of nine — swiping, the heart, the thumbs-down and Explore
+- App: less on each card. The word "Map" under the name is gone — the place label on the tour opens the same map — and a tour with no subtitles no longer writes the neighborhood's name a second time on the picture
+- App: the page after a tour has two tabs, Highlights and Map. The links are on the neighborhood's own page, and the sound button is not shown once the tour has stopped
+- App: Saved has one layout, the photo grid; the Grid / List switch is gone
+- App: comparing neighborhoods no longer repeats the same figures in a "full table" under the charts
 - App: the main feed shows neighborhood and city tours only — someone who said they were buying a home was still being shown a home for sale every few cards. A neighborhood's own page still shows its homes
 - App: the questions at the start of the feed now depend on who you are. Renters are no longer asked about gated entry or HOA fees; people just exploring are asked two light questions after they like a neighborhood; agents are asked one question, where most of their clients buy, and see that part of Atlanta first (reaches phones with the next app update)
 - App: the two question cards about the drive and about schools now open on a photo instead of a drawing, like the other question cards; two more question cards lead with a different picture (reaches phones with the next app update)

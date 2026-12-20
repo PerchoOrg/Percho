@@ -28,6 +28,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 23:27 UTC — phase1083.8: OTA — the app's subtraction; narrow, 36 + 34 + 33
+
+**Owner**: 「ota」, after the list of everything phase1083 built (the 21:35 and 23:09 entries). Since phase1082.3 only phase1083's three commits touch `apps/mobile` / `packages/shared` on main (`git log 926da2525..origin/main --no-merges -- apps/mobile packages/shared`), so one patch — `git diff --binary 926da2525 origin/main -- apps/mobile packages/shared` — on each runtime's last tag. Clean `git apply` on all three, seen applied (`RUN_LENGTH = 2`, no `app/area`, no `NewHomesBanner`, `PrioritiesSheet` present). Done in ws5 with its own node_modules.
+- 36 → `1d30cbe7-f9ba-4807-b65f-302c1abb817f` on `ota/f32caa45`, fingerprint `18e8bc6a…`, vitest 1418/1418 — the tree equals main for `apps/mobile` + `packages/shared`
+- 34 → `8520b3af-b8e3-4c26-8751-8f12eab52beb` on `ota/71bccfde`, fingerprint `5e73a027…`, vitest 1418/1418 — differs from main by `app.json` only
+- 33 → `f574b1ce-3d63-4871-b2db-37c9d05e4b5d` on `ota/39443493`, fingerprint `8aeb975e…`, vitest 1413/1413 — differs by `app.json`, `package.json` and the `lib/push` stub, as before
+tsc clean on all three; `update:list` read before and after each publish (nothing foreign between); all tagged. **Next bases: 36 `ota/1d30cbe7-f9ba-4807-b65f-302c1abb817f`, 34 `ota/8520b3af-b8e3-4c26-8751-8f12eab52beb`, 33 `ota/f574b1ce-3d63-4871-b2db-37c9d05e4b5d`.**
+**In it**: everything of phase1083 — item 1 (a buyer straight from Welcome to the feed) included, on his 「全部按照推荐的做」; I had said it could come out before the OTA and he sent 「ota」 without taking it out. Not in it, and cannot be: phase1079's device id (native; next store build).
+**Unseen on a device.** Undo: `eas update:rollback --channel production`, or re-publish each runtime's previous tag.
+
 ## 2026-12-20 23:09 UTC — phase1083.6: the rest of the subtraction built — Search, the place pages, the home page, You, the agent's side, Welcome
 
 **Owner**, on `/demos/app-subtraction-v1`: 「全部按照推荐的做」. Read as: 8–12, 15–25, the rest of 14, and 1 (my plan's recommendation; I had told him it takes back his 2026-12-10 word, and said in chat that I read his 「全部」 as covering it and can take it out before any OTA). Not 4 (my recommendation was not to). Four agents in ws6 on disjoint files, then one check over all of it. Not seen on a device; not OTA'd.
