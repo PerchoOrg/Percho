@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 22:50 UTC — phase1069.16: the replaced cuts deleted — Stream at 585 of 1,000 minutes; renders retried
+
+**Owner**: 「b」 — delete the replaced cuts, not buy storage.
+**Rule** (`lib/cleanup/stream-orphans.ts` `provenOurs`, test; the admin route's delete check too): a video is the pipeline's own by the worker's stamp OR by being `superseded` — an assembly row names it and nothing that plays does. Everything else stands: never a live cut, never one under 24 hours old, never a video nothing in the database names (the 226 / 170 min "unreferenced" — people's uploads may be among them; also every film's `body_stream_uid`, which `loadStreamRefs` does not read).
+**Deleted**: 401 replaced cuts, 419.1 min (each re-checked against fresh refs just before its DELETE; list with names and dates in /tmp/percho-scratch/cf-deleted-2026-12-20.json). Stream 1,006 videos / 1,000.1 min → 613 / 585.3 min. An old version of those films can no longer be put back.
+**Then**: the five stopped boards retried as him (`retryBoard`): Harmony on the Lakes, Hearthstone, Hedgerows, Highlands of Sandy Springs (upload 413), Chattahoochee Bluffs (`photo_clips` duplicate key from two films generating one photo's clip at once). Boulevard Heights v6 passed. A watchdog (≤ 2 h, /tmp/percho-scratch/watchdog.log) every 10 min: cleans replaced cuts again past 900 min (a film uploads its full cut and its body, ~2.6 min, so the 159 left need ~400), retries a stopped board twice, mends and passes Stonehaven Pointe once its cut is on show.
+**Merge note**: merged to main from a temporary worktree (ws4 is the watchdog's), whose borrowed node_modules made `tsc` fail on others' `apps/mobile` imports of `@percho/shared/lenses` (ws4's `packages/shared` is behind main); the push went ahead in the same command. This change's own files: lint clean, `lib/cleanup` 14 tests, ws4 `tsc` 0. A clean-install `pnpm check` on main is still owed.
+
 ## 2026-12-20 22:40 UTC — phase1069.15: Cloudflare Stream is full — the renders stop at upload
 
 **State 22:39**: of the 217 passed, 56 on show, 156 waiting on the Mac (~2 min a film), 4 stopped. Three (Harmony on the Lakes, Hearthstone, Hedgerows) with "the render finished but no off-air cut is ready": the assembly's upload got `413 … code 10011 Storage capacity exceeded`. One (Chattahoochee Bluffs) `photo_clips_photo_engine_key` duplicate — two films generating one photo's clip at once; a retry passes it.
