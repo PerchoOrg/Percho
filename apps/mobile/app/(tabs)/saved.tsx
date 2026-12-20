@@ -22,13 +22,20 @@ import {
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
- *     neighbourhoods and areas have three different compare tables and there
- *     is no such thing as comparing a house against a county.
+ *     neighbourhoods and cities have three different compare tables and there
+ *     is no such thing as comparing a house against a city. A saved city
+ *     with no page of its own is dimmed from the start: cities are compared
+ *     by their pages (`/compare-cities`), and the county table that took the
+ *     rest went with the county page in phase1083.
  *
- * Removal lives in Select mode too. It used to be a "Remove" link repeated on
- * every row — the most destructive action given the most permanent real
- * estate. A shortlist has exactly two verbs, compare and prune, and Select is
- * where both now happen.
+ * Removal is the heart on each tile (phase1083; owner, 2026-12-20: 「全部按照
+ * 推荐的做」, on `/demos/app-subtraction-v1`). From phase272 it lived in the
+ * Compare mode — pick, then a red "Remove" in the bar — which hid the one
+ * thing a shortlist is pruned with two taps down, and the You tab's "places
+ * you liked" list was the other place to do it. The heart is the card's own
+ * (`state/verdict.ts`): off, the place leaves Saved and its like is undone.
+ * The tile stays where it is, faded, until the tab is left, so a mistaken
+ * tap is put back with a second one (`lib/saved/lifted.ts`).
  *
  * ── What §5.2 wants and still CAN'T ship ────────────────────────────────────
  *   · Must-haves — Explore-side feature saving does not exist anywhere (no
@@ -56,7 +63,7 @@ import {
  * tab opens drawn; a kept row is fetched again each launch.
  */
 import type { Area } from "@percho/shared/lenses";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
@@ -76,10 +83,6 @@ import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
-import {
-	AREA_COMPARE_MAX,
-	AREA_COMPARE_MIN,
-} from "../../lib/areas/compare-areas";
 import { countyKeyForPoint } from "../../lib/areas/locate";
 import {
 	CITY_COMPARE_MAX,
@@ -89,6 +92,7 @@ import {
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { cityLines } from "../../lib/place/lines";
+import { type Lifted, lift, withLifted } from "../../lib/saved/lifted";
 import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
@@ -106,6 +110,7 @@ import {
 	refreshSavedRows,
 	useSavedRowsStore,
 } from "../../state/saved-rows";
+import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -136,7 +141,7 @@ const BOUNDS = {
 		max: COMMUNITY_COMPARE_MAX,
 		noun: "communities",
 	},
-	area: { min: AREA_COMPARE_MIN, max: AREA_COMPARE_MAX, noun: "cities" },
+	area: { min: CITY_COMPARE_MIN, max: CITY_COMPARE_MAX, noun: "cities" },
 } as const;
 
 /** The empty state's three covers: left and right behind, the third in front. */
@@ -170,8 +175,17 @@ export default function SavedTab() {
 	const toggle = useSavedStore((s) => s.toggle);
 	const signedIn = useAuthStore((s) => s.session !== null);
 	const authHydrated = useAuthStore((s) => s.hydrated);
+	/**
+	 * The saves whose heart came off on this visit, as they were drawn
+	 * (`lib/saved/lifted.ts`): their tiles stay until the tab is left.
+	 */
+	const [lifted, setLifted] = useState<readonly Lifted<ShelfEntry>[]>([]);
+	useFocusEffect(useCallback(() => () => setLifted([]), []));
+	// The last heart taken off leaves its tile on the page, not the empty state.
 	const emptyShown =
-		hydrated && (items.length === 0 || (authHydrated && !signedIn));
+		hydrated &&
+		((items.length === 0 && lifted.length === 0) ||
+			(authHydrated && !signedIn));
 
 	// Area rows resolve from the pool (a bookmarked CITY card's unit is pool
 	// data, not a detail endpoint) — same source the Search tab reads. The
@@ -250,12 +264,11 @@ export default function SavedTab() {
 	useEffect(refreshSavedRows, []);
 
 	/** Every save, flattened to what the shelf builder needs. */
-	const entries = useMemo((): ShelfEntry[] => {
+	const savedEntries = useMemo((): ShelfEntry[] => {
 		return items.map((item): ShelfEntry => {
 			if (item.kind === "area") {
 				const unit = areaUnitId(item.id);
 				const geo = pool.geoUnits.find((u) => u.id === unit);
-				const key = countyOf(unit)?.key;
 				const placeLine = placeLineFor(unit);
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
@@ -276,7 +289,6 @@ export default function SavedTab() {
 							}
 						: {}),
 					...(placeLine ? { placeLine } : {}),
-					...(key ? { areaKey: key } : {}),
 					// The flat views draw an area as a tile: its photo, its page.
 					...(geo?.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
 					...(geo?.citySlug ? { href: `/city/${geo.citySlug}` } : {}),
@@ -300,10 +312,35 @@ export default function SavedTab() {
 	}, [items, rows, keptAreas, pool.geoUnits, countyOf, placeLineFor]);
 
 	useEffect(() => {
-		for (const e of entries) {
+		for (const e of savedEntries) {
 			if (e.kind === "area" && e.place) keepArea(e);
 		}
-	}, [entries]);
+	}, [savedEntries]);
+
+	/** What the tab draws: the saves, and those just lifted where they stood. */
+	const entries = useMemo(
+		() => withLifted(savedEntries, lifted),
+		[savedEntries, lifted],
+	);
+	/** The lifted saves whose heart is still off. */
+	const unsaved = useMemo(() => {
+		const saved = new Set(allItems.map((i) => i.id));
+		return new Set(
+			lifted.map((l) => l.entry.id).filter((id) => !saved.has(id)),
+		);
+	}, [lifted, allItems]);
+	/**
+	 * The saved cities that cannot be picked for a comparison: those with no
+	 * page of their own. Cities are compared by their pages; the county table
+	 * that took any two of them went in phase1083.
+	 */
+	const unpickable = useMemo(
+		() =>
+			new Set(
+				entries.filter((e) => e.kind === "area" && !e.href).map((e) => e.id),
+			),
+		[entries],
+	);
 
 	/** The cities the saves are in, with how many — the filter's second list. */
 	const towns = useMemo(() => {
@@ -359,42 +396,23 @@ export default function SavedTab() {
 	};
 
 	/**
-	 * The distinct county keys behind the picked areas.
-	 *
-	 * Two saved cities can sit in ONE county — Marietta and Smyrna are both
-	 * Cobb — and a table comparing a county against itself is not a
-	 * comparison. So the area route de-duplicates, and the bar refuses to
-	 * open on fewer than two distinct keys rather than drawing twin columns.
-	 */
-	const pickedAreaKeys = useMemo(() => {
-		if (lockedKind !== "area") return [];
-		const keys = picked
-			.map((id) => entries.find((e) => e.id === id)?.areaKey)
-			.filter((k): k is string => k !== undefined);
-		return [...new Set(keys)];
-	}, [picked, entries, lockedKind]);
-
-	/**
-	 * The picked areas as city pages, when every one has a page (phase402):
-	 * those open the city comparison, which compares the cities themselves —
-	 * so two in one county are fine. `null` sends the pick to the county table.
+	 * The picked cities as city pages (phase402): what the city comparison
+	 * opens on. Only a city with a page can be picked, so every pick is one.
 	 */
 	const pickedCitySlugs = useMemo(
 		() =>
 			lockedKind === "area"
-				? citySlugsOf(
+				? (citySlugsOf(
 						picked.map((id) => entries.find((e) => e.id === id)?.href),
-					)
-				: null,
+					) ?? [])
+				: [],
 		[picked, entries, lockedKind],
 	);
 
 	const canCompare =
 		lockedKind !== null &&
 		(lockedKind === "area"
-			? pickedCitySlugs
-				? pickedCitySlugs.length >= CITY_COMPARE_MIN
-				: pickedAreaKeys.length >= AREA_COMPARE_MIN
+			? pickedCitySlugs.length >= CITY_COMPARE_MIN
 			: picked.length >= BOUNDS[lockedKind].min);
 
 	/**
@@ -421,15 +439,10 @@ export default function SavedTab() {
 				pathname: "/compare-communities",
 				params: { ids: picked.join(",") },
 			});
-		} else if (pickedCitySlugs) {
+		} else {
 			router.push({
 				pathname: "/compare-cities",
 				params: { slugs: pickedCitySlugs.slice(0, CITY_COMPARE_MAX).join(",") },
-			});
-		} else {
-			router.push({
-				pathname: "/compare-areas",
-				params: { keys: pickedAreaKeys.slice(0, AREA_COMPARE_MAX).join(",") },
 			});
 		}
 		closeSelect();
@@ -448,16 +461,37 @@ export default function SavedTab() {
 			});
 		}
 	};
-	const flat = { tiles, selecting, picked, lockedKind, onPress: pressTile };
-	const fmlsShown = tiles.some((t) => t.mlsNumber);
-
-	const removePicked = () => {
-		for (const id of picked) {
-			const e = entries.find((x) => x.id === id);
-			if (e) toggle(id, e.kind);
+	/**
+	 * A tile's heart — the card's own (`state/verdict.ts`). Off: the place
+	 * leaves Saved, its like is undone, and the tile is held where it stands.
+	 * On again, for a tile held with its heart off: saved and liked as before.
+	 */
+	const pressHeart = (t: SavedTile) => {
+		if (unsaved.has(t.id)) {
+			toggleLike({
+				id: t.id,
+				kind: t.kind,
+				title: t.lines.name,
+				subtitle: t.lines.where,
+				...(t.thumbUrl ? { thumbUrl: t.thumbUrl } : {}),
+				...(t.kind === "area" ? { geoUnitId: areaUnitId(t.id) } : {}),
+			});
+			return;
 		}
-		closeSelect();
+		setLifted((held) => lift(held, entries, t.id));
+		clearLike(t.id, t.kind);
 	};
+	const flat = {
+		tiles,
+		selecting,
+		picked,
+		lockedKind,
+		unsaved,
+		unpickable,
+		onPress: pressTile,
+		onHeart: pressHeart,
+	};
+	const fmlsShown = tiles.some((t) => t.mlsNumber);
 
 	if (emptyShown) {
 		// §5.5's Saved empty state — always a way back to the main loop. Signed
@@ -537,9 +571,12 @@ export default function SavedTab() {
 	// Selecting is only offered once some ONE kind has a pair. Gating on the
 	// total instead would offer the mode to a buyer holding one home and one
 	// neighbourhood, where the kind-lock makes every second tap illegal — a
-	// mode you can enter but cannot finish.
+	// mode you can enter but cannot finish. A city with no page is no half of
+	// a pair, for the same reason.
 	const canSelect = (["listing", "community", "area"] as const).some(
-		(k) => items.filter((i) => i.kind === k).length >= COMPARE_MIN,
+		(k) =>
+			items.filter((i) => i.kind === k && !unpickable.has(i.id)).length >=
+			COMPARE_MIN,
 	);
 	const bounds = lockedKind ? BOUNDS[lockedKind] : null;
 
@@ -718,25 +755,11 @@ export default function SavedTab() {
 								: `${picked.length} of ${bounds?.max ?? COMPARE_MAX} selected`}
 						</Text>
 						<Text style={styles.barSub} numberOfLines={2}>
-							{lockedKind === "area" &&
-							!pickedCitySlugs &&
-							picked.length >= 2 &&
-							pickedAreaKeys.length < 2
-								? "Those are in the same county — pick one in another."
-								: bounds
-									? `Comparing ${bounds.noun}${pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
-									: "Tap what you’re torn between — different cities are fine"}
+							{bounds
+								? `Comparing ${bounds.noun}${pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
+								: "Tap what you’re torn between — different cities are fine"}
 						</Text>
 					</View>
-					{picked.length > 0 && (
-						<Pressable
-							onPress={removePicked}
-							hitSlop={8}
-							accessibilityRole="button"
-						>
-							<Text style={styles.barRemove}>Remove</Text>
-						</Pressable>
-					)}
 					<Pressable
 						style={[styles.barBtn, !canCompare && styles.barBtnOff]}
 						disabled={!canCompare}
@@ -900,7 +923,6 @@ const styles = StyleSheet.create({
 	barTxt: { flex: 1 },
 	barCount: { ...textStyles.headline, color: colors.ink },
 	barSub: { ...textStyles.footnote, color: colors.ink2 },
-	barRemove: { ...textStyles.footnote, fontWeight: "600", color: colors.neg },
 	barBtn: {
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,

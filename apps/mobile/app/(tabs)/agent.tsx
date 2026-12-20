@@ -11,7 +11,10 @@
  *     homes waiting first, then the latest; a filter by state above them
  *     (phase902; owner: 「closed也放到community picks部分 加一个filter by
  *     state」); See all past three.
- *   · My Spotlights: a row of tall covers led by "New spotlight".
+ *   · My Spotlights: a row of tall covers led by "New spotlight" — every
+ *     one of them, so the row is the whole list (phase1083; owner 2026-12-20:
+ *     「全部按照推荐的做」 on `/demos/app-subtraction-v1` — its See all and the
+ *     page behind it held the same films in a column).
  *
  * The header is the You tab's (title and the account's picture, nothing under
  * them). Only an agent's bar names this tab (`hooks/use-bar-tabs.ts`); anyone
@@ -39,7 +42,10 @@ import {
 	type ListFilter,
 	PicksFilter,
 } from "../../components/agent/PicksFilter";
-import { SpotlightTile, TILE_WIDTH } from "../../components/agent/SpotlightRow";
+import {
+	SpotlightTile,
+	TILE_WIDTH,
+} from "../../components/agent/SpotlightTile";
 import { pickName, picksIn, picksInOrder } from "../../lib/agent/picks";
 import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
 import { LOOKUP, PICKS, SPOTLIGHT } from "../../lib/agent/words";
@@ -310,14 +316,6 @@ export default function AgentScreen() {
 
 				<View style={styles.headRow}>
 					<Text style={styles.head}>My Spotlights</Text>
-					{films.length > 0 ? (
-						<Pressable
-							onPress={() => router.push("/agent/spotlights")}
-							hitSlop={10}
-						>
-							<Text style={styles.seeAll}>See all ›</Text>
-						</Pressable>
-					) : null}
 				</View>
 				<ScrollView
 					horizontal

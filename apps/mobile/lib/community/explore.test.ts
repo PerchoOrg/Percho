@@ -7,6 +7,8 @@ import {
 	againstBaseline,
 	axisTop,
 	closeBy,
+	exploreTiles,
+	holdingLine,
 	homeRanks,
 	linkGroups,
 	localDay,
@@ -59,10 +61,9 @@ describe("nearbyStops", () => {
 			"Avalon",
 			"Halcyon",
 		]);
-		expect(view?.axisMiles).toBe(5);
 	});
 
-	it("draws five kinds of stop in a fixed order, empty rows dropped", () => {
+	it("files the stops under five kinds in a fixed order, empty kinds dropped", () => {
 		expect(nearbyStops(film)?.rows.map((r) => r.group)).toEqual([
 			"Errands",
 			"Food & drink",
@@ -72,7 +73,7 @@ describe("nearbyStops", () => {
 		]);
 	});
 
-	it("names one place of each kind for the tile, the closest filmed", () => {
+	it("names one place of each kind for the sheet, the closest filmed", () => {
 		const view = nearbyStops([
 			...film,
 			seg("Publix", "0.6 mi", "shopping"),
@@ -266,6 +267,212 @@ describe("againstBaseline", () => {
 	it("says nothing without a baseline to compare", () => {
 		expect(againstBaseline(value(586_393, 0))).toBeNull();
 		expect(againstBaseline({ ...value(1, 1), series: [] })).toBeNull();
+	});
+});
+
+describe("the page's tiles", () => {
+	// phase1083, owner 2026-12-20 「全部按照推荐的做」 on
+	// `/demos/app-subtraction-v1`: a tile is ONE figure and one line. Edinburgh,
+	// as the demo draws it.
+	const rank = (
+		label: string,
+		note: string,
+		rank: string,
+		distance: string,
+	) => ({
+		group: "Schools",
+		label,
+		note,
+		rank,
+		of: "of 1,220 in GA",
+		percentile: 50,
+		distance,
+	});
+	const edinburgh: CommunityProfile = {
+		asOf: "2026-12-20",
+		verdict: { good: [], watch: [] },
+		sources: [],
+		safety: {
+			rows: [
+				{
+					label: "Hospital",
+					name: "Emory Johns Creek Hospital",
+					note: "4.3 mi",
+				},
+				{
+					label: "Fire station",
+					name: "Forsyth County Fire Station #10",
+					note: "2.2 mi",
+				},
+				{ label: "Flood zone", name: "Minimal flood hazard", note: "Zone X" },
+			],
+		},
+		ranks: {
+			rows: [
+				rank("Elementary", "Riverside", "#22", "0.7 mi"),
+				rank("Middle", "North Gwinnett", "#20", "2.5 mi"),
+				rank("High", "North Gwinnett", "#80", "1.8 mi"),
+			],
+		},
+		highway: {
+			display: "16 min",
+			label: "to I-85",
+			basis: "Drive to the nearest I-85 on-ramp, 8 mi, without traffic",
+		},
+		estimate: {
+			display: "$1.5M",
+			label: "median asking price",
+			basis: "Median of 9 asking prices",
+		},
+		homeValue: {
+			area: "Suwanee",
+			display: "$586K",
+			change: "+58% since 2020",
+			headline: "Up 58% since 2020.",
+			baseline: "Metro Atlanta",
+			series: [],
+			holding: {
+				display: "≈ $740",
+				basis:
+					"a month to hold the typical Suwanee home, before mortgage and HOA",
+				rows: [
+					{ label: "Property tax", usd: 481 },
+					{ label: "Electricity", usd: 159 },
+					{ label: "Water", usd: 68 },
+					{ label: "Trash", usd: 30 },
+				],
+			},
+		},
+		dues: {
+			display: "$824",
+			period: "a year",
+			headline: "The lake is yours. The pool is a club.",
+			tile: { included: "Lake, trails", separate: "Pool, tennis" },
+			included: [],
+			separate: [],
+		},
+		homeFacts: {
+			sales: 40,
+			since: "2024-12",
+			kinds: ["house"],
+			built: { lo: 2002, mid: 2006, hi: 2025 },
+			sqft: { lo: 3764, mid: 5000, hi: 7953 },
+			amenities: [],
+		},
+	};
+	const nearby = nearbyStops([
+		seg("Settles Bridge Park", "1 mi", "outdoor"),
+		seg("George Pierce Park", "3.1 mi", "outdoor"),
+		seg("MoRi House", "2.2 mi", "dining"),
+		seg("Riverside Elementary School", "0.7 mi", "schools"),
+	]);
+	const events = upcomingEvents(
+		[{ date: "2026-12-26", title: "Winter market", where: "Town Center" }],
+		"2026-12-20",
+	);
+
+	it("says each tile as one figure over one line, in the page's order", () => {
+		expect(exploreTiles(edinburgh, nearby, events)).toEqual([
+			{
+				key: "safety",
+				label: "Safety",
+				figure: "4.3 mi",
+				line: "to the hospital · flood zone X",
+			},
+			{
+				key: "schools",
+				label: "Schools",
+				figure: "Top 2%",
+				line: "Riverside Elementary School, 0.7 mi",
+			},
+			{
+				key: "nearby",
+				label: "Convenience",
+				figure: "16 min",
+				line: "to I-85",
+			},
+			{
+				key: "homeValue",
+				label: "Potential",
+				figure: "$1.5M",
+				line: "median asking price",
+			},
+			{
+				key: "cost",
+				label: "Cost",
+				figure: "≈ $740",
+				line: "a month · tax and utilities",
+			},
+			{ key: "dues", label: "Dues", figure: "$824", line: "a year" },
+			{
+				key: "homes",
+				label: "Homes here",
+				figure: "2002 – 2025",
+				line: "built · houses",
+			},
+			{
+				key: "events",
+				label: "Coming up",
+				figure: "Sat Dec 26",
+				line: "Winter market",
+			},
+		]);
+	});
+
+	it("draws no tile for a block the profile lacks", () => {
+		const bare: CommunityProfile = {
+			asOf: "2026-12-20",
+			verdict: { good: [], watch: [] },
+			sources: [],
+		};
+		expect(exploreTiles(bare, null, [])).toEqual([]);
+		// The highway figure alone is not a Convenience tile: its sheet is the
+		// film's places.
+		expect(
+			exploreTiles({ ...bare, highway: edinburgh.highway }, null, []),
+		).toEqual([]);
+	});
+
+	it("falls back to what the profile does have", () => {
+		const tiles = exploreTiles(
+			{
+				...edinburgh,
+				// No distance: the flood zone alone.
+				safety: {
+					rows: [
+						{
+							label: "Flood zone",
+							name: "Part is in a flood zone",
+							note: "Zone AE",
+						},
+					],
+				},
+				// No highway figure: the nearest place the film visits.
+				highway: undefined,
+				// No estimate of its own: its city's value and how it moved.
+				estimate: undefined,
+			},
+			nearby,
+			[],
+		);
+		const say = (key: string) => {
+			const t = tiles.find((x) => x.key === key);
+			return t && [t.figure, t.line];
+		};
+		expect(say("safety")).toEqual(["Zone AE", "Part is in a flood zone"]);
+		expect(say("nearby")).toEqual(["1 mi", "Settles Bridge Park"]);
+		expect(say("homeValue")).toEqual(["$586K", "+58% since 2020"]);
+		expect(say("events")).toBeUndefined();
+	});
+
+	it("calls a month tax and utilities only when it is nothing else", () => {
+		expect(
+			holdingLine({ rows: [{ label: "Property tax" }, { label: "Water" }] }),
+		).toBe("a month · tax and utilities");
+		// Windward's researched month carries its dues; Fripp Island's a fee.
+		expect(
+			holdingLine({ rows: [{ label: "Property tax" }, { label: "HOA dues" }] }),
+		).toBe("a month, before the mortgage");
 	});
 });
 

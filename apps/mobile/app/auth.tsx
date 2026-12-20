@@ -18,13 +18,14 @@
  * signs in, `onAuthStateChange` fills the store and the effect below leaves
  * the screen — back to the caller, or on to Set a password after a reset.
  *
- * Opened by "agent or buyer?" (phase876, `lib/agent/role-ask.ts`) it carries
- * `role`: no Cancel and no swipe, a Back to the question instead, and sign-up
- * first. The two pages are laid out alike (phase885, owner: 「buyer account
- * 和 agent account creation 页面应该是一致的」): the agent's says it is step
- * 1 of 2, the buyer's ends on "Not now". Neither has a subtitle (phase884,
- * owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) — the
- * reasons to sign up are on the question's own page.
+ * Opened by "agent or buyer?" for an agent (phase876,
+ * `lib/agent/role-ask.ts`) it carries `role=agent`: no Cancel and no swipe, a
+ * Back to the question instead, sign-up first, and "step 1 of 2". No subtitle
+ * (phase884, owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) —
+ * the reasons to sign up are on the question's own page. A buyer had the same
+ * page ending on "Not now" until phase1083 (owner 2026-12-20, on
+ * `/demos/app-subtraction-v1`): a buyer now goes from the question to the
+ * feed, and meets this screen as plain sign-in at the first heart.
  */
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -85,10 +86,10 @@ export default function AuthScreen() {
 	const session = useAuthStore((s) => s.session);
 	const setStage = useRoleAsk((s) => s.set);
 	const { role } = useLocalSearchParams<{ role?: string }>();
-	const flow = role === "agent" || role === "buyer" ? role : null;
+	const agentFlow = role === "agent";
 
 	const [appleAvailable, setAppleAvailable] = useState(false);
-	const [mode, setMode] = useState<Mode>(flow ? "signUp" : "signIn");
+	const [mode, setMode] = useState<Mode>(agentFlow ? "signUp" : "signIn");
 	/** Reset only: whether the code has been sent and we are waiting for it. */
 	const [codeSent, setCodeSent] = useState(false);
 	const [email, setEmail] = useState("");
@@ -222,22 +223,13 @@ export default function AuthScreen() {
 		router.replace("/welcome");
 	};
 
-	const notNow = () => {
-		setStage("done");
-		router.back();
-	};
-
 	const title =
-		mode === "signUp" && flow === "agent"
-			? "Create your agent account"
-			: mode === "signUp" && flow === "buyer"
-				? "Create your account"
-				: TITLES[mode];
+		mode === "signUp" && agentFlow ? "Create your agent account" : TITLES[mode];
 
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
-			: flow
+			: agentFlow
 				? null
 				: "Keep what you save, and pick up on any device.";
 
@@ -261,7 +253,7 @@ export default function AuthScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
-			{flow ? (
+			{agentFlow ? (
 				<>
 					<Stack.Screen options={{ gestureEnabled: false }} />
 					<PageBar
@@ -269,9 +261,7 @@ export default function AuthScreen() {
 						discLabel="Back to agent or buyer"
 						title={title}
 						collapsed={collapsed}
-						{...(flow === "agent"
-							? { right: <Text style={styles.step}>STEP 1 OF 2</Text> }
-							: {})}
+						right={<Text style={styles.step}>STEP 1 OF 2</Text>}
 					/>
 				</>
 			) : (
@@ -372,7 +362,7 @@ export default function AuthScreen() {
 
 				{/* Apple and Google sit under the email form, after an "or"
 				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
-				    on the agent's and the buyer's page alike (phase885). */}
+				    the agent's page has them too (phase885). */}
 				{mode !== "reset" ? (
 					<>
 						<Text style={styles.divider}>or</Text>
@@ -443,15 +433,6 @@ export default function AuthScreen() {
 							Back to sign in
 						</Text>
 					)}
-					{flow === "buyer" ? (
-						<Pressable
-							style={styles.notNow}
-							onPress={notNow}
-							accessibilityRole="button"
-						>
-							<Text style={styles.notNowTxt}>Not now</Text>
-						</Pressable>
-					) : null}
 				</View>
 			</ScrollView>
 		</KeyboardAvoidingView>
@@ -463,8 +444,6 @@ const styles = StyleSheet.create({
 	body: { flexGrow: 1, paddingHorizontal: 24 },
 	step: { ...textStyles.caption, color: colors.ink3 },
 	titleGap: { height: 28 },
-	notNow: { minHeight: 44, justifyContent: "center", marginTop: 8 },
-	notNowTxt: { ...textStyles.footnote, color: colors.ink3 },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,

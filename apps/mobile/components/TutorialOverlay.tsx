@@ -4,8 +4,8 @@
  * them, Skip, the steps as dots, and Next.
  *
  * Used by the feed's tutorial (`components/feed/FeedTutorial.tsx`) and the
- * Search tab's (`components/search/SearchTutorial.tsx`). Each knows where its
- * controls are; this file only draws.
+ * Agent tab's (`components/agent/AgentTutorial.tsx`); the Search tab's went in
+ * phase1083. Each knows where its controls are; this file only draws.
  *
  * The page is one SVG path with a hole per window (`scrimPath`, phase785):
  * a step may light two controls far apart (Search's box and Map button). The

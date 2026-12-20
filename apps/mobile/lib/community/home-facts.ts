@@ -71,6 +71,27 @@ export function sizeLine(facts: CommunityHomeFacts): string | null {
 	return facts.sqft ? `${range(facts.sqft, hundreds)} sq ft` : null;
 }
 
+/**
+ * The page's tile (phase1083): when the homes were built over which kinds
+ * they are — "2002 – 2025" over "built · houses". Without a year, the kinds
+ * over their size. Everything else is in the sheet's rows.
+ */
+export function homesFinding(
+	facts: CommunityHomeFacts,
+): { figure: string; line?: string } | null {
+	const built = builtLine(facts);
+	const kinds = homeKindsLine(facts);
+	const size = sizeLine(facts);
+	if (built) {
+		return {
+			figure: built,
+			line: ["built", kinds?.toLowerCase()].filter(Boolean).join(" · "),
+		};
+	}
+	if (kinds) return { figure: kinds, ...(size ? { line: size } : {}) };
+	return size ? { figure: size } : null;
+}
+
 /** The rows of the page's sheet, each only when the sales say it. */
 export function homeFactRows(
 	facts: CommunityHomeFacts,

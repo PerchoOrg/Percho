@@ -44,7 +44,6 @@ import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
 import type { FinderSheetName } from "../../search/FinderSheet";
-import { SpotlightPlayer } from "../SpotlightPlayer";
 import { Question, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
@@ -730,66 +729,6 @@ export function StepMessage({
 	);
 }
 
-// ─── Preview ────────────────────────────────────────────────────────────────
-
-/**
- * The client's page as they will see it, drawn in the app (phase904): the
- * agent's picture, the letter's title and note, then each community — cover,
- * name, three figures on one line, the agent's note. A sent list's Preview
- * draws it.
- */
-export function ClientPage({
-	agent,
-	letter,
-	places,
-	reasons,
-}: {
-	agent: AgentCard | null;
-	letter: Letter;
-	places: readonly PickTile[];
-	reasons: Readonly<Record<string, string>>;
-}) {
-	return (
-		<View style={s.page}>
-			<Face agent={agent} size={56} />
-			<Text style={s.pageTitle}>{letter.title}</Text>
-			{letter.note ? <Text style={s.pageNote}>{letter.note}</Text> : null}
-			{places.map((p) => (
-				<View key={p.id} style={s.pageCard}>
-					{/* The tour plays in place (owner: 「Preview里的视频没法播放」). */}
-					{p.film ? (
-						<SpotlightPlayer
-							url={p.film.url}
-							poster={p.film.poster || p.cover}
-							height={300}
-						/>
-					) : (
-						<Image source={{ uri: p.cover }} style={s.pageCover} />
-					)}
-					<View style={s.pageCardBody}>
-						<Text style={ui.rowTitle}>{p.name}</Text>
-						<Text style={ui.rowSub}>{p.place}</Text>
-						<Text
-							style={[s.figures, s.pageFigures]}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-							minimumFontScale={0.7}
-						>
-							{figuresLine(p.price, p.facts)}
-						</Text>
-						{reasons[p.id] ? (
-							<View style={s.pageReason}>
-								<Face agent={agent} size={20} />
-								<Text style={s.pageReasonTxt}>“{reasons[p.id]}”</Text>
-							</View>
-						) : null}
-					</View>
-				</View>
-			))}
-		</View>
-	);
-}
-
 const s = StyleSheet.create({
 	search: {
 		flexDirection: "row",
@@ -1094,55 +1033,5 @@ const s = StyleSheet.create({
 		gap: 12,
 		paddingVertical: 14,
 		marginTop: 4,
-	},
-	page: {
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		borderRadius: radii.tile + 4,
-		padding: 16,
-		backgroundColor: colors.surface,
-	},
-	pageTitle: {
-		...textStyles.title2,
-		fontSize: 22,
-		lineHeight: 28,
-		color: colors.ink,
-		marginTop: 12,
-	},
-	pageNote: {
-		...textStyles.body,
-		fontSize: 15,
-		lineHeight: 22,
-		color: colors.ink,
-		marginTop: 10,
-	},
-	pageCard: {
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		borderRadius: radii.tile + 2,
-		overflow: "hidden",
-		marginTop: 14,
-	},
-	pageCover: {
-		width: "100%",
-		aspectRatio: 4 / 3,
-		backgroundColor: colors.surface2,
-	},
-	pageCardBody: { padding: 12 },
-	pageFigures: { marginTop: 6 },
-	pageReason: {
-		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: 8,
-		backgroundColor: colors.surface2,
-		borderRadius: 10,
-		padding: 9,
-		marginTop: 8,
-	},
-	pageReasonTxt: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink,
-		flex: 1,
 	},
 });
