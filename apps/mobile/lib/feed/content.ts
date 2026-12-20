@@ -1088,6 +1088,54 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			where: { field: "priceBand" as const, from: b.from, to: b.to },
 		})),
 	},
+	// An agent's one question (phase1081; owner, 2026-12-20, on
+	// `/demos/question-review-v2`: 「经纪人不问价位」). Asked of agents only, in
+	// place of why — sign-in already said agent (`openingPath`). The answer
+	// puts that part of the metro first (`regions.ts`); four rows leave no
+	// room for a photo, so it is bare, as the first question is for everyone
+	// else.
+	{
+		kind: "tradeoff",
+		id: "q-agent-area",
+		theme: "location",
+		axis: "agent-area",
+		places: true,
+		first: 3,
+		part: "live",
+		prompt: "Where do most of your clients buy?",
+		look: "list",
+		title: "Where do most of\nyour clients buy?",
+		hint: "We’ll show those neighborhoods first.",
+		topic: "Your market",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "north",
+				label: "North Atlanta",
+				support: "GA‑400 · Alpharetta, Johns Creek, Cumming",
+				where: { field: "region", value: "north" },
+			},
+			{
+				id: "northeast",
+				label: "Northeast Atlanta",
+				support: "I‑85 · Duluth, Suwanee, Buford",
+				where: { field: "region", value: "northeast" },
+			},
+			{
+				id: "northwest",
+				label: "Northwest Atlanta",
+				support: "I‑75 · Marietta, Kennesaw, Woodstock",
+				where: { field: "region", value: "northwest" },
+			},
+			{
+				id: "intown",
+				label: "Intown Atlanta",
+				support: "Atlanta and Decatur",
+				where: { field: "region", value: "intown" },
+			},
+		],
+	},
 	{
 		kind: "tradeoff",
 		id: "q-schools",

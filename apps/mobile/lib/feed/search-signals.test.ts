@@ -30,6 +30,8 @@ const why = TRADEOFFS.find((t) => t.id === "q-why");
 if (!why) throw new Error("no q-why");
 /** Someone who said they are just exploring: no budget question in the way. */
 const exploring = applyOption(EMPTY_SIGNALS, why, "exploring");
+/** A renter: asked whether a house or a townhome, and of schools (phase1081). */
+const renting = applyOption(EMPTY_SIGNALS, why, "renting");
 
 function deal(search: SearchSignals, count = 30): readonly FeedCardV3[] {
 	return generateFeed({
@@ -154,7 +156,7 @@ describe("the questions Search has answered", () => {
 
 	it("are not asked", () => {
 		const liked = {
-			...exploring,
+			...renting,
 			likedCommunityIds: [pool.communities[0]?.id ?? ""],
 		};
 		const ask = (search: SearchSignals) =>
