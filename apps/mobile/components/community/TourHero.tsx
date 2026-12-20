@@ -49,7 +49,6 @@ import {
 	useEffect,
 	useRef,
 	useState,
-	useSyncExternalStore,
 } from "react";
 import {
 	FlatList,
@@ -78,7 +77,6 @@ import {
 } from "../../lib/gesture/tap-slot";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
-import { sessionHold } from "../../lib/media/session-hold-clip";
 import { openLink } from "../../lib/open-link";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import type { AroundMode } from "../../state/around";
@@ -266,16 +264,7 @@ function TourVideo({
 	frame?: PortraitFrame;
 }) {
 	const soundOn = useSoundStore((s) => s.soundOn);
-	// A page opened straight from a link can hold the app's first film: it
-	// waits for the audio session as the feed's does (`lib/media/session-hold.ts`).
-	const sessionReady = useSyncExternalStore(
-		sessionHold.subscribe,
-		sessionHold.ready,
-	);
-	useEffect(() => {
-		sessionHold.request();
-	}, []);
-	const player = useVideoPlayer(sessionReady ? url : null, (p) => {
+	const player = useVideoPlayer(url, (p) => {
 		p.loop = true;
 		p.muted = !soundOn;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
@@ -284,12 +273,6 @@ function TourVideo({
 	});
 	const hold = useRef<{ index: number; until: number } | null>(null);
 	useFilmWatch(player, watchId, "page", true);
-	useEffect(() => {
-		const sub = player.addListener("timeUpdate", ({ currentTime }) =>
-			sessionHold.playedTo(currentTime),
-		);
-		return () => sub.remove();
-	}, [player]);
 
 	useEffect(() => {
 		player.muted = !soundOn;
