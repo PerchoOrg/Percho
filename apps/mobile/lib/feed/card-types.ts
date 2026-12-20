@@ -493,10 +493,6 @@ export interface TradeoffSideV3 {
 	 * none and keeps its unlit field.
 	 */
 	frames?: readonly string[];
-	/** What comes next once this door is chosen — "New construction" (phase968). */
-	next?: string;
-	/** One line on what choosing it does, for the "Up next" sheet (phase968). */
-	note?: string;
 
 	/**
 	 * What this door shows: up to three DETAIL photos, never a listing hero
@@ -566,8 +562,6 @@ export interface QuestionOptionV3 {
 	 * out when the card is dealt, as a door's `figure` is: the middle home.
 	 */
 	figure?: "homeSqft";
-	/** What comes next once it is chosen — "Lakes and trails" (`QuestionFace`). */
-	next?: string;
 }
 
 /** The glyphs a list question's answers wear (`components/cards/QuestionGlyph`). */

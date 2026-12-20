@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
+- App: after you answer a question card, the line that said what comes next is gone from the bottom of the card — the next card comes up by itself a moment later anyway (reaches phones with the next app update)
 - App: the first tour after opening the app had its sound cutting in and out — about a quarter of the narration was lost in short gaps. The app now gets its sound ready before that first tour starts
 - App: the question cards at the start of the feed show their pictures again — "Established or brand new?" and "What's your ideal Saturday?" had gone blank. Every question card now shows its own fixed pictures, so re-making a neighborhood's tour can no longer blank them or change them
 - Client pages: each neighborhood's tour now shows how long it runs, next to "Explore this neighborhood", so it reads as a short film to watch

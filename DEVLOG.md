@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 09:00 UTC — phase1075: an answered question card's foot is empty; every question and its pictures on one page
+
+**Owner**: 「给我review你所有的问题以及对应的照片」 and 「每次选择答案后不要在底部显示那个next up啥的 因为会自动切换下一个」.
+**Foot** (`QuestionFace.tsx`): "Skip for now" until an answer is given, then nothing — the page turns 650 ms after the tap (`QUESTION_ADVANCE_MS`), so the "Next up · …" / "Got it · …" line only flashed past. A skipped card, come back to, still reads "Skipped · Feed unchanged" with its undo arrow (his words were about answers; skip left as it was). The Up next sheet opened only from that line and went with it: `UpNextSheet`/`UpNext`, `openUpNext`, `QUESTION_NEXT_TAP_TARGET`, the `play` glyph, and the bank's `next`/`note` fields (nothing else read them). `open` stays — `place-score`/`opening` read it. Mobile tsc clean, vitest 1447/1447.
+**Review page**: `percho.co/demos/question-review-v1` — the eight live questions in the order the opening asks them (why, budget, then the six trade-offs, whose order the deal decides), each drawn as the card and beside it every picture it uses: which shows, which is the spare a door needs for `SIDE_MIN`, the place and where the photo came from. Generated from the bank itself (`TRADEOFFS`, dumped with tsx), so it shows what the app holds.
+**Next**: his notes on the pictures; the store app needs an OTA for the foot, on his word (bases moved with phase1074.1).
+
 ## 2026-12-20 08:55 UTC — phase1074.1: OTA — the first film's session hold, narrow, 36 + 34 + 33
 
 **Owner**: 「ota」. Narrow: `git diff b1265c371^ b1265c371 -- apps/mobile packages/shared` (the clip asset, `session-hold.ts` + test, `session-hold-clip.ts`, `CardVideo`, `TourHero`) on each runtime's newest tag, own detached checkout and `pnpm install --frozen-lockfile --ignore-scripts` per base. phase1072's app change (main feed deals no homes) is NOT in it.
