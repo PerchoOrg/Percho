@@ -86,6 +86,7 @@ import {
 	SOUND_TAP_TARGET,
 	type TapSlot,
 } from "../../lib/gesture/tap-slot";
+import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -246,7 +247,6 @@ export function HomePhotoFace({
 	const musicUrl = card.musicUrl;
 	const player = useVideoPlayer(isTop && musicUrl ? musicUrl : null, (p) => {
 		p.loop = true;
-		p.muted = true;
 	});
 	// The app put away. expo-video pauses a player only through its VideoView
 	// when the app leaves the screen, and this one has none — and the build may
@@ -265,16 +265,15 @@ export function HomePhotoFace({
 	useEffect(() => {
 		if (!musicUrl) return;
 		if (playing) {
-			player.muted = !soundOn;
+			setMuted(player, !soundOn);
 			takeOver(player, "home card");
 			player.play();
 		} else {
 			player.pause();
-			player.muted = true;
 		}
 	}, [playing, player, musicUrl]);
 	useEffect(() => {
-		if (musicUrl && playing) player.muted = !soundOn;
+		if (musicUrl && playing) setMuted(player, !soundOn);
 	}, [soundOn, playing, player, musicUrl]);
 	useEffect(() => () => letGo(player), [player]);
 
