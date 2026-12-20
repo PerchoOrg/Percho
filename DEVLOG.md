@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 15:41 UTC — phase1077: the first film still drops sound; phase1076 was not on his path; a trace of the players, sent home
+
+**Owner**, on the store app with phase1076.1's OTA (install `8b498300`, fresh, 15:32 UTC): 「第一次还是卡 滑走再回来不卡了」.
+**What his session's events say** (`mobile_events`): the first film card (Acworth) came to the front with `film_start` 0 ms — already framed, loaded paused behind the last question card. It was so in the 07:19 recording too. **So it never took the path phase1076 changed** (a film started while loading): on his way in, the first film starts exactly as any later card does — ready, rewind, unmute, play — and then the tutorial holds it (pause, mute) and lets it go (unmute, play). phase1076's reading was wrong for his case, and the `film_start` figure that showed it was in the rows read for phase1074; not checked then. His "back" listen was 1.25 s (1.5 s on the 1074 build), so neither "still drops on coming back" nor "fine on coming back" is established.
+**Stands**: the measurement (phase1074) — sound lost in 25–130 ms gaps, the film's clock unbroken, the picture smooth, one copy of the sound; the first film played after a launch has it and later films do not; the film file is not the cause.
+**Does not stand**: a cold buffer (phase468), the session first activated under it (phase1074, removed), a start during loading (phase1076 — left in: it changes nothing on his path and is how later cards already start).
+**Change**: no third guess. `lib/usage/film-trace.ts` (pure, 5 tests) + `use-film-trace.ts`, in `CardVideo`: every feed player's `playingChange` / `statusChange` / `mutedChange` / `volumeChange` / `playbackRateChange` / `sourceLoad` / `videoTrackChange` / `audioTrackChange`, and the front film's position and buffer once a second, each row timed, sent as `film_trace` events — 3000 bytes of rows an event at most (the server refuses a batch holding an event over 4096), 16 events a launch, flushed when a card leaves the front, after 15 s, and when the app is put away. Listens only. The server takes the type as it is (`mobile-events.ts` passes any type through). No personal data: player states and the end of a film's id.
+**What it can show**: a gap in sound with the clock running is what a mute or a rewritten audio session does. If a player's `muted` or `playing` changes several times a second through the first film (expo-video rewrites the session on each), the rows will show which player and when; the films after it are the control. If the rows are quiet through the drops, the cause is below JS and the next step is the phone's own log (a cable to this Mac and `idevicesyslog`, or a sysdiagnose).
+**Checks**: mobile tsc 0, vitest green, biome clean on the touched files.
+**Temporary**: remove `film-trace.ts`, `use-film-trace.ts`, the `FilmTraceEvent` type and the hook's line in `CardVideo` when the cause is found.
+**Next steps**: OTA on his word; he plays the first film ~30 s and the second ~20 s; read `film_trace` rows for his install.
+
 ## 2026-12-20 08:56 UTC — phase1076.1: OTA — the first card starts once loaded, session hold out; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」. Narrow: `git diff 34b938188^ 34b938188 -- apps/mobile packages/shared` on each runtime's newest tag (phase1074.1's), own checkout and install per base, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before each publish (nothing foreign), tagged and pushed.
