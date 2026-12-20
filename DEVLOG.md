@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 08:56 UTC — phase1076.1: OTA — the first card starts once loaded, session hold out; narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff 34b938188^ 34b938188 -- apps/mobile packages/shared` on each runtime's newest tag (phase1074.1's), own checkout and install per base, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before each publish (nothing foreign), tagged and pushed.
+- 36 → group `edf62ef4…` on `ota/141b9c7d`, `18e8bc6a…`; vitest 1436/1436
+- 34 → group `1d37db2a…` on `ota/5858e01a`, `5e73a027…`; 1436/1436
+- 33 → group `082898eb…` on `ota/439ab39d`, `8aeb975e…`; 1431/1431
+**Issue**: the first run for 36 published nothing — the patch deleted `assets/media/session-hold.mp4`, which phase1074.1's tags do not hold (`*.mp4` is git-ignored and `tag-ota.sh` adds with `git add -A`), so `git apply` refused the whole patch and the export then failed on the missing file. Patch remade without that file; the run now stops unless the patch is seen applied. **So the three `ota/…` tags of phase1074.1 are not the whole of what was published** (the clip is missing from them); they are superseded here. An OTA that adds an ignored file needs `git add -f` before `tag-ota.sh`.
+**Next bases: 36 `ota/edf62ef4-252a-4ec9-a2eb-f8a0a8c7eecc`, 34 `ota/1d37db2a-dc4e-4f81-973c-741b4987623d`, 33 `ota/082898eb-64b9-4eb7-afd2-36433fa31026`.** Arrives on the second cold start. Not yet heard on a phone.
+
 ## 2026-12-20 08:48 UTC — phase1076: the first card's sound — the session hold did not fix it and is taken out; the first card now starts as every later card does
 
 **Owner**, on the store app with phase1074.1's OTA (install `44e01d3f`, update `01a2928d…` = group `141b9c7d`, confirmed in `mobile_events`): 「声音还是有问题」, then 「只有第一个卡 第二个不卡 滑回第一个还是接着卡」 and 「explore里也不卡 就feed卡」.
