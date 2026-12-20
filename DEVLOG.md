@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 15:49 UTC — phase1077.1: OTA — the players' trace, narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff ea45feba7^ ea45feba7 -- apps/mobile packages/shared` (`film-trace.ts` + test, `use-film-trace.ts`, the event type, one line in `CardVideo`) on each runtime's newest tag (phase1076.1's). Per base: own checkout and install, the patch seen applied, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before the publish (nothing foreign), tagged and pushed.
+- 36 → group `a8daefd0…` on `ota/edf62ef4`, `18e8bc6a…`; vitest 1441
+- 34 → group `2d62943a…` on `ota/1d37db2a`, `5e73a027…`; 1441
+- 33 → group `13713a6c…` on `ota/082898eb`, `8aeb975e…`; 1436
+**Next bases: 36 `ota/a8daefd0-7065-433a-ad86-96df4b17e637`, 34 `ota/2d62943a-c81b-4f2c-b834-6b2de3639304`, 33 `ota/13713a6c-f405-47c4-ac53-e5ea13e0e343`.** Arrives on the second cold start. A diagnostic, to be taken out again: read `mobile_events` where `type = 'film_trace'` after the owner's test.
+
 ## 2026-12-20 15:41 UTC — phase1077: the first film still drops sound; phase1076 was not on his path; a trace of the players, sent home
 
 **Owner**, on the store app with phase1076.1's OTA (install `8b498300`, fresh, 15:32 UTC): 「第一次还是卡 滑走再回来不卡了」.
