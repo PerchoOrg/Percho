@@ -18,6 +18,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
+- App, tour cards: the thumbs-down button is gone from the card (it is still on a neighborhood's own page); the place label at the top left has more room and no longer says "0 mi" for places inside the neighborhood; the progress line at the bottom is one continuous line (reaches phones with the next app update)
+- App, Search: the hint in the search box reads "city, community, home, school…" (reaches phones with the next app update)
 - App, Search: the row of kinds under the four buttons is gone — the same choices are inside Home and More, and "big lots" is now More → Lot size. Tapping a neighborhood on the map opens its tour first, like everywhere else. Counties on the map are outlines only; the county page is gone. With past searches, the search box shows just those. The first-visit walk-through and the dot picture in the Where sheet are gone
 - App, Saved: each saved place has a heart on its photo — tap it to remove the place, tap again to put it back
 - App, neighborhood and city pages: the facts under the tour are small tiles, two across, each with one number and one line; tap a tile for the chart and the details. A city's page no longer has the "At a glance" block — those figures are inside the tiles' panels

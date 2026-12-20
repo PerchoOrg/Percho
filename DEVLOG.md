@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 23:56 UTC — phase1084: the card after his first look — no thumbs-down, the place label given room, one progress line; the search hint in lower case
+
+**Owner**, from the phone after phase1083's OTA: 「卡片左上角的距离和地点 需要吗？总是被省略 / 不喜欢的按钮需要嘛 感觉很少会不喜欢 / 下面的进度条连续线条会好看吗？ / 搜索地址框的提示词都小写 city community home school………」. Three questions and one instruction; answered with a recommendation each and built so he can look — on main, not OTA'd.
+- **Thumbs-down off the cards** (`CommunityFace`, `HomePhotoFace`: `onHide` gone; `feed.tsx`: `hideCard`, the tap target, `DislikeStamp` gone). A place's Explore page keeps its thumbs-down, and You → Recent its two discs. The walk-through is three steps (swipe, heart, Explore). What still tells the feed "not this": a card left inside two seconds.
+- **The place label stays** — it is the only thing saying what the film is on, and since phase1083 the card's only way to the map — with the room the fourth disc took (44 pt more: `PLACE_RIGHT` for three discs always), and no distance for the community's own places (`awayDistance` in `lib/community/explore.ts`: "0 mi" is not shown; on the Explore page's film too).
+- **Progress**: one continuous 3 pt line on a community card (`ProgressDash` gone); a touch still names the place under the finger and a drag still scrubs. A city card's rail of parts is as it was.
+- **Search**: the box's hint is `city, community, home, school…` — his words, lower case; "home" is the address search.
+**Left in the code**: `SwipeStack`'s dismissal (`pager.dismiss`, `leavingMark`, `lib/gesture/dismiss-exit.ts`) has no caller now — kept one revert away until he has seen the card without the disc.
+**Not done**: place names that are long in themselves ("Chattahoochee River National Recreation Area, Settles Bridge Unit, Parking Area") are still cut — that is the pipeline's naming, not the card.
+**Checks**: mobile typecheck clean, lint 0 errors in source, 1419/1419, unreachable scan ok. Not seen on a device.
+**Next**: his 「ota」 (36 / 34 / 33 on the phase1083.8 bases).
+
 ## 2026-12-20 23:27 UTC — phase1083.8: OTA — the app's subtraction; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」, after the list of everything phase1083 built (the 21:35 and 23:09 entries). Since phase1082.3 only phase1083's three commits touch `apps/mobile` / `packages/shared` on main (`git log 926da2525..origin/main --no-merges -- apps/mobile packages/shared`), so one patch — `git diff --binary 926da2525 origin/main -- apps/mobile packages/shared` — on each runtime's last tag. Clean `git apply` on all three, seen applied (`RUN_LENGTH = 2`, no `app/area`, no `NewHomesBanner`, `PrioritiesSheet` present). Done in ws5 with its own node_modules.

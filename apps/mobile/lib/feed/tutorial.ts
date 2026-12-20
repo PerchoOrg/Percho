@@ -3,14 +3,15 @@
  * order, pointing at what. `components/feed/FeedTutorial.tsx` draws it.
  *
  * One thing a step since phase989 (owner, 2026-12-12: 「之前guide说一次展示
- * 多个按钮 不好 一次一个」). Four steps since phase1083 (owner, 2026-12-20,
- * 「好」 to the shorter one): the card itself (the swipe), the heart, the
- * thumbs-down and Explore. Share, the place's own deck and the tabs in the
- * bar are not walked through — each says what it is in its own word.
+ * 多个按钮 不好 一次一个」). Four steps from phase1083 (owner, 2026-12-20,
+ * 「好」 to the shorter one), three since phase1084 took the thumbs-down off
+ * the card: the card itself (the swipe), the heart and Explore. Share, the
+ * place's own deck and the tabs in the bar are not walked through — each says
+ * what it is in its own word.
  */
 
 /** What a step points at: the card, or one of its controls. */
-export type TutorialTarget = "card" | "heart" | "down" | "explore";
+export type TutorialTarget = "card" | "heart" | "explore";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -38,11 +39,6 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
 		target: "heart",
 		title: "Like it",
 		body: "The heart keeps it in Saved and brings more places like it.",
-	},
-	{
-		target: "down",
-		title: "Not for you",
-		body: "The thumbs-down hides it. You’ll see fewer like it.",
 	},
 	{
 		target: "explore",

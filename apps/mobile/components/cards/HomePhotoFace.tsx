@@ -81,7 +81,6 @@ import {
 } from "../../lib/feed/photo-strip";
 import { homeAddressLine, homeSpecLine } from "../../lib/feed/place-block";
 import {
-	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
@@ -119,7 +118,6 @@ interface HomePhotoFaceProps {
 	deckGesture?: GestureType;
 	/** Absent when the title over the card has "more", which holds Share. */
 	onShare?: () => void;
-	onHide?: () => void;
 	/**
 	 * On its neighbourhood's deck (phase826; owner off `/demos/deck-titles-v3`,
 	 * 「透明2」): the card carries all its facts, and the photos run to its
@@ -137,7 +135,6 @@ export function HomePhotoFace({
 	tapSlot,
 	deckGesture,
 	onShare,
-	onHide,
 	overlay = false,
 }: HomePhotoFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
@@ -359,14 +356,6 @@ export function HomePhotoFace({
 							share: {
 								onPress: onShare,
 								...(tapSlot ? { onTouchStart: arm(SHARE_TAP_TARGET) } : {}),
-							},
-						}
-					: {})}
-				{...(onHide
-					? {
-							hide: {
-								onPress: onHide,
-								...(tapSlot ? { onTouchStart: arm(HIDE_TAP_TARGET) } : {}),
 							},
 						}
 					: {})}
