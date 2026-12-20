@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 04:10 UTC — phase1069.7: a film grown, not cut — the ten mended films grown with nearby places
+
+**Owner**, on `/demos/removed-shots-v1` (phase1069.6: the twenty films' removed shots with why, and the strong pictures no film shows): 「给我看你删掉的啥？ 我的预期是大部分tour新增好的素材 而不是减少很多」 → the plan to add → 「做」.
+**What the page showed**: the ten planned again whole (on show) lost 84 shots, 58 of them still good photos (River Walk 19); the ten mended lost 24, 23 rejected. And 458 places within seven miles of the twenty (1,017 photos) have a strong picture and are in no film: a film's places are what `resolve` picked plus hand approvals (`tourPoiSet`), so the places the page after the film found (`around`) — fetched, tagged, judged — never reach a film.
+**Changes**:
+- `lib/review/keep-shots.ts` `growShots` (PURE, tests): the film's shots kept; each new place of a fresh plan comes in whole, after the film's last shot of its kind, else after a kind the fresh plan plays before it, never inside the opening act; nearest first; places that are not shops first, then shops (one at least, half as many at most); an added shot plays at least the film's typical length; to `maxSeconds`.
+- `plan.ts` `opts.grow` (with a keep): the candidates widen to every place within seven miles with a strong picture (`isStrongPicture`'s test); the fresh plan is a pool — every place, no trim — and `growShots` merges it in, to the length the material asks for (`materialSeconds`) and a minute at least; `kept.added` records it.
+- `run-community-tour.ts` `--grow`; `tour:batch … --replan --grow` (rejected shots filled, then grown; a film with nothing to add or fill is put back, no board).
+**The ten** (Opus; on /review, none passed by me; lines of unchanged sections kept): M West II 15→24 shots, 44→73 s (Woodruff Arts Center and its orchestra, the Georgia Aquarium's tunnel and jellyfish, its own gym, E. Rivers Elementary's library, Coffee Man, Star Provisions); The River Club 20→28, 63→90 s (Chattahoochee Pointe, PlayTown, the club's golf and events, the library); Suwanee Green 25→35, 65→90 s (White Street Park, the library, Raik, H Mart); Jamestown 19→24, 58→73 s (Fowler, North and Union Hill parks, Brandywine Elementary). The other six stay about a minute, +1–3 places (Georgia Sports Park, Maple Creek Park, Rose Creek Library, Sweat Mountain Dog Park, ArtAro Cafe); Heritage at Roswell nothing (its mended board v1 stays). Their nearby strong pictures are mostly restaurants, cafés and shops, which `materialSeconds` counts at half (with `other`), so their material does not ask for more than a minute.
+**Open, his call**: count restaurants, cafés and shops fully when growing (those six would reach 70–90 s), or not; and the ten planned again whole (on show) rebuilt from their previous cut and grown.
+
 ## 2026-12-20 03:15 UTC — phase1069.5: ten films mended — what was filled, what was left out
 
 **Run**: `GEMINI_VO_MODEL=claude-opus-5-5 tour:batch … --replan` on ten of the 104 with a rejected shot (M West II first, then River Club, Suwanee Green, Summerwind, Heritage at Roswell, Eagle Watch, Parkview Estates, Jamestown, Highland Pointe, Cambridge). All ten on /review with a note; none passed by me. Every other shot in its place, every voice the one it had; 2–6 sections a film kept their lines word for word. Opus: 10 calls, $0.70 ($0.04 where one line was written, $0.08–0.09 for three) — ledger $260.18 of $330.

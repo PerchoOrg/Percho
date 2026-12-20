@@ -406,7 +406,7 @@ async function main() {
           console.log(
             put.error
               ? `FAIL ${slug} — same shots, but the run was not put back: ${put.error.message}`
-              : `same ${slug} — the ${ids.length} shots on show; no board`,
+              : `same ${slug} — ${grow ? 'nothing to add or fill' : `the ${ids.length} shots on show`}; no board`,
           );
           continue;
         }

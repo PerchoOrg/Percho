@@ -20,7 +20,13 @@ import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
-import { fitToSeconds, lengthBudget, materialSeconds, namedSeconds } from './film-length';
+import {
+  FILM_SECONDS_MIN,
+  fitToSeconds,
+  lengthBudget,
+  materialSeconds,
+  namedSeconds,
+} from './film-length';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,
@@ -508,12 +514,13 @@ export async function runPlan(
       COMMUNITY_SEEDANCE_MAX_CLIPS,
     );
     // Grown with the new places the fresh plan found, within the length its
-    // material asks for (`growShots`); none when it asks for no more.
+    // material asks for (`growShots`) — and to a minute at least: a film cut
+    // short by its rejections is filled before anything else.
     const grown = growing
       ? growShots(
           out.shots as Array<{ photo_id: string; duration_s: number }>,
           computed.shots as Array<{ photo_id: string; duration_s: number }>,
-          seconds ?? 0,
+          Math.max(seconds ?? 0, FILM_SECONDS_MIN),
           TOUR_XFADE_S,
           (b) => COMMERCIAL_BUCKETS.has(b),
           (id) => distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY,
