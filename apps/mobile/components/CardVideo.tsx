@@ -1,13 +1,14 @@
 /**
  * CardVideo — expo-video wrapper enforcing the §0.7 video rules.
  *
- *   - mounts muted + looped with a poster behind it, and the poster itself,
+ *   - mounts paused + looped with a poster behind it, and the poster itself,
  *     sharp, until the film's first frame is drawn (phase844),
  *   - only the top card plays; on becoming top it resets to currentTime=0 then
- *     plays, everything else pauses + mutes,
- *   - `suspended` (the feed screen lost focus) pauses + mutes the top card
+ *     plays, everything else pauses,
+ *   - `suspended` (the feed screen lost focus) pauses the top card
  *     WITHOUT rewinding, and resumes it when the screen comes back,
- *   - audio follows the global soundOn store,
+ *   - audio follows the global soundOn store, and nothing else writes `muted`
+ *     (`lib/media/mute.ts` — two opposite writes close together break the sound),
  *   - playback error → mute-and-retry once (§0.7's "play() reject" rule; on
  *     native, `play()` returns void and failures surface via `statusChange`),
  *   - fires `onNearEnd` once when playback reaches 82–99%; the latch resets on
@@ -62,6 +63,7 @@ import {
 } from "react-native-reanimated";
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
+import { setMuted } from "../lib/media/mute";
 import { letGo, takeOver } from "../lib/media/one-player";
 import { markFilmStart } from "../lib/usage/timing";
 import { useFilmTrace } from "../lib/usage/use-film-trace";
@@ -93,8 +95,8 @@ interface CardVideoProps {
 	isTop: boolean;
 	/**
 	 * The screen this card sits on is not the one the buyer is looking at —
-	 * the feed pushed an explore page (or another tab took over). Pauses and
-	 * mutes WITHOUT rewinding, and resumes where it left off when cleared.
+	 * the feed pushed an explore page (or another tab took over). Pauses
+	 * WITHOUT rewinding, and resumes where it left off when cleared.
 	 *
 	 * A separate flag from `isTop` on purpose: `isTop` going false-then-true
 	 * is a card swap and restarts the film from 0, which is wrong for a buyer
@@ -276,7 +278,6 @@ export function CardVideo({
 
 	const player = useVideoPlayer(load || isTop ? url : null, (p) => {
 		p.loop = true;
-		p.muted = true;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
 	useFilmWatch(player, watchId, "feed", isTop);
@@ -386,14 +387,13 @@ export function CardVideo({
 				frontFilm.start(player);
 			} else {
 				player.currentTime = 0;
-				player.muted = !soundOn;
+				setMuted(player, !soundOn);
 				takeOver(player, "feed card");
 				player.play();
 			}
 		} else {
 			frontFilm.settle(player);
 			player.pause();
-			player.muted = true;
 		}
 	}, [isTop, player]);
 
@@ -405,9 +405,8 @@ export function CardVideo({
 		if (!isTop) return;
 		if (suspended) {
 			player.pause();
-			player.muted = true;
 		} else if (ready) {
-			player.muted = !soundOn;
+			setMuted(player, !soundOn);
 			takeOver(player, "feed card");
 			player.play();
 		}
@@ -441,7 +440,7 @@ export function CardVideo({
 
 	// Live audio follow without disturbing playback position.
 	useEffect(() => {
-		if (isTop && !suspended && ready) player.muted = !soundOn;
+		if (isTop && !suspended && ready) setMuted(player, !soundOn);
 	}, [soundOn, isTop, suspended, player, ready]);
 
 	// §0.7 mute-and-retry: an unmuted play can be refused (audio session, silent
@@ -451,7 +450,7 @@ export function CardVideo({
 			if (status !== "error" || !error) return;
 			if (!isTop || mutedRetried.current) return;
 			mutedRetried.current = true;
-			player.muted = true;
+			setMuted(player, true);
 			player.play();
 		});
 		return () => sub.remove();
