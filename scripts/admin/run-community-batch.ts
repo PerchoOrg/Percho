@@ -33,6 +33,12 @@
  *   pnpm tour:batch <slug…> --render
  *     generate → explore → assemble on the plan he saw (not planned again),
  *     off air; `film:review page` and `… live` as above.
+ *   pnpm tour:batch <slug…> --replan
+ *     the film on show arranged again from the photos as they are judged now
+ *     (phase1069 — owner, after the library was judged again: 「不要重来research
+ *     就只是编排部分」): `tag,plan` on that film's own run, nothing before them,
+ *     so no Google call. A plan with the same shots as the film on show opens
+ *     no board and its run is put back as it was; any other goes on /review.
  *
  * City films (phase1022 — owner on the expansion plan: 「波次可以」):
  *   pnpm tour:batch <city-slug…> --city
@@ -67,6 +73,8 @@ const SECOND_HALF = 'plan,generate,explore,assemble';
 /** A community film up to its plan — what the board shows — and the plan he saw, rendered. */
 const TO_PLAN = `${FIRST_HALF},plan`;
 const RENDER = 'generate,explore,assemble';
+/** The film on show arranged again on its own run: no research, no new material. */
+const REPLAN = 'tag,plan';
 /** A city film up to its plan — what the board shows — and from there to its page. */
 const CITY_TO_PLAN = 'research,resolve,profile,photos,ingest,listings,tag,shots,tag,script,plan';
 const CITY_RENDER = 'plan,generate,assemble,page';
@@ -167,6 +175,38 @@ async function openBoards(
   }
 }
 
+/** The platform film on show for a community: its run and its shots' photos, in order. */
+async function filmOnShow(
+  // biome-ignore lint/suspicious/noExplicitAny: untyped service client, as in openBoards
+  sb: any,
+  slug: string,
+): Promise<{ communityId: string; runId: string; photoIds: string[] } | null> {
+  const { OFF_AIR_AT } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
+  const { data: community } = await sb
+    .from('communities')
+    .select('id')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (!community) return null;
+  const { data: film } = await sb
+    .from('tour_assemblies')
+    .select('run_id, ordered_clips')
+    .eq('community_id', community.id)
+    .eq('status', 'ready')
+    .is('agent_film_id', null)
+    .neq('created_at', OFF_AIR_AT)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!film) return null;
+  const clips = Array.isArray(film.ordered_clips) ? film.ordered_clips : [];
+  return {
+    communityId: community.id as string,
+    runId: film.run_id as string,
+    photoIds: clips.map((c: { photo_id?: unknown }) => String(c.photo_id ?? '')),
+  };
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const triage = argv.includes('--triage');
@@ -174,7 +214,8 @@ async function main() {
   const city = argv.includes('--city');
   const render = argv.includes('--render');
   const board = argv.includes('--board');
-  if (city || board || render) referenceEnv();
+  const replan = argv.includes('--replan');
+  if (city || board || render || replan) referenceEnv();
   const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
   const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
@@ -182,7 +223,7 @@ async function main() {
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
     console.error(
-      'Usage: pnpm tour:batch <slug…> [--triage | --board | --render] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]\n       pnpm tour:batch <city-slug…> --city [--render]',
+      'Usage: pnpm tour:batch <slug…> [--triage | --board | --render | --replan] [--fresh] [--parallel N] [--api-parallel N] [--logs dir]\n       pnpm tour:batch <city-slug…> --city [--render]',
     );
     process.exit(1);
   }
@@ -213,7 +254,7 @@ async function main() {
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
     return ok;
   };
-  const tour = (slug: string, steps: string) =>
+  const tour = (slug: string, steps: string, extra: string[] = []) =>
     run(
       'pnpm',
       [
@@ -222,6 +263,7 @@ async function main() {
         slug,
         '--steps',
         steps,
+        ...extra,
         ...(fresh ? ['--fresh'] : []),
         // A city's cut is always off air, and buys no new Seedance clip.
         ...(city ? ['--city', '--no-seedance'] : []),
@@ -257,6 +299,59 @@ async function main() {
       await new Promise((r) => setTimeout(r, 2_000));
     }
   };
+  if (replan) {
+    const { openBoard } = await import('../../apps/web/lib/review/boards.js');
+    const queue = [...slugs];
+    const worker = async () => {
+      for (let slug = queue.shift(); slug; slug = queue.shift()) {
+        const film = await filmOnShow(sb, slug);
+        if (!film) {
+          console.log(`FAIL ${slug} — no film on show`);
+          continue;
+        }
+        const { data: before } = await sb
+          .from('community_tour_runs')
+          .select('status, step_results')
+          .eq('id', film.runId)
+          .single();
+        if (!finish(slug, await tour(slug, REPLAN, ['--run', film.runId]), 'first')) continue;
+        const { data: after } = await sb
+          .from('community_tour_runs')
+          .select('step_results')
+          .eq('id', film.runId)
+          .single();
+        const shots: Array<{ photo_id?: string }> =
+          (after?.step_results as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)
+            ?.photos?.shots ?? [];
+        const ids = shots.map((s) => String(s.photo_id ?? ''));
+        const shown = new Set(film.photoIds);
+        const fresh = ids.filter((id) => !shown.has(id)).length;
+        if (ids.join() === film.photoIds.join()) {
+          // Nothing to look at: the run goes back to the plan the film was cut from.
+          const put = await sb
+            .from('community_tour_runs')
+            .update({ status: before?.status, step_results: before?.step_results })
+            .eq('id', film.runId);
+          console.log(
+            put.error
+              ? `FAIL ${slug} — same shots, but the run was not put back: ${put.error.message}`
+              : `same ${slug} — the ${ids.length} shots on show; no board`,
+          );
+          continue;
+        }
+        try {
+          const b = await openBoard(sb, 'community', film.communityId, film.runId);
+          console.log(
+            `ok   ${slug} — ${ids.length} shots (was ${film.photoIds.length}), ${fresh} new | board v${b.version}`,
+          );
+        } catch (e) {
+          console.log(`FAIL ${slug} — planned, no board: ${e instanceof Error ? e.message : e}`);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(apiParallel, slugs.length) }, worker));
+    return;
+  }
   if (city) {
     // One stage a call: to the plan (the board is next), or the render.
     const queue = [...slugs];

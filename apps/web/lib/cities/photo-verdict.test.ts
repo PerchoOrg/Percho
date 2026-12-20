@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type Verdict,
   approvalChanges,
+  bindsEveryCity,
   cityVerdict,
   elsewhereNote,
   isLegalRejection,
@@ -15,6 +16,17 @@ describe('isLegalRejection', () => {
     expect(isLegalRejection('listing photo — one home, not the community')).toBe(false);
     expect(isLegalRejection('rejected in review')).toBe(false);
     expect(isLegalRejection(null)).toBe(false);
+  });
+});
+
+describe('bindsEveryCity', () => {
+  it('binds a legal rejection and a reviewer sending the photo itself back', () => {
+    expect(bindsEveryCity('legal — licence is share-alike')).toBe(true);
+    expect(bindsEveryCity('board: Blurry')).toBe(true);
+    expect(bindsEveryCity('board: Other — a fence across the frame')).toBe(true);
+    expect(bindsEveryCity('tagger-unusable')).toBe(false);
+    expect(bindsEveryCity('owner 2026-11-21: no clubhouse interiors')).toBe(false);
+    expect(bindsEveryCity(null)).toBe(false);
   });
 });
 
@@ -48,6 +60,14 @@ describe('cityVerdict', () => {
   it('a legal rejection overrules the city', () => {
     const v = cityVerdict(
       { status: 'rejected', rejection_reason: RELIGIOUS_PHOTO_DROP_REASON },
+      row('approved'),
+    );
+    expect(v).toMatchObject({ status: 'rejected', everywhere: true });
+  });
+
+  it("a reviewer's send-back of the photo itself overrules the city (phase1069.2)", () => {
+    const v = cityVerdict(
+      { status: 'rejected', rejection_reason: 'board: Words or pins on it' },
       row('approved'),
     );
     expect(v).toMatchObject({ status: 'rejected', everywhere: true });

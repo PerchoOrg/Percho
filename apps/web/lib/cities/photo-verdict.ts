@@ -4,9 +4,11 @@
  * Owner 2026-11-15: "每个community或者city都是单独approval process 不要搞全局
  * 但是可以参考别的approval". A city's verdict lives on `city_poi_photos`; the
  * shared `poi_photos.status` binds a city only when it was rejected for a
- * LEGAL reason ("因为全局原因比如legal拒绝的是可以全局 因为其他筛选原因的不是全局").
- * Every other global verdict is what communities decided — shown as a
- * reference, never applied.
+ * LEGAL reason ("因为全局原因比如legal拒绝的是可以全局 因为其他筛选原因的不是全局"),
+ * or when a reviewer sent the photo itself back from a board — blurry, a sign,
+ * words on it (owner 2026-12-19: 「第一类是照片本身的问题 这种是全局的」,
+ * phase1063.25; reached cities in phase1069.2). Every other global verdict is
+ * what communities decided — shown as a reference, never applied.
  */
 import { RELIGIOUS_PHOTO_DROP_REASON } from '@/lib/poi/religious-content';
 
@@ -15,11 +17,23 @@ export type Verdict = 'pending' | 'approved' | 'rejected';
 /** Prefix of a rejection a person made everywhere, for a legal reason. */
 export const LEGAL_REASON_PREFIX = 'legal — ';
 
+/**
+ * Prefix of a reviewer's send-back of the photo itself, written on the photo
+ * by `rejectEverywhere` (`lib/review/boards.ts`, the same literal). A send-back of a good photo
+ * in the wrong place is the place's own and never written there.
+ */
+export const BOARD_REASON_PREFIX = 'board: ';
+
 /** Is this global rejection one that binds every place? */
 export function isLegalRejection(reason: string | null | undefined): boolean {
   if (!reason) return false;
   // Fair-housing policy: religious subject matter is out of every tour.
   return reason === RELIGIOUS_PHOTO_DROP_REASON || reason.startsWith(LEGAL_REASON_PREFIX);
+}
+
+/** A global rejection a city cannot overrule: a legal one, or the photo itself sent back. */
+export function bindsEveryCity(reason: string | null | undefined): boolean {
+  return isLegalRejection(reason) || Boolean(reason?.startsWith(BOARD_REASON_PREFIX));
 }
 
 export interface GlobalPhotoState {
@@ -36,7 +50,7 @@ export interface CityVerdictRow {
 export interface CityVerdict {
   status: Verdict;
   reason: string | null;
-  /** Rejected everywhere for a legal reason; the city cannot overrule it. */
+  /** Rejected everywhere (`bindsEveryCity`); the city cannot overrule it. */
   everywhere: boolean;
   reviewedBy: string | null;
 }
@@ -49,7 +63,7 @@ export function cityVerdict(
   global: GlobalPhotoState,
   city: CityVerdictRow | undefined,
 ): CityVerdict {
-  if (global.status === 'rejected' && isLegalRejection(global.rejection_reason)) {
+  if (global.status === 'rejected' && bindsEveryCity(global.rejection_reason)) {
     return {
       status: 'rejected',
       reason: global.rejection_reason,
@@ -75,7 +89,7 @@ export function elsewhereNote(
   otherCities: ReadonlyArray<{ name: string; status: string; rejection_reason: string | null }>,
 ): string | null {
   const parts: string[] = [];
-  if (!(global.status === 'rejected' && isLegalRejection(global.rejection_reason))) {
+  if (!(global.status === 'rejected' && bindsEveryCity(global.rejection_reason))) {
     if (global.status === 'approved') parts.push('communities: in a film');
     if (global.status === 'rejected') {
       parts.push(
