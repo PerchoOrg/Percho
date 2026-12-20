@@ -27,15 +27,13 @@ def test_no_line_is_wider_than_the_card_and_no_word_is_lost():
     assert " ".join(lines).split() == [w.strip(",.") for w in WATERHAVEN.split()]
 
 
-def test_a_sentence_takes_the_fewest_lines_and_they_are_even():
-    # A little over one line is two halves, not a full line and a word.
-    lines = split_line("Buford grew up as the Leather City of the South.")
-    assert len(lines) == 2
-    widths = [text_width(x) for x in lines]
-    assert max(widths) - min(widths) < 0.3 * MAX_EM
-    # Across a film's worth of lines none is left nearly empty.
-    for line in split_line(WATERHAVEN) + split_line(WOODSTOCK):
-        assert text_width(line) > 0.45 * MAX_EM, line
+def test_each_line_is_filled_and_the_remainder_is_the_last():
+    # Not even halves: the first line takes all it can, the rest follows.
+    lines = split_line("Stone fire pits gather neighbors outside beside multi-story townhouses framing green outdoor space.")
+    assert lines[0] == "Stone fire pits gather neighbors"
+    assert text_width(lines[0] + " outside") > MAX_EM
+    assert text_width(lines[-1]) == min(text_width(x) for x in lines)
+    assert split_line("It is quiet here.") == ["It is quiet here"]
 
 
 def test_a_new_line_starts_with_each_sentence():
@@ -56,7 +54,7 @@ def test_a_line_does_not_end_on_a_small_word_or_half_a_name():
     assert not any(x.endswith("Community") for x in lines)
 
 
-def test_a_last_word_alone_is_evened_out_with_the_line_before():
+def test_a_last_word_is_not_left_alone():
     lines = split_line("Stone fire pits gather neighbors outside beside multi-story townhouses framing green outdoor space.")
     assert all(len(x.split()) > 1 for x in lines)
 
@@ -169,6 +167,27 @@ def test_a_semicolon_or_colon_starts_a_line_and_an_abbreviation_is_not_a_sentenc
         "businesses followed",
     ]
     assert split_line("U.S. News ranks it first.", 10 * MAX_EM) == ["U.S. News ranks it first"]
+
+
+def test_a_middle_initial_is_not_a_sentence_and_keeps_its_dot():
+    assert split_line("The Crawford W. Long Museum marks his 1842 surgery.", 10 * MAX_EM) == [
+        "The Crawford W. Long Museum marks his 1842 surgery"
+    ]
+
+
+def test_zero_a_half_and_a_year_said_in_halves():
+    cases = {
+        "the zero-entry pool": "the zero-entry pool",
+        "zero percent down": "0% down",
+        "within three and a half miles": "within 3.5 miles",
+        "one and a half acres": "1.5 acres",
+        "two and a half percent": "2.5%",
+        "nearly half the homes": "nearly half the homes",
+        "opened in nineteen ninety-eight": "opened in 1998",
+        "eighteen hundred dollars": "$1,800",
+    }
+    for spoken, shown in cases.items():
+        assert " ".join(split_line(spoken, 10 * MAX_EM)) == shown, spoken
 
 
 def test_a_name_is_not_cut_when_the_line_can_hold_it():

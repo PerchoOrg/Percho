@@ -1568,11 +1568,13 @@ const styles = StyleSheet.create({
 	},
 	subtitle: {
 		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
-		// 2026-12-13: 「辨识度不高」 in the labels' own face). The worker cuts
-		// each line to fit this face at this size (`captions.py` `_ADVANCE`).
+		// 2026-12-13: 「辨识度不高」 in the labels' own face), at 15 pt since
+		// 2026-12-20 so a line holds more (`/demos/film-subtitles-v11`). The
+		// worker cuts each line to fit this face at this size (`captions.py`
+		// `_ADVANCE`, `MAX_EM`).
 		fontFamily: fonts.display,
-		fontSize: 19,
-		lineHeight: 24,
+		fontSize: 15,
+		lineHeight: 20,
 		fontWeight: "600",
 		color: "#FFFFFF",
 		textShadowColor: "rgba(0,0,0,0.85)",
