@@ -11,9 +11,11 @@ import { FMLS_DMCA_URL } from "@percho/shared/fmls";
  * threshold, authors a string a card shows, or computes a statistic.
  *
  * A swipe turns the page and decides nothing (phase414; owner, 2026-11-27:
- * 「滑走不一定不喜欢」). The verdicts are two controls in the card's corner: the
- * heart — a like, and the save it always was — and the thumbs-down, which
- * hides the card. Both land in `recordVerdict`.
+ * 「滑走不一定不喜欢」). The verdict is one control in the card's corner: the
+ * heart — a like, and the save it always was (`recordVerdict`). A
+ * thumbs-down beside it hid a card for good from phase414 until phase1084
+ * (owner, 2026-12-20: 「不喜欢的按钮需要嘛 感觉很少会不喜欢」); a place's
+ * Explore page still has one.
  *
  * The §1.1 red line is satisfied structurally, not by null checks: the gesture
  * layer never sees a card kind at all (capability is data resolved before the
@@ -78,7 +80,6 @@ import {
 	SAVE_TAP_TARGET,
 } from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
-import { DislikeStamp } from "../../components/feed/DislikeStamp";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
 import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
@@ -165,7 +166,6 @@ import {
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
-	HIDE_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
@@ -207,7 +207,6 @@ import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
 import { useTutorialStore } from "../../state/tutorial";
-import { clearLike } from "../../state/verdict";
 import {
 	BAND_FOOT,
 	BLOCK_GAP,
@@ -300,9 +299,6 @@ import { textStyles } from "../../theme/typography";
  * and area/community at `width × 1.2` — which meant an alternating deck
  * cross-faded the frame height on every commit and the page visibly jumped.
  */
-
-/** What lands on a card as it is disliked. One element: it never changes. */
-const DISLIKE_STAMP = <DislikeStamp />;
 
 /** How many of a deck's first stills are fetched before it is opened. */
 const DECK_STILLS_AHEAD = 2;
@@ -1235,35 +1231,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	}, []);
 
 	/**
-	 * The card's thumbs-down. The card is hidden for good and leaves the deck —
-	 * a thumbs-down lands on it, it greys and falls off the bottom, so it
-	 * neither looks like a page turn (owner, 2026-11-28: 「点击x的动画效果和滑动
-	 * 应该区分开」) nor passes unnoticed (「效果不够明显」, his pick "A").
-	 *
-	 * Nothing follows it on this screen. phase414–418 put a bar under the
-	 * card — "Hidden. You'll see less like this. Undo" — and after the mark
-	 * had already said NOT FOR ME it was a second announcement of the same
-	 * thing, in another voice (owner, 2026-11-28: 「感觉很跳脱」). The way back
-	 * is where phase140 put it when he turned down an Undo toast the first
-	 * time: You → Recent, where the place sits with its thumbs-down lit.
-	 *
-	 * phase414 left the hidden card in its slot and stopped a swipe back at
-	 * the card after it. Owner, same day: 「点击x之后就不能向回看了」. It is taken
-	 * out of the deck now (`onDismissed`), so a swipe back goes to the card
-	 * before it.
-	 */
-	const hideCard = useCallback(
-		(card: FeedCardV3) => {
-			// The thumbs-down wins over a heart the card already has (owner,
-			// 2026-11-28): the heart, the save and the like all go.
-			if (card.kind !== "tradeoff") clearLike(card.id, card.kind);
-			recordVerdict(card, "left");
-			pager.current?.dismiss();
-		},
-		[recordVerdict],
-	);
-
-	/**
 	 * A question answered by a tap on one of its doors (phase427). The answer
 	 * is recorded at once and the tail dealt again with it; the door stays
 	 * open a moment so the choice is seen, then the page turns — unless the
@@ -1659,7 +1626,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								{...(toCity ? { onExplore: toCity } : {})}
 								{...deckOf(card)}
 								{...share}
-								onHide={() => hideCard(card)}
 								onWatched={() => noteInterest(card, "watched")}
 							/>
 						);
@@ -1691,7 +1657,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								// that title is not drawn: a place's own page, and a
 								// screen with no room for the block.
 								{...(titled ? {} : share)}
-								onHide={() => hideCard(card)}
 								// Its facts on the card, over its photos (phase826).
 								overlay={homesDeck}
 							/>
@@ -1715,7 +1680,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								router.push(`/listing/${card.id}`);
 							}}
 							{...share}
-							onHide={() => hideCard(card)}
 							onWatched={() => noteInterest(card, "watched")}
 						/>
 					);
@@ -1734,7 +1698,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							deckGesture={args.deckGesture}
 							{...deckOf(card)}
 							{...share}
-							onHide={() => hideCard(card)}
 							onWatched={() => noteInterest(card, "watched")}
 							/*
 							 * "Why people love it →" now has a destination (owner,
@@ -1805,7 +1768,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			takeSeq,
 			held,
 			deckOf,
-			hideCard,
 			noteInterest,
 			shareCard,
 			answers,
@@ -1990,11 +1952,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				return;
 			}
-			if (target === HIDE_TAP_TARGET) {
-				const top = deckRef.current[activeIndex];
-				if (top && top.kind !== "tradeoff") hideCard(top);
-				return;
-			}
 			// The place label: the map, on the place the film is showing
 			// (phase596). A place with no point on file — a community's own
 			// pool or gate, often — opens the card's own place instead.
@@ -2100,7 +2057,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			emitGesture,
 			recordVerdict,
 			bringBack,
-			hideCard,
 			noteInterest,
 			shareCard,
 			answerQuestion,
@@ -2410,7 +2366,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							onPage={onPage}
 							canGoBack={canGoBack}
 							onDismissed={onDismissed}
-							leavingMark={DISLIKE_STAMP}
 							onTapTarget={onTapTarget}
 							onPagerReady={onPagerReady}
 							renderCard={renderCard}

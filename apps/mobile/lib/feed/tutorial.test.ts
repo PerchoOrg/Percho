@@ -4,13 +4,13 @@ import { TUTORIAL_STEPS, panelTop, scrimPath, union } from "./tutorial";
 describe("TUTORIAL_STEPS", () => {
 	/**
 	 * Owner, 2026-12-12: 「一次一个」 (phase989); 2026-12-20: the short one
-	 * (phase1083) — no share, no deck, no tabs.
+	 * (phase1083) — no share, no deck, no tabs; no thumbs-down since
+	 * phase1084 took it off the card.
 	 */
-	it("is four steps, one thing each: the swipe, the heart, the thumbs-down, Explore", () => {
+	it("is three steps, one thing each: the swipe, the heart, Explore", () => {
 		expect(TUTORIAL_STEPS.map((s) => s.target)).toEqual([
 			"card",
 			"heart",
-			"down",
 			"explore",
 		]);
 	});

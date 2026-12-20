@@ -64,6 +64,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import type { AroundLevel } from "../../lib/community/around";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
+import { awayDistance } from "../../lib/community/explore";
 import {
 	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
@@ -799,7 +800,7 @@ export function TourHero(props: TourHeroProps) {
 							{!!place?.name && (
 								<View style={styles.placePill}>
 									<PinIcon />
-									{!!place.distance && (
+									{!!awayDistance(place.distance) && (
 										<>
 											<Text style={styles.placeDistance}>{place.distance}</Text>
 											<View style={styles.placeRule} />

@@ -55,6 +55,16 @@ export function milesOf(distance?: string): number | null {
 }
 
 /**
+ * A segment's distance label when the place is away from the community. The
+ * community's own places ("0 mi") have none worth the label's room (phase1084;
+ * owner, 2026-12-20, of the card's place label: 「总是被省略」).
+ */
+export function awayDistance(distance?: string): string | null {
+	if (!distance) return null;
+	return milesOf(distance) === 0 ? null : distance;
+}
+
+/**
  * The film's stops outside the community, each once, with how far it is.
  *
  * The community's own amenities ("0 mi") are not stops — the question is how

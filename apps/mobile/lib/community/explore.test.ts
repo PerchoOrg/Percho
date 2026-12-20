@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
 	CURVE_STEPS,
 	againstBaseline,
+	awayDistance,
 	axisTop,
 	closeBy,
 	exploreTiles,
@@ -49,6 +50,15 @@ describe("nearbyStops", () => {
 		expect(milesOf("0 mi")).toBe(0);
 		expect(milesOf("")).toBeNull();
 		expect(milesOf(undefined)).toBeNull();
+	});
+
+	/** phase1084: a place label says how far only when the place is away. */
+	it("gives a place inside the community no distance to show", () => {
+		expect(awayDistance("1.4 mi")).toBe("1.4 mi");
+		expect(awayDistance("0 mi")).toBeNull();
+		expect(awayDistance(undefined)).toBeNull();
+		// Not miles (a city's "from downtown"): shown as it is.
+		expect(awayDistance("downtown")).toBe("downtown");
 	});
 
 	it("counts each place once and leaves the community's own amenities out", () => {
