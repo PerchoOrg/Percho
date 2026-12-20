@@ -3832,10 +3832,12 @@ export type Database = {
           at: string
           card_id: string | null
           card_type: string | null
+          device_id: string | null
           id: number
           install_id: string
           listing_id: string | null
           payload: Json
+          person_id: string
           received_at: string
           seq: number
           type: string
@@ -3846,10 +3848,12 @@ export type Database = {
           at: string
           card_id?: never
           card_type?: never
+          device_id?: string | null
           id?: never
           install_id: string
           listing_id?: string | null
           payload: Json
+          person_id?: never
           received_at?: string
           seq: number
           type: string
@@ -3860,10 +3864,12 @@ export type Database = {
           at?: string
           card_id?: never
           card_type?: never
+          device_id?: string | null
           id?: never
           install_id?: string
           listing_id?: string | null
           payload?: Json
+          person_id?: never
           received_at?: string
           seq?: number
           type?: string

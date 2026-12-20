@@ -52,6 +52,7 @@ export const POST = timed('/api/mobile/events', 'POST', async function POST(req:
 
   const rows = parsed.data.events.map((e) => ({
     install_id: parsed.data.installId,
+    device_id: parsed.data.deviceId ?? null,
     user_id: userId,
     type: e.type,
     seq: e.seq,

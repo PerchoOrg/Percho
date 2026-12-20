@@ -25,6 +25,11 @@
  * event signed in as an admin agent. With a few dozen installs the team is a
  * third of them, and every film watch in the first days was ours.
  *
+ * "An install" is a phone since phase1079: every read takes `person_id` under
+ * the name `install_id` — the keychain's device id where the build sends one,
+ * else the install's own — so a phone that reinstalls stays one person, and
+ * one admin sign-in marks the phone, not the install that had it.
+ *
  * requireAdmin() runs in the layout and again here; the service-role client
  * reads, since `mobile_events`, `link_clicks` and `host_*` have no policies.
  */
@@ -377,7 +382,7 @@ export default async function DashboardPage({
       (from, to) =>
         sb
           .from('mobile_events')
-          .select('install_id, type, at, payload')
+          .select('install_id:person_id, type, at, payload')
           .gte('at', since)
           // One per request the app makes; Site health reads them itself (phase1054).
           .neq('type', 'timing')
@@ -401,7 +406,7 @@ export default async function DashboardPage({
       (from, to) =>
         sb
           .from('mobile_events')
-          .select('install_id')
+          .select('install_id:person_id')
           .in('user_id', adminUsers.length ? adminUsers : ['00000000-0000-0000-0000-000000000000'])
           .neq('type', 'timing')
           .order('id', { ascending: true })
@@ -489,8 +494,8 @@ export default async function DashboardPage({
     install
       ? sb
           .from('mobile_events')
-          .select('install_id, type, at, payload')
-          .eq('install_id', install)
+          .select('install_id:person_id, type, at, payload')
+          .eq('person_id', install)
           .order('at', { ascending: false })
           .order('id', { ascending: false })
           .limit(PAGE)
