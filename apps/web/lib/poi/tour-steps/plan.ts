@@ -79,6 +79,11 @@ export async function runPlan(
      * of the film stays, a rejected one too, for the reviewer to judge.
      */
     supplement?: ReadonlySet<string> | 'usable';
+    /**
+     * Shots to put back as they were cut (phase1069.14 — photos the owner
+     * called usable again): each after its place's last shot, nothing moved.
+     */
+    restore?: ReadonlyArray<{ photo_id: string; duration_s: number }>;
   } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
@@ -529,7 +534,9 @@ export async function runPlan(
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.
-  let kept: { replaced: number[]; emptied: number[]; added?: number[] } | undefined;
+  let kept:
+    | { replaced: number[]; emptied: number[]; added?: number[]; restored?: number[] }
+    | undefined;
   if (keep) {
     const shown = plannedShots(run) as unknown as Array<{ photo_id: string }>;
     if (shown.map((sh) => sh.photo_id).join() !== keep.shown.join()) {
@@ -558,7 +565,19 @@ export async function runPlan(
           supplement ? (id) => supplement.has(id) : undefined,
         )
       : null;
-    const shots = grown ? grown.shots : out.shots;
+    let shots = grown ? grown.shots : out.shots;
+    const back = opts.restore?.length
+      ? growShots(
+          shots as Array<{ photo_id: string; duration_s: number }>,
+          opts.restore as Array<{ photo_id: string; duration_s: number }>,
+          Number.POSITIVE_INFINITY,
+          TOUR_XFADE_S,
+          () => false,
+          undefined,
+          () => true,
+        )
+      : null;
+    if (back) shots = back.shots;
     computed = { ...computed, shots };
     cutPoiIds = [
       ...new Set(shots.map((sh) => (sh as { poi_id?: string | null }).poi_id ?? '')),
@@ -567,6 +586,7 @@ export async function runPlan(
       replaced: out.replaced,
       emptied: out.emptied,
       ...(grown ? { added: grown.added } : {}),
+      ...(back ? { restored: back.added } : {}),
     };
   }
   const { dropped, plan } = computed;

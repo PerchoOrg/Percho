@@ -37,6 +37,8 @@
  *                      # length the material asks for (phase1069.7)
  *   pnpm tour windward --run <id> --steps plan --supplement scripts/admin/data/returned-photos-2026-12-19.json
  *                      # every shot kept; only the listed photos added (phase1069.8)
+ *   pnpm tour windward --run <id> --steps plan --restore <photo-id,…>
+ *                      # those shots back as a cut had them, every other kept (phase1069.14)
  *   pnpm tour windward --run <id> --steps plan --keep-lines
  *                      # planned again; a section showing the same photos keeps its line
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
@@ -254,7 +256,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--draft' &&
       argv[argv.indexOf(a) - 1] !== '--keep-board' &&
       argv[argv.indexOf(a) - 1] !== '--replace' &&
-      argv[argv.indexOf(a) - 1] !== '--supplement',
+      argv[argv.indexOf(a) - 1] !== '--supplement' &&
+      argv[argv.indexOf(a) - 1] !== '--restore',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -635,6 +638,30 @@ async function main() {
               : listed
                 ? new Set<string>(JSON.parse(readFileSync(listed, 'utf8')) as string[])
                 : undefined;
+          // `--restore <photo-id,…>`: those shots back as the community's last
+          // cut holding each had them (phase1069.14).
+          const restoring = (flagValue(argv, 'restore') ?? '').split(',').filter(Boolean);
+          const restore: Array<{ photo_id: string; duration_s: number }> = [];
+          if (restoring.length) {
+            const { data: cuts } = await sb
+              .from('tour_assemblies')
+              .select('ordered_clips')
+              .eq('community_id', community.id)
+              .eq('status', 'ready')
+              .order('created_at', { ascending: false })
+              .limit(20);
+            for (const id of restoring) {
+              const clip = ((cuts ?? []) as Array<{ ordered_clips: unknown }>)
+                .flatMap((c) =>
+                  Array.isArray(c.ordered_clips)
+                    ? (c.ordered_clips as Array<{ photo_id?: string; duration_s?: number }>)
+                    : [],
+                )
+                .find((c) => c.photo_id === id);
+              if (clip?.photo_id) restore.push(clip as { photo_id: string; duration_s: number });
+              else console.warn(`  ${id}: in no cut of this community — not put back`);
+            }
+          }
           result = await runPlan(
             sb,
             current,
@@ -642,9 +669,14 @@ async function main() {
               replacing(
                 current.step_results,
                 flagValue(argv, 'replace'),
-                argv.includes('--grow') || Boolean(supplement),
+                argv.includes('--grow') || Boolean(supplement) || restore.length > 0,
               ),
-            { keepLines: argv.includes('--keep-lines'), grow: argv.includes('--grow'), supplement },
+            {
+              keepLines: argv.includes('--keep-lines'),
+              grow: argv.includes('--grow'),
+              supplement,
+              restore,
+            },
           );
         }
         // The community's own photos were all dropped by `tag`, so `listings`
