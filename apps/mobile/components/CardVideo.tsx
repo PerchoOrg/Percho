@@ -66,7 +66,6 @@ import { frontFilm } from "../lib/media/front-film";
 import { setMuted } from "../lib/media/mute";
 import { letGo, takeOver } from "../lib/media/one-player";
 import { markFilmStart } from "../lib/usage/timing";
-import { useFilmTrace } from "../lib/usage/use-film-trace";
 import { useFilmWatch } from "../lib/usage/use-film-watch";
 import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
@@ -281,7 +280,6 @@ export function CardVideo({
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
 	useFilmWatch(player, watchId, "feed", isTop);
-	useFilmTrace(player, watchId ?? url, isTop);
 	// A new source is a new player, and it starts unframed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
 	useEffect(() => {

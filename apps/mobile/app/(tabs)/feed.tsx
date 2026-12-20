@@ -312,6 +312,12 @@ const DECK_STILLS_AHEAD = 2;
 /**
  * Whether the deck deals homes: the build with listings, or a development
  * bundle trying the ranked path against synthetic homes (`RANKED_HOMES`).
+ *
+ * Nor is the films deck handed the filmed homes (`homes`, phase759: a home
+ * one card in six to someone who said "Buying a home"). Owner, 2026-12-13:
+ * 「主feed里暂时不放房源」 — phase1028 took `LISTINGS_IN_APP = false` to mean
+ * that, but this path never read it, and a buyer kept being dealt homes
+ * (phase1072). A place's own page still deals its homes.
  */
 const DEAL_HOMES = LISTINGS_IN_APP || RANKED_HOMES;
 
@@ -814,7 +820,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			rotate: 0,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
-			homes: testHomesRef.current,
 			search: searchNow(),
 			agent: agentNow(),
 		});
@@ -899,7 +904,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			rotate: rotate.current,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
-			homes: testHomesRef.current,
 			search: searchNow(),
 			agent: agentNow(),
 		});
@@ -1044,7 +1048,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					seenIds: useFeedSession.getState().seenIds,
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
-					homes: testHomesRef.current,
 					search: searchNow(),
 					agent: agentNow(),
 					rotateEnd: rotate.current,
