@@ -199,7 +199,14 @@ async function filmOnShow(
   // biome-ignore lint/suspicious/noExplicitAny: untyped service client, as in openBoards
   sb: any,
   slug: string,
-): Promise<{ communityId: string; runId: string; photoIds: string[] } | null> {
+): Promise<{
+  communityId: string;
+  runId: string;
+  photoIds: string[];
+  /** The cut's clips and its narration — what its plan was when it was cut. */
+  clips: unknown[];
+  narration: unknown;
+} | null> {
   const { OFF_AIR_AT } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
   const { data: community } = await sb
     .from('communities')
@@ -209,7 +216,7 @@ async function filmOnShow(
   if (!community) return null;
   const { data: film } = await sb
     .from('tour_assemblies')
-    .select('run_id, ordered_clips')
+    .select('run_id, ordered_clips, narration')
     .eq('community_id', community.id)
     .eq('status', 'ready')
     .is('agent_film_id', null)
@@ -223,6 +230,8 @@ async function filmOnShow(
     communityId: community.id as string,
     runId: film.run_id as string,
     photoIds: clips.map((c: { photo_id?: unknown }) => String(c.photo_id ?? '')),
+    clips,
+    narration: film.narration,
   };
 }
 
@@ -368,6 +377,35 @@ async function main() {
           .select('status, step_results')
           .eq('id', film.runId)
           .single();
+        // A run planned again after its film was cut (never rendered) no longer
+        // holds that film's plan: put the film's back first, so what is kept
+        // is what plays (phase1069.8 — Millcroft's run held an old plan with
+        // four chains in it, nine of the film's shots not).
+        {
+          const photosNow =
+            (before?.step_results as { photos?: Record<string, unknown> } | null)?.photos ?? {};
+          const plannedNow = ((photosNow.shots as Array<{ photo_id?: string }> | undefined) ?? [])
+            .map((sh) => String(sh.photo_id ?? ''))
+            .join();
+          const narration = film.narration as { sections?: unknown[] } | null;
+          if (plannedNow !== film.photoIds.join() && narration?.sections?.length) {
+            const put = await sb
+              .from('community_tour_runs')
+              .update({
+                step_results: {
+                  ...(before?.step_results as Record<string, unknown>),
+                  photos: { ...photosNow, shots: film.clips, narration },
+                },
+              })
+              .eq('id', film.runId);
+            if (put.error) {
+              console.log(
+                `FAIL ${slug} — its plan is not its film's, and could not be put back: ${put.error.message}`,
+              );
+              continue;
+            }
+          }
+        }
         let rejected: string[] = [];
         if (supplementFile) {
           // Nothing is taken out: what is rejected now is the reviewer's call.

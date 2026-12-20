@@ -664,8 +664,12 @@ export async function runPlan(
   // wider plan stamped 'approved' — nine of them on Apremont - Highcroft — and
   // a photo claiming to be in the cut of a film that has never heard of its POI
   // is the very lie this stamp exists to prevent.
+  // A rejected photo a film keeps — a send-back's other shots, or one kept for
+  // the reviewer's call (phase1069.8) — stays rejected: until phase1069.9 this
+  // stamped it `approved` and undid the reviewer's "the photo itself" (eleven
+  // photos, 2026-12-20).
   const promote = linkedPhotos
-    .filter((r) => chosen.has(r.id) && r.status !== 'approved')
+    .filter((r) => chosen.has(r.id) && r.status !== 'approved' && r.status !== 'rejected')
     .map((r) => r.id);
   const demote = linkedPhotos
     .filter((r) => !chosen.has(r.id) && r.status === 'approved')
