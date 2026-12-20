@@ -67,6 +67,7 @@ rotation, not on the way in.
 - `streamsOf`: the cuts' Stream uids read in chunked batches instead of one query per board on show (229 per load, every 20 s while the tab is open). `streamOf` stays for the single board page.
 - Card thumbnails `loading="lazy"`: the On show list now grows with every film.
 **Checks**: `readQueue` on production data: 229 boards ({review 1, show 228}), 0 without a name, 0 on show without a stream, 31 cities, 1.1 s. Web `tsc` (app + scripts) 0; biome clean on both files; `lib/review` vitest 17 passed.
+**Live** (main `c5efc2d49`, deploy READY; owner's account, headless Chrome): tiles 1 / 2 / 9 / 221 / 0 = the table's open boards at that minute (states moving under phase1069's runs); On show 221 cards, none without a name, thumbnails load as the page scrolls.
 **Seen, not done**: the Dashboard reads `film_boards` whole with no paging (`app/admin/dashboard/page.tsx`) — 771 rows now, so its board figures will undercount past 1000. `readActivity` caps at 500 boards / 2000 marks for the week (312 / 760 now).
 
 ## 2026-12-20 01:30 UTC — phase1069: which films on show predate the re-judged library; `tour:batch --replan`; Stonehaven Pointe first
