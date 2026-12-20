@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 22:40 UTC — phase1069.15: Cloudflare Stream is full — the renders stop at upload
+
+**State 22:39**: of the 217 passed, 56 on show, 156 waiting on the Mac (~2 min a film), 4 stopped. Three (Harmony on the Lakes, Hearthstone, Hedgerows) with "the render finished but no off-air cut is ready": the assembly's upload got `413 … code 10011 Storage capacity exceeded`. One (Chattahoochee Bluffs) `photo_clips_photo_engine_key` duplicate — two films generating one photo's clip at once; a retry passes it.
+**Stream** (`/stream/storage-usage`): 1,006 videos, 1,000.1 of 1,000 minutes. Every film still waiting will fail the same way at its upload (its clips and voiced lines are kept, so a retry re-buys nothing). Classified by `lib/cleanup` (read only): live 377 videos / 406.6 min, superseded 405 / 423.1 min (replaced cuts an assembly row still names), unreferenced 226 / 170.4 min. Deletable by the cleanup's rule: 0 — Cloudflare keeps only `meta.name`, not the worker's `scope`, so `madeByPipeline` proves nothing (the pipeline's files are `tour_audio.mp4`, `whole.mp4`, `with-kept-sound.mp4`, `out_*.mp4`, `bucket_*.mp4`; people's are named by them).
+**His call**: more Stream storage (Cloudflare bills stored minutes; a plan step is a dashboard purchase), or deleting replaced cuts (irreversible; the cleanup's guard would have to learn the pipeline's file names or read the assembly rows as proof). Nothing deleted, nothing bought.
+**Boulevard Heights** (on show 21:06) mended: `606dc9a2` (one of his seven) out, filled from the same place, 7 of 8 lines kept, board v6 waits (not passed — it would fail at upload). Stonehaven Pointe still queued with 6cf5da56.
+
 ## 2026-12-20 20:36 UTC — phase1069.13–.14: the owner's review of the 217 films' photos applied; all 217 passed and rendering
 
 **Owner**: 「编排我没有太大顾虑 主要是照片 现在你把这217部新加的或者删掉的照片放到一起我来集中review 然后你再对每个社区决定下一步」. Page `/demos/supplement-photos-v1` (.13, live-checked): the 927 distinct photos added (1,892 placements; once each, its films listed; by what they show — inside 483, outdoors 177, people in the scene 111, food 93, shopfronts 34, from the air 20) and the 67 taken out as not usable. His line: 7 not usable, 30 usable again. And the plan I gave him, unopposed: a community untouched by his line passed as his; a touched one mended and passed.
