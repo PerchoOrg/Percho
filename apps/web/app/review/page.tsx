@@ -1,6 +1,6 @@
 /**
  * The review queue (phase1032): every open storyboard by where it stands —
- * to review, being fixed, rendering, on show this week — one
+ * to review, being fixed, rendering, on show (all of them since phase1070) — one
  * queue at a time (`?q=`, count tiles on top; phase1039), and
  * `?view=activity`: who did what this week and why shots were sent back.
  */
@@ -54,7 +54,7 @@ const QUEUES: Array<{
     title: 'On show',
     states: ['live', 'show'],
     act: false,
-    hint: 'Films put on show this week. Open one to watch it; send it back if something is wrong.',
+    hint: 'Every film on show. Open one to watch it; send it back if something is wrong.',
   },
   {
     key: 'waiting',
@@ -108,6 +108,7 @@ function Card({ it }: { it: QueueItem }) {
         <img
           src={`https://videodelivery.net/${it.stream}/thumbnails/thumbnail.jpg?time=6s&height=320`}
           alt=""
+          loading="lazy"
           className="mb-2 aspect-video w-full rounded object-cover"
         />
       ) : (
@@ -117,6 +118,7 @@ function Card({ it }: { it: QueueItem }) {
               key={src}
               src={src}
               alt=""
+              loading="lazy"
               className="aspect-[9/16] w-full rounded-sm bg-line object-cover"
             />
           ))}
