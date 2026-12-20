@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:06 UTC — phase1078.1: OTA — a player's muted written once, narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff 3451fac96^ 3451fac96 -- apps/mobile packages/shared` (`mute.ts` + test, `CardVideo`, `HomePhotoFace`, `TourHero`, `one-player.ts` + test) on each runtime's newest tag (phase1077.1's, so the trace is still in). Per base: own checkout and install, the patch seen applied, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before the publish (nothing foreign), tagged and pushed.
+- 36 → group `b7ed5913…` on `ota/a8daefd0`, `18e8bc6a…`; vitest 1443
+- 34 → group `6a54d2c1…` on `ota/2d62943a`, `5e73a027…`; 1443
+- 33 → group `15c3e161…` on `ota/13713a6c`, `8aeb975e…`; 1438
+**Next bases: 36 `ota/b7ed5913-7a2f-419e-90b9-c3c35dada574`, 34 `ota/6a54d2c1-0ceb-4078-a8a1-2dfbbb89c6f8`, 33 `ota/15c3e161-fa08-401c-bed2-a11e3ca5f2ea`.** Arrives on the second cold start. Not yet heard on a phone; the trace of his next run is the check (no `muted` rows on the first film).
+
 ## 2026-12-20 16:00 UTC — phase1078: the first film's sound — found: `muted` written twice in a few ms sets expo-video flipping it forever; it is now written once
 
 **Owner**: 「测完了」 (install `ae34c260`, store 1.2.0 (36) with phase1077.1's trace, 15:55 UTC).
