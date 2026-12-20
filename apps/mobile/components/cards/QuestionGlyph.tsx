@@ -2,7 +2,7 @@
  * The glyphs of the question cards (phase968), drawn as the owner's
  * `Percho-V4.html` draws them: 24-unit outlines, round caps and joins. The
  * answers' glyphs (`QuestionGlyphName`) and the card's own controls — the
- * tick, Next up, Skipped, Undo, My picks, close and edit.
+ * tick, Skipped, Undo, My picks, close and edit.
  *
  * Paths copied from the design file, unchanged. `react-native-svg` has been in
  * every store build since 1.1.2 (`LaunchAnimation`), so this ships by update.
@@ -12,7 +12,6 @@ import type { QuestionGlyphName } from "../../lib/feed/card-types";
 
 export type ControlGlyphName =
 	| "check"
-	| "play"
 	| "skip"
 	| "undo"
 	| "settings"
@@ -76,13 +75,6 @@ export function QuestionGlyph({
 			)}
 			{name === "check" && (
 				<Path d="m5.5 12.4 4.4 4.2L19 7.5" strokeWidth={2.65} />
-			)}
-			{name === "play" && (
-				<Path
-					d="M6 4.8c0-1 1-1.7 2-1.1L20 11a1.2 1.2 0 0 1 0 2L8 20.3c-1 .6-2-.1-2-1.1Z"
-					fill={color}
-					stroke="none"
-				/>
 			)}
 			{name === "skip" && <Path d="M5 6v12l10-6zM19 6v12" />}
 			{name === "undo" && (

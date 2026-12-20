@@ -38,8 +38,13 @@ delete those files if the agreement ends.
 | saturday-club.jpg | At the club | Sugarloaf Country Club, Duluth | FMLS listing 7840803 (aerial) | ddaef013-b841-475a-85b7-fea05a3d284d |
 | saturday-yard.jpg | A quiet yard | Medlock Bridge, Johns Creek | FMLS listing 7850638 (aerial) | af240691-866c-44ee-a755-bf6676e155cc |
 
-## Dinner nearby — CC0 from Wikimedia Commons
+## Dinner nearby, the drive, schools — CC0 from Wikimedia Commons
+
+`drive.jpg` and `schools.jpg` are wide bands (2.2 : 1) for the photo over a
+list question's answers (phase1078).
 
 | File | Source | Author | Licence |
 |---|---|---|---|
 | saturday-dining.jpg | https://commons.wikimedia.org/wiki/File:Antico_Pizza,_Avalon,_Alpharetta_May_2017.jpg | Thomson200 | CC0 |
+| drive.jpg | crop of highway-2.jpg (GA 141, Peachtree Corners) | Thomson200 | CC0 |
+| schools.jpg | https://commons.wikimedia.org/wiki/File:Milton_High_School_(Milton_GA)_02.JPG | Thomson200 | CC0 |
