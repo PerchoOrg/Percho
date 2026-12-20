@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 20:56 UTC — phase1082.2: subtitles at 15 pt, each line filled, the remainder last — built
+
+**Owner**: 「15」 on `/demos/film-subtitles-v11` (option ① at 15 pt).
+**Actions**:
+- `scripts/render-worker/captions.py`: `_ADVANCE` re-measured at 15 px from `/System/Library/Fonts/NewYork.ttf` as a web font in Chrome, weight 600, optical size auto (the same way reproduced the 19 pt table to 0.003 em; 15 px is up to 0.009 em wider per glyph). The font's `trak` table interpolates to 0 at 15 pt (it was −16/2048 em a glyph at 19), so no margin is kept. `MAX_EM = 246 / 15`.
+- The cutter: the fewest lines that fit (or one more, at a cost), each line but the sentence's last as FULL as it can be — cost (1 − width)² — and the last line, the remainder, free unless it is one word alone. Ending on a small word or a figure 0.25, a name cut 0.5, a last word alone 0.5, a line more 0.2, a comma −0.01. Tried a greedy fill with back-off first (the v10/v11 demos' cutter): it left 4-line sentences that fit in 3 ("Turtles swim beneath | the wooden pier | at Sims Lake Park every | summer morning").
+- Fixed on the way: a middle initial ends no sentence and keeps its dot ("Crawford W. Long"); a lone "zero" stays a word ("zero-entry pool"; "zero percent" is 0%); "two and a half" is 2.5; a year said in halves has no comma ("nineteen ninety-eight" was "1,998"); a comma after a figure is a fine place to end ("Built in 1884,").
+- Tests: the evenness test replaced by fill / remainder-last, plus the fixes (21 in `test_captions.py`, 244 in the worker suite).
+- App: `CommunityFace` and `TourHero` subtitle 15/20 (was 19/24). Baseline moves 0.6 pt down (New York hhea 1950/−494), so `SUBTITLE_LIFT` stays.
+**Measured** (80 films' scripts on show): words a cue 3.3 → 4.0; lines ≥80% of the width 48% → 52%; under half 3% → 9% (the remainders); a word alone 58 → 7; over the width 1 → 0. Ending on a small word or figure 123, a name cut 109 of ~2,200 breaks — mostly names that nearly fill a line ("Kennesaw Mountain High | School").
+**Checks**: typecheck clean; tests mobile 1440, web 2497, worker 244; unreachable clean; biome clean on the two app files. `pnpm lint` NOT green and not this change: 10 web errors (`AdminTable.tsx`, `PhotoTable.tsx`, `leads-live.tsx`, …) and mobile errors in `feed.tsx`, `agent/new.tsx`, `around.test.ts`, `scripts/probe-session.ts`.
+**Not fixed**: "two-point-three-million-dollar" (Douglasville) still shows as "2-point-three-million-dollar" — "point" is not read as a decimal.
+**Next steps**: merge, pull the reference worktree, restart the render workers, re-cut the films on show (`backfill_film_cues.py --playing`), OTA to 36 / 34 / 33.
+
 ## 2026-12-20 20:33 UTC — phase1082.1: demo — option ① at 17, 16 and 15 pt
 
 **Objective**: owner on v10: 「方案1 字体再小一点 一行装更多 给我demo看看」.
