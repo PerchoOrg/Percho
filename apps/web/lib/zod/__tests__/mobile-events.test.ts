@@ -38,6 +38,24 @@ describe('mobileEventsPayloadSchema', () => {
     ).toBe(false);
   });
 
+  it('takes the keychain device id when a build sends one, and goes without it', () => {
+    const device = '9d1e2f3a-4b5c-4d6e-8f70-81a2b3c4d5e6';
+    expect(
+      mobileEventsPayloadSchema.parse({ installId: INSTALL, deviceId: device, events: [event()] })
+        .deviceId,
+    ).toBe(device);
+    expect(
+      mobileEventsPayloadSchema.parse({ installId: INSTALL, events: [event()] }).deviceId,
+    ).toBeUndefined();
+    expect(
+      mobileEventsPayloadSchema.safeParse({
+        installId: INSTALL,
+        deviceId: 'phone-1',
+        events: [event()],
+      }).success,
+    ).toBe(false);
+  });
+
   it('rejects an empty batch and a batch over 100', () => {
     expect(mobileEventsPayloadSchema.safeParse({ installId: INSTALL, events: [] }).success).toBe(
       false,

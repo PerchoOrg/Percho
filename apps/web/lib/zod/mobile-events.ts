@@ -32,6 +32,11 @@ const mobileEventSchema = z
 
 export const mobileEventsPayloadSchema = z.object({
   installId: z.string().uuid(),
+  /**
+   * The phone's id from the iOS keychain, which outlives a reinstall
+   * (phase1079); absent from builds before it.
+   */
+  deviceId: z.string().uuid().optional(),
   events: z.array(mobileEventSchema).min(1).max(100),
 });
 
