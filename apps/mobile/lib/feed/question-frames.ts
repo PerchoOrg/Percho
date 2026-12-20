@@ -1,64 +1,44 @@
 /**
- * Frames of Percho's own films for the place questions' doors (phase427).
+ * The pictures on the place questions' doors (phase427), as files on
+ * percho.co (`apps/web/public/question-doors/`, sources in its `CREDITS.md`).
  *
- * Picked by hand from the community films' tour segments, three to a door,
- * from different neighbourhoods — the frames the owner was shown on
- * `/demos/question-cards-v1`. Cloudflare Stream thumbnails of the films as
- * they are cut today: a film that is re-cut gets a new video id, and its
- * frame here then stops loading and the plate stays dark. Re-pick from the
- * new cut when that happens; nothing else depends on these.
+ * Until phase1073 these were frames of Percho's community films, read off
+ * Cloudflare Stream by video id. Every re-cut gives a film a new id, so the
+ * frames went dark one by one — on 2026-12-19, 24 of 27, and "Established or
+ * brand new?" and "What's your ideal Saturday?" showed grey plates. Owner,
+ * that day: 「问题和tradeoff卡上的背景不能被动态的视频影响」. Nothing here may
+ * point at a film, a Stream thumbnail or a community's cover: the files are
+ * copies, cropped by hand, and change only when this file does
+ * (`question-frames.test.ts` holds it to that).
  *
- * City films are not used: every one of their frames carries a burned-in
- * figure. A side with no frames here shows the stills of the places it would
- * bring (`withDoors` in `generate-feed.ts`).
+ * The photos are the ones the films are made of — FMLS community aerials and
+ * entrances, builder and HOA sites — plus a CC0 photograph from Wikimedia
+ * Commons; never a Google Places photo, which needs its author shown. A door
+ * picture is cropped 3:4 on its subject (the card's doors stand tall); the
+ * Saturday grid's are whole (its tiles are wide).
+ *
+ * Only a door's first picture is drawn on a two-door card; the second is
+ * there because a door needs two to be asked (`SIDE_MIN` in
+ * `generate-feed.ts`).
  */
+const DOORS = "https://www.percho.co/question-doors";
+
 export const QUESTION_FRAMES = {
-	// Not film frames: three CC0 photographs of the highways themselves,
-	// hosted on percho.co (`apps/web/public/question-doors/CREDITS.md`) — no
-	// frame of a neighbourhood film depicts "minutes from the highway".
+	// Three CC0 photographs of the highways themselves — no frame of a
+	// neighbourhood film depicts "minutes from the highway".
 	nearHighway: [
-		"https://www.percho.co/question-doors/highway-1.jpg",
-		"https://www.percho.co/question-doors/highway-2.jpg",
-		"https://www.percho.co/question-doors/highway-3.jpg",
+		`${DOORS}/highway-1.jpg`,
+		`${DOORS}/highway-2.jpg`,
+		`${DOORS}/highway-3.jpg`,
 	],
-	quietStreet: [
-		"https://videodelivery.net/0436a569bc50fcba010e51551324d35b/thumbnails/thumbnail.jpg?time=13.7s&height=640",
-		"https://videodelivery.net/809d31c3659cb2c81e7b86f9f70f7789/thumbnails/thumbnail.jpg?time=9.5s&height=640",
-		"https://videodelivery.net/bbcc652c5781ea1227d705a6661fbe68/thumbnails/thumbnail.jpg?time=1.4s&height=640",
-	],
-	walkable: [
-		"https://videodelivery.net/77b494902ef288d8f59c20dc3a41ddfc/thumbnails/thumbnail.jpg?time=54.6s&height=640",
-		"https://videodelivery.net/60676602fa4cd8970706aa7a4e038e9f/thumbnails/thumbnail.jpg?time=31.1s&height=640",
-		"https://videodelivery.net/77b494902ef288d8f59c20dc3a41ddfc/thumbnails/thumbnail.jpg?time=58.8s&height=640",
-	],
-	matureTrees: [
-		"https://videodelivery.net/c19695fefdf24a9e82993a5b8d6ad967/thumbnails/thumbnail.jpg?time=1.2s&height=640",
-		"https://videodelivery.net/bbcc652c5781ea1227d705a6661fbe68/thumbnails/thumbnail.jpg?time=0.7s&height=640",
-		"https://videodelivery.net/ddffd15040c57e3ef063ff45604e4605/thumbnails/thumbnail.jpg?time=16.5s&height=640",
-	],
-	newStreets: [
-		"https://videodelivery.net/c915f7d7a26a42ae6a21e8a8a067df97/thumbnails/thumbnail.jpg?time=31.1s&height=640",
-		"https://videodelivery.net/748e5dfc8c83f5caf3a8719d7b7aaf5a/thumbnails/thumbnail.jpg?time=7.7s&height=640",
-		"https://videodelivery.net/06bb18d584112a38291afb354049198c/thumbnails/thumbnail.jpg?time=1.2s&height=640",
-	],
-	club: [
-		"https://videodelivery.net/9f820d812f4f4f1391225b6abdfdd901/thumbnails/thumbnail.jpg?time=12.3s&height=640",
-		"https://videodelivery.net/9f820d812f4f4f1391225b6abdfdd901/thumbnails/thumbnail.jpg?time=8.6s&height=640",
-		"https://videodelivery.net/9f820d812f4f4f1391225b6abdfdd901/thumbnails/thumbnail.jpg?time=1.4s&height=640",
-	],
-	trailsAndWater: [
-		"https://videodelivery.net/748e5dfc8c83f5caf3a8719d7b7aaf5a/thumbnails/thumbnail.jpg?time=17.8s&height=640",
-		"https://videodelivery.net/77b494902ef288d8f59c20dc3a41ddfc/thumbnails/thumbnail.jpg?time=5.3s&height=640",
-		"https://videodelivery.net/61122ebdf4bf454433573fdd06549913/thumbnails/thumbnail.jpg?time=9.2s&height=640",
-	],
-	restaurants: [
-		"https://videodelivery.net/06bb18d584112a38291afb354049198c/thumbnails/thumbnail.jpg?time=40.5s&height=640",
-		"https://videodelivery.net/748e5dfc8c83f5caf3a8719d7b7aaf5a/thumbnails/thumbnail.jpg?time=47.1s&height=640",
-		"https://videodelivery.net/748e5dfc8c83f5caf3a8719d7b7aaf5a/thumbnails/thumbnail.jpg?time=36.8s&height=640",
-	],
-	tuckedAway: [
-		"https://videodelivery.net/58d3da8a79b30fe76ffa91764650b53d/thumbnails/thumbnail.jpg?time=20.8s&height=640",
-		"https://videodelivery.net/0436a569bc50fcba010e51551324d35b/thumbnails/thumbnail.jpg?time=10.5s&height=640",
-		"https://videodelivery.net/c19695fefdf24a9e82993a5b8d6ad967/thumbnails/thumbnail.jpg?time=19.8s&height=640",
-	],
+	matureTrees: [`${DOORS}/established-1.jpg`, `${DOORS}/established-2.jpg`],
+	newStreets: [`${DOORS}/brand-new-1.jpg`, `${DOORS}/brand-new-2.jpg`],
+	house: [`${DOORS}/house-1.jpg`, `${DOORS}/house-2.jpg`],
+	townhome: [`${DOORS}/townhome-1.jpg`, `${DOORS}/townhome-2.jpg`],
+	gated: [`${DOORS}/gated-1.jpg`, `${DOORS}/gated-2.jpg`],
+	lowerFees: [`${DOORS}/lower-fees-1.jpg`, `${DOORS}/lower-fees-2.jpg`],
+	trailsAndWater: [`${DOORS}/saturday-trails.jpg`],
+	restaurants: [`${DOORS}/saturday-dining.jpg`],
+	club: [`${DOORS}/saturday-club.jpg`],
+	quietStreet: [`${DOORS}/saturday-yard.jpg`],
 } as const;

@@ -448,7 +448,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "walk",
 			dim: "walkable",
 			place: { field: "tag", tag: "walkable" },
-			frames: QUESTION_FRAMES.walkable,
 		},
 	},
 	{
@@ -809,7 +808,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "tree",
 			place: { field: "minutes", op: "gte", value: 13 },
 			figure: "homeSqft",
-			frames: QUESTION_FRAMES.tuckedAway,
 		},
 	},
 	{
@@ -908,6 +906,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			note: "You’ll see more neighborhoods with detached homes.",
 			icon: "yard",
 			place: { field: "homeKind", kind: "house", only: true },
+			frames: QUESTION_FRAMES.house,
 		},
 		right: {
 			label: "Townhome",
@@ -916,6 +915,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			note: "You’ll see more neighborhoods with townhomes.",
 			icon: "check",
 			place: { field: "homeKind", kind: "townhome" },
+			frames: QUESTION_FRAMES.townhome,
 		},
 	},
 	{
@@ -937,6 +937,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "shieldCheck",
 			place: { field: "amenity", amenity: "gated" },
 			figure: "dues",
+			frames: QUESTION_FRAMES.gated,
 		},
 		right: {
 			label: "Lower fees",
@@ -946,6 +947,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "check",
 			place: { field: "dues", op: "lte", value: 100 },
 			figure: "dues",
+			frames: QUESTION_FRAMES.lowerFees,
 		},
 	},
 	// ── The opening questions (phase759; reworded phase763) ─────────────────
