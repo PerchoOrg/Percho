@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 08:55 UTC — phase1074.1: OTA — the first film's session hold, narrow, 36 + 34 + 33
+
+**Owner**: 「ota」. Narrow: `git diff b1265c371^ b1265c371 -- apps/mobile packages/shared` (the clip asset, `session-hold.ts` + test, `session-hold-clip.ts`, `CardVideo`, `TourHero`) on each runtime's newest tag, own detached checkout and `pnpm install --frozen-lockfile --ignore-scripts` per base. phase1072's app change (main feed deals no homes) is NOT in it.
+- 36 → group `141b9c7d…` on `ota/e05af0bd`, fingerprint `18e8bc6a…`; tsc 0, vitest 1446/1446
+- 34 → group `5858e01a…` on `ota/5b445436`, fingerprint `5e73a027…`; tsc 0, vitest 1446/1446
+- 33 → group `439ab39d…` on `ota/3ee765b5`, fingerprint `8aeb975e…`; tsc 0, vitest 1441/1441
+Clean applies on all three; `update:list` read before each publish (the previous tags, then this phase's own, nothing foreign); all three tagged and pushed. Arrives on the second cold start. **Next bases: 36 `ota/141b9c7d-9b85-4710-b660-aaf86e274d6d`, 34 `ota/5858e01a-2330-4634-82cd-57c1e274022d`, 33 `ota/439ab39d-d59e-4070-8de9-d8ae0afdc5b6`.** Rollback: `eas update:rollback --channel production`. Not yet heard on a phone.
+
 ## 2026-12-20 08:25 UTC — phase1074: the first film's sound — a quarter of it dropped, measured; the session is now held before that film starts
 
 **Objective**: owner, with a 10 s phone video of another device: 「这是第一次打开视频卡片 声音卡顿 这个问题很久了 你好好debug！」. Fourth report: 2026-11-29 (phase468 「feed里第一个视频声音总是卡顿」), 2026-12-10 (phase878, after a reinstall), and 2026-11-26's 「声音颤抖」 (phase404.6, then an overlap of two films, fixed). None was ever heard or measured here.
