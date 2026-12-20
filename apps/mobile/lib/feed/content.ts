@@ -487,8 +487,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		left: {
 			label: "Established",
 			support: "Tall trees, built before 2005",
-			next: "Established neighborhoods",
-			note: "Tree-lined streets and larger lots will come up sooner in your feed.",
 			icon: "tree",
 			dim: "trails",
 			// By the homes sold there (phase741): until then only a place whose
@@ -500,8 +498,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		right: {
 			label: "Brand new",
 			support: "Built in the last ten years",
-			next: "New construction",
-			note: "Neighborhoods with newly built homes will come up sooner in your feed.",
 			icon: "sparkle",
 			dim: "move_in",
 			place: { field: "built", op: "gte", value: 2015 },
@@ -902,8 +898,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		left: {
 			label: "House",
 			support: "A detached home",
-			next: "Detached homes",
-			note: "You’ll see more neighborhoods with detached homes.",
 			icon: "yard",
 			place: { field: "homeKind", kind: "house", only: true },
 			frames: QUESTION_FRAMES.house,
@@ -911,8 +905,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		right: {
 			label: "Townhome",
 			support: "Shared walls",
-			next: "Townhomes",
-			note: "You’ll see more neighborhoods with townhomes.",
 			icon: "check",
 			place: { field: "homeKind", kind: "townhome" },
 			frames: QUESTION_FRAMES.townhome,
@@ -932,8 +924,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		left: {
 			label: "Gated entry",
 			support: "The dues pay for the gate",
-			next: "Gated neighborhoods",
-			note: "Gated neighborhoods will come up sooner, even when they have higher HOA fees.",
 			icon: "shieldCheck",
 			place: { field: "amenity", amenity: "gated" },
 			figure: "dues",
@@ -942,8 +932,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		right: {
 			label: "Lower fees",
 			support: "Less to pay each month",
-			next: "Lower HOA fees",
-			note: "Neighborhoods with lower monthly dues will come up sooner.",
 			icon: "check",
 			place: { field: "dues", op: "lte", value: 100 },
 			figure: "dues",
@@ -1003,7 +991,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				support: "Homes for sale and their neighborhoods",
 				glyph: "house",
 				open: true,
-				next: "Your budget comes after the first film",
 			},
 			{
 				id: "renting",
@@ -1011,7 +998,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				support: "Neighborhoods to live in",
 				glyph: "key",
 				open: true,
-				next: "Neighborhood films first",
 			},
 			{
 				id: "exploring",
@@ -1019,7 +1005,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				support: "A look around Atlanta",
 				glyph: "compass",
 				open: true,
-				next: "A mix of places",
 			},
 		],
 	},
@@ -1101,11 +1086,55 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			id: b.id,
 			label: b.label,
 			where: { field: "priceBand" as const, from: b.from, to: b.to },
-			next:
-				b.to === Number.POSITIVE_INFINITY
-					? "Places over $1M"
-					: `Places ${b.label.replace(/^Under/, "under")}`,
 		})),
+	},
+	// An agent's one question (phase1081; owner, 2026-12-20, on
+	// `/demos/question-review-v2`: 「经纪人不问价位」). Asked of agents only, in
+	// place of why — sign-in already said agent (`openingPath`). The answer
+	// puts that part of the metro first (`regions.ts`); four rows leave no
+	// room for a photo, so it is bare, as the first question is for everyone
+	// else.
+	{
+		kind: "tradeoff",
+		id: "q-agent-area",
+		theme: "location",
+		axis: "agent-area",
+		places: true,
+		first: 3,
+		part: "live",
+		prompt: "Where do most of your clients buy?",
+		look: "list",
+		title: "Where do most of\nyour clients buy?",
+		hint: "We’ll show those neighborhoods first.",
+		topic: "Your market",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "north",
+				label: "North Atlanta",
+				support: "GA‑400 · Alpharetta, Johns Creek, Cumming",
+				where: { field: "region", value: "north" },
+			},
+			{
+				id: "northeast",
+				label: "Northeast Atlanta",
+				support: "I‑85 · Duluth, Suwanee, Buford",
+				where: { field: "region", value: "northeast" },
+			},
+			{
+				id: "northwest",
+				label: "Northwest Atlanta",
+				support: "I‑75 · Marietta, Kennesaw, Woodstock",
+				where: { field: "region", value: "northwest" },
+			},
+			{
+				id: "intown",
+				label: "Intown Atlanta",
+				support: "Atlanta and Decatur",
+				where: { field: "region", value: "intown" },
+			},
+		],
 	},
 	{
 		kind: "tradeoff",
@@ -1158,7 +1187,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "tag", tag: "trails" },
 				frame: QUESTION_FRAMES.trailsAndWater[0],
 				focusY: 0.41,
-				next: "Lakes and trails",
 			},
 			{
 				id: "dining",
@@ -1169,7 +1197,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "tag", tag: "walkable" },
 				frame: QUESTION_FRAMES.restaurants[0],
 				focusY: 0.48,
-				next: "Nearby dining",
 			},
 			{
 				id: "club",
@@ -1178,7 +1205,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "tag", tag: "club" },
 				frame: QUESTION_FRAMES.club[0],
 				focusY: 0.7,
-				next: "Neighborhoods with clubs",
 			},
 			{
 				id: "yard",
@@ -1187,7 +1213,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "tag", tag: "quiet" },
 				frame: QUESTION_FRAMES.quietStreet[0],
 				focusY: 0.55,
-				next: "Quiet streets with yards",
 			},
 		],
 	},
@@ -1214,7 +1239,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "minutes", op: "lte", value: 8 },
 				against: { field: "minutes", op: "gte", value: 13 },
 				figure: "homeSqft",
-				next: "Easy highway access",
 			},
 			{
 				id: "space",
@@ -1224,7 +1248,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				place: { field: "minutes", op: "gte", value: 13 },
 				against: { field: "minutes", op: "lte", value: 8 },
 				figure: "homeSqft",
-				next: "Larger homes farther out",
 			},
 			{
 				id: "remote",
@@ -1232,7 +1255,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				support: "Drive time doesn’t matter",
 				glyph: "laptop",
 				open: true,
-				next: "No commute preference",
 			},
 		],
 	},
@@ -1260,7 +1282,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				// against the rest, as "Yes, top-rated schools" was.
 				place: { field: "grade", op: "lte", value: 1 },
 				against: { field: "grade", op: "gte", value: 2 },
-				next: "A-rated schools first",
 			},
 			{
 				id: "some",
@@ -1269,7 +1290,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				glyph: "book",
 				// A− or better, and against nothing: a lift, never a push down.
 				place: { field: "grade", op: "lte", value: 2 },
-				next: "A slight boost for schools",
 			},
 			{
 				id: "none",
@@ -1277,7 +1297,6 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				support: "Leave school ratings out",
 				glyph: "leaf",
 				open: true,
-				next: "No school preference",
 			},
 		],
 	},

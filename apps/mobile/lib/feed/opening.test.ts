@@ -24,7 +24,9 @@ import {
 import {
 	OPENERS,
 	asks,
+	asksTradeoff,
 	conditionsOf,
+	isAskedOf,
 	openingPath,
 	standingOf,
 	strengthOf,
@@ -98,10 +100,11 @@ describe("the bank's opening questions", () => {
 	 * Owner, 2026-12-07: 「你住在亚特兰大吗 想住在哪一带附近 这些没必要 …」, and
 	 * 「可以」 to how far along with them (phase786). phase773 had five.
 	 */
-	it("are two — why, and a buyer's budget; the rest are trade-offs or retired", () => {
+	it("are three — why, a buyer's budget, an agent's market; the rest are trade-offs or retired", () => {
 		expect(OPENERS.map((q) => [q.id, q.part])).toEqual([
 			["q-why", "move"],
 			["q-budget", "live"],
+			["q-agent-area", "live"],
 		]);
 		// Kept for the answers they have and never asked.
 		for (const id of ["to-budget", "q-live", "q-near", "q-area", "q-stage"]) {
@@ -163,7 +166,11 @@ describe("the bank's opening questions", () => {
 		expect(path(said({ "q-why": "renting" }))).toEqual(["q-why"]);
 		// Someone exploring: trade-offs after a like (`asks`).
 		expect(path(said({ "q-why": "exploring" }))).toEqual(["q-why"]);
-		expect(path(said({ "q-why": "agent" }))).toEqual(["q-why"]);
+		// An agent: their market, not why (phase1081).
+		expect(path(said({ "q-why": "agent" }))).toEqual(["q-agent-area"]);
+		expect(
+			openingPath(EMPTY_SIGNALS.answers, undefined, true).map((q) => q.id),
+		).toEqual(["q-agent-area"]);
 		expect(asks(said({ "q-why": "agent" }).answers)).toBe("never");
 		expect(asks(said({ "q-why": "exploring" }).answers)).toBe("after-like");
 		expect(asks(said({ "q-why": "renting" }).answers)).toBe("always");
@@ -286,29 +293,84 @@ describe("why they are here", () => {
 		}
 	});
 
-	it("an agent is asked nothing more, whatever they like", () => {
+	it("an agent is asked where their clients buy, and nothing more, whatever they like", () => {
 		const agent = applySwipe(
 			said({ "q-why": "agent" }),
 			pool.communities[0] as CommunityCardV3,
 			"right",
 		);
-		expect(deal(agent).some((c) => c.kind === "tradeoff")).toBe(false);
+		expect(ids(deal(agent).filter((c) => c.kind === "tradeoff"))).toEqual([
+			"q-agent-area",
+		]);
 	});
 
-	/** Owner, 2026-12-08: 「第一个问题也问这个 重复了」 — sign-in asked already. */
-	it("an agent's account is asked nothing, not even the first question", () => {
+	/**
+	 * Owner, 2026-12-08: 「第一个问题也问这个 重复了」 — sign-in asked already;
+	 * 2026-12-20: their market instead (「经纪人不问价位」, phase1081).
+	 */
+	it("an agent's account is asked only where their clients buy, first", () => {
 		expect(deal(EMPTY_SIGNALS)[0]?.id).toBe("q-why");
-		const cards = generateFeed({
-			stage: 4,
-			signals: EMPTY_SIGNALS,
-			pool,
-			seenIds: [],
-			count: 26,
-			listings: false,
-			agent: true,
-		}).cards;
+		const deck = (signals: SignalState) =>
+			generateFeed({
+				stage: 4,
+				signals,
+				pool,
+				seenIds: [],
+				count: 26,
+				listings: false,
+				agent: true,
+			}).cards;
+		const cards = deck(EMPTY_SIGNALS);
 		expect(cards.length).toBe(26);
-		expect(cards.some((c) => c.kind === "tradeoff")).toBe(false);
+		expect(cards[0]?.id).toBe("q-agent-area");
+		expect(ids(cards.filter((c) => c.kind === "tradeoff"))).toEqual([
+			"q-agent-area",
+		]);
+		// Answered: asked nothing more, and their part of the metro comes first.
+		const north = deck(said({ "q-agent-area": "north" }));
+		expect(north.some((c) => c.kind === "tradeoff")).toBe(false);
+		expect(
+			conditionsOf(said({ "q-agent-area": "north" }).answers),
+		).toHaveLength(1);
+	});
+
+	/** Owner, 2026-12-20: 「租房也问新旧」「经纪人不问价位」. */
+	it("asks each kind of person their own trade-offs", () => {
+		const SIX = [
+			"to-trees-vs-new-streets",
+			"to-home-kind",
+			"to-gate",
+			"to-saturday",
+			"to-drive",
+			"to-schools",
+		];
+		const of = (s: SignalState, agent = false) =>
+			SIX.filter((id) => asksTradeoff(s.answers, agent, id));
+		expect(of(EMPTY_SIGNALS)).toEqual(SIX);
+		expect(of(said({ "q-why": "buying" }))).toEqual(SIX);
+		expect(of(said({ "q-why": "renting" }))).toEqual(
+			SIX.filter((id) => id !== "to-gate"),
+		);
+		expect(of(said({ "q-why": "exploring" }))).toEqual([
+			"to-trees-vs-new-streets",
+			"to-saturday",
+		]);
+		expect(of(said({ "q-why": "agent" }))).toEqual([]);
+		expect(of(EMPTY_SIGNALS, true)).toEqual([]);
+		// What a renter is dealt: never gated-or-fees.
+		expect(ids(deal(said({ "q-why": "renting" })))).not.toContain("to-gate");
+		// My picks: each person's own.
+		const picks = (s: SignalState, agent = false) =>
+			TRADEOFFS.filter(
+				(q) =>
+					q.look !== undefined && !q.retired && isAskedOf(q, s.answers, agent),
+			).map((q) => q.id);
+		expect(picks(EMPTY_SIGNALS, true)).toEqual(["q-agent-area"]);
+		expect(picks(said({ "q-why": "exploring" })).sort()).toEqual([
+			"q-why",
+			"to-saturday",
+			"to-trees-vs-new-streets",
+		]);
 	});
 
 	it("a renter is asked no budget: the trade-offs, then the films", () => {

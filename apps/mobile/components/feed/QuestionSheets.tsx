@@ -1,77 +1,17 @@
 /**
- * The question cards' two sheets (phase979, the owner's `Percho-V4.html`):
+ * The question cards' sheet (phase979, the owner's `Percho-V4.html`): My
+ * picks — every question in that look, with what was said, to change or clear
+ * here without waiting for the card to come round again.
  *
- *   · Up next — what an answer brings: the places the feed deals next, as
- *     the deck holds them once the answer has re-dealt it;
- *   · My picks — every question in that look, with what was said, to change
- *     or clear here without waiting for the card to come round again.
+ * Its sister sheet, Up next (what an answer brings), opened from the line an
+ * answer left on the card's foot; that line went in phase1075, and the sheet
+ * with it.
  */
 import { useState } from "react";
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { fonts, questionCard as q } from "../../theme/tokens";
 import { BottomSheet } from "../BottomSheet";
 import { QuestionGlyph } from "../cards/QuestionGlyph";
-
-export interface UpNext {
-	/** "Lakes and trails". */
-	title: string;
-	/** A door's own line on what it does, or none. */
-	note?: string | undefined;
-	/** A door's picture, shown over the list. */
-	photo?: string | undefined;
-	/** The next places dealt: name and where. */
-	places: readonly { name: string; where: string }[];
-}
-
-export function UpNextSheet({
-	next,
-	onClose,
-}: {
-	next: UpNext | null;
-	onClose: () => void;
-}) {
-	return (
-		<BottomSheet visible={next !== null} detent="large" onClose={onClose}>
-			{next && (
-				<ScrollView contentContainerStyle={styles.body}>
-					<Text style={styles.title}>Up next</Text>
-					<Text style={styles.lead}>
-						<Text style={styles.leadStrong}>{next.title}</Text>
-						{next.note !== undefined
-							? `. ${next.note}`
-							: ". Coming up in your feed:"}
-					</Text>
-					{next.photo !== undefined && (
-						<View style={styles.strip}>
-							<Image
-								source={{ uri: next.photo }}
-								style={StyleSheet.absoluteFill}
-								resizeMode="cover"
-							/>
-						</View>
-					)}
-					{next.places.map((p) => (
-						<View key={`${p.name}|${p.where}`} style={styles.place}>
-							<Text style={styles.placeName} numberOfLines={1}>
-								{p.name}
-							</Text>
-							<Text style={styles.placeWhere} numberOfLines={1}>
-								{p.where}
-							</Text>
-						</View>
-					))}
-				</ScrollView>
-			)}
-		</BottomSheet>
-	);
-}
 
 export interface PickTopic {
 	cardId: string;
@@ -194,30 +134,6 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 		marginBottom: 16,
 	},
-	leadStrong: { fontWeight: "700", color: q.ink },
-	strip: {
-		height: 180,
-		borderRadius: 16,
-		overflow: "hidden",
-		backgroundColor: q.photoFill,
-		marginBottom: 8,
-	},
-	place: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 14,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: q.edge,
-	},
-	placeName: {
-		flexShrink: 1,
-		fontFamily: fonts.ui,
-		fontSize: 16,
-		color: q.ink,
-	},
-	placeWhere: { fontFamily: fonts.ui, fontSize: 14, color: q.soft },
 	row: {
 		flexDirection: "row",
 		alignItems: "center",

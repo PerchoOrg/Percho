@@ -87,8 +87,6 @@ import { PlaceBlock } from "../../components/feed/PlaceBlock";
 import {
 	type PickTopic,
 	PicksSheet,
-	type UpNext,
-	UpNextSheet,
 } from "../../components/feed/QuestionSheets";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useCfScores } from "../../hooks/use-cf-scores";
@@ -116,6 +114,7 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
+import { isAskedOf } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
 	deckNamed,
@@ -168,7 +167,6 @@ import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
 	HIDE_TAP_TARGET,
-	QUESTION_NEXT_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
@@ -339,17 +337,16 @@ const ANSWERED_HOLD_MS = 850;
 const OPENING_HOLD = 1;
 
 /**
- * The same for a question card in the owner's look (phase979): none. Its foot
- * says "Next up · Lakes and trails", so the card after it is the first to
- * follow the answer. Since phase989 the questions are asked in a row at the
- * start, so the card after one is the next question, or the first film.
+ * The same for a question card in the owner's look (phase979): none, so the
+ * card after it is the first to follow the answer. Since phase989 the
+ * questions are asked in a row at the start, so the card after one is the next
+ * question, or the first film.
  */
 const QUESTION_HOLD = 0;
 
 /**
- * How long an answered question shows its tick and its "Got it" / "Next up"
- * before the page turns by itself (phase989; owner, 2026-12-12: 「选择之后
- * 自动滑下一个」), counted from the tap.
+ * How long an answered question shows its tick before the page turns by itself
+ * (phase989; owner, 2026-12-12: 「选择之后自动滑下一个」), counted from the tap.
  */
 const QUESTION_ADVANCE_MS = 650;
 
@@ -370,7 +367,10 @@ function answerIndex(
 	return a.chose === "right" ? 1 : 0;
 }
 
-/** The question cards in the owner's look, for My picks: the opening's first. */
+/**
+ * The question cards in the owner's look, for My picks: the opening's first.
+ * Each person sees only their own (`isAskedOf`, phase1081).
+ */
 const PICK_CARDS = TRADEOFFS.filter(
 	(t) => t.look !== undefined && !t.retired,
 ).sort((a, b) => (a.first ?? 99) - (b.first ?? 99));
@@ -1356,10 +1356,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/**
 	 * A question card in the owner's look (phase979): an answer is given,
-	 * changed, or — a tap on the one given — taken back. Its foot says what the
-	 * answer did, and since phase989 the page turns by itself a moment later
-	 * (`QUESTION_ADVANCE_MS`); a buyer who swipes back finds it answered, with
-	 * Undo. The tail is dealt again at once (`QUESTION_HOLD`).
+	 * changed, or — a tap on the one given — taken back. Since phase989 the
+	 * page turns by itself a moment later (`QUESTION_ADVANCE_MS`); a buyer who
+	 * swipes back finds it answered. The tail is dealt again at once
+	 * (`QUESTION_HOLD`).
 	 */
 	const questionTap = useSharedValue<QuestionTap | null>(null);
 	/** Cards whose "Skip for now" was pressed this visit: their foot says so. */
@@ -1447,7 +1447,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		},
 		[questionTap, markSkipped, setAnswer],
 	);
-	/** The arrow on the reply line: the answer, or the skip, taken back. */
+	/** The arrow on a skipped card's foot: the skip taken back. */
 	const undoQuestion = useCallback(
 		(card: TradeoffCardV3) => {
 			markSkipped(card.id, false);
@@ -1460,36 +1460,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		[markSkipped, setAnswer],
 	);
 
-	/** "Next up": the places the deck now holds after this card. */
-	const [upNext, setUpNext] = useState<UpNext | null>(null);
-	const openUpNext = useCallback((card: TradeoffCardV3) => {
-		const i = answerIndex(card, useFeedSession.getState().signals.answers);
-		if (i === null) return;
-		const side =
-			card.look === "duo" ? (i === 1 ? card.right : card.left) : undefined;
-		const option = side === undefined ? card.options?.[i] : undefined;
-		const places = deckRef.current
-			.slice(activeIndexRef.current + 1)
-			.flatMap((c) =>
-				c.kind === "community"
-					? [{ name: c.name, where: c.city }]
-					: c.kind === "area"
-						? [{ name: c.unit.name, where: "City film" }]
-						: [],
-			)
-			.slice(0, 5);
-		const photo = side?.photos?.[0]?.url;
-		setUpNext({
-			title: side?.next ?? option?.next ?? side?.label ?? option?.label ?? "",
-			...(side?.note !== undefined ? { note: side.note } : {}),
-			...(photo !== undefined ? { photo } : {}),
-			places,
-		});
-	}, []);
-
 	/** My picks: every question in the owner's look, with what was said. */
 	const [picksOpen, setPicksOpen] = useState(false);
-	const pickTopics: PickTopic[] = PICK_CARDS.map((card) => ({
+	const pickTopics: PickTopic[] = PICK_CARDS.filter((card) =>
+		isAskedOf(card, signals.answers, isAgent),
+	).map((card) => ({
 		cardId: card.id,
 		topic: card.topic ?? card.prompt,
 		answers:
@@ -2014,14 +1989,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				return;
 			}
-			if (
-				target === QUESTION_UNDO_TAP_TARGET ||
-				target === QUESTION_NEXT_TAP_TARGET
-			) {
+			if (target === QUESTION_UNDO_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
-				if (top?.kind !== "tradeoff") return;
-				if (target === QUESTION_UNDO_TAP_TARGET) undoQuestion(top);
-				else openUpNext(top);
+				if (top?.kind === "tradeoff") undoQuestion(top);
 				return;
 			}
 			const optionIndex = optionTapIndex(target);
@@ -2151,7 +2121,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			chooseAnswer,
 			markSkipped,
 			undoQuestion,
-			openUpNext,
 		],
 	);
 
@@ -2567,7 +2536,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					</View>
 				</BottomSheet>
 			)}
-			<UpNextSheet next={upNext} onClose={() => setUpNext(null)} />
 			<PicksSheet
 				visible={picksOpen}
 				topics={pickTopics}

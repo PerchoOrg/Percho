@@ -15,7 +15,8 @@
  * entrances, builder and HOA sites — plus a CC0 photograph from Wikimedia
  * Commons; never a Google Places photo, which needs its author shown. A door
  * picture is cropped 3:4 on its subject (the card's doors stand tall); the
- * Saturday grid's are whole (its tiles are wide).
+ * Saturday grid's are whole (its tiles are wide); a list question's is a wide
+ * band.
  *
  * Only a door's first picture is drawn on a two-door card; the second is
  * there because a door needs two to be asked (`SIDE_MIN` in
@@ -31,14 +32,21 @@ export const QUESTION_FRAMES = {
 		`${DOORS}/highway-2.jpg`,
 		`${DOORS}/highway-3.jpg`,
 	],
-	matureTrees: [`${DOORS}/established-1.jpg`, `${DOORS}/established-2.jpg`],
-	newStreets: [`${DOORS}/brand-new-1.jpg`, `${DOORS}/brand-new-2.jpg`],
-	house: [`${DOORS}/house-1.jpg`, `${DOORS}/house-2.jpg`],
-	townhome: [`${DOORS}/townhome-1.jpg`, `${DOORS}/townhome-2.jpg`],
+	// Owner, 2026-12-20, on `/demos/question-review-v1`: 「34用备用的版本」 —
+	// questions 3 and 4 show what were their spares.
+	matureTrees: [`${DOORS}/established-2.jpg`, `${DOORS}/established-1.jpg`],
+	newStreets: [`${DOORS}/brand-new-2.jpg`, `${DOORS}/brand-new-1.jpg`],
+	house: [`${DOORS}/house-2.jpg`, `${DOORS}/house-1.jpg`],
+	townhome: [`${DOORS}/townhome-2.jpg`, `${DOORS}/townhome-1.jpg`],
 	gated: [`${DOORS}/gated-1.jpg`, `${DOORS}/gated-2.jpg`],
 	lowerFees: [`${DOORS}/lower-fees-1.jpg`, `${DOORS}/lower-fees-2.jpg`],
 	trailsAndWater: [`${DOORS}/saturday-trails.jpg`],
 	restaurants: [`${DOORS}/saturday-dining.jpg`],
 	club: [`${DOORS}/saturday-club.jpg`],
 	quietStreet: [`${DOORS}/saturday-yard.jpg`],
+	// The photo over a list question's answers (`card.scene`), where an
+	// illustration was until phase1078 (owner: 「最近两个问题也要用照片背景
+	// 保持一致」). Cropped wide: the slot is about 2.2 to 1.
+	drive: [`${DOORS}/drive.jpg`],
+	schools: [`${DOORS}/schools.jpg`],
 } as const;
