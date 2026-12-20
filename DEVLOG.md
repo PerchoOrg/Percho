@@ -28,6 +28,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:00 UTC — phase1078: the first film's sound — found: `muted` written twice in a few ms sets expo-video flipping it forever; it is now written once
+
+**Owner**: 「测完了」 (install `ae34c260`, store 1.2.0 (36) with phase1077.1's trace, 15:55 UTC).
+**The trace** (`mobile_events`, `film_trace`): the first film card (Acworth) came to the front at 33.371 s of the trace, ready and muted. Then, on that one player: `muted` false at 33.382, true at 33.382, false at 33.387; `playing` true at 33.485, false at 33.526 (the tutorial holding it); and from 33.526 **`mutedChange` true / false / true / false… about twice a millisecond without end** — 1,200 rows in 0.6 s, the trace's whole allowance for the launch (16 events) gone by 34.2 s with the flipping still going. No other player, no `playing` or `status` change among them.
+**Cause**: three writes of `muted` within 5 ms on one player — the play-gate's unmute, the focus gate's mute (the card was held: tutorial over it; on any cold start, the screen not yet in focus), and the unmute again. expo-video (57.0.5, iOS) answers each write with the native player's own notification (`VideoPlayerObserver.onPlayerIsMutedChanged` → `VideoPlayer.isMuted = …` → `ref.isMuted = …`), delivered a moment later; an answer that lands after the next opposite write is written back as if it were news, and the two values then chase each other for the player's life. Each flip also calls `VideoManager.setAudioSession`. Sound cut on and off at that rate, with the film's clock and picture untouched, is what the recording measured (phase1074: gaps of 25–130 ms, a quarter of the narration, clock unbroken, picture smooth). Only the first film of a launch is played and held in the same instant; every later card gets one write per turn — which is why it was only ever the first, and why it stayed with that film.
+**Why three rounds**: phase468 (buffer), phase1074 (session), phase1076 (start during loading) were each inferred from reading code; the trace is the first time the players were asked. The flip is invisible in JS unless `mutedChange` is listened for, and nothing did.
+**Change** (`apps/mobile`):
+- `lib/media/mute.ts` (2 tests): `setMuted(player, muted)` — writes only when it differs. The rule in its header: a paused player is silent, so nothing mutes a player to silence it; `muted` says only what the sound switch says.
+- `CardVideo`: created unmuted (no `p.muted = true`); leaving the front and being held only pause; the play-gate, focus gate, sound-follow and error retry go through `setMuted`. With sound on — the default — a feed player's `muted` is now never written at all.
+- `HomePhotoFace` (the homes deck's music had the same pair: muted at creation, unmuted in the first effect): the same.
+- `one-player.ts`: a takeover pauses the player that was playing and no longer mutes it (tests updated). That mute was also never undone for an Explore film taken over by a place's deck — it resumed silent; it no longer does.
+- `TourHero`: its sound-follow effect through `setMuted`.
+**Left in**: phase1076's `ready` (harmless; how later cards start) and phase1077's trace, for one more run — it will show the first film with no flips. Both to be looked at again once he has heard it.
+**Checks**: mobile tsc 0, vitest 1444, biome clean on the touched files.
+**Risk**: nothing now mutes a paused player; a player that somehow played while not in front would be heard. Every play goes through a gate that pauses the others (`takeOver`), as before.
+**Next steps**: OTA on his word; he listens to the first film; read the trace (expect no `muted` rows on it); then remove the trace (and decide on `ready`).
+
 ## 2026-12-20 15:55 UTC — phase1079: a phone that reinstalls stays one person — the server half on main; the app half waits on the next store build
 
 **Owner**: on the Dashboard's "4 active today": 「我用新的iPhone duo下载了几次做测试 是不是这个原因」 — yes: four installs back to back on 12-20 (02:17–03:47 ET), each starting 49–85 s after the last one's final event, same build (1.2.0, runtime `18e8bc6a…`, OTA), none signed in, each through the welcome steps again; the first was installed 12-19 23:30 ET. The Dashboard leaves out only installs that once signed in as an admin, and `installId()` lives in AsyncStorage, which goes with the app. Then 「我需要重装后还能认出是同一台手机」 → plan (keychain id, a store build) → 「做 把代码合进 main，等下次有别的原因出新版本时一起带上」.
