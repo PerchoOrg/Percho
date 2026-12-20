@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:20 UTC — phase1080.1: OTA — the main feed deals no homes; the players' trace out; narrow, 36 + 34 + 33
+
+**Owner**: asked what on main had not gone out, was told phase1072 and phase1080, then 「ota」. Two patches from main's merges (`git diff --binary <merge>^1 <merge> -- apps/mobile packages/shared`): phase1072 (`0557507c6`, the tab hands the composer no homes + its test) and phase1080 (`442d9405f`, merged as phase1079/trace-out: `useFilmTrace` out of `CardVideo`, `FilmTraceEvent` out of `events.ts`, the three `film-trace` files deleted). Clean `git apply` on every tree, seen applied (no `homes: testHomesRef.current` left in `feed.tsx`, the three files gone, the new test present). Done in ws5 with its own node_modules (main's lockfile).
+- 36 → `5032d0c9…` on `ota/83c5be97`, fingerprint `18e8bc6a…`, vitest 1440/1440
+- 34 → `6793cd9d…` on `ota/c9c3c39e`, fingerprint `5e73a027…`, vitest 1440/1440
+- 33 → `b237f86d…` on `ota/02e5ab36`, fingerprint `8aeb975e…`, vitest 1435/1435
+tsc clean on all three; `update:list` re-read before each publish (nothing foreign between); all tagged. **Next bases: 36 `ota/5032d0c9-eff3-4567-82c2-0ff03964ac56`, 34 `ota/6793cd9d-c6ca-415c-be3a-6338c6c44f34`, 33 `ota/b237f86d-bede-4cb0-bed6-c55cc6f8d794`.** The 36 tree now equals main for `apps/mobile` + `packages/shared`; 34 differs only by app.json's `buildNumber`. Not in it, and cannot be: phase1079's device id (`phase1079/device-id-app`, a native module — next store build).
+
 ## 2026-12-20 16:50 UTC — phase1069.8–.9: ten older films supplemented with the photos the re-judge returned; a kept rejected shot no longer turns `approved`
 
 **Owner** (the ten grown films passed by him 05:42–08:09 and on show; then): 「我们的目的是对以前的片子增补哪些 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的 而不是删掉新拒绝的照片 但是如果照片确实有问题 让我review 我来决定 你再做10个我来review」.
