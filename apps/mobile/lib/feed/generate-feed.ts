@@ -42,12 +42,14 @@ import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import {
 	asks,
+	asksTradeoff,
 	conditionsOf,
 	dealsHomes,
 	missPenalty,
 	openingPath,
 	standingOf,
 	strengthOf,
+	whyOf,
 } from "./opening";
 import {
 	areaFeatures,
@@ -982,7 +984,7 @@ function dealOpener(
  */
 function pickOpener(ctx: FillContext): TradeoffCardV3 | null {
 	const answers = ctx.signals.answers ?? [];
-	for (const question of openingPath(answers, ctx.settled)) {
+	for (const question of openingPath(answers, ctx.settled, ctx.agent)) {
 		if (ctx.seen.has(question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((ctx.signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
@@ -1007,6 +1009,10 @@ function asksNow(ctx: FillContext): boolean {
 
 /** The question for a question position (`isQuestionPosition`), or none. */
 function questionAt(ctx: FillContext): TradeoffCardV3 | null {
+	// An agent is asked their own question (`openingPath`) and nothing after.
+	if (ctx.agent || whyOf(ctx.signals.answers) === "agent") {
+		return pickOpener(ctx);
+	}
 	if (!asksNow(ctx)) return null;
 	// The opening questions in their order, then the trade-offs — from the
 	// first card, so someone who said why on an earlier visit starts on the
@@ -1094,6 +1100,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		if (ctx.settled.has(question.id)) continue;
 		// The opening questions are asked in their own order (`pickOpener`).
 		if (question.first !== undefined || question.retired) continue;
+		if (!asksTradeoff(answers, ctx.agent, question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
 		if (question.asks !== undefined && asked.has(question.asks)) continue;

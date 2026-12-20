@@ -621,6 +621,7 @@ describe("place questions (phase427)", () => {
 				.map((t) => t.id)
 				.sort(),
 		).toEqual([
+			"q-agent-area",
 			"q-area",
 			"q-budget",
 			"q-live",

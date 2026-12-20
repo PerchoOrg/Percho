@@ -14,12 +14,13 @@
  *   · the answers, in one of three looks (`card.look`) — four pictures in a
  *     square, a picture over a list of answers with glyphs, or two pictures
  *     side by side (a door question's two sides);
- *   · a foot: "Skip for now", and once an answer is given, what it did —
- *     "Next up · Lakes and trails", which opens what comes next, and an arrow
- *     that takes it back.
+ *   · a foot: "Skip for now" until an answer is given, then nothing — the
+ *     feed turns the page by itself a moment later (phase989,
+ *     `QUESTION_ADVANCE_MS`), so a line on what comes next only flashed past
+ *     (owner, 2026-12-20: 「每次选择答案后不要在底部显示那个next up啥的 因为会
+ *     自动切换下一个」, phase1075). "Skip for now" turns the page at once; back
+ *     on a skipped card the foot says so, with an arrow that takes it back.
  *
- * An answer shows on the foot for a moment, then the feed turns the page by
- * itself (phase989, `QUESTION_ADVANCE_MS`); "Skip for now" turns it at once.
  * Back on an answered card, a tap on the answer chosen takes it back and a tap
  * on another changes it.
  *
@@ -39,10 +40,10 @@ import type {
 	QuestionGlyphName,
 	TradeoffCardV3,
 } from "../../lib/feed/card-types";
+import { QUESTION_FRAMES } from "../../lib/feed/question-frames";
 import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
-	QUESTION_NEXT_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	type TapSlot,
@@ -51,9 +52,10 @@ import {
 import { fonts, questionCard as q, radii } from "../../theme/tokens";
 import { QuestionGlyph } from "./QuestionGlyph";
 
+/** The photo over a list question's answers — fixed files, as the doors' are. */
 const SCENES = {
-	commute: require("../../assets/questions/commute.png"),
-	school: require("../../assets/questions/school.png"),
+	commute: QUESTION_FRAMES.drive[0],
+	school: QUESTION_FRAMES.schools[0],
 } as const;
 
 /** How long a choice takes to show. */
@@ -77,10 +79,6 @@ interface Answer {
 	detail?: string | undefined;
 	photo?: string | undefined;
 	glyph?: QuestionGlyphName | undefined;
-	/** What comes next once it is chosen; absent → the label. */
-	next?: string | undefined;
-	/** Narrows nothing: the foot says "Got it" and opens nothing. */
-	open: boolean;
 	target: string;
 }
 
@@ -92,8 +90,6 @@ function answersOf(card: TradeoffCardV3): Answer[] {
 				label: s.label,
 				support: s.support,
 				photo: s.photos?.[0]?.url,
-				next: s.next,
-				open: s.open === true,
 				target: side === "left" ? DOOR_LEFT_TAP_TARGET : DOOR_RIGHT_TAP_TARGET,
 			};
 		});
@@ -104,49 +100,8 @@ function answersOf(card: TradeoffCardV3): Answer[] {
 		detail: o.detail,
 		photo: o.frame,
 		glyph: o.glyph,
-		next: o.next,
-		open: o.open === true,
 		target: optionTapTarget(i),
 	}));
-}
-
-/** What the foot says once the card is answered or skipped, or null. */
-export function replyOf(
-	card: TradeoffCardV3,
-	chosen: number | null,
-	skipped: boolean,
-): {
-	lead: string;
-	text: string;
-	opens: boolean;
-	glyph: "play" | "check" | "skip";
-} | null {
-	if (chosen !== null) {
-		const a = answersOf(card)[chosen];
-		if (a === undefined) return null;
-		return a.open
-			? {
-					lead: "Got it",
-					text: a.next ?? a.label,
-					opens: false,
-					glyph: "check",
-				}
-			: {
-					lead: "Next up",
-					text: a.next ?? a.label,
-					opens: true,
-					glyph: "play",
-				};
-	}
-	if (skipped) {
-		return {
-			lead: "Skipped",
-			text: "Feed unchanged",
-			opens: false,
-			glyph: "skip",
-		};
-	}
-	return null;
 }
 
 interface QuestionFaceProps {
@@ -178,7 +133,6 @@ export function QuestionFace({
 					},
 				}
 			: {};
-	const reply = replyOf(card, chosen, skipped);
 	const look = card.look ?? "list";
 	const bare = look === "list" && card.scene === undefined;
 
@@ -223,7 +177,7 @@ export function QuestionFace({
 						{card.scene !== undefined && (
 							<View style={styles.scene}>
 								<Image
-									source={SCENES[card.scene]}
+									source={{ uri: SCENES[card.scene] }}
 									style={StyleSheet.absoluteFill}
 									resizeMode="cover"
 								/>
@@ -234,7 +188,7 @@ export function QuestionFace({
 				)}
 			</View>
 			<View style={styles.foot}>
-				{reply === null ? (
+				{chosen !== null ? null : !skipped ? (
 					<View
 						style={styles.skip}
 						accessible
@@ -246,21 +200,11 @@ export function QuestionFace({
 					</View>
 				) : (
 					<View style={styles.reply}>
-						<View
-							style={styles.next}
-							accessible
-							{...(reply.opens
-								? {
-										accessibilityRole: "button" as const,
-										accessibilityLabel: `See what's next: ${reply.text}`,
-										...arm(QUESTION_NEXT_TAP_TARGET),
-									}
-								: {})}
-						>
-							<QuestionGlyph name={reply.glyph} size={17} color={q.green} />
+						<View style={styles.next} accessible>
+							<QuestionGlyph name="skip" size={17} color={q.green} />
 							<Text style={styles.nextText} numberOfLines={2}>
-								<Text style={styles.nextLead}>{reply.lead}</Text>
-								{` · ${reply.text}`}
+								<Text style={styles.nextLead}>Skipped</Text>
+								{" · Feed unchanged"}
 							</Text>
 						</View>
 						<View
