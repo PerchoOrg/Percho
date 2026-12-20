@@ -28,6 +28,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 09:40 UTC — phase1076: the first card's sound — the session hold did not fix it and is taken out; the first card now starts as every later card does
+
+**Owner**, on the store app with phase1074.1's OTA (install `44e01d3f`, update `01a2928d…` = group `141b9c7d`, confirmed in `mobile_events`): 「声音还是有问题」, then 「只有第一个卡 第二个不卡 滑回第一个还是接着卡」 and 「explore里也不卡 就feed卡」.
+**What that rules out**: phase1074's reading (the audio session first activated under the first film) — wrong: the hold clip was in place and the first card still dropped sound, and a session cause would not come back on returning to the card. The film itself: the same film is fine on its Explore page, and the audio renditions of a film that dropped (Acworth, Glen Abbey) and one that did not (St Marlo) are alike — AAC-LC 48 kHz stereo, 4 s segments, no timestamp jump in any packet.
+**What is left**: how the feed's first card starts its player. It alone is told to rewind (`currentTime = 0`), unmute and play while its film is still loading; every later card loads paused and muted behind another and is started when it comes to the front, and `TourHero` plays during loading but never seeks. expo-video (57.0.5, `DangerousPropertiesStore`) keeps a `currentTime` set during loading and runs it as a zero-tolerance seek the moment the item is attached, play already asked for. The fault stays with that player for its life (it is the same player on coming back). **Inference from the differences, not observed** — nothing here can hear a phone.
+**Change** (`apps/mobile/components/CardVideo.tsx`): `ready` — a latch per player, set on `readyToPlay` (or after 4 s, so a film that never reports is still started). The play-gate starts a top card at once only if its film is loaded; otherwise the focus gate starts it when `ready` comes — no seek (a loading film is at 0), unmute and play only then. The sound-follow effect waits for `ready` too. So the first card takes the path of the second.
+**Removed**: phase1074's session hold (`lib/media/session-hold*.ts`, `assets/media/session-hold.mp4`, its use in `CardVideo` and `TourHero`) — disproven, and a second player at launch for nothing.
+**Cost**: the first film's sound and motion begin when it is loaded rather than whenever AVPlayer would have begun on its own — the same moment or a little later; its poster shows until then, as before.
+**Checks**: mobile tsc 0, vitest 1437/1437, biome clean on the file.
+**Next steps**: owner on the phone (needs an OTA — his word). If the first card still drops sound: build a dev client he can run against Metro with the `[film]` log, or try the first card with a fresh player on return, to learn whether the fault is the player's or the card's place in the deck.
+
 ## 2026-12-20 08:45 UTC — phase1072.2: demo — the feed on the Duo's 375×667 box, now and as proposed
 
 **Owner**: 「先给demo」.
