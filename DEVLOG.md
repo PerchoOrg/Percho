@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 20:36 UTC — phase1069.13–.14: the owner's review of the 217 films' photos applied; all 217 passed and rendering
+
+**Owner**: 「编排我没有太大顾虑 主要是照片 现在你把这217部新加的或者删掉的照片放到一起我来集中review 然后你再对每个社区决定下一步」. Page `/demos/supplement-photos-v1` (.13, live-checked): the 927 distinct photos added (1,892 placements; once each, its films listed; by what they show — inside 483, outdoors 177, people in the scene 111, food 93, shopfronts 34, from the air 20) and the 67 taken out as not usable. His line: 7 not usable, 30 usable again. And the plan I gave him, unopposed: a community untouched by his line passed as his; a touched one mended and passed.
+**Data** (as his, `reviewed_by` his agent): the 7 → `rejected`, reason "board: Not usable — the owner's photo review of the supplemented films, 2026-12-20" (the `board: ` prefix binds city films too); the 30 → `pending`, reason cleared (no community-only rejections on them). Before-state: /tmp/percho-scratch/apply-line-before.json.
+**`--restore <photo-id,…>`** (.14, `run-community-tour.ts`, `plan.ts` `opts.restore`): a shot put back as the community's newest cut holding it had it, after its place's last shot (`growShots` with every photo allowed), every other shot kept, untouched sections' lines kept.
+**63 communities** held one of the 37: `plan --replace <not usable> --restore <usable again>` on each board's run, new boards. Checked: the 7 out of every plan (17 placements), the 30 back (68), no other shot lost, 387 of 463 sections' lines kept. Two (West Oaks, Courtyards at Traditions) still played Vickery Creek Middle's photo from their earlier cut (not an added one) — replaced too. Scanning every board and every cut on show for the 7: Stonehaven Pointe (Vickery Creek's "high school dance", which I had flagged on 12-20 01:30) and Boulevard Heights hold one in boards already rendering — a background job mends and passes them once they are on show.
+**Passed as the owner** (`passBoard`, his agent and user): the 154 untouched at 20:2x, the 63 at 20:3x. 20:36: 215 rendering, 2 on show. Voice quota: none hit today so far; failures, if any, are retried after the 08:00 UTC reset.
+
 ## 2026-12-20 20:33 UTC — phase1082.1: demo — option ① at 17, 16 and 15 pt
 
 **Objective**: owner on v10: 「方案1 字体再小一点 一行装更多 给我demo看看」.
