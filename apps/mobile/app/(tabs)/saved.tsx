@@ -39,14 +39,17 @@ import {
  *
  * ── Views, as of phase386 ───────────────────────────────────────────────────
  * Owner: "saved 重新设计一下 支持多种视图". The shelves above were one of three
- * ways to lay the same shortlist out, switched under the title and remembered
- * (`state/saved-view.ts`): Towns (the shelves), Grid (photographs) and List
+ * ways to lay the same shortlist out, switched under the title and
+ * remembered: Towns (the shelves), Grid (photographs) and List
  * (rows). Towns became the Filter's "Where" in phase961 (owner: 「city可以放
  * 到filter里」): pick a city and Grid or List shows only what is saved there.
  * Grid and List are flat — a saved area is a tile of its own — and write a
  * save in the same words (phase961, 「saved list 和grid保持文字一致格式」). A fourth, Map, was taken out in phase502:
  * its map-over-a-rail-of-cards is the Search map's own preview now
- * (`components/search/MapRail.tsx`, phase503).
+ * (`components/search/MapRail.tsx`, phase503). List was taken out in
+ * phase1083 (owner, 2026-12-20: 「好」 — it said the grid's words again beside
+ * a smaller photograph): the shortlist is the grid, and the row under the
+ * title holds the Filter alone.
  *
  * Rows come from `state/saved-rows.ts` (phase465): what each save resolved to
  * is kept on the device and fetched as soon as the saved list is known, so the
@@ -67,7 +70,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
-import { SavedGrid, SavedList } from "../../components/saved/SavedViews";
+import { SavedGrid } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
@@ -103,11 +106,6 @@ import {
 	refreshSavedRows,
 	useSavedRowsStore,
 } from "../../state/saved-rows";
-import {
-	SAVED_VIEWS,
-	SAVED_VIEW_LABEL,
-	useSavedViewStore,
-} from "../../state/saved-view";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -200,8 +198,6 @@ export default function SavedTab() {
 	 * 「city可以放到filter里」 — it was a view of its own, a shelf per city).
 	 */
 	const [town, setTown] = useState<string | null>(null);
-	const view = useSavedViewStore((s) => s.view);
-	const setView = useSavedViewStore((s) => s.setView);
 	const [popOpen, setPopOpen] = useState(false);
 	/** Where the view row ends on screen — the filter's popover opens under it. */
 	const [popTop, setPopTop] = useState(0);
@@ -566,30 +562,14 @@ export default function SavedTab() {
 				</View>
 			</View>
 
-			{/* How the shortlist is laid out, and what it shows. Words, not
-			    glyphs: four small icons would have to be learned, and a word is
-			    its own label. */}
+			{/* What the shortlist shows. A word, not a glyph: a word is its own
+			    label. */}
 			<View
 				style={styles.viewRow}
 				onLayout={(e) =>
 					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
 				}
 			>
-				<View style={styles.views} accessibilityRole="tablist">
-					{SAVED_VIEWS.map((v) => (
-						<Pressable
-							key={v}
-							style={[styles.viewBtn, view === v && styles.viewBtnOn]}
-							onPress={() => setView(v)}
-							accessibilityRole="tab"
-							accessibilityState={{ selected: view === v }}
-						>
-							<Text style={[styles.viewTxt, view === v && styles.viewTxtOn]}>
-								{SAVED_VIEW_LABEL[v]}
-							</Text>
-						</Pressable>
-					))}
-				</View>
 				<Pressable
 					style={[
 						styles.iconBtn,
@@ -616,8 +596,7 @@ export default function SavedTab() {
 					paddingBottom: insets.bottom + (selecting ? 108 : 24),
 				}}
 			>
-				{view === "grid" && <SavedGrid {...flat} />}
-				{view === "list" && tiles.length > 0 && <SavedList {...flat} />}
+				<SavedGrid {...flat} />
 
 				{/* Only once nothing is still in flight — on a cold open every row
 				    is loading and every shelf is empty, and saying "nothing saved"
@@ -839,28 +818,10 @@ const styles = StyleSheet.create({
 	list: { flex: 1 },
 	viewRow: {
 		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
+		justifyContent: "flex-end",
 		marginHorizontal: 20,
 		marginBottom: 14,
 	},
-	views: {
-		flex: 1,
-		flexDirection: "row",
-		padding: 3,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
-	viewBtn: {
-		flex: 1,
-		minHeight: 32,
-		alignItems: "center",
-		justifyContent: "center",
-		borderRadius: 9,
-	},
-	viewBtnOn: { backgroundColor: colors.surface },
-	viewTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	viewTxtOn: { color: colors.ink },
 
 	loose: { paddingHorizontal: 20, gap: 8, marginTop: 4 },
 	looseRow: {
