@@ -1,55 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { panelTop, scrimPath, tutorialSteps, union } from "./tutorial";
+import { TUTORIAL_STEPS, panelTop, scrimPath, union } from "./tutorial";
 
-describe("tutorialSteps", () => {
-	const buyer = { shared: true, agent: false };
-
-	/** Owner, 2026-12-12: 「一次一个」 (phase989). */
-	it("is one thing a step: the card, each control, then each tab", () => {
-		expect(
-			tutorialSteps({ ...buyer, deckLabel: "Homes" }).map(
-				(s) => s.tab ?? s.target,
-			),
-		).toEqual([
+describe("TUTORIAL_STEPS", () => {
+	/**
+	 * Owner, 2026-12-12: 「一次一个」 (phase989); 2026-12-20: the short one
+	 * (phase1083) — no share, no deck, no tabs.
+	 */
+	it("is four steps, one thing each: the swipe, the heart, the thumbs-down, Explore", () => {
+		expect(TUTORIAL_STEPS.map((s) => s.target)).toEqual([
 			"card",
 			"heart",
 			"down",
-			"share",
-			"deck",
 			"explore",
-			"search",
-			"saved",
-			"you",
 		]);
-	});
-
-	it("leaves out what the card does not have, and adds Agent for an agent", () => {
-		const keys = tutorialSteps({ shared: false, agent: true }).map(
-			(s) => s.tab ?? s.target,
-		);
-		expect(keys).not.toContain("share");
-		expect(keys).not.toContain("deck");
-		expect(keys.slice(-3)).toEqual(["saved", "agent", "you"]);
-	});
-
-	it("says what the button over Explore holds", () => {
-		const deck = (label: string) =>
-			tutorialSteps({ ...buyer, deckLabel: label }).find(
-				(s) => s.target === "deck",
-			);
-		expect(deck("Homes")?.title).toBe("Homes for sale");
-		expect(deck("Communities")?.body).toBe(
-			"The neighborhoods inside this city.",
-		);
-	});
-
-	it("names each step once, so its dot has its own key", () => {
-		const keys = tutorialSteps({
-			shared: true,
-			agent: true,
-			deckLabel: "Homes",
-		}).map((s) => s.tab ?? s.target);
-		expect(new Set(keys).size).toBe(keys.length);
 	});
 });
 
@@ -110,8 +73,7 @@ describe("panelTop", () => {
 		expect(top + 170).toBeLessThan(700);
 	});
 
-	it("sits in the middle with no window, and on the foot when told", () => {
+	it("sits in the middle with no window", () => {
 		expect(panelTop({ ...page, holes: [] })).toBe(60 + (700 - 170) / 2);
-		expect(panelTop({ ...page, holes: [], atFoot: true })).toBe(760 - 170);
 	});
 });

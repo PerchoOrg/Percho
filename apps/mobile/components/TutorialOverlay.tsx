@@ -4,8 +4,8 @@
  * them, Skip, the steps as dots, and Next.
  *
  * Used by the feed's tutorial (`components/feed/FeedTutorial.tsx`) and the
- * Search tab's (`components/search/SearchTutorial.tsx`). Each knows where its
- * controls are; this file only draws.
+ * Agent tab's (`components/agent/AgentTutorial.tsx`); the Search tab's went in
+ * phase1083. Each knows where its controls are; this file only draws.
  *
  * The page is one SVG path with a hole per window (`scrimPath`, phase785):
  * a step may light two controls far apart (Search's box and Map button). The
@@ -70,7 +70,6 @@ export function TutorialOverlay({
 	title,
 	body,
 	arrows,
-	captionAtFoot,
 	dots,
 	index,
 	lastLabel,
@@ -84,8 +83,6 @@ export function TutorialOverlay({
 	body: string;
 	/** ← → over the words: the feed's swipe step. */
 	arrows?: boolean;
-	/** The words at the foot of the page, over a tab in the bar. */
-	captionAtFoot?: boolean;
 	/** One key per step, for the dots. */
 	dots: readonly string[];
 	index: number;
@@ -115,7 +112,6 @@ export function TutorialOverlay({
 					panelHeight,
 					topLimit: Math.max(CAPTION_GAP, insets.top - pageTop + 8),
 					bottomLimit: page.height - CAPTION_GAP,
-					atFoot: captionAtFoot ?? false,
 					gap: CAPTION_GAP,
 				})
 			: null;

@@ -1,11 +1,12 @@
 /**
- * You tab (spec-v3 05 §5.3) — persona, recent, areas, preferences, account.
+ * You tab (spec-v3 05 §5.3) — recent, preferences, settings, account.
  *
  * ── phase276 layout (owner, 2026-09-11: "a lot of sections there and people
  *    will get confused") — eight sections became six ─────────────────────────
- *   · Persona card — always named (`lib/feed/persona.ts`), name only (owner,
- *     2026-09-12: "remove details from persona section, just high level").
- *     No "Stage X of 5": the funnel collapsed on 2026-08-15.
+ *   · The persona card ("YOUR PERCHO TYPE", a name from a lexicon) is gone
+ *     (phase1083; owner, 2026-12-20, 「全部按照推荐的做」 on
+ *     `/demos/app-subtraction-v1`): it could not be tapped, nothing else used
+ *     the name, and its line said hearts would change it, which they did not.
  *   · Recent — the films shown and the verdicts, as a horizontal strip
  *     (every film shown since phase822; owner, 2026-12-08: 「刷过的片子没进
  *     Recent」). Each picture carries the
@@ -32,12 +33,16 @@
  *     place's page is laid out by — Safety, Schools, Convenience, Potential,
  *     Cost (`@percho/shared/priorities`) — each on four steps. Until then it
  *     was four of its own (schools, cost, getting around, the community
- *     itself), which matched no page. The dots fill from the first up to the
- *     chosen step and the step is written under the name (phase730).
+ *     itself), which matched no page. Since phase1083 it is ONE row here —
+ *     the ones set high, by name (`lib/you/priority-summary.ts`) — and the
+ *     five rows with their dots are in the sheet it opens
+ *     (`components/you/PrioritiesSheet.tsx`); they were five rows and twenty
+ *     dots open on the page.
  *     "From the places you liked" is what their hearts have in common, as
  *     plain facts read off those places' own cards (`lib/you/liked-facts.ts`).
- *     Its last row lists those places with a heart on each, which is how the
- *     facts are changed (phase730, `components/you/LikedPlacesSheet.tsx`).
+ *     The facts are changed by taking a heart off a place on the Saved tab
+ *     (phase1083); phase730's "N places you liked" row and its list did that
+ *     here until then.
  *     It replaced "From your swipes" — ten lifestyle words as share bars, fed
  *     only by trade-off answers, which the build without homes never asks.
  *     Kept as separate groups on purpose: one is a statement and one an
@@ -45,8 +50,10 @@
  *     stated answer. "Reset preferences" is the card's last row — it lives
  *     with what it clears (owner, 2026-09-11).
  *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
- *     太多」): Sound autoplay, the one switch, and "Send feedback" (`/feedback`).
- *     SETTINGS and ACCOUNT were headings over a row or three each.
+ *     太多」): Sound autoplay, Subtitles and "Send feedback" (`/feedback`).
+ *     SETTINGS and ACCOUNT were headings over a row or three each. Subtitles
+ *     was on the Account page until phase1083 — a page a signed-out person
+ *     cannot open, so they could not turn the words off.
  *   · The account is the picture at the right of the title (phase674; owner
  *     2026-12-04: 「我的意思是都放到右上角」) — an agent's photo, else an
  *     initial; "Sign in" when signed out. It opens `/account`: the agent's
@@ -58,9 +65,9 @@
  *   · An agent's tools — MY SPOTLIGHTS (phase426) and COMMUNITY PICKS
  *     (phase888) — were first on this page; since phase890 they are the
  *     Agent tab's (`app/(tabs)/agent.tsx`; owner: 「you页面太长了」, 「a」).
- *     An agent's You tab has no persona card; Recent stays (owner: 「Recent
- *     需要在you tab里」), and so do the preferences, open — phase890 folded
- *     them to one row, phase935 undid it (owner: 「preference 不要隐藏」).
+ *     Recent stays on an agent's You tab (owner: 「Recent 需要在you tab里」),
+ *     and so do the preferences, open — phase890 folded them to one row,
+ *     phase935 undid it (owner: 「preference 不要隐藏」).
  *     Any other
  *     signed-in account gets one row on the Account page, "I'm an agent"
  *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
@@ -72,7 +79,6 @@
  *     phase670 (Send feedback replaces it); account deletion is on `/account`.
  */
 import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
-import { PRIORITIES, WEIGHT_LABELS } from "@percho/shared/priorities";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -90,21 +96,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
-import { LikedPlacesSheet } from "../../components/you/LikedPlacesSheet";
+import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
-import { personaName, rankedDims } from "../../lib/feed/persona";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredRows } from "../../lib/you/answered";
 import { accountInitial, nameInitials } from "../../lib/you/initial";
-import {
-	type LikedPlace,
-	likedFacts,
-	likedPlaces,
-} from "../../lib/you/liked-facts";
+import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
+import { prioritySummary } from "../../lib/you/priority-summary";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
@@ -112,6 +114,7 @@ import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -225,10 +228,12 @@ export default function YouTab() {
 	);
 
 	const weights = usePriorityStore((s) => s.weights);
-	const setWeight = usePriorityStore((s) => s.setWeight);
+	const [prioritiesOpen, setPrioritiesOpen] = useState(false);
 
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const toggleSound = useSoundStore((s) => s.toggle);
+	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const setSubtitlesOn = useSubtitlesStore((s) => s.setSubtitlesOn);
 
 	const session = useAuthStore((s) => s.session);
 	const agentFor = useAgentStore((s) => s.userId);
@@ -256,7 +261,6 @@ export default function YouTab() {
 	const likes =
 		signals.likedListingIds.length + signals.likedCommunityIds.length;
 	const tradeoffs = signals.tradeoffCount ?? 0;
-	const name = personaName(signals.dims);
 
 	/**
 	 * What the hearted places have in common. The hearts are Saved's; the
@@ -271,20 +275,12 @@ export default function YouTab() {
 				kind: "community" as const,
 				city: c.city,
 				...(c.glance ? { glance: c.glance } : {}),
-				title: c.name,
-				subtitle: `${c.city}, ${c.state}`,
-				...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
-				...(c.geoUnitId ? { geoUnitId: c.geoUnitId } : {}),
 			})),
 			...pool.geoUnits.map((u) => ({
 				id: `area-${u.id}`,
 				kind: "area" as const,
 				city: u.name,
 				...(u.glance ? { glance: u.glance } : {}),
-				title: u.name,
-				subtitle: u.state,
-				...(u.heroUrl ? { thumbUrl: u.heroUrl } : {}),
-				geoUnitId: u.id,
 			})),
 		],
 		[pool.communities, pool.geoUnits],
@@ -297,12 +293,6 @@ export default function YouTab() {
 			),
 		[savedItems, places],
 	);
-	/**
-	 * What the liked-places sheet lists. Taken when it opens and kept until it
-	 * closes, so a heart taken off by mistake stays on screen to put back.
-	 */
-	const [likedList, setLikedList] = useState<LikedPlace[] | null>(null);
-
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
 	 * a row that opens to be turned or taken back (phase741).
@@ -381,21 +371,6 @@ export default function YouTab() {
 			{/* What an agent sent them, first (phase912). */}
 			<AgentPicks userId={session?.user.id ?? null} />
 
-			{/* Persona card — a buyer's; not on an agent's You tab (owner
-			    2026-11-29: 「my spotlights 里不要有percho type」). */}
-			{session && agentOwn && agent ? null : (
-				<View style={styles.personaCard}>
-					<Text style={styles.eyebrow}>YOUR PERCHO TYPE</Text>
-					<Text style={styles.personaName}>{name}</Text>
-					{rankedDims(signals.dims).length === 0 && (
-						<Text style={styles.line}>
-							{/* A swipe says nothing since phase414; a heart does. */}
-							Like a few places and Percho starts learning.
-						</Text>
-					)}
-				</View>
-			)}
-
 			{/*
 			 * RECENT — what the buyer just watched or did, and where to choose again.
 			 * Rows are SNAPSHOTS taken at swipe time (`lib/feed/recent.ts`), so
@@ -431,46 +406,21 @@ export default function YouTab() {
 			    phase890 had folded it to one row on an agent's tab). */}
 			<Text style={styles.sectionHead}>Your preferences</Text>
 			<View style={styles.card}>
-				<Text style={styles.groupHead}>What matters to you</Text>
-				{PRIORITIES.map((p) => {
-					const weight = weights[p.key];
-					return (
-						<View key={p.key} style={styles.prioRow}>
-							<View style={styles.prioText}>
-								<Text style={styles.prioLabel}>{p.label}</Text>
-								<Text
-									style={[styles.prioWord, weight > 0 && styles.prioWordOn]}
-								>
-									{WEIGHT_LABELS[weight]}
-								</Text>
-							</View>
-							<View style={styles.prioSteps}>
-								{WEIGHT_LABELS.map((weightLabel, w) => (
-									<Pressable
-										// The step's own meaning is its identity — these four
-										// are fixed values, not a list that can reorder.
-										key={weightLabel}
-										onPress={() => setWeight(p.key, w)}
-										style={styles.prioHit}
-										accessibilityRole="button"
-										accessibilityState={{ selected: weight === w }}
-										accessibilityLabel={`${p.label}: ${weightLabel}`}
-									>
-										<View
-											style={[
-												styles.prioStep,
-												w <= weight &&
-													(weight === 0
-														? styles.prioStepNone
-														: styles.prioStepOn),
-											]}
-										/>
-									</Pressable>
-								))}
-							</View>
-						</View>
-					);
-				})}
+				{/* What the buyer said, as one row: the ones set high, by name. The
+				    five rows and their dots are in the sheet (phase1083). */}
+				<Pressable
+					style={[styles.row, styles.rowFirst]}
+					onPress={() => setPrioritiesOpen(true)}
+					accessibilityRole="button"
+				>
+					<Text style={styles.rowLabel}>What matters to you</Text>
+					<View style={styles.rowEnd}>
+						<Text style={styles.rowValue} numberOfLines={1}>
+							{prioritySummary(weights)}
+						</Text>
+						<Text style={styles.chevron}>›</Text>
+					</View>
+				</Pressable>
 
 				{/* What Percho can SEE, beside what the buyer said: the four figures
 				    their hearted places share. Facts off those places' own cards —
@@ -483,33 +433,14 @@ export default function YouTab() {
 						Like a few places and what they have in common shows up here.
 					</Text>
 				) : (
-					<>
-						{liked.rows.map((row) => (
-							<View key={row.label} style={styles.factRow}>
-								<Text style={styles.factLabel}>{row.label}</Text>
-								<Text style={styles.factValue} numberOfLines={1}>
-									{row.value}
-								</Text>
-							</View>
-						))}
-						<Pressable
-							style={styles.factMore}
-							onPress={() =>
-								setLikedList(
-									likedPlaces(
-										savedItems.map((x) => x.id),
-										places,
-									),
-								)
-							}
-							accessibilityRole="button"
-						>
-							<Text style={styles.factMoreTxt}>
-								{liked.count} {liked.count === 1 ? "place" : "places"} you liked
+					liked.rows.map((row) => (
+						<View key={row.label} style={styles.factRow}>
+							<Text style={styles.factLabel}>{row.label}</Text>
+							<Text style={styles.factValue} numberOfLines={1}>
+								{row.value}
 							</Text>
-							<Text style={styles.chevron}>›</Text>
-						</Pressable>
-					</>
+						</View>
+					))
 				)}
 				{said.length > 0 && (
 					<>
@@ -544,7 +475,7 @@ export default function YouTab() {
 			</View>
 
 			{/* One card, no heading (phase670; owner: 「you里的section太多」):
-			    the one switch, and the way to write to us (`/feedback`). */}
+			    the two switches, and the way to write to us (`/feedback`). */}
 			<View style={[styles.card, styles.lastCard]}>
 				<View style={[styles.row, styles.rowFirst]}>
 					<Text style={styles.rowLabel}>Sound autoplay</Text>
@@ -552,6 +483,20 @@ export default function YouTab() {
 						value={soundOn}
 						onValueChange={toggleSound}
 						trackColor={{ true: colors.pos }}
+					/>
+				</View>
+				{/* Films' subtitles (phase990): on unless turned off here. On the
+				    Account page until phase1083, out of a signed-out person's reach. */}
+				<View style={styles.row}>
+					<View style={styles.rowGrow}>
+						<Text style={styles.rowLabel}>Subtitles</Text>
+						<Text style={styles.rowSub}>{"The narrator's words on tours"}</Text>
+					</View>
+					<Switch
+						value={subtitlesOn}
+						onValueChange={setSubtitlesOn}
+						trackColor={{ true: colors.pos }}
+						accessibilityLabel="Subtitles"
 					/>
 				</View>
 				<Pressable
@@ -595,7 +540,10 @@ export default function YouTab() {
 				)}
 			</View>
 
-			<LikedPlacesSheet places={likedList} onClose={() => setLikedList(null)} />
+			<PrioritiesSheet
+				visible={prioritiesOpen}
+				onClose={() => setPrioritiesOpen(false)}
+			/>
 			<AnswerSheet
 				answer={said.find((row) => row.cardId === editing) ?? null}
 				onTurn={(cardId) => {
@@ -666,16 +614,6 @@ const styles = StyleSheet.create({
 	down: { opacity: 0.7 },
 	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
-	personaCard: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.tile,
-		padding: 18,
-		gap: 6,
-		marginBottom: 8,
-	},
-	eyebrow: { ...textStyles.caption, color: colors.onCardDim },
-	personaName: { ...textStyles.title2, color: colors.onCard },
-	line: { ...textStyles.footnote, color: colors.onCardDim },
 	/** A section's head — the app's one style for it (phase940). */
 	sectionHead: {
 		...textStyles.sectionHead,
@@ -727,47 +665,6 @@ const styles = StyleSheet.create({
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
-	prioRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
-		paddingVertical: 10,
-	},
-	prioText: { flexShrink: 1 },
-	prioLabel: { ...textStyles.headline, color: colors.ink },
-	/** The chosen step in words, under the name (phase730). */
-	prioWord: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink3,
-		marginTop: 1,
-	},
-	prioWordOn: { color: colors.accent },
-	prioSteps: { flexDirection: "row", alignItems: "center" },
-	/** Each step's tap target: wider than the dot, and touching its neighbours. */
-	prioHit: {
-		width: 32,
-		height: 40,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	/**
-	 * Dots fill from the first up to the chosen step (phase730; owner: 「第一个
-	 * 不能选 互动很奇怪」). Until then the first never filled, so choosing "Not
-	 * really" emptied the row and read as nothing chosen.
-	 */
-	prioStep: {
-		width: 20,
-		height: 20,
-		borderRadius: 10,
-		backgroundColor: colors.surface,
-		borderWidth: 1.5,
-		borderColor: colors.seriesMuted,
-	},
-	prioStepOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	/** "Not really": the first dot alone, grey — chosen, and not a green claim. */
-	prioStepNone: { backgroundColor: colors.ink3, borderColor: colors.ink3 },
 	/** One fact off the liked places: what it is about, then the figure. */
 	factRow: {
 		flexDirection: "row",
@@ -783,19 +680,6 @@ const styles = StyleSheet.create({
 		textAlign: "right",
 		color: colors.ink,
 	},
-	/** "3 places you liked ›" — opens the list the facts are read from. */
-	factMore: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		paddingTop: 2,
-		paddingBottom: 8,
-	},
-	factMoreTxt: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.accent,
-	},
 	/** A grouped-list row: label left, control or chevron right. */
 	row: {
 		flexDirection: "row",
@@ -810,6 +694,15 @@ const styles = StyleSheet.create({
 	rowGrow: { flex: 1 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
+	/** A row's right end: what is set, in grey, then the ›. */
+	rowEnd: {
+		flexShrink: 1,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginLeft: 12,
+	},
+	rowValue: { ...textStyles.footnote, flexShrink: 1, color: colors.ink2 },
 	rowDanger: { ...textStyles.body, color: colors.neg },
 	chevron: { fontSize: 26, lineHeight: 28, color: colors.ink3 },
 	footer: { alignItems: "center", gap: 4, marginTop: 26 },

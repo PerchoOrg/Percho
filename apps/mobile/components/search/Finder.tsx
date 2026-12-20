@@ -1,5 +1,4 @@
 import {
-	FINDER_KINDS,
 	type FinderPlace,
 	groupsOn,
 	kindsWords,
@@ -9,9 +8,9 @@ import {
 	whereWords,
 } from "@percho/shared/finder";
 /**
- * The Search tab's list (phase742): the conditions in one line, the kinds in
- * another, and the communities that pass, two across — six to a screen
- * instead of one film at a time.
+ * The Search tab's list (phase742): the conditions in one line, and the
+ * communities that pass, two across — six to a screen instead of one film at
+ * a time.
  *
  * Owner, 2026-12-07: 「用版本四」 (`/demos/community-filter-v2`), then 「可以」
  * to Search opening on this with the map behind a switch, and 「片子」 for what
@@ -20,13 +19,18 @@ import {
  * The slots are outlined buttons (phase745): they were bare words with a
  * caret, and shown both on `/demos/search-switch-v1` the owner took "2", the
  * row Zillow and Redfin have — a thing that looks pressable. One colour
- * still: a slot with something chosen fills green. The kinds stay words with
- * an underline.
+ * still: a slot with something chosen fills green.
+ *
+ * A second row, nine kinds as underlined words, stood under the slots until
+ * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
+ * `/demos/app-subtraction-v1`). Seven said what Home and More already offer;
+ * big lots, the one that did not, is More's "Lot size" and counts in its
+ * slot like any other.
  *
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
  */
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
 	FlatList,
 	Pressable,
@@ -38,7 +42,7 @@ import {
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import { communityLines, figuresLine, tileLines } from "../../lib/place/lines";
 import { foundAmong } from "../../lib/search/finder-answer";
-import { useFinderStore } from "../../state/finder";
+import { LOTS_KIND, useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { PlaceTag, PlaceTile } from "../PlaceTile";
@@ -52,13 +56,6 @@ export interface FinderEntry extends FinderPlace {
 const GUTTER = 16;
 const GAP = 10;
 
-interface GuideBox {
-	x: number;
-	y: number;
-	width: number;
-	height: number;
-}
-
 export function Finder({
 	entries,
 	answered,
@@ -66,7 +63,6 @@ export function Finder({
 	topInset,
 	bottomInset,
 	onOpen,
-	onGuideLayout,
 }: {
 	/** Every filmed community, best match first. */
 	entries: readonly FinderEntry[];
@@ -82,33 +78,7 @@ export function Finder({
 	bottomInset: number;
 	/** A tile tapped: the whole result, and which of it. */
 	onOpen: (result: readonly CommunityCardV3[], index: number) => void;
-	/**
-	 * Where the slots, the kinds and the first tile are, in this view's
-	 * coordinates — the Search tutorial lights them (phase758).
-	 */
-	onGuideLayout?: (target: "slots" | "kinds" | "tile", box: GuideBox) => void;
 }) {
-	const listY = useRef<number | null>(null);
-	const firstTile = useRef<GuideBox | null>(null);
-	const reportTile = () => {
-		if (listY.current === null || firstTile.current === null) return;
-		onGuideLayout?.("tile", {
-			...firstTile.current,
-			y: listY.current + firstTile.current.y,
-		});
-	};
-	/** A row across the page, held in from the edges as its content is. */
-	const row =
-		(target: "slots" | "kinds") =>
-		(e: { nativeEvent: { layout: GuideBox } }) => {
-			const { y, width, height } = e.nativeEvent.layout;
-			onGuideLayout?.(target, {
-				x: GUTTER,
-				y,
-				width: width - GUTTER * 2,
-				height,
-			});
-		};
 	const filters = useFinderStore((s) => s.filters);
 	const kind = useFinderStore((s) => s.kind);
 	const setFilters = useFinderStore((s) => s.setFilters);
@@ -128,7 +98,8 @@ export function Finder({
 	const shown = found.length > 0 ? found : near;
 	const cards = useMemo(() => shown.map((e) => e.card), [shown]);
 	const narrowed = groupsOn(filters).length > 0 || kind !== "all";
-	const more = moreCount(filters);
+	// More's lot size is held as the kind (`state/finder.ts`): one more set.
+	const more = moreCount(filters) + (kind === LOTS_KIND ? 1 : 0);
 
 	const slot = (name: FinderSheetName, words: string, set: boolean) => (
 		<Pressable
@@ -147,7 +118,7 @@ export function Finder({
 	return (
 		<View style={[styles.fill, { paddingTop: topInset }]}>
 			{/* A row that scrolls: a slot grows with what is chosen in it. */}
-			<View onLayout={row("slots")}>
+			<View>
 				<ScrollView
 					horizontal
 					showsHorizontalScrollIndicator={false}
@@ -157,31 +128,6 @@ export function Finder({
 					{slot("price", priceWords(filters.price), filters.price.length > 0)}
 					{slot("kinds", kindsWords(filters.kinds), filters.kinds.length > 0)}
 					{slot("more", more > 0 ? `More · ${more}` : "More", more > 0)}
-				</ScrollView>
-			</View>
-
-			<View onLayout={row("kinds")}>
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={styles.kinds}
-				>
-					{FINDER_KINDS.map((k) => {
-						const on = kind === k.key;
-						return (
-							<Pressable
-								key={k.key}
-								style={[styles.kind, on && styles.kindOn]}
-								onPress={() => setKind(k.key)}
-								accessibilityRole="button"
-								accessibilityState={{ selected: on }}
-							>
-								<Text style={[styles.kindTxt, on && styles.kindTxtOn]}>
-									{k.label}
-								</Text>
-							</Pressable>
-						);
-					})}
 				</ScrollView>
 			</View>
 
@@ -201,10 +147,6 @@ export function Finder({
 			</View>
 
 			<FlatList
-				onLayout={(e) => {
-					listY.current = e.nativeEvent.layout.y;
-					reportTile();
-				}}
 				style={styles.list}
 				data={shown}
 				keyExtractor={(e) => e.id}
@@ -215,19 +157,7 @@ export function Finder({
 					{ paddingBottom: bottomInset + 16 },
 				]}
 				renderItem={({ item, index }) => (
-					<Tile
-						entry={item}
-						onPress={() => onOpen(cards, index)}
-						// The first tile sits at the list's top, in from the gutter.
-						{...(index === 0
-							? {
-									onLayout: (box: GuideBox) => {
-										firstTile.current = { ...box, x: GUTTER + box.x };
-										reportTile();
-									},
-								}
-							: {})}
-					/>
+					<Tile entry={item} onPress={() => onOpen(cards, index)} />
 				)}
 			/>
 
@@ -237,6 +167,7 @@ export function Finder({
 				filters={filters}
 				kind={kind}
 				onChange={setFilters}
+				onKind={setKind}
 				onClose={() => setSheet(null)}
 			/>
 		</View>
@@ -254,12 +185,9 @@ export function Finder({
 function Tile({
 	entry,
 	onPress,
-	onLayout,
 }: {
 	entry: FinderEntry;
 	onPress: () => void;
-	/** Its box in its row, for the first tile only. */
-	onLayout?: (box: GuideBox) => void;
 }) {
 	const { card } = entry;
 	const lines = tileLines(communityLines(card), "community");
@@ -270,7 +198,6 @@ function Tile({
 			lines={lines}
 			corner={<PlaceTag word="Community" />}
 			onPress={onPress}
-			{...(onLayout ? { onLayout } : {})}
 			accessibilityLabel={`${lines.name}, ${lines.where}, ${figuresLine(lines)}. Watch`}
 		/>
 	);
@@ -293,19 +220,6 @@ const styles = StyleSheet.create({
 	slotTxt: { ...textStyles.footnote, fontWeight: "500", color: colors.ink },
 	slotTxtOn: { color: colors.surface, fontWeight: "600" },
 	caret: { fontSize: 11, color: colors.ink2 },
-	kinds: { paddingHorizontal: GUTTER, gap: 20 },
-	kind: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		gap: 4,
-		height: 44,
-		paddingTop: 12,
-		borderBottomWidth: 2,
-		borderBottomColor: "transparent",
-	},
-	kindOn: { borderBottomColor: colors.accent },
-	kindTxt: { ...textStyles.footnote, color: colors.ink2 },
-	kindTxtOn: { color: colors.accent, fontWeight: "700" },
 	countRow: {
 		flexDirection: "row",
 		alignItems: "center",

@@ -3,24 +3,14 @@
  * order, pointing at what. `components/feed/FeedTutorial.tsx` draws it.
  *
  * One thing a step since phase989 (owner, 2026-12-12: 「之前guide说一次展示
- * 多个按钮 不好 一次一个」, on `/demos/questions-and-guide-v1`: 「可以」): the
- * card itself (the swipe), the heart, the thumbs-down, share, the place's
- * own deck, Explore, then each tab in the bar on its own — Agent too, for
- * an agent. phase785 had lit neighbouring controls together, four steps.
+ * 多个按钮 不好 一次一个」). Four steps since phase1083 (owner, 2026-12-20,
+ * 「好」 to the shorter one): the card itself (the swipe), the heart, the
+ * thumbs-down and Explore. Share, the place's own deck and the tabs in the
+ * bar are not walked through — each says what it is in its own word.
  */
 
-/**
- * What a step points at: the card, one of its controls, or one tab in the
- * bar (`tab` names it).
- */
-export type TutorialTarget =
-	| "card"
-	| "heart"
-	| "down"
-	| "share"
-	| "deck"
-	| "explore"
-	| "tab";
+/** What a step points at: the card, or one of its controls. */
+export type TutorialTarget = "card" | "heart" | "down" | "explore";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -34,99 +24,32 @@ export const TUTORIAL_PANEL = "rgba(22,24,23,0.97)";
 
 export interface TutorialStep {
 	target: TutorialTarget;
-	/** The tab a `tab` step lights, by its key in the bar. */
-	tab?: string;
 	title: string;
 	body: string;
 }
 
-export function tutorialSteps({
-	deckLabel,
-	shared,
-	agent,
-}: {
-	/** The button over Explore ("Homes" / "Communities"), when the card has one. */
-	deckLabel?: string | undefined;
-	/** The card has a share disc. */
-	shared: boolean;
-	/** An agent's bar has an Agent tab. */
-	agent: boolean;
-}): TutorialStep[] {
-	return [
-		{
-			target: "card",
-			title: "Swipe to look around",
-			body: "Swipe left for the next place. Swipe right to go back.",
-		},
-		{
-			target: "heart",
-			title: "Like it",
-			body: "The heart keeps it in Saved and brings more places like it.",
-		},
-		{
-			target: "down",
-			title: "Not for you",
-			body: "The thumbs-down hides it. You’ll see fewer like it.",
-		},
-		...(shared
-			? [
-					{
-						target: "share" as const,
-						title: "Share it",
-						body: "Send this tour to a friend, or to a client.",
-					},
-				]
-			: []),
-		...(deckLabel
-			? [
-					deckLabel === "Homes"
-						? {
-								target: "deck" as const,
-								title: "Homes for sale",
-								body: "What’s for sale in this neighborhood right now.",
-							}
-						: {
-								target: "deck" as const,
-								title: "Communities",
-								body: "The neighborhoods inside this city.",
-							},
-				]
-			: []),
-		{
-			target: "explore",
-			title: "Explore",
-			body: "Schools, the commute and what’s nearby.",
-		},
-		{
-			target: "tab",
-			tab: "search",
-			title: "Search",
-			body: "Find places by budget, schools and the commute.",
-		},
-		{
-			target: "tab",
-			tab: "saved",
-			title: "Saved",
-			body: "Everything you liked, in one place.",
-		},
-		...(agent
-			? [
-					{
-						target: "tab" as const,
-						tab: "agent",
-						title: "Agent",
-						body: "Send picks to clients, look up a home, make your Spotlights.",
-					},
-				]
-			: []),
-		{
-			target: "tab",
-			tab: "you",
-			title: "You",
-			body: "Your answers and your settings.",
-		},
-	];
-}
+export const TUTORIAL_STEPS: readonly TutorialStep[] = [
+	{
+		target: "card",
+		title: "Swipe to look around",
+		body: "Swipe left for the next place. Swipe right to go back.",
+	},
+	{
+		target: "heart",
+		title: "Like it",
+		body: "The heart keeps it in Saved and brings more places like it.",
+	},
+	{
+		target: "down",
+		title: "Not for you",
+		body: "The thumbs-down hides it. You’ll see fewer like it.",
+	},
+	{
+		target: "explore",
+		title: "Explore",
+		body: "Schools, the commute and what’s nearby.",
+	},
+];
 
 /** A box on the page. */
 export interface Box {
@@ -179,27 +102,23 @@ export function scrimPath(
  * of the page the lit windows leave free — snug against the window it is
  * about when that stretch is above or below them all, in the middle of a
  * stretch between two — and never past `topLimit` (the status bar) or
- * `bottomLimit`. `atFoot`: on the page's foot, over the tab it is about. No
- * window: the middle of the page.
+ * `bottomLimit`. No window: the middle of the page.
  */
 export function panelTop({
 	holes,
 	panelHeight,
 	topLimit,
 	bottomLimit,
-	atFoot = false,
 	gap = 16,
 }: {
 	holes: readonly Box[];
 	panelHeight: number;
 	topLimit: number;
 	bottomLimit: number;
-	atFoot?: boolean;
 	gap?: number;
 }): number {
 	const clamp = (top: number) =>
 		Math.max(topLimit, Math.min(top, bottomLimit - panelHeight));
-	if (atFoot) return clamp(bottomLimit - panelHeight);
 	if (holes.length === 0) {
 		return clamp(topLimit + (bottomLimit - topLimit - panelHeight) / 2);
 	}

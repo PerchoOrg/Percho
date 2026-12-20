@@ -12,6 +12,12 @@
  *   - buyer: the sign-up page, with a quiet "Not now" (App Review 5.1.1(v)
  *     rejects a forced sign-in for what needs no account).
  *
+ * phase1083 takes the buyer's half of that back (owner 2026-12-20, 「全部按照
+ * 推荐的做」 on `/demos/app-subtraction-v1`, told that it reverses his word of
+ * 2026-12-10): a buyer who answers goes straight to the feed with no sign-up
+ * page, and is asked to sign in the first time they tap a heart
+ * (`state/saved.ts`). The agent's half stands.
+ *
  * Where the phone is in that is one value kept on the phone (`RoleStage`).
  * `roleRoute` turns it, with who is signed in, into the screen owed next.
  */
@@ -21,7 +27,11 @@ const KEY = "percho-v3:role:v2";
 /** phase506's list of accounts that answered after sign-in. Read, never written. */
 const LEGACY_KEY = "percho-v3:role-asked:v1";
 
-/** Never answered, answered and part-way through, or finished. */
+/**
+ * Never answered, an agent part-way through, or finished. `"buyer"` is only
+ * ever read: a build before phase1083 kept it while the buyer's sign-up page
+ * was up, and it counts as finished.
+ */
 export type RoleStage = "none" | "agent" | "buyer" | "done";
 
 /** Screens the question never lands on top of: sign-in itself, and the agent's own. */
@@ -41,7 +51,7 @@ export interface RoleState {
 
 /**
  * What is owed next: a screen to show, `"done"` when the phone has finished
- * (an agent's card exists, a buyer signed in, an account answered before),
+ * (an agent's card exists, a buyer answered, an account answered before),
  * or null for nothing yet — still reading, or waiting on the server.
  */
 export function roleRoute(s: RoleState): string | "done" | null {
@@ -53,9 +63,7 @@ export function roleRoute(s: RoleState): string | "done" | null {
 		if (!known) return null;
 		return s.legacy.includes(s.userId) ? "done" : "/welcome";
 	}
-	if (s.stage === "buyer") {
-		return s.userId === null ? "/auth?role=buyer" : "done";
-	}
+	if (s.stage === "buyer") return "done";
 	if (s.userId === null) return "/auth?role=agent";
 	return known ? "/agent/join?first=1" : null;
 }

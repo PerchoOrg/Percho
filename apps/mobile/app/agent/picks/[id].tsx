@@ -8,7 +8,10 @@
  *   · Three figures: liked, tours watched, last opened.
  *   · New homes in budget since the last send, with the way to send them —
  *     the agent decides (owner: 「agent subscribe 有更新再给clients发」).
- *   · Preview: the client's page drawn in the app (`preview.tsx`).
+ *   · Preview: the client's own page, opened over the app with `?preview=1`
+ *     so the look is not recorded as the client's (phase1083; owner
+ *     2026-12-20: 「全部按照推荐的做」 on `/demos/app-subtraction-v1` — the
+ *     page drawn in the app, with "Open in browser" at its foot, is gone).
  *   · Each community as a card: its cover and three figures, the client's
  *     answer, their note, the homes they opened, and the agent's own line.
  *   · At the foot: Edit and Share link; Close and Delete behind "…".
@@ -50,6 +53,7 @@ import {
 	pickStatus,
 	sendText,
 } from "../../../lib/agent/picks";
+import { openLink } from "../../../lib/open-link";
 import { useAgentStore } from "../../../state/agent";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -255,16 +259,12 @@ export default function PickScreen() {
 					</Pressable>
 				) : null}
 
-				{/* Their page as they see it, drawn in the app (phase904; owner: 「换一个
-				    preview button 在这个页面里 … in app preview」). */}
+				{/* The real page, as the client opens it; `?preview=1` records nothing
+				    (the button is phase904's — owner: 「换一个 preview button 在这个页面
+				    里」; since phase1083 it opens the page itself, as Send picks does). */}
 				<Pressable
 					style={({ pressed }) => [styles.preview, pressed && styles.down]}
-					onPress={() =>
-						router.push({
-							pathname: "/agent/picks/preview",
-							params: { id: pick.id },
-						})
-					}
+					onPress={() => void openLink(`${pick.url}?preview=1`)}
 					accessibilityRole="button"
 				>
 					<Text style={styles.previewTxt}>

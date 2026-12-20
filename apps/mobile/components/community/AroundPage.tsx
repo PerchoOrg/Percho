@@ -18,8 +18,10 @@ import { LinearGradient } from "expo-linear-gradient";
  *
  * phase686, his picks "D" and "2" off `/demos/nearby-ending-v4` (「现在最后一页
  * 黑色背景 有点不搭配」): the page is white — the poster at its head fading
- * into it, ink type — Watch again is a pill in the place label's slot, and a
- * third side, Resources, holds the community's links as a grid of site icons.
+ * into it, ink type — Watch again is a pill in the place label's slot. A
+ * third side, Tools, held the community's links as a grid of site icons
+ * until phase1083 (owner, 2026-12-20: 「好」 to taking it out — the Explore
+ * page has the same links).
  *
  * phase714: a city's film ends here too, and the rows hold the film's own
  * places. phase715, the owner on the first build: no title — the tabs say
@@ -56,7 +58,6 @@ import {
 	ratingLine,
 	regionFrame,
 } from "../../lib/community/around";
-import { linkGroups } from "../../lib/community/explore";
 import {
 	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
@@ -65,14 +66,11 @@ import {
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
-	aroundLinkTarget,
 	aroundPlaceTarget,
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
 import { ActionGlyph } from "../cards/ActionGlyph";
-import { ResourceGrid } from "./ResourceGrid";
 
 /** Photos a row holds. */
 const PER_ROW = 3;
@@ -134,9 +132,8 @@ export function AroundPage({
 }) {
 	const places = numberedPlaces(around);
 	const inCity = around.scope === "city";
-	const resources = linkGroups(around.links);
 	// Each tab is scrolled on its own: where Highlights was left is not where
-	// Map or Tools opens (owner 2026-12-06: 「他们是独立的」).
+	// Map opens (owner 2026-12-06: 「他们是独立的」).
 	const scrolled = useRef<Partial<Record<AroundMode, number>>>({});
 	const control = useRef(false);
 	const press = (target: string) => () => {
@@ -155,15 +152,6 @@ export function AroundPage({
 		// "Highlights" since phase693 (owner: 「rename photos to highlights」).
 		{ mode: "photos", label: "Highlights", target: AROUND_PHOTOS_TAP_TARGET },
 		{ mode: "map", label: "Map", target: AROUND_MAP_TAP_TARGET },
-		...(resources.length > 0
-			? [
-					{
-						mode: "resources" as const,
-						label: "Tools",
-						target: AROUND_RESOURCES_TAP_TARGET,
-					},
-				]
-			: []),
 	];
 	// The picture runs from the page's top to under the title, white by there.
 	const pictureH = top + CONTROL_H + PICTURE_UNDER;
@@ -263,12 +251,7 @@ export function AroundPage({
 					scrolled.current[mode] = e.nativeEvent.contentOffset.y;
 				}}
 			>
-				{mode === "resources" ? (
-					<ResourceGrid
-						groups={resources}
-						touch={(url) => press(aroundLinkTarget(url))}
-					/>
-				) : mode === "photos" ? (
+				{mode === "photos" ? (
 					<>
 						{around.kinds.map((kind) => (
 							<View key={kind.key} style={styles.kind}>

@@ -1,8 +1,7 @@
 /**
  * The feed's first-visit tutorial (phase416): one thing a step since phase989
- * — the card (the swipe), the heart, the thumbs-down, share, the place's own
- * deck, Explore, then each tab in the bar on its own (owner, 2026-12-12:
- * 「一次一个」). phase785 lit neighbouring controls together.
+ * (owner, 2026-12-12: 「一次一个」), and four steps since phase1083 — the card
+ * (the swipe), the heart, the thumbs-down, Explore.
  *
  * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
@@ -10,7 +9,7 @@
  * with the Search tab's walk-through).
  */
 import { useEffect, useState } from "react";
-import { type TutorialTarget, tutorialSteps } from "../../lib/feed/tutorial";
+import { TUTORIAL_STEPS, type TutorialTarget } from "../../lib/feed/tutorial";
 import { trackUsage } from "../../lib/usage/track";
 import { useTutorialStore } from "../../state/tutorial";
 import { type TutorialBox, TutorialOverlay, padded } from "../TutorialOverlay";
@@ -20,7 +19,6 @@ import {
 	ACTIONS_RIGHT,
 	ACTIONS_WIDTH,
 	ACTION_CELL,
-	ACTION_GAP,
 } from "../cards/CommunityFace";
 
 interface FeedTutorialProps {
@@ -28,10 +26,6 @@ interface FeedTutorialProps {
 	card: TutorialBox;
 	/** The card has a share disc, which sits in the corner past the heart. */
 	shared: boolean;
-	/** The button over Explore, when the card has one. */
-	deckLabel?: string;
-	/** An agent's bar has an Agent tab, and the walk-through a step for it. */
-	agent: boolean;
 	/** The last step's button, or Skip. */
 	onDone: () => void;
 }
@@ -41,7 +35,6 @@ function windowsFor(
 	target: TutorialTarget,
 	card: TutorialBox,
 	shared: boolean,
-	hasDeck: boolean,
 ): TutorialBox[] {
 	const disc = (fromRight: number): TutorialBox => ({
 		x:
@@ -54,22 +47,14 @@ function windowsFor(
 		width: CORNER_DISC,
 		height: CORNER_DISC,
 	});
-	// The column at the card's lower right: Explore, and the deck over it
-	// when the card has one. `fromBottom` counts buttons up from the lowest.
-	const action = (fromBottom: number): TutorialBox => ({
+	// Explore: the lowest button of the column at the card's lower right.
+	const explore: TutorialBox = {
 		x: card.x + card.width - ACTIONS_RIGHT - ACTIONS_WIDTH,
-		y:
-			card.y +
-			card.height -
-			ACTIONS_BOTTOM -
-			(fromBottom + 1) * ACTION_CELL -
-			fromBottom * ACTION_GAP,
+		y: card.y + card.height - ACTIONS_BOTTOM - ACTION_CELL,
 		width: ACTIONS_WIDTH,
 		height: ACTION_CELL,
-	});
+	};
 	switch (target) {
-		case "tab":
-			return [];
 		// The swipe is the whole card's: no window, the words and the arrows in
 		// the middle of the page (phase994 — a lit card left no room for them).
 		case "card":
@@ -80,35 +65,23 @@ function windowsFor(
 			return [padded(disc(shared ? 1 : 0))];
 		case "down":
 			return [padded(disc(shared ? 2 : 1))];
-		case "share":
-			return [padded(disc(0))];
-		case "deck":
-			return hasDeck ? [padded(action(1))] : [];
 		case "explore":
-			return [padded(action(0))];
+			return [padded(explore)];
 	}
 }
 
-export function FeedTutorial({
-	card,
-	shared,
-	deckLabel,
-	agent,
-	onDone,
-}: FeedTutorialProps) {
-	const steps = tutorialSteps({ deckLabel, shared, agent });
+export function FeedTutorial({ card, shared, onDone }: FeedTutorialProps) {
+	const steps = TUTORIAL_STEPS;
 	const [index, setIndex] = useState(0);
 
 	const step = steps[Math.min(index, steps.length - 1)];
-	// The tab bar is not on this page: it dims, and lights a tab step's one
-	// tab, from the store (`TabBar`'s `spot`).
+	// The tab bar is not on this page: it dims with it, from the store
+	// (`TabBar`'s `spot`).
 	const setBarSpot = useTutorialStore((s) => s.setBarSpot);
-	const target = step?.target ?? "card";
-	const tab = step?.tab;
 	useEffect(() => {
-		setBarSpot(target === "tab" && tab !== undefined ? [tab] : []);
-	}, [target, tab, setBarSpot]);
-	useEffect(() => () => setBarSpot(null), [setBarSpot]);
+		setBarSpot([]);
+		return () => setBarSpot(null);
+	}, [setBarSpot]);
 	if (!step) return null;
 	const last = index >= steps.length - 1;
 	const end = (skipped: boolean) => {
@@ -123,12 +96,11 @@ export function FeedTutorial({
 
 	return (
 		<TutorialOverlay
-			holes={windowsFor(step.target, card, shared, !!deckLabel)}
+			holes={windowsFor(step.target, card, shared)}
 			title={step.title}
 			body={step.body}
 			arrows={step.target === "card"}
-			captionAtFoot={step.target === "tab"}
-			dots={steps.map((s) => s.tab ?? s.target)}
+			dots={steps.map((s) => s.target)}
 			index={index}
 			lastLabel="Start exploring"
 			skipLabel="Skip the tutorial"

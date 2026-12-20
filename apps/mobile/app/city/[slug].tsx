@@ -17,21 +17,27 @@
  *
  * Brought in line with the community page in phase371 (owner 2026-11-22:
  * "把city card explore也做对应的优化"): the same five titled tiles — Safety,
- * Schools, Convenience, Potential, Cost — each a few rows with its chart one
- * tap away in a sheet, then what is left of At a glance, the history, and the
- * Resources links. Schools, Getting around and What's next were sections of
- * their own; they are those sheets now. Safety is the place's exposure to
- * natural hazards (phase384) and a link out for crime — a city's hospital and
- * stations said nothing one city has and another lacks;
- * `packages/shared/src/city.ts`.
+ * Schools, Convenience, Potential, Cost — each with its chart one tap away in
+ * a sheet, then the history and the Resources links. Schools, Getting around
+ * and What's next were sections of their own; they are those sheets now.
+ * Safety is the place's exposure to natural hazards (phase384) and a link out
+ * for crime — a city's hospital and stations said nothing one city has and
+ * another lacks; `packages/shared/src/city.ts`.
  *
  * phase714: the film opens to the whole screen in place and ends on the page
  * after it — the city's places, its two-level map, its tools — as the
  * community page's does; it plays the cut without the end card where there is
  * one.
+ *
+ * phase1083 (owner 2026-12-20 「全部按照推荐的做」 on
+ * `/demos/app-subtraction-v1`): the five tiles are small, two across, ONE
+ * figure and one line each (`cityTiles`, `lib/city/page.ts`) — the rows,
+ * badges, bars and donut they had grown are in their sheets, which drew them
+ * already. "At a glance" is gone from the page: its cards are in the
+ * Potential and Cost sheets (`glancePart`).
  */
 import type { CityDetailDTO } from "@percho/shared/city";
-import { GLANCE_TOPICS } from "@percho/shared/glance";
+import { GLANCE_TOPICS, type GlanceTopic } from "@percho/shared/glance";
 import {
 	SCHOOL_GRADE_NOTE,
 	schoolGrade,
@@ -50,14 +56,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
-import {
-	Bar,
-	Columns,
-	Donut,
-	Pips,
-	Span,
-	seriesColor,
-} from "../../components/charts/Marks";
+import { Pips } from "../../components/charts/Marks";
 import {
 	DriveTimes,
 	GlanceTiles,
@@ -84,16 +83,12 @@ import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { cityDetailUrl } from "../../lib/api/base";
 import {
-	TILE_DRIVES,
-	costRows,
+	cityTiles,
 	crimeFigure,
 	crimeLevel,
-	driveRows,
-	everydayRows,
 	glancePart,
-	hazardRows,
+	hazardLevel,
 	otherRankings,
-	schoolRows,
 	schoolsByLevel,
 } from "../../lib/city/page";
 import { linkGroups } from "../../lib/community/explore";
@@ -126,6 +121,8 @@ function PlaceRow({
 	aside,
 	figure,
 	share,
+	level,
+	rating,
 }: {
 	name: string;
 	site?: string | undefined;
@@ -133,6 +130,14 @@ function PlaceRow({
 	figure?: string | undefined;
 	/** The figure is a "Top N%" share, in its fixed column. */
 	share?: boolean;
+	/**
+	 * Where the figure's word sits on its five steps, as pips before it — on
+	 * the Safety tile's rows from phase390 until the tile became one figure
+	 * (phase1083). 0 draws none.
+	 */
+	level?: number;
+	/** The figure is one of FEMA's ratings, in its fixed column. */
+	rating?: boolean;
 }) {
 	return (
 		<Pressable
@@ -146,8 +151,17 @@ function PlaceRow({
 				{!!site && <Text style={styles.linkMark}> ↗</Text>}
 			</Text>
 			{!!aside && <Text style={parts.rowAside}>{aside}</Text>}
+			{!!level && <Pips level={level} />}
 			{!!figure && (
-				<Text style={[parts.rowFigure, share && parts.rowShare]}>{figure}</Text>
+				<Text
+					style={[
+						parts.rowFigure,
+						share && parts.rowShare,
+						rating && styles.rating,
+					]}
+				>
+					{figure}
+				</Text>
 			)}
 		</Pressable>
 	);
@@ -177,7 +191,7 @@ export default function CityScreen() {
 		slug ? (peekJson<CityDetailDTO>(cityDetailUrl(slug)) ?? null) : null,
 	);
 	const [error, setError] = useState<string | null>(null);
-	const [sheet, setSheet] = useState<SheetKey | null>(null);
+	const [sheet, setSheet] = useState<GlanceTopic | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
 	const [viewing, setViewing] = useState<number | null>(null);
 	// Counts the photo viewer's closings, so the re-cut bar asks again.
@@ -243,7 +257,7 @@ export default function CityScreen() {
 	useEffect(() => {
 		if (!data) return;
 		const key = GLANCE_TOPICS.find((t) => t === open);
-		if (key && drawnTiles(data)[key]) setSheet(key);
+		if (key && cityTiles(data).some((t) => t.key === key)) setSheet(key);
 	}, [data, open]);
 
 	if (error) {
@@ -291,17 +305,8 @@ export default function CityScreen() {
 	// Floored, so two halves and their gap never round up past the row.
 	const half = Math.floor((width - PAGE_PAD * 2 - GAP) / 2);
 	const rankings = otherRankings(data);
-	const schools = schoolRows(data);
-	const drives = driveRows(data);
-	const everyday = everydayRows(data);
-	const hazards = hazardRows(data);
+	const tiles = cityTiles(data);
 	const crime = crimeFigure(data);
-	const costs = costRows(data);
-	// Each kind of bar on its own scale: the farthest place, the longest drive.
-	const farthest = Math.max(1, ...everyday.map((r) => r.miles));
-	const tileDrives = drives.slice(0, TILE_DRIVES);
-	const longest = Math.max(1, ...tileDrives.map((r) => r.minutes.max));
-	const latest = data.growth.series[data.growth.series.length - 1];
 	const safetyLinks = (data.links ?? []).filter((l) => l.group === "Safety");
 	const allSchools = data.allSchools ?? [];
 	const typical = typicalShare(allSchools);
@@ -422,249 +427,19 @@ export default function CityScreen() {
 						</View>
 					)}
 
+					{/* Two across; the fifth stays half the row, at the left. */}
 					<View style={parts.grid}>
-						{(!!crime || hazards.length > 0) && (
+						{tiles.map((t) => (
 							<Tile
-								label="Safety"
-								wide
+								key={t.key}
+								label={t.label}
+								figure={t.figure}
+								line={t.line}
 								width={half}
-								onPress={() => setSheet("safety")}
-							>
-								<View style={parts.rows}>
-									{!!crime && (
-										<View style={parts.row}>
-											<Text style={parts.rowName} numberOfLines={1}>
-												Violent crime
-											</Text>
-											<Pips level={crimeLevel(data)} />
-											<Text style={parts.rowFigure}>{crime}</Text>
-										</View>
-									)}
-									{hazards.map((r) => (
-										<View key={r.label} style={parts.row}>
-											<Text style={parts.rowName} numberOfLines={1}>
-												{r.label}
-											</Text>
-											{/* Where the word sits on FEMA's five steps. */}
-											{r.level > 0 && <Pips level={r.level} />}
-											<Text style={[parts.rowFigure, styles.rating]}>
-												{r.rating}
-											</Text>
-										</View>
-									))}
-								</View>
-							</Tile>
-						)}
-
-						{schools.length > 0 && (
-							<Tile
-								label="Schools"
-								wide
-								width={half}
-								onPress={() => setSheet("schools")}
-							>
-								{/* A badge a level (phase390): the rank is the figure, the
-								    school's name under it. */}
-								<View style={parts.cells}>
-									{schools.map((r) => (
-										<View key={r.name} style={[parts.cell, styles.badge]}>
-											<Text style={parts.cellLabel}>{r.level}</Text>
-											{!!r.place && (
-												<Text style={parts.cellFigure}>{r.place}</Text>
-											)}
-											{!!r.scope && (
-												<Text style={parts.cellLabel}>{r.scope}</Text>
-											)}
-											<Text
-												style={[parts.cellName, styles.badgeName]}
-												numberOfLines={2}
-											>
-												{r.name}
-											</Text>
-										</View>
-									))}
-								</View>
-								{allSchools.length > 0 && (
-									<Text style={parts.foot}>
-										All {allSchools.length} schools in and around {data.name} ›
-									</Text>
-								)}
-							</Tile>
-						)}
-
-						{(everyday.length > 0 || drives.length > 0) && (
-							<Tile
-								label="Convenience"
-								wide
-								width={half}
-								onPress={() => setSheet("convenience")}
-							>
-								<View style={parts.rows}>
-									{everyday.map((r, i) => (
-										<View key={r.kind}>
-											<View style={parts.row}>
-												<Text style={parts.rowKind} numberOfLines={1}>
-													{r.kind}
-												</Text>
-												<Text style={parts.rowName} numberOfLines={1}>
-													{r.name}
-												</Text>
-												<Text style={parts.rowFigure}>{r.miles} mi</Text>
-											</View>
-											<View style={parts.rowBar}>
-												<Bar
-													pct={(r.miles / farthest) * 100}
-													index={i}
-													height={5}
-												/>
-											</View>
-										</View>
-									))}
-									{tileDrives.map((r) => (
-										<View key={r.place}>
-											<View style={parts.row}>
-												<Text style={parts.rowKind} numberOfLines={1}>
-													Drive
-												</Text>
-												<Text style={parts.rowName} numberOfLines={1}>
-													{r.place}
-												</Text>
-												<Text style={parts.rowFigure}>{r.time}</Text>
-											</View>
-											{/* Off-peak to rush, as one span of minutes. */}
-											<View style={parts.rowBar}>
-												<Span
-													from={r.minutes.min}
-													to={r.minutes.max}
-													max={longest}
-													height={5}
-												/>
-											</View>
-										</View>
-									))}
-								</View>
-							</Tile>
-						)}
-
-						{!!latest && (
-							<Tile
-								label="Potential"
-								wide
-								width={half}
-								onPress={() => setSheet("potential")}
-							>
-								{/* The count as a figure beside its own history in columns
-								    (phase390) — it was a row of text. */}
-								<View style={styles.growth}>
-									<View style={styles.growthFigure}>
-										<Text style={parts.cellFigure}>
-											{latest.value.toLocaleString("en-US")}
-										</Text>
-										<Text style={parts.cellLabel}>
-											residents, {latest.label}
-										</Text>
-										<Text style={parts.cellLabel}>{data.growth.takeaway}</Text>
-									</View>
-									<View style={styles.growthChart}>
-										<Columns
-											values={data.growth.series.map((p) => p.value)}
-											height={46}
-										/>
-										<View style={styles.growthYears}>
-											<Text style={parts.donutUnit}>
-												{data.growth.series[0]?.label}
-											</Text>
-											<Text style={parts.donutUnit}>{latest.label}</Text>
-										</View>
-									</View>
-								</View>
-								<View style={parts.rows}>
-									{data.forecast && (
-										<View style={parts.row}>
-											<Text style={parts.rowName} numberOfLines={1}>
-												{data.forecast.area} by {data.forecast.year}
-											</Text>
-											<Text style={parts.rowFigure}>
-												{data.forecast.takeaway}
-											</Text>
-										</View>
-									)}
-									{data.planning.length > 0 && (
-										<View style={parts.row}>
-											<Text style={parts.rowName} numberOfLines={1}>
-												Projects planned
-											</Text>
-											<Text style={parts.rowFigure}>
-												{data.planning.length}
-											</Text>
-										</View>
-									)}
-								</View>
-							</Tile>
-						)}
-
-						{(costs.length > 0 || data.holding) && (
-							<Tile
-								label="Cost"
-								wide
-								width={half}
-								onPress={() => setSheet("cost")}
-							>
-								<View style={parts.rows}>
-									{costs.map((r) => (
-										<View key={r.label} style={parts.row}>
-											<Text style={parts.rowName} numberOfLines={1}>
-												{r.label}
-											</Text>
-											{!!r.note && <Text style={parts.rowAside}>{r.note}</Text>}
-											<Text style={parts.rowFigure}>{r.value}</Text>
-										</View>
-									))}
-								</View>
-								{data.holding && (
-									<View style={parts.split}>
-										<Donut
-											size={100}
-											parts={data.holding.rows.map((r, i) => ({
-												value: r.usd,
-												color: seriesColor(i),
-											}))}
-										>
-											<Text
-												style={parts.donutValue}
-												numberOfLines={1}
-												adjustsFontSizeToFit
-											>
-												{data.holding.display}
-											</Text>
-											<Text style={parts.donutUnit}>a month</Text>
-										</Donut>
-										<View style={parts.splitRows}>
-											<Text style={parts.cellLabel}>Tax and utilities</Text>
-											{data.holding.rows.map((r, i) => (
-												<View key={r.label} style={parts.splitRow}>
-													<View
-														style={[
-															parts.swatch,
-															{ backgroundColor: seriesColor(i) },
-														]}
-													/>
-													<Text style={parts.splitLabel} numberOfLines={1}>
-														{r.label}
-													</Text>
-													<Text style={parts.splitValue}>${r.usd}</Text>
-												</View>
-											))}
-										</View>
-									</View>
-								)}
-							</Tile>
-						)}
+								onPress={() => setSheet(t.key)}
+							/>
+						))}
 					</View>
-
-					<Section title="At a glance">
-						<GlanceTiles city={data} only={(t) => glancePart(t) === "glance"} />
-					</Section>
 
 					{data.history.length > 0 && (
 						<Section title="History">
@@ -726,6 +501,7 @@ export default function CityScreen() {
 									<Text style={styles.sheetTitle}>Violent crime</Text>
 									<PlaceRow
 										name={`${data.crime.year}, reported`}
+										level={crimeLevel(data)}
 										figure={crime ?? undefined}
 									/>
 									<Text style={styles.sheetCaption}>
@@ -758,13 +534,20 @@ export default function CityScreen() {
 									>
 										Natural hazards
 									</Text>
-									<PlaceRow name="Overall" figure={data.hazards.overall} />
+									<PlaceRow
+										name="Overall"
+										level={hazardLevel(data.hazards.overall)}
+										figure={data.hazards.overall}
+										rating
+									/>
 									<View style={styles.sheetGap}>
 										{data.hazards.rows.map((r) => (
 											<PlaceRow
 												key={r.label}
 												name={r.label}
+												level={hazardLevel(r.rating)}
 												figure={r.rating}
+												rating
 											/>
 										))}
 									</View>
@@ -917,6 +700,15 @@ export default function CityScreen() {
 									)}
 								</>
 							)}
+							{/* Income and schooling against the state, and whatever else
+							    the city counts — "At a glance" on the page until
+							    phase1083. Each card still opens its source. */}
+							<View style={styles.sheetGap}>
+								<GlanceTiles
+									city={data}
+									only={(t) => glancePart(t) === "rest"}
+								/>
+							</View>
 							{data.planning.length > 0 && (
 								<View style={styles.sheetGap}>
 									<PlanList planning={data.planning} />
@@ -954,19 +746,6 @@ export default function CityScreen() {
 	);
 }
 
-type SheetKey = "safety" | "schools" | "convenience" | "potential" | "cost";
-
-/** Which tiles this city's page draws — the conditions on the tiles above. */
-function drawnTiles(data: CityDetailDTO): Record<SheetKey, boolean> {
-	return {
-		safety: !!data.hazards || !!data.crime,
-		schools: schoolRows(data).length > 0,
-		convenience: everydayRows(data).length > 0 || driveRows(data).length > 0,
-		potential: data.growth.series.length > 0,
-		cost: costRows(data).length > 0 || !!data.holding,
-	};
-}
-
 /** A city's own pages lead its links; where people talk about it comes last. */
 const CITY_LINK_ORDER = [
 	"City",
@@ -978,28 +757,11 @@ const CITY_LINK_ORDER = [
 ];
 
 const styles = StyleSheet.create({
-	/** A rating word in a fixed column, so the pips before it line up. */
-	rating: { width: 74 },
-	badge: {
-		backgroundColor: colors.surface2,
-		borderRadius: 10,
-		paddingHorizontal: 9,
-		paddingVertical: 8,
-	},
-	badgeName: { marginTop: 3, lineHeight: 18 },
-	growth: {
-		flexDirection: "row",
-		alignItems: "flex-end",
-		gap: 16,
-		marginTop: 8,
-	},
-	growthFigure: { flex: 1, gap: 1 },
-	growthChart: { width: 132 },
-	growthYears: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		marginTop: 2,
-	},
+	/**
+	 * FEMA's rating in a fixed column — wide enough for "Relatively Moderate"
+	 * — so the pips before it line up down the sheet.
+	 */
+	rating: { width: 156 },
 	root: { flex: 1, backgroundColor: colors.bg },
 	center: {
 		flex: 1,

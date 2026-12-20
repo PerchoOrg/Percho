@@ -161,7 +161,6 @@ import {
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
@@ -171,7 +170,6 @@ import {
 	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
-	aroundLinkUrl,
 	aroundPlaceId,
 	optionTapIndex,
 	placeTapIndex,
@@ -344,9 +342,9 @@ const OPENING_HOLD = 1;
 
 /**
  * The same for a question card in the owner's look (phase979): none, so the
- * card after it is the first to follow the answer. Since phase989 the
- * questions are asked in a row at the start, so the card after one is the next
- * question, or the first film.
+ * card after it is the first to follow the answer — the budget after why,
+ * or a film (phase1083: two questions before the first film, the trade-offs
+ * between the films).
  */
 const QUESTION_HOLD = 0;
 
@@ -1576,9 +1574,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		[pool, testHomes],
 	);
 
-	/** The pill on the card in front, for the tutorial's last step. */
-	const tutorialDeck = topCard ? deckOf(topCard).deck?.label : undefined;
-
 	const capability = useCallback(
 		(card: FeedCardV3) => cardBehavior(card).capability,
 		[],
@@ -1852,8 +1847,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === AROUND_PAGE_TAP_TARGET) return;
 			if (
 				target === AROUND_PHOTOS_TAP_TARGET ||
-				target === AROUND_MAP_TAP_TARGET ||
-				target === AROUND_RESOURCES_TAP_TARGET
+				target === AROUND_MAP_TAP_TARGET
 			) {
 				const top = deckRef.current[activeIndex];
 				if (top)
@@ -1861,18 +1855,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						.getState()
 						.setMode(
 							top.id,
-							target === AROUND_MAP_TAP_TARGET
-								? "map"
-								: target === AROUND_RESOURCES_TAP_TARGET
-									? "resources"
-									: "photos",
+							target === AROUND_MAP_TAP_TARGET ? "map" : "photos",
 						);
-				return;
-			}
-			// A link on that page's Resources side (phase686).
-			const aroundLink = aroundLinkUrl(target);
-			if (aroundLink !== null) {
-				void openLink(aroundLink);
 				return;
 			}
 			// A city's map on that page: the city, or the metro round it (phase717).
@@ -2245,17 +2229,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								? { ...placeHeader(focus, pool), onBack: backOrFeed }
 								: homeTitle
 				}
-				// A home's map is behind its title's "more" on the feed; on its
-				// neighbourhood's page the corner is Map again, on the home's own
-				// address ("More homes ›" stood there for a day — owner,
-				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
-				// No Map over a home at all since phase801 (owner, 2026-12-08:
-				// 「房子卡上面也不要这个map button」) — its map is on its own page.
-				onOpenMap={
-					deckName || homeTitle || card?.kind === "listing"
-						? undefined
-						: openMap
-				}
+				// No Map in the block (phase1083; owner, 2026-12-20, 「好」): the
+				// place label on the film opens the same map, and the Explore
+				// page has one. Over a home there has been none since phase801;
+				// its map is behind its title's "more".
 				onOpenYou={() => router.navigate("/(tabs)/you")}
 				onOpenPicks={() => setPicksOpen(true)}
 				onOpenCell={
@@ -2472,8 +2449,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							height: page.cardHeight,
 						}}
 						shared={!!topCard && !!shareTargetForCard(topCard)}
-						{...(tutorialDeck ? { deckLabel: tutorialDeck } : {})}
-						agent={isAgent}
 						onDone={finishTutorial}
 					/>
 				)}

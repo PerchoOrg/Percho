@@ -9,6 +9,8 @@
  * (a tap on a timeline stop, a plan, the sources).
  */
 import type { CityDetailDTO } from "@percho/shared/city";
+import type { GlanceTopic } from "@percho/shared/glance";
+import { holdingLine } from "../community/explore";
 
 type Fundamentals = Pick<
 	CityDetailDTO,
@@ -43,9 +45,11 @@ export function percentOf(value: string): number | null {
 }
 
 /**
- * The AT A GLANCE tiles: growth first (its last value IS the population, so a
- * separate population tile is dropped), then the state comparisons, then the
- * remaining stats — a percentage as a split bar, anything else as a figure.
+ * The small cards the sheets draw — under "At a glance" on the page itself
+ * until phase1083; `glancePart` says which sheet each is in. Growth first (its
+ * last value IS the population, so a separate population card is dropped),
+ * then the state comparisons, then the remaining stats — a percentage as a
+ * split bar, anything else as a figure.
  */
 export function glanceTiles(d: Fundamentals): GlanceTile[] {
 	const tiles: GlanceTile[] = [];
@@ -164,6 +168,7 @@ type City = Pick<
 	| "everyday"
 	| "hazards"
 	| "crime"
+	| "holding"
 >;
 
 /** "South Forsyth Middle" → "South Forsyth Middle School"; any other name as it is. */
@@ -190,19 +195,20 @@ export function otherRankings(d: City): City["rankings"] {
 }
 
 /**
- * The Schools tile: the best-ranked school at each level — elementary,
- * middle, high — the name in full and its published rank (owner 2026-11-24:
- * "schools 只显示3个小初高排名最高的"). For a day it listed every ranked school
- * (phase372, "学校应该有很多吧 只看到三个"); those, and every other school in
- * and around the city, are in the sheet the tile opens.
+ * The best-ranked school at each level — elementary, middle, high — the name
+ * in full and its published rank (owner 2026-11-24: "schools 只显示3个小初高
+ * 排名最高的"). The Schools tile names the best of the three (`cityTiles`).
+ * For a day it listed every ranked school (phase372, "学校应该有很多吧 只看到
+ * 三个"); those, and every other school in and around the city, are in the
+ * sheet the tile opens.
  */
 export function schoolRows(d: City): {
 	name: string;
-	/** "Elementary" — the tile's badge is headed by it (phase390). */
+	/** "Elementary" */
 	level: string;
 	/** "#10 in Georgia" */
 	rank?: string;
-	/** The two halves of `rank`, for a badge that sets them apart. */
+	/** The two halves of `rank`, for a tile that sets them apart. */
 	place?: string;
 	scope?: string;
 }[] {
@@ -247,9 +253,6 @@ export function crimeFigure(d: Pick<City, "crime">): string | null {
 	return d.crime ? `${d.crime.violent} ${d.crime.against}'s rate` : null;
 }
 
-/** How many single hazards the Safety tile names under the overall rating. */
-export const TILE_HAZARDS = 3;
-
 /** FEMA's "Relatively Low" → "Low"; "Very Low" → "Very low". The sheet keeps FEMA's words. */
 export function shortRating(rating: string): string {
 	const short = rating.replace(/^Relatively /, "");
@@ -260,8 +263,9 @@ const HAZARD_SCALE = ["very low", "low", "moderate", "high", "very high"];
 
 /**
  * Where a FEMA rating sits on its five steps, 1 (Very Low) to 5 (Very High) —
- * the pips beside the word (phase390). 0 for a rating that is not one of the
- * five ("No Rating", "Insufficient Data"): no pips, the words alone.
+ * the pips beside the word (phase390; in the Safety sheet since phase1083). 0
+ * for a rating that is not one of the five ("No Rating", "Insufficient
+ * Data"): no pips, the words alone.
  */
 export function hazardLevel(rating: string): number {
 	return HAZARD_SCALE.indexOf(shortRating(rating).toLowerCase()) + 1;
@@ -275,34 +279,17 @@ export function crimeLevel(d: Pick<City, "crime">): number {
 }
 
 /**
- * The Safety tile: the composite natural-hazard rating, then Flood — the one
- * the owner named (2026-11-24: "flood等自然因素") — then the highest-rated of
- * the rest. `hazards.rows` arrives highest first.
+ * How many everyday kinds are read for the Convenience tile's nearest place,
+ * and how many drives the side-by-side compares.
  */
-export function hazardRows(
-	d: Pick<City, "hazards">,
-): { label: string; rating: string; level: number }[] {
-	if (!d.hazards) return [];
-	const flood = d.hazards.rows.filter((r) => r.label === "Flood");
-	const rest = d.hazards.rows.filter((r) => r.label !== "Flood");
-	return [
-		{ label: "Natural hazards, overall", rating: d.hazards.overall },
-		...[...flood, ...rest].slice(0, TILE_HAZARDS),
-	].map((r) => ({
-		label: r.label,
-		rating: shortRating(r.rating),
-		level: hazardLevel(r.rating),
-	}));
-}
-
-/** How many everyday kinds, and how many drives, the Convenience tile names. */
 export const TILE_EVERYDAY = 4;
 export const TILE_DRIVES = 2;
 
 /**
- * The Convenience tile's everyday rows: the closest place of each kind to the
- * city's centre — "Groceries · Publix · 0.9 mi" (owner 2026-11-24: "不只是距离
- * downtown和机场的距离 要生活上的方便"). The rest of each kind is in the sheet.
+ * The closest place of each kind to the city's centre — "Groceries · Publix ·
+ * 0.9 mi" (owner 2026-11-24: "不只是距离downtown和机场的距离 要生活上的方便").
+ * The Convenience tile's rows until phase1083; now what its figure falls back
+ * on for a city with no drive time. Every place of each kind is in the sheet.
  */
 export function everydayRows(
 	d: Pick<City, "everyday">,
@@ -317,14 +304,14 @@ export function everydayRows(
 
 /**
  * The drives that have a time, off-peak to rush. A label is "Downtown Atlanta
- * · 30 mi"; the miles are kept apart from the name. The tile names the first
- * `TILE_DRIVES` under the everyday places; the sheet charts them all.
+ * · 30 mi"; the miles are kept apart from the name. The tile's figure is the
+ * first; the sheet charts them all.
  */
 export function driveRows(d: City): {
 	place: string;
 	miles?: string;
 	time: string;
-	/** Off-peak to rush, for the span the tile draws. */
+	/** Off-peak to rush. */
 	minutes: { min: number; max: number };
 }[] {
 	return d.gettingAround.flatMap((r) =>
@@ -350,8 +337,12 @@ function placeAndMiles(label: string): { place: string; miles?: string } {
 
 const isHomeValue = (label: string) => /median home value/i.test(label);
 const isRent = (label: string) => /^median rent$/i.test(label.trim());
+const isOwned = (label: string) => /owner-occupied/i.test(label);
 
-/** The Cost tile: what a home is worth here, and what one rents for. */
+/**
+ * What a home is worth here, and what one rents for — the Cost tile's figure
+ * for a city with no month of holding worked out.
+ */
 export function costRows(
 	d: City,
 ): { label: string; value: string; note?: string }[] {
@@ -369,13 +360,130 @@ export function costRows(
 }
 
 /**
- * Which glance tile belongs to which part of the page: growth is Potential's,
- * home value and rent are Cost's, and the rest — people, income, schooling —
- * stays under At a glance. One figure, one place.
+ * Which sheet a small card is drawn in: growth is Potential's; home value,
+ * rent and the share of homes owned are Cost's. The rest — income, schooling,
+ * whatever else the city counts — had a section of the page, "At a glance",
+ * until phase1083 (owner 2026-12-20 「全部按照推荐的做」 on
+ * `/demos/app-subtraction-v1`); it follows the forecast in the Potential
+ * sheet. One figure, one place.
  */
-export function glancePart(t: GlanceTile): "potential" | "cost" | "glance" {
+export function glancePart(t: GlanceTile): "potential" | "cost" | "rest" {
 	if (t.kind === "growth") return "potential";
 	if (t.kind === "compare" && isHomeValue(t.label)) return "cost";
 	if (t.kind === "stat" && isRent(t.label)) return "cost";
-	return "glance";
+	if (isOwned(t.label)) return "cost";
+	return "rest";
+}
+
+// ─── the tiles, small (phase1083) ───────────────────────────────────────────
+
+export interface CityTile {
+	/** The sheet the tile opens, named as a feed figure names it. */
+	key: GlanceTopic;
+	/** The tile's head: "Safety". */
+	label: string;
+	figure: string;
+	line: string;
+}
+
+type Finding = Pick<CityTile, "figure" | "line">;
+
+const placeNo = (place: string | undefined) =>
+	Number((place ?? "").replace(/[^\d]/g, "")) || Number.MAX_SAFE_INTEGER;
+
+/**
+ * Safety: violent crime in a word against the state's rate (owner 2026-11-24:
+ * "只定性 … 不显示具体数量"); for a city with no figure, FEMA's overall
+ * natural-hazard rating.
+ */
+function safetyTile(d: City): Finding | null {
+	if (d.crime) {
+		return {
+			figure: d.crime.violent,
+			line: `${d.crime.against}'s violent-crime rate`,
+		};
+	}
+	return d.hazards
+		? {
+				figure: shortRating(d.hazards.overall),
+				line: "natural hazards, overall",
+			}
+		: null;
+}
+
+/** Schools: the best published rank of the three levels, and whose it is. */
+function schoolsTile(d: City): Finding | null {
+	const [first, ...rest] = schoolRows(d);
+	if (!first) return null;
+	const best = rest.reduce(
+		(a, r) => (placeNo(r.place) < placeNo(a.place) ? r : a),
+		first,
+	);
+	return best.place
+		? {
+				figure: best.place,
+				line: [best.scope, best.name].filter(Boolean).join(" · "),
+			}
+		: { figure: best.level, line: best.name };
+}
+
+/**
+ * Convenience: the first drive, off-peak to rush — "49–74 min" over "to
+ * downtown Atlanta". With no drive that has a time, the nearest everyday
+ * place.
+ */
+function convenienceTile(d: City): Finding | null {
+	const drive = driveRows(d)[0];
+	if (drive) {
+		return {
+			figure: drive.time,
+			line: `to ${drive.place.replace(/^Downtown\b/, "downtown")}`,
+		};
+	}
+	const [first, ...rest] = everydayRows(d);
+	if (!first) return null;
+	const nearest = rest.reduce((a, r) => (r.miles < a.miles ? r : a), first);
+	return { figure: `${nearest.miles} mi`, line: nearest.name };
+}
+
+/** Potential: how many live here, and how that has grown. */
+function potentialTile(d: City): Finding | null {
+	const latest = d.growth.series[d.growth.series.length - 1];
+	return latest
+		? {
+				figure: latest.value.toLocaleString("en-US"),
+				line: ["residents", d.growth.takeaway].filter(Boolean).join(" · "),
+			}
+		: null;
+}
+
+/** Cost: a month of holding the typical home; without one, what a home is worth. */
+function costTile(d: City): Finding | null {
+	if (d.holding) {
+		return { figure: d.holding.display, line: holdingLine(d.holding) };
+	}
+	const first = costRows(d)[0];
+	return first
+		? { figure: first.value, line: first.label.toLowerCase() }
+		: null;
+}
+
+/**
+ * The page's tiles, in the owner's order (2026-11-22: "safety, schools,
+ * convenience, potential, cost"), each ONE figure and one line — phase1083,
+ * owner 2026-12-20 「全部按照推荐的做」 on `/demos/app-subtraction-v1`. From
+ * phase390 a tile was a full row of rows, badges, bars and a donut that its
+ * sheet drew again. A tile with nothing behind it is not in the list.
+ */
+export function cityTiles(d: City): CityTile[] {
+	const all: [GlanceTopic, string, Finding | null][] = [
+		["safety", "Safety", safetyTile(d)],
+		["schools", "Schools", schoolsTile(d)],
+		["convenience", "Convenience", convenienceTile(d)],
+		["potential", "Potential", potentialTile(d)],
+		["cost", "Cost", costTile(d)],
+	];
+	return all.flatMap(([key, label, finding]) =>
+		finding ? [{ key, label, ...finding }] : [],
+	);
 }
