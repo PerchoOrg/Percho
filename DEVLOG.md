@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:58 UTC — phase1069.12: 217 earlier films supplemented — all on /review
+
+**Run**: `GEMINI_VO_MODEL=claude-opus-5-5 tour:batch <217> --replan --supplement usable` — every film on show but the twenty reworked today and Old Town Suwanee. 217 ok, 0 failed.
+**Checked after** (against each film's cut before 19:20): shots 3,535 → 5,298 (1,892 photos added, unusable ones out and mostly filled); film length summed 11,094 s → 16,916 s (a film averages 51 → 78 s; 73 reach ~90 s); every film grew. No usable shot of a film lost; no unusable photo in any new plan; no photo `approved` with a board defect's reason (the phase1069.9 fix held).
+**Cost**: Opus 221 calls, $25.82 — the Claude ledger is at $288.65 of its $330 cap ($41 left). A send-back's re-plan writes with Opus too (phase1069.4).
+**Boards**: 217 in To review, none passed by me. A film's cut changes only when its board is passed.
+**Learnings**: never switch branches in a worktree a batch is running from — the merge into main went through ws4 mid-run (a second's window; no run read the old files, checked).
+
 ## 2026-12-20 19:20 UTC — phase1069.11: one rule — a photo is usable or it is not; every earlier film supplemented once
 
 **Owner**, after the page: 「绿的照片没有问题 是好照片可以用 红的确实有问题 不能用」; then 「你现在搞得我有点乱 一会儿批准的 补的 拒绝的 等等等等 别搞那么复杂 就一个：根据我们最新的标准和tag 照片能不能用一目了然 然后对之前的视频做一次补充就好」.
