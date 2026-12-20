@@ -14,6 +14,10 @@
  *               agent      nothing more
  *               not said   the budget too; the answers lean the order (`soft`)
  *
+ * An agent — by their account (sign-in asks agent or buyer) or an old "agent"
+ * answer — is not asked why: they are asked where most of their clients buy
+ * (`q-agent-area`), and nothing after it (phase1081).
+ *
  * phase773 asked five: also whether they live in Atlanta, near where (or
  * which part) and how far along. The owner took them out (phase786):
  * 「你住在亚特兰大吗 想住在哪一带附近 这些没必要， 如果没有明显的用户的
@@ -71,6 +75,14 @@ export function whyOf(answers: Answers): Why | undefined {
 		: undefined;
 }
 
+/**
+ * Why, as the deck reads it: an agent's account is an agent whatever was
+ * answered.
+ */
+function whyNow(answers: Answers, agent: boolean): Why | undefined {
+	return agent ? "agent" : whyOf(answers);
+}
+
 /** A buyer, or someone who has not said: the budget is theirs to be asked. */
 function mayBuy(why: Why | undefined): boolean {
 	return why === undefined || why === "buying";
@@ -100,20 +112,72 @@ export function asks(answers: Answers): "always" | "after-like" | "never" {
 			: "always";
 }
 
+/** An agent's one question: where most of their clients buy. */
+export const AGENT_QUESTION_ID = "q-agent-area";
+
 /**
  * The opening questions this person is asked, in order. `settled` holds the
- * questions what they did in Search already answered (`settledBySearch`).
+ * questions what they did in Search already answered (`settledBySearch`);
+ * `agent`, an agent's account (`GenerateFeedInput.agent`).
  */
 export function openingPath(
 	answers: Answers,
 	settled?: ReadonlySet<string>,
+	agent = false,
 ): readonly TradeoffCardV3[] {
-	const why = whyOf(answers);
+	const why = whyNow(answers, agent);
 	return OPENERS.filter((q) => {
+		if (why === "agent") return q.id === AGENT_QUESTION_ID;
+		if (q.id === AGENT_QUESTION_ID) return false;
 		if (q.id === "q-why") return true;
-		if (settled?.has(q.id) || why === "agent") return false;
+		if (settled?.has(q.id)) return false;
 		return q.id === "q-budget" ? mayBuy(why) : true;
 	});
+}
+
+/**
+ * The trade-offs each kind of person is asked (owner, 2026-12-20, on
+ * `/demos/question-review-v2`, with 「租房也问新旧」「经纪人不问价位」):
+ *
+ *       buying, or not said   every one
+ *       renting               every one but gated-or-fees: the landlord pays
+ *                             the association
+ *       exploring             established-or-new and Saturday, once they like
+ *                             a place (`asks`) — nothing of money or schools
+ *       agent                 none (`openingPath` holds their one question)
+ */
+const EXPLORING_ASKS: ReadonlySet<string> = new Set([
+	"to-trees-vs-new-streets",
+	"to-saturday",
+]);
+const RENTING_SKIPS: ReadonlySet<string> = new Set(["to-gate"]);
+
+export function asksTradeoff(
+	answers: Answers,
+	agent: boolean,
+	cardId: string,
+): boolean {
+	switch (whyNow(answers, agent)) {
+		case "agent":
+			return false;
+		case "exploring":
+			return EXPLORING_ASKS.has(cardId);
+		case "renting":
+			return !RENTING_SKIPS.has(cardId);
+		default:
+			return true;
+	}
+}
+
+/** Whether a question is one of this person's at all — for My picks. */
+export function isAskedOf(
+	card: TradeoffCardV3,
+	answers: Answers,
+	agent: boolean,
+): boolean {
+	return card.first !== undefined
+		? openingPath(answers, undefined, agent).some((q) => q.id === card.id)
+		: asksTradeoff(answers, agent, card.id);
 }
 
 /**

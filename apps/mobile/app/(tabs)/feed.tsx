@@ -114,6 +114,7 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
+import { isAskedOf } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
 	deckNamed,
@@ -372,7 +373,10 @@ function answerIndex(
 	return a.chose === "right" ? 1 : 0;
 }
 
-/** The question cards in the owner's look, for My picks: the opening's first. */
+/**
+ * The question cards in the owner's look, for My picks: the opening's first.
+ * Each person sees only their own (`isAskedOf`, phase1081).
+ */
 const PICK_CARDS = TRADEOFFS.filter(
 	(t) => t.look !== undefined && !t.retired,
 ).sort((a, b) => (a.first ?? 99) - (b.first ?? 99));
@@ -1461,7 +1465,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/** My picks: every question in the owner's look, with what was said. */
 	const [picksOpen, setPicksOpen] = useState(false);
-	const pickTopics: PickTopic[] = PICK_CARDS.map((card) => ({
+	const pickTopics: PickTopic[] = PICK_CARDS.filter((card) =>
+		isAskedOf(card, signals.answers, isAgent),
+	).map((card) => ({
 		cardId: card.id,
 		topic: card.topic ?? card.prompt,
 		answers:

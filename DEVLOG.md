@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 16:25 UTC — phase1081: each kind of person is asked their own questions; an agent is asked where their clients buy
+
+**Owner**, on `/demos/question-review-v2` part A: 「租房也问新旧」「经纪人不问价位」, then 「改完ota」.
+**What each is asked now**: buying (or not said) — why, budget, all six trade-offs, as before. Renting — why and five: not gated-or-fees (the landlord pays the association); still no budget (sale prices only). Exploring — why; established-or-new and Saturday after a first like. Agent — one new question, "Where do most of your clients buy?" (North / Northeast / Northwest / Intown Atlanta), nothing else.
+**How**: `opening.ts` — `openingPath(answers, settled, agent)` gives an agent `q-agent-area` in place of why (their account, or an old "agent" answer); `asksTradeoff()` gates the trade-offs per person, `isAskedOf()` gates My picks. `generate-feed.ts` — `questionAt` deals an agent their opener only; `pickPlaceQuestion` skips what `asksTradeoff` refuses. The answer is a `region` condition (`regions.ts`), soft: their part of the metro leads, the deck still mixes. Four rows leave no room for a photo (the slot would be ~40 pt), so the agent's card is bare, like the first question everyone else gets — not the photo top the proposal page said.
+**Tests**: rules per person, the agent's deck before and after answering, My picks per person; the Search-settles test now uses a renter (an explorer is no longer asked home kind or schools). Mobile vitest 1445/1445, tsc clean.
+**Numbering**: two sessions each used phase1078 today (mine: question photos, `cb7f5315b`); this one was phase1080 until another session's phase1080 merged first.
+
 ## 2026-12-20 16:16 UTC — phase1080: the first film's sound confirmed fixed on his phone; the trace taken out
 
 **Number**: committed and merged as `phase1079` (`e35a12ce9`, merge `442d9405f`, branch `phase1079/trace-out`) — the number was already taken by `phase1079/device-id`; the check saw it and the merge went on. This entry is phase1080.
