@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 20:17 UTC — phase1082: demo — subtitles filled to the line; one line or two at a time
+
+**Objective**: owner: 「字幕总是显示半句话很丑 能不能显示完整一行」, then, after my two options (A two lines evened / B one line, better breaks), 「能不能尽量占满一整行 剩余的一行、 demo看看」.
+**Found** (80 films' scripts on show, 909 sentences, read-only): a sentence is a median 3.8 lines wide at New York 19 pt in the card's 246 pt; 5% fit one line, 21% two. Cues average 3.3 words — every cue is a piece of a sentence whatever the cutter does, which is the "half sentence". Bugs in today's cutter seen on the way: a middle initial ends a sentence ("Crawford W. / Long Museum"); "zero-entry pool" shows as "0-entry"; "eight and a half" as "8 and / a half"; a figure before a comma counts as a bad end ("Built in 1884,").
+**Actions**: `apps/web/public/demos/film-subtitles-v10/index.html` — Covington (city), Waterhaven, Sugarloaf Country Club (their playing body cuts), three phones in sync: today's cues as stored; ① one line at a time, each line filled as far as it goes (gives back words only to end at a comma ≥80% full, or to keep a name / figure / small word whole ≥60% full), the sentence's remainder on its own line, never one word alone; ② the same lines two at a time, a sentence always starting a new screen. Plus every narration line's three cuts at real size. Cues timed exactly as the worker does: each line placed by `backfill_film_cues.placed_lines` from its kept recording, pauses from `worker._silences` (re-computing today's cues this way matched the stored ones to 0.01 s on all three). Demo cutter in `/tmp/percho-scratch/subs/variants.py` (not in the repo).
+**Decisions**: ① is what he asked for literally, but over the 80 scripts it is no fuller than today (47% vs 48% of lines ≥80% of the width; 8% vs 3% under half — the remainders) and still 3.2 words a cue; ② shows 5.8. Said so on the page rather than leave it out.
+**Next steps**: his ① or ②. Either: the cutter into `captions.py` with tests (and the four bugs above), backfill the films on show (`backfill_film_cues.py --playing --apply`, no voice, no render). ② also needs `numberOfLines={2}` in `CommunityFace` / `TourHero` and an OTA.
+
 ## 2026-12-20 19:58 UTC — phase1069.12: 217 earlier films supplemented — all on /review
 
 **Run**: `GEMINI_VO_MODEL=claude-opus-5-5 tour:batch <217> --replan --supplement usable` — every film on show but the twenty reworked today and Old Town Suwanee. 217 ok, 0 failed.
