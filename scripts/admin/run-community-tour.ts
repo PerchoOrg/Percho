@@ -35,6 +35,8 @@
  *   pnpm tour windward --run <id> --steps plan --grow [--replace <photo-id,…>]
  *                      # every shot kept, new nearby places with strong pictures added to the
  *                      # length the material asks for (phase1069.7)
+ *   pnpm tour windward --run <id> --steps plan --supplement scripts/admin/data/returned-photos-2026-12-19.json
+ *                      # every shot kept; only the listed photos added (phase1069.8)
  *   pnpm tour windward --run <id> --steps plan --keep-lines
  *                      # planned again; a section showing the same photos keeps its line
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
@@ -251,7 +253,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--section' &&
       argv[argv.indexOf(a) - 1] !== '--draft' &&
       argv[argv.indexOf(a) - 1] !== '--keep-board' &&
-      argv[argv.indexOf(a) - 1] !== '--replace',
+      argv[argv.indexOf(a) - 1] !== '--replace' &&
+      argv[argv.indexOf(a) - 1] !== '--supplement',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -623,12 +626,21 @@ async function main() {
         {
           const current = (await getRun(sb, runId as string, scope)) ?? run;
           const argv = process.argv.slice(2);
+          // `--supplement <file>`: a JSON list of photo ids (phase1069.8).
+          const listed = flagValue(argv, 'supplement');
+          const supplement = listed
+            ? new Set<string>(JSON.parse(readFileSync(listed, 'utf8')) as string[])
+            : undefined;
           result = await runPlan(
             sb,
             current,
             (await keepBoardOf(sb, flagValue(argv, 'keep-board'), runId as string)) ??
-              replacing(current.step_results, flagValue(argv, 'replace'), argv.includes('--grow')),
-            { keepLines: argv.includes('--keep-lines'), grow: argv.includes('--grow') },
+              replacing(
+                current.step_results,
+                flagValue(argv, 'replace'),
+                argv.includes('--grow') || Boolean(supplement),
+              ),
+            { keepLines: argv.includes('--keep-lines'), grow: argv.includes('--grow'), supplement },
           );
         }
         // The community's own photos were all dropped by `tag`, so `listings`

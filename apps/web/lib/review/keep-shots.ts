@@ -111,6 +111,13 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
   isShop: (bucket: string) => boolean,
   /** Which place comes first — the nearest, from the plan. Fresh's order when absent. */
   rank?: (poiId: string) => number,
+  /**
+   * Only these photos come in (phase1069.8 — the photos rejected before and
+   * usable now). A place the film shows may then take more of its own,
+   * placed after its last shot; a shop is then a place like any other, so
+   * long as the film keeps no more shops than other places.
+   */
+  only?: (photoId: string) => boolean,
 ): GrowResult<T> {
   const seconds = (list: readonly T[]) =>
     list.reduce((sum, s) => sum + s.duration_s, 0) - xfade * Math.max(0, list.length - 1);
@@ -122,7 +129,8 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
   const typical = lengths[Math.floor(lengths.length / 2)] ?? 0;
   const places = new Map<string, T[]>();
   for (const s of fresh) {
-    if (!s.poi_id || shown.has(s.poi_id) || used.has(s.photo_id)) continue;
+    if (!s.poi_id || used.has(s.photo_id)) continue;
+    if (only ? !only(s.photo_id) : shown.has(s.poi_id)) continue;
     const shot = s.duration_s < typical ? { ...s, duration_s: typical } : s;
     places.set(s.poi_id, [...(places.get(s.poi_id) ?? []), shot]);
   }
@@ -132,18 +140,34 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
     .map(([id, shots], i) => ({ shots, at: rank ? rank(id) : i }))
     .sort((a, b) => a.at - b.at)
     .map((p) => p.shots);
+  const isShown = (p: readonly T[]) => shown.has(p[0]?.poi_id ?? '');
   const queue = [
-    ...ranked.filter((p) => !isShop(bucketOf(p))),
-    ...ranked.filter((p) => isShop(bucketOf(p))),
+    // More of what the film shows first, then new places.
+    ...ranked.filter((p) => isShown(p)),
+    ...ranked.filter((p) => !isShown(p) && !isShop(bucketOf(p))),
+    ...ranked.filter((p) => !isShown(p) && isShop(bucketOf(p))),
   ];
   let shots = [...film];
   const added = new Set<T>();
   let others = 0;
   let shops = 0;
+  // The film's own places of each sort, for `only`'s rule on shops.
+  const placesOf = (shop: boolean) =>
+    new Set(
+      shots
+        .filter((s) => s.bucket !== 'amenities' && isShop(s.bucket ?? 'other') === shop)
+        .map((s) => s.poi_id),
+    ).size;
   for (const place of queue) {
     const bucket = bucketOf(place);
     const shop = isShop(bucket);
-    if (shop && shops >= Math.max(1, Math.floor(others / 2))) continue;
+    const more = isShown(place);
+    if (shop && !more) {
+      if (
+        only ? placesOf(true) + 1 > placesOf(false) : shops >= Math.max(1, Math.floor(others / 2))
+      )
+        continue;
+    }
     if (seconds([...shots, ...place]) > maxSeconds) continue;
     // After the film's last shot of this kind; else after the last shot of a
     // kind `fresh` plays before it; else right after the opening act.
@@ -154,7 +178,13 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
       while (i < shots.length && shots[i]?.bucket === 'amenities') i++;
       return i - 1;
     })();
-    let at = lastOf((b) => b === bucket);
+    // More of a place the film shows plays right after it.
+    // The community's own places play in its opening act, not after a closing shot.
+    let at = more
+      ? bucket === 'amenities'
+        ? openingEnd
+        : shots.reduce((last, s, i) => (s.poi_id === place[0]?.poi_id ? i : last), -1)
+      : lastOf((b) => b === bucket);
     if (at < 0) {
       const before = new Set(order.slice(0, order.indexOf(bucket)));
       at = lastOf((b) => before.has(b) && b !== 'amenities');
@@ -162,6 +192,7 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
     at = Math.max(at, openingEnd);
     shots = [...shots.slice(0, at + 1), ...place, ...shots.slice(at + 1)];
     for (const s of place) added.add(s);
+    if (more) continue;
     if (shop) shops += 1;
     else others += 1;
   }

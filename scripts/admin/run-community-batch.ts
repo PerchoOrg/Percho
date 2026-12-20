@@ -44,6 +44,13 @@
  *     the same, and grown (phase1069.7 — 「大部分tour新增好的素材 而不是减少很多」):
  *     nearby places with a strong picture the film does not show come in, to
  *     the length the material asks for (`growShots`).
+ *   pnpm tour:batch <slug…> --replan --supplement <file>
+ *     the film supplemented (phase1069.8 — owner: 「对以前的片子增补哪些曾经被认为
+ *     是拒绝的照片 但是在新规则和人工校准下是可以用的 而不是删掉新拒绝的照片 但是
+ *     如果照片确实有问题 让我review 我来决定」): every shot kept, a rejected one
+ *     too — the board's note names those for the reviewer — and only the listed
+ *     photos added (`scripts/admin/data/returned-photos-2026-12-19.json`: those
+ *     the re-judge returned, and the owner's own keeps).
  *   pnpm tour:batch <slug…> --replan --whole
  *     the film arranged again from the photos as they are judged now
  *     (phase1069 — 「不要重来research 就只是编排部分」): `tag,plan` on that
@@ -256,7 +263,12 @@ async function main() {
   const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
   const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
-  const valued = new Set([flag(argv, 'parallel'), flag(argv, 'api-parallel'), flag(argv, 'logs')]);
+  const valued = new Set([
+    flag(argv, 'parallel'),
+    flag(argv, 'api-parallel'),
+    flag(argv, 'logs'),
+    flag(argv, 'supplement'),
+  ]);
   const slugs = argv.filter((a) => !a.startsWith('--') && !valued.has(a));
   if (slugs.length === 0) {
     console.error(
@@ -340,6 +352,9 @@ async function main() {
     const { openBoard } = await import('../../apps/web/lib/review/boards.js');
     const whole = argv.includes('--whole');
     const grow = argv.includes('--grow');
+    // `--supplement <file>`: every shot kept, a rejected one too; only the
+    // listed photos added (phase1069.8).
+    const supplementFile = flag(argv, 'supplement');
     const queue = [...slugs];
     const worker = async () => {
       for (let slug = queue.shift(); slug; slug = queue.shift()) {
@@ -354,7 +369,10 @@ async function main() {
           .eq('id', film.runId)
           .single();
         let rejected: string[] = [];
-        if (!whole) {
+        if (supplementFile) {
+          // Nothing is taken out: what is rejected now is the reviewer's call.
+          rejected = await rejectedIn(sb, film);
+        } else if (!whole) {
           rejected = await rejectedIn(sb, film);
           if (rejected.length === 0 && !grow) {
             console.log(`skip ${slug} — nothing in the film is rejected; no call, no board`);
@@ -364,14 +382,16 @@ async function main() {
         const code = await tour(
           slug,
           whole ? REPLAN : 'plan',
-          whole
-            ? ['--run', film.runId, '--keep-lines']
-            : [
-                '--run',
-                film.runId,
-                ...(rejected.length ? ['--replace', rejected.join(',')] : []),
-                ...(grow ? ['--grow'] : []),
-              ],
+          supplementFile
+            ? ['--run', film.runId, '--supplement', supplementFile]
+            : whole
+              ? ['--run', film.runId, '--keep-lines']
+              : [
+                  '--run',
+                  film.runId,
+                  ...(rejected.length ? ['--replace', rejected.join(',')] : []),
+                  ...(grow ? ['--grow'] : []),
+                ],
         );
         if (!finish(slug, code, 'first')) continue;
         const { data: after } = await sb
@@ -397,7 +417,10 @@ async function main() {
           (before?.step_results as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)
             ?.photos?.shots ?? []
         ).map((s) => String(s.photo_id ?? ''));
-        if (ids.join() === film.photoIds.join() || (grow && ids.join() === planned.join())) {
+        if (
+          ids.join() === film.photoIds.join() ||
+          ((grow || supplementFile) && ids.join() === planned.join())
+        ) {
           // Nothing to look at: the run goes back to the plan the film was cut from.
           const put = await sb
             .from('community_tour_runs')
@@ -413,9 +436,27 @@ async function main() {
         const replaced = photos.kept?.replaced ?? [];
         const emptied = photos.kept?.emptied ?? [];
         const grown = photos.kept?.added ?? [];
+        // The shots of the film rejected since it was cut, kept for the reviewer.
+        const { data: why } = rejected.length
+          ? await sb.from('poi_photos').select('id, rejection_reason').in('id', rejected)
+          : { data: [] };
+        const reasonOf = new Map(
+          ((why ?? []) as Array<{ id: string; rejection_reason: string | null }>).map((r) => [
+            r.id,
+            (r.rejection_reason ?? 'sent back for this community').replace(
+              /^board: /,
+              'sent back: ',
+            ),
+          ]),
+        );
+        const flagged = ids.flatMap((id, i) =>
+          rejected.includes(id) ? [`shot ${i + 1} (${reasonOf.get(id) ?? 'rejected'})`] : [],
+        );
         const what = whole
           ? `${ids.length} shots (was ${film.photoIds.length}), ${fresh} new`
-          : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}${grow ? `, ${grown.length} added (${film.photoIds.length} → ${ids.length} shots)` : ''}`;
+          : supplementFile
+            ? `${grown.length} added (${film.photoIds.length} → ${ids.length} shots), ${flagged.length} rejected kept for review`
+            : `${replaced.length ? `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ')} filled again` : 'nothing filled again'}${emptied.length ? `, ${emptied.length} left out` : ''}${grow ? `, ${grown.length} added (${film.photoIds.length} → ${ids.length} shots)` : ''}`;
         try {
           const b = await openBoard(
             sb,
@@ -424,9 +465,11 @@ async function main() {
             film.runId,
             whole
               ? null
-              : grow
-                ? `Every shot kept; rejected ones filled again, new nearby places added (${what}); ${lines}.`
-                : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
+              : supplementFile
+                ? `Every shot kept. Added ${grown.length} photo(s) rejected before and usable now: shots ${grown.join(', ') || '—'}. ${flagged.length ? `Rejected since the film was cut, kept for your call: ${flagged.join('; ')}.` : 'Nothing in it is rejected.'} ${lines}.`
+                : grow
+                  ? `Every shot kept; rejected ones filled again, new nearby places added (${what}); ${lines}.`
+                  : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
           );
           console.log(`ok   ${slug} — ${what}; ${lines} | board v${b.version}`);
         } catch (e) {

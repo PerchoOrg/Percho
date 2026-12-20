@@ -22,6 +22,7 @@ import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
 import {
   FILM_SECONDS_MIN,
+  MATERIAL_SECONDS_MAX,
   fitToSeconds,
   lengthBudget,
   materialSeconds,
@@ -69,7 +70,16 @@ export async function runPlan(
    * keeps its line and its recording (`standingLines`, phase1069.4). Always so
    * for a send-back.
    */
-  opts: { keepLines?: boolean; grow?: boolean } = {},
+  opts: {
+    keepLines?: boolean;
+    grow?: boolean;
+    /**
+     * Grow with these photos only (phase1069.8 — owner: 「对以前的片子增补哪些
+     * 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的」): every shot
+     * of the film stays, a rejected one too, for the reviewer to judge.
+     */
+    supplement?: ReadonlySet<string>;
+  } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
     results?: Record<string, unknown>;
@@ -201,8 +211,9 @@ export async function runPlan(
   // 是大部分tour新增好的素材 而不是减少很多」) may take any place within seven
   // miles with a strong picture, not only what `resolve` picked: the places
   // the page after the film found, whose photos are fetched and judged.
+  const supplement = opts.supplement;
   const growing = Boolean(
-    opts.grow &&
+    (opts.grow || supplement) &&
       keep &&
       run.scope.kind === 'community' &&
       !(run.step_results.spotlight as { agent_film_id?: string } | undefined)?.agent_film_id,
@@ -213,8 +224,10 @@ export async function runPlan(
           .filter(
             (p) =>
               p.status !== 'rejected' &&
-              (p.picture_rule ?? 0) >= PICTURE_RULE &&
-              (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE,
+              (supplement
+                ? supplement.has(p.id)
+                : (p.picture_rule ?? 0) >= PICTURE_RULE &&
+                  (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE),
           )
           .map((p) => p.poi_id)
       : [],
@@ -298,6 +311,9 @@ export async function runPlan(
   // cut has shown it is needed. (Until phase1063.19 also every photo with
   // people up close — `showsPeople`; the owner wants those in.)
   const crowded = new Set<string>(keep?.rejected ?? []);
+  // Supplementing, the pool offers a place's OTHER photos: the film's own are
+  // already in it.
+  if (supplement && growing) for (const id of keep?.shown ?? []) crowded.add(id);
   // This community's own verdicts (phase1032): a photo rejected here — a
   // board's send-back writes one — is never a candidate again. The shared
   // `poi_photos.status` stays the verdict for everywhere.
@@ -520,10 +536,11 @@ export async function runPlan(
       ? growShots(
           out.shots as Array<{ photo_id: string; duration_s: number }>,
           computed.shots as Array<{ photo_id: string; duration_s: number }>,
-          Math.max(seconds ?? 0, FILM_SECONDS_MIN),
+          supplement ? MATERIAL_SECONDS_MAX : Math.max(seconds ?? 0, FILM_SECONDS_MIN),
           TOUR_XFADE_S,
           (b) => COMMERCIAL_BUCKETS.has(b),
           (id) => distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY,
+          supplement ? (id) => supplement.has(id) : undefined,
         )
       : null;
     const shots = grown ? grown.shots : out.shots;
