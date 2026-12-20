@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Feed — subtitles at 15 pt</title><style>
+html,body{margin:0;height:100%;background:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;color:#111}
+body{display:flex;justify-content:center}
+.feed{width:100%;max-width:430px;height:100dvh;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+.slide{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;box-sizing:border-box;padding-top:env(safe-area-inset-top)}
+.intro{justify-content:center;padding:0 28px}.intro h1{font-size:24px;margin:0 0 10px}.intro p{font-size:15.5px;line-height:1.65;color:#333;margin:6px 0}.intro .go{margin-top:22px;color:#0E4534;font-weight:600}
+.nm{flex:none;height:44px;display:flex;align-items:center;gap:9px;padding:6px 24px 0;box-sizing:border-box;min-width:0}
+.tag{flex:none;height:24px;display:flex;align-items:center;background:#0E4534;color:#fff;font-size:12.3px;font-weight:650;padding:0 11px 0 16px;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);border-radius:0 4px 4px 0}
+.nm .name{font-size:17px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm .n{margin-left:auto;flex:none;font-size:12px;color:#888}
+.card{flex:1;margin:8px 16px 16px;border-radius:26px;background:#20262A;position:relative;overflow:hidden}
+.card video,.card img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92));pointer-events:none}
+.spot{position:absolute;left:12px;top:12px;max-width:60%;overflow:hidden;text-overflow:ellipsis;background:rgba(40,42,40,.55);color:#fff;font-size:13px;font-weight:600;border-radius:16px;padding:7px 12px;white-space:nowrap}.spot:empty{display:none}
+.snd{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:3}.snd.on{background:#fff;color:#111}
+/* The subtitle's box as the app draws it: 24 from the card's left, 88 kept for the round buttons (246 pt on a 390 phone). */
+.bl{position:absolute;left:24px;right:88px;bottom:34px;z-index:2}
+.sub{color:#fff;white-space:nowrap;font-family:ui-serif,"New York",Georgia,serif;font-size:15px;line-height:20px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.85);min-height:20px}
+.round{position:absolute;right:14px;bottom:26px;display:flex;flex-direction:column;align-items:center;color:#fff;font-size:12px;font-weight:600;z-index:2}
+.round b{width:50px;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:3px;background:#fff;color:#111;font-family:Georgia,serif;font-style:italic}
+.bar{position:absolute;left:16px;right:16px;bottom:12px;display:flex;gap:3px;z-index:2}.bar i{height:3px;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden;display:block}.bar i b{display:block;height:100%;width:0;background:#fff}
+.msg{padding:40px 28px;color:#555}
+</style></head><body>
+<div class="feed" id="feed">
+  <section class="slide intro">
+    <h1>Feed：字幕 15 号</h1>
+    <p>这一页和 App 的 feed 一样，一屏一部片子，上下滑动。字幕是打开页面时从线上实时读取的，和 App 收到的是同一份。</p>
+    <p>字幕用 New York 15 号；每行先塞满，剩下的放到最后一行。</p>
+    <p>后台还在把所有在播片子的字幕按新规则重切，还没切到的片子会显示旧的分行。刷新页面就能看到最新进度。</p>
+    <p id="count" style="color:#888">正在读取片子…</p>
+    <p class="go">↑ 往上滑开始</p>
+  </section>
+</div>
+<script src="/demos/city-card-bottom-v1/hls.light.min.js"></script>
+<script>
+const SOUND = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2l3-3v10l-3-3H3zM11 5.5a3.5 3.5 0 0 1 0 5"/></svg>';
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const feed = document.getElementById('feed');
+let soundOn = false;
+let active = null;
+
+function films(pool) {
+  const comm = (pool.communities || []).filter((c) => c.videoUrl && c.subtitles && c.subtitles.length)
+    .map((c) => ({ kind: 'Community', name: c.name, sub: c.city ? `${c.city}, ${c.state}` : '', video: c.videoUrl, poster: c.posterUrl || c.heroUrl, segs: c.tourSegments || [], subs: c.subtitles }));
+  const city = (pool.geoUnits || []).filter((g) => g.level === 'city' && g.videoUrl && g.subtitles && g.subtitles.length)
+    .map((g) => ({ kind: 'City', name: `${g.name}, ${g.state}`, sub: '', video: g.videoUrl, poster: g.heroUrl, segs: g.tourSegments || [], subs: g.subtitles }));
+  // Four communities, then a city, as long as both last.
+  const out = [];
+  let i = 0, j = 0;
+  while (i < comm.length || j < city.length) {
+    for (let k = 0; k < 4 && i < comm.length; k++) out.push(comm[i++]);
+    if (j < city.length) out.push(city[j++]);
+  }
+  return out;
+}
+
+function slide(f, n, total) {
+  const el = document.createElement('section');
+  el.className = 'slide';
+  const ends = f.segs.map((s) => s.endFraction);
+  const bars = ends.length ? ends.map((e, k) => `<i style="flex:${(e - (k ? ends[k - 1] : 0)).toFixed(4)}"><b></b></i>`).join('') : '<i style="flex:1"><b></b></i>';
+  el.innerHTML = `<div class="nm"><span class="tag">${f.kind}</span><span class="name">${esc(f.name)}</span><span class="n">${n}/${total}</span></div>
+    <div class="card"><img class="poster" src="${esc(f.poster || '')}" alt="" loading="lazy"><div class="scrim"></div>
+      <span class="spot"></span><button class="snd" aria-label="Sound">${SOUND}</button>
+      <div class="bl"><div class="sub"></div></div>
+      <div class="round"><b>i</b>Explore</div>
+      <div class="bar">${bars}</div></div>`;
+  el._film = f;
+  el.querySelector('.snd').addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.querySelectorAll('.snd').forEach((b) => b.classList.toggle('on', soundOn));
+    if (active && active._video) { active._video.muted = !soundOn; active._video.play().catch(() => {}); }
+  });
+  return el;
+}
+
+function start(el) {
+  const f = el._film;
+  const card = el.querySelector('.card');
+  const video = document.createElement('video');
+  video.playsInline = true; video.loop = true; video.muted = !soundOn; video.preload = 'auto';
+  video.setAttribute('playsinline', '');
+  card.insertBefore(video, card.querySelector('.scrim'));
+  if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = f.video;
+  else if (window.Hls && Hls.isSupported()) { el._hls = new Hls({ capLevelToPlayerSize: true }); el._hls.loadSource(f.video); el._hls.attachMedia(video); }
+  el._video = video;
+  video.play().catch(() => { video.muted = true; soundOn = false; document.querySelectorAll('.snd').forEach((b) => b.classList.remove('on')); video.play().catch(() => {}); });
+  const sub = el.querySelector('.sub');
+  const spot = el.querySelector('.spot');
+  const fills = [...el.querySelectorAll('.bar i b')];
+  const ends = f.segs.map((s) => s.endFraction);
+  let shown = null, spotShown = null;
+  const paint = () => {
+    if (el._video !== video) return;
+    const at = video.duration ? video.currentTime / video.duration : 0;
+    const cue = f.subs.find((c) => at >= c.from && at < c.to);
+    const text = cue ? cue.text : '';
+    if (text !== shown) {
+      shown = text;
+      sub.textContent = text;
+      // A line that runs over shrinks to 0.8, as the app's does.
+      let px = 15;
+      sub.style.fontSize = '15px';
+      while (sub.scrollWidth > sub.clientWidth + 0.5 && px > 12) { px -= 0.2; sub.style.fontSize = `${px}px`; }
+    }
+    const k = ends.length ? Math.max(0, ends.findIndex((e) => at <= e)) : -1;
+    const name = k >= 0 && f.segs[k] ? f.segs[k].name || '' : '';
+    if (name !== spotShown) { spot.textContent = name; spotShown = name; }
+    fills.forEach((b, n) => {
+      const from = n ? ends[n - 1] : 0, to = ends.length ? ends[n] : 1;
+      b.style.width = `${Math.max(0, Math.min(1, (at - from) / (to - from))) * 100}%`;
+    });
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+}
+
+function stop(el) {
+  if (!el._video) return;
+  el._hls?.destroy(); el._hls = null;
+  el._video.pause(); el._video.removeAttribute('src'); el._video.load(); el._video.remove();
+  el._video = null;
+  el.querySelector('.sub').textContent = '';
+}
+
+fetch('/api/mobile/feed?stage=3&videosOnly=1').then((r) => r.json()).then((d) => {
+  const list = films(d.pool || {});
+  document.getElementById('count').textContent = `共 ${list.length} 部片子（社区和城市）。`;
+  list.forEach((f, n) => feed.appendChild(slide(f, n + 1, list.length)));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting && e.intersectionRatio > 0.6) {
+        if (active && active !== e.target) stop(active);
+        active = e.target;
+        if (!active._video && active._film) start(active);
+      }
+    }
+  }, { root: feed, threshold: [0.6] });
+  feed.querySelectorAll('.slide').forEach((s) => io.observe(s));
+}).catch(() => {
+  document.getElementById('count').textContent = '读取失败，请刷新。';
+});
+</script>
+</body></html>
