@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>App 减法：Search、社区页、城市页、房子页、You、Agent</title>
+<style>
+:root{
+  --bg:#fff; --s2:#F2F2F2; --border:#E2E2E2; --ink:#111; --ink2:#5E5E5E; --ink3:#737373;
+  --green:#0E4534; --page:#F4F4F2; --cut:#C2261D; --muted:#BDBDBD;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 80px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 10px}
+.lead{font-size:15px;line-height:1.7;color:#333;max-width:780px;margin:0 0 6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.toc a{font-size:14px;font-weight:600;color:var(--green);background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 12px;text-decoration:none}
+section{margin-top:44px;border-top:2px solid #111;padding-top:18px}
+section>h2{font-size:22px;margin:0 0 4px}
+.step{margin-top:26px}
+.step h3{font-size:17px;margin:0 0 6px}
+.step h3 .no{display:inline-block;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:13px;background:var(--cut);color:#fff;font-size:13px;margin-right:8px;padding:0 7px}
+.step p{font-size:14.5px;line-height:1.65;color:#444;max-width:780px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 14px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:700;margin:0 4px 8px}
+.lbl.now{color:#444}.lbl.after{color:var(--green)}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.55;max-width:320px}
+table.t{border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden;max-width:780px}
+table.t td,table.t th{padding:9px 14px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+table.t th{font-size:13px;color:#666;font-weight:600;background:#fafafa}
+.ask{margin-top:44px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px;max-width:780px}
+.ask h2{font-size:18px;margin:0 0 8px}.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333}.ask ul{margin:6px 0 0;padding-left:20px}
+
+/* phone */
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:300px;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:40px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;font-size:13px;font-weight:600}
+.main{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.tabbar{flex:0 0 auto;height:62px;border-top:1px solid var(--border);display:flex;padding:7px 0 0;background:#fff}
+.tabbar div{flex:1;text-align:center;font-size:9.5px;color:#8C8C8C;font-weight:500;position:relative}
+.tabbar div i{display:block;width:19px;height:19px;border:2px solid #8C8C8C;border-radius:6px;margin:0 auto 4px}
+.tabbar div.on{color:var(--green);font-weight:700}.tabbar div.on i{border-color:var(--green);background:rgba(14,69,52,.2)}
+.tabbar .bdg{position:absolute;top:-4px;left:calc(50% + 5px);min-width:15px;height:15px;border-radius:8px;background:#B3402A;color:#fff;font-size:9px;line-height:15px;font-weight:700;border:1.5px solid #fff;font-style:normal}
+/* tall strip: screen-height marks */
+.scr.tall .mark{position:absolute;left:0;right:0;border-top:1.5px dashed rgba(194,38,29,.55);z-index:5;pointer-events:none}
+.scr.tall .mark span{position:absolute;right:6px;top:-18px;font-size:10px;font-weight:700;color:var(--cut);background:rgba(255,255,255,.9);padding:1px 5px;border-radius:5px}
+
+/* cut marker */
+.cut{position:relative;outline:2px solid var(--cut);outline-offset:1px;border-radius:6px;background:rgba(194,38,29,.06)}
+.cut>.n{position:absolute;right:-2px;top:-11px;z-index:6;min-width:20px;height:20px;line-height:20px;padding:0 6px;text-align:center;border-radius:10px;background:var(--cut);color:#fff;font-size:11px;font-weight:700}
+.new{outline:2px solid var(--green);outline-offset:1px;border-radius:6px}
+
+/* shared bits */
+.pill{margin:6px 12px 0;display:flex;align-items:center;gap:6px;background:rgba(242,242,242,.96);border-radius:999px;padding:9px 13px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pill .ph{flex:1;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .x{color:var(--ink3);font-size:17px;line-height:1}
+.caret{display:inline-block;width:1.5px;height:15px;background:var(--green);vertical-align:-3px;margin-right:1px}
+.slots{display:flex;gap:6px;padding:8px 12px 5px}
+.slots span{height:28px;line-height:26px;border:1px solid var(--border);border-radius:14px;padding:0 10px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.slots span small{font-size:8.5px;color:var(--ink2);margin-left:3px}
+.kinds{display:flex;gap:15px;padding:0 12px;height:34px;align-items:flex-end;overflow:hidden;white-space:nowrap;margin:0 0 2px}
+.kinds span{font-size:11.5px;color:var(--ink2);padding-bottom:7px;border-bottom:2px solid transparent}
+.kinds span.on{color:var(--green);font-weight:700;border-bottom-color:var(--green)}
+.count{padding:8px 12px 6px;font-size:11px;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 8px;padding:0 12px}
+.pt .im{height:103px;border-radius:10px;background:#ddd center/cover;position:relative}
+.pt .tag{position:absolute;left:6px;top:6px;background:var(--green);color:#fff;font-size:8.5px;font-weight:600;border-radius:4px;padding:2px 5px}
+.pt .hrt{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:12px;background:rgba(20,20,20,.55);color:#F0483E;font-size:13px;line-height:24px;text-align:center}
+.pt b{display:block;font-size:12px;margin-top:5px}
+.pt em{display:block;font-style:normal;font-size:10.5px;color:var(--ink2)}
+.pt u{display:block;text-decoration:none;font-size:11px;font-weight:600;color:var(--green)}
+.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;background:var(--green);color:#fff;border-radius:999px;padding:8px 18px;font-size:12px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.map{flex:1;background:#E9EEE7;position:relative;overflow:hidden}
+.map .cty{position:absolute;border:1.5px solid #9AA79F;border-radius:22px 30px 18px 26px;font-size:8.5px;letter-spacing:.6px;color:#6B776F;font-weight:600;display:flex;align-items:center;justify-content:center}
+.map .dot{position:absolute;width:26px;height:26px;border-radius:13px;background:var(--green);color:#fff;font-size:10px;font-weight:700;line-height:26px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.capsule{position:absolute;left:12px;right:12px;bottom:60px;background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;font-weight:600}
+.capsule span{flex:1}.capsule i{font-style:normal;color:var(--ink2)}
+.gt{font-size:10.5px;font-weight:600;color:var(--ink3);padding:12px 20px 4px;display:flex;justify-content:space-between}
+.gt b{color:var(--green)}
+.rec{padding:8px 20px;font-size:13px;border-bottom:1px solid #f0f0f0}
+.exl{font-size:11.5px;color:var(--ink2);padding:2px 20px;line-height:1.55}.exl b{color:var(--green);font-weight:600}
+.kb{height:150px;background:#D1D4DA;margin-top:auto;flex:0 0 auto}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:8px 14px 14px}
+.sheet .grab{width:34px;height:4px;border-radius:2px;background:#D5D5D5;margin:0 auto 8px}
+.sheet h4{font-size:15px;margin:2px 0 8px;display:flex;justify-content:space-between}.sheet h4 small{font-size:11.5px;color:var(--green);font-weight:600}
+.dots{height:104px;border-radius:10px;background:#F2F2F2;position:relative;margin-bottom:8px}
+.dots i{position:absolute;width:5px;height:5px;border-radius:3px;background:var(--green);opacity:.7}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.cities span{font-size:12.5px;padding:8px 2px;border-bottom:1px solid #f0f0f0}
+.bigbtn{background:var(--green);color:#fff;border-radius:11px;text-align:center;font-size:13px;font-weight:600;padding:11px;margin-top:10px}
+
+/* place page */
+.hero{height:298px;background:#222 center/cover;position:relative;flex:0 0 auto}
+.hero .disc{position:absolute;top:44px;width:27px;height:27px;border-radius:14px;background:rgba(20,20,20,.5);color:#fff;font-size:12px;line-height:27px;text-align:center}
+.hero .pp{position:absolute;left:10px;bottom:34px;background:rgba(20,20,20,.55);color:#fff;font-size:10px;border-radius:999px;padding:4px 9px}
+.hero .sub{position:absolute;left:10px;right:90px;bottom:58px;color:#fff;font-family:var(--serif);font-size:13.5px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.hero .vp{position:absolute;right:10px;bottom:34px;display:flex;font-size:9.5px;font-weight:600;border-radius:6px;overflow:hidden}
+.hero .vp span{padding:5px 7px;background:rgba(20,20,20,.55);color:#fff}.hero .vp span.on{background:#fff;color:#111}
+.hero .bar{position:absolute;left:10px;right:10px;bottom:8px;display:flex;gap:3px}
+.hero .bar div{flex:1;font-size:8px;color:rgba(255,255,255,.85);text-align:center}
+.hero .bar div::before{content:"";display:block;height:2.5px;border-radius:2px;background:rgba(255,255,255,.45);margin-bottom:3px}
+.hero .bar div:first-child::before{background:#fff}
+.band{background:var(--green);color:#fff;padding:11px 12px 12px;display:flex;align-items:flex-end;gap:8px;flex:0 0 auto}
+.band b{display:block;font-size:20px;letter-spacing:-.3px}.band em{font-style:normal;font-size:11px;color:#B9CEC5}
+.band .mp{margin-left:auto;border:1.2px solid #fff;border-radius:999px;font-size:10.5px;font-weight:600;padding:5px 11px}
+.body{padding:10px 12px 14px}
+.deck{background:var(--green);color:#fff;border-radius:10px;text-align:center;font-size:13px;font-weight:600;padding:11px;margin-bottom:10px}
+.tile{border:1px solid var(--border);border-radius:13px;padding:11px 12px;margin-bottom:10px;position:relative}
+.tile>h5{font-size:14.5px;margin:0 0 6px;display:flex;justify-content:space-between}.tile>h5 i{font-style:normal;color:var(--ink3);font-weight:400}
+.cells{display:flex;gap:10px}.cells>div{flex:1;min-width:0}
+.cl{font-size:9.5px;color:var(--ink2)}.cf{font-size:17px;font-weight:700;margin:1px 0}.cn{font-size:10.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cn.two{white-space:normal;text-align:center;line-height:1.25}
+.r{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:12px}
+.r .k{flex:0 0 74px;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r .f{font-weight:600}
+.mbar{height:4px;border-radius:2px;background:var(--green);opacity:.75;margin:0 0 4px 82px}
+.ring{width:56px;height:56px;border-radius:28px;border:5px solid var(--green);margin:2px auto 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.ring small{font-size:8px;color:var(--ink2)}.ring b{font-size:13px}
+.fig{font-size:21px;font-weight:800}.fig small{font-size:11px;font-weight:400;color:var(--ink2)}
+.ft{font-size:10.5px;color:var(--ink2);margin-top:3px}
+.donut{width:78px;height:78px;border-radius:39px;background:conic-gradient(var(--green) 0 65%,#5E8C7A 65% 86%,#A9C4B8 86% 95%,#D5E2DC 95%);position:relative;flex:0 0 auto}
+.donut::after{content:attr(data-c);position:absolute;inset:14px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;text-align:center;white-space:pre-line;line-height:1.15}
+.pips{display:inline-flex;gap:2px;vertical-align:middle}.pips i{width:11px;height:6px;border-radius:2px;background:#E2E2E2}.pips i.on{background:var(--green)}
+.sec{font-size:14.5px;font-weight:700;margin:14px 0 8px;display:flex;justify-content:space-between}.sec small{font-size:11px;color:var(--green);font-weight:600}
+.also{display:flex;gap:7px}.also div{flex:1}.also i{display:block;height:88px;border-radius:9px;background:#ddd center/cover}.also b{display:block;font-size:10.5px;margin-top:4px}.also em{font-style:normal;font-size:9.5px;color:var(--ink2)}
+.tl{display:flex;align-items:center;font-size:11px;padding:4px 0;white-space:nowrap;overflow:hidden}.tl .k{flex:0 0 60px;color:var(--ink2);font-size:10px}
+.tl span{margin-right:10px}.tl span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--border);background:#f6f6f6;vertical-align:-3px;margin-right:4px}
+.inp{border:1px solid var(--border);border-radius:10px;padding:11px;font-size:11.5px;color:var(--ink3);margin-bottom:8px}
+.lnk{font-size:11.5px;color:var(--ink2);padding:7px 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sm{border:1px solid var(--border);border-radius:13px;padding:10px 11px;min-height:84px;position:relative}
+.sm h5{font-size:12px;margin:0 0 3px;color:var(--ink2);font-weight:600;display:flex;justify-content:space-between}.sm h5 i{font-style:normal;color:var(--ink3);font-weight:400}
+.sm .fig{font-size:18px;white-space:nowrap}.sm .w{font-size:10.5px;color:var(--ink2);line-height:1.3;margin-top:1px}
+.spark{height:22px;margin-top:4px}
+.badges{display:flex;gap:7px;overflow:hidden;margin-bottom:10px}
+.badges div{flex:0 0 114px;border:1px solid var(--border);border-radius:11px;padding:8px 9px}
+.badges b{font-size:19px;display:block}.badges em{font-style:normal;font-size:9px;color:var(--ink2)}.badges span{display:block;font-size:10.5px;line-height:1.25;margin:2px 0}.badges u{text-decoration:none;font-size:8.5px;color:var(--ink3)}
+.gl{border:1px solid var(--border);border-radius:11px;padding:8px 9px}
+.gl em{font-style:normal;font-size:9.5px;color:var(--ink2);display:block;line-height:1.25;min-height:24px}.gl b{font-size:15px;display:block;margin:2px 0}.gl u{text-decoration:none;font-size:9.5px;color:var(--green);font-weight:600}
+.gl .bb{height:4px;border-radius:2px;background:var(--green);margin:3px 0 2px}.gl .bb.s{background:var(--muted)}
+.hist{display:flex;gap:0;border-top:2px solid var(--border);margin:14px 0 6px}
+.hist div{flex:1;font-size:8.5px;color:var(--ink2);padding-top:6px;position:relative;line-height:1.2}
+.hist div::before{content:"";position:absolute;top:-5px;left:0;width:8px;height:8px;border-radius:4px;background:var(--green)}
+.hist b{display:block;color:var(--ink);font-size:9px}
+
+/* listing */
+.tbar{height:44px;display:flex;align-items:center;padding:0 10px;gap:8px;border-bottom:1px solid var(--border);flex:0 0 auto}
+.tbar .d{width:28px;height:28px;border-radius:14px;background:var(--s2);font-size:12px;line-height:28px;text-align:center}
+.tbar .t{flex:1;text-align:center;font-size:12.5px;font-weight:600;line-height:1.15}.tbar .t em{display:block;font-style:normal;font-size:10px;color:var(--ink2);font-weight:400}
+.ph3{height:200px;background:linear-gradient(135deg,#B9C4BC,#8FA097);position:relative;flex:0 0 auto}
+.ph3 span{position:absolute;left:10px;top:10px;background:#fff;border-radius:999px;font-size:10px;font-weight:600;padding:3px 9px}
+.ph3 em{position:absolute;right:10px;bottom:10px;font-style:normal;color:#fff;font-size:10px;background:rgba(0,0,0,.45);border-radius:6px;padding:2px 6px}
+.th3{display:flex;gap:3px;margin-top:3px;flex:0 0 auto}.th3 div{flex:1;height:56px;background:#A9B6AE;font-size:10.5px;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center}
+.dock{flex:0 0 auto;border-top:1px solid var(--border);display:flex;gap:8px;padding:9px 12px 22px;background:#fff;align-items:center}
+.dock .d{width:40px;height:40px;border-radius:20px;border:1px solid var(--border);font-size:15px;line-height:38px;text-align:center}
+.dock .cta{flex:1;background:var(--green);color:#fff;border-radius:11px;text-align:center;font-size:13px;font-weight:600;padding:12px}
+.chk{font-size:11.5px;padding:3px 0}.chk::before{content:"✓ ";color:#1B7A4D;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chips span{font-size:10px;border:1px solid var(--border);border-radius:999px;padding:3px 8px;color:var(--ink2)}
+.st3{display:flex;gap:8px;margin:7px 0 2px}.st3 div{flex:1}.st3 b{display:block;font-size:13px}.st3 em{font-style:normal;font-size:9px;color:var(--ink2)}
+.fmls{font-size:9px;color:var(--ink3);line-height:1.4;border-top:1px solid var(--border);padding-top:8px;margin-top:6px}
+
+/* you */
+.ttl{font-size:24px;font-weight:700;padding:6px 14px 8px;display:flex;justify-content:space-between;align-items:center}
+.ttl i{width:30px;height:30px;border-radius:15px;background:var(--green);color:#fff;font-style:normal;font-size:12px;line-height:30px;text-align:center;font-weight:600}
+.pad{padding:0 12px}
+.card{border:1px solid var(--border);border-radius:13px;padding:11px 12px;margin-bottom:10px;position:relative}
+.eyeb{font-size:9px;letter-spacing:.8px;color:var(--ink2);font-weight:600}
+.recent{display:flex;gap:7px;overflow:hidden;margin-bottom:10px}
+.recent div{flex:0 0 108px}.recent i{display:block;height:80px;border-radius:9px;background:#ddd center/cover;position:relative}
+.recent i::after{content:"👎  ♥";position:absolute;right:5px;top:5px;font-style:normal;font-size:9px;background:rgba(20,20,20,.55);color:#fff;border-radius:999px;padding:3px 6px}
+.recent b{display:block;font-size:10.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh{font-size:11.5px;font-weight:600;color:var(--ink2);margin:8px 0 4px}
+.pr{display:flex;align-items:center;font-size:12px;padding:5px 0}.pr span{flex:1}.pr em{font-style:normal;font-size:10.5px;color:var(--ink2);margin-right:8px}
+.pr .d4{display:flex;gap:5px}.pr .d4 i{width:13px;height:13px;border-radius:7px;border:1.5px solid var(--border)}.pr .d4 i.on{background:var(--green);border-color:var(--green)}
+.kv{display:flex;font-size:12px;padding:5px 0;border-top:1px solid #f1f1f1}.kv span{flex:1;color:var(--ink2)}.kv b{font-weight:600}.kv i{font-style:normal;color:var(--ink3);margin-left:6px}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--green);position:relative;flex:0 0 auto}.sw::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:8px;background:#fff}
+.red{color:#B3402A;font-size:12px;font-weight:600;padding-top:8px}
+.foot{font-size:9.5px;color:var(--ink3);text-align:center;line-height:1.6;padding:4px 14px 14px}
+
+/* feed card (agent banner) */
+.blk{padding:8px 14px 6px}.blk .nm{font-size:19px;font-weight:700;letter-spacing:-.3px}.blk .nm u{text-decoration:none;background:var(--green);color:#fff;font-size:9.5px;font-weight:600;padding:2px 7px 2px 6px;border-radius:3px 9px 9px 3px;vertical-align:3px;margin-right:6px}
+.blk .wh{font-size:10px;color:var(--ink2);text-align:right}
+.blk .f3{display:flex;border-top:1px solid var(--border);margin-top:5px;padding-top:6px}.blk .f3 div{flex:1}.blk .f3 b{display:block;font-size:14px;color:var(--green)}.blk .f3 em{font-style:normal;font-size:9px;color:var(--ink2)}
+.film{flex:1;margin:4px 9px 9px;border-radius:14px;background:#222 center/cover;position:relative;overflow:hidden}
+.film .dz{position:absolute;top:9px;right:9px;display:flex;gap:5px}.film .dz i{width:27px;height:27px;border-radius:14px;background:rgba(20,20,20,.5);color:#fff;font-style:normal;font-size:11px;line-height:27px;text-align:center}
+.film .pl{position:absolute;left:9px;top:11px;background:rgba(20,20,20,.55);color:#fff;font-size:9.5px;border-radius:999px;padding:4px 9px}
+.banner{position:absolute;left:8px;right:8px;top:6px;z-index:8;background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.28);padding:9px 11px;display:flex;align-items:center;gap:8px}
+.banner div{flex:1;min-width:0}.banner b{display:block;font-size:12px}.banner em{font-style:normal;font-size:10px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner u{text-decoration:none;background:var(--green);color:#fff;border-radius:8px;font-size:10.5px;font-weight:600;padding:6px 9px}.banner s{text-decoration:none;color:var(--ink3);font-size:13px}
+.two{display:flex;gap:8px;margin-bottom:10px}.two div{flex:1;border-radius:11px;padding:13px 8px;text-align:center;font-size:12px;font-weight:600}
+.two .a{background:var(--green);color:#fff}.two .b{border:1px solid var(--border)}
+.grow{background:#E8F0EC;border-radius:11px;padding:9px 11px;display:flex;align-items:center;margin-bottom:10px}.grow div{flex:1}.grow b{display:block;font-size:12px;color:var(--green)}.grow em{font-style:normal;font-size:10px;color:var(--ink2)}.grow u{text-decoration:none;font-size:11px;font-weight:600;color:var(--green)}
+.pick{border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px;display:flex;gap:9px;align-items:center}
+.pick i{width:30px;height:30px;border-radius:15px;background:var(--s2);font-style:normal;font-size:11px;font-weight:600;line-height:30px;text-align:center;flex:0 0 auto}
+.pick b{display:block;font-size:12px}.pick em{font-style:normal;font-size:10px;color:var(--ink2)}
+.spots{display:flex;gap:7px;overflow:hidden}.spots div{flex:0 0 78px}.spots i{display:block;height:104px;border-radius:9px;background:#ddd center/cover}.spots .add{border:1.5px dashed var(--border);border-radius:9px;height:104px;font-size:10.5px;color:var(--green);font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.spots b{display:block;font-size:10px;margin-top:3px}.spots em{font-style:normal;font-size:9px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>App 减法：还没定的五组页面</h1>
+<p class="lead">每一步都是左边「现在」、右边「减法后」。<b style="color:#C2261D">红框</b>是这一步要拿掉的东西，红圈里的数字是方案里的编号。<b style="color:#0E4534">绿框</b>是挪过来的东西。</p>
+<p class="lead">社区用的是 Edinburgh、城市用的是 Suwanee 现在线上的真实数据，封面和名字也是真的。画面是照代码画的，不是手机截图，字号和间距是按比例估的；长页面按真实比例画成一长条，<span style="color:#C2261D;font-weight:600">红色虚线</span>是一屏的底边。房子页和 Agent 页里的人名、房价是示意。</p>
+<div class="toc">
+<a href="#search">五 · Search（8–12）</a><a href="#place">七 · 社区页和城市页（15–17）</a><a href="#home">八 · 房子页（18–19）</a><a href="#you">九 · You（20–23）</a><a href="#agent">十 · Agent 端（24–25）</a><a href="#ask">怎么回</a>
+</div>
+
+<section id="search">
+<h2>五 · Search</h2>
+<div class="step"><h3><span class="no">8</span>去掉 kind 那一行</h3>
+<p>现在首屏有 15 个能点的地方。那一行 9 个词里，7 个和 Home、More 里的选项是同一个条件（比如 "Gated" 就是 More → Amenities → Gated）。去掉后首屏剩搜索框、四个按钮、Map。唯一独有的 "Big lots" 放进 More。</p>
+<div class="row" id="s8"></div></div>
+
+<div class="step"><h3><span class="no">9</span>有片子的社区，从哪里点都先开片子</h3>
+<p>现在同一个社区，点的地方不同，去的地方也不同。改成一律先开片子，要看数据再从片子上点 Explore。</p>
+<table class="t"><tr><th>在哪里点 Edinburgh</th><th>现在打开</th><th>减法后打开</th></tr>
+<tr><td>Search 首屏的格子</td><td>片子</td><td>片子</td></tr>
+<tr><td>地图底下滑动的卡片</td><td>Explore 页（片子在页面顶上，小窗）</td><td><b style="color:#0E4534">片子</b></td></tr>
+<tr><td>打字搜出来的结果</td><td>有的开片子，有的开 Explore 页，两种行长得一样</td><td><b style="color:#0E4534">片子</b></td></tr>
+<tr><td>还没有片子的社区</td><td>Explore 页</td><td>Explore 页（不变）</td></tr></table></div>
+
+<div class="step"><h3><span class="no">10</span>地图上的县不再能点，县页面下线</h3>
+<p>现在把地图缩到最远，点一个县会弹出一条 "Forsyth County ›"，再点进去是县页面。这个页面只有这一个入口，里面的每月成本、学校分数和社区页、城市页的口径都不一样。减法后县界和县名还在，只是不能点；绿色圆点照旧点了飞进去。</p>
+<div class="row" id="s10"></div></div>
+
+<div class="step"><h3><span class="no">11</span>搜过东西以后，点开搜索框不再显示示例</h3>
+<p>你 12 月 7 日说过「you can look up 不需要那个了，并且要记住历史搜索记录」。现在有历史时，Recent 下面还留着一行示例。</p>
+<div class="row" id="s11"></div></div>
+
+<div class="step"><h3><span class="no">12</span>去掉 Where 面板顶上的散点图，去掉 Search 的三步教程</h3>
+<p>散点图画的是各社区的位置，不能点，地图已经在说同一件事。教程三步讲的是 "点 Where / Price / Home / More" 和 "Map 是地图"，按钮上本来就写着这些字。</p>
+<div class="row" id="s12"></div></div>
+</section>
+
+<section id="place">
+<h2>七 · 社区页和城市页</h2>
+<div class="step"><h3><span class="no">15</span>社区页：大格子改成两列小格子</h3>
+<p>现在每个格子占整行，把图和明细直接摊在页面上；点开格子，面板里又是同一批内容。减法后每格只留一个数和一句话，图和明细只在点开的面板里。片子下面一屏之内就能看完全部格子。</p>
+<p>Edinburgh 有 5 个格子，按这里的画法从约 2.6 屏变成约 2.0 屏。格子多的社区（有 Cost、Dues、Coming up 的）差得更多：现在每多一个格子多出小半屏，减法后三个格子才多出一排。</p>
+<div class="row" id="p15"></div></div>
+
+<div class="step"><h3><span class="no">17</span>社区页：Convenience 面板里去掉点阵图</h3>
+<p>面板里现在有一张 "Places in the tour, by distance" 的点阵，每个点是片子里的一个地点。同样这批地点，这一页已经有进度条、左下角的地点标签、片尾页三种看法。面板只留到高速的时间和各类最近的一处。</p>
+<div class="row" id="p17"></div></div>
+
+<div class="step"><h3><span class="no">15</span><span class="no">16</span>城市页：小格子，去掉 "At a glance"</h3>
+<p>格子同样改成两列小的。"At a glance" 那一组六张小卡（收入、学历、房价对比州平均等）整段去掉：房价和租金在 Cost 面板里已经有，人口在 Potential 面板里已经有；收入和学历两张挪进 Potential 面板。按这里的画法，Suwanee 从约 3.5 屏变成约 2.1 屏。</p>
+<div class="row" id="p16"></div></div>
+</section>
+
+<section id="home">
+<h2>八 · 房子页</h2>
+<div class="step"><h3><span class="no">18</span><span class="no">19</span>底栏只留 Request a tour，去掉三处重复</h3>
+<p>底栏的 ✕ 和爱心，顶栏已经有返回和爱心。"How it fits you" 要看过三套以上的房才出现，主 feed 不发房子以后基本见不到。Monthly cost 下面两行小字把上面的税和 HOA 又说了一遍。"Living in" 卡里的三个人口数字，社区页自己已经不显示了。</p>
+<p>FMLS 的标识、编号和页脚声明不动。这一页的地址和价格是示意。</p>
+<div class="row" id="h18"></div></div>
+</section>
+
+<section id="you">
+<h2>九 · You</h2>
+<div class="step"><h3><span class="no">20</span><span class="no">21</span><span class="no">22</span><span class="no">23</span>You 页</h3>
+<p><b>20</b> 去掉 "YOUR PERCHO TYPE" 卡：不能点，别处也不用它，上面那句话还说错了（点爱心不会改变它）。<br>
+<b>21</b> "What matters to you" 的五行、二十个圆点收成一行，点开再调。<br>
+<b>22</b> 去掉 "3 places you liked ›" 这一行和它的面板，改成在 Saved 的格子上直接点爱心取消（见右边第三部手机）。<br>
+<b>23</b> Subtitles 开关从 Account 挪到这里，和 Sound 放在一起。现在没登录的人进不了 Account，关不了字幕。</p>
+<div class="row" id="y20"></div></div>
+</section>
+
+<section id="agent">
+<h2>十 · Agent 端</h2>
+<div class="step"><h3><span class="no">24</span>去掉顶上滑下来的 "new homes" 横幅</h3>
+<p>客户预算内有新房上市时，这条横幅会从任何一个 tab 的顶上滑下来，包括正在播的片子。同一件事，Agent tab 上的红色数字和 Agent 页里的绿色提示行已经在说。</p>
+<div class="row" id="a24"></div></div>
+
+<div class="step"><h3><span class="no">25</span>"My Spotlights" 整页下线；Picks 的 Preview 页下线</h3>
+<p>Agent 页的横条已经是全部 Spotlight，"See all ›" 点进去是同一批片子换成竖排。<br>
+Picks 详情里的 "Preview what Sarah sees" 现在先开一个 app 内的预览页，里面再有 "Open in browser"。改成直接打开客户看到的那个网页（预览模式，不记成客户看过）。</p>
+<div class="row" id="a25"></div></div>
+</section>
+
+<div class="ask" id="ask">
+<h2>怎么回</h2>
+<p>按编号说要哪些就行，比如「8 9 10 11 12 都做，15 再改改」。</p>
+<ul>
+<li><b>8</b> 会推翻你 12 月 7 日选的 Search 版本四里的那一行；<b>11</b> 是把你说过的补上。</li>
+<li><b>15</b> 改动最大：格子里只留一个数，哪个数最该留请直接说。</li>
+<li>没上手机看过。你点头的部分做完合到 main，等你说「ota」再发。</li>
+</ul>
+</div>
+</div>
+
+<script>
+const CV = "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/";
+const P = {
+  edinburgh:{n:"Edinburgh",c:"Suwanee, GA",p:"$775K–$1.7M",u:CV+"74bde38c-efd7-4400-9c08-042f4e70d10b/7da90a50-daf4-42e3-a3b0-58815a92fbdf.jpg"},
+  aberdeen:{n:"Aberdeen",c:"Suwanee, GA",p:"$535K–$746K",u:CV+"cc9fc1da-0597-42ed-b71d-5b96b7965303/3b3ad79c-df18-4ef0-a645-f60b6b016a6c.jpg"},
+  harvest:{n:"Harvest Park",c:"Suwanee, GA",p:"$523K–$810K",u:CV+"7a649128-15d6-4231-bb26-ef78b9730c8a/d3a47cbe-20e6-48c0-b804-30090ae81673.jpg"},
+  grand:{n:"Grand Cascades",c:"Suwanee, GA",p:"$760K–$1.1M",u:CV+"3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg"},
+  bridle:{n:"Bridle Ridge",c:"Suwanee, GA",p:"$625K–$860K",u:CV+"0597e39d-1592-4669-a3e5-a75ef5acedb2/b406f83f-59fa-44ca-9f27-fdb1f1953772.jpg"},
+  echo:{n:"Echo Park",c:"Suwanee, GA",p:"$379K–$792K",u:CV+"ec775781-1a8d-46f5-87f6-6a2c6a49f924/8d242324-038c-4c1e-9da8-7e434c2437dc.jpg"},
+  ellington:{n:"Ellington",c:"Suwanee, GA",p:"$477K–$790K",u:CV+"20b40474-405e-4a85-9598-34f3a7ec0c9c/99ee4f19-a6f0-4fca-994e-16a74e276251.jpg"},
+};
+const SUWANEE = "https://videodelivery.net/dfe3c478f621f2a01d43535786e131d4/thumbnails/thumbnail.jpg?time=1s";
+const SCREEN = 650; // one screen of a 300 px wide phone
+
+const status = '<div class="status"><span>9:24</span><span>5G ▮</span></div>';
+const tabs = (on, agent, badge) => `<div class="tabbar">${["Feed","Search","Saved",...(agent?["Agent"]:[]),"You"].map(t=>`<div class="${t===on?"on":""}"><i></i>${t}${t==="Agent"&&badge?`<em class="bdg">${badge}</em>`:""}</div>`).join("")}</div>`;
+const phone = (inner, h=SCREEN+40) => `<div class="phone"><div class="scr" style="height:${h}px">${status}<div class="main">${inner}</div></div></div>`;
+const strip = (inner) => `<div class="phone"><div class="scr tall">${status}<div class="main" style="overflow:visible">${inner}</div></div></div>`;
+const area = (html) => `<div style="flex:1;min-height:0;overflow:hidden;position:relative;display:flex;flex-direction:column">${html}</div>`;
+const col = (kind, label, html, cap) => `<div class="col"><div class="lbl ${kind}">${label}</div>${html}${cap?`<div class="cap">${cap}</div>`:""}</div>`;
+const cut = (n, html, style="") => `<div class="cut" style="${style}"><span class="n">${n}</span>${html}</div>`;
+const put = (id, html) => { document.getElementById(id).innerHTML = html; };
+// screen-bottom marks on a tall strip, after layout
+function marks(){ document.querySelectorAll(".scr.tall").forEach(s=>{ const h=s.offsetHeight; for(let i=1;i*SCREEN<h-40;i++){ const m=document.createElement("div"); m.className="mark"; m.style.top=(i*SCREEN)+"px"; m.innerHTML=`<span>第 ${i} 屏到这里</span>`; s.appendChild(m);} const t=document.createElement("div"); t.style.cssText="font-size:12px;font-weight:700;color:#444;text-align:center;padding:8px 0 0"; t.textContent=`全长约 ${(h/SCREEN).toFixed(1)} 屏`; s.parentElement.after(t); }); }
+
+/* ───────── Search ───────── */
+const pill = (t, focus) => `<div class="pill"><span class="ph">${focus?'<span class="caret"></span>':""}${t}</span>${focus?'<span class="x">×</span>':""}</div>`;
+const PH = "City, community, school or ZIP";
+const slots = '<div class="slots"><span>Where<small>▾</small></span><span>Price<small>▾</small></span><span>Home<small>▾</small></span><span>More<small>▾</small></span></div>';
+const kinds = '<div class="kinds"><span class="on">All</span><span>New</span><span>Swim &amp; tennis</span><span>Golf</span><span>Gated</span><span>On a lake</span><span>Townhomes</span></div>';
+const ptile = (p, heart) => `<div class="pt"><div class="im" style="background-image:url('${p.u}')"><span class="tag">Community</span>${heart?'<span class="hrt">♥</span>':""}</div><b>${p.n}</b><em>${p.c}</em><u>${p.p}</u></div>`;
+const grid = (ks, heart) => `<div class="grid">${ks.map(k=>ptile(P[k],heart)).join("")}</div>`;
+const finder = (withKinds) => pill(PH) + slots + (withKinds?cut(8,kinds,"margin:0 4px"):"") + '<div class="count">Places · best match first</div>' + grid(["edinburgh","aberdeen","harvest","grand","bridle","echo"]) + '<div class="fab">Map</div>';
+put("s8",
+  col("now","现在 · Search 首屏", phone(area(finder(true))+tabs("Search")), "那一行要横滑才看得全：All · New · Swim & tennis · Golf · Gated · On a lake · Townhomes · Big lots · Low dues。")+
+  col("after","减法后", phone(area(finder(false))+tabs("Search")), "格子往上提了一行。条件都在四个按钮里。")
+);
+
+const mapBase = (capsule) => `${pill(PH)}<div class="map" style="margin-top:8px">
+<div class="cty" style="left:14px;top:26px;width:120px;height:120px">CHEROKEE</div>
+<div class="cty" style="left:140px;top:12px;width:140px;height:150px;${capsule?"border-color:#0E4534;background:rgba(14,69,52,.08)":""}">FORSYTH</div>
+<div class="cty" style="left:30px;top:152px;width:130px;height:150px">FULTON</div>
+<div class="cty" style="left:166px;top:168px;width:126px;height:150px">GWINNETT</div>
+<div class="cty" style="left:10px;top:308px;width:140px;height:110px">COBB</div>
+<div class="dot" style="left:222px;top:104px">31</div><div class="dot" style="left:232px;top:268px">64</div><div class="dot" style="left:96px;top:250px">47</div><div class="dot" style="left:84px;top:104px">22</div><div class="dot" style="left:92px;top:376px">18</div>
+${capsule?cut(10,'<div class="capsule" style="position:static;box-shadow:none"><i>‹</i><span>Forsyth County</span><i>›</i></div>',"position:absolute;left:12px;right:12px;bottom:58px;background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.2)"):""}
+<div class="fab">List</div></div>`;
+const county = `<div class="tbar"><span class="d">‹</span></div><div class="body">
+<div style="font-size:22px;font-weight:700">Forsyth County</div><div style="font-size:11px;color:var(--ink2);margin-bottom:10px">Georgia · cities and communities on Percho</div>
+<div class="sec" style="margin-top:4px">On Percho here</div><div class="also"><div><i style="background-image:url('${P.aberdeen.u}')"></i><b>Aberdeen</b><em>Suwanee</em></div><div><i style="background-image:url('${P.grand.u}')"></i><b>Grand Cascades</b><em>Suwanee</em></div><div><i style="background-image:url('${P.bridle.u}')"></i><b>Bridle Ridge</b><em>Suwanee</em></div></div>
+<div class="g2" style="margin-top:12px"><div class="sm"><h5>Monthly cost<i>›</i></h5><div class="donut" data-c="a month" style="width:64px;height:64px;margin:4px auto"></div><div class="w">On a $500k home, before the mortgage</div></div><div class="sm"><h5>Schools<i>›</i></h5><div class="ring" style="margin-top:8px"><b>%</b><small>proficient</small></div><div class="w">Against the metro's counties</div></div></div>
+<div class="tile"><h5>Among metro counties<i>›</i></h5><div class="r"><span class="k">Cost</span><span class="nm" style="border-top:2px solid var(--border);margin-top:8px"></span></div><div class="r"><span class="k">Schools</span><span class="nm" style="border-top:2px solid var(--border);margin-top:8px"></span></div></div></div>`;
+put("s10",
+  col("now","现在 · 地图缩到最远，点了 Forsyth", phone(area(mapBase(true))+tabs("Search")), "弹出这条，点它进县页面。圆点上的个数是示意。")+
+  col("now","现在 · 县页面（整页下线）", cut(10, phone(county),"border-radius:44px"), "数字没填：这页的成本和分数是另一套口径，这里只画出它有什么。")+
+  col("after","减法后", phone(area(mapBase(false))+tabs("Search")), "县界和县名还在，点县没有反应；点绿色圆点照旧飞进去。")
+);
+
+const recents = ["Suwanee","Edinburgh","Lambert High School","30024"].map(r=>`<div class="rec">${r}</div>`).join("");
+const focused = (withEx) => `${pill("",true)}<div class="gt"><span>Recent</span><b>Clear</b></div>${recents}${withEx?cut(11,'<div class="gt" style="padding-left:8px"><span>You can search</span></div><div class="exl" style="padding-left:8px"><b>Suwanee</b> · <b>Medlock Bridge</b> · <b>Lambert High School</b> · <b>30024</b> · or a home’s address</div>',"margin:10px 12px 0;padding-bottom:6px"):""}<div class="kb"></div>`;
+put("s11", col("now","现在 · 点开搜索框（搜过东西）", phone(focused(true)))+col("after","减法后", phone(focused(false)), "只有历史记录。第一次用、还没有历史的人，仍然看到那四行示例。"));
+
+const dots = Array.from({length:46},(_,i)=>`<i style="left:${8+((i*37)%84)}%;top:${10+((i*53)%78)}%"></i>`).join("");
+const whereSheet = (withDots) => `${finder(false)}<div class="sheetbg"></div><div class="sheet" style="height:${withDots?560:450}px"><div class="grab"></div><h4>Where<small>Reset</small></h4>${withDots?cut(12,`<div class="dots" style="margin:0">${dots}</div>`,"margin-bottom:8px"):""}<div class="cities">${["Suwanee","Cumming","Alpharetta","Johns Creek","Milton","Duluth","Roswell","Buford","Woodstock","Peachtree Corners","Sugar Hill","Marietta","Lawrenceville","Canton"].map(c=>`<span>${c}</span>`).join("")}</div><div class="bigbtn" style="position:absolute;left:14px;right:14px;bottom:14px">Show places</div></div>`;
+put("s12", col("now","现在 · 点 Where", phone(area(whereSheet(true))))+col("after","减法后", phone(area(whereSheet(false))), "面板直接是城市名，也矮了一截。"));
+
+/* ───────── Place pages ───────── */
+const hero = (img, pill_, segs, sub) => `<div class="hero" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.45)),url('${img}')">
+<span class="disc" style="left:10px">‹</span><span class="disc" style="right:103px">🔊</span><span class="disc" style="right:72px">👎</span><span class="disc" style="right:41px">♥</span><span class="disc" style="right:10px">➤</span>
+<div class="sub">${sub}</div><span class="pp">📍 ${pill_}</span><span class="vp"><span class="on">Video</span><span>Photos 51</span></span>
+<div class="bar">${segs.map(s=>`<div>${s}</div>`).join("")}</div></div>`;
+const band = (n, w) => `<div class="band"><div><b>${n}</b><em>${w}</em></div><span class="mp">Map</span></div>`;
+const also = `<div class="sec">You may also like<small>Show others</small></div><div class="also"><div><i style="background-image:url('${P.aberdeen.u}')"></i><b>Aberdeen</b><em>Suwanee</em></div><div><i style="background-image:url('${P.grand.u}')"></i><b>Grand Cascades</b><em>Suwanee</em></div><div><i style="background-image:url('${P.bridle.u}')"></i><b>Bridle Ridge</b><em>Suwanee</em></div></div>`;
+const tools = (rows) => `<div class="sec">Tools</div>${rows.map(([k,l])=>`<div class="tl"><b class="k" style="font-weight:400">${k}</b>${l.map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}`;
+const C_TOOLS = [["Community",["Nextdoor","HOA site","Facebook"]],["Homes",["Redfin","Trulia","Homes.com","Realtor"]],["Schools",["GreatSchools","Niche","District"]],["Safety",["Police","FEMA"]],["City",["City site","Parks","Events"]],["Nearby",["Maps","Yelp","Trails"]]];
+const reviews = `<div class="sec">Reviews</div><div class="inp">Live here? Tell buyers what it's like…</div><div class="inp" style="color:var(--ink)">Upload photos or videos</div><div class="lnk">Sources ›</div><div class="lnk">Something wrong on this page? ›</div>`;
+const spark = `<svg class="spark" viewBox="0 0 100 22" preserveAspectRatio="none" width="100%"><polyline fill="none" stroke="#BDBDBD" stroke-width="1.5" points="0,19 12,18.6 25,18 37,17.6 50,17 62,15 75,12.8 87,12.7 100,12.6"/><polyline fill="none" stroke="#0E4534" stroke-width="2" points="0,15 12,14.4 25,13.6 37,13.3 50,12.7 62,9.2 75,4.6 87,4 100,2.6"/></svg>`;
+
+// Edinburgh — the page's tiles as they are now
+const T_SAFETY = `<div class="tile"><h5>Safety<i>›</i></h5><div class="cells"><div><div class="cl">Hospital</div><div class="cf">4.3 mi</div><div class="cn">Emory Johns Creek Hospital</div></div><div><div class="cl">Fire station</div><div class="cf">2.2 mi</div><div class="cn">Forsyth County Fire Station #10</div></div></div><div class="r" style="margin-top:5px"><span class="k">Flood zone</span><span class="nm">Minimal flood hazard</span><span class="f">Zone X</span></div></div>`;
+const rings = [["2","Riverside Elementary","0.7 mi"],["2","North Gwinnett Middle","2.5 mi"],["7","North Gwinnett High","1.8 mi"]].map(([p,n,d])=>`<div><div class="ring"><small>Top</small><b>${p}%</b></div><div class="cn two">${n}</div><div class="cl" style="text-align:center">${d}</div></div>`).join("");
+const T_SCHOOLS = `<div class="tile"><h5>Schools<i>›</i></h5><div class="cells">${rings}</div></div>`;
+const convRows = `<div class="r"><span class="k">Highway</span><span class="nm">I-85</span><span class="f">16 min</span></div><div class="r"><span class="k">Outdoors</span><span class="nm">Settles Bridge Park</span><span class="f">1.0 mi</span></div><div class="mbar" style="width:28%"></div><div class="r"><span class="k">Food &amp; drink</span><span class="nm">MoRi House</span><span class="f">2.2 mi</span></div><div class="mbar" style="width:60%"></div>`;
+const T_CONV = `<div class="tile"><h5>Convenience<i>›</i></h5>${convRows}</div>`;
+const T_POT = `<div class="tile"><h5>Potential<i>›</i></h5><div class="fig">$1.5M <small>median asking price</small></div>${spark}<div class="ft">Suwanee homes +58% since 2020</div><div class="ft" style="margin-top:0">58% above Metro Atlanta</div></div>`;
+const T_HOMES = `<div class="tile"><h5>Homes here<i>›</i></h5><div class="fig">2002–2025 <small>built</small></div><div class="ft">Houses · 3,764–7,953 sq ft</div></div>`;
+const sm = (h, f, w, extra="") => `<div class="sm"><h5>${h}<i>›</i></h5><div class="fig">${f}</div><div class="w">${w}</div>${extra}</div>`;
+const E_SMALL = `<div class="g2 new">${sm("Safety","4.3 mi","to the hospital · flood zone X")}${sm("Schools","Top 2%","Riverside Elementary, 0.7 mi")}${sm("Convenience","16 min","to I-85")}${sm("Potential","$1.5M","median asking price",spark)}${sm("Homes here","2002–2025","built · houses")}</div>`;
+const E_SEGS = ["Community","Outdoors","Schools","Food & shops","Activities"];
+const eHead = hero(P.edinburgh.u,"0.7 mi | Riverside Elementary",E_SEGS,"The clubhouse sits at the centre of it.") + band("Edinburgh","Suwanee, GA");
+const eTail = also + tools(C_TOOLS) + reviews;
+put("p15",
+  col("now","现在 · Edinburgh 整页", strip(eHead+`<div class="body"><div class="deck">Homes in Edinburgh ›</div>${cut(15, T_SAFETY+T_SCHOOLS+T_CONV+T_POT+T_HOMES.replace('margin-bottom:10px','')," padding:3px 3px 0")}${eTail}</div>`), "红框里五个大格子，每个都是整行。")+
+  col("after","减法后 · Edinburgh 整页", strip(eHead+`<div class="body"><div class="deck">Homes in Edinburgh ›</div>${E_SMALL}${eTail}</div>`), "绿框里是同样五个格子。往下的 You may also like、Tools、Reviews 不变。")+
+  col("after","减法后 · 点 Schools 格子", phone(eHead+`<div class="sheetbg"></div><div class="sheet" style="height:520px"><div class="grab"></div><h4>Schools nearby<small>✕</small></h4><div class="cells" style="margin:6px 0 10px">${rings}</div><div class="r"><span class="k">Elementary</span><span class="nm">Riverside · 0.7 mi</span><span class="f">#11 of 1,220 in GA</span></div><div class="r"><span class="k">Middle</span><span class="nm">North Gwinnett · 2.5 mi</span><span class="f">#6 of 472</span></div><div class="r"><span class="k">High</span><span class="nm">North Gwinnett · 1.8 mi</span><span class="f">#28 of 443</span></div><div class="ft" style="margin-top:8px">Among Georgia schools at that level, by state test results.</div><div class="ft">The schools its listings name. Confirm an address with the district.</div><div class="tl" style="margin-top:10px"><span>GreatSchools</span><span>Niche</span><span>District</span></div></div>`), "三个圆环搬到了这里，和原来面板里的排名、说明、链接在一起。别的格子同理。")
+);
+
+const convSheet = (withDots) => `${eHead}<div class="sheetbg"></div><div class="sheet" style="height:${withDots?430:290}px"><div class="grab"></div><h4>Convenience<small>✕</small></h4><div class="fig">16 min <small>to I-85</small></div><div class="ft" style="margin-bottom:10px">Drive to the nearest I-85 on-ramp, 8 mi, without traffic</div>${withDots?cut(17,`<div class="sh" style="margin-top:2px">Places in the tour, by distance</div>${[["Outdoors",[8,30,58,92]],["Schools",[22,60]],["Food &amp; shops",[70,76]],["Activities",[4]]].map(([k,xs])=>`<div class="r"><span class="k">${k}</span><span class="nm" style="position:relative;height:14px;border-bottom:1.5px solid var(--border)">${xs.map(x=>`<i style="position:absolute;left:${x}%;bottom:-5px;width:9px;height:9px;border-radius:5px;background:var(--green)"></i>`).join("")}</span></div>`).join("")}<div class="ft">Tap a dot.</div>`,"padding:4px 6px 6px;margin-bottom:8px"):`<div class="r"><span class="k">Outdoors</span><span class="nm">Settles Bridge Park</span><span class="f">1.0 mi</span></div><div class="r"><span class="k">Food &amp; drink</span><span class="nm">MoRi House</span><span class="f">2.2 mi</span></div>`}</div>`;
+put("p17", col("now","现在 · Convenience 面板", phone(convSheet(true)))+col("after","减法后", phone(convSheet(false)), "到高速的时间，加每类最近的一处。"));
+
+// Suwanee
+const badges = `<div class="badges"><div><b>#1</b><em>in Georgia</em><span>Best Places to Live for Families</span><u>Fortune · 2024 ↗</u></div><div><b>#6</b><em>in the U.S.</em><span>Suburbs for city-like living</span><u>StorageCafe · 2023 ↗</u></div><div><b>#10</b><em>in the U.S.</em><span>Best Places to Live</span><u>Money · 2007 ↗</u></div></div>`;
+const pips = (n) => `<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
+const S_SAFETY = `<div class="tile"><h5>Safety<i>›</i></h5><div class="r"><span class="k">Violent crime</span><span class="nm">${pips(1)}</span><span class="f" style="font-size:10.5px">Well below Georgia's rate</span></div><div class="r"><span class="k" style="flex-basis:120px">Natural hazards, overall</span><span class="nm">${pips(2)}</span><span class="f" style="font-size:10.5px">Relatively Low</span></div><div class="r"><span class="k">Flood</span><span class="nm">${pips(3)}</span><span class="f" style="font-size:10.5px">Relatively Moderate</span></div><div class="r"><span class="k">Tornado</span><span class="nm">${pips(3)}</span><span class="f" style="font-size:10.5px">Relatively Moderate</span></div><div class="r"><span class="k">Hail</span><span class="nm">${pips(3)}</span><span class="f" style="font-size:10.5px">Relatively Moderate</span></div></div>`;
+const S_SCHOOLS = `<div class="tile"><h5>Schools<i>›</i></h5><div class="cells">${[["Elementary","#11","Level Creek Elementary"],["Middle","#6","North Gwinnett Middle"],["High","#9","Lambert High"]].map(([l,r,n])=>`<div style="border:1px solid var(--border);border-radius:9px;padding:6px 7px"><div class="cl">${l}</div><div class="cf">${r}</div><div class="cl">in Georgia</div><div class="cn two" style="text-align:left">${n}</div></div>`).join("")}</div><div class="ft" style="color:var(--green);font-weight:600;margin-top:8px">All 20 schools in and around Suwanee ›</div></div>`;
+const S_CONV = `<div class="tile"><h5>Convenience<i>›</i></h5>${[["Groceries","Kroger","0.7 mi",12],["Wholesale","Costco","3.9 mi",62],["Pharmacy","CVS Pharmacy","0.8 mi",14],["Park","Playtown Suwanee","0.3 mi",6]].map(([k,n,m,w])=>`<div class="r"><span class="k">${k}</span><span class="nm">${n}</span><span class="f">${m}</span></div><div class="mbar" style="width:${w}%"></div>`).join("")}<div class="r"><span class="k">Drive</span><span class="nm">Downtown Atlanta</span><span class="f">49–74 min</span></div><div class="r"><span class="k">Drive</span><span class="nm">Hartsfield-Jackson</span><span class="f">53–78 min</span></div></div>`;
+const cols4 = `<div style="display:flex;align-items:flex-end;gap:4px;height:40px">${[12,42,74,100].map(h=>`<i style="width:9px;height:${h}%;background:var(--green);border-radius:2px;opacity:${.45+h/180}"></i>`).join("")}</div>`;
+const S_POT = `<div class="tile"><h5>Potential<i>›</i></h5><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="fig">20,786</div><div class="ft" style="margin-top:0">residents, 2020 · 8.6× since 1990</div></div>${cols4}</div><div class="r" style="margin-top:6px"><span class="k" style="flex-basis:150px">Gwinnett County, 2050</span><span class="nm"></span><span class="f">1.2M · +25%</span></div><div class="r"><span class="k" style="flex-basis:150px">Projects planned</span><span class="nm"></span><span class="f">›</span></div></div>`;
+const S_COST = `<div class="tile"><h5>Cost<i>›</i></h5><div class="r"><span class="k" style="flex-basis:120px">Median home value</span><span class="nm"></span><span class="f">$480,600</span></div><div class="r"><span class="k">Median rent</span><span class="nm"></span><span class="f">$1,885</span></div><div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="donut" data-c="≈ $740&#10;a month"></div><div style="flex:1"><div class="cl" style="margin-bottom:2px">Tax and utilities</div><div class="r"><span class="nm">Property tax</span><span class="f">$481</span></div><div class="r"><span class="nm">Electricity</span><span class="f">$159</span></div><div class="r"><span class="nm">Water</span><span class="f">$68</span></div><div class="r"><span class="nm">Trash</span><span class="f">$30</span></div></div></div></div>`;
+const gl = (l, v, t) => `<div class="gl"><em>${l}</em><b>${v}</b>${t?`<div class="bb" style="width:90%"></div><div class="bb s" style="width:${t[1]}%"></div><u>${t[0]}</u>`:""}</div>`;
+const S_GLANCE = `<div class="sec" style="margin-top:4px">At a glance</div><div class="g2">${gl("Median household income","$103,260",["1.3× the state",68])}${gl("Adults with a bachelor's or higher","62.5%",["1.8× the state",50])}${gl("Median home value","$480,600",["1.6× the state",57])}${gl("Population","20,786")}${gl("Homes owner-occupied","59%")}${gl("Median rent","$1,885")}</div>`;
+const S_HIST = `<div class="sec">History</div><div class="hist">${[["1800s","Shawnee village"],["1871","Railroad depot"],["1949","Becomes a city"],["1979","Falcons' camp"],["2005","Town Center"],["2024","13-acre park"]].map(([y,s])=>`<div><b>${y}</b>${s}</div>`).join("")}</div><div class="ft" style="margin-bottom:6px">A Shawnee village; the name is usually traced to the Creek word for Shawnee.</div>`;
+const S_TOOLS = [["City",["City site","Parks","Events"]],["Homes",["Redfin","Trulia","Realtor"]],["Schools",["GreatSchools","Niche"]],["Safety",["Police","FEMA"]],["Articles",["Fortune","Money"]],["Community",["Nextdoor","Facebook"]]];
+const sHead = hero(SUWANEE,"Town Center Park",["Overview","Life","Schools","Homes","Commute"],"Town Center Park is where the city gathers.") + band("Suwanee","Gwinnett County, GA");
+const sTail = S_HIST + tools(S_TOOLS) + reviews;
+const S_SMALL = `<div class="g2 new">${sm("Safety","Well below","Georgia's violent-crime rate")}${sm("Schools","#6","in Georgia · North Gwinnett Middle")}${sm("Convenience","49–74 min","to downtown Atlanta")}${sm("Potential","20,786","residents · 8.6× since 1990")}${sm("Cost","≈ $740","a month · tax and utilities")}</div>`;
+put("p16",
+  col("now","现在 · Suwanee 整页", strip(sHead+`<div class="body"><div class="deck">Communities in Suwanee ›</div>${badges}${cut(15, S_SAFETY+S_SCHOOLS+S_CONV+S_POT+S_COST.replace('margin-bottom:10px',''),"padding:3px 3px 0;margin-bottom:12px")}${cut(16,S_GLANCE,"padding:2px 4px 0;margin-bottom:6px")}${sTail}</div>`))+
+  col("after","减法后 · Suwanee 整页", strip(sHead+`<div class="body"><div class="deck">Communities in Suwanee ›</div>${badges}${S_SMALL}${sTail}</div>`), "排名徽章、History、Tools、Reviews 不变。")
+);
+
+/* ───────── Home page ───────── */
+const hTop = `<div class="tbar"><span class="d">‹</span><div class="t">Edinburgh<em>Suwanee, GA</em></div><span class="d">♥</span><span class="d">⋯</span></div>`;
+const hPhotos = `<div class="ph3"><span>Active</span><em>1 / 40</em></div><div class="th3"><div></div><div></div><div>+ 38 photos</div></div>`;
+const hHead = `<div style="font-size:22px;font-weight:800">$1,250,000</div><div style="font-size:12px;margin:2px 0">5 bd · 5 ba · 5,400 sqft</div><div style="font-size:11.5px;color:var(--ink2)">1234 Sample Lane, Suwanee, GA 30024</div><div style="font-size:9.5px;color:var(--ink3);margin:5px 0 10px">▦ FMLS # 0000000 · Updated Dec 19</div>`;
+const hFit = `<div class="tile"><h5>How it fits you</h5><div class="ft" style="margin:0 0 4px">from 4 homes you've seen</div><div class="chk">Bigger than most you saved</div><div class="chk">In your budget</div></div>`;
+const hAbout = `<div class="tile"><h5>About this home</h5><div style="font-size:11.5px;line-height:1.5;color:#333">Golf-course home on a cul-de-sac with a finished terrace level, a chef's kitchen open to the family room and a screened porch over the 7th fairway… <b style="color:var(--green)">Read more</b></div></div>`;
+const hCost = (notes) => `<div class="tile"><h5>Monthly cost</h5><div class="fig">$8,140 <small>/ month, all in (est.)</small></div>${[["Principal &amp; interest","$6,320",78],["Property tax","$1,020",13],["Insurance","$310",4],["Upkeep reserve","$265",3],["HOA","$225",3]].map(([k,v,w])=>`<div class="r"><span class="k" style="flex-basis:104px">${k}</span><span class="nm"><i style="display:block;height:4px;border-radius:2px;background:var(--green);width:${w}%"></i></span><span class="f">${v}</span></div>`).join("")}<div class="ft">20% down · 30-year fixed</div>${notes?cut(19,'<div class="ft" style="margin:0">Property tax: Gwinnett County, est. 0.98% of the price.</div><div class="ft" style="margin:0">HOA: $225 a month, from the listing.</div>',"margin-top:6px;padding:3px 5px"):""}</div>`;
+const hInside = `<div class="tile"><h5>Inside<i>›</i></h5>${[["Bedrooms","5"],["Bathrooms","5 full"],["Kitchen","Island, pantry"],["Flooring","Hardwood"],["Basement","Finished"]].map(([k,v])=>`<div class="r"><span class="k">${k}</span><span class="nm"></span><span class="f" style="font-weight:400">${v}</span></div>`).join("")}</div>`;
+const hSchools = `<div class="tile"><h5>Schools</h5>${[["Elementary","Riverside"],["Middle","North Gwinnett"],["High","North Gwinnett"]].map(([k,v])=>`<div class="r"><span class="k">${k}</span><span class="nm">${v}</span></div>`).join("")}<div class="ft">From the listing. Confirm with the district.</div></div>`;
+const hLiving = (stats) => `<div class="tile"><h5>Living in Edinburgh<i>›</i></h5><div style="display:flex;gap:9px;align-items:center"><i style="width:54px;height:54px;border-radius:9px;background:url('${P.edinburgh.u}') center/cover;flex:0 0 auto"></i><div><b style="font-size:13px">Edinburgh</b><div class="ft" style="margin:0">Suwanee · 10 homes</div></div></div>${stats?cut(19,'<div class="st3" style="margin:4px 0"><div><b>1,596</b><em>Residents on Nextdoor</em></div><div><b>98%</b><em>Owner-occupied</em></div><div><b>48</b><em>Median adult age</em></div></div>',"margin-top:8px;padding:0 5px"):""}<div class="chips"><span>Pool</span><span>Clubhouse</span><span>Tennis</span><span>Playground</span><span>Gated</span><span>Golf</span></div></div>`;
+const hRest = `<div class="tile"><h5>Price history</h5><div class="r"><span class="k">Dec 2</span><span class="nm">Listed</span><span class="f">$1,250,000</span></div><div class="ft">18 days on the market · $231 per sqft</div></div><div class="tile"><h5>Listed by</h5><div class="r"><span class="k">Agent</span><span class="nm">Sample Agent</span></div><div class="r"><span class="k">Brokerage</span><span class="nm">Sample Realty</span></div></div><div class="fmls">▦ FMLS — Listings identified with the FMLS IDX logo come from FMLS and are held by brokerage firms other than the owner of this app… (三段声明，不动)</div>`;
+const dock = (full) => full ? `<div class="dock">${cut(18,'<div style="display:flex;gap:8px"><span class="d">✕</span><span class="d">♥</span></div>',"padding:2px;border-radius:24px")}<div class="cta">Request a tour</div></div>` : `<div class="dock"><div class="cta">Request a tour</div></div>`;
+put("h18",
+  col("now","现在 · 房子页整页", strip(hTop+hPhotos+`<div class="body">${hHead}${cut(19,hFit.replace('margin-bottom:10px','margin-bottom:0'),"margin-bottom:10px")}${hAbout}${hCost(true)}${hInside}${hSchools}${hLiving(true)}${hRest}</div>`+dock(true)), "底栏和顶栏在手机上都是固定不动的，这里画在一头一尾。")+
+  col("after","减法后 · 房子页整页", strip(hTop+hPhotos+`<div class="body">${hHead}${hAbout}${hCost(false)}${hInside}${hSchools}${hLiving(false)}${hRest}</div>`+dock(false)), "收藏和返回用顶栏的。")
+);
+
+/* ───────── You ───────── */
+const recent = `<div class="sh" style="font-size:14px;color:var(--ink);margin-top:2px">Recent</div><div class="recent">${["edinburgh","harvest","echo"].map(k=>`<div><i style="background-image:url('${P[k].u}')"></i><b>${P[k].n}</b></div>`).join("")}</div>`;
+const persona = `<div class="card"><div class="eyeb">YOUR PERCHO TYPE</div><div style="font-size:19px;font-weight:700;margin:3px 0">Curious Buyer</div><div style="font-size:11px;color:var(--ink2)">Like a few places and Percho starts learning.</div></div>`;
+const matters = [["Safety","A lot",3],["Schools","It's the whole reason",4],["Convenience","A little",2],["Potential","A little",2],["Cost","A lot",3]].map(([k,w,n])=>`<div class="pr"><span>${k}</span><em>${w}</em><div class="d4">${[1,2,3,4].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div></div>`).join("");
+const liked = (withRow) => `<div class="sh">From the places you liked</div><div class="kv"><span>Where</span><b>Suwanee</b></div><div class="kv"><span>Home value</span><b>$379K–$1.7M</b></div><div class="kv"><span>Schools</span><b>A+</b></div><div class="kv"><span>To the highway</span><b>5–16 min</b></div>${withRow?cut(22,'<div class="kv" style="border:0"><span style="color:var(--green);font-weight:600">3 places you liked</span><i>›</i></div>',"margin:4px 0;padding:0 5px"):""}`;
+const said = `<div class="sh">You said</div><div class="kv"><span>What brings you here?</span><b>Buying a home</b><i>›</i></div><div class="kv"><span>What’s your budget?</span><b>$750K – $1M</b><i>›</i></div>`;
+const youNow = `<div class="ttl">You<i>R</i></div><div class="pad">${cut(20,persona.replace('margin-bottom:10px','margin-bottom:0'),"margin-bottom:10px;border-radius:13px")}${recent}<div class="sh" style="font-size:14px;color:var(--ink)">Your preferences</div><div class="card">${cut(21,`<div class="sh" style="margin-top:0">What matters to you</div>${matters}`,"padding:4px 6px;margin-bottom:6px")}${liked(true)}${said}<div class="red">Reset preferences</div></div><div class="card"><div class="pr"><span>Sound autoplay</span><div class="sw"></div></div><div class="kv"><span style="color:var(--ink)">Send feedback</span><i>›</i></div></div><div class="foot">Privacy · Terms · Credits<br>Percho 1.2.0 (build 36)<br>Technical entity: Percho, Inc. provides and supports this website and app…</div></div>`;
+const youAfter = `<div class="ttl">You<i>R</i></div><div class="pad">${recent}<div class="sh" style="font-size:14px;color:var(--ink)">Your preferences</div><div class="card"><div class="kv new" style="border:0;padding:7px 5px"><span style="color:var(--ink);font-weight:600">What matters to you</span><b style="font-weight:400;color:var(--ink2)">Schools, Safety, Cost</b><i>›</i></div>${liked(false)}${said}<div class="red">Reset preferences</div></div><div class="card"><div class="pr"><span>Sound autoplay</span><div class="sw"></div></div><div class="pr new" style="padding:5px"><span>Subtitles<br><em style="margin:0">The narrator's words on tours</em></span><div class="sw"></div></div><div class="kv"><span style="color:var(--ink)">Send feedback</span><i>›</i></div></div><div class="foot">Privacy · Terms · Credits<br>Percho 1.2.0 (build 36)<br>Technical entity: Percho, Inc. provides and supports this website and app…</div></div>`;
+const savedGrid = `<div class="ttl">Saved<span style="font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:10px;padding:6px 11px">Compare</span></div><div style="display:flex;justify-content:flex-end;padding:0 12px 10px"><span style="font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:10px;padding:7px 11px">Filter</span></div><div class="new" style="margin:0 6px;padding:4px 0 8px">${grid(["edinburgh","harvest","echo","aberdeen"],true)}</div>`;
+put("y20",
+  col("now","现在 · You 整页", strip(youNow))+
+  col("after","减法后 · You 整页", strip(youAfter), "绿框：收成一行的 What matters to you，和挪过来的 Subtitles。")+
+  col("after","减法后 · Saved（22）", phone(area(savedGrid)+tabs("Saved")), "每个格子右上角一个红心，点一下取消收藏。现在要先点 Compare 再选再点 Remove。")
+);
+
+/* ───────── Agent ───────── */
+const feedCard = (banner) => `${banner?cut(24,'<div class="banner" style="position:static;box-shadow:none"><div><b>⌂ 2 new homes for Sarah</b><em>Listed in their budget · tap to review and send</em></div><u>Review</u><s>✕</s></div>',"position:absolute;left:8px;right:8px;top:4px;z-index:8;background:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.28)"):""}<div class="blk"><div class="nm"><u>Community</u>Harvest Park</div><div class="wh">Suwanee, GA</div><div class="f3"><div><b>$523K–$810K</b><em>home price range</em></div><div><b>A+</b><em>schools</em></div><div><b>6 min</b><em>to I-85</em></div></div></div><div class="film" style="background-image:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.7)),url('${P.harvest.u}')"><span class="pl">📍 0 mi | Harvest Park Pool</span><div class="dz"><i>🔊</i><i>👎</i><i>♥</i><i>➤</i></div></div>`;
+put("a24",
+  col("now","现在 · 正在看片子时", phone(area(feedCard(true))+tabs("Feed",true,2)), "横幅盖在名字和数字上，8 秒后自己收起。")+
+  col("after","减法后", phone(area(feedCard(false))+tabs("Feed",true,2)), "片子不被打断。Agent tab 上的红色 2 还在。")+
+  col("after","减法后 · 点进 Agent tab", phone(`<div class="ttl">Agent<i>R</i></div><div class="pad"><div class="two"><div class="a">＋ Send picks</div><div class="b">Look up a home</div></div><div class="grow"><div><b>2 new homes to send</b><em>Sarah · Suwanee picks</em></div><u>Review ›</u></div><div class="sh" style="font-size:14px;color:var(--ink)">Community Picks</div><div class="pick"><i>S</i><div><b>Sarah</b><em>Suwanee picks · ♥ 2 liked · 2 new homes</em></div></div><div class="pick"><i>D</i><div><b>David</b><em>North Fulton · not opened yet</em></div></div></div><div style="flex:1"></div>`+tabs("Agent",true,2)), "这条绿色提示行一直在，直到发出去。")
+);
+const agentTab = (seeAll) => `<div class="ttl">Agent<i>R</i></div><div class="pad"><div class="two"><div class="a">＋ Send picks</div><div class="b">Look up a home</div></div><div class="sh" style="font-size:14px;color:var(--ink)">Community Picks</div><div class="pick"><i>S</i><div><b>Sarah</b><em>Suwanee picks · ♥ 2 liked</em></div></div><div class="pick"><i>D</i><div><b>David</b><em>North Fulton · not opened yet</em></div></div><div class="sec" style="font-size:14px">My Spotlights${seeAll?cut(25,'<small style="padding:0 4px">See all ›</small>'):""}</div><div class="spots"><div><div class="add">＋ New<br>spotlight</div></div>${[["harvest","Live"],["echo","In production"],["ellington","Draft"]].map(([k,s])=>`<div><i style="background-image:url('${P[k].u}')"></i><b>${P[k].n}</b><em>${s}</em></div>`).join("")}</div></div><div style="flex:1"></div>${tabs("Agent",true)}`;
+put("a25",
+  col("now","现在 · Agent tab", phone(agentTab(true)), "横条往右滑就是全部 Spotlight。")+
+  col("after","减法后", phone(agentTab(false)), "没有 See all，也没有那一页。新建和打开某一条都在横条上。")
+);
+marks();
+</script>
+</body>
+</html>
