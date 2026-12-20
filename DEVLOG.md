@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 15:55 UTC — phase1078: questions 3 and 4 lead with their spares; the list questions open on a photo; a proposal of which questions each kind of person is asked
+
+**Owner**, on `/demos/question-review-v1`: 「34用备用的版本 这个存在哪里」, 「最近两个问题也要用照片背景 保持一致」, 「agent buy rent explore 问题应该不一样 我来review」.
+**Done**: `question-frames.ts` — Established/Brand new and House/Townhome lead with what were their spares (White Columns' entrance, Arden on Lanier, Bellmoore Park, Towne Village). The two list questions draw a photo over their answers where the bundled illustrations were (`QuestionFace` `SCENES` → `QUESTION_FRAMES.drive` / `.schools`): `drive.jpg` a 2.2 : 1 band of the CC0 GA-141 photo already hosted, `schools.jpg` Milton High School (CC0, Thomson200; the same Commons photo the White Columns film files under "Northwestern Middle School" — a mislabel there, not fixed here). `assets/questions/*.png` removed. Mobile tsc clean, vitest 1442/1442.
+**Where the pictures live** (his question): files in `apps/web/public/question-doors/` (percho.co/question-doors/…, sources in its `CREDITS.md`); which picture each answer shows is the first of its list in `apps/mobile/lib/feed/question-frames.ts` — a code change, so an OTA.
+**Proposal** (`percho.co/demos/question-review-v2`, part A; not built): buyer 8 (as now); renter 5 — why, house/townhome, schools, drive, Saturday (no gated/fees: the landlord pays the HOA; no established/new; still no budget: only sale prices on file); explorer 3 — why, then established/new and Saturday after a first like; agent 2 new — "Where do most of your clients buy?" (North / Northeast / Northwest / Intown, `regions.ts`) and "What price range are most of your clients in?" (the budget's four bands), so an agent's feed leads with their market. Waiting on his word.
+**Next**: his notes on part A; the store app needs an OTA for phase1075 + this, on his word.
+
 ## 2026-12-20 15:49 UTC — phase1077.1: OTA — the players' trace, narrow, 36 + 34 + 33
 
 **Owner**: 「ota」. Narrow: `git diff ea45feba7^ ea45feba7 -- apps/mobile packages/shared` (`film-trace.ts` + test, `use-film-trace.ts`, the event type, one line in `CardVideo`) on each runtime's newest tag (phase1076.1's). Per base: own checkout and install, the patch seen applied, fingerprint equal to the runtime, tsc 0, tests green, `update:list` read before the publish (nothing foreign), tagged and pushed.
