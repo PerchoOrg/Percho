@@ -9,6 +9,13 @@ describe('the page’s words', () => {
     expect(WORDS.send('Vivian')).toBe('Send my shortlist to Vivian');
   });
 
+  it('writes a film’s length as a player does', () => {
+    expect(WORDS.filmLength(61.6)).toBe('1:02');
+    expect(WORDS.filmLength(59.6)).toBe('1:00');
+    expect(WORDS.filmLength(48)).toBe('0:48');
+    expect(WORDS.filmLength(127)).toBe('2:07');
+  });
+
   it('has no Chinese left in it', () => {
     expect(JSON.stringify(WORDS)).not.toMatch(/[\u4e00-\u9fff]/);
   });

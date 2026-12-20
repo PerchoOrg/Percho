@@ -11,9 +11,14 @@ const row = (over: Partial<PoolCommunityDTO> & { id: string; slug: string }): Po
   ...over,
 });
 
-const films = (ids: Record<string, string>, bodies: Record<string, string> = {}) => ({
+const films = (
+  ids: Record<string, string>,
+  bodies: Record<string, string> = {},
+  seconds: Record<string, number> = {},
+) => ({
   byCommunity: new Map(Object.entries(ids)),
   bodyByCommunity: new Map(Object.entries(bodies).map(([id, uid]) => [id, { uid, segments: [] }])),
+  secondsByCommunity: new Map(Object.entries(seconds)),
 });
 
 describe('tourFigures', () => {
@@ -54,7 +59,7 @@ describe('projectSite', () => {
   } as unknown as CityFilm;
   const site = projectSite(
     rows,
-    films({ a: 'uid-a', b: 'uid-b', c: 'uid-c', d: 'uid-d' }, { a: 'body-a' }),
+    films({ a: 'uid-a', b: 'uid-b', c: 'uid-c', d: 'uid-d' }, { a: 'body-a' }, { a: 61.5 }),
     [city],
   );
 
@@ -65,6 +70,11 @@ describe('projectSite', () => {
   it('plays the cut without its closing card where there is one', () => {
     expect(site.tours.find((t) => t.slug === 'vickery')?.videoUrl).toContain('body-a');
     expect(site.tours.find((t) => t.slug === 'windward')?.videoUrl).toContain('uid-b');
+  });
+
+  it('says how long a tour runs where its shot list told', () => {
+    expect(site.tours.find((t) => t.slug === 'vickery')?.seconds).toBe(61.5);
+    expect(site.tours.find((t) => t.slug === 'windward')?.seconds).toBeNull();
   });
 
   it('carries the city tours', () => {

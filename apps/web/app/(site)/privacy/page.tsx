@@ -22,7 +22,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 8, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 20, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
@@ -167,8 +167,11 @@ export default function PrivacyPage() {
       <h2>5. Cookies</h2>
       <p>
         On the website we use first-party cookies to keep you signed in. We count page views and
-        taps on links to the App Store, without identifying who made them. The app uses no cookies.
-        We use no third-party advertising cookies or trackers.
+        taps on links to the App Store, without identifying who made them. On a page of picks an
+        agent has sent you, we record what you open and answer there for that agent, and keep a
+        random identifier in your browser so that one visitor&rsquo;s visits can be told from
+        another&rsquo;s; it is not linked to your name or to an account. The app uses no cookies. We
+        use no third-party advertising cookies or trackers.
       </p>
 
       <h2>6. Retention</h2>

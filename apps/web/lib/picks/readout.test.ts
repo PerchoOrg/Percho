@@ -106,6 +106,45 @@ describe('readout', () => {
     expect(none.timeline).toEqual([]);
   });
 
+  it('tells a card passed over from one never scrolled to, once visits say what came on screen', () => {
+    const scrolled = readout({
+      places,
+      reactions: [],
+      events: [
+        ev(at(21, 0), 'open', null, { browser: 'aaaaaaaa' }),
+        ev(at(21, 1), 'view', 'h', { browser: 'aaaaaaaa' }),
+        ev(at(21, 2), 'homes', 'v', { browser: 'aaaaaaaa' }),
+      ],
+      dayOf,
+    });
+    expect(scrolled.seenTold).toBe(true);
+    expect(scrolled.places.map((p) => p.seen)).toEqual([true, true, false]);
+    // A card on screen is not its tour played, nor its homes opened.
+    expect(scrolled.places[0]).toMatchObject({ played: false, homesSeen: false });
+    expect(scrolled.timeline[1]?.text).toBe('Scrolled to Harvest Park');
+    // The visits before the page told it: nothing can be said of the cards left alone.
+    expect(r.seenTold).toBe(false);
+  });
+
+  it('names the browser each act came from, and lists them in the order they appeared', () => {
+    const two = readout({
+      places,
+      reactions: [],
+      events: [
+        ev(at(21, 0), 'open', null, { browser: 'bbbbbbbb' }),
+        ev(at(21, 1), 'open'),
+        ev(at(21, 2), 'watch', 'h', { pct: 25, browser: 'aaaaaaaa' }),
+        ev(at(21, 3), 'verdict', 'h', { verdict: 'like', browser: 'bbbbbbbb' }),
+      ],
+      dayOf,
+    });
+    expect(two.browsers).toEqual(['bbbbbbbb', 'aaaaaaaa']);
+    expect(two.timeline.map((t) => t.browser)).toEqual(['bbbbbbbb', null, 'aaaaaaaa', 'bbbbbbbb']);
+    // The id beside an answer does not change how the answer reads.
+    expect(two.timeline[3]?.text).toBe('Liked Harvest Park');
+    expect(r.browsers).toEqual([]);
+  });
+
   it('keeps a reason only beside a pass, and names a place that has left the page', () => {
     const odd = readout({
       places,

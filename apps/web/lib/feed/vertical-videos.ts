@@ -42,7 +42,7 @@
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
-import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
+import { type TourSegment, filmSeconds, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
 import { type TypedClient, createServiceClient } from '@/lib/supabase/server';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
@@ -113,6 +113,12 @@ export interface HeroVideoIndex {
    * bar — we must not invent a structure for it.
    */
   segmentsByCommunity: Map<string, TourSegment[]>;
+  /**
+   * community id → how long the film `byCommunity` names runs, in seconds
+   * (phase1071), from the same row's shot list. Absent where that cannot be
+   * read.
+   */
+  secondsByCommunity: Map<string, number>;
   /**
    * community id → the subtitles of the film `byCommunity` names (phase990),
    * read from the same row. Percho's own films only, and only those voiced
@@ -213,6 +219,7 @@ export async function fetchVerticalVideos(
   const byCommunity = new Map<string, string>();
   const bodyByCommunity = new Map<string, { uid: string; segments: TourSegment[] }>();
   const segmentsByCommunity = new Map<string, TourSegment[]>();
+  const secondsByCommunity = new Map<string, number>();
   const subtitlesByCommunity = new Map<string, FilmSubtitle[]>();
   const creditsByCommunity = new Map<string, FilmSubtitle[]>();
 
@@ -270,6 +277,8 @@ export async function fetchVerticalVideos(
       // different film's shot list.
       const segments = tourSegments(row.orderedClips, undefined, body !== null);
       if (segments.length > 0) segmentsByCommunity.set(communityId, segments);
+      const seconds = filmSeconds(row.orderedClips, body !== null);
+      if (seconds !== null) secondsByCommunity.set(communityId, seconds);
       const subtitles = row.agentFilmId
         ? []
         : filmSubtitles(row.cues, row.orderedClips, body !== null);
@@ -317,6 +326,7 @@ export async function fetchVerticalVideos(
     byCommunity,
     bodyByCommunity,
     segmentsByCommunity,
+    secondsByCommunity,
     subtitlesByCommunity,
     creditsByCommunity,
     agentFilmByCommunity,

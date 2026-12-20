@@ -9,6 +9,11 @@
  * nothing, so everything on this page was done by whoever held the link.
  * What is counted and how is `lib/picks/readout.ts`.
  *
+ * Who that was (phase1071): each act names the browser it came from, shown
+ * here as a letter that is the same on every page — a buyer holds one link, so
+ * a letter on several buyers' pages is one of ours. And each card says whether
+ * it came on screen, once a visit has told it.
+ *
  * requireAdmin() runs in the layout and again here; the service-role client
  * reads, since the picks tables have no policies.
  */
@@ -138,6 +143,27 @@ export default async function AdminPicksPage() {
     };
   });
 
+  // One letter a browser, in the order they first appeared anywhere, and the
+  // pages each has been on.
+  const letterOf = new Map<string, string>();
+  const pagesOn = new Map<string, number>();
+  const everyAct = pages
+    .flatMap((p) => p.read.timeline)
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  for (const act of everyAct) {
+    if (act.browser && !letterOf.has(act.browser)) {
+      const n = letterOf.size;
+      letterOf.set(act.browser, n < 26 ? String.fromCharCode(65 + n) : `#${n + 1}`);
+    }
+  }
+  for (const p of pages) {
+    for (const b of p.read.browsers) pagesOn.set(b, (pagesOn.get(b) ?? 0) + 1);
+  }
+  const browserWords = (b: string) => {
+    const others = (pagesOn.get(b) ?? 1) - 1;
+    return `${letterOf.get(b)}${others > 0 ? ` (also on ${others} other ${others === 1 ? 'page' : 'pages'})` : ''}`;
+  };
+
   const out = pages.filter((p) => !p.pick.draft);
   const count = (test: (r: Readout) => boolean) => out.filter((p) => test(p.read)).length;
 
@@ -151,6 +177,10 @@ export default async function AdminPicksPage() {
           {count((r) => r.liked + r.maybe + r.passed > 0)} answered · {count((r) => r.cameBack)}{' '}
           came back another day · {count((r) => r.sentAt !== null)} sent their shortlist. Times are
           Eastern; an agent’s preview is not counted.
+        </p>
+        <p className="text-ink2 text-sm">
+          A letter is one browser, the same letter on every page: a buyer holds one link, so a
+          letter on several pages is one of ours. No letter is the app, or a visit before Dec 20.
         </p>
       </div>
       {pages.length === 0 ? <p className="text-ink2 text-sm">No buyer pages yet.</p> : null}
@@ -196,6 +226,12 @@ export default async function AdminPicksPage() {
                 ? ` · ${waiting} ${waiting === 1 ? 'community is' : 'communities are'} waiting for a film`
                 : ''}
             </p>
+            {read.browsers.length > 0 ? (
+              <p className="text-ink2 text-sm">
+                {read.browsers.length === 1 ? 'Browser' : 'Browsers'}:{' '}
+                {read.browsers.map(browserWords).join(' · ')}
+              </p>
+            ) : null}
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               <Stat
@@ -226,6 +262,7 @@ export default async function AdminPicksPage() {
                   <tr>
                     <th className="py-1 pr-3 font-medium">#</th>
                     <th className="py-1 pr-3 font-medium">Community</th>
+                    <th className="py-1 pr-3 font-medium">On screen</th>
                     <th className="py-1 pr-3 font-medium">Tour</th>
                     <th className="py-1 pr-3 font-medium">Homes</th>
                     <th className="py-1 pr-3 font-medium">Answer</th>
@@ -237,6 +274,10 @@ export default async function AdminPicksPage() {
                     <tr key={place.id}>
                       <td className="py-1.5 pr-3 text-ink2">{i + 1}</td>
                       <td className="py-1.5 pr-3 font-medium text-ink">{place.name}</td>
+                      {/* "No" only once a visit has told what came on screen. */}
+                      <td className="py-1.5 pr-3 text-ink">
+                        {place.seen ? 'Yes' : read.seenTold ? 'No' : '—'}
+                      </td>
                       <td className="py-1.5 pr-3 text-ink">
                         {place.watched === 90
                           ? 'To the end'
@@ -278,6 +319,9 @@ export default async function AdminPicksPage() {
                   {read.timeline.map((t, i) => (
                     <li key={`${t.at}-${i}`} className="flex gap-3">
                       <span className="w-[132px] shrink-0 text-ink2 tabular-nums">{at(t.at)}</span>
+                      <span className="w-[22px] shrink-0 font-semibold text-ink2">
+                        {t.browser ? letterOf.get(t.browser) : ''}
+                      </span>
                       <span className="text-ink">{t.text}</span>
                     </li>
                   ))}

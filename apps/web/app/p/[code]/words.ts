@@ -15,6 +15,11 @@ export const WORDS = {
   seeMap: (n: number) => `See all ${n} on a map`,
   exploreCommunity: 'Explore this neighborhood',
   exploreCity: 'Explore this city',
+  /** A film's length as a player shows it: "1:02". */
+  filmLength: (seconds: number) => {
+    const s = Math.round(seconds);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  },
   asking: 'asking',
   homesFit: (n: number, fresh: number) =>
     fresh > 0

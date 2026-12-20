@@ -47,6 +47,8 @@ import {
 type PickRow = Database['public']['Tables']['community_picks']['Row'];
 type ReactionRow = Database['public']['Tables']['community_pick_reactions']['Row'];
 
+export type PickFilm = { url: string; poster: string; seconds: number | null };
+
 /** Every filmed community, at the widest stage: an agent picks from all of them. */
 const AGENT_STAGE = 4;
 
@@ -69,8 +71,11 @@ export type PickTile = {
   homes: number;
   /** All Active homes there. */
   homesAll: number;
-  /** Its tour, as the app plays it (phase908: the agent's in-app preview plays it). */
-  film: { url: string; poster: string } | null;
+  /**
+   * Its tour, as the app plays it (phase908: the agent's in-app preview plays
+   * it), and how long it runs where that is known (phase1071).
+   */
+  film: PickFilm | null;
   /** Where a community is, for the page's map of its picks (phase1063); null for a city. */
   at: { lat: number; lng: number } | null;
   /** What its association asks a month at the middle sale, where the feed says; null for a city. */
@@ -203,9 +208,15 @@ const listOf = (row: Pick<PickRow, 'filters' | 'brief'>) => ({
 });
 
 /** Each filmed community's tour by slug, as the site and the app play it. */
-async function filmsBySlug(): Promise<Map<string, { url: string; poster: string }>> {
+async function filmsBySlug(): Promise<Map<string, PickFilm>> {
   const site = await fetchSiteData();
-  return new Map(site.tours.map((t) => [t.slug, { url: t.videoUrl, poster: t.posterUrl }]));
+  return new Map(
+    site.tours.map((t) => [
+      t.slug,
+      // `?? null`: a site read kept from before the length was carried has none.
+      { url: t.videoUrl, poster: t.posterUrl, seconds: t.seconds ?? null },
+    ]),
+  );
 }
 
 /** The communities that pass the conditions, as tiles, with their homes in budget counted. */
@@ -305,7 +316,11 @@ export async function filmedCities(): Promise<PickTile[]> {
               ...tourFigures(u.glance),
               homes: 0,
               homesAll: 0,
-              film: { url: u.videoUrl, poster: posterOf.get(u.citySlug) ?? u.heroUrl ?? '' },
+              film: {
+                url: u.videoUrl,
+                poster: posterOf.get(u.citySlug) ?? u.heroUrl ?? '',
+                seconds: null,
+              },
               at: null,
               duesMonthly: null,
             },
@@ -1022,7 +1037,7 @@ const verdictOf = (value: string | null | undefined): PickVerdict | null =>
 export type PickPagePlace = PickTile & {
   /** The agent's line on why they picked it; null when they wrote none. */
   reason: string | null;
-  film: { url: string; poster: string } | null;
+  film: PickFilm | null;
   /** Why it is on a buyer's page, from the feed's count (phase1063); empty on a list without a brief. */
   basis: string[];
   /** In budget — or fitting the list's brief — cheapest first; NEW ones first. */
@@ -1092,9 +1107,9 @@ export async function pickPage(code: string): Promise<PickPage | null> {
       t.kind === 'city'
         ? t.film
         : own
-          ? { url: streamManifestUrl(own), poster: streamPosterUrl(own) }
+          ? { url: streamManifestUrl(own), poster: streamPosterUrl(own), seconds: null }
           : tour
-            ? { url: tour.videoUrl, poster: tour.posterUrl }
+            ? { url: tour.videoUrl, poster: tour.posterUrl, seconds: tour.seconds ?? null }
             : null;
     const r = reactions.find((x) => x.community_id === t.id);
     const inBudgetHomes = homes
@@ -1224,6 +1239,7 @@ export async function react(
     /** Why a place was passed (phase1063); kept only while the answer is a pass. */
     passReason?: string | null | undefined;
   },
+  browser?: string | undefined,
 ): Promise<boolean> {
   const row = await openByCode(code);
   if (!row) return false;
@@ -1231,12 +1247,12 @@ export async function react(
   // The third answer and the reasons are a buyer's own page's; a list made in the app has neither.
   if (!row.brief && (change.verdict === 'maybe' || change.passReason)) return false;
   if (change.verdict !== undefined || change.passReason !== undefined) {
-    await logEvent(row.id, 'verdict', communityId, {
+    await logEvent(row.id, 'verdict', communityId, browser, {
       ...(change.verdict !== undefined ? { verdict: change.verdict } : {}),
       ...(change.passReason ? { reason: change.passReason } : {}),
     });
   }
-  if (change.note !== undefined) await logEvent(row.id, 'note', communityId);
+  if (change.note !== undefined) await logEvent(row.id, 'note', communityId, browser);
   if (row.city_ids.includes(communityId)) {
     const city: Database['public']['Tables']['community_pick_city_reactions']['Insert'] = {
       pick_id: row.id,
@@ -1280,6 +1296,7 @@ export async function seen(
     communityId?: string | undefined;
     watched?: boolean | undefined;
     homeId?: string | undefined;
+    browser?: string | undefined;
   },
 ): Promise<boolean> {
   const row = await openByCode(code);
@@ -1291,10 +1308,10 @@ export async function seen(
   const inList =
     what.communityId !== undefined &&
     (row.city_ids.includes(what.communityId) || row.community_ids.includes(what.communityId));
-  if (!what.communityId) await logEvent(row.id, 'open', null);
-  else if (inList && what.watched) await logEvent(row.id, 'play', what.communityId);
+  if (!what.communityId) await logEvent(row.id, 'open', null, what.browser);
+  else if (inList && what.watched) await logEvent(row.id, 'play', what.communityId, what.browser);
   else if (inList && what.homeId)
-    await logEvent(row.id, 'home', what.communityId, { home: what.homeId });
+    await logEvent(row.id, 'home', what.communityId, what.browser, { home: what.homeId });
   // A city's film played (phase916).
   if (what.communityId && what.watched && row.city_ids.includes(what.communityId)) {
     const { error: cErr } = await db
@@ -1330,17 +1347,25 @@ export async function seen(
  */
 async function logEvent(
   pickId: string,
-  kind: 'open' | 'play' | 'watch' | 'map' | 'homes' | 'home' | 'verdict' | 'note' | 'send',
+  kind: 'open' | 'play' | 'watch' | 'map' | 'homes' | 'home' | 'view' | 'verdict' | 'note' | 'send',
   placeId: string | null,
+  /** The page's id for the browser it is open in (phase1071); the app sends none. */
+  browser: string | undefined,
   detail?: Record<string, string | number | null>,
 ): Promise<void> {
+  const said = { ...detail, ...(browser ? { browser } : {}) };
   const { error } = await createUncachedServiceClient()
     .from('community_pick_events')
-    .insert({ pick_id: pickId, kind, place_id: placeId, detail: detail ?? null });
+    .insert({
+      pick_id: pickId,
+      kind,
+      place_id: placeId,
+      detail: Object.keys(said).length > 0 ? said : null,
+    });
   if (error) console.error('[picks] event', kind, error.message);
 }
 
-/** What only the page can tell: how far a tour was watched, the map or a community's homes opened. */
+/** What only the page can tell: how far a tour was watched, the map or a community's homes opened, a card come on screen. */
 export async function noted(code: string, event: PickEvent): Promise<boolean> {
   const row = await openByCode(code);
   if (!row) return false;
@@ -1350,6 +1375,7 @@ export async function noted(code: string, event: PickEvent): Promise<boolean> {
     row.id,
     event.kind,
     place,
+    event.browser,
     event.kind === 'watch' ? { pct: event.pct } : undefined,
   );
   return true;
@@ -1360,7 +1386,7 @@ export async function noted(code: string, event: PickEvent): Promise<boolean> {
  * already saved as given, so this marks the moment — the notifier tells the
  * agent of it.
  */
-export async function answered(code: string): Promise<boolean> {
+export async function answered(code: string, browser?: string | undefined): Promise<boolean> {
   const row = await openByCode(code);
   // Only a buyer's own page has the button, and only answers can be sent.
   if (!row?.brief) return false;
@@ -1374,7 +1400,7 @@ export async function answered(code: string): Promise<boolean> {
     .update({ answered_at: new Date().toISOString(), draft: false })
     .eq('id', row.id);
   if (error) throw new Error(`community_picks answered: ${error.message}`);
-  await logEvent(row.id, 'send', null);
+  await logEvent(row.id, 'send', null, browser);
   return true;
 }
 

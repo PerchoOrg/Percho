@@ -9,7 +9,7 @@ import { failed } from '@/lib/picks/http';
  */
 import { tooMany } from '@/lib/picks/limit';
 import { answered } from '@/lib/picks/server';
-import { pickCodeSchema } from '@/lib/zod/community-picks';
+import { pickBrowserSchema, pickCodeSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   if (!code.success) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   if (tooMany(req, 'picks-answer', 10))
     return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+  // The send needs no body; one that names its browser is read (phase1071).
+  const body = pickBrowserSchema.safeParse(await req.json().catch(() => null));
   try {
-    return (await answered(code.data))
+    return (await answered(code.data, body.success ? body.data.browser : undefined))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {
