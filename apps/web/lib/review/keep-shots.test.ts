@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keepShots } from './keep-shots';
+import { growShots, keepShots } from './keep-shots';
 
 const shot = (photo_id: string, poi_id: string, bucket: string, engine = 'kenburns') => ({
   photo_id,
@@ -49,5 +49,106 @@ describe('keepShots', () => {
     const out = keepShots(paid, new Set(['p1']), fresh, 1);
     expect(out.shots[2]).toMatchObject({ photo_id: 'p2', engine: 'kenburns', move: 'push_in' });
     expect(out.shots[0]?.engine).toBe('seedance');
+  });
+});
+
+describe('growShots (phase1069.7)', () => {
+  const s = (photo_id: string, poi_id: string, bucket: string, duration_s = 4) => ({
+    photo_id,
+    poi_id,
+    bucket,
+    duration_s,
+  });
+  const film = [
+    s('c1', 'club', 'amenities'),
+    s('c2', 'club', 'amenities'),
+    s('p1', 'park', 'outdoor'),
+    s('k1', 'school', 'schools'),
+    s('c3', 'club', 'amenities'),
+  ];
+  const isShop = (b: string) => b === 'dining';
+
+  it('keeps every shot of the film and adds new places where their kind plays', () => {
+    const fresh = [
+      s('c1', 'club', 'amenities'),
+      s('p1', 'park', 'outdoor'),
+      s('t1', 'trail', 'outdoor'),
+      s('t2', 'trail', 'outdoor'),
+      s('k1', 'school', 'schools'),
+      s('l1', 'library', 'civic'),
+    ];
+    const out = growShots(film, fresh, 60, 0.5, isShop);
+    expect(out.shots.map((x) => x.photo_id)).toEqual([
+      'c1',
+      'c2',
+      'p1',
+      't1',
+      't2',
+      'k1',
+      'l1',
+      'c3',
+    ]);
+    expect(out.added).toEqual([4, 5, 7]);
+  });
+
+  it('stops at the length, and puts shops after other places, half as many at most', () => {
+    const fresh = [
+      s('d1', 'cafe', 'dining'),
+      s('d2', 'bistro', 'dining'),
+      s('t1', 'trail', 'outdoor'),
+      s('l1', 'library', 'civic', 30),
+    ];
+    const out = growShots(film, fresh, 30, 0.5, isShop);
+    // the library would pass 30 s; the trail comes in; then one shop
+    expect(out.shots.map((x) => x.photo_id)).toContain('t1');
+    expect(out.shots.map((x) => x.photo_id)).not.toContain('l1');
+    expect(out.shots.filter((x) => x.bucket === 'dining')).toHaveLength(1);
+  });
+
+  it('never opens a film with an added place', () => {
+    const out = growShots(film, [s('m1', 'museum', 'culture')], 60, 0.5, isShop);
+    expect(out.shots[0]?.photo_id).toBe('c1');
+    expect(out.shots[1]?.photo_id).toBe('c2');
+    expect(out.shots[2]?.photo_id).toBe('m1');
+  });
+
+  it('adds nothing the film already shows', () => {
+    const out = growShots(
+      film,
+      [s('p9', 'park', 'outdoor'), s('k1', 'school', 'schools')],
+      60,
+      0.5,
+      isShop,
+    );
+    expect(out.added).toEqual([]);
+    expect(out.shots).toEqual(film);
+  });
+});
+
+describe("growShots — nearest first, at the film's pace", () => {
+  const s = (photo_id: string, poi_id: string, bucket: string, duration_s = 4) => ({
+    photo_id,
+    poi_id,
+    bucket,
+    duration_s,
+  });
+  it('takes the nearest place first, and gives an added shot the typical length', () => {
+    const film = [
+      s('c1', 'club', 'amenities'),
+      s('p1', 'park', 'outdoor'),
+      s('p2', 'park', 'outdoor'),
+    ];
+    const fresh = [s('far', 'far', 'outdoor', 2), s('near', 'near', 'outdoor', 2)];
+    const miles: Record<string, number> = { far: 6, near: 1 };
+    const out = growShots(
+      film,
+      fresh,
+      16,
+      0.5,
+      () => false,
+      (id) => miles[id] ?? 9,
+    );
+    expect(out.shots.map((x) => x.photo_id)).toEqual(['c1', 'p1', 'p2', 'near']);
+    expect(out.shots[3]?.duration_s).toBe(4);
   });
 });

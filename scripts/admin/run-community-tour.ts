@@ -32,6 +32,9 @@
  *                      # releases it (phase841)
  *   pnpm tour windward --run <id> --steps plan --replace <photo-id,…>
  *                      # those shots filled again, every other shot and line kept (phase1069.4)
+ *   pnpm tour windward --run <id> --steps plan --grow [--replace <photo-id,…>]
+ *                      # every shot kept, new nearby places with strong pictures added to the
+ *                      # length the material asks for (phase1069.7)
  *   pnpm tour windward --run <id> --steps plan --keep-lines
  *                      # planned again; a section showing the same photos keeps its line
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
@@ -299,14 +302,14 @@ function parseArgs(): {
  * line and its recording kept — how `tour:batch --replan` takes the photos
  * rejected since a film was cut out of it.
  */
-function replacing(stepResults: unknown, ids: string | undefined) {
-  if (!ids) return undefined;
+function replacing(stepResults: unknown, ids: string | undefined, always = false) {
+  if (!ids && !always) return undefined;
   const shots =
     (stepResults as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)?.photos?.shots ??
     [];
   return {
     shown: shots.map((s) => s.photo_id ?? ''),
-    rejected: new Set(ids.split(',').filter(Boolean)),
+    rejected: new Set((ids ?? '').split(',').filter(Boolean)),
   };
 }
 
@@ -624,8 +627,8 @@ async function main() {
             sb,
             current,
             (await keepBoardOf(sb, flagValue(argv, 'keep-board'), runId as string)) ??
-              replacing(current.step_results, flagValue(argv, 'replace')),
-            { keepLines: argv.includes('--keep-lines') },
+              replacing(current.step_results, flagValue(argv, 'replace'), argv.includes('--grow')),
+            { keepLines: argv.includes('--keep-lines'), grow: argv.includes('--grow') },
           );
         }
         // The community's own photos were all dropped by `tag`, so `listings`

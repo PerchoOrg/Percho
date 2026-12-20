@@ -10,7 +10,7 @@
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import { keepCityShots } from '../../review/keep-city';
-import { keepShots } from '../../review/keep-shots';
+import { growShots, keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import type { PlaceFact } from '../tour-orchestrator/insights';
@@ -63,7 +63,7 @@ export async function runPlan(
    * keeps its line and its recording (`standingLines`, phase1069.4). Always so
    * for a send-back.
    */
-  opts: { keepLines?: boolean } = {},
+  opts: { keepLines?: boolean; grow?: boolean } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
     results?: Record<string, unknown>;
@@ -191,8 +191,34 @@ export async function runPlan(
   const hasPhotos = new Set(
     linkedPhotos.filter((p) => p.status !== 'rejected').map((p) => p.poi_id),
   );
+  // A film grown with new places (`growShots`, phase1069.7 — owner: 「我的预期
+  // 是大部分tour新增好的素材 而不是减少很多」) may take any place within seven
+  // miles with a strong picture, not only what `resolve` picked: the places
+  // the page after the film found, whose photos are fetched and judged.
+  const growing = Boolean(
+    opts.grow &&
+      keep &&
+      run.scope.kind === 'community' &&
+      !(run.step_results.spotlight as { agent_film_id?: string } | undefined)?.agent_film_id,
+  );
+  const strongPlaces = new Set(
+    growing
+      ? linkedPhotos
+          .filter(
+            (p) =>
+              p.status !== 'rejected' &&
+              (p.picture_rule ?? 0) >= PICTURE_RULE &&
+              (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE,
+          )
+          .map((p) => p.poi_id)
+      : [],
+  );
   const links = (allLinks ?? []).filter(
-    (l) => scopePoiIds.has(l.poi_id) && hasPhotos.has(l.poi_id),
+    (l) =>
+      hasPhotos.has(l.poi_id) &&
+      (scopePoiIds.has(l.poi_id) ||
+        (strongPlaces.has(l.poi_id) &&
+          (l.distance_m ?? Number.POSITIVE_INFINITY) <= SEVEN_MILES_M)),
   );
   const resolvedPoiIds = [...new Set(links.map((l) => l.poi_id))];
   if (resolvedPoiIds.length === 0) {
@@ -296,13 +322,19 @@ export async function runPlan(
   );
   const seconds =
     namedSeconds(run.step_results) ??
-    (run.scope.kind === 'community' && !spotlightId && !keep
+    (run.scope.kind === 'community' && !spotlightId && (!keep || growing)
       ? materialSeconds({
           places: strong.filter((id) => !COMMERCIAL_BUCKETS.has(bucketOf(id))).length,
           shops: strong.filter((id) => COMMERCIAL_BUCKETS.has(bucketOf(id))).length,
         })
       : null);
-  let placeBudget = seconds ? lengthBudget(seconds, 0).places : SURROUNDING_POI_BUDGET;
+  // Grown, the plan is a pool to take new places from, so it takes them all;
+  // `growShots` keeps the film to its length.
+  let placeBudget = growing
+    ? surrounding.length
+    : seconds
+      ? lengthBudget(seconds, 0).places
+      : SURROUNDING_POI_BUDGET;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
   // written that column, so this ranking was comparing nulls and the winner
@@ -420,7 +452,8 @@ export async function runPlan(
     computed = await compute(cutPoiIds);
   }
   // The surroundings in balance with the community (`surroundingShotBudget`).
-  {
+  // Not for a pool to grow a film from: `growShots` keeps that film's length.
+  if (!growing) {
     const all = computed.shots as Array<{
       photo_id?: string;
       poi_id?: string | null;
@@ -459,7 +492,7 @@ export async function runPlan(
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.
-  let kept: { replaced: number[]; emptied: number[] } | undefined;
+  let kept: { replaced: number[]; emptied: number[]; added?: number[] } | undefined;
   if (keep) {
     const shown = plannedShots(run) as unknown as Array<{ photo_id: string }>;
     if (shown.map((sh) => sh.photo_id).join() !== keep.shown.join()) {
@@ -474,11 +507,28 @@ export async function runPlan(
       computed.shots as Array<{ photo_id: string }>,
       COMMUNITY_SEEDANCE_MAX_CLIPS,
     );
-    computed = { ...computed, shots: out.shots };
+    // Grown with the new places the fresh plan found, within the length its
+    // material asks for (`growShots`); none when it asks for no more.
+    const grown = growing
+      ? growShots(
+          out.shots as Array<{ photo_id: string; duration_s: number }>,
+          computed.shots as Array<{ photo_id: string; duration_s: number }>,
+          seconds ?? 0,
+          TOUR_XFADE_S,
+          (b) => COMMERCIAL_BUCKETS.has(b),
+          (id) => distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY,
+        )
+      : null;
+    const shots = grown ? grown.shots : out.shots;
+    computed = { ...computed, shots };
     cutPoiIds = [
-      ...new Set(out.shots.map((sh) => (sh as { poi_id?: string | null }).poi_id ?? '')),
+      ...new Set(shots.map((sh) => (sh as { poi_id?: string | null }).poi_id ?? '')),
     ].filter(Boolean);
-    kept = { replaced: out.replaced, emptied: out.emptied };
+    kept = {
+      replaced: out.replaced,
+      emptied: out.emptied,
+      ...(grown ? { added: grown.added } : {}),
+    };
   }
   const { dropped, plan } = computed;
 
