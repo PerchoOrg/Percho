@@ -40,6 +40,7 @@ import type {
 	QuestionGlyphName,
 	TradeoffCardV3,
 } from "../../lib/feed/card-types";
+import { QUESTION_FRAMES } from "../../lib/feed/question-frames";
 import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
@@ -51,9 +52,10 @@ import {
 import { fonts, questionCard as q, radii } from "../../theme/tokens";
 import { QuestionGlyph } from "./QuestionGlyph";
 
+/** The photo over a list question's answers — fixed files, as the doors' are. */
 const SCENES = {
-	commute: require("../../assets/questions/commute.png"),
-	school: require("../../assets/questions/school.png"),
+	commute: QUESTION_FRAMES.drive[0],
+	school: QUESTION_FRAMES.schools[0],
 } as const;
 
 /** How long a choice takes to show. */
@@ -175,7 +177,7 @@ export function QuestionFace({
 						{card.scene !== undefined && (
 							<View style={styles.scene}>
 								<Image
-									source={SCENES[card.scene]}
+									source={{ uri: SCENES[card.scene] }}
 									style={StyleSheet.absoluteFill}
 									resizeMode="cover"
 								/>
