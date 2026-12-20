@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
+- App: the questions at the start of the feed now depend on who you are. Renters are no longer asked about gated entry or HOA fees; people just exploring are asked two light questions after they like a neighborhood; agents are asked one question, where most of their clients buy, and see that part of Atlanta first (reaches phones with the next app update)
 - App: the two question cards about the drive and about schools now open on a photo instead of a drawing, like the other question cards; two more question cards lead with a different picture (reaches phones with the next app update)
 - App: after you answer a question card, the line that said what comes next is gone from the bottom of the card — the next card comes up by itself a moment later anyway (reaches phones with the next app update)
 - App: the first tour after opening the app had its sound cutting in and out — about a quarter of the narration was lost in short gaps, while later tours were fine. The cause was found from the app's own record on a phone: the sound was being switched off and on hundreds of times a second for that one tour. Fixed
