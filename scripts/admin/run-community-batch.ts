@@ -34,11 +34,19 @@
  *     generate → explore → assemble on the plan he saw (not planned again),
  *     off air; `film:review page` and `… live` as above.
  *   pnpm tour:batch <slug…> --replan
- *     the film on show arranged again from the photos as they are judged now
- *     (phase1069 — owner, after the library was judged again: 「不要重来research
- *     就只是编排部分」): `tag,plan` on that film's own run, nothing before them,
- *     so no Google call. A plan with the same shots as the film on show opens
- *     no board and its run is put back as it was; any other goes on /review.
+ *     the film on show mended (phase1069.4 — owner: 「检查有没有照片变动 如果
+ *     没有 就不需要调用opus」, 「只对那一个模块的视频 编排 配音变动但是不改变
+ *     其它部分」): only the shots whose photo was rejected since it was cut are
+ *     filled again, as a send-back fills them (`plan --replace`), and only
+ *     their sections' lines are written; every other shot, line and recording
+ *     stays. A film with nothing rejected is skipped — no call, no board.
+ *   pnpm tour:batch <slug…> --replan --whole
+ *     the film arranged again from the photos as they are judged now
+ *     (phase1069 — 「不要重来research 就只是编排部分」): `tag,plan` on that
+ *     film's own run, nothing before them, so no Google call; a section that
+ *     shows the same photos keeps its line (`--keep-lines`). A plan with the
+ *     same shots as the film on show opens no board and its run is put back
+ *     as it was; any other goes on /review.
  *
  * City films (phase1022 — owner on the expansion plan: 「波次可以」):
  *   pnpm tour:batch <city-slug…> --city
@@ -207,6 +215,31 @@ async function filmOnShow(
   };
 }
 
+/** The film's photos rejected since it was cut — everywhere, or for this community. */
+async function rejectedIn(
+  // biome-ignore lint/suspicious/noExplicitAny: untyped service client, as in openBoards
+  sb: any,
+  film: { communityId: string; photoIds: string[] },
+): Promise<string[]> {
+  const ids = [...new Set(film.photoIds.filter(Boolean))];
+  const out = new Set<string>();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const [{ data: everywhere }, { data: here }] = await Promise.all([
+      sb.from('poi_photos').select('id').in('id', chunk).eq('status', 'rejected'),
+      sb
+        .from('community_poi_photos')
+        .select('poi_photo_id')
+        .eq('community_id', film.communityId)
+        .in('poi_photo_id', chunk)
+        .eq('status', 'rejected'),
+    ]);
+    for (const r of everywhere ?? []) out.add(r.id as string);
+    for (const r of here ?? []) out.add(r.poi_photo_id as string);
+  }
+  return film.photoIds.filter((id) => out.has(id));
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const triage = argv.includes('--triage');
@@ -301,6 +334,7 @@ async function main() {
   };
   if (replan) {
     const { openBoard } = await import('../../apps/web/lib/review/boards.js');
+    const whole = argv.includes('--whole');
     const queue = [...slugs];
     const worker = async () => {
       for (let slug = queue.shift(); slug; slug = queue.shift()) {
@@ -314,18 +348,41 @@ async function main() {
           .select('status, step_results')
           .eq('id', film.runId)
           .single();
-        if (!finish(slug, await tour(slug, REPLAN, ['--run', film.runId]), 'first')) continue;
+        let rejected: string[] = [];
+        if (!whole) {
+          rejected = await rejectedIn(sb, film);
+          if (rejected.length === 0) {
+            console.log(`skip ${slug} — nothing in the film is rejected; no call, no board`);
+            continue;
+          }
+        }
+        const code = await tour(
+          slug,
+          whole ? REPLAN : 'plan',
+          whole
+            ? ['--run', film.runId, '--keep-lines']
+            : ['--run', film.runId, '--replace', rejected.join(',')],
+        );
+        if (!finish(slug, code, 'first')) continue;
         const { data: after } = await sb
           .from('community_tour_runs')
           .select('step_results')
           .eq('id', film.runId)
           .single();
-        const shots: Array<{ photo_id?: string }> =
-          (after?.step_results as { photos?: { shots?: Array<{ photo_id?: string }> } } | null)
-            ?.photos?.shots ?? [];
-        const ids = shots.map((s) => String(s.photo_id ?? ''));
+        const photos =
+          (
+            after?.step_results as {
+              photos?: {
+                shots?: Array<{ photo_id?: string }>;
+                kept?: { replaced?: number[]; emptied?: number[] };
+                narration?: { segments?: unknown[]; kept?: number; sections?: unknown[] };
+              };
+            } | null
+          )?.photos ?? {};
+        const ids = (photos.shots ?? []).map((s) => String(s.photo_id ?? ''));
         const shown = new Set(film.photoIds);
         const fresh = ids.filter((id) => !shown.has(id)).length;
+        const lines = `${photos.narration?.kept ?? 0} of ${photos.narration?.sections?.length ?? 0} sections' lines kept`;
         if (ids.join() === film.photoIds.join()) {
           // Nothing to look at: the run goes back to the plan the film was cut from.
           const put = await sb
@@ -339,11 +396,22 @@ async function main() {
           );
           continue;
         }
+        const replaced = photos.kept?.replaced ?? [];
+        const emptied = photos.kept?.emptied ?? [];
+        const what = whole
+          ? `${ids.length} shots (was ${film.photoIds.length}), ${fresh} new`
+          : `shot${replaced.length === 1 ? '' : 's'} ${replaced.join(', ') || '—'} filled again${emptied.length ? `, ${emptied.length} left out` : ''}`;
         try {
-          const b = await openBoard(sb, 'community', film.communityId, film.runId);
-          console.log(
-            `ok   ${slug} — ${ids.length} shots (was ${film.photoIds.length}), ${fresh} new | board v${b.version}`,
+          const b = await openBoard(
+            sb,
+            'community',
+            film.communityId,
+            film.runId,
+            whole
+              ? null
+              : `Only the shots rejected since the film was cut were filled again (${what}); ${lines}.`,
           );
+          console.log(`ok   ${slug} — ${what}; ${lines} | board v${b.version}`);
         } catch (e) {
           console.log(`FAIL ${slug} — planned, no board: ${e instanceof Error ? e.message : e}`);
         }
