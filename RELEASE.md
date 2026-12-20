@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-20
+- App: subtitles on neighborhood and city tours use a smaller type and fill each line before going to the next, so each one shows more of the sentence at a time (about four words instead of three) and fewer lines are a single word; a middle initial, "zero-entry", "two and a half" and years now read correctly. Every tour on show was updated; the new size reaches phones with the app update sent today
 - App: a new buyer sees a first tour after two question cards (what brings you here, your budget) instead of eight in a row; the other questions come one at a time between tours (reaches phones with the next app update)
 - App: the first-visit walk-through is four steps instead of nine — swiping, the heart, the thumbs-down and Explore (reaches phones with the next app update)
 - App: less on each card. The word "Map" under the name is gone — the place label on the tour opens the same map — and a tour with no subtitles no longer writes the neighborhood's name a second time on the picture (reaches phones with the next app update)
