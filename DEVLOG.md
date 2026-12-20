@@ -28,6 +28,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 19:05 UTC — phase1069.10: the rejected photos the ten supplemented films use, on one page for the owner
+
+**State**: he passed all ten supplemented boards (17:13–17:17; Avensong after one send-back, v2 at 18:56) — on show. Then: 「给我看你用了哪些"被拒绝"的照片 我审核」.
+**Page** `/demos/supplement-review-v1` (live-checked in headless Chrome, images 200): per film, the shots of the film on show that the cut before did not have — 91 photos, each with why it was rejected before (`was` from the re-judge files, the library write's returned list, or "kept by you on a label page") — and the shots in it a board send-back rejected: 5 (Millcroft 13, Waterhaven 21 and 22, IveyBrooke 15, Windermere 17), all among the eleven the plan bug turned `approved`, so read by their `board: …` reason. Keep / Out per photo (added: keep by default; rejected: out by default); a reply line names what he changed (`<slug>#<shot>`).
+**Next**: his line → the shots he marks out leave the films as a send-back would (the shots around them stay, the lines of untouched sections too) and the films are cut again; and his word on putting the eleven back to `rejected`.
+
 ## 2026-12-20 16:50 UTC — phase1069.8–.9: ten older films supplemented with the photos the re-judge returned; a kept rejected shot no longer turns `approved`
 
 **Owner** (the ten grown films passed by him 05:42–08:09 and on show; then): 「我们的目的是对以前的片子增补哪些 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的 而不是删掉新拒绝的照片 但是如果照片确实有问题 让我review 我来决定 你再做10个我来review」.
