@@ -37,17 +37,17 @@ import {
 } from "./page";
 
 /**
- * Two cities at least. At most what the Saved tab lets you pick of an area
- * (`AREA_COMPARE_MAX`, five) — the cards' colours run to five — so no pick is
- * silently left out.
+ * Two cities at least. At most five — the cards' colours run to five, and it
+ * is what the Saved tab lets you pick — so no pick is silently left out.
  */
 export const CITY_COMPARE_MIN = 2;
 export const CITY_COMPARE_MAX = 5;
 
 /**
  * The city slugs behind a set of saved places, when EVERY one of them has a
- * city page — the city comparison's input. `null` when any does not: those
- * still open the county table, which is all there is for them. Duplicate
+ * city page — the city comparison's input. `null` when any does not: the
+ * Saved tab does not let those be picked (the county table they used to open
+ * went in phase1083). Duplicate
  * slugs collapse, so a city saved twice is one column.
  */
 export function citySlugsOf(

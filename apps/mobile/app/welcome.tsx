@@ -5,9 +5,12 @@
  *
  * Two cards, each saying what that side gets (owner 2026-12-10: 「在选择页面
  * 要写清楚作为agent / buyer 分别的benefit 是什么 可以干什么」), and no way
- * round them. Both go on to sign-up: the agent's cannot be skipped, the
- * buyer's has "Not now". The agent's third line is not built yet — he asked
- * for it on the card anyway, without a "soon" mark (「不要soon」).
+ * round them. The agent goes on to sign-up, which cannot be skipped. The
+ * buyer goes straight to the feed (phase1083; owner 2026-12-20, on
+ * `/demos/app-subtraction-v1`) — until then the buyer too got the sign-up
+ * page, with a "Not now"; sign-in is now asked at the first heart. The
+ * agent's third line is not built yet — he asked for it on the card anyway,
+ * without a "soon" mark (「不要soon」).
  *
  * The two cards share the whole screen, in larger type (phase879, owner:
  * 「两个选项应该占据全屏 字也可以跟着大一点」). Words as he set them: "video
@@ -26,7 +29,7 @@
 import { Stack, router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { type RoleStage, roleRoute } from "../lib/agent/role-ask";
+import { roleRoute } from "../lib/agent/role-ask";
 import { trackUsage } from "../lib/usage/track";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
@@ -78,14 +81,18 @@ export default function WelcomeScreen() {
 	const insets = useSafeAreaInsets();
 	const setStage = useRoleAsk((s) => s.set);
 
-	const answer = (stage: RoleStage) => {
-		if (stage === "buyer" || stage === "agent") {
-			trackUsage({ type: "role_pick", role: stage });
+	const answer = (role: "buyer" | "agent") => {
+		trackUsage({ type: "role_pick", role });
+		// A buyer is owed nothing more: the feed is under this screen.
+		if (role === "buyer") {
+			setStage("done");
+			router.back();
+			return;
 		}
-		setStage(stage);
+		setStage("agent");
 		const agent = useAgentStore.getState();
 		const next = roleRoute({
-			stage,
+			stage: "agent",
 			legacy: [],
 			userId: useAuthStore.getState().session?.user.id ?? null,
 			agentFor: agent.userId,

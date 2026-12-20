@@ -17,12 +17,11 @@ const hood = (id: string, place: string): ShelfEntry => ({
 	sub: `${place}, GA · Forsyth County`,
 	href: `/community/${id}`,
 });
-const area = (id: string, place: string, areaKey?: string): ShelfEntry => ({
+const area = (id: string, place: string): ShelfEntry => ({
 	id,
 	kind: "area",
 	place,
 	placeLine: "Woodstock, GA · Cherokee County",
-	...(areaKey ? { areaKey } : {}),
 });
 
 describe("buildShelves", () => {
@@ -39,14 +38,11 @@ describe("buildShelves", () => {
 
 	it("turns a saved area into the shelf header rather than a card", () => {
 		const { shelves } = buildShelves([
-			area("area-woodstock", "Woodstock", "cherokee"),
+			area("area-woodstock", "Woodstock"),
 			home("h1", "Woodstock"),
 		]);
 		expect(shelves).toHaveLength(1);
-		expect(shelves[0]?.area).toEqual({
-			id: "area-woodstock",
-			areaKey: "cherokee",
-		});
+		expect(shelves[0]?.area).toEqual({ id: "area-woodstock" });
 		// The area contributes NO card — it is the header.
 		expect(shelves[0]?.cards.map((c) => c.id)).toEqual(["h1"]);
 	});
@@ -55,8 +51,6 @@ describe("buildShelves", () => {
 		const { shelves } = buildShelves([area("area-dallas", "Dallas")]);
 		expect(shelves[0]?.place).toBe("Dallas");
 		expect(shelves[0]?.cards).toEqual([]);
-		// No lens figures outside the covered metro — no key, and that is fine.
-		expect(shelves[0]?.area?.areaKey).toBeUndefined();
 	});
 
 	it("holds back a save whose place has not resolved yet", () => {
@@ -89,7 +83,7 @@ describe("buildTiles", () => {
 		const tiles = buildTiles([
 			{ ...hood("c1", "Cumming"), lines },
 			{
-				...area("area-city:alpharetta", "Alpharetta", "fulton"),
+				...area("area-city:alpharetta", "Alpharetta"),
 				href: "/city/alpharetta",
 			},
 			home("h1", "Cumming"),

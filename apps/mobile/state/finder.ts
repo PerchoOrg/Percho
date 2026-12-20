@@ -1,5 +1,4 @@
 import {
-	FINDER_KINDS,
 	type FinderFilters,
 	type FinderKind,
 	NO_FILTERS,
@@ -9,6 +8,12 @@ import {
  * What the buyer is looking for in the Search tab's finder (phase742): the
  * conditions and the kind. Kept on the device, so Search reopens on the same
  * search — the slots above the grid always say what it is.
+ *
+ * The kind was a row of nine words over the grid until phase1083 (owner,
+ * 2026-12-20: 「全部按照推荐的做」, on `/demos/app-subtraction-v1`): seven of
+ * them said what Home and More already offer. The one that did not, big
+ * lots, is More's "Lot size" now, and is still held here as the kind — the
+ * server (`/api/mobile/finder`) reads it as it always did.
  *
  * List or map is NOT kept: Search opens on the grid every time (owner,
  * 2026-12-07, on `/demos/community-filter-v3`: 「可以」 to "Search 一进来是
@@ -26,6 +31,17 @@ interface FinderState {
 	setKind: (kind: FinderKind) => void;
 	setView: (view: "list" | "map") => void;
 	clear: () => void;
+}
+
+/** The one kind this build can choose: More's "Lot size". */
+export const LOTS_KIND = "lots" satisfies FinderKind;
+
+/**
+ * A kept kind read back: big lots stays; any other was chosen in the row
+ * that is gone and could not be seen or cleared from a slot, so it is let go.
+ */
+export function keptKind(v: unknown): FinderKind {
+	return v === LOTS_KIND ? LOTS_KIND : "all";
 }
 
 /** A kept value read back as the shape this build knows, group by group. */
@@ -69,11 +85,10 @@ export const useFinderStore = create<FinderState>()(
 			partialize: (s) => ({ filters: s.filters, kind: s.kind }),
 			merge: (kept, current) => {
 				const raw = kept as { filters?: unknown; kind?: unknown } | undefined;
-				const kind = FINDER_KINDS.find((k) => k.key === raw?.kind)?.key;
 				return {
 					...current,
 					filters: keptFilters(raw?.filters),
-					kind: kind ?? "all",
+					kind: keptKind(raw?.kind),
 				};
 			},
 		},

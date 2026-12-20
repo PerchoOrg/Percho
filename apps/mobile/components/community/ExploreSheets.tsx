@@ -17,33 +17,27 @@ import {
 	schoolGrade,
 	schoolGradeNote,
 } from "@percho/shared/school-grade";
-import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
 	type EventView,
-	type NearbyStop,
+	type ExploreTileKey,
 	type NearbyView,
+	againstBaseline,
 	axisTop,
+	closeBy,
 	homeRanks,
 	otherRanks,
 	rankGroups,
+	schoolName,
 	schoolRanks,
 } from "../../lib/community/explore";
 import { homeFactRows } from "../../lib/community/home-facts";
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { Lines, StopStrip } from "./ExploreCharts";
-
-export type ExploreSheetKey =
-	| "safety"
-	| "schools"
-	| "homeValue"
-	| "cost"
-	| "dues"
-	| "homes"
-	| "nearby"
-	| "events";
+import { Ring } from "../charts/Marks";
+import { Lines } from "./ExploreCharts";
+import { parts } from "./ExploreParts";
 
 const open = (url: string) => void openLink(url);
 const LINK_MARK = " ↗";
@@ -96,6 +90,30 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 	return (
 		<>
 			<Text style={styles.title}>Schools nearby</Text>
+			{/* A ring a school (phase390): filled to its standing, the share
+			    inside, the name and the distance under it. The Schools tile
+			    drew these until it became one figure (phase1083). */}
+			{schools.length > 0 && (
+				<View style={[parts.cells, styles.rings]}>
+					{schools.map((r) => (
+						<View key={r.label} style={[parts.cell, parts.cellCenter]}>
+							<Ring size={72} pct={100 - rankShare(r)}>
+								<Text style={parts.ringTop}>Top</Text>
+								<Text style={parts.ringValue}>{rankShare(r)}%</Text>
+							</Ring>
+							<Text
+								style={[parts.cellName, parts.cellNameCenter]}
+								numberOfLines={2}
+							>
+								{schoolName(r)}
+							</Text>
+							{!!r.distance && (
+								<Text style={parts.cellLabel}>{r.distance}</Text>
+							)}
+						</View>
+					))}
+				</View>
+			)}
 			{schools.length > 0 && (
 				<View style={styles.block}>
 					<RankRows rows={schools} named />
@@ -160,6 +178,7 @@ function HomeValue({
 	const first = series[0];
 	const last = series[series.length - 1];
 	const mid = series[Math.floor((series.length - 1) / 2)];
+	const against = againstBaseline(homeValue);
 	// Where a line ends, as a share of the chart's height from the top.
 	const endAt = (v: number) => `${(1 - v / max) * 100}%` as const;
 	return (
@@ -230,6 +249,9 @@ function HomeValue({
 					/>
 					<Text style={styles.rowNote}>{homeValue.baseline}</Text>
 				</View>
+				{/* How far apart the two lines end — the tile's second line
+				    until phase1083. */}
+				{against && <Text style={styles.caption}>{against}</Text>}
 			</View>
 			{standing.length > 0 && (
 				<View style={styles.block}>
@@ -385,6 +407,13 @@ function Dues({ dues }: { dues: NonNullable<CommunityProfile["dues"]> }) {
 	);
 }
 
+/**
+ * The drive to the highway, then the nearest place of each kind the film
+ * visits — the Convenience tile's rows until phase1083. They took the place
+ * of a dot for every stop, tapped for its name (owner 2026-12-20 「全部按照
+ * 推荐的做」 on `/demos/app-subtraction-v1`): the film's own progress bar,
+ * place label and closing page already show its stops.
+ */
 function Nearby({
 	view,
 	highway,
@@ -393,9 +422,9 @@ function Nearby({
 	/** The drive to the highway, and how it was measured. */
 	highway: CommunityProfile["highway"];
 }) {
-	const [stop, setStop] = useState<NearbyStop | null>(null);
 	return (
 		<>
+			<Text style={styles.title}>Convenience</Text>
 			{highway && (
 				<View style={styles.block}>
 					<Text style={styles.big}>{highway.display}</Text>
@@ -404,11 +433,18 @@ function Nearby({
 					</Text>
 				</View>
 			)}
-			<Text style={styles.title}>Places in the tour, by distance</Text>
 			<View style={styles.block}>
-				<StopStrip view={view} selected={stop} onSelect={setStop} />
+				{closeBy(view).map((s) => (
+					<View key={s.group} style={styles.rankRow}>
+						<View style={styles.safetyLeft}>
+							<Text style={styles.rowNote}>{s.group}</Text>
+							<Text style={styles.rowTitle}>{s.name}</Text>
+						</View>
+						<Text style={styles.rankValue}>{s.miles} mi</Text>
+					</View>
+				))}
 				<Text style={styles.caption}>
-					{stop ? `${stop.name} · ${stop.miles} mi` : "Tap a dot."}
+					The nearest of each kind the film visits.
 				</Text>
 			</View>
 		</>
@@ -475,7 +511,7 @@ export function ExploreSheet({
 	nearby,
 	events,
 }: {
-	which: ExploreSheetKey;
+	which: ExploreTileKey;
 	profile: CommunityProfile;
 	nearby: NearbyView | null;
 	events: readonly EventView[];
@@ -522,6 +558,8 @@ const END_LABEL_W = 50;
 const styles = StyleSheet.create({
 	body: { paddingHorizontal: 18, paddingTop: 6, paddingBottom: 36 },
 	title: { ...textStyles.title2, color: colors.ink, marginBottom: 12 },
+	/** The schools' rings, on the sheet's white above their rows. */
+	rings: { marginTop: 0, marginBottom: 14 },
 	// The sheet is white; its blocks are the page's paper, recessed.
 	block: {
 		backgroundColor: colors.bg,

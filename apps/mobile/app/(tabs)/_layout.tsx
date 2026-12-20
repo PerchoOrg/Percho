@@ -19,9 +19,8 @@
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
-import { AppState, View } from "react-native";
+import { AppState } from "react-native";
 import { TabBar } from "../../components/TabBar";
-import { NewHomesBanner } from "../../components/agent/NewHomesBanner";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -45,35 +44,34 @@ export default function TabsLayout() {
 		}
 		void loadAgent(userId);
 		void loadPicks(userId);
-		// Back to the front: read the lists again, so new homes are counted
-		// and the banner can say so (phase894).
+		// Back to the front: read the lists again, so the Agent tab's count
+		// and its green line have the new homes (phase894). The banner that
+		// slid down over the tabs to say so is gone (phase1083; owner
+		// 2026-12-20: 「全部按照推荐的做」 on `/demos/app-subtraction-v1`).
 		const sub = AppState.addEventListener("change", (state) => {
 			if (state === "active") void loadAgent(userId);
 		});
 		return () => sub.remove();
 	}, [userId, authKnown, loadAgent, loadPicks, clearPicks]);
 	return (
-		<View style={{ flex: 1 }}>
-			<Tabs
-				screenOptions={{ headerShown: false }}
-				tabBar={({ state, navigation }) => (
-					<TabBar
-						tabs={tabs}
-						badges={badges}
-						activeKey={state.routeNames[state.index] ?? "feed"}
-						onSelect={(key) => navigation.navigate(key)}
-						spot={spot}
-					/>
-				)}
-			>
-				{/* Order fixes the bar order, so it must match the tab lists. */}
-				<Tabs.Screen name="feed" />
-				<Tabs.Screen name="search" />
-				<Tabs.Screen name="saved" />
-				<Tabs.Screen name="agent" />
-				<Tabs.Screen name="you" />
-			</Tabs>
-			<NewHomesBanner />
-		</View>
+		<Tabs
+			screenOptions={{ headerShown: false }}
+			tabBar={({ state, navigation }) => (
+				<TabBar
+					tabs={tabs}
+					badges={badges}
+					activeKey={state.routeNames[state.index] ?? "feed"}
+					onSelect={(key) => navigation.navigate(key)}
+					spot={spot}
+				/>
+			)}
+		>
+			{/* Order fixes the bar order, so it must match the tab lists. */}
+			<Tabs.Screen name="feed" />
+			<Tabs.Screen name="search" />
+			<Tabs.Screen name="saved" />
+			<Tabs.Screen name="agent" />
+			<Tabs.Screen name="you" />
+		</Tabs>
 	);
 }

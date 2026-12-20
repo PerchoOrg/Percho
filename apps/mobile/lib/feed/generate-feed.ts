@@ -763,29 +763,38 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 /**
  * Where in a deck the build without homes may ask:
  *
- *     0 1 … 7          the opening run (phase989): why, a buyer's budget,
- *                      then the trade-offs, one after another, until none
- *                      is left to ask — and then the films
- *     10 14 18 …       after it, a question skipped once comes back here:
- *                      three places between two of them, never on the
- *                      mix's city slot (every fourth from 0)
+ *     0 1              the opening: why, then a buyer's budget — and then
+ *                      the first film
+ *     6 10 14 …        a trade-off, or an opening question still open: three
+ *                      places between two of them, never on the mix's city
+ *                      slot (every fourth from 0)
  *
- * Owner, 2026-12-12, on `/demos/questions-and-guide-v1`: 「全部」 — the
- * opening questions and the trade-offs all asked in a row at the start, each
- * answer turning the page by itself. Until then (phase786–987) why was the
- * first card, the budget came after the first film and a trade-off every
- * fourth card from the sixth.
+ * Owner, 2026-12-20, on the app's subtraction (phase1083): 「好」 to two
+ * question cards before the first film and the trade-offs back between the
+ * films. From phase989 (2026-12-12, 「全部」) all eight were asked in a row at
+ * the start, and a new buyer's first film came after them; before that
+ * (phase786–987) why was the first card, the budget came after the first
+ * film and a trade-off every fourth card from the sixth.
  *
  * Whether a position does ask is `questionAt`'s: an open question is asked
  * there, and once none is, it is an ordinary card. Positions count from the
  * start of the deck, so a tail dealt again keeps its question where it was.
  */
 export function isQuestionPosition(position: number): boolean {
-	return position < RUN_LENGTH || position % 4 === 2;
+	return (
+		isOpeningPosition(position) ||
+		(position >= FIRST_BETWEEN && position % 4 === 2)
+	);
 }
 
-/** The opening run's room: why, the budget and the six trade-offs. */
-export const RUN_LENGTH = 8;
+/** The opening's room: why and the budget. Only an opening question is asked there. */
+export const RUN_LENGTH = 2;
+/** The first question position among the films. */
+const FIRST_BETWEEN = 6;
+
+function isOpeningPosition(position: number): boolean {
+	return position < RUN_LENGTH;
+}
 
 /**
  * A door shows at least this many pictures, and stands for at least this many
@@ -1008,16 +1017,17 @@ function asksNow(ctx: FillContext): boolean {
 }
 
 /** The question for a question position (`isQuestionPosition`), or none. */
-function questionAt(ctx: FillContext): TradeoffCardV3 | null {
+function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
 	// An agent is asked their own question (`openingPath`) and nothing after.
 	if (ctx.agent || whyOf(ctx.signals.answers) === "agent") {
 		return pickOpener(ctx);
 	}
 	if (!asksNow(ctx)) return null;
-	// The opening questions in their order, then the trade-offs — from the
-	// first card, so someone who said why on an earlier visit starts on the
-	// questions still open, not on a film with questions after it.
-	return pickOpener(ctx) ?? pickPlaceQuestion(ctx);
+	// Before the first film only the opening questions; a trade-off waits for
+	// its place among the films, so a visit never starts on one (phase1083).
+	const opener = pickOpener(ctx);
+	if (isOpeningPosition(position)) return opener;
+	return opener ?? pickPlaceQuestion(ctx);
 }
 
 /**
@@ -1733,7 +1743,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
-			const question = questionAt(ctx);
+			const question = questionAt(ctx, wanted);
 			if (question !== null) {
 				cards.push(question);
 				seen.add(question.id);

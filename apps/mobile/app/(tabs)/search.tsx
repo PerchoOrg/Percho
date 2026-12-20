@@ -11,9 +11,8 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * "Search 一进来是格子、地图退到右上角", told it overturns three rules below.
  *
  *   · the tab's first face is `components/search/Finder.tsx`: Where · Budget ·
- *     Home · More, a row of kinds, and the filmed communities that pass, two
- *     across. A tile opens the film in a deck of that result (`/place`,
- *     kind `list`).
+ *     Home · More, and the filmed communities that pass, two across. A tile
+ *     opens the film in a deck of that result (`/place`, kind `list`).
  *   · List ↔ Map is one button floating at the foot (phase745,
  *     `ViewSwitch`). Map is everything below this section, unchanged,
  *     drawing only what the conditions leave.
@@ -23,16 +22,34 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  *     filmed communities on the phone first, by name or city, then what the
  *     server adds. It used to bring the map up with a sheet over it — handle,
  *     title, its own ✕, three heights — and fit the map to the answers.
- *     With nothing typed the page holds the past searches.
+ *     With nothing typed the page holds the past searches, and those alone;
+ *     what the box can search is listed only until there is one.
  *   · the list is laid OVER the map, which stays mounted — the switch is
  *     instant and the map keeps where it was left.
  *
  * Superseded, and kept below as the record of how the map got its shape:
  * "No filter UI anywhere" (the conditions are the finder's), "No lens chips"
- * (the kinds are a row of words over the LIST, not a recolouring of the map)
  * and "the sheet is for typed search" (phase748 took the sheet away: the
  * answers are a page, and the only panel left under the map is a request's
  * pin's).
+ *
+ * ── Taken out in phase1083 ──────────────────────────────────────────────────
+ * Owner, 2026-12-20: 「全部按照推荐的做」, on `/demos/app-subtraction-v1`:
+ *
+ *   · the row of kinds over the list. Seven of its nine words said what Home
+ *     and More already offer; big lots is More's "Lot size".
+ *   · the Explore page as where a filmed community opens. It opens its film
+ *     from wherever it is tapped — the list, a card on the map's rail, a
+ *     typed search's row — and the film is the way to its page. A community
+ *     with no film opens its page, as before.
+ *   · the county's pill and its page, `/area/[key]`. A county is an outline
+ *     and a name; it takes no tap. The page had this one way in, and its
+ *     monthly cost and school figures were not counted as a community's or a
+ *     city's page counts them.
+ *   · the line of examples under Recent (his own word, 2026-12-07: 「you can
+ *     look up不需要那个了 并且要记住历史搜索记录」).
+ *   · the tab's three-step walk-through (phase758): it said what the buttons
+ *     say.
  *
  * ── v1 scope vs §4.1 ────────────────────────────────────────────────────────
  * The spec's full version wants: 3-detent sheet, pin↔row two-way sync,
@@ -54,8 +71,9 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * and schools… all based on zoomin scale"). The map is now a plain map: the
  * BUYER moves it, and what it shows depends only on how close they are.
  *
- *   metro  (Δlat > 0.30)  county lines + names. County tap →
- *                         info pill (no re-frame). Nothing else drawn.
+ *   metro  (Δlat > 0.30)  county lines + names, and a green mark where
+ *                         Percho has films (a tap flies in to it). A county
+ *                         takes no tap (phase1083).
  *   city   (≤ 0.30)       + city name labels, community photo dots. Content comes
  *                         from `/api/mobile/map` — the viewport query,
  *                         re-asked when a pan/zoom settles (`useMapContent`).
@@ -76,8 +94,8 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * where it is one figure with a frame around it. Don't re-add it here
  * without a third instruction that says so in as many words.
  *
- * County and city are geography, not controls: their names are labels, a
- * city tap does nothing, a county tap only at metro zoom and only a pill.
+ * County and city are geography, not controls: their names are labels, and
+ * a tap on either does nothing (a county's opened a pill until phase1083).
  * City boundaries stay undrawn — there is still no city polygon in the
  * product (TIGER Places deferred again, owner 2026-09-13: "先不用").
  *
@@ -93,10 +111,9 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  *   · the sheet is MOUNTED only while a query is typed. Nothing a map tap can
  *     do brings it back — a sheet holding one line still reads as an empty
  *     panel, which is what the third note was about.
- *   · a county or a city puts a PILL on the map instead: back, the name, and
- *     for a county its one figure and the way into `/area/[key]`. It is sized
- *     to its own text, so the map runs under and around it.
- *   · the county cost breakdown and the lens ranking live on `/area/[key]`.
+ *   · a county put a PILL on the map instead — back, the name, and the way
+ *     into its page with the cost breakdown and the lens ranking. Pill and
+ *     page went in phase1083.
  *   · the legend is CONDITIONAL (phase275). phase265 removed a permanent ramp
  *     with "PER MONTH ON A $500K HOME" over it, and that removal was right
  *     about the permanence and wrong about the key: with no legend at all the
@@ -105,10 +122,6 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  *     very useful"). It now appears only while a lens is on — i.e. only in the
  *     moment the buyer asked the question — sits directly under the chip that
  *     turned it on, and is two short rows rather than a block.
- *
- * A CITY has no page behind its pill, and that is not an oversight: there is
- * no city record in this product, only communities grouped by a `city` string.
- * Its communities are on the map, which is the answer.
  *
  * The "Your journey" layer chip moved OFF this screen (owner, 2026-09-07):
  * familiarity is the You tab's story (05 §5.3, "Your journey" section there),
@@ -125,7 +138,9 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * city band in, the communities (and, from the homes band, the homes) in view
  * are also a row of cards along the foot of the map
  * (`components/search/MapRail.tsx`). A tap on a mark no longer opens its page:
- * it brings its card up, and the CARD opens the page. Swiping the rail rings
+ * it brings its card up, and the CARD opens the place — a filmed community on
+ * its film, in a deck of the rail's filmed communities (phase1083); one with
+ * no film, and a home, on its page. Swiping the rail rings
  * the mark each card belongs to. It is not the sheet the notes above are
  * about — it is one card high, and the map stays the subject. A typed search
  * keeps its sheet and its direct taps.
@@ -135,8 +150,8 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * dimension; by 2026-11-23 it offered Schools only, and the owner took that
  * off too (2026-11-27: 「去掉school filtering 在搜索tab里」). School pins still
  * come out at street zoom, in their neutral colour. The lenses themselves stay
- * in `@percho/shared/lenses` — the county page, saved areas and area compare
- * still use them.
+ * in `@percho/shared/lenses`; the county page and the county comparison that
+ * drew them on the phone went in phase1083.
  *
  * ── A request says which community (phase625) ───────────────────────────────
  * Under an empty search the server's candidates — communities whose name is
@@ -146,8 +161,7 @@ import { fmlsNumberLabel } from "@percho/shared/fmls";
  * and the point goes with the request. The pin is an overlay, not a marker —
  * no tap is involved, and this map's taps are not to be relied on.
  */
-import type { Area } from "@percho/shared/lenses";
-import { router, useIsFocused, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -178,10 +192,6 @@ import {
 import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import {
-	SearchTutorial,
-	type SearchTutorialBoxes,
-} from "../../components/search/SearchTutorial";
-import {
 	VIEW_SWITCH_HEIGHT,
 	ViewSwitch,
 } from "../../components/search/ViewSwitch";
@@ -193,8 +203,6 @@ import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
-import { areasByKey } from "../../lib/areas/areas-dto";
-import { savedCitiesByCounty, savedCityNote } from "../../lib/areas/locate";
 import { samplerEnabled } from "../../lib/feed/dev-sampler";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { primeList } from "../../lib/feed/place-deck";
@@ -205,7 +213,6 @@ import {
 } from "../../lib/feed/place-score";
 import { lookupImage, lookupRowLines } from "../../lib/lookup/result";
 import { cityLines, communityLines, homeLines } from "../../lib/place/lines";
-import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type MapRegion,
 	type SchoolPin,
@@ -228,9 +235,7 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
-import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
-import { useTutorialStore } from "../../state/tutorial";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -320,9 +325,8 @@ const FOCUS_FLY_DELAY_MS = 350;
 
 /** The List ↔ Map button floats this far above the foot of the page. */
 const SWITCH_FOOT = 16;
-/** Over the map: clear of the preview rail (a card is 82 high), and of the county pill. */
+/** Over the map: clear of the preview rail (a card is 82 high). */
 const RAIL_CLEARANCE = 94;
-const PILL_CLEARANCE = 60;
 
 /** A school row's badge, from `k12_schools.level`. */
 const LEVEL_SHORT: Record<string, string> = {
@@ -488,10 +492,10 @@ export default function SearchTab() {
 	const mapRef = useRef<MapView>(null);
 
 	// ── Counties ──────────────────────────────────────────────────────────────
-	// A failure is deliberately not surfaced: the tab's own job is searching,
-	// and it still works. The county pill simply never opens.
+	// Their outlines and names, and nothing to tap (phase1083). A failure is
+	// deliberately not surfaced: the tab's own job is searching, and it still
+	// works — the map is only without its county lines.
 	const { areas: areaData } = useAreas();
-	const [openArea, setOpenArea] = useState<string | null>(null);
 	/** What the map is currently showing — the whole tab keys off it now:
 	 *  the zoom bands, the viewport feed, the school layer, the labels. Only
 	 *  `onRegionChangeComplete` writes it, which fires when a gesture ENDS,
@@ -514,28 +518,6 @@ export default function SearchTab() {
 	 *  hide the marks anyway. */
 	const mapContent = useMapContent(region, cityBand);
 
-	const metricsByKey = useMemo(
-		() => areasByKey(areaData.areas),
-		[areaData.areas],
-	);
-	// Which of the buyer's saved CITIES sit in each county. The map ranks
-	// counties and a buyer saves cities, so a county is never marked "saved" —
-	// the row names the city instead. On 29 otherwise identical outlines this
-	// is the only thing that says where they already stand.
-	const savedItems = useSavedStore((s) => s.items);
-	const savedByCounty = useMemo(
-		() =>
-			savedCitiesByCounty(
-				savedItems
-					.filter((i) => i.kind === "area")
-					.map((i) => areaUnitId(i.id)),
-				pool.geoUnits,
-				areaData.shapes,
-			),
-		[savedItems, pool.geoUnits, areaData.shapes],
-	);
-	const savedNoteFor = (key: string) => savedCityNote(savedByCounty.get(key));
-
 	// ── The school layer ──────────────────────────────────────────────────────
 	// Icons for the schools themselves (owner,
 	// 2026-09-10: "School should be the top one, show school icons on map and
@@ -555,17 +537,6 @@ export default function SearchTab() {
 	);
 	/** Names go on the pins only when they fit. See `shouldLabel`. */
 	const schoolsLabelled = shouldLabel(schoolPins.length);
-
-	const openedArea: Area | undefined = openArea
-		? metricsByKey.get(openArea)
-		: undefined;
-
-	/** A county tap opens its pill and NOTHING moves — the owner's rule
-	 *  (2026-09-13): a tap must never re-frame the map. The pill is kept by
-	 *  his explicit "保留"; the way deeper is the buyer's own pinch. */
-	const selectArea = (key: string) => {
-		setOpenArea(key);
-	};
 
 	/** Fly to a city — a SEARCH answer (sheet row tap, `focus` deep link),
 	 *  never a map tap. Lands inside the city band, where the viewport feed
@@ -646,11 +617,21 @@ export default function SearchTab() {
 		tapLog("open", path);
 		// A mark opened off a typed search is that search leading somewhere.
 		if (searching) remember();
+		// A community with a film opens its film (phase1083), as its tile in
+		// the list does: in a deck of the rail's filmed communities, from this
+		// one — or on its own, when the rail holds no card for it.
+		const film = filmedByPath.get(path);
+		if (film) {
+			const rail = railCards.flatMap((c) => filmedByPath.get(c.path) ?? []);
+			const at = rail.indexOf(film);
+			openFound(at < 0 ? [film] : rail, Math.max(at, 0));
+			return;
+		}
 		router.push(path);
 	};
 	/**
 	 * What a tap on a mark does, on every wire (phase503): browsing, it brings
-	 * the mark's card up on the rail — the card is what opens the page. A typed
+	 * the mark's card up on the rail — the card is what opens the place. A typed
 	 * search has the sheet where the rail would be, so there a mark opens as it
 	 * always did; so does a mark the rail holds no card for.
 	 */
@@ -797,8 +778,8 @@ export default function SearchTab() {
 	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
 	/** A tap on a live-place mark flies in to it (phase536) — true when one
-	 *  was hit, so the county under it does not also open its pill. One tap
-	 *  reaches several wires; the window keeps it one flight. */
+	 *  was hit, so the tap is not read as anything else. One tap reaches
+	 *  several wires; the window keeps it one flight. */
 	const lastPlaceZoom = useRef(0);
 	const zoomToPlace = (tap: LatLng): boolean => {
 		if (Date.now() - lastPlaceZoom.current < 800) return true;
@@ -941,6 +922,21 @@ export default function SearchTab() {
 	/** The filmed communities, by id — what a map card and a row read figures from. */
 	const filmedById = useMemo(
 		() => new Map(pool.communities.map((c) => [c.id, c])),
+		[pool.communities],
+	);
+	/**
+	 * Those of them with a film to play, by the path of their page — what
+	 * decides whether a community opens on its film or on that page
+	 * (phase1083; owner, 2026-12-20: 「全部按照推荐的做」 — the same community
+	 * opened its film from the list and its Explore page from the map's card).
+	 */
+	const filmedByPath = useMemo(
+		() =>
+			new Map(
+				pool.communities
+					.filter((c) => c.videoUrl)
+					.map((c) => [`/community/${c.slug}`, c]),
+			),
 		[pool.communities],
 	);
 
@@ -1113,6 +1109,19 @@ export default function SearchTab() {
 	const serverOnly = (hits?.communities ?? []).filter(
 		(c) => !localIds.has(c.id),
 	);
+	/**
+	 * The films among the communities found, in the order of their rows — the
+	 * deck a filmed row opens in. The server finds by more than the name and
+	 * the city (a ZIP, a school), so a community it adds may be one the phone
+	 * holds a film for: that row opens the film too (phase1083), and only a
+	 * community with no film opens its page.
+	 */
+	const foundFilms = [
+		...localFound.map((e) => e.card),
+		...serverOnly.flatMap(
+			(c) => filmedByPath.get(`/community/${c.slug}`) ?? [],
+		),
+	];
 	const hitCount =
 		localFound.length +
 		serverOnly.length +
@@ -1122,33 +1131,6 @@ export default function SearchTab() {
 	/** The results page: the box in use — words typed, or the box open with
 	 *  past searches or, with none yet, what it can search (phase1001). */
 	const showResults = !pinMode && (query.length > 0 || focused);
-
-	/**
-	 * The tab's first-visit walk-through (phase758): over the list, once its
-	 * controls are on the page and measured, and only while nothing else is up.
-	 */
-	const tabFocused = useIsFocused();
-	const guideHydrated = useTutorialStore((s) => s.hydrated);
-	const guideDone = useTutorialStore((s) => s.searchDone);
-	const finishGuide = useTutorialStore((s) => s.finishSearch);
-	const [guide, setGuide] = useState<SearchTutorialBoxes>({});
-	const noteGuide = (
-		target: keyof SearchTutorialBoxes,
-		box: NonNullable<SearchTutorialBoxes[keyof SearchTutorialBoxes]>,
-	) => setGuide((g) => ({ ...g, [target]: box }));
-	const showGuide =
-		tabFocused &&
-		guideHydrated &&
-		!guideDone &&
-		!showMap &&
-		!showResults &&
-		!focused &&
-		!pinMode &&
-		!!guide.slots &&
-		!!guide.kinds &&
-		!!guide.tile &&
-		!!guide.box &&
-		!!guide.switch;
 
 	return (
 		<View style={styles.screen}>
@@ -1191,14 +1173,12 @@ export default function SearchTab() {
 						onPress={onMapPress}
 					>
 						{/* County OUTLINES, always — the areas are a boundary, not a pin,
-					    and they are the map's structure whether or not a lens is on.
-					    Never filled: see "Lenses" in the header. */}
+					    and they are the map's structure. Never filled. */}
 						{(region.latitudeDelta <= COUNTY_LINE_MAX_DELTA
 							? areaData.shapes
 							: []
-						).map((shape) => {
-							const open = openArea === shape.key;
-							return shape.rings.map((ring, i) => (
+						).map((shape) =>
+							shape.rings.map((ring, i) => (
 								<Polygon
 									// A county's rings are fixed in order and count for the life
 									// of the bundled shape file, so the index is a stable key.
@@ -1208,28 +1188,21 @@ export default function SearchTab() {
 										longitude: lng,
 									}))}
 									fillColor={withAlpha(colors.ink2, 0)}
-									strokeColor={open ? colors.ink : withAlpha(colors.ink2, 0.45)}
-									strokeWidth={open ? 2.5 : 1}
-									// A county takes taps ONLY at metro zoom with no search up —
-									// past the city band the marks own the surface. On iOS
-									// "not tappable" means handing it NO `onPress` at all:
-									// `tappable` is a lie there (AIRMapManager's handleMapTap
-									// fires every polygon whose ring contains the tap, gated
-									// only on `if (polygon.onPress)`) — phase277.3's lesson.
-									// The prop stays for Android, where it IS honoured.
-									tappable={!searching && !cityBand}
-									onPress={
-										!searching && !cityBand
-											? (e) => {
-													const at = e.nativeEvent.coordinate;
-													if (at && zoomToPlace(at)) return;
-													selectArea(shape.key);
-												}
-											: undefined
-									}
+									strokeColor={withAlpha(colors.ink2, 0.45)}
+									strokeWidth={1}
+									// A county takes no tap (phase1083). On iOS that means
+									// handing it NO `onPress` at all: `tappable` is a lie there
+									// (AIRMapManager's handleMapTap fires every polygon whose
+									// ring contains the tap, gated only on
+									// `if (polygon.onPress)`) — phase277.3's lesson. The prop
+									// is for Android, where it IS honoured. A tap inside an
+									// outline falls through to the map's own press and the
+									// gesture tap, which is how a green place mark over it
+									// still flies in (`claimTap` → `zoomToPlace`).
+									tappable={false}
 								/>
-							));
-						})}
+							)),
+						)}
 						{/* Schools, under the photo pins on purpose: a home or a
 					    community is what the buyer came to tap, and a school is the
 					    context around it. react-native-maps hit-tests in the order
@@ -1463,15 +1436,11 @@ export default function SearchTab() {
 						// The last row clears the Map button floating over it.
 						bottomInset={SWITCH_FOOT + VIEW_SWITCH_HEIGHT}
 						onOpen={openFound}
-						onGuideLayout={noteGuide}
 					/>
 				)}
 
 				{/* Search pill (floats above map, §4.1 #1) */}
-				<View
-					style={[styles.searchPill, { top: insets.top + 8 }]}
-					onLayout={(e) => noteGuide("box", e.nativeEvent.layout)}
-				>
+				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
@@ -1592,22 +1561,6 @@ export default function SearchTab() {
 										</Text>
 									</Pressable>
 								))}
-								<Text style={styles.groupTitle}>You can search</Text>
-								<Text style={styles.exampleLine}>
-									{SEARCH_EXAMPLES.map((ex, i) => (
-										<Text key={ex.kind}>
-											{i > 0 ? " · " : ""}
-											<Text
-												style={styles.exampleLink}
-												onPress={() => setQuery(ex.query)}
-												accessibilityRole="button"
-											>
-												{ex.query}
-											</Text>
-										</Text>
-									))}
-									{" · or a home’s address"}
-								</Text>
 							</>
 						) : (
 							<>
@@ -1702,10 +1655,7 @@ export default function SearchTab() {
 										lines={communityLines(e.card)}
 										onPress={() => {
 											remember();
-											openFound(
-												localFound.map((x) => x.card),
-												i,
-											);
+											openFound(foundFilms, i);
 										}}
 									/>
 								))}
@@ -1718,7 +1668,9 @@ export default function SearchTab() {
 										lines={communityLines(c)}
 										onPress={() => {
 											remember();
-											router.push(`/community/${c.slug}`);
+											const film = filmedByPath.get(`/community/${c.slug}`);
+											if (film) openFound(foundFilms, foundFilms.indexOf(film));
+											else router.push(`/community/${c.slug}`);
 										}}
 									/>
 								))}
@@ -1803,7 +1755,8 @@ export default function SearchTab() {
 				)}
 
 				{/* The marks in view, as cards: tap a mark and its card comes up,
-				    tap the card to open it. See "The preview rail" in the header. */}
+				    tap the card to open it — a filmed community on its film. See
+				    "The preview rail" in the header. */}
 				{showMap && railCards.length > 0 && (
 					<View style={styles.railFoot}>
 						<MapRail
@@ -1819,40 +1772,6 @@ export default function SearchTab() {
 					</View>
 				)}
 
-				{/* The county pill — kept by owner decision (2026-09-13, "保留").
-				    A metro-zoom county tap opens it; it never moves the map. Its
-				    body opens `/area/[key]`; the ‹ just puts it away. */}
-				{showMap && !searching && openedArea && railCards.length === 0 && (
-					<View style={[styles.contextBar, { bottom: insets.bottom + 16 }]}>
-						<View style={styles.contextPill}>
-							<Pressable onPress={() => setOpenArea(null)} hitSlop={12}>
-								<Text style={styles.contextBack}>‹</Text>
-							</Pressable>
-							{openedArea ? (
-								<Pressable
-									style={styles.contextBody}
-									onPress={() => router.push(`/area/${openedArea.key}`)}
-								>
-									<View style={styles.contextText}>
-										<Text style={styles.contextName} numberOfLines={1}>
-											{openedArea.name} County
-										</Text>
-										{/* Words, not numerals, and the only thing on 29
-										    identical outlines that says where the buyer already
-										    stands. */}
-										{savedNoteFor(openedArea.key) ? (
-											<Text style={styles.contextSaved} numberOfLines={1}>
-												{savedNoteFor(openedArea.key)}
-											</Text>
-										) : null}
-									</View>
-									<Text style={styles.contextChevron}>›</Text>
-								</Pressable>
-							) : null}
-						</View>
-					</View>
-				)}
-
 				{/* List ↔ Map (phase745, his pick "B"): one button at the foot,
 				    saying where a tap goes. Away while the box is in use — the
 				    keyboard, or a typed search's sheet, has the foot then. Over
@@ -1865,16 +1784,11 @@ export default function SearchTab() {
 								? SWITCH_FOOT
 								: railCards.length > 0
 									? SWITCH_FOOT + RAIL_CLEARANCE
-									: openedArea
-										? insets.bottom + SWITCH_FOOT + PILL_CLEARANCE
-										: SWITCH_FOOT
+									: SWITCH_FOOT
 						}
 						onPress={() => setView(showMap ? "list" : "map")}
-						onButtonLayout={(box) => noteGuide("switch", box)}
 					/>
 				)}
-
-				{showGuide && <SearchTutorial boxes={guide} onDone={finishGuide} />}
 			</View>
 
 			{/* A request's pin (phase625): the map is up with a pin at its
@@ -2486,15 +2400,6 @@ const styles = StyleSheet.create({
 	exampleKind: { ...textStyles.footnote, color: colors.ink3, width: 96 },
 	exampleText: { flex: 1 },
 	exampleNote: { ...textStyles.footnote, color: colors.ink3 },
-	exampleLine: {
-		...textStyles.footnote,
-		fontSize: 15,
-		lineHeight: 22,
-		color: colors.ink2,
-		paddingHorizontal: 8,
-		paddingTop: 4,
-	},
-	exampleLink: { fontWeight: "600", color: colors.ink },
 	/** "Cities", "Communities" — sentence case since phase958, not tracked caps. */
 	groupTitle: {
 		...textStyles.footnote,
@@ -2549,35 +2454,4 @@ const styles = StyleSheet.create({
 		borderRadius: radii.tile,
 		backgroundColor: colors.glass,
 	},
-
-	// ── Context pill (floats ON the map) ──────────────────────────────────────
-	contextBar: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-	contextPill: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		maxWidth: "92%",
-		backgroundColor: colors.glass,
-		borderWidth: 1,
-		borderColor: colors.border,
-		borderRadius: radii.pill,
-		paddingLeft: 12,
-		paddingRight: 14,
-		paddingVertical: 9,
-		shadowColor: "#000",
-		shadowOpacity: 0.1,
-		shadowRadius: 10,
-		shadowOffset: { width: 0, height: 2 },
-	},
-	contextBody: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		flexShrink: 1,
-	},
-	contextBack: { ...textStyles.title2, color: colors.accent, marginTop: -3 },
-	contextText: { flexShrink: 1 },
-	contextName: { ...textStyles.headline, color: colors.ink },
-	contextSaved: { ...textStyles.caption, color: colors.accent, marginTop: 1 },
-	contextChevron: { ...textStyles.headline, color: colors.accent },
 });

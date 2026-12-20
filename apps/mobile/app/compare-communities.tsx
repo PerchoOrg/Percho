@@ -34,8 +34,10 @@ import { splitRows } from "@percho/shared/compare-take";
  * photographs and draws what their Explore pages hold — Safety, Schools,
  * Convenience, Potential, Cost — as bars, mile lines and a value chart, one
  * colour a place (`components/compare/CompareVisuals.tsx`). The phase281
- * table is still here, whole, behind "Show the full table"; it opens by
- * itself when none of the places has a profile to draw.
+ * table is the screen only when none of the places has a profile to draw;
+ * until phase1083 it also stood behind "Show the full table" under the
+ * cards (owner, 2026-12-20: 「好」 to taking it out — the cards' figures a
+ * second time).
  *
  * phase388: with profiles to draw, the take gives way to "In short" — a few
  * plain lines from the same figures the cards show (`buildInShort`). The
@@ -97,7 +99,6 @@ export default function CompareCommunitiesScreen() {
 	const [state, setState] = useState<State>({ status: "loading" });
 	const [nonce, setNonce] = useState(0);
 	const [showAll, setShowAll] = useState(false);
-	const [showTable, setShowTable] = useState(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `nonce` is the retry trigger; `key` stands in for `list`
 	useEffect(() => {
@@ -161,7 +162,7 @@ export default function CompareCommunitiesScreen() {
 		[visuals],
 	);
 	// With nothing to draw the table is the screen, as it was before phase386.
-	const tableOpen = showTable || !drawn;
+	const tableOpen = !drawn;
 
 	return (
 		<View style={styles.screen}>
@@ -216,19 +217,6 @@ export default function CompareCommunitiesScreen() {
 						)}
 						{short.length > 0 && <InShort lines={short} places={places} />}
 						{visuals && <CompareCards visuals={visuals} places={places} />}
-
-						{drawn && (
-							<Pressable
-								style={styles.tableToggle}
-								onPress={() => setShowTable((v) => !v)}
-								accessibilityRole="button"
-								accessibilityState={{ expanded: tableOpen }}
-							>
-								<Text style={styles.moreTxt}>
-									{showTable ? "Hide the full table" : "Show the full table"}
-								</Text>
-							</Pressable>
-						)}
 
 						{tableOpen && (
 							<>
@@ -312,7 +300,6 @@ const styles = StyleSheet.create({
 	},
 	btnTxt: { ...textStyles.headline, color: colors.surface },
 	take: { marginTop: 12, marginBottom: -20 },
-	tableToggle: { minHeight: 44, justifyContent: "center", marginTop: 8 },
 	factsHead: {
 		...textStyles.sectionHead,
 		color: colors.ink,

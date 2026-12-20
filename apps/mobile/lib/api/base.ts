@@ -134,17 +134,6 @@ export function feedPoolUrl(params: {
 	return `${apiBase()}/api/mobile/feed?${q.toString()}`;
 }
 
-/**
- * `/api/mobile/listings?ids=…` — batch summaries for the explore page's
- * CompareRail and FitCard derivation (phase119). Caller caps the id count;
- * the server re-caps at 24 regardless.
- */
-export function listingSummariesUrl(ids: readonly string[]): string {
-	return `${apiBase()}/api/mobile/listings?ids=${ids
-		.map(encodeURIComponent)
-		.join(",")}`;
-}
-
 /** `/api/mobile/account` — DELETE with a Bearer token removes the account. */
 export function accountUrl(): string {
 	return `${apiBase()}/api/mobile/account`;

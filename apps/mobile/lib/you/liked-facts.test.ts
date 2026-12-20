@@ -1,6 +1,6 @@
 import { dollarsOf as dollars } from "@percho/shared/glance";
 import { describe, expect, it } from "vitest";
-import { type LikedPlace, likedFacts, likedPlaces } from "./liked-facts";
+import { type LikedPlace, likedFacts } from "./liked-facts";
 
 const community = (
 	id: string,
@@ -12,8 +12,6 @@ const community = (
 	id,
 	kind: "community",
 	city,
-	title: id,
-	subtitle: `${city}, GA`,
 	glance: {
 		place: { lead: `${city}, GA` },
 		cells: [
@@ -27,8 +25,6 @@ const city = (name: string, value: string, grade: string): LikedPlace => ({
 	id: `area-city:${name.toLowerCase()}-ga`,
 	kind: "area",
 	city: name,
-	title: name,
-	subtitle: "GA",
 	glance: {
 		place: { lead: `${name}, GA` },
 		cells: [
@@ -58,12 +54,11 @@ describe("dollars", () => {
 
 describe("likedFacts", () => {
 	it("says nothing for a buyer who has liked nothing", () => {
-		expect(likedFacts([], PLACES)).toEqual({ count: 0, rows: [] });
+		expect(likedFacts([], PLACES)).toEqual({ rows: [] });
 	});
 
 	it("reads only the places that are liked", () => {
 		const facts = likedFacts(["c2"], PLACES);
-		expect(facts.count).toBe(1);
 		expect(facts.rows).toEqual([
 			{ label: "Where", value: "Suwanee" },
 			{ label: "Home value", value: "$640K" },
@@ -102,8 +97,10 @@ describe("likedFacts", () => {
 		]);
 	});
 
-	it("skips a saved id it has no place for, and does not count it", () => {
-		expect(likedFacts(["c1", "gone"], PLACES).count).toBe(1);
+	it("skips a saved id it has no place for", () => {
+		expect(likedFacts(["c1", "gone"], PLACES)).toEqual(
+			likedFacts(["c1"], PLACES),
+		);
 	});
 
 	it("drops a row whose figure the liked places do not print", () => {
@@ -111,26 +108,9 @@ describe("likedFacts", () => {
 			id: "x",
 			kind: "community",
 			city: "Buford",
-			title: "x",
-			subtitle: "Buford, GA",
 		};
 		expect(likedFacts(["x"], [bare]).rows).toEqual([
 			{ label: "Where", value: "Buford" },
-		]);
-	});
-});
-
-describe("likedPlaces", () => {
-	it("lists the liked places in the order they were liked, latest first", () => {
-		const ids = likedPlaces(["c3", "area-city:suwanee-ga", "c1"], PLACES).map(
-			(p) => p.id,
-		);
-		expect(ids).toEqual(["c3", "area-city:suwanee-ga", "c1"]);
-	});
-
-	it("leaves out a save the pool has no place for", () => {
-		expect(likedPlaces(["gone", "c2"], PLACES).map((p) => p.id)).toEqual([
-			"c2",
 		]);
 	});
 });

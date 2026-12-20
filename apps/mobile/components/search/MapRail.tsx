@@ -12,6 +12,10 @@
  * not move, since every card is already in view and a flight would re-ask
  * the viewport feed and reshuffle the rail under the finger.
  *
+ * What a card opens is the tab's to say (`onOpen`). Since phase1083 a
+ * community with a film opens its film, in a deck of the rail's filmed
+ * communities; one with no film, and a home, open their page.
+ *
  * A card holds the same row as the Saved list (`PlaceRow`, phase958): the
  * kind leads the second line, since communities and homes share the rail.
  */
@@ -30,7 +34,7 @@ import { PlaceRow } from "../PlaceRow";
 
 /** One mark on the map, as its card. */
 export interface MapRailCard {
-	/** The route it opens — also what identifies it to the map's tap resolver. */
+	/** Its page's route — also what identifies it to the map's tap resolver. */
 	path: string;
 	kind: "community" | "listing";
 	lines: PlaceLines;
