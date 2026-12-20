@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-20 20:33 UTC — phase1082.1: demo — option ① at 17, 16 and 15 pt
+
+**Objective**: owner on v10: 「方案1 字体再小一点 一行装更多 给我demo看看」.
+**Actions**: `apps/web/public/demos/film-subtitles-v11/index.html` — same three films, four phones in sync: today (19 pt) and ① (one line at a time, filled, the remainder on its own line) cut for 17, 16 and 15 pt; every narration line's four cuts at real size. Width per size is the card's 246 pt over the size, less 3% under 19 pt: Chrome on the Mac does not draw New York (`ui-serif` and `"New York"` both measured as the same fallback at every size), so the face's small-size widths are not measured — on the phone a line that runs over shrinks as the app's does (to 0.8).
+**Found** (80 scripts on show): words a cue — today 3.3; ① 19 pt 3.2, 17 pt 3.5, 16 pt 3.7, 15 pt 3.9 (14 pt 4.2). One-word lines 69 → 26 → 14 → 7. Smaller type helps less than it looks: a sentence is still ~3 lines at 15 pt. Said so on the page.
+**Next steps**: his size. Then: measure New York at that size on a device or the simulator and put its advance table / `MAX_EM` in `captions.py` with the cutter and tests (and the four bugs in phase1082), the size in `CommunityFace` / `TourHero`, backfill the films on show, OTA.
+
 ## 2026-12-20 20:17 UTC — phase1082: demo — subtitles filled to the line; one line or two at a time
 
 **Objective**: owner: 「字幕总是显示半句话很丑 能不能显示完整一行」, then, after my two options (A two lines evened / B one line, better breaks), 「能不能尽量占满一整行 剩余的一行、 demo看看」.
