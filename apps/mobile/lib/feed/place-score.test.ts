@@ -197,8 +197,8 @@ const pastOpening = (s: SignalState): SignalState => ({
 });
 
 /**
- * A buyer who swiped past every question twice: the opening run (phase989)
- * asks nothing, and the deck opens on its films.
+ * A buyer who swiped past every question twice: no position asks, and the
+ * deck is its films.
  */
 const pastQuestions = (s: SignalState): SignalState => ({
 	...s,
@@ -859,10 +859,14 @@ describe("asking a place question (generateFeed)", () => {
 			listings: false,
 		}).cards;
 
-	it("asks the trade-offs from the first card, in a row, then every 4th (phase989)", () => {
-		expect([0, 3, 7, 8, 9, 10, 14, 16, 18].map(isQuestionPosition)).toEqual([
+	it("asks the trade-offs between the films: the 7th card, then every 4th (phase1083)", () => {
+		expect(
+			[0, 1, 2, 3, 6, 7, 8, 10, 14, 16, 18].map(isQuestionPosition),
+		).toEqual([
 			true,
 			true,
+			false,
+			false,
 			true,
 			false,
 			false,
@@ -872,7 +876,8 @@ describe("asking a place question (generateFeed)", () => {
 			true,
 		]);
 		const cards = deal(pastOpening(EMPTY_SIGNALS), 13);
-		expect(cards[0]?.kind).toBe("tradeoff");
+		expect(cards[0]?.kind).not.toBe("tradeoff");
+		expect(cards[6]?.kind).toBe("tradeoff");
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
 		});
@@ -895,7 +900,7 @@ describe("asking a place question (generateFeed)", () => {
 	});
 
 	it("deals a trade-off pictured — both doors, or every answer of a picture card", () => {
-		const q = deal(pastOpening(EMPTY_SIGNALS), 7)[0];
+		const q = deal(pastOpening(EMPTY_SIGNALS), 7)[6];
 		expect(q?.kind).toBe("tradeoff");
 		if (q?.kind !== "tradeoff") return;
 		if (q.options !== undefined) {
@@ -914,7 +919,7 @@ describe("asking a place question (generateFeed)", () => {
 
 	it("never asks one answered, or one swiped past twice", () => {
 		const base = pastOpening(EMPTY_SIGNALS);
-		const at = (s: SignalState) => deal(s, 7)[0];
+		const at = (s: SignalState) => deal(s, 7)[6];
 		const first = at(base);
 		if (first?.kind !== "tradeoff") throw new Error("no question");
 		const answered = applySwipe(base, first, "left");

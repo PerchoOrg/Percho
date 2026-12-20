@@ -70,7 +70,6 @@ export function TutorialOverlay({
 	title,
 	body,
 	arrows,
-	captionAtFoot,
 	dots,
 	index,
 	lastLabel,
@@ -84,8 +83,6 @@ export function TutorialOverlay({
 	body: string;
 	/** ← → over the words: the feed's swipe step. */
 	arrows?: boolean;
-	/** The words at the foot of the page, over a tab in the bar. */
-	captionAtFoot?: boolean;
 	/** One key per step, for the dots. */
 	dots: readonly string[];
 	index: number;
@@ -115,7 +112,6 @@ export function TutorialOverlay({
 					panelHeight,
 					topLimit: Math.max(CAPTION_GAP, insets.top - pageTop + 8),
 					bottomLimit: page.height - CAPTION_GAP,
-					atFoot: captionAtFoot ?? false,
 					gap: CAPTION_GAP,
 				})
 			: null;

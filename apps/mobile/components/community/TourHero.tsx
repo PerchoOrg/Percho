@@ -71,14 +71,11 @@ import {
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
-	aroundLinkUrl,
 	aroundPlaceId,
 } from "../../lib/gesture/tap-slot";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
-import { openLink } from "../../lib/open-link";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import type { AroundMode } from "../../state/around";
 import { useSoundStore } from "../../state/sound";
@@ -490,10 +487,6 @@ export function TourHero(props: TourHeroProps) {
 	const onAroundTap = (target: string) => {
 		if (target === AROUND_PHOTOS_TAP_TARGET) return setAroundMode("photos");
 		if (target === AROUND_MAP_TAP_TARGET) return setAroundMode("map");
-		if (target === AROUND_RESOURCES_TAP_TARGET)
-			return setAroundMode("resources");
-		const link = aroundLinkUrl(target);
-		if (link !== null) return void openLink(link);
 		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
 		if (target === AROUND_CITY_TAP_TARGET) return setAroundLevel("city");
 		if (target === AROUND_REGION_TAP_TARGET) return setAroundLevel("region");
@@ -704,10 +697,11 @@ export function TourHero(props: TourHeroProps) {
 					tone="onPhoto"
 				/>
 				{/* The feed card's row. Sound is the global setting, so muting
-				    here mutes the feed too, as before; only a film has one. */}
+				    here mutes the feed too, as before; only a film has one, and
+				    not on the page after it, where it is stopped (phase1083). */}
 				<CardCorner
 					inline
-					{...(videoUrl
+					{...(videoUrl && !showAround
 						? { sound: { on: soundOn, onPress: toggleSound } }
 						: {})}
 					save={{ saved, onPress: onToggleSave }}

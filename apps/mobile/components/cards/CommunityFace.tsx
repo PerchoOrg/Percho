@@ -368,8 +368,9 @@ interface CommunityFaceProps {
 	 * said again on the film, and the film's subtitles take the name's place
 	 * in the lower left (owner, 2026-12-11/12: 「去掉卡片上的community 名字如何
 	 * 上面已经有了 然后替换成字幕」). The name stays where the block is not
-	 * drawn or does not name this card, and on a film with no subtitles or with
-	 * them switched off in Settings.
+	 * drawn or does not name this card. With no subtitles, or with them
+	 * switched off in Settings, the lower left is empty (phase1083) — until
+	 * then the name was drawn there a second time.
 	 */
 	nameAbove?: boolean;
 }
@@ -510,6 +511,12 @@ export function CommunityFace({
 		() => (nameAbove && subtitlesOn && !lines ? (card.subtitles ?? []) : []),
 		[nameAbove, subtitlesOn, lines, card.subtitles],
 	);
+	/**
+	 * The tag and the name are drawn on the film only where the block above
+	 * the card does not say them (phase1083): with subtitles off, or a film
+	 * that has none, they were said twice.
+	 */
+	const nameOnFilm = !nameAbove || !!lines;
 	/** `[from, to, from, to, …]` — plain numbers for the worklet. */
 	const subtitleBounds = useMemo(
 		() => subtitles.flatMap((sub) => [sub.from, sub.to]),
@@ -1006,7 +1013,9 @@ export function CommunityFace({
 			    last of them since phase415. A community with no film passes no
 			    `sound`. */}
 			<CardCorner
-				{...(card.videoUrl
+				// No sound disc over the page after the film (phase1083): the
+				// film is stopped there.
+				{...(card.videoUrl && !showAround
 					? {
 							sound: {
 								on: soundOn,
@@ -1096,12 +1105,12 @@ export function CommunityFace({
 							{subtitle?.text ?? ""}
 						</Text>
 					</View>
-				) : (
+				) : nameOnFilm ? (
 					<View style={styles.tagRow}>
 						<Text style={styles.badgeLabel}>{tag}</Text>
 					</View>
-				)}
-				<View style={[styles.infoRow, subtitles.length > 0 && styles.gone]}>
+				) : null}
+				<View style={[styles.infoRow, !nameOnFilm && styles.gone]}>
 					<View style={styles.infoLeft}>
 						{/* ONE line, and a long name gives up size before letters
 					    (phase404.12; owner, 2026-11-27, on "Sugarloaf Country /

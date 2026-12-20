@@ -110,7 +110,6 @@ export function placeTapIndex(target: string): number | null {
 export const AROUND_PAGE_TAP_TARGET = "around-page";
 export const AROUND_PHOTOS_TAP_TARGET = "around-photos";
 export const AROUND_MAP_TAP_TARGET = "around-map";
-export const AROUND_RESOURCES_TAP_TARGET = "around-resources";
 export const AROUND_OPEN_TAP_TARGET = "around-open";
 export const AROUND_REPLAY_TAP_TARGET = "around-replay";
 /** The two views of a city's map on that page (phase717). */
@@ -126,15 +125,6 @@ export function aroundPlaceId(target: string): string | null {
 		? target.slice(AROUND_PLACE_PREFIX.length) || null
 		: null;
 }
-/** A link on the page's Resources side (phase686): the target carries its URL. */
-const AROUND_LINK_PREFIX = "around-link:";
-export const aroundLinkTarget = (url: string) => `${AROUND_LINK_PREFIX}${url}`;
-export function aroundLinkUrl(target: string): string | null {
-	return target.startsWith(AROUND_LINK_PREFIX)
-		? target.slice(AROUND_LINK_PREFIX.length) || null
-		: null;
-}
-
 /**
  * A question card's two doors (phase427): since a swipe only turns the page
  * (phase414), a question is answered by tapping one. Here for the same reason
