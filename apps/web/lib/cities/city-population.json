@@ -1,0 +1,391 @@
+{
+  "release": "ACS 2020–2024",
+  "computedAt": "2026-12-21",
+  "cities": {
+    "acworth-ga": {
+      "people": 107710,
+      "basis": "zip",
+      "byZip": 107710,
+      "zips": 2,
+      "limits": 22440
+    },
+    "alpharetta-ga": {
+      "people": 146075,
+      "basis": "zip",
+      "byZip": 146075,
+      "zips": 4,
+      "limits": 65818
+    },
+    "atlanta-ga": {
+      "people": 894079,
+      "basis": "zip",
+      "byZip": 894079,
+      "zips": 38,
+      "limits": 498715
+    },
+    "ball-ground-ga": {
+      "people": 18918,
+      "basis": "zip",
+      "byZip": 18918,
+      "zips": 1,
+      "limits": 2560
+    },
+    "braselton-ga": {
+      "people": 19063,
+      "basis": "zip",
+      "byZip": 19063,
+      "zips": 2,
+      "limits": 13403
+    },
+    "brookhaven-ga": {
+      "people": 55161,
+      "basis": "limits",
+      "byZip": 32119,
+      "zips": 3,
+      "limits": 55161
+    },
+    "buford-ga": {
+      "people": 89469,
+      "basis": "zip",
+      "byZip": 89469,
+      "zips": 2,
+      "limits": 17997
+    },
+    "calhoun-ga": {
+      "people": 44691,
+      "basis": "zip",
+      "byZip": 44691,
+      "zips": 1,
+      "limits": 16949
+    },
+    "canton-ga": {
+      "people": 114214,
+      "basis": "zip",
+      "byZip": 114214,
+      "zips": 2,
+      "limits": 32973
+    },
+    "cartersville-ga": {
+      "people": 69386,
+      "basis": "zip",
+      "byZip": 69386,
+      "zips": 2,
+      "limits": 23187
+    },
+    "conyers-ga": {
+      "people": 96371,
+      "basis": "zip",
+      "byZip": 96371,
+      "zips": 3,
+      "limits": 17305
+    },
+    "covington-ga": {
+      "people": 103018,
+      "basis": "zip",
+      "byZip": 103018,
+      "zips": 2,
+      "limits": 14192
+    },
+    "cumming-ga": {
+      "people": 198591,
+      "basis": "zip",
+      "byZip": 198591,
+      "zips": 3,
+      "limits": 12494
+    },
+    "dacula-ga": {
+      "people": 51162,
+      "basis": "zip",
+      "byZip": 51162,
+      "zips": 1,
+      "limits": 6882
+    },
+    "dahlonega-ga": {
+      "people": 28049,
+      "basis": "zip",
+      "byZip": 28049,
+      "zips": 1,
+      "limits": 7537
+    },
+    "dallas-ga": {
+      "people": 106759,
+      "basis": "zip",
+      "byZip": 106759,
+      "zips": 2,
+      "limits": 14042
+    },
+    "dawsonville-ga": {
+      "people": 34285,
+      "basis": "zip",
+      "byZip": 34285,
+      "zips": 1,
+      "limits": 3720
+    },
+    "decatur-ga": {
+      "people": 168836,
+      "basis": "zip",
+      "byZip": 168836,
+      "zips": 5,
+      "limits": 24928
+    },
+    "douglasville-ga": {
+      "people": 114325,
+      "basis": "zip",
+      "byZip": 114325,
+      "zips": 2,
+      "limits": 34650
+    },
+    "duluth-ga": {
+      "people": 96281,
+      "basis": "zip",
+      "byZip": 96281,
+      "zips": 2,
+      "limits": 32426
+    },
+    "ellijay-ga": {
+      "people": 29650,
+      "basis": "zip",
+      "byZip": 29650,
+      "zips": 2,
+      "limits": 1862
+    },
+    "fairburn-ga": {
+      "people": 48727,
+      "basis": "zip",
+      "byZip": 48727,
+      "zips": 1,
+      "limits": 16483
+    },
+    "flowery-branch-ga": {
+      "people": 38674,
+      "basis": "zip",
+      "byZip": 38674,
+      "zips": 2,
+      "limits": 9391
+    },
+    "gainesville-ga": {
+      "people": 140134,
+      "basis": "zip",
+      "byZip": 140134,
+      "zips": 4,
+      "limits": 42296
+    },
+    "grayson-ga": {
+      "people": 26620,
+      "basis": "zip",
+      "byZip": 26620,
+      "zips": 1,
+      "limits": 4730
+    },
+    "hoschton-ga": {
+      "people": 26099,
+      "basis": "zip",
+      "byZip": 26099,
+      "zips": 1,
+      "limits": 2666
+    },
+    "jasper-ga": {
+      "people": 21143,
+      "basis": "zip",
+      "byZip": 21143,
+      "zips": 2,
+      "limits": 4084
+    },
+    "jefferson-ga": {
+      "people": 32004,
+      "basis": "zip",
+      "byZip": 32004,
+      "zips": 1,
+      "limits": 13233
+    },
+    "johns-creek-ga": {
+      "people": 82453,
+      "basis": "limits",
+      "byZip": 41693,
+      "zips": 3,
+      "limits": 82453
+    },
+    "kennesaw-ga": {
+      "people": 104587,
+      "basis": "zip",
+      "byZip": 104587,
+      "zips": 2,
+      "limits": 33036
+    },
+    "lawrenceville-ga": {
+      "people": 276177,
+      "basis": "zip",
+      "byZip": 276177,
+      "zips": 4,
+      "limits": 30629
+    },
+    "lilburn-ga": {
+      "people": 70121,
+      "basis": "zip",
+      "byZip": 70121,
+      "zips": 1,
+      "limits": 14502
+    },
+    "lithonia-ga": {
+      "people": 98650,
+      "basis": "zip",
+      "byZip": 98650,
+      "zips": 2,
+      "limits": 2662
+    },
+    "loganville-ga": {
+      "people": 79655,
+      "basis": "zip",
+      "byZip": 79655,
+      "zips": 1,
+      "limits": 14127
+    },
+    "mableton-ga": {
+      "people": 40834,
+      "basis": "limits",
+      "byZip": 39312,
+      "zips": 1,
+      "limits": 40834
+    },
+    "marietta-ga": {
+      "people": 331282,
+      "basis": "zip",
+      "byZip": 331282,
+      "zips": 7,
+      "limits": 60972
+    },
+    "mcdonough-ga": {
+      "people": 112249,
+      "basis": "zip",
+      "byZip": 112249,
+      "zips": 2,
+      "limits": 29051
+    },
+    "milton-ga": {
+      "people": 41296,
+      "basis": "limits",
+      "byZip": 23024,
+      "zips": 1,
+      "limits": 41296
+    },
+    "monroe-ga": {
+      "people": 48346,
+      "basis": "zip",
+      "byZip": 48346,
+      "zips": 2,
+      "limits": 14928
+    },
+    "norcross-ga": {
+      "people": 69959,
+      "basis": "zip",
+      "byZip": 69959,
+      "zips": 2,
+      "limits": 17209
+    },
+    "peachtree-corners-ga": {
+      "people": 43406,
+      "basis": "zip",
+      "byZip": 43406,
+      "zips": 4,
+      "limits": 42373
+    },
+    "powder-springs-ga": {
+      "people": 71414,
+      "basis": "zip",
+      "byZip": 71414,
+      "zips": 1,
+      "limits": 16887
+    },
+    "rome-ga": {
+      "people": 77643,
+      "basis": "zip",
+      "byZip": 77643,
+      "zips": 2,
+      "limits": 37713
+    },
+    "roswell-ga": {
+      "people": 100978,
+      "basis": "zip",
+      "byZip": 100978,
+      "zips": 2,
+      "limits": 92833
+    },
+    "sandy-springs-ga": {
+      "people": 108080,
+      "basis": "limits",
+      "byZip": 31133,
+      "zips": 4,
+      "limits": 108080
+    },
+    "smyrna-ga": {
+      "people": 83059,
+      "basis": "zip",
+      "byZip": 83059,
+      "zips": 3,
+      "limits": 55663
+    },
+    "snellville-ga": {
+      "people": 94380,
+      "basis": "zip",
+      "byZip": 94380,
+      "zips": 2,
+      "limits": 20573
+    },
+    "stockbridge-ga": {
+      "people": 71283,
+      "basis": "zip",
+      "byZip": 71283,
+      "zips": 1,
+      "limits": 28973
+    },
+    "stone-mountain-ga": {
+      "people": 127265,
+      "basis": "zip",
+      "byZip": 127265,
+      "zips": 3,
+      "limits": 6703
+    },
+    "sugar-hill-ga": {
+      "people": 28357,
+      "basis": "zip",
+      "byZip": 28357,
+      "zips": 1,
+      "limits": 26128
+    },
+    "suwanee-ga": {
+      "people": 86274,
+      "basis": "zip",
+      "byZip": 86274,
+      "zips": 1,
+      "limits": 20786
+    },
+    "tucker-ga": {
+      "people": 38200,
+      "basis": "zip",
+      "byZip": 38200,
+      "zips": 1,
+      "limits": 37005
+    },
+    "villa-rica-ga": {
+      "people": 42899,
+      "basis": "zip",
+      "byZip": 42899,
+      "zips": 1,
+      "limits": 16970
+    },
+    "winder-ga": {
+      "people": 48261,
+      "basis": "zip",
+      "byZip": 48261,
+      "zips": 1,
+      "limits": 18338
+    },
+    "woodstock-ga": {
+      "people": 109380,
+      "basis": "zip",
+      "byZip": 109380,
+      "zips": 2,
+      "limits": 35065
+    }
+  }
+}

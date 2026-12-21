@@ -236,7 +236,8 @@ describe('cityGlance', () => {
       cells: [
         // The page's first home value row, under the cards' one word (phase1110.5).
         { value: '$550K', label: 'median price', topic: 'cost' },
-        { value: '97.5%', label: 'graduate in 4 years', topic: 'schools' },
+        // "graduate in 4 years" until phase1113: a quarter of the row is too narrow.
+        { value: '97.5%', label: 'grad rate', topic: 'schools' },
         // Between off-peak (52) and rush (83): one number, not the range —
         // and no miles beside it.
         { value: '68 min', label: 'to Atlanta', topic: 'convenience' },
@@ -279,7 +280,7 @@ describe('cityGlance', () => {
     expect(cityGlance({ ...place, profile: suwanee })?.cells[1]).toEqual({
       value: '97.4%',
       // Said as the top one: it is not every school's.
-      label: 'top graduation rate',
+      label: 'top grad rate',
       topic: 'schools',
     });
   });
@@ -303,7 +304,7 @@ describe('cityGlance', () => {
     // No scored school, or a typical one past the scale: the graduation rate.
     for (const none of [[], [{ share: 70 }]]) {
       expect(cityGlance({ ...place, profile: cityProfile(), schools: none })?.cells[1]?.label).toBe(
-        'graduate in 4 years',
+        'grad rate',
       );
     }
   });
@@ -312,9 +313,25 @@ describe('cityGlance', () => {
     const atlanta = cityProfile({ gettingAround: cityProfile().gettingAround.slice(1) });
     expect(cityGlance({ ...place, profile: atlanta })?.cells[2]).toEqual({
       value: '71 min',
-      label: 'drive to the airport',
+      label: 'to airport',
       topic: 'convenience',
     });
+  });
+
+  it('says how many people live there, last, and opens the Potential sheet (phase1113)', () => {
+    const cells = cityGlance({
+      ...place,
+      profile: cityProfile(),
+      price: { mid: 600_000 },
+      people: 198_591,
+    })?.cells;
+    expect(cells).toHaveLength(4);
+    expect(cells?.[3]).toEqual({ value: '199K', label: 'people', topic: 'potential' });
+    expect(
+      cityGlance({ ...place, profile: cityProfile(), people: 2_666 })?.cells.at(-1)?.value,
+    ).toBe('2,666');
+    // No count, no fourth figure.
+    expect(cityGlance({ ...place, profile: cityProfile() })?.cells).toHaveLength(3);
   });
 
   it('has two figures for a city whose page prices no home', () => {
