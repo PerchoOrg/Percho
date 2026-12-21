@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 23:02 UTC — phase1114.3: OTA — a card's figures evenly spaced, all three lines drawn; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 275aaa0a1 origin/main -- apps/mobile packages/shared` (phase1114.2 only), on phase1110.6's tags in ws5, script `/tmp/percho-scratch/ota1114/run.sh`; seen applied, fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing; each runtime's difference from main as before.
+- 36 → `ee6f5748-ede6-40d2-b3cf-5abe95d218b8` on `ota/648b1eaa`, 1436/1436
+- 37 → `4a7ff0eb-f6c1-4aa4-8738-ad681ff0b066` on `ota/2b4b994e`, 1439/1439
+- 34 → `4167d9a4-160d-4711-b65d-1a655acda1d5` on `ota/fb1b748e`, 1436/1436
+- 33 → `8c4c266b-b568-493a-8f71-e7b41da95107` on `ota/bfb40471`, 1431/1431
+**Next bases: 36 `ota/ee6f5748-ede6-40d2-b3cf-5abe95d218b8`, 37 `ota/4a7ff0eb-f6c1-4aa4-8738-ad681ff0b066`, 34 `ota/4167d9a4-160d-4711-b65d-1a655acda1d5`, 33 `ota/8c4c266b-b568-493a-8f71-e7b41da95107`.** Tags on origin.
+**Open**: not seen on a device; his phone is the first look at whether all three lines are drawn.
+
 ## 2026-12-21 22:56 UTC — phase1114.2: a card's figures are as wide as their text, the space between them even, and all three lines drawn
 
 **Owner**: 「b」, off `/demos/card-figure-gaps-v1`.
