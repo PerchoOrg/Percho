@@ -475,6 +475,31 @@ describe("the page's tiles", () => {
 		expect(say("events")).toBeUndefined();
 	});
 
+	it("prints the card's price on Potential: its own median sale, else its city's (phase1101)", () => {
+		const say = (profile: typeof edinburgh) => {
+			const t = exploreTiles(profile, null, []).find(
+				(x) => x.key === "homeValue",
+			);
+			return t && [t.figure, t.line];
+		};
+		const sold = {
+			...edinburgh,
+			priceRange: {
+				lo: 700_000,
+				mid: 1_500_000,
+				hi: 1_900_000,
+				basis: "sold" as const,
+				count: 60,
+			},
+		};
+		expect(say(sold)).toEqual(["$1.5M", "median home price"]);
+		const city = {
+			...edinburgh,
+			cityPrice: { city: "Suwanee", mid: 640_000, sales: 900 },
+		};
+		expect(say(city)).toEqual(["$640K", "city median home price"]);
+	});
+
 	it("calls a month tax and utilities only when it is nothing else", () => {
 		expect(
 			holdingLine({ rows: [{ label: "Property tax" }, { label: "Water" }] }),

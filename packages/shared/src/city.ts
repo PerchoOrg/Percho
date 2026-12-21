@@ -114,6 +114,12 @@ export interface CityFilmCredits {
 export interface CityDetailDTO extends CityFundamentals {
   /** The `cities` row — what a review of the city is filed under. */
   id: string;
+  /**
+   * The middle of the homes sold under the city's name in two years of FMLS
+   * sales (phase1101) — the city's card prints it as "median home price", and
+   * so does its Cost sheet. Absent for a city FMLS has too few sales for.
+   */
+  price?: { mid: number; sales: number };
   slug: string;
   name: string;
   state: string;
