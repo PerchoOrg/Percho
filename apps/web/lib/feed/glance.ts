@@ -47,15 +47,33 @@ type Point = { lat?: number | null; lng?: number | null };
 const SCHOOLS_GROUP = 'Schools';
 
 /**
- * What a home HERE is worth: the community's own estimate, under what it is
- * ("est. home value", "new homes from"). Owner 2026-11-27, of the city's value
- * on every card of a city's communities: 「应该写的是这个小区的price」, and of
- * the ones with no sold prices to read: 「先给一个估值 不要空着」.
+ * What a home HERE costs, one figure (owner, 2026-11-26: 「卡片上三个数字不要
+ * 区间 给一个数字平均值就行」): the middle of the community's own FMLS sales —
+ * "$623K" over "median sale" — or, where too few sold, of what is for sale
+ * today, "median asking price" (`profile.priceRange`, phase776).
  *
- * A community nobody has estimated still gets its city's or ZIP's typical
- * value, named as that: "$747K" over "Suwanee homes".
+ * Since phase1098 (owner, 2026-12-21: 「改！」, asked whether the card should
+ * print the range or the median). Until then the card printed the community's
+ * estimate — a county appraisal ("est. home value"), a builder's start ("new
+ * homes from"), or an asking median looked up by hand on 2026-12-01 (「标价是
+ * 多少就是多少」) — and, for 103 of 244, its CITY's typical value, which he had
+ * ruled out on 2026-11-27 (「应该写的是这个小区的price」) when no sold prices
+ * could be read. 72 of 230 were more than a quarter off the community's own
+ * sales. The range stays where there is room for it: Search's and Saved's
+ * tiles, the block that opens on the name (`priceRangeCell`), the page.
+ *
+ * No sales and nothing for sale: the estimate, then the city's or ZIP's
+ * value named as that ("$747K" over "Suwanee homes") — 「先给一个估值 不要空着」.
  */
 function homesCell(profile: CommunityProfile | null): GlanceCell | null {
+  const range = profile?.priceRange;
+  if (range) {
+    return {
+      value: usdShort(range.mid),
+      label: range.basis === 'sold' ? 'median sale' : 'median asking price',
+      topic: 'potential',
+    };
+  }
   if (profile?.estimate) {
     return { value: profile.estimate.display, label: profile.estimate.label, topic: 'potential' };
   }
