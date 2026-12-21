@@ -40,7 +40,7 @@ import type { CityDetailDTO } from "@percho/shared/city";
 import { GLANCE_TOPICS, type GlanceTopic } from "@percho/shared/glance";
 import {
 	SCHOOL_GRADE_NOTE,
-	schoolGrade,
+	schoolWord,
 	typicalShare,
 } from "@percho/shared/school-grade";
 import { router, useLocalSearchParams } from "expo-router";
@@ -306,7 +306,7 @@ export default function CityScreen() {
 	const safetyLinks = (data.links ?? []).filter((l) => l.group === "Safety");
 	const allSchools = data.allSchools ?? [];
 	const typical = typicalShare(allSchools);
-	const typicalGrade = typical === null ? null : schoolGrade(typical);
+	const typicalWord = typical === null ? null : schoolWord(typical);
 	const photos = wallPhotos(data);
 	// The film the feed card plays — without its end card where there is such
 	// a cut — so the page ends as the card does (phase714).
@@ -583,11 +583,11 @@ export default function CityScreen() {
 										state test results. Miles are from the city's centre. Nearby
 										schools — not an attendance zone.
 									</Text>
-									{/* The feed card's schools letter (phase404.17), with what
-									    it is a letter for. */}
-									{typicalGrade && (
+									{/* The feed card's schools word (a letter from phase404.17
+									    to phase1100), with what it is a word for. */}
+									{typicalWord && (
 										<Text style={styles.sheetCaption}>
-											The typical one is in the top {typical}% — {typicalGrade}.{" "}
+											The typical one is in the top {typical}% — {typicalWord}.{" "}
 											{SCHOOL_GRADE_NOTE}
 										</Text>
 									)}
