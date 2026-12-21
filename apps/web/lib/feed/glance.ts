@@ -187,11 +187,13 @@ export function communityGlance(
   },
 ): PlaceGlance | undefined {
   if (!c.city) return undefined;
+  // The schools last since phase1106 (owner, 2026-12-21: 「school放到最后一列」):
+  // price, year built, HOA fee, schools.
   const figures = present([
     homesCell(c.profile),
-    featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
     builtCell(c.profile?.homeFacts),
     duesCell(c.profile?.homeFacts),
+    featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
   ]);
   return {
     place: {

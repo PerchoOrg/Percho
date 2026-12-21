@@ -96,8 +96,8 @@ describe('communityGlance', () => {
       },
     } as CommunityProfile;
     const glance = communityGlance({ city: 'Alpharetta', ...at, profile: counted });
-    expect(glance?.cells[2]).toEqual({ value: '1996', label: 'year built' });
-    expect(glance?.named?.[2]).toEqual({ value: '1996', label: 'year built' });
+    expect(glance?.cells[1]).toEqual({ value: '1996', label: 'year built' });
+    expect(glance?.named?.[1]).toEqual({ value: '1996', label: 'year built' });
     // No count of its sales: two figures, not the highway in the third.
     expect(communityGlance({ city: 'Alpharetta', ...at, profile: windward })?.cells).toHaveLength(
       2,
@@ -114,11 +114,17 @@ describe('communityGlance', () => {
     };
     const paying = { ...windward, homeFacts: { ...facts, duesMonthly: 124 } } as CommunityProfile;
     const glance = communityGlance({ city: 'Alpharetta', ...at, profile: paying });
-    expect(glance?.cells).toHaveLength(4);
-    expect(glance?.cells[3]).toEqual({ value: '$125/mo', label: 'HOA fee' });
-    expect(glance?.named?.[3]).toEqual({ value: '$125/mo', label: 'HOA fee' });
+    // Price, year built, HOA fee, schools — the schools last (phase1106).
+    expect(glance?.cells.map((cell) => cell.label)).toEqual([
+      expect.any(String),
+      'year built',
+      'HOA fee',
+      'schools',
+    ]);
+    expect(glance?.cells[2]).toEqual({ value: '$125/mo', label: 'HOA fee' });
+    expect(glance?.named?.[2]).toEqual({ value: '$125/mo', label: 'HOA fee' });
     const none = { ...windward, homeFacts: facts } as CommunityProfile;
-    expect(communityGlance({ city: 'Alpharetta', ...at, profile: none })?.cells[3]).toEqual({
+    expect(communityGlance({ city: 'Alpharetta', ...at, profile: none })?.cells[2]).toEqual({
       value: '$0/mo',
       label: 'HOA fee',
     });
