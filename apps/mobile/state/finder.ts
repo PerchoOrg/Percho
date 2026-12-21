@@ -123,6 +123,7 @@ export function keptFilters(v: unknown, kind: unknown): FinderFilters {
 					: null),
 		features: strings(raw.features) as FinderFilters["features"][number][],
 		newHomes: raw.newHomes === true,
+		districts: strings(raw.districts),
 	};
 }
 

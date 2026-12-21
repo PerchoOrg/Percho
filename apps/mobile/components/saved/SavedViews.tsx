@@ -12,17 +12,18 @@
  * for a comparison the tick has that corner, and a tile whose heart is off
  * cannot be picked.
  *
- * Since phase1095 a community and a city are Search's small tile, the words
- * on the photograph — I told the owner on `/demos/search-saved-v1` that
- * Saved's grid would change with Search's, so the two write a place alike
- * (phase961, 「saved list 和grid保持文字一致格式」). A home keeps the tile
- * with its words under the photograph: its FMLS number goes with it.
+ * Since phase1095 every save is Search's small tile, the words on the
+ * photograph — I told the owner on `/demos/search-saved-v1` that Saved's grid
+ * would change with Search's, so the two write a place alike (phase961,
+ * 「saved list 和grid保持文字一致格式」). A home kept the older tile for its
+ * FMLS number until phase1096 (owner, 2026-12-21: 「homes也得是同样的卡片格式
+ * saved里看到一个home和其他卡片不一样」): the number is the photo's last line.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
 import type { SavedTile } from "../../lib/saved/shelves";
-import { PhotoTile, PlaceTag, PlaceTile } from "../PlaceTile";
+import { PhotoTile, PlaceTag } from "../PlaceTile";
 
 export interface SavedViewProps {
 	tiles: readonly SavedTile[];
@@ -84,42 +85,26 @@ export function SavedGrid(props: SavedViewProps) {
 								onPress: () => props.onHeart(t),
 							},
 						};
-				if (t.kind !== "listing") {
-					return (
-						<PhotoTile
-							key={t.id}
-							style={{ width: tileW }}
-							{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
-							name={t.lines.name}
-							{...(t.lines.price ? { price: t.lines.price } : {})}
-							// "Suwanee, GA" → "Suwanee"; a city's county, "Gwinnett County".
-							small={t.lines.where.split(",")[0] ?? ""}
-							big={t.lines.where}
-							size="small"
-							corner={corner}
-							{...pick}
-							dim={dim}
-							onPress={() => props.onPress(t)}
-							accessibilityLabel={spoken(t)}
-						/>
-					);
-				}
+				const lines = tileLines(t.lines, t.kind);
 				return (
-					<PlaceTile
+					<PhotoTile
 						key={t.id}
 						style={{ width: tileW }}
 						{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
-						lines={tileLines(t.lines, t.kind)}
+						name={t.lines.name}
+						{...(t.lines.price ? { price: t.lines.price } : {})}
+						// A home: its beds and baths. A place: "Suwanee, GA" → "Suwanee";
+						// a city's county, "Gwinnett County".
+						small={
+							t.kind === "listing"
+								? lines.figures.join(" · ")
+								: (t.lines.where.split(",")[0] ?? "")
+						}
+						big={t.lines.where}
 						{...(foot ? { foot } : {})}
-						corner={<PlaceTag word={KIND_WORD[t.kind]} />}
-						{...(props.selecting
-							? { picked: on }
-							: {
-									heart: {
-										saved: !props.unsaved.has(t.id),
-										onPress: () => props.onHeart(t),
-									},
-								})}
+						size="small"
+						corner={corner}
+						{...pick}
 						dim={dim}
 						onPress={() => props.onPress(t)}
 						accessibilityLabel={spoken(t)}

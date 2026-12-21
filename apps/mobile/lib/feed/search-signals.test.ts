@@ -137,6 +137,7 @@ describe("the questions Search has answered", () => {
 				duesMax: 200,
 				features: ["basement"],
 				newHomes: true,
+				districts: ["Forsyth County"],
 			},
 			kind: "golf",
 			queries: [],
