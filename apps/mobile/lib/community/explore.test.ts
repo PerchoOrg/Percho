@@ -492,12 +492,12 @@ describe("the page's tiles", () => {
 				count: 60,
 			},
 		};
-		expect(say(sold)).toEqual(["$1.5M", "median home price"]);
+		expect(say(sold)).toEqual(["$1.5M", "median price"]);
 		const city = {
 			...edinburgh,
 			cityPrice: { city: "Suwanee", mid: 640_000, sales: 900 },
 		};
-		expect(say(city)).toEqual(["$640K", "city median home price"]);
+		expect(say(city)).toEqual(["$640K", "city median price"]);
 	});
 
 	it("calls a month tax and utilities only when it is nothing else", () => {
