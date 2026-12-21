@@ -14,8 +14,8 @@ import { usdShort } from "@percho/shared/money";
 import { rankShare, topShare } from "@percho/shared/rank-share";
 import {
 	rankState,
-	schoolGrade,
 	schoolGradeNote,
+	schoolWord,
 } from "@percho/shared/school-grade";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import {
@@ -85,7 +85,7 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 	const schools = schoolRanks(ranks);
 	const rest = rankGroups(otherRanks(ranks));
 	const best = Math.min(...schools.map(rankShare));
-	const bestGrade = schools.length > 0 ? schoolGrade(best) : null;
+	const bestWord = schools.length > 0 ? schoolWord(best) : null;
 	const state = rankState(schools[0]?.of);
 	return (
 		<>
@@ -120,11 +120,11 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 					<Text style={styles.caption}>
 						Among {state} schools at that level, by state test results.
 					</Text>
-					{/* The feed card's schools letter (phase404.17), with what it
-					    is a letter for. */}
-					{bestGrade && (
+					{/* The feed card's schools word (a letter from phase404.17 to
+					    phase1100), with what it is a word for. */}
+					{bestWord && (
 						<Text style={styles.caption}>
-							The best of them is in the top {best}% — {bestGrade}.{" "}
+							The best of them is in the top {best}% — {bestWord}.{" "}
 							{schoolGradeNote(state)}
 						</Text>
 					)}

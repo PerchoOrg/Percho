@@ -683,11 +683,14 @@ export const DUES_MAX_OPTIONS = [
 	{ value: 200, label: "$200" },
 	{ value: 300, label: "$300" },
 ] as const;
+/**
+ * The cards' words (phase1100, `SCHOOL_WORDS`). No "Good": 231 of the 244
+ * filmed communities pass it, so choosing it would leave the list as it was.
+ */
 export const GRADE_MIN_OPTIONS = [
-	{ value: SCHOOL_GRADES.indexOf("B+"), label: "B+" },
-	{ value: SCHOOL_GRADES.indexOf("A−"), label: "A−" },
-	{ value: SCHOOL_GRADES.indexOf("A"), label: "A" },
-	{ value: SCHOOL_GRADES.indexOf("A+"), label: "A+" },
+	{ value: SCHOOL_GRADES.indexOf("A−"), label: "Great" },
+	{ value: SCHOOL_GRADES.indexOf("A"), label: "Excellent" },
+	{ value: SCHOOL_GRADES.indexOf("A+"), label: "Top-rated" },
 ] as const;
 export const RUSH_MAX_OPTIONS = [
 	{ value: 30, label: "30 min" },
@@ -698,8 +701,8 @@ export const RUSH_MAX_OPTIONS = [
 
 /** The options behind "More", as the sheet lists them. */
 export const GRADE_OPTIONS = [
-	{ value: SCHOOL_GRADES.indexOf("A−"), label: "A− or better" },
-	{ value: SCHOOL_GRADES.indexOf("B"), label: "B or better" },
+	{ value: SCHOOL_GRADES.indexOf("A−"), label: "Great or better" },
+	{ value: SCHOOL_GRADES.indexOf("B"), label: "Good or better" },
 ] as const;
 export const MINUTES_OPTIONS = [
 	{ value: 10, label: "10 min or less" },
