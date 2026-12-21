@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>卡片四个数字：间距和分隔线</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1800px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:34px 0 6px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.ctl{position:sticky;top:0;z-index:20;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctl span{font-size:13px;color:#666}
+.row{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.lbl.rec::after{content:"我推荐";font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}
+.lbl.old{color:#777}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul{margin:4px 0;padding-left:20px}
+.set{margin:0 0 26px}
+.set h3{font-size:16px;margin:0 0 8px}
+.set .three{display:flex;gap:16px;flex-wrap:wrap}
+.still{zoom:var(--z);width:380px;background:#fff;border-radius:14px;padding:12px 14px 10px;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.still .who{font-size:13px;font-weight:700;color:#777;margin:0 0 6px}
+.still.b .who{color:var(--green)}
+.still .in{width:352px}
+.gaps{position:relative;height:26px;margin-top:2px}
+.gaps span{position:absolute;top:0;height:7px;border:1px solid #B4541A;border-top:0}
+.gaps span u{position:absolute;left:50%;top:8px;transform:translateX(-50%);text-decoration:none;font-size:12px;line-height:15px;font-weight:700;color:#B4541A}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:30}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:29;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:26}
+.track{position:absolute;left:0;top:0;width:390px;height:844px;will-change:transform}
+.slot{position:absolute;top:191px;width:368px;height:537px}
+.film{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#2a2a2a center/cover no-repeat;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.prog{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.prog i{display:block;height:3px;width:9%;border-radius:2px;background:#fff}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2}
+.act{display:flex;flex-direction:column;align-items:center;gap:5px}
+.act i{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.act span{font-size:11.5px;line-height:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.blk{position:absolute;left:19px;top:60.5px;width:352px;z-index:3;background:#fff}
+
+/* ── the block as the app draws it since phase1110 ── */
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;margin-left:auto;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.map{display:flex;align-items:center;gap:4px;margin-left:10px;color:var(--green);font-size:13.5px;font-weight:700}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--border)}
+.figs>div{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center}
+.figs>div.first{align-items:flex-start}
+.figs>div.last{align-items:flex-end}
+.figs b,.figs em{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.figs .first b,.figs .first em{text-align:left}
+.figs .last b,.figs .last em{text-align:right}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums}
+.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.figs .rule{flex:0 0 0;align-self:center;height:36px;margin:0 4px;border-left:.5px solid var(--border)}
+/* now: the slots the app has, each as wide as the widest text any card puts there */
+.figs.now .rule.gone{visibility:hidden}
+/* the new two: the line has a width of its own, so it is drawn on every gap */
+.figs.a .rule,.figs.b .rule{border-left:1px solid #D4D4D4}
+/* A: four cells of one width, the lines on the same spots on every card */
+.figs.a{position:relative;justify-content:flex-start}
+.figs.a>div{flex:0 0 25%;width:25%}
+.figs.a .rule{position:absolute;top:9px;margin:0}
+/* B: each figure as wide as its own text, the space left shared out evenly */
+.figs.b>div{flex:0 0 auto}
+.figs.b .rule{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>卡片四个数字：间距和分隔线</h1>
+<div class="lead">
+<p>城市卡和社区卡用同一套排法。两边的数字都贴住左右边（和上面的标签、名字对齐），三条分隔线都画出来。</p>
+<ul>
+<li><b>A 按格子平分</b>：四格一样宽，线在每张卡上都是同一个位置。字有长有短，短的字旁边会空一些。</li>
+<li><b>B 按字平分</b>：先放好四个数字，剩下的空白分成三份一样大的，线在每份正中间。线的位置每张卡会差一点。</li>
+</ul>
+</div>
+
+<div class="ctl">
+  <button data-mode="play" class="on">自动滑</button>
+  <span id="stops" style="display:contents"></span>
+</div>
+<div class="row" id="row"></div>
+
+<h2 class="sec">城市卡，停住看</h2>
+<div class="lead"><p>橙色数字是两个数字之间空多宽（pt）。</p></div>
+<div id="cities"></div>
+<h2 class="sec">社区卡，停住看</h2>
+<div id="communities"></div>
+
+<div class="ask">
+  <h2>回我 A 或 B</h2>
+  <p>我推荐 <b>B</b>：你觉得不均匀，是因为空白不一样大，A 只让格子一样大，空白还是不一样。你更想要线固定不动，就选 A。</p>
+</div>
+</div>
+
+<script>
+const IMG = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=1100`;
+// Cards as the live feed sends them, 2026-12-21.
+const C = (k, n, w, u, ...c) => ({ k, n, w, u, c });
+const CARDS = [
+  C("City", "Villa Rica", "Carroll County, GA", "86ffb5b3905e0c2db801338c946f55af", ["$320K", "median price"], ["49 min", "to Atlanta"], ["43K", "people"], ["Good", "schools"]),
+  C("Community", "Rowan Walk", "Smyrna, GA", "b371d815cb0a7a7e1b083f714be1601e", ["$623K", "median price"], ["2025", "year built"], ["$135/mo", "HOA fee"], ["Good", "schools"]),
+  C("City", "Suwanee", "Gwinnett County, GA", "dfe3c478f621f2a01d43535786e131d4", ["$620K", "median price"], ["62 min", "to Atlanta"], ["86K", "people"], ["Excellent", "schools"]),
+  C("Community", "Waterhaven", "Cumming, GA", "155aa3819202d56b0dbdb63a508d796b", ["$509K", "median price"], ["2026", "year built"], ["$225/mo", "HOA fee"], ["Top-rated", "schools"]),
+  C("City", "Atlanta", "Fulton County, GA", "88a35109a2ba8eeace9b91c8018de3b2", ["$435K", "median price"], ["13 min", "to airport"], ["894K", "people"], ["90.5%", "grad rate"]),
+  C("Community", "Briarmoor Manor", "Atlanta, GA", "f60520f94064705791285060e619be44", ["$685K", "median price"], ["1963", "year built"], ["$0/mo", "HOA fee"], ["Good", "schools"]),
+];
+const DECK = CARDS;
+// The app's slots today (`figureSlotWidths`).
+const slotNow = (c, i) => (i === 0 ? 78 : /schools/.test(c[1]) ? 81 : c[0].startsWith("$") ? 75 : 57);
+const STYLES = [
+  { id:"now", label:"现在", tag:"只看得到第一条线", old:true,
+    cap:"每格宽度是固定的，按最长的字留（学校那格按 Top-rated 留），所以「Good」左边空一大块。" },
+  { id:"a", label:"A", tag:"按格子平分",
+    cap:"四格一样宽，线不动。Villa Rica 的「Good」离线还是比别的远。" },
+  { id:"b", label:"B", tag:"按字平分", rec:true,
+    cap:"三段空白一样大，线在正中间。换卡时线会挪一点。" },
+];
+
+const pin = `<svg width="12" height="15" viewBox="0 0 12 15"><path d="M6 14.6C2.6 10.9.9 8.2.9 5.9a5.1 5.1 0 0 1 10.2 0c0 2.3-1.7 5-5.1 8.7Z" fill="#0E4534"/><circle cx="6" cy="5.8" r="1.7" fill="#fff"/></svg>`;
+const rule = (s, i) => (i === 0 ? "" : `<i class="rule${s.id === "now" && i > 1 ? " gone" : ""}"${s.id === "a" ? ` style="left:${i * 25}%"` : ""}></i>`);
+const figs = (c, s) => `<div class="figs ${s.id}">${c.c.map((x, i) => `${rule(s, i)}<div class="${i === 0 ? "first" : i === 3 ? "last" : ""}"${s.id === "now" ? ` style="width:${slotNow(x, i)}px"` : ""}><b data-fit="17" data-min=".75">${x[0]}</b><em data-fit="12.5" data-min=".8">${x[1]}</em></div>`).join("")}</div>`;
+const block = (c, s) => `<div class="nl"><div class="tag"><b>${c.k}</b><i></i></div><div class="nm" data-fit="26" data-min=".55">${c.n}</div></div>
+  <div class="wh">${c.w}<span class="map">${pin}Map</span></div>
+  ${figs(c, s)}`;
+const ICON = {
+  sound:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>`,
+  info:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="#181B18"/></svg>`,
+};
+const svgTab = {
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2" fill="rgba(14,69,52,.22)"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0" stroke-linecap="round"/></svg>`,
+};
+const film = c => `<div class="film" style="background-image:url('${IMG(c.u)}')"><div class="scrim"></div>
+  <div class="discs"><i>${ICON.sound}</i><i>${ICON.share}</i><i>${ICON.heart}</i></div>
+  <div class="acts"><div class="act"><i>${ICON.home}</i><span>${c.k === "City" ? "Communities" : "Homes"}</span></div><div class="act"><i>${ICON.info}</i><span>Explore</span></div></div>
+  <div class="prog"><i></i></div></div>`;
+const chrome = inner => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}
+  <div class="tabbar"><div class="on">${svgTab.feed}Feed</div><div>${svgTab.search}Search</div><div>${svgTab.saved}Saved</div><div>${svgTab.you}You</div></div>
+  <div class="home-ind"></div></div></div>`;
+
+const STEP = 368 + 5, GUTTER = 11;
+const row = document.getElementById("row");
+const phones = [];
+for (const s of STYLES) {
+  const blocks = DECK.map((c, i) => `<div class="blk" data-i="${i}">${block(c, s)}</div>`).join("");
+  const slots = DECK.map((c, i) => `<div class="slot" style="left:${GUTTER + i * STEP}px">${film(c)}</div>`).join("");
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = `<div class="lbl${s.rec ? " rec" : ""}${s.old ? " old" : ""}">${s.label}<small>${s.tag}</small></div>${chrome(`${blocks}<div class="track">${slots}</div>`)}<div class="cap">${s.cap}</div>`;
+  row.appendChild(col);
+  phones.push({ root: col.querySelector(".scr"), n: DECK.length });
+}
+
+document.getElementById("stops").innerHTML = DECK.map((c, i) => `<button data-mode="${i}">${c.n}</button>`).join("");
+
+// The same cards standing still, each version with the space between its figures.
+for (const [id, kind] of [["cities", "City"], ["communities", "Community"]]) {
+  document.getElementById(id).innerHTML = CARDS.filter(c => c.k === kind).map(c => `<div class="set"><h3>${c.n}</h3><div class="three">${STYLES.map(s => `<div class="still ${s.id}"><div class="who">${s.label} · ${s.tag}</div><div class="in">${block(c, s)}<div class="gaps"></div></div></div>`).join("")}</div></div>`).join("");
+}
+// A figure's own box: its two lines of text, not its slot.
+function textBox(cell) {
+  const boxes = [...cell.children].map(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); });
+  return { l: Math.min(...boxes.map(b => b.left)), r: Math.max(...boxes.map(b => b.right)) };
+}
+function drawGaps() {
+  document.querySelectorAll(".still").forEach(still => {
+    const row = still.querySelector(".figs"), base = row.getBoundingClientRect(), k = base.width / 352;
+    const t = [...row.querySelectorAll(":scope>div")].map(textBox);
+    still.querySelector(".gaps").innerHTML = t.slice(1).map((b, i) => `<span style="left:${(t[i].r - base.left) / k}px;width:${(b.l - t[i].r) / k}px"><u>${Math.round((b.l - t[i].r) / k)}</u></span>`).join("");
+  });
+}
+
+function measure(text, css) {
+  const s = document.createElement("span");
+  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;${css}`;
+  s.textContent = text;
+  document.body.appendChild(s);
+  const w = s.getBoundingClientRect().width;
+  s.remove();
+  return w;
+}
+const natural = el => {
+  const cs = getComputedStyle(el);
+  return measure(el.textContent, `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variant-numeric:${cs.fontVariantNumeric}`);
+};
+const zoomOf = el => (el.closest(".phone,.still") ? Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1 : 1);
+// Unrounded widths (phase1102's "Top-rat…"); text gives up size, then ends in "…", as the app's does.
+function fitAll() {
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    const base = Number(el.dataset.fit), min = base * Number(el.dataset.min);
+    let s = base;
+    el.style.fontSize = s + "px";
+    while (natural(el) > el.getBoundingClientRect().width / zoomOf(el) + 0.05 && s > min) { s -= 0.25; el.style.fontSize = s + "px"; }
+  });
+}
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+function layout() { setZoom(); fitAll(); drawGaps(); }
+layout();
+window.addEventListener("resize", layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+const ease = x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const REST = 2.4, SWIPE = 0.5, HOME = 0.9;
+function dAt(t, n) {
+  const loop = n * REST + (n - 1) * SWIPE + HOME;
+  let s = t % loop;
+  for (let i = 0; i < n; i++) {
+    if (s < REST) return i;
+    s -= REST;
+    if (i < n - 1) { if (s < SWIPE) return i + ease(s / SWIPE); s -= SWIPE; }
+  }
+  return (n - 1) * (1 - ease(s / HOME));
+}
+function frame(p, d) {
+  p.root.querySelector(".track").style.transform = `translateX(${-d * STEP}px)`;
+  p.root.querySelectorAll(".blk").forEach(b => {
+    const dist = d - Number(b.dataset.i);
+    b.style.opacity = Math.max(0, 1 - Math.abs(dist) / 0.6);
+    b.style.transform = `translateX(${-dist * 28}px)`;
+  });
+}
+let mode = new URLSearchParams(location.search).get("mode") ?? "play";
+const sync = () => document.querySelectorAll(".ctl button").forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+sync();
+const t0 = performance.now();
+function tick(now) {
+  phones.forEach(p => frame(p, mode === "play" ? dAt((now - t0) / 1000, p.n) : Number(mode)));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+document.querySelectorAll(".ctl button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; sync(); }));
+</script>
+</body>
+</html>

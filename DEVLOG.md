@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 22:44 UTC — phase1114.1: demo — the space between a card's four figures, and the lines between them
+
+**Owner**: (Villa Rica's card on his phone) 「为啥感觉这四个部分不均匀呢？」, then 「我只看到第一第二格之间有一条线 后面的没有 按格子分可以 先固定两边 中间的平均分 给我demo看看 / city and community」.
+**Actions**: `/demos/card-figure-gaps-v1` — three phones on one clock over six live cards (three cities, three communities), then the same cards standing still with the space between their figures measured in pt. "Now"; **A** four cells of one width, the lines on the same spots on every card (his words, literally); **B** each figure as wide as its own text, the space left over shared out evenly, a line in the middle of each share. Both pin the outer figures to the row's edges and draw all three lines, 1 pt #D4D4D4 (now a hairline of #E2E2E2).
+**Decisions**: recommended B. phase1110's equal gaps are equal between fixed slots, each as wide as the widest text any card puts there, so a short "Good" in the "Top-rated" slot leaves a hole. Villa Rica reads 29 / 35 / 71 pt now, 28 / 40 / 67 in A, 45 / 45 / 45 in B; Waterhaven (the widest row) 24 / 23 / 24 now, 29 / 25 / 17 in A, 24 / 24 / 24 in B.
+**Issues**: the lines missing on the phone. His screenshot has none of the three (he reports seeing the first). Likely cause, read from RN 0.86.3 `RCTBorderDrawing.m`, NOT reproduced on a device: the rule in `FiguresRow` is a box with no width beyond its own hairline border, and whether that border image stretches hangs on float rounding of the position.
+**Next steps**: on his A or B — `figureSlotWidths` / `FiguresRow` in `apps/mobile`, the rule given a real width and a fill or a border inside it, checked on a simulator at 3x before an OTA. Not approved yet.
+
 ## 2026-12-21 22:31 UTC — phase1113.3: a city card's schools are its last figure — price · drive · people · schools
 
 **Owner**: 「otA」 on phase1113.2 → nothing to send: `apps/mobile` and `packages/shared` have not changed since phase1110.6's OTA, the newest update of each of the four runtimes is still that one, and each draws up to four figures with main's own card code. Then 「学校放最后」.
