@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 04:46 UTC — phase1091: Saved — Filter beside Compare, one row, one button
+
+**Owner**: 「saved页面 compare和filter能放在一排一致吗」, and to the two ways drawn on `/demos/search-saved-v1` (A both beside the title, B both under it): 「saved听你的」 — A, my advice. He was told on the page that A takes back phase927 (2026-12-11: 「右上角只留一个compare 另外一个filtering感觉可以移到下面」).
+**Actions**: `apps/mobile/app/(tabs)/saved.tsx` — the Filter button moves into the title row's buttons, left of Compare; both are the 34 pt `iconBtn` (Filter was 38), 8 pt apart. The row under the title is gone (38 + 14 pt), the grid keeps its 14 pt under the header. The popover hangs from the title row's foot. Narrowed, the Filter's words ("Communities · Suwanee") shrink before Compare does (`maxWidth` 160, `flexShrink`). Header comment brought up to date.
+**Checks**: mobile typecheck clean, 1419/1419; biome clean on the file (the package's lint reports two format errors in ws5's untracked `apps/mobile/dist/`, an export's leftovers, not the repo's). Not seen on a device; not OTA'd.
+**Next**: his 「ota」.
+
 ## 2026-12-21 04:44 UTC — phase1090: demo v2 — More in four groups, two result views; Where stays cities
 
 **Owner**, on `/demos/search-saved-v1`: 「不要county 很多人不知道county名字 行政划分不利于搜索 / school和commute有啥关系不要硬凑 重新设计大类 看看还有啥遗漏的 home本身相关的可以放在前面 要用买家更习惯的语言 / b感觉不错大图 但是a一屏里的信息量大 要不两个都支持？ / saved听你的」.
