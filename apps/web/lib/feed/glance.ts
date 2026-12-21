@@ -38,7 +38,11 @@
  */
 
 import type { CityFundamentals } from '@percho/shared/city';
-import type { CommunityProfile } from '@percho/shared/community-profile';
+import {
+  type CommunityProfile,
+  PRICE_LABEL,
+  communityPrice,
+} from '@percho/shared/community-profile';
 import type { GlanceCell, PlaceGlance } from '@percho/shared/glance';
 import { usdShort } from '@percho/shared/money';
 import { rankShare } from '@percho/shared/rank-share';
@@ -49,39 +53,42 @@ type Point = { lat?: number | null; lng?: number | null };
 const SCHOOLS_GROUP = 'Schools';
 
 /**
- * What a home HERE costs, one figure (owner, 2026-11-26: 「卡片上三个数字不要
- * 区间 给一个数字平均值就行」): the middle of the community's own FMLS sales —
- * "$623K" over "median sale" — or, where too few sold, of what is for sale
- * today, "median asking price" (`profile.priceRange`, phase776).
+ * Every card's price is ONE figure worked out ONE way, under ONE word: the
+ * middle of the homes sold there, "$623K" over "median home price" (phase1101;
+ * owner, 2026-12-21: 「一会儿median sale 一会儿median home price 太乱了」, then
+ * 「好」). A community's own FMLS sales (`profile.priceRange`, phase776); a
+ * city's, every sale under its name (`city_home_facts`, `cityPriceCell`).
  *
- * Since phase1098 (owner, 2026-12-21: 「改！」, asked whether the card should
- * print the range or the median). Until then the card printed the community's
- * estimate — a county appraisal ("est. home value"), a builder's start ("new
- * homes from"), or an asking median looked up by hand on 2026-12-01 (「标价是
- * 多少就是多少」) — and, for 103 of 244, its CITY's typical value, which he had
- * ruled out on 2026-11-27 (「应该写的是这个小区的price」) when no sold prices
- * could be read. 72 of 230 were more than a quarter off the community's own
- * sales. The range stays where there is room for it: Search's and Saved's
- * tiles, and the page.
+ * One figure, not the range (owner, 2026-11-26: 「卡片上三个数字不要区间 给一个
+ * 数字平均值就行」; asked again 2026-12-21: 「改！」, phase1098). The range is
+ * on Search's and Saved's tiles and on the page.
  *
- * No sales and nothing for sale: the estimate, then the city's or ZIP's
- * value named as that ("$747K" over "Suwanee homes") — 「先给一个估值 不要空着」.
+ * A community with too few sales of its own — nine of the 244 filmed: none,
+ * or only homes for sale — prints its city's, "city median home price"
+ * (「那9个如果没有就用城市的median home price」). Only where FMLS has no city
+ * either (Fripp Island, another state) the community's estimate stands,
+ * then the city's or ZIP's census value named as that — 「先给一个估值 不要空着」.
+ *
+ * Until phase1098 the card printed estimates — a county appraisal, a
+ * builder's start, an asking median looked up by hand on 2026-12-01 — and,
+ * for 103 of 244, the city's typical value; 72 of 230 were more than a
+ * quarter off the community's own sales.
  */
 function homesCell(profile: CommunityProfile | null): GlanceCell | null {
-  const range = profile?.priceRange;
-  if (range) {
-    return {
-      value: usdShort(range.mid),
-      label: range.basis === 'sold' ? 'median sale' : 'median asking price',
-      topic: 'potential',
-    };
-  }
+  const price = profile ? communityPrice(profile) : null;
+  if (price) return { value: usdShort(price.mid), label: price.label, topic: 'potential' };
   if (profile?.estimate) {
     return { value: profile.estimate.display, label: profile.estimate.label, topic: 'potential' };
   }
   const homeValue = profile?.homeValue;
   if (!homeValue) return null;
   return { value: homeValue.display, label: `${homeValue.area} homes`, topic: 'potential' };
+}
+
+/** A city's own middle sale (phase1101); absent, the census figure below. */
+function cityPriceCell(price: { mid: number } | undefined): GlanceCell | null {
+  if (!price) return null;
+  return { value: usdShort(price.mid), label: PRICE_LABEL, topic: 'cost' };
 }
 
 /**
@@ -162,26 +169,23 @@ export function communityGlance(
   },
 ): PlaceGlance | undefined {
   if (!c.city) return undefined;
+  const figures = present([
+    homesCell(c.profile),
+    featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
+    builtCell(c.profile?.homeFacts),
+  ]);
   return {
     place: {
       lead: cityState(c.city, c.state),
       ...(c.county ? { rest: `${c.county} County` } : {}),
     },
-    cells: present([
-      homesCell(c.profile),
-      featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
-      builtCell(c.profile?.homeFacts),
-    ]),
-    // The block that opens on the community's name (phase795) printed the
-    // price as its range until phase1098.2 — what the feed card shows, so the
-    // owner still saw a range after phase1098 changed `cells` alone. One
-    // figure there too; the presence of `named` is what tells the phone the
-    // block names the card, so it is still sent.
-    named: present([
-      homesCell(c.profile),
-      featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
-      builtCell(c.profile?.homeFacts),
-    ]),
+    cells: figures,
+    // The same figures, under the name a phone from phase795 on draws the
+    // feed card's block from — sent twice because a phone before it reads
+    // `cells` alone. Two lists were built until phase1101 (the block's held
+    // the price as a range); one changed without the other (phase1098) and
+    // the owner saw no change: 「为啥两套 能统一吗」.
+    named: figures,
   };
 }
 
@@ -293,6 +297,8 @@ export function cityGlance(c: {
   profile: Pick<CityFundamentals, 'compare' | 'education' | 'gettingAround'> | null;
   /** Every scored school in and around the city (`citySchools`). */
   schools?: ReadonlyArray<{ share: number }> | undefined;
+  /** The city's own middle sale (`city_home_facts`, phase1101). */
+  price?: { mid: number } | undefined;
 }): PlaceGlance | undefined {
   if (!c.name) return undefined;
   return {
@@ -302,7 +308,7 @@ export function cityGlance(c: {
     },
     cells: c.profile
       ? present([
-          medianHomeCell(c.profile.compare),
+          cityPriceCell(c.price) ?? medianHomeCell(c.profile.compare),
           citySchoolsCell(c.schools) ?? graduationCell(c.profile.education),
           driveCell(c.profile.gettingAround),
         ])

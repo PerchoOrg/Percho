@@ -138,6 +138,13 @@ export const communityProfileSchema = z.object({
     })
     .optional(),
   schoolDistrict: z.string().min(1).max(80).optional(),
+  cityPrice: z
+    .object({
+      city: z.string().min(1).max(80),
+      mid: z.number().positive(),
+      sales: z.number().int().min(1),
+    })
+    .optional(),
   homeFacts: z
     .object({
       sales: z.number().int().min(1),

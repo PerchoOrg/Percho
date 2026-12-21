@@ -214,6 +214,13 @@ describe('cityGlance', () => {
     });
   });
 
+  it("prints a city's own median home price over the census figure (phase1101)", () => {
+    const census = cityGlance({ ...place, profile: cityProfile() });
+    const sold = cityGlance({ ...place, profile: cityProfile(), price: { mid: 712_000 } });
+    expect(sold?.cells[0]).toEqual({ value: '$712K', label: 'median home price', topic: 'cost' });
+    expect(sold?.cells.slice(1)).toEqual(census?.cells.slice(1));
+  });
+
   it("names a city's own median plainly", () => {
     const alpharetta = cityProfile({
       compare: {
@@ -295,8 +302,6 @@ describe('cityGlance', () => {
 });
 
 describe('communityGlance — the figures for a block that opens on the name', () => {
-  const named = (profile: CommunityProfile) =>
-    communityGlance({ city: 'Alpharetta', state: 'GA', ...at, profile })?.named;
   const withHigh = (note: string) =>
     ({
       ...windward,
@@ -306,35 +311,48 @@ describe('communityGlance — the figures for a block that opens on the name', (
       },
     }) as unknown as CommunityProfile;
 
-  it("prints one price on the card: the middle of its own sales, else of today's asking (phase1098)", () => {
+  it("prints one price, one way: its own median sale, else its city's (phase1101)", () => {
     const sold = {
       ...withHigh('Alpharetta HS'),
       estimate: { display: '$910K', label: 'est. home value', basis: 'x' },
-    };
+      cityPrice: { city: 'Alpharetta', mid: 820_000, sales: 1900 },
+    } as unknown as CommunityProfile;
     expect(communityGlance({ city: 'Alpharetta', profile: sold })?.cells[0]).toEqual({
       value: '$900K',
-      label: 'median sale',
+      label: 'median home price',
       topic: 'potential',
     });
+    // Only homes for sale, or nothing: the city's middle sale, said as the city's.
     const asking = {
       ...windward,
       priceRange: { lo: 500_000, mid: 640_000, hi: 700_000, basis: 'asking', count: 3 },
+      cityPrice: { city: 'Alpharetta', mid: 820_000, sales: 1900 },
     } as unknown as CommunityProfile;
     expect(communityGlance({ city: 'Alpharetta', profile: asking })?.cells[0]).toEqual({
-      value: '$640K',
-      label: 'median asking price',
+      value: '$820K',
+      label: 'city median home price',
       topic: 'potential',
     });
+    // No FMLS figure at all: the estimate, as before.
+    const none = {
+      ...windward,
+      estimate: { display: '$910K', label: 'est. home value', basis: 'x' },
+    };
+    expect(communityGlance({ city: 'Alpharetta', profile: none })?.cells[0]?.value).toBe('$910K');
   });
 
-  it('prints the same one price in the block that opens on the name — the feed card (phase1098.2)', () => {
-    expect(named(withHigh('Alpharetta HS'))?.[0]).toEqual({
+  it('sends one list of figures under both names (phase1101)', () => {
+    const glance = communityGlance({
+      city: 'Alpharetta',
+      ...at,
+      profile: withHigh('Alpharetta HS'),
+    });
+    expect(glance?.named).toEqual(glance?.cells);
+    expect(glance?.named?.[0]).toEqual({
       value: '$900K',
-      label: 'median sale',
+      label: 'median home price',
       topic: 'potential',
     });
-    // No range held: the single figure, as the other block prints it.
-    expect(named(windward)?.[0]?.value).toBe('$747K');
   });
 
   it('leaves the school and the drive as the other block prints them', () => {

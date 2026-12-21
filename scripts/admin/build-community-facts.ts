@@ -55,6 +55,7 @@ import {
   type FactsRow,
   HOME_FEATURES,
   buildHomeFacts,
+  cityPrices,
 } from '../../apps/web/lib/fmls-stats/facts.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
@@ -240,6 +241,15 @@ async function main() {
   );
 
   const facts = buildHomeFacts({ closed, active, communities, aliases });
+  // Each city's own sale prices (phase1101): every city card's price, and a
+  // community's where it has too few sales of its own.
+  const cityRows = await readAllPages<{ id: string; name: string; state: string }>((from, to) =>
+    sb.from('cities').select('id, name, state').order('id').range(from, to),
+  );
+  const cityFacts = cityPrices(closed, cityRows);
+  console.error(
+    `[community-facts] ${cityFacts.length} of ${cityRows.length} cities with five sales or more under their name`,
+  );
   const withFilm = facts.filter((f) => filmed.has(f.communityId));
   const missing = communities
     .filter((c) => filmed.has(c.id) && !facts.some((f) => f.communityId === c.id))
@@ -311,6 +321,34 @@ async function main() {
     if (error) throw new Error(`delete: ${error.message}`);
   }
   console.error(`[community-facts] wrote ${rows.length} rows, removed ${stale.length}.`);
+
+  // The cities, written whole the same way.
+  const cityWrites = cityFacts.map((c) => ({
+    city_id: c.cityId,
+    sales: c.sales,
+    price: c.price,
+    window_from,
+    window_to,
+    computed_at: now.toISOString(),
+  }));
+  if (cityWrites.length > 0) {
+    const { error } = await sb
+      .from('city_home_facts')
+      .upsert(cityWrites, { onConflict: 'city_id' });
+    if (error) throw new Error(`write cities: ${error.message}`);
+  }
+  const keptCities = new Set(cityWrites.map((r) => r.city_id));
+  const hadCities = await readAllPages<{ city_id: string }>((from, to) =>
+    sb.from('city_home_facts').select('city_id').order('city_id').range(from, to),
+  );
+  const staleCities = hadCities.map((r) => r.city_id).filter((id) => !keptCities.has(id));
+  if (staleCities.length > 0) {
+    const { error } = await sb.from('city_home_facts').delete().in('city_id', staleCities);
+    if (error) throw new Error(`delete cities: ${error.message}`);
+  }
+  console.error(
+    `[community-facts] wrote ${cityWrites.length} cities, removed ${staleCities.length}.`,
+  );
 
   if (!PROFILES) return;
   // Every filmed community, not only those with facts: one that lost its row

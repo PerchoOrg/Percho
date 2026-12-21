@@ -207,6 +207,12 @@ export interface BuildInputs {
   commutes?: ReadonlyMap<string, CommuteFacts>;
   /** Keyed by slug. The communities with five or more FMLS sales in the window. */
   sold?: ReadonlyMap<string, SoldFacts>;
+  /**
+   * Keyed by lower-case city name: each city's middle sale under its own name
+   * (`city_home_facts`, phase1101) — a community's price where it has too few
+   * sales of its own. Georgia's cities: FMLS has no other state's sales.
+   */
+  cityPrices?: ReadonlyMap<string, { mid: number; sales: number }>;
   /** The day the figures were gathered, YYYY-MM-DD. */
   asOf: string;
 }
@@ -649,7 +655,9 @@ function sharedLevelSchools(
         const at = standing(ctx.schools[level].scores, school.pct);
         // Rounded up, as `rankShare` does: never better than the rank.
         const tail = ` ${LEVEL_ABBR[level]} · Top ${Math.max(1, Math.ceil((at.rank / at.of) * 100))}%`;
-        const short = school.name.replace(/(\s+(Elementary|Middle|High))?(\s+School)?$/i, '').trim();
+        const short = school.name
+          .replace(/(\s+(Elementary|Middle|High))?(\s+School)?$/i, '')
+          .trim();
         const room = 28 - tail.length;
         return {
           name: `${short.length > room ? `${short.slice(0, room - 1).trimEnd()}…` : short}${tail}`,
@@ -1229,6 +1237,10 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const sold = homeFacts(c, ctx);
   const prices = priceRange(c, ctx);
   const district = schoolDistrict(page);
+  // Too few sales of its own (none, or only homes for sale): its city's middle
+  // sale stands in on the card (owner, 2026-12-21: 「那9个如果没有就用城市的
+  // median home price」).
+  const cityPrice = prices?.basis === 'sold' ? undefined : ctx.inputs.cityPrices?.get(key(c.city));
 
   const sources: Profile['sources'] = [];
   if (schools.length > 0) sources.push({ name: 'Georgia Milestones' });
@@ -1271,6 +1283,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(sold ? { homeFacts: sold } : {}),
     ...(prices ? { priceRange: prices } : {}),
     ...(district ? { schoolDistrict: district } : {}),
+    ...(cityPrice && c.city ? { cityPrice: { city: c.city, ...cityPrice } } : {}),
     ...(said ? { words: said } : {}),
     ...(cityEvents ? { events: cityEvents.events } : {}),
     ...(safe ? { safety: safe } : {}),

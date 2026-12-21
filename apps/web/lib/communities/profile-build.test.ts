@@ -538,6 +538,47 @@ describe('buildProfile', () => {
     expect(communityProfileSchema.safeParse(counted).success).toBe(true);
   });
 
+  it("carries its city's middle sale where it has too few sales of its own (phase1101)", () => {
+    const withCity = (sold?: 'sold' | 'asking') =>
+      buildProfile(
+        subject,
+        buildContext({
+          ...inputs,
+          cityPrices: new Map([[subject.city?.toLowerCase() ?? '', { mid: 820_000, sales: 1900 }]]),
+          ...(sold
+            ? {
+                sold: new Map([
+                  [
+                    'windward',
+                    {
+                      sales: 40,
+                      from: '2024-12-01',
+                      kindShare: { house: 1, townhome: 0, condo: 0 },
+                      built: null,
+                      sqft: null,
+                      lotAcres: null,
+                      duesMonthly: null,
+                      amenityShare: {},
+                      price: { lo: 1, mid: 2, hi: 3, basis: sold, count: 40 },
+                    },
+                  ],
+                ]),
+              }
+            : {}),
+        }),
+      );
+    // Its own sales: no need of the city's.
+    expect(withCity('sold')?.cityPrice).toBeUndefined();
+    // Only homes for sale, or nothing counted: the city's.
+    expect(withCity('asking')?.cityPrice).toEqual({
+      city: subject.city,
+      mid: 820_000,
+      sales: 1900,
+    });
+    expect(withCity()?.cityPrice).toEqual({ city: subject.city, mid: 820_000, sales: 1900 });
+    expect(communityProfileSchema.safeParse(withCity()).success).toBe(true);
+  });
+
   it('says the bedrooms, and what half the homes sold have', () => {
     const counted = buildProfile(
       subject,

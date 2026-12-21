@@ -71,6 +71,8 @@ export const FACTS_SELECT = [
   'MainLevelBedrooms',
   'Basement',
   'GarageSpaces',
+  'City',
+  'StateOrProvince',
   'ElementarySchool',
   'MiddleOrJuniorSchool',
   'HighSchool',
@@ -99,6 +101,9 @@ export interface FactsRow {
   /** What the basement is, as the feed lists it; "None" and a crawl space are no basement. */
   Basement?: string[] | string | null;
   GarageSpaces?: number | null;
+  /** The address's city — the post office's, as the app's cities are (phase1101). */
+  City?: string | null;
+  StateOrProvince?: string | null;
   /** As the listing's agent typed them. */
   ElementarySchool?: string | null;
   MiddleOrJuniorSchool?: string | null;
@@ -584,6 +589,52 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
       price,
       schools,
     });
+  }
+  return out;
+}
+
+/** What a city's homes sold for (phase1101): the closed sales under its name in the window. */
+export interface CityPrice {
+  cityId: string;
+  sales: number;
+  /** The 10th, middle and 90th sale. */
+  price: Span;
+}
+
+/**
+ * Each city's sale prices, by the city on the sale's address (phase1101).
+ *
+ * Owner, 2026-12-21, of a city card's "median home value" (a census
+ * figure — what owners said their home was worth, 2020–24) beside a
+ * community card's "median sale": 「一会儿median sale 一会儿median home price
+ * 太乱了」, and 「好」 to one figure on every card, worked out one way — the
+ * middle of the homes sold there — and to a community with too few sales of
+ * its own taking its city's.
+ *
+ * The address's city, not the city limits: the app files a community under
+ * its postal city, and a city's card stands for the communities under it.
+ */
+export function cityPrices(
+  closed: readonly FactsRow[],
+  cities: readonly { id: string; name: string; state: string }[],
+): CityPrice[] {
+  const key = (name: string | null | undefined, state: string | null | undefined) =>
+    `${(name ?? '').trim().toLowerCase()}|${(state ?? '').trim().toUpperCase()}`;
+  const byCity = new Map<string, number[]>();
+  for (const row of closed) {
+    const price = row.ClosePrice;
+    if (typeof price !== 'number' || price < MIN_PRICE) continue;
+    const k = key(row.City, row.StateOrProvince);
+    const list = byCity.get(k);
+    if (list) list.push(price);
+    else byCity.set(k, [price]);
+  }
+  const out: CityPrice[] = [];
+  for (const city of cities) {
+    const prices = byCity.get(key(city.name, city.state)) ?? [];
+    if (prices.length < MIN_SALES) continue;
+    const s = span(prices, 0);
+    if (s) out.push({ cityId: city.id, sales: prices.length, price: s });
   }
   return out;
 }

@@ -77,6 +77,8 @@ export interface CityFilm {
     > | null;
     /** Every scored school in and around the city — the card's schools letter. */
     schools: CityDetailDTO['allSchools'];
+    /** The city's own middle sale (`city_home_facts`, phase1101) — the card's price. */
+    price?: CityDetailDTO['price'];
   };
 }
 
@@ -142,13 +144,56 @@ function bodyUid(row: AssemblyRow): string | null {
   return row.body_stream_uid ?? null;
 }
 
+/**
+ * Each city's middle sale (phase1101), by city id. Service role: the table
+ * has no policies. Empty, never thrown, when it cannot be read — the card and
+ * the page then print the census figure as before.
+ */
+async function cityPriceById(
+  supabase: TypedClient,
+  /** One city's alone; every city's without. */
+  cityId?: string,
+): Promise<Map<string, NonNullable<CityDetailDTO['price']>>> {
+  const read = supabase.from('city_home_facts').select('city_id, sales, price');
+  const { data, error } = await (cityId ? read.eq('city_id', cityId) : read);
+  if (error) {
+    console.warn('[city] prices unavailable', error);
+    return new Map();
+  }
+  return new Map(
+    (data ?? []).flatMap((r) => {
+      const mid = (r.price as { mid?: unknown } | null)?.mid;
+      return typeof mid === 'number' ? [[r.city_id, { mid, sales: r.sales }] as const] : [];
+    }),
+  );
+}
+
+/**
+ * The census row of a city's comparison with the state, named as one
+ * (phase1101): beside the card's and the Cost sheet's "median home price" —
+ * what homes sold for — it is what owners said their home was worth.
+ */
+function censusNamed(fundamentals: CityFundamentals): CityFundamentals {
+  return {
+    ...fundamentals,
+    compare: {
+      ...fundamentals.compare,
+      rows: fundamentals.compare.rows.map((r) =>
+        /^median home value/i.test(r.label) && !/census/i.test(r.label)
+          ? { ...r, label: r.label.replace(/^median home value/i, 'Median home value (Census)') }
+          : r,
+      ),
+    },
+  };
+}
+
 /** Geo-unit id → the film of the city that unit is. Never throws: a film is an enhancement. */
 export async function fetchCityFilms(
   /** Route handlers pass an uncached client, so a re-cut film reaches the phone (phase312). */
   supabase: TypedClient = createServiceClient(),
 ): Promise<Map<string, CityFilm>> {
   const films = new Map<string, CityFilm>();
-  const [cities, assemblies] = await Promise.all([
+  const [cities, assemblies, prices] = await Promise.all([
     supabase
       .from('cities')
       .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
@@ -160,6 +205,7 @@ export async function fetchCityFilms(
       .eq('status', 'ready')
       .not('cf_stream_uid', 'is', null)
       .order('created_at', { ascending: false }),
+    cityPriceById(supabase),
   ]);
   if (cities.error || assemblies.error) {
     console.warn('[city] films unavailable', cities.error ?? assemblies.error);
@@ -204,6 +250,7 @@ export async function fetchCityFilms(
         lng: city.lng,
         profile: parseCityProfile(city.profile),
         schools: citySchools(city.slug, city.page_data),
+        ...(prices.has(city.id) ? { price: prices.get(city.id) } : {}),
       },
     });
   }
@@ -267,7 +314,7 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   // Everything but the script. Typed as the shared shape, so a profile field
   // the apps do not know about fails here rather than on a phone.
   const { film: _film, ...fundamentals } = profile;
-  const shared: CityFundamentals = fundamentals;
+  const shared: CityFundamentals = censusNamed(fundamentals);
 
   let video: { videoUrl: string; posterUrl: string } | undefined;
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
@@ -339,8 +386,10 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   const crime = cityCrime(city.slug);
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
+  const price = (await cityPriceById(createUncachedServiceClient(), city.id)).get(city.id);
   return {
     id: city.id,
+    ...(price ? { price } : {}),
     slug: city.slug,
     name: city.name,
     state: city.state,

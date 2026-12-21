@@ -904,6 +904,41 @@ export type Database = {
           },
         ]
       }
+      city_home_facts: {
+        Row: {
+          city_id: string
+          computed_at: string
+          price: Json
+          sales: number
+          window_from: string
+          window_to: string
+        }
+        Insert: {
+          city_id: string
+          computed_at?: string
+          price: Json
+          sales: number
+          window_from: string
+          window_to: string
+        }
+        Update: {
+          city_id?: string
+          computed_at?: string
+          price?: Json
+          sales?: number
+          window_from?: string
+          window_to?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_home_facts_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: true
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       city_tour_assemblies: {
         Row: {
           audio_from: string | null

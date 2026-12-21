@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type FactsRow,
   buildHomeFacts,
+  cityPrices,
   monthlyDues,
   rowsByCommunity,
   schoolKey,
@@ -259,6 +260,32 @@ describe('buildHomeFacts — bedrooms and what a home has', () => {
     })[0];
     expect(f?.beds).toBeNull();
     expect(f?.featureShare).toBeNull();
+  });
+});
+
+describe('cityPrices (phase1101)', () => {
+  const sold = (City: string, ClosePrice: number, StateOrProvince = 'GA') =>
+    sale({ City, ClosePrice, StateOrProvince });
+  const cities = [
+    { id: 'suwanee', name: 'Suwanee', state: 'GA' },
+    { id: 'buford', name: 'Buford', state: 'GA' },
+  ];
+
+  it("ranges each city's sales under its own name, whatever the case", () => {
+    const rows = [
+      ...[400, 500, 600, 700, 800].map((k) => sold('Suwanee', k * 1000)),
+      sold('SUWANEE', 900_000),
+      sold('Suwanee', 5_000), // a lot or a typo
+      ...[1, 2, 3, 4].map(() => sold('Buford', 450_000)),
+    ];
+    expect(cityPrices(rows, cities)).toEqual([
+      { cityId: 'suwanee', sales: 6, price: { lo: 400_000, mid: 650_000, hi: 900_000 } },
+    ]);
+  });
+
+  it("leaves out another state's city of the same name", () => {
+    const rows = [1, 2, 3, 4, 5].map(() => sold('Suwanee', 500_000, 'SC'));
+    expect(cityPrices(rows, cities)).toEqual([]);
   });
 });
 
