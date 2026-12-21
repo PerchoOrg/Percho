@@ -56,12 +56,20 @@ export function RangeSlider({
 					const c = now.current;
 					if (c.width <= 0) return;
 					const at = Math.round(from + (g.dx / c.width) * c.stops);
+					// Kept here as well as sent: a finger let go before the
+					// screen draws again must still report where it stopped.
 					if (which === "low") {
 						const next = Math.max(0, Math.min(c.high - 1, at));
-						if (next !== c.low) c.onChange(next, c.high);
+						if (next !== c.low) {
+							c.low = next;
+							c.onChange(next, c.high);
+						}
 					} else {
 						const next = Math.min(c.stops, Math.max(c.low + 1, at));
-						if (next !== c.high) c.onChange(c.low, next);
+						if (next !== c.high) {
+							c.high = next;
+							c.onChange(c.low, next);
+						}
 					}
 				},
 				onPanResponderRelease: () =>
