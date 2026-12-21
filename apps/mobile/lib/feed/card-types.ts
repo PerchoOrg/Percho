@@ -15,6 +15,7 @@
  * are erased at compile time and cost nothing at runtime.
  */
 import type {
+	CommunityCommute,
 	CommunityHomeFacts,
 	CommunityProfile,
 } from "@percho/shared/community-profile";
@@ -324,6 +325,13 @@ export interface CommunityCardV3 {
 	 * with fewer than five sales in the window, and from an older server.
 	 */
 	homeFacts?: CommunityHomeFacts;
+	/**
+	 * The drive from here to each place of work, off-peak and at rush hour
+	 * (phase1095) — Search's "Close to work" reads it, and a tile says the
+	 * minutes once a place of work is chosen. Absent from an older server and
+	 * for a community not yet measured.
+	 */
+	commute?: CommunityCommute;
 	/**
 	 * What homes here cost (phase776): the 10th to the 90th FMLS sale, or of
 	 * today's list prices where too few sold. The Search tile prints it and

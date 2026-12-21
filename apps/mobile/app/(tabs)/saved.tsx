@@ -16,9 +16,13 @@ import {
  *   · FILTER — Everything / Homes / Communities / Cities. Deliberately an
  *     icon and a popover, not the segment chips deleted in phase187: those
  *     were a permanent bar that ate a row and forced you into one segment,
- *     this costs nothing until opened and defaults to Everything. It sits at
- *     the end of the view switch, not in the top right (phase927, owner:
- *     「右上角只留一个compare 另外一个filtering感觉可以移到下面」).
+ *     this costs nothing until opened and defaults to Everything. It sits
+ *     beside Compare, right of the title, the same button (phase1091; owner,
+ *     2026-12-21: 「saved页面 compare和filter能放在一排一致吗」, and of the two
+ *     ways drawn on `/demos/search-saved-v1`, 「saved听你的」 — both in the
+ *     title's row). From phase927 it had a row of its own under the title
+ *     (「右上角只留一个compare 另外一个filtering感觉可以移到下面」), a taller
+ *     button than Compare; he was told this takes that back.
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
@@ -55,8 +59,8 @@ import {
  * its map-over-a-rail-of-cards is the Search map's own preview now
  * (`components/search/MapRail.tsx`, phase503). List was taken out in
  * phase1083 (owner, 2026-12-20: 「好」 — it said the grid's words again beside
- * a smaller photograph): the shortlist is the grid, and the row under the
- * title holds the Filter alone.
+ * a smaller photograph): the shortlist is the grid. The row under the
+ * title, which held the Filter alone after that, went in phase1091.
  *
  * Rows come from `state/saved-rows.ts` (phase465): what each save resolved to
  * is kept on the device and fetched as soon as the saved list is known, so the
@@ -213,7 +217,7 @@ export default function SavedTab() {
 	 */
 	const [town, setTown] = useState<string | null>(null);
 	const [popOpen, setPopOpen] = useState(false);
-	/** Where the view row ends on screen — the filter's popover opens under it. */
+	/** Where the title's row ends on screen — the filter's popover opens under it. */
 	const [popTop, setPopTop] = useState(0);
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
@@ -582,9 +586,34 @@ export default function SavedTab() {
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
-			<View style={styles.hdr}>
+			<View
+				style={[styles.hdr, styles.hdrOverGrid]}
+				onLayout={(e) =>
+					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
+				}
+			>
 				<Text style={styles.title}>Saved</Text>
 				<View style={styles.hdrBtns}>
+					{/* What the shortlist shows. A word, not a glyph: a word is its
+					    own label. */}
+					<Pressable
+						style={[
+							styles.iconBtn,
+							styles.filterBtn,
+							!!filterWords && styles.iconBtnOn,
+						]}
+						onPress={() => setPopOpen((o) => !o)}
+						accessibilityRole="button"
+						accessibilityLabel="Filter saved items"
+						accessibilityState={{ expanded: popOpen }}
+					>
+						<Text
+							style={[styles.iconTxt, !!filterWords && styles.iconTxtOn]}
+							numberOfLines={1}
+						>
+							{filterWords ?? "Filter"}
+						</Text>
+					</Pressable>
 					{canSelect && (
 						<Pressable
 							style={[styles.iconBtn, selecting && styles.iconBtnOn]}
@@ -597,34 +626,6 @@ export default function SavedTab() {
 						</Pressable>
 					)}
 				</View>
-			</View>
-
-			{/* What the shortlist shows. A word, not a glyph: a word is its own
-			    label. */}
-			<View
-				style={styles.viewRow}
-				onLayout={(e) =>
-					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
-				}
-			>
-				<Pressable
-					style={[
-						styles.iconBtn,
-						styles.filterBtn,
-						!!filterWords && styles.iconBtnOn,
-					]}
-					onPress={() => setPopOpen((o) => !o)}
-					accessibilityRole="button"
-					accessibilityLabel="Filter saved items"
-					accessibilityState={{ expanded: popOpen }}
-				>
-					<Text
-						style={[styles.iconTxt, !!filterWords && styles.iconTxtOn]}
-						numberOfLines={1}
-					>
-						{filterWords ?? "Filter"}
-					</Text>
-				</Pressable>
 			</View>
 
 			<ScrollView
@@ -824,7 +825,15 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	hdrBtns: { flexDirection: "row", gap: 6, paddingBottom: 3 },
+	/** The gap the Filter's own row left over the grid. */
+	hdrOverGrid: { marginBottom: 14 },
+	hdrBtns: {
+		flexDirection: "row",
+		gap: 8,
+		paddingBottom: 3,
+		marginLeft: 12,
+		flexShrink: 1,
+	},
 	iconBtn: {
 		minHeight: 34,
 		justifyContent: "center",
@@ -834,18 +843,12 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
-	filterBtn: { minHeight: 38, maxWidth: 180 },
+	/** Narrowed, it reads "Communities · Suwanee": it gives way, not Compare. */
+	filterBtn: { maxWidth: 160, flexShrink: 1 },
 	iconBtnOn: { backgroundColor: colors.cta, borderColor: colors.cta },
 	iconTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
 	iconTxtOn: { color: colors.surface },
 	list: { flex: 1 },
-	viewRow: {
-		flexDirection: "row",
-		justifyContent: "flex-end",
-		marginHorizontal: 20,
-		marginBottom: 14,
-	},
-
 	loose: { paddingHorizontal: 20, gap: 8, marginTop: 4 },
 	looseRow: {
 		flexDirection: "row",

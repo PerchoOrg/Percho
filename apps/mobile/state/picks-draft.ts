@@ -113,6 +113,17 @@ export const usePicksDraft = create<DraftState>()(
 		{
 			name: "percho-v3:picks-draft:v1",
 			storage: createJSONStorage(() => AsyncStorage),
+			// A draft kept by an older build has none of the conditions added
+			// since (phase1095): they are laid under it as none.
+			merge: (kept, current) => {
+				const raw = (kept ?? {}) as Partial<typeof current>;
+				const draft = raw.draft ?? current.draft;
+				return {
+					...current,
+					...raw,
+					draft: { ...draft, filters: { ...NO_FILTERS, ...draft.filters } },
+				};
+			},
 		},
 	),
 );

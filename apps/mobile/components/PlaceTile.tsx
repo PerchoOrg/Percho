@@ -14,7 +14,15 @@
  * button of its own inside the tile — its tap is not the tile's. A tile whose
  * heart came off stays, faded, the heart an outline that puts the save back;
  * the tab decides when it goes (`lib/saved/lifted.ts`).
+ *
+ * `PhotoTile` (phase1095) writes the words ON the photograph instead: owner,
+ * 2026-12-21, 「搜索展示页面能不能更沉浸一点 文字占的有点多 或者说文字能放到
+ * 卡片里吗」, then of the two drawn on `/demos/search-saved-v1`… `v3`:
+ * 「就全部小图 然后给个大图选项」 — small, two across and upright, unless the
+ * buyer asks for large ones, one across. Search draws it, and Saved's grid
+ * for every place but a home, whose FMLS number keeps the tile above.
  */
+import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import {
 	Image,
@@ -112,6 +120,123 @@ export function PlaceTile({
 						heart.saved
 							? `Remove ${lines.name} from Saved`
 							: `Save ${lines.name} again`
+					}
+				>
+					<SaveGlyph
+						saved={heart.saved}
+						size={HEART_GLYPH}
+						color={redline.onPhoto}
+					/>
+				</Pressable>
+			)}
+		</Pressable>
+	);
+}
+
+/**
+ * A place with its words on its photograph (phase1095): the name, and under
+ * it the price in white bold then one more fact — its city, or the minutes
+ * to work once a place of work is chosen. `small` is upright and half a row
+ * wide; `big` is the row's width, the price at the right.
+ */
+export function PhotoTile({
+	imageUrl,
+	name,
+	price,
+	small,
+	big,
+	size,
+	corner,
+	picked,
+	heart,
+	dim = false,
+	style,
+	onPress,
+	accessibilityLabel,
+}: {
+	imageUrl?: string;
+	name: string;
+	price?: string;
+	/** After the price on a small tile: "Suwanee", or "45 min". */
+	small: string;
+	/** Under the name on a big tile: "Suwanee, GA · 45 min at rush hour". */
+	big: string;
+	size: "small" | "big";
+	corner?: ReactNode;
+	/** Selecting: whether it is picked. Undefined when not selecting. */
+	picked?: boolean;
+	heart?: { saved: boolean; onPress: () => void };
+	dim?: boolean;
+	style?: StyleProp<ViewStyle>;
+	onPress: () => void;
+	accessibilityLabel: string;
+}) {
+	const wide = size === "big";
+	const selecting = picked !== undefined;
+	return (
+		<Pressable
+			style={[style, dim && styles.dim]}
+			disabled={dim}
+			onPress={onPress}
+			accessibilityRole={selecting ? "checkbox" : "button"}
+			accessibilityState={selecting ? { checked: picked } : undefined}
+			accessibilityLabel={accessibilityLabel}
+		>
+			<View
+				style={[
+					styles.photo,
+					wide ? styles.photoBig : styles.photoSmall,
+					heart && !heart.saved && styles.dim,
+				]}
+			>
+				{!!imageUrl && (
+					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+				)}
+				<LinearGradient
+					colors={[colors.cardGradFrom, colors.cardGradTo]}
+					style={[styles.shade, wide && styles.shadeBig]}
+					pointerEvents="none"
+				/>
+				{!!corner && <View style={styles.corner}>{corner}</View>}
+				{wide ? (
+					<View style={styles.wordsBig}>
+						<View style={styles.wordsBigLeft}>
+							<Text style={styles.nameBig} numberOfLines={1}>
+								{name}
+							</Text>
+							<Text style={styles.lineBig} numberOfLines={1}>
+								{big}
+							</Text>
+						</View>
+						{!!price && <Text style={styles.priceBig}>{price}</Text>}
+					</View>
+				) : (
+					<View style={styles.wordsSmall}>
+						<Text style={styles.nameSmall} numberOfLines={1}>
+							{name}
+						</Text>
+						<Text style={styles.lineSmall} numberOfLines={1}>
+							{!!price && <Text style={styles.priceSmall}>{price}</Text>}
+							{price && small ? " · " : null}
+							{small}
+						</Text>
+					</View>
+				)}
+				{selecting && (
+					<View style={[styles.tick, picked && styles.tickOn]}>
+						{picked && <Text style={styles.tickMark}>✓</Text>}
+					</View>
+				)}
+				{picked && <View style={styles.ring} pointerEvents="none" />}
+			</View>
+			{heart && (
+				<Pressable
+					style={({ pressed }) => [styles.heart, pressed && styles.pressed]}
+					hitSlop={HEART_SLOP}
+					onPress={heart.onPress}
+					accessibilityRole="button"
+					accessibilityLabel={
+						heart.saved ? `Remove ${name} from Saved` : `Save ${name} again`
 					}
 				>
 					<SaveGlyph
@@ -233,4 +358,37 @@ const styles = StyleSheet.create({
 		letterSpacing: 0,
 		color: colors.ink,
 	},
+
+	photo: {
+		width: "100%",
+		borderRadius: RADIUS,
+		overflow: "hidden",
+		backgroundColor: colors.surface2,
+	},
+	photoSmall: { aspectRatio: 3 / 4 },
+	photoBig: { aspectRatio: 16 / 10, borderRadius: 16 },
+	shade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "45%" },
+	shadeBig: { height: "50%" },
+	wordsSmall: { position: "absolute", left: 10, right: 10, bottom: 9 },
+	nameSmall: { ...textStyles.headline, fontSize: 16, color: colors.onCard },
+	lineSmall: { ...textStyles.footnote, fontSize: 13, color: colors.onCardDim },
+	priceSmall: { fontWeight: "600", color: colors.onCard },
+	wordsBig: {
+		position: "absolute",
+		left: 14,
+		right: 14,
+		bottom: 12,
+		flexDirection: "row",
+		alignItems: "flex-end",
+		gap: 10,
+	},
+	wordsBigLeft: { flex: 1, minWidth: 0 },
+	nameBig: {
+		...textStyles.headline,
+		fontSize: 19,
+		fontWeight: "700",
+		color: colors.onCard,
+	},
+	lineBig: { ...textStyles.footnote, fontSize: 14, color: colors.onCardDim },
+	priceBig: { ...textStyles.headline, fontSize: 16, color: colors.onCard },
 });
