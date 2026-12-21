@@ -160,6 +160,8 @@ export interface ItemFeatures {
 	newHomes?: boolean;
 	/** Rush-hour minutes by car to each place of work (phase1095). */
 	rush?: Partial<Record<WorkPlace, number>>;
+	/** The school district its schools belong to (phase1096). */
+	district?: string;
 	/** A home's neighbourhood. */
 	communityId?: string;
 	beds?: number;
@@ -292,6 +294,13 @@ export interface PlaceRow {
   signals?: readonly { label: string }[] | undefined;
   homeFacts?: CommunityHomeFacts | undefined;
   commute?: CommunityCommute | undefined;
+  schoolDistrict?: string | undefined;
+  /**
+   * The drive to the nearest highway, "6 min" / "to I-85" (phase1096). Read
+   * before the card's figures: from phase1096 the card's third figure is the
+   * year built, and a server before it sends no such field.
+   */
+  highway?: { display: string; label: string } | undefined;
 }
 
 /**
@@ -314,7 +323,16 @@ function rushOf(commute: CommunityCommute): Partial<Record<WorkPlace, number>> {
 }
 
 export function communityItem(row: PlaceRow): ItemFeatures {
-  const { newBuild, highway, ...figures } = glanceFigures(row.glance?.cells ?? []);
+  const {
+    newBuild,
+    highway: cardHighway,
+    minutes: cardMinutes,
+    ...figures
+  } = glanceFigures(row.glance?.cells ?? []);
+  const highway = row.highway?.label.startsWith('to ')
+    ? row.highway.label.slice(3)
+    : cardHighway;
+  const minutes = (row.highway ? minutesOf(row.highway.display) : null) ?? cardMinutes;
   const homes = row.homeFacts;
   return {
     id: row.id,
@@ -334,6 +352,8 @@ export function communityItem(row: PlaceRow): ItemFeatures {
         }
       : {}),
     ...(row.commute ? { rush: rushOf(row.commute) } : {}),
+    ...(row.schoolDistrict ? { district: row.schoolDistrict } : {}),
+    ...(minutes !== undefined ? { minutes } : {}),
     ...(row.geoUnitId ? { unitId: row.geoUnitId } : {}),
     ...(row.lat !== undefined && row.lng !== undefined ? { point: { lat: row.lat, lng: row.lng } } : {}),
     ...figures,

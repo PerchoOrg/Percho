@@ -565,6 +565,26 @@ function pageSchools(c: BuildCommunity, ctx: BuildContext): PageSchools {
   };
 }
 
+/**
+ * The school district a community's own schools belong to (phase1096) — its
+ * high school's, else its middle school's, else its elementary's; at a level
+ * two schools serve, the district most of them belong to. Owner, 2026-12-21:
+ * 「school area可以根据大学区范围划分进行筛选」 — Search finds communities by it.
+ */
+function schoolDistrict(page: PageSchools): string | undefined {
+  for (const level of ['high', 'middle', 'elementary'] as const) {
+    const schools = page.levels.find((l) => l.level === level)?.schools ?? [];
+    const count = new Map<string, number>();
+    for (const s of schools) {
+      const d = s.district?.trim();
+      if (d) count.set(d, (count.get(d) ?? 0) + 1);
+    }
+    const [top] = [...count].sort((a, b) => b[1] - a[1]);
+    if (top) return top[0];
+  }
+  return undefined;
+}
+
 const COUNT_WORDS = ['two', 'three', 'four', 'five'];
 
 function schoolRows(c: BuildCommunity, ctx: BuildContext, page: PageSchools): RankRow[] {
@@ -1208,6 +1228,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const drives = commute(c, ctx);
   const sold = homeFacts(c, ctx);
   const prices = priceRange(c, ctx);
+  const district = schoolDistrict(page);
 
   const sources: Profile['sources'] = [];
   if (schools.length > 0) sources.push({ name: 'Georgia Milestones' });
@@ -1249,6 +1270,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(drives ? { commute: drives } : {}),
     ...(sold ? { homeFacts: sold } : {}),
     ...(prices ? { priceRange: prices } : {}),
+    ...(district ? { schoolDistrict: district } : {}),
     ...(said ? { words: said } : {}),
     ...(cityEvents ? { events: cityEvents.events } : {}),
     ...(safe ? { safety: safe } : {}),

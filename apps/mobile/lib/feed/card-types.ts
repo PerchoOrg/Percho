@@ -332,6 +332,14 @@ export interface CommunityCardV3 {
 	 * for a community not yet measured.
 	 */
 	commute?: CommunityCommute;
+	/** The school district its own schools belong to (phase1096). Search's School area finds it. */
+	schoolDistrict?: string;
+	/**
+	 * The drive to the nearest highway, "6 min" / "to I-85" (phase1096). The
+	 * score and the parts of the metro read the highway here: the card's third
+	 * figure is the year built once the server sends this.
+	 */
+	highway?: { display: string; label: string };
 	/**
 	 * What homes here cost (phase776): the 10th to the 90th FMLS sale, or of
 	 * today's list prices where too few sold. The Search tile prints it and

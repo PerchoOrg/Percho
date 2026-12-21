@@ -161,6 +161,15 @@ export interface PoolCommunityDTO {
    * stored. Search's "Close to work" finds communities by it.
    */
   commute?: CommunityCommute;
+  /** The school district its own schools belong to (phase1096) — `profile.schoolDistrict`. */
+  schoolDistrict?: string;
+  /**
+   * The drive to the nearest highway on-ramp (phase1096) — `profile.highway`'s
+   * figure and label, "6 min" / "to I-85". The score and the parts of the
+   * metro read the highway from here: the card's third figure, where they
+   * read it until now, is the year built once phones read this.
+   */
+  highway?: { display: string; label: string };
   /**
    * How many homes are for sale here on Percho (phase783) — the listings the
    * community's own deck holds. Absent when there are none: the card's
@@ -428,6 +437,10 @@ export function projectCommunityPool(
       ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
       ...(profile?.priceRange ? { priceRange: profile.priceRange } : {}),
       ...(profile?.commute ? { commute: profile.commute } : {}),
+      ...(profile?.schoolDistrict ? { schoolDistrict: profile.schoolDistrict } : {}),
+      ...(profile?.highway
+        ? { highway: { display: profile.highway.display, label: profile.highway.label } }
+        : {}),
     });
   }
   return out;

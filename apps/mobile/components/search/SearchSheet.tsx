@@ -19,6 +19,7 @@ import {
 	WORK_LABEL,
 	budgetWords,
 	cityInPartKey,
+	districtLabel,
 	findPlaces,
 	leftWith,
 	partKey,
@@ -41,8 +42,11 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  *   · Price — a range dragged (「price不能用拖拽的bar吗更flexible」), no chart.
  *   · Home type — houses, townhomes, condos. "Home" alone did not say what
  *     it chose.
- *   · More — the home first, then the community, then schools
- *     (「home本身相关的可以放在前面」, 「school和commute有啥关系不要硬凑」); a
+ *   · More — Home properties, then Community features, then School area
+ *     (the names his, 2026-12-21: 「Home properties/ Community features /
+ *     School area」; the district his too: 「school area可以根据大学区范围划分
+ *     进行筛选」), the home first (「home本身相关的可以放在前面」) and schools
+ *     a group of their own (「school和commute有啥关系不要硬凑」); a
  *     floor or a ceiling as a buyer says it, never a band cut from our
  *     figures. No drive to a highway: 「对于一个外州的的人 完全是噪音」.
  *
@@ -609,9 +613,20 @@ function Price({
 
 function More(props: Props) {
 	const { places, filters, onChange } = props;
+	// The districts the places are in, most places first.
+	const districts = useMemo(() => {
+		const count = new Map<string, number>();
+		for (const p of places) {
+			const d = p.features.district;
+			if (d) count.set(d, (count.get(d) ?? 0) + 1);
+		}
+		return [...count]
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+			.map(([d]) => d);
+	}, [places]);
 	return (
 		<>
-			<Group title="The home" />
+			<Group title="Home properties" />
 			<Question label="Bedrooms, at least">
 				<Bar options={one(props, "bedsMin", BEDS_MIN_OPTIONS)} />
 			</Question>
@@ -632,7 +647,7 @@ function More(props: Props) {
 				</Cells>
 			</Question>
 
-			<Group title="The community" />
+			<Group title="Community features" />
 			<Question label="Kind of community">
 				<Cells columns={2}>
 					{COMMUNITY_KIND_OPTIONS.map((o) =>
@@ -660,7 +675,26 @@ function More(props: Props) {
 				<Bar options={one(props, "duesMax", DUES_MAX_OPTIONS)} />
 			</Question>
 
-			<Group title="Schools" />
+			<Group title="School area" />
+			{districts.length > 0 && (
+				<Question label="School district">
+					<Cells columns={2}>
+						{districts.map((d) => (
+							<Cell
+								key={d}
+								o={{
+									key: d,
+									label: districtLabel(d),
+									on: filters.districts.includes(d),
+									left: leftWith(places, filters, "all", { districts: [d] }),
+									onPress: () =>
+										onChange({ districts: toggled(filters.districts, d) }),
+								}}
+							/>
+						))}
+					</Cells>
+				</Question>
+			)}
 			<Question label="School rating, at least">
 				<Bar options={one(props, "grade", GRADE_MIN_OPTIONS)} />
 			</Question>

@@ -137,6 +137,7 @@ export const communityProfileSchema = z.object({
       count: z.number().int().min(1),
     })
     .optional(),
+  schoolDistrict: z.string().min(1).max(80).optional(),
   homeFacts: z
     .object({
       sales: z.number().int().min(1),

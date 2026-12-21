@@ -69,6 +69,7 @@ export const finderQuerySchema = z
     builtSince: maybe(whole.min(1800).max(2100)),
     duesMax: maybe(whole.min(0).max(20_000)),
     features: several(z.enum(HOME_FEATURES), HOME_FEATURES.length),
+    districts: several(z.string().trim().min(1).max(80), 20),
     newHomes: z.literal('1').optional(),
   })
   .transform(
