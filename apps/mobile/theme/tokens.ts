@@ -279,6 +279,8 @@ export const feedHeader = {
 	title: "#111111",
 	/** The figures. */
 	figure: "#0E4534",
+	/** The lines between the figures: a step darker than `colors.border`. */
+	figureRule: "#D4D4D4",
 	/** The context row and the figures' labels. */
 	context: "#5E5E5E",
 	/** Map pill label, pin and outline. */

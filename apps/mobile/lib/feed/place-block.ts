@@ -45,7 +45,7 @@
  * yields `mapPoint`; `mapUnitId` is the fallback for one that does not, and
  * the city card's only (and correct) target.
  */
-import { type GlanceCell, dollarsOf } from "@percho/shared/glance";
+import type { GlanceCell } from "@percho/shared/glance";
 import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
@@ -503,63 +503,8 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
 	return `Show ${model.mapName} on the map`;
 }
 
-/**
- * How wide each figure's slot is, in points at 17 / 12.5 pt before the
- * screen's scale — or null, for slots of one width (phase1110; owner off
- * `/demos/card-figures-even-v2`: 「词1 c」, then 「做」). The row lays the
- * slots out with equal gaps, the first against the left edge and the last
- * against the right, so the figures span what the name's line spans. A slot
- * is as wide as the widest thing it holds on any card (measured in SF on the
- * live pool, 2026-12-21, plus 2), so the rules between them sit where they
- * sit from card to card (phase831: 「所有卡片都用这个format」).
- *
- *   · A community's four (phase1103/1106): price ("median price") 78,
- *     year built 57, HOA fee ("$990/mo") 75, schools ("Top-rated") 81. A
- *     slot's width goes with what it holds, not where it stands — the
- *     schools moved to the end (「school放到最后一列」).
- *   · A city's three: price 78, schools or graduation ("graduate in 4
- *     years") 115, the drive ("drive to the airport") 112.
- *   · A home's three on its film: list price ("$1,100,000") 98, "beds ·
- *     baths" 75, sqft 61.
- *   · A home's four as its photos: beds 31, baths 35, sqft 50, built 45.
- *
- * Two figures, or any other row: slots of one width — two halves put the
- * rule in the middle. A longer figure than its slot shrinks, as before.
- */
-export function figureSlotWidths(
-	cells: readonly GlanceCell[],
-): number[] | null {
-	if (cells.length < 3) return null;
-	// A list price prints in full ("$1,100,000"), which `dollarsOf` does not read.
-	if (cells.length === 3 && cells[0]?.label === "list price")
-		return [98, 75, 61];
-	if (dollarsOf(cells[0]?.value ?? "") !== null) {
-		if (cells.length === 4)
-			return cells.map((cell, i) =>
-				i === 0
-					? 78
-					: cell.topic === "schools"
-						? 81
-						: cell.value.startsWith("$")
-							? 75
-							: 57,
-			);
-		return cells.length === 3 ? [78, 115, 112] : null;
-	}
-	const home = cells.map((cell) => HOME_SLOTS[cell.label]);
-	return home.every((w) => w !== undefined) ? (home as number[]) : null;
-}
-
-/** A home's figures as its photos (`homeSpecCells`), by their words. */
-const HOME_SLOTS: Readonly<Record<string, number>> = {
-	beds: 31,
-	baths: 35,
-	sqft: 50,
-	built: 45,
-};
-
-/** Where a figure sits in its slot: the outer two against the edges. */
-export function figureSlotAlign(
+/** Which side a figure and its words share: the outer two, the row's edges. */
+export function figureAlign(
 	index: number,
 	count: number,
 ): "start" | "center" | "end" {
