@@ -164,6 +164,28 @@ export function placeLinkAccessibilityLabel(focus: PlaceFocus): string {
 }
 
 /**
+ * What the button on a place's name band says (phase1111; owner, 2026-12-21,
+ * on `/demos/place-name-band-v3`: 「7homes for sale and browse communities」).
+ * A neighbourhood's says how many homes are for sale there — `homes`, the
+ * server's whole count, not the deck's first page — and the words alone while
+ * that is not known. The page's name is right above it, so not again: his
+ * 2026-12-04 "make it explicit" was for the button under the band, away from
+ * the name; read aloud it still says whose (`placeBandAccessibilityLabel`).
+ */
+export function placeBandLabel(focus: PlaceFocus, homes?: number): string {
+	if (focus.kind === "city") return "Browse communities";
+	if (homes === undefined || homes <= 0) return "Homes for sale";
+	return `${homes} ${homes === 1 ? "home" : "homes"} for sale`;
+}
+
+export function placeBandAccessibilityLabel(
+	focus: PlaceFocus,
+	homes?: number,
+): string {
+	return `${placeBandLabel(focus, homes)} in ${focus.name}`;
+}
+
+/**
  * What a place's own page says at its top (phase404.13). The city and state
  * stay in it — the line above every feed card says them, and the page has no
  * such line (owner, 2026-11-27: 「进了community和home 也保留这个city state 在
