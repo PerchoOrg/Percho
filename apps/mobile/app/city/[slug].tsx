@@ -346,6 +346,7 @@ export default function CityScreen() {
 					frameCredits={frameCredits}
 					showPlace
 					photos={photos}
+					photosFirst
 					onOpenPhoto={setViewing}
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
