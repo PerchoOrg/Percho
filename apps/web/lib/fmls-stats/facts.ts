@@ -43,6 +43,11 @@
  * build: 「需要补数据就补数据」. Bedrooms are a span like the year and the
  * size; the rest are shares of the sales, as the amenities are, and the page
  * builder decides what share makes one the community's.
+ *
+ * Not 55+: the feed has no field for it (`SeniorCommunityYN` is not among its
+ * 295 — `community:facts --fields`), and read off the community features
+ * instead, not one of the 235 filmed communities had it named on half its
+ * listings, or on a third (2026-12-21). It needs another source.
  */
 import { type PerchoCommunity, countyName, normalizeSubdivision } from './build';
 
@@ -119,17 +124,13 @@ export const AMENITIES = {
 export type Amenity = keyof typeof AMENITIES;
 
 /**
- * What a home has, each a share of the sales: a bedroom on the main level, a
- * basement, a garage for three cars — and `senior`, the listings that name
- * the community as one for those 55 and over. The feed has no field for that
- * (`SeniorCommunityYN` is not in it — `community:facts --fields`, 2026-12-21),
- * so it is read off the community features an agent names, where it is named
- * at all.
+ * What a home has, each a share of the sales: a bedroom on the main level
+ * (any bedroom — the feed counts them by level and does not say which is the
+ * owner's), a basement, a garage for three cars.
  */
-export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3', 'senior'] as const;
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
 export type HomeFeature = (typeof HOME_FEATURES)[number];
 
-const SENIOR = /retire|senior|active adult|age.?restrict|\b55\b/i;
 /** A basement the feed names: anything but "None", a slab or a crawl space. */
 const NO_BASEMENT = /^(none|slab|slab\/none|crawl ?space)$/i;
 function basement(row: FactsRow): boolean {
@@ -142,7 +143,6 @@ const FEATURE: Record<HomeFeature, (row: FactsRow) => boolean> = {
   mainBedroom: (r) => typeof r.MainLevelBedrooms === 'number' && r.MainLevelBedrooms >= 1,
   basement,
   garage3: (r) => typeof r.GarageSpaces === 'number' && r.GarageSpaces >= 3,
-  senior: (r) => features(r).some((f) => SENIOR.test(f)),
 };
 
 /** The tenth, middle and ninetieth sale: what most homes here are, not all. */

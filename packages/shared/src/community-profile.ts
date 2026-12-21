@@ -73,10 +73,9 @@ export const HOME_AMENITIES = [
 export type HomeAmenity = (typeof HOME_AMENITIES)[number];
 /**
  * What most homes in a community have (phase1093): a bedroom on the main
- * level, a basement, a garage for three cars — and `senior`, a community its
- * listings name as one for those 55 and over.
+ * level, a basement, a garage for three cars.
  */
-export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3', 'senior'] as const;
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
 export type HomeFeature = (typeof HOME_FEATURES)[number];
 /** The tenth, middle and ninetieth of something: what most homes are, not all. */
 export interface HomeSpan {

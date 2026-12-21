@@ -1106,10 +1106,10 @@ const KIND_SHARE = 0.4;
 const AMENITY_SHARE = 0.5;
 /**
  * A home has something "here" when half the homes sold have it (phase1093) —
- * a basement, a bedroom on the main level, a third garage space; and a
- * community is 55+ when half its listings say so. The same rule of thumb as
- * an amenity's, for the same reason: a filter that finds a community by it
- * promises most of its homes, not one.
+ * a basement, a bedroom on the main level, a third garage space. The same
+ * rule of thumb as an amenity's, for the same reason: a filter that finds a
+ * community by it promises most of its homes, not one. Of the 235 filmed
+ * communities counted on 2026-12-21 that is 150, 111 and 28.
  */
 const FEATURE_SHARE = 0.5;
 

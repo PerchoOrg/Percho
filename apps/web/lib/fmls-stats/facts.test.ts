@@ -230,19 +230,15 @@ describe('buildHomeFacts — bedrooms and what a home has', () => {
     expect(f?.featureShare?.basement).toBe(0.25);
   });
 
-  it('gives the share with a bedroom on the main level, a third garage space, and 55+', () => {
+  it('gives the share with a bedroom on the main level and with a third garage space', () => {
     const f = facts([
-      sale({ MainLevelBedrooms: 1, GarageSpaces: 3, CommunityFeatures: ['Retirement Community'] }),
-      sale({
-        MainLevelBedrooms: 2,
-        GarageSpaces: 2,
-        CommunityFeatures: ['Pool', 'Active Adult 55+'],
-      }),
+      sale({ MainLevelBedrooms: 1, GarageSpaces: 3 }),
+      sale({ MainLevelBedrooms: 2, GarageSpaces: 2 }),
       sale({ MainLevelBedrooms: 0, GarageSpaces: 4 }),
-      sale({ MainLevelBedrooms: null, GarageSpaces: null, CommunityFeatures: null }),
+      sale({ MainLevelBedrooms: null, GarageSpaces: null }),
       sale({}),
     ]);
-    expect(f?.featureShare).toEqual({ mainBedroom: 0.4, basement: 0, garage3: 0.4, senior: 0.4 });
+    expect(f?.featureShare).toEqual({ mainBedroom: 0.4, basement: 0, garage3: 0.4 });
   });
 
   it('reads a fitness centre, trails and a dog park off what the listings name', () => {

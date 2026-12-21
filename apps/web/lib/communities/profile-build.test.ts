@@ -516,7 +516,7 @@ describe('buildProfile', () => {
               duesMonthly: null,
               amenityShare: { fitness: 0.7, trails: 0.5, dogpark: 0.2 },
               beds: { lo: 4, mid: 5, hi: 6 },
-              featureShare: { mainBedroom: 0.5, basement: 0.9, garage3: 0.49, senior: 0 },
+              featureShare: { mainBedroom: 0.5, basement: 0.9, garage3: 0.49 },
               price: null,
             },
           ],
