@@ -405,7 +405,7 @@ describe("the page's tiles", () => {
 				key: "homeValue",
 				label: "Potential",
 				figure: "$1.5M",
-				line: "median asking price",
+				line: "median price",
 			},
 			{
 				key: "cost",
@@ -497,7 +497,7 @@ describe("the page's tiles", () => {
 			...edinburgh,
 			cityPrice: { city: "Suwanee", mid: 640_000, sales: 900 },
 		};
-		expect(say(city)).toEqual(["$640K", "city median price"]);
+		expect(say(city)).toEqual(["$640K", "median price"]);
 	});
 
 	it("calls a month tax and utilities only when it is nothing else", () => {

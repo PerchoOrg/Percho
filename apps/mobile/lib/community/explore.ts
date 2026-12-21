@@ -9,6 +9,7 @@
 import {
 	type CommunityProfile,
 	type CommunityRank,
+	PRICE_LABEL,
 	communityPrice,
 } from "@percho/shared/community-profile";
 import { usdShort } from "@percho/shared/money";
@@ -459,6 +460,8 @@ export function exploreTiles(
 		// The figure its feed card prints: the middle of its own sales, else
 		// its city's (phase1101, `communityPrice` — the card's own reading);
 		// where FMLS has neither, its estimate, else its city's or ZIP's value.
+		// An estimate is a "median price" too, as on the card (phase1110.5:
+		// 「全部都用median price」); its basis is in the sheet.
 		[
 			"homeValue",
 			"Potential",
@@ -466,7 +469,7 @@ export function exploreTiles(
 				? { figure: usdShort(price.mid), line: price.label }
 				: homeValue && {
 						figure: estimate?.display ?? homeValue.display,
-						line: estimate?.label ?? homeValue.change,
+						line: estimate ? PRICE_LABEL : homeValue.change,
 					},
 		],
 		[

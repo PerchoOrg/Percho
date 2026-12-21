@@ -158,7 +158,7 @@ export interface CommunityProfile {
   schoolDistrict?: string;
   /**
    * Its city's middle sale (phase1101), where the community has too few sales
-   * of its own: what its card prints as "city median price".
+   * of its own: what its card prints as its "median price".
    */
   cityPrice?: { city: string; mid: number; sales: number };
   /**
@@ -292,7 +292,9 @@ export const PRICE_LABEL = 'median price';
 
 /**
  * A community's price as its card and its page print it (phase1101): the
- * middle of its own FMLS sales, else its city's, "city median price".
+ * middle of its own FMLS sales, else its city's — both "median price" since
+ * phase1110.5 (owner, 2026-12-21: 「全部都用median price」; the city's was
+ * "city median price").
  * Null where FMLS has neither — the caller falls back to the estimate.
  * One function, so the card (server) and the page (phone) cannot disagree.
  */
@@ -300,7 +302,7 @@ export function communityPrice(
   profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice'>,
 ): { mid: number; label: string } | null {
   if (profile.priceRange?.basis === 'sold') return { mid: profile.priceRange.mid, label: PRICE_LABEL };
-  if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: `city ${PRICE_LABEL}` };
+  if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: PRICE_LABEL };
   return null;
 }
 
