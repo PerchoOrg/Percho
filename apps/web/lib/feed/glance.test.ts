@@ -243,10 +243,10 @@ describe('cityGlance', () => {
     });
   });
 
-  it("prints a city's own median home price over the census figure (phase1101)", () => {
+  it("prints a city's own median price over the census figure (phase1101)", () => {
     const census = cityGlance({ ...place, profile: cityProfile() });
     const sold = cityGlance({ ...place, profile: cityProfile(), price: { mid: 712_000 } });
-    expect(sold?.cells[0]).toEqual({ value: '$712K', label: 'median home price', topic: 'cost' });
+    expect(sold?.cells[0]).toEqual({ value: '$712K', label: 'median price', topic: 'cost' });
     expect(sold?.cells.slice(1)).toEqual(census?.cells.slice(1));
   });
 
@@ -348,7 +348,7 @@ describe('communityGlance — the figures for a block that opens on the name', (
     } as unknown as CommunityProfile;
     expect(communityGlance({ city: 'Alpharetta', profile: sold })?.cells[0]).toEqual({
       value: '$900K',
-      label: 'median home price',
+      label: 'median price',
       topic: 'potential',
     });
     // Only homes for sale, or nothing: the city's middle sale, said as the city's.
@@ -359,7 +359,7 @@ describe('communityGlance — the figures for a block that opens on the name', (
     } as unknown as CommunityProfile;
     expect(communityGlance({ city: 'Alpharetta', profile: asking })?.cells[0]).toEqual({
       value: '$820K',
-      label: 'city median home price',
+      label: 'city median price',
       topic: 'potential',
     });
     // No FMLS figure at all: the estimate, as before.
@@ -379,7 +379,7 @@ describe('communityGlance — the figures for a block that opens on the name', (
     expect(glance?.named).toEqual(glance?.cells);
     expect(glance?.named?.[0]).toEqual({
       value: '$900K',
-      label: 'median home price',
+      label: 'median price',
       topic: 'potential',
     });
   });

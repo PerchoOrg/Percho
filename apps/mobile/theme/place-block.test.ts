@@ -372,9 +372,26 @@ describe("one figures row on every card (phase831)", () => {
 	/** Owner: 「做a 所有卡片都用这个format」 — one row, drawn one way. */
 	it("draws a community's, a city's and a home's figures with one row", () => {
 		expect(CODE.match(/<FiguresRow\b/g) ?? []).toHaveLength(2);
-		expect(CODE).toContain("figureColumnWeights(cells)");
+		expect(CODE).toContain("figureSlotWidths(cells)");
 		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
 		expect(sheetCode).toMatch(/figure: \{[^}]*textAlign: "center"/);
 		expect(sheetCode).toMatch(/label: \{[^}]*textAlign: "center"/);
+	});
+
+	/**
+	 * Owner, 2026-12-21: 「community tag和名字的左右两端能和下面这一行的最左右保持
+	 * 一致吗」, then 「词1 c」 — the figures spread to both edges, the name at
+	 * the right end of its line.
+	 */
+	it("spreads the figures edge to edge and ends the name on the right (phase1110)", () => {
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(
+			/figuresRow: \{[^}]*justifyContent: "space-between"/,
+		);
+		expect(sheetCode).toMatch(/cellStart: \{ alignItems: "flex-start" \}/);
+		expect(sheetCode).toMatch(/cellEnd: \{ alignItems: "flex-end" \}/);
+		expect(sheetCode).toMatch(
+			/name: \{[^}]*marginLeft: "auto",\s*textAlign: "right"/,
+		);
 	});
 });

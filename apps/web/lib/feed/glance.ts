@@ -54,9 +54,9 @@ const SCHOOLS_GROUP = 'Schools';
 
 /**
  * Every card's price is ONE figure worked out ONE way, under ONE word: the
- * middle of the homes sold there, "$623K" over "median home price" (phase1101;
+ * middle of the homes sold there, "$623K" over "median price" (phase1101;
  * owner, 2026-12-21: 「一会儿median sale 一会儿median home price 太乱了」, then
- * 「好」). A community's own FMLS sales (`profile.priceRange`, phase776); a
+ * 「好」; "median home price" until phase1110: 「median home price太长了」). A community's own FMLS sales (`profile.priceRange`, phase776); a
  * city's, every sale under its name (`city_home_facts`, `cityPriceCell`).
  *
  * One figure, not the range (owner, 2026-11-26: 「卡片上三个数字不要区间 给一个
@@ -64,7 +64,7 @@ const SCHOOLS_GROUP = 'Schools';
  * on Search's and Saved's tiles and on the page.
  *
  * A community with too few sales of its own — nine of the 244 filmed: none,
- * or only homes for sale — prints its city's, "city median home price"
+ * or only homes for sale — prints its city's, "city median price"
  * (「那9个如果没有就用城市的median home price」). Only where FMLS has no city
  * either (Fripp Island, another state) the community's estimate stands,
  * then the city's or ZIP's census value named as that — 「先给一个估值 不要空着」.
