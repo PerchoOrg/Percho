@@ -47,6 +47,7 @@ import type { GlanceCell, PlaceGlance } from '@percho/shared/glance';
 import { usdShort } from '@percho/shared/money';
 import { rankShare } from '@percho/shared/rank-share';
 import { schoolWord, typicalShare } from '@percho/shared/school-grade';
+import { peopleShort } from '../cities/population';
 
 type Point = { lat?: number | null; lng?: number | null };
 
@@ -241,6 +242,10 @@ function measureLabel(measure: string): string {
  * state rows it is drawn against are left out. The figure is the highest
  * school's, as the page prints it — and where the city has several, a
  * graduation rate is labelled as the top one rather than as the city's.
+ *
+ * "grad rate" / "top grad rate" since phase1113: "graduate in 4 years" and
+ * "top graduation rate" did not fit a quarter of the row once the city card
+ * had four figures.
  */
 function graduationCell(education: CityFundamentals['education']): GlanceCell | null {
   const own = education.rows.filter((r) => !r.baseline);
@@ -250,10 +255,11 @@ function graduationCell(education: CityFundamentals['education']): GlanceCell | 
     undefined,
   );
   if (!best || !label) return null;
-  const topOfSeveral = own.length > 1 && /^graduate\b/.test(label);
+  const graduation = /^graduate\b/.test(label);
+  const topOfSeveral = own.length > 1 && graduation;
   return {
     value: best.display,
-    label: topOfSeveral ? 'top graduation rate' : label,
+    label: topOfSeveral ? 'top grad rate' : graduation ? 'grad rate' : label,
     topic: 'schools',
   };
 }
@@ -288,7 +294,9 @@ function citySchoolsCell(schools: ReadonlyArray<{ share: number }> | undefined):
  * The label names Atlanta: "drive to downtown" on Smyrna's card read as
  * Smyrna's own downtown (owner 2026-12-14: 「不清楚是哪个dt」). "to Atlanta"
  * since phase1104: "to downtown Atlanta" did not fit its column and was cut
- * short on every city card (owner 2026-12-21: 「to Atlanta就好了」).
+ * short on every city card (owner 2026-12-21: 「to Atlanta就好了」). Atlanta's
+ * own "to airport" since phase1113, in a row of four ("drive to the airport"
+ * did not fit).
  */
 function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell | null {
   // Atlanta is downtown and is not measured to it (`anchorsAway`): its card
@@ -300,9 +308,20 @@ function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell
   const { min, max } = row.minutes;
   return {
     value: `${Math.round((min + max) / 2)} min`,
-    label: downtown ? 'to Atlanta' : 'drive to the airport',
+    label: downtown ? 'to Atlanta' : 'to airport',
     topic: 'convenience',
   };
+}
+
+/**
+ * How many people live there (phase1113; owner off `/demos/card-city-size-v1`:
+ * 「人口 或者类似的城市规模」, then 「按你推荐的」): "86K" over "people" — the larger
+ * of its ZIP codes' count and its own (`lib/cities/population.ts`). It opens
+ * the page's Potential sheet, where the city's people are.
+ */
+function peopleCell(people: number | undefined): GlanceCell | null {
+  if (!people || people <= 0) return null;
+  return { value: peopleShort(people), label: 'people', topic: 'potential' };
 }
 
 /**
@@ -321,6 +340,8 @@ export function cityGlance(c: {
   schools?: ReadonlyArray<{ share: number }> | undefined;
   /** The city's own middle sale (`city_home_facts`, phase1101). */
   price?: { mid: number } | undefined;
+  /** How many people live there (`cityPeople`, phase1113). */
+  people?: number | undefined;
 }): PlaceGlance | undefined {
   if (!c.name) return undefined;
   return {
@@ -333,6 +354,7 @@ export function cityGlance(c: {
           cityPriceCell(c.price) ?? medianHomeCell(c.profile.compare),
           citySchoolsCell(c.schools) ?? graduationCell(c.profile.education),
           driveCell(c.profile.gettingAround),
+          peopleCell(c.people),
         ])
       : [],
   };

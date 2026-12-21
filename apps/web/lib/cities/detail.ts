@@ -51,6 +51,7 @@ import {
   citySchools,
   schoolSite,
 } from './links';
+import { cityPeople, withPeopleStat } from './population';
 
 export interface CityFilm {
   slug: string;
@@ -79,6 +80,8 @@ export interface CityFilm {
     schools: CityDetailDTO['allSchools'];
     /** The city's own middle sale (`city_home_facts`, phase1101) — the card's price. */
     price?: CityDetailDTO['price'];
+    /** How many people live there (`cityPeople`, phase1113) — the card's fourth figure. */
+    people?: number | undefined;
   };
 }
 
@@ -251,6 +254,7 @@ export async function fetchCityFilms(
         profile: parseCityProfile(city.profile),
         schools: citySchools(city.slug, city.page_data),
         ...(prices.has(city.id) ? { price: prices.get(city.id) } : {}),
+        people: cityPeople(city.slug)?.people,
       },
     });
   }
@@ -314,7 +318,12 @@ export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | nul
   // Everything but the script. Typed as the shared shape, so a profile field
   // the apps do not know about fails here rather than on a phone.
   const { film: _film, ...fundamentals } = profile;
-  const shared: CityFundamentals = censusNamed(fundamentals);
+  const named = censusNamed(fundamentals);
+  // The card's people figure, on the page too (phase1113).
+  const shared: CityFundamentals = {
+    ...named,
+    stats: withPeopleStat(named.stats, cityPeople(city.slug)),
+  };
 
   let video: { videoUrl: string; posterUrl: string } | undefined;
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
