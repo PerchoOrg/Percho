@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 16:28 UTC — phase1110.2: demo v2 — word 1 and C, the whole screen
+
+**Owner**, off `/demos/card-figures-even-v1`: 「词1 c 给我一页完整的demo看看」.
+**Corrected from v1**: v1's four sample cards all had "Top-rated" (the widest schools word), so C looked flush; a "Good" / "Great" card centred in that slot sits 3–17 pt in from the right edge. v2: the first slot's figure and words align left, the last slot's right, the middle ones stay centred — flush on every card. Slots keep fixed widths (the widest each holds in today's pool: community "median price" / "year built" / "$135/mo" / "Top-rated"; city "median price" / "graduate in 4 years" / "drive to the airport"; home "beds" / "baths" / "6,538" / "2005"), equal gaps, a rule in each gap's middle; a two-figure row's two slots are as wide as the wider, so its rule is central.
+**Demo**: https://www.percho.co/demos/card-figures-even-v2 — three 390×844 phones on one swipe clock (stop on any card, mid-swipe): now; new on six feed cards (Waterhaven, Rowan Walk "Good", Grand Cascades, The Country Club Of The South, Old Town Suwanee "city median price" with two figures, Suwanee's city card); new in Suwanee's own deck (back disc, no Map). Then every kind of figures row, now beside new (the four schools words, two-figure rows, Atlanta's long city labels, a home's beds / baths / sqft / built — 802 Lakeglen Drive), and a table of where the word changes (feed community and city cards, "city median price" on 7, the community page, the city page's Cost sheet "Median price", `/c/` pages; "median asking price" on Fripp Island and Millwater stays).
+**Named on the page**: names right-aligned (left since card-header-v5, 2026-12-08); the outer figures no longer centred over their words (phase831's format); home photo cards follow.
+**Checks**: headless Chrome at 1400 wide, rest on cards 2 and 5 and mid-swipe; fit on unrounded widths. No code touched, `pnpm check` not run.
+**Next**: his 「做」 — the word first (server, `PRICE_LABEL`), then the layout and the pages' word by one OTA to 37 / 36 / 34 / 33.
+
 ## 2026-12-21 16:27 UTC — phase1111: the name band — the name alone, "7 homes for sale" beside the city, Map on the film
 
 **Owner**, on `/demos/place-name-band-v3`: 「7homes for sale and browse communities」 / 「map不用变化」 — after taking C on v2 (the deck's button into the band where Map was, Map onto the film).
