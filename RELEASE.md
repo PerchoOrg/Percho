@@ -20,6 +20,8 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, Search: More's three groups read Home properties, Community features and School area; School area now finds neighborhoods by school district (Forsyth County Schools, Atlanta Public Schools…) as well as by rating
+- App, Saved: a saved home is the same photo card as everything else, with its FMLS number on the photo
 - App, Search: Where offers a city by name, a part of Atlanta, or "Close to work" — the drive to Downtown, Buckhead, Perimeter or the airport at rush hour; once you pick a place of work, every result says its minutes
 - App, Search: Price is a slider with two handles instead of five fixed ranges; "Home" is now "Home type"
 - App, Search: More is grouped as The home, The community and Schools, each asked as a buyer would ("at least 4 bedrooms", "HOA at most $200"); the drive to a highway is no longer a filter

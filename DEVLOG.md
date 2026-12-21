@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:09 UTC — phase1096: School area by school district; More's groups renamed; Saved's homes on the photo tile; the card's third figure to be the year built (held for the OTA)
+
+**Owner**, after phase1095's OTA: 「Home properties/ Community features / School area / 感觉school area可以根据大学区范围划分进行筛选 / 建造年份吧 / homes也得是同样的卡片格式 saved里看到一个home和其他卡片不一样」.
+**Built (phase1096.1)**
+- `profile-build.ts` `schoolDistrict`: the district of the community's own page schools (listings-named, else nearest) — its high school's, else middle, else elementary; at a level two schools serve, the district most of them are in. From `k12_schools.district`. Dry run over the 244 filmed: Fulton County 56, Gwinnett County 51, Forsyth County 45, Cherokee County 27, Atlanta Public Schools 23, Cobb County 22, DeKalb County 8, Paulding County 5, Hall County 3, Marietta City 1, Jackson County 1, Clayton County 1, none 1 (Fripp Island). Shared type + zod; the profile script tallies districts in its dry run.
+- Pool rows carry `schoolDistrict` and **`highway`** ({display, label} from `profile.highway`); `communityItem` reads the corridor and minutes from `row.highway` first, the card's cells only when it is absent (an older server). The phone parses both.
+- Finder: `districts` (any of; query `districts=`; zod), `districtLabel` ("Forsyth County" → "Forsyth County Schools"; a name already ending "Schools" as it is). More: groups **Home properties / Community features / School area**; School area = "School district" (two across, most places first) then "School rating, at least".
+- Saved: every save is a `PhotoTile`; a home's small line is its beds and baths and its FMLS number is a last line on the photo (`foot`). The older under-the-photo `PlaceTile` had no caller left and is deleted with its styles.
+**Held (phase1096.2, branch `phase1096/card-year-built`, not merged)**: `glance.ts` — a community's third figure is the middle sale's year over "year built", no topic, none under five sales; `highwayCell`, `distanceCell`, `fromDowntown` deleted. **Why held**: the figure is built on the server and reaches every phone at deploy, and until today the phone read a community's highway corridor from that "to I-85" label (parts of the metro on the phone, the score's minutes). Today's phase1095 bundle would then split North / Northeast by bearing while the server's finder answers by corridor. So: phase1096.1 (the phone reads `highway` on its own) goes out by OTA first, phase1096.2 merges right after.
+**Note**: most districts here are county-named ("Fulton County Schools") — the owner's 「不要county」 was about choosing a place by county; a school district is what he asked for here.
+**Checks**: typecheck clean; tests mobile 1424/1424, web 2522/2522 (held branch: web 2521/2521, the `fromDowntown` test gone with it); unreachable ok.
+
 ## 2026-12-21 06:29 UTC — phase1095.8: data live, server deployed, OTA — the new Search, Saved's buttons, the new facts; narrow, 36 + 34 + 33
 
 **Owner**: 「做完所有的再ota」 (with the asks phase1095 built).
