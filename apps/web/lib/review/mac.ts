@@ -51,3 +51,19 @@ export async function askedBoard(
   if (!SLUG.test(slug)) return { refused: 'refused: the place has no usable slug' };
   return { board: { id: board.id, kind, run_id: board.run_id }, slug, placeId };
 }
+
+/**
+ * The line of a tour step that failed, from what the tour printed. The result
+ * follows the step's name (`plan … FAILED — …`) or, for a step that waits on
+ * the worker, its last progress note on the same line (`assemble … `, then
+ * `\r  cutting the film…` notes, then `FAILED — …`). phase1112: the
+ * Mac read only the first, took Hoschton's failed render for done, and put an
+ * older cut on show. Returned without the notes, as the board shows it.
+ */
+export function failedStep(lines: readonly string[]): string | undefined {
+  for (const line of lines) {
+    const m = /^(\w+ … )(?:[\s\S]*…\s+)?(FAILED\b[\s\S]*)$/.exec(line);
+    if (m) return `${m[1]}${m[2]}`;
+  }
+  return undefined;
+}

@@ -435,7 +435,7 @@ async function runBoardCommand(
   const { newestOffAirCut, openBoard, ownShotsOf } = await import(
     '../../apps/web/lib/review/boards.js'
   );
-  const { askedBoard } = await import('../../apps/web/lib/review/mac.js');
+  const { askedBoard, failedStep } = await import('../../apps/web/lib/review/mac.js');
   const finish = (ok: boolean, message: string) =>
     db
       .from('host_commands')
@@ -508,8 +508,9 @@ async function runBoardCommand(
       .map((l) => l.trim())
       .filter(Boolean);
     // A step that fails stops the tour with exit 1; a render the worker could
-    // not finish is printed `assemble … FAILED` and exits 0.
-    const failed = lines.find((l) => / … FAILED/.test(l));
+    // not finish is printed `assemble … FAILED`, behind its progress notes,
+    // and exits 0 (phase1112).
+    const failed = failedStep(lines);
     if (run.status === 0 && !failed) return null;
     // The step that stopped and what it printed after, on one line
     // (phase1022.11): Loganville's board read only `"error": {` — the first
@@ -527,6 +528,7 @@ async function runBoardCommand(
     );
   };
   say(`board ${cmd.target} for ${slug} (board ${board.id})`);
+  const started = new Date().toISOString();
   const why = failure(args, cmd.target === 'render' ? 120 : 45);
   if (cmd.target === 'resource' && (!why || why.includes('no_community_footage'))) {
     // The newest run is the one just researched; more shots inside the
@@ -573,8 +575,9 @@ async function runBoardCommand(
     return;
   }
   if (cmd.target === 'render') {
-    // This board's run's cut and no other (phase1069.17).
-    const cut = await newestOffAirCut(db, board.kind, placeId, board.run_id);
+    // This board's run's cut and no other (phase1069.17), made by this render
+    // (phase1112: a run can hold older cuts, long gone from Stream).
+    const cut = await newestOffAirCut(db, board.kind, placeId, board.run_id, started);
     if (!cut) {
       await stopped('the render finished but no off-air cut is ready');
       return;
