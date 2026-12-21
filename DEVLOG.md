@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 10:15 UTC — phase1103.5: the phone dropped the HOA fee — it kept three figures at most; now four (OTA)
+
+**Owner**: 「还是没看到hoa 在卡片上方」.
+**Cause**: `pool-dto.ts` `glanceCells` stops at `GLANCE_MAX_CELLS` (`packages/shared/src/glance.ts`), which was 3 — the phone threw the server's fourth figure away. phase1103.4 checked the server's response, not what the phone parses: the lesson of phase1098.2 again (trace from the screen back to the data). The 17 pt and four-column layout from phase1103.1 were on the phone but never got four cells to draw.
+**Fixed**: `GLANCE_MAX_CELLS` 3 → 4; tests: a community's four figures kept in `named` and `cells`, the cap now four of five. Phone only — the server already sends four; needs the OTA.
+**Checks**: mobile tsc clean, 1430/1430; web tsc clean, `lib/feed` 266/266; biome clean.
+
 ## 2026-12-21 10:00 UTC — phase1104: the city card's drive says "to Atlanta"
 
 **Owner**, told the city card's "to downtown Atlanta" is cut in its column (found in phase1102): 「to Atlanta就好了」.
