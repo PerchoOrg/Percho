@@ -24,7 +24,11 @@ import type { TourSegment } from '@/lib/feed/tour-segments';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
-import type { CommunityHomeFacts, CommunityProfile } from '@percho/shared/community-profile';
+import type {
+  CommunityCommute,
+  CommunityHomeFacts,
+  CommunityProfile,
+} from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
 import type { CardIconName } from '@percho/shared/icons';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
@@ -152,6 +156,11 @@ export interface PoolCommunityDTO {
   homeFacts?: CommunityHomeFacts;
   /** What homes here cost (phase776) — `profile.priceRange` as stored. */
   priceRange?: CommunityProfile['priceRange'];
+  /**
+   * The drive to each place of work (phase1095) — `profile.commute` as
+   * stored. Search's "Close to work" finds communities by it.
+   */
+  commute?: CommunityCommute;
   /**
    * How many homes are for sale here on Percho (phase783) — the listings the
    * community's own deck holds. Absent when there are none: the card's
@@ -418,6 +427,7 @@ export function projectCommunityPool(
       ...(glance ? { glance } : {}),
       ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
       ...(profile?.priceRange ? { priceRange: profile.priceRange } : {}),
+      ...(profile?.commute ? { commute: profile.commute } : {}),
     });
   }
   return out;

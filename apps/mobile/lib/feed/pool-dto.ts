@@ -12,10 +12,14 @@
  * Pure: no react/react-native/expo/zustand, so it is testable on its own.
  */
 import {
+	type CommunityCommute,
 	type CommunityHomeFacts,
 	HOME_AMENITIES,
+	HOME_FEATURES,
 	HOME_KINDS,
 	type HomeSpan,
+	WORK_PLACES,
+	type WorkPlace,
 } from "@percho/shared/community-profile";
 import { DIMS } from "@percho/shared/dims";
 import { GLANCE_MAX_CELLS, GLANCE_TOPICS } from "@percho/shared/glance";
@@ -237,6 +241,7 @@ function homeFacts(v: unknown): CommunityHomeFacts | undefined {
 	const sqft = homeSpan(raw.sqft);
 	const lotAcres = homeSpan(raw.lotAcres);
 	const duesMonthly = num(raw.duesMonthly);
+	const beds = homeSpan(raw.beds);
 	return {
 		sales,
 		since,
@@ -249,7 +254,38 @@ function homeFacts(v: unknown): CommunityHomeFacts | undefined {
 		...(lotAcres ? { lotAcres } : {}),
 		...(duesMonthly !== undefined ? { duesMonthly } : {}),
 		amenities: HOME_AMENITIES.filter((a) => strings(raw.amenities).includes(a)),
+		...(beds ? { beds } : {}),
+		// Absent from a server before phase1093; an empty list is a count with none.
+		...(Array.isArray(raw.features)
+			? {
+					features: HOME_FEATURES.filter((f) =>
+						strings(raw.features).includes(f),
+					),
+				}
+			: {}),
 	};
+}
+
+/**
+ * The drive to each place of work (phase1095). A place this build does not
+ * know is left out; a drive without both figures, or with rush under
+ * off-peak, is no drive; a block with none is dropped whole.
+ */
+function commute(v: unknown): CommunityCommute | undefined {
+	const raw = rec(v);
+	const asOf = str(raw?.asOf);
+	const to = rec(raw?.to);
+	if (!asOf || !to) return undefined;
+	const out: Partial<Record<WorkPlace, { offPeak: number; rush: number }>> = {};
+	for (const place of WORK_PLACES) {
+		const drive = rec(to[place]);
+		const offPeak = num(drive?.offPeak);
+		const rush = num(drive?.rush);
+		if (offPeak !== undefined && rush !== undefined && rush >= offPeak) {
+			out[place] = { offPeak, rush };
+		}
+	}
+	return Object.keys(out).length > 0 ? { asOf, to: out } : undefined;
 }
 
 /** What homes here cost; dropped whole when a figure or its basis is missing. */
@@ -545,6 +581,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
+	const drives = commute(raw.commute);
 	const prices = priceRange(raw.priceRange);
 	const forSale = num(raw.homesForSale);
 	const by = spotlightBy(raw.spotlightBy);
@@ -572,6 +609,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
+		...(drives ? { commute: drives } : {}),
 		...(prices ? { priceRange: prices } : {}),
 		...(forSale !== undefined && forSale > 0 ? { homesForSale: forSale } : {}),
 		...(by ? { spotlightBy: by } : {}),

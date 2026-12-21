@@ -1,0 +1,4380 @@
+{
+  "asOf": "2026-12-21",
+  "method": "OSRM free-flow from the community, moved onto the two nearest city pages measured with Google traffic (Tue 10:00 / 08:00)",
+  "communities": {
+    "1871-hollywood-rd": {
+      "downtown": {
+        "offPeak": 22,
+        "rush": 31
+      },
+      "airport": {
+        "offPeak": 29,
+        "rush": 33
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 39
+      },
+      "perimeter": {
+        "offPeak": 26,
+        "rush": 39
+      }
+    },
+    "aberdeen-2": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 37,
+        "rush": 63
+      }
+    },
+    "academy-park": {
+      "downtown": {
+        "offPeak": 47,
+        "rush": 67
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 73
+      },
+      "buckhead": {
+        "offPeak": 34,
+        "rush": 52
+      },
+      "perimeter": {
+        "offPeak": 25,
+        "rush": 40
+      }
+    },
+    "adagio": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 73,
+        "rush": 94
+      },
+      "buckhead": {
+        "offPeak": 60,
+        "rush": 84
+      },
+      "perimeter": {
+        "offPeak": 55,
+        "rush": 88
+      }
+    },
+    "alcovy-at-alpharetta": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 32,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 38
+      }
+    },
+    "alcovy-meadows": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 88
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 99
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 84
+      }
+    },
+    "altus-at-the-quarter": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 27
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 31
+      },
+      "buckhead": {
+        "offPeak": 24,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 41
+      }
+    },
+    "amhurst": {
+      "downtown": {
+        "offPeak": 33,
+        "rush": 48
+      },
+      "airport": {
+        "offPeak": 31,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 75
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 76
+      }
+    },
+    "apalachee-farms": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 98
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 83
+      }
+    },
+    "arbor-view": {
+      "downtown": {
+        "offPeak": 44,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 66
+      }
+    },
+    "arbors-at-richland-creek": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 88
+      },
+      "airport": {
+        "offPeak": 65,
+        "rush": 92
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 82
+      },
+      "perimeter": {
+        "offPeak": 47,
+        "rush": 81
+      }
+    },
+    "arden-on-lanier": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 90
+      },
+      "airport": {
+        "offPeak": 65,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 67
+      }
+    },
+    "ashbury-roswell": {
+      "downtown": {
+        "offPeak": 35,
+        "rush": 54
+      },
+      "airport": {
+        "offPeak": 46,
+        "rush": 64
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 38
+      },
+      "perimeter": {
+        "offPeak": 22,
+        "rush": 30
+      }
+    },
+    "atlanta-country-club": {
+      "downtown": {
+        "offPeak": 32,
+        "rush": 41
+      },
+      "airport": {
+        "offPeak": 44,
+        "rush": 51
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 32
+      },
+      "perimeter": {
+        "offPeak": 21,
+        "rush": 34
+      }
+    },
+    "atley": {
+      "downtown": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 50,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 32,
+        "rush": 50
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 37
+      }
+    },
+    "auburn-glen": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 98
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 83
+      }
+    },
+    "avalon": {
+      "downtown": {
+        "offPeak": 31,
+        "rush": 50
+      },
+      "airport": {
+        "offPeak": 42,
+        "rush": 59
+      },
+      "buckhead": {
+        "offPeak": 22,
+        "rush": 34
+      },
+      "perimeter": {
+        "offPeak": 18,
+        "rush": 26
+      }
+    },
+    "avensong": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 72
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 57
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 46
+      }
+    },
+    "avignon-cumming": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 57
+      }
+    },
+    "azalea-square": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 62,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 73
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 73
+      }
+    },
+    "bailey-fence": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 91
+      },
+      "airport": {
+        "offPeak": 73,
+        "rush": 102
+      },
+      "buckhead": {
+        "offPeak": 55,
+        "rush": 83
+      },
+      "perimeter": {
+        "offPeak": 53,
+        "rush": 87
+      }
+    },
+    "beacon-at-old-peachtree": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 72
+      }
+    },
+    "bedford-estates-fulton": {
+      "downtown": {
+        "offPeak": 28,
+        "rush": 39
+      },
+      "airport": {
+        "offPeak": 22,
+        "rush": 23
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 62
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 62
+      }
+    },
+    "bellmoore-park": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 64
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 57
+      }
+    },
+    "bentwater": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 72
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 75
+      },
+      "perimeter": {
+        "offPeak": 46,
+        "rush": 70
+      }
+    },
+    "boulevard-heights": {
+      "downtown": {
+        "offPeak": 14,
+        "rush": 22
+      },
+      "airport": {
+        "offPeak": 18,
+        "rush": 20
+      },
+      "buckhead": {
+        "offPeak": 29,
+        "rush": 38
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 46
+      }
+    },
+    "bradshaw-farm": {
+      "downtown": {
+        "offPeak": 47,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 62
+      }
+    },
+    "branches": {
+      "downtown": {
+        "offPeak": 27,
+        "rush": 39
+      },
+      "airport": {
+        "offPeak": 38,
+        "rush": 49
+      },
+      "buckhead": {
+        "offPeak": 18,
+        "rush": 23
+      },
+      "perimeter": {
+        "offPeak": 14,
+        "rush": 21
+      }
+    },
+    "briar-creek": {
+      "downtown": {
+        "offPeak": 33,
+        "rush": 44
+      },
+      "airport": {
+        "offPeak": 26,
+        "rush": 30
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 72
+      }
+    },
+    "briarmoor-manor": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 37
+      },
+      "airport": {
+        "offPeak": 35,
+        "rush": 40
+      },
+      "buckhead": {
+        "offPeak": 21,
+        "rush": 28
+      },
+      "perimeter": {
+        "offPeak": 22,
+        "rush": 31
+      }
+    },
+    "briarwood-cumming": {
+      "downtown": {
+        "offPeak": 63,
+        "rush": 96
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 102
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 81
+      },
+      "perimeter": {
+        "offPeak": 45,
+        "rush": 71
+      }
+    },
+    "bridgemill": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 67
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 67
+      }
+    },
+    "bridle-ridge": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 78
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 58
+      }
+    },
+    "bridleton": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 62,
+        "rush": 87
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 73
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 68
+      }
+    },
+    "brookmere-at-johns-creek": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 66
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 59
+      }
+    },
+    "brookshire-2": {
+      "downtown": {
+        "offPeak": 38,
+        "rush": 60
+      },
+      "airport": {
+        "offPeak": 49,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 64
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 61
+      }
+    },
+    "brookstone-i": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 64
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 76
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 63
+      }
+    },
+    "brookwood": {
+      "downtown": {
+        "offPeak": 15,
+        "rush": 23
+      },
+      "airport": {
+        "offPeak": 22,
+        "rush": 25
+      },
+      "buckhead": {
+        "offPeak": 18,
+        "rush": 26
+      },
+      "perimeter": {
+        "offPeak": 21,
+        "rush": 29
+      }
+    },
+    "brookwood-hills": {
+      "downtown": {
+        "offPeak": 15,
+        "rush": 23
+      },
+      "airport": {
+        "offPeak": 23,
+        "rush": 26
+      },
+      "buckhead": {
+        "offPeak": 17,
+        "rush": 25
+      },
+      "perimeter": {
+        "offPeak": 20,
+        "rush": 28
+      }
+    },
+    "cambridge-alpharetta": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 75
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 51
+      }
+    },
+    "canterbury-reserve": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 85
+      },
+      "buckhead": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 52,
+        "rush": 81
+      }
+    },
+    "cardinal-lake": {
+      "downtown": {
+        "offPeak": 47,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 75
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 54
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 47
+      }
+    },
+    "cascade-parc-phase-b": {
+      "downtown": {
+        "offPeak": 19,
+        "rush": 29
+      },
+      "airport": {
+        "offPeak": 17,
+        "rush": 19
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 53
+      }
+    },
+    "centennial-lakes": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 59
+      },
+      "airport": {
+        "offPeak": 52,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 57
+      }
+    },
+    "chastain-park": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 30
+      },
+      "airport": {
+        "offPeak": 33,
+        "rush": 40
+      },
+      "buckhead": {
+        "offPeak": 15,
+        "rush": 20
+      },
+      "perimeter": {
+        "offPeak": 17,
+        "rush": 24
+      }
+    },
+    "chateau-elan": {
+      "downtown": {
+        "offPeak": 62,
+        "rush": 95
+      },
+      "airport": {
+        "offPeak": 73,
+        "rush": 105
+      },
+      "buckhead": {
+        "offPeak": 56,
+        "rush": 87
+      },
+      "perimeter": {
+        "offPeak": 52,
+        "rush": 90
+      }
+    },
+    "chattahoochee-bluffs": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 32
+      },
+      "airport": {
+        "offPeak": 33,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 25,
+        "rush": 33
+      },
+      "perimeter": {
+        "offPeak": 21,
+        "rush": 30
+      }
+    },
+    "chestnut-hill-2": {
+      "downtown": {
+        "offPeak": 36,
+        "rush": 53
+      },
+      "airport": {
+        "offPeak": 46,
+        "rush": 63
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 54
+      }
+    },
+    "chimney-lakes": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 61
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 34,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 38
+      }
+    },
+    "chimney-springs": {
+      "downtown": {
+        "offPeak": 42,
+        "rush": 61
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 34,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 38
+      }
+    },
+    "chosewood-townhomes-lots-1-14": {
+      "downtown": {
+        "offPeak": 12,
+        "rush": 20
+      },
+      "airport": {
+        "offPeak": 14,
+        "rush": 16
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 36
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 44
+      }
+    },
+    "courtyards-at-traditions": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 78
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 54
+      }
+    },
+    "creekside-landing": {
+      "downtown": {
+        "offPeak": 56,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 77
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 76
+      }
+    },
+    "creekstone-estates": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 82
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 86
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 37,
+        "rush": 59
+      }
+    },
+    "crooked-creek-3": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 61
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 50
+      }
+    },
+    "cross-creek": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 32
+      },
+      "buckhead": {
+        "offPeak": 23,
+        "rush": 34
+      },
+      "perimeter": {
+        "offPeak": 26,
+        "rush": 34
+      }
+    },
+    "daniel-park": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 68,
+        "rush": 96
+      },
+      "buckhead": {
+        "offPeak": 51,
+        "rush": 78
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 81
+      }
+    },
+    "deer-run-woodstock": {
+      "downtown": {
+        "offPeak": 40,
+        "rush": 59
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 64
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 61
+      }
+    },
+    "del-webb-at-chateau-elan": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 102
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 84
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 87
+      }
+    },
+    "doublegate": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 73
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 54
+      },
+      "perimeter": {
+        "offPeak": 29,
+        "rush": 47
+      }
+    },
+    "dove-lake": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 54,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 51,
+        "rush": 78
+      }
+    },
+    "dupont-commons": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 32
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 38
+      },
+      "perimeter": {
+        "offPeak": 29,
+        "rush": 42
+      }
+    },
+    "eagle-watch-2": {
+      "downtown": {
+        "offPeak": 43,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 75
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 66
+      }
+    },
+    "echelon": {
+      "downtown": {
+        "offPeak": 65,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 75,
+        "rush": 99
+      },
+      "buckhead": {
+        "offPeak": 54,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 64
+      }
+    },
+    "echo-park": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 67
+      }
+    },
+    "edenwilde-roswell": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 55
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 47
+      }
+    },
+    "edgewater": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 61
+      }
+    },
+    "edgewater-4": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 78
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 70
+      }
+    },
+    "edinburgh": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 89
+      },
+      "buckhead": {
+        "offPeak": 51,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 46,
+        "rush": 74
+      }
+    },
+    "ellington-suwanee": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 80
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 61
+      }
+    },
+    "ellis": {
+      "downtown": {
+        "offPeak": 36,
+        "rush": 49
+      },
+      "airport": {
+        "offPeak": 47,
+        "rush": 60
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 53
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 49
+      }
+    },
+    "encore-duluth": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 74
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 49
+      }
+    },
+    "evanshire": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 70
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 76
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 55
+      },
+      "perimeter": {
+        "offPeak": 29,
+        "rush": 46
+      }
+    },
+    "flowers-crossing": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 72
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 73
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 66
+      },
+      "perimeter": {
+        "offPeak": 42,
+        "rush": 68
+      }
+    },
+    "garden-hills": {
+      "downtown": {
+        "offPeak": 19,
+        "rush": 26
+      },
+      "airport": {
+        "offPeak": 27,
+        "rush": 31
+      },
+      "buckhead": {
+        "offPeak": 17,
+        "rush": 24
+      },
+      "perimeter": {
+        "offPeak": 19,
+        "rush": 25
+      }
+    },
+    "georgetown-of-atlanta": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 35
+      },
+      "airport": {
+        "offPeak": 34,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 20,
+        "rush": 27
+      },
+      "perimeter": {
+        "offPeak": 18,
+        "rush": 26
+      }
+    },
+    "glen-abbey": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 72
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 38,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 48
+      }
+    },
+    "glenwood-park": {
+      "downtown": {
+        "offPeak": 12,
+        "rush": 20
+      },
+      "airport": {
+        "offPeak": 19,
+        "rush": 22
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 44
+      }
+    },
+    "governors-preserve": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 65,
+        "rush": 89
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 45,
+        "rush": 69
+      }
+    },
+    "governors-towne-club": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 64
+      }
+    },
+    "grand-cascades": {
+      "downtown": {
+        "offPeak": 62,
+        "rush": 89
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 75
+      }
+    },
+    "great-sky": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 76
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 74
+      }
+    },
+    "hamilton-mill": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 82
+      }
+    },
+    "hammond-hills": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 32
+      },
+      "airport": {
+        "offPeak": 35,
+        "rush": 42
+      },
+      "buckhead": {
+        "offPeak": 15,
+        "rush": 17
+      },
+      "perimeter": {
+        "offPeak": 10,
+        "rush": 15
+      }
+    },
+    "hampton-cumming": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 99
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 78
+      },
+      "perimeter": {
+        "offPeak": 42,
+        "rush": 69
+      }
+    },
+    "harlow-east": {
+      "downtown": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 32,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 25,
+        "rush": 39
+      }
+    },
+    "harmony-on-the-lakes": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 73
+      },
+      "airport": {
+        "offPeak": 62,
+        "rush": 85
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 63
+      }
+    },
+    "harvest-park": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 66
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 63
+      }
+    },
+    "hawthorn": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 70
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 74
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 56
+      },
+      "perimeter": {
+        "offPeak": 29,
+        "rush": 47
+      }
+    },
+    "hearthstone": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 38,
+        "rush": 56
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 46
+      }
+    },
+    "hedgerows": {
+      "downtown": {
+        "offPeak": 56,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 78
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 77
+      }
+    },
+    "hemingway-farm": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 90
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 75
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 65
+      }
+    },
+    "heritage-at-roswell": {
+      "downtown": {
+        "offPeak": 40,
+        "rush": 59
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 31,
+        "rush": 43
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 35
+      }
+    },
+    "highland-pointe-2": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 61
+      },
+      "airport": {
+        "offPeak": 52,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 38,
+        "rush": 57
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 51
+      }
+    },
+    "highlands-of-sandy-springs": {
+      "downtown": {
+        "offPeak": 28,
+        "rush": 39
+      },
+      "airport": {
+        "offPeak": 39,
+        "rush": 49
+      },
+      "buckhead": {
+        "offPeak": 19,
+        "rush": 23
+      },
+      "perimeter": {
+        "offPeak": 16,
+        "rush": 23
+      }
+    },
+    "hillbrooke": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 73
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 60
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 54
+      }
+    },
+    "hillshire-commons": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 66,
+        "rush": 98
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 77
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 67
+      }
+    },
+    "horseshoe-bend": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 57
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 68
+      },
+      "buckhead": {
+        "offPeak": 30,
+        "rush": 43
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 34
+      }
+    },
+    "idylwilde": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 66
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 59
+      }
+    },
+    "indian-hills": {
+      "downtown": {
+        "offPeak": 33,
+        "rush": 43
+      },
+      "airport": {
+        "offPeak": 44,
+        "rush": 54
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 24,
+        "rush": 34
+      }
+    },
+    "iveybrooke-townhomes": {
+      "downtown": {
+        "offPeak": 40,
+        "rush": 59
+      },
+      "airport": {
+        "offPeak": 47,
+        "rush": 66
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 44
+      },
+      "perimeter": {
+        "offPeak": 21,
+        "rush": 33
+      }
+    },
+    "james-creek-2": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 82
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 86
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 59
+      }
+    },
+    "jamestown": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 74
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 56
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 47
+      }
+    },
+    "kennison-creek": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 94
+      },
+      "airport": {
+        "offPeak": 69,
+        "rush": 101
+      },
+      "buckhead": {
+        "offPeak": 51,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 71
+      }
+    },
+    "kings-cove": {
+      "downtown": {
+        "offPeak": 33,
+        "rush": 45
+      },
+      "airport": {
+        "offPeak": 44,
+        "rush": 56
+      },
+      "buckhead": {
+        "offPeak": 24,
+        "rush": 29
+      },
+      "perimeter": {
+        "offPeak": 21,
+        "rush": 29
+      }
+    },
+    "lakehaven": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 89
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 58
+      }
+    },
+    "lakeside-preserve": {
+      "downtown": {
+        "offPeak": 27,
+        "rush": 38
+      },
+      "airport": {
+        "offPeak": 20,
+        "rush": 22
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 60
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 60
+      }
+    },
+    "laurel-springs-2": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 63,
+        "rush": 87
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 66
+      }
+    },
+    "leafmore-hills": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 36
+      },
+      "airport": {
+        "offPeak": 34,
+        "rush": 42
+      },
+      "buckhead": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 40
+      }
+    },
+    "lee-s-crossing": {
+      "downtown": {
+        "offPeak": 37,
+        "rush": 48
+      },
+      "airport": {
+        "offPeak": 48,
+        "rush": 59
+      },
+      "buckhead": {
+        "offPeak": 40,
+        "rush": 54
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 49
+      }
+    },
+    "liberty-park": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 31
+      },
+      "buckhead": {
+        "offPeak": 25,
+        "rush": 36
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 41
+      }
+    },
+    "lindmoor-woods": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 38
+      },
+      "airport": {
+        "offPeak": 33,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 23,
+        "rush": 31
+      },
+      "perimeter": {
+        "offPeak": 24,
+        "rush": 36
+      }
+    },
+    "litchfield-hundred": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 74
+      },
+      "airport": {
+        "offPeak": 63,
+        "rush": 86
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 58
+      }
+    },
+    "loch-highland": {
+      "downtown": {
+        "offPeak": 43,
+        "rush": 63
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 74
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 54
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 48
+      }
+    },
+    "longlake": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 85
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 58
+      }
+    },
+    "lynwood-park": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 31
+      },
+      "airport": {
+        "offPeak": 35,
+        "rush": 42
+      },
+      "buckhead": {
+        "offPeak": 13,
+        "rush": 16
+      },
+      "perimeter": {
+        "offPeak": 13,
+        "rush": 19
+      }
+    },
+    "m-west-ii": {
+      "downtown": {
+        "offPeak": 18,
+        "rush": 25
+      },
+      "airport": {
+        "offPeak": 25,
+        "rush": 28
+      },
+      "buckhead": {
+        "offPeak": 25,
+        "rush": 33
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 37
+      }
+    },
+    "manor-golf-course-country-club": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 69,
+        "rush": 93
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 42,
+        "rush": 59
+      }
+    },
+    "martin-s-landing-2": {
+      "downtown": {
+        "offPeak": 36,
+        "rush": 55
+      },
+      "airport": {
+        "offPeak": 47,
+        "rush": 65
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 39
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 31
+      }
+    },
+    "martin-springs": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 94
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 78
+      }
+    },
+    "mayfair-on-main": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 33,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 24,
+        "rush": 38
+      }
+    },
+    "medlock-bridge": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 73
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 50
+      }
+    },
+    "millcroft": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 72
+      }
+    },
+    "millwater-crossing-at-hamilton-mill": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 88
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 96
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 81
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 83
+      }
+    },
+    "morningview": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 71
+      }
+    },
+    "mountain-brook-4": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 57
+      }
+    },
+    "mountain-crest": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 62,
+        "rush": 92
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 61
+      }
+    },
+    "mountain-view-3": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 68
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 64
+      }
+    },
+    "nesbit-lakes": {
+      "downtown": {
+        "offPeak": 39,
+        "rush": 58
+      },
+      "airport": {
+        "offPeak": 50,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 30,
+        "rush": 42
+      },
+      "perimeter": {
+        "offPeak": 26,
+        "rush": 34
+      }
+    },
+    "north-farm": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 73
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 40,
+        "rush": 59
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 50
+      }
+    },
+    "northbrooke-cumming": {
+      "downtown": {
+        "offPeak": 64,
+        "rush": 97
+      },
+      "airport": {
+        "offPeak": 72,
+        "rush": 104
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 83
+      },
+      "perimeter": {
+        "offPeak": 47,
+        "rush": 74
+      }
+    },
+    "northcrest": {
+      "downtown": {
+        "offPeak": 25,
+        "rush": 40
+      },
+      "airport": {
+        "offPeak": 35,
+        "rush": 41
+      },
+      "buckhead": {
+        "offPeak": 20,
+        "rush": 31
+      },
+      "perimeter": {
+        "offPeak": 15,
+        "rush": 26
+      }
+    },
+    "nottingham-gate": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 75
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 58
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 50
+      }
+    },
+    "oakhurst-2": {
+      "downtown": {
+        "offPeak": 40,
+        "rush": 60
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 64
+      },
+      "perimeter": {
+        "offPeak": 37,
+        "rush": 59
+      }
+    },
+    "old-town-suwanee": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 37,
+        "rush": 67
+      }
+    },
+    "olde-atlanta-club": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 65,
+        "rush": 90
+      },
+      "buckhead": {
+        "offPeak": 51,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 70
+      }
+    },
+    "orange-shoals": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 68,
+        "rush": 92
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 42,
+        "rush": 65
+      }
+    },
+    "overlook-at-old-atlanta": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 65
+      }
+    },
+    "overlook-at-peachtree-corners": {
+      "downtown": {
+        "offPeak": 37,
+        "rush": 50
+      },
+      "airport": {
+        "offPeak": 47,
+        "rush": 60
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 40
+      },
+      "perimeter": {
+        "offPeak": 18,
+        "rush": 30
+      }
+    },
+    "paddocks": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 62
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 55
+      }
+    },
+    "palisades-at-sawnee-village": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 89
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 58
+      }
+    },
+    "park-meadows": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 76
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 56
+      }
+    },
+    "park-vue": {
+      "downtown": {
+        "offPeak": 18,
+        "rush": 25
+      },
+      "airport": {
+        "offPeak": 25,
+        "rush": 28
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 38
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 40
+      }
+    },
+    "park-walke": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 50,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 32,
+        "rush": 50
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 38
+      }
+    },
+    "parkside-at-mason-mill": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 32
+      },
+      "airport": {
+        "offPeak": 34,
+        "rush": 43
+      },
+      "buckhead": {
+        "offPeak": 19,
+        "rush": 26
+      },
+      "perimeter": {
+        "offPeak": 26,
+        "rush": 37
+      }
+    },
+    "parkside-on-post": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 54
+      }
+    },
+    "parkstone": {
+      "downtown": {
+        "offPeak": 66,
+        "rush": 99
+      },
+      "airport": {
+        "offPeak": 73,
+        "rush": 106
+      },
+      "buckhead": {
+        "offPeak": 55,
+        "rush": 84
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 75
+      }
+    },
+    "parkview-estates": {
+      "downtown": {
+        "offPeak": 31,
+        "rush": 43
+      },
+      "airport": {
+        "offPeak": 24,
+        "rush": 27
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 72
+      }
+    },
+    "piedmont-corners": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 89
+      },
+      "airport": {
+        "offPeak": 63,
+        "rush": 93
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 73
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 62
+      }
+    },
+    "polo-golf-country-club": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 82
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 86
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 57
+      }
+    },
+    "post-brook-farms": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 82
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 87
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 66
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 54
+      }
+    },
+    "princeton-lakes": {
+      "downtown": {
+        "offPeak": 25,
+        "rush": 36
+      },
+      "airport": {
+        "offPeak": 19,
+        "rush": 20
+      },
+      "buckhead": {
+        "offPeak": 40,
+        "rush": 57
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 58
+      }
+    },
+    "reserve-at-old-atlanta": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 65
+      }
+    },
+    "reunion-country-club": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 102
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 84
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 87
+      }
+    },
+    "reverie-on-cumberland": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 34
+      },
+      "airport": {
+        "offPeak": 34,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 44
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 39
+      }
+    },
+    "reynoldstown": {
+      "downtown": {
+        "offPeak": 11,
+        "rush": 20
+      },
+      "airport": {
+        "offPeak": 19,
+        "rush": 23
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 44
+      }
+    },
+    "richland": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 67
+      }
+    },
+    "river-club-gwinnett": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 85
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 71
+      }
+    },
+    "river-green": {
+      "downtown": {
+        "offPeak": 47,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 73
+      },
+      "perimeter": {
+        "offPeak": 45,
+        "rush": 69
+      }
+    },
+    "river-s-station": {
+      "downtown": {
+        "offPeak": 22,
+        "rush": 35
+      },
+      "airport": {
+        "offPeak": 12,
+        "rush": 12
+      },
+      "buckhead": {
+        "offPeak": 38,
+        "rush": 55
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 62
+      }
+    },
+    "riverbrooke-2": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 66,
+        "rush": 92
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 76
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 71
+      }
+    },
+    "rivermont": {
+      "downtown": {
+        "offPeak": 42,
+        "rush": 56
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 66
+      },
+      "buckhead": {
+        "offPeak": 31,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 35
+      }
+    },
+    "rivermoore-park": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 67
+      }
+    },
+    "riverwalk-3": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 65
+      }
+    },
+    "riverwood": {
+      "downtown": {
+        "offPeak": 56,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 77
+      },
+      "buckhead": {
+        "offPeak": 61,
+        "rush": 85
+      },
+      "perimeter": {
+        "offPeak": 57,
+        "rush": 80
+      }
+    },
+    "rosewood-farm": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 68
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 61
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 61
+      }
+    },
+    "rosewood-farms": {
+      "downtown": {
+        "offPeak": 38,
+        "rush": 56
+      },
+      "airport": {
+        "offPeak": 49,
+        "rush": 66
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 60
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 54
+      }
+    },
+    "rowan-walk": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 34
+      },
+      "airport": {
+        "offPeak": 34,
+        "rush": 41
+      },
+      "buckhead": {
+        "offPeak": 27,
+        "rush": 41
+      },
+      "perimeter": {
+        "offPeak": 22,
+        "rush": 35
+      }
+    },
+    "ruby-forest": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 78
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 70
+      }
+    },
+    "sable-chase": {
+      "downtown": {
+        "offPeak": 27,
+        "rush": 38
+      },
+      "airport": {
+        "offPeak": 17,
+        "rush": 18
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 61
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 64
+      }
+    },
+    "saddle-creek-roswell": {
+      "downtown": {
+        "offPeak": 44,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 76
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 43
+      }
+    },
+    "sawnee-village": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 90
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 58
+      }
+    },
+    "seven-hills": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 72
+      },
+      "airport": {
+        "offPeak": 65,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 56,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 51,
+        "rush": 74
+      }
+    },
+    "seven-oaks": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 82
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 58
+      }
+    },
+    "sierra-creek": {
+      "downtown": {
+        "offPeak": 63,
+        "rush": 94
+      },
+      "airport": {
+        "offPeak": 73,
+        "rush": 105
+      },
+      "buckhead": {
+        "offPeak": 57,
+        "rush": 86
+      },
+      "perimeter": {
+        "offPeak": 53,
+        "rush": 90
+      }
+    },
+    "silverton": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 87
+      },
+      "airport": {
+        "offPeak": 69,
+        "rush": 97
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 83
+      }
+    },
+    "skyland-brookhaven": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 29
+      },
+      "airport": {
+        "offPeak": 31,
+        "rush": 36
+      },
+      "buckhead": {
+        "offPeak": 13,
+        "rush": 17
+      },
+      "perimeter": {
+        "offPeak": 16,
+        "rush": 22
+      }
+    },
+    "skylar-at-hills-street-phase": {
+      "downtown": {
+        "offPeak": 12,
+        "rush": 21
+      },
+      "airport": {
+        "offPeak": 15,
+        "rush": 17
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 37
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 45
+      }
+    },
+    "smyrna-grove": {
+      "downtown": {
+        "offPeak": 29,
+        "rush": 40
+      },
+      "airport": {
+        "offPeak": 40,
+        "rush": 47
+      },
+      "buckhead": {
+        "offPeak": 32,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 41
+      }
+    },
+    "soleil": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 76
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 54,
+        "rush": 79
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 74
+      }
+    },
+    "somerset-and-park-lane": {
+      "downtown": {
+        "offPeak": 28,
+        "rush": 38
+      },
+      "airport": {
+        "offPeak": 39,
+        "rush": 48
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 24,
+        "rush": 37
+      }
+    },
+    "st-ives": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 74
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 37,
+        "rush": 59
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 51
+      }
+    },
+    "st-marlo": {
+      "downtown": {
+        "offPeak": 55,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 60,
+        "rush": 84
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 63
+      }
+    },
+    "sterling-on-the-lake": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 90
+      },
+      "airport": {
+        "offPeak": 68,
+        "rush": 99
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 83
+      },
+      "perimeter": {
+        "offPeak": 48,
+        "rush": 85
+      }
+    },
+    "stonehaven-pointe": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 80
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 64
+      },
+      "perimeter": {
+        "offPeak": 31,
+        "rush": 53
+      }
+    },
+    "sugar-mill": {
+      "downtown": {
+        "offPeak": 50,
+        "rush": 74
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 38,
+        "rush": 60
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 52
+      }
+    },
+    "sugarloaf-country-club": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 76
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 41,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 58
+      }
+    },
+    "summerfield-cumming": {
+      "downtown": {
+        "offPeak": 60,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 66,
+        "rush": 98
+      },
+      "buckhead": {
+        "offPeak": 49,
+        "rush": 77
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 66
+      }
+    },
+    "summerwind-dacula": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 88
+      },
+      "airport": {
+        "offPeak": 70,
+        "rush": 99
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 81
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 84
+      }
+    },
+    "suwanee-green": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 67
+      }
+    },
+    "suwanee-station": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 78
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 62
+      }
+    },
+    "sweetwater-green": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 64
+      },
+      "airport": {
+        "offPeak": 49,
+        "rush": 65
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 52
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 48
+      }
+    },
+    "the-country-club-of-the-south": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 59
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 34,
+        "rush": 48
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 40
+      }
+    },
+    "the-falls-of-autry-mill": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 62
+      },
+      "airport": {
+        "offPeak": 54,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 33,
+        "rush": 49
+      },
+      "perimeter": {
+        "offPeak": 25,
+        "rush": 39
+      }
+    },
+    "the-foundry": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 33,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 38
+      }
+    },
+    "the-manor": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 67,
+        "rush": 90
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 57
+      }
+    },
+    "the-palisades": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 64
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 59,
+        "rush": 83
+      },
+      "perimeter": {
+        "offPeak": 55,
+        "rush": 79
+      }
+    },
+    "the-park-at-cedarcrest": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 54,
+        "rush": 77
+      },
+      "perimeter": {
+        "offPeak": 50,
+        "rush": 72
+      }
+    },
+    "the-plantation-at-lenox": {
+      "downtown": {
+        "offPeak": 18,
+        "rush": 25
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 35
+      },
+      "buckhead": {
+        "offPeak": 11,
+        "rush": 15
+      },
+      "perimeter": {
+        "offPeak": 19,
+        "rush": 26
+      }
+    },
+    "the-view-at-shiloh-ridge": {
+      "downtown": {
+        "offPeak": 32,
+        "rush": 45
+      },
+      "airport": {
+        "offPeak": 43,
+        "rush": 55
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 49
+      },
+      "perimeter": {
+        "offPeak": 30,
+        "rush": 44
+      }
+    },
+    "the-village-at-towne-lake": {
+      "downtown": {
+        "offPeak": 38,
+        "rush": 58
+      },
+      "airport": {
+        "offPeak": 49,
+        "rush": 68
+      },
+      "buckhead": {
+        "offPeak": 43,
+        "rush": 63
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 59
+      }
+    },
+    "three-bridges": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 69
+      }
+    },
+    "three-chimneys-farm": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 63,
+        "rush": 87
+      },
+      "buckhead": {
+        "offPeak": 47,
+        "rush": 72
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 66
+      }
+    },
+    "towne-lake-hills": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 60
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 45,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 42,
+        "rush": 62
+      }
+    },
+    "towne-mill": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 63,
+        "rush": 87
+      },
+      "buckhead": {
+        "offPeak": 54,
+        "rush": 78
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 73
+      }
+    },
+    "towne-village-at-suwanee-dam": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 78
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 76
+      }
+    },
+    "traditions": {
+      "downtown": {
+        "offPeak": 52,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 40,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 56
+      }
+    },
+    "trilogy-park": {
+      "downtown": {
+        "offPeak": 56,
+        "rush": 89
+      },
+      "airport": {
+        "offPeak": 66,
+        "rush": 98
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 81
+      },
+      "perimeter": {
+        "offPeak": 46,
+        "rush": 84
+      }
+    },
+    "tuxford": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 70
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 74
+      },
+      "buckhead": {
+        "offPeak": 36,
+        "rush": 56
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 47
+      }
+    },
+    "twin-lakes-2": {
+      "downtown": {
+        "offPeak": 66,
+        "rush": 99
+      },
+      "airport": {
+        "offPeak": 77,
+        "rush": 110
+      },
+      "buckhead": {
+        "offPeak": 60,
+        "rush": 91
+      },
+      "perimeter": {
+        "offPeak": 56,
+        "rush": 94
+      }
+    },
+    "vickery": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 59,
+        "rush": 86
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 52
+      }
+    },
+    "village-at-deaton-creek": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 92
+      },
+      "airport": {
+        "offPeak": 69,
+        "rush": 102
+      },
+      "buckhead": {
+        "offPeak": 53,
+        "rush": 84
+      },
+      "perimeter": {
+        "offPeak": 49,
+        "rush": 87
+      }
+    },
+    "village-grove": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 77
+      },
+      "airport": {
+        "offPeak": 55,
+        "rush": 81
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 69
+      }
+    },
+    "villages-at-shakerag": {
+      "downtown": {
+        "offPeak": 51,
+        "rush": 75
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 80
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 69
+      },
+      "perimeter": {
+        "offPeak": 38,
+        "rush": 64
+      }
+    },
+    "vinings-central": {
+      "downtown": {
+        "offPeak": 24,
+        "rush": 33
+      },
+      "airport": {
+        "offPeak": 32,
+        "rush": 38
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 45
+      },
+      "perimeter": {
+        "offPeak": 24,
+        "rush": 41
+      }
+    },
+    "vinings-on-the-chattahoochee": {
+      "downtown": {
+        "offPeak": 22,
+        "rush": 31
+      },
+      "airport": {
+        "offPeak": 30,
+        "rush": 35
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 45
+      }
+    },
+    "vinings-view": {
+      "downtown": {
+        "offPeak": 23,
+        "rush": 33
+      },
+      "airport": {
+        "offPeak": 33,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 36
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 35
+      }
+    },
+    "vista-ridge": {
+      "downtown": {
+        "offPeak": 49,
+        "rush": 71
+      },
+      "airport": {
+        "offPeak": 61,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 61
+      }
+    },
+    "walden-park": {
+      "downtown": {
+        "offPeak": 32,
+        "rush": 47
+      },
+      "airport": {
+        "offPeak": 31,
+        "rush": 39
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 47,
+        "rush": 75
+      }
+    },
+    "wards-crossing": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 64
+      },
+      "airport": {
+        "offPeak": 52,
+        "rush": 71
+      },
+      "buckhead": {
+        "offPeak": 34,
+        "rush": 52
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 45
+      }
+    },
+    "water-oak-estates": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 89
+      },
+      "airport": {
+        "offPeak": 72,
+        "rush": 100
+      },
+      "buckhead": {
+        "offPeak": 55,
+        "rush": 81
+      },
+      "perimeter": {
+        "offPeak": 52,
+        "rush": 85
+      }
+    },
+    "waterhaven": {
+      "downtown": {
+        "offPeak": 54,
+        "rush": 84
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 88
+      },
+      "buckhead": {
+        "offPeak": 42,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 33,
+        "rush": 57
+      }
+    },
+    "waterside-norcross": {
+      "downtown": {
+        "offPeak": 41,
+        "rush": 55
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 65
+      },
+      "buckhead": {
+        "offPeak": 30,
+        "rush": 44
+      },
+      "perimeter": {
+        "offPeak": 22,
+        "rush": 34
+      }
+    },
+    "west-highlands": {
+      "downtown": {
+        "offPeak": 18,
+        "rush": 26
+      },
+      "airport": {
+        "offPeak": 25,
+        "rush": 28
+      },
+      "buckhead": {
+        "offPeak": 28,
+        "rush": 38
+      },
+      "perimeter": {
+        "offPeak": 32,
+        "rush": 44
+      }
+    },
+    "west-oaks-2": {
+      "downtown": {
+        "offPeak": 57,
+        "rush": 83
+      },
+      "airport": {
+        "offPeak": 62,
+        "rush": 89
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 68
+      },
+      "perimeter": {
+        "offPeak": 35,
+        "rush": 55
+      }
+    },
+    "westbrook-village": {
+      "downtown": {
+        "offPeak": 53,
+        "rush": 79
+      },
+      "airport": {
+        "offPeak": 57,
+        "rush": 83
+      },
+      "buckhead": {
+        "offPeak": 46,
+        "rush": 73
+      },
+      "perimeter": {
+        "offPeak": 40,
+        "rush": 71
+      }
+    },
+    "westover-plantation": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "airport": {
+        "offPeak": 28,
+        "rush": 32
+      },
+      "buckhead": {
+        "offPeak": 24,
+        "rush": 35
+      },
+      "perimeter": {
+        "offPeak": 27,
+        "rush": 40
+      }
+    },
+    "westside-bend-at-proctor-creek": {
+      "downtown": {
+        "offPeak": 20,
+        "rush": 28
+      },
+      "airport": {
+        "offPeak": 27,
+        "rush": 30
+      },
+      "buckhead": {
+        "offPeak": 30,
+        "rush": 41
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 40
+      }
+    },
+    "westside-commons": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 66
+      },
+      "airport": {
+        "offPeak": 52,
+        "rush": 72
+      },
+      "buckhead": {
+        "offPeak": 33,
+        "rush": 51
+      },
+      "perimeter": {
+        "offPeak": 25,
+        "rush": 40
+      }
+    },
+    "westside-station": {
+      "downtown": {
+        "offPeak": 21,
+        "rush": 29
+      },
+      "airport": {
+        "offPeak": 29,
+        "rush": 32
+      },
+      "buckhead": {
+        "offPeak": 26,
+        "rush": 37
+      },
+      "perimeter": {
+        "offPeak": 29,
+        "rush": 41
+      }
+    },
+    "white-columns": {
+      "downtown": {
+        "offPeak": 62,
+        "rush": 85
+      },
+      "airport": {
+        "offPeak": 72,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 51,
+        "rush": 71
+      },
+      "perimeter": {
+        "offPeak": 45,
+        "rush": 61
+      }
+    },
+    "wild-timber": {
+      "downtown": {
+        "offPeak": 59,
+        "rush": 86
+      },
+      "airport": {
+        "offPeak": 64,
+        "rush": 91
+      },
+      "buckhead": {
+        "offPeak": 52,
+        "rush": 80
+      },
+      "perimeter": {
+        "offPeak": 46,
+        "rush": 78
+      }
+    },
+    "wildwood-springs": {
+      "downtown": {
+        "offPeak": 45,
+        "rush": 68
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 78
+      },
+      "buckhead": {
+        "offPeak": 39,
+        "rush": 59
+      },
+      "perimeter": {
+        "offPeak": 34,
+        "rush": 52
+      }
+    },
+    "willow-point": {
+      "downtown": {
+        "offPeak": 38,
+        "rush": 57
+      },
+      "airport": {
+        "offPeak": 49,
+        "rush": 68
+      },
+      "buckhead": {
+        "offPeak": 29,
+        "rush": 41
+      },
+      "perimeter": {
+        "offPeak": 25,
+        "rush": 34
+      }
+    },
+    "willow-springs": {
+      "downtown": {
+        "offPeak": 42,
+        "rush": 62
+      },
+      "airport": {
+        "offPeak": 50,
+        "rush": 69
+      },
+      "buckhead": {
+        "offPeak": 31,
+        "rush": 46
+      },
+      "perimeter": {
+        "offPeak": 23,
+        "rush": 36
+      }
+    },
+    "windermere": {
+      "downtown": {
+        "offPeak": 61,
+        "rush": 91
+      },
+      "airport": {
+        "offPeak": 66,
+        "rush": 95
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 77
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 68
+      }
+    },
+    "windsor-oaks": {
+      "downtown": {
+        "offPeak": 42,
+        "rush": 62
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 73
+      },
+      "buckhead": {
+        "offPeak": 40,
+        "rush": 60
+      },
+      "perimeter": {
+        "offPeak": 36,
+        "rush": 54
+      }
+    },
+    "windward": {
+      "downtown": {
+        "offPeak": 48,
+        "rush": 69
+      },
+      "airport": {
+        "offPeak": 53,
+        "rush": 74
+      },
+      "buckhead": {
+        "offPeak": 35,
+        "rush": 55
+      },
+      "perimeter": {
+        "offPeak": 28,
+        "rush": 46
+      }
+    },
+    "woodbury-park": {
+      "downtown": {
+        "offPeak": 28,
+        "rush": 38
+      },
+      "airport": {
+        "offPeak": 30,
+        "rush": 34
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 67
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 67
+      }
+    },
+    "woodlands-3": {
+      "downtown": {
+        "offPeak": 46,
+        "rush": 68
+      },
+      "airport": {
+        "offPeak": 58,
+        "rush": 79
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 39,
+        "rush": 60
+      }
+    },
+    "woodmont": {
+      "downtown": {
+        "offPeak": 58,
+        "rush": 81
+      },
+      "airport": {
+        "offPeak": 69,
+        "rush": 94
+      },
+      "buckhead": {
+        "offPeak": 50,
+        "rush": 74
+      },
+      "perimeter": {
+        "offPeak": 43,
+        "rush": 66
+      }
+    },
+    "woodstock-knoll": {
+      "downtown": {
+        "offPeak": 40,
+        "rush": 60
+      },
+      "airport": {
+        "offPeak": 51,
+        "rush": 70
+      },
+      "buckhead": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "perimeter": {
+        "offPeak": 41,
+        "rush": 62
+      }
+    },
+    "wyngate-at-towne-lake": {
+      "downtown": {
+        "offPeak": 44,
+        "rush": 65
+      },
+      "airport": {
+        "offPeak": 56,
+        "rush": 76
+      },
+      "buckhead": {
+        "offPeak": 48,
+        "rush": 70
+      },
+      "perimeter": {
+        "offPeak": 44,
+        "rush": 66
+      }
+    }
+  }
+}

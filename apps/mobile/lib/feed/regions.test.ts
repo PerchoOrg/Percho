@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { regionOf } from "@percho/shared/regions";
 import { describe, expect, it } from "vitest";
 import { areaFeatures, communityFeatures } from "./place-score";
 import { parsePoolResponse } from "./pool-dto";
-import { regionOf } from "./regions";
 
 const pool = parsePoolResponse(
 	JSON.parse(
@@ -48,6 +48,16 @@ describe("regionOf — the part of Atlanta a place is in", () => {
 		expect(at(33.45, -84.45)).toBe("south");
 		expect(at(33.75, -84.75)).toBe("west");
 		expect(at(33.77, -84.0)).toBe("east");
+	});
+
+	it("takes the highway's word only north of downtown", () => {
+		// Sable Chase, South Fulton: its drive is to I-85, at the airport.
+		expect(
+			regionOf({ point: { lat: 33.599, lng: -84.503 }, corridor: "I-85" }),
+		).toBe("south");
+		expect(
+			regionOf({ point: { lat: 34.0, lng: -84.05 }, corridor: "I-85" }),
+		).toBe("northeast");
 	});
 
 	it("is nothing for a place that is not Atlanta, or that has no point and no highway", () => {

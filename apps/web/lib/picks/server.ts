@@ -29,7 +29,7 @@ import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
 import type { PickEvent, PickFilters } from '@/lib/zod/community-picks';
-import type { FinderKind, PriceBand } from '@percho/shared/finder';
+import { type FinderKind, NO_FILTERS, type PriceBand } from '@percho/shared/finder';
 import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
 import { type PickExplore, shapeExplore } from './explore';
 import {
@@ -222,7 +222,8 @@ async function filmsBySlug(): Promise<Map<string, PickFilm>> {
 /** The communities that pass the conditions, as tiles, with their homes in budget counted. */
 export async function previewPicks(filters: PickFilters, kind: FinderKind): Promise<PickTile[]> {
   const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
-  const ids = findCommunities(communities, filters, kind);
+  // The agent's Picks send the older conditions only; Search's own are none.
+  const ids = findCommunities(communities, { ...NO_FILTERS, ...filters }, kind);
   const byId = new Map(communities.map((c) => [c.id, c]));
   const [homes, films] = await Promise.all([activeHomes(ids), filmsBySlug()]);
   return ids.flatMap((id) => {

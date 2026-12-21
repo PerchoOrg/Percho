@@ -16,6 +16,7 @@
  *   city-events.json   dated things per city; the phone drops what has passed
  *   community-values.json  county-appraised home values (`import-community-values.ts`)
  *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
+ *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
  *
  * Idempotent: every profile is recomputed and only the ones that differ from
  * what is stored are written, so re-run it after a school-score import, a new
@@ -45,6 +46,7 @@ import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 import {
   type BuildCommunity,
   type BuildSchool,
+  type CommuteFacts,
   type CountyCosts,
   type HighwayFacts,
   type SafetyFacts,
@@ -278,6 +280,17 @@ async function main() {
         ),
       )
     : undefined;
+  // Worked out by `import-community-commute.ts` (phase1095).
+  const commutes = existsSync(join(here, 'data/community-commute.json'))
+    ? (() => {
+        const file = json<{ asOf: string; communities: Record<string, CommuteFacts['to']> }>(
+          'data/community-commute.json',
+        );
+        return new Map(
+          Object.entries(file.communities).map(([slug, to]) => [slug, { asOf: file.asOf, to }]),
+        );
+      })()
+    : undefined;
   // Counted from FMLS closed sales by `build-community-facts.ts`.
   const slugOf = new Map(rows.map((c) => [c.id, c.slug]));
   const soldRows = await pageAll<{
@@ -338,6 +351,7 @@ async function main() {
     ...(safety ? { safety } : {}),
     ...(values ? { values } : {}),
     ...(highways ? { highways } : {}),
+    ...(commutes ? { commutes } : {}),
     sold,
     asOf: new Date().toISOString().slice(0, 10),
   });

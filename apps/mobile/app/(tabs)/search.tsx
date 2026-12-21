@@ -191,6 +191,7 @@ import {
 } from "../../components/search/EmptySearchActions";
 import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
+import { TileSizeButton } from "../../components/search/TileSizeButton";
 import {
 	VIEW_SWITCH_HEIGHT,
 	ViewSwitch,
@@ -389,6 +390,8 @@ export default function SearchTab() {
 	const setView = useFinderStore((s) => s.setView);
 	const finderFilters = useFinderStore((s) => s.filters);
 	const finderKind = useFinderStore((s) => s.kind);
+	const tiles = useFinderStore((s) => s.tiles);
+	const setTiles = useFinderStore((s) => s.setTiles);
 	const priorities = usePriorityStore((s) => s.weights);
 	const finder = useMemo(() => {
 		const ctx = scoreContext(signals, pool, priorities);
@@ -411,7 +414,6 @@ export default function SearchTab() {
 				? [...scored].sort((a, b) => b.score - a.score)
 				: scored
 			).map((x) => x.entry),
-			ordered,
 		};
 	}, [signals, pool, priorities]);
 	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
@@ -1431,7 +1433,6 @@ export default function SearchTab() {
 					<Finder
 						entries={finder.entries}
 						answered={answered}
-						ordered={finder.ordered}
 						topInset={insets.top + 62}
 						// The last row clears the Map button floating over it.
 						bottomInset={SWITCH_FOOT + VIEW_SWITCH_HEIGHT}
@@ -1459,6 +1460,13 @@ export default function SearchTab() {
 					/>
 					{search.loading && (
 						<ActivityIndicator size="small" color={colors.ink2} />
+					)}
+					{/* Small tiles or large, over the list alone (phase1095). */}
+					{!showMap && !showResults && (
+						<TileSizeButton
+							tiles={tiles}
+							onPress={() => setTiles(tiles === "small" ? "big" : "small")}
+						/>
 					)}
 					{/* Also while the box is open and empty: otherwise the card
 					    under it had no way out (owner, 2026-12-03). */}

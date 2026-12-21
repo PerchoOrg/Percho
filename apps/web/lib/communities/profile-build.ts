@@ -42,7 +42,13 @@
  */
 
 import { haversineMiles } from '@/lib/geo/distance';
-import { HOME_AMENITIES, HOME_FEATURES, type HomeFeature } from '@percho/shared/community-profile';
+import {
+  HOME_AMENITIES,
+  HOME_FEATURES,
+  type HomeFeature,
+  WORK_PLACES,
+  type WorkPlace,
+} from '@percho/shared/community-profile';
 import { usdShort } from '@percho/shared/money';
 import { MIN_SALES, type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
@@ -139,6 +145,16 @@ export interface ValueFacts {
 }
 
 /**
+ * What `scripts/admin/import-community-commute.ts` worked out for one
+ * community (phase1095): minutes to each place of work, off-peak and at rush
+ * hour, and the day it was worked out.
+ */
+export interface CommuteFacts {
+  asOf: string;
+  to: Partial<Record<WorkPlace, { offPeak: number; rush: number }>>;
+}
+
+/**
  * What `scripts/admin/import-community-highway.ts` measured for one community:
  * the drive from its point to the quickest highway on-ramp, without traffic.
  */
@@ -187,6 +203,8 @@ export interface BuildInputs {
   values?: ReadonlyMap<string, ValueFacts>;
   /** Keyed by slug. Only the communities someone ran the import for. */
   highways?: ReadonlyMap<string, HighwayFacts>;
+  /** Keyed by slug. Only the communities someone ran the import for (phase1095). */
+  commutes?: ReadonlyMap<string, CommuteFacts>;
   /** Keyed by slug. The communities with five or more FMLS sales in the window. */
   sold?: ReadonlyMap<string, SoldFacts>;
   /** The day the figures were gathered, YYYY-MM-DD. */
@@ -1089,6 +1107,24 @@ function highway(c: BuildCommunity, ctx: BuildContext): Profile['highway'] | und
 }
 
 /**
+ * The drive to each place of work, in whole minutes, rush no quicker than
+ * off-peak; a place with a figure that is not a drive is left out, and a
+ * community with none has no block.
+ */
+function commute(c: BuildCommunity, ctx: BuildContext): Profile['commute'] | undefined {
+  const facts = ctx.inputs.commutes?.get(c.slug);
+  if (!facts) return undefined;
+  const to: NonNullable<Profile['commute']>['to'] = {};
+  for (const place of WORK_PLACES) {
+    const d = facts.to[place];
+    if (!d || !(d.offPeak > 0) || !(d.rush > 0)) continue;
+    const offPeak = Math.max(1, Math.round(d.offPeak));
+    to[place] = { offPeak, rush: Math.max(offPeak, Math.round(d.rush)) };
+  }
+  return Object.keys(to).length > 0 ? { asOf: facts.asOf, to } : undefined;
+}
+
+/**
  * A kind of home is the community's when two fifths of its sales are that
  * kind — so one that sells houses and townhomes about evenly is both, and one
  * with a few attached homes among its houses is houses. A fifth until
@@ -1169,6 +1205,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const safe = safety(c, ctx);
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
+  const drives = commute(c, ctx);
   const sold = homeFacts(c, ctx);
   const prices = priceRange(c, ctx);
 
@@ -1180,7 +1217,8 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (value?.holding) sources.push({ name: 'Percho county estimates' });
   if (cityEvents) sources.push({ name: cityEvents.source });
   if (safe) sources.push({ name: 'FEMA National Flood Hazard Layer' });
-  if (safe || ramp) sources.push({ name: 'OpenStreetMap' });
+  if (safe || ramp || drives) sources.push({ name: 'OpenStreetMap' });
+  if (drives) sources.push({ name: 'Google Maps traffic, measured for nearby cities' });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });
   if (sold || prices || (schools.length > 0 && page.basis === 'listings'))
@@ -1208,6 +1246,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(value ? { homeValue: value } : {}),
     ...(worth ? { estimate: worth } : {}),
     ...(ramp ? { highway: ramp } : {}),
+    ...(drives ? { commute: drives } : {}),
     ...(sold ? { homeFacts: sold } : {}),
     ...(prices ? { priceRange: prices } : {}),
     ...(said ? { words: said } : {}),

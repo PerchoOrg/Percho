@@ -44,9 +44,9 @@ import {
 	type PlaceMatch,
 	placeMatches,
 } from "@percho/shared/recommend";
+import { regionOf } from "@percho/shared/regions";
 import type { OptionMatch, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
-import { regionOf } from "./regions";
 import type { TradeoffAnswer } from "./signals";
 
 export type Why = "buying" | "renting" | "agent" | "exploring";

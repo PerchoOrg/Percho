@@ -1,31 +1,35 @@
+import type { WorkPlace } from "@percho/shared/community-profile";
 import {
 	type FinderPlace,
+	budgetWords,
 	groupsOn,
 	kindsWords,
-	moreCount,
 	nearPlaces,
-	priceWords,
-	whereWords,
+	searchMoreCount,
+	searchWhereWords,
 } from "@percho/shared/finder";
 /**
- * The Search tab's list (phase742): the conditions in one line, and the
- * communities that pass, two across — six to a screen instead of one film at
- * a time.
+ * The Search tab's list (phase742): the conditions in one row, and the
+ * communities that pass — many to a screen instead of one film at a time.
  *
  * Owner, 2026-12-07: 「用版本四」 (`/demos/community-filter-v2`), then 「可以」
  * to Search opening on this with the map behind a switch, and 「片子」 for what
  * a tile opens: the film, in a deck of the result that pages left and right.
  *
- * The slots are outlined buttons (phase745): they were bare words with a
- * caret, and shown both on `/demos/search-switch-v1` the owner took "2", the
- * row Zillow and Redfin have — a thing that looks pressable. One colour
- * still: a slot with something chosen fills green.
+ * The slots are outlined buttons that fill green when set (phase745; owner
+ * took "2" on `/demos/search-switch-v1`, the row Zillow and Redfin have).
  *
- * A second row, nine kinds as underlined words, stood under the slots until
- * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
- * `/demos/app-subtraction-v1`). Seven said what Home and More already offer;
- * big lots, the one that did not, is More's "Lot size" and counts in its
- * slot like any other.
+ * Phase1095 (owner, 2026-12-21, over `/demos/search-saved-v1`…`v3`):
+ *   · the words are on the photographs (「搜索展示页面能不能更沉浸一点 文字占的
+ *     有点多 或者说文字能放到卡片里吗」) — small tiles, two across, unless the
+ *     buyer asks for large ones with the button in the search box (「就全部
+ *     小图 然后给个大图选项」; a size chosen by the photograph's own shape
+ *     was drawn and turned down). With a place of work chosen a tile says the
+ *     rush-hour minutes to it.
+ *   · no "244 places" line: the sheet's button says how many, and Clear sits
+ *     at the end of the slots row.
+ *   · the slots are Search's own: Where (places and the drive to work), a
+ *     price range, Home type, More (`SearchSheet`).
  *
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
@@ -39,14 +43,15 @@ import {
 	Text,
 	View,
 } from "react-native";
+import { coverCardUrl } from "../../lib/api/base";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
-import { communityLines, figuresLine, tileLines } from "../../lib/place/lines";
+import { communityLines } from "../../lib/place/lines";
 import { foundAmong } from "../../lib/search/finder-answer";
-import { LOTS_KIND, useFinderStore } from "../../state/finder";
+import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { PlaceTag, PlaceTile } from "../PlaceTile";
-import { FinderSheet, type FinderSheetName } from "./FinderSheet";
+import { PhotoTile, PlaceTag } from "../PlaceTile";
+import { SearchSheet, type SearchSheetName } from "./SearchSheet";
 
 /** A community with what the finder reads off it. */
 export interface FinderEntry extends FinderPlace {
@@ -59,7 +64,6 @@ const GAP = 10;
 export function Finder({
 	entries,
 	answered,
-	ordered,
 	topInset,
 	bottomInset,
 	onOpen,
@@ -71,8 +75,6 @@ export function Finder({
 	 * until it answers or when it cannot be reached — then read here.
 	 */
 	answered: ReadonlySet<string> | null;
-	/** Whether that order is the buyer's own — said under the count. */
-	ordered: boolean;
 	/** Room for the search box that floats over the top. */
 	topInset: number;
 	bottomInset: number;
@@ -80,28 +82,28 @@ export function Finder({
 	onOpen: (result: readonly CommunityCardV3[], index: number) => void;
 }) {
 	const filters = useFinderStore((s) => s.filters);
-	const kind = useFinderStore((s) => s.kind);
+	const tiles = useFinderStore((s) => s.tiles);
 	const setFilters = useFinderStore((s) => s.setFilters);
-	const setKind = useFinderStore((s) => s.setKind);
 	const clear = useFinderStore((s) => s.clear);
-	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
+	const [sheet, setSheet] = useState<SearchSheetName | null>(null);
 
 	const found = useMemo(
-		() => foundAmong(entries, filters, kind, answered),
-		[entries, filters, kind, answered],
+		() => foundAmong(entries, filters, "all", answered),
+		[entries, filters, answered],
 	);
 	// Nothing passes: what misses one thing, rather than an empty page.
 	const near = useMemo(
-		() => (found.length === 0 ? nearPlaces(entries, filters, kind) : []),
-		[found.length, entries, filters, kind],
+		() => (found.length === 0 ? nearPlaces(entries, filters) : []),
+		[found.length, entries, filters],
 	);
 	const shown = found.length > 0 ? found : near;
 	const cards = useMemo(() => shown.map((e) => e.card), [shown]);
-	const narrowed = groupsOn(filters).length > 0 || kind !== "all";
-	// More's lot size is held as the kind (`state/finder.ts`): one more set.
-	const more = moreCount(filters) + (kind === LOTS_KIND ? 1 : 0);
+	// A place of work alone narrows nothing, but it is something to clear.
+	const narrowed = groupsOn(filters).length > 0 || filters.commute !== null;
+	const more = searchMoreCount(filters);
+	const big = tiles === "big";
 
-	const slot = (name: FinderSheetName, words: string, set: boolean) => (
+	const slot = (name: SearchSheetName, words: string, set: boolean) => (
 		<Pressable
 			style={[styles.slot, set && styles.slotOn]}
 			onPress={() => setSheet(name)}
@@ -124,50 +126,65 @@ export function Finder({
 					showsHorizontalScrollIndicator={false}
 					contentContainerStyle={styles.slots}
 				>
-					{slot("where", whereWords(filters.where), filters.where.length > 0)}
-					{slot("price", priceWords(filters.price), filters.price.length > 0)}
-					{slot("kinds", kindsWords(filters.kinds), filters.kinds.length > 0)}
+					{slot(
+						"where",
+						searchWhereWords(filters),
+						filters.where.length > 0 || filters.commute !== null,
+					)}
+					{slot(
+						"price",
+						budgetWords(filters.budget, "Price", "–"),
+						filters.budget !== null,
+					)}
+					{slot(
+						"kinds",
+						kindsWords(filters.kinds, "Home type"),
+						filters.kinds.length > 0,
+					)}
 					{slot("more", more > 0 ? `More · ${more}` : "More", more > 0)}
+					{narrowed && (
+						<Pressable onPress={clear} hitSlop={10} accessibilityRole="button">
+							<Text style={styles.clear}>Clear</Text>
+						</Pressable>
+					)}
 				</ScrollView>
 			</View>
 
-			<View style={styles.countRow}>
-				<Text style={styles.count}>
-					{found.length > 0
-						? `${found.length} ${found.length === 1 ? "place" : "places"}${ordered ? " · best match first" : ""}`
-						: near.length > 0
-							? "Nothing matches all of it. Close:"
-							: "Nothing matches."}
+			{found.length === 0 && (
+				<Text style={styles.none}>
+					{near.length > 0
+						? "Nothing matches all of it. Close:"
+						: "Nothing matches."}
 				</Text>
-				{narrowed && (
-					<Pressable onPress={clear} hitSlop={10} accessibilityRole="button">
-						<Text style={styles.clear}>Clear</Text>
-					</Pressable>
-				)}
-			</View>
+			)}
 
 			<FlatList
+				// One across and two across are different lists to FlatList.
+				key={tiles}
 				style={styles.list}
 				data={shown}
 				keyExtractor={(e) => e.id}
-				numColumns={2}
-				columnWrapperStyle={styles.pair}
+				numColumns={big ? 1 : 2}
+				{...(big ? {} : { columnWrapperStyle: styles.pair })}
 				contentContainerStyle={[
 					styles.grid,
 					{ paddingBottom: bottomInset + 16 },
 				]}
 				renderItem={({ item, index }) => (
-					<Tile entry={item} onPress={() => onOpen(cards, index)} />
+					<Tile
+						entry={item}
+						big={big}
+						work={filters.commute?.to}
+						onPress={() => onOpen(cards, index)}
+					/>
 				)}
 			/>
 
-			<FinderSheet
+			<SearchSheet
 				sheet={sheet}
 				places={entries}
 				filters={filters}
-				kind={kind}
 				onChange={setFilters}
-				onKind={setKind}
 				onClose={() => setSheet(null)}
 			/>
 		</View>
@@ -175,43 +192,67 @@ export function Finder({
 }
 
 /**
- * A community: its cover and the three lines of `lib/place/lines.ts`
- * (phase958) — the shared `PlaceTile`, which the Saved tab's grid draws too
- * (phase772), with Saved's "Community" tag on the cover (phase774, owner:
- * 「Search 应该显示community tag similar to saved」). No school grade: the
- * owner took its letter off in phase744 (2026-12-07: 「结果preview去掉学校评
- * 级的字母」), which `tileLines` keeps for every tile.
+ * A community on its photograph, with Saved's "Community" tag (phase774;
+ * owner: 「Search 应该显示community tag similar to saved」). No school grade:
+ * the owner took its letter off the tiles in phase744 (「结果preview去掉学校评
+ * 级的字母」).
  */
 function Tile({
 	entry,
+	big,
+	work,
 	onPress,
 }: {
 	entry: FinderEntry;
+	big: boolean;
+	work: WorkPlace | undefined;
 	onPress: () => void;
 }) {
 	const { card } = entry;
-	const lines = tileLines(communityLines(card), "community");
+	const lines = communityLines(card);
+	const rush = work ? card.commute?.to[work]?.rush : undefined;
+	const minutes = rush !== undefined ? `${rush} min` : undefined;
 	return (
-		<PlaceTile
-			style={styles.tile}
-			imageUrl={card.heroUrl}
-			lines={lines}
+		<PhotoTile
+			style={big ? styles.tileBig : styles.tile}
+			// The small tile is the portrait card the site cuts; the large one
+			// is the row's width, from the photograph itself.
+			imageUrl={big ? card.heroUrl : coverCardUrl(card.heroUrl)}
+			name={lines.name}
+			{...(lines.price ? { price: lines.price } : {})}
+			small={minutes ?? card.city}
+			big={`${lines.where}${minutes ? ` · ${minutes} at rush hour` : ""}`}
+			size={big ? "big" : "small"}
 			corner={<PlaceTag word="Community" />}
 			onPress={onPress}
-			accessibilityLabel={`${lines.name}, ${lines.where}, ${figuresLine(lines)}. Watch`}
+			accessibilityLabel={[
+				lines.name,
+				lines.where,
+				lines.price,
+				minutes && `${minutes} at rush hour`,
+				"Watch",
+			]
+				.filter(Boolean)
+				.join(", ")}
 		/>
 	);
 }
 
 const styles = StyleSheet.create({
 	fill: { ...StyleSheet.absoluteFill, backgroundColor: colors.surface },
-	slots: { paddingHorizontal: GUTTER, paddingVertical: 6, gap: 8 },
+	slots: {
+		paddingHorizontal: GUTTER,
+		paddingTop: 6,
+		paddingBottom: 10,
+		gap: 6,
+		alignItems: "center",
+	},
 	slot: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 4,
 		height: 36,
-		paddingHorizontal: 13,
+		paddingHorizontal: 10,
 		borderRadius: 18,
 		borderWidth: 1,
 		borderColor: colors.border,
@@ -220,18 +261,22 @@ const styles = StyleSheet.create({
 	slotTxt: { ...textStyles.footnote, fontWeight: "500", color: colors.ink },
 	slotTxtOn: { color: colors.surface, fontWeight: "600" },
 	caret: { fontSize: 11, color: colors.ink2 },
-	countRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
+	clear: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
+		paddingHorizontal: 4,
+	},
+	none: {
+		...textStyles.footnote,
+		fontSize: 14,
+		color: colors.ink2,
 		paddingHorizontal: GUTTER,
-		paddingTop: 10,
 		paddingBottom: 8,
 	},
-	count: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
-	clear: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	list: { flex: 1 },
-	grid: { paddingHorizontal: GUTTER, rowGap: 14 },
+	grid: { paddingHorizontal: GUTTER, rowGap: GAP },
 	pair: { gap: GAP },
 	tile: { flex: 1, maxWidth: "50%" },
+	tileBig: { flex: 1 },
 });
