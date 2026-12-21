@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 18:48 UTC — phase1110.4: OTA — "median price", the figures edge to edge, the name at the right end; 36 + 34 + 33 + 37, narrow
+
+**Owner**: 「做」 (off `/demos/card-figures-even-v2`, whose page said: the word first, then one OTA to the four).
+**Server**: read back after the deploy (`/api/mobile/feed?stage=4&videosOnly=1`, one request, cache MISS 18:48): 235 community cards "median price", 7 "city median price", 2 "median asking price" (unchanged), 53 city cards "median price".
+**OTA**: one patch, `git diff --binary 9c784dcf6 a69a64e8d -- apps/mobile packages/shared` (phase1110.3 only), on phase1111.2's tags in ws5, script `/tmp/percho-scratch/ota1110/run.sh` (phase1111's with this change's checks: `figureSlotWidths`, no `figureColumnWeights`, space-between, the name's auto margin, `PRICE_LABEL = 'median price'`, the city page's "Median price"); fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing.
+- 36 → `e0302db7-c505-42f4-bf6d-e1b8a4b86790` on `ota/0c17b1ed`, 1436/1436 — main apart from phase1105's device id
+- 34 → `51191a34-d367-41c9-b316-3273133ba971` on `ota/e206924f`, 1436/1436 — the same, `app.json` apart
+- 33 → `e1275ea6-1d06-48fc-981c-fb2193d955ad` on `ota/a46e2b05`, 1431/1431 — main apart from push and the device id
+- 37 → `ad52a0d5-6bc6-4aaf-a2bc-14ba5e2cb5f2` on `ota/031a0f3a`, 1439/1439 — main but `buildNumber` 37
+**Next bases: 36 `ota/e0302db7-c505-42f4-bf6d-e1b8a4b86790`, 34 `ota/51191a34-d367-41c9-b316-3273133ba971`, 33 `ota/e1275ea6-1d06-48fc-981c-fb2193d955ad`, 37 `ota/ad52a0d5-6bc6-4aaf-a2bc-14ba5e2cb5f2`.** Tags on origin.
+**Not yet seen on a device**: the layout shows from the second cold start after the update; the word is on every phone already.
+
 ## 2026-12-21 18:44 UTC — phase1110.3: "median price"; the figures edge to edge, the name at the right end — server live at deploy, the phone by OTA
 
 **Owner**, off `/demos/card-figures-even-v2`: 「做」.
