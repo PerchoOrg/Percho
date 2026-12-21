@@ -1,8 +1,8 @@
 /**
- * The place line and three figures the phone prints above a feed card
+ * The place line and the figures the phone prints above a feed card
  * (phase378) — what a film cannot show: what homes cost, how the schools
  * stand, how far Atlanta is from a city and, for a community, when its homes
- * were built.
+ * were built and what its association asks a month (phase1103).
  *
  * A community's third figure was the drive to the nearest highway until
  * phase1096 (owner, 2026-12-21: 「几分钟上高速确实不是一个很有用的数据 有没有别
@@ -111,7 +111,8 @@ const GRADE_LABEL = 'schools';
  * back from the word (`gradeIndexOf`), from its phase1100 update on.
  *
  * Past the top half there is no word, and the cell reads as it did before
- * the letters: "Top 62%" over "best school nearby".
+ * the letters: "Top 62%" over "best school" — "best school nearby" until
+ * phase1103, cut short in a row of four.
  */
 function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell | null {
   const rows = (ranks?.rows ?? []).filter((r) => r.group === SCHOOLS_GROUP).slice(0, 3);
@@ -122,7 +123,7 @@ function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell |
     ? { value: word, label: GRADE_LABEL, topic: 'schools' }
     : {
         value: `Top ${best}%`,
-        label: rows.length === 1 ? 'school nearby' : 'best school nearby',
+        label: rows.length === 1 ? 'school nearby' : 'best school',
         topic: 'schools',
       };
 }
@@ -150,6 +151,23 @@ function builtCell(homeFacts: CommunityProfile['homeFacts'] | undefined): Glance
   return { value: String(homeFacts.built.mid), label: 'year built' };
 }
 
+/**
+ * What the association asks a month — "$125/mo" over "HOA fee", to the $5 as
+ * the Explore page says it ("about $125 a month"); "$0/mo" where the homes
+ * pay none (`paysDues`: under half the sales list a fee). The fourth figure
+ * since phase1103 (owner, 2026-12-21: 「社区卡上方 加一个hoa fee 一共四个数据」,
+ * then 「17」 off `/demos/card-hoa-figure-v1` and 「没有hoa为啥不是0？」). No
+ * sales counted, no figure.
+ *
+ * "/mo" keeps it off the price: a phone reads a card's price as its first
+ * figure that is "$" and a number alone (`dollarsOf`).
+ */
+function duesCell(homeFacts: CommunityProfile['homeFacts'] | undefined): GlanceCell | null {
+  if (!homeFacts) return null;
+  const monthly = Math.round((homeFacts.duesMonthly ?? 0) / 5) * 5;
+  return { value: `$${monthly}/mo`, label: 'HOA fee' };
+}
+
 const present = (cells: Array<GlanceCell | null>): GlanceCell[] =>
   cells.filter((c): c is GlanceCell => c !== null);
 
@@ -173,6 +191,7 @@ export function communityGlance(
     homesCell(c.profile),
     featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
     builtCell(c.profile?.homeFacts),
+    duesCell(c.profile?.homeFacts),
   ]);
   return {
     place: {

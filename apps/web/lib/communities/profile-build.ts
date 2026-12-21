@@ -178,7 +178,8 @@ export interface SoldFacts {
   built: HomeSpan | null;
   sqft: HomeSpan | null;
   lotAcres: HomeSpan | null;
-  duesMonthly: HomeSpan | null;
+  /** Over the sales that list a fee; `sales` is how many did (absent on a row from before it was kept). */
+  duesMonthly: (HomeSpan & { sales?: number }) | null;
   amenityShare: Partial<Record<HomeAmenity, number>>;
   /** Bedrooms and what the homes have (phase1093); absent on a row built before it. */
   beds?: HomeSpan | null;
@@ -1178,6 +1179,21 @@ const AMENITY_SHARE = 0.5;
 const FEATURE_SHARE = 0.5;
 
 /**
+ * Whether the homes here pay an association: half the sales or more list a
+ * fee (phase1103). The dues are the middle of the sales that list one, so
+ * where three condos of 83 sales did (Garden Hills) the figure was their
+ * $550 — for a street of houses that pay none. Owner, 2026-12-21, of the
+ * card's HOA fee: 「没有hoa为啥不是0？」. Under half, the community has no
+ * dues, as one with under three fees on record has none: the card prints
+ * $0, Search counts it inside any ceiling. A row from before the count was
+ * kept is taken at its figure.
+ */
+function paysDues(facts: SoldFacts): boolean {
+  const listed = facts.duesMonthly?.sales;
+  return listed === undefined || listed * 2 >= facts.sales;
+}
+
+/**
  * What the homes sold here are: kinds, age, size, lot, dues, amenities. The
  * spans are passed on whole — the page prints a range, Search and the feed's
  * questions read the middle.
@@ -1196,7 +1212,7 @@ function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] |
     ...(facts.built ? { built: facts.built } : {}),
     ...(facts.sqft ? { sqft: facts.sqft } : {}),
     ...(facts.lotAcres ? { lotAcres: facts.lotAcres } : {}),
-    ...(facts.duesMonthly ? { duesMonthly: facts.duesMonthly.mid } : {}),
+    ...(paysDues(facts) && facts.duesMonthly ? { duesMonthly: facts.duesMonthly.mid } : {}),
     amenities: HOME_AMENITIES.filter((a) => (facts.amenityShare[a] ?? 0) >= AMENITY_SHARE),
     ...(facts.beds ? { beds: facts.beds } : {}),
     ...(facts.featureShare

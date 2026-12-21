@@ -502,6 +502,34 @@ describe('buildProfile', () => {
       // Named on half the listings or more.
       amenities: ['pool', 'tennis', 'lake'],
     });
+    // A fee on fewer than half the sales — three condos among the houses — is
+    // no dues to speak of (phase1103); half or more, the fee-payers' middle.
+    const duesOn = (listed: number) =>
+      buildProfile(
+        subject,
+        buildContext({
+          ...inputs,
+          sold: new Map([
+            [
+              'windward',
+              {
+                sales: 130,
+                from: '2024-12-01',
+                kindShare: { house: 1, townhome: 0, condo: 0 },
+                built: { lo: 1986, mid: 1996, hi: 2000 },
+                sqft: null,
+                lotAcres: null,
+                duesMonthly: { lo: 300, mid: 550, hi: 700, sales: listed },
+                amenityShare: {},
+                price: { lo: 450_000, mid: 620_000, hi: 900_000, basis: 'sold', count: 130 },
+              },
+            ],
+          ]),
+        }),
+      )?.homeFacts?.duesMonthly;
+    expect(duesOn(3)).toBeUndefined();
+    expect(duesOn(64)).toBeUndefined();
+    expect(duesOn(65)).toBe(550);
     // Seven houses and three townhouses sold is a community of houses.
     const mostly = buildProfile(
       subject,
