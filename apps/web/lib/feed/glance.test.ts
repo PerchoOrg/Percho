@@ -1,6 +1,6 @@
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import { describe, expect, it } from 'vitest';
-import { cityGlance, communityGlance, fromDowntown } from './glance';
+import { cityGlance, communityGlance } from './glance';
 
 const school = (label: string, rank: string, of: string, percentile: number) => ({
   group: 'Schools',
@@ -34,17 +34,6 @@ const windward = {
 
 const at = { lat: 34.097563, lng: -84.238572 };
 
-describe('fromDowntown', () => {
-  it('measures a straight line and names the side of the city', () => {
-    const windwardAt = fromDowntown(at);
-    expect(Math.round(windwardAt.miles)).toBe(25);
-    expect(windwardAt.side).toBe('north');
-    // Buford sits up I-85, not up GA-400.
-    expect(fromDowntown({ lat: 34.078223, lng: -83.955384 }).side).toBe('northeast');
-    expect(fromDowntown({ lat: 33.45, lng: -84.39 }).side).toBe('south');
-  });
-});
-
 describe('communityGlance', () => {
   it('names the place and prints the three figures the Explore page holds', () => {
     expect(
@@ -64,7 +53,6 @@ describe('communityGlance', () => {
         // 472 is 2%, #31 of 443 is 7% — and the figure is the best of the
         // three as a letter, over two plain words.
         { value: 'A+', label: 'schools', topic: 'schools' },
-        { value: '25 mi', label: 'north of Atlanta', topic: 'convenience' },
       ],
     });
   });
@@ -90,20 +78,29 @@ describe('communityGlance', () => {
     );
   });
 
-  it('says the drive to the highway where it was measured, over the distance to Atlanta', () => {
-    const measured = {
+  it('says when its homes were built, and nothing of the highway (phase1096)', () => {
+    const counted = {
       ...windward,
       highway: {
         display: '3 min',
         label: 'to GA-400',
         basis: 'Drive to the nearest GA-400 on-ramp, 0.9 mi, without traffic',
       },
-    };
-    expect(communityGlance({ city: 'Alpharetta', ...at, profile: measured })?.cells[2]).toEqual({
-      value: '3 min',
-      label: 'to GA-400',
-      topic: 'convenience',
-    });
+      homeFacts: {
+        sales: 130,
+        since: '2024-12',
+        kinds: ['house'],
+        built: { lo: 1986, mid: 1996, hi: 2000 },
+        amenities: [],
+      },
+    } as CommunityProfile;
+    const glance = communityGlance({ city: 'Alpharetta', ...at, profile: counted });
+    expect(glance?.cells[2]).toEqual({ value: '1996', label: 'year built' });
+    expect(glance?.named?.[2]).toEqual({ value: '1996', label: 'year built' });
+    // No count of its sales: two figures, not the highway in the third.
+    expect(communityGlance({ city: 'Alpharetta', ...at, profile: windward })?.cells).toHaveLength(
+      2,
+    );
   });
 
   it("prints a place's own figure in the schools slot, when it has one", () => {

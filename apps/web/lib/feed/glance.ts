@@ -1,7 +1,16 @@
 /**
  * The place line and three figures the phone prints above a feed card
  * (phase378) — what a film cannot show: what homes cost, how the schools
- * stand, how far Atlanta is from a city and the highway from a community.
+ * stand, how far Atlanta is from a city and, for a community, when its homes
+ * were built.
+ *
+ * A community's third figure was the drive to the nearest highway until
+ * phase1096 (owner, 2026-12-21: 「几分钟上高速确实不是一个很有用的数据 有没有别
+ * 的选择」, then of the drive to downtown, the HOA fee and the year built:
+ * 「建造年份吧」). The score and the parts of the metro read a community's
+ * highway from that label; since phase1096 they read the pool's own
+ * `highway` field (`communityItem`), which a phone has from its phase1096
+ * bundle on.
  *
  * Owner 2026-11-23, of the header that used to sit above the card: "感觉还是以
  * 填充为主 信息本身也和卡片有重合". It repeated the card's name; this says what the
@@ -26,7 +35,6 @@
  * Pure — the callers hand in rows they have already read.
  */
 
-import { haversineMiles } from '@/lib/geo/distance';
 import type { CityFundamentals } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { GlanceCell, PlaceGlance } from '@percho/shared/glance';
@@ -34,37 +42,7 @@ import { usdShort } from '@percho/shared/money';
 import { rankShare } from '@percho/shared/rank-share';
 import { schoolGrade, typicalShare } from '@percho/shared/school-grade';
 
-/** Five Points — where "downtown Atlanta" is measured from. */
-const DOWNTOWN = { lat: 33.7537, lng: -84.3901 };
-const COMPASS = [
-  'north',
-  'northeast',
-  'east',
-  'southeast',
-  'south',
-  'southwest',
-  'west',
-  'northwest',
-] as const;
-
-const rad = (deg: number) => (deg * Math.PI) / 180;
-
-/** Straight-line miles from downtown and the compass point the place lies on. */
-export function fromDowntown(at: { lat: number; lng: number }): { miles: number; side: string } {
-  const dLng = rad(at.lng - DOWNTOWN.lng);
-  const miles = haversineMiles(DOWNTOWN, at);
-  const y = Math.sin(dLng) * Math.cos(rad(at.lat));
-  const x =
-    Math.cos(rad(DOWNTOWN.lat)) * Math.sin(rad(at.lat)) -
-    Math.sin(rad(DOWNTOWN.lat)) * Math.cos(rad(at.lat)) * Math.cos(dLng);
-  const bearing = (Math.atan2(y, x) * 180) / Math.PI;
-  const side = COMPASS[Math.round(((bearing + 360) % 360) / 45) % 8] ?? 'north';
-  return { miles, side };
-}
-
 type Point = { lat?: number | null; lng?: number | null };
-
-const pointOf = (p: Point) => (p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : null);
 
 const SCHOOLS_GROUP = 'Schools';
 
@@ -149,25 +127,16 @@ function featureCell(feature: CommunityProfile['feature'] | undefined): GlanceCe
 }
 
 /**
- * The drive to the nearest highway on-ramp — "6 min" over "to I-85" — as the
- * community's Convenience tile prints it. It took the straight-line distance
- * to Atlanta's place (owner 2026-11-27: 「好就写上高速时长」): that figure was
- * the same on every community of a city, and the city's card has said it.
+ * When a community's homes were built — the middle sale's year, "2004" over
+ * "year built" (phase1096). A figure of the homes, not a way into the page:
+ * no topic. Under five sales there is no such figure, and no third cell.
  */
-function highwayCell(highway: CommunityProfile['highway'] | undefined): GlanceCell | null {
-  if (!highway) return null;
-  return { value: highway.display, label: highway.label, topic: 'convenience' };
-}
-
-/**
- * How far out a community nobody has measured the highway for is. Nothing for
- * a place in downtown itself: "0 mi north" says nothing.
- */
-function distanceCell(at: { lat: number; lng: number } | null): GlanceCell | null {
-  if (!at) return null;
-  const { miles, side } = fromDowntown(at);
-  if (miles < 1.5) return null;
-  return { value: `${Math.round(miles)} mi`, label: `${side} of Atlanta`, topic: 'convenience' };
+// It replaced the drive to the nearest highway ("6 min" over "to I-85"),
+// which had replaced the straight-line distance from downtown ("25 mi" over
+// "north of Atlanta") in phase404.20.
+function builtCell(homeFacts: CommunityProfile['homeFacts'] | undefined): GlanceCell | null {
+  if (!homeFacts?.built) return null;
+  return { value: String(homeFacts.built.mid), label: 'year built' };
 }
 
 const present = (cells: Array<GlanceCell | null>): GlanceCell[] =>
@@ -197,12 +166,12 @@ export function communityGlance(
     cells: present([
       homesCell(c.profile),
       featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
-      highwayCell(c.profile?.highway) ?? distanceCell(pointOf(c)),
+      builtCell(c.profile?.homeFacts),
     ]),
     named: present([
       priceRangeCell(c.profile?.priceRange) ?? homesCell(c.profile),
       featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
-      highwayCell(c.profile?.highway) ?? distanceCell(pointOf(c)),
+      builtCell(c.profile?.homeFacts),
     ]),
   };
 }
