@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore 页顶上的照片和视频：第三版</title>
+<style>
+:root{--bg:#fff;--border:#E2E2E2;--ink:#111;--ink2:#5E5E5E;--green:#0E4534;--page:#F4F4F2;
+--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 80px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 10px}
+.lead{font-size:15px;line-height:1.7;color:#333;max-width:780px;margin:0 0 6px}
+section{margin-top:34px;border-top:2px solid #111;padding-top:16px}
+section>h2{font-size:21px;margin:0 0 6px}
+section>p{font-size:14.5px;line-height:1.65;color:#444;max-width:780px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 14px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:700;margin:0 4px 8px;color:var(--green)}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.55;max-width:320px}
+.list{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 20px;max-width:780px;margin-top:14px}
+.list h3{font-size:16px;margin:0 0 6px}.list li{font-size:14.5px;line-height:1.75;color:#333}.list ul{margin:0;padding-left:22px}
+
+/* a 390 pt phone drawn 300 px wide: 1 pt = 0.77 px */
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:300px;height:520px;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.hero{height:340px;background:#222 center/cover;position:relative;flex:0 0 auto}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 32%,rgba(0,0,0,0) 62%,rgba(0,0,0,.62))}
+.hero>*{position:absolute}
+.st{left:0;right:0;top:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;font-size:13px;font-weight:600;color:#fff}
+.disc{top:46px;width:28px;height:28px;border-radius:14px;background:rgba(20,20,20,.45);color:#fff;font-size:12px;line-height:28px;text-align:center}
+/* the card's place label, 12 pt */
+.pp{left:46px;top:51px;background:rgba(20,20,20,.5);color:#fff;font-size:9.5px;border-radius:999px;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp i{font-style:normal;opacity:.75}
+/* the feed's subtitle: New York 15 pt / 20, semibold */
+.sub{left:12px;bottom:22px;right:100px;color:#fff;font-family:var(--serif);font-weight:600;font-size:11.5px;line-height:15.4px;text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap}
+.full{right:12px;bottom:46px;width:26px;height:26px;border-radius:13px;background:rgba(20,20,20,.5);display:flex;align-items:center;justify-content:center}
+.line{left:12px;right:12px;bottom:11px;height:2.3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.line b{display:block;height:100%;border-radius:2px;background:#fff}
+.cred{right:12px;bottom:1px;color:rgba(255,255,255,.55);font-size:7px}
+
+/* the switch, three ways — all 13 pt words */
+.sw{right:12px;bottom:22px;display:flex;align-items:center;font-size:10px;font-weight:600;line-height:15.4px}
+.sw span{color:rgba(255,255,255,.6);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.sw span.on{color:#fff}
+.sw.a{gap:12px}.sw.a span.on{box-shadow:inset 0 -2px 0 #fff}
+.sw.b{gap:5px}.sw.b em{font-style:normal;color:rgba(255,255,255,.6)}
+.sw.c{background:rgba(20,20,20,.42);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:4px;padding:2px}
+.sw.c span{padding:0 7px;border-radius:3px;text-shadow:none}.sw.c span.on{background:rgba(255,255,255,.24)}
+
+.band{background:var(--green);color:#fff;padding:11px 12px 12px;display:flex;align-items:flex-end}
+.band b{display:block;font-size:20px;letter-spacing:-.3px}.band em{font-style:normal;font-size:11px;color:#B9CEC5}
+.band .mp{margin-left:auto;border:1.2px solid #fff;border-radius:999px;font-size:10.5px;font-weight:600;padding:5px 11px}
+.body{padding:10px 12px}
+.deck{background:var(--green);color:#fff;border-radius:10px;text-align:center;font-size:13px;font-weight:600;padding:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Explore 页顶上的照片和视频：第三版</h1>
+<p class="lead">和第二版只差一处：地点和距离从返回键下面移到返回键右边，和右上角的按钮同一行、同一条中线（feed 卡片左上角也是这样）。别的都不变。用的是 Edinburgh 线上的真实照片、地名、距离和字幕；画面照代码按比例画，不是手机截图，字的宽度是浏览器真实排出来的。</p>
+
+<section>
+<h2>一、地点在返回键右边（开关用样式 A）</h2>
+<p>上面一行：返回、地点，右边爱心、分享（视频时多一个静音）。最底下一行：左边字幕，右边开关。底边一条细线。全屏按钮只在视频时出现，在开关上方。</p>
+<div class="row" id="layout"></div>
+</section>
+
+<section>
+<h2>二、开关的三种样式</h2>
+<p>都是 13 号字，比字幕小一号，不抢字幕。都放在字幕右边，同一条基线。都比上一版的白底方块轻。</p>
+<div class="row" id="styles"></div>
+</section>
+
+<div class="list">
+<h3>说明</h3>
+<ul>
+<li>字幕和开关同一排时，字幕那一行剩下的宽度和 feed 卡片上的差不多，现在生成的字幕每一行都放得下，不用缩字、不会折行。</li>
+<li>照片时最底下一行左边是空的，只有开关；照片来自 Google 时，作者名用很小的字放在右下角最底边（Google 的要求）。</li>
+<li>全屏按钮比现在的白色大圆小一圈，换成和右上角一样的半透明深色。</li>
+<li><b>代价</b>：这一行左右都有按钮，地点照片时最多约 230pt 宽、视频时约 190pt；第二版放在返回键下面时有整整一行（约 366pt）。小区里的地名一般放得下，小区外的长地名会被截成「…」，和 feed 卡片上一样。</li>
+</ul>
+</div>
+<div class="list">
+<h3>怎么回</h3>
+<ul><li>地点放哪：回「右边」（这一版）或「下面」（第二版）。</li><li>开关样式：回 A、B 或 C。</li><li>比如「右边 A」。</li></ul>
+</div>
+</div>
+
+<script>
+const PH="https://www.percho.co/api/photo/full/poi/";
+const IMG={
+  school:PH+"95210c50-dba5-498d-888e-558521ea7eab/2da724b7.jpg",
+  pool:PH+"bc0cb289-4e2f-428e-80bc-b1835e77224c/e6b6e7fc910341dbb90099f9826690f5.jpg",
+  club:PH+"bc0cb289-4e2f-428e-80bc-b1835e77224c/fb9eb409eba28cc90ae59d7cff6e591e.jpg",
+};
+const st='<div class="st"><span>9:24</span><span>5G ▮</span></div>';
+const disc=(x,side,ch)=>`<span class="disc" style="${side}:${x}px">${ch}</span>`;
+const page=`<div class="band"><div><b>Edinburgh</b><em>Suwanee, GA</em></div><span class="mp">Map</span></div><div class="body"><div class="deck">Homes in Edinburgh ›</div></div>`;
+const phone=(img,inner)=>`<div class="phone"><div class="scr"><div class="hero" style="background-image:url('${img}')">${st}${inner}</div>${page}</div></div>`;
+const col=(l,h,c)=>`<div class="col"><div class="lbl">${l}</div>${h}${c?`<div class="cap">${c}</div>`:""}</div>`;
+const sw=(style,on)=>style==="b"
+  ? `<span class="sw b"><span class="${on==="p"?"on":""}">Photos</span><em>·</em><span class="${on==="v"?"on":""}">Video</span></span>`
+  : `<span class="sw ${style}"><span class="${on==="p"?"on":""}">Photos</span><span class="${on==="v"?"on":""}">Video</span></span>`;
+// Room between Back (ends 40 px) and the leftmost disc on the right, 6 px each side.
+const label=(d,name,discs)=>`<span class="pp" style="max-width:${300-12-discs*28-(discs-1)*3-6-46}px">📍 ${d?`<i>${d} |</i> `:""}${name}</span>`;
+const back=disc(12,"left","‹");
+const photoTop=back+disc(43,"right","♥")+disc(12,"right","➤");
+const videoTop=back+disc(74,"right","🔊")+disc(43,"right","♥")+disc(12,"right","➤");
+
+const photo=(style,where=["0.7 mi","Riverside Elementary School"],img=IMG.school,credit="Ayyachamy Nagaiahsamy")=>phone(img,
+  photoTop+label(where[0],where[1],2)+sw(style,"p")+
+  `<div class="line"><b style="width:36%"></b></div><span class="cred">Photo: ${credit}</span>`);
+const video=(style,img,where,text,at)=>phone(img,
+  videoTop+label(where[0],where[1],3)+`<span class="full"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8"/></svg></span>`+
+  `<span class="sub">${text}</span>`+sw(style,"v")+
+  `<div class="line"><b style="width:${at}%"></b></div>`);
+
+document.getElementById("layout").innerHTML=
+  col("照片 · 短地名",photo("a",["1.0 mi","Settles Bridge Park"],PH+"0128d736-1fa0-4735-8c34-20684521b130/341b5e8c.jpg","Joshua Thomson"),"放得下。")+
+  col("照片 · 长地名",photo("a"),"右边两个按钮时，最多放到这么宽；Riverside Elementary School 前面加上距离就被截了。")+
+  col("视频",video("a",IMG.pool,["","Edinburgh Pool"],"a pool with a water",18),"视频时右边三个按钮，地点能用的宽度再少一个按钮。小区里的地方只写地名，一般放得下。");
+
+document.getElementById("styles").innerHTML=
+  col("A · 两个词，选中的白色、下面一条短线（我推荐）",video("a",IMG.club,["","Edinburgh Clubhouse"],"The clubhouse anchors",14),"像短视频 app 顶上的切换，没有底框，最贴画面。")+
+  col("B · 两个词中间一个点，选中的白色",video("b",IMG.club,["","Edinburgh Clubhouse"],"The clubhouse anchors",14),"比 A 更安静，但选中的只差在亮度，在亮的画面上不太好分。")+
+  col("C · 半透明的小方框",video("c",IMG.club,["","Edinburgh Clubhouse"],"The clubhouse anchors",14),"和现在的同一个形状，小一圈、换成半透明。最好认，也最像一个按钮。");
+</script>
+</body>
+</html>
