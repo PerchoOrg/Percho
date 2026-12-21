@@ -80,7 +80,7 @@ export interface CityFilm {
     schools: CityDetailDTO['allSchools'];
     /** The city's own middle sale (`city_home_facts`, phase1101) — the card's price. */
     price?: CityDetailDTO['price'];
-    /** How many people live there (`cityPeople`, phase1113) — the card's fourth figure. */
+    /** How many people live there (`cityPeople`, phase1113) — the card's people figure. */
     people?: number | undefined;
   };
 }

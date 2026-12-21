@@ -236,11 +236,11 @@ describe('cityGlance', () => {
       cells: [
         // The page's first home value row, under the cards' one word (phase1110.5).
         { value: '$550K', label: 'median price', topic: 'cost' },
-        // "graduate in 4 years" until phase1113: a quarter of the row is too narrow.
-        { value: '97.5%', label: 'grad rate', topic: 'schools' },
         // Between off-peak (52) and rush (83): one number, not the range —
         // and no miles beside it.
         { value: '68 min', label: 'to Atlanta', topic: 'convenience' },
+        // "graduate in 4 years" until phase1113: a quarter of the row is too narrow.
+        { value: '97.5%', label: 'grad rate', topic: 'schools' },
       ],
     });
   });
@@ -277,7 +277,7 @@ describe('cityGlance', () => {
         ],
       },
     });
-    expect(cityGlance({ ...place, profile: suwanee })?.cells[1]).toEqual({
+    expect(cityGlance({ ...place, profile: suwanee })?.cells.at(-1)).toEqual({
       value: '97.4%',
       // Said as the top one: it is not every school's.
       label: 'top grad rate',
@@ -289,47 +289,54 @@ describe('cityGlance', () => {
     // Johns Creek's seventeen, as its page lists them.
     const shares = [1, 1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 22, 41];
     const schools = shares.map((share) => ({ share }));
-    expect(cityGlance({ ...place, profile: cityProfile(), schools })?.cells[1]).toEqual({
+    expect(cityGlance({ ...place, profile: cityProfile(), schools })?.cells.at(-1)).toEqual({
       value: 'Top-rated',
       label: 'schools',
       topic: 'schools',
     });
     // Buford's thirteen: the middle one is in the top 14%.
     const buford = [6, 7, 7, 10, 10, 12, 14, 16, 18, 25, 29, 32, 47].map((share) => ({ share }));
-    expect(cityGlance({ ...place, profile: cityProfile(), schools: buford })?.cells[1]).toEqual({
-      value: 'Great',
-      label: 'schools',
-      topic: 'schools',
-    });
+    expect(cityGlance({ ...place, profile: cityProfile(), schools: buford })?.cells.at(-1)).toEqual(
+      {
+        value: 'Great',
+        label: 'schools',
+        topic: 'schools',
+      },
+    );
     // No scored school, or a typical one past the scale: the graduation rate.
     for (const none of [[], [{ share: 70 }]]) {
-      expect(cityGlance({ ...place, profile: cityProfile(), schools: none })?.cells[1]?.label).toBe(
-        'grad rate',
-      );
+      expect(
+        cityGlance({ ...place, profile: cityProfile(), schools: none })?.cells.at(-1)?.label,
+      ).toBe('grad rate');
     }
   });
 
   it('gives the drive to the airport for a city on downtown, which is not measured to it', () => {
     const atlanta = cityProfile({ gettingAround: cityProfile().gettingAround.slice(1) });
-    expect(cityGlance({ ...place, profile: atlanta })?.cells[2]).toEqual({
+    expect(cityGlance({ ...place, profile: atlanta })?.cells[1]).toEqual({
       value: '71 min',
       label: 'to airport',
       topic: 'convenience',
     });
   });
 
-  it('says how many people live there, last, and opens the Potential sheet (phase1113)', () => {
+  it('says how many people live there, and opens the Potential sheet; the schools last (phase1113)', () => {
     const cells = cityGlance({
       ...place,
       profile: cityProfile(),
       price: { mid: 600_000 },
       people: 198_591,
     })?.cells;
-    expect(cells).toHaveLength(4);
-    expect(cells?.[3]).toEqual({ value: '199K', label: 'people', topic: 'potential' });
-    expect(
-      cityGlance({ ...place, profile: cityProfile(), people: 2_666 })?.cells.at(-1)?.value,
-    ).toBe('2,666');
+    expect(cells?.map((cell) => cell.label)).toEqual([
+      'median price',
+      'to Atlanta',
+      'people',
+      'grad rate',
+    ]);
+    expect(cells?.[2]).toEqual({ value: '199K', label: 'people', topic: 'potential' });
+    expect(cityGlance({ ...place, profile: cityProfile(), people: 2_666 })?.cells[2]?.value).toBe(
+      '2,666',
+    );
     // No count, no fourth figure.
     expect(cityGlance({ ...place, profile: cityProfile() })?.cells).toHaveLength(3);
   });

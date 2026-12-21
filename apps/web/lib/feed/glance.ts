@@ -329,7 +329,7 @@ function peopleCell(people: number | undefined): GlanceCell | null {
  * a community's (owner, 2026-11-26: 「左上角一会儿是county 一会儿是city很乱」).
  * It led with the county — a city's card already says the city — and that read
  * as a different line on every other card. How far and which way from Atlanta
- * is the third figure's to say.
+ * is the second figure's to say.
  */
 export function cityGlance(c: {
   name: string;
@@ -349,12 +349,13 @@ export function cityGlance(c: {
       lead: cityState(c.name, c.state),
       ...(c.county ? { rest: `${c.county} County` } : {}),
     },
+    // The schools last, as on a community's card (owner, 2026-12-21: 「学校放最后」).
     cells: c.profile
       ? present([
           cityPriceCell(c.price) ?? medianHomeCell(c.profile.compare),
-          citySchoolsCell(c.schools) ?? graduationCell(c.profile.education),
           driveCell(c.profile.gettingAround),
           peopleCell(c.people),
+          citySchoolsCell(c.schools) ?? graduationCell(c.profile.education),
         ])
       : [],
   };

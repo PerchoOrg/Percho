@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 22:31 UTC — phase1113.3: a city card's schools are its last figure — price · drive · people · schools
+
+**Owner**: 「otA」 on phase1113.2 → nothing to send: `apps/mobile` and `packages/shared` have not changed since phase1110.6's OTA, the newest update of each of the four runtimes is still that one, and each draws up to four figures with main's own card code. Then 「学校放最后」.
+**Change**: `cityGlance` — the schools cell (rating word, else the graduation rate) moves from second to last, as on a community's card since phase1106. Server only: the phone's four-slot widths go by the figure (`topic`), not its place.
+**Checks**: `pnpm typecheck` 0, `pnpm test` mobile 1439 / web 2543, biome clean on the changed files.
+**Learnings**: after a server-only card change the phone's first launch still draws the deck it stored, with the old figures; the next launch has the new ones. Say so when telling him a server change is live.
+
 ## 2026-12-21 22:24 UTC — phase1113.2: a city card's fourth figure is its people — the larger of its ZIP codes' count and its own
 
 **Owner**: off `/demos/card-city-size-v1`, 「按你推荐的」 (A, the number, by ZIP code); then, shown that ZIP codes undercount Sandy Springs and four more, 「按照你的建议」 — of the larger / ZIP only / limits only, the larger.
