@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:31 UTC — phase1097.2: demo v3 — the name over the film, the figures under it: sandwich or frame
+
+**Owner** on v2 (phase1097.1): 「有没有可能做成上中下 或者包围形式 / 地址名字在视频上 几个数据在视频下 你给我几个demo看看」. No colour picked from v2.
+**Actions**: `apps/web/public/demos/card-block-unity-v3/index.html` — five phones at 390×844 on one swipe clock (`?mode=rest|half`), the block drawn as main has it now (phase1103–1106: four figures at 17 pt — median home price, year built, HOA fee, schools last — columns 120 / 63 / 81 / 86 by what they hold), the four cards' figures as the live pool sent them today (one request). Every version moves name, film and figures together.
+- **1 上中下·不加框**: tag + name and the grey words above the film on the page, the figures under it (no top rule); 57 + 6 + 537 + 4 + 54 = 658, room above 23. Neighbours' words fade as their card leaves (as v1's A).
+- **2 上中下·一张卡**: one card — a #F2F2F2 band (69) with the name, the film flush (537), a band (60) with the figures; 666, the film's size unchanged.
+- **3 包围·浅色相框** (my pick): the film inset 8 in a #F2F2F2 frame, its own radius 20 (concentric with 28); the name in the frame's top (71), the figures in its foot (60); the film 352 × 513.7 instead of 368 × 537; 644.7, room above 33.
+- **4 包围·深色相框**: 3 on #161616, words white, the tag white with the green word.
+- **现在**, for reference.
+**Costs and rulings on the page**: 3 / 4 narrow the film by 16 pt — the subtitle cutter's width (`captions.py` `MAX_EM` 246/15) would drop to 230/15 and the films on show need `backfill_film_cues.py --playing --apply` (no voice, no render); the figures lose their top rule (the film's edge divides). Named: phase378–379 (2026-11-23, figures under the card for a day, then 「numbers above the card」 — this time the name stays above), phase493 (「全包围太深了」, close to 4).
+**Checks**: headless Chrome at 2240 and 500 wide, rest and mid-swipe; `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his 1–4; colour after (2 / 3 could take v2's C1 tints).
+
 ## 2026-12-21 15:11 UTC — phase1106.3: OTA — widths by content; 36 + 34 + 33 narrow, and 1.2.1 (37)'s first; then the schools last
 
 **Owner**: 「ota」.
