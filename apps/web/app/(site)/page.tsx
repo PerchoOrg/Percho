@@ -124,7 +124,7 @@ export default async function BuyersPage() {
               <span className="n">3</span>
               <h3>Keep the ones that fit</h3>
               <p>
-                Search by price, school grade, a lake, a golf course. Compare three side by side.
+                Search by price, school rating, a lake, a golf course. Compare three side by side.
               </p>
             </div>
           </div>

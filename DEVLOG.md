@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 08:04 UTC — phase1100: the school letters become words — the phone first
+
+**Owner**, off `/demos/school-rating-words-v1` (phase1099): 「做 然后ota」.
+**Objective**: every place that prints a school letter prints its word — A+ → Top-rated, A → Excellent, A− → Great, B+ / B / B− → Good; past the top half unchanged ("Top 58%").
+**Order** (phase1096's): the phone reads a place's grade from the card's printed value (`gradeIndexOf`: Search's filter, the score, the questions' lifts, You's facts), and today's bundles know only letters. So this merge teaches the phone the words and keeps the server's card figures in letters; OTA to 36 / 34 / 33; then phase1100.2 switches the figures in `apps/web/lib/feed/glance.ts`. A phone that has not taken the update in between loses the grade until its next launch.
+**Actions**:
+- `packages/shared/src/glance.ts`: `SCHOOL_WORDS` by `SCHOOL_GRADES` index; `gradeIndexOf` reads a word ("Good" → 3, the best of the B's) or a letter; `gradeWord(index)`.
+- `packages/shared/src/school-grade.ts`: `schoolWord(share)`; the note "Percho's rating …: Top-rated is the top 5%, Excellent the top 10%, Great the top 20%, Good the top half."; header with his words. `schoolGrade` stays — the step a word stands for, and the server's figure until phase1100.2.
+- `packages/shared/src/finder.ts`: "School rating, at least" → Great / Excellent / Top-rated (no "Good": 231 of 244 pass it; a kept B+ choice is dropped by `offered`); the agent's sheet → "Great or better" / "Good or better", values kept (2 and 4) so kept Picks drafts and stored lists still match.
+- Mobile: Explore's and the city page's Schools captions print the word (`schoolWord`); `liked-facts.ts` reads words or letters; the schools question's "Put excellent schools first" and the retired card's "Excellent or better"; the agent's More sheet "School rating".
+- Web: the Picks conditions line "Great schools or better" (`gradeWord`); the site's homepage "school rating" and the agents page's example figures.
+- Tests: `schoolWord`, words read back to their steps (letters too), the note, "Good schools or better" for a list that kept "B or better", You's facts from words.
+**Checks**: typecheck clean (shared, mobile, web); tests mobile 1425/1425, web 2525/2525; unreachable ok; biome clean on every changed file. `pnpm check`'s lint step is red without this change: main's own 10 web errors (the same 10 on a clean copy of `5cedee20c` — admin `PhotoTable.tsx` / `AdminTable.tsx`, `bgm/select.test.ts` …) and ws6's untracked `apps/mobile/dist/` (2).
+
 ## 2026-12-21 07:58 UTC — phase1098.2: the feed card's price is one figure too — phase1098 had changed the other set
 
 **Owner**, after phase1098: 「还是看到一个price range」.

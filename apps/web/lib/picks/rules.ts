@@ -17,7 +17,7 @@ import {
   type PriceBand,
   whereWords,
 } from '@percho/shared/finder';
-import { SCHOOL_GRADES } from '@percho/shared/glance';
+import { gradeWord } from '@percho/shared/glance';
 import { budgetWords } from '@percho/shared/picks';
 import { type BriefHome, homeFitsBrief } from '../buyer-briefs/page';
 
@@ -84,17 +84,15 @@ export function defaultTitle(filters: Pick<FinderFilters, 'where' | 'price'>): s
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The conditions under a list's title: "Houses · Under $750K · Schools A− or better". */
+/** The conditions under a list's title: "Houses · Under $750K · Great schools or better". */
 export function criteriaWords(filters: Partial<FinderFilters> | null): string[] {
   const words: string[] = [];
   const kinds = filters?.kinds ?? [];
   if (kinds.length > 0) words.push(kinds.map((k) => KIND_WORDS[k]).join(' or '));
   const budget = budgetWords(filters?.price ?? []);
   if (budget) words.push(capital(budget));
-  const grade = filters?.grade;
-  if (typeof grade === 'number' && SCHOOL_GRADES[grade]) {
-    words.push(`Schools ${SCHOOL_GRADES[grade]} or better`);
-  }
+  const grade = typeof filters?.grade === 'number' ? gradeWord(filters.grade) : null;
+  if (grade) words.push(`${grade} schools or better`);
   if (typeof filters?.minutes === 'number')
     words.push(`${filters.minutes} min or less to a highway`);
   return words;

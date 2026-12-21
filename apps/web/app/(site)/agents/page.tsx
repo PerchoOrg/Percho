@@ -66,7 +66,7 @@ const PICKED = [
     why: 'The lake is why people stay.',
     figures: [
       ['$1M', 'asking'],
-      ['A+', 'schools'],
+      ['Top-rated', 'schools'],
       ['3 min', 'to GA-400'],
     ],
     homes: 4,
@@ -79,7 +79,7 @@ const PICKED = [
     why: null,
     figures: [
       ['$1.2M', 'asking'],
-      ['A+', 'schools'],
+      ['Top-rated', 'schools'],
       ['20 min', 'to GA-400'],
     ],
     homes: 2,
@@ -92,7 +92,7 @@ const PICKED = [
     why: null,
     figures: [
       ['$1.2M', 'asking'],
-      ['A', 'schools'],
+      ['Excellent', 'schools'],
       ['11 min', 'to GA-400'],
     ],
     homes: 3,

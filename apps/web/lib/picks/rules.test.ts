@@ -94,9 +94,11 @@ describe('criteriaWords', () => {
     expect(criteriaWords({ kinds: ['house'], price: ['to750'], grade: 2, minutes: 10 })).toEqual([
       'Houses',
       '$500K – $750K',
-      'Schools A− or better',
+      'Great schools or better',
       '10 min or less to a highway',
     ]);
+    // Any B is "Good" (phase1100): an older list kept "B or better".
+    expect(criteriaWords({ grade: 4 })).toEqual(['Good schools or better']);
     expect(criteriaWords({ price: ['under500'] })).toEqual(['Under $500K']);
     expect(criteriaWords(null)).toEqual([]);
   });
