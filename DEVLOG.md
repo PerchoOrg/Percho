@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 23:10 UTC — phase1115: 1.2.1 rebuilt as 39 — main with phase1106–1114 — replacing 37 on the version; to App Review
+
+**Owner**: 「又有一些新的改动 全部打包发布」.
+**What is in it**: main `eade6ee6e` — 37 (phase1105) plus phase1106–1114's app work (a figure's column by what it holds, schools last, "median price", the name band and home card, a city card's people, the figures evenly spaced). No native change since 37 (`package.json`, lockfile unchanged; `app.json` only the number). "All changes" checked: ws1–8, the reference worktree and the session worktrees hold no unmerged app work (stray `node_modules` and a 12-03 `listing/[id].tsx` edit only).
+**Actions** (ws5, `phase1115/ios-1-2-1-build-39`): typecheck green, tests green (mobile 1439, web 2543), unreachable ok; lint as on main. EAS production `08eb4f05-8303-4397-9a20-be77fe50038c`, autoIncrement 38 → **39** (committed `52a85c48f` in main's formatting). What's New's figures line now says what the cards say: "median price, year built, HOA fee and school rating"; city cards "the drive to Atlanta and how many people live there".
+**OTA during review**: OTAs have gone to 37's runtime today (phase1106.3–1114.3). 39 has its own runtime (the build number is in the fingerprint), so those do not reach the reviewer — but nothing may be published to 39's runtime while 1.2.1 is in review.
+
 ## 2026-12-21 23:02 UTC — phase1114.3: OTA — a card's figures evenly spaced, all three lines drawn; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
