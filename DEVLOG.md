@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 04:00 UTC — phase1087.3: OTA — the Explore hero made plain; narrow, 36 + 34 + 33
+
+**Owner**: 「ota」, to the message describing phase1087. Since phase1085.3 only `0d886554d` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 76400116d origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (`LINE_HIT` in `TourHero`, no `AroundPage` there, no `onToggleHide` on the community page). ws5's node_modules.
+- 36 → `48391571-b83d-4ac1-b721-97dab162508c` on `ota/027b0ec5`, fingerprint `18e8bc6a…`, vitest 1419/1419 — equals main for the app's paths
+- 34 → `10994be6-1dba-489a-9359-733b0e146e46` on `ota/a39b5de9`, fingerprint `5e73a027…`, vitest 1419/1419 — `app.json` apart
+- 33 → `872ad842-c094-488b-b9f1-7804f8066dd7` on `ota/d5b2822e`, fingerprint `8aeb975e…`, vitest 1414/1414 — `app.json`, `package.json`, the `lib/push` stub apart
+tsc clean on all three; `update:list` read before and after each (nothing foreign); all tagged. **Next bases: 36 `ota/48391571-b83d-4ac1-b721-97dab162508c`, 34 `ota/10994be6-1dba-489a-9359-733b0e146e46`, 33 `ota/872ad842-c094-488b-b9f1-7804f8066dd7`.** Unseen on a device.
+
 ## 2026-12-21 03:46 UTC — phase1087: the Explore hero made plain — built ("右边 A")
 
 **Owner**, on `/demos/explore-hero-v3`: 「右边a」 — the place label beside Back, switch style A. With v1's list (his five cuts, and 4 / 6 / 7 of mine, which he let stand; 5 he kept: 「需要全屏按钮」) and v2's bottom row.
