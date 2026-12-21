@@ -49,7 +49,12 @@ export interface PlaceGlance {
   named?: GlanceCell[];
 }
 
-export const GLANCE_MAX_CELLS = 3;
+/**
+ * The most figures a phone keeps from a card's glance: four since phase1103.5,
+ * when a community's row gained its HOA fee — at three the phone dropped it
+ * while the server sent it (owner, 2026-12-21: 「还是没看到hoa 在卡片上方」).
+ */
+export const GLANCE_MAX_CELLS = 4;
 
 /** School letters, best first — the scale behind the cards' words (none below B−). */
 export const SCHOOL_GRADES = ['A+', 'A', 'A−', 'B+', 'B', 'B−', 'C+', 'C', 'C−', 'D', 'F'] as const;
