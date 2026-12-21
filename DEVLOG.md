@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 18:44 UTC — phase1110.3: "median price"; the figures edge to edge, the name at the right end — server live at deploy, the phone by OTA
+
+**Owner**, off `/demos/card-figures-even-v2`: 「做」.
+**Word (server, live at deploy)**: `packages/shared` `PRICE_LABEL` 'median home price' → 'median price', so every card prints "median price" and the 7 on their city's price "city median price" (`communityPrice`). Comments in `glance.ts`, `cities/detail.ts`, `city.ts` follow. A phone without the update draws it in today's 120 column — it fits (75.7 of ~112).
+**Phone (needs the OTA)**: `place-block.ts` `figureColumnWeights` (shares) → `figureSlotWidths` (points at 17 / 12.5, × the screen's scale): a community's four price 78 / year built 57 / HOA fee 75 / schools 81 by what each holds; a city's three 78 / 115 / 112; a home's three on its film 98 / 75 / 61 (a list price "$1,100,000" — `dollarsOf` does not read it, so matched by "list price"); a home's photos beds 31 / baths 35 / sqft 50 / built 45; two figures or an unknown row → one width each. `figureSlotAlign`: first slot start, last end, others centre. `PlaceBlock.tsx` `FiguresRow`: `justifyContent: "space-between"`, a hairline (`rule`, 36 high, 4 either side) between slots, the outer figures and words aligned to the edges; `name` `marginLeft: "auto"` + `textAlign: "right"`, so the name ends where Map and the figures end. City page Cost sheet "Median price"; community page's Potential tile reads `communityPrice` ("median price").
+**Decisions**: fixed slot widths rather than each card's own content (equal gaps either way): the rules stay put from card to card, as the demo said. The rules are borders, not filled views — the block draws no fills but its white and the tag (`theme/place-block.test.ts`).
+**Tests**: slot widths per kind, one width for two / unknown rows, alignment; source test for space-between, edge alignment, the name's auto margin; city page "Median price"; explore "median price" / "city median price"; web glance labels.
+**Checks** (ws5): typecheck clean; tests mobile 1439, web 2530; unreachable ok; lint red only on files not touched here (mobile `feed.tsx`, `agent/new.tsx`, `around.test.ts`, `probe-session.ts`, ws5's ignored `dist/`; web's nine) — biome clean on every changed file with each package's config.
+**Not seen on a device**: no simulator here; the demo is the drawing.
+**Next**: the OTA to 37 / 36 / 34 / 33 on phase1111.2's bases.
+
 ## 2026-12-21 16:33 UTC — phase1111.2: OTA — the name band and the home card; 36 + 34 + 33 + 37, narrow
 
 **Owner**: 「ota」.

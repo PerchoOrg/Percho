@@ -170,7 +170,7 @@ async function cityPriceById(
 
 /**
  * The census row of a city's comparison with the state, named as one
- * (phase1101): beside the card's and the Cost sheet's "median home price" —
+ * (phase1101): beside the card's and the Cost sheet's "median price" —
  * what homes sold for — it is what owners said their home was worth.
  */
 function censusNamed(fundamentals: CityFundamentals): CityFundamentals {

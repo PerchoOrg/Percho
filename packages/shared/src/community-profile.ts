@@ -158,7 +158,7 @@ export interface CommunityProfile {
   schoolDistrict?: string;
   /**
    * Its city's middle sale (phase1101), where the community has too few sales
-   * of its own: what its card prints as "city median home price".
+   * of its own: what its card prints as "city median price".
    */
   cityPrice?: { city: string; mid: number; sales: number };
   /**
@@ -283,12 +283,16 @@ export interface CommunityProfile {
   sources: CommunityProfileSource[];
 }
 
-/** What every card's and page's price is called (phase1101). */
-export const PRICE_LABEL = 'median home price';
+/**
+ * What every card's and page's price is called (phase1101). "median home
+ * price" until phase1110 — too long for a quarter of the card's row (owner,
+ * 2026-12-21: 「median home price太长了」, then 「词1」).
+ */
+export const PRICE_LABEL = 'median price';
 
 /**
  * A community's price as its card and its page print it (phase1101): the
- * middle of its own FMLS sales, else its city's, "city median home price".
+ * middle of its own FMLS sales, else its city's, "city median price".
  * Null where FMLS has neither — the caller falls back to the estimate.
  * One function, so the card (server) and the page (phone) cannot disagree.
  */
