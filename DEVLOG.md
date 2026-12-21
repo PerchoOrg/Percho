@@ -28,6 +28,10 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 03:28 UTC — phase1086.3: demo v3 — the Explore hero's place label beside Back
+
+**Owner**, on v2: 「能不能把位置距离放到返回键右侧？」. `apps/web/public/demos/explore-hero-v3`: v2 with the label on the top row between Back and the right-hand discs, on their middle line (as the feed card's). Drawn with a short name, a long one and the film, so the cost shows: the label gets ~230 pt among photos (two discs) and ~190 pt with the film (three), against ~366 pt on a row of its own under Back; "0.7 mi | Riverside Elementary School" is cut. Asked: label right (v3) or under (v2), and switch A / B / C.
+
 ## 2026-12-21 03:25 UTC — phase1086.2: demo v2 — the Explore hero: label under Back, the switch on the subtitle row, three switch styles
 
 **Owner**, on `/demos/explore-hero-v1`: 「需要全屏按钮 / 位置距离放到左上角返回键下面 / photo video 向下移动 有没有别的样式 更沉浸的那种 video字幕和他们在同一排 字体15 和feed保持一致 demo看看」.
