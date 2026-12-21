@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:11 UTC — phase1106.3: OTA — widths by content; 36 + 34 + 33 narrow, and 1.2.1 (37)'s first; then the schools last
+
+**Owner**: 「ota」.
+**OTA**: phase1106.1's patch (`git diff --binary be41208c4^1 be41208c4 -- apps/mobile packages/shared`) on phase1103.6's bases, in ws5, script `/tmp/percho-scratch/ota1103/run3.sh`; seen applied (`cell.topic === "schools"`, the base's cap 4, 17 pt, Saved's line), fingerprints matched, tsc clean, vitest green, newest update per runtime = its base.
+- 36 → `83c70bf6-44b7-4e1b-af3f-0ab687929858` on `ota/d87674c9`, 1430/1430 — main apart from phase1105's device id (`device-id.ts`, `events-transport.ts`, `expo-secure-store`, `app.json`)
+- 34 → `bfe894fc-c1dd-47b8-b35d-f6b52f59ef1e` on `ota/3602b3e1`, 1430/1430
+- 33 → `cc6b4722-4b64-4de3-a609-3f6e965a138e` on `ota/bc5307b7`, 1425/1425
+- **37 (1.2.1, TestFlight)** → `13e68975-b483-4922-9d29-4e780d66c7b0` — main `be41208c4` as it is, `buildNumber` 38 → 37 uncommitted, fingerprint `2b4f0ccc…` = the build's runtime, 1433/1433, no update on that runtime before (`run37.sh`). The first OTA on 37: its tag `ota/13e68975…` is its base from here.
+**Next bases: 36 `ota/83c70bf6-44b7-4e1b-af3f-0ab687929858`, 34 `ota/bfe894fc-c1dd-47b8-b35d-f6b52f59ef1e`, 33 `ota/cc6b4722-4b64-4de3-a609-3f6e965a138e`, 37 `ota/13e68975-b483-4922-9d29-4e780d66c7b0`.**
+**Then phase1106.2** (this merge): `glance.ts` — price, year built, HOA fee, schools. Live at deploy. A phone that has not taken the update draws the new order in the old widths (the fee in 63) until its next launch. RELEASE: one bullet.
+
 ## 2026-12-21 15:04 UTC — phase1106: a community's schools to the last column — the phone first, the order held for the OTA
 
 **Owner**: 「school放到最后一列」.
