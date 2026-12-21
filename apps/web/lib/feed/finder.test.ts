@@ -165,3 +165,40 @@ describe("the finder on the server — Search's own conditions (phase1095)", () 
     expect(find({ commute: { to: 'perimeter', max: 45 } })).toEqual([]);
   });
 });
+
+describe('the finder on the server — school district and the highway field (phase1096)', () => {
+  // Northeast of downtown by its bearing, but its drive is to GA-400: North.
+  const POOL3 = [
+    place('ga400', 'Johns Creek', {
+      lat: 34.05,
+      lng: -84.05,
+      schoolDistrict: 'Fulton County',
+      highway: { display: '5 min', label: 'to GA-400' },
+      // The card's third figure is the year built: no highway in it.
+      glance: {
+        place: { lead: 'Johns Creek, GA' },
+        cells: [{ value: '2004', label: 'year built', topic: 'potential' }],
+      },
+    }),
+    place('forsyth', 'Cumming', { lat: 34.2, lng: -84.14, schoolDistrict: 'Forsyth County' }),
+  ];
+  const find = (filters: Partial<FinderFilters>) => {
+    const parsed = finderQuerySchema.parse(
+      Object.fromEntries(
+        new URLSearchParams(`${finderQuery({ ...NO_FILTERS, ...filters }, 'all')}&stage=4`),
+      ),
+    );
+    const { stage: _stage, kind, ...read } = parsed;
+    return findCommunities(POOL3, read, kind);
+  };
+
+  it('finds by school district, any of those chosen', () => {
+    expect(find({ districts: ['Fulton County'] })).toEqual(['ga400']);
+    expect(find({ districts: ['Fulton County', 'Forsyth County'] })).toEqual(['ga400', 'forsyth']);
+  });
+
+  it("reads the highway from its own field, not the card's figures", () => {
+    expect(find({ where: ['|north'] })).toEqual(['ga400', 'forsyth']);
+    expect(find({ where: ['|northeast'] })).toEqual([]);
+  });
+});

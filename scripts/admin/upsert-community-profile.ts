@@ -391,6 +391,7 @@ async function main() {
         if (profile[block]) bump(block);
       }
       if (profile.homeValue?.holding) bump('holding cost');
+      bump(`school district: ${profile.schoolDistrict ?? '(none)'}`);
       if (profile.verdict.good.length + profile.verdict.watch.length > 0) bump('verdict');
     }
     // A profile's `asOf` is today; it alone is not a reason to rewrite a row.
