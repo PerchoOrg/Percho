@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:58 UTC — phase1109: demo — C's styles and words for the Homes button
+
+**Owner**, on `/demos/place-name-band-v2`: 「c 能再设计不同的样式 文字我再选择下」 — C (Homes alone in the band, Map on the film), in more looks, and he picks the words.
+**Demo**: https://www.percho.co/demos/place-name-band-v3 — five looks, each on Waterside, Millwater Crossing at Hamilton Mill and Suwanee's city page (375 pt, SF): 1 small white pill (v2's C); 2 large white pill (38 pt, 17 pt type); 3 white outline (Map's look today); 4 words only, white bold with ›; 5 a full-width row along the band's foot (hairline above, words left, › right; the place alone under the name). A bar of chips, one sideways row each, switches the words on every phone: community — Homes / Homes for sale / See homes / Browse homes / "7 homes for sale" / Homes in <name>; city — Communities / See communities / Browse communities / "18 communities" / Communities in <name>. Map on the film drawn both as the word and as a round folded-map icon disc beside ♡ and share (the stop label keeps more of its name). Counts are illustrative (said on the page); a long "Homes in …" drops to the next line or wraps the pill, shown on Millwater. Colours stay the band's green and white — the amber is `colors.watch` only.
+**Issues**: the first push (`e153fd61a`) carried the demo without this entry — the edit was refused because the file had changed under the checkout; added in phase1109.2.
+**Next**: his number, two words and word-or-icon; build on the community and city pages; then one OTA with phase1107.1.
+
 ## 2026-12-21 15:53 UTC — phase1097.3: demo v4 — the frame grows out of the film
 
 **Owner** on v3 (phase1097.2): 「再设计 / 我要包围 融入的感觉 不要反转太大」.
