@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:35 UTC — phase1097.1: demo v2 — C's colour, three ways
+
+**Owner** on v1: 「c 颜色有点奇怪 再设计一下」.
+**Read as**: C's form taken (the words in the card's upper part, moving with it), its colour not. A leaning, so one more page and no build.
+**Why it looked odd**: v1's upper part was the film's first frame blurred under a white veil — an average of the frame, so trees, brick and sky came out grey-olive (Litchfield Hundred) and a graded sky lavender (The Country Club Of The South). k-means (8 clusters) on eight first frames: the most-present colours are pool blue, flower pink, khaki, olive — none of them safe as a ground either.
+**Actions**: `apps/web/public/demos/card-block-unity-v2/index.html` — v1's C layout unchanged; four phones (C1, C2, C3, then v1's C for reference) and, per version, the same eight real films side by side.
+- **C1 浅色** (my pick): three set tints by what the film's top edge is — sky #E3ECF5, trees #E4ECE2, neither #ECECE9; the words as today (ink, green figures, green tag).
+- **C2 深色，片子往上长**: the film's top mirrored and blurred under black 60% → 45%; words white, the tag white with the green word.
+- **C3 深色纯色**: #1D2834 / #1B2A22 / #262624 by the same three kinds; words white, white tag.
+The eight top edges (first rows of the frame's top quarter): sky 6, trees 1 (Litchfield Hundred), neither 1 (White Columns) — so C1 is pale sky on most cards.
+**Flagged on the page**: C2 and C3 are dark fields (2026-12-01 「头重脚轻」 / 「全包围太深了」); on them the figures turn white (phase494 made them green) and the tag white with the green word (phase990's deep-green tag).
+**Build notes**: C1 / C3 need each film's top-edge kind from the server — the app cannot read pixels; classify the poster's top rows once per film and send it on the feed's card. C2 is core `Image blurRadius` + `expo-linear-gradient`, both already in the binary.
+**Checks**: headless Chrome at 1820 and 500 wide, rest and mid-swipe; `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his C1 / C2 / C3 (or B).
+
 ## 2026-12-21 07:24 UTC — phase1097: demo — the feed's words and its card as one thing
 
 **Owner**: 「卡片和上方的文字总感觉不是一体的 你重新设计一下能不能增加他们的粘合度？」.
