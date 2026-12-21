@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 05:25 UTC — phase1094: the new facts written and read back; demo v3's waiting rows made real
+
+**Follows** phase1093 (above the next entry).
+**Run** (reference worktree, main `d1085537f`): `echo | pnpm db:push` — "Applying migration 20261221060000_community_home_facts_beds_features.sql"; then `community:facts --apply --profiles` — 143,899 closed and 27,796 active rows read, 8,728 rows written, 18 removed, `community:profile` for the 244 filmed: 238 profiles written.
+**Read back** from `/api/mobile/feed` (the filmed pool): 235 of 244 carry `homeFacts.beds` and `.features`. Features — a bedroom on the main level 150, a basement 111, a third garage space 28. Amenities — trails 78, fitness 58, dog park 24 beside the earlier eight, whose counts did not move. Middle bedrooms 2 → 11, 3 → 59, 4 → 79, 5 → 70, 6 → 16; by the 90th sale, 3 or more 231, 4 → 212, 5 → 160, 6 → 80. Against the pool fetched this morning, besides the new keys: three communities' price range (and so their card's figure) changed with the fresher sales; nothing else.
+**Demo** (`apps/web/public/demos/search-saved-v3/`): `data.js` rebuilt from that pool; More's faint rows are working ones — "Bedrooms, at least" 3 / 4 / 5 / 6 (a community passes when its 90th sale has that many, as a price range passes by overlap), "Most homes have" Bedroom on main / Basement / 3-car garage, and Fitness center / Trails / Dog park among the amenities. The 55+ cell is gone and the page says why.
+**Still not built**: the filters in the app, `pool-dto.ts` reading the two new keys, the finder's rules and `/api/mobile/finder` for them. `com.percho.community-facts` is still not loaded in launchd — these figures are as fresh as this hand run.
+**Checks**: the page driven over CDP — each new option's count equals the pool's.
+
 ## 2026-12-21 05:19 UTC — phase1093: community facts — bedrooms, a bedroom on the main level, basement, third garage space, three more amenity words
 
 **Owner**, on the filters `/demos/search-saved-v2` drew as waiting on data: 「需要补数据就补数据」.
