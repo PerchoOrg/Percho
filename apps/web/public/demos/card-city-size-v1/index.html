@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>城市卡第四个数字：城市多大</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1800px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:34px 0 6px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.ctl{position:sticky;top:0;z-index:20;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctl span{font-size:13px;color:#666}
+.row{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.lbl.rec::after{content:"我推荐";font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}
+.lbl.old{color:#777}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul{margin:4px 0;padding-left:20px}
+table.all{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13.5px;width:100%;max-width:800px}
+table.all th,table.all td{padding:6px 10px;border-bottom:1px solid #EEE;text-align:right;white-space:nowrap}
+table.all th:first-child,table.all td:first-child{text-align:left}
+table.all th{background:#F6F6F4;font-weight:700;cursor:pointer}
+table.all td.flag{color:#B4541A;text-align:left;white-space:normal;font-size:12.5px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:30}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:29;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:26}
+.track{position:absolute;left:0;top:0;width:390px;height:844px;will-change:transform}
+.slot{position:absolute;top:191px;width:368px;height:537px}
+.film{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#2a2a2a center/cover no-repeat;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.prog{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.prog i{display:block;height:3px;width:9%;border-radius:2px;background:#fff}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2}
+.act{display:flex;flex-direction:column;align-items:center;gap:5px}
+.act i{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.act span{font-size:11.5px;line-height:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.blk{position:absolute;left:19px;top:60.5px;width:352px;z-index:3;background:#fff}
+
+/* ── the block as the app draws it since phase1110 ── */
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;margin-left:auto;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.map{display:flex;align-items:center;gap:4px;margin-left:10px;color:var(--green);font-size:13.5px;font-weight:700}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--border)}
+.figs>div{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center}
+.figs>div.first{align-items:flex-start}
+.figs>div.last{align-items:flex-end}
+.figs b,.figs em{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.figs .first b,.figs .first em{text-align:left}
+.figs .last b,.figs .last em{text-align:right}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums}
+.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.figs .rule{flex:0 0 0;align-self:center;height:36px;margin:0 4px;border-left:.5px solid var(--border)}
+.figs .new b{color:#B4541A}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>城市卡第四个数字：城市多大</h1>
+<div class="lead">
+<p>城市卡现在三个数字：价格、学校、到亚特兰大的车程。下面三种第四格都是「城市多大」，用 Atlanta、Suwanee、Cumming、Roswell、Hoschton 五张真卡，新加的那格标成橙色方便找（真做时和别的一样是绿色）。</p>
+<ul>
+<li><b>A 人口</b>：「21K / people」。人口普查 2020，按市界算。</li>
+<li><b>B 一个词 + 人口</b>：「Small city / 21K people」。词按人口分四档：1 万以下 Small town，1–5 万 Small city，5–15 万 City，15 万以上 Big city（分档是我定的）。</li>
+<li><b>C 一年卖掉多少套</b>：「890 / sales a year」。FMLS 近两年的成交，和卡上价格是同一批房子、同一片地址。说的是市场多大、选择多不多，不是人多少。</li>
+</ul>
+<p><b>两种数各有一个坑，都是因为「城市」有两种边界</b>：我们的社区和价格是按邮寄地址上写的城市归的，人口是按市界算的。</p>
+<ul>
+<li>市界小、地址区大的地方，人口看着像小镇：Cumming 市区 12,494 人，但地址写 Cumming 的一年卖掉 2,377 套，我们拍了 29 个 Cumming 社区；Hoschton 2,666 人、一年 672 套；Lithonia 2,662 人、一年 930 套。</li>
+<li>反过来，地址大多写别的城市的地方，C 看着很小：Sandy Springs 10.8 万人、一年只有 354 套（地址多写 Atlanta）；Johns Creek 8.2 万人、一年 421 套（地址多写 Duluth、Alpharetta、Suwanee）；Milton、Brookhaven 也是这样。</li>
+</ul>
+<p>选 A 或 B 的话，可以把人口换成「地址写这个城市的那些邮编的人口」（人口普查按邮编也有，免费），就和卡上的社区、价格是同一片地方，Cumming 这类就不会显得小。下面的表里两种数都列了，标橙的是差得多的。</p>
+</div>
+
+<div class="ctl">
+  <button data-mode="play" class="on">自动滑</button>
+  <button data-mode="0">Atlanta</button><button data-mode="1">Suwanee</button><button data-mode="2">Cumming</button><button data-mode="3">Roswell</button><button data-mode="4">Hoschton</button>
+  <span>四台手机同时动</span>
+</div>
+<div class="row" id="row"></div>
+
+<h2 class="sec">53 个城市的两种数</h2>
+<div class="lead"><p>点表头排序。人口是 2020 年人口普查（Cumming 是市区）；一年卖掉多少套是 FMLS 2024 年 12 月到今天的成交折成一年。</p></div>
+<table class="all" id="all"></table>
+
+<div class="ask">
+  <h2>回我 A、B 或 C</h2>
+  <ul>
+    <li><b>A</b> 人口数字。<b>B</b> 一个词加人口。<b>C</b> 一年卖掉多少套。</li>
+    <li>选 A 或 B，再告诉我人口按<b>市界</b>（现成，Cumming 显示 12K）还是按<b>邮编</b>（要算一下，和卡上的社区同一片地方）。我建议按邮编。</li>
+  </ul>
+  <p>四格放不下亚特兰大原来的两个长标签，顺带缩短：「graduate in 4 years」→「grad rate」，「top graduation rate」→「top grad rate」，「drive to the airport」→「to the airport」。另外 16 个城市的学校格是毕业率，标签也一起变。</p>
+  <p>上线要两步：服务器加第四个数字（部署就生效），手机改四格的宽度（OTA）。先 OTA 再上服务器，不然旧版手机会用社区卡的格子宽度排城市卡。</p>
+</div>
+</div>
+
+<script>
+const IMG = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=1100`;
+// The 53 city cards as the live feed sends them today, with population (2020 census) and FMLS sales a year.
+const ALL = [{"n":"Atlanta","w":"Fulton County, GA","u":"88a35109a2ba8eeace9b91c8018de3b2","c":[["$435K","median price"],["90.5%","graduate in 4 years"],["13 min","drive to the airport"]],"p":498715,"y":9482},{"n":"Marietta","w":"Cobb County, GA","u":"b9f3912a88b55dac7f355a4793ee6fe3","c":[["$485K","median price"],["Good","schools"],["35 min","to Atlanta"]],"p":60972,"y":3420},{"n":"Alpharetta","w":"Fulton County, GA","u":"8cc73917ba0c36bbef8ef8aa254842d9","c":[["$725K","median price"],["Top-rated","schools"],["55 min","to Atlanta"]],"p":65818,"y":1645},{"n":"Cumming","w":"Forsyth County, GA","u":"5d9307687f3213bed881a6f1421f4a1f","c":[["$600K","median price"],["Excellent","schools"],["68 min","to Atlanta"]],"p":12494,"y":2377},{"n":"Lawrenceville","w":"Gwinnett County, GA","u":"f3be18be6ff3dc36f64e0c3bf2e2644e","c":[["$390K","median price"],["Good","schools"],["66 min","to Atlanta"]],"p":30629,"y":2406},{"n":"Roswell","w":"Fulton County, GA","u":"3aa1e093d6fa5c06be9dee7c5c504da0","c":[["$660K","median price"],["Great","schools"],["46 min","to Atlanta"]],"p":92833,"y":1197},{"n":"Dallas","w":"Paulding County, GA","u":"9ff80e76d562f52afcb5126d40123c82","c":[["$370K","median price"],["Good","schools"],["62 min","to Atlanta"]],"p":14042,"y":1568},{"n":"Decatur","w":"DeKalb County, GA","u":"55e51cd1da5b4119e8acb08fb9b1184f","c":[["$320K","median price"],["96.6%","graduate in 4 years"],["25 min","to Atlanta"]],"p":24928,"y":1992},{"n":"Douglasville","w":"Douglas County, GA","u":"ca82a9fa3f9382eaed537399882be562","c":[["$310K","median price"],["94.1%","top graduation rate"],["41 min","to Atlanta"]],"p":34650,"y":1144},{"n":"Kennesaw","w":"Cobb County, GA","u":"e93a11aa5a7da777e07ff729cde0e260","c":[["$414K","median price"],["Good","schools"],["43 min","to Atlanta"]],"p":33036,"y":1053},{"n":"Smyrna","w":"Cobb County, GA","u":"a355d270048c535f25280b23049d40be","c":[["$488K","median price"],["92.6%","graduate in 4 years"],["33 min","to Atlanta"]],"p":55663,"y":1073},{"n":"Acworth","w":"Cobb County, GA","u":"84b8bd797955ee0a80490b643398cd8d","c":[["$415K","median price"],["Good","schools"],["49 min","to Atlanta"]],"p":22440,"y":1320},{"n":"McDonough","w":"Henry County, GA","u":"9b0adb063f54a603e0932a4717feda89","c":[["$350K","median price"],["96.7%","top graduation rate"],["47 min","to Atlanta"]],"p":29051,"y":859},{"n":"Gainesville","w":"Hall County, GA","u":"977480223f95301e332f8660a15a5384","c":[["$405K","median price"],["89.0%","graduate in 4 years"],["79 min","to Atlanta"]],"p":42296,"y":1386},{"n":"Lithonia","w":"DeKalb County, GA","u":"f668b0651e5071f49d7d6130b24d013c","c":[["$261K","median price"],["98.9%","graduate in 4 years"],["30 min","to Atlanta"]],"p":2662,"y":930},{"n":"Buford","w":"Gwinnett County, GA","u":"4b8872da9cf4a27ab03fb43f286ae7e3","c":[["$485K","median price"],["Great","schools"],["69 min","to Atlanta"]],"p":17997,"y":1024},{"n":"Duluth","w":"Gwinnett County, GA","u":"66dd6101dbcfac9ab25b917639936880","c":[["$475K","median price"],["Excellent","schools"],["60 min","to Atlanta"]],"p":32426,"y":757},{"n":"Woodstock","w":"Cherokee County, GA","u":"1166fbf9568526b3f94bfd8cc2e90264","c":[["$475K","median price"],["Great","schools"],["51 min","to Atlanta"]],"p":35065,"y":1522},{"n":"Stone Mountain","w":"DeKalb County, GA","u":"1660a6469542201cf25cfa77ae47a2c2","c":[["$280K","median price"],["79.1%","graduate in 4 years"],["38 min","to Atlanta"]],"p":6703,"y":991},{"n":"Suwanee","w":"Gwinnett County, GA","u":"dfe3c478f621f2a01d43535786e131d4","c":[["$620K","median price"],["Excellent","schools"],["62 min","to Atlanta"]],"p":20786,"y":890},{"n":"Loganville","w":"Walton County, GA","u":"0ba906d9707dcf8d2a9b9e299dee9868","c":[["$400K","median price"],["Good","schools"],["57 min","to Atlanta"]],"p":14127,"y":998},{"n":"Canton","w":"Cherokee County, GA","u":"4aea860f3980a10062de23fe6fc8c270","c":[["$516K","median price"],["Great","schools"],["56 min","to Atlanta"]],"p":32973,"y":1588},{"n":"Snellville","w":"Gwinnett County, GA","u":"3021787aff2fdae2db2afd6ac8be44b1","c":[["$360K","median price"],["Good","schools"],["52 min","to Atlanta"]],"p":20573,"y":863},{"n":"Stockbridge","w":"Henry County, GA","u":"c8e8aec91e1fafd7a87b43f2371213f4","c":[["$310K","median price"],["92.3%","graduate in 4 years"],["37 min","to Atlanta"]],"p":28973,"y":448},{"n":"Powder Springs","w":"Cobb County, GA","u":"48a400a7790f7546086d69252b7ac498","c":[["$375K","median price"],["Good","schools"],["45 min","to Atlanta"]],"p":16887,"y":822},{"n":"Lilburn","w":"Gwinnett County, GA","u":"38a718cdcb90c9388bacf0781f34d85a","c":[["$405K","median price"],["88.3%","graduate in 4 years"],["49 min","to Atlanta"]],"p":14502,"y":564},{"n":"Conyers","w":"Rockdale County, GA","u":"ef40288a941f9dcd5102629a81016f18","c":[["$305K","median price"],["90.2%","top graduation rate"],["35 min","to Atlanta"]],"p":17305,"y":915},{"n":"Covington","w":"Newton County, GA","u":"ac6256a2372003d307b93aacb45873ad","c":[["$312K","median price"],["95.2%","top graduation rate"],["46 min","to Atlanta"]],"p":14192,"y":918},{"n":"Cartersville","w":"Bartow County, GA","u":"71235f56dc76258e00bfa7c035a55ce9","c":[["$345K","median price"],["Good","schools"],["63 min","to Atlanta"]],"p":23187,"y":899},{"n":"Winder","w":"Barrow County, GA","u":"be785da4a037ebef09ae0efb40fb6c42","c":[["$350K","median price"],["97.5%","top graduation rate"],["86 min","to Atlanta"]],"p":18338,"y":557},{"n":"Fairburn","w":"Fulton County, GA","u":"eb3794e18088a964793d95f29549dd83","c":[["$355K","median price"],["100.0%","top graduation rate"],["38 min","to Atlanta"]],"p":16483,"y":501},{"n":"Monroe","w":"Walton County, GA","u":"e6fdfaed41e05d87180e1b16f070f389","c":[["$400K","median price"],["Good","schools"],["68 min","to Atlanta"]],"p":14928,"y":518},{"n":"Jefferson","w":"Jackson County, GA","u":"00d0cb88e56fdbf7970eb1d7ee554e24","c":[["$439K","median price"],["Great","schools"],["85 min","to Atlanta"]],"p":13233,"y":444},{"n":"Mableton","w":"Cobb County, GA","u":"982ad4e969c5624c9d7a4542eae44f3e","c":[["$399K","median price"],["79.8%","graduate in 4 years"],["31 min","to Atlanta"]],"p":40834,"y":557},{"n":"Norcross","w":"Gwinnett County, GA","u":"a69fb1c89c525ab3644a7cbef4e8a37a","c":[["$350K","median price"],["90.4%","top graduation rate"],["39 min","to Atlanta"]],"p":17209,"y":413},{"n":"Dacula","w":"Gwinnett County, GA","u":"b200f69ce3a8fdeb13d6713525c394fa","c":[["$452K","median price"],["Good","schools"],["72 min","to Atlanta"]],"p":6882,"y":756},{"n":"Flowery Branch","w":"Hall County, GA","u":"e593f55b60a06d9e6ad04337f852c072","c":[["$435K","median price"],["Good","schools"],["71 min","to Atlanta"]],"p":9391,"y":667},{"n":"Ellijay","w":"Gilmer County, GA","u":"7a84f5ebc6a5546e5206937c2b5e5451","c":[["$462K","median price"],["Good","schools"],["90 min","to Atlanta"]],"p":1862,"y":309},{"n":"Tucker","w":"DeKalb County, GA","u":"f347340fa3c5dcaa066279eda12c9a53","c":[["$420K","median price"],["79.1%","graduate in 4 years"],["34 min","to Atlanta"]],"p":37005,"y":453},{"n":"Villa Rica","w":"Carroll County, GA","u":"86ffb5b3905e0c2db801338c946f55af","c":[["$320K","median price"],["Good","schools"],["49 min","to Atlanta"]],"p":16970,"y":552},{"n":"Dahlonega","w":"Lumpkin County, GA","u":"d7c4cc5ff79fef150dc6eeae994f1ec4","c":[["$371K","median price"],["Good","schools"],["94 min","to Atlanta"]],"p":7537,"y":319},{"n":"Sugar Hill","w":"Gwinnett County, GA","u":"488ecdfa217615b483fd8cedfcd7257d","c":[["$440K","median price"],["Excellent","schools"],["69 min","to Atlanta"]],"p":26128,"y":335},{"n":"Ball Ground","w":"Cherokee County, GA","u":"fb2aa8417ee308f56c73592ebd7775de","c":[["$502K","median price"],["Good","schools"],["64 min","to Atlanta"]],"p":2560,"y":300},{"n":"Peachtree Corners","w":"Gwinnett County, GA","u":"2f8d4dd93e4e3bc3546e2358d35cab35","c":[["$577K","median price"],["Good","schools"],["46 min","to Atlanta"]],"p":42373,"y":399},{"n":"Dawsonville","w":"Dawson County, GA","u":"a29e6e93786ffef1e59ffd770ba631ca","c":[["$445K","median price"],["Good","schools"],["89 min","to Atlanta"]],"p":3720,"y":625},{"n":"Johns Creek","w":"Fulton County, GA","u":"e7210556f6932ab359f110cd61637103","c":[["$780K","median price"],["Top-rated","schools"],["62 min","to Atlanta"]],"p":82453,"y":421},{"n":"Hoschton","w":"Jackson County, GA","u":"29df4dd5202ac6b9ea6715fc35f9e77d","c":[["$504K","median price"],["Great","schools"],["79 min","to Atlanta"]],"p":2666,"y":672},{"n":"Jasper","w":"Pickens County, GA","u":"07f97e97d3bc82a283cfcec8222ef8ce","c":[["$395K","median price"],["Good","schools"],["73 min","to Atlanta"]],"p":4084,"y":395},{"n":"Braselton","w":"Jackson County, GA","u":"18cdeb66d65e63b96b431575503c2e49","c":[["$450K","median price"],["Good","schools"],["75 min","to Atlanta"]],"p":13403,"y":381},{"n":"Sandy Springs","w":"Fulton County, GA","u":"1e1a5c4eaac6ea31a98ace0cf9a8a16d","c":[["$735K","median price"],["Good","schools"],["29 min","to Atlanta"]],"p":108080,"y":354},{"n":"Brookhaven","w":"DeKalb County, GA","u":"477f0aac030b22d8026e6edcc0dbd2be","c":[["$775K","median price"],["Good","schools"],["24 min","to Atlanta"]],"p":55161,"y":367},{"n":"Grayson","w":"Gwinnett County, GA","u":"5c5879d7971063a9742eb76d2a36ccf5","c":[["$440K","median price"],["Great","schools"],["63 min","to Atlanta"]],"p":4730,"y":332},{"n":"Milton","w":"Fulton County, GA","u":"966e3339fd81c5a5557318d60d17b400","c":[["$1.4M","median price"],["Excellent","schools"],["62 min","to Atlanta"]],"p":41296,"y":290}];
+const byName = n => ALL.find(c => c.n === n);
+const DECK = ["Atlanta", "Suwanee", "Cumming", "Roswell", "Hoschton"].map(byName);
+const SHORT = { "graduate in 4 years": "grad rate", "top graduation rate": "top grad rate", "drive to the airport": "to the airport" };
+const short = cells => cells.map(([v, l]) => [v, SHORT[l] ?? l]);
+const people = p => (p >= 10000 ? `${Math.round(p / 1000)}K` : p.toLocaleString("en-US"));
+const word = p => (p < 10000 ? "Small town" : p < 50000 ? "Small city" : p < 150000 ? "City" : "Big city");
+const sales = y => y.toLocaleString("en-US");
+// Slot widths (pt), the widest each holds: price, schools or grad rate, the drive, the size.
+const STYLES = [
+  { label:"现在", tag:"三个数字", old:true, cells: c => c.c, slots:[78, 115, 112],
+    cap:"价格、学校（或毕业率）、车程。" },
+  { label:"A", tag:"人口", rec:true, cells: c => [...short(c.c), [people(c.p), "people"]], slots:[78, 81, 79, 50],
+    cap:"<b>人口数字</b>。最短、最好懂。Hoschton 2,666、Atlanta 499K，一眼看出是小镇还是大城市。" },
+  { label:"B", tag:"词 + 人口", cells: c => [...short(c.c), [word(c.p), `${people(c.p)} people`]], slots:[78, 81, 79, 89],
+    cap:"<b>一个词说大小，下面小字是人口</b>。不熟悉亚特兰大的人更直接；但词的分档是我定的，Suwanee 叫 Small city 你未必同意。" },
+  { label:"C", tag:"一年卖掉多少套", cells: c => [...short(c.c), [sales(c.y), "sales a year"]], slots:[78, 81, 79, 71],
+    cap:"<b>市场多大</b>：和价格同一批成交。Cumming 2,377 套看得出很大；但 Sandy Springs、Johns Creek 地址多写别的城市，显得很小。" },
+];
+
+const pin = `<svg width="12" height="15" viewBox="0 0 12 15"><path d="M6 14.6C2.6 10.9.9 8.2.9 5.9a5.1 5.1 0 0 1 10.2 0c0 2.3-1.7 5-5.1 8.7Z" fill="#0E4534"/><circle cx="6" cy="5.8" r="1.7" fill="#fff"/></svg>`;
+const block = (c, s) => {
+  const cells = s.cells(c), n = cells.length;
+  return `<div class="nl"><div class="tag"><b>City</b><i></i></div><div class="nm" data-fit="26" data-min=".55">${c.n}</div></div>
+  <div class="wh">${c.w}<span class="map">${pin}Map</span></div>
+  <div class="figs">${cells.map((x, i) => `${i ? '<i class="rule"></i>' : ""}<div class="${i === 0 ? "first" : i === n - 1 ? "last" : ""}${i === 3 ? " new" : ""}" style="width:${s.slots[i]}px"><b data-fit="17" data-min=".75">${x[0]}</b><em data-fit="12.5" data-min=".8">${x[1]}</em></div>`).join("")}</div>`;
+};
+const ICON = {
+  sound:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>`,
+  info:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="#181B18"/></svg>`,
+};
+const svgTab = {
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2" fill="rgba(14,69,52,.22)"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0" stroke-linecap="round"/></svg>`,
+};
+const film = c => `<div class="film" style="background-image:url('${IMG(c.u)}')"><div class="scrim"></div>
+  <div class="discs"><i>${ICON.sound}</i><i>${ICON.share}</i><i>${ICON.heart}</i></div>
+  <div class="acts"><div class="act"><i>${ICON.home}</i><span>Communities</span></div><div class="act"><i>${ICON.info}</i><span>Explore</span></div></div>
+  <div class="prog"><i></i></div></div>`;
+const chrome = inner => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}
+  <div class="tabbar"><div class="on">${svgTab.feed}Feed</div><div>${svgTab.search}Search</div><div>${svgTab.saved}Saved</div><div>${svgTab.you}You</div></div>
+  <div class="home-ind"></div></div></div>`;
+
+const STEP = 368 + 5, GUTTER = 11;
+const row = document.getElementById("row");
+const phones = [];
+for (const s of STYLES) {
+  const blocks = DECK.map((c, i) => `<div class="blk" data-i="${i}">${block(c, s)}</div>`).join("");
+  const slots = DECK.map((c, i) => `<div class="slot" style="left:${GUTTER + i * STEP}px">${film(c)}</div>`).join("");
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = `<div class="lbl${s.rec ? " rec" : ""}${s.old ? " old" : ""}">${s.label}<small>${s.tag}</small></div>${chrome(`${blocks}<div class="track">${slots}</div>`)}<div class="cap">${s.cap}</div>`;
+  row.appendChild(col);
+  phones.push({ root: col.querySelector(".scr"), n: DECK.length });
+}
+
+// The table: both numbers for every city; orange where they tell different sizes.
+const ratio = c => (c.y / c.p) * 1000;
+const flag = c => ratio(c) > 60 ? "市界小、地址区大：人口看着比实际小" : ratio(c) < 10 ? "地址多写别的城市：一年卖掉多少套看着小" : "";
+let sortKey = "p", desc = true;
+function drawTable() {
+  const rows = [...ALL].sort((a, b) => (sortKey === "n" ? a.n.localeCompare(b.n) : (a[sortKey] - b[sortKey])) * (desc ? -1 : 1));
+  document.getElementById("all").innerHTML = `<tr><th data-k="n">城市</th><th data-k="p">人口（A）</th><th>词（B）</th><th data-k="y">一年卖掉（C）</th><th>注意</th></tr>` +
+    rows.map(c => `<tr><td>${c.n}</td><td>${c.p.toLocaleString("en-US")}</td><td>${word(c.p)}</td><td>${sales(c.y)}</td><td class="flag">${flag(c)}</td></tr>`).join("");
+  document.querySelectorAll("#all th[data-k]").forEach(th => th.onclick = () => { desc = sortKey === th.dataset.k ? !desc : th.dataset.k !== "n"; sortKey = th.dataset.k; drawTable(); });
+}
+drawTable();
+
+function measure(text, css) {
+  const s = document.createElement("span");
+  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;${css}`;
+  s.textContent = text;
+  document.body.appendChild(s);
+  const w = s.getBoundingClientRect().width;
+  s.remove();
+  return w;
+}
+const natural = el => {
+  const cs = getComputedStyle(el);
+  return measure(el.textContent, `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variant-numeric:${cs.fontVariantNumeric}`);
+};
+const zoomOf = el => (el.closest(".phone") ? Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1 : 1);
+// Unrounded widths (phase1102's "Top-rat…"); text gives up size, then ends in "…", as the app's does.
+function fitAll() {
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    const base = Number(el.dataset.fit), min = base * Number(el.dataset.min);
+    let s = base;
+    el.style.fontSize = s + "px";
+    while (natural(el) > el.getBoundingClientRect().width / zoomOf(el) + 0.05 && s > min) { s -= 0.25; el.style.fontSize = s + "px"; }
+  });
+}
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+function layout() { setZoom(); fitAll(); }
+layout();
+window.addEventListener("resize", layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+const ease = x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const REST = 2.4, SWIPE = 0.5, HOME = 0.9;
+function dAt(t, n) {
+  const loop = n * REST + (n - 1) * SWIPE + HOME;
+  let s = t % loop;
+  for (let i = 0; i < n; i++) {
+    if (s < REST) return i;
+    s -= REST;
+    if (i < n - 1) { if (s < SWIPE) return i + ease(s / SWIPE); s -= SWIPE; }
+  }
+  return (n - 1) * (1 - ease(s / HOME));
+}
+function frame(p, d) {
+  p.root.querySelector(".track").style.transform = `translateX(${-d * STEP}px)`;
+  p.root.querySelectorAll(".blk").forEach(b => {
+    const dist = d - Number(b.dataset.i);
+    b.style.opacity = Math.max(0, 1 - Math.abs(dist) / 0.6);
+    b.style.transform = `translateX(${-dist * 28}px)`;
+  });
+}
+let mode = new URLSearchParams(location.search).get("mode") ?? "play";
+const sync = () => document.querySelectorAll(".ctl button").forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+sync();
+const t0 = performance.now();
+function tick(now) {
+  phones.forEach(p => frame(p, mode === "play" ? dAt((now - t0) / 1000, p.n) : Number(mode)));
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+document.querySelectorAll(".ctl button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; sync(); }));
+</script>
+</body>
+</html>

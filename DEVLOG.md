@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 21:03 UTC — phase1113: demo — a city card's fourth figure, how big the city is
+
+**Owner**: 「city现在三个数据 我想放四个 有啥能加的吗？」 → my list (year built, property tax, homes for sale, income, growth) → 「年份对买家没意义 其他几个还可以考虑 communities数量如何？再想想buyer最想知道啥」 → my answer (communities: 26 of 53 filmed cities have no filmed community, and all-subdivision counts follow postal names — Johns Creek 65, Lawrenceville 1,152; crime stays off by his 2026-11 ruling; price growth since 2020 +16–68%; population 2,666–498,715; property tax tracks price, rates 0.7–1.06%) → 「人口 或者类似的城市规模 给我demo看看」.
+**Data** (read only, live pool + `cities.profile.stats` + `city_home_facts`): population (2020 census) on all 53 — Cumming has only "City of Cumming 12,494" and "Forsyth County"; FMLS sales a year by address city (window 2024-12-01 → today) on all 53.
+**Demo**: https://www.percho.co/demos/card-city-size-v1 — four 390×844 phones on one swipe clock over Atlanta, Suwanee, Cumming, Roswell, Hoschton, in phase1110's edge-to-edge row: now (three); A "21K / people" (recommended); B "Small city / 21K people" (my bands: <10K Small town, 10–50K Small city, 50–150K City, ≥150K Big city); C "890 / sales a year" (FMLS, the price's own homes). A sortable table of all 53 with both numbers.
+**Named on the page**: city limits vs postal area — population understates where the postal area is wider (Cumming 12,494 people vs 2,377 sales a year and 29 filmed communities; Hoschton, Lithonia, Dacula, Stone Mountain…); sales understate where addresses name another city (Sandy Springs 354 a year at 108K people, Johns Creek, Brookhaven, Milton, Peachtree Corners). Fix offered for A/B: population of the ZIP codes whose postal name is the city (census ZCTA, free) — I recommend it. Four slots need Atlanta's labels shortened ("grad rate", "top grad rate", "to the airport"; the graduation label is on 16 cities). Order of release: the phone's four-slot widths by OTA first, then the server's fourth figure.
+**Checks**: headless Chrome at 1800 and 1000 wide, rest on each card. No code touched, `pnpm check` not run.
+**Next**: his A / B / C, and for A/B city limits or ZIP codes.
+
 ## 2026-12-21 19:55 UTC — phase1112: Hoschton's card played a film gone from Stream — a failed render the Mac took for done, and its run's 12-12 cut put on show
 
 **Owner**: a screenshot of Hoschton's feed card — chapters over a dark card and iOS's crossed-out play glyph (AVPlayer's "cannot play") — 「这是啥」, then 「做」 on the fix below.
