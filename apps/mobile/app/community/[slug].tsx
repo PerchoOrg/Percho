@@ -20,7 +20,7 @@
  *
  * ── Structure, top to bottom (owner's redesign notes, 2026-09-04/05) ────────
  *
- *   TourHero      the film + one chip per CATEGORY it visits (listing pattern)
+ *   TourHero      the photos and the film, one plain frame (phase1087)
  *   Headline      name left, city/state right, on one baseline
  *   StatBand      residents / owner-occupied / median age, as numerals
  *   NearbyChart   counts of real places by kind, bars, biggest first
@@ -89,9 +89,8 @@ import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAuthStore } from "../../state/auth";
-import { useFeedSession } from "../../state/feed-session";
 import { useSavedStore } from "../../state/saved";
-import { toggleDislike, toggleLike } from "../../state/verdict";
+import { toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -161,9 +160,6 @@ export default function CommunityWhyScreen() {
 	// card's top-right corner belongs to the tour video's place/distance label
 	// (owner 2026-08-20: "remove the save button on the top right for cards").
 	const saved = useSavedStore((s) => (data ? s.isSaved(data.id) : false));
-	const hidden = useFeedSession((s) =>
-		data ? s.hiddenIds.includes(data.id) : false,
-	);
 
 	// The signed-in user's own review, in any status — so the CTA can read
 	// "Edit your review" and a pending one can say so. Anon sees only approved
@@ -333,7 +329,6 @@ export default function CommunityWhyScreen() {
 					subtitles={subtitles}
 					frameCredits={frameCredits}
 					showPlace
-					chipClasses
 					photos={photos}
 					// The photos first; a film picked from the row below plays.
 					photosFirst={pickedFilm === null}
@@ -341,7 +336,6 @@ export default function CommunityWhyScreen() {
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
 					title={{ name: data.name, ...(place ? { where: place } : {}) }}
-					{...(ownFilm ? { aroundOf: { slug: data.slug, body: bodyCut } } : {})}
 					{...(filmBy
 						? {
 								agent: {
@@ -353,13 +347,11 @@ export default function CommunityWhyScreen() {
 						: {})}
 					portrait={filmPortrait}
 					saved={saved}
-					hidden={hidden}
 					onBack={backOrFeed}
-					// The card's two verdicts, with the card's rules: the heart is
-					// a like and a save, the thumbs-down hides the place from the
-					// feed and takes a heart with it.
+					// The heart is a like and a save, the card's rule. No
+					// thumbs-down here since phase1087 (none on the card since
+					// phase1084); You → Recent still has one.
 					onToggleSave={() => toggleLike(verdictPlace)}
-					onToggleHide={() => toggleDislike(verdictPlace)}
 					// Share (phase D) — the public web page for this community,
 					// which opens here when the buyer has the app (phase335).
 					onShare={() =>

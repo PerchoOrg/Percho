@@ -101,9 +101,8 @@ import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAuthStore } from "../../state/auth";
-import { useFeedSession } from "../../state/feed-session";
 import { useSavedStore } from "../../state/saved";
-import { toggleDislike, toggleLike } from "../../state/verdict";
+import { toggleLike } from "../../state/verdict";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -232,9 +231,6 @@ export default function CityScreen() {
 	// bookmark and this page's are one save.
 	const savedId = data?.geoUnitId ? `area-${data.geoUnitId}` : null;
 	const saved = useSavedStore((s) => (savedId ? s.isSaved(savedId) : false));
-	const hidden = useFeedSession((s) =>
-		savedId ? s.hiddenIds.includes(savedId) : false,
-	);
 
 	useEffect(() => {
 		if (!slug) return;
@@ -351,20 +347,12 @@ export default function CityScreen() {
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
 					title={{ name: data.name, ...(where ? { where } : {}) }}
-					{...(videoUrl
-						? { aroundOf: { slug: data.slug, body: bodyCut, scope: "city" } }
-						: {})}
 					saved={saved}
-					hidden={hidden}
 					onBack={backOrFeed}
-					// The card's two verdicts, with the card's rules: the heart is
-					// a like and a save, the thumbs-down hides the city from the
-					// feed and takes a heart with it.
+					// The heart is a like and a save, the card's rule (no
+					// thumbs-down here since phase1087).
 					onToggleSave={() => {
 						if (verdictPlace) toggleLike(verdictPlace);
-					}}
-					onToggleHide={() => {
-						if (verdictPlace) toggleDislike(verdictPlace);
 					}}
 					// Share (phase335) — the city's web page, which opens here
 					// when the buyer has the app.
