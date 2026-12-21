@@ -51,8 +51,8 @@ describe('communityGlance', () => {
         { value: '$747K', label: 'ZIP 30005 homes', topic: 'potential' },
         // Each level as the Explore tile rounds it — #6 of 1,220 is 1%, #7 of
         // 472 is 2%, #31 of 443 is 7% — and the figure is the best of the
-        // three as a letter, over two plain words.
-        { value: 'A+', label: 'schools', topic: 'schools' },
+        // three as a word (phase1100; it was "A+"), over a plain one.
+        { value: 'Top-rated', label: 'schools', topic: 'schools' },
       ],
     });
   });
@@ -122,13 +122,13 @@ describe('communityGlance', () => {
   it('prints one school as it stands, in the singular', () => {
     const one = { ...windward, ranks: { rows: [school('High', '#31', 'of 443 in GA', 93.2)] } };
     expect(communityGlance({ city: 'Alpharetta', profile: one })?.cells[1]).toEqual({
-      value: 'A',
+      value: 'Excellent',
       label: 'schools',
       topic: 'schools',
     });
   });
 
-  it('gives no letter past the top half — the standing in words, as before', () => {
+  it('gives no word past the top half — the standing as a share, as before', () => {
     const rows = [
       school('Elementary', '#800', 'of 1,220 in GA', 34.4),
       school('High', '#270', 'of 443 in GA', 39),
@@ -252,14 +252,14 @@ describe('cityGlance', () => {
     const shares = [1, 1, 1, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 22, 41];
     const schools = shares.map((share) => ({ share }));
     expect(cityGlance({ ...place, profile: cityProfile(), schools })?.cells[1]).toEqual({
-      value: 'A+',
+      value: 'Top-rated',
       label: 'schools',
       topic: 'schools',
     });
     // Buford's thirteen: the middle one is in the top 14%.
     const buford = [6, 7, 7, 10, 10, 12, 14, 16, 18, 25, 29, 32, 47].map((share) => ({ share }));
     expect(cityGlance({ ...place, profile: cityProfile(), schools: buford })?.cells[1]).toEqual({
-      value: 'A−',
+      value: 'Great',
       label: 'schools',
       topic: 'schools',
     });
@@ -345,6 +345,6 @@ describe('communityGlance — the figures for a block that opens on the name', (
       profile: withHigh('Alpharetta HS'),
     });
     expect(glance?.named?.slice(1)).toEqual(glance?.cells.slice(1));
-    expect(glance?.named?.[1]).toEqual({ value: 'A+', label: 'schools', topic: 'schools' });
+    expect(glance?.named?.[1]).toEqual({ value: 'Top-rated', label: 'schools', topic: 'schools' });
   });
 });
