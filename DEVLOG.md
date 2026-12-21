@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:48 UTC — phase1108: demo — the Homes button in the name band
+
+**Owner**, before answering the band demo: 「homes in 那个button有没有可能移到地图的那个位置？给设计」 — the green "Homes in <community> ›" (`PlaceDeckLink`, a full-width button under the band) into the band where Map is.
+**Measured** (SF on 375 pt, pills as drawn: Map 58 outlined, "Homes ›" 89 white): line two = place + Map + Homes needs at most 331 of 339 on all 244 communities (widest city line Peachtree Corners, GA, 166). The city page's line is the county ("Gwinnett County, GA" 151, "Cherokee County, GA" 155) and its button "Communities ›" (133): 360 > 339, so there the buttons drop to a third line.
+**Demo**: https://www.percho.co/demos/place-name-band-v2 — now; A — line two: place at the left, Map then Homes at the right (Homes white on the band, Map keeps its outline; the green button under the band gone, the tiles 66 pt higher); B — a full-width white "Homes in <name> ›" inside the band under the place line, Map at the place line's right; C — Homes alone in Map's place, Map moved onto the film beside ♡ and share (the stop label shortened). Name line by v1's fit rule in all. Supersedes v1's A/B/C (one letter settles both). Reversals said on the page: A and C drop the name from the label (2026-12-04 "make it explicit"; VoiceOver keeps it); C puts Map back on the film (2026-12-08); all three move the city off the name's baseline (2026-09-05). Recommended A.
+**Next**: his letter; build on the community and city pages; then one OTA with phase1107.1.
+
 ## 2026-12-21 15:31 UTC — phase1107: the home card without "In <community>", its hint fading; demo — the community page's name band
 
 **Owner**, with a screenshot of Waterside's page (the band read "Watersid / e" beside "Peachtree Corners, GA" and Map): 「重新设计这一块 同一个名字尽量不换行」; then, with a home card in Waterside's deck: 「去掉那个in waterside 重复信息 touch to browse几秒后应该消失」.
