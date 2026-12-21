@@ -202,6 +202,66 @@ describe('buildHomeFacts', () => {
   });
 });
 
+describe('buildHomeFacts — bedrooms and what a home has', () => {
+  const facts = (rows: FactsRow[]) =>
+    buildHomeFacts({ closed: rows, active: [], communities: [windward] })[0];
+
+  it('ranges the bedrooms and leaves out a figure that is no bedroom count', () => {
+    const f = facts([
+      ...[3, 4, 4, 4, 5, 5].map((BedroomsTotal) => sale({ BedroomsTotal })),
+      sale({ BedroomsTotal: 0 }),
+      sale({ BedroomsTotal: 40 }),
+      sale({ BedroomsTotal: null }),
+    ]);
+    expect(f?.beds).toEqual({ lo: 3, mid: 4, hi: 5 });
+  });
+
+  it('counts a basement the feed names, and not "None" or a crawl space', () => {
+    const f = facts([
+      sale({ Basement: ['Finished', 'Daylight'] }),
+      sale({ Basement: 'Unfinished' }),
+      sale({ Basement: ['None'] }),
+      sale({ Basement: ['Crawl Space'] }),
+      sale({ Basement: [] }),
+      sale({ Basement: null }),
+      sale({}),
+      sale({ Basement: ['Slab/None'] }),
+    ]);
+    expect(f?.featureShare?.basement).toBe(0.25);
+  });
+
+  it('gives the share with a bedroom on the main level and with a third garage space', () => {
+    const f = facts([
+      sale({ MainLevelBedrooms: 1, GarageSpaces: 3 }),
+      sale({ MainLevelBedrooms: 2, GarageSpaces: 2 }),
+      sale({ MainLevelBedrooms: 0, GarageSpaces: 4 }),
+      sale({ MainLevelBedrooms: null, GarageSpaces: null }),
+      sale({}),
+    ]);
+    expect(f?.featureShare).toEqual({ mainBedroom: 0.4, basement: 0, garage3: 0.4 });
+  });
+
+  it('reads a fitness centre, trails and a dog park off what the listings name', () => {
+    const named = ['Fitness Center', 'Near Trails/Greenway', 'Dog Park'];
+    const f = facts([
+      ...[0, 1, 2].map(() => sale({ CommunityFeatures: named })),
+      sale({ CommunityFeatures: ['Gymnastics'] }),
+      sale({ CommunityFeatures: ['Pool'] }),
+    ]);
+    expect(f?.amenityShare).toMatchObject({ fitness: 0.6, trails: 0.6, dogpark: 0.6 });
+  });
+
+  it('carries neither for a community with too few sales', () => {
+    const f = buildHomeFacts({
+      closed: [sale({ BedroomsTotal: 4 })],
+      active: [sale({ ListPrice: 700_000 })],
+      communities: [windward],
+    })[0];
+    expect(f?.beds).toBeNull();
+    expect(f?.featureShare).toBeNull();
+  });
+});
+
 describe('rowsByCommunity', () => {
   const keys = (rows: FactsRow[] | undefined) => (rows ?? []).map((r) => r.ListingKey).sort();
 

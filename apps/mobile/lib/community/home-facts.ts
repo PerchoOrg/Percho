@@ -35,6 +35,9 @@ const AMENITY: Record<HomeAmenity, string> = {
 	gated: "gate",
 	golf: "golf",
 	lake: "lake",
+	fitness: "fitness center",
+	trails: "trails",
+	dogpark: "dog park",
 };
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

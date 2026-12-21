@@ -35,6 +35,19 @@
  *
  * Then sale by sale: one that carries a point further than `REACH_KM` from
  * the community is another place of the same name and is left out.
+ *
+ * ── Bedrooms and what a home has (phase1093) ────────────────────────────────
+ * Owner, 2026-12-21, on the Search filters drawn in `/demos/search-saved-v2`
+ * — bedrooms, a bedroom on the main level, a basement, a three-car garage,
+ * a fitness centre, trails, a dog park and 55+ were shown as waiting on this
+ * build: 「需要补数据就补数据」. Bedrooms are a span like the year and the
+ * size; the rest are shares of the sales, as the amenities are, and the page
+ * builder decides what share makes one the community's.
+ *
+ * Not 55+: the feed has no field for it (`SeniorCommunityYN` is not among its
+ * 295 — `community:facts --fields`), and read off the community features
+ * instead, not one of the 235 filmed communities had it named on half its
+ * listings, or on a third (2026-12-21). It needs another source.
  */
 import { type PerchoCommunity, countyName, normalizeSubdivision } from './build';
 
@@ -54,6 +67,10 @@ export const FACTS_SELECT = [
   'AssociationFee',
   'AssociationFeeFrequency',
   'CommunityFeatures',
+  'BedroomsTotal',
+  'MainLevelBedrooms',
+  'Basement',
+  'GarageSpaces',
   'ElementarySchool',
   'MiddleOrJuniorSchool',
   'HighSchool',
@@ -76,6 +93,12 @@ export interface FactsRow {
   AssociationFee: number | null;
   AssociationFeeFrequency: string | null;
   CommunityFeatures: string[] | string | null;
+  /** Absent on a row read before phase1093's fields were asked for. */
+  BedroomsTotal?: number | null;
+  MainLevelBedrooms?: number | null;
+  /** What the basement is, as the feed lists it; "None" and a crawl space are no basement. */
+  Basement?: string[] | string | null;
+  GarageSpaces?: number | null;
   /** As the listing's agent typed them. */
   ElementarySchool?: string | null;
   MiddleOrJuniorSchool?: string | null;
@@ -94,8 +117,33 @@ export const AMENITIES = {
   gated: /gated/i,
   golf: /golf/i,
   lake: /lake/i,
+  fitness: /fitness|\bgym\b/i,
+  trails: /trail|greenway/i,
+  dogpark: /dog park/i,
 } as const;
 export type Amenity = keyof typeof AMENITIES;
+
+/**
+ * What a home has, each a share of the sales: a bedroom on the main level
+ * (any bedroom — the feed counts them by level and does not say which is the
+ * owner's), a basement, a garage for three cars.
+ */
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
+export type HomeFeature = (typeof HOME_FEATURES)[number];
+
+/** A basement the feed names: anything but "None", a slab or a crawl space. */
+const NO_BASEMENT = /^(none|slab|slab\/none|crawl ?space)$/i;
+function basement(row: FactsRow): boolean {
+  const b = row.Basement;
+  const named = Array.isArray(b) ? b : b ? [b] : [];
+  return named.some((v) => v.trim() !== '' && !NO_BASEMENT.test(v.trim()));
+}
+
+const FEATURE: Record<HomeFeature, (row: FactsRow) => boolean> = {
+  mainBedroom: (r) => typeof r.MainLevelBedrooms === 'number' && r.MainLevelBedrooms >= 1,
+  basement,
+  garage3: (r) => typeof r.GarageSpaces === 'number' && r.GarageSpaces >= 3,
+};
 
 /** The tenth, middle and ninetieth sale: what most homes here are, not all. */
 export interface Span {
@@ -144,6 +192,10 @@ export interface HomeFacts {
   duesMonthly: (Span & { sales: number }) | null;
   /** Share of the sales whose listing named it, 0–1, two decimals. */
   amenityShare: Record<Amenity, number>;
+  /** Bedrooms — the 10th, middle and 90th sale; null under `MIN_SALES`. */
+  beds: Span | null;
+  /** Share of the sales that have each, 0–1, two decimals; null under `MIN_SALES`. */
+  featureShare: Record<HomeFeature, number> | null;
   price: PriceRange | null;
   /** The schools its listings name, sold and for sale; null when too few name any. */
   schools: NamedSchools | null;
@@ -472,6 +524,8 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
           amenityShare: Object.fromEntries(
             Object.keys(AMENITIES).map((name) => [name, 0]),
           ) as Record<Amenity, number>,
+          beds: null,
+          featureShare: null,
           price,
           schools,
         });
@@ -518,6 +572,15 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
       ),
       duesMonthly: duesSpan ? { ...duesSpan, sales: dues.length } : null,
       amenityShare,
+      beds: span(
+        rows
+          .map((r) => r.BedroomsTotal)
+          .filter((v): v is number => typeof v === 'number' && v >= 1 && v <= 12),
+        0,
+      ),
+      featureShare: Object.fromEntries(
+        HOME_FEATURES.map((name) => [name, share(rows.filter(FEATURE[name]).length)]),
+      ) as Record<HomeFeature, number>,
       price,
       schools,
     });

@@ -498,6 +498,37 @@ describe('buildProfile', () => {
     expect(communityProfileSchema.safeParse(counted).success).toBe(true);
   });
 
+  it('says the bedrooms, and what half the homes sold have', () => {
+    const counted = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        sold: new Map([
+          [
+            'windward',
+            {
+              sales: 40,
+              from: '2024-12-01',
+              kindShare: { house: 1, townhome: 0, condo: 0 },
+              built: null,
+              sqft: null,
+              lotAcres: null,
+              duesMonthly: null,
+              amenityShare: { fitness: 0.7, trails: 0.5, dogpark: 0.2 },
+              beds: { lo: 4, mid: 5, hi: 6 },
+              featureShare: { mainBedroom: 0.5, basement: 0.9, garage3: 0.49 },
+              price: null,
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(counted?.homeFacts?.beds).toEqual({ lo: 4, mid: 5, hi: 6 });
+    expect(counted?.homeFacts?.features).toEqual(['mainBedroom', 'basement']);
+    expect(counted?.homeFacts?.amenities).toEqual(['fitness', 'trails']);
+    expect(communityProfileSchema.safeParse(counted).success).toBe(true);
+  });
+
   it('carries a price range alone where too few homes sold', () => {
     const listed = buildProfile(
       subject,

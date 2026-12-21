@@ -42,6 +42,7 @@
  */
 
 import { haversineMiles } from '@/lib/geo/distance';
+import { HOME_AMENITIES, HOME_FEATURES, type HomeFeature } from '@percho/shared/community-profile';
 import { usdShort } from '@percho/shared/money';
 import { MIN_SALES, type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
@@ -163,6 +164,9 @@ export interface SoldFacts {
   lotAcres: HomeSpan | null;
   duesMonthly: HomeSpan | null;
   amenityShare: Partial<Record<HomeAmenity, number>>;
+  /** Bedrooms and what the homes have (phase1093); absent on a row built before it. */
+  beds?: HomeSpan | null;
+  featureShare?: Partial<Record<HomeFeature, number>> | null;
   /** Sold, or asking where too few sold (phase776); null before that build. */
   price: NonNullable<Profile['priceRange']> | null;
   /** The schools its listings name (phase1064); absent where too few name any. */
@@ -1100,16 +1104,14 @@ const KIND_SHARE = 0.4;
  * so the line is a rule of thumb, drawn where a miss is likelier than a slip.
  */
 const AMENITY_SHARE = 0.5;
-const HOME_AMENITIES: readonly HomeAmenity[] = [
-  'pool',
-  'clubhouse',
-  'tennis',
-  'playground',
-  'pickleball',
-  'gated',
-  'golf',
-  'lake',
-];
+/**
+ * A home has something "here" when half the homes sold have it (phase1093) —
+ * a basement, a bedroom on the main level, a third garage space. The same
+ * rule of thumb as an amenity's, for the same reason: a filter that finds a
+ * community by it promises most of its homes, not one. Of the 235 filmed
+ * communities counted on 2026-12-21 that is 150, 111 and 28.
+ */
+const FEATURE_SHARE = 0.5;
 
 /**
  * What the homes sold here are: kinds, age, size, lot, dues, amenities. The
@@ -1132,6 +1134,12 @@ function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] |
     ...(facts.lotAcres ? { lotAcres: facts.lotAcres } : {}),
     ...(facts.duesMonthly ? { duesMonthly: facts.duesMonthly.mid } : {}),
     amenities: HOME_AMENITIES.filter((a) => (facts.amenityShare[a] ?? 0) >= AMENITY_SHARE),
+    ...(facts.beds ? { beds: facts.beds } : {}),
+    ...(facts.featureShare
+      ? {
+          features: HOME_FEATURES.filter((f) => (facts.featureShare?.[f] ?? 0) >= FEATURE_SHARE),
+        }
+      : {}),
   };
 }
 

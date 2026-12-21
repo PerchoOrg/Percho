@@ -28,6 +28,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 05:19 UTC — phase1093: community facts — bedrooms, a bedroom on the main level, basement, third garage space, three more amenity words
+
+**Owner**, on the filters `/demos/search-saved-v2` drew as waiting on data: 「需要补数据就补数据」.
+**Actions**
+- `lib/fmls-stats/facts.ts`: `FACTS_SELECT` also asks `BedroomsTotal`, `MainLevelBedrooms`, `Basement`, `GarageSpaces`. `HomeFacts.beds` is a span like the year; `featureShare` is the share of the sales with a bedroom on the main level (≥ 1), a basement (anything the feed names but "None", a slab or a crawl space) and a third garage space. `AMENITIES` gains `fitness`, `trails`, `dogpark`, read off the same community features. Tests for each.
+- Migration `20261221060000_community_home_facts_beds_features.sql`: `beds jsonb`, `feature_share jsonb`. Types hand-edited.
+- `build-community-facts.ts`: writes both; `--fields` reads one page of whole records for their keys and says, for each field the build asks for, whether the feed has it and on how many rows (names, counts, types — no values); the dry run counts the new figures over the filmed communities.
+- `profile-build.ts` / `upsert-community-profile.ts` / `zod/community-profile.ts` / `packages/shared` `community-profile.ts`: `profile.homeFacts.beds` and `.features` (`HOME_FEATURES`, at half the sales — `FEATURE_SHARE`); the amenity list is the shared one, three longer. `apps/mobile/lib/community/home-facts.ts` has the three words.
+**What the feed holds** (`--fields`, one page of 200 closed sales): bedrooms and main-level bedrooms on 199, basement on 196, garage spaces on 142. **No `SeniorCommunityYN`**, and no field of the 295 whose name says senior, adult or age.
+**Dry run** (143,899 closed, 27,796 active; 235 filmed communities with five sales): a bedroom on the main level in half the homes or more — 150 communities (172 at a third); a basement — 111 (135); a third garage space — 28 (37). Fitness centre named on half the listings — 58; trails — 78; dog park — 24. Middle bedrooms: 2 → 11, 3 → 59, 4 → 79, 5 → 70, 6 → 16.
+**Decisions**
+- **55+ is not built.** Read off the community features (retirement / senior / active adult / 55) it came to 0 of 235 at half and 0 at a third, so it was taken out again rather than stored as a figure that is never true. It needs another source — the community's own research, or its name.
+- "Bedroom on main", not "primary on main": the feed counts bedrooms by level and does not say whose. It is the weakest of the three as a filter (150 of 235).
+- Half the sales for a feature, as for an amenity. A third was counted beside it; the garage is the one it would change much (28 → 37).
+- Older bundles are unharmed: `pool-dto.ts` keeps only the amenity words it knows and ignores keys it does not. A new bundle's "Homes here" line will name the three new amenities.
+**Not done here**: the filters themselves (the Search design is still with the owner), `pool-dto.ts` reading `beds` / `features`, the finder's rules for them.
+**Checks**: web typecheck clean, 2508/2508; mobile typecheck clean, 1419/1419; biome clean on the files touched but `profile-build.ts`, whose one format error is main's own.
+**Next**: merge, `db push`, `community:facts --apply --profiles` from the reference worktree, then read the pool back.
+
 ## 2026-12-21 05:08 UTC — phase1092: demo v3 — Where by part of the metro and by the drive to work; thresholds a buyer would say; tiles sized by their photographs
 
 **Owner**, on `/demos/search-saved-v2`: 「问题是有几百个city你怎么挑？再设计 / 分类好多了 需要补数据就补数据 / commute 离哪个高速这个选项对于一个外州的的人 完全是噪音 甚至本地人会真的在意高速本身吗 我在意的是堵不堵车 上班时长等等 重新设计 并且以此反省别的设计 / 我喜欢大小图混搭 有没有方法解决这个特别推荐的问题？」.
