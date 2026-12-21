@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 06:29 UTC — phase1095.8: data live, server deployed, OTA — the new Search, Saved's buttons, the new facts; narrow, 36 + 34 + 33
+
+**Owner**: 「做完所有的再ota」 (with the asks phase1095 built).
+**Data**: from the reference worktree on main `e75eb5f06`: `community:profile <244 filmed> --apply` — "wrote 243 profiles". Live pool read back: 243 of 244 carry `commute` (not Fripp Island).
+**Server first** (the review's warning — an older `/api/mobile/finder` drops the new params): Vercel `e75eb5f06` READY on production before any publish; then one request each, `stage=4`: `where=|north` 96, `where=Suwanee|northeast` 16, `work=perimeter&rush=45` 69, `budgetMin=500000&budgetMax=800000` 184, `bedsMin=5&features=basement` 98, `duesMax=100&newHomes=1` 21, `lotMin=0.5&grade=1` 21, and an older bundle's `price=under500` 104.
+**OTA**: one patch `git diff --binary 04cbf13c2 origin/main -- apps/mobile packages/shared` (phase1091, phase1093, phase1095 — nothing else touched the app since phase1087's release), seen applied (SearchSheet in Finder, TileSizeButton in search.tsx, regions moved, Saved's header, HOME_FEATURES), fingerprints matched with ws5's node_modules, tsc clean, vitest green on each, `update:list` before and after (nothing foreign), tagged:
+- 36 → `8f2a1b88-94d2-41d2-8c49-d84fffd8b92e` on `ota/48391571`, 1424/1424 — equals main for the app's paths
+- 34 → `afa573b4-d47c-4c6e-aa5e-04172400cccd` on `ota/10994be6`, 1424/1424 — `app.json` apart
+- 33 → `0155764f-2293-4978-92f8-828939d9f810` on `ota/872ad842`, 1419/1419 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/8f2a1b88-94d2-41d2-8c49-d84fffd8b92e`, 34 `ota/afa573b4-d47c-4c6e-aa5e-04172400cccd`, 33 `ota/0155764f-2293-4978-92f8-828939d9f810`.** Unseen on a device.
+**Open with the owner**: the card's third figure (options: rush minutes to downtown, HOA, year built); its build needs the corridor carried apart from the glance label first (phase1095 Decisions).
+
 ## 2026-12-21 06:14 UTC — phase1095: Search rebuilt — Where by name, part of the metro or drive to work; a price range; Home type; More in three groups; words on the photographs; every community's commute
 
 **Owner**, on `/demos/search-saved-v3`: 「where可以 / 通勤按小区量 不要调用Google 直接用当前的Claude code thread问可以吗？用的opus 5.5模型 / 几分钟上高速确实不是一个很有用的数据 有没有别的选择 / 不要按照片 就全部小图 然后给个大图选项？ / price type都要 / 做完所有的再ota」.
