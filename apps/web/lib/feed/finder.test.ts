@@ -84,3 +84,84 @@ describe('the finder on the server', () => {
     expect(finderQuerySchema.parse({ stage: 'x' }).stage).toBe(0);
   });
 });
+
+describe("the finder on the server — Search's own conditions (phase1095)", () => {
+  const north = { lat: 34.1, lng: -84.3 };
+  const POOL2 = [
+    place('big-old', 'Cumming', {
+      ...north,
+      homeFacts: {
+        ...facts,
+        since: '2024-12',
+        built: { lo: 1990, mid: 1998, hi: 2004 },
+        sqft: { lo: 2800, mid: 3600, hi: 4800 },
+        lotAcres: { lo: 0.3, mid: 0.6, hi: 1.2 },
+        duesMonthly: 90,
+        beds: { lo: 4, mid: 5, hi: 6 },
+        features: ['basement', 'mainBedroom'],
+      },
+      priceRange: { lo: 700_000, mid: 900_000, hi: 1_200_000, basis: 'sold', count: 40 },
+    }),
+    place('new-small', 'Cumming', {
+      ...north,
+      homeFacts: {
+        ...facts,
+        since: '2024-12',
+        built: { lo: 2021, mid: 2024, hi: 2026 },
+        sqft: { lo: 1800, mid: 2200, hi: 2600 },
+        beds: { lo: 3, mid: 3, hi: 4 },
+        features: [],
+      },
+      priceRange: { lo: 420_000, mid: 480_000, hi: 540_000, basis: 'sold', count: 30 },
+    }),
+    // South of downtown: a part of its own.
+    place('south', 'South Fulton', { lat: 33.6, lng: -84.5 }),
+  ];
+  const find = (filters: Partial<FinderFilters>) => {
+    const parsed = finderQuerySchema.parse(
+      Object.fromEntries(
+        new URLSearchParams(`${finderQuery({ ...NO_FILTERS, ...filters }, 'all')}&stage=4`),
+      ),
+    );
+    const { stage: _stage, kind, ...read } = parsed;
+    return findCommunities(POOL2, read, kind);
+  };
+
+  it('reads a price range with either end open, by overlap', () => {
+    expect(find({ budget: { min: 600_000, max: null } })).toEqual(['big-old']);
+    expect(find({ budget: { min: null, max: 500_000 } })).toEqual(['new-small']);
+    expect(find({ budget: { min: 500_000, max: 750_000 } })).toEqual(['big-old', 'new-small']);
+  });
+
+  it('reads floors and ceilings', () => {
+    expect(find({ bedsMin: 5 })).toEqual(['big-old']);
+    expect(find({ bedsMin: 4 })).toEqual(['big-old', 'new-small']);
+    expect(find({ sqftMin: 3000 })).toEqual(['big-old']);
+    expect(find({ lotMin: 0.5 })).toEqual(['big-old']);
+    expect(find({ builtSince: 2020 })).toEqual(['new-small']);
+    // Counted with no dues on record: no HOA, inside any ceiling.
+    expect(find({ duesMax: 100 })).toEqual(['big-old', 'new-small']);
+    expect(find({ duesMax: 50 })).toEqual(['new-small']);
+  });
+
+  it('reads what most homes have, and homes still being built', () => {
+    expect(find({ features: ['basement'] })).toEqual(['big-old']);
+    expect(find({ features: ['basement', 'garage3'] })).toEqual([]);
+    expect(find({ newHomes: true })).toEqual(['new-small']);
+  });
+
+  it('reads a part of the metro and a city on one side of it', () => {
+    expect(find({ where: ['|south'] })).toEqual(['south']);
+    expect(find({ where: ['Cumming|north'] })).toEqual(['big-old', 'new-small']);
+    expect(find({ where: ['Cumming|south'] })).toEqual([]);
+  });
+
+  it('sends a place of work only with a most, and reads none without', () => {
+    expect(finderQuery({ ...NO_FILTERS, commute: { to: 'perimeter', max: null } }, 'all')).toBe('');
+    expect(finderQuery({ ...NO_FILTERS, commute: { to: 'perimeter', max: 45 } }, 'all')).toBe(
+      'work=perimeter&rush=45',
+    );
+    // No minutes on file for any of them yet: none passes a drive asked.
+    expect(find({ commute: { to: 'perimeter', max: 45 } })).toEqual([]);
+  });
+});

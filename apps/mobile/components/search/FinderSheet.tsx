@@ -43,15 +43,20 @@ import {
  * big lots was the one kind no option here already offered. It is still the
  * finder's `kind` underneath, so a caller that hands no `onKind` (the agent's
  * Picks) has no such section.
+ *
+ * Since phase1095 the agent's Picks are this sheet's only caller: Search has
+ * its own (`SearchSheet`), on conditions the Picks' stored lists do not hold.
  */
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { LOTS_KIND } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
 
 export type FinderSheetName = "where" | "price" | "kinds" | "more";
+
+/** Big lots, as the finder's kind. */
+const LOTS_KIND = "lots" satisfies FinderKind;
 
 interface Props {
 	sheet: FinderSheetName | null;

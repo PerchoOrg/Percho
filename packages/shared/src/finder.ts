@@ -19,15 +19,32 @@
  * In the shared package since phase780: `/api/mobile/finder` answers a search
  * with these same rules over what the database holds, and the phone keeps
  * them for when the server cannot be reached.
+ *
+ * ── Search's own conditions (phase1095) ─────────────────────────────────────
+ * Owner, 2026-12-21, over three rounds of `/demos/search-saved-v1`…`v3`: a
+ * place is chosen by name, by part of the metro or by the drive to work
+ * (「有几百个city你怎么挑？」, then 「where可以」); price is a range dragged
+ * (「price不能用拖拽的bar吗更flexible」); the rest are asked as a buyer asks
+ * them — a floor ("at least 4 bedrooms") or a ceiling ("HOA at most $200"),
+ * never a band cut from our own figures; and nothing is offered because we
+ * happen to hold it (the drive to a highway: 「对于一个外州的的人 完全是噪音」).
+ *
+ * Those conditions are new groups beside the old. The bands, the highway
+ * minutes and the kinds stay, because the agent's Picks (its own sheet,
+ * `FinderSheet`) and every app bundle older than phase1095 still send them,
+ * and the server must answer those as it always did.
  */
 import {
 	HOME_AMENITIES,
 	type HomeAmenity,
+	type HomeFeature,
 	type HomeKind,
+	type WorkPlace,
 } from "./community-profile";
 import { SCHOOL_GRADES } from "./glance";
 import { usdPrice } from "./money";
 import type { ItemFeatures } from "./recommend";
+import { REGION_LABEL, type Region, isRegion, regionOf } from "./regions";
 
 /** A community as the finder reads it. */
 export interface FinderPlace {
@@ -66,7 +83,11 @@ export const PRICE_BANDS = [
 export type PriceBand = (typeof PRICE_BANDS)[number]["value"];
 
 export interface FinderFilters {
-	/** City names; any of them. */
+	/**
+	 * Any of: a city by name ("Suwanee"), a city on one side of town
+	 * ("Suwanee|northeast" — a city two parts share is offered under each),
+	 * or a whole part of the metro ("|north"). See `whereKey`.
+	 */
 	where: readonly string[];
 	/** Any of them. */
 	price: readonly PriceBand[];
@@ -81,6 +102,28 @@ export interface FinderFilters {
 	built: readonly BuiltBand[];
 	size: readonly SizeBand[];
 	dues: readonly DuesBand[];
+	// ── Search's own, since phase1095 ──
+	/** What homes here cost, at least and at most; either end may be open. */
+	budget: { min: number | null; max: number | null } | null;
+	/**
+	 * Where work is, and the most the rush-hour drive may take. Without a
+	 * most it narrows nothing: the tiles say the minutes.
+	 */
+	commute: { to: WorkPlace; max: number | null } | null;
+	/** Bedrooms, at least — some homes here have that many. */
+	bedsMin: number | null;
+	/** Square feet, at least — by the middle sale. */
+	sqftMin: number | null;
+	/** Acres, at least — by the middle sale. */
+	lotMin: number | null;
+	/** Year built, this year or since — by the middle sale. */
+	builtSince: number | null;
+	/** HOA dues a month, at most. */
+	duesMax: number | null;
+	/** All of them: what half the homes have. */
+	features: readonly HomeFeature[];
+	/** Homes still being built here. */
+	newHomes: boolean;
 }
 
 export const NO_FILTERS: FinderFilters = {
@@ -93,6 +136,15 @@ export const NO_FILTERS: FinderFilters = {
 	built: [],
 	size: [],
 	dues: [],
+	budget: null,
+	commute: null,
+	bedsMin: null,
+	sqftMin: null,
+	lotMin: null,
+	builtSince: null,
+	duesMax: null,
+	features: [],
+	newHomes: false,
 };
 
 export type FilterGroup = keyof FinderFilters;
@@ -104,7 +156,32 @@ export type SeveralGroup =
 	| "amenities"
 	| "built"
 	| "size"
-	| "dues";
+	| "dues"
+	| "features";
+
+/** A Where key for a whole part of the metro: "|north". */
+export const partKey = (part: Region): string => `|${part}`;
+/** A Where key for a city on one side of town: "Suwanee|northeast". */
+export const cityInPartKey = (city: string, part: Region): string =>
+	`${city}|${part}`;
+
+/** Whether a place is what one Where key names. */
+function whereHas(p: FinderPlace, key: string): boolean {
+	const bar = key.indexOf("|");
+	if (bar === -1) return key === p.city;
+	const part = key.slice(bar + 1);
+	if (!isRegion(part) || regionOf(p.features) !== part) return false;
+	return bar === 0 || key.slice(0, bar) === p.city;
+}
+
+/** What one Where key says on a button: the city, or the part. */
+export function whereLabel(key: string): string {
+	const bar = key.indexOf("|");
+	if (bar === -1) return key;
+	if (bar > 0) return key.slice(0, bar);
+	const part = key.slice(1);
+	return isRegion(part) ? REGION_LABEL[part] : part;
+}
 
 export const builtBand = (year: number): BuiltBand =>
 	year >= 2020 ? "new" : year >= 2005 ? "mid" : "old";
@@ -123,7 +200,7 @@ const TESTS: {
 		v: NonNullable<FinderFilters[G]>,
 	) => boolean;
 } = {
-	where: (p, v) => v.includes(p.city),
+	where: (p, v) => v.some((key) => whereHas(p, key)),
 	// A range is in a band when any of it is (phase778).
 	price: (p, v) => {
 		const lo = p.priceRange?.lo ?? p.features.price;
@@ -146,12 +223,43 @@ const TESTS: {
 		v.includes(sizeBand(p.features.homeSqft)),
 	dues: (p, v) =>
 		p.features.dues !== undefined && v.includes(duesBand(p.features.dues)),
+	// A range passes when any of it is inside what was asked, as `price` does.
+	budget: (p, v) => {
+		const lo = p.priceRange?.lo ?? p.features.price;
+		const hi = p.priceRange?.hi ?? p.features.price;
+		if (lo === undefined || hi === undefined) return false;
+		return (v.min === null || hi >= v.min) && (v.max === null || lo <= v.max);
+	},
+	commute: (p, v) => {
+		if (v.max === null) return true;
+		const minutes = p.features.rush?.[v.to];
+		return minutes !== undefined && minutes <= v.max;
+	},
+	// The ninetieth sale: a community has homes this large if a tenth of its sales do.
+	bedsMin: (p, v) => p.features.bedsHi !== undefined && p.features.bedsHi >= v,
+	sqftMin: (p, v) =>
+		p.features.homeSqft !== undefined && p.features.homeSqft >= v,
+	lotMin: (p, v) =>
+		p.features.lotAcres !== undefined && p.features.lotAcres >= v,
+	builtSince: (p, v) => p.features.built !== undefined && p.features.built >= v,
+	// Sales counted with no dues on record (under three carried a fee): no HOA
+	// to speak of, so within any ceiling. Not counted at all: not known.
+	duesMax: (p, v) =>
+		p.features.dues !== undefined
+			? p.features.dues <= v
+			: p.features.homeKinds !== undefined,
+	features: (p, v) => v.every((f) => p.features.features?.includes(f) ?? false),
+	newHomes: (p, v) => !v || p.features.newHomes === true,
 };
 
 const GROUPS = Object.keys(TESTS) as FilterGroup[];
 
 function isSet(value: FinderFilters[FilterGroup]): boolean {
-	return value !== null && !(Array.isArray(value) && value.length === 0);
+	return (
+		value !== null &&
+		value !== false &&
+		!(Array.isArray(value) && value.length === 0)
+	);
 }
 
 /** The groups a buyer has chosen something in. */
@@ -318,7 +426,17 @@ const SEVERAL: readonly SeveralGroup[] = [
 	"built",
 	"size",
 	"dues",
+	"features",
 ];
+
+/** Search's conditions that are one number each, as the query names them. */
+const FLOORS = [
+	"bedsMin",
+	"sqftMin",
+	"lotMin",
+	"builtSince",
+	"duesMax",
+] as const satisfies readonly FilterGroup[];
 
 /**
  * The conditions as a query string — what the phone asks `/api/mobile/finder`
@@ -336,6 +454,18 @@ export function finderQuery(filters: FinderFilters, kind: FinderKind): string {
 	if (filters.grade !== null) add("grade", String(filters.grade));
 	if (filters.minutes !== null) add("minutes", String(filters.minutes));
 	if (kind !== "all") add("kind", kind);
+	if (filters.budget?.min != null) add("budgetMin", String(filters.budget.min));
+	if (filters.budget?.max != null) add("budgetMax", String(filters.budget.max));
+	// Only a drive with a most narrows; a place of work alone is the phone's.
+	if (filters.commute?.max != null) {
+		add("work", filters.commute.to);
+		add("rush", String(filters.commute.max));
+	}
+	for (const g of FLOORS) {
+		const v = filters[g];
+		if (v !== null) add(g, String(v));
+	}
+	if (filters.newHomes) add("newHomes", "1");
 	return parts.join("&");
 }
 
@@ -367,7 +497,59 @@ export function rangeWords(range: { lo: number; hi: number }): string {
 }
 
 export function whereWords(where: readonly string[]): string {
-	return several(where, "Where");
+	return several([...new Set(where.map(whereLabel))], "Where");
+}
+
+/** The places of work, as Search's Where names them. */
+export const WORK_LABEL: Record<WorkPlace, string> = {
+	downtown: "Downtown Atlanta",
+	buckhead: "Buckhead",
+	perimeter: "Perimeter",
+	airport: "Airport",
+};
+
+/** "45 min to Perimeter"; "To Perimeter" with no most chosen. */
+export function commuteWords(commute: FinderFilters["commute"]): string | null {
+	if (commute === null) return null;
+	return commute.max === null
+		? `To ${WORK_LABEL[commute.to]}`
+		: `${commute.max} min to ${WORK_LABEL[commute.to]}`;
+}
+
+/** Search's Where slot: the places, then the drive. */
+export function searchWhereWords(filters: FinderFilters): string {
+	const drive = commuteWords(filters.commute);
+	return several(
+		[...new Set(filters.where.map(whereLabel)), ...(drive ? [drive] : [])],
+		"Where",
+	);
+}
+
+/**
+ * The stops a price is dragged between: $25K apart to $1M, $50K to $2M,
+ * $250K to $3M. The last stop is no top at all, the first no floor.
+ */
+export const BUDGET_STEPS: readonly number[] = (() => {
+	const out: number[] = [];
+	for (let v = 100; v <= 1000; v += 25) out.push(v * 1000);
+	for (let v = 1050; v <= 2000; v += 50) out.push(v * 1000);
+	for (let v = 2250; v <= 3000; v += 250) out.push(v * 1000);
+	return out;
+})();
+
+/** "$450K – $900K", "$450K and up", "Up to $900K"; `none` when both ends are open. */
+export function budgetWords(
+	budget: FinderFilters["budget"],
+	none: string,
+	dash = " – ",
+): string {
+	const min = budget?.min ?? null;
+	const max = budget?.max ?? null;
+	if (min !== null && max !== null)
+		return `${usdPrice(min)}${dash}${usdPrice(max)}`;
+	if (min !== null) return `${usdPrice(min)} and up`;
+	if (max !== null) return `Up to ${usdPrice(max)}`;
+	return none;
 }
 
 export const KIND_WORDS: Record<HomeKind, string> = {
@@ -376,10 +558,10 @@ export const KIND_WORDS: Record<HomeKind, string> = {
 	condo: "Condos",
 };
 
-export function kindsWords(kinds: readonly HomeKind[]): string {
+export function kindsWords(kinds: readonly HomeKind[], none = "Home"): string {
 	return several(
 		kinds.map((k) => KIND_WORDS[k]),
-		"Home",
+		none,
 	);
 }
 
@@ -396,6 +578,103 @@ export const MORE_GROUPS = [
 export function moreCount(filters: FinderFilters): number {
 	return MORE_GROUPS.filter((g) => isSet(filters[g])).length;
 }
+
+/** The groups behind Search's More (phase1095). */
+export const SEARCH_MORE_GROUPS = [
+	"bedsMin",
+	"sqftMin",
+	"lotMin",
+	"builtSince",
+	"features",
+	"newHomes",
+	"amenities",
+	"duesMax",
+	"grade",
+] as const satisfies readonly FilterGroup[];
+
+export function searchMoreCount(filters: FinderFilters): number {
+	return SEARCH_MORE_GROUPS.filter((g) => isSet(filters[g])).length;
+}
+
+/** How many places are left with `patch` laid over the conditions as they stand. */
+export function leftWith(
+	places: readonly FinderPlace[],
+	filters: FinderFilters,
+	kind: FinderKind,
+	patch: Partial<FinderFilters>,
+): number {
+	return findPlaces(places, { ...filters, ...patch }, kind).length;
+}
+
+/** Search's More, option by option (phase1095). */
+export const BEDS_MIN_OPTIONS = [
+	{ value: 3, label: "3" },
+	{ value: 4, label: "4" },
+	{ value: 5, label: "5" },
+	{ value: 6, label: "6" },
+] as const;
+export const SQFT_MIN_OPTIONS = [
+	{ value: 2000, label: "2,000" },
+	{ value: 2500, label: "2,500" },
+	{ value: 3000, label: "3,000" },
+	{ value: 4000, label: "4,000" },
+] as const;
+export const LOT_MIN_OPTIONS = [
+	{ value: 0.25, label: "1/4 acre" },
+	{ value: 0.33, label: "1/3 acre" },
+	{ value: 0.5, label: "1/2 acre" },
+	{ value: 1, label: "1 acre" },
+] as const;
+export const BUILT_SINCE_OPTIONS = [
+	{ value: 2000, label: "2000" },
+	{ value: 2010, label: "2010" },
+	{ value: 2020, label: "2020" },
+] as const;
+export const FEATURE_OPTIONS: readonly { value: HomeFeature; label: string }[] =
+	[
+		{ value: "mainBedroom", label: "Bedroom on main" },
+		{ value: "basement", label: "Basement" },
+		{ value: "garage3", label: "3-car garage" },
+	];
+/** The kind of community: three of them are amenities the listings name. */
+export const COMMUNITY_KIND_OPTIONS: readonly {
+	value: HomeAmenity;
+	label: string;
+}[] = [
+	{ value: "gated", label: "Gated" },
+	{ value: "golf", label: "Golf" },
+	{ value: "lake", label: "Lake" },
+];
+export const SEARCH_AMENITY_OPTIONS: readonly {
+	value: HomeAmenity;
+	label: string;
+}[] = [
+	{ value: "pool", label: "Pool" },
+	{ value: "tennis", label: "Tennis" },
+	{ value: "pickleball", label: "Pickleball" },
+	{ value: "clubhouse", label: "Clubhouse" },
+	{ value: "playground", label: "Playground" },
+	{ value: "fitness", label: "Fitness center" },
+	{ value: "trails", label: "Trails" },
+	{ value: "dogpark", label: "Dog park" },
+];
+export const DUES_MAX_OPTIONS = [
+	{ value: 100, label: "$100" },
+	{ value: 200, label: "$200" },
+	{ value: 300, label: "$300" },
+] as const;
+export const GRADE_MIN_OPTIONS = [
+	{ value: SCHOOL_GRADES.indexOf("B+"), label: "B+" },
+	{ value: SCHOOL_GRADES.indexOf("A−"), label: "A−" },
+	{ value: SCHOOL_GRADES.indexOf("A"), label: "A" },
+	{ value: SCHOOL_GRADES.indexOf("A+"), label: "A+" },
+] as const;
+export const RUSH_MAX_OPTIONS = [
+	{ value: 30, label: "30 min" },
+	{ value: 45, label: "45 min" },
+	{ value: 60, label: "60 min" },
+	{ value: 75, label: "75 min" },
+] as const;
 
 /** The options behind "More", as the sheet lists them. */
 export const GRADE_OPTIONS = [
