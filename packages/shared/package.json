@@ -21,6 +21,7 @@
     "./picks": "./src/picks.ts",
     "./priorities": "./src/priorities.ts",
     "./recommend": "./src/recommend.ts",
+    "./regions": "./src/regions.ts",
     "./property-tax": "./src/property-tax.ts",
     "./rank-share": "./src/rank-share.ts",
     "./review-dimensions": "./src/review-dimensions.ts",

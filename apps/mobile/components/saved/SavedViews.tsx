@@ -11,12 +11,18 @@
  * and the tile stays, faded, for a second tap to put it back. While picking
  * for a comparison the tick has that corner, and a tile whose heart is off
  * cannot be picked.
+ *
+ * Since phase1095 a community and a city are Search's small tile, the words
+ * on the photograph — I told the owner on `/demos/search-saved-v1` that
+ * Saved's grid would change with Search's, so the two write a place alike
+ * (phase961, 「saved list 和grid保持文字一致格式」). A home keeps the tile
+ * with its words under the photograph: its FMLS number goes with it.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
 import type { SavedTile } from "../../lib/saved/shelves";
-import { PlaceTag, PlaceTile } from "../PlaceTile";
+import { PhotoTile, PlaceTag, PlaceTile } from "../PlaceTile";
 
 export interface SavedViewProps {
 	tiles: readonly SavedTile[];
@@ -69,6 +75,35 @@ export function SavedGrid(props: SavedViewProps) {
 			{props.tiles.map((t) => {
 				const { on, dim } = pickState(t, props);
 				const foot = fmlsNumberLabel(t.mlsNumber);
+				const corner = <PlaceTag word={KIND_WORD[t.kind]} />;
+				const pick = props.selecting
+					? { picked: on }
+					: {
+							heart: {
+								saved: !props.unsaved.has(t.id),
+								onPress: () => props.onHeart(t),
+							},
+						};
+				if (t.kind !== "listing") {
+					return (
+						<PhotoTile
+							key={t.id}
+							style={{ width: tileW }}
+							{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
+							name={t.lines.name}
+							{...(t.lines.price ? { price: t.lines.price } : {})}
+							// "Suwanee, GA" → "Suwanee"; a city's county, "Gwinnett County".
+							small={t.lines.where.split(",")[0] ?? ""}
+							big={t.lines.where}
+							size="small"
+							corner={corner}
+							{...pick}
+							dim={dim}
+							onPress={() => props.onPress(t)}
+							accessibilityLabel={spoken(t)}
+						/>
+					);
+				}
 				return (
 					<PlaceTile
 						key={t.id}

@@ -25,6 +25,7 @@ import {
 	placeMatches,
 	spread,
 } from "@percho/shared/recommend";
+import { isRegion } from "@percho/shared/regions";
 import type { DimKey } from "@percho/shared/types";
 import type {
 	CommunityCardV3,
@@ -62,7 +63,6 @@ import {
 } from "./place-score";
 import type { Slot } from "./ratios";
 import { CITY_FILM_MIX, COMMUNITY_ONLY_MIX, STAGE_MIX } from "./ratios";
-import { isRegion } from "./regions";
 import {
 	byStaleness,
 	kindForFill,

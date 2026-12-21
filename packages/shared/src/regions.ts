@@ -15,8 +15,17 @@
  *     all, nothing.
  *
  * Pure: a place's highway and point in, a region out.
+ *
+ * In the shared package since phase1095: Search's Where offers these parts
+ * (owner, 2026-12-21: 「where可以」, on `/demos/search-saved-v3`), and the
+ * server answers a search by them as the phone does.
+ *
+ * The highway names the part only for a place north of downtown — every
+ * part a highway stands for is a northern one. Sable Chase, in South Fulton
+ * below the airport, reaches I-85 at its southern end and was "Northeast
+ * Atlanta" by its highway alone.
  */
-import type { ItemFeatures } from "@percho/shared/recommend";
+import type { ItemFeatures } from "./recommend";
 
 export type Region =
 	| "intown"
@@ -83,7 +92,9 @@ export function regionOf(
 		if (miles > METRO_MILES) return undefined;
 		if (miles <= INTOWN_MILES) return "intown";
 		const highway =
-			f.corridor === undefined ? undefined : BY_HIGHWAY[f.corridor];
+			f.corridor === undefined || north <= 0
+				? undefined
+				: BY_HIGHWAY[f.corridor];
 		if (highway !== undefined) return highway;
 		const bearing = ((Math.atan2(east, north) * 180) / Math.PI + 360) % 360;
 		return BY_BEARING.find(([to]) => bearing < to)?.[1];
