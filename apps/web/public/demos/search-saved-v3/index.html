@@ -91,9 +91,7 @@ table.t td:first-child{font-weight:600}
 .cells.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cells.c2{grid-template-columns:1fr 1fr}.cells.c1{grid-template-columns:1fr}
 .cell{height:40px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;white-space:nowrap;padding:0 4px}
 .cells.c2 .cell,.cells.c1 .cell{font-size:15px;height:44px}
-.q.wait,.cell.later{opacity:.42}
-.cell.later{border-style:dashed}
-.q.wait>span::after{content:"  · being added";font-style:italic}
+.cells.c3 .cell{font-size:13.5px}
 
 /* Where: a field to type in, a short list, and the commute */
 .field{height:46px;border-radius:12px;background:var(--well);display:flex;align-items:center;gap:8px;padding:0 12px;margin-bottom:6px}
@@ -159,7 +157,7 @@ table.t td:first-child{font-weight:600}
 <div class="list"><h3>Search 以外，同样的问题还有一处，我没动，等你说</h3><ul>
 <li><b>Feed 卡片上的第三个数字</b>「6 min · to I-85」：就是这次你否掉的同一个数。这是你 11 月 27 日定的（「好就写上高速时长」）。如果每个小区量了早高峰时间，可以换成「48 min · to Downtown at rush hour」这一类。</li>
 </ul></div>
-<p style="margin-top:14px">More 现在是三类（通勤去了 Where）。淡色的几行是你说要补的数据，正在补，补完直接能点。</p>
+<p style="margin-top:14px">More 现在是三类（通勤去了 Where）。你说要补的数据已经补好并写进线上了：卧室数、一楼有卧室、地下室、三车位车库、Fitness center、Trails、Dog park，下面手机里都能点，个数是真的。<b>55+ 没补成</b>：FMLS 的 295 个栏位里没有这一项，从 agent 填的小区设施里找，235 个小区一个都没认出来，得另找来源（比如按小区名字或者小区自己的资料）。「一楼有卧室」FMLS 只按楼层数卧室、不分是不是主卧，所以写的是 Bedroom on main，不是主卧。</p>
 <div class="row" id="more"></div>
 </section>
 
@@ -205,11 +203,13 @@ const several = (labels, none) => labels.length === 0 ? none : labels.length > 1
 // ── The options ──────────────────────────────────────────────────────────
 const KINDS = [["house", "Houses"], ["townhome", "Townhomes"], ["condo", "Condos"]];
 const OPT = {
+  bedsMin: [[3, "3"], [4, "4"], [5, "5"], [6, "6"]],
+  feat: [["mainBedroom", "Bedroom on main"], ["basement", "Basement"], ["garage3", "3-car garage"]],
   sqMin: [[2000, "2,000"], [2500, "2,500"], [3000, "3,000"], [4000, "4,000"]],
   lot: [[0.25, "1/4 acre"], [0.33, "1/3 acre"], [0.5, "1/2 acre"], [1, "1 acre"]],
   builtMin: [[2000, "2000"], [2010, "2010"], [2020, "2020"]],
   type: [["gated", "Gated"], ["golf", "Golf"], ["lake", "Lake"], ["new", "New construction"]],
-  am: [["pool", "Pool"], ["tennis", "Tennis"], ["pickleball", "Pickleball"], ["clubhouse", "Clubhouse"], ["playground", "Playground"]],
+  am: [["pool", "Pool"], ["tennis", "Tennis"], ["pickleball", "Pickleball"], ["clubhouse", "Clubhouse"], ["playground", "Playground"], ["fitness", "Fitness center"], ["trails", "Trails"], ["dogpark", "Dog park"]],
   duesMax: [[100, "$100"], [200, "$200"], [300, "$300"]],
   grade: [[3, "B+"], [2, "A−"], [1, "A"], [0, "A+"]],
   work: [["dt", "Downtown Atlanta"], ["bh", "Buckhead"], ["pc", "Perimeter"], ["ap", "Airport"]],
@@ -236,7 +236,7 @@ const A_TO_Z = [...new Set(P.map((p) => p.c))].sort((a, b) => a.localeCompare(b)
 const cityOf = (key) => key.split("|")[0];
 
 // ── The conditions ───────────────────────────────────────────────────────
-const fresh = () => ({ where: [], parts: [], work: null, rushMax: null, lo: 0, hi: LAST, kinds: [], grade: null, am: [], builtMin: null, sqMin: null, duesMax: null, lot: null });
+const fresh = () => ({ where: [], parts: [], work: null, rushMax: null, lo: 0, hi: LAST, kinds: [], grade: null, am: [], feat: [], bedsMin: null, builtMin: null, sqMin: null, duesMax: null, lot: null });
 function pass(p, s) {
   if ((s.where.length || s.parts.length) && !(s.where.includes(p.c) || s.where.includes(`${p.c}|${p.r}`) || s.parts.includes(p.r))) return false;
   if (s.work && s.rushMax != null && !(p.rush[s.work] != null && p.rush[s.work] <= s.rushMax)) return false;
@@ -244,6 +244,9 @@ function pass(p, s) {
   if (s.kinds.length && !s.kinds.some((k) => p.kinds.includes(k))) return false;
   if (s.grade != null && !(p.g != null && p.g <= s.grade)) return false;
   if (!s.am.every((a) => has(p, a))) return false;
+  if (!s.feat.every((f) => p.feat.includes(f))) return false;
+  // A community has homes of that many bedrooms when its 90th sale does.
+  if (s.bedsMin != null && !(p.beds != null && p.beds >= s.bedsMin)) return false;
   if (s.builtMin != null && !(p.b != null && p.b >= s.builtMin)) return false;
   if (s.sqMin != null && !(p.sq != null && p.sq >= s.sqMin)) return false;
   if (s.duesMax != null && !(p.dues != null && p.dues <= s.duesMax)) return false;
@@ -252,7 +255,7 @@ function pass(p, s) {
 }
 const found = (s) => P.filter((p) => pass(p, s));
 const left = (s, patch) => found({ ...s, ...patch }).length;
-const MORE = ["grade", "am", "builtMin", "sqMin", "duesMax", "lot"];
+const MORE = ["grade", "am", "feat", "bedsMin", "builtMin", "sqMin", "duesMax", "lot"];
 const isSet = (v) => v != null && !(Array.isArray(v) && v.length === 0);
 const moreN = (s) => MORE.filter((g) => isSet(s[g])).length;
 const priceSet = (s) => s.lo > 0 || s.hi < LAST;
@@ -297,9 +300,10 @@ const TILE = {
 const seg = (label, on, n, act) => `<div class="${on ? "on" : n === 0 ? "off" : ""}" ${on || n > 0 ? `data-act="${act}"` : ""}>${label}</div>`;
 const cell = (label, on, n, act) => `<div class="cell${on ? " on" : n === 0 ? " off" : ""}" ${on || n > 0 ? `data-act="${act}"` : ""}>${label}</div>`;
 const tog = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
-/** A group that takes several: each option with how many it would leave. `am` narrows as it adds up; the rest are any-of. */
+/** A group that takes several: each option with how many it would leave. `am` and `feat` narrow as they add up; the rest are any-of. */
+const ALL_OF = ["am", "feat"];
 const severalOf = (s, group, options, draw) => options.map(([v, l]) =>
-  draw(l, s[group].includes(v), left(s, { [group]: group === "am" ? [...new Set([...s.am, v])] : [v], ...(group === "where" ? { parts: [] } : {}) }), `tog:${group}:${v}`)).join("");
+  draw(l, s[group].includes(v), left(s, { [group]: ALL_OF.includes(group) ? [...new Set([...s[group], v])] : [v], ...(group === "where" ? { parts: [] } : {}) }), `tog:${group}:${v}`)).join("");
 /** A group that takes one value: a number, or a key. */
 const oneOf = (s, group, options, draw) => options.map(([v, l]) => draw(l, s[group] === v, left(s, { [group]: v }), `one:${group}:${v}`)).join("");
 const q = (label, inner) => `<div class="q"><span>${label}</span>${inner}</div>`;
@@ -341,18 +345,15 @@ function sheetBody(ph) {
     return `<div class="figure">${priceFigure(s)}</div><div class="track"><div class="fill" style="left:${a}%;width:${b - a}%"></div><div class="thumb" data-thumb="lo" style="left:${a}%"></div><div class="thumb" data-thumb="hi" style="left:${b}%"></div></div><div class="ends"><span>$100K</span><span>$3M+</span></div>`;
   }
   if (ph.open === "kinds") return `<div class="cells c1">${severalOf(s, "kinds", KINDS, cell)}</div>`;
-  const wait = (label, inner) => `<div class="q wait"><span>${label}</span>${inner}</div>`;
-  const inert = (words) => words.map((w) => `<div>${w}</div>`).join("");
-  const later = (words) => words.map((w) => `<div class="cell later">${w}</div>`).join("");
   return `<div class="grp">The home</div>` +
-    wait("Bedrooms, at least", bar(inert(["2", "3", "4", "5"]))) +
+    q("Bedrooms, at least", bar(oneOf(s, "bedsMin", OPT.bedsMin, seg))) +
     q("Square feet, at least", bar(oneOf(s, "sqMin", OPT.sqMin, seg))) +
     q("Lot size, at least", bar(oneOf(s, "lot", OPT.lot, seg))) +
     q("Year built, since", bar(oneOf(s, "builtMin", OPT.builtMin, seg))) +
-    wait("Features", `<div class="cells c3">${["Bedroom on main", "Basement", "3-car garage"].map((w) => `<div class="cell">${w}</div>`).join("")}</div>`) +
+    q("Most homes have", `<div class="cells c3">${severalOf(s, "feat", OPT.feat, cell)}</div>`) +
     `<div class="grp">The community</div>` +
-    q("Kind of community", `<div class="cells c2">${severalOf(s, "am", OPT.type, cell)}${later(["55+"])}</div>`) +
-    q("Amenities", `<div class="cells c3">${severalOf(s, "am", OPT.am, cell)}${later(["Fitness center", "Trails", "Dog park"])}</div>`) +
+    q("Kind of community", `<div class="cells c2">${severalOf(s, "am", OPT.type, cell)}</div>`) +
+    q("Amenities", `<div class="cells c3">${severalOf(s, "am", OPT.am, cell)}</div>`) +
     q("HOA fee a month, at most", bar(oneOf(s, "duesMax", OPT.duesMax, seg))) +
     `<div class="grp">Schools</div>` +
     q("School rating, at least", bar(oneOf(s, "grade", OPT.grade, seg)));
@@ -461,7 +462,7 @@ col("where", "打开 Where", phone({ open: "where", part: "north" }), "先替你
 col("where", "打了 su", phone({ open: "where", typed: "su" }), "只剩名字对得上的。选中一个以后输入框清空，选中的城市留在输入框下面。");
 col("where", "按通勤挑", phone({ open: "where", s: { work: "pc", rushMax: 45 } }), "选了 Perimeter、早高峰 45 分钟以内。点下面的按钮看结果，卡片上写着分钟数。");
 
-col("more", "More：三类", phone({ open: "more", s: { sqMin: 2500, am: ["pool"], grade: 2 } }), "先替你选了几项看选中的样子。面积和年份现在是「至少」。");
+col("more", "More：三类", phone({ open: "more", s: { bedsMin: 4, feat: ["basement"], am: ["pool"] } }), "先替你选了 4 卧以上、有地下室、有 Pool。面积和年份现在是「至少」。往下滑还有 Schools。");
 
 col("results", "照片是宽幅的整排放", phone(), "往下滑：大图出现的位置不规律，因为是照片说了算。");
 col("results", "选了上班地点以后", phone({ s: { work: "bh", rushMax: 60 } }), "Buckhead、早高峰 60 分钟以内。小卡片第二行是价格和分钟数，大卡片写在城市后面。");
