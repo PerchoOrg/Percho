@@ -28,6 +28,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 03:25 UTC — phase1086.2: demo v2 — the Explore hero: label under Back, the switch on the subtitle row, three switch styles
+
+**Owner**, on `/demos/explore-hero-v1`: 「需要全屏按钮 / 位置距离放到左上角返回键下面 / photo video 向下移动 有没有别的样式 更沉浸的那种 video字幕和他们在同一排 字体15 和feed保持一致 demo看看」.
+**Demo**: `apps/web/public/demos/explore-hero-v2`. Layout: Back, then the place label under it at the top left (distance first for a place outside, the name alone inside); heart and share at the top right (sound while the film plays); the bottom row is the subtitle at the left — New York 15/20 semibold, the feed's — and Photos | Video at the right on the same baseline; the full-screen button kept (his word), smaller, dark glass, over the switch, film only; one continuous line along the foot. Three switch styles at 13 pt: A two words, the chosen one white with a short underline (my pick); B two words and a dot, the chosen one white; C a small see-through box. Edinburgh's own photos, names, distances and subtitle lines.
+**Checked**: the worker cuts subtitle lines to 246 pt (`captions.py` `MAX_EM`); the hero row left beside a 13 pt two-word switch is ~260 pt on a 390 pt phone, so every line still fits on one line at 15 pt — no shrink, no wrap.
+**Next**: his A / B / C, then build on a phase branch.
+
 ## 2026-12-21 03:07 UTC — phase1086: demo — the Explore page's photos and film, made plain
 
 **Owner**, after phase1085's OTA: 「explore界面上的照片视频部分 重新设计一下 东西太杂了 … video photo切换的button太大了 / 去掉photo旁边的数字 / video模式的进度条和feed要保持一致 / 照片地方也要显示距离 / 去掉那个不喜欢的按钮没啥意思 / 你整[体]出个设计先 简洁」. A design first, nothing built.
