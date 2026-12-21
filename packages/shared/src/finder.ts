@@ -124,6 +124,8 @@ export interface FinderFilters {
 	features: readonly HomeFeature[];
 	/** Homes still being built here. */
 	newHomes: boolean;
+	/** School districts, any of them (phase1096). */
+	districts: readonly string[];
 }
 
 export const NO_FILTERS: FinderFilters = {
@@ -145,6 +147,7 @@ export const NO_FILTERS: FinderFilters = {
 	duesMax: null,
 	features: [],
 	newHomes: false,
+	districts: [],
 };
 
 export type FilterGroup = keyof FinderFilters;
@@ -157,7 +160,8 @@ export type SeveralGroup =
 	| "built"
 	| "size"
 	| "dues"
-	| "features";
+	| "features"
+	| "districts";
 
 /** A Where key for a whole part of the metro: "|north". */
 export const partKey = (part: Region): string => `|${part}`;
@@ -250,6 +254,8 @@ const TESTS: {
 			: p.features.homeKinds !== undefined,
 	features: (p, v) => v.every((f) => p.features.features?.includes(f) ?? false),
 	newHomes: (p, v) => !v || p.features.newHomes === true,
+	districts: (p, v) =>
+		p.features.district !== undefined && v.includes(p.features.district),
 };
 
 const GROUPS = Object.keys(TESTS) as FilterGroup[];
@@ -431,6 +437,7 @@ const SEVERAL: readonly SeveralGroup[] = [
 	"size",
 	"dues",
 	"features",
+	"districts",
 ];
 
 /** Search's conditions that are one number each, as the query names them. */
@@ -593,8 +600,17 @@ export const SEARCH_MORE_GROUPS = [
 	"newHomes",
 	"amenities",
 	"duesMax",
+	"districts",
 	"grade",
 ] as const satisfies readonly FilterGroup[];
+
+/**
+ * A school district as a buyer names it: the state's list says "Forsyth
+ * County", the district calls itself "Forsyth County Schools".
+ */
+export function districtLabel(district: string): string {
+	return /\bschools?$/i.test(district) ? district : `${district} Schools`;
+}
 
 export function searchMoreCount(filters: FinderFilters): number {
 	return SEARCH_MORE_GROUPS.filter((g) => isSet(filters[g])).length;

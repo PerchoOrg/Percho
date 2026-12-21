@@ -151,6 +151,12 @@ export interface CommunityProfile {
    * Atlanta used to be: that was the same on every community of a city.
    */
   /**
+   * The school district its own schools belong to (phase1096): "Forsyth
+   * County", "Atlanta Public Schools" — the district as the state's school
+   * list names it. Search's "School area" finds communities by it.
+   */
+  schoolDistrict?: string;
+  /**
    * The drive from the community to each place of work (phase1095), in
    * whole minutes, leaving a Tuesday at 10:00 and at 08:00 —
    * `scripts/admin/import-community-commute.ts` says how they are worked out.

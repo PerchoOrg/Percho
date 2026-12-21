@@ -582,6 +582,10 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
 	const drives = commute(raw.commute);
+	const district = str(raw.schoolDistrict);
+	const ramp = rec(raw.highway);
+	const rampDisplay = str(ramp?.display);
+	const rampLabel = str(ramp?.label);
 	const prices = priceRange(raw.priceRange);
 	const forSale = num(raw.homesForSale);
 	const by = spotlightBy(raw.spotlightBy);
@@ -610,6 +614,10 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
 		...(drives ? { commute: drives } : {}),
+		...(district ? { schoolDistrict: district } : {}),
+		...(rampDisplay && rampLabel
+			? { highway: { display: rampDisplay, label: rampLabel } }
+			: {}),
 		...(prices ? { priceRange: prices } : {}),
 		...(forSale !== undefined && forSale > 0 ? { homesForSale: forSale } : {}),
 		...(by ? { spotlightBy: by } : {}),
