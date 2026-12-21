@@ -175,11 +175,11 @@ import Animated, {
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
+import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
 	AGENT_TAP_TARGET,
 	DECK_TAP_TARGET,
-	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
@@ -291,8 +291,6 @@ const INFO_RIGHT_WITH_ACTIONS = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
 const placeRight = (discs: number) =>
 	12 + discs * CORNER_DISC + (discs - 1) * CORNER_GAP + 8;
 const PLACE_RIGHT = placeRight(3);
-/** With the feed's fourth disc, the thumbs-down (phase414). */
-const PLACE_RIGHT_WITH_HIDE = placeRight(4);
 /**
  * How far a long name may shrink to stay on one line: 27pt → 16pt, which
  * keeps "Sugarloaf Country Club" whole beside its disc and a pill on the
@@ -356,11 +354,6 @@ interface CommunityFaceProps {
 	 * someone to; the corner then shows no share cell.
 	 */
 	onShare?: () => void;
-	/**
-	 * The corner's thumbs-down (phase414): this card is not for the buyer. Only
-	 * the feed's decks pass it.
-	 */
-	onHide?: () => void;
 	/** The film passed `CardVideo`'s 82% mark — the buyer watched it through. */
 	onWatched?: () => void;
 	/**
@@ -387,7 +380,6 @@ export function CommunityFace({
 	saveKind = "community",
 	lines,
 	onShare,
-	onHide,
 	onWatched,
 	nameAbove = false,
 }: CommunityFaceProps) {
@@ -926,12 +918,7 @@ export function CommunityFace({
 			    tour whose clip list could not be read, shows nothing — an empty
 			    corner, not a placeholder. */}
 			{place && !!place.name && (
-				<View
-					style={[
-						styles.badgeSlot,
-						!!onHide && { right: PLACE_RIGHT_WITH_HIDE },
-					]}
-				>
+				<View style={styles.badgeSlot}>
 					{/* One line, the distance first (phase581; owner: 「左上角的
 					    距离number放到location前面 一行就够」). Leading, it is
 					    always whole, and a long name is what gets cut. */}
@@ -952,7 +939,7 @@ export function CommunityFace({
 						]}
 					>
 						<PinIcon />
-						{!!place.distance && (
+						{!!awayDistance(place.distance) && (
 							<>
 								<Text style={styles.placeDistance}>{place.distance}</Text>
 								<View style={styles.placeRule} />
@@ -1034,14 +1021,6 @@ export function CommunityFace({
 							share: {
 								onPress: onShare,
 								...(tapSlot ? { onTouchStart: arm(SHARE_TAP_TARGET) } : {}),
-							},
-						}
-					: {})}
-				{...(onHide
-					? {
-							hide: {
-								onPress: onHide,
-								...(tapSlot ? { onTouchStart: arm(HIDE_TAP_TARGET) } : {}),
 							},
 						}
 					: {})}
@@ -1245,9 +1224,10 @@ export function CommunityFace({
 				</View>
 			)}
 
-			{/* Tour progress — one dash per PLACE when the film's structure came
-			    down with it, one continuous bar when it did not, and draggable
-			    either way. Only for a card that actually plays something. */}
+			{/* Tour progress — one continuous line (phase1084; owner, 2026-12-20:
+			    「下面的进度条连续线条会好看吗」; it was a dash per place from
+			    2026-08-23). Still draggable, and a touch still names the place
+			    under the finger. Only for a card that actually plays something. */}
 			{/* A city film's parts: a rail down the card's left edge (the right
 			    until phase581, when Explore's buttons took that side), and a
 			    timeline read top to bottom. The line is the film's progress, a
@@ -1331,20 +1311,9 @@ export function CommunityFace({
 							</View>
 						)}
 						<View style={styles.progressRow} onLayout={onBarLayout}>
-							{bars.length > 0 ? (
-								bars.map((bar, i) => (
-									<ProgressDash
-										key={`${bar.name}-${bar.endFraction}`}
-										progress={progress}
-										start={i === 0 ? 0 : (bars[i - 1]?.endFraction ?? 0)}
-										end={bar.endFraction}
-									/>
-								))
-							) : (
-								<View style={styles.dashTrack}>
-									<Animated.View style={[styles.dashFill, fill]} />
-								</View>
-							)}
+							<View style={styles.dashTrack}>
+								<Animated.View style={[styles.dashFill, fill]} />
+							</View>
 						</View>
 					</View>
 				</GestureDetector>
@@ -1374,38 +1343,6 @@ function RailDot({
 			pointerEvents="none"
 		>
 			<Animated.View style={[styles.railDot, style]} />
-		</View>
-	);
-}
-
-/**
- * One dash of the tour's progress bar — one PLACE in the film.
- *
- * A component rather than a loop body because each dash needs its OWN
- * `useAnimatedStyle`, and hooks cannot be called in a map.
- *
- * The dash is flexed by its SHARE of the film, so a place the tour lingers on
- * gets a wider dash than one it passes through. Reading `progress` (0..1 of the
- * whole film) against this dash's own span turns the shared value into a local
- * 0..1 with no extra state and no second listener.
- */
-function ProgressDash({
-	progress,
-	start,
-	end,
-}: {
-	progress: SharedValue<number>;
-	start: number;
-	end: number;
-}) {
-	const span = Math.max(end - start, 1e-6);
-	const style = useAnimatedStyle(() => {
-		const local = (progress.value - start) / span;
-		return { width: `${Math.min(Math.max(local, 0), 1) * 100}%` };
-	});
-	return (
-		<View style={[styles.dashTrack, { flexGrow: span }]}>
-			<Animated.View style={[styles.dashFill, style]} />
 		</View>
 	);
 }
@@ -1805,9 +1742,8 @@ const styles = StyleSheet.create({
 		color: "#181B18",
 	},
 	/**
-	 * One dash. `flexGrow` is set per-dash from its share of the film;
-	 * `flexBasis: 0` so that share is the ONLY thing deciding its width, and
-	 * `overflow: hidden` so the fill inside is clipped to the rounded end.
+	 * The bar's track, the row's whole width; `overflow: hidden` so the fill
+	 * inside is clipped to the rounded end.
 	 */
 	dashTrack: {
 		flexGrow: 1,
