@@ -38,6 +38,8 @@ rotation, not on the way in.
 - EAS production `cf5980de-bf4d-43c0-8fd0-280df4c8a10b`, **1.2.1 (37)**, runtime `2b4f0ccc6396b2b615dcab9379e3f714fc9bf3a3` (autoIncrement 36 → 37; committed as `5054c05f2` in main's formatting).
 - EAS development-testflight `84709161-51ec-4c44-a885-207dc2de3406`, **1.2.1 (38)** — the new dev client; 35 has no `expo-secure-store` and would red-screen on main once this merges.
 - ASC version 1.2.1 `751ee8fb-3a2c-45fe-bd1b-cfcf094f60ad` (MANUAL, PREPARE_FOR_SUBMISSION); description, screenshots and review details carried from 1.2.0. What's New written (Search rebuilt, four figures, school words, a simpler app, fixes); review notes' first paragraph now 1.2.1's, the rest as 1.2.0's (1.2.0's text in `/tmp/percho-scratch/ios121/notes-1.2.0.txt`).
+**Done (09:30 UTC)**: both builds FINISHED (37's log: `macos-tahoe-26.5-xcode-26.6`, Xcode 26.6 (17F113)); `eas submit --id …` for each with the ASC key put in `eas.json` for the call only (restored); ASC builds 37 `cc242201-ed47-4279-8556-56900028738f` and 38 `67ff24bf-3332-4efb-b83a-3d7659f76169` VALID, both added to TestFlight `Internal` (204); 37 attached to version 1.2.1 (`usesNonExemptEncryption` false), state PREPARE_FOR_SUBMISSION — NOT submitted. Merged to main `8008ea0a7`; reference worktree pulled + `pnpm install` (`expo-secure-store` present). Dev client 35 red-screens on main from here — install 38.
+**Next**: his look at 37 on TestFlight, What's New, App Privacy (Device ID), then 「提交」 → App Review; release by hand.
 **After the store build is live**: OTAs go to four runtimes — 37 `2b4f0ccc…` plus 36 / 34 / 33 from their tags. Main's fingerprint no longer equals 36's.
 
 ## 2026-12-21 10:35 UTC — phase1103.6: OTA — the phone keeps four figures; narrow, 36 + 34 + 33

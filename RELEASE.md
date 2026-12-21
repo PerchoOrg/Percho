@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App: version 1.2.1 is built and on TestFlight for a look before it goes to App Review. It carries everything already sent to phones since 1.2.0, and one new thing: a phone that deletes and reinstalls the app is recognised as the same phone, so the Dashboard no longer counts one tester as several people
 - App, feed cards: a city card's drive reads "to Atlanta" — "to downtown Atlanta" was cut off at the end
 - App, feed cards: a neighborhood's card has a fourth figure, its HOA fee a month ("$125/mo · HOA fee"), "$0/mo" where the homes pay none; the figures are a size smaller on every card so all four fit whole, and a saved place's line includes the fee
 - Data: where only a few sales in a neighborhood list an HOA fee — a handful of condos among houses — it no longer counts as having one, so the card, its page and Search's "HOA at most" go by what most homes pay (Garden Hills, Chastain Park, Northcrest and three more)
