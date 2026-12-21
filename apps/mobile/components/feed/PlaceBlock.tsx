@@ -61,7 +61,10 @@
  * 不一样 但是格式要一致」. A community's, a city's and a home's figures are
  * drawn the same way: under a hairline, in columns that stay put
  * (`figureColumnWeights`), each figure centred over its words, a hairline
- * between columns. The figure 19 bold, the words 12.5 grey.
+ * between columns. The figure 19 bold, the words 12.5 grey — the figure 17
+ * since phase1103, on every card (owner, 2026-12-21, off
+ * `/demos/card-hoa-figure-v1`: 「17」), when a community's row became four
+ * with its HOA fee: at 19 the four did not fit whole.
  *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
@@ -105,7 +108,7 @@ const PLACE_SIZE = 17;
 const MEASURE_WIDTH = 1000;
 
 // ─── The figures row (phase831) ──────────────────────────────────────
-const FIGURE_SIZE = 19;
+const FIGURE_SIZE = 17;
 const FIGURE_MIN_SCALE = 0.75;
 const LABEL_SIZE = 12.5;
 const LABEL_MIN_SCALE = 0.8;
@@ -612,7 +615,7 @@ function FiguresRow({
 	styles: BlockStyles;
 	onOpenCell?: (cell: GlanceCell) => void;
 }) {
-	const weights = figureColumnWeights(cells.length);
+	const weights = figureColumnWeights(cells);
 	return (
 		<View style={styles.figuresRow}>
 			{cells.map((cell, i) => {
