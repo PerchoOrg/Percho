@@ -116,7 +116,7 @@ export interface CityDetailDTO extends CityFundamentals {
   id: string;
   /**
    * The middle of the homes sold under the city's name in two years of FMLS
-   * sales (phase1101) — the city's card prints it as "median home price", and
+   * sales (phase1101) — the city's card prints it as "median price", and
    * so does its Cost sheet. Absent for a city FMLS has too few sales for.
    */
   price?: { mid: number; sales: number };

@@ -351,7 +351,7 @@ export function costRows(
 	// The city's own middle sale first — the figure its card prints (phase1101);
 	// the census row after it says it is the census's.
 	const sold = d.price
-		? [{ label: "Median home price", value: usdShort(d.price.mid) }]
+		? [{ label: "Median price", value: usdShort(d.price.mid) }]
 		: [];
 	const rows = d.compare.rows
 		.filter((r) => isHomeValue(r.label))
