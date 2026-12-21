@@ -29,6 +29,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 09:50 UTC — phase1103.4: data written, read back — the HOA fee on 235 cards
+
+**Data** (reference worktree, pulled to main `06a7b5aca`): `community:profile boulevard-heights indian-hills garden-hills northcrest reynoldstown chastain-park --apply` — the six whose fee is on fewer than half the sales; "wrote 6 profiles", no page losing anything. The reference worktree's own uncommitted files untouched.
+**Read back** (`/api/mobile/feed?stage=4&videosOnly=1`, after Vercel `06a7b5aca` READY): 235 community cards carry four figures, 9 two (no counted sales — unchanged); `named` equals `cells` on all 244. HOA: 221 a fee, 14 "$0/mo" (the 8 with under three fees on record — Lynwood Park, Brookwood Hills, Leafmore Hills … — and the six). "best school" on 12, "best school nearby" on none. Against the pool read before: the six changed in `homeFacts.duesMonthly` only (Garden Hills $550, Northcrest $385, Chastain Park $321, Reynoldstown $245, Boulevard Heights $47, Indian Hills $10 → none); no other community changed outside its glance. Examples: White Columns "$1.5M · Top-rated · 1999 · $125/mo", Brookwood "$990/mo", Rowan Walk "$135/mo".
+**Unseen on a device.** The phone shows 17 pt / four columns from the second launch after the update; before that, four even columns at 19 pt.
+
 ## 2026-12-21 09:30 UTC — phase1103.3: OTA — 17 pt and the four columns; narrow, 36 + 34 + 33; then the HOA fee on the cards
 
 **Owner**: 「17」 (the page's 「17」 said OTA first, then the server).
