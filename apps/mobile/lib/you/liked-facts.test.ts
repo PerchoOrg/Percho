@@ -77,6 +77,18 @@ describe("likedFacts", () => {
 		]);
 	});
 
+	it("reads the cards' words (phase1100) as it read their letters", () => {
+		const worded = [
+			community("w1", "Suwanee", "$1.2M", "Top-rated", "16 min"),
+			community("w2", "Suwanee", "$640K", "Excellent", "6 min"),
+			community("w3", "Duluth", "$430K", "Good", "8 min"),
+		];
+		expect(likedFacts(["w1", "w2", "w3"], worded).rows).toContainEqual({
+			label: "Schools",
+			value: "Good to Top-rated",
+		});
+	});
+
 	it("leads Where with the city liked most, and counts the ones it leaves out", () => {
 		const facts = likedFacts(
 			["c3", "c1", "c2", "area-city:johns creek-ga"],

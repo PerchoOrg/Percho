@@ -1147,9 +1147,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		prompt: "Do schools decide it?",
 		left: {
 			label: "Yes, top-rated schools",
-			support: "A or better",
+			support: "Excellent or better",
 			icon: "check",
-			// `SCHOOL_GRADES`: A+ is 0, A is 1.
+			// `SCHOOL_GRADES`: Top-rated (A+) is 0, Excellent (A) is 1.
 			place: { field: "grade", op: "lte", value: 1 },
 		},
 		right: {
@@ -1276,10 +1276,11 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "top",
 				label: "A top priority",
-				support: "Put A-rated schools first",
+				support: "Put excellent schools first",
 				glyph: "school",
-				// `SCHOOL_GRADES`: A+ is 0, A is 1. For A or better, and half
-				// against the rest, as "Yes, top-rated schools" was.
+				// `SCHOOL_GRADES`: Top-rated (A+) is 0, Excellent (A) is 1. For
+				// Excellent or better, and half against the rest, as "Yes,
+				// top-rated schools" was.
 				place: { field: "grade", op: "lte", value: 1 },
 				against: { field: "grade", op: "gte", value: 2 },
 			},
@@ -1288,7 +1289,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 				label: "One factor of many",
 				support: "Give school ratings some weight",
 				glyph: "book",
-				// A− or better, and against nothing: a lift, never a push down.
+				// Great (A−) or better, and against nothing: a lift, never a push down.
 				place: { field: "grade", op: "lte", value: 2 },
 			},
 			{

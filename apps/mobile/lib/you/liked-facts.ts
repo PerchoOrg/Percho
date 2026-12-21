@@ -21,9 +21,9 @@
  * Pure: the caller hands over what is saved and the pool it has.
  */
 import {
-	SCHOOL_GRADES as GRADES,
 	type PlaceGlance,
 	dollarsOf as dollars,
+	gradeIndexOf,
 	minutesOf as minutes,
 } from "@percho/shared/glance";
 
@@ -98,16 +98,13 @@ export function likedFacts(
 		});
 	}
 
-	// Schools: the letters, from the lowest liked to the highest.
+	// Schools: the words (letters, from a server older than phase1100), from
+	// the lowest liked to the highest.
 	const grades = cells.filter(
-		(c) =>
-			c.topic === "schools" && (GRADES as readonly string[]).includes(c.value),
+		(c) => c.topic === "schools" && gradeIndexOf(c.value) !== null,
 	);
-	// Ranked so that a better letter is "higher".
-	const grade = span(
-		grades,
-		(c) => -(GRADES as readonly string[]).indexOf(c.value),
-	);
+	// Ranked so that a better grade is "higher".
+	const grade = span(grades, (c) => -(gradeIndexOf(c.value) ?? 0));
 	if (grade) {
 		rows.push({
 			label: "Schools",

@@ -268,7 +268,7 @@ function More(props: Props) {
 	const { places, filters, kind, onChange, onKind } = props;
 	return (
 		<>
-			<Section title="School grade">
+			<Section title="School rating">
 				{GRADE_OPTIONS.map((o) => (
 					<Option
 						key={o.value}
