@@ -285,7 +285,9 @@ function citySchoolsCell(schools: ReadonlyArray<{ share: number }> | undefined):
  * community后的这个数字不一致」).
  *
  * The label names Atlanta: "drive to downtown" on Smyrna's card read as
- * Smyrna's own downtown (owner 2026-12-14: 「不清楚是哪个dt」).
+ * Smyrna's own downtown (owner 2026-12-14: 「不清楚是哪个dt」). "to Atlanta"
+ * since phase1104: "to downtown Atlanta" did not fit its column and was cut
+ * short on every city card (owner 2026-12-21: 「to Atlanta就好了」).
  */
 function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell | null {
   // Atlanta is downtown and is not measured to it (`anchorsAway`): its card
@@ -297,7 +299,7 @@ function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell
   const { min, max } = row.minutes;
   return {
     value: `${Math.round((min + max) / 2)} min`,
-    label: downtown ? 'to downtown Atlanta' : 'drive to the airport',
+    label: downtown ? 'to Atlanta' : 'drive to the airport',
     topic: 'convenience',
   };
 }

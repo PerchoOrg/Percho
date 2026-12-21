@@ -232,7 +232,7 @@ describe('cityGlance', () => {
         { value: '97.5%', label: 'graduate in 4 years', topic: 'schools' },
         // Between off-peak (52) and rush (83): one number, not the range —
         // and no miles beside it.
-        { value: '68 min', label: 'to downtown Atlanta', topic: 'convenience' },
+        { value: '68 min', label: 'to Atlanta', topic: 'convenience' },
       ],
     });
   });

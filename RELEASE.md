@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, feed cards: a city card's drive reads "to Atlanta" — "to downtown Atlanta" was cut off at the end
 - App, feed cards: a neighborhood's card has a fourth figure, its HOA fee a month ("$125/mo · HOA fee"), "$0/mo" where the homes pay none; the figures are a size smaller on every card so all four fit whole, and a saved place's line includes the fee
 - Data: where only a few sales in a neighborhood list an HOA fee — a handful of condos among houses — it no longer counts as having one, so the card, its page and Search's "HOA at most" go by what most homes pay (Garden Hills, Chastain Park, Northcrest and three more)
 - App, everywhere: school ratings are words instead of letters — Top-rated (Georgia's top 5%), Excellent (top 10%), Great (top 20%), Good (top half) — on feed cards, Search's "School rating, at least", the Schools page and agents' Picks; a "B−" used to read like a poor mark for a school in the state's top half
