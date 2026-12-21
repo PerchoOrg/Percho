@@ -335,6 +335,8 @@ export default function CommunityWhyScreen() {
 					showPlace
 					chipClasses
 					photos={photos}
+					// The photos first; a film picked from the row below plays.
+					photosFirst={pickedFilm === null}
 					onOpenPhoto={setViewing}
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}

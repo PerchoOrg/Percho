@@ -148,6 +148,15 @@ export interface TourHeroProps {
 	 */
 	photos?: readonly CommunityPhotoDTO[];
 	/**
+	 * Open on the photos, the film a tap away on the switch (phase1085; owner,
+	 * 2026-12-21: 「explore里还要播放视频吗 还是直接放照片」). Whoever reaches a
+	 * place's page has, since phase1083, come through its film; the page is
+	 * for its figures, and a film starting over with its sound talked over
+	 * them. False where the film is what was asked for — one picked from the
+	 * page's own row of videos. With no photos the film plays, as before.
+	 */
+	photosFirst?: boolean;
+	/**
 	 * A still was tapped (phase574, owner: 「点一下看大图」): the page opens
 	 * the whole photo over itself (`PhotoViewer`).
 	 */
@@ -373,6 +382,7 @@ export function TourHero(props: TourHeroProps) {
 		portrait = false,
 		showPlace = false,
 		photos,
+		photosFirst = false,
 		onOpenPhoto,
 		chipClasses = false,
 		expanded = false,
@@ -409,7 +419,9 @@ export function TourHero(props: TourHeroProps) {
 	const activeKey = keyByIndex[activeIndex] ?? null;
 	// The switch needs both halves; without a film there is nothing to switch.
 	const stills = videoUrl && photos && photos.length > 0 ? photos : null;
-	const [mode, setMode] = useState<"video" | "photos">("video");
+	const [mode, setMode] = useState<"video" | "photos">(
+		photosFirst ? "photos" : "video",
+	);
 	const [photoIndex, setPhotoIndex] = useState(0);
 	const showingPhotos = !!stills && mode === "photos";
 	const photo = showingPhotos ? stills[photoIndex] : undefined;

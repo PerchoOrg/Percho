@@ -1447,7 +1447,7 @@ export default function SearchTab() {
 						// What the box searches (phase999; owner on 2026-12-12 found
 						// "I want to know about…" 「太宽泛」). An address searches too,
 						// but written in it clips once the × shows.
-						placeholder="city, community, home, school…"
+						placeholder="city, community, home address, school…"
 						placeholderTextColor={colors.ink3}
 						style={styles.searchInput}
 						autoCorrect={false}
