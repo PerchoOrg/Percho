@@ -27,10 +27,12 @@
  * school nearby. A city's drive is the mean of off-peak and rush. The page
  * itself still shows each value.
  *
- * Schools are a letter since phase404.17 (owner 2026-11-27: 「用字母」) — the
- * scale and why it stops at B− are in `@percho/shared/school-grade`. A city's
- * is for its typical school, where it printed its top graduation rate: that
- * read 94.8%–98.4% on all seven cities.
+ * Schools were a letter from phase404.17 (owner 2026-11-27: 「用字母」) and are
+ * its word since phase1100 (2026-12-21: 「学区用abcd感觉不好」) — "Top-rated",
+ * "Excellent", "Great", "Good"; the scale and why it stops at the top half are
+ * in `@percho/shared/school-grade`. A city's is for its typical school, where
+ * it printed its top graduation rate: that read 94.8%–98.4% on all seven
+ * cities.
  *
  * Pure — the callers hand in rows they have already read.
  */
@@ -40,7 +42,7 @@ import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { GlanceCell, PlaceGlance } from '@percho/shared/glance';
 import { usdShort } from '@percho/shared/money';
 import { rankShare } from '@percho/shared/rank-share';
-import { schoolGrade, typicalShare } from '@percho/shared/school-grade';
+import { schoolWord, typicalShare } from '@percho/shared/school-grade';
 
 type Point = { lat?: number | null; lng?: number | null };
 
@@ -83,33 +85,34 @@ function homesCell(profile: CommunityProfile | null): GlanceCell | null {
 }
 
 /**
- * What a schools letter is, under it — the same words on a city and a
+ * What a schools word is, under it — the same words on a city and a
  * community. "schools" since phase831 (owner, off `/demos/card-figures-v1`:
- * 「做a」), so the row reads "A+ schools"; it was "school grade".
+ * 「做a」), so the row reads "Top-rated schools"; it was "school grade".
  */
 const GRADE_LABEL = 'schools';
 
 /**
  * Where the nearby schools stand among Georgia's, as the Explore tile words
  * each one — "Top 1%", "Top 2%", "Top 7%" — and the figure is for the best of
- * them, as a letter (owner 2026-11-27: 「用字母」; the scale is
- * `@percho/shared/school-grade`): "A+" over "schools".
+ * them, as a word (a letter from 2026-11-27, 「用字母」, to phase1100; the scale
+ * is `@percho/shared/school-grade`): "Top-rated" over "schools".
  *
- * The letter alone and two plain words. The label carried the standing
- * ("best school, top 1%") and for a day the figure carried the word
- * ("Grade A+"); he took both back: 「改回去 简单点 地下小字可以写school grade
- * 啥的」. Which school and where it stands are on the page the figure opens.
+ * The word alone and one plain word under it. The label carried the standing
+ * ("best school, top 1%") and for a day the figure was "Grade A+"; he took
+ * both back: 「改回去 简单点 地下小字可以写school grade 啥的」. Which school and
+ * where it stands are on the page the figure opens. The phone reads the step
+ * back from the word (`gradeIndexOf`), from its phase1100 update on.
  *
- * Past the top half there is no letter, and the cell reads as it did before
+ * Past the top half there is no word, and the cell reads as it did before
  * the letters: "Top 62%" over "best school nearby".
  */
 function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell | null {
   const rows = (ranks?.rows ?? []).filter((r) => r.group === SCHOOLS_GROUP).slice(0, 3);
   if (rows.length === 0) return null;
   const best = Math.min(...rows.map(rankShare));
-  const grade = schoolGrade(best);
-  return grade
-    ? { value: grade, label: GRADE_LABEL, topic: 'schools' }
+  const word = schoolWord(best);
+  return word
+    ? { value: word, label: GRADE_LABEL, topic: 'schools' }
     : {
         value: `Top ${best}%`,
         label: rows.length === 1 ? 'school nearby' : 'best school nearby',
@@ -232,9 +235,9 @@ function graduationCell(education: CityFundamentals['education']): GlanceCell | 
 }
 
 /**
- * A city's schools as one letter: where its typical school stands among
+ * A city's schools as one word: where its typical school stands among
  * Georgia's, every scored school in and around it counted (the list its page
- * prints under Schools) — "A+" over "schools".
+ * prints under Schools) — "Great" over "schools".
  *
  * The typical one, not the best: five of the first seven cities have a school
  * in Georgia's top 1%, and a figure that is the same on every card is the
@@ -244,8 +247,8 @@ function graduationCell(education: CityFundamentals['education']): GlanceCell | 
  */
 function citySchoolsCell(schools: ReadonlyArray<{ share: number }> | undefined): GlanceCell | null {
   const typical = typicalShare(schools ?? []);
-  const grade = typical === null ? null : schoolGrade(typical);
-  return grade ? { value: grade, label: GRADE_LABEL, topic: 'schools' } : null;
+  const word = typical === null ? null : schoolWord(typical);
+  return word ? { value: word, label: GRADE_LABEL, topic: 'schools' } : null;
 }
 
 /**

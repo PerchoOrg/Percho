@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 08:08 UTC — phase1100.3: OTA — the phone reads the words; narrow, 36 + 34 + 33; then the cards print them
+
+**Owner**: 「做 然后ota」.
+**OTA**: one patch `git diff --binary 7eb4530a3^1 7eb4530a3 -- apps/mobile packages/shared` (phase1100.1 only; nothing else touched the app since phase1096.4 — 36's tag equalled main for the app's paths before the merge). Per runtime in ws6 (its own node_modules): checkout tag → clean → apply → seen-applied greps (`SCHOOL_WORDS`, `schoolWord`, the finder's "Top-rated", `bestWord`, `typicalWord`, liked-facts' `gradeIndexOf`, "Put excellent schools first", "School rating") → fingerprint → tsc → vitest → `update:list` → publish → `update:list` → `tag-ota.sh`; nothing foreign before or after. Script `/tmp/percho-scratch/ota1100/run.sh` while /tmp lasts.
+- 36 → `c3e1f219-1bff-4418-804f-4fef2df6c5ec` on `ota/65892ccd`, 1425/1425 — equals main for the app's paths
+- 34 → `8b24feef-c9b9-4431-bf3e-bcde00089b2d` on `ota/c5ff88f2`, 1425/1425 — `app.json` apart
+- 33 → `4c76f680-28dc-4f98-b3b2-67f91b6d645a` on `ota/581787fb`, 1420/1420 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/c3e1f219-1bff-4418-804f-4fef2df6c5ec`, 34 `ota/8b24feef-c9b9-4431-bf3e-bcde00089b2d`, 33 `ota/4c76f680-28dc-4f98-b3b2-67f91b6d645a`.**
+**Then phase1100.2** (this merge): `apps/web/lib/feed/glance.ts` prints `schoolWord` for a community's best school and a city's typical one — "Top-rated" / "Excellent" / "Great" / "Good" over "schools"; past the top half unchanged. Server-built, live at deploy; Saved's line and the site's `/c/` pages read the same cells. A phone that has not taken the update yet reads no step from a word (Search's rating, the score's schools, You's line) until its next launch. RELEASE: one bullet under 2026-12-21.
+**Checks**: web typecheck clean (app + scripts configs), web tests 2525/2525, unreachable ok, biome clean on both files.
+**Unseen on a device.**
+
 ## 2026-12-21 08:04 UTC — phase1100: the school letters become words — the phone first
 
 **Owner**, off `/demos/school-rating-words-v1` (phase1099): 「做 然后ota」.
