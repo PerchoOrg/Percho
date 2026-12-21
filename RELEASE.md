@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, feed: Hoschton's city card showed a dark card with a crossed-out play sign from this morning — a film update had failed and an old film, no longer stored, was put up in its place. Fixed, and a failed film update now stops instead of putting up an older film
 - App, feed cards: every price says "median price" — also the few neighborhoods shown with their city's figure (they said "city median price") and the two priced from homes for sale ("median asking price")
 - App, feed cards: the four figures spread edge to edge with even gaps — the first starts where the tag starts, the last ends where the name and Map end — and the name sits at the right end of its line, so the whole block lines up on both sides. The price is called "median price" (it was "median home price", too long for a quarter of the row), on the cards and on neighborhood and city pages alike
 - App, a neighborhood's and a city's page: the name has a line of its own and is never cut in the middle of a word — a long one is set a little smaller, and only the longest go to two lines. Under it, beside the city, a white button says how many homes are for sale there ("7 homes for sale"); on a city's page it says "Browse communities". It replaces the green button further down. Map moved onto the photos, beside the heart and share

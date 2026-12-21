@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 19:55 UTC — phase1112: Hoschton's card played a film gone from Stream — a failed render the Mac took for done, and its run's 12-12 cut put on show
+
+**Owner**: a screenshot of Hoschton's feed card — chapters over a dark card and iOS's crossed-out play glyph (AVPlayer's "cannot play") — 「这是啥」, then 「做」 on the fix below.
+**Found**: the feed serves the newest `ready` `city_tour_assemblies` row; Hoschton's was `af7d7831` (Stream `29df4dd5…`, the 12-12 v2 of run `4ffe1b8d`, the cut before 「去掉老人的照片」), its `created_at` set to 07:39:28 today. Stream answers 404 for its manifest and its thumbnail, so the card had no poster and no film from 07:40 to the re-render. Chain: board `bdf26cd9` (Life section rewritten) passed 06:40; host command 941 started 07:35; the worker's cut failed (`c9407bb0`, `ChunkedEncodingError: Connection broken: IncompleteRead`) and the tour printed `assemble … \r  cutting the film… … FAILED — …` and exited 0. `mac-report`'s check, `/ … FAILED/`, needs the result right after the step's name — behind the progress notes it did not match, so the render counted as done; `newestOffAirCut(…, run)` (phase1069.17's run fence) then found the run's own older off-air cut, v2 — v2 and v3 are both run `4ffe1b8d` — and `film:review live --assembly af7d7831` put it on show; the command closed "on show", ok.
+**Scope checked**: every active city's newest ready cut (55) and every video and poster URL in `/api/mobile/feed?stage=4&videosOnly=1` (350): Hoschton the only 404. The tour-steps log's other "assemble FAILED → board live" pair today (Overlook at Old Atlanta, 03:16) was interleaved output: its cut `f5b21244` was made by that render (03:16:36).
+**Fix**: `lib/review/mac.ts` `failedStep` — a step's FAILED right after its name or after its last progress note, returned without the notes (what the board shows); `newestOffAirCut(…, runId, since)` — only a cut updated since `since`; `mac-report` passes the render's start. A render that fails now stops with its reason on the board (Try again), and no older cut goes on show. Tests: `lib/review/mac.test.ts` (Hoschton's line; a cut of the run the render did not make; the one it did).
+**Checks**: web `tsc` + scripts `tsc` 0, mobile 1439 / web 2535 tests, unreachable clean, biome clean on the changed files. `pnpm lint` stays red on main's own files (`lib/cities/*`, `scheduler.ts`, mobile `dist/*.json` in ws5) — none here.
+**Next**: Hoschton's board re-rendered through the Mac (state `rendering`, one `render` command) once the reference worktree has this; v3 `676e7dcf` (12-12, approved, Stream live) is the fallback if it fails again.
+
 ## 2026-12-21 19:05 UTC — phase1110.6: OTA — the community page says "median price" over its city's price and over an estimate; 36 + 34 + 33 + 37, narrow
 
 **Owner**: 「ota」.
