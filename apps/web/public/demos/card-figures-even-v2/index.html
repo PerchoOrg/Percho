@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>词 1 + C：完整的样子</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA; --guide:#E5484D;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:34px 0 6px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:780px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.ctl{position:sticky;top:0;z-index:20;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctl span{font-size:13px;color:#666}
+.row{display:flex;gap:26px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.lbl.old{color:#777}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:780px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul{margin:4px 0;padding-left:20px}
+table.words{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px;max-width:780px;width:100%}
+table.words th,table.words td{padding:9px 12px;border-bottom:1px solid #EEE;text-align:left;vertical-align:top;line-height:1.5}
+table.words th{background:#F6F6F4;font-weight:700}
+table.words td s{color:#999}
+table.words td b{color:var(--green)}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:30}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:29;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:26}
+.guide-on .scr .g{display:block}
+.g{display:none;position:absolute;top:50px;height:140px;width:0;border-left:1px dashed var(--guide);z-index:28;pointer-events:none}
+
+/* ── the deck: cards on one strip, 5 apart, a 6 pt strip of each neighbour ── */
+.track{position:absolute;left:0;top:0;width:390px;height:844px;will-change:transform}
+.slot{position:absolute;top:191px;width:368px;height:537px}
+.film{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#2a2a2a center/cover no-repeat;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.prog{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.prog i{display:block;height:3px;width:9%;border-radius:2px;background:#fff}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2}
+.act{display:flex;flex-direction:column;align-items:center;gap:5px}
+.act i{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.act span{font-size:11.5px;line-height:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* the block stays where it is and fades as its card leaves (`lib/gesture/follow.ts`) */
+.blk{position:absolute;left:19px;top:60.5px;width:352px;z-index:3;background:#fff}
+
+/* ── the block as the app draws it (`PlaceBlock.tsx`) ── */
+.nl{height:31px;display:flex;align-items:center}
+.back{flex:0 0 auto;width:32px;height:32px;border-radius:16px;background:#F2F2F2;margin-right:12px;display:flex;align-items:center;justify-content:center}
+.back::before{content:"";width:9px;height:9px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(45deg);margin-left:3px}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.right .nm{margin-left:auto}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.map{display:flex;align-items:center;gap:4px;margin-left:10px;color:var(--green);font-size:13.5px;font-weight:700}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;border-top:.5px solid var(--border)}
+.figs>div{min-width:0;display:flex;flex-direction:column;align-items:center}
+.figs b,.figs em{display:block;max-width:100%;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums}
+.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+/* now: columns by weight */
+.figs.w>div{flex-basis:0;flex-shrink:1;padding:0 4px}
+.figs.w>div+div{border-left:.5px solid var(--border)}
+/* C: slots of fixed width, equal gaps, the rule in each gap's middle; the outer two on the edges */
+.figs.c{justify-content:space-between}
+.figs.c>div{flex:0 0 auto}
+.figs.c>div.first{align-items:flex-start}
+.figs.c>div.first b,.figs.c>div.first em{text-align:left}
+.figs.c>div.last{align-items:flex-end}
+.figs.c>div.last b,.figs.c>div.last em{text-align:right}
+.figs.c .rule{flex:0 0 0;align-self:center;height:36px;border-left:.5px solid var(--border)}
+
+/* strips: the block alone at 390, the card's top under it */
+.strips{display:grid;grid-template-columns:repeat(2,390px);gap:10px 22px}
+@media (max-width:900px){.strips{grid-template-columns:390px}}
+.strips h3{font-size:15px;margin:6px 2px 2px}
+.strips h3.old{color:#777}
+.item{position:relative;width:390px;height:150px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.item .blk{top:12px}
+.item .peek{position:absolute;left:11px;top:142.5px;width:368px;height:40px;border-radius:28px 28px 0 0;background:#2a2a2a center/cover no-repeat}
+.item .g{display:none;top:0;height:150px}
+.guide-on .item .g{display:block}
+.item .note{position:absolute;left:19px;bottom:6px;font-size:12px;color:#999}
+</style>
+</head>
+<body class="guide-on">
+<div class="wrap">
+<h1>词 1 + C：完整的样子</h1>
+<div class="lead">
+<p>你选的：价格那格写 <b>median price</b>；排法 <b>C</b>——标签在最左、名字推到最右；数字最左一格贴左边、最右一格贴右边，格与格之间的空一样大。</p>
+<p><b>比上一版多改了一处</b>：上一版那四张样卡的学校碰巧都是 Top-rated（最宽的词），所以看着贴边。换成 Good、Great 的卡，右边那格居中会缩进去 3–17pt，就不齐了。这一版<b>最左一格的字靠左排，最右一格的字靠右排</b>（中间两格还是居中），所以每张卡都贴边。每格的宽度按今天所有卡里这一格最宽的内容定死，滑卡时竖线不动。</p>
+<p>手机是 iPhone 15 的实际尺寸（390 × 844）；卡片和数字是今天 feed 上的真数据。红虚线是这一块的两端，可以关掉。</p>
+</div>
+
+<div class="ctl">
+  <button data-mode="play" class="on">自动滑</button>
+  <button data-mode="0">1</button><button data-mode="1">2</button><button data-mode="2">3</button>
+  <button data-mode="3">4</button><button data-mode="4">5</button><button data-mode="5">6</button>
+  <button data-mode="half">滑到一半</button>
+  <button id="guide" class="on">红线</button>
+  <span>三台手机同时动</span>
+</div>
+
+<div class="row" id="row"></div>
+
+<h2 class="sec">每一种卡的数字行</h2>
+<div class="lead"><p>左边现在，右边新的。四个数字的社区卡（学校四种写法都放了）、只有两个数字的社区、城市卡（亚特兰大的字最长）、房子的照片卡。</p></div>
+<div class="strips" id="strips"></div>
+
+<h2 class="sec">这个词还会出现的地方</h2>
+<div class="lead"><p>一个词全 App 一起换（你 12 月 21 日「统一说明」的规矩）：</p></div>
+<table class="words">
+  <tr><th>哪里</th><th>现在</th><th>换成</th></tr>
+  <tr><td>Feed 社区卡（235 张）</td><td><s>median home price</s></td><td><b>median price</b></td></tr>
+  <tr><td>Feed 社区卡，自己成交太少、用城市价的（7 张：Old Town Suwanee、Paddocks…）</td><td><s>city median home price</s></td><td><b>city median price</b></td></tr>
+  <tr><td>Feed 城市卡（53 张）</td><td><s>median home price</s></td><td><b>median price</b></td></tr>
+  <tr><td>社区页的价格那块</td><td><s>median home price</s></td><td><b>median price</b></td></tr>
+  <tr><td>城市页 Cost 那一栏</td><td><s>Median home price</s></td><td><b>Median price</b></td></tr>
+  <tr><td>网站的社区页（percho.co/c/…）</td><td><s>median home price</s></td><td><b>median price</b></td></tr>
+  <tr><td>Fripp Island、Millwater Crossing（没有 FMLS 成交，用挂牌价估的）</td><td>median asking price</td><td>不变（意思不同，两个数字的卡有地方放）</td></tr>
+</table>
+
+<div class="ask">
+  <h2>回我「做」就开工</h2>
+  <ul>
+    <li><b>先换词</b>：服务器那边，部署完就生效；现在手机上的格子宽度也放得下「median price」，不用等 OTA。</li>
+    <li><b>再改排法</b>：手机这边（名字靠右、数字两端贴边、每种卡同一个规矩），加上社区页、城市页的词，一次 OTA 推到四个版本（37 / 36 / 34 / 33）。</li>
+  </ul>
+  <p style="color:#666;font-size:13.5px">旧决定提醒：名字左对齐是 12 月 8 日起的样子（card-header-v5），这次改成靠右。数字「在自己那格居中」是 11 月 30 日的一种格式（card-figures-v1），这次最左、最右两格改成靠边，中间两格还居中。房子照片卡的四个数字也跟着一样排。</p>
+</div>
+</div>
+
+<script>
+const IMG = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=1100`;
+// Live pool, 2026-12-21 (one request): name, the grey words, figures as sent today.
+const C = (kind, name, where, uid, cells) => ({ kind, name, where, uid, cells });
+const FEED = [
+  C("Community", "Waterhaven", "Cumming, GA", "155aa3819202d56b0dbdb63a508d796b",
+    [["$509K","median home price"],["2026","year built"],["$225/mo","HOA fee"],["Top-rated","schools"]]),
+  C("Community", "Rowan Walk", "Smyrna, GA", "b371d815cb0a7a7e1b083f714be1601e",
+    [["$623K","median home price"],["2025","year built"],["$135/mo","HOA fee"],["Good","schools"]]),
+  C("Community", "Grand Cascades", "Suwanee, GA", "2f63690d756a181971bcf55f33ec39dd",
+    [["$870K","median home price"],["1998","year built"],["$115/mo","HOA fee"],["Top-rated","schools"]]),
+  C("Community", "The Country Club Of The South", "Johns Creek, GA", "ec98500fdd01467447acac91824988ea",
+    [["$2M","median home price"],["1994","year built"],["$335/mo","HOA fee"],["Top-rated","schools"]]),
+  C("Community", "Old Town Suwanee", "Suwanee, GA", "cbb18c6103e233544b993b1f8339067e",
+    [["$620K","city median home price"],["Top-rated","schools"]]),
+  C("City", "Suwanee", "Gwinnett County, GA", "dfe3c478f621f2a01d43535786e131d4",
+    [["$620K","median home price"],["Excellent","schools"],["62 min","to Atlanta"]]),
+];
+// Suwanee's own deck (a city card's communities): the way back before the tag, no Map.
+const DECK = [
+  C("Community", "Bridle Ridge", "Suwanee, GA", "df3a7e6f24c478d3c142c360cb468fed",
+    [["$744K","median home price"],["1997","year built"],["$100/mo","HOA fee"],["Top-rated","schools"]]),
+  C("Community", "Ellington", "Suwanee, GA", "79a7244b9a3b2dfe865f161cb28cc175",
+    [["$560K","median home price"],["2022","year built"],["$215/mo","HOA fee"],["Excellent","schools"]]),
+  C("Community", "Ruby Forest", "Suwanee, GA", "53ce8c4458d7a53e632084e09526f055",
+    [["$563K","median home price"],["1996","year built"],["$40/mo","HOA fee"],["Top-rated","schools"]]),
+  C("Community", "Rivermoore Park", "Suwanee, GA", "d79828b146e389bafddbf39369387024",
+    [["$1.1M","median home price"],["2001","year built"],["$170/mo","HOA fee"],["Top-rated","schools"]]),
+];
+// The strips: every kind of figures row.
+const STRIP = [
+  FEED[0], FEED[1],
+  C("Community", "Horseshoe Bend", "Roswell, GA", "7728fee6c3d27ffdbaeeffad4341a4e5",
+    [["$844K","median home price"],["1986","year built"],["$45/mo","HOA fee"],["Excellent","schools"]]),
+  C("Community", "Skyland Brookhaven", "Brookhaven, GA", "389bf0621eff0e59ecdf708b66c3fbad",
+    [["$681K","median home price"],["2019","year built"],["$300/mo","HOA fee"],["Top 58%","best school"]]),
+  FEED[4],
+  C("Community", "Fripp Island", "Fripp Island, SC", "7b904282a3c7b7d41f6b39d4ebf210ca",
+    [["$829K","median asking price"],["3 mi","of beach"]]),
+  FEED[5],
+  C("City", "Atlanta", "Fulton County, GA", "88a35109a2ba8eeace9b91c8018de3b2",
+    [["$435K","median home price"],["90.5%","graduate in 4 years"],["13 min","drive to the airport"]]),
+  // A home in Grand Cascades as its photos: 802 Lakeglen Drive — the deck's own header, not drawn here.
+  { kind:"Home", name:"802 Lakeglen Drive", where:"Grand Cascades", uid:"2f63690d756a181971bcf55f33ec39dd",
+    cells:[["3","beds"],["3","baths"],["2,263","sqft"],["1995","built"]] },
+];
+
+const NEW_WORD = l => l === "median home price" ? "median price" : l === "city median home price" ? "city median price" : l;
+// `figureColumnWeights` today (phase1103/1106).
+const weightsNow = cells => cells.length === 3 ? [42, 29, 29]
+  : cells.length === 4 && cells[0][0].startsWith("$") ? cells.map((c, i) => i === 0 ? 120 : c[1] === "schools" ? 86 : c[0].startsWith("$") ? 81 : 63)
+  : cells.map(() => 1);
+// C: each slot as wide as the widest thing it holds on any card in today's pool — a figure
+// (f, 17 pt) or its words (l, 12.5 pt). Two figures: both slots the wider of the row, so the rule is central.
+const SLOTS = {
+  community4: [["median price","l"],["year built","l"],["$135/mo","f"],["Top-rated","f"]],
+  city3: [["median price","l"],["graduate in 4 years","l"],["drive to the airport","l"]],
+  home4: [["beds","l"],["baths","l"],["6,538","f"],["2005","f"]],
+};
+const slotsOf = f => f.kind === "Home" ? SLOTS.home4 : f.cells.length === 3 ? SLOTS.city3 : f.cells.length === 4 ? SLOTS.community4 : null;
+
+const pin = `<svg width="12" height="15" viewBox="0 0 12 15"><path d="M6 14.6C2.6 10.9.9 8.2.9 5.9a5.1 5.1 0 0 1 10.2 0c0 2.3-1.7 5-5.1 8.7Z" fill="#0E4534"/><circle cx="6" cy="5.8" r="1.7" fill="#fff"/></svg>`;
+const nameLines = (f, right, back) => f.kind === "Home" ? "" : `
+  <div class="nl${right ? " right" : ""}">${back ? '<i class="back"></i>' : ""}<div class="tag"><b>${f.kind}</b><i></i></div><div class="nm" data-fit="26" data-min=".55">${f.name}</div></div>
+  <div class="wh">${f.where}${back ? "" : `<span class="map">${pin}Map</span>`}</div>`;
+const cell = c => `<b data-fit="17" data-min=".75">${c[0]}</b><em data-fit="12.5" data-min=".8">${c[1]}</em>`;
+const figsNow = f => `<div class="figs w">${f.cells.map((c, i) => `<div style="flex-grow:${weightsNow(f.cells)[i]}">${cell(c)}</div>`).join("")}</div>`;
+const figsNew = f => {
+  const cells = f.cells.map(([v, l]) => [v, NEW_WORD(l)]);
+  const slots = slotsOf(f);
+  const n = cells.length;
+  return `<div class="figs c"${slots ? "" : ' data-pair'}>${cells.map((c, i) => `${i ? '<i class="rule"></i>' : ""}<div class="${i === 0 ? "first" : i === n - 1 ? "last" : ""}"${slots ? ` data-slot="${slots[i][0]}" data-as="${slots[i][1]}"` : ""}>${cell(c)}</div>`).join("")}</div>`;
+};
+const block = (f, v, back = false) => `${nameLines(f, v === "new", back)}${v === "new" ? figsNew(f) : figsNow(f)}`;
+
+const svg = {
+  sound:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>`,
+  info:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="#181B18"/></svg>`,
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2" fill="rgba(14,69,52,.22)"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0" stroke-linecap="round"/></svg>`,
+};
+const film = f => `<div class="film" style="background-image:url('${IMG(f.uid)}')"><div class="scrim"></div>
+  <div class="discs"><i>${svg.sound}</i><i>${svg.share}</i><i>${svg.heart}</i></div>
+  <div class="acts"><div class="act"><i>${svg.home}</i><span>Homes</span></div><div class="act"><i>${svg.info}</i><span>Explore</span></div></div>
+  <div class="prog"><i></i></div></div>`;
+const chrome = inner => `
+  <div class="phone"><div class="scr">
+    <div class="island"></div>
+    <div class="status"><span class="t">9:41</span><span class="r">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0zM1.1 4.5a9.8 9.8 0 0 1 13.8 0l-1.4 1.4a7.8 7.8 0 0 0-11 0z"/></svg>
+      <span class="bat"><i></i></span></span></div>
+    ${inner}
+    <i class="g" style="left:19px"></i><i class="g" style="left:371px"></i>
+    <div class="tabbar">
+      <div class="on">${svg.feed}Feed</div><div>${svg.search}Search</div><div>${svg.saved}Saved</div><div>${svg.you}You</div>
+    </div>
+    <div class="home-ind"></div>
+  </div></div>`;
+
+const STEP = 368 + 5, GUTTER = 11;
+const PHONES = [
+  { label:"现在", tag:"对照", old:true, cards: FEED, v:"now",
+    cap:"四格按内容分宽度；名字左对齐，右头停在名字结束的地方。" },
+  { label:"新", tag:"词 1 + C", cards: FEED, v:"new",
+    cap:"<b>名字推到最右</b>，和城市、Map 右边对齐；<b>数字最左一格贴左、最右一格贴右</b>，四格之间空隙一样大。第 2 张学校是 Good，第 5 张只有两个数字，第 6 张是城市卡——两头照样贴边。" },
+  { label:"新", tag:"城市里的社区（Suwanee）", cards: DECK, v:"new", back:true,
+    cap:"点进城市卡以后的社区：名字前面有返回键，没有 Map。左头从返回键算起，其余一样。" },
+];
+const row = document.getElementById("row");
+const phones = [];
+for (const p of PHONES) {
+  const blocks = p.cards.map((f, i) => `<div class="blk" data-i="${i}">${block(f, p.v, p.back)}</div>`).join("");
+  const slots = p.cards.map((f, i) => `<div class="slot" style="left:${GUTTER + i * STEP}px">${film(f)}</div>`).join("");
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = `<div class="lbl${p.old ? " old" : ""}">${p.label}<small>${p.tag}</small></div>${chrome(`${blocks}<div class="track">${slots}</div>`)}<div class="cap">${p.cap}</div>`;
+  row.appendChild(col);
+  phones.push({ root: col.querySelector(".scr"), n: p.cards.length });
+}
+
+const strips = document.getElementById("strips");
+for (const f of STRIP) {
+  for (const v of ["now", "new"]) {
+    const div = document.createElement("div");
+    div.innerHTML = `<h3 class="${v === "now" ? "old" : ""}">${v === "now" ? "现在" : "新"} · ${f.name}</h3>
+      <div class="item"${f.kind === "Home" ? ' style="height:92px"' : ""}>
+        <div class="blk"${f.kind === "Home" ? ' style="top:2px"' : ""}>${block(f, v)}</div>
+        <div class="peek" style="background-image:url('${IMG(f.uid)}')${f.kind === "Home" ? ";top:84px" : ""}"></div>
+        <i class="g" style="left:19px"></i><i class="g" style="left:371px"></i>
+      </div>`;
+    strips.appendChild(div);
+  }
+}
+
+// Unrounded widths: `scrollWidth` rounds, and a 0.3 px overflow showed "Top-rat…" (phase1102).
+function measure(text, css) {
+  const s = document.createElement("span");
+  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;${css}`;
+  s.textContent = text;
+  document.body.appendChild(s);
+  const w = s.getBoundingClientRect().width;
+  s.remove();
+  return w;
+}
+const FIG = "font-size:17px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums";
+const WORDS = "font-size:12.5px";
+function sizeSlots() {
+  document.querySelectorAll("[data-slot]").forEach(el => {
+    el.style.width = Math.ceil(measure(el.dataset.slot, el.dataset.as === "f" ? FIG : WORDS)) + "px";
+  });
+  // Two figures: both slots as wide as the wider, so the rule sits in the middle.
+  document.querySelectorAll("[data-pair]").forEach(row => {
+    const cols = [...row.children].filter(c => c.tagName === "DIV");
+    const w = Math.max(...cols.flatMap(c => [measure(c.querySelector("b").textContent, FIG), measure(c.querySelector("em").textContent, WORDS)]));
+    cols.forEach(c => { c.style.width = Math.ceil(w) + "px"; });
+  });
+}
+const natural = el => {
+  const cs = getComputedStyle(el);
+  return measure(el.textContent, `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variant-numeric:${cs.fontVariantNumeric}`);
+};
+// Text that runs past its room gives up size, as `adjustsFontSizeToFit` does, then ends in "…".
+function fitAll() {
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    const base = Number(el.dataset.fit), min = base * Number(el.dataset.min);
+    let s = base;
+    el.style.fontSize = s + "px";
+    while (natural(el) > el.getBoundingClientRect().width / (zoomOf(el)) + 0.05 && s > min) { s -= 0.25; el.style.fontSize = s + "px"; }
+  });
+}
+// Phones are zoomed on a narrow screen; widths read back through the zoom.
+const zoomOf = el => (el.closest(".phone") ? Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1 : 1);
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+function layout() { setZoom(); sizeSlots(); fitAll(); }
+layout();
+window.addEventListener("resize", layout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
+// One clock: rest on each card, swipe to the next, and back to the first at the end.
+const ease = x => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const REST = 2.2, SWIPE = 0.5, HOME = 0.9;
+function dAt(t, n) {
+  const loop = n * REST + (n - 1) * SWIPE + HOME;
+  let s = t % loop;
+  for (let i = 0; i < n; i++) {
+    if (s < REST) return i;
+    s -= REST;
+    if (i < n - 1) { if (s < SWIPE) return i + ease(s / SWIPE); s -= SWIPE; }
+  }
+  return (n - 1) * (1 - ease(s / HOME));
+}
+function frame(p, d) {
+  p.root.querySelector(".track").style.transform = `translateX(${-d * STEP}px)`;
+  // The block stays put, fades out by 0.6 of a turn and slides 28 pt (`lib/gesture/follow.ts`).
+  p.root.querySelectorAll(".blk").forEach(b => {
+    const dist = d - Number(b.dataset.i);
+    b.style.opacity = Math.max(0, 1 - Math.abs(dist) / 0.6);
+    b.style.transform = `translateX(${-dist * 28}px)`;
+  });
+}
+const asked = new URLSearchParams(location.search).get("mode");
+let mode = asked ?? "play";
+const syncButtons = () => document.querySelectorAll(".ctl button[data-mode]").forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+syncButtons();
+const t0 = performance.now();
+function tick(now) {
+  phones.forEach(p => {
+    const d = mode === "play" ? dAt((now - t0) / 1000, p.n) : mode === "half" ? 0.5 : Math.min(Number(mode), p.n - 1);
+    frame(p, d);
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+document.querySelectorAll(".ctl button[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; syncButtons(); }));
+document.getElementById("guide").addEventListener("click", e => {
+  document.body.classList.toggle("guide-on");
+  e.currentTarget.classList.toggle("on");
+});
+</script>
+</body>
+</html>
