@@ -416,4 +416,18 @@ describe('swapRejectedPhotos', () => {
     const film = buildCityFilm({ profile: profileOf(lines), photos: school });
     expect(film.problems[0]).toContain('11111111 is rejected for this city');
   });
+
+  it('leaves out a rejected photo with nothing of its place left when the line has another (phase1069.18)', () => {
+    const { lines, swapped } = swapRejectedPhotos(
+      [
+        { say: eight, shots: [{ photo: '33333333' }, { photo: '44444444' }] },
+        { say: eight, shots: [{ photo: '55555555' }, { photo: '11111111' }] },
+      ],
+      school,
+    );
+    expect(lines[1]?.shots.map((s) => s.photo)).toEqual(['55555555']);
+    expect(swapped[0]).toContain('left out');
+    const film = buildCityFilm({ profile: profileOf(lines), photos: school });
+    expect(film.problems).toEqual([]);
+  });
 });
