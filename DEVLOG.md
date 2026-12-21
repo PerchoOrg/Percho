@@ -28,6 +28,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 03:46 UTC — phase1087: the Explore hero made plain — built ("右边 A")
+
+**Owner**, on `/demos/explore-hero-v3`: 「右边a」 — the place label beside Back, switch style A. With v1's list (his five cuts, and 4 / 6 / 7 of mine, which he let stand; 5 he kept: 「需要全屏按钮」) and v2's bottom row.
+**Built** (`components/community/TourHero.tsx`, rewritten; both pages lose the props it no longer takes):
+- Top row: Back; the feed card's place label (distance first for a place outside, `awayDistance`) between Back and the discs, on their middle line, on a photo as well as the film; heart and share, sound only while the film plays. No thumbs-down (`hidden` / `onToggleHide` gone from both pages; with phase1084 there is none on the card either — the only way left to hide a place is You → Recent).
+- Bottom row: the subtitle at the left (New York 15/20, the feed's); at the right two words, Photos · Video, 13/20 on the subtitle's line, the chosen one white with a 2 pt mark under it; over them, while the film plays, the full-screen disc — 32 pt, the top row's dark glass (was the 48 pt white disc). No count beside Photos.
+- One continuous 3 pt line 12 pt up: the film's progress, and a touch on its 28 pt band moves the film there when the finger lifts (the responder system; `seekRef` now takes a 0..1 position, and the player ticks without segments too, so a Spotlight's line moves); among the photos, how far through them. The part bar with its names (phase578), `chipClasses`, "3 / 51" are gone.
+- The page after the film is gone from the hero (`aroundOf`, `AroundPage`, the armed-tap code): the film loops when there are no photos, and with photos it ends on them, rewound — leaving the whole screen if it was there. The feed card still has that page.
+- Credits as they were: a film frame "Google Photo: …" (`FrameCredit`), a still "Photo: …", under the line at the right.
+**Checks**: typecheck clean, lint clean, 1419/1419, unreachable scan ok. **Not seen on a device** — the touch band on the line and the switch's baseline against the subtitle are the two things to look at.
+**Next**: his 「ota」.
+
 ## 2026-12-21 03:28 UTC — phase1086.3: demo v3 — the Explore hero's place label beside Back
 
 **Owner**, on v2: 「能不能把位置距离放到返回键右侧？」. `apps/web/public/demos/explore-hero-v3`: v2 with the label on the top row between Back and the right-hand discs, on their middle line (as the feed card's). Drawn with a short name, a long one and the film, so the cost shows: the label gets ~230 pt among photos (two discs) and ~190 pt with the film (three), against ~366 pt on a row of its own under Back; "0.7 mi | Riverside Elementary School" is cut. Asked: label right (v3) or under (v2), and switch A / B / C.
