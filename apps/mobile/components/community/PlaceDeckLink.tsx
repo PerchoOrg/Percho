@@ -1,8 +1,9 @@
 /**
- * The way into a place's own deck, on its Explore page (phase404.3):
+ * The way into a place's own deck, on its page's name band (phase404.3; in
+ * the band since phase1111):
  *
- *     Communities in Suwanee ›     a city → its neighbourhoods
- *     Homes in Edinburgh ›          a neighbourhood → its homes
+ *     Browse communities ›     a city → its neighbourhoods
+ *     7 homes for sale ›       a neighbourhood → its homes
  *
  * Owner, 2026-11-26, on `/demos/feed-focus-v2`: 「感觉放在explore page里比较好」 —
  * "only this place" is asked for here, on the page the buyer opened because
@@ -11,17 +12,18 @@
  * Drawn only when the deck has something in it: it asks for the place's pool
  * (the request the deck itself makes, so the answer is already cached when the
  * page opens) — so on a neighbourhood's page it draws nothing in a build
- * without homes. No count. Until that answer it goes by what is already known
- * (owner, 2026-12-05: the button 「总是过几秒才load出来」): this place's last
- * answer this session, else the feed's pool — the same test that puts the
- * pill over the place's card.
+ * without homes. Until that answer it goes by what is already known (owner,
+ * 2026-12-05: the button 「总是过几秒才load出来」): this place's last answer
+ * this session, else the feed's pool — the same test that puts the pill over
+ * the place's card.
  *
- * The place's name is in the label here (owner, 2026-12-04: "make it
- * explicit"); the feed's pill over the card keeps the short word, where the
- * name is on the card right under it (`app/(tabs)/feed.tsx`).
- *
- * The Map control's material — the pale sage fill and the accent's ink — so
- * the page has one kind of "go somewhere else" button.
+ * It was the page's one green button, the whole width under the band, saying
+ * "Homes in Edinburgh" (owner, 2026-12-04: "make it explicit"). Owner,
+ * 2026-12-21: into the band where Map was (C on `/demos/place-name-band-v2`),
+ * its words 「7homes for sale and browse communities」 (v3). The look is v3's
+ * first, the band's small white pill — he named no other. The count is the
+ * server's (`homesForSale`, every active listing there), not the deck's
+ * length: the deck's first page holds twelve.
  */
 import { router } from "expo-router";
 import { useRef } from "react";
@@ -33,11 +35,13 @@ import {
 } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import type { ListingCardV3 } from "../../lib/feed/card-types";
+import type { FeedPool } from "../../lib/feed/generate-feed";
 import {
 	type PlaceFocus,
 	type SwipeHistory,
+	placeBandAccessibilityLabel,
+	placeBandLabel,
 	placeDeck,
-	placeLinkAccessibilityLabel,
 } from "../../lib/feed/place-deck";
 import { placePool } from "../../lib/feed/test-homes";
 import { colors } from "../../theme/tokens";
@@ -69,14 +73,18 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 	const first = useRef(pool);
 	const answered = pool !== first.current;
 	if (answered) {
-		hasDeck.set(key, deck.length > 0);
+		known.set(key, { has: deck.length > 0, homes: homesIn(pool, focus) });
 		if (deck.length > 0) primePlacePool(focus, pool);
 	}
 	const show =
 		deck.length > 0 ||
-		(!answered && (hasDeck.get(key) ?? feedHasDeck(focus, testHomes)));
+		(!answered && (known.get(key)?.has ?? feedHasDeck(focus, testHomes)));
 	if (!show) return null;
-	const label = placeLinkAccessibilityLabel(focus);
+	const whole = wholePool();
+	const homes =
+		homesIn(pool, focus) ??
+		known.get(key)?.homes ??
+		(whole ? homesIn(whole, focus) : undefined);
 	return (
 		<Pressable
 			onPress={() => {
@@ -87,19 +95,30 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 					params: { kind: focus.kind, id: focus.id, name: focus.name },
 				});
 			}}
+			hitSlop={10}
 			style={({ pressed }) => [styles.link, pressed && styles.pressed]}
 			accessibilityRole="button"
-			accessibilityLabel={label}
+			accessibilityLabel={placeBandAccessibilityLabel(focus, homes)}
 		>
-			<Text style={styles.label} numberOfLines={2}>
-				{label} ›
+			<Text style={styles.label} numberOfLines={1}>
+				{placeBandLabel(focus, homes)} ›
 			</Text>
 		</Pressable>
 	);
 }
 
-/** Each place's last answer, by `kind:id`: whether its deck had a card. */
-const hasDeck = new Map<string, boolean>();
+/**
+ * Each place's last answer, by `kind:id`: whether its deck had a card, and a
+ * neighbourhood's count of homes for sale.
+ */
+const known = new Map<string, { has: boolean; homes: number | undefined }>();
+
+/** The server's count of homes for sale in a neighbourhood, off its card. */
+function homesIn(pool: FeedPool, focus: PlaceFocus): number | undefined {
+	return focus.kind === "community"
+		? pool.communities.find((c) => c.slug === focus.id)?.homesForSale
+		: undefined;
+}
 
 /** Whether the feed's pool puts the pill over this place's card. */
 function feedHasDeck(
@@ -112,22 +131,20 @@ function feedHasDeck(
 	return focus.kind === "city"
 		? pool.communities.some((c) => c.geoUnitId === focus.id)
 		: pool.listings.some((l) => l.communityId === focus.id) ||
-				(whole.communities.find((c) => c.slug === focus.id)?.homesForSale ??
-					0) > 0;
+				(homesIn(whole, focus) ?? 0) > 0;
 }
 
 const styles = StyleSheet.create({
+	/** White on the band, the page's one thing to press; at the line's right. */
 	link: {
-		marginTop: 16,
-		minHeight: 50,
-		borderRadius: 25,
-		paddingHorizontal: 18,
-		alignItems: "center",
+		marginLeft: "auto",
+		minHeight: 28,
+		borderRadius: 14,
+		paddingHorizontal: 14,
+		paddingVertical: 4,
 		justifyContent: "center",
-		// The page's one button: the green, white label (phase492). It was the
-		// feed header's sage pill, which is amber now and stays on the band.
-		backgroundColor: colors.cta,
+		backgroundColor: colors.onBand,
 	},
-	pressed: { backgroundColor: colors.accentDeep },
-	label: { ...textStyles.headline, color: colors.onBand, textAlign: "center" },
+	pressed: { opacity: 0.7 },
+	label: { ...textStyles.footnote, fontWeight: "600", color: colors.band },
 });
