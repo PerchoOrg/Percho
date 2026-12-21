@@ -22,7 +22,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 20, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 21, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
