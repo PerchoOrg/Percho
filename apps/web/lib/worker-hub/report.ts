@@ -100,7 +100,8 @@ export function reportAgeSec(reportedAt: string | null, now: number): number | n
 /** One row of `host_samples`. */
 export interface HostSample {
   at: string;
-  load_per_core: number;
+  /** Null on rows from before phase1088, which carried a load instead. */
+  cpu_pct: number | null;
   mem_pct: number;
   disk_pct: number | null;
   /** Agents launchd is meant to keep running, and how many of them are. */
@@ -112,7 +113,7 @@ export function sampleFrom(report: HostReport, at: string): HostSample {
   const daemons = report.processes.filter((p) => p.installed && !p.schedule);
   return {
     at,
-    load_per_core: report.system.loadPerCore,
+    cpu_pct: report.system.cpuPct,
     mem_pct: report.system.memory.usedPct,
     disk_pct: report.system.disk?.usedPct ?? null,
     agents_up: daemons.filter((p) => p.running).length,
@@ -124,7 +125,7 @@ export interface HistoryBucket {
   /** Start of the bucket, ISO. */
   at: string;
   /** Null where the Mac sent nothing — a gap is the reading. */
-  load: number | null;
+  cpu: number | null;
   mem: number | null;
   /** The fewest agents up at any point in the bucket. */
   up: number | null;
@@ -133,7 +134,7 @@ export interface HistoryBucket {
 
 /**
  * The last `spanSec` cut into `buckets` equal stretches, oldest first: mean
- * load and memory, and the worst agent count, in each. An empty bucket stays
+ * CPU and memory, and the worst agent count, in each. An empty bucket stays
  * empty, so an hour the Mac was off shows as an hour missing.
  */
 export function bucketSamples(
@@ -146,7 +147,8 @@ export function bucketSamples(
   const start = now - spanSec * 1000;
   const acc = Array.from({ length: buckets }, () => ({
     n: 0,
-    load: 0,
+    cpuN: 0,
+    cpu: 0,
     mem: 0,
     up: Number.POSITIVE_INFINITY,
     total: 0,
@@ -156,7 +158,10 @@ export function bucketSamples(
     const b = acc[i];
     if (!b) continue;
     b.n += 1;
-    b.load += s.load_per_core;
+    if (s.cpu_pct !== null) {
+      b.cpuN += 1;
+      b.cpu += s.cpu_pct;
+    }
     b.mem += s.mem_pct;
     if (s.agents_up < b.up) {
       b.up = s.agents_up;
@@ -165,7 +170,7 @@ export function bucketSamples(
   }
   return acc.map((b, i) => ({
     at: new Date(start + i * width).toISOString(),
-    load: b.n ? b.load / b.n : null,
+    cpu: b.cpuN ? b.cpu / b.cpuN : null,
     mem: b.n ? b.mem / b.n : null,
     up: b.n ? b.up : null,
     total: b.n ? b.total : null,

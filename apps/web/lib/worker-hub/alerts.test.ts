@@ -68,8 +68,7 @@ function system(over: Partial<SystemSnapshot> = {}): SystemSnapshot {
     platform: 'darwin',
     arch: 'arm64',
     cpuCount: 10,
-    loadAvg: [1, 1, 1],
-    loadPerCore: 0.1,
+    cpuPct: 10,
     uptimeSec: 1000,
     memory: { totalBytes: 100, availableBytes: 60, usedPct: 40 },
     disk: { totalBytes: 100, freeBytes: 60, usedPct: 40 },
@@ -175,6 +174,13 @@ describe('deriveAlerts', () => {
       queues: [],
     });
     expect(err[0]?.level).toBe('error');
+  });
+
+  it('warns, never errors, on a busy CPU', () => {
+    const busy = run({ processes: [], system: system({ cpuPct: 97 }), queues: [] });
+    expect(busy).toEqual([expect.objectContaining({ level: 'warn', title: 'CPU 97% busy' })]);
+    expect(run({ processes: [], system: system({ cpuPct: 80 }), queues: [] })).toEqual([]);
+    expect(run({ processes: [], system: system({ cpuPct: null }), queues: [] })).toEqual([]);
   });
 
   it('surfaces a queue whose read failed instead of reporting zero', () => {

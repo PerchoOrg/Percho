@@ -18,17 +18,7 @@
 
 import { execFile } from 'node:child_process';
 import { open, readdir, stat } from 'node:fs/promises';
-import {
-  arch,
-  cpus,
-  freemem,
-  homedir,
-  hostname,
-  loadavg,
-  platform,
-  totalmem,
-  uptime,
-} from 'node:os';
+import { arch, cpus, freemem, homedir, hostname, platform, totalmem, uptime } from 'node:os';
 import { basename, dirname, extname, join } from 'node:path';
 import { promisify } from 'node:util';
 import {
@@ -42,6 +32,7 @@ import {
   agentFamily,
   agentIdFromLabel,
   agentName,
+  cpuBusyPct,
   describeSchedule,
   parseDf,
   parseLaunchctlList,
@@ -318,9 +309,12 @@ export interface SystemSnapshot {
   platform: string;
   arch: string;
   cpuCount: number;
-  loadAvg: [number, number, number];
-  /** load1 / cores — over 1.0 means the box is oversubscribed. */
-  loadPerCore: number;
+  /**
+   * The whole machine's CPU in use, 0–100, over `CPU_SAMPLE_MS` (phase1088).
+   * Replaced the load average, which on this Mac sat at 27 with the CPU 20%
+   * busy and meant nothing to the owner. Null when it could not be read.
+   */
+  cpuPct: number | null;
   uptimeSec: number;
   memory: MemorySnapshot;
   disk: DiskSnapshot | null;
@@ -340,6 +334,18 @@ async function scratchCount(): Promise<number> {
   }
 }
 
+/** Long enough to smooth a spike, short enough to hide behind the other reads. */
+const CPU_SAMPLE_MS = 2_000;
+
+async function cpuSample(): Promise<number | null> {
+  const before = cpus().map((c) => c.times);
+  await new Promise((r) => setTimeout(r, CPU_SAMPLE_MS));
+  return cpuBusyPct(
+    before,
+    cpus().map((c) => c.times),
+  );
+}
+
 async function ffmpegCount(): Promise<number> {
   const out = await runQuiet('/usr/bin/pgrep', ['-c', '-x', 'ffmpeg']);
   const n = Number((out ?? '').trim());
@@ -347,15 +353,15 @@ async function ffmpegCount(): Promise<number> {
 }
 
 export async function loadSystem(): Promise<SystemSnapshot> {
-  const [vmStat, df, scratch, ffmpeg] = await Promise.all([
+  const [vmStat, df, scratch, ffmpeg, cpuPct] = await Promise.all([
     runQuiet('/usr/bin/vm_stat', []),
     runQuiet('/bin/df', ['-k', '/']),
     scratchCount(),
     ffmpegCount(),
+    cpuSample(),
   ]);
 
   const total = totalmem();
-  const [one = 0, five = 0, fifteen = 0] = loadavg();
   const cores = cpus().length || 1;
 
   return {
@@ -363,8 +369,7 @@ export async function loadSystem(): Promise<SystemSnapshot> {
     platform: platform(),
     arch: arch(),
     cpuCount: cores,
-    loadAvg: [one, five, fifteen],
-    loadPerCore: one / cores,
+    cpuPct,
     uptimeSec: uptime(),
     memory: (vmStat && parseVmStat(vmStat, total)) || {
       totalBytes: total,

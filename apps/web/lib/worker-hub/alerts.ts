@@ -44,7 +44,12 @@ export const LOG_SILENCE_SEC = 15 * 60;
 const DISK_WARN_PCT = 85;
 const DISK_ERROR_PCT = 93;
 const MEM_WARN_PCT = 92;
-const LOAD_WARN_PER_CORE = 2;
+/**
+ * CPU in use across the whole Mac (phase1088; was a load of 2 per core). A
+ * render holds it high for minutes, so this is a warning on the page, never
+ * an email.
+ */
+export const CPU_WARN_PCT = 95;
 /** Scratch dirs left in /tmp — a few are in flight, dozens are a leak. */
 const SCRATCH_WARN = 25;
 /**
@@ -273,12 +278,12 @@ export function deriveAlerts({
       });
     }
 
-    if (system.loadPerCore > LOAD_WARN_PER_CORE) {
+    if (system.cpuPct !== null && system.cpuPct >= CPU_WARN_PCT) {
       out.push({
         scope: { kind: 'system' },
         level: 'warn',
-        code: 'load',
-        title: `Load ${system.loadAvg[0].toFixed(1)} on ${system.cpuCount} cores`,
+        code: 'cpu',
+        title: `CPU ${system.cpuPct.toFixed(0)}% busy`,
         detail: 'The box is oversubscribed — renders will take longer than their usual wall time.',
       });
     }
@@ -302,7 +307,7 @@ export function alertsFor(alerts: Alert[], kind: 'queue' | 'process', id: string
   return alerts.filter((a) => a.scope.kind === kind && a.scope.id === id);
 }
 
-/** Host-level alerts — disk, memory, load, scratch. */
+/** Host-level alerts — disk, memory, CPU, scratch. */
 export function systemAlerts(alerts: Alert[]): Alert[] {
   return alerts.filter((a) => a.scope.kind === 'system');
 }

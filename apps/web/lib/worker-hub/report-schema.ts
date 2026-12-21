@@ -14,7 +14,10 @@ import type { HostReport } from './report';
  */
 const reportSchema = z.object({
   processes: z.array(z.object({ id: z.string(), name: z.string() }).passthrough()),
-  system: z.object({ hostname: z.string(), loadAvg: z.array(z.number()) }).passthrough(),
+  // `cpuPct` defaults so a report written before phase1088 (load, no CPU) still reads.
+  system: z
+    .object({ hostname: z.string(), cpuPct: z.number().nullable().default(null) })
+    .passthrough(),
   logs: z.record(z.array(z.string())).default({}),
   tunnel: z
     .object({ running: z.boolean(), url: z.string().nullable() })
