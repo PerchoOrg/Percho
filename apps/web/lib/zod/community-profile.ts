@@ -16,6 +16,7 @@ import {
   type CommunityProfile,
   HOME_AMENITIES,
   HOME_FEATURES,
+  WORK_PLACES,
 } from '@percho/shared/community-profile';
 import { z } from 'zod';
 
@@ -100,6 +101,20 @@ export const communityProfileSchema = z.object({
       display,
       label: z.string().min(1).max(20),
       basis: z.string().min(1).max(80),
+    })
+    .optional(),
+  commute: z
+    .object({
+      asOf: day,
+      to: z.record(
+        z.enum(WORK_PLACES),
+        z
+          .object({
+            offPeak: z.number().int().min(1).max(300),
+            rush: z.number().int().min(1).max(300),
+          })
+          .refine((d) => d.rush >= d.offPeak, { message: 'rush is quicker than off-peak' }),
+      ),
     })
     .optional(),
   highway: z

@@ -10,7 +10,9 @@
  * with one link and no Safety.
  *
  * What it does, for one community:
- *   1. `community:values`, `:highway`, `:safety` — the three data files
+ *   1. `community:values`, `:highway`, `:safety`, `:commute` — the data files
+ *      (`:commute` since phase1095: the drive to each place of work, which
+ *      Search's "Close to work" finds communities by)
  *   2. `community:profile --apply`
  *   3. a cover from one of the film's own shots when the community has none,
  *      or only the one it was imported with
@@ -182,7 +184,12 @@ export async function runExplore(sb: SupabaseClient, slug: string): Promise<Expl
     }
   }
   const applied = await withLock(async () => {
-    for (const name of ['community:values', 'community:highway', 'community:safety']) {
+    for (const name of [
+      'community:values',
+      'community:highway',
+      'community:safety',
+      'community:commute',
+    ]) {
       const r = script(name, [slug]);
       if (!r.ok) notes.push(`${name} failed: ${r.tail.slice(0, 120)}`);
     }
