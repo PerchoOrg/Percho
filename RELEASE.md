@@ -6,6 +6,26 @@
 
 ---
 
+## v1.16 — Search by your drive to work
+
+Search now finds neighborhoods the way someone new to Atlanta would ask. Pick a
+place by typing a city, by a part of the metro (North Atlanta, Northeast
+Atlanta, Intown…), or without knowing any names at all: say where work is —
+Downtown, Buckhead, Perimeter or the airport — and how long a rush-hour drive
+you will put up with. Price is a range you drag. "More" asks about the home
+first — bedrooms, square feet, lot size, how new, a bedroom on the main floor,
+a basement, a three-car garage — then the community (gated, golf, lake, new
+construction, pool, trails, fitness center, dog park, HOA fee) and its school
+rating. Results are photographs with the name and price on them: small, two to
+a row, or large, one to a row, with a button in the search box.
+
+### 2026-12-21
+- App, Search: Where offers a city by name, a part of Atlanta, or "Close to work" — the drive to Downtown, Buckhead, Perimeter or the airport at rush hour; once you pick a place of work, every result says its minutes
+- App, Search: Price is a slider with two handles instead of five fixed ranges; "Home" is now "Home type"
+- App, Search: More is grouped as The home, The community and Schools, each asked as a buyer would ("at least 4 bedrooms", "HOA at most $200"); the drive to a highway is no longer a filter
+- App, Search and Saved: the name and price sit on the photo, so more of each place shows; Search has a button for large photos, one to a row
+- Data: every filmed neighborhood now has its own rush-hour and off-peak drive to the four places of work, and how many bedrooms its homes have, whether most have a basement, a bedroom on the main floor or a three-car garage, and whether it has a fitness center, trails or a dog park
+
 ## v1.15 — Community Picks: agents send clients the neighborhoods they picked
 
 Agents now have their own tab in the app. From it they pick neighborhoods — and
