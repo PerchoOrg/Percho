@@ -10,6 +10,7 @@
  */
 import type { CityDetailDTO } from "@percho/shared/city";
 import type { GlanceTopic } from "@percho/shared/glance";
+import { usdShort } from "@percho/shared/money";
 import { holdingLine } from "../community/explore";
 
 type Fundamentals = Pick<
@@ -169,6 +170,7 @@ type City = Pick<
 	| "hazards"
 	| "crime"
 	| "holding"
+	| "price"
 >;
 
 /** "South Forsyth Middle" → "South Forsyth Middle School"; any other name as it is. */
@@ -346,6 +348,11 @@ const isOwned = (label: string) => /owner-occupied/i.test(label);
 export function costRows(
 	d: City,
 ): { label: string; value: string; note?: string }[] {
+	// The city's own middle sale first — the figure its card prints (phase1101);
+	// the census row after it says it is the census's.
+	const sold = d.price
+		? [{ label: "Median home price", value: usdShort(d.price.mid) }]
+		: [];
 	const rows = d.compare.rows
 		.filter((r) => isHomeValue(r.label))
 		.map((r) => ({
@@ -355,8 +362,12 @@ export function costRows(
 		}));
 	const rent = d.stats.find((s) => isRent(s.label));
 	return rent
-		? [...rows, { label: rent.label, value: rent.value, note: "a month" }]
-		: rows;
+		? [
+				...sold,
+				...rows,
+				{ label: rent.label, value: rent.value, note: "a month" },
+			]
+		: [...sold, ...rows];
 }
 
 /**
