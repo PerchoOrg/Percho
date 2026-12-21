@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 01:34 UTC — phase1085.3: OTA — a place's page opens on its photos; Sound, Subtitles; home address; narrow, 36 + 34 + 33
+
+**Owner**: 「ota」, to the message listing phase1085's three changes. Since phase1084.3 only `614736660` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 8ccea2dcf origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (`photosFirst` in `TourHero`, ">Sound<" in `you.tsx`, the hint's words in `search.tsx`). ws5's node_modules.
+- 36 → `027b0ec5-bc35-4e0c-b7b1-e10bc4e569b5` on `ota/a7abc66e`, fingerprint `18e8bc6a…`, vitest 1419/1419 — equals main for the app's paths
+- 34 → `a39b5de9-a29a-432e-8255-da887636e2fe` on `ota/dbd60e4a`, fingerprint `5e73a027…`, vitest 1419/1419 — `app.json` apart
+- 33 → `d5b2822e-5d2b-47a8-9f53-953b430b1cc3` on `ota/fe8c8867`, fingerprint `8aeb975e…`, vitest 1414/1414 — `app.json`, `package.json`, the `lib/push` stub apart
+tsc clean on all three; `update:list` read before and after each (nothing foreign); all tagged. **Next bases: 36 `ota/027b0ec5-bc35-4e0c-b7b1-e10bc4e569b5`, 34 `ota/a39b5de9-a29a-432e-8255-da887636e2fe`, 33 `ota/d5b2822e-5d2b-47a8-9f53-953b430b1cc3`.** Unseen on a device.
+
 ## 2026-12-21 01:19 UTC — phase1085: a place's page opens on its photos; "Sound", "Subtitles"; "home address"
 
 **Owner**, after phase1084's OTA: 「home - home address / sound autoplay - sound / subtitles 不要说明 / explore里还要播放视频吗 还是直接放照片」. Two instructions and a question; the question answered with a recommendation (photos) and built so he can look. On main, not OTA'd, unseen on a device.
