@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:24 UTC — phase1097: demo — the feed's words and its card as one thing
+
+**Owner**: 「卡片和上方的文字总感觉不是一体的 你重新设计一下能不能增加他们的粘合度？」.
+**Objective**: a page with today's feed beside three ways to bind the block above the card (`PlaceBlock`) to the card. Nothing built in the app.
+**Found** — why they read as two: (1) the film is an object (radius 28, the two-layer shadow) and the block is type on the white page; (2) 14 pt of paper between them while the block closes itself with its own hairlines; (3) they move differently — on a swipe the card travels its whole 373 pt while the block fades out by 0.6 of a turn and slides only `FOLLOW_SLIDE` 28 pt (`lib/gesture/follow.ts`, phase476), so mid-swipe both cards' blocks lie on top of each other at 17%.
+**Actions**: `apps/web/public/demos/card-block-unity-v1/index.html` — four phones at 390×844 drawn from the real numbers (`theme/feed-page.ts` room / rows / gaps, `PlaceBlock` sizes, `CommunityFace` furniture: place label, sound / share / heart, the 15 pt subtitle, Homes + Explore, the progress line) and four real cards from the pool (Grand Cascades, Litchfield Hundred, The Country Club Of The South, Three Bridges; covers are their films' Stream frames at 2 s; third figure the year built, as phase1096 makes it). One clock swipes every phone to the next card and back; buttons hold them at rest or mid-swipe (`?mode=rest|half`).
+- **A 贴紧**: no frame; the block's edges on the card's (inset 0, was 8), block → card 14 → 2, the block slides with its card 1:1, a neighbour's fading out as its card leaves (no words peek into the 6 pt strips).
+- **B 装进卡里**: one card — the block in its upper 129 pt (12 + 31 + 26 + 4 + 54 + 2) on `surface2` #F2F2F2, the film flush under it, one radius, one shadow; the card 666 tall, the film's size and its bottom unchanged (top at 64 on a 390×844, 17 of room above).
+- **C** (my pick): B with the upper part the film's own first frame — mirrored so its top edge meets the film's, blurred 26 px, under 62% white. No colour boost: the app's core `Image blurRadius` (already in `CardPhoto` / `CardVideo`) draws it that way, so no new native module and an OTA can carry it.
+**Prior rulings named on the page**: phase492–494 (2026-12-01: a green band 「头重脚轻」, a green page 「全包围太深了」) — B and C keep the page white and put colour only in the card's upper part; C's colour is each film's (sage over trees, lavender under sky), still a field of colour, said so. Kept: phase1009's name line and grey words, phase831's figures row, phase795's 「卡片上的内容不要变」 (the film's furniture untouched).
+**Notes for the build**: B / C — the named rows move into the card (`renderCard`), `FollowingBlock` goes for those cards, `feedPage` sums the upper part (129 × k) instead of block + `BLOCK_GAP`; on the 13 mini that leaves ~11 pt of room above by my sum (17 today), so `card-aspect.test.ts` must be re-run per device. The question card (his own `QuestionHeader` design) and a place deck's header with its back disc need their own drawing — the page says the question card will be shown separately; city cards take the same treatment. A — `FollowingBlock` at the card's full step with opacity `(1 − |d|) / 0.5`.
+**Checks**: headless Chrome on the local file at 1820 and 500 wide, rest and mid-swipe; `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his letter; then build (mobile, merged for his look) and OTA on his word.
+
 ## 2026-12-21 07:18 UTC — phase1096.4: OTA — School area, the group names, Saved's homes, the highway on its own field; narrow, 36 + 34 + 33; then the card's year built
 
 **Owner**: 「ota」.
