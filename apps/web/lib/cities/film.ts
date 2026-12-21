@@ -174,9 +174,11 @@ export function defaultMove(photo: Pick<FilmPhoto, 'width' | 'height'>, nth: num
  * A script shot whose photo the city rejected plays another photo of the same
  * place (phase1049): the first one not rejected and not named anywhere in the
  * script. The line keeps its words; the move and any Seedance ask were for the
- * old picture and are left to the directing step. Only a place with no photo
- * left stays a problem for `buildCityFilm` to report (owner 2026-12-16, on
- * Ellijay and Dawsonville stopped by a board's "Not this place").
+ * old picture and are left to the directing step. A place with no photo left
+ * leaves the line when the line has another photo to play (phase1069.18);
+ * a line with nothing else stays a problem for `buildCityFilm` to report
+ * (owner 2026-12-16, on Ellijay and Dawsonville stopped by a board's "Not
+ * this place").
  */
 export function swapRejectedPhotos(
   lines: readonly CityFilmLine[],
@@ -191,19 +193,35 @@ export function swapRejectedPhotos(
   const swapped: string[] = [];
   const out = lines.map((line, li) => ({
     ...line,
-    shots: line.shots.map((s) => {
-      const hits = photos.filter((p) => named(p, s.photo));
-      const hit = hits.length === 1 ? hits[0] : undefined;
-      if (!hit?.rejected) return s;
-      const next = photos.find((p) => p.poiId === hit.poiId && !p.rejected && !taken.has(p.id));
-      if (!next) return s;
-      taken.add(next.id);
-      swapped.push(
-        `line ${li + 1}: ${s.photo} is ${hit.rejected} — plays ${next.id.slice(0, 8)} of the same place`,
-      );
-      const { move: _move, seedance: _seedance, ...rest } = s;
-      return { ...rest, photo: next.id };
-    }),
+    shots: line.shots
+      .map((s) => {
+        const hits = photos.filter((p) => named(p, s.photo));
+        const hit = hits.length === 1 ? hits[0] : undefined;
+        if (!hit?.rejected) return s;
+        const next = photos.find((p) => p.poiId === hit.poiId && !p.rejected && !taken.has(p.id));
+        if (!next) {
+          // Nothing of the place left: the shot leaves the line when the line
+          // keeps another photo that plays (phase1069.18 — a rejected photo is
+          // not in a film; Acworth's re-plan stopped on one).
+          const others = line.shots.some(
+            (o) => o !== s && photos.some((p) => named(p, o.photo) && !p.rejected),
+          );
+          if (others) {
+            swapped.push(
+              `line ${li + 1}: ${s.photo} is ${hit.rejected} — left out, nothing of the place to play`,
+            );
+            return null;
+          }
+          return s;
+        }
+        taken.add(next.id);
+        swapped.push(
+          `line ${li + 1}: ${s.photo} is ${hit.rejected} — plays ${next.id.slice(0, 8)} of the same place`,
+        );
+        const { move: _move, seedance: _seedance, ...rest } = s;
+        return { ...rest, photo: next.id };
+      })
+      .filter((s): s is NonNullable<typeof s> => s !== null),
   }));
   return { lines: out, swapped };
 }
