@@ -29,6 +29,10 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 21:10 UTC — phase1112.1: Hoschton re-rendered through the Mac and on show — `5a0e9efa`
+
+**Follows** phase1112 (below). Reference worktree pulled to `8042d2741` (no command in flight); board `bdf26cd9` set back to `rendering`, host command 961 (`render`, as Try again asks it). Started 21:03:13 on the new code: plan 20 shots, generate 0 queued, assemble "20 of 20 shots in the film" (222 s), page whole; on show 21:07:42 — `5a0e9efa`, Stream `388c04ae…`, run `4ffe1b8d`, updated 21:06:56 (after the render's start). Manifest and thumbnail 200; `/api/mobile/feed?stage=4&videosOnly=1` (one request) serves `388c04ae…` for `city:hoschton-ga` with its five chapters; the removed car-show photo `478753f8` is not in the cut. The dead card ran 07:40 → 21:07 UTC.
+
 ## 2026-12-21 21:03 UTC — phase1113: demo — a city card's fourth figure, how big the city is
 
 **Owner**: 「city现在三个数据 我想放四个 有啥能加的吗？」 → my list (year built, property tax, homes for sale, income, growth) → 「年份对买家没意义 其他几个还可以考虑 communities数量如何？再想想buyer最想知道啥」 → my answer (communities: 26 of 53 filmed cities have no filmed community, and all-subdivision counts follow postal names — Johns Creek 65, Lawrenceville 1,152; crime stays off by his 2026-11 ruling; price growth since 2020 +16–68%; population 2,666–498,715; property tax tracks price, rates 0.7–1.06%) → 「人口 或者类似的城市规模 给我demo看看」.
