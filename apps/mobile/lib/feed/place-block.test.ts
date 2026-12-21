@@ -467,14 +467,28 @@ describe("accessibility labels", () => {
 
 	it("sizes a community's four to what each slot holds; a home's four stay even", () => {
 		const cell = (value: string, label: string) => ({ value, label });
+		const schools = {
+			value: "Good",
+			label: "schools",
+			topic: "schools" as const,
+		};
 		expect(
 			figureColumnWeights([
 				cell("$623K", "median home price"),
-				cell("Good", "schools"),
+				schools,
 				cell("2025", "year built"),
 				cell("$135/mo", "HOA fee"),
 			]),
 		).toEqual([120, 86, 63, 81]);
+		// Schools last (phase1106): each column keeps its width.
+		expect(
+			figureColumnWeights([
+				cell("$623K", "median home price"),
+				cell("2025", "year built"),
+				cell("$135/mo", "HOA fee"),
+				schools,
+			]),
+		).toEqual([120, 63, 81, 86]);
 		expect(
 			figureColumnWeights([
 				cell("4", "beds"),
