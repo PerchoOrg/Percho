@@ -1,7 +1,7 @@
 /**
  * The feed's first-visit tutorial (phase416): one thing a step since phase989
- * (owner, 2026-12-12: 「一次一个」), and four steps since phase1083 — the card
- * (the swipe), the heart, the thumbs-down, Explore.
+ * (owner, 2026-12-12: 「一次一个」), and three steps since phase1084 — the
+ * card (the swipe), the heart, Explore.
  *
  * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
@@ -59,12 +59,10 @@ function windowsFor(
 		// the middle of the page (phase994 — a lit card left no room for them).
 		case "card":
 			return [];
-		// The row reads mute, thumbs-down, heart, share: the heart is one in
+		// The row reads mute, heart, share: the heart is one in
 		// from the corner when the card can be shared.
 		case "heart":
 			return [padded(disc(shared ? 1 : 0))];
-		case "down":
-			return [padded(disc(shared ? 2 : 1))];
 		case "explore":
 			return [padded(explore)];
 	}
