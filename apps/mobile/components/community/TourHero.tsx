@@ -93,6 +93,14 @@ export interface TourHeroProps {
 	/** Absent for a page with no public link to share. Every page has one since phase335. */
 	onShare?: () => void;
 	/**
+	 * The way to the place on the map, a word on the film's glass before the
+	 * discs (phase1111). It stood on the name band from phase795 (owner,
+	 * 2026-12-08: Map there, not on the film) until the band's place went to
+	 * the deck's button: owner, 2026-12-21, C on `/demos/place-name-band-v2`,
+	 * the word kept (「map不用变化」, v3).
+	 */
+	map?: { onPress: () => void; label: string };
+	/**
 	 * The agent whose Spotlight is playing (phase515) — the feed card's tag,
 	 * under the row. Absent for Percho's own film.
 	 */
@@ -355,6 +363,7 @@ export function TourHero(props: TourHeroProps) {
 		onBack,
 		onToggleSave,
 		onShare,
+		map,
 		agent,
 		portrait = false,
 		showPlace = false,
@@ -576,6 +585,22 @@ export function TourHero(props: TourHeroProps) {
 						</View>
 					)}
 				</View>
+				{map && (
+					<View style={[styles.navSide, styles.mapSide]}>
+						<Pressable
+							onPress={map.onPress}
+							hitSlop={8}
+							accessibilityRole="button"
+							accessibilityLabel={map.label}
+							style={({ pressed }) => [
+								styles.placePill,
+								pressed && styles.pressed,
+							]}
+						>
+							<Text style={styles.placeName}>Map</Text>
+						</Pressable>
+					</View>
+				)}
 				{/* Sound is the global setting, so muting here mutes the feed too;
 				    only while the film plays — not over a photo (phase1087). */}
 				<CardCorner
@@ -760,6 +785,8 @@ const styles = StyleSheet.create({
 	},
 	/** Back, centred on the discs' line — the agent's tag may hang under them. */
 	navSide: { height: CORNER_DISC, justifyContent: "center" },
+	/** Map, between the place's label and the discs. */
+	mapSide: { marginRight: CORNER_GAP },
 	/** The label between Back and the discs, on the same middle line. */
 	navPlace: {
 		flex: 1,

@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 16:27 UTC — phase1111: the name band — the name alone, "7 homes for sale" beside the city, Map on the film
+
+**Owner**, on `/demos/place-name-band-v3`: 「7homes for sale and browse communities」 / 「map不用变化」 — after taking C on v2 (the deck's button into the band where Map was, Map onto the film).
+**Read as**: the look is v3's 1, the small white pill (he named no number; it is v2's C as he chose it); 「map不用变化」 answers v3's "word or icon": the word "Map", on the film as C has it. Both said to him before building.
+**Built (app — waits for 「ota」, with phase1107.1)**:
+- `components/community/NameBand.tsx` (new) — both pages' band: the name alone, its size from `lib/place/band-name.ts` `bandNameFit` (32 if it fits the line, down to 26 to stay on one, else 26 on two lines between words) off its width measured once off screen (`onTextLayout`, an absolute 2000-wide box); until measured, 32 on up to two lines as before. Line two: the place (flex-grow) and the deck's button, which wraps to its own line at the right when the two do not fit (a city's county line + "Browse communities ›").
+- `PlaceDeckLink` — white pill (28, 15 pt semibold, band-green ink) at the line's right instead of the full-width green button under the band. Words `placeBandLabel`: "N homes for sale" / "1 home for sale" / "Homes for sale" while the count is unknown; "Browse communities". The count is `homesForSale` off the place's card (the server's count of every active listing) — the focused pool's answer, else this session's last answer (`known`, which replaces `hasDeck`), else the feed pool's card; never the deck's length, whose first page is 12. Read aloud: "7 homes for sale in Waterside".
+- `TourHero` `map` prop — "Map" in the place label's glass between that label and the discs; the label shrinks for it. Community page: same search-map focus as before (lat/lng); city page: `focus: geoUnitId`.
+- Community and city pages: the headline rows, the Map pill and their styles gone; `NameBand` with `PlaceDeckLink` as `deck`.
+**Checks**: mobile tsc clean; mobile vitest 135 files / 1437 (+ `band-name.test.ts`, `placeBandLabel` cases); biome clean on the changed files; `pnpm unreachable` ok. `pnpm check` stops at lint on files this does not touch (`scripts/probe-session.ts` noConsoleLog, `lib/community/around.test.ts` and web `lib/bgm/select.test.ts` / `PhotoTable.tsx` noNonNullAssertion, …) and on a stale `apps/mobile/dist` export in ws5 (removed). Not seen on a device: no simulator or web target here — his phone after the OTA is the first look.
+**Next**: his 「ota」 → one update for 37/36/34/33 with phase1107.1.
+
 ## 2026-12-21 16:08 UTC — phase1110: demo — the four figures evenly spaced, the name line to both edges
 
 **Owner**, on the feed card's block (after phase1106.3's OTA): 「median home price太长了 上面4个空格能不能平均分空间？community tag和名字的左右两端能和下面这一行的最左右保持一致吗」.
