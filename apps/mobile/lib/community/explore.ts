@@ -6,10 +6,12 @@
  * 没人会看这么多"), so most of what is here decides what is worth a tile — a
  * tile with nothing behind it is not drawn.
  */
-import type {
-	CommunityProfile,
-	CommunityRank,
+import {
+	type CommunityProfile,
+	type CommunityRank,
+	communityPrice,
 } from "@percho/shared/community-profile";
+import { usdShort } from "@percho/shared/money";
 import { rankShare, topShare } from "@percho/shared/rank-share";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { homesFinding } from "./home-facts";
@@ -444,6 +446,7 @@ export function exploreTiles(
 ): ExploreTile[] {
 	const { safety, homeValue, estimate, dues, homeFacts } = profile;
 	const holding = homeValue?.holding;
+	const price = communityPrice(profile);
 	const next = events[0];
 	const all: [ExploreTileKey, string, Finding | null | undefined][] = [
 		["safety", "Safety", safety && safetyFinding(safety)],
@@ -453,15 +456,18 @@ export function exploreTiles(
 			"Convenience",
 			nearby && convenienceFinding(profile.highway, nearby),
 		],
-		// The community's own estimate where there is one — the figure its
-		// feed card prints (phase404.16); else its city's or ZIP's value.
+		// The figure its feed card prints: the middle of its own sales, else
+		// its city's (phase1101, `communityPrice` — the card's own reading);
+		// where FMLS has neither, its estimate, else its city's or ZIP's value.
 		[
 			"homeValue",
 			"Potential",
-			homeValue && {
-				figure: estimate?.display ?? homeValue.display,
-				line: estimate?.label ?? homeValue.change,
-			},
+			price
+				? { figure: usdShort(price.mid), line: price.label }
+				: homeValue && {
+						figure: estimate?.display ?? homeValue.display,
+						line: estimate?.label ?? homeValue.change,
+					},
 		],
 		[
 			"cost",

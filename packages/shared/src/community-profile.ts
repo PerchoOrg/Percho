@@ -157,6 +157,11 @@ export interface CommunityProfile {
    */
   schoolDistrict?: string;
   /**
+   * Its city's middle sale (phase1101), where the community has too few sales
+   * of its own: what its card prints as "city median home price".
+   */
+  cityPrice?: { city: string; mid: number; sales: number };
+  /**
    * The drive from the community to each place of work (phase1095), in
    * whole minutes, leaving a Tuesday at 10:00 and at 08:00 —
    * `scripts/admin/import-community-commute.ts` says how they are worked out.
@@ -277,3 +282,21 @@ export interface CommunityProfile {
   links?: Array<{ label: string; url: string; group?: string }>;
   sources: CommunityProfileSource[];
 }
+
+/** What every card's and page's price is called (phase1101). */
+export const PRICE_LABEL = 'median home price';
+
+/**
+ * A community's price as its card and its page print it (phase1101): the
+ * middle of its own FMLS sales, else its city's, "city median home price".
+ * Null where FMLS has neither — the caller falls back to the estimate.
+ * One function, so the card (server) and the page (phone) cannot disagree.
+ */
+export function communityPrice(
+  profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice'>,
+): { mid: number; label: string } | null {
+  if (profile.priceRange?.basis === 'sold') return { mid: profile.priceRange.mid, label: PRICE_LABEL };
+  if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: `city ${PRICE_LABEL}` };
+  return null;
+}
+
