@@ -393,7 +393,10 @@ describe("parseCommunity", () => {
 		expect(
 			parseCommunity({
 				...COMMUNITY,
-				glance: { place: { lead: "Decatur" }, cells: [1, 2, 3, 4, 5].map(cell) },
+				glance: {
+					place: { lead: "Decatur" },
+					cells: [1, 2, 3, 4, 5].map(cell),
+				},
 			})?.glance?.cells,
 		).toHaveLength(4);
 		expect(

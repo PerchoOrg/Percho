@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:04 UTC — phase1106: a community's schools to the last column — the phone first, the order held for the OTA
+
+**Owner**: 「school放到最后一列」.
+**Why two steps**: the phone sized the four columns by PLACE (`figureColumnWeights` → [120, 86, 63, 81], phase1103), so the server's new order alone would give the fee the year's 63 ("$125/mo" squeezed to ~76%) and the schools the fee's 81. **phase1106.1 (this merge)**: a column's width goes with what it holds — the price (first) 120, the schools (`topic` schools) 86, another "$" figure (the fee) 81, anything else (the year) 63 — so either order lays out the same widths. Also: the mobile package's own biome (format, import order) on phase1103's `place-block.ts`, `place-block.test.ts`, `pool-dto.test.ts` — I had checked them with the root's config, which passed; phase1105's `pnpm check` caught them. And my phase1103/1104 entries carried estimated times (09:05–10:35) above phase1105's real 09:10 — set to their commits' (08:49–09:04); `devlog-order.test.ts` green again.
+**Held (phase1106.2, branch `phase1106/schools-last-server`)**: `glance.ts` `communityGlance` — price, year built, HOA fee, schools (Fripp Island's "of beach" takes the schools' place, as before). Merges after the OTA.
+**OTA owed**: four runtimes now — 36 / 34 / 33 from `ota/d87674c9` / `ota/3602b3e1` / `ota/bc5307b7`, and 1.2.1 (37, TestFlight, runtime `2b4f0ccc…`) from main.
+**Checks**: mobile tsc clean, 1433/1433; web tsc clean, 2530/2530 with phase1106.2; biome clean with each package's config.
+
 ## 2026-12-21 09:10 UTC — phase1105: 1.2.1 — main plus the keychain device id; store build 37, dev client 38
 
 **Owner**: 「准备打包发布新的ios版本 捋一捋先」, then, to the rundown, 「按照推荐 本地所有的改动」.
@@ -42,7 +50,7 @@ rotation, not on the way in.
 **Next**: his look at 37 on TestFlight, What's New, App Privacy (Device ID), then 「提交」 → App Review; release by hand.
 **After the store build is live**: OTAs go to four runtimes — 37 `2b4f0ccc…` plus 36 / 34 / 33 from their tags. Main's fingerprint no longer equals 36's.
 
-## 2026-12-21 10:35 UTC — phase1103.6: OTA — the phone keeps four figures; narrow, 36 + 34 + 33
+## 2026-12-21 09:04 UTC — phase1103.6: OTA — the phone keeps four figures; narrow, 36 + 34 + 33
 
 **OTA**: one patch `git diff --binary 38d847f73^1 38d847f73 -- apps/mobile packages/shared` (phase1103.5 only) on phase1103.3's bases, in ws5; seen applied (`GLANCE_MAX_CELLS = 4`, and phase1103.1's 17 pt / weights / Saved line already in each base), fingerprints matched, tsc clean, vitest green, the newest update on each runtime was its base before publishing. Script `/tmp/percho-scratch/ota1103/run2.sh`.
 - 36 → `d87674c9-b639-4dd8-991d-e0a88d9c1bd0` on `ota/61b68db0`, 1430/1430 — equals main for the app's paths
@@ -52,26 +60,26 @@ rotation, not on the way in.
 **Read back, the phone's real source**: `POST /api/mobile/feed/ranked` (stage 4, communities) — four figures on each card ("$315K median home price | Top-rated schools | 2005 year built | $380/mo HOA fee"). The stored first page (`pool-cache.ts`) keeps the raw body and re-parses it, so the kept page shows the fee too once the update runs (second cold start).
 **Unseen on a device.**
 
-## 2026-12-21 10:15 UTC — phase1103.5: the phone dropped the HOA fee — it kept three figures at most; now four (OTA)
+## 2026-12-21 09:01 UTC — phase1103.5: the phone dropped the HOA fee — it kept three figures at most; now four (OTA)
 
 **Owner**: 「还是没看到hoa 在卡片上方」.
 **Cause**: `pool-dto.ts` `glanceCells` stops at `GLANCE_MAX_CELLS` (`packages/shared/src/glance.ts`), which was 3 — the phone threw the server's fourth figure away. phase1103.4 checked the server's response, not what the phone parses: the lesson of phase1098.2 again (trace from the screen back to the data). The 17 pt and four-column layout from phase1103.1 were on the phone but never got four cells to draw.
 **Fixed**: `GLANCE_MAX_CELLS` 3 → 4; tests: a community's four figures kept in `named` and `cells`, the cap now four of five. Phone only — the server already sends four; needs the OTA.
 **Checks**: mobile tsc clean, 1430/1430; web tsc clean, `lib/feed` 266/266; biome clean.
 
-## 2026-12-21 10:00 UTC — phase1104: the city card's drive says "to Atlanta"
+## 2026-12-21 08:57 UTC — phase1104: the city card's drive says "to Atlanta"
 
 **Owner**, told the city card's "to downtown Atlanta" is cut in its column (found in phase1102): 「to Atlanta就好了」.
 **Changed**: `apps/web/lib/feed/glance.ts` `driveCell` — "to downtown Atlanta" → "to Atlanta" (58 pt at 12.5 in a ~94 pt column; it was 120, past the 0.8 shrink). Still names Atlanta, his 2026-12-14 point (「不清楚是哪个dt」). Server-built, live at deploy, no OTA: nothing on the phone reads the label's words (`cityItem` drops the road; `liked-facts` reads the minutes). The city page's own "to downtown Atlanta" line and the city films' callouts are unchanged. Atlanta's own card keeps "drive to the airport".
 **Checks**: web `lib/feed` 266/266, tsc clean, biome clean.
 
-## 2026-12-21 09:50 UTC — phase1103.4: data written, read back — the HOA fee on 235 cards
+## 2026-12-21 08:55 UTC — phase1103.4: data written, read back — the HOA fee on 235 cards
 
 **Data** (reference worktree, pulled to main `06a7b5aca`): `community:profile boulevard-heights indian-hills garden-hills northcrest reynoldstown chastain-park --apply` — the six whose fee is on fewer than half the sales; "wrote 6 profiles", no page losing anything. The reference worktree's own uncommitted files untouched.
 **Read back** (`/api/mobile/feed?stage=4&videosOnly=1`, after Vercel `06a7b5aca` READY): 235 community cards carry four figures, 9 two (no counted sales — unchanged); `named` equals `cells` on all 244. HOA: 221 a fee, 14 "$0/mo" (the 8 with under three fees on record — Lynwood Park, Brookwood Hills, Leafmore Hills … — and the six). "best school" on 12, "best school nearby" on none. Against the pool read before: the six changed in `homeFacts.duesMonthly` only (Garden Hills $550, Northcrest $385, Chastain Park $321, Reynoldstown $245, Boulevard Heights $47, Indian Hills $10 → none); no other community changed outside its glance. Examples: White Columns "$1.5M · Top-rated · 1999 · $125/mo", Brookwood "$990/mo", Rowan Walk "$135/mo".
 **Unseen on a device.** The phone shows 17 pt / four columns from the second launch after the update; before that, four even columns at 19 pt.
 
-## 2026-12-21 09:30 UTC — phase1103.3: OTA — 17 pt and the four columns; narrow, 36 + 34 + 33; then the HOA fee on the cards
+## 2026-12-21 08:53 UTC — phase1103.3: OTA — 17 pt and the four columns; narrow, 36 + 34 + 33; then the HOA fee on the cards
 
 **Owner**: 「17」 (the page's 「17」 said OTA first, then the server).
 **OTA**: one patch `git diff --binary afafed425^1 afafed425 -- apps/mobile packages/shared` (phase1103.1 only) on phase1101.2's bases, in ws5; seen applied (`FIGURE_SIZE = 17`, `figureColumnWeights(cells)`, `[120, 86, 63, 81]`, Saved's `c === price`), fingerprints matched, tsc clean, vitest green, and before publishing the newest update on each runtime had to be the base tag (it was). Script `/tmp/percho-scratch/ota1103/run.sh` while /tmp lasts.
@@ -82,7 +90,7 @@ rotation, not on the way in.
 **Then phase1103.2** (this merge): `glance.ts` `duesCell` and "best school"; `profile-build.ts` `paysDues`. The card's fourth figure is live at deploy for every community whose profile has counted sales; the half rule reaches a community when its profile is next written (`community:profile` for the filmed, run after deploy — below). A phone that has not taken the update yet draws four even columns at 19 pt ("median home pr…") until its next launch. `pnpm check`: typecheck and tests green; its lint step red on main's own files only (mobile `feed.tsx`, `agent/new.tsx`, `around.test.ts`, `probe-session.ts`; web admin tables, `bgm/select.test.ts` …), none touched here. RELEASE: two bullets under 2026-12-21.
 **Unseen on a device.**
 
-## 2026-12-21 09:05 UTC — phase1103: the HOA fee as a community card's fourth figure — the phone first (17 pt, four columns by content)
+## 2026-12-21 08:49 UTC — phase1103: the HOA fee as a community card's fourth figure — the phone first (17 pt, four columns by content)
 
 **Owner**, off `/demos/card-hoa-figure-v1` (phase1102): 「17」 and 「没有hoa为啥不是0？」.
 **On "0"**: "None" was my word, not the data's; "$0/mo" says the same and keeps the column a number. Checking what "no fee" means turned up a worse case: the dues are the middle of the sales that LIST a fee, so where a few condos did the card would print their fee for a street of houses — Garden Hills 3 of 83 sales ($550), Northcrest 5/48 ($385), Chastain Park 18/120 ($321), Indian Hills 17/112 ($10), Boulevard Heights 8/35 ($47), Reynoldstown 34/123 ($245). Rule (phase1103.2): a fee on fewer than half the sales is no dues, as under three fees on record already was; the card prints $0/mo. Half rather than "count the rest as $0": `AssociationFee` is 92% filled, so a blank is not a zero.
