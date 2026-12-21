@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 03:07 UTC — phase1086: demo — the Explore page's photos and film, made plain
+
+**Owner**, after phase1085's OTA: 「explore界面上的照片视频部分 重新设计一下 东西太杂了 … video photo切换的button太大了 / 去掉photo旁边的数字 / video模式的进度条和feed要保持一致 / 照片地方也要显示距离 / 去掉那个不喜欢的按钮没啥意思 / 你整[体]出个设计先 简洁」. A design first, nothing built.
+**Demo**: `apps/web/public/demos/explore-hero-v1` — now (photos; film) over the new (a photo inside the community, one outside, the film), Edinburgh's own photos, names and distances.
+**The design**: photos and film on one frame, five things on it — Back; heart and share at the top right (a sound disc beside them only while the film plays); the card's place label at the lower left, on photos too (distance first for a place outside, name alone inside), on a row of its own so the switch never squeezes it; a small square Photos | Video switch one row up at the right (two thirds of today's height, no count); one continuous line along the foot (the film's progress, draggable; among photos, how far through them). Subtitles over the label while the film plays; a Google photo's author small at the lower right.
+**Out**: his five — the thumbs-down, the count beside Photos, the segmented bar and its row of words — and the sound disc that stays lit over a photo. Three more that are mine, marked as such on the page for him to veto: the white full-screen disc, the "3 / 51" count, the page that covers the hero when the film ends (it goes back to the photos).
+**Next**: his 「做」, or the numbers he wants kept.
+
 ## 2026-12-21 01:34 UTC — phase1085.3: OTA — a place's page opens on its photos; Sound, Subtitles; home address; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」, to the message listing phase1085's three changes. Since phase1084.3 only `614736660` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 8ccea2dcf origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (`photosFirst` in `TourHero`, ">Sound<" in `you.tsx`, the hint's words in `search.tsx`). ws5's node_modules.

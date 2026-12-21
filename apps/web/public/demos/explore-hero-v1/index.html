@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore 页顶上的照片和视频：简洁版</title>
+<style>
+:root{--bg:#fff;--border:#E2E2E2;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--green:#0E4534;--page:#F4F4F2;--cut:#C2261D;
+--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 80px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 10px}
+.lead{font-size:15px;line-height:1.7;color:#333;max-width:780px;margin:0 0 6px}
+section{margin-top:36px;border-top:2px solid #111;padding-top:16px}
+section>h2{font-size:21px;margin:0 0 6px}
+section>p{font-size:14.5px;line-height:1.65;color:#444;max-width:780px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 14px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:700;margin:0 4px 8px}.lbl.after{color:var(--green)}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.55;max-width:320px}
+.list{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 20px;max-width:780px;margin-top:8px}
+.list h3{font-size:16px;margin:0 0 6px}.list li{font-size:14.5px;line-height:1.75;color:#333}.list ol,.list ul{margin:0;padding-left:22px}
+.list .mine{color:var(--cut);font-weight:600}
+
+.phone{width:320px;border-radius:44px;background:#000;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.scr{width:300px;height:560px;border-radius:35px;background:var(--bg);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.hero{height:340px;background:#222 center/cover;position:relative;flex:0 0 auto}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 58%,rgba(0,0,0,.6))}
+.hero>*{position:absolute}
+.st{left:0;right:0;top:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;font-size:13px;font-weight:600;color:#fff}
+.disc{top:46px;width:28px;height:28px;border-radius:14px;background:rgba(20,20,20,.5);color:#fff;font-size:12px;line-height:28px;text-align:center}
+.sub{left:12px;right:96px;color:#fff;font-family:var(--serif);font-size:13px;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.pp{left:12px;max-width:170px;background:rgba(20,20,20,.55);color:#fff;font-size:10px;border-radius:999px;padding:4px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp i{font-style:normal;opacity:.75}
+.sw{right:12px;display:flex;border-radius:5px;overflow:hidden;background:rgba(20,20,20,.55);font-weight:600}
+.sw span{color:#fff;display:flex;align-items:center}.sw span.on{background:#fff;color:#111}
+.sw.big{height:26px;font-size:11px}.sw.big span{padding:0 9px}
+.sw.small{height:19px;font-size:9.5px}.sw.small span{padding:0 7px}
+.open{right:12px;width:37px;height:37px;border-radius:19px;background:rgba(255,255,255,.92);color:#111;font-size:15px;line-height:37px;text-align:center}
+.strip{left:10px;right:10px;bottom:8px;display:flex;gap:3px}
+.strip div{flex:1;font-size:8px;color:rgba(255,255,255,.88);text-align:center}
+.strip div::before{content:"";display:block;height:2.5px;border-radius:2px;background:rgba(255,255,255,.45);margin-bottom:3px}
+.strip div:first-child::before{background:#fff}
+.line{left:12px;right:12px;bottom:12px;height:2.5px;border-radius:2px;background:rgba(255,255,255,.3)}
+.line b{display:block;height:100%;border-radius:2px;background:#fff}
+.cnt{left:12px;bottom:12px;color:#fff;font-size:11px;font-weight:600}
+.cnt i{font-style:normal;font-weight:400;opacity:.75;margin-left:8px;font-size:10px}
+.cred{right:12px;bottom:2px;color:rgba(255,255,255,.55);font-size:7px}
+.band{background:var(--green);color:#fff;padding:11px 12px 12px;display:flex;align-items:flex-end}
+.band b{display:block;font-size:20px;letter-spacing:-.3px}.band em{font-style:normal;font-size:11px;color:#B9CEC5}
+.band .mp{margin-left:auto;border:1.2px solid #fff;border-radius:999px;font-size:10.5px;font-weight:600;padding:5px 11px}
+.body{padding:10px 12px}
+.deck{background:var(--green);color:#fff;border-radius:10px;text-align:center;font-size:13px;font-weight:600;padding:11px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sm{border:1px solid var(--border);border-radius:13px;padding:9px 11px}.sm h5{font-size:12px;margin:0 0 2px;color:var(--ink2)}.sm b{font-size:17px}
+.cut{outline:2px solid var(--cut);outline-offset:1px;border-radius:6px}
+.n{position:absolute;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--cut);color:#fff;font-size:9.5px;font-weight:700;text-align:center;z-index:5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Explore 页顶上的照片和视频：简洁版</h1>
+<p class="lead">上面一排是现在，下面一排是新设计。用的是 Edinburgh 线上的真实照片、地名和距离。画面照代码按比例画，不是手机截图。</p>
+
+<section>
+<h2>现在</h2>
+<p>红圈里的数字对应最下面"去掉的"清单。</p>
+<div class="row" id="now"></div>
+</section>
+
+<section>
+<h2>新设计</h2>
+<p>照片和视频用同一副骨架，画面上只有五样东西：返回、右上的爱心和分享、左下的地点、右下的小开关、底边一条细线。视频时多一个静音和一行字幕。</p>
+<div class="row" id="new"></div>
+</section>
+
+<div class="list">
+<h3>留下的</h3>
+<ol>
+<li><b>右上</b>：爱心、分享。视频播放时左边多一个静音。</li>
+<li><b>左下的地点</b>：和卡片上同一个样子。照片也显示——小区外写距离（"0.7 mi | Riverside Elementary School"），小区内只写地名。</li>
+<li><b>右下的开关</b>：Photos | Video，方角，比现在矮三分之一、字小一号，没有数字。它在地点的上一行，所以地点那一行整行都是它自己的，长地名不再被开关挤掉。</li>
+<li><b>底边一条连续细线</b>：和卡片上一样。视频时是播放进度，可以拖；照片时是翻到第几张。</li>
+<li>视频时字幕在地点上方。照片来自 Google 时，作者名用很小的字放在右下角（Google 的要求，卡片上也是这样）。</li>
+</ol>
+</div>
+<div class="list">
+<h3>去掉的</h3>
+<ul>
+<li><b>1</b>　不喜欢的按钮。</li>
+<li><b>2</b> Photos 旁边的数字。</li>
+<li><b>3</b> 分段的进度条和下面那排词（Community / Outdoors / Schools…）。</li>
+<li><b>4</b> 照片状态下还亮着的静音按钮（没有声音可关）。</li>
+<li class="mine"><b>5</b> 白色的全屏大圆。你没提，是我建议去掉的：片子从哪里点都是先在卡片上大屏看过了。</li>
+<li class="mine"><b>6</b> 左下的 "3 / 51"。你没提，是我建议去掉的：底边那条线已经在说翻到哪了。</li>
+<li class="mine"><b>7</b> 片子在这里播完后盖上来的那页（Highlights / Map）。你没提，是我建议去掉的：播完直接回到照片；那一页在 feed 的卡片上还有。</li>
+</ul>
+</div>
+<div class="list">
+<h3>怎么回</h3>
+<ul><li>都同意就回「做」。567 哪个要留，说编号。</li></ul>
+</div>
+</div>
+
+<script>
+const PH="https://www.percho.co/api/photo/full/poi/";
+const P={
+  pool:{u:PH+"bc0cb289-4e2f-428e-80bc-b1835e77224c/e6b6e7fc910341dbb90099f9826690f5.jpg",name:"Edinburgh Pool"},
+  school:{u:PH+"95210c50-dba5-498d-888e-558521ea7eab/2da724b7.jpg",name:"Riverside Elementary School",d:"0.7 mi",c:"Ayyachamy Nagaiahsamy"},
+  park:{u:PH+"0128d736-1fa0-4735-8c34-20684521b130/341b5e8c.jpg",name:"Settles Bridge Park",d:"1.0 mi",c:"Joshua Thomson"},
+  club:{u:PH+"bc0cb289-4e2f-428e-80bc-b1835e77224c/fb9eb409eba28cc90ae59d7cff6e591e.jpg",name:"Edinburgh Clubhouse"},
+};
+const st='<div class="st"><span>9:24</span><span>5G ▮</span></div>';
+const disc=(x,side,ch)=>`<span class="disc" style="${side}:${x}px">${ch}</span>`;
+const page=`<div class="band"><div><b>Edinburgh</b><em>Suwanee, GA</em></div><span class="mp">Map</span></div><div class="body"><div class="deck">Homes in Edinburgh ›</div><div class="g2"><div class="sm"><h5>Safety</h5><b>4.3 mi</b></div><div class="sm"><h5>Schools</h5><b>Top 2%</b></div></div></div>`;
+const phone=(img,inner)=>`<div class="phone"><div class="scr"><div class="hero" style="background-image:url('${img}')">${st}${inner}</div>${page}</div></div>`;
+const col=(k,l,h,c)=>`<div class="col"><div class="lbl ${k}">${l}</div>${h}${c?`<div class="cap">${c}</div>`:""}</div>`;
+const n=(t,css)=>`<span class="n" style="${css}">${t}</span>`;
+const label=(p)=>`<span class="pp" style="bottom:22px;max-width:276px">📍 ${p.d?`<i>${p.d} |</i> `:""}${p.name}</span>`;
+
+// now — photos (the default since the last update)
+const nowPhotos=phone(P.school.u,
+  disc(12,"left","‹")+disc(105,"right","🔊")+disc(74,"right","👎")+disc(43,"right","♥")+disc(12,"right","➤")+
+  n("4","right:100px;top:38px")+n("1","right:69px;top:38px")+
+  `<span class="cnt">3 / 51<i>Photo: ${P.school.c}</i></span>`+n("6","left:6px;bottom:28px")+
+  `<span class="sw big" style="bottom:36px"><span>Video</span><span class="on">Photos&nbsp;&nbsp;51</span></span>`+n("2","right:6px;bottom:56px"));
+// now — video
+const nowVideo=phone(P.club.u,
+  disc(12,"left","‹")+disc(105,"right","🔊")+disc(74,"right","👎")+disc(43,"right","♥")+disc(12,"right","➤")+n("1","right:69px;top:38px")+
+  `<span class="sub" style="bottom:66px">The clubhouse sits at the centre of it.</span>`+
+  `<span class="pp" style="bottom:42px">📍 <i>0 mi |</i> Edinburgh Clubhouse</span>`+
+  `<span class="open" style="bottom:74px">⤢</span>`+n("5","right:6px;bottom:104px")+
+  `<span class="sw big" style="bottom:42px"><span class="on">Video</span><span>Photos&nbsp;&nbsp;51</span></span>`+n("2","right:6px;bottom:62px")+
+  `<div class="strip">${["Community","Outdoors","Schools","Food & shops","Activities"].map(s=>`<div>${s}</div>`).join("")}</div>`+n("3","left:4px;bottom:24px"));
+document.getElementById("now").innerHTML=
+  col("","现在 · 照片（一进来就是这个）",nowPhotos,"没有地点和距离；静音和拇指都亮着。")+
+  col("","现在 · 点了 Video",nowVideo,"画面上能点的有十几处：四个圆、全屏、开关两格、五段进度条。片子播完还会盖上一页 Highlights / Map（7，这里没画）。");
+
+const sw=(on)=>`<span class="sw small" style="bottom:48px"><span class="${on==="p"?"on":""}">Photos</span><span class="${on==="v"?"on":""}">Video</span></span>`;
+const top2=disc(12,"left","‹")+disc(43,"right","♥")+disc(12,"right","➤");
+const newIn=phone(P.pool.u, top2+label(P.pool)+sw("p")+`<div class="line"><b style="width:4%"></b></div>`);
+const newOut=phone(P.school.u, top2+label(P.school)+sw("p")+`<div class="line"><b style="width:36%"></b></div><span class="cred">Photo: ${P.school.c}</span>`);
+const newVideo=phone(P.club.u, top2+disc(74,"right","🔊")+`<span class="sub" style="bottom:48px">The clubhouse sits at the centre of it.</span>`+label(P.club)+sw("v")+`<div class="line"><b style="width:22%"></b></div>`);
+document.getElementById("new").innerHTML=
+  col("after","新 · 照片，小区里的地点",newIn,"只写地名。左右滑翻照片，点一下看大图，都和现在一样。")+
+  col("after","新 · 照片，小区外的地点",newOut,"距离在前。底边的线走到三分之一：翻到了第 18 张左右。")+
+  col("after","新 · 点了 Video",newVideo,"多一个静音、一行字幕。细线是播放进度，可以拖。点画面暂停。");
+</script>
+</body>
+</html>
