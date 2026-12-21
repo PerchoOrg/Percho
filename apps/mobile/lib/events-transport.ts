@@ -15,10 +15,12 @@
  * 429, 5xx and network errors keep the batch for the next drain.
  *
  * The session token rides along when present so signed-in behaviour is
- * attributable; its absence (or expiry) must never cost telemetry.
+ * attributable; its absence (or expiry) must never cost telemetry. So does
+ * the phone's keychain id (phase1079), which a reinstall does not change.
  */
 import type { EventTransport } from "../state/event-queue";
 import { eventsUrl } from "./api/base";
+import { deviceId } from "./device-id";
 import { installId } from "./install-id";
 import { supabase } from "./supabase";
 
@@ -30,6 +32,7 @@ const PERMANENT_REJECT = new Set([400, 413, 422]);
 export function createEventsTransport(): EventTransport {
 	return async (batch) => {
 		const id = await installId();
+		const device = await deviceId();
 		const { data } = await supabase()
 			.auth.getSession()
 			.catch(() => ({ data: { session: null } }));
@@ -45,6 +48,7 @@ export function createEventsTransport(): EventTransport {
 				headers,
 				body: JSON.stringify({
 					installId: id,
+					...(device ? { deviceId: device } : {}),
 					events: batch.slice(i, i + CHUNK),
 				}),
 			});

@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 09:10 UTC — phase1105: 1.2.1 — main plus the keychain device id; store build 37, dev client 38
+
+**Owner**: 「准备打包发布新的ios版本 捋一捋先」, then, to the rundown, 「按照推荐 本地所有的改动」.
+**What is in it**: main as of `47e4490c3` (everything since 1.2.0 (36); the store app already has all of it by OTA — 36's last tree differed from main by one `packages/shared/src/glance.ts` hunk) plus `phase1079/device-id-app` (`75bd1ea59`, `expo-secure-store ~57.0.4`, the keychain id, merged clean as `777ae5f02`). "Local changes" checked: the reference worktree holds data files only (`scripts/admin/data/*.json`, bgm manifest) and ws1–8 hold no unmerged app work. Left out: `origin/phase999/saved-covers-small` (2026-12-12, the empty Saved heart; never merged or logged on main, conflicts in `lib/api/base.ts` and `lib/photos/sizes.ts`).
+**Decisions (his 「按照推荐」)**: version **1.2.1**; EAS image left to `auto` = `sdk-57` = `macos-tahoe-26.5-xcode-26.6`, as 36 — on the iPhone Duo the app still runs in the 375×667 box (phase1072.1); its layout is an OTA (`/demos/duo-feed-v1`), not this build; Xcode 27 also needs `ios.enableSceneSupport` on SDK 57. App Privacy: add Identifiers → Device ID (his, web only). Screenshots carried over from 1.2.0. Release MANUAL.
+**Actions** (ws5, branch `phase1105/ios-1-2-1`): `version` 1.2.0 → 1.2.1; privacy policy `updated` December 21, 2026. `pnpm check`: typecheck green; lint red on main's own files only (mobile `lib/feed/place-block.ts`, `lib/feed/pool-dto.test.ts`, ws5's ignored `dist/` export; web's nine); tests green (mobile 1433, web 2530); unreachable ok. Fingerprint with the module (build 36's number) `20d0dab0…` — not 36's `18e8bc6a…`, as expected.
+- EAS production `cf5980de-bf4d-43c0-8fd0-280df4c8a10b`, **1.2.1 (37)**, runtime `2b4f0ccc6396b2b615dcab9379e3f714fc9bf3a3` (autoIncrement 36 → 37; committed as `5054c05f2` in main's formatting).
+- EAS development-testflight `84709161-51ec-4c44-a885-207dc2de3406`, **1.2.1 (38)** — the new dev client; 35 has no `expo-secure-store` and would red-screen on main once this merges.
+- ASC version 1.2.1 `751ee8fb-3a2c-45fe-bd1b-cfcf094f60ad` (MANUAL, PREPARE_FOR_SUBMISSION); description, screenshots and review details carried from 1.2.0. What's New written (Search rebuilt, four figures, school words, a simpler app, fixes); review notes' first paragraph now 1.2.1's, the rest as 1.2.0's (1.2.0's text in `/tmp/percho-scratch/ios121/notes-1.2.0.txt`).
+**After the store build is live**: OTAs go to four runtimes — 37 `2b4f0ccc…` plus 36 / 34 / 33 from their tags. Main's fingerprint no longer equals 36's.
+
 ## 2026-12-21 10:35 UTC — phase1103.6: OTA — the phone keeps four figures; narrow, 36 + 34 + 33
 
 **OTA**: one patch `git diff --binary 38d847f73^1 38d847f73 -- apps/mobile packages/shared` (phase1103.5 only) on phase1103.3's bases, in ws5; seen applied (`GLANCE_MAX_CELLS = 4`, and phase1103.1's 17 pt / weights / Saved line already in each base), fingerprints matched, tsc clean, vitest green, the newest update on each runtime was its base before publishing. Script `/tmp/percho-scratch/ota1103/run2.sh`.

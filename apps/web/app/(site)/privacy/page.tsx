@@ -22,7 +22,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 20, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 21, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
@@ -55,9 +55,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Usage information</strong> — which tours and pages you open, how long you watch,
-          and what you save, skip or share. In the app this is keyed to a random install identifier
-          generated on your phone; if you are signed in it is also linked to your account. We use it
-          to order the feed and to see which features work.
+          and what you save, skip or share. In the app this is keyed to a random identifier
+          generated on your phone and kept in its keychain, so it stays the same if you delete and
+          reinstall the app; if you are signed in it is also linked to your account. We use it to
+          order the feed and to see which features work.
         </li>
         <li>
           <strong>Reviews</strong> — if you review a neighborhood, we store the rating and text with
@@ -179,7 +180,7 @@ export default function PrivacyPage() {
         Account data is kept until you delete your account. Tour requests are kept for as long as
         the agent may reasonably need to follow up. Material you sent is kept for as long as it is
         used in a tour, or until you ask us to remove it. Usage information is kept under the random
-        install identifier; once you delete your account it can no longer be linked to an account.
+        identifier; once you delete your account it can no longer be linked to an account.
       </p>
 
       <h2>7. Children</h2>

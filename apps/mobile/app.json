@@ -3,7 +3,7 @@
     "name": "Percho",
     "slug": "percho",
     "scheme": "percho",
-    "version": "1.2.0",
+    "version": "1.2.1",
     "orientation": "portrait",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.percho.app",
-      "buildNumber": "36",
+      "buildNumber": "38",
       "usesAppleSignIn": true,
       "associatedDomains": ["applinks:www.percho.co"],
       "infoPlist": {
