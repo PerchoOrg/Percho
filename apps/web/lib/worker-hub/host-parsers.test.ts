@@ -4,6 +4,7 @@ import {
   agentIdFromLabel,
   agentName,
   classify,
+  cpuBusyPct,
   describeSchedule,
   isNoise,
   parseDf,
@@ -86,6 +87,21 @@ Pages purgeable:                           1000.
 
   it('returns null when the page size line is missing', () => {
     expect(parseVmStat('nonsense', 1024)).toBeNull();
+  });
+});
+
+describe('cpuBusyPct', () => {
+  const t = (busy: number, idle: number) => ({ user: busy, nice: 0, sys: 0, idle, irq: 0 });
+
+  it('is the busy share of all ticks across the cores', () => {
+    // Core one: 30 busy of 100. Core two: 10 busy of 100. 40 of 200 = 20%.
+    expect(cpuBusyPct([t(0, 0), t(0, 0)], [t(30, 70), t(10, 90)])).toBe(20);
+  });
+
+  it('is null when no time passed or the core count changed', () => {
+    expect(cpuBusyPct([t(5, 5)], [t(5, 5)])).toBeNull();
+    expect(cpuBusyPct([t(0, 0)], [t(1, 1), t(1, 1)])).toBeNull();
+    expect(cpuBusyPct([], [])).toBeNull();
   });
 });
 

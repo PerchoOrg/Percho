@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-21
+- Admin, Mac mini: how busy the machine is now reads as a plain CPU percentage ("CPU 37%") with a bar, and the 24-hour history shows the same, instead of the hard-to-read "load" figure
 - App: the photos and the tour at the top of a neighborhood's or city's page are cleaner — the place and its distance sit next to the back button (on photos too), Photos · Video is two small words on the same line as the subtitles, the progress is one thin line you can drag, and the full-screen button is smaller. The thumbs-down, the photo count and the strip of chapter names are gone; when the tour ends it goes back to the photos
 - App: a neighborhood's or a city's page opens on its photos instead of starting the tour again; the tour is one tap away on the Video / Photos switch
 - App, You: the two switches read "Sound" and "Subtitles", with no line under them

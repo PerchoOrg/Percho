@@ -30,7 +30,7 @@
  * `/host` now answers with the Mac's own last report instead of "not the
  * worker host", so the machine half is there on percho.co: every launchd
  * agent of ours (fourteen, not the three this page used to name), the day's
- * load and memory, what has gone wrong and whether an email went out. The
+ * CPU and memory, what has gone wrong and whether an email went out. The
  * report's age is itself a reading: five missed reports and the page says the
  * Mac has gone quiet rather than showing its last words as the present.
  */
@@ -38,6 +38,7 @@
 import type { ActivityEvent, SpendSnapshot } from '@/lib/worker-hub/activity';
 import {
   type Alert,
+  CPU_WARN_PCT,
   REPORT_STALE_SEC,
   alertsFor,
   deriveAlerts,
@@ -384,10 +385,10 @@ function BasicInfo({
             </div>
             <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
               <Meter
-                label="Load"
-                value={system.loadAvg[0].toFixed(2)}
-                hint={`${system.loadAvg[1].toFixed(2)} / ${system.loadAvg[2].toFixed(2)}`}
-                pct={Math.min(100, system.loadPerCore * 100)}
+                label="CPU"
+                value={system.cpuPct === null ? '—' : `${system.cpuPct.toFixed(0)}%`}
+                hint={`of ${system.cpuCount} cores`}
+                pct={system.cpuPct ?? 0}
               />
               <Meter
                 label="Memory"
@@ -441,10 +442,10 @@ function HistoryStrips({ history }: { history: HistoryBucket[] }) {
     tip: (b: HistoryBucket) => string;
   }[] = [
     {
-      label: 'Load',
-      height: (b) => (b.load === null ? null : Math.min(100, b.load * 100)),
-      bad: (b) => (b.load ?? 0) > 1,
-      tip: (b) => `load ${((b.load ?? 0) * 100).toFixed(0)}% of the cores`,
+      label: 'CPU',
+      height: (b) => b.cpu,
+      bad: (b) => (b.cpu ?? 0) >= CPU_WARN_PCT,
+      tip: (b) => `CPU ${(b.cpu ?? 0).toFixed(0)}%`,
     },
     {
       label: 'Memory',

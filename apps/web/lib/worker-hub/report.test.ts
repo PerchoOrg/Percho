@@ -115,7 +115,7 @@ describe('reportAgeSec', () => {
 describe('bucketSamples', () => {
   const sample = (at: string, over: Partial<HostSample> = {}): HostSample => ({
     at,
-    load_per_core: 0.2,
+    cpu_pct: 20,
     mem_pct: 50,
     disk_pct: 10,
     agents_up: 12,
@@ -123,28 +123,40 @@ describe('bucketSamples', () => {
     ...over,
   });
 
-  it('means the load and keeps the worst agent count of a bucket', () => {
+  it('means the CPU and keeps the worst agent count of a bucket', () => {
     const now = Date.parse(AT);
     const out = bucketSamples(
       [
-        sample('2026-12-03T03:50:00.000Z', { load_per_core: 0.2 }),
-        sample('2026-12-03T03:55:00.000Z', { load_per_core: 0.6, agents_up: 10 }),
+        sample('2026-12-03T03:50:00.000Z', { cpu_pct: 20 }),
+        sample('2026-12-03T03:55:00.000Z', { cpu_pct: 60, agents_up: 10 }),
       ],
       now,
       24,
     );
     expect(out).toHaveLength(24);
-    expect(out[23]).toMatchObject({ load: 0.4, mem: 50, up: 10, total: 12 });
+    expect(out[23]).toMatchObject({ cpu: 40, mem: 50, up: 10, total: 12 });
+  });
+
+  it('means the CPU over the samples that carry one', () => {
+    const out = bucketSamples(
+      [
+        sample('2026-12-03T03:50:00.000Z', { cpu_pct: null }),
+        sample('2026-12-03T03:55:00.000Z', { cpu_pct: 30 }),
+      ],
+      Date.parse(AT),
+      24,
+    );
+    expect(out[23]).toMatchObject({ cpu: 30, mem: 50 });
   });
 
   it('leaves an hour with no report empty', () => {
     const out = bucketSamples([sample('2026-12-03T03:50:00.000Z')], Date.parse(AT), 24);
-    expect(out[22]).toMatchObject({ load: null, mem: null, up: null });
+    expect(out[22]).toMatchObject({ cpu: null, mem: null, up: null });
   });
 
   it('drops a sample older than the span', () => {
     const out = bucketSamples([sample('2026-12-01T00:00:00.000Z')], Date.parse(AT), 24);
-    expect(out.every((b) => b.load === null)).toBe(true);
+    expect(out.every((b) => b.cpu === null)).toBe(true);
   });
 });
 
@@ -177,5 +189,6 @@ describe('parseHostReport', () => {
     expect(report?.logs).toEqual({});
     expect(report?.tunnel).toEqual({ running: false, url: null });
     expect(report?.problems).toEqual([]);
+    expect(report?.system.cpuPct).toBeNull();
   });
 });

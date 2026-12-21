@@ -40,7 +40,7 @@ export async function readHostStatus(): Promise<HostStatus | null> {
 export async function readHostHistory(now = Date.now()): Promise<HistoryBucket[]> {
   const { data, error } = await createServiceClient()
     .from('host_samples')
-    .select('at, load_per_core, mem_pct, disk_pct, agents_up, agents_total')
+    .select('at, cpu_pct, mem_pct, disk_pct, agents_up, agents_total')
     .eq('host', HOST_NAME)
     .gte('at', new Date(now - 86_400_000).toISOString())
     .order('at', { ascending: true })

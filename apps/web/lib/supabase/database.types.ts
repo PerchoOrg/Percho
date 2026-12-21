@@ -2807,30 +2807,33 @@ export type Database = {
           agents_total: number
           agents_up: number
           at: string
+          cpu_pct: number | null
           disk_pct: number | null
           host: string
           id: number
-          load_per_core: number
+          load_per_core: number | null
           mem_pct: number
         }
         Insert: {
           agents_total: number
           agents_up: number
           at?: string
+          cpu_pct?: number | null
           disk_pct?: number | null
           host: string
           id?: never
-          load_per_core: number
+          load_per_core?: number | null
           mem_pct: number
         }
         Update: {
           agents_total?: number
           agents_up?: number
           at?: string
+          cpu_pct?: number | null
           disk_pct?: number | null
           host?: string
           id?: never
-          load_per_core?: number
+          load_per_core?: number | null
           mem_pct?: number
         }
         Relationships: []
