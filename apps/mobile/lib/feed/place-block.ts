@@ -45,7 +45,7 @@
  * yields `mapPoint`; `mapUnitId` is the fallback for one that does not, and
  * the city card's only (and correct) target.
  */
-import { dollarsOf, type GlanceCell } from "@percho/shared/glance";
+import { type GlanceCell, dollarsOf } from "@percho/shared/glance";
 import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
@@ -518,11 +518,23 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
  * so all four print whole. Even, the row was 80 a column and cut the price's
  * words to "median home pr…". Any other row is even (a home's beds, baths,
  * sqft, built).
+ *
+ * A column's width goes with what it holds, not where it stands (phase1106):
+ * the schools moved to the end (owner, 2026-12-21: 「school放到最后一列」), and a
+ * width by place would have given the fee the year's 63.
  */
 export function figureColumnWeights(cells: readonly GlanceCell[]): number[] {
 	if (cells.length === 3) return [42, 29, 29];
 	if (cells.length === 4 && dollarsOf(cells[0]?.value ?? "") !== null)
-		return [120, 86, 63, 81];
+		return cells.map((cell, i) =>
+			i === 0
+				? 120
+				: cell.topic === "schools"
+					? 86
+					: cell.value.startsWith("$")
+						? 81
+						: 63,
+		);
 	return cells.map(() => 1);
 }
 
