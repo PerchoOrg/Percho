@@ -57,9 +57,12 @@ import {
 	minutesOf,
 } from "./glance";
 import type {
+	CommunityCommute,
 	CommunityHomeFacts,
 	HomeAmenity,
+	HomeFeature,
 	HomeKind,
+	WorkPlace,
 } from "./community-profile";
 
 /** The most each part can add; they sum to 100. */
@@ -149,6 +152,14 @@ export interface ItemFeatures {
 	lotAcres?: number;
 	dues?: number;
 	amenities?: readonly HomeAmenity[];
+	/** Bedrooms in the ninetieth sale (phase1095): the most a buyer finds here. */
+	bedsHi?: number;
+	/** What half the homes sold have (phase1093). */
+	features?: readonly HomeFeature[];
+	/** Homes were still being built here in the window's last year or so (phase1095). */
+	newHomes?: boolean;
+	/** Rush-hour minutes by car to each place of work (phase1095). */
+	rush?: Partial<Record<WorkPlace, number>>;
 	/** A home's neighbourhood. */
 	communityId?: string;
 	beds?: number;
@@ -280,6 +291,26 @@ export interface PlaceRow {
   tourSegments?: readonly { name: string }[] | undefined;
   signals?: readonly { label: string }[] | undefined;
   homeFacts?: CommunityHomeFacts | undefined;
+  commute?: CommunityCommute | undefined;
+}
+
+/**
+ * Whether homes were still being built: the newest of the sales (the 90th by
+ * year) is from the year after the window opened — a window from 2024-12
+ * asks 2025 or later. Read from the facts, so it moves on with each count.
+ */
+function stillBuilding(homes: CommunityHomeFacts): boolean {
+  const opened = Number(homes.since.slice(0, 4));
+  return homes.built !== undefined && Number.isFinite(opened) && homes.built.hi >= opened + 1;
+}
+
+/** The rush-hour minutes, place by place. */
+function rushOf(commute: CommunityCommute): Partial<Record<WorkPlace, number>> {
+  const out: Partial<Record<WorkPlace, number>> = {};
+  for (const [to, drive] of Object.entries(commute.to) as [WorkPlace, { rush: number }][]) {
+    out[to] = drive.rush;
+  }
+  return out;
 }
 
 export function communityItem(row: PlaceRow): ItemFeatures {
@@ -297,8 +328,12 @@ export function communityItem(row: PlaceRow): ItemFeatures {
           ...(homes.sqft ? { homeSqft: homes.sqft.mid } : {}),
           ...(homes.lotAcres ? { lotAcres: homes.lotAcres.mid } : {}),
           ...(homes.duesMonthly !== undefined ? { dues: homes.duesMonthly } : {}),
+          ...(homes.beds ? { bedsHi: homes.beds.hi } : {}),
+          ...(homes.features ? { features: homes.features } : {}),
+          newHomes: stillBuilding(homes),
         }
       : {}),
+    ...(row.commute ? { rush: rushOf(row.commute) } : {}),
     ...(row.geoUnitId ? { unitId: row.geoUnitId } : {}),
     ...(row.lat !== undefined && row.lng !== undefined ? { point: { lat: row.lat, lng: row.lng } } : {}),
     ...figures,
