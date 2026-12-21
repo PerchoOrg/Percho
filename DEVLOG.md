@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:52 UTC — phase1099: demo — the school letters as words
+
+**Owner**: 「学区用abcd感觉不好 有没有替代方案？ 比如 great excellent等等」; on my answer in chat (four words, same cut-offs): 「给我demo看看效果」.
+**Objective**: a page that shows the letters replaced by words wherever the phone prints them. Nothing built in the app.
+**Proposal**: `@percho/shared/school-grade`'s cut-offs kept, its three B's merged — A+ → **Top-rated** (Georgia top 5%), A → **Excellent** (10%), A− → **Great** (20%), B+ / B / B− → **Good** (top half); past the top half unchanged ("Top 58%", no word, never "Average"). Search's "School rating, at least" → Great / Excellent / Top-rated: no "Good", which 231 of 244 filmed communities pass. Turned down in chat, one line each: stars (read as people's reviews), a 1–10 score (GreatSchools' form, shown beside the same schools on Zillow with other numbers), "Top 5%" (what the card printed before his 「用字母」).
+**Found**:
+- Live pool (one request — `stage=4&offset=0&limit=40&videosOnly=1&listings=0` returns the whole pool, 244 communities + 113 units): communities A+ 83, A 41, A− 45, B+ 41, B 16, B− 5, "Top N%" 12, Fripp Island's beach 1; the 53 filmed cities A+ 2, A 5, A− 7, B+ 7, B 6, B− 9, a graduation rate 17 — 22 of the 36 lettered city cards print a B.
+- Width: the schools column (390 screen, weights 42/29/29, 4 pt padding) holds ~94 pt of 19 pt bold. Measured with AppKit's system font: Top-rated 87, Very good 89, Excellent 80, Great 49, Good 47 — all fit; Outstanding 109 and Exceptional 102 would be set smaller (the page measures 87% and 93%). Hence Top-rated as the top word.
+**Actions**: `apps/web/public/demos/school-rating-words-v1/index.html` — a switch (auto every 2 s / letters / words; `?mode=auto|now|new`) over:
+1. five real feed cards at rest, iPhone 15 size, the top 330 pt (card-block-unity-v1's drawing; no Map since phase1083): White Columns A+, Horseshoe Bend A, Eagle Watch A−, Brookwood B+, Lawrenceville (city) B−, each with its band's count; covers are the films' Stream frames at 2 s; the figures are the pool's `glance.named` (still the range after phase1098, which changed `cells`);
+2. the More sheet scrolled to School area (`SearchSheet.tsx` / `BottomSheet.tsx` sizes; the twelve districts, most places first), A and Excellent chosen — the same floor; the footer cropped off so no count is drawn;
+3. one card's figures with the top step as A+ / Top-rated / Outstanding / Exceptional, fitted as `adjustsFontSizeToFit` does, each printing the scale it ended at;
+4. every other place a letter is printed, today and after: Explore's and the city page's Schools captions (White Columns' best school top 1%, Roswell's typical top 17% — read live), You's liked facts, Saved's line, the schools question card ("Put A-rated schools first"), agent Picks ("A− or better", "Schools A− or better"), the site's homepage line and agents-page mock.
+**Prior ruling named on the page**: 2026-11-27 「可不可以用学区评级抽象一点的」 → 「用字母」 (phase404.17).
+**Notes for the build**: the phone reads a place's grade from the printed value (`gradeIndexOf` in `recommend.ts`, `liked-facts.ts`'s `GRADES`), so the order is phone first (knows the words), OTA, then the server's words — phase1096's. Keep `SCHOOL_GRADES`' indexes: persisted Picks filters and finder queries carry them; "Good" stands for three of them.
+**Checks**: headless Chrome on the local file at 1820 and 500 wide, both states; `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his answer; on 「做」 build (shared, web, mobile), OTA, then the server's words.
+
 ## 2026-12-21 07:48 UTC — phase1098: a community card's price is its own median sale
 
 **Owner**: 「community卡 上写price range好呢还是median price好？」 → my answer (one figure, his 2026-11-26 rule 「卡片上三个数字不要区间」; the range already on Search/Saved tiles, the name block and the page; and the figure itself wrong for many) → 「改！」.

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>学校评级：字母换成词</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1840px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2{font-size:20px;margin:36px 0 4px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:780px;margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.note{font-size:14px;line-height:1.7;color:#444;max-width:780px;margin:2px 0 10px}
+.ctl{position:sticky;top:0;z-index:40;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:24px 26px;padding:8px 2px 4px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+.lbl{min-height:26px;font-size:17px;font-weight:700;margin:0 2px 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl small{font-size:13.5px;font-weight:600;color:#666}
+.cap{font-size:13.5px;color:#444;margin:6px 2px 0;line-height:1.6}
+
+/* which state the page shows: the letters of today, or the words */
+.pill{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;color:#fff;background:#8A8A86}
+[data-state=new] .pill{background:var(--green)}
+[data-state=now] .only-new,[data-state=new] .only-now{display:none}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.crop{position:relative;overflow:hidden;border-radius:calc(62px * var(--z)) calc(62px * var(--z)) 0 0}
+.crop::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(64px * var(--z));background:linear-gradient(rgba(237,237,234,0),var(--page));pointer-events:none;z-index:50}
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:30}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:29;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+
+/* ── the feed: the card in front, a 6 pt strip of each neighbour ─────── */
+.slot{position:absolute;top:0;width:368px}
+.card{position:absolute;left:0;width:368px;border-radius:28px;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film{position:relative;width:368px;height:537px;border-radius:28px;overflow:hidden;background:#2a2a2a center/cover no-repeat}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.pl{position:absolute;left:12px;top:12px;height:36px;max-width:212px;display:flex;align-items:center;z-index:2}
+.pl span{display:flex;align-items:center;gap:5px;max-width:100%;background:rgba(14,13,11,.5);border-radius:20px;padding:7px 10px;color:#fff;font-size:12px;font-weight:600;line-height:15px}
+.pl span em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl svg{flex:0 0 auto}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+
+/* ── the block: tag + name, the grey words at the right, three figures ── */
+.blk{position:absolute}
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:1;min-width:0;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.figs{height:54px;display:flex;align-items:center;border-top:.5px solid var(--border)}
+.figs>div{flex-basis:0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 4px}
+.figs>div+div{border-left:.5px solid var(--border)}
+/* a figure and its words each shrink alone to fit their column, as the app's do */
+.figs b{display:block;max-width:100%;overflow:hidden;font-size:19px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.figs em{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px;white-space:nowrap;text-align:center}
+
+/* ── Search: the More sheet over the dimmed page ───────────────────────── */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:27}
+.sheet{position:absolute;left:0;right:0;top:84px;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding-top:8px;z-index:28}
+.grab{height:36px;margin-bottom:4px;position:relative;display:flex;justify-content:center}
+.grab i{width:36px;height:5px;border-radius:3px;background:var(--ink3)}
+.grab b{position:absolute;top:2px;right:14px;width:30px;height:30px;border-radius:15px;background:#F2F2F2;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--ink2)}
+.shead{display:flex;align-items:center;justify-content:space-between;padding:0 20px 8px}
+.shead b{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.shead span{font-size:15px;font-weight:600;color:var(--green)}
+.sbody{padding:0 20px}
+.grp{font-size:19px;font-weight:700;letter-spacing:-.2px;padding:18px 0 2px}
+.q{padding:6px 0}
+.q>p{margin:0;padding-bottom:6px;font-size:14px;color:var(--ink2)}
+.bar{display:flex;height:42px;border-radius:10px;border:1px solid var(--border);overflow:hidden}
+.bar>div{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink);white-space:nowrap}
+.bar>div+div{border-left:1px solid var(--border)}
+.bar>div.on{background:var(--green);color:#fff;font-weight:600}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cellx{height:44px;border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:0 6px;min-width:0}
+.cellx span{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-size:15px;color:var(--ink)}
+
+/* ── the top word, one card's figures four ways ────────────────────────── */
+.strip{zoom:var(--z);width:390px;background:#fff;border-radius:22px;padding:8px 19px 6px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.strip .it{padding:10px 0 8px}
+.strip .it+.it{border-top:1px dashed #D9D9D5}
+.strip .k{font-size:13px;font-weight:700;color:#333;margin:0 0 6px}
+.strip .k small{font-weight:500;color:#777;margin-left:6px}
+
+/* ── the other places that print a letter ─────────────────────────────── */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;max-width:1200px;margin-top:8px}
+.li{background:#fff;border:1px solid #D6D6D2;border-radius:12px;padding:12px 14px}
+.li h3{font-size:14.5px;margin:0 0 6px}
+.li p{margin:3px 0;font-size:13.5px;line-height:1.55;color:#333}
+.li p span{display:inline-block;min-width:34px;font-weight:700;color:#8A8A86}
+.li p.n span{color:var(--green)}
+.li code{font-family:var(--ui);background:#F2F2F0;border-radius:4px;padding:0 4px}
+
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:780px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul{margin:4px 0;padding-left:20px}
+</style>
+</head>
+<body data-state="now">
+<div class="wrap">
+<h1>学校评级：字母换成词</h1>
+<div class="lead">
+<p style="margin:0">只改学校那一格的字，分界线不变：</p>
+<ul>
+<li><b>A+</b> → <b>Top-rated</b>（最好的学校在全州同级学校的前 5%）</li>
+<li><b>A</b> → <b>Excellent</b>（前 10%）</li>
+<li><b>A−</b> → <b>Great</b>（前 20%）</li>
+<li><b>B+ / B / B−</b> → <b>Good</b>（前 50%）</li>
+<li>后一半照旧不给词（还是 "Top 58%" 这种），不写 Average。</li>
+</ul>
+<p style="margin:0">下面的手机都是 iPhone 15 原大小，卡片、名字、价格、年份都是线上真的。用上面的按钮在「字母（现在）」和「词（改成）」之间切换，默认每 2 秒自动换一次。</p>
+</div>
+<div class="ctl">
+  <button data-mode="auto" class="on">自动切换</button>
+  <button data-mode="now">字母（现在）</button>
+  <button data-mode="new">词（改成）</button>
+</div>
+
+<h2>① Feed 卡片：名字下面三个数字的中间那格</h2>
+<p class="note">四档各一个小区，再加一个城市（城市卡里 B 档最多）。只有中间那格的字会变，别的都不动。</p>
+<div class="row" id="feed"></div>
+<p class="note">四个词都放得进那一格，字号和旁边两格一样大，不会被缩小。</p>
+
+<h2>② Search → More → School area</h2>
+<p class="note">「School rating, at least」那一行从四个字母变成三个词，图里选中的是同一档（前 10%）。Good 不单列：244 个小区里有 231 个够得上，选了等于没筛。</p>
+<div class="row" id="search"></div>
+
+<h2>③ 最高一档用哪个词</h2>
+<p class="note">同一张卡的三个数字，最高一档换四种写法。Outstanding 和 Exceptional 太长，放不进那一格，会被自动缩小，比旁边两格小一号，所以推荐 Top-rated。下面的百分比是这个页面实际量出来的。</p>
+<div class="row"><div class="strip" id="top"></div></div>
+
+<h2>④ 其他印字母的地方，一起换</h2>
+<div class="list" id="others"></div>
+
+<div class="ask">
+  <h2>回我一句就行</h2>
+  <ul>
+    <li><b>做</b>：就按这四个词改。手机现在是靠认字母来筛选和排序的，所以要先发一次 OTA 让手机认识新词，服务器再换字（和上次改 year built 一样的顺序）。</li>
+    <li><b>换词</b>：比如「顶档用 Outstanding」「Great 换成 Very good」，直接说。</li>
+  </ul>
+  <p style="color:#666;font-size:13.5px">旧决定提醒：11 月 27 日你说「可不可以用学区评级抽象一点的」，然后定了「用字母」。这次是把字母换成词，一样抽象，但不会再出现 B。</p>
+</div>
+</div>
+
+<script>
+const IMG = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=1100`;
+// The scale and its cut-offs are `@percho/shared/school-grade`'s; only the words are new.
+const WORD = {"A+": "Top-rated", "A": "Excellent", "A−": "Great", "B+": "Good", "B": "Good", "B−": "Good"};
+// The feed's real cards, from the live pool of 2026-12-21 (`glance.named` for a community, `glance.cells` for a city).
+const CARDS = [
+  {kind: "Community", name: "White Columns", where: "Milton, GA", cells: [["$1.2M–$2.4M", "home price range"], ["A+", "schools"], ["1999", "year built"]], place: "White Columns Entrance", uid: "a976813a113f0233156c57d503fbfe25",
+   count: "244 个已拍小区里 83 个是这一档。"},
+  {kind: "Community", name: "Horseshoe Bend", where: "Roswell, GA", cells: [["$635K–$1.2M", "home price range"], ["A", "schools"], ["1986", "year built"]], place: "Horseshoe Bend Entrance", uid: "7728fee6c3d27ffdbaeeffad4341a4e5",
+   count: "41 个小区是这一档。"},
+  {kind: "Community", name: "Eagle Watch", where: "Woodstock, GA", cells: [["$438K–$750K", "home price range"], ["A−", "schools"], ["1991", "year built"]], place: "Eagle Watch Entrance", uid: "2d452ab93e59cc666232ed59dfb73c7e",
+   count: "45 个小区是这一档。"},
+  {kind: "Community", name: "Brookwood", where: "Atlanta, GA", cells: [["$320K–$2.3M", "home price range"], ["B+", "schools"], ["2000", "year built"]], place: "Brookwood Pool", uid: "cc213ddcf22a0883f78b206c769285ba",
+   count: "B+ 41 个、B 16 个、B− 5 个，一共 62 个小区都变成 Good。"},
+  {kind: "City", name: "Lawrenceville", where: "Gwinnett County, GA", cells: [["$351K", "median home value"], ["B−", "schools"], ["66 min", "to downtown Atlanta"]], place: "Gwinnett Historic Courthouse", uid: "f3be18be6ff3dc36f64e0c3bf2e2644e",
+   count: "有片的 53 个城市里，B+ 7 个、B 6 个、B− 9 个，一共 22 个都变成 Good。"},
+];
+const STEP = 368 + 5;       // card + gap
+const GUTTER = 11;          // gap 5 + strip 6
+const WEIGHTS = [42, 29, 29];
+
+const svg = {
+  pin: `<svg width="11" height="13" viewBox="0 0 11 13"><path d="M5.5 12.6C2.4 9.3.8 6.9.8 5A4.7 4.7 0 0 1 10.2 5c0 1.9-1.6 4.3-4.7 7.6Z" fill="#fff"/><circle cx="5.5" cy="5" r="1.7" fill="rgba(14,13,11,.55)"/></svg>`,
+  sound: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+};
+
+const film = c => `
+  <div class="film" style="background-image:url('${IMG(c.uid)}')">
+    <div class="scrim"></div>
+    <div class="pl"><span>${svg.pin}<em>${c.place}</em></span></div>
+    <div class="discs"><i>${svg.sound}</i><i>${svg.share}</i><i>${svg.heart}</i></div>
+  </div>`;
+
+// A schools figure carries its letter; the page writes the letter or its word into it.
+const figs = (cells, top = 0) => `<div class="figs" style="margin-top:${top}px">${cells.map((f, i) =>
+  `<div style="flex-grow:${WEIGHTS[i]}"><b${f[1] === "schools" ? ` data-grade="${f[0]}"` : ""}>${f[0]}</b><em>${f[1]}</em></div>`).join("")}</div>`;
+
+const block = c => `
+  <div class="nl"><div class="tag"><b>${c.kind}</b><i></i></div><div class="nm" data-fit>${c.name}</div></div>
+  <div class="wh">${c.where}</div>
+  ${figs(c.cells, 5.5)}`;
+
+const status = `<div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r">
+    <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0zM1.1 4.5a9.8 9.8 0 0 1 13.8 0l-1.4 1.4a7.8 7.8 0 0 0-11 0z"/></svg>
+    <span class="bat"><i></i></span></span></div>`;
+
+// Only the top of a phone: the screen down to `upTo` pt.
+const phoneTop = (inner, upTo) => `<div class="crop" style="height:calc(${upTo + 12}px * var(--z))"><div class="phone"><div class="scr">${status}${inner}</div></div></div>`;
+const statePill = `<span class="pill"><span class="only-now">现在</span><span class="only-new">改成</span></span>`;
+
+// ① The feed at rest: the block at 60.5–177, the card from 191 (`theme/feed-page.ts`, as card-block-unity-v1 drew it).
+const feed = document.getElementById("feed");
+CARDS.forEach((c, i) => {
+  const prev = CARDS[(i + CARDS.length - 1) % CARDS.length];
+  const next = CARDS[(i + 1) % CARDS.length];
+  const slot = (card, x) => `<div class="slot" style="left:${x}px"><div class="card" style="top:191px">${film(card)}</div></div>`;
+  const inner = `<div class="blk" style="left:19px;width:352px;top:60.5px">${block(c)}</div>${slot(prev, GUTTER - STEP)}${slot(c, GUTTER)}${slot(next, GUTTER + STEP)}`;
+  const grade = c.cells[1][0];
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = `<div class="lbl">${statePill}<span>${grade} → ${WORD[grade]}</span><small>${c.name}${c.kind === "City" ? "（城市）" : ""}</small></div>${phoneTop(inner, 330)}<div class="cap">${c.count}</div>`;
+  feed.appendChild(col);
+});
+
+// ② The More sheet (`SearchSheet.tsx`), scrolled to School area. Districts as phase1096 lists them, most places first.
+const DISTRICTS = ["Fulton County Schools", "Gwinnett County Schools", "Forsyth County Schools", "Cherokee County Schools", "Atlanta Public Schools", "Cobb County Schools",
+  "DeKalb County Schools", "Paulding County Schools", "Hall County Schools", "Clayton County Schools", "Jackson County Schools", "Marietta City Schools"];
+const bar = (options, on) => `<div class="bar">${options.map(o => `<div${o === on ? ' class="on"' : ""}>${o}</div>`).join("")}</div>`;
+const sheet = `
+  <div class="dim"></div>
+  <div class="sheet">
+    <div class="grab"><i></i><b>✕</b></div>
+    <div class="shead"><b>More</b><span>Reset</span></div>
+    <div class="sbody">
+      <div class="q"><p>HOA fee a month, at most</p>${bar(["$100", "$200", "$300"], null)}</div>
+      <div class="grp">School area</div>
+      <div class="q"><p>School district</p><div class="cells">${DISTRICTS.map(d => `<div class="cellx"><span>${d}</span></div>`).join("")}</div></div>
+      <div class="q"><p>School rating, at least</p>
+        <div class="only-now">${bar(["B+", "A−", "A", "A+"], "A")}</div>
+        <div class="only-new">${bar(["Great", "Excellent", "Top-rated"], "Excellent")}</div>
+      </div>
+    </div>
+  </div>`;
+document.getElementById("search").innerHTML = `<div class="col"><div class="lbl">${statePill}<span>School rating, at least</span></div>${phoneTop(sheet, 740)}</div>`;
+
+// ③ One card's figures, the top step written four ways. The words do not follow the switch above.
+const TOP = [["A+", "现在"], ["Top-rated", "推荐"], ["Outstanding", ""], ["Exceptional", ""]];
+document.getElementById("top").innerHTML = TOP.map(([w, tag]) => `
+  <div class="it"><p class="k">${w}${tag ? `<small>${tag}</small>` : ""}<small data-scale></small></p>
+  <div class="figs"><div style="flex-grow:42"><b>$1.2M–$2.4M</b><em>home price range</em></div><div style="flex-grow:29"><b data-word>${w}</b><em>schools</em></div><div style="flex-grow:29"><b>1999</b><em>year built</em></div></div></div>`).join("");
+
+// ④ Every other place a letter is printed, as the code prints it today.
+const OTHERS = [
+  ["Explore 页 → Schools 最下面那句说明（White Columns）", "The best of them is in the top 1% — <b>A+</b>. Percho's letter for a standing among Georgia's schools: A+ is the top 5%, A the top 10%, A− the top 20%, B+ the top 30%.",
+   "The best of them is in the top 1% — <b>Top-rated</b>. Percho's rating for a standing among Georgia's schools: Top-rated is the top 5%, Excellent the top 10%, Great the top 20%, Good the top half."],
+  ["城市页 → Schools 那句说明（Roswell）", "The typical one is in the top 17% — <b>A−</b>. …", "The typical one is in the top 17% — <b>Great</b>. …（后面的说明同上）"],
+  ["You 页 → 你喜欢过的地方", "Schools &nbsp;<b>A to A+</b>", "Schools &nbsp;<b>Excellent to Top-rated</b>"],
+  ["Saved 里一个地方的那行字", "$1.2M · <b>A+ schools</b> · 1999 year built", "$1.2M · <b>Top-rated schools</b> · 1999 year built"],
+  ["Feed 里问学校的那张问题卡", "A top priority — <b>Put A-rated schools first</b>", "A top priority — <b>Put excellent schools first</b>"],
+  ["经纪人 Picks（发给客户的清单）", "School grade: <b>A− or better</b> / <b>B or better</b>；清单上写 <b>Schools A− or better</b>", "School rating: <b>Great or better</b> / <b>Good or better</b>；清单上写 <b>Great schools or better</b>"],
+  ["官网（percho.co 首页和 agents 页的示意卡）", "Search by price, <b>school grade</b>, …；示意卡 <b>A+ schools</b>", "Search by price, <b>school rating</b>, …；示意卡 <b>Top-rated schools</b>"],
+];
+document.getElementById("others").innerHTML = OTHERS.map(([h, a, b]) =>
+  `<div class="li"><h3>${h}</h3><p><span>现在</span>${a}</p><p class="n"><span>改成</span>${b}</p></div>`).join("");
+
+// A figure shrinks to its column down to 0.75 of 19 pt, its words to 0.8 of 12.5, a name to 0.55 of 26 (`PlaceBlock`);
+// a district cell to 0.85 of 15 (`SearchSheet`). Returns the scale it ended at.
+function fit(el, base, min) {
+  let s = base;
+  el.style.fontSize = s + "px";
+  while (el.scrollWidth > el.clientWidth + 0.5 && s > base * min) {
+    s = Math.max(base * min, s - 0.25);
+    el.style.fontSize = s + "px";
+  }
+  return s / base;
+}
+function fitAll() {
+  document.querySelectorAll(".figs b").forEach(el => fit(el, 19, 0.75));
+  document.querySelectorAll(".figs em").forEach(el => fit(el, 12.5, 0.8));
+  document.querySelectorAll("[data-fit]").forEach(el => fit(el, 26, 0.55));
+  document.querySelectorAll(".cellx span").forEach(el => fit(el, 15, 0.85));
+  document.querySelectorAll("#top .it").forEach(it => {
+    const k = fit(it.querySelector("[data-word]"), 19, 0.75);
+    it.querySelector("[data-scale]").textContent = k > 0.999 ? "放得下，原字号" : `放不下，字缩到 ${Math.round(k * 100)}%`;
+  });
+}
+
+function show(state) {
+  document.body.dataset.state = state;
+  document.querySelectorAll("[data-grade]").forEach(el => {
+    el.textContent = state === "new" ? WORD[el.dataset.grade] : el.dataset.grade;
+    fit(el, 19, 0.75);
+  });
+}
+
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+setZoom();
+window.addEventListener("resize", () => { setZoom(); fitAll(); });
+
+const asked = new URLSearchParams(location.search).get("mode");
+let mode = ["auto", "now", "new"].includes(asked) ? asked : "auto";
+let state = mode === "new" ? "new" : "now";
+show(state);
+fitAll();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitAll(); show(state); });
+
+const buttons = document.querySelectorAll(".ctl button");
+const mark = () => buttons.forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+mark();
+setInterval(() => {
+  if (mode !== "auto") return;
+  state = state === "now" ? "new" : "now";
+  show(state);
+}, 2000);
+buttons.forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  if (mode !== "auto") { state = mode; show(state); }
+  mark();
+}));
+</script>
+</body>
+</html>
