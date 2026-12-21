@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 08:46 UTC — phase1101.2: data written; OTA — the pages print the cards' median home price; narrow, 36 + 34 + 33
+
+**Data** (reference worktree, main `b28eab363`): `echo | pnpm db:push` — "Applying migration 20261221090000_city_home_facts.sql"; `community:facts --apply --profiles` — 111 of 121 cities with five sales or more, written; 8,726 community rows; 7 filmed profiles rewritten (their `cityPrice`). Live pool read back: community cards — 235 "median home price", 7 "city median home price" (Old Town Suwanee, Paddocks → Suwanee $620K; Westbrook Village, Creekside Landing → Sugar Hill $440K; Nottingham Gate, Hawthorn → Alpharetta $725K; The View at Shiloh Ridge → Kennesaw $414K), 2 "median asking price" from their estimates (Fripp Island, SC — no FMLS; Millwater Crossing, Mulberry — a city since 2024 that FMLS addresses do not name); `named` equals `cells` on all 244. City cards: 53 of 53 "median home price" (Atlanta $435K, Alpharetta $725K, Cumming $600K, Smyrna $488K, Suwanee $620K). `/api/mobile/city/suwanee-ga`: `price` {mid 619,750, sales 1,828}, the census row "Median home value (Census)". Site `/c/old-town-suwanee`: "$620K city median home price".
+**Owner**: 「ota」. **OTA**: one patch `git diff --binary 3b4ef9d93^ 3b4ef9d93 -- apps/mobile packages/shared` (36's tag `ota/c3e1f219` — the other session's phase1100 — equalled main for the app's paths but this commit). In ws6; seen applied (`communityPrice` in explore.ts, "Median home price" in city/page.ts, `PRICE_LABEL`, `CityDetailDTO.price`), fingerprints matched, tsc clean, vitest green, `update:list` before and after (nothing foreign), tagged:
+- 36 → `cb0c377c-efef-4263-a122-97827014a313` on `ota/c3e1f219`, 1427/1427 — equals main for the app's paths
+- 34 → `082df671-12d6-4773-af71-5c8c763ad668` on `ota/8b24feef`, 1427/1427 — `app.json` apart
+- 33 → `aacf4e33-0f7a-4d2b-ab35-0b1fc052770c` on `ota/4c76f680`, 1422/1422 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/cb0c377c-efef-4263-a122-97827014a313`, 34 `ota/082df671-12d6-4773-af71-5c8c763ad668`, 33 `ota/aacf4e33-0f7a-4d2b-ab35-0b1fc052770c`.** Unseen on a device.
+
 ## 2026-12-21 08:31 UTC — phase1102: demo — the HOA fee as a community card's fourth figure
 
 **Owner**: 「社区卡上方 加一个hoa fee 一共四个数据 可行吗」 → my answer (feasible; data on 227 of 244; two ways to lay four out) → 「a」 (a drawn page first: real cards at 375 and 390, 19 pt against 17 pt).

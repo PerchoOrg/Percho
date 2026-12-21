@@ -22,7 +22,7 @@ a row, or large, one to a row, with a button in the search box.
 ### 2026-12-21
 - App, everywhere: school ratings are words instead of letters — Top-rated (Georgia's top 5%), Excellent (top 10%), Great (top 20%), Good (top half) — on feed cards, Search's "School rating, at least", the Schools page and agents' Picks; a "B−" used to read like a poor mark for a school in the state's top half
 - App, feed cards: every price now means the same thing and says it the same way — "median home price", the middle of what homes there actually sold for. A neighborhood with too few sales of its own shows its city's ("city median home price"); a city card shows the city's own instead of an older census estimate. Before, cards mixed appraisal estimates, the whole city's value and census figures under different names
-- App, neighborhood and city pages (with the next app update): the price on the page is the same median home price as on the card; the census figure in a city's comparison with Georgia is labelled as the census's
+- App, neighborhood and city pages: the price on the page is the same median home price as on the card; the census figure in a city's comparison with Georgia is labelled as the census's
 - App, feed cards: a neighborhood's third figure is the year its homes were built ("1996 · year built") instead of the minutes to the highway
 - App, Search: More's three groups read Home properties, Community features and School area; School area now finds neighborhoods by school district (Forsyth County Schools, Atlanta Public Schools…) as well as by rating
 - App, Saved: a saved home is the same photo card as everything else, with its FMLS number on the photo
