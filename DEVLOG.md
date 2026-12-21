@@ -29,6 +29,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 10:00 UTC — phase1104: the city card's drive says "to Atlanta"
+
+**Owner**, told the city card's "to downtown Atlanta" is cut in its column (found in phase1102): 「to Atlanta就好了」.
+**Changed**: `apps/web/lib/feed/glance.ts` `driveCell` — "to downtown Atlanta" → "to Atlanta" (58 pt at 12.5 in a ~94 pt column; it was 120, past the 0.8 shrink). Still names Atlanta, his 2026-12-14 point (「不清楚是哪个dt」). Server-built, live at deploy, no OTA: nothing on the phone reads the label's words (`cityItem` drops the road; `liked-facts` reads the minutes). The city page's own "to downtown Atlanta" line and the city films' callouts are unchanged. Atlanta's own card keeps "drive to the airport".
+**Checks**: web `lib/feed` 266/266, tsc clean, biome clean.
+
 ## 2026-12-21 09:50 UTC — phase1103.4: data written, read back — the HOA fee on 235 cards
 
 **Data** (reference worktree, pulled to main `06a7b5aca`): `community:profile boulevard-heights indian-hills garden-hills northcrest reynoldstown chastain-park --apply` — the six whose fee is on fewer than half the sales; "wrote 6 profiles", no page losing anything. The reference worktree's own uncommitted files untouched.
