@@ -60,7 +60,7 @@ const SCHOOLS_GROUP = 'Schools';
  * ruled out on 2026-11-27 (「应该写的是这个小区的price」) when no sold prices
  * could be read. 72 of 230 were more than a quarter off the community's own
  * sales. The range stays where there is room for it: Search's and Saved's
- * tiles, the block that opens on the name (`priceRangeCell`), the page.
+ * tiles, and the page.
  *
  * No sales and nothing for sale: the estimate, then the city's or ZIP's
  * value named as that ("$747K" over "Suwanee homes") — 「先给一个估值 不要空着」.
@@ -118,23 +118,6 @@ function schoolsCell(ranks: CommunityProfile['ranks'] | undefined): GlanceCell |
 }
 
 /**
- * The price as a range, for the block that opens on the community's name
- * (phase795; owner, 2026-12-08: the block must not read as one home's
- * figures): the span `profile.priceRange` holds — the 10th to the 90th sale,
- * or of today's list prices where too few sold — over words that say it is
- * the place's. Null without one; the caller falls back to the single figure.
- */
-function priceRangeCell(range: CommunityProfile['priceRange'] | undefined): GlanceCell | null {
-  if (!range) return null;
-  const [lo, hi] = [usdShort(range.lo), usdShort(range.hi)];
-  return {
-    value: lo === hi ? lo : `${lo}–${hi}`,
-    label: 'home price range',
-    topic: 'potential',
-  };
-}
-
-/**
  * A place's own figure in the schools slot — "3 mi" over "of beach" on Fripp
  * Island, where the owner did not want a school grade (2026-12-01). Text, not
  * a way in: no Explore tile is about it.
@@ -186,8 +169,13 @@ export function communityGlance(
       featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
       builtCell(c.profile?.homeFacts),
     ]),
+    // The block that opens on the community's name (phase795) printed the
+    // price as its range until phase1098.2 — what the feed card shows, so the
+    // owner still saw a range after phase1098 changed `cells` alone. One
+    // figure there too; the presence of `named` is what tells the phone the
+    // block names the card, so it is still sent.
     named: present([
-      priceRangeCell(c.profile?.priceRange) ?? homesCell(c.profile),
+      homesCell(c.profile),
       featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
       builtCell(c.profile?.homeFacts),
     ]),

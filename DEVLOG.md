@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:58 UTC — phase1098.2: the feed card's price is one figure too — phase1098 had changed the other set
+
+**Owner**, after phase1098: 「还是看到一个price range」.
+**Cause — mine**: a community's glance carries two sets of figures. `cells` is the older line; `named` is what the block that opens on the community's NAME draws (phase795) — i.e. the feed card itself (`place-block.ts`: a community with `glance.named` is drawn from it). Its first figure was `priceRangeCell`, the range. phase1098 changed `cells` only, and I checked `cells` on the live pool and reported it done. The website's community page reads `named` too.
+**Fix** (`apps/web/lib/feed/glance.ts`): `named` takes `homesCell` like `cells` — the median sale, else median asking, else the estimate, else the city's value. `named` is still sent: its presence is what tells the phone the block names the card. `priceRangeCell` deleted. The range remains on Search's and Saved's tiles and on the pages (the site's "Sold for $lo–$hi, typically $mid").
+**Learning**: verify a card change on what the card DRAWS — read `place-block.ts` for which field — not on the field I changed.
+**Checks**: web typecheck clean, 2522/2522.
+
 ## 2026-12-21 07:52 UTC — phase1099: demo — the school letters as words
 
 **Owner**: 「学区用abcd感觉不好 有没有替代方案？ 比如 great excellent等等」; on my answer in chat (four words, same cut-offs): 「给我demo看看效果」.

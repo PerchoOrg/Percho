@@ -327,10 +327,10 @@ describe('communityGlance — the figures for a block that opens on the name', (
     });
   });
 
-  it('prints the price as the range homes there sell in, and says it is the place’s', () => {
+  it('prints the same one price in the block that opens on the name — the feed card (phase1098.2)', () => {
     expect(named(withHigh('Alpharetta HS'))?.[0]).toEqual({
-      value: '$690K–$1.9M',
-      label: 'home price range',
+      value: '$900K',
+      label: 'median sale',
       topic: 'potential',
     });
     // No range held: the single figure, as the other block prints it.
