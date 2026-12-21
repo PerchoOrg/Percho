@@ -426,6 +426,46 @@ describe('buildProfile', () => {
     expect(next?.highway?.display).toBe('1 min');
   });
 
+  it('states the drive to each place of work, in whole minutes, rush no quicker than off-peak', () => {
+    expect(profile?.commute).toBeUndefined();
+    const measured = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        commutes: new Map([
+          [
+            'windward',
+            {
+              asOf: '2026-12-21',
+              to: {
+                downtown: { offPeak: 47.6, rush: 69.2 },
+                perimeter: { offPeak: 28, rush: 27.4 },
+                airport: { offPeak: 0, rush: 0 },
+              },
+            },
+          ],
+        ]),
+      }),
+    );
+    expect(measured?.commute).toEqual({
+      asOf: '2026-12-21',
+      to: { downtown: { offPeak: 48, rush: 69 }, perimeter: { offPeak: 28, rush: 28 } },
+    });
+    expect(measured?.sources.map((s) => s.name)).toContain(
+      'Google Maps traffic, measured for nearby cities',
+    );
+    expect(communityProfileSchema.safeParse(measured).success).toBe(true);
+    // Nothing that is a drive, no block.
+    const none = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        commutes: new Map([['windward', { asOf: '2026-12-21', to: {} }]]),
+      }),
+    );
+    expect(none?.commute).toBeUndefined();
+  });
+
   it('says what the homes sold there are, where the sales were counted', () => {
     expect(profile?.homeFacts).toBeUndefined();
     const counted = buildProfile(
