@@ -573,7 +573,8 @@ async function runBoardCommand(
     return;
   }
   if (cmd.target === 'render') {
-    const cut = await newestOffAirCut(db, board.kind, placeId);
+    // This board's run's cut and no other (phase1069.17).
+    const cut = await newestOffAirCut(db, board.kind, placeId, board.run_id);
     if (!cut) {
       await stopped('the render finished but no off-air cut is ready');
       return;
@@ -595,7 +596,7 @@ async function runBoardCommand(
       })
       .eq('id', board.id);
     say(`board live for ${slug} (board ${board.id})`);
-    const notShown = failure(live, 45);
+    const notShown = failure([...live, '--assembly', cut.id], 45);
     if (notShown) {
       await stopped(notShown);
       return;
