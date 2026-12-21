@@ -28,6 +28,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 04:25 UTC — phase1089: demo — Search's filters and result tiles, Saved's two buttons
+
+**Owner** (via a cloud session): 「Search页面 / where 就是city？ / price不能用拖拽的bar吗更flexible / home 类型是最常见的吗 和其它more里的比 / more里有点乱 能再设计下分类 以及每个选项吗 / 搜索展示页面能不能更沉浸一点 文字占的有点多 或者说文字能放到卡片里吗 / 给我demo看看 / saved页面 compare和filter能放在一排一致吗」.
+**Objective**: a page he can try, one section per question, each with today's screen beside the proposal. Nothing built in the app.
+**Actions**: `apps/web/public/demos/search-saved-v1/` — `index.html` and `data.js` (the 244 filmed communities as `/api/mobile/feed?stage=4&videosOnly=1&listings=0` answered: name, city, county, cover path, price range, grade, highway minutes, home facts). Every phone is the same small finder in plain JS — the app's rules (`packages/shared/src/finder.ts`) re-written for the page — so the sheets open, options grey when they would leave nothing, and the button counts what is left. Covers through `/api/photo/cover/…`.
+**What it proposes**
+- **Where**: today 33 cities in one two-column list (a screen and a half). Proposed: seven rows — the six counties with films and "Farther out" — each opening to its cities, with "All of … County" first. A city is listed under every county it has communities in (Suwanee under Gwinnett and Forsyth), and its cell there means that side only.
+- **Price**: one line with two handles and the range in words above; $25K steps to $1M, $50K to $2M, $250K to $3M, the right end no top. No chart. **Takes back part of his 2026-12-07 word** (「price进去直接给区间就好 不用图」, which removed chart and slider together) — said on the page.
+- **Home type**: my advice is to keep it in the first row and call it "Home type". Grounds on the page: what the portals' first rows hold, the feed's own third question, and how cleanly it splits (184 houses / 51 townhomes / 10 condos of 244). The page carries a table of how many places each option leaves.
+- **More**: three headed groups (Schools and commute / The community / The homes), one bar per question with the chosen part filled green, amenities four across. Options re-cut from the data: grade B+ / A− / A / A+ (today's "B or better" leaves 226 of 244), highway 5 / 10 / 15 min (today's "15 min or less" leaves 223), lot 1/4, 1/3, 1/2, 1 acre (today one option). About a fifth shorter than today's seven sections.
+- **Results**: A — two across, a 3:4 cover with name and "price · city" on its foot (130 pt → 232 pt of photograph, still two and a half rows a screen); B — one across, 16:10. Both drop the count line; Clear moves to the end of the slots row. The "Community" tag stays (phase774).
+- **Saved**: A — Filter and Compare both beside the title, same 34 pt button, the row under the title gone (52 pt); B — both on the row under the title. **A takes back phase927** (2026-12-11: 「右上角只留一个compare 另外一个filtering感觉可以移到下面」) — said on the page.
+**Issues**: his third question is really "which filter do buyers use most". `mobile_events` holds it (`finder_open` carries the groups that were set), but the read needs the service role and the auto-mode classifier refused it from this session. The page says so and offers 「查记录」.
+**Decisions**: recommendations on the page — Where by county, the slider, Home type kept, the new More, results A, Saved A. If results A or B is taken, Saved's grid changes with it (one `PlaceTile`, his 2026-12-11 word that the two tabs write a place the same way).
+**Notes for the build**: a Where condition becomes city-in-county plus whole counties — `FinderFilters.where`, `/api/mobile/finder` and `lib/zod/finder.ts` change together, and older bundles keep sending bare cities. A free price range replaces `PriceBand[]` the same way. The new grade / minutes / lot steps are new values of fields the server already takes (lot is the `lots` kind today — it would become a number). B needs a wide cover size in `lib/photos/sizes.ts`; `cover` is 420×560.
+**Checks**: driven in headless Chrome over CDP on the local file — taps on county rows, cells, bars, Reset, Clear; both handles dragged (range, "and up", "All prices"); counts agree (Suwanee in Gwinnett 14 + all Forsyth 44 = 58; Townhomes 51). No exceptions. `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his answers by section, then build in one phase and OTA on his word.
+
 ## 2026-12-21 04:01 UTC — phase1088: the Mac mini shows CPU %, not load
 
 **Owner** (via a cloud session): 「admin mac 看不懂load 你用cpu百分比行不」.
