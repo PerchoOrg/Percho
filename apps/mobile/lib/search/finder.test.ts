@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
 	countOfKind,
@@ -230,5 +231,34 @@ describe("price ranges (phase776)", () => {
 		expect(rangeWords({ lo: 452_000, hi: 898_000 })).toBe("$452K – $898K");
 		expect(rangeWords({ lo: 950_000, hi: 1_240_000 })).toBe("$950K – $1.24M");
 		expect(rangeWords({ lo: 600_000, hi: 600_400 })).toBe("$600K");
+	});
+});
+
+describe("conditions kept by an older build (phase1095)", () => {
+	it("are read without the groups added since, as none", () => {
+		// The agent's Picks draft, kept on the phone before phase1095.
+		const old = {
+			where: ["Cumming"],
+			price: [],
+			kinds: [],
+			grade: null,
+			minutes: null,
+			amenities: [],
+			built: [],
+			size: [],
+			dues: [],
+		} as unknown as FinderFilters;
+		expect(() => findPlaces(PLACES, old)).not.toThrow();
+		expect(findPlaces(PLACES, old)).toHaveLength(10);
+		expect(groupsOn(old)).toEqual(["where"]);
+	});
+
+	it("count a place of work with no most as nothing chosen", () => {
+		expect(
+			groupsOn({ ...NO_FILTERS, commute: { to: "perimeter", max: null } }),
+		).toEqual([]);
+		expect(
+			groupsOn({ ...NO_FILTERS, commute: { to: "perimeter", max: 45 } }),
+		).toEqual(["commute"]);
 	});
 });

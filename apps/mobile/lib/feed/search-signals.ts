@@ -28,10 +28,11 @@ import {
 	groupsOn,
 	misses,
 } from "@percho/shared/finder";
+import { regionOf } from "@percho/shared/regions";
 import { fold } from "../search/typed";
 import type { CommunityCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
-import { communityFeatures } from "./place-score";
+import { areaFeatures, communityFeatures } from "./place-score";
 
 export interface SearchSignals {
 	/** The finder's conditions (`state/finder.ts`). */
@@ -81,14 +82,24 @@ export function searchMisses(
 
 /**
  * A city's film against the finder: only Where is about a city — its prices,
- * homes and dues are not any one community's.
+ * homes and dues are not any one community's. A city is in Where when it is
+ * named there, alone or on a side of town (phase1095), or its part of the
+ * metro is.
  */
 export function citySearchMisses(
 	unit: GeoUnit,
 	search: SearchSignals | undefined,
 ): number {
 	const where = search?.filters.where ?? [];
-	return where.length > 0 && !where.includes(unit.name) ? 1 : 0;
+	if (where.length === 0) return 0;
+	const part = regionOf(areaFeatures(unit));
+	const named = where.some((key) => {
+		const bar = key.indexOf("|");
+		if (bar === -1) return key === unit.name;
+		if (bar > 0) return key.slice(0, bar) === unit.name;
+		return part !== undefined && key.slice(1) === part;
+	});
+	return named ? 0 : 1;
 }
 
 /** Shorter than this, a search names too much to say anything. */
@@ -155,6 +166,12 @@ const SETTLES: Partial<Record<FilterGroup, readonly string[]>> = {
 	minutes: ["to-highway", "to-drive"],
 	built: ["to-trees-vs-new-streets"],
 	dues: ["to-gate", "to-hoa"],
+	// Search's own (phase1095): the same questions, asked its way.
+	budget: ["q-budget"],
+	commute: ["to-highway", "to-drive"],
+	builtSince: ["to-trees-vs-new-streets"],
+	newHomes: ["to-trees-vs-new-streets"],
+	duesMax: ["to-gate", "to-hoa"],
 };
 
 /** The kinds in the finder's row that answer a question. */

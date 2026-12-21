@@ -65,8 +65,26 @@ export const HOME_AMENITIES = [
   'gated',
   'golf',
   'lake',
+  // Since phase1093. A build from before it leaves a word it does not know out.
+  'fitness',
+  'trails',
+  'dogpark',
 ] as const;
 export type HomeAmenity = (typeof HOME_AMENITIES)[number];
+/**
+ * What most homes in a community have (phase1093): a bedroom on the main
+ * level, a basement, a garage for three cars.
+ */
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
+export type HomeFeature = (typeof HOME_FEATURES)[number];
+/**
+ * The places of work Search's "Close to work" offers (phase1095) — the four
+ * every city's page is measured to (`ANCHORS` in the web app's
+ * `tour-steps/city-profile.ts`). Owner, 2026-12-21, on the drive to a
+ * highway: 「我在意的是堵不堵车 上班时长」.
+ */
+export const WORK_PLACES = ['downtown', 'buckhead', 'perimeter', 'airport'] as const;
+export type WorkPlace = (typeof WORK_PLACES)[number];
 /** The tenth, middle and ninetieth of something: what most homes are, not all. */
 export interface HomeSpan {
   lo: number;
@@ -76,6 +94,8 @@ export interface HomeSpan {
 
 /** `CommunityProfile.homeFacts`, for the cards and lists that carry it alone. */
 export type CommunityHomeFacts = NonNullable<CommunityProfile['homeFacts']>;
+/** `CommunityProfile.commute`, for the cards and rows that carry it alone. */
+export type CommunityCommute = NonNullable<CommunityProfile['commute']>;
 
 export interface CommunityProfile {
   /** The day the figures were gathered, YYYY-MM-DD. */
@@ -130,6 +150,16 @@ export interface CommunityProfile {
    * over the community's feed card, where the straight-line distance to
    * Atlanta used to be: that was the same on every community of a city.
    */
+  /**
+   * The drive from the community to each place of work (phase1095), in
+   * whole minutes, leaving a Tuesday at 10:00 and at 08:00 —
+   * `scripts/admin/import-community-commute.ts` says how they are worked out.
+   */
+  commute?: {
+    /** The day they were worked out, YYYY-MM-DD. */
+    asOf: string;
+    to: Partial<Record<WorkPlace, { offPeak: number; rush: number }>>;
+  };
   highway?: {
     /** "6 min" */
     display: string;
@@ -218,6 +248,10 @@ export interface CommunityProfile {
     duesMonthly?: number;
     /** What the association shares, named on half or more of the listings. */
     amenities: HomeAmenity[];
+    /** Bedrooms — the 10th, middle and 90th sale (phase1093). */
+    beds?: HomeSpan;
+    /** What half or more of the homes sold have (phase1093); absent on a profile stored before it. */
+    features?: HomeFeature[];
   };
   safety?: {
     rows: Array<{
