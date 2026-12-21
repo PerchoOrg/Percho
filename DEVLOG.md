@@ -29,7 +29,7 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-21 11:00 UTC — phase1105: 1.2.1 — main plus the keychain device id; store build 37, dev client 38
+## 2026-12-21 09:10 UTC — phase1105: 1.2.1 — main plus the keychain device id; store build 37, dev client 38
 
 **Owner**: 「准备打包发布新的ios版本 捋一捋先」, then, to the rundown, 「按照推荐 本地所有的改动」.
 **What is in it**: main as of `47e4490c3` (everything since 1.2.0 (36); the store app already has all of it by OTA — 36's last tree differed from main by one `packages/shared/src/glance.ts` hunk) plus `phase1079/device-id-app` (`75bd1ea59`, `expo-secure-store ~57.0.4`, the keychain id, merged clean as `777ae5f02`). "Local changes" checked: the reference worktree holds data files only (`scripts/admin/data/*.json`, bgm manifest) and ws1–8 hold no unmerged app work. Left out: `origin/phase999/saved-covers-small` (2026-12-12, the empty Saved heart; never merged or logged on main, conflicts in `lib/api/base.ts` and `lib/photos/sizes.ts`).
