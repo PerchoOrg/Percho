@@ -24,6 +24,10 @@
  * beds, baths and square feet are the three figures under that title, as
  * every card has three (phase551) — the card is the size every card is.
  *
+ * The foot said "In <community>" under the address until phase1107: on a
+ * community's own deck its name is the deck's title (owner, 2026-12-21:
+ * 「去掉那个in waterside 重复信息」).
+ *
  * The foot carried two more lines until phase549: up to three highlights and
  * "Listed by <brokerage> · FMLS #". Owner on `/demos/home-design-v6`:
  * 「primary on main那一行移到详情 listed by 那块一定要有吗？」 — the highlights
@@ -62,6 +66,7 @@ import {
 	type GestureType,
 } from "react-native-gesture-handler";
 import Animated, {
+	FadeOut,
 	cancelAnimation,
 	runOnJS,
 	type SharedValue,
@@ -163,6 +168,18 @@ export function HomePhotoFace({
 	/** The offset the drawn window was last placed at (JS side). */
 	const [at, setAt] = useState(0);
 	const [manual, setManual] = useState(false);
+	/**
+	 * The hint says its piece and goes (owner, 2026-12-21: 「touch to browse
+	 * 几秒后应该消失」) — each time a card comes on top, until a strip has once
+	 * been dragged (`learnt`).
+	 */
+	const [hintUp, setHintUp] = useState(false);
+	useEffect(() => {
+		if (!isTop) return;
+		setHintUp(true);
+		const t = setTimeout(() => setHintUp(false), HINT_MS);
+		return () => clearTimeout(t);
+	}, [isTop]);
 
 	// A card arriving on top starts from its first photo, drifting.
 	useEffect(() => {
@@ -315,15 +332,16 @@ export function HomePhotoFace({
 							{`${current + 1} / ${photos.length}`}
 						</Text>
 					</View>
-					{!learnt && !manual && (
-						<View
+					{!learnt && !manual && hintUp && (
+						<Animated.View
 							style={[styles.hint, overlay && { bottom: under + 16 }]}
 							pointerEvents="none"
+							exiting={FadeOut.duration(400)}
 						>
 							<Text style={styles.hintText}>
 								Touch to browse at your own pace
 							</Text>
-						</View>
+						</Animated.View>
 					)}
 					{/* With the listing, on its photo: FMLS's logo (VOW 12.3(i)) and
 					    its number (IDX 13.7.b). */}
@@ -395,11 +413,6 @@ export function HomePhotoFace({
 					<Text style={[styles.address, styles.shade]}>
 						{homeAddressLine(card)}
 					</Text>
-					{!!card.communityName && (
-						<Text style={[styles.address, styles.shade]}>
-							In {card.communityName}
-						</Text>
-					)}
 					<View
 						style={styles.sheetExplore}
 						accessibilityRole="button"
@@ -459,6 +472,9 @@ const SHEET_STOPS = [0, 0.22, 1] as const;
 /** Type on the green foot: the price, then the address. */
 const ON_GREEN = "#FFFFFF";
 const ON_GREEN_2 = "rgba(255,255,255,0.84)";
+
+/** How long the browse hint stays on a card come on top. */
+const HINT_MS = 3500;
 
 const styles = StyleSheet.create({
 	face: {
