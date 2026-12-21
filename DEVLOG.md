@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 16:33 UTC — phase1111.2: OTA — the name band and the home card; 36 + 34 + 33 + 37, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary be41208c4 origin/main -- apps/mobile packages/shared` (only phase1107.1 `811da5627` and phase1111.1 `b92e2b120` touched the app since phase1106.3), applied on each runtime's last tag in ws5, script `/tmp/percho-scratch/ota1111/run.sh <tag> <fp-prefix> <label>`; seen applied (`NameBand`, `placeBandLabel`, TourHero's `map`, `HINT_MS`, no "In {card.communityName}", both pages on `<NameBand`), fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing.
+- 36 → `0c17b1ed-d642-4d0c-9ea6-64fee7abb825` on `ota/83c70bf6`, 1434/1434 — main apart from phase1105's device id, as before
+- 34 → `e206924f-594d-466a-a85f-212a7c2f20fa` on `ota/bfe894fc`, 1434/1434
+- 33 → `a46e2b05-25f3-4ccd-9d56-c47354e850d9` on `ota/cc6b4722`, 1429/1429 — main apart from push and the device id, as before
+- 37 → `031a0f3a-a36c-454b-8955-c1ad37e0acdb` on `ota/13e68975`, 1437/1437 — main but `buildNumber` 37
+**Next bases: 36 `ota/0c17b1ed-d642-4d0c-9ea6-64fee7abb825`, 34 `ota/e206924f-594d-466a-a85f-212a7c2f20fa`, 33 `ota/a46e2b05-25f3-4ccd-9d56-c47354e850d9`, 37 `ota/031a0f3a-a36c-454b-8955-c1ad37e0acdb`.**
+**Not yet seen**: the band on a device — no simulator here; his phone after a cold start is the first look.
+
 ## 2026-12-21 16:28 UTC — phase1110.2: demo v2 — word 1 and C, the whole screen
 
 **Owner**, off `/demos/card-figures-even-v1`: 「词1 c 给我一页完整的demo看看」.
