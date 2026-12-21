@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, a neighborhood's and a city's page: the name has a line of its own and is never cut in the middle of a word — a long one is set a little smaller, and only the longest go to two lines. Under it, beside the city, a white button says how many homes are for sale there ("7 homes for sale"); on a city's page it says "Browse communities". It replaces the green button further down. Map moved onto the photos, beside the heart and share
 - App, a home in a neighborhood's list: no "In <neighborhood>" line under the address (the list's title already says it), and "Touch to browse at your own pace" fades after a few seconds
 - App, feed cards: a neighborhood's schools rating is its last figure — price, year built, HOA fee, schools
 - App: version 1.2.1 is built and on TestFlight for a look before it goes to App Review. It carries everything already sent to phones since 1.2.0, and one new thing: a phone that deletes and reinstalls the app is recognised as the same phone, so the Dashboard no longer counts one tester as several people
