@@ -64,10 +64,13 @@ const SCHOOLS_GROUP = 'Schools';
  * on Search's and Saved's tiles and on the page.
  *
  * A community with too few sales of its own — nine of the 244 filmed: none,
- * or only homes for sale — prints its city's, "city median price"
- * (「那9个如果没有就用城市的median home price」). Only where FMLS has no city
- * either (Fripp Island, another state) the community's estimate stands,
- * then the city's or ZIP's census value named as that — 「先给一个估值 不要空着」.
+ * or only homes for sale — prints its city's (「那9个如果没有就用城市的median
+ * home price」). Only where FMLS has no city either (Fripp Island, another
+ * state) the community's estimate stands, then the city's or ZIP's census
+ * value — 「先给一个估值 不要空着」. Every one of them is "median price" on the
+ * card since phase1110.5 (「全部都用median price」); they had been "city
+ * median price", the estimate's own words ("median asking price") and
+ * "<ZIP> homes". Where a figure comes from is on the page it opens.
  *
  * Until phase1098 the card printed estimates — a county appraisal, a
  * builder's start, an asking median looked up by hand on 2026-12-01 — and,
@@ -78,11 +81,11 @@ function homesCell(profile: CommunityProfile | null): GlanceCell | null {
   const price = profile ? communityPrice(profile) : null;
   if (price) return { value: usdShort(price.mid), label: price.label, topic: 'potential' };
   if (profile?.estimate) {
-    return { value: profile.estimate.display, label: profile.estimate.label, topic: 'potential' };
+    return { value: profile.estimate.display, label: PRICE_LABEL, topic: 'potential' };
   }
   const homeValue = profile?.homeValue;
   if (!homeValue) return null;
-  return { value: homeValue.display, label: `${homeValue.area} homes`, topic: 'potential' };
+  return { value: homeValue.display, label: PRICE_LABEL, topic: 'potential' };
 }
 
 /** A city's own middle sale (phase1101); absent, the census figure below. */
@@ -213,8 +216,9 @@ export function communityGlance(
 /**
  * What a home is worth in the city, as the city's own page prints it under
  * Cost: the first "Median home value" row of its comparison with the state,
- * "$649,000" shortened to the figure's width. A row for a wider area keeps
- * its qualifier ("· county").
+ * "$649,000" shortened to the figure's width, under "median price" like
+ * every card's price (phase1110.5); it kept the row's words ("median home
+ * value", "median home · county") before.
  *
  * Not the typical value its communities' cards carry: that is Zillow's and
  * this is the Census Bureau's, and a card's figure has to be the one its own
@@ -223,12 +227,7 @@ export function communityGlance(
 function medianHomeCell(compare: CityFundamentals['compare']): GlanceCell | null {
   const row = compare.rows.find((r) => /median home value/i.test(r.label));
   if (!row) return null;
-  const scope = row.label.split('·')[1]?.trim();
-  return {
-    value: usdShort(row.city.value),
-    label: scope ? `median home · ${scope}` : 'median home value',
-    topic: 'cost',
-  };
+  return { value: usdShort(row.city.value), label: PRICE_LABEL, topic: 'cost' };
 }
 
 /** "Graduate in 4 years · class of 2025" → "graduate in 4 years". */
