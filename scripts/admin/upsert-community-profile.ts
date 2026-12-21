@@ -342,6 +342,28 @@ async function main() {
         : [];
     }),
   );
+  // Each city's middle sale under its own name (phase1101): the price of a
+  // community with too few sales of its own.
+  const cityRows = await pageAll<{
+    sales: number;
+    price: { mid: number };
+    cities: { name: string } | null;
+  }>((from, to) =>
+    sb
+      .from('city_home_facts')
+      .select('sales, price, cities(name)')
+      .order('city_id')
+      .range(from, to)
+      // A to-one join returns one row; supabase-js types it as an array.
+      .returns<{ sales: number; price: { mid: number }; cities: { name: string } | null }[]>(),
+  );
+  const cityPrices = new Map(
+    cityRows.flatMap((r) =>
+      r.cities
+        ? [[r.cities.name.trim().toLowerCase(), { mid: r.price.mid, sales: r.sales }] as const]
+        : [],
+    ),
+  );
   const ctx = buildContext({
     communities,
     schools,
@@ -353,6 +375,7 @@ async function main() {
     ...(highways ? { highways } : {}),
     ...(commutes ? { commutes } : {}),
     sold,
+    cityPrices,
     asOf: new Date().toISOString().slice(0, 10),
   });
   console.log(

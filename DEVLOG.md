@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 08:23 UTC — phase1101: one price, one word — "median home price" on every card and page; cities priced from their own FMLS sales; one list of card figures
+
+**Owner**: 「为啥两套 能统一吗 而且能统一说明吗 一会儿median sale 一会儿median home price 太乱了」 → my plan (one list; every card's price = the middle of the homes sold there, "median home price"; cities from FMLS; the census table labelled) → 「好 那9个如果没有就用城市的median home price」.
+**Why two lists**: phase795 (2026-12-08) added `glance.named` for the block that opens on the community's name, with the price as a range (「除了home price range 其他两个先不变」); `cells` stayed for bundles from before it. Identical since phase1098.2.
+**Built**
+- `glance.ts`: one `figures` list, sent as `cells` and `named` (a phone before phase795 reads `cells`; from it on the block is drawn from `named` and its presence says the block names the card). `homesCell` → `communityPrice` (shared): own median SALE "median home price"; too few sales (none, or only asking) → its city's, "city median home price"; FMLS nothing → the estimate, then the census/ZIP value as before. `cityGlance` takes `price` → "median home price" (topic cost), else the census `medianHomeCell`.
+- `packages/shared`: `PRICE_LABEL`, `communityPrice(profile)` — the card (server) and the community page (phone) read the same function; `CommunityProfile.cityPrice`; `CityDetailDTO.price`.
+- City prices: `facts.ts` `cityPrices` — FMLS closed sales by the ADDRESS's city (`City`, `StateOrProvince` added to `FACTS_SELECT`), the app files communities under their postal city; 10th/middle/90th, five sales or more. Table `city_home_facts` (migration `20261221090000`, RLS on, no policies), written whole by the weekly `community:facts` (now loaded in launchd, Sundays 04:47). `community:profile` reads it into `profile.cityPrice` for a community without its own sold range.
+- City films (`fetchCityFilms`) and the city page (`fetchCityDetail`) read `city_home_facts` with the service role; the city page's census compare row is sent as "Median home value (Census)" (the phone's `/median home value/i` still finds it).
+- Phone (needs the OTA): the community page's Potential tile prints `communityPrice` ("median home price" / "city median home price"), else the estimate as before; the city's Cost sheet leads with "Median home price".
+**Not changed**: the cities comparison screen's own "Median home value" row (phone constant, census, city vs city); the community page's Homes here range.
+**Checks**: typecheck clean; tests web 2529, mobile 1427; new tests for `cityPrices`, `cityPrice` in the profile, one list under both names, the city card's price, the two pages.
+
 ## 2026-12-21 08:08 UTC — phase1100.3: OTA — the phone reads the words; narrow, 36 + 34 + 33; then the cards print them
 
 **Owner**: 「做 然后ota」.
