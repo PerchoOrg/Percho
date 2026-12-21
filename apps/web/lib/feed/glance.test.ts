@@ -49,7 +49,7 @@ describe('communityGlance', () => {
       // The city as an address writes it, then the county.
       place: { lead: 'Alpharetta, GA', rest: 'Fulton County' },
       cells: [
-        { value: '$747K', label: 'ZIP 30005 homes', topic: 'potential' },
+        { value: '$747K', label: 'median price', topic: 'potential' },
         // Each level as the Explore tile rounds it — #6 of 1,220 is 1%, #7 of
         // 472 is 2%, #31 of 443 is 7% — and the figure is the best of the
         // three as a word (phase1100; it was "A+"), over a plain one.
@@ -67,9 +67,10 @@ describe('communityGlance', () => {
         basis: 'Median 2023 county appraisal of 1,395 homes, scaled to recent sale prices',
       },
     };
+    // Under the one word every card's price has (phase1110.5: 「全部都用median price」).
     expect(communityGlance({ city: 'Alpharetta', profile: estimated })?.cells[0]).toEqual({
       value: '$910K',
-      label: 'est. home value',
+      label: 'median price',
       topic: 'potential',
     });
     // An estimate alone is enough: a new community's city may have no series.
@@ -233,8 +234,8 @@ describe('cityGlance', () => {
     expect(cityGlance({ ...place, profile: cityProfile() })).toEqual({
       place: { lead: 'Cumming, GA', rest: 'Forsyth County' },
       cells: [
-        // The page's first home value row, and whose it is.
-        { value: '$550K', label: 'median home · county', topic: 'cost' },
+        // The page's first home value row, under the cards' one word (phase1110.5).
+        { value: '$550K', label: 'median price', topic: 'cost' },
         { value: '97.5%', label: 'graduate in 4 years', topic: 'schools' },
         // Between off-peak (52) and rush (83): one number, not the range —
         // and no miles beside it.
@@ -259,7 +260,7 @@ describe('cityGlance', () => {
     });
     expect(cityGlance({ ...place, profile: alpharetta })?.cells[0]).toEqual({
       value: '$649K',
-      label: 'median home value',
+      label: 'median price',
       topic: 'cost',
     });
   });
@@ -351,7 +352,8 @@ describe('communityGlance — the figures for a block that opens on the name', (
       label: 'median price',
       topic: 'potential',
     });
-    // Only homes for sale, or nothing: the city's middle sale, said as the city's.
+    // Only homes for sale, or nothing: the city's middle sale, under the same
+    // word since phase1110.5 (「全部都用median price」; it was "city median price").
     const asking = {
       ...windward,
       priceRange: { lo: 500_000, mid: 640_000, hi: 700_000, basis: 'asking', count: 3 },
@@ -359,7 +361,7 @@ describe('communityGlance — the figures for a block that opens on the name', (
     } as unknown as CommunityProfile;
     expect(communityGlance({ city: 'Alpharetta', profile: asking })?.cells[0]).toEqual({
       value: '$820K',
-      label: 'city median price',
+      label: 'median price',
       topic: 'potential',
     });
     // No FMLS figure at all: the estimate, as before.

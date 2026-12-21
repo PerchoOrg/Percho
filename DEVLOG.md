@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 18:52 UTC — phase1110.5: every card's price is "median price" — the city's, the estimate's and the census's too
+
+**Owner**: 「全部都用median price」.
+**Changed** (server, live at deploy): `communityPrice` — a community on its city's price says `PRICE_LABEL`, not "city median price" (7 cards: Old Town Suwanee, Paddocks, Westbrook Village, Creekside Landing, Nottingham Gate, Hawthorn, The View at Shiloh Ridge); `glance.ts` `homesCell` — the estimate (Fripp Island, Millwater Crossing: "median asking price") and the census fallback ("<ZIP> homes") under `PRICE_LABEL`; `medianHomeCell`, a city with no FMLS price ("median home value" / "median home · county", none on show today) likewise. Phone (needs an OTA): the community page's Potential tile says "median price" over an estimate too, and over its city's price (`communityPrice`, shared).
+**Not changed**: a home's "list price" (one home's asking price, not a median); where a figure comes from stays in its sheet (`ExploreSheets` "estimate.label · basis") and on the site's facts list ("Sold for" / "Asking" / the estimate's words).
+**Tests**: web glance (the estimate, the census ZIP and county rows, the city's price), mobile explore (Potential over an estimate, over the city's price). Typecheck clean; tests mobile 1439, web 2530; biome clean on the changed files.
+**Next**: his 「ota」 for the page's tile (cards are live without it).
+
 ## 2026-12-21 18:48 UTC — phase1110.4: OTA — "median price", the figures edge to edge, the name at the right end; 36 + 34 + 33 + 37, narrow
 
 **Owner**: 「做」 (off `/demos/card-figures-even-v2`, whose page said: the word first, then one OTA to the four).
