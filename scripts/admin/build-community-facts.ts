@@ -35,6 +35,7 @@
  *   pnpm --filter @percho/web community:facts            # read, build, print
  *   pnpm --filter @percho/web community:facts --apply    # …and write
  *   pnpm --filter @percho/web community:facts --apply --profiles
+ *   pnpm --filter @percho/web community:facts --fields   # is each field asked for in the feed, and filled?
  *
  * DRY RUN BY DEFAULT. Scheduled weekly by `com.percho.community-facts.plist`
  * (beside this file), which passes --apply --profiles:
@@ -52,6 +53,7 @@ import type { PerchoCommunity } from '../../apps/web/lib/fmls-stats/build.js';
 import {
   FACTS_SELECT,
   type FactsRow,
+  HOME_FEATURES,
   buildHomeFacts,
 } from '../../apps/web/lib/fmls-stats/facts.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
@@ -59,6 +61,8 @@ import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
 const PROFILES = process.argv.includes('--profiles');
+/** Print, for each field `FACTS_SELECT` asks for, whether the feed has it and how often it is filled. */
+const FIELDS = process.argv.includes('--fields');
 /** The live feed has ~28,000 Active residential rows; the test dataset ~1,200 rows in all. */
 const MIN_LIVE_ACTIVE = 10_000;
 /** Two years of the live feed is ~140,000 sales. */
@@ -137,7 +141,32 @@ async function pooled<T, R>(items: T[], job: (item: T) => Promise<R>): Promise<R
   return out;
 }
 
+/**
+ * One page of whole records, read for their keys alone: which of the fields
+ * this build asks for the feed carries, on how many of the page's rows, and
+ * as what type. Names, counts and types — never a listing's values.
+ */
+async function fields() {
+  const page = await bridge.listProperties(
+    { raw: `StandardStatus eq 'Closed' and ${RESIDENTIAL}` },
+    200,
+    0,
+  );
+  const rows = page.value as unknown as Record<string, unknown>[];
+  const filled = (v: unknown) =>
+    v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
+  for (const name of FACTS_SELECT) {
+    const has = rows.filter((r) => name in r).length;
+    const values = rows.map((r) => r[name]).filter(filled);
+    const types = [...new Set(values.map((v) => (Array.isArray(v) ? 'array' : typeof v)))];
+    console.error(
+      `[community-facts] ${name}: ${has === 0 ? 'NOT IN THE FEED' : `filled on ${values.length} of ${rows.length}`}${types.length ? ` (${types.join(', ')})` : ''}`,
+    );
+  }
+}
+
 async function main() {
+  if (FIELDS) return fields();
   const now = new Date();
   const probe = await bridge.listProperties(
     { raw: `StandardStatus eq 'Active' and ${RESIDENTIAL}` },
@@ -222,6 +251,20 @@ async function main() {
   if (missing.length > 0) {
     console.error(`[community-facts] filmed, under five sales: ${missing.join(', ')}`);
   }
+  // What phase1093's figures come to among the filmed communities: counts, to
+  // judge the lines the page builder draws — no community's own figures.
+  const counted = withFilm.filter((f) => f.featureShare);
+  const at = (share: number | undefined, line: number) => (share ?? 0) >= line;
+  console.error(
+    `[community-facts] of ${counted.length} filmed with five sales — half or more of the homes (a third or more): ${HOME_FEATURES.map(
+      (k) =>
+        `${k} ${counted.filter((f) => at(f.featureShare?.[k], 0.5)).length} (${counted.filter((f) => at(f.featureShare?.[k], 0.33)).length})`,
+    ).join(', ')}; named on half the listings: ${(['fitness', 'trails', 'dogpark'] as const)
+      .map((k) => `${k} ${counted.filter((f) => at(f.amenityShare[k], 0.5)).length}`)
+      .join(', ')}; middle bedrooms: ${[2, 3, 4, 5, 6]
+      .map((n) => `${n} → ${counted.filter((f) => f.beds?.mid === n).length}`)
+      .join(', ')}.`,
+  );
 
   if (!APPLY) {
     console.error('[community-facts] dry run — pass --apply to write.');
@@ -240,6 +283,8 @@ async function main() {
     lot_acres: f.lotAcres,
     dues_monthly: f.duesMonthly,
     amenity_share: f.amenityShare,
+    beds: f.beds,
+    feature_share: f.featureShare,
     price: f.price,
     schools: f.schools,
     window_from,

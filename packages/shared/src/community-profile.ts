@@ -65,8 +65,19 @@ export const HOME_AMENITIES = [
   'gated',
   'golf',
   'lake',
+  // Since phase1093. A build from before it leaves a word it does not know out.
+  'fitness',
+  'trails',
+  'dogpark',
 ] as const;
 export type HomeAmenity = (typeof HOME_AMENITIES)[number];
+/**
+ * What most homes in a community have (phase1093): a bedroom on the main
+ * level, a basement, a garage for three cars — and `senior`, a community its
+ * listings name as one for those 55 and over.
+ */
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3', 'senior'] as const;
+export type HomeFeature = (typeof HOME_FEATURES)[number];
 /** The tenth, middle and ninetieth of something: what most homes are, not all. */
 export interface HomeSpan {
   lo: number;
@@ -218,6 +229,10 @@ export interface CommunityProfile {
     duesMonthly?: number;
     /** What the association shares, named on half or more of the listings. */
     amenities: HomeAmenity[];
+    /** Bedrooms — the 10th, middle and 90th sale (phase1093). */
+    beds?: HomeSpan;
+    /** What half or more of the homes sold have (phase1093); absent on a profile stored before it. */
+    features?: HomeFeature[];
   };
   safety?: {
     rows: Array<{

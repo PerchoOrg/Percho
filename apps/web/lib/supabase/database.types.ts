@@ -1287,10 +1287,12 @@ export type Database = {
         Row: {
           active: number
           amenity_share: Json
+          beds: Json | null
           built: Json | null
           community_id: string
           computed_at: string
           dues_monthly: Json | null
+          feature_share: Json | null
           fmls_names: string[]
           kind_share: Json
           lot_acres: Json | null
@@ -1304,10 +1306,12 @@ export type Database = {
         Insert: {
           active?: number
           amenity_share: Json
+          beds?: Json | null
           built?: Json | null
           community_id: string
           computed_at?: string
           dues_monthly?: Json | null
+          feature_share?: Json | null
           fmls_names: string[]
           kind_share: Json
           lot_acres?: Json | null
@@ -1321,10 +1325,12 @@ export type Database = {
         Update: {
           active?: number
           amenity_share?: Json
+          beds?: Json | null
           built?: Json | null
           community_id?: string
           computed_at?: string
           dues_monthly?: Json | null
+          feature_share?: Json | null
           fmls_names?: string[]
           kind_share?: Json
           lot_acres?: Json | null

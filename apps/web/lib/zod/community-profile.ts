@@ -12,7 +12,11 @@
  * NO INCOME, SAFETY OR CRIME FIELD, on purpose — see that file.
  */
 
-import type { CommunityProfile } from '@percho/shared/community-profile';
+import {
+  type CommunityProfile,
+  HOME_AMENITIES,
+  HOME_FEATURES,
+} from '@percho/shared/community-profile';
 import { z } from 'zod';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -127,20 +131,9 @@ export const communityProfileSchema = z.object({
       sqft: homeSpan.optional(),
       lotAcres: homeSpan.optional(),
       duesMonthly: z.number().positive().optional(),
-      amenities: z
-        .array(
-          z.enum([
-            'pool',
-            'clubhouse',
-            'tennis',
-            'playground',
-            'pickleball',
-            'gated',
-            'golf',
-            'lake',
-          ]),
-        )
-        .max(8),
+      amenities: z.array(z.enum(HOME_AMENITIES)).max(HOME_AMENITIES.length),
+      beds: homeSpan.optional(),
+      features: z.array(z.enum(HOME_FEATURES)).max(HOME_FEATURES.length).optional(),
     })
     .optional(),
   dues: z
