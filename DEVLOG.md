@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 19:05 UTC — phase1110.6: OTA — the community page says "median price" over its city's price and over an estimate; 36 + 34 + 33 + 37, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 3c85947bb 275aaa0a1 -- apps/mobile packages/shared` (phase1110.5 only: `communityPrice`'s city label, Potential over an estimate), on phase1110.4's tags in ws5, script `/tmp/percho-scratch/ota1110b/run.sh`; seen applied, fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing; each runtime's difference from main as before.
+- 36 → `648b1eaa-accb-442d-859d-548d039e70f5` on `ota/e0302db7`, 1436/1436
+- 34 → `fb1b748e-c59c-4d75-9077-817d0e7c2362` on `ota/51191a34`, 1436/1436
+- 33 → `bfb40471-3073-43b7-a726-979ade1c68f4` on `ota/e1275ea6`, 1431/1431
+- 37 → `2b4b994e-c1e9-4421-9f89-5fccbb06bedb` on `ota/ad52a0d5`, 1439/1439
+**Next bases: 36 `ota/648b1eaa-accb-442d-859d-548d039e70f5`, 34 `ota/fb1b748e-c59c-4d75-9077-817d0e7c2362`, 33 `ota/bfb40471-3073-43b7-a726-979ade1c68f4`, 37 `ota/2b4b994e-c1e9-4421-9f89-5fccbb06bedb`.** Tags on origin.
+**Server**: read back 18:55 (cache MISS) — 244 community and 53 city cards open on "median price".
+
 ## 2026-12-21 18:52 UTC — phase1110.5: every card's price is "median price" — the city's, the estimate's and the census's too
 
 **Owner**: 「全部都用median price」.
