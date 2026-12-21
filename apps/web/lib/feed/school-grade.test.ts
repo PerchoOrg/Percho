@@ -1,4 +1,11 @@
-import { rankState, schoolGrade, schoolGradeNote, typicalShare } from '@percho/shared/school-grade';
+import { gradeIndexOf, gradeWord } from '@percho/shared/glance';
+import {
+  rankState,
+  schoolGrade,
+  schoolGradeNote,
+  schoolWord,
+  typicalShare,
+} from '@percho/shared/school-grade';
 import { describe, expect, it } from 'vitest';
 
 describe('schoolGrade', () => {
@@ -20,6 +27,37 @@ describe('schoolGrade', () => {
   it('is no letter past it', () => {
     expect(schoolGrade(51)).toBeNull();
     expect(schoolGrade(100)).toBeNull();
+  });
+});
+
+describe('schoolWord', () => {
+  it("is the letter's word, the three B's one", () => {
+    expect([1, 5, 6, 10, 11, 20, 21, 30, 40, 50].map(schoolWord)).toEqual([
+      'Top-rated',
+      'Top-rated',
+      'Excellent',
+      'Excellent',
+      'Great',
+      'Great',
+      'Good',
+      'Good',
+      'Good',
+      'Good',
+    ]);
+    expect(schoolWord(51)).toBeNull();
+  });
+
+  it('is read back to the step it prints, as a letter still is', () => {
+    expect(['Top-rated', 'Excellent', 'Great', 'Good'].map(gradeIndexOf)).toEqual([0, 1, 2, 3]);
+    expect(['A+', 'A−', 'B−'].map(gradeIndexOf)).toEqual([0, 2, 5]);
+    expect(gradeIndexOf('Top 58%')).toBeNull();
+    expect([0, 3, 4, 5, 6].map(gradeWord)).toEqual(['Top-rated', 'Good', 'Good', 'Good', null]);
+  });
+
+  it('is what the note explains', () => {
+    expect(schoolGradeNote()).toBe(
+      "Percho's rating for a standing among Georgia's schools: Top-rated is the top 5%, Excellent the top 10%, Great the top 20%, Good the top half.",
+    );
   });
 });
 
