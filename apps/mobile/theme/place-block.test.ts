@@ -372,7 +372,6 @@ describe("one figures row on every card (phase831)", () => {
 	/** Owner: 「做a 所有卡片都用这个format」 — one row, drawn one way. */
 	it("draws a community's, a city's and a home's figures with one row", () => {
 		expect(CODE.match(/<FiguresRow\b/g) ?? []).toHaveLength(2);
-		expect(CODE).toContain("figureSlotWidths(cells)");
 		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
 		expect(sheetCode).toMatch(/figure: \{[^}]*textAlign: "center"/);
 		expect(sheetCode).toMatch(/label: \{[^}]*textAlign: "center"/);
@@ -393,5 +392,32 @@ describe("one figures row on every card (phase831)", () => {
 		expect(sheetCode).toMatch(
 			/name: \{[^}]*marginLeft: "auto",\s*textAlign: "right"/,
 		);
+	});
+
+	/**
+	 * Owner, 2026-12-21: 「为啥感觉这四个部分不均匀呢？」, then 「b」 off
+	 * `/demos/card-figure-gaps-v1` — no figure has a width but its text's, so
+	 * `space-between` leaves the same room either side of every line.
+	 */
+	it("shares the space between the figures out evenly (phase1114)", () => {
+		const row = CODE.slice(
+			CODE.indexOf("function FiguresRow"),
+			CODE.indexOf("function Figure({"),
+		);
+		expect(row).not.toMatch(/width|flexGrow|flexBasis/);
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		const cell = sheetCode.match(/\bcell: \{([^}]*)\}/)?.[1] ?? "";
+		expect(cell).toContain("flexShrink: 1");
+		expect(cell).not.toMatch(/\bwidth|flexGrow|flexBasis/);
+	});
+
+	/** 「我只看到第一第二格之间有一条线」: a fill of its own width, not a border. */
+	it("draws every line between figures as a fill a point wide (phase1114)", () => {
+		expect(n("RULE_WIDTH")).toBeGreaterThanOrEqual(1);
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		const rule = sheetCode.match(/\brule: \{([^}]*)\}/)?.[1] ?? "";
+		expect(rule).toContain("width: RULE_WIDTH");
+		expect(rule).toContain("backgroundColor: feedHeader.figureRule");
+		expect(rule).not.toContain("border");
 	});
 });
