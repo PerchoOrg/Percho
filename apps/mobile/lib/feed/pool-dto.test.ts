@@ -253,6 +253,19 @@ describe("parseCommunity", () => {
 		).not.toHaveProperty("named");
 	});
 
+	it("keeps a community's four figures, its HOA fee the fourth (phase1103.5)", () => {
+		const four = [
+			{ value: "$623K", label: "median home price", topic: "potential" },
+			{ value: "Good", label: "schools", topic: "schools" },
+			{ value: "2025", label: "year built" },
+			{ value: "$135/mo", label: "HOA fee" },
+		];
+		const glance = { place: { lead: "Smyrna, GA" }, cells: four, named: four };
+		const parsed = parseCommunity({ ...COMMUNITY, glance })?.glance;
+		expect(parsed?.named).toEqual(four);
+		expect(parsed?.cells).toEqual(four);
+	});
+
 	it("carries how many homes are for sale there, when there are any", () => {
 		expect(
 			parseCommunity({ ...COMMUNITY, homesForSale: 12 })?.homesForSale,
@@ -375,14 +388,14 @@ describe("parseCommunity", () => {
 		});
 	});
 
-	it("draws three figures at most, and no glance without a place", () => {
+	it("draws four figures at most, and no glance without a place", () => {
 		const cell = (n: number) => ({ value: `${n}`, label: `figure ${n}` });
 		expect(
 			parseCommunity({
 				...COMMUNITY,
-				glance: { place: { lead: "Decatur" }, cells: [1, 2, 3, 4].map(cell) },
+				glance: { place: { lead: "Decatur" }, cells: [1, 2, 3, 4, 5].map(cell) },
 			})?.glance?.cells,
-		).toHaveLength(3);
+		).toHaveLength(4);
 		expect(
 			parseCommunity({ ...COMMUNITY, glance: { cells: [cell(1)] } })?.glance,
 		).toBeUndefined();
