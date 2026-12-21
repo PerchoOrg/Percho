@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 16:08 UTC — phase1110: demo — the four figures evenly spaced, the name line to both edges
+
+**Owner**, on the feed card's block (after phase1106.3's OTA): 「median home price太长了 上面4个空格能不能平均分空间？community tag和名字的左右两端能和下面这一行的最左右保持一致吗」.
+**Measured** (SF in headless Chrome, live pool read once): four even columns at 390 are 88 pt, 80 for the words; "median home price" is 111.8 at 12.5 (cut even at 0.8). "median price" 75.7, "home price" 65.5; the widest figures Top-rated 78.3, "$135/mo" 72.6 — all fit at 390, and at 375 (the whole block scales by 0.962). All 235 four-figure cards open on "median home price"; the 9 others have two figures and room. The name line's left end already sits on the figures row's left (both at `EDGE`); its right end is wherever the name stops.
+**Demo**: https://www.percho.co/demos/card-figures-even-v1 — five real cards (Waterhaven, Grand Cascades, Litchfield Hundred, The Country Club Of The South, Suwanee's city card) as blocks at 390 with the card's top under them, red guides on the row's two ends: now; A — four equal columns, name unchanged; B — equal columns, the tag at the left and the name pushed to the right edge (over the city and Map); C (recommended) — B's name, the figures' outer slots flush on both edges with equal gaps, each slot as wide as the widest thing it holds in today's pool (so the rules do not move card to card). Then the price words in an even row: "median home price" (cut), 1 "median price", 2 "home price".
+**Proposed on the page**: the word changes everywhere `PRICE_LABEL` is used (one word, his 「统一说明」); "city median price" for the 7; the city card's three columns go even too (phase831's one format; Atlanta's "graduate in 4 years" fits). Order: the word first (server, fits today's 120 column), then the layout by OTA. Reversals named: the word is phase1101's (shortened, same meaning); left-aligned names since card-header-v5 (2026-12-08) — B and C change that; v4's frame, if picked, takes the same alignment.
+**Checks**: page rendered at 1760 and 430 wide; fit measured on unrounded widths (phase1102's "Top-rat…" lesson). `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his word 1 / 2 and layout A / B / C.
+
 ## 2026-12-21 15:58 UTC — phase1109: demo — C's styles and words for the Homes button
 
 **Owner**, on `/demos/place-name-band-v2`: 「c 能再设计不同的样式 文字我再选择下」 — C (Homes alone in the band, Map on the film), in more looks, and he picks the words.
