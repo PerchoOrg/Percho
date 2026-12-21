@@ -306,6 +306,27 @@ describe('communityGlance — the figures for a block that opens on the name', (
       },
     }) as unknown as CommunityProfile;
 
+  it("prints one price on the card: the middle of its own sales, else of today's asking (phase1098)", () => {
+    const sold = {
+      ...withHigh('Alpharetta HS'),
+      estimate: { display: '$910K', label: 'est. home value', basis: 'x' },
+    };
+    expect(communityGlance({ city: 'Alpharetta', profile: sold })?.cells[0]).toEqual({
+      value: '$900K',
+      label: 'median sale',
+      topic: 'potential',
+    });
+    const asking = {
+      ...windward,
+      priceRange: { lo: 500_000, mid: 640_000, hi: 700_000, basis: 'asking', count: 3 },
+    } as unknown as CommunityProfile;
+    expect(communityGlance({ city: 'Alpharetta', profile: asking })?.cells[0]).toEqual({
+      value: '$640K',
+      label: 'median asking price',
+      topic: 'potential',
+    });
+  });
+
   it('prints the price as the range homes there sell in, and says it is the place’s', () => {
     expect(named(withHigh('Alpharetta HS'))?.[0]).toEqual({
       value: '$690K–$1.9M',

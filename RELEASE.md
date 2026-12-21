@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, feed cards: a neighborhood's price is now the middle of what its own homes sold for ("$623K · median sale") — before, many cards showed the whole city's typical value or an appraisal estimate
 - App, feed cards: a neighborhood's third figure is the year its homes were built ("1996 · year built") instead of the minutes to the highway
 - App, Search: More's three groups read Home properties, Community features and School area; School area now finds neighborhoods by school district (Forsyth County Schools, Atlanta Public Schools…) as well as by rating
 - App, Saved: a saved home is the same photo card as everything else, with its FMLS number on the photo

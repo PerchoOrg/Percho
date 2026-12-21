@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:48 UTC — phase1098: a community card's price is its own median sale
+
+**Owner**: 「community卡 上写price range好呢还是median price好？」 → my answer (one figure, his 2026-11-26 rule 「卡片上三个数字不要区间」; the range already on Search/Saved tiles, the name block and the page; and the figure itself wrong for many) → 「改！」.
+**Found**: of the 244 live cards, the price cell was the CITY's or ZIP's typical value on 103 ("$442K · Smyrna homes" on Rowan Walk, whose own sales run $535K–$699K), a county-appraisal estimate on 82, a hand-looked-up asking median (2026-12-01) on 45, a builder's "new homes from" on 4, "asking price" on 3, none on 7. Against each community's own median sale, 72 of 230 were more than a quarter off.
+**Changed** (`apps/web/lib/feed/glance.ts` `homesCell`): `profile.priceRange` first — its middle, `usdShort`, over "median sale" (basis sold, 235) or "median asking price" (basis asking, 2); then the estimate; then the city's/ZIP's value as before. Server-built: live for every app version at deploy, no OTA. The score's `price` (read off the "$" cell) moves to the same figure; the "new homes from" label's `new_build` tag goes with it on four places — nothing reads that tag since phase741 (questions go by `built`).
+**Supersedes** the 2026-12-01 hand asking prices on the card (they stay in the research files' `estimate`, the fallback). He was told before 「改！」.
+**Checks**: web typecheck clean, 2522/2522 (one new test).
+
 ## 2026-12-21 07:35 UTC — phase1097.1: demo v2 — C's colour, three ways
 
 **Owner** on v1: 「c 颜色有点奇怪 再设计一下」.
