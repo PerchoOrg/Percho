@@ -61,7 +61,13 @@ const sb = createClient(URL, KEY);
 
 const argv = process.argv.slice(2);
 const scope = argv.includes('--city') ? CITY_TOUR : COMMUNITY_TOUR;
-const [command, ...rest] = argv.filter((a) => !a.startsWith('--'));
+// `live <slug> --assembly <id>`: that cut and no other (phase1069.17 — the
+// Mac names the cut its render made; the newest off-air cut of the place can
+// be an older run's, never reviewed).
+const assemblyArg = argv.includes('--assembly') ? argv[argv.indexOf('--assembly') + 1] : undefined;
+const [command, ...rest] = argv.filter(
+  (a, i) => !a.startsWith('--') && argv[i - 1] !== '--assembly',
+);
 
 interface Clip {
   poi_id?: string;
@@ -106,7 +112,13 @@ async function filmsOf(slug: string) {
   const live = [...films]
     .filter((f) => !offAir(f))
     .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-  return { place, live, pending: films.find(offAir) };
+  return {
+    place,
+    live,
+    pending: assemblyArg
+      ? films.find((f) => f.id === assemblyArg && offAir(f))
+      : films.find(offAir),
+  };
 }
 
 function column(title: string, note: string, film: Film, miles: Map<string, number>) {
@@ -736,7 +748,12 @@ async function live(slugs: string[]) {
   for (const slug of slugs) {
     const { pending } = await filmsOf(slug);
     if (!pending) {
-      console.log(`${slug}: no off-air cut — nothing to put on show`);
+      console.log(
+        assemblyArg
+          ? `${slug}: FAILED — ${assemblyArg.slice(0, 8)} is no ready off-air cut of it`
+          : `${slug}: no off-air cut — nothing to put on show`,
+      );
+      if (assemblyArg) process.exitCode = 1;
       continue;
     }
     if (scope.kind === 'city') {

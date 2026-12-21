@@ -936,8 +936,18 @@ export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
   };
 }
 
-/** The newest off-air cut of a board's place, once a render has made one. */
-export async function newestOffAirCut(sb: TourDb, kind: BoardKind, placeId: string) {
+/**
+ * The newest off-air cut of a board's place, once a render has made one — of
+ * the board's own run when given (phase1069.17: Harvest Park's render failed
+ * at upload, and a 12-08 off-air cut of another run, never reviewed, went on
+ * show in its place).
+ */
+export async function newestOffAirCut(
+  sb: TourDb,
+  kind: BoardKind,
+  placeId: string,
+  runId?: string,
+) {
   const scope = scopeOf(kind);
   let q = sb
     .from(assembliesTableOf(scope))
@@ -946,6 +956,7 @@ export async function newestOffAirCut(sb: TourDb, kind: BoardKind, placeId: stri
     .eq('status', 'ready')
     .order('updated_at', { ascending: false })
     .limit(10);
+  if (runId) q = q.eq('run_id', runId);
   if (kind === 'community') q = q.is('agent_film_id', null);
   const { data } = await q;
   return (
