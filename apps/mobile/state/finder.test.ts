@@ -21,6 +21,10 @@ describe("a search kept from before phase1095, read back", () => {
 			min: 1_500_000,
 			max: null,
 		});
+		// Every band, or the cheapest with the dearest: no range.
+		expect(
+			keptFilters({ price: ["under500", "over1500"] }, "all").budget,
+		).toBeNull();
 	});
 
 	it("reads big lots as a third of an acre, and keeps no kind", () => {

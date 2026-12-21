@@ -254,12 +254,16 @@ const TESTS: {
 
 const GROUPS = Object.keys(TESTS) as FilterGroup[];
 
-function isSet(value: FinderFilters[FilterGroup]): boolean {
-	return (
-		value !== null &&
-		value !== false &&
-		!(Array.isArray(value) && value.length === 0)
-	);
+/**
+ * Whether a group narrows anything. Undefined is unset: conditions kept on a
+ * phone by an older build (the agent's Picks draft) have no Search groups.
+ * A place of work with no most is unset too — it only puts minutes on tiles.
+ */
+function isSet(value: FinderFilters[FilterGroup] | undefined): boolean {
+	if (value === undefined || value === null || value === false) return false;
+	if (Array.isArray(value)) return value.length > 0;
+	if (typeof value === "object" && "to" in value) return value.max !== null;
+	return true;
 }
 
 /** The groups a buyer has chosen something in. */

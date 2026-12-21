@@ -98,7 +98,8 @@ export function Finder({
 	);
 	const shown = found.length > 0 ? found : near;
 	const cards = useMemo(() => shown.map((e) => e.card), [shown]);
-	const narrowed = groupsOn(filters).length > 0;
+	// A place of work alone narrows nothing, but it is something to clear.
+	const narrowed = groupsOn(filters).length > 0 || filters.commute !== null;
 	const more = searchMoreCount(filters);
 	const big = tiles === "big";
 

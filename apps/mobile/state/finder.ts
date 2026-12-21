@@ -72,6 +72,8 @@ function budgetOfBands(bands: readonly string[]): FinderFilters["budget"] {
 	if (chosen.length === 0) return null;
 	const min = Math.min(...chosen.map((b) => b.from));
 	const max = Math.max(...chosen.map((b) => b.to));
+	// Every band, or the cheapest with the dearest: no range at all.
+	if (min <= 0 && !Number.isFinite(max)) return null;
 	return {
 		min: min > 0 ? min : null,
 		max: Number.isFinite(max) ? max : null,

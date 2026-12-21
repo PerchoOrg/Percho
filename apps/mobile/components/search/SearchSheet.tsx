@@ -24,6 +24,7 @@ import {
 	partKey,
 	toggled,
 } from "@percho/shared/finder";
+import { usdPrice } from "@percho/shared/money";
 import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
 /**
  * Search's four sheets (phase1095): Where, Price, Home type and More, each
@@ -144,6 +145,8 @@ export function SearchSheet(props: Props) {
 						style={styles.fill}
 						contentContainerStyle={styles.body}
 						keyboardShouldPersistTaps="handled"
+						// Price needs no scrolling, and a scroll would take the drag.
+						scrollEnabled={sheet !== "price"}
 					>
 						{sheet === "where" && <Where {...props} />}
 						{sheet === "price" && (
@@ -228,7 +231,7 @@ function Bar({ options }: { options: Option[] }) {
 	);
 }
 
-/** Answers as cells, `columns` to a row. */
+/** Answers as cells, `columns` to a row, the last row from the left. */
 function Cells({
 	columns,
 	children,
@@ -236,21 +239,37 @@ function Cells({
 	columns: 1 | 2 | 3 | 4;
 	children: ReactNode;
 }) {
+	const [width, setWidth] = useState(0);
+	const cell =
+		width > 0 ? (width - CELL_GAP * (columns - 1)) / columns : undefined;
 	return (
-		<View style={styles.cellsRow}>
+		<View
+			style={styles.cellsRow}
+			onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+		>
 			{Children.map(children, (child) => (
-				<View style={{ width: CELL_WIDTH[columns] }}>{child}</View>
+				<View
+					style={
+						cell === undefined
+							? { width: CELL_WIDTH[columns] }
+							: { width: cell }
+					}
+				>
+					{child}
+				</View>
 			))}
 		</View>
 	);
 }
 
+/** Before the row is measured: near enough, a frame at most. */
 const CELL_WIDTH: Record<1 | 2 | 3 | 4, `${number}%`> = {
 	1: "100%",
-	2: "48.5%",
-	3: "31.8%",
-	4: "23.4%",
+	2: "48%",
+	3: "31%",
+	4: "23%",
 };
+const CELL_GAP = 8;
 
 function Cell({ o, small }: { o: Option; small?: boolean }) {
 	const none = o.left === 0 && !o.on;
@@ -569,7 +588,14 @@ function Price({
 				high={high}
 				onChange={(lo, hi) => onDrag(budgetOf(lo, hi))}
 				onRelease={(lo, hi) => onLetGo(budgetOf(lo, hi))}
-				accessibilityLabel={`Price, ${budgetWords(budget, "all prices")}`}
+				say={(stop) =>
+					stop === 0
+						? "No lowest"
+						: stop === LAST
+							? "No highest"
+							: usdPrice(BUDGET_STEPS[stop] ?? 0)
+				}
+				labels={{ low: "Lowest price", high: "Highest price" }}
 			/>
 			<View style={styles.ends}>
 				<Text style={styles.end}>$100K</Text>
@@ -696,8 +722,7 @@ const styles = StyleSheet.create({
 	cellsRow: {
 		flexDirection: "row",
 		flexWrap: "wrap",
-		justifyContent: "space-between",
-		rowGap: 8,
+		gap: CELL_GAP,
 	},
 	cell: {
 		height: 44,

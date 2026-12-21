@@ -27,7 +27,8 @@ export function RangeSlider({
 	high,
 	onChange,
 	onRelease,
-	accessibilityLabel,
+	say,
+	labels,
 }: {
 	/** The index of the last stop; the first is 0. */
 	stops: number;
@@ -35,7 +36,10 @@ export function RangeSlider({
 	high: number;
 	onChange: (low: number, high: number) => void;
 	onRelease: (low: number, high: number) => void;
-	accessibilityLabel: string;
+	/** A stop in words, for VoiceOver: "$450K". */
+	say: (stop: number) => string;
+	/** What each thumb is, for VoiceOver: "Lowest price", "Highest price". */
+	labels: { low: string; high: string };
 }) {
 	const [width, setWidth] = useState(0);
 	// The responders are made once; they read what is current through this.
@@ -43,18 +47,30 @@ export function RangeSlider({
 	now.current = { low, high, width, stops, onChange, onRelease };
 
 	const responders = useMemo(() => {
-		const make = (which: "low" | "high") => {
+		const make = (touched: "low" | "high") => {
+			let which: "low" | "high" | null = null;
 			let from = 0;
 			return PanResponder.create({
 				onStartShouldSetPanResponder: () => true,
 				onMoveShouldSetPanResponder: () => true,
 				onPanResponderTerminationRequest: () => false,
 				onPanResponderGrant: () => {
-					from = now.current[which];
+					const c = now.current;
+					// Two thumbs on top of each other: the one under the finger
+					// may be the one that cannot move. Which moves is decided by
+					// the drag's way — left the lower, right the higher.
+					const apart = ((c.high - c.low) / Math.max(1, c.stops)) * c.width;
+					which = apart < THUMB ? null : touched;
+					if (which) from = c[which];
 				},
 				onPanResponderMove: (_e, g) => {
 					const c = now.current;
 					if (c.width <= 0) return;
+					if (which === null) {
+						if (g.dx === 0) return;
+						which = g.dx < 0 ? "low" : "high";
+						from = c[which];
+					}
 					const at = Math.round(from + (g.dx / c.width) * c.stops);
 					// Kept here as well as sent: a finger let go before the
 					// screen draws again must still report where it stopped.
@@ -81,13 +97,22 @@ export function RangeSlider({
 		return { low: make("low"), high: make("high") };
 	}, []);
 
+	/** VoiceOver's swipe up and down: one stop, kept at once. */
+	const step = (which: "low" | "high", by: 1 | -1) => {
+		const next =
+			which === "low"
+				? Math.max(0, Math.min(high - 1, low + by))
+				: Math.min(stops, Math.max(low + 1, high + by));
+		const [lo, hi] = which === "low" ? [next, high] : [low, next];
+		onChange(lo, hi);
+		onRelease(lo, hi);
+	};
+
 	const x = (stop: number) => (stops > 0 ? (stop / stops) * width : 0);
 	return (
 		<View
 			style={styles.wrap}
 			onLayout={(e) => setWidth(e.nativeEvent.layout.width - THUMB)}
-			accessibilityRole="adjustable"
-			accessibilityLabel={accessibilityLabel}
 		>
 			<View style={styles.track} />
 			<View
@@ -101,6 +126,14 @@ export function RangeSlider({
 					key={which}
 					style={[styles.thumb, { left: x(which === "low" ? low : high) }]}
 					hitSlop={SLOP}
+					accessible
+					accessibilityRole="adjustable"
+					accessibilityLabel={labels[which]}
+					accessibilityValue={{ text: say(which === "low" ? low : high) }}
+					accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+					onAccessibilityAction={(e) =>
+						step(which, e.nativeEvent.actionName === "increment" ? 1 : -1)
+					}
 					{...responders[which].panHandlers}
 				/>
 			))}
