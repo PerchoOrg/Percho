@@ -29,6 +29,22 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:53 UTC — phase1097.3: demo v4 — the frame grows out of the film
+
+**Owner** on v3 (phase1097.2): 「再设计 / 我要包围 融入的感觉 不要反转太大」.
+**Read as**: the frame stays (包围), but it must not flip tone against the film. v3's light frame met the film's dark foot (its scrim is black at 0.92) with light grey; the dark frame met the white page.
+**Rule of this round**: the frame takes the film's tone where it touches it — light above (sky, trees) with the name in ink, dark below (continuing the scrim) with the figures in white, like the film's own subtitles.
+**Actions**: `apps/web/public/demos/card-block-unity-v4/index.html` — four phones on one swipe clock plus, per version, eight real films side by side (figures from the live pool, read once).
+- **1 画面晕开** (my pick): the frame is the film's own picture, enlarged and blurred behind it (24 px), a white veil 74% → 0 over the top, black 0 → 90% over the lower half; the film inset 8, radius 20 (v3's geometry, 644.7).
+- **2 深浅跟着片子走**: a flat gradient frame — v2's light tint by the film's top edge, through grey, to #0C0C0C where the film's scrim darkens — and the film's top 34 pt fading from the tint.
+- **3 左右顶满，上下长出去**: no side frame; the film full size (69 + 537 + 60 = 666); above it the film's top mirrored, blurred, under 76% → 18% white; under it #0C0C0C.
+- **上一版 3**, for reference.
+**Buildable as drawn**: blur is core `Image blurRadius`, veils and fades are `expo-linear-gradient`; the app has no mask or blur view (no `MaskedView`, `expo-blur`, Skia), so nothing here feathers an image — 2's fade is a flat colour over the film's top.
+**Costs named on the page**: figures white on the dark foot (phase494 made them green); 1 and 2 narrow the film to 352 (subtitle re-cut, as v3); 3 does not.
+**Fixed before publishing**: the four extra films' figures in the strip were first typed as guesses — replaced with the pool's values (`$744K`, `$509K`, `$1.5M`, `$1.1M`). A top-level `const top` broke the page (it clashes with `window.top`); renamed.
+**Checks**: headless Chrome at 1880 and 500 wide, rest and mid-swipe; `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his 1 / 2 / 3.
+
 ## 2026-12-21 15:48 UTC — phase1108: demo — the Homes button in the name band
 
 **Owner**, before answering the band demo: 「homes in 那个button有没有可能移到地图的那个位置？给设计」 — the green "Homes in <community> ›" (`PlaceDeckLink`, a full-width button under the band) into the band where Map is.
