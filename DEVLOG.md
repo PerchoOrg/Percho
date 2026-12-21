@@ -28,6 +28,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 01:04 UTC — phase1084.3: OTA — the card without a thumbs-down, the place label, one progress line, the search hint; narrow, 36 + 34 + 33
+
+**Owner**: 「ota」, to the message listing phase1084's four changes. Since phase1083.8 only `e9a7f465d` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 4ec673b90 origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (the hint's words in `search.tsx`, no `DislikeStamp.tsx`, `awayDistance` in `CommunityFace`). ws5's node_modules.
+- 36 → `a7abc66e-2d07-4250-9a8d-23dd757a6048` on `ota/1d30cbe7`, fingerprint `18e8bc6a…`, vitest 1419/1419 — equals main for the app's paths
+- 34 → `dbd60e4a-0996-4d5f-96e8-2c71197d93a0` on `ota/8520b3af`, fingerprint `5e73a027…`, vitest 1419/1419 — `app.json` apart
+- 33 → `fe8c8867-d4e6-461b-8f48-e7bd6fe6941f` on `ota/f574b1ce`, fingerprint `8aeb975e…`, vitest 1414/1414 — `app.json`, `package.json`, the `lib/push` stub apart
+tsc clean on all three; `update:list` read before and after each (nothing foreign); all tagged. **Next bases: 36 `ota/a7abc66e-2d07-4250-9a8d-23dd757a6048`, 34 `ota/dbd60e4a-0996-4d5f-96e8-2c71197d93a0`, 33 `ota/fe8c8867-d4e6-461b-8f48-e7bd6fe6941f`.** Unseen on a device.
+
 ## 2026-12-20 23:56 UTC — phase1084: the card after his first look — no thumbs-down, the place label given room, one progress line; the search hint in lower case
 
 **Owner**, from the phone after phase1083's OTA: 「卡片左上角的距离和地点 需要吗？总是被省略 / 不喜欢的按钮需要嘛 感觉很少会不喜欢 / 下面的进度条连续线条会好看吗？ / 搜索地址框的提示词都小写 city community home school………」. Three questions and one instruction; answered with a recommendation each and built so he can look — on main, not OTA'd.
