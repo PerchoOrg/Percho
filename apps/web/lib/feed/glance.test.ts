@@ -1,4 +1,5 @@
 import type { CommunityProfile } from '@percho/shared/community-profile';
+import { dollarsOf } from '@percho/shared/glance';
 import { describe, expect, it } from 'vitest';
 import { cityGlance, communityGlance } from './glance';
 
@@ -103,6 +104,28 @@ describe('communityGlance', () => {
     );
   });
 
+  it('says what the association asks a month, to the $5, and $0 where the homes pay none (phase1103)', () => {
+    const facts = {
+      sales: 130,
+      since: '2024-12',
+      kinds: ['house'],
+      built: { lo: 1986, mid: 1996, hi: 2000 },
+      amenities: [],
+    };
+    const paying = { ...windward, homeFacts: { ...facts, duesMonthly: 124 } } as CommunityProfile;
+    const glance = communityGlance({ city: 'Alpharetta', ...at, profile: paying });
+    expect(glance?.cells).toHaveLength(4);
+    expect(glance?.cells[3]).toEqual({ value: '$125/mo', label: 'HOA fee' });
+    expect(glance?.named?.[3]).toEqual({ value: '$125/mo', label: 'HOA fee' });
+    const none = { ...windward, homeFacts: facts } as CommunityProfile;
+    expect(communityGlance({ city: 'Alpharetta', ...at, profile: none })?.cells[3]).toEqual({
+      value: '$0/mo',
+      label: 'HOA fee',
+    });
+    // Not a price to a phone that reads the first "$" figure as one.
+    expect(dollarsOf('$125/mo')).toBeNull();
+  });
+
   it("prints a place's own figure in the schools slot, when it has one", () => {
     const island = {
       ...windward,
@@ -136,7 +159,7 @@ describe('communityGlance', () => {
     const lower = { ...windward, ranks: { rows } };
     expect(communityGlance({ city: 'Alpharetta', profile: lower })?.cells[1]).toEqual({
       value: 'Top 61%',
-      label: 'best school nearby',
+      label: 'best school',
       topic: 'schools',
     });
   });
