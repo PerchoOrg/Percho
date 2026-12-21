@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 08:31 UTC — phase1102: demo — the HOA fee as a community card's fourth figure
+
+**Owner**: 「社区卡上方 加一个hoa fee 一共四个数据 可行吗」 → my answer (feasible; data on 227 of 244; two ways to lay four out) → 「a」 (a drawn page first: real cards at 375 and 390, 19 pt against 17 pt).
+**Data** (live pool after phase1101's deploy, `homeFacts.duesMonthly`): 227 of 244 filmed carry dues — $9 to $991, median $124, 65 distinct to the $5; 8 have sales but no fee on record (old in-town streets: Lynwood Park, Brookwood Hills, Leafmore Hills …); 9 have no facts at all and keep their two figures.
+**Measured** (SF in headless Chrome, the app's own rules — figure to 0.75, words to 0.8, then "…"): four EVEN columns at 19 pt, which today's phones would draw if the server alone sent a fourth cell (`figureColumnWeights` is even for any count but 3), cut phase1101's "median home price" (112 pt in ~80) to "median home pr…" on every card, shrink Top-rated to 91%, and cut "best school nearby" (12 cards). At 17 pt with columns by content (price 120 / schools 86 / built 63 / HOA 81 of 350, each slot's widest + 8 pad) everything fits whole at 390, and at 375 (header scale 0.962) too.
+**Demo**: `apps/web/public/demos/card-hoa-figure-v1/index.html` — ① 390 phones: today / 19 even / 17 by content (White Columns, the widest school word); ② the same on a 13 mini (375 × 812, card 353, block zoomed 0.962); ③ six real cards' figures rows, both layouts, both widths, each row's fit measured live on the page; ④ "None" vs nothing for the eight with no HOA; ⑤ the city card at 17 (phase831's one format for every card); ⑥ the website's `/c/` figures and the Picks line also gain the fee.
+**Proposed (on the page)**: value "$125/mo" over "HOA fee" — `dollarsOf` rejects "/mo", so no phone can take it for the price (`glanceFigures` reads the first "$" figure); dues rounded to $5 as the Explore page's "about $125 a month"; "None" for the eight; "best school nearby" → "best school" in a four-column row.
+**Found on the way, not touched**: the city card's "to downtown Atlanta" (120 pt at 12.5) does not fit its 29% column even at 0.8 — cut today.
+**Notes for the build (17)**: weights by kind, not by count — a home card's four (beds / baths / sq ft / built) stay even; 17 pt on every card; OTA first, then the server's fourth cell (a phone without it would draw the 19-even row with the cut label).
+**Checks**: page rendered at 1820 and 500 wide; the fit check measures unrounded widths (a `scrollWidth` check missed a 0.3 px overflow that showed "Top-rat…"). `public/demos/**` is outside lint; no code touched, `pnpm check` not run.
+**Next**: his 17 / 19.
+
 ## 2026-12-21 08:23 UTC — phase1101: one price, one word — "median home price" on every card and page; cities priced from their own FMLS sales; one list of card figures
 
 **Owner**: 「为啥两套 能统一吗 而且能统一说明吗 一会儿median sale 一会儿median home price 太乱了」 → my plan (one list; every card's price = the middle of the homes sold there, "median home price"; cities from FMLS; the census table labelled) → 「好 那9个如果没有就用城市的median home price」.
