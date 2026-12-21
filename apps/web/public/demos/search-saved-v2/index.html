@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Search 第二版：More 的大类、两种结果视图</title>
+<style>
+:root{--bg:#fff;--well:#F2F2F2;--border:#E2E2E2;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--green:#0E4534;--page:#F4F4F2;
+--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 80px}
+h1{font-family:var(--serif);font-size:28px;margin:0 0 10px}
+.lead{font-size:15px;line-height:1.7;color:#333;max-width:780px;margin:0 0 6px}
+section{margin-top:34px;border-top:2px solid #111;padding-top:16px}
+section>h2{font-size:21px;margin:0 0 6px}
+section>p{font-size:14.5px;line-height:1.65;color:#444;max-width:780px;margin:0 0 14px}
+.row{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 14px;align-items:flex-start}
+.col{flex:0 0 auto}
+.lbl{font-size:14px;font-weight:700;margin:0 4px 8px;color:var(--green)}
+.cap{font-size:13px;color:#555;margin:10px 4px 0;line-height:1.55;max-width:320px}
+.list{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 20px;max-width:780px;margin-top:14px}
+.list h3{font-size:16px;margin:0 0 6px}.list li{font-size:14.5px;line-height:1.75;color:#333}.list ul,.list ol{margin:0;padding-left:22px}
+table.t{border-collapse:collapse;font-size:14px;line-height:1.55;max-width:780px;width:100%;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:14px}
+table.t td,table.t th{padding:8px 12px;border-top:1px solid var(--border);vertical-align:top;text-align:left}
+table.t tr:first-child th{border-top:0;font-size:13px;color:#555}
+table.t td:first-child{font-weight:600}
+table.t td.ok{color:var(--green);font-weight:600;white-space:nowrap}
+table.t td.wait{color:#B45309;font-weight:600;white-space:nowrap}
+table.t td.no{color:#737373;font-weight:600;white-space:nowrap}
+
+/* A 390 x 844 pt phone, drawn at 0.8. Everything inside is in the app's own points. */
+.phone{width:328px;border-radius:44px;background:#000;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.clip{width:312px;height:675px;border-radius:37px;overflow:hidden;position:relative;background:#fff}
+.scr{width:390px;height:844px;transform:scale(.8);transform-origin:0 0;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;font-size:15px;user-select:none;-webkit-user-select:none}
+.scr [data-act]{cursor:pointer}
+.st{height:54px;flex:0 0 auto;display:flex;justify-content:space-between;align-items:flex-end;padding:0 32px 8px;font-size:16px;font-weight:600}
+.box{margin:5px 16px 0;height:48px;border-radius:24px;background:var(--well);display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;color:var(--ink3);font-size:16px;flex:0 0 auto}
+.box span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box .view{flex:0 0 auto;width:36px;height:36px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.slots{display:flex;gap:6px;padding:12px 16px 6px;overflow-x:auto;flex:0 0 auto;align-items:center;scrollbar-width:none}
+.slots::-webkit-scrollbar{display:none}
+.slot{flex:0 0 auto;height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--border);display:flex;align-items:center;gap:4px;font-weight:500;white-space:nowrap}
+.slot svg{color:var(--ink2);margin-left:1px}
+.slot.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}.slot.on svg{color:#fff}
+.clear{flex:0 0 auto;color:var(--green);font-weight:600;padding:0 4px}
+.count{display:flex;justify-content:space-between;padding:10px 16px 8px;font-size:14px;color:var(--ink2);flex:0 0 auto}
+.results{flex:1;overflow-y:auto;padding:0 16px 150px;scrollbar-width:none}
+.results::-webkit-scrollbar{display:none}
+.none{font-size:14px;color:var(--ink2);padding:10px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:14px}
+.cover{position:relative;border-radius:14px;overflow:hidden;background:var(--well);aspect-ratio:4/3}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:7px;top:7px;background:rgba(255,255,255,.92);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:600}
+.tile b{display:block;font-size:16px;font-weight:600;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span.pr{color:var(--green);font-weight:600}
+/* the words on the photograph: two across (small), or the full width (big) */
+.grid.photo{row-gap:10px;margin-top:6px}
+.small .cover{aspect-ratio:3/4}
+.on-photo{position:absolute;left:0;right:0;bottom:0;padding:44px 10px 9px;color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.72))}
+.on-photo b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.on-photo span{display:block;font-size:13.5px;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.on-photo span em{font-style:normal;font-weight:600;color:#fff}
+.big{grid-column:1/-1}
+.big .cover{aspect-ratio:16/10;border-radius:16px}
+.big .on-photo{padding:54px 14px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.big .on-photo b{font-size:19px;font-weight:700}
+.big .on-photo span{font-size:14px}
+.big .on-photo .p2{flex:0 0 auto;font-size:16px;font-weight:600;color:#fff}
+.big .on-photo div{min-width:0}
+.heart{position:absolute;right:7px;top:7px;width:30px;height:30px;border-radius:15px;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center}
+
+.switch{position:absolute;left:0;right:0;bottom:95px;display:flex;justify-content:center;pointer-events:none}
+.switch span{height:44px;padding:0 22px;border-radius:22px;background:var(--green);color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;background:#fff;border-top:1px solid var(--border);display:flex;padding:8px 10px 0}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--ink3)}
+.tabs div.on{color:var(--green);font-weight:700}
+
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;display:flex;flex-direction:column}
+.sheet.medium{height:422px}.sheet.large{height:760px}
+.grab{width:36px;height:5px;border-radius:3px;background:#D0D0D0;margin:8px auto 10px;flex:0 0 auto}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:0 20px 8px;flex:0 0 auto}
+.shead b{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.shead span{color:var(--green);font-weight:600}
+.sbody{flex:1;overflow-y:auto;padding:0 20px 16px;scrollbar-width:none}
+.sbody::-webkit-scrollbar{display:none}
+.sfoot{border-top:1px solid var(--border);padding:10px 20px 34px;flex:0 0 auto}
+.done{height:52px;border-radius:26px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+/* today's option: a bordered cell, a green edge and a tick when chosen */
+.opts{display:flex;flex-wrap:wrap;justify-content:space-between;row-gap:8px}
+.opt{width:48.5%;min-height:46px;border:1px solid var(--border);border-radius:10px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.opt.wide{width:100%}
+.opt.on{border:1.5px solid var(--green);color:var(--green);font-weight:600}
+.opt.off{color:#C9C9C9;cursor:default}
+.sec{border-top:1px solid var(--border);padding:12px 0 6px}
+.sec>b{display:block;font-size:15px;font-weight:600;padding-bottom:8px}
+.sec>b i{font-style:normal;font-weight:400;color:var(--ink2)}
+
+/* proposed: one line per question, the chosen part filled */
+.grp{font-size:19px;font-weight:700;letter-spacing:-.2px;padding:18px 0 2px}
+.grp:first-child{padding-top:4px}
+.q{padding:6px 0}
+.q>span{display:block;font-size:14px;color:var(--ink2);padding-bottom:5px}
+.bar{display:flex;height:40px;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.bar div{flex:1;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:500;border-left:1px solid var(--border);white-space:nowrap}
+.bar div:first-child{border-left:0}
+.bar div.on,.cell.on{background:var(--green);color:#fff;font-weight:600;border-color:var(--green)}
+.bar div.off,.cell.off{color:#C9C9C9;cursor:default}
+.cells{display:grid;gap:8px}
+.cells.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.cells.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.cells.c2{grid-template-columns:1fr 1fr}.cells.c1{grid-template-columns:1fr}
+.cell{height:40px;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;white-space:nowrap;padding:0 4px}
+.cells.c2 .cell,.cells.c1 .cell{font-size:15px;height:44px}
+/* a line that waits on data: drawn in its place, takes no tap */
+.q.wait,.cell.later{opacity:.42}
+.cell.later{border-style:dashed}
+.q.wait>span::after{content:"  · not in the data yet";font-style:italic}
+
+/* Price: one line, two handles */
+.figure{font-family:var(--serif);font-size:26px;font-weight:700;text-align:center;padding:26px 0 30px}
+.track{position:relative;height:44px;margin:0 15px;touch-action:none}
+.track::before{content:"";position:absolute;left:-15px;right:-15px;top:20px;height:4px;border-radius:2px;background:var(--border)}
+.fill{position:absolute;top:20px;height:4px;background:var(--green)}
+.thumb{position:absolute;top:7px;width:30px;height:30px;margin-left:-15px;border-radius:15px;background:#fff;border:1px solid #CFCFCF;box-shadow:0 2px 6px rgba(0,0,0,.22);touch-action:none;cursor:grab}
+.thumb::after{content:"";position:absolute;inset:-9px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding-top:2px}
+
+/* Saved */
+.shdr{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 20px 0;margin-bottom:10px;flex:0 0 auto}
+.shdr h4{font-family:var(--serif);font-size:32px;font-weight:700;margin:0;line-height:38px}
+.btns{display:flex;gap:8px;padding-bottom:3px}
+.ib{min-height:34px;display:flex;align-items:center;padding:0 12px;border-radius:11px;border:1px solid var(--border);font-weight:600}
+.results.sv{padding:0 20px 110px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Search 第二版：More 的大类、两种结果视图</h1>
+<p class="lead">按你上一条的四句话改的。Where 不按县了；More 重新分了大类、换了说法、查了一遍漏的；结果页画了「两种都支持」的两种做法；Saved 按 A 做。手机都能点。数据还是线上 244 个有片子的小区。</p>
+
+<section>
+<h2>一、Where：不按县，保持城市</h2>
+<p>县的那一版作废。Where 还是现在这样：一张城市的表，小区多的城市在前。唯一的变化是选中的样子和别处统一成整块填绿（下面任何一台手机点第一排的 Where 能看到）。</p>
+<p>不靠行政划分、买家又常用的说法是高速：「沿 400」「85 那边」。这个我放进了 More 的 Commute 里（第二块），没有放进 Where。</p>
+</section>
+
+<section>
+<h2>二、More：四个大类，房子在最前面</h2>
+<div class="list"><ol>
+<li><b>The home</b>（房子本身，放最前）：面积、地块、建造年份。</li>
+<li><b>The community</b>：小区是哪一种（Gated、Golf、Lake、New construction）、公共设施、HOA 月费。</li>
+<li><b>Schools</b>：单独一类，一行。</li>
+<li><b>Commute</b>：单独一类，靠哪条高速、开到高速几分钟。</li>
+</ol></div>
+<div class="list"><h3>说法改成买家平常说的</h3><ul>
+<li>Home size → <b>Square feet</b>；HOA dues → <b>HOA fee</b>；School grade → <b>School rating</b>；To the highway → <b>Drive to the highway</b>。</li>
+<li>HOA 从「三档选哪档」改成「最多多少」：$100 / $200 / $300 以内。买家是按上限想的。</li>
+<li>原来八个设施混在一起。Gated、Golf、Lake 其实是「什么样的小区」，买家说 gated community、golf community；Pool、Tennis、Clubhouse 才是设施。拆成两行。</li>
+<li>新加两项现在就有数据的：<b>靠哪条高速</b>（GA-400、I-85 等八条）和 <b>New construction</b>（最近成交里有 2025 年以后建的房子，说明还在盖、能买到新房，66 个）。</li>
+</ul></div>
+<div class="row" id="more" style="margin-top:14px"></div>
+
+<table class="t">
+<tr><th>查了一遍，漏的</th><th>放哪</th><th>数据</th></tr>
+<tr><td>靠哪条高速</td><td>Commute</td><td class="ok">有，已画进去</td></tr>
+<tr><td>New construction</td><td>The community</td><td class="ok">有，已画进去</td></tr>
+<tr><td>Bedrooms 卧室数</td><td>The home 第一行。买家除了价格最常筛的一项，我们现在没有</td><td class="wait">要补数据</td></tr>
+<tr><td>Primary bedroom on main（主卧在一楼）、Basement（地下室）、3-car garage</td><td>The home</td><td class="wait">要补数据</td></tr>
+<tr><td>更多设施：Fitness center、Trails、Dog park</td><td>Amenities</td><td class="wait">要补数据</td></tr>
+<tr><td>55+ community</td><td>The community</td><td class="wait">要先确认 FMLS 有没有这一栏</td></tr>
+<tr><td>现在有房在卖</td><td>不建议加</td><td class="no">244 个里 224 个都有，筛不掉什么</td></tr>
+<tr><td>指定某所学校</td><td>不放 More</td><td class="no">在搜索框里打学校名已经能搜</td></tr>
+</table>
+<p style="margin-top:14px">「要补数据」的意思：FMLS 每套房子都有这些栏，但我们汇总到小区的时候只取了房型、年份、面积、地块、HOA、设施，没取这几栏。要改汇总程序、重跑一遍所有小区，不花钱。右边第三台手机画了补完以后的样子，淡色的几行就是这些，现在点不了。</p>
+</section>
+
+<section>
+<h2>三、结果页：两种都支持</h2>
+<p>可以。两种做法：</p>
+<div class="list"><ul>
+<li><b>① 一个切换按钮（我推荐）</b>：搜索框最右边一个小圆钮，点一下在「两列」和「一列大图」之间换，记住上次用的。默认两列。代价是多一个按钮。</li>
+<li><b>② 不加按钮，混着排</b>：一张大图，下面四张小的，再一张大图，这样循环。一屏里既有大图又有信息量。代价是哪张变大图没有道理，只是轮到它了，而且列表是「最合适的排前面」，大图会被当成特别推荐。</li>
+</ul></div>
+<div class="row" id="results" style="margin-top:14px"></div>
+<p>按钮上画的是「点了会变成的样子」：两列时画一个大方块，大图时画四个小方块，和下面的 Map 按钮一个道理。你一向要字不要图标；这里用图标是因为搜索框里放不下两个词。要字的话可以放在第一排筛选按钮的最后，但那一排已经满了，会被挤到要横滑才看得到。</p>
+</section>
+
+<section>
+<h2>四、Saved：按 A 做</h2>
+<p>Filter 和 Compare 都在标题右边，一样高、一样的框，下面那一行去掉。这块不用再看演示，我直接在 app 里改，改完告诉你。</p>
+<div class="row" id="saved"></div>
+</section>
+
+<div class="list">
+<h3>怎么回</h3>
+<ul>
+<li><b>More</b>：回「More 可以」，或者写哪个大类、哪个说法要改。要补数据的那几项，要哪些就写哪些（比如「卧室数和主卧一楼要」），我去改汇总程序。</li>
+<li><b>结果页</b>：回「①」或「②」。选 ① 的话顺便说默认用哪种（我建议默认两列）。</li>
+<li><b>上一版还没回的两项</b>，这一版的手机里都按提议画着：Price 改成拖条（点第一排的 Price 试）、Home 改叫 Home type 留在第一排。要就回「拖条要，Home type 要」，不要就写「不变」。</li>
+</ul>
+</div>
+</div>
+
+<script src="/demos/search-saved-v2/data.js"></script>
+<script>
+const P = window.PLACES;
+const cover = (p) => `https://www.percho.co/api/photo/cover/${p.img}`;
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+// ── Words ────────────────────────────────────────────────────────────────
+const short = (v) => { const k = Math.round(v / 1000); return k < 1000 ? `$${k}K` : `$${(v / 1e6).toFixed(1).replace(/\.0$/, "")}M`; };
+const exact = (v) => v < 1e6 ? `$${v / 1000}K` : `$${+(v / 1e6).toFixed(2)}M`;
+const range = (p) => p.lo == null ? "" : short(p.lo) === short(p.hi) ? short(p.lo) : `${short(p.lo)}–${short(p.hi)}`;
+const several = (labels, none) => labels.length === 0 ? none : labels.length > 1 ? `${labels[0]} +${labels.length - 1}` : labels[0];
+
+// ── The options, today's and the proposed ───────────────────────────────
+const KINDS = [["house", "Houses"], ["townhome", "Townhomes"], ["condo", "Condos"]];
+const AMEN = [["pool", "Pool"], ["clubhouse", "Clubhouse"], ["tennis", "Tennis"], ["playground", "Playground"], ["pickleball", "Pickleball"], ["gated", "Gated"], ["golf", "Golf"], ["lake", "Lake"]];
+const builtBand = (y) => y >= 2020 ? "new" : y >= 2005 ? "mid" : "old";
+const sizeBand = (s) => s < 2500 ? "small" : s < 3500 ? "mid" : "large";
+const duesBand = (d) => d < 100 ? "low" : d < 200 ? "mid" : "high";
+const NOW = {
+  grade: [[2, "A− or better"], [4, "B or better"]],
+  minutes: [[10, "10 min or less"], [15, "15 min or less"]],
+  built: [["new", "Since 2020"], ["mid", "2005 – 2019"], ["old", "Before 2005"]],
+  size: [["small", "Under 2,500"], ["mid", "2,500 – 3,500"], ["large", "Over 3,500"]],
+  dues: [["low", "Under $100"], ["mid", "$100 – $200"], ["high", "Over $200"]],
+  lot: [[0.33, "1/3 acre or more"]],
+};
+const NEW = {
+  size: [["small", "Under 2,500"], ["mid", "2,500–3,500"], ["large", "Over 3,500"]],
+  lot: [[0.25, "1/4 acre"], [0.33, "1/3 acre"], [0.5, "1/2 acre"], [1, "1 acre"]],
+  built: [["old", "Before 2005"], ["mid", "2005–2019"], ["new", "2020 or newer"]],
+  type: [["gated", "Gated"], ["golf", "Golf"], ["lake", "Lake"], ["new", "New construction"]],
+  am: [["pool", "Pool"], ["tennis", "Tennis"], ["pickleball", "Pickleball"], ["clubhouse", "Clubhouse"], ["playground", "Playground"]],
+  duesMax: [[100, "$100"], [200, "$200"], [300, "$300"]],
+  grade: [[3, "B+"], [2, "A−"], [1, "A"], [0, "A+"]],
+  hw: [["GA-400", "GA-400"], ["I-85", "I-85"], ["I-75", "I-75"], ["I-575", "I-575"], ["I-285", "I-285"], ["GA-316", "GA-316"], ["I-985", "I-985"], ["I-20", "I-20"]],
+  minutes: [[5, "5 min"], [10, "10 min"], [15, "15 min"]],
+};
+/** What a community has: an amenity the listings name, or homes built this year or last. */
+const has = (p, key) => key === "new" ? p.bhi != null && p.bhi >= 2025 : p.am.includes(key);
+// The price line's stops: $25K to $1M, $50K to $2M, $250K to $3M; the last is "no top".
+const STEPS = [];
+for (let v = 100; v <= 1000; v += 25) STEPS.push(v * 1000);
+for (let v = 1050; v <= 2000; v += 50) STEPS.push(v * 1000);
+for (let v = 2250; v <= 3000; v += 250) STEPS.push(v * 1000);
+const LAST = STEPS.length - 1;
+
+const cityN = {};
+for (const p of P) cityN[p.c] = (cityN[p.c] || 0) + 1;
+const CITIES = Object.keys(cityN).sort((a, b) => cityN[b] - cityN[a] || a.localeCompare(b));
+
+// ── The conditions ───────────────────────────────────────────────────────
+const fresh = () => ({ where: [], lo: 0, hi: LAST, kinds: [], grade: null, minutes: null, am: [], built: [], size: [], dues: [], duesMax: null, lot: null, hw: [] });
+function pass(p, s) {
+  if (s.where.length && !s.where.includes(p.c)) return false;
+  if ((s.lo > 0 || s.hi < LAST) && (p.lo == null || (s.lo > 0 && p.hi < STEPS[s.lo]) || (s.hi < LAST && p.lo > STEPS[s.hi]))) return false;
+  if (s.kinds.length && !s.kinds.some((k) => p.kinds.includes(k))) return false;
+  if (s.grade != null && !(p.g != null && p.g <= s.grade)) return false;
+  if (s.minutes != null && !(p.m != null && p.m <= s.minutes)) return false;
+  if (!s.am.every((a) => has(p, a))) return false;
+  if (s.built.length && !(p.b != null && s.built.includes(builtBand(p.b)))) return false;
+  if (s.size.length && !(p.sq != null && s.size.includes(sizeBand(p.sq)))) return false;
+  if (s.dues.length && !(p.dues != null && s.dues.includes(duesBand(p.dues)))) return false;
+  if (s.duesMax != null && !(p.dues != null && p.dues <= s.duesMax)) return false;
+  if (s.lot != null && !(p.lot != null && p.lot >= s.lot)) return false;
+  if (s.hw.length && !s.hw.includes(p.hw)) return false;
+  return true;
+}
+const found = (s) => P.filter((p) => pass(p, s));
+const left = (s, patch) => found({ ...s, ...patch }).length;
+const MORE = ["grade", "minutes", "am", "built", "size", "dues", "duesMax", "lot", "hw"];
+const isSet = (v) => v != null && !(Array.isArray(v) && v.length === 0);
+const moreN = (s) => MORE.filter((g) => isSet(s[g])).length;
+const priceSet = (s) => s.lo > 0 || s.hi < LAST;
+const narrowed = (s) => s.where.length + s.kinds.length > 0 || priceSet(s) || moreN(s) > 0;
+function priceWords(s, none) {
+  if (s.lo > 0 && s.hi < LAST) return `${exact(STEPS[s.lo])}–${exact(STEPS[s.hi])}`;
+  if (s.lo > 0) return `${exact(STEPS[s.lo])}+`;
+  if (s.hi < LAST) return `Up to ${exact(STEPS[s.hi])}`;
+  return none;
+}
+function priceFigure(s) {
+  if (s.lo > 0 && s.hi < LAST) return `${exact(STEPS[s.lo])} – ${exact(STEPS[s.hi])}`;
+  if (s.lo > 0) return `${exact(STEPS[s.lo])} and up`;
+  if (s.hi < LAST) return `Up to ${exact(STEPS[s.hi])}`;
+  return "All prices";
+}
+
+// ── Drawing ──────────────────────────────────────────────────────────────
+const ICON = {
+  caret: '<svg width="9" height="6" viewBox="0 0 9 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l3.5 3.5L8 1"/></svg>',
+  glass: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#737373" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M12 12l4.5 4.5"/></svg>',
+  // the view a tap goes to: one large card, or four small
+  toBig: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="14" height="12" rx="2.5"/></svg>',
+  toGrid: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="5.6" height="5.6" rx="1.3"/><rect x="10.4" y="2" width="5.6" height="5.6" rx="1.3"/><rect x="2" y="10.4" width="5.6" height="5.6" rx="1.3"/><rect x="10.4" y="10.4" width="5.6" height="5.6" rx="1.3"/></svg>',
+  feed: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>',
+  search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  saved: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.6A4.2 4.2 0 0112 8a4.2 4.2 0 017 2.4C19 15.6 12 20 12 20z"/></svg>',
+  you: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.700 7.5 5.500"/></svg>',
+  pin: '<svg width="13" height="16" viewBox="0 0 13 16" fill="none" stroke="#fff" stroke-width="1.8"><path d="M6.5 15S1 9.8 1 6.3a5.5 5.500 0 0111 0C12 9.8 6.5 15 6.5 15z"/><circle cx="6.5" cy="6.3" r="1.3" fill="#fff"/></svg>',
+  heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 20.5s-8-5-8-10.900A4.600 4.600 0 0112 7a4.600 4.600 0 018 2.600c0 5.900-8 10.900-8 10.900z"/></svg>',
+};
+const statusBar = '<div class="st"><span>9:41</span><span>5G ▮</span></div>';
+const tabs = (on) => `<div class="tabs">${[["feed", "Feed"], ["search", "Search"], ["saved", "Saved"], ["you", "You"]].map(([k, l]) => `<div class="${k === on ? "on" : ""}">${ICON[k]}${l}</div>`).join("")}</div>`;
+const img = (p) => `<img loading="lazy" src="${cover(p)}" alt="">`;
+const TILE = {
+  now: (p, extra = "") => `<div class="tile"><div class="cover">${img(p)}<span class="tag">Community</span>${extra}</div><b>${esc(p.n)}</b><span>${esc(p.c)}, ${p.s}</span><span class="pr">${range(p)}</span></div>`,
+  small: (p) => `<div class="tile small"><div class="cover">${img(p)}<span class="tag">Community</span><div class="on-photo"><b>${esc(p.n)}</b><span>${range(p) ? `<em>${range(p)}</em> · ` : ""}${esc(p.c)}</span></div></div></div>`,
+  big: (p) => `<div class="tile big"><div class="cover">${img(p)}<span class="tag">Community</span><div class="on-photo"><div><b>${esc(p.n)}</b><span>${esc(p.c)}, ${p.s}</span></div><span class="p2">${range(p)}</span></div></div></div>`,
+};
+/** One large card, then four small, round again. */
+const mixed = (list) => list.map((p, i) => (i % 5 === 0 ? TILE.big(p) : TILE.small(p))).join("");
+
+const opt = (label, on, n, act, wide) => `<div class="opt${wide ? " wide" : ""}${on ? " on" : n === 0 ? " off" : ""}" ${on || n > 0 ? `data-act="${act}"` : ""}><span>${label}</span>${on ? "<span>✓</span>" : ""}</div>`;
+const seg = (label, on, n, act) => `<div class="${on ? "on" : n === 0 ? "off" : ""}" ${on || n > 0 ? `data-act="${act}"` : ""}>${label}</div>`;
+const cell = (label, on, n, act) => `<div class="cell${on ? " on" : n === 0 ? " off" : ""}" ${on || n > 0 ? `data-act="${act}"` : ""}>${label}</div>`;
+const tog = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+
+/** A group that takes several: each option with how many it would leave. `am` narrows as it adds up; the rest are any-of. */
+const severalOf = (s, group, options, draw, wide) => options.map(([v, l]) =>
+  draw(l, s[group].includes(v), left(s, { [group]: group === "am" ? [...new Set([...s.am, v])] : [v] }), `tog:${group}:${v}`, wide)).join("");
+/** A group that takes one value. */
+const oneOf = (s, group, options, draw) => options.map(([v, l]) => draw(l, s[group] === v, left(s, { [group]: v }), `one:${group}:${v}`)).join("");
+
+function sheetBody(ph) {
+  const { s, opt: o } = ph;
+  const isNow = o.sheets === "now";
+  if (ph.open === "where") return isNow
+    ? `<div class="opts">${severalOf(s, "where", CITIES.map((c) => [c, c]), opt)}</div>`
+    : `<div class="cells c2">${severalOf(s, "where", CITIES.map((c) => [c, c]), cell)}</div>`;
+  if (ph.open === "price") {
+    const a = (s.lo / LAST) * 100, b = (s.hi / LAST) * 100;
+    return `<div class="figure">${priceFigure(s)}</div><div class="track"><div class="fill" style="left:${a}%;width:${b - a}%"></div><div class="thumb" data-thumb="lo" style="left:${a}%"></div><div class="thumb" data-thumb="hi" style="left:${b}%"></div></div><div class="ends"><span>$100K</span><span>$3M+</span></div>`;
+  }
+  if (ph.open === "kinds") return `<div class="cells c1">${severalOf(s, "kinds", KINDS, cell)}</div>`;
+  if (isNow) {
+    const sec = (title, note, inner) => `<div class="sec"><b>${title}${note ? `<i>  ${note}</i>` : ""}</b><div class="opts">${inner}</div></div>`;
+    return sec("School grade", "", oneOf(s, "grade", NOW.grade, opt)) + sec("To the highway", "", oneOf(s, "minutes", NOW.minutes, opt)) +
+      sec("Amenities", "", severalOf(s, "am", AMEN, opt)) + sec("Year built", "", severalOf(s, "built", NOW.built, opt)) +
+      sec("Home size", "sq ft", severalOf(s, "size", NOW.size, opt)) + sec("Lot size", "", oneOf(s, "lot", NOW.lot, opt)) +
+      sec("HOA dues", "a month", severalOf(s, "dues", NOW.dues, opt));
+  }
+  const more = o.sheets === "later";
+  const q = (label, inner) => `<div class="q"><span>${label}</span>${inner}</div>`;
+  const wait = (label, inner) => more ? `<div class="q wait"><span>${label}</span>${inner}</div>` : "";
+  const bar = (inner) => `<div class="bar">${inner}</div>`;
+  const inert = (words) => words.map((w) => `<div>${w}</div>`).join("");
+  const cellsOf = (words) => words.map((w) => `<div class="cell">${w}</div>`).join("");
+  const laterCells = (words) => words.map((w) => `<div class="cell later">${w}</div>`).join("");
+  return `<div class="grp">The home</div>` +
+    wait("Bedrooms, at least", bar(inert(["2", "3", "4", "5"]))) +
+    q("Square feet", bar(severalOf(s, "size", NEW.size, seg))) +
+    q("Lot size, at least", bar(oneOf(s, "lot", NEW.lot, seg))) +
+    q("Year built", bar(severalOf(s, "built", NEW.built, seg))) +
+    wait("Features", `<div class="cells c3">${cellsOf(["Primary on main", "Basement", "3-car garage"])}</div>`) +
+    `<div class="grp">The community</div>` +
+    q("Kind of community", `<div class="cells c2">${severalOf(s, "am", NEW.type, cell)}${more ? laterCells(["55+"]) : ""}</div>`) +
+    q("Amenities", `<div class="cells c3">${severalOf(s, "am", NEW.am, cell)}${more ? laterCells(["Fitness center", "Trails", "Dog park"]) : ""}</div>`) +
+    q("HOA fee a month, at most", bar(oneOf(s, "duesMax", NEW.duesMax, seg))) +
+    `<div class="grp">Schools</div>` +
+    q("School rating, at least", bar(oneOf(s, "grade", NEW.grade, seg))) +
+    `<div class="grp">Commute</div>` +
+    q("Nearest highway", `<div class="cells c4">${severalOf(s, "hw", NEW.hw, cell)}</div>`) +
+    q("Drive to the highway, at most", bar(oneOf(s, "minutes", NEW.minutes, seg)));
+}
+
+const TITLE = { where: "Where", price: "Price", kinds: "Home type", more: "More" };
+const doneWords = (n) => n > 0 ? `Show ${n} ${n === 1 ? "place" : "places"}` : "Nothing matches all of it";
+function draw(ph) {
+  const { s, opt: o } = ph;
+  const isNow = o.sheets === "now";
+  const list = found(s);
+  const keep = { results: ph.el.querySelector(".results")?.scrollTop ?? 0, sbody: ph.el.querySelector(".sbody")?.scrollTop ?? 0, was: ph.drawn };
+  const more = moreN(s);
+  const slot = (name, words, on) => `<div class="slot${on ? " on" : ""}" data-act="open:${name}">${words}${ICON.caret}</div>`;
+  const slots = slot("where", several(s.where, "Where"), s.where.length > 0) + slot("price", priceWords(s, "Price"), priceSet(s)) +
+    slot("kinds", several(KINDS.filter((k) => s.kinds.includes(k[0])).map((k) => k[1]), isNow ? "Home" : "Home type"), s.kinds.length > 0) +
+    slot("more", more ? `More · ${more}` : "More", more > 0);
+  const plain = o.tiles !== "now";
+  const count = plain
+    ? (list.length === 0 ? `<div class="none">Nothing matches all of it.</div>` : "")
+    : `<div class="count"><span>${list.length > 0 ? `${list.length} ${list.length === 1 ? "place" : "places"}` : "Nothing matches."}</span>${narrowed(s) ? `<span class="clear" data-act="clear">Clear</span>` : ""}</div>`;
+  const tiles = o.tiles === "now" ? list.map((p) => TILE.now(p)).join("")
+    : o.tiles === "mix" ? mixed(list)
+    : list.map((p) => TILE[ph.view](p)).join("");
+  const view = o.tiles === "switch" ? `<div class="view" data-act="view">${ph.view === "small" ? ICON.toBig : ICON.toGrid}</div>` : "";
+  const sheet = ph.open ? `<div class="scrim" data-act="close"></div><div class="sheet ${ph.open === "where" || ph.open === "more" ? "large" : "medium"}"><div class="grab"></div><div class="shead"><b>${isNow && ph.open === "kinds" ? "Home" : TITLE[ph.open]}</b><span data-act="reset">Reset</span></div><div class="sbody">${sheetBody(ph)}</div><div class="sfoot"><div class="done" data-act="close">${doneWords(list.length)}</div></div></div>` : "";
+  ph.el.innerHTML = `<div class="phone"><div class="clip"><div class="scr">${statusBar}<div class="box">${ICON.glass}<span>city, community, home address, school…</span>${view}</div>
+    <div class="slots">${slots}${plain && narrowed(s) ? `<span class="clear" data-act="clear">Clear</span>` : ""}</div>${plain ? "" : count}
+    <div class="results">${plain ? count : ""}<div class="grid${plain ? " photo" : ""}">${tiles}</div></div>
+    <div class="switch"><span>${ICON.pin}Map</span></div>${tabs("search")}${sheet}</div></div></div>`;
+  ph.drawn = ph.open;
+  ph.el.querySelector(".results").scrollTop = ph.jump ? 0 : keep.results;
+  ph.jump = false;
+  const body = ph.el.querySelector(".sbody");
+  if (body && keep.was === ph.open) body.scrollTop = keep.sbody;
+}
+
+function act(ph, a) {
+  const [verb, group, raw] = a.split(":");
+  const s = ph.s;
+  if (verb === "open") ph.open = group;
+  else if (verb === "close") ph.open = null;
+  else if (verb === "clear") ph.s = fresh();
+  else if (verb === "view") { ph.view = ph.view === "small" ? "big" : "small"; ph.jump = true; }
+  else if (verb === "tog") s[group] = tog(s[group], raw);
+  else if (verb === "one") { const v = Number(raw); s[group] = s[group] === v ? null : v; }
+  else if (verb === "reset") {
+    if (ph.open === "where") s.where = [];
+    else if (ph.open === "price") { s.lo = 0; s.hi = LAST; }
+    else if (ph.open === "kinds") s.kinds = [];
+    else for (const g of MORE) s[g] = Array.isArray(s[g]) ? [] : null;
+  }
+  draw(ph);
+}
+
+/** A handle under a finger: the figure, the line and the button move; the list waits for the lift. */
+function drag(ph, e) {
+  const thumb = e.target.closest("[data-thumb]") ?? nearest(ph, e);
+  if (!thumb) return;
+  e.preventDefault();
+  const track = ph.el.querySelector(".track");
+  const which = thumb.dataset.thumb;
+  const move = (ev) => {
+    const r = track.getBoundingClientRect();
+    let i = Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * LAST);
+    if (which === "lo") i = Math.min(i, ph.s.hi - 1); else i = Math.max(i, ph.s.lo + 1);
+    ph.s[which] = i;
+    const a = (ph.s.lo / LAST) * 100, b = (ph.s.hi / LAST) * 100;
+    ph.el.querySelector('[data-thumb="lo"]').style.left = `${a}%`;
+    ph.el.querySelector('[data-thumb="hi"]').style.left = `${b}%`;
+    Object.assign(ph.el.querySelector(".fill").style, { left: `${a}%`, width: `${b - a}%` });
+    ph.el.querySelector(".figure").textContent = priceFigure(ph.s);
+    ph.el.querySelector(".done").textContent = doneWords(found(ph.s).length);
+  };
+  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); draw(ph); };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+  move(e);
+}
+/** A touch on the line itself takes the nearer handle. */
+function nearest(ph, e) {
+  const track = e.target.closest(".track");
+  if (!track) return null;
+  const r = track.getBoundingClientRect();
+  const at = ((e.clientX - r.left) / r.width) * LAST;
+  return ph.el.querySelector(`[data-thumb="${Math.abs(at - ph.s.lo) <= Math.abs(at - ph.s.hi) ? "lo" : "hi"}"]`);
+}
+
+function phone(opt, start = {}) {
+  const el = document.createElement("div");
+  const ph = { el, opt, s: { ...fresh(), ...(start.s ?? {}) }, open: start.open ?? null, view: start.view ?? "small", drawn: null, jump: false };
+  el.addEventListener("click", (e) => { const t = e.target.closest("[data-act]"); if (t && el.contains(t)) act(ph, t.dataset.act); });
+  el.addEventListener("pointerdown", (e) => { if (e.target.closest(".track")) drag(ph, e); });
+  draw(ph);
+  return el;
+}
+function col(into, label, node, caption) {
+  const c = document.createElement("div");
+  c.className = "col";
+  c.innerHTML = `<div class="lbl">${label}</div>`;
+  c.append(node);
+  if (caption) c.insertAdjacentHTML("beforeend", `<div class="cap">${caption}</div>`);
+  document.getElementById(into).append(c);
+}
+
+col("more", "现在", phone({ tiles: "now", sheets: "now" }, { open: "more" }), "七小节，学区和高速在最前，房子的在后面。");
+col("more", "提议：现在的数据就能做", phone({ tiles: "switch", sheets: "new" }, { open: "more", s: { size: ["mid", "large"], am: ["pool"], grade: 2 } }), "每一项都能点，按钮上的个数是真的。先替你选了几项看选中的样子。往下滑还有 Schools 和 Commute。");
+col("more", "补完数据以后", phone({ tiles: "switch", sheets: "later" }, { open: "more" }), "淡色的几行是表里「要补数据」的，画在它们会在的位置，现在点不了。别的行照常能点。");
+
+col("results", "① 搜索框右边一个切换按钮", phone({ tiles: "switch", sheets: "new" }), "点搜索框最右边的小圆钮试试。第一排的四个筛选按钮也都能点。");
+col("results", "② 不加按钮，大图小图混排", phone({ tiles: "mix", sheets: "new" }), "一张大的，四张小的，循环。");
+
+// ── Saved, as it will be built ───────────────────────────────────────────
+const SAVED = ["Edinburgh", "The River Club", "Windward", "Vickery", "Seven Oaks", "Sugarloaf Country Club"].map((n) => P.find((p) => p.n === n)).filter(Boolean);
+const sv = document.createElement("div");
+sv.innerHTML = `<div class="phone"><div class="clip"><div class="scr">${statusBar}<div class="shdr"><h4>Saved</h4><div class="btns"><span class="ib">Filter</span><span class="ib">Compare</span></div></div><div class="results sv"><div class="grid">${SAVED.map((p) => TILE.now(p, `<span class="heart">${ICON.heart}</span>`)).join("")}</div></div>${tabs("saved")}</div></div></div>`;
+col("saved", "要做成的样子", sv, "");
+</script>
+</body>
+</html>

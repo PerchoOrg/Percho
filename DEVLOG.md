@@ -28,6 +28,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 04:44 UTC — phase1090: demo v2 — More in four groups, two result views; Where stays cities
+
+**Owner**, on `/demos/search-saved-v1`: 「不要county 很多人不知道county名字 行政划分不利于搜索 / school和commute有啥关系不要硬凑 重新设计大类 看看还有啥遗漏的 home本身相关的可以放在前面 要用买家更习惯的语言 / b感觉不错大图 但是a一屏里的信息量大 要不两个都支持？ / saved听你的」.
+**Read as**: Where by county is refused; More is to be regrouped with the home first, in a buyer's words, and checked for what is missing; the two result layouts may both be offered — a question, so drawn; Saved is A (Filter and Compare beside the title) and is to be built. He did not answer the price line or "Home type" — both still open, and asked again on the page.
+**Actions**: `apps/web/public/demos/search-saved-v2/` (`index.html`, `data.js` — v1's rows plus each community's highway and its newest sales' year built).
+- **Where**: today's list of cities; only the chosen cell changes to the filled green of the rest. Highways — how buyers here place themselves without a county — went to More's Commute, not into Where.
+- **More**, four groups: *The home* (Square feet, Lot size at least, Year built) · *The community* (Kind of community: Gated / Golf / Lake / New construction; Amenities: Pool / Tennis / Pickleball / Clubhouse / Playground; HOA fee a month, at most $100 / $200 / $300) · *Schools* (School rating, at least B+ / A− / A / A+) · *Commute* (Nearest highway, eight; Drive to the highway, at most 5 / 10 / 15 min). The eight "amenities" were two things: a kind of community and what an association shares. HOA is asked as a ceiling, as buyers put it (98 / 160 / 194 of the 227 with dues).
+- **Two new conditions the data already carries**: the highway by name (GA-400 92, I-85 46, I-575 28, I-285 26, I-75 25, GA-316 11, I-985 8, I-20 7 — the glance's own cell) and New construction (the 90th sale built 2025 or later: 66).
+- **Missing, and waiting on the facts build** (`lib/fmls-stats/facts.ts` `FACTS_SELECT` asks only kind, year, area, lot, dues, community features, schools): bedrooms, primary bedroom on the main level, basement, garage — the feed carries `BedroomsTotal`, `MainLevelBedrooms`, `Basement`, `GarageSpaces`; more amenity words (fitness centre, trails, dog park) from `CommunityFeatures`, whose fill is unmeasured; 55+ — no senior field is known to the code, to be checked. Drawn faint on a third phone, in their places, taking no tap. Advised against: "has homes for sale" (224 of 244 do) and a school by name (the box searches schools).
+- **Results**: ① a round button at the right end of the search box that turns two-across into one-across and back, remembered, drawn as the view a tap goes to; ② no button — one large card, then four small, round again. My advice is ①, opening two-across.
+**Decisions**: the new More is as long as today's (988 pt of body against 977) — the gain is order and words, not length; v1's page had claimed a fifth shorter for its seven rows. "Home type" needs the slots at 10 pt of padding and 6 pt apart to stay on one row of a 390 pt screen (404 pt at today's 13 / 8).
+**Checks**: driven over CDP as v1 was — each new option's count read back against the pool, Reset, the view button, Where, the price line; no exceptions.
+**Next**: his answers on More (and which missing facts to build), ① or ② and the default view, the price line, "Home type". Saved A is built next, as its own phase.
+
 ## 2026-12-21 04:25 UTC — phase1089: demo — Search's filters and result tiles, Saved's two buttons
 
 **Owner** (via a cloud session): 「Search页面 / where 就是city？ / price不能用拖拽的bar吗更flexible / home 类型是最常见的吗 和其它more里的比 / more里有点乱 能再设计下分类 以及每个选项吗 / 搜索展示页面能不能更沉浸一点 文字占的有点多 或者说文字能放到卡片里吗 / 给我demo看看 / saved页面 compare和filter能放在一排一致吗」.
