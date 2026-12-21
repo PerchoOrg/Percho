@@ -456,10 +456,33 @@ describe("accessibility labels", () => {
 	});
 
 	it("gives the price's column more room when there are three", () => {
-		expect(figureColumnWeights(3)).toEqual([42, 29, 29]);
-		expect(figureColumnWeights(4)).toEqual([1, 1, 1, 1]);
-		expect(figureColumnWeights(2)).toEqual([1, 1]);
-		expect(figureColumnWeights(0)).toEqual([]);
+		const cell = (value: string, label: string) => ({ value, label });
+		const price = cell("$623K", "median home price");
+		const schools = cell("Good", "schools");
+		const built = cell("2025", "year built");
+		expect(figureColumnWeights([price, schools, built])).toEqual([42, 29, 29]);
+		expect(figureColumnWeights([price, schools])).toEqual([1, 1]);
+		expect(figureColumnWeights([])).toEqual([]);
+	});
+
+	it("sizes a community's four to what each slot holds; a home's four stay even", () => {
+		const cell = (value: string, label: string) => ({ value, label });
+		expect(
+			figureColumnWeights([
+				cell("$623K", "median home price"),
+				cell("Good", "schools"),
+				cell("2025", "year built"),
+				cell("$135/mo", "HOA fee"),
+			]),
+		).toEqual([120, 86, 63, 81]);
+		expect(
+			figureColumnWeights([
+				cell("4", "beds"),
+				cell("3.5", "baths"),
+				cell("2,850", "sqft"),
+				cell("1999", "built"),
+			]),
+		).toEqual([1, 1, 1, 1]);
 	});
 
 	it("reads a figure with what it is a figure of", () => {

@@ -67,9 +67,11 @@ describe("the block's rows", () => {
 	it("sets the text larger than phase379 did", () => {
 		// And larger again in phase492 (owner approved the scale off
 		// `/demos/visual-refresh-v1`): 17, 30, 14. The figures came down to
-		// 19 / 12.5 in phase831, one row on every card (`/demos/card-figures-v1`).
+		// 19 / 12.5 in phase831, one row on every card (`/demos/card-figures-v1`),
+		// and the figure to 17 in phase1103, when a community's row became four
+		// (`/demos/card-hoa-figure-v1`).
 		expect(n("PLACE_SIZE")).toBe(17);
-		expect(n("FIGURE_SIZE")).toBe(19);
+		expect(n("FIGURE_SIZE")).toBe(17);
 		expect(n("LABEL_SIZE")).toBe(12.5);
 	});
 
@@ -370,7 +372,7 @@ describe("one figures row on every card (phase831)", () => {
 	/** Owner: 「做a 所有卡片都用这个format」 — one row, drawn one way. */
 	it("draws a community's, a city's and a home's figures with one row", () => {
 		expect(CODE.match(/<FiguresRow\b/g) ?? []).toHaveLength(2);
-		expect(CODE).toContain("figureColumnWeights(cells.length)");
+		expect(CODE).toContain("figureColumnWeights(cells)");
 		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
 		expect(sheetCode).toMatch(/figure: \{[^}]*textAlign: "center"/);
 		expect(sheetCode).toMatch(/label: \{[^}]*textAlign: "center"/);

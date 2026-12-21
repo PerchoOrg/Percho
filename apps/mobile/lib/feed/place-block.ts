@@ -45,7 +45,7 @@
  * yields `mapPoint`; `mapUnitId` is the fallback for one that does not, and
  * the city card's only (and correct) target.
  */
-import type { GlanceCell } from "@percho/shared/glance";
+import { dollarsOf, type GlanceCell } from "@percho/shared/glance";
 import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
@@ -507,14 +507,23 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
  * How wide each column of the figures row is, as shares (phase831; owner off
  * `/demos/card-figures-v1`: 「做a 所有卡片都用这个format」). The columns sit
  * where they sit whatever their figures say, so nothing moves from card to
- * card. Three figures open on a price — a community's range, a city's median,
- * a home's list price — and the price is the long one ("$690K–$1.9M"), so
- * its column takes 42 of 100 and the other two 29 each. Any other count is
- * even (a home's beds, baths, sqft, built).
+ * card. Three figures open on a price — a community's, a city's median, a
+ * home's list price — and its words are the long ones ("median home price"),
+ * so its column takes 42 of 100 and the other two 29 each.
+ *
+ * Four that open on a price are a community's with its HOA fee (phase1103;
+ * owner, 2026-12-21, off `/demos/card-hoa-figure-v1`: 「17」): each column as
+ * wide as the widest thing its slot holds at 17 pt, padding included —
+ * "median home price" 120, "Top-rated" 86, "year built" 63, "$990/mo" 81 —
+ * so all four print whole. Even, the row was 80 a column and cut the price's
+ * words to "median home pr…". Any other row is even (a home's beds, baths,
+ * sqft, built).
  */
-export function figureColumnWeights(count: number): number[] {
-	if (count === 3) return [42, 29, 29];
-	return Array.from({ length: count }, () => 1);
+export function figureColumnWeights(cells: readonly GlanceCell[]): number[] {
+	if (cells.length === 3) return [42, 29, 29];
+	if (cells.length === 4 && dollarsOf(cells[0]?.value ?? "") !== null)
+		return [120, 86, 63, 81];
+	return cells.map(() => 1);
 }
 
 /** A figure and what it is a figure of, read as one phrase. */
