@@ -23,7 +23,8 @@ import {
 	cellAccessibilityLabel,
 	deckNamed,
 	deckProgress,
-	figureColumnWeights,
+	figureSlotAlign,
+	figureSlotWidths,
 	homeAddressLine,
 	homeCells,
 	homeSpecCells,
@@ -455,48 +456,92 @@ describe("accessibility labels", () => {
 		expect(placeAccessibilityLabel(model({ card: area() }))).toBe("Canton, GA");
 	});
 
-	it("gives the price's column more room when there are three", () => {
-		const cell = (value: string, label: string) => ({ value, label });
-		const price = cell("$623K", "median home price");
-		const schools = cell("Good", "schools");
-		const built = cell("2025", "year built");
-		expect(figureColumnWeights([price, schools, built])).toEqual([42, 29, 29]);
-		expect(figureColumnWeights([price, schools])).toEqual([1, 1]);
-		expect(figureColumnWeights([])).toEqual([]);
-	});
-
-	it("sizes a community's four to what each slot holds; a home's four stay even", () => {
+	it("gives each slot the width of what it holds (phase1110)", () => {
 		const cell = (value: string, label: string) => ({ value, label });
 		const schools = {
 			value: "Good",
 			label: "schools",
 			topic: "schools" as const,
 		};
+		// A community's four: the schools last, each slot its own width.
 		expect(
-			figureColumnWeights([
-				cell("$623K", "median home price"),
-				schools,
-				cell("2025", "year built"),
-				cell("$135/mo", "HOA fee"),
-			]),
-		).toEqual([120, 86, 63, 81]);
-		// Schools last (phase1106): each column keeps its width.
-		expect(
-			figureColumnWeights([
-				cell("$623K", "median home price"),
+			figureSlotWidths([
+				cell("$623K", "median price"),
 				cell("2025", "year built"),
 				cell("$135/mo", "HOA fee"),
 				schools,
 			]),
-		).toEqual([120, 63, 81, 86]);
+		).toEqual([78, 57, 75, 81]);
+		// The width goes with what a slot holds, not where it stands.
 		expect(
-			figureColumnWeights([
+			figureSlotWidths([
+				cell("$623K", "median price"),
+				schools,
+				cell("2025", "year built"),
+				cell("$135/mo", "HOA fee"),
+			]),
+		).toEqual([78, 81, 57, 75]);
+		// A city's three; a home's three on its film.
+		expect(
+			figureSlotWidths([
+				cell("$435K", "median price"),
+				cell("90.5%", "graduate in 4 years"),
+				cell("13 min", "drive to the airport"),
+			]),
+		).toEqual([78, 115, 112]);
+		expect(
+			figureSlotWidths([
+				cell("$1,100,000", "list price"),
+				cell("6 · 6", "beds · baths"),
+				cell("6,538", "sqft"),
+			]),
+		).toEqual([98, 75, 61]);
+		// A home's four as its photos.
+		expect(
+			figureSlotWidths([
 				cell("4", "beds"),
 				cell("3.5", "baths"),
 				cell("2,850", "sqft"),
 				cell("1999", "built"),
 			]),
-		).toEqual([1, 1, 1, 1]);
+		).toEqual([31, 35, 50, 45]);
+		// One with no year on record keeps its three slots.
+		expect(
+			figureSlotWidths([
+				cell("4", "beds"),
+				cell("3", "baths"),
+				cell("2,850", "sqft"),
+			]),
+		).toEqual([31, 35, 50]);
+	});
+
+	it("gives two figures, and rows it does not know, slots of one width", () => {
+		const cell = (value: string, label: string) => ({ value, label });
+		expect(
+			figureSlotWidths([
+				cell("$620K", "city median price"),
+				cell("Top-rated", "schools"),
+			]),
+		).toBeNull();
+		expect(
+			figureSlotWidths([
+				cell("90.5%", "graduate in 4 years"),
+				cell("13 min", "drive to the airport"),
+				cell("3 mi", "of beach"),
+			]),
+		).toBeNull();
+		expect(figureSlotWidths([])).toBeNull();
+	});
+
+	it("puts the first figure on the left edge, the last on the right", () => {
+		expect([0, 1, 2, 3].map((i) => figureSlotAlign(i, 4))).toEqual([
+			"start",
+			"center",
+			"center",
+			"end",
+		]);
+		expect([0, 1].map((i) => figureSlotAlign(i, 2))).toEqual(["start", "end"]);
+		expect(figureSlotAlign(0, 1)).toBe("start");
 	});
 
 	it("reads a figure with what it is a figure of", () => {

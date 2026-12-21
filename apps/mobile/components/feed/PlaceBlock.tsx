@@ -59,12 +59,20 @@
  *
  * Owner off `/demos/card-figures-v1`: 「做a 所有卡片都用这个format 具体的字
  * 不一样 但是格式要一致」. A community's, a city's and a home's figures are
- * drawn the same way: under a hairline, in columns that stay put
- * (`figureColumnWeights`), each figure centred over its words, a hairline
- * between columns. The figure 19 bold, the words 12.5 grey — the figure 17
- * since phase1103, on every card (owner, 2026-12-21, off
+ * drawn the same way: under a hairline, in slots that stay put
+ * (`figureSlotWidths`), each figure over its words, a hairline between
+ * slots. The figure 19 bold, the words 12.5 grey — the figure 17 since
+ * phase1103, on every card (owner, 2026-12-21, off
  * `/demos/card-hoa-figure-v1`: 「17」), when a community's row became four
  * with its HOA fee: at 19 the four did not fit whole.
+ *
+ * Since phase1110 (owner, 2026-12-21: 「上面4个空格能不能平均分空间？community
+ * tag和名字的左右两端能和下面这一行的最左右保持一致吗」, then 「词1 c」 off
+ * `/demos/card-figures-even-v2`) the slots are spread with equal gaps, the
+ * first slot's figure and words against the left edge, the last's against
+ * the right, the rest centred — and the name stands at the right end of its
+ * line, after the tag — so the tag, the name, Map and the figures all end on
+ * the same two edges. They had been columns by share, each figure centred.
  *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
@@ -72,7 +80,7 @@
  * page (`onOpenCell` absent) it is text and nothing dims under a finger.
  */
 import type { GlanceCell } from "@percho/shared/glance";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
 	Pressable,
 	StyleSheet,
@@ -84,7 +92,8 @@ import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
 	deckProgress,
-	figureColumnWeights,
+	figureSlotAlign,
+	figureSlotWidths,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 } from "../../lib/feed/place-block";
@@ -112,8 +121,10 @@ const FIGURE_SIZE = 17;
 const FIGURE_MIN_SCALE = 0.75;
 const LABEL_SIZE = 12.5;
 const LABEL_MIN_SCALE = 0.8;
-/** Inside a column, either side of its figure, off the hairlines. */
-const CELL_PAD = 4;
+/** The hairline between two slots, in the middle of the gap. */
+const RULE_HEIGHT = 36;
+/** Either side of a hairline, so no figure touches it. */
+const RULE_PAD = 4;
 
 // ─── A community's card: its name first (phase795) ───────────────────
 //
@@ -350,6 +361,7 @@ export function PlaceBlock({
 					<FiguresRow
 						cells={named.cells}
 						styles={styles}
+						k={k}
 						{...(onOpenCell ? { onOpenCell } : {})}
 					/>
 				)}
@@ -519,6 +531,7 @@ export function PlaceBlock({
 				<FiguresRow
 					cells={model.cells}
 					styles={styles}
+					k={k}
 					{...(onOpenCell ? { onOpenCell } : {})}
 				/>
 			)}
@@ -603,58 +616,80 @@ function PlaceBack({
 }
 
 /**
- * The figures in their columns: each a way into its part of the place's
- * page when there is one (`onOpenCell`), text when there is not.
+ * The figures in their slots: each a way into its part of the place's page
+ * when there is one (`onOpenCell`), text when there is not. A hairline in
+ * the middle of each gap.
  */
 function FiguresRow({
 	cells,
 	styles,
+	k,
 	onOpenCell,
 }: {
 	cells: readonly GlanceCell[];
 	styles: BlockStyles;
+	k: number;
 	onOpenCell?: (cell: GlanceCell) => void;
 }) {
-	const weights = figureColumnWeights(cells);
+	const widths = figureSlotWidths(cells);
 	return (
 		<View style={styles.figuresRow}>
 			{cells.map((cell, i) => {
-				const column = [
+				const align = figureSlotAlign(i, cells.length);
+				const slot = [
 					styles.cell,
-					{ flexGrow: weights[i] ?? 1 },
-					i > 0 && styles.cellAfter,
+					widths === null ? styles.cellEven : { width: (widths[i] ?? 0) * k },
+					align === "start" && styles.cellStart,
+					align === "end" && styles.cellEnd,
 				];
-				return onOpenCell !== undefined ? (
-					<Pressable
-						key={cell.label}
-						onPress={() => onOpenCell(cell)}
-						accessibilityRole="button"
-						accessibilityLabel={cellAccessibilityLabel(cell)}
-						style={({ pressed }) => [...column, pressed && styles.dim]}
-					>
-						<Figure cell={cell} styles={styles} />
-					</Pressable>
-				) : (
-					<View
-						key={cell.label}
-						style={column}
-						accessible
-						accessibilityLabel={cellAccessibilityLabel(cell)}
-					>
-						<Figure cell={cell} styles={styles} />
-					</View>
+				return (
+					<Fragment key={cell.label}>
+						{i > 0 && <View style={styles.rule} />}
+						{onOpenCell !== undefined ? (
+							<Pressable
+								onPress={() => onOpenCell(cell)}
+								accessibilityRole="button"
+								accessibilityLabel={cellAccessibilityLabel(cell)}
+								style={({ pressed }) => [...slot, pressed && styles.dim]}
+							>
+								<Figure cell={cell} align={align} styles={styles} />
+							</Pressable>
+						) : (
+							<View
+								style={slot}
+								accessible
+								accessibilityLabel={cellAccessibilityLabel(cell)}
+							>
+								<Figure cell={cell} align={align} styles={styles} />
+							</View>
+						)}
+					</Fragment>
 				);
 			})}
 		</View>
 	);
 }
 
-/** A figure over what it is a figure of, centred in its column. */
-function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
+/** A figure over what it is a figure of, aligned as its slot is. */
+function Figure({
+	cell,
+	align,
+	styles,
+}: {
+	cell: GlanceCell;
+	align: "start" | "center" | "end";
+	styles: BlockStyles;
+}) {
+	const side =
+		align === "start"
+			? styles.textStart
+			: align === "end"
+				? styles.textEnd
+				: null;
 	return (
 		<>
 			<Text
-				style={styles.figure}
+				style={[styles.figure, side]}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={FIGURE_MIN_SCALE}
@@ -662,7 +697,7 @@ function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
 				{cell.value}
 			</Text>
 			<Text
-				style={styles.label}
+				style={[styles.label, side]}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={LABEL_MIN_SCALE}
@@ -732,6 +767,7 @@ function PlaceLine({
  * The kind's tag and the name on the first line, the grey words and Map at
  * the right of the second — on every card, whatever the name's length
  * (phase1009). A name too long for its line gives up size, never its end.
+ * The tag at the left end, the name at the right (phase1110).
  */
 function NamedLine({
 	name,
@@ -1035,18 +1071,28 @@ function sheet(k: number) {
 			marginTop: ROW_GAP * k,
 			flexDirection: "row",
 			alignItems: "center",
+			justifyContent: "space-between",
 			borderTopWidth: StyleSheet.hairlineWidth,
 			borderTopColor: colors.border,
 		},
-		/** A column's share is `figureColumnWeights`'s, set per row. */
+		/**
+		 * A slot: `figureSlotWidths`'s width, set per row, or one share of
+		 * the row (`cellEven`). It gives way before it overflows the row.
+		 */
 		cell: {
 			flexShrink: 1,
-			flexBasis: 0,
 			minWidth: 0,
 			alignItems: "center",
-			paddingHorizontal: CELL_PAD * k,
 		},
-		cellAfter: {
+		cellEven: { flexGrow: 1, flexBasis: 0 },
+		cellStart: { alignItems: "flex-start" },
+		cellEnd: { alignItems: "flex-end" },
+		textStart: { textAlign: "left" },
+		textEnd: { textAlign: "right" },
+		/** In the middle of the gap between two slots. */
+		rule: {
+			height: RULE_HEIGHT * k,
+			marginHorizontal: RULE_PAD * k,
 			borderLeftWidth: StyleSheet.hairlineWidth,
 			borderLeftColor: colors.border,
 		},
@@ -1138,10 +1184,16 @@ function sheet(k: number) {
 			borderBottomColor: "transparent",
 			borderLeftColor: colors.accent,
 		},
-		/** Shrinks to the room its line has; the city is never cut. */
+		/**
+		 * Shrinks to the room its line has; the city is never cut. At the
+		 * line's right end (phase1110): the room after the tag goes before it,
+		 * so the name ends where Map and the figures end.
+		 */
 		name: {
 			flexShrink: 1,
 			minWidth: 0,
+			marginLeft: "auto",
+			textAlign: "right",
 			fontFamily: fonts.ui,
 			fontSize: NAME_SIZE * k,
 			fontWeight: "700",
