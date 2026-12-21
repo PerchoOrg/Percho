@@ -28,6 +28,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 04:01 UTC — phase1088: the Mac mini shows CPU %, not load
+
+**Owner** (via a cloud session): 「admin mac 看不懂load 你用cpu百分比行不」.
+**Objective**: `/admin/pipeline/worker-health` → Mac mini showed "Load 27.02 · 37.78 / 36.10"; show the CPU in use, 0–100 %, instead.
+**Actions**:
+- `lib/worker-hub/host.ts`: `loadSystem()` takes two `os.cpus()` readings 2 s apart (in parallel with the other reads) → `SystemSnapshot.cpuPct` (null if unreadable). `loadAvg` / `loadPerCore` removed. Pure math in `host-parsers.ts` `cpuBusyPct` (+ tests).
+- Page (`WorkerHub.tsx`): the meter reads "CPU 37%" with a bar and "of 14 cores"; the 24-hour strip is "CPU" in %, red at ≥ 95 %.
+- Alert: `load` (load / core > 2) → `cpu`, "CPU 97% busy" at ≥ `CPU_WARN_PCT` = 95. Still a page-only warning — `problemsFrom` sends only errors to `host_watch`, so no email.
+- `host_samples`: migration `20261220200000_host_samples_cpu_pct.sql` adds `cpu_pct real`, drops NOT NULL on `load_per_core` (old rows kept; new rows leave it null). Types hand-edited. `report-schema.ts` defaults `cpuPct` to null so a pre-change report still reads.
+**Decisions**: real CPU, not load ÷ cores — on this Mac load was 27 on 14 cores while `top` said 20 % busy (macOS load counts threads waiting on I/O). `os.cpus()` delta rather than `top -l 2`: no process spawn, same number (58.7 % vs `top` 57 % side by side). Sampled within each report because `mac-report` runs every report in a fresh process — no previous snapshot to diff against. 95 % rather than 90: a render holds the CPU high for minutes and that is normal work.
+**Issues**: `pnpm check` lint is red on origin/main already (11 format/organizeImports errors in `lib/cities/*`, `lib/poi/*`, `profile-build.ts` — none touched here); typecheck clean, tests 2502 + 1419 pass.
+**Next**: the 24-hour strip fills with CPU from now on — earlier quarter-hours show as gaps until a day has passed.
+
 ## 2026-12-21 04:00 UTC — phase1087.3: OTA — the Explore hero made plain; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」, to the message describing phase1087. Since phase1085.3 only `0d886554d` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 76400116d origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (`LINE_HIT` in `TourHero`, no `AroundPage` there, no `onToggleHide` on the community page). ws5's node_modules.
