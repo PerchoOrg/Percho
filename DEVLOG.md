@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 07:18 UTC — phase1096.4: OTA — School area, the group names, Saved's homes, the highway on its own field; narrow, 36 + 34 + 33; then the card's year built
+
+**Owner**: 「ota」.
+**OTA**: one patch `git diff --binary e75eb5f06 origin/main -- apps/mobile packages/shared` (only phase1096.1 touched the app since phase1095.8), server `c2d12ddc2` already READY; seen applied (districtLabel, "Home properties", `footSmall` with no `PlaceTile` left, `schoolDistrict` in pool-dto, `row.highway` in recommend), fingerprints matched with ws5's node_modules, tsc clean, vitest green, `update:list` before and after (nothing foreign), tagged:
+- 36 → `65892ccd-68fe-4544-b946-6b329c6d0ece` on `ota/8f2a1b88`, 1424/1424 — equals main for the app's paths
+- 34 → `c5ff88f2-8d39-4907-91d6-14562a54f369` on `ota/afa573b4`, 1424/1424 — `app.json` apart
+- 33 → `581787fb-bcc3-4a81-9af5-5cc1b761eb7d` on `ota/0155764f`, 1419/1419 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/65892ccd-68fe-4544-b946-6b329c6d0ece`, 34 `ota/c5ff88f2-8d39-4907-91d6-14562a54f369`, 33 `ota/581787fb-bcc3-4a81-9af5-5cc1b761eb7d`.**
+**Then** the held phase1096.2 merged (this merge): the community card's third figure is the year built. Phones that have not taken the update yet read the highway from the card's cells and lose it until they do (the parts of the metro fall back to the bearing; the score's highway minutes go unread) — the window is their next launch.
+**Unseen on a device.**
+
 ## 2026-12-21 07:09 UTC — phase1096: School area by school district; More's groups renamed; Saved's homes on the photo tile; the card's third figure to be the year built (held for the OTA)
 
 **Owner**, after phase1095's OTA: 「Home properties/ Community features / School area / 感觉school area可以根据大学区范围划分进行筛选 / 建造年份吧 / homes也得是同样的卡片格式 saved里看到一个home和其他卡片不一样」.
