@@ -504,38 +504,67 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
 }
 
 /**
- * How wide each column of the figures row is, as shares (phase831; owner off
- * `/demos/card-figures-v1`: 「做a 所有卡片都用这个format」). The columns sit
- * where they sit whatever their figures say, so nothing moves from card to
- * card. Three figures open on a price — a community's, a city's median, a
- * home's list price — and its words are the long ones ("median home price"),
- * so its column takes 42 of 100 and the other two 29 each.
+ * How wide each figure's slot is, in points at 17 / 12.5 pt before the
+ * screen's scale — or null, for slots of one width (phase1110; owner off
+ * `/demos/card-figures-even-v2`: 「词1 c」, then 「做」). The row lays the
+ * slots out with equal gaps, the first against the left edge and the last
+ * against the right, so the figures span what the name's line spans. A slot
+ * is as wide as the widest thing it holds on any card (measured in SF on the
+ * live pool, 2026-12-21, plus 2), so the rules between them sit where they
+ * sit from card to card (phase831: 「所有卡片都用这个format」).
  *
- * Four that open on a price are a community's with its HOA fee (phase1103;
- * owner, 2026-12-21, off `/demos/card-hoa-figure-v1`: 「17」): each column as
- * wide as the widest thing its slot holds at 17 pt, padding included —
- * "median home price" 120, "Top-rated" 86, "year built" 63, "$990/mo" 81 —
- * so all four print whole. Even, the row was 80 a column and cut the price's
- * words to "median home pr…". Any other row is even (a home's beds, baths,
- * sqft, built).
+ *   · A community's four (phase1103/1106): price ("median price") 78,
+ *     year built 57, HOA fee ("$990/mo") 75, schools ("Top-rated") 81. A
+ *     slot's width goes with what it holds, not where it stands — the
+ *     schools moved to the end (「school放到最后一列」).
+ *   · A city's three: price 78, schools or graduation ("graduate in 4
+ *     years") 115, the drive ("drive to the airport") 112.
+ *   · A home's three on its film: list price ("$1,100,000") 98, "beds ·
+ *     baths" 75, sqft 61.
+ *   · A home's four as its photos: beds 31, baths 35, sqft 50, built 45.
  *
- * A column's width goes with what it holds, not where it stands (phase1106):
- * the schools moved to the end (owner, 2026-12-21: 「school放到最后一列」), and a
- * width by place would have given the fee the year's 63.
+ * Two figures, or any other row: slots of one width — two halves put the
+ * rule in the middle. A longer figure than its slot shrinks, as before.
  */
-export function figureColumnWeights(cells: readonly GlanceCell[]): number[] {
-	if (cells.length === 3) return [42, 29, 29];
-	if (cells.length === 4 && dollarsOf(cells[0]?.value ?? "") !== null)
-		return cells.map((cell, i) =>
-			i === 0
-				? 120
-				: cell.topic === "schools"
-					? 86
-					: cell.value.startsWith("$")
+export function figureSlotWidths(
+	cells: readonly GlanceCell[],
+): number[] | null {
+	if (cells.length < 3) return null;
+	// A list price prints in full ("$1,100,000"), which `dollarsOf` does not read.
+	if (cells.length === 3 && cells[0]?.label === "list price")
+		return [98, 75, 61];
+	if (dollarsOf(cells[0]?.value ?? "") !== null) {
+		if (cells.length === 4)
+			return cells.map((cell, i) =>
+				i === 0
+					? 78
+					: cell.topic === "schools"
 						? 81
-						: 63,
-		);
-	return cells.map(() => 1);
+						: cell.value.startsWith("$")
+							? 75
+							: 57,
+			);
+		return cells.length === 3 ? [78, 115, 112] : null;
+	}
+	const home = cells.map((cell) => HOME_SLOTS[cell.label]);
+	return home.every((w) => w !== undefined) ? (home as number[]) : null;
+}
+
+/** A home's figures as its photos (`homeSpecCells`), by their words. */
+const HOME_SLOTS: Readonly<Record<string, number>> = {
+	beds: 31,
+	baths: 35,
+	sqft: 50,
+	built: 45,
+};
+
+/** Where a figure sits in its slot: the outer two against the edges. */
+export function figureSlotAlign(
+	index: number,
+	count: number,
+): "start" | "center" | "end" {
+	if (index === 0) return "start";
+	return index === count - 1 ? "end" : "center";
 }
 
 /** A figure and what it is a figure of, read as one phrase. */

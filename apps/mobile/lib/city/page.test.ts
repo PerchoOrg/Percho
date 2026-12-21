@@ -330,11 +330,11 @@ describe("the five tiles", () => {
 		]);
 	});
 
-	it("leads Cost with the city's own median home price, the card's figure (phase1101)", () => {
+	it("leads Cost with the city's own median price, the card's figure (phase1101)", () => {
 		expect(
 			costRows({ ...city, price: { mid: 712_000, sales: 2100 } })[0],
 		).toEqual({
-			label: "Median home price",
+			label: "Median price",
 			value: "$712K",
 		});
 	});
