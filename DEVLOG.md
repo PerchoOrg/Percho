@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:04 UTC — phase1106: a community's schools to the last column — the phone first, the order held for the OTA
+
+**Owner**: 「school放到最后一列」.
+**Why two steps**: the phone sized the four columns by PLACE (`figureColumnWeights` → [120, 86, 63, 81], phase1103), so the server's new order alone would give the fee the year's 63 ("$125/mo" squeezed to ~76%) and the schools the fee's 81. **phase1106.1 (this merge)**: a column's width goes with what it holds — the price (first) 120, the schools (`topic` schools) 86, another "$" figure (the fee) 81, anything else (the year) 63 — so either order lays out the same widths. Also: the mobile package's own biome (format, import order) on phase1103's `place-block.ts`, `place-block.test.ts`, `pool-dto.test.ts` — I had checked them with the root's config, which passed; phase1105's `pnpm check` caught them. And my phase1103/1104 entries carried estimated times (09:05–10:35) above phase1105's real 09:10 — set to their commits' (08:49–09:04); `devlog-order.test.ts` green again.
+**Held (phase1106.2, branch `phase1106/schools-last-server`)**: `glance.ts` `communityGlance` — price, year built, HOA fee, schools (Fripp Island's "of beach" takes the schools' place, as before). Merges after the OTA.
+**OTA owed**: four runtimes now — 36 / 34 / 33 from `ota/d87674c9` / `ota/3602b3e1` / `ota/bc5307b7`, and 1.2.1 (37, TestFlight, runtime `2b4f0ccc…`) from main.
+**Checks**: mobile tsc clean, 1433/1433; web tsc clean, 2530/2530 with phase1106.2; biome clean with each package's config.
+
 ## 2026-12-21 09:10 UTC — phase1105: 1.2.1 — main plus the keychain device id; store build 37, dev client 38
 
 **Owner**: 「准备打包发布新的ios版本 捋一捋先」, then, to the rundown, 「按照推荐 本地所有的改动」.
