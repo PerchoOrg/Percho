@@ -29,6 +29,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 10:35 UTC — phase1103.6: OTA — the phone keeps four figures; narrow, 36 + 34 + 33
+
+**OTA**: one patch `git diff --binary 38d847f73^1 38d847f73 -- apps/mobile packages/shared` (phase1103.5 only) on phase1103.3's bases, in ws5; seen applied (`GLANCE_MAX_CELLS = 4`, and phase1103.1's 17 pt / weights / Saved line already in each base), fingerprints matched, tsc clean, vitest green, the newest update on each runtime was its base before publishing. Script `/tmp/percho-scratch/ota1103/run2.sh`.
+- 36 → `d87674c9-b639-4dd8-991d-e0a88d9c1bd0` on `ota/61b68db0`, 1430/1430 — equals main for the app's paths
+- 34 → `3602b3e1-d8c6-4a7c-ae5b-c96360c7f8e2` on `ota/15f89e7f`, 1430/1430 — `app.json` apart
+- 33 → `bc5307b7-613c-48fc-a9c7-0f27a59bcc05` on `ota/e2acc182`, 1425/1425 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/d87674c9-b639-4dd8-991d-e0a88d9c1bd0`, 34 `ota/3602b3e1-d8c6-4a7c-ae5b-c96360c7f8e2`, 33 `ota/bc5307b7-613c-48fc-a9c7-0f27a59bcc05`.**
+**Read back, the phone's real source**: `POST /api/mobile/feed/ranked` (stage 4, communities) — four figures on each card ("$315K median home price | Top-rated schools | 2005 year built | $380/mo HOA fee"). The stored first page (`pool-cache.ts`) keeps the raw body and re-parses it, so the kept page shows the fee too once the update runs (second cold start).
+**Unseen on a device.**
+
 ## 2026-12-21 10:15 UTC — phase1103.5: the phone dropped the HOA fee — it kept three figures at most; now four (OTA)
 
 **Owner**: 「还是没看到hoa 在卡片上方」.
