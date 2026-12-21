@@ -50,7 +50,9 @@
  *     stated answer. "Reset preferences" is the card's last row — it lives
  *     with what it clears (owner, 2026-09-11).
  *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
- *     太多」): Sound autoplay, Subtitles and "Send feedback" (`/feedback`).
+ *     太多」): Sound, Subtitles and "Send feedback" (`/feedback`) — plain
+ *     words, no line under either switch (phase1085; owner: 「sound autoplay
+ *     - sound / subtitles 不要说明」).
  *     SETTINGS and ACCOUNT were headings over a row or three each. Subtitles
  *     was on the Account page until phase1083 — a page a signed-out person
  *     cannot open, so they could not turn the words off.
@@ -478,7 +480,7 @@ export default function YouTab() {
 			    the two switches, and the way to write to us (`/feedback`). */}
 			<View style={[styles.card, styles.lastCard]}>
 				<View style={[styles.row, styles.rowFirst]}>
-					<Text style={styles.rowLabel}>Sound autoplay</Text>
+					<Text style={styles.rowLabel}>Sound</Text>
 					<Switch
 						value={soundOn}
 						onValueChange={toggleSound}
@@ -488,10 +490,7 @@ export default function YouTab() {
 				{/* Films' subtitles (phase990): on unless turned off here. On the
 				    Account page until phase1083, out of a signed-out person's reach. */}
 				<View style={styles.row}>
-					<View style={styles.rowGrow}>
-						<Text style={styles.rowLabel}>Subtitles</Text>
-						<Text style={styles.rowSub}>{"The narrator's words on tours"}</Text>
-					</View>
+					<Text style={styles.rowLabel}>Subtitles</Text>
 					<Switch
 						value={subtitlesOn}
 						onValueChange={setSubtitlesOn}
@@ -691,9 +690,7 @@ const styles = StyleSheet.create({
 		borderTopColor: colors.border,
 	},
 	rowFirst: { borderTopWidth: 0 },
-	rowGrow: { flex: 1 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
-	rowSub: { ...textStyles.footnote, color: colors.ink2 },
 	/** A row's right end: what is set, in grey, then the ›. */
 	rowEnd: {
 		flexShrink: 1,

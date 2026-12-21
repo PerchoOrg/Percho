@@ -28,6 +28,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 01:19 UTC — phase1085: a place's page opens on its photos; "Sound", "Subtitles"; "home address"
+
+**Owner**, after phase1084's OTA: 「home - home address / sound autoplay - sound / subtitles 不要说明 / explore里还要播放视频吗 还是直接放照片」. Two instructions and a question; the question answered with a recommendation (photos) and built so he can look. On main, not OTA'd, unseen on a device.
+- **Explore opens on the photos** (`TourHero`'s new `photosFirst`: the Video | Photos switch starts on Photos; nothing plays, nothing sounds, until Video is tapped). Why: since phase1083 a filmed place opens its film first from everywhere, so whoever reaches the page has come through the film, and the page is for its figures. The community page passes it unless a film was picked from its own "Videos · N" row — `TourHero` is keyed by the film, so a picked Spotlight would otherwise remount on Photos; the city page passes it always. A place with a film and no photos plays the film, as before. The film is still loaded behind the photos, so the switch is instant.
+- **You**: "Sound autoplay" → "Sound"; the line under Subtitles ("The narrator's words on tours") gone, `rowGrow` / `rowSub` with it.
+- **Search**: the hint is `city, community, home address, school…`.
+**Checks**: mobile typecheck clean, lint clean, 1419/1419, unreachable scan ok.
+**Next**: his 「ota」 (36 / 34 / 33 on the phase1084.3 bases); then whether the page after a film inside the Explore hero, the full-screen button and the film's own place label there are still wanted, now that the film is the second thing on that page.
+
 ## 2026-12-21 01:04 UTC — phase1084.3: OTA — the card without a thumbs-down, the place label, one progress line, the search hint; narrow, 36 + 34 + 33
 
 **Owner**: 「ota」, to the message listing phase1084's four changes. Since phase1083.8 only `e9a7f465d` touches `apps/mobile` / `packages/shared` on main; one patch (`git diff --binary 4ec673b90 origin/main -- apps/mobile packages/shared`) on each runtime's last tag, clean, seen applied (the hint's words in `search.tsx`, no `DislikeStamp.tsx`, `awayDistance` in `CommunityFace`). ws5's node_modules.

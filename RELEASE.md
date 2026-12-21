@@ -17,6 +17,11 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-21
+- App: a neighborhood's or a city's page opens on its photos instead of starting the tour again; the tour is one tap away on the Video / Photos switch (reaches phones with the next app update)
+- App, You: the two switches read "Sound" and "Subtitles", with no line under them (reaches phones with the next app update)
+- App, Search: the hint in the search box reads "city, community, home address, school…" (reaches phones with the next app update)
+
 ### 2026-12-20
 - App, tour cards: the thumbs-down button is gone from the card (it is still on a neighborhood's own page); the place label at the top left has more room and no longer says "0 mi" for places inside the neighborhood; the progress line at the bottom is one continuous line
 - App, Search: the hint in the search box reads "city, community, home, school…"
