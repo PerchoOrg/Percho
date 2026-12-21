@@ -20,6 +20,7 @@ rating. Results are photographs with the name and price on them: small, two to
 a row, or large, one to a row, with a button in the search box.
 
 ### 2026-12-21
+- App, a home in a neighborhood's list: no "In <neighborhood>" line under the address (the list's title already says it), and "Touch to browse at your own pace" fades after a few seconds
 - App, feed cards: a neighborhood's schools rating is its last figure — price, year built, HOA fee, schools
 - App: version 1.2.1 is built and on TestFlight for a look before it goes to App Review. It carries everything already sent to phones since 1.2.0, and one new thing: a phone that deletes and reinstalls the app is recognised as the same phone, so the Dashboard no longer counts one tester as several people
 - App, feed cards: a city card's drive reads "to Atlanta" — "to downtown Atlanta" was cut off at the end

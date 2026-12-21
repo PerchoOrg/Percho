@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 15:30 UTC — phase1107: the home card without "In <community>", its hint fading; demo — the community page's name band
+
+**Owner**, with a screenshot of Waterside's page (the band read "Watersid / e" beside "Peachtree Corners, GA" and Map): 「重新设计这一块 同一个名字尽量不换行」; then, with a home card in Waterside's deck: 「去掉那个in waterside 重复信息 touch to browse几秒后应该消失」.
+**Built (phase1107.1, app — waits for 「ota」)**: `HomePhotoFace.tsx` — the foot's "In {communityName}" line gone (on a community's deck its name is the deck's title); the browse hint shows 3.5 s (`HINT_MS`) each time a card comes on top and fades (`FadeOut` 400 ms), until a strip has once been dragged (`learnt`, as before).
+**Measured**: the band is one row — name (32 pt, 800, `flexShrink`) beside city (16) and Map — so a name gets what is left, and a word wider than that is cut. Every filmed name in SF at the band's size: on 375 pt (his phone's box) **55 of 244** have a word that does not fit beside their city and Map. Given its own line: 215 fit at 32, 21 more at 26–31, 8 need two lines (between words); on 393 pt 223 / 15 / 6. Beside Map on the name line: 183 / 27 / 34. All 53 city names fit at 32 (longest Peachtree Corners).
+**Demo**: https://www.percho.co/demos/place-name-band-v1 — 375-wide phones, real covers and names (Waterside, Canterbury Reserve, Millwater Crossing at Hamilton Mill): now; A — name alone, city + Map on line two at the right (the feed block's own arrangement, phase1009); B — line two with the city at the left; C — Map beside the name, city under it. Fit rule in all three: 32 pt if it fits, shrink to no less than 26 to stay on one line, else 26 on two lines broken only between words. A–C move the city off the name's baseline, his 2026-09-05 arrangement — said on the page. Recommended A.
+**Next**: his letter; build on the community and city pages; then one OTA with phase1107.1.
+
 ## 2026-12-21 15:11 UTC — phase1106.3: OTA — widths by content; 36 + 34 + 33 narrow, and 1.2.1 (37)'s first; then the schools last
 
 **Owner**: 「ota」.
