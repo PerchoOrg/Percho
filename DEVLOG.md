@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 22:56 UTC — phase1114.2: a card's figures are as wide as their text, the space between them even, and all three lines drawn
+
+**Owner**: 「b」, off `/demos/card-figure-gaps-v1`.
+**Change** (phone only, `apps/mobile`): `FiguresRow` — no slot widths. A figure is as wide as its text, the outer two on the row's edges, the space left over shared out evenly, a line in the middle of each share. `figureSlotWidths` / `HOME_SLOTS` (`lib/feed/place-block.ts`) are gone; `figureSlotAlign` is `figureAlign`. Every card draws this one row, so a home's figures follow it too (phase831: 「所有卡片都用这个format」).
+**The lines**: a fill 1 pt wide in `feedHeader.figureRule` #D4D4D4, no border. It was a box with no width beyond a hairline border of #E2E2E2.
+**Touch**: a figure is a narrower target than its slot was, so it takes 11 pt more either side (`FIGURE_SLOP`), under half the narrowest gap.
+**Measured** over every card in the live feed at 390 pt (Chrome, the system font, checked against AppKit widths): the narrowest gap is 23.7 pt on 235 community cards (Bridle Ridge), 32.7 on 53 city cards (Alpharetta), 57 on a home's three figures, 66 on its four. No card is squeezed.
+**Checks**: mobile `tsc` 0, mobile tests 1439, biome clean on the five changed files. `theme/place-block.test.ts` holds that no figure has a width but its text's and that every line is a fill at least a point wide with no border.
+**Issues**: NOT seen on a device or a simulator — this Mac has no `simctl`, so phase1114.1's "checked on a simulator" could not be done. The cause of the missing lines is read from RN's source, not reproduced; the first look is his phone after the OTA.
+**Next steps**: OTA to 37 / 36 / 34 / 33 on his word (bases in phase1110.6), then look for all three lines on a city and a community card.
+
 ## 2026-12-21 22:44 UTC — phase1114.1: demo — the space between a card's four figures, and the lines between them
 
 **Owner**: (Villa Rica's card on his phone) 「为啥感觉这四个部分不均匀呢？」, then 「我只看到第一第二格之间有一条线 后面的没有 按格子分可以 先固定两边 中间的平均分 给我demo看看 / city and community」.

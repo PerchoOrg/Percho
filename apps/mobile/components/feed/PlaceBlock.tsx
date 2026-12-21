@@ -59,20 +59,27 @@
  *
  * Owner off `/demos/card-figures-v1`: 「做a 所有卡片都用这个format 具体的字
  * 不一样 但是格式要一致」. A community's, a city's and a home's figures are
- * drawn the same way: under a hairline, in slots that stay put
- * (`figureSlotWidths`), each figure over its words, a hairline between
- * slots. The figure 19 bold, the words 12.5 grey — the figure 17 since
+ * drawn the same way: under a hairline, each figure over its words, a line
+ * between each two. The figure 19 bold, the words 12.5 grey — the figure 17 since
  * phase1103, on every card (owner, 2026-12-21, off
  * `/demos/card-hoa-figure-v1`: 「17」), when a community's row became four
  * with its HOA fee: at 19 the four did not fit whole.
  *
  * Since phase1110 (owner, 2026-12-21: 「上面4个空格能不能平均分空间？community
  * tag和名字的左右两端能和下面这一行的最左右保持一致吗」, then 「词1 c」 off
- * `/demos/card-figures-even-v2`) the slots are spread with equal gaps, the
- * first slot's figure and words against the left edge, the last's against
- * the right, the rest centred — and the name stands at the right end of its
- * line, after the tag — so the tag, the name, Map and the figures all end on
- * the same two edges. They had been columns by share, each figure centred.
+ * `/demos/card-figures-even-v2`) the first figure and its words stand
+ * against the left edge, the last against the right, the rest centred — and
+ * the name stands at the right end of its line, after the tag — so the tag,
+ * the name, Map and the figures all end on the same two edges. They had been
+ * columns by share, each figure centred.
+ *
+ * Since phase1114 (owner, 2026-12-21: 「为啥感觉这四个部分不均匀呢？」, 「我只看
+ * 到第一第二格之间有一条线 后面的没有」, then 「b」 off
+ * `/demos/card-figure-gaps-v1`) each figure is as wide as its own text and
+ * the space left over is shared out evenly, a line in the middle of each
+ * share. phase1110's slots were each as wide as the widest text any card
+ * puts there, so "Good" in the slot kept for "Top-rated" left a hole. The
+ * lines now move a little from card to card; the space does not.
  *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
@@ -92,8 +99,7 @@ import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
 	deckProgress,
-	figureSlotAlign,
-	figureSlotWidths,
+	figureAlign,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 } from "../../lib/feed/place-block";
@@ -121,10 +127,20 @@ const FIGURE_SIZE = 17;
 const FIGURE_MIN_SCALE = 0.75;
 const LABEL_SIZE = 12.5;
 const LABEL_MIN_SCALE = 0.8;
-/** The hairline between two slots, in the middle of the gap. */
+/**
+ * The line between two figures, in the middle of the gap. A point wide and a
+ * fill: as a box with no width but its own hairline border, some of the three
+ * were not drawn on his phone (phase1114).
+ */
+const RULE_WIDTH = 1;
 const RULE_HEIGHT = 36;
-/** Either side of a hairline, so no figure touches it. */
+/** Either side of a line, so no figure touches it. */
 const RULE_PAD = 4;
+/**
+ * Given to the finger either side of a figure, which is only as wide as its
+ * text: under half the narrowest gap on any card (23.7), so no two overlap.
+ */
+const FIGURE_SLOP = 11;
 
 // ─── A community's card: its name first (phase795) ───────────────────
 //
@@ -616,9 +632,9 @@ function PlaceBack({
 }
 
 /**
- * The figures in their slots: each a way into its part of the place's page
- * when there is one (`onOpenCell`), text when there is not. A hairline in
- * the middle of each gap.
+ * The figures, the space between them shared out evenly: each a way into its
+ * part of the place's page when there is one (`onOpenCell`), text when there
+ * is not. A line in the middle of each gap.
  */
 function FiguresRow({
 	cells,
@@ -631,14 +647,12 @@ function FiguresRow({
 	k: number;
 	onOpenCell?: (cell: GlanceCell) => void;
 }) {
-	const widths = figureSlotWidths(cells);
 	return (
 		<View style={styles.figuresRow}>
 			{cells.map((cell, i) => {
-				const align = figureSlotAlign(i, cells.length);
-				const slot = [
+				const align = figureAlign(i, cells.length);
+				const cellStyle = [
 					styles.cell,
-					widths === null ? styles.cellEven : { width: (widths[i] ?? 0) * k },
 					align === "start" && styles.cellStart,
 					align === "end" && styles.cellEnd,
 				];
@@ -650,13 +664,14 @@ function FiguresRow({
 								onPress={() => onOpenCell(cell)}
 								accessibilityRole="button"
 								accessibilityLabel={cellAccessibilityLabel(cell)}
-								style={({ pressed }) => [...slot, pressed && styles.dim]}
+								hitSlop={{ left: FIGURE_SLOP * k, right: FIGURE_SLOP * k }}
+								style={({ pressed }) => [...cellStyle, pressed && styles.dim]}
 							>
 								<Figure cell={cell} align={align} styles={styles} />
 							</Pressable>
 						) : (
 							<View
-								style={slot}
+								style={cellStyle}
 								accessible
 								accessibilityLabel={cellAccessibilityLabel(cell)}
 							>
@@ -670,7 +685,7 @@ function FiguresRow({
 	);
 }
 
-/** A figure over what it is a figure of, aligned as its slot is. */
+/** A figure over what it is a figure of, both on the side `align` says. */
 function Figure({
 	cell,
 	align,
@@ -1075,26 +1090,22 @@ function sheet(k: number) {
 			borderTopWidth: StyleSheet.hairlineWidth,
 			borderTopColor: colors.border,
 		},
-		/**
-		 * A slot: `figureSlotWidths`'s width, set per row, or one share of
-		 * the row (`cellEven`). It gives way before it overflows the row.
-		 */
+		/** As wide as its text; it gives way before it overflows the row. */
 		cell: {
 			flexShrink: 1,
 			minWidth: 0,
 			alignItems: "center",
 		},
-		cellEven: { flexGrow: 1, flexBasis: 0 },
 		cellStart: { alignItems: "flex-start" },
 		cellEnd: { alignItems: "flex-end" },
 		textStart: { textAlign: "left" },
 		textEnd: { textAlign: "right" },
-		/** In the middle of the gap between two slots. */
+		/** In the middle of the gap between two figures. */
 		rule: {
+			width: RULE_WIDTH,
 			height: RULE_HEIGHT * k,
 			marginHorizontal: RULE_PAD * k,
-			borderLeftWidth: StyleSheet.hairlineWidth,
-			borderLeftColor: colors.border,
+			backgroundColor: feedHeader.figureRule,
 		},
 		/**
 		 * No `lineHeight` on either line: iOS clips auto-shrunk text against an
