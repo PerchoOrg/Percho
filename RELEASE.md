@@ -18,6 +18,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-21
+- Neighborhood tours: 217 earlier tours now show more of each place — the inside of the library, the café and the clubhouse, a dish worth ordering, a band on the stage, the park in use — about half as much footage again (most tours went from under a minute to about a minute and a quarter). Every good shot they had is kept; photos with a real problem (a road filling the frame, a blurry night field, a close-up of something else) are out of every tour, and the narration changed only where the pictures did
 - App, Saved: Filter and Compare sit side by side next to the "Saved" title, the same size; the separate row that held Filter is gone, so the photos start higher
 - Admin, Mac mini: how busy the machine is now reads as a plain CPU percentage ("CPU 37%") with a bar, and the 24-hour history shows the same, instead of the hard-to-read "load" figure
 - App: the photos and the tour at the top of a neighborhood's or city's page are cleaner — the place and its distance sit next to the back button (on photos too), Photos · Video is two small words on the same line as the subtitles, the progress is one thin line you can drag, and the full-screen button is smaller. The thumbs-down, the photo count and the strip of chapter names are gone; when the tour ends it goes back to the photos
