@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-21 09:30 UTC — phase1103.3: OTA — 17 pt and the four columns; narrow, 36 + 34 + 33; then the HOA fee on the cards
+
+**Owner**: 「17」 (the page's 「17」 said OTA first, then the server).
+**OTA**: one patch `git diff --binary afafed425^1 afafed425 -- apps/mobile packages/shared` (phase1103.1 only) on phase1101.2's bases, in ws5; seen applied (`FIGURE_SIZE = 17`, `figureColumnWeights(cells)`, `[120, 86, 63, 81]`, Saved's `c === price`), fingerprints matched, tsc clean, vitest green, and before publishing the newest update on each runtime had to be the base tag (it was). Script `/tmp/percho-scratch/ota1103/run.sh` while /tmp lasts.
+- 36 → `61b68db0-3791-40ab-ab57-c5dea52863b4` on `ota/cb0c377c`, 1429/1429 — equals main for the app's paths
+- 34 → `15f89e7f-f552-455c-866e-bb70b2b91ecf` on `ota/082df671`, 1429/1429 — `app.json` apart
+- 33 → `e2acc182-9e3f-4704-bcf3-43acf4eb15d3` on `ota/aacf4e33`, 1424/1424 — `app.json`, `package.json`, the `lib/push` stub apart
+**Next bases: 36 `ota/61b68db0-3791-40ab-ab57-c5dea52863b4`, 34 `ota/15f89e7f-f552-455c-866e-bb70b2b91ecf`, 33 `ota/e2acc182-9e3f-4704-bcf3-43acf4eb15d3`.**
+**Then phase1103.2** (this merge): `glance.ts` `duesCell` and "best school"; `profile-build.ts` `paysDues`. The card's fourth figure is live at deploy for every community whose profile has counted sales; the half rule reaches a community when its profile is next written (`community:profile` for the filmed, run after deploy — below). A phone that has not taken the update yet draws four even columns at 19 pt ("median home pr…") until its next launch. `pnpm check`: typecheck and tests green; its lint step red on main's own files only (mobile `feed.tsx`, `agent/new.tsx`, `around.test.ts`, `probe-session.ts`; web admin tables, `bgm/select.test.ts` …), none touched here. RELEASE: two bullets under 2026-12-21.
+**Unseen on a device.**
+
 ## 2026-12-21 09:05 UTC — phase1103: the HOA fee as a community card's fourth figure — the phone first (17 pt, four columns by content)
 
 **Owner**, off `/demos/card-hoa-figure-v1` (phase1102): 「17」 and 「没有hoa为啥不是0？」.
