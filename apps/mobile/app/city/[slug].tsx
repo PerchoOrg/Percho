@@ -75,6 +75,7 @@ import {
 } from "../../components/community/ExploreParts";
 import { HoldingCost } from "../../components/community/ExploreSheets";
 import { FilmRecutBar } from "../../components/community/FilmRecutBar";
+import { NameBand } from "../../components/community/NameBand";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
 import { ReviewsSection } from "../../components/community/ReviewsSection";
@@ -354,6 +355,21 @@ export default function CityScreen() {
 					onToggleSave={() => {
 						if (verdictPlace) toggleLike(verdictPlace);
 					}}
+					// Map, which stood over the city's card on the feed until that
+					// block opened on the name (phase801), then on the band until
+					// phase1111.
+					{...(geoUnitId
+						? {
+								map: {
+									onPress: () =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: { focus: geoUnitId },
+										}),
+									label: `Show ${data.name} on the map`,
+								},
+							}
+						: {})}
 					// Share (phase335) — the city's web page, which opens here
 					// when the buyer has the app.
 					onShare={() =>
@@ -375,40 +391,25 @@ export default function CityScreen() {
 				/>
 
 				<View style={styles.body}>
-					<View style={styles.headline}>
-						<Text style={styles.name}>{data.name}</Text>
-						<View style={styles.where}>
-							{!!where && <Text style={styles.place}>{where}</Text>}
-							{/* Map, which stood over the city's card on the feed until
-							    that block opened on the name (phase801). */}
-							{!!geoUnitId && (
-								<Pressable
-									onPress={() =>
-										router.navigate({
-											pathname: "/(tabs)/search",
-											params: { focus: geoUnitId },
-										})
-									}
-									hitSlop={10}
-									accessibilityRole="button"
-									accessibilityLabel={`Show ${data.name} on the map`}
-									style={({ pressed }) => [
-										styles.mapPill,
-										pressed && styles.mapPressed,
-									]}
-								>
-									<Text style={styles.mapLabel}>Map</Text>
-								</Pressable>
-							)}
-						</View>
-					</View>
-
-					{/* Into the city's own deck (phase404.3) — its neighbourhoods. */}
-					{!!data.geoUnitId && (
-						<PlaceDeckLink
-							focus={{ kind: "city", id: data.geoUnitId, name: data.name }}
-						/>
-					)}
+					{/* The name, then the county with the way into the city's own deck
+					    (phase404.3) — its neighbourhoods. */}
+					<NameBand
+						name={data.name}
+						{...(where ? { place: where } : {})}
+						{...(data.geoUnitId
+							? {
+									deck: (
+										<PlaceDeckLink
+											focus={{
+												kind: "city",
+												id: data.geoUnitId,
+												name: data.name,
+											}}
+										/>
+									),
+								}
+							: {})}
+					/>
 
 					{rankings.length > 0 && (
 						<View style={styles.badges}>
@@ -761,43 +762,8 @@ const styles = StyleSheet.create({
 	},
 	err: { ...textStyles.footnote, fontSize: 17, color: colors.ink2 },
 
+	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
-	/**
-	 * The page's name, on the band (phase492): the film, then a block of the
-	 * green with the name in white, then the page. Bled to the screen's edges
-	 * out of `body`'s padding.
-	 */
-	headline: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
-		gap: 10,
-		marginHorizontal: -18,
-		marginTop: -20,
-		paddingHorizontal: 18,
-		paddingTop: 16,
-		paddingBottom: 15,
-		backgroundColor: colors.band,
-	},
-	name: {
-		...textStyles.title1,
-		fontWeight: "800",
-		color: colors.onBand,
-		flexShrink: 1,
-	},
-	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
-	/** The county and state and, after them, Map — as a community's page has it. */
-	where: { flexDirection: "row", alignItems: "center", gap: 10 },
-	mapPill: {
-		height: 28,
-		borderRadius: 14,
-		paddingHorizontal: 12,
-		justifyContent: "center",
-		borderWidth: 1.5,
-		borderColor: colors.onBand,
-	},
-	mapPressed: { opacity: 0.6 },
-	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	badges: { marginTop: 18, marginHorizontal: -18, paddingLeft: 18 },
 	sectionHead: {
 		...textStyles.sectionHead,

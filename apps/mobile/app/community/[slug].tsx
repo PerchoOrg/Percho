@@ -21,7 +21,8 @@
  * ── Structure, top to bottom (owner's redesign notes, 2026-09-04/05) ────────
  *
  *   TourHero      the photos and the film, one plain frame (phase1087)
- *   Headline      name left, city/state right, on one baseline
+ *   NameBand      the name alone on its line; city/state under it, with
+ *                 the homes' button (phase1111; one baseline until then)
  *   StatBand      residents / owner-occupied / median age, as numerals
  *   NearbyChart   counts of real places by kind, bars, biggest first
  *   WHY PEOPLE…   the card's three reasons, WITH their evidence lines
@@ -50,7 +51,6 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Pressable,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -64,6 +64,7 @@ import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
 import { FilmRecutBar } from "../../components/community/FilmRecutBar";
+import { NameBand } from "../../components/community/NameBand";
 import { NearbyChart } from "../../components/community/NearbyChart";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
@@ -352,6 +353,22 @@ export default function CommunityWhyScreen() {
 					// thumbs-down here since phase1087 (none on the card since
 					// phase1084); You → Recent still has one.
 					onToggleSave={() => toggleLike(verdictPlace)}
+					{...(center
+						? {
+								map: {
+									onPress: () =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: {
+												focusLat: String(center.lat),
+												focusLng: String(center.lng),
+												focusKind: "community",
+											},
+										}),
+									label: `Show ${data.name} on the map`,
+								},
+							}
+						: {})}
 					// Share (phase D) — the public web page for this community,
 					// which opens here when the buyer has the app (phase335).
 					onShare={() =>
@@ -374,59 +391,33 @@ export default function CommunityWhyScreen() {
 				/>
 
 				<View style={styles.body}>
-					{/*
-					 * Headline under the media, where the listing page puts its own.
-					 * City and state sit to the RIGHT of the name on the same
-					 * baseline (owner 2026-09-05), like the listing's price / specs row.
-					 */}
-					<View style={styles.headline}>
-						<Text style={styles.name} numberOfLines={2}>
-							{data.name}
-						</Text>
-						<View style={styles.where}>
-							{!!place && <Text style={styles.place}>{place}</Text>}
-							{/* The way to the map, which stood over the place's card on
-							    the feed until the block there opened on the name
-							    (phase795; owner, 2026-12-08: Map here, not on the film). */}
-							{center && (
-								<Pressable
-									onPress={() =>
-										router.navigate({
-											pathname: "/(tabs)/search",
-											params: {
-												focusLat: String(center.lat),
-												focusLng: String(center.lng),
-												focusKind: "community",
-											},
-										})
-									}
-									hitSlop={10}
-									accessibilityRole="button"
-									accessibilityLabel={`Show ${data.name} on the map`}
-									style={({ pressed }) => [
-										styles.mapPill,
-										pressed && styles.mapPressed,
-									]}
-								>
-									<Text style={styles.mapLabel}>Map</Text>
-								</Pressable>
-							)}
-						</View>
-					</View>
+					{/* Headline under the media, where the listing page puts its own:
+					    the name, then the city with the way into the neighbourhood's
+					    own deck (phase404.4) — its homes. A build without homes does
+					    not ask whether there are any. */}
+					<NameBand
+						name={data.name}
+						{...(place ? { place } : {})}
+						{...(LISTINGS_IN_APP || homesOn
+							? {
+									deck: (
+										<PlaceDeckLink
+											focus={{
+												kind: "community",
+												id: data.slug,
+												name: data.name,
+											}}
+										/>
+									),
+								}
+							: {})}
+					/>
 
-					{/* Into the neighbourhood's own deck (phase404.4) — its homes. A
-					    build without homes does not ask whether there are any. */}
 					{film && (
 						<CommunityFilms
 							films={films}
 							playing={film}
 							onPick={(f) => setPickedFilm(f.videoUrl)}
-						/>
-					)}
-
-					{(LISTINGS_IN_APP || homesOn) && (
-						<PlaceDeckLink
-							focus={{ kind: "community", id: data.slug, name: data.name }}
 						/>
 					)}
 
@@ -571,43 +562,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 32,
 	},
 
+	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
-	/**
-	 * The page's name, on the band (phase492): the film, then a block of the
-	 * green with the name in white, then the page. Bled to the screen's edges
-	 * out of `body`'s padding.
-	 */
-	headline: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
-		gap: 10,
-		marginHorizontal: -18,
-		marginTop: -20,
-		paddingHorizontal: 18,
-		paddingTop: 16,
-		paddingBottom: 15,
-		backgroundColor: colors.band,
-	},
-	name: {
-		...textStyles.title1,
-		fontWeight: "800",
-		color: colors.onBand,
-		flexShrink: 1,
-	},
-	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
-	/** The city and, after it, Map. */
-	where: { flexDirection: "row", alignItems: "center", gap: 10 },
-	mapPill: {
-		height: 28,
-		borderRadius: 14,
-		paddingHorizontal: 12,
-		justifyContent: "center",
-		borderWidth: 1.5,
-		borderColor: colors.onBand,
-	},
-	mapPressed: { opacity: 0.6 },
-	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	bandWrap: { marginTop: 16 },
 	sectionHead: {
 		...textStyles.sectionHead,

@@ -15,6 +15,8 @@ import {
 	listStart,
 	narrowPool,
 	parsePlaceFocus,
+	placeBandAccessibilityLabel,
+	placeBandLabel,
 	placeButtonLabel,
 	placeDeck,
 	placeHeader,
@@ -226,6 +228,27 @@ describe("placeWithin — the place a card is the way into", () => {
 		expect(placeLinkAccessibilityLabel(suwanee)).toBe("Communities in Suwanee");
 		expect(placeLinkAccessibilityLabel(edinburghFocus)).toBe(
 			"Homes in Edinburgh",
+		);
+	});
+
+	it("on a page's band: how many homes are for sale, or the city's browse", () => {
+		const suwanee = { kind: "city", id: SUWANEE, name: "Suwanee" } as const;
+		const edinburghFocus = {
+			kind: "community",
+			id: "edinburgh",
+			name: "Edinburgh",
+		} as const;
+		expect(placeBandLabel(edinburghFocus, 7)).toBe("7 homes for sale");
+		expect(placeBandLabel(edinburghFocus, 1)).toBe("1 home for sale");
+		// Not known yet: the words alone, never "0".
+		expect(placeBandLabel(edinburghFocus)).toBe("Homes for sale");
+		expect(placeBandLabel(edinburghFocus, 0)).toBe("Homes for sale");
+		expect(placeBandLabel(suwanee, 18)).toBe("Browse communities");
+		expect(placeBandAccessibilityLabel(edinburghFocus, 7)).toBe(
+			"7 homes for sale in Edinburgh",
+		);
+		expect(placeBandAccessibilityLabel(suwanee)).toBe(
+			"Browse communities in Suwanee",
 		);
 	});
 });
