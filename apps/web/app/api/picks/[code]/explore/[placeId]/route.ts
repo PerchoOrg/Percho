@@ -3,14 +3,12 @@
  * one place of a list (phase923), read when the client first opens one of
  * them under its card, so the page itself stays as quick as it was.
  *
- *   ?lang=zh   its kinds and links in the page's language (phase1134)
  *   → 200 PickExplore | 404 | 429 | 500
  *
  * Only a place the open list holds is answered: the link is the right to see it.
  */
 import { failed } from '@/lib/picks/http';
 import { tooMany } from '@/lib/picks/limit';
-import { sayExplore } from '@/lib/picks/say';
 import { placeExplore } from '@/lib/picks/server';
 import { pickExploreParamsSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
@@ -34,7 +32,6 @@ export async function GET(
   const parsed = pickExploreParamsSchema.safeParse({
     code: raw.code,
     placeId: decoded(raw.placeId),
-    lang: new URL(req.url).searchParams.get('lang'),
   });
   if (!parsed.success) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   if (tooMany(req, 'picks-explore', 60))
@@ -43,7 +40,7 @@ export async function GET(
     const explore = await placeExplore(parsed.data.code, parsed.data.placeId);
     if (!explore) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     // The same for everyone who holds the link, and it changes when a film does.
-    return NextResponse.json(sayExplore(explore, parsed.data.lang), {
+    return NextResponse.json(explore, {
       headers: { 'Cache-Control': 'private, max-age=300' },
     });
   } catch (err) {

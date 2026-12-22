@@ -4,10 +4,11 @@
  * heads when there are any, rows of a label and its values, and where the
  * figures are from. A table wider than the card scrolls sideways in it.
  */
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import type { BuyerPickPage } from "../../lib/you/agent-picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 type Block = NonNullable<
 	Extract<BuyerPickPage, { closed: false }>["blocks"]

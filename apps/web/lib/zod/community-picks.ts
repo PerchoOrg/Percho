@@ -82,6 +82,8 @@ export const pickPreviewSchema = z.object({
 
 const note = z.string().trim().max(1000);
 
+const lang = z.custom<Lang>(isLang);
+
 const uuid = z.string().uuid();
 
 /** A city as `city_geo_units` names it: "city:suwanee-ga" (phase916). */
@@ -122,6 +124,8 @@ export const pickCreateSchema = z.object({
         name: z.string().trim().min(1).max(80),
         title: z.string().trim().max(120).optional(),
         note: note.optional(),
+        /** What they read their page in (phase1135); an older app sends none. */
+        lang: lang.default('en'),
       }),
     )
     .min(1)
@@ -152,6 +156,7 @@ export const pickPatchSchema = z
     closed: z.boolean(),
     shared: z.literal(true),
     reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
+    lang,
   })
   .partial();
 
@@ -229,8 +234,6 @@ export const pickFollowSchema = z.object({
 export const pickExploreParamsSchema = z.object({
   code: pickCodeSchema,
   placeId,
-  /** The page's language (phase1134); without one, English. */
-  lang: z.unknown().transform((l): Lang => (isLang(l) ? l : 'en')),
 });
 
 /** A buyer keeps a list they opened in the app (phase931). */

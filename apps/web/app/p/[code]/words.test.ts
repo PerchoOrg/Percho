@@ -1,4 +1,5 @@
 import { LANGS } from '@percho/shared/lang';
+import { tx } from '@percho/shared/lang-tx';
 import { describe, expect, it } from 'vitest';
 import { WORDS } from './words';
 
@@ -53,6 +54,51 @@ describe('the page’s words', () => {
     for (const lang of LANGS) {
       const l = WORDS[lang];
       for (const word of [l.like, l.maybe, l.pass]) expect(l.shortlistEmpty('V')).toContain(word);
+    }
+  });
+
+  it('says on the web what the app’s screen of the same page says', () => {
+    const lines = (l: (typeof WORDS)['en']) => [
+      l.text,
+      l.call,
+      l.closed('Vivian'),
+      l.seeMap(9),
+      l.exploreCommunity,
+      l.exploreCity,
+      l.medianPrice,
+      l.homesFit(5, 0),
+      l.homesFit(1, 0),
+      l.homesFit(5, 2),
+      l.homesInBudget(5, 0),
+      l.homesInBudget(1, 0),
+      l.homesInBudget(5, 2),
+      l.noHomesFit,
+      l.noHomesInBudget,
+      l.moreOutside(4),
+      l.moreOutsideBudget(4),
+      l.priceOnRequest,
+      l.beds(4),
+      l.sqft('2,805'),
+      l.built(2019),
+      l.isNew,
+      l.newBuild,
+      l.updated,
+      l.like,
+      l.maybe,
+      l.pass,
+      l.note,
+      l.saveNote,
+      ...Object.values(l.passReason),
+      l.shortlist,
+      l.shortlistEmpty('Vivian'),
+      l.shortlistCount(3, 2, 4),
+      l.sentTo('Vivian'),
+      l.send('Vivian'),
+      l.sendChanges('Vivian'),
+      l.sendFailed,
+    ];
+    for (const lang of LANGS) {
+      expect(lines(WORDS.en).map((line) => tx(line, lang))).toEqual(lines(WORDS[lang]));
     }
   });
 });

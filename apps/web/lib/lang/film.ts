@@ -7,6 +7,7 @@
  * and takes the new cut's times.
  */
 import { createHash } from 'node:crypto';
+import { lineEm } from '@percho/shared/subtitle-lines';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { z } from 'zod';
 
@@ -30,24 +31,6 @@ export const filmSource = (subtitles: readonly FilmSubtitle[]) =>
  */
 export const MAX_EM = 246 / 15;
 export const MAX_SHRUNK_EM = MAX_EM / 0.8;
-
-/**
- * About how wide a line is, in ems: a Chinese character or a Hangul block is
- * one, a Latin letter about half. Near enough to keep a line on the card; the
- * phone does the measuring.
- */
-export function lineEm(text: string): number {
-  let em = 0;
-  for (const ch of text) {
-    if (/[　-ヿ㐀-鿿＀-￯]/.test(ch)) em += 1;
-    else if (/[가-힯]/.test(ch)) em += 0.92;
-    else if (/[MWmw%]/.test(ch)) em += 0.95;
-    else if (/[A-Z0-9$&]/.test(ch)) em += 0.66;
-    else if (/[ .,'’:;!¡ijltfr|-]/.test(ch)) em += 0.33;
-    else em += 0.56;
-  }
-  return em;
-}
 
 /**
  * A Latin word in a Chinese or Korean line that the English does not have, or

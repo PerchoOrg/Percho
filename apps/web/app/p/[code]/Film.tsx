@@ -4,22 +4,41 @@
  * The tour, played in the card where the cover was; the tap that opened it
  * lets it play with sound.
  *
- * Its subtitles are in the page's language (phase1134; owner, 2026-12-22:
- * 「切换以后要把对应字幕加到视频里」) — the narrator stays in English. They are the
- * app's own lines, drawn over the film in the app's face and clear of the
- * player's controls. At full screen the phone shows the video alone, and what
- * the page drew over it is gone; so the same lines are cues of a text track,
- * which the player itself then shows. The track also tells the page which line
- * is spoken, to the instant, and a language chosen while the film plays only
- * changes the words.
+ * Its subtitles are in the page's language (phase1134) — the narrator stays in
+ * English. They are the app's own words, in the app's face, laid again to the
+ * full width of the film (phase1135; owner, 2026-12-22: 「字幕要占满一行 分享的链接里
+ * 没有右侧的button啥的 所以不用担心overlap」): the type is measured here, for it is
+ * New York on an iPhone and Georgia elsewhere. They stand clear of the player's
+ * controls. At full screen the phone shows the video alone, and what the page
+ * drew over it is gone; so the same lines are cues of a text track, which the
+ * player itself then shows. The track also tells the page which line is spoken,
+ * to the instant.
  */
 import { attachHls } from '@/app/_components/attach-hls';
-import type { FilmLines } from '@/lib/lang/served';
 import type { Lang } from '@percho/shared/lang';
+import { type SpokenLine, fillLines } from '@percho/shared/subtitle-lines';
 import { useEffect, useRef, useState } from 'react';
 
 /** The app's display serif; Chinese and Korean are set in the phone's own face, as in the app. */
 const SERIF = 'ui-serif, "New York", Georgia, serif';
+const SANS = 'system-ui, -apple-system, sans-serif';
+const faceOf = (lang: Lang) => (lang === 'zh' || lang === 'ko' ? SANS : SERIF);
+
+/** The type and the margin beside it, in hundredths of the film's width, so a line holds the same on any screen. */
+const SIZE = 4.7;
+const MARGIN = 3.6;
+
+/** The film's lines, each as long as the film is wide. */
+function layLines(sentences: readonly SpokenLine[][], lang: Lang): SpokenLine[] {
+  const pen = document.createElement('canvas').getContext('2d');
+  if (!pen) return sentences.flat();
+  pen.font = `600 100px ${faceOf(lang)}`;
+  // A hair under: the canvas and the page round a letter differently.
+  const max = ((100 - 2 * MARGIN) / SIZE) * 100 * 0.985;
+  return sentences.flatMap((s) =>
+    fillLines(s, (text) => pen.measureText(text).width, max, lang === 'en'),
+  );
+}
 
 export function Film({
   url,
@@ -31,8 +50,8 @@ export function Film({
 }: {
   url: string;
   poster: string;
-  /** In the page's language; empty when the film has none. */
-  subtitles: FilmLines;
+  /** In the page's language, a list for each sentence; empty when the film has none. */
+  subtitles: SpokenLine[][];
   lang: Lang;
   onStart: () => void;
   /** A quarter, a half and nine tenths of the tour reached, each told once (phase1063). */
@@ -64,11 +83,12 @@ export function Film({
       const cue = words.mode === 'showing' ? undefined : words.activeCues?.[0];
       setLine(cue instanceof VTTCue ? cue.text : '');
     };
-    // The lines are in fractions of the film: they need its length first.
+    const lines = layLines(subtitles, lang);
+    // They are in fractions of the film: they need its length first.
     const lay = () => {
       for (const cue of [...(words.cues ?? [])]) words.removeCue(cue);
       if (!(video.duration > 0) || !Number.isFinite(video.duration)) return;
-      for (const [from, to, text] of subtitles) {
+      for (const [from, to, text] of lines) {
         words.addCue(new VTTCue(from * video.duration, to * video.duration, text));
       }
       spoken();
@@ -96,7 +116,7 @@ export function Film({
       video.removeEventListener('webkitbeginfullscreen', onPhoneWhole);
       video.removeEventListener('webkitendfullscreen', onPhoneBack);
     };
-  }, [subtitles]);
+  }, [subtitles, lang]);
 
   return (
     <div className="relative" style={{ containerType: 'inline-size' }}>
@@ -129,10 +149,12 @@ export function Film({
       ) : null}
       {line ? (
         <p
-          className="pointer-events-none absolute right-4 bottom-[76px] left-4 font-semibold text-white"
+          className="pointer-events-none absolute bottom-[76px] font-semibold text-white"
           style={{
-            fontFamily: lang === 'zh' || lang === 'ko' ? undefined : SERIF,
-            fontSize: 'clamp(16px, 4.8cqw, 22px)',
+            left: `${MARGIN}cqw`,
+            right: `${MARGIN}cqw`,
+            fontFamily: faceOf(lang),
+            fontSize: `${SIZE}cqw`,
             lineHeight: 1.35,
             textShadow: '0 1px 3px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.45)',
           }}

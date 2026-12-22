@@ -167,12 +167,12 @@ export default function PrivacyPage() {
 
       <h2>5. Cookies</h2>
       <p>
-        On the website we use first-party cookies to keep you signed in and to remember the language
-        you chose. We count page views and taps on links to the App Store, without identifying who
-        made them. On a page of picks an agent has sent you, we record what you open and answer
-        there for that agent, and keep a random identifier in your browser so that one
-        visitor&rsquo;s visits can be told from another&rsquo;s; it is not linked to your name or to
-        an account. The app uses no cookies. We use no third-party advertising cookies or trackers.
+        On the website we use first-party cookies to keep you signed in. We count page views and
+        taps on links to the App Store, without identifying who made them. On a page of picks an
+        agent has sent you, we record what you open and answer there for that agent, and keep a
+        random identifier in your browser so that one visitor&rsquo;s visits can be told from
+        another&rsquo;s; it is not linked to your name or to an account. The app uses no cookies. We
+        use no third-party advertising cookies or trackers.
       </p>
 
       <h2>6. Retention</h2>

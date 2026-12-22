@@ -95,10 +95,12 @@ target audience, not a separate Chinese-community spinoff. Concretely:
   `packages/shared/src/lang-words/`** — a test names the ones that lack it.
   Language never enters ranking: every language sees the same places in the
   same order. A listing's description is never translated (FMLS §3.7).
-- An agent's **Community Picks page on the web** (`/p/<code>`) is in the same
-  five (owner, 2026-12-22; phase1134; it takes back 「不要中文 全英文就好」):
-  its own words in `apps/web/app/p/[code]/words.ts`, the server's lines in
-  `lang-words/picks.ts`. What an agent or a client wrote stays as written.
+- A client's **Community Picks page** (`/p/<code>`, and the app's own screen of
+  it) is in the one of the five its agent chose when sending it (owner,
+  2026-12-22: 「发送picks的时候agent选择语言 不要在这个网页里给5种语言的选项」;
+  phase1134–1135; it takes back 「不要中文 全英文就好」). The page offers no
+  choice. Its words are in `apps/web/app/p/[code]/words.ts` and
+  `lang-words/picks.ts`; what an agent or a client wrote stays as written.
 - The agent's screens, the admin console, the rest of the public site and the
   listing schema: **English only** (no `_zh` fields, no bilingual UI in the
   data layer).

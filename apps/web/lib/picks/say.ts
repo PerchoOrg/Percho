@@ -1,19 +1,21 @@
 /**
- * An agent's Community Picks in its reader's language (phase1134; owner,
- * 2026-12-22: 「分享community picks的网页版可以切换语言 并且切换以后要把对应字幕
- * 加到视频里」). The server words a list in English, for the app reads the same
- * answer; the web page turns its lines here, on the server, where the whole
- * dictionary is (`@percho/shared/lang-tx`). The page's own buttons are in
+ * An agent's Community Picks in its client's language (phase1134; owner,
+ * 2026-12-22: 「切换以后要把对应字幕加到视频里」, and of who chooses it: 「发送picks的
+ * 时候agent选择语言 不要在这个网页里给5种语言的选项」, phase1135). The server words a
+ * list in English, for the app reads the same answer; the web page turns its
+ * lines here, on the server, where the whole dictionary is
+ * (`@percho/shared/lang-tx`). The page's own buttons are in
  * `app/p/[code]/words.ts`.
  *
  * What a person wrote stays as they wrote it — the agent's own title, note and
- * reasons, the client's notes. The letter the app drafts is turned while it is
- * still the app's: with one line of the agent's own in it, all of it stays.
- * PURE; the subtitles are read by `placeSubtitles` in `./subtitles.ts`.
+ * reasons, the client's notes. The letter is drafted in the client's language
+ * in the app; one drafted in English before is turned while it is still the
+ * app's: with one line of the agent's own in it, all of it stays. PURE; the
+ * subtitles are read by `placeSubtitles` in `./subtitles.ts`.
  */
-import type { FilmLines } from '@/lib/lang/served';
-import { type Lang, isLang, langOf } from '@percho/shared/lang';
-import { tx, txKnown } from '@percho/shared/lang-tx';
+import type { Lang } from '@percho/shared/lang';
+import { tx, txLetter } from '@percho/shared/lang-tx';
+import type { SpokenLine } from '@percho/shared/subtitle-lines';
 import type { PickExplore } from './explore';
 import type { PickPage, PickPagePlace } from './server';
 
@@ -22,22 +24,11 @@ type OpenPage = Extract<PickPage, { closed: false }>;
 export type SaidPlace = PickPagePlace & {
   /** The card's figures apart from what each is: "Top-rated" · "schools". */
   figures: { value: string; label: string }[];
-  /** Its film's subtitles in the page's language; empty where it has none. */
-  subtitles: FilmLines;
+  /** Its film's subtitles in the page's language, a list a sentence; empty where it has none. */
+  subtitles: SpokenLine[][];
 };
 
 export type SaidPage = Omit<OpenPage, 'places'> & { places: SaidPlace[] };
-
-/** The link's own language, else the one chosen before, else the browser's. */
-export function readerLang(from: {
-  asked?: string | undefined;
-  kept?: string | undefined;
-  accepts?: string | null | undefined;
-}): Lang {
-  if (isLang(from.asked)) return from.asked;
-  if (isLang(from.kept)) return from.kept;
-  return langOf((from.accepts ?? '').split(',').map((t) => (t.split(';')[0] ?? '').trim()));
-}
 
 /** "Top-rated schools", "62 min to Atlanta": the figure, then what it is. */
 function figureOf(fact: string): { value: string; label: string } {
@@ -45,28 +36,14 @@ function figureOf(fact: string): { value: string; label: string } {
   return { value: m?.[1] ?? fact, label: m?.[2] ?? '' };
 }
 
-/** The drafted letter, line by line; as it came once a line of it is the agent's own. */
-export function sayNote(note: string, lang: Lang): string {
-  if (lang === 'en') return note;
-  const lines = note.split('\n');
-  const signature = lines.findLastIndex((l) => l.trim() !== '');
-  const ours = lines.every(
-    (l, i) => l.trim() === '' || (i === signature && /^\s*[—–-]/.test(l)) || txKnown(l, lang),
-  );
-  return ours ? lines.map((l) => tx(l, lang)).join('\n') : note;
-}
-
-export function sayPage(
-  page: OpenPage,
-  lang: Lang,
-  subtitles: ReadonlyMap<string, FilmLines>,
-): SaidPage {
+export function sayPage(page: OpenPage, subtitles: ReadonlyMap<string, SpokenLine[][]>): SaidPage {
+  const { lang } = page;
   const say = (line: string) => tx(line, lang);
   const cell = (c: { en: string }) => ({ ...c, en: say(c.en) });
   return {
     ...page,
     title: say(page.title),
-    note: page.note === null ? null : sayNote(page.note, lang),
+    note: page.note === null ? null : txLetter(page.note, lang),
     criteria: page.criteria.map(say),
     blocks: page.blocks.map((b) => ({
       ...b,

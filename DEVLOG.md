@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 06:46 UTC — phase1135: the agent chooses the language of a client's picks; the page's subtitles fill the line
+
+**Owner**: 「发送picks的时候agent选择语言 不要在这个网页里给5种语言的选项 代价是什么 要渲染5x的视频存在cloudflare吗？字幕要占满一行 分享的链接里没有右侧的button啥的 所以不用担心overlap」. It takes phase1134's switch off the page a few hours after it went on.
+**The cost, as told to him**: no film is rendered or stored again. Subtitles are text laid over the one film; a new film's four translations are about four cents. Burned in, five of each would be about 2,000 minutes on Stream, whose cap is 1,000.
+**The language**
+- `community_picks.lang` (migration pushed; every list before is `en`). `clients[].lang` on create, `lang` on change; an older app sends none and gets English.
+- Send picks, step 4: "Their language" over the letter, a client at a time (`ClientLanguage.tsx`). The letter is drafted in it, so the agent sees what the client will; changed, each half is drafted again unless the agent wrote in it (`lib/agent/letter.ts`). A client sent to before starts in their last list's. The page that edits a sent list has the row too.
+- `/p/<code>` reads the list's language and nothing else: no switch, no `?lang=`, no cookie, not the browser's (the privacy page's line about the cookie is out again). Its card in a chat is in it as well.
+- The app's own screen of the page (`app/picks/[code].tsx`) is in it too, on a phone of any language: `InEnglish` became `InLanguage`. Its tours have subtitles now.
+**The lines** (`packages/shared/src/subtitle-lines.ts`): the worker cuts a line for the feed card, 246 of 358 pt wide, beside two buttons. For this page a sentence's lines are joined and laid again to the film's width, the type measured in the browser; type and margins are shares of the film's width, so a line is the same on any screen. A sentence is not run into the next: the stored lines have no full stops, so its start is found by walking the narration's script beside them (`lib/lang/sentences.ts`; 3,958 of 4,025 found). A figure stays with its miles, a name is not cut, Chinese breaks between words. In a language that is not the voice's a sentence's time is shared out by the length of its lines. Over the 293 films on show, a line fills 84–88% of the width (a sentence's last aside), before 47–70%; none is too wide. The app's feed is as it was.
+**Checks**: typecheck clean; tests, new: the letter, the sentences, the filling, and one that holds the app's words for this page to the web's. The web page and the app's two screens drawn in Chrome from one list's data read once: five languages, no line over, no choice on the page. I tried to set a test list's language in production to look at it there; the permission check refused, and it was not needed.
+**Not checked**: on a phone; the whole way through — choosing, sending, opening — needs the OTA.
+**Stays English**: emails to a client who follows a list, the message drafted with new homes, a home's page.
+**Next steps**: 「ota」 for the app's half. Until then every list is made in English.
+
 ## 2026-12-22 06:21 UTC — phase1134: a client's Community Picks page in five languages, its films' subtitles with it
 
 **Owner**: 「多语言支持最主要的用途是分享community picks的网页版可以切换语言 并且切换以后要把对应字幕加到视频里」. It takes back his 「不要中文 全英文就好」 of 2026-12-19 on these pages (phase1063.27); CLAUDE.md §1 says so now.

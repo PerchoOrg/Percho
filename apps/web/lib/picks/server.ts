@@ -31,6 +31,7 @@ import { photoPublicUrl } from '@/lib/supabase/storage';
 import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
 import { type PickEvent, type PickFilters, storedFilters } from '@/lib/zod/community-picks';
 import type { FinderKind } from '@percho/shared/finder';
+import { type Lang, isLang } from '@percho/shared/lang';
 import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
 import { type PickExplore, shapeExplore } from './explore';
 import {
@@ -45,6 +46,7 @@ import {
   pickUrl,
   withAdded,
 } from './rules';
+import { sayExplore } from './say';
 
 type PickRow = Database['public']['Tables']['community_picks']['Row'];
 type ReactionRow = Database['public']['Tables']['community_pick_reactions']['Row'];
@@ -368,6 +370,8 @@ export type PickListItem = {
   url: string;
   clientName: string;
   title: string;
+  /** The language its client reads it in (phase1135). */
+  lang: Lang;
   /** The name of the saved picks it was sent from; null for a list made before phase893. */
   savedName: string | null;
   savedId: string | null;
@@ -443,7 +447,7 @@ export type PickDetail = PickListItem & {
 };
 
 const PICK_COLUMNS =
-  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at';
+  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at, lang';
 
 /** A stored `reasons` object, read safely. */
 export function reasonsOf(value: Json): Record<string, string> {
@@ -533,6 +537,9 @@ async function reactionsOf(pickIds: readonly string[]): Promise<ReactionRow[]> {
 }
 
 /** A list's places' ids, cities first, as the page and the row draw them. */
+/** The language its client reads it in (phase1135). */
+const langOfRow = (row: Pick<PickRow, 'lang'>): Lang => (isLang(row.lang) ? row.lang : 'en');
+
 const placeIds = (row: Pick<PickRow, 'city_ids' | 'community_ids'>) => [
   ...row.city_ids,
   ...row.community_ids,
@@ -566,6 +573,7 @@ function listItem(
     url: pickUrl(siteOrigin(), row.code),
     clientName: row.client_name,
     title: row.title,
+    lang: langOfRow(row),
     savedName: row.saved_id ? (savedNames.get(row.saved_id) ?? null) : null,
     savedId: row.saved_id,
     communities: row.community_ids.length,
@@ -749,7 +757,12 @@ export type PicksToSend = {
     cityIds: string[];
     reasons: Record<string, string>;
   };
-  clients: { name: string; title?: string | undefined; note?: string | undefined }[];
+  clients: {
+    name: string;
+    title?: string | undefined;
+    note?: string | undefined;
+    lang: Lang;
+  }[];
   watchNew: boolean;
   /** Made at Create picks, shared after (phase921): a draft until `shared`. */
   draft?: boolean | undefined;
@@ -823,6 +836,7 @@ export async function sendPicks(
       homes_sent: sent,
       saved_id: savedId,
       reasons,
+      lang: client.lang,
     });
     const detail = await pickDetail(agent.id, id);
     if (!detail) throw new Error('community_picks: the new row was not read back');
@@ -934,6 +948,7 @@ export type PickPatch = {
   /** It went out through the share sheet: no longer a draft (phase921). */
   shared?: true | undefined;
   reasons?: Record<string, string> | undefined;
+  lang?: Lang | undefined;
 };
 
 export async function patchPick(
@@ -952,6 +967,7 @@ export async function patchPick(
   if (patch.watchNew !== undefined) update.watch_new = patch.watchNew;
   if (patch.closed !== undefined) update.closed_at = patch.closed ? new Date().toISOString() : null;
   if (patch.shared) update.draft = false;
+  if (patch.lang !== undefined) update.lang = patch.lang;
   if (patch.reasons !== undefined) {
     update.reasons = Object.fromEntries(
       Object.entries(patch.reasons)
@@ -1074,10 +1090,12 @@ export type PickPagePlace = PickTile & {
 };
 
 export type PickPage =
-  | { closed: true; agentName: string }
+  | { closed: true; agentName: string; lang: Lang }
   | {
       closed: false;
       code: string;
+      /** What its client reads it in; its own words are English here (`./say.ts`). */
+      lang: Lang;
       clientName: string;
       title: string;
       note: string | null;
@@ -1115,7 +1133,9 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     .eq('id', row.agent_id)
     .maybeSingle();
   if (!agentRow) return null;
-  if (row.closed_at) return { closed: true, agentName: agentRow.name };
+  if (row.closed_at) {
+    return { closed: true, agentName: agentRow.name, lang: langOfRow(row) };
+  }
 
   const list = listOf(row);
   const { brief } = list;
@@ -1183,6 +1203,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
   return {
     closed: false,
     code: row.code,
+    lang: langOfRow(row),
     clientName: row.client_name,
     title: row.title,
     note: row.note,
@@ -1516,14 +1537,14 @@ export async function picksForBuyer(userId: string, email: string | null): Promi
  * app shows after that place's film, read by the builders the app's own
  * routes use (`/api/mobile/community/<id>/around?film=1`,
  * `/api/mobile/city/<slug>/around`). Null when the list is closed or does not
- * hold the place. Shaped by `./explore.ts`.
+ * hold the place. Shaped by `./explore.ts`, in the list's language.
  */
 export async function placeExplore(code: string, placeId: string): Promise<PickExplore | null> {
   const row = await openByCode(code);
   if (!row) return null;
   if (row.community_ids.includes(placeId)) {
     const around = await fetchCommunityAround(placeId, { withFilm: true });
-    return around ? shapeExplore(around) : null;
+    return around ? sayExplore(shapeExplore(around), langOfRow(row)) : null;
   }
   if (!row.city_ids.includes(placeId)) return null;
   // A list names a city by its unit ("city:suwanee-ga"); its page by the city's slug.
@@ -1535,7 +1556,7 @@ export async function placeExplore(code: string, placeId: string): Promise<PickE
   if (error) throw new Error(`cities read: ${error.message}`);
   if (!city) return null;
   const around = await fetchCityAround(city.slug);
-  return around ? shapeExplore(around) : null;
+  return around ? sayExplore(shapeExplore(around), langOfRow(row)) : null;
 }
 
 /** The list a link names, when this account's agent made it (phase1122); null for anyone else. */
