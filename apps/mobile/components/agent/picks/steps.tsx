@@ -6,9 +6,11 @@
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
- *   1. Clients — a search box over the clients sent to before, "＋ New client"
- *      always under it (phase1117; it showed only once a new name was typed);
- *      the chosen ones ride above as green chips.
+ *   1. Clients — a search box over the clients sent to before, with a ＋ at
+ *      its right end for one who is not among them (phase1128; owner: 「搜索框
+ *      右侧加一个加号如何？少一个button」, 「1b」 off `/demos/picks-new-client-v1` —
+ *      phase1117 had it as a row of its own under the box); the chosen ones
+ *      ride under it as green chips.
  *   2. Communities — a search by name or city and one Filters button over the
  *      photographs of every community that passes, each ticked by a tap
  *      (phase1127); or Saved picks, from the bar (each card opens its page, or
@@ -64,7 +66,7 @@ export function StepClients({
 	onToggle: (name: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	/** "＋ New client" was tapped: the box asks for the name. */
+	/** The ＋ was tapped on an empty box: it asks for the name. */
 	const [naming, setNaming] = useState(false);
 	const input = useRef<TextInput>(null);
 	const q = query.trim();
@@ -76,6 +78,7 @@ export function StepClients({
 		![...known.map((k) => k.name), ...chosen].some(
 			(n) => n.toLowerCase() === q.toLowerCase(),
 		);
+	const noOne = isNew && shown.length === 0;
 	const add = () => {
 		if (!isNew) return;
 		onToggle(q);
@@ -99,24 +102,33 @@ export function StepClients({
 					value={query}
 					onChangeText={setQuery}
 					onBlur={() => setNaming(false)}
-					placeholder={naming ? "New client’s name" : "Search or add a client"}
+					placeholder={naming ? "New client’s name" : "Client’s name"}
 					placeholderTextColor={colors.ink3}
 					autoCorrect={false}
 					maxLength={80}
 					returnKeyType="done"
 					onSubmitEditing={add}
 				/>
+				{/* Pale while a client in the list may be the one meant; green
+				    once nobody there has the name. */}
+				{!q || isNew ? (
+					<Pressable
+						style={[s.plus, q.length > 0 && s.plusAdd, noOne && s.plusOn]}
+						onPress={q ? add : startNew}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel={
+							q ? `Add ${q} as a new client` : "Add a new client"
+						}
+					>
+						<Text style={[s.plusTxt, noOne && s.plusTxtOn]}>
+							{q ? "Add" : "＋"}
+						</Text>
+					</Pressable>
+				) : null}
 			</View>
-			{!q || isNew ? (
-				<Pressable
-					style={[s.addNew, ui.soft]}
-					onPress={q ? add : startNew}
-					accessibilityRole="button"
-				>
-					<Text style={s.addNewTxt}>
-						{q ? `＋ Add “${q}” as a new client` : "＋ New client"}
-					</Text>
-				</Pressable>
+			{noOne ? (
+				<Text style={s.noOne}>No “{q}” yet. Tap Add for a new client.</Text>
 			) : null}
 			{chosen.length > 0 ? (
 				<View style={s.chips}>
@@ -775,13 +787,21 @@ const s = StyleSheet.create({
 		flex: 1,
 		paddingVertical: 0,
 	},
-	addNew: {
-		borderRadius: radii.tile,
-		paddingHorizontal: 14,
-		paddingVertical: 12,
-		marginTop: 8,
+	/** In the box's right end, as far from its edges all round. */
+	plus: {
+		width: 34,
+		height: 34,
+		borderRadius: 10,
+		marginRight: -8,
+		backgroundColor: explore.posBg,
+		alignItems: "center",
+		justifyContent: "center",
 	},
-	addNewTxt: { ...textStyles.headline, fontSize: 15, color: colors.accent },
+	plusAdd: { width: "auto", paddingHorizontal: 14 },
+	plusOn: { backgroundColor: colors.accent },
+	plusTxt: { ...textStyles.headline, fontSize: 16, color: colors.accent },
+	plusTxtOn: { color: colors.onCard },
+	noOne: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
 	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
 	chosen: {
 		flexDirection: "row",

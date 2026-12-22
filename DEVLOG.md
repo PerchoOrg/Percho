@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 03:02 UTC — phase1128: Send picks' step 1 — the ＋ inside the search box, the "＋ New client" row gone
+
+**Owner**: 「1b」 off `/demos/picks-new-client-v1` (phase1126): the ＋ in the box, "Client’s name" in it.
+**Change** (phone only, `StepClients` in `components/agent/picks/steps.tsx`): as the demo's ①. The box says "Client’s name"; the ＋ on an empty box puts the cursor in it and the box asks "New client’s name". Something typed: the ＋ reads "Add", pale while the list still shows someone it could be, green once it shows nobody, with "No “Lily” yet. Tap Add for a new client." under the box. A name already in the list: no Add. Done on the keyboard adds too, as before.
+**Takes back** phase1117's row of its own, on phones since phase1125's OTA.
+**Checks**: typecheck clean; tests green (mobile 1448, web 2564); unreachable ok; biome clean on the file. The real screen in Chrome: ＋ → the box asks, a name typed → Add → chip. Rebased over phase1127, which rewrote step 2 in the same file: only the header's lines met. Not on a device.
+**Next steps**: OTA on his word, with phase1127 if he wants both.
+
 ## 2026-12-22 02:57 UTC — phase1127: Send picks' "Choose communities" — one row, Search's filters as one sheet, photo tiles; a list's homes follow its bedrooms and size
 
 **Owner**: 「1」 (①) off `/demos/picks-filter-v2`, with 「a」 and 「其他的听你的建议」 off v1.
