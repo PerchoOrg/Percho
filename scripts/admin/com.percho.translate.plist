@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.percho.translate</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
+    <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/translate-app.ts</string>
+    <string>--apply</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <!-- Hourly: a film cut or a page changed since the last run. Nothing new asks for nothing. -->
+  <key>StartInterval</key>
+  <integer>3600</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-translate.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-translate.log</string>
+</dict>
+</plist>

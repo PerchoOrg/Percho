@@ -18,14 +18,13 @@ import {
 	Platform,
 	Pressable,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leadsUrl } from "../../../lib/api/base";
 import { useAuthStore } from "../../../state/auth";
 import { explore, exploreRadii, radii } from "../../../theme/tokens";
+import { Text, TextInput } from "../../Text";
 
 export interface TourRequestSheetProps {
 	listingId: string;

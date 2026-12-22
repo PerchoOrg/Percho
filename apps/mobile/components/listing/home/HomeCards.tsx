@@ -12,10 +12,10 @@ import { useEffect, useState } from "react";
 import {
 	Image,
 	Linking,
+	Text as NativeText,
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { communityDetailUrl } from "../../../lib/api/base";
@@ -31,6 +31,7 @@ import { openLink } from "../../../lib/open-link";
 import { colors, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { BottomSheet } from "../../BottomSheet";
+import { Text } from "../../Text";
 
 /** A card shows this many rows; the rest are behind its ›. */
 const ROWS_SHOWN = 5;
@@ -126,12 +127,14 @@ export function AboutCard({ paragraphs }: { paragraphs: readonly string[] }) {
 	if (!text) return null;
 	return (
 		<HomeCard title="About this home">
-			<Text
+			{/* The listing's own words, never put in another language: the FMLS
+			    licence keeps listing content away from AI (§3.7). */}
+			<NativeText
 				style={styles.prose}
 				{...(all ? {} : { numberOfLines: REMARK_LINES })}
 			>
 				{text}
-			</Text>
+			</NativeText>
 			{!all && (
 				<Pressable onPress={() => setAll(true)} hitSlop={8}>
 					<Text style={styles.link}>Read more</Text>

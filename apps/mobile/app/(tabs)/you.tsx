@@ -50,7 +50,8 @@
  *     stated answer. "Reset preferences" is the card's last row — it lives
  *     with what it clears (owner, 2026-09-11).
  *   · One card with no heading (phase670; owner 2026-12-04: 「you里的section
- *     太多」): Sound, Subtitles and "Send feedback" (`/feedback`) — plain
+ *     太多」): Sound, Subtitles, Language (phase1123) and "Send feedback"
+ *     (`/feedback`) — plain
  *     words, no line under either switch (phase1085; owner: 「sound autoplay
  *     - sound / subtitles 不要说明」).
  *     SETTINGS and ACCOUNT were headings over a row or three each. Subtitles
@@ -81,28 +82,31 @@
  *     phase670 (Send feedback replaces it); account deletion is on `/account`.
  */
 import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
+import { LANG_NAMES } from "@percho/shared/lang";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import {
-	Alert,
 	Image,
+	Text as NativeText,
 	Pressable,
 	ScrollView,
 	StyleSheet,
 	Switch,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
+import { LanguageSheet } from "../../components/you/LanguageSheet";
 import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
+import { Alert } from "../../lib/lang/alert";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredRows } from "../../lib/you/answered";
@@ -113,6 +117,7 @@ import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
+import { useLangStore } from "../../state/lang";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -236,6 +241,9 @@ export default function YouTab() {
 	const toggleSound = useSoundStore((s) => s.toggle);
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
 	const setSubtitlesOn = useSubtitlesStore((s) => s.setSubtitlesOn);
+
+	const lang = useLangStore((s) => s.lang);
+	const [languageOpen, setLanguageOpen] = useState(false);
 
 	const session = useAuthStore((s) => s.session);
 	const agentFor = useAgentStore((s) => s.userId);
@@ -498,6 +506,24 @@ export default function YouTab() {
 						accessibilityLabel="Subtitles"
 					/>
 				</View>
+				{/* The word is written in English too, so the row is found again from
+				    a language chosen by mistake (phase1123). */}
+				<Pressable
+					style={styles.row}
+					onPress={() => setLanguageOpen(true)}
+					accessibilityRole="button"
+				>
+					<View style={styles.rowWords}>
+						<Text style={styles.rowLabel}>Language</Text>
+						{lang !== "en" && (
+							<NativeText style={styles.rowLabel}> · Language</NativeText>
+						)}
+					</View>
+					<View style={styles.rowEnd}>
+						<NativeText style={styles.rowValue}>{LANG_NAMES[lang]}</NativeText>
+						<Text style={styles.chevron}>›</Text>
+					</View>
+				</Pressable>
 				<Pressable
 					style={styles.row}
 					onPress={() => router.push("/feedback")}
@@ -542,6 +568,10 @@ export default function YouTab() {
 			<PrioritiesSheet
 				visible={prioritiesOpen}
 				onClose={() => setPrioritiesOpen(false)}
+			/>
+			<LanguageSheet
+				visible={languageOpen}
+				onClose={() => setLanguageOpen(false)}
 			/>
 			<AnswerSheet
 				answer={said.find((row) => row.cardId === editing) ?? null}
@@ -691,6 +721,7 @@ const styles = StyleSheet.create({
 	},
 	rowFirst: { borderTopWidth: 0 },
 	rowLabel: { ...textStyles.body, color: colors.ink },
+	rowWords: { flexDirection: "row" },
 	/** A row's right end: what is set, in grey, then the ›. */
 	rowEnd: {
 		flexShrink: 1,

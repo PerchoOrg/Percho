@@ -17,7 +17,6 @@ import {
 	Image,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -26,6 +25,7 @@ import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 import { GAP, PAGE_PAD, parts } from "./ExploreParts";
 
 const NONE: readonly string[] = [];

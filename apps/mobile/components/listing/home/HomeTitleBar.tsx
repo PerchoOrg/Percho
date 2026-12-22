@@ -11,9 +11,10 @@
  * Back is the shared page bar's disc since phase915 (`components/page-bar`):
  * every pushed screen now has this one way back.
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors, feedHeader, fonts } from "../../../theme/tokens";
 import { SaveGlyph } from "../../SaveGlyph";
+import { Text } from "../../Text";
 import { BackDisc } from "../../page-bar/PageBar";
 
 const ROW = 44;

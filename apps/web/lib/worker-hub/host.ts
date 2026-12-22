@@ -57,6 +57,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'seedance-worker': 'submits and polls the two paid OpenRouter queues',
   litellm: 'local model proxy on :4000',
   'share-cuts': 'cuts the video an agent shares as a file',
+  translate: 'puts new films and pages into the app’s other languages',
   spotlights: 'cuts every submitted Spotlight',
   'fmls-refresh': 're-reads every live FMLS home',
   'mac-report': 'writes these readings to the database for the deployed page',

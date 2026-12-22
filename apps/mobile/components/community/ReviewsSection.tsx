@@ -16,12 +16,19 @@
  * `/contribute`, which was a block of its own above this one for an
  * afternoon. The material goes into the place's video, not into a review.
  */
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+	Linking,
+	Text as NativeText,
+	Pressable,
+	StyleSheet,
+	View,
+} from "react-native";
 import type { CommunityReviewsDTO } from "../../lib/community/detail-dto";
 import { type ReviewStatus, reviewMonth } from "../../lib/reviews/reviews";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { CameraGlyph } from "../CameraGlyph";
+import { Text } from "../Text";
 
 export function ReviewsSection({
 	reviews,
@@ -63,7 +70,8 @@ export function ReviewsSection({
 									A resident · {reviewMonth(r.date)}
 								</Text>
 							</View>
-							<Text style={styles.body}>{r.body}</Text>
+							{/* A resident's own words, as they wrote them. */}
+							<NativeText style={styles.body}>{r.body}</NativeText>
 							{/* App Store 1.2 (UGC): a way to report, next to every item. */}
 							<Pressable
 								hitSlop={8}

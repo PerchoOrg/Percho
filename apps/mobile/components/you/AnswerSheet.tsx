@@ -10,11 +10,12 @@
  * An answer whose other door was never kept (a budget answered before the
  * second figure was stored) shows only its own door and Remove.
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { AnsweredRow } from "../../lib/you/answered";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
+import { Text } from "../Text";
 
 export function AnswerSheet({
 	answer,

@@ -125,7 +125,7 @@ export const SEARCH: Readonly<Record<string, Said>> = {
   'Tap the heart on a film and it lands here.': ['在片子上点心，就会出现在这里。', '영상에서 하트를 누르면 여기에 저장돼요.', 'Toca el corazón en un video y aparecerá aquí.', 'Bấm tim trên phim, nơi đó sẽ hiện ở đây.'],
   'Sign in, and every place you heart is saved here.': ['登录后，你点过心的地方都会存在这里。', '로그인하면 하트를 누른 곳이 모두 여기에 저장돼요.', 'Inicia sesión y todo lo que marques con el corazón se guardará aquí.', 'Đăng nhập để lưu mọi nơi bạn bấm tim.'],
   'Browse the feed': ['去首页看看', '홈 둘러보기', 'Ir al inicio', 'Xem trang chủ'],
-  Filter: ['筛选', '필터', 'Filtrar', 'Lọc'],
+  Filter: ['筛选', '필터', 'Filtro', 'Lọc'],
   Compare: ['对比', '비교', 'Comparar', 'So sánh'],
   'Nothing saved in {x} yet.': ['{x} 还没有收藏。', '{x}에 저장한 곳이 아직 없어요.', 'Aún no has guardado nada en {x}.', 'Chưa lưu gì ở {x}.'],
   'Nothing saved in {x} under {t} yet.': ['{x} 的{t}还没有收藏。', '{x}의 {t} 중 저장한 곳이 아직 없어요.', 'Aún no hay {t} guardadas en {x}.', 'Chưa lưu {t} nào ở {x}.'],

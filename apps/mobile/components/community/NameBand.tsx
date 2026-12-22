@@ -18,10 +18,11 @@
  * drops a line, still at the right, when the two do not fit beside each other.
  */
 import { type ReactNode, useState } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { bandNameFit } from "../../lib/place/band-name";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /** The band's own padding at the sides; the line is the screen less both. */
 const SIDE = 18;

@@ -5,9 +5,10 @@
  * own until the owner asked for the city page to be brought in line with it
  * (2026-11-22: "把city card explore也做对应的优化").
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 import { ResourceGrid } from "./ResourceGrid";
 
 /** The page's side padding and the gap between two tiles — a half tile's width follows from both. */

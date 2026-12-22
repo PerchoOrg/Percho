@@ -22,12 +22,12 @@ import {
 	type NativeSyntheticEvent,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import type { DetailPhotoDTO } from "../../../lib/listing/detail-dto";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
+import { Text } from "../../Text";
 
 /** The hero's box, and a photo's shape when its size was not recorded. */
 const HERO_ASPECT = 3 / 2;

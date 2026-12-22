@@ -28,7 +28,6 @@ import {
 	type LayoutChangeEvent,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -41,6 +40,7 @@ import {
 } from "../lib/feed/tutorial";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
+import { Text } from "./Text";
 
 /** A box on the page, in the overlay's own coordinates. */
 export interface TutorialBox {
