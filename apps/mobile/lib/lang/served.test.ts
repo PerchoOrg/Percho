@@ -16,7 +16,6 @@ describe("what the server adds for a language", () => {
 	beforeEach(async () => {
 		await AsyncStorage.removeItem("percho-v3:lang:zh:v1");
 		useLangStore.setState({
-			phone: "zh",
 			chosen: null,
 			lang: "zh",
 			served: null,
@@ -26,7 +25,6 @@ describe("what the server adds for a language", () => {
 	afterEach(() => {
 		vi.unstubAllGlobals();
 		useLangStore.setState({
-			phone: "en",
 			chosen: null,
 			lang: "en",
 			served: null,
@@ -71,12 +69,10 @@ describe("what the server adds for a language", () => {
 });
 
 describe("choosing a language", () => {
-	it("wins over the phone's, and null follows the phone again", () => {
-		useLangStore.setState({ phone: "zh", chosen: null, lang: "zh" });
+	it("wins over the phone's", () => {
+		useLangStore.setState({ chosen: null, lang: "zh" });
 		useLangStore.getState().choose("en");
-		expect(useLangStore.getState().lang).toBe("en");
-		useLangStore.getState().choose(null);
-		expect(useLangStore.getState().lang).toBe("zh");
-		useLangStore.setState({ phone: "en", chosen: null, lang: "en" });
+		expect(useLangStore.getState()).toMatchObject({ chosen: "en", lang: "en" });
+		useLangStore.setState({ chosen: null, lang: "en" });
 	});
 });

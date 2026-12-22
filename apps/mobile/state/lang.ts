@@ -11,25 +11,23 @@ import type { Served } from "@percho/shared/lang-tx";
 import { create } from "zustand";
 
 interface LangState {
-	/** The phone's own language, or English when Percho does not have it. */
-	phone: Lang;
-	/** Chosen on the You tab; null follows the phone. */
+	/** Chosen on the You tab; null until one is, and then the phone's is drawn. */
 	chosen: Lang | null;
 	/** What is drawn. */
 	lang: Lang;
 	/** The lines the server adds for `lang` (`lib/lang/served.ts`). */
 	served: Served | null;
-	choose: (lang: Lang | null) => void;
+	choose: (lang: Lang) => void;
 }
 
 export const useLangStore = create<LangState>()((set) => ({
-	phone: "en",
 	chosen: null,
 	lang: "en",
 	served: null,
-	choose: (chosen) =>
-		set((s) => {
-			const lang = chosen ?? s.phone;
-			return { chosen, lang, ...(lang === s.lang ? {} : { served: null }) };
-		}),
+	choose: (lang) =>
+		set((s) => ({
+			chosen: lang,
+			lang,
+			...(lang === s.lang ? {} : { served: null }),
+		})),
 }));

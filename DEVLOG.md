@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:27 UTC — phase1131: the Language list without "Same as phone"
+
+**Owner**: 「去掉"本机语言"这个选项」.
+**Change** (phone only, `components/you/LanguageSheet.tsx`): five languages, each in itself, the tick on the one the app is in. It still starts on the phone's own language until one is chosen; once one is, that one stays, whatever the phone changes to. `phone` leaves the store with the row that read it.
+**Checks**: typecheck clean; mobile 1467 green; the sheet drawn in Chinese and in English from saved answers, nothing asked of production. Not on a device.
+**Next steps**: OTA on his word.
+
 ## 2026-12-22 05:20 UTC — phase1123.8: OTA — the app in Chinese, Korean, Spanish and Vietnamese; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」, on phase1123. After phase1129's server half was live, so the update did not land on the weak spot.
