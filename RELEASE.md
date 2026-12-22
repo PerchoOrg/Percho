@@ -56,6 +56,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-22
+- App, Send picks: on the first step the ＋ for a new client sits inside the search box, so there is one button fewer and the list of clients starts higher. Type a name that is not on the list and the ＋ turns into a green "Add"
 - App, Send picks: choosing communities is simpler. One row — a search box that takes a neighborhood or a city, and a Filters button — sits over large photos, and stays there as you scroll. Filters are the same as Search's: where or how far from work, a price range you drag, home type, bedrooms, square feet, year built, HOA, amenities, school area. What you set is written under the box, with Clear. A line under the title says what your client will get, and lists you sent before are under "Saved picks" at the top right
 - Community Picks: when you ask for at least so many bedrooms or square feet, the homes your client sees and the new-home alerts follow it too, not only the price
 - App, Agent tab: one client's lists sit together, so a second list for the same person is no longer hidden further down; and a list of a single neighborhood shows that neighborhood's name ("Old Town Suwanee") instead of the title of its letter
