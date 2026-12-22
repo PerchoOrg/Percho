@@ -16,7 +16,9 @@
  *      button to generate community picks, preview as client, and send (don't
  *      use email for now, an extra step) 并且应该有一个button可以完成这个流程」):
  *      Create picks makes that client's list; then Preview as client opens
- *      the real page (`?preview=1`, which records nothing) and Send link
+ *      the client's page in the app (phase1122; owner: 「Preview能只做站内预览吗
+ *      所有分享出去的都是正式可以吗」 — the web page's `?preview=1` was a link
+ *      anyone could pass on), with Share link at its foot, and Send link
  *      opens the share sheet. When the sheet closes the next client is up, and
  *      after the last the flow ends on the Agent tab (phase914; owner: 「不要
  *      那个done 很丑 send 结束后就自动返回到agent页面」).
@@ -80,8 +82,8 @@ import {
 	updatePick,
 } from "../../../lib/agent/api";
 import { glanceLine, sendText } from "../../../lib/agent/picks";
+import { sentTo } from "../../../lib/agent/sent-to";
 import { communityFeatures } from "../../../lib/feed/place-score";
-import { openLink } from "../../../lib/open-link";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
@@ -118,6 +120,12 @@ export default function SendPicksScreen() {
 	const d = draft;
 
 	const [active, setActive] = useState(0);
+	// A client sent to, here or from their preview, gives way to the next.
+	useEffect(() => {
+		const { clients } = usePicksDraft.getState().draft;
+		const next = clients.findIndex((c) => !d.sent.includes(c));
+		if (d.sent.length > 0 && next >= 0) setActive(next);
+	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
 	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
 	const [picker, setPicker] = useState<"city" | null>(null);
@@ -339,20 +347,15 @@ export default function SendPicksScreen() {
 
 	const create = () => void listNow();
 
-	/** The real page, as the client will open it; `?preview=1` records nothing. */
+	/** The client's page in the app, recording nothing. */
 	const preview = async () => {
+		const client = d.clients[active];
 		const pick = await listNow();
-		if (pick) void openLink(`${pick.url}?preview=1`);
-	};
-
-	/** The flow is over: the draft is cleared and the Agent tab shows. */
-	const finish = () => {
-		// New homes come by push when they follow the list (phase945): asked
-		// here, when there is something to be told about.
-		if (now().watchNew) void askForPush();
-		resetDraft(userId);
-		if (router.canDismiss()) router.dismissAll();
-		router.navigate("/(tabs)/agent");
+		if (!client || !pick) return;
+		router.push({
+			pathname: "/picks/[code]",
+			params: { code: pick.code, preview: "1", client },
+		});
 	};
 
 	/**
@@ -370,11 +373,7 @@ export default function SendPicksScreen() {
 		// Out of the drafts: the agent's lists say Active from here (phase921).
 		await updatePick(pick.id, { shared: true });
 		void loadPicks();
-		const sent = [...new Set([...now().sent, client])];
-		set({ sent });
-		const next = now().clients.findIndex((c) => !sent.includes(c));
-		if (next >= 0) setActive(next);
-		else finish();
+		sentTo(userId, client);
 	};
 
 	/**
