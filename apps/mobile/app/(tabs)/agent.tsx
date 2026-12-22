@@ -1,59 +1,59 @@
 /**
- * The Agent tab (phase890; laid out again in phase900 — owner: 「Can you
- * resign this page?」, then 「a 可以」 off the v4 design) — an agent's two
- * tools on one page, top to bottom:
+ * The Agent tab (phase890) — where an agent's people are. Laid out again in
+ * phase1148 (owner 2026-12-22, over `/demos/messages-tab-v2` … `v5`: 「对于
+ * agent 能不能界面再简化一点？能一目了然所有的clients 接近messages 但是有一些
+ * agent的功能」, 「要不说community picks /my spotlights 并且右上角有个加号」,
+ * and 「3」 for the two buttons), top to bottom:
  *
- *   · "Send picks to a client", first and largest.
- *   · Clients (phase1137; owner 2026-12-21: 「做」 on
- *     `/demos/agent-messages-v2`): a draft of Send picks, when one is waiting,
- *     to continue or discard, then one row a person — who is waiting for an
- *     answer first, then who has new homes to send. It took the places of the
- *     green new-homes line and of the Community Picks cards; the lists and
- *     their filter by state (phase902) are behind "N more".
- *   · My Spotlights: a row of tall covers led by "New spotlight" — every
- *     one of them, so the row is the whole list (phase1083; owner 2026-12-20:
- *     「全部按照推荐的做」 on `/demos/app-subtraction-v1` — its See all and the
- *     page behind it held the same films in a column).
+ *   · The title, and a green ＋ at its right: "New Community Picks" or "New
+ *     Spotlight" (`PlusMenu`). The one green button on the page. The
+ *     account's picture stood here until then, as on You; it is on You.
+ *   · Two ways in, light grey so they do not read as things to make:
+ *     "Community Picks" — every list, by state (`/agent/picks`) — and "My
+ *     Spotlights" (`/agent/spotlights`). The Spotlights were a row of covers
+ *     at this tab's foot, the lists three cards and "N more".
+ *   · Clients: every one, a row a person, whoever waits for an answer first
+ *     (phase1137; owner 2026-12-21: 「做」 on `/demos/agent-messages-v2`).
+ *   · Your agent: the agent's own conversations with other agents and the
+ *     Community Picks sent to them — what a buyer's Messages tab holds
+ *     (`components/messages/Inbox.tsx`). They were on You, beside the same
+ *     kind of rows here (owner: 「现在agent you tabs的功能有些重合」).
  *
- * The header is the You tab's (title and the account's picture, nothing under
- * them). Only an agent's bar names this tab (`hooks/use-bar-tabs.ts`); anyone
- * else who reaches it is sent to You. The lists are read again each time it
- * is shown.
+ * "Look up a home" was the second of two buttons here (phase977); Search
+ * reads an address and a pasted link (owner: 「拿掉」).
+ *
+ * Only an agent's bar names this tab (`hooks/use-bar-tabs.ts`); anyone else
+ * who reaches it is sent to You. The lists are read again each time it is
+ * shown.
  */
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	AgentTutorial,
 	type AgentTutorialBoxes,
 } from "../../components/agent/AgentTutorial";
 import { ClientList } from "../../components/agent/ClientList";
-import { DraftRow } from "../../components/agent/DraftRow";
-import {
-	SpotlightTile,
-	TILE_WIDTH,
-} from "../../components/agent/SpotlightTile";
+import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
+import { PlusMenu } from "../../components/agent/PlusMenu";
+import { Inbox } from "../../components/messages/Inbox";
 import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
-import { CLIENTS, LOOKUP, PICKS, SPOTLIGHT } from "../../lib/agent/words";
+import { CLIENTS, PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
-import { nameInitials } from "../../lib/you/initial";
+import { inboxRows } from "../../lib/messages/inbox";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
-import { draftInProgress, usePicksDraft } from "../../state/picks-draft";
+import { useBuyerPicksStore } from "../../state/buyer-picks";
+import { useMessagesStore } from "../../state/messages";
 import { useTutorialStore } from "../../state/tutorial";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-/** Clients shown before "N more". */
-const FIRST = 3;
+/** The page's top padding under the status bar. */
+const TOP = 12;
+/** The ＋'s list opens this far under the button. */
+const MENU_GAP = 8;
 
 /** How long the tab is let settle before its controls are measured for the walk-through. */
 const GUIDE_SETTLE_MS = 400;
@@ -71,28 +71,44 @@ export default function AgentScreen() {
 	const agentFor = useAgentStore((s) => s.userId);
 	const known = useAgentStore((s) => s.known);
 	const agent = useAgentStore((s) => s.agent);
-	const films = useAgentStore((s) => s.films);
 	const clients = useAgentStore((s) => s.clients);
 	const picks = useAgentStore((s) => s.picks);
 	const load = useAgentStore((s) => s.load);
-	const draft = usePicksDraft((s) => s.draft);
-	const resetDraft = usePicksDraft((s) => s.reset);
+	// The agent as somebody's client: what a buyer's Messages tab holds.
+	const threads = useMessagesStore((s) => s.threads);
+	const threadsFor = useMessagesStore((s) => s.userId);
+	const loadThreads = useMessagesStore((s) => s.load);
+	const sent = useBuyerPicksStore((s) => s.picks);
+	const sentFor = useBuyerPicksStore((s) => s.userId);
+	const loadSent = useBuyerPicksStore((s) => s.load);
+	const [menu, setMenu] = useState(false);
 
+	const userId = session?.user.id ?? null;
 	useFocusEffect(
 		useCallback(() => {
-			if (session) void load(session.user.id);
-		}, [session, load]),
+			if (!userId) return;
+			void load(userId);
+			void loadThreads(userId);
+			void loadSent(userId);
+		}, [userId, load, loadThreads, loadSent]),
 	);
 
-	const own = agentFor !== null && agentFor === session?.user.id;
+	const own = agentFor !== null && agentFor === userId;
+	const theirs = useMemo(
+		() =>
+			inboxRows(
+				userId && threadsFor === userId ? threads : [],
+				userId && sentFor === userId ? sent : [],
+			),
+		[userId, threads, threadsFor, sent, sentFor],
+	);
 
 	// The first-visit walk-through (phase989): its controls, measured where
 	// they are drawn once the tab has settled, in the page's coordinates.
 	const rootRef = useRef<View>(null);
-	const sendRef = useRef<View>(null);
-	const lookRef = useRef<View>(null);
-	const picksRef = useRef<View>(null);
-	const spotRef = useRef<View>(null);
+	const newRef = useRef<View>(null);
+	const madeRef = useRef<View>(null);
+	const clientsRef = useRef<View>(null);
 	const guideHydrated = useTutorialStore((s) => s.hydrated);
 	const guideDone = useTutorialStore((s) => s.agentStepsDone);
 	const finishGuide = useTutorialStore((s) => s.finishAgent);
@@ -109,11 +125,10 @@ export default function AgentScreen() {
 		if (!focused || !guideHydrated || guideDone || !ready || guide) return;
 		const t = setTimeout(() => {
 			rootRef.current?.measureInWindow((rx, ry, _rw, rh) => {
-				const refs: [AgentTutorialTarget, typeof sendRef][] = [
-					["send", sendRef],
-					["look", lookRef],
-					["picks", picksRef],
-					["spot", spotRef],
+				const refs: [AgentTutorialTarget, typeof newRef][] = [
+					["new", newRef],
+					["made", madeRef],
+					["clients", clientsRef],
 				];
 				const out: AgentTutorialBoxes = {};
 				let pending = refs.length;
@@ -153,79 +168,52 @@ export default function AgentScreen() {
 		return <Redirect href="/(tabs)/you" />;
 	if (!agent || !own) return <View style={styles.screen} />;
 
-	const userId = session.user.id;
-	const hasDraft = draftInProgress(draft, userId);
-
 	return (
 		<View ref={rootRef} style={styles.screen} collapsable={false}>
 			<ScrollView
 				style={styles.screen}
 				contentContainerStyle={{
-					paddingTop: insets.top + 12,
+					paddingTop: insets.top + TOP,
 					paddingBottom: insets.bottom + 32,
 					paddingHorizontal: 20,
 				}}
 			>
-				{/* The You tab's header: the title and the account's picture. */}
 				<View style={styles.top}>
 					<Text style={styles.title}>Agent</Text>
-					<Pressable
-						onPress={() => router.push("/account")}
-						hitSlop={8}
-						accessibilityRole="button"
-						accessibilityLabel="Your account"
-					>
-						{agent.photoUrl ? (
-							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
-						) : (
-							<View style={styles.me}>
-								<Text style={styles.meTxt}>{nameInitials(agent.name)}</Text>
-							</View>
-						)}
-					</Pressable>
+					<View ref={newRef} collapsable={false}>
+						<PlusButton
+							size={PLUS_TAB}
+							onPress={() => setMenu(true)}
+							accessibilityLabel="New"
+						/>
+					</View>
 				</View>
 
-				{/* Two tools side by side (phase977; owner off
-			    `/demos/address-lookup-v2`: 「1a不要那个小图标」). */}
-				<View style={styles.pair}>
+				<View ref={madeRef} style={styles.pair} collapsable={false}>
 					<Pressable
-						ref={sendRef}
-						style={({ pressed }) => [styles.big, pressed && styles.down]}
-						onPress={() => router.push("/agent/picks/new")}
+						style={({ pressed }) => [styles.way, pressed && styles.down]}
+						onPress={() => router.push("/agent/picks")}
 						onPressIn={() => haptics.press()}
 						accessibilityRole="button"
-						accessibilityLabel={PICKS.create}
 					>
-						<Text style={styles.bigTxt}>＋ {PICKS.short}</Text>
+						<Text style={styles.wayTxt}>{PICKS.one}</Text>
 					</Pressable>
 					<Pressable
-						ref={lookRef}
-						style={({ pressed }) => [
-							styles.big,
-							styles.bigOutline,
-							pressed && styles.down,
-						]}
-						onPress={() => router.push("/lookup")}
+						style={({ pressed }) => [styles.way, pressed && styles.down]}
+						onPress={() => router.push("/agent/spotlights")}
 						onPressIn={() => haptics.press()}
 						accessibilityRole="button"
 					>
-						<Text style={[styles.bigTxt, styles.bigOutlineTxt]}>
-							{LOOKUP.open}
-						</Text>
+						<Text style={styles.wayTxt}>{SPOTLIGHT.mine}</Text>
 					</Pressable>
 				</View>
 
 				{/* The clients, as one box for the walk-through. */}
-				<View ref={picksRef} collapsable={false}>
-					<View style={styles.headRow}>
-						<Text style={styles.head}>{CLIENTS}</Text>
-					</View>
-					{hasDraft ? (
-						<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
-					) : null}
+				<View ref={clientsRef} collapsable={false}>
+					<Text style={styles.head}>{CLIENTS}</Text>
 					{clients.length > 0 ? (
-						<ClientList clients={clients} picks={picks} limit={FIRST} />
-					) : hasDraft || picks.length > 0 ? null : (
+						<ClientList clients={clients} picks={picks} />
+					) : (
 						<Text style={styles.empty}>
 							Pick communities for a client and send them one link. You’ll see
 							which ones they like.
@@ -233,31 +221,22 @@ export default function AgentScreen() {
 					)}
 				</View>
 
-				<View style={styles.headRow}>
-					<Text style={styles.head}>My Spotlights</Text>
-				</View>
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					style={styles.strip}
-					contentContainerStyle={styles.stripRow}
-				>
-					<Pressable
-						ref={spotRef}
-						style={styles.newTile}
-						onPress={() => router.push("/agent/new")}
-						accessibilityRole="button"
-					>
-						<View style={styles.newCover}>
-							<Text style={styles.plus}>＋</Text>
-						</View>
-						<Text style={styles.newName}>{SPOTLIGHT.create}</Text>
-					</Pressable>
-					{films.map((f) => (
-						<SpotlightTile key={f.id} film={f} />
-					))}
-				</ScrollView>
+				{theirs.length > 0 ? (
+					<>
+						<Text style={styles.head}>Your agent</Text>
+						<Inbox rows={theirs} />
+					</>
+				) : null}
 			</ScrollView>
+			<PlusMenu
+				visible={menu}
+				top={insets.top + TOP + PLUS_TAB + MENU_GAP}
+				onClose={() => setMenu(false)}
+				items={[
+					{ label: PICKS.add, onPress: () => router.push("/agent/picks/new") },
+					{ label: SPOTLIGHT.add, onPress: () => router.push("/agent/new") },
+				]}
+			/>
 			{guide && Object.keys(guide).length > 0 ? (
 				<AgentTutorial
 					boxes={guide}
@@ -281,62 +260,23 @@ const styles = StyleSheet.create({
 		marginBottom: 12,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	me: {
-		width: 38,
-		height: 38,
-		borderRadius: 19,
-		backgroundColor: colors.surface2,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	meTxt: { ...textStyles.headline, color: colors.ink },
 	pair: { flexDirection: "row", gap: 10 },
-	big: {
+	/** A way in, not a thing to make: grey, with the page's own ink. */
+	way: {
 		flex: 1,
-		backgroundColor: colors.cta,
+		backgroundColor: colors.surface2,
 		borderRadius: radii.btn,
 		minHeight: 52,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	bigTxt: { ...textStyles.headline, color: colors.onCard },
-	bigOutline: {
-		backgroundColor: colors.bg,
-		borderWidth: 1.5,
-		borderColor: colors.cta,
-	},
-	bigOutlineTxt: { color: colors.cta },
+	wayTxt: { ...textStyles.headline, color: colors.ink },
 	down: { opacity: 0.8 },
-	headRow: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
+	head: {
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},
-	head: { ...textStyles.sectionHead, color: colors.ink },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
-	strip: { marginHorizontal: -20 },
-	stripRow: { paddingHorizontal: 20, gap: 10 },
-	newTile: { width: TILE_WIDTH },
-	newCover: {
-		width: TILE_WIDTH,
-		height: Math.round(TILE_WIDTH * 1.36),
-		borderRadius: 12,
-		borderWidth: 1.5,
-		borderStyle: "dashed",
-		borderColor: colors.seriesMuted,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	plus: { fontSize: 30, color: colors.accent },
-	newName: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.accent,
-		marginTop: 5,
-	},
 });

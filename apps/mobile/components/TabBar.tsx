@@ -54,21 +54,26 @@ export interface TabItem {
 }
 
 /**
- * The app's four tabs, in bar order — exactly 4 (§0.6 #6). Here rather than in the tabs layout
- * because a place's own deck (`app/place.tsx`, phase404.5) is a pushed page
- * and draws the same bar under itself.
+ * A buyer's tabs, in bar order. Here rather than in the tabs layout because
+ * a place's own deck (`app/place.tsx`, phase404.5) is a pushed page and draws
+ * the same bar under itself. Four (§0.6 #6) until phase1148: Messages is the
+ * fifth, before You (owner 2026-12-22: 「方案a比较好」 off
+ * `/demos/messages-tab-v1` — a buyer's messages were inside the You tab, and
+ * the bar did not say the app has them).
  */
-export const APP_TABS: readonly [TabItem, TabItem, TabItem, TabItem] = [
+export const APP_TABS: readonly TabItem[] = [
 	{ key: "feed", label: "Feed" },
 	{ key: "search", label: "Search" },
 	{ key: "saved", label: "Saved" },
+	{ key: "messages", label: "Messages" },
 	{ key: "you", label: "You" },
 ];
 
 /**
  * An agent's bar: a fifth tab, Agent, before You (phase890; owner: 「a」 off
  * `/demos/agent-tab-v1` — Community Picks and Spotlights out of a You tab
- * that ran four screens). A buyer's bar stays the four above.
+ * that ran four screens). Where a buyer's bar has Messages: an agent's
+ * messages are their clients', on the Agent tab.
  */
 export const AGENT_TABS: readonly TabItem[] = [
 	{ key: "feed", label: "Feed" },
@@ -79,7 +84,7 @@ export const AGENT_TABS: readonly TabItem[] = [
 ];
 
 interface TabBarProps {
-	/** Four (§0.6 #6), or an agent's five. */
+	/** A buyer's five, or an agent's. */
 	tabs: readonly TabItem[];
 	/**
 	 * Tabs with something waiting — a red count on the icon (an agent's new

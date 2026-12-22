@@ -1,8 +1,8 @@
 /**
  * The Agent tab's first-visit walk-through (phase989; data in
- * `lib/agent/tutorial.ts`): one control a step — Send picks, Look up a home,
- * the clients, New spotlight — over the tab, the first time an agent opens it. Skip or the last step ends it for
- * good (`useTutorialStore`'s `agentStepsDone`).
+ * `lib/agent/tutorial.ts`): one thing a step — the ＋, the two ways in, the
+ * clients — over the tab, the first time an agent opens it. Skip or the last
+ * step ends it for good (`useTutorialStore`'s `agentStepsDone`).
  *
  * Its controls are measured where they are drawn (`app/(tabs)/agent.tsx`), as
  * the Search tab's are. The tab bar dims with it (`TabBar`'s `spot`).

@@ -1,7 +1,8 @@
 /**
  * A buyer's conversation with an agent (phase1137), off
- * `/demos/agent-messages-v2`: opened from the You tab, a notice, or an email's
- * link. The agent's side is `app/agent/clients/[id].tsx`.
+ * `/demos/agent-messages-v2`: opened from the Messages tab (an agent's own,
+ * from the Agent tab), a notice, or an email's link. The agent's side is
+ * `app/agent/clients/[id].tsx`.
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -20,12 +21,24 @@ import { callAgent, emailAgent } from "../../lib/agent/contact";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
 import { openMenu, safetyItems } from "../../lib/messages/menu";
 import { firstName } from "../../lib/messages/thread";
+import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useMessagesStore } from "../../state/messages";
 
-/** Back to where it was opened from; from an email's link, to the You tab. */
-const leave = () =>
-	router.canGoBack() ? router.back() : router.replace("/you");
+/** Back to where it was opened from; from an email's link, to the tab that lists it. */
+function leave(): void {
+	if (router.canGoBack()) {
+		router.back();
+		return;
+	}
+	const { agent, userId } = useAgentStore.getState();
+	const me = useAuthStore.getState().session?.user.id ?? null;
+	router.replace(
+		agent && userId !== null && userId === me
+			? "/(tabs)/agent"
+			: "/(tabs)/messages",
+	);
+}
 
 export default function MessagesScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
