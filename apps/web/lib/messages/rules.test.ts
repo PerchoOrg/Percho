@@ -71,6 +71,7 @@ const last = (mine: boolean, at = '2026-12-21T10:00:00Z'): LastMessage => ({
   mine,
   body: 'Hi',
   question: null,
+  community: null,
   at,
 });
 

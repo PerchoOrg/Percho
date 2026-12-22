@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
-	Linking,
 	Text as NativeText,
 	Pressable,
 	ScrollView,
@@ -56,6 +55,9 @@ import {
  * and Share link at the foot sends the client's own link. A preview has no link
  * of its own, so none can be passed on.
  *
+ * Under the agent's name are Message, Call and Email (phase1137): a message is
+ * written in the app, and stays in one conversation with the lists sent there.
+ *
  * It is in the language the agent chose for this client (phase1135), as the
  * web page is, its tours' subtitles too; the band and Share link, which are the
  * agent's, stay English. What the agent or the client wrote is as they wrote it.
@@ -74,6 +76,7 @@ import {
 	usePageCollapse,
 } from "../../hooks/use-page-collapse";
 import { updatePick } from "../../lib/agent/api";
+import { callAgent, contactAgent, emailAgent } from "../../lib/agent/contact";
 import {
 	dollars,
 	figureParts,
@@ -277,7 +280,7 @@ export default function BuyerPicksScreen() {
 						onScroll={onScroll}
 						scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 					>
-						<AgentRow agent={page.agent} />
+						<AgentRow agent={page.agent} preview={preview} />
 						<PageTitle flush onLayout={onTitleLayout}>
 							{page.title}
 						</PageTitle>
@@ -386,40 +389,60 @@ function Face({ agent, size }: { agent: Agent; size: number }) {
 	);
 }
 
-/** Who sent it, with the way to reach them. */
-function AgentRow({ agent }: { agent: Agent }) {
-	const reach: { label: string; url: string }[] = agent.phone
-		? [
-				{ label: "Text", url: `sms:${agent.phone}` },
-				{ label: "Call", url: `tel:${agent.phone}` },
-			]
-		: agent.email
-			? [{ label: "Email", url: `mailto:${agent.email}` }]
-			: [];
+/**
+ * Who sent it, over the ways to reach them (phase1137; owner: 「message > call >
+ * email, but we need all of them somewhere available for buyers to contact」).
+ */
+function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
+	const { id, phone, email } = agent;
+	const canWrite = id !== undefined && email !== null && agent.messages;
 	return (
-		<View style={styles.agent}>
-			<Face agent={agent} size={44} />
-			<View style={styles.agentText}>
-				<Text style={styles.agentName} numberOfLines={1}>
-					{agent.name}
-				</Text>
-				{agent.brokerage ? (
-					<Text style={styles.sub} numberOfLines={1}>
-						{agent.brokerage}
+		<>
+			<View style={styles.agent}>
+				<Face agent={agent} size={44} />
+				<View style={styles.agentText}>
+					<Text style={styles.agentName} numberOfLines={1}>
+						{agent.name}
 					</Text>
+					{agent.brokerage ? (
+						<Text style={styles.sub} numberOfLines={1}>
+							{agent.brokerage}
+						</Text>
+					) : null}
+				</View>
+			</View>
+			<View style={styles.reach}>
+				{canWrite ? (
+					<Pressable
+						style={[styles.pill, styles.pillFirst]}
+						// The agent looking over their own list writes to nobody.
+						disabled={preview}
+						onPress={() => contactAgent({ ...agent, agentId: id, email }, null)}
+						accessibilityRole="button"
+					>
+						<Text style={[styles.pillTxt, styles.pillFirstTxt]}>Message</Text>
+					</Pressable>
+				) : null}
+				{phone ? (
+					<Pressable
+						style={styles.pill}
+						onPress={() => callAgent(phone)}
+						accessibilityRole="button"
+					>
+						<Text style={styles.pillTxt}>Call</Text>
+					</Pressable>
+				) : null}
+				{email ? (
+					<Pressable
+						style={styles.pill}
+						onPress={() => emailAgent(email)}
+						accessibilityRole="button"
+					>
+						<Text style={styles.pillTxt}>Email</Text>
+					</Pressable>
 				) : null}
 			</View>
-			{reach.map((r) => (
-				<Pressable
-					key={r.label}
-					style={styles.pill}
-					onPress={() => void Linking.openURL(r.url).catch(() => {})}
-					accessibilityRole="button"
-				>
-					<Text style={styles.pillTxt}>{r.label}</Text>
-				</Pressable>
-			))}
-		</View>
+		</>
 	);
 }
 
@@ -959,22 +982,25 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		gap: 10,
 		marginTop: 4,
-		marginBottom: 10,
 	},
 	agentText: { flex: 1, minWidth: 0 },
 	agentName: { ...textStyles.headline, color: colors.ink },
 	face: { backgroundColor: colors.surface2 },
 	faceEmpty: { alignItems: "center", justifyContent: "center" },
 	faceTxt: { fontWeight: "700", color: colors.accent },
+	reach: { flexDirection: "row", gap: 8, marginTop: 12, marginBottom: 14 },
 	pill: {
+		flex: 1,
 		borderWidth: 1.5,
 		borderColor: colors.accent,
 		borderRadius: radii.pill,
-		paddingHorizontal: 12,
-		height: 32,
+		height: 44,
+		alignItems: "center",
 		justifyContent: "center",
 	},
 	pillTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	pillFirst: { flex: 1.6, backgroundColor: colors.accent },
+	pillFirstTxt: { color: colors.onCard },
 	note: {
 		...textStyles.body,
 		color: colors.ink,

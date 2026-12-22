@@ -107,6 +107,8 @@ export type LastMessage = {
 	mine: boolean;
 	body: string;
 	question: string | null;
+	/** The name of the community it was sent from. */
+	community: string | null;
 	at: string;
 };
 
