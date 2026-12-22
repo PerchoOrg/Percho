@@ -1,0 +1,216 @@
+import type { Client, LastMessage, ThreadItem } from '@percho/shared/messages';
+import { describe, expect, it } from 'vitest';
+import {
+  type ListName,
+  type ThreadList,
+  type ThreadMessage,
+  blockedOf,
+  clientGroups,
+  clientOf,
+  clientOrder,
+  isUnread,
+  samePerson,
+  timeline,
+} from './rules';
+
+const list = (id: string, clientName: string, threadId: string | null = null): ListName => ({
+  id,
+  clientName,
+  threadId,
+});
+
+describe('clientGroups', () => {
+  it('is one row per typed name while nobody has an account', () => {
+    const groups = clientGroups(
+      [],
+      [list('p3', 'Emily'), list('p2', 'Sarah'), list('p1', ' emily ')],
+    );
+    expect(groups).toEqual([
+      { key: 'p3', threadId: null, name: 'Emily', pickIds: ['p3', 'p1'] },
+      { key: 'p2', threadId: null, name: 'Sarah', pickIds: ['p2'] },
+    ]);
+  });
+
+  it('takes a list with no thread to the thread its name points at', () => {
+    const groups = clientGroups(
+      [{ id: 't1', buyerName: 'Emily W' }],
+      [list('p2', 'Emily'), list('p1', 'Emily', 't1')],
+    );
+    expect(groups).toEqual([{ key: 't1', threadId: 't1', name: 'Emily', pickIds: ['p2', 'p1'] }]);
+  });
+
+  it('leaves it a row of its own when two people go by that name', () => {
+    const groups = clientGroups(
+      [
+        { id: 't1', buyerName: null },
+        { id: 't2', buyerName: null },
+      ],
+      [list('p3', 'Emily'), list('p2', 'Emily', 't2'), list('p1', 'Emily', 't1')],
+    );
+    expect(groups.map((g) => [g.key, g.pickIds])).toEqual([
+      ['t1', ['p1']],
+      ['t2', ['p2']],
+      ['p3', ['p3']],
+    ]);
+  });
+
+  it('calls a thread with no list by the name on the account', () => {
+    const named = clientGroups([{ id: 't1', buyerName: 'Jonas Reed' }], []);
+    expect(named[0]?.name).toBe('Jonas Reed');
+    expect(clientGroups([{ id: 't1', buyerName: null }], [])[0]?.name).toBe('A buyer');
+  });
+
+  it('finds a client by the thread or by any of their lists', () => {
+    const groups = clientGroups([], [list('p2', 'Emily'), list('p1', 'Emily')]);
+    expect(clientOf(groups, 'p1')?.key).toBe('p2');
+    expect(clientOf(groups, 'other')).toBeNull();
+  });
+});
+
+const last = (mine: boolean, at = '2026-12-21T10:00:00Z'): LastMessage => ({
+  mine,
+  body: 'Hi',
+  question: null,
+  community: null,
+  at,
+});
+
+describe('clientOrder', () => {
+  const client = (key: string, over: Partial<Client> = {}): Client => ({
+    key,
+    name: key,
+    threadId: key,
+    pickIds: [],
+    last: null,
+    unread: false,
+    ...over,
+  });
+
+  it('puts who is waiting first, then the most recent', () => {
+    const rows = [
+      { client: client('quiet'), newHomes: 0, at: '2026-12-21T12:00:00Z' },
+      { client: client('homes'), newHomes: 2, at: '2026-12-01T00:00:00Z' },
+      { client: client('answered', { last: last(true) }), newHomes: 0, at: '2026-12-21T13:00:00Z' },
+      { client: client('read', { last: last(false) }), newHomes: 0, at: '2026-12-10T00:00:00Z' },
+      {
+        client: client('unread', { last: last(false), unread: true }),
+        newHomes: 0,
+        at: '2026-12-02T00:00:00Z',
+      },
+    ];
+    expect(rows.sort(clientOrder).map((r) => r.client.key)).toEqual([
+      'unread',
+      'read',
+      'homes',
+      'answered',
+      'quiet',
+    ]);
+  });
+});
+
+describe('isUnread', () => {
+  it("is the other side's message since the thread was last open", () => {
+    expect(isUnread(last(false), null)).toBe(true);
+    expect(isUnread(last(false), '2026-12-21T09:00:00Z')).toBe(true);
+    expect(isUnread(last(false), '2026-12-21T10:00:00+00:00')).toBe(false);
+    expect(isUnread(last(true), null)).toBe(false);
+    expect(isUnread(null, null)).toBe(false);
+  });
+});
+
+describe('blockedOf', () => {
+  it('names the reader first when both have blocked', () => {
+    const both = { buyer_blocked_at: 'x', agent_blocked_at: 'y' };
+    expect(blockedOf('buyer', both)).toBe('me');
+    expect(blockedOf('agent', { ...both, agent_blocked_at: null })).toBe('them');
+    expect(blockedOf('agent', { buyer_blocked_at: null, agent_blocked_at: null })).toBeNull();
+  });
+});
+
+describe('samePerson', () => {
+  it('goes by the first name', () => {
+    expect(samePerson('Emily Wang', 'emily')).toBe(true);
+    expect(samePerson('Emily Wang', 'Emily Watson')).toBe(true);
+    expect(samePerson('Jonas Reed', 'Emily')).toBe(false);
+  });
+  it("takes an account with no name at the link's word", () => {
+    expect(samePerson(null, 'Emily')).toBe(true);
+    expect(samePerson('  ', 'Emily')).toBe(true);
+  });
+  it('knows either of two people', () => {
+    expect(samePerson('Tom Chen', 'Lily & Tom')).toBe(true);
+  });
+});
+
+describe('timeline', () => {
+  const message = (over: Partial<ThreadMessage>): ThreadMessage => ({
+    id: 'm1',
+    sender: 'buyer',
+    body: 'Hello',
+    question: null,
+    community_id: null,
+    created_at: '2026-12-21T10:00:00Z',
+    ...over,
+  });
+  const picks: ThreadList = {
+    id: 'p1',
+    code: 'abc',
+    title: 'Homes for Emily',
+    communities: 2,
+    cities: 0,
+    draft: false,
+    closed: false,
+    openedAt: '2026-12-20T12:00:00Z',
+    createdAt: '2026-12-20T10:00:00Z',
+    places: [
+      { id: 'a', name: 'Canterbury Reserve', cover: 'a.jpg' },
+      { id: 'b', name: 'Nottingham Gate', cover: null },
+    ],
+    answers: [
+      {
+        placeId: 'a',
+        answer: 'like',
+        reason: null,
+        note: 'Love the trees',
+        at: '2026-12-22T10:00:00Z',
+      },
+      { placeId: 'b', answer: 'pass', reason: 'Too far', note: null, at: '2026-12-20T13:00:00Z' },
+    ],
+  };
+  const kinds = (items: ThreadItem[]) => items.map((i) => i.kind);
+
+  it('tells the agent what the client did, in time', () => {
+    const items = timeline('agent', [message({})], [picks], new Map());
+    expect(kinds(items)).toEqual(['picks', 'act', 'message', 'act', 'note']);
+    expect(items[0]).toMatchObject({ openedAt: '2026-12-20T12:00:00Z', places: '2 communities' });
+    expect(items[1]).toMatchObject({ name: 'Nottingham Gate', reason: 'Too far' });
+    expect(items[2]).toMatchObject({ mine: false });
+  });
+
+  it('shows the buyer the list and their notes, and nothing that watches them', () => {
+    const items = timeline('buyer', [message({})], [picks], new Map());
+    expect(kinds(items)).toEqual(['picks', 'message', 'note']);
+    expect(items[0]).toMatchObject({ openedAt: null });
+    expect(items[1]).toMatchObject({ mine: true });
+  });
+
+  it('keeps a draft and a closed list from the buyer', () => {
+    const hidden = [
+      { ...picks, draft: true },
+      { ...picks, id: 'p2', closed: true },
+    ];
+    expect(timeline('buyer', [], hidden, new Map())).toEqual([]);
+    expect(kinds(timeline('agent', [], hidden, new Map()))).toContain('picks');
+  });
+
+  it('carries the community a message was sent from', () => {
+    const place = { id: 'c', slug: 's', name: 'Halcyon', place: 'Alpharetta, GA', cover: null };
+    const items = timeline(
+      'agent',
+      [message({ community_id: 'c' }), message({ id: 'm2', community_id: 'gone' })],
+      [],
+      new Map([['c', place]]),
+    );
+    expect(items.map((i) => (i.kind === 'message' ? i.community : null))).toEqual([place, null]);
+  });
+});

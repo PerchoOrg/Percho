@@ -120,6 +120,9 @@ export type BuyerPickPage =
 			note: string | null;
 			criteria: string[];
 			agent: {
+				/** With `messages`, whether they can be written to in the app (phase1137); both absent from an older server. */
+				id?: string;
+				messages?: boolean;
 				name: string;
 				brokerage: string | null;
 				phone: string | null;

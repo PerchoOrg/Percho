@@ -367,6 +367,8 @@ export interface CommunityCardV3 {
 
 /** An agent a card credits, and how a buyer reaches them (phase442). */
 export interface SpotlightBy {
+	/** The agent's id: with it a buyer can message them here (phase1137). */
+	agentId?: string;
 	name: string;
 	brokerage: string | null;
 	phone: string | null;

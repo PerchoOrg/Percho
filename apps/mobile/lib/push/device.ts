@@ -6,7 +6,8 @@
  *
  *   · `askForPush` — iOS asks "Allow notifications?" once, so it is asked at
  *     a moment it makes sense, never on launch: an agent turning on "Tell me
- *     about new homes" or finishing Send picks, a buyer opening their picks.
+ *     about new homes" or finishing Send picks, a buyer opening their picks
+ *     or turning on "Get notified" under a message they sent (phase1137).
  *   · `registerPushIfAllowed` — the phone's NATIVE APNs token (Percho sends
  *     to Apple itself, `apps/web/lib/push/apns.ts`; not Expo's push token)
  *     goes to `/api/mobile/push-device` for whoever is signed in, with the
@@ -112,6 +113,18 @@ export async function askForPush(): Promise<void> {
 		if (perm.granted) await register(N);
 	} catch {
 		// No native module, no network: nothing to do, nothing to show.
+	}
+}
+
+/** Whether iOS would still show its question: not answered, on a build that can. */
+export async function canAskForPush(): Promise<boolean> {
+	try {
+		const N = await native();
+		if (!N) return false;
+		const perm = await N.getPermissionsAsync();
+		return !perm.granted && perm.canAskAgain;
+	} catch {
+		return false;
 	}
 }
 

@@ -30,6 +30,7 @@ import {
   createServiceClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
+import { BUYER_NAME_MAX } from '@percho/shared/messages';
 import { NextResponse } from 'next/server';
 import {
   type FilmLine,
@@ -40,7 +41,12 @@ import {
   remakeState,
 } from './rules';
 
-export type MobileUser = { id: string; email: string | null };
+export type MobileUser = {
+  id: string;
+  email: string | null;
+  /** What they gave as their name, with Apple, Google or in the app; null when they gave none. */
+  name: string | null;
+};
 export type AgentRow = Pick<
   Row<'agents'>,
   | 'id'
@@ -80,8 +86,16 @@ export async function mobileUser(req: Request): Promise<MobileUser | null> {
   if (!header.startsWith('Bearer ')) return null;
   const { data, error } = await createAnonClient().auth.getUser(header.slice('Bearer '.length));
   if (error || !data.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  const { full_name, name } = data.user.user_metadata as { full_name?: unknown; name?: unknown };
+  return {
+    id: data.user.id,
+    email: data.user.email ?? null,
+    name: nameOf(full_name) ?? nameOf(name),
+  };
 }
+
+const nameOf = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() ? value.trim().slice(0, BUYER_NAME_MAX) : null;
 
 export async function agentOf(userId: string): Promise<AgentRow | null> {
   const { data } = await createServiceClient()
@@ -150,6 +164,8 @@ export async function hasFilm(communityId: string): Promise<boolean> {
 
 /** The agent a feed card credits, and how a buyer reaches them (phase442). */
 export type SpotlightBy = {
+  /** Whom a message in the app goes to (phase1137); not set when the agent has no account. */
+  agentId?: string;
   name: string;
   brokerage: string | null;
   phone: string | null;
@@ -200,7 +216,7 @@ export async function spotlightCredits(
   const { data } = await createServiceClient()
     .from('agent_films')
     .select(
-      'id, show_name, agents(name, brokerage, phone, email, headshot_url, video_share_enabled, watermark_off)',
+      'id, show_name, agents(id, user_id, name, brokerage, phone, email, headshot_url, video_share_enabled, watermark_off)',
     )
     .in('id', [...agentFilmIds])
     .eq('active', true);
@@ -208,6 +224,7 @@ export async function spotlightCredits(
     const a = row.agents;
     if (!row.show_name || !a) continue;
     out.set(row.id, {
+      ...(a.user_id ? { agentId: a.id } : {}),
       name: a.name,
       brokerage: a.brokerage,
       phone: a.phone,

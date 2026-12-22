@@ -43,6 +43,25 @@ rotation, not on the way in.
 **Limits**: one run each; the claims were sampled, not all checked. Which Pickens elementary serves Big Canoe (Tate or Harmony) is not settled; Lucky Hare's site says it serves by invitation only at present.
 **Next steps**: his pick; then Codex into the research step (`lib/insights/codex.ts` still defaults to `gpt-5.6-sol`), the usage in a ledger, a stop when the allowance is spent and never a silent turn to a paid API. Photos' tags, narration and TTS still need Gemini's credit.
 
+## 2026-12-22 07:28 UTC — phase1137: messages between a buyer and an agent, in the app; the agent's Clients
+
+**Objective**: the owner's 「做」 on `/demos/agent-messages-v2` (phase1116, phase1133), with the questions changed: 「app里能看 这里要明确一点就是带着去实地看」, 「这个问题很普通 能不能问点更percho的问题」, 「不用问」 (HOA), 「app能看到啊 问点有水平的」 (schools).
+**The questions** (`packages/shared/src/messages.ts`): "Can you show me around in person?", "What doesn't the video show?", "Which street here would you pick?", "How does it compare with <the community they liked last>?" — without a like, "Which other places feel like this?". None is one the app answers, and none is on safety, schools or who lives there (fair housing). The buyer reads them in their language, the agent gets English; what a buyer types goes as typed.
+**The buyer's side**
+- An agent's button opens `app/ask.tsx`, not iOS's sheet with one email in it. Write, Send, and only then sign in (Apple first, on this sheet only); the message goes by itself after it. Sent, it offers notifications, and Call and Email.
+- Message > Call > Email, all three wherever an agent can be reached: the sheet, the conversation's "…", the Picks page in the app and on the web. Call shows only where the agent has a number on file.
+- Conversations are under You → Messages (`app/messages/[id].tsx`), asked again every ten seconds while open.
+**The agent's side**: the Agent tab's "Community Picks" and its new-homes line became **Clients**, a row a person, those waiting for an answer first. A client's page is one timeline: messages, lists sent, what they liked or passed on; "＋ Send picks" is over the field. A client who only has a web link has no field, but "Share link" and "＋ Send picks". A buyer who opens a list signed in is joined to it; the rest the agent joins by hand in "…". The agent sees a name and the community, never the buyer's email, phone or likes outside a list.
+**The server**
+- Migration `20261222080000_agent_messages.sql`: `agent_threads` (one per buyer and agent), `agent_messages` (its id is made on the phone, so a retry never sends twice), `community_picks.thread_id`. RLS on, no policies; the routes check the session, then use the service role, as the picks tables do.
+- `/api/mobile/messages`, `/messages/[id]`, `/agent/clients`, `/agent/clients/[key]`; `/messages/…` on the site for a tap on a notice where the app is not installed.
+- Notices (`lib/messages/notify.ts`): the phone where a push is allowed, else one email a thread until it is opened. Block and Report are in "…"; a report goes to the feedback list, under the screen "messages".
+**Decisions**: text only. No table for reports, no copied last-message columns, no realtime service, no new usage events: a thread is small, and all of it can be added when somebody needs it. Opening a thread is what marks it read.
+**Checks**: typecheck clean in shared, mobile and web; tests mobile 1497, web 2605. All the screens drawn in Chrome from the real components on a mocked server, 28 states, English and Chinese (the sheet in Spanish and Vietnamese too), the sheet walked from the question to sent.
+**Not checked**: on a phone. No message has been sent in production: Vivian is the only agent with clients, and it would mail a real person. Real pushes: `push_devices` has no rows, so the first notices are emails.
+**Found, not touched**: `pnpm check` stops at lint on main for errors of others in `lib/cities`, `lib/poi/tour-orchestrator` and `lib/poi/tour-steps`. "you liked N" on the You tab's Community Picks row has no translation.
+**Next steps**: the OTA, on his word: until then the app is as it was. For him: a phone number on Vivian's agent card (Call), "Name" and messages in App Store Connect's App Privacy, and the sending domain registered with Apple for buyers who hide their email.
+
 ## 2026-12-22 07:11 UTC — phase1135.5: OTA — the agent chooses the language a client reads their picks in; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota 不重做」 — phase1135's app half goes out; the Korean, Spanish and Vietnamese subtitles stay as they are (offered twice, about $9: closed).

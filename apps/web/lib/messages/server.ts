@@ -1,0 +1,474 @@
+/**
+ * Messages between buyers and agents, and an agent's clients (phase1137): the
+ * reads and writes behind `/api/mobile/messages*` and
+ * `/api/mobile/agent/clients*`. The rules are `./rules.ts`, the notices
+ * `./notify.ts`.
+ *
+ * The tables have no client policies: every function takes the account or the
+ * agent its route has verified, and reads and writes by it.
+ */
+import type { AgentRow, MobileUser } from '@/lib/agent-films/server';
+import { publicCoverImageUrl } from '@/lib/communities/cover';
+import { type PickListItem, listNames, listPicks, threadLists } from '@/lib/picks/server';
+import { siteOrigin } from '@/lib/share/app-links';
+import type { Database } from '@/lib/supabase/database.types';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
+import type { AgentMessage, BuyerMessage, ThreadAct } from '@/lib/zod/messages';
+import type {
+  BuyerThread,
+  BuyerThreadPage,
+  Client,
+  ClientPage,
+  LastMessage,
+  MessageAgent,
+  MessagePlace,
+} from '@percho/shared/messages';
+import { toAgent, toBuyer } from './notice';
+import { type Side, accountEmail, afterwards, deliver } from './notify';
+import {
+  type ClientGroup,
+  type ThreadMessage,
+  blockedOf,
+  clientGroups,
+  clientOf,
+  clientOrder,
+  isUnread,
+  timeline,
+} from './rules';
+
+type ThreadRow = Database['public']['Tables']['agent_threads']['Row'];
+
+/** Messages a thread shows: the newest. */
+const SHOWN = 500;
+
+const THREAD_COLUMNS =
+  'id, agent_id, buyer_id, buyer_name, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
+const AGENT_COLUMNS = 'id, name, brokerage, headshot_url, phone, email';
+const LAST = 'agent_messages(sender, body, question, created_at, communities(name))';
+
+const db = createUncachedServiceClient;
+
+export type Sent = 'sent' | 'blocked' | 'not_found' | 'own' | 'no_thread';
+
+const messageAgent = (
+  a: Pick<AgentRow, 'id' | 'name' | 'brokerage' | 'headshot_url' | 'phone' | 'email'>,
+): MessageAgent => ({
+  id: a.id,
+  name: a.name,
+  brokerage: a.brokerage,
+  photoUrl: a.headshot_url,
+  phone: a.phone,
+  email: a.email,
+});
+
+function lastOf(
+  side: Side,
+  messages: readonly {
+    sender: string;
+    body: string;
+    question: string | null;
+    created_at: string;
+    communities: { name: string } | null;
+  }[],
+): LastMessage | null {
+  const m = messages[0];
+  return m
+    ? {
+        mine: m.sender === side,
+        body: m.body,
+        question: m.question,
+        community: m.communities?.name ?? null,
+        at: m.created_at,
+      }
+    : null;
+}
+
+async function messagesOf(threadId: string): Promise<ThreadMessage[]> {
+  const { data, error } = await db()
+    .from('agent_messages')
+    .select('id, sender, body, question, community_id, created_at')
+    .eq('thread_id', threadId)
+    .order('created_at', { ascending: false })
+    .limit(SHOWN);
+  if (error) throw new Error(`agent_messages: ${error.message}`);
+  return (data ?? []).reverse();
+}
+
+/** The communities these messages were sent from, by id. */
+async function placesOf(messages: readonly ThreadMessage[]): Promise<Map<string, MessagePlace>> {
+  const ids = [...new Set(messages.flatMap((m) => m.community_id ?? []))];
+  if (ids.length === 0) return new Map();
+  const { data, error } = await db()
+    .from('communities')
+    .select('id, slug, name, city, state, cover_storage_path')
+    .in('id', ids);
+  if (error) throw new Error(`communities: ${error.message}`);
+  return new Map(
+    (data ?? []).map((c) => [
+      c.id,
+      {
+        id: c.id,
+        slug: c.slug,
+        name: c.name,
+        place: [c.city, c.state].filter(Boolean).join(', '),
+        cover: c.cover_storage_path ? publicCoverImageUrl(c.cover_storage_path) : null,
+      },
+    ]),
+  );
+}
+
+/** This side has the thread open: nothing in it is unread, and the next message may be mailed again. */
+async function markRead(threadId: string, side: Side): Promise<void> {
+  const now = new Date().toISOString();
+  const { error } = await db()
+    .from('agent_threads')
+    .update(
+      side === 'buyer'
+        ? { buyer_read_at: now, buyer_mailed_at: null }
+        : { agent_read_at: now, agent_mailed_at: null },
+    )
+    .eq('id', threadId);
+  if (error) throw new Error(`agent_threads read: ${error.message}`);
+}
+
+/** Saves a message once: the same id again, in the same thread, is the phone trying again. */
+async function save(
+  row: Database['public']['Tables']['agent_messages']['Insert'],
+): Promise<'new' | 'again' | 'taken'> {
+  const { error } = await db().from('agent_messages').insert(row);
+  if (!error) return 'new';
+  if (error.code !== '23505') throw new Error(`agent_messages insert: ${error.message}`);
+  const { data } = await db()
+    .from('agent_messages')
+    .select('thread_id, sender')
+    .eq('id', row.id)
+    .maybeSingle();
+  return data?.thread_id === row.thread_id && data.sender === row.sender ? 'again' : 'taken';
+}
+
+/** Blocks, unblocks, or reports to Percho what the thread's last messages say. */
+async function act(
+  thread: ThreadRow,
+  side: Side,
+  user: MobileUser,
+  what: ThreadAct,
+): Promise<void> {
+  if (what.action === 'report') {
+    const lines = (await messagesOf(thread.id))
+      .slice(-6)
+      .map((m) => `${m.sender}: ${m.body.slice(0, 500)}`);
+    const { error } = await db()
+      .from('app_feedback')
+      .insert({
+        kind: 'problem',
+        screen: 'messages',
+        body: [`A ${side} reported this conversation (${thread.id}).`, '', ...lines].join('\n'),
+        email: user.email,
+        user_id: user.id,
+        install_id: what.installId,
+      });
+    if (error) throw new Error(`app_feedback: ${error.message}`);
+    return;
+  }
+  const at = what.action === 'block' ? new Date().toISOString() : null;
+  const { error } = await db()
+    .from('agent_threads')
+    .update(side === 'buyer' ? { buyer_blocked_at: at } : { agent_blocked_at: at })
+    .eq('id', thread.id);
+  if (error) throw new Error(`agent_threads block: ${error.message}`);
+}
+
+// ─── The buyer ───────────────────────────────────────────────────────────────
+
+/** The buyer's conversations, the most recent first. */
+export async function buyerThreads(userId: string): Promise<BuyerThread[]> {
+  const { data, error } = await db()
+    .from('agent_threads')
+    .select(`id, buyer_read_at, agents(${AGENT_COLUMNS}), ${LAST}`)
+    .eq('buyer_id', userId)
+    .order('created_at', { referencedTable: 'agent_messages', ascending: false })
+    .limit(1, { referencedTable: 'agent_messages' })
+    .limit(200);
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  return (data ?? [])
+    .flatMap((t): BuyerThread[] => {
+      const last = lastOf('buyer', t.agent_messages);
+      return last && t.agents
+        ? [
+            {
+              id: t.id,
+              agent: messageAgent(t.agents),
+              last,
+              unread: isUnread(last, t.buyer_read_at),
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => Date.parse(b.last.at) - Date.parse(a.last.at));
+}
+
+/** One conversation as the buyer reads it; reading it marks it read. */
+export async function buyerThread(
+  userId: string,
+  threadId: string,
+): Promise<BuyerThreadPage | null> {
+  const { data: t, error } = await db()
+    .from('agent_threads')
+    .select(`${THREAD_COLUMNS}, agents(${AGENT_COLUMNS})`)
+    .eq('id', threadId)
+    .eq('buyer_id', userId)
+    .maybeSingle();
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  if (!t?.agents) return null;
+  const [messages, lists] = await Promise.all([
+    messagesOf(t.id),
+    threadLists({ threadId: t.id }),
+    markRead(t.id, 'buyer'),
+  ]);
+  return {
+    id: t.id,
+    agent: messageAgent(t.agents),
+    blocked: blockedOf('buyer', t),
+    items: timeline('buyer', messages, lists, await placesOf(messages)),
+  };
+}
+
+/** A buyer's message to an agent: the first one starts their conversation. */
+export async function sendAsBuyer(
+  user: MobileUser,
+  input: BuyerMessage,
+): Promise<{ result: Sent; threadId?: string }> {
+  const { data: agent, error: agentError } = await db()
+    .from('agents')
+    .select('id, name, email, user_id')
+    .eq('id', input.agentId)
+    .maybeSingle();
+  if (agentError) throw new Error(`agents: ${agentError.message}`);
+  const agentUser = agent?.user_id;
+  if (!agent || !agentUser) return { result: 'not_found' };
+  if (agentUser === user.id) return { result: 'own' };
+
+  const { data: thread, error } = await db()
+    .from('agent_threads')
+    .upsert(
+      {
+        agent_id: agent.id,
+        buyer_id: user.id,
+        ...(user.name ? { buyer_name: user.name } : {}),
+      },
+      { onConflict: 'agent_id,buyer_id' },
+    )
+    .select(THREAD_COLUMNS)
+    .single();
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  if (blockedOf('buyer', thread)) return { result: 'blocked', threadId: thread.id };
+
+  const saved = await save({
+    id: input.id,
+    thread_id: thread.id,
+    sender: 'buyer',
+    body: input.body,
+    question: input.question ?? null,
+    community_id: input.communityId ?? null,
+  });
+  if (saved === 'taken') return { result: 'not_found' };
+  if (saved === 'new') {
+    afterwards('to agent', async () => {
+      const place = input.communityId
+        ? (await db().from('communities').select('name').eq('id', input.communityId).maybeSingle())
+            .data
+        : null;
+      const group = clientOf(
+        clientGroups([{ id: thread.id, buyerName: thread.buyer_name }], await listNames(agent.id)),
+        thread.id,
+      );
+      await deliver({
+        userId: agentUser,
+        to: agent.email,
+        once: { threadId: thread.id, side: 'agent' },
+        notice: toAgent({
+          origin: siteOrigin(),
+          threadId: thread.id,
+          name: group?.name ?? 'A buyer',
+          community: place?.name ?? null,
+          body: input.body,
+        }),
+      });
+    });
+  }
+  return { result: 'sent', threadId: thread.id };
+}
+
+export async function actAsBuyer(
+  user: MobileUser,
+  threadId: string,
+  what: ThreadAct,
+): Promise<boolean> {
+  const { data: t, error } = await db()
+    .from('agent_threads')
+    .select(THREAD_COLUMNS)
+    .eq('id', threadId)
+    .eq('buyer_id', user.id)
+    .maybeSingle();
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  if (!t) return false;
+  await act(t, 'buyer', user, what);
+  return true;
+}
+
+// ─── The agent ───────────────────────────────────────────────────────────────
+
+type OwnThread = ThreadRow & { last: LastMessage | null };
+
+async function ownThreads(agentId: string): Promise<OwnThread[]> {
+  const { data, error } = await db()
+    .from('agent_threads')
+    .select(`${THREAD_COLUMNS}, ${LAST}`)
+    .eq('agent_id', agentId)
+    .order('created_at', { ascending: false })
+    .order('created_at', { referencedTable: 'agent_messages', ascending: false })
+    .limit(1, { referencedTable: 'agent_messages' })
+    .limit(500);
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  return (data ?? []).map(({ agent_messages, ...t }) => ({
+    ...t,
+    last: lastOf('agent', agent_messages),
+  }));
+}
+
+function toClient(group: ClientGroup, threads: readonly OwnThread[]): Client {
+  const t = threads.find((x) => x.id === group.threadId);
+  return {
+    ...group,
+    last: t?.last ?? null,
+    unread: t ? isUnread(t.last, t.agent_read_at) : false,
+  };
+}
+
+const named = (threads: readonly OwnThread[]) =>
+  threads.map((t) => ({ id: t.id, buyerName: t.buyer_name }));
+
+/** An agent's clients, who waits first, and every list of theirs. */
+export async function agentClients(
+  agentId: string,
+): Promise<{ clients: Client[]; picks: PickListItem[] }> {
+  const [threads, picks] = await Promise.all([ownThreads(agentId), listPicks(agentId)]);
+  const rows = clientGroups(named(threads), picks)
+    .map((g) => toClient(g, threads))
+    // An account that did no more than start a conversation, or whose lists are gone.
+    .filter((c) => c.last || c.pickIds.length > 0)
+    .map((client) => {
+      const own = picks.filter((p) => client.pickIds.includes(p.id));
+      const times = [client.last?.at, ...own.flatMap((p) => [p.createdAt, p.openedAt])].flatMap(
+        (t) => t ?? [],
+      );
+      return {
+        client,
+        newHomes: own.reduce((n, p) => n + p.newHomes, 0),
+        at: times.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a), '1970-01-01T00:00:00Z'),
+      };
+    });
+  return { clients: rows.sort(clientOrder).map((r) => r.client), picks };
+}
+
+/** Which of the agent's clients a key names, with their thread. */
+async function findClient(agentId: string, key: string) {
+  const [threads, lists] = await Promise.all([ownThreads(agentId), listNames(agentId)]);
+  const groups = clientGroups(named(threads), lists);
+  const group = clientOf(groups, key);
+  if (!group) return null;
+  return {
+    groups,
+    client: toClient(group, threads),
+    thread: threads.find((t) => t.id === group.threadId) ?? null,
+  };
+}
+
+/** One client as the agent reads them; reading their messages marks them read. */
+export async function clientPage(
+  agentId: string,
+  key: string,
+): Promise<(ClientPage & { picks: PickListItem[] }) | null> {
+  const found = await findClient(agentId, key);
+  if (!found) return null;
+  const { client, thread, groups } = found;
+  const [messages, lists, picks] = await Promise.all([
+    thread ? messagesOf(thread.id) : [],
+    threadLists({ ids: client.pickIds }),
+    listPicks(agentId, client.pickIds),
+    thread ? markRead(thread.id, 'agent') : null,
+  ]);
+  return {
+    client: { ...client, unread: false },
+    blocked: thread ? blockedOf('agent', thread) : null,
+    items: timeline('agent', messages, lists, await placesOf(messages)),
+    joins: thread
+      ? groups.filter((g) => !g.threadId).map((g) => ({ key: g.key, name: g.name }))
+      : [],
+    picks,
+  };
+}
+
+export async function sendAsAgent(
+  agent: AgentRow,
+  key: string,
+  input: AgentMessage,
+): Promise<Sent> {
+  const found = await findClient(agent.id, key);
+  if (!found) return 'not_found';
+  const { thread } = found;
+  if (!thread) return 'no_thread';
+  if (blockedOf('agent', thread)) return 'blocked';
+  const saved = await save({
+    id: input.id,
+    thread_id: thread.id,
+    sender: 'agent',
+    body: input.body,
+  });
+  if (saved === 'taken') return 'not_found';
+  if (saved === 'new') {
+    afterwards('to buyer', async () =>
+      deliver({
+        userId: thread.buyer_id,
+        to: await accountEmail(thread.buyer_id),
+        once: { threadId: thread.id, side: 'buyer' },
+        notice: toBuyer({
+          origin: siteOrigin(),
+          threadId: thread.id,
+          agentName: agent.name,
+          agentEmail: agent.email,
+          body: input.body,
+        }),
+      }),
+    );
+  }
+  return 'sent';
+}
+
+/**
+ * Blocks, unblocks, reports — or says that a client the agent knows by name is
+ * this one: that name's lists join this client's messages.
+ */
+export async function actAsAgent(
+  agentId: string,
+  user: MobileUser,
+  key: string,
+  what: ThreadAct | { action: 'join'; key: string },
+): Promise<Sent> {
+  const found = await findClient(agentId, key);
+  if (!found) return 'not_found';
+  if (!found.thread) return 'no_thread';
+  if (what.action !== 'join') {
+    await act(found.thread, 'agent', user, what);
+    return 'sent';
+  }
+  const other = clientOf(found.groups, what.key);
+  if (!other || other.threadId) return 'not_found';
+  const { error } = await db()
+    .from('community_picks')
+    .update({ thread_id: found.thread.id })
+    .eq('agent_id', agentId)
+    .in('id', other.pickIds);
+  if (error) throw new Error(`community_picks join: ${error.message}`);
+  return 'sent';
+}

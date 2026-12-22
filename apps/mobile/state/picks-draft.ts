@@ -50,6 +50,11 @@ export interface PicksDraft {
 	/** The language chosen for a client (phase1135); without one, their last list's. */
 	langs: Record<string, Lang>;
 	watchNew: boolean;
+	/**
+	 * A client's conversation, by name, when the flow was opened from their page
+	 * (phase1137): the list is sent there.
+	 */
+	threads: Record<string, string>;
 	/** The list made for each client at their first send, by name. */
 	lists: Record<string, string>;
 	sent: string[];
@@ -73,6 +78,7 @@ const EMPTY: Omit<PicksDraft, "userId" | "updatedAt"> = {
 	letters: {},
 	langs: {},
 	watchNew: true,
+	threads: {},
 	lists: {},
 	sent: [],
 };
@@ -132,6 +138,7 @@ export const usePicksDraft = create<DraftState>()(
 						filters: keptFilters(draft.filters, draft.kind),
 						kind: "all",
 						langs: draft.langs ?? {},
+						threads: draft.threads ?? {},
 					},
 				};
 			},

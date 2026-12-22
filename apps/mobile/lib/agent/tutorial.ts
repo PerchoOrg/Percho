@@ -6,12 +6,7 @@
  */
 
 /** What a step lights: a control of the Agent tab, measured where it is drawn. */
-export type AgentTutorialTarget =
-	| "send"
-	| "look"
-	| "waiting"
-	| "picks"
-	| "spot";
+export type AgentTutorialTarget = "send" | "look" | "picks" | "spot";
 
 export interface AgentTutorialStep {
 	target: AgentTutorialTarget;
@@ -31,14 +26,9 @@ const STEPS: readonly AgentTutorialStep[] = [
 		body: "Paste a Zillow, Redfin or Realtor.com link, or type an address, to see which community it’s in.",
 	},
 	{
-		target: "waiting",
-		title: "New homes for your clients",
-		body: "When a home lists in a client’s budget, it waits here for you to send.",
-	},
-	{
 		target: "picks",
-		title: "Your clients’ lists",
-		body: "Each list shows what the client opened, liked and passed on.",
+		title: "Your clients",
+		body: "A client’s messages, what they liked on the lists you sent, and new homes in their budget, all in one place.",
 	},
 	{
 		target: "spot",
@@ -47,7 +37,7 @@ const STEPS: readonly AgentTutorialStep[] = [
 	},
 ];
 
-/** The steps whose control is on the page: the new-homes notice only shows when there are some. */
+/** The steps whose control is on the page. */
 export function agentTutorialSteps(
 	shown: ReadonlySet<AgentTutorialTarget>,
 ): AgentTutorialStep[] {

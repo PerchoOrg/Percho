@@ -101,6 +101,7 @@ import { CardCorner } from "../../components/cards/CardCorner";
 import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LanguageSheet } from "../../components/you/LanguageSheet";
+import { Messages } from "../../components/you/Messages";
 import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
@@ -378,7 +379,8 @@ export default function YouTab() {
 				)}
 			</View>
 
-			{/* What an agent sent them, first (phase912). */}
+			{/* Their messages with agents, then what an agent sent them (phase912). */}
+			<Messages userId={session?.user.id ?? null} />
 			<AgentPicks userId={session?.user.id ?? null} />
 
 			{/*

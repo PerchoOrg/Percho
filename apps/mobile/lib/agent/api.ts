@@ -6,6 +6,7 @@
  */
 import type { FinderFilters, FinderKind } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
+import type { Client, ClientPage } from "@percho/shared/messages";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
 
@@ -158,9 +159,16 @@ export type Result<T> =
 	| { ok: true; data: T }
 	| { ok: false; status: number; error: string };
 
-async function call<T>(
+type Init = { method?: string; body?: unknown };
+
+/** One of the agent's own routes. */
+const call = <T>(path: string, init?: Init) =>
+	apiCall<T>(`/agent${path}`, init);
+
+/** `/api/mobile{path}` as whoever is signed in. */
+export async function apiCall<T>(
 	path: string,
-	init?: { method?: string; body?: unknown },
+	init?: Init,
 ): Promise<Result<T>> {
 	const { data } = await supabase()
 		.auth.getSession()
@@ -168,7 +176,7 @@ async function call<T>(
 	const token = data.session?.access_token;
 	if (!token) return { ok: false, status: 401, error: "sign_in_required" };
 	try {
-		const res = await fetch(`${apiBase()}/api/mobile/agent${path}`, {
+		const res = await fetch(`${apiBase()}/api/mobile${path}`, {
 			method: init?.method ?? "GET",
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -528,6 +536,8 @@ export type PickListItem = {
 	closed: boolean;
 	/** Made but not yet shared (phase921); absent from an older server. */
 	draft?: boolean;
+	/** The conversation of the client it is for, once there is one (phase1137). */
+	threadId?: string | null;
 	createdAt: string;
 	/** Each community in order: its cover, the client's answer, whether they looked. */
 	marks?: PickMark[];
@@ -594,13 +604,42 @@ export type PicksToSend = {
 		cityIds: string[];
 		reasons: Record<string, string>;
 	};
-	clients: { name: string; title?: string; note?: string; lang?: Lang }[];
+	clients: {
+		name: string;
+		title?: string;
+		note?: string;
+		lang?: Lang;
+		/** Their conversation, once there is one (phase1137). */
+		threadId?: string;
+	}[];
 	watchNew: boolean;
 	/** Made at Create picks, a draft until shared (phase921). */
 	draft?: boolean;
 };
 
-export const listPicks = () => call<{ picks: PickListItem[] }>("/picks");
+/** The agent's clients, who waits first, and every list of theirs (phase1137). */
+export const listClients = () =>
+	call<{ clients: Client[]; picks: PickListItem[] }>("/clients");
+
+/** One client: their messages, lists and answers in time, with the lists in full. */
+export type ClientDetail = ClientPage & { picks: PickListItem[] };
+
+/** `key` is a `Client.key` or any list of theirs. Reading marks their messages read. */
+export const getClient = (key: string) => call<ClientDetail>(`/clients/${key}`);
+
+export const sendToClient = (
+	key: string,
+	message: { id: string; body: string },
+) => call<ClientDetail>(`/clients/${key}`, { method: "POST", body: message });
+
+export const actOnClient = (
+	key: string,
+	act:
+		| { action: "block" | "unblock" }
+		| { action: "report"; installId: string }
+		/** The lists of the client `key` names are this person's too. */
+		| { action: "join"; key: string },
+) => call<ClientDetail>(`/clients/${key}`, { method: "PATCH", body: act });
 
 export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
 	call<{ places: PickTile[]; cities?: PickTile[]; title: string }>(
@@ -662,6 +701,8 @@ export const updatePick = (
 		closed: boolean;
 		/** It went out through the share sheet (phase921). */
 		shared: true;
+		/** Tell the client's phone, or their email (phase1137): it was sent in the app. */
+		notify: true;
 		reasons: Record<string, string>;
 		lang: Lang;
 	}>,
@@ -671,11 +712,19 @@ export const updatePick = (
 export const deletePick = (id: string) =>
 	call<{ deleted: true }>(`/picks/${id}`, { method: "DELETE" });
 
-/** The agent sent `sent` of the new homes and passed over `skipped`. */
-export const sendPickHomes = (id: string, sent: string[], skipped: string[]) =>
+/**
+ * The agent sent `sent` of the new homes and passed over `skipped`. `notify`
+ * tells the client (phase1137): the homes were sent in the app.
+ */
+export const sendPickHomes = (
+	id: string,
+	sent: string[],
+	skipped: string[],
+	notify = false,
+) =>
 	call<{ pick: PickDetail }>(`/picks/${id}/send`, {
 		method: "POST",
-		body: { sent, skipped },
+		body: { sent, skipped, ...(notify ? { notify } : {}) },
 	});
 
 /** Places' ids split as the server keeps them: cities apart from communities (phase916). */
