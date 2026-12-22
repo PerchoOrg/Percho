@@ -19,10 +19,12 @@ import { useConversation } from "../../hooks/use-conversation";
 import type { Result } from "../../lib/agent/api";
 import { callAgent, emailAgent } from "../../lib/agent/contact";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
+import { agentMark } from "../../lib/messages/marks";
 import { openMenu, safetyItems } from "../../lib/messages/menu";
 import { firstName } from "../../lib/messages/thread";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { useInboxMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
 
 /** Back to where it was opened from; from an email's link, to the tab that lists it. */
@@ -54,7 +56,18 @@ function Thread({ id }: { id: string }) {
 	const markRead = useMessagesStore((s) => s.read);
 
 	const fetch = useCallback(() => getThread(id), [id]);
-	const onPage = useCallback(() => markRead(id), [markRead, id]);
+	// Opened: read, and no longer marked unread by hand (phase1151).
+	const onPage = useCallback(
+		(opened: BuyerThreadPage) => {
+			markRead(id);
+			const me = useAuthStore.getState().session?.user.id;
+			if (me)
+				useInboxMarks
+					.getState()
+					.setUnread(me, agentMark(opened.agent.id), false);
+		},
+		[markRead, id],
+	);
 	const post = async (
 		messageId: string,
 		body: string,

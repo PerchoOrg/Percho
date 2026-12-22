@@ -1,9 +1,11 @@
 /**
  * A buyer's conversations and the Community Picks sent to them, one row an
- * agent (phase1148, `lib/messages/inbox.ts`): the Messages tab's list, and
- * the "Your agent" rows under an agent's own clients. A row opens the
- * conversation — or the list, while there is no conversation — and each list
- * under it opens by itself.
+ * agent (phase1148, `lib/messages/inbox.ts`): the Messages tab's list. A row
+ * opens the conversation — or the list, while there is no conversation — and
+ * each list under it opens by itself.
+ *
+ * A row slides aside (phase1151, `SwipeRow`): left for Archive — Unarchive on
+ * the page of archived ones — and right to mark it unread, or read.
  */
 import { router } from "expo-router";
 import {
@@ -20,11 +22,26 @@ import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Face } from "../Face";
 import { Text, useTx } from "../Text";
+import { SwipeRow } from "./SwipeRow";
 
 const openPick = (p: BuyerPick) =>
 	router.push({ pathname: "/picks/[code]", params: { code: p.code } });
 
-export function Inbox({ rows }: { rows: readonly InboxRow[] }) {
+export function Inbox({
+	rows,
+	unread,
+	archived = false,
+	onArchive,
+	onUnread,
+}: {
+	rows: readonly InboxRow[];
+	/** The rows marked unread by hand, by `mark`. */
+	unread: Readonly<Record<string, true>>;
+	/** These are the archived ones: the left pull takes a row back out. */
+	archived?: boolean;
+	onArchive: (row: InboxRow, on: boolean) => void;
+	onUnread: (row: InboxRow, on: boolean) => void;
+}) {
 	const say = useTx();
 	const now = new Date();
 	return (
@@ -34,68 +51,90 @@ export function Inbox({ rows }: { rows: readonly InboxRow[] }) {
 				const line = t ? lastLine(t.last) : "";
 				const body = t?.last.question ? say(line) : line;
 				const first = r.picks[0];
+				const fresh = t?.unread === true || unread[r.mark] === true;
 				return (
-					<Pressable
+					<SwipeRow
 						key={r.key}
-						style={[styles.row, i === 0 && styles.rowFirst]}
-						onPress={() => {
-							if (t)
-								router.push({
-									pathname: "/messages/[id]",
-									params: { id: t.id },
-								});
-							else if (first) openPick(first);
+						trailing={{
+							label: archived ? "Unarchive" : "Archive",
+							tone: "ink",
+							onPress: () => onArchive(r, !archived),
 						}}
-						accessibilityRole="button"
+						leading={{
+							label: fresh ? "Read" : "Unread",
+							tone: "accent",
+							onPress: () => onUnread(r, !fresh),
+						}}
 					>
-						<Face name={r.name} photoUrl={r.photoUrl} size={44} />
-						<View style={styles.text}>
-							<View style={styles.top}>
-								<NativeText style={styles.name} numberOfLines={1}>
-									{r.name}
-								</NativeText>
-								<Text style={styles.time}>{rowTime(r.at, now)}</Text>
-							</View>
-							{t ? (
+						<Pressable
+							style={[styles.row, i > 0 && styles.rule]}
+							onPress={() => {
+								if (t)
+									router.push({
+										pathname: "/messages/[id]",
+										params: { id: t.id },
+									});
+								else if (first) openPick(first);
+							}}
+							accessibilityRole="button"
+						>
+							<Face name={r.name} photoUrl={r.photoUrl} size={44} />
+							<View style={styles.text}>
 								<View style={styles.top}>
-									<NativeText
-										style={[styles.last, t.unread && styles.lastUnread]}
-										numberOfLines={1}
-									>
-										{t.last.mine ? `${say("You:")} ${body}` : body}
+									<NativeText style={styles.name} numberOfLines={1}>
+										{r.name}
 									</NativeText>
-									{t.unread ? <View style={styles.dot} /> : null}
+									<Text style={styles.time}>{rowTime(r.at, now)}</Text>
 								</View>
-							) : null}
-							{r.picks.map((p) => (
-								<Pressable
-									key={p.code}
-									style={styles.pick}
-									onPress={() => openPick(p)}
-									accessibilityRole="button"
-								>
-									{/* The list's name is the agent's own words. */}
-									<NativeText
-										style={t ? styles.pickTitle : styles.last}
-										numberOfLines={1}
+								{t ? (
+									<View style={styles.top}>
+										<NativeText
+											style={[styles.last, fresh && styles.lastUnread]}
+											numberOfLines={1}
+										>
+											{t.last.mine ? `${say("You:")} ${body}` : body}
+										</NativeText>
+										{fresh ? <View style={styles.dot} /> : null}
+									</View>
+								) : null}
+								{r.picks.map((p, n) => (
+									<Pressable
+										key={p.code}
+										style={styles.pick}
+										onPress={() => openPick(p)}
+										accessibilityRole="button"
 									>
-										{p.title}
-									</NativeText>
-									{p.covers.length > 0 ? (
-										<View style={styles.covers}>
-											{p.covers.map((uri) => (
-												<Image
-													key={uri}
-													source={{ uri }}
-													style={styles.cover}
-												/>
-											))}
+										<View style={styles.top}>
+											{/* The list's name is the agent's own words. */}
+											<NativeText
+												style={[
+													t ? styles.pickTitle : styles.last,
+													!t && fresh && styles.lastUnread,
+												]}
+												numberOfLines={1}
+											>
+												{p.title}
+											</NativeText>
+											{!t && n === 0 && fresh ? (
+												<View style={styles.dot} />
+											) : null}
 										</View>
-									) : null}
-								</Pressable>
-							))}
-						</View>
-					</Pressable>
+										{p.covers.length > 0 ? (
+											<View style={styles.covers}>
+												{p.covers.map((uri) => (
+													<Image
+														key={uri}
+														source={{ uri }}
+														style={styles.cover}
+													/>
+												))}
+											</View>
+										) : null}
+									</Pressable>
+								))}
+							</View>
+						</Pressable>
+					</SwipeRow>
 				);
 			})}
 		</View>
@@ -103,23 +142,25 @@ export function Inbox({ rows }: { rows: readonly InboxRow[] }) {
 }
 
 const styles = StyleSheet.create({
+	/** Clipped, so a row's action ends at the card's rounded edge. */
 	card: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
-		paddingHorizontal: 14,
-		paddingVertical: 4,
+		overflow: "hidden",
 	},
 	row: {
 		flexDirection: "row",
 		alignItems: "flex-start",
 		gap: 12,
-		paddingVertical: 10,
+		paddingVertical: 12,
+		paddingHorizontal: 14,
+	},
+	rule: {
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
-	rowFirst: { borderTopWidth: 0 },
 	text: { flex: 1, minWidth: 0, gap: 2 },
 	top: { flexDirection: "row", alignItems: "center", gap: 8 },
 	name: { ...textStyles.headline, color: colors.ink, flex: 1 },
@@ -133,7 +174,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.accent,
 	},
 	pick: { gap: 6, paddingTop: 2 },
-	pickTitle: { ...textStyles.note, fontSize: 13, color: colors.ink3 },
+	pickTitle: { ...textStyles.note, fontSize: 13, color: colors.ink3, flex: 1 },
 	covers: { flexDirection: "row", gap: 7 },
 	cover: {
 		width: 36,

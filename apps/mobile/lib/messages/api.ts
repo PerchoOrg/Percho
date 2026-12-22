@@ -5,9 +5,11 @@
 import type {
 	BuyerThread,
 	BuyerThreadPage,
+	FoundAgent,
 	QuestionKey,
 } from "@percho/shared/messages";
 import { type Result, apiCall, problem } from "../agent/api";
+import { apiBase } from "../api/base";
 import { installId } from "../install-id";
 
 export type NewMessage = {
@@ -30,6 +32,21 @@ export async function threadAct(action: ThreadAction) {
 
 export const listThreads = () =>
 	apiCall<{ threads: BuyerThread[] }>("/messages");
+
+/**
+ * The agents a buyer can find and write to (phase1151). Open to anyone: a
+ * buyer signs in at Send. Null when it could not be read.
+ */
+export async function listAgents(): Promise<FoundAgent[] | null> {
+	try {
+		const res = await fetch(`${apiBase()}/api/mobile/agents`);
+		if (!res.ok) return null;
+		const json = (await res.json()) as { agents?: FoundAgent[] };
+		return Array.isArray(json.agents) ? json.agents : null;
+	} catch {
+		return null;
+	}
+}
 
 const opened = (
 	r: Result<{ thread: BuyerThreadPage }>,

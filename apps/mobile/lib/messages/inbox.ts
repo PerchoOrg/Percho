@@ -1,16 +1,17 @@
 /**
  * A buyer's Messages tab as rows (phase1148; owner 2026-12-22: 「方案a比较好」
  * off `/demos/messages-tab-v1`): one row an agent — the conversation with
- * them and the Community Picks they sent, together — and, while there is
- * none, the agents whose films the buyer liked. Pure.
+ * them and the Community Picks they sent, together — and the agents a buyer
+ * can find to write to (phase1151). Pure.
  */
-import type { BuyerThread } from "@percho/shared/messages";
-import type { AskAgent } from "../../state/ask";
-import type { CommunityCardV3 } from "../feed/card-types";
+import type { BuyerThread, FoundAgent } from "@percho/shared/messages";
 import type { BuyerPick } from "../you/agent-picks";
+import { agentMark } from "./marks";
 
 export type InboxRow = {
 	key: string;
+	/** What the phone's marks know the row by (`./marks.ts`). */
+	mark: string;
 	name: string;
 	photoUrl: string | null;
 	thread: BuyerThread | null;
@@ -32,6 +33,7 @@ export function inboxRows(
 	for (const t of threads) {
 		rows.set(t.agent.id, {
 			key: t.agent.id,
+			mark: agentMark(t.agent.id),
 			name: t.agent.name,
 			photoUrl: t.agent.photoUrl,
 			thread: t,
@@ -53,6 +55,7 @@ export function inboxRows(
 		} else {
 			rows.set(key, {
 				key,
+				mark: agentMark(key),
 				name: p.agent.name,
 				photoUrl: p.agent.photoUrl,
 				thread: null,
@@ -71,34 +74,46 @@ export function inboxRows(
 		.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 
-/** An agent a buyer can write to from the empty tab, and what about. */
-export type LikedAgent = {
-	agent: AskAgent;
-	/** The liked communities their film is of, the latest like first. */
-	places: CommunityCardV3[];
+/** An agent as the finder lists them, and the community the buyer's words named. */
+export type FinderRow = {
+	agent: FoundAgent;
+	/** The community of theirs the search matched by its name; none when the agent's own name did, or nothing was typed. */
+	about: FoundAgent["communities"][number] | null;
 };
 
+const has = (text: string, q: string) => text.toLowerCase().includes(q);
+
 /**
- * The agents whose Spotlight is the film of a community the buyer liked, in
- * the order of the likes. A film of Percho's own credits no agent.
+ * The agents a buyer can write to (phase1151), those of a community the buyer
+ * liked first, and — once something is typed — only the ones it names, by
+ * their own name or a community's.
  */
-export function likedAgents(
-	communities: readonly CommunityCardV3[],
+export function findAgents(
+	agents: readonly FoundAgent[],
+	query: string,
 	likedIds: readonly string[],
-): LikedAgent[] {
-	const byId = new Map(communities.map((c) => [c.id, c]));
-	const agents = new Map<string, LikedAgent>();
-	for (const id of likedIds) {
-		const card = byId.get(id);
-		const by = card?.spotlightBy;
-		if (!card || !by?.agentId) continue;
-		const known = agents.get(by.agentId);
-		if (known) known.places.push(card);
-		else
-			agents.set(by.agentId, {
-				agent: { ...by, agentId: by.agentId },
-				places: [card],
-			});
-	}
-	return [...agents.values()];
+): FinderRow[] {
+	const q = query.trim().toLowerCase();
+	const liked = new Set(likedIds);
+	const rows = agents.flatMap((agent): FinderRow[] => {
+		if (!q) return [{ agent, about: null }];
+		if (has(agent.name, q)) return [{ agent, about: null }];
+		const about = agent.communities.find((c) => has(c.name, q));
+		return about ? [{ agent, about }] : [];
+	});
+	const rank = (r: FinderRow) =>
+		r.agent.communities.some((c) => liked.has(c.id)) ? 0 : 1;
+	// A stable sort: the server's order holds within each half.
+	return rows
+		.map((r, i) => ({ r, i }))
+		.sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i)
+		.map(({ r }) => r);
+}
+
+/** "Canterbury Reserve", "Canterbury Reserve · 4 more": the communities under an agent's name. */
+export function communitiesLine(row: FinderRow): string {
+	const all = row.agent.communities;
+	const first = row.about ?? all[0];
+	if (!first) return "";
+	return all.length > 1 ? `${first.name} · ${all.length - 1} more` : first.name;
 }

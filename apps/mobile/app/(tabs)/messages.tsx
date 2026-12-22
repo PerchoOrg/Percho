@@ -3,19 +3,23 @@
  * `/demos/messages-tab-v1`) — a buyer's conversations with agents and the
  * Community Picks agents sent them, one row an agent, whichever moved last
  * first (`components/messages/Inbox.tsx`). Both were sections at the top of
- * the You tab until now (phase912, phase1137), where the bar did not say the
+ * the You tab until then (phase912, phase1137), where the bar did not say the
  * app has messages; the unread count is on this tab's icon.
  *
- * With nothing yet, the tab says what it is for and names the agents whose
- * films the buyer liked, each with a Message button that opens the sheet an
- * agent's button on a card does (`app/ask.tsx`). Signing in is asked there,
- * at Send, as everywhere.
+ * With nothing yet, the tab says what it is for and is where an agent is
+ * found (phase1151, `AgentFinder`; owner: 「message是空的时候有没有办法搜索
+ * agent 然后说话？」): a search box over the agents with a Spotlight on show.
+ * Once there are rows the finder is the ＋ beside the title (`/agents`).
+ * Signing in is asked at Send, as everywhere.
+ *
+ * A row pulled left is archived, and found again behind "Archived" under the
+ * list (`lib/messages/marks.ts`).
  *
  * An agent's bar has the Agent tab in this place (`hooks/use-bar-tabs.ts`):
  * their clients are there, and so are the rows this tab would draw for them.
  */
-import { useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useMemo } from "react";
 import {
 	Text as NativeText,
 	Pressable,
@@ -24,23 +28,19 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Face } from "../../components/Face";
 import { Text } from "../../components/Text";
+import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
+import { AgentFinder } from "../../components/messages/AgentFinder";
 import { Inbox } from "../../components/messages/Inbox";
-import { wholePool } from "../../hooks/use-feed-pool";
-import { askPlace, contactAgent } from "../../lib/agent/contact";
-import type { CommunityCardV3 } from "../../lib/feed/card-types";
-import { haptics } from "../../lib/haptics";
-import { inboxRows, likedAgents } from "../../lib/messages/inbox";
-import { firstName } from "../../lib/messages/thread";
+import { inboxRows } from "../../lib/messages/inbox";
+import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
+import { byArchive } from "../../lib/messages/marks";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
+import { useMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
-import { useSavedStore } from "../../state/saved";
-import { colors, radii } from "../../theme/tokens";
+import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-
-const NO_CARDS: readonly CommunityCardV3[] = [];
 
 export default function MessagesTab() {
 	const insets = useSafeAreaInsets();
@@ -51,36 +51,26 @@ export default function MessagesTab() {
 	const picks = useBuyerPicksStore((s) => s.picks);
 	const picksFor = useBuyerPicksStore((s) => s.userId);
 	const loadPicks = useBuyerPicksStore((s) => s.load);
-	const saved = useSavedStore((s) => s.items);
-	// The films the feed has read: nothing is asked for here.
-	const [cards, setCards] = useState(NO_CARDS);
+	const marks = useMarks(userId);
 
 	useFocusEffect(
 		useCallback(() => {
-			setCards(wholePool()?.communities ?? NO_CARDS);
 			if (!userId) return;
 			void loadThreads(userId);
 			void loadPicks(userId);
 		}, [userId, loadThreads, loadPicks]),
 	);
 
-	const rows = useMemo(
+	const { shown, archived } = useMemo(
 		() =>
-			inboxRows(
-				userId && threadsFor === userId ? threads : [],
-				userId && picksFor === userId ? picks : [],
+			byArchive(
+				inboxRows(
+					userId && threadsFor === userId ? threads : [],
+					userId && picksFor === userId ? picks : [],
+				),
+				marks.archived,
 			),
-		[userId, threads, threadsFor, picks, picksFor],
-	);
-	const agents = useMemo(
-		() =>
-			rows.length > 0
-				? []
-				: likedAgents(
-						cards,
-						saved.map((s) => s.id),
-					),
-		[rows.length, cards, saved],
+		[userId, threads, threadsFor, picks, picksFor, marks.archived],
 	);
 
 	return (
@@ -91,65 +81,56 @@ export default function MessagesTab() {
 				paddingBottom: insets.bottom + 32,
 				paddingHorizontal: 20,
 			}}
+			keyboardShouldPersistTaps="handled"
 		>
 			<View style={styles.top}>
 				<Text style={styles.title}>Messages</Text>
+				{shown.length > 0 ? (
+					<PlusButton
+						size={PLUS_TAB}
+						onPress={() => router.push("/agents")}
+						accessibilityLabel="Agents on Percho"
+					/>
+				) : null}
 			</View>
-			{rows.length > 0 ? (
-				<Inbox rows={rows} />
+			{shown.length > 0 && userId ? (
+				<Inbox
+					rows={shown}
+					unread={marks.unread}
+					onArchive={(r, on) => setRowArchived(userId, r.mark, on)}
+					onUnread={(r, on) =>
+						setRowUnread(
+							userId,
+							r.mark,
+							on,
+							r.thread?.unread ? { thread: r.thread.id } : null,
+						)
+					}
+				/>
 			) : (
-				<>
-					<View style={styles.none}>
-						<Text style={styles.noneHead}>No messages yet</Text>
-						<Text style={styles.noneLine}>
-							Ask an agent what the video doesn’t show.
-						</Text>
-					</View>
-					{agents.length > 0 ? (
-						<>
-							<Text style={styles.head}>Agents for places you liked</Text>
-							<View style={styles.card}>
-								{agents.map(({ agent, places }, i) => (
-									<View
-										key={agent.agentId}
-										style={[styles.row, i === 0 && styles.rowFirst]}
-									>
-										<Face
-											name={agent.name}
-											photoUrl={agent.photoUrl}
-											size={44}
-										/>
-										<View style={styles.text}>
-											<NativeText style={styles.name} numberOfLines={1}>
-												{firstName(agent.name)}
-											</NativeText>
-											<NativeText style={styles.places} numberOfLines={2}>
-												{places.map((p) => p.name).join(" · ")}
-											</NativeText>
-										</View>
-										<Pressable
-											style={({ pressed }) => [
-												styles.message,
-												pressed && styles.down,
-											]}
-											onPress={() =>
-												contactAgent(
-													agent,
-													places[0] ? askPlace(places[0]) : null,
-												)
-											}
-											onPressIn={() => haptics.press()}
-											accessibilityRole="button"
-										>
-											<Text style={styles.messageTxt}>Message</Text>
-										</Pressable>
-									</View>
-								))}
-							</View>
-						</>
-					) : null}
-				</>
+				<AgentFinder
+					intro={
+						<View style={styles.none}>
+							<Text style={styles.noneHead}>No messages yet</Text>
+							<Text style={styles.noneLine}>
+								Ask an agent what the video doesn’t show.
+							</Text>
+						</View>
+					}
+				/>
 			)}
+			{archived.length > 0 ? (
+				<Pressable
+					style={({ pressed }) => [styles.archived, pressed && styles.down]}
+					onPress={() => router.push("/messages/archived")}
+					accessibilityRole="button"
+				>
+					<Text style={styles.archivedTxt}>Archived</Text>
+					<NativeText style={styles.archivedTxt}>
+						{archived.length} ›
+					</NativeText>
+				</Pressable>
+			) : null}
 		</ScrollView>
 	);
 }
@@ -160,11 +141,12 @@ const styles = StyleSheet.create({
 	top: {
 		flexDirection: "row",
 		alignItems: "center",
-		minHeight: 38,
+		justifyContent: "space-between",
+		minHeight: PLUS_TAB,
 		marginBottom: 12,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	none: { alignItems: "center", paddingTop: 54, paddingBottom: 12 },
+	none: { alignItems: "center", paddingTop: 26, paddingBottom: 4 },
 	noneHead: { ...textStyles.sectionHead, color: colors.ink },
 	noneLine: {
 		...textStyles.body,
@@ -172,44 +154,14 @@ const styles = StyleSheet.create({
 		textAlign: "center",
 		marginTop: 8,
 	},
-	head: {
-		...textStyles.sectionHead,
-		color: colors.ink,
-		marginTop: 22,
-		marginBottom: 10,
-	},
-	card: {
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		paddingHorizontal: 14,
-		paddingVertical: 4,
-	},
-	row: {
+	archived: {
 		flexDirection: "row",
+		justifyContent: "space-between",
 		alignItems: "center",
-		gap: 12,
-		paddingVertical: 10,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
+		minHeight: 44,
+		marginTop: 14,
+		paddingHorizontal: 4,
 	},
-	rowFirst: { borderTopWidth: 0 },
-	text: { flex: 1, minWidth: 0, gap: 2 },
-	name: { ...textStyles.headline, color: colors.ink },
-	places: { ...textStyles.footnote, color: colors.ink2 },
-	message: {
-		backgroundColor: colors.cta,
-		borderRadius: 18,
-		minHeight: 36,
-		paddingHorizontal: 16,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	messageTxt: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.onCard,
-	},
-	down: { opacity: 0.8 },
+	archivedTxt: { ...textStyles.footnote, color: colors.ink2 },
+	down: { opacity: 0.7 },
 });
