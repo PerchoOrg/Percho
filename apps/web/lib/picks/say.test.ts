@@ -4,20 +4,9 @@ import { letterNote, letterTitle } from '@percho/shared/picks';
 import { describe, expect, it } from 'vitest';
 import { basisWords, briefWords, homeTags } from '../buyer-briefs/page';
 import { criteriaWords } from './rules';
-import { readerLang, sayNote } from './say';
+import { sayNote } from './say';
 
 const OTHERS = LANGS.filter((l): l is Exclude<Lang, 'en'> => l !== 'en');
-
-describe('which language the page opens in', () => {
-  it('is the link’s, then the one kept, then the browser’s', () => {
-    const accepts = 'ko-KR,ko;q=0.9,en-US;q=0.8';
-    expect(readerLang({ asked: 'es', kept: 'zh', accepts })).toBe('es');
-    expect(readerLang({ kept: 'zh', accepts })).toBe('zh');
-    expect(readerLang({ accepts })).toBe('ko');
-    expect(readerLang({ asked: 'fr', accepts: 'fr-FR,fr;q=0.9' })).toBe('en');
-    expect(readerLang({ accepts: null })).toBe('en');
-  });
-});
 
 describe('the letter', () => {
   it('is turned while it is the one the app drafts', () => {

@@ -13,6 +13,7 @@ import { mobileUser } from '@/lib/agent-films/server';
 import { failed } from '@/lib/picks/http';
 import { tooMany } from '@/lib/picks/limit';
 import { ownPick, pickPage } from '@/lib/picks/server';
+import { placeSubtitles } from '@/lib/picks/subtitles';
 import { pickCodeSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -27,7 +28,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
     const [page, user] = await Promise.all([pickPage(code.data), mobileUser(req)]);
     if (!page) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const mine = user ? await ownPick(code.data, user.id) : null;
-    return NextResponse.json({ page, ...(mine ? { mine } : {}) });
+    if (page.closed) return NextResponse.json({ page, ...(mine ? { mine } : {}) });
+    const subtitles = await placeSubtitles(page.places, page.lang);
+    const places = page.places.map((p) => ({ ...p, subtitles: subtitles.get(p.id) ?? [] }));
+    return NextResponse.json({ page: { ...page, places }, ...(mine ? { mine } : {}) });
   } catch (err) {
     return failed('read', err);
   }

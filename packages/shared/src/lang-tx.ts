@@ -80,7 +80,7 @@ patterns.sort((a, b) => b.weight - a.weight);
 export type Served = Readonly<Record<string, string>>;
 
 /** What a line may carry at its ends that is not part of what it says. */
-const EDGES = /^((?:[＋+↺●•·↓]\s?)?)(.*?)((?:\s?[›↗✓:*]|…)?)$/s;
+const EDGES = /^((?:[＋+↺●•·↓]\s?)?)(.*?)((?:\s?[›▾↗✓:*]|…)?)$/s;
 
 function known(line: string, lang: Exclude<Lang, 'en'>, served: Served | null): string | null {
   const word = exact.get(line)?.[COLUMN[lang]] ?? served?.[line];

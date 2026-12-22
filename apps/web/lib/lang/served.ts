@@ -12,9 +12,18 @@ import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import type { Lang } from '@percho/shared/lang';
 import { type LangServed, filmUid } from '@percho/shared/lang-served';
+import type { SpokenLine } from '@percho/shared/subtitle-lines';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { z } from 'zod';
-import { filmLinesSchema, filmSource, putOnFilm, sha } from './film';
+import {
+  type FilmLine,
+  filmLinesProblem,
+  filmLinesSchema,
+  filmSource,
+  putOnFilm,
+  sha,
+} from './film';
+import { sentenceStarts, sentencesOf } from './sentences';
 
 const lineSchema = z.object({ text: z.string().min(1) });
 
@@ -65,21 +74,42 @@ export async function fetchLangServed(lang: Exclude<Lang, 'en'>): Promise<LangSe
   return { words, films: out };
 }
 
-/** A film's subtitles as they are sent: [from, to, text], in fractions of the film. */
-export type FilmLines = [from: number, to: number, text: string][];
+/** A film's English lines, and the script they were cut from. */
+export interface SpokenFilm {
+  subtitles: readonly FilmSubtitle[];
+  script: readonly string[];
+}
 
 /**
- * These films' subtitles in one language, by the film's id (phase1134): what a
- * page of a few films asks, where the app asks for every film's at once. A film
- * without them in that language is left out.
+ * These films' subtitles in one language, a list for each sentence, by the
+ * film's id (phase1134): what a page of a few films asks, where the app asks
+ * for every film's at once. A film without them in that language is left out.
  */
-export async function fetchFilmLines(
-  films: ReadonlyMap<string, readonly FilmSubtitle[]>,
+export async function fetchFilmSentences(
+  films: ReadonlyMap<string, SpokenFilm>,
   lang: Lang,
-): Promise<Map<string, FilmLines>> {
-  const spoken = [...films].filter(([, subtitles]) => subtitles.length > 0);
+): Promise<Map<string, SpokenLine[][]>> {
+  const spoken = [...films].filter(([, f]) => f.subtitles.length > 0);
+  const sentences = (f: SpokenFilm, lines: readonly FilmLine[]) =>
+    sentencesOf(
+      f.subtitles,
+      lines,
+      sentenceStarts(
+        f.subtitles.map((s) => s.text),
+        f.script,
+      ),
+      lang,
+    );
   if (lang === 'en') {
-    return new Map(spoken.map(([uid, s]) => [uid, s.map((l) => [l.from, l.to, l.text])]));
+    return new Map(
+      spoken.map(([uid, f]) => [
+        uid,
+        sentences(
+          f,
+          f.subtitles.map((s, i) => [i, i, s.text]),
+        ),
+      ]),
+    );
   }
   if (spoken.length === 0) return new Map();
   const { data, error } = await createUncachedServiceClient()
@@ -89,15 +119,15 @@ export async function fetchFilmLines(
     .eq('kind', 'film')
     .in(
       'source_sha',
-      spoken.map(([, s]) => sha(filmSource(s))),
+      spoken.map(([, f]) => sha(filmSource(f.subtitles))),
     );
   if (error) throw new Error(`translations: ${error.message}`);
   const bySha = new Map(data.map((r) => [r.source_sha, r.value]));
   return new Map(
-    spoken.flatMap(([uid, s]) => {
-      const lines = filmLinesSchema.safeParse(bySha.get(sha(filmSource(s))));
-      const placed = lines.success ? putOnFilm(s, lines.data) : null;
-      return placed ? [[uid, placed] as const] : [];
+    spoken.flatMap(([uid, f]) => {
+      const lines = filmLinesSchema.safeParse(bySha.get(sha(filmSource(f.subtitles))));
+      if (!lines.success || filmLinesProblem(f.subtitles.length, lines.data) !== null) return [];
+      return [[uid, sentences(f, lines.data)] as const];
     }),
   );
 }

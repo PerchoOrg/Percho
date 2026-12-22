@@ -1,3 +1,4 @@
+import type { Lang } from "@percho/shared/lang";
 import {
 	PASS_REASONS,
 	PASS_REASON_WORDS,
@@ -9,12 +10,11 @@ import {
 	ActivityIndicator,
 	Image,
 	Linking,
+	Text as NativeText,
 	Pressable,
 	ScrollView,
 	Share,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -54,10 +54,15 @@ import {
  * the list from any link to it. A band says so, nothing tapped is sent or kept,
  * and Share link at the foot sends the client's own link. A preview has no link
  * of its own, so none can be passed on.
+ *
+ * It is in the language the agent chose for this client (phase1135), as the
+ * web page is, its tours' subtitles too; the band and Share link, which are the
+ * agent's, stay English. What the agent or the client wrote is as they wrote it.
  */
 import MapView, { Marker } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
+import { InLanguage, Text, TextInput } from "../../components/Text";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { ui } from "../../components/agent/picks/flow-ui";
@@ -254,89 +259,101 @@ export default function BuyerPicksScreen() {
 				</View>
 			) : page.closed ? (
 				<View style={styles.center}>
-					<Text style={styles.sub}>
-						This list was closed by {page.agentName}.
-					</Text>
+					<InLanguage lang={page.lang ?? "en"}>
+						<Text style={styles.sub}>
+							This list was closed by {page.agentName}.
+						</Text>
+					</InLanguage>
 				</View>
 			) : (
-				<ScrollView
-					ref={scroller}
-					contentContainerStyle={[styles.body, preview && styles.bodyUnderBand]}
-					onScroll={onScroll}
-					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
-				>
-					<AgentRow agent={page.agent} />
-					<PageTitle flush onLayout={onTitleLayout}>
-						{page.title}
-					</PageTitle>
-					{page.note ? <Text style={styles.note}>{page.note}</Text> : null}
-					{page.criteria.length > 0 ? (
-						<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
-					) : null}
-					{hasMap ? (
-						<>
-							<Pressable
-								style={styles.homesBtn}
-								onPress={() => {
-									if (!mapOpen) void tell("event", { kind: "map" });
-									setMapOpen((o) => !o);
-								}}
-								accessibilityRole="button"
-								accessibilityState={{ expanded: mapOpen }}
-							>
-								<Text style={styles.homesTxt}>
-									See all {points.length} on a map {mapOpen ? "▾" : "›"}
-								</Text>
-							</Pressable>
-							{mapOpen ? (
-								<PicksMap
-									points={points}
-									onPick={(id) => {
-										const y = cardTops.current[id];
-										if (y !== undefined)
-											scroller.current?.scrollTo({ y, animated: true });
+				<InLanguage lang={page.lang ?? "en"}>
+					<ScrollView
+						ref={scroller}
+						contentContainerStyle={[
+							styles.body,
+							preview && styles.bodyUnderBand,
+						]}
+						onScroll={onScroll}
+						scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+					>
+						<AgentRow agent={page.agent} />
+						<PageTitle flush onLayout={onTitleLayout}>
+							{page.title}
+						</PageTitle>
+						{page.note ? (
+							<NativeText style={styles.note}>{page.note}</NativeText>
+						) : null}
+						{page.criteria.length > 0 ? (
+							<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
+						) : null}
+						{hasMap ? (
+							<>
+								<Pressable
+									style={styles.homesBtn}
+									onPress={() => {
+										if (!mapOpen) void tell("event", { kind: "map" });
+										setMapOpen((o) => !o);
 									}}
+									accessibilityRole="button"
+									accessibilityState={{ expanded: mapOpen }}
+								>
+									<Text style={styles.homesTxt}>
+										See all {points.length} on a map {mapOpen ? "▾" : "›"}
+									</Text>
+								</Pressable>
+								{mapOpen ? (
+									<PicksMap
+										points={points}
+										onPick={(id) => {
+											const y = cardTops.current[id];
+											if (y !== undefined)
+												scroller.current?.scrollTo({ y, animated: true });
+										}}
+									/>
+								) : null}
+							</>
+						) : null}
+						{(page.blocks ?? []).map((b) => (
+							<FactsBlock key={b.title.en} block={b} width={width - 40} />
+						))}
+						{page.places.map((p, i) => (
+							<View
+								key={p.id}
+								onLayout={(e) => {
+									cardTops.current[p.id] = e.nativeEvent.layout.y;
+								}}
+							>
+								<PlaceCard
+									tell={tell}
+									lang={page.lang ?? "en"}
+									preview={preview}
+									place={p}
+									number={hasMap && p.at ? i + 1 : null}
+									agent={page.agent}
+									fit={fit}
+									homesFit={page.homesFit ?? fit}
+									onVerdict={(v) =>
+										setVerdicts((all) => ({ ...all, [p.id]: v }))
+									}
+									onAnswer={() => setUnsent(true)}
 								/>
-							) : null}
-						</>
-					) : null}
-					{(page.blocks ?? []).map((b) => (
-						<FactsBlock key={b.title.en} block={b} width={width - 40} />
-					))}
-					{page.places.map((p, i) => (
-						<View
-							key={p.id}
-							onLayout={(e) => {
-								cardTops.current[p.id] = e.nativeEvent.layout.y;
-							}}
-						>
-							<PlaceCard
-								tell={tell}
-								preview={preview}
-								place={p}
-								number={hasMap && p.at ? i + 1 : null}
-								agent={page.agent}
-								fit={fit}
-								homesFit={page.homesFit ?? fit}
-								onVerdict={(v) => setVerdicts((all) => ({ ...all, [p.id]: v }))}
-								onAnswer={() => setUnsent(true)}
+							</View>
+						))}
+						{fit ? (
+							<SendAnswers
+								agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
+								verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
+								unsent={unsent}
+								sentBefore={page.answersSent === true}
+								onSend={async () => {
+									const ok = await tell("answer", {});
+									if (ok) setUnsent(false);
+									return ok;
+								}}
 							/>
-						</View>
-					))}
-					{fit ? (
-						<SendAnswers
-							agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
-							verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
-							unsent={unsent}
-							sentBefore={page.answersSent === true}
-							onSend={async () => {
-								const ok = await tell("answer", {});
-								if (ok) setUnsent(false);
-								return ok;
-							}}
-						/>
-					) : null}
-				</ScrollView>
+						) : null}
+					</ScrollView>
+				</InLanguage>
 			)}
 			{preview && open ? (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
@@ -452,6 +469,7 @@ function PicksMap({
 
 function PlaceCard({
 	tell,
+	lang,
 	preview,
 	place,
 	number,
@@ -462,6 +480,7 @@ function PlaceCard({
 	onAnswer,
 }: {
 	tell: Tell;
+	lang: Lang;
 	/** The agent's look: an answer stays off the app's own hearts too. */
 	preview: boolean;
 	place: BuyerPickPlace;
@@ -522,6 +541,10 @@ function PlaceCard({
 					url={place.film.url}
 					poster={place.film.poster || place.cover}
 					height={filmHeight}
+					filmWidth={width - 40}
+					{...(place.subtitles
+						? { subtitles: place.subtitles, spoken: lang === "en" }
+						: {})}
 					onStart={() =>
 						void tell("seen", { communityId: place.id, watched: true })
 					}
@@ -561,7 +584,7 @@ function PlaceCard({
 				{place.reason ? (
 					<View style={styles.reason}>
 						<Face agent={agent} size={22} />
-						<Text style={styles.reasonTxt}>“{place.reason}”</Text>
+						<NativeText style={styles.reasonTxt}>“{place.reason}”</NativeText>
 					</View>
 				) : null}
 				<View style={styles.figures}>
@@ -640,14 +663,14 @@ function PlaceCard({
 										{homeSpecs(h, fit ? h.built : null)}
 									</Text>
 									{h.address ? (
-										<Text style={styles.sub} numberOfLines={1}>
+										<NativeText style={styles.sub} numberOfLines={1}>
 											{h.address}
-										</Text>
+										</NativeText>
 									) : null}
 									{h.office ? (
-										<Text style={styles.office} numberOfLines={1}>
+										<NativeText style={styles.office} numberOfLines={1}>
 											{h.office}
-										</Text>
+										</NativeText>
 									) : null}
 									<FmlsListingTag
 										mlsNumber={h.mls}
@@ -740,7 +763,7 @@ function PlaceCard({
 						</Pressable>
 					</View>
 				) : saved ? (
-					<Text style={styles.savedNote}>“{saved}”</Text>
+					<NativeText style={styles.savedNote}>“{saved}”</NativeText>
 				) : null}
 
 				{/* Its own page in the app: the film's places, the map, the tools — the

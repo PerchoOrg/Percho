@@ -1,7 +1,8 @@
 /**
  * The words of an agent's Community Picks as its client reads them, in the
  * five languages of the app (phase1134; owner, 2026-12-22: 「多语言支持最主要的
- * 用途是分享community picks的网页版可以切换语言」). It takes back his
+ * 用途是分享community picks的网页版可以切换语言」). The agent chooses which when
+ * they send the list (phase1135). It takes back his
  * 「不要中文 全英文就好」 of 2026-12-19 on these pages (phase1063.27).
  *
  * The lines the server words — the letter, the conditions, a card's figures —
@@ -12,11 +13,7 @@
 import type { Lang } from '@percho/shared/lang';
 import type { PassReason } from '@percho/shared/picks';
 
-/** Which language was chosen on the page, kept for the next visit. */
-export const LANG_COOKIE = 'percho-lang';
-
 const EN = {
-  language: 'Language',
   text: 'Text',
   call: 'Call',
   email: 'Email',
@@ -95,7 +92,6 @@ const EN = {
 export type Words = typeof EN;
 
 const ZH: Words = {
-  language: '语言',
   text: '短信',
   call: '电话',
   email: '邮件',
@@ -159,7 +155,6 @@ const ZH: Words = {
 };
 
 const KO: Words = {
-  language: '언어',
   text: '문자',
   call: '전화',
   email: '이메일',
@@ -226,7 +221,6 @@ const KO: Words = {
 };
 
 const ES: Words = {
-  language: 'Idioma',
   text: 'Mensaje',
   call: 'Llamar',
   email: 'Correo',
@@ -300,7 +294,6 @@ const ES: Words = {
 };
 
 const VI: Words = {
-  language: 'Ngôn ngữ',
   text: 'Nhắn tin',
   call: 'Gọi',
   email: 'Email',

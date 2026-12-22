@@ -14,9 +14,8 @@ import { FmlsLogo } from '@/app/_components/FmlsListingTag';
 import type { SaidPage, SaidPlace } from '@/lib/picks/say';
 import type { PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
-import { LANGS, LANG_NAMES, type Lang } from '@percho/shared/lang';
+import type { Lang } from '@percho/shared/lang';
 import { PASS_REASONS, type PassReason } from '@percho/shared/picks';
-import { usePathname, useRouter } from 'next/navigation';
 import {
   type ReactNode,
   createContext,
@@ -25,12 +24,11 @@ import {
   useMemo,
   useRef,
   useState,
-  useTransition,
 } from 'react';
 import { PicksMap } from './ExploreMap';
 import { Film } from './Film';
 import { PlaceExplore } from './PlaceExplore';
-import { LANG_COOKIE, WORDS, type Words } from './words';
+import { WORDS, type Words } from './words';
 
 type Verdict = PickPagePlace['reaction']['verdict'];
 
@@ -107,13 +105,12 @@ const HTML_LANG: Record<Lang, string> = { en: 'en', zh: 'zh-Hans', ko: 'ko', es:
 
 export function PicksView({
   page,
-  lang,
   preview,
 }: {
   page: SaidPage;
-  lang: Lang;
   preview: boolean;
 }) {
+  const { lang } = page;
   useEffect(() => {
     if (!preview) void post(page.code, 'seen', {});
   }, [page.code, preview]);
@@ -180,10 +177,7 @@ export function PicksView({
           <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
             {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
             诚意一些」): their picture, the title, the note in their words. */}
-            <div className="flex items-start justify-between">
-              <Face agent={agent} size={64} />
-              <LangSwitch lang={lang} label={w.language} />
-            </div>
+            <Face agent={agent} size={64} />
             <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
               {page.title}
             </h1>
@@ -280,49 +274,6 @@ export function PicksView({
         </main>
       </PageWords.Provider>
     </Previewing.Provider>
-  );
-}
-
-/**
- * The page's language, at the top of the letter (phase1134): each named in
- * itself, in the phone's own picker. The page comes back from the server in
- * the one chosen — its subtitles too — and what is open or playing goes on.
- * The choice is written in the address, so a link sent on opens in it, and
- * kept for the next visit.
- */
-function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
-  const router = useRouter();
-  const path = usePathname();
-  const [waiting, start] = useTransition();
-  const choose = (next: string) => {
-    document.cookie = `${LANG_COOKIE}=${next}; path=/p; max-age=31536000; samesite=lax`;
-    const query = new URLSearchParams(window.location.search);
-    query.set('lang', next);
-    start(() => router.replace(`${path}?${query}`, { scroll: false }));
-  };
-  return (
-    <label
-      className={`relative flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] pr-3 pl-3.5 text-[15px] font-semibold ${waiting ? 'opacity-50' : ''}`}
-      style={{ borderColor: GREEN, color: GREEN }}
-    >
-      <GlobeIcon />
-      {LANG_NAMES[lang]}
-      <span aria-hidden="true" className="text-[13px]">
-        ▾
-      </span>
-      <select
-        aria-label={label}
-        value={lang}
-        onChange={(e) => choose(e.target.value)}
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none text-[16px] opacity-0"
-      >
-        {LANGS.map((l) => (
-          <option key={l} value={l}>
-            {LANG_NAMES[l]}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -704,7 +655,7 @@ function PlaceCard({
         ) : null}
 
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
-        <PlaceExplore key={lang} code={code} placeId={place.id} lang={lang} w={w} />
+        <PlaceExplore code={code} placeId={place.id} w={w} />
       </div>
     </article>
   );
@@ -770,19 +721,6 @@ function HeartIcon({ filled }: { filled: boolean }) {
         stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
-      <path
-        d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
       />
     </svg>
   );

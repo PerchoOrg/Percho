@@ -30,6 +30,7 @@
     "./rank-share": "./src/rank-share.ts",
     "./review-dimensions": "./src/review-dimensions.ts",
     "./school-grade": "./src/school-grade.ts",
+    "./subtitle-lines": "./src/subtitle-lines.ts",
     "./subtitles": "./src/subtitles.ts",
     "./tour-buckets": "./src/tour-buckets.ts",
     "./types": "./src/types.ts"

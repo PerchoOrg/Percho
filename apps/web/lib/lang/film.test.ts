@@ -1,10 +1,10 @@
+import { lineEm } from '@percho/shared/subtitle-lines';
 import { describe, expect, it } from 'vitest';
 import {
   type FilmLine,
   MAX_EM,
   filmLinesProblem,
   filmSource,
-  lineEm,
   putOnFilm,
   sha,
   strangeWord,

@@ -1,10 +1,12 @@
 /**
  * Changing a list already sent (phase894): its title and note, the line on
- * why each community was picked, and which communities stay in it. The link
+ * why each community was picked, which communities stay in it, and the
+ * language the client reads it in (phase1135). The link
  * stays the same, so the client sees the change the next time they open it.
  * New communities go in by sending new picks; a list keeps the conditions its
  * homes were counted by.
  */
+import type { Lang } from "@percho/shared/lang";
 import { PICKS_REASON_MAX } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -22,6 +24,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ClientLanguage } from "../../../components/agent/picks/ClientLanguage";
 import { Foot, Tick, ui } from "../../../components/agent/picks/flow-ui";
 import { PageBar, PageTitle } from "../../../components/page-bar/PageBar";
 import {
@@ -34,6 +37,7 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
+import { draftLetter, relettered } from "../../../lib/agent/letter";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -47,6 +51,8 @@ export default function EditPicksScreen() {
 	const [note, setNote] = useState("");
 	const [reasons, setReasons] = useState<Record<string, string>>({});
 	const [kept, setKept] = useState<string[]>([]);
+	const [lang, setLang] = useState<Lang>("en");
+	const agentName = useAgentStore((s) => s.agent?.name ?? "");
 	const [busy, setBusy] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 
@@ -64,8 +70,25 @@ export default function EditPicksScreen() {
 			setNote(p.note ?? "");
 			setReasons(p.reasons ?? {});
 			setKept(p.places.map((x) => x.id));
+			setLang(p.lang ?? "en");
 		});
 	}, [id]);
+
+	/** The letter follows, but for what the agent wrote in it. */
+	const changeLang = (to: Lang) => {
+		if (!pick) return;
+		const said = relettered({ title, note }, lang, to, (l) =>
+			draftLetter(
+				pick.clientName,
+				agentName,
+				{ communities: pick.communities, cities: pick.cities ?? 0 },
+				l,
+			),
+		);
+		setTitle(said.title);
+		setNote(said.note);
+		setLang(to);
+	};
 
 	const save = async () => {
 		if (!pick) return;
@@ -74,6 +97,7 @@ export default function EditPicksScreen() {
 			title: title.trim() || pick.title,
 			note: note.trim() ? note : null,
 			reasons,
+			lang,
 			// Cities apart from communities, as the server keeps them (phase916).
 			...splitPlaces(
 				pick.places.filter((p) => kept.includes(p.id)).map((p) => p.id),
@@ -112,6 +136,7 @@ export default function EditPicksScreen() {
 					<PageTitle flush onLayout={onTitleLayout}>
 						{pick.clientName}
 					</PageTitle>
+					<ClientLanguage value={lang} onChange={changeLang} />
 					<View style={ui.field}>
 						<Text style={ui.fieldLabel}>Title</Text>
 						<TextInput
