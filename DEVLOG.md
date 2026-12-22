@@ -29,6 +29,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:42 UTC — phase1133: demo — messages, second round: the questions, one Clients section, message > call > email
+
+**Objective**: the owner's answers to `/demos/agent-messages-v1` (phase1116). Agreed: sign in at Send with Apple first; push where it is allowed, else one email per thread until opened, with the APNs key on Vercel. Sent back: 「再设计一下哪些常见的问题」; 「对于agent 应该有一个板块是专门维护clients的 community picks and messages 这两个功能有没有合并的可能性？好吗？」; 「message > call > email, but we need all of them somewhere available for buyers to contact」 — the last reverses v1's "Email goes".
+
+**Actions**: `/demos/agent-messages-v2` — the sheet over two communities (the questions tap), the Agent tab with Clients, a client's page with an account and one with only a link, the buyer's thread with picks in it, the thread's "…" menu, the Picks page's agent row. Design only: nothing in `apps/mobile`, no migration, no API. Clients and the talk are samples; the communities, the HOA figure, the high school and the homes for sale are today's data (Canterbury Reserve 4 active, Nottingham Gate 0).
+
+**Decisions**:
+- **Questions**: only what the app does not show and an agent can answer, in four fixed kinds whose words follow the community's data. A home: "Can I see a home here?" / none for sale: "Can you tell me when a home comes up?". HOA: "What does the $55/mo HOA cover?" / no figure: "Is there an HOA here?". Schools as a fact, never a judgment: "Is every home here zoned for Grayson High?" when the listings name it, else "Which schools are homes here zoned for?" (the nearest school is not the zone). "Any other places like this?" — its answer is a Send picks. v1's first question asked to see homes in a community that has none for sale. Safety, "are the schools good" and who lives there are left out (Fair Housing).
+- **Merge: yes.** One Clients section on the Agent tab in place of Community Picks and v1's Messages, a row per person. A client's page is one timeline: messages, lists sent, hearts and passes, notes, new homes, with Send picks above the field. A note on a Picks page is already a one-way message with a place on it. A list keeps its own page. The green "new homes to send" line moves into the person's row; the All / Active / Draft / Closed filter moves behind "N more".
+- **Contact**: the message field first, Call second, Email third — under the field in the sheet, a phone mark and "…" in a thread, three buttons on the app's Picks page (Text becomes Message). The web Picks page keeps Text and Call and gains Email beside them.
+
+**Issues**: there is no clients table — a client is the name typed on a list. `community_pick_buyers` has no rows: no client has opened a list signed in yet, so today every Picks client is the "only a link" page. Vivian's profile has no phone, so Call would not show there.
+
+**Learnings**: there is no record of real questions to agents (search log is place names, feedback is tests); the closest evidence is the briefs of live Picks clients, which name school zones, one level, no HOA, new. Count which question is tapped from the first day.
+
+**Next steps**: his 「做」, or changes by number. Then the build notes in phase1116's entry, plus: a clients record that a signed-in open of a list joins to, a hand merge for the rest; rows in `packages/shared/src/lang-words/` for the buyer's new lines, with the canned questions reaching the agent in English; the Agent tab's walk-through (`AgentTutorial`) redrawn.
+
 ## 2026-12-22 05:36 UTC — phase1132: Send picks — choose communities on a map, with Search's own marks and names
 
 **Owner**: 「可以支持地图模式添加community吗」, then of `/demos/picks-map-v1` (phase1130): 「和search一致 显示名字 不要显示价格」. Taken as the go, that being his one change.
