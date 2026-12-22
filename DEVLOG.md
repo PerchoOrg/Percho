@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 02:41 UTC — phase1125: OTA — Community Picks: preview in the app, a client's lists together, "＋ New client", the figures; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」, on the four listed to him: phase1122, phase1124, phase1117, phase1121.1's phone half.
+**OTA**: one patch, `git diff --binary eade6ee6e origin/main -- apps/mobile ':!apps/mobile/app.json' packages/shared/src/glance.ts` at main `038fd1fff`, on phase1114.3's tags in ws5, script `/tmp/percho-scratch/ota1125/run.sh`. Left out: phase1123.1's language files in `packages/shared` (nothing in the app reads them yet). Seen applied, fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing.
+- 36 → `be024ab8-6e8b-4cad-bc4c-bdeba4c60046` on `ota/ee6f5748`, 1444/1444
+- 37 → `8fc36ea0-0f98-4d05-b4ea-01dcbb978cc7` on `ota/4a7ff0eb`, 1447/1447
+- 34 → `d5d3622c-059a-40cb-b1ce-cd7b2bfd4afd` on `ota/4167d9a4`, 1444/1444
+- 33 → `a0249702-41b8-4f82-a662-3fe8c1441659` on `ota/8c4c266b`, 1439/1439
+**Next bases: 36 `ota/be024ab8-6e8b-4cad-bc4c-bdeba4c60046`, 37 `ota/8fc36ea0-0f98-4d05-b4ea-01dcbb978cc7`, 34 `ota/d5d3622c-059a-40cb-b1ce-cd7b2bfd4afd`, 33 `ota/a0249702-41b8-4f82-a662-3fe8c1441659`.** Tags on origin.
+**Owed after 1.2.1 (39) is released**: this same patch to 39's runtime `5d19a721…` (its build is before phase1117; nothing goes there while in review), on his word; then the web stops honouring `?preview=1` (phase1122, "Not yet"). In the other order, 39's Preview would be recorded as the client's visit.
+**Open**: not seen on a device.
+
 ## 2026-12-22 02:34 UTC — phase1124: Community Picks — one client's lists side by side; a list of one place called by that place
 
 **Owner**: 「列表也做」, the second half of `/demos/picks-preview-v1` (phase1120).
