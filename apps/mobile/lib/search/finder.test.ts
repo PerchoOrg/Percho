@@ -4,14 +4,12 @@ import {
 	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
-	countOfKind,
-	countWith,
+	filtersCount,
+	filtersLine,
 	findPlaces,
 	groupsOn,
 	kindsWords,
-	moreCount,
 	nearPlaces,
-	priceWords,
 	rangeWords,
 	toggled,
 	whereWords,
@@ -113,7 +111,7 @@ describe("findPlaces", () => {
 	});
 
 	it("lays a kind over the conditions", () => {
-		expect(countOfKind(PLACES, NO_FILTERS, "all")).toBe(59);
+		expect(findPlaces(PLACES, NO_FILTERS, "all")).toHaveLength(59);
 		const lake = findPlaces(PLACES, NO_FILTERS, "lake");
 		expect(lake.length).toBeGreaterThan(2);
 		expect(names(lake)).toContain("Windward");
@@ -134,29 +132,6 @@ describe("findPlaces", () => {
 			const acres = p.features.lotAcres;
 			expect(found.has(p.id)).toBe(acres !== undefined && acres >= 0.33);
 		}
-	});
-});
-
-describe("counts beside the options", () => {
-	it("says how many are left if an option is chosen, the rest as they stand", () => {
-		const f = { ...NO_FILTERS, where: ["Cumming"] };
-		// In a group that takes several, the count is for that one alone.
-		expect(countWith(PLACES, f, "all", "where", "Suwanee")).toBe(9);
-		expect(countWith(PLACES, NO_FILTERS, "all", "kinds", "condo")).toBe(
-			findPlaces(PLACES, { ...NO_FILTERS, kinds: ["condo"] }).length,
-		);
-		// Amenities narrow as they add up.
-		const gated = { ...NO_FILTERS, amenities: ["gated" as const] };
-		expect(countWith(PLACES, gated, "all", "amenities", "golf")).toBe(
-			findPlaces(PLACES, { ...NO_FILTERS, amenities: ["gated", "golf"] })
-				.length,
-		);
-		expect(countWith(PLACES, f, "all", "price", "to750")).toBe(
-			findPlaces(PLACES, { ...f, price: ["to750"] }).length,
-		);
-		expect(countWith(PLACES, f, "all", "minutes", 10)).toBe(
-			findPlaces(PLACES, { ...f, minutes: 10 }).length,
-		);
 	});
 });
 
@@ -182,16 +157,34 @@ describe("nearPlaces", () => {
 describe("words", () => {
 	it("says the conditions as the slots print them", () => {
 		// Unset, a slot names itself.
-		expect(priceWords([])).toBe("Price");
-		expect(priceWords(["to750"])).toBe("$500K – $750K");
-		expect(priceWords(["to1m", "under500"])).toBe("Under $500K +1");
 		expect(whereWords([])).toBe("Where");
 		expect(whereWords(["Cumming", "Suwanee", "Duluth"])).toBe("Cumming +2");
 		expect(kindsWords([])).toBe("Home");
 		expect(kindsWords(["townhome"])).toBe("Townhomes");
-		expect(moreCount({ ...NO_FILTERS, grade: 2, dues: ["low"] })).toBe(2);
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
+	});
+	it("counts and says what one Filters button holds (phase1127)", () => {
+		expect(filtersCount(NO_FILTERS)).toBe(0);
+		expect(filtersLine(NO_FILTERS)).toBe("");
+		const f: FinderFilters = {
+			...NO_FILTERS,
+			where: ["|north"],
+			commute: { to: "perimeter", max: 45 },
+			budget: { min: 500_000, max: 900_000 },
+			kinds: ["townhome"],
+			bedsMin: 4,
+			amenities: ["pool", "gated"],
+		};
+		// Where is one thing, places and drive together; so is each of More's groups.
+		expect(filtersCount(f)).toBe(5);
+		expect(filtersLine(f)).toBe(
+			"North Atlanta · 45 min to Perimeter · $500K–$900K · Townhomes · 2 more",
+		);
+		// A place of work with no most narrows nothing, but there is something to clear.
+		expect(
+			filtersCount({ ...NO_FILTERS, commute: { to: "airport", max: null } }),
+		).toBe(1);
 	});
 });
 
