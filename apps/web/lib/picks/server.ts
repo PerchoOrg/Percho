@@ -922,13 +922,15 @@ export async function sendPicks(
   return { saved, picks };
 }
 
-/** Those of these threads that are this agent's. */
+/** Those of these threads that are this agent's, with nobody blocked in them. */
 async function ownThreads(agentId: string, ids: readonly string[]): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const { data, error } = await createUncachedServiceClient()
     .from('agent_threads')
     .select('id')
     .eq('agent_id', agentId)
+    .is('buyer_blocked_at', null)
+    .is('agent_blocked_at', null)
     .in('id', [...ids]);
   if (error) throw new Error(`agent_threads: ${error.message}`);
   return new Set((data ?? []).map((t) => t.id));

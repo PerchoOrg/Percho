@@ -6,18 +6,13 @@
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
-import {
-	ActivityIndicator,
-	KeyboardAvoidingView,
-	Pressable,
-	StyleSheet,
-	View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text, useTx } from "../../components/Text";
-import { Composer } from "../../components/messages/Composer";
-import { Conversation } from "../../components/messages/Conversation";
+import { useTx } from "../../components/Text";
 import { ThreadBar } from "../../components/messages/ThreadBar";
+import {
+	MessageFoot,
+	SignedOutThread,
+	ThreadPage,
+} from "../../components/messages/ThreadPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useConversation } from "../../hooks/use-conversation";
 import type { Result } from "../../lib/agent/api";
@@ -27,8 +22,6 @@ import { openMenu, safetyItems } from "../../lib/messages/menu";
 import { firstName } from "../../lib/messages/thread";
 import { useAuthStore } from "../../state/auth";
 import { useMessagesStore } from "../../state/messages";
-import { colors, radii } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
 
 /** Back to where it was opened from; from an email's link, to the You tab. */
 const leave = () =>
@@ -39,22 +32,10 @@ export default function MessagesScreen() {
 	const known = useAuthStore((s) => s.hydrated);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	if (userId) return <Thread key={`${userId}:${id}`} id={id} />;
-	return (
-		<View style={styles.screen}>
-			<PageBar onBack={leave} title="Messages" collapsed />
-			{known ? (
-				<State
-					line="Sign in to read your messages."
-					button="Sign in"
-					onPress={() => router.push("/auth")}
-				/>
-			) : null}
-		</View>
-	);
+	return <SignedOutThread known={known} onBack={leave} />;
 }
 
 function Thread({ id }: { id: string }) {
-	const insets = useSafeAreaInsets();
 	const say = useTx();
 	const kept = useMessagesStore((s) => s.threads.find((t) => t.id === id));
 	const markRead = useMessagesStore((s) => s.read);
@@ -97,138 +78,41 @@ function Thread({ id }: { id: string }) {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior="padding"
-			keyboardVerticalOffset={Math.min(0, 8 - insets.bottom)}
+		<ThreadPage
+			bar={
+				agent ? (
+					<ThreadBar
+						name={agent.name}
+						sub={agent.brokerage}
+						photoUrl={agent.photoUrl}
+						phone={agent.phone}
+						onBack={leave}
+						{...(page ? { onMore: more } : {})}
+					/>
+				) : (
+					<PageBar onBack={leave} title="Messages" collapsed />
+				)
+			}
+			items={page?.items ?? null}
+			conversation={c}
+			side="buyer"
+			onPicks={(list) =>
+				router.push({
+					pathname: "/picks/[code]",
+					params: { code: list.code },
+				})
+			}
 		>
-			{agent ? (
-				<ThreadBar
-					name={agent.name}
-					sub={agent.brokerage}
-					photoUrl={agent.photoUrl}
-					phone={agent.phone}
-					onBack={leave}
-					{...(page ? { onMore: more } : {})}
-				/>
-			) : (
-				<PageBar onBack={leave} title="Messages" collapsed />
-			)}
-			{page ? (
-				<Conversation
-					items={page.items}
-					pending={c.pending}
-					side="buyer"
-					onPicks={(list) =>
-						router.push({
-							pathname: "/picks/[code]",
-							params: { code: list.code },
-						})
-					}
-				/>
-			) : c.failed ? (
-				<State
-					line={
-						c.failed.gone ? "This conversation is not here." : c.failed.line
-					}
-					{...(c.failed.gone ? {} : { button: "Try again", onPress: c.reload })}
-				/>
-			) : (
-				<View style={styles.fill}>
-					<ActivityIndicator color={colors.ink3} />
-				</View>
-			)}
 			{page && agent ? (
-				<View style={[styles.foot, { paddingBottom: insets.bottom + 8 }]}>
-					{page.blocked === "me" ? (
-						<View style={styles.off}>
-							<Text style={styles.offTxt}>
-								{`You blocked ${firstName(agent.name)}.`}
-							</Text>
-							<Pressable
-								onPress={() =>
-									void actOnThread(id, "unblock").then(() => c.reload())
-								}
-								hitSlop={12}
-								accessibilityRole="button"
-							>
-								<Text style={styles.offBtn}>Unblock</Text>
-							</Pressable>
-						</View>
-					) : page.blocked === "them" ? (
-						<Text style={styles.offTxt}>
-							Messages are off in this conversation.
-						</Text>
-					) : (
-						<Composer
-							value={c.draft}
-							onChange={c.setDraft}
-							onSend={() => void c.send()}
-							sending={c.pending !== null}
-							placeholder={`Message ${firstName(agent.name)}`}
-						/>
-					)}
-				</View>
+				<MessageFoot
+					name={firstName(agent.name)}
+					blocked={page.blocked}
+					onUnblock={() =>
+						void actOnThread(id, "unblock").then(() => c.reload())
+					}
+					conversation={c}
+				/>
 			) : null}
-		</KeyboardAvoidingView>
+		</ThreadPage>
 	);
 }
-
-function State({
-	line,
-	button,
-	onPress,
-}: {
-	line: string;
-	button?: string;
-	onPress?: () => void;
-}) {
-	return (
-		<View style={styles.fill}>
-			<Text style={styles.stateTxt}>{line}</Text>
-			{button ? (
-				<Pressable
-					style={styles.stateBtn}
-					onPress={onPress}
-					accessibilityRole="button"
-				>
-					<Text style={styles.stateBtnTxt}>{button}</Text>
-				</Pressable>
-			) : null}
-		</View>
-	);
-}
-
-const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg },
-	fill: {
-		flex: 1,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 32,
-		gap: 16,
-	},
-	foot: { paddingHorizontal: 16, paddingTop: 8 },
-	off: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 12,
-	},
-	offTxt: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		textAlign: "center",
-		paddingVertical: 12,
-	},
-	offBtn: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-	stateTxt: { ...textStyles.body, color: colors.ink2, textAlign: "center" },
-	stateBtn: {
-		minHeight: 48,
-		borderRadius: radii.btn,
-		backgroundColor: colors.cta,
-		paddingHorizontal: 24,
-		justifyContent: "center",
-	},
-	stateBtnTxt: { ...textStyles.headline, color: colors.onCard },
-});

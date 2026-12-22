@@ -2,8 +2,9 @@
  * New homes in a Community Picks list, before they go to the client
  * (phase888). Owner: 「agent subscribe 有更新再给clients发」 — the agent is told
  * first and chooses: every new home ticked, untick what does not fit, write a
- * line, send. It goes by the share sheet with the list's link; on the
- * client's page the sent homes are marked NEW. Unticked homes are passed over
+ * line, send. It goes by the share sheet with the list's link — or, to a
+ * client with a conversation, into it (phase1137); on the client's page the
+ * sent homes are marked NEW. Unticked homes are passed over
  * and not offered again. Backing out changes nothing.
  *
  * The homes stand under their community (phase947; owner: 「和community要关联
@@ -44,7 +45,9 @@ import {
 import {
 	type PickDetail,
 	getPick,
+	problem,
 	sendPickHomes,
+	sendToClient,
 } from "../../../lib/agent/api";
 import {
 	ago,
@@ -55,6 +58,7 @@ import {
 	newHomesSummary,
 	sendText,
 } from "../../../lib/agent/picks";
+import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
 import { colors, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -132,7 +136,31 @@ export default function SendHomesScreen() {
 			return next;
 		});
 
+	/** Into their conversation: the line, then the homes (phase1137). */
+	const sendInApp = async (threadId: string) => {
+		setBusy(true);
+		const r = await sendPickHomes(pick.id, sent, skipped, true);
+		// The homes are sent and marked; a line that did not go is written again
+		// in the conversation.
+		const line = said.trim();
+		const wrote =
+			r.ok && line
+				? await sendToClient(threadId, { id: makeUuid(), body: line })
+				: r;
+		setBusy(false);
+		if (!r.ok) {
+			Alert.alert("Couldn’t send the homes", problem(r));
+			return;
+		}
+		if (!wrote.ok) {
+			Alert.alert("The homes are sent, your message is not", problem(wrote));
+		}
+		void loadPicks();
+		router.back();
+	};
+
 	const send = async () => {
+		if (pick.threadId) return sendInApp(pick.threadId);
 		const shared = await Share.share({
 			message: sendText(said, url),
 		}).catch(() => null);
@@ -264,9 +292,11 @@ export default function SendHomesScreen() {
 						maxLength={1000}
 					/>
 					{/* What goes under it, as the client will see it. */}
-					<Text style={styles.link} numberOfLines={1}>
-						{url.replace(/^https?:\/\/(www\.)?/, "")}
-					</Text>
+					{pick.threadId ? null : (
+						<Text style={styles.link} numberOfLines={1}>
+							{url.replace(/^https?:\/\/(www\.)?/, "")}
+						</Text>
+					)}
 				</View>
 			</ScrollView>
 			<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
