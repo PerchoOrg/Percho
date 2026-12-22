@@ -728,6 +728,17 @@ export function showsAnotherBusiness(
   return !own.some((o) => lower.includes(o)) && !(first.length > 2 && lower.includes(first));
 }
 
+/** A café's inside filed under the park across from it (Harmony Park, phase1138). PURE. */
+function roomInAPark(description: string, placeName: string): boolean {
+  return (
+    /\bpark$/i.test(placeName.trim()) &&
+    /^(an? |the )?(\w+,? ){0,3}(interior|inside)\b.{0,60}\b(coffee|caf[eé]|restaurant|shop|store|bar)\b/i.test(
+      description,
+    )
+  );
+}
+export const ROOM_IN_A_PARK_DROP_REASON = "a shop's inside under a park's name";
+
 export function aroundNotThePlace(description: string | undefined, placeName = ''): string | null {
   const d = (description ?? '').trim();
   if (isSignOfPlace(d)) return SIGN_DROP_REASON;
@@ -735,6 +746,7 @@ export function aroundNotThePlace(description: string | undefined, placeName = '
   if (THROUGH_A_NET.test(d)) return THROUGH_A_NET_DROP_REASON;
   if (namesAnotherSchool(d, placeName)) return OTHER_SCHOOL_DROP_REASON;
   if (playgroundAsDogPark(d, placeName)) return NOT_THE_DOG_PARK_DROP_REASON;
+  if (roomInAPark(d, placeName)) return ROOM_IN_A_PARK_DROP_REASON;
   return null;
 }
 

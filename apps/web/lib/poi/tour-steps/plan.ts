@@ -23,7 +23,10 @@ import {
   TELLING_PLACES,
   TELLING_REACH_M,
   type Telling,
+  type TellingShot,
   arrangeTelling,
+  isComplex,
+  isPrivateAmenity,
   namedTelling,
   tellingBrief,
 } from '../tour-orchestrator/telling';
@@ -311,6 +314,8 @@ export async function runPlan(
   // An in-town neighborhood told by a day, a month or a walk (`telling.ts`): its
   // film is what can be reached on foot, the neighborhood being the act.
   const telling = run.scope.kind === 'community' ? namedTelling(run.step_results) : null;
+  const notOurs = telling ? await notTheNeighborhood(sb, amenityIds) : null;
+  if (notOurs) amenityIds = amenityIds.filter((id) => !notOurs.places.has(id));
   const surrounding = preferNearPois({
     surrounding: withoutChains({
       surrounding: telling
@@ -348,6 +353,7 @@ export async function runPlan(
   // cut has shown it is needed. (Until phase1063.19 also every photo with
   // people up close — `showsPeople`; the owner wants those in.)
   const crowded = new Set<string>(keep?.rejected ?? []);
+  for (const id of notOurs?.photos ?? []) crowded.add(id);
   // Supplementing, the pool offers a place's OTHER photos: the film's own are
   // already in it.
   if (supplement && growing) for (const id of keep?.shown ?? []) crowded.add(id);
@@ -551,8 +557,17 @@ export async function runPlan(
       };
     }
   }
+  // A walk is told in minutes by the streets, so it is ordered by them too.
+  const walk =
+    telling === 'on-foot'
+      ? await walkFromCentre(
+          sb,
+          run,
+          (computed.shots as Array<{ poi_id?: string | null }>).map((sh) => sh.poi_id ?? ''),
+        )
+      : null;
   if (telling && !keep) {
-    const shots = computed.shots as Array<{ photo_id: string; poi_id?: string | null }>;
+    const shots = computed.shots as unknown as TellingShot[];
     const { data: tagged } = await sb
       .from('poi_photos')
       .select('id, curator_tags')
@@ -569,9 +584,12 @@ export async function runPlan(
     computed = {
       ...computed,
       shots: arrangeTelling(shots, telling, {
-        metres: (id) => distanceByPoiId.get(id) ?? null,
+        out: (id) => {
+          const metres = distanceByPoiId.get(id) ?? null;
+          return walk && metres !== 0 ? (walk.get(id) ?? null) : metres;
+        },
         time: (id) => time.get(id) ?? null,
-      }) as typeof computed.shots,
+      }) as unknown as typeof computed.shots,
     };
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
@@ -697,7 +715,7 @@ export async function runPlan(
     sb,
     run,
     plannedCut,
-    telling ? { telling } : (story?.brief ?? null),
+    telling ? { telling, walk } : (story?.brief ?? null),
     keep || opts.keepLines
       ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
       : undefined,
@@ -1018,7 +1036,7 @@ async function writeNarration(
   run: RunRow,
   shots: unknown[],
   /** The story's brief — or an in-town film's telling, briefed here once its places are known. */
-  told: string | null | { telling: Telling } = null,
+  told: string | null | { telling: Telling; walk: Map<string, number> | null } = null,
   standing?: StandingScript,
 ) {
   const telling = told && typeof told === 'object' ? told.telling : null;
@@ -1102,12 +1120,21 @@ async function writeNarration(
   let story = typeof told === 'string' ? told : null;
   if (telling) {
     const known = researchedWhy(agents);
-    for (const f of Object.values(facts)) f.knownFor = known.get(placeKey(f.name)) ?? null;
+    const walk = typeof told === 'object' ? told?.walk : null;
     story = tellingBrief(
       telling,
       community?.name ?? '',
-      telling === 'on-foot' ? await walkFromCentre(sb, run, poiIds, facts) : [],
+      poiIds.flatMap((id) => {
+        const minutes = walk?.get(id);
+        const name = facts[id]?.name;
+        return minutes && name ? [{ name, minutes }] : [];
+      }),
     );
+    // The line is about being there: no miles to recite (`telling.ts`).
+    for (const f of Object.values(facts)) {
+      f.knownFor = known.get(placeKey(f.name)) ?? null;
+      f.miles = null;
+    }
   }
 
   // Schools the film has no picture of are said instead (phase837).
@@ -1135,8 +1162,9 @@ async function writeNarration(
 
   // The chains nearby are said in a clause, never shown (phase1065,
   // `withoutChains`).
+  // Not in a telling: "tacos, with errands close at Publix and Ross" is not a day.
   let unseenChains: Array<{ name: string; miles: number }> = [];
-  if (run.scope.kind !== 'city') {
+  if (run.scope.kind !== 'city' && !telling) {
     const { data: near } = (await sb
       .from('community_pois')
       .select('distance_m, poi:pois(display_name)')
@@ -1228,24 +1256,20 @@ async function walkFromCentre(
   sb: TourDb,
   run: RunRow,
   poiIds: readonly string[],
-  facts: Record<string, PlaceFact>,
-): Promise<Array<{ name: string; minutes: number }>> {
+): Promise<Map<string, number>> {
+  const ids = [...new Set(poiIds)].filter(Boolean);
   const [{ data: centre }, { data: pois }] = await Promise.all([
     sb.from('communities').select('lat, lng').eq('id', run.entity_id).maybeSingle(),
-    sb
-      .from('pois')
-      .select('id, raw_place')
-      .in('id', [...poiIds]),
+    sb.from('pois').select('id, raw_place').in('id', ids),
   ]);
   const stops = (pois ?? []).flatMap((p) => {
     const at = (p.raw_place as { location?: { latitude?: number; longitude?: number } } | null)
       ?.location;
-    const name = facts[p.id]?.name;
-    return name && at?.latitude && at.longitude
-      ? [{ name, lat: at.latitude, lng: at.longitude }]
+    return at?.latitude && at.longitude
+      ? [{ id: p.id as string, lat: at.latitude, lng: at.longitude }]
       : [];
   });
-  if (!centre?.lat || !centre.lng || stops.length === 0) return [];
+  if (!centre?.lat || !centre.lng || stops.length === 0) return new Map();
   const points = [{ lat: centre.lat, lng: centre.lng }, ...stops]
     .map((p) => `${p.lng},${p.lat}`)
     .join(';');
@@ -1255,14 +1279,39 @@ async function walkFromCentre(
   );
   if (!res.ok) throw new Error(`walking minutes: the router answered ${res.status}`);
   const table = (await res.json()) as { durations?: Array<Array<number | null>> };
-  return stops
-    .flatMap((s, i) => {
+  return new Map(
+    stops.flatMap((s, i) => {
       const seconds = table.durations?.[0]?.[i + 1];
       return typeof seconds === 'number'
-        ? [{ name: s.name, minutes: Math.max(1, Math.round(seconds / 60)) }]
+        ? [[s.id, Math.max(1, Math.round(seconds / 60))] as const]
         : [];
-    })
-    .sort((a, b) => a.minutes - b.minutes);
+    }),
+  );
+}
+
+/**
+ * What came in as an in-town neighborhood's own and is not: the apartment
+ * complexes that carry its name, and the listing galleries' private pools and
+ * lounges.
+ */
+async function notTheNeighborhood(sb: TourDb, amenityIds: readonly string[]) {
+  const places = new Set<string>();
+  const photos: string[] = [];
+  for (let i = 0; i < amenityIds.length; i += 100) {
+    const ids = amenityIds.slice(i, i + 100);
+    const [{ data: pois }, { data: own }] = await Promise.all([
+      sb.from('pois').select('id, primary_type, types').in('id', ids),
+      sb.from('poi_photos').select('id, attribution, ai_tags').in('poi_id', ids),
+    ]);
+    for (const p of pois ?? [])
+      if (isComplex([p.primary_type, ...(p.types ?? [])])) places.add(p.id);
+    for (const p of own ?? []) {
+      const listing = Boolean((p.attribution as { fmls?: unknown } | null)?.fmls);
+      const seen = (p.ai_tags as { description?: string } | null)?.description;
+      if (listing && isPrivateAmenity(seen)) photos.push(p.id);
+    }
+  }
+  return { places, photos };
 }
 
 /** A photo's file read once a process: a batch plans dozens of films over shared schools. */

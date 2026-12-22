@@ -34,74 +34,136 @@ export const TELLING_PLACES = 11;
 export const TELLING_NEAR_M = 805;
 export const TELLING_MIN_NEAR = 3;
 
-interface Shot {
+/**
+ * Words of a listing's own amenity: a back yard's pool, a condo's lounge. In an
+ * in-town neighborhood no gallery's pool is the neighborhood's — Virginia-
+ * Highland's first plan said it had one, and a clubhouse (phase1138).
+ */
+const PRIVATE_AMENITY =
+  /\b(pools?|hot tub|spa|club ?house|clubroom|lounge|gym|fitness|sauna|backyards?|patio|rooftop|courtyard|lobby)\b/i;
+export const isPrivateAmenity = (description: string | undefined): boolean =>
+  PRIVATE_AMENITY.test(description ?? '');
+
+/** An apartment or condo complex that carries the neighborhood's name is not the neighborhood. */
+export const isComplex = (types: readonly (string | null | undefined)[]): boolean =>
+  types.some((t) => /^(apartment|condominium|housing)_(building|complex)$/.test(t ?? ''));
+
+/** The hour a kind of place belongs to, when its picture is plain daylight. */
+const HOUR: Record<string, number> = {
+  fitness: 26,
+  daily_errands: 34,
+  schools: 38,
+  outdoor: 42,
+  kids: 46,
+  civic: 52,
+  shopping: 56,
+  pets: 60,
+  dining: 68,
+  nightlife: 95,
+};
+const MORNING = /\b(coffee|caf[eé]|bakery|farmers market|bread|doughnuts?|bagels?)\b/i;
+/** The Curator's reading of a picture that shows no particular hour. */
+const PLAIN_DAY = 50;
+const DUSK = 75;
+
+const NO_ENDING = new Set(['fitness', 'daily_errands', 'schools', 'healthcare', 'transit']);
+
+/** Shots the neighborhood's own streets open on; one more may close the film. */
+const HOME_SHOTS = 3;
+const SCHOOL_SHOTS = 1;
+const PLACE_SHOTS = 2;
+
+export interface TellingShot {
   photo_id: string;
   poi_id?: string | null;
+  poi_name?: string | null;
+  bucket?: string | null;
+  /** Set here on the neighborhood's own pictures: they share a line. */
+  home?: boolean;
 }
 
 /**
  * The cut in the telling's order, a place at a time.
  *
- * A day and a month end where they began: when the first place has a second
- * picture, its latest one (a park at night) closes the film. A walk does not —
- * it ends at its farthest place.
+ * The neighborhood's own pictures — its streets, its sign, the view over its
+ * roofs — are one place, "home", and open the film. A month ends at home
+ * again; a day does when home has a picture after dark; a walk ends at its
+ * farthest place.
  */
-export function arrangeTelling<T extends Shot>(
+export function arrangeTelling<T extends TellingShot>(
   shots: readonly T[],
   telling: Telling,
   of: {
-    metres: (poiId: string) => number | null;
+    /** How far out a place is, in any one unit: minutes on foot for a walk. 0 is home. */
+    out: (poiId: string) => number | null;
     /** 0 dawn … 100 night, the Curator's reading of the picture. */
     time: (photoId: string) => number | null;
   },
 ): T[] {
-  const time = (s: T) => of.time(s.photo_id) ?? 50;
+  const time = (s: T) => of.time(s.photo_id) ?? PLAIN_DAY;
   const blocks = new Map<string, T[]>();
   for (const s of shots) {
-    const key = s.poi_id ?? s.photo_id;
+    const id = s.poi_id ?? s.photo_id;
+    const key = of.out(id) === 0 ? 'home' : id;
     blocks.set(key, [...(blocks.get(key) ?? []), s]);
   }
+  const all = (blocks.get('home') ?? []).map((s) => ({ ...s, home: true }));
+  blocks.delete('home');
+  const hour = (s: T) => {
+    const t = time(s);
+    if (t !== PLAIN_DAY) return t;
+    return MORNING.test(s.poi_name ?? '') ? 22 : (HOUR[s.bucket ?? ''] ?? PLAIN_DAY);
+  };
   const places = [...blocks.entries()].map(([id, own], i) => ({
     i,
-    metres: of.metres(id) ?? Number.POSITIVE_INFINITY,
-    shots: [...own].sort((a, b) => time(a) - time(b)),
+    out: of.out(id) ?? Number.POSITIVE_INFINITY,
+    hour: Math.min(...own.map(hour)),
+    shots: [...own]
+      .sort((a, b) => time(a) - time(b))
+      .slice(0, own[0]?.bucket === 'schools' ? SCHOOL_SHOTS : PLACE_SHOTS),
   }));
-  const start = (p: (typeof places)[number]) => time(p.shots[0] as T);
   places.sort((a, b) =>
     telling === 'saturday'
-      ? start(a) - start(b) || a.metres - b.metres || a.i - b.i
-      : a.metres - b.metres || a.i - b.i,
+      ? a.hour - b.hour || a.out - b.out || a.i - b.i
+      : a.out - b.out || a.i - b.i,
   );
-  if (telling !== 'on-foot' && places.length > 2) {
-    // A day opens on the nearest place seen by daylight, not on whichever
-    // picture was taken earliest.
-    if (telling === 'saturday') {
-      const near = [...places]
-        .filter((p) => start(p) <= 60)
-        .sort((a, b) => a.metres - b.metres || a.i - b.i)[0];
-      if (near) places.splice(0, places.length, near, ...places.filter((p) => p !== near));
-    }
-    const first = places[0];
-    if (first && first.shots.length > 1) {
-      const last = first.shots.pop() as T;
-      return [...places.flatMap((p) => p.shots), last];
-    }
+  // A walk that ends at a gym or a school's gate has no ending.
+  if (telling === 'on-foot') {
+    while (places.length > 3 && NO_ENDING.has(places.at(-1)?.shots[0]?.bucket ?? '')) places.pop();
   }
-  return places.flatMap((p) => p.shots);
+  const middle = places.flatMap((p) => p.shots);
+  if (all.length < 2 || telling === 'on-foot') return [...all.slice(0, HOME_SHOTS), ...middle];
+  const byTime = [...all].sort((a, b) => time(a) - time(b));
+  const close =
+    telling === 'first-month' || time(byTime.at(-1) as T) >= DUSK ? byTime.at(-1) : undefined;
+  return [
+    ...all.filter((s) => s !== close).slice(0, HOME_SHOTS),
+    ...middle,
+    ...(close ? [close] : []),
+  ];
 }
 
 const SHARED = `A LINE A PLACE. Each section is one place, and its line is about being there —
 what you do, what you hear, what is on the table — not about what the place
 offers. Short, plain sentences; present tense; "you".
 "known for" under a place is what the research found there: use it where it
-makes the line particular, and never add to it.
+makes the line particular, and never add to it. Do not describe the picture —
+the viewer sees it. No distances, no counts of places, no list of names.
+THE VOICE, from another neighborhood's film (never reuse a line):
+  "The boxes can wait. Walk down to the park and sit for a minute."
+  "You learn the parks. McKoy has the ramp."
+  "Somebody says Eddie's Attic. You stay for the second set."
+  "Then a neon sign, and a flight of stairs."
 Never say who lives here, and never speak as if someone already does: "you" is
-the person watching. A school is named and seen, nothing more.`;
+the person watching. A school is named and passed, nothing more, and always in
+a full sentence, never a bare list: "You pass the high school; the elementary
+and the middle are close too."`;
 
 /** What the narrator is told: `ctx.story` of the prompt. */
 export function tellingBrief(
   telling: Telling,
   name: string,
+  /** For a walk, in the order the film passes them. */
   walk: ReadonlyArray<{ name: string; minutes: number }> = [],
 ): string {
   if (telling === 'saturday') {
@@ -125,9 +187,11 @@ ${SHARED}`;
 outward and the minutes climb. The first line says to leave the car. Give each
 place its walking minutes, in words, in as many ways as there are places ("One
 minute:", "Seven:", "The next one takes twenty-two"). In this film the
-minutes ARE the story: the rules below that ration distance do not apply. Say
-minutes only, never miles, and only these:
+minutes ARE the story: the rules that ration distance do not apply, nor does
+"no distances" below. Say minutes only, never miles, and only these:
 ${walk.map((w) => `  · ${w.name}: ${w.minutes} min`).join('\n')}
-The last line is the farthest place, and what opens up from there.
+Each figure is counted from the start, not from the place before: never
+"another twenty-one minutes". Two places with one figure: "Twenty-one again".
+The last line is the farthest place. End on being there, not on a summary.
 ${SHARED}`;
 }
