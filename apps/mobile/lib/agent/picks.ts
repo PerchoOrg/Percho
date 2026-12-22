@@ -2,7 +2,7 @@
  * What a Community Picks list says about itself on the agent's screens
  * (phase888) — the lines under a client's name. Pure.
  */
-import type { PlaceGlance } from "@percho/shared/glance";
+import { type PlaceGlance, isPriceCell } from "@percho/shared/glance";
 import { usdShort } from "@percho/shared/money";
 import { greetingName, placesWords } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
@@ -187,14 +187,29 @@ export function initials(name: string): string {
 		.join("");
 }
 
-/** New homes waiting first, then the latest; drafts after them, closed lists last. */
+/**
+ * New homes waiting first, then the latest; drafts after them, closed lists
+ * last. One client's open lists stay together, where the first of them stands
+ * (phase1124; owner 「列表也做」 off `/demos/picks-preview-v1`: Vivian saw a
+ * buyer's first list and took it for the only one; the second was three rows
+ * further down, folded).
+ */
 export function picksInOrder(picks: readonly PickListItem[]): PickListItem[] {
 	const rank = (p: PickListItem) =>
 		p.closed ? 3 : p.draft ? 2 : p.newHomes > 0 ? 0 : 1;
-	return [...picks].sort(
+	const sorted = [...picks].sort(
 		(a, b) =>
 			rank(a) - rank(b) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
 	);
+	const client = (p: PickListItem) =>
+		`${p.closed} ${p.clientName.trim().toLowerCase()}`;
+	const byClient = new Map<string, PickListItem[]>();
+	for (const p of sorted) {
+		const own = byClient.get(client(p));
+		if (own) own.push(p);
+		else byClient.set(client(p), [p]);
+	}
+	return [...byClient.values()].flat();
 }
 
 export type PickStatusTone = "active" | "draft" | "closed";
@@ -257,22 +272,53 @@ function clientLine(p: PickListItem, now: number): string {
 		: `Opened ${ago(p.openedAt, now)} · ${watched}`;
 }
 
-/** The first line under a client's name: the picks' name, else the list's title. */
-export const pickName = (p: PickListItem) => p.savedName || p.title;
+/** The one place a list holds, by name; null for a list of several. */
+export const onlyPlace = (p: PickListItem) =>
+	p.marks?.length === 1 ? (p.marks[0]?.name ?? null) : null;
+
+/**
+ * The first line under a client's name: a list of one place by that place
+ * (phase1124), else the picks' name, else the list's title.
+ */
+export const pickName = (p: PickListItem) =>
+	onlyPlace(p) || p.savedName || p.title;
 
 /**
  * A place's three figures on one line (phase902; owner: 「三个数字放一行 不然太乱」):
  * "$523K–$810K · A+ schools · 6 min to I-85".
  */
 export const figuresLine = (price: string | null, facts: readonly string[]) =>
-	[price, ...facts].filter(Boolean).join(" · ");
+	[price, ...facts.map(factWords)].filter(Boolean).join(" · ");
+
+/** A card's figure as a phrase: "1996 year built" → "Built 1996", "$40/mo HOA fee" → "$40/mo HOA". */
+const factWords = (fact: string) =>
+	fact.replace(/^(\d{4}) year built$/, "Built $1").replace(/ HOA fee$/, " HOA");
+
+/**
+ * A community's tags on step 3, a tap from the agent's note: the price first,
+ * then the schools, then the rest (phase1121; owner: 「name 页面 每个community
+ * 显示价格tag」). Every one of them: they were cut to three with the price
+ * last, and the HOA fee pushed it off.
+ */
+export function pickTags(p: {
+	price: string | null;
+	facts: readonly string[];
+}): string[] {
+	const facts = p.facts.map(factWords);
+	const schools = facts.filter((f) => /school/.test(f));
+	return [
+		...(p.price ? [`${p.price} median price`] : []),
+		...schools,
+		...facts.filter((f) => !schools.includes(f)),
+	];
+}
 
 /** The same from a place's glance, as a card prints it (a city's, in the City picker). */
 export function glanceLine(glance: PlaceGlance | undefined): string {
 	let price: string | null = null;
 	const facts: string[] = [];
 	for (const cell of glance?.named ?? glance?.cells ?? []) {
-		if (cell.topic === "potential" && price === null) price = cell.value;
+		if (price === null && isPriceCell(cell)) price = cell.value;
 		else facts.push(`${cell.value} ${cell.label}`);
 	}
 	return figuresLine(price, facts);

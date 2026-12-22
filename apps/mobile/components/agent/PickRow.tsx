@@ -19,6 +19,7 @@ import type { PickListItem } from "../../lib/agent/api";
 import {
 	type PickStatusTone,
 	initials,
+	onlyPlace,
 	pickName,
 	pickStatus,
 	pickSummary,
@@ -58,7 +59,10 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 				</Text>
 				<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
 			</View>
-			<Text style={styles.picks} numberOfLines={1}>
+			<Text
+				style={[styles.picks, onlyPlace(pick) !== null && styles.place]}
+				numberOfLines={1}
+			>
 				{pickName(pick)}
 			</Text>
 			{marks.length > 0 ? (
@@ -165,6 +169,8 @@ const styles = StyleSheet.create({
 		marginLeft: INSET,
 		marginTop: 2,
 	},
+	/** A list of one place: its name, told from a list's title. */
+	place: { color: colors.ink, fontWeight: "600" },
 	strip: {
 		flexDirection: "row",
 		alignItems: "center",

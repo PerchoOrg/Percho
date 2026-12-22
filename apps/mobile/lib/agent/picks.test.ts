@@ -6,6 +6,7 @@ import {
 	emailUrl,
 	figureParts,
 	figuresLine,
+	glanceLine,
 	homeSpecs,
 	homesButtonLabel,
 	initials,
@@ -15,6 +16,7 @@ import {
 	pickName,
 	pickStatus,
 	pickSummary,
+	pickTags,
 	pickWhen,
 	picksIn,
 	picksInOrder,
@@ -114,6 +116,38 @@ describe("picksInOrder", () => {
 		]).map((p) => p.id);
 		expect(order).toEqual(["new", "latest", "old", "draft", "closed"]);
 	});
+	it("keeps one client's open lists together, where the first stands (phase1124)", () => {
+		const at = (
+			id: string,
+			clientName: string,
+			day: number,
+			more: Partial<PickListItem> = {},
+		) => ({
+			...item,
+			id,
+			clientName,
+			createdAt: `2026-12-0${day}T00:00:00Z`,
+			...more,
+		});
+		const order = picksInOrder([
+			at("emily-1", "Emily", 1, { newHomes: 1 }),
+			at("emily-2", "emily ", 2),
+			at("emily-closed", "Emily", 9, { closed: true }),
+			at("sarah-draft", "Sarah", 8, { draft: true }),
+			at("sarah", "Sarah", 6),
+			at("daniel", "Daniel", 5),
+			at("kim-draft", "Kim", 7, { draft: true }),
+		]).map((p) => p.id);
+		expect(order).toEqual([
+			"emily-1",
+			"emily-2",
+			"sarah",
+			"sarah-draft",
+			"daniel",
+			"kim-draft",
+			"emily-closed",
+		]);
+	});
 });
 
 describe("pickStatus / pickWhen", () => {
@@ -170,6 +204,25 @@ describe("pickSummary / pickName", () => {
 		);
 		expect(pickName(item)).toBe("Suwanee under $750K");
 	});
+	it("calls a list of one place by that place (phase1124)", () => {
+		const mark = { cover: null, verdict: null, seen: false };
+		const one = {
+			...item,
+			savedName: "Suwanee families",
+			marks: [{ id: "c", name: "Old Town Suwanee", ...mark }],
+		};
+		expect(pickName(one)).toBe("Old Town Suwanee");
+		expect(
+			pickName({
+				...one,
+				marks: [...one.marks, { id: "d", name: "Harvest Park", ...mark }],
+			}),
+		).toBe("Suwanee families");
+		// An older server sends no name.
+		expect(pickName({ ...one, marks: [{ id: "c", ...mark }] })).toBe(
+			"Suwanee families",
+		);
+	});
 });
 
 describe("figuresLine / picksIn", () => {
@@ -178,6 +231,34 @@ describe("figuresLine / picksIn", () => {
 			"$523K–$810K · A+ schools · 6 min to I-85",
 		);
 		expect(figuresLine(null, ["A+ schools"])).toBe("A+ schools");
+		expect(figuresLine("$563K", ["1996 year built", "$40/mo HOA fee"])).toBe(
+			"$563K · Built 1996 · $40/mo HOA",
+		);
+	});
+	it("takes a city's price, not its people (phase1121)", () => {
+		expect(
+			glanceLine({
+				place: { lead: "Suwanee, GA" },
+				cells: [
+					{ value: "$620K", label: "median price", topic: "cost" },
+					{ value: "86K", label: "people", topic: "potential" },
+				],
+			}),
+		).toBe("$620K · 86K people");
+	});
+	it("tags a community with every figure, the price first (phase1121)", () => {
+		expect(
+			pickTags({
+				price: "$563K",
+				facts: ["1996 year built", "$40/mo HOA fee", "Top-rated schools"],
+			}),
+		).toEqual([
+			"$563K median price",
+			"Top-rated schools",
+			"Built 1996",
+			"$40/mo HOA",
+		]);
+		expect(pickTags({ price: null, facts: [] })).toEqual([]);
 	});
 	it("keeps the lists in a state", () => {
 		const lists = [
