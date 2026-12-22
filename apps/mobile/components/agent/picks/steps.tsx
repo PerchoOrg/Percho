@@ -7,8 +7,9 @@
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
- *   1. Clients — a search box over the clients sent to before; a name not
- *      among them is added; the chosen ones ride above as green chips.
+ *   1. Clients — a search box over the clients sent to before, "＋ New client"
+ *      always under it (phase1117; it showed only once a new name was typed);
+ *      the chosen ones ride above as green chips.
  *   2. Communities — Find new (City · Price · Home · More, then a search by
  *      name over every community that passes, each ticked by a tap) or Saved
  *      picks (each card opens its page, or "Use" takes it on to the name).
@@ -26,7 +27,7 @@ import {
 	priceWords,
 } from "@percho/shared/finder";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
@@ -61,6 +62,9 @@ export function StepClients({
 	onToggle: (name: string) => void;
 }) {
 	const [query, setQuery] = useState("");
+	/** "＋ New client" was tapped: the box asks for the name. */
+	const [naming, setNaming] = useState(false);
+	const input = useRef<TextInput>(null);
 	const q = query.trim();
 	const shown = q
 		? known.filter((k) => k.name.toLowerCase().includes(q.toLowerCase()))
@@ -75,6 +79,10 @@ export function StepClients({
 		onToggle(q);
 		setQuery("");
 	};
+	const startNew = () => {
+		setNaming(true);
+		input.current?.focus();
+	};
 	return (
 		<>
 			<Question
@@ -84,10 +92,12 @@ export function StepClients({
 			<View style={s.search}>
 				<SearchIcon />
 				<TextInput
+					ref={input}
 					style={s.searchInput}
 					value={query}
 					onChangeText={setQuery}
-					placeholder="Client name(s)"
+					onBlur={() => setNaming(false)}
+					placeholder={naming ? "New client’s name" : "Search or add a client"}
 					placeholderTextColor={colors.ink3}
 					autoCorrect={false}
 					maxLength={80}
@@ -95,13 +105,15 @@ export function StepClients({
 					onSubmitEditing={add}
 				/>
 			</View>
-			{isNew ? (
+			{!q || isNew ? (
 				<Pressable
 					style={[s.addNew, ui.soft]}
-					onPress={add}
+					onPress={q ? add : startNew}
 					accessibilityRole="button"
 				>
-					<Text style={s.addNewTxt}>＋ Add “{q}” as a new client</Text>
+					<Text style={s.addNewTxt}>
+						{q ? `＋ Add “${q}” as a new client` : "＋ New client"}
+					</Text>
 				</Pressable>
 			) : null}
 			{chosen.length > 0 ? (
