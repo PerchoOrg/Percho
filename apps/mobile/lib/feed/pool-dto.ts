@@ -305,7 +305,9 @@ function spotlightBy(v: unknown): SpotlightBy | undefined {
 	const name = str(raw?.name);
 	const email = str(raw?.email);
 	if (!raw || !name || !email) return undefined;
+	const agentId = str(raw.agentId);
 	return {
+		...(agentId ? { agentId } : {}),
 		name,
 		brokerage: str(raw.brokerage) ?? null,
 		phone: str(raw.phone) ?? null,

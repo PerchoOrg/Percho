@@ -103,6 +103,17 @@ describe("appPathForSharedPath", () => {
 		expect(appPathForSharedPath("/p/58xk53s9zc/explore/x")).toBeNull();
 	});
 
+	it("opens a message's email link on the reader's side (phase1135)", () => {
+		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
+		expect(appPathForSharedPath(`https://www.percho.co/messages/${id}`)).toBe(
+			`/messages/${id}`,
+		);
+		expect(appPathForSharedPath(`/messages/client/${id}`)).toBe(
+			`/agent/clients/${id}`,
+		);
+		expect(appPathForSharedPath("/messages/x")).toBeNull();
+	});
+
 	it("takes the whole URL iOS hands over, and drops query and hash", () => {
 		expect(
 			appPathForSharedPath("https://www.percho.co/watch/c/northbrooke?x=1#t"),

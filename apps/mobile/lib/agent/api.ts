@@ -158,9 +158,16 @@ export type Result<T> =
 	| { ok: true; data: T }
 	| { ok: false; status: number; error: string };
 
-async function call<T>(
+type Init = { method?: string; body?: unknown };
+
+/** One of the agent's own routes. */
+const call = <T>(path: string, init?: Init) =>
+	apiCall<T>(`/agent${path}`, init);
+
+/** `/api/mobile{path}` as whoever is signed in. */
+export async function apiCall<T>(
 	path: string,
-	init?: { method?: string; body?: unknown },
+	init?: Init,
 ): Promise<Result<T>> {
 	const { data } = await supabase()
 		.auth.getSession()
@@ -168,7 +175,7 @@ async function call<T>(
 	const token = data.session?.access_token;
 	if (!token) return { ok: false, status: 401, error: "sign_in_required" };
 	try {
-		const res = await fetch(`${apiBase()}/api/mobile/agent${path}`, {
+		const res = await fetch(`${apiBase()}/api/mobile${path}`, {
 			method: init?.method ?? "GET",
 			headers: {
 				Authorization: `Bearer ${token}`,

@@ -41,6 +41,18 @@ describe("notificationHref", () => {
 		});
 	});
 
+	it("opens a message's conversation on either side", () => {
+		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
+		expect(notificationHref({ path: `/messages/${id}` })).toEqual({
+			pathname: "/messages/[id]",
+			params: { id },
+		});
+		expect(notificationHref({ path: `/agent/clients/${id}` })).toEqual({
+			pathname: "/agent/clients/[id]",
+			params: { id },
+		});
+	});
+
 	it("opens nothing for anything else", () => {
 		for (const data of [
 			null,
