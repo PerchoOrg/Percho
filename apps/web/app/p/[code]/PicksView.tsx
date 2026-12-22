@@ -155,22 +155,24 @@ export function PicksView({
             </p>
           ) : null}
           <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
-            <div className="mx-auto flex max-w-[560px] items-center gap-3 px-4 py-2.5">
+            {/* The buttons take a line of their own where a language's words leave the name no room. */}
+            <div className="mx-auto flex max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
               <Face agent={agent} size={40} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[96px] flex-1">
                 <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
                 {agent.brokerage ? (
                   <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
                 ) : null}
               </div>
-              {agent.phone ? (
-                <>
-                  <Pill href={`sms:${agent.phone}`}>{w.text}</Pill>
-                  <Pill href={`tel:${agent.phone}`}>{w.call}</Pill>
-                </>
-              ) : (
+              <div className="flex gap-1.5">
+                {agent.phone ? (
+                  <>
+                    <Pill href={`sms:${agent.phone}`}>{w.text}</Pill>
+                    <Pill href={`tel:${agent.phone}`}>{w.call}</Pill>
+                  </>
+                ) : null}
                 <Pill href={`mailto:${agent.email}`}>{w.email}</Pill>
-              )}
+              </div>
             </div>
           </header>
 
