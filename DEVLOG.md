@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:00 UTC — phase1123.7: production database down 03:29–04:51 UTC, brought on by my own screen checks
+
+**What people saw**: the app's feed, community and city pages did not load for 82 minutes; the site's front page did. The minute check says 03:28 fine, 03:29 no answer.
+**Cause**: mine. To check the translations I walked the app's screens in headless Chrome against the live API. A place's page asks `/api/mobile/feed` for its own place (`focus`), an address of its own, so the CDN never had it and the server read the whole pool each time. `request_timings`: 856 feeds in the hour from 02:00 and 317 in the next, against about 20 on an ordinary busy hour; at 03:21–03:23 two a second took one from 1 s to 5 s. At 03:28:55 I started a second walk, five browsers that did not wait for an answer before the next page, two minutes after a deploy had emptied the cache. The database stopped within the minute.
+**Why it did not come back by itself** (read from the code and the log, not proved): `/api/health` builds a whole feed every minute, a request that has been given up on runs on for up to 300 s, so slow ones pile up. My own probe asked for a feed every 45 s from 03:43 to 03:50 and added to it. From 03:53 the database took no connection; the server itself answered 522.
+**Resolution**: restarted at 04:51:17 UTC, not by me: I had asked him for the word. After it: feed 2.6 s, place pages under 1 s, the four languages 1.2–1.4 s, load 0.1. No data seen lost; writes in those 82 minutes failed and the Mac's jobs retried.
+**Learnings**: never walk screens against production. Take the answers once, serve them from files, the feed too, one browser at a time. When the database is slow, probe with one row, not with the feed.
+**Next steps**, his to decide: a place's own feed should read that place, not the pool; the feed and the health check should give up after about 20 s instead of 300. Until then about two uncached place pages a second is enough to stop the app.
+
 ## 2026-12-22 03:28 UTC — phase1123: the buyer's app in Chinese, Korean, Spanish and Vietnamese, the films' subtitles too
 
 **Owner**: 「做 所有语言都一起做」, off `/demos/languages-v1` (phase1118): all of them at once, Vietnamese included as I read it, not Chinese first. It reverses CLAUDE.md §1's "UI chrome: English only" for the buyer's app; §1 says so now.
