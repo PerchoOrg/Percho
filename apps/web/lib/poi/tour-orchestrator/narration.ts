@@ -38,7 +38,8 @@ import { SHOP_KINDS } from './scheduler';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
-const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-3.5-flash';
+/** Neon since phase1138 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
+const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-4-neon';
 
 /**
  * Narration covers this share of a section's runtime, not all of it.

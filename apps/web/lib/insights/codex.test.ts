@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCodexStderr } from './codex';
+import { isCodexModel, parseCodexStderr } from './codex';
 
 describe('parseCodexStderr', () => {
   it('counts web searches and reads the token total', () => {
@@ -19,5 +19,14 @@ describe('parseCodexStderr', () => {
 
   it('is honest about missing counters', () => {
     expect(parseCodexStderr('nothing here')).toEqual({ searches: 0, tokens: null });
+  });
+});
+
+describe('isCodexModel', () => {
+  it('knows a Codex model from the others a step may name', () => {
+    expect(isCodexModel('gpt-6.3-astra')).toBe(true);
+    expect(isCodexModel('gemini-4-neon')).toBe(false);
+    expect(isCodexModel('claude-opus-5-5')).toBe(false);
+    expect(isCodexModel(undefined)).toBe(false);
   });
 });

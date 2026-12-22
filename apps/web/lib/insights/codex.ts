@@ -9,13 +9,17 @@
  * a local subprocess on the Mac mini — it cannot run on Vercel, and it never
  * needs to: research is an offline job, never a request path.
  *
- * Node-only (child_process). Import from scripts, never from a route.
+ * Node-only (child_process). `tour-steps/research.ts` imports it and calls it
+ * on the Mac only; nothing on Vercel may call `runCodex`.
  */
 
 import { spawn } from 'node:child_process';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+const LEDGER_DIR = join(homedir(), '.config', 'percho');
 
 export interface CodexRunOptions {
   /** Codex model slug. */
@@ -23,6 +27,8 @@ export interface CodexRunOptions {
   /** `model_reasoning_effort` — the research quality knob. */
   reasoning?: 'low' | 'medium' | 'high';
   timeoutMs?: number;
+  /** Names the step in the ledger (`~/.config/percho/codex-ledger.jsonl`). */
+  label?: string;
   /** Path to the codex binary. Defaults to `$CODEX_BIN`, then `~/.local/bin/codex`, then `codex`. */
   bin?: string;
 }
@@ -40,6 +46,39 @@ export interface CodexRunResult {
 
 export const DEFAULT_CODEX_MODEL = 'gpt-5.6-sol';
 export const DEFAULT_CODEX_REASONING = 'medium';
+
+/**
+ * Community research (phase1138): the owner's pick of six models on
+ * `/demos/research-models-v1`, 2026-12-22.
+ */
+export const RESEARCH_CODEX_MODEL = 'gpt-6.3-astra';
+
+/** True when a step's model setting names a Codex model. PURE. */
+export function isCodexModel(model: string | undefined): model is string {
+  return Boolean(model?.startsWith('gpt-'));
+}
+
+/**
+ * What the CLI is started with: enough to find itself and its sign-in, and no
+ * key. An `OPENAI_API_KEY` in the shell would bill the API, not the plan.
+ */
+function planEnv(): NodeJS.ProcessEnv {
+  const { HOME, USER, PATH, TMPDIR, NODE_ENV } = process.env;
+  return { HOME, USER, PATH, TMPDIR, NODE_ENV };
+}
+
+/** One line a run. The plan has no price; what is kept is how much was asked of it. */
+function record(entry: Record<string, unknown>) {
+  try {
+    mkdirSync(LEDGER_DIR, { recursive: true });
+    appendFileSync(
+      join(LEDGER_DIR, 'codex-ledger.jsonl'),
+      `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`,
+    );
+  } catch (err) {
+    console.warn('[codex] ledger not written:', (err as Error).message);
+  }
+}
 
 function codexBin(explicit?: string): string {
   if (explicit) return explicit;
@@ -69,6 +108,8 @@ export async function runCodex(
   const args = [
     'exec',
     '--skip-git-repo-check',
+    // Not the owner's own config: its tools and default model are for his sessions.
+    '--ignore-user-config',
     '--ephemeral',
     '-s',
     'read-only',
@@ -87,6 +128,7 @@ export async function runCodex(
     const stderr = await new Promise<string>((resolve, reject) => {
       const child = spawn(codexBin(opts.bin), args, {
         cwd: dir,
+        env: planEnv(),
         stdio: ['pipe', 'ignore', 'pipe'],
       });
       let err = '';
@@ -111,14 +153,19 @@ export async function runCodex(
     const text = (await readFile(outFile, 'utf8')).trim();
     if (!text) throw new Error('codex exec produced no final message');
     const { searches, tokens } = parseCodexStderr(stderr);
-    return {
-      text,
+    const seconds = Math.round((Date.now() - started) / 1000);
+    record({ label: opts.label ?? 'codex', model, reasoning, ok: true, searches, tokens, seconds });
+    return { text, model, reasoning, searches, tokens, seconds };
+  } catch (err) {
+    record({
+      label: opts.label ?? 'codex',
       model,
       reasoning,
-      searches,
-      tokens,
+      ok: false,
       seconds: Math.round((Date.now() - started) / 1000),
-    };
+      error: (err as Error).message.slice(-300),
+    });
+    throw err;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

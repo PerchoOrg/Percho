@@ -3,6 +3,7 @@ import {
   type ResearchAttempt,
   type ResearchMode,
   carriedResearch,
+  researchOnPlan,
   researchWithFallback,
 } from './research';
 
@@ -67,6 +68,23 @@ describe('researchWithFallback', () => {
       error: 'Gemini HTTP 503',
       grounded_error: 'Gemini HTTP 503',
     });
+  });
+});
+
+describe('researchOnPlan', () => {
+  it('asks once, and never answers from memory when the allowance is spent', async () => {
+    const c = calls({
+      grounded: { ok: false, text: '', error: "You've hit your usage limit." },
+      from_memory: answer(['Avalon']),
+    });
+    const r = await researchOnPlan(c.call);
+    expect(c.asked).toEqual(['grounded']);
+    expect(r).toMatchObject({ ok: false, parsed: null, error: "You've hit your usage limit." });
+  });
+
+  it('is done when the search names places', async () => {
+    const c = calls({ grounded: answer(['Harmony Park']), from_memory: answer(['x']) });
+    expect(await researchOnPlan(c.call)).toMatchObject({ ok: true, mode: 'grounded' });
   });
 });
 
