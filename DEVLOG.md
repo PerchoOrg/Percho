@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 01:44 UTC — phase1120: demo — Picks' preview in the app only; everything shared is the client's own link
+
+**Owner**: 「Old Town Suwanee - vivian分享的时候没有从app里走 用的是preview link！她在app里只看9个社区的 你查查为啥她在app 里看不到」, then 「preview as client这个链接谁都可能分享出去啊 有没有办法避免」, then 「Preview能只做站内预览吗 所有分享出去的都是正式可以吗 给demo」.
+**Found** (production, read only):
+- `/p/spyfy8pkca` is on the server's answer to Vivian's app and is active; `picksInOrder` puts it 6th of her 7 lists. The Agent tab draws three and folds the rest under "4 more ›". The first card is the same client's nine-community list (it has a new home), and the row of the one-community list is its letter's title cut to one line. Her app opened See all 8 times and never this list.
+- The page was loaded 17 times since 12-19 and recorded nothing: every load carried `?preview=1`, so no answer given on it was kept. Her app never opened the list, so the link most likely came from our side: `buyer-brief.ts` prints only the preview form.
+**Actions**: `/demos/picks-preview-v1` — design only, nothing in `apps/mobile` or the API. Five phones from Preview to the client's page; two of the Agent tab, now and after. Clients, answers and homes for sale are samples; communities, films and figures are live.
+**Design**: Preview opens the buyer's own native screen (`app/picks/[code].tsx`) in a preview mode: a band says so, nothing is sent (no seen, react, event, claim, nor the app's own like), Share link at the foot shares `pick.url`. Both entries change (a list's page, Send picks' last step). `?preview=1` then means nothing on the web except to a signed-in admin, so links already out become the real page. A list opened in the app by the agent who made it is a preview too, whichever link it came by.
+**Reverses** (said on the page): phase911 「最后一页 不要in app preview」 and phase1083's cut of the page drawn in the app. This one is the buyer's screen, not a second drawing of it.
+**What the build will meet**: a buyer page's `blocks` (B3's tables) are drawn on the web only; order: OTA to every runtime, 39's after 1.2.1 is released, then the server stops honouring `?preview=1`, or an older app's Preview counts as the client's open; the script and the shortlist mail give the plain link; phase1119's build changes the same Send picks screen.
+**Second, separate**: one client's lists side by side, and a one-community list named by its community. Offered twice, not answered yet.
+**Checks**: headless Chrome at 500 wide. Not on a device.
+**Next steps**: 「做」 for the preview; 「列表也做」 for the Agent tab.
+
 ## 2026-12-22 01:28 UTC — phase1119: demo — Send picks' "Choose communities" on Search's filters, and the price back among step 3's tags
 
 **Owner**: 「choose communities 和其他页面保持一致加一个使用说明 需要再更新下filtering 和最新的search保持一致 （先出设计）（refactor if needed） / name 页面 每个community 显示价格tag」.

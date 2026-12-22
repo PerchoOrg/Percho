@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Preview 只在 app 里看</title>
+<style>
+:root{
+  --green:#0E4534; --pale:#E2EDE7; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --s2:#F2F2F2; --red:#FF3B4E; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1360px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:36px 0 12px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 6px}
+.row{display:flex;gap:24px;overflow-x:auto;padding:4px 2px 22px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible;gap:34px}.col{width:auto}}
+.lbl{font-size:17px;font-weight:700;margin:0 2px 10px}
+.cap{font-size:14.5px;color:#444;margin:12px 2px 0;line-height:1.7;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:22px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 8px}
+.ask p,.ask li{font-size:15px;line-height:1.75;color:#333;margin:6px 0}
+.ask ol{margin:4px 0 10px;padding-left:22px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:60}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:59;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px}
+.status .bat{display:block;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:61}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+
+/* ── the page bar (`PageBar`) ── */
+.bar{position:absolute;left:0;right:0;top:0;height:95px;background:#fff;z-index:20}
+.bar.line{border-bottom:.5px solid var(--border)}
+.bar .disc{position:absolute;left:16px;top:57px;width:32px;height:32px;border-radius:16px;background:#EDF1EF;display:flex;align-items:center;justify-content:center}
+.bar .ttl{position:absolute;left:76px;right:76px;top:51px;height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.bar .dots{position:absolute;right:16px;top:51px;height:44px;display:flex;align-items:center;font-size:18px;letter-spacing:1px;font-weight:700;color:var(--green)}
+.band{position:absolute;left:0;right:0;top:95px;height:34px;background:var(--pale);color:var(--green);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;z-index:20}
+.main{position:absolute;left:0;right:0;padding:0 20px;overflow:hidden}
+.foot{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:.5px solid var(--border);padding:10px 20px 46px;display:flex;gap:10px;z-index:22}
+.cta{flex:1;height:50px;border-radius:14px;background:var(--green);color:#fff;border:1.5px solid var(--green);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cta.ghost{background:#fff;color:var(--green)}
+.ini{background:var(--s2);color:var(--green);font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.st{font-size:12px;font-weight:700;color:var(--green);background:var(--pale);border-radius:20px;padding:3px 9px}
+
+/* ── one client's list, the agent's page ── */
+.hd{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.hd .ini{width:56px;height:56px;border-radius:28px;font-family:var(--serif);font-size:20px;background:var(--pale)}
+.hd .st{font-size:15px;padding:4px 11px}
+.cl{font-family:var(--serif);font-size:32px;line-height:38px;font-weight:700;margin-top:12px}
+.pn{font-size:17px;font-weight:500;color:var(--ink2);margin-top:4px;line-height:21px}
+.sub{font-size:15px;line-height:19px;color:var(--ink2)}
+.stats{display:flex;gap:8px;margin-top:18px}
+.stats div{flex:1;background:var(--s2);border-radius:14px;padding:12px 8px;text-align:center}
+.stats b{display:block;font-family:var(--serif);font-size:20px;line-height:24px}
+.stats em{display:block;font-style:normal;font-size:12px;color:var(--ink2);margin-top:2px}
+.pv{height:48px;border:1.5px solid var(--green);border-radius:14px;color:var(--green);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:14px}
+.hit{outline:3px solid #F0A94B;outline-offset:3px}
+.sech{font-size:19px;font-weight:700;letter-spacing:-.2px;margin:26px 0 10px}
+.cr{display:flex;align-items:center;gap:12px;border:.5px solid #CFCFCF;border-radius:16px;padding:10px;margin-bottom:10px}
+.cr img{width:72px;height:72px;border-radius:11px;object-fit:cover}
+.cr b{display:block;font-size:17px;font-weight:600}
+.cr em{display:block;font-style:normal;font-size:12.5px;white-space:nowrap;color:var(--ink2);margin:3px 0}
+.cr i{font-style:normal;font-size:15px;font-weight:500;color:var(--ink3)}
+
+/* ── the client's page, as the app draws it ── */
+.ag{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+.ag img{width:44px;height:44px;border-radius:22px;object-fit:cover}
+.ag div{flex:1}
+.ag b{display:block;font-size:17px;font-weight:600}
+.pill{border:1.5px solid var(--green);border-radius:20px;height:32px;padding:0 12px;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--green)}
+.big{font-family:var(--serif);font-size:32px;line-height:38px;font-weight:700;margin-top:4px}
+.note{font-size:17px;line-height:25px;margin-top:10px}
+.note p{margin:0 0 12px}
+.crit{font-size:15px;color:var(--ink2)}
+.pc{border:.5px solid #CFCFCF;border-radius:18px;overflow:hidden;margin-top:20px;background:#fff}
+.pc .f{height:511px;background:#ddd center/cover no-repeat}
+.pc .in{padding:14px}
+.pc .n{font-family:var(--serif);font-size:22px;line-height:27px;font-weight:700}
+.figs{display:flex;gap:8px;margin-top:10px}
+.figs div{flex:1;background:var(--s2);border-radius:8px;padding:6px 10px}
+.figs b{display:block;font-size:15px;font-weight:700}
+.figs em{display:block;font-style:normal;font-size:12px;line-height:16px;color:var(--ink2)}
+.homes{height:48px;border:1.5px solid var(--green);border-radius:14px;color:var(--green);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:12px}
+.ch{display:flex;gap:8px;margin-top:14px}
+.ch button{flex:1;height:56px;border-radius:14px;border:1.5px solid var(--border);background:#fff;font:600 15px var(--ui);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
+.ch button span{font-size:19px;line-height:21px}
+.ch .lk span{color:var(--red)}
+.ch .lk.on{border-color:var(--red);background:#FDECEE;color:var(--red)}
+.ch .ps.on{border-color:var(--ink);background:var(--s2)}
+.ex{height:46px;border-radius:14px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:14px}
+
+/* ── iOS's own share sheet ── */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:40}
+.share{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#F2F2F7;border-radius:24px 24px 0 0;padding:16px 16px 40px}
+.share .top{display:flex;gap:12px;align-items:center}
+.share .top img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.share .top div{flex:1;min-width:0}
+.share .top b{display:block;font-size:16px;line-height:20px;font-weight:600}
+.share .top em{display:block;font-style:normal;font-size:14.5px;color:var(--green);font-weight:600;margin-top:4px}
+.share .x{width:30px;height:30px;border-radius:15px;background:#E1E1E6;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.apps{display:flex;gap:18px;margin:18px 0 16px;padding-top:16px;border-top:.5px solid #D5D5DA}
+.apps div{width:62px;text-align:center;font-size:12px}
+.apps i{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:15px;margin-bottom:6px}
+.copy{background:#fff;border-radius:12px;height:50px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:17px}
+
+/* ── the client's page on the web, in Safari ── */
+.wh{position:absolute;left:0;right:0;top:0;height:108px;padding:56px 16px 0;background:#fff;border-bottom:.5px solid var(--border);display:flex;align-items:flex-start;gap:12px;z-index:20}
+.wh img{width:40px;height:40px;border-radius:20px;object-fit:cover}
+.wh div{flex:1}
+.wh b{display:block;font-size:15px;font-weight:600;line-height:20px}
+.wh em{display:block;font-style:normal;font-size:12px;color:var(--ink2)}
+.wh .pill{font-size:13px;height:28px;margin-top:6px;flex:0 0 auto}
+.web .pc .f{height:268px;position:relative}
+.web .pc .f span{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;border-radius:22px;padding:9px 16px 9px 13px;font-size:15px;font-weight:600}
+.web .pc .n{font-family:var(--ui);font-size:19px;line-height:24px}
+.web .homes{font-size:15px}
+.trio{display:flex;gap:8px;margin-top:14px}
+.trio div{flex:1;height:44px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.saf{position:absolute;left:0;right:0;bottom:0;height:92px;background:#F7F7F7;border-top:.5px solid #D5D5D5;padding:10px 16px;z-index:22}
+.saf div{height:44px;border-radius:12px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* ── the Agent tab ── */
+.pg{position:absolute;left:0;right:0;top:59px;height:689px;padding:0 20px;overflow:hidden}
+.top0{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top0 h3{font-family:var(--serif);font-size:32px;line-height:40px;font-weight:700;margin:0}
+.top0 img{width:38px;height:38px;border-radius:19px;object-fit:cover}
+.pair{display:flex;gap:10px}
+.pair div{flex:1;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;background:var(--green);color:#fff;border:1.5px solid var(--green)}
+.pair div+div{background:#fff;color:var(--green)}
+.hr{display:flex;align-items:baseline;justify-content:space-between;font-size:19px;font-weight:700;margin:26px 0 10px}
+.hr span{font-size:15px;font-weight:600;color:var(--green)}
+.pick{border:.5px solid #CFCFCF;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.pick .h{display:flex;align-items:center;gap:10px}
+.pick .ini{width:32px;height:32px;border-radius:16px;font-size:15px}
+.pick .h b{flex:1;font-size:17px;font-weight:600}
+.pick p{margin:2px 0 0 42px;font-size:15px;line-height:19px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .sp{display:flex;align-items:center;gap:6px;margin:9px 0 0 42px;font-size:15px;color:var(--ink3)}
+.pick .sp img{width:36px;height:36px;border-radius:8px;object-fit:cover}
+.pick p.s{margin-top:8px}
+.pick p.nm{color:var(--ink);font-weight:600}
+.more{height:44px;border-radius:14px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Preview 只在 app 里看，分享出去的都是正式链接</h1>
+<div class="lead">
+<p>现在点 Preview 会打开一个网页，这个网页能被转发，买家在上面点的东西都不会存。</p>
+<p>改成在 app 里直接看。预览没有链接，也就转发不出去；唯一能分享的是下面那个 Share link，给的永远是正式链接。</p>
+<p>Emily 和其他客户、她们点了什么、在卖几套房，都是我编的例子；社区和 Vivian 是真的。</p>
+</div>
+
+<h2 class="sec">从预览到分享</h2>
+<div class="row" id="r1"></div>
+
+<div class="ask">
+  <h2>做之前你要知道的</h2>
+  <ol>
+    <li><b>这会把站内预览拿回来。</b>你 12 月 11 日说过最后一页不要 in-app preview，12 月 20 日精简 app 时也同意去掉了站内预览。这次不另画一版，直接用客户在 app 里看到的那一页。</li>
+    <li><b>没装 app 的客户看到的是网页。</b>信、片子、价格和房子都一样，排版略有不同（对比第 3 和第 5 个手机）。给单个买家定制的那几页里有对比表格，app 里现在没画，我会一起补上。</li>
+    <li><b>已经发出去的预览链接会变成正式页面。</b>买家再打开就能存，不用重发。要等 1.2.1 上架、大家的 app 都更新了才能切，所以会比第一步晚。</li>
+    <li><b>Vivian 自己在 app 里点开正式链接，也自动当预览。</b>不会再记成客户看过。</li>
+  </ol>
+  <p><b>同意就回「做」。</b>哪条不同意，回那条的数字。</p>
+</div>
+
+<h2 class="sec">另外：为什么 Vivian 没看到 Old Town Suwanee</h2>
+<div class="row" id="r2"></div>
+<div class="ask">
+  <p>这个和预览是两件事，可以分开定。<b>要一起做就回「列表也做」。</b></p>
+</div>
+</div>
+
+<script>
+const T = (uid, t, h = 1100) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=${h}`;
+const C = {
+  hp: { n: "Harvest Park", w: "Suwanee, GA", u: "1e166c824a1468519e3076efa4a0f31d", t: 28, f: "$665K · 2022 year built · Top-rated schools" },
+  tb: { n: "Three Bridges", w: "Suwanee, GA", u: "30ee15f9d2a4d5ecda979f2128ffdf0b", t: 1, f: "$503K · 2013 year built · Top-rated schools" },
+  ot: { n: "Old Town Suwanee", w: "Suwanee, GA", u: "cbb18c6103e233544b993b1f8339067e", t: 9, f: "$620K · Top-rated schools" },
+  cl: { u: "186218f9218e4a4143028084c84dbf18", t: 1 }, cr: { u: "72ea71f82d2ab3f03dedf316369a3e9f", t: 2 },
+  hb: { u: "027cc3d40a57bcbee72f2e5e4799aa40", t: 1 }, mm: { u: "efadce9fcf81f5d9247f5836c70ee434", t: 1 }, wm: { u: "af8ae11e8f3930fce7c151470aeaa56b", t: 1 },
+};
+const pic = (k, h) => T(C[k].u, C[k].t, h);
+const VIV = "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/avatars/agents/6b018021-cf86-4481-b08f-b8f64d953586/headshot-da880a4b-5640-4f43-a8ac-78c12847f495.jpg";
+const TITLE = "Emily, 3 communities I’d love to show you";
+const LINK = "www.percho.co/p/k7m2x9ptsc";
+
+const X = (s = 14, c = "#0E4534") => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="${c}" stroke-width="3.2" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg>`;
+const BACK = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500 7.500 12l7.500 7.500"/></svg>`;
+const TAB = {
+  Feed: `<circle cx="12" cy="12" r="9.200"/><path d="M10 8.600v6.800l5.600-3.400z" fill="currentColor"/>`,
+  Search: `<circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.500 4.500"/>`,
+  Saved: `<path d="M12 20s-7.600-4.500-7.600-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.600 2.600C19.600 15.500 12 20 12 20Z"/>`,
+  Agent: `<rect x="3.500" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3.500 12.500h17"/>`,
+  You: `<circle cx="12" cy="8.400" r="3.900"/><path d="M4.600 20a7.400 7.400 0 0 1 14.800 0"/>`,
+};
+const tabs = on => `<div class="tabbar">${Object.keys(TAB).map(n => `<div class="${n === on ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${TAB[n]}</svg>${n}</div>`).join("")}</div>`;
+const phone = inner => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>${inner}<div class="home-ind"></div></div></div>`;
+
+const crow = k => `<div class="cr"><img src="${pic(k, 220)}" alt=""><div><b>${C[k].n}</b><em>${C[k].f}</em><i>Not looked at yet</i></div></div>`;
+const detail = `<div class="bar"><div class="disc">${BACK}</div><div class="dots">•••</div></div>
+  <div class="main" style="top:95px;bottom:106px"><div class="hd"><div class="ini">E</div><span class="st">Active</span></div><div class="cl">Emily</div><div class="pn">${TITLE}</div>
+  <div class="sub" style="color:var(--ink3);margin-top:4px">Sent just now · not opened yet</div>
+  <div class="stats"><div><b style="color:var(--red)">♥ 0</b><em>liked</em></div><div><b>0 of 3</b><em>tours watched</em></div><div><b>0</b><em>notes</em></div></div>
+  <div class="pv hit">Preview what Emily sees</div><div class="sech">Communities</div>${["hp", "tb", "ot"].map(crow).join("")}</div>
+  <div class="foot"><div class="cta ghost">Edit</div><div class="cta">Share link</div></div>`;
+
+const chrome = `<div class="bar"><div class="disc">${X()}</div><div class="ttl">Preview</div></div><div class="band">What Emily sees. Nothing you tap here is saved.</div>`;
+const shareFoot = (hit = "") => `<div class="foot"><div class="cta ${hit}">Share link</div></div>`;
+const agent = `<div class="ag"><img src="${VIV}" alt=""><div><b>Vivian</b><span class="sub">Keller Williams</span></div><span class="pill">Email</span></div>`;
+const NOTE = `<div class="note"><p>Hi Emily,</p><p>I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.</p><p>— Vivian</p></div>`;
+const figs = `<div class="figs"><div><b>$665K</b><em>median price</em></div><div><b>2022</b><em>year built</em></div><div><b>Top-rated</b><em>schools</em></div></div>`;
+const choices = on => `<div class="ch"><button class="lk${on ? " on" : ""}"><span>${on ? "♥" : "♡"}</span>Like</button><button class="ps"><span>✕</span>Not for us</button><button><span>✎</span>Note</button></div>`;
+const card = `<div class="pc"><div class="f" style="background-image:url('${pic("hp")}')"></div><div class="in"><div class="n">Harvest Park</div><div class="sub">Suwanee, GA</div>${figs}<div class="homes">2 homes for sale in your budget ›</div>${choices(false)}<div class="ex">Explore this neighborhood ›</div></div></div>`;
+const previewTop = `${chrome}<div class="main" style="top:129px;bottom:106px">${agent}<div class="big">${TITLE}</div>${NOTE}<div class="crit">Suwanee · $500K – $750K · Houses</div>${card}</div>${shareFoot()}`;
+const previewCard = hit => `${chrome}<div class="main" style="top:129px;bottom:106px"><div style="margin-top:-262px">${card}</div></div>${shareFoot(hit)}`;
+
+const APPS = [["Messages", "#34C759", `<path d="M12 4c-5 0-9 3.200-9 7.200 0 2.300 1.300 4.300 3.400 5.600-.1 1-.6 2-1.400 2.800 1.500-.1 3-.7 4.100-1.500.9.200 1.900.300 2.900.300 5 0 9-3.200 9-7.200S17 4 12 4Z" fill="#fff"/>`], ["Mail", "#1E88F5", `<rect x="3" y="6" width="18" height="12.500" rx="2.200" fill="#fff"/><path d="m4 7.500 8 6 8-6" fill="none" stroke="#1E88F5" stroke-width="1.600"/>`], ["WeChat", "#07C160", `<path d="M9.500 5C5.900 5 3 7.400 3 10.400c0 1.700.9 3.200 2.400 4.200l-.6 1.900 2.200-1.100c.8.200 1.600.4 2.500.4h.5a4.700 4.700 0 0 1-.2-1.300c0-2.700 2.600-4.900 5.800-4.900h.5C15.600 6.800 12.800 5 9.500 5Zm6 5.600c-2.800 0-5 1.800-5 4.100s2.200 4.100 5 4.100c.6 0 1.200-.1 1.800-.3l1.700.9-.5-1.500c1.200-.8 2-1.900 2-3.200 0-2.300-2.200-4.100-5-4.100Z" fill="#fff"/>`]];
+const sheet = `<div class="dim"></div><div class="share"><div class="top"><img src="${pic("hp", 220)}" alt=""><div><b>${TITLE}</b><em>${LINK}</em></div><span class="x">${X(11, "#5E5E5E")}</span></div>
+  <div class="apps">${APPS.map(([n, c, d]) => `<div><i style="background:${c}"><svg width="38" height="38" viewBox="0 0 24 24">${d}</svg></i>${n}</div>`).join("")}</div>
+  <div class="copy">Copy<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.700" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2.500"/><path d="M16 8V5.500A2.500 2.500 0 0 0 13.500 3h-7A2.500 2.500 0 0 0 4 5.500v8A2.500 2.500 0 0 0 6.500 16H8"/></svg></div></div>`;
+
+const web = `<div class="web"><div class="wh"><img src="${VIV}" alt=""><div><b>Vivian</b><em>Keller Williams</em></div><span class="pill">Email</span></div>
+  <div class="main" style="top:108px;bottom:92px;padding:0 16px"><div class="pc" style="margin-top:16px"><div class="f" style="background-image:url('${pic("hp")}')"><span>▶&nbsp; Explore this neighborhood · 1:28</span></div><div class="in"><div class="n">Harvest Park</div><div class="sub" style="font-size:13px">Suwanee, GA</div>${figs}<div class="homes">2 homes for sale in your budget ›</div>${choices(true)}<div class="trio"><div>Highlights</div><div>Map</div><div>Tools</div></div></div></div>
+  <div class="pc"><div class="f" style="background-image:url('${pic("tb")}')"></div></div></div>
+  <div class="saf"><div>percho.co</div></div></div>`;
+
+const strip = (ks, more) => `<div class="sp">${ks.map(k => `<img src="${pic(k, 160)}" alt="">`).join("")}${more ? `+${more}` : ""}</div>`;
+const pick = (who, line, ks, more, sum, one) => `<div class="pick"${one === 2 ? ` style="outline:3px solid #F0A94B;outline-offset:1px"` : ""}><div class="h"><div class="ini">${who[0]}</div><b>${who}</b><span class="st">Active</span></div><p class="${one ? "nm" : ""}">${line}</p>${strip(ks, more)}<p class="s">${sum}</p></div>`;
+const P = {
+  emily: pick("Emily", "Emily, 9 communities I’d love to show you", ["hp", "tb", "cl", "cr", "hb", "wm"], 3, "1 new home · ♥ 1 · watched 2 of 9"),
+  old: pick("Emily", "Old Town Suwanee", ["ot"], 0, "Sent 3 days ago · not opened yet", 2),
+  sarah: pick("Sarah", "Sarah, 9 communities I’d love to show you", ["wm", "hb", "mm", "hp", "tb", "cr"], 3, "Opened 2 days ago · watched 2 of 9"),
+  daniel: pick("Daniel", "Daniel, 3 communities I’d love to show you", ["mm", "hb", "wm"], 0, "Opened 2 days ago · watched 1 of 3"),
+};
+const agentTab = list => phone(`<div class="pg"><div class="top0"><h3>Agent</h3><img src="${VIV}" alt=""></div><div class="pair"><div>＋ Send picks</div><div>Look up a home</div></div>
+  <div class="hr">Community Picks<span>See all ›</span></div>${list.map(k => P[k]).join("")}<div class="more">4 more ›</div></div>${tabs("Agent")}`);
+
+const FRAMES = {
+  r1: [
+    { l: "1　点 Preview", h: phone(detail), c: "按钮还在原来的位置。Send picks 最后一步的 Preview as client 也一样改。" },
+    { l: "2　在 app 里直接打开", h: phone(previewTop), c: "没有地址栏，也没有浏览器的分享按钮。上面一直写着这是预览，左上角的 × 回到刚才那页。" },
+    { l: "3　和 Emily 看到的一样", h: phone(previewCard("hit")), c: "可以放片子、看房子、点 Like 试一下，都不会存，也不会算成 Emily 看过。看完直接点下面的 <b>Share link</b>。" },
+    { l: "4　分享的是正式链接", h: phone(previewCard() + sheet), c: "从哪一页分享都是这一个链接，后面不带 preview。每个 list 有自己的链接，和别的不会混。" },
+    { l: "5　Emily 打开的", h: phone(web), c: "正式页面，没有 Preview 那条字。她点的 Like 和写的 note 都会存，Vivian 在 app 里能看到。" },
+  ],
+  r2: [
+    { l: "现在", h: agentTab(["emily", "sarah", "daniel"]), c: "只显示前三个。Emily 的第二个 list 在「4 more」里面，Vivian 看到第一个 Emily，会以为就这一个。" },
+    { l: "改后", h: agentTab(["emily", "old", "sarah"]), c: "同一个客户的几个 list 排在一起。只有一个社区的，直接写社区的名字。" },
+  ],
+};
+for (const [id, list] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = list.map(f => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
+
+// The answers take a tap, as in the preview itself.
+document.addEventListener("click", e => {
+  const b = e.target.closest(".ch button");
+  if (!b || !(b.classList.contains("lk") || b.classList.contains("ps"))) return;
+  const on = !b.classList.contains("on");
+  b.parentElement.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+  b.classList.toggle("on", on);
+  const heart = b.parentElement.querySelector(".lk");
+  heart.querySelector("span").textContent = heart.classList.contains("on") ? "♥" : "♡";
+});
+const zoom = () => document.documentElement.style.setProperty("--z", Math.min(1, (window.innerWidth - 28) / 414).toFixed(3));
+zoom();
+window.addEventListener("resize", zoom);
+</script>
+</body>
+</html>
