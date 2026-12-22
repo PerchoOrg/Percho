@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 17:53 UTC — phase1140: demo — the Agent page with every client on it; Look up a home into Search
+
+**Owner**, on `/demos/messages-tab-v1`: 「方案a比较好 但是对于agent 能不能界面再简化一点？能一目了然所有的clients 接近messages 但是有一些agent的功能 比如new community picks or new community tour... look up a home 这个我们search里有支持 还需要单独放在这里吗？你想想跟我说你的建议」. A is his lean, not yet a 「做」.
+**Look up a home, read from the code**: a typed address in Search already answers with the home's community (`useLookupPreview`), and its result page shows an agent "Send to a client" whichever way it was opened (`isAgent`, not `from`). What only `/lookup` does: read a pasted Zillow / Redfin link (`lookupInput`; Search asks `looksLikeAddress` alone) and keep the last few lookups. My advice: Search reads links too, the Agent page's button goes, the recents are not kept. It takes back his 「1A」 of 2026-12-11 (phase977), named on the page.
+**Demo**: `/demos/messages-tab-v2`. The Agent page three ways, each with every client on the page and no strip of Spotlights:
+- a (my proposal): "＋ Send picks" and "Spotlights", then the clients.
+- b: no buttons, a ＋ beside the title with a menu.
+- c: "＋ Send picks" and "＋ New spotlight", a line "My Spotlights" under them.
+All three need a page for the agent's Spotlights again (deleted in phase1083 as a repeat of the strip; the strip is what goes now), and move the filter by state (phase902) to a word beside "Clients".
+**Not built**: nothing in the app changed.
+**Next steps**: his letter, his word on Look up a home, then 「做」 for A with both.
+
 ## 2026-12-22 13:19 UTC — phase1139.4: the late five on /review — twenty-five boards in all
 
 **Done**: Independence (Loganville), Coosawattee River Resort (Ellijay), Fairfield Plantation (Villa Rica), The Oaks at Cedar Grove (Fairburn) and Honey Creek (Conyers) ran by themselves from 11:58 UTC, when the ChatGPT plan's window had opened again; all five planned. No board of the batch had been touched, so all five were planned again after my read.
