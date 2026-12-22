@@ -396,4 +396,9 @@ export const PLACES: Readonly<Record<string, Said>> = {
   "Couldn't load this city.": ['这个城市没加载出来。', '도시 정보를 불러오지 못했어요.', 'No se pudo cargar esta ciudad.', 'Không tải được thành phố này.'],
   "Couldn't load this neighbourhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
   "What's nearby": ['附近有什么', '주변 정보', 'Qué hay cerca', 'Gần đây có gì'],
+
+  // A community's page before its figures are in
+  'Why people love it': ['大家喜欢这里的原因', '사람들이 좋아하는 이유', 'Por qué gusta', 'Vì sao mọi người thích nơi này'],
+  'Also said by residents': ['居民还提到', '주민들이 말한 다른 점', 'También lo dicen los residentes', 'Cư dân cũng nói'],
+  'What residents are into': ['居民平时喜欢做什么', '주민들이 즐기는 것', 'Lo que les gusta a los residentes', 'Cư dân thích làm gì'],
 };
