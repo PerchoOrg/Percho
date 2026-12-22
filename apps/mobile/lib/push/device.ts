@@ -7,7 +7,7 @@
  *   · `askForPush` — iOS asks "Allow notifications?" once, so it is asked at
  *     a moment it makes sense, never on launch: an agent turning on "Tell me
  *     about new homes" or finishing Send picks, a buyer opening their picks
- *     or turning on "Get notified" under a message they sent (phase1135).
+ *     or turning on "Get notified" under a message they sent (phase1136).
  *   · `registerPushIfAllowed` — the phone's NATIVE APNs token (Percho sends
  *     to Apple itself, `apps/web/lib/push/apns.ts`; not Expo's push token)
  *     goes to `/api/mobile/push-device` for whoever is signed in, with the

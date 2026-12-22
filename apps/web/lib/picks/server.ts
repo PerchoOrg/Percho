@@ -394,7 +394,7 @@ export type PickListItem = {
   closed: boolean;
   /** Made but not yet shared (phase921): the agent's draft. */
   draft: boolean;
-  /** The client's messages (phase1135); null until they have an account. */
+  /** The client's messages (phase1136); null until they have an account. */
   threadId: string | null;
   createdAt: string;
   /**
@@ -618,7 +618,7 @@ export function freshHomes(
   return budget.filter((h) => ids.has(h.id));
 }
 
-/** An agent's lists, newest first; `ids` for some of them (one client's, phase1135). */
+/** An agent's lists, newest first; `ids` for some of them (one client's, phase1136). */
 export async function listPicks(agentId: string, ids?: readonly string[]): Promise<PickListItem[]> {
   if (ids?.length === 0) return [];
   const own = createUncachedServiceClient()
@@ -641,7 +641,7 @@ export async function listPicks(agentId: string, ids?: readonly string[]): Promi
   );
 }
 
-/** Whose each of an agent's lists is, newest first: what `clientGroups` goes by (phase1135). */
+/** Whose each of an agent's lists is, newest first: what `clientGroups` goes by (phase1136). */
 export async function listNames(agentId: string): Promise<ListName[]> {
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
@@ -657,7 +657,7 @@ export async function listNames(agentId: string): Promise<ListName[]> {
   }));
 }
 
-/** Lists as a thread shows them (phase1135): their places and the client's answers. */
+/** Lists as a thread shows them (phase1136): their places and the client's answers. */
 export async function threadLists(
   by: { ids: string[] } | { threadId: string },
 ): Promise<ThreadList[]> {
@@ -830,7 +830,7 @@ export type PicksToSend = {
     title?: string | undefined;
     note?: string | undefined;
     lang: Lang;
-    /** The client's messages with this agent, when the list is made from there (phase1135). */
+    /** The client's messages with this agent, when the list is made from there (phase1136). */
     threadId?: string | undefined;
   }[];
   watchNew: boolean;
@@ -1034,7 +1034,7 @@ export type PickPatch = {
   closed?: boolean | undefined;
   /** It went out through the share sheet: no longer a draft (phase921). */
   shared?: true | undefined;
-  /** Sent in the app (phase1135): the client is told, once. */
+  /** Sent in the app (phase1136): the client is told, once. */
   notify?: true | undefined;
   reasons?: Record<string, string> | undefined;
   lang?: Lang | undefined;
@@ -1219,7 +1219,7 @@ export type PickPage =
        */
       answersSent: boolean;
       agent: ReturnType<typeof agentCard> & {
-        /** The agent has an account, so a message in the app reaches them (phase1135). */
+        /** The agent has an account, so a message in the app reaches them (phase1136). */
         messages: boolean;
       };
       places: PickPagePlace[];
@@ -1680,7 +1680,7 @@ export async function ownPick(
  * list. False when the link names nothing open.
  *
  * It is also where the agent's client and the buyer's account become one
- * person (phase1135): the list joins the buyer's thread with this agent,
+ * person (phase1136): the list joins the buyer's thread with this agent,
  * unless the account goes by another name than the list does.
  */
 export async function claimPick(

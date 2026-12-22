@@ -120,7 +120,7 @@ export function appPathForSharedPath(path: string): string | null {
 	// An agent's Community Picks open in the app (phase931; owner 「做b」).
 	const picks = /^\/p\/([a-z0-9]{6,16})\/?$/.exec(bare);
 	if (picks?.[1]) return `/picks/${picks[1]}`;
-	// The link in a message's email (phase1135): the agent's side of the
+	// The link in a message's email (phase1136): the agent's side of the
 	// conversation, or the buyer's.
 	const client = /^\/messages\/client\/([0-9a-f-]{36})\/?$/.exec(bare);
 	if (client?.[1]) return `/agent/clients/${client[1]}`;
