@@ -164,6 +164,8 @@ export interface NarrationSection {
 export function buildSections(
   clips: NarrationClip[],
   xfade: number = TOUR_XFADE_S,
+  /** A section a place, whatever its kind — an in-town film (`telling.ts`). */
+  byPlace = false,
 ): NarrationSection[] {
   const sections: NarrationSection[] = [];
   // A section runs until the NEXT one takes the screen, not until its own last
@@ -174,7 +176,7 @@ export function buildSections(
     const bucket = c.bucket ?? 'other';
     const last = sections.at(-1);
     const endS = starts[i + 1] ?? end;
-    if (last && last.bucket === bucket) {
+    if (last && last.bucket === bucket && (!byPlace || clips[i - 1]?.poi_id === c.poi_id)) {
       last.endClip = i;
       last.endS = endS;
       if (c.poi_name && !last.places.includes(c.poi_name)) last.places.push(c.poi_name);
@@ -197,10 +199,16 @@ export function buildSections(
     s.wordBudget = Math.max(
       0,
       Math.floor((s.endS - s.startS) * SECTION_FILL * NARRATION_WORDS_PER_SECOND),
+      // One shot of one place still gets a sentence: the shot is then held for
+      // it (`roomForLines`).
+      byPlace ? PLACE_LINE_WORDS : 0,
     );
   }
   return sections;
 }
+
+/** Words a line about one place may take, however short its shot was planned. */
+const PLACE_LINE_WORDS = 14;
 
 /**
  * Below this, a section is one place for a few seconds — room for a handful of
@@ -261,6 +269,8 @@ export interface NarrationContext {
   story?: string | null;
   /** Community id — seeds the angle rotation. Falls back to the name. */
   seed?: string;
+  /** A line a place (`telling.ts`): `story` is then the whole of how it is told. */
+  byPlace?: boolean;
   /** What we know about each place, keyed by poi id. */
   facts?: Record<string, PlaceFact>;
   /** Which kinds of insight this film leans on. */
@@ -835,7 +845,9 @@ export async function runNarration(
   /** The script the film has now: its unchanged sections keep their lines. */
   standing?: StandingScript,
 ): Promise<NarrationResult> {
-  const sections = mergeShortSections(buildSections(clips));
+  const sections = ctx.byPlace
+    ? buildSections(clips, TOUR_XFADE_S, true)
+    : mergeShortSections(buildSections(clips));
   const kept = standing ? standingLines(sections, clips, standing) : new Map<number, string>();
   // Seeded on the community's id where we have one — a rename must not change
   // the narrator. Falls back to the name for callers that pass no seed. Lines
@@ -944,6 +956,13 @@ export async function runNarration(
           maxOutputTokens: 16384,
           temperature: 1.1,
           responseMimeType: 'application/json',
+          // Left to itself Neon thought until it had spent the whole limit and
+          // wrote nothing, three times over ($0.76, Legacy Park, phase1138).
+          // At `low` it writes the same script in 26 s for $0.06; a
+          // `thinkingBudget` it does not keep to.
+          ...(NARRATION_MODEL.startsWith('gemini-4-')
+            ? { thinkingConfig: { thinkingLevel: 'low' } }
+            : {}),
         },
       },
       { label: `narration ${ctx.seed ?? ctx.communityName}`, timeoutMs: 300_000 },
