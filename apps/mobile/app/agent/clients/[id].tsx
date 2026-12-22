@@ -40,6 +40,7 @@ import { sendText } from "../../../lib/agent/picks";
 import { CLIENTS } from "../../../lib/agent/words";
 import { haptics } from "../../../lib/haptics";
 import { threadAct } from "../../../lib/messages/api";
+import { clientMark } from "../../../lib/messages/marks";
 import {
 	type MenuItem,
 	openMenu,
@@ -47,6 +48,7 @@ import {
 } from "../../../lib/messages/menu";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
+import { useInboxMarks } from "../../../state/inbox-marks";
 import { draftInProgress, usePicksDraft } from "../../../state/picks-draft";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -75,8 +77,16 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 
 	const fetch = useCallback(() => getClient(id), [id]);
+	// Opened: read, and no longer marked unread by hand (phase1151).
 	const onPage = useCallback(
-		(page: ClientDetail) => markRead(page.client.key),
+		(page: ClientDetail) => {
+			markRead(page.client.key);
+			const me = useAuthStore.getState().session?.user.id;
+			if (me)
+				useInboxMarks
+					.getState()
+					.setUnread(me, clientMark(page.client.key), false);
+		},
 		[markRead],
 	);
 	const c = useConversation({
