@@ -29,6 +29,22 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:36 UTC — phase1132: Send picks — choose communities on a map, with Search's own marks and names
+
+**Owner**: 「可以支持地图模式添加community吗」, then of `/demos/picks-map-v1` (phase1130): 「和search一致 显示名字 不要显示价格」. Taken as the go, that being his one change.
+**Change** (phone only)
+- Step 2 has Search's Map / List button over the photographs. The map (`components/agent/picks/PicksMap.tsx`) keeps the box and Filters on top and draws what they leave, with Search's marks: green dots with a count, then each community's photograph in its ring with its name. The cards stand along the foot as on Search (`MapRail`), west to east.
+- A tap on a mark brings its card up; a tap on the card picks it (a tick at its right). A picked place is a green tick on the map, drawn whether it passes the filters or not and never folded into a count; a count it would cover steps aside.
+- A filter or a name typed flies to fit what is left. The photographs and the map each keep their place while the other is up. Back goes from the map to the photographs.
+- `map-marks.tsx`: `CommunityMark`, the count dot, the zoom bands and the tap radius moved out of `search.tsx`, which draws them as before.
+**Decisions**
+- Names come out sooner than on Search. There they wait for the street (Δlat 0.06, his word of 2026-09-13: "no names until zoom in enough"), a zoom at which a handful of communities are in view; here the name is what is chosen by. So `namesThatFit`: a name is written when it covers no other dot and no other name, the picked and the one whose card is up first; from Search's own band in, all of them.
+- The bands are read at Search's scale (`bandDelta`): this map is shorter, and the same span would bring the names out over a crowd.
+- The first view is Atlanta's places (`regionAround`): one community is filmed on the South Carolina coast.
+- A mark does not pick by itself: marks stand close and Search's log has taps landing some 46 pt beside them.
+**Checks**: typecheck clean; tests green (mobile 1473, web 2568; new: the first view, what is in view, names, counts beside ticks); unreachable ok; biome clean on the changed files. The real screen walked in Chrome with Leaflet standing in for `react-native-maps`: counts add up to every place, in and in again, mark → card → tick, list and back, Suwanee typed, Townhomes, step 3 and back. Search's real screen drawn the same way from the old and the new source: every mark's place, size and words the same at three zooms. NOT on a device: the first thing to look at is a tap on a mark.
+**Next steps**: OTA on his word, with phase1127, phase1128 and what others have waiting.
+
 ## 2026-12-22 05:27 UTC — phase1131: the Language list without "Same as phone"
 
 **Owner**: 「去掉"本机语言"这个选项」.

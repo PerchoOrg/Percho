@@ -18,6 +18,9 @@
  *
  * A card holds the same row as the Saved list (`PlaceRow`, phase958): the
  * kind leads the second line, since communities and homes share the rail.
+ *
+ * Send picks' map lays the same rail (phase1132): there a card has a tick at
+ * its right, and a tap picks the community instead of opening it.
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { useEffect, useRef } from "react";
@@ -31,15 +34,23 @@ import {
 import { KIND_WORD, type PlaceLines } from "../../lib/place/lines";
 import { colors, radii } from "../../theme/tokens";
 import { PlaceRow } from "../PlaceRow";
+import { Tick } from "../agent/picks/flow-ui";
 
 /** One mark on the map, as its card. */
 export interface MapRailCard {
 	/** Its page's route — also what identifies it to the map's tap resolver. */
 	path: string;
-	kind: "community" | "listing";
+	/** Leads the second line; left out where every card is a community. */
+	kind?: "community" | "listing";
 	lines: PlaceLines;
 	thumbUrl?: string;
 	mlsNumber?: string;
+	/** A last small line, where there is no FMLS number. */
+	foot?: string;
+	/** Choosing: whether it is picked. Undefined where a tap opens. */
+	picked?: boolean;
+	/** Cannot be picked now. */
+	dim?: boolean;
 }
 
 const CARD_W = 300;
@@ -104,7 +115,7 @@ export function MapRail({
 			style={styles.railBox}
 		>
 			{cards.map((c) => {
-				const foot = fmlsNumberLabel(c.mlsNumber);
+				const foot = fmlsNumberLabel(c.mlsNumber) ?? c.foot;
 				return (
 					<View
 						key={c.path}
@@ -113,8 +124,16 @@ export function MapRail({
 						<PlaceRow
 							{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
 							lines={c.lines}
-							kindWord={KIND_WORD[c.kind]}
+							{...(c.kind ? { kindWord: KIND_WORD[c.kind] } : {})}
 							{...(foot ? { foot } : {})}
+							{...(c.picked !== undefined
+								? {
+										right: <Tick on={c.picked} />,
+										accessibilityRole: "checkbox" as const,
+										accessibilityState: { checked: c.picked },
+									}
+								: {})}
+							dim={c.dim ?? false}
 							onPress={() => onOpen(c.path)}
 						/>
 					</View>

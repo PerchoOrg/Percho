@@ -73,6 +73,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-22
+- App, Send picks: communities can be chosen on a map. A Map button like Search's turns the photos into a map of the same neighborhoods, with their names; tap one to see its card, tap the card to add it. The ones you added stay marked in green, so you can see how close together they are
 - App, Send picks: the number of homes for sale on a neighborhood's picture is right again. About half of the neighborhoods showed too few, and some of the more expensive ones showed none
 - App, Send picks: on the first step the ＋ for a new client sits inside the search box, so there is one button fewer and the list of clients starts higher. Type a name that is not on the list and the ＋ turns into a green "Add"
 - App, Send picks: choosing communities is simpler. One row — a search box that takes a neighborhood or a city, and a Filters button — sits over large photos, and stays there as you scroll. Filters are the same as Search's: where or how far from work, a price range you drag, home type, bedrooms, square feet, year built, HOA, amenities, school area. What you set is written under the box, with Clear. A line under the title says what your client will get, and lists you sent before are under "Saved picks" at the top right
