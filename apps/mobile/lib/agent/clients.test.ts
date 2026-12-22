@@ -1,7 +1,13 @@
 import type { Client, LastMessage } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
 import type { PickListItem } from "./api";
-import { clientLine, homesToSend, listsWithHomes, threadOf } from "./clients";
+import {
+	clientLine,
+	homesToSend,
+	linkToShare,
+	listsWithHomes,
+	threadOf,
+} from "./clients";
 
 const now = new Date(2026, 11, 21, 12, 0);
 const at = (day: number, hour = 9, minute = 41) =>
@@ -148,6 +154,19 @@ describe("homesToSend / listsWithHomes", () => {
 				list({ id: "p3", newHomes: 1, closed: true }),
 			]).map((p) => p.id),
 		).toEqual(["p2"]);
+	});
+});
+
+describe("linkToShare", () => {
+	it("is the latest list still open, a draft too", () => {
+		expect(
+			linkToShare([
+				list({ createdAt: at(10) }),
+				list({ id: "p2", createdAt: at(19), draft: true }),
+				list({ id: "p3", createdAt: at(20), closed: true }),
+			])?.id,
+		).toBe("p2");
+		expect(linkToShare([list({ closed: true })])).toBeNull();
 	});
 });
 

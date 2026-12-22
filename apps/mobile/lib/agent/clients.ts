@@ -41,6 +41,13 @@ export const homesToSend = (n: number) =>
 export const listsWithHomes = (lists: readonly PickListItem[]) =>
 	lists.filter((p) => !p.closed && p.newHomes > 0);
 
+/** The list a client without an account is sent the link of: the latest open one. */
+export const linkToShare = (lists: readonly PickListItem[]) =>
+	lists
+		.filter((p) => !p.closed)
+		.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ??
+	null;
+
 /** When a list last moved: opened, else made. */
 const movedAt = (p: PickListItem) =>
 	p.openedAt && Date.parse(p.openedAt) > Date.parse(p.createdAt)
