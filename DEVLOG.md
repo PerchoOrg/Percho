@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 22:31 UTC — phase1149: demo — the day's twenty-four films on one page
+
+**Owner**: 「给我看今天这一批render好的视频」.
+**Page**: `/demos/batch-2026-12-22`: Oakhurst (85 s) and Grant Park (81 s), told from facts, then the 22 written the old way. Each plays in place with its subtitles; its lines and its board are under it. All 24 are on show; Virginia-Highland is back in review with one shot changed.
+**Looked at**: frames of every film; none is blank, all have sound. The two told films speak without a gap of 1.5 s and run as planned.
+**Marked on the page**: Smoke Rise shows Stone Mountain's Confederate carving; Crofton Place says El Jinete over a sign that reads Tequila Sal y Limón; a lake in Big Canoe is labelled Heliport; Cresswind does not say it is 55 and over and names three schools; Honey Creek's subtitles spell "centres"; The Oaks at Cedar Grove shows a liquor store; Kyle Farm's Hillgrove High is blown out.
+**Next steps**: his marks. Nothing was changed in the films.
+
 ## 2026-12-22 22:27 UTC — phase1148.4: OTA — a buyer's Messages tab, the Agent tab with every client, Search reads a home's link; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
