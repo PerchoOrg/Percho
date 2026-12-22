@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	namesThatFit,
+	nearestTo,
 	parseMapPlaces,
+	placesInView,
+	regionAround,
 	zoomRegionFor,
 } from "./map-places";
 
@@ -131,5 +136,84 @@ describe("tapping a mark", () => {
 		expect(
 			zoomRegionFor(lone, { ...US, latitudeDelta: 0.5 }).latitudeDelta,
 		).toBe(0.2);
+	});
+});
+
+const at = (id: string, lat: number, lng: number, name = id) => ({
+	id,
+	name,
+	lat,
+	lng,
+});
+
+describe("Send picks' map (phase1132)", () => {
+	it("opens on Atlanta's places, not on the one filmed on the coast", () => {
+		const r = regionAround([
+			at("suwanee", 34.05, -84.07),
+			at("smyrna", 33.88, -84.51),
+			at("fripp", 32.33, -80.49),
+		]);
+		expect(r.latitude).toBeCloseTo(33.965, 3);
+		expect(r.longitude).toBeCloseTo(-84.29, 3);
+		expect(r.longitudeDelta).toBeCloseTo(0.55, 2);
+	});
+
+	it("goes to the coast when nothing else is left, and no closer than a neighborhood", () => {
+		const r = regionAround([at("fripp", 32.33, -80.49)]);
+		expect(r.latitude).toBeCloseTo(32.33);
+		expect(r.latitudeDelta).toBeGreaterThan(0.05);
+	});
+
+	it("opens on Atlanta with nothing to show", () => {
+		expect(regionAround([]).latitude).toBeCloseTo(33.9);
+	});
+
+	const REGION = {
+		latitude: 34,
+		longitude: -84,
+		latitudeDelta: 0.2,
+		longitudeDelta: 0.1,
+	};
+
+	it("takes what is on the glass, nearest the middle first", () => {
+		const all = [
+			at("edge", 34.09, -84),
+			at("off", 34.2, -84),
+			at("mid", 34.01, -84),
+		];
+		const seen = placesInView(all, REGION);
+		expect(seen.map((p) => p.id)).toEqual(["edge", "mid"]);
+		expect(nearestTo(seen, REGION, 1).map((p) => p.id)).toEqual(["mid"]);
+	});
+
+	it("moves a count out from under a tick, and leaves the others", () => {
+		const count = at("n", 34, -84);
+		const far = at("m", 34.05, -84);
+		// 0.005° is 20 pt: the tick is over the count's right half.
+		const [a, b] = clearOfTicks(
+			[count, far],
+			[{ lat: 34, lng: -83.995 }],
+			REGION,
+			SIZE,
+		);
+		expect(a?.lng).toBeCloseTo(-84.003, 4);
+		expect(b).toBe(far);
+	});
+
+	it("writes a name only where it covers no dot and no other name", () => {
+		// 400 × 800 on 0.1° × 0.2°: 0.01° is 40 pt either way.
+		const names = (list: ReturnType<typeof at>[]) => [
+			...namesThatFit(list, REGION, SIZE),
+		];
+		expect(names([at("a", 34, -84), at("b", 34, -83.96)])).toEqual(["a", "b"]);
+		// A dot right under the first: its name has nowhere to go; the lower one's has.
+		expect(names([at("a", 34, -84), at("b", 33.993, -84)])).toEqual(["b"]);
+		// Two long names side by side: the first given is written.
+		expect(
+			names([
+				at("a", 34, -84, "Medlock Bridge"),
+				at("b", 34, -83.98, "Seven Oaks Farm"),
+			]),
+		).toEqual(["a"]);
 	});
 });
