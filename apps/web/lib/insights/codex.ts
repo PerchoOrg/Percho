@@ -86,6 +86,15 @@ function codexBin(explicit?: string): string {
   return process.env.HOME ? join(process.env.HOME, '.local', 'bin', 'codex') : 'codex';
 }
 
+/**
+ * Pure: why a run failed. The CLI prints the prompt and every search to the
+ * same stream, so its own last `ERROR:` line is the reason and the tail is not.
+ */
+export function codexError(stderr: string): string {
+  const said = stderr.match(/^ERROR: .+$/gm)?.at(-1);
+  return said ? said.slice('ERROR: '.length) : stderr.slice(-800);
+}
+
 /** Pure: pull the two counters the CLI prints to stderr. */
 export function parseCodexStderr(stderr: string): { searches: number; tokens: number | null } {
   const searches = (stderr.match(/^web search:/gm) ?? []).length;
@@ -146,7 +155,7 @@ export async function runCodex(
       child.on('close', (code) => {
         clearTimeout(timer);
         if (code === 0) resolve(err);
-        else reject(new Error(`codex exec exited ${code}: ${err.slice(-800)}`));
+        else reject(new Error(`codex: ${codexError(err)}`));
       });
       child.stdin.end(prompt);
     });

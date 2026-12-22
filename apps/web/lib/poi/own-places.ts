@@ -127,6 +127,8 @@ export function carriesCommunityName(communityName: string, placeName: string): 
 const PARK_TYPES = new Set(['park', 'city_park', 'state_park', 'national_park']);
 export const OWN_PARK_MAX_M = 805;
 
+const RENTALS = /\b(apartments?|lofts)\b/i;
+
 /** Is this Places result the community's own place? PURE. */
 export function isOwnPlace(
   communityName: string,
@@ -135,6 +137,9 @@ export function isOwnPlace(
 ): boolean {
   if (!p.photos?.length || !p.location) return false;
   if (!carriesCommunityName(communityName, p.displayName?.text ?? '')) return false;
+  // Rental blocks built inside a community and named after it — Sylvan Tributary
+  // Apartments' gym was shown as Tributary's own (phase1139).
+  if (RENTALS.test(p.displayName?.text ?? '') && !RENTALS.test(communityName)) return false;
   const types = [p.primaryType, ...(p.types ?? [])].filter((t): t is string => !!t);
   if (types.some((t) => ADMINISTRATIVE_TYPES.has(t) || NOT_A_PLACE_TYPES.has(t))) return false;
   // What the place IS is its primary type. A club with a restaurant lists

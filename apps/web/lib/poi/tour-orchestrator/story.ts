@@ -41,6 +41,8 @@ export interface StoryPlace {
 }
 
 export interface StoryFacts {
+  /** The community's name, which says nothing of what it has: River Rock has no river. */
+  name?: string | null;
   /** The community's own places and what their photos show. */
   ownWords: readonly string[];
   /** Places around it, film candidates and others. */
@@ -76,7 +78,10 @@ export function chooseStory(f: StoryFacts): Story {
       ? ` ${f.highwayName} is ${f.highwayMin} minutes away; say so once, late.`
       : '';
 
-  const water = f.ownWords.some((w) => WATER_WORDS.test(w))
+  const own = f.name
+    ? f.ownWords.map((w) => w.toLowerCase().replace((f.name as string).toLowerCase(), ' '))
+    : f.ownWords;
+  const water = own.some((w) => WATER_WORDS.test(w))
     ? 'its own water'
     : // A lake, a river, a marina: Trilith's film was all water for a "pond
       // lookout", with the studio next door unsaid (phase1139).
@@ -91,7 +96,7 @@ export function chooseStory(f: StoryFacts): Story {
     };
   }
 
-  const club = f.ownWords.find((w) => CLUB_WORDS.test(w));
+  const club = f.ownWords.find((_, i) => CLUB_WORDS.test(own[i] ?? ''));
   if (club) {
     return {
       key: 'club',

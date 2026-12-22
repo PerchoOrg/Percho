@@ -35,6 +35,13 @@ describe('chooseStory', () => {
     ).toBe('club');
   });
 
+  it('a name is not a river; what the community has is', () => {
+    const own = (name: string, words: string[]) =>
+      chooseStory({ name, ownWords: words, places: [] }).key;
+    expect(own('River Rock', ['River Rock Pool', 'River Rock Courts'])).toBe('everyday');
+    expect(own('Cresswind at Lake Lanier', ['Cresswind at Lake Lanier Lake'])).toBe('water');
+  });
+
   it('a pond next door is not a water story; a lake is', () => {
     const near = (name: string) =>
       chooseStory({ ownWords: ['pool'], places: [place(name, 'waterfront', 0.4)] }).key;
