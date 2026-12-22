@@ -390,6 +390,8 @@ const passWords = (r: Pick<ReactionRow, 'verdict' | 'pass_reason'> | undefined):
 
 export type PickMark = {
   id: string;
+  /** A list of one place is called by it in the agent's app (phase1124). */
+  name: string | null;
   cover: string | null;
   verdict: 'like' | 'pass' | null;
   /** Watched its tour, opened a home there or answered it. */
@@ -449,8 +451,8 @@ async function savedNamesOf(ids: readonly (string | null)[]): Promise<Map<string
 }
 
 /**
- * These lists' communities' and cities' covers, by id — the same pictures the
- * feed's cards carry (`cover_storage_path`, the city unit's hero).
+ * These lists' communities' and cities' covers and names, by id — the same
+ * pictures the feed's cards carry (`cover_storage_path`, the city unit's hero).
  *
  * Read for the ids alone since phase944. It was the whole catalogue
  * (`loadCatalogue`, the feed's pool endpoint run in process), held five
@@ -459,26 +461,33 @@ async function savedNamesOf(ids: readonly (string | null)[]): Promise<Map<string
  * tab 第一次点击后community picks load有很大的延迟」). Cities come from
  * `fetchCityGeoUnits`, which is cached for an hour.
  */
-async function coversOf(
+async function facesOf(
   rows: readonly Pick<PickRow, 'city_ids' | 'community_ids'>[],
-): Promise<Map<string, string>> {
+): Promise<{ covers: Map<string, string>; names: Map<string, string> }> {
   const communityIds = [...new Set(rows.flatMap((r) => r.community_ids))];
   const cityIds = new Set(rows.flatMap((r) => r.city_ids));
   const [{ data }, cities] = await Promise.all([
     communityIds.length > 0
       ? createUncachedServiceClient()
           .from('communities')
-          .select('id, cover_storage_path')
+          .select('id, name, cover_storage_path')
           .in('id', communityIds)
-      : Promise.resolve({ data: [] as { id: string; cover_storage_path: string | null }[] }),
+      : Promise.resolve({
+          data: [] as { id: string; name: string; cover_storage_path: string | null }[],
+        }),
     cityIds.size > 0 ? fetchCityGeoUnits() : Promise.resolve([]),
   ]);
-  return new Map([
+  const covers = new Map([
     ...(data ?? []).flatMap((c) =>
       c.cover_storage_path ? [[c.id, publicCoverImageUrl(c.cover_storage_path)] as const] : [],
     ),
     ...cities.flatMap((u) => (cityIds.has(u.id) && u.heroUrl ? [[u.id, u.heroUrl] as const] : [])),
   ]);
+  const names = new Map([
+    ...(data ?? []).map((c) => [c.id, c.name] as const),
+    ...cities.flatMap((u) => (cityIds.has(u.id) ? [[u.id, u.name] as const] : [])),
+  ]);
+  return { covers, names };
 }
 
 /**
@@ -519,7 +528,7 @@ function listItem(
   row: PickRow,
   reactions: readonly ReactionRow[],
   fresh: readonly PickHome[],
-  covers: ReadonlyMap<string, string>,
+  faces: { covers: ReadonlyMap<string, string>; names: ReadonlyMap<string, string> },
   savedNames: ReadonlyMap<string, string>,
 ): PickListItem {
   const ids = placeIds(row);
@@ -529,7 +538,8 @@ function listItem(
     const verdict = r?.verdict === 'like' || r?.verdict === 'pass' ? r.verdict : null;
     return {
       id,
-      cover: covers.get(id) ?? null,
+      name: faces.names.get(id) ?? null,
+      cover: faces.covers.get(id) ?? null,
       verdict,
       answer: verdictOf(r?.verdict),
       // Any answer counts as seen — a maybe too (phase1063), though it is not drawn as a mark.
@@ -589,14 +599,14 @@ export async function listPicks(agentId: string): Promise<PickListItem[]> {
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
   const rows = (data ?? []) as PickRow[];
-  const [reactions, homes, covers, savedNames] = await Promise.all([
+  const [reactions, homes, faces, savedNames] = await Promise.all([
     reactionsOf(rows.map((r) => r.id)),
     activeHomes([...new Set(rows.filter((r) => !r.closed_at).flatMap((r) => r.community_ids))]),
-    coversOf(rows),
+    facesOf(rows),
     savedNamesOf(rows.map((r) => r.saved_id)),
   ]);
   return rows.map((r) =>
-    listItem(r, reactions, r.closed_at ? [] : freshHomes(r, homes), covers, savedNames),
+    listItem(r, reactions, r.closed_at ? [] : freshHomes(r, homes), faces, savedNames),
   );
 }
 
@@ -626,10 +636,13 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
   const tiles = await placesFor(row.city_ids, row.community_ids, listOf(row), homes);
   const addressOf = new Map(homes.map((h) => [h.id, h.address]));
   const fresh = row.closed_at ? [] : freshHomes(row, homes);
-  const covers = new Map(tiles.map((t) => [t.id, t.cover]));
+  const faces = {
+    covers: new Map(tiles.map((t) => [t.id, t.cover])),
+    names: new Map(tiles.map((t) => [t.id, t.name])),
+  };
   const savedNames = await savedNamesOf([row.saved_id]);
   return {
-    ...listItem(row, reactions, fresh, covers, savedNames),
+    ...listItem(row, reactions, fresh, faces, savedNames),
     note: row.note,
     filters: row.filters,
     kind: row.kind,
@@ -1462,13 +1475,13 @@ export async function picksForBuyer(userId: string, email: string | null): Promi
     .is('closed_at', null);
   if (rowsError) throw new Error(`community_picks read: ${rowsError.message}`);
   if (!rows || rows.length === 0) return [];
-  const [{ data: agentRows }, reactions, covers] = await Promise.all([
+  const [{ data: agentRows }, reactions, { covers }] = await Promise.all([
     db
       .from('agents')
       .select('id, name, headshot_url, brokerage')
       .in('id', [...new Set(rows.map((r) => r.agent_id))]),
     reactionsOf(rows.map((r) => r.id)),
-    coversOf(rows),
+    facesOf(rows),
   ]);
   const agents = new Map(
     (agentRows ?? []).map((a) => [

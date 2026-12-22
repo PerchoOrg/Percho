@@ -56,6 +56,7 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-22
+- App, Agent tab: one client's lists sit together, so a second list for the same person is no longer hidden further down; and a list of a single neighborhood shows that neighborhood's name ("Old Town Suwanee") instead of the title of its letter
 - App, Community Picks: an agent's Preview opens inside the app, as the client's own page, with Share link under it. It used to open a web page whose link could be passed on by mistake, and a client who opened that one could not have their likes and notes saved. Every link shared is now the client's own. An agent who opens their own list in the app no longer shows up as the client having opened it
 - App, Community Picks: a page made for one buyer shows its comparison tables in the app too, and which homes are on one level or have no HOA
 - Community Picks: a city on a client's list shows its median price again — since yesterday it showed how many people live there in the price's place ("86K")
