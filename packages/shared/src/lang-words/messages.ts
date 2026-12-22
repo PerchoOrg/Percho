@@ -20,6 +20,13 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   'Get notified when {x} replies': ['{x} 回复时通知你', '{x}님이 답하면 알림 받기', 'Recibe un aviso cuando {x} responda', 'Nhận thông báo khi {x} trả lời'],
   'Turn on': ['打开', '켜기', 'Activar', 'Bật'],
 
+  // The Messages tab (phase1148)
+  'No messages yet': ['还没有消息', '아직 메시지가 없어요', 'Aún no hay mensajes', 'Chưa có tin nhắn'],
+  "Ask an agent what the video doesn't show.": ['视频里没拍到的，可以问问 agent。', '영상에 안 나온 건 에이전트에게 물어보세요.', 'Pregúntale a un agente lo que el video no muestra.', 'Hãy hỏi môi giới những điều video chưa cho thấy.'],
+  'Agents for places you liked': ['你喜欢的地方的 agent', '좋아요한 곳의 에이전트', 'Agentes de los lugares que te gustaron', 'Môi giới của những nơi bạn thích'],
+  // Before the buyer's own last message on a row.
+  'You:': ['你：', '나:', 'Tú:', 'Bạn:'],
+
   // A conversation
   Messages: ['消息', '메시지', 'Mensajes', 'Tin nhắn'],
   Open: ['打开', '열기', 'Abrir', 'Mở'],

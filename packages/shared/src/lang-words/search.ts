@@ -24,6 +24,7 @@ export const SEARCH: Readonly<Record<string, Said>> = {
   Recent: ['最近看过', '최근', 'Recientes', 'Gần đây'],
   "Search didn't load.": ['搜索没加载出来。', '검색 결과를 불러오지 못했어요.', 'La búsqueda no cargó.', 'Không tải được tìm kiếm.'],
   'Try again': ['再试一次', '다시 시도', 'Reintentar', 'Thử lại'],
+  "We couldn't find a home from that link. Try typing its address.": ['没能从这个链接找到房子，试试直接输入地址。', '이 링크에서 집을 찾지 못했어요. 주소를 직접 입력해 보세요.', 'No encontramos una casa con ese enlace. Prueba a escribir su dirección.', 'Không tìm thấy nhà từ liên kết đó. Hãy thử nhập địa chỉ.'],
   'Searching…': ['搜索中…', '검색 중…', 'Buscando…', 'Đang tìm…'],
   'Nothing matches "{x}" yet.': ['还没有和「{x}」相符的。', '"{x}"에 맞는 결과가 아직 없어요.', 'Aún no hay nada para "{x}".', 'Chưa có kết quả cho "{x}".'],
 

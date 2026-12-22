@@ -1,5 +1,5 @@
 /**
- * The 4-tab shell (§0.6 #6 / 05 §5.1). Feed is the landing tab.
+ * The tab shell (§0.6 #6 / 05 §5.1). Feed is the landing tab.
  *
  * `TabBar` is task-0's presentational component and has had no consumer until
  * now, so it is driven here rather than replaced by Expo Router's own tab bar:
@@ -10,12 +10,13 @@
  * `Tabs` still owns navigation, so each tab keeps its own nav stack and the
  * feed's `activeIndex` survives a push to a detail screen and back (§1.9).
  *
- * An agent's bar has a fifth tab, Agent (phase890, `hooks/use-bar-tabs.ts`).
- * Its screen is registered for everyone — a buyer's bar never names it, and
- * the screen sends anyone who is not an agent to You. The agent's card and
- * lists are read here once a session is known, so the bar does not wait for
- * the You tab to be opened — and so are the Community Picks sent to a buyer,
- * so You has them when it opens (phase944), and their messages (phase1137).
+ * The fourth tab is Messages on a buyer's bar (phase1148) and Agent on an
+ * agent's (phase890, `hooks/use-bar-tabs.ts`). Both screens are registered
+ * for everyone — a bar never names the other one, and the Agent screen sends
+ * anyone who is not an agent to You. The agent's card and lists are read
+ * here once a session is known, so the bar does not wait for a tab to be
+ * opened — and so are the Community Picks sent to a buyer (phase944) and
+ * their messages (phase1137), so the Messages tab has them when it opens.
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
@@ -89,6 +90,7 @@ export default function TabsLayout() {
 			<Tabs.Screen name="feed" />
 			<Tabs.Screen name="search" />
 			<Tabs.Screen name="saved" />
+			<Tabs.Screen name="messages" />
 			<Tabs.Screen name="agent" />
 			<Tabs.Screen name="you" />
 		</Tabs>
