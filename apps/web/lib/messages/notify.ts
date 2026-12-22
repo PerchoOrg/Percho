@@ -1,5 +1,5 @@
 /**
- * Tells a buyer or an agent that something waits for them (phase1136): on
+ * Tells a buyer or an agent that something waits for them (phase1137): on
  * their phones, or by one email when no phone takes it. Owner, 2026-12-21:
  * 「好」 to "a push where they allow it, else one email until they open it".
  *

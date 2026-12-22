@@ -1,5 +1,5 @@
 /**
- * Messages between a buyer and an agent (phase1136) — what the app and the
+ * Messages between a buyer and an agent (phase1137) — what the app and the
  * server must hold alike: the ready-made questions, the limits, and the shape
  * of a thread. Pure.
  *

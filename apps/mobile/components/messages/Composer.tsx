@@ -1,4 +1,4 @@
-/** The message field and its round green button (phase1136). */
+/** The message field and its round green button (phase1137). */
 import { MESSAGE_MAX } from "@percho/shared/messages";
 import { Pressable, StyleSheet, View } from "react-native";
 import { haptics } from "../../lib/haptics";

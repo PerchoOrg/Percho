@@ -1,5 +1,5 @@
 /**
- * One open conversation (phase1136), the buyer's or the agent's: read when the
+ * One open conversation (phase1137), the buyer's or the agent's: read when the
  * screen is shown and every ten seconds while it stays up, with the message on
  * its way drawn before the server has it.
  */

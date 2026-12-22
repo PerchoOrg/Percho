@@ -80,7 +80,7 @@ export type RedlineIconName =
 	// phase415: the card corner's "not for me". A cross for one day (phase414),
 	// which read as CLOSE rather than as dislike.
 	| "thumbsDown"
-	// phase1136: calling the agent, over their messages.
+	// phase1137: calling the agent, over their messages.
 	| "phone";
 
 /** The family name registered with `expo-font`. */
@@ -136,7 +136,7 @@ export const ICON_GLYPH: Record<RedlineIconName, string> = {
 	soundOff: "\ue456", // speaker-simple-slash-fill — muted
 	share: "\ue398", // paper-plane-tilt-fill — send this card (phase395; was export-fill)
 	thumbsDown: "\ue48c", // thumbs-down-fill — not for me (phase415)
-	phone: "\ue3b8", // phone-fill — call the agent (phase1136)
+	phone: "\ue3b8", // phone-fill — call the agent (phase1137)
 };
 
 /**
