@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 06:48 UTC — phase1136: phase-1 coverage read, phase 2 proposed; demos — four ways to tell an in-town neighborhood, and the ten communities without footage
+
+**Owner**: 「查看第一阶段 城市与社区覆盖率 做下一个阶段计划」. On the plan: in-town 20 「做」, but told another way — 「比如 what a day looks like? what a life experience looks like? 你再设计设计给我看看有哪些方案」; models 「切回google 用neon」; the ten without footage 「给我review看看再说」; the five big places outside filmed cities 「要」. The 65 in the other filmed cities and the 20 without a row: questions, not yet a yes.
+**Coverage** (read only, 06:20 UTC; share of yearly FMLS sold volume; a target's row by `pickRow`): 55 city films, 85.7% of the last twelve months' volume, the next city adds 0.4% at most. Communities: 197 of 534 targets on show, 46.9% of their volume. Left: 151 plain neighborhoods 34.6%, 48 without a Percho row 6.5%, 74 ready 5.0% (all rank 320 on), 47 condo buildings 4.2%, 17 started without a film of ours 2.9%. 29 of the 55 filmed cities have no community film, so their page draws no "Browse communities".
+**Demos** (nothing paid: photos already in the library)
+- `/demos/neighborhood-stories-v1`: Oakhurst (Decatur) told four ways, each a silent storyboard that plays itself — A a Saturday (the clock), B the first month (the day), C leave the car (minutes on foot, from OSRM's foot router), D a year (the month). My proposal: Oakhurst B, Virginia-Highland A, Grant Park C; D waits for seasonal photos.
+- `/demos/no-footage-ten-v1`: what each of the ten has now. Proposal: Maxwell (told as C: downtown Alpharetta 0.1–0.5 mi) and Ashebrooke; eight wait.
+**Found**
+- **Gemini's prepaid credit is used up**: every request on the key answers HTTP 402 (06:35 UTC), and Claude's ledger is at its $330 cap. Research, tagging, narration and TTS are all stopped until he tops up in AI Studio.
+- `gemini-4-neon` is on the key, but not one pipeline call has been tried on it. `research.ts` holds a grounded answer to 8,000 output tokens and gives `askFromMemory` a `thinkingBudget`; both to be checked on one community before the default changes. `mac-report.ts` still writes a send-back's lines with Opus, which the cap refuses.
+- Ashebrooke stopped at `no_community_footage` on 12-13 with 25 usable FMLS photos of its own in the library. Its run records neither using nor dropping them; the cause is not known.
+- The Oakhurst farmers market moved to 108 Mead Road on 2026-11-07 (cfmatl.org); the place we hold has the old address.
+**Next steps**: his top-up; his pick of the ways to tell it. Then Neon on Oakhurst first, the three pilots to /review, Ashebrooke and Maxwell if he agrees.
+
 ## 2026-12-22 06:46 UTC — phase1135: the agent chooses the language of a client's picks; the page's subtitles fill the line
 
 **Owner**: 「发送picks的时候agent选择语言 不要在这个网页里给5种语言的选项 代价是什么 要渲染5x的视频存在cloudflare吗？字幕要占满一行 分享的链接里没有右侧的button啥的 所以不用担心overlap」. It takes phase1134's switch off the page a few hours after it went on.
