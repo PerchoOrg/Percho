@@ -1,4 +1,5 @@
 import type { Lang } from "@percho/shared/lang";
+import { txLetter } from "@percho/shared/lang-tx";
 import {
 	PASS_REASONS,
 	PASS_REASON_WORDS,
@@ -281,7 +282,9 @@ export default function BuyerPicksScreen() {
 							{page.title}
 						</PageTitle>
 						{page.note ? (
-							<NativeText style={styles.note}>{page.note}</NativeText>
+							<NativeText style={styles.note}>
+								{txLetter(page.note, page.lang ?? "en")}
+							</NativeText>
 						) : null}
 						{page.criteria.length > 0 ? (
 							<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>

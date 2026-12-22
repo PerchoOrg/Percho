@@ -14,7 +14,7 @@
  * subtitles are read by `placeSubtitles` in `./subtitles.ts`.
  */
 import type { Lang } from '@percho/shared/lang';
-import { tx, txKnown } from '@percho/shared/lang-tx';
+import { tx, txLetter } from '@percho/shared/lang-tx';
 import type { SpokenLine } from '@percho/shared/subtitle-lines';
 import type { PickExplore } from './explore';
 import type { PickPage, PickPagePlace } from './server';
@@ -36,17 +36,6 @@ function figureOf(fact: string): { value: string; label: string } {
   return { value: m?.[1] ?? fact, label: m?.[2] ?? '' };
 }
 
-/** The drafted letter, line by line; as it came once a line of it is the agent's own. */
-export function sayNote(note: string, lang: Lang): string {
-  if (lang === 'en') return note;
-  const lines = note.split('\n');
-  const signature = lines.findLastIndex((l) => l.trim() !== '');
-  const ours = lines.every(
-    (l, i) => l.trim() === '' || (i === signature && /^\s*[—–-]/.test(l)) || txKnown(l, lang),
-  );
-  return ours ? lines.map((l) => tx(l, lang)).join('\n') : note;
-}
-
 export function sayPage(page: OpenPage, subtitles: ReadonlyMap<string, SpokenLine[][]>): SaidPage {
   const { lang } = page;
   const say = (line: string) => tx(line, lang);
@@ -54,7 +43,7 @@ export function sayPage(page: OpenPage, subtitles: ReadonlyMap<string, SpokenLin
   return {
     ...page,
     title: say(page.title),
-    note: page.note === null ? null : sayNote(page.note, lang),
+    note: page.note === null ? null : txLetter(page.note, lang),
     criteria: page.criteria.map(say),
     blocks: page.blocks.map((b) => ({
       ...b,

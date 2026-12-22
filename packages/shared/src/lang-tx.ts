@@ -109,9 +109,12 @@ function known(line: string, lang: Exclude<Lang, 'en'>, served: Served | null): 
 
 /** The line in `lang`, or null when nothing in it is known. */
 function translate(line: string, lang: Exclude<Lang, 'en'>, served: Served | null): string | null {
+  const [, before = '', core = '', after = ''] = EDGES.exec(line) ?? [];
+  // "Explore this city ›" is a button's own line, before "Explore {x}" takes it with its mark.
+  const button = before || after ? exact.get(core)?.[COLUMN[lang]] : undefined;
+  if (button !== undefined && !exact.has(line)) return `${before}${button}${after}`;
   const whole = known(line, lang, served);
   if (whole !== null) return whole;
-  const [, before = '', core = '', after = ''] = EDGES.exec(line) ?? [];
   if ((before || after) && core) {
     const said = known(core, lang, served);
     if (said !== null) return `${before}${said}${after}`;
@@ -153,4 +156,20 @@ export function tx(text: string, lang: Lang, served: Served | null = null): stri
 /** Whether anything in the line is known — what the coverage check asks. */
 export function txKnown(text: string, lang: Exclude<Lang, 'en'>, served: Served | null = null) {
   return translate(plain(text.trim()), lang, served) !== null;
+}
+
+/**
+ * A letter the app drafted (`letterNote`), line by line, its signature as it is.
+ * With one line in it that is not the app's — the agent's own words — all of it
+ * stays as it came.
+ */
+export function txLetter(note: string, lang: Lang): string {
+  if (lang === 'en') return note;
+  const lines = note.split('\n');
+  const written = lines.map((l, i) => (l.trim() === '' ? -1 : i)).filter((i) => i >= 0);
+  const signature = written[written.length - 1];
+  const ours = lines.every(
+    (l, i) => l.trim() === '' || (i === signature && /^\s*[—–-]/.test(l)) || txKnown(l, lang),
+  );
+  return ours ? lines.map((l) => tx(l, lang)).join('\n') : note;
 }

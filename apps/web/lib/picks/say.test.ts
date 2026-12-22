@@ -1,26 +1,25 @@
 import { LANGS, type Lang } from '@percho/shared/lang';
-import { txKnown } from '@percho/shared/lang-tx';
+import { txKnown, txLetter } from '@percho/shared/lang-tx';
 import { letterNote, letterTitle } from '@percho/shared/picks';
 import { describe, expect, it } from 'vitest';
 import { basisWords, briefWords, homeTags } from '../buyer-briefs/page';
 import { criteriaWords } from './rules';
-import { sayNote } from './say';
 
 const OTHERS = LANGS.filter((l): l is Exclude<Lang, 'en'> => l !== 'en');
 
 describe('the letter', () => {
   it('is turned while it is the one the app drafts', () => {
     const note = letterNote('Lily & Tom Chen', 'Vivian Zhang');
-    const said = sayNote(note, 'zh').split('\n');
+    const said = txLetter(note, 'zh').split('\n');
     expect(said[0]).toBe('Lily & Tom，你好：');
     expect(said[2]).toMatch(/^这些我都按你说的情况/);
     expect(said.at(-1)).toBe('— Vivian');
-    expect(sayNote(note, 'en')).toBe(note);
+    expect(txLetter(note, 'en')).toBe(note);
   });
 
   it('stays the agent’s own words once they changed a line of it', () => {
     const note = 'Hi Ana,\n\nThe second one backs onto the park.\n\n— Vivian';
-    for (const lang of OTHERS) expect(sayNote(note, lang)).toBe(note);
+    for (const lang of OTHERS) expect(txLetter(note, lang)).toBe(note);
   });
 
   it('has its title in every language', () => {
