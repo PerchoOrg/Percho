@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:14 UTC — phase1129: a place's feed reads that place only; slow requests end at 20 seconds
+
+**Owner**: 「修」, on the weak spot phase1123.7's outage showed: about two uncached place pages a second were enough to stop the app.
+**What was wrong**: the main feed is one address for everybody and the CDN answers it. A place's page asks for its own place's pool (`city=` / `community=`), and the server read every film's shot list and subtitles, every city and every filmed community, then dropped all but one.
+**Change**
+- `filmedInFocus` (`lib/feed/pool-focus.ts`): the communities a focused pool can show. `fetchVerticalVideos` takes `communityIds`, `fetchCityFilms` a unit id. The share page `/watch/c/<slug>` and a Spotlight's film lookup read every film for one community too; they do not now.
+- A place we do not have: an empty pool and nothing read (`done` is now true, was false).
+- `maxDuration = 20` on the buyer's 19 routes and `/api/health`, where Vercel's default was 300. The app gives up at 20 s. The slowest answer in 14 days was 13 s.
+- Found on the way: **972 ready cuts, and one read returns 1,000 at most** (531 on 2026-12-16). 28 more renders and the oldest films would have left the feed without an error. The read is in pages now.
+**Measured** (one request at a time, preview against production): a city's pool 1.7 s → 0.4–0.8 s, a community's 1.0 s → 0.4 s; database time for a community's pool about 170 ms → 45 ms. Ten addresses compared field by field: the same places, films and homes. Different: `reasons` / `signals` in a city's pool, which no screen draws (the whole feed's place counts are cut at 1,000 of 16,969 rows, one city's are not), and hourly market figures.
+**Not proved**: how many a second it takes now. I did not load production to find out.
+**Seen and left**: `fetchPoiCounts` and `fillSegmentBuckets` still read past the 1,000 limit for the whole feed; the admin's music and FMLS pages read the ready cuts in one go and will come up short past 1,000.
+**Checks**: typecheck clean; tests green, two new; biome clean on the files changed.
+
 ## 2026-12-22 05:07 UTC — phase1131: Send picks — a community's homes for sale were counted from the first 1000 of 1579
 
 **Found** checking the server half behind phase1129's OTA: with no filter, the tiles of "Choose communities" added up to exactly 1000 homes. `activeHomes` (`lib/picks/server.ts`) read `listings` in one request, cheapest first, and PostgREST stops at 1000 rows: 126 of the 244 filmed communities showed too few, 55 of them none (Rivermoore Park has 10). The same short read stood under every filter that keeps many communities. Older than phase1127, which only made the count easier to see.
