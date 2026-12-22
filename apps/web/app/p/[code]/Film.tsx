@@ -123,12 +123,16 @@ export function Film({
         }}
         className="block aspect-[1080/1576] max-h-[85dvh] w-full bg-black object-cover"
       />
+      {/* The app's scrim under the line, for a bright picture. */}
+      {line ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/55 to-transparent" />
+      ) : null}
       {line ? (
         <p
           className="pointer-events-none absolute right-4 bottom-[76px] left-4 font-semibold text-white"
           style={{
             fontFamily: lang === 'zh' || lang === 'ko' ? undefined : SERIF,
-            fontSize: 'clamp(15px, 4.2cqw, 20px)',
+            fontSize: 'clamp(16px, 4.8cqw, 22px)',
             lineHeight: 1.35,
             textShadow: '0 1px 3px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.45)',
           }}

@@ -144,7 +144,11 @@ export function PicksView({
   return (
     <Previewing.Provider value={preview}>
       <PageWords.Provider value={w}>
-        <main lang={HTML_LANG[lang]} className="min-h-[100dvh] bg-white text-[#111]">
+        {/* Korean breaks between words, not inside one. */}
+        <main
+          lang={HTML_LANG[lang]}
+          className={`min-h-[100dvh] bg-white text-[#111] ${lang === 'ko' ? 'break-keep' : ''}`}
+        >
           {preview ? (
             <p
               className="bg-[#E2EDE7] px-4 py-2 text-center text-[13px] font-semibold"
@@ -303,7 +307,7 @@ function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
     >
       <GlobeIcon />
       {LANG_NAMES[lang]}
-      <span aria-hidden="true" className="text-[11px]">
+      <span aria-hidden="true" className="text-[13px]">
         ▾
       </span>
       <select
