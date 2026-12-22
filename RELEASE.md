@@ -20,7 +20,8 @@ shows the same places in the same order.
 ### 2026-12-21
 - App: Chinese, Korean, Spanish and Vietnamese, chosen by the phone or under You → Language
 - App: the films' subtitles in those four languages, over the same narration
-- What stays in English: a home's description as its agent wrote it and the FMLS notices, the agent's side of the app, Community Picks pages, the website, and typing a name into Search
+- Community Picks: the page a client opens is in five languages too. It opens in their phone's language, a button at the top changes it, and the tours carry subtitles in the language chosen, without starting over. The standard letter is translated; what an agent wrote in their own words stays as they wrote it. A link copied after choosing a language opens in that language
+- What stays in English: a home's description as its agent wrote it and the FMLS notices, the agent's side of the app, the website, and typing a name into Search
 - A neighborhood's and a city's page find their homes and films about twice as fast, and a busy moment no longer drags the rest of the app down with it as easily
 
 ## v1.16 — Search by your drive to work

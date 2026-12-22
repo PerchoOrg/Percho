@@ -131,7 +131,16 @@ function photoPin(photo: string): Element {
   return el;
 }
 
-export function ExploreMap({ token, map }: { token: string; map: PickExplore['map'] }) {
+export function ExploreMap({
+  token,
+  map,
+  failedLine,
+}: {
+  token: string;
+  map: PickExplore['map'];
+  /** What it says when the map will not load, in the page's language. */
+  failedLine: string;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(refused);
 
@@ -205,7 +214,7 @@ export function ExploreMap({ token, map }: { token: string; map: PickExplore['ma
   if (failed)
     return (
       <p className="flex h-full items-center justify-center text-[13px] text-[#737373]">
-        The map could not load.
+        {failedLine}
       </p>
     );
   return <div ref={ref} className="h-full w-full" />;
@@ -240,6 +249,7 @@ export function PicksMap({
   points,
   anchor,
   outlines,
+  failedLine,
 }: {
   token: string;
   points: readonly { id: string; name: string; n: number; lat: number; lng: number }[];
@@ -247,6 +257,7 @@ export function PicksMap({
   anchor: { name: string; lat: number; lng: number } | null;
   /** The limits of the cities the page holds, drawn under the pins. */
   outlines: readonly { name: string; ring: readonly { lat: number; lng: number }[] }[];
+  failedLine: string;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(refused);
@@ -324,7 +335,7 @@ export function PicksMap({
   if (failed)
     return (
       <p className="flex h-full items-center justify-center text-[13px] text-[#737373]">
-        The map could not load.
+        {failedLine}
       </p>
     );
   return <div ref={ref} className="h-full w-full" />;

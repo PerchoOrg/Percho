@@ -11,14 +11,21 @@
  * No account and no app: the link is the right to see and answer it, so it is
  * kept out of search engines. A closed list says so and shows nothing else.
  * `?preview=1` is the agent's own look at it (phase911): nothing is recorded.
+ *
+ * In the reader's language (phase1134): the link's `?lang=`, else the one they
+ * chose on the page before, else their browser's.
  */
+import { readerLang, sayPage } from '@/lib/picks/say';
 import { pickPage } from '@/lib/picks/server';
+import { placeSubtitles } from '@/lib/picks/subtitles';
 import { sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
 import { pickCodeSchema } from '@/lib/zod/community-picks';
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { PicksView } from './PicksView';
+import { LANG_COOKIE, WORDS } from './words';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,19 +63,26 @@ export default async function PicksPage({
   searchParams,
 }: {
   params: Promise<PageParams>;
-  searchParams: Promise<{ preview?: string }>;
+  searchParams: Promise<{ preview?: string; lang?: string }>;
 }) {
   const { code } = await params;
   const page = await getPage(code);
   if (!page) notFound();
+  const { preview, lang: asked } = await searchParams;
+  const lang = readerLang({
+    asked,
+    kept: (await cookies()).get(LANG_COOKIE)?.value,
+    accepts: (await headers()).get('accept-language'),
+  });
   if (page.closed) {
     return (
       <main className="min-h-[100dvh] bg-white px-6 py-16 text-[#111]">
         <p className="mx-auto max-w-[420px] text-[17px] leading-[1.5]">
-          This list was closed by {page.agentName}.
+          {WORDS[lang].closed(page.agentName)}
         </p>
       </main>
     );
   }
-  return <PicksView page={page} preview={(await searchParams).preview === '1'} />;
+  const said = sayPage(page, lang, await placeSubtitles(page.places, lang));
+  return <PicksView page={said} lang={lang} preview={preview === '1'} />;
 }

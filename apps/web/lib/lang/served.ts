@@ -64,3 +64,40 @@ export async function fetchLangServed(lang: Exclude<Lang, 'en'>): Promise<LangSe
   }
   return { words, films: out };
 }
+
+/** A film's subtitles as they are sent: [from, to, text], in fractions of the film. */
+export type FilmLines = [from: number, to: number, text: string][];
+
+/**
+ * These films' subtitles in one language, by the film's id (phase1134): what a
+ * page of a few films asks, where the app asks for every film's at once. A film
+ * without them in that language is left out.
+ */
+export async function fetchFilmLines(
+  films: ReadonlyMap<string, readonly FilmSubtitle[]>,
+  lang: Lang,
+): Promise<Map<string, FilmLines>> {
+  const spoken = [...films].filter(([, subtitles]) => subtitles.length > 0);
+  if (lang === 'en') {
+    return new Map(spoken.map(([uid, s]) => [uid, s.map((l) => [l.from, l.to, l.text])]));
+  }
+  if (spoken.length === 0) return new Map();
+  const { data, error } = await createUncachedServiceClient()
+    .from('translations')
+    .select('source_sha, value')
+    .eq('lang', lang)
+    .eq('kind', 'film')
+    .in(
+      'source_sha',
+      spoken.map(([, s]) => sha(filmSource(s))),
+    );
+  if (error) throw new Error(`translations: ${error.message}`);
+  const bySha = new Map(data.map((r) => [r.source_sha, r.value]));
+  return new Map(
+    spoken.flatMap(([uid, s]) => {
+      const lines = filmLinesSchema.safeParse(bySha.get(sha(filmSource(s))));
+      const placed = lines.success ? putOnFilm(s, lines.data) : null;
+      return placed ? [[uid, placed] as const] : [];
+    }),
+  );
+}

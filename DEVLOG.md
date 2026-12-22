@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 06:21 UTC — phase1134: a client's Community Picks page in five languages, its films' subtitles with it
+
+**Owner**: 「多语言支持最主要的用途是分享community picks的网页版可以切换语言 并且切换以后要把对应字幕加到视频里」. It takes back his 「不要中文 全英文就好」 of 2026-12-19 on these pages (phase1063.27); CLAUDE.md §1 says so now.
+**What a client sees** (`/p/<code>`): the page opens in the link's `?lang=`, else the language chosen there before (cookie `percho-lang`, path `/p`), else their browser's. A button beside the agent's picture changes it: the phone's own picker, five names each in itself. The page comes back from the server in that language; what is open stays open and a film playing plays on. The choice goes into the address, so a link sent on opens in it.
+**Subtitles** (`Film.tsx`): the app's own lines (`translations`), drawn over the film in the app's face, 16–22 px, above the player's controls, with a scrim while a line is up. The same lines are cues of a text track: it says which line is spoken, and at full screen — where only the video is shown — the player draws them. English has its subtitles too, as in the app; until now this page had none. An agent's own Spotlight has none.
+**Where the words are**: the page's buttons in `words.ts`, one typed object a language; the server's lines (conditions, why a place is there, figures, kinds, links) through the app's dictionary, on the server (`lib/picks/say.ts`), so the page does not carry it. New part `lang-words/picks.ts`. No model is asked anything: 18 of the 20 open lists have the drafted letter, which is in the dictionary; a note with one line of the agent's own stays whole as they wrote it, as do their reasons.
+**Stays English**: agents' own words, the FMLS lines and notice, a home's page, the agent's Preview bar, the emails to a follower.
+**Found**: "Shopping" was missing from the dictionary, so the app's page after a film had it in English; in now, on phones with the next OTA. Another session has phase1133 (a demo); this one is 1134, its first two commits say 1133.
+**Checks**: typecheck clean; tests, new: the letter, every line the server can word, every language keeps its figures and names. On the preview deploy in Chrome at 390 wide, with `preview=1` (nothing recorded), one page at a time: a Korean browser opens Korean; a film kept its place through four changes of language, its lines changing; link, kept choice and browser each win in turn; four answers fit in every language; the player draws the lines when the iPhone's full-screen event comes. No homes list was opened.
+**Not checked**: on an iPhone. Safari's own full screen is the thing to try first.
+**Open**: Korean, Spanish and Vietnamese subtitles were made cue by cue and follow the English order ("North Gwinnett High a 2.3 / millas"); redoing them the Chinese way is about $9 in all, his to decide. A client who has the app opens the link in the app's own Picks screen, which is English.
+
 ## 2026-12-22 05:47 UTC — phase1132.2: OTA — Send picks on a map; the Language list without "Same as phone"; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」, on phase1132, told that phase1131 goes with it.

@@ -185,6 +185,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Around {x}': ['{x} 周边', '{x} 주변', 'Cerca de {x}', 'Quanh {x}'],
   Around: ['周边', '주변', 'Alrededor', 'Xung quanh'],
   Loading: ['加载中', '불러오는 중', 'Cargando', 'Đang tải'],
+  Shopping: ['购物', '쇼핑', 'Compras', 'Mua sắm'],
   'Groceries & errands': ['买菜和日常', '장보기와 볼일', 'Súper y recados', 'Đi chợ và việc vặt'],
   'Eat & drink': ['吃喝', '먹고 마시기', 'Comer y beber', 'Ăn uống'],
   'Things to do': ['好玩的', '즐길 거리', 'Qué hacer', 'Vui chơi'],
