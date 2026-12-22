@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Choose communities：精简顶部</title>
+<style>
+@font-face{font-family:"TabBarIcons";src:url(/demos/picks-filter-v2/icons.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F4F2;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1260px;margin:0 auto;padding:24px 0 80px}
+.txt{padding:0 16px;max-width:820px}
+h1{font-size:25px;line-height:1.3;margin:0 0 10px}
+h2{font-size:20px;margin:0 0 8px}
+p,li{font-size:15px;line-height:1.7;color:#333}
+p{margin:0 0 10px}ul,ol{margin:0 0 12px;padding-left:22px}
+section{margin-top:30px;border-top:2px solid #111;padding-top:18px}
+.row{display:flex;gap:18px;overflow-x:auto;padding:6px 10px 18px;align-items:flex-start;scroll-snap-type:x proximity}
+.col{flex:0 0 auto;scroll-snap-align:center}
+.lbl{font-size:15px;font-weight:700;margin:0 4px 8px;color:#0E4534}.lbl.old{color:#737373}
+.dev{width:375px;height:760px;border-radius:36px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D9D9D9,0 8px 26px rgba(0,0,0,.12)}
+.figs{display:grid;gap:8px;width:343px}.figs.c3{grid-template-columns:repeat(3,1fr)}.figs.c2{grid-template-columns:1fr 1fr}
+.figs div{background:#F2F2F2;border-radius:8px;padding:6px 10px}.figs b{display:block;font-size:15px;line-height:1.25}.figs span{font-size:11px;color:#5E5E5E}
+.pc{background:#fff;border-radius:16px;box-shadow:0 0 0 1px #D9D9D9;padding:14px;width:371px}.pc h3{font-size:19px;margin:0}.pc small{display:block;font-size:13px;color:#5E5E5E;margin-bottom:10px}.pc+.pc{margin-top:12px}
+.ask{background:#fff;border:1px solid #E2E2E2;border-radius:14px;padding:16px 18px;margin:0 16px;max-width:790px}
+.ask li{margin-bottom:8px}
+input,textarea{font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="txt">
+<h1>Choose communities：精简顶部</h1>
+<p>手机都能点。小区、价格和在售数量是 12 月 21 日的线上数据，客户名是编的。</p>
+</div>
+
+<section>
+<div class="txt">
+<h2>一、三个放在一起看</h2>
+<p>往左滑看下一个。</p>
+</div>
+<div class="row">
+<div class="col"><div class="lbl">①　搜索和筛选一行（推荐）</div><div class="dev" id="one"></div></div>
+<div class="col"><div class="lbl">②　筛选留着，搜索收成一个圆钮</div><div class="dev" id="pills"></div></div>
+<div class="col"><div class="lbl old">上一版的 A</div><div class="dev" id="last"></div></div>
+</div>
+<div class="txt">
+<p>①② 的照片都往上挪了大约 100 点，打开就能看到两排；上一版只看得到一排。</p>
+<p><b>①</b>：你说的放一行。左边搜索，右边只有一个 Filters，四个筛选都收在里面。搜索框现在也认城市名，打 Suwanee 就出 Suwanee 的小区。</p>
+<p><b>②</b>：四个筛选还在外面，少点一下；搜索变成最左边的放大镜，点开才是输入框。一行里还是有五个按钮，后两个要往左滑才看到。</p>
+<p>①② 一起去掉的：</p>
+<ul>
+<li><b>Find new / Saved picks 那一排</b>：Saved picks 挪到右上角，和返回同一行。没发过的 agent 不会看到它。</li>
+<li><b>大图按钮</b>：这一页只留小图。</li>
+<li><b>照片上的 Community 标签</b>：这一页全是小区，不用说；城市的片子还标 City。</li>
+<li><b>底部「0 of 10」那一行</b>：选了第一个才出现。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<div class="txt">
+<h2>二、① 选了条件之后</h2>
+<p>按钮变绿，写着用了几个条件。下面用一行小字写选了什么，不再做成按钮；右边可以 Clear。没选条件时这一行不出现。</p>
+<p>点开 Filters 是一张表：Where、Price、Home type，再往下是 More 那三类。内容和 Search 完全一样，只是放到了一起。</p>
+</div>
+<div class="row">
+<div class="col"><div class="lbl">选了两个条件</div><div class="dev" id="one-set"></div></div>
+<div class="col"><div class="lbl">点开 Filters</div><div class="dev" id="one-sheet"></div></div>
+</div>
+</section>
+
+<section>
+<div class="ask">
+<h2>怎么回</h2>
+<p style="margin:0">回「①」或「②」，我就开始做。Search 页不动，还是现在的样子。</p>
+</div>
+</section>
+</div>
+<script src="/demos/picks-filter-v2/app.js"></script>
+</body>
+</html>

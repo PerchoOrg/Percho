@@ -39,7 +39,7 @@ import {
 	View,
 } from "react-native";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
-import { ago, figuresLine, initials } from "../../../lib/agent/picks";
+import { ago, figuresLine, initials, pickTags } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -535,12 +535,9 @@ export function StepName({
 			{chosen.map((p) => {
 				const text = reasons[p.id] ?? "";
 				const writing = open.includes(p.id) || text.length > 0;
-				// Ready phrases from the card's own figures: schools, the drive, the price —
-				// always in view (owner: 「add a line不要隐藏三个数字」); a tap starts the line.
-				const ready = [
-					...p.facts,
-					...(p.price ? [`${p.price} asking`] : []),
-				].slice(0, 3);
+				// Ready phrases from the card's own figures, always in view (owner:
+				// 「add a line不要隐藏三个数字」); a tap starts the line.
+				const ready = pickTags(p);
 				return (
 					<View key={p.id} style={s.why}>
 						<View style={s.whyHead}>

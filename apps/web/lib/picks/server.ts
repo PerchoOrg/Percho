@@ -63,9 +63,9 @@ export type PickTile = {
   /** "Suwanee, GA" */
   place: string;
   cover: string;
-  /** The card's asking price, "$538K"; null when the card has none. */
+  /** The card's median price, "$538K"; null when the card has none. */
   price: string | null;
-  /** The card's other figures: "A+ schools", "6 min to I-85". */
+  /** The card's other figures: "1996 year built", "Top-rated schools". */
   facts: string[];
   /** Active homes there in the list's budget; a city counts none. */
   homes: number;

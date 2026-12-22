@@ -473,7 +473,7 @@ export type PickTile = {
 	place: string;
 	cover: string;
 	price: string | null;
-	/** "A+ schools", "6 min to I-85" */
+	/** "1996 year built", "Top-rated schools" */
 	facts: string[];
 	/** Active homes there in the list's budget. */
 	homes: number;

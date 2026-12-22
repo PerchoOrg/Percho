@@ -2,7 +2,7 @@
  * What a Community Picks list says about itself on the agent's screens
  * (phase888) — the lines under a client's name. Pure.
  */
-import type { PlaceGlance } from "@percho/shared/glance";
+import { type PlaceGlance, isPriceCell } from "@percho/shared/glance";
 import { usdShort } from "@percho/shared/money";
 import { greetingName, placesWords } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
@@ -265,14 +265,37 @@ export const pickName = (p: PickListItem) => p.savedName || p.title;
  * "$523K–$810K · A+ schools · 6 min to I-85".
  */
 export const figuresLine = (price: string | null, facts: readonly string[]) =>
-	[price, ...facts].filter(Boolean).join(" · ");
+	[price, ...facts.map(factWords)].filter(Boolean).join(" · ");
+
+/** A card's figure as a phrase: "1996 year built" → "Built 1996", "$40/mo HOA fee" → "$40/mo HOA". */
+const factWords = (fact: string) =>
+	fact.replace(/^(\d{4}) year built$/, "Built $1").replace(/ HOA fee$/, " HOA");
+
+/**
+ * A community's tags on step 3, a tap from the agent's note: the price first,
+ * then the schools, then the rest (phase1121; owner: 「name 页面 每个community
+ * 显示价格tag」). Every one of them: they were cut to three with the price
+ * last, and the HOA fee pushed it off.
+ */
+export function pickTags(p: {
+	price: string | null;
+	facts: readonly string[];
+}): string[] {
+	const facts = p.facts.map(factWords);
+	const schools = facts.filter((f) => /school/.test(f));
+	return [
+		...(p.price ? [`${p.price} median price`] : []),
+		...schools,
+		...facts.filter((f) => !schools.includes(f)),
+	];
+}
 
 /** The same from a place's glance, as a card prints it (a city's, in the City picker). */
 export function glanceLine(glance: PlaceGlance | undefined): string {
 	let price: string | null = null;
 	const facts: string[] = [];
 	for (const cell of glance?.named ?? glance?.cells ?? []) {
-		if (cell.topic === "potential" && price === null) price = cell.value;
+		if (price === null && isPriceCell(cell)) price = cell.value;
 		else facts.push(`${cell.value} ${cell.label}`);
 	}
 	return figuresLine(price, facts);

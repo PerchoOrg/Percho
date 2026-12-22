@@ -502,10 +502,11 @@ function PlaceCard({
           </div>
         ) : null}
 
-        <div className="mt-2.5 flex gap-2">
-          {place.price ? <Figure value={place.price} label={w.asking} /> : null}
-          {place.facts.slice(0, 2).map((f) => {
-            // "A+ schools", "6 min to I-85": the figure, then what it is.
+        {/* The feed card's four, two to a row (phase1121). */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          {place.price ? <Figure value={place.price} label={w.medianPrice} /> : null}
+          {place.facts.slice(0, 3).map((f) => {
+            // "Top-rated schools", "62 min to Atlanta": the figure, then what it is.
             const m = /^(\S+(?: min)?)\s+(.*)$/.exec(f);
             return <Figure key={f} value={m?.[1] ?? f} label={m?.[2] ?? ''} />;
           })}
@@ -648,7 +649,7 @@ function PlaceCard({
 
 function Figure({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex-1 rounded-lg bg-[#F2F2F2] px-2.5 py-1.5">
+    <div className="rounded-lg bg-[#F2F2F2] px-2.5 py-1.5">
       <p className="text-[15px] font-bold leading-tight">{value}</p>
       <p className="text-[11px] text-[#5E5E5E]">{label}</p>
     </div>

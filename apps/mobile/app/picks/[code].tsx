@@ -487,8 +487,11 @@ function PlaceCard({
 					</View>
 				) : null}
 				<View style={styles.figures}>
-					{place.price ? <Figure value={place.price} label="asking" /> : null}
-					{place.facts.slice(0, 2).map((f) => (
+					{/* The feed card's four, two to a row (phase1121). */}
+					{place.price ? (
+						<Figure value={place.price} label="median price" />
+					) : null}
+					{place.facts.slice(0, 3).map((f) => (
 						<Figure key={f} {...figureParts(f)} />
 					))}
 				</View>
@@ -888,9 +891,10 @@ const styles = StyleSheet.create({
 		marginTop: 10,
 	},
 	reasonTxt: { ...textStyles.footnote, color: colors.ink, flex: 1 },
-	figures: { flexDirection: "row", gap: 8, marginTop: 10 },
+	figures: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
 	figure: {
-		flex: 1,
+		flexGrow: 1,
+		flexBasis: "40%",
 		minWidth: 0,
 		backgroundColor: colors.surface2,
 		borderRadius: 8,

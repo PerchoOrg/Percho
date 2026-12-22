@@ -56,6 +56,9 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-22
+- Community Picks: a city on a client's list shows its median price again — since yesterday it showed how many people live there in the price's place ("86K")
+- Community Picks, the client's page: each place shows the same four figures as its card in the app — median price, year built, HOA fee and schools; the schools had dropped off, and the price said "asking" when it is what homes sold for
+- App, Send picks: on the Name step every community shows its price first, then schools, year built and HOA fee, each a tap away from your note. The price had dropped off
 - App, Send picks: the first step always shows a "＋ New client" button under the search box. Before, the way to add someone new appeared only after typing a name that was not in the list
 
 ### 2026-12-21

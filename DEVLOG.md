@@ -29,6 +29,29 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 01:52 UTC — phase1121.2: demo — "Choose communities" with one row over the photographs
+
+**Owner**, on `/demos/picks-filter-v1`: 「a 但是感觉按钮太多 能不能搜索框和filter放在一行？或者别的精简方式 设计设计 / 其他的听你的建议」.
+**Settled by that**: A (Search's photo tiles); bedrooms and square feet narrow the homes a client sees and the new-home notices, as the price does; the rest of phase1119's page. The top is drawn again.
+**Actions**: `/demos/picks-filter-v2` — design only, on the app's own components as v1. ① (recommended): the search box and one "Filters" button in a row; the button opens one sheet — Where (a row that opens Search's own), Price, Home type, then More's three groups — turns green with how many are set, and what is set is a line of text under it with Clear. ② the four buttons stay, the box folds into a round magnifier at the row's left.
+**Both**: Saved picks goes from the segment to words at the bar's right (not drawn for an agent with none); no size button; no "Community" tag on a tile here, a city's film keeps "City"; the tray waits for the first pick; the box finds by city as well as by name. First photograph at 278 pt (①) and 270 (②) against v1's 372, on a 375 × 760 screen.
+**Reverses**: phase904's 「city price home more一行filterimg 下一行搜索community name」 (his own word today is one row).
+**What the build will meet**, beside phase1119's list: `SearchSheet`'s parts have to be shared with the one sheet; the price slider then sits in a list that scrolls, which takes a drag on iOS (`SearchSheet` stops scrolling for it) — stop the scroll while a thumb is held. ws5 is building the in-app preview (phase1120) on the same screens.
+**Checks**: walked in Chrome — type a city, each filter with its count, drag the price, Saved picks → Use → step 3. Not on a device.
+**Next steps**: 「①」 or 「②」, then build.
+
+## 2026-12-22 01:52 UTC — phase1121.1: a city's price is its price again in Community Picks; every figure on the client's page and on step 3
+
+**Owner**: 「其他的听你的建议」, on phase1119's findings.
+**Cause**: `tourFigures` (web) and `glanceLine` (phone) took the first cell of topic `potential` as the price. A topic is the sheet a figure opens; since phase1113.2 a city's people open the same one, so all 53 filmed cities had "86K" for a price. And three readers cut the list to a number that was right before the HOA fee came (phase1106).
+**Change**
+- `isPriceCell` in `@percho/shared/glance`: the price by its words; both readers use it. Live at deploy for every app version.
+- The client's page, web and app: the card's four figures, two to a row, the price as "median price" (was the price, "asking", and two).
+- Step 3: `pickTags` — every tag, the price first, then the schools: "$563K median price", "Top-rated schools", "Built 1996", "$40/mo HOA" (235 of 244 communities had no price there). The agent's one-line figures use the same shorter words.
+**Decisions**: `facts` keep their wording in the API ("1996 year built"): an older app splits them into a figure and a label.
+**Checks**: typecheck clean; tests green (mobile 1441, web 2544); biome clean on the changed files.
+**Next steps**: the phone's half (step 3, the client's page in the app) needs an OTA on his word, with phase1117's "＋ New client".
+
 ## 2026-12-22 01:44 UTC — phase1120: demo — Picks' preview in the app only; everything shared is the client's own link
 
 **Owner**: 「Old Town Suwanee - vivian分享的时候没有从app里走 用的是preview link！她在app里只看9个社区的 你查查为啥她在app 里看不到」, then 「preview as client这个链接谁都可能分享出去啊 有没有办法避免」, then 「Preview能只做站内预览吗 所有分享出去的都是正式可以吗 给demo」.
