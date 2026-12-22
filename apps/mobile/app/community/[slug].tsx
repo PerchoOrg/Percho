@@ -74,7 +74,7 @@ import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
-import { contactAgent } from "../../lib/agent/contact";
+import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { communityDetailUrl } from "../../lib/api/base";
 import type {
 	CommunityDetailDTO,
@@ -342,7 +342,7 @@ export default function CommunityWhyScreen() {
 								agent: {
 									name: filmBy.name,
 									photoUrl: filmBy.photoUrl,
-									onPress: () => contactAgent(filmBy),
+									onPress: () => contactAgent(filmBy, askPlace(data)),
 								},
 							}
 						: {})}
@@ -417,6 +417,7 @@ export default function CommunityWhyScreen() {
 						<CommunityFilms
 							films={films}
 							playing={film}
+							place={askPlace(data)}
 							onPick={(f) => setPickedFilm(f.videoUrl)}
 						/>
 					)}

@@ -11,6 +11,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { contactAgent } from "../../lib/agent/contact";
 import type { CommunityFilmDTO } from "../../lib/community/detail-dto";
 import { filmCaption } from "../../lib/community/films";
+import type { AskPlace } from "../../state/ask";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -49,10 +50,13 @@ function Face({
 export function CommunityFilms({
 	films,
 	playing,
+	place,
 	onPick,
 }: {
 	films: readonly CommunityFilmDTO[];
 	playing: CommunityFilmDTO;
+	/** The community, for a message to the agent from here. */
+	place: AskPlace;
 	onPick: (film: CommunityFilmDTO) => void;
 }) {
 	const by = playing.by;
@@ -121,7 +125,7 @@ export function CommunityFilms({
 						)}
 					</View>
 					<Pressable
-						onPress={() => contactAgent(by)}
+						onPress={() => contactAgent(by, place)}
 						style={({ pressed }) => [styles.contact, pressed && styles.pressed]}
 						accessibilityRole="button"
 						accessibilityLabel={`Contact ${by.name}`}

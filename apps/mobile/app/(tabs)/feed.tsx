@@ -93,7 +93,7 @@ import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
-import { contactAgent } from "../../lib/agent/contact";
+import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
 import type {
@@ -2007,7 +2007,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === AGENT_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "community" && top.spotlightBy)
-					contactAgent(top.spotlightBy);
+					contactAgent(top.spotlightBy, askPlace(top));
 				return;
 			}
 			if (target === DECK_TAP_TARGET) {
