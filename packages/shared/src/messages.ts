@@ -122,6 +122,14 @@ export type MessageAgent = {
 	email: string;
 };
 
+/**
+ * An agent a buyer can find and write to (phase1151): one with a Spotlight on
+ * show under their name, and the communities those Spotlights are of.
+ */
+export type FoundAgent = MessageAgent & {
+	communities: { id: string; name: string; place: string }[];
+};
+
 /** A row of the buyer's messages. */
 export type BuyerThread = {
 	id: string;

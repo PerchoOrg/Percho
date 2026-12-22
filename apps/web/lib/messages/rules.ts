@@ -9,7 +9,9 @@
 import type {
   Blocked,
   Client,
+  FoundAgent,
   LastMessage,
+  MessageAgent,
   MessagePlace,
   ThreadItem,
 } from '@percho/shared/messages';
@@ -230,4 +232,24 @@ export function timeline(
     .map((item, i) => ({ item, i }))
     .sort((a, b) => Date.parse(a.item.at) - Date.parse(b.item.at) || a.i - b.i)
     .map((x) => x.item);
+}
+
+/**
+ * The agents a buyer can find (phase1151; owner 2026-12-22: 「message是空的时候
+ * 有没有办法搜索agent 然后说话？」, then 「做」 on `/demos/messages-tab-v6`):
+ * each once, with the communities their Spotlights on show are of. `films`
+ * newest first, so an agent stands where their latest Spotlight does.
+ */
+export function foundAgents(
+  films: readonly { agent: MessageAgent; community: FoundAgent['communities'][number] }[],
+): FoundAgent[] {
+  const agents = new Map<string, FoundAgent>();
+  for (const f of films) {
+    const known = agents.get(f.agent.id);
+    if (!known) agents.set(f.agent.id, { ...f.agent, communities: [f.community] });
+    else if (!known.communities.some((c) => c.id === f.community.id)) {
+      known.communities.push(f.community);
+    }
+  }
+  return [...agents.values()];
 }

@@ -8,6 +8,7 @@ import {
   clientGroups,
   clientOf,
   clientOrder,
+  foundAgents,
   isUnread,
   samePerson,
   timeline,
@@ -212,5 +213,34 @@ describe('timeline', () => {
       new Map([['c', place]]),
     );
     expect(items.map((i) => (i.kind === 'message' ? i.community : null))).toEqual([place, null]);
+  });
+});
+
+describe('foundAgents', () => {
+  const agent = (id: string, name: string) => ({
+    id,
+    name,
+    brokerage: null,
+    photoUrl: null,
+    phone: null,
+    email: `${id}@example.com`,
+  });
+  const place = (id: string, name: string) => ({ id, name, place: 'Grayson, GA' });
+
+  it('names each agent once, with every community their Spotlights are of', () => {
+    const out = foundAgents([
+      { agent: agent('a1', 'Vivian'), community: place('c1', 'Dove Lake') },
+      { agent: agent('a2', 'Rachel'), community: place('c2', 'Edgewater') },
+      { agent: agent('a1', 'Vivian'), community: place('c3', 'Adagio') },
+      { agent: agent('a1', 'Vivian'), community: place('c1', 'Dove Lake') },
+    ]);
+    expect(out.map((a) => [a.id, a.communities.map((c) => c.name)])).toEqual([
+      ['a1', ['Dove Lake', 'Adagio']],
+      ['a2', ['Edgewater']],
+    ]);
+  });
+
+  it('is empty without a Spotlight on show', () => {
+    expect(foundAgents([])).toEqual([]);
   });
 });

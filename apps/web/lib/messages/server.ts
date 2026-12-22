@@ -19,6 +19,7 @@ import type {
   BuyerThreadPage,
   Client,
   ClientPage,
+  FoundAgent,
   LastMessage,
   MessageAgent,
   MessagePlace,
@@ -32,6 +33,7 @@ import {
   clientGroups,
   clientOf,
   clientOrder,
+  foundAgents,
   isUnread,
   timeline,
 } from './rules';
@@ -179,6 +181,40 @@ async function act(
 }
 
 // ─── The buyer ───────────────────────────────────────────────────────────────
+
+/**
+ * The agents a buyer can write to without a card to tap (phase1151): those
+ * with a Spotlight that is live, switched on and shown under their name, and
+ * an account to answer from. What it tells of them is what their Spotlight's
+ * card already does (`spotlightCredits`).
+ */
+export async function agentsToFind(): Promise<FoundAgent[]> {
+  const { data, error } = await db()
+    .from('agent_films')
+    .select(`live_at, agents(user_id, ${AGENT_COLUMNS}), communities(id, name, city, state)`)
+    .eq('status', 'live')
+    .eq('active', true)
+    .eq('show_name', true)
+    .order('live_at', { ascending: false })
+    .limit(500);
+  if (error) throw new Error(`agent_films: ${error.message}`);
+  return foundAgents(
+    (data ?? []).flatMap((f) =>
+      f.agents?.user_id && f.communities
+        ? [
+            {
+              agent: messageAgent(f.agents),
+              community: {
+                id: f.communities.id,
+                name: f.communities.name,
+                place: [f.communities.city, f.communities.state].filter(Boolean).join(', '),
+              },
+            },
+          ]
+        : [],
+    ),
+  );
+}
 
 /** The buyer's conversations, the most recent first. */
 export async function buyerThreads(userId: string): Promise<BuyerThread[]> {

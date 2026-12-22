@@ -54,6 +54,26 @@ const movedAt = (p: PickListItem) =>
 		? p.openedAt
 		: p.createdAt;
 
+/**
+ * When a client last moved (phase1151): their last message, or a list made
+ * for them or opened by them, whichever is later. Null for a client with
+ * neither, which the server does not send.
+ */
+export function clientAt(
+	client: Client,
+	picks: readonly PickListItem[],
+): string | null {
+	const times = [
+		...(client.last ? [client.last.at] : []),
+		...picks.filter((p) => client.pickIds.includes(p.id)).map(movedAt),
+	];
+	return times.reduce<string | null>(
+		(latest, t) =>
+			latest === null || Date.parse(t) > Date.parse(latest) ? t : latest,
+		null,
+	);
+}
+
 export function clientLine(
 	client: Client,
 	picks: readonly PickListItem[],

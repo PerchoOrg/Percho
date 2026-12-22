@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 23:12 UTC — phase1151: the Agent tab's one list, rows that slide to archive, My Spotlights as banners, a buyer finds an agent
+
+**Owner**: 「做」 on `/demos/messages-tab-v6` (phase1150), with no letter for My Spotlights and no word on who can be found: both built as proposed there — b, and agents with a Spotlight on show.
+**The Agent tab** (`app/(tabs)/agent.tsx`, `lib/agent/inbox.ts`, `components/agent/AgentInbox.tsx`)
+- One list, headed Messages: the clients and the agent's own conversations with other agents, the latter told by "Your agent" beside the name. Whoever waits first, as the server orders clients, done on the phone now because a mark made there moves a row too.
+- A row is a name and one line. Seven rows, "Show more" for ten more, "Archived · N" at the list's foot. `ClientList.tsx` is deleted.
+**Archive and unread** (`components/messages/SwipeRow.tsx`, `lib/messages/marks.ts`, `state/inbox-marks.ts`)
+- A row pulled left shows Archive, pulled right Unread or Read: a pan with the pieces the feed's cards already use, not a library's swipe row that nothing here has run.
+- **Kept on the phone, not in the database**: the demo said two columns and a `db push`; there are none. A row is archived at a moment, and anything that moves it later — a message, a new list — is later than the mark, so it is back by itself with nothing to clear. Unread by hand is a mark too; Read also opens the conversation on the server where it has one, which is what reads it. The cost: marks do not follow to another phone or a reinstall — archived rows are then in the list again. Told to him.
+- `/messages/archived` lists them for either side; pulled left a row goes back. The tab counts include a row marked unread by hand.
+**My Spotlights**: each a banner the page's width, the state at its top left, the name over its foot (`SpotlightBanner.tsx`; `SpotlightTile.tsx` deleted).
+**A buyer finds an agent** (`components/messages/AgentFinder.tsx`, `app/agents.tsx`)
+- `GET /api/mobile/agents` (`agentsToFind`): agents with a Spotlight that is live, switched on and shown under their name, and an account — 2 today, with 5 and 3 Spotlights; the select was run on production first, read only. It tells what their Spotlight's card already tells. Open to anyone, as the feed is.
+- An empty Messages tab: the box (an agent's name or a community), "No messages yet", then "Agents on Percho", an agent of a liked community first. Message opens the sheet a card's button does, about the community the search named when it named one. With rows, the ＋ beside the title opens the same finder. The phase1148 list read off the feed's films is replaced by this (`likedAgents` deleted).
+**Checks**: typecheck clean in shared, mobile and web; tests mobile 1511, web 2649; no unreachable file; `pnpm check` still stops at the nine lint errors of others in `apps/web/lib/cities` and `lib/poi`. Drawn in Chrome from the real components on a mocked server, 23 states: the list with seven and with nineteen rows, "Show more", archived, rows held slid each way; the archived page for an agent, a buyer, empty; the buyer's tab with rows, empty, signed out, searched by a community, no match, in Chinese; the finder page; the banners.
+**Not checked**: on a phone — and the pull itself cannot be made in the harness, which has no gestures: the rows were drawn already slid. This is the part to try first.
+**Next steps**: 「ota」 on his word. The server half is live with this merge.
+
 ## 2026-12-22 22:53 UTC — phase1150: demo — the Agent tab's list as Messages with paging and swipes; My Spotlights larger; a buyer finds an agent
 
 **Owner**, after phase1148 on his phone: 「agent界面 clients - 用 messages 更好？ 现在显示全部很长有咩有办法分页？ you agent是干啥的 和message 可以合并吗 每一个message 能不能左右滑动可以archive 之类的？ my spotlights 进去默认用横屏的 更沉浸 / buyer 界面 message是空的时候有没有办法搜索agent 然后说话？ 设计设计」.
