@@ -43,7 +43,7 @@ rotation, not on the way in.
 - The first view is Atlanta's places (`regionAround`): one community is filmed on the South Carolina coast.
 - A mark does not pick by itself: marks stand close and Search's log has taps landing some 46 pt beside them.
 **Checks**: typecheck clean; tests green (mobile 1473, web 2568; new: the first view, what is in view, names, counts beside ticks); unreachable ok; biome clean on the changed files. The real screen walked in Chrome with Leaflet standing in for `react-native-maps`: counts add up to every place, in and in again, mark → card → tick, list and back, Suwanee typed, Townhomes, step 3 and back. Search's real screen drawn the same way from the old and the new source: every mark's place, size and words the same at three zooms. NOT on a device: the first thing to look at is a tap on a mark.
-**Next steps**: OTA on his word, with phase1127, phase1128 and what others have waiting.
+**Next steps**: OTA on his word, with phase1131 (phase1127 and phase1128 are on phones since 05:07 UTC); bases in phase1123.8.
 
 ## 2026-12-22 05:27 UTC — phase1131: the Language list without "Same as phone"
 
