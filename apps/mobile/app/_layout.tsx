@@ -153,7 +153,16 @@ export default function RootLayout() {
 					<Stack
 						screenOptions={{ headerShown: false }}
 						screenLayout={ScreenLanguage}
-					/>
+					>
+						{/* The message sheet, over the page it was opened from (phase1137). */}
+						<Stack.Screen
+							name="ask"
+							options={{
+								presentation: "transparentModal",
+								animation: "fade",
+							}}
+						/>
+					</Stack>
 					<RoleGate />
 					<ShareVideoNotice />
 					<AgentSharePanel />

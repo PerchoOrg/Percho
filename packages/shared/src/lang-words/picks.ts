@@ -114,4 +114,5 @@ export const PICKS: Readonly<Record<string, Said>> = {
   'Send my shortlist to {x}': ['把我的选择发给 {x}', '{x}님에게 내가 고른 곳 보내기', 'Enviar mi selección a {x}', 'Gửi danh sách của tôi cho {x}'],
   'Send my changes to {x}': ['把改动发给 {x}', '{x}님에게 바뀐 내용 보내기', 'Enviar mis cambios a {x}', 'Gửi thay đổi cho {x}'],
   "That didn't go through. Please try again.": ['没有发出去，请再试一次。', '보내지 못했어요. 다시 시도해 주세요.', 'No se pudo enviar. Inténtalo de nuevo.', 'Chưa gửi được. Vui lòng thử lại.'],
+  "Couldn't open these picks.": ['这份清单没打开。', '목록을 열지 못했어요.', 'No se pudo abrir esta lista.', 'Không mở được danh sách này.'],
 };

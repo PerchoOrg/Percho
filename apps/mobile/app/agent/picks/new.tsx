@@ -23,7 +23,9 @@
  *      anyone could pass on), with Share link at its foot, and Send link
  *      opens the share sheet. When the sheet closes the next client is up, and
  *      after the last the flow ends on the Agent tab (phase914; owner: 「不要
- *      那个done 很丑 send 结束后就自动返回到agent页面」).
+ *      那个done 很丑 send 结束后就自动返回到agent页面」). A client with a
+ *      conversation in the app is sent the list there, with no share sheet,
+ *      and the flow ends in that conversation (phase1137).
  *
  * A client's list is made by Create picks, from the draft as it stands; the
  * first one also saves the picks. Preview and Send bring it up to date with
@@ -76,6 +78,7 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
+import { threadOf } from "../../../lib/agent/clients";
 import {
 	draftLetter,
 	langOfClient,
@@ -101,6 +104,7 @@ export default function SendPicksScreen() {
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const agent = useAgentStore((s) => s.agent);
 	const picks = useAgentStore((s) => s.picks);
+	const clients = useAgentStore((s) => s.clients);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 	const draft = usePicksDraft((s) => s.draft);
 	const patchDraft = usePicksDraft((s) => s.patch);
@@ -233,6 +237,9 @@ export default function SendPicksScreen() {
 	};
 	const langFor = (client: string) =>
 		now().langs[client] ?? langOfClient(picks, client);
+	/** The conversation a client's list goes to, when they have one. */
+	const threadFor = (client: string) =>
+		now().threads[client] ?? threadOf(clients, client);
 	const draftFor = (client: string, lang = langFor(client)) => {
 		const { communityIds, cityIds } = placesNow();
 		return draftLetter(
@@ -319,6 +326,7 @@ export default function SendPicksScreen() {
 			});
 			return r.ok ? r.data.pick : null;
 		}
+		const threadId = threadFor(client);
 		const r = await sendPicks({
 			saved: {
 				...(cur.savedId ? { id: cur.savedId } : {}),
@@ -335,7 +343,15 @@ export default function SendPicksScreen() {
 				...places,
 				reasons: cur.reasons,
 			},
-			clients: [{ name: client, title, note: letter.note, lang }],
+			clients: [
+				{
+					name: client,
+					title,
+					note: letter.note,
+					lang,
+					...(threadId ? { threadId } : {}),
+				},
+			],
 			watchNew: cur.watchNew,
 			// A draft until it is shared (phase921).
 			draft: true,
@@ -377,15 +393,35 @@ export default function SendPicksScreen() {
 		});
 	};
 
+	/** The list into the client's conversation, which opens after the last client. */
+	const sendInApp = async (client: string, id: string, threadId: string) => {
+		setBusy(true);
+		const r = await updatePick(id, { shared: true, notify: true });
+		setBusy(false);
+		if (!r.ok) {
+			Alert.alert("Couldn’t send your picks", "Please try again.");
+			return;
+		}
+		void loadPicks();
+		if (sentTo(userId, client)) {
+			router.push({
+				pathname: "/agent/clients/[id]",
+				params: { id: threadId },
+			});
+		}
+	};
+
 	/**
 	 * The link through the share sheet; then the next client not yet sent, or
 	 * the Agent tab. Any close of the sheet counts as sent: iOS reports some
-	 * real shares as dismissed (phase911's "stuck on the last page").
+	 * real shares as dismissed (phase911's "stuck on the last page"). A client
+	 * in the app is told there instead (`sendInApp`).
 	 */
 	const share = async () => {
 		const client = d.clients[active];
 		const pick = await listNow();
 		if (!client || !pick) return;
+		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
 		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
 			() => null,
 		);
@@ -417,6 +453,18 @@ export default function SendPicksScreen() {
 	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
 	const who = activeClient ? greetingName(activeClient) : "";
 	const made = Boolean(d.lists[activeClient]);
+	const sent = d.sent.includes(activeClient);
+	const madeList = picks.find((p) => p.id === d.lists[activeClient]);
+	const inApp = madeList
+		? Boolean(madeList.threadId)
+		: threadFor(activeClient) !== null;
+	const sendLabel = inApp
+		? sent
+			? "Update"
+			: "Send"
+		: sent
+			? "Send again"
+			: "Send link";
 
 	return (
 		<KeyboardAvoidingView
@@ -586,7 +634,7 @@ export default function SendPicksScreen() {
 								<ActivityIndicator color={colors.onCard} />
 							) : (
 								<Text style={ui.ctaTxt} numberOfLines={1}>
-									{d.sent.includes(activeClient) ? "Send again" : "Send link"}
+									{sendLabel}
 								</Text>
 							)}
 						</Pressable>

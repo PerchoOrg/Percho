@@ -23,6 +23,14 @@ const NOT_A_BUYERS =
 /** The same in every language, or a mark. */
 const AS_IT_IS = new Set(["Percho", "Email", "name@example.com"]);
 
+/** On a buyer's screen, for the agent's or a developer's eyes. */
+const NOT_FOR_A_BUYER = new Set([
+	// The foot of an agent's own preview of a list.
+	"app/picks/[code].tsx: Share link",
+	// A development bundle's ranking.
+	"app/(tabs)/feed.tsx: Scores from this card on",
+]);
+
 function sources(dir: string): string[] {
 	return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
 		e.isDirectory()
@@ -47,7 +55,12 @@ const drawn = (text: string) =>
 
 function linesOf(file: string): string[] {
 	const text = readFileSync(join(ROOT, file), "utf8");
-	if (!/import \{[^}]*\bText\b[^}]*\} from "[./]+Text"/.test(text)) return [];
+	if (
+		!/import \{[^}]*\bText\b[^}]*\} from "[./]+(?:components\/)?Text"/.test(
+			text,
+		)
+	)
+		return [];
 	const src = ts.createSourceFile(
 		file,
 		text,
@@ -87,7 +100,8 @@ describe("the buyer's screens", () => {
 			.flatMap((f) =>
 				linesOf(f)
 					.filter((l) => !txKnown(l, "zh"))
-					.map((l) => `${f}: ${l}`),
+					.map((l) => `${f}: ${l}`)
+					.filter((l) => !NOT_FOR_A_BUYER.has(l)),
 			);
 		expect(missing).toEqual([]);
 	});

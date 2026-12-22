@@ -36,6 +36,7 @@ import {
 	statusCodes,
 } from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
+import { accountName } from "./account-name";
 import { accountUrl } from "./api/base";
 import { passwordFailureHint } from "./auth-form";
 import { forgetPushDevice } from "./push/device";
@@ -56,6 +57,7 @@ function fail(message: string): AuthResult {
 /** Native Apple sheet. Resolves ok:false with no error if the user bails. */
 export async function signInWithApple(): Promise<AuthResult> {
 	let identityToken: string | null;
+	let name = "";
 	try {
 		const credential = await AppleAuthentication.signInAsync({
 			requestedScopes: [
@@ -64,6 +66,9 @@ export async function signInWithApple(): Promise<AuthResult> {
 			],
 		});
 		identityToken = credential.identityToken;
+		name = [credential.fullName?.givenName, credential.fullName?.familyName]
+			.filter(Boolean)
+			.join(" ");
 	} catch (err) {
 		const code = (err as { code?: string })?.code;
 		if (code === "ERR_REQUEST_CANCELED") return CANCELED;
@@ -71,9 +76,23 @@ export async function signInWithApple(): Promise<AuthResult> {
 	}
 	if (!identityToken) return fail("Apple didn't return a sign-in token.");
 
-	const { error } = await supabase().auth.signInWithIdToken({
+	const { data, error } = await supabase().auth.signInWithIdToken({
 		provider: "apple",
 		token: identityToken,
+	});
+	if (error) return fail(error.message);
+	// Apple tells the app the name, not Supabase, and only the first time this
+	// account signs in: kept now or never known (phase1137).
+	if (name && !accountName(data.user?.user_metadata)) {
+		await setAccountName(name);
+	}
+	return { ok: true };
+}
+
+/** The name an agent sees on this account's messages (phase1137). */
+export async function setAccountName(name: string): Promise<AuthResult> {
+	const { error } = await supabase().auth.updateUser({
+		data: { full_name: name },
 	});
 	return error ? fail(error.message) : { ok: true };
 }

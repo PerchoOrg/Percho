@@ -1,27 +1,51 @@
 /**
  * Reaching the agent a card credits (phase442): their button under the heart
- * opens the phone's own action sheet — Call and Email, whichever they gave.
+ * opens the sheet that writes to them (`app/ask.tsx`, phase1137), about the
+ * community it was tapped on. An agent the server sent without an id (a card
+ * kept from before) gets the phone's own action sheet, as until then — Call
+ * and Email, whichever they gave.
  */
+import { router } from "expo-router";
 import { ActionSheetIOS, Linking, Platform } from "react-native";
+import { type AskPlace, useAskStore } from "../../state/ask";
 import type { SpotlightBy } from "../feed/card-types";
 import { Alert, say } from "../lang/alert";
 
-export function contactAgent(by: SpotlightBy): void {
+/** The community a button is on, as the sheet names it. */
+export function askPlace(c: {
+	id: string;
+	name: string;
+	city?: string | null;
+	state?: string | null;
+	heroUrl?: string | null;
+}): AskPlace {
+	return {
+		id: c.id,
+		name: c.name,
+		where: [c.city, c.state].filter(Boolean).join(", "),
+		cover: c.heroUrl ?? null,
+	};
+}
+
+export const callAgent = (phone: string) =>
+	void Linking.openURL(`tel:${phone.replace(/[^\d+]/g, "")}`).catch(() => {});
+
+export const emailAgent = (email: string) =>
+	void Linking.openURL(`mailto:${email}`).catch(() => {});
+
+export function contactAgent(by: SpotlightBy, place: AskPlace | null): void {
+	if (by.agentId) {
+		useAskStore.getState().ask({ ...by, agentId: by.agentId }, place);
+		router.push("/ask");
+		return;
+	}
 	const ways = [
 		...(by.phone
-			? [
-					{
-						label: `Call ${by.phone}`,
-						url: `tel:${by.phone.replace(/[^\d+]/g, "")}`,
-					},
-				]
+			? [{ label: `Call ${by.phone}`, go: () => callAgent(by.phone ?? "") }]
 			: []),
-		{ label: `Email ${by.email}`, url: `mailto:${by.email}` },
+		{ label: `Email ${by.email}`, go: () => emailAgent(by.email) },
 	];
-	const open = (i: number) => {
-		const way = ways[i];
-		if (way) void Linking.openURL(way.url).catch(() => {});
-	};
+	const open = (i: number) => ways[i]?.go();
 	const title = by.brokerage ? `${by.name} · ${by.brokerage}` : by.name;
 	if (Platform.OS === "ios") {
 		ActionSheetIOS.showActionSheetWithOptions(

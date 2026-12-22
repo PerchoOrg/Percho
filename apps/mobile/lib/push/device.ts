@@ -9,6 +9,10 @@ export type PushHref = Href;
 
 export async function askForPush(): Promise<void> {}
 
+export async function canAskForPush(): Promise<boolean> {
+	return false;
+}
+
 export async function registerPushIfAllowed(): Promise<void> {}
 
 export async function forgetPushDevice(): Promise<void> {}

@@ -1,11 +1,13 @@
 /**
- * Every Community Picks list an agent has made (phase890) — the Agent tab's
- * See all. New homes waiting first, then the latest; closed lists last.
+ * Every client of the agent's (phase1137) — the Agent tab's "N more". The
+ * filter by state (phase902) is over their Community Picks lists: with one
+ * chosen the page shows those lists, new homes waiting first, then the latest.
  */
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ClientList } from "../../../components/agent/ClientList";
 import { PickRow } from "../../../components/agent/PickRow";
 import {
 	type ListFilter,
@@ -17,23 +19,18 @@ import {
 	usePageCollapse,
 } from "../../../hooks/use-page-collapse";
 import { picksIn, picksInOrder } from "../../../lib/agent/picks";
-import { PICKS } from "../../../lib/agent/words";
+import { CLIENTS, PICKS } from "../../../lib/agent/words";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
-export default function AllPicksScreen() {
+export default function ClientsScreen() {
 	const insets = useSafeAreaInsets();
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
+	const clients = useAgentStore((s) => s.clients);
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
-	// Opened from the Agent tab's "more", on the filter chosen there (phase924).
-	const asked = useLocalSearchParams<{ filter?: string }>().filter;
-	const [filter, setFilter] = useState<ListFilter>(
-		asked === "active" || asked === "draft" || asked === "closed"
-			? asked
-			: "all",
-	);
+	const [filter, setFilter] = useState<ListFilter>("all");
 	const ordered = picksInOrder(picks);
 	useFocusEffect(
 		useCallback(() => {
@@ -44,7 +41,7 @@ export default function AllPicksScreen() {
 		<View style={styles.screen}>
 			<PageBar
 				onBack={() => router.back()}
-				title={PICKS.one}
+				title={CLIENTS}
 				collapsed={collapsed}
 				right={
 					<Pressable
@@ -66,15 +63,16 @@ export default function AllPicksScreen() {
 				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
 				<PageTitle flush onLayout={onTitleLayout}>
-					{PICKS.one}
+					{CLIENTS}
 				</PageTitle>
 				<View style={styles.gap} />
-				{/* Each list is its own card (phase900); closed ones come last, faded;
-				    a filter by state above them (phase902). */}
 				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
-				{picksIn(ordered, filter).map((p) => (
-					<PickRow key={p.id} pick={p} />
-				))}
+				{filter !== "all" ? (
+					// Each list is its own card (phase900).
+					picksIn(ordered, filter).map((p) => <PickRow key={p.id} pick={p} />)
+				) : clients.length > 0 ? (
+					<ClientList clients={clients} picks={picks} />
+				) : null}
 			</ScrollView>
 		</View>
 	);
