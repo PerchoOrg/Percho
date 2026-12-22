@@ -28,12 +28,17 @@ export function apnsEnvironment(
 export type PushHref =
 	| { pathname: "/agent/picks/send"; params: { id: string } }
 	| { pathname: "/agent/picks/[id]"; params: { id: string } }
-	| { pathname: "/picks/[code]"; params: { code: string } };
+	| { pathname: "/picks/[code]"; params: { code: string } }
+	| { pathname: "/messages/[id]"; params: { id: string } }
+	| { pathname: "/agent/clients/[id]"; params: { id: string } };
 
 const SEND = /^\/agent\/picks\/send\?id=([0-9a-zA-Z-]+)$/;
 /** A client sent their shortlist (phase1063): the list itself, with what they said. */
 const LIST = /^\/agent\/picks\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 const PICKS = /^\/picks\/([0-9a-zA-Z]+)$/;
+/** A message (phase1135): the buyer's conversation, or the agent's client. */
+const THREAD = /^\/messages\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
+const CLIENT = /^\/agent\/clients\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 
 /**
  * The screen for a notification's data (`{ path }`, put there by
@@ -53,5 +58,11 @@ export function notificationHref(data: unknown): PushHref | null {
 	const picks = PICKS.exec(path);
 	if (picks?.[1])
 		return { pathname: "/picks/[code]", params: { code: picks[1] } };
+	const thread = THREAD.exec(path);
+	if (thread?.[1])
+		return { pathname: "/messages/[id]", params: { id: thread[1] } };
+	const client = CLIENT.exec(path);
+	if (client?.[1])
+		return { pathname: "/agent/clients/[id]", params: { id: client[1] } };
 	return null;
 }

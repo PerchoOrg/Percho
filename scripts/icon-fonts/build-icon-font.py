@@ -124,6 +124,8 @@ GLYPHS = {
     # cross for one day (phase414) and read as CLOSE, not as dislike (owner:
     # 「让人一看就知道是不喜欢 而不是关闭」).
     "thumbsDown": "thumbs-down-fill",
+    # phase1135: calling the agent, over their messages.
+    "phone": "phone-fill",
 }
 
 
