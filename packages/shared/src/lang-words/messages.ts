@@ -1,0 +1,52 @@
+/** Messages with an agent (phase1137): the sheet, a conversation, what is asked before a report or a block. */
+import type { Said } from '../lang-tx';
+
+export const MESSAGES: Readonly<Record<string, Said>> = {
+  // The ready-made questions: the agent gets them in English.
+  'Can you show me around in person?': ['能带我实地看看吗？', '직접 같이 둘러볼 수 있을까요?', '¿Me lo puedes mostrar en persona?', 'Bạn dẫn tôi đi xem tận nơi được không?'],
+  "What doesn't the video show?": ['视频里没拍到的是什么？', '영상에 안 나온 건 뭐예요?', '¿Qué no se ve en el video?', 'Video chưa cho thấy điều gì?'],
+  'Which street here would you pick?': ['这里你会选哪条街？', '여기서 고른다면 어느 길이에요?', '¿Qué calle elegirías aquí?', 'Ở đây bạn sẽ chọn con đường nào?'],
+  'How does it compare with {x}?': ['和 {x} 比怎么样？', '{x}와(과) 비교하면 어때요?', '¿Cómo es comparado con {x}?', 'So với {x} thì thế nào?'],
+  'Which other places feel like this?': ['还有哪些地方的感觉和这里像？', '여기와 느낌이 비슷한 곳이 또 있나요?', '¿Qué otros lugares se sienten así?', 'Còn nơi nào có cảm giác giống ở đây?'],
+
+  // The sheet
+  Message: ['发消息', '메시지', 'Mensaje', 'Nhắn tin'],
+  'Message {x}': ['给 {x} 发消息', '{x}님에게 메시지', 'Mensaje para {x}', 'Nhắn cho {x}'],
+  Close: ['关闭', '닫기', 'Cerrar', 'Đóng'],
+  'Sign in to send this to {x}': ['登录后发给 {x}', '로그인하면 {x}님에게 보내요', 'Inicia sesión para enviárselo a {x}', 'Đăng nhập để gửi cho {x}'],
+  'Use email': ['用邮箱', '이메일로 하기', 'Usar correo', 'Dùng email'],
+  'What should {x} call you?': ['{x} 怎么称呼你？', '{x}님이 어떻게 부르면 될까요?', '¿Cómo quieres que te llame {x}?', '{x} nên gọi bạn là gì?'],
+  Sent: ['已发送', '보냄', 'Enviado', 'Đã gửi'],
+  'Get notified when {x} replies': ['{x} 回复时通知你', '{x}님이 답하면 알림 받기', 'Recibe un aviso cuando {x} responda', 'Nhận thông báo khi {x} trả lời'],
+  'Turn on': ['打开', '켜기', 'Activar', 'Bật'],
+
+  // A conversation
+  Messages: ['消息', '메시지', 'Mensajes', 'Tin nhắn'],
+  Open: ['打开', '열기', 'Abrir', 'Mở'],
+  Today: ['今天', '오늘', 'Hoy', 'Hôm nay'],
+  Yesterday: ['昨天', '어제', 'Ayer', 'Hôm qua'],
+  '{n1}:{n2} AM': ['上午 {n1}:{n2}', '오전 {n1}:{n2}', '{n1}:{n2} a. m.', '{n1}:{n2} SA'],
+  '{n1}:{n2} PM': ['下午 {n1}:{n2}', '오후 {n1}:{n2}', '{n1}:{n2} p. m.', '{n1}:{n2} CH'],
+  'Sign in to read your messages.': ['登录后看你的消息。', '로그인하면 메시지를 볼 수 있어요.', 'Inicia sesión para leer tus mensajes.', 'Đăng nhập để đọc tin nhắn.'],
+  'This conversation is not here.': ['找不到这个对话。', '이 대화를 찾을 수 없어요.', 'Esta conversación no está aquí.', 'Không tìm thấy cuộc trò chuyện này.'],
+
+  // Report and block
+  'Report {x}?': ['举报 {x}？', '{x}님을 신고할까요?', '¿Reportar a {x}?', 'Báo cáo {x}?'],
+  'Percho will read the last messages here.': ['Percho 会看这里最近的几条消息。', 'Percho가 최근 메시지를 확인해요.', 'Percho leerá los últimos mensajes de aquí.', 'Percho sẽ đọc các tin nhắn gần nhất ở đây.'],
+  'Sent. Percho will look at it.': ['已提交，Percho 会处理。', '보냈어요. Percho가 확인할게요.', 'Enviado. Percho lo revisará.', 'Đã gửi. Percho sẽ xem xét.'],
+  Block: ['屏蔽', '차단', 'Bloquear', 'Chặn'],
+  'Block {x}': ['屏蔽 {x}', '{x}님 차단', 'Bloquear a {x}', 'Chặn {x}'],
+  'Block {x}?': ['屏蔽 {x}？', '{x}님을 차단할까요?', '¿Bloquear a {x}?', 'Chặn {x}?'],
+  Unblock: ['取消屏蔽', '차단 해제', 'Desbloquear', 'Bỏ chặn'],
+  'Unblock {x}': ['取消屏蔽 {x}', '{x}님 차단 해제', 'Desbloquear a {x}', 'Bỏ chặn {x}'],
+  'You blocked {x}.': ['你屏蔽了 {x}。', '{x}님을 차단했어요.', 'Bloqueaste a {x}.', 'Bạn đã chặn {x}.'],
+  'Neither of you can send messages here until you unblock.': ['取消屏蔽之前，你们都不能在这里发消息。', '차단을 풀 때까지 서로 메시지를 보낼 수 없어요.', 'Ninguno podrá enviar mensajes aquí hasta que desbloquees.', 'Cả hai không thể nhắn ở đây cho đến khi bạn bỏ chặn.'],
+  'Messages are off in this conversation.': ['这个对话不能再发消息了。', '이 대화에서는 메시지를 보낼 수 없어요.', 'Los mensajes están desactivados en esta conversación.', 'Cuộc trò chuyện này đã tắt nhắn tin.'],
+
+  // What did not go
+  "That is you. You can't message yourself.": ['这是你自己，不能给自己发消息。', '본인이에요. 자신에게는 메시지를 보낼 수 없어요.', 'Eres tú. No puedes enviarte mensajes.', 'Đây là bạn. Bạn không thể nhắn cho chính mình.'],
+  'Too many messages. Try again in a minute.': ['消息发得太多了，过一分钟再试。', '메시지를 너무 많이 보냈어요. 1분 뒤에 다시 해 주세요.', 'Demasiados mensajes. Inténtalo en un minuto.', 'Quá nhiều tin nhắn. Thử lại sau một phút.'],
+  "Couldn't reach Percho. Check your connection and try again.": ['连不上 Percho，请检查网络后再试。', 'Percho에 연결할 수 없어요. 연결을 확인하고 다시 해 주세요.', 'No se pudo conectar con Percho. Revisa tu conexión e inténtalo de nuevo.', 'Không kết nối được Percho. Kiểm tra mạng rồi thử lại.'],
+  'Sign in again to continue.': ['请重新登录。', '다시 로그인해 주세요.', 'Vuelve a iniciar sesión para continuar.', 'Đăng nhập lại để tiếp tục.'],
+  'Something went wrong. Please try again.': ['出了点问题，请再试一次。', '문제가 생겼어요. 다시 해 주세요.', 'Algo salió mal. Inténtalo de nuevo.', 'Có lỗi xảy ra. Hãy thử lại.'],
+};
