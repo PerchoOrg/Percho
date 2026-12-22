@@ -32,7 +32,6 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Image,
 	KeyboardAvoidingView,
 	Platform,
 	Pressable,
@@ -41,6 +40,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { GoogleButton } from "../components/GoogleButton";
 import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
@@ -70,8 +70,6 @@ import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 type Mode = "signIn" | "signUp" | "reset";
-
-const GOOGLE_G = require("../assets/google-g.png");
 
 const TITLES: Record<Mode, string> = {
 	signIn: "Sign in",
@@ -380,21 +378,15 @@ export default function AuthScreen() {
 								onPress={busy ? () => {} : runApple}
 							/>
 						) : null}
-						{/* Google's branding rules: white, a grey outline, the
-							    full-colour G, and "Sign in / up with Google". */}
-						<Pressable
-							style={styles.googleBtn}
+						<GoogleButton
+							label={
+								mode === "signUp"
+									? "Sign up with Google"
+									: "Sign in with Google"
+							}
 							onPress={runGoogle}
 							disabled={busy}
-							accessibilityRole="button"
-						>
-							<Image source={GOOGLE_G} style={styles.googleG} />
-							<Text style={styles.googleTxt}>
-								{mode === "signUp"
-									? "Sign up with Google"
-									: "Sign in with Google"}
-							</Text>
-						</Pressable>
+						/>
 					</>
 				) : null}
 
@@ -450,19 +442,6 @@ const styles = StyleSheet.create({
 		marginBottom: 28,
 	},
 	appleBtn: { height: 48, width: "100%", marginBottom: 12 },
-	googleBtn: {
-		height: 48,
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 10,
-		backgroundColor: "#FFFFFF",
-		borderWidth: 1,
-		borderColor: "#747775",
-		borderRadius: radii.btn,
-	},
-	googleG: { width: 18, height: 18 },
-	googleTxt: { ...textStyles.headline, color: "#1F1F1F" },
 	divider: {
 		...textStyles.footnote,
 		color: colors.ink3,
