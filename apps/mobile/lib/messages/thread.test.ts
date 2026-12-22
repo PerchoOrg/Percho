@@ -1,0 +1,95 @@
+import type { MessagePlace, ThreadItem } from "@percho/shared/messages";
+import { describe, expect, it } from "vitest";
+import { clock, day, firstName, rowTime, threadRows } from "./thread";
+
+const now = new Date(2026, 11, 21, 15, 0);
+const at = (d: number, h: number, m = 0) =>
+	new Date(2026, 11, d, h, m).toISOString();
+
+const place = (id: string): MessagePlace => ({
+	id,
+	slug: id,
+	name: id,
+	place: "Suwanee, GA",
+	cover: null,
+});
+
+const message = (
+	id: string,
+	when: string,
+	community: MessagePlace | null = null,
+	mine = true,
+): ThreadItem => ({
+	kind: "message",
+	id,
+	mine,
+	body: id,
+	question: null,
+	community,
+	at: when,
+});
+
+describe("times", () => {
+	it("writes the clock by hand", () => {
+		expect(clock(new Date(2026, 0, 1, 0, 5))).toBe("12:05 AM");
+		expect(clock(new Date(2026, 0, 1, 9, 41))).toBe("9:41 AM");
+		expect(clock(new Date(2026, 0, 1, 12, 0))).toBe("12:00 PM");
+		expect(clock(new Date(2026, 0, 1, 23, 59))).toBe("11:59 PM");
+	});
+
+	it("names the day, with a year when it is another", () => {
+		expect(day(new Date(2026, 11, 21, 0, 1), now)).toBe("Today");
+		expect(day(new Date(2026, 11, 20, 23, 59), now)).toBe("Yesterday");
+		expect(day(new Date(2026, 11, 4), now)).toBe("Dec 4");
+		expect(day(new Date(2025, 11, 4), now)).toBe("Dec 4, 2025");
+		// The server's clock a little ahead of the phone's.
+		expect(day(new Date(2026, 11, 22, 0, 1), now)).toBe("Today");
+	});
+
+	it("gives a row the clock today and the day before that", () => {
+		expect(rowTime(at(21, 9, 41), now)).toBe("9:41 AM");
+		expect(rowTime(at(20, 9, 41), now)).toBe("Yesterday");
+	});
+});
+
+describe("threadRows", () => {
+	it("puts a time line over the first message and after a silence", () => {
+		const rows = threadRows(
+			[
+				message("a", at(20, 9)),
+				message("b", at(20, 9, 30)),
+				message("c", at(21, 8)),
+			],
+			now,
+		);
+		expect(rows.map((r) => (r.kind === "time" ? r.line : r.key))).toEqual([
+			"Yesterday · 9:00 AM",
+			"message:a",
+			"message:b",
+			"Today · 8:00 AM",
+			"message:c",
+		]);
+	});
+
+	it("shows the community once, and again when it changes", () => {
+		const rows = threadRows(
+			[
+				message("a", at(21, 9), place("x")),
+				message("b", at(21, 9, 1), null, false),
+				message("c", at(21, 9, 2), place("x")),
+				message("d", at(21, 9, 3), place("y")),
+			],
+			now,
+		);
+		expect(
+			rows.flatMap((r) => (r.kind === "about" ? [r.place.id] : [])),
+		).toEqual(["x", "y"]);
+	});
+});
+
+describe("firstName", () => {
+	it("takes the first word", () => {
+		expect(firstName("Vivian Xue")).toBe("Vivian");
+		expect(firstName("  Emily ")).toBe("Emily");
+	});
+});

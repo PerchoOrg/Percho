@@ -35,6 +35,7 @@ import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
 } from "../hooks/use-page-collapse";
+import { accountName } from "../lib/account-name";
 import { MAX_ITEMS, type NewMedia, problem } from "../lib/agent/api";
 import {
 	type Picked,
@@ -53,12 +54,6 @@ import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 type Material = { uri: string; item: NewMedia }[];
-
-/** The account's own name, when sign-in gave one (Google and Apple do). */
-function accountName(meta: Record<string, unknown> | undefined): string {
-	const n = meta?.full_name ?? meta?.name;
-	return typeof n === "string" ? n.trim() : "";
-}
 
 export default function Contribute() {
 	const insets = useSafeAreaInsets();

@@ -1,0 +1,195 @@
+/**
+ * What the buyer's and the agent's conversation screens share (phase1137): the
+ * page round a conversation, the message field at its foot, and what stands
+ * there instead — signed out, blocked, or not to be read.
+ */
+import type { Blocked, ThreadItem } from "@percho/shared/messages";
+import { router } from "expo-router";
+import type { ReactNode } from "react";
+import {
+	ActivityIndicator,
+	KeyboardAvoidingView,
+	Pressable,
+	StyleSheet,
+	View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { Conversing } from "../../hooks/use-conversation";
+import { colors, radii } from "../../theme/tokens";
+import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
+import { PageBar } from "../page-bar/PageBar";
+import { Composer } from "./Composer";
+import { Conversation, type PicksItem } from "./Conversation";
+
+export function ThreadPage<P>({
+	bar,
+	items,
+	conversation: c,
+	side,
+	onPicks,
+	children,
+}: {
+	/** Whose conversation it is: `ThreadBar`, or a plain bar until that is known. */
+	bar: ReactNode;
+	/** Null until it is read. */
+	items: readonly ThreadItem[] | null;
+	conversation: Conversing<P>;
+	side: "buyer" | "agent";
+	onPicks: (list: PicksItem) => void;
+	/** The foot, once it is read. */
+	children: ReactNode;
+}) {
+	const insets = useSafeAreaInsets();
+	return (
+		<KeyboardAvoidingView
+			style={styles.screen}
+			behavior="padding"
+			keyboardVerticalOffset={Math.min(0, 8 - insets.bottom)}
+		>
+			{bar}
+			{items ? (
+				<>
+					<Conversation
+						items={items}
+						pending={c.pending}
+						side={side}
+						onPicks={onPicks}
+					/>
+					<View style={[styles.foot, { paddingBottom: insets.bottom + 8 }]}>
+						{children}
+					</View>
+				</>
+			) : c.failed ? (
+				<State
+					line={
+						c.failed.gone ? "This conversation is not here." : c.failed.line
+					}
+					{...(c.failed.gone ? {} : { button: "Try again", onPress: c.reload })}
+				/>
+			) : (
+				<View style={styles.fill}>
+					<ActivityIndicator color={colors.ink3} />
+				</View>
+			)}
+		</KeyboardAvoidingView>
+	);
+}
+
+/** The message field, or why there is none. */
+export function MessageFoot<P>({
+	name,
+	blocked,
+	onUnblock,
+	conversation: c,
+}: {
+	/** "Vivian" */
+	name: string;
+	blocked: Blocked;
+	onUnblock: () => void;
+	conversation: Conversing<P>;
+}) {
+	if (blocked === "me")
+		return (
+			<View style={styles.off}>
+				<Text style={styles.offTxt}>{`You blocked ${name}.`}</Text>
+				<Pressable onPress={onUnblock} hitSlop={12} accessibilityRole="button">
+					<Text style={styles.offBtn}>Unblock</Text>
+				</Pressable>
+			</View>
+		);
+	if (blocked === "them")
+		return (
+			<Text style={styles.offTxt}>Messages are off in this conversation.</Text>
+		);
+	return (
+		<Composer
+			value={c.draft}
+			onChange={c.setDraft}
+			onSend={() => void c.send()}
+			sending={c.pending !== null}
+			placeholder={`Message ${name}`}
+		/>
+	);
+}
+
+/** A conversation opened with nobody signed in; blank until that is known. */
+export function SignedOutThread({
+	known,
+	onBack,
+}: {
+	known: boolean;
+	onBack: () => void;
+}) {
+	return (
+		<View style={styles.screen}>
+			<PageBar onBack={onBack} title="Messages" collapsed />
+			{known ? (
+				<State
+					line="Sign in to read your messages."
+					button="Sign in"
+					onPress={() => router.push("/auth")}
+				/>
+			) : null}
+		</View>
+	);
+}
+
+function State({
+	line,
+	button,
+	onPress,
+}: {
+	line: string;
+	button?: string;
+	onPress?: () => void;
+}) {
+	return (
+		<View style={styles.fill}>
+			<Text style={styles.stateTxt}>{line}</Text>
+			{button ? (
+				<Pressable
+					style={styles.stateBtn}
+					onPress={onPress}
+					accessibilityRole="button"
+				>
+					<Text style={styles.stateBtnTxt}>{button}</Text>
+				</Pressable>
+			) : null}
+		</View>
+	);
+}
+
+const styles = StyleSheet.create({
+	screen: { flex: 1, backgroundColor: colors.bg },
+	fill: {
+		flex: 1,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 32,
+		gap: 16,
+	},
+	foot: { paddingHorizontal: 16, paddingTop: 8 },
+	off: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 12,
+	},
+	offTxt: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		textAlign: "center",
+		paddingVertical: 12,
+	},
+	offBtn: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	stateTxt: { ...textStyles.body, color: colors.ink2, textAlign: "center" },
+	stateBtn: {
+		minHeight: 48,
+		borderRadius: radii.btn,
+		backgroundColor: colors.cta,
+		paddingHorizontal: 24,
+		justifyContent: "center",
+	},
+	stateBtnTxt: { ...textStyles.headline, color: colors.onCard },
+});
