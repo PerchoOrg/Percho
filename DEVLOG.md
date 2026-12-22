@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:06 UTC — phase1130: demo — Send picks step 2 on a map
+
+**Owner**: 「可以支持地图模式添加community吗」.
+**Answer**: yes, in JavaScript alone, so by OTA: `react-native-maps` is in every build, all 244 filmed communities have a point, and `PickTile.at` already carries it.
+**Actions**: `/demos/picks-map-v1` — design only. The list, the bar, the sheet of filters, the cards' rows, the Map / List button and the foot are the app's own components through react-native-web; the map is Leaflet over OpenStreetMap, standing in for Apple's.
+**Design**: Search's Map / List button (`ViewSwitch`) floats over the photographs. On the map the box and Filters stay and the title goes. Marks that would lie over each other are one bubble with a count, a tap goes in; a mark alone is its median price. With 20 or fewer in view their cards stand along the foot, west to east, as on Search's map (`MapRail`); swiping turns the mark black. A tap on a mark brings its card up, a tap on the card ticks it. A picked mark is green with a tick and never joins a bubble. One selection for both faces; the tray and Continue as they are. A city's film is not a point and stays in the list.
+**Decisions**: a mark does not tick by itself: marks stand close, and Search's map has a record of taps landing beside the mark (phase417–418). Offered as 「直接选」. One more button on a page he had thinned the day before, so it is the one Search already has, in the same place.
+**What the build will meet**: Search's tap resolver (`clusterAt`, the gesture-handler tap) rather than `Marker.onPress`; `MapRail` needs a tick at a card's right; the first view fits Atlanta's places, not Fripp Island, SC (the one filmed far away), unless only it passes; the photographs keep their place when coming back from the map.
+**Checks**: walked in Chrome — bubbles add up to every place, in and in again to the cards, mark → card → tick → list and back, typed "Suw", 393 wide with no sideways scroll. Not on a device.
+**Next steps**: 「做」 or 「直接选」.
+
 ## 2026-12-22 05:00 UTC — phase1123.7: production database down 03:29–04:51 UTC, brought on by my own screen checks
 
 **What people saw**: the app's feed, community and city pages did not load for 82 minutes; the site's front page did. The minute check says 03:28 fine, 03:29 no answer.
