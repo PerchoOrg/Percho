@@ -1,10 +1,10 @@
 /**
- * Writes `scripts/admin/data/osm-region.json`: the on-ramps, hospitals and
- * fire stations of Georgia and a margin around it, which `community:highway`
- * and `community:safety` read instead of a public server (phase1145; why is
- * in `apps/web/lib/communities/osm-region.ts`).
+ * Writes `scripts/admin/data/osm-region.json`: the on-ramps, hospitals, fire
+ * stations, schools and everyday places of Georgia and a margin around it,
+ * which `community:highway` and `community:safety` read instead of a public
+ * server (phase1145; why is in `apps/web/lib/communities/osm-region.ts`).
  *
- * Run by hand, when an interchange or a hospital has opened:
+ * Run by hand every few months, or when an interchange or a hospital has opened:
  *
  *   pnpm --filter @percho/web osm:region
  *
@@ -19,8 +19,11 @@ import { fileURLToPath } from 'node:url';
 import {
   type Box,
   type DrawnRoad,
+  EVERYDAY,
   type NamedPoint,
   type OsmRegion,
+  type Tags,
+  namedPoint,
   rampsOf,
   takesEmergencies,
 } from '../../apps/web/lib/communities/osm-region.js';
@@ -54,16 +57,26 @@ async function ask<T>(sql: string): Promise<T[]> {
   throw new Error(`Postpass ${why}`);
 }
 
+/** The tags the file is sorted by; each is a column of its row, under its own name. */
+const TAGS = [
+  'amenity',
+  'shop',
+  'leisure',
+  'name',
+  'brand',
+  'emergency',
+  'healthcare',
+  'healthcare:speciality',
+  'website',
+  'contact:website',
+];
+
 interface PlaceRow {
   osm_type: string;
   osm_id: number;
-  amenity: string;
-  name: string;
-  emergency: string | null;
-  healthcare: string | null;
-  speciality: string | null;
   lat: number;
   lng: number;
+  [tag: string]: string | number | null;
 }
 
 interface RoadRow {
@@ -78,6 +91,8 @@ const at = (n: number) => Math.round(n * 1e5) / 1e5;
 const byPlace = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
   a.lat - b.lat || a.lng - b.lng;
 
+const oneLine = (entry: string) => JSON.stringify(JSON.parse(entry));
+
 async function main() {
   // By OSM id: what crosses a square's edge is answered in both.
   const places = new Map<string, PlaceRow>();
@@ -86,7 +101,7 @@ async function main() {
     for (let lng = AREA.w; lng < AREA.e; lng++) {
       const inSquare = `geom && ST_MakeEnvelope(${lng},${lat},${lng + 1},${lat + 1},4326)`;
       for (const p of await ask<PlaceRow>(
-        `SELECT osm_type, osm_id, tags->>'amenity' AS amenity, tags->>'name' AS name, tags->>'emergency' AS emergency, tags->>'healthcare' AS healthcare, tags->>'healthcare:speciality' AS speciality, ST_Y(ST_Centroid(ST_Envelope(geom))) AS lat, ST_X(ST_Centroid(ST_Envelope(geom))) AS lng FROM postpass_pointpolygon WHERE (tags->>'amenity'='hospital' OR tags->>'amenity'='fire_station') AND ${inSquare}`,
+        `SELECT osm_type, osm_id, ${TAGS.map((t) => `tags->>'${t}' AS "${t}"`).join(', ')}, ST_Y(ST_Centroid(ST_Envelope(geom))) AS lat, ST_X(ST_Centroid(ST_Envelope(geom))) AS lng FROM postpass_pointpolygon WHERE (tags->>'amenity' IN ('hospital','fire_station','school','pharmacy','library') OR tags->>'shop' IN ('supermarket','wholesale') OR tags->>'leisure'='park') AND tags->>'name' IS NOT NULL AND ${inSquare}`,
       ))
         places.set(`${p.osm_type}${p.osm_id}`, p);
       for (const r of await ask<RoadRow>(
@@ -109,11 +124,10 @@ async function main() {
             : g.coordinates) as [number, number][],
         };
       });
-  const named = (keep: (p: PlaceRow) => boolean): NamedPoint[] =>
+  const named = (keep: (t: Tags) => boolean): NamedPoint[] =>
     [...places.values()]
-      // "Abbotts Bridge Unit;CRNRA - Abbotts Bridge Unit": two names in one tag, not a name.
-      .filter((p) => p.name?.trim() && !p.name.includes(';') && keep(p))
-      .map((p) => ({ name: p.name.trim(), lat: at(p.lat), lng: at(p.lng) }))
+      .filter((p) => keep(p as Tags))
+      .flatMap((p) => namedPoint(p as Tags, at(p.lat), at(p.lng)) ?? [])
       .sort(byPlace);
 
   const region: OsmRegion = {
@@ -122,27 +136,18 @@ async function main() {
     ramps: rampsOf(drawn('motorway_link'), drawn('motorway'))
       .map((r) => ({ ...r, lat: at(r.lat), lng: at(r.lng) }))
       .sort(byPlace),
-    hospitals: named(
-      (p) =>
-        p.amenity === 'hospital' &&
-        takesEmergencies({
-          name: p.name,
-          emergency: p.emergency,
-          healthcare: p.healthcare,
-          'healthcare:speciality': p.speciality,
-        }),
-    ),
-    fire: named((p) => p.amenity === 'fire_station'),
+    hospitals: named((t) => t.amenity === 'hospital' && takesEmergencies(t)),
+    fire: named((t) => t.amenity === 'fire_station'),
+    schools: named((t) => t.amenity === 'school'),
+    everyday: EVERYDAY.map((k) => ({ kind: k.kind, places: named(k.is) })),
   };
   // One entry a line, so a re-run's diff is what changed on the map.
-  const list = (rows: readonly object[]) =>
-    `[\n${rows.map((r) => `    ${JSON.stringify(r)}`).join(',\n')}\n  ]`;
   writeFileSync(
     FILE,
-    `{\n  "asOf": ${JSON.stringify(region.asOf)},\n  "area": ${JSON.stringify(region.area)},\n  "ramps": ${list(region.ramps)},\n  "hospitals": ${list(region.hospitals)},\n  "fire": ${list(region.fire)}\n}\n`,
+    `${JSON.stringify(region, null, 1).replace(/\{\n\s+"(name|lat)"[^}]*\}/g, oneLine)}\n`,
   );
   console.log(
-    `${region.ramps.length} on-ramps, ${region.hospitals.length} hospitals, ${region.fire.length} fire stations → ${FILE}`,
+    `${region.ramps.length} on-ramps, ${region.hospitals.length} hospitals, ${region.fire.length} fire stations, ${region.schools.length} schools, ${region.everyday.map((k) => `${k.places.length} ${k.kind}`).join(', ')} → ${FILE}`,
   );
 }
 

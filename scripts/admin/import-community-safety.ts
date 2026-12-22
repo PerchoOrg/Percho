@@ -16,7 +16,8 @@
  * Both services are free and keyless: one OpenStreetMap request for the whole
  * batch, one FEMA request per community. In Georgia no OpenStreetMap request
  * either since phase1145: its hospitals and fire stations are in
- * `data/osm-region.json`. This is for the communities named on
+ * `data/osm-region.json`, and since phase1147 everything `--cities` reads from
+ * the map. This is for the communities named on
  * the command line (the ones with a film), not a crawl of all 22,730.
  *
  *   pnpm --filter @percho/web community:safety sawnee-village windward
@@ -60,8 +61,10 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import {
   type Box,
+  type NamedPoint,
   type OsmRegion,
   covers,
+  namedPoint,
   takesEmergencies,
   within,
 } from '../../apps/web/lib/communities/osm-region.js';
@@ -120,14 +123,6 @@ async function flood(lat: number, lng: number): Promise<SafetyFacts['flood']> {
   return { zone: a.FLD_ZONE, subtype: a.ZONE_SUBTY ?? '', sfha: a.SFHA_TF === 'T' };
 }
 
-interface Place {
-  name: string;
-  lat: number;
-  lng: number;
-  /** The place's own website, where OpenStreetMap carries one. */
-  site?: string;
-}
-
 interface Element {
   lat?: number;
   lon?: number;
@@ -158,20 +153,11 @@ async function overpass(query: string): Promise<Element[]> {
   throw new Error(`Overpass ${status ?? 'gave no data'}`);
 }
 
-/** A named element as a place, with its website when it is an https one. */
-function placeOf(e: Element): Place | null {
+/** A named element as a place. */
+function placeOf(e: Element): NamedPoint | null {
   const at =
     e.center ?? (e.lat !== undefined && e.lon !== undefined ? { lat: e.lat, lon: e.lon } : null);
-  const name = e.tags?.name?.trim();
-  // "Abbotts Bridge Unit;CRNRA - Abbotts Bridge Unit": two names in one tag, not a name.
-  if (!at || !name || name.includes(';')) return null;
-  const site = (e.tags?.website ?? e.tags?.['contact:website'])?.trim();
-  return {
-    name,
-    lat: at.lat,
-    lng: at.lon,
-    ...(site?.startsWith('https://') ? { site } : {}),
-  };
+  return at && namedPoint(e.tags ?? {}, at.lat, at.lon);
 }
 
 /** The box around every point, widened by `reachM`. */
@@ -188,9 +174,6 @@ function boxAround(points: ReadonlyArray<{ lat: number; lng: number }>, reachM: 
   };
 }
 
-/** The box as Overpass reads it. */
-const boxText = (b: Box) => [b.s, b.w, b.n, b.e].map((n) => n.toFixed(4)).join(',');
-
 /**
  * Every hospital and fire station around the communities asked for, in ONE
  * request. The public Overpass instances throttle hard — a request per
@@ -198,15 +181,15 @@ const boxText = (b: Box) => [b.s, b.w, b.n, b.e].map((n) => n.toFixed(4)).join('
  */
 async function places(
   points: ReadonlyArray<{ lat: number; lng: number }>,
-): Promise<{ hospitals: Place[]; fire: Place[] }> {
+): Promise<{ hospitals: NamedPoint[]; fire: NamedPoint[] }> {
   // Widened by the furthest a hospital may be.
   const around = boxAround(points, HOSPITAL_M);
   const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
   if (covers(region.area, around))
     return { hospitals: within(region.hospitals, around), fire: within(region.fire, around) };
-  const box = boxText(around);
+  const box = [around.s, around.w, around.n, around.e].map((n) => n.toFixed(4)).join(',');
   const query = `[out:json][timeout:90];(nwr["amenity"="hospital"](${box});nwr["amenity"="fire_station"](${box}););out center tags;`;
-  const out: { hospitals: Place[]; fire: Place[] } = { hospitals: [], fire: [] };
+  const out: { hospitals: NamedPoint[]; fire: NamedPoint[] } = { hospitals: [], fire: [] };
   for (const e of await overpass(query)) {
     const place = placeOf(e);
     if (!place || !e.tags) continue;
@@ -220,7 +203,7 @@ async function places(
 function closest(
   lat: number,
   lng: number,
-  among: readonly Place[],
+  among: readonly NamedPoint[],
   withinM: number,
 ): { name: string; miles: number } | undefined {
   const near = nearest(lat, lng, among, withinM, 1)[0];
@@ -237,7 +220,7 @@ interface Near {
 function nearest(
   lat: number,
   lng: number,
-  among: readonly Place[],
+  among: readonly NamedPoint[],
   withinM: number,
   count: number,
 ): Near[] {
@@ -261,24 +244,6 @@ const SCHOOL_M = 20_000;
 /** How many places of a kind the page's sheet lists. */
 const EVERYDAY_COUNT = 5;
 
-/** The page's everyday kinds, in its order, and the OSM tags each is read from. */
-const EVERYDAY: ReadonlyArray<{
-  kind: string;
-  is: (t: Record<string, string | undefined>) => boolean;
-}> = [
-  // A chain's store (OSM's `brand`): the nearest "supermarket" to Cumming's
-  // centre is a butcher's counter, which is not where the week's shopping is done.
-  { kind: 'Groceries', is: (t) => t.shop === 'supermarket' && !!t.brand },
-  // `shop=wholesale` is also restaurant suppliers; a household's are these three.
-  {
-    kind: 'Wholesale',
-    is: (t) => t.shop === 'wholesale' && /costco|sam's club|bj's/i.test(t.name ?? ''),
-  },
-  { kind: 'Pharmacy', is: (t) => t.amenity === 'pharmacy' },
-  { kind: 'Park', is: (t) => t.leisure === 'park' },
-  { kind: 'Library', is: (t) => t.amenity === 'library' },
-];
-
 /** A school's name as the two sources can both spell it. */
 const schoolKey = (name: string) =>
   name
@@ -288,27 +253,17 @@ const schoolKey = (name: string) =>
     .trim();
 
 /**
- * Everything the city page names around a city's centre, in ONE request (see
- * `places`): hospitals, everyday places and schools.
+ * Everything the city page names around a city's centre — hospitals, everyday
+ * places and schools — from the file. Every city Percho has is in it, so there
+ * is no server to ask for one that is not: the file is made wider.
  */
-async function cityPlaces(points: ReadonlyArray<{ lat: number; lng: number }>) {
-  const box = boxText(boxAround(points, HOSPITAL_M));
-  const query = `[out:json][timeout:120];(nwr["amenity"~"^(hospital|pharmacy|library|school)$"](${box});nwr["shop"~"^(supermarket|wholesale)$"](${box});nwr["leisure"="park"]["name"](${box}););out center tags;`;
-  const out = {
-    hospitals: [] as Place[],
-    schools: [] as Place[],
-    everyday: EVERYDAY.map((k) => ({ kind: k.kind, places: [] as Place[] })),
-  };
-  for (const e of await overpass(query)) {
-    const place = placeOf(e);
-    const tags = e.tags;
-    if (!place || !tags) continue;
-    if (tags.amenity === 'school') out.schools.push(place);
-    else if (tags.amenity === 'hospital') {
-      if (takesEmergencies(tags)) out.hospitals.push(place);
-    } else EVERYDAY.forEach((k, i) => k.is(tags) && out.everyday[i]?.places.push(place));
-  }
-  return out;
+function cityPlaces(points: ReadonlyArray<{ lat: number; lng: number }>): OsmRegion {
+  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+  if (!covers(region.area, boxAround(points, HOSPITAL_M)))
+    throw new Error(
+      'a city is outside data/osm-region.json: widen AREA in build-osm-region.ts, then pnpm osm:region',
+    );
+  return region;
 }
 
 /** Tracts this close to the centre are the city's — `build-city-schools.ts` draws schools about as far. */
@@ -419,7 +374,11 @@ async function hazards(lat: number, lng: number): Promise<Hazards | undefined> {
  * The websites of the schools around a point, by `schoolKey`. A name two
  * schools in reach share is left out: the page would link one of them wrongly.
  */
-function schoolSites(lat: number, lng: number, schools: readonly Place[]): Record<string, string> {
+function schoolSites(
+  lat: number,
+  lng: number,
+  schools: readonly NamedPoint[],
+): Record<string, string> {
   const near = schools.filter((p) => milesBetween(lat, lng, p.lat, p.lng) * 1609.34 <= SCHOOL_M);
   const count = new Map<string, number>();
   for (const p of near) count.set(schoolKey(p.name), (count.get(schoolKey(p.name)) ?? 0) + 1);
@@ -478,7 +437,7 @@ async function main() {
         ? [{ slug: c.slug as string, lat: c.lat, lng: c.lng }]
         : [],
     );
-    const around = await cityPlaces(cities);
+    const around = cityPlaces(cities);
     const out: Record<string, Hazards> = {};
     const nearby: Record<
       string,

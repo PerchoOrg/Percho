@@ -1,7 +1,8 @@
 /**
- * What a community page reads from OpenStreetMap — the highway on-ramps, the
- * hospitals and the fire stations — kept in a file for Georgia and a margin
- * around it (phase1145), so a film's `explore` step asks no public server.
+ * What a community's and a city's pages read from OpenStreetMap — the highway
+ * on-ramps, the hospitals, the fire stations; for a city also the everyday
+ * places and the schools' websites (phase1147) — kept in a file for Georgia
+ * and a margin around it (phase1145), so no film asks a public server.
  *
  * 2026-12-22: the three Overpass servers the importers take turns with were
  * down at once (one full, one without its database, one silent), and every
@@ -10,7 +11,7 @@
  *
  * `scripts/admin/build-osm-region.ts` writes the file;
  * `import-community-highway.ts` and `import-community-safety.ts` read it, and
- * ask Overpass only for a place outside it.
+ * ask Overpass only for a community outside it.
  *
  * Pure: the callers fetch and read files.
  */
@@ -32,6 +33,8 @@ export interface NamedPoint {
   name: string;
   lat: number;
   lng: number;
+  /** The place's own website, where OpenStreetMap carries one. */
+  site?: string;
 }
 
 export interface OsmRegion {
@@ -40,7 +43,37 @@ export interface OsmRegion {
   ramps: Ramp[];
   hospitals: NamedPoint[];
   fire: NamedPoint[];
+  schools: NamedPoint[];
+  /** The `EVERYDAY` kinds, in that order. */
+  everyday: { kind: string; places: NamedPoint[] }[];
 }
+
+/** A thing on the map as OpenStreetMap describes it. */
+export type Tags = Record<string, string | null | undefined>;
+
+/** A named thing as a place, with its website when it is an https one. */
+export function namedPoint(tags: Tags, lat: number, lng: number): NamedPoint | null {
+  const name = tags.name?.trim();
+  // "Abbotts Bridge Unit;CRNRA - Abbotts Bridge Unit": two names in one tag, not a name.
+  if (!name || name.includes(';')) return null;
+  const site = (tags.website ?? tags['contact:website'])?.trim();
+  return { name, lat, lng, ...(site?.startsWith('https://') ? { site } : {}) };
+}
+
+/** A city page's everyday kinds, in its order, and the OSM tags each is read from. */
+export const EVERYDAY: ReadonlyArray<{ kind: string; is: (t: Tags) => boolean }> = [
+  // A chain's store (OSM's `brand`): the nearest "supermarket" to Cumming's
+  // centre is a butcher's counter, which is not where the week's shopping is done.
+  { kind: 'Groceries', is: (t) => t.shop === 'supermarket' && !!t.brand },
+  // `shop=wholesale` is also restaurant suppliers; a household's are these three.
+  {
+    kind: 'Wholesale',
+    is: (t) => t.shop === 'wholesale' && /costco|sam's club|bj's/i.test(t.name ?? ''),
+  },
+  { kind: 'Pharmacy', is: (t) => t.amenity === 'pharmacy' },
+  { kind: 'Park', is: (t) => t.leisure === 'park' },
+  { kind: 'Library', is: (t) => t.amenity === 'library' },
+];
 
 /** Whether everything asked for around a place is inside the file's area. */
 export function covers(area: Box, box: Box): boolean {
@@ -68,7 +101,7 @@ export function roadName(ref: string): string | null {
  * long-term one ("Select Specialty Hospital - Midtown Atlanta" was
  * Virginia-Highland's nearest).
  */
-export function takesEmergencies(tags: Record<string, string | null | undefined>): boolean {
+export function takesEmergencies(tags: Tags): boolean {
   if (tags.emergency === 'yes') return true;
   if (tags.emergency) return false;
   return (

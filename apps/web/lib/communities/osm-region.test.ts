@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { covers, rampsOf, roadName, takesEmergencies, within } from './osm-region';
+import {
+  EVERYDAY,
+  covers,
+  namedPoint,
+  rampsOf,
+  roadName,
+  takesEmergencies,
+  within,
+} from './osm-region';
 
 const area = { s: 30, w: -86, n: 36, e: -80 };
 
@@ -17,6 +25,36 @@ describe('within', () => {
     expect(
       within([inside, { lat: 32.1, lng: -81.1 }], { s: 33.4, w: -84.3, n: 33.9, e: -83.8 }),
     ).toEqual([inside]);
+  });
+});
+
+describe('namedPoint', () => {
+  it('keeps an https website and leaves out what is not one name', () => {
+    expect(namedPoint({ name: ' Publix ', website: 'https://publix.com' }, 1, 2)).toEqual({
+      name: 'Publix',
+      lat: 1,
+      lng: 2,
+      site: 'https://publix.com',
+    });
+    expect(namedPoint({ name: 'CVS', website: 'http://cvs.com' }, 1, 2)).toEqual({
+      name: 'CVS',
+      lat: 1,
+      lng: 2,
+    });
+    expect(namedPoint({ name: 'Abbotts Bridge Unit;CRNRA' }, 1, 2)).toBeNull();
+    expect(namedPoint({ name: null }, 1, 2)).toBeNull();
+  });
+});
+
+describe('EVERYDAY', () => {
+  const kindsOf = (tags: Record<string, string>) =>
+    EVERYDAY.filter((k) => k.is(tags)).map((k) => k.kind);
+
+  it("takes a chain's store and a household's warehouse club, not a butcher or a supplier", () => {
+    expect(kindsOf({ shop: 'supermarket', brand: 'Kroger' })).toEqual(['Groceries']);
+    expect(kindsOf({ shop: 'supermarket', name: 'The Meat Counter' })).toEqual([]);
+    expect(kindsOf({ shop: 'wholesale', name: 'Costco' })).toEqual(['Wholesale']);
+    expect(kindsOf({ shop: 'wholesale', name: 'Restaurant Depot' })).toEqual([]);
   });
 });
 
