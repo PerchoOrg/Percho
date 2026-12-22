@@ -4,9 +4,16 @@
  *
  * The conditions are the Search finder's (`FinderFilters`), sent as an object
  * here rather than the finder endpoint's query string; every value but a
- * city's name is one of a known few.
+ * city's or a school district's name is one of a known few. Search's own
+ * groups since phase1127; the bands and the highway minutes are what older
+ * apps send and lists made before hold.
  */
-import { HOME_AMENITIES, HOME_KINDS } from '@percho/shared/community-profile';
+import {
+  HOME_AMENITIES,
+  HOME_FEATURES,
+  HOME_KINDS,
+  WORK_PLACES,
+} from '@percho/shared/community-profile';
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
 import { PASS_REASONS, PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
@@ -14,6 +21,10 @@ import { z } from 'zod';
 
 const bands = PRICE_BANDS.map((b) => b.value) as [PriceBand, ...PriceBand[]];
 const kindKeys = FINDER_KINDS.map((k) => k.key) as [FinderKind, ...FinderKind[]];
+
+const dollars = z.number().int().min(0).max(100_000_000);
+/** One number, or not asked. */
+const maybe = (n: z.ZodNumber) => n.nullable().default(null);
 
 export const pickFiltersSchema = z.object({
   where: z.array(z.string().trim().min(1).max(60)).max(40).default([]),
@@ -40,9 +51,28 @@ export const pickFiltersSchema = z.object({
     .array(z.enum(['low', 'mid', 'high']))
     .max(3)
     .default([]),
+  budget: z.object({ min: dollars.nullable(), max: dollars.nullable() }).nullable().default(null),
+  commute: z
+    .object({ to: z.enum(WORK_PLACES), max: z.number().int().min(5).max(240).nullable() })
+    .nullable()
+    .default(null),
+  bedsMin: maybe(z.number().int().min(1).max(12)),
+  sqftMin: maybe(z.number().int().min(300).max(30_000)),
+  lotMin: maybe(z.number().min(0).max(100)),
+  builtSince: maybe(z.number().int().min(1800).max(2100)),
+  duesMax: maybe(z.number().int().min(0).max(20_000)),
+  features: z.array(z.enum(HOME_FEATURES)).max(HOME_FEATURES.length).default([]),
+  newHomes: z.boolean().default(false),
+  districts: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
 });
 
 export type PickFilters = z.infer<typeof pickFiltersSchema>;
+
+/** A stored list's conditions, whichever version wrote them; none when unreadable. */
+export function storedFilters(value: unknown): PickFilters {
+  const read = pickFiltersSchema.safeParse(value ?? {});
+  return read.success ? read.data : pickFiltersSchema.parse({});
+}
 
 export const pickPreviewSchema = z.object({
   filters: pickFiltersSchema,

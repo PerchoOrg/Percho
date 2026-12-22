@@ -29,13 +29,12 @@
  * never a band cut from our own figures; and nothing is offered because we
  * happen to hold it (the drive to a highway: 「对于一个外州的的人 完全是噪音」).
  *
- * Those conditions are new groups beside the old. The bands, the highway
- * minutes and the kinds stay, because the agent's Picks (its own sheet,
- * `FinderSheet`) and every app bundle older than phase1095 still send them,
- * and the server must answer those as it always did.
+ * Those conditions are new groups beside the old. The agent's Picks ask by
+ * them too since phase1127. The bands, the highway minutes and the kinds
+ * stay, because older app bundles still send them and lists made before hold
+ * them, and the server must answer those as it always did.
  */
 import {
-	HOME_AMENITIES,
 	type HomeAmenity,
 	type HomeFeature,
 	type HomeKind,
@@ -372,60 +371,6 @@ export function nearPlaces<P extends FinderPlace>(
 	return [...near].sort((a, b) => inCity(a) - inCity(b)).slice(0, NEAR_MAX);
 }
 
-/**
- * How many places are left if `value` is chosen in `group`, the other groups
- * and the kind as they stand — the figure beside every option. In a group
- * that takes several (cities, kinds, bands) it is the count for that one
- * alone; among amenities, which narrow as they add up, it is with the ones
- * already chosen.
- */
-export function countWith(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-	group: "grade" | "minutes",
-	value: number,
-): number;
-export function countWith<G extends SeveralGroup>(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-	group: G,
-	value: FinderFilters[G][number],
-): number;
-export function countWith(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-	group: FilterGroup,
-	value: unknown,
-): number {
-	const next: FinderFilters =
-		group === "grade" || group === "minutes"
-			? { ...filters, [group]: value }
-			: group === "amenities"
-				? {
-						...filters,
-						amenities: [
-							...new Set([
-								...filters.amenities,
-								...HOME_AMENITIES.filter((a) => a === value),
-							]),
-						],
-					}
-				: { ...filters, [group]: [value] };
-	return findPlaces(places, next, kind).length;
-}
-
-/** How many places are of each kind, the conditions as they stand. */
-export function countOfKind(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-): number {
-	return findPlaces(places, filters, kind).length;
-}
-
 // ─── Asking the server ───────────────────────────────────────────────────────
 
 const SEVERAL: readonly SeveralGroup[] = [
@@ -487,17 +432,6 @@ function several(labels: readonly string[], none: string): string {
 	const [first, ...rest] = labels;
 	if (first === undefined) return none;
 	return rest.length > 0 ? `${first} +${rest.length}` : first;
-}
-
-/**
- * The slots name what they are until something is chosen — "Price", not "Any
- * price" (owner, 2026-12-07: 「Price instead of anyprice」).
- */
-export function priceWords(price: readonly PriceBand[]): string {
-	return several(
-		PRICE_BANDS.filter((b) => price.includes(b.value)).map((b) => b.label),
-		"Price",
-	);
 }
 
 /** "$450K – $900K"; one figure when the two ends print alike. */
@@ -576,20 +510,6 @@ export function kindsWords(kinds: readonly HomeKind[], none = "Home"): string {
 	);
 }
 
-/** The groups behind "More", and how many of them are set. */
-export const MORE_GROUPS = [
-	"grade",
-	"minutes",
-	"amenities",
-	"built",
-	"size",
-	"dues",
-] as const satisfies readonly FilterGroup[];
-
-export function moreCount(filters: FinderFilters): number {
-	return MORE_GROUPS.filter((g) => isSet(filters[g])).length;
-}
-
 /** The groups behind Search's More (phase1095). */
 export const SEARCH_MORE_GROUPS = [
 	"bedsMin",
@@ -614,6 +534,30 @@ export function districtLabel(district: string): string {
 
 export function searchMoreCount(filters: FinderFilters): number {
 	return SEARCH_MORE_GROUPS.filter((g) => isSet(filters[g])).length;
+}
+
+/** How many things are asked for, as one Filters button counts them: Where, the price, the home type, each of More's. */
+export function filtersCount(filters: FinderFilters): number {
+	return (
+		(isSet(filters.where) || filters.commute !== null ? 1 : 0) +
+		(isSet(filters.budget) ? 1 : 0) +
+		(isSet(filters.kinds) ? 1 : 0) +
+		searchMoreCount(filters)
+	);
+}
+
+/** Them on one line under it: "North Atlanta · 45 min to Perimeter · $500K–$900K · 2 more". */
+export function filtersLine(filters: FinderFilters): string {
+	const more = searchMoreCount(filters);
+	return [
+		several([...new Set(filters.where.map(whereLabel))], ""),
+		commuteWords(filters.commute),
+		budgetWords(filters.budget, "", "–"),
+		kindsWords(filters.kinds, ""),
+		more > 0 ? `${more} more` : null,
+	]
+		.filter(Boolean)
+		.join(" · ");
 }
 
 /** How many places are left with `patch` laid over the conditions as they stand. */
@@ -699,41 +643,6 @@ export const RUSH_MAX_OPTIONS = [
 	{ value: 75, label: "75 min" },
 ] as const;
 
-/** The options behind "More", as the sheet lists them. */
-export const GRADE_OPTIONS = [
-	{ value: SCHOOL_GRADES.indexOf("A−"), label: "Great or better" },
-	{ value: SCHOOL_GRADES.indexOf("B"), label: "Good or better" },
-] as const;
-export const MINUTES_OPTIONS = [
-	{ value: 10, label: "10 min or less" },
-	{ value: 15, label: "15 min or less" },
-] as const;
-export const AMENITY_OPTIONS: readonly { value: HomeAmenity; label: string }[] =
-	[
-		{ value: "pool", label: "Pool" },
-		{ value: "clubhouse", label: "Clubhouse" },
-		{ value: "tennis", label: "Tennis" },
-		{ value: "playground", label: "Playground" },
-		{ value: "pickleball", label: "Pickleball" },
-		{ value: "gated", label: "Gated" },
-		{ value: "golf", label: "Golf" },
-		{ value: "lake", label: "Lake" },
-	];
-export const BUILT_OPTIONS: readonly { value: BuiltBand; label: string }[] = [
-	{ value: "new", label: "Since 2020" },
-	{ value: "mid", label: "2005 – 2019" },
-	{ value: "old", label: "Before 2005" },
-];
-export const SIZE_OPTIONS: readonly { value: SizeBand; label: string }[] = [
-	{ value: "small", label: "Under 2,500" },
-	{ value: "mid", label: "2,500 – 3,500" },
-	{ value: "large", label: "Over 3,500" },
-];
-export const DUES_OPTIONS: readonly { value: DuesBand; label: string }[] = [
-	{ value: "low", label: "Under $100" },
-	{ value: "mid", label: "$100 – $200" },
-	{ value: "high", label: "Over $200" },
-];
 export const KIND_OPTIONS: readonly { value: HomeKind; label: string }[] = [
 	{ value: "house", label: KIND_WORDS.house },
 	{ value: "townhome", label: KIND_WORDS.townhome },

@@ -1,11 +1,13 @@
 import { pickBriefSchema } from '@/lib/zod/buyer-brief';
 import { describe, expect, it } from 'vitest';
 import {
+  asksMoreThanPrice,
   budgetWords,
   buyerPicks,
   criteriaWords,
   defaultTitle,
   fitsList,
+  homeFitsFilters,
   inBudget,
   newHomes,
   pickCode,
@@ -13,7 +15,7 @@ import {
 } from './rules';
 
 describe('fitsList', () => {
-  const home = { price: 760_000, beds: 3, high: 'North Gwinnett', middle: null };
+  const home = { price: 760_000, beds: 3, sqft: 2_400, high: 'North Gwinnett', middle: null };
   const brief = pickBriefSchema.parse({
     price: { min: 650_000, max: 850_000 },
     bedsMin: 4,
@@ -21,14 +23,42 @@ describe('fitsList', () => {
     readOn: '2026-12-18',
   });
 
-  it('goes by the price bands on a list made in the app', () => {
-    expect(fitsList(home, { bands: ['to1m'], brief: null })).toBe(true);
-    expect(fitsList(home, { bands: ['to750'], brief: null })).toBe(false);
+  it('goes by the price bands on a list made before phase1127', () => {
+    expect(fitsList(home, { filters: { price: ['to1m'] }, brief: null })).toBe(true);
+    expect(fitsList(home, { filters: { price: ['to750'] }, brief: null })).toBe(false);
+  });
+
+  it('goes by the range, the bedrooms and the size asked for', () => {
+    const fits = (filters: Parameters<typeof homeFitsFilters>[1]) =>
+      fitsList(home, { filters, brief: null });
+    expect(fits({})).toBe(true);
+    // Both ends of a range are in it, as the finder takes them.
+    expect(fits({ budget: { min: 760_000, max: 760_000 } })).toBe(true);
+    expect(fits({ budget: { min: 775_000, max: null } })).toBe(false);
+    expect(fits({ budget: { min: null, max: 750_000 } })).toBe(false);
+    expect(fits({ bedsMin: 3 })).toBe(true);
+    expect(fits({ bedsMin: 4 })).toBe(false);
+    expect(fits({ sqftMin: 2_000 })).toBe(true);
+    expect(fits({ sqftMin: 2_500 })).toBe(false);
+  });
+
+  it('leaves out a home that does not say what was asked', () => {
+    const bare = { ...home, price: null, beds: null, sqft: null };
+    expect(homeFitsFilters(bare, {})).toBe(true);
+    expect(homeFitsFilters(bare, { budget: { min: null, max: 900_000 } })).toBe(false);
+    expect(homeFitsFilters(bare, { bedsMin: 3 })).toBe(false);
+    expect(homeFitsFilters(bare, { sqftMin: 2_000 })).toBe(false);
+  });
+
+  it('says when more than a price is asked of a home', () => {
+    expect(asksMoreThanPrice({ price: ['to750'] })).toBe(false);
+    expect(asksMoreThanPrice({ budget: { min: null, max: 900_000 }, bedsMin: null })).toBe(false);
+    expect(asksMoreThanPrice({ bedsMin: 4 })).toBe(true);
   });
 
   it('goes by the brief alone on a buyer’s own page', () => {
-    expect(fitsList(home, { bands: ['to1m'], brief })).toBe(false);
-    expect(fitsList({ ...home, beds: 4 }, { bands: [], brief })).toBe(true);
+    expect(fitsList(home, { filters: { price: ['to1m'] }, brief })).toBe(false);
+    expect(fitsList({ ...home, beds: 4 }, { filters: {}, brief })).toBe(true);
   });
 });
 
@@ -86,6 +116,9 @@ describe('budgetWords / defaultTitle', () => {
     expect(defaultTitle({ where: ['Suwanee'], price: ['to750'] })).toBe('Suwanee, $500K – $750K');
     expect(defaultTitle({ where: [], price: [] })).toBe('Communities');
     expect(defaultTitle({ where: ['Suwanee', 'Cumming', 'Canton'], price: [] })).toBe('Suwanee +2');
+    expect(
+      defaultTitle({ where: ['|north'], price: [], budget: { min: null, max: 900_000 } }),
+    ).toBe('North Atlanta up to $900K');
   });
 });
 
@@ -101,6 +134,41 @@ describe('criteriaWords', () => {
     expect(criteriaWords({ grade: 4 })).toEqual(['Good schools or better']);
     expect(criteriaWords({ price: ['under500'] })).toEqual(['Under $500K']);
     expect(criteriaWords(null)).toEqual([]);
+  });
+  it("says Search's conditions (phase1127), and not what the community shares", () => {
+    expect(
+      criteriaWords({
+        kinds: ['house'],
+        price: [],
+        budget: { min: 500_000, max: 900_000 },
+        bedsMin: 4,
+        sqftMin: 2500,
+        lotMin: 0.5,
+        builtSince: 2010,
+        features: ['basement'],
+        newHomes: true,
+        duesMax: 200,
+        districts: ['Forsyth County'],
+        amenities: ['pool'],
+        commute: { to: 'perimeter', max: 45 },
+      }),
+    ).toEqual([
+      'Houses',
+      '$500K – $900K',
+      '4+ bedrooms',
+      '2,500+ sq ft',
+      '1/2 acre lots or larger',
+      'Built since 2010',
+      'Basement',
+      'New construction',
+      'HOA at most $200 a month',
+      'Forsyth County Schools',
+      '45 min or less to Perimeter at rush hour',
+    ]);
+    // A place of work with no most, and a range open at both ends, asked nothing.
+    expect(
+      criteriaWords({ commute: { to: 'airport', max: null }, budget: { min: null, max: null } }),
+    ).toEqual([]);
   });
 });
 

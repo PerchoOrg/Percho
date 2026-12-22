@@ -63,7 +63,7 @@ import { type PushDevice, apnsFromEnv } from '../../apps/web/lib/push/apns.js';
 import type { PushMessage } from '../../apps/web/lib/push/payload.js';
 import { maskEmail } from '../../apps/web/lib/requests/ready-email.js';
 import { pickBriefOf } from '../../apps/web/lib/zod/buyer-brief.js';
-import type { PriceBand } from '../../packages/shared/src/finder.js';
+import { storedFilters } from '../../apps/web/lib/zod/community-picks.js';
 import { PASS_REASONS, PASS_REASON_WORDS } from '../../packages/shared/src/picks.js';
 
 const HOST = 'https://www.percho.co';
@@ -122,7 +122,7 @@ type Pick = {
   agent_id: string;
   client_name: string;
   title: string;
-  filters: { price?: PriceBand[] } | null;
+  filters: unknown;
   /** A buyer's brief (phase1063): the homes that are the list's are those that fit it. */
   brief: unknown;
   /** The client pressed "Send my shortlist"; and when the agent was told of it. */
@@ -138,6 +138,7 @@ type Pick = {
 type Home = MailHome &
   PushHome & {
     communityId: string;
+    sqft: number | null;
     high: string | null;
     middle: string | null;
     /** For a brief that takes only new or nearly new homes. */
@@ -189,7 +190,7 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
       const { data, error } = await sb
         .from('listings')
         .select(
-          'id, community_id, price, beds, baths, address, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
+          'id, community_id, price, beds, baths, sqft, address, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition',
         )
         .in('community_id', ids)
         .eq('status', 'active')
@@ -203,6 +204,7 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
           price: r.price,
           beds: r.beds,
           baths: r.baths,
+          sqft: r.sqft,
           address: r.address,
           high: r.high ?? null,
           middle: r.middle ?? null,
@@ -228,7 +230,7 @@ const inBudgetOf = (pick: Pick, homes: readonly Home[]) =>
   homes.filter(
     (h) =>
       pick.community_ids.includes(h.communityId) &&
-      fitsList(h, { bands: pick.filters?.price ?? [], brief: pickBriefOf(pick.brief) }),
+      fitsList(h, { filters: storedFilters(pick.filters), brief: pickBriefOf(pick.brief) }),
   );
 
 /**

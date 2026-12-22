@@ -44,6 +44,16 @@ describe('picksName', () => {
       }),
     ).toBe('Community picks for Lily & Tom and Marcus (Suwanee, Johns Creek +2, Houses)');
     expect(picksName([], { where: [], price: [], kinds: [] })).toBe('Community picks');
+    // Search's conditions (phase1127): a part of the metro, the drive, a range.
+    expect(
+      picksName(['Lily'], {
+        where: ['|north', 'Suwanee|northeast', 'Suwanee|north'],
+        price: [],
+        kinds: [],
+        budget: { min: null, max: 900_000 },
+        commute: { to: 'perimeter', max: 45 },
+      }),
+    ).toBe('Community picks for Lily (North Atlanta, Suwanee, 45 min to Perimeter, up to $900K)');
   });
   it('says city or both by what the picks hold (phase919)', () => {
     const f = { where: ['Suwanee'], price: [], kinds: [] };

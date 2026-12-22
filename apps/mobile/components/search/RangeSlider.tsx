@@ -25,6 +25,7 @@ export function RangeSlider({
 	stops,
 	low,
 	high,
+	onGrab,
 	onChange,
 	onRelease,
 	say,
@@ -34,6 +35,8 @@ export function RangeSlider({
 	stops: number;
 	low: number;
 	high: number;
+	/** A thumb was taken hold of; `onRelease` follows, moved or not. */
+	onGrab: () => void;
 	onChange: (low: number, high: number) => void;
 	onRelease: (low: number, high: number) => void;
 	/** A stop in words, for VoiceOver: "$450K". */
@@ -43,8 +46,8 @@ export function RangeSlider({
 }) {
 	const [width, setWidth] = useState(0);
 	// The responders are made once; they read what is current through this.
-	const now = useRef({ low, high, width, stops, onChange, onRelease });
-	now.current = { low, high, width, stops, onChange, onRelease };
+	const now = useRef({ low, high, width, stops, onGrab, onChange, onRelease });
+	now.current = { low, high, width, stops, onGrab, onChange, onRelease };
 
 	const responders = useMemo(() => {
 		const make = (touched: "low" | "high") => {
@@ -56,6 +59,7 @@ export function RangeSlider({
 				onPanResponderTerminationRequest: () => false,
 				onPanResponderGrant: () => {
 					const c = now.current;
+					c.onGrab();
 					// Two thumbs on top of each other: the one under the finger
 					// may be the one that cannot move. Which moves is decided by
 					// the drag's way — left the lower, right the higher.

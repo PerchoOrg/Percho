@@ -1,18 +1,18 @@
 /**
  * The steps of Send picks (phase894; drawn again in phase900, phase902 and
  * phase904 — owner's notes on the phone: Continue without counts; Saved picks
- * as cards that open or are used at once; City · Price · Home · More in one
- * row over a search by community name; three figures on one line; a line on
- * each community written only when wanted; Preview and Send). Each draws
+ * as cards that open or are used at once; a line on each community written
+ * only when wanted; Preview and Send). Each draws
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
  *   1. Clients — a search box over the clients sent to before, "＋ New client"
  *      always under it (phase1117; it showed only once a new name was typed);
  *      the chosen ones ride above as green chips.
- *   2. Communities — Find new (City · Price · Home · More, then a search by
- *      name over every community that passes, each ticked by a tap) or Saved
- *      picks (each card opens its page, or "Use" takes it on to the name).
+ *   2. Communities — a search by name or city and one Filters button over the
+ *      photographs of every community that passes, each ticked by a tap
+ *      (phase1127); or Saved picks, from the bar (each card opens its page, or
+ *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
  *      from a line on why it was picked.
@@ -22,14 +22,14 @@
  */
 import {
 	type FinderFilters,
-	kindsWords,
-	moreCount,
-	priceWords,
+	filtersCount,
+	filtersLine,
 } from "@percho/shared/finder";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
 import { useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	FlatList,
 	Image,
 	Pressable,
 	StyleSheet,
@@ -39,12 +39,14 @@ import {
 	View,
 } from "react-native";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
-import { ago, figuresLine, initials, pickTags } from "../../../lib/agent/picks";
+import { ago, initials, pickTags } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
+import { coverCardUrl } from "../../../lib/api/base";
+import { rangeShort } from "../../../lib/place/lines";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
+import { PhotoTile, PlaceTag } from "../../PlaceTile";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
-import type { FinderSheetName } from "../../search/FinderSheet";
 import { Question, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
@@ -168,271 +170,314 @@ export function StepClients({
 
 // ─── 2. Communities ─────────────────────────────────────────────────────────
 
-/** A community as a card that ticks: cover, name, where, three figures on one line, homes. */
-export function CommunityCard({
+/** "3 homes for sale" — the ones a client would see: in the price range, as large as was asked. */
+const homesWords = (n: number) =>
+	n === 0 ? "None for sale now" : `${n} ${n === 1 ? "home" : "homes"} for sale`;
+
+/** A place on its photograph, as Search draws it, with a tick; a city's own film says so. */
+function PickPhoto({
 	place,
+	rush,
+	close,
 	on,
 	blocked,
 	onPress,
 }: {
 	place: PickTile;
+	/** Rush-hour minutes to the place of work chosen, in the city's stead. */
+	rush: number | undefined;
+	/** Shown for coming close: its homes were not held to the filters, so they are not counted. */
+	close: boolean;
 	on: boolean;
 	blocked: boolean;
 	onPress: () => void;
 }) {
+	const isCity = place.kind === "city";
+	const price = place.priceRange ? rangeShort(place.priceRange) : place.price;
+	const where = isCity
+		? "City tour"
+		: rush !== undefined
+			? `${rush} min`
+			: cityOf(place);
+	const homes = isCity || close ? null : homesWords(place.homes);
 	return (
-		<Pressable
-			style={[s.card, on && s.cardOn, blocked && s.cardBlocked]}
+		<PhotoTile
+			style={s.tile}
+			imageUrl={coverCardUrl(place.cover)}
+			name={place.name}
+			{...(price ? { price } : {})}
+			small={where}
+			{...(homes ? { foot: homes } : {})}
+			big={where}
+			size="small"
+			// Every tile here is a community: only a city says what it is.
+			{...(isCity ? { corner: <PlaceTag word="City" /> } : {})}
+			picked={on}
+			dim={blocked}
 			onPress={onPress}
-			disabled={blocked}
-			accessibilityRole="checkbox"
-			accessibilityState={{ checked: on, disabled: blocked }}
-			accessibilityLabel={place.name}
-		>
-			<View style={s.cover}>
-				<Image source={{ uri: place.cover }} style={StyleSheet.absoluteFill} />
-				<View style={s.coverTick}>
-					<Tick on={on} />
-				</View>
-			</View>
-			<View style={ui.rowText}>
-				<Text style={ui.rowTitle} numberOfLines={1}>
-					{place.name}
-				</Text>
-				<Text style={s.cardLine} numberOfLines={1}>
-					{place.place.split(",")[0]}
-				</Text>
-				{/* All three on one line, the words a little smaller when they must be
-				    (owner: 「3个数字被隐藏了一些 有办法在一行显示吗」). */}
-				<Text
-					style={s.figures}
-					numberOfLines={1}
-					adjustsFontSizeToFit
-					minimumFontScale={0.7}
-				>
-					{figuresLine(place.price, place.facts)}
-				</Text>
-				{place.kind === "city" ? (
-					<Text style={[s.cardLine, s.homes]} numberOfLines={1}>
-						The city’s own tour
-					</Text>
-				) : (
-					<Text
-						style={[s.cardLine, place.homes > 0 && s.homes]}
-						numberOfLines={1}
-					>
-						{place.homes > 0
-							? `${place.homes} ${place.homes === 1 ? "home" : "homes"} for sale in budget`
-							: "None for sale in budget now"}
-					</Text>
-				)}
-			</View>
-		</Pressable>
+			accessibilityLabel={[place.name, where, price, homes]
+				.filter(Boolean)
+				.join(", ")}
+		/>
 	);
 }
 
+const cityOf = (place: PickTile) => place.place.split(",")[0] ?? place.place;
+
+type Row =
+	| { key: string; kind: "bar" }
+	| { key: string; kind: "wait" }
+	| { key: string; kind: "note"; words: string }
+	| { key: string; kind: "tiles"; tiles: PickTile[] };
+
+/**
+ * One row over the photographs (phase1127; owner, 2026-12-21, on Search's box
+ * and four buttons here: 「感觉按钮太多 能不能搜索框和filter放在一行？」, then ①
+ * off `/demos/picks-filter-v2`): a box that finds by community or city, and
+ * one Filters button that opens Search's conditions as a single sheet. What is
+ * set is a line of words under it. The row stays as the list scrolls.
+ */
 export function StepCommunities({
-	mode,
-	onMode,
-	saved,
-	coverOf,
-	onOpenSaved,
-	onUseSaved,
-	cityWords,
-	onCities,
 	filters,
-	onSheet,
+	onFilters,
+	onClear,
 	found,
+	near,
 	cities,
+	allCities,
 	finding,
+	rushOf,
 	ticked,
 	onToggle,
 }: {
-	mode: "find" | "saved";
-	onMode: (m: "find" | "saved") => void;
-	saved: readonly SavedPicks[] | null;
-	/** A community's cover, for the saved picks' strips. */
-	coverOf: (id: string) => string | undefined;
-	/** Its page: the communities, who it went to, edit. */
-	onOpenSaved: (id: string) => void;
-	/** Straight into the draft, on to the name (owner: 「选择之后进入选名字阶段」). */
-	onUseSaved: (p: SavedPicks) => void;
-	/** What the City filter says: "City", "Suwanee", "Suwanee +1". */
-	cityWords: string;
-	onCities: () => void;
 	filters: FinderFilters;
-	onSheet: (sheet: FinderSheetName) => void;
+	onFilters: () => void;
+	onClear: () => void;
+	/** The communities that pass; null until the server first answers. */
 	found: readonly PickTile[] | null;
-	/** The filmed cities the City filter names (phase916): a city's own film is a pick. */
+	/** When none does: those that miss one thing. */
+	near: readonly PickTile[];
+	/** The filmed cities named in the filters (phase916): a city's own film is a pick. */
 	cities: readonly PickTile[];
+	/** Every filmed city, for one typed by name. */
+	allCities: readonly PickTile[];
 	finding: boolean;
+	rushOf: (id: string) => number | undefined;
 	ticked: readonly string[];
 	onToggle: (id: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const more = moreCount(filters);
-	const full = ticked.length >= PICKS_MAX;
 	const q = query.trim().toLowerCase();
-	const list = q
-		? (found ?? []).filter((p) => p.name.toLowerCase().includes(q))
-		: (found ?? []);
-	return (
-		<>
-			<Question title="Choose communities" />
-			<View style={s.seg}>
-				{(["find", "saved"] as const).map((m) => (
-					<Pressable
-						key={m}
-						style={[s.segItem, mode === m && s.segOn]}
-						onPress={() => onMode(m)}
-						accessibilityRole="tab"
-						accessibilityState={{ selected: mode === m }}
-					>
-						<Text style={[s.segTxt, mode === m && s.segTxtOn]}>
-							{m === "find" ? "Find new" : "Saved picks"}
-						</Text>
-					</Pressable>
-				))}
-			</View>
+	const set = filtersCount(filters);
+	const full = ticked.length >= PICKS_MAX;
+	const none = found?.length === 0;
+	const inCities = q
+		? allCities.filter(
+				(c) => q.length > 2 && c.name.toLowerCase().startsWith(q),
+			)
+		: cities;
+	const inPlaces = (none ? near : (found ?? [])).filter(
+		(p) =>
+			!q ||
+			p.name.toLowerCase().includes(q) ||
+			cityOf(p).toLowerCase().startsWith(q),
+	);
+	const waiting = found === null || (finding && found.length === 0);
+	const note =
+		!waiting && found.length === 0
+			? near.length > 0
+				? "Nothing matches all of it. Close:"
+				: "Nothing matches."
+			: !waiting && q && inCities.length + inPlaces.length === 0
+				? set > 0
+					? "Nothing by that name with these filters."
+					: "No community or city by that name has a tour yet."
+				: null;
+	const rows: Row[] = [{ key: "bar", kind: "bar" }];
+	if (waiting) rows.push({ key: "wait", kind: "wait" });
+	const pairs = (list: readonly PickTile[]) => {
+		for (let i = 0; i < list.length; i += 2) {
+			const tiles = list.slice(i, i + 2);
+			rows.push({ key: tiles[0]?.id ?? String(i), kind: "tiles", tiles });
+		}
+	};
+	// "Close:" is said of the communities, so a named city's film stands over it.
+	if (note) {
+		pairs(inCities);
+		rows.push({ key: "note", kind: "note", words: note });
+		pairs(inPlaces);
+	} else pairs([...inCities, ...inPlaces]);
 
-			{mode === "saved" ? (
-				saved === null ? (
-					<ActivityIndicator style={s.wait} color={colors.ink3} />
-				) : saved.length === 0 ? (
-					<Text style={s.none}>
-						Picks you send are saved here, so you can send them to another
-						client.
+	const bar = (
+		<View style={s.bar}>
+			<View style={s.barRow}>
+				<View style={[s.search, s.barBox]}>
+					<SearchIcon />
+					<TextInput
+						style={s.searchInput}
+						value={query}
+						onChangeText={setQuery}
+						placeholder="City or community"
+						placeholderTextColor={colors.ink3}
+						autoCorrect={false}
+						returnKeyType="done"
+						clearButtonMode="while-editing"
+					/>
+				</View>
+				<Pressable
+					style={({ pressed }) => [
+						s.filters,
+						set > 0 && s.filtersOn,
+						pressed && s.down,
+					]}
+					onPress={onFilters}
+					accessibilityRole="button"
+					accessibilityLabel={set > 0 ? `Filters, ${set} on` : "Filters"}
+				>
+					<Text
+						allowFontScaling={false}
+						style={[s.searchGlyph, s.filtersTxt, set > 0 && s.filtersTxtOn]}
+					>
+						{TAB_BAR_GLYPH.you}
 					</Text>
+					<Text style={[s.filtersWord, set > 0 && s.filtersTxtOn]}>
+						{set > 0 ? `Filters · ${set}` : "Filters"}
+					</Text>
+				</Pressable>
+			</View>
+			{set > 0 ? (
+				<View style={s.barLine}>
+					<Text style={s.barSet} numberOfLines={1} onPress={onFilters}>
+						{filtersLine(filters)}
+					</Text>
+					<Pressable onPress={onClear} hitSlop={10} accessibilityRole="button">
+						<Text style={s.barClear}>Clear</Text>
+					</Pressable>
+				</View>
+			) : null}
+		</View>
+	);
+
+	return (
+		<FlatList
+			style={s.list}
+			contentContainerStyle={s.listBody}
+			data={rows}
+			// Every tile's tick, and the row over them, are drawn from here.
+			extraData={{ query, filters, ticked }}
+			keyExtractor={(r) => r.key}
+			keyboardShouldPersistTaps="handled"
+			keyboardDismissMode="on-drag"
+			ListHeaderComponent={
+				<View style={s.listHead}>
+					<Question
+						title="Choose communities"
+						line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
+					/>
+				</View>
+			}
+			// The header is 0; the row is the first of the data.
+			stickyHeaderIndices={[1]}
+			renderItem={({ item }) =>
+				item.kind === "bar" ? (
+					bar
+				) : item.kind === "wait" ? (
+					<ActivityIndicator style={s.wait} color={colors.ink3} />
+				) : item.kind === "note" ? (
+					<Text style={s.note}>{item.words}</Text>
 				) : (
-					saved.map((p) => (
-						<View key={p.id} style={s.savedCard}>
-							<Pressable
-								style={({ pressed }) => [s.savedBody, pressed && s.down]}
-								onPress={() => onOpenSaved(p.id)}
-								accessibilityRole="button"
-								accessibilityLabel={`${p.name}. See details`}
-							>
-								<Text style={ui.rowTitle} numberOfLines={2}>
-									{p.name}
-								</Text>
-								<View style={s.strip}>
-									{[...(p.cityIds ?? []), ...p.communityIds]
-										.slice(0, 5)
-										.map((id) => {
-											const uri = coverOf(id);
-											return uri ? (
-												<Image key={id} source={{ uri }} style={s.stripCover} />
-											) : (
-												<View key={id} style={s.stripCover} />
-											);
-										})}
-									{p.communityIds.length + (p.cityIds?.length ?? 0) > 5 ? (
-										<Text style={s.more}>
-											+{p.communityIds.length + (p.cityIds?.length ?? 0) - 5}
-										</Text>
-									) : null}
-								</View>
-								<Text style={ui.rowSub}>
-									{placesWords(p.communityIds.length, p.cityIds?.length ?? 0)}
-									{p.sentTo > 0
-										? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
-										: ""}
-									{" · Details ›"}
-								</Text>
-							</Pressable>
-							<Pressable
-								style={s.use}
-								onPress={() => onUseSaved(p)}
-								accessibilityRole="button"
-								accessibilityLabel={`Use ${p.name}`}
-							>
-								<Text style={s.useTxt}>Use</Text>
-							</Pressable>
-						</View>
-					))
-				)
-			) : (
-				<>
-					{/* One row of filters, then a search by name, then every community that passes. */}
-					<View style={s.filters}>
-						<FilterButton
-							words={cityWords}
-							on={filters.where.length > 0}
-							onPress={onCities}
-							caret
-						/>
-						<FilterButton
-							words={priceWords(filters.price)}
-							on={filters.price.length > 0}
-							onPress={() => onSheet("price")}
-						/>
-						<FilterButton
-							words={kindsWords(filters.kinds)}
-							on={filters.kinds.length > 0}
-							onPress={() => onSheet("kinds")}
-						/>
-						<FilterButton
-							words={more > 0 ? `More · ${more}` : "More"}
-							on={more > 0}
-							onPress={() => onSheet("more")}
-						/>
-					</View>
-					<View style={[s.search, s.nameSearch]}>
-						<SearchIcon />
-						<TextInput
-							style={s.searchInput}
-							value={query}
-							onChangeText={setQuery}
-							placeholder="Community name"
-							placeholderTextColor={colors.ink3}
-							autoCorrect={false}
-							clearButtonMode="while-editing"
-						/>
-					</View>
-					{/* The city's own film first, a pick like a community (phase916). */}
-					{cities.length > 0 && !q ? (
-						<>
-							<Text style={s.groupLabel}>
-								{cities.length === 1 ? "City tour" : "City tours"}
-							</Text>
-							{cities.map((c) => {
-								const on = ticked.includes(c.id);
-								return (
-									<CommunityCard
-										key={c.id}
-										place={c}
-										on={on}
-										blocked={!on && full}
-										onPress={() => onToggle(c.id)}
-									/>
-								);
-							})}
-							<Text style={s.groupLabel}>Communities</Text>
-						</>
-					) : null}
-					{found === null || (finding && found.length === 0) ? (
-						<ActivityIndicator style={s.wait} color={colors.ink3} />
-					) : list.length === 0 ? (
-						<Text style={s.none}>
-							{q
-								? "No community with a tour by that name here."
-								: "No communities with a tour match yet. Try another city or price."}
-						</Text>
-					) : (
-						list.map((p) => {
+					<View style={s.pair}>
+						{item.tiles.map((p) => {
 							const on = ticked.includes(p.id);
 							return (
-								<CommunityCard
+								<PickPhoto
 									key={p.id}
 									place={p}
+									rush={rushOf(p.id)}
+									close={none}
 									on={on}
 									blocked={!on && full}
 									onPress={() => onToggle(p.id)}
 								/>
 							);
-						})
-					)}
-				</>
+						})}
+					</View>
+				)
+			}
+		/>
+	);
+}
+
+/** Lists sent before, from the bar's "Saved picks" (phase1127; a segment until then). */
+export function StepSaved({
+	saved,
+	coverOf,
+	onOpen,
+	onUse,
+}: {
+	saved: readonly SavedPicks[] | null;
+	/** A community's cover, for the strips. */
+	coverOf: (id: string) => string | undefined;
+	/** Its page: the communities, who it went to, edit. */
+	onOpen: (id: string) => void;
+	/** Straight into the draft, on to the name (owner: 「选择之后进入选名字阶段」). */
+	onUse: (p: SavedPicks) => void;
+}) {
+	return (
+		<>
+			<Question
+				title="Saved picks"
+				line="Lists you sent before. Use one again for another client."
+			/>
+			{saved === null ? (
+				<ActivityIndicator style={s.wait} color={colors.ink3} />
+			) : (
+				saved.map((p) => (
+					<View key={p.id} style={s.savedCard}>
+						<Pressable
+							style={({ pressed }) => [s.savedBody, pressed && s.down]}
+							onPress={() => onOpen(p.id)}
+							accessibilityRole="button"
+							accessibilityLabel={`${p.name}. See details`}
+						>
+							<Text style={ui.rowTitle} numberOfLines={2}>
+								{p.name}
+							</Text>
+							<View style={s.strip}>
+								{[...(p.cityIds ?? []), ...p.communityIds]
+									.slice(0, 5)
+									.map((id) => {
+										const uri = coverOf(id);
+										return uri ? (
+											<Image key={id} source={{ uri }} style={s.stripCover} />
+										) : (
+											<View key={id} style={s.stripCover} />
+										);
+									})}
+								{p.communityIds.length + (p.cityIds?.length ?? 0) > 5 ? (
+									<Text style={s.more}>
+										+{p.communityIds.length + (p.cityIds?.length ?? 0) - 5}
+									</Text>
+								) : null}
+							</View>
+							<Text style={ui.rowSub}>
+								{placesWords(p.communityIds.length, p.cityIds?.length ?? 0)}
+								{p.sentTo > 0
+									? ` · sent to ${p.sentTo} ${p.sentTo === 1 ? "client" : "clients"}`
+									: ""}
+								{" · Details ›"}
+							</Text>
+						</Pressable>
+						<Pressable
+							style={s.use}
+							onPress={() => onUse(p)}
+							accessibilityRole="button"
+							accessibilityLabel={`Use ${p.name}`}
+						>
+							<Text style={s.useTxt}>Use</Text>
+						</Pressable>
+					</View>
+				))
 			)}
 		</>
 	);
@@ -447,34 +492,7 @@ function SearchIcon() {
 	);
 }
 
-function FilterButton({
-	words,
-	on,
-	onPress,
-	caret,
-}: {
-	words: string;
-	on: boolean;
-	onPress: () => void;
-	/** Opens a list to choose from (City). */
-	caret?: boolean;
-}) {
-	return (
-		<Pressable
-			style={[s.filter, on && s.filterOn]}
-			onPress={onPress}
-			accessibilityRole="button"
-			accessibilityLabel={`${words}. Change`}
-		>
-			<Text style={[s.filterTxt, on && s.filterTxtOn]} numberOfLines={1}>
-				{words}
-			</Text>
-			{caret ? <Text style={[s.caret, on && s.filterTxtOn]}>▾</Text> : null}
-		</Pressable>
-	);
-}
-
-/** The covers chosen so far and how many of ten, over step 2's button. */
+/** The covers chosen so far and how many of ten, over step 2's button once there is one. */
 export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 	return (
 		<View style={s.tray}>
@@ -482,9 +500,6 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 				{chosen.slice(0, 7).map((p) => (
 					<Image key={p.id} source={{ uri: p.cover }} style={s.trayCover} />
 				))}
-				{chosen.length === 0 ? (
-					<Text style={ui.rowSub}>Tap a community to add it</Text>
-				) : null}
 			</View>
 			<Text style={s.trayCount}>
 				{chosen.length} of {PICKS_MAX}
@@ -754,7 +769,6 @@ const s = StyleSheet.create({
 		lineHeight: 22,
 		color: colors.ink2,
 	},
-	nameSearch: { marginBottom: 12 },
 	searchInput: {
 		...textStyles.body,
 		color: colors.ink,
@@ -810,22 +824,6 @@ const s = StyleSheet.create({
 		justifyContent: "center",
 	},
 	initials: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
-	seg: {
-		flexDirection: "row",
-		backgroundColor: colors.surface2,
-		borderRadius: 11,
-		padding: 3,
-		marginBottom: 12,
-	},
-	segItem: {
-		flex: 1,
-		alignItems: "center",
-		paddingVertical: 8,
-		borderRadius: 9,
-	},
-	segOn: { backgroundColor: colors.bg },
-	segTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	segTxtOn: { color: colors.ink },
 	down: { opacity: 0.85 },
 	savedCard: {
 		flexDirection: "row",
@@ -854,54 +852,70 @@ const s = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
-	caret: { fontSize: 12, color: colors.ink2 },
-	filters: { flexDirection: "row", gap: 6, marginBottom: 10 },
-	filter: {
-		flex: 1,
+	wait: { marginTop: 24 },
+	list: { flex: 1 },
+	listBody: { paddingBottom: 24 },
+	listHead: { paddingHorizontal: 20 },
+	bar: {
+		backgroundColor: colors.bg,
+		paddingHorizontal: 20,
+		paddingTop: 6,
+		paddingBottom: 12,
+	},
+	barRow: { flexDirection: "row", gap: 8 },
+	barBox: { flex: 1, minWidth: 0 },
+	filters: {
 		flexDirection: "row",
-		gap: 3,
-		height: 38,
-		borderRadius: 11,
+		alignItems: "center",
+		gap: 7,
+		height: 46,
+		paddingHorizontal: 13,
+		borderRadius: radii.btn,
 		borderWidth: 1,
 		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 6,
 	},
-	filterOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
-	filterTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	filterTxtOn: { color: colors.accent },
-	wait: { marginTop: 24 },
-	none: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
-	groupLabel: {
-		...textStyles.sectionHead,
+	filtersOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+	filtersTxt: { color: colors.ink },
+	filtersWord: {
+		...textStyles.footnote,
+		fontWeight: "600",
 		color: colors.ink,
-		marginTop: 6,
-		marginBottom: 10,
 	},
-	card: {
+	filtersTxtOn: { color: colors.onCard },
+	barLine: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
-		padding: 8,
-		borderRadius: radii.tile + 2,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		marginBottom: 8,
+		paddingTop: 8,
+		paddingHorizontal: 2,
 	},
-	cardOn: { borderColor: colors.accent, backgroundColor: colors.bg },
-	cardBlocked: { opacity: 0.45 },
-	cover: {
-		width: 72,
-		height: 72,
-		borderRadius: 11,
-		overflow: "hidden",
-		backgroundColor: colors.surface2,
+	barSet: {
+		...textStyles.footnote,
+		fontSize: 14,
+		color: colors.ink2,
+		flex: 1,
+		minWidth: 0,
 	},
-	coverTick: { position: "absolute", left: 5, top: 5 },
-	cardLine: { ...textStyles.footnote, color: colors.ink2 },
-	figures: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	homes: { color: colors.accent, fontWeight: "600" },
+	barClear: {
+		...textStyles.footnote,
+		fontSize: 14,
+		fontWeight: "600",
+		color: colors.accent,
+	},
+	note: {
+		...textStyles.footnote,
+		fontSize: 14,
+		color: colors.ink2,
+		paddingHorizontal: 20,
+		paddingBottom: 10,
+	},
+	pair: {
+		flexDirection: "row",
+		gap: 10,
+		paddingHorizontal: 20,
+		paddingBottom: 10,
+	},
+	tile: { flex: 1, maxWidth: "50%" },
 	tray: { flexDirection: "row", alignItems: "center", gap: 10 },
 	trayCovers: {
 		flex: 1,

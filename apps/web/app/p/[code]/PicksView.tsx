@@ -222,6 +222,7 @@ export function PicksView({
                   agent={agent}
                   mark={page.mark}
                   homesAre={page.homesAre}
+                  homesFit={page.homesFit}
                   onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
                   onAnswer={() => setUnsent(true)}
                 />
@@ -248,7 +249,7 @@ export function PicksView({
                 code={page.code}
                 count={communities}
                 agentFirst={agentFirst}
-                fit={page.homesAre === 'brief'}
+                fit={page.homesFit}
               />
             ) : null}
 
@@ -347,6 +348,7 @@ function PlaceCard({
   agent,
   mark,
   homesAre,
+  homesFit,
   onVerdict,
   onAnswer,
 }: {
@@ -357,6 +359,7 @@ function PlaceCard({
   agent: OpenPage['agent'];
   mark: boolean;
   homesAre: OpenPage['homesAre'];
+  homesFit: boolean;
   onVerdict: (v: Verdict) => void;
   /** An answer of any kind was given: what was sent to the agent is no longer all of it. */
   onAnswer: () => void;
@@ -528,7 +531,7 @@ function PlaceCard({
             style={{ color: GREEN, borderColor: GREEN }}
           >
             {/* How many, and how many of them are new (phase951). */}
-            {fit
+            {homesFit
               ? w.homesFit(homes.length, freshCount)
               : freshCount > 0
                 ? `${homes.length} for sale in your budget · ${freshCount} new`
@@ -537,7 +540,7 @@ function PlaceCard({
           </button>
         ) : (
           <p className="mt-3 text-[14px] text-[#5E5E5E]">
-            {fit ? w.noHomesFit : 'No homes for sale in your budget right now'}
+            {homesFit ? w.noHomesFit : 'No homes for sale in your budget right now'}
           </p>
         )}
         {homesOpen ? (
@@ -552,7 +555,9 @@ function PlaceCard({
             ))}
             {outside > 0 ? (
               <p className="pt-2 text-[13px] text-[#5E5E5E]">
-                {fit ? w.moreOutside(outside) : `${outside} more for sale here outside your budget`}
+                {homesFit
+                  ? w.moreOutside(outside)
+                  : `${outside} more for sale here outside your budget`}
               </p>
             ) : null}
           </div>
@@ -974,7 +979,7 @@ function Follow({
   code: string;
   count: number;
   agentFirst: string;
-  /** A buyer's own page (phase1063): the homes told of are those that fit, not those in a budget. */
+  /** The homes told of are those that fit more than a budget (phase1063, phase1127). */
   fit: boolean;
 }) {
   const w = useContext(PageWords);
