@@ -21,11 +21,15 @@ export type BuyerPick = {
 	sentAt: string;
 };
 
-export async function listMyPicks(): Promise<Result<{ picks: BuyerPick[] }>> {
+async function sessionToken(): Promise<string | undefined> {
 	const { data } = await supabase()
 		.auth.getSession()
 		.catch(() => ({ data: { session: null } }));
-	const token = data.session?.access_token;
+	return data.session?.access_token;
+}
+
+export async function listMyPicks(): Promise<Result<{ picks: BuyerPick[] }>> {
+	const token = await sessionToken();
 	if (!token) return { ok: false, status: 401, error: "sign_in_required" };
 	try {
 		const res = await fetch(`${apiBase()}/api/mobile/picks`, {
@@ -51,7 +55,8 @@ export function buyerPickLine(
 
 // ─── One list, read and answered in the app (phase919) ───────────────────────
 // The client page's own routes, `/api/picks/<code>/*`: the code is the right
-// to see and answer it, so no session goes along.
+// to see and answer it. The session goes along with the read alone, so the
+// agent who made the list is told it is theirs (phase1122).
 
 export type BuyerPickHome = {
 	id: string;
@@ -68,6 +73,8 @@ export type BuyerPickHome = {
 	/** On a buyer's own page (phase1063): the year built, and new or redone by the listing's word. */
 	built?: number | null;
 	fresh?: "new" | "redone" | null;
+	/** What the brief prefers, as this home has it: "One level", "No HOA". */
+	tags?: string[];
 };
 
 export type BuyerVerdict = "like" | "maybe" | "pass";
@@ -116,20 +123,35 @@ export type BuyerPickPage =
 			places: BuyerPickPlace[];
 			/** "brief" on a page made for one buyer (phase1063); absent from an older server. */
 			homesAre?: "budget" | "brief";
+			/** Tables of facts written for this buyer; absent from an older server. */
+			blocks?: {
+				title: { en: string };
+				columns: { en: string }[];
+				rows: { label: { en: string }; values: { en: string }[] }[];
+				source?: { en: string };
+			}[];
 			/** The answers as they stand have been sent to the agent. */
 			answersSent?: boolean;
 	  };
 
+/** The signed-in agent made this list: what sharing it from its preview needs. */
+export type OwnPick = { id: string; draft: boolean };
+
 export async function getPickPage(
 	code: string,
-): Promise<Result<{ page: BuyerPickPage }>> {
+): Promise<Result<{ page: BuyerPickPage; mine?: OwnPick }>> {
+	const token = await sessionToken();
 	try {
 		const res = await fetch(
 			`${apiBase()}/api/picks/${encodeURIComponent(code)}`,
+			token ? { headers: { Authorization: `Bearer ${token}` } } : {},
 		);
 		if (!res.ok)
 			return { ok: false, status: res.status, error: String(res.status) };
-		return { ok: true, data: (await res.json()) as { page: BuyerPickPage } };
+		return {
+			ok: true,
+			data: (await res.json()) as { page: BuyerPickPage; mine?: OwnPick },
+		};
 	} catch {
 		return { ok: false, status: 0, error: "network" };
 	}
@@ -169,10 +191,7 @@ export function answerPick(
  * under their FROM YOUR AGENT. Signed out, nothing is sent.
  */
 export async function claimPick(code: string): Promise<boolean> {
-	const { data } = await supabase()
-		.auth.getSession()
-		.catch(() => ({ data: { session: null } }));
-	const token = data.session?.access_token;
+	const token = await sessionToken();
 	if (!token) return false;
 	return fetch(`${apiBase()}/api/mobile/picks/claim`, {
 		method: "POST",

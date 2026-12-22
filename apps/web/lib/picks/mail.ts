@@ -101,7 +101,7 @@ export function answersMail(p: {
       ...group('pass', 'Not for them'),
       ...group(null, 'No answer yet'),
       '',
-      `Their page: ${p.url}?preview=1`,
+      `Their page: ${p.url}`,
       '',
       'Percho',
     ].join('\n'),

@@ -106,6 +106,8 @@ const APPLY = process.argv.includes('--apply');
 /** Skip the paid drive measurements: a second look at a brief already measured. */
 const NO_DRIVES = process.argv.includes('--no-drives');
 const HOST = 'https://www.percho.co';
+/** The links printed are the client's own: a `?preview=1` one was once sent on, and kept no answer (phase1122). */
+const LOOK = '  your own look: add ?preview=1, which records nothing. Never send that form.';
 const sb = createClient(url, key, { auth: { persistSession: false } });
 const here = dirname(fileURLToPath(import.meta.url));
 const bridge = new BridgeClient({ timeoutMs: 60_000 });
@@ -492,7 +494,8 @@ async function main() {
       })
       .eq('code', code);
     if (error) throw new Error(`community_picks update: ${error.message}`);
-    console.log(`refreshed: ${HOST}/p/${code}?preview=1`);
+    console.log(`refreshed: ${HOST}/p/${code}`);
+    console.log(LOOK);
     return;
   }
   const agent = await sb.from('agents').select('id, name').eq('slug', agentSlug).maybeSingle();
@@ -523,7 +526,8 @@ async function main() {
     brief: stored,
   });
   if (error) throw new Error(`community_picks insert: ${error.message}`);
-  console.log(`made (a draft of ${agent.data.name}'s): ${HOST}/p/${fresh}?preview=1`);
+  console.log(`made (a draft of ${agent.data.name}'s): ${HOST}/p/${fresh}`);
+  console.log(LOOK);
 }
 
 main().catch((err) => {

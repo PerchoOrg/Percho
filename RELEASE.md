@@ -56,6 +56,8 @@ Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
 ### 2026-12-22
+- App, Community Picks: an agent's Preview opens inside the app, as the client's own page, with Share link under it. It used to open a web page whose link could be passed on by mistake, and a client who opened that one could not have their likes and notes saved. Every link shared is now the client's own. An agent who opens their own list in the app no longer shows up as the client having opened it
+- App, Community Picks: a page made for one buyer shows its comparison tables in the app too, and which homes are on one level or have no HOA
 - Community Picks: a city on a client's list shows its median price again — since yesterday it showed how many people live there in the price's place ("86K")
 - Community Picks, the client's page: each place shows the same four figures as its card in the app — median price, year built, HOA fee and schools; the schools had dropped off, and the price said "asking" when it is what homes sold for
 - App, Send picks: on the Name step every community shows its price first, then schools, year built and HOA fee, each a tap away from your note. The price had dropped off
