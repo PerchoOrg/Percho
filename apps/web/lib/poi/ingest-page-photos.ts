@@ -51,9 +51,13 @@ const FETCH_TIMEOUT_MS = 15_000;
  * content path, so nothing else here would ever have caught it. The prefix
  * alternative is what `footer-logos` needs; a bare `logos?` segment would not
  * match it.
+ *
+ * `parking-page` is the site builder's stock background for a domain with no
+ * site yet: Oakhurst's association had one, and its film opened on a river in
+ * no part of Decatur (phase1139).
  */
 const CHROME_PATH =
-  /\/(themes?|assets|static|dist|graphics|icons?|sprites?|ui|chrome|favicons?|(?:[a-z]+-)?logos?)\//i;
+  /\/(themes?|assets|static|dist|graphics|icons?|sprites?|ui|chrome|favicons?|parking-page|(?:[a-z]+-)?logos?)\//i;
 
 /**
  * A URL that is a page's furniture rather than its content, judged without
