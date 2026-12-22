@@ -279,7 +279,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   const [poiCounts, videos, reviews, profile] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
-    fetchVerticalVideos(createUncachedServiceClient(), { communityId: row.id }),
+    fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
     fetchCommunityReviews(supabase, row.id),
     fetchCommunityProfile(row.id),
   ]);

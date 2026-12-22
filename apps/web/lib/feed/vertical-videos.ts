@@ -44,6 +44,7 @@ import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, filmSeconds, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { type TypedClient, createServiceClient } from '@/lib/supabase/server';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 
@@ -175,22 +176,32 @@ export async function fetchVerticalVideos(
    */
   supabase: TypedClient = createServiceClient(),
   /**
-   * One community's films only (phase775): its Explore page waited ~2 s on a
+   * These communities' films only (phase775): an Explore page waited ~2 s on a
    * read of every ready assembly on the site — clip lists and all — and the
    * segment joins for every film, to pick one community's. The rule that picks
-   * is the same code; listings are not read.
+   * is the same code. Homes' own films are read only when `listings` asks.
    */
-  only?: { communityId: string },
+  only?: { communityIds: readonly string[]; listings?: boolean },
 ): Promise<HeroVideoIndex> {
   // Shot lists and subtitles are read below for the cuts that play only
   // (phase1050): this read took every ready cut's — 531 rows on 2026-12-16,
   // superseded cuts and all, 0.8 s a feed request on average and up to 4.8 s.
-  const assemblies = supabase
-    .from('tour_assemblies')
-    .select('id, community_id, cf_stream_uid, body_stream_uid, created_at, agent_film_id, portrait')
-    .eq('status', 'ready');
+  // In pages: 972 ready cuts on 2026-12-22, and past 1000 one read would have
+  // left the oldest films out without a word (phase1129).
+  const readCuts = (from: number, to: number) => {
+    const ready = supabase
+      .from('tour_assemblies')
+      .select(
+        'id, community_id, cf_stream_uid, body_stream_uid, created_at, agent_film_id, portrait',
+      )
+      .eq('status', 'ready');
+    return (only ? ready.in('community_id', only.communityIds) : ready)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to);
+  };
   const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
-    only
+    only && !only.listings
       ? Promise.resolve({ data: [] as ListingVideoRow[], error: null })
       : supabase
           .from('listing_videos')
@@ -204,9 +215,10 @@ export async function fetchVerticalVideos(
     // Owner 2026-08-17: the assembled community tour (ffmpeg concat of the
     // Selected Photos clips) IS the community's video. Owner 2026-12-02: a
     // ready one is the only video a community plays.
-    (only ? assemblies.eq('community_id', only.communityId) : assemblies).order('created_at', {
-      ascending: false,
-    }),
+    readAllPages(readCuts).then(
+      (data) => ({ data, error: null }),
+      (error: unknown) => ({ data: null, error }),
+    ),
     // Every Spotlight's switch and the cut it points at: one switched off plays
     // nowhere (phase451), and one that is on plays only its pointed cut — it
     // keeps a cut in each voice and switches between them (phase471).

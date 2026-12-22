@@ -30,6 +30,8 @@ import {
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 const HEADERS = { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' };
 

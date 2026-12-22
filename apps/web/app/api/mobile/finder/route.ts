@@ -14,6 +14,8 @@ import { finderQuerySchema } from '@/lib/zod/finder';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 const UNCACHED = { ...CORS, 'Cache-Control': 'no-store' };
