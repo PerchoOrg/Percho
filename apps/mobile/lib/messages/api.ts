@@ -31,15 +31,16 @@ export async function threadAct(action: ThreadAction) {
 export const listThreads = () =>
 	apiCall<{ threads: BuyerThread[] }>("/messages");
 
-/** Reading a conversation marks it read. */
-export const getThread = (id: string) =>
-	apiCall<{ thread: BuyerThreadPage }>(`/messages/${id}`);
+const opened = (
+	r: Result<{ thread: BuyerThreadPage }>,
+): Result<BuyerThreadPage> => (r.ok ? { ok: true, data: r.data.thread } : r);
 
-export const sendMessage = (message: NewMessage) =>
-	apiCall<{ thread: BuyerThreadPage }>("/messages", {
-		method: "POST",
-		body: message,
-	});
+/** Reading a conversation marks it read. */
+export const getThread = async (id: string) =>
+	opened(await apiCall(`/messages/${id}`));
+
+export const sendMessage = async (message: NewMessage) =>
+	opened(await apiCall("/messages", { method: "POST", body: message }));
 
 export const actOnThread = async (id: string, action: ThreadAction) =>
 	apiCall<{ ok: true }>(`/messages/${id}`, {
