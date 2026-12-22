@@ -30,7 +30,7 @@
  * the feed acts on it. The answer tapped is marked at once from `tapped`, on
  * the UI thread; `chosen` arrives once the answer is recorded and holds it.
  */
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import Animated, {
 	type SharedValue,
 	useAnimatedStyle,
@@ -50,6 +50,7 @@ import {
 	optionTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { fonts, questionCard as q, radii } from "../../theme/tokens";
+import { Text } from "../Text";
 import { QuestionGlyph } from "./QuestionGlyph";
 
 /** The photo over a list question's answers — fixed files, as the doors' are. */

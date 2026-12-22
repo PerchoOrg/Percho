@@ -8,7 +8,7 @@
  */
 import type { CityDetailDTO, CitySource } from "@percho/shared/city";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
 	type GlanceTile,
 	driveTimes,
@@ -19,6 +19,7 @@ import {
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /** The accent, lightened: the rush-hour share of a drive bar (the city-card demo's `--accentSoft`). */
 const RUSH_TINT = "#C9E2D9";

@@ -5,9 +5,10 @@
  * with the page it was on. Anyone may send; no sign-in.
  */
 import { router } from "expo-router";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export function WrongOnPage({
 	place,

@@ -8,17 +8,11 @@
  * label's initial on the green.
  */
 import { useState } from "react";
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { logoFor } from "../../lib/community/explore";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
+import { Text } from "../Text";
 
 function Logo({ url, label }: { url: string; label: string }) {
 	const logo = logoFor(url);

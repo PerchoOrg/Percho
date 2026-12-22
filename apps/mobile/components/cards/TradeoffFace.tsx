@@ -123,7 +123,7 @@
  */
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect } from "react";
-import { Image, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated, {
 	type AnimatedStyle,
 	type SharedValue,
@@ -151,6 +151,7 @@ import {
 	redlineRadii,
 } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
+import { Text } from "../Text";
 import { RedlineIcon, type RedlineIconName } from "./redline/RedlineChrome";
 
 /**

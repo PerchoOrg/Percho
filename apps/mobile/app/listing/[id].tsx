@@ -49,7 +49,6 @@ import {
 	ScrollView,
 	Share,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -57,6 +56,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
+import { Text } from "../../components/Text";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
 import { InsightRail } from "../../components/listing/explore/InsightRail";

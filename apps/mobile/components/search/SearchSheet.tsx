@@ -63,17 +63,11 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  * its own page in the sheet, the price, the home type and More stand in place.
  */
 import { Children, type ReactNode, useEffect, useMemo, useState } from "react";
-import {
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
+import { Text, TextInput } from "../Text";
 import { RangeSlider } from "./RangeSlider";
 
 export type SearchSheetName = "where" | "price" | "kinds" | "more" | "all";

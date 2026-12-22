@@ -41,7 +41,7 @@ import { LinearGradient } from "expo-linear-gradient";
  * control's, and Map and Watch again did nothing.
  */
 import { type Ref, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker, Polygon, Polyline } from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
@@ -70,6 +70,7 @@ import {
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
+import { Text } from "../Text";
 import { ActionGlyph } from "../cards/ActionGlyph";
 
 /** Photos a row holds. */

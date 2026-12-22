@@ -17,14 +17,7 @@
  */
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
-import {
-	Animated,
-	Image,
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
 import {
 	type CompareSection,
 	type CompareVisuals,
@@ -35,6 +28,7 @@ import {
 } from "../../lib/community/compare-visuals";
 import { colors, compareSeries, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 import { Bar, Ring, useGrow } from "../charts/Marks";
 import { Lines } from "../community/ExploreCharts";
 

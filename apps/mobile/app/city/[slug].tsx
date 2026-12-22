@@ -50,12 +50,12 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { Text } from "../../components/Text";
 import { Pips } from "../../components/charts/Marks";
 import {
 	DriveTimes,
