@@ -480,6 +480,8 @@ export type PickTile = {
 	/** Active homes there that answer the list's conditions. */
 	homes: number;
 	homesAll: number;
+	/** Where a community is, for the map it is picked on (phase1132); null for a city. */
+	at?: { lat: number; lng: number } | null;
 	/** Its tour (phase908), played on a look-up's result; absent from an older server. */
 	film?: { url: string; poster: string } | null;
 };

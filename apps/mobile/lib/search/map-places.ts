@@ -56,8 +56,11 @@ export function parseMapPlaces(raw: unknown): MapPlace[] {
 	return out;
 }
 
+/** What a mark is made from: a place with a point. */
+type Placed = Pick<MapPlace, "name" | "lat" | "lng">;
+
 export function clusterPlaces(
-	places: readonly MapPlace[],
+	places: readonly Placed[],
 	region: MapRegion,
 	mapSize: { w: number; h: number },
 	cellPx = 72,
@@ -65,7 +68,7 @@ export function clusterPlaces(
 	if (mapSize.w <= 0 || mapSize.h <= 0) return [];
 	const cellLat = (region.latitudeDelta * cellPx) / mapSize.h;
 	const cellLng = (region.longitudeDelta * cellPx) / mapSize.w;
-	const cells = new Map<string, MapPlace[]>();
+	const cells = new Map<string, Placed[]>();
 	for (const p of places) {
 		const key = `${Math.floor(p.lat / cellLat)}:${Math.floor(p.lng / cellLng)}`;
 		const cell = cells.get(key);
@@ -91,14 +94,14 @@ export function clusterPlaces(
 }
 
 /** The mark nearest a tap, within `radiusPt` screen points, or none. */
-export function clusterAt(
-	clusters: readonly PlaceCluster[],
+export function clusterAt<C extends { lat: number; lng: number }>(
+	clusters: readonly C[],
 	tap: { latitude: number; longitude: number },
 	region: MapRegion,
 	mapSize: { w: number; h: number },
 	radiusPt = 44,
-): PlaceCluster | undefined {
-	let best: { c: PlaceCluster; d: number } | undefined;
+): C | undefined {
+	let best: { c: C; d: number } | undefined;
 	for (const c of clusters) {
 		const d = Math.hypot(
 			((c.lng - tap.longitude) / region.longitudeDelta) * mapSize.w,
@@ -133,4 +136,156 @@ export function zoomRegionFor(
 		latitudeDelta,
 		longitudeDelta: latitudeDelta * aspect,
 	};
+}
+
+/** Greater Atlanta, about a hundred miles across. */
+const ATLANTA = { lat: 33.9, lng: -84.3, spanLat: 1.6, spanLng: 1.9 };
+/** The closest a map opens on one place, and the room left around several. */
+const AROUND_MIN = 0.08;
+const AROUND_ROOM = 1.25;
+
+/**
+ * The region that holds these places (phase1132, Send picks' map). Atlanta's
+ * alone when any is there: one community filmed on the coast would open the
+ * map on half of two states. With none, Atlanta.
+ */
+export function regionAround(
+	places: readonly { lat: number; lng: number }[],
+): MapRegion {
+	const here = places.filter(
+		(p) =>
+			Math.abs(p.lat - ATLANTA.lat) <= ATLANTA.spanLat / 2 &&
+			Math.abs(p.lng - ATLANTA.lng) <= ATLANTA.spanLng / 2,
+	);
+	const of = here.length > 0 ? here : places;
+	if (of.length === 0) {
+		return {
+			latitude: ATLANTA.lat,
+			longitude: ATLANTA.lng,
+			latitudeDelta: ATLANTA.spanLat / 2,
+			longitudeDelta: ATLANTA.spanLng / 2,
+		};
+	}
+	const lats = of.map((p) => p.lat);
+	const lngs = of.map((p) => p.lng);
+	const [south, north] = [Math.min(...lats), Math.max(...lats)];
+	const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
+	return {
+		latitude: (south + north) / 2,
+		longitude: (west + east) / 2,
+		latitudeDelta: Math.max(AROUND_MIN, (north - south) * AROUND_ROOM),
+		longitudeDelta: Math.max(AROUND_MIN, (east - west) * AROUND_ROOM),
+	};
+}
+
+/** The places on the glass; `reach` past 1 takes some beyond its edges. */
+export function placesInView<P extends { lat: number; lng: number }>(
+	places: readonly P[],
+	region: MapRegion,
+	reach = 1,
+): P[] {
+	return places.filter(
+		(p) =>
+			Math.abs(p.lat - region.latitude) <= (region.latitudeDelta / 2) * reach &&
+			Math.abs(p.lng - region.longitude) <= (region.longitudeDelta / 2) * reach,
+	);
+}
+
+/** The `n` places nearest the middle of the map, nearest first. */
+export function nearestTo<P extends { lat: number; lng: number }>(
+	places: readonly P[],
+	region: MapRegion,
+	n: number,
+): P[] {
+	const off = (p: P) =>
+		Math.hypot(
+			(p.lat - region.latitude) / region.latitudeDelta,
+			(p.lng - region.longitude) / region.longitudeDelta,
+		);
+	return [...places].sort((a, b) => off(a) - off(b)).slice(0, n);
+}
+
+/** A community mark on the glass: half its dot, and its name under it in 12 pt tracked capitals (`map-marks.tsx`). */
+const DOT_R = 14;
+/** How near the middle of another dot a name may run: its halo carries it over the rim. */
+const DOT_KEEP = 9;
+const NAME_W = 108;
+const NAME_CHAR = 9.2;
+const NAME_LINE = 14;
+
+type Box = { l: number; r: number; t: number; b: number };
+const over = (a: Box, b: Box) =>
+	a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+
+/**
+ * Whose names there is room for (phase1132): a name is written when it lies
+ * over no other dot's middle and no name already written. In the order given, so what
+ * matters most comes first; the same places at the same zoom give the same
+ * names, so a pan does not reshuffle them.
+ */
+export function namesThatFit(
+	places: readonly { id: string; name: string; lat: number; lng: number }[],
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+): Set<string> {
+	const at = places.map((p) => ({
+		p,
+		x: (p.lng / region.longitudeDelta) * mapSize.w,
+		y: (-p.lat / region.latitudeDelta) * mapSize.h,
+	}));
+	const written: Box[] = [];
+	const out = new Set<string>();
+	for (const { p, x, y } of at) {
+		const long = p.name.length * NAME_CHAR;
+		const half = Math.min(long, NAME_W) / 2;
+		const box: Box = {
+			l: x - half,
+			r: x + half,
+			t: y + DOT_R,
+			b: y + DOT_R + NAME_LINE * (long > NAME_W ? 2 : 1),
+		};
+		const clear =
+			!written.some((w) => over(w, box)) &&
+			!at.some(
+				(o) =>
+					o.p.id !== p.id &&
+					over(
+						{
+							l: o.x - DOT_KEEP,
+							r: o.x + DOT_KEEP,
+							t: o.y - DOT_KEEP,
+							b: o.y + DOT_KEEP,
+						},
+						box,
+					),
+			);
+		if (!clear) continue;
+		written.push(box);
+		out.add(p.id);
+	}
+	return out;
+}
+
+/** How far apart a count and a tick stand, middle to middle. */
+const TICK_CLEAR = 32;
+
+/** The counts moved aside, east or west, where a picked place's tick would cover them. */
+export function clearOfTicks<C extends { lat: number; lng: number }>(
+	counts: readonly C[],
+	ticks: readonly { lat: number; lng: number }[],
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+): C[] {
+	const ptLng = region.longitudeDelta / mapSize.w;
+	const ptLat = region.latitudeDelta / mapSize.h;
+	return counts.map((c) => {
+		const t = ticks.find(
+			(k) =>
+				Math.abs(k.lng - c.lng) < TICK_CLEAR * ptLng &&
+				Math.abs(k.lat - c.lat) < 26 * ptLat,
+		);
+		if (!t) return c;
+		const side = c.lng < t.lng ? -1 : 1;
+		return { ...c, lng: t.lng + side * TICK_CLEAR * ptLng };
+	});
 }
