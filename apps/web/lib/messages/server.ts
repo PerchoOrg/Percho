@@ -44,7 +44,7 @@ const SHOWN = 500;
 const THREAD_COLUMNS =
   'id, agent_id, buyer_id, buyer_name, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
 const AGENT_COLUMNS = 'id, name, brokerage, headshot_url, phone, email';
-const LAST = 'agent_messages(sender, body, question, created_at)';
+const LAST = 'agent_messages(sender, body, question, created_at, communities(name))';
 
 const db = createUncachedServiceClient;
 
@@ -68,11 +68,18 @@ function lastOf(
     body: string;
     question: string | null;
     created_at: string;
+    communities: { name: string } | null;
   }[],
 ): LastMessage | null {
   const m = messages[0];
   return m
-    ? { mine: m.sender === side, body: m.body, question: m.question, at: m.created_at }
+    ? {
+        mine: m.sender === side,
+        body: m.body,
+        question: m.question,
+        community: m.communities?.name ?? null,
+        at: m.created_at,
+      }
     : null;
 }
 
