@@ -473,7 +473,7 @@ export type PickTile = {
 	place: string;
 	cover: string;
 	price: string | null;
-	/** "A+ schools", "6 min to I-85" */
+	/** "1996 year built", "Top-rated schools" */
 	facts: string[];
 	/** Active homes there in the list's budget. */
 	homes: number;
@@ -528,6 +528,8 @@ export type PickListItem = {
 
 export type PickMark = {
 	id: string;
+	/** The place's name (phase1124); absent from an older server. */
+	name?: string | null;
 	cover: string | null;
 	verdict: "like" | "pass" | null;
 	/** The answer in full, a maybe too (phase1063); absent from an older server. */
