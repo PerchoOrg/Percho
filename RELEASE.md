@@ -20,7 +20,7 @@ shows the same places in the same order.
 ### 2026-12-21
 - App: Chinese, Korean, Spanish and Vietnamese, chosen by the phone or under You → Language
 - App: the films' subtitles in those four languages, over the same narration
-- Community Picks: an agent chooses the language each client reads their picks in — English, Chinese, Korean, Spanish or Vietnamese. The letter is drafted in it, and the client's page and the subtitles on its tours are in it; a client sent to before starts in the language of their last list, and a list already sent can be changed (choosing arrives with the next app update)
+- Community Picks: an agent chooses the language each client reads their picks in — English, Chinese, Korean, Spanish or Vietnamese. The letter is drafted in it, and the client's page and the subtitles on its tours are in it; a client sent to before starts in the language of their last list, and a list already sent can be changed
 - Community Picks: the subtitles on a client's page run the full width of the video
 - What stays in English: a home's description as its agent wrote it and the FMLS notices, the agent's side of the app, the website, and typing a name into Search
 - A neighborhood's and a city's page find their homes and films about twice as fast, and a busy moment no longer drags the rest of the app down with it as easily

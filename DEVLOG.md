@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 07:11 UTC — phase1135.5: OTA — the agent chooses the language a client reads their picks in; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota 不重做」 — phase1135's app half goes out; the Korean, Spanish and Vietnamese subtitles stay as they are (offered twice, about $9: closed).
+**OTA**: one patch, `git diff --binary ee13aad74 2aa2bdae2 -- apps/mobile packages/shared` (phase1134 and 1135, nothing of anyone else's), on phase1132.2's tags in ws7, script `/tmp/percho-scratch/ota1135/run.sh`. All four rehearsed first (`DRY=1 all.sh`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time. The server half was live already (`f7478d57a`).
+- 36 → `ab6a802b-8946-484d-a9e3-5bc6de8e6dca`, 1474/1474
+- 37 → `f5c10327-59b3-4703-8a63-a5ab35670519`, 1477/1477
+- 34 → `a48fbc67-e3ec-491a-aa24-8932c44613ca`, 1474/1474
+- 33 → `7dfcdf07-81ad-4053-a215-28370f88bb26`, 1469/1469
+**Next bases: 36 `ota/ab6a802b-8946-484d-a9e3-5bc6de8e6dca`, 37 `ota/f5c10327-59b3-4703-8a63-a5ab35670519`, 34 `ota/a48fbc67-e3ec-491a-aa24-8932c44613ca`, 33 `ota/7dfcdf07-81ad-4053-a215-28370f88bb26`.** Tags on origin. The released app equals main at `2aa2bdae2` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it. An agent on 39 sends lists in English until then.
+**Open**: not seen on a device. First to try: Send picks step 4, a language chosen, the link sent and opened — on the web and in the app; then a tour at full screen on an iPhone.
+
 ## 2026-12-22 06:48 UTC — phase1136: phase-1 coverage read, phase 2 proposed; demos — four ways to tell an in-town neighborhood, and the ten communities without footage
 
 **Owner**: 「查看第一阶段 城市与社区覆盖率 做下一个阶段计划」. On the plan: in-town 20 「做」, but told another way — 「比如 what a day looks like? what a life experience looks like? 你再设计设计给我看看有哪些方案」; models 「切回google 用neon」; the ten without footage 「给我review看看再说」; the five big places outside filmed cities 「要」. The 65 in the other filmed cities and the 20 without a row: questions, not yet a yes.
