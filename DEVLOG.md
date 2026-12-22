@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 23:51 UTC — phase1151.3: OTA — rows that archive, the Agent tab's one list, My Spotlights as banners, a buyer finds an agent; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary ab206abde ebc493f1d -- apps/mobile packages/shared` (phase1151 and nothing else: no other commit touched the app's paths since phase1148), on phase1148.4's tags, in ws5, script `/tmp/percho-scratch/ota1151/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `852ec423-57f0-4d20-a27c-80604479b7f5`, 1508/1508
+- 37 → `22b105a6-1e09-497e-bd07-2111a1a09efd`, 1511/1511
+- 34 → `d922e429-b113-4a68-9b97-a3c7785bb429`, 1508/1508
+- 33 → `ad5c2d63-c987-4e37-8fc9-df9a02b8e0e2`, 1502/1502
+**Next bases: 36 `ota/852ec423-57f0-4d20-a27c-80604479b7f5`, 37 `ota/22b105a6-1e09-497e-bd07-2111a1a09efd`, 34 `ota/d922e429-b113-4a68-9b97-a3c7785bb429`, 33 `ota/ad5c2d63-c987-4e37-8fc9-df9a02b8e0e2`.** Tags on origin. The released app equals main at `ebc493f1d` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device. The pull of a row — left to archive, right to mark unread — has never been made by a finger: first to try, on the Agent tab and on a buyer's Messages.
+
 ## 2026-12-22 23:12 UTC — phase1151: the Agent tab's one list, rows that slide to archive, My Spotlights as banners, a buyer finds an agent
 
 **Owner**: 「做」 on `/demos/messages-tab-v6` (phase1150), with no letter for My Spotlights and no word on who can be found: both built as proposed there — b, and agents with a Spotlight on show.

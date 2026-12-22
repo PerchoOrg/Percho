@@ -22,10 +22,10 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-22
-- App: pull a row of your messages to the left to archive it, to the right to mark it unread or read. Archived ones are behind "Archived" under the list, and come back by themselves when there is a new message (arrives with the next app update)
-- App: with no messages yet, the Messages tab is where you find an agent: search by an agent's name or a community, or pick from the agents on Percho. Once you have messages, the ＋ beside the title does the same (arrives with the next app update)
-- App, for agents: one list on the Agent tab, called Messages, with your clients and any agent you wrote to yourself. Rows are shorter, seven show at first, and "Show more" brings ten more (arrives with the next app update)
-- App, for agents: My Spotlights shows each Spotlight as a wide picture with its name and state (arrives with the next app update)
+- App: pull a row of your messages to the left to archive it, to the right to mark it unread or read. Archived ones are behind "Archived" under the list, and come back by themselves when there is a new message
+- App: with no messages yet, the Messages tab is where you find an agent: search by an agent's name or a community, or pick from the agents on Percho. Once you have messages, the ＋ beside the title does the same
+- App, for agents: one list on the Agent tab, called Messages, with your clients and any agent you wrote to yourself. Rows are shorter, seven show at first, and "Show more" brings ten more
+- App, for agents: My Spotlights shows each Spotlight as a wide picture with its name and state
 - App: Messages has a tab of its own, between Saved and You, with the count of unread ones on it. One row an agent: the conversation with them and the picks they sent you, together. Before you have any, it names the agents of the places you liked, each with a Message button
 - App: You is shorter. Messages and Community Picks moved to the Messages tab, so You is what you watched, what matters to you and your settings
 - App, for agents: the Agent tab lists every client, whoever is waiting first. A ＋ beside the title starts new Community Picks or a new Spotlight; Community Picks and My Spotlights each have a page of their own, with their own ＋
