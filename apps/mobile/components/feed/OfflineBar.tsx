@@ -6,10 +6,11 @@
  * queue locally (`state/event-queue.ts`), so this is informational, not an error
  * and not a blocker — it has no retry button and no dismiss.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export function OfflineBar() {
 	return (

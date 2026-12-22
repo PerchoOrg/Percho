@@ -12,10 +12,11 @@
  * 里的一致").
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { openLink } from "../../lib/open-link";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export function CreditsFoot({
 	sources,

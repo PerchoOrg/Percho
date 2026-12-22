@@ -88,13 +88,7 @@
  */
 import type { GlanceCell } from "@percho/shared/glance";
 import { Fragment, useMemo, useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-	useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
@@ -107,6 +101,7 @@ import { PAGE_DISC } from "../../lib/page-bar";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
 import { colors, feedHeader, fonts } from "../../theme/tokens";
+import { Text } from "../Text";
 import { BackDisc } from "../page-bar/PageBar";
 import { QuestionHeader } from "./QuestionHeader";
 

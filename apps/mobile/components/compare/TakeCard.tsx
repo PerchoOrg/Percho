@@ -8,9 +8,10 @@ import type { CompareTake } from "@percho/shared/compare-take";
  * that. The points beneath it are evidence, so they drop back to the UI face
  * the tables use.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export function TakeCard({ take }: { take: CompareTake }) {
 	return (
