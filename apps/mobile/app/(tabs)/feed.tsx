@@ -38,14 +38,14 @@ import {
 	useSyncExternalStore,
 } from "react";
 import {
-	Alert,
 	Image,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
+import { Text } from "../../components/Text";
+import { Alert } from "../../lib/lang/alert";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSharedValue } from "react-native-reanimated";

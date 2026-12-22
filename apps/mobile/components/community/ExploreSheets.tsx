@@ -17,7 +17,7 @@ import {
 	schoolGradeNote,
 	schoolWord,
 } from "@percho/shared/school-grade";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
 	type EventView,
 	type ExploreTileKey,
@@ -35,6 +35,7 @@ import { homeFactRows } from "../../lib/community/home-facts";
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 import { Ring } from "../charts/Marks";
 import { Lines } from "./ExploreCharts";
 import { parts } from "./ExploreParts";

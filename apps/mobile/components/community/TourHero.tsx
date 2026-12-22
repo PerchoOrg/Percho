@@ -44,14 +44,15 @@ import {
 	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
+	Text as NativeText,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { awayDistance } from "../../lib/community/explore";
+import { useSubtitles } from "../../lib/lang/films";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
@@ -62,6 +63,7 @@ import { GUTTER } from "../../theme/feed-page";
 import { explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { FrameCredit } from "../FrameCredit";
+import { Text } from "../Text";
 import {
 	CORNER_DISC,
 	CORNER_GAP,
@@ -412,13 +414,10 @@ export function TourHero(props: TourHeroProps) {
 				? segments[activeIndex]
 				: undefined;
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const words = useSubtitles(videoUrl, subtitles ?? []);
 	const spoken =
-		videoUrl &&
-		subtitlesOn &&
-		!showingPhotos &&
-		subtitles &&
-		subtitles.length > 0
-			? { text: subtitleAt(subtitles, ratio)?.text ?? "" }
+		videoUrl && subtitlesOn && !showingPhotos && words.length > 0
+			? { text: subtitleAt(words, ratio)?.text ?? "" }
 			: null;
 	const credit =
 		videoUrl && !showingPhotos && frameCredits && frameCredits.length > 0
@@ -641,7 +640,7 @@ export function TourHero(props: TourHeroProps) {
 					{spoken && (
 						// One line, as on the card (phase997).
 						<View style={styles.subtitleBox}>
-							<Text
+							<NativeText
 								style={styles.subtitle}
 								numberOfLines={1}
 								adjustsFontSizeToFit
@@ -649,7 +648,7 @@ export function TourHero(props: TourHeroProps) {
 								accessibilityLiveRegion="polite"
 							>
 								{spoken.text}
-							</Text>
+							</NativeText>
 						</View>
 					)}
 				</View>

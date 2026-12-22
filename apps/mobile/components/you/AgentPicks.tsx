@@ -12,12 +12,13 @@
  */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { PICKS } from "../../lib/agent/words";
 import { buyerPickLine } from "../../lib/you/agent-picks";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export function AgentPicks({ userId }: { userId: string | null }) {
 	const kept = useBuyerPicksStore((s) => s.picks);

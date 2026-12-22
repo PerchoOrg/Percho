@@ -15,7 +15,6 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
@@ -23,6 +22,7 @@ import { type PlaceLines, figuresLine } from "../lib/place/lines";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { Figures } from "./PlaceTile";
+import { Text } from "./Text";
 
 export function PlaceRow({
 	imageUrl,

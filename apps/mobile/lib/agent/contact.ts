@@ -2,8 +2,9 @@
  * Reaching the agent a card credits (phase442): their button under the heart
  * opens the phone's own action sheet — Call and Email, whichever they gave.
  */
-import { ActionSheetIOS, Alert, Linking, Platform } from "react-native";
+import { ActionSheetIOS, Linking, Platform } from "react-native";
 import type { SpotlightBy } from "../feed/card-types";
+import { Alert, say } from "../lang/alert";
 
 export function contactAgent(by: SpotlightBy): void {
 	const ways = [
@@ -26,7 +27,7 @@ export function contactAgent(by: SpotlightBy): void {
 		ActionSheetIOS.showActionSheetWithOptions(
 			{
 				title,
-				options: [...ways.map((w) => w.label), "Cancel"],
+				options: [...ways.map((w) => say(w.label)), say("Cancel")],
 				cancelButtonIndex: ways.length,
 			},
 			open,

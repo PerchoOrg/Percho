@@ -24,7 +24,6 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	type TextStyle,
 	View,
 	type ViewStyle,
@@ -33,6 +32,7 @@ import { type PlaceLines, figuresLine } from "../lib/place/lines";
 import { colors, redline } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { SaveGlyph } from "./SaveGlyph";
+import { Text } from "./Text";
 
 /**
  * A place with its words on its photograph (phase1095): the name, and under

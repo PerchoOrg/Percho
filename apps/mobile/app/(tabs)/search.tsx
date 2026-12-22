@@ -170,8 +170,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -185,6 +183,7 @@ import MapView, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
+import { Text, TextInput } from "../../components/Text";
 import {
 	EmptySearchActions,
 	RequestPinPanel,

@@ -53,11 +53,11 @@ import {
 	ActivityIndicator,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";

@@ -22,7 +22,6 @@
  */
 import { useEffect, useState } from "react";
 import {
-	Alert,
 	FlatList,
 	Image,
 	KeyboardAvoidingView,
@@ -31,8 +30,6 @@ import {
 	Platform,
 	Pressable,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -51,8 +48,10 @@ import {
 	containRect,
 	proposalFrames,
 } from "../../lib/community/subject-box";
+import { Alert } from "../../lib/lang/alert";
 import { useAgentStore } from "../../state/agent";
 import { explore, fonts } from "../../theme/tokens";
+import { Text, TextInput } from "../Text";
 import { SubjectBoxEditor } from "./SubjectBoxEditor";
 
 export interface PhotoViewerProps {

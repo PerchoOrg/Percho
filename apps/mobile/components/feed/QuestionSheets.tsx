@@ -8,9 +8,10 @@
  * with it.
  */
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { fonts, questionCard as q } from "../../theme/tokens";
 import { BottomSheet } from "../BottomSheet";
+import { Text } from "../Text";
 import { QuestionGlyph } from "../cards/QuestionGlyph";
 
 export interface PickTopic {

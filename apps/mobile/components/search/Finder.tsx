@@ -40,7 +40,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { coverCardUrl } from "../../lib/api/base";
@@ -51,6 +50,7 @@ import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { PhotoTile, PlaceTag } from "../PlaceTile";
+import { Text } from "../Text";
 import { SearchSheet, type SearchSheetName } from "./SearchSheet";
 
 /** A community with what the finder reads off it. */

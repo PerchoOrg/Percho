@@ -26,11 +26,10 @@ import {
 	ScrollView,
 	StyleSheet,
 	Switch,
-	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,

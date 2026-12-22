@@ -75,11 +75,11 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
@@ -592,7 +592,15 @@ export default function SavedTab() {
 					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
 				}
 			>
-				<Text style={styles.title}>Saved</Text>
+				{/* Smaller where the word is long and the buttons beside it too
+				    ("Guardado · Filtro · Comparar"). */}
+				<Text
+					style={[styles.title, styles.titleByBtns]}
+					numberOfLines={1}
+					adjustsFontSizeToFit
+				>
+					Saved
+				</Text>
 				<View style={styles.hdrBtns}>
 					{/* What the shortlist shows. A word, not a glyph: a word is its
 					    own label. */}
@@ -825,6 +833,7 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
+	titleByBtns: { flexShrink: 1 },
 	/** The gap the Filter's own row left over the grid. */
 	hdrOverGrid: { marginBottom: 14 },
 	hdrBtns: {

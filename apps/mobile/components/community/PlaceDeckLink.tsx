@@ -27,7 +27,7 @@
  */
 import { router } from "expo-router";
 import { useRef } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import {
 	primePlacePool,
 	useFeedPool,
@@ -46,6 +46,7 @@ import {
 import { placePool } from "../../lib/feed/test-homes";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 const NONE: readonly string[] = [];
 /** Whether there is a deck at all does not depend on what was swiped. */

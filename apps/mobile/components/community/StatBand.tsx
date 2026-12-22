@@ -9,9 +9,10 @@
  * Values are rendered VERBATIM ("1,622", "84%", "48") — the seed decided how
  * they are punctuated and the page must not re-round them.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export interface StatBandProps {
 	stats: readonly { label: string; value: string }[];

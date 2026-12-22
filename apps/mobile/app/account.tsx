@@ -42,16 +42,15 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 import {
-	Alert,
 	KeyboardAvoidingView,
 	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../components/Text";
 import { AgentCardForm } from "../components/agent/AgentCardForm";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
@@ -59,6 +58,7 @@ import {
 	usePageCollapse,
 } from "../hooks/use-page-collapse";
 import { deleteAccount, signOut } from "../lib/auth";
+import { Alert } from "../lib/lang/alert";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
 import { colors, radii } from "../theme/tokens";

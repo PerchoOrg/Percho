@@ -18,6 +18,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AgentSharePanel } from "../components/AgentSharePanel";
 import { LaunchAnimation } from "../components/LaunchAnimation";
 import { RoleGate } from "../components/RoleGate";
+import { ScreenLanguage } from "../components/ScreenLanguage";
 import { ShareVideoNotice } from "../components/ShareVideoNotice";
 import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
@@ -28,6 +29,8 @@ import { startUsageLifecycle } from "../lib/usage/lifecycle";
 import { installRequestTiming } from "../lib/usage/timing";
 import { trackUsage } from "../lib/usage/track";
 import { initAuth, useAuthStore } from "../state/auth";
+// The buyer's language, known before the first screen is drawn (phase1123).
+import "../lib/lang/device";
 // Loaded for its subscriptions: a signed-in buyer's taste follows the account.
 import "../state/taste-sync";
 import { shouldAutoDrain, useEventQueue } from "../state/event-queue";
@@ -147,7 +150,10 @@ export default function RootLayout() {
 			{ready ? (
 				<SafeAreaProvider>
 					<StatusBar style="dark" />
-					<Stack screenOptions={{ headerShown: false }} />
+					<Stack
+						screenOptions={{ headerShown: false }}
+						screenLayout={ScreenLanguage}
+					/>
 					<RoleGate />
 					<ShareVideoNotice />
 					<AgentSharePanel />

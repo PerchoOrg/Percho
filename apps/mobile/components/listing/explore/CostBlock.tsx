@@ -6,10 +6,11 @@
  * math and the assumptions line live in `lib/listing/cost.ts`; this file only
  * draws. The Adjust affordance is P1 — no dead link is rendered for it.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { CostBreakdown } from "../../../lib/listing/cost";
 import { formatUsd } from "../../../lib/listing/monthly";
 import { explore, fonts } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 /** Bar tints, darkest = largest component (from the reference). */
 const TINTS = [
