@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:47 UTC — phase1132.2: OTA — Send picks on a map; the Language list without "Same as phone"; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」, on phase1132, told that phase1131 goes with it.
+**OTA**: one patch, `git diff --binary 4e53f1215 ee13aad74 -- apps/mobile packages/shared` — those two phases and nothing else — on phase1123.8's tags in ws5, script `/tmp/percho-scratch/ota1132/run.sh`. All four rehearsed first (`DRY=1 all.sh`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `3162d93a-0cf6-4670-8dc1-3060d5fcb990`, 1470/1470
+- 37 → `d1a91f2f-1d88-4c51-8596-8dca0062ce79`, 1473/1473
+- 34 → `67d60f6a-bfdd-4e36-a819-9a22b2f7957b`, 1470/1470
+- 33 → `5cefb563-a88c-4bf1-8a79-17205b1ef5c4`, 1465/1465
+**Next bases: 36 `ota/3162d93a-0cf6-4670-8dc1-3060d5fcb990`, 37 `ota/d1a91f2f-1d88-4c51-8596-8dca0062ce79`, 34 `ota/67d60f6a-bfdd-4e36-a819-9a22b2f7957b`, 33 `ota/5cefb563-a88c-4bf1-8a79-17205b1ef5c4`.** Tags on origin. The released app equals main at `ee13aad74` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, as phase1123.8 says, with these two. Nothing went to 39's runtime.
+**Open**: not seen on a device. First to try: a tap on a mark of the picks map, and the price dragged inside Filters.
+
 ## 2026-12-22 05:45 UTC — phase1132: the replaced films nothing refers to, deleted from Stream
 
 **Owner**: 「小区才200多个为啥会有972个剪辑？」, then on the replaced ones: 「查真实引用 如果0 就删掉」.
