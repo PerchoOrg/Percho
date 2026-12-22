@@ -13,6 +13,7 @@
  * a listing's description and FMLS's lines (its licence, §3.7), what a
  * resident or an agent wrote, the agent's own screens.
  */
+import type { Lang } from "@percho/shared/lang";
 import { tx } from "@percho/shared/lang-tx";
 import {
 	Children,
@@ -30,21 +31,31 @@ import {
 } from "react-native";
 import { useLangStore } from "../state/lang";
 
-const EnglishContext = createContext(false);
+/** A language of its own for part of the app, whatever the buyer's; null follows theirs. */
+const LangContext = createContext<Lang | null>(null);
 
-/** The agent's screens stay English, the pieces they share with the buyer's too. */
-export function InEnglish({ children }: { children: ReactNode }) {
-	return (
-		<EnglishContext.Provider value={true}>{children}</EnglishContext.Provider>
-	);
+/**
+ * What is inside is drawn in `lang`: an agent's screens in English, a client's
+ * page of picks in the language the agent chose for them (phase1135) — the
+ * pieces they share with the buyer's screens too.
+ */
+export function InLanguage({
+	lang,
+	children,
+}: {
+	lang: Lang;
+	children: ReactNode;
+}) {
+	return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
 }
 
 /** A line in the buyer's language, for what is not a `Text`. */
 export function useTx(): (line: string) => string {
-	const english = useContext(EnglishContext);
-	const lang = useLangStore((s) => s.lang);
+	const own = useContext(LangContext);
+	const theirs = useLangStore((s) => s.lang);
 	const served = useLangStore((s) => s.served);
-	return english ? (line) => line : (line) => tx(line, lang, served);
+	const lang = own ?? theirs;
+	return (line) => tx(line, lang, lang === theirs ? served : null);
 }
 
 function said(children: ReactNode, say: (line: string) => string): ReactNode {
