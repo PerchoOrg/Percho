@@ -22,11 +22,17 @@
  * warm paper + amber accent, not the redline green), so it gets its own fonts
  * rather than borrowing redline glyphs.
  *
- * `assets/fonts/TabBarIcons.ttf` / `TabBarIconsFill.ttf` are 4-glyph subsets of
+ * `assets/fonts/TabBarIcons.ttf` / `TabBarIconsFill.ttf` are six-glyph subsets of
  * the official Phosphor TTFs, built by
  * `scripts/icon-fonts/build-tabbar-icon-font.py` (fontTools subset, ~2.5 KB each).
  */
-export type TabBarIconName = "feed" | "search" | "saved" | "agent" | "you";
+export type TabBarIconName =
+	| "feed"
+	| "search"
+	| "saved"
+	| "messages"
+	| "agent"
+	| "you";
 
 /** The families registered with `expo-font`. */
 export const TAB_BAR_FONT = "TabBarIcons";
@@ -36,6 +42,7 @@ export const TAB_BAR_GLYPH: Record<TabBarIconName, string> = {
 	feed: "", // play-circle
 	search: "", // magnifying-glass
 	saved: "", // heart
+	messages: "", // chat — a buyer's Messages (phase1148)
 	agent: "", // briefcase — agents only (phase890)
 	you: "", // sliders-horizontal
 };
@@ -67,6 +74,8 @@ export const TAB_BAR_GLYPH_CENTER_Y: Record<TabBarIconName, number> = {
 	feed: 0.438,
 	search: 0.438,
 	saved: 0.406,
+	// The bubble with its tail: the same on both layers.
+	messages: 0.375,
 	// Measured off the outline layer; the fill sits 0.02 em lower, under it.
 	agent: 0.492,
 	you: 0.438,
@@ -89,6 +98,7 @@ export const TAB_BAR_GLYPH_SCALE: Record<TabBarIconName, number> = {
 	feed: 1,
 	search: 1,
 	saved: 1,
+	messages: 1,
 	agent: 1,
 	you: 1,
 };

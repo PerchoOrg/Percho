@@ -404,6 +404,7 @@ const TAB_HREF = {
 	feed: "/(tabs)/feed",
 	search: "/(tabs)/search",
 	saved: "/(tabs)/saved",
+	messages: "/(tabs)/messages",
 	agent: "/(tabs)/agent",
 	you: "/(tabs)/you",
 } as const;
@@ -450,7 +451,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const place = focus?.kind === "list" ? undefined : focus;
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
-	/** The bar a place's page draws under itself — an agent's has five tabs. */
+	/** The bar a place's page draws under itself: a buyer's, or an agent's. */
 	const barTabs = useBarTabs();
 
 	const stage = useFunnelStore((s) => s.stage);
