@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 01:55 UTC — phase1122: Community Picks — Preview is the client's page in the app; every link shared is the client's own
+
+**Owner**: 「做」 off `/demos/picks-preview-v1` (phase1120) — the preview, not the Agent tab's list order, which has its own word (「列表也做」) and is not built.
+**Change**
+- Phone: Preview, on a list's page and on Send picks' last step, opens the buyer's own screen (`app/picks/[code].tsx`) with `preview=1` as a ROUTE param of the app: × and "Preview" in the bar, a band "What Emily sees. Nothing you tap here is saved.", and Share link at the foot, which shares `https://www.percho.co/p/<code>` and makes a draft Active. In a preview nothing is posted (seen, react, event, answer), no list is claimed, and the app's own hearts and hidden places are left alone.
+- Send picks: sharing from the preview counts as sending. `sentTo` (`lib/agent/sent-to.ts`) is the one place that marks a client sent and ends the flow after the last; the screen moves to the next unsent client whenever `draft.sent` changes, so coming back into the flow also opens at the first client not sent to.
+- Server: `GET /api/picks/<code>` answers `mine: { id, draft }` when the bearer token is the agent's who made the list (`ownPick`). The app then opens it as a preview whatever link it came by, so an agent's own taps no longer read as the client's.
+- The app draws a buyer page's tables (`FactsBlock`) and a home's "One level · No HOA", which only the web had.
+- The shortlist mail and `buyer-brief.ts` give the client's own link.
+**Decisions**: the route param stays beside `mine`: if the session read fails, a tap on Preview still records nothing. A plain link opened by the agent in a browser, not the app, still counts as an open: the web cannot tell who it is.
+**Not yet**: `?preview=1` on the web still works as before, for builds without this code. Once every runtime has it (36 / 37 / 34 / 33, and 39's after 1.2.1 is released): in `app/p/[code]/page.tsx` honour it for a signed-in admin only (`requireAdmin()`; `/admin/picks` uses it), and drop the `/p/*?preview=1` exclude from `appleAppSiteAssociation`. Links already out then become the real page, `/p/spyfy8pkca` among them.
+**Seen and left**: the app's map of a buyer page has no pin for the brief's anchor and no city limits, the web's has.
+**Checks**: typecheck clean; tests green (mobile 1445, web 2548; new: `sent-to.test.ts`, the route's); unreachable ok; biome clean on the changed files (`pnpm lint` red on main's own 9). The real screens walked in Chrome through react-native-web with a mocked server: answers tapped in a preview and on one's own link post nothing, a buyer's post as before; a draft shared from the preview goes Active; two clients, the first shared from the preview → back on the second, closed with × → stays, shared → flow over. Not on a device.
+**Next steps**: OTA on his word, with phase1117's and phase1121.1's phone halves.
+
 ## 2026-12-22 01:52 UTC — phase1121.2: demo — "Choose communities" with one row over the photographs
 
 **Owner**, on `/demos/picks-filter-v1`: 「a 但是感觉按钮太多 能不能搜索框和filter放在一行？或者别的精简方式 设计设计 / 其他的听你的建议」.
