@@ -83,6 +83,11 @@ const COMMAND_TTL_MS = 10 * 60_000;
  * as `tour:batch` runs three. The rest wait their turn — not expired.
  */
 const BOARD_PARALLEL = 3;
+/**
+ * No board's work runs longer (a render two hours, then its film put on show).
+ * One begun before this is a process that died, and holds no place.
+ */
+const BOARD_LONGEST_MS = 3 * 60 * 60_000;
 
 const exec = promisify(execFile);
 const stamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -292,7 +297,7 @@ async function once(dry: boolean): Promise<void> {
     .eq('host', HOST_NAME)
     .eq('action', 'board')
     .is('done_at', null)
-    .not('started_at', 'is', null);
+    .gt('started_at', new Date(now - BOARD_LONGEST_MS).toISOString());
   let boardSlots = BOARD_PARALLEL - (boardsRunning ?? 0);
   for (const cmd of waiting.data ?? []) {
     if (cmd.action === 'board') {
@@ -341,6 +346,29 @@ async function once(dry: boolean): Promise<void> {
 }
 
 /**
+ * Closes a command's row, and tries again when the write does not go through:
+ * a row left open keeps its place among the BOARD_PARALLEL. 2026-12-22: three
+ * boards failed, none of their rows was closed, and twenty-one passed boards
+ * behind them never started.
+ */
+async function closeCommand(
+  sb: SupabaseClient,
+  id: number,
+  ok: boolean,
+  message: string,
+): Promise<void> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt > 0) await wait(3000 * attempt);
+    const { error } = await sb
+      .from('host_commands')
+      .update({ done_at: new Date().toISOString(), ok, message: message.slice(0, 300) })
+      .eq('id', id);
+    if (!error) return;
+    console.error(`${stamp()} command ${id} not closed: ${error.message}`);
+  }
+}
+
+/**
  * One queued film step, start to finish: `pnpm tour <slug> --run <id> --steps
  * <step>`, exactly what a person would type, with the row closed on how it
  * ended. Everything that reaches the command line is checked here, on the
@@ -363,11 +391,7 @@ async function runCommand(id: number): Promise<void> {
     return;
   }
   if (cmd.action !== 'tour-step') return;
-  const done = (ok: boolean, message: string) =>
-    sb
-      .from('host_commands')
-      .update({ done_at: new Date().toISOString(), ok, message: message.slice(0, 300) })
-      .eq('id', id);
+  const done = (ok: boolean, message: string) => closeCommand(sb, id, ok, message);
 
   const args = macStepArgs.safeParse(cmd.args);
   if (!isMacStep(cmd.target) || !args.success) {
@@ -436,11 +460,7 @@ async function runBoardCommand(
     '../../apps/web/lib/review/boards.js'
   );
   const { askedBoard, failedStep } = await import('../../apps/web/lib/review/mac.js');
-  const finish = (ok: boolean, message: string) =>
-    db
-      .from('host_commands')
-      .update({ done_at: new Date().toISOString(), ok, message: message.slice(0, 300) })
-      .eq('id', cmd.id);
+  const finish = (ok: boolean, message: string) => closeCommand(db, cmd.id, ok, message);
   const asked = await askedBoard(db, cmd);
   if ('refused' in asked) {
     await finish(false, asked.refused);

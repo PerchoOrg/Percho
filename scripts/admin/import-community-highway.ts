@@ -21,6 +21,8 @@
  *     earlier: it read Sawnee Village, 0.6 mi from GA-400, as 6 minutes.)
  *     Interstates, GA-400 and GA-316 count; a short freeway stretch of a
  *     state route (GA-141) is not "the highway" to anyone.
+ *     Asked only outside Georgia since phase1145: there the on-ramps are in
+ *     `data/osm-region.json`, the same map kept in a file.
  *   · OSRM's public demo server — the drive, one table request per community
  *     to the `CANDIDATES` nearest on-ramps by straight line, the quickest
  *     kept. Free-flow time: no traffic, and the block says so. The server is
@@ -36,10 +38,19 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import {
+  type Box,
+  type OsmRegion,
+  type Ramp,
+  covers,
+  roadName,
+  within,
+} from '../../apps/web/lib/communities/osm-region.js';
 import { type HighwayFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, 'data/community-highway.json');
+const REGION_FILE = join(here, 'data/osm-region.json');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 /** Degrees around the communities to look for on-ramps in — some 17 miles. */
@@ -66,21 +77,6 @@ interface Way {
   geometry?: Array<{ lat: number; lon: number }>;
 }
 
-interface Ramp {
-  lat: number;
-  lng: number;
-  /** "I-85" */
-  road: string;
-}
-
-/** "I 985;US 23" → "I-985"; "US 19;GA 400" → "GA-400"; a road that is neither → null. */
-function roadName(ref: string): string | null {
-  const interstate = /\bI (\d+)\b/.exec(ref);
-  if (interstate) return `I-${interstate[1]}`;
-  const state = /\bGA (400|316)\b/.exec(ref);
-  return state ? `GA-${state[1]}` : null;
-}
-
 /** One Overpass request; the instances shed load, and the next one answers. */
 async function overpass(query: string): Promise<Way[]> {
   let status: number | undefined;
@@ -103,7 +99,9 @@ async function overpass(query: string): Promise<Way[]> {
 }
 
 /** Every point in the box where an on-ramp joins a highway. */
-async function onRamps(box: { s: number; w: number; n: number; e: number }): Promise<Ramp[]> {
+async function onRamps(box: Box): Promise<Ramp[]> {
+  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+  if (covers(region.area, box)) return within(region.ramps, box);
   const at = `(${box.s},${box.w},${box.n},${box.e})`;
   const ways = await overpass(
     `[out:json][timeout:120];way["highway"="motorway"]["ref"]${at};out body;way["highway"="motorway_link"]${at};out geom;`,

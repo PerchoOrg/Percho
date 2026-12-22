@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 20:12 UTC — phase1145: a film's page no longer waits on Overpass; a failed board no longer holds the queue
+
+**Owner**: 「看到review里很多错误」, with `explore_incomplete … Overpass 502`.
+**What was wrong, two things**
+1. The three public Overpass servers (OpenStreetMap) the `explore` step takes turns with were down at once: one full (502), one without its database (200 with an error page), one silent. No hospital, fire station or highway minutes, so the step stopped the film: Honey Creek, Independence, Cresswind at Lake Lanier. None of the 24 boards he had passed or sent back had those figures yet, so every render would have stopped there.
+2. A failed board's error was written on the board but its `host_commands` row was never closed (962, 965, 966). `mac-report` runs three boards at once and counted those three as running, so the 21 behind them never started, and /review showed them as rendering.
+**Fix**
+- `data/osm-region.json`: Georgia's on-ramps (2,805), hospitals (349) and fire stations (2,014) with a margin past every border, read by `community:highway` and `community:safety`; Overpass is asked only for a place outside it. `pnpm --filter @percho/web osm:region` writes it again (Postpass, Geofabrik's free copy of the same map, one degree square at a time; three minutes). `lib/communities/osm-region.ts`, tested.
+- A long-term hospital is not where an ambulance goes: Select Specialty Hospital was Virginia-Highland's nearest.
+- `mac-report.ts`: closing a command is tried again until it is written, and says so when it is not; a board's work begun over three hours ago is a dead process and holds no place.
+**Checked**: the nearest hospital and fire station of all 254 stored communities, worked out again from the file: 0 differ (before the long-term rule). 25 stored highway drives measured again: 21 the same, three off by 0.1 min or in miles only, Rivermoore Park 9.9 → 11.1 min (every ramp around it is in the file; the map or the router moved). The 24 waiting communities all get both. Typecheck 0, web 2,629 and mobile 1,497 tests; `pnpm lint` stops on `apps/mobile/dist`, a build left in this workspace.
+**Not changed**: a city page's everyday places (`community:safety --cities`) still ask Overpass.
+
 ## 2026-12-22 19:59 UTC — phase1144: demo — the Agent page's two buttons, six ways
 
 **Owner**, on `/demos/messages-tab-v4`: 「那两个buttons」 — his 「绿色按钮？」 was about "Community Picks" and "My Spotlights", not the ＋.

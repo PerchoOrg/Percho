@@ -14,7 +14,9 @@
  * No crime source is read here and none should be added.
  *
  * Both services are free and keyless: one OpenStreetMap request for the whole
- * batch, one FEMA request per community. This is for the communities named on
+ * batch, one FEMA request per community. In Georgia no OpenStreetMap request
+ * either since phase1145: its hospitals and fire stations are in
+ * `data/osm-region.json`. This is for the communities named on
  * the command line (the ones with a film), not a crawl of all 22,730.
  *
  *   pnpm --filter @percho/web community:safety sawnee-village windward
@@ -56,10 +58,18 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import {
+  type Box,
+  type OsmRegion,
+  covers,
+  takesEmergencies,
+  within,
+} from '../../apps/web/lib/communities/osm-region.js';
 import { type SafetyFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, 'data/community-safety.json');
+const REGION_FILE = join(here, 'data/osm-region.json');
 const CITY_FILE = join(here, '../../apps/web/lib/cities/city-hazards.json');
 const CITY_PLACES_FILE = join(here, '../../apps/web/lib/cities/city-places.json');
 const CITIES = process.argv.includes('--cities');
@@ -164,37 +174,22 @@ function placeOf(e: Element): Place | null {
   };
 }
 
-/** The box around every point, widened by `reachM`, as Overpass reads it. */
-function boxAround(points: ReadonlyArray<{ lat: number; lng: number }>, reachM: number): string {
+/** The box around every point, widened by `reachM`. */
+function boxAround(points: ReadonlyArray<{ lat: number; lng: number }>, reachM: number): Box {
   const dLat = reachM / 111_000;
   const lats = points.map((p) => p.lat);
   const lngs = points.map((p) => p.lng);
   const dLng = dLat / Math.cos((Math.max(...lats) * Math.PI) / 180);
-  return [
-    Math.min(...lats) - dLat,
-    Math.min(...lngs) - dLng,
-    Math.max(...lats) + dLat,
-    Math.max(...lngs) + dLng,
-  ]
-    .map((n) => n.toFixed(4))
-    .join(',');
+  return {
+    s: Math.min(...lats) - dLat,
+    w: Math.min(...lngs) - dLng,
+    n: Math.max(...lats) + dLat,
+    e: Math.max(...lngs) + dLng,
+  };
 }
 
-/**
- * A hospital an ambulance would go to. OSM marks an emergency room with
- * `emergency=yes`, but not on every hospital that has one — Northside Hospital
- * Duluth carries no such tag — so an untagged general hospital counts too, and
- * a rehabilitation, psychiatric or day-surgery place does not.
- */
-function takesEmergencies(tags: Record<string, string | undefined>): boolean {
-  if (tags.emergency === 'yes') return true;
-  if (tags.emergency !== undefined) return false;
-  return (
-    tags.healthcare === 'hospital' &&
-    tags['healthcare:speciality'] === undefined &&
-    !/surgery cent|rehab|behaviou?ral|psychiatr|treatment/i.test(tags.name ?? '')
-  );
-}
+/** The box as Overpass reads it. */
+const boxText = (b: Box) => [b.s, b.w, b.n, b.e].map((n) => n.toFixed(4)).join(',');
 
 /**
  * Every hospital and fire station around the communities asked for, in ONE
@@ -205,7 +200,11 @@ async function places(
   points: ReadonlyArray<{ lat: number; lng: number }>,
 ): Promise<{ hospitals: Place[]; fire: Place[] }> {
   // Widened by the furthest a hospital may be.
-  const box = boxAround(points, HOSPITAL_M);
+  const around = boxAround(points, HOSPITAL_M);
+  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+  if (covers(region.area, around))
+    return { hospitals: within(region.hospitals, around), fire: within(region.fire, around) };
+  const box = boxText(around);
   const query = `[out:json][timeout:90];(nwr["amenity"="hospital"](${box});nwr["amenity"="fire_station"](${box}););out center tags;`;
   const out: { hospitals: Place[]; fire: Place[] } = { hospitals: [], fire: [] };
   for (const e of await overpass(query)) {
@@ -293,7 +292,7 @@ const schoolKey = (name: string) =>
  * `places`): hospitals, everyday places and schools.
  */
 async function cityPlaces(points: ReadonlyArray<{ lat: number; lng: number }>) {
-  const box = boxAround(points, HOSPITAL_M);
+  const box = boxText(boxAround(points, HOSPITAL_M));
   const query = `[out:json][timeout:120];(nwr["amenity"~"^(hospital|pharmacy|library|school)$"](${box});nwr["shop"~"^(supermarket|wholesale)$"](${box});nwr["leisure"="park"]["name"](${box}););out center tags;`;
   const out = {
     hospitals: [] as Place[],
