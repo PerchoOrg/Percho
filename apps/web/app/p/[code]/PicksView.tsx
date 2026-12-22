@@ -11,10 +11,12 @@ import { FmlsLogo } from '@/app/_components/FmlsListingTag';
  * opened, a tour played, a home opened. Nothing waits on those calls; a
  * failed one leaves the page as the client left it.
  */
-import { attachHls } from '@/app/_components/attach-hls';
-import type { PickPage, PickPageHome, PickPagePlace } from '@/lib/picks/server';
+import { LANG_COOKIE, type SaidPage, type SaidPlace } from '@/lib/picks/say';
+import type { PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
+import { LANGS, LANG_NAMES, type Lang } from '@percho/shared/lang';
 import { PASS_REASONS, type PassReason } from '@percho/shared/picks';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   type ReactNode,
   createContext,
@@ -23,12 +25,13 @@ import {
   useMemo,
   useRef,
   useState,
+  useTransition,
 } from 'react';
 import { PicksMap } from './ExploreMap';
+import { Film } from './Film';
 import { PlaceExplore } from './PlaceExplore';
 import { WORDS, type Words } from './words';
 
-type OpenPage = Extract<PickPage, { closed: false }>;
 type Verdict = PickPagePlace['reaction']['verdict'];
 
 /** Apple's MapKit JS token, public by design; without it the page has no map of its picks. */
@@ -81,7 +84,7 @@ function post(code: string, path: string, body: Record<string, unknown>): Promis
 const Previewing = createContext(false);
 
 /** The page's words (`./words.ts`). */
-const PageWords = createContext<Words>(WORDS);
+const PageWords = createContext<Words>(WORDS.en);
 
 function usePost(code: string) {
   const previewing = useContext(Previewing);
@@ -99,11 +102,16 @@ const initials = (name: string) =>
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 
+/** What a browser calls each language, so it picks the right face and reads it aloud right. */
+const HTML_LANG: Record<Lang, string> = { en: 'en', zh: 'zh-Hans', ko: 'ko', es: 'es', vi: 'vi' };
+
 export function PicksView({
   page,
+  lang,
   preview,
 }: {
-  page: OpenPage;
+  page: SaidPage;
+  lang: Lang;
   preview: boolean;
 }) {
   useEffect(() => {
@@ -120,7 +128,7 @@ export function PicksView({
   // Any answer given since the last send: a heart, a reason, a note.
   const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
-  const w = WORDS;
+  const w = WORDS[lang];
   const send = (path: string, body: Record<string, unknown>) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
   // Kept across renders: the map is drawn again whenever its points are new ones.
@@ -136,7 +144,7 @@ export function PicksView({
   return (
     <Previewing.Provider value={preview}>
       <PageWords.Provider value={w}>
-        <main className="min-h-[100dvh] bg-white text-[#111]">
+        <main lang={HTML_LANG[lang]} className="min-h-[100dvh] bg-white text-[#111]">
           {preview ? (
             <p
               className="bg-[#E2EDE7] px-4 py-2 text-center text-[13px] font-semibold"
@@ -168,7 +176,10 @@ export function PicksView({
           <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
             {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
             诚意一些」): their picture, the title, the note in their words. */}
-            <Face agent={agent} size={64} />
+            <div className="flex items-start justify-between">
+              <Face agent={agent} size={64} />
+              <LangSwitch lang={lang} label={w.language} />
+            </div>
             <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
               {page.title}
             </h1>
@@ -201,6 +212,7 @@ export function PicksView({
                       points={points}
                       anchor={page.anchor}
                       outlines={page.cityLimits}
+                      failedLine={w.mapFailed}
                     />
                   </div>
                 ) : null}
@@ -217,6 +229,7 @@ export function PicksView({
                 <PlaceCard
                   key={place.id}
                   code={page.code}
+                  lang={lang}
                   place={place}
                   number={hasMap && place.at ? i + 1 : null}
                   agent={agent}
@@ -266,8 +279,51 @@ export function PicksView({
   );
 }
 
+/**
+ * The page's language, at the top of the letter (phase1133): each named in
+ * itself, in the phone's own picker. The page comes back from the server in
+ * the one chosen — its subtitles too — and what is open or playing goes on.
+ * The choice is written in the address, so a link sent on opens in it, and
+ * kept for the next visit.
+ */
+function LangSwitch({ lang, label }: { lang: Lang; label: string }) {
+  const router = useRouter();
+  const path = usePathname();
+  const [waiting, start] = useTransition();
+  const choose = (next: string) => {
+    document.cookie = `${LANG_COOKIE}=${next}; path=/p; max-age=31536000; samesite=lax`;
+    const query = new URLSearchParams(window.location.search);
+    query.set('lang', next);
+    start(() => router.replace(`${path}?${query}`, { scroll: false }));
+  };
+  return (
+    <label
+      className={`relative flex min-h-[44px] items-center gap-1.5 rounded-full border-[1.5px] pr-3 pl-3.5 text-[15px] font-semibold ${waiting ? 'opacity-50' : ''}`}
+      style={{ borderColor: GREEN, color: GREEN }}
+    >
+      <GlobeIcon />
+      {LANG_NAMES[lang]}
+      <span aria-hidden="true" className="text-[11px]">
+        ▾
+      </span>
+      <select
+        aria-label={label}
+        value={lang}
+        onChange={(e) => choose(e.target.value)}
+        className="absolute inset-0 h-full w-full cursor-pointer appearance-none text-[16px] opacity-0"
+      >
+        {LANGS.map((l) => (
+          <option key={l} value={l}>
+            {LANG_NAMES[l]}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /** A small table of facts written for one buyer. */
-function FactsBlock({ block }: { block: OpenPage['blocks'][number] }) {
+function FactsBlock({ block }: { block: SaidPage['blocks'][number] }) {
   const say = (line: { en: string }) => line.en;
   return (
     <section className="mt-5 overflow-hidden rounded-2xl border border-[#E2E2E2]">
@@ -309,7 +365,7 @@ function FactsBlock({ block }: { block: OpenPage['blocks'][number] }) {
 }
 
 /** The agent's picture, or their initials on the green's pale ground. */
-function Face({ agent, size }: { agent: OpenPage['agent']; size: number }) {
+function Face({ agent, size }: { agent: SaidPage['agent']; size: number }) {
   return agent.photoUrl ? (
     <img
       src={agent.photoUrl}
@@ -343,6 +399,7 @@ function Pill({ href, children }: { href: string; children: string }) {
 
 function PlaceCard({
   code,
+  lang,
   place,
   number,
   agent,
@@ -353,12 +410,13 @@ function PlaceCard({
   onAnswer,
 }: {
   code: string;
-  place: PickPagePlace;
+  lang: Lang;
+  place: SaidPlace;
   /** Its number on the page's map of the picks; null when the page has no map. */
   number: number | null;
-  agent: OpenPage['agent'];
+  agent: SaidPage['agent'];
   mark: boolean;
-  homesAre: OpenPage['homesAre'];
+  homesAre: SaidPage['homesAre'];
   homesFit: boolean;
   onVerdict: (v: Verdict) => void;
   /** An answer of any kind was given: what was sent to the agent is no longer all of it. */
@@ -441,7 +499,7 @@ function PlaceCard({
           className="pointer-events-none absolute top-3 right-3 z-10 rounded-md px-2 py-0.5 text-[13px] font-extrabold tracking-wide text-white"
           style={{ background: GREEN }}
         >
-          NEW
+          {w.isNew}
         </span>
       ) : null}
       {playing && place.film ? (
@@ -449,6 +507,8 @@ function PlaceCard({
           <Film
             url={place.film.url}
             poster={place.film.poster}
+            subtitles={place.subtitles}
+            lang={lang}
             onStart={() => void send('seen', { communityId: place.id, watched: true })}
             onReach={(pct) => void send('event', { kind: 'watch', placeId: place.id, pct })}
           />
@@ -460,7 +520,7 @@ function PlaceCard({
           onClick={() => place.film && setPlaying(true)}
           className="relative block aspect-[4/3] w-full bg-[#ddd] bg-cover bg-center text-left"
           style={{ backgroundImage: `url(${place.cover})` }}
-          aria-label={`Explore ${place.name}`}
+          aria-label={`${place.kind === 'city' ? w.exploreCity : w.exploreCommunity}: ${place.name}`}
         >
           {/* Owner: 「watch tour改成explore this neighborhood」. The film's length
               beside his words (phase1071) is what says it is a film: the first
@@ -508,11 +568,9 @@ function PlaceCard({
         {/* The feed card's four, two to a row (phase1121). */}
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           {place.price ? <Figure value={place.price} label={w.medianPrice} /> : null}
-          {place.facts.slice(0, 3).map((f) => {
-            // "Top-rated schools", "62 min to Atlanta": the figure, then what it is.
-            const m = /^(\S+(?: min)?)\s+(.*)$/.exec(f);
-            return <Figure key={f} value={m?.[1] ?? f} label={m?.[2] ?? ''} />;
-          })}
+          {place.figures.slice(0, 3).map((f) => (
+            <Figure key={f.label} value={f.value} label={f.label} />
+          ))}
         </div>
 
         {/* A city (phase916) is its film, figures and answers; homes are its communities'. */}
@@ -533,14 +591,12 @@ function PlaceCard({
             {/* How many, and how many of them are new (phase951). */}
             {homesFit
               ? w.homesFit(homes.length, freshCount)
-              : freshCount > 0
-                ? `${homes.length} for sale in your budget · ${freshCount} new`
-                : `${homes.length} ${homes.length === 1 ? 'home' : 'homes'} for sale in your budget`}{' '}
+              : w.homesInBudget(homes.length, freshCount)}{' '}
             {homesOpen ? '▾' : '›'}
           </button>
         ) : (
           <p className="mt-3 text-[14px] text-[#5E5E5E]">
-            {homesFit ? w.noHomesFit : 'No homes for sale in your budget right now'}
+            {homesFit ? w.noHomesFit : w.noHomesInBudget}
           </p>
         )}
         {homesOpen ? (
@@ -555,9 +611,7 @@ function PlaceCard({
             ))}
             {outside > 0 ? (
               <p className="pt-2 text-[13px] text-[#5E5E5E]">
-                {homesFit
-                  ? w.moreOutside(outside)
-                  : `${outside} more for sale here outside your budget`}
+                {homesFit ? w.moreOutside(outside) : w.moreOutsideBudget(outside)}
               </p>
             ) : null}
           </div>
@@ -646,7 +700,7 @@ function PlaceCard({
         ) : null}
 
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
-        <PlaceExplore code={code} placeId={place.id} w={w} />
+        <PlaceExplore key={lang} code={code} placeId={place.id} lang={lang} w={w} />
       </div>
     </article>
   );
@@ -717,6 +771,19 @@ function HeartIcon({ filled }: { filled: boolean }) {
   );
 }
 
+function GlobeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" aria-hidden="true">
+      <path
+        d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 12h17M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9s1.2-6.4 3.7-9z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+}
+
 function CrossIcon() {
   return (
     <svg viewBox="0 0 24 24" className={ICON} aria-hidden="true">
@@ -779,10 +846,10 @@ function HomeRow({
 }) {
   const w = useContext(PageWords);
   const specs = [
-    home.beds ? `${home.beds} bd` : null,
-    home.baths ? `${home.baths} ba` : null,
-    home.sqft ? `${home.sqft.toLocaleString('en-US')} sq ft` : null,
-    showBuilt && home.built ? `built ${home.built}` : null,
+    home.beds ? w.beds(home.beds) : null,
+    home.baths ? w.baths(home.baths) : null,
+    home.sqft ? w.sqft(home.sqft.toLocaleString('en-US')) : null,
+    showBuilt && home.built ? w.built(home.built) : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -803,7 +870,7 @@ function HomeRow({
               className="rounded px-1.5 text-[11px] font-bold text-white"
               style={{ background: GREEN }}
             >
-              NEW
+              {w.isNew}
             </span>
           ) : null}
           {home.fresh ? (
@@ -852,56 +919,6 @@ function HomeRow({
     </a>
   ) : (
     <div className="flex gap-3 border-b border-[#E2E2E2] py-2.5 last:border-0">{body}</div>
-  );
-}
-
-/** The tour, played in the card where the cover was; the tap that opened it lets it play with sound. */
-function Film({
-  url,
-  poster,
-  onStart,
-  onReach,
-}: {
-  url: string;
-  poster: string;
-  onStart: () => void;
-  /** A quarter, a half and nine tenths of the tour reached, each told once (phase1063). */
-  onReach: (pct: 25 | 50 | 90) => void;
-}) {
-  const ref = useRef<HTMLVideoElement | null>(null);
-  const started = useRef(false);
-  const reached = useRef(0);
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const teardown = attachHls(video, url, { hd: true });
-    void video.play().catch(() => {});
-    return teardown;
-  }, [url]);
-  return (
-    // biome-ignore lint/a11y/useMediaCaption: the tours carry no caption track; the narration is the soundtrack.
-    <video
-      ref={ref}
-      poster={poster}
-      controls
-      playsInline
-      onPlay={() => {
-        if (started.current) return;
-        started.current = true;
-        onStart();
-      }}
-      onTimeUpdate={(e) => {
-        const { currentTime, duration } = e.currentTarget;
-        if (!(duration > 0)) return;
-        for (const pct of [25, 50, 90] as const) {
-          if (pct > reached.current && currentTime / duration >= pct / 100) {
-            reached.current = pct;
-            onReach(pct);
-          }
-        }
-      }}
-      className="block aspect-[1080/1576] max-h-[85dvh] w-full bg-black object-cover"
-    />
   );
 }
 
@@ -994,23 +1011,17 @@ function Follow({
   };
   return (
     <section className="mt-8 rounded-2xl border border-[#E2E2E2] p-4">
-      <h2 className="text-[18px] font-bold">
-        {fit
-          ? w.follow(count)
-          : `Follow ${count === 1 ? 'this community' : `these ${count} communities`}`}
-      </h2>
+      <h2 className="text-[18px] font-bold">{w.follow(count)}</h2>
       {state === 'done' ? (
         <>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            {fit ? w.followDone : 'Done. We’ll email you when a home lists in your budget here.'}
+            {fit ? w.followDone : w.followDoneBudget}
           </p>
         </>
       ) : (
         <form onSubmit={submit}>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            {fit
-              ? w.followLine(agentFirst)
-              : `Get an email when a home lists in your budget. ${agentFirst} still sends you picks too.`}
+            {fit ? w.followLine(agentFirst) : w.followLineBudget(agentFirst)}
           </p>
           <input
             type="email"

@@ -16,6 +16,7 @@ import {
 } from '@percho/shared/community-profile';
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
+import { type Lang, isLang } from '@percho/shared/lang';
 import { PASS_REASONS, PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
 import { z } from 'zod';
 
@@ -228,6 +229,8 @@ export const pickFollowSchema = z.object({
 export const pickExploreParamsSchema = z.object({
   code: pickCodeSchema,
   placeId,
+  /** The page's language (phase1133); without one, English. */
+  lang: z.unknown().transform((l): Lang => (isLang(l) ? l : 'en')),
 });
 
 /** A buyer keeps a list they opened in the app (phase931). */

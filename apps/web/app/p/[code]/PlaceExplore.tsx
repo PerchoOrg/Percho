@@ -18,6 +18,7 @@
  * set (`NEXT_PUBLIC_MAPKIT_TOKEN`).
  */
 import { type PickExplore, takeTurns } from '@/lib/picks/explore';
+import type { Lang } from '@percho/shared/lang';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExploreMap } from './ExploreMap';
 import type { Words } from './words';
@@ -36,10 +37,12 @@ const NEAR = '600px';
 export function PlaceExplore({
   code,
   placeId,
+  lang,
   w,
 }: {
   code: string;
   placeId: string;
+  lang: Lang;
   /** The page's words in the reader's language. */
   w: Words;
 }) {
@@ -52,14 +55,14 @@ export function PlaceExplore({
     if (asked.current) return;
     asked.current = true;
     setLoad({ status: 'loading' });
-    fetch(`/api/picks/${code}/explore/${encodeURIComponent(placeId)}`)
+    fetch(`/api/picks/${code}/explore/${encodeURIComponent(placeId)}?lang=${lang}`)
       .then((r) => (r.ok ? (r.json() as Promise<PickExplore>) : Promise.reject(r.status)))
       .then((data) => setLoad({ status: 'ready', data }))
       .catch(() => {
         asked.current = false;
         setLoad({ status: 'failed' });
       });
-  }, [code, placeId]);
+  }, [code, placeId, lang]);
 
   useEffect(() => {
     const el = box.current;
@@ -125,7 +128,7 @@ export function PlaceExplore({
 
       {tab === null || !data ? null : tab === 'map' ? (
         <div className="mt-3 h-[300px] overflow-hidden rounded-[14px] bg-[#EEF0EE]">
-          <ExploreMap token={MAPKIT_TOKEN} map={data.map} />
+          <ExploreMap token={MAPKIT_TOKEN} map={data.map} failedLine={w.mapFailed} />
         </div>
       ) : (
         <Tools groups={data.tools} w={w} />
