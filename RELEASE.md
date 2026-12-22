@@ -18,7 +18,7 @@ stay as they are, so a buyer and an agent say the same thing. Every language
 shows the same places in the same order.
 
 ### 2026-12-21
-- App: Chinese, Korean, Spanish and Vietnamese, chosen by the phone or under You → Language (arrives with the next app update)
+- App: Chinese, Korean, Spanish and Vietnamese, chosen by the phone or under You → Language
 - App: the films' subtitles in those four languages, over the same narration
 - What stays in English: a home's description as its agent wrote it and the FMLS notices, the agent's side of the app, Community Picks pages, the website, and typing a name into Search
 - A neighborhood's and a city's page find their homes and films about twice as fast, and a busy moment no longer drags the rest of the app down with it as easily

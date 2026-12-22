@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:20 UTC — phase1123.8: OTA — the app in Chinese, Korean, Spanish and Vietnamese; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」, on phase1123. After phase1129's server half was live, so the update did not land on the weak spot.
+**OTA**: one patch, `git diff --binary ota/993e9070 4e53f1215 -- apps/mobile packages/shared` less `app.json` (the released apps held none of the language files), on the 05:07 OTA's tags in ws5, script `/tmp/percho-scratch/ota1123/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `3b9b6227-4e32-400c-8cd4-30350672775c`, 1464/1464
+- 37 → `ab7aad0e-fd62-4ce5-865c-96e55fdce648`, 1467/1467
+- 34 → `bdd9899b-2b0a-48d5-ac14-873fe979c8a3`, 1464/1464
+- 33 → `c4ed3d2e-29e7-4120-b535-61860f40363e`, 1459/1459
+**Next bases: 36 `ota/3b9b6227-4e32-400c-8cd4-30350672775c`, 37 `ota/ab7aad0e-fd62-4ce5-865c-96e55fdce648`, 34 `ota/bdd9899b-2b0a-48d5-ac14-873fe979c8a3`, 33 `ota/c4ed3d2e-29e7-4120-b535-61860f40363e`.** The released app equals main at `4e53f1215` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, the languages now included, then the web's `?preview=1` switch-off (phase1122).
+**Open**: not seen on a device. A phone whose language is one of the four changes language by itself the second time it is opened. No native speaker has read it.
+**Decided by him**: what writes new films' narration (raise the Claude cap, or Gemini) waits until there is one to write.
+
 ## 2026-12-22 05:14 UTC — phase1129: a place's feed reads that place only; slow requests end at 20 seconds
 
 **Owner**: 「修」, on the weak spot phase1123.7's outage showed: about two uncached place pages a second were enough to stop the app.
