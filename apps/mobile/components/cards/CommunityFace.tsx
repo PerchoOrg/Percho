@@ -173,7 +173,7 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import { useCommunityAround } from "../../hooks/use-community-around";
-import { contactAgent } from "../../lib/agent/contact";
+import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
@@ -1035,7 +1035,7 @@ export function CommunityFace({
 								name: spotlightBy.name,
 								photoUrl: spotlightBy.photoUrl,
 								...(card.spotlightPortrait ? { portrait: true } : {}),
-								onPress: () => contactAgent(spotlightBy),
+								onPress: () => contactAgent(spotlightBy, askPlace(card)),
 								...(tapSlot ? { onTouchStart: arm(AGENT_TAP_TARGET) } : {}),
 							},
 						}

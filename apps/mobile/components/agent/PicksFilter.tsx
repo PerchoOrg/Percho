@@ -2,8 +2,8 @@
  * Community Picks by state (phase902; owner: 「closed也放到community picks部分
  * 加一个filter by state」): All, Active, Draft, Closed — the agent's own states
  * since phase921 (owner: 「agent自己管理就三种状态 active closed draft」). Draft
- * holds the one in Send picks and the lists made but not shared. A state with
- * nothing in it is not offered. Words only, no counts.
+ * holds the lists made but not shared. A state with nothing in it is not
+ * offered. Words only, no counts.
  */
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import type { PickListItem } from "../../lib/agent/api";
@@ -22,21 +22,15 @@ const FILTERS: readonly { key: ListFilter; label: string }[] = [
 
 export function PicksFilter({
 	picks,
-	hasDraft = false,
 	value,
 	onChange,
 }: {
 	picks: readonly PickListItem[];
-	hasDraft?: boolean;
 	value: ListFilter;
 	onChange: (f: ListFilter) => void;
 }) {
-	const shown = FILTERS.filter((f) =>
-		f.key === "all"
-			? true
-			: f.key === "draft"
-				? hasDraft || picksIn(picks, "draft").length > 0
-				: picksIn(picks, f.key).length > 0,
+	const shown = FILTERS.filter(
+		(f) => f.key === "all" || picksIn(picks, f.key).length > 0,
 	);
 	if (shown.length <= 2) return null;
 	return (

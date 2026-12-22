@@ -15,7 +15,7 @@
  * the screen sends anyone who is not an agent to You. The agent's card and
  * lists are read here once a session is known, so the bar does not wait for
  * the You tab to be opened — and so are the Community Picks sent to a buyer,
- * so You has them when it opens (phase944).
+ * so You has them when it opens (phase944), and their messages (phase1137).
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
@@ -26,6 +26,7 @@ import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
+import { useMessagesStore } from "../../state/messages";
 import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
@@ -37,23 +38,39 @@ export default function TabsLayout() {
 	const loadAgent = useAgentStore((s) => s.load);
 	const loadPicks = useBuyerPicksStore((s) => s.load);
 	const clearPicks = useBuyerPicksStore((s) => s.clear);
+	const loadMessages = useMessagesStore((s) => s.load);
+	const clearMessages = useMessagesStore((s) => s.clear);
 	useEffect(() => {
 		if (!userId) {
 			// Signed out — not merely not read yet: nothing of theirs stays.
-			if (authKnown) clearPicks();
+			if (authKnown) {
+				clearPicks();
+				clearMessages();
+			}
 			return;
 		}
 		void loadAgent(userId);
 		void loadPicks(userId);
+		void loadMessages(userId);
 		// Back to the front: read the lists again, so the Agent tab's count
 		// and its green line have the new homes (phase894). The banner that
 		// slid down over the tabs to say so is gone (phase1083; owner
 		// 2026-12-20: 「全部按照推荐的做」 on `/demos/app-subtraction-v1`).
 		const sub = AppState.addEventListener("change", (state) => {
-			if (state === "active") void loadAgent(userId);
+			if (state !== "active") return;
+			void loadAgent(userId);
+			void loadMessages(userId);
 		});
 		return () => sub.remove();
-	}, [userId, authKnown, loadAgent, loadPicks, clearPicks]);
+	}, [
+		userId,
+		authKnown,
+		loadAgent,
+		loadPicks,
+		clearPicks,
+		loadMessages,
+		clearMessages,
+	]);
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
