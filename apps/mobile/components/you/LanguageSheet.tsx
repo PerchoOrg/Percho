@@ -30,15 +30,37 @@ export function LanguageSheet({
 	visible: boolean;
 	onClose: () => void;
 }) {
-	const { height } = useWindowDimensions();
 	const now = useLangStore((s) => s.lang);
 	const choose = useLangStore((s) => s.choose);
+	return (
+		<LanguagePicker
+			visible={visible}
+			onClose={onClose}
+			now={now}
+			onChoose={choose}
+		/>
+	);
+}
+
+/** The same list for any choice of a language: a client's, as their agent sends them picks (phase1135). */
+export function LanguagePicker({
+	visible,
+	onClose,
+	now,
+	onChoose,
+}: {
+	visible: boolean;
+	onClose: () => void;
+	now: Lang;
+	onChoose: (lang: Lang) => void;
+}) {
+	const { height } = useWindowDimensions();
 	const row = (lang: Lang) => (
 		<Pressable
 			key={lang}
 			style={styles.row}
 			onPress={() => {
-				choose(lang);
+				onChoose(lang);
 				onClose();
 			}}
 			accessibilityRole="button"

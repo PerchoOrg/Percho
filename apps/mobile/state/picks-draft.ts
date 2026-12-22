@@ -14,6 +14,7 @@ import {
 	type FinderKind,
 	NO_FILTERS,
 } from "@percho/shared/finder";
+import type { Lang } from "@percho/shared/lang";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -46,6 +47,8 @@ export interface PicksDraft {
 	nameEdited: boolean;
 	reasons: Record<string, string>;
 	letters: Record<string, DraftLetter>;
+	/** The language chosen for a client (phase1135); without one, their last list's. */
+	langs: Record<string, Lang>;
 	watchNew: boolean;
 	/** The list made for each client at their first send, by name. */
 	lists: Record<string, string>;
@@ -68,6 +71,7 @@ const EMPTY: Omit<PicksDraft, "userId" | "updatedAt"> = {
 	nameEdited: false,
 	reasons: {},
 	letters: {},
+	langs: {},
 	watchNew: true,
 	lists: {},
 	sent: [],
@@ -127,6 +131,7 @@ export const usePicksDraft = create<DraftState>()(
 						...draft,
 						filters: keptFilters(draft.filters, draft.kind),
 						kind: "all",
+						langs: draft.langs ?? {},
 					},
 				};
 			},
