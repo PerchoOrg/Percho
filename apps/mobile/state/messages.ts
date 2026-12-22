@@ -1,8 +1,8 @@
 import type { BuyerThread } from "@percho/shared/messages";
 /**
  * The buyer's conversations with agents (phase1137), kept on the phone like
- * the Community Picks sent to them (`state/buyer-picks.ts`): the You tab draws
- * them at once and the bar's count is there before the tab is opened.
+ * the Community Picks sent to them (`state/buyer-picks.ts`): the Messages tab
+ * draws them at once and the bar's count is there before the tab is opened.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";

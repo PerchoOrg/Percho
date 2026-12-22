@@ -11,8 +11,11 @@ export const SPOTLIGHT = {
 	full: "Neighborhood Spotlight",
 	/** The Spotlight page's own title (owner 2026-11-29: 「title就写community spotlight」). */
 	page: "Community Spotlight",
-	section: "MY SPOTLIGHTS",
+	/** The agent's own, as the Agent tab and their page name them. */
+	mine: "My Spotlights",
 	create: "New spotlight",
+	/** In the Agent tab's ＋ (phase1148), beside "New Community Picks". */
+	add: "New Spotlight",
 	// "spotlight", never "film", on screen (owner 2026-11-29: 「用spotlight 不用film」).
 	ask: "Make spotlight",
 	making: "We're making your spotlight",
@@ -52,11 +55,10 @@ export const STATE_LABEL = {
  * the words the agent card on the first open already uses.
  */
 export const PICKS = {
-	section: "COMMUNITY PICKS",
 	// Owner off `/demos/client-picks-v3`: 「a」.
 	create: "Send picks to a client",
-	/** The Agent tab's half-width button beside Look up a home (phase977). */
-	short: "Send picks",
+	/** In the Agent tab's ＋ (phase1148; owner: 「new community picks or new community tour」). */
+	add: "New Community Picks",
 	one: "Community Picks",
 	// Wording of phase900 (owner: 「a 可以」 off the v4 design).
 	watch: "Tell me about new homes",
@@ -67,18 +69,10 @@ export const PICKS = {
 export const CLIENTS = "Clients";
 
 /**
- * Look up a home (phase977) — a client's Zillow link or an address, to the
- * community it is in. Owner off `/demos/address-lookup-v2`: 「1a不要那个小图标」.
+ * A home looked up (phase977) — a client's Zillow link or an address, to the
+ * community it is in: what an agent's answer page says.
  */
 export const LOOKUP = {
-	open: "Look up a home",
-	placeholder: "Paste a link or type an address",
-	/** What the field reads (phase981; owner: 「多说几个支持的格式 redfin啥的」). */
-	formats: [
-		"A home’s link from Zillow, Redfin, Realtor.com, Homes.com or Trulia",
-		"A link inside a message, pasted whole",
-		"A street address, like 850 Lake Medlock Dr, Alpharetta",
-	],
 	send: "Send to a client",
 	nearby: "Filmed nearby:",
 } as const;

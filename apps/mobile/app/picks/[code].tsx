@@ -21,7 +21,8 @@ import {
 /**
  * An agent's Community Picks, read and answered in the app by the buyer they
  * were sent to (phase919; owner: 「作为buyer from your agent picks 要in app
- * 查看 不要跳转到网页最好」). Opened from the You tab's FROM YOUR AGENT.
+ * 查看 不要跳转到网页最好」). Opened from the agent's row on the Messages tab
+ * (the You tab's FROM YOUR AGENT until phase1148).
  *
  * What the web page `/p/<code>` shows, drawn natively: the agent's card, the
  * letter, then each place — its tour playing in place, the agent's line, its

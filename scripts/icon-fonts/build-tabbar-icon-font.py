@@ -53,7 +53,7 @@ WEIGHTS = [
     ("fill", "TabBarIconsFill.ttf", "TabBarIconsFill"),
 ]
 
-GLYPHS = ["play-circle", "magnifying-glass", "heart", "sliders-horizontal", "briefcase"]
+GLYPHS = ["play-circle", "magnifying-glass", "heart", "sliders-horizontal", "briefcase", "chat"]
 
 # Codepoints (phosphor-selection.json) — identical in every weight.
 CODEPOINTS = {
@@ -64,6 +64,9 @@ CODEPOINTS = {
     # The Agent tab, shown to agents only (phase890; owner: 「a」 off
     # `/demos/agent-tab-v1`).
     "briefcase": 0xE0EE,
+    # A buyer's Messages tab (phase1148; owner: 「方案a比较好」 off
+    # `/demos/messages-tab-v1`).
+    "chat": 0xE15C,
 }
 
 

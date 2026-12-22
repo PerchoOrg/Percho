@@ -74,9 +74,14 @@
  *     Any other
  *     signed-in account gets one row on the Account page, "I'm an agent"
  *     (owner 2026-12-04: 「放进account里」), and a buyer never sees more of it.
- *   · FROM YOUR AGENT (phase912) — the Community Picks an agent sent this
- *     buyer, under the title (`components/you/AgentPicks.tsx`); none, no
- *     section.
+ *   · The Community Picks an agent sent this buyer (phase912; headed
+ *     "Community Picks" since phase940, owner: 「you的第一个小标题应该也要
+ *     community picks」) and their messages with agents (phase1137) were this
+ *     tab's first sections. Both are the Messages tab's since phase1148
+ *     (owner 2026-12-22: 「方案a比较好」 off `/demos/messages-tab-v1`; the
+ *     page named the earlier word it takes back) — an agent's are on the
+ *     Agent tab. This tab is the buyer's own: what they watched, what they
+ *     want, their settings.
  *   · The policy pages and the version are references, not settings — plain
  *     text under the last card, no heading. "Contact & support" left with
  *     phase670 (Send feedback replaces it); account deletion is on `/account`.
@@ -98,10 +103,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
-import { AgentPicks } from "../../components/you/AgentPicks";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
 import { LanguageSheet } from "../../components/you/LanguageSheet";
-import { Messages } from "../../components/you/Messages";
 import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
@@ -378,10 +381,6 @@ export default function YouTab() {
 					</Pressable>
 				)}
 			</View>
-
-			{/* Their messages with agents, then what an agent sent them (phase912). */}
-			<Messages userId={session?.user.id ?? null} />
-			<AgentPicks userId={session?.user.id ?? null} />
 
 			{/*
 			 * RECENT — what the buyer just watched or did, and where to choose again.

@@ -1,5 +1,6 @@
 import { groupsOn } from "@percho/shared/finder";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
+import { hasLink } from "@percho/shared/lookup";
 /**
  * Search tab (spec-v3 `04-search.md`) — the finder's list, with the map
  * behind a switch.
@@ -250,7 +251,8 @@ import { textStyles } from "../../theme/typography";
 /**
  * Under the open box before any search is kept (phase1001; owner: 「点击搜索没出
  * 提示？」): one of each kind the box answers, each found on production
- * 2026-12-12. An address answers too, through the lookup (phase977).
+ * 2026-12-12. An address answers too, through the lookup (phase977), and
+ * so does a home's link from a portal, pasted (phase1148).
  */
 const SEARCH_EXAMPLES = [
 	{ kind: "City", query: "Suwanee" },
@@ -445,7 +447,12 @@ export default function SearchTab() {
 	const pastSearches = useSearchHistory((s) => s.queries);
 	const rememberSearch = useSearchHistory((s) => s.remember);
 	const clearPastSearches = useSearchHistory((s) => s.clear);
-	const remember = () => rememberSearch(query);
+	// A pasted link is looked up as the home it names (phase1148): it is
+	// never searched for by name, and it is not a search to keep.
+	const linked = hasLink(query);
+	const remember = () => {
+		if (!linked) rememberSearch(query);
+	};
 
 	const searching = query.trim().length >= MIN_QUERY_LEN;
 	const closeSearch = () => {
@@ -466,9 +473,10 @@ export default function SearchTab() {
 	const [requested, setRequested] = useState<string | null>(null);
 	// The search endpoint answers TYPED questions only — browsing is the
 	// viewport feed (`useMapContent` below), not a hidden query.
-	const search = useSearch(searching ? query : "");
-	// A street address typed: which community that house is in (phase977).
-	const lookup = useLookupPreview(query);
+	const search = useSearch(searching && !linked ? query : "");
+	// A street address typed, or a home's link pasted: which community that
+	// house is in (phase977; a link since phase1148).
+	const { lookup, looking } = useLookupPreview(query);
 
 	const mapRef = useRef<MapView>(null);
 
@@ -1558,7 +1566,7 @@ export default function SearchTab() {
 												remember();
 												router.push({
 													pathname: "/lookup/result",
-													params: { q: query, from: "search" },
+													params: { q: query },
 												});
 											}}
 										/>
@@ -1576,12 +1584,20 @@ export default function SearchTab() {
 										</Pressable>
 									</View>
 								)}
-								{searching &&
-									!search.error &&
-									!hits &&
-									localFound.length === 0 && (
-										<Text style={styles.empty}>Searching…</Text>
-									)}
+								{(linked
+									? looking
+									: searching &&
+										!search.error &&
+										!hits &&
+										localFound.length === 0) && (
+									<Text style={styles.empty}>Searching…</Text>
+								)}
+								{linked && !looking && !lookup?.address && (
+									<Text style={styles.empty}>
+										We couldn’t find a home from that link. Try typing its
+										address.
+									</Text>
+								)}
 								{hits && hitCount === 0 && !lookup?.address && (
 									<Text style={styles.empty}>
 										{`Nothing matches "${query.trim()}" yet.`}

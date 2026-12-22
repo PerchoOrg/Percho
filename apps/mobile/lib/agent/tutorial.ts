@@ -6,7 +6,7 @@
  */
 
 /** What a step lights: a control of the Agent tab, measured where it is drawn. */
-export type AgentTutorialTarget = "send" | "look" | "picks" | "spot";
+export type AgentTutorialTarget = "new" | "made" | "clients";
 
 export interface AgentTutorialStep {
 	target: AgentTutorialTarget;
@@ -14,26 +14,24 @@ export interface AgentTutorialStep {
 	body: string;
 }
 
+// The tab's three things, top to bottom (phase1148): the ＋, the two ways in,
+// the clients. Send picks, Look up a home, the clients and New spotlight were
+// a step each until then.
 const STEPS: readonly AgentTutorialStep[] = [
 	{
-		target: "send",
-		title: "Send picks to a client",
-		body: "Choose neighborhoods for one client and send them one link. You’ll see what they open and like.",
+		target: "new",
+		title: "Send picks, make a Spotlight",
+		body: "Tap ＋ to choose neighborhoods for one client and send them one link, or to make your own tour of a neighborhood.",
 	},
 	{
-		target: "look",
-		title: "Look up a home",
-		body: "Paste a Zillow, Redfin or Realtor.com link, or type an address, to see which community it’s in.",
+		target: "made",
+		title: "What you’ve made",
+		body: "Every list you’ve sent and every Spotlight, each on its own page.",
 	},
 	{
-		target: "picks",
+		target: "clients",
 		title: "Your clients",
 		body: "A client’s messages, what they liked on the lists you sent, and new homes in their budget, all in one place.",
-	},
-	{
-		target: "spot",
-		title: "Make a Spotlight",
-		body: "Your own tour of a neighborhood, with you in it, to share anywhere.",
 	},
 ];
 

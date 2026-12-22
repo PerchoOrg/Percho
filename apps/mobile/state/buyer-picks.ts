@@ -5,7 +5,8 @@
  * Until then the You tab asked the server each time it was shown and drew
  * nothing until the answer came, so the section appeared seconds after the
  * tab. Now the last answer is drawn at once, and the tab shell asks again as
- * soon as a session is known — before the You tab is opened. Kept per user,
+ * soon as a session is known — before the tab is opened (the Messages tab's
+ * since phase1148; an agent's own are on the Agent tab). Kept per user,
  * like the agent's own lists (`state/agent.ts`): another account signed in
  * on the same phone never sees it.
  */

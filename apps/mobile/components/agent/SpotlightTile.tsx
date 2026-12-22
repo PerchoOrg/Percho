@@ -1,9 +1,8 @@
 /**
- * One Spotlight as a tall cover in the Agent tab's row: the picture, the
- * state over its top left corner, the name under it. The row is the only
- * list of them: the list row that stood here for the See all page went with
- * that page (phase1083; owner 2026-12-20: 「全部按照推荐的做」 on
- * `/demos/app-subtraction-v1`).
+ * One Spotlight as a tall cover: the picture, the state over its top left
+ * corner, the name under it. A row of them was on the Agent tab (phase900);
+ * since phase1148 they are the grid of My Spotlights
+ * (`app/agent/spotlights.tsx`), three across.
  */
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -12,17 +11,25 @@ import { STATE_LABEL } from "../../lib/agent/words";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-export function SpotlightTile({ film }: { film: FilmListItem }) {
+export function SpotlightTile({
+	film,
+	width,
+}: {
+	film: FilmListItem;
+	width: number;
+}) {
 	return (
 		<Pressable
-			style={styles.tile}
+			style={{ width }}
 			onPress={() =>
 				router.push({ pathname: "/agent/[id]", params: { id: film.id } })
 			}
 			accessibilityRole="button"
 			accessibilityLabel={film.community.name}
 		>
-			<View style={styles.cover}>
+			<View
+				style={[styles.cover, { width, height: Math.round(width * RATIO) }]}
+			>
 				{film.coverUrl ? (
 					<Image
 						source={{ uri: film.coverUrl }}
@@ -47,13 +54,11 @@ export function SpotlightTile({ film }: { film: FilmListItem }) {
 	);
 }
 
-export const TILE_WIDTH = 104;
+/** A cover's height for its width. */
+const RATIO = 1.36;
 
 const styles = StyleSheet.create({
-	tile: { width: TILE_WIDTH },
 	cover: {
-		width: TILE_WIDTH,
-		height: Math.round(TILE_WIDTH * 1.36),
 		borderRadius: 12,
 		overflow: "hidden",
 		backgroundColor: colors.surface2,
