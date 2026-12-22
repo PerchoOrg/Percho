@@ -31,6 +31,7 @@ export function StepBar({
 	closes,
 	onBack,
 	onJump,
+	action,
 	top,
 }: {
 	/** 1–4; 0 draws the bar without the progress. */
@@ -44,6 +45,8 @@ export function StepBar({
 	closes: boolean;
 	onBack: () => void;
 	onJump?: (step: number) => void;
+	/** A word at the bar's right: step 2's Saved picks (phase1127). */
+	action?: { label: string; onPress: () => void };
 	top: number;
 }) {
 	return (
@@ -54,6 +57,15 @@ export function StepBar({
 				) : (
 					<BackDisc onPress={onBack} />
 				)}
+				{action ? (
+					<Pressable
+						onPress={action.onPress}
+						hitSlop={12}
+						accessibilityRole="button"
+					>
+						<Text style={ui.barAction}>{action.label}</Text>
+					</Pressable>
+				) : null}
 			</View>
 			{step > 0 ? (
 				<View style={ui.barProgress}>
@@ -170,7 +182,14 @@ export const ui = StyleSheet.create({
 		height: PAGE_BAR_ROW,
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "space-between",
 		paddingHorizontal: 16,
+	},
+	barAction: {
+		...textStyles.headline,
+		fontSize: 15,
+		color: colors.accent,
+		paddingRight: 4,
 	},
 	barProgress: { paddingHorizontal: 20 },
 	progress: { flexDirection: "row", gap: 4, marginTop: 2 },

@@ -317,6 +317,7 @@ export default function BuyerPicksScreen() {
 								number={hasMap && p.at ? i + 1 : null}
 								agent={page.agent}
 								fit={fit}
+								homesFit={page.homesFit ?? fit}
 								onVerdict={(v) => setVerdicts((all) => ({ ...all, [p.id]: v }))}
 								onAnswer={() => setUnsent(true)}
 							/>
@@ -456,6 +457,7 @@ function PlaceCard({
 	number,
 	agent,
 	fit,
+	homesFit,
 	onVerdict,
 	onAnswer,
 }: {
@@ -468,6 +470,8 @@ function PlaceCard({
 	agent: Agent;
 	/** A page made for one buyer: a Maybe, reasons, the homes that fit. */
 	fit: boolean;
+	/** The homes answer more than a price: "that fit", not "in your budget". */
+	homesFit: boolean;
 	onVerdict: (v: BuyerVerdict | null) => void;
 	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
 	onAnswer: () => void;
@@ -587,13 +591,13 @@ function PlaceCard({
 							adjustsFontSizeToFit
 							minimumFontScale={0.8}
 						>
-							{homesButtonLabel(homes.length, freshCount, fit)}{" "}
+							{homesButtonLabel(homes.length, freshCount, homesFit)}{" "}
 							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
 					<Text style={styles.homesNone}>
-						{fit
+						{homesFit
 							? "No homes for sale that fit right now"
 							: "No homes for sale in your budget right now"}
 					</Text>
@@ -657,7 +661,7 @@ function PlaceCard({
 				{homesOpen && outside > 0 ? (
 					<Text style={styles.homesNone}>
 						{outside} more for sale here{" "}
-						{fit ? "outside your search" : "outside your budget"}
+						{homesFit ? "outside your search" : "outside your budget"}
 					</Text>
 				) : null}
 

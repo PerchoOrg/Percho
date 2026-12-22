@@ -18,6 +18,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { PickTile, SavedPicks } from "../lib/agent/api";
+import { keptFilters } from "./finder";
 
 export type DraftLetter = { title: string; note: string };
 
@@ -113,15 +114,20 @@ export const usePicksDraft = create<DraftState>()(
 		{
 			name: "percho-v3:picks-draft:v1",
 			storage: createJSONStorage(() => AsyncStorage),
-			// A draft kept by an older build has none of the conditions added
-			// since (phase1095): they are laid under it as none.
+			// A draft kept from before phase1127 holds the old conditions: they are
+			// read as Search reads a kept search — bands as a range, the highway
+			// minutes let go.
 			merge: (kept, current) => {
 				const raw = (kept ?? {}) as Partial<typeof current>;
 				const draft = raw.draft ?? current.draft;
 				return {
 					...current,
 					...raw,
-					draft: { ...draft, filters: { ...NO_FILTERS, ...draft.filters } },
+					draft: {
+						...draft,
+						filters: keptFilters(draft.filters, draft.kind),
+						kind: "all",
+					},
 				};
 			},
 		},
@@ -148,8 +154,8 @@ export function fromSaved(
 ): Partial<PicksDraft> {
 	return {
 		savedId: saved.id,
-		filters: { ...NO_FILTERS, ...saved.filters },
-		kind: saved.kind,
+		filters: keptFilters(saved.filters, saved.kind),
+		kind: "all",
 		ticked: [...(saved.cityIds ?? []), ...saved.communityIds],
 		tiles: { ...tiles },
 		reasons: saved.reasons,
