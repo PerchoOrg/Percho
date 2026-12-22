@@ -12,7 +12,8 @@
  *      Saved picks; at most ten, in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
- *   4. Message — a letter per client, drafted in the agent's voice. At its
+ *   4. Message — a letter per client, drafted in the agent's voice and in the
+ *      language chosen for that client, which their page is in (phase1135). At its
  *      foot (phase911; owner: 「最后一页 不要in app preview, instead have a
  *      button to generate community picks, preview as client, and send (don't
  *      use email for now, an extra step) 并且应该有一个button可以完成这个流程」):
@@ -33,13 +34,8 @@ import {
 	NO_FILTERS,
 	nearPlaces,
 } from "@percho/shared/finder";
-import {
-	PICKS_MAX,
-	greetingName,
-	letterNote,
-	letterTitle,
-	picksName,
-} from "@percho/shared/picks";
+import type { Lang } from "@percho/shared/lang";
+import { PICKS_MAX, greetingName, picksName } from "@percho/shared/picks";
 import { Stack, router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -80,6 +76,11 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
+import {
+	draftLetter,
+	langOfClient,
+	relettered,
+} from "../../../lib/agent/letter";
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
 import { communityFeatures } from "../../../lib/feed/place-score";
@@ -230,9 +231,30 @@ export default function SendPicksScreen() {
 		const cur = now();
 		return splitPlaces(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id));
 	};
-	const titleFor = (client: string) => {
+	const langFor = (client: string) =>
+		now().langs[client] ?? langOfClient(picks, client);
+	const draftFor = (client: string, lang = langFor(client)) => {
 		const { communityIds, cityIds } = placesNow();
-		return letterTitle(client, communityIds.length, cityIds.length);
+		return draftLetter(
+			client,
+			agent?.name ?? "",
+			{ communities: communityIds.length, cities: cityIds.length },
+			lang,
+		);
+	};
+	/** The letter follows, but for what the agent wrote in it. */
+	const setLang = (client: string, lang: Lang) => {
+		const cur = now();
+		const letter = cur.letters[client] ?? draftFor(client);
+		set({
+			langs: { ...cur.langs, [client]: lang },
+			letters: {
+				...cur.letters,
+				[client]: relettered(letter, langFor(client), lang, (l) =>
+					draftFor(client, l),
+				),
+			},
+		});
 	};
 	const chosenTiles = d.ticked.flatMap((id) => tileOf(id) ?? []);
 
@@ -262,10 +284,7 @@ export default function SendPicksScreen() {
 		if (step === 4) {
 			const letters = { ...now().letters };
 			for (const c of now().clients) {
-				letters[c] ??= {
-					title: titleFor(c),
-					note: letterNote(c, agent?.name ?? ""),
-				};
+				letters[c] ??= draftFor(c);
 			}
 			set({ letters, step });
 			setActive((i) => Math.min(i, Math.max(0, d.clients.length - 1)));
@@ -285,16 +304,15 @@ export default function SendPicksScreen() {
 	const listFor = async (client: string): Promise<PickDetail | null> => {
 		const cur = now();
 		const places = placesNow();
-		const letter = cur.letters[client] ?? {
-			title: titleFor(client),
-			note: letterNote(client, agent?.name ?? ""),
-		};
-		const title = letter.title.trim() || titleFor(client);
+		const letter = cur.letters[client] ?? draftFor(client);
+		const title = letter.title.trim() || draftFor(client).title;
+		const lang = langFor(client);
 		const existing = cur.lists[client];
 		if (existing) {
 			const r = await updatePick(existing, {
 				title,
 				note: letter.note || null,
+				lang,
 				watchNew: cur.watchNew,
 				...places,
 				reasons: cur.reasons,
@@ -317,7 +335,7 @@ export default function SendPicksScreen() {
 				...places,
 				reasons: cur.reasons,
 			},
-			clients: [{ name: client, title, note: letter.note }],
+			clients: [{ name: client, title, note: letter.note, lang }],
 			watchNew: cur.watchNew,
 			// A draft until it is shared (phase921).
 			draft: true,
@@ -504,6 +522,8 @@ export default function SendPicksScreen() {
 									},
 								})
 							}
+							langOf={langFor}
+							onLang={setLang}
 							sent={d.sent}
 							watchNew={d.watchNew}
 							onWatchNew={(watchNew) => {

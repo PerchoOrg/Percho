@@ -5,6 +5,7 @@
  * Shapes mirror `apps/web/lib/agent-films/server.ts`.
  */
 import type { FinderFilters, FinderKind } from "@percho/shared/finder";
+import type { Lang } from "@percho/shared/lang";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
 
@@ -507,6 +508,8 @@ export type PickListItem = {
 	url: string;
 	clientName: string;
 	title: string;
+	/** What the client reads it in (phase1135); absent from an older server. */
+	lang?: Lang;
 	/** The saved picks it was sent from (phase900); absent from older lists. */
 	savedName?: string | null;
 	savedId?: string | null;
@@ -591,7 +594,7 @@ export type PicksToSend = {
 		cityIds: string[];
 		reasons: Record<string, string>;
 	};
-	clients: { name: string; title?: string; note?: string }[];
+	clients: { name: string; title?: string; note?: string; lang?: Lang }[];
 	watchNew: boolean;
 	/** Made at Create picks, a draft until shared (phase921). */
 	draft?: boolean;
@@ -660,6 +663,7 @@ export const updatePick = (
 		/** It went out through the share sheet (phase921). */
 		shared: true;
 		reasons: Record<string, string>;
+		lang: Lang;
 	}>,
 ) =>
 	call<{ pick: PickDetail }>(`/picks/${id}`, { method: "PATCH", body: patch });
