@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 02:50 UTC — phase1126: demo — Send picks' step 1 with the ＋ inside the search box, one button fewer
+
+**Owner**, on phase1117's "＋ New client" row: 「搜索框右侧加一个加号如何？少一个button 里写的字重新设计」.
+**Actions**: `/demos/picks-new-client-v1` — design only. The phones are the app's own `StepClients` through react-native-web and take taps and typing; client names are made up. The app's half is written and waits on the branch `picks-plus-in-box-wip` (`components/agent/picks/steps.tsx` alone), not on main.
+**Design**: ① (recommended) a pale ＋ at the box's right end, the row under it gone. Empty box: a tap puts the cursor in and the box asks "New client’s name". Something typed: the ＋ reads "Add", pale while the list still shows someone it could be, green once nobody has the name, with "No “Lily” yet. Tap Add for a new client." under it. A name already in the list: no Add. ② the ＋ beside the box, as step 2's Filters is to be. Words in the box: a "Find or add a client" (recommended), b "Client’s name", c "Search clients".
+**Prior words**: phase904 「say client name(s)」; it read as a search once the adding row was hidden (phase1117). b is the nearest to it; said on the page.
+**Checks**: Chrome at 1240 and 390 wide: ＋ focuses the box, a name typed and added becomes a chip, the box empties; no sideways scroll. Not on a device.
+**Next steps**: his pick ("①a") → merge the branch, OTA on his word. ws5 is on step 2 in the same file.
+
 ## 2026-12-22 02:41 UTC — phase1125: OTA — Community Picks: preview in the app, a client's lists together, "＋ New client", the figures; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」, on the four listed to him: phase1122, phase1124, phase1117, phase1121.1's phone half.
