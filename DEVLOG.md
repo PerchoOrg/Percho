@@ -29,13 +29,13 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-22 08:25 UTC — phase1138: demo — where messages sit in the tab bar; the Agent and You tabs hold the same things
+## 2026-12-22 08:06 UTC — phase1138: demo — where messages sit in the tab bar; the Agent and You tabs hold the same things
 
 **Owner**: a screenshot of Rednote's Messages tab, 「参考下其他app的站内消息是怎么做的 … 现在agent you tabs的功能有些重合 给我设计方案」.
 **The overlap, as built in phase1137**: on an agent's phone a conversation can be in Agent → Clients (their clients) and in You → Messages and Community Picks (their own agent), with a red count on both tabs. A buyer's messages are inside You; the bar does not say the app has them.
 **Read first**: Rednote (his screenshot: its own tab with the count, three shortcuts over one list), Airbnb (2024: one Messages tab for hosting and travelling, a filter over it), Zillow (an inbox for buyers since 2025-10; agents in another app whose inbox lists leads and messages together), Compass (comments on listings; reviewers say there is no one place for new replies), eBay (rows by person and item). Sources are linked on the page.
 **Demo**: `/demos/messages-tab-v1`, drawn phones.
-- A (my proposal): a buyer's bar gets Messages between Saved and You, with the count; an agent's bar is as it is. You loses Messages and Community Picks for everyone; a buyer's are rows in Messages, an agent sent them as rows of the one agent; an agent's own agent is a "Your agent" section under Clients. An empty Messages names the agents of the films the buyer liked.
+- A (my proposal): a buyer's bar gets Messages between Saved and You, with the count; an agent's bar is as it is. You loses Messages and Community Picks for everyone; a buyer's become rows in Messages, a row an agent, the picks that agent sent in the same row; an agent's own agent is a "Your agent" section under Clients. An empty Messages names the agents of the films the buyer liked.
 - B: one bar for all, Messages in place of Agent, the two tools over the clients, My Spotlights back on You.
 - C: no new tab; only the agent's duplicate goes.
 **Reversals named on the page**: A's move of Community Picks off You against phase940 (「you的第一个小标题应该也要 community picks」); B against phase890 (「you页面太长了」).
