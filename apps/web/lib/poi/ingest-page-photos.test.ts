@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { extractImageUrls, isFurniture, isOfTheArea, redirectedAway } from './ingest-page-photos';
+import {
+  extractImageUrls,
+  isAreaPage,
+  isFurniture,
+  isOfTheArea,
+  redirectedAway,
+} from './ingest-page-photos';
 import { filenameWidth, sameImage, variantKey } from './same-image';
 
 const PAGE = 'https://www.aberdeencommunity.org/photo-album/';
@@ -139,6 +145,16 @@ describe('isOfTheArea', () => {
       ),
     ).toBe(false);
     expect(isOfTheArea('https://builder.example.com/area/echo-park/pool.jpg')).toBe(false);
+  });
+});
+
+describe('isAreaPage', () => {
+  it("knows the site's page about its surroundings from the community's own", () => {
+    expect(isAreaPage('https://www.fairfieldplantation.com/Local_Area')).toBe(true);
+    expect(isAreaPage('https://example.com/the-surrounding-area/')).toBe(true);
+    expect(isAreaPage('https://example.com/nearby-attractions')).toBe(true);
+    expect(isAreaPage('https://example.com/amenities/play-area')).toBe(false);
+    expect(isAreaPage('https://example.com/')).toBe(false);
   });
 });
 

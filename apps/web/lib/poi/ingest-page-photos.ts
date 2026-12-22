@@ -87,6 +87,16 @@ export function isFurniture(url: string): boolean {
  */
 const AREA_FILE = /^(area|nearby|surroundings?)[-_]/i;
 
+/**
+ * A page the site itself calls the area: every picture on it is somewhere
+ * else. Fairfield Plantation's `/Local_Area` page gave its film Villa Rica's
+ * amphitheater as the community's own (phase1139).
+ */
+const AREA_PAGE = /\/(the[-_])?(local|surrounding|nearby)[-_]?(area|attractions?)s?\b/i;
+export function isAreaPage(pageUrl: string): boolean {
+  return AREA_PAGE.test(new URL(pageUrl).pathname);
+}
+
 export function isOfTheArea(url: string): boolean {
   const parsed = new URL(url);
   const behind = parsed.searchParams.get('url');
@@ -351,11 +361,12 @@ export async function collectPagePhotos(
   // thirteen of Bellmoore Park's first forty slots went to SVG chrome. An SVG
   // is furniture by definition here; `imageSizeOf` reads JPEG and PNG only, so
   // one could never have become a photo.
+  const areaPage = isAreaPage(pageUrl);
   const candidates: string[] = [];
   for (const url of urls) {
     if (isFurniture(url)) {
       skipped.push({ url, reason: 'site furniture, not content' });
-    } else if (isOfTheArea(url)) {
+    } else if (areaPage || isOfTheArea(url)) {
       skipped.push({ url, reason: 'the site’s picture of the area, not the community' });
     } else {
       candidates.push(url);

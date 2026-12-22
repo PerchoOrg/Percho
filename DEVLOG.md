@@ -29,6 +29,14 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 13:19 UTC — phase1139.4: the late five on /review — twenty-five boards in all
+
+**Done**: Independence (Loganville), Coosawattee River Resort (Ellijay), Fairfield Plantation (Villa Rica), The Oaks at Cedar Grove (Fairburn) and Honey Creek (Conyers) ran by themselves from 11:58 UTC, when the ChatGPT plan's window had opened again; all five planned. No board of the batch had been touched, so all five were planned again after my read.
+**Pictures taken out** (12): a tennis court among palm trees and a county park's bridge and pavilion that a listing filed as Independence; Villa Rica's amphitheater as Fairfield Plantation's; the roof of the house for sale as Honey Creek's clubhouse, and another; a delivery truck; a doubled monument and bridge; a crowd close up; mushrooms; a shop's glass door. In their place came Independence's own pool, courts and trail, and The Oaks' own sign.
+**Rule** (`ingest-page-photos.ts`, tested): a site's page about its area (`/Local_Area`) gives the community no pictures.
+**Learnings**: one listing's "Community" pictures can be stock or the county's: three of Independence's eight came from one gallery. No rule for it yet; the board is where it shows.
+**Next steps**: his marks on the 25; Smoke Rise's shot 3, Cresswind's 55-and-over line, and the three tellings are asked, not answered.
+
 ## 2026-12-22 09:36 UTC — phase1139.3: the batch on /review — twenty boards; what a place is known for is said first
 
 **Batch** (22 to boards, 08:00–09:18 UTC): 16 planned. Five stopped at research — the ChatGPT plan's five-hour allowance was spent (36% of it had gone on the model comparison); it opens again at 11:53 UTC, and Independence, Coosawattee River Resort, Fairfield Plantation, The Oaks at Cedar Grove and Honey Creek are set to run then. Kingsley Creek (Lithonia): `no_community_footage`, not retried. So a community costs nearer 3% of the window than the 2% I told him: about 33 a window.
