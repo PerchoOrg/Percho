@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 07:33 UTC — phase1136.1: demo — community research on the ChatGPT plan: five Codex models and Opus, three places
+
+**Owner**: 「按照另一个thread 用codex来做research 比较不同模型的好坏 给我review」. The other thread had run River's Station once on `gpt-6.3-astra` medium (`codex exec`, signed in with ChatGPT) and once on `claude -p`, against the API's stored answer.
+**Actions**: the pipeline's own prompt (`buildResearchPrompt` + the 25-search budget line), word for word, for Oakhurst, Virginia-Highland and Big Canoe — no FMLS data in it — through `gpt-6.3-astra` medium and high, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna` medium, and `claude-opus-5-5` on `claude -p`. 18 runs, none failed, no API charge. Nothing written to the database; no pipeline code changed.
+**Page**: `/demos/research-models-v1` — the table, then every answer in full, what I found wrong in red.
+**Checked, all free**: names and distances against OpenStreetMap and the places we hold; each film place's source link opened (126); school names against the districts; about a dozen claims against the places' own pages.
+**Results** (film places / nearby places, by the three; share of the plan's five-hour window a community)
+- Astra medium 15·15·13 / 22·25·10, 150 s, ~2%; one dead link. Astra high 15·15·15 / 25·25·14, 243 s, ~5%; none found. Sol 15·15·15 / 22·25·9, 122 s, ~2%; two dead links. Terra 15·14·11 / 12·6·5, 70 s, ~1%; an old school name. Luna 14·14·12 / 14·12·13, 68 s, under 0.5%; a dog park and a skate park that are not there, a grocer renamed in 2023, a school missed. Opus 15·15·13 / 19·25·9, 149 s, the Claude plan's own allowance; an old school name, two dead links, a source on 28 of 43.
+- The weekly meter moved 1% for Astra medium's three, 2% for high's three (whole percents only).
+**Recommendation**: Astra medium.
+**Found in the prompt**: a place past 15 minutes "is dropped, so do not list it" — for Big Canoe four of the five Codex models then left the schools out of `pois` and only named them under what they skipped. Schools should be free of the distance limit.
+**Limits**: one run each; the claims were sampled, not all checked. Which Pickens elementary serves Big Canoe (Tate or Harmony) is not settled; Lucky Hare's site says it serves by invitation only at present.
+**Next steps**: his pick; then Codex into the research step (`lib/insights/codex.ts` still defaults to `gpt-5.6-sol`), the usage in a ledger, a stop when the allowance is spent and never a silent turn to a paid API. Photos' tags, narration and TTS still need Gemini's credit.
+
 ## 2026-12-22 07:11 UTC — phase1135.5: OTA — the agent chooses the language a client reads their picks in; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota 不重做」 — phase1135's app half goes out; the Korean, Spanish and Vietnamese subtitles stay as they are (offered twice, about $9: closed).
