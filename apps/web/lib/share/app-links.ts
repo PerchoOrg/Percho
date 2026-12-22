@@ -39,6 +39,8 @@ export function appleAppSiteAssociation() {
             // own look at it, which must stay in the browser.
             { '/': '/p/*', '?': { preview: '1' }, exclude: true, comment: 'An agent previewing' },
             { '/': '/p/*', comment: 'Community Picks' },
+            // The link in a new-message email (phase1135).
+            { '/': '/messages/*', comment: 'A conversation' },
           ],
         },
       ],

@@ -21,6 +21,7 @@
     "./lang-words": "./src/lang-words/index.ts",
     "./lenses": "./src/lenses.ts",
     "./lookup": "./src/lookup.ts",
+    "./messages": "./src/messages.ts",
     "./money": "./src/money.ts",
     "./picks": "./src/picks.ts",
     "./priorities": "./src/priorities.ts",

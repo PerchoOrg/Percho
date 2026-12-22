@@ -1,0 +1,157 @@
+/**
+ * Messages between a buyer and an agent (phase1135) — what the app and the
+ * server must hold alike: the ready-made questions, the limits, and the shape
+ * of a thread. Pure.
+ *
+ * Owner, 2026-12-21, on the questions of `/demos/agent-messages-v2`: none the
+ * app itself answers (「app能看到啊 问点有水平的」: schools, dues), a visit is
+ * plainly the agent taking them there (「这里要明确一点就是带着去实地看」), and
+ * the rest are ones only somebody who knows the place can answer (「能不能问点
+ * 更percho的问题」). Nothing on safety, on how good the schools are or on who
+ * lives there: an agent may not answer those (fair housing).
+ */
+
+/** A message, at most. */
+export const MESSAGE_MAX = 2000;
+/** A buyer's name, at most. */
+export const BUYER_NAME_MAX = 80;
+
+export const QUESTION_KEYS = [
+	"visit",
+	"unseen",
+	"street",
+	"compare",
+	"similar",
+] as const;
+export type QuestionKey = (typeof QUESTION_KEYS)[number];
+
+export type Question = { key: QuestionKey; text: string };
+
+/**
+ * The questions over the message field, in English: the agent gets them so,
+ * the buyer reads them in their own language. `liked` is the community they
+ * liked last, other than this one.
+ */
+export function questionsFor(liked: string | null): Question[] {
+	return [
+		{ key: "visit", text: "Can you show me around in person?" },
+		{ key: "unseen", text: "What doesn't the video show?" },
+		{ key: "street", text: "Which street here would you pick?" },
+		liked
+			? { key: "compare", text: `How does it compare with ${liked}?` }
+			: { key: "similar", text: "Which other places feel like this?" },
+	];
+}
+
+/** The community a message was sent from. */
+export type MessagePlace = {
+	id: string;
+	slug: string;
+	name: string;
+	/** "Suwanee, GA" */
+	place: string;
+	cover: string | null;
+};
+
+/** One place of a list in a thread: its cover and the buyer's answer. */
+export type ThreadMark = {
+	id: string;
+	cover: string | null;
+	answer: "like" | "maybe" | "pass" | null;
+};
+
+/** What a thread holds, oldest first; `mine` is the reader's own. */
+export type ThreadItem =
+	| {
+			kind: "message";
+			id: string;
+			mine: boolean;
+			body: string;
+			/** Set when it is a ready-made question as it stands. */
+			question: string | null;
+			community: MessagePlace | null;
+			at: string;
+	  }
+	/** A Community Picks list the agent made for the buyer. */
+	| {
+			kind: "picks";
+			id: string;
+			code: string;
+			title: string;
+			/** "4 communities" */
+			places: string;
+			draft: boolean;
+			closed: boolean;
+			openedAt: string | null;
+			marks: ThreadMark[];
+			at: string;
+	  }
+	/** The buyer's answer to one place of a list; the agent's side only. */
+	| {
+			kind: "act";
+			id: string;
+			answer: "like" | "maybe" | "pass";
+			name: string;
+			/** "Too far" */
+			reason: string | null;
+			at: string;
+	  }
+	/** What the buyer wrote under a place of a list. */
+	| { kind: "note"; id: string; mine: boolean; body: string; name: string; at: string };
+
+/** Which side has blocked the other; the reader's own first. */
+export type Blocked = "me" | "them" | null;
+
+/** A thread's last message, for its row. */
+export type LastMessage = {
+	mine: boolean;
+	body: string;
+	question: string | null;
+	at: string;
+};
+
+/** The agent as the buyer's thread shows them. */
+export type MessageAgent = {
+	id: string;
+	name: string;
+	brokerage: string | null;
+	photoUrl: string | null;
+	phone: string | null;
+	email: string;
+};
+
+/** A row of the buyer's messages. */
+export type BuyerThread = {
+	id: string;
+	agent: MessageAgent;
+	last: LastMessage;
+	unread: boolean;
+};
+
+/** One thread as the buyer reads it. */
+export type BuyerThreadPage = {
+	id: string;
+	agent: MessageAgent;
+	blocked: Blocked;
+	items: ThreadItem[];
+};
+
+/** A person an agent works with: their thread, their lists, or both. */
+export type Client = {
+	/** The thread's id, or a list's while there is no thread. */
+	key: string;
+	name: string;
+	/** Null while they have only opened a link on the web. */
+	threadId: string | null;
+	pickIds: string[];
+	last: LastMessage | null;
+	unread: boolean;
+};
+
+export type ClientPage = {
+	client: Client;
+	blocked: Blocked;
+	items: ThreadItem[];
+	/** Other clients of the agent this one can be joined to: lists with no account yet. */
+	joins: { key: string; name: string }[];
+};

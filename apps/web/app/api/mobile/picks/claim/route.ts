@@ -20,7 +20,7 @@ export const POST = timed('/api/mobile/picks/claim', 'POST', async function POST
   const body = await readBody(req, pickClaimSchema);
   if ('response' in body) return body.response;
   try {
-    return (await claimPick(body.data.code, user.id))
+    return (await claimPick(body.data.code, user))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {

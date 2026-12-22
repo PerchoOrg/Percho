@@ -126,6 +126,8 @@ export const pickCreateSchema = z.object({
         note: note.optional(),
         /** What they read their page in (phase1135); an older app sends none. */
         lang: lang.default('en'),
+        /** Made from the client's messages (phase1135). */
+        threadId: uuid.optional(),
       }),
     )
     .min(1)
@@ -155,6 +157,8 @@ export const pickPatchSchema = z
     watchNew: z.boolean(),
     closed: z.boolean(),
     shared: z.literal(true),
+    /** Sent in the app, not by the share sheet (phase1135): tell the client. */
+    notify: z.literal(true),
     reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
     lang,
   })
@@ -164,6 +168,7 @@ export const pickPatchSchema = z
 export const pickSendSchema = z.object({
   sent: z.array(z.string().uuid()).max(200),
   skipped: z.array(z.string().uuid()).max(200),
+  notify: z.literal(true).optional(),
 });
 
 // ─── The client's page ────────────────────────────────────────────────────────
