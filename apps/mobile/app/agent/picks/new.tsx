@@ -7,8 +7,9 @@
  * and a visit to saved picks all find the flow where it was.
  *
  *   1. Clients — one or more, from those sent to before or added by name.
- *   2. Communities — Find new (City and Community dropdowns with search,
- *      Price / Home / More) or Saved picks; at most ten, in a tray at the foot.
+ *   2. Communities — found by name or city and by Search's filters, behind
+ *      one button (phase1127), or Saved picks; at most ten, in a tray at the
+ *      foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
  *   4. Message — a letter per client, drafted in the agent's voice. At its
@@ -30,7 +31,7 @@
 import {
 	type FinderFilters,
 	NO_FILTERS,
-	whereWords,
+	nearPlaces,
 } from "@percho/shared/finder";
 import {
 	PICKS_MAX,
@@ -55,7 +56,6 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PickerSheet } from "../../../components/agent/picks/PickerSheet";
 import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
 import {
 	type KnownClient,
@@ -63,12 +63,10 @@ import {
 	StepCommunities,
 	StepMessage,
 	StepName,
+	StepSaved,
 	Tray,
 } from "../../../components/agent/picks/steps";
-import {
-	FinderSheet,
-	type FinderSheetName,
-} from "../../../components/search/FinderSheet";
+import { SearchSheet } from "../../../components/search/SearchSheet";
 import { useFeedPool } from "../../../hooks/use-feed-pool";
 import {
 	type PickDetail,
@@ -81,7 +79,7 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
-import { glanceLine, sendText } from "../../../lib/agent/picks";
+import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
@@ -127,17 +125,16 @@ export default function SendPicksScreen() {
 		if (d.sent.length > 0 && next >= 0) setActive(next);
 	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
-	const [sheet, setSheet] = useState<FinderSheetName | null>(null);
-	const [picker, setPicker] = useState<"city" | null>(null);
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [found, setFound] = useState<PickTile[] | null>(null);
 	const [finding, setFinding] = useState(false);
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
-	/** Every filmed community, for the Community dropdown, the cities and saved picks' covers. */
+	/** Every filmed community, for saved picks' covers and what comes close to the filters. */
 	const [catalogue, setCatalogue] = useState<PickTile[] | null>(null);
 	/**
-	 * The filmed cities the City filter names, each a pick of its own film
+	 * The filmed cities the filters name, each a pick of its own film
 	 * (phase916; owner: 「city 选1」, 「有可能只推动了几个城市」); and every one, for
-	 * saved picks' covers and tiles.
+	 * a city typed by name and saved picks' covers and tiles.
 	 */
 	const [foundCities, setFoundCities] = useState<PickTile[]>([]);
 	const [allCities, setAllCities] = useState<PickTile[]>([]);
@@ -163,8 +160,9 @@ export default function SendPicksScreen() {
 	}, [picks]);
 
 	// ── 2 ──
-	// The options greyed in the filter sheets, and each city's figures, are read
-	// off the phone's own pool, as on Search; the results are the server's.
+	// The options greyed in the filter sheet, and how many places it says are
+	// left, are read off the phone's own pool, as on Search; the results are
+	// the server's.
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
@@ -182,30 +180,27 @@ export default function SendPicksScreen() {
 			})),
 		[pool.communities],
 	);
-	const cityItems = useMemo(() => {
-		const counts = new Map<string, number>();
-		for (const t of catalogue ?? []) {
-			const city = t.place.split(",")[0] ?? t.place;
-			counts.set(city, (counts.get(city) ?? 0) + 1);
-		}
-		return [...counts]
-			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-			.map(([city, n]) => {
-				const unit = pool.geoUnits.find((u) => u.name === city);
-				const figures = glanceLine(unit?.glance);
-				const count = `${n} ${n === 1 ? "community" : "communities"}`;
-				return {
-					key: city,
-					label: city,
-					line: figures ? `${count} · ${figures}` : count,
-				};
-			});
-	}, [catalogue, pool.geoUnits]);
+	/** A saved list is chosen from only where there is one (phase1127). */
+	const mode = saved?.length === 0 ? "find" : d.mode;
+	/** Nothing passes: what misses one thing, as Search offers it. */
+	const near = useMemo(
+		() =>
+			found?.length === 0
+				? nearPlaces(places, d.filters).flatMap(
+						(p) => catalogue?.find((t) => t.id === p.id) ?? [],
+					)
+				: [],
+		[found, places, d.filters, catalogue],
+	);
+	/** The rush-hour drive a tile says once a place of work is chosen. */
+	const work = d.filters.commute?.to;
+	const rushOf = (id: string) =>
+		work && places.find((p) => p.id === id)?.features.rush?.[work];
 
 	// Ask the server whenever the conditions change; the last answer wins.
 	const asked = useRef(0);
 	useEffect(() => {
-		if (d.step !== 2 || d.mode !== "find") return;
+		if (d.step !== 2 || mode !== "find") return;
 		const n = ++asked.current;
 		setFinding(true);
 		const timer = setTimeout(() => {
@@ -219,7 +214,7 @@ export default function SendPicksScreen() {
 			});
 		}, 250);
 		return () => clearTimeout(timer);
-	}, [d.filters, d.kind, d.step, d.mode, patchDraft, userId]);
+	}, [d.filters, d.kind, d.step, mode, patchDraft, userId]);
 
 	const tileOf = (id: string) =>
 		d.tiles[id] ??
@@ -276,6 +271,7 @@ export default function SendPicksScreen() {
 	};
 	const back = () => {
 		if (d.step === 1) router.back();
+		else if (d.step === 2 && mode === "saved") set({ mode: "find" });
 		else go((d.step - 1) as DraftStep);
 	};
 
@@ -412,93 +408,104 @@ export default function SendPicksScreen() {
 				closes={d.step === 1}
 				onBack={back}
 				onJump={(n) => go(n as DraftStep)}
+				{...(d.step === 2 && mode === "find" && saved?.length
+					? {
+							action: {
+								label: "Saved picks",
+								onPress: () => set({ mode: "saved" }),
+							},
+						}
+					: {})}
 				top={insets.top}
 			/>
-			<ScrollView
-				contentContainerStyle={ui.body}
-				keyboardShouldPersistTaps="handled"
-			>
-				{d.step === 1 ? (
-					<StepClients
-						known={known}
-						chosen={d.clients}
-						onToggle={(c) => {
-							const list = now().clients;
-							set({
-								clients: list.includes(c)
-									? list.filter((x) => x !== c)
-									: [...list, c],
-							});
-						}}
-					/>
-				) : d.step === 2 ? (
-					<StepCommunities
-						mode={d.mode}
-						onMode={(mode) => set({ mode })}
-						saved={saved}
-						coverOf={(id) => tileOf(id)?.cover}
-						onOpenSaved={(id) =>
-							router.push({
-								pathname: "/agent/picks/saved/[id]",
-								params: { id, from: "draft" },
-							})
-						}
-						onUseSaved={(p) => {
-							const tiles = Object.fromEntries(
-								[...(p.cityIds ?? []), ...p.communityIds].flatMap((id) => {
-									const tile = tileOf(id);
-									return tile ? [[id, tile] as const] : [];
-								}),
-							);
-							set(fromSaved(p, tiles));
-						}}
-						cityWords={
-							d.filters.where.length > 0 ? whereWords(d.filters.where) : "City"
-						}
-						onCities={() => setPicker("city")}
-						filters={d.filters}
-						onSheet={setSheet}
-						found={found}
-						cities={d.filters.where.length > 0 ? foundCities : []}
-						finding={finding}
-						ticked={d.ticked}
-						onToggle={toggleTick}
-					/>
-				) : d.step === 3 ? (
-					<StepName
-						name={name}
-						onName={(n) => set({ name: n, nameEdited: true })}
-						chosen={chosenTiles}
-						reasons={d.reasons}
-						onReason={(id, text) =>
-							set({ reasons: { ...now().reasons, [id]: text } })
-						}
-					/>
-				) : d.step === 4 ? (
-					<StepMessage
-						agent={agent}
-						clients={d.clients}
-						active={active}
-						onActive={setActive}
-						letters={d.letters}
-						onLetter={(c, patch) =>
-							set({
-								letters: {
-									...now().letters,
-									[c]: { title: "", note: "", ...now().letters[c], ...patch },
-								},
-							})
-						}
-						sent={d.sent}
-						watchNew={d.watchNew}
-						onWatchNew={(watchNew) => {
-							set({ watchNew });
-							if (watchNew) void askForPush();
-						}}
-						greeting={greetingName}
-					/>
-				) : null}
-			</ScrollView>
+			{d.step === 2 && mode === "find" ? (
+				<StepCommunities
+					filters={d.filters}
+					onFilters={() => setFiltersOpen(true)}
+					onClear={() => set({ filters: NO_FILTERS })}
+					found={found}
+					near={near}
+					cities={d.filters.where.length > 0 ? foundCities : []}
+					allCities={allCities}
+					finding={finding}
+					rushOf={rushOf}
+					ticked={d.ticked}
+					onToggle={toggleTick}
+				/>
+			) : (
+				<ScrollView
+					contentContainerStyle={ui.body}
+					keyboardShouldPersistTaps="handled"
+				>
+					{d.step === 1 ? (
+						<StepClients
+							known={known}
+							chosen={d.clients}
+							onToggle={(c) => {
+								const list = now().clients;
+								set({
+									clients: list.includes(c)
+										? list.filter((x) => x !== c)
+										: [...list, c],
+								});
+							}}
+						/>
+					) : d.step === 2 ? (
+						<StepSaved
+							saved={saved}
+							coverOf={(id) => tileOf(id)?.cover}
+							onOpen={(id) =>
+								router.push({
+									pathname: "/agent/picks/saved/[id]",
+									params: { id, from: "draft" },
+								})
+							}
+							onUse={(p) => {
+								const tiles = Object.fromEntries(
+									[...(p.cityIds ?? []), ...p.communityIds].flatMap((id) => {
+										const tile = tileOf(id);
+										return tile ? [[id, tile] as const] : [];
+									}),
+								);
+								set(fromSaved(p, tiles));
+							}}
+						/>
+					) : d.step === 3 ? (
+						<StepName
+							name={name}
+							onName={(n) => set({ name: n, nameEdited: true })}
+							chosen={chosenTiles}
+							reasons={d.reasons}
+							onReason={(id, text) =>
+								set({ reasons: { ...now().reasons, [id]: text } })
+							}
+						/>
+					) : d.step === 4 ? (
+						<StepMessage
+							agent={agent}
+							clients={d.clients}
+							active={active}
+							onActive={setActive}
+							letters={d.letters}
+							onLetter={(c, patch) =>
+								set({
+									letters: {
+										...now().letters,
+										[c]: { title: "", note: "", ...now().letters[c], ...patch },
+									},
+								})
+							}
+							sent={d.sent}
+							watchNew={d.watchNew}
+							onWatchNew={(watchNew) => {
+								set({ watchNew });
+								if (watchNew) void askForPush();
+							}}
+							greeting={greetingName}
+						/>
+					) : null}
+				</ScrollView>
+			)}
 
 			{d.step === 1 ? (
 				<Foot
@@ -508,13 +515,18 @@ export default function SendPicksScreen() {
 					bottom={insets.bottom}
 				/>
 			) : d.step === 2 ? (
-				<Foot
-					label="Continue"
-					onPress={() => go(3)}
-					disabled={d.ticked.length === 0}
-					bottom={insets.bottom}
-					tray={<Tray chosen={chosenTiles} />}
-				/>
+				// A saved list is taken by its own Use.
+				mode === "saved" ? null : (
+					<Foot
+						label="Continue"
+						onPress={() => go(3)}
+						disabled={d.ticked.length === 0}
+						bottom={insets.bottom}
+						{...(d.ticked.length > 0
+							? { tray: <Tray chosen={chosenTiles} /> }
+							: {})}
+					/>
+				)
 			) : d.step === 3 ? (
 				<Foot
 					label="Continue"
@@ -572,29 +584,12 @@ export default function SendPicksScreen() {
 				</View>
 			)}
 
-			<FinderSheet
-				sheet={sheet}
+			<SearchSheet
+				sheet={filtersOpen ? "all" : null}
 				places={places}
 				filters={d.filters}
-				kind={d.kind}
 				onChange={setFilters}
-				onClose={() => setSheet(null)}
-			/>
-			<PickerSheet
-				visible={picker === "city"}
-				title="City"
-				placeholder="Search cities"
-				items={cityItems}
-				selected={d.filters.where}
-				onToggle={(city) => {
-					const where = now().filters.where;
-					setFilters({
-						where: where.includes(city)
-							? where.filter((w) => w !== city)
-							: [...where, city],
-					});
-				}}
-				onClose={() => setPicker(null)}
+				onClose={() => setFiltersOpen(false)}
 			/>
 		</KeyboardAvoidingView>
 	);
