@@ -22,11 +22,11 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-22
-- App: Messages has a tab of its own, between Saved and You, with the count of unread ones on it. One row an agent: the conversation with them and the picks they sent you, together. Before you have any, it names the agents of the places you liked, each with a Message button (arrives with the next app update)
-- App: You is shorter. Messages and Community Picks moved to the Messages tab, so You is what you watched, what matters to you and your settings (arrives with the next app update)
-- App, for agents: the Agent tab lists every client, whoever is waiting first. A ＋ beside the title starts new Community Picks or a new Spotlight; Community Picks and My Spotlights each have a page of their own, with their own ＋ (arrives with the next app update)
-- App: paste a home's link from Zillow, Redfin, Realtor.com, Homes.com or Trulia into Search and it finds the community that home is in. "Look up a home" on the Agent tab is gone: Search does it for everyone, and an agent can still send the community to a client from the answer (arrives with the next app update)
-- App: message an agent from a neighborhood's card or from the picks they sent you; conversations are under You → Messages
+- App: Messages has a tab of its own, between Saved and You, with the count of unread ones on it. One row an agent: the conversation with them and the picks they sent you, together. Before you have any, it names the agents of the places you liked, each with a Message button
+- App: You is shorter. Messages and Community Picks moved to the Messages tab, so You is what you watched, what matters to you and your settings
+- App, for agents: the Agent tab lists every client, whoever is waiting first. A ＋ beside the title starts new Community Picks or a new Spotlight; Community Picks and My Spotlights each have a page of their own, with their own ＋
+- App: paste a home's link from Zillow, Redfin, Realtor.com, Homes.com or Trulia into Search and it finds the community that home is in. "Look up a home" on the Agent tab is gone: Search does it for everyone, and an agent can still send the community to a client from the answer
+- App: message an agent from a neighborhood's card or from the picks they sent you
 - App, for agents: Clients on the Agent tab, in place of Community Picks — messages, lists sent and what the client thought of each place, in one timeline
 - App: a buyer reads the ready questions in their own language and the agent receives them in English
 - App: block or report from inside a conversation

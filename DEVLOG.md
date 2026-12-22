@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 22:27 UTC — phase1148.4: OTA — a buyer's Messages tab, the Agent tab with every client, Search reads a home's link; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 0bc9a29b4 ab206abde -- apps/mobile packages/shared` (phase1148 and nothing else: no other commit touched the app's paths since phase1137), on phase1137.15's tags, in ws5, script `/tmp/percho-scratch/ota1148/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time. The patch does not touch `lib/push`, so 33 took it whole.
+- 36 → `b6400f5e-7d51-4710-9d80-1131e549114d`, 1497/1497
+- 37 → `09d5f2a1-a043-4f42-b4ba-fd837bd847b0`, 1500/1500
+- 34 → `959c3ef5-38ee-4f18-a6d4-8c4f6f742c61`, 1497/1497
+- 33 → `2ed85078-50b7-4837-be53-05faeecc4ca2`, 1491/1491
+**Next bases: 36 `ota/b6400f5e-7d51-4710-9d80-1131e549114d`, 37 `ota/09d5f2a1-a043-4f42-b4ba-fd837bd847b0`, 34 `ota/959c3ef5-38ee-4f18-a6d4-8c4f6f742c61`, 33 `ota/2ed85078-50b7-4837-be53-05faeecc4ca2`.** Tags on origin. The released app equals main at `ab206abde` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device. First to try: the Messages tab on a buyer's phone; on an agent's, the Agent tab, its ＋, Community Picks and My Spotlights; a Zillow link pasted into Search.
+
 ## 2026-12-22 21:29 UTC — phase1148: a buyer's Messages tab; the Agent tab with every client, a ＋ and two ways in; Look up a home into Search
 
 **Owner**: 「做」, after his picks on `/demos/messages-tab-v1` … `v5` (phase1138, 1140, 1142–1144): plan A (「方案a比较好」), Look up a home 「拿掉」, the Agent page as he drew it in words (「community picks /my spotlights 并且右上角有个加号（子页面也要加号）」), and 「3」 for the two buttons: light grey, the ＋ the one green button.
