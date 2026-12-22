@@ -229,7 +229,7 @@ export const pickFollowSchema = z.object({
 export const pickExploreParamsSchema = z.object({
   code: pickCodeSchema,
   placeId,
-  /** The page's language (phase1133); without one, English. */
+  /** The page's language (phase1134); without one, English. */
   lang: z.unknown().transform((l): Lang => (isLang(l) ? l : 'en')),
 });
 

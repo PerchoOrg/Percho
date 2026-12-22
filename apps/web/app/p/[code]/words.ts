@@ -1,6 +1,6 @@
 /**
  * The words of an agent's Community Picks as its client reads them, in the
- * five languages of the app (phase1133; owner, 2026-12-22: 「多语言支持最主要的
+ * five languages of the app (phase1134; owner, 2026-12-22: 「多语言支持最主要的
  * 用途是分享community picks的网页版可以切换语言」). It takes back his
  * 「不要中文 全英文就好」 of 2026-12-19 on these pages (phase1063.27).
  *
@@ -11,6 +11,9 @@
  */
 import type { Lang } from '@percho/shared/lang';
 import type { PassReason } from '@percho/shared/picks';
+
+/** Which language was chosen on the page, kept for the next visit. */
+export const LANG_COOKIE = 'percho-lang';
 
 const EN = {
   language: 'Language',

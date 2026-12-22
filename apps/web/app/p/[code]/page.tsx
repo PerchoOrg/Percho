@@ -12,10 +12,10 @@
  * kept out of search engines. A closed list says so and shows nothing else.
  * `?preview=1` is the agent's own look at it (phase911): nothing is recorded.
  *
- * In the reader's language (phase1133): the link's `?lang=`, else the one they
+ * In the reader's language (phase1134): the link's `?lang=`, else the one they
  * chose on the page before, else their browser's.
  */
-import { LANG_COOKIE, readerLang, sayPage } from '@/lib/picks/say';
+import { readerLang, sayPage } from '@/lib/picks/say';
 import { pickPage } from '@/lib/picks/server';
 import { placeSubtitles } from '@/lib/picks/subtitles';
 import { sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
@@ -25,7 +25,7 @@ import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { PicksView } from './PicksView';
-import { WORDS } from './words';
+import { LANG_COOKIE, WORDS } from './words';
 
 export const dynamic = 'force-dynamic';
 

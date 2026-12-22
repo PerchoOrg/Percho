@@ -95,9 +95,13 @@ target audience, not a separate Chinese-community spinoff. Concretely:
   `packages/shared/src/lang-words/`** — a test names the ones that lack it.
   Language never enters ranking: every language sees the same places in the
   same order. A listing's description is never translated (FMLS §3.7).
-- The agent's screens, the admin console, the public site, Community Picks
-  pages and the listing schema: **English only** (no `_zh` fields, no
-  bilingual UI in the data layer).
+- An agent's **Community Picks page on the web** (`/p/<code>`) is in the same
+  five (owner, 2026-12-22; phase1134; it takes back 「不要中文 全英文就好」):
+  its own words in `apps/web/app/p/[code]/words.ts`, the server's lines in
+  `lang-words/picks.ts`. What an agent or a client wrote stays as written.
+- The agent's screens, the admin console, the rest of the public site and the
+  listing schema: **English only** (no `_zh` fields, no bilingual UI in the
+  data layer).
 - Buyer-facing **marketing copy generators** MAY emit multiple languages
   when the agent opts in — that's how a US listing agent reaches a
   multilingual buyer pool. Platforms popular with those buyers (Rednote /

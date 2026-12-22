@@ -11,7 +11,7 @@ import { FmlsLogo } from '@/app/_components/FmlsListingTag';
  * opened, a tour played, a home opened. Nothing waits on those calls; a
  * failed one leaves the page as the client left it.
  */
-import { LANG_COOKIE, type SaidPage, type SaidPlace } from '@/lib/picks/say';
+import type { SaidPage, SaidPlace } from '@/lib/picks/say';
 import type { PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import { LANGS, LANG_NAMES, type Lang } from '@percho/shared/lang';
@@ -30,7 +30,7 @@ import {
 import { PicksMap } from './ExploreMap';
 import { Film } from './Film';
 import { PlaceExplore } from './PlaceExplore';
-import { WORDS, type Words } from './words';
+import { LANG_COOKIE, WORDS, type Words } from './words';
 
 type Verdict = PickPagePlace['reaction']['verdict'];
 
@@ -284,7 +284,7 @@ export function PicksView({
 }
 
 /**
- * The page's language, at the top of the letter (phase1133): each named in
+ * The page's language, at the top of the letter (phase1134): each named in
  * itself, in the phone's own picker. The page comes back from the server in
  * the one chosen — its subtitles too — and what is open or playing goes on.
  * The choice is written in the address, so a link sent on opens in it, and

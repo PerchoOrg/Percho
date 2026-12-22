@@ -3,7 +3,7 @@
  * one place of a list (phase923), read when the client first opens one of
  * them under its card, so the page itself stays as quick as it was.
  *
- *   ?lang=zh   its kinds and links in the page's language (phase1133)
+ *   ?lang=zh   its kinds and links in the page's language (phase1134)
  *   → 200 PickExplore | 404 | 429 | 500
  *
  * Only a place the open list holds is answered: the link is the right to see it.

@@ -1,5 +1,5 @@
 /**
- * An agent's Community Picks as its client reads it on the web (phase1133):
+ * An agent's Community Picks as its client reads it on the web (phase1134):
  * what the server words — the standard letter, the conditions, why a place is
  * there. The page's own buttons are in `apps/web/app/p/[code]/words.ts`.
  *

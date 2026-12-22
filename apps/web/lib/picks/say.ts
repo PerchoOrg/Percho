@@ -1,5 +1,5 @@
 /**
- * An agent's Community Picks in its reader's language (phase1133; owner,
+ * An agent's Community Picks in its reader's language (phase1134; owner,
  * 2026-12-22: 「分享community picks的网页版可以切换语言 并且切换以后要把对应字幕
  * 加到视频里」). The server words a list in English, for the app reads the same
  * answer; the web page turns its lines here, on the server, where the whole
@@ -27,9 +27,6 @@ export type SaidPlace = PickPagePlace & {
 };
 
 export type SaidPage = Omit<OpenPage, 'places'> & { places: SaidPlace[] };
-
-/** Which language was chosen on the page, kept for the next visit. */
-export const LANG_COOKIE = 'percho-lang';
 
 /** The link's own language, else the one chosen before, else the browser's. */
 export function readerLang(from: {

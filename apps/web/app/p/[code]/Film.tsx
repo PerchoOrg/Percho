@@ -4,7 +4,7 @@
  * The tour, played in the card where the cover was; the tap that opened it
  * lets it play with sound.
  *
- * Its subtitles are in the page's language (phase1133; owner, 2026-12-22:
+ * Its subtitles are in the page's language (phase1134; owner, 2026-12-22:
  * 「切换以后要把对应字幕加到视频里」) — the narrator stays in English. They are the
  * app's own lines, drawn over the film in the app's face and clear of the
  * player's controls. At full screen the phone shows the video alone, and what
