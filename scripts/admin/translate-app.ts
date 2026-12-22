@@ -7,8 +7,8 @@
  * asks for the rest. A line is found by its English, so a run after a new film
  * asks for that film alone, and one with nothing new asks for nothing.
  *
- *   films   every community's and city's film with subtitles — Claude, one
- *           film in one language a call
+ *   films   every community's and city's film with subtitles, one film in one
+ *           language a call
  *   lines   a city's history, plans, rankings; a community's events and dues;
  *           the note under each place on the page after a film. Thousands of
  *           short lines: Gemini Flash, in batches.
@@ -57,14 +57,14 @@ const LANGUAGE: Record<Other, string> = {
   vi: 'Vietnamese',
 };
 const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
-const MODEL = process.env.TRANSLATE_MODEL ?? 'claude-opus-5-5';
+const FILM_MODEL = process.env.TRANSLATE_FILM_MODEL ?? 'gemini-4-carbon';
 const LINES_MODEL = process.env.TRANSLATE_LINES_MODEL ?? 'gemini-3.7-flash';
-// Opus 5.5 always thinks; left to its default it spent sixteen thousand tokens
-// on a film and wrote nothing (2026-12-22).
+// For a `claude-` model: left to its default, Opus thought sixteen thousand
+// tokens on a film and wrote nothing (2026-12-22).
 process.env.PERCHO_CLAUDE_EFFORT ??= 'low';
 const AT_ONCE = 6;
 const LINES_A_CALL = 30;
-/** What one run may spend on Claude: a few new films are cents, so more than this is a fault. */
+/** What one run may spend: a few new films are cents, so more than this is a fault. */
 const CAP_USD = Number(process.env.TRANSLATE_CAP_USD ?? 5);
 
 const flag = (name: string) => process.argv.includes(name);
@@ -151,7 +151,7 @@ ${subtitles.map((s, i) => `${i} ${s.text}`).join('\n')}
 First understand each sentence. Then say it the way a narrator who grew up with the language would: short, plain, in its own word order. Do not follow the English word by word or line by line; a sentence may take fewer lines than the English.
 Say everything that is said and nothing more: no feeling, no praise and no detail the narrator does not give. Describe the place, never whom it suits.
 Break a sentence where a reader pauses. A line is ${SUBTITLES[lang].line}.
-Keep names of cities, parks, streets, shops, libraries and neighborhoods in English. ${SUBTITLES[lang].school} Figures in digits; miles stay miles. No full stop or comma at a line's end.
+Keep names of cities, parks, streets, shops, libraries and neighborhoods in English. ${SUBTITLES[lang].school} Figures in digits, money as "$437,000"; miles stay miles. No full stop or comma at a line's end.
 ${wrong ? `\nYour last answer was refused: ${wrong}.\n` : ''}
 Write one row for each line, and nothing else:
 number | the line
@@ -245,8 +245,8 @@ async function scriptsByFilm(sb: TypedClient): Promise<Map<string, string>> {
 
 async function main() {
   // Read after the environment above: these build their clients from it.
-  const { askClaude, claudeSpent } = await import('../../apps/web/lib/ai/claude.js');
-  const { geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
+  const { askClaude, isClaudeModel } = await import('../../apps/web/lib/ai/claude.js');
+  const { geminiCost, geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
   const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
   const { filmLinesProblem, filmSource, sha, strangeWord, tooWide } = await import(
@@ -275,7 +275,32 @@ async function main() {
     ).map((r) => `${r.lang} ${r.source_sha}`),
   );
   const missing = (source: string) => OTHERS.filter((l) => !have.has(`${l} ${sha(source)}`));
-  const spentBefore = claudeSpent();
+  let spent = 0;
+  /** One prompt to whichever model; null, with why on the console, when it does not answer. */
+  const ask = async (model: string, label: string, prompt: string): Promise<string | null> => {
+    if (spent >= CAP_USD) return null;
+    if (isClaudeModel(model)) {
+      const a = await askClaude(prompt, { model, label, maxTokens: 24_000 });
+      spent += a.cost;
+      if (a.ok) return a.text;
+      console.warn(`${label}: ${a.error}`);
+      return null;
+    }
+    const a = await geminiGenerate(
+      model,
+      {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 24_000, thinkingConfig: { thinkingBudget: 0 } },
+      },
+      { label, timeoutMs: 180_000, retries: 3 },
+    );
+    if (a.ok) {
+      spent += geminiCost(model, a.usage) ?? 0;
+      return a.text;
+    }
+    console.warn(`${label}: ${a.status} ${a.body}`);
+    return null;
+  };
   const write = async (
     rows: { lang: Other; kind: 'film' | 'line'; source: string; value: unknown; model: string }[],
   ) => {
@@ -313,31 +338,24 @@ async function main() {
       await each(todo, async ({ lang, source, script, subtitles }) => {
         let wrong: string | null = null;
         for (let turn = 0; turn < 2; turn++) {
-          if (claudeSpent() - spentBefore >= CAP_USD) return;
-          const answer = await askClaude(filmPrompt(lang, script, subtitles, wrong), {
-            model: MODEL,
-            label: 'translate film',
-            maxTokens: 12_000,
-          });
-          if (!answer.ok) {
-            wrong = answer.error;
-            break;
-          }
-          const lines = filmLines(answer.text, subtitles.length);
+          const answer = await ask(
+            FILM_MODEL,
+            'translate film',
+            filmPrompt(lang, script, subtitles, wrong),
+          );
+          if (answer === null) return;
+          const lines = filmLines(answer, subtitles.length);
           const wide = tooWide(lines);
           if (wide.length > 0) {
-            const shorter = await askClaude(
+            const shorter = await ask(
+              FILM_MODEL,
+              'translate film, shorter',
               shorterPrompt(
                 lang,
                 wide.map((l) => l[2]),
               ),
-              {
-                model: MODEL,
-                label: 'translate film, shorter',
-                maxTokens: 4_000,
-              },
             );
-            for (const row of (shorter.ok ? shorter.text : '').split('\n')) {
+            for (const row of (shorter ?? '').split('\n')) {
               const [n, text] = row.split('|').map((c) => c.trim());
               const line = wide[Number(n) - 1];
               if (line && text) line[2] = text;
@@ -351,7 +369,7 @@ async function main() {
             ? `"${slip}" is not a word of the English`
             : filmLinesProblem(subtitles.length, lines);
           if (wrong === null) {
-            await write([{ lang, kind: 'film', source, value: lines, model: MODEL }]);
+            await write([{ lang, kind: 'film', source, value: lines, model: FILM_MODEL }]);
             break;
           }
         }
@@ -362,7 +380,7 @@ async function main() {
         }
         done += 1;
         if (done % 40 === 0) {
-          console.log(`  ${done}/${todo.length}, $${(claudeSpent() - spentBefore).toFixed(2)}`);
+          console.log(`  ${done}/${todo.length}, $${spent.toFixed(2)}`);
         }
       });
     }
@@ -397,9 +415,9 @@ async function main() {
       if (around) add(notes, aroundLines(around));
     });
     for (const l of pages) notes.delete(l);
-    for (const [name, all, model] of [
-      ['page lines', pages, LINES_MODEL],
-      ['notes on places', notes, LINES_MODEL],
+    for (const [name, all] of [
+      ['page lines', pages],
+      ['notes on places', notes],
     ] as const) {
       const todo = [...all].filter((l) => missing(l).length > 0).slice(0, LIMIT);
       const chars = todo.reduce((n, l) => n + l.length, 0);
@@ -410,28 +428,7 @@ async function main() {
       );
       let refused = 0;
       await each(batches, async (batch) => {
-        let text: string | null = null;
-        if (model.startsWith('claude-')) {
-          if (claudeSpent() - spentBefore >= CAP_USD) return;
-          const a = await askClaude(linePrompt(batch), {
-            model,
-            label: 'translate lines',
-            maxTokens: 24_000,
-          });
-          if (a.ok) text = a.text;
-          else console.warn(a.error);
-        } else {
-          const a = await geminiGenerate(
-            model,
-            {
-              contents: [{ role: 'user', parts: [{ text: linePrompt(batch) }] }],
-              generationConfig: { maxOutputTokens: 24_000, thinkingConfig: { thinkingBudget: 0 } },
-            },
-            { label: 'translate notes', timeoutMs: 180_000, retries: 3 },
-          );
-          if (a.ok) text = a.text;
-          else console.warn(a.status, a.body);
-        }
+        const text = await ask(LINES_MODEL, 'translate lines', linePrompt(batch));
         const said = table(text ?? '');
         refused += batch.filter((_, i) => !said.has(i + 1)).length;
         await write(
@@ -440,7 +437,15 @@ async function main() {
               const words = said.get(i + 1)?.[lang];
               const slip = lang === 'zh' || lang === 'ko' ? strangeWord(source, words ?? '') : null;
               return words && !slip
-                ? [{ lang, kind: 'line' as const, source, value: { text: words }, model }]
+                ? [
+                    {
+                      lang,
+                      kind: 'line' as const,
+                      source,
+                      value: { text: words },
+                      model: LINES_MODEL,
+                    },
+                  ]
                 : [];
             }),
           ),
@@ -450,8 +455,7 @@ async function main() {
         console.warn(`${name}: ${refused} left in English, the answer did not match`);
     }
   }
-  const spent = claudeSpent() - spentBefore;
-  console.log(`Claude: $${spent.toFixed(2)}`);
+  console.log(`spent $${spent.toFixed(2)}`);
   if (spent >= CAP_USD)
     console.warn(`stopped at the run's cap of $${CAP_USD}; run again for the rest`);
 }

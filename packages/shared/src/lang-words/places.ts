@@ -35,6 +35,8 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'to the fire station': ['到消防站', '소방서까지', 'a la estación de bomberos', 'đến trạm cứu hỏa'],
   'flood zone {x}': ['洪水分区 {x}', '홍수 구역 {x}', 'zona de inundación {x}', 'vùng lụt {x}'],
   'Zone {x}': ['{x} 区', '{x} 구역', 'Zona {x}', 'Vùng {x}'],
+  '{n} mills': ['{n}‰', '{n}‰', '{n} por mil', '{n}‰'],
+  'to downtown Atlanta': ['到亚特兰大市中心', '애틀랜타 도심까지', 'al centro de Atlanta', 'đến trung tâm Atlanta'],
   'to {s}': ['到 {s}', '{s}까지', 'a {s}', 'đến {s}'],
   'Top {n}%': ['前 {n}%', '상위 {n}%', 'Top {n}%', 'Top {n}%'],
   Top: ['前', '상위', 'Top', 'Top'],
@@ -67,6 +69,9 @@ export const PLACES: Readonly<Record<string, Said>> = {
   Hospital: ['医院', '병원', 'Hospital', 'Bệnh viện'],
   'Fire station': ['消防站', '소방서', 'Estación de bomberos', 'Trạm cứu hỏa'],
   'Flood zone': ['洪水分区', '홍수 구역', 'Zona de inundación', 'Vùng lụt'],
+  'Moderate flood hazard': ['洪水风险中等', '홍수 위험 보통', 'Riesgo moderado de inundación', 'Nguy cơ lụt trung bình'],
+  'Flood hazard not mapped': ['未标注洪水风险', '홍수 위험 정보 없음', 'Riesgo de inundación sin mapear', 'Chưa có bản đồ nguy cơ lụt'],
+  'Part is in a flood zone': ['部分位于洪水区', '일부가 홍수 구역', 'Una parte está en zona de inundación', 'Một phần nằm trong vùng lụt'],
   'Minimal flood hazard': ['洪水风险很低', '홍수 위험 매우 낮음', 'Riesgo mínimo de inundación', 'Nguy cơ lụt rất thấp'],
   '1% annual chance flood hazard': ['每年有 1% 的洪水几率', '연 1% 확률의 홍수 위험', 'Riesgo de inundación del 1% anual', 'Nguy cơ lụt 1% mỗi năm'],
   "Distances are straight-line from the community. The flood zone is FEMA's at the community's point on the map; one lot's can differ.": [

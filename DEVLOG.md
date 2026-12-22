@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 03:28 UTC — phase1123: the buyer's app in Chinese, Korean, Spanish and Vietnamese, the films' subtitles too
+
+**Owner**: 「做 所有语言都一起做」, off `/demos/languages-v1` (phase1118): all of them at once, Vietnamese included as I read it, not Chinese first. It reverses CLAUDE.md §1's "UI chrome: English only" for the buyer's app; §1 says so now.
+**How it works**: English stays what the code, the server and the database speak; a line is put in the buyer's language where it is drawn.
+- `components/Text.tsx` (`Text`, `TextInput`) and `lib/lang/alert.ts` stand in for React Native's on the buyer's screens: 74 files changed an import and little else. A line written in pieces is joined before it is looked up.
+- `packages/shared/src/lang-words/`: about 1,000 lines, each with its four; `lang-tx.ts` finds a line, or its pattern ("{n} homes for sale"), or its two halves ("to the hospital · flood zone X"). Not found → English.
+- The phone's language is read before the first screen from `Settings` (NSUserDefaults: `AppleLanguages`; the one chosen on You is kept there too), so nothing native is added and an OTA can carry it.
+- `GET /api/mobile/lang/<lang>` (`lib/lang/`, table `translations`): every film's subtitles and the pages' free text. A translated line stands for a run of the English ones and takes their time, so nothing is rendered again and a re-cut with the same words keeps its translation.
+- `pnpm app:translate`, hourly (`com.percho.translate.plist`), does what is new. A run stops at $5.
+**Stays English**: the narrator; names of places, shops, streets; a listing's description and FMLS's lines (§3.7 — drawn with React Native's own `Text`); a resident's review; the agent's screens and Picks pages (`components/ScreenLanguage.tsx`), the shared pieces inside them included; the site. Ranking does not know the language.
+**Issues**:
+- Opus 5.5 cannot stop thinking: asked for numbered JSON with widths to count it spent 7,000 tokens a film. A plain table, no counting, low effort: 2,500.
+- The first Chinese subtitles were made cut by cut from the English cuts and read as cut. Given the narrator's whole sentences, one language a call, they read as Chinese; all 293 were made again, the last 40 (most of the city films) by `gemini-4-carbon` when the cap was reached. The script asks that model from now on: about four cents a film for the four languages. Korean, Spanish and Vietnamese are from the first way: they follow the English order better, and read acceptably to me. Making them again is about $7 a language.
+- Gemini Flash was tried for the films and turned miles into kilometres and a community's name into Hangul; it does the pages' short lines only.
+**Checks**: every screen drawn from the app's own source with react-native-web in Chrome, in all four, over the live places (53 cities, 244 communities, each tile's sheet opened), the last time with the server's translations in: what is still English is names, the titles of the articles the pages link to, and three lines of Fripp Island's. The film cards drawn with their subtitles in all four. No live listing was opened: the home page was drawn with a made-up one. Tests: the dictionary has no line twice and no hole the English lacks; `lib/lang/coverage.test.ts` fails when a buyer's screen writes a line the dictionary does not have. Typecheck clean; mobile 1467, web 2566 green; unreachable ok; biome clean on the files changed (`pnpm lint` stops on 9 errors already on main: `leads-live.tsx`, `PhotoTable.tsx`, `AdminTable.tsx`, `photo-review.tsx`). Names in the Chinese and Korean subtitles checked against the English: 2 slips in the Korean, put right, and the script now refuses them.
+**Not done**: no native speaker has read any of it; not seen on a device; VoiceOver's labels, the camera and photo permission prompts and the App Store page are English (the prompts and the page need a build); a phone set to Traditional Chinese gets Simplified.
+**Spend**: $41, twice what I had told him ($10–20, for three languages): Claude $38.51 — about $5 finding a prompt that did not make it think, $26 on the four languages, $6 on the Chinese again — and Gemini $2.64. **It took the Anthropic ledger to its $330 hard cap ($330.12).** Not raised: it is his number. Every pipeline step on a `claude-` model now stops with "Anthropic cap reached" — `narration`, a new community film's script, first of all — until he raises `PERCHO_ANTHROPIC_CAP_USD` or the step is pointed at Gemini.
+**Next steps**: his look on Metro, then 「ota」. A correction is a row in `translations` with `model = 'person'` (never written over) or a line in `lang-words/`.
+
 ## 2026-12-22 03:02 UTC — phase1128: Send picks' step 1 — the ＋ inside the search box, the "＋ New client" row gone
 
 **Owner**: 「1b」 off `/demos/picks-new-client-v1` (phase1126): the ＋ in the box, "Client’s name" in it.

@@ -18,7 +18,7 @@ const ROOT = resolve(__dirname, "../..");
 
 /** Only the owner, an agent or a developer sees these, in English. */
 const NOT_A_BUYERS =
-	/PhotoViewer|FilmRecutBar|SubjectBoxEditor|SendToClient|FinderSheet|app\/account/;
+	/PhotoViewer|FilmRecutBar|SubjectBoxEditor|SendToClient|app\/account/;
 
 /** The same in every language, or a mark. */
 const AS_IT_IS = new Set(["Percho", "Email", "name@example.com"]);
