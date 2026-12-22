@@ -1,5 +1,5 @@
 /**
- * A conversation as it is drawn (phase1136): the time lines between its
+ * A conversation as it is drawn (phase1137): the time lines between its
  * messages, the community a message was sent from, and a row's words. Pure.
  */
 import type {

@@ -1,5 +1,5 @@
 /**
- * A buyer's messages with agents (phase1136) — see `lib/messages/server.ts`.
+ * A buyer's messages with agents (phase1137) — see `lib/messages/server.ts`.
  *
  *   GET  /api/mobile/messages → 200 { threads: BuyerThread[] } | 401
  *   POST /api/mobile/messages body BuyerMessage → 200 { thread: BuyerThreadPage }

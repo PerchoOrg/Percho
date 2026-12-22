@@ -1,4 +1,4 @@
--- Messages between a buyer and an agent, in the app (phase1136). Owner,
+-- Messages between a buyer and an agent, in the app (phase1137). Owner,
 -- 2026-12-21, of the "Ask Vivian" sheet that offered only an email:
 -- 「发邮件friction太高 能不能做站内的消息 先设计」, then 「做」 off
 -- /demos/agent-messages-v2.

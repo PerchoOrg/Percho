@@ -15,7 +15,7 @@
  * the screen sends anyone who is not an agent to You. The agent's card and
  * lists are read here once a session is known, so the bar does not wait for
  * the You tab to be opened — and so are the Community Picks sent to a buyer,
- * so You has them when it opens (phase944), and their messages (phase1136).
+ * so You has them when it opens (phase944), and their messages (phase1137).
  */
 import { Tabs } from "expo-router";
 import { useEffect } from "react";

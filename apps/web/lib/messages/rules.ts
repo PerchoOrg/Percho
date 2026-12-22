@@ -1,5 +1,5 @@
 /**
- * What makes a client, and what a thread shows (phase1136). Pure; the reads
+ * What makes a client, and what a thread shows (phase1137). Pure; the reads
  * and writes are `./server.ts`.
  *
  * Owner, 2026-12-21: 「对于agent 应该有一个板块是专门维护clients的 community

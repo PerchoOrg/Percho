@@ -1,5 +1,5 @@
 /**
- * An agent's clients (phase1136) — one row per person, with their messages
+ * An agent's clients (phase1137) — one row per person, with their messages
  * and the lists made for them; see `lib/messages/server.ts`.
  *
  *   GET → 200 { clients: Client[], picks: PickListItem[] } | 401 | 403

@@ -82,14 +82,14 @@ export async function signInWithApple(): Promise<AuthResult> {
 	});
 	if (error) return fail(error.message);
 	// Apple tells the app the name, not Supabase, and only the first time this
-	// account signs in: kept now or never known (phase1136).
+	// account signs in: kept now or never known (phase1137).
 	if (name && !accountName(data.user?.user_metadata)) {
 		await setAccountName(name);
 	}
 	return { ok: true };
 }
 
-/** The name an agent sees on this account's messages (phase1136). */
+/** The name an agent sees on this account's messages (phase1137). */
 export async function setAccountName(name: string): Promise<AuthResult> {
 	const { error } = await supabase().auth.updateUser({
 		data: { full_name: name },
