@@ -40,6 +40,7 @@ import { countWords } from './vo-pass';
 
 /** Neon since phase1138 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
 const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-4-neon';
+const GEMINI_4 = NARRATION_MODEL.startsWith('gemini-4-');
 
 /**
  * Narration covers this share of a section's runtime, not all of it.
@@ -960,9 +961,7 @@ export async function runNarration(
           // wrote nothing, three times over ($0.76, Legacy Park, phase1138).
           // At `low` it writes the same script in 26 s for $0.06; a
           // `thinkingBudget` it does not keep to.
-          ...(NARRATION_MODEL.startsWith('gemini-4-')
-            ? { thinkingConfig: { thinkingLevel: 'low' } }
-            : {}),
+          ...(GEMINI_4 ? { thinkingConfig: { thinkingLevel: 'low' } } : {}),
         },
       },
       { label: `narration ${ctx.seed ?? ctx.communityName}`, timeoutMs: 300_000 },
