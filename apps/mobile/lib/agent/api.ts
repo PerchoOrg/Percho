@@ -475,7 +475,9 @@ export type PickTile = {
 	price: string | null;
 	/** "1996 year built", "Top-rated schools" */
 	facts: string[];
-	/** Active homes there in the list's budget. */
+	/** What homes there sold between, as Search's tiles print it (phase1127); absent from an older server or a kept draft. */
+	priceRange?: { lo: number; hi: number } | null;
+	/** Active homes there that answer the list's conditions. */
 	homes: number;
 	homesAll: number;
 	/** Its tour (phase908), played on a look-up's result; absent from an older server. */

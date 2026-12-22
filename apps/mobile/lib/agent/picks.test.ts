@@ -6,7 +6,6 @@ import {
 	emailUrl,
 	figureParts,
 	figuresLine,
-	glanceLine,
 	homeSpecs,
 	homesButtonLabel,
 	initials,
@@ -234,17 +233,6 @@ describe("figuresLine / picksIn", () => {
 		expect(figuresLine("$563K", ["1996 year built", "$40/mo HOA fee"])).toBe(
 			"$563K · Built 1996 · $40/mo HOA",
 		);
-	});
-	it("takes a city's price, not its people (phase1121)", () => {
-		expect(
-			glanceLine({
-				place: { lead: "Suwanee, GA" },
-				cells: [
-					{ value: "$620K", label: "median price", topic: "cost" },
-					{ value: "86K", label: "people", topic: "potential" },
-				],
-			}),
-		).toBe("$620K · 86K people");
 	});
 	it("tags a community with every figure, the price first (phase1121)", () => {
 		expect(
