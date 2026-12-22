@@ -494,6 +494,10 @@ RULES
       NO  — "Morning routines flow toward Sharon Elementary."
   No ratings for schools: a quality claim needs a source that is not us.
 - No claims about who lives here, or who would like it.
+- Every line is made of full sentences, each with a verb that says something.
+  A name on its own ("Bear Creek Middle School.") and a string of names that
+  "anchor the week" or "sit close" are not lines: pick the one or two worth
+  saying and say what they are.
 - Vary sentence length. The last line should land, not trail off.
 
 OUTPUT — JSON only, no fences:

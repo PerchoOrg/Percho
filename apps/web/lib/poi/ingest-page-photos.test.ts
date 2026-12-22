@@ -151,6 +151,14 @@ describe('isFurniture', () => {
     expect(isFurniture('https://example.com/favicons/apple-touch-icon.png')).toBe(true);
   });
 
+  it("rejects a parked domain's stock background", () => {
+    expect(
+      isFurniture(
+        'https://assets.squarespace.com/universal/images-v6/parking-page/backgrounds/img101-portrait.jpg',
+      ),
+    ).toBe(true);
+  });
+
   it('does not reject a photo whose path merely ends in those letters', () => {
     expect(isFurniture('https://example.com/photos/bungalows/front.jpg')).toBe(false);
   });

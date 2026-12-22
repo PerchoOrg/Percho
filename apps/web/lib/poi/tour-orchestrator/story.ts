@@ -78,7 +78,10 @@ export function chooseStory(f: StoryFacts): Story {
 
   const water = f.ownWords.some((w) => WATER_WORDS.test(w))
     ? 'its own water'
-    : f.places.find((p) => p.bucket === 'waterfront' && near(p, 1.5))?.name;
+    : // A lake, a river, a marina: Trilith's film was all water for a "pond
+      // lookout", with the studio next door unsaid (phase1139).
+      f.places.find((p) => p.bucket === 'waterfront' && near(p, 1.5) && WATER_WORDS.test(p.name))
+        ?.name;
   if (water) {
     return {
       key: 'water',

@@ -35,6 +35,13 @@ describe('chooseStory', () => {
     ).toBe('club');
   });
 
+  it('a pond next door is not a water story; a lake is', () => {
+    const near = (name: string) =>
+      chooseStory({ ownWords: ['pool'], places: [place(name, 'waterfront', 0.4)] }).key;
+    expect(near('Trilith pond lookout')).toBe('everyday');
+    expect(near('Lake Avondale')).toBe('water');
+  });
+
   it('tells a community near a centre as quiet streets near it', () => {
     const s = chooseStory({
       ownWords: ['pool'],
