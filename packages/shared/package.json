@@ -18,6 +18,7 @@
     "./lang": "./src/lang.ts",
     "./lang-served": "./src/lang-served.ts",
     "./lang-tx": "./src/lang-tx.ts",
+    "./lang-words": "./src/lang-words/index.ts",
     "./lenses": "./src/lenses.ts",
     "./lookup": "./src/lookup.ts",
     "./money": "./src/money.ts",

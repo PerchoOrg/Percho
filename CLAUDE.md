@@ -87,8 +87,17 @@ Percho is for **all US homebuyers**. The US homebuyer pool is multilingual —
 non-English buyers (Spanish, Chinese, Vietnamese, Korean, …) are part of the
 target audience, not a separate Chinese-community spinoff. Concretely:
 
-- UI chrome / agent dashboard / listing schema: **English only** (no `_zh`
-  fields, no bilingual UI in the data layer).
+- The **buyer's app** is in English, Chinese, Korean, Spanish and Vietnamese
+  (owner, 2026-12-21: 「做 所有语言都一起做」; phase1123). English is still what
+  is written: code, server and database speak it, and a line is put in the
+  buyer's language as it is drawn (`apps/mobile/components/Text.tsx`). **A new
+  line on a buyer's screen needs its row in
+  `packages/shared/src/lang-words/`** — a test names the ones that lack it.
+  Language never enters ranking: every language sees the same places in the
+  same order. A listing's description is never translated (FMLS §3.7).
+- The agent's screens, the admin console, the public site, Community Picks
+  pages and the listing schema: **English only** (no `_zh` fields, no
+  bilingual UI in the data layer).
 - Buyer-facing **marketing copy generators** MAY emit multiple languages
   when the agent opts in — that's how a US listing agent reaches a
   multilingual buyer pool. Platforms popular with those buyers (Rednote /
@@ -96,9 +105,8 @@ target audience, not a separate Chinese-community spinoff. Concretely:
   reason. Pivot date: 2026-06-22 (Phase 48), confirmed by owner.
 - Variable / Tailwind class names: English. No Chinese identifiers in code.
 
-If any of the above creep beyond marketing copy generation (e.g. into the
-schema, dashboard chrome, or buyer-facing UI strings), strip it. Surface it
-in the PR description.
+If any of the above creep further (e.g. into the schema, the dashboard's
+chrome or the site), strip it. Surface it in the PR description.
 
 ---
 

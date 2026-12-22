@@ -6,6 +6,22 @@
 
 ---
 
+## v1.17 — Percho in five languages
+
+The app speaks Chinese, Korean, Spanish and Vietnamese as well as English. It
+opens in the phone's own language; under You, "Language" changes it, and the
+word is always written in English beside it so nobody gets lost. Everything a
+buyer reads changes — cards, questions, search, a neighborhood's and a city's
+page — and so do the subtitles on the films, while the narrator stays in
+English. Names of places, shops and schools and the way a price is written
+stay as they are, so a buyer and an agent say the same thing. Every language
+shows the same places in the same order.
+
+### 2026-12-21
+- App: Chinese, Korean, Spanish and Vietnamese, chosen by the phone or under You → Language (arrives with the next app update)
+- App: the films' subtitles in those four languages, over the same narration
+- What stays in English: a home's description as its agent wrote it and the FMLS notices, the agent's side of the app, Community Picks pages, the website, and typing a name into Search
+
 ## v1.16 — Search by your drive to work
 
 Search now finds neighborhoods the way someone new to Atlanta would ask. Pick a

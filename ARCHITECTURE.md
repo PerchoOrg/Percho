@@ -44,7 +44,7 @@ worker outside Vercel picks it up. Anything slow lives behind that boundary.
 |---|---|
 | `apps/web/` | The web side. Next.js 14 App Router — the public site, the admin pipeline console, and the HTTP API the iOS app reads. The buyer pages and the agent dashboard it once had were removed in phase816; that product is the iOS app. |
 | `apps/mobile/` | Buyer-facing iOS app. Expo + expo-router. Reads the web app's `/api/mobile/*` routes; owns no schema. |
-| `packages/shared/` | Types, constants and pure logic both apps must agree on — since phase311 that includes the community compare (`community-compare`, `community-take` and the priority, review-dimension and table modules they read), because the web and iOS compare screens draw the same table. The only cross-app import. Keep it dependency-free, and import a module by subpath (`@percho/shared/types`) — there is no barrel. |
+| `packages/shared/` | Types, constants and pure logic both apps must agree on — since phase311 that includes the community compare (`community-compare`, `community-take` and the priority, review-dimension and table modules they read), because the web and iOS compare screens draw the same table. The app's words in Chinese, Korean, Spanish and Vietnamese are here too (phase1123): `lang-words/` is the dictionary, keyed by the English line, and `lang-tx.ts` looks a line up in it. The only cross-app import. Keep it dependency-free, and import a module by subpath (`@percho/shared/types`) — there is no barrel. |
 | `scripts/` | Everything that runs outside Vercel: long-running workers, one-shot pipelines, admin utilities, prototypes. |
 | `supabase/` | Schema source of truth. Migrations, RLS policies, edge functions, local config. |
 | `docs/` | Reference material a human reads. Not process logs — those go to `docs/archive/`, which also collects finished prototypes and campaigns. |
@@ -115,6 +115,7 @@ No React in here. If it renders, it belongs in `app/`.
 | `perf/` | Server timing helpers. |
 | `cleanup/` | What the admin Cloudflare Stream cleanup reads: every uid the database still points at (`refs.ts`, paged — a short read would offer live videos for deletion) and the live/superseded/orphan classification. |
 | `insights/` | The move-in insight research: prompt, parser, and `codex.ts`, which shells out to the local Codex CLI. Node-only — imported from `scripts/`, never from a route. |
+| `lang/` | The server's side of the app's other languages (phase1123): `lines.ts` names the free text a place's pages draw, `film.ts` lays a translated subtitle line over the English ones it stands for, `served.ts` is what `GET /api/mobile/lang/<lang>` answers from the `translations` table. The rows are written by `scripts/admin/translate-app.ts` (hourly, `com.percho.translate.plist`), which checks each answer before keeping it. |
 | `rates/` | Freddie Mac PMMS mortgage rates for `GET /api/mobile/rates`. |
 | `schools/` | School map pins for the mobile map (no attendance zones — read the header for why). |
 | `docs/` | Not code: the tests that hold `DEVLOG.md` and `RELEASE.md` to their format. |
@@ -150,6 +151,7 @@ copied per entity.
 | `components/` | `cards/` are the swipeable feed faces, `feed/` the deck chrome, `listing/` the detail sheets, `charts/` the small marks (ring, donut, bar, pips, columns) the place pages and the compare draw figures with. |
 | `lib/feed/` | Feed generation, ordering, rhythm, behavioural signals. `place-deck.ts` is a place's own deck — a city's neighbourhoods, a neighbourhood's homes — and the link into it. `home-film-card.ts` puts a home on the community card's face, as `city-film-card.ts` does a city. `test-homes.ts` lets the six FMLS test listings stand in for a neighbourhood's homes in a development bundle only (`TEST_HOMES`). |
 | `lib/listing/` | Listing detail: hotspots, tours, section nav. |
+| `lib/lang/` | The buyer's language (phase1123): `device.ts` reads the phone's and the one chosen on You before the first screen, `served.ts` asks the server for the films' subtitles and the pages' free text in it. A line is put in the language where it is drawn, by `components/Text.tsx` — a buyer's screen imports `Text`, `TextInput` and `Alert` from there and `lib/lang/alert.ts`, never from React Native; the agent's screens import React Native's and stay English (`components/ScreenLanguage.tsx`). Everything above the drawing works in English. |
 | `lib/place/` | `lines.ts` (phase958): how the Search and Saved tabs write a place — name, where, figures with the price first; a community's price is its range everywhere. Drawn by `components/PlaceTile.tsx` (grids) and `components/PlaceRow.tsx` (lists, map cards). |
 | `lib/media/` | Video on the phone: how a film is fitted to its frame, and `one-player.ts` — one film plays at a time, app-wide; every player takes over before it plays. |
 | `lib/gesture/` | Swipe physics and capability detection. |

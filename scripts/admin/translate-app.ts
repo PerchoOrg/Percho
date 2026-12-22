@@ -15,8 +15,8 @@
  *
  * What comes back is checked before it is written: a film's lines must cover
  * its English ones in order and fit the card, and every name that is kept in
- * English must still be there. A film that fails is asked for once more, then
- * left in English and named here.
+ * English must still be there. A film that fails is asked for twice more,
+ * then left in English and named here.
  *
  * Never a listing: no home's page is read (FMLS licence §3.7).
  *
@@ -35,7 +35,6 @@ import type { CityDetailDTO } from '@percho/shared/city';
 import { LANG_NAMES, type Lang } from '@percho/shared/lang';
 import { txKnown } from '@percho/shared/lang-tx';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
-import { z } from 'zod';
 
 const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
 if (existsSync(file)) {
@@ -51,8 +50,13 @@ type Other = Exclude<Lang, 'en'>;
 const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
 const MODEL = process.env.TRANSLATE_MODEL ?? 'claude-opus-5-5';
 const NOTES_MODEL = process.env.TRANSLATE_NOTES_MODEL ?? 'gemini-3.7-flash';
+// Opus 5.5 always thinks; left to its default it spent sixteen thousand tokens
+// on a film and wrote nothing (2026-12-22).
+process.env.PERCHO_CLAUDE_EFFORT ??= 'low';
 const AT_ONCE = 6;
 const LINES_A_CALL = 30;
+/** What one run may spend on Claude: a few new films are cents, so more than this is a fault. */
+const CAP_USD = Number(process.env.TRANSLATE_CAP_USD ?? 5);
 
 const flag = (name: string) => process.argv.includes(name);
 const APPLY = flag('--apply');
@@ -66,16 +70,20 @@ Keep exactly as written, in English letters: names of cities, counties, neighbor
 Figures stay in digits. Miles stay miles (英里, 마일, millas, dặm).
 Say only what the English says. Describe the place, never who lives in it or whom it suits: no "good for families", no "学区房".`;
 
-const filmAnswer = z.record(z.enum(['zh', 'ko', 'es', 'vi']), z.unknown());
-const lineAnswer = z.array(
-  z.object({ zh: z.string(), ko: z.string(), es: z.string(), vi: z.string() }),
-);
-
-/** The first JSON value in an answer, whatever is around it. */
-function json(text: string): unknown {
-  const from = text.search(/[[{]/);
-  const to = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
-  return from < 0 || to < from ? null : JSON.parse(text.slice(from, to + 1));
+/**
+ * The answer's table: `number | Chinese | Korean | Spanish | Vietnamese`, a row
+ * for each English line. A table and not JSON: nothing has to be counted, and
+ * counting is what made Opus think for longer than it wrote.
+ */
+function table(text: string): Map<number, Record<Other, string>> {
+  const rows = new Map<number, Record<Other, string>>();
+  for (const line of text.split('\n')) {
+    const cells = line.split('|').map((c) => c.trim());
+    const [n, zh, ko, es, vi] = cells;
+    if (cells.length < 5 || !/^\d+$/.test(n ?? '')) continue;
+    rows.set(Number(n), { zh: zh ?? '', ko: ko ?? '', es: es ?? '', vi: vi ?? '' });
+  }
+  return rows;
 }
 
 function filmPrompt(subtitles: readonly FilmSubtitle[], wrong: string | null): string {
@@ -86,14 +94,13 @@ ${RULES}
 The English subtitles, numbered. A sentence runs over several of them.
 ${subtitles.map((s, i) => `${i} ${s.text}`).join('\n')}
 
-For each language, write the lines to show: [first, last, "text"], where first and last are the numbers of the English subtitles the line is shown during.
-- Every number is covered once, in order: the first line starts at 0, each next line starts right after the one before, the last ends at ${subtitles.length - 1}.
-- A line stands for one to three English subtitles, and says what they say. Within a sentence, move words between lines where the language needs it.
-- A line fits a phone: at most 15 Chinese characters, 16 Korean syllables, 28 letters in Spanish or Vietnamese. Two Latin letters count as one Chinese character.
-- A line is a phrase that reads on its own. Do not end one on a word that belongs to the next.
-- No full stop or comma at the end of a line.
-${wrong ? `\nYour last answer was refused: ${wrong}. Mind the numbering and the widths.\n` : ''}
-Answer with JSON only: {"zh": [[0, 1, "…"], …], "ko": […], "es": […], "vi": […]}`;
+Write a table, one row for each English subtitle, in this form and with nothing before or after it. Write it straight through, without drafting:
+number | Chinese | Korean | Spanish | Vietnamese
+- Read each sentence whole, think how it is said in the language, then lay it over its rows. A row says about what its English line says. Within a sentence, move words between rows where the language needs it.
+- Leave a cell empty where the line above should stay on the screen: a Chinese or Korean sentence often needs fewer lines. The first row is never empty.
+- Keep each line short, no longer on the screen than its English. Do not count characters: a line that is too long is found and asked for again.
+- A line is a phrase that reads on its own. No full stop or comma at its end.
+${wrong ? `\nYour last table was refused: ${wrong}. Write the whole table again, all four languages, with shorter lines where one was too wide.\n` : ''}`;
 }
 
 function linePrompt(lines: readonly string[]): string {
@@ -104,7 +111,8 @@ Keep a line about as long as the English. Keep "·" and the line's own punctuati
 
 ${lines.map((l, i) => `${i + 1}. ${l}`).join('\n')}
 
-Answer with JSON only: an array of ${lines.length} objects in the same order, each {"zh": "…", "ko": "…", "es": "…", "vi": "…"}.`;
+Write a table, one row for each line, in this form and with nothing before or after it:
+number | Chinese | Korean | Spanish | Vietnamese`;
 }
 
 /** `work` over `jobs`, `AT_ONCE` at a time. */
@@ -126,7 +134,7 @@ async function main() {
   const { geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
   const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
-  const { filmLinesProblem, filmLinesSchema, filmSource, sha } = await import(
+  const { filmLinesProblem, filmSource, sha } = await import(
     '../../apps/web/lib/lang/film.js'
   );
   const { aroundLines, cityLines, communityLines } = await import(
@@ -176,9 +184,10 @@ async function main() {
     if (APPLY) {
       let done = 0;
       await each(todo, async ([source, subtitles]) => {
+        if (claudeSpent() - spentBefore >= CAP_USD) return;
         let left = missing(source);
         let wrong: string | null = null;
-        for (let turn = 0; turn < 2 && left.length > 0; turn++) {
+        for (let turn = 0; turn < 3 && left.length > 0; turn++) {
           const answer = await askClaude(filmPrompt(subtitles, wrong), {
             model: MODEL,
             label: 'translate film',
@@ -190,20 +199,18 @@ async function main() {
           }
           const good: Parameters<typeof write>[0] = [];
           const problems: string[] = [];
-          let parsed: z.infer<typeof filmAnswer> = {};
-          try {
-            parsed = filmAnswer.parse(json(answer.text));
-          } catch {
-            problems.push('not JSON');
-          }
+          const rows = table(answer.text);
           for (const lang of left) {
-            const lines = filmLinesSchema.safeParse(parsed[lang]);
-            const problem = lines.success
-              ? filmLinesProblem(subtitles.length, lines.data)
-              : 'missing or misshapen';
-            if (lines.success && problem === null) {
-              good.push({ lang, kind: 'film', source, value: lines.data, model: MODEL });
-            } else problems.push(`${lang}: ${problem}`);
+            const lines: [number, number, string][] = [];
+            for (const i of subtitles.keys()) {
+              const text = rows.get(i)?.[lang];
+              const last = lines.at(-1);
+              if (text) lines.push([i, i, text]);
+              else if (last) last[1] = i;
+            }
+            const problem = filmLinesProblem(subtitles.length, lines);
+            if (problem === null) good.push({ lang, kind: 'film', source, value: lines, model: MODEL });
+            else problems.push(`${lang}: ${problem}`);
           }
           await write(good);
           left = left.filter((l) => !good.some((g) => g.lang === l));
@@ -266,6 +273,7 @@ async function main() {
       await each(batches, async (batch) => {
         let text: string | null = null;
         if (model.startsWith('claude-')) {
+          if (claudeSpent() - spentBefore >= CAP_USD) return;
           const a = await askClaude(linePrompt(batch), {
             model,
             label: 'translate lines',
@@ -278,27 +286,19 @@ async function main() {
             model,
             {
               contents: [{ role: 'user', parts: [{ text: linePrompt(batch) }] }],
-              generationConfig: { maxOutputTokens: 24_000, responseMimeType: 'application/json' },
+              generationConfig: { maxOutputTokens: 24_000 },
             },
             { label: 'translate notes', timeoutMs: 180_000, retries: 3 },
           );
           if (a.ok) text = a.text;
           else console.warn(a.status, a.body);
         }
-        let said: z.infer<typeof lineAnswer> = [];
-        try {
-          said = lineAnswer.parse(json(text ?? ''));
-        } catch {
-          // counted below
-        }
-        if (said.length !== batch.length) {
-          refused += batch.length;
-          return;
-        }
+        const said = table(text ?? '');
+        refused += batch.filter((_, i) => !said.has(i + 1)).length;
         await write(
           batch.flatMap((source, i) =>
             missing(source).flatMap((lang) => {
-              const words = said[i]?.[lang]?.trim();
+              const words = said.get(i + 1)?.[lang];
               return words
                 ? [{ lang, kind: 'line' as const, source, value: { text: words }, model }]
                 : [];
@@ -310,7 +310,9 @@ async function main() {
         console.warn(`${name}: ${refused} left in English, the answer did not match`);
     }
   }
-  console.log(`Claude: $${(claudeSpent() - spentBefore).toFixed(2)}`);
+  const spent = claudeSpent() - spentBefore;
+  console.log(`Claude: $${spent.toFixed(2)}`);
+  if (spent >= CAP_USD) console.warn(`stopped at the run's cap of $${CAP_USD}; run again for the rest`);
 }
 
 main().catch((err) => {

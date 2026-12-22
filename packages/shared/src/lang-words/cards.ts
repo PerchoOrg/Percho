@@ -5,7 +5,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   // The tab bar
   Feed: ['首页', '홈', 'Inicio', 'Trang chủ'],
   Search: ['搜索', '검색', 'Buscar', 'Tìm kiếm'],
-  Saved: ['收藏', '저장', 'Guardados', 'Đã lưu'],
+  Saved: ['收藏', '저장', 'Guardado', 'Đã lưu'],
   You: ['我的', '내 정보', 'Perfil', 'Của tôi'],
 
   // What a card is, and its buttons
@@ -19,6 +19,10 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Map: ['地图', '지도', 'Mapa', 'Bản đồ'],
   Explore: ['探索', '둘러보기', 'Explorar', 'Khám phá'],
   Highlights: ['亮点', '하이라이트', 'Lo mejor', 'Nổi bật'],
+  // The parts of a city's film
+  Overview: ['概况', '개요', 'General', 'Tổng quan'],
+  Life: ['生活', '생활', 'Vida', 'Cuộc sống'],
+  COMMUNITY: ['小区', '커뮤니티', 'COMUNIDAD', 'KHU DÂN CƯ'],
   Region: ['周边', '지역', 'Región', 'Khu vực'],
   'Ask {x}': ['问 {x}', '{x}에게 문의', 'Pregúntale a {x}', 'Hỏi {x}'],
   'Call {x}': ['打电话 {x}', '전화 {x}', 'Llamar al {x}', 'Gọi {x}'],
@@ -60,7 +64,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   '{n} mi': ['{n} 英里', '{n}마일', '{n} mi', '{n} dặm'],
   '< 0.1 mi': ['不到 0.1 英里', '0.1마일 미만', '< 0.1 mi', 'dưới 0.1 dặm'],
   '{n} mi away': ['{n} 英里外', '{n}마일 거리', 'a {n} mi', 'cách {n} dặm'],
-  'Top-rated': ['顶尖', '최상위', 'Las mejores', 'Hàng đầu'],
+  'Top-rated': ['顶尖', '최상위', 'Líderes', 'Hàng đầu'],
   Excellent: ['优秀', '우수', 'Excelentes', 'Xuất sắc'],
   Great: ['很好', '매우 좋음', 'Muy buenas', 'Rất tốt'],
   Good: ['良好', '좋음', 'Buenas', 'Tốt'],
@@ -132,7 +136,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Golf, pool or tennis': ['高尔夫、泳池或网球', '골프, 수영장, 테니스', 'Golf, piscina o tenis', 'Golf, hồ bơi hoặc tennis'],
   'A quiet yard': ['安静的院子', '조용한 마당', 'Un patio tranquilo', 'Sân vườn yên tĩnh'],
   'About ⅓ acre': ['约 ⅓ 英亩', '약 ⅓에이커', 'Cerca de ⅓ de acre', 'Khoảng ⅓ mẫu Anh'],
-  'A shorter drive or more space?': ['开车近一点，还是空间大一点？', '짧은 이동, 아니면 넓은 집?', '¿Menos trayecto o más espacio?', 'Lái xe ngắn hơn hay rộng hơn?'],
+  'A shorter drive or more space?': ['离得近，还是空间大？', '짧은 이동, 아니면 넓은 집?', '¿Menos trayecto o más espacio?', 'Lái xe ngắn hơn hay rộng hơn?'],
   Commute: ['通勤', '출퇴근', 'Trayecto', 'Đi làm'],
   'Closer to the highway': ['离高速近', '고속도로와 가깝게', 'Más cerca de la autopista', 'Gần xa lộ hơn'],
   '5 min to GA-400 or I-85': ['5 分钟到 GA-400 或 I-85', 'GA-400 또는 I-85까지 5분', '5 min a la GA-400 o la I-85', '5 phút đến GA-400 hoặc I-85'],
@@ -168,6 +172,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Offline — showing cached neighbourhoods': ['没有网络，显示的是之前存下的小区', '오프라인이라 저장해 둔 동네를 보여드려요', 'Sin conexión: vecindarios guardados', 'Mất mạng, đang hiện các khu đã lưu'],
   'Offline — showing cached homes': ['没有网络，显示的是之前存下的房子', '오프라인이라 저장해 둔 집을 보여드려요', 'Sin conexión: casas guardadas', 'Mất mạng, đang hiện nhà đã lưu'],
   'Show on map': ['在地图上看', '지도에서 보기', 'Ver en el mapa', 'Xem trên bản đồ'],
+  Share: ['分享', '공유', 'Compartir', 'Chia sẻ'],
   'Share this home': ['分享这套房子', '이 집 공유', 'Compartir esta casa', 'Chia sẻ căn này'],
   'About {t}': ['关于{t}', '{t} 소개', 'Sobre {t}', 'Về {t}'],
   'the community': ['这个小区', '이 커뮤니티', 'la comunidad', 'khu dân cư'],

@@ -39,6 +39,7 @@ export async function loadServed(lang: Lang): Promise<void> {
 		const res = await fetch(langUrl(lang));
 		if (!res.ok) return;
 		const text = await res.text();
+		if (text === kept) return;
 		if (use(lang, JSON.parse(text))) {
 			await AsyncStorage.setItem(keyFor(lang), text);
 		}

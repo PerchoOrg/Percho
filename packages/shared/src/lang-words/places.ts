@@ -156,13 +156,13 @@ export const PLACES: Readonly<Record<string, Said>> = {
   "The best of them is in the top {n1}% — {w}. Percho's rating for a standing among {x}'s schools: Top-rated is the top {n2}%, Excellent the top {n3}%, Great the top {n4}%, Good the top half.": [
     '其中最好的排在前 {n1}%，评级为「{w}」。这是 Percho 按学校在 {x} 的排名给的评级：前 {n2}% 是顶尖，前 {n3}% 是优秀，前 {n4}% 是很好，前一半是良好。',
     '그중 가장 좋은 학교는 상위 {n1}%, "{w}"입니다. {x} 학교 순위에 따른 Percho의 등급: 상위 {n2}% 최상위, 상위 {n3}% 우수, 상위 {n4}% 매우 좋음, 상위 절반 좋음.',
-    'La mejor está en el {n1}% superior: {w}. Es la calificación de Percho según su puesto entre las escuelas de {x}: Las mejores, el {n2}% superior; Excelentes, el {n3}%; Muy buenas, el {n4}%; Buenas, la mitad superior.',
+    'La mejor está en el {n1}% superior: {w}. Es la calificación de Percho según su puesto entre las escuelas de {x}: Líderes, el {n2}% superior; Excelentes, el {n3}%; Muy buenas, el {n4}%; Buenas, la mitad superior.',
     'Trường tốt nhất nằm trong top {n1}%: {w}. Đây là đánh giá của Percho theo thứ hạng trong các trường ở {x}: Hàng đầu là top {n2}%, Xuất sắc top {n3}%, Rất tốt top {n4}%, Tốt là nửa trên.',
   ],
   "The typical one is in the top {n1}% — {w}. Percho's rating for a standing among {x}'s schools: Top-rated is the top {n2}%, Excellent the top {n3}%, Great the top {n4}%, Good the top half.": [
     '一般的学校排在前 {n1}%，评级为「{w}」。这是 Percho 按学校在 {x} 的排名给的评级：前 {n2}% 是顶尖，前 {n3}% 是优秀，前 {n4}% 是很好，前一半是良好。',
     '중간 수준의 학교가 상위 {n1}%, "{w}"입니다. {x} 학교 순위에 따른 Percho의 등급: 상위 {n2}% 최상위, 상위 {n3}% 우수, 상위 {n4}% 매우 좋음, 상위 절반 좋음.',
-    'La escuela típica está en el {n1}% superior: {w}. Es la calificación de Percho según su puesto entre las escuelas de {x}: Las mejores, el {n2}% superior; Excelentes, el {n3}%; Muy buenas, el {n4}%; Buenas, la mitad superior.',
+    'La escuela típica está en el {n1}% superior: {w}. Es la calificación de Percho según su puesto entre las escuelas de {x}: Líderes, el {n2}% superior; Excelentes, el {n3}%; Muy buenas, el {n4}%; Buenas, la mitad superior.',
     'Trường ở mức giữa nằm trong top {n1}%: {w}. Đây là đánh giá của Percho theo thứ hạng trong các trường ở {x}: Hàng đầu là top {n2}%, Xuất sắc top {n3}%, Rất tốt top {n4}%, Tốt là nửa trên.',
   ],
   'The schools its listings name. Confirm an address with the district.': ['学校来自这里房源上的信息。具体地址请向学区确认。', '매물에 적힌 학교입니다. 주소별 배정은 교육청에 확인하세요.', 'Son las escuelas que indican sus anuncios. Confirma la dirección con el distrito.', 'Các trường ghi trong tin bán nhà ở đây. Hãy xác nhận địa chỉ với học khu.'],
