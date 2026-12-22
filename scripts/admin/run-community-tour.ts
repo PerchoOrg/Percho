@@ -47,7 +47,7 @@
  *   pnpm tour old-town-suwanee --steps plan --seconds 90         # a film of the length the owner
  *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
  *   pnpm tour grant-park --steps plan --telling on-foot          # an in-town neighborhood told by
- *                      # a day, a month or a walk; kept and carried as the length is (phase1138)
+ *                      # a day, a month or a walk; kept and carried as the length is (phase1139)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own

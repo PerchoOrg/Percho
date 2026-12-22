@@ -48,7 +48,7 @@ export const DEFAULT_CODEX_MODEL = 'gpt-5.6-sol';
 export const DEFAULT_CODEX_REASONING = 'medium';
 
 /**
- * Community research (phase1138): the owner's pick of six models on
+ * Community research (phase1139): the owner's pick of six models on
  * `/demos/research-models-v1`, 2026-12-22.
  */
 export const RESEARCH_CODEX_MODEL = 'gpt-6.3-astra';

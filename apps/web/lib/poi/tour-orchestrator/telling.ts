@@ -1,5 +1,5 @@
 /**
- * How an in-town neighborhood's film is told (phase1138). PURE.
+ * How an in-town neighborhood's film is told (phase1139). PURE.
  *
  * Owner 2026-12-22, on a neighborhood with no pool and no clubhouse: 「可以换
  * 一种叙事方式 比如 what a day looks like? what a life experience looks like?」 —
@@ -37,7 +37,7 @@ export const TELLING_MIN_NEAR = 3;
 /**
  * Words of a listing's own amenity: a back yard's pool, a condo's lounge. In an
  * in-town neighborhood no gallery's pool is the neighborhood's — Virginia-
- * Highland's first plan said it had one, and a clubhouse (phase1138).
+ * Highland's first plan said it had one, and a clubhouse (phase1139).
  */
 const PRIVATE_AMENITY =
   /\b(pools?|hot tub|spa|club ?house|clubroom|lounge|gym|fitness|sauna|backyards?|patio|rooftop|courtyard|lobby)\b/i;

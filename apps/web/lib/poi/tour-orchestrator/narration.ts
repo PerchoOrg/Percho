@@ -38,7 +38,7 @@ import { SHOP_KINDS } from './scheduler';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
-/** Neon since phase1138 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
+/** Neon since phase1139 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
 const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-4-neon';
 const GEMINI_4 = NARRATION_MODEL.startsWith('gemini-4-');
 
@@ -965,7 +965,7 @@ export async function runNarration(
           temperature: 1.1,
           responseMimeType: 'application/json',
           // Left to itself Neon thought until it had spent the whole limit and
-          // wrote nothing, three times over ($0.76, Legacy Park, phase1138).
+          // wrote nothing, three times over ($0.76, Legacy Park, phase1139).
           // At `low` it writes the same script in 26 s for $0.06; a
           // `thinkingBudget` it does not keep to.
           // A telling is written, not counted out: a level more, about $0.13.

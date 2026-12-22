@@ -218,7 +218,7 @@ async function geminiResearch(opts: {
   // gemini-3.5-flash-lite for the cheap high-volume callers, and reading it
   // here would silently drag research back down.
   //
-  // Codex on the owner's ChatGPT plan since phase1138 (2026-12-22, on
+  // Codex on the owner's ChatGPT plan since phase1139 (2026-12-22, on
   // `/demos/research-models-v1`: Opus over the API was $0.88 a community). A
   // subprocess, so the Mac's only: on Vercel the grounded Flash call stays.
   //

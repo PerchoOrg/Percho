@@ -723,7 +723,7 @@ export async function runPlan(
   // A failed call used to leave the previous cut's script in place, marked ok
   // (phase825: Hemingway re-planned to 20 shots under a script written for
   // 17). A script belongs to its cut: with no fresh one the plan stops, and
-  // nothing is saved. Nor does a first plan go on without one (phase1138:
+  // nothing is saved. Nor does a first plan go on without one (phase1139:
   // Legacy Park reached /review with no line written).
   if (!narration.ok || 'stale' in narration) {
     return {

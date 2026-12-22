@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 08:32 UTC — phase1139: community research on Codex, narration on Neon; an in-town neighborhood told by a day, a month or a walk; the first batch of phase 2 running
+
+**Owner**: 「可以」 to Astra medium for the research, 「gemini以及充值」 (topped up), 「开始做一新的一批社区」.
+**Research** (`tour-steps/research.ts`, `insights/codex.ts`): on the Mac a community is researched by `gpt-6.3-astra` medium through `codex exec` on the ChatGPT plan — started with no key in its environment and not on his own Codex config; one line a run in `~/.config/percho/codex-ledger.jsonl`. When the allowance is spent or Codex fails the step fails and says so: never on to a paid API, nor to a film cut from map places. On Vercel, and for `GEMINI_RESEARCH_MODEL` set by hand, as before. The prompt frees the zoned schools from the 15-minute limit.
+**Narration**: `gemini-4-neon` in code; `mac-report.ts` no longer names Opus. Left to itself Neon spent all 16,384 tokens thinking and wrote nothing, three times ($0.76, Legacy Park): `thinkingLevel: low` writes it in 26 s for $0.06 (`thinkingBudget` is not kept to). A plan whose script was not written now fails; Legacy Park's first had reached /review with no line.
+**Tellings** (`tour-orchestrator/telling.ts`, tested; `pnpm tour <slug> --telling saturday|first-month|on-foot`, kept on the run and carried): places within half an hour's walk, a line a place, in the order of the hour, the weeks or the minutes on foot (OpenStreetMap's foot router). What the first plans got wrong is now rule: a listing gallery's pool or lounge and an apartment complex of the same name are not the neighborhood (Virginia-Highland had been given a pool and a clubhouse); its streets and views are one place, "home"; no chains and no miles in the lines; a café's inside is not the park's picture; a walk does not end at a gym. The corner clock of the demo is not built: it is drawn by the phone and needs an OTA.
+**On /review**: Oakhurst (first month), Virginia-Highland (Saturday), Grant Park (on foot), Legacy Park in Kennesaw. Oakhurst's stock picture of a river, from the association's under-construction page, rejected.
+**Running** (ws7, `/tmp/p2b`): 22 to boards — Big Canoe, Serenbe, Avondale Estates, Trilith, and the largest community with a row in each of eighteen filmed cities, most with none on show. My reading of 「一新的一批」: those need no row made first.
+**Left out**: Chestatee Bend and Providence (Monroe) — FMLS sells "Chestatee" and "Providence Club", and I have not shown they are the same places. No Percho row: Lake Arrowhead and the top community in McDonough, Rome, Winder, Stockbridge, Calhoun, Jefferson.
+**Checks**: typecheck 0, web 2,614 and mobile 1,497 tests before the last rules, `lib/poi` 757 after; the 9 lint errors in web are older.
+**Next steps**: his marks on the four; the 22 read before he is told.
+
 ## 2026-12-22 08:06 UTC — phase1138: demo — where messages sit in the tab bar; the Agent and You tabs hold the same things
 
 **Owner**: a screenshot of Rednote's Messages tab, 「参考下其他app的站内消息是怎么做的 … 现在agent you tabs的功能有些重合 给我设计方案」.
