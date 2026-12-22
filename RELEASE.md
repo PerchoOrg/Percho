@@ -6,6 +6,28 @@
 
 ---
 
+## v1.18 — Message an agent without leaving the app
+
+Asking an agent about a neighborhood used to mean writing an email. Now the
+button on the card opens a message right there: pick a question or write your
+own, press Send, and sign in only then. The answer comes back into the app,
+with a notification if you want one and otherwise an email that says it is
+there. The four ready questions are ones only someone who knows the place can
+answer: "Can you show me around in person?", "What doesn't the video show?",
+"Which street here would you pick?" and how it compares with the last place you
+liked. Calling and emailing are still one tap away.
+
+For agents, messages and Community Picks now live together under Clients: one
+row a person, whoever is waiting for an answer first, and one page per client
+with everything said, sent, liked and passed on.
+
+### 2026-12-22
+- App: message an agent from a neighborhood's card or from the picks they sent you; conversations are under You → Messages (arrives with the next app update)
+- App, for agents: Clients on the Agent tab, in place of Community Picks — messages, lists sent and what the client thought of each place, in one timeline (arrives with the next app update)
+- App: a buyer reads the ready questions in their own language and the agent receives them in English (arrives with the next app update)
+- App: block or report from inside a conversation (arrives with the next app update)
+- Community Picks: Email stands beside Text and Call on a client's web page
+
 ## v1.17 — Percho in five languages
 
 The app speaks Chinese, Korean, Spanish and Vietnamese as well as English. It
