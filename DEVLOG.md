@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 19:53 UTC — phase1143: demo — where the Agent page is green
+
+**Owner**, on `/demos/messages-tab-v3`: 「绿色按钮？」. Read as doubt about the page's green; the page says to tell me if he meant something else.
+**Demo**: `/demos/messages-tab-v4`, the same Agent page three ways: a as drawn in v3 (filled green ＋, two green-outlined buttons); b (my proposal) the ＋ alone green, "Community Picks" and "My Spotlights" as light grey buttons with dark words, so they read as ways in and not as actions; c no green button, a bare ＋ and two rows with a chevron.
+**Not built**: nothing in the app changed.
+**Next steps**: his letter, then 「做」 for plan A, Look up a home out, and v3's five items.
+
 ## 2026-12-22 19:49 UTC — phase1142: demo — the Agent page with a ＋ and two ways in; Look up a home goes
 
 **Owner**, on `/demos/messages-tab-v2`: Look up a home 「拿掉」; 「a好一点 但是哪里manage 所有的community picks? 要不说community picks /my spotlights 并且右上角有个加号（子页面也要加号）你再设计一下」.
