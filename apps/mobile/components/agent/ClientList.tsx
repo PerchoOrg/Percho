@@ -3,6 +3,8 @@
  * 应该有一个板块是专门维护clients的」): one row a person, whatever is latest
  * between them — a message, new homes to send, how their list is going
  * (`lib/agent/clients.ts`). A message not read yet is in bold, with a dot.
+ * Every client is on the Agent tab (phase1148; owner 2026-12-22: 「能一目了然
+ * 所有的clients」) — the card showed three and "N more" until then.
  */
 import type { Client } from "@percho/shared/messages";
 import { router } from "expo-router";
@@ -17,29 +19,16 @@ import { Face } from "../Face";
 export function ClientList({
 	clients,
 	picks,
-	limit = clients.length,
 }: {
 	clients: readonly Client[];
 	/** Every list of the agent's. */
 	picks: readonly PickListItem[];
-	/** Rows shown before "N more". */
-	limit?: number;
 }) {
-	const more = clients.length - limit;
 	return (
 		<View style={styles.card}>
-			{clients.slice(0, limit).map((c, i) => (
+			{clients.map((c, i) => (
 				<ClientRow key={c.key} client={c} picks={picks} first={i === 0} />
 			))}
-			{more > 0 ? (
-				<Pressable
-					style={({ pressed }) => [styles.more, pressed && styles.down]}
-					onPress={() => router.push("/agent/picks")}
-					accessibilityRole="button"
-				>
-					<Text style={styles.moreTxt}>{more} more ›</Text>
-				</Pressable>
-			) : null}
 		</View>
 	);
 }
@@ -116,14 +105,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 14,
 		paddingVertical: 4,
 	},
-	more: {
-		alignItems: "center",
-		justifyContent: "center",
-		minHeight: 44,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-	},
-	moreTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	row: {
 		flexDirection: "row",
 		alignItems: "flex-start",
