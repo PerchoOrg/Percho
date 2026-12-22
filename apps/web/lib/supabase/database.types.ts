@@ -1803,6 +1803,7 @@ export type Database = {
           homes_skipped: string[]
           id: string
           kind: string
+          lang: string
           note: string | null
           opened_at: string | null
           sent_at: string
@@ -1831,6 +1832,7 @@ export type Database = {
           homes_skipped?: string[]
           id?: string
           kind?: string
+          lang?: string
           note?: string | null
           opened_at?: string | null
           sent_at?: string
@@ -1859,6 +1861,7 @@ export type Database = {
           homes_skipped?: string[]
           id?: string
           kind?: string
+          lang?: string
           note?: string | null
           opened_at?: string | null
           sent_at?: string
