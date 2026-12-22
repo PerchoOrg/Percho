@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 02:34 UTC — phase1124: Community Picks — one client's lists side by side; a list of one place called by that place
+
+**Owner**: 「列表也做」, the second half of `/demos/picks-preview-v1` (phase1120).
+**Change**
+- `picksInOrder` (phone): the order is as it was (new homes, latest, drafts, closed last), then one client's open lists, a draft among them, move up to where the first of them stands. Closed lists stay at the end. A client is the name as typed, case and outer spaces aside: two buyers of the same name would sit together, nothing more. The Agent tab, See all and Look up a home's "Send to…" share it.
+- `pickName`: a list of one community or city reads as its name, in ink and semibold on the card, before the saved picks' name or the letter's title. The server sends `marks[].name` (`facesOf`, was `coversOf`); an older server leaves the old line.
+**Checks**: typecheck clean; tests green (mobile 1447, web 2557; new cases for both rules); unreachable ok; biome clean on the changed files. Vivian's seven live lists through the real read and order: Old Town Suwanee 2nd, under the same buyer's first list, was 6th and folded. The Agent tab drawn in Chrome with samples. Not on a device.
+**Next steps**: OTA on his word, with phase1117, phase1121.1 and phase1122.
+
 ## 2026-12-22 01:55 UTC — phase1122: Community Picks — Preview is the client's page in the app; every link shared is the client's own
 
 **Owner**: 「做」 off `/demos/picks-preview-v1` (phase1120) — the preview, not the Agent tab's list order, which has its own word (「列表也做」) and is not built.

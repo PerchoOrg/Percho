@@ -528,6 +528,8 @@ export type PickListItem = {
 
 export type PickMark = {
 	id: string;
+	/** The place's name (phase1124); absent from an older server. */
+	name?: string | null;
 	cover: string | null;
 	verdict: "like" | "pass" | null;
 	/** The answer in full, a maybe too (phase1063); absent from an older server. */

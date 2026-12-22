@@ -187,14 +187,29 @@ export function initials(name: string): string {
 		.join("");
 }
 
-/** New homes waiting first, then the latest; drafts after them, closed lists last. */
+/**
+ * New homes waiting first, then the latest; drafts after them, closed lists
+ * last. One client's open lists stay together, where the first of them stands
+ * (phase1124; owner 「列表也做」 off `/demos/picks-preview-v1`: Vivian saw a
+ * buyer's first list and took it for the only one; the second was three rows
+ * further down, folded).
+ */
 export function picksInOrder(picks: readonly PickListItem[]): PickListItem[] {
 	const rank = (p: PickListItem) =>
 		p.closed ? 3 : p.draft ? 2 : p.newHomes > 0 ? 0 : 1;
-	return [...picks].sort(
+	const sorted = [...picks].sort(
 		(a, b) =>
 			rank(a) - rank(b) || Date.parse(b.createdAt) - Date.parse(a.createdAt),
 	);
+	const client = (p: PickListItem) =>
+		`${p.closed} ${p.clientName.trim().toLowerCase()}`;
+	const byClient = new Map<string, PickListItem[]>();
+	for (const p of sorted) {
+		const own = byClient.get(client(p));
+		if (own) own.push(p);
+		else byClient.set(client(p), [p]);
+	}
+	return [...byClient.values()].flat();
 }
 
 export type PickStatusTone = "active" | "draft" | "closed";
@@ -257,8 +272,16 @@ function clientLine(p: PickListItem, now: number): string {
 		: `Opened ${ago(p.openedAt, now)} · ${watched}`;
 }
 
-/** The first line under a client's name: the picks' name, else the list's title. */
-export const pickName = (p: PickListItem) => p.savedName || p.title;
+/** The one place a list holds, by name; null for a list of several. */
+export const onlyPlace = (p: PickListItem) =>
+	p.marks?.length === 1 ? (p.marks[0]?.name ?? null) : null;
+
+/**
+ * The first line under a client's name: a list of one place by that place
+ * (phase1124), else the picks' name, else the list's title.
+ */
+export const pickName = (p: PickListItem) =>
+	onlyPlace(p) || p.savedName || p.title;
 
 /**
  * A place's three figures on one line (phase902; owner: 「三个数字放一行 不然太乱」):
