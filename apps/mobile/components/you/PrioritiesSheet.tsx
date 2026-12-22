@@ -15,7 +15,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -23,6 +22,7 @@ import { usePriorityStore } from "../../state/priorities";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
+import { Text } from "../Text";
 
 /** The sheet's head, the title and the five rows, with the foot's room. */
 const NEEDS = 410;

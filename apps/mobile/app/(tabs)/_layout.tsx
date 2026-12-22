@@ -20,6 +20,7 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
+import { ScreenLanguage } from "../../components/ScreenLanguage";
 import { TabBar } from "../../components/TabBar";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useAgentStore } from "../../state/agent";
@@ -56,6 +57,7 @@ export default function TabsLayout() {
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
+			screenLayout={ScreenLanguage}
 			tabBar={({ state, navigation }) => (
 				<TabBar
 					tabs={tabs}

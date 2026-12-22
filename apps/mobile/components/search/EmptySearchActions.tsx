@@ -40,9 +40,10 @@
  */
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
+import { Alert } from "../../lib/lang/alert";
 import {
 	type RequestWhere,
 	requestCommunity,
@@ -54,6 +55,7 @@ import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { CameraGlyph } from "../CameraGlyph";
+import { Text } from "../Text";
 
 /**
  * Sends one request. A signed-out user is taken to sign in instead and

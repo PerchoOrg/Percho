@@ -7,19 +7,13 @@
  * Owner 2026-12-01: 「同一个小区可以允许多个视频 包括平台的」, shown 「放小区页里」
  * (`/demos/community-videos-v1`). The feed card is untouched.
  */
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { contactAgent } from "../../lib/agent/contact";
 import type { CommunityFilmDTO } from "../../lib/community/detail-dto";
 import { filmCaption } from "../../lib/community/films";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 const TILE_W = 96;
 const TILE_H = 128;

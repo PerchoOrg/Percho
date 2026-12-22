@@ -57,7 +57,6 @@ import {
 	Image,
 	type LayoutChangeEvent,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import {
@@ -98,6 +97,7 @@ import { useStripHintStore } from "../../state/strip-hint";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { FmlsLogo } from "../FmlsListingTag";
+import { Text } from "../Text";
 import { CardCorner } from "./CardCorner";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 

@@ -19,11 +19,10 @@ import {
 	Platform,
 	Pressable,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import { setPassword } from "../lib/auth";
 import { MIN_PASSWORD_LENGTH, validateNewPassword } from "../lib/auth-form";

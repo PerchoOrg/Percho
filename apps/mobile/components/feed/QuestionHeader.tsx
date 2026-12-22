@@ -12,8 +12,9 @@
  * that has a `lineHeight`.
  */
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { feedHeader, fonts, questionCard } from "../../theme/tokens";
+import { Text } from "../Text";
 import { PerchoMark, QuestionGlyph } from "../cards/QuestionGlyph";
 
 const ROW = 38;

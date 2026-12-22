@@ -26,7 +26,7 @@
  * three at once since phase785.
  */
 import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, {
 	useAnimatedStyle,
 	useSharedValue,
@@ -46,6 +46,7 @@ import {
 	TAB_BAR_OPTICAL_SCALE,
 	type TabBarIconName,
 } from "./TabBarIconFont";
+import { Text } from "./Text";
 
 export interface TabItem {
 	key: string;

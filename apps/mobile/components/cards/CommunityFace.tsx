@@ -152,9 +152,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState } from "react";
 import {
 	type LayoutChangeEvent,
+	Text as NativeText,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import {
@@ -185,6 +185,7 @@ import {
 	type TapSlot,
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
+import { useSubtitles } from "../../lib/lang/films";
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -194,6 +195,7 @@ import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
 import { FrameCredit } from "../FrameCredit";
+import { Text } from "../Text";
 import { AroundPage } from "../community/AroundPage";
 import { ActionGlyph } from "./ActionGlyph";
 import {
@@ -297,6 +299,8 @@ const PLACE_RIGHT = placeRight(3);
  * narrowest phone. Past that it is cut.
  */
 const NAME_MIN_SCALE = 0.6;
+/** A film with no subtitles; one array, so a card without any is not drawn again. */
+const NO_WORDS: readonly FilmSubtitle[] = [];
 /** A subtitle line that runs past the width shrinks this far, then is cut. */
 const SUBTITLE_MIN_SCALE = 0.8;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
@@ -499,9 +503,10 @@ export function CommunityFace({
 	 * Stored with its card, as the place is, and for the same reason.
 	 */
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	const words = useSubtitles(card.videoUrl, card.subtitles ?? NO_WORDS);
 	const subtitles = useMemo(
-		() => (nameAbove && subtitlesOn && !lines ? (card.subtitles ?? []) : []),
-		[nameAbove, subtitlesOn, lines, card.subtitles],
+		() => (nameAbove && subtitlesOn && !lines ? words : []),
+		[nameAbove, subtitlesOn, lines, words],
 	);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
@@ -1074,7 +1079,7 @@ export function CommunityFace({
 					// fit; one that runs over shrinks a little rather than wrap.
 					// Between two spoken lines the place is empty.
 					<View style={styles.subtitleBox} pointerEvents="none">
-						<Text
+						<NativeText
 							style={styles.subtitle}
 							numberOfLines={1}
 							adjustsFontSizeToFit
@@ -1082,7 +1087,7 @@ export function CommunityFace({
 							accessibilityLiveRegion="polite"
 						>
 							{subtitle?.text ?? ""}
-						</Text>
+						</NativeText>
 					</View>
 				) : nameOnFilm ? (
 					<View style={styles.tagRow}>

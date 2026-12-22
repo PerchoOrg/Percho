@@ -11,9 +11,10 @@
  * neither. The pin is the feed's Map button's (`PlaceBlock.tsx`): one box,
  * three corners round, turned so the sharp one points down.
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /** The button's height — what a list under it must leave clear. */
 export const VIEW_SWITCH_HEIGHT = 44;

@@ -12,7 +12,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -21,6 +20,7 @@ import { homeLines } from "../../lib/place/lines";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { FmlsDisclosure } from "../FmlsDisclosure";
+import { Text } from "../Text";
 
 export function HouseForSale({
 	home,

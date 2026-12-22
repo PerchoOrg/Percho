@@ -18,9 +18,10 @@ import { bucketLabel } from "@percho/shared/tour-buckets";
  * top five are open, the rest are one tap away.
  */
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 export interface NearbyChartProps {
 	nearby: readonly { bucket: string; count: number }[];
