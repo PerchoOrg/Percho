@@ -29,6 +29,22 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 19:45 UTC — phase1141: demo — narration that tells what the picture cannot; the three tellings, old lines beside new
+
+**Owner**: 「哪一步写旁白 我们之前说的几种叙事有咩有出结果的我看看 - 大概就是不要只描述图片 要有关联 但是能提供更多的信息」. In the same message: narration may move from Neon to Codex, and the photo descriptions may go with it (「没关系 要有这些context才行」, 「可以」); the Google Maps cost stays (「不用 这个不省」); one sample first (「先做一个看看」).
+**Where the lines come from today**: the `plan` step, from the shot list, each picture's description and the research's one "why" a place. A writer given descriptions writes descriptions ("You pass Oakhurst Elementary School along the street, then keep walking").
+**What the sample does instead**, by hand in scratch, nothing in the pipeline yet:
+1. The shots are chosen as now.
+2. A facts step: `gpt-6.3-astra` with web search is given the places in the film and asks of each what a picture cannot show, a source page for each fact.
+3. Each fact is looked for on its page. Not found, not said.
+4. Astra writes one line a stop: it starts from what is on screen, tells one fact, hands on to the next where it honestly can. No line that expires ("closed for the season").
+5. A second picture of the same place where a line runs past one. The picture has to agree with the words.
+**Demo**: `/demos/neighborhood-stories-v2`, silent, 99 to 106 s: Oakhurst (first month, thread: porches), Virginia-Highland (a Saturday, thread: the clock), Grant Park (on foot, thread: the park). Each stop shows the board's line, the new line and its source.
+**Left out by rule 3 and 5**: the school walking route through Harmony Park and Jackson High's visit in February (their pages refuse an automated read and no search result repeats them; Jackson High's line is mine, from the feeder pattern); Grant Park's playground (rebuilt October 2025, the picture looks like the old one).
+**Weak spots**: the lines are longer than the usual 60 to 90 s film; no close picture of an old porch in Oakhurst or Grant Park; Solarium, the market, the zoo and Oakhurst Elementary have one picture for ten seconds; the school districts', the AJC's, the city guide's and the tavern's pages refuse an automated read, so those facts rest on search results.
+**Spent**: $0. About 3% of a five-hour Codex window a film on top of the research's 3%.
+**Next steps**: his word on the sample and its length, then: narration on Codex (approved), the facts step and its check in `plan`, a second picture a stop, the three boards written again.
+
 ## 2026-12-22 17:53 UTC — phase1140: demo — the Agent page with every client on it; Look up a home into Search
 
 **Owner**, on `/demos/messages-tab-v1`: 「方案a比较好 但是对于agent 能不能界面再简化一点？能一目了然所有的clients 接近messages 但是有一些agent的功能 比如new community picks or new community tour... look up a home 这个我们search里有支持 还需要单独放在这里吗？你想想跟我说你的建议」. A is his lean, not yet a 「做」.
