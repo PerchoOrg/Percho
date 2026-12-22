@@ -7,6 +7,8 @@ import {
   lineEm,
   putOnFilm,
   sha,
+  strangeWord,
+  tooWide,
 } from './film';
 
 const subtitles = [
@@ -55,6 +57,21 @@ describe('a film’s translated lines', () => {
   it('belong to the words, not to the cut', () => {
     const recut = subtitles.map((s) => ({ ...s, from: s.from / 2, to: s.to / 2 }));
     expect(sha(filmSource(recut))).toBe(sha(filmSource(subtitles)));
+  });
+});
+
+describe('strangeWord', () => {
+  it('finds a word that is not one of the English’s', () => {
+    const source = 'Dalton State is a public college\nin Ellijay';
+    expect(strangeWord(source, 'Dalton State는 공립대학입니다')).toBeNull();
+    expect(strangeWord(source, '공립대학입니status')).toBe('status');
+  });
+});
+
+describe('tooWide', () => {
+  it('names the lines the phone would cut off', () => {
+    const long: FilmLine = [1, 1, 'Central Park tiene fútbol en césped artificial'];
+    expect(tooWide([[0, 0, 'En Central Park hay fútbol'], long])).toEqual([long]);
   });
 });
 

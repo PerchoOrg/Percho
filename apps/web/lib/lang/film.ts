@@ -49,6 +49,26 @@ export function lineEm(text: string): number {
   return em;
 }
 
+/**
+ * A Latin word in a Chinese or Korean line that the English does not have, or
+ * null. Names are kept as they are, so every such word is the English's own; one
+ * that is not is a slip ("공립대학입니status", twice in 1,172 films).
+ */
+export function strangeWord(source: string, text: string): string | null {
+  const known = new Set(source.toLowerCase().match(/[a-z]+/g));
+  return (
+    text
+      .toLowerCase()
+      .match(/[a-z]{3,}/g)
+      ?.find((w) => !known.has(w)) ?? null
+  );
+}
+
+/** The lines the phone would cut off. */
+export function tooWide<T extends FilmLine>(lines: readonly T[]): T[] {
+  return lines.filter(([, , text]) => lineEm(text) > MAX_SHRUNK_EM);
+}
+
 /** Why these lines cannot be this film's, or null when they can. */
 export function filmLinesProblem(count: number, lines: readonly FilmLine[]): string | null {
   let next = 0;

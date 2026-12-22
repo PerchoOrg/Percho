@@ -18,7 +18,7 @@ import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
 import { Text } from "../Text";
 
-const ROW = 54;
+const ROW = 48;
 /** The sheet's head, the title and the six rows, with the foot's room. */
 const NEEDS = 48 + 40 + ROW * (LANGS.length + 1) + 34;
 

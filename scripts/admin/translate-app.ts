@@ -7,16 +7,17 @@
  * asks for the rest. A line is found by its English, so a run after a new film
  * asks for that film alone, and one with nothing new asks for nothing.
  *
- *   films   every community's and city's film with subtitles — Claude, a film
- *           a call, the four languages together
+ *   films   every community's and city's film with subtitles — Claude, one
+ *           film in one language a call
  *   lines   a city's history, plans, rankings; a community's events and dues;
- *           the note under each place on the page after a film — in batches.
- *           The notes are thousands of short lines and go to Gemini Flash.
+ *           the note under each place on the page after a film. Thousands of
+ *           short lines: Gemini Flash, in batches.
  *
  * What comes back is checked before it is written: a film's lines must cover
- * its English ones in order and fit the card, and every name that is kept in
- * English must still be there. A film that fails is asked for twice more,
- * then left in English and named here.
+ * its English ones in order and fit the card, and a Chinese or Korean line has
+ * no Latin word the English lacks. A line that is too long is asked
+ * for shorter; a film that still fails is asked for once more, then left in
+ * English and named here.
  *
  * Never a listing: no home's page is read (FMLS licence §3.7).
  *
@@ -35,6 +36,8 @@ import type { CityDetailDTO } from '@percho/shared/city';
 import { LANG_NAMES, type Lang } from '@percho/shared/lang';
 import { txKnown } from '@percho/shared/lang-tx';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
+import { z } from 'zod';
+import type { TypedClient } from '../../apps/web/lib/supabase/server.js';
 
 const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
 if (existsSync(file)) {
@@ -47,9 +50,15 @@ if (existsSync(file)) {
 }
 
 type Other = Exclude<Lang, 'en'>;
+const LANGUAGE: Record<Other, string> = {
+  zh: 'Chinese (Simplified)',
+  ko: 'Korean',
+  es: 'Spanish (as spoken in the United States)',
+  vi: 'Vietnamese',
+};
 const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
 const MODEL = process.env.TRANSLATE_MODEL ?? 'claude-opus-5-5';
-const NOTES_MODEL = process.env.TRANSLATE_NOTES_MODEL ?? 'gemini-3.7-flash';
+const LINES_MODEL = process.env.TRANSLATE_LINES_MODEL ?? 'gemini-3.7-flash';
 // Opus 5.5 always thinks; left to its default it spent sixteen thousand tokens
 // on a film and wrote nothing (2026-12-22).
 process.env.PERCHO_CLAUDE_EFFORT ??= 'low';
@@ -70,37 +79,117 @@ Keep exactly as written, in English letters: names of cities, counties, neighbor
 Figures stay in digits. Miles stay miles (英里, 마일, millas, dặm).
 Say only what the English says. Describe the place, never who lives in it or whom it suits: no "good for families", no "学区房".`;
 
+const segmentsSchema = z.array(z.object({ text: z.string() }));
+
 /**
  * The answer's table: `number | Chinese | Korean | Spanish | Vietnamese`, a row
- * for each English line. A table and not JSON: nothing has to be counted, and
- * counting is what made Opus think for longer than it wrote.
+ * for each English line. A table and not JSON: nothing in it has to be
+ * counted or closed.
  */
 function table(text: string): Map<number, Record<Other, string>> {
   const rows = new Map<number, Record<Other, string>>();
   for (const line of text.split('\n')) {
-    const cells = line.split('|').map((c) => c.trim());
+    // As asked, or as a Markdown table: "| 1. | … |".
+    const cells = line
+      .replace(/^\s*\|/, '')
+      .split('|')
+      .map((c) => c.trim());
     const [n, zh, ko, es, vi] = cells;
-    if (cells.length < 5 || !/^\d+$/.test(n ?? '')) continue;
-    rows.set(Number(n), { zh: zh ?? '', ko: ko ?? '', es: es ?? '', vi: vi ?? '' });
+    if (cells.length < 5 || !/^\d+\.?$/.test(n ?? '')) continue;
+    rows.set(Number.parseInt(n ?? '', 10), {
+      zh: zh ?? '',
+      ko: ko ?? '',
+      es: es ?? '',
+      vi: vi ?? '',
+    });
   }
   return rows;
 }
 
-function filmPrompt(subtitles: readonly FilmSubtitle[], wrong: string | null): string {
-  return `You translate the subtitles of a short film about a neighborhood or a city near Atlanta. The voice stays English; the viewer hears it and reads your line, one line at a time, over the picture.
+/** How a subtitle line is written in each language: its length, how one must not break, a school. */
+const SUBTITLES: Record<Other, { line: string; school: string }> = {
+  zh: {
+    line: 'a phrase of 6 to 15 characters. A line never holds only the end of a phrase begun on another ("和跑道", "的长椅")',
+    school:
+      'A school is its name and its kind: "Lambert 高中". A fire pit is 火塘, a townhome 联排屋, a clubhouse 会所.',
+  },
+  ko: {
+    line: 'a phrase of 8 to 17 syllables. A line never holds only the end of a phrase begun on another ("의 벤치")',
+    school:
+      'A school is its name and its kind: "Lambert 고등학교". Keep one polite ending throughout, and noun phrases where a caption would.',
+  },
+  es: {
+    line: 'a phrase of 12 to 32 letters. A line does not end on "de", "y" or "la"',
+    school: 'A school keeps its English name: "Lambert High".',
+  },
+  vi: {
+    line: 'a phrase of 12 to 32 letters. A line does not end on "của" or "và"',
+    school: 'A school is its kind and its name: "Trường cấp ba Lambert".',
+  },
+};
 
-${RULES}
+/**
+ * One film in one language. The script is given whole: the English subtitles
+ * are the narrator's sentences cut every few words, and put in another
+ * language cut by cut they came back as cut — readable in Spanish, not in
+ * Chinese (2026-12-22).
+ */
+function filmPrompt(
+  lang: Other,
+  script: string,
+  subtitles: readonly FilmSubtitle[],
+  wrong: string | null,
+): string {
+  return `You write the ${LANGUAGE[lang]} subtitles of a short film about a neighborhood or a city near Atlanta. The voice is English; the viewer hears it and reads your line, one line at a time.
 
-The English subtitles, numbered. A sentence runs over several of them.
+What the narrator says:
+${script}
+
+The same words as the English subtitles, numbered, a few words at a time:
 ${subtitles.map((s, i) => `${i} ${s.text}`).join('\n')}
 
-Write a table, one row for each English subtitle, in this form and with nothing before or after it. Write it straight through, without drafting:
-number | Chinese | Korean | Spanish | Vietnamese
-- Read each sentence whole, think how it is said in the language, then lay it over its rows. A row says about what its English line says. Within a sentence, move words between rows where the language needs it.
-- Leave a cell empty where the line above should stay on the screen: a Chinese or Korean sentence often needs fewer lines. The first row is never empty.
-- Keep each line short, no longer on the screen than its English. Do not count characters: a line that is too long is found and asked for again.
-- A line is a phrase that reads on its own. No full stop or comma at its end.
-${wrong ? `\nYour last table was refused: ${wrong}. Write the whole table again, all four languages, with shorter lines where one was too wide.\n` : ''}`;
+First understand each sentence. Then say it the way a narrator who grew up with the language would: short, plain, in its own word order. Do not follow the English word by word or line by line; a sentence may take fewer lines than the English.
+Say everything that is said and nothing more: no feeling, no praise and no detail the narrator does not give. Describe the place, never whom it suits.
+Break a sentence where a reader pauses. A line is ${SUBTITLES[lang].line}.
+Keep names of cities, parks, streets, shops, libraries and neighborhoods in English. ${SUBTITLES[lang].school} Figures in digits; miles stay miles. No full stop or comma at a line's end.
+${wrong ? `\nYour last answer was refused: ${wrong}.\n` : ''}
+Write one row for each line, and nothing else:
+number | the line
+where number is the English subtitle the line comes up with. It stays until the next line. The first is 0; numbers go up.`;
+}
+
+/**
+ * The answer's rows as lines of the film, each kept until the next one starts.
+ * Two rows given the same start are set one English line apart, later where
+ * there is room and earlier at the film's end.
+ */
+function filmLines(text: string, count: number): [number, number, string][] {
+  const rows = text.split('\n').flatMap((row) => {
+    const [, n, words] = /^\s*(\d+)\s*\|\s*(.+?)\s*$/.exec(row) ?? [];
+    return n !== undefined && words ? [{ from: Number(n), words }] : [];
+  });
+  let next = 0;
+  for (const row of rows) {
+    row.from = Math.max(row.from, next);
+    next = row.from + 1;
+  }
+  next = count;
+  for (const row of [...rows].reverse()) {
+    row.from = Math.min(row.from, next - 1);
+    next = row.from;
+  }
+  if (rows[0]) rows[0].from = 0;
+  return rows.map((row, i) => [row.from, (rows[i + 1]?.from ?? count) - 1, row.words]);
+}
+
+/** The few lines that are too long for the card, said shorter. */
+function shorterPrompt(lang: Other, lines: readonly string[]): string {
+  return `These ${LANGUAGE[lang]} subtitle lines are too long for a phone. Say each one shorter: at most ${lang === 'zh' ? '17 characters' : lang === 'ko' ? '18 syllables' : '32 letters'}. Keep names of places and shops in English; leave out a detail if you must.
+
+${lines.map((l, i) => `${i + 1} | ${l}`).join('\n')}
+
+Answer with one row for each line, and nothing else:
+number | the shorter line`;
 }
 
 function linePrompt(lines: readonly string[]): string {
@@ -128,13 +217,39 @@ async function each<T>(jobs: readonly T[], work: (job: T) => Promise<void>): Pro
   );
 }
 
+/** What the narrator of each film says, in whole sentences, by the film's Stream ids. */
+async function scriptsByFilm(sb: TypedClient): Promise<Map<string, string>> {
+  const scripts = new Map<string, string>();
+  for (const table of ['tour_assemblies', 'city_tour_assemblies'] as const) {
+    for (let from = 0; ; from += 500) {
+      const { data, error } = await sb
+        .from(table)
+        .select('id, cf_stream_uid, body_stream_uid, segments:narration->segments')
+        .eq('status', 'ready')
+        .not('cf_stream_uid', 'is', null)
+        .order('id')
+        .range(from, from + 499);
+      if (error) throw new Error(error.message);
+      for (const row of data ?? []) {
+        const said = segmentsSchema.safeParse(row.segments);
+        if (!said.success) continue;
+        const script = said.data.map((s) => s.text).join('\n');
+        for (const uid of [row.cf_stream_uid, row.body_stream_uid])
+          if (uid) scripts.set(uid, script);
+      }
+      if ((data ?? []).length < 500) break;
+    }
+  }
+  return scripts;
+}
+
 async function main() {
   // Read after the environment above: these build their clients from it.
   const { askClaude, claudeSpent } = await import('../../apps/web/lib/ai/claude.js');
   const { geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
   const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
-  const { filmLinesProblem, filmSource, sha } = await import(
+  const { filmLinesProblem, filmSource, sha, strangeWord, tooWide } = await import(
     '../../apps/web/lib/lang/film.js'
   );
   const { aroundLines, cityLines, communityLines } = await import(
@@ -174,57 +289,81 @@ async function main() {
   };
 
   if (BOTH || flag('--films')) {
-    const films = new Map(
-      [...(await filmsWithWords()).values()].map((s) => [filmSource(s), s] as const),
-    );
-    const todo = [...films.entries()]
-      .filter(([source]) => missing(source).length > 0)
-      .slice(0, LIMIT);
-    console.log(`films: ${films.size} with subtitles, ${todo.length} to translate`);
+    const scripts = await scriptsByFilm(sb);
+    const jobs = new Map<
+      string,
+      { lang: Other; source: string; script: string; subtitles: FilmSubtitle[] }
+    >();
+    const films = await filmsWithWords();
+    for (const [uid, subtitles] of films) {
+      const source = filmSource(subtitles);
+      for (const lang of missing(source)) {
+        jobs.set(`${lang} ${source}`, {
+          lang,
+          source,
+          subtitles,
+          script: scripts.get(uid) ?? source,
+        });
+      }
+    }
+    const todo = [...jobs.values()].slice(0, LIMIT);
+    console.log(`films: ${films.size} with subtitles, ${todo.length} translations to make`);
     if (APPLY) {
       let done = 0;
-      await each(todo, async ([source, subtitles]) => {
-        if (claudeSpent() - spentBefore >= CAP_USD) return;
-        let left = missing(source);
+      await each(todo, async ({ lang, source, script, subtitles }) => {
         let wrong: string | null = null;
-        for (let turn = 0; turn < 3 && left.length > 0; turn++) {
-          const answer = await askClaude(filmPrompt(subtitles, wrong), {
+        for (let turn = 0; turn < 2; turn++) {
+          if (claudeSpent() - spentBefore >= CAP_USD) return;
+          const answer = await askClaude(filmPrompt(lang, script, subtitles, wrong), {
             model: MODEL,
             label: 'translate film',
-            maxTokens: 16_000,
+            maxTokens: 12_000,
           });
           if (!answer.ok) {
-            console.warn(`film "${subtitles[0]?.text}": ${answer.error}`);
-            return;
+            wrong = answer.error;
+            break;
           }
-          const good: Parameters<typeof write>[0] = [];
-          const problems: string[] = [];
-          const rows = table(answer.text);
-          for (const lang of left) {
-            const lines: [number, number, string][] = [];
-            for (const i of subtitles.keys()) {
-              const text = rows.get(i)?.[lang];
-              const last = lines.at(-1);
-              if (text) lines.push([i, i, text]);
-              else if (last) last[1] = i;
+          const lines = filmLines(answer.text, subtitles.length);
+          const wide = tooWide(lines);
+          if (wide.length > 0) {
+            const shorter = await askClaude(
+              shorterPrompt(
+                lang,
+                wide.map((l) => l[2]),
+              ),
+              {
+                model: MODEL,
+                label: 'translate film, shorter',
+                maxTokens: 4_000,
+              },
+            );
+            for (const row of (shorter.ok ? shorter.text : '').split('\n')) {
+              const [n, text] = row.split('|').map((c) => c.trim());
+              const line = wide[Number(n) - 1];
+              if (line && text) line[2] = text;
             }
-            const problem = filmLinesProblem(subtitles.length, lines);
-            if (problem === null) good.push({ lang, kind: 'film', source, value: lines, model: MODEL });
-            else problems.push(`${lang}: ${problem}`);
           }
-          await write(good);
-          left = left.filter((l) => !good.some((g) => g.lang === l));
-          wrong = problems.join('; ');
+          const slip =
+            lang === 'zh' || lang === 'ko'
+              ? strangeWord(`${source}\n${script}`, lines.map((l) => l[2]).join(' '))
+              : null;
+          wrong = slip
+            ? `"${slip}" is not a word of the English`
+            : filmLinesProblem(subtitles.length, lines);
+          if (wrong === null) {
+            await write([{ lang, kind: 'film', source, value: lines, model: MODEL }]);
+            break;
+          }
         }
-        if (left.length > 0)
+        if (wrong !== null) {
           console.warn(
-            `film "${subtitles[0]?.text}" left in English for ${left.map((l) => LANG_NAMES[l])}: ${wrong}`,
+            `film "${subtitles[0]?.text}" left in English for ${LANG_NAMES[lang]}: ${wrong}`,
           );
+        }
         done += 1;
-        if (done % 20 === 0)
-          console.log(
-            `  ${done}/${todo.length} films, $${(claudeSpent() - spentBefore).toFixed(2)}`,
-          );
+        if (done % 40 === 0) {
+          console.log(`  ${done}/${todo.length}, $${(claudeSpent() - spentBefore).toFixed(2)}`);
+        }
       });
     }
   }
@@ -259,8 +398,8 @@ async function main() {
     });
     for (const l of pages) notes.delete(l);
     for (const [name, all, model] of [
-      ['page lines', pages, MODEL],
-      ['notes on places', notes, NOTES_MODEL],
+      ['page lines', pages, LINES_MODEL],
+      ['notes on places', notes, LINES_MODEL],
     ] as const) {
       const todo = [...all].filter((l) => missing(l).length > 0).slice(0, LIMIT);
       const chars = todo.reduce((n, l) => n + l.length, 0);
@@ -286,7 +425,7 @@ async function main() {
             model,
             {
               contents: [{ role: 'user', parts: [{ text: linePrompt(batch) }] }],
-              generationConfig: { maxOutputTokens: 24_000 },
+              generationConfig: { maxOutputTokens: 24_000, thinkingConfig: { thinkingBudget: 0 } },
             },
             { label: 'translate notes', timeoutMs: 180_000, retries: 3 },
           );
@@ -299,7 +438,8 @@ async function main() {
           batch.flatMap((source, i) =>
             missing(source).flatMap((lang) => {
               const words = said.get(i + 1)?.[lang];
-              return words
+              const slip = lang === 'zh' || lang === 'ko' ? strangeWord(source, words ?? '') : null;
+              return words && !slip
                 ? [{ lang, kind: 'line' as const, source, value: { text: words }, model }]
                 : [];
             }),
@@ -312,7 +452,8 @@ async function main() {
   }
   const spent = claudeSpent() - spentBefore;
   console.log(`Claude: $${spent.toFixed(2)}`);
-  if (spent >= CAP_USD) console.warn(`stopped at the run's cap of $${CAP_USD}; run again for the rest`);
+  if (spent >= CAP_USD)
+    console.warn(`stopped at the run's cap of $${CAP_USD}; run again for the rest`);
 }
 
 main().catch((err) => {
