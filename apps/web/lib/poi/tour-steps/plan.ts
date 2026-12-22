@@ -8,6 +8,7 @@
  * because the whole admin surface reads the shot list from there.
  */
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
+import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
 import { keepCityShots } from '../../review/keep-city';
 import { growShots, keepShots } from '../../review/keep-shots';
@@ -15,7 +16,7 @@ import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
-import type { StandingScript } from '../tour-orchestrator/narration';
+import type { NarrationResult, StandingScript } from '../tour-orchestrator/narration';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import {
   TELLING_MIN_NEAR,
@@ -23,13 +24,22 @@ import {
   TELLING_PLACES,
   TELLING_REACH_M,
   type Telling,
-  type TellingShot,
-  arrangeTelling,
   isComplex,
   isPrivateAmenity,
   namedTelling,
   tellingBrief,
+  tellingStops,
 } from '../tour-orchestrator/telling';
+import {
+  type ScriptAsk,
+  TOLD_SECONDS,
+  TOLD_STILL_MAX_S,
+  type ToldScript,
+  keepStops,
+  readScript,
+  scriptPrompt,
+  toldShots,
+} from '../tour-orchestrator/told-script';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
@@ -53,6 +63,7 @@ import {
   trimSurroundingShots,
   withoutChains,
 } from './photos';
+import { factsFor, factsOn } from './place-facts';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type LiveOpener, asFootage, computeFinalShots, plannedShots } from './shots';
@@ -430,7 +441,7 @@ export async function runPlan(
   const liveOpener = await liveOpenerOf(sb, run);
   // Google photos found to carry a stock photo's mark (`hasStampMark`).
   const stamped = new Set<string>();
-  const compute = (ids: string[]) =>
+  const compute = (ids: string[], roomy = false) =>
     computeFinalShots(
       sb,
       ids,
@@ -440,6 +451,7 @@ export async function runPlan(
       liveOpener,
       crowded,
       stamped,
+      roomy,
     );
   let cutPoiIds = cut();
   let computed = await compute(cutPoiIds);
@@ -520,7 +532,7 @@ export async function runPlan(
   }
   // The surroundings in balance with the community (`surroundingShotBudget`).
   // Not for a pool to grow a film from: `growShots` keeps that film's length.
-  if (!growing) {
+  if (!growing && !telling) {
     const all = computed.shots as Array<{
       photo_id?: string;
       poi_id?: string | null;
@@ -557,6 +569,9 @@ export async function runPlan(
       };
     }
   }
+  // A told film's writer, and a send-back of one, choose among every strong
+  // picture of the same places.
+  if (telling) computed = await compute(cutPoiIds, true);
   // A walk is told in minutes by the streets, so it is ordered by them too.
   const walk =
     telling === 'on-foot'
@@ -566,31 +581,26 @@ export async function runPlan(
           (computed.shots as Array<{ poi_id?: string | null }>).map((sh) => sh.poi_id ?? ''),
         )
       : null;
+  // Told from facts, the script comes first and the shots are cut to it
+  // (`told-script.ts`, phase1146).
+  let told: Awaited<ReturnType<typeof tellFilm>> | undefined;
   if (telling && !keep) {
-    const shots = computed.shots as unknown as TellingShot[];
-    const { data: tagged } = await sb
-      .from('poi_photos')
-      .select('id, curator_tags')
-      .in(
-        'id',
-        shots.map((sh) => sh.photo_id),
-      );
-    const time = new Map(
-      (tagged ?? []).map((t) => [
-        t.id,
-        (t.curator_tags as { time_of_day?: number } | null)?.time_of_day ?? null,
-      ]),
-    );
-    computed = {
-      ...computed,
-      shots: arrangeTelling(shots, telling, {
-        out: (id) => {
-          const metres = distanceByPoiId.get(id) ?? null;
-          return walk && metres !== 0 ? (walk.get(id) ?? null) : metres;
-        },
-        time: (id) => time.get(id) ?? null,
-      }) as unknown as typeof computed.shots,
-    };
+    try {
+      told = await tellFilm(sb, run, {
+        telling,
+        walk,
+        pool: computed.shots as unknown as PoolShot[],
+        distanceByPoiId,
+        seconds: seconds ?? TOLD_SECONDS,
+      });
+    } catch (err) {
+      return {
+        error: 'narration_failed',
+        message: `the film could not be told (${(err as Error).message.slice(-300)}) — plan again`,
+      };
+    }
+    computed = { ...computed, shots: told.shots };
+    cutPoiIds = [...new Set(told.shots.map((sh) => sh.poi_id ?? ''))].filter(Boolean);
   }
   // A send-back keeps the board it answers (phase1032): the shots shown stay
   // where they were, the marked ones take the fresh plan's nearest match.
@@ -638,6 +648,7 @@ export async function runPlan(
         )
       : null;
     if (back) shots = back.shots;
+    if (telling) shots = keepStops(shown, shots);
     computed = { ...computed, shots };
     cutPoiIds = [
       ...new Set(shots.map((sh) => (sh as { poi_id?: string | null }).poi_id ?? '')),
@@ -711,15 +722,17 @@ export async function runPlan(
   //
   // Text only. Synthesis and placement belong to the worker, which is the only
   // place the real timeline is known — see `NarrationSection.startClip`.
-  const narration = await writeNarration(
-    sb,
-    run,
-    plannedCut,
-    telling ? { telling, walk } : (story?.brief ?? null),
-    keep || opts.keepLines
-      ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
-      : undefined,
-  );
+  const narration =
+    told?.narration ??
+    (await writeNarration(
+      sb,
+      run,
+      plannedCut,
+      telling ? { telling, walk } : (story?.brief ?? null),
+      keep || opts.keepLines
+        ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
+        : undefined,
+    ));
   // A failed call used to leave the previous cut's script in place, marked ok
   // (phase825: Hemingway re-planned to 20 shots under a script written for
   // 17). A script belongs to its cut: with no fresh one the plan stops, and
@@ -736,6 +749,7 @@ export async function runPlan(
   const shots = roomForLines(
     plannedCut as Array<{ duration_s: number; engine?: string | null }>,
     (narration.segments ?? []) as Array<{ text?: string; startClip?: number; endClip?: number }>,
+    telling ? TOLD_STILL_MAX_S : undefined,
   );
 
   // THE MUSIC, chosen here rather than rolled by the worker.
@@ -1123,7 +1137,6 @@ async function writeNarration(
     const walk = typeof told === 'object' ? told?.walk : null;
     story = tellingBrief(
       telling,
-      community?.name ?? '',
       poiIds.flatMap((id) => {
         const minutes = walk?.get(id);
         const name = facts[id]?.name;
@@ -1132,33 +1145,19 @@ async function writeNarration(
     );
     // The line is about being there: no miles to recite (`telling.ts`).
     for (const f of Object.values(facts)) {
-      f.knownFor = known.get(placeKey(f.name)) ?? null;
       f.miles = null;
+    }
+    // A place new to a told film is told from what is known of it.
+    const looked = factsOn(run.step_results)?.places ?? {};
+    for (const [id, f] of Object.entries(facts)) {
+      f.knownFor =
+        looked[id]?.facts.map((x) => x.fact).join(' ') || (known.get(placeKey(f.name)) ?? null);
     }
   }
 
   // Schools the film has no picture of are said instead (phase837).
-  const unseenSchools: Array<{ name: string; miles: number }> = [];
-  if (run.scope.kind !== 'city') {
-    const { data: schools } = (await sb
-      .from('community_pois')
-      .select('poi_id, distance_m, poi:pois(display_name)')
-      .eq('community_id', run.entity_id)
-      .eq('intent_bucket', 'schools')
-      .lte('distance_m', UNSEEN_SCHOOL_RADIUS_M)
-      .order('distance_m', { ascending: true })) as {
-      data: Array<{
-        poi_id: string;
-        distance_m: number;
-        poi: { display_name: string | null } | null;
-      }> | null;
-    };
-    for (const s of schools ?? []) {
-      if (poiIds.includes(s.poi_id) || !s.poi?.display_name) continue;
-      if (unseenSchools.length >= 3) break;
-      unseenSchools.push({ name: s.poi.display_name, miles: s.distance_m / 1609 });
-    }
-  }
+  const unseenSchools =
+    run.scope.kind === 'city' ? [] : await unseenSchoolsOf(sb, run.entity_id, poiIds);
 
   // The chains nearby are said in a clause, never shown (phase1065,
   // `withoutChains`).
@@ -1224,6 +1223,157 @@ async function writeNarration(
     return { ...previous, error: fresh.error, stale: true } as typeof fresh & { stale: true };
   }
   return fresh;
+}
+
+/** The nearest schools, three at most, that no shot shows. */
+async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
+  const out: Array<{ name: string; miles: number }> = [];
+  const { data: schools } = (await sb
+    .from('community_pois')
+    .select('poi_id, distance_m, poi:pois(display_name)')
+    .eq('community_id', communityId)
+    .eq('intent_bucket', 'schools')
+    .lte('distance_m', UNSEEN_SCHOOL_RADIUS_M)
+    .order('distance_m', { ascending: true })) as {
+    data: Array<{
+      poi_id: string;
+      distance_m: number;
+      poi: { display_name: string | null } | null;
+    }> | null;
+  };
+  for (const s of schools ?? []) {
+    if (shown.includes(s.poi_id) || !s.poi?.display_name) continue;
+    if (out.length >= 3) break;
+    out.push({ name: s.poi.display_name, miles: s.distance_m / 1609 });
+  }
+  return out;
+}
+
+type PoolShot = { photo_id: string; poi_id?: string | null; duration_s: number } & Record<
+  string,
+  unknown
+>;
+/** Tries the script gets before what is still wrong with it is only noted. */
+const SCRIPT_TRIES = 3;
+
+/**
+ * An in-town film told from facts (phase1146): its places in the telling's
+ * order with every strong picture of each, what was found out about them, the
+ * script written from both, and the shots cut to the script.
+ */
+async function tellFilm(
+  sb: TourDb,
+  run: RunRow,
+  of: {
+    telling: Telling;
+    walk: Map<string, number> | null;
+    pool: readonly PoolShot[];
+    distanceByPoiId: ReadonlyMap<string, number | null>;
+    seconds: number;
+  },
+) {
+  const { buildSections, voiceForCommunity } = await import('../tour-orchestrator/narration');
+  const { countWords } = await import('../tour-orchestrator/vo-pass');
+  const [{ data: photos }, { data: pois }, { data: community }] = await Promise.all([
+    sb
+      .from('poi_photos')
+      .select('id, ai_tags, curator_tags')
+      .in(
+        'id',
+        of.pool.map((sh) => sh.photo_id),
+      ),
+    sb
+      .from('pois')
+      .select('id, display_name, formatted_address')
+      .in('id', [...new Set(of.pool.map((sh) => sh.poi_id ?? ''))].filter(Boolean)),
+    sb
+      .from('communities')
+      .select('name, city, state, narration_voice')
+      .eq('id', run.entity_id)
+      .single(),
+  ]);
+  if (!community) throw new Error('no such community');
+  const photoById = new Map((photos ?? []).map((p) => [p.id, p]));
+  const poiById = new Map((pois ?? []).map((p) => [p.id, p]));
+  const seen = (id: string) =>
+    (photoById.get(id)?.ai_tags as { description?: string } | null)?.description ?? '';
+  const stops = tellingStops(of.pool, of.telling, {
+    out: (id) => {
+      const metres = of.distanceByPoiId.get(id) ?? null;
+      return of.walk && metres !== 0 ? (of.walk.get(id) ?? null) : metres;
+    },
+    time: (id) =>
+      (photoById.get(id)?.curator_tags as { time_of_day?: number } | null)?.time_of_day ?? null,
+  }).map((stop) => ({
+    ...stop,
+    name: stop.home ? community.name : (poiById.get(stop.id)?.display_name ?? ''),
+    seen: stop.shots.map((sh) => seen(sh.photo_id)),
+  }));
+  const places = stops.filter((stop) => !stop.home);
+  const facts = await factsFor(
+    sb,
+    run,
+    community,
+    places.map((stop) => ({
+      id: stop.id,
+      name: stop.name,
+      address: poiById.get(stop.id)?.formatted_address ?? null,
+      seen: stop.seen,
+    })),
+  );
+  const ask: ScriptAsk<PoolShot> = {
+    ...community,
+    brief: tellingBrief(
+      of.telling,
+      places.flatMap((stop) => {
+        const minutes = of.walk?.get(stop.id);
+        return minutes ? [{ name: stop.name, minutes }] : [];
+      }),
+    ),
+    stops,
+    facts,
+    seconds: of.seconds,
+    year: new Date().getFullYear(),
+    unseenSchools: (
+      await unseenSchoolsOf(
+        sb,
+        run.entity_id,
+        places.map((stop) => stop.id),
+      )
+    ).map((school) => school.name),
+  };
+  let best: ToldScript<PoolShot> | null = null;
+  let last: { text: string; problems: readonly string[] } | undefined;
+  for (let i = 0; i < SCRIPT_TRIES && best?.problems.length !== 0; i++) {
+    const { text } = await runCodex(scriptPrompt(ask, last), {
+      model: RESEARCH_CODEX_MODEL,
+      reasoning: 'high',
+      search: false,
+      label: `narration ${run.entity_id}`,
+    });
+    const script = readScript(text, ask);
+    if (!script) continue;
+    last = { text, problems: script.problems };
+    if (!best || script.problems.length < best.problems.length) best = script;
+  }
+  if (!best) throw new Error('no script came back');
+  const shots = toldShots(best.lines);
+  const sections = buildSections(shots, TOUR_XFADE_S, true);
+  const narration: NarrationResult = {
+    ok: true,
+    sections,
+    segments: best.lines.flatMap((line, i) => {
+      const at = sections[i];
+      if (!at) return [];
+      const { index, startClip, endClip, startS, endS } = at;
+      const words = countWords(line.text);
+      return [{ index, startClip, endClip, startS, endS, text: line.text, words, trimmed: false }];
+    }),
+    voice: voiceForCommunity(run.entity_id, [], community.narration_voice),
+    angles: [],
+    warnings: best.problems,
+  };
+  return { shots, narration };
 }
 
 const placeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');

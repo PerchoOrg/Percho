@@ -14,7 +14,9 @@
  * Named per film (`pnpm tour <slug> --telling on-foot`), kept on the run as
  * `step_results.telling`. It decides three things: the places come from
  * walking distance only, the order they play in, and what the lines are about
- * — a line a place, not a line a kind of place.
+ * — a line a place, not a line a kind of place. The lines are written from
+ * facts looked up for it, not from the pictures (phase1146, `place-facts.ts`,
+ * `told-script.ts`).
  */
 
 export const TELLINGS = ['saturday', 'first-month', 'on-foot'] as const;
@@ -28,7 +30,7 @@ export function namedTelling(stepResults: unknown): Telling | null {
 
 /** About half an hour's walk: what a film told on foot may show. */
 export const TELLING_REACH_M = 2575;
-/** Places such a film is cut from: a line each. */
+/** Places such a film is offered; the script keeps the eight or so it tells best. */
 export const TELLING_PLACES = 11;
 /** "The neighborhood itself": three places at least must be this near. */
 export const TELLING_NEAR_M = 805;
@@ -66,12 +68,10 @@ const MORNING = /\b(coffee|caf[eé]|bakery|farmers market|bread|doughnuts?|bagel
 const PLAIN_DAY = 50;
 const DUSK = 75;
 
-const NO_ENDING = new Set(['fitness', 'daily_errands', 'schools', 'healthcare', 'transit']);
+/** The id of the stop that is the neighborhood itself. */
+export const HOME = 'home';
 
-/** Shots the neighborhood's own streets open on; one more may close the film. */
-const HOME_SHOTS = 3;
-const SCHOOL_SHOTS = 1;
-const PLACE_SHOTS = 2;
+const NO_ENDING = new Set(['fitness', 'daily_errands', 'schools', 'healthcare', 'transit']);
 
 export interface TellingShot {
   photo_id: string;
@@ -82,15 +82,24 @@ export interface TellingShot {
   home?: boolean;
 }
 
+/** A place the film stops at, with every picture there is of it. */
+export interface TellingStop<T> {
+  /** The poi, or `home`: the neighborhood itself. */
+  id: string;
+  home: boolean;
+  shots: T[];
+}
+
 /**
- * The cut in the telling's order, a place at a time.
+ * The places in the telling's order, each with its pictures; which of them the
+ * film keeps, and which pictures, is the writer's (`told-script.ts`).
  *
  * The neighborhood's own pictures — its streets, its sign, the view over its
  * roofs — are one place, "home", and open the film. A month ends at home
  * again; a day does when home has a picture after dark; a walk ends at its
  * farthest place.
  */
-export function arrangeTelling<T extends TellingShot>(
+export function tellingStops<T extends TellingShot>(
   shots: readonly T[],
   telling: Telling,
   of: {
@@ -99,16 +108,20 @@ export function arrangeTelling<T extends TellingShot>(
     /** 0 dawn … 100 night, the Curator's reading of the picture. */
     time: (photoId: string) => number | null;
   },
-): T[] {
+): TellingStop<T>[] {
   const time = (s: T) => of.time(s.photo_id) ?? PLAIN_DAY;
   const blocks = new Map<string, T[]>();
   for (const s of shots) {
     const id = s.poi_id ?? s.photo_id;
-    const key = of.out(id) === 0 ? 'home' : id;
+    const key = of.out(id) === 0 ? HOME : id;
     blocks.set(key, [...(blocks.get(key) ?? []), s]);
   }
-  const all = (blocks.get('home') ?? []).map((s) => ({ ...s, home: true }));
-  blocks.delete('home');
+  const home: TellingStop<T> = {
+    id: HOME,
+    home: true,
+    shots: (blocks.get(HOME) ?? []).map((s) => ({ ...s, home: true })),
+  };
+  blocks.delete(HOME);
   const hour = (s: T) => {
     const t = time(s);
     if (t !== PLAIN_DAY) return t;
@@ -118,9 +131,7 @@ export function arrangeTelling<T extends TellingShot>(
     i,
     out: of.out(id) ?? Number.POSITIVE_INFINITY,
     hour: Math.min(...own.map(hour)),
-    shots: [...own]
-      .sort((a, b) => time(a) - time(b))
-      .slice(0, own[0]?.bucket === 'schools' ? SCHOOL_SHOTS : PLACE_SHOTS),
+    stop: { id, home: false, shots: [...own].sort((a, b) => time(a) - time(b)) },
   }));
   places.sort((a, b) =>
     telling === 'saturday'
@@ -129,69 +140,47 @@ export function arrangeTelling<T extends TellingShot>(
   );
   // A walk that ends at a gym or a school's gate has no ending.
   if (telling === 'on-foot') {
-    while (places.length > 3 && NO_ENDING.has(places.at(-1)?.shots[0]?.bucket ?? '')) places.pop();
+    while (places.length > 3 && NO_ENDING.has(places.at(-1)?.stop.shots[0]?.bucket ?? '')) {
+      places.pop();
+    }
   }
-  const middle = places.flatMap((p) => p.shots);
-  if (all.length < 2 || telling === 'on-foot') return [...all.slice(0, HOME_SHOTS), ...middle];
-  const byTime = [...all].sort((a, b) => time(a) - time(b));
-  const close =
-    telling === 'first-month' || time(byTime.at(-1) as T) >= DUSK ? byTime.at(-1) : undefined;
+  const backHome =
+    home.shots.length > 1 &&
+    (telling === 'first-month' ||
+      (telling === 'saturday' && home.shots.some((s) => time(s) >= DUSK)));
   return [
-    ...all.filter((s) => s !== close).slice(0, HOME_SHOTS),
-    ...middle,
-    ...(close ? [close] : []),
+    ...(home.shots.length ? [home] : []),
+    ...places.map((p) => p.stop),
+    ...(backHome ? [home] : []),
   ];
 }
 
-const SHARED = `A LINE A PLACE. Each section is one place, and its line is about being there —
-what you do, what you hear, what is on the table — not about what the place
-offers. Short, plain sentences; present tense; "you".
-"known for" under a place is what the research found there: use it where it
-makes the line particular, and never add to it. Do not describe the picture —
-the viewer sees it. No distances, no counts of places, no list of names.
-THE VOICE, from another neighborhood's film (never reuse a line):
-  "The boxes can wait. Walk down to the park and sit for a minute."
-  "You learn the parks. McKoy has the ramp."
-  "Somebody says Eddie's Attic. You stay for the second set."
-  "Then a neon sign, and a flight of stairs."
-Never say who lives here, and never speak as if someone already does: "you" is
-the person watching. A school is named and passed, nothing more, and always in
-a full sentence, never a bare list: "You pass the high school; the elementary
-and the middle are close too."`;
+/** How each telling goes, for whoever writes a line of it. */
+const HOW_TOLD: Record<Telling, string> = {
+  saturday:
+    'It is told as ONE SATURDAY, morning to night, in this order. Time moves in the words (by nine, mid-afternoon, after dark), lightly; an hour only when it cannot be wrong. It ends after dark, and the last line should make the day feel like one that could be had again next week.',
+  'first-month':
+    'It is told as THE FIRST MONTH: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour. The last line returns to where the first began, and something learned on the way has changed what is seen.',
+  'on-foot':
+    "It is told ON FOOT, outward from the middle: leave the car. Each place's minutes are given below; say them for most places, in words, never the same way twice, and only those: never miles. Each is counted from the start, not from the place before. It ends at the farthest place.",
+};
 
-/** What the narrator is told: `ctx.story` of the prompt. */
+/** What a line is, in any telling. */
+const LINE_RULES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
+
+SO, EVERY LINE:
+1. starts from what is on screen — a word is enough: "this porch", "that lot", "in here" — so the picture and the voice belong together;
+2. then tells the one thing about it the picture cannot show, from the facts below. One fact a line, told like something you know, not read out. Give it its human end: not "opened 2018" but what it took, or what it changed for the street.
+   CLEAR BEFORE CLEVER: heard once, by someone who knows nothing here, it must be understood. Say what the thing is or was before saying anything about it ("This was a children's hospital"). No riddles, no in-jokes;
+3. hands on to the next where it honestly can: the same people, the same Saturday, what used to be next door. Two or three real threads through the film are worth more than ten facts.`;
+
+/** How the film is told, with a walk's minutes in film order. */
 export function tellingBrief(
   telling: Telling,
-  name: string,
-  /** For a walk, in the order the film passes them. */
   walk: ReadonlyArray<{ name: string; minutes: number }> = [],
 ): string {
-  if (telling === 'saturday') {
-    return `THE STORY IS ONE SATURDAY IN ${name.toUpperCase()}, morning to night, in the order the
-pictures come. Let the day move: the light, the hour in words ("by nine",
-"mid-afternoon", "after dark") — an hour only when it cannot be wrong; never an
-opening time. The first line starts the morning. The last line ends the day,
-and if it is back where the film began, say so quietly.
-${SHARED}`;
-  }
-  if (telling === 'first-month') {
-    return `THE STORY IS THE FIRST MONTH IN ${name.toUpperCase()}: from the day the boxes arrive to
-knowing the way without a map. The lines count forward — day one, day two, the
-first Saturday, the second week, by the third week — and the places come in the
-order you would find them, the nearest first. You begin as a stranger and end
-at home. The first line is day one. The last line is a month in: say what has
-changed in one small, true thing, not a conclusion.
-${SHARED}`;
-  }
-  return `THE STORY IS WHAT YOU REACH ON FOOT FROM THE MIDDLE OF ${name.toUpperCase()}. The film walks
-outward and the minutes climb. The first line says to leave the car. Give each
-place its walking minutes, in words, in as many ways as there are places ("One
-minute:", "Seven:", "The next one takes twenty-two"). In this film the
-minutes ARE the story: the rules that ration distance do not apply, nor does
-"no distances" below. Say minutes only, never miles, and only these:
-${walk.map((w) => `  · ${w.name}: ${w.minutes} min`).join('\n')}
-Each figure is counted from the start, not from the place before: never
-"another twenty-one minutes". Two places with one figure: "Twenty-one again".
-The last line is the farthest place. End on being there, not on a summary.
-${SHARED}`;
+  const minutes = walk.length
+    ? `\n\nMINUTES ON FOOT FROM THE MIDDLE: ${walk.map((w) => `${w.name} ${w.minutes} min`).join('; ')}`
+    : '';
+  return `${HOW_TOLD[telling]}${minutes}\n\n${LINE_RULES}`;
 }

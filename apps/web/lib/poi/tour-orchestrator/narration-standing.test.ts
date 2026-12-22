@@ -53,6 +53,29 @@ describe('standingLines', () => {
     expect(kept.has(2)).toBe(false);
   });
 
+  it('keeps a told line while its place plays, whichever picture of it', () => {
+    const told = [
+      { ...clip('g1', 'fitness', 'FitWit'), stop: 2 },
+      { ...clip('h1', 'amenities', 'Oakhurst'), stop: 2 },
+      { ...clip('s1', 'schools', 'Oakhurst Elementary'), stop: 5 },
+    ];
+    const sections = buildSections(told, undefined, true);
+    // One line over a picture of the gym and one of the street.
+    expect(sections.map((s) => [s.startClip, s.endClip])).toEqual([
+      [0, 1],
+      [2, 2],
+    ]);
+    const now = [{ ...told[0]!, photo_id: 'g2' }, told[1]!, told[2]!];
+    const kept = standingLines(buildSections(now, undefined, true), now, {
+      photoIds: told.map((c) => c.photo_id),
+      stops: told.map((c) => c.stop),
+      sections,
+      segments: [{ index: 0, text: 'The lot parks bikes for Porchfest.' }],
+      voice: 'Kore',
+    });
+    expect(kept.get(0)).toBe('The lot parks bikes for Porchfest.');
+  });
+
   it('matches by the photos in order, not by the kind of place', () => {
     const after = [before[1]!, before[0]!, ...before.slice(2)];
     const kept = standingLines(mergeShortSections(buildSections(after)), after, standing);

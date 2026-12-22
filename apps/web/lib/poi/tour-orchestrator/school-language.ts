@@ -5,6 +5,11 @@
  * may state or imply which school a home is assigned to. Location phrasing is
  * fine ("sits on the north side"); attendance phrasing is not.
  *
+ * A film told from facts may state it (phase1146; owner 2026-12-22, asked what
+ * the concern was: 「我感觉ok」): its school lines come from the district's or the
+ * school's own page and were found there twice. `speaksToTheBuyer` is what is
+ * still out of those: a promise about the listener's own child or home.
+ *
  * Runs twice: once in the Guard on the Curator's draft lines, and again after
  * the VO Pass, which rewrites those lines and can reintroduce the phrasing.
  */
@@ -52,6 +57,11 @@ export const SCHOOL_ASSIGNMENT_PATTERNS: readonly SchoolPattern[] = [
     re: /\b(walk|walks|bike|bikes|drive|drives|bus|buses)\s+(to|toward|towards)\s+(class|school)\b/i,
   },
 ];
+
+/** Said to the buyer about their own child or home, not of a school. */
+const TO_THE_BUYER = new Set(['your_children', 'will_attend', 'assigned_to']);
+export const speaksToTheBuyer = (text: string): boolean =>
+  findSchoolAssignment(text).some((code) => TO_THE_BUYER.has(code));
 
 /** Which patterns a line trips, in catalogue order. */
 export function findSchoolAssignment(text: string): string[] {

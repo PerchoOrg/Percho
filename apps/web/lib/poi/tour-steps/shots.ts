@@ -126,6 +126,8 @@ const CLIPS_BY_BUCKET: Record<string, number> = {
   other: 1,
 };
 const DEFAULT_CLIPS_PER_POI = 2;
+/** Pictures of one place a told film's writer is shown. */
+const ROOMY_CLIPS_PER_POI = 4;
 
 function clipsAllowedFor(bucket: string | null | undefined): number {
   return CLIPS_BY_BUCKET[bucket ?? ''] ?? DEFAULT_CLIPS_PER_POI;
@@ -1035,6 +1037,11 @@ export async function computeFinalShots(
   crowded: ReadonlySet<string> = new Set(),
   /** Photos a previous pass found a stock-photo mark on (`hasStampMark`). */
   stamped: ReadonlySet<string> = new Set(),
+  /**
+   * Every strong picture of each place, not the best one or two: a told film's
+   * writer chooses among them (`told-script.ts`).
+   */
+  roomy = false,
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
   const { data: photosRaw } = (await sb
     .from('poi_photos')
@@ -1287,8 +1294,9 @@ export async function computeFinalShots(
     if (live > 0) availableByAmenity.set(amenity, (availableByAmenity.get(amenity) ?? 0) + live);
   }
   const amenitySlots = communityActSlots(availableByAmenity, {
-    budget: COMMUNITY_ACT_CLIP_BUDGET,
+    budget: roomy ? 2 * COMMUNITY_ACT_CLIP_BUDGET : COMMUNITY_ACT_CLIP_BUDGET,
     ceiling: clipsAllowedFor('amenities'),
+    ...(roomy ? { streets: COMMUNITY_ACT_CLIP_BUDGET } : {}),
   });
   // The slots are the AMENITY's, shared by every group that shows it. A
   // community can carry several amenity places (its site ingest and, since
@@ -1353,7 +1361,9 @@ export async function computeFinalShots(
     const groupAmenity = amenityOfKey(groupKey);
     const allowed = groupAmenity
       ? (slotsLeft.get(groupAmenity) ?? 0)
-      : clipsAllowedFor(buckets?.get(arr[0]!.poi_id));
+      : roomy
+        ? ROOMY_CLIPS_PER_POI
+        : clipsAllowedFor(buckets?.get(arr[0]!.poi_id));
     // One ESTABLISHING frame is promoted ahead of the score order.
     //
     // A place has to be recognisable before a detail of it means anything, and
@@ -1402,6 +1412,7 @@ export async function computeFinalShots(
     const repeats = new Set<string>();
     for (const r of [...rest, ...(lead ? [lead] : []), ...places]) {
       if (kept.length - mine.length >= Math.max(0, allowed - mine.length)) break;
+      if (roomy && kept.length > 0 && !isStrongPicture(r)) continue;
       const name = groupAmenity ? ownName : (poiName.get(r.poi_id) ?? '');
       if (
         r.status !== 'rejected' &&
@@ -1437,7 +1448,7 @@ export async function computeFinalShots(
                 ? allowed === 0
                   ? `${AMENITY_LABEL[groupAmenity]} got no slot in the community act's ${COMMUNITY_ACT_CLIP_BUDGET} clips`
                   : `not in the top ${allowed} for ${AMENITY_LABEL[groupAmenity]}`
-                : `not in the top ${clipsAllowedFor(buckets?.get(row.poi_id))} for this place`;
+                : `not in the top ${allowed} for this place`;
       dropped.push({ photo_id: row.id, poi_id: row.poi_id, reason });
     }
   }

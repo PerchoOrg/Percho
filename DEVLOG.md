@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 20:33 UTC — phase1146: an in-town film is told from facts, 90 seconds at most; narration on Codex
+
+**Owner**, on `/demos/neighborhood-stories-v2`: length 「90以内」; 「这三部你不是已经用的codex吗？」 (the sample was; the boards were not); on schools, asked what the rule was and what the concern is: 「我感觉ok」.
+**How such a film is made now** (`--telling`; other films are cut as before)
+1. `plan` picks the same places, then takes every strong picture of each (`computeFinalShots`, `roomy`), not the best one or two.
+2. `tour-steps/place-facts.ts`: Codex with search looks up what the pictures cannot show, a source each. A second run finds each fact again, cuts it to what the page carries, or drops it. Kept on the run as `place_facts`; a plan made again asks only about new places.
+3. `tour-orchestrator/told-script.ts`: Codex, no search, writes a line a stop, leaves the thin stops out, and names the pictures each line plays over. Measured, and sent back with what is wrong, three tries: too long, too many words for its pictures, a year the film will outlive, an unseen school unnamed, a promise about the listener's own child. What is left after that is a warning on the plan, never a refusal.
+4. The shots are timed to the words. A still is held 8 s at most (6 elsewhere).
+A send-back on /review keeps every line while its place is in the film (`stop` on the shot, `keepStops`); tried on Grant Park.
+**Narration of every community film** is `gpt-6.3-astra` on the Mac, Neon on Vercel. No paid fallback.
+**Schools**: a told film may say how the years run and which side of a line a school serves, from the district's or the school's page, found twice. Still out: "your child", "will attend", "assigned to". Every other film keeps the August guard, its lines being unchecked. That guard's comment says the owner froze it; I found no words of his for it, only the spec of phase49, and told him so.
+**The three pilots**, planned again: Oakhurst 85 s, Virginia-Highland 89.5 s, Grant Park 81 s. The first check dropped a whole fact for one number and left "the year's big day is Oakhurst Porchfest"; it now keeps the part that holds, and corrected the Rolls-Royce story of the demo (a regular traded his, by family lore).
+**Found on the way**: all 25 boards of the batch were reviewed on /review between 17:56 and 19:21 UTC, before the demo was up; my last report said they were untouched. The three pilots had been passed with their old lines.
+**My mistake**: I planned those three again on the runs their passed boards point at, counting on the queue being stopped. Phase1145 freed it at 20:13, and Virginia-Highland began to render at 20:23 while its script was being changed: it would have gone on show with lines nobody had read. That one process was stopped at 20:31, before the cut was shown, and all three have a new board; the renders asked for the old ones are refused, their boards being closed. A passed board's run is not to be planned again: a new board first, or a run of its own.
+**The queue** (phase1145's fix kept, mine dropped): its log now shows the cause, `command 975 not closed: TypeError: fetch failed` on the first write after the long wait, and the retry closed it.
+**Cost**: $0 in API calls for the text. About 5 Codex runs a film.
+**Weak spots**: a picture can still disagree with its words (modern townhouses under "Victorian Queen Annes", swapped by hand): nothing checks that yet. Contour Pilates is Virginia-Highland's thinnest stop. No close picture of an old porch in Oakhurst or Grant Park.
+**Next steps**: his look at the three; then the other 17 in-town, count and price first.
+
 ## 2026-12-22 20:12 UTC — phase1145: a film's page no longer waits on Overpass; a failed board no longer holds the queue
 
 **Owner**: 「看到review里很多错误」, with `explore_incomplete … Overpass 502`.

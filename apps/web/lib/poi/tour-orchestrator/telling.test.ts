@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrangeTelling, isComplex, isPrivateAmenity, namedTelling, tellingBrief } from './telling';
+import { isComplex, isPrivateAmenity, namedTelling, tellingBrief, tellingStops } from './telling';
 
 const shot = (photo_id: string, poi_id: string, bucket: string, poi_name = poi_id) => ({
   photo_id,
@@ -25,16 +25,15 @@ const of = {
     ] ?? null,
   time: (id: string) => ({ club: 100 })[id] ?? 50,
 };
-const order = (t: Parameters<typeof arrangeTelling>[1]) =>
-  arrangeTelling(shots, t, of).map((s) => s.photo_id);
+const order = (t: Parameters<typeof tellingStops>[1]) =>
+  tellingStops(shots, t, of).map((s) => s.shots.map((x) => x.photo_id).join('+'));
 
-describe('arrangeTelling', () => {
+describe('tellingStops', () => {
   it('a Saturday runs by the hour each place belongs to and ends after dark', () => {
     expect(order('saturday')).toEqual([
-      'street',
-      'roofs',
+      'street+roofs',
       'market',
-      'school-1',
+      'school-1+school-2',
       'park',
       'dinner',
       'club',
@@ -43,37 +42,36 @@ describe('arrangeTelling', () => {
 
   it('a first month goes from near to far and ends at home', () => {
     expect(order('first-month')).toEqual([
-      'street',
+      'street+roofs',
       'market',
       'dinner',
       'park',
-      'school-1',
+      'school-1+school-2',
       'club',
-      'roofs',
+      'street+roofs',
     ]);
   });
 
   it('a walk goes outward and stops at its farthest place', () => {
     expect(order('on-foot')).toEqual([
-      'street',
-      'roofs',
+      'street+roofs',
       'market',
       'dinner',
       'park',
-      'school-1',
+      'school-1+school-2',
       'club',
     ]);
   });
 
   it('a walk does not end at a gym', () => {
     const far = { ...of, out: (id: string) => (id === 'gym' ? 27 : of.out(id)) };
-    const out = arrangeTelling([...shots, shot('gym', 'gym', 'fitness')], 'on-foot', far);
-    expect(out.at(-1)?.photo_id).toBe('club');
+    const out = tellingStops([...shots, shot('gym', 'gym', 'fitness')], 'on-foot', far);
+    expect(out.at(-1)?.id).toBe('eddies');
   });
 
   it('a place it knows nothing of comes last', () => {
-    const out = arrangeTelling([...shots, shot('x', 'unknown', 'other')], 'on-foot', of);
-    expect(out.at(-1)?.photo_id).toBe('x');
+    const out = tellingStops([...shots, shot('x', 'unknown', 'other')], 'on-foot', of);
+    expect(out.at(-1)?.id).toBe('unknown');
   });
 });
 
@@ -96,7 +94,7 @@ describe('namedTelling', () => {
 
 describe('tellingBrief', () => {
   it('gives a walk its minutes', () => {
-    const b = tellingBrief('on-foot', 'Grant Park', [{ name: 'Zoo Atlanta', minutes: 8 }]);
-    expect(b).toContain('Zoo Atlanta: 8 min');
+    const b = tellingBrief('on-foot', [{ name: 'Zoo Atlanta', minutes: 8 }]);
+    expect(b).toContain('Zoo Atlanta 8 min');
   });
 });

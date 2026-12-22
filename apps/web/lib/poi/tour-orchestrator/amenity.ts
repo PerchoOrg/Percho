@@ -179,11 +179,18 @@ const STREETSCAPE_MAX_CLIPS = 1;
  */
 export function communityActSlots(
   available: Map<Amenity, number>,
-  opts: { budget?: number; ceiling: number },
+  opts: {
+    budget?: number;
+    ceiling: number;
+    /** An in-town neighborhood IS its streets: more of them than one (`telling.ts`). */
+    streets?: number;
+  },
 ): Map<Amenity, number> {
   const budget = opts.budget ?? COMMUNITY_ACT_CLIP_BUDGET;
   const ceilingFor = (a: Amenity) =>
-    a === 'streetscape' ? Math.min(STREETSCAPE_MAX_CLIPS, opts.ceiling) : opts.ceiling;
+    a === 'streetscape'
+      ? (opts.streets ?? Math.min(STREETSCAPE_MAX_CLIPS, opts.ceiling))
+      : opts.ceiling;
   const countOf = (a: Amenity) => available.get(a) ?? 0;
   const present = (a: Amenity, n: number) => countOf(a) >= n && ceilingFor(a) >= n;
 
@@ -197,7 +204,9 @@ export function communityActSlots(
 
   const queue: Amenity[] = [];
   for (const a of named) if (present(a, 1)) queue.push(a);
-  if (present('streetscape', 1)) queue.push('streetscape');
+  for (let n = 1; n <= ceilingFor('streetscape'); n++) {
+    if (present('streetscape', n)) queue.push('streetscape');
+  }
   for (let n = 2; n <= opts.ceiling; n++) {
     for (const a of byDepth) if (present(a, n)) queue.push(a);
   }

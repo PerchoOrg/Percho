@@ -27,6 +27,8 @@ export interface CodexRunOptions {
   /** `model_reasoning_effort` — the research quality knob. */
   reasoning?: 'low' | 'medium' | 'high';
   timeoutMs?: number;
+  /** False for a job that writes from what it is given: no web search. */
+  search?: boolean;
   /** Names the step in the ledger (`~/.config/percho/codex-ledger.jsonl`). */
   label?: string;
   /** Path to the codex binary. Defaults to `$CODEX_BIN`, then `~/.local/bin/codex`, then `codex`. */
@@ -49,7 +51,8 @@ export const DEFAULT_CODEX_REASONING = 'medium';
 
 /**
  * Community research (phase1139): the owner's pick of six models on
- * `/demos/research-models-v1`, 2026-12-22.
+ * `/demos/research-models-v1`, 2026-12-22. And, since phase1146, the narration
+ * (「可以」 the same day): it was Neon's.
  */
 export const RESEARCH_CODEX_MODEL = 'gpt-6.3-astra';
 
@@ -123,7 +126,7 @@ export async function runCodex(
     '-s',
     'read-only',
     '-c',
-    'web_search="live"',
+    `web_search="${opts.search === false ? 'disabled' : 'live'}"`,
     '-c',
     `model_reasoning_effort="${reasoning}"`,
     '-m',

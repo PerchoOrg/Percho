@@ -13,7 +13,7 @@ import { TOUR_XFADE_S } from '../../feed/tour-segments';
 import { WORDS_PER_SECOND } from './pace';
 
 /** The worker's gap between two lines (`NARRATION_MIN_GAP_S`). */
-const LINE_GAP_S = 0.35;
+export const LINE_GAP_S = 0.35;
 /** As long as a still photo's clip is ever held (the recut tool's ceiling). */
 export const LINE_ROOM_MAX_SHOT_S = 6;
 const STEP_S = 0.5;
@@ -29,7 +29,11 @@ interface Line {
 }
 
 /** The shots, some lengthened so each line fits over its own. */
-export function roomForLines<T extends Shot>(shots: readonly T[], lines: readonly Line[]): T[] {
+export function roomForLines<T extends Shot>(
+  shots: readonly T[],
+  lines: readonly Line[],
+  longest: number = LINE_ROOM_MAX_SHOT_S,
+): T[] {
   const out = shots.map((s) => ({ ...s }));
   for (const line of lines) {
     if (typeof line.startClip !== 'number') continue;
@@ -50,9 +54,7 @@ export function roomForLines<T extends Shot>(shots: readonly T[], lines: readonl
         .slice(from, to + 1)
         .filter(
           (s) =>
-            s.engine !== 'seedance' &&
-            s.engine !== 'footage' &&
-            s.duration_s + STEP_S <= LINE_ROOM_MAX_SHOT_S,
+            s.engine !== 'seedance' && s.engine !== 'footage' && s.duration_s + STEP_S <= longest,
         )
         .sort((a, b) => a.duration_s - b.duration_s)[0];
       if (!open) break;

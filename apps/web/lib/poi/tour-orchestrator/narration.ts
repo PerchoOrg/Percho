@@ -25,6 +25,7 @@
 import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { geminiGenerate } from '@/lib/ai/gemini';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
+import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
 import {
   ANGLE_BRIEF,
   type InsightAngle,
@@ -38,8 +39,13 @@ import { SHOP_KINDS } from './scheduler';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
-/** Neon since phase1139 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
-const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-4-neon';
+/**
+ * Codex on the owner's ChatGPT plan since phase1146 (2026-12-22: 「可以」), Neon
+ * for the hours before it, Opus before that. A subprocess, so the Mac's only:
+ * a plan made on Vercel is still written by Neon.
+ */
+const NARRATION_MODEL =
+  process.env.GEMINI_VO_MODEL ?? (process.env.VERCEL ? 'gemini-4-neon' : RESEARCH_CODEX_MODEL);
 const GEMINI_4 = NARRATION_MODEL.startsWith('gemini-4-');
 
 /**
@@ -124,8 +130,10 @@ export interface NarrationClip {
   bucket?: string | null;
   duration_s: number;
   label_distance?: string | null;
-  /** The neighborhood's own streets and views, one place in a telling (`arrangeTelling`). */
+  /** The neighborhood's own streets and views, one place in a telling (`tellingStops`). */
   home?: boolean;
+  /** Which line of a told film it plays under (`told-script.ts`), whatever place it shows. */
+  stop?: number;
 }
 
 /** One run of consecutive clips that share a subject. */
@@ -180,8 +188,12 @@ export function buildSections(
     const last = sections.at(-1);
     const endS = starts[i + 1] ?? end;
     const before = clips[i - 1];
-    const samePlace = !byPlace || before?.poi_id === c.poi_id || Boolean(before?.home && c.home);
-    if (last && last.bucket === bucket && samePlace) {
+    const together =
+      c.stop !== undefined
+        ? before?.stop === c.stop
+        : last?.bucket === bucket &&
+          (!byPlace || before?.poi_id === c.poi_id || Boolean(before?.home && c.home));
+    if (last && together) {
       last.endClip = i;
       last.endS = endS;
       if (c.poi_name && !last.places.includes(c.poi_name)) last.places.push(c.poi_name);
@@ -773,6 +785,8 @@ export interface NarrationResult {
 export interface StandingScript {
   /** The photos of that cut, in film order. */
   photoIds: readonly string[];
+  /** In a told film, the line each of them plays under (`NarrationClip.stop`). */
+  stops?: ReadonlyArray<number | undefined>;
   /** Its sections — clip ranges into `photoIds`. */
   sections: ReadonlyArray<{ index: number; startClip: number; endClip: number }>;
   /** Its lines, by section index; a section with none was left silent. */
@@ -786,7 +800,7 @@ export interface StandingScript {
  */
 export function standingScriptOf(photosStep: unknown): StandingScript | undefined {
   const step = photosStep as {
-    shots?: Array<{ photo_id?: string | null }>;
+    shots?: Array<{ photo_id?: string | null; stop?: number }>;
     narration?: {
       sections?: Array<{ index: number; startClip: number; endClip: number }>;
       segments?: Array<{ index: number; text: string }>;
@@ -797,6 +811,7 @@ export function standingScriptOf(photosStep: unknown): StandingScript | undefine
   if (!step?.shots?.length || !n?.sections?.length || !n.voice) return undefined;
   return {
     photoIds: step.shots.map((s) => s.photo_id ?? ''),
+    stops: step.shots.map((s) => s.stop),
     sections: n.sections,
     segments: n.segments ?? [],
     voice: n.voice,
@@ -812,6 +827,9 @@ export function standingScriptOf(photosStep: unknown): StandingScript | undefine
  * that section's line word for word — or its silence — and so its recording
  * (the worker reads a line voiced before back by its words, phase594). Returns
  * section index → words, null for a silent one; a section not in it is new.
+ *
+ * A told film's line is about its place, not its picture (phase1146): it stands
+ * while the place is in the film, whichever picture of it plays.
  */
 export function standingLines(
   sections: readonly NarrationSection[],
@@ -823,13 +841,15 @@ export function standingLines(
     const ids = standing.photoIds.slice(s.startClip, s.endClip + 1);
     if (ids.length === 0 || ids.some((id) => !id)) continue;
     const line = standing.segments.find((g) => g.index === s.index)?.text ?? null;
-    before.set(ids.join(), line);
+    const stop = standing.stops?.[s.startClip];
+    before.set(stop === undefined ? ids.join() : `stop ${stop}`, line);
   }
   const kept = new Map<number, string | null>();
   for (const s of sections) {
     const ids = clips.slice(s.startClip, s.endClip + 1).map((c) => c.photo_id ?? '');
     if (ids.some((id) => !id)) continue;
-    const key = ids.join();
+    const stop = clips[s.startClip]?.stop;
+    const key = stop === undefined ? ids.join() : `stop ${stop}`;
     if (before.has(key)) kept.set(s.index, before.get(key) ?? null);
   }
   return kept;
@@ -932,6 +952,23 @@ export async function runNarration(
     const segments = [...keptSegments, ...parsed.segments].sort((a, b) => a.startS - b.startS);
     return { segments, sections, voice, angles, warnings: parsed.warnings, ...keptNote };
   };
+  if (isCodexModel(NARRATION_MODEL)) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const asked = await runCodex(prompt, {
+          model: NARRATION_MODEL,
+          label: `narration ${ctx.seed ?? ctx.communityName}`,
+          search: false,
+        });
+        const result = joined(parseNarration(asked.text, toWrite, chains));
+        if (result) return { ...result, ok: true };
+      } catch (err) {
+        // Spent for now, or not on this machine: said so, never on to a paid model.
+        return { ...base, ok: false, error: (err as Error).message.slice(-300) };
+      }
+    }
+    return { ...base, ok: false, error: 'no lines' };
+  }
   if (isClaudeModel(NARRATION_MODEL)) {
     let error = 'unknown';
     for (let attempt = 1; attempt <= 2; attempt++) {

@@ -1,0 +1,327 @@
+/**
+ * An in-town film's script, written from facts and cut to its own words
+ * (phase1146). PURE: `tour-steps/plan.ts` asks and keeps.
+ *
+ * The other films are cut first and spoken over after. Here the writer holds
+ * both: every place in the telling's order, all the strong pictures there are
+ * of it, and what was found out about it (`place-facts.ts`). It keeps the
+ * eight or so places it can tell, names the pictures each line plays over, and
+ * the shots are timed to the words. So a picture and its line agree, and a
+ * long line has something to look at.
+ *
+ * Owner 2026-12-22, on `/demos/neighborhood-stories-v2`: 「90以内」.
+ */
+
+import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
+import { z } from 'zod';
+import { LINE_GAP_S, roomForLines } from './line-room';
+import { WORDS_PER_SECOND } from './pace';
+import type { FilmFacts } from './place-facts';
+import { DURATION_MIN, onScreenS } from './scheduler';
+import { speaksToTheBuyer } from './school-language';
+import type { TellingShot, TellingStop } from './telling';
+import { countWords } from './vo-pass';
+
+/** As long as a told film runs, when nobody named its length. */
+export const TOLD_SECONDS = 90;
+/** As long as a still is held while a line about it is spoken. */
+export const TOLD_STILL_MAX_S = 8;
+const PICTURES_A_LINE = 3;
+
+/** Words that fit over this many pictures. */
+export const wordsOver = (pictures: number): number =>
+  Math.floor((pictures * (TOLD_STILL_MAX_S - TOUR_XFADE_S) - LINE_GAP_S) * WORDS_PER_SECOND);
+
+export interface ToldStop<T extends TellingShot> extends TellingStop<T> {
+  name: string;
+  /** What each picture shows, beside `shots`. */
+  seen: readonly string[];
+}
+
+export interface ScriptAsk<T extends TellingShot> {
+  name: string;
+  city: string | null;
+  state: string | null;
+  /** `tellingBrief`: how it is told and what a line is. */
+  brief: string;
+  stops: readonly ToldStop<T>[];
+  facts: FilmFacts;
+  seconds: number;
+  /** The year it is: a line that names it, or a later one, is soon old. */
+  year: number;
+  /** Schools near it that no picture shows: a buyer hears their names. */
+  unseenSchools: readonly string[];
+}
+
+/** Every picture of the film by its id, the neighborhood's own once. */
+function pictures<T extends TellingShot>(stops: readonly ToldStop<T>[]) {
+  const ids = new Map<string, string>();
+  for (const s of stops)
+    for (const shot of s.shots)
+      if (!ids.has(shot.photo_id)) ids.set(shot.photo_id, `p${ids.size + 1}`);
+  return ids;
+}
+
+export function scriptPrompt<T extends TellingShot>(
+  ask: ScriptAsk<T>,
+  /** The last try and what was wrong with it. */
+  last?: { text: string; problems: readonly string[] },
+): string {
+  const ids = pictures(ask.stops);
+  let n = 0;
+  const said = (fact: string) => `  [f${++n}] ${fact}`;
+  const hood = ask.facts.neighborhood.map((f) => said(f.fact)).join('\n');
+  const stops = ask.stops
+    .map((s, i) => {
+      const notes = s.home ? undefined : ask.facts.places[s.id];
+      return [
+        `STOP ${i + 1} — ${s.home ? 'the neighborhood itself' : s.name}`,
+        ...s.shots.map((shot, k) => `  (${ids.get(shot.photo_id)}) ${s.seen[k] ?? ''}`),
+        ...(notes?.facts ?? []).map((f) => said(f.fact)),
+        ...(notes?.warning ? [`  TRUE NOW: ${notes.warning}`] : []),
+      ].join('\n');
+    })
+    .join('\n');
+  const words = Math.floor((ask.seconds - 5) * WORDS_PER_SECOND);
+  return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. One voice, warm and dry, a neighbor who has been here ten years and is good company. Spoken English.
+
+${ask.brief}
+
+THE STOPS, in film order. Round brackets are pictures, by what they show; square brackets are facts you may use.
+
+THE NEIGHBORHOOD AS A WHOLE — facts for the opening, the end, or wherever one belongs:
+${hood}
+
+${stops}
+
+A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown. And the one story here a stranger would repeat at dinner: find it in the facts and give it room.
+
+THE FILM
+- It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}. That is eight or nine stops. Leave the others out, the ones whose facts are thin or beside the point: fewer places, better told. Never leave out the first or the last, nor the stop with the best story.
+- One line a stop, one or two sentences. Vary the length.
+- Each line plays over the pictures you name for it, in the order of its words: one to ${PICTURES_A_LINE}, from its own stop, the first always. When a sentence is about the streets, the houses or the porches, a picture of the neighborhood itself may carry it. No picture twice.
+- A line over one picture has ${wordsOver(1)} words at most; over two, ${Math.min(30, wordsOver(2))}; over three, 36.
+- THE PICTURE MUST AGREE WITH THE WORDS. A picture of something else, a ball field while you speak of a trolley, is worse than one picture held longer. Something rebuilt, moved or replaced (see TRUE NOW) may still look the old way in the pictures: say where it is now, or leave the stop out.
+
+RULES
+- The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
+- Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
+- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.
+- An event is told by what happens on the day, never by its name alone.
+- Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
+- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too.` : ''}
+- No price, no ranking, no safety, no religion, no "beloved", "vibrant", "nestled", "hidden gem", "boasts", "offers", "charm".
+- The lines are read on screen too: years, "5K" and a bus route in figures (1883), minutes in words.
+- Never "I", "me" or "we". No dash. No question. Do not name the city more than once.
+
+OUTPUT — JSON only: {"lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${
+    last
+      ? `
+
+YOUR LAST TRY, and what is wrong with it. Keep what is good, word for word where you can; mend only this:
+${last.problems.map((p) => `- ${p}`).join('\n')}
+
+${last.text}`
+      : ''
+  }`;
+}
+
+const scriptSchema = z.object({
+  lines: z
+    .array(
+      z.object({
+        stop: z.number().int(),
+        text: z.string().min(1),
+        pictures: z.array(z.string()).default([]),
+      }),
+    )
+    .min(1),
+});
+
+export interface ToldLine<T> {
+  /** Which stop, from 1. */
+  stop: number;
+  text: string;
+  shots: T[];
+}
+export interface ToldScript<T> {
+  lines: ToldLine<T>[];
+  /** What the writer is asked to mend; what is left at the last try is noted on the plan. */
+  problems: string[];
+}
+
+/** The script as answered, its pictures found; null when it was no script. */
+export function readScript<T extends TellingShot>(
+  text: string,
+  ask: ScriptAsk<T>,
+): ToldScript<T> | null {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  } catch {
+    return null;
+  }
+  const parsed = scriptSchema.safeParse(raw);
+  if (!parsed.success) return null;
+
+  const byId = new Map([...pictures(ask.stops)].map(([photo, id]) => [id, photo]));
+  const all = ask.stops.flatMap((s) => s.shots);
+  const home = new Set(
+    ask.stops.filter((s) => s.home).flatMap((s) => s.shots.map((x) => x.photo_id)),
+  );
+  const used = new Set<string>();
+  const problems: string[] = [];
+  const lines: ToldLine<T>[] = [];
+  for (const line of [...parsed.data.lines].sort((a, b) => a.stop - b.stop)) {
+    const stop = ask.stops[line.stop - 1];
+    if (!stop || lines.some((l) => l.stop === line.stop)) continue;
+    const said = line.text
+      .trim()
+      .split(/(?<=[.!?])\s+/)
+      .filter((sentence) => !speaksToTheBuyer(sentence))
+      .join(' ');
+    if (said !== line.text.trim()) {
+      problems.push(
+        `stop ${line.stop} promises the listener a school: speak of the school instead`,
+      );
+    }
+    if (!said) continue;
+    const own = new Set(stop.shots.map((s) => s.photo_id));
+    const free = (id: string | undefined) => !!id && !used.has(id);
+    const named = line.pictures
+      .map((p) => byId.get(p))
+      .filter((id): id is string => free(id) && (own.has(id as string) || home.has(id as string)))
+      .slice(0, PICTURES_A_LINE);
+    // The first is the place's own, and a line too long for its pictures takes more of them.
+    const spare = stop.shots.map((s) => s.photo_id).filter((id) => free(id) && !named.includes(id));
+    if (!own.has(named[0] ?? '') && spare[0]) named.unshift(spare.shift() as string);
+    while (
+      countWords(said) > wordsOver(named.length) &&
+      spare.length &&
+      named.length < PICTURES_A_LINE
+    )
+      named.push(spare.shift() as string);
+    if (!own.has(named[0] ?? '')) {
+      problems.push(`stop ${line.stop} has no picture of its own left`);
+      continue;
+    }
+    if (countWords(said) > wordsOver(named.length)) {
+      problems.push(
+        `stop ${line.stop} has ${countWords(said)} words over ${named.length} picture(s): ${wordsOver(named.length)} at most`,
+      );
+    }
+    const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
+    if (dated) problems.push(`stop ${line.stop} says ${dated}: the film is watched after it`);
+    for (const id of named) used.add(id);
+    lines.push({
+      stop: line.stop,
+      text: said,
+      shots: named.map(
+        (id) => stop.shots.find((s) => s.photo_id === id) ?? all.find((s) => s.photo_id === id),
+      ) as T[],
+    });
+  }
+  if (lines.length === 0) return null;
+  if (lines[0]?.stop !== 1) problems.push('the first stop is left out');
+  if (lines.at(-1)?.stop !== ask.stops.length) problems.push('the last stop is left out');
+  const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
+  for (const school of ask.unseenSchools) {
+    const name = school.toLowerCase().replace(/\s+school$/, '');
+    if (!heard.includes(name)) problems.push(`${school} is not named`);
+  }
+  const seconds = onScreenS(toldShots(lines).map((s) => s.duration_s));
+  if (seconds > ask.seconds) {
+    problems.push(
+      `it runs ${seconds} seconds, ${ask.seconds} at most: leave out the weakest stop or two, do not shorten the others`,
+    );
+  }
+  return { lines, problems };
+}
+
+type Timed = { duration_s: number; engine?: string | null };
+
+/**
+ * The film's shots, each as long as its words: a sentence a picture when there
+ * are as many of each, else the line shared out evenly. `stop` ties a shot to
+ * its line however many places its pictures come from. A still for all of it:
+ * a generated clip is the length it was made at.
+ */
+export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & { stop: number }> {
+  const shots = lines.flatMap((line) => {
+    const sentences = line.text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    const n = line.shots.length;
+    const words =
+      sentences.length === n
+        ? sentences.map(countWords)
+        : line.shots.map(() => countWords(line.text) / n);
+    return line.shots.map((shot, i) => {
+      const spoken = (words[i] ?? 0) / WORDS_PER_SECOND + (i === n - 1 ? LINE_GAP_S : 0);
+      const held = Math.ceil((spoken + TOUR_XFADE_S) * 2) / 2;
+      const still =
+        (shot as { engine?: string | null }).engine === 'seedance'
+          ? {
+              engine: 'kenburns',
+              move: 'push_in',
+              prompt: null,
+              ai_generated: false,
+              camera_fixed: false,
+            }
+          : {};
+      return {
+        ...shot,
+        ...still,
+        duration_s: Math.min(TOLD_STILL_MAX_S, Math.max(DURATION_MIN, held)),
+        stop: line.stop,
+      };
+    });
+  });
+  // A sentence longer than a still is held runs on over the next picture: the
+  // plan makes that room too, so the length counted here is the film's.
+  let at = 0;
+  const spans = lines.map((line) => {
+    const startClip = at;
+    at += line.shots.length;
+    return { text: line.text, startClip, endClip: at - 1 };
+  });
+  return roomForLines(shots, spans, TOLD_STILL_MAX_S);
+}
+
+/**
+ * A told film after a send-back: a new picture of the same place plays under
+ * the line of the one it took over from, which stands. A picture of another
+ * place cannot; it is left out while the line has another picture to play
+ * over, else it is a place of its own, to be written.
+ */
+export function keepStops<
+  T extends { photo_id: string; poi_id?: string | null; bucket?: string | null },
+>(shown: readonly T[], now: readonly T[]): T[] {
+  type S = T & { stop?: number };
+  const before = shown as readonly S[];
+  // Planned before phase1146: no line is tied to its place.
+  if (before.every((s) => s.stop === undefined)) return [...now];
+  const stopOf = new Map(before.map((s) => [s.photo_id, s.stop]));
+  const stands = new Set(
+    now.flatMap((s) => (stopOf.has(s.photo_id) ? [stopOf.get(s.photo_id)] : [])),
+  );
+  let next = Math.max(0, ...before.map((s) => s.stop ?? 0));
+  // Slots nothing filled are gone from `now`, so a new shot is placed by its neighbours.
+  let at = -1;
+  return now.flatMap((s): T[] => {
+    const i = before.findIndex((b) => b.photo_id === s.photo_id);
+    if (i >= 0) {
+      at = i;
+      return [s];
+    }
+    const from = before.slice(at + 1).find((b) => !now.some((x) => x.photo_id === b.photo_id));
+    if (from) at = before.indexOf(from);
+    // The neighborhood itself comes in under several ids.
+    const same =
+      from?.poi_id === s.poi_id || (from?.bucket === 'amenities' && s.bucket === from.bucket);
+    if (from && from.stop !== undefined && same) {
+      return [{ ...s, stop: from.stop }];
+    }
+    if (from && stands.has(from.stop)) return [];
+    next += 1;
+    return [{ ...s, stop: next }];
+  });
+}
