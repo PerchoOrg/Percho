@@ -36,7 +36,7 @@ const SEND = /^\/agent\/picks\/send\?id=([0-9a-zA-Z-]+)$/;
 /** A client sent their shortlist (phase1063): the list itself, with what they said. */
 const LIST = /^\/agent\/picks\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 const PICKS = /^\/picks\/([0-9a-zA-Z]+)$/;
-/** A message (phase1135): the buyer's conversation, or the agent's client. */
+/** A message (phase1136): the buyer's conversation, or the agent's client. */
 const THREAD = /^\/messages\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 const CLIENT = /^\/agent\/clients\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 

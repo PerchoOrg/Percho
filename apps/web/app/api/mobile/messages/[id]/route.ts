@@ -1,5 +1,5 @@
 /**
- * One of a buyer's conversations (phase1135) — see `lib/messages/server.ts`.
+ * One of a buyer's conversations (phase1136) — see `lib/messages/server.ts`.
  *
  *   GET  → 200 { thread: BuyerThreadPage } | 401 | 404   (marks it read)
  *   POST body ThreadAct (block, unblock, report) → 200 { ok: true } | 400 | 401 | 404

@@ -3,7 +3,7 @@
  * new homes to the client (by the share sheet, with the list's link) and
  * passed over the rest (phase888). The sent ones show NEW on the client's
  * page; neither is new again. `notify`: sent in the app, tell the client
- * (phase1135).
+ * (phase1136).
  *
  *   body { sent: uuid[], skipped: uuid[], notify?: true } → 200 { pick: PickDetail } | 400 | 404
  */

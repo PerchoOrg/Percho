@@ -164,7 +164,7 @@ export async function hasFilm(communityId: string): Promise<boolean> {
 
 /** The agent a feed card credits, and how a buyer reaches them (phase442). */
 export type SpotlightBy = {
-  /** Whom a message in the app goes to (phase1135); not set when the agent has no account. */
+  /** Whom a message in the app goes to (phase1136); not set when the agent has no account. */
   agentId?: string;
   name: string;
   brokerage: string | null;
