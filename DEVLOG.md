@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 22:53 UTC — phase1150: demo — the Agent tab's list as Messages with paging and swipes; My Spotlights larger; a buyer finds an agent
+
+**Owner**, after phase1148 on his phone: 「agent界面 clients - 用 messages 更好？ 现在显示全部很长有咩有办法分页？ you agent是干啥的 和message 可以合并吗 每一个message 能不能左右滑动可以archive 之类的？ my spotlights 进去默认用横屏的 更沉浸 / buyer 界面 message是空的时候有没有办法搜索agent 然后说话？ 设计设计」.
+**Read on production** (read only): 8 agents, 2 with a live Spotlight, 8 live Spotlights (5 at most for one agent); 23 lists, 8 clients at most for one agent; 1 conversation.
+**Demo**: `/demos/messages-tab-v6`, six numbered items.
+1. The Agent tab's list is headed Messages; "Your agent" (the agent's own conversations with other agents) joins it, told by a small word beside the name.
+2. A row loses its strip of covers — what made eight clients long. Seven rows, then "Show more" (ten at a time).
+3. A row swipes left to Archive, right to Unread; archived ones are behind "Archived" and come back on a new message or a new list. A buyer's rows too.
+4. My Spotlights three ways, since 「横屏」 can be read two ways: a one large cover at a time, swiped sideways; b (my proposal) a full-width banner each, scrolled down; c as it is.
+5. An empty Messages on a buyer's phone: a search box (an agent's name or a community) over "Agents on Percho". Who can be found is his to say; proposed: agents with a live Spotlight.
+6. Once a buyer has messages, a ＋ beside the title opens the same finder.
+**Named on the page**: it needs two columns (archived, each side) and one route (the agents); `db push` and an OTA.
+**Not built**: nothing in the app changed.
+**Next steps**: his 「做」 with a letter for 4, or numbers to change.
+
 ## 2026-12-22 22:31 UTC — phase1149: demo — the day's twenty-four films on one page
 
 **Owner**: 「给我看今天这一批render好的视频」.
