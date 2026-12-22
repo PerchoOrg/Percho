@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 19:49 UTC — phase1142: demo — the Agent page with a ＋ and two ways in; Look up a home goes
+
+**Owner**, on `/demos/messages-tab-v2`: Look up a home 「拿掉」; 「a好一点 但是哪里manage 所有的community picks? 要不说community picks /my spotlights 并且右上角有个加号（子页面也要加号）你再设计一下」.
+**Demo**: `/demos/messages-tab-v3`, four phones.
+- The Agent page: a ＋ beside the title, two equal buttons "Community Picks" and "My Spotlights", then every client. The ＋ opens "New Community Picks" and "New Spotlight" (the flows as they are).
+- Community Picks: every list as today's card, the filter by state over them, a ＋ that starts a new one. It is the page behind today's "N more", named again; the filter does not move to the Clients heading after all (phase1140's drawing).
+- My Spotlights: every Spotlight with its state, a ＋; no dashed "New spotlight" tile.
+**Reversals named on the page**: the My Spotlights page comes back (deleted in phase1083); the account's picture leaves the Agent page's header, which phase900 had made the You tab's (2026-12-10) — it stays on You.
+**Decided so far, not built**: plan A of phase1138 (his lean), Look up a home out of the Agent page with Search reading pasted links (his word).
+**Next steps**: his 「做」, or numbers to change.
+
 ## 2026-12-22 19:45 UTC — phase1141: demo — narration that tells what the picture cannot; the three tellings, old lines beside new
 
 **Owner**: 「哪一步写旁白 我们之前说的几种叙事有咩有出结果的我看看 - 大概就是不要只描述图片 要有关联 但是能提供更多的信息」. In the same message: narration may move from Neon to Codex, and the photo descriptions may go with it (「没关系 要有这些context才行」, 「可以」); the Google Maps cost stays (「不用 这个不省」); one sample first (「先做一个看看」).
