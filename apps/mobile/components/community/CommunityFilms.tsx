@@ -14,38 +14,11 @@ import { filmCaption } from "../../lib/community/films";
 import type { AskPlace } from "../../state/ask";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Face } from "../Face";
 import { Text } from "../Text";
 
 const TILE_W = 96;
 const TILE_H = 128;
-
-function initials(name: string): string {
-	return name
-		.trim()
-		.split(/\s+/)
-		.slice(0, 2)
-		.map((w) => w.charAt(0).toUpperCase())
-		.join("");
-}
-
-function Face({
-	name,
-	photoUrl,
-	size,
-}: {
-	name: string;
-	photoUrl: string | null;
-	size: number;
-}) {
-	const shape = { width: size, height: size, borderRadius: size / 2 };
-	return photoUrl ? (
-		<Image source={{ uri: photoUrl }} style={shape} />
-	) : (
-		<View style={[shape, styles.initials]}>
-			<Text style={styles.initialsTxt}>{initials(name)}</Text>
-		</View>
-	);
-}
 
 export function CommunityFilms({
 	films,
@@ -181,12 +154,6 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 	},
 	sub: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
-	initials: {
-		alignItems: "center",
-		justifyContent: "center",
-		backgroundColor: colors.ink2,
-	},
-	initialsTxt: { fontSize: 12, fontWeight: "700", color: colors.onBand },
 	by: {
 		flexDirection: "row",
 		alignItems: "center",
