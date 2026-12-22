@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 09:36 UTC — phase1139.3: the batch on /review — twenty boards; what a place is known for is said first
+
+**Batch** (22 to boards, 08:00–09:18 UTC): 16 planned. Five stopped at research — the ChatGPT plan's five-hour allowance was spent (36% of it had gone on the model comparison); it opens again at 11:53 UTC, and Independence, Coosawattee River Resort, Fairfield Plantation, The Oaks at Cedar Grove and Honey Creek are set to run then. Kingsley Creek (Lithonia): `no_community_footage`, not retried. So a community costs nearer 3% of the window than the 2% I told him: about 33 a window.
+**On /review**: those 16, Legacy Park, and the three in-town pilots.
+**Rules from reading all of them** (each tested)
+- `narration.ts`: what the place is known for goes in an early line, from the research's one sentence — a film studio next door (Trilith), an organic farm (Serenbe), a Tudor village (Avondale Estates). It was barred as unverified when the research was a model's memory; the research now reads the places' own pages. No number, price or ranking from it still. A bare name or a string of names is not a line.
+- `story.ts`: a community's own name is not what it has (River Rock was told as water); a pond is not a lake.
+- `own-places.ts`: apartments and lofts named after a community are not it (Sylvan Tributary Apartments' gym in Tributary's film).
+- `insights/codex.ts`: a failed run says the CLI's own `ERROR:` line; it had said the tail of the prompt.
+**Pictures taken out by hand** (17): Snellville's city hall and pavilion filed as Crofton Place; Decatur Square filed as Oakhurst; poppies filed as Norton Elementary; a band filed as Berkmar High; a child's face; a child alone on a slide; single houses; a fence; the parked page's river, twice. Big Canoe's own beach club, marina and wellness center out of Bent Tree's places: another gated community's.
+**For him to judge**: Smoke Rise has one picture of its own, and shot 3 is Stone Mountain's Confederate carving; Cresswind at Lake Lanier is sold as a 55-and-over community and no line says so.
+**Spent**: Codex $0; Gemini narration about $5 with the re-plans and $0.76 lost to the thinking fault, tagging about $3; Google Places 277 text searches, 93 nearby, 1,034 photos.
+
 ## 2026-12-22 08:32 UTC — phase1139: community research on Codex, narration on Neon; an in-town neighborhood told by a day, a month or a walk; the first batch of phase 2 running
 
 **Owner**: 「可以」 to Astra medium for the research, 「gemini以及充值」 (topped up), 「开始做一新的一批社区」.
