@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 19:59 UTC — phase1144: demo — the Agent page's two buttons, six ways
+
+**Owner**, on `/demos/messages-tab-v4`: 「那两个buttons」 — his 「绿色按钮？」 was about "Community Picks" and "My Spotlights", not the ＋.
+**Demo**: `/demos/messages-tab-v5`, the top of the Agent page six times, the ＋ the same filled green in each: 1 green outline (v3), 2 filled green, 3 light grey with dark words (my proposal), 4 the same with a line of figures, 5 two rows with a chevron, 6 words alone on one line.
+**Not built**: nothing in the app changed.
+**Next steps**: his number, then 「做」 for plan A, Look up a home out, and v3's five items.
+
 ## 2026-12-22 19:53 UTC — phase1143: demo — where the Agent page is green
 
 **Owner**, on `/demos/messages-tab-v3`: 「绿色按钮？」. Read as doubt about the page's green; the page says to tell me if he meant something else.
