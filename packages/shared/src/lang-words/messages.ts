@@ -23,7 +23,19 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   // The Messages tab (phase1148)
   'No messages yet': ['还没有消息', '아직 메시지가 없어요', 'Aún no hay mensajes', 'Chưa có tin nhắn'],
   "Ask an agent what the video doesn't show.": ['视频里没拍到的，可以问问 agent。', '영상에 안 나온 건 에이전트에게 물어보세요.', 'Pregúntale a un agente lo que el video no muestra.', 'Hãy hỏi môi giới những điều video chưa cho thấy.'],
-  'Agents for places you liked': ['你喜欢的地方的 agent', '좋아요한 곳의 에이전트', 'Agentes de los lugares que te gustaron', 'Môi giới của những nơi bạn thích'],
+  // Finding an agent (phase1151)
+  'Agents on Percho': ['Percho 上的 agent', 'Percho의 에이전트', 'Agentes en Percho', 'Môi giới trên Percho'],
+  "Agent's name or a community": ['agent 的名字或小区名', '에이전트 이름 또는 커뮤니티', 'Nombre del agente o una comunidad', 'Tên môi giới hoặc khu dân cư'],
+  'No agent matches "{x}".': ['没有和「{x}」相符的 agent。', '"{x}"에 맞는 에이전트가 없어요.', 'Ningún agente coincide con "{x}".', 'Không có môi giới nào khớp với "{x}".'],
+  '{n} more': ['还有 {n} 个', '외 {n}곳', '{n} más', 'và {n} nơi nữa'],
+
+  // A row pulled aside (phase1151)
+  Archive: ['归档', '보관', 'Archivar', 'Lưu trữ'],
+  Unarchive: ['取消归档', '보관 해제', 'Desarchivar', 'Bỏ lưu trữ'],
+  Unread: ['未读', '안 읽음', 'No leído', 'Chưa đọc'],
+  Read: ['已读', '읽음', 'Leído', 'Đã đọc'],
+  Archived: ['已归档', '보관함', 'Archivados', 'Đã lưu trữ'],
+  'Nothing archived.': ['没有归档的对话。', '보관한 대화가 없어요.', 'Nada archivado.', 'Chưa lưu trữ gì.'],
   // Before the buyer's own last message on a row.
   'You:': ['你：', '나:', 'Tú:', 'Bạn:'],
 

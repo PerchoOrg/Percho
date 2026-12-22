@@ -12,12 +12,17 @@
  *     "Community Picks" — every list, by state (`/agent/picks`) — and "My
  *     Spotlights" (`/agent/spotlights`). The Spotlights were a row of covers
  *     at this tab's foot, the lists three cards and "N more".
- *   · Clients: every one, a row a person, whoever waits for an answer first
- *     (phase1137; owner 2026-12-21: 「做」 on `/demos/agent-messages-v2`).
- *   · Your agent: the agent's own conversations with other agents and the
- *     Community Picks sent to them — what a buyer's Messages tab holds
- *     (`components/messages/Inbox.tsx`). They were on You, beside the same
- *     kind of rows here (owner: 「现在agent you tabs的功能有些重合」).
+ *   · Messages: a row a person, whoever waits for an answer first — the
+ *     agent's clients (phase1137; owner 2026-12-21: 「做」 on
+ *     `/demos/agent-messages-v2`) and, told by "Your agent", the agents the
+ *     agent wrote to as a buyer would (`lib/agent/inbox.ts`). One list, under
+ *     this name, since phase1151 (owner 2026-12-22, on his phone: 「clients -
+ *     用 messages 更好？ 现在显示全部很长有没有办法分页？ you agent是干啥的 和
+ *     message 可以合并吗」, then 「做」 on `/demos/messages-tab-v6`): "Clients"
+ *     and "Your agent" were two lists until then. Seven rows, then "Show
+ *     more", ten at a time. A row pulled left is archived and found again
+ *     behind "Archived" (`lib/messages/marks.ts`); pulled right it is marked
+ *     unread, or read.
  *
  * "Look up a home" was the second of two buttons here (phase977); Search
  * reads an address and a pasted link (owner: 「拿掉」).
@@ -30,21 +35,24 @@ import { Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AgentInbox } from "../../components/agent/AgentInbox";
 import {
 	AgentTutorial,
 	type AgentTutorialBoxes,
 } from "../../components/agent/AgentTutorial";
-import { ClientList } from "../../components/agent/ClientList";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
-import { Inbox } from "../../components/messages/Inbox";
+import { agentInbox } from "../../lib/agent/inbox";
 import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
-import { CLIENTS, PICKS, SPOTLIGHT } from "../../lib/agent/words";
+import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { inboxRows } from "../../lib/messages/inbox";
+import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
+import { byArchive } from "../../lib/messages/marks";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
+import { useMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
 import { useTutorialStore } from "../../state/tutorial";
 import { colors, radii } from "../../theme/tokens";
@@ -54,6 +62,9 @@ import { textStyles } from "../../theme/typography";
 const TOP = 12;
 /** The ＋'s list opens this far under the button. */
 const MENU_GAP = 8;
+/** Rows before "Show more", and how many each tap adds. */
+const FIRST = 7;
+const MORE = 10;
 
 /** How long the tab is let settle before its controls are measured for the walk-through. */
 const GUIDE_SETTLE_MS = 400;
@@ -82,6 +93,7 @@ export default function AgentScreen() {
 	const sentFor = useBuyerPicksStore((s) => s.userId);
 	const loadSent = useBuyerPicksStore((s) => s.load);
 	const [menu, setMenu] = useState(false);
+	const [limit, setLimit] = useState(FIRST);
 
 	const userId = session?.user.id ?? null;
 	useFocusEffect(
@@ -94,14 +106,36 @@ export default function AgentScreen() {
 	);
 
 	const own = agentFor !== null && agentFor === userId;
-	const theirs = useMemo(
+	const marks = useMarks(userId);
+	const { shown, archived } = useMemo(
 		() =>
-			inboxRows(
-				userId && threadsFor === userId ? threads : [],
-				userId && sentFor === userId ? sent : [],
+			byArchive(
+				agentInbox(
+					clients,
+					picks,
+					// The agent as somebody's client.
+					inboxRows(
+						userId && threadsFor === userId ? threads : [],
+						userId && sentFor === userId ? sent : [],
+					),
+					marks.unread,
+					new Date(),
+				),
+				marks.archived,
 			),
-		[userId, threads, threadsFor, sent, sentFor],
+		[
+			userId,
+			clients,
+			picks,
+			threads,
+			threadsFor,
+			sent,
+			sentFor,
+			marks.unread,
+			marks.archived,
+		],
 	);
+	const more = shown.length - limit;
 
 	// The first-visit walk-through (phase989): its controls, measured where
 	// they are drawn once the tab has settled, in the page's coordinates.
@@ -208,11 +242,52 @@ export default function AgentScreen() {
 					</Pressable>
 				</View>
 
-				{/* The clients, as one box for the walk-through. */}
+				{/* The list, as one box for the walk-through. */}
 				<View ref={clientsRef} collapsable={false}>
-					<Text style={styles.head}>{CLIENTS}</Text>
-					{clients.length > 0 ? (
-						<ClientList clients={clients} picks={picks} />
+					<Text style={styles.head}>Messages</Text>
+					{shown.length + archived.length > 0 ? (
+						<AgentInbox
+							rows={shown.slice(0, limit)}
+							onArchive={(r, on) => setRowArchived(session.user.id, r.mark, on)}
+							onUnread={(r, on) =>
+								setRowUnread(
+									session.user.id,
+									r.mark,
+									on,
+									r.unreadThere ? r.read : null,
+								)
+							}
+							foot={
+								more > 0 || archived.length > 0 ? (
+									<View
+										style={[styles.foot, shown.length > 0 && styles.footRule]}
+									>
+										{more > 0 ? (
+											<Pressable
+												onPress={() => setLimit(limit + MORE)}
+												hitSlop={10}
+												accessibilityRole="button"
+											>
+												<Text style={styles.showMore}>Show more</Text>
+											</Pressable>
+										) : (
+											<View />
+										)}
+										{archived.length > 0 ? (
+											<Pressable
+												onPress={() => router.push("/messages/archived")}
+												hitSlop={10}
+												accessibilityRole="button"
+											>
+												<Text style={styles.archived}>
+													Archived · {archived.length} ›
+												</Text>
+											</Pressable>
+										) : null}
+									</View>
+								) : null
+							}
+						/>
 					) : (
 						<Text style={styles.empty}>
 							Pick communities for a client and send them one link. You’ll see
@@ -220,13 +295,6 @@ export default function AgentScreen() {
 						</Text>
 					)}
 				</View>
-
-				{theirs.length > 0 ? (
-					<>
-						<Text style={styles.head}>Your agent</Text>
-						<Inbox rows={theirs} />
-					</>
-				) : null}
 			</ScrollView>
 			<PlusMenu
 				visible={menu}
@@ -279,4 +347,17 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	empty: { ...textStyles.footnote, color: colors.ink2 },
+	foot: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		minHeight: 46,
+		paddingHorizontal: 14,
+	},
+	footRule: {
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	showMore: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	archived: { ...textStyles.footnote, color: colors.ink2 },
 });

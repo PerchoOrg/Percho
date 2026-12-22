@@ -1,7 +1,8 @@
 /**
  * My Spotlights (phase1148; `/demos/messages-tab-v3` screen 4) — every
- * Spotlight the agent has made, three covers across, each with its state.
- * The ＋ starts a new one.
+ * Spotlight the agent has made, each with its state: a banner the page's
+ * width since phase1151 (`SpotlightBanner`; three upright covers across
+ * until then). The ＋ starts a new one.
  *
  * A page of this name went in phase1083, when it held the same films as the
  * row of covers at the Agent tab's foot. That row is what went this time
@@ -11,16 +12,10 @@
  */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
-import {
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-	useWindowDimensions,
-} from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PLUS_PAGE, PlusButton } from "../../components/agent/PlusButton";
-import { SpotlightTile } from "../../components/agent/SpotlightTile";
+import { SpotlightBanner } from "../../components/agent/SpotlightBanner";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -32,12 +27,9 @@ import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 const EDGE = 20;
-const GAP = 10;
-const ACROSS = 3;
 
 export default function MySpotlightsScreen() {
 	const insets = useSafeAreaInsets();
-	const { width } = useWindowDimensions();
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const films = useAgentStore((s) => s.films);
 	const userId = useAgentStore((s) => s.userId);
@@ -49,7 +41,6 @@ export default function MySpotlightsScreen() {
 			if (userId) void load(userId);
 		}, [userId, load]),
 	);
-	const tile = Math.floor((width - 2 * EDGE - (ACROSS - 1) * GAP) / ACROSS);
 	return (
 		<View style={styles.screen}>
 			<PageBar
@@ -76,9 +67,9 @@ export default function MySpotlightsScreen() {
 					{SPOTLIGHT.mine}
 				</PageTitle>
 				{films.length > 0 ? (
-					<View style={styles.grid}>
+					<View style={styles.list}>
 						{films.map((f) => (
-							<SpotlightTile key={f.id} film={f} width={tile} />
+							<SpotlightBanner key={f.id} film={f} />
 						))}
 					</View>
 				) : (
@@ -95,12 +86,6 @@ export default function MySpotlightsScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { paddingHorizontal: EDGE },
-	grid: {
-		flexDirection: "row",
-		flexWrap: "wrap",
-		columnGap: GAP,
-		rowGap: 14,
-		marginTop: 14,
-	},
+	list: { gap: 12, marginTop: 14 },
 	empty: { ...textStyles.footnote, color: colors.ink2, marginTop: 14 },
 });
