@@ -22,7 +22,6 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
   Sound: ['声音', '소리', 'Sonido', 'Âm thanh'],
   Subtitles: ['字幕', '자막', 'Subtítulos', 'Phụ đề'],
   Language: ['语言', '언어', 'Idioma', 'Ngôn ngữ'],
-  'Same as phone': ['跟随手机', '휴대폰 설정 따르기', 'Igual que el teléfono', 'Theo điện thoại'],
   'Send feedback': ['提意见', '의견 보내기', 'Enviar comentarios', 'Gửi góp ý'],
   Privacy: ['隐私', '개인정보', 'Privacidad', 'Quyền riêng tư'],
   Terms: ['条款', '약관', 'Términos', 'Điều khoản'],

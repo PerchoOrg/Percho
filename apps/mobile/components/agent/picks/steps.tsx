@@ -13,7 +13,7 @@
  *      ride under it as green chips.
  *   2. Communities — a search by name or city and one Filters button over the
  *      photographs of every community that passes, each ticked by a tap
- *      (phase1127); or Saved picks, from the bar (each card opens its page, or
+ *      (phase1127), or over the same ones on a map (phase1132); or Saved picks, from the bar (each card opens its page, or
  *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
@@ -28,7 +28,7 @@ import {
 	filtersLine,
 } from "@percho/shared/finder";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -49,6 +49,8 @@ import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { PhotoTile, PlaceTag } from "../../PlaceTile";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
+import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
+import { type KeptMap, PicksMap } from "./PicksMap";
 import { Question, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
@@ -236,6 +238,9 @@ function PickPhoto({
 
 const cityOf = (place: PickTile) => place.place.split(",")[0] ?? place.place;
 
+/** The Map button floats this far above the foot of the list. */
+const SWITCH_FOOT = 16;
+
 type Row =
 	| { key: string; kind: "bar" }
 	| { key: string; kind: "wait" }
@@ -247,7 +252,8 @@ type Row =
  * and four buttons here: 「感觉按钮太多 能不能搜索框和filter放在一行？」, then ①
  * off `/demos/picks-filter-v2`): a box that finds by community or city, and
  * one Filters button that opens Search's conditions as a single sheet. What is
- * set is a line of words under it. The row stays as the list scrolls.
+ * set is a line of words under it. The row stays as the list scrolls, and over
+ * the map that Search's Map button turns the photographs into (phase1132).
  */
 export function StepCommunities({
 	filters,
@@ -260,6 +266,10 @@ export function StepCommunities({
 	finding,
 	rushOf,
 	ticked,
+	chosen,
+	face,
+	onFace,
+	keptMap,
 	onToggle,
 }: {
 	filters: FinderFilters;
@@ -276,9 +286,17 @@ export function StepCommunities({
 	finding: boolean;
 	rushOf: (id: string) => number | undefined;
 	ticked: readonly string[];
+	/** The ticked ones as tiles: the map draws them whatever the filters say. */
+	chosen: readonly PickTile[];
+	face: "list" | "map";
+	onFace: (face: "list" | "map") => void;
+	/** Where the map was, for coming back to it. */
+	keptMap: RefObject<KeptMap | null>;
 	onToggle: (id: string) => void;
 }) {
 	const [query, setQuery] = useState("");
+	/** The box has the keyboard, and the foot with it: the Map button stands aside. */
+	const [typing, setTyping] = useState(false);
 	const q = query.trim().toLowerCase();
 	const set = filtersCount(filters);
 	const full = ticked.length >= PICKS_MAX;
@@ -329,6 +347,8 @@ export function StepCommunities({
 						style={s.searchInput}
 						value={query}
 						onChangeText={setQuery}
+						onFocus={() => setTyping(true)}
+						onBlur={() => setTyping(false)}
 						placeholder="City or community"
 						placeholderTextColor={colors.ink3}
 						autoCorrect={false}
@@ -371,52 +391,83 @@ export function StepCommunities({
 	);
 
 	return (
-		<FlatList
-			style={s.list}
-			contentContainerStyle={s.listBody}
-			data={rows}
-			// Every tile's tick, and the row over them, are drawn from here.
-			extraData={{ query, filters, ticked }}
-			keyExtractor={(r) => r.key}
-			keyboardShouldPersistTaps="handled"
-			keyboardDismissMode="on-drag"
-			ListHeaderComponent={
-				<View style={s.listHead}>
-					<Question
-						title="Choose communities"
-						line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
+		<View style={s.list}>
+			<FlatList
+				style={s.list}
+				accessibilityElementsHidden={face === "map"}
+				contentContainerStyle={s.listBody}
+				data={rows}
+				// Every tile's tick, and the row over them, are drawn from here.
+				extraData={{ query, filters, ticked }}
+				keyExtractor={(r) => r.key}
+				keyboardShouldPersistTaps="handled"
+				keyboardDismissMode="on-drag"
+				ListHeaderComponent={
+					<View style={s.listHead}>
+						<Question
+							title="Choose communities"
+							line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
+						/>
+					</View>
+				}
+				// The header is 0; the row is the first of the data.
+				stickyHeaderIndices={[1]}
+				renderItem={({ item }) =>
+					item.kind === "bar" ? (
+						bar
+					) : item.kind === "wait" ? (
+						<ActivityIndicator style={s.wait} color={colors.ink3} />
+					) : item.kind === "note" ? (
+						<Text style={s.note}>{item.words}</Text>
+					) : (
+						<View style={s.pair}>
+							{item.tiles.map((p) => {
+								const on = ticked.includes(p.id);
+								return (
+									<PickPhoto
+										key={p.id}
+										place={p}
+										rush={rushOf(p.id)}
+										close={none}
+										on={on}
+										blocked={!on && full}
+										onPress={() => onToggle(p.id)}
+									/>
+								);
+							})}
+						</View>
+					)
+				}
+			/>
+			{face === "map" ? (
+				// Over the photographs, which keep their place under it.
+				<View style={s.mapFace}>
+					{bar}
+					<PicksMap
+						places={inPlaces}
+						chosen={chosen}
+						full={full}
+						homesWords={(p) => (none ? null : homesWords(p.homes))}
+						note={
+							note ??
+							(inPlaces.length === 0
+								? "No community with a tour here yet."
+								: null)
+						}
+						waiting={waiting}
+						kept={keptMap}
+						onToggle={onToggle}
+						onList={() => onFace("list")}
 					/>
 				</View>
-			}
-			// The header is 0; the row is the first of the data.
-			stickyHeaderIndices={[1]}
-			renderItem={({ item }) =>
-				item.kind === "bar" ? (
-					bar
-				) : item.kind === "wait" ? (
-					<ActivityIndicator style={s.wait} color={colors.ink3} />
-				) : item.kind === "note" ? (
-					<Text style={s.note}>{item.words}</Text>
-				) : (
-					<View style={s.pair}>
-						{item.tiles.map((p) => {
-							const on = ticked.includes(p.id);
-							return (
-								<PickPhoto
-									key={p.id}
-									place={p}
-									rush={rushOf(p.id)}
-									close={none}
-									on={on}
-									blocked={!on && full}
-									onPress={() => onToggle(p.id)}
-								/>
-							);
-						})}
-					</View>
-				)
-			}
-		/>
+			) : typing ? null : (
+				<ViewSwitch
+					to="map"
+					bottom={SWITCH_FOOT}
+					onPress={() => onFace("map")}
+				/>
+			)}
+		</View>
 	);
 }
 
@@ -874,7 +925,9 @@ const s = StyleSheet.create({
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
 	wait: { marginTop: 24 },
 	list: { flex: 1 },
-	listBody: { paddingBottom: 24 },
+	// The last row clears the Map button floating over it.
+	listBody: { paddingBottom: SWITCH_FOOT * 2 + VIEW_SWITCH_HEIGHT },
+	mapFace: { ...StyleSheet.absoluteFill, backgroundColor: colors.bg },
 	listHead: { paddingHorizontal: 20 },
 	bar: {
 		backgroundColor: colors.bg,

@@ -27,7 +27,7 @@ const kept: unknown = Settings.get(KEY);
 const chosen = isLang(kept) ? kept : null;
 const lang = chosen ?? phone;
 
-useLangStore.setState({ phone, chosen, lang });
+useLangStore.setState({ chosen, lang });
 void loadServed(lang);
 
 useLangStore.subscribe((s, prev) => {
