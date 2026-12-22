@@ -75,11 +75,11 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
+import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";

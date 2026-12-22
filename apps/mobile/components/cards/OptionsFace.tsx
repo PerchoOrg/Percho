@@ -39,7 +39,7 @@
  * answer is recorded and holds it. "Skip" arms its own target and the feed
  * turns the page.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
 	type SharedValue,
 	useAnimatedStyle,
@@ -55,6 +55,7 @@ import {
 	optionTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { colors, fonts, radii, redline } from "../../theme/tokens";
+import { Text } from "../Text";
 import { DOOR_OPEN_MS, type DoorOpening } from "./TradeoffFace";
 import { RedlineIcon } from "./redline/RedlineChrome";
 

@@ -27,8 +27,9 @@
  * scrolls a little.
  */
 import { Stack, router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../components/Text";
 import { roleRoute } from "../lib/agent/role-ask";
 import { trackUsage } from "../lib/usage/track";
 import { useAgentStore } from "../state/agent";

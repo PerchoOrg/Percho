@@ -86,6 +86,11 @@ export function cityAroundUrl(slug: string): string {
 	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;
 }
 
+/** `/api/mobile/lang/<lang>` — the films' subtitles and the server's lines in it (phase1123). */
+export function langUrl(lang: string): string {
+	return `${apiBase()}/api/mobile/lang/${lang}`;
+}
+
 /** `/api/mobile/feed` — the stage-aware pool endpoint (spec-v3 §1.7). */
 export function feedPoolUrl(params: {
 	stage: number;

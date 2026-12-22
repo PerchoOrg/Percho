@@ -15,9 +15,10 @@
  * A place's own deck (phase404.3) ends here too, with its own line and one
  * way out: `headline` and `onBack`.
  */
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 const MIN_TOUCH = 44;
 

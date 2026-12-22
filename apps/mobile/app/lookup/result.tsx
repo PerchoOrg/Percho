@@ -22,12 +22,12 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
+import { Text } from "../../components/Text";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { HouseForSale } from "../../components/lookup/HouseForSale";
 import { SendToClient } from "../../components/lookup/SendToClient";

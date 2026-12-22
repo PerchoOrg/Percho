@@ -31,7 +31,6 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
@@ -44,6 +43,7 @@ import {
 } from "../../lib/page-bar";
 import { colors, feedHeader, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /** On the white page, or over a photo / film / dark screen. */
 export type PageBarTone = "plain" | "onPhoto";

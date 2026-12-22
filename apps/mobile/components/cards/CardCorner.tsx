@@ -130,7 +130,6 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
@@ -141,6 +140,7 @@ import {
 } from "../../lib/media/portrait";
 import { redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
+import { Text } from "../Text";
 import { RedlineIcon, type RedlineIconName } from "./redline/RedlineChrome";
 
 /** Glyph colour, shared with the label in the other corner. */

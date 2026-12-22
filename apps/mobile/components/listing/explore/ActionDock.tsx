@@ -8,8 +8,9 @@
  * repeats off. The button has the dock's whole width.
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { explore, fonts, radii } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 export interface ActionDockProps {
 	bottomInset: number;
