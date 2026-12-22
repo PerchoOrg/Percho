@@ -36,6 +36,20 @@ describe('tourFigures', () => {
     ).toEqual({ price: '$690K–$1.9M', facts: ['A+ schools', '3 min to GA-400'] });
   });
 
+  it("takes a city's median price, not its people, whose cell has the same topic", () => {
+    expect(
+      tourFigures({
+        place: { lead: 'Suwanee, GA' },
+        cells: [
+          { value: '$620K', label: 'median price', topic: 'cost' },
+          { value: '62 min', label: 'to Atlanta', topic: 'convenience' },
+          { value: '86K', label: 'people', topic: 'potential' },
+          { value: 'Excellent', label: 'schools', topic: 'schools' },
+        ],
+      }),
+    ).toEqual({ price: '$620K', facts: ['62 min to Atlanta', '86K people', 'Excellent schools'] });
+  });
+
   it('has nothing to print for a place without figures', () => {
     expect(tourFigures(undefined)).toEqual({ price: null, facts: [] });
   });

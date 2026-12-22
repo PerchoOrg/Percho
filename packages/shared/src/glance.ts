@@ -50,6 +50,15 @@ export interface PlaceGlance {
 }
 
 /**
+ * The cell that is what homes cost. By its words, not its topic: a topic is
+ * the sheet a figure opens, and a city's people open the same one
+ * (phase1113) — read by topic, "86K" stood as the price of every city in
+ * Community Picks (phase1121).
+ */
+export const isPriceCell = (cell: Pick<GlanceCell, 'label'>): boolean =>
+  /\bprice\b/.test(cell.label);
+
+/**
  * The most figures a phone keeps from a card's glance: four since phase1103.5,
  * when a community's row gained its HOA fee — at three the phone dropped it
  * while the server sent it (owner, 2026-12-21: 「还是没看到hoa 在卡片上方」).

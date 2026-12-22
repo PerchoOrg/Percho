@@ -20,7 +20,7 @@ export const WORDS = {
     const s = Math.round(seconds);
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   },
-  asking: 'asking',
+  medianPrice: 'median price',
   homesFit: (n: number, fresh: number) =>
     fresh > 0
       ? `${n} for sale that fit · ${fresh} new`

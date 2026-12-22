@@ -16,7 +16,7 @@ import {
   streamManifestUrl,
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
-import type { PlaceGlance } from '@percho/shared/glance';
+import { type PlaceGlance, isPriceCell } from '@percho/shared/glance';
 import { unstable_cache } from 'next/cache';
 
 export type SiteTour = {
@@ -41,7 +41,7 @@ export type SiteData = { tours: SiteTour[]; cityTours: SiteCityTour[] };
 
 export const EMPTY_SITE_DATA: SiteData = { tours: [], cityTours: [] };
 
-/** The card's three figures as a tile prints them: the price apart, the rest as short phrases. */
+/** The card's figures as a tile prints them: the price apart, the rest as short phrases. */
 export function tourFigures(glance: PlaceGlance | undefined): {
   price: string | null;
   facts: string[];
@@ -49,7 +49,7 @@ export function tourFigures(glance: PlaceGlance | undefined): {
   let price: string | null = null;
   const facts: string[] = [];
   for (const cell of glance?.named ?? glance?.cells ?? []) {
-    if (cell.topic === 'potential' && price === null) price = cell.value;
+    if (price === null && isPriceCell(cell)) price = cell.value;
     else facts.push(`${cell.value} ${cell.label}`);
   }
   return { price, facts };
