@@ -3,8 +3,9 @@
  * 「社区的右上角都加new」): new homes there — for the buyer, ones their agent
  * just sent; for the agent, ones not sent yet. Taps pass through it.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 export function NewBadge({ inset = 12 }: { inset?: number }) {
 	return (

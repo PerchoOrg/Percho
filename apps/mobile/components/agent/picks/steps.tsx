@@ -27,6 +27,7 @@ import {
 	filtersCount,
 	filtersLine,
 } from "@percho/shared/finder";
+import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
 import { type RefObject, useRef, useState } from "react";
 import {
@@ -50,6 +51,7 @@ import { textStyles } from "../../../theme/typography";
 import { PhotoTile, PlaceTag } from "../../PlaceTile";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
+import { ClientLanguage } from "./ClientLanguage";
 import { type KeptMap, PicksMap } from "./PicksMap";
 import { Question, Tick, ui } from "./flow-ui";
 
@@ -753,6 +755,8 @@ export function StepMessage({
 	onActive,
 	letters,
 	onLetter,
+	langOf,
+	onLang,
 	sent,
 	watchNew,
 	onWatchNew,
@@ -764,6 +768,8 @@ export function StepMessage({
 	onActive: (i: number) => void;
 	letters: Readonly<Record<string, Letter>>;
 	onLetter: (client: string, patch: Partial<Letter>) => void;
+	langOf: (client: string) => Lang;
+	onLang: (client: string, lang: Lang) => void;
 	sent: readonly string[];
 	watchNew: boolean;
 	onWatchNew: (on: boolean) => void;
@@ -781,6 +787,10 @@ export function StepMessage({
 				onActive={onActive}
 				sent={sent}
 				greeting={greeting}
+			/>
+			<ClientLanguage
+				value={langOf(client)}
+				onChange={(lang) => onLang(client, lang)}
 			/>
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />

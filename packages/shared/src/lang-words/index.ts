@@ -17,10 +17,11 @@ import { CARDS } from './cards';
 import { COMPARE } from './compare';
 import { DATES } from './dates';
 import { HOMES } from './homes';
+import { PICKS } from './picks';
 import { PLACES } from './places';
 import { SEARCH } from './search';
 
-export const PARTS = { ACCOUNT, CARDS, COMPARE, DATES, HOMES, PLACES, SEARCH };
+export const PARTS = { ACCOUNT, CARDS, COMPARE, DATES, HOMES, PICKS, PLACES, SEARCH };
 
 export const WORDS: Readonly<Record<string, Said>> = {
   ...ACCOUNT,
@@ -28,6 +29,7 @@ export const WORDS: Readonly<Record<string, Said>> = {
   ...COMPARE,
   ...DATES,
   ...HOMES,
+  ...PICKS,
   ...PLACES,
   ...SEARCH,
 };

@@ -3,7 +3,9 @@
  * /api/mobile/picks`, found by the account's email: the lists they followed
  * with it on the page.
  */
+import type { Lang } from "@percho/shared/lang";
 import { placesWords } from "@percho/shared/picks";
+import type { SpokenLine } from "@percho/shared/subtitle-lines";
 import type { Result } from "../agent/api";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
@@ -91,6 +93,8 @@ export type BuyerPickPlace = {
 	homesAll: number;
 	reason: string | null;
 	film: { url: string; poster: string } | null;
+	/** Its film's subtitles in the page's language, a list a sentence (phase1135); absent from an older server. */
+	subtitles?: SpokenLine[][];
 	homesInBudget: BuyerPickHome[];
 	/** A maybe and a pass's reason are a buyer's own page's (phase1063). */
 	reaction: {
@@ -105,10 +109,12 @@ export type BuyerPickPlace = {
 };
 
 export type BuyerPickPage =
-	| { closed: true; agentName: string }
+	| { closed: true; agentName: string; lang?: Lang }
 	| {
 			closed: false;
 			code: string;
+			/** What the agent chose for this client (phase1135); absent from an older server. */
+			lang?: Lang;
 			clientName: string;
 			title: string;
 			note: string | null;
