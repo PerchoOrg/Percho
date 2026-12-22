@@ -1,0 +1,77 @@
+/**
+ * A film's subtitles in another language (phase1123). PURE.
+ *
+ * The voice stays English, so a translated line has no time of its own: it
+ * stands for a run of the English lines, first to last, and is shown while
+ * they are spoken. A film cut again with the same words keeps its translation
+ * and takes the new cut's times.
+ */
+import { createHash } from 'node:crypto';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
+import { z } from 'zod';
+
+/** [first English line, last English line, the text]. */
+export type FilmLine = readonly [first: number, last: number, text: string];
+
+export const filmLinesSchema = z.array(
+  z.tuple([z.number().int().min(0), z.number().int().min(0), z.string().trim().min(1)]),
+);
+
+export const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+
+/** What a film's translation is found by: its English lines, and nothing about the cut. */
+export const filmSource = (subtitles: readonly FilmSubtitle[]) =>
+  subtitles.map((s) => s.text).join('\n');
+
+/**
+ * The widest line the card has room for, in ems of 15 pt type — the figure the
+ * render worker cuts English to (`captions.py`, `MAX_EM`). The phone shrinks a
+ * line to 0.8 before it cuts it off, so one past this is small, not lost.
+ */
+export const MAX_EM = 246 / 15;
+export const MAX_SHRUNK_EM = MAX_EM / 0.8;
+
+/**
+ * About how wide a line is, in ems: a Chinese character or a Hangul block is
+ * one, a Latin letter about half. Near enough to keep a line on the card; the
+ * phone does the measuring.
+ */
+export function lineEm(text: string): number {
+  let em = 0;
+  for (const ch of text) {
+    if (/[　-ヿ㐀-鿿＀-￯]/.test(ch)) em += 1;
+    else if (/[가-힯]/.test(ch)) em += 0.92;
+    else if (/[MWmw%]/.test(ch)) em += 0.95;
+    else if (/[A-Z0-9$&]/.test(ch)) em += 0.66;
+    else if (/[ .,'’:;!¡ijltfr|-]/.test(ch)) em += 0.33;
+    else em += 0.56;
+  }
+  return em;
+}
+
+/** Why these lines cannot be this film's, or null when they can. */
+export function filmLinesProblem(count: number, lines: readonly FilmLine[]): string | null {
+  let next = 0;
+  for (const [first, last, text] of lines) {
+    if (first !== next) return `line "${text}" starts at ${first}, not ${next}`;
+    if (last < first) return `line "${text}" ends before it starts`;
+    if (lineEm(text) > MAX_SHRUNK_EM) return `line "${text}" is too wide`;
+    next = last + 1;
+  }
+  return next === count ? null : `lines end at ${next - 1} of ${count - 1}`;
+}
+
+/** The lines on the film's clock: each from its first English line to its last. */
+export function putOnFilm(
+  subtitles: readonly FilmSubtitle[],
+  lines: readonly FilmLine[],
+): [from: number, to: number, text: string][] | null {
+  if (filmLinesProblem(subtitles.length, lines) !== null) return null;
+  return lines.flatMap(([first, last, text]) => {
+    const from = subtitles[first]?.from;
+    const to = subtitles[last]?.to;
+    return from === undefined || to === undefined
+      ? []
+      : [[from, to, text] as [number, number, string]];
+  });
+}

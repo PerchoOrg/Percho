@@ -4864,6 +4864,36 @@ export type Database = {
           },
         ]
       }
+      translations: {
+        Row: {
+          created_at: string
+          kind: string
+          lang: string
+          model: string
+          source: string
+          source_sha: string
+          value: Json
+        }
+        Insert: {
+          created_at?: string
+          kind: string
+          lang: string
+          model: string
+          source: string
+          source_sha: string
+          value: Json
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          lang?: string
+          model?: string
+          source?: string
+          source_sha?: string
+          value?: Json
+        }
+        Relationships: []
+      }
     }
     Views: {
       community_like_counts: {

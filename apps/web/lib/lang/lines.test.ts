@@ -1,0 +1,50 @@
+import type { CityDetailDTO } from '@percho/shared/city';
+import type { CommunityProfile } from '@percho/shared/community-profile';
+import { describe, expect, it } from 'vitest';
+import { aroundLines, cityLines, communityLines } from './lines';
+
+const city = {
+  name: 'Suwanee',
+  rankings: [{ rank: '#1', title: 'Best Places to Live', scope: 'in Georgia', source: {} }],
+  history: [{ year: '1949', short: 'City incorporation', text: 'Suwanee became a city.' }],
+  planning: [{ title: '2040 plan', text: 'Most new building\n is infill.' }],
+  stats: [{ label: 'Median rent', value: '$1,900', note: 'a month · ACS 2020–2024' }],
+  compare: { rows: [{ label: 'Median household income · county', takeaway: '1.2× the state' }] },
+  gettingAround: [{ label: 'Buckhead · 31 mi', value: "the city's roads out" }],
+  education: { measure: 'Graduate in 4 years · class of 2026', note: 'One district.', schools: [] },
+  growth: { takeaway: '+13% from 2010 to 2020' },
+  tourSegments: [{ name: 'Town Center Park' }],
+} as unknown as CityDetailDTO;
+
+describe('the lines a page draws', () => {
+  it('lists a city’s free text, two facts on one line apart', () => {
+    const lines = cityLines(city);
+    expect(lines).toContain('Best Places to Live');
+    expect(lines).toContain('Suwanee became a city.');
+    expect(lines).toContain('Most new building is infill.');
+    expect(lines).toContain('class of 2026');
+    expect(lines).toContain('Median household income');
+    expect(lines).toContain('county');
+  });
+
+  it('lists no name', () => {
+    expect(cityLines(city)).not.toContain('Suwanee');
+    expect(cityLines(city)).not.toContain('Town Center Park');
+  });
+
+  it('lists a community’s events and dues, and nothing for a bare profile', () => {
+    const profile = {
+      events: [
+        { date: '2026-12-04', title: 'Lights on the Loop', where: 'Alpha Loop · nightly, free' },
+      ],
+    } as unknown as CommunityProfile;
+    expect(communityLines(profile)).toEqual(['Lights on the Loop', 'Alpha Loop', 'nightly, free']);
+    expect(communityLines({} as CommunityProfile)).toEqual([]);
+  });
+
+  it('lists what a place around it is, not what it is called', () => {
+    expect(
+      aroundLines({ kinds: [{ places: [{ type: 'Park', summary: 'A park with a lake.' }, {}] }] }),
+    ).toEqual(['Park', 'A park with a lake.']);
+  });
+});

@@ -34,6 +34,7 @@
     "film:review": "tsx ../../scripts/admin/film-review.ts",
     "spotlights": "tsx ../../scripts/admin/run-spotlights.ts",
     "share-cuts": "tsx ../../scripts/admin/run-share-cuts.ts",
+    "app:translate": "tsx ../../scripts/admin/translate-app.ts",
     "picks:notify": "tsx ../../scripts/admin/notify-community-picks.ts",
     "requests:notify": "tsx ../../scripts/admin/notify-community-requests.ts",
     "mac-report": "tsx ../../scripts/admin/mac-report.ts",
