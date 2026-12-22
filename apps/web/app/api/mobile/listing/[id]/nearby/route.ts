@@ -21,6 +21,8 @@ import { createAnonClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 /** Buyer-facing labels for the intent buckets. */
 const BUCKET_LABELS: Record<string, string> = {

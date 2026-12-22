@@ -10,6 +10,9 @@ import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// Asked every minute and builds a feed: a slow one ends before the next begins,
+// where it used to run on for five minutes and pile up (phase1129).
+export const maxDuration = 20;
 
 export async function GET() {
   const started = Date.now();

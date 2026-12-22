@@ -21,6 +21,8 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 /**
  * How much of the swipe log one request reads, newest first. Enough for

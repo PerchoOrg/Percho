@@ -620,7 +620,9 @@ export async function sharedFilm(
         trimS: endCardTrim(cut.ordered_clips),
       };
   }
-  const uid = (await fetchVerticalVideos(db)).byCommunity.get(community.id);
+  const uid = (await fetchVerticalVideos(db, { communityIds: [community.id] })).byCommunity.get(
+    community.id,
+  );
   if (!uid) return null;
   const { data: cut } = await db
     .from('tour_assemblies')

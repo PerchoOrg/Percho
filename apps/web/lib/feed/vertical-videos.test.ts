@@ -100,6 +100,11 @@ describe('fetchVerticalVideos', () => {
           done({ data: tables[table] ?? [], error: null }),
       };
       for (const step of ['select', 'eq', 'order']) q[step] = () => q;
+      q.range = (from: number, to: number) => ({
+        // biome-ignore lint/suspicious/noThenProperty: as above.
+        then: (done: (r: { data: unknown[]; error: null }) => void) =>
+          done({ data: (tables[table] ?? []).slice(from, to + 1), error: null }),
+      });
       q.in = (column: string, values: unknown) => {
         ins.push([table, column, values]);
         return q;
@@ -149,5 +154,27 @@ describe('fetchVerticalVideos', () => {
       ['a', 'new'],
       ['b', 'spotlight'],
     ]);
+  });
+
+  it('reads past the first thousand cuts (phase1129)', async () => {
+    const cuts = Array.from({ length: 1001 }, (_, i) => ({ ...row(`c${i}`, `u${i}`), id: `${i}` }));
+    const videos = await fetchVerticalVideos(clientWith({ tour_assemblies: cuts }).client);
+    expect(videos.byCommunity.get('c1000')).toBe('u1000');
+  });
+
+  it("reads a place's own films only, and homes' films when asked (phase1129)", async () => {
+    const own = clientWith({ tour_assemblies: [{ ...row('a', 'film'), id: '1' }] });
+    await fetchVerticalVideos(own.client, { communityIds: ['a'] });
+    expect(own.ins[0]).toEqual(['tour_assemblies', 'community_id', ['a']]);
+    expect(own.read).not.toContain('listing_videos');
+
+    const withHomes = clientWith({
+      listing_videos: [{ listing_id: 'h', cf_video_id: 'home', sort_order: 0 }],
+    });
+    const videos = await fetchVerticalVideos(withHomes.client, {
+      communityIds: ['a'],
+      listings: true,
+    });
+    expect(videos.byListing.get('h')).toBe('home');
   });
 });
