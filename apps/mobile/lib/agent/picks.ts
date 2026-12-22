@@ -2,7 +2,6 @@
  * What a Community Picks list says about itself on the agent's screens
  * (phase888) — the lines under a client's name. Pure.
  */
-import { type PlaceGlance, isPriceCell } from "@percho/shared/glance";
 import { usdShort } from "@percho/shared/money";
 import { greetingName, placesWords } from "@percho/shared/picks";
 import type { PickListItem } from "./api";
@@ -160,7 +159,7 @@ export function newHomesMessage(
 export function homesButtonLabel(
 	homes: number,
 	fresh: number,
-	/** On a buyer's own page the homes are those that fit what they asked for (phase1063.8). */
+	/** The homes are those that fit more than a budget: a buyer's own page (phase1063.8), or bedrooms or a size asked for (phase1127). */
 	fit = false,
 ): string {
 	if (fit) {
@@ -311,17 +310,6 @@ export function pickTags(p: {
 		...schools,
 		...facts.filter((f) => !schools.includes(f)),
 	];
-}
-
-/** The same from a place's glance, as a card prints it (a city's, in the City picker). */
-export function glanceLine(glance: PlaceGlance | undefined): string {
-	let price: string | null = null;
-	const facts: string[] = [];
-	for (const cell of glance?.named ?? glance?.cells ?? []) {
-		if (price === null && isPriceCell(cell)) price = cell.value;
-		else facts.push(`${cell.value} ${cell.label}`);
-	}
-	return figuresLine(price, facts);
 }
 
 export type PickFilter = "all" | PickStatusTone;

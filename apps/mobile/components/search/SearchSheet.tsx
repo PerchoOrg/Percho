@@ -23,6 +23,7 @@ import {
 	findPlaces,
 	leftWith,
 	partKey,
+	searchWhereWords,
 	toggled,
 } from "@percho/shared/finder";
 import { usdPrice } from "@percho/shared/money";
@@ -56,7 +57,10 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  * closes and says how many places that leaves. Chosen fills green, as the
  * buttons over the result do.
  *
- * The agent's Picks keep their own sheet (`FinderSheet`).
+ * The agent's Picks open all of it as one sheet, "all", from one Filters
+ * button (phase1127; owner, 2026-12-21: 「感觉按钮太多 能不能搜索框和filter放在
+ * 一行？」, then ① off `/demos/picks-filter-v2`): Where is a row that opens
+ * its own page in the sheet, the price, the home type and More stand in place.
  */
 import { Children, type ReactNode, useEffect, useMemo, useState } from "react";
 import {
@@ -72,7 +76,7 @@ import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
 import { RangeSlider } from "./RangeSlider";
 
-export type SearchSheetName = "where" | "price" | "kinds" | "more";
+export type SearchSheetName = "where" | "price" | "kinds" | "more" | "all";
 
 interface Props {
 	sheet: SearchSheetName | null;
@@ -87,6 +91,7 @@ const TITLE: Record<SearchSheetName, string> = {
 	price: "Price",
 	kinds: "Home type",
 	more: "More",
+	all: "Filters",
 };
 
 const LAST = BUDGET_STEPS.length - 1;
@@ -111,77 +116,123 @@ export function SearchSheet(props: Props) {
 	const [dragged, setDragged] = useState<FinderFilters["budget"] | undefined>(
 		undefined,
 	);
+	/** A thumb is held: the list under it must not take the drag for a scroll. */
+	const [held, setHeld] = useState(false);
+	/** In the one sheet, Where's own page is open. */
+	const [inWhere, setInWhere] = useState(false);
 	useEffect(() => {
+		setInWhere(false);
 		if (sheet !== "price") setDragged(undefined);
 	}, [sheet]);
+	const view = sheet === "all" && inWhere ? "where" : sheet;
 	const shown =
 		dragged === undefined ? filters : { ...filters, budget: dragged };
 	const left = findPlaces(places, shown, "all").length;
 
 	const reset = () => {
-		if (sheet === "where") onChange({ where: [], commute: null });
-		else if (sheet === "price") {
+		if (view === "where") onChange({ where: [], commute: null });
+		else if (view === "all") {
+			setDragged(undefined);
+			onChange(NO_FILTERS);
+		} else if (view === "price") {
 			setDragged(undefined);
 			onChange({ budget: null });
-		} else if (sheet === "kinds") onChange({ kinds: [] });
-		else if (sheet === "more") {
+		} else if (view === "kinds") onChange({ kinds: [] });
+		else if (view === "more") {
 			onChange(
 				Object.fromEntries(SEARCH_MORE_GROUPS.map((g) => [g, NO_FILTERS[g]])),
 			);
 		}
 	};
 
+	const price = (
+		<Price
+			budget={shown.budget}
+			onGrab={() => setHeld(true)}
+			onDrag={setDragged}
+			onLetGo={(budget) => {
+				setHeld(false);
+				setDragged(budget);
+				onChange({ budget });
+			}}
+		/>
+	);
+
 	return (
 		<BottomSheet
 			visible={sheet !== null}
-			detent={sheet === "where" || sheet === "more" ? "large" : "medium"}
+			detent={sheet === "price" || sheet === "kinds" ? "medium" : "large"}
 			onClose={onClose}
 		>
-			{sheet && (
+			{sheet && view && (
 				<View style={styles.fill}>
 					<View style={styles.head}>
-						<Text style={styles.title}>{TITLE[sheet]}</Text>
+						{view === sheet ? (
+							<Text style={styles.title}>{TITLE[view]}</Text>
+						) : (
+							<Pressable
+								onPress={() => setInWhere(false)}
+								hitSlop={10}
+								accessibilityRole="button"
+								accessibilityLabel="Back to all filters"
+							>
+								<Text style={styles.title}>‹ {TITLE[view]}</Text>
+							</Pressable>
+						)}
 						<Pressable onPress={reset} hitSlop={10} accessibilityRole="button">
-							<Text style={styles.reset}>Reset</Text>
+							<Text style={styles.reset}>
+								{view === "all" ? "Clear all" : "Reset"}
+							</Text>
 						</Pressable>
 					</View>
 					<ScrollView
+						// Where's page and the one it opened from each start at their top.
+						key={view}
 						style={styles.fill}
 						contentContainerStyle={styles.body}
 						keyboardShouldPersistTaps="handled"
 						// Price needs no scrolling, and a scroll would take the drag.
-						scrollEnabled={sheet !== "price"}
+						scrollEnabled={view !== "price" && !held}
 					>
-						{sheet === "where" && <Where {...props} />}
-						{sheet === "price" && (
-							<Price
-								budget={shown.budget}
-								onDrag={setDragged}
-								onLetGo={(budget) => {
-									setDragged(budget);
-									onChange({ budget });
-								}}
-							/>
-						)}
-						{sheet === "kinds" && (
+						{view === "where" && <Where {...props} />}
+						{view === "price" && <View style={styles.priceAlone}>{price}</View>}
+						{view === "kinds" && (
 							<Cells columns={1}>
 								{KIND_OPTIONS.map((o) =>
 									several(props, "kinds", o.value, o.label),
 								)}
 							</Cells>
 						)}
-						{sheet === "more" && <More {...props} />}
+						{view === "more" && <More {...props} />}
+						{view === "all" && (
+							<>
+								<WhereRow filters={filters} onPress={() => setInWhere(true)} />
+								<Group title={TITLE.price} />
+								{price}
+								<Group title={TITLE.kinds} />
+								<View style={styles.question}>
+									<Cells columns={3}>
+										{KIND_OPTIONS.map((o) =>
+											several(props, "kinds", o.value, o.label, true),
+										)}
+									</Cells>
+								</View>
+								<More {...props} />
+							</>
+						)}
 					</ScrollView>
 					<View style={styles.foot}>
 						<Pressable
 							style={styles.done}
-							onPress={onClose}
+							onPress={view === sheet ? onClose : () => setInWhere(false)}
 							accessibilityRole="button"
 						>
 							<Text style={styles.doneTxt}>
-								{left > 0
-									? `Show ${left} ${left === 1 ? "place" : "places"}`
-									: "Nothing matches all of it"}
+								{view !== sheet
+									? "Done"
+									: left > 0
+										? `Show ${left} ${left === 1 ? "place" : "places"}`
+										: "Nothing matches all of it"}
 							</Text>
 						</Pressable>
 					</View>
@@ -367,6 +418,34 @@ function Question({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // ─── Where ───────────────────────────────────────────────────────────────────
+
+/** Where in the one sheet: what is chosen, and the way to its page. */
+function WhereRow({
+	filters,
+	onPress,
+}: { filters: FinderFilters; onPress: () => void }) {
+	const set = filters.where.length > 0 || filters.commute !== null;
+	return (
+		<Pressable
+			style={styles.partHead}
+			onPress={onPress}
+			accessibilityRole="button"
+		>
+			<View style={styles.partWords}>
+				<Text style={styles.title}>{TITLE.where}</Text>
+				<Text
+					style={[styles.partCities, set && styles.partSet]}
+					numberOfLines={1}
+				>
+					{set
+						? searchWhereWords(filters)
+						: "City, part of Atlanta, or drive to work"}
+				</Text>
+			</View>
+			<Text style={styles.chevron}>›</Text>
+		</Pressable>
+	);
+}
 
 interface Part {
 	part: Region;
@@ -574,10 +653,12 @@ function rushOptions(props: Props, to: WorkPlace | undefined): Option[] {
 
 function Price({
 	budget,
+	onGrab,
 	onDrag,
 	onLetGo,
 }: {
 	budget: FinderFilters["budget"];
+	onGrab: () => void;
 	onDrag: (budget: FinderFilters["budget"]) => void;
 	onLetGo: (budget: FinderFilters["budget"]) => void;
 }) {
@@ -590,6 +671,7 @@ function Price({
 				stops={LAST}
 				low={low}
 				high={high}
+				onGrab={onGrab}
 				onChange={(lo, hi) => onDrag(budgetOf(lo, hi))}
 				onRelease={(lo, hi) => onLetGo(budgetOf(lo, hi))}
 				say={(stop) =>
@@ -807,7 +889,8 @@ const styles = StyleSheet.create({
 	chevronOpen: { transform: [{ rotate: "90deg" }] },
 	partBody: { gap: 8, paddingBottom: 14 },
 
-	price: { paddingTop: 22 },
+	priceAlone: { paddingTop: 14 },
+	price: { paddingTop: 8 },
 	figure: {
 		...textStyles.title2,
 		color: colors.ink,

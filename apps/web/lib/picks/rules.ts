@@ -11,14 +11,19 @@
 import { randomBytes } from 'node:crypto';
 import type { PickBrief } from '@/lib/zod/buyer-brief';
 import {
+  FEATURE_OPTIONS,
   type FinderFilters,
   KIND_WORDS,
+  LOT_MIN_OPTIONS,
   PRICE_BANDS,
   type PriceBand,
+  WORK_LABEL,
+  districtLabel,
+  whereLabel,
   whereWords,
 } from '@percho/shared/finder';
 import { gradeWord } from '@percho/shared/glance';
-import { budgetWords } from '@percho/shared/picks';
+import { budgetWords, listPriceWords } from '@percho/shared/picks';
 import { type BriefHome, homeFitsBrief } from '../buyer-briefs/page';
 
 export { budgetWords };
@@ -30,15 +35,43 @@ export function inBudget(price: number | null, bands: readonly PriceBand[]): boo
   return PRICE_BANDS.some((b) => bands.includes(b.value) && price >= b.from && price < b.to);
 }
 
+/** The conditions a home for sale can answer itself; the rest are its community's. */
+export type HomeConditions = Partial<
+  Pick<FinderFilters, 'price' | 'budget' | 'bedsMin' | 'sqftMin'>
+>;
+export type ListHome = BriefHome & { sqft: number | null };
+
+/**
+ * Whether a home for sale is one the list is about: its price, by the range or
+ * by the bands of a list made before phase1127, and as many bedrooms and as
+ * large as was asked (owner, 2026-12-21, told that a quarter of the homes for
+ * sale where "at least 4 bedrooms" passes have fewer: 「其他的听你的建议」).
+ */
+export function homeFitsFilters(home: ListHome, filters: HomeConditions): boolean {
+  if (!inBudget(home.price, filters.price ?? [])) return false;
+  const { budget, bedsMin, sqftMin } = filters;
+  if (budget && (budget.min !== null || budget.max !== null)) {
+    if (home.price === null) return false;
+    if (budget.min !== null && home.price < budget.min) return false;
+    if (budget.max !== null && home.price > budget.max) return false;
+  }
+  if (bedsMin != null && (home.beds ?? 0) < bedsMin) return false;
+  return sqftMin == null || (home.sqft ?? 0) >= sqftMin;
+}
+
+/** A list asks more of a home than its price, so "in your budget" does not say it. */
+export const asksMoreThanPrice = (filters: HomeConditions): boolean =>
+  filters.bedsMin != null || filters.sqftMin != null;
+
 /**
  * The homes a list shows and follows: those that fit its buyer's brief when it
- * holds one (phase1063), else those in its price bands.
+ * holds one (phase1063), else those that answer its conditions.
  */
 export function fitsList(
-  home: BriefHome,
-  list: { bands: readonly PriceBand[]; brief: PickBrief | null },
+  home: ListHome,
+  list: { filters: HomeConditions; brief: PickBrief | null },
 ): boolean {
-  return list.brief ? homeFitsBrief(home, list.brief) : inBudget(home.price, list.bands);
+  return list.brief ? homeFitsBrief(home, list.brief) : homeFitsFilters(home, list.filters);
 }
 
 /** The homes in budget that are neither sent nor passed over, in their order. */
@@ -70,31 +103,50 @@ export const pickUrl = (origin: string, code: string) => `${origin}/p/${code}`;
  * What a list is called until the agent says otherwise: the places and the
  * budget, "Suwanee & Johns Creek under $750K".
  */
-export function defaultTitle(filters: Pick<FinderFilters, 'where' | 'price'>): string {
+export function defaultTitle(
+  filters: Pick<FinderFilters, 'where' | 'price'> & Partial<Pick<FinderFilters, 'budget'>>,
+): string {
   const where =
     filters.where.length === 0
       ? 'Communities'
       : filters.where.length <= 2
-        ? filters.where.join(' & ')
+        ? filters.where.map(whereLabel).join(' & ')
         : whereWords(filters.where);
-  const budget = budgetWords(filters.price);
+  const budget = listPriceWords(filters);
   if (!budget) return where;
   return budget.startsWith('$') ? `${where}, ${budget}` : `${where} ${budget}`;
 }
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The conditions under a list's title: "Houses · Under $750K · Great schools or better". */
+/**
+ * The conditions under a list's title: "Houses · $500K – $900K · 4+ bedrooms ·
+ * Great schools or better". Not what the community shares (pool, gated…):
+ * lists already sent hold those and have never said them.
+ */
 export function criteriaWords(filters: Partial<FinderFilters> | null): string[] {
   const words: string[] = [];
   const kinds = filters?.kinds ?? [];
   if (kinds.length > 0) words.push(kinds.map((k) => KIND_WORDS[k]).join(' or '));
-  const budget = budgetWords(filters?.price ?? []);
+  const budget = listPriceWords(filters ?? {});
   if (budget) words.push(capital(budget));
+  if (filters?.bedsMin != null) words.push(`${filters.bedsMin}+ bedrooms`);
+  if (filters?.sqftMin != null) words.push(`${filters.sqftMin.toLocaleString('en-US')}+ sq ft`);
+  const lot = LOT_MIN_OPTIONS.find((o) => o.value === filters?.lotMin);
+  if (lot) words.push(`${lot.label} lots or larger`);
+  if (filters?.builtSince != null) words.push(`Built since ${filters.builtSince}`);
+  for (const f of FEATURE_OPTIONS) if (filters?.features?.includes(f.value)) words.push(f.label);
+  if (filters?.newHomes) words.push('New construction');
+  if (filters?.duesMax != null) words.push(`HOA at most $${filters.duesMax} a month`);
+  for (const d of filters?.districts ?? []) words.push(districtLabel(d));
   const grade = typeof filters?.grade === 'number' ? gradeWord(filters.grade) : null;
   if (grade) words.push(`${grade} schools or better`);
   if (typeof filters?.minutes === 'number')
     words.push(`${filters.minutes} min or less to a highway`);
+  if (filters?.commute?.max != null)
+    words.push(
+      `${filters.commute.max} min or less to ${WORK_LABEL[filters.commute.to]} at rush hour`,
+    );
   return words;
 }
 

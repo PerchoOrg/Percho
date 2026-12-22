@@ -123,6 +123,8 @@ export type BuyerPickPage =
 			places: BuyerPickPlace[];
 			/** "brief" on a page made for one buyer (phase1063); absent from an older server. */
 			homesAre?: "budget" | "brief";
+			/** The homes answer more than a price (phase1127); absent from an older server. */
+			homesFit?: boolean;
 			/** Tables of facts written for this buyer; absent from an older server. */
 			blocks?: {
 				title: { en: string };

@@ -28,16 +28,17 @@ import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
-import type { PickEvent, PickFilters } from '@/lib/zod/community-picks';
-import { type FinderKind, NO_FILTERS, type PriceBand } from '@percho/shared/finder';
+import { type PickEvent, type PickFilters, storedFilters } from '@/lib/zod/community-picks';
+import type { FinderKind } from '@percho/shared/finder';
 import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
 import { type PickExplore, shapeExplore } from './explore';
 import {
   type BuyerPick,
+  asksMoreThanPrice,
   buyerPicks,
   criteriaWords,
   fitsList,
-  inBudget,
+  homeFitsFilters,
   newHomes,
   pickCode,
   pickUrl,
@@ -67,7 +68,9 @@ export type PickTile = {
   price: string | null;
   /** The card's other figures: "1996 year built", "Top-rated schools". */
   facts: string[];
-  /** Active homes there in the list's budget; a city counts none. */
+  /** What homes there sold between (phase1127), as Search's tiles print it; null for a city. */
+  priceRange: { lo: number; hi: number } | null;
+  /** Active homes there that answer the list's conditions; a city counts none. */
   homes: number;
   /** All Active homes there. */
   homesAll: number;
@@ -196,14 +199,9 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
   });
 }
 
-const bandsOf = (filters: Json): PriceBand[] => {
-  const price = (filters as { price?: unknown } | null)?.price;
-  return Array.isArray(price) ? (price as PriceBand[]) : [];
-};
-
-/** What decides which homes are a list's: its buyer's brief, or its price bands. */
+/** What decides which homes are a list's: its buyer's brief, or its conditions. */
 const listOf = (row: Pick<PickRow, 'filters' | 'brief'>) => ({
-  bands: bandsOf(row.filters),
+  filters: storedFilters(row.filters),
   brief: pickBriefOf(row.brief),
 });
 
@@ -219,11 +217,13 @@ async function filmsBySlug(): Promise<Map<string, PickFilm>> {
   );
 }
 
-/** The communities that pass the conditions, as tiles, with their homes in budget counted. */
+const rangeOf = (c: { priceRange?: { lo: number; hi: number } | undefined }) =>
+  c.priceRange ? { lo: c.priceRange.lo, hi: c.priceRange.hi } : null;
+
+/** The communities that pass the conditions, as tiles, with the homes that answer them counted. */
 export async function previewPicks(filters: PickFilters, kind: FinderKind): Promise<PickTile[]> {
   const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
-  // The agent's Picks send the older conditions only; Search's own are none.
-  const ids = findCommunities(communities, { ...NO_FILTERS, ...filters }, kind);
+  const ids = findCommunities(communities, filters, kind);
   const byId = new Map(communities.map((c) => [c.id, c]));
   const [homes, films] = await Promise.all([activeHomes(ids), filmsBySlug()]);
   return ids.flatMap((id) => {
@@ -239,7 +239,8 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
         place: `${c.city}, ${c.state}`,
         cover: c.heroUrl,
         ...tourFigures(c.glance),
-        homes: here.filter((h) => inBudget(h.price, filters.price)).length,
+        priceRange: rangeOf(c),
+        homes: here.filter((h) => homeFitsFilters(h, filters)).length,
         homesAll: here.length,
         film: films.get(c.slug) ?? null,
         at: pointOf(c),
@@ -273,6 +274,7 @@ async function tilesFor(
         place: `${c.city}, ${c.state}`,
         cover: c.heroUrl,
         ...tourFigures(c.glance),
+        priceRange: rangeOf(c),
         homes: here.filter((h) => fitsList(h, list)).length,
         homesAll: here.length,
         film: films.get(c.slug) ?? null,
@@ -285,16 +287,22 @@ async function tilesFor(
 
 /** Filmed communities as tiles, every Active home counted — the address lookup's cards (phase977). */
 export async function communityTiles(ids: readonly string[]): Promise<PickTile[]> {
-  return ids.length === 0 ? [] : tilesFor(ids, { bands: [], brief: null }, await activeHomes(ids));
+  return ids.length === 0
+    ? []
+    : tilesFor(ids, { filters: {}, brief: null }, await activeHomes(ids));
 }
 
 /**
  * The filmed cities, as tiles (phase916): those named in the conditions, or
- * every one when none is named. A city without a film is not offered.
+ * every one when no place is. A city chosen on one side of town
+ * ("Suwanee|northeast") is named; a whole part of the metro names none. A city
+ * without a film is not offered.
  */
 export async function previewCities(filters: Pick<PickFilters, 'where'>): Promise<PickTile[]> {
   const all = await filmedCities();
-  return filters.where.length === 0 ? all : all.filter((c) => filters.where.includes(c.name));
+  if (filters.where.length === 0) return all;
+  const named = filters.where.map((key) => key.split('|')[0]);
+  return all.filter((c) => named.includes(c.name));
 }
 
 export async function filmedCities(): Promise<PickTile[]> {
@@ -315,6 +323,7 @@ export async function filmedCities(): Promise<PickTile[]> {
               place: `${u.name}, ${u.state}`,
               cover: u.heroUrl ?? '',
               ...tourFigures(u.glance),
+              priceRange: null,
               homes: 0,
               homesAll: 0,
               film: {
@@ -791,7 +800,7 @@ export async function sendPicks(
   }
 
   const homes = await activeHomes(ids);
-  const sent = homes.filter((h) => inBudget(h.price, input.saved.filters.price)).map((h) => h.id);
+  const sent = homes.filter((h) => homeFitsFilters(h, input.saved.filters)).map((h) => h.id);
   const picks: PickDetail[] = [];
   for (const client of input.clients) {
     const id = await insertPick({
@@ -854,7 +863,7 @@ export async function savedDetail(agentId: string, id: string): Promise<SavedDet
     placesFor(
       saved.cityIds,
       saved.communityIds,
-      { bands: bandsOf(saved.filters), brief: null },
+      { filters: storedFilters(saved.filters), brief: null },
       homes,
     ),
     listPicks(agentId),
@@ -1076,6 +1085,8 @@ export type PickPage =
       anchor: { name: string; lat: number; lng: number } | null;
       /** What the homes under each community are: in the budget, or fitting the buyer's brief (phase1063). */
       homesAre: 'budget' | 'brief';
+      /** The homes answer more than a price (phase1127): "that fit", not "in your budget". */
+      homesFit: boolean;
       /**
        * The client's answers as they stand have been sent to the agent: false
        * before the first send, and again once an answer changes after it.
@@ -1170,8 +1181,9 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     clientName: row.client_name,
     title: row.title,
     note: row.note,
-    criteria: brief ? briefWords(brief) : criteriaWords(row.filters as Partial<PickFilters> | null),
+    criteria: brief ? briefWords(brief) : criteriaWords(list.filters),
     homesAre: brief ? 'brief' : 'budget',
+    homesFit: brief !== null || asksMoreThanPrice(list.filters),
     blocks: brief?.blocks ?? [],
     cityLimits,
     anchor: brief?.anchor

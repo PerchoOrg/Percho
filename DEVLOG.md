@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 02:57 UTC — phase1127: Send picks' "Choose communities" — one row, Search's filters as one sheet, photo tiles; a list's homes follow its bedrooms and size
+
+**Owner**: 「1」 (①) off `/demos/picks-filter-v2`, with 「a」 and 「其他的听你的建议」 off v1.
+**Phone**
+- Step 2: the title and a line of what it does; a box that finds by community or city beside one Filters button, both staying as the list scrolls; the filters set on a line under them, with Clear; Search's photo tiles two across (`PhotoTile`) with a tick and "3 homes for sale". A city's film comes when the filters or the box name the city. The tray waits for the first pick. A `FlatList` now: all 244 cards used to be mounted at once.
+- Saved picks: words at the bar's right, for an agent who has some; Back returns to the communities.
+- `SearchSheet` gains `"all"`: Where as a row that opens its own page, Price, Home type and More's three groups in one sheet, the same parts Search's four buttons open. The list does not scroll while a price thumb is held (`RangeSlider` `onGrab`).
+- Gone: `FinderSheet`, `PickerSheet`, and the shared finder's option lists, counts and words that only they used. The rules for bands, highway minutes and kinds stay: older apps send them, older lists hold them.
+- A draft or saved picks from before are read by `keptFilters`, as a kept search is: a run of bands becomes a range, highway minutes are let go.
+**Server** (live at deploy)
+- `pickFiltersSchema` takes every one of Search's groups; it stripped them. `storedFilters` reads a list of either age.
+- `homeFitsFilters`: the homes a client sees, the count on a tile and the new-home notices answer the price (range or bands), the bedrooms and the square feet. A home that does not say its size is out when a size is asked, as one with no price is. The notifier reads `sqft` for it.
+- The client's page says "that fit" instead of "in your budget" once bedrooms or a size is asked (`homesFit`; `homesAre` still says whether it is a buyer's own page). The line under its title says the new conditions.
+- `previewCities` reads Where's keys: "Suwanee|northeast" names Suwanee, "|north" names no city. `PickTile.priceRange`.
+**Decisions**: what a community shares (pool, gated…) is still not said on the client's page: lists already sent hold it and never said it, and he was told those do not change. Tiles that only come close leave out the homes count: it was not held to the filters.
+**Seen and left**: filters changed after Create picks do not reach the list already made; only its places, title and note do (as before).
+**Checks**: typecheck clean; tests green (mobile 1448, web 2564; new: the schema, `homeFitsFilters`, the words, the draft); unreachable ok; biome clean on the changed files. The real screen walked in Chrome through react-native-web, the live communities behind a mocked server that parses with the real schema: typing, every filter, the price drag, ticks, Continue to Create, Saved picks → Use, an old draft. Not on a device: the price drag inside the scrolling sheet is the thing to try first.
+**Next steps**: OTA on his word (bases in phase1125).
+
 ## 2026-12-22 02:50 UTC — phase1126: demo — Send picks' step 1 with the ＋ inside the search box, one button fewer
 
 **Owner**, on phase1117's "＋ New client" row: 「搜索框右侧加一个加号如何？少一个button 里写的字重新设计」.

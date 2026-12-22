@@ -9,7 +9,15 @@
  * (phase879). Pure.
  */
 
-import { KIND_WORDS, PRICE_BANDS, type FinderFilters, type PriceBand } from "./finder";
+import {
+	KIND_WORDS,
+	PRICE_BANDS,
+	type FinderFilters,
+	type PriceBand,
+	commuteWords,
+	budgetWords as rangeOf,
+	whereLabel,
+} from "./finder";
 import { usdPrice } from "./money";
 
 /** At most this many communities in one list (owner: 「一次最多可以选10个分享」). */
@@ -100,19 +108,38 @@ export function budgetWords(price: readonly PriceBand[]): string | null {
 }
 
 /**
- * The conditions in a few words (phase904): "Suwanee, Johns Creek,
- * $500K – $750K, Houses". Cities past three are counted.
+ * What a list's homes cost, mid-sentence: its range since phase1127, or the
+ * bands of a list made before; null when any price will do.
  */
-export function conditionsWords(
-	filters: Pick<FinderFilters, "where" | "price" | "kinds">,
-): string {
+export function listPriceWords(
+	filters: Partial<Pick<FinderFilters, "price" | "budget">>,
+): string | null {
+	const range = rangeOf(filters.budget ?? null, "");
+	return range
+		? range.replace(/^Up/, "up")
+		: budgetWords(filters.price ?? []);
+}
+
+/** The conditions a list is named by; the last two are absent from a list made before phase1127. */
+export type NamedConditions = Pick<FinderFilters, "where" | "price" | "kinds"> &
+	Partial<Pick<FinderFilters, "budget" | "commute">>;
+
+/**
+ * The conditions in a few words (phase904): "Suwanee, Johns Creek,
+ * $500K – $750K, Houses", "North Atlanta, 45 min to Perimeter". Places past
+ * three are counted.
+ */
+export function conditionsWords(filters: NamedConditions): string {
+	const places = [...new Set(filters.where.map(whereLabel))];
 	const where =
-		filters.where.length <= 3
-			? filters.where.join(", ")
-			: `${filters.where.slice(0, 2).join(", ")} +${filters.where.length - 2}`;
+		places.length <= 3
+			? places.join(", ")
+			: `${places.slice(0, 2).join(", ")} +${places.length - 2}`;
 	return [
 		where,
-		budgetWords(filters.price),
+		// A place of work with no most narrowed nothing.
+		filters.commute?.max != null ? commuteWords(filters.commute) : null,
+		listPriceWords(filters),
 		filters.kinds.length > 0 ? filters.kinds.map((k) => KIND_WORDS[k]).join(" or ") : null,
 	]
 		.filter(Boolean)
@@ -128,7 +155,7 @@ export function conditionsWords(
  */
 export function picksName(
 	clients: readonly string[],
-	filters: Pick<FinderFilters, "where" | "price" | "kinds">,
+	filters: NamedConditions,
 	places: { communities: number; cities: number } = { communities: 1, cities: 0 },
 ): string {
 	const names = clients.map(greetingName);
