@@ -16,7 +16,8 @@ export const metadata = {
  * recording (`/api/mobile/contributions`, Spotlights) that AI models process;
  * the app reads location only while a Spotlight photo is taken
  * (`lib/agent/device.ts`); a home's "Request a tour" posts `/api/leads`, while
- * an agent card's Contact opens the phone's own mail app.
+ * an agent's Call and Email open the phone's own apps. Messages to an agent
+ * are kept by Percho (phase1137).
  * Change what the product collects and this page has to change with it.
  * NOT reviewed by counsel.
  */
@@ -40,8 +41,8 @@ export default function PrivacyPage() {
           <strong>Account information</strong> — when you sign in with Apple, with Google, or with
           an email address and a password, we store the email address (or the private relay address
           Apple provides) and a user id. A password is kept only in hashed form by our
-          authentication provider; we cannot read it. Apple or Google may also share your name,
-          which we do not currently use.
+          authentication provider; we cannot read it. Apple or Google may also share your name; we
+          use it only as the name an agent sees when you send them a message.
         </li>
         <li>
           <strong>Saves</strong> — the neighborhoods, cities and homes you save are stored on your
@@ -85,9 +86,14 @@ export default function PrivacyPage() {
         <li>
           <strong>Tour requests</strong> — when you ask for a tour of a home in the app, you give us
           your name, email address, an optional phone number and a message. We forward these to the
-          agent responsible for that home and keep a copy so we can follow up. The contact button on
-          an agent&apos;s own card is different: it opens your phone or mail app, and Percho does
-          not see what you send.
+          agent responsible for that home and keep a copy so we can follow up.
+        </li>
+        <li>
+          <strong>Messages with an agent</strong> — what you and an agent write to each other in the
+          app, and the neighborhood you wrote from. The agent sees your name and your messages, not
+          your email address or your saves. Percho&apos;s team reads a conversation only if one of
+          you reports it, or to keep the Service safe. Call and Email are different: they open your
+          phone&apos;s own apps, and Percho does not see what is said there.
         </li>
         <li>
           <strong>Technical logs</strong> — our hosting providers record standard request logs (IP
@@ -116,8 +122,8 @@ export default function PrivacyPage() {
           To see which features are used, and to prevent fraud, abuse and violations of our Terms.
         </li>
         <li>
-          To send transactional email, such as a sign-in code. We do not send marketing email
-          without asking first, and we do not sell your email.
+          To send transactional email, such as a sign-in code or word that an agent has answered
+          you. We do not send marketing email without asking first, and we do not sell your email.
         </li>
       </ul>
 
@@ -132,15 +138,17 @@ export default function PrivacyPage() {
         video delivery (Cloudflare), email (Resend), sign-in (Apple and Google) and app updates
         (Expo); (b) AI service providers that process photos, video and voice recordings to make
         tours — Google, and video models reached through OpenRouter; (c) the agent for a home, when
-        you request a tour of it; (d) law enforcement when required by valid legal process. We do
-        not sell personal information, and we do not share it with advertisers or data brokers.
+        you request a tour of it, and an agent you write to; (d) law enforcement when required by
+        valid legal process. We do not sell personal information, and we do not share it with
+        advertisers or data brokers.
       </p>
 
       <h2>4. Your choices</h2>
       <ul>
         <li>
           <strong>Delete your account</strong> in the app: You, then your account, then Delete
-          account. This permanently removes your account, your saves and your reviews.
+          account. This permanently removes your account, your saves, your reviews and your
+          messages.
         </li>
         <li>
           <strong>Take back what you sent.</strong> To have photos, video or a voice recording
@@ -178,9 +186,10 @@ export default function PrivacyPage() {
       <h2>6. Retention</h2>
       <p>
         Account data is kept until you delete your account. Tour requests are kept for as long as
-        the agent may reasonably need to follow up. Material you sent is kept for as long as it is
-        used in a tour, or until you ask us to remove it. Usage information is kept under the random
-        identifier; once you delete your account it can no longer be linked to an account.
+        the agent may reasonably need to follow up. Messages are kept until either of you deletes
+        your account. Material you sent is kept for as long as it is used in a tour, or until you
+        ask us to remove it. Usage information is kept under the random identifier; once you delete
+        your account it can no longer be linked to an account.
       </p>
 
       <h2>7. Children</h2>
