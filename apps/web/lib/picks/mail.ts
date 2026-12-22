@@ -49,7 +49,7 @@ export function agentMail(p: { clientName: string; title: string; homes: readonl
       '',
       ...p.homes.map((h) => `· ${homeLine(h)}`),
       '',
-      `To send them: open Percho, then You → Community Picks → ${p.clientName}.`,
+      `To send them: open Percho, then Agent → ${p.clientName}.`,
       'They are not sent until you do.',
       '',
       'Percho',

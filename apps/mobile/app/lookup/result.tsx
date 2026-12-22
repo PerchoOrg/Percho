@@ -1,8 +1,10 @@
 /**
- * `/lookup/result?q=…&from=agent|search` — which community a home is in
- * (phase977; `/demos/address-lookup-v2` screens 5–7). Opened from Look up a
- * home on the Agent tab, and from the address row a typed search shows
- * (owner: 「buyer 搜索房子地址要有支持」).
+ * `/lookup/result?q=…` — which community a home is in (phase977;
+ * `/demos/address-lookup-v2` screens 5–7). Opened from the address row
+ * Search shows for a typed address or a pasted link (owner: 「buyer 搜索房子
+ * 地址要有支持」). The Agent tab had a page of its own that led here, "Look up
+ * a home", until phase1148 (owner 2026-12-22: 「look up a home 这个我们search
+ * 里有支持 还需要单独放在这里吗？」, then 「拿掉」).
  *
  *   · In a filmed community: its tour, name and figures; the home itself
  *     when it is an Active FMLS home there (price and rooms as the feed
@@ -47,7 +49,6 @@ import {
 import { homeLines } from "../../lib/place/lines";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
-import { useLookupsStore } from "../../state/lookups";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -66,17 +67,15 @@ function openPlace(t: PickTile) {
 }
 
 export default function LookupResultScreen() {
-	const { q = "", from } = useLocalSearchParams<{
-		q?: string;
-		from?: string;
-	}>();
-	const source = from === "agent" ? "agent" : "search";
+	const { q = "" } = useLocalSearchParams<{ q?: string }>();
 	const { width } = useWindowDimensions();
 	const session = useAuthStore((s) => s.session);
 	const agentFor = useAgentStore((s) => s.userId);
 	const agent = useAgentStore((s) => s.agent);
 	const isAgent = !!session && agentFor === session.user.id && !!agent;
-	const addRecent = useLookupsStore((s) => s.add);
+	// The log keeps an agent's lookups apart from a buyer's, as it did when
+	// an agent had a page of their own for them.
+	const source = isAgent ? "agent" : "search";
 	const homesOn = useHomesOn();
 
 	const [result, setResult] = useState<LookupResult | null>(null);
@@ -94,16 +93,6 @@ export default function LookupResultScreen() {
 			if (!live) return;
 			if (!r) return setFailed(true);
 			setResult(r);
-			if (r.address && session && source === "agent") {
-				const where = r.community?.name ?? "No community";
-				addRecent(session.user.id, {
-					q,
-					line: r.address.line,
-					where: `${where} · ${r.address.place}`,
-					filmed: !!r.community?.filmed,
-					cover: r.card?.cover ?? null,
-				});
-			}
 		});
 		return () => {
 			live = false;

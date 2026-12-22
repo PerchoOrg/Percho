@@ -1,4 +1,4 @@
-import { addressFromLink, looksLikeAddress, lookupInput } from '@percho/shared/lookup';
+import { addressFromLink, hasLink, looksLikeAddress, lookupInput } from '@percho/shared/lookup';
 import { describe, expect, it } from 'vitest';
 
 describe('addressFromLink', () => {
@@ -67,6 +67,17 @@ describe('looksLikeAddress', () => {
     expect(looksLikeAddress('Medlock Bridge')).toBe(false);
     expect(looksLikeAddress('850')).toBe(false);
     expect(looksLikeAddress('400 1')).toBe(false);
+  });
+});
+
+describe('hasLink', () => {
+  it('tells a link from words, whether or not the link is a home', () => {
+    expect(hasLink('https://www.zillow.com/alpharetta-ga/')).toBe(true);
+    expect(
+      hasLink('look at zillow.com/homedetails/850-Lake-Medlock-Dr-Alpharetta-GA-30005/1_zpid/'),
+    ).toBe(true);
+    expect(hasLink('850 Lake Medlock Dr')).toBe(false);
+    expect(hasLink('Medlock Bridge')).toBe(false);
   });
 });
 

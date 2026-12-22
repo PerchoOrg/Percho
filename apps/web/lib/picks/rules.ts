@@ -159,7 +159,8 @@ export type BuyerPick = {
   code: string;
   url: string;
   title: string;
-  agent: { name: string; photoUrl: string | null; brokerage: string | null };
+  /** `id` since phase1148: the app puts an agent's lists on the row of its messages with them. */
+  agent: { id: string; name: string; photoUrl: string | null; brokerage: string | null };
   communities: number;
   /** Cities picked for their own film (phase916). */
   cities: number;

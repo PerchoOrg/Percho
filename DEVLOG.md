@@ -29,6 +29,26 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 21:29 UTC — phase1148: a buyer's Messages tab; the Agent tab with every client, a ＋ and two ways in; Look up a home into Search
+
+**Owner**: 「做」, after his picks on `/demos/messages-tab-v1` … `v5` (phase1138, 1140, 1142–1144): plan A (「方案a比较好」), Look up a home 「拿掉」, the Agent page as he drew it in words (「community picks /my spotlights 并且右上角有个加号（子页面也要加号）」), and 「3」 for the two buttons: light grey, the ＋ the one green button.
+**A buyer**
+- The bar is Feed, Search, Saved, **Messages**, You (`components/TabBar.tsx`; a "chat" glyph added to both tab fonts by `scripts/icon-fonts/build-tabbar-icon-font.py`). The unread count is on Messages, off You.
+- `app/(tabs)/messages.tsx`: one row an agent, whichever moved last first — the conversation with them, and under it each list of Community Picks they sent, which opens by itself (`lib/messages/inbox.ts`, pure; `components/messages/Inbox.tsx`). An agent who only sent a list has a row too; it opens the list.
+- With nothing yet: "No messages yet", one line, and the agents whose Spotlight is the film of a community the buyer liked, each with Message, which opens the sheet a card's button does. The films are the ones the feed has read (`wholePool()`): nothing is asked for.
+- You has neither section any more (`components/you/Messages.tsx`, `AgentPicks.tsx` deleted). This takes back phase940's 「you的第一个小标题应该也要 community picks」, as the demo said it would.
+**An agent**
+- The bar is as it was; the Agent tab is the title with a green ＋ ("New Community Picks", "New Spotlight": `PlusButton`, `PlusMenu`), two grey buttons — Community Picks, My Spotlights — and every client. No account picture there (it is on You), no row of Spotlights, no "N more".
+- "Your agent", under the clients: the agent's own conversations with other agents and the lists sent to them, the same rows a buyer has. They were on You, which is what he saw: 「现在agent you tabs的功能有些重合」. The Agent count takes their unread ones.
+- `/agent/picks` is Community Picks: every list as its card, the filter by state, a ＋, and the draft of a list left on the way as the first card (it was on the tab). `/agent/spotlights` is back as a grid of three with a ＋ (deleted in phase1083, when it repeated the tab's row).
+- The walk-through is three steps: the ＋, the two ways in, the clients.
+**Look up a home**: `/lookup` and its kept list are deleted. Search asks about a pasted link as it does a typed address (`useLookupPreview` reads `lookupInput`), does not search for a link by name or keep it among past searches, and says so when the link is not a home it can read. The answer page is as it was, "Send to a client" for an agent; the log still marks an agent's lookups.
+**Server** (live with this merge, nothing for an older app): a buyer's picks carry their agent's id, so the app joins them to the conversation without matching names (it still does for an answer kept from before); the mail about new homes says "Agent → <client>", not "You → Community Picks", wrong since phase890.
+**Decisions of mine**: a draft of Send picks is on the Community Picks page only — the ＋ continues it anyway. A list's line under an agent's row is its title and covers; "you liked N" is not said there. A row's name is the agent's whole name, as it was on You.
+**Checks**: typecheck clean in shared, mobile and web; tests mobile 1500, web 2647; no unreachable file. `pnpm check` still stops at the nine lint errors of others in `apps/web/lib/cities` and `lib/poi`. The screens drawn in Chrome from the real components on a mocked server, 30 states: the tab with rows, with an agent who only sent a list, empty, empty with agents, signed out, in Chinese and Spanish; You for both; the Agent tab, its menu, its three walk-through steps, empty; Community Picks with and without a draft, empty; My Spotlights with five, one, none.
+**Not checked**: on a phone. Search with a pasted link was read, not run: the harness has no map.
+**Next steps**: 「ota」 on his word (four runtimes; owed to 39). Until then the phones are as they were; the server half is live.
+
 ## 2026-12-22 21:23 UTC — phase1147: a city's page reads the same file; no film asks Overpass any more in Georgia
 
 **Owner**: 「好」, to keeping the city page's places too (phase1145 had left them on Overpass).

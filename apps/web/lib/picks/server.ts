@@ -1632,7 +1632,7 @@ export async function picksForBuyer(userId: string, email: string | null): Promi
   const agents = new Map(
     (agentRows ?? []).map((a) => [
       a.id,
-      { name: a.name, photoUrl: a.headshot_url, brokerage: a.brokerage },
+      { id: a.id, name: a.name, photoUrl: a.headshot_url, brokerage: a.brokerage },
     ]),
   );
   return buyerPicks(rows, agents, reactions, covers, siteOrigin());
