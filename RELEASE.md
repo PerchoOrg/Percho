@@ -22,10 +22,10 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-22
-- App: message an agent from a neighborhood's card or from the picks they sent you; conversations are under You → Messages (arrives with the next app update)
-- App, for agents: Clients on the Agent tab, in place of Community Picks — messages, lists sent and what the client thought of each place, in one timeline (arrives with the next app update)
-- App: a buyer reads the ready questions in their own language and the agent receives them in English (arrives with the next app update)
-- App: block or report from inside a conversation (arrives with the next app update)
+- App: message an agent from a neighborhood's card or from the picks they sent you; conversations are under You → Messages
+- App, for agents: Clients on the Agent tab, in place of Community Picks — messages, lists sent and what the client thought of each place, in one timeline
+- App: a buyer reads the ready questions in their own language and the agent receives them in English
+- App: block or report from inside a conversation
 - Community Picks: Email stands beside Text and Call on a client's web page
 
 ## v1.17 — Percho in five languages

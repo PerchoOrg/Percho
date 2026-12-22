@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 07:42 UTC — phase1137.15: messages and Clients are live — migration, web, and the OTA to 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「db push你来跑」, 「ota」, and a number for Vivian's agent card.
+**Live**
+- Merge `0bc9a29b4` on main; migration `20261222080000_agent_messages.sql` pushed first, then the deployment (Ready 07:36 UTC). Every new select ran on production, read only; an anonymous reader gets no rows from the new tables; `/api/mobile/messages` without a session answers 401.
+- `APNS_KEY_ID` and `APNS_KEY_P8` are on Vercel production.
+- Vivian's agent row has a phone number, so Call shows for the first time.
+**OTA**: one patch, `git diff --binary 2aa2bdae2 0bc9a29b4 -- apps/mobile packages/shared` (phase1137 and nothing else), on phase1135.5's tags, in ws5, script `/tmp/percho-scratch/ota1137/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `9b021d57-3aa6-4416-ad5b-b00acf02bed4`, 1494/1494
+- 37 → `80c9443e-ce22-4998-988b-dce976a5639f`, 1497/1497
+- 34 → `cc89cc17-a1a4-4695-8b49-eb1cb2d0fd88`, 1494/1494
+- 33 → `2109868b-b8e5-44b2-b228-6009e5fcdd26`, 1488/1488
+**Next bases: 36 `ota/9b021d57-3aa6-4416-ad5b-b00acf02bed4`, 37 `ota/80c9443e-ce22-4998-988b-dce976a5639f`, 34 `ota/cc89cc17-a1a4-4695-8b49-eb1cb2d0fd88`, 33 `ota/2109868b-b8e5-44b2-b228-6009e5fcdd26`.** Tags on origin. The released app equals main at `0bc9a29b4` for the app's paths (each older build less its own native part).
+**33 differs**: 1.1.4 has no notifications module and a do-nothing `lib/push/device.ts`, so the patch's `lib/push` part is left out there and the stub gets a `canAskForPush` that answers no. "Get notified" does not show on it; its notices are emails. The next patch that touches `lib/push` needs the same.
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it. Until then a buyer on 39 still gets the email sheet.
+**Open**: not seen on a device, and no message has been sent in production. First to try: a card's agent button, a question, Send; then You → Messages; then, signed in as an agent, Agent → Clients.
+**For him**: "Name" and messages in App Store Connect's App Privacy; the sending domain registered with Apple, for buyers who hide their email.
+
 ## 2026-12-22 07:33 UTC — phase1136.1: demo — community research on the ChatGPT plan: five Codex models and Opus, three places
 
 **Owner**: 「按照另一个thread 用codex来做research 比较不同模型的好坏 给我review」. The other thread had run River's Station once on `gpt-6.3-astra` medium (`codex exec`, signed in with ChatGPT) and once on `claude -p`, against the API's stored answer.
