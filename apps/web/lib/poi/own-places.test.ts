@@ -36,6 +36,18 @@ describe('carriesCommunityName', () => {
 });
 
 describe('isOwnPlace', () => {
+  it('leaves out the rentals named after it', () => {
+    const rentals = place({ displayName: { text: 'Wild Timber Apartments' } });
+    expect(isOwnPlace('Wild Timber', WILD_TIMBER, rentals)).toBe(false);
+    expect(
+      isOwnPlace(
+        'Wild Timber Lofts',
+        WILD_TIMBER,
+        place({ displayName: { text: 'Wild Timber Lofts' } }),
+      ),
+    ).toBe(true);
+  });
+
   it('takes the HOA clubhouse', () => {
     expect(isOwnPlace('Wild Timber', WILD_TIMBER, place())).toBe(true);
   });

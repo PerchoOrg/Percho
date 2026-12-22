@@ -430,11 +430,14 @@ RULES
 - When a line names several places, name them in the order they appear in the
   section — the viewer sees the first one first.
 - Open from what makes this ${noun} specific — but do not quote the
-  researcher's sentence back, it is a note to you. Never "<Name> sits in
+  researcher's sentence back. Never "<Name> sits in
   <City>": it fits every ${noun}, which is why it is wrong for this one.
-- The researcher's sentence is UNVERIFIED. Take its mood, never its specifics:
-  no builder, material, certification, award or count unless the facts above
-  say it.
+- WHAT THIS PLACE IS KNOWN FOR GOES IN AN EARLY LINE. The researcher read the
+  place's own pages: when the sentence names what sets it apart — a film studio
+  next door, a working farm, a Tudor village, a gate — say that thing, in your
+  words, before any pool or court. A viewer who hears only "pool, tennis,
+  playground" has heard every ${noun}. Take nothing else from it: no number,
+  price, ranking, award, builder or material, and nothing about who lives here.
 - Name the ${noun} once, early. After that, say "here".
 - Never place the ${noun} "by", "near", "beside" or "next to" a place more than
   half a mile away — "Arbors at Richland Creek starts by The Bowl" put a 2-mile drive

@@ -1386,9 +1386,9 @@ async function storyFor(
   const { chooseStory, parseUsd } = await import('../tour-orchestrator/story');
   const { data: community } = (await sb
     .from('communities')
-    .select('profile')
+    .select('name, profile')
     .eq('id', run.entity_id)
-    .maybeSingle()) as { data: { profile: unknown } | null };
+    .maybeSingle()) as { data: { name: string; profile: unknown } | null };
   const profile = (community?.profile ?? {}) as {
     estimate?: { display?: string };
     homeValue?: { area?: string; series?: Array<{ value?: number }> };
@@ -1419,6 +1419,7 @@ async function storyFor(
     .map((r) => r.percentile as number);
   const minutes = Number.parseInt(profile.highway?.display ?? '', 10);
   return chooseStory({
+    name: community?.name ?? null,
     ownWords: [...own].flatMap((id) => (pois.get(id) ? [pois.get(id)?.name ?? ''] : [])),
     places: links
       .filter((l) => !own.has(l.poi_id))

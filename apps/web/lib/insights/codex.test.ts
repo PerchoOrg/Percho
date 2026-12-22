@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isCodexModel, parseCodexStderr } from './codex';
+import { codexError, isCodexModel, parseCodexStderr } from './codex';
 
 describe('parseCodexStderr', () => {
   it('counts web searches and reads the token total', () => {
@@ -28,5 +28,15 @@ describe('isCodexModel', () => {
     expect(isCodexModel('gemini-4-neon')).toBe(false);
     expect(isCodexModel('claude-opus-5-5')).toBe(false);
     expect(isCodexModel(undefined)).toBe(false);
+  });
+});
+
+describe('codexError', () => {
+  it("says the CLI's own reason, not the prompt it echoed", () => {
+    const limit = 'You’ve hit your usage limit. Try again at 3:53 AM.';
+    expect(
+      codexError(`web search: parks\nERROR: ${limit}\nERROR: ${limit}\ntokens used\n14,383`),
+    ).toBe(limit);
+    expect(codexError('spawn failed')).toBe('spawn failed');
   });
 });
