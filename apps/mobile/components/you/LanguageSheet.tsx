@@ -1,7 +1,9 @@
 /**
  * The language the app is in (phase1123; owner off `/demos/languages-v1`,
- * 2026-12-21). "Same as phone" is what it starts on; each language is written
- * in itself, so the person who reads it finds it whatever the app is in now.
+ * 2026-12-21). It starts on the phone's own; the list had a "Same as phone" row
+ * for that until phase1131 (owner: 「去掉"本机语言"这个选项」). Each language is
+ * written in itself, so the person who reads it finds it whatever the app is
+ * in now.
  */
 import { LANGS, LANG_NAMES, type Lang } from "@percho/shared/lang";
 import {
@@ -9,7 +11,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	View,
 	useWindowDimensions,
 } from "react-native";
 import { useLangStore } from "../../state/lang";
@@ -19,8 +20,8 @@ import { BottomSheet } from "../BottomSheet";
 import { Text } from "../Text";
 
 const ROW = 48;
-/** The sheet's head, the title and the six rows, with the foot's room. */
-const NEEDS = 48 + 40 + ROW * (LANGS.length + 1) + 34;
+/** The sheet's head, the title and the rows, with the foot's room. */
+const NEEDS = 48 + 40 + ROW * LANGS.length + 34;
 
 export function LanguageSheet({
 	visible,
@@ -30,31 +31,21 @@ export function LanguageSheet({
 	onClose: () => void;
 }) {
 	const { height } = useWindowDimensions();
-	const phone = useLangStore((s) => s.phone);
-	const chosen = useLangStore((s) => s.chosen);
+	const now = useLangStore((s) => s.lang);
 	const choose = useLangStore((s) => s.choose);
-	const row = (lang: Lang | null) => (
+	const row = (lang: Lang) => (
 		<Pressable
-			key={lang ?? "phone"}
+			key={lang}
 			style={styles.row}
 			onPress={() => {
 				choose(lang);
 				onClose();
 			}}
 			accessibilityRole="button"
-			accessibilityState={{ selected: chosen === lang }}
+			accessibilityState={{ selected: now === lang }}
 		>
-			<View>
-				{lang === null ? (
-					<Text style={styles.name}>Same as phone</Text>
-				) : (
-					<NativeText style={styles.name}>{LANG_NAMES[lang]}</NativeText>
-				)}
-				{lang === null && (
-					<NativeText style={styles.now}>{LANG_NAMES[phone]}</NativeText>
-				)}
-			</View>
-			{chosen === lang && <NativeText style={styles.check}>✓</NativeText>}
+			<NativeText style={styles.name}>{LANG_NAMES[lang]}</NativeText>
+			{now === lang && <NativeText style={styles.check}>✓</NativeText>}
 		</Pressable>
 	);
 	return (
@@ -65,7 +56,6 @@ export function LanguageSheet({
 		>
 			<Text style={styles.title}>Language</Text>
 			<ScrollView contentContainerStyle={styles.list}>
-				{row(null)}
 				{LANGS.map(row)}
 			</ScrollView>
 		</BottomSheet>
@@ -89,6 +79,5 @@ const styles = StyleSheet.create({
 		borderBottomColor: colors.border,
 	},
 	name: { ...textStyles.body, color: colors.ink },
-	now: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
 	check: { ...textStyles.headline, color: colors.accent },
 });

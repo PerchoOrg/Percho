@@ -1,0 +1,332 @@
+/**
+ * Send picks' communities on a map (phase1132; owner, 2026-12-21: 「可以支持地图
+ * 模式添加community吗」, then of the prices drawn on `/demos/picks-map-v1`:
+ * 「和search一致 显示名字 不要显示价格」). Search's map as it is: the same marks
+ * (`map-marks.tsx`) — green dots with a count, then photographs with their
+ * names — and the same cards along the foot once the photographs are out.
+ *
+ *   · it draws what the filters and the box leave, and what is picked whether
+ *     it passes or not: a green tick, never folded into a count.
+ *   · a tap on a mark brings its card up; a tap on the CARD picks it. Marks
+ *     stand close and a tap can land beside its mark (`MARK_TAP_RADIUS_PX`),
+ *     so a mark does not pick by itself.
+ *   · a new set of places — a filter, a name typed — flies to fit them. A tick
+ *     moves nothing.
+ *
+ * A city's film is not a point, and stays in the list.
+ */
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
+import {
+	ActivityIndicator,
+	Keyboard,
+	StyleSheet,
+	Text,
+	View,
+	useWindowDimensions,
+} from "react-native";
+import MapView, { type LatLng } from "react-native-maps";
+import type { PickTile } from "../../../lib/agent/api";
+import { coverCardUrl } from "../../../lib/api/base";
+import { rangeShort } from "../../../lib/place/lines";
+import type { MapRegion } from "../../../lib/schools/school-pins";
+import {
+	clearOfTicks,
+	clusterAt,
+	clusterPlaces,
+	namesThatFit,
+	nearestTo,
+	placesInView,
+	regionAround,
+	zoomRegionFor,
+} from "../../../lib/search/map-places";
+import { colors } from "../../../theme/tokens";
+import { textStyles } from "../../../theme/typography";
+import { MapRail, type MapRailCard } from "../../search/MapRail";
+import { ViewSwitch } from "../../search/ViewSwitch";
+import {
+	CITY_DELTA,
+	CommunityMark,
+	CountMark,
+	MARK_LABEL_DELTA,
+	MARK_TAP_RADIUS_PX,
+	bandDelta,
+} from "../../search/map-marks";
+
+/** Where the map was, for coming back to it from the photographs. */
+export type KeptMap = { places: string; region: MapRegion };
+
+/** The List button over the foot of the map, and clear of the cards. */
+const SWITCH_FOOT = 16;
+const RAIL_CLEARANCE = 118;
+/** The cards are drawn all at once: past this many, the ones nearest the middle. */
+const RAIL_MAX = 40;
+const FLY_MS = 500;
+
+export function PicksMap({
+	places,
+	chosen,
+	full,
+	homesWords,
+	note,
+	waiting,
+	kept,
+	onToggle,
+	onList,
+}: {
+	/** What the filters and the box leave. */
+	places: readonly PickTile[];
+	/** What is picked, passing or not. */
+	chosen: readonly PickTile[];
+	/** Ten are picked: no more can be. */
+	full: boolean;
+	/** "3 homes for sale"; null where they were not held to the filters. */
+	homesWords: (place: PickTile) => string | null;
+	note: string | null;
+	waiting: boolean;
+	kept: RefObject<KeptMap | null>;
+	onToggle: (id: string) => void;
+	onList: () => void;
+}) {
+	const window = useWindowDimensions();
+	const map = useRef<MapView>(null);
+	const [size, setSize] = useState({ w: window.width, h: window.height / 2 });
+
+	const passing = useMemo(() => pointsOf(places), [places]);
+	const picked = useMemo(() => pointsOf(chosen), [chosen]);
+	const drawn = useMemo(() => {
+		const ids = new Set(picked.map((p) => p.id));
+		return [...picked, ...passing.filter((p) => !ids.has(p.id))];
+	}, [passing, picked]);
+	const pickedIds = new Set(picked.map((p) => p.id));
+
+	const key = passing.map((p) => p.id).join();
+	const [region, setRegionNow] = useState<MapRegion>(() =>
+		kept.current?.places === key ? kept.current.region : regionAround(passing),
+	);
+	/** The set the map last fitted; empty sets are not flown to. */
+	const fitted = useRef(key);
+	const setRegion = (r: MapRegion) => {
+		setRegionNow(r);
+		kept.current = { places: fitted.current, region: r };
+	};
+	const flyTo = (r: MapRegion) => {
+		map.current?.animateToRegion(r, FLY_MS);
+		// As Search: the marks key off the region, and iOS does not reliably
+		// say a flight of our own is over.
+		setRegion(r);
+	};
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once per set of places
+	useEffect(() => {
+		if (key === fitted.current || passing.length === 0) return;
+		fitted.current = key;
+		flyTo(regionAround(passing));
+	}, [key]);
+
+	const zoom = bandDelta(region.latitudeDelta, size.h);
+	const apart = zoom <= CITY_DELTA;
+	const named = zoom <= MARK_LABEL_DELTA;
+	const clusters = useMemo(
+		() =>
+			apart
+				? []
+				: clearOfTicks(
+						clusterPlaces(
+							drawn.filter((p) => !picked.includes(p)),
+							region,
+							size,
+						),
+						picked,
+						region,
+						size,
+					),
+		[apart, drawn, picked, region, size],
+	);
+	const marks = apart ? placesInView(drawn, region, 1.2) : picked;
+	/**
+	 * Names where there is room for them — sooner than on Search, whose names
+	 * wait for the street: here the name is what the agent chooses by. The
+	 * picked are first in `drawn`, and so first to be named.
+	 */
+	const fits = useMemo(
+		() =>
+			apart && !named
+				? namesThatFit(placesInView(drawn, region, 1.2), region, size)
+				: null,
+		[apart, named, drawn, region, size],
+	);
+
+	const cards = apart
+		? nearestTo(placesInView(drawn, region), region, RAIL_MAX).sort(
+				(a, b) => a.lng - b.lng,
+			)
+		: [];
+	const [active, setActive] = useState<string | null>(null);
+	/** One card is always up, and its mark ringed, so one says which the other is. */
+	const up = cards.some((c) => c.id === active)
+		? active
+		: (cards[0]?.id ?? null);
+
+	const lastZoom = useRef(0);
+	const zoomTo = (c: Parameters<typeof zoomRegionFor>[0]) => {
+		// One tap can arrive twice, from the mark and from the map.
+		if (Date.now() - lastZoom.current < 800) return;
+		lastZoom.current = Date.now();
+		// Down to where the photographs are, 0.2 on Search's map, and no closer.
+		flyTo(zoomRegionFor(c, region, 0.2 / bandDelta(1, size.h)));
+	};
+	/**
+	 * A tap, read off the map itself: `onPress` is the one event that has always
+	 * arrived on the owner's phone (phase417's log); a mark's own often has not.
+	 */
+	const onTap = (at: LatLng) => {
+		Keyboard.dismiss();
+		if (apart) {
+			const hit = clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX);
+			if (hit) setActive(hit.id);
+			return;
+		}
+		const alone = clusterAt(picked, at, region, size);
+		const hit = clusterAt(
+			[...clusters, ...(alone ? [asCluster(alone)] : [])],
+			at,
+			region,
+			size,
+		);
+		if (hit) zoomTo(hit);
+	};
+
+	return (
+		<View
+			style={styles.fill}
+			onLayout={(e) =>
+				setSize({
+					w: e.nativeEvent.layout.width,
+					h: e.nativeEvent.layout.height,
+				})
+			}
+		>
+			<MapView
+				ref={map}
+				style={StyleSheet.absoluteFill}
+				mapType="mutedStandard"
+				showsPointsOfInterests={false}
+				showsCompass={false}
+				initialRegion={region}
+				onRegionChangeComplete={setRegion}
+				onPress={(e) => onTap(e.nativeEvent.coordinate)}
+			>
+				{clusters.map((c) => (
+					<CountMark
+						key={`${c.key}-${c.count}`}
+						cluster={c}
+						onPress={() => zoomTo(c)}
+					/>
+				))}
+				{marks.map((p) => (
+					<CommunityMark
+						key={p.id}
+						identifier={p.id}
+						coordinate={{ latitude: p.lat, longitude: p.lng }}
+						name={p.name}
+						heroUrl={coverCardUrl(p.place.cover)}
+						labelled={named || p.id === up || fits?.has(p.id) === true}
+						active={p.id === up}
+						picked={pickedIds.has(p.id)}
+						onPress={() => (apart ? setActive(p.id) : zoomTo(asCluster(p)))}
+					/>
+				))}
+			</MapView>
+
+			{waiting || note ? (
+				<View style={styles.note} pointerEvents="none">
+					{waiting ? (
+						<ActivityIndicator size="small" color={colors.ink2} />
+					) : (
+						<Text style={styles.noteTxt}>{note}</Text>
+					)}
+				</View>
+			) : null}
+
+			{cards.length > 0 ? (
+				<View style={styles.rail}>
+					<MapRail
+						cards={cards.map((p): MapRailCard => {
+							const on = pickedIds.has(p.id);
+							const price = p.place.priceRange
+								? rangeShort(p.place.priceRange)
+								: p.place.price;
+							const homes = homesWords(p.place);
+							return {
+								path: p.id,
+								lines: {
+									name: p.name,
+									where: p.place.place,
+									...(price ? { price } : {}),
+									figures: [],
+								},
+								thumbUrl: coverCardUrl(p.place.cover),
+								...(homes ? { foot: homes } : {}),
+								picked: on,
+								dim: full && !on,
+							};
+						})}
+						active={up}
+						onActive={setActive}
+						onOpen={onToggle}
+					/>
+				</View>
+			) : null}
+
+			<ViewSwitch
+				to="list"
+				bottom={cards.length > 0 ? RAIL_CLEARANCE : SWITCH_FOOT}
+				onPress={onList}
+			/>
+		</View>
+	);
+}
+
+type Point = {
+	id: string;
+	name: string;
+	lat: number;
+	lng: number;
+	place: PickTile;
+};
+
+/** Those with a point; a city's film has none, nor a tile an older build kept. */
+const pointsOf = (places: readonly PickTile[]): Point[] =>
+	places.flatMap((place) =>
+		place.kind !== "city" && place.at
+			? [{ id: place.id, name: place.name, ...place.at, place }]
+			: [],
+	);
+
+const asCluster = (p: Point) => ({
+	key: p.id,
+	lat: p.lat,
+	lng: p.lng,
+	count: 1,
+	spanLat: 0,
+	spanLng: 0,
+});
+
+const styles = StyleSheet.create({
+	fill: { flex: 1, overflow: "hidden", backgroundColor: colors.surface2 },
+	rail: { position: "absolute", left: 0, right: 0, bottom: 12 },
+	note: {
+		position: "absolute",
+		top: 12,
+		alignSelf: "center",
+		maxWidth: "88%",
+		paddingHorizontal: 14,
+		paddingVertical: 7,
+		borderRadius: 16,
+		backgroundColor: colors.surface,
+		shadowColor: "#000",
+		shadowOpacity: 0.14,
+		shadowRadius: 6,
+		shadowOffset: { width: 0, height: 2 },
+	},
+	noteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
+});

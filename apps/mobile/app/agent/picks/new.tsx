@@ -8,8 +8,8 @@
  *
  *   1. Clients — one or more, from those sent to before or added by name.
  *   2. Communities — found by name or city and by Search's filters, behind
- *      one button (phase1127), or Saved picks; at most ten, in a tray at the
- *      foot.
+ *      one button (phase1127), as photographs or on a map (phase1132), or
+ *      Saved picks; at most ten, in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
  *   4. Message — a letter per client, drafted in the agent's voice. At its
@@ -56,6 +56,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { KeptMap } from "../../../components/agent/picks/PicksMap";
 import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
 import {
 	type KnownClient,
@@ -126,6 +127,9 @@ export default function SendPicksScreen() {
 	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
 	const [filtersOpen, setFiltersOpen] = useState(false);
+	/** Step 2 as photographs or on a map, kept while the flow is open. */
+	const [face, setFace] = useState<"list" | "map">("list");
+	const keptMap = useRef<KeptMap | null>(null);
 	const [found, setFound] = useState<PickTile[] | null>(null);
 	const [finding, setFinding] = useState(false);
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
@@ -272,6 +276,7 @@ export default function SendPicksScreen() {
 	const back = () => {
 		if (d.step === 1) router.back();
 		else if (d.step === 2 && mode === "saved") set({ mode: "find" });
+		else if (d.step === 2 && face === "map") setFace("list");
 		else go((d.step - 1) as DraftStep);
 	};
 
@@ -430,6 +435,10 @@ export default function SendPicksScreen() {
 					finding={finding}
 					rushOf={rushOf}
 					ticked={d.ticked}
+					chosen={chosenTiles}
+					face={face}
+					onFace={setFace}
+					keptMap={keptMap}
 					onToggle={toggleTick}
 				/>
 			) : (
