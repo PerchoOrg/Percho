@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:45 UTC — phase1132: the replaced films nothing refers to, deleted from Stream
+
+**Owner**: 「小区才200多个为啥会有972个剪辑？」, then on the replaced ones: 「查真实引用 如果0 就删掉」.
+**The 972 ready community cuts**: 238 on show, 645 replaced, 46 off-air drafts, 43 of agents' eight Spotlights. (I first told him 691 replaced; that counted the drafts, which are dated 2026-09-01.)
+**References looked for**: the ids of all replaced cuts' videos, in every text and JSON column of all 86 other tables, in the repository, among unfinished re-cuts, share cuts and review boards, and in Stream's viewing figures day by day since Dec 15.
+- Real: 125 cuts play on a demo page we still serve; 1 was watched after it was replaced; some stand in buyers' kept tastes as a thumbnail (all of those are on demo pages too, or already gone).
+- Not real: 518 share files made from old films (they are files of their own), closed review boards, test fixtures.
+- The ROWS are in use: `--restore` reads the shots of a community's last twenty cuts. They stay; only the videos go.
+**Done**: 337 community cuts replaced a day or more ago, and 8 city cuts past his 7 days, cleared: 173 videos that were still stored. Stream 864 → 711 of its 1,000 minutes. List kept on the Mac: `~/Library/Logs/percho-pruned-films-2026-12-22.json`. City cuts under 7 days old left alone: he spoke of the communities'.
+**Checked**: a second list worked out apart from the script came to the same 345; none of it among the films on show, agents' cuts, drafts or people's uploads. After: all 297 films on show answer, a deleted one is 404.
+**Script** (`prune-superseded-films.ts`): asks those references itself; deletes the film without its end card too (it never had); `--days` down to 1, `--kind community|city`.
+**Open**: it is still run by hand. 91 replaced videos (120 minutes) remain: demo pages', and cities' under 7 days.
+
 ## 2026-12-22 05:42 UTC — phase1133: demo — messages, second round: the questions, one Clients section, message > call > email
 
 **Objective**: the owner's answers to `/demos/agent-messages-v1` (phase1116). Agreed: sign in at Send with Apple first; push where it is allowed, else one email per thread until opened, with the APNs key on Vercel. Sent back: 「再设计一下哪些常见的问题」; 「对于agent 应该有一个板块是专门维护clients的 community picks and messages 这两个功能有没有合并的可能性？好吗？」; 「message > call > email, but we need all of them somewhere available for buyers to contact」 — the last reverses v1's "Email goes".
