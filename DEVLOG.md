@@ -29,6 +29,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 00:29 UTC — phase1117: Send picks' first step always shows "＋ New client"
+
+**Owner**: (step 1 on his phone, five recent clients under a search box) 「没有新加client的选项 有点confuse」.
+**Cause**: adding was there but hidden: the "＋ Add “Lily” as a new client" row was drawn only once a name not in the list had been typed, and the box, with its magnifier and "Client name(s)", reads as a search over the list.
+**Change** (phone only, `StepClients` in `components/agent/picks/steps.tsx`): the row is always under the box. Empty box: "＋ New client"; a tap puts the cursor in the box, which then asks "New client’s name". A name typed: "＋ Add “Lily” as a new client", as before. A name already in the list: no row, as before. The box says "Search or add a client".
+**Decisions**: the same row and box, not a separate form or sheet: a client is only a name, so a second field would ask the same thing twice.
+**Checks**: mobile and web typecheck clean; tests green (mobile 1439, web 2543); unreachable ok; biome clean on the changed file. `pnpm check` itself stops at lint, the same with and without this change: 9 errors in `apps/web` that are on main, and 2 in ws6's own leftover, git-ignored `apps/mobile/dist`. Walked through as a react-native-web render in Chrome: tap → cursor in the box, type → Add, tap → green chip and Continue on.
+**Issues**: not seen on a device.
+**Next steps**: OTA to 37 / 36 / 34 / 33 on his word (bases in phase1114.3); nothing to 39's runtime while 1.2.1 is in review.
+
 ## 2026-12-22 00:26 UTC — phase1116: demo — "Ask Vivian" as a message in the app, not an email
 
 **Owner**: (Nottingham Gate's card, the action sheet with only "Email" in it) 「发邮件friction太高 能不能做站内的消息 先设计」.

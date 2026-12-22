@@ -55,6 +55,9 @@ and liked, and is told when a new home in budget lists so they can send it.
 Clients with the app get the same list inside it, and a notification when a
 home in their budget comes up.
 
+### 2026-12-22
+- App, Send picks: the first step always shows a "＋ New client" button under the search box. Before, the way to add someone new appeared only after typing a name that was not in the list
+
 ### 2026-12-21
 - Neighborhood tours: 217 earlier tours now show more of each place — the inside of the library, the café and the clubhouse, a dish worth ordering, a band on the stage, the park in use — about half as much footage again (most tours went from under a minute to about a minute and a quarter). Every good shot they had is kept; photos with a real problem (a road filling the frame, a blurry night field, a close-up of something else) are out of every tour, and the narration changed only where the pictures did
 - App, Saved: Filter and Compare sit side by side next to the "Saved" title, the same size; the separate row that held Filter is gone, so the photos start higher
