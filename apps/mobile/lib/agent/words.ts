@@ -63,6 +63,9 @@ export const PICKS = {
 	watchLine: "When one lists in their budget here",
 } as const;
 
+/** The people an agent works with, a row each (phase1137). */
+export const CLIENTS = "Clients";
+
 /**
  * Look up a home (phase977) — a client's Zillow link or an address, to the
  * community it is in. Owner off `/demos/address-lookup-v2`: 「1a不要那个小图标」.
