@@ -35,6 +35,7 @@ import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
 } from "../hooks/use-page-collapse";
+import { accountName } from "../lib/account-name";
 import { MAX_ITEMS, type NewMedia, problem } from "../lib/agent/api";
 import {
 	type Picked,
@@ -42,7 +43,6 @@ import {
 	takeMaterial,
 	uploadAll,
 } from "../lib/agent/device";
-import { accountName } from "../lib/account-name";
 import { CONSENT } from "../lib/agent/words";
 import {
 	createContribution,
