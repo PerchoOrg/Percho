@@ -37,7 +37,7 @@ rotation, not on the way in.
 - `packages/shared/src/lang-words/`: about 1,000 lines, each with its four; `lang-tx.ts` finds a line, or its pattern ("{n} homes for sale"), or its two halves ("to the hospital · flood zone X"). Not found → English.
 - The phone's language is read before the first screen from `Settings` (NSUserDefaults: `AppleLanguages`; the one chosen on You is kept there too), so nothing native is added and an OTA can carry it.
 - `GET /api/mobile/lang/<lang>` (`lib/lang/`, table `translations`): every film's subtitles and the pages' free text. A translated line stands for a run of the English ones and takes their time, so nothing is rendered again and a re-cut with the same words keeps its translation.
-- `pnpm app:translate`, hourly (`com.percho.translate.plist`), does what is new. A run stops at $5.
+- `pnpm app:translate`, hourly (`com.percho.translate.plist`), does what is new. An hourly run stops at $1 (`TRANSLATE_CAP_USD`), one by hand at $5.
 **Stays English**: the narrator; names of places, shops, streets; a listing's description and FMLS's lines (§3.7 — drawn with React Native's own `Text`); a resident's review; the agent's screens and Picks pages (`components/ScreenLanguage.tsx`), the shared pieces inside them included; the site. Ranking does not know the language.
 **Issues**:
 - Opus 5.5 cannot stop thinking: asked for numbered JSON with widths to count it spent 7,000 tokens a film. A plain table, no counting, low effort: 2,500.
