@@ -1,0 +1,163 @@
+import type { Client, LastMessage } from "@percho/shared/messages";
+import { describe, expect, it } from "vitest";
+import type { PickListItem } from "./api";
+import { clientLine, homesToSend, listsWithHomes, threadOf } from "./clients";
+
+const now = new Date(2026, 11, 21, 12, 0);
+const at = (day: number, hour = 9, minute = 41) =>
+	new Date(2026, 11, day, hour, minute).toISOString();
+
+const list = (patch: Partial<PickListItem> = {}): PickListItem => ({
+	id: "p1",
+	code: "abc",
+	url: "https://www.percho.co/p/abc",
+	clientName: "Grace Park",
+	title: "Suwanee under $750K",
+	communities: 4,
+	liked: 1,
+	passed: 1,
+	notes: 0,
+	watched: 0,
+	openedAt: null,
+	newHomes: 0,
+	closed: false,
+	draft: false,
+	createdAt: at(18),
+	marks: [
+		{ id: "m1", cover: "a.jpg", verdict: "like", answer: null, seen: true },
+		{ id: "m2", cover: null, verdict: null, answer: "maybe", seen: true },
+		{ id: "m3", cover: "c.jpg", verdict: null, answer: null, seen: false },
+	],
+	...patch,
+});
+const message = (patch: Partial<LastMessage> = {}): LastMessage => ({
+	mine: false,
+	body: "Can you show me\naround in person?",
+	question: "visit",
+	community: "Canterbury Reserve",
+	at: at(21),
+	...patch,
+});
+const client = (patch: Partial<Client> = {}): Client => ({
+	key: "t1",
+	name: "Grace Park",
+	threadId: "t1",
+	pickIds: ["p1"],
+	last: null,
+	unread: false,
+	...patch,
+});
+
+describe("clientLine", () => {
+	it("puts their message first, with the community it was sent from", () => {
+		expect(
+			clientLine(client({ last: message() }), [list({ newHomes: 3 })], now),
+		).toEqual({
+			time: "9:41 AM",
+			line: "Can you show me around in person?",
+			about: "Canterbury Reserve",
+			marks: [],
+			homes: false,
+			closed: false,
+		});
+	});
+
+	it("then the new homes of their open lists, on no day", () => {
+		const row = clientLine(
+			client({
+				pickIds: ["p1", "p2", "p3"],
+				last: message({ mine: true, body: "Yes, see you at 2." }),
+			}),
+			[
+				list({ newHomes: 2 }),
+				list({ id: "p2", newHomes: 1, createdAt: at(10), marks: [] }),
+				list({ id: "p3", newHomes: 5, closed: true }),
+				list({ id: "someone-else", newHomes: 9 }),
+			],
+			now,
+		);
+		expect(row).toMatchObject({
+			time: "",
+			line: "3 new homes to send",
+			homes: true,
+		});
+		expect(row.marks).toEqual([
+			{ id: "m1", cover: "a.jpg", answer: "like" },
+			{ id: "m2", cover: null, answer: "maybe" },
+			{ id: "m3", cover: "c.jpg", answer: null },
+		]);
+	});
+
+	it("then the later of the agent's own message and the list", () => {
+		const last = message({
+			mine: true,
+			body: "Yes, see you at 2.",
+			at: at(20),
+		});
+		expect(clientLine(client({ last }), [list()], now)).toMatchObject({
+			time: "Yesterday",
+			line: "You: Yes, see you at 2.",
+			marks: [],
+		});
+		expect(
+			clientLine(
+				client({ last }),
+				[list({ openedAt: at(21, 8, 5), watched: 3, notes: 1 })],
+				now,
+			),
+		).toMatchObject({ time: "8:05 AM", line: "Watched 3 of 4 · 1 note" });
+	});
+
+	it("says where a list stands when nothing was said", () => {
+		const said = (...lists: PickListItem[]) =>
+			clientLine(client({ pickIds: ["p1", "p2"] }), lists, now);
+		expect(said(list())).toMatchObject({
+			time: "Dec 18",
+			line: "Sent, not opened yet",
+		});
+		expect(said(list({ openedAt: at(19) })).line).toBe("Opened");
+		expect(said(list({ draft: true })).line).toBe("Draft, not sent yet");
+		// A draft is not news beside a list that was sent.
+		expect(said(list({ draft: true }), list({ id: "p2" })).line).toBe(
+			"Sent, not opened yet",
+		);
+		expect(said(list({ closed: true }))).toMatchObject({
+			line: "Closed",
+			closed: true,
+		});
+		expect(said(list({ closed: true }), list({ id: "p2" })).closed).toBe(false);
+	});
+
+	it("says nothing of a client whose lists are not read yet", () => {
+		expect(clientLine(client(), [], now)).toMatchObject({
+			time: "",
+			line: "",
+			closed: false,
+		});
+	});
+});
+
+describe("homesToSend / listsWithHomes", () => {
+	it("counts homes, and leaves closed lists out", () => {
+		expect(homesToSend(1)).toBe("1 new home to send");
+		expect(homesToSend(2)).toBe("2 new homes to send");
+		expect(
+			listsWithHomes([
+				list(),
+				list({ id: "p2", newHomes: 1 }),
+				list({ id: "p3", newHomes: 1, closed: true }),
+			]).map((p) => p.id),
+		).toEqual(["p2"]);
+	});
+});
+
+describe("threadOf", () => {
+	it("finds the one conversation of a name, and none when two share it", () => {
+		const web = client({ key: "p9", threadId: null });
+		expect(threadOf([web, client()], " grace park ")).toBe("t1");
+		expect(threadOf([web], "Grace Park")).toBeNull();
+		expect(
+			threadOf([client(), client({ key: "t2", threadId: "t2" })], "Grace Park"),
+		).toBeNull();
+	});
+});

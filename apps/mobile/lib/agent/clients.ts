@@ -1,0 +1,127 @@
+/**
+ * What a client's row says on the agent's screens (phase1137): what waits for
+ * the agent first, else the latest of theirs. Pure.
+ *
+ *   Emily      9:41 AM   Can you show me around in person?  · Canterbury Reserve
+ *   Grace                3 new homes to send · her covers with their answers
+ *   Daniel     Sat       You: Yes, see you at 2.
+ *   Sarah      Thu       Watched 3 of 4 · 1 note
+ */
+import type { Client, ThreadMark } from "@percho/shared/messages";
+import { lastLine, rowTime } from "../messages/thread";
+import type { PickListItem } from "./api";
+
+export type ClientLine = {
+	/** Empty when nothing is dated: new homes list on days of their own. */
+	time: string;
+	line: string;
+	/** The community their message was sent from. */
+	about: string | null;
+	/** The covers of the list the line is about. */
+	marks: ThreadMark[];
+	/** New homes to send: in green. */
+	homes: boolean;
+	/** Every list of theirs is closed, and there is no conversation. */
+	closed: boolean;
+};
+
+/** A list's covers with the client's answers; a maybe comes from their own page. */
+export const marksOf = (pick: PickListItem): ThreadMark[] =>
+	(pick.marks ?? []).map((m) => ({
+		id: m.id,
+		cover: m.cover,
+		answer: m.answer ?? m.verdict,
+	}));
+
+/** "3 new homes to send" */
+export const homesToSend = (n: number) =>
+	`${n} new ${n === 1 ? "home" : "homes"} to send`;
+
+/** The client's lists that are open and have new homes to send. */
+export const listsWithHomes = (lists: readonly PickListItem[]) =>
+	lists.filter((p) => !p.closed && p.newHomes > 0);
+
+/** When a list last moved: opened, else made. */
+const movedAt = (p: PickListItem) =>
+	p.openedAt && Date.parse(p.openedAt) > Date.parse(p.createdAt)
+		? p.openedAt
+		: p.createdAt;
+
+export function clientLine(
+	client: Client,
+	picks: readonly PickListItem[],
+	now: Date,
+): ClientLine {
+	const { last } = client;
+	const own = picks
+		.filter((p) => client.pickIds.includes(p.id))
+		.sort((a, b) => Date.parse(movedAt(b)) - Date.parse(movedAt(a)));
+	const base = {
+		time: "",
+		about: null,
+		marks: [],
+		homes: false,
+		closed: !last && own.length > 0 && own.every((p) => p.closed),
+	};
+	if (last && !last.mine) {
+		return {
+			...base,
+			time: rowTime(last.at, now),
+			line: lastLine(last),
+			about: last.community,
+		};
+	}
+	const fresh = listsWithHomes(own);
+	if (fresh[0]) {
+		return {
+			...base,
+			line: homesToSend(fresh.reduce((n, p) => n + p.newHomes, 0)),
+			marks: marksOf(fresh[0]),
+			homes: true,
+		};
+	}
+	const list = own.find((p) => !p.closed && !p.draft) ?? own[0];
+	if (last && !(list && Date.parse(movedAt(list)) > Date.parse(last.at))) {
+		return {
+			...base,
+			time: rowTime(last.at, now),
+			line: `You: ${lastLine(last)}`,
+		};
+	}
+	if (!list) return { ...base, line: "" };
+	return {
+		...base,
+		time: rowTime(movedAt(list), now),
+		line: listLine(list),
+		marks: marksOf(list),
+	};
+}
+
+/** Where a list stands: "Sent, not opened yet", "Watched 3 of 4 · 1 note". */
+function listLine(p: PickListItem): string {
+	if (p.closed) return "Closed";
+	if (p.draft) return "Draft, not sent yet";
+	if (!p.openedAt) return "Sent, not opened yet";
+	return [
+		p.watched > 0
+			? `Watched ${p.watched} of ${p.communities + (p.cities ?? 0)}`
+			: "Opened",
+		p.notes > 0 ? `${p.notes} ${p.notes === 1 ? "note" : "notes"}` : null,
+	]
+		.filter(Boolean)
+		.join(" · ");
+}
+
+/** The conversation of the client of this name, when they have one. */
+export const threadOf = (
+	clients: readonly Client[],
+	name: string,
+): string | null => {
+	const same = clients.filter(
+		(c) =>
+			c.threadId !== null &&
+			c.name.trim().toLowerCase() === name.trim().toLowerCase(),
+	);
+	// Two people of one name: the agent says which, from that client's page.
+	return same.length === 1 ? (same[0]?.threadId ?? null) : null;
+};
