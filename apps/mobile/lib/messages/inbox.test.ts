@@ -1,8 +1,7 @@
-import type { BuyerThread } from "@percho/shared/messages";
+import type { BuyerThread, FoundAgent } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
-import type { CommunityCardV3 } from "../feed/card-types";
 import type { BuyerPick } from "../you/agent-picks";
-import { inboxRows, likedAgents } from "./inbox";
+import { communitiesLine, findAgents, inboxRows } from "./inbox";
 
 const thread = (id: string, agentId: string, name: string, at: string) =>
 	({
@@ -79,53 +78,87 @@ describe("inboxRows", () => {
 				pick("other", { name: "Marcus Hill" }, "2026-12-17T10:00:00Z"),
 			],
 		);
-		expect(rows.map((r) => [r.key, r.picks.length])).toEqual([
-			["a1", 1],
-			["name:Marcus Hill", 1],
+		expect(rows.map((r) => [r.key, r.mark, r.picks.length])).toEqual([
+			["a1", "a:a1", 1],
+			["name:Marcus Hill", "a:name:Marcus Hill", 1],
 		]);
 	});
 });
 
-const card = (id: string, name: string, agentId?: string) =>
+const found = (id: string, name: string, places: [string, string][]) =>
 	({
 		id,
 		name,
-		city: "Grayson",
-		state: "GA",
-		heroUrl: `https://img/${id}.jpg`,
-		...(agentId
-			? {
-					spotlightBy: {
-						agentId,
-						name: "Vivian Xue",
-						brokerage: "Keller Williams",
-						phone: null,
-						email: "v@example.com",
-						photoUrl: null,
-					},
-				}
-			: {}),
-	}) as CommunityCardV3;
+		brokerage: null,
+		photoUrl: null,
+		phone: null,
+		email: `${id}@example.com`,
+		communities: places.map(([cid, cname]) => ({
+			id: cid,
+			name: cname,
+			place: "Grayson, GA",
+		})),
+	}) satisfies FoundAgent;
 
-describe("likedAgents", () => {
-	const cards = [
-		card("c1", "Canterbury Reserve", "a1"),
-		card("c2", "Dove Lake", "a1"),
-		card("c3", "Adagio"),
+describe("findAgents", () => {
+	const agents = [
+		found("a1", "Vivian Xue", [
+			["c1", "Canterbury Reserve"],
+			["c2", "Dove Lake"],
+		]),
+		found("a2", "Rachel Kim", [["c3", "Edgewater"]]),
 	];
 
-	it("names each agent once, with the liked communities their film is of", () => {
-		const out = likedAgents(cards, ["c2", "c3", "c1"]);
-		expect(out).toHaveLength(1);
-		expect(out[0]?.agent.agentId).toBe("a1");
-		expect(out[0]?.places.map((p) => p.name)).toEqual([
-			"Dove Lake",
-			"Canterbury Reserve",
+	it("lists everyone with nothing typed, an agent of a liked community first", () => {
+		expect(findAgents(agents, "", []).map((r) => r.agent.id)).toEqual([
+			"a1",
+			"a2",
+		]);
+		expect(findAgents(agents, " ", ["c3"]).map((r) => r.agent.id)).toEqual([
+			"a2",
+			"a1",
 		]);
 	});
 
-	it("is empty without a like on an agent's film", () => {
-		expect(likedAgents(cards, ["c3", "gone"])).toEqual([]);
-		expect(likedAgents(cards, [])).toEqual([]);
+	it("finds an agent by their name, or by a community's", () => {
+		expect(findAgents(agents, "rach", [])).toEqual([
+			{ agent: agents[1], about: null },
+		]);
+		const byPlace = findAgents(agents, "dove", []);
+		expect(byPlace).toHaveLength(1);
+		expect(byPlace[0]?.agent.id).toBe("a1");
+		expect(byPlace[0]?.about?.name).toBe("Dove Lake");
+		expect(findAgents(agents, "nobody", [])).toEqual([]);
+	});
+});
+
+describe("communitiesLine", () => {
+	const agent = found("a1", "Vivian Xue", [
+		["c1", "Canterbury Reserve"],
+		["c2", "Dove Lake"],
+		["c3", "Adagio"],
+	]);
+
+	it("names the first community and counts the rest", () => {
+		expect(communitiesLine({ agent, about: null })).toBe(
+			"Canterbury Reserve · 2 more",
+		);
+	});
+
+	it("names the community the search matched", () => {
+		const about = agent.communities[1] ?? null;
+		expect(communitiesLine({ agent, about })).toBe("Dove Lake · 2 more");
+	});
+
+	it("is the one name for an agent with one, and nothing with none", () => {
+		expect(
+			communitiesLine({
+				agent: found("a2", "Rachel Kim", [["c3", "Edgewater"]]),
+				about: null,
+			}),
+		).toBe("Edgewater");
+		expect(
+			communitiesLine({ agent: found("a3", "Sam", []), about: null }),
+		).toBe("");
 	});
 });
