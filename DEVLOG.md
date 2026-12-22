@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 01:28 UTC — phase1119: demo — Send picks' "Choose communities" on Search's filters, and the price back among step 3's tags
+
+**Owner**: 「choose communities 和其他页面保持一致加一个使用说明 需要再更新下filtering 和最新的search保持一致 （先出设计）（refactor if needed） / name 页面 每个community 显示价格tag」.
+**Actions**: `/demos/picks-filter-v1` — design only, nothing in `apps/` changed but the page. Its phones are the app's own components (main `5262e1b34`: `StepCommunities`, `StepName`, `SearchSheet`, `PhotoTile`, `StepBar`, `Foot`…) drawn by react-native-web over the 244 live communities, so the "now" phones are what the phone draws and the filters are Search's rules, not a copy. Client names are made up; homes for sale carry a rounded price, bedrooms and square feet, no address.
+**Found, live since 2026-12-21** (`tourFigures` in `lib/site/data.ts` takes the first `potential` cell as the price and the rest in order; readers then cut the list):
+- Step 3 keeps three tags with the price last; the HOA cell (phase1106) made it the fourth — 235 of 244 communities lost it. The word was "asking"; the figure has been the median sale since phase1098.
+- The client's page (`/p/<code>` and in the app) prints the price and two facts: a community lost its schools; the price says "asking".
+- A city's people cell is `potential` too (phase1113.2): all 53 filmed cities print their people as the price ("86K asking"), the agent's rows and the client's page alike.
+**Design**: a line under "Choose communities" in step 1's style, another for Saved picks; the box, then Where · Price · Home type · More · Clear with `SearchSheet`, both staying on top as the list scrolls; results as A (recommended) Search's photo tiles with a tick, "3 homes for sale" and the size button, or B today's rows with the figures on two lines. A takes the figures off this page, against his phase904–908 word (three figures on one line) — said on the page. Step 3: every tag, price first, "Built 1996". The client's page: the card's four figures.
+**His to decide**: A or B; whether "at least 4 bedrooms" (and square feet) also narrows the homes the client sees and the new-home notices — today the price alone does; of 1,412 homes for sale in the 212 communities that pass "at least 4", 386 have fewer. The demo counts as if yes.
+**What the build will meet**: `pickFiltersSchema` takes the old groups only (new ones are stripped, not refused); `inBudget`, `defaultTitle`, `criteriaWords`, `conditionsWords`, `bandsOf` read bands and must read a range beside them, for stored lists and older apps; `keptFilters` (`state/finder.ts`) already turns kept bands into a range, for drafts and saved picks; `previewCities` matches city names, not Where's keys ("Suwanee|north"); a tile's range needs `priceRange` on `PickTile`; then `FinderSheet` and the City use of `PickerSheet` can go, and the slots row is shared with `Finder`.
+**Checks**: walked in Chrome — filter, count, scroll, tick, large, Continue, tag into the note. Not on a device.
+**Next steps**: build on his word; the city's price could be fixed ahead of it.
+
 ## 2026-12-22 01:23 UTC — phase1118: demo — the buyer's app in Chinese, Korean and Spanish
 
 **Owner**: 「支持多种语言 中文 韩语 西班牙语等 先设计」.
