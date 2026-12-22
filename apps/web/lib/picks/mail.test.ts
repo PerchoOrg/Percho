@@ -26,7 +26,7 @@ describe('agentMail', () => {
       homes: [home, home],
     });
     expect(m.subject).toBe('2 new homes for Lily & Tom Chen');
-    expect(m.text).toContain('You → Community Picks → Lily & Tom Chen');
+    expect(m.text).toContain('open Percho, then Agent → Lily & Tom Chen.');
     expect(m.text).toContain('They are not sent until you do.');
   });
 });

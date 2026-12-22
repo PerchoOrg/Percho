@@ -22,6 +22,9 @@ function firstUrl(text: string): URL | null {
 	}
 }
 
+/** Whether some text holds a link: Search looks a link up, and never searches for one by name (phase1148). */
+export const hasLink = (text: string): boolean => firstUrl(text) !== null;
+
 /** "850-Lake-Medlock-Dr" → "850 Lake Medlock Dr". */
 function words(segment: string): string {
 	return decodeURIComponent(segment)

@@ -182,7 +182,7 @@ describe('buyerPicks', () => {
     city_ids: [] as string[],
     sent_at: sent,
   });
-  const agents = new Map([['a1', { name: 'Qiao', photoUrl: null, brokerage: 'KW' }]]);
+  const agents = new Map([['a1', { id: 'a1', name: 'Qiao', photoUrl: null, brokerage: 'KW' }]]);
   const covers = new Map([
     ['c1', 'u1'],
     ['c3', 'u3'],
@@ -206,7 +206,7 @@ describe('buyerPicks', () => {
       code: 'codep1',
       url: 'https://www.percho.co/p/codep1',
       title: 'List p1',
-      agent: { name: 'Qiao', photoUrl: null, brokerage: 'KW' },
+      agent: { id: 'a1', name: 'Qiao', photoUrl: null, brokerage: 'KW' },
       communities: 4,
       cities: 0,
       liked: 1,
