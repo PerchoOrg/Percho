@@ -25,6 +25,7 @@ import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
@@ -129,16 +130,20 @@ const pointOf = (c: { lat?: number | undefined; lng?: number | undefined }) =>
 export async function activeHomes(communityIds: readonly string[]): Promise<PickHome[]> {
   if (communityIds.length === 0) return [];
   const db = createUncachedServiceClient();
-  const { data, error } = await db
-    .from('listings')
-    .select(
-      'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa',
-    )
-    .in('community_id', [...communityIds])
-    .eq('status', 'active')
-    .order('price', { ascending: true, nullsFirst: false });
-  if (error) throw new Error(`listings: ${error.message}`);
-  const rows = data ?? [];
+  // Every filmed community at once is past PostgREST's 1000 rows (step 2 of Send
+  // picks, unfiltered): one read lost the dearest homes, and their tiles said none.
+  const rows = await readAllPages((from, to) =>
+    db
+      .from('listings')
+      .select(
+        'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa',
+      )
+      .in('community_id', [...communityIds])
+      .eq('status', 'active')
+      .order('price', { ascending: true, nullsFirst: false })
+      .order('id')
+      .range(from, to),
+  );
   // Homes copied into Storage (the first hand-imported few) have photo rows
   // and no feed URLs; read the first photo of those.
   const bare = rows.filter((r) => remotePhotosOf(r.remote_photos).length === 0 && !r.cover_url);

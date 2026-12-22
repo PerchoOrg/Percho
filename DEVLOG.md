@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 05:07 UTC — phase1131: Send picks — a community's homes for sale were counted from the first 1000 of 1579
+
+**Found** checking the server half behind phase1129's OTA: with no filter, the tiles of "Choose communities" added up to exactly 1000 homes. `activeHomes` (`lib/picks/server.ts`) read `listings` in one request, cheapest first, and PostgREST stops at 1000 rows: 126 of the 244 filmed communities showed too few, 55 of them none (Rivermoore Park has 10). The same short read stood under every filter that keeps many communities. Older than phase1127, which only made the count easier to see.
+**Change** (server only, live at deploy for every app version): `readAllPages`, ordered by price and id. The notifier already paged. A list holds ten places at most, so what a client saw and the homes sent were right.
+**Checks**: typecheck clean; web tests green (2566); biome clean on the file; the live counts compared after the deploy, below.
+
+## 2026-12-22 05:07 UTC — phase1129: OTA — Send picks' first two steps: the ＋ in the search box, one row of search and Filters over photo tiles; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」, on phase1128 and phase1127 together.
+**OTA**: one patch, `git diff --binary 038fd1fff c86093bb3 -- apps/mobile packages/shared`, on phase1125's tags in ws6, script `/tmp/percho-scratch/ota1129/run.sh`. **Left out: phase1123's languages** (some 90 app files, merged to main between his word and the publish; not what he was asked about). Server half of phase1127 checked live first (at least 4 bedrooms: 212 of 244). Seen applied, fingerprints matched, tsc clean, vitest green, newest update per runtime = its base before publishing.
+- 36 → `4b5b6ebb-8d92-4f57-b719-36a05215d7f3` on `ota/be024ab8`, 1445/1445
+- 37 → `993e9070-c589-4e7f-99dc-b452fa8650bb` on `ota/8fc36ea0`, 1448/1448
+- 34 → `5468435c-1d4e-4534-b77f-524c30671e49` on `ota/d5d3622c`, 1445/1445
+- 33 → `ca7645b9-7355-4912-9bb7-c450b512d5d4` on `ota/a0249702`, 1440/1440
+**Next bases: 36 `ota/4b5b6ebb-8d92-4f57-b719-36a05215d7f3`, 37 `ota/993e9070-c589-4e7f-99dc-b452fa8650bb`, 34 `ota/5468435c-1d4e-4534-b77f-524c30671e49`, 33 `ota/ca7645b9-7355-4912-9bb7-c450b512d5d4`.** Tags on origin. The released app equals main at `c86093bb3`; a next patch starts from there.
+**Owed to 39 once 1.2.1 is released**: phase1125's patch and this one (`git diff eade6ee6e c86093bb3`, less `app.json` and the language files), then the web's `?preview=1` switch-off (phase1122).
+**Open**: not seen on a device; the price slider inside the Filters sheet, which scrolls, is the thing to try first.
+
 ## 2026-12-22 05:06 UTC — phase1130: demo — Send picks step 2 on a map
 
 **Owner**: 「可以支持地图模式添加community吗」.
