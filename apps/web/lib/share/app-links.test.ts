@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { APP_STORE_ID, appleAppSiteAssociation, sharedPageMetadata, watchCta } from './app-links';
 
 describe('appleAppSiteAssociation', () => {
-  it('hands shared films, communities, cities and picks to the app, and nothing else', () => {
+  it('hands shared films, communities, cities, picks and messages to the app, and nothing else', () => {
     const [detail] = appleAppSiteAssociation().applinks.details;
     expect(detail?.appIDs).toEqual(['5C84L6M8HT.co.percho.app']);
     expect(detail?.components.map((c) => c['/'])).toEqual([
@@ -11,6 +11,7 @@ describe('appleAppSiteAssociation', () => {
       '/city/*',
       '/p/*',
       '/p/*',
+      '/messages/*',
     ]);
   });
   it("keeps an agent's preview of their picks in the browser (phase931)", () => {

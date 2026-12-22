@@ -243,6 +243,51 @@ export type Database = {
           },
         ]
       }
+      agent_messages: {
+        Row: {
+          body: string
+          community_id: string | null
+          created_at: string
+          id: string
+          question: string | null
+          sender: string
+          thread_id: string
+        }
+        Insert: {
+          body: string
+          community_id?: string | null
+          created_at?: string
+          id: string
+          question?: string | null
+          sender: string
+          thread_id: string
+        }
+        Update: {
+          body?: string
+          community_id?: string | null
+          created_at?: string
+          id?: string
+          question?: string | null
+          sender?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_messages_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "agent_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agent_saved_picks: {
         Row: {
           agent_id: string
@@ -283,6 +328,56 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "agent_saved_picks_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_threads: {
+        Row: {
+          agent_blocked_at: string | null
+          agent_id: string
+          agent_mailed_at: string | null
+          agent_read_at: string | null
+          buyer_blocked_at: string | null
+          buyer_id: string
+          buyer_mailed_at: string | null
+          buyer_name: string | null
+          buyer_read_at: string | null
+          created_at: string
+          id: string
+        }
+        Insert: {
+          agent_blocked_at?: string | null
+          agent_id: string
+          agent_mailed_at?: string | null
+          agent_read_at?: string | null
+          buyer_blocked_at?: string | null
+          buyer_id: string
+          buyer_mailed_at?: string | null
+          buyer_name?: string | null
+          buyer_read_at?: string | null
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          agent_blocked_at?: string | null
+          agent_id?: string
+          agent_mailed_at?: string | null
+          agent_read_at?: string | null
+          buyer_blocked_at?: string | null
+          buyer_id?: string
+          buyer_mailed_at?: string | null
+          buyer_name?: string | null
+          buyer_read_at?: string | null
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_threads_agent_id_fkey"
             columns: ["agent_id"]
             isOneToOne: false
             referencedRelation: "agents"
@@ -1812,6 +1907,7 @@ export type Database = {
           watch_new: boolean
           reasons: Json
           saved_id: string | null
+          thread_id: string | null
         }
         Insert: {
           agent_id: string
@@ -1841,6 +1937,7 @@ export type Database = {
           watch_new?: boolean
           reasons?: Json
           saved_id?: string | null
+          thread_id?: string | null
         }
         Update: {
           agent_id?: string
@@ -1870,8 +1967,16 @@ export type Database = {
           watch_new?: boolean
           reasons?: Json
           saved_id?: string | null
+          thread_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "community_picks_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "agent_threads"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "community_picks_saved_id_fkey"
             columns: ["saved_id"]

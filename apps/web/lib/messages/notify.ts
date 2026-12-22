@@ -1,0 +1,176 @@
+/**
+ * Tells a buyer or an agent that something waits for them (phase1135): on
+ * their phones, or by one email when no phone takes it. Owner, 2026-12-21:
+ * 「好」 to "a push where they allow it, else one email until they open it".
+ *
+ * Runs after the answer has gone out (`waitUntil`): the message is saved by
+ * then, so a notice that fails is logged and nothing else.
+ */
+import { apnsFromEnv } from '@/lib/push/apns';
+import type { PushMessage } from '@/lib/push/payload';
+import { siteOrigin } from '@/lib/share/app-links';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
+import { waitUntil } from '@vercel/functions';
+import { type Mail, type Notice, picksToBuyer } from './notice';
+
+export type Side = 'buyer' | 'agent';
+
+/** A thread read this recently is on the reader's screen: the app asks every ten seconds. */
+const OPEN_NOW_MS = 25_000;
+
+const db = createUncachedServiceClient;
+
+/** Whether a phone of theirs took it; a token Apple calls dead is forgotten. */
+async function pushTo(userId: string, message: PushMessage): Promise<boolean> {
+  const { data: devices, error } = await db()
+    .from('push_devices')
+    .select('token, environment')
+    .eq('user_id', userId);
+  if (error) throw new Error(`push_devices: ${error.message}`);
+  if (!devices || devices.length === 0) return false;
+  const apns = apnsFromEnv();
+  if (!apns) return false;
+  try {
+    const outcomes = await Promise.all(
+      devices.map((d) =>
+        apns.send(
+          {
+            token: d.token,
+            environment: d.environment === 'sandbox' ? 'sandbox' : 'production',
+          },
+          message,
+        ),
+      ),
+    );
+    const gone = outcomes.filter((o) => o.gone).map((o) => o.token);
+    if (gone.length > 0) await db().from('push_devices').delete().in('token', gone);
+    for (const o of outcomes) {
+      if (!o.ok) console.warn('[messages] push refused', o.status, o.reason);
+    }
+    return outcomes.some((o) => o.ok);
+  } finally {
+    apns.close();
+  }
+}
+
+async function sendMail(to: string, mail: Mail): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!key || !from) throw new Error('RESEND_API_KEY / RESEND_FROM_EMAIL not set');
+  const address = from.match(/<(.+)>/)?.[1] ?? from;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: `${mail.fromName.replace(/[<>"\r\n]/g, '')} <${address}>`,
+      to: [to],
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+      subject: mail.subject.replace(/[\r\n]+/g, ' '),
+      text: mail.text,
+      html: mail.html,
+    }),
+  });
+  if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
+}
+
+/**
+ * This side's one email until they open the thread: true for the caller that
+ * gets to send it. Two messages at once make one email, and none goes to
+ * somebody who has the thread on their screen.
+ */
+async function claimMail(threadId: string, side: Side): Promise<boolean> {
+  const mailed = `${side}_mailed_at` as const;
+  const read = `${side}_read_at` as const;
+  const openSince = new Date(Date.now() - OPEN_NOW_MS).toISOString();
+  const now = new Date().toISOString();
+  const { data, error } = await db()
+    .from('agent_threads')
+    .update(side === 'buyer' ? { buyer_mailed_at: now } : { agent_mailed_at: now })
+    .eq('id', threadId)
+    .is(mailed, null)
+    .or(`${read}.is.null,${read}.lt.${openSince}`)
+    .select('id');
+  if (error) throw new Error(`agent_threads mail: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
+/** Their phones; else, when no phone takes it, the email. */
+export async function deliver(p: {
+  userId: string;
+  to: string | null;
+  notice: Notice;
+  /** One email until this side opens the thread; without it the email always goes. */
+  once?: { threadId: string; side: Side };
+}): Promise<void> {
+  if (await pushTo(p.userId, p.notice.push)) return;
+  if (!p.to) return;
+  if (p.once && !(await claimMail(p.once.threadId, p.once.side))) return;
+  try {
+    await sendMail(p.to, p.notice.mail);
+  } catch (err) {
+    // Not sent: the next message may try again.
+    if (p.once) {
+      await db()
+        .from('agent_threads')
+        .update(p.once.side === 'buyer' ? { buyer_mailed_at: null } : { agent_mailed_at: null })
+        .eq('id', p.once.threadId);
+    }
+    throw err;
+  }
+}
+
+/** Runs `work` once the answer is out; what fails there is logged. */
+export function afterwards(what: string, work: () => Promise<void>): void {
+  waitUntil(
+    work().catch((err) =>
+      console.error(`[messages] ${what}`, err instanceof Error ? err.message : err),
+    ),
+  );
+}
+
+/** The address of a buyer's account. */
+export async function accountEmail(userId: string): Promise<string | null> {
+  const { data, error } = await db().auth.admin.getUserById(userId);
+  if (error) throw new Error(`auth user: ${error.message}`);
+  return data.user.email ?? null;
+}
+
+/**
+ * The agent sent a list, or new homes in one, to a client who has the app: the
+ * list is among the client's Community Picks from now on, and they are told.
+ */
+export function tellOfPicks(p: {
+  threadId: string;
+  pickId: string;
+  code: string;
+  title: string;
+  /** New homes in a list they have; 0 for a new list. */
+  homes: number;
+}): void {
+  afterwards('picks', async () => {
+    const { data: thread, error } = await db()
+      .from('agent_threads')
+      .select('buyer_id, buyer_blocked_at, agent_blocked_at, agents(name, email)')
+      .eq('id', p.threadId)
+      .maybeSingle();
+    if (error) throw new Error(`agent_threads: ${error.message}`);
+    if (!thread?.agents || thread.buyer_blocked_at || thread.agent_blocked_at) return;
+    const { error: keepError } = await db()
+      .from('community_pick_buyers')
+      .upsert(
+        { pick_id: p.pickId, user_id: thread.buyer_id },
+        { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
+      );
+    if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
+    await deliver({
+      userId: thread.buyer_id,
+      to: await accountEmail(thread.buyer_id),
+      notice: picksToBuyer({
+        ...p,
+        origin: siteOrigin(),
+        agentName: thread.agents.name,
+        agentEmail: thread.agents.email,
+      }),
+    });
+  });
+}

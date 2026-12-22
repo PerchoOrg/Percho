@@ -11,9 +11,10 @@
  * both validates the signature/expiry and names the ONLY user this call may
  * delete, so there is nothing else to check.
  *
- * The user's saves and their feed taste go with the row —
- * `saved_listings.user_id`, `saved_communities.user_id` and
- * `buyer_tastes.user_id` reference `auth.users on delete cascade`.
+ * The user's saves, their feed taste and their messages with agents go with
+ * the row — `saved_listings.user_id`, `saved_communities.user_id`,
+ * `buyer_tastes.user_id` and `agent_threads.buyer_id` reference
+ * `auth.users on delete cascade`.
  */
 
 import { timed } from '@/lib/site-health/timed';

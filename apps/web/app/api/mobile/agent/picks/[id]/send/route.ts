@@ -2,9 +2,10 @@
  * POST /api/mobile/agent/picks/<id>/send — the agent sent some of a list's
  * new homes to the client (by the share sheet, with the list's link) and
  * passed over the rest (phase888). The sent ones show NEW on the client's
- * page; neither is new again.
+ * page; neither is new again. `notify`: sent in the app, tell the client
+ * (phase1135).
  *
- *   body { sent: uuid[], skipped: uuid[] } → 200 { pick: PickDetail } | 400 | 404
+ *   body { sent: uuid[], skipped: uuid[], notify?: true } → 200 { pick: PickDetail } | 400 | 404
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
@@ -27,7 +28,8 @@ export const POST = timed(
     const body = await readBody(req, pickSendSchema);
     if ('response' in body) return body.response;
     try {
-      const pick = await sendHomes(auth.agent.id, id, body.data.sent, body.data.skipped);
+      const { sent, skipped, notify } = body.data;
+      const pick = await sendHomes(auth.agent.id, id, sent, skipped, notify);
       return pick
         ? NextResponse.json({ pick })
         : NextResponse.json({ error: 'not_found' }, { status: 404 });

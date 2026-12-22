@@ -1,0 +1,233 @@
+/**
+ * What makes a client, and what a thread shows (phase1135). Pure; the reads
+ * and writes are `./server.ts`.
+ *
+ * Owner, 2026-12-21: 「对于agent 应该有一个板块是专门维护clients的 community
+ * picks and messages 这两个功能有没有合并的可能性？好吗？」 — a client is one
+ * person: their thread and the lists made for them.
+ */
+import type {
+  Blocked,
+  Client,
+  LastMessage,
+  MessagePlace,
+  ThreadItem,
+} from '@percho/shared/messages';
+import { greetingName, placesWords } from '@percho/shared/picks';
+
+/** A name as two typings of it are compared. */
+export const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
+
+export type ThreadName = { id: string; buyerName: string | null };
+export type ListName = { id: string; clientName: string; threadId: string | null };
+export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'>;
+
+/**
+ * One row per person. A list belongs to the thread it points at; one that
+ * points at none goes by the name typed on it — to the thread that name's
+ * other lists point at, when they all point at the same one, else to a row of
+ * that name. `lists` newest first: the newest says what the client is called.
+ */
+export function clientGroups(
+  threads: readonly ThreadName[],
+  lists: readonly ListName[],
+): ClientGroup[] {
+  const known = new Set(threads.map((t) => t.id));
+  const threadsByName = new Map<string, Set<string>>();
+  for (const l of lists) {
+    if (!l.threadId || !known.has(l.threadId)) continue;
+    const key = nameKey(l.clientName);
+    threadsByName.set(key, (threadsByName.get(key) ?? new Set()).add(l.threadId));
+  }
+  const byThread = new Map<string, ListName[]>();
+  const byName = new Map<string, ListName[]>();
+  for (const l of lists) {
+    const named = [...(threadsByName.get(nameKey(l.clientName)) ?? [])];
+    const thread =
+      l.threadId && known.has(l.threadId) ? l.threadId : named.length === 1 ? named[0] : undefined;
+    const [into, key] = thread ? [byThread, thread] : [byName, nameKey(l.clientName)];
+    into.set(key, [...(into.get(key) ?? []), l]);
+  }
+  return [
+    ...threads.map((t): ClientGroup => {
+      const own = byThread.get(t.id) ?? [];
+      return {
+        key: t.id,
+        threadId: t.id,
+        name: own[0]?.clientName ?? t.buyerName ?? 'A buyer',
+        pickIds: own.map((l) => l.id),
+      };
+    }),
+    ...[...byName.values()].flatMap((own): ClientGroup[] =>
+      own[0]
+        ? [
+            {
+              key: own[0].id,
+              threadId: null,
+              name: own[0].clientName,
+              pickIds: own.map((l) => l.id),
+            },
+          ]
+        : [],
+    ),
+  ];
+}
+
+/** The client a key names: a thread's id, or any list of theirs. */
+export const clientOf = <C extends Pick<Client, 'key' | 'pickIds'>>(
+  clients: readonly C[],
+  key: string,
+): C | null => clients.find((c) => c.key === key || c.pickIds.includes(key)) ?? null;
+
+/**
+ * Who is waiting comes first — a message not read, then one not answered,
+ * then new homes to send — and in each the most recent.
+ */
+export function clientOrder(
+  a: { client: Client; newHomes: number; at: string },
+  b: { client: Client; newHomes: number; at: string },
+): number {
+  const rank = (c: typeof a) =>
+    c.client.unread ? 0 : c.client.last && !c.client.last.mine ? 1 : c.newHomes > 0 ? 2 : 3;
+  return rank(a) - rank(b) || Date.parse(b.at) - Date.parse(a.at);
+}
+
+/** Newer than when the reader last had the thread open, and not their own. */
+export const isUnread = (last: LastMessage | null, readAt: string | null): boolean =>
+  last !== null && !last.mine && (!readAt || Date.parse(last.at) > Date.parse(readAt));
+
+export function blockedOf(
+  side: 'buyer' | 'agent',
+  t: { buyer_blocked_at: string | null; agent_blocked_at: string | null },
+): Blocked {
+  const mine = side === 'buyer' ? t.buyer_blocked_at : t.agent_blocked_at;
+  const theirs = side === 'buyer' ? t.agent_blocked_at : t.buyer_blocked_at;
+  return mine ? 'me' : theirs ? 'them' : null;
+}
+
+/**
+ * Whether the account that opened a list is the client it was made for. A
+ * link can be forwarded: an account that goes by another first name is not
+ * joined to the agent's client by itself — the agent can still do it. An
+ * account with no name on it is taken at the link's word.
+ */
+export function samePerson(accountName: string | null, clientName: string): boolean {
+  if (!accountName?.trim()) return true;
+  const first = nameKey(accountName).split(' ')[0] ?? '';
+  // "Lily & Tom Chen": either of them.
+  return nameKey(greetingName(clientName)).split(' ').includes(first);
+}
+
+export type ThreadMessage = {
+  id: string;
+  sender: string;
+  body: string;
+  question: string | null;
+  community_id: string | null;
+  created_at: string;
+};
+
+/** A list as a thread shows it (`threadLists` in `lib/picks/server.ts`). */
+export type ThreadList = {
+  id: string;
+  code: string;
+  title: string;
+  communities: number;
+  cities: number;
+  draft: boolean;
+  closed: boolean;
+  openedAt: string | null;
+  createdAt: string;
+  places: { id: string; name: string | null; cover: string | null }[];
+  answers: {
+    placeId: string;
+    answer: 'like' | 'maybe' | 'pass' | null;
+    /** "Too far" */
+    reason: string | null;
+    note: string | null;
+    at: string;
+  }[];
+};
+
+/**
+ * A thread in time: the messages, the lists, and what the buyer did with
+ * them. The buyer sees their own notes but no line about their own hearts, no
+ * list that is a draft or closed, and not that the agent can see they opened
+ * it.
+ */
+export function timeline(
+  side: 'buyer' | 'agent',
+  messages: readonly ThreadMessage[],
+  lists: readonly ThreadList[],
+  places: ReadonlyMap<string, MessagePlace>,
+): ThreadItem[] {
+  const shown = side === 'agent' ? lists : lists.filter((l) => !l.draft && !l.closed);
+  const items: ThreadItem[] = [
+    ...shown.flatMap((l): ThreadItem[] => {
+      const answerOf = new Map(l.answers.map((a) => [a.placeId, a]));
+      return [
+        {
+          kind: 'picks',
+          id: l.id,
+          code: l.code,
+          title: l.title,
+          places: placesWords(l.communities, l.cities),
+          draft: l.draft,
+          closed: l.closed,
+          openedAt: side === 'agent' ? l.openedAt : null,
+          marks: l.places.map((p) => ({
+            id: p.id,
+            cover: p.cover,
+            answer: answerOf.get(p.id)?.answer ?? null,
+          })),
+          at: l.createdAt,
+        },
+        ...l.places.flatMap((p): ThreadItem[] => {
+          const a = answerOf.get(p.id);
+          if (!a || !p.name) return [];
+          return [
+            ...(side === 'agent' && a.answer
+              ? [
+                  {
+                    kind: 'act' as const,
+                    id: `${l.id}:${p.id}`,
+                    answer: a.answer,
+                    name: p.name,
+                    reason: a.reason,
+                    at: a.at,
+                  },
+                ]
+              : []),
+            ...(a.note
+              ? [
+                  {
+                    kind: 'note' as const,
+                    id: `${l.id}:${p.id}:note`,
+                    mine: side === 'buyer',
+                    body: a.note,
+                    name: p.name,
+                    at: a.at,
+                  },
+                ]
+              : []),
+          ];
+        }),
+      ];
+    }),
+    ...messages.map(
+      (m): ThreadItem => ({
+        kind: 'message',
+        id: m.id,
+        mine: m.sender === side,
+        body: m.body,
+        question: m.question,
+        community: (m.community_id && places.get(m.community_id)) || null,
+        at: m.created_at,
+      }),
+    ),
+  ];
+  return items
+    .map((item, i) => ({ item, i }))
+    .sort((a, b) => Date.parse(a.item.at) - Date.parse(b.item.at) || a.i - b.i)
+    .map((x) => x.item);
+}
