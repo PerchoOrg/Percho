@@ -46,6 +46,8 @@
  *                      # (phase1032; the Mac runs it for the board)
  *   pnpm tour old-town-suwanee --steps plan --seconds 90         # a film of the length the owner
  *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
+ *   pnpm tour grant-park --steps plan --telling on-foot          # an in-town neighborhood told by
+ *                      # a day, a month or a walk; kept and carried as the length is (phase1139)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -239,6 +241,8 @@ function parseArgs(): {
   fresh: boolean;
   /** `--seconds N`: the film's length, as typed. */
   seconds?: string;
+  /** `--telling KEY`: how an in-town film is told (`telling.ts`). */
+  telling?: string;
   /** The cut stays off air (a city's always does). */
   offAir: boolean;
   agentFilm?: string;
@@ -295,6 +299,7 @@ function parseArgs(): {
     noSeedance: argv.includes('--no-seedance'),
     fresh: argv.includes('--fresh'),
     seconds: flagValue(argv, 'seconds'),
+    telling: flagValue(argv, 'telling'),
     // A city's cut is always off air: only the owner puts a city on show
     // (`film:review live`, or Put on show on the page). So is a whole film.
     offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
@@ -358,6 +363,7 @@ async function main() {
     noSeedance,
     fresh,
     seconds,
+    telling,
     offAir,
   } = parseArgs();
   const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
@@ -433,6 +439,14 @@ async function main() {
       )
       .find(Boolean);
     if (carried && named) carried.steps.length = named;
+    // And how it is told (`telling.ts`).
+    const told = (earlier ?? [])
+      .map(
+        (run: { step_results: unknown }) =>
+          (run.step_results as { telling?: unknown } | null)?.telling,
+      )
+      .find(Boolean);
+    if (carried && told) carried.steps.telling = told;
   }
   if (!runId) {
     const { data: created, error } = await sb
@@ -468,6 +482,18 @@ async function main() {
     if (!current) throw new Error(`run ${runId} vanished`);
     await saveStep(sb, current, 'length', { seconds: n });
     console.log(`length … ${n} s\n`);
+  }
+  // `--telling on-foot`: how this film is told (`telling.ts`).
+  if (telling !== undefined) {
+    const { TELLINGS } = await import('../../apps/web/lib/poi/tour-orchestrator/telling.js');
+    const key = TELLINGS.find((t) => t === telling);
+    if (city || !key)
+      throw new Error(`--telling is one of ${TELLINGS.join(', ')}; got "${telling}"`);
+    const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+    const current = await getRun(sb, runId as string, scope);
+    if (!current) throw new Error(`run ${runId} vanished`);
+    await saveStep(sb, current, 'telling', { key });
+    console.log(`telling … ${key}\n`);
   }
 
   const { runResearch } = await import('../../apps/web/lib/poi/tour-steps/research.js');

@@ -497,9 +497,6 @@ async function runBoardCommand(
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       timeout: minutes * 60_000,
-      // A film's lines are Opus's (owner 2026-12-20: 「旁白用opus」) — a
-      // send-back's re-plan writes its new lines with it too (phase1069.4).
-      env: { ...process.env, GEMINI_VO_MODEL: process.env.GEMINI_VO_MODEL ?? 'claude-opus-5-5' },
     });
     const out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
     process.stdout.write(out);

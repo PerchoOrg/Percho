@@ -38,7 +38,9 @@ import { SHOP_KINDS } from './scheduler';
 import { findSchoolAssignment, stripSchoolAssignment } from './school-language';
 import { countWords } from './vo-pass';
 
-const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-3.5-flash';
+/** Neon since phase1139 (owner 2026-12-22: 「切回google 用neon」); Opus before it. */
+const NARRATION_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-4-neon';
+const GEMINI_4 = NARRATION_MODEL.startsWith('gemini-4-');
 
 /**
  * Narration covers this share of a section's runtime, not all of it.
@@ -122,6 +124,8 @@ export interface NarrationClip {
   bucket?: string | null;
   duration_s: number;
   label_distance?: string | null;
+  /** The neighborhood's own streets and views, one place in a telling (`arrangeTelling`). */
+  home?: boolean;
 }
 
 /** One run of consecutive clips that share a subject. */
@@ -163,6 +167,8 @@ export interface NarrationSection {
 export function buildSections(
   clips: NarrationClip[],
   xfade: number = TOUR_XFADE_S,
+  /** A section a place, whatever its kind — an in-town film (`telling.ts`). */
+  byPlace = false,
 ): NarrationSection[] {
   const sections: NarrationSection[] = [];
   // A section runs until the NEXT one takes the screen, not until its own last
@@ -173,7 +179,9 @@ export function buildSections(
     const bucket = c.bucket ?? 'other';
     const last = sections.at(-1);
     const endS = starts[i + 1] ?? end;
-    if (last && last.bucket === bucket) {
+    const before = clips[i - 1];
+    const samePlace = !byPlace || before?.poi_id === c.poi_id || Boolean(before?.home && c.home);
+    if (last && last.bucket === bucket && samePlace) {
       last.endClip = i;
       last.endS = endS;
       if (c.poi_name && !last.places.includes(c.poi_name)) last.places.push(c.poi_name);
@@ -196,10 +204,17 @@ export function buildSections(
     s.wordBudget = Math.max(
       0,
       Math.floor((s.endS - s.startS) * SECTION_FILL * NARRATION_WORDS_PER_SECOND),
+      // One shot of one place still gets a sentence: the shot is then held for
+      // it (`roomForLines`).
+      byPlace ? PLACE_LINE_WORDS : 0,
     );
   }
   return sections;
 }
+
+/** Words a line about one place may take, however short its shot was planned. */
+const PLACE_LINE_WORDS = 14;
+const PLACE_LINE_MIN = 6;
 
 /**
  * Below this, a section is one place for a few seconds — room for a handful of
@@ -260,6 +275,8 @@ export interface NarrationContext {
   story?: string | null;
   /** Community id — seeds the angle rotation. Falls back to the name. */
   seed?: string;
+  /** A line a place (`telling.ts`): `story` is then the whole of how it is told. */
+  byPlace?: boolean;
   /** What we know about each place, keyed by poi id. */
   facts?: Record<string, PlaceFact>;
   /** Which kinds of insight this film leans on. */
@@ -342,7 +359,7 @@ export function buildNarrationPrompt(ctx: NarrationContext): string {
   const timeline = ctx.sections
     .map((s) => {
       const secs = s.endS - s.startS;
-      const min = Math.floor(s.wordBudget * SECTION_MIN_FILL);
+      const min = ctx.byPlace ? PLACE_LINE_MIN : Math.floor(s.wordBudget * SECTION_MIN_FILL);
       const ask =
         secs >= MULTI_SENTENCE_SECONDS
           ? ` — needs ${secs >= 20 ? 'three sentences' : 'two sentences'}`
@@ -375,7 +392,7 @@ voice. Every rule below applies to the lines you write.\n`
 
   return `Write the spoken narration for a ${ctx.sections.at(-1)?.endS.toFixed(0)}-second video tour of ${ctx.communityName}${where ? `, ${where}` : ''}.
 
-${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, with its distance, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.unseenChains?.length ? `CHAINS NEARBY, NOT IN THE FILM: ${ctx.unseenChains.map((c) => `${c.name} (${c.miles.toFixed(1)} mi)`).join('; ')}. The film shows only what is particular to this place, so no shot shows these. Say them ONCE, in ${chainLine ? `line ${chainLine.index}` : 'the last line'}: a short clause of a full sentence, after what that line says of the places on screen, telling the buyer the everyday errands are close and naming these chains — in your own words, not a stock phrase. Their names as written here, no distance for each. Never a bare list of names, never strung onto the names of the places on screen, never a line of their own, and in no other line. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
+${ctx.narrativeAngle ? `What defines this place, in the researcher's words: "${ctx.narrativeAngle}"\n` : ''}${ctx.unseenSchools?.length ? `SCHOOLS WITH NO PICTURE IN THE FILM: ${ctx.unseenSchools.map((s) => `${s.name} (${s.miles.toFixed(1)} mi)`).join('; ')}. Name every one of them, ${ctx.byPlace ? 'without its distance' : 'with its distance'}, in one of the lines — a buyer must hear them even though no shot shows them. Keep to that line's word budget.\n` : ''}${ctx.unseenChains?.length ? `CHAINS NEARBY, NOT IN THE FILM: ${ctx.unseenChains.map((c) => `${c.name} (${c.miles.toFixed(1)} mi)`).join('; ')}. The film shows only what is particular to this place, so no shot shows these. Say them ONCE, in ${chainLine ? `line ${chainLine.index}` : 'the last line'}: a short clause of a full sentence, after what that line says of the places on screen, telling the buyer the everyday errands are close and naming these chains — in your own words, not a stock phrase. Their names as written here, no distance for each. Never a bare list of names, never strung onto the names of the places on screen, never a line of their own, and in no other line. Keep to that line's word budget.\n` : ''}${ctx.story ? `${ctx.story}\nEvery line builds toward this. It decides what the first and last lines say.\n` : ''}
 The film is already cut. Here is what is on screen, when — with what we know
 about each place under it:
 
@@ -834,7 +851,9 @@ export async function runNarration(
   /** The script the film has now: its unchanged sections keep their lines. */
   standing?: StandingScript,
 ): Promise<NarrationResult> {
-  const sections = mergeShortSections(buildSections(clips));
+  const sections = ctx.byPlace
+    ? buildSections(clips, TOUR_XFADE_S, true)
+    : mergeShortSections(buildSections(clips));
   const kept = standing ? standingLines(sections, clips, standing) : new Map<number, string>();
   // Seeded on the community's id where we have one — a rename must not change
   // the narrator. Falls back to the name for callers that pass no seed. Lines
@@ -849,7 +868,9 @@ export async function runNarration(
         );
   // Which insight angles this film leans on, seeded so a community keeps its
   // own emphasis while two communities differ.
-  const angles = ctx.angles ?? anglesForCommunity(ctx.seed ?? ctx.communityName);
+  // Not in a telling: the angles are distances and counts (`insights.ts`).
+  const angles =
+    ctx.angles ?? (ctx.byPlace ? [] : anglesForCommunity(ctx.seed ?? ctx.communityName));
   const base = { segments: [], sections, voice, angles, warnings: [] };
 
   if (sections.length === 0) return { ...base, ok: true };
@@ -940,9 +961,17 @@ export async function runNarration(
           // Room for the reasoning AND the answer. 8192 was enough while the
           // sections carried only names; with facts under each one, and a
           // denser script asked for, a reply ran out of room mid-object.
-          maxOutputTokens: 16384,
+          maxOutputTokens: ctx.byPlace ? 32768 : 16384,
           temperature: 1.1,
           responseMimeType: 'application/json',
+          // Left to itself Neon thought until it had spent the whole limit and
+          // wrote nothing, three times over ($0.76, Legacy Park, phase1139).
+          // At `low` it writes the same script in 26 s for $0.06; a
+          // `thinkingBudget` it does not keep to.
+          // A telling is written, not counted out: a level more, about $0.13.
+          ...(GEMINI_4
+            ? { thinkingConfig: { thinkingLevel: ctx.byPlace ? 'medium' : 'low' } }
+            : {}),
         },
       },
       { label: `narration ${ctx.seed ?? ctx.communityName}`, timeoutMs: 300_000 },

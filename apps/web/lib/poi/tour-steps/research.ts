@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { request } from 'node:https';
-import { type ClaudeAnswer, askClaude, isClaudeModel } from '@/lib/ai/claude';
+import { type ClaudeAnswer, askClaude, isClaudeModel, withSearchBudget } from '@/lib/ai/claude';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
 /**
  * `research` step — dual Gemini grounding calls (gemini_a / gemini_b).
@@ -21,6 +21,7 @@ import {
   withPages,
 } from '@/lib/cities/city-research';
 import { KIND_BUCKET } from '@/lib/cities/highlights';
+import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { parseCityProfile } from '@/lib/zod/city-profile';
@@ -103,6 +104,22 @@ export async function researchWithFallback(
     mode: 'from_memory',
     parsed: memoryParsed,
     grounded_error: groundedError,
+  };
+}
+
+/** The search alone, asked once, in `researchWithFallback`'s shape. */
+export async function researchOnPlan(
+  call: (mode: ResearchMode) => Promise<ResearchAttempt>,
+): Promise<Awaited<ReturnType<typeof researchWithFallback>>> {
+  const asked = await call('grounded');
+  const parsed = asked.ok ? parseResearchJson(asked.text) : null;
+  const found = parsed?.pois?.length ? parsed : null;
+  return {
+    ...asked,
+    ok: found !== null,
+    error: found ? undefined : (asked.error ?? 'the answer named no place'),
+    mode: 'grounded',
+    parsed: found,
   };
 }
 
@@ -201,6 +218,10 @@ async function geminiResearch(opts: {
   // gemini-3.5-flash-lite for the cheap high-volume callers, and reading it
   // here would silently drag research back down.
   //
+  // Codex on the owner's ChatGPT plan since phase1139 (2026-12-22, on
+  // `/demos/research-models-v1`: Opus over the API was $0.88 a community). A
+  // subprocess, so the Mac's only: on Vercel the grounded Flash call stays.
+  //
   // The owner picked Pro on 2026-08-19, but Pro ships only as
   // `gemini-3.1-pro-preview` and that endpoint returned 503 "experiencing high
   // demand" on the first two attempts. A preview model behind an overloaded
@@ -211,9 +232,11 @@ async function geminiResearch(opts: {
   // Most of the gain came from the prompt, not the model — the same prompt on
   // flash-lite went from 5 POIs to 12. Set GEMINI_RESEARCH_MODEL to
   // gemini-3.1-pro-preview to try Pro once its capacity settles.
-  const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
+  const model =
+    process.env.GEMINI_RESEARCH_MODEL ??
+    (process.env.VERCEL ? 'gemini-3.7-flash' : RESEARCH_CODEX_MODEL);
   const key = process.env.GEMINI_API_KEY;
-  if (!key && !isClaudeModel(model))
+  if (!key && !isClaudeModel(model) && !isCodexModel(model))
     return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
   const prompt = opts.prompt;
   const url = `${GEMINI_API_BASE}/${model}:generateContent`;
@@ -255,6 +278,17 @@ async function geminiResearch(opts: {
   const agentsDone: string[] = [];
   for (const { name, temperature } of AGENTS) {
     const call = async (mode: ResearchMode): Promise<ResearchAttempt> => {
+      if (isCodexModel(model)) {
+        try {
+          const run = await runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN), {
+            model,
+            label: `research ${opts.run.entity_id}`,
+          });
+          return { ok: true, text: run.text, usage: { output_tokens: run.tokens ?? undefined } };
+        } catch (err) {
+          return { ok: false, text: '', error: (err as Error).message.slice(-500) };
+        }
+      }
       if (isClaudeModel(model)) {
         return fromClaude(
           await askClaude(prompt, {
@@ -313,7 +347,9 @@ async function geminiResearch(opts: {
         return { ok: false, text: '', error: (err as Error).message.slice(0, 500) };
       }
     };
-    const attempt = await researchWithFallback(call);
+    const attempt = isCodexModel(model)
+      ? await researchOnPlan(call)
+      : await researchWithFallback(call);
     const { ok, text, error, usage } = attempt;
     agentsDone.push(name);
     await patchProgress({
@@ -325,6 +361,10 @@ async function geminiResearch(opts: {
         error,
       },
     });
+    // The plan's allowance is spent, or Codex failed: the step stops here and
+    // says so. Never on to a paid API, and never to a film cut from map places
+    // (owner 2026-12-22: 「额度用完就停下来告诉你」).
+    if (!ok && isCodexModel(model)) return { ok: false, text: '', error };
     results[name] = {
       ok,
       raw: ok ? text.slice(0, 20_000) : null,

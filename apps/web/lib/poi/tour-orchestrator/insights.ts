@@ -47,6 +47,8 @@ export interface PlaceFact {
    * model described the building: "Patel Brothers fronts glass."
    */
   kind?: string | null;
+  /** What the research found there — an in-town film's lines only (`telling.ts`). */
+  knownFor?: string | null;
 }
 
 /** Types that say nothing about the place: our own and Google's catch-alls. */
@@ -158,7 +160,8 @@ export function renderFacts(facts: PlaceFact[]): string {
       // Distance only: ratings and review counts are not narration (phase366.6).
       const bits = [describeKind(f.kind), describeDistance(f)].filter(Boolean);
       const seen = (f.seen ?? []).map((d) => `\n      on screen: ${d}`).join('');
-      return `    ${f.name}${bits.length ? ` — ${bits.join(', ')}` : ''}${seen}`;
+      const known = f.knownFor ? `\n      known for: ${f.knownFor}` : '';
+      return `    ${f.name}${bits.length ? ` — ${bits.join(', ')}` : ''}${known}${seen}`;
     })
     .join('\n');
 }

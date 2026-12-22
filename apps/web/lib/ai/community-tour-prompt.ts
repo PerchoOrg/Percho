@@ -108,7 +108,10 @@ waterfront, other. Scan that list at the end and fill anything real you missed.
 DISTANCE — two tiers, both measured from the community:
   Walkable (under ~0.5 mi) — the strongest material. List all of it.
   Within a 15-minute drive (~7 mi) — everything else. Nearer is always better.
-Give approx_miles for every POI. Beyond 15 minutes is dropped, so do not list it.
+Give approx_miles for every POI. Beyond 15 minutes is dropped, so do not list it
+— except the schools: the zoned elementary, middle and high go in "pois" however
+far they are, under the names the district uses today. Where the community is
+split between two zones, take the one its centre falls in.
 A downtown, town square, stadium or festival street is the city's, not this
 community's: include one only if it is under 3 miles and residents treat it as
 their own.

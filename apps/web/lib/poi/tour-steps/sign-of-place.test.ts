@@ -36,6 +36,22 @@ describe('isSignOfPlace (phase1030)', () => {
 });
 
 describe('aroundNotThePlace (phase1031)', () => {
+  it("drops a café's inside under a park's name, not a park seen from its pavilion", () => {
+    expect(
+      aroundNotThePlace(
+        'interior of a cozy neighborhood coffee shop with exposed brick and window seating',
+        'Harmony Park',
+      ),
+    ).toBe("a shop's inside under a park's name");
+    expect(
+      aroundNotThePlace(
+        'A view from inside a park pavilion looking out onto the lawn.',
+        'Oakhurst Park',
+      ),
+    ).toBeNull();
+    expect(aroundNotThePlace('interior of a cozy coffee shop', 'Oakview Coffee')).toBeNull();
+  });
+
   it("drops the batch-1 board's close-up and the field behind a net", () => {
     expect(
       aroundNotThePlace(
