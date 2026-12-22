@@ -29,25 +29,40 @@
  * or any cut of an agent's Spotlight (a Spotlight names its cut by id and
  * keeps one per voice).
  *
- * Dry by default: it prints what it would delete. `--apply` deletes each
- * video from Stream and then clears `cf_stream_uid` / `video_url` on its row,
- * so nothing is left pointing at a video that is gone. The row itself stays —
- * it is the record of that cut.
+ * Nor a video someone still meets (phase1132; owner 2026-12-22: 「查真实引用
+ * 如果0 就删掉」): one a page we serve plays (`apps/web/public`, the demos), one
+ * whose frame a buyer's kept taste shows, one watched on a day after it was
+ * replaced. With those asked, `--days` may go down to 1: a phone and the
+ * site's cache hold a film for less than that.
  *
- *   pnpm --filter @percho/web exec tsx ../../scripts/admin/prune-superseded-films.ts [--apply] [--days 7]
+ * Dry by default: it prints what it would delete. `--apply` deletes a cut's
+ * videos from Stream — the film and the same film without its end card — and
+ * then clears them on its row, so nothing is left pointing at a video that is
+ * gone. The row itself stays: it is the record of that cut, and `--restore`
+ * reads the shots of a community's last twenty (phase1069.14).
+ *
+ *   pnpm --filter @percho/web exec tsx ../../scripts/admin/prune-superseded-films.ts [--apply] [--days 7] [--kind community|city]
  */
+import { execFileSync } from 'node:child_process';
 import { loadStreamRefs } from '@/lib/cleanup/refs';
 import { deleteVideo } from '@/lib/cloudflare/stream';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
+import { z } from 'zod';
 
 const argv = process.argv.slice(2);
 const APPLY = argv.includes('--apply');
 const at = argv.indexOf('--days');
 const DAYS = at >= 0 ? Number(argv[at + 1]) : 7;
-if (!Number.isFinite(DAYS) || DAYS < 7) {
-  console.error('--days must be 7 or more');
+if (!Number.isFinite(DAYS) || DAYS < 1) {
+  console.error('--days must be 1 or more');
+  process.exit(1);
+}
+const kindAt = argv.indexOf('--kind');
+const KIND = kindAt >= 0 ? argv[kindAt + 1] : null;
+if (KIND !== null && KIND !== 'community' && KIND !== 'city') {
+  console.error('--kind is community or city');
   process.exit(1);
 }
 
@@ -56,20 +71,79 @@ interface Row {
   film: string;
   created_at: string;
   cf_stream_uid: string | null;
+  body_stream_uid: string | null;
+}
+
+const videosOf = (r: Pick<Row, 'cf_stream_uid' | 'body_stream_uid'>): string[] =>
+  [r.cf_stream_uid, r.body_stream_uid].filter((u): u is string => !!u);
+
+const UID = /[0-9a-f]{32}/g;
+
+/** Every Stream id written in a page we serve. */
+function onServedPages(): Set<string> {
+  const found = execFileSync('git', ['grep', '-ohE', '[0-9a-f]{32}', '--', ':/apps/web/public'], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  return new Set(found.match(UID) ?? []);
+}
+
+/** Each video's last day with a view, of the past week, as Stream counts them. */
+async function lastWatched(): Promise<Map<string, string>> {
+  const from = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+  const res = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${process.env.CLOUDFLARE_STREAM_API_TOKEN}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      query: `{viewer{accounts(filter:{accountTag:"${process.env.CLOUDFLARE_ACCOUNT_ID}"}){streamMinutesViewedAdaptiveGroups(filter:{date_geq:"${from}"},limit:10000,orderBy:[date_DESC]){dimensions{uid date}}}}}`,
+    }),
+  });
+  const answer = z
+    .object({
+      data: z.object({
+        viewer: z.object({
+          accounts: z.tuple([
+            z.object({
+              streamMinutesViewedAdaptiveGroups: z.array(
+                z.object({ dimensions: z.object({ uid: z.string(), date: z.string() }) }),
+              ),
+            }),
+          ]),
+        }),
+      }),
+    })
+    .parse(await res.json());
+  const views = answer.data.viewer.accounts[0].streamMinutesViewedAdaptiveGroups;
+  // A list cut short would hide a view, and a hidden view offers its film for deletion.
+  if (views.length >= 10_000) throw new Error('viewing figures cut short');
+  const last = new Map<string, string>();
+  for (const { dimensions: d } of views) {
+    if (d.date > (last.get(d.uid) ?? '')) last.set(d.uid, d.date);
+  }
+  return last;
 }
 
 /** The replaced cuts old enough to go. PURE. Rows of any films, any order. */
-export function replacedLongAgo(rows: Row[], now: number, days: number): Row[] {
+export function replacedLongAgo(
+  rows: Row[],
+  now: number,
+  days: number,
+): Array<Row & { replacedAt: string }> {
   const byFilm = new Map<string, Row[]>();
   for (const r of rows) byFilm.set(r.film, [...(byFilm.get(r.film) ?? []), r]);
-  const out: Row[] = [];
+  const out: Array<Row & { replacedAt: string }> = [];
   for (const cuts of byFilm.values()) {
     cuts.sort((a, b) => b.created_at.localeCompare(a.created_at));
     for (let i = 1; i < cuts.length; i++) {
       const successor = cuts[i - 1] as Row;
       const cut = cuts[i] as Row;
-      if (!cut.cf_stream_uid) continue;
-      if (now - Date.parse(successor.created_at) >= days * 86_400_000) out.push(cut);
+      if (videosOf(cut).length === 0) continue;
+      if (now - Date.parse(successor.created_at) >= days * 86_400_000) {
+        out.push({ ...cut, replacedAt: successor.created_at });
+      }
     }
   }
   return out;
@@ -77,23 +151,35 @@ export function replacedLongAgo(rows: Row[], now: number, days: number): Row[] {
 
 async function main() {
   const sb = createServiceClient();
-  const [community, city, refs] = await Promise.all([
+  const [community, city, refs, watched, tastes, spotlights] = await Promise.all([
     readAllPages((from, to) =>
       sb
         .from('tour_assemblies')
-        .select('id, community_id, created_at, cf_stream_uid, audio_from, status, agent_film_id')
+        .select(
+          'id, community_id, created_at, cf_stream_uid, body_stream_uid, audio_from, status, agent_film_id',
+        )
         .order('id')
         .range(from, to),
     ),
     readAllPages((from, to) =>
       sb
         .from('city_tour_assemblies')
-        .select('id, city_id, created_at, cf_stream_uid, audio_from, status')
+        .select('id, city_id, created_at, cf_stream_uid, body_stream_uid, audio_from, status')
         .order('id')
         .range(from, to),
     ),
     loadStreamRefs(sb),
+    lastWatched(),
+    readAllPages((from, to) =>
+      sb.from('buyer_tastes').select('state').order('updated_at').range(from, to),
+    ),
+    readAllPages((from, to) =>
+      sb.from('agent_films').select('assembly_id').order('id').range(from, to),
+    ),
   ]);
+  const pages = onServedPages();
+  const kept = new Set(tastes.flatMap((t) => JSON.stringify(t.state).match(UID) ?? []));
+  const pointed = new Set(spotlights.map((f) => f.assembly_id));
 
   // A cut some queued re-cut is about to take its sound from.
   const wanted = new Set(
@@ -111,6 +197,7 @@ async function main() {
       film: `community:${r.community_id}`,
       created_at: r.created_at,
       cf_stream_uid: r.cf_stream_uid,
+      body_stream_uid: r.body_stream_uid,
     });
     table.set(r.id, 'tour_assemblies');
   }
@@ -121,32 +208,49 @@ async function main() {
       film: `city:${r.city_id}`,
       created_at: r.created_at,
       cf_stream_uid: r.cf_stream_uid,
+      body_stream_uid: r.body_stream_uid,
     });
     table.set(r.id, 'city_tour_assemblies');
   }
 
-  const old = replacedLongAgo(rows, Date.now(), DAYS);
+  const old = replacedLongAgo(rows, Date.now(), DAYS).filter(
+    (r) => KIND === null || r.film.startsWith(`${KIND}:`),
+  );
   // The same video can be held by more than one row; it goes only when every
   // row holding it is in the list.
-  const holders = new Map<string, number>();
-  for (const r of [...community, ...city]) {
-    if (r.cf_stream_uid) holders.set(r.cf_stream_uid, (holders.get(r.cf_stream_uid) ?? 0) + 1);
-  }
-  const inList = new Map<string, number>();
-  for (const r of old)
-    inList.set(r.cf_stream_uid as string, (inList.get(r.cf_stream_uid as string) ?? 0) + 1);
+  const count = (cuts: ReadonlyArray<Pick<Row, 'cf_stream_uid' | 'body_stream_uid'>>) => {
+    const n = new Map<string, number>();
+    for (const u of cuts.flatMap(videosOf)) n.set(u, (n.get(u) ?? 0) + 1);
+    return n;
+  };
+  const holders = count([...community, ...city]);
+  const inList = count(old);
 
+  /** Why a cut's video is still wanted, or null. */
+  const wantedFor = (r: (typeof old)[number]): string | null => {
+    if (pointed.has(r.id)) return 'a Spotlight plays it';
+    for (const uid of videosOf(r)) {
+      if (refs.get(uid) === 'live') return 'on show';
+      if (wanted.has(uid)) return 'a re-cut takes its sound';
+      if (holders.get(uid) !== inList.get(uid)) return 'another cut holds it';
+      if (pages.has(uid)) return 'on a page we serve';
+      if (kept.has(uid)) return "in a buyer's kept taste";
+      if ((watched.get(uid) ?? '') > r.replacedAt.slice(0, 10)) return 'watched since';
+    }
+    return null;
+  };
+  const why = new Map<string, number>();
   const go = old.filter((r) => {
-    const uid = r.cf_stream_uid as string;
-    if (refs.get(uid) === 'live') return false;
-    if (wanted.has(uid)) return false;
-    return holders.get(uid) === inList.get(uid);
+    const reason = wantedFor(r);
+    if (reason) why.set(reason, (why.get(reason) ?? 0) + 1);
+    return reason === null;
   });
 
   const films = new Set(go.map((r) => r.film)).size;
   console.log(
-    `${rows.length} ready cut(s) of ${new Set(rows.map((r) => r.film)).size} film(s); ${old.length} replaced ${DAYS}+ days ago; ${go.length} to delete across ${films} film(s) (${old.length - go.length} kept: still pointed at)`,
+    `${rows.length} ready cut(s) of ${new Set(rows.map((r) => r.film)).size} film(s); ${old.length} replaced ${DAYS}+ day(s) ago; ${go.length} to delete across ${films} film(s)`,
   );
+  for (const [reason, n] of why) console.log(`  ${n} kept: ${reason}`);
   if (!APPLY) {
     for (const r of go.slice(0, 20))
       console.log(
@@ -159,25 +263,22 @@ async function main() {
 
   let deleted = 0;
   for (const r of go) {
-    const uid = r.cf_stream_uid as string;
-    const res = await deleteVideo(uid);
-    if (!res.ok) {
-      console.warn(`  NOT deleted ${uid}: ${res.error}`);
-      continue;
+    const left: string[] = [];
+    for (const uid of videosOf(r)) {
+      const res = await deleteVideo(uid);
+      if (res.ok) deleted += 1;
+      else {
+        left.push(uid);
+        console.warn(`  NOT deleted ${uid}: ${res.error}`);
+      }
     }
-    const t = table.get(r.id) as 'tour_assemblies' | 'city_tour_assemblies';
+    if (left.length > 0) continue;
+    const gone = { cf_stream_uid: null, body_stream_uid: null, video_url: null };
     const { error } =
-      t === 'city_tour_assemblies'
-        ? await sb
-            .from('city_tour_assemblies')
-            .update({ cf_stream_uid: null, video_url: null })
-            .eq('id', r.id)
-        : await sb
-            .from('tour_assemblies')
-            .update({ cf_stream_uid: null, video_url: null })
-            .eq('id', r.id);
-    if (error) console.warn(`  deleted ${uid} but its row still names it: ${error.message}`);
-    deleted += 1;
+      table.get(r.id) === 'city_tour_assemblies'
+        ? await sb.from('city_tour_assemblies').update(gone).eq('id', r.id)
+        : await sb.from('tour_assemblies').update(gone).eq('id', r.id);
+    if (error) console.warn(`  ${r.id}: deleted, but its row still names it: ${error.message}`);
   }
   console.log(`${deleted} video(s) deleted from Stream.`);
 }
