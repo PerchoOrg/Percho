@@ -49,7 +49,8 @@ describe('answersMail', () => {
     expect(m.text).toContain('Maybe (1)\n· Village Grove');
     expect(m.text).toContain('Not for them (1)\n· Wild Timber — Too far');
     expect(m.text).toContain('No answer yet (1)\n· Edinburgh');
-    expect(m.text).toContain('https://www.percho.co/p/abc234defg?preview=1');
+    // The client's own link: the agent may pass this mail on (phase1122).
+    expect(m.text).toContain('https://www.percho.co/p/abc234defg\n');
   });
 
   it('leaves out a heading with nothing under it', () => {

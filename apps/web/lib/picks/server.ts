@@ -12,7 +12,7 @@
  * the agent's screen.
  */
 import type { AgentRow } from '@/lib/agent-films/server';
-import { agentCard } from '@/lib/agent-films/server';
+import { agentCard, agentOf } from '@/lib/agent-films/server';
 import { basisWords, briefWords, homeFreshness, homeTags } from '@/lib/buyer-briefs/page';
 import { limitsRing } from '@/lib/cities/region';
 import { fetchCityAround, fetchCommunityAround } from '@/lib/communities/around';
@@ -1506,6 +1506,15 @@ export async function placeExplore(code: string, placeId: string): Promise<PickE
   if (!city) return null;
   const around = await fetchCityAround(city.slug);
   return around ? shapeExplore(around) : null;
+}
+
+/** The list a link names, when this account's agent made it (phase1122); null for anyone else. */
+export async function ownPick(
+  code: string,
+  userId: string,
+): Promise<{ id: string; draft: boolean } | null> {
+  const [row, agent] = await Promise.all([pickByCode(code), agentOf(userId)]);
+  return row && agent?.id === row.agent_id ? { id: row.id, draft: row.draft } : null;
 }
 
 /**

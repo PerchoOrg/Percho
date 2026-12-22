@@ -11,6 +11,7 @@ import {
 	Linking,
 	Pressable,
 	ScrollView,
+	Share,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -46,42 +47,63 @@ import {
  * pass, and "Your shortlist" at the foot with the button that tells the agent.
  * How far a tour was watched, the map and a community's homes opened are told
  * to the page's own routes, as the web tells them.
+ *
+ * It is also the agent's preview (phase1122; owner: 「Preview能只做站内预览吗
+ * 所有分享出去的都是正式可以吗」, 「做」 off `/demos/picks-preview-v1`): opened
+ * with `preview=1` from the list's page or Send picks, or by the agent who made
+ * the list from any link to it. A band says so, nothing tapped is sent or kept,
+ * and Share link at the foot sends the client's own link. A preview has no link
+ * of its own, so none can be passed on.
  */
 import MapView, { Marker } from "react-native-maps";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { NewBadge } from "../../components/agent/picks/NewBadge";
+import { ui } from "../../components/agent/picks/flow-ui";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
+import { FactsBlock } from "../../components/you/FactsBlock";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
 } from "../../hooks/use-page-collapse";
+import { updatePick } from "../../lib/agent/api";
 import {
 	dollars,
 	figureParts,
 	homeSpecs,
 	homesButtonLabel,
 	initials,
+	sendText,
 } from "../../lib/agent/picks";
+import { sentTo } from "../../lib/agent/sent-to";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { askForPush } from "../../lib/push/device";
+import { SHARE_HOST } from "../../lib/share/share-link";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
 	type BuyerVerdict,
+	type OwnPick,
 	answerPick,
 	claimPick,
 	getPickPage,
 } from "../../lib/you/agent-picks";
+import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
 import { useSavedStore } from "../../state/saved";
 import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
-import { colors, radii, redline } from "../../theme/tokens";
+import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 type Open = Extract<BuyerPickPage, { closed: false }>;
 type Agent = Open["agent"];
+/** What the page does with an answer: told to its routes, or nothing in a preview. */
+type Tell = (
+	path: Parameters<typeof answerPick>[1],
+	body: Parameters<typeof answerPick>[2],
+) => Promise<boolean>;
 
 /** A place as the app's hearts and Saved keep it: a city is an area. */
 const asPlace = (p: BuyerPickPlace): RecentPlace => ({
@@ -114,17 +136,31 @@ function matchApp(place: BuyerPickPlace, answer: BuyerVerdict | null) {
 }
 
 export default function BuyerPicksScreen() {
-	const { code } = useLocalSearchParams<{ code: string }>();
+	const {
+		code,
+		preview: asked,
+		client,
+	} = useLocalSearchParams<{
+		code: string;
+		preview?: string;
+		/** The client of Send picks this is the preview for: sharing it moves the flow on. */
+		client?: string;
+	}>();
+	const insets = useSafeAreaInsets();
+	const { width } = useWindowDimensions();
 	const [page, setPage] = useState<BuyerPickPage | null>(null);
+	const [mine, setMine] = useState<OwnPick | null>(null);
+	const preview = asked === "1" || mine !== null;
 	const [failed, setFailed] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const signedIn = useAuthStore((s) => s.session !== null);
 
 	// Opened signed in — from the link (phase931) or after signing in here — the
-	// list is the buyer's, under FROM YOUR AGENT.
+	// list is the buyer's, under FROM YOUR AGENT. The server leaves out the
+	// agent who made it.
 	useEffect(() => {
-		if (code && signedIn) void claimPick(code);
-	}, [code, signedIn]);
+		if (code && signedIn && asked !== "1") void claimPick(code);
+	}, [code, signedIn, asked]);
 
 	useEffect(() => {
 		if (!code) return;
@@ -134,7 +170,8 @@ export default function BuyerPicksScreen() {
 				return;
 			}
 			setPage(r.data.page);
-			if (r.data.page.closed) return;
+			setMine(r.data.mine ?? null);
+			if (r.data.page.closed || asked === "1" || r.data.mine) return;
 			void answerPick(code, "seen", {});
 			// What they answered on the web page, taken into the app.
 			if (useAuthStore.getState().session) {
@@ -147,7 +184,7 @@ export default function BuyerPicksScreen() {
 				void askForPush();
 			}
 		});
-	}, [code]);
+	}, [code, asked]);
 
 	const open = page && !page.closed ? page : null;
 	const fit = open?.homesAre === "brief";
@@ -174,13 +211,39 @@ export default function BuyerPicksScreen() {
 		[open],
 	);
 	const hasMap = fit && points.length > 1;
+	const tell: Tell = (path, body) =>
+		preview ? Promise.resolve(true) : answerPick(code, path, body);
+	/** From the preview: the client's own link; sharing a draft makes it Active (phase921). */
+	const share = async () => {
+		if (!open) return;
+		await Share.share({
+			message: sendText(open.title, `${SHARE_HOST}/p/${open.code}`),
+		}).catch(() => null);
+		if (mine?.draft) {
+			const r = await updatePick(mine.id, { shared: true });
+			if (r.ok) setMine({ ...mine, draft: false });
+			void useAgentStore.getState().loadPicks();
+		}
+		if (!client) return;
+		const userId = useAuthStore.getState().session?.user.id ?? null;
+		if (!sentTo(userId, client)) router.back();
+	};
 	return (
 		<View style={styles.screen}>
 			<PageBar
-				onBack={() => router.back()}
-				title={open?.agent.name ?? ""}
-				collapsed={collapsed}
+				{...(preview
+					? { onClose: () => router.back() }
+					: { onBack: () => router.back() })}
+				title={preview ? "Preview" : (open?.agent.name ?? "")}
+				collapsed={preview || collapsed}
 			/>
+			{preview && open ? (
+				<View style={styles.band}>
+					<Text style={styles.bandTxt}>
+						What {open.clientName} sees. Nothing you tap here is saved.
+					</Text>
+				</View>
+			) : null}
 			{!page ? (
 				<View style={styles.center}>
 					{failed ? (
@@ -198,7 +261,7 @@ export default function BuyerPicksScreen() {
 			) : (
 				<ScrollView
 					ref={scroller}
-					contentContainerStyle={styles.body}
+					contentContainerStyle={[styles.body, preview && styles.bodyUnderBand]}
 					onScroll={onScroll}
 					scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 				>
@@ -215,8 +278,7 @@ export default function BuyerPicksScreen() {
 							<Pressable
 								style={styles.homesBtn}
 								onPress={() => {
-									if (!mapOpen)
-										void answerPick(page.code, "event", { kind: "map" });
+									if (!mapOpen) void tell("event", { kind: "map" });
 									setMapOpen((o) => !o);
 								}}
 								accessibilityRole="button"
@@ -238,6 +300,9 @@ export default function BuyerPicksScreen() {
 							) : null}
 						</>
 					) : null}
+					{(page.blocks ?? []).map((b) => (
+						<FactsBlock key={b.title.en} block={b} width={width - 40} />
+					))}
 					{page.places.map((p, i) => (
 						<View
 							key={p.id}
@@ -246,7 +311,8 @@ export default function BuyerPicksScreen() {
 							}}
 						>
 							<PlaceCard
-								code={page.code}
+								tell={tell}
+								preview={preview}
 								place={p}
 								number={hasMap && p.at ? i + 1 : null}
 								agent={page.agent}
@@ -263,7 +329,7 @@ export default function BuyerPicksScreen() {
 							unsent={unsent}
 							sentBefore={page.answersSent === true}
 							onSend={async () => {
-								const ok = await answerPick(page.code, "answer", {});
+								const ok = await tell("answer", {});
 								if (ok) setUnsent(false);
 								return ok;
 							}}
@@ -271,6 +337,17 @@ export default function BuyerPicksScreen() {
 					) : null}
 				</ScrollView>
 			)}
+			{preview && open ? (
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
+					<Pressable
+						style={ui.cta}
+						onPress={() => void share()}
+						accessibilityRole="button"
+					>
+						<Text style={ui.ctaTxt}>Share link</Text>
+					</Pressable>
+				</View>
+			) : null}
 		</View>
 	);
 }
@@ -373,7 +450,8 @@ function PicksMap({
 }
 
 function PlaceCard({
-	code,
+	tell,
+	preview,
 	place,
 	number,
 	agent,
@@ -381,7 +459,9 @@ function PlaceCard({
 	onVerdict,
 	onAnswer,
 }: {
-	code: string;
+	tell: Tell;
+	/** The agent's look: an answer stays off the app's own hearts too. */
+	preview: boolean;
 	place: BuyerPickPlace;
 	/** Its number on the map of the picks; null when the page has no map. */
 	number: number | null;
@@ -414,24 +494,21 @@ function PlaceCard({
 		if (next !== "pass") setPassReason(null);
 		onVerdict(next);
 		onAnswer();
-		void answerPick(code, "react", { communityId: place.id, verdict: next });
-		if (useAuthStore.getState().session) matchApp(place, next);
+		void tell("react", { communityId: place.id, verdict: next });
+		if (!preview && useAuthStore.getState().session) matchApp(place, next);
 	};
 	const chooseReason = (r: PassReason) => {
 		const next = passReason === r ? null : r;
 		setPassReason(next);
 		onAnswer();
-		void answerPick(code, "react", { communityId: place.id, passReason: next });
+		void tell("react", { communityId: place.id, passReason: next });
 	};
 	const saveNote = () => {
 		const text = note.trim();
 		setSaved(text);
 		setWriting(false);
 		onAnswer();
-		void answerPick(code, "react", {
-			communityId: place.id,
-			note: text || null,
-		});
+		void tell("react", { communityId: place.id, note: text || null });
 	};
 
 	return (
@@ -442,15 +519,12 @@ function PlaceCard({
 					poster={place.film.poster || place.cover}
 					height={filmHeight}
 					onStart={() =>
-						void answerPick(code, "seen", {
-							communityId: place.id,
-							watched: true,
-						})
+						void tell("seen", { communityId: place.id, watched: true })
 					}
 					{...(fit
 						? {
 								onReach: (pct: 25 | 50 | 90) =>
-									void answerPick(code, "event", {
+									void tell("event", {
 										kind: "watch",
 										placeId: place.id,
 										pct,
@@ -501,10 +575,7 @@ function PlaceCard({
 						style={styles.homesBtn}
 						onPress={() => {
 							if (fit && !homesOpen)
-								void answerPick(code, "event", {
-									kind: "homes",
-									placeId: place.id,
-								});
+								void tell("event", { kind: "homes", placeId: place.id });
 							setHomesOpen((o) => !o);
 						}}
 						accessibilityRole="button"
@@ -533,10 +604,7 @@ function PlaceCard({
 								key={h.id}
 								style={styles.home}
 								onPress={() => {
-									void answerPick(code, "seen", {
-										communityId: place.id,
-										homeId: h.id,
-									});
+									void tell("seen", { communityId: place.id, homeId: h.id });
 									router.push({
 										pathname: "/listing/[id]",
 										params: { id: h.id },
@@ -559,6 +627,11 @@ function PlaceCard({
 											</Text>
 										) : null}
 									</Text>
+									{h.tags?.length ? (
+										<Text style={styles.freshTag} numberOfLines={1}>
+											{h.tags.join(" · ")}
+										</Text>
+									) : null}
 									<Text style={styles.sub} numberOfLines={1}>
 										{homeSpecs(h, fit ? h.built : null)}
 									</Text>
@@ -835,7 +908,21 @@ function SendAnswers({
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
+	/** Over a preview: whose view it is. */
+	band: {
+		backgroundColor: explore.posBg,
+		paddingHorizontal: 20,
+		paddingVertical: 8,
+	},
+	bandTxt: {
+		...textStyles.footnote,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.accent,
+		textAlign: "center",
+	},
 	body: { paddingHorizontal: 20, paddingBottom: 48 },
+	bodyUnderBand: { paddingTop: 10 },
 	sub: { ...textStyles.footnote, color: colors.ink2 },
 	agent: {
 		flexDirection: "row",
