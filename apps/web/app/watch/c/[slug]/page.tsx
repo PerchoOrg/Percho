@@ -77,7 +77,9 @@ const getCommunity = cache(async (slug: string) => {
     .eq('slug', slug)
     .maybeSingle();
   if (!community || community.status !== 'active') return null;
-  const films = await fetchVerticalVideos(createUncachedServiceClient());
+  const films = await fetchVerticalVideos(createUncachedServiceClient(), {
+    communityIds: [community.id],
+  });
   const agentFilmId = films.agentFilmByCommunity.get(community.id);
   const credit = agentFilmId ? (await spotlightCredits([agentFilmId])).get(agentFilmId) : undefined;
   return { community, filmUid: films.byCommunity.get(community.id), credit };

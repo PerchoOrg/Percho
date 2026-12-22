@@ -194,20 +194,27 @@ function censusNamed(fundamentals: CityFundamentals): CityFundamentals {
 export async function fetchCityFilms(
   /** Route handlers pass an uncached client, so a re-cut film reaches the phone (phase312). */
   supabase: TypedClient = createServiceClient(),
+  /** One city's alone, by its geo unit (phase1129); every city's without. */
+  unitId?: string,
 ): Promise<Map<string, CityFilm>> {
   const films = new Map<string, CityFilm>();
+  const active = supabase
+    .from('cities')
+    .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
+    .eq('status', 'active')
+    .not('geo_unit_id', 'is', null);
+  const ready = supabase
+    .from('city_tour_assemblies')
+    .select(
+      'city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues, cities!inner(geo_unit_id)',
+    )
+    .eq('status', 'ready')
+    .not('cf_stream_uid', 'is', null);
   const [cities, assemblies, prices] = await Promise.all([
-    supabase
-      .from('cities')
-      .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
-      .eq('status', 'active')
-      .not('geo_unit_id', 'is', null),
-    supabase
-      .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
-      .eq('status', 'ready')
-      .not('cf_stream_uid', 'is', null)
-      .order('created_at', { ascending: false }),
+    unitId ? active.eq('geo_unit_id', unitId) : active,
+    (unitId ? ready.eq('cities.geo_unit_id', unitId) : ready).order('created_at', {
+      ascending: false,
+    }),
     cityPriceById(supabase),
   ]);
   if (cities.error || assemblies.error) {

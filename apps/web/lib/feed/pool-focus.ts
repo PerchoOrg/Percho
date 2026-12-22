@@ -22,7 +22,7 @@
  * `listings=0` apply to a focused pool exactly as they do to any other.
  */
 
-import { createUncachedAnonClient } from '@/lib/supabase/server';
+import { type TypedClient, createUncachedAnonClient } from '@/lib/supabase/server';
 import type { ListingPlaceFilter } from './browse-cards';
 import { fetchCityGeoUnits } from './geo-units';
 
@@ -72,6 +72,27 @@ export function focusGeoUnits<T extends { id: string }>(units: T[], focus: PoolF
   if (focus === null) return units;
   if (focus.kind === 'unknown') return [];
   return units.filter((u) => u.id === focus.unitId);
+}
+
+/**
+ * The communities whose films a focused pool can show (phase1129): the one, or
+ * the city's that have a ready cut. Read first, so a place's pool costs that place: it used to read
+ * every film on the site and drop all but its own, and two such requests a
+ * second stopped the database (2026-12-21).
+ */
+export async function filmedInFocus(
+  supabase: TypedClient,
+  focus: Exclude<PoolFocus, { kind: 'unknown' }>,
+): Promise<string[]> {
+  if (focus.kind === 'community') return [focus.communityId];
+  const { data, error } = await supabase
+    .from('tour_assemblies')
+    .select('community_id, communities!inner(city, state)')
+    .eq('status', 'ready')
+    .eq('communities.city', focus.city)
+    .eq('communities.state', focus.state);
+  if (error) console.warn('[feed] filmed communities unavailable:', error.message);
+  return [...new Set((data ?? []).flatMap((r) => (r.community_id ? [r.community_id] : [])))];
 }
 
 /**

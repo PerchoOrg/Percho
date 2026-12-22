@@ -34,7 +34,7 @@
 
 import { spotlightCredits } from '@/lib/agent-films/server';
 import { bgmPublicUrl } from '@/lib/bgm/storage';
-import { fetchCityFilms } from '@/lib/cities/detail';
+import { type CityFilm, fetchCityFilms } from '@/lib/cities/detail';
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import {
   fetchBrowseCards,
@@ -62,6 +62,7 @@ import { listingMusic } from '@/lib/feed/listing-music';
 import type { NeighborhoodScores } from '@/lib/feed/neighborhood-score';
 import {
   cityUnitId,
+  filmedInFocus,
   focusCommunities,
   focusGeoUnits,
   listingPlaceFor,
@@ -86,6 +87,8 @@ import type { DimKey } from '@percho/shared/types';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 const CF_STREAM_BASE = 'https://videodelivery.net';
 
@@ -124,6 +127,33 @@ interface DoorPhotos {
 }
 
 const EMPTY_DOOR_PHOTOS: DoorPhotos = { dims: {}, rooms: {} };
+
+const HEADERS = {
+  /**
+   * Shared-cache only: `s-maxage` is the CDN's, and no `max-age` means the
+   * phone itself still asks every time (so a pull-to-refresh is never lying
+   * to the buyer about how fresh the pool is).
+   *
+   * Safe to share because the response is a pure function of the URL —
+   * every read in this route is service-role or cookie-less anon, and the
+   * two buyer-specific inputs (`cities`, `likedCommunityIds`) are query
+   * params, so they are part of the cache key. That is the property the
+   * `createAnonClient()` swap above exists to preserve; re-introducing
+   * `createClient()` anywhere in this handler would break it and this
+   * header would have to go back to `no-store`.
+   *
+   * Windows kept short on purpose. The owner tests content changes against
+   * production (a tour render, a listing edit) and then opens the phone, so
+   * the worst case here is 60s of staleness plus a 120s revalidation tail —
+   * long enough to be worth caching, short enough that "I just ran it and
+   * it isn't there" resolves itself while he is still looking. Append any
+   * unused query param to force a MISS.
+   */
+  'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+  // CORS — mobile hits this from Expo Go / the native app on a different
+  // origin. Read-only endpoint, no cookies needed.
+  'Access-Control-Allow-Origin': '*',
+};
 
 function heroUrlFor(card: BrowseCard): string {
   if (card.mediaKind === 'photo' && card.heroPhotoUrl) return card.heroPhotoUrl;
@@ -260,14 +290,24 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
 
   // The one place this pool is narrowed to, if the buyer asked for one.
   const focus = await resolvePoolFocus({ city, community });
+  if (focus?.kind === 'unknown') {
+    // A place we do not have: an empty pool, and nothing read for it.
+    const empty: FeedPoolResponse = {
+      stage,
+      offset,
+      limit,
+      done: true,
+      pool: { geoUnits: [], listings: [], communities: [] },
+    };
+    return NextResponse.json(empty, { headers: HEADERS });
+  }
   const listingPlace = listingPlaceFor(focus);
 
   // Stage 0 shows no listings at all, so don't pay for the listing query.
   // `listings=0` is the communities-only app (iOS v1.0, phase308): no listing
   // row is read, so neither listings nor the trade-off doors' listing photos
-  // can reach the response. Nor is one read for a focus on a place we do not
-  // have — its pool is empty.
-  const needsListingRows = stage > 0 && parseMobileListingsFlag(url) && focus?.kind !== 'unknown';
+  // can reach the response.
+  const needsListingRows = stage > 0 && parseMobileListingsFlag(url);
   // Communities are Stage 3's main card type; earlier stages don't show them.
   const needsCommunities = stage >= 3;
   /**
@@ -299,9 +339,16 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
           })
       : Promise.resolve([] as PoolCommunityDTO[]),
     // Needed for both listings and communities. Uncached, so a new or
-    // re-cut film reaches the phone (phase312).
-    fetchVerticalVideos(filmsClient),
-    fetchCityFilms(filmsClient),
+    // re-cut film reaches the phone (phase312). A place's own pool reads that
+    // place's films, and no other's (phase1129).
+    focus
+      ? filmedInFocus(filmsClient, focus).then((communityIds) =>
+          fetchVerticalVideos(filmsClient, { communityIds, listings: needsListingRows }),
+        )
+      : fetchVerticalVideos(filmsClient),
+    focus && !focus.unitId
+      ? Promise.resolve(new Map<string, CityFilm>())
+      : fetchCityFilms(filmsClient, focus?.unitId),
   ]);
   // Which communities have a film, for `videosOnly` (the phone) and
   // `videoFirst` (the dev sampler). Read from the films above: it used to be a
@@ -639,32 +686,5 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     },
   };
 
-  return NextResponse.json(body, {
-    headers: {
-      /**
-       * Shared-cache only: `s-maxage` is the CDN's, and no `max-age` means the
-       * phone itself still asks every time (so a pull-to-refresh is never lying
-       * to the buyer about how fresh the pool is).
-       *
-       * Safe to share because the response is a pure function of the URL —
-       * every read in this route is service-role or cookie-less anon, and the
-       * two buyer-specific inputs (`cities`, `likedCommunityIds`) are query
-       * params, so they are part of the cache key. That is the property the
-       * `createAnonClient()` swap above exists to preserve; re-introducing
-       * `createClient()` anywhere in this handler would break it and this
-       * header would have to go back to `no-store`.
-       *
-       * Windows kept short on purpose. The owner tests content changes against
-       * production (a tour render, a listing edit) and then opens the phone, so
-       * the worst case here is 60s of staleness plus a 120s revalidation tail —
-       * long enough to be worth caching, short enough that "I just ran it and
-       * it isn't there" resolves itself while he is still looking. Append any
-       * unused query param to force a MISS.
-       */
-      'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
-      // CORS — mobile hits this from Expo Go / the native app on a different
-      // origin. Read-only endpoint, no cookies needed.
-      'Access-Control-Allow-Origin': '*',
-    },
-  });
+  return NextResponse.json(body, { headers: HEADERS });
 });
