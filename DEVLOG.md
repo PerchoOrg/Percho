@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 01:23 UTC — phase1118: demo — the buyer's app in Chinese, Korean and Spanish
+
+**Owner**: 「支持多种语言 中文 韩语 西班牙语等 先设计」.
+**Actions**: `/demos/languages-v1` — one row of language buttons, four phones that change together: the feed card with White Columns' film playing, its page, the You tab, the list of languages. Design only: nothing in `apps/mobile`, no migration, no API. The community, film, photos and figures are live data; the likes on the You tab are samples; the translations are mine, read by no native speaker.
+**Design**: the buyer's screens and the films' subtitles change; the voice stays English, so no film is re-rendered (the phone draws the words since phase990). A "Language" row under Subtitles on You, the English word always beside the translated one. Follows the phone's language by default; one we do not have → English.
+**Not translated**: the voice; names of places, shops and schools ("Birmingham Falls 小学": only the kind of school turns); "$1.5M" and miles; a listing's description and FMLS's lines (licence §3.7, no AI on listing data); the agent's side, the site, Picks pages (2026-12-19: 「不要中文 全英文就好」); search still takes English names. Language never enters ranking (the 2026-11 rule: "Not used, ever: … app language, device locale").
+**His to decide** (on the page): (1) Chinese goes on first, Spanish and Korean only after a native reader; (2) follow the phone, or English until changed; (3) Vietnamese too — Georgia, spoken at home, 2025: Spanish 951,964, Vietnamese 70,770, Korean 66,753, Chinese 62,279 (Census, read off USAFacts). His 「做」 also reverses CLAUDE.md §1's "UI chrome: English only" for the buyer's app; the file is not touched until then.
+**How it would be built**:
+- The server keeps sending English and the phone words it. The phone reads those strings as DATA — `minutesOf("20 min")`, `gradeIndexOf("Top-rated")`, `dollarsOf`, `milesOf`, `label.startsWith("to ")` — so a translated `glance` would break Saved, Compare and the recommender. A dictionary per language in the app, keyed so a missing line fails the typecheck; about 1,200 strings by a rough count over `apps/mobile` and `packages/shared`, the agent's screens included.
+- What is free text (subtitles, a city's prose, event titles) is translated on the server and asked for with `?lang=`; no `lang` is today's answer, so older builds see no change.
+- Subtitles: translated by sentence and kept by (words, language), as phase594 keeps voiced lines, so a re-cut buys nothing twice and a reader's correction stays. `captions.py` needs widths for Hangul and Han and a way to end a line without spaces. In the demo every line fits 246 pt at 15.
+- Type: New York has no Han or Hangul; those fall to the system's face, seen in the demo. Name PingFang SC for Chinese — with no language on the text, iOS may pick Japanese forms.
+- Spanish is the tight one: four figures fill the card's row, "precio típico" in place of "precio mediano" to leave the gaps.
+- The phone's language could be read without a native module (`Settings.get("AppleLanguages")`) and so go by OTA — not tried on a device. The permission prompts and the App Store page need a build.
+**Cost** (estimate): 291 films with subtitles, 46,851 words, three languages, one pass and a check: $10–20 at Opus 5.5's list price; cents a film after that.
+**Checks**: headless Chrome at 1760 and 500 wide in all four languages: no script errors, nothing over its box, no sideways scroll; subtitles matched against the English line at seven points of the film.
+**Next steps**: on 「做」 — CLAUDE.md §1, the dictionary and the Language row, Chinese subtitles, then an OTA or the next build. Not approved yet.
+
 ## 2026-12-22 00:29 UTC — phase1117: Send picks' first step always shows "＋ New client"
 
 **Owner**: (step 1 on his phone, five recent clients under a search box) 「没有新加client的选项 有点confuse」.
