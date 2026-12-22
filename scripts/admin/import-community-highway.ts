@@ -44,7 +44,6 @@ import {
   type Ramp,
   covers,
   roadName,
-  within,
 } from '../../apps/web/lib/communities/osm-region.js';
 import { type HighwayFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
@@ -98,10 +97,11 @@ async function overpass(query: string): Promise<Way[]> {
   throw new Error(`Overpass ${status ?? 'gave no data'}`);
 }
 
-/** Every point in the box where an on-ramp joins a highway. */
+/** Every point where an on-ramp joins a highway, in the box at least. */
 async function onRamps(box: Box): Promise<Ramp[]> {
   const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
-  if (covers(region.area, box)) return within(region.ramps, box);
+  // All of them: Coosawattee River Resort's nearest is past the box.
+  if (covers(region.area, box)) return region.ramps;
   const at = `(${box.s},${box.w},${box.n},${box.e})`;
   const ways = await overpass(
     `[out:json][timeout:120];way["highway"="motorway"]["ref"]${at};out body;way["highway"="motorway_link"]${at};out geom;`,

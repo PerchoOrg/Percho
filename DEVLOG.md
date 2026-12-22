@@ -40,6 +40,7 @@ rotation, not on the way in.
 - A long-term hospital is not where an ambulance goes: Select Specialty Hospital was Virginia-Highland's nearest.
 - `mac-report.ts`: closing a command is tried again until it is written, and says so when it is not; a board's work begun over three hours ago is a dead process and holds no place.
 **Checked**: the nearest hospital and fire station of all 254 stored communities, worked out again from the file: 0 differ (before the long-term rule). 25 stored highway drives measured again: 21 the same, three off by 0.1 min or in miles only, Rivermoore Park 9.9 → 11.1 min (every ramp around it is in the file; the map or the router moved). The 24 waiting communities all get both. Typecheck 0, web 2,629 and mobile 1,497 tests; `pnpm lint` stops on `apps/mobile/dist`, a build left in this workspace.
+**phase1145.1**: run alone, Coosawattee River Resort (Ellijay) had no on-ramp within the 17 miles looked in, and stopped; my check had measured it in one box with forty-eight others. The file's on-ramps are now all candidates, the nearest thirty routed: I-575, 33 miles.
 **Not changed**: a city page's everyday places (`community:safety --cities`) still ask Overpass.
 
 ## 2026-12-22 19:59 UTC — phase1144: demo — the Agent page's two buttons, six ways
