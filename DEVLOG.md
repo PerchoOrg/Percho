@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-22 00:26 UTC — phase1116: demo — "Ask Vivian" as a message in the app, not an email
+
+**Owner**: (Nottingham Gate's card, the action sheet with only "Email" in it) 「发邮件friction太高 能不能做站内的消息 先设计」.
+**Actions**: `/demos/agent-messages-v1` — eight phones in the order it happens: the sheet over the film, sign-in at Send, sent; Vivian's lock screen, a Messages section on the Agent tab, the thread; the buyer's You tab, the thread again. Design only: nothing in `apps/mobile`, no migration, no API. Emily, Daniel, Sarah and the talk are samples; the cards and Vivian's name, brokerage and photo are live data.
+**Design**: `contactAgent` (`lib/agent/contact.ts`, four callers) opens a sheet instead of the system one: three questions to tap, a field, the community sent along. One thread per buyer and agent; each message carries the community it was sent from. Buyers read it on You, agents on the Agent tab, no new tab; the section is absent until there is a thread. The agent sees a name and the community, not the email, phone or likes. Text only in v1; "…" holds Report and Block (App Store 1.2).
+**His to decide** (on the page): (1) write first, sign in at Send — an answer to a phone with no account is lost with the app; Apple is the first button there, where the sign-in page has email first on his word of 2026-11-14; (2) the Email row goes, Call stays where the agent gave a phone; (3) push where the phone allows it, else one email per thread until it is opened.
+**What the build will meet**: the film's credits (`SpotlightBy`) carry no agent id; the email field must keep being sent for older builds; the APNs key is only on the Mac mini, so a push at the moment of sending needs it in Vercel; 0 rows in `push_devices` today, so every first notice would be an email; no buyer name is stored (App Privacy: Name becomes collected); `notificationHref` must allow the thread's path; account deletion must take the messages with it; Apple's relay addresses need our sending domain registered.
+**Next steps**: on 「做」 — migration with RLS, the API, the sheet and threads, then an OTA. Not approved yet.
+
 ## 2026-12-21 23:10 UTC — phase1115: 1.2.1 rebuilt as 39 — main with phase1106–1114 — replacing 37 on the version; to App Review
 
 **Owner**: 「又有一些新的改动 全部打包发布」.
