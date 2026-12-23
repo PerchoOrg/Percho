@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 07:20 UTC — phase1175: six ways to tell a community film, one chosen for each from its material
+
+**Owner**: 「新的台词写得生动 有温度 旧的直接干练 各有利弊 我想要的是多元化的台词而不是一成不变的」; on the library I drew: 「主题是素材决定的 不要写死 你给的这个几个更多的是统计结果而不是编排指引」, 「讲法风格比较重要 先定这6个 现在做改动」.
+**The six** (`tour-orchestrator/telling.ts`)
+- An in-town neighborhood, by what lies in walking distance: `saturday`, `first-month`, `on-foot` (as before).
+- A community with its own act: `neighbor` (warm, a thread, the end comes back to it), `guide` (brisk, what is here in order, a fact a place, may say a distance, no return at the end), `one-story` (a guide who stops once, for the one story).
+Each has its voice, its way and its rule for a line, in the new film's script (`told-script.ts`) and in `retell`.
+**No list of themes**: the writer finds what the place turns on in its facts and pictures and says so (`turns_on`, kept as `photos.story.theme`). `story.ts` still orders an untold film's places; it writes no told film's lines.
+**Chosen when none is named** (`--telling` still names one), on the Mac only; a plan made on Vercel is the old way.
+- In town or not, before the cut: the film targets call it `plain` and three places with a picture lie within half a mile. Then `first-month` always fits, `saturday` with three places for an evening in reach, `on-foot` with twelve in reach.
+- Which of the other three, once the facts are in: four or more facts of the community itself that are history, people or what happens there, `neighbor` or `one-story` (and `guide` too with six things of its own on screen); one to three, `one-story` or `guide`; none, `guide`. The search now says what kind each fact is.
+- Of the ways that fit, the one its city's told films use least (`cityTellings`). The choice and its reason are kept on the run (`telling`, `chosen: true`) and printed.
+**Endings**: five of the six trial films closed on "back home". The writer is shown how a dozen films of the city begin and end, and told not to share their first words or their last turn.
+**Tried** on trial runs, then put back: Seven Oaks as a guide (13 lines, 89 s: "The Dynamo Parents Club built this swim center in 1996."), Evanshire as one-story, and with no way named: Evanshire retold as `neighbor`, Legacy Park planned as `neighbor`, each with its reason. Distances came out as "two point eight miles": rounded as a person would now.
+**Put right**: the trial plans of phase1153 had set 86 photos of the six films on show back to `pending`; they read `approved` again. Photos those plans approved and no film shows still read `approved`.
+**Not done**: a city film has no telling; /review does not show the telling or let a reviewer ask for another; no film on show was changed.
+**Next steps**: in another session, his next batch. For a film that exists: `--steps retell` (same photos). For a new one: `--steps film`, the way chosen for it.
+
 ## 2026-12-23 07:17 UTC — phase1174: photos and videos in messages
 
 **Owner**: 「接着做」 — the third row of the ＋, the last of `/demos/client-chat-v2`'s seven items.

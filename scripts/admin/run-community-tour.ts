@@ -48,6 +48,9 @@
  *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
  *   pnpm tour grant-park --steps plan --telling on-foot          # an in-town neighborhood told by
  *                      # a day, a month or a walk; kept and carried as the length is (phase1139)
+ *                      # Six ways in all: saturday, first-month, on-foot for an in-town neighborhood;
+ *                      # neighbor, guide, one-story for a community with its own act. With none
+ *                      # named, `plan` and `retell` choose one from the film's material (phase1175).
  *   pnpm tour windward --run <id> --steps retell,generate,assemble --off-air
  *                      # the run's film with its photos and their order untouched, new lines
  *                      # written from facts (phase1162); --liked <file> keeps lines
@@ -1087,12 +1090,12 @@ function summarise(step: Step, result: unknown): string {
             ? w
             : `${(w as { code?: string }).code ?? ''}: ${(w as { detail?: string }).detail ?? ''}`,
       );
-      return `${r.shots} shots${r.ownShots === undefined ? '' : ` (${r.ownShots} in the community)`}, ${r.approved} approved, ${r.unapproved} unapproved${warnings
+      return `${toldLine(r)}${r.shots} shots${r.ownShots === undefined ? '' : ` (${r.ownShots} in the community)`}, ${r.approved} approved, ${r.unapproved} unapproved${warnings
         .map((w) => `\n  WARNING ${w}`)
         .join('')}`;
     }
     case 'retell':
-      return `${r.lines} lines over the same ${r.shots} shots, ${r.seconds} s${((r.warnings as string[] | undefined) ?? []).map((w) => `\n  WARNING ${w}`).join('')}`;
+      return `${toldLine(r)}${r.lines} lines over the same ${r.shots} shots, ${r.seconds} s${((r.warnings as string[] | undefined) ?? []).map((w) => `\n  WARNING ${w}`).join('')}`;
     case 'generate':
       return `${r.created} clips queued, ${r.requeued} requeued`;
     case 'explore':
@@ -1112,6 +1115,12 @@ function summarise(step: Step, result: unknown): string {
       }`;
     }
   }
+}
+
+/** How the film is told and why, when it is told from facts. */
+function toldLine(r: Record<string, unknown>): string {
+  const t = r.told as { key?: string; why?: string; theme?: string | null } | undefined;
+  return t?.key ? `told as ${t.key} (${t.why})${t.theme ? `, turns on: ${t.theme}` : ''}\n  ` : '';
 }
 
 main().catch((err) => {

@@ -6,6 +6,7 @@ const ask: RetellAsk = {
   name: 'Windward',
   city: 'Alpharetta',
   state: 'GA',
+  telling: 'neighbor',
   mustKnow: 'how it began',
   frames: [
     { place: 'Windward Clubhouse', placeId: null, seen: 'a lawn' },
@@ -102,6 +103,28 @@ describe('readRetell', () => {
     expect(said).toContain('says 2026');
     expect(said).toContain('promises the listener a school');
     expect(readRetell('sorry', ask)).toBeNull();
+  });
+});
+
+describe('a guide retells it', () => {
+  it('in its own voice, with shorter lines allowed and the miles it may say', () => {
+    const guided: RetellAsk = {
+      ...ask,
+      telling: 'guide',
+      frames: ask.frames.map((f) => (f.placeId ? { ...f, away: '2.1 mi' } : f)),
+    };
+    const p = retellPrompt(guided);
+    expect(p).toContain('brisk and exact');
+    expect(p).toContain('3. Avalon [2.1 mi]: a rink');
+    expect(p).toContain('4. Avalon: a plaza');
+    expect(p).toContain('Miles are in square brackets');
+    expect(retellPrompt(ask)).toContain('warm and dry');
+    const nine = [
+      { from: 1, to: 2, text: 'Windward turns on its lake, | dammed from Caney Creek.' },
+      { from: 3, to: 4, text: 'Avalon is two miles off, | with a rink all winter.' },
+    ];
+    expect(readRetell(script(nine), guided)?.problems).toEqual([]);
+    expect(readRetell(script(nine), ask)?.problems.join()).toContain('a remark');
   });
 });
 

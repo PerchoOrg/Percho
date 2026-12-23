@@ -10,6 +10,7 @@
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
+import { isStory } from '../tour-orchestrator/place-facts';
 import {
   type RetellAsk,
   laidShots,
@@ -18,11 +19,19 @@ import {
   retellSeconds,
 } from '../tour-orchestrator/retell';
 import { onScreenS } from '../tour-orchestrator/scheduler';
-import { aboutPlace, mustKnow } from '../tour-orchestrator/telling';
+import {
+  type Telling,
+  aboutPlace,
+  isInTown,
+  isWhole,
+  mustKnow,
+  namedTelling,
+  tellingForCommunity,
+} from '../tour-orchestrator/telling';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
 import { factsFor } from './place-facts';
-import { chainsNear, scripted, unseenSchoolsOf } from './plan';
+import { chainsNear, cityTellings, scripted, unseenSchoolsOf } from './plan';
 import { type RunRow, type TourDb, saveStep } from './shared';
 import { madeClips } from './shots';
 
@@ -31,6 +40,7 @@ interface FilmShot {
   poi_id?: string | null;
   poi_name?: string | null;
   label?: string | null;
+  label_distance?: string | null;
   bucket?: string | null;
   engine?: string | null;
   duration_s: number;
@@ -41,6 +51,8 @@ export async function runRetell(
   sb: TourDb,
   run: RunRow,
   opts: {
+    /** `neighbor`, `guide` or `one-story`; else the one its facts ask for. */
+    telling?: Telling | null;
     /** Lines written for this film before, to keep where they fit. */
     liked?: readonly string[];
     /** The film's present first sentence stays. */
@@ -93,14 +105,35 @@ export async function runRetell(
     })),
     aboutPlace('neighbor'),
   );
+  // Its photos keep their order, so an in-town telling, which is an order, cannot be given it.
+  const named = opts.telling ?? namedTelling(run.step_results);
+  const city = await cityTellings(sb, run.entity_id);
+  const picked =
+    named && !isInTown(named)
+      ? null
+      : tellingForCommunity({
+          stories: facts.neighborhood.filter(isStory).length,
+          own: new Set(
+            film
+              .filter((s) => s.bucket === 'amenities' && !isWhole(s.label ?? s.poi_name ?? ''))
+              .map((s) => s.label ?? s.poi_name),
+          ).size,
+          used: city.used,
+        });
+  const telling = picked?.key ?? (named as Telling);
   const ask: RetellAsk = {
     ...community,
-    mustKnow: mustKnow('neighbor'),
+    telling,
+    ...(city.heard.length ? { others: city.heard } : {}),
+    mustKnow: mustKnow(telling),
     chains: (await chainsNear(sb, run.entity_id)).map((c) => c.name),
     frames: shots.map((s) => ({
       place: s.label ?? s.poi_name ?? '',
       placeId: s.bucket === 'amenities' ? null : (s.poi_id ?? null),
       seen: seen(s.photo_id),
+      ...(s.bucket !== 'amenities' && s.label_distance && s.label_distance !== '0 mi'
+        ? { away: s.label_distance }
+        : {}),
       ...(s.clip_s === undefined ? {} : { clip_s: s.clip_s }),
     })),
     facts,
@@ -134,9 +167,17 @@ export async function runRetell(
     angles: [],
     warnings: best.problems,
   };
-  await saveStep(sb, run, 'photos', { ...step, shots: timed, narration });
+  const why = picked?.why ?? 'named for this film';
+  await saveStep(sb, run, 'photos', {
+    ...step,
+    shots: timed,
+    narration,
+    story: { key: telling, why, ...(best.theme ? { theme: best.theme } : {}) },
+  });
+  if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
   return {
     ok: true,
+    told: { key: telling, why, theme: best.theme ?? null },
     shots: timed.length,
     seconds: Number(onScreenS(timed.map((s) => s.duration_s)).toFixed(1)),
     lines: narration.segments.length,

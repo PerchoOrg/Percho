@@ -39,6 +39,8 @@ export const wordsOver = (pictures: number | ReadonlyArray<{ clip_s?: number }>)
 
 export interface ToldStop<T extends TellingShot> extends TellingStop<T> {
   name: string;
+  /** How far it is, as the film's label says it ("0.6 mi"): given to a guide, who may say it. */
+  away?: string;
   /** What each picture shows, beside `shots`. */
   seen: readonly string[];
 }
@@ -47,6 +49,8 @@ export interface ScriptAsk<T extends TellingShot> {
   name: string;
   city: string | null;
   state: string | null;
+  /** `tellingVoice`: whose voice it is. */
+  voice: string;
   /** `tellingBrief`: how it is told and what a line is. */
   brief: string;
   /** `mustKnow`: what the film must leave the viewer with. */
@@ -60,6 +64,8 @@ export interface ScriptAsk<T extends TellingShot> {
   year: number;
   /** Schools near it that no picture shows: a buyer hears their names. */
   unseenSchools: readonly string[];
+  /** How other films of its city begin and end: this one is not to sound like them. */
+  others?: readonly string[];
 }
 
 /** Every picture of the film by its id, the neighborhood's own once. */
@@ -70,6 +76,16 @@ function pictures<T extends TellingShot>(stops: readonly ToldStop<T>[]) {
       if (!ids.has(shot.photo_id)) ids.set(shot.photo_id, `p${ids.size + 1}`);
   return ids;
 }
+
+/** How other films begin and end, to keep clear of. */
+export const others = (heard: readonly string[] | undefined): string =>
+  heard?.length
+    ? `OTHER FILMS OF THIS CITY begin and end like this. Yours shares no first words with them, and does not end on the same turn:\n${heard.map((l) => `- ${l}`).join('\n')}\n\n`
+    : '';
+
+/** A guide may say how far a thing is. */
+export const MILES_RULE =
+  'Miles are in square brackets after a place\'s name. Say one for the nearest school and for the groceries, rounded the way a person would ("half a mile off", "under three miles"), never to a decimal; three in the film at most, never two lines running.';
 
 /** What holds for every line of a told film, whoever chose its pictures. */
 export function houseRules(
@@ -101,7 +117,7 @@ export function scriptPrompt<T extends TellingShot>(
     .map((s, i) => {
       const notes = s.home ? undefined : ask.facts.places[s.id];
       return [
-        `STOP ${i + 1} — ${s.home ? 'the neighborhood itself' : s.name}`,
+        `STOP ${i + 1} — ${s.home ? 'the neighborhood itself' : s.name}${s.away ? ` [${s.away}]` : ''}`,
         ...s.shots.map((shot, k) => `  (${ids.get(shot.photo_id)}) ${s.seen[k] ?? ''}`),
         ...(notes?.facts ?? []).map((f) => said(f.fact)),
         ...(notes?.warning ? [`  TRUE NOW: ${notes.warning}`] : []),
@@ -109,7 +125,7 @@ export function scriptPrompt<T extends TellingShot>(
     })
     .join('\n');
   const words = Math.floor((ask.seconds - 5) * WORDS_PER_SECOND);
-  return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. One voice, warm and dry, a neighbor who has been here ten years and is good company. Spoken English.
+  return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. ${ask.voice} Spoken English.
 
 ${ask.brief}
 
@@ -120,7 +136,7 @@ ${hood}
 
 ${stops}
 
-A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}. And the one story here a stranger would repeat at dinner: find it in the facts and give it room.
+A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}
 
 THE FILM
 - It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}. That is eight or nine stops. Leave the others out, the ones whose facts are thin or beside the point: fewer places, better told. Never leave out the first or the last, nor the stop with the best story. When the facts are thin the film is shorter: sixty seconds of something true, not ninety with filler.
@@ -128,10 +144,10 @@ THE FILM
 - Each line plays over the pictures you name for it, in the order of its words: one to ${PICTURES_A_LINE}, from its own stop, the first always. When a sentence is about the streets, the houses or the porches, a picture of the neighborhood itself may carry it. No picture twice.
 - A line over one picture has ${wordsOver(1)} words at most; over two, ${Math.min(30, wordsOver(2))}; over three, 36.
 - THE PICTURE MUST AGREE WITH THE WORDS. A picture of something else, a ball field while you speak of a trolley, is worse than one picture held longer. Something rebuilt, moved or replaced (see TRUE NOW) may still look the old way in the pictures: say where it is now, or leave the stop out.
-
+${ask.stops.some((x) => x.away) ? `- ${MILES_RULE}\n` : ''}
 ${houseRules(ask)}
 
-OUTPUT — JSON only: {"lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${
+${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${
     last
       ? `
 
@@ -144,6 +160,7 @@ ${last.text}`
 }
 
 const scriptSchema = z.object({
+  turns_on: z.string().optional(),
   lines: z
     .array(
       z.object({
@@ -165,6 +182,8 @@ export interface ToldScript<T> {
   lines: ToldLine<T>[];
   /** What the writer is asked to mend; what is left at the last try is noted on the plan. */
   problems: string[];
+  /** What the writer found the place turns on, in its words. */
+  theme?: string;
 }
 
 /** The script as answered, its pictures found; null when it was no script. */
@@ -250,7 +269,7 @@ export function readScript<T extends TellingShot>(
       `it runs ${seconds} seconds, ${ask.seconds} at most: leave out the weakest stop or two, do not shorten the others`,
     );
   }
-  return { lines, problems };
+  return { lines, problems, ...(parsed.data.turns_on ? { theme: parsed.data.turns_on } : {}) };
 }
 
 type Timed = { duration_s: number; engine?: string | null };

@@ -12,7 +12,11 @@
 
 import { z } from 'zod';
 
-const factSchema = z.object({ fact: z.string().min(1), source: z.string().url() });
+const factSchema = z.object({
+  fact: z.string().min(1),
+  source: z.string().url(),
+  kind: z.string().optional(),
+});
 const answerSchema = z.object({
   neighborhood: z.array(factSchema).default([]),
   places: z
@@ -29,7 +33,17 @@ const answerSchema = z.object({
 export interface Fact {
   fact: string;
   source: string;
+  /** What sort of thing it is, as the search called it: see `isStory`. */
+  kind?: string;
 }
+
+/**
+ * A fact to tell, not to look up: where the place came from, who is in it, what
+ * happens there. A film's telling is chosen by how many of these its community
+ * has (`tellingForCommunity`). One found before kinds were asked for counts.
+ */
+export const isStory = (f: Fact): boolean =>
+  f.kind === undefined || ['history', 'people', 'event'].includes(f.kind);
 export interface PlaceNotes {
   facts: Fact[];
   /** It moved, closed or was rebuilt: what is true now. */
@@ -96,9 +110,10 @@ RULES
 - It must be true NOW (today is ${today}). A place that has closed, moved, changed hands or been rebuilt: say so in "warning", with the date.
 - Two or three facts a place, the most telling first; none is better than a dull one.${neighborhood ? ` ${neighborhood}` : ''}
 - Each fact one plain sentence, 25 words at most, no adjectives you cannot source.
+- Say what kind each is: "history" (what it was, how it began), "people" (who started it, who runs it, who uses it), "event" (what happens there and when), "use" (how it works for someone living here), "record" (a size, a count, a date on paper).
 
 OUTPUT — JSON only:
-{"neighborhood": [${neighborhood ? '{"fact": "...", "source": "https://..."}' : ''}], "places": [{"n": 1, "facts": [{"fact": "...", "source": "https://..."}], "warning": "omit when there is none"}]}`;
+{"neighborhood": [${neighborhood ? '{"fact": "...", "kind": "history", "source": "https://..."}' : ''}], "places": [{"n": 1, "facts": [{"fact": "...", "kind": "people", "source": "https://..."}], "warning": "omit when there is none"}]}`;
 }
 
 /** The answer by poi id; null when it was not an answer. */

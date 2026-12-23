@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { isComplex, isPrivateAmenity, namedTelling, tellingBrief, tellingStops } from './telling';
+import {
+  TELLINGS,
+  isComplex,
+  isInTown,
+  isPrivateAmenity,
+  namedTelling,
+  tellingBrief,
+  tellingForCommunity,
+  tellingForNeighborhood,
+  tellingStops,
+  tellingVoice,
+} from './telling';
 
 const shot = (photo_id: string, poi_id: string, bucket: string, poi_name = poi_id) => ({
   photo_id,
@@ -122,5 +133,47 @@ describe('tellingBrief', () => {
   it('gives a walk its minutes', () => {
     const b = tellingBrief('on-foot', [{ name: 'Zoo Atlanta', minutes: 8 }]);
     expect(b).toContain('Zoo Atlanta 8 min');
+  });
+});
+
+describe('the six tellings', () => {
+  it('are three for a neighborhood in town and three for a community with its own act', () => {
+    expect(TELLINGS.filter(isInTown)).toEqual(['saturday', 'first-month', 'on-foot']);
+    expect(TELLINGS.filter((t) => !isInTown(t))).toEqual(['neighbor', 'guide', 'one-story']);
+  });
+
+  it('each has a voice and a way of its own', () => {
+    expect(tellingVoice('neighbor')).toContain('warm');
+    expect(tellingVoice('guide')).toContain('brisk');
+    expect(tellingBrief('guide')).toContain('no return at the end');
+    expect(tellingBrief('one-story')).toContain('THE STORY');
+    expect(tellingBrief('neighbor')).toContain('come back to it');
+    expect(new Set(TELLINGS.map((t) => tellingBrief(t))).size).toBe(6);
+  });
+});
+
+describe('which telling a film gets', () => {
+  it('follows what there is to tell of the community', () => {
+    expect(tellingForCommunity({ stories: 7, own: 3, used: {} }).key).toBe('neighbor');
+    expect(tellingForCommunity({ stories: 2, own: 3, used: {} }).key).toBe('one-story');
+    expect(tellingForCommunity({ stories: 0, own: 1, used: {} }).key).toBe('guide');
+  });
+
+  it('and of the ways that fit, takes the one its city has heard least', () => {
+    const used = { neighbor: 3, 'one-story': 1 };
+    expect(tellingForCommunity({ stories: 7, own: 3, used }).key).toBe('one-story');
+    // A place with a great deal of its own may be guided, however much there is to tell.
+    expect(tellingForCommunity({ stories: 7, own: 8, used }).key).toBe('guide');
+    // Never a way that does not fit, however rare it is.
+    expect(tellingForCommunity({ stories: 0, own: 1, used: { guide: 9 } }).key).toBe('guide');
+  });
+
+  it('gives a neighborhood a day or a walk only when it has the places for one', () => {
+    expect(tellingForNeighborhood({ walkable: 5, evenings: 1, used: {} }).key).toBe('first-month');
+    const all = { walkable: 20, evenings: 6 };
+    expect(tellingForNeighborhood({ ...all, used: { 'first-month': 1 } }).key).toBe('saturday');
+    expect(tellingForNeighborhood({ ...all, used: { 'first-month': 1, saturday: 1 } }).key).toBe(
+      'on-foot',
+    );
   });
 });

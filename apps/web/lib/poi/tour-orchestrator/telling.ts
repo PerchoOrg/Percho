@@ -11,24 +11,33 @@
  *  - `first-month`  from a stranger's first walk to knowing the way
  *  - `on-foot`      outward from the middle, each place by its minutes on foot
  *
- * And since phase1153 a community with a gate and a pool may be told from facts
- * too (owner, the same day: 「我觉的新的旁白很好」, 「找3个做对比」):
+ * And a community with a gate and a pool is told from facts too, three ways
+ * (phase1153, phase1175 — owner 2026-12-22: 「新的台词写得生动 有温度 旧的直接干练
+ * 各有利弊 我想要的是多元化的台词而不是一成不变的」, then 「讲法风格比较重要 先定
+ * 这6个」):
  *
- *  - `neighbor`     in at the gate, through its own act, out to what is near, home
+ *  - `neighbor`     warm: a thread found in the facts, and the end comes back to it
+ *  - `guide`        brisk: what is here, in order, a fact a place
+ *  - `one-story`    a guide who stops once, for the one story worth telling
  *
- * Named per film (`pnpm tour <slug> --telling on-foot`), kept on the run as
- * `step_results.telling`. It decides three things: the places come from
- * walking distance only, the order they play in, and what the lines are about
- * — a line a place, not a line a kind of place. The lines are written from
- * facts looked up for it, not from the pictures (phase1146, `place-facts.ts`,
- * `told-script.ts`).
+ * What a film is ABOUT is not on any list here (「主题是素材决定的 不要写死」): the
+ * writer finds it in the facts and the pictures and says what it found
+ * (`turns_on`, kept with the plan).
  */
 
-export const TELLINGS = ['saturday', 'first-month', 'on-foot', 'neighbor'] as const;
+export const TELLINGS = [
+  'saturday',
+  'first-month',
+  'on-foot',
+  'neighbor',
+  'guide',
+  'one-story',
+] as const;
 export type Telling = (typeof TELLINGS)[number];
 /** A neighborhood told by what is in walking distance; the rest is a community with its own act. */
+const OWN_ACT: readonly Telling[] = ['neighbor', 'guide', 'one-story'];
 export const isInTown = (telling: Telling | null): boolean =>
-  telling !== null && telling !== 'neighbor';
+  telling !== null && !OWN_ACT.includes(telling);
 
 /** The telling named on a run, or null. */
 export function namedTelling(stepResults: unknown): Telling | null {
@@ -119,7 +128,7 @@ export function tellingStops<T extends TellingShot>(
     time: (photoId: string) => number | null;
   },
 ): TellingStop<T>[] {
-  if (telling === 'neighbor') return neighborStops(shots, of.out);
+  if (!isInTown(telling)) return neighborStops(shots, of.out);
   const time = (s: T) => of.time(s.photo_id) ?? PLAIN_DAY;
   const blocks = new Map<string, T[]>();
   for (const s of shots) {
@@ -168,6 +177,7 @@ export function tellingStops<T extends TellingShot>(
 
 /** The community as a whole, not one thing it has: its gate, its houses, its lawns. */
 const WHOLE = /\b(Entrance|Neighborhood|Amenities|Green Space)$|^Near /;
+export const isWhole = (label: string): boolean => WHOLE.test(label);
 
 /**
  * A community's own act a thing at a time, in the cut's order, then the places
@@ -200,6 +210,9 @@ function neighborStops<T extends TellingShot>(
   ];
 }
 
+const GUIDE =
+  'It is told by A GUIDE, plainly and in order: in at the gate, what the community keeps for itself, the schools, then what is around it, the nearest first. Short sentences. The opening names the place and the one thing it turns on, which you find in the facts and the pictures, whatever it is here. No scene-setting, nobody walking about, no thread, no return at the end: the last line is about the last place and stops.';
+
 /** How each telling goes, for whoever writes a line of it. */
 const HOW_TOLD: Record<Telling, string> = {
   saturday:
@@ -210,28 +223,42 @@ const HOW_TOLD: Record<Telling, string> = {
     "It is told ON FOOT, outward from the middle: leave the car. Each place's minutes are given below; say them for most places, in words, never the same way twice, and only those: never miles. Each is counted from the start, not from the place before. It ends at the farthest place.",
   neighbor:
     'It is told by A NEIGHBOR SHOWING YOU AROUND, in this order: in at the gate, through what the community keeps for itself, out to what is near, and home again. Find the one thing that makes this place itself and not the next subdivision down the road; say it in the first line or two, and let the last line come back to it, meaning more than it did. The pool, the courts and the playground are on screen: speak of one only when there is something to tell about it.',
+  guide: GUIDE,
+  'one-story': `${GUIDE.replace('A GUIDE,', 'A GUIDE WHO STOPS ONCE,')}
+But one line, about the middle of the film, is THE STORY: the best thing in the facts, told like something you know, with its human end, and given room. It is the longest line of the film and the only one told that way.`,
 };
 
-/** What the search is asked to find out about the place as a whole. */
-export const aboutPlace = (telling: Telling): string =>
-  telling === 'neighbor'
-    ? "Six to ten for the community itself, and these matter most: what the land was before, who built it and when; what its name comes from; what is unusual in how it was laid out; what its own lake, pool, clubhouse, courts or trails are to the people who use them (a swim team, a garden, a concert series, a work day) and who looks after them; what happens here every year and what that day is like; how one gets to work from here. Its association's or club's own site, its newsletter, the builder, the county and the local paper know."
-    : 'Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.';
+/** Whose voice it is. */
+const WARM = 'One voice, warm and dry, a neighbor who has been here ten years and is good company.';
+const BRISK =
+  'One voice, brisk and exact: someone who has shown this place a hundred times and wastes no word.';
+export const tellingVoice = (telling: Telling): string =>
+  telling === 'guide'
+    ? BRISK
+    : telling === 'one-story'
+      ? `${BRISK} It slows down once, for the story.`
+      : WARM;
 
-/** What the film must leave the viewer with. */
-export const mustKnow = (telling: Telling): string =>
-  telling === 'neighbor'
-    ? 'what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run'
-    : 'how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown';
-
-/** What a line is, in any telling. */
-export const LINE_RULES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
+/** What a line is, when the film is told as a story. */
+const STORY_LINES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
 
 SO, EVERY LINE:
 1. starts from what is on screen — a word is enough: "this porch", "that lot", "in here" — so the picture and the voice belong together;
 2. then tells the one thing about it the picture cannot show, from the facts below. One fact a line, told like something you know, not read out. Give it its human end: not "opened 2018" but what it took, or what it changed for the street.
    CLEAR BEFORE CLEVER: heard once, by someone who knows nothing here, it must be understood. Say what the thing is or was before saying anything about it ("This was a children's hospital"). No riddles, no in-jokes;
 3. hands on to the next where it honestly can: the same people, the same Saturday, what used to be next door. Two or three real threads through the film are worth more than ten facts.`;
+
+/** And when a guide tells it. */
+const GUIDE_LINES = `WHAT A GUIDE'S LINE IS: it names what is on screen and says the one useful thing about it. Where the facts below have something, that, in a clause ("The pool is home to a swim team that takes anyone from five to eighteen"); where they have nothing, what the thing is for, or how far it is. The viewer is deciding where to live: what is here, which schools, where the groceries come from.
+A line that only describes the picture ("lounge chairs line the deck") is not a line, and an adjective does not do a fact's work. Nine words can be a whole line.`;
+
+/** What a line is, in this telling. */
+export const lineRules = (telling: Telling): string =>
+  telling === 'guide'
+    ? GUIDE_LINES
+    : telling === 'one-story'
+      ? `${GUIDE_LINES}\nTHE ONE STORY is the exception: told like something you know, not read out, with what it took or what it changed, clear at one hearing.`
+      : STORY_LINES;
 
 /** How the film is told, with a walk's minutes in film order. */
 export function tellingBrief(
@@ -241,5 +268,77 @@ export function tellingBrief(
   const minutes = walk.length
     ? `\n\nMINUTES ON FOOT FROM THE MIDDLE: ${walk.map((w) => `${w.name} ${w.minutes} min`).join('; ')}`
     : '';
-  return `${HOW_TOLD[telling]}${minutes}\n\n${LINE_RULES}`;
+  return `${HOW_TOLD[telling]}${minutes}\n\n${lineRules(telling)}`;
+}
+
+/** What the search is asked to find out about the place as a whole. */
+export const aboutPlace = (telling: Telling): string =>
+  isInTown(telling)
+    ? 'Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.'
+    : "Six to ten for the community itself, and these matter most: what the land was before, who built it and when; what its name comes from; what is unusual in how it was laid out; what its own lake, pool, clubhouse, courts or trails are to the people who use them (a swim team, a garden, a concert series, a work day) and who looks after them; what happens here every year and what that day is like; how one gets to work from here. Its association's or club's own site, its newsletter, the builder, the county and the local paper know.";
+
+const STORY =
+  ' And the one story here a stranger would repeat at dinner: find it in the facts and give it room.';
+/** What the film must leave the viewer with. */
+export const mustKnow = (telling: Telling): string =>
+  isInTown(telling)
+    ? `how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown.${STORY}`
+    : telling === 'neighbor'
+      ? `what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run.${STORY}`
+      : 'what the community keeps for itself; its schools by name, and how the years run; where the everyday errands are; and, where the facts say, how it began.';
+
+/** As long as a film told this way runs, when nobody named its length. */
+export const tellingSeconds = (telling: Telling): number =>
+  telling === 'guide' ? 65 : telling === 'one-story' ? 80 : 90;
+
+const fewest = <K extends string>(fits: readonly K[], used: Readonly<Record<string, number>>): K =>
+  [...fits].sort((a, b) => (used[a] ?? 0) - (used[b] ?? 0))[0] as K;
+const usedSay = (fits: readonly string[], used: Readonly<Record<string, number>>) =>
+  fits.length > 1
+    ? `; in this city so far ${fits.map((k) => `${k} ${used[k] ?? 0}`).join(', ')}`
+    : '';
+
+/**
+ * How a community with its own act is told, from what was found out about it:
+ * much to tell, a neighbor tells it; a thing or two, a guide stops once; little,
+ * a guide. A place with a great deal of its own may be guided however much
+ * there is to tell. Of the ways that fit, the one its city's films use least.
+ */
+export function tellingForCommunity(of: {
+  /** Checked facts about the community itself that are history, people or what happens there. */
+  stories: number;
+  /** Things of its own the film shows: the pool, the lake, the courts. */
+  own: number;
+  /** Films of the same city by telling. */
+  used: Readonly<Record<string, number>>;
+}): { key: Telling; why: string } {
+  const fits: Telling[] =
+    of.stories >= 4
+      ? ['neighbor', 'one-story', ...(of.own >= 6 ? (['guide'] as const) : [])]
+      : of.stories >= 1
+        ? ['one-story', 'guide']
+        : ['guide'];
+  return {
+    key: fewest(fits, of.used),
+    why: `${of.stories} thing(s) to tell of the community itself, ${of.own} of its own on screen${usedSay(fits, of.used)}`,
+  };
+}
+
+/** And an in-town neighborhood, from what lies in walking distance of it. */
+export function tellingForNeighborhood(of: {
+  /** Places with a picture within half an hour's walk. */
+  walkable: number;
+  /** Of them, places for an evening: dinner, a bar, music. */
+  evenings: number;
+  used: Readonly<Record<string, number>>;
+}): { key: Telling; why: string } {
+  const fits: Telling[] = [
+    'first-month',
+    ...(of.evenings >= 3 ? (['saturday'] as const) : []),
+    ...(of.walkable >= 12 ? (['on-foot'] as const) : []),
+  ];
+  return {
+    key: fewest(fits, of.used),
+    why: `${of.walkable} place(s) in walking distance, ${of.evenings} for an evening${usedSay(fits, of.used)}`,
+  };
 }

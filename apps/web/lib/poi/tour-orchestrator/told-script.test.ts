@@ -28,6 +28,7 @@ const ask: ScriptAsk<S> = {
   name: 'Oakhurst',
   city: 'Decatur',
   state: 'GA',
+  voice: 'One voice.',
   brief: 'THE FIRST MONTH',
   mustKnow: 'how it began',
   stops: [home, stop('solarium', 'sign'), stop('gym', 'rowers', 'sleds'), home],
@@ -113,6 +114,27 @@ describe('readScript', () => {
       readScript(script([first, { stop: 2, text, pictures: ['p3'] }, end]), ask)?.problems;
     expect(at('In 2026, two hundred bands played.')?.join()).toContain('stop 2 says 2026');
     expect(at('It opened in 2018.')).toEqual([]);
+  });
+
+  it('keeps what the writer found the place turns on, and gives a guide its miles', () => {
+    const s = readScript(
+      JSON.stringify({
+        turns_on: 'porches',
+        lines: [first, { stop: 2, text: 'This was a hospital.', pictures: ['p3'] }, end],
+      }),
+      ask,
+    );
+    expect(s?.theme).toBe('porches');
+    const guided = {
+      ...ask,
+      stops: ask.stops.map((x) => (x.id === 'gym' ? { ...x, away: '0.6 mi' } : x)),
+      others: ['begins: "Day one."'],
+    };
+    const p = scriptPrompt(guided);
+    expect(p).toContain('STOP 3 — gym [0.6 mi]');
+    expect(p).toContain('Miles are in square brackets');
+    expect(p).toContain('- begins: "Day one."');
+    expect(scriptPrompt(ask)).not.toContain('Miles are in square brackets');
   });
 
   it('is null when it was no script', () => {
