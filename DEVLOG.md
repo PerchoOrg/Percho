@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:46 UTC — phase1181: a × that leaves Send picks from any step, the draft kept; an unsent list shows once on Community Picks
+
+**Owner**, with a screenshot of the last step ("Write to Vivian", the keyboard up, "Share the link" and "Mark as sent" over it): 「这个页面应该有个x退出 并保存成草稿」.
+**Found**: past step 1 the only way out was the chevron, a step at a time. Nothing was lost by leaving — every answer is in the draft as it is given, and a list made at Create picks stays a draft — but the flow gave no way to leave from where one stood.
+**Actions** (`apps/mobile`, JS only)
+- `StepBar` (`components/agent/picks/flow-ui.tsx`) takes `onClose`: on steps 2–4 a × disc at the bar's right, after step 2's "Saved picks"; step 1's left disc was a × already. `app/agent/picks/new.tsx` hands it `router.back()`: back to where the flow was opened from, the draft as it was left.
+- `app/agent/picks/index.tsx`: a list made at Create picks and not sent was drawn twice once the flow was left — the draft's dashed card ("Stopped at Message · Continue ›") and the list's own card with a Draft mark. The draft's card now stands for both (a draft list whose id a draft in hand or kept holds is not drawn again), and the draft cards show under the Draft filter as under All, since the list's own card no longer does.
+**Checks**: mobile typecheck clean, 1546 tests, touched files lint clean. In headless Chrome: × on the last step goes back to the client's page with the draft whole (step 4, the three ticked, the list made); step 2's bar has Back and the ×; on Community Picks a made-and-unsent list is two cards without its draft and one with it, under All and under Draft.
+**Not checked**: on a phone.
+**Next steps**: 「ota」 on his word (bases: phase1180.1's tags; patch = `git diff --binary 6657e0e5b <main> -- apps/mobile packages/shared`).
+
 ## 2026-12-23 08:39 UTC — phase1180.1: OTA — sent only when it was, homes by link or in the app, an agent's ＋ with another agent, no note and no choice on the last step; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
