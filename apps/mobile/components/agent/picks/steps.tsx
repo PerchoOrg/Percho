@@ -761,9 +761,6 @@ export function StepMessage({
 	watchNew,
 	onWatchNew,
 	greeting,
-	inApp,
-	byLink,
-	onByLink,
 }: {
 	agent: AgentCard | null;
 	clients: readonly string[];
@@ -778,11 +775,6 @@ export function StepMessage({
 	onWatchNew: (on: boolean) => void;
 	/** "Lily & Tom" for "Lily & Tom Chen". */
 	greeting: (client: string) => string;
-	/** The client it is being written to has the app. */
-	inApp: boolean;
-	/** For one who has: sent as a link all the same. */
-	byLink: boolean;
-	onByLink: (byLink: boolean) => void;
 }) {
 	const client = clients[active] ?? clients[0] ?? "";
 	const letter = letters[client] ?? { title: "", note: "" };
@@ -800,7 +792,6 @@ export function StepMessage({
 				value={langOf(client)}
 				onChange={(lang) => onLang(client, lang)}
 			/>
-			<SendWay inApp={inApp} byLink={byLink} onByLink={onByLink} />
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />
 				<TextInput
@@ -835,77 +826,7 @@ export function StepMessage({
 	);
 }
 
-/**
- * How a list or a home gets to a client who has the app: in their conversation
- * unless the agent would sooner pass a link on (phase1177; owner, 2026-12-23,
- * of "Send link" and "Send" on the last step: 「send的时候有点confuse到底是send
- * 网页链接还是in app message」, then 「有app 默认发站内 同时给选项可以发送网页链接」).
- * The button under it is named for the one chosen.
- *
- * A client with no account has no choice to make — a link, which the agent
- * passes on — and nothing is drawn for them: the button says "Share the link".
- * A pale green note stood here saying so for an hour (phase1177), which the
- * owner took off on his phone: 「去掉这些绿框框 干扰」 (phase1179).
- */
-export function SendWay({
-	inApp,
-	byLink,
-	onByLink,
-}: {
-	inApp: boolean;
-	byLink: boolean;
-	onByLink: (byLink: boolean) => void;
-}) {
-	if (!inApp) return null;
-	const row = (link: boolean, title: string, sub: string) => (
-		<Pressable
-			style={[s.wayRow, link && s.wayRule]}
-			onPress={() => onByLink(link)}
-			accessibilityRole="radio"
-			accessibilityState={{ checked: byLink === link }}
-		>
-			<View style={[s.radio, byLink === link && s.radioOn]} />
-			<View style={ui.rowText}>
-				<Text style={s.wayRowTitle}>{title}</Text>
-				<Text style={ui.rowSub}>{sub}</Text>
-			</View>
-		</Pressable>
-	);
-	return (
-		<View style={s.ways}>
-			{row(false, "In the app", "Into your conversation, with a notification")}
-			{row(true, "A link I send myself", "By text, WeChat or email")}
-		</View>
-	);
-}
-
 const s = StyleSheet.create({
-	ways: {
-		borderWidth: 1,
-		borderColor: colors.border,
-		borderRadius: radii.tile,
-		marginBottom: 12,
-	},
-	wayRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingHorizontal: 14,
-		paddingVertical: 11,
-	},
-	wayRule: {
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-	},
-	wayRowTitle: { ...textStyles.headline, fontSize: 16, color: colors.ink },
-	radio: {
-		width: 22,
-		height: 22,
-		borderRadius: 11,
-		borderWidth: 2,
-		borderColor: colors.border,
-	},
-	radioOn: { borderWidth: 7, borderColor: colors.accent },
 	search: {
 		flexDirection: "row",
 		alignItems: "center",
