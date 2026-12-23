@@ -48,6 +48,21 @@ export const linkToShare = (lists: readonly PickListItem[]) =>
 		.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ??
 	null;
 
+/** The app's own address, counted as an invitation's. */
+const APP_LINK = "https://www.percho.co/app?s=invite";
+
+/**
+ * What an agent sends, by the share sheet, to a client they have written to
+ * who has no account (phase1172): where to get the app, and their list, which
+ * opened in the app makes the conversation theirs. Never what was written.
+ */
+export function inviteText(name: string, listUrl: string | null): string {
+	return [
+		`${name}, I sent you a message on Percho. Get the app to read it and reply: ${APP_LINK}`,
+		...(listUrl ? [`Then open your picks in the app: ${listUrl}`] : []),
+	].join("\n\n");
+}
+
 /** When a list last moved: opened, else made. */
 const movedAt = (p: PickListItem) =>
 	p.openedAt && Date.parse(p.openedAt) > Date.parse(p.createdAt)

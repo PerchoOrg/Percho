@@ -53,3 +53,68 @@ describe("conditions kept from before phase1127", () => {
 		});
 	});
 });
+
+describe("beginning picks", () => {
+	const begin = (
+		start: Parameters<ReturnType<typeof usePicksDraft.getState>["begin"]>[1],
+	) => usePicksDraft.getState().begin("u", start);
+	const state = () => usePicksDraft.getState();
+	const clear = () =>
+		usePicksDraft.setState({
+			draft: { ...state().draft, userId: null, clients: [], ticked: [] },
+			kept: [],
+		});
+
+	it("keeps the ones in hand beside the new ones", () => {
+		clear();
+		begin({ clients: ["Lily"], step: 2 });
+		state().patch("u", { ticked: ["a", "b"] });
+		begin({ clients: ["Vivian"], step: 2 });
+		expect(state().draft.clients).toEqual(["Vivian"]);
+		expect(state().kept.map((k) => [k.clients, k.ticked])).toEqual([
+			[["Lily"], ["a", "b"]],
+		]);
+	});
+
+	it("takes up a client's own unfinished picks where they stopped", () => {
+		clear();
+		begin({ clients: ["Vivian"], step: 2 });
+		state().patch("u", { ticked: ["a"], step: 3 });
+		begin({ clients: ["Lily"], step: 2 });
+		begin({ clients: [" vivian "], step: 2, chat: "k1" });
+		expect(state().draft.ticked).toEqual(["a"]);
+		expect(state().draft.step).toBe(3);
+		expect(state().draft.chat).toBe("k1");
+		expect(state().kept.map((k) => k.clients)).toEqual([["Lily"]]);
+	});
+
+	it("keeps nothing of picks with nobody and nothing chosen", () => {
+		clear();
+		begin({});
+		begin({ clients: ["Vivian"] });
+		expect(state().kept).toEqual([]);
+	});
+
+	it("takes up and drops the ones kept", () => {
+		clear();
+		begin({ clients: ["Lily"] });
+		begin({ clients: ["Vivian"] });
+		const lily = state().kept[0]?.id ?? "";
+		state().resume("u", lily);
+		expect(state().draft.clients).toEqual(["Lily"]);
+		expect(state().kept.map((k) => k.clients)).toEqual([["Vivian"]]);
+		state().drop(state().kept[0]?.id ?? "");
+		expect(state().kept).toEqual([]);
+	});
+
+	it("never takes up another account's", () => {
+		clear();
+		begin({ clients: ["Lily"] });
+		state().patch("u", { ticked: ["a"] });
+		begin({ clients: ["Vivian"] });
+		usePicksDraft.getState().begin("other", { clients: ["Lily"] });
+		expect(state().draft.userId).toBe("other");
+		expect(state().draft.ticked).toEqual([]);
+		expect(state().kept.map((k) => k.userId)).toEqual(["u"]);
+	});
+});

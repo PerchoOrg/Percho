@@ -61,7 +61,7 @@ export default function SavedPicksScreen() {
 	const fromDraft = from === "draft";
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const patchDraft = usePicksDraft((s) => s.patch);
-	const resetDraft = usePicksDraft((s) => s.reset);
+	const beginDraft = usePicksDraft((s) => s.begin);
 	const [saved, setSaved] = useState<SavedDetail | null>(null);
 	const [failed, setFailed] = useState(false);
 	const [editing, setEditing] = useState(false);
@@ -99,7 +99,7 @@ export default function SavedPicksScreen() {
 	const sendToClient = () => {
 		if (!saved) return;
 		// A new draft from these picks starts with who it is for.
-		resetDraft(userId, { ...asDraft(saved), step: 1 });
+		beginDraft(userId, { ...asDraft(saved), step: 1 });
 		router.replace("/agent/picks/new");
 	};
 

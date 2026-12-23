@@ -4,6 +4,7 @@
  */
 import type {
 	LastMessage,
+	MessageHome,
 	MessagePlace,
 	ThreadItem,
 } from "@percho/shared/messages";
@@ -11,8 +12,16 @@ import type {
 export type ThreadRow =
 	/** "Today · 9:41 AM", over what follows. */
 	| { kind: "time"; key: string; line: string }
-	/** The community the next message was sent from. */
-	| { kind: "about"; key: string; mine: boolean; place: MessagePlace }
+	/** The community a message was sent from, or the one it sends; `of` is the message. */
+	| {
+			kind: "about";
+			key: string;
+			of: string;
+			mine: boolean;
+			place: MessagePlace;
+	  }
+	/** The home a message sends (phase1172). */
+	| { kind: "home"; key: string; of: string; mine: boolean; home: MessageHome }
 	| { kind: "item"; key: string; item: ThreadItem };
 
 /** A silence this long is given a time line. */
@@ -78,20 +87,33 @@ export function threadRows(
 			});
 		}
 		last = at.getTime();
-		if (
-			item.kind === "message" &&
-			item.community &&
-			item.community.id !== about
-		) {
+		if (item.kind !== "message") {
+			rows.push({ kind: "item", key: `${item.kind}:${item.id}`, item });
+			continue;
+		}
+		// A message may be a card and no words (phase1172): a community sent is
+		// drawn each time, one a message was only sent from once in a run.
+		const said = item.body.trim() !== "";
+		if (item.community && (item.community.id !== about || !said)) {
 			about = item.community.id;
 			rows.push({
 				kind: "about",
 				key: `about:${item.id}`,
+				of: item.id,
 				mine: item.mine,
 				place: item.community,
 			});
 		}
-		rows.push({ kind: "item", key: `${item.kind}:${item.id}`, item });
+		if (item.home) {
+			rows.push({
+				kind: "home",
+				key: `home:${item.id}`,
+				of: item.id,
+				mine: item.mine,
+				home: item.home,
+			});
+		}
+		if (said) rows.push({ kind: "item", key: `message:${item.id}`, item });
 	}
 	return rows;
 }
@@ -100,6 +122,19 @@ export function threadRows(
 export const firstName = (name: string): string =>
 	name.trim().split(/\s+/)[0] || name;
 
-/** A row's last message, on one line. */
+/**
+ * A row's last message, on one line. One with no words is the card it sent,
+ * said in `CARD_SENT`'s words, which the reader's language has.
+ */
 export const lastLine = (last: LastMessage): string =>
-	last.body.replace(/\s+/g, " ").trim();
+	last.body.replace(/\s+/g, " ").trim() ||
+	(last.home ? CARD_SENT.home : last.community ? CARD_SENT.community : "");
+
+export const CARD_SENT = {
+	home: "Sent a home",
+	community: "Sent a community",
+} as const;
+
+/** Whether a row's last line is the app's own words, to be put in the reader's language. */
+export const lastIsOurs = (last: LastMessage): boolean =>
+	last.question !== null || last.body.trim() === "";

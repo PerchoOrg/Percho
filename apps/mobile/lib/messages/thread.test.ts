@@ -1,6 +1,6 @@
 import type { MessagePlace, ThreadItem } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
-import { clock, day, firstName, rowTime, threadRows } from "./thread";
+import { clock, day, firstName, lastLine, rowTime, threadRows } from "./thread";
 
 const now = new Date(2026, 11, 21, 15, 0);
 const at = (d: number, h: number, m = 0) =>
@@ -19,7 +19,7 @@ const message = (
 	when: string,
 	community: MessagePlace | null = null,
 	mine = true,
-): ThreadItem => ({
+): Extract<ThreadItem, { kind: "message" }> => ({
 	kind: "message",
 	id,
 	mine,
@@ -84,6 +84,56 @@ describe("threadRows", () => {
 		expect(
 			rows.flatMap((r) => (r.kind === "about" ? [r.place.id] : [])),
 		).toEqual(["x", "y"]);
+	});
+
+	it("draws a community sent with no words each time, and no empty bubble", () => {
+		const card = (id: string) => ({
+			...message(id, at(21, 9), place("x")),
+			body: "",
+		});
+		const rows = threadRows([card("a"), card("b")], now);
+		expect(rows.map((r) => r.kind)).toEqual(["time", "about", "about"]);
+	});
+
+	it("draws a home over the words sent with it", () => {
+		const home = {
+			id: "h",
+			photo: null,
+			price: 865000,
+			beds: 4,
+			baths: 3,
+			sqft: 2940,
+			address: "412 Meadow Park Ln",
+			community: "Park Meadows",
+			office: null,
+			mls: null,
+		};
+		const rows = threadRows(
+			[
+				{ ...message("a", at(21, 9)), home },
+				{ ...message("b", at(21, 9, 1)), body: " ", home },
+			],
+			now,
+		);
+		expect(rows.map((r) => r.key)).toEqual([
+			"time:a",
+			"home:a",
+			"message:a",
+			"home:b",
+		]);
+	});
+});
+
+describe("lastLine", () => {
+	const last = { mine: true, question: null, community: null, at: at(21, 9) };
+	it("is the words on one line", () => {
+		expect(lastLine({ ...last, body: "See you\nat 2" })).toBe("See you at 2");
+	});
+	it("says what a message with no words sent", () => {
+		expect(lastLine({ ...last, body: "", home: true })).toBe("Sent a home");
+		expect(lastLine({ ...last, body: "", community: "Windward" })).toBe(
+			"Sent a community",
+		);
 	});
 });
 

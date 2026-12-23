@@ -20,7 +20,8 @@ import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { PageBar } from "../page-bar/PageBar";
 import { Composer } from "./Composer";
-import { Conversation, type PicksItem } from "./Conversation";
+import type { PlusItem } from "./ComposerPlus";
+import { Conversation, type PicksItem, type Undelivered } from "./Conversation";
 
 export function ThreadPage<P>({
 	bar,
@@ -28,6 +29,7 @@ export function ThreadPage<P>({
 	conversation: c,
 	side,
 	onPicks,
+	undelivered,
 	children,
 }: {
 	/** Whose conversation it is: `ThreadBar`, or a plain bar until that is known. */
@@ -37,6 +39,8 @@ export function ThreadPage<P>({
 	conversation: Conversing<P>;
 	side: "buyer" | "agent";
 	onPicks: (list: PicksItem) => void;
+	/** Set when the other side has no account (phase1172). */
+	undelivered?: Undelivered | undefined;
 	/** The foot, once it is read. */
 	children: ReactNode;
 }) {
@@ -55,6 +59,7 @@ export function ThreadPage<P>({
 						pending={c.pending}
 						side={side}
 						onPicks={onPicks}
+						undelivered={undelivered}
 					/>
 					<View style={[styles.foot, { paddingBottom: insets.bottom + 8 }]}>
 						{children}
@@ -82,12 +87,15 @@ export function MessageFoot<P>({
 	blocked,
 	onUnblock,
 	conversation: c,
+	plus,
 }: {
 	/** "Vivian" */
 	name: string;
 	blocked: Blocked;
 	onUnblock: () => void;
 	conversation: Conversing<P>;
+	/** What the ＋ beside the field offers (phase1172). */
+	plus?: readonly PlusItem[];
 }) {
 	if (blocked === "me")
 		return (
@@ -109,6 +117,7 @@ export function MessageFoot<P>({
 			onSend={() => void c.send()}
 			sending={c.pending !== null}
 			placeholder={`Message ${name}`}
+			{...(plus ? { plus } : {})}
 		/>
 	);
 }
