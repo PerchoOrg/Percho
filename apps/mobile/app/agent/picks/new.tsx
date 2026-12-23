@@ -26,12 +26,13 @@
  *      那个done 很丑 send 结束后就自动返回到agent页面」). A client with a
  *      conversation in the app is sent the list there, with no share sheet,
  *      and the flow ends in that conversation (phase1137).
- *      The step says which of the two it will be before the button is pressed
- *      (phase1177; owner: 「send的时候有点confuse到底是send 网页链接还是in app
- *      message」): a client with no account is sent a link the agent passes
- *      on, and the button is "Share the link"; one with the app is sent it in
- *      the conversation, "Send in the app", unless the agent chooses to pass
- *      a link on (`SendWay` in `steps.tsx`).
+ *      The button says which of the two it will be (phase1177; owner: 「send的
+ *      时候有点confuse到底是send 网页链接还是in app message」): "Share the link"
+ *      for a client with no account, "Send in the app" for one with the app.
+ *      Nothing else on the step says it: a green note for the one and two rows
+ *      to choose by for the other stood here for an hour each, and he took
+ *      both off on his phone (phase1179 「去掉这些绿框框 干扰」, phase1180 「都去
+ *      掉」). A link for a client with the app is on the list's own page.
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
@@ -59,7 +60,6 @@ import {
 	Platform,
 	Pressable,
 	ScrollView,
-	Share,
 	StyleSheet,
 	Text,
 	View,
@@ -97,6 +97,7 @@ import {
 } from "../../../lib/agent/letter";
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
+import { shareOut } from "../../../lib/agent/share-out";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
@@ -109,6 +110,7 @@ import {
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
+import { textStyles } from "../../../theme/typography";
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -142,8 +144,8 @@ export default function SendPicksScreen() {
 		if (d.sent.length > 0 && next >= 0) setActive(next);
 	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
-	/** Clients with the app who are to be sent a link all the same (phase1177). */
-	const [byLink, setByLink] = useState<Record<string, boolean>>({});
+	/** Clients whose share sheet closed without saying the link went (phase1179). */
+	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
@@ -435,18 +437,25 @@ export default function SendPicksScreen() {
 		const { chat } = now();
 		const pick = await listNow();
 		if (!client || !pick) return;
-		if (pick.threadId && !byLink[client])
-			return sendInApp(client, pick.id, pick.threadId);
-		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
-			() => null,
-		);
-		// Out of the drafts: the agent's lists say Active from here (phase921).
-		// A client with the app has it in their conversation by this, with no
-		// notice of ours: the agent is passing the link on.
-		await updatePick(pick.id, { shared: true });
+		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
+		// Sent only when it was (phase1179): a sheet closed leaves the list a
+		// draft, and the foot offers to say it went after all.
+		if (!(await shareOut(sendText(pick.title, pick.url)))) {
+			setUnsure((now) => ({ ...now, [client]: true }));
+			return;
+		}
+		await sentOut(client, pick.id, chat ?? pick.threadId ?? null);
+	};
+
+	/**
+	 * The link is out: the list is no longer a draft — the agent's lists say
+	 * Active from here (phase921), and a client with the app has it in their
+	 * conversation, with no notice of ours. Begun on a client's page, or for a
+	 * client who has one, the flow ends there.
+	 */
+	const sentOut = async (client: string, id: string, page: string | null) => {
+		await updatePick(id, { shared: true });
 		void loadPicks();
-		// Begun on a client's page, or for a client who has one, it ends there.
-		const page = chat ?? pick.threadId;
 		if (sentTo(userId, client) && page) {
 			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
@@ -479,7 +488,7 @@ export default function SendPicksScreen() {
 	const inApp = madeList
 		? Boolean(madeList.threadId)
 		: threadFor(activeClient) !== null;
-	const viaLink = !inApp || byLink[activeClient] === true;
+	const viaLink = !inApp;
 	// The button says which of the two it does (phase1177).
 	const sendLabel = viaLink
 		? sent
@@ -602,11 +611,6 @@ export default function SendPicksScreen() {
 								if (watchNew) void askForPush();
 							}}
 							greeting={greetingName}
-							inApp={inApp}
-							byLink={byLink[activeClient] === true}
-							onByLink={(on) =>
-								setByLink((now) => ({ ...now, [activeClient]: on }))
-							}
 						/>
 					) : null}
 				</ScrollView>
@@ -667,6 +671,26 @@ export default function SendPicksScreen() {
 							)}
 						</Pressable>
 					</View>
+					{/* The share sheet closed without saying the link went: iOS says
+					  so of some real shares, so the agent may say it did. */}
+					{viaLink && !sent && unsure[activeClient] && madeList ? (
+						<Pressable
+							style={styles.markSent}
+							onPress={() =>
+								void sentOut(
+									activeClient,
+									madeList.id,
+									d.chat ?? madeList.threadId ?? null,
+								)
+							}
+							hitSlop={8}
+							accessibilityRole="button"
+						>
+							<Text style={styles.markSentTxt}>
+								Sent it already? Mark as sent
+							</Text>
+						</Pressable>
+					) : null}
 				</View>
 			) : (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
@@ -704,4 +728,10 @@ const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
+	markSent: { alignSelf: "center", paddingTop: 2 },
+	markSentTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
+	},
 });

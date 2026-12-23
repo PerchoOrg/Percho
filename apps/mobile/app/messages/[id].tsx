@@ -4,8 +4,11 @@
  * from the Agent tab), a notice, or an email's link. The agent's side is
  * `app/agent/clients/[id].tsx`.
  *
- * The ＋ beside the field sends photos and videos (phase1174) or a place from
- * Saved (phase1172; `app/messages/saved.tsx`).
+ * The ＋ beside the field sends photos and videos (phase1174) and a place from
+ * Saved (phase1172; `app/messages/saved.tsx`) — or, when the reader is an agent
+ * themselves, communities and homes as their own clients' page does
+ * (phase1179; owner: 「如果我是agent 身份 那就可以发communities / homes. 不论对方是
+ * 什么身份」).
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -56,6 +59,11 @@ export default function MessagesScreen() {
 
 function Thread({ id }: { id: string }) {
 	const say = useTx();
+	/** The reader is an agent themselves: this is one agent writing to another. */
+	const iAmAgent = useAgentStore(
+		(s) =>
+			s.agent !== null && s.userId === useAuthStore.getState().session?.user.id,
+	);
 	const kept = useMessagesStore((s) => s.threads.find((t) => t.id === id));
 	const markRead = useMessagesStore((s) => s.read);
 
@@ -157,14 +165,37 @@ function Thread({ id }: { id: string }) {
 									say,
 								),
 						},
-						{
-							label: "From Saved",
-							onPress: () =>
-								router.push({
-									pathname: "/messages/saved",
-									params: { agentId: agent.id },
-								}),
-						},
+						// An agent sends communities and homes whoever they write to
+						// (phase1179); anybody else, a place from their Saved.
+						...(iAmAgent
+							? [
+									{
+										label: "Communities",
+										onPress: () =>
+											router.push({
+												pathname: "/agent/send-communities",
+												params: { agentId: agent.id },
+											}),
+									},
+									{
+										label: "Homes",
+										onPress: () =>
+											router.push({
+												pathname: "/agent/client-homes",
+												params: { agentId: agent.id, name: agent.name },
+											}),
+									},
+								]
+							: [
+									{
+										label: "From Saved",
+										onPress: () =>
+											router.push({
+												pathname: "/messages/saved",
+												params: { agentId: agent.id },
+											}),
+									},
+								]),
 					]}
 				/>
 			) : null}
