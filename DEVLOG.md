@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:41 UTC — phase1188.1: OTA — "What matters to you" starts open; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 56c3ba5a8 883679833 -- apps/mobile packages/shared` — phase1188, one file (`app/(tabs)/you.tsx`) — on phase1187.1's tags, in ws6 (claimed `ota1188`), script `/tmp/percho-scratch/ota1188/` (`all.sh`, `run.sh`). All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `bdcf8a3b-17fd-4211-802f-661b6257f920`, 1548/1548
+- 37 → `aacf879c-f657-4b0c-9054-b04a0d231ac4`, 1551/1551
+- 34 → `4c61cfbf-cd52-4b31-8ba6-fff3da2c111a`, 1548/1548
+- 33 → `17786084-8b25-4e19-b891-4ca3193c749c`, 1542/1542
+**Next bases: 36 `ota/bdcf8a3b-17fd-4211-802f-661b6257f920`, 37 `ota/aacf879c-f657-4b0c-9054-b04a0d231ac4`, 34 `ota/4c61cfbf-cd52-4b31-8ba6-fff3da2c111a`, 33 `ota/17786084-8b25-4e19-b891-4ca3193c749c`.** Tags on origin. The released app equals main at `883679833` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. Unanswered by him, so not built: no "Nothing yet" at the row's right while the row is open.
+
 ## 2026-12-23 09:35 UTC — phase1188: "What matters to you" starts open on the You tab
 
 **Owner**, with phase1167's two closed rows on his phone: 「what matters to you这个部分还是默认展开吧」.
