@@ -22,6 +22,11 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, with the next update: the You tab is shorter. Signed out, it opens on a card that says what an account is for, with one button to sign in. Sound, Subtitles and Language moved to a Settings page of their own, one row away, together with everything about your account
+- App, with the next update: "Reset preferences" and "Delete account" each open a page that says exactly what will be cleared before anything happens. Delete account is no longer a red line under Sign out
+- App, with the next update: at the foot of the You tab, "Send feedback" and a new "Contact us" button that writes to us by email
+- App, with the next update: "I'm an agent" is now "Claim agent profile", under Settings
+- Website: the Terms are under Georgia law, where Percho is incorporated, and say that you can write to an agent in the app
 - Website: the Privacy Policy and the Terms now say four things as they are: saving needs an account, a review is read by a person before it shows, the app keeps a notification token if you allow notifications, and an address typed into Search is looked up with Google Maps
 - Website: the strip under the footer is white like the rest of the page
 - App: on the Archived page, a row pulled left can be deleted. It asks first, and takes the conversation off your own list only: the other person keeps theirs

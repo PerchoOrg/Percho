@@ -158,9 +158,9 @@ export default function PrivacyPage() {
       <h2>4. Your choices</h2>
       <ul>
         <li>
-          <strong>Delete your account</strong> in the app: You, then your account, then Delete
-          account. This permanently removes your account, your saves, your reviews and your
-          messages.
+          <strong>Delete your account</strong> in the app: You, then Settings, then Delete account
+          (in an older version of the app: You, then your account, then Delete account). This
+          permanently removes your account, your saves, your reviews and your messages.
         </li>
         <li>
           <strong>Take back what you sent.</strong> To have photos, video or a voice recording
