@@ -94,7 +94,7 @@ export const MILES_RULE =
 const unseenRule = (name: string): string =>
   `THERE IS NO PICTURE OF ${name.toUpperCase()} ITSELF, and the viewer must not be made to think there is. This goes before anything above about the gate, home or what the community keeps for itself.
 - The film opens on STOP 1, a place near it: the first line starts from what is on screen and says where ${name} lies from there.
-- What the facts say of ${name} may be told over a place it has to do with, as something known, never as something on screen: no "here", no "this street", no "behind the gate".
+- What the facts say of ${name} may be told over a place it has to do with, as something known, never as something on screen: no "here", no "this street", no "behind the gate". Never its pool or playground over another place's.
 - Do not say that a picture is missing.`;
 
 /** What holds for every line of a told film, whoever chose its pictures. */
@@ -105,7 +105,7 @@ export function houseRules(
 - The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
 - Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
 - NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.${ask.chains?.length ? ` Everyday stores are close by (${ask.chains.join(', ')}): one clause may say so where a line has room, or none.` : ''}
-- A COMMUNITY TOO NEW TO HAVE A STORY: parcels, approvals, permits, a builder's announcements are paperwork, and nobody repeats paperwork. Never open or close on them. Say plainly and kindly that the place is new, or tell the one thing about how it was laid out that a person living there would notice, and let the stories be the ones around it.
+- A COMMUNITY TOO NEW TO HAVE A STORY: parcels, approvals, permits, a builder's announcements are paperwork, and nobody repeats paperwork. Never open or close on them. A plan is not a place: what was planned, proposed or zoned is not said to be there, and who "is building" it is old news by next year. Say plainly and kindly that the place is new, or tell the one thing about how it was laid out that a person living there would notice, and let the stories be the ones around it.
 - An event is told by what happens on the day, never by its name alone.
 - PEOPLE: name only who started, built or runs a thing. Never anyone who was ill, in need, helped, hurt or died, by name or as "one family", though a paper told it.
 - Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.

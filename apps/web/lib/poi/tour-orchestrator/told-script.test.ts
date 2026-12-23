@@ -60,6 +60,7 @@ describe('scriptPrompt', () => {
     const pool = { ...stop('pool', 'water'), own: true };
     expect(scriptPrompt({ ...ask, stops: [pool, stop('gym', 'rowers')] })).not.toContain(none);
     expect(scriptPrompt({ ...ask, stops: [stop('gym', 'rowers')] })).toContain(none);
+    expect(scriptPrompt(ask)).toContain('A plan is not a place');
   });
 });
 

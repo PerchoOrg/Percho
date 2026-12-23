@@ -94,7 +94,7 @@ GOOD — it changes how you see the picture, or how you would live here:
 - how it works for a resident: who may use the pool, the day the market comes, what is free
 - what connects it to another place on this list
 - a number only when it surprises (two hundred bands on two hundred porches)
-BAD: what the picture shows; "popular", "beloved", "great for families"; ratings; menus and prices; floor plans, square feet and bedroom counts; permits; anything about who lives here, safety, or what homes will be worth; anything religious; a private person's illness, need or loss.
+BAD: what the picture shows; "popular", "beloved", "great for families"; ratings; menus and prices; floor plans, square feet and bedroom counts; permits, and what a plan or a zoning case proposed; anything about who lives here, safety, or what homes will be worth; anything religious; a private person's illness, need or loss.
 SCHOOLS: what the building was, what happens there, the grades it holds, which school comes after it, which part of the neighborhood it serves. Those last two only from the school district's or the school's own page, as it stands this school year. Never its ranking or scores.
 
 THE PLACES, in film order:
