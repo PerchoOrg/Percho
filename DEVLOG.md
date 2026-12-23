@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 05:50 UTC — phase1169: design — a client's page with one message field for everyone, a ＋ beside it, and no question at Send picks (`/demos/client-chat-v1`)
+
+**Owner**, with two screenshots of Vivian Zhang's page on the Agent tab (a client who has only opened her list on the web): 「不明白discard意味着啥 / 这个页面的share link是啥意思？没有东西怎么share？ / 如果用户没有注册 现在不允许说话 那发送的那些东西却可以看到 很奇怪 / 对话框打开应该有个加号啥的 可以发送照片视频 picks等等等 / 设计设计 再设计设计」.
+**Found** (`apps/mobile/app/agent/clients/[id].tsx`)
+- "Start new picks? The picks you were making will be discarded." is `sendPicksTo`: the phone keeps ONE unfinished Send picks (`state/picks-draft.ts`), so a new one replaces it. The words name neither whose it is nor what is in it. `SendToClient.tsx` asks the same with "set aside", which is not true either.
+- "Share link" (`OnTheWeb`) shares the latest open list's `title + url` (`sendText`); the share sheet's preview shows only the title, so it reads as nothing.
+- A client with no thread (`threadId === null`) gets no message field: `agent_threads.buyer_id` is `not null`, so there is nowhere to keep a message for somebody without an account. Their notes and answers on the web do reach the page.
+**Design** (demo only, nothing built), one idea: the foot is the same for every client — a message field with a ＋ — and whether the client has the app changes only how a message gets there, said in a line under it.
+1. A client on the web can be written to; the message stands at the top of her `/p/<code>` page with a reply field, no account needed. Under the agent's newest message: "Not seen yet · Send Vivian the link" → the share sheet with the message and the link; "Seen 10:12 AM" once her page is opened. An email instead where she follows by email.
+2. The Share link button and the two grey lines go.
+3. ＋: 2a to the left of the field with the Agent page's word menu (my pick) / 2b inside the field at the right, turning into the arrow once there are words, with a tray of tiles.
+4. In it: Photo or video, Community Picks, A community (the "＋ Send picks" chip folds in); a buyer has Photo or video and A community you saved.
+5. Send picks: 3a no question, every unfinished one kept as its own Draft card, the same client's continued (my pick) / 3b the question in plain words with what is lost.
+**Reverses, said on the page**: `/demos/agent-messages-v2`'s Sarah (his 「做」 of 2026-12-21): "no account, so no field, Share link instead"; and the chip over the field from the same demo.
+**Decisions, mine, told on the page**: photos (6 at a time) and video (1 min) in our own Storage, not Cloudflare Stream — 711 of its 1,000 minutes are the films'; choosing from the library can go by OTA (`expo-image-picker` in the builds since phase426, the picker asks no permission), the camera waits for a store build because its permission line names Spotlights; Delete stays a mark on the phone (§3.8); sending a home stays with Search's "Send to a client".
+**What a build needs**: a migration (messages for a client without an account; what a message carries), the client's web page in five languages, the app by OTA. Not estimated closer than "two or three changes".
+**Checks**: the page drawn in headless Chrome at 2300 wide, every picture answering 200. Covers of River Walk, Park Meadows and Windward are their own; the three other covers and the "agent's photos" are film frames standing in.
+**Next steps**: his 「做」 or numbers.
+
 ## 2026-12-23 05:36 UTC — phase1168: the Agent tab's red count goes once the tab is opened; new homes can be passed over; an archived client counts for nothing
 
 **Owner**: 「agent tab一直显示数字6 点进去也不知道怎么消除这个updates」, then 「做」 on three numbered items.
