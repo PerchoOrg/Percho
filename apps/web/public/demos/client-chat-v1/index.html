@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>客户对话页，重新设计</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --s2:#F2F2F2; --red:#FF3B4E; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:2240px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:44px 0 12px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 6px}
+.lead ul,.lead ol{margin:4px 0 10px;padding-left:22px}
+.lead li{margin:3px 0}
+.lead.after{margin-top:2px}
+.row{display:flex;gap:24px;overflow-x:auto;padding:4px 2px 22px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible;gap:34px}.col{width:auto}}
+.lbl{font-size:17px;font-weight:700;margin:0 2px 10px}
+.cap{font-size:14.5px;color:#444;margin:12px 2px 0;line-height:1.7;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 8px}
+.ask p,.ask li{font-size:15px;line-height:1.75;color:#333;margin:6px 0}
+.ask ol{margin:4px 0 10px;padding-left:22px}
+.rec{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+.old{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:#8A8A8A;border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:60}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:59;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px}
+.status .bat{display:block;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:61}
+
+/* ── a conversation ── */
+.bar{position:absolute;left:0;right:0;top:47px;height:60px;display:flex;align-items:center;gap:10px;padding:0 16px 0 10px;border-bottom:.5px solid var(--border);background:#fff}
+.bar img,.bar .ini{width:38px;height:38px;border-radius:19px;object-fit:cover}
+.bar b{display:block;font-size:17px;font-weight:600}
+.bar em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}
+.bar .more{margin-left:auto}
+.ini{background:var(--s2);color:var(--green);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.body{position:absolute;left:0;right:0;top:107px;bottom:92px;padding:6px 16px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
+.body.end{justify-content:flex-end}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.when{align-self:center;font-size:12px;color:var(--ink3);margin:8px 0 2px}
+.b{max-width:272px;border-radius:18px;padding:9px 14px;font-size:16px;line-height:21px}
+.b.me{align-self:flex-end;background:var(--green);color:#fff}
+.b.them{align-self:flex-start;background:var(--s2)}
+.abt{font-size:12px;color:var(--ink3);margin:4px 0 -2px}
+.list{width:262px;border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:6px}
+.list.me{align-self:flex-end}.list.them{align-self:flex-start}
+.list b{display:block;font-size:15px;font-weight:600;line-height:20px}
+.list em{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-top:2px}
+.covers{display:flex;gap:6px;margin-top:8px}
+.covers div{position:relative;width:34px;height:34px;border-radius:8px;background:var(--s2) center/cover}
+.covers u{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:9px;border:1.5px solid #fff;color:#fff;font-size:9px;line-height:14px;font-weight:700;text-align:center;text-decoration:none}
+.covers .y{background-color:var(--red)}.covers .n{background-color:var(--ink2)}
+.act{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--ink2);padding:1px 0}
+.act i{width:24px;height:24px;border-radius:12px;color:#fff;font-size:12px;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.act i.y{background:var(--red)}.act i.n{background:var(--ink2)}
+.act b{color:var(--ink);font-weight:600}
+.ref{display:flex;align-items:center;gap:10px;width:230px;border:1px solid var(--border);border-radius:16px;padding:7px;margin-top:6px}
+.ref.me{align-self:flex-end}
+.ref i{width:44px;height:44px;border-radius:10px;background:var(--s2) center/cover;flex:0 0 auto}
+.ref b{display:block;font-size:14px;font-weight:600}
+.ref em{display:block;font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:1px}
+/* Under the newest thing of mine: where it has got to. */
+.st{align-self:flex-end;font-size:13px;color:var(--ink3);margin:1px 4px 0 0}
+.st b{color:var(--green);font-weight:600}
+/* Photos and a video, as sent. */
+.ph2{align-self:flex-end;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:236px;border-radius:18px;overflow:hidden;margin-top:4px}
+.ph2 div{height:150px;background:var(--s2) center/cover}
+.vid{align-self:flex-end;position:relative;width:150px;height:200px;border-radius:18px;background:var(--s2) center/cover;margin-top:4px}
+.vid::before{content:"";position:absolute;left:53px;top:78px;width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.5)}
+.vid::after{content:"";position:absolute;left:70px;top:90px;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.vid u{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:1px 7px;text-decoration:none}
+
+/* ── the foot ── */
+.foot{position:absolute;left:16px;right:16px;bottom:34px}
+.foot p{margin:0 0 12px;font-size:15px;line-height:21px;color:var(--ink2)}
+.foot .two{display:flex;gap:10px}
+.foot .two div{flex:1;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border:1.5px solid var(--green);color:var(--green)}
+.foot .two div:first-child{background:var(--green);color:#fff}
+.field{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--border);border-radius:24px;padding:5px 5px 5px 16px;font-size:16px}
+.field span{flex:1;min-width:0;line-height:21px}
+.field.empty span{color:var(--ink3)}
+.field i{flex:0 0 auto;width:36px;height:36px;border-radius:18px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.field.empty i{background:#D4D4D4}
+.field i.add{background:var(--s2)}
+.line{display:flex;align-items:center;gap:8px}
+.line .field{flex:1}
+.plus{flex:0 0 auto;width:48px;height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.plus.on{background:var(--green)}
+.chip{display:inline-flex;align-items:center;height:36px;border-radius:18px;border:1.5px solid var(--green);color:var(--green);font-size:15px;font-weight:600;padding:0 14px;margin-bottom:10px}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.14);z-index:40}
+.veil.dark{background:rgba(0,0,0,.2)}
+.up{position:absolute;left:16px;bottom:92px;width:246px;border-radius:16px;background:#fff;box-shadow:0 8px 34px rgba(0,0,0,.24);z-index:42;overflow:hidden;font-size:17px}
+.up div{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.up div+div{border-top:.5px solid var(--border)}
+.over{z-index:43}
+.tray{display:flex;gap:12px;margin-top:14px;padding-bottom:6px}
+.tray div{width:80px;font-size:13px;color:var(--ink2);text-align:center}
+.tray i{display:flex;align-items:center;justify-content:center;width:80px;height:72px;border-radius:16px;background:var(--s2);margin-bottom:6px}
+.hl{position:relative;outline:2px dashed var(--red);outline-offset:6px;border-radius:12px}
+
+/* ── the question that is asked today, and its plain form ── */
+.dlg{position:absolute;left:46px;right:46px;top:318px;background:#F3F3F3;border-radius:30px;padding:24px 18px 16px;z-index:45;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.dlg b{display:block;font-size:18px;font-weight:700;padding:0 8px}
+.dlg p{margin:8px 0 18px;padding:0 8px;font-size:16px;line-height:22px;color:var(--ink2)}
+.dlg .btns{display:flex;gap:8px}
+.dlg .btns div{flex:1;height:48px;border-radius:24px;background:#DDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+.dlg .col3{display:flex;flex-direction:column;gap:8px}
+.dlg .col3 div{height:48px;border-radius:24px;background:#DDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+.dlg .col3 .go{background:var(--green);color:#fff;font-weight:600}
+.dlg .col3 .bad{color:#D92D20}
+
+/* ── the share sheet ── */
+.shr{position:absolute;left:8px;right:8px;bottom:8px;background:#F7F7F7;border-radius:38px;padding:20px 22px 34px;z-index:45}
+.shr .pv{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;border-bottom:.5px solid #D8D8D8}
+.shr .pv i{flex:0 0 auto;width:56px;height:56px;border-radius:12px;background:#fff center/cover}
+.shr .pv p{margin:0;font-size:14.5px;line-height:20px;color:var(--ink)}
+.shr .pv em{display:block;font-style:normal;color:var(--ink3);margin-top:3px}
+.shr .apps{display:flex;justify-content:space-between;padding-top:18px;font-size:12px;text-align:center;color:var(--ink)}
+.shr .apps i{display:block;width:60px;height:60px;border-radius:14px;margin:0 auto 6px}
+
+/* ── the client's page on the web ── */
+.url{position:absolute;top:54px;left:16px;right:16px;height:34px;border-radius:11px;background:var(--s2);font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+.web{position:absolute;top:100px;left:0;right:0;bottom:0;padding:0 20px;overflow:hidden}
+.who{display:flex;align-items:center;gap:12px}
+.who .ini{width:44px;height:44px;border-radius:22px;font-size:15px}
+.who b{display:block;font-size:19px;font-weight:700}
+.who em{display:block;font-style:normal;font-size:14px;color:var(--ink2);margin-top:1px}
+.said{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:12px}
+.said small{display:block;font-size:12px;color:var(--ink3);margin:0 2px 6px}
+.said .b{max-width:none;display:inline-block}
+.said .mine{text-align:right;margin-top:8px}
+.said .field{margin-top:12px}
+.letter{font-size:24px;line-height:29px;font-weight:700;margin:22px 0 0}
+.place{border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-top:16px}
+.place .ph{height:300px;background:var(--s2) center/cover}
+
+/* ── the Community Picks page ── */
+.pg{position:absolute;left:0;right:0;top:107px;bottom:0;padding:8px 20px;overflow:hidden}
+.bar.page{border-bottom:0;justify-content:space-between;padding:0 20px 0 10px}
+.bar.page b{font-size:17px}
+.bar .pl{width:38px;height:38px;border-radius:19px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.pk{border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:10px}
+.pk .h{display:flex;align-items:center;gap:10px}
+.pk .ini{width:32px;height:32px;border-radius:16px;font-size:12px}
+.pk .h b{flex:1;font-size:17px;font-weight:600}
+.pk .stt{font-size:12px;font-weight:700;color:var(--ink2);background:var(--s2);border-radius:20px;padding:3px 9px}
+.pk .stt.g{color:var(--green);background:#E2EDE7}
+.pk p{margin:2px 0 0 42px;font-size:15px;color:var(--ink)}
+.pk .covers{margin-left:42px}
+.pk .f{margin:8px 0 0 42px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+.pk .f b{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>客户对话页，重新设计</h1>
+<div class="lead">
+<p>你提的四件事，其实是同一个毛病：这一页底下放的是什么，要看客户装没装 app，而且两种都没说清楚。</p>
+<p>改法一句话：<b>每个客户底下都是同一个输入框，左边一个 ＋。</b>客户装没装 app，只影响「怎么送到」，写在消息下面一行小字里。</p>
+<p>先回答你问的两句：</p>
+<ul>
+<li><b>discard 是什么意思：</b>你之前点过 Send picks，选到一半没发出去。手机上只留得下一份没发完的，所以再开一份，就要把那份删掉。那句话没说是给谁的、选了几个，所以看不懂。第 3 部分改。</li>
+<li><b>Share link 分享的是什么：</b>是 Vivian 那份「my pick」网页的链接。分享面板的预览只显示了标题两个字，链接藏在下面，所以像是没东西。第 1 部分改。</li>
+</ul>
+<p>图里用的是你截图里的 Vivian Zhang。新加的对话和 Lily Chen 是我编的，照片是 Windward 片子里的画面，代替 agent 自己拍的。</p>
+</div>
+
+<h2 class="sec">1　没装 app 的客户，也能写给她</h2>
+<div class="lead">
+<p>现在的道理是「她没登录，收不到，所以不让你写」。可是你发的 picks 她在网页上看得到，她写的 note 你也收得到，网页本来就是一条通道。那就让你写的话也走这条通道。</p>
+</div>
+<div class="row" id="r1"></div>
+<div class="lead after">
+<ul>
+<li>她留过邮箱的（在网页上点过 Follow），我们直接发邮件告诉她有新消息。没留的，只能靠你把链接发过去，所以那行小字一直在，直到她看了。</li>
+<li>她以后装了 app 登录，这些话原样搬进 app 的对话里，和现在 picks 的做法一样。</li>
+<li><b>这一条推翻了你 12 月 21 日说「做」的那版</b>（<a href="/demos/agent-messages-v2">agent-messages-v2</a> 里的 Sarah）：那版写的是「没登录过 app，所以没有输入框，换成 Share link」。</li>
+</ul>
+</div>
+
+<h2 class="sec">2　输入框旁边的 ＋</h2>
+<div class="lead">
+<p>点开有三样：<b>Photo or video</b>、<b>Community Picks</b>、<b>A community</b>。现在输入框上面那个「＋ Send picks」小按钮收进这里，页面少一个按钮。</p>
+<p>＋ 放哪、点开长什么样，画了两种，选一个：</p>
+</div>
+<div class="row" id="r2"></div>
+<div class="lead after">
+<ul>
+<li>照片一次最多 6 张。视频最长 1 分钟。从相册选，这次更新就能用；直接开相机拍要等下一个 App Store 版本（相机权限那句话现在写的是 Spotlight）。</li>
+<li>照片和视频存在我们自己的存储里，<b>不占 Cloudflare 那 1,000 分钟</b>（现在用了 711）。按现在的量，费用可以忽略：一段 1 分钟的视频大约 15 MB。</li>
+<li>别人发的照片和视频，对话里的 Delete 只是在这台手机上藏起来，文件不删（你 12 月 3 日定的规矩）。Report 和 Block 已经有，照旧。</li>
+<li>发一套房子：还是走 Search 里搜到房子后的「Send to a client」，这一轮不动。想要的话可以在 ＋ 里加第四行。</li>
+</ul>
+</div>
+
+<h2 class="sec">3　点 Send picks 不再问那句话</h2>
+<div class="row" id="r3"></div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>都按我选的来，就回「做」。</b>要改哪条，回数字和怎么改：</p>
+  <ol>
+    <li>每个客户底下都是输入框。没装 app 的客户，你写的话出现在她的 picks 网页最上面，她不用注册就能回。</li>
+    <li>底下的 Share link 大按钮和那两行灰字拿掉。链接跟着具体那句话走：「Not seen yet · Send Vivian the link」，发出去的是那句话加链接。</li>
+    <li>＋ 的样子：<b>2a</b>（＋ 在输入框左边，点开是一个小菜单，我选这个）或 <b>2b</b>（＋ 在输入框里面右边，点开是下面一排格子）。</li>
+    <li>＋ 里有 Photo or video、Community Picks、A community。买家那边有 Photo or video、A community you saved。</li>
+    <li>Send picks 那句话：<b>3a</b>（不问了，没发完的都留着，我选这个）或 <b>3b</b>（还问，但说清楚是谁的、几个）。</li>
+  </ol>
+  <p>要动的地方：数据库加一次（我来推），客户的网页加一块（五种语言），app 走一次 OTA。大概两到三次改动，分开上。</p>
+</div>
+</div>
+
+<script>
+const COVER = p => `https://www.percho.co/api/photo/cover/${p}`;
+const FRAME = (uid, t, h = 600) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=${h}`;
+const WW = { n: "Windward", w: "Alpharetta, GA", c: COVER("ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg") };
+const PM = { n: "Park Meadows", w: "Suwanee, GA", c: COVER("nextdoor/park-meadows.jpg") };
+const RW = { n: "River Walk", w: "Johns Creek, GA", c: COVER("b764efdb-774e-450a-8baf-12ee2a7745e9/dd21d1b4-8dda-4618-9e4e-d30dda05ef1f.jpg") };
+const X1 = { c: FRAME("2cbca88573aab89e90fd7140dad2a08c", 2, 200) }, X2 = { c: FRAME("c93857905ad721433720b099263a789e", 2, 200) }, X3 = { c: FRAME("b3c4555b6de9faf09fca67d1e1598d93", 2, 200) };
+const LAKE1 = FRAME("0dcf03b16619a7362096846dc8321fe8", 12), LAKE2 = FRAME("0dcf03b16619a7362096846dc8321fe8", 30), STREET = FRAME("3384972598ac08fc4c0e8873e25e659f", 8);
+
+const s = (d, c = "#111", w = 22, sw = 2) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  back: `<span style="width:38px;height:38px;border-radius:19px;background:var(--s2);display:flex;align-items:center;justify-content:center">${s(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`, "#0E4534", 22, 2.4)}</span>`,
+  bareBack: s(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`, "#111", 26),
+  more: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#111"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>`,
+  send: s(`<path d="M12 19V5.5M6 11l6-6 6 6"/>`, "#fff", 18, 2.4),
+  plus: (c = "#111") => s(`<path d="M12 5v14M5 12h14"/>`, c, 22, 2.2),
+  photo: s(`<rect x="3.500" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m5 17 4.500-4 3.500 3 2.500-2 3.500 3"/>`, "#0E4534"),
+  picks: s(`<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>`, "#0E4534"),
+  place: s(`<path d="M12 21s-6.500-5.600-6.500-10.700a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21Z"/><circle cx="12" cy="10.200" r="2.300"/>`, "#0E4534"),
+};
+const phone = (inner, t = "9:41") => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">${t}</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}<div class="home-ind"></div></div></div>`;
+const ini = t => `<div class="ini">${t}</div>`;
+const bar = (face, name, sub) => `<div class="bar">${ICON.back}${face}<div><b>${name}</b>${sub ? `<em>${sub}</em>` : ""}</div><div class="more">${ICON.more}</div></div>`;
+const b = (t, side) => `<div class="b ${side}">${t}</div>`;
+const covers = l => `<div class="covers">${l.map(([c, m]) => `<div style="background-image:url('${c.c}')">${m ? `<u class="${m}">${m === "y" ? "♥" : "✕"}</u>` : ""}</div>`).join("")}</div>`;
+const list = (title, sub, cs, side) => `<div class="list ${side}"><b>${title}</b><em>${sub}</em>${covers(cs)}</div>`;
+const act = (m, t) => `<div class="act"><i class="${m}">${m === "y" ? "♥" : "✕"}</i><span>${t}</span></div>`;
+const ref = (c, side) => `<div class="ref ${side}"><i style="background-image:url('${c.c}')"></i><div><b>${c.n}</b><em>${c.w}</em></div></div>`;
+const field = (t, ph) => `<div class="field${t ? "" : " empty"}"><span>${t || ph}</span><i>${ICON.send}</i></div>`;
+const plusField = (ph, on) => `<div class="line"><div class="plus${on ? " on over" : ""}" style="position:relative">${ICON.plus(on ? "#fff" : "#111")}</div>${field("", ph)}</div>`;
+const st = t => `<div class="st">${t}</div>`;
+
+const VZ = ini("VZ");
+const MYPICK = [[X1], [X2], [RW, "y"], [X3], [PM, "y"], [WW, "n"]];
+// What the page holds today, as in his screenshot.
+const SO_FAR = `<div class="when">Dec 10 · 2:11 PM</div>${list("my pick", "6 communities · Opened", MYPICK, "me")}
+  ${act("y", "Liked <b>River Walk</b>")}${act("y", "Liked <b>Park Meadows</b>")}${act("n", "Passed on <b>Windward</b>")}
+  <div class="abt">About Windward</div>${b("Beautiful lakeview in A+ school area!", "them")}`;
+const ASKED = "Windward has two lake-view homes for sale now. Want to see them Saturday?";
+const SEND_LINK = "Not seen yet · <b>Send Vivian the link</b>";
+
+const FRAMES = {
+  r1: [
+    { l: `现在<span class="old">现在</span>`,
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body" style="bottom:176px"><div class="msgs">${SO_FAR}</div></div>
+        <div class="foot"><div class="hl"><p>Vivian opened this on the web. You can message here once Vivian signs in to the app.</p><div class="two"><div>Share link</div><div>＋ Send picks</div></div></div></div>`, "9:33"),
+      c: "红框里是你问的地方：不能写字，Share link 也没说分享的是什么。" },
+    { l: "改后：照样写",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs">${SO_FAR}<div class="when">Today 9:41 AM</div>${b(ASKED, "me")}${st(SEND_LINK)}</div></div>
+        <div class="foot">${plusField("Message Vivian")}</div>`),
+      c: "底下和别的客户一样，是输入框。Vivian 没装 app，收不到通知，所以这句话下面写着 <b>Not seen yet</b>，旁边绿字就是把链接发给她。那两行灰字和 Share link 大按钮没有了。" },
+    { l: "点 Send Vivian the link",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs">${SO_FAR}<div class="when">Today 9:41 AM</div>${b(ASKED, "me")}${st(SEND_LINK)}</div></div>
+        <div class="foot">${plusField("Message Vivian")}</div><div class="veil dark"></div>
+        <div class="shr"><div class="pv"><i style="background-image:url('${WW.c}')"></i><p>${ASKED}<em>percho.co/p/…  ·  Roy on Percho</em></p></div>
+        <div class="apps"><div><i style="background:#34C759"></i>Messages</div><div><i style="background:#07C160"></i>WeChat</div><div><i style="background:#1E88F5"></i>Mail</div><div><i style="background:#E4E4E4"></i>Copy</div></div></div>`),
+      c: "发出去的是<b>你写的那句话，加上她那一页的链接</b>。现在发出去的只有「my pick」和一串网址。" },
+    { l: "Vivian 在网页上看到的",
+      h: phone(`<div class="url">percho.co/p/…</div><div class="web"><div class="who">${ini("RX")}<div><b>Roy Xue</b><em>Your agent</em></div></div>
+        <div class="said hl"><small>Roy · Today 9:41 AM</small>${b(ASKED, "them")}${field("", "Reply to Roy")}</div>
+        <div class="letter">my pick</div><div class="place"><div class="ph" style="background-image:url('${RW.c}')"></div></div></div>`, "10:12"),
+      c: "她点开链接，最上面（红框）就是你写的话，下面直接能回，<b>不用注册、不用下载</b>。往下还是原来那份 picks。页面是你发 picks 时选的语言。" },
+    { l: "她看了，也回了",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs">${SO_FAR}
+        <div class="when">Today 9:41 AM</div>${b(ASKED, "me")}${st("Seen 10:12 AM")}${b("Yes! Saturday morning works.", "them")}</div></div>
+        <div class="foot">${plusField("Message Vivian")}</div>`, "10:14"),
+      c: "她一打开页面，小字变成 <b>Seen</b>。她回的话落在这里，你照常收到通知。" },
+  ],
+  r2: [
+    { l: `2a　＋ 在左边，点开是小菜单<span class="rec">我选这个</span>`,
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs"><div class="when">Today 9:41 AM</div>${b(ASKED, "me")}${st("Seen 10:12 AM")}${b("Yes! Saturday morning works.", "them")}</div></div>
+        <div class="veil"></div><div class="up"><div>${ICON.photo}Photo or video</div><div>${ICON.picks}Community Picks</div><div>${ICON.place}A community</div></div>
+        <div class="foot over">${plusField("Message Vivian", true)}</div>`, "10:14"),
+      c: "和 Agent 页右上角那个绿色 ＋ 是同一种菜单，一眼看完三行字。iMessage 也是 ＋ 在左边。" },
+    { l: "2b　＋ 在输入框里，点开是一排格子",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body" style="bottom:206px"><div class="msgs"><div class="when">Today 9:41 AM</div>${b(ASKED, "me")}${st("Seen 10:12 AM")}${b("Yes! Saturday morning works.", "them")}</div></div>
+        <div class="foot"><div class="field empty"><span>Message Vivian</span><i class="add">${ICON.plus()}</i></div>
+        <div class="tray"><div><i>${ICON.photo}</i>Photos</div><div><i>${ICON.picks}</i>Picks</div><div><i>${ICON.place}</i>Community</div></div></div>`, "10:14"),
+      c: "微信的做法：没打字时右边是 ＋，打了字 ＋ 变成发送的箭头。少一个圆按钮，但点开后格子占掉半屏，现在只有三样，显得空。" },
+    { l: "发出去的样子",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body end"><div class="msgs"><div class="when">Today 10:20 AM</div>
+        <div class="ph2"><div style="background-image:url('${LAKE1}')"></div><div style="background-image:url('${LAKE2}')"></div></div>
+        ${b("Took these at the lake this morning.", "me")}
+        <div class="vid" style="background-image:url('${STREET}')"><u>0:42</u></div>
+        ${ref(PM, "me")}${b("This one is closer to your office.", "me")}${st("Sent")}</div></div>
+        <div class="foot">${plusField("Message Vivian")}</div>`, "10:21"),
+      c: "照片并排，点开是全屏。视频带时长，点了才放。A community 是一张小卡片，点进去就是那个社区的片子，下面可以跟一句话。" },
+    { l: "买家这边",
+      h: phone(`${bar(ini("RX"), "Roy Xue")}<div class="body"><div class="msgs"><div class="when">Today 10:20 AM</div>
+        <div class="ph2" style="align-self:flex-start"><div style="background-image:url('${LAKE1}')"></div><div style="background-image:url('${LAKE2}')"></div></div>
+        ${b("Took these at the lake this morning.", "them")}</div></div>
+        <div class="veil"></div><div class="up"><div>${ICON.photo}Photo or video</div><div>${ICON.place}A community you saved</div></div>
+        <div class="foot over">${plusField("Message Roy", true)}</div>`, "10:22"),
+      c: "买家也有 ＋：发照片视频（比如路过时拍的），或者从 Saved 里挑一个社区问。没有 Community Picks，那是 agent 的。" },
+  ],
+  r3: [
+    { l: `现在<span class="old">现在</span>`,
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs">${SO_FAR}</div></div>
+        <div class="foot"><div class="two"><div>Share link</div><div>＋ Send picks</div></div></div><div class="veil dark"></div>
+        <div class="dlg"><b>Start new picks?</b><p>The picks you were making will be discarded.</p><div class="btns"><div>Cancel</div><div>Start new</div></div></div>`, "9:33"),
+      c: "「你正在做的 picks」是哪份、给谁的、选了几个，都没说。点 Start new 那份就没了，找不回来。" },
+    { l: `3a　不问了<span class="rec">我选这个</span>`,
+      h: phone(`<div class="bar page">${ICON.bareBack}<b>Community Picks</b><div class="pl">${ICON.plus("#fff")}</div></div><div class="pg">
+        <div class="pk hl" style="margin-top:6px"><div class="h">${ini("VZ")}<b>Vivian Zhang</b><span class="stt">Draft</span></div><p>Johns Creek under $900K</p>${covers([[RW], [X2]])}<div class="f"><span>Stopped at Communities</span><b>Continue ›</b></div></div>
+        <div class="pk hl" style="margin-top:22px"><div class="h">${ini("LC")}<b>Lily Chen</b><span class="stt">Draft</span></div><p>Suwanee, 4 communities</p>${covers([[PM], [X1], [X3], [WW]])}<div class="f"><span>Stopped at Message</span><b>Continue ›</b></div></div>
+        <div class="pk" style="margin-top:22px"><div class="h">${ini("VZ")}<b>Vivian Zhang</b><span class="stt g">Opened</span></div><p>my pick</p>${covers(MYPICK)}<div class="f"><span>Watched 3 of 6 · 1 note</span></div></div></div>`),
+      c: "点 Send picks 直接开始，什么都不问。<b>没发完的都留着</b>，各是一张 Draft 卡片（红框），想接着哪份点哪份，不要的在卡片上删。给同一个人已经有一份没发完，再点 Send picks 就接着那份。这才是你当初说的「自动存 draft」。" },
+    { l: "3b　还问，但说人话",
+      h: phone(`${bar(VZ, "Vivian Zhang")}<div class="body"><div class="msgs">${SO_FAR}</div></div>
+        <div class="foot">${plusField("Message Vivian")}</div><div class="veil dark"></div>
+        <div class="dlg" style="top:280px"><b>Unfinished picks for Lily Chen</b><p>4 communities chosen, not sent yet.</p><div class="col3"><div class="go">Continue Lily’s</div><div class="bad">Delete them, start Vivian’s</div><div>Cancel</div></div></div>`),
+      c: "改得最少：手机上还是只留一份，但这句话说清楚是给谁的、选了几个、点哪个会删。" },
+  ],
+};
+for (const [id, l] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = l.map(f => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
+const zoom = () => document.documentElement.style.setProperty("--z", Math.min(1, (window.innerWidth - 28) / 414).toFixed(3));
+zoom();
+window.addEventListener("resize", zoom);
+</script>
+</body>
+</html>
