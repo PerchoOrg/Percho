@@ -16,7 +16,7 @@ import {
 	View,
 } from "react-native";
 import type { InboxRow } from "../../lib/messages/inbox";
-import { lastLine, rowTime } from "../../lib/messages/thread";
+import { lastIsOurs, lastLine, rowTime } from "../../lib/messages/thread";
 import type { BuyerPick } from "../../lib/you/agent-picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -52,7 +52,7 @@ export function Inbox({
 			{rows.map((r, i) => {
 				const t = r.thread;
 				const line = t ? lastLine(t.last) : "";
-				const body = t?.last.question ? say(line) : line;
+				const body = t && lastIsOurs(t.last) ? say(line) : line;
 				const first = r.picks[0];
 				const fresh = t?.unread === true || unread[r.mark] === true;
 				return (

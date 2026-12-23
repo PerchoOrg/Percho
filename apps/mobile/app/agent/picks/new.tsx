@@ -27,6 +27,11 @@
  *      conversation in the app is sent the list there, with no share sheet,
  *      and the flow ends in that conversation (phase1137).
  *
+ * Opened from a client's page (phase1172; `/demos/client-chat-v2`, item 4),
+ * step 2 can send at once: one community goes into the conversation as its
+ * card, more than one — or a city — as a list named by itself, with the letter
+ * as it is drafted. "Add a name and note" goes on through steps 3 and 4.
+ *
  * A client's list is made by Create picks, from the draft as it stands; the
  * first one also saves the picks. Preview and Send bring it up to date with
  * the letter first, so a change after Create is in what the client opens.
@@ -75,6 +80,7 @@ import {
 	placeCounts,
 	previewPicks,
 	sendPicks,
+	sendToClient,
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
@@ -88,6 +94,7 @@ import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
+import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useFunnelStore } from "../../../state/funnel";
@@ -98,6 +105,7 @@ import {
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
+import { textStyles } from "../../../theme/typography";
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -419,6 +427,7 @@ export default function SendPicksScreen() {
 	 */
 	const share = async () => {
 		const client = d.clients[active];
+		const { chat } = now();
 		const pick = await listNow();
 		if (!client || !pick) return;
 		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
@@ -428,7 +437,37 @@ export default function SendPicksScreen() {
 		// Out of the drafts: the agent's lists say Active from here (phase921).
 		await updatePick(pick.id, { shared: true });
 		void loadPicks();
-		sentTo(userId, client);
+		// Begun on a client's page, it ends there.
+		if (sentTo(userId, client) && chat) {
+			router.push({ pathname: "/agent/clients/[id]", params: { id: chat } });
+		}
+	};
+
+	/**
+	 * From a client's page, the ticked places at once: one community as its
+	 * card in the conversation, anything else as a list.
+	 */
+	const sendNow = async () => {
+		const cur = now();
+		const [only, ...more] = cur.ticked;
+		const tile =
+			only !== undefined && more.length === 0
+				? (cur.tiles[only] ?? tileOf(only))
+				: undefined;
+		if (!cur.chat || !tile || tile.kind === "city") return share();
+		setBusy(true);
+		const r = await sendToClient(cur.chat, {
+			id: makeUuid(),
+			body: "",
+			communityId: tile.id,
+		});
+		setBusy(false);
+		if (!r.ok) {
+			Alert.alert("Couldn’t send it", "Please try again.");
+			return;
+		}
+		resetDraft(userId);
+		router.back();
 	};
 
 	/**
@@ -593,7 +632,45 @@ export default function SendPicksScreen() {
 				/>
 			) : d.step === 2 ? (
 				// A saved list is taken by its own Use.
-				mode === "saved" ? null : (
+				mode === "saved" ? null : d.chat ? (
+					<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
+						{d.ticked.length > 0 ? <Tray chosen={chosenTiles} /> : null}
+						<View style={styles.pair}>
+							<Pressable
+								style={[
+									ui.ghost,
+									styles.half,
+									d.ticked.length === 0 && ui.ctaOff,
+								]}
+								onPress={() => go(3)}
+								disabled={d.ticked.length === 0 || busy}
+								accessibilityRole="button"
+							>
+								<Text style={styles.ghostTxt} numberOfLines={1}>
+									Add a name and note
+								</Text>
+							</Pressable>
+							<Pressable
+								style={[
+									ui.cta,
+									styles.half,
+									(d.ticked.length === 0 || busy) && ui.ctaOff,
+								]}
+								onPress={() => void sendNow()}
+								disabled={d.ticked.length === 0 || busy}
+								accessibilityRole="button"
+							>
+								{busy ? (
+									<ActivityIndicator color={colors.onCard} />
+								) : (
+									<Text style={ui.ctaTxt} numberOfLines={1}>
+										Send now
+									</Text>
+								)}
+							</Pressable>
+						</View>
+					</View>
+				) : (
 					<Foot
 						label="Continue"
 						onPress={() => go(3)}
@@ -676,4 +753,6 @@ const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
+	/** "Add a name and note" in half the foot's width. */
+	ghostTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 });

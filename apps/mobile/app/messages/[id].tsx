@@ -3,6 +3,9 @@
  * `/demos/agent-messages-v2`: opened from the Messages tab (an agent's own,
  * from the Agent tab), a notice, or an email's link. The agent's side is
  * `app/agent/clients/[id].tsx`.
+ *
+ * The ＋ beside the field (phase1172) sends a place from Saved
+ * (`app/messages/saved.tsx`).
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -137,6 +140,16 @@ function Thread({ id }: { id: string }) {
 						void actOnThread(id, "unblock").then(() => c.reload())
 					}
 					conversation={c}
+					plus={[
+						{
+							label: "From Saved",
+							onPress: () =>
+								router.push({
+									pathname: "/messages/saved",
+									params: { agentId: agent.id },
+								}),
+						},
+					]}
 				/>
 			) : null}
 		</ThreadPage>

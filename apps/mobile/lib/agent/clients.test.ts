@@ -4,6 +4,7 @@ import type { PickListItem } from "./api";
 import {
 	clientLine,
 	homesToSend,
+	inviteText,
 	linkToShare,
 	listsWithHomes,
 	threadOf,
@@ -179,5 +180,18 @@ describe("threadOf", () => {
 		expect(
 			threadOf([client(), client({ key: "t2", threadId: "t2" })], "Grace Park"),
 		).toBeNull();
+	});
+});
+
+describe("inviteText", () => {
+	it("says where the app is, then their list to open in it", () => {
+		const text = inviteText("Vivian", "https://www.percho.co/p/abc");
+		expect(text.split("\n\n")).toEqual([
+			"Vivian, I sent you a message on Percho. Get the app to read it and reply: https://www.percho.co/app?s=invite",
+			"Then open your picks in the app: https://www.percho.co/p/abc",
+		]);
+	});
+	it("is the app alone for a client with no open list", () => {
+		expect(inviteText("Vivian", null)).not.toContain("picks");
 	});
 });
