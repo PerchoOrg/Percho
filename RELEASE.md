@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App: version 1.3.0 is with App Review (sent 23 December) and goes live by itself once Apple approves it. It has everything since 1.2.0 — messages with agents, the app in five languages, the new Search, the cards' four figures — plus an App Store rating request after a few tours, and five fixes found in review: a heart tapped before signing in is saved once you sign in (and "Request a tour" opens after sign-in), a place removed and put back in Saved no longer spins, a neighborhood's Potential panel is never empty, picking the film a page opened on plays it, and the same shared link opened twice goes to its card again
 - App: on the You tab, "What matters to you" is open from the start, its five settings in view. Tap the row to close it
 - App, for agents: when you choose communities for a client, "Saved picks" is now a small button right beside the title, where it is easy to see. It was a green word at the top of the screen
 - App, for agents: the search boxes in Community Picks no longer cut off the bottom of the letters
@@ -126,7 +127,7 @@ a row, or large, one to a row, with a button in the search box.
 - App, a neighborhood's and a city's page: the name has a line of its own and is never cut in the middle of a word — a long one is set a little smaller, and only the longest go to two lines. Under it, beside the city, a white button says how many homes are for sale there ("7 homes for sale"); on a city's page it says "Browse communities". It replaces the green button further down. Map moved onto the photos, beside the heart and share
 - App, a home in a neighborhood's list: no "In <neighborhood>" line under the address (the list's title already says it), and "Touch to browse at your own pace" fades after a few seconds
 - App, feed cards: a neighborhood's schools rating is its last figure — price, year built, HOA fee, schools
-- App: version 1.2.1 is with App Review (sent 21 December). It carries everything already sent to phones since 1.2.0, including today's card changes, and one new thing: a phone that deletes and reinstalls the app is recognised as the same phone, so the Dashboard no longer counts one tester as several people. It goes live when we release it after approval
+- App: version 1.2.1 went to App Review on 21 December and was taken back on 22 December to wait for more work; it was never released. Its contents are in 1.3.0
 - App, feed cards: a city card's drive reads "to Atlanta" — "to downtown Atlanta" was cut off at the end
 - App, feed cards: a neighborhood's card has a fourth figure, its HOA fee a month ("$125/mo · HOA fee"), "$0/mo" where the homes pay none; the figures are a size smaller on every card so all four fit whole, and a saved place's line includes the fee
 - Data: where only a few sales in a neighborhood list an HOA fee — a handful of condos among houses — it no longer counts as having one, so the card, its page and Search's "HOA at most" go by what most homes pay (Garden Hills, Chastain Park, Northcrest and three more)

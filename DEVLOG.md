@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 10:06 UTC — phase1190.2: 1.3.0 (42) submitted to App Review — main with phase1191's fixes
+
+**Owner**: 「修好再上线1.3.0」 (phase1191 first, then this).
+**Build**: EAS `427d3fa7-9855-47da-bdab-4c7c6ea52923`, **1.3.0 (42)** from main `451a1bb1a` (phase1191 merged as `130c4a697`, app.json "42"), runtime `d09bb068b1d8848d55399d9c448dca30229e7de1`, image `macos-tahoe-26.5-xcode-26.6` (its log). 40 (`db5ecb82…`, runtime `2676a223…`) was built before the fixes and never sent. Dev client **41** (`a54b7f58…`) submitted, ASC `f4fffa5c…` VALID, in `Internal`.
+**ASC**: build 42 `858c72a4-c7b9-4304-87cb-484a518d30a6` VALID, `usesNonExemptEncryption` false, in `Internal`, attached to version 1.3.0 (`751ee8fb…`, the record that was 1.2.1). Preflight: review notes 1.3.0's (2,511 characters), demo account signs in (Supabase 200), age rating 4+ with `messagingAndChat` true, no open submission, /privacy and /terms 200. **Submitted**: reviewSubmission `8d4f04a2-fbd5-4a0b-8701-21adf8db5788`, 10:05:06 UTC, WAITING_FOR_REVIEW, release AFTER_APPROVAL (his) — it goes live by itself once approved.
+**While in review**: nothing to runtime `d09bb068…` (main's fingerprint equals it while app.json says "42"). OTAs to 36 / 37 / 34 / 33 from their tags as before; phase1191's fixes are not on them yet — his word.
+**Still his**: App Privacy — Identifiers → Device ID; User Content → Emails or Text Messages and Photos or Videos (messages). A test agent for the reviewer's messages, if he does not want them to reach a real agent.
+
 ## 2026-12-23 09:52 UTC — phase1191: the five findings left from the 1.2.1 review, fixed before 1.3.0
 
 **Owner**: 「修好再上线1.3.0」, to "five of the review's findings are still open".
