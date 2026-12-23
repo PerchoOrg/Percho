@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, for agents (arrives with the next app update): every step of Community Picks after the first has a × at the top right. It leaves the flow where you are and keeps what you made as a draft, on Community Picks, to go on with later
+- App, for agents (arrives with the next app update): picks you made and have not sent show once on Community Picks, as their draft, not twice
 - App, for agents: Community Picks you made and have not sent no longer stand in the client's conversation as if sent. They wait on Community Picks as drafts
 - App, for agents: a list counts as sent only when the share sheet really sent it. If you close the sheet, it stays a draft; if you did send it and the app did not notice, "Mark as sent" is right under the button
 - App, for agents: homes go the way picks do. A client without the app gets links you pass on yourself, and the homes are kept in your conversation for when they have the app. A client with the app gets them in the conversation

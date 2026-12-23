@@ -64,6 +64,15 @@ export default function CommunityPicksScreen() {
 	const [filter, setFilter] = useState<ListFilter>("all");
 	const ordered = picksInOrder(picks);
 	const hasDraft = draftInProgress(draft, userId);
+	// A list made at Create picks and not sent is its draft's own (phase1181):
+	// the draft's card stands for both, and goes on from where it stopped —
+	// under Draft as under All.
+	const draftsShown = filter === "all" || filter === "draft";
+	const inDrafts = new Set(
+		[...(hasDraft ? [draft] : []), ...kept].flatMap((k) =>
+			Object.values(k.lists),
+		),
+	);
 	useFocusEffect(
 		useCallback(() => {
 			void loadPicks();
@@ -135,10 +144,10 @@ export default function CommunityPicksScreen() {
 				</PageTitle>
 				<View style={styles.gap} />
 				<PicksFilter picks={ordered} value={filter} onChange={setFilter} />
-				{hasDraft && userId && filter === "all" ? (
+				{hasDraft && userId && draftsShown ? (
 					<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
 				) : null}
-				{userId && filter === "all"
+				{userId && draftsShown
 					? kept.map((k) => (
 							<DraftRow
 								key={k.id}
@@ -149,9 +158,11 @@ export default function CommunityPicksScreen() {
 						))
 					: null}
 				{/* Each list is its own card (phase900). */}
-				{picksIn(ordered, filter).map((p) => (
-					<PickRow key={p.id} pick={p} actions={actionsOf(p)} />
-				))}
+				{picksIn(ordered, filter)
+					.filter((p) => !(p.draft && inDrafts.has(p.id)))
+					.map((p) => (
+						<PickRow key={p.id} pick={p} actions={actionsOf(p)} />
+					))}
 				{ordered.length === 0 && !hasDraft && kept.length === 0 ? (
 					<Text style={styles.empty}>
 						Pick communities for a client and send them one link. You’ll see
