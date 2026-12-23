@@ -9,7 +9,8 @@
  *   1. Clients — one or more, from those sent to before or added by name.
  *   2. Communities — found by name or city and by Search's filters, behind
  *      one button (phase1127), as photographs or on a map (phase1132), or
- *      Saved picks; at most ten, in a tray at the foot.
+ *      Saved picks, by the small button beside the title (phase1187); at most
+ *      ten, in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
  *   4. Message — a letter per client, drafted in the agent's voice and in the
@@ -41,7 +42,8 @@
  *
  * A × at the bar's right leaves the flow from any step (phase1181; owner, on
  * the last step: 「这个页面应该有个x退出 并保存成草稿」): the draft is as it was
- * left, a card on Community Picks to go on from.
+ * left, a card on Community Picks to go on from — and the app says so as it
+ * leaves (phase1184: 「点击x之后 要说已经保存成草稿 可以之后再用」).
  *
  * A client's list is made by Create picks, from the draft as it stands; the
  * first one also saves the picks. Preview and Send bring it up to date with
@@ -318,6 +320,14 @@ export default function SendPicksScreen() {
 		}
 		set({ step });
 	};
+	/** The ×: out of the flow, and told that nothing was lost. */
+	const leaveAsDraft = () => {
+		router.back();
+		Alert.alert(
+			"Saved as a draft",
+			"You can go on with it any time from Community Picks.",
+		);
+	};
 	const back = () => {
 		if (d.step === 1) router.back();
 		else if (d.step === 2 && mode === "saved") set({ mode: "find" });
@@ -514,16 +524,8 @@ export default function SendPicksScreen() {
 				reached={Math.min(4, d.reached)}
 				closes={d.step === 1}
 				onBack={back}
-				onClose={() => router.back()}
+				onClose={leaveAsDraft}
 				onJump={(n) => go(n as DraftStep)}
-				{...(d.step === 2 && mode === "find" && saved?.length
-					? {
-							action: {
-								label: "Saved picks",
-								onPress: () => set({ mode: "saved" }),
-							},
-						}
-					: {})}
 				top={insets.top}
 			/>
 			{d.step === 2 && mode === "find" ? (
@@ -543,6 +545,15 @@ export default function SendPicksScreen() {
 					onFace={setFace}
 					keptMap={keptMap}
 					onToggle={toggleTick}
+					button={
+						saved?.length
+							? {
+									label: "Saved picks",
+									short: `Saved · ${saved.length}`,
+									onPress: () => set({ mode: "saved" }),
+								}
+							: undefined
+					}
 				/>
 			) : (
 				<ScrollView
