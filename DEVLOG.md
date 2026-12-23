@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 21:22 UTC — phase1203.1: the filmed communities' own lines written — 276 communities, 1,090 lines
+
+**Objective**: the run phase1201 started on his 「补」.
+**Result**: `scripts/admin/data/community-own-lines.json` — 276 filmed communities, 579 "good" and 511 "watch" lines after `cleanOwnLines`; one community with neither (Fern Parc Townhomes), seven with no "watch". 430 of the lines rest on what Percho already held ("material"), the rest on a page named beside them. One answer came back as broken JSON (Hampton, Cumming) and was asked again.
+**Cost**: 3.43M tokens on the Codex plan (mean 12.5k a community, 6–22k; 45 s each, four at once, about 85 minutes) — by the day's reading of the plan, 5–6% of the week. No API spend.
+**Read of a sample**: place facts of the kind asked for — "Freight trains along Main Street" (Old Town Suwanee), "US-78 borders the south side" (Smoke Rise), "Full pool access costs extra", "Groceries over 2 miles away". Not read line by line: 1,090 lines are the owner's or a reviewer's to scan before they are printed in the app, and nothing prints them yet.
+**Next steps**: the comparison's build reads this file and, for communities researched since phase1199, the research's `good` / `watch`, into `communities.profile` through the same `cleanOwnLines`.
+
 ## 2026-12-23 20:52 UTC — phase1203: the comparison designed twice — mine again, and Codex astra high given the whole brief (`/demos/compare-v4`)
 
 **Objective**: owner on `/demos/compare-v3`: 「有进步但是不够好 你给足context让codex astra 6.3 high 试试design」, then 「也要出demo」 and 「你自己也重新设计」.
