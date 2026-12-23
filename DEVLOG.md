@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:40 UTC — phase1155: a sitemap; installs by link through Apple's campaigns; each agent's steps on the Dashboard
+
+**Owner**: asked how marketing starts once coverage and features are there, then on my list: Google listing 「这是什么 现在能做吗？」, install and agent tracking 「做」.
+**Objective**: three gaps found while answering — percho.co gave a search engine no list of its pages; a tap on a `percho.co/app?s=` link was counted but the install after it could not be tied to the link; the Dashboard counted agents, shares and lists as totals and could not say which agent had gone how far.
+**Actions**
+- `apps/web/app/sitemap.ts` → `/sitemap.xml`: the nine site pages, every city and every community with a film on show (`fetchSiteData`, the directory's own read, 10 minutes). `apps/web/app/robots.ts` → `/robots.txt`: names the sitemap; closes `/admin`, `/review`, `/api/`, `/auth/`, `/demos/`.
+- `/app?s=<source>` now redirects to Apple's campaign link (`appStoreCampaignUrl`: `pt` = the account's provider id from `docs/ios-release.md`, `ct` = the source). A bare `/app` goes where it did.
+- `PageViewBeacon`: a page opened with `?agent=<slug>` is counted under `share-<slug>`, the name that page's App Store button already carries.
+- `apps/web/lib/usage/agents.ts` (+ test) and the Dashboard card "Agents, one by one": per agent, of all time — films sent from the app, lists sent, lists opened, Spotlights live, views of films they shared, taps on to the App Store; four boxes above it (signed up → sent something → it was opened → someone went to the App Store). Three small reads added (`share_sent` events with a user, `site_views` and `link_clicks` by `share-`/`video-` source).
+**Decisions**
+- Installs by link come from Apple, not from us. Nothing a visitor carries survives the App Store; the other ways are matching by IP (the tables hold no IP on purpose, phase586/1038) or reading the clipboard on first launch. Not built, not proposed.
+- `/watch/…` and `/p/…` are not closed in robots.txt: the crawlers that draw a link's card in a chat obey that file, and a shared film or a client's list must keep its card. `/p/…` already carries its own noindex. `/demos/` is closed because those pages are proposals (some with prices he has not confirmed) and carry no tag of their own.
+- No new table or column: an agent's link is known by its name (`share-<slug>`, `video-<slug>`).
+**Issues**
+- `pnpm lint` is red on main before this branch: nine format / import-order errors in `lib/cities/*`, `lib/poi/stamp-mark-template.json`, `lib/poi/tour-steps/{city-shots,city-script.test,research}.ts`. Not touched here. Typecheck, tests (web 2654, mobile 1511) and the unreachable scan pass.
+- Unverified until Apple shows it: that `129382799` is the `pt` App Store Connect expects (it is the provider id EAS printed in August). To check: App Store Connect → Analytics → the campaign link generator shows the same number. Apple lists a campaign only after five installs, a day or two late.
+- "Lists opened" still counts the agent's own tap on the link (known since phase1071). Views of shared films start with this phase; older shares show taps only.
+**Next steps**: he adds percho.co in Google Search Console and submits `/sitemap.xml` (needs his Google account; a DNS or file check). Not built: Apple's campaign figures pulled into the Dashboard; an in-app rating prompt (needs a store build — `expo-store-review` is not in the app).
+
 ## 2026-12-23 00:23 UTC — phase1154: Archived without a count; an archived row can be deleted
 
 **Owner**: 「Archived 不要显示数字 并且进去之后滑动应该可以删除」.

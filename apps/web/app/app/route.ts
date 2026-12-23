@@ -1,4 +1,4 @@
-import { APP_STORE_URL } from '@/lib/share/app-links';
+import { APP_STORE_URL, appStoreCampaignUrl } from '@/lib/share/app-links';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { linkSourceSchema } from '@/lib/zod/link-source';
 
@@ -22,13 +22,17 @@ const FULL_PAGE = /^\/(c|city|v)\/[A-Za-z0-9/_-]+$/;
  * A source that is not a plain slug is counted as none, not refused: the
  * visitor still wanted the app.
  *
+ * The source goes on to the App Store as Apple's campaign name (phase1155),
+ * so App Store Connect can say how many installs each link brought — a tap
+ * counted here is not an install.
+ *
  * `&to=<path>` (phase593): a shared film's button on an Android phone, which
  * the App Store cannot help — counted the same, then sent to that place's
  * full page on this site. Only a community, city or home page is accepted.
  */
 export async function GET(req: Request) {
+  const source = linkSourceSchema.safeParse(new URL(req.url).searchParams.get('s'));
   if (!NOT_A_PERSON.test(req.headers.get('user-agent') ?? '')) {
-    const source = linkSourceSchema.safeParse(new URL(req.url).searchParams.get('s'));
     try {
       const { error } = await createUncachedServiceClient()
         .from('link_clicks')
@@ -41,5 +45,5 @@ export async function GET(req: Request) {
   }
   const to = new URL(req.url).searchParams.get('to');
   if (to && FULL_PAGE.test(to)) return Response.redirect(new URL(to, req.url), 307);
-  return Response.redirect(APP_STORE_URL, 307);
+  return Response.redirect(source.success ? appStoreCampaignUrl(source.data) : APP_STORE_URL, 307);
 }
