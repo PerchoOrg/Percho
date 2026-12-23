@@ -11,6 +11,7 @@ import type {
 import { type Result, apiCall, problem } from "../agent/api";
 import { apiBase } from "../api/base";
 import { installId } from "../install-id";
+import type { SentMedia } from "./media";
 
 export type NewMessage = {
 	/** Made on the phone: sent again after a lost answer, it is the same message. */
@@ -21,6 +22,8 @@ export type NewMessage = {
 	communityId?: string;
 	/** A home from Saved (phase1172); the words may then be none. */
 	listingId?: string;
+	/** Photos and videos, already put up (phase1174). */
+	media?: SentMedia[];
 };
 
 /** What either side does to a conversation from its "…" menu. */
@@ -31,6 +34,13 @@ export async function threadAct(action: ThreadAction) {
 		? { action, installId: await installId() }
 		: { action };
 }
+
+/** Where to put each photo or video of a message, by what it is (phase1174). */
+export const prepareMedia = (mimes: readonly string[]) =>
+	apiCall<{ uploads: { path: string; url: string }[] }>("/messages/media", {
+		method: "POST",
+		body: { items: mimes.map((mime) => ({ mime })) },
+	});
 
 export const listThreads = () =>
 	apiCall<{ threads: BuyerThread[] }>("/messages");

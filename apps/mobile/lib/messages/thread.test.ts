@@ -124,6 +124,39 @@ describe("threadRows", () => {
 	});
 });
 
+describe("photos and videos", () => {
+	const media = [
+		{ kind: "photo" as const, url: "u", width: 1, height: 1, seconds: null },
+	];
+	it("are a row of their own, over the words sent with them", () => {
+		const rows = threadRows([{ ...message("a", at(21, 9)), media }], now);
+		expect(rows.map((r) => r.key)).toEqual(["time:a", "media:a", "message:a"]);
+	});
+	it("are a row alone when no words came", () => {
+		const rows = threadRows(
+			[{ ...message("a", at(21, 9)), body: "", media }],
+			now,
+		);
+		expect(rows.map((r) => r.kind)).toEqual(["time", "media"]);
+	});
+	it("are counted on a row's line", () => {
+		const last = {
+			mine: true,
+			body: "",
+			question: null,
+			community: null,
+			at: at(21, 9),
+		};
+		const line = (photos: number, videos: number) =>
+			lastLine({ ...last, media: { photos, videos } });
+		expect(line(1, 0)).toBe("Sent a photo");
+		expect(line(3, 0)).toBe("Sent 3 photos");
+		expect(line(0, 1)).toBe("Sent a video");
+		expect(line(0, 2)).toBe("Sent 2 videos");
+		expect(line(3, 1)).toBe("Sent 4 photos and videos");
+	});
+});
+
 describe("lastLine", () => {
 	const last = { mine: true, question: null, community: null, at: at(21, 9) };
 	it("is the words on one line", () => {

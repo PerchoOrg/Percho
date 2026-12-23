@@ -65,8 +65,8 @@ export interface PicksDraft {
 	 */
 	threads: Record<string, string>;
 	/**
-	 * The client's page the flow was opened from, by its key (phase1172): step 2
-	 * can send from there at once.
+	 * The client's page the flow was opened from, by its key (phase1172): it
+	 * ends there.
 	 */
 	chat: string | null;
 	/** The list made for each client at their first send, by name. */

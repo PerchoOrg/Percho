@@ -343,11 +343,11 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
     'Tus preferencias y reseñas',
     'Sở thích và đánh giá của bạn',
   ],
-  'Your messages with agents': [
-    '你和 agent 的消息',
-    '에이전트와 나눈 메시지',
-    'Tus mensajes con agentes',
-    'Tin nhắn của bạn với agent',
+  'Your messages with agents, and the photos and videos you sent in them': [
+    '你和 agent 的消息，以及你在里面发的照片和视频',
+    '에이전트와 나눈 메시지, 그리고 거기서 보낸 사진과 동영상',
+    'Tus mensajes con agentes, y las fotos y videos que enviaste en ellos',
+    'Tin nhắn của bạn với agent, cùng ảnh và video bạn đã gửi trong đó',
   ],
   'This cannot be undone.': [
     '无法恢复。',
