@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { roomForLines } from './line-room';
 import { onScreenS } from './scheduler';
-import { type ScriptAsk, keepStops, readScript, scriptPrompt, toldShots } from './told-script';
+import {
+  type ScriptAsk,
+  claimsItsOwn,
+  keepStops,
+  readScript,
+  scriptPrompt,
+  toldShots,
+  withoutPaperwork,
+} from './told-script';
 
 const shot = (photo_id: string, poi_id: string, engine = 'kenburns') => ({
   photo_id,
@@ -61,6 +69,34 @@ describe('scriptPrompt', () => {
     expect(scriptPrompt({ ...ask, stops: [pool, stop('gym', 'rowers')] })).not.toContain(none);
     expect(scriptPrompt({ ...ask, stops: [stop('gym', 'rowers')] })).toContain(none);
     expect(scriptPrompt(ask)).toContain('A plan is not a place');
+  });
+});
+
+describe('a community no picture shows', () => {
+  it('is not told by what somebody planned', () => {
+    const facts = [
+      { fact: "Meritage's 2020 plan put the pool at the back." },
+      { fact: 'The developer proposed one way in.' },
+      { fact: 'Building it brought David Weekley Homes back to north Forsyth.' },
+      { fact: 'The county lists the amenity site at 2808 Sweet Red Circle.', kind: 'record' },
+      { fact: 'A creek marked the western edge of the land.', kind: 'history' },
+    ];
+    expect(withoutPaperwork(facts)).toEqual([facts[4]]);
+  });
+  it('does not claim its own things over another place', () => {
+    const own = 'The new neighborhood has its own fishing lake, pool and playground.';
+    expect(claimsItsOwn(own, 'Settingdown Farms')).toBe(true);
+    expect(claimsItsOwn('Vines (West) has a pool.', 'Vines (West)')).toBe(true);
+    expect(claimsItsOwn('From the playground it is a mile to Apremont.', 'Apremont')).toBe(false);
+    const text = `The gym is a mile from Oakhurst. ${own}`;
+    const gym = stop('gym', 'rowers', 'sleds');
+    const lines = script([{ stop: 1, text, pictures: ['p1'] }]);
+    const s = readScript(lines, { ...ask, stops: [gym] });
+    expect(s?.lines[0]?.text).toBe('The gym is a mile from Oakhurst.');
+    expect(s?.problems.join()).toContain("Oakhurst's own over a picture of another place");
+    // With its own pictures on screen it may.
+    const shown = readScript(lines, { ...ask, stops: [gym, home] });
+    expect(shown?.lines[0]?.text).toBe(text);
   });
 });
 

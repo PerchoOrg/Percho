@@ -97,6 +97,25 @@ const unseenRule = (name: string): string =>
 - What the facts say of ${name} may be told over a place it has to do with, as something known, never as something on screen: no "here", no "this street", no "behind the gate". Never its pool or playground over another place's.
 - Do not say that a picture is missing.`;
 
+/** Paper: what somebody meant to build, which nothing here shows was built. */
+const PAPERWORK = /\b(plans?|planned|propos\w+|permits?|zon(ed|ing)|rezon\w+|applied)\b/i;
+/** Its builder, by the firm's name: Pulte Homes, Century Communities. */
+const BUILDER = /[A-Z]\w+ (Homes|Communities)\b/;
+/** Asked not to say it, the writer said it twice running, so it is not given to them. PURE. */
+export const withoutPaperwork = <F extends { fact: string; kind?: string }>(
+  facts: readonly F[],
+): F[] =>
+  facts.filter((f) => f.kind !== 'record' && !PAPERWORK.test(f.fact) && !BUILDER.test(f.fact));
+
+const ITS_OWN =
+  '\\b(pool|playground|clubhouse|cabana|courts?|lake|pavilion|trails?|sidewalks?|gate|gazebo)\\b';
+/** "The new neighborhood has its own fishing lake", over a county park's playground. PURE. */
+export function claimsItsOwn(sentence: string, name: string): boolean {
+  const it = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const its = new RegExp(`(${it}|\\bthe (new )?(neighborhood|community))(?!\\w).*${ITS_OWN}`, 'i');
+  return its.test(sentence);
+}
+
 /** What holds for every line of a told film, whoever chose its pictures. */
 export function houseRules(
   ask: Pick<ScriptAsk<TellingShot>, 'year' | 'chains' | 'unseenSchools'>,
@@ -217,22 +236,29 @@ export function readScript<T extends TellingShot>(
   const home = new Set(
     ask.stops.filter((s) => s.home).flatMap((s) => s.shots.map((x) => x.photo_id)),
   );
+  const unseen = !ask.stops.some((s) => s.home || s.own);
   const used = new Set<string>();
   const problems: string[] = [];
   const lines: ToldLine<T>[] = [];
   for (const line of [...parsed.data.lines].sort((a, b) => a.stop - b.stop)) {
     const stop = ask.stops[line.stop - 1];
     if (!stop || lines.some((l) => l.stop === line.stop)) continue;
-    const said = line.text
+    const heardOf = line.text
       .trim()
       .split(/(?<=[.!?])\s+/)
-      .filter((sentence) => !speaksToTheBuyer(sentence))
-      .join(' ');
-    if (said !== line.text.trim()) {
+      .filter((sentence) => !speaksToTheBuyer(sentence));
+    if (heardOf.join(' ') !== line.text.trim()) {
       problems.push(
         `stop ${line.stop} promises the listener a school: speak of the school instead`,
       );
     }
+    const kept = heardOf.filter((sentence) => !unseen || !claimsItsOwn(sentence, ask.name));
+    if (kept.length < heardOf.length) {
+      problems.push(
+        `stop ${line.stop} tells of ${ask.name}'s own over a picture of another place: leave that out`,
+      );
+    }
+    const said = kept.join(' ');
     if (!said) continue;
     const own = new Set(stop.shots.map((s) => s.photo_id));
     const free = (id: string | undefined) => !!id && !used.has(id);

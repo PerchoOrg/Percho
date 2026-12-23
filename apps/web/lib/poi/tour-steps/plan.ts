@@ -46,6 +46,7 @@ import {
   readScript,
   scriptPrompt,
   toldShots,
+  withoutPaperwork,
 } from '../tour-orchestrator/told-script';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
@@ -1375,6 +1376,9 @@ export async function chainsNear(sb: TourDb, communityId: string) {
   );
 }
 
+/** A school a buyer asks after; the bucket holds nurseries, tutors and a diving shop too. */
+const GRADE_SCHOOL = /\b(elementary|primary|intermediate|middle|high)\b/i;
+
 /** The nearest schools, three at most, that no shot shows. */
 export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
   const out: Array<{ name: string; miles: number }> = [];
@@ -1392,9 +1396,9 @@ export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: re
     }> | null;
   };
   for (const s of schools ?? []) {
-    if (shown.includes(s.poi_id) || !s.poi?.display_name) continue;
+    if (shown.includes(s.poi_id) || !GRADE_SCHOOL.test(s.poi?.display_name ?? '')) continue;
     if (out.length >= 3) break;
-    out.push({ name: s.poi.display_name, miles: s.distance_m / 1609 });
+    out.push({ name: s.poi?.display_name ?? '', miles: s.distance_m / 1609 });
   }
   return out;
 }
@@ -1517,8 +1521,16 @@ async function tellFilm(
   const unseen = !stops.some((stop) => stop.home || stop.own);
   if (unseen && !(await filmWithoutOwnFootage(sb, run.entity_id)))
     throw new Error('no picture of the community itself');
+  // Such a film opens on the nearest place that is nobody's business: a school,
+  // a park, before the takeaway at the corner.
+  if (unseen) {
+    const first = stops.findIndex(
+      (stop) => !COMMERCIAL_BUCKETS.has(String(stop.shots[0]?.bucket ?? '')),
+    );
+    if (first > 0) stops.unshift(...stops.splice(first, 1));
+  }
   const places = stops.filter((stop) => !stop.home && !stop.own);
-  const facts = await factsFor(
+  const found = await factsFor(
     sb,
     run,
     community,
@@ -1530,6 +1542,7 @@ async function tellFilm(
     })),
     aboutPlace(of.telling),
   );
+  const facts = unseen ? { ...found, neighborhood: withoutPaperwork(found.neighborhood) } : found;
   const picked = of.open
     ? tellingForCommunity({
         stories: facts.neighborhood.filter(isStory).length,
