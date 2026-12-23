@@ -47,11 +47,28 @@ export const ownPath = (userId: string, path: string): boolean => PATH.exec(path
 
 const db = createUncachedServiceClient;
 
-/** A place to PUT each file, under the sender's own folder. Null when storage would not give one. */
+/** Files one account may put up in a day: far over what a conversation needs, far under what would cost. */
+const A_DAY = 150;
+
+/** Whether the account has put up a day's worth already. */
+async function overTheDay(userId: string): Promise<boolean> {
+  const { data, error } = await db()
+    .storage.from(MEDIA_BUCKET)
+    .list(`u/${userId}`, { limit: A_DAY, sortBy: { column: 'created_at', order: 'desc' } });
+  if (error) throw new Error(`message-media list: ${error.message}`);
+  const since = Date.now() - 24 * 60 * 60 * 1000;
+  return (data ?? []).filter((f) => Date.parse(f.created_at ?? '') > since).length >= A_DAY;
+}
+
+/**
+ * A place to PUT each file, under the sender's own folder. Null when storage
+ * would not give one; `"over"` when the account has put up a day's worth.
+ */
 export async function uploadSlots(
   userId: string,
   mimes: readonly MediaMime[],
-): Promise<{ path: string; url: string }[] | null> {
+): Promise<{ path: string; url: string }[] | 'over' | null> {
+  if (await overTheDay(userId)) return 'over';
   const slots: { path: string; url: string }[] = [];
   for (const mime of mimes) {
     const path = `u/${userId}/${crypto.randomUUID()}.${EXT[mime]}`;
@@ -112,9 +129,7 @@ export async function signedFor(userId: string, path: string): Promise<string | 
     const thread = data?.agent_threads;
     if (!thread || (thread.buyer_id !== userId && thread.agents?.user_id !== userId)) return null;
   }
-  const { data, error } = await db()
-    .storage.from(MEDIA_BUCKET)
-    .createSignedUrl(path, SIGNED_S);
+  const { data, error } = await db().storage.from(MEDIA_BUCKET).createSignedUrl(path, SIGNED_S);
   return error || !data ? null : data.signedUrl;
 }
 

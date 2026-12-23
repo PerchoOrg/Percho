@@ -46,6 +46,16 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   'From Saved': ['从收藏里选', '저장한 곳에서', 'De Guardados', 'Từ mục Đã lưu'],
   'Sent a home': ['发了一套房子', '매물을 보냈어요', 'Envió una casa', 'Đã gửi một căn nhà'],
   'Sent a community': ['发了一个小区', '커뮤니티를 보냈어요', 'Envió una comunidad', 'Đã gửi một khu dân cư'],
+  // Photos and videos (phase1174)
+  'Photos and videos': ['照片和视频', '사진과 동영상', 'Fotos y videos', 'Ảnh và video'],
+  'A video can be up to a minute long.': ['视频最长一分钟。', '동영상은 최대 1분까지 보낼 수 있어요.', 'Un video puede durar hasta un minuto.', 'Video dài tối đa một phút.'],
+  'That file is too large to send.': ['这个文件太大，发不了。', '파일이 너무 커서 보낼 수 없어요.', 'Ese archivo es demasiado grande para enviarlo.', 'Tệp này quá lớn để gửi.'],
+  'Update the app to send photos and videos.': ['更新 app 后才能发照片和视频。', '사진과 동영상을 보내려면 앱을 업데이트하세요.', 'Actualiza la app para enviar fotos y videos.', 'Hãy cập nhật ứng dụng để gửi ảnh và video.'],
+  'Sent a photo': ['发了一张照片', '사진을 보냈어요', 'Envió una foto', 'Đã gửi một ảnh'],
+  'Sent {n} photos': ['发了 {n} 张照片', '사진 {n}장을 보냈어요', 'Envió {n} fotos', 'Đã gửi {n} ảnh'],
+  'Sent a video': ['发了一段视频', '동영상을 보냈어요', 'Envió un video', 'Đã gửi một video'],
+  'Sent {n} videos': ['发了 {n} 段视频', '동영상 {n}개를 보냈어요', 'Envió {n} videos', 'Đã gửi {n} video'],
+  'Sent {n} photos and videos': ['发了 {n} 个照片和视频', '사진과 동영상 {n}개를 보냈어요', 'Envió {n} fotos y videos', 'Đã gửi {n} ảnh và video'],
 
   // A conversation
   Messages: ['消息', '메시지', 'Mensajes', 'Tin nhắn'],

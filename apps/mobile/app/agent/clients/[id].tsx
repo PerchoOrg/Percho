@@ -8,8 +8,8 @@
  * The foot is the same for every client (phase1172; owner, 2026-12-22, of a
  * client with no account: 「如果用户没有注册 现在不允许说话 那发送的那些东西却可以
  * 看到 很奇怪」, 「没装app的也可以写 但是提示收不到」, 「做」 on
- * `/demos/client-chat-v2`): the message field with a ＋ for communities and
- * homes. What is written to a client with no account waits for them; the line
+ * `/demos/client-chat-v2`): the message field with a ＋ for photos and videos
+ * (phase1174), communities and homes. What is written to a client with no account waits for them; the line
  * under it says so and offers to invite them. Share link and ＋ Send picks,
  * which stood there, are gone: a list's link is on the list's own page.
  */
@@ -49,6 +49,7 @@ import {
 	openMenu,
 	safetyItems,
 } from "../../../lib/messages/menu";
+import { sendMedia } from "../../../lib/messages/send-media";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useInboxMarks } from "../../../state/inbox-marks";
@@ -188,6 +189,16 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 						}
 						conversation={c}
 						plus={[
+							{
+								label: "Photos and videos",
+								onPress: () =>
+									void sendMedia(
+										c,
+										(messageId, media) =>
+											sendToClient(id, { id: messageId, body: "", media }),
+										say,
+									),
+							},
 							{
 								label: "Communities",
 								onPress: () => sendPicksTo(userId, id, page.client),

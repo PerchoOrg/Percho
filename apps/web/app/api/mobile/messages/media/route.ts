@@ -3,14 +3,14 @@
  * `lib/messages/media.ts`.
  *
  *   POST body { items: [{ mime }] } (1–6) → 200 { uploads: [{ path, url }] }
- *        | 400 | 401 | 429 | 502
+ *        | 400 | 401 | 429 (too many at once, or a day's worth already) | 502
  *
  * The phone PUTs each file to its `url` (a signed upload address in the private
  * `message-media` bucket, 50 MB a file), then sends the message with the paths.
  */
 import { mobileUser, unauthorized } from '@/lib/agent-films/server';
 import { uploadSlots } from '@/lib/messages/media';
-import { readBody } from '@/lib/picks/http';
+import { failed, readBody } from '@/lib/picks/http';
 import { timed } from '@/lib/site-health/timed';
 import { rateLimiter } from '@/lib/utils/rate-limit';
 import { mediaSlotsSchema } from '@/lib/zod/messages';
@@ -27,11 +27,16 @@ export const POST = timed('/api/mobile/messages/media', 'POST', async function P
   if (rateLimited(user.id)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   const body = await readBody(req, mediaSlotsSchema);
   if ('response' in body) return body.response;
-  const uploads = await uploadSlots(
-    user.id,
-    body.data.items.map((i) => i.mime),
-  );
-  return uploads
-    ? NextResponse.json({ uploads })
-    : NextResponse.json({ error: 'upload_provider_failed' }, { status: 502 });
+  try {
+    const uploads = await uploadSlots(
+      user.id,
+      body.data.items.map((i) => i.mime),
+    );
+    if (uploads === 'over') return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
+    return uploads
+      ? NextResponse.json({ uploads })
+      : NextResponse.json({ error: 'upload_provider_failed' }, { status: 502 });
+  } catch (err) {
+    return failed('message media slots', err);
+  }
 });

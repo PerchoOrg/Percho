@@ -11,7 +11,7 @@ import type { AgentRow, MobileUser } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type PickListItem, listNames, listPicks, threadLists } from '@/lib/picks/server';
 import { siteOrigin } from '@/lib/share/app-links';
-import type { Database } from '@/lib/supabase/database.types';
+import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import type { AgentMessage, BuyerMessage, ThreadAct } from '@/lib/zod/messages';
 import type {
@@ -25,6 +25,7 @@ import type {
   MessagePlace,
 } from '@percho/shared/messages';
 import { homeExists, messageHomes } from './homes';
+import { mediaCount, ownPath, shownMedia } from './media';
 import { toAgent, toBuyer } from './notice';
 import { type Side, accountEmail, afterwards, deliver } from './notify';
 import {
@@ -49,7 +50,8 @@ const SHOWN = 500;
 const THREAD_COLUMNS =
   'id, agent_id, buyer_id, buyer_name, client_key, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
 const AGENT_COLUMNS = 'id, name, brokerage, headshot_url, phone, email';
-const LAST = 'agent_messages(sender, body, question, listing_id, created_at, communities(name))';
+const LAST =
+  'agent_messages(sender, body, question, listing_id, media, created_at, communities(name))';
 
 const db = createUncachedServiceClient;
 
@@ -73,11 +75,13 @@ function lastOf(
     body: string;
     question: string | null;
     listing_id: string | null;
+    media: Json;
     created_at: string;
     communities: { name: string } | null;
   }[],
 ): LastMessage | null {
   const m = messages[0];
+  const media = m ? mediaCount(m.media) : null;
   return m
     ? {
         mine: m.sender === side,
@@ -85,6 +89,7 @@ function lastOf(
         question: m.question,
         community: m.communities?.name ?? null,
         ...(m.listing_id ? { home: true } : {}),
+        ...(media ? { media } : {}),
         at: m.created_at,
       }
     : null;
@@ -93,12 +98,13 @@ function lastOf(
 async function messagesOf(threadId: string): Promise<ThreadMessage[]> {
   const { data, error } = await db()
     .from('agent_messages')
-    .select('id, sender, body, question, community_id, listing_id, created_at')
+    .select('id, sender, body, question, community_id, listing_id, media, created_at')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: false })
     .limit(SHOWN);
   if (error) throw new Error(`agent_messages: ${error.message}`);
-  return (data ?? []).reverse();
+  const origin = siteOrigin();
+  return (data ?? []).reverse().map((m) => ({ ...m, media: shownMedia(origin, m.media) }));
 }
 
 /** The communities these messages were sent from, by id. */
@@ -138,11 +144,19 @@ async function shown(
   return timeline(side, messages, lists, places, homes);
 }
 
-/** Whether what a message carries is there to be carried. */
-async function carries(input: {
-  communityId?: string | undefined;
-  listingId?: string | undefined;
-}) {
+/**
+ * Whether what a message carries is there to be carried: the community and the
+ * home exist, and every photo and video is one the sender uploaded.
+ */
+async function carries(
+  senderId: string,
+  input: {
+    communityId?: string | undefined;
+    listingId?: string | undefined;
+    media?: { path: string }[] | undefined;
+  },
+) {
+  if (input.media?.some((m) => !ownPath(senderId, m.path))) return false;
   const [place, home] = await Promise.all([
     input.communityId
       ? db().from('communities').select('id').eq('id', input.communityId).maybeSingle()
@@ -153,8 +167,19 @@ async function carries(input: {
 }
 
 /** What a notice says of a message with no words of its own. */
-const saidOf = (input: { body: string; listingId?: string | undefined }) =>
-  input.body || (input.listingId ? 'Sent you a home.' : 'Sent you a community.');
+function saidOf(input: {
+  body: string;
+  listingId?: string | undefined;
+  media?: { kind: 'photo' | 'video' }[] | undefined;
+}): string {
+  if (input.body) return input.body;
+  if (input.listingId) return 'Sent you a home.';
+  if (!input.media) return 'Sent you a community.';
+  const videos = input.media.filter((m) => m.kind === 'video').length;
+  if (videos === 0) return input.media.length === 1 ? 'Sent you a photo.' : 'Sent you photos.';
+  if (videos === input.media.length) return videos === 1 ? 'Sent you a video.' : 'Sent you videos.';
+  return 'Sent you photos and videos.';
+}
 
 /** This side has the thread open: nothing in it is unread, and the next message may be mailed again. */
 async function markRead(threadId: string, side: Side): Promise<void> {
@@ -320,7 +345,7 @@ export async function sendAsBuyer(
   const agentUser = agent?.user_id;
   if (!agent || !agentUser) return { result: 'not_found' };
   if (agentUser === user.id) return { result: 'own' };
-  if (!(await carries(input))) return { result: 'not_found' };
+  if (!(await carries(user.id, input))) return { result: 'not_found' };
 
   const { data: thread, error } = await db()
     .from('agent_threads')
@@ -345,6 +370,7 @@ export async function sendAsBuyer(
     question: input.question ?? null,
     community_id: input.communityId ?? null,
     listing_id: input.listingId ?? null,
+    media: input.media ?? [],
   });
   if (saved === 'taken') return { result: 'not_found' };
   if (saved === 'new') {
@@ -503,6 +529,8 @@ export async function clientPage(
 
 export async function sendAsAgent(
   agent: AgentRow,
+  /** The agent's own account: what they send is under its folder. */
+  userId: string,
   key: string,
   input: AgentMessage,
 ): Promise<Sent> {
@@ -510,7 +538,7 @@ export async function sendAsAgent(
   if (!found) return 'not_found';
   const { thread, client } = found;
   if (thread && blockedOf('agent', thread)) return 'blocked';
-  if (!(await carries(input))) return 'not_found';
+  if (!(await carries(userId, input))) return 'not_found';
   // A client with no account: it waits for them, and nobody is told (phase1172).
   const saved = await save({
     id: input.id,
@@ -519,6 +547,7 @@ export async function sendAsAgent(
     body: input.body,
     community_id: input.communityId ?? null,
     listing_id: input.listingId ?? null,
+    media: input.media ?? [],
   });
   if (saved === 'taken') return 'not_found';
   const buyerId = thread?.buyer_id;

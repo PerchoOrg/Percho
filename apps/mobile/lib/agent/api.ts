@@ -8,6 +8,7 @@ import type { FinderFilters, FinderKind } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
 import type { Client, ClientPage, MessageHome } from "@percho/shared/messages";
 import { apiBase } from "../api/base";
+import type { SentMedia } from "../messages/media";
 import { supabase } from "../supabase";
 
 export type AgentCard = {
@@ -640,6 +641,7 @@ export const sendToClient = (
 		body: string;
 		communityId?: string;
 		listingId?: string;
+		media?: SentMedia[];
 	},
 ) => call<ClientDetail>(`/clients/${key}`, { method: "POST", body: message });
 

@@ -3,19 +3,43 @@
  * buyer's routes under `/api/mobile/messages`, the agent's under
  * `/api/mobile/agent/clients`.
  */
-import { MESSAGE_MAX, QUESTION_KEYS } from '@percho/shared/messages';
+import { MEDIA_MIMES } from '@/lib/messages/media';
+import { MEDIA_MAX, MESSAGE_MAX, QUESTION_KEYS, VIDEO_MAX_S } from '@percho/shared/messages';
 import { z } from 'zod';
 
 const uuid = z.string().uuid();
 const body = z.string().trim().max(MESSAGE_MAX);
-/** What a message may carry beside its words (phase1172): a community, a home. */
-const carried = { communityId: uuid.optional(), listingId: uuid.optional() };
+const side = z.number().int().positive().max(20000).nullable();
+/** One photo or video, already uploaded to the path the server gave for it (phase1174). */
+const media = z.object({
+  path: z.string().max(120),
+  kind: z.enum(['photo', 'video']),
+  w: side,
+  h: side,
+  /** A video's length; a little over the limit is the picker's rounding. */
+  s: z
+    .number()
+    .positive()
+    .max(VIDEO_MAX_S + 1)
+    .nullable(),
+});
+/** What a message may carry beside its words (phase1172): a community, a home, photos and videos. */
+const carried = {
+  communityId: uuid.optional(),
+  listingId: uuid.optional(),
+  media: z.array(media).min(1).max(MEDIA_MAX).optional(),
+};
 /** Words, or something carried: a message of nothing is not one. */
 const says = (m: {
   body: string;
   communityId?: string | undefined;
   listingId?: string | undefined;
-}) => m.body.length > 0 || m.communityId !== undefined || m.listingId !== undefined;
+  media?: unknown[] | undefined;
+}) =>
+  m.body.length > 0 ||
+  m.communityId !== undefined ||
+  m.listingId !== undefined ||
+  m.media !== undefined;
 const empty = { message: 'empty', path: ['body'] };
 
 /** From a buyer: the first message to an agent starts the thread. `id` is made on the phone. */
@@ -32,6 +56,14 @@ export type BuyerMessage = z.infer<typeof buyerMessageSchema>;
 
 export const agentMessageSchema = z.object({ id: uuid, body, ...carried }).refine(says, empty);
 export type AgentMessage = z.infer<typeof agentMessageSchema>;
+
+/** Asking where to put a message's photos and videos, by what each is. */
+export const mediaSlotsSchema = z.object({
+  items: z
+    .array(z.object({ mime: z.enum(MEDIA_MIMES) }))
+    .min(1)
+    .max(MEDIA_MAX),
+});
 
 const block = z.object({ action: z.literal('block') });
 const unblock = z.object({ action: z.literal('unblock') });
