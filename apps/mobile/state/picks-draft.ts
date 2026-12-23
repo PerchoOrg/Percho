@@ -6,6 +6,12 @@
  * Agent tab offers to continue it. It is cleared once every client is sent
  * to, or when the agent discards it.
  *
+ * Beginning picks never loses the ones in hand (phase1172; owner, of "Start
+ * new picks? The picks you were making will be discarded.": 「不明白discard意味着
+ * 啥」, then 「做」 on `/demos/client-chat-v2`): they are kept beside the new
+ * ones, each a Draft card on Community Picks, and picks begun for a client who
+ * has unfinished ones take those up again.
+ *
  * Kept per account: a draft from another account signed in on the phone is
  * never shown.
  */
@@ -19,6 +25,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { PickTile, SavedPicks } from "../lib/agent/api";
+import { makeUuid } from "../lib/uuid";
 import { keptFilters } from "./finder";
 
 export type DraftLetter = { title: string; note: string };
@@ -27,6 +34,8 @@ export type DraftLetter = { title: string; note: string };
 export type DraftStep = 1 | 2 | 3 | 4;
 
 export interface PicksDraft {
+	/** Which it is among the ones kept (phase1172). */
+	id: string;
 	userId: string | null;
 	step: DraftStep;
 	/** The furthest step reached — the progress line opens any up to it. */
@@ -55,13 +64,18 @@ export interface PicksDraft {
 	 * (phase1137): the list is sent there.
 	 */
 	threads: Record<string, string>;
+	/**
+	 * The client's page the flow was opened from, by its key (phase1172): step 2
+	 * can send from there at once.
+	 */
+	chat: string | null;
 	/** The list made for each client at their first send, by name. */
 	lists: Record<string, string>;
 	sent: string[];
 	updatedAt: string;
 }
 
-const EMPTY: Omit<PicksDraft, "userId" | "updatedAt"> = {
+const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	step: 1,
 	reached: 1,
 	clients: [],
@@ -79,16 +93,32 @@ const EMPTY: Omit<PicksDraft, "userId" | "updatedAt"> = {
 	langs: {},
 	watchNew: true,
 	threads: {},
+	chat: null,
 	lists: {},
 	sent: [],
 };
 
+/** Unfinished picks kept beside the ones in hand, at most; the oldest go first. */
+const KEPT_MAX = 8;
+
 interface DraftState {
 	draft: PicksDraft;
+	/** Picks begun and left for others, the latest left first. */
+	kept: PicksDraft[];
 	/** Write some answers; the step reached moves with `step`. */
 	patch: (userId: string | null, p: Partial<PicksDraft>) => void;
-	/** Start again — optionally from saved picks' communities, reasons and name. */
+	/** Clear the picks in hand: they are sent, or discarded. */
 	reset: (userId: string | null, start?: Partial<PicksDraft>) => void;
+	/**
+	 * Begin picks — optionally from saved picks' communities, reasons and name.
+	 * The ones in hand are kept; begun for one client who has unfinished picks,
+	 * those are taken up where they stopped.
+	 */
+	begin: (userId: string | null, start?: Partial<PicksDraft>) => void;
+	/** Take up picks that were kept; the ones in hand are kept in their place. */
+	resume: (userId: string | null, id: string) => void;
+	/** Discard picks that were kept. */
+	drop: (id: string) => void;
 }
 
 const fresh = (
@@ -97,14 +127,25 @@ const fresh = (
 ): PicksDraft => ({
 	...EMPTY,
 	...start,
+	id: makeUuid(),
 	userId,
 	updatedAt: new Date().toISOString(),
 });
+
+const sameName = (a: string, b: string) =>
+	a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The picks in hand and the ones kept, as one list: what must not be lost. */
+const unfinished = (
+	s: Pick<DraftState, "draft" | "kept">,
+	userId: string | null,
+) => (draftInProgress(s.draft, userId) ? [s.draft, ...s.kept] : s.kept);
 
 export const usePicksDraft = create<DraftState>()(
 	persist(
 		(set, get) => ({
 			draft: fresh(null),
+			kept: [],
 			patch: (userId, p) => {
 				const before =
 					get().draft.userId === userId ? get().draft : fresh(userId);
@@ -120,6 +161,39 @@ export const usePicksDraft = create<DraftState>()(
 				});
 			},
 			reset: (userId, start) => set({ draft: fresh(userId, start) }),
+			begin: (userId, start = {}) => {
+				const all = unfinished(get(), userId);
+				const [who, ...others] = start.clients ?? [];
+				const theirs =
+					who !== undefined && others.length === 0
+						? all.find(
+								(k) =>
+									draftInProgress(k, userId) &&
+									k.clients.length === 1 &&
+									sameName(k.clients[0] ?? "", who),
+							)
+						: undefined;
+				const step = Math.max(theirs?.step ?? 1, start.step ?? 1) as DraftStep;
+				set({
+					draft: theirs
+						? {
+								...theirs,
+								threads: { ...theirs.threads, ...start.threads },
+								chat: start.chat ?? null,
+								step,
+								reached: Math.max(theirs.reached, step) as DraftStep,
+							}
+						: fresh(userId, start),
+					kept: all.filter((k) => k !== theirs).slice(0, KEPT_MAX),
+				});
+			},
+			resume: (userId, id) => {
+				const all = unfinished(get(), userId);
+				const taken = all.find((k) => k.id === id);
+				if (!taken) return;
+				set({ draft: taken, kept: all.filter((k) => k !== taken) });
+			},
+			drop: (id) => set({ kept: get().kept.filter((k) => k.id !== id) }),
 		}),
 		{
 			name: "percho-v3:picks-draft:v1",
@@ -133,8 +207,12 @@ export const usePicksDraft = create<DraftState>()(
 				return {
 					...current,
 					...raw,
+					kept: raw.kept ?? [],
 					draft: {
 						...draft,
+						// One kept from before phase1172 has no id, and was opened from no page.
+						id: draft.id ?? makeUuid(),
+						chat: draft.chat ?? null,
 						filters: keptFilters(draft.filters, draft.kind),
 						kind: "all",
 						langs: draft.langs ?? {},

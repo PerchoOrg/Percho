@@ -41,6 +41,12 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   // Before the buyer's own last message on a row.
   'You:': ['你：', '나:', 'Tú:', 'Bạn:'],
 
+  // What a message sends beside words (phase1172)
+  Add: ['添加', '추가', 'Añadir', 'Thêm'],
+  'From Saved': ['从收藏里选', '저장한 곳에서', 'De Guardados', 'Từ mục Đã lưu'],
+  'Sent a home': ['发了一套房子', '매물을 보냈어요', 'Envió una casa', 'Đã gửi một căn nhà'],
+  'Sent a community': ['发了一个小区', '커뮤니티를 보냈어요', 'Envió una comunidad', 'Đã gửi một khu dân cư'],
+
   // A conversation
   Messages: ['消息', '메시지', 'Mensajes', 'Tin nhắn'],
   Open: ['打开', '열기', 'Abrir', 'Mở'],
