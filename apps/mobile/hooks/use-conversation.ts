@@ -24,6 +24,15 @@ export type Conversing<P> = {
 	/** The message on its way. */
 	pending: ThreadItem | null;
 	send: () => Promise<void>;
+	/**
+	 * Something sent that is not the field's words (phase1174): drawn on its
+	 * way as `item`, then sent by `post`, which may take a while — photos and
+	 * videos are put up first. False when it did not go; the caller says why.
+	 */
+	carry: (
+		item: (id: string) => ThreadItem,
+		post: (id: string) => Promise<Result<P>>,
+	) => Promise<boolean>;
 };
 
 export function useConversation<P>({
@@ -99,6 +108,22 @@ export function useConversation<P>({
 		Alert.alert(say(messageProblem(r)));
 	};
 
+	const carry: Conversing<P>["carry"] = async (item, sendIt) => {
+		if (sending.current) return false;
+		sending.current = true;
+		turn.current += 1;
+		const id = makeUuid();
+		setPending(item(id));
+		// Whatever the upload does, the conversation is let go of.
+		const r = await sendIt(id).catch(() => null);
+		sending.current = false;
+		setPending(null);
+		if (!r?.ok) return false;
+		setPage(r.data);
+		onPage(r.data);
+		return true;
+	};
+
 	return {
 		page,
 		failed: page === null ? failed : null,
@@ -107,5 +132,6 @@ export function useConversation<P>({
 		setDraft,
 		pending,
 		send,
+		carry,
 	};
 }

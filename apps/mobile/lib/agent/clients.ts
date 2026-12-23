@@ -53,14 +53,15 @@ const APP_LINK = "https://www.percho.co/app?s=invite";
 
 /**
  * What an agent sends, by the share sheet, to a client they have written to
- * who has no account (phase1172): where to get the app, and their list, which
- * opened in the app makes the conversation theirs. Never what was written.
+ * who has no account (phase1172): their list's link, whose page says there is
+ * a message and where the app is (phase1173), and which opened in the app
+ * makes the conversation theirs. A client with no open list is sent to the
+ * app itself. Never what was written.
  */
 export function inviteText(name: string, listUrl: string | null): string {
-	return [
-		`${name}, I sent you a message on Percho. Get the app to read it and reply: ${APP_LINK}`,
-		...(listUrl ? [`Then open your picks in the app: ${listUrl}`] : []),
-	].join("\n\n");
+	return listUrl
+		? `${name}, I sent you a message on Percho. Open your picks to get the app and read it: ${listUrl}`
+		: `${name}, I sent you a message on Percho. Get the app to read it and reply: ${APP_LINK}`;
 }
 
 /** When a list last moved: opened, else made. */
