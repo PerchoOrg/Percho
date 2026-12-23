@@ -116,11 +116,16 @@ export function Conversation({
 
 const saidByMe = (item: ThreadItem) => item.kind === "message" && item.mine;
 
-/** "Not delivered · Vivian needs the app · Invite Vivian"; the agent's side only, so in English. */
+/**
+ * "Not delivered · Invite Vivian"; the agent's side only, so in English. It
+ * said "Vivian needs the app" between the two until phase1176 (owner, on his
+ * phone, where the line ran off the screen for "Yan & Vivian": 「去掉they need
+ * app」).
+ */
 function NotDelivered({ name, onInvite }: Undelivered) {
 	return (
 		<NativeText style={styles.sent}>
-			{`Not delivered · ${name} ${name.includes(" ") ? "need" : "needs"} the app · `}
+			{"Not delivered · "}
 			<NativeText
 				style={styles.invite}
 				onPress={onInvite}
