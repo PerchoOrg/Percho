@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:00 UTC — phase1184: the × says the picks were saved as a draft; design — where Saved picks stands on Choose communities (`/demos/saved-picks-entry-v1`)
+
+**Owner**, three messages after phase1182.1's OTA: 「choose communities 里 选择saved picks 不太明显能放到title和搜索之间的某个地方吗？」; as I began to build it, 「给我设计先」; and 「点击x之后 要说已经保存成草稿 可以之后再用」.
+**Built** (`app/agent/picks/new.tsx`, JS only): the × of phase1181 leaves the flow and then says so in the system's own box — "Saved as a draft · You can go on with it any time from Community Picks." The app has no toast of its own, and one line said once did not seem worth making one.
+**Design, not built** (`/demos/saved-picks-entry-v1`): the entry is a green word at the bar's right since phase1127, beside the × since phase1181. Three places between the title's line and the search, each taking the word off the bar:
+- **A** (my pick): a full-width grey row, "Saved picks　3 ›", the look of the Agent page's two grey buttons (his 「3」 of 2026-12-22); it opens the Saved picks page as it is. Absent with nothing saved.
+- **B**: a two-part switch under the title, Search | Saved picks · 3, the list in place of the photographs.
+- **C**: a row of small buttons, one a saved list by its name, a tap using it at once — with no way to its Details from there.
+**Stopped on his word**: I had read the first message as an instruction and started on a row; 「给我设计先」 came before anything was written to the step.
+**Checks**: mobile typecheck clean, 1547 tests. In headless Chrome the × goes back and raises the box with those words. The demo drawn at 2260 wide; its first drawing was empty — a `const top` at the top of a page's script is `window.top`, and the script died on it.
+**Not checked**: on a phone.
+**Next steps**: his letter for Saved picks; 「ota」 for the × box (bases: phase1182.1's tags; patch = `git diff --binary aa459565b <main> -- apps/mobile packages/shared`).
+
 ## 2026-12-23 08:55 UTC — phase1182.1: OTA — a × on every step of Send picks, "Sent as a link"; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
