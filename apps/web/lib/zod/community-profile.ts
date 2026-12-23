@@ -16,6 +16,7 @@ import {
   type CommunityProfile,
   HOME_AMENITIES,
   HOME_FEATURES,
+  NEAREST_KINDS,
   WORK_PLACES,
 } from '@percho/shared/community-profile';
 import { z } from 'zod';
@@ -26,6 +27,13 @@ const link = z.string().url().startsWith('https://');
 const display = z.string().min(1).max(16);
 /** One verdict line — half the page wide, two lines at most. */
 const verdictLine = z.string().min(3).max(30);
+
+/** One researched line: what it says, why it matters, the page that says it or "material". */
+const fact = z.object({
+  line: z.string().min(1).max(34),
+  why: z.string().min(1).max(150),
+  source: z.string().min(1).max(500),
+});
 
 const rank = z.object({
   group: z.string().min(1).max(16),
@@ -207,6 +215,22 @@ export const communityProfileSchema = z.object({
         .refine((e) => !e.until || e.until >= e.date, { message: 'until is before date' }),
     )
     .max(8)
+    .optional(),
+  // Researched lines about the place itself; `cleanOwnLines` is the rule they pass first.
+  facts: z
+    .object({ good: z.array(fact).max(3), watch: z.array(fact).max(3) })
+    .refine((f) => f.good.length + f.watch.length > 0, { message: 'no fact in either list' })
+    .optional(),
+  nearest: z
+    .array(
+      z.object({
+        kind: z.enum(NEAREST_KINDS),
+        name: z.string().min(1).max(80),
+        miles: z.number().min(0).max(30),
+      }),
+    )
+    .min(1)
+    .max(NEAREST_KINDS.length)
     .optional(),
   // Facts about the place only — no crime figure fits this shape on purpose.
   safety: z

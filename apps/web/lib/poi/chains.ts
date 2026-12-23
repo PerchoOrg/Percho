@@ -61,6 +61,12 @@ const ERRANDS: ReadonlyArray<RegExp> = [
   /^(kohls|tjmaxx|marshalls|ross|homegoods|bestbuy|dollartree|dollargeneral|fivebelow|petsmart|petco|hobbylobby|academysports|barnes&noble)$/,
 ];
 
+/** Whether a place is one of the chains the weekly shop is done at. */
+export function isGrocer(name: string): boolean {
+  const chain = chainOf(name);
+  return chain !== null && (ERRANDS[0]?.test(chain) ?? false);
+}
+
 /**
  * The chain's name as the place writes it — "Publix" for "Publix Super Market
  * at Shakerag Shopping Center", "Ace Hardware" for "Morgan's Ace Hardware" —

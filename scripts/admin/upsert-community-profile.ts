@@ -17,6 +17,7 @@
  *   community-values.json  county-appraised home values (`import-community-values.ts`)
  *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
  *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
+ *   community-own-lines.json researched lines about the place (`community-own-lines.ts`)
  *
  * Idempotent: every profile is recomputed and only the ones that differ from
  * what is stored are written, so re-run it after a school-score import, a new
@@ -33,8 +34,8 @@
  *
  * DRY RUN BY DEFAULT. Nothing is written without --apply.
  *
- * A run that would take Safety, the highway minutes or the estimate off a
- * page that has them — or a quarter of its links — writes nothing unless
+ * A run that would take Safety, the highway minutes, the estimate or the
+ * researched facts off a page that has them — or a quarter of its links — writes nothing unless
  * `--allow-drop` is passed (phase527). That is what a checkout whose data
  * files or link tables are behind looks like: on 2026-12-02 a run from an
  * older worktree put fifteen pages back from 19 links to 12.
@@ -43,12 +44,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
+import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
+import { cleanOwnLines } from '../../apps/web/lib/communities/own-lines.js';
 import {
   type BuildCommunity,
   type BuildSchool,
   type CommuteFacts,
   type CountyCosts,
   type HighwayFacts,
+  type NearestFacts,
+  type OwnFacts,
   type SafetyFacts,
   type SoldFacts,
   type ValueFacts,
@@ -364,6 +369,93 @@ async function main() {
         : [],
     ),
   );
+  // The pages this run is for — what is read a community at a time is read for these.
+  const wanted = ALL ? rows : rows.filter((c) => SLUGS.includes(c.slug));
+
+  // Researched lines about the place itself (phase1210): the pass over the
+  // communities filmed before research was asked for them, and under it the
+  // answer of a research run since. Research's lines win where it found any.
+  const facts = new Map<string, OwnFacts>();
+  if (existsSync(join(here, 'data/community-own-lines.json'))) {
+    const file = json<{ communities: Record<string, unknown> }>('data/community-own-lines.json');
+    for (const [slug, lines] of Object.entries(file.communities)) {
+      const kept = cleanOwnLines(lines);
+      if (kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
+    }
+  }
+  const PARSED = 'step_results->agent_research->agents->gemini_a->parsed';
+  for (let i = 0; i < wanted.length; i += 100) {
+    const ids = wanted.slice(i, i + 100).map((c) => c.id);
+    const runs = await pageAll<{ community_id: string; good: unknown; watch: unknown }>(
+      (from, to) =>
+        sb
+          .from('community_tour_runs')
+          .select(`community_id, good:${PARSED}->good, watch:${PARSED}->watch`)
+          .in('community_id', ids)
+          .or(`${PARSED}->good.not.is.null,${PARSED}->watch.not.is.null`)
+          .order('created_at')
+          .order('id')
+          .range(from, to)
+          .returns<{ community_id: string; good: unknown; watch: unknown }[]>(),
+    );
+    // Oldest first, so a community's newest answer is the one left standing.
+    for (const run of runs) {
+      const slug = slugOf.get(run.community_id);
+      const kept = cleanOwnLines({ good: run.good, watch: run.watch });
+      if (slug && kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
+    }
+  }
+
+  // The nearest grocery and park among each community's researched places (phase1210).
+  const nearest = new Map<string, NearestFacts>();
+  for (let i = 0; i < wanted.length; i += 100) {
+    const ids = wanted.slice(i, i + 100).map((c) => c.id);
+    type Near = {
+      community_id: string;
+      distance_m: number | null;
+      status: string;
+      intent_bucket: string;
+      pois: {
+        display_name: string;
+        primary_type: string | null;
+        types: string[] | null;
+        business_status: string | null;
+      } | null;
+    };
+    const places = await pageAll<Near>((from, to) =>
+      sb
+        .from('community_pois')
+        .select(
+          'community_id, distance_m, status, intent_bucket, pois(display_name, primary_type, types, business_status)',
+        )
+        .in('community_id', ids)
+        .order('community_id')
+        .order('poi_id')
+        .range(from, to)
+        .returns<Near[]>(),
+    );
+    const byCommunity = new Map<string, NearRow[]>();
+    for (const p of places) {
+      if (!p.pois) continue;
+      const list = byCommunity.get(p.community_id) ?? [];
+      list.push({
+        name: p.pois.display_name,
+        primaryType: p.pois.primary_type,
+        types: p.pois.types,
+        distanceM: p.distance_m,
+        bucket: p.intent_bucket,
+        status: p.status,
+        businessStatus: p.pois.business_status,
+      });
+      byCommunity.set(p.community_id, list);
+    }
+    for (const [id, list] of byCommunity) {
+      const slug = slugOf.get(id);
+      const found = nearestOf(list);
+      if (slug && found.length > 0) nearest.set(slug, found);
+    }
+  }
+
   const ctx = buildContext({
     communities,
     schools,
@@ -374,6 +466,8 @@ async function main() {
     ...(values ? { values } : {}),
     ...(highways ? { highways } : {}),
     ...(commutes ? { commutes } : {}),
+    facts,
+    nearest,
     sold,
     cityPrices,
     asOf: new Date().toISOString().slice(0, 10),
@@ -410,7 +504,16 @@ async function main() {
     bump(profile ? 'with a profile' : 'nothing to say');
     if (profile) {
       if (researched) bump('researched');
-      for (const block of ['ranks', 'homeValue', 'words', 'dues', 'events', 'links'] as const) {
+      for (const block of [
+        'ranks',
+        'homeValue',
+        'words',
+        'dues',
+        'events',
+        'links',
+        'facts',
+        'nearest',
+      ] as const) {
         if (profile[block]) bump(block);
       }
       if (profile.homeValue?.holding) bump('holding cost');
@@ -426,7 +529,7 @@ async function main() {
   const drops = writes.flatMap((w) => {
     const was = targets.find((c) => c.id === w.id)?.profile as StoredCommunityProfile | null;
     if (!was) return [];
-    const lost = (['safety', 'highway', 'estimate'] as const).filter(
+    const lost = (['safety', 'highway', 'estimate', 'facts'] as const).filter(
       (b) => was[b] && !w.profile?.[b],
     ) as string[];
     const before = was.links?.length ?? 0;

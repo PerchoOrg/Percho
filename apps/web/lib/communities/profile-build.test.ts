@@ -398,6 +398,43 @@ describe('buildProfile', () => {
     expect(few?.sources.map((s) => s.name)).not.toContain('Fulton County tax assessor');
   });
 
+  it('carries the researched facts and the nearest places where there are any', () => {
+    expect(profile?.facts).toBeUndefined();
+    expect(profile?.nearest).toBeUndefined();
+    const lake = {
+      line: 'Private 200-acre lake',
+      why: 'Homeowners can sail, kayak and fish on the lake.',
+      source: 'https://example-hoa.org/lake',
+    };
+    const found = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        facts: new Map([['windward', { good: [lake], watch: [] }]]),
+        nearest: new Map([
+          ['windward', [{ kind: 'groceries' as const, name: "Trader Joe's", miles: 1.4 }]],
+        ]),
+      }),
+    );
+    expect(found?.facts).toEqual({ good: [lake], watch: [] });
+    expect(found?.nearest).toEqual([{ kind: 'groceries', name: "Trader Joe's", miles: 1.4 }]);
+    expect(found?.sources.map((s) => s.name)).toContain(
+      "The association's own pages and Percho research",
+    );
+    expect(communityProfileSchema.safeParse(found).success).toBe(true);
+    // Two empty lists are no block, and no place found is no block.
+    const none = buildProfile(
+      subject,
+      buildContext({
+        ...inputs,
+        facts: new Map([['windward', { good: [], watch: [] }]]),
+        nearest: new Map([['windward', []]]),
+      }),
+    );
+    expect(none?.facts).toBeUndefined();
+    expect(none?.nearest).toBeUndefined();
+  });
+
   it('states the drive to the highway where it was measured', () => {
     expect(profile?.highway).toBeUndefined();
     const measured = buildProfile(

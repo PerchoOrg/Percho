@@ -42,6 +42,33 @@ describe('the lines a page draws', () => {
     expect(communityLines({} as CommunityProfile)).toEqual([]);
   });
 
+  it('lists a community’s facts: each line and the sentence under it', () => {
+    const profile = {
+      facts: {
+        good: [
+          {
+            line: 'Private 200-acre lake',
+            why: 'Homeowners can sail, kayak and fish on the lake.',
+            source: 'https://example-hoa.org/lake',
+          },
+        ],
+        watch: [
+          {
+            line: 'Pool is a private club',
+            why: 'The pool needs a separate membership.',
+            source: 'material',
+          },
+        ],
+      },
+    } as unknown as CommunityProfile;
+    expect(communityLines(profile)).toEqual([
+      'Private 200-acre lake',
+      'Homeowners can sail, kayak and fish on the lake.',
+      'Pool is a private club',
+      'The pool needs a separate membership.',
+    ]);
+  });
+
   it('lists what a place around it is, not what it is called', () => {
     expect(
       aroundLines({ kinds: [{ places: [{ type: 'Park', summary: 'A park with a lake.' }, {}] }] }),
