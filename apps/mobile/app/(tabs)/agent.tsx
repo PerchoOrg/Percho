@@ -14,15 +14,14 @@
  *     at this tab's foot, the lists three cards and "N more".
  *   · Messages: a row a person, whoever waits for an answer first — the
  *     agent's clients (phase1137; owner 2026-12-21: 「做」 on
- *     `/demos/agent-messages-v2`) and, told by "Your agent", the agents the
+ *     `/demos/agent-messages-v2`) and, told by an "Agent" tag, the agents the
  *     agent wrote to as a buyer would (`lib/agent/inbox.ts`). One list, under
  *     this name, since phase1151 (owner 2026-12-22, on his phone: 「clients -
  *     用 messages 更好？ 现在显示全部很长有没有办法分页？ you agent是干啥的 和
  *     message 可以合并吗」, then 「做」 on `/demos/messages-tab-v6`): "Clients"
  *     and "Your agent" were two lists until then. Seven rows, then "Show
- *     more", ten at a time. A row pulled left is archived and found again
- *     behind "Archived" (`lib/messages/marks.ts`); pulled right it is marked
- *     unread, or read.
+ *     more", ten at a time. A row pulled left shows Unread and Archive; an
+ *     archived one is found again behind "Archived" (`lib/messages/marks.ts`).
  *
  * "Look up a home" was the second of two buttons here (phase977); Search
  * reads an address and a pasted link (owner: 「拿掉」).

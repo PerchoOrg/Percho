@@ -15,7 +15,9 @@ export function ScreenLanguage({
 	route: { name: string };
 	children: ReactElement;
 }) {
-	return /^(agent|picks|lookup\/index)/.test(route.name) ? (
+	// "agent" and what is under it: `agents`, where a buyer finds one, is a
+	// buyer's screen (phase1152).
+	return /^(agent(\/|$)|picks)/.test(route.name) ? (
 		<InLanguage lang="en">{children}</InLanguage>
 	) : (
 		children
