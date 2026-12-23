@@ -2,13 +2,17 @@
  * The homes an agent is offered to send a client (phase1172) — see
  * `lib/messages/homes.ts`.
  *
- *   GET → 200 { homes: MessageHome[], liked: boolean } | 401 | 403 | 404
+ *   GET        → 200 { homes: MessageHome[], liked: boolean } | 401 | 403 | 404
+ *   GET ?all=1 → 200 { homes: ClientHome[] }
  *
- * For sale where the client put a heart; `liked` false when they have put none
- * and the homes are from every community of their lists.
+ * Without `all`, as the app first asked (phase1172): for sale where the client
+ * put a heart; `liked` false when they have put none and the homes are from
+ * every community of their lists. With it (phase1177): every home there is to
+ * send, each marked where this client's lists and hearts are, for the phone to
+ * filter and map.
  */
 import { requireAgent } from '@/lib/agent-films/server';
-import { homesForClient } from '@/lib/messages/homes';
+import { homesForClient, homesToSearch } from '@/lib/messages/homes';
 import { clientLists } from '@/lib/messages/server';
 import { failed } from '@/lib/picks/http';
 import { timed } from '@/lib/site-health/timed';
@@ -31,7 +35,12 @@ export const GET = timed(
     if (!UUID.test(key)) return notFound();
     try {
       const lists = await clientLists(auth.agent.id, key);
-      return lists ? NextResponse.json(await homesForClient(lists)) : notFound();
+      if (!lists) return notFound();
+      return NextResponse.json(
+        new URL(req.url).searchParams.get('all') === '1'
+          ? { homes: await homesToSearch(lists) }
+          : await homesForClient(lists),
+      );
     } catch (err) {
       return failed('client homes', err);
     }

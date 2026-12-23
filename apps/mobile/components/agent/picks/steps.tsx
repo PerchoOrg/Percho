@@ -761,6 +761,9 @@ export function StepMessage({
 	watchNew,
 	onWatchNew,
 	greeting,
+	inApp,
+	byLink,
+	onByLink,
 }: {
 	agent: AgentCard | null;
 	clients: readonly string[];
@@ -775,6 +778,11 @@ export function StepMessage({
 	onWatchNew: (on: boolean) => void;
 	/** "Lily & Tom" for "Lily & Tom Chen". */
 	greeting: (client: string) => string;
+	/** The client it is being written to has the app. */
+	inApp: boolean;
+	/** For one who has: sent as a link all the same. */
+	byLink: boolean;
+	onByLink: (byLink: boolean) => void;
 }) {
 	const client = clients[active] ?? clients[0] ?? "";
 	const letter = letters[client] ?? { title: "", note: "" };
@@ -791,6 +799,12 @@ export function StepMessage({
 			<ClientLanguage
 				value={langOf(client)}
 				onChange={(lang) => onLang(client, lang)}
+			/>
+			<SendWay
+				who={greeting(client)}
+				inApp={inApp}
+				byLink={byLink}
+				onByLink={onByLink}
 			/>
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />
@@ -826,7 +840,96 @@ export function StepMessage({
 	);
 }
 
+/**
+ * How the list gets to the client, said before it is sent (phase1177; owner,
+ * 2026-12-23, of "Send link" and "Send" on this step: 「send的时候有点confuse到底
+ * 是send 网页链接还是in app message」, then of `/demos/client-chat-v3`: 「没有app
+ * 默认发链接 同时in app message 也会发一条记录 如果之后注册登陆可以看到」, 「有app
+ * 默认发站内 同时给选项可以发送网页链接」).
+ *
+ * A client with no account can only be sent a link, which the agent passes on;
+ * the list stands in their conversation all the same, and is the client's
+ * there once they sign in and open it. A client with the app is sent it in the
+ * conversation unless the agent would sooner pass a link on.
+ */
+function SendWay({
+	who,
+	inApp,
+	byLink,
+	onByLink,
+}: {
+	who: string;
+	inApp: boolean;
+	byLink: boolean;
+	onByLink: (byLink: boolean) => void;
+}) {
+	if (!inApp)
+		return (
+			<View style={s.way}>
+				<Text style={s.wayTitle}>A link you send yourself</Text>
+				<Text style={s.waySub}>
+					{`${who} will get this as a web link: share it by text, WeChat or email. It stays in your conversation too, for when they have the app.`}
+				</Text>
+			</View>
+		);
+	const row = (link: boolean, title: string, sub: string) => (
+		<Pressable
+			style={[s.wayRow, link && s.wayRule]}
+			onPress={() => onByLink(link)}
+			accessibilityRole="radio"
+			accessibilityState={{ checked: byLink === link }}
+		>
+			<View style={[s.radio, byLink === link && s.radioOn]} />
+			<View style={ui.rowText}>
+				<Text style={s.wayRowTitle}>{title}</Text>
+				<Text style={ui.rowSub}>{sub}</Text>
+			</View>
+		</Pressable>
+	);
+	return (
+		<View style={s.ways}>
+			{row(false, "In the app", "Into your conversation, with a notification")}
+			{row(true, "A link I send myself", "By text, WeChat or email")}
+		</View>
+	);
+}
+
 const s = StyleSheet.create({
+	way: {
+		borderRadius: radii.tile,
+		backgroundColor: explore.posBg,
+		paddingHorizontal: 14,
+		paddingVertical: 11,
+		marginBottom: 12,
+	},
+	wayTitle: { ...textStyles.headline, fontSize: 16, color: explore.posInk },
+	waySub: { ...textStyles.footnote, color: colors.ink, marginTop: 2 },
+	ways: {
+		borderWidth: 1,
+		borderColor: colors.border,
+		borderRadius: radii.tile,
+		marginBottom: 12,
+	},
+	wayRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingHorizontal: 14,
+		paddingVertical: 11,
+	},
+	wayRule: {
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	wayRowTitle: { ...textStyles.headline, fontSize: 16, color: colors.ink },
+	radio: {
+		width: 22,
+		height: 22,
+		borderRadius: 11,
+		borderWidth: 2,
+		borderColor: colors.border,
+	},
+	radioOn: { borderWidth: 7, borderColor: colors.accent },
 	search: {
 		flexDirection: "row",
 		alignItems: "center",

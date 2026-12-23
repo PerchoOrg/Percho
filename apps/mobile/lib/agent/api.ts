@@ -6,7 +6,12 @@
  */
 import type { FinderFilters, FinderKind } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
-import type { Client, ClientPage, MessageHome } from "@percho/shared/messages";
+import type {
+	Client,
+	ClientHome,
+	ClientPage,
+	MessageHome,
+} from "@percho/shared/messages";
 import { apiBase } from "../api/base";
 import type { SentMedia } from "../messages/media";
 import { supabase } from "../supabase";
@@ -651,6 +656,13 @@ export const sendToClient = (
  */
 export const getClientHomes = (key: string) =>
 	call<{ homes: MessageHome[]; liked: boolean }>(`/clients/${key}/homes`);
+
+/**
+ * Every home there is to send, each marked where this client's lists and
+ * hearts are (phase1177): Homes filters and maps them on the phone.
+ */
+export const getHomesToSearch = (key: string) =>
+	call<{ homes: ClientHome[] }>(`/clients/${key}/homes?all=1`);
 
 export const actOnClient = (
 	key: string,

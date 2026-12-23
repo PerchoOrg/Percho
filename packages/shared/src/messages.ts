@@ -92,6 +92,21 @@ export type MessageMedia = {
 	seconds: number | null;
 };
 
+/**
+ * A home an agent may send a client, among all there are to search (phase1177):
+ * the card's facts, and what Homes filters and maps it by.
+ */
+export type ClientHome = MessageHome & {
+	city: string | null;
+	lat: number | null;
+	lng: number | null;
+	listedAt: string;
+	/** In a community this client put a heart on. */
+	liked: boolean;
+	/** In a community of a list of theirs. */
+	picked: boolean;
+};
+
 /** One place of a list in a thread: its cover and the buyer's answer. */
 export type ThreadMark = {
 	id: string;
