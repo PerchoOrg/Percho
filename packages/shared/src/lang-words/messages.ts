@@ -25,7 +25,7 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   "Ask an agent what the video doesn't show.": ['视频里没拍到的，可以问问 agent。', '영상에 안 나온 건 에이전트에게 물어보세요.', 'Pregúntale a un agente lo que el video no muestra.', 'Hãy hỏi môi giới những điều video chưa cho thấy.'],
   // Finding an agent (phase1151)
   'Agents on Percho': ['Percho 上的 agent', 'Percho의 에이전트', 'Agentes en Percho', 'Môi giới trên Percho'],
-  "Agent's name or a community": ['agent 的名字或小区名', '에이전트 이름 또는 커뮤니티', 'Nombre del agente o una comunidad', 'Tên môi giới hoặc khu dân cư'],
+  'Find an agent': ['找 agent', '에이전트 찾기', 'Buscar un agente', 'Tìm môi giới'],
   'No agent matches "{x}".': ['没有和「{x}」相符的 agent。', '"{x}"에 맞는 에이전트가 없어요.', 'Ningún agente coincide con "{x}".', 'Không có môi giới nào khớp với "{x}".'],
   '{n} more': ['还有 {n} 个', '외 {n}곳', '{n} más', 'và {n} nơi nữa'],
 

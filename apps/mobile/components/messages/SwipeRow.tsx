@@ -1,9 +1,11 @@
 /**
  * A row that slides aside to show what can be done to it (phase1151; owner
  * 2026-12-22: 「每一个message 能不能左右滑动可以archive 之类的？」): pulled left
- * it shows the action at its right end, pulled right the one at its left, as
- * a row of the phone's own Mail does. Tapping the action does it and the row
- * slides back.
+ * it shows its actions at its right end, as a row of the phone's own Mail
+ * does. Tapping one does it and the row slides back.
+ *
+ * Both actions are behind the one pull since phase1152 (owner, on his phone:
+ * 「unread archive 都放到左滑」) — a pull to the right showed Unread until then.
  *
  * The pan takes a sideways drag only, so the list it is in still scrolls.
  */
@@ -31,28 +33,25 @@ export type SwipeAction = {
 /** The tick a row gives as it comes to rest open. */
 const tick = () => haptics.press();
 
-/** How wide an action is, and how far the row slides to show it. */
-const WIDTH = 96;
+/** How wide an action is. */
+const WIDTH = 84;
 /** A sideways drag this long is a swipe; a shorter one is the list's. */
 const SLOP_X = 14;
 const SLOP_Y = 10;
 const SETTLE_MS = 180;
 
 export function SwipeRow({
-	leading,
-	trailing,
+	actions,
 	children,
 }: {
-	/** Shown at the left, by a pull to the right. */
-	leading?: SwipeAction | undefined;
-	/** Shown at the right, by a pull to the left. */
-	trailing?: SwipeAction | undefined;
+	/** Left to right, as they stand at the row's right end. */
+	actions: readonly SwipeAction[];
 	children: ReactNode;
 }) {
 	const x = useSharedValue(0);
 	const from = useSharedValue(0);
-	const min = trailing ? -WIDTH : 0;
-	const max = leading ? WIDTH : 0;
+	/** Where the row rests when open. */
+	const open = -WIDTH * actions.length;
 
 	const pan = useMemo(
 		() =>
@@ -63,41 +62,39 @@ export function SwipeRow({
 					from.value = x.value;
 				})
 				.onChange((e) => {
-					x.value = Math.min(max, Math.max(min, from.value + e.translationX));
+					x.value = Math.min(0, Math.max(open, from.value + e.translationX));
 				})
 				.onEnd(() => {
-					const to = x.value < -WIDTH / 2 ? min : x.value > WIDTH / 2 ? max : 0;
+					const to = x.value < open / 2 ? open : 0;
 					if (to !== 0 && from.value === 0) runOnJS(tick)();
 					x.value = withTiming(to, { duration: SETTLE_MS });
 				}),
-		[x, from, min, max],
+		[x, from, open],
 	);
 	const slid = useAnimatedStyle(() => ({
 		transform: [{ translateX: x.value }],
 	}));
 
-	const act = (a: SwipeAction) => () => {
-		x.value = withTiming(0, { duration: SETTLE_MS });
-		a.onPress();
-	};
-	const button = (a: SwipeAction, side: "left" | "right") => (
-		<Pressable
-			style={[
-				styles.action,
-				side === "left" ? styles.left : styles.right,
-				a.tone === "ink" ? styles.ink : styles.accent,
-			]}
-			onPress={act(a)}
-			accessibilityRole="button"
-		>
-			<Text style={styles.label}>{a.label}</Text>
-		</Pressable>
-	);
-
 	return (
 		<View style={styles.row}>
-			{leading ? button(leading, "left") : null}
-			{trailing ? button(trailing, "right") : null}
+			<View style={styles.actions}>
+				{actions.map((a) => (
+					<Pressable
+						key={a.label}
+						style={[
+							styles.action,
+							a.tone === "ink" ? styles.ink : styles.accent,
+						]}
+						onPress={() => {
+							x.value = withTiming(0, { duration: SETTLE_MS });
+							a.onPress();
+						}}
+						accessibilityRole="button"
+					>
+						<Text style={styles.label}>{a.label}</Text>
+					</Pressable>
+				))}
+			</View>
 			<GestureDetector gesture={pan}>
 				<Animated.View style={[styles.face, slid]}>{children}</Animated.View>
 			</GestureDetector>
@@ -109,16 +106,18 @@ const styles = StyleSheet.create({
 	row: { overflow: "hidden" },
 	/** Opaque: what is behind shows only where the row has slid away. */
 	face: { backgroundColor: colors.surface },
-	action: {
+	actions: {
 		position: "absolute",
 		top: 0,
 		bottom: 0,
+		right: 0,
+		flexDirection: "row",
+	},
+	action: {
 		width: WIDTH,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	left: { left: 0 },
-	right: { right: 0 },
 	ink: { backgroundColor: colors.ink },
 	accent: { backgroundColor: colors.accent },
 	label: { ...textStyles.footnote, fontWeight: "600", color: colors.onCard },
