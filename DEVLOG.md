@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 19:35 UTC — phase1199.1: the comparison in seven tabs, one "Trade-off" (`/demos/compare-v2`); the research's own lines live in the loop
+
+**Objective**: owner on `/demos/compare-v1`: 「太长了 做成多个tab In short, Community, Home, Convenience, Schools, Cost, Safety」; 「能Good / Think twice和第一个部分tradeoff合并不？就说tradeoff 放在第二位」; and the research question phase1199 answers.
+**Read as**: the page is one tab a direction, in his order; no card named Good / Think twice — a place's block in In short is what stands out first and, second, one heading "Trade-off"; the researched lines join the two.
+**Drawn** (`apps/web/public/demos/compare-v2/`): the phone's photographs and colour key stay, under them a row of tabs (In short · Community · Homes · Convenience · Schools · Cost · Safety), a tab's content about a screen. A tab does not repeat its name as a card title — one grey line says what it shows. In short: a line a finding — up to 3 from the rules and 2 researched, then "TRADE-OFF" and up to 3 + 2 in grey. A rule line "the only one with a lake" gives way to the researched line that names the lake. The page states my two choices he can reverse: the tab is "Homes" (his word was Home), and the dropped titles.
+**The research's lines** (phase1199), a third trial and the phone's source: Windward — 14 places + 19 around, 3 `good` + 3 `watch` from windwardhomesga.com, 26.9k tokens; the same cautions the dedicated trial found. The phone prints these three trials' lines (Hillbrooke has none). Live: main `34bc8e5ec` pulled into the reference worktree, `com.percho.codex-research` restarted 19:26 UTC between two researches.
+**Corrections to v1's page**: none of its figures changed; v1 stays up as the record.
+**Open, on the page**: the tabs and In short as drawn → build; the 244 filmed communities have no researched lines — a pass over them or not; the Potential card (unanswered from v1).
+
 ## 2026-12-23 19:30 UTC — phase1199: a community's research also says what the place has and what an owner lives with
 
 **Objective**: owner, on `/demos/compare-v1`'s "Good / Think twice" lines (a Codex call of their own a community): 「这一次性的research 能和我们正在用的research合并吗？不用单独跑一次」.
