@@ -26,7 +26,11 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import { type ThreadRow, threadRows } from "../../lib/messages/thread";
+import {
+	type ThreadRow,
+	threadRows,
+	waitingState,
+} from "../../lib/messages/thread";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { AnswerMark, CoverMarks } from "../CoverMarks";
@@ -65,8 +69,9 @@ export function Conversation({
 	);
 	const last = items[items.length - 1];
 	const sent = pending === null && last !== undefined && saidByMe(last);
-	// Nothing the agent wrote has been delivered, whatever came after it.
-	const waits = undelivered !== undefined && items.some(saidByMe);
+	// A client with no account: the agent's newest message was passed on as a
+	// link, or waits for them — whatever came after it.
+	const waits = undelivered ? waitingState(items) : null;
 	/** The photos and videos opened full screen, and which of them. */
 	const [viewing, setViewing] = useState<{
 		media: readonly MessageMedia[];
@@ -84,8 +89,8 @@ export function Conversation({
 				keyboardShouldPersistTaps="handled"
 				showsVerticalScrollIndicator={false}
 				ListHeaderComponent={
-					waits ? (
-						<NotDelivered {...undelivered} />
+					waits && undelivered ? (
+						<NotDelivered {...undelivered} byLink={waits === "link"} />
 					) : sent ? (
 						<Text style={styles.sent}>Sent</Text>
 					) : null
@@ -117,15 +122,21 @@ export function Conversation({
 const saidByMe = (item: ThreadItem) => item.kind === "message" && item.mine;
 
 /**
- * "Not delivered · Invite Vivian"; the agent's side only, so in English. It
- * said "Vivian needs the app" between the two until phase1176 (owner, on his
- * phone, where the line ran off the screen for "Yan & Vivian": 「去掉they need
- * app」).
+ * "Not delivered · Invite Vivian" — or, under what the agent passed on
+ * themselves as a link, "Sent as a link · Invite Vivian" (phase1182): it
+ * reached them, though not in the app. The agent's side only, so in English.
+ * It said "Vivian needs the app" between the two until phase1176 (owner, on
+ * his phone, where the line ran off the screen for "Yan & Vivian": 「去掉they
+ * need app」).
  */
-function NotDelivered({ name, onInvite }: Undelivered) {
+function NotDelivered({
+	name,
+	onInvite,
+	byLink,
+}: Undelivered & { byLink: boolean }) {
 	return (
 		<NativeText style={styles.sent}>
-			{"Not delivered · "}
+			{byLink ? "Sent as a link · " : "Not delivered · "}
 			<NativeText
 				style={styles.invite}
 				onPress={onInvite}

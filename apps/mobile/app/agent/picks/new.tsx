@@ -39,6 +39,10 @@
  * at once ("Send now"), which the owner took out on his phone (phase1176:
  * 「选择后 按照正常流程 不要send now」). It still ends on that client's page.
  *
+ * A × at the bar's right leaves the flow from any step (phase1181; owner, on
+ * the last step: 「这个页面应该有个x退出 并保存成草稿」): the draft is as it was
+ * left, a card on Community Picks to go on from.
+ *
  * A client's list is made by Create picks, from the draft as it stands; the
  * first one also saves the picks. Preview and Send bring it up to date with
  * the letter first, so a change after Create is in what the client opens.
@@ -510,6 +514,7 @@ export default function SendPicksScreen() {
 				reached={Math.min(4, d.reached)}
 				closes={d.step === 1}
 				onBack={back}
+				onClose={() => router.back()}
 				onJump={(n) => go(n as DraftStep)}
 				{...(d.step === 2 && mode === "find" && saved?.length
 					? {
