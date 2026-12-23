@@ -29,6 +29,13 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 01:04 UTC — phase1158.2: the rating is asked for at the third film, no count of days
+
+**Owner**: on "the third day somebody has watched a film through, five films in all": 「不要这个时间限制 3部就够了」.
+**Actions** — on the parked branch `phase1158/rating-prompt-app` (now `13f084730`, still NOT merged): `lib/review/rule.ts` asks at the third film watched through, the same day or not (`MIN_FILMS = 3`; `days` and `MIN_DAYS` gone); 120 days before asking again stays. Test rewritten; `ask.ts` no longer reads `days`.
+**Note**: three films can be the first sitting, so somebody may be asked minutes after installing. iOS still decides whether its sheet shows.
+**Open with him**: where it shows — as it is, both when a feed film he watched through gives way to the next card, and when a place's page is closed after its film; the first lands over the next film's opening.
+
 ## 2026-12-23 00:57 UTC — phase1159: Google Search Console's tag on the site
 
 **Owner**: adding `https://www.percho.co` in Search Console himself; sent the HTML tag it gave him.
