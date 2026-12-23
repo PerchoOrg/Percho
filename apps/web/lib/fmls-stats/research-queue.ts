@@ -74,17 +74,33 @@ export function researchQueue(input: {
   return { ready, held };
 }
 
+/** A window by its length: "5h", "week". PURE. */
+export function windowName(w: CodexLimitWindow): string {
+  const mins = w.windowDurationMins;
+  if (mins === 10080) return 'week';
+  return mins ? `${Math.round(mins / 60)}h` : 'window';
+}
+
+/** "5h 41% · week 11%": the plan's windows, as many as it has. PURE. */
+export function limitsLine(limits: CodexLimits): string {
+  const windows = [limits.primary, limits.secondary].filter((w) => w !== null);
+  return windows.map((w) => `${windowName(w)} ${w.usedPercent}%`).join(' · ') || 'no window read';
+}
+
 /**
  * Whether research may ask now: null, or why not and when to look again.
- * Both windows are spent to the end (owner 2026-12-23, asked whether a fifth
+ * Every window is spent to the end (owner 2026-12-23, asked whether a fifth
  * of the week should be kept for the films' narration: 「不留」).
  */
 export function researchWait(limits: CodexLimits): { why: string; until: number | null } | null {
-  const at = (w: CodexLimitWindow | null) => (w?.resetsAt ? w.resetsAt * 1000 : null);
-  const week = limits.secondary;
-  if (week && week.usedPercent >= 100) return { why: 'the week is spent', until: at(week) };
-  const five = limits.primary;
-  if ((five && five.usedPercent >= 100) || limits.allowed === false)
-    return { why: 'the five hours are spent', until: at(five) };
+  const at = (w: CodexLimitWindow) => (w.resetsAt ? w.resetsAt * 1000 : null);
+  // The longer window first: its reset is the one to wait for.
+  for (const w of [limits.secondary, limits.primary]) {
+    if (w && w.usedPercent >= 100) return { why: `the ${windowName(w)} is spent`, until: at(w) };
+  }
+  if (limits.allowed === false) {
+    const first = limits.primary ?? limits.secondary;
+    return { why: 'the plan allows no more', until: first ? at(first) : null };
+  }
   return null;
 }

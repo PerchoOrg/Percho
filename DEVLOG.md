@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 17:20 UTC — phase1193: research runs beside the films; the plan's windows read as what they are
+
+**Owner**: 「codex已经升级」, then 「改」 to research no longer stepping aside for films.
+**What the upgrade is**, read from `account/rateLimits/read` at 16:39 UTC: `planType` `prolite`, ONE window — `primary` is 10080 minutes (the week, resets 2026-12-30 16:40 UTC), `secondary` null. No five-hour window any more.
+**What Plus held** (the reason phase1189's loop stepped aside, and why it got so little): a film's `plan` asks Codex for about 75k tokens (facts ~36k, fact check ~32k, narration ~8k), a research for about 23k. Twelve films of another session's batch emptied the five-hour window in half an hour, twice (09:16–09:58, 14:15–14:43 UTC), and ended on "usage limit"; the loop got one research in that window (Ashford Park). A full five hours was about 870k tokens and 15% of the week.
+**On the new plan**: 662k tokens since the upgrade (5 researches, 7 films' plans) moved the week from 0 to 1%. The 212 researches left are about 5M tokens — under a tenth of the week by that reading. One reading of a rounded percent: to be measured again.
+**Actions**:
+- `research-loop.ts` no longer waits for `pnpm tour` / `tour:batch` (`filmRunning` gone). With no short window there is nothing a film can be starved of but the week, and he keeps none of that back (phase1189.1).
+- `CodexLimitWindow.windowDurationMins`; `windowName` / `limitsLine` (`research-queue.ts`) name a window by its length. The log said "5h 1% · week ?%" of a plan whose only window is the week, and would have said "the five hours are spent" for a spent week; `researchWait` waited for the right reset either way. Now "week 1%".
+**Researched by the loop so far**: Morningside, Ashford Park, Tuxedo Park, Druid Hills, Kirkwood, East Atlanta, North Buckhead — 13 to 15 places each, about 160 s, no failure.
+**Checks**: typecheck clean; tests green; unreachable ok; lint red on `main`'s own files only. Not run by hand against Codex this time: the job was mid-queue and a second asker would have taken the same community; read from its log after the restart instead.
+**Next steps**: the first board batch of 20 when he says, count and price first; his word on in-town neighbourhoods before the three pilots' verdict; rows for the 96 targets with none.
+
+
 ## 2026-12-23 10:20 UTC — phase1191.1: OTA — the five review fixes; 36 + 37 + 34 + 33, narrow (not 42, in review)
 
 **Owner**: 「也ota」.

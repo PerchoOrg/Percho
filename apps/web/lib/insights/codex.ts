@@ -234,14 +234,19 @@ async function converse(
 /** One window of the plan's allowance. */
 export interface CodexLimitWindow {
   usedPercent: number;
+  /** 300 for five hours, 10080 for a week. */
+  windowDurationMins: number | null;
   /** Unix seconds. */
   resetsAt: number | null;
 }
 
 export interface CodexLimits {
-  /** The five-hour window. */
+  /**
+   * The plan's shorter window, or its only one: five hours and then the week
+   * on Plus; the week alone, and no `secondary`, on the plan above it
+   * (read 2026-12-23, phase1193).
+   */
   primary: CodexLimitWindow | null;
-  /** The week. */
   secondary: CodexLimitWindow | null;
   /** False when the plan says no more ordinary use. */
   allowed: boolean | null;
