@@ -28,14 +28,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-23 17:15 UTC — phase1192.1: merged; Wexford has its name; Magnolia Walk mended for review
-
-**Owner**: 「换」 to Magnolia Walk's memorial picture, 「好」 to the merge and to "Wexford-roswell" → "Wexford".
-- Merged at `74c1f16d2`, live; the Mac's reference worktree pulled to it, so a send-back on /review runs the new rules.
-- `communities.name` of `wexford-2`, "Wexford-roswell" → "Wexford" (slug unchanged; the FMLS target's own name), and its two made places, "Wexford Community" and "Wexford Home". Planned again: board v2 on /review, labels and lines say Wexford. Its stored profile says the old name until the render's `explore` step builds it again. Undo: set the three names back.
-- Magnolia Walk: `tour:batch --replan`. There is no other picture of its playground, so the shot and its line are left out; the other eleven shots and eight lines stand. Board v2 on /review; the film on show plays as it was until that is passed.
-**Not asked for, left as they are on show**: Berkeley Mill ("Pulte Homes is building"), Stratford Square (opens on a zoning plan).
-
 ## 2026-12-23 17:20 UTC — phase1193: research runs beside the films; the plan's windows read as what they are
 
 **Owner**: 「codex已经升级」, then 「改」 to research no longer stepping aside for films.
@@ -49,6 +41,14 @@ rotation, not on the way in.
 **Checks**: typecheck clean; tests green; unreachable ok; lint red on `main`'s own files only. Not run by hand against Codex this time: the job was mid-queue and a second asker would have taken the same community; read from its log after the restart instead.
 **Next steps**: the first board batch of 20 when he says, count and price first; his word on in-town neighbourhoods before the three pilots' verdict; rows for the 96 targets with none.
 
+
+## 2026-12-23 17:15 UTC — phase1192.1: merged; Wexford has its name; Magnolia Walk mended for review
+
+**Owner**: 「换」 to Magnolia Walk's memorial picture, 「好」 to the merge and to "Wexford-roswell" → "Wexford".
+- Merged at `74c1f16d2`, live; the Mac's reference worktree pulled to it, so a send-back on /review runs the new rules.
+- `communities.name` of `wexford-2`, "Wexford-roswell" → "Wexford" (slug unchanged; the FMLS target's own name), and its two made places, "Wexford Community" and "Wexford Home". Planned again: board v2 on /review, labels and lines say Wexford. Its stored profile says the old name until the render's `explore` step builds it again. Undo: set the three names back.
+- Magnolia Walk: `tour:batch --replan`. There is no other picture of its playground, so the shot and its line are left out; the other eleven shots and eight lines stand. Board v2 on /review; the film on show plays as it was until that is passed.
+**Not asked for, left as they are on show**: Berkeley Mill ("Pulte Homes is building"), Stratford Square (opens on a zoning plan).
 
 ## 2026-12-23 10:20 UTC — phase1191.1: OTA — the five review fixes; 36 + 37 + 34 + 33, narrow (not 42, in review)
 
