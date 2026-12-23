@@ -17,8 +17,9 @@
  * account, by the share sheet as links to the homes' pages, which the agent
  * passes on — and into the conversation once they have gone, where the client
  * finds them when they have the app; to a client with the app, into the
- * conversation, unless the agent chooses to pass links on. Nothing is recorded
- * as sent that was not.
+ * conversation. Nothing is recorded as sent that was not. (A client with the
+ * app could be sent links instead, by two rows over the button, until the
+ * owner took them off: phase1180, 「都去掉」.)
  *
  * The page also serves a conversation that is not with a client — an agent
  * writing to another agent (phase1179; owner: 「如果我是agent 身份 那就可以发
@@ -49,7 +50,6 @@ import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { HomeFiltersSheet } from "../../components/agent/HomeFiltersSheet";
 import { HomesMap } from "../../components/agent/HomesMap";
 import { Tick, ui } from "../../components/agent/picks/flow-ui";
-import { SendWay } from "../../components/agent/picks/steps";
 import { homeWords } from "../../components/messages/HomeCard";
 import { PageBar } from "../../components/page-bar/PageBar";
 import {
@@ -95,9 +95,7 @@ export default function ClientHomesScreen() {
 	const insets = useSafeAreaInsets();
 	const who = greetingName(name ?? "");
 	const hasApp = agentId !== undefined || inApp === "1";
-	/** A client with the app is to be sent links all the same. */
-	const [byLink, setByLink] = useState(false);
-	const viaLink = !hasApp || byLink;
+	const viaLink = !hasApp;
 	/** The share sheet closed without saying the links went. */
 	const [unsure, setUnsure] = useState(false);
 	/** Every home there is to send; null until read. */
@@ -349,10 +347,6 @@ export default function ClientHomesScreen() {
 			)}
 
 			<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
-				{/* A client with the app, once something is ticked: in the app, or links. */}
-				{n > 0 && id && hasApp ? (
-					<SendWay inApp byLink={byLink} onByLink={setByLink} />
-				) : null}
 				<Pressable
 					style={[ui.cta, (n === 0 || busy) && ui.ctaOff]}
 					onPress={() => void send()}

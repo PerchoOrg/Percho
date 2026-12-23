@@ -24,10 +24,10 @@ with everything said, sent, liked and passed on.
 ### 2026-12-23
 - App, for agents: Community Picks you made and have not sent no longer stand in the client's conversation as if sent. They wait on Community Picks as drafts
 - App, for agents (arrives with the next app update): a list counts as sent only when the share sheet really sent it. If you close the sheet, it stays a draft; if you did send it and the app did not notice, "Mark as sent" is right under the button
-- App, for agents (arrives with the next app update): homes go the way picks do. A client without the app gets links you pass on yourself, and the homes are kept in your conversation for when they have the app. A client with the app gets them in the conversation, or links if you choose
-- App, for agents (arrives with the next app update): the last step of Community Picks no longer has the green note for a client without the app. The button says "Share the link"
+- App, for agents (arrives with the next app update): homes go the way picks do. A client without the app gets links you pass on yourself, and the homes are kept in your conversation for when they have the app. A client with the app gets them in the conversation
+- App, for agents (arrives with the next app update): the last step of Community Picks has no note and no choice over the letter any more. The button alone says how the list goes: "Share the link" or "Send in the app"
 - App, for agents (arrives with the next app update): when you write to another agent, the ＋ sends communities and homes too
-- App, for agents: the last step of Community Picks says how the list will reach the client before you send it. A client without the app gets a web link you pass on yourself, and the button says "Share the link". A client with the app gets it in your conversation with a notification, "Send in the app", and you can choose to pass a link on instead
+- App, for agents: the last step of Community Picks says how the list will reach the client before you send it. A client without the app gets a web link you pass on yourself, and the button says "Share the link". A client with the app gets it in your conversation with a notification, and the button says "Send in the app"
 - App, for agents: Homes is a search. Type part of an address, a community or a city; set Filters for where, price, bedrooms, bathrooms, size and how lately listed; see the homes as a list, with the communities your client liked first, or on a map with their prices
 - App: the short list the ＋ opens stays right on the ＋, with the keyboard up or down. It could be left hanging in the middle of the screen
 - App, for agents: the line under a message to a client without the app is shorter: "Not delivered · Invite", with their name

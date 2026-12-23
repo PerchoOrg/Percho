@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:34 UTC — phase1180: the two rows to choose by are gone too
+
+**Owner**, of the two rows left for a client with the app ("In the app" / "A link I send myself"): 「都去掉」, and 「ota」.
+**Actions** (`apps/mobile`, JS only): `SendWay` and its styles are out of `components/agent/picks/steps.tsx`; the last step of Send picks (`app/agent/picks/new.tsx`) and Homes (`app/agent/client-homes.tsx`) lose `byLink`. A client with the app is sent a list or homes in the conversation; one with no account by a link the agent passes on. The button alone says which: "Send in the app" / "Share the link".
+**Reverses** his own 「有app 默认发站内 同时给选项可以发送网页链接」 of two hours before (phase1177), on his word after seeing it. A link for a client with the app is still to be had on the list's own page (Share link).
+**Left as it was**: `agentMessageSchema.quiet` and the app's `quiet` for homes recorded after a link went — still used for a client with no account, where no notice would follow anyway; harmless, and one line to take out if nothing else comes to need it.
+**Checks**: mobile typecheck clean, 1546 tests, touched files lint clean.
+**Next steps**: the OTA, with phase1179, on phase1177.1's tags.
+
 ## 2026-12-23 08:28 UTC — phase1179: sent only when it was — a draft is in nobody's conversation, a closed share sheet sends nothing; homes go by link or in the app as a list does; an agent sends communities and homes to anybody
 
 **Owner**, after phase1177.1's OTA, quoting my line on the last step: 「如果我是agent 身份 那就可以发communities / homes. 不论对方是什么身份 / 每次分享到最后 即使没有点击send link 这个message还是会在站内发出去 这是不准确的 存草稿就好 / homes分享 也是一样的逻辑 如果没有app就默认是share link」; and while this was being built, with a screenshot of the last step for `t5`: 「去掉这些绿框框 干扰」.

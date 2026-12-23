@@ -26,12 +26,13 @@
  *      那个done 很丑 send 结束后就自动返回到agent页面」). A client with a
  *      conversation in the app is sent the list there, with no share sheet,
  *      and the flow ends in that conversation (phase1137).
- *      The step says which of the two it will be before the button is pressed
- *      (phase1177; owner: 「send的时候有点confuse到底是send 网页链接还是in app
- *      message」): a client with no account is sent a link the agent passes
- *      on, and the button is "Share the link"; one with the app is sent it in
- *      the conversation, "Send in the app", unless the agent chooses to pass
- *      a link on (`SendWay` in `steps.tsx`).
+ *      The button says which of the two it will be (phase1177; owner: 「send的
+ *      时候有点confuse到底是send 网页链接还是in app message」): "Share the link"
+ *      for a client with no account, "Send in the app" for one with the app.
+ *      Nothing else on the step says it: a green note for the one and two rows
+ *      to choose by for the other stood here for an hour each, and he took
+ *      both off on his phone (phase1179 「去掉这些绿框框 干扰」, phase1180 「都去
+ *      掉」). A link for a client with the app is on the list's own page.
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
@@ -143,8 +144,6 @@ export default function SendPicksScreen() {
 		if (d.sent.length > 0 && next >= 0) setActive(next);
 	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
-	/** Clients with the app who are to be sent a link all the same (phase1177). */
-	const [byLink, setByLink] = useState<Record<string, boolean>>({});
 	/** Clients whose share sheet closed without saying the link went (phase1179). */
 	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
@@ -438,8 +437,7 @@ export default function SendPicksScreen() {
 		const { chat } = now();
 		const pick = await listNow();
 		if (!client || !pick) return;
-		if (pick.threadId && !byLink[client])
-			return sendInApp(client, pick.id, pick.threadId);
+		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
 		// Sent only when it was (phase1179): a sheet closed leaves the list a
 		// draft, and the foot offers to say it went after all.
 		if (!(await shareOut(sendText(pick.title, pick.url)))) {
@@ -490,7 +488,7 @@ export default function SendPicksScreen() {
 	const inApp = madeList
 		? Boolean(madeList.threadId)
 		: threadFor(activeClient) !== null;
-	const viaLink = !inApp || byLink[activeClient] === true;
+	const viaLink = !inApp;
 	// The button says which of the two it does (phase1177).
 	const sendLabel = viaLink
 		? sent
@@ -613,11 +611,6 @@ export default function SendPicksScreen() {
 								if (watchNew) void askForPush();
 							}}
 							greeting={greetingName}
-							inApp={inApp}
-							byLink={byLink[activeClient] === true}
-							onByLink={(on) =>
-								setByLink((now) => ({ ...now, [activeClient]: on }))
-							}
 						/>
 					) : null}
 				</ScrollView>
