@@ -4,8 +4,9 @@
  * Owner 2026-12-13: 「批量跑 每次我批量review 照片和编排 在渲染视频之前」.
  * Prints the slugs `pnpm tour:batch … --board` takes; which targets are ready
  * and which are held is `apps/web/lib/fmls-stats/target-queue.ts` (tested).
- * A community with a tour run of any kind is not offered again — it is
- * filmed, on a board, or failed and waiting to be looked at.
+ * A community with a tour run that went past research is not offered again —
+ * it is filmed, on a board, or failed and waiting to be looked at. One that
+ * was only researched ahead (`research-loop.ts`, phase1189) is offered.
  *
  * Usage (from apps/web; reads the reference worktree's .env.local):
  *   pnpm film:queue [--take 25] [--city Cumming,Canton] [--except Atlanta] [--held]
@@ -17,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
+import { type RunMark, startedOf } from '../../apps/web/lib/fmls-stats/research-queue.js';
 import {
   type QueueRow,
   pickRow,
@@ -71,8 +73,14 @@ async function main() {
         .range(from, to),
     ),
     readAllPages((from, to) =>
-      sb.from('community_tour_runs').select('community_id').order('id').range(from, to),
-    ),
+      sb
+        .from('community_tour_runs')
+        .select(
+          'community_id, status, ok:step_results->agent_research->agents->gemini_a->ok, spotlight:step_results->spotlight->>agent_film_id',
+        )
+        .order('id')
+        .range(from, to),
+    ) as Promise<RunMark[]>,
     readAllPages((from, to) =>
       sb
         .from('city_tour_assemblies')
@@ -95,7 +103,7 @@ async function main() {
       .order('id')
       .range(from, to),
   )) as QueueRow[];
-  const started = new Set(runs.map((r) => r.community_id as string));
+  const started = startedOf(runs);
   const onShow = new Set(
     cityFilms.filter((f) => !isOffAir(f.created_at)).map((f) => f.city_id as string),
   );
