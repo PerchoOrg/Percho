@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 20:21 UTC — phase1198.2: 1.3.0 (42) taken back from App Review — Compare is being remade
+
+**Owner**: 「compare 这个功能我正在重做 等做完了重新截图再打包」, then, told that 1.3.0 would go live by itself if approved first (release AFTER_APPROVAL), 「好」 to withdrawing it.
+**Done**: reviewSubmission `8d4f04a2-fbd5-4a0b-8701-21adf8db5788` `canceled: true` → CANCELING → COMPLETE (20:20:52 UTC); version 1.3.0 (`751ee8fb…`) DEVELOPER_REJECTED, build 42 still attached, What's New / review notes / age rating as phase1190 left them. Screenshot 10 reordered first (phase1198.1: Community Picks → Messages → My Spotlights).
+**Next**: when his Compare rework (phase1201, ws5) is on main — a new store build (43+) from main, screenshot 9 retaken from it on the simulator (`~/.local/share/percho-store-shots`), his OK on the set, then both sets replaced and 1.3.0 resubmitted. Runtime `d09bb068…` (42) never reached anyone: nothing to publish to it.
+
 ## 2026-12-23 20:12 UTC — phase1201: the comparison redrawn in the place page's own grammar (`/demos/compare-v3`); the filmed communities' own lines being written
 
 **Objective**: owner on `/demos/compare-v2`: 「UI不好看 重新设计这个板块 风格统一 重点突出 有内容」; on the 244 filmed communities without researched lines: 「补」; on dropping the Potential card for one line of the city's rise: 「可以」.
