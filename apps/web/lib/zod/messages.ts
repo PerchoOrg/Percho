@@ -7,19 +7,30 @@ import { MESSAGE_MAX, QUESTION_KEYS } from '@percho/shared/messages';
 import { z } from 'zod';
 
 const uuid = z.string().uuid();
-const body = z.string().trim().min(1).max(MESSAGE_MAX);
+const body = z.string().trim().max(MESSAGE_MAX);
+/** What a message may carry beside its words (phase1172): a community, a home. */
+const carried = { communityId: uuid.optional(), listingId: uuid.optional() };
+/** Words, or something carried: a message of nothing is not one. */
+const says = (m: {
+  body: string;
+  communityId?: string | undefined;
+  listingId?: string | undefined;
+}) => m.body.length > 0 || m.communityId !== undefined || m.listingId !== undefined;
+const empty = { message: 'empty', path: ['body'] };
 
 /** From a buyer: the first message to an agent starts the thread. `id` is made on the phone. */
-export const buyerMessageSchema = z.object({
-  id: uuid,
-  agentId: uuid,
-  body,
-  question: z.enum(QUESTION_KEYS).optional(),
-  communityId: uuid.optional(),
-});
+export const buyerMessageSchema = z
+  .object({
+    id: uuid,
+    agentId: uuid,
+    body,
+    question: z.enum(QUESTION_KEYS).optional(),
+    ...carried,
+  })
+  .refine(says, empty);
 export type BuyerMessage = z.infer<typeof buyerMessageSchema>;
 
-export const agentMessageSchema = z.object({ id: uuid, body });
+export const agentMessageSchema = z.object({ id: uuid, body, ...carried }).refine(says, empty);
 export type AgentMessage = z.infer<typeof agentMessageSchema>;
 
 const block = z.object({ action: z.literal('block') });

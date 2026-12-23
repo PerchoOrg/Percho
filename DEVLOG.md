@@ -29,6 +29,33 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 06:48 UTC — phase1172: a client's page with one message field for everyone — a client with no account can be written to, the ＋ sends communities and homes, nothing is asked at Send picks
+
+**Owner**: 「做」 on `/demos/client-chat-v2` (phase1171), seven numbered items. Built here: 1, 3 (two of its three rows), 4, 5, 6, 7. **Not built: item 2, and the Photos and videos row** — see Held and Next.
+**Server** (`apps/web`, migration `20261223070000_client_chat.sql`)
+- `agent_threads.buyer_id` may be null: a *waiting* thread holds what an agent writes to a client with no account, one per agent and name (`client_key` = `nameKey` of the name, unique while `buyer_id` is null; a check keeps a thread to an account or a name, never both). `lib/messages/waiting.ts` opens it at the first message, `claimPick` (a signed-in buyer opening their list) moves its messages into the buyer's own thread and deletes it, and the agent's "Same person as…" does the same.
+- A list never points at a waiting thread: `community_picks.thread_id` still means an account. So `PickListItem.threadId`, the share sheet for a list, `tellOfPicks` and every app already out read a client with no account exactly as before — `Client.threadId` stays null for them, and their key stays their newest list's id. `clientGroups` takes the waiting threads as a third list and stands each in its name's row (which it keeps when the last list is gone).
+- `POST /api/mobile/agent/clients/[key]` no longer answers 409 for such a client: the message is kept and nobody is told. Both message schemas take `communityId` and `listingId`, and words may be none when one is carried (`agent_messages.body` check is now ≤ 2000; `listing_id` added, `on delete set null`). What is carried is checked to exist first.
+- `ThreadItem` message: `home` (`MessageHome`: photo, price, rooms, address, community, brokerage, FMLS number — `lib/messages/homes.ts`); `LastMessage.home`.
+- `GET /api/mobile/agent/clients/[key]/homes`: the Active homes in the communities of the client's lists that they put a heart on, newest listed first, 30 at most; with no heart, in every community of their lists (`liked` says which).
+**App** (`apps/mobile`, JS only)
+- `components/messages/ComposerPlus.tsx`: the grey ＋ at the field's left, its list standing on it (measured as it opens). Words only: the app bundles no SVG renderer, so the demo's small icons are not there.
+- Agent's client page: one foot for everyone — field + ＋ (Communities, Homes). `OnTheWeb` (the grey lines, Share link, ＋ Send picks) and the chip over the field are gone. For a client with no account the line under the agent's newest message is "Not delivered · Vivian needs the app · Invite Vivian"; Invite opens the share sheet with `inviteText` — where the app is (`percho.co/app?s=invite`) and their list's link to open in it, never what was written.
+- Communities = Send picks on step 2 with `draft.chat` set: "Add a name and note" (steps 3–4 as before) beside "Send now" — one community ticked goes as a message with its card, anything else as a list with the letter as drafted (share sheet for a client with no account, into the conversation for one with the app), ending on the client's page.
+- Homes = `app/agent/client-homes.tsx`: the offered homes, a box for an address or a portal link (the lookup Search uses; a house the app has a page for is offered), up to five ticked, each sent as its own message; FMLS's credit line on every row and its terms under the list.
+- A conversation draws a home's card (`HomeCard`, opens `/listing/[id]`) and a community sent with no words (`threadRows`: a card every time it is sent, no empty bubble); a row's last line says "Sent a home" / "Sent a community" in the reader's language.
+- Buyer: ＋ → "From Saved" → `app/messages/saved.tsx`, the communities and homes Saved has drawn; a tap sends it. Four new lines in `lang-words/messages.ts`.
+- Drafts: `state/picks-draft.ts` keeps `kept` beside `draft`. `begin` never replaces picks in hand — they are kept (eight at most), and picks begun for one client who has unfinished ones take those up where they stopped. Community Picks draws a Draft card for each. The two questions ("…will be discarded", "…will be set aside") are gone.
+**Held, and why**: item 2, the band on the client's web page ("Roy sent you a message · Get the app"). I marked it as mine on the demo but did not name what it reverses: his words of 2026-12-18, 「先别急着让人下载app 先把内容做好了再想着引流」 (phase1063.7 took every pointer to the app off that page). A 「做」 given without that named is not leave to reverse it; asked in the report. Until he says, the invitation carries both links, since the page itself says nothing of the app.
+**Decisions, mine**
+- A waiting thread, not a nullable thread on the lists: it changes nothing an app already out reads.
+- A message that carries a card has no words of its own; words are a second message. An app not yet updated draws such a message as an empty bubble (a home) or as the community's card over an empty bubble.
+- Homes sent at once: five. Homes offered: only ones the app has a page for (`listings`, so the Active homes of filmed communities).
+**Fixed on the way**: the DEVLOG order test was red on main since phase1171 — my two demo entries carried times I had guessed ahead (05:50, 06:25). They now carry their commits' times (05:48, 06:16).
+**Checks**: typecheck clean (shared, mobile, web); tests mobile 1525 (17 new), web 2672 (11 new); no unreachable file; touched files lint clean. The real screens walked in headless Chrome (react-native-web, mock answers): a client with no account written to (POST with words → the line and Invite → the share text), ＋ → Homes (two ticked, one of them looked up by address → two POSTs with `listingId`, back), ＋ → Communities (one ticked → POST with `communityId`, back; two ticked → a list, the share sheet, back on the client's page; a client with the app → `shared, notify`), picks in hand for another client kept with no question, two Draft cards on Community Picks, a buyer's From Saved.
+**Not checked**: on a phone; against the real database (the migration is applied after the merge); the ＋ list's place over the keyboard; a waiting thread joining a real account (logic read and typed, no test drives `claimPick`).
+**Next steps**: `db push`; his 「ota」 for the app half (bases: phase1170.1's tags; patch = `git diff --binary a0da743c5 <main> -- apps/mobile packages/shared`); his word on item 2; then Photos and videos (a storage bucket, upload, the row in both ＋ lists).
+
 ## 2026-12-23 06:16 UTC — phase1170.1: OTA — the Agent count clears once opened, new homes passed over, swiped rows go back, Community Picks slides; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
@@ -41,7 +68,7 @@ rotation, not on the way in.
 **Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
 **Open**: not seen on a device by me. First to try: the red 6 gone after the Agent tab is opened; a row pulled and another tapped; "Don't send these" on test2; a card pulled on Community Picks.
 
-## 2026-12-23 06:25 UTC — phase1171: design, round 2 — a client without the app is written to and told it is not delivered; ＋ holds Photos and videos, Communities, Homes (`/demos/client-chat-v2`)
+## 2026-12-23 06:16 UTC — phase1171: design, round 2 — a client without the app is written to and told it is not delivered; ＋ holds Photos and videos, Communities, Homes (`/demos/client-chat-v2`)
 
 **Owner**, on `/demos/client-chat-v1` (phase1169): 「没装app的也可以写 但是提示收不到 网页不负责对话 要对话需要下载 / 拿掉 / 2a photo和video必须分开吗？community picks， a community不能并入picks？这里应该允许能分享房子本身 / 不需要那两个buttons了吧？ / 你再设计设计」.
 **Read as**: (1) the field stays for a client with no account, the web page carries no conversation; (2) Share link and the grey lines go; (3) ＋ as 2a, photos and video as one row, Community Picks and A community as one row, a home can be sent; (4) "those two buttons" = Share link and ＋ Send picks at the foot — said on the page with the other reading (the question's Cancel / Start new), both of which end the same way, and he is asked to name them if he meant others.
@@ -75,7 +102,7 @@ rotation, not on the way in.
 **Not checked**: on a phone. First to try: pull a row and tap another; pull a card on Community Picks.
 **Next steps**: 「ota」 on his word, with phase1168 (36 + 37 + 34 + 33, on phase1167.1's tags). Owed to 39 with the rest.
 
-## 2026-12-23 05:50 UTC — phase1169: design — a client's page with one message field for everyone, a ＋ beside it, and no question at Send picks (`/demos/client-chat-v1`)
+## 2026-12-23 05:48 UTC — phase1169: design — a client's page with one message field for everyone, a ＋ beside it, and no question at Send picks (`/demos/client-chat-v1`)
 
 **Owner**, with two screenshots of Vivian Zhang's page on the Agent tab (a client who has only opened her list on the web): 「不明白discard意味着啥 / 这个页面的share link是啥意思？没有东西怎么share？ / 如果用户没有注册 现在不允许说话 那发送的那些东西却可以看到 很奇怪 / 对话框打开应该有个加号啥的 可以发送照片视频 picks等等等 / 设计设计 再设计设计」.
 **Found** (`apps/mobile/app/agent/clients/[id].tsx`)

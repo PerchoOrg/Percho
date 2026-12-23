@@ -24,11 +24,13 @@ import type {
   MessageAgent,
   MessagePlace,
 } from '@percho/shared/messages';
+import { homeExists, messageHomes } from './homes';
 import { toAgent, toBuyer } from './notice';
 import { type Side, accountEmail, afterwards, deliver } from './notify';
 import {
   type ClientGroup,
   type ThreadMessage,
+  type WaitingName,
   blockedOf,
   clientGroups,
   clientOf,
@@ -37,6 +39,7 @@ import {
   isUnread,
   timeline,
 } from './rules';
+import { adoptWaiting, openWaiting } from './waiting';
 
 type ThreadRow = Database['public']['Tables']['agent_threads']['Row'];
 
@@ -44,9 +47,9 @@ type ThreadRow = Database['public']['Tables']['agent_threads']['Row'];
 const SHOWN = 500;
 
 const THREAD_COLUMNS =
-  'id, agent_id, buyer_id, buyer_name, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
+  'id, agent_id, buyer_id, buyer_name, client_key, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
 const AGENT_COLUMNS = 'id, name, brokerage, headshot_url, phone, email';
-const LAST = 'agent_messages(sender, body, question, created_at, communities(name))';
+const LAST = 'agent_messages(sender, body, question, listing_id, created_at, communities(name))';
 
 const db = createUncachedServiceClient;
 
@@ -69,6 +72,7 @@ function lastOf(
     sender: string;
     body: string;
     question: string | null;
+    listing_id: string | null;
     created_at: string;
     communities: { name: string } | null;
   }[],
@@ -80,6 +84,7 @@ function lastOf(
         body: m.body,
         question: m.question,
         community: m.communities?.name ?? null,
+        ...(m.listing_id ? { home: true } : {}),
         at: m.created_at,
       }
     : null;
@@ -88,7 +93,7 @@ function lastOf(
 async function messagesOf(threadId: string): Promise<ThreadMessage[]> {
   const { data, error } = await db()
     .from('agent_messages')
-    .select('id, sender, body, question, community_id, created_at')
+    .select('id, sender, body, question, community_id, listing_id, created_at')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: false })
     .limit(SHOWN);
@@ -118,6 +123,38 @@ async function placesOf(messages: readonly ThreadMessage[]): Promise<Map<string,
     ]),
   );
 }
+
+/** The homes these messages carry, by id. */
+const homesOf = (messages: readonly ThreadMessage[]) =>
+  messageHomes([...new Set(messages.flatMap((m) => m.listing_id ?? []))]);
+
+/** A thread's messages as a side reads them, among its lists. */
+async function shown(
+  side: Side,
+  messages: readonly ThreadMessage[],
+  lists: Parameters<typeof timeline>[2],
+) {
+  const [places, homes] = await Promise.all([placesOf(messages), homesOf(messages)]);
+  return timeline(side, messages, lists, places, homes);
+}
+
+/** Whether what a message carries is there to be carried. */
+async function carries(input: {
+  communityId?: string | undefined;
+  listingId?: string | undefined;
+}) {
+  const [place, home] = await Promise.all([
+    input.communityId
+      ? db().from('communities').select('id').eq('id', input.communityId).maybeSingle()
+      : null,
+    input.listingId ? homeExists(input.listingId) : true,
+  ]);
+  return home && (place === null || place.data !== null);
+}
+
+/** What a notice says of a message with no words of its own. */
+const saidOf = (input: { body: string; listingId?: string | undefined }) =>
+  input.body || (input.listingId ? 'Sent you a home.' : 'Sent you a community.');
 
 /** This side has the thread open: nothing in it is unread, and the next message may be mailed again. */
 async function markRead(threadId: string, side: Side): Promise<void> {
@@ -265,7 +302,7 @@ export async function buyerThread(
     id: t.id,
     agent: messageAgent(t.agents),
     blocked: blockedOf('buyer', t),
-    items: timeline('buyer', messages, lists, await placesOf(messages)),
+    items: await shown('buyer', messages, lists),
   };
 }
 
@@ -283,6 +320,7 @@ export async function sendAsBuyer(
   const agentUser = agent?.user_id;
   if (!agent || !agentUser) return { result: 'not_found' };
   if (agentUser === user.id) return { result: 'own' };
+  if (!(await carries(input))) return { result: 'not_found' };
 
   const { data: thread, error } = await db()
     .from('agent_threads')
@@ -306,6 +344,7 @@ export async function sendAsBuyer(
     body: input.body,
     question: input.question ?? null,
     community_id: input.communityId ?? null,
+    listing_id: input.listingId ?? null,
   });
   if (saved === 'taken') return { result: 'not_found' };
   if (saved === 'new') {
@@ -327,7 +366,7 @@ export async function sendAsBuyer(
           threadId: thread.id,
           name: group?.name ?? 'A buyer',
           community: place?.name ?? null,
-          body: input.body,
+          body: saidOf(input),
         }),
       });
     });
@@ -372,8 +411,8 @@ async function ownThreads(agentId: string): Promise<OwnThread[]> {
   }));
 }
 
-function toClient(group: ClientGroup, threads: readonly OwnThread[]): Client {
-  const t = threads.find((x) => x.id === group.threadId);
+function toClient({ waitingId, ...group }: ClientGroup, threads: readonly OwnThread[]): Client {
+  const t = threads.find((x) => x.id === (group.threadId ?? waitingId));
   return {
     ...group,
     last: t?.last ?? null,
@@ -381,15 +420,24 @@ function toClient(group: ClientGroup, threads: readonly OwnThread[]): Client {
   };
 }
 
-const named = (threads: readonly OwnThread[]) =>
-  threads.map((t) => ({ id: t.id, buyerName: t.buyer_name }));
+/** The agent's clients: the threads with an account, the lists, and what waits for a name. */
+const groupsOf = (threads: readonly OwnThread[], lists: Parameters<typeof clientGroups>[1]) =>
+  clientGroups(
+    threads.filter((t) => t.buyer_id !== null).map((t) => ({ id: t.id, buyerName: t.buyer_name })),
+    lists,
+    threads.flatMap((t): WaitingName[] =>
+      t.buyer_id === null && t.client_key
+        ? [{ id: t.id, key: t.client_key, name: t.buyer_name ?? '' }]
+        : [],
+    ),
+  );
 
 /** An agent's clients, who waits first, and every list of theirs. */
 export async function agentClients(
   agentId: string,
 ): Promise<{ clients: Client[]; picks: PickListItem[] }> {
   const [threads, picks] = await Promise.all([ownThreads(agentId), listPicks(agentId)]);
-  const rows = clientGroups(named(threads), picks)
+  const rows = groupsOf(threads, picks)
     .map((g) => toClient(g, threads))
     // An account that did no more than start a conversation, or whose lists are gone.
     .filter((c) => c.last || c.pickIds.length > 0)
@@ -410,14 +458,21 @@ export async function agentClients(
 /** Which of the agent's clients a key names, with their thread. */
 async function findClient(agentId: string, key: string) {
   const [threads, lists] = await Promise.all([ownThreads(agentId), listNames(agentId)]);
-  const groups = clientGroups(named(threads), lists);
+  const groups = groupsOf(threads, lists);
   const group = clientOf(groups, key);
   if (!group) return null;
   return {
     groups,
     client: toClient(group, threads),
     thread: threads.find((t) => t.id === group.threadId) ?? null,
+    /** What was written to them while they have no account. */
+    waiting: threads.find((t) => t.id === group.waitingId) ?? null,
   };
+}
+
+/** The lists of the client a key names; null when it names none of the agent's. */
+export async function clientLists(agentId: string, key: string): Promise<string[] | null> {
+  return (await findClient(agentId, key))?.client.pickIds ?? null;
 }
 
 /** One client as the agent reads them; reading their messages marks them read. */
@@ -427,9 +482,10 @@ export async function clientPage(
 ): Promise<(ClientPage & { picks: PickListItem[] }) | null> {
   const found = await findClient(agentId, key);
   if (!found) return null;
-  const { client, thread, groups } = found;
+  const { client, thread, waiting, groups } = found;
+  const holds = thread ?? waiting;
   const [messages, lists, picks] = await Promise.all([
-    thread ? messagesOf(thread.id) : [],
+    holds ? messagesOf(holds.id) : [],
     threadLists({ ids: client.pickIds }),
     listPicks(agentId, client.pickIds),
     thread ? markRead(thread.id, 'agent') : null,
@@ -437,7 +493,7 @@ export async function clientPage(
   return {
     client: { ...client, unread: false },
     blocked: thread ? blockedOf('agent', thread) : null,
-    items: timeline('agent', messages, lists, await placesOf(messages)),
+    items: await shown('agent', messages, lists),
     joins: thread
       ? groups.filter((g) => !g.threadId).map((g) => ({ key: g.key, name: g.name }))
       : [],
@@ -452,28 +508,32 @@ export async function sendAsAgent(
 ): Promise<Sent> {
   const found = await findClient(agent.id, key);
   if (!found) return 'not_found';
-  const { thread } = found;
-  if (!thread) return 'no_thread';
-  if (blockedOf('agent', thread)) return 'blocked';
+  const { thread, client } = found;
+  if (thread && blockedOf('agent', thread)) return 'blocked';
+  if (!(await carries(input))) return 'not_found';
+  // A client with no account: it waits for them, and nobody is told (phase1172).
   const saved = await save({
     id: input.id,
-    thread_id: thread.id,
+    thread_id: thread?.id ?? (await openWaiting(agent.id, client.name)),
     sender: 'agent',
     body: input.body,
+    community_id: input.communityId ?? null,
+    listing_id: input.listingId ?? null,
   });
   if (saved === 'taken') return 'not_found';
-  if (saved === 'new') {
+  const buyerId = thread?.buyer_id;
+  if (saved === 'new' && thread && buyerId) {
     afterwards('to buyer', async () =>
       deliver({
-        userId: thread.buyer_id,
-        to: await accountEmail(thread.buyer_id),
+        userId: buyerId,
+        to: await accountEmail(buyerId),
         once: { threadId: thread.id, side: 'buyer' },
         notice: toBuyer({
           origin: siteOrigin(),
           threadId: thread.id,
           agentName: agent.name,
           agentEmail: agent.email,
-          body: input.body,
+          body: saidOf(input),
         }),
       }),
     );
@@ -500,11 +560,14 @@ export async function actAsAgent(
   }
   const other = clientOf(found.groups, what.key);
   if (!other || other.threadId) return 'not_found';
-  const { error } = await db()
-    .from('community_picks')
-    .update({ thread_id: found.thread.id })
-    .eq('agent_id', agentId)
-    .in('id', other.pickIds);
-  if (error) throw new Error(`community_picks join: ${error.message}`);
+  if (other.pickIds.length > 0) {
+    const { error } = await db()
+      .from('community_picks')
+      .update({ thread_id: found.thread.id })
+      .eq('agent_id', agentId)
+      .in('id', other.pickIds);
+    if (error) throw new Error(`community_picks join: ${error.message}`);
+  }
+  if (other.waitingId) await adoptWaiting(other.waitingId, found.thread.id);
   return 'sent';
 }

@@ -55,6 +55,12 @@ export default function CommunityPicksScreen() {
 	const loadPicks = useAgentStore((s) => s.loadPicks);
 	const draft = usePicksDraft((s) => s.draft);
 	const resetDraft = usePicksDraft((s) => s.reset);
+	// Picks begun and left for others (phase1172): each its own card.
+	const kept = usePicksDraft((s) => s.kept).filter((k) =>
+		draftInProgress(k, userId),
+	);
+	const resumeDraft = usePicksDraft((s) => s.resume);
+	const dropDraft = usePicksDraft((s) => s.drop);
 	const [filter, setFilter] = useState<ListFilter>("all");
 	const ordered = picksInOrder(picks);
 	const hasDraft = draftInProgress(draft, userId);
@@ -132,11 +138,21 @@ export default function CommunityPicksScreen() {
 				{hasDraft && userId && filter === "all" ? (
 					<DraftRow draft={draft} onDiscard={() => resetDraft(userId)} />
 				) : null}
+				{userId && filter === "all"
+					? kept.map((k) => (
+							<DraftRow
+								key={k.id}
+								draft={k}
+								onOpen={() => resumeDraft(userId, k.id)}
+								onDiscard={() => dropDraft(k.id)}
+							/>
+						))
+					: null}
 				{/* Each list is its own card (phase900). */}
 				{picksIn(ordered, filter).map((p) => (
 					<PickRow key={p.id} pick={p} actions={actionsOf(p)} />
 				))}
-				{ordered.length === 0 && !hasDraft ? (
+				{ordered.length === 0 && !hasDraft && kept.length === 0 ? (
 					<Text style={styles.empty}>
 						Pick communities for a client and send them one link. You’ll see
 						which ones they like.

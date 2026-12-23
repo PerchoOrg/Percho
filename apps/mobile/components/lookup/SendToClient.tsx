@@ -28,7 +28,7 @@ import {
 } from "../../lib/agent/picks";
 import { haptics } from "../../lib/haptics";
 import { useAgentStore } from "../../state/agent";
-import { draftInProgress, usePicksDraft } from "../../state/picks-draft";
+import { usePicksDraft } from "../../state/picks-draft";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
@@ -60,25 +60,14 @@ export function SendToClient({
 		setChosen(null);
 	}, [visible, message]);
 
+	/** New picks with the place ticked; picks in hand are kept beside them (phase1172). */
 	const newClient = () => {
-		const start = () => {
-			usePicksDraft.getState().reset(userId, {
-				ticked: [place.id],
-				tiles: { [place.id]: place },
-			});
-			onClose();
-			router.push("/agent/picks/new");
-		};
-		if (!draftInProgress(usePicksDraft.getState().draft, userId))
-			return start();
-		Alert.alert(
-			"Start new picks?",
-			"The picks you were making will be set aside.",
-			[
-				{ text: "Cancel", style: "cancel" },
-				{ text: "Start new", onPress: start },
-			],
-		);
+		usePicksDraft.getState().begin(userId, {
+			ticked: [place.id],
+			tiles: { [place.id]: place },
+		});
+		onClose();
+		router.push("/agent/picks/new");
 	};
 
 	const send = async () => {

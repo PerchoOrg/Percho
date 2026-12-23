@@ -19,6 +19,8 @@ export type NewMessage = {
 	body: string;
 	question?: QuestionKey;
 	communityId?: string;
+	/** A home from Saved (phase1172); the words may then be none. */
+	listingId?: string;
 };
 
 /** What either side does to a conversation from its "…" menu. */

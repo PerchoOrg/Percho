@@ -25,6 +25,7 @@ import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { tellOfPicks } from '@/lib/messages/notify';
 import { samePerson } from '@/lib/messages/rules';
 import type { ListName, ThreadList } from '@/lib/messages/rules';
+import { adoptWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
@@ -1683,7 +1684,9 @@ export async function ownPick(
  *
  * It is also where the agent's client and the buyer's account become one
  * person (phase1137): the list joins the buyer's thread with this agent,
- * unless the account goes by another name than the list does.
+ * unless the account goes by another name than the list does. What the agent
+ * wrote to that name while it had no account goes into the thread with it
+ * (phase1172).
  */
 export async function claimPick(
   code: string,
@@ -1718,6 +1721,8 @@ export async function claimPick(
       .eq('id', row.id)
       .is('thread_id', null);
     if (joinError) throw new Error(`community_picks join: ${joinError.message}`);
+    const waiting = await waitingFor(row.agent_id, row.client_name);
+    if (waiting) await adoptWaiting(waiting, thread.id);
   }
   return true;
 }

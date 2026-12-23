@@ -12,6 +12,7 @@ import type {
   FoundAgent,
   LastMessage,
   MessageAgent,
+  MessageHome,
   MessagePlace,
   ThreadItem,
 } from '@percho/shared/messages';
@@ -22,17 +23,25 @@ export const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/
 
 export type ThreadName = { id: string; buyerName: string | null };
 export type ListName = { id: string; clientName: string; threadId: string | null };
-export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'>;
+/** What an agent wrote to a client with no account (phase1172): `key` is `nameKey` of the name. */
+export type WaitingName = { id: string; key: string; name: string };
+export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'> & {
+  /** The thread that holds what was written to them while they have no account. */
+  waitingId: string | null;
+};
 
 /**
  * One row per person. A list belongs to the thread it points at; one that
  * points at none goes by the name typed on it — to the thread that name's
  * other lists point at, when they all point at the same one, else to a row of
  * that name. `lists` newest first: the newest says what the client is called.
+ * What was written to a name with no account stands in that name's row, which
+ * it keeps when the last list of theirs is gone.
  */
 export function clientGroups(
   threads: readonly ThreadName[],
   lists: readonly ListName[],
+  waiting: readonly WaitingName[] = [],
 ): ClientGroup[] {
   const known = new Set(threads.map((t) => t.id));
   const threadsByName = new Map<string, Set<string>>();
@@ -50,28 +59,42 @@ export function clientGroups(
     const [into, key] = thread ? [byThread, thread] : [byName, nameKey(l.clientName)];
     into.set(key, [...(into.get(key) ?? []), l]);
   }
+  const waitingOf = new Map(waiting.map((w) => [w.key, w]));
   return [
     ...threads.map((t): ClientGroup => {
       const own = byThread.get(t.id) ?? [];
       return {
         key: t.id,
         threadId: t.id,
+        waitingId: null,
         name: own[0]?.clientName ?? t.buyerName ?? 'A buyer',
         pickIds: own.map((l) => l.id),
       };
     }),
-    ...[...byName.values()].flatMap((own): ClientGroup[] =>
+    ...[...byName].flatMap(([key, own]): ClientGroup[] =>
       own[0]
         ? [
             {
               key: own[0].id,
               threadId: null,
+              waitingId: waitingOf.get(key)?.id ?? null,
               name: own[0].clientName,
               pickIds: own.map((l) => l.id),
             },
           ]
         : [],
     ),
+    ...waiting
+      .filter((w) => !byName.has(w.key))
+      .map(
+        (w): ClientGroup => ({
+          key: w.id,
+          threadId: null,
+          waitingId: w.id,
+          name: w.name,
+          pickIds: [],
+        }),
+      ),
   ];
 }
 
@@ -126,6 +149,7 @@ export type ThreadMessage = {
   body: string;
   question: string | null;
   community_id: string | null;
+  listing_id: string | null;
   created_at: string;
 };
 
@@ -162,6 +186,7 @@ export function timeline(
   messages: readonly ThreadMessage[],
   lists: readonly ThreadList[],
   places: ReadonlyMap<string, MessagePlace>,
+  homes: ReadonlyMap<string, MessageHome> = new Map(),
 ): ThreadItem[] {
   const shown = side === 'agent' ? lists : lists.filter((l) => !l.draft && !l.closed);
   const items: ThreadItem[] = [
@@ -224,6 +249,7 @@ export function timeline(
         body: m.body,
         question: m.question,
         community: (m.community_id && places.get(m.community_id)) || null,
+        home: (m.listing_id && homes.get(m.listing_id)) || null,
         at: m.created_at,
       }),
     ),

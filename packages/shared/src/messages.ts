@@ -53,6 +53,25 @@ export type MessagePlace = {
 	cover: string | null;
 };
 
+/**
+ * A home sent in a message (phase1172; owner: 「这里应该允许能分享房子本身」): what
+ * its card says, and under it the brokerage and FMLS number the IDX rules ask
+ * for beside a home.
+ */
+export type MessageHome = {
+	id: string;
+	photo: string | null;
+	price: number | null;
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	address: string | null;
+	/** The community it is in. */
+	community: string | null;
+	office: string | null;
+	mls: string | null;
+};
+
 /** One place of a list in a thread: its cover and the buyer's answer. */
 export type ThreadMark = {
 	id: string;
@@ -69,7 +88,10 @@ export type ThreadItem =
 			body: string;
 			/** Set when it is a ready-made question as it stands. */
 			question: string | null;
+			/** The community it was sent from, or the one that was sent: its card, when `body` is empty. */
 			community: MessagePlace | null;
+			/** The home that was sent (phase1172); absent from an older server. */
+			home?: MessageHome | null;
 			at: string;
 	  }
 	/** A Community Picks list the agent made for the buyer. */
@@ -109,6 +131,8 @@ export type LastMessage = {
 	question: string | null;
 	/** The name of the community it was sent from. */
 	community: string | null;
+	/** It carries a home (phase1172); absent from an older server. */
+	home?: boolean;
 	at: string;
 };
 
@@ -151,7 +175,10 @@ export type Client = {
 	/** The thread's id, or a list's while there is no thread. */
 	key: string;
 	name: string;
-	/** Null while they have only opened a link on the web. */
+	/**
+	 * Null while they have no account. They can be written to all the same
+	 * (phase1172): what is written waits, and is theirs when they sign in.
+	 */
 	threadId: string | null;
 	pickIds: string[];
 	last: LastMessage | null;
