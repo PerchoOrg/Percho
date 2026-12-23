@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, for agents (arrives with the next app update): homes you sent a client as links now say "Sent as a link" under them in the conversation, not "Not delivered". "Not delivered" is only for what waits until the client has the app
 - App, for agents (arrives with the next app update): every step of Community Picks after the first has a × at the top right. It leaves the flow where you are and keeps what you made as a draft, on Community Picks, to go on with later
 - App, for agents (arrives with the next app update): picks you made and have not sent show once on Community Picks, as their draft, not twice
 - App, for agents: Community Picks you made and have not sent no longer stand in the client's conversation as if sent. They wait on Community Picks as drafts

@@ -174,6 +174,7 @@ describe('timeline', () => {
     community_id: null,
     listing_id: null,
     media: [],
+    by_link: false,
     created_at: '2026-12-21T10:00:00Z',
     ...over,
   });
@@ -250,6 +251,16 @@ describe('timeline', () => {
       new Map(),
     );
     expect(items.map((i) => (i.kind === 'message' ? i.media : null))).toEqual([media, undefined]);
+  });
+
+  it('says which messages went out as a link', () => {
+    const items = timeline(
+      'agent',
+      [message({ by_link: true }), message({ id: 'm2' })],
+      [],
+      new Map(),
+    );
+    expect(items.map((i) => (i.kind === 'message' ? i.byLink : null))).toEqual([true, undefined]);
   });
 
   it('carries the home a message sends, and none for one that is gone', () => {

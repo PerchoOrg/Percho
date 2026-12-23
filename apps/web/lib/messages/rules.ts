@@ -153,6 +153,7 @@ export type ThreadMessage = {
   listing_id: string | null;
   /** Its photos and videos, as a conversation shows them. */
   media: MessageMedia[];
+  by_link: boolean;
   created_at: string;
 };
 
@@ -257,6 +258,7 @@ export function timeline(
         community: (m.community_id && places.get(m.community_id)) || null,
         home: (m.listing_id && homes.get(m.listing_id)) || null,
         ...(m.media.length > 0 ? { media: m.media } : {}),
+        ...(m.by_link ? { byLink: true } : {}),
         at: m.created_at,
       }),
     ),

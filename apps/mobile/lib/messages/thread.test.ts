@@ -1,6 +1,14 @@
 import type { MessagePlace, ThreadItem } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
-import { clock, day, firstName, lastLine, rowTime, threadRows } from "./thread";
+import {
+	clock,
+	day,
+	firstName,
+	lastLine,
+	rowTime,
+	threadRows,
+	waitingState,
+} from "./thread";
 
 const now = new Date(2026, 11, 21, 15, 0);
 const at = (d: number, h: number, m = 0) =>
@@ -154,6 +162,18 @@ describe("photos and videos", () => {
 		expect(line(0, 1)).toBe("Sent a video");
 		expect(line(0, 2)).toBe("Sent 2 videos");
 		expect(line(3, 1)).toBe("Sent 4 photos and videos");
+	});
+});
+
+describe("waitingState", () => {
+	it("is the agent's newest message's: passed on as a link, or waiting", () => {
+		const said = message("a", at(21, 9));
+		const linked = { ...message("b", at(21, 9, 1)), body: "", byLink: true };
+		const theirs = message("c", at(21, 9, 2), null, false);
+		expect(waitingState([said])).toBe("waiting");
+		expect(waitingState([said, linked, theirs])).toBe("link");
+		expect(waitingState([linked, said])).toBe("waiting");
+		expect(waitingState([theirs])).toBeNull();
 	});
 });
 
