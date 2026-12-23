@@ -1378,6 +1378,11 @@ export async function chainsNear(sb: TourDb, communityId: string) {
 
 /** A school a buyer asks after; the bucket holds nurseries, tutors and a diving shop too. */
 const GRADE_SCHOOL = /\b(elementary|primary|intermediate|middle|high)\b/i;
+/** Gwinnett's GIVE Centers, "Give West High School" on Google: where pupils are sent, not zoned (phase1206). */
+const SENT_TO_SCHOOL = /\b(give (center|east|west)|alternative)\b/i;
+/** A school a film may name as nearby. PURE. */
+export const isNamedSchool = (name: string): boolean =>
+  GRADE_SCHOOL.test(name) && !SENT_TO_SCHOOL.test(name);
 
 /** The nearest schools, three at most, that no shot shows. */
 export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
@@ -1396,7 +1401,7 @@ export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: re
     }> | null;
   };
   for (const s of schools ?? []) {
-    if (shown.includes(s.poi_id) || !GRADE_SCHOOL.test(s.poi?.display_name ?? '')) continue;
+    if (shown.includes(s.poi_id) || !isNamedSchool(s.poi?.display_name ?? '')) continue;
     if (out.length >= 3) break;
     out.push({ name: s.poi?.display_name ?? '', miles: s.distance_m / 1609 });
   }
