@@ -13,6 +13,7 @@ import type {
   LastMessage,
   MessageAgent,
   MessageHome,
+  MessageMedia,
   MessagePlace,
   ThreadItem,
 } from '@percho/shared/messages';
@@ -150,6 +151,8 @@ export type ThreadMessage = {
   question: string | null;
   community_id: string | null;
   listing_id: string | null;
+  /** Its photos and videos, as a conversation shows them. */
+  media: MessageMedia[];
   created_at: string;
 };
 
@@ -250,6 +253,7 @@ export function timeline(
         question: m.question,
         community: (m.community_id && places.get(m.community_id)) || null,
         home: (m.listing_id && homes.get(m.listing_id)) || null,
+        ...(m.media.length > 0 ? { media: m.media } : {}),
         at: m.created_at,
       }),
     ),

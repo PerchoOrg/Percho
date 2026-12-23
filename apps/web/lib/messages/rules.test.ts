@@ -173,6 +173,7 @@ describe('timeline', () => {
     question: null,
     community_id: null,
     listing_id: null,
+    media: [],
     created_at: '2026-12-21T10:00:00Z',
     ...over,
   });
@@ -236,6 +237,19 @@ describe('timeline', () => {
       new Map([['c', place]]),
     );
     expect(items.map((i) => (i.kind === 'message' ? i.community : null))).toEqual([place, null]);
+  });
+
+  it('carries a message’s photos and videos, and no empty list for one with none', () => {
+    const media = [
+      { kind: 'photo' as const, url: 'https://x/a.jpg', width: 1, height: 1, seconds: null },
+    ];
+    const items = timeline(
+      'agent',
+      [message({ body: '', media }), message({ id: 'm2' })],
+      [],
+      new Map(),
+    );
+    expect(items.map((i) => (i.kind === 'message' ? i.media : null))).toEqual([media, undefined]);
   });
 
   it('carries the home a message sends, and none for one that is gone', () => {

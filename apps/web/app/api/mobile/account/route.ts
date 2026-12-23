@@ -14,9 +14,12 @@
  * The user's saves, their feed taste and their messages with agents go with
  * the row — `saved_listings.user_id`, `saved_communities.user_id`,
  * `buyer_tastes.user_id` and `agent_threads.buyer_id` reference
- * `auth.users on delete cascade`.
+ * `auth.users on delete cascade`. The photos and videos they sent in messages
+ * are files, not rows, so they are removed here first (phase1174): a failure
+ * there stops the deletion rather than leave them behind with nobody's name.
  */
 
+import { forgetUploads } from '@/lib/messages/media';
 import { timed } from '@/lib/site-health/timed';
 import { createAnonClient, createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
@@ -35,6 +38,12 @@ export const DELETE = timed('/api/mobile/account', 'DELETE', async function DELE
     return NextResponse.json({ error: 'invalid or expired token' }, { status: 401 });
   }
 
+  try {
+    await forgetUploads(data.user.id);
+  } catch (err) {
+    console.error('[account] uploads', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'account deletion failed' }, { status: 500 });
+  }
   const { error: deleteError } = await createServiceClient().auth.admin.deleteUser(data.user.id);
   if (deleteError) {
     return NextResponse.json({ error: 'account deletion failed' }, { status: 500 });

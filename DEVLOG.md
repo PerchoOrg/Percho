@@ -29,6 +29,32 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 07:17 UTC — phase1174: photos and videos in messages
+
+**Owner**: 「接着做」 — the third row of the ＋, the last of `/demos/client-chat-v2`'s seven items.
+**Server** (`apps/web`, migration `20261223090000_message_media.sql`)
+- A private bucket `message-media` (50 MB a file; JPEG, PNG, MP4, MOV) and `agent_messages.media` (jsonb, `[{ path, kind, w, h, s }]`, a GIN index for "which message carries this path").
+- `POST /api/mobile/messages/media` gives a signed upload address per file under `u/<the sender's user id>/` (six at once, ten asks a minute, 150 files a day an account — counted in the bucket itself, since the minute limit is per server instance).
+- Both message schemas take `media` (1–6, a video ≤ 60 s); a message may be media and no words. Every path must be the sender's own (`ownPath`), so nobody can name another person's file into a thread of theirs.
+- `GET /api/mobile/messages/media/<path>` → 302 to a ten-minute signed address, for the sender and the two people of the thread the carrying message is in; 404 for anybody else. The address a conversation carries is this one of ours, the same at every read, so a phone keeps the picture it has.
+- `ThreadItem` message `media` (`MessageMedia`), `LastMessage.media` (how many of each); a notice says "Sent you a photo." and the like.
+- Account deletion removes the account's files in the bucket before the account (`forgetUploads`); a failure there stops the deletion. Nothing else deletes a file (§3 rule 8).
+**App** (`apps/mobile`, JS only — `expo-image-picker`, `expo-file-system` and `expo-video` are in every build since phase426)
+- ＋ → "Photos and videos", first row on both sides: the system's picker over the library (no permission asked), photos and videos together, six at most; HEIC comes as JPEG at 0.7, a video at 720p H.264. A video over a minute or a file over 50 MB is left out and said so (`shapeAsset`, pure).
+- `useConversation.carry`: the group is drawn at once from the phone's own files, faded, while they go up one by one; then the message is sent with the paths. A failed upload lets go of the conversation and says so.
+- `MediaGroup`: one picture at its own shape (between 0.56 and 1.33), more as a grid two across with a last odd one across the row; a video is its first frame (a muted `VideoView` at rest) under a play mark and its length. `MediaViewer`, held once by the conversation outside its inverted list: full screen, a swipe between them, only the page on screen holds a player.
+- Files are asked for with the session's token as a header (`Image` and `expo-video` both take one); the source object is kept from one drawing to the next, so the ten-second read does not fetch them again.
+- A row's last line: "Sent a photo", "Sent 3 photos", "Sent a video", "Sent 4 photos and videos", in the reader's language. Nine new lines in `lang-words/messages.ts`; the delete-account page says the photos and videos sent go too.
+**Decisions, mine**
+- A private bucket behind our own route, not public files at unguessable addresses: these are people's own photos. The price is two reads the first time a phone shows a file.
+- Supabase Storage, not Cloudflare Stream: Stream's 1,000 minutes are the films' (told to him on the demo).
+- A message of media has no words of its own; words are a second message — as a home's and a community's.
+- The camera is not offered: its permission line names Spotlights, and that is native. Library only until the next store build.
+**Checks**: typecheck clean; tests mobile 1535 (10 new), web 2681 (9 new); no unreachable file; touched files lint clean (the nine old errors in `apps/web` stand). Walked in headless Chrome with a stand-in picker: three chosen → asked for three places → three PUTs → the message with three paths, the group faded while it goes and whole after; a video of 95 s left out with its line; a failed upload says so and the conversation goes on; a picture opened full screen; the buyer's ＋ in Chinese.
+**Not checked**: on a phone — the picker itself, a real upload to the bucket, the signed redirect under `Image`'s header, a video tile's first frame (if `VideoView` draws none at rest the tile is grey under its play mark), playback. A client with no account: their media waits as their messages do.
+**For him**: App Privacy in App Store Connect — messages now carry photos and videos (if "Photos or Videos" is not already declared for Spotlights).
+**Next steps**: `db push`; 「ota」 on his word (bases: phase1172.3's tags; patch = `git diff --binary 34e0e1ea7 <main> -- apps/mobile packages/shared`, which also carries phase1173's one-link invitation).
+
 ## 2026-12-23 07:07 UTC — phase1173: the client's web page says when the agent has written to them; phase1172.3: OTA — 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota / 要 / 接着做」 — the OTA of phase1172's app half; yes to the band on the client's web page, asked with what it reverses named (his 2026-12-18 「先别急着让人下载app 先把内容做好了再想着引流」, phase1063.7); and Photos and videos next.

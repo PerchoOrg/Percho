@@ -13,6 +13,12 @@
 
 /** A message, at most. */
 export const MESSAGE_MAX = 2000;
+/** The photos and videos of one message, at most (phase1174). */
+export const MEDIA_MAX = 6;
+/** A video in a message, at most, in seconds. */
+export const VIDEO_MAX_S = 60;
+/** One file of a message, at most: the bucket's own limit. */
+export const MEDIA_MAX_BYTES = 50 * 1024 * 1024;
 /** A buyer's name, at most. */
 export const BUYER_NAME_MAX = 80;
 
@@ -72,6 +78,20 @@ export type MessageHome = {
 	mls: string | null;
 };
 
+/**
+ * A photo or a video sent in a message (phase1174). `url` is the server's own
+ * address for the file, which answers the two people of the thread only: it is
+ * asked for with the session's token.
+ */
+export type MessageMedia = {
+	kind: "photo" | "video";
+	url: string;
+	width: number | null;
+	height: number | null;
+	/** A video's length. */
+	seconds: number | null;
+};
+
 /** One place of a list in a thread: its cover and the buyer's answer. */
 export type ThreadMark = {
 	id: string;
@@ -92,6 +112,8 @@ export type ThreadItem =
 			community: MessagePlace | null;
 			/** The home that was sent (phase1172); absent from an older server. */
 			home?: MessageHome | null;
+			/** The photos and videos sent, in the order chosen (phase1174); absent from an older server. */
+			media?: MessageMedia[];
 			at: string;
 	  }
 	/** A Community Picks list the agent made for the buyer. */
@@ -133,6 +155,8 @@ export type LastMessage = {
 	community: string | null;
 	/** It carries a home (phase1172); absent from an older server. */
 	home?: boolean;
+	/** It carries photos and videos, this many of each (phase1174). */
+	media?: { photos: number; videos: number };
 	at: string;
 };
 

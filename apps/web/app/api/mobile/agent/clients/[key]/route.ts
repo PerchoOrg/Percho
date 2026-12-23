@@ -67,7 +67,7 @@ export const POST = timed(
     const body = await readBody(req, agentMessageSchema);
     if ('response' in body) return body.response;
     try {
-      const result = await sendAsAgent(auth.agent, key, body.data);
+      const result = await sendAsAgent(auth.agent, auth.user.id, key, body.data);
       return result === 'sent' ? await page(auth.agent.id, key) : refused(result);
     } catch (err) {
       return failed('client message', err);

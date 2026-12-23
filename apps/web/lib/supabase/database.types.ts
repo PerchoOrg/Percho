@@ -250,6 +250,7 @@ export type Database = {
           created_at: string
           id: string
           listing_id: string | null
+          media: Json
           question: string | null
           sender: string
           thread_id: string
@@ -260,6 +261,7 @@ export type Database = {
           created_at?: string
           id: string
           listing_id?: string | null
+          media?: Json
           question?: string | null
           sender: string
           thread_id: string
@@ -270,6 +272,7 @@ export type Database = {
           created_at?: string
           id?: string
           listing_id?: string | null
+          media?: Json
           question?: string | null
           sender?: string
           thread_id?: string

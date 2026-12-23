@@ -11,9 +11,13 @@
  * client with no account the line is not "Sent": it says that it has not been
  * delivered, and offers to invite them.
  */
-import type { MessagePlace, ThreadItem } from "@percho/shared/messages";
+import type {
+	MessageMedia,
+	MessagePlace,
+	ThreadItem,
+} from "@percho/shared/messages";
 import { router } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
 	FlatList,
 	Image,
@@ -28,6 +32,7 @@ import { textStyles } from "../../theme/typography";
 import { AnswerMark, CoverMarks } from "../CoverMarks";
 import { Text } from "../Text";
 import { HomeCard } from "./HomeCard";
+import { MediaGroup, MediaViewer } from "./MediaGroup";
 
 export type PicksItem = Extract<ThreadItem, { kind: "picks" }>;
 
@@ -62,36 +67,50 @@ export function Conversation({
 	const sent = pending === null && last !== undefined && saidByMe(last);
 	// Nothing the agent wrote has been delivered, whatever came after it.
 	const waits = undelivered !== undefined && items.some(saidByMe);
+	/** The photos and videos opened full screen, and which of them. */
+	const [viewing, setViewing] = useState<{
+		media: readonly MessageMedia[];
+		index: number;
+	} | null>(null);
 	return (
-		<FlatList
-			style={styles.fill}
-			contentContainerStyle={styles.content}
-			data={rows}
-			inverted
-			keyExtractor={(r) => r.key}
-			keyboardDismissMode="interactive"
-			keyboardShouldPersistTaps="handled"
-			showsVerticalScrollIndicator={false}
-			ListHeaderComponent={
-				waits ? (
-					<NotDelivered {...undelivered} />
-				) : sent ? (
-					<Text style={styles.sent}>Sent</Text>
-				) : null
-			}
-			renderItem={({ item: row }) => (
-				<Row
-					row={row}
-					side={side}
-					faded={
-						pending !== null &&
-						row.kind === "item" &&
-						row.item.id === pending.id
-					}
-					onPicks={onPicks}
-				/>
-			)}
-		/>
+		<>
+			<FlatList
+				style={styles.fill}
+				contentContainerStyle={styles.content}
+				data={rows}
+				inverted
+				keyExtractor={(r) => r.key}
+				keyboardDismissMode="interactive"
+				keyboardShouldPersistTaps="handled"
+				showsVerticalScrollIndicator={false}
+				ListHeaderComponent={
+					waits ? (
+						<NotDelivered {...undelivered} />
+					) : sent ? (
+						<Text style={styles.sent}>Sent</Text>
+					) : null
+				}
+				renderItem={({ item: row }) => (
+					<Row
+						row={row}
+						side={side}
+						faded={
+							pending !== null &&
+							(row.kind === "item"
+								? row.item.id === pending.id
+								: row.kind !== "time" && row.of === pending.id)
+						}
+						onPicks={onPicks}
+						onMedia={(media, index) => setViewing({ media, index })}
+					/>
+				)}
+			/>
+			<MediaViewer
+				media={viewing?.media ?? []}
+				index={viewing?.index ?? null}
+				onClose={() => setViewing(null)}
+			/>
+		</>
 	);
 }
 
@@ -118,17 +137,28 @@ function Row({
 	side,
 	faded,
 	onPicks,
+	onMedia,
 }: {
 	row: ThreadRow;
 	side: "buyer" | "agent";
 	faded: boolean;
 	onPicks: (list: PicksItem) => void;
+	onMedia: (media: readonly MessageMedia[], index: number) => void;
 }) {
 	if (row.kind === "time") return <Text style={styles.time}>{row.line}</Text>;
 	if (row.kind === "about") return <Place place={row.place} mine={row.mine} />;
 	if (row.kind === "home")
 		return (
 			<HomeCard home={row.home} style={row.mine ? styles.right : styles.left} />
+		);
+	if (row.kind === "media")
+		return (
+			<MediaGroup
+				media={row.media}
+				faded={faded}
+				onOpen={(index) => onMedia(row.media, index)}
+				style={row.mine ? styles.right : styles.left}
+			/>
 		);
 	const { item } = row;
 	switch (item.kind) {
