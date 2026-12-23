@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, for agents (arrives with the next app update): when you choose communities for a client, "Saved picks" is now a small button right beside the title, where it is easy to see. It was a green word at the top of the screen
 - App, for agents (arrives with the next app update): the search boxes in Community Picks no longer cut off the bottom of the letters
 - App, for agents (arrives with the next app update): when you leave Community Picks with the ×, the app tells you it was saved as a draft and where to find it
 - Admin: on a neighborhood's page every step of the pipeline can be clicked to see what it read and what it made, as on a city's page: the places research proposed and why, which ones were dropped, each photo source, why photos were left out, the film's lines and shots

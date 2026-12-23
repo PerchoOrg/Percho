@@ -4,14 +4,16 @@
  * that names the four steps, the question, the tick, and the bar of buttons
  * at the foot. One question a screen (owner: 「点击new pick 空间有点逼仄」).
  */
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	type LayoutChangeEvent,
 	Pressable,
 	StyleSheet,
 	Text,
 	View,
 } from "react-native";
+import { type TitleFit, titleFit } from "../../../lib/agent/title-fit";
 import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../../lib/page-bar";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -32,7 +34,6 @@ export function StepBar({
 	onBack,
 	onClose,
 	onJump,
-	action,
 	top,
 }: {
 	/** 1–4; 0 draws the bar without the progress. */
@@ -52,8 +53,6 @@ export function StepBar({
 	 */
 	onClose?: () => void;
 	onJump?: (step: number) => void;
-	/** A word at the bar's right: step 2's Saved picks (phase1127). */
-	action?: { label: string; onPress: () => void };
 	top: number;
 }) {
 	return (
@@ -65,15 +64,6 @@ export function StepBar({
 					<BackDisc onPress={onBack} />
 				)}
 				<View style={ui.barRight}>
-					{action ? (
-						<Pressable
-							onPress={action.onPress}
-							hitSlop={12}
-							accessibilityRole="button"
-						>
-							<Text style={ui.barAction}>{action.label}</Text>
-						</Pressable>
-					) : null}
 					{onClose && !closes ? (
 						<CloseDisc
 							onPress={onClose}
@@ -129,14 +119,87 @@ export function StepBar({
 	);
 }
 
-export function Question({ title, line }: { title: string; line?: string }) {
+/** A small button at the end of the question's line. */
+export type QuestionButton = {
+	label: string;
+	/** Said instead where `label` would make the title much smaller. */
+	short: string;
+	onPress: () => void;
+};
+
+/**
+ * The question of a step, and under it a line on what is asked. A step may
+ * hang a small grey button at the right end of the title's line (phase1187;
+ * owner, off `/demos/saved-picks-entry-v2`: 「1」): step 2's Saved picks, which
+ * was a green word in the bar that he did not see there. The two share the
+ * line as `titleFit` says, from their measured widths.
+ */
+export function Question({
+	title,
+	line,
+	button,
+}: {
+	title: string;
+	line?: string;
+	button?: QuestionButton | undefined;
+}) {
+	const [fit, setFit] = useState<TitleFit>({ short: false, scale: 1 });
+	const widths = useRef({ row: 0, title: 0, button: 0 });
+	const measured =
+		(part: "row" | "title" | "button") => (e: LayoutChangeEvent) => {
+			const w = widths.current;
+			// The title is measured once, at its whole size.
+			if (part === "title" && w.title > 0) return;
+			w[part] = e.nativeEvent.layout.width;
+			if (w.row === 0 || w.title === 0 || w.button === 0) return;
+			const next = titleFit({
+				room: w.row - QUESTION_GAP,
+				title: w.title,
+				button: w.button,
+				short: fit.short,
+			});
+			if (next.short !== fit.short || Math.abs(next.scale - fit.scale) > 0.005)
+				setFit(next);
+		};
+	const size = ui.questionTitle.fontSize * fit.scale;
 	return (
 		<View style={ui.question}>
-			<Text style={ui.questionTitle}>{title}</Text>
+			{button ? (
+				<View style={ui.questionRow} onLayout={measured("row")}>
+					<Text
+						style={[
+							ui.questionTitle,
+							ui.questionTitleWhole,
+							{ fontSize: size },
+						]}
+						numberOfLines={1}
+						onLayout={measured("title")}
+					>
+						{title}
+					</Text>
+					<Pressable
+						style={ui.questionButton}
+						onPress={button.onPress}
+						onLayout={measured("button")}
+						hitSlop={10}
+						accessibilityRole="button"
+						accessibilityLabel={button.label}
+					>
+						<Text style={ui.questionButtonTxt}>
+							{fit.short ? button.short : button.label}
+						</Text>
+					</Pressable>
+				</View>
+			) : (
+				<Text style={ui.questionTitle}>{title}</Text>
+			)}
 			{line ? <Text style={ui.questionLine}>{line}</Text> : null}
 		</View>
 	);
 }
+
+/** The room kept between the title and its button when the two are fitted. */
+const QUESTION_GAP = 8;
 
 export function Tick({ on, blocked }: { on: boolean; blocked?: boolean }) {
 	return (
@@ -201,12 +264,6 @@ export const ui = StyleSheet.create({
 		justifyContent: "space-between",
 		paddingHorizontal: 16,
 	},
-	barAction: {
-		...textStyles.headline,
-		fontSize: 15,
-		color: colors.accent,
-		paddingRight: 4,
-	},
 	barProgress: { paddingHorizontal: 20 },
 	progress: { flexDirection: "row", gap: 4, marginTop: 2 },
 	progressPart: {
@@ -233,6 +290,26 @@ export const ui = StyleSheet.create({
 		...textStyles.title2,
 		fontSize: 24,
 		lineHeight: 29,
+		color: colors.ink,
+	},
+	questionRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+	},
+	/** Beside a button: on one line, at the width its size gives it. */
+	questionTitleWhole: { flexShrink: 0 },
+	questionButton: {
+		height: 30,
+		borderRadius: 15,
+		paddingHorizontal: 11,
+		justifyContent: "center",
+		backgroundColor: colors.surface2,
+	},
+	questionButtonTxt: {
+		...textStyles.footnote,
+		fontSize: 13,
+		fontWeight: "600",
 		color: colors.ink,
 	},
 	questionLine: {
