@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 11:45 UTC — phase1194: App Store screenshots for 1.3.0 from build 42 on a simulator — for his review
+
+**Owner**: on the old screenshots (1.1.4's: A+ grades, the thumbs-down, no messages) 「A」 — pull 1.3.0 from review, put new ones on, resubmit — then 「你能截图吗？」, installed Xcode on this Mac (「做好了」), turned on Accessibility for Ghostty (「打开了」), and 「做完给我review后再发布」.
+**How they were taken** (no phone, no account): Xcode 26.6 + the iOS 26.5 simulator runtime (`xcodebuild -downloadPlatform iOS`, 8.5 GB); an iPhone 17 Pro Max simulator ("Percho Shots", 1320×2868); EAS simulator build `8507d3ab-0479-409a-af83-c2638d9e539f` of main as 42 (no app change since 42), from a profile added to `eas.json` for the call only (channel `screenshots`, so no update can reach it; not committed). Taps with `cliclick` through the Simulator window (device bezel off), screens reached by `percho://` links (`feed?shared=community:<slug>`, `feed?shared=city:<slug>-ga`, `community/<slug>`, `settings`, `search`). Signed out throughout — nothing was sent: the message is the sheet behind "Ask Qiao", unsent. A third-party tap tool (AXe) was refused by the session's safety check and not installed.
+**The ten** (`/demos/store-screenshots-v4`, 1400-wide previews; full size 1290×2796 and 1284×2778 JPEG in `/tmp/percho-scratch/ios121/out`): Three Chimneys Farm's feed card; its page; Ask Qiao at Nottingham Gate; the card in Chinese; Where › Close to work (Buckhead, 45 min); the results with minutes; Schools; a home for sale (FMLS); Alpharetta's city tour; Nottingham Gate's agents' tours (Vivian's and Qiao's faces). Composed like v3: status bar cropped, a 1090-wide card with 64 px corners on #0E6B57 under a cream New York caption — the card now placed under the caption as measured, so a longer caption cannot run into it (`/tmp/percho-scratch/ios121/compose/make.py`).
+**Next**: his OK or changes → cancel 1.3.0's review, replace both sets, resubmit. Until then 1.3.0 stays in review with 1.1.4's screenshots.
+
 ## 2026-12-23 17:20 UTC — phase1193: research runs beside the films; the plan's windows read as what they are
 
 **Owner**: 「codex已经升级」, then 「改」 to research no longer stepping aside for films.
