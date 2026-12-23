@@ -1,12 +1,13 @@
 /**
  * The Agent tab's list (phase1151, `lib/agent/inbox.ts`): a row a person —
- * the agent's clients, and the agents the agent wrote to, told by "Your
- * agent" beside the name. A name and one line: the strip of covers a client's
+ * the agent's clients, and the agents the agent wrote to, told by an "Agent"
+ * tag beside the name (owner 2026-12-22: 「不要那个your agent 文字 改成一个
+ * agent tag」; "Your agent" in phase1151). A name and one line: the strip of covers a client's
  * row carried until then is on their own page and on Community Picks, and it
  * was what made eight clients a long page (owner 2026-12-22: 「现在显示全部很
  * 长」). A message not read is in bold, with a dot.
  *
- * A row slides aside (`SwipeRow`): left for Archive, right for Unread or Read.
+ * A row pulled left (`SwipeRow`) shows Unread — or Read — and Archive.
  */
 import { router } from "expo-router";
 import type { ReactNode } from "react";
@@ -34,7 +35,7 @@ export function AgentInbox({
 	foot,
 }: {
 	rows: readonly AgentRow[];
-	/** These are the archived ones: the left pull takes a row back out. */
+	/** These are the archived ones: Archive is Unarchive. */
 	archived?: boolean;
 	onArchive: (row: AgentRow, on: boolean) => void;
 	onUnread: (row: AgentRow, on: boolean) => void;
@@ -46,16 +47,18 @@ export function AgentInbox({
 			{rows.map((r, i) => (
 				<SwipeRow
 					key={r.key}
-					trailing={{
-						label: archived ? "Unarchive" : "Archive",
-						tone: "ink",
-						onPress: () => onArchive(r, !archived),
-					}}
-					leading={{
-						label: r.unread ? "Read" : "Unread",
-						tone: "accent",
-						onPress: () => onUnread(r, !r.unread),
-					}}
+					actions={[
+						{
+							label: r.unread ? "Read" : "Unread",
+							tone: "accent",
+							onPress: () => onUnread(r, !r.unread),
+						},
+						{
+							label: archived ? "Unarchive" : "Archive",
+							tone: "ink",
+							onPress: () => onArchive(r, !archived),
+						},
+					]}
 				>
 					<Pressable
 						style={({ pressed }) => [
@@ -76,7 +79,7 @@ export function AgentInbox({
 									</Text>
 									{r.theirs ? (
 										<Text style={styles.tag} numberOfLines={1}>
-											Your agent
+											Agent
 										</Text>
 									) : null}
 								</View>
@@ -137,7 +140,7 @@ const styles = StyleSheet.create({
 		gap: 8,
 	},
 	name: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
-	/** A word, not a mark: which rows are the agent's own agents. */
+	/** A word, not a mark: this row is an agent, not a client. */
 	tag: {
 		...textStyles.note,
 		flexShrink: 0,
