@@ -29,6 +29,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 05:03 UTC — phase1167: the preferences card built as two rows that open in place; the foot as five words
+
+**Owner**, on `/demos/you-tab-v9`: 「your preference - Preference / 其他按照你的设计 做」.
+**The You tab** (`app/(tabs)/you.tsx`)
+- The section is headed "Preferences".
+- The card is two rows, closed each time the tab is opened, each opening in place under itself with the arrow turned. "What matters to you" opens to the five rows of dots, set there (`components/you/PriorityRows.tsx` — `PrioritiesSheet` without its sheet). "Your choices", with the count beside it, opens to the answers as grey chips; a chip's × takes that answer back (`removeAnswer`), no question asked. With nothing answered there is no second row.
+- The foot is one line of five words: Feedback (the form), Contact (mail to hello@percho.co), Privacy, Terms, Credits. The two grey buttons of phase1161 are gone.
+**Gone with it**: `components/you/AnswerSheet.tsx` — an answer can no longer be turned to its other door on this tab (phase741), only taken back; the feed may ask again. Left in place, unused: `flipAnswer` in the store and its reducer, and `AnsweredRow.other` — kept until he has lived with remove-only.
+**Words**: "Preferences", "Your choices" and "Feedback" added in four languages; "Contact" was there already (a place's page). Out: "Your preferences", "You said", "Contact us", and the answer sheet's two lines.
+**Decisions, mine**
+- The foot's gap is 14 pt, not the drawing's 20: five English words and four gaps are then 325 pt and stay on one line on a 375-wide phone (335 pt inside the page). Spanish runs to two lines, as the drawing said.
+- The arrow is the row's own ›, turned, in a box of its own width — turned in place it sat against the value.
+**Found**: `apps/mobile/dist/` left in ws5 by the OTA's export made `pnpm lint` fail on two JSON files of its own; removed (ignored by git, the OTA's own output). A chip whose answer was stored in the card's words ("Yes, I live here") is English in every language where the dictionary has no line for it — as the row was before; not this change's.
+**Checks**: typecheck clean; tests mobile 1506, web 2664; no unreachable file; `pnpm lint` stops at the same nine errors of others in `apps/web/lib/cities` and `lib/poi`. Drawn in Chrome from the real components with his thirteen answers in the store — the harness has that state now (`&said=1`): closed; the weights open and one set (the summary follows); the chips open; one × (13 → 12); both open; no answers; signed out; chips in Chinese; the foot in Spanish; Feedback followed to `/feedback`.
+**Not checked**: on a phone. The × under a thumb.
+**Next steps**: 「ota」 on his word. Owed to 39 with the rest.
+
 ## 2026-12-23 04:50 UTC — phase1166: the preferences card as two rows that open in place — his shape, drawn — `/demos/you-tab-v9`
 
 **Owner**, on `/demos/you-tab-v8` (preferences as "What matters to you" + "Budget", the answers not shown): 「Preferences / Weights - 这几个权重可以展开 / Choice - 点开后是那种小灰块的tag可以x掉 如何？你再设计」. So the answers are shown after all, folded, and v8's Budget row is not his.
