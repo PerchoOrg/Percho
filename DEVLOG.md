@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:01 UTC — phase1185: the search box of Send picks no longer cuts the foot of its letters
+
+**Owner**: 「choose communities 里面 的搜索框里的字下半部分被截断了」.
+**Found** (`components/agent/picks/steps.tsx`, `searchInput`): the field had `paddingVertical: 0` and no height of its own inside a 46 pt box that centres it — one line of 17 pt type exactly, and iOS cut the tails of "y" and "g" at its foot ("City or community" has three). The same style is step 1's "Client's name" box. Older than this week's work: the style is phase1127's.
+**Action**: the field is as tall as its box (`alignSelf: "stretch"`); a field with room sets its line in the middle.
+**Checks**: mobile typecheck clean, 1547 tests. **Not checked**: on a phone — the cut is iOS's own and the Chrome harness does not make it; if a tail is still cut, the next thing to look at is the field's font metrics.
+**Next steps**: 「ota」 with phase1184's × box.
+
 ## 2026-12-23 09:00 UTC — phase1184: the × says the picks were saved as a draft; design — where Saved picks stands on Choose communities (`/demos/saved-picks-entry-v1`)
 
 **Owner**, three messages after phase1182.1's OTA: 「choose communities 里 选择saved picks 不太明显能放到title和搜索之间的某个地方吗？」; as I began to build it, 「给我设计先」; and 「点击x之后 要说已经保存成草稿 可以之后再用」.
