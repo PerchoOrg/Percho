@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compare 重画 v5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:760px;margin:0 auto;padding:26px 18px 80px}
+h1{font-family:"New York",ui-serif,Georgia,"Songti SC",serif;font-size:28px;margin:0 0 10px}
+h2{font-size:22px;margin:0 0 8px}
+p,li{font-size:16px;line-height:1.7;color:#333}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+section{border-top:1px solid #e2e2de;margin-top:30px;padding-top:24px}
+a{color:#0E4534}
+.go{display:block;background:#0E4534;color:#fff;text-decoration:none;border-radius:14px;padding:15px 18px;font-size:18px;font-weight:700;margin:12px 0 6px}
+.go small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:3px}
+.note{background:#fff;border:1px solid #e2e2de;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.65;margin:10px 0}
+.ask{background:#eef5f1;border:1px solid #cfe2d8;border-radius:12px;padding:14px 16px;margin-top:14px}
+.ask p,.ask li{color:#0E4534}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Compare 重画 v5</h1>
+<p>2026-12-23。按你对 <a href="/demos/compare-v4">v4</a> 的五条改的，这一版我自己画，没有用 Codex。数字是同样五个小区的真实数据，调研句子用的是今天补跑出来的那一批。</p>
+
+<a class="go" href="/demos/compare-v5/app.html">打开对比页<small>占满手机屏幕；顶上可以切 2 / 3 / 5 个小区、买家填没填</small></a>
+<a class="go" href="/demos/compare-v5/explore.html">打开小区页（Explore）上的 Facts<small>你说 facts 可以放到 Explore 里，这是放进去的样子</small></a>
+
+<section>
+<h2>五条分别怎么改的</h2>
+<ol>
+<li><b>tab 太多 → 五个，一排放得下</b>：In short · Homes · Community · Convenience · Schools。Cost 并进了 Homes（一张“每月持有成本”的图），Safety 并进了 Convenience（医院距离一行，洪水区一句话）。</li>
+<li><b>喜欢 trade-off → 留着，放在每张卡的右半边</b>：In short 每个小区一张卡，左边是“比最便宜的那个多花 $X，买到什么”，右边是 Trade-off。每边最多两条：一条是量出来的最大差别，一条是调研查到的。</li>
+<li><b>每个 tab 尽量短</b>：每个 tab 是一句话加两三张图，没有成排的数字表了。三个小区时，In short 大约一屏半，其余每个一屏多一点。</li>
+<li><b>能用图就不用文字</b>：
+  <ul>
+  <li>In short 新加了“Where each stands”：价格、面积、地块、建成年份、高峰通勤、HOA 各一条线，小区是线上的编号圆点，好的那一头是绿色。差不多的项目不画线，只写一句“About the same”。</li>
+  <li>Homes：成交价区间、房子大小、每月持有成本三张图。</li>
+  <li>Community：入口和泳池的照片并排、设施点阵（有是实心点，没有是空心）、HOA 柱。</li>
+  <li>Convenience：通勤柱（下半截不堵车，上半截是高峰多出来的）、最近的超市 / 公园 / 五金店 / 医院四排距离条。</li>
+  <li>Schools：圆环。</li>
+  </ul></li>
+<li><b>喜欢 facts</b>：每张卡右上角有“5 facts ›”，点开是一页：每条事实下面一句解释，再下面是出处。Explore 页上我放在名字条下面、格子上面：左边 Good to know，右边 Trade-off，各两条，点“All 5 ›”看全部。</li>
+</ol>
+<div class="note">小区不再用三种颜色区分，改成编号：照片角上的 ①②③，线上的圆点和卡片上是同一个编号，跟 app 里地图上的编号点是一个样子。</div>
+</section>
+
+<section>
+<div class="ask">
+<p><b>请回：</b></p>
+<ol>
+<li>这一版可以开始在 app 里做吗？哪里还不对直接说。</li>
+<li>七个 tab 并成五个的并法可以吗（Cost → Homes，Safety → Convenience）？</li>
+<li>Explore 页上 Facts 放在名字条下面、格子上面，可以吗？</li>
+<li>这 1,090 条 facts 上线前，要不要先给你一页扫一遍？我只抽看了几个小区。</li>
+</ol>
+</div>
+</section>
+</div>
+</body>
+</html>
