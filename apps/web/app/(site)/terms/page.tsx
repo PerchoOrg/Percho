@@ -12,10 +12,14 @@ export const metadata = {
  * is the wider one the owner approved on 2026-12-05: every uploader,
  * derivative works, AI processing, use in Percho's tours), Spotlights, shared
  * videos, and a copyright contact with a 24-hour takedown. NOT reviewed by
- * counsel — the governing-law clause is the owner's to confirm (the company is
- * a Georgia corporation; the clause still names Delaware).
+ * counsel. The governing law is Georgia's, where the company is incorporated
+ * (phase1161; owner 2026-12-23: 「好」 — the clause had named Delaware since
+ * September).
  * 2026-12-22 (phase1160): a review is read before it shows (phase631); §5 said
  * it showed as soon as it was posted.
+ * phase1161: §7 says a buyer can write to an agent in the app (phase1137;
+ * owner: 「好」); §10's way to Delete account is the one through Settings,
+ * with the older build's beside it while both are on phones.
  */
 export default function TermsPage() {
   return (
@@ -98,10 +102,11 @@ export default function TermsPage() {
         or alter them, or present a Percho tour as your own work.
       </p>
 
-      <h2>7. Tour requests</h2>
+      <h2>7. Tour requests and messages</h2>
       <p>
         When you request a tour of a home, we forward your name, contact details and message to the
-        agent responsible for that home. The contact button on an agent&apos;s own card opens your
+        agent responsible for that home. You can also write to an agent in the app; the agent sees
+        your name and what you write. The contact button on an agent&apos;s own card opens your
         phone or mail app instead. Percho is not a party to any conversation or transaction that
         follows, and does not guarantee that an agent will respond.
       </p>
@@ -126,7 +131,8 @@ export default function TermsPage() {
       <h2>10. Termination</h2>
       <p>
         We may suspend or terminate accounts that violate these Terms. You may delete your account
-        at any time in the app: You, then your account, then Delete account.
+        at any time in the app: You, then Settings, then Delete account (in an older version of the
+        app: You, then your account, then Delete account).
       </p>
 
       <h2>11. Disclaimers</h2>
@@ -145,7 +151,7 @@ export default function TermsPage() {
 
       <h2>13. Governing law</h2>
       <p>
-        These Terms are governed by the laws of the State of Delaware, without regard to
+        These Terms are governed by the laws of the State of Georgia, without regard to
         conflict-of-laws rules.
       </p>
 

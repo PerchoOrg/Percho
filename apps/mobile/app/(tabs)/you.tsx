@@ -1,5 +1,40 @@
 /**
- * You tab (spec-v3 05 §5.3) — recent, preferences, settings, account.
+ * You tab (spec-v3 05 §5.3) — recent, preferences, the way to Settings, and
+ * the foot.
+ *
+ * ── phase1161 (owner, 2026-12-23: 「重新设计you tab」, three drawings,
+ *    `/demos/you-tab-v4` … `v6`, then 「做」) ─────────────────────────────────
+ *   · Signed out, the way in is a card under the title: a line and a
+ *     full-width button (「好」 to "A"). It was a green "Sign in" at the
+ *     title's right (phase674; 2026-12-04: 「注册的按钮不明显」 had made it
+ *     a filled button).
+ *   · The title's right is an agent's photo and nothing else, and opens
+ *     their card (`/account`). A signed-in buyer has nothing there: what an
+ *     account can do is on Settings. (2026-12-04: 「我的意思是都放到右上角」
+ *     put the whole account there.)
+ *   · YOUR PREFERENCES is what the buyer said and nothing else. "From the
+ *     places you liked" is gone (「需要有这个部分吗？」, then 「其他按照你的
+ *     想法」): four figures read off the hearted places, not to be tapped and
+ *     read by nothing — and signed out, where nothing can be hearted, only
+ *     ever its empty sentence. "Reset preferences" left the card for
+ *     Settings (「这个能藏的深一点吗」).
+ *   · Sound, Subtitles and Language are on `/settings`, one row here (「能
+ *     合并吗」, 「好」): the card under the preferences had no heading and
+ *     read as part of them (「your preferneces 和下面的setting都连着」), and
+ *     the Account page had a "Settings" of its own. Anyone can open it, so
+ *     the reason Subtitles came to this tab in phase1083 — a signed-out
+ *     person could not reach the Account page — is met there.
+ *   · The foot (「privacy terms credits 还有最后的注脚重新设计一下 比如
+ *     contact可以单独button」, 「好」 to "a"): "Send feedback" (「这个留在
+ *     you这一页面的底下」) and "Contact us" as two grey buttons — mail to
+ *     hello@percho.co, back after phase670 took "Contact & support" away —
+ *     then Privacy, Terms and Credits as three words apart, then the version
+ *     and FMLS's line in fine print. That line's words are FMLS rule 13.8's
+ *     and stay as they are, the address in it too.
+ *
+ * What follows is the tab's history; where it speaks of the liked places'
+ * facts, the settings card, the account's picture or the footer, the block
+ * above is what stands.
  *
  * ── phase276 layout (owner, 2026-09-11: "a lot of sections there and people
  *    will get confused") — eight sections became six ─────────────────────────
@@ -87,7 +122,6 @@
  *     phase670 (Send feedback replaces it); account deletion is on `/account`.
  */
 import { TECHNICAL_ENTITY_STATEMENT } from "@percho/shared/fmls";
-import { LANG_NAMES } from "@percho/shared/lang";
 import Constants from "expo-constants";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -97,25 +131,21 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Switch,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { AnswerSheet } from "../../components/you/AnswerSheet";
-import { LanguageSheet } from "../../components/you/LanguageSheet";
 import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
-import { Alert } from "../../lib/lang/alert";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { answeredRows } from "../../lib/you/answered";
-import { accountInitial, nameInitials } from "../../lib/you/initial";
-import { type LikedPlace, likedFacts } from "../../lib/you/liked-facts";
+import { nameInitials } from "../../lib/you/initial";
 import { prioritySummary } from "../../lib/you/priority-summary";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -124,8 +154,6 @@ import { useFunnelStore } from "../../state/funnel";
 import { useLangStore } from "../../state/lang";
 import { usePriorityStore } from "../../state/priorities";
 import { useSavedStore } from "../../state/saved";
-import { useSoundStore } from "../../state/sound";
-import { useSubtitlesStore } from "../../state/subtitles";
 import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -226,7 +254,6 @@ export default function YouTab() {
 	const insets = useSafeAreaInsets();
 	const homesOn = useHomesOn();
 	const signals = useFeedSession((s) => s.signals);
-	const clearSignals = useFeedSession((s) => s.clearSignals);
 	const allRecent = useFeedSession((s) => s.recent);
 	// Snapshots persist on the device, so an earlier build's listing swipes are
 	// still in the store; the communities-only build does not show them.
@@ -241,13 +268,7 @@ export default function YouTab() {
 	const weights = usePriorityStore((s) => s.weights);
 	const [prioritiesOpen, setPrioritiesOpen] = useState(false);
 
-	const soundOn = useSoundStore((s) => s.soundOn);
-	const toggleSound = useSoundStore((s) => s.toggle);
-	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
-	const setSubtitlesOn = useSubtitlesStore((s) => s.setSubtitlesOn);
-
 	const lang = useLangStore((s) => s.lang);
-	const [languageOpen, setLanguageOpen] = useState(false);
 
 	const session = useAuthStore((s) => s.session);
 	const agentFor = useAgentStore((s) => s.userId);
@@ -272,41 +293,6 @@ export default function YouTab() {
 		enabled: true,
 	});
 
-	const likes =
-		signals.likedListingIds.length + signals.likedCommunityIds.length;
-	const tradeoffs = signals.tradeoffCount ?? 0;
-
-	/**
-	 * What the hearted places have in common. The hearts are Saved's; the
-	 * figures are the ones each place's card prints, from the pool the feed
-	 * reads — every filmed community and city is in its first page.
-	 */
-	const savedItems = useSavedStore((s) => s.items);
-	const places = useMemo(
-		(): LikedPlace[] => [
-			...pool.communities.map((c) => ({
-				id: c.id,
-				kind: "community" as const,
-				city: c.city,
-				...(c.glance ? { glance: c.glance } : {}),
-			})),
-			...pool.geoUnits.map((u) => ({
-				id: `area-${u.id}`,
-				kind: "area" as const,
-				city: u.name,
-				...(u.glance ? { glance: u.glance } : {}),
-			})),
-		],
-		[pool.communities, pool.geoUnits],
-	);
-	const liked = useMemo(
-		() =>
-			likedFacts(
-				savedItems.map((x) => x.id),
-				places,
-			),
-		[savedItems, places],
-	);
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
 	 * a row that opens to be turned or taken back (phase741).
@@ -315,22 +301,6 @@ export default function YouTab() {
 	const [editing, setEditing] = useState<string | null>(null);
 	const removeAnswer = useFeedSession((s) => s.removeAnswer);
 	const flipAnswer = useFeedSession((s) => s.flipAnswer);
-
-	const confirmReset = () => {
-		// §5.3: no bare reset without a recap of what it erases.
-		Alert.alert(
-			"Reset preferences?",
-			`This clears ${likes} likes, ${tradeoffs} answered trade-offs and your area history. Everything you saved stays saved.`,
-			[
-				{ text: "Cancel", style: "cancel" },
-				{
-					text: "Reset",
-					style: "destructive",
-					onPress: () => clearSignals(),
-				},
-			],
-		);
-	};
 
 	return (
 		<ScrollView
@@ -341,46 +311,48 @@ export default function YouTab() {
 				paddingHorizontal: 20,
 			}}
 		>
-			{/* The account is the picture at the right of the title (phase674;
-			    owner 2026-12-04: 「我的意思是都放到右上角」): an agent's photo, else
-			    an initial; "Sign in" when signed out. It opens `/account`, which
-			    holds what the agent's card row and its Personal Voice row held
-			    (phase672 had briefly made that row the way in instead). */}
+			{/* The title, and at its right an agent's own photo — the way to
+			    their card. Nobody else has anything there (phase1161). */}
 			<View style={styles.top}>
 				<Text style={styles.title}>You</Text>
-				{session ? (
+				{agentOwn && agent ? (
 					<Pressable
 						onPress={() => router.push("/account")}
 						hitSlop={8}
 						accessibilityRole="button"
-						accessibilityLabel="Your account"
+						accessibilityLabel="Your agent card"
 					>
-						{agentOwn && agent?.photoUrl ? (
+						{agent.photoUrl ? (
 							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
 						) : (
 							<View style={styles.me}>
-								<Text style={styles.meTxt}>
-									{agentOwn && agent
-										? nameInitials(agent.name)
-										: accountInitial(session.user.email)}
-								</Text>
+								<NativeText style={styles.meTxt}>
+									{nameInitials(agent.name)}
+								</NativeText>
 							</View>
 						)}
 					</Pressable>
-				) : (
-					// A filled button, not a word (owner 2026-12-04: 「注册的按钮
-					// 不明显」 — the green text alone did not read as one).
+				) : null}
+			</View>
+
+			{/* Signed out: what an account is for, and the one green button on
+			    the page (`/demos/you-tab-v4`, "A"). */}
+			{!session && (
+				<View style={styles.signIn}>
+					<Text style={styles.signInHead}>Sign in to Percho</Text>
+					<Text style={styles.signInSub}>
+						Save the places you like and message agents.
+					</Text>
 					<Pressable
 						onPress={() => router.push("/auth")}
 						onPressIn={() => haptics.press()}
-						hitSlop={8}
 						accessibilityRole="button"
 						style={({ pressed }) => [styles.signInBtn, pressed && styles.down]}
 					>
-						<Text style={styles.signInTxt}>Sign in</Text>
+						<Text style={styles.signInTxt}>Sign in or create account</Text>
 					</Pressable>
-				)}
-			</View>
+				</View>
+			)}
 
 			{/*
 			 * RECENT — what the buyer just watched or did, and where to choose again.
@@ -412,13 +384,13 @@ export default function YouTab() {
 				</>
 			)}
 
-			{/* Declared, then inferred — two groups, one card (see header). Open
-			    for an agent too (phase935; owner: 「preference 不要隐藏」 —
-			    phase890 had folded it to one row on an agent's tab). */}
+			{/* What the buyer said. Open for an agent too (phase935; owner:
+			    「preference 不要隐藏」 — phase890 had folded it to one row on an
+			    agent's tab). */}
 			<Text style={styles.sectionHead}>Your preferences</Text>
 			<View style={styles.card}>
-				{/* What the buyer said, as one row: the ones set high, by name. The
-				    five rows and their dots are in the sheet (phase1083). */}
+				{/* As one row: the ones set high, by name. The five rows and their
+				    dots are in the sheet (phase1083). */}
 				<Pressable
 					style={[styles.row, styles.rowFirst]}
 					onPress={() => setPrioritiesOpen(true)}
@@ -432,27 +404,6 @@ export default function YouTab() {
 						<Text style={styles.chevron}>›</Text>
 					</View>
 				</Pressable>
-
-				{/* What Percho can SEE, beside what the buyer said: the four figures
-				    their hearted places share. Facts off those places' own cards —
-				    never a score, and never a guess at who the buyer is. */}
-				<Text style={[styles.groupHead, styles.groupHeadSplit]}>
-					From the places you liked
-				</Text>
-				{liked.rows.length === 0 ? (
-					<Text style={styles.emptyLine}>
-						Like a few places and what they have in common shows up here.
-					</Text>
-				) : (
-					liked.rows.map((row) => (
-						<View key={row.label} style={styles.factRow}>
-							<Text style={styles.factLabel}>{row.label}</Text>
-							<Text style={styles.factValue} numberOfLines={1}>
-								{row.value}
-							</Text>
-						</View>
-					))
-				)}
 				{said.length > 0 && (
 					<>
 						<Text style={[styles.groupHead, styles.groupHeadSplit]}>
@@ -474,86 +425,62 @@ export default function YouTab() {
 						))}
 					</>
 				)}
-				{/* The reset lives with what it resets. The confirm carries the
-				    scope (§5.3: no bare reset without a recap). */}
-				<Pressable
-					style={styles.row}
-					onPress={confirmReset}
-					accessibilityRole="button"
-				>
-					<Text style={styles.rowDanger}>Reset preferences</Text>
-				</Pressable>
 			</View>
 
-			{/* One card, no heading (phase670; owner: 「you里的section太多」):
-			    the two switches, and the way to write to us (`/feedback`). */}
+			{/* Sound, Subtitles, Language, the account: one page (`/settings`).
+			    The word is written in English too, so the row — and Language
+			    behind it — is found again from a language chosen by mistake
+			    (phase1123's rule for the Language row, which stood here). */}
 			<View style={[styles.card, styles.lastCard]}>
-				<View style={[styles.row, styles.rowFirst]}>
-					<Text style={styles.rowLabel}>Sound</Text>
-					<Switch
-						value={soundOn}
-						onValueChange={toggleSound}
-						trackColor={{ true: colors.pos }}
-					/>
-				</View>
-				{/* Films' subtitles (phase990): on unless turned off here. On the
-				    Account page until phase1083, out of a signed-out person's reach. */}
-				<View style={styles.row}>
-					<Text style={styles.rowLabel}>Subtitles</Text>
-					<Switch
-						value={subtitlesOn}
-						onValueChange={setSubtitlesOn}
-						trackColor={{ true: colors.pos }}
-						accessibilityLabel="Subtitles"
-					/>
-				</View>
-				{/* The word is written in English too, so the row is found again from
-				    a language chosen by mistake (phase1123). */}
 				<Pressable
-					style={styles.row}
-					onPress={() => setLanguageOpen(true)}
+					style={[styles.row, styles.rowFirst]}
+					onPress={() => router.push("/settings")}
 					accessibilityRole="button"
 				>
 					<View style={styles.rowWords}>
-						<Text style={styles.rowLabel}>Language</Text>
+						<Text style={styles.rowLabel}>Settings</Text>
 						{lang !== "en" && (
-							<NativeText style={styles.rowLabel}> · Language</NativeText>
+							<NativeText style={styles.rowLabel}> · Settings</NativeText>
 						)}
 					</View>
-					<View style={styles.rowEnd}>
-						<NativeText style={styles.rowValue}>{LANG_NAMES[lang]}</NativeText>
-						<Text style={styles.chevron}>›</Text>
-					</View>
-				</Pressable>
-				<Pressable
-					style={styles.row}
-					onPress={() => router.push("/feedback")}
-					accessibilityRole="button"
-				>
-					<Text style={styles.rowLabel}>Send feedback</Text>
 					<Text style={styles.chevron}>›</Text>
 				</Pressable>
 			</View>
 
-			{/* References — the pages the store listing points at (they open in
-			    the system browser, so one source) and the build. Account
-			    deletion moved to `/account` in phase670. */}
-			<View style={styles.footer}>
-				<View style={styles.footerLinks}>
-					{LINKS.map((l, i) => (
-						<Text key={l.href} style={styles.footerTxt}>
-							{i > 0 ? " · " : ""}
-							<Text
-								style={styles.footerLink}
-								onPress={() => void openLink(l.href)}
-								accessibilityRole="link"
-							>
-								{l.label}
-							</Text>
-						</Text>
-					))}
-				</View>
-				<Text style={styles.footerTxt}>
+			{/* Two ways to write to us: the form (`/feedback`), and mail. */}
+			<View style={styles.footBtns}>
+				<Pressable
+					style={({ pressed }) => [styles.footBtn, pressed && styles.down]}
+					onPress={() => router.push("/feedback")}
+					accessibilityRole="button"
+				>
+					<Text style={styles.footBtnTxt}>Send feedback</Text>
+				</Pressable>
+				<Pressable
+					style={({ pressed }) => [styles.footBtn, pressed && styles.down]}
+					onPress={() => void openLink(CONTACT)}
+					accessibilityRole="button"
+				>
+					<Text style={styles.footBtnTxt}>Contact us</Text>
+				</Pressable>
+			</View>
+
+			{/* References — the pages the store listing points at (one source:
+			    they open over the app), then the build. */}
+			<View style={styles.links}>
+				{LINKS.map((l) => (
+					<Pressable
+						key={l.href}
+						onPress={() => void openLink(l.href)}
+						hitSlop={LINK_SLOP}
+						accessibilityRole="link"
+					>
+						<Text style={styles.link}>{l.label}</Text>
+					</Pressable>
+				))}
+			</View>
+			<View style={styles.fine}>
+				<Text style={styles.fineTxt}>
 					Percho {Constants.expoConfig?.version ?? "?"}
 					{buildLabel()}
 				</Text>
@@ -562,17 +489,13 @@ export default function YouTab() {
 				    to everyone since phase562, while `LISTINGS_IN_APP` (homes in
 				    the main feed) stayed off and hid this line with it. */}
 				{(LISTINGS_IN_APP || homesOn) && (
-					<Text style={styles.footerTxt}>{TECHNICAL_ENTITY_STATEMENT}</Text>
+					<Text style={styles.fineTxt}>{TECHNICAL_ENTITY_STATEMENT}</Text>
 				)}
 			</View>
 
 			<PrioritiesSheet
 				visible={prioritiesOpen}
 				onClose={() => setPrioritiesOpen(false)}
-			/>
-			<LanguageSheet
-				visible={languageOpen}
-				onClose={() => setLanguageOpen(false)}
 			/>
 			<AnswerSheet
 				answer={said.find((row) => row.cardId === editing) ?? null}
@@ -603,6 +526,12 @@ const LINKS = [
 	{ label: "Credits", href: "https://www.percho.co/credits" },
 ] as const;
 
+/** Where "Contact us" writes: the address FMLS's line names. */
+const CONTACT = "mailto:hello@percho.co";
+
+/** A link is a word; its touch is wider than it. */
+const LINK_SLOP = { top: 12, bottom: 12, left: 10, right: 10 } as const;
+
 /** " (build 2)" from app.json; empty in Expo Go where there is no build. */
 function buildLabel(): string {
 	const build =
@@ -613,7 +542,7 @@ function buildLabel(): string {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	/** The title, and the account's picture (or "Sign in") at its right. */
+	/** The title, and an agent's picture at its right. */
 	top: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -632,17 +561,30 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	meTxt: { ...textStyles.headline, color: colors.ink },
+	/** White on white is 1:1 — the hairline is what makes this a card. */
+	signIn: {
+		borderRadius: radii.tile,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		padding: 16,
+	},
+	signInHead: { ...textStyles.sectionHead, color: colors.ink },
+	signInSub: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		marginTop: 4,
+		marginBottom: 14,
+	},
 	signInBtn: {
 		backgroundColor: colors.cta,
-		borderRadius: 20,
-		minHeight: 40,
-		paddingHorizontal: 18,
+		borderRadius: radii.pill,
+		minHeight: 48,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	signInTxt: { ...textStyles.headline, color: colors.onCard },
 	down: { opacity: 0.7 },
-	/** The card under the preferences carries no heading, so it keeps the heading's gap. */
+	/** The Settings row's card carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	/** A section's head — the app's one style for it (phase940). */
 	sectionHead: {
@@ -659,11 +601,6 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		paddingHorizontal: 14,
 		paddingVertical: 6,
-	},
-	emptyLine: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		paddingVertical: 12,
 	},
 	/** A horizontal strip bleeds to the screen edge, past the page padding. */
 	strip: { marginHorizontal: -20 },
@@ -695,7 +632,7 @@ const styles = StyleSheet.create({
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
-	/** One fact off the liked places: what it is about, then the figure. */
+	/** One answer: what was said, then the ›. */
 	factRow: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -704,12 +641,6 @@ const styles = StyleSheet.create({
 		paddingVertical: 10,
 	},
 	factLabel: { ...textStyles.headline, color: colors.ink },
-	factValue: {
-		...textStyles.headline,
-		flexShrink: 1,
-		textAlign: "right",
-		color: colors.ink,
-	},
 	/** A grouped-list row: label left, control or chevron right. */
 	row: {
 		flexDirection: "row",
@@ -732,14 +663,27 @@ const styles = StyleSheet.create({
 		marginLeft: 12,
 	},
 	rowValue: { ...textStyles.footnote, flexShrink: 1, color: colors.ink2 },
-	rowDanger: { ...textStyles.body, color: colors.neg },
 	chevron: { fontSize: 26, lineHeight: 28, color: colors.ink3 },
-	footer: { alignItems: "center", gap: 4, marginTop: 26 },
-	footerLinks: {
+	footBtns: { flexDirection: "row", gap: 10, marginTop: 16 },
+	footBtn: {
+		flex: 1,
+		minHeight: 46,
+		borderRadius: radii.pill,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 8,
+	},
+	footBtnTxt: { ...textStyles.headline, fontSize: 16, color: colors.ink },
+	links: {
 		flexDirection: "row",
 		flexWrap: "wrap",
 		justifyContent: "center",
+		columnGap: 36,
+		rowGap: 12,
+		marginTop: 22,
 	},
-	footerTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink3 },
-	footerLink: { color: colors.ink2 },
+	link: { ...textStyles.footnote, color: colors.ink2 },
+	fine: { alignItems: "center", gap: 4, marginTop: 14 },
+	fineTxt: { ...textStyles.note, color: colors.ink3, textAlign: "center" },
 });

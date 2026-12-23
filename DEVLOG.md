@@ -29,6 +29,32 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 01:22 UTC — phase1161: the You tab and Settings built as drawn; the terms under Georgia law
+
+**Owner**: 「做」, after three drawings (`/demos/you-tab-v4` … `v6`, phase1153 / 1156 / 1157): 「好」 to the sign-in card "A", to one Settings page, to the foot "a", to Settings' two named groups. To the two questions phase1160 left him — Georgia for the terms' governing law, a sentence on in-app messages — 「好」 and 「好」.
+**The You tab** (`app/(tabs)/you.tsx`)
+- Signed out: a card under the title — "Sign in to Percho", one line, a full-width green button. No button at the title's right.
+- The title's right is an agent's photo, and opens their card. A signed-in buyer has nothing there.
+- Your preferences: "What matters to you" and the answers given ("You said"). "From the places you liked" is gone (`lib/you/liked-facts.ts` and its test deleted with it); "Reset preferences" left the card.
+- One row, "Settings", where the card of switches was. In another language the row says the word in English too, as the Language row behind it does: the way back from a language chosen by mistake now runs through this row.
+- The foot: "Send feedback" and "Contact us" as two grey buttons (mail to hello@percho.co), Privacy / Terms / Credits as three words, the version and FMLS's line at 12 pt.
+**Settings** (`app/settings.tsx`, new; `lib/you/account-rows.ts`)
+- General, for everyone: Sound, Subtitles, Language, Reset preferences.
+- Account, signed in: Personal Voice (an agent) or "Claim agent profile" (an account that is not one; was "I'm an agent"), then Change password and Delete account — always the last two, together, by `accountRows` and its test. "Sign out" a grey button under the group, the email under it.
+**Two pages of their own**: `app/reset-preferences.tsx` — what it clears, what it leaves, the button, no second question (the page is §5.3's recap; the alert that counted likes is gone); `app/delete-account.tsx` — what goes, the red button, then the question there always was.
+**`app/account.tsx`** is an agent's card and nothing else, titled "Agent card", English.
+**Words**: sixteen lines added to `lang-words/account.ts` in four languages; six that no screen draws any more taken out (the liked places' three, the reset alert's two, "I'm an agent").
+**The site**: Terms §13 names Georgia; §7 is "Tour requests and messages" and says a buyer can write to an agent in the app. Terms §10 and Privacy §4 give the way to Delete account through Settings, with the older build's in brackets — both are on phones until every build has this.
+**Decisions, mine**
+- "Claim agent profile", three words for his two (「claim agent」): told on the drawing and in chat; he did not object. One line to change if he wants his own.
+- The delete page lists "Your preferences and reviews" — the drawing said "Your preferences". Reviews do go (cascade), and the privacy policy says so.
+- 「最底下也有个email 去掉底下那个？」 — not done. FMLS's line is what FMLS saw before the licence (phase307) and the site's footer is the same sentence; answered with that and with keeping both. His to overrule; the question to FMLS is drafted on his word.
+- Not changed yet: `/agents` on the site still says "You, then your account, then "I'm an agent"". It is how an agent finds the row today, so it is reworded with the OTA, not before.
+**Checks**: typecheck clean; tests mobile 1506 (the liked facts' and the corner letter's went, `accountRows`' five came), web 2656; no unreachable file; `pnpm lint` stops at the same nine errors of others in `apps/web/lib/cities` and `lib/poi`, none in this change. Drawn in Chrome from the real components on mocked data, 25 states: the tab signed out, in Chinese, as a buyer, as an agent; Settings signed out, as a buyer, as an agent with and without a voice, in Chinese; both pages in English and Chinese, the delete page for an agent; the agent's card. Followed: the Settings row, the photo, the sign-in button, each Account row to its page, Reset (three Recent rows to none, and back), Delete to its question.
+**Not checked**: on a phone. "Contact us" opening Mail, and Sign out, which the harness cannot do.
+**Known, not this change's**: deleting an agent's account can fail where a row elsewhere names the agent without a cascade (`leads.agent_id`, `schools.recorded_by`); the app then says it could not delete.
+**Next steps**: 「ota」 on his word — then `/agents`' sentence, and the release notes say it is out. Owed to 39 with the rest once 1.2.1 is released.
+
 ## 2026-12-23 01:05 UTC — phase1160: the pages the You tab opens, read against the code — four statements corrected
 
 **Owner**, after `/demos/you-tab-v6`: 「每个能点击的网页也重新review一下 保证是正确并且好看的」 — the pages the You tab's foot opens in the browser: Privacy, Terms, Credits (and Contact and Fair Housing, which they link to).
