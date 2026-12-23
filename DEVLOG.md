@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 21:30 UTC — phase1205: the comparison in five tabs, drawn before said; the facts on a sheet and on the place page (`/demos/compare-v5`)
+
+**Objective**: owner on `/demos/compare-v4` (A mine, B Codex's): 「tab太多 精简到一屏能放下 / 喜欢tradeoff / 每一个tab尽量短 切中要害 / 能用图表的话不要纯文字 / 喜欢codex那个facts 甚至可以放到explore页面里 / 再设计 不用codex了 就fable来做」.
+**Read as**: fewer tabs, the row of them whole on the screen; the Trade-off stays; a tab is a sentence and a few drawings, not rows of figures; the researched lines are "facts" a place has, opened as B opened them, and wanted on the place page too; this pass is mine alone.
+**Drawn** (`apps/web/public/demos/compare-v5/`: `index.html` in Chinese, `app.html` the comparison full-screen with 2 / 3 / 5 places and the buyer's state, `explore.html` the place page; one `data.js` with the finished backfill's lines):
+- **Five tabs in one row**: In short · Homes · Community · Convenience · Schools. Cost is a drawing in Homes ("A month to hold"); Safety is a row in Convenience (the hospital) and one sentence at its foot (the flood zone).
+- **A place is a number**: ① ② ③ on its photograph, on its dots and on its card — the map's numbered pins — where v1–v2 used three colours and v3–v4 had only the column.
+- **In short**: one sentence — what the least expensive place costs less than the most, and for what ("Three Bridges costs $397K less than Windward — for homes 1,500 sq ft smaller and a rush-hour drive 23 min longer"), or the budget's reach when it is known. Then "Where each stands": a line a measure (price, home size, lot, year built, rush drive, HOA fee) with every place a numbered dot on it and the end worth having in green; a measure the places do not differ on is not drawn, it is named in one grey line. Then a card a place in v4-A's two halves, two lines a side at most: the largest measured difference, then one researched line; left "$X more buys" (or "Stands out" for the least expensive), right "Trade-off". The card's button "N facts ›" opens a sheet.
+- **Facts**: the sheet lists a place's researched lines — "Good to know", then "Trade-off" — each with its sentence of why and where it comes from (the page's host, or "Percho research").
+- **Homes**: the sold range with the median (budget banded), the typical home as a column of its size with its kind, year and lot under it, a month to hold stacked. **Community**: entrance and pool photographs in lanes, what the association shares as filled and hollow points in one order down every lane, the HOA fee as columns. **Convenience**: the drive as columns split into no-traffic and what rush hour adds, then four rows of bars — groceries, a park, a hardware store, the hospital. **Schools**: rings.
+- **On the place page** (`explore.html`): under the name band and above the tiles, a "Facts" block in the same two halves, two lines a side, "All N ›" to the same sheet; the tiles under it are today's.
+**Decisions**:
+- Which tabs went: Cost and Safety, the two that were one drawing or one row. His own five words for the rest are kept, so the row fits at 14.5 pt without a scroll.
+- Numbers, not colours, for identity: the page stays one green, and a dot can carry its place into a chart that has no lanes.
+- A card's two lines a side, the rest behind "facts": his "short", and his liking for B's facts. v4-A showed five a side.
+**Not drawn**: the ways in, an agent's send, the events — unchanged from the review. No app code.
+**Checks**: every tab and the sheet read in headless Chrome at 500 pt for 2, 3 and 5 places and both buyer states; no console error.
+**Next steps**: his word, then the build — the profile field for the lines (`cleanOwnLines`), the compare screens, the place page's Facts block.
+
 ## 2026-12-23 20:59 UTC — phase1203.1: the filmed communities' own lines written — 276 communities, 1,090 lines
 
 **Objective**: the run phase1201 started on his 「补」.
