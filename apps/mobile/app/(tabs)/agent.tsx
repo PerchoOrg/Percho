@@ -42,7 +42,7 @@ import {
 } from "../../components/agent/AgentTutorial";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
-import { agentInbox } from "../../lib/agent/inbox";
+import { agentInbox, homesWaiting } from "../../lib/agent/inbox";
 import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
@@ -52,7 +52,7 @@ import { byArchive } from "../../lib/messages/marks";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
-import { useMarks } from "../../state/inbox-marks";
+import { useInboxMarks, useMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
 import { useTutorialStore } from "../../state/tutorial";
 import { colors, radii } from "../../theme/tokens";
@@ -126,6 +126,7 @@ export default function AgentScreen() {
 		[userId, clients, picks, threads, threadsFor, sent, sentFor, marks],
 	);
 	const more = shown.length - limit;
+	const setSeenHomes = useInboxMarks((s) => s.setSeenHomes);
 
 	// The first-visit walk-through (phase989): its controls, measured where
 	// they are drawn once the tab has settled, in the page's coordinates.
@@ -144,6 +145,11 @@ export default function AgentScreen() {
 			return () => setFocused(false);
 		}, []),
 	);
+	// Shown: the new homes to send are off the tab's count (phase1168). Their
+	// clients' rows still say so, until they are sent or passed over.
+	useEffect(() => {
+		if (focused && own && userId) setSeenHomes(userId, homesWaiting(picks));
+	}, [focused, own, userId, picks, setSeenHomes]);
 	const ready = own && agent !== null;
 	useEffect(() => {
 		if (!focused || !guideHydrated || guideDone || !ready || guide) return;
