@@ -1,7 +1,7 @@
 import type { BuyerThread, FoundAgent } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
 import type { BuyerPick } from "../you/agent-picks";
-import { communitiesLine, findAgents, inboxRows } from "./inbox";
+import { communitiesLine, findAgents, inboxRows, unreadRows } from "./inbox";
 
 const thread = (id: string, agentId: string, name: string, at: string) =>
 	({
@@ -160,5 +160,30 @@ describe("communitiesLine", () => {
 		expect(
 			communitiesLine({ agent: found("a3", "Sam", []), about: null }),
 		).toBe("");
+	});
+});
+
+describe("unreadRows", () => {
+	const at = "2026-12-20T10:00:00Z";
+	const rows = inboxRows(
+		[
+			{ ...thread("t1", "a1", "Vivian Xue", at), unread: true },
+			thread("t2", "a2", "Marcus Hill", at),
+		],
+		[],
+	);
+	const none = { archived: {}, unread: {}, deleted: {} };
+
+	it("counts the unread ones, by the server's word or by hand", () => {
+		expect(unreadRows(rows, none)).toBe(1);
+		expect(unreadRows(rows, { ...none, unread: { "a:a2": true } })).toBe(2);
+	});
+
+	it("does not count one archived or deleted since it last moved", () => {
+		const after = { "a:a1": "2026-12-20T11:00:00Z" };
+		const before = { "a:a1": "2026-12-20T09:00:00Z" };
+		expect(unreadRows(rows, { ...none, archived: after })).toBe(0);
+		expect(unreadRows(rows, { ...none, deleted: after })).toBe(0);
+		expect(unreadRows(rows, { ...none, archived: before })).toBe(1);
 	});
 });

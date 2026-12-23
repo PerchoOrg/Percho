@@ -5,7 +5,10 @@
  * line, send. It goes by the share sheet with the list's link — or, to a
  * client with a conversation, into it (phase1137); on the client's page the
  * sent homes are marked NEW. Unticked homes are passed over
- * and not offered again. Backing out changes nothing.
+ * and not offered again. Backing out changes nothing. "Don't send these"
+ * passes over all of them (phase1168; owner: 「不知道怎么消除这个updates」 — it
+ * was "Not now", which only went back, and Send needs one ticked): the
+ * client's page has them all the same, among the homes for sale.
  *
  * The homes stand under their community (phase947; owner: 「和community要关联
  * 一下」): its cover, name, figures and what the client said of it (liked /
@@ -178,6 +181,23 @@ export default function SendHomesScreen() {
 		router.back();
 	};
 
+	/** None of them goes: they are not offered again. */
+	const passOver = async () => {
+		setBusy(true);
+		const r = await sendPickHomes(
+			pick.id,
+			[],
+			pick.fresh.map((h) => h.id),
+		);
+		setBusy(false);
+		if (!r.ok) {
+			Alert.alert("Couldn’t save that", problem(r));
+			return;
+		}
+		void loadPicks();
+		router.back();
+	};
+
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
@@ -314,13 +334,20 @@ export default function SendHomesScreen() {
 						</Text>
 					)}
 				</Pressable>
-				<Pressable
-					onPress={() => router.back()}
-					style={styles.later}
-					accessibilityRole="button"
-				>
-					<Text style={styles.laterTxt}>Not now</Text>
-				</Pressable>
+				{pick.fresh.length > 0 ? (
+					<Pressable
+						onPress={() => void passOver()}
+						disabled={busy}
+						style={styles.later}
+						accessibilityRole="button"
+					>
+						<Text style={styles.laterTxt}>
+							{pick.fresh.length === 1
+								? "Don’t send this home"
+								: "Don’t send these"}
+						</Text>
+					</Pressable>
+				) : null}
 			</View>
 		</KeyboardAvoidingView>
 	);

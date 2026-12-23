@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InLanguage, Text } from "../../components/Text";
 import { AgentInbox } from "../../components/agent/AgentInbox";
 import { Inbox } from "../../components/messages/Inbox";
+import { closeSwiped } from "../../components/messages/SwipeRow";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -116,7 +117,7 @@ export default function ArchivedScreen() {
 	};
 
 	const page = (
-		<View style={styles.screen}>
+		<View style={styles.screen} onTouchStart={closeSwiped}>
 			<PageBar
 				onBack={() => router.back()}
 				title={TITLE}
