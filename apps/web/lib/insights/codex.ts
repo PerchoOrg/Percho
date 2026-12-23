@@ -9,17 +9,24 @@
  * a local subprocess on the Mac mini — it cannot run on Vercel, and it never
  * needs to: research is an offline job, never a request path.
  *
+ * Through `codex app-server`, not `codex exec` (owner 2026-12-23: 「我是想在codex
+ * 的ui 里看到这些调用的记录」): the Codex app lists the chats of a person's own
+ * tools and leaves out what `exec` ran, kept or not.
+ *
  * Node-only (child_process). `tour-steps/research.ts` imports it and calls it
  * on the Mac only; nothing on Vercel may call `runCodex`.
  */
 
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 
 const LEDGER_DIR = join(homedir(), '.config', 'percho');
+
+/** Where every run is started: one empty folder, so the Codex app has them together. */
+const RUNS_DIR = join(homedir(), 'Workspace', 'Percho-pipeline');
 
 export interface CodexRunOptions {
   /** Codex model slug. */
@@ -31,6 +38,8 @@ export interface CodexRunOptions {
   search?: boolean;
   /** Names the step in the ledger (`~/.config/percho/codex-ledger.jsonl`). */
   label?: string;
+  /** The community or city it is for: with the label, the chat's name in the Codex app. */
+  place?: string;
   /** Path to the codex binary. Defaults to `$CODEX_BIN`, then `~/.local/bin/codex`, then `codex`. */
   bin?: string;
 }
@@ -40,7 +49,6 @@ export interface CodexRunResult {
   text: string;
   model: string;
   reasoning: string;
-  /** Parsed from the CLI's progress output; 0 when the CLI printed none. */
   searches: number;
   tokens: number | null;
   seconds: number;
@@ -89,21 +97,138 @@ function codexBin(explicit?: string): string {
   return process.env.HOME ? join(process.env.HOME, '.local', 'bin', 'codex') : 'codex';
 }
 
-/**
- * Pure: why a run failed. The CLI prints the prompt and every search to the
- * same stream, so its own last `ERROR:` line is the reason and the tail is not.
- */
-export function codexError(stderr: string): string {
-  const said = stderr.match(/^ERROR: .+$/gm)?.at(-1);
-  return said ? said.slice('ERROR: '.length) : stderr.slice(-800);
+/** The chat's name in the Codex app: "Trilith · fact check". PURE. */
+export function runName(label: string, place?: string): string {
+  const job = label.replace(/ [0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, '');
+  return place ? `${place} · ${job}` : job;
 }
 
-/** Pure: pull the two counters the CLI prints to stderr. */
-export function parseCodexStderr(stderr: string): { searches: number; tokens: number | null } {
-  const searches = (stderr.match(/^web search:/gm) ?? []).length;
-  const m = stderr.match(/tokens used\s*\n\s*([\d,]+)/);
-  const tokens = m?.[1] ? Number(m[1].replace(/,/g, '')) : null;
-  return { searches, tokens: tokens !== null && Number.isFinite(tokens) ? tokens : null };
+/** What `codex app-server` says as a run goes: the parts read here. */
+export interface CodexEvent {
+  id?: number;
+  method?: string;
+  result?: unknown;
+  error?: { message: string };
+  params?: {
+    item?: { type: string; text?: string };
+    tokenUsage?: {
+      total: { inputTokens: number; cachedInputTokens: number; outputTokens: number };
+    };
+    turn?: { status: string; error: { message: string } | null };
+  };
+}
+
+/** The answer (its last message) and the two counters, from what was said. PURE. */
+export function readRun(events: readonly CodexEvent[]): {
+  text: string;
+  searches: number;
+  tokens: number | null;
+} {
+  const items = events.flatMap((e) =>
+    e.method === 'item/completed' && e.params?.item ? [e.params.item] : [],
+  );
+  const used = events.findLast((e) => e.method === 'thread/tokenUsage/updated')?.params?.tokenUsage
+    ?.total;
+  return {
+    text: (items.findLast((i) => i.type === 'agentMessage')?.text ?? '').trim(),
+    searches: items.filter((i) => i.type === 'webSearch').length,
+    // What `codex exec` counted: the part of the input read before is left out.
+    tokens: used ? used.inputTokens - used.cachedInputTokens + used.outputTokens : null,
+  };
+}
+
+/** One question to a `codex app-server` of its own, and everything it said until the end. */
+async function converse(
+  prompt: string,
+  of: {
+    bin: string;
+    model: string;
+    reasoning: string;
+    search: boolean;
+    name: string;
+    timeoutMs: number;
+  },
+): Promise<CodexEvent[]> {
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const child = spawn(of.bin, ['app-server', '--disable', 'plugins', '--disable', 'apps'], {
+    cwd: RUNS_DIR,
+    env: planEnv(),
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  const events: CodexEvent[] = [];
+  let asked = 0;
+  const waiting = new Map<number, (e: CodexEvent) => void>();
+  const say = (message: object) => child.stdin.write(`${JSON.stringify(message)}\n`);
+  const call = async <T>(method: string, params: object): Promise<T> => {
+    const id = ++asked;
+    const answer = await new Promise<CodexEvent>((resolve) => {
+      waiting.set(id, resolve);
+      say({ id, method, params });
+    });
+    if (answer.error) throw new Error(`codex: ${answer.error.message}`);
+    return answer.result as T;
+  };
+
+  let timer: NodeJS.Timeout | undefined;
+  const stopped = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`codex timed out after ${Math.round(of.timeoutMs / 1000)}s`)),
+      of.timeoutMs,
+    );
+    child.on('error', reject);
+    child.stdin.on('error', reject);
+    child.on('close', (code) => reject(new Error(`codex closed before it answered (${code})`)));
+  });
+  const ended = new Promise<void>((resolve, reject) => {
+    createInterface({ input: child.stdout }).on('line', (line) => {
+      const event = JSON.parse(line) as CodexEvent;
+      if (event.id !== undefined && !event.method) {
+        waiting.get(event.id)?.(event);
+        return;
+      }
+      events.push(event);
+      if (event.method !== 'turn/completed') return;
+      const turn = event.params?.turn;
+      if (turn?.status === 'completed') resolve();
+      else reject(new Error(`codex: ${turn?.error?.message ?? turn?.status}`));
+    });
+  });
+  const ask = async () => {
+    await call('initialize', {
+      clientInfo: { name: 'percho', title: 'Percho pipeline', version: '1' },
+    });
+    say({ method: 'initialized' });
+    // Not the owner's own tools: they are for his chats, and read-only does not bind them.
+    const { config } = await call<{ config: { mcp_servers?: Record<string, unknown> } }>(
+      'config/read',
+      { includeLayers: false },
+    );
+    const off = Object.keys(config.mcp_servers ?? {}).map((name) => [name, { enabled: false }]);
+    const { thread } = await call<{ thread: { id: string } }>('thread/start', {
+      model: of.model,
+      cwd: RUNS_DIR,
+      sandbox: 'read-only',
+      approvalPolicy: 'never',
+      config: {
+        web_search: of.search ? 'live' : 'disabled',
+        model_reasoning_effort: of.reasoning,
+        mcp_servers: Object.fromEntries(off),
+        notify: [],
+      },
+    });
+    await call('thread/name/set', { threadId: thread.id, name: of.name });
+    await call('turn/start', {
+      threadId: thread.id,
+      input: [{ type: 'text', text: prompt, text_elements: [] }],
+    });
+  };
+  try {
+    await Promise.race([Promise.all([ask(), ended]), stopped]);
+    return events;
+  } finally {
+    clearTimeout(timer);
+    child.kill();
+  }
 }
 
 export async function runCodex(
@@ -113,64 +238,26 @@ export async function runCodex(
   const model = opts.model ?? DEFAULT_CODEX_MODEL;
   const reasoning = opts.reasoning ?? DEFAULT_CODEX_REASONING;
   const timeoutMs = opts.timeoutMs ?? 15 * 60 * 1000;
-  // Ephemeral + read-only + its own empty cwd: the agent can search but has
-  // nothing to read or write on this machine, and leaves no session behind.
-  const dir = await mkdtemp(join(tmpdir(), 'percho-insights-'));
-  const outFile = join(dir, 'last-message.txt');
-  const args = [
-    'exec',
-    '--skip-git-repo-check',
-    // Not the owner's own config: its tools and default model are for his sessions.
-    '--ignore-user-config',
-    '--ephemeral',
-    '-s',
-    'read-only',
-    '-c',
-    `web_search="${opts.search === false ? 'disabled' : 'live'}"`,
-    '-c',
-    `model_reasoning_effort="${reasoning}"`,
-    '-m',
-    model,
-    '-o',
-    outFile,
-    '-',
-  ];
+  const label = opts.label ?? 'codex';
   const started = Date.now();
   try {
-    const stderr = await new Promise<string>((resolve, reject) => {
-      const child = spawn(codexBin(opts.bin), args, {
-        cwd: dir,
-        env: planEnv(),
-        stdio: ['pipe', 'ignore', 'pipe'],
-      });
-      let err = '';
-      child.stderr.on('data', (d: Buffer) => {
-        err += d.toString();
-      });
-      const timer = setTimeout(() => {
-        child.kill('SIGKILL');
-        reject(new Error(`codex exec timed out after ${Math.round(timeoutMs / 1000)}s`));
-      }, timeoutMs);
-      child.on('error', (e) => {
-        clearTimeout(timer);
-        reject(e);
-      });
-      child.on('close', (code) => {
-        clearTimeout(timer);
-        if (code === 0) resolve(err);
-        else reject(new Error(`codex: ${codexError(err)}`));
-      });
-      child.stdin.end(prompt);
-    });
-    const text = (await readFile(outFile, 'utf8')).trim();
-    if (!text) throw new Error('codex exec produced no final message');
-    const { searches, tokens } = parseCodexStderr(stderr);
+    const { text, searches, tokens } = readRun(
+      await converse(prompt, {
+        bin: codexBin(opts.bin),
+        model,
+        reasoning,
+        search: opts.search !== false,
+        name: runName(label, opts.place),
+        timeoutMs,
+      }),
+    );
+    if (!text) throw new Error('codex gave no final message');
     const seconds = Math.round((Date.now() - started) / 1000);
-    record({ label: opts.label ?? 'codex', model, reasoning, ok: true, searches, tokens, seconds });
+    record({ label, model, reasoning, ok: true, searches, tokens, seconds });
     return { text, model, reasoning, searches, tokens, seconds };
   } catch (err) {
     record({
-      label: opts.label ?? 'codex',
+      label,
       model,
       reasoning,
       ok: false,
@@ -178,7 +265,5 @@ export async function runCodex(
       error: (err as Error).message.slice(-300),
     });
     throw err;
-  } finally {
-    await rm(dir, { recursive: true, force: true });
   }
 }
