@@ -3,6 +3,9 @@
  * which they archived, and when, and which they marked unread. Kept on the
  * phone, a user at a time — a mark is a way of keeping one's own list, and
  * nothing the other side or the server acts on (`lib/messages/marks.ts`).
+ *
+ * And which new homes to send an agent has looked at (phase1168): the count
+ * on the Agent tab is of the others.
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useMemo } from "react";
@@ -18,10 +21,16 @@ interface InboxMarksState {
 	unread: Record<string, true>;
 	/** mark → when the row was deleted from this phone's lists (phase1154). */
 	deleted: Record<string, string>;
+	/** The new homes to send there were when the Agent tab was last shown. */
+	seenHomes: readonly string[];
 	setArchived: (userId: string, mark: string, on: boolean) => void;
 	setDeleted: (userId: string, mark: string) => void;
 	setUnread: (userId: string, mark: string, on: boolean) => void;
+	/** All there are now: one sent, passed over or sold needs no remembering. */
+	setSeenHomes: (userId: string, ids: readonly string[]) => void;
 }
+
+const NO_HOMES: readonly string[] = [];
 
 const without = <V>(all: Record<string, V>, key: string): Record<string, V> => {
 	const { [key]: _gone, ...rest } = all;
@@ -38,16 +47,19 @@ export const useInboxMarks = create<InboxMarksState>()(
 							archived: get().archived,
 							unread: get().unread,
 							deleted: get().deleted,
+							seenHomes: get().seenHomes,
 						}
-					: { archived: {}, unread: {}, deleted: {} };
+					: { archived: {}, unread: {}, deleted: {}, seenHomes: NO_HOMES };
 			return {
 				userId: null,
 				archived: {},
 				unread: {},
 				deleted: {},
+				seenHomes: NO_HOMES,
 				setDeleted: (userId, mark) => {
 					const mine = own(userId);
 					set({
+						...mine,
 						userId,
 						archived: without(mine.archived, mark),
 						unread: without(mine.unread, mark),
@@ -57,9 +69,8 @@ export const useInboxMarks = create<InboxMarksState>()(
 				setArchived: (userId, mark, on) => {
 					const mine = own(userId);
 					set({
+						...mine,
 						userId,
-						unread: mine.unread,
-						deleted: mine.deleted,
 						archived: on
 							? { ...mine.archived, [mark]: new Date().toISOString() }
 							: without(mine.archived, mark),
@@ -70,13 +81,21 @@ export const useInboxMarks = create<InboxMarksState>()(
 					if (on === (mine.unread[mark] === true) && get().userId === userId)
 						return;
 					set({
+						...mine,
 						userId,
-						archived: mine.archived,
-						deleted: mine.deleted,
 						unread: on
 							? { ...mine.unread, [mark]: true }
 							: without(mine.unread, mark),
 					});
+				},
+				setSeenHomes: (userId, ids) => {
+					const mine = own(userId);
+					if (
+						ids.length === mine.seenHomes.length &&
+						ids.every((id, i) => id === mine.seenHomes[i])
+					)
+						return;
+					set({ ...mine, userId, seenHomes: ids });
 				},
 			};
 		},
@@ -88,6 +107,7 @@ export const useInboxMarks = create<InboxMarksState>()(
 				archived: s.archived,
 				unread: s.unread,
 				deleted: s.deleted,
+				seenHomes: s.seenHomes,
 			}),
 		},
 	),
@@ -100,16 +120,18 @@ export function useMarks(userId: string | null): {
 	archived: Readonly<Record<string, string>>;
 	unread: Readonly<Record<string, true>>;
 	deleted: Readonly<Record<string, string>>;
+	seenHomes: readonly string[];
 } {
 	const mine = useInboxMarks((s) => userId !== null && s.userId === userId);
 	const archived = useInboxMarks((s) => s.archived);
 	const unread = useInboxMarks((s) => s.unread);
 	const deleted = useInboxMarks((s) => s.deleted);
+	const seenHomes = useInboxMarks((s) => s.seenHomes);
 	return useMemo(
 		() =>
 			mine
-				? { archived, unread, deleted }
-				: { archived: NONE, unread: NONE, deleted: NONE },
-		[mine, archived, unread, deleted],
+				? { archived, unread, deleted, seenHomes }
+				: { archived: NONE, unread: NONE, deleted: NONE, seenHomes: NO_HOMES },
+		[mine, archived, unread, deleted, seenHomes],
 	);
 }

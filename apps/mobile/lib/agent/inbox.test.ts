@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { InboxRow } from "../messages/inbox";
 import type { PickListItem } from "./api";
 import { clientAt } from "./clients";
-import { agentInbox } from "./inbox";
+import { agentInbox, clientsWaiting, homesWaiting } from "./inbox";
 
 const now = new Date(2026, 11, 21, 12, 0);
 const at = (day: number, hour = 9, minute = 41) =>
@@ -22,6 +22,7 @@ const list = (patch: Partial<PickListItem> = {}): PickListItem => ({
 	watched: 0,
 	openedAt: null,
 	newHomes: 0,
+	freshIds: [],
 	closed: false,
 	draft: false,
 	createdAt: at(18),
@@ -178,5 +179,54 @@ describe("agentInbox", () => {
 			["Daniel", true],
 			["Emily", false],
 		]);
+	});
+});
+
+describe("clientsWaiting", () => {
+	const marks = { archived: {}, unread: {}, deleted: {}, seenHomes: [] };
+	const grace = client({ key: "p1", threadId: null, pickIds: ["p1", "p2"] });
+	const lists = [
+		list({ newHomes: 2, freshIds: ["h1", "h2"] }),
+		list({ id: "p2", newHomes: 1, freshIds: ["h3"] }),
+		list({ id: "p3", newHomes: 1, freshIds: ["h4"], closed: true }),
+	];
+
+	it("counts the new homes to send until the tab has been shown", () => {
+		expect(clientsWaiting([grace], lists, marks)).toBe(3);
+		const seenHomes = homesWaiting(lists);
+		expect(seenHomes).toEqual(["h1", "h2", "h3"]);
+		expect(clientsWaiting([grace], lists, { ...marks, seenHomes })).toBe(0);
+		// One more lists after that.
+		const later = [
+			list({ newHomes: 3, freshIds: ["h1", "h2", "h9"] }),
+			...lists.slice(1),
+		];
+		expect(clientsWaiting([grace], later, { ...marks, seenHomes })).toBe(1);
+	});
+
+	it("counts a message until it is read, whether or not the tab was shown", () => {
+		const emily = client({ key: "t1", last: message(), unread: true });
+		const daniel = client({ key: "t2", last: message({ mine: true }) });
+		expect(clientsWaiting([emily, daniel], [], marks)).toBe(1);
+		expect(
+			clientsWaiting([emily, daniel], [], {
+				...marks,
+				unread: { "c:t2": true },
+			}),
+		).toBe(2);
+	});
+
+	it("counts nothing of a client archived or deleted, until they are back", () => {
+		const both = { ...grace, last: message({ at: at(20) }), unread: true };
+		expect(clientsWaiting([both], lists, marks)).toBe(4);
+		for (const on of ["archived", "deleted"]) {
+			expect(
+				clientsWaiting([both], lists, { ...marks, [on]: { "c:p1": at(21) } }),
+			).toBe(0);
+			// They wrote after it.
+			expect(
+				clientsWaiting([both], lists, { ...marks, [on]: { "c:p1": at(19) } }),
+			).toBe(4);
+		}
 	});
 });

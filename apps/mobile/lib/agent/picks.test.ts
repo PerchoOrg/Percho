@@ -36,6 +36,7 @@ const item: PickListItem = {
 	watched: 3,
 	openedAt: "2026-12-10T20:00:00Z",
 	newHomes: 0,
+	freshIds: [],
 	closed: false,
 	createdAt: "2026-12-09T22:00:00Z",
 };

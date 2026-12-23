@@ -22,6 +22,9 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, for agents (arrives with the next app update): the red number on the Agent tab goes away once you open the tab, and comes back only when another home is listed or a client writes. The green "2 new homes to send" stays on the client's row until you deal with it
+- App, for agents (arrives with the next app update): new homes you do not want to send can be passed over with "Don't send these", and are not offered again
+- App (arrives with the next app update): a conversation you archived or deleted no longer counts in the number on the tab
 - App: on the You tab, Preferences is two short rows. Tap "What matters to you" and its five settings open right there; tap "Your choices" and your answers open as small tags, each with an × to take it back
 - App: the foot of the You tab is one line of words: Feedback, Contact, Privacy, Terms, Credits
 - App: the You tab is shorter. Signed out, it opens on a card that says what an account is for, with one button to sign in. Sound, Subtitles and Language moved to a Settings page of their own, one row away, together with everything about your account

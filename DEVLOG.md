@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 05:36 UTC — phase1168: the Agent tab's red count goes once the tab is opened; new homes can be passed over; an archived client counts for nothing
+
+**Owner**: 「agent tab一直显示数字6 点进去也不知道怎么消除这个updates」, then 「做」 on three numbered items.
+**Found**: the 6 was no message. It was the new homes to send across his open lists (read from the database: t5 twice 1, test2 2, Yan & Vivian 2; no conversation as an agent). It fell only when a home was sent or its list closed: opening the tab, the client or the homes changed nothing, "Not now" only went back, Send needs one home ticked, and an archived or deleted client still counted.
+**Actions** (`apps/mobile`, JS only)
+1. `hooks/use-bar-tabs.ts` + `clientsWaiting` / `homesWaiting` in `lib/agent/inbox.ts`: the count takes the new homes that were not there when the tab was last shown. The tab marks them as it is shown (`seenHomes` in `state/inbox-marks.ts`, on the phone, a user at a time; replaced each time by the ones there are, so it does not grow). The row's green "2 new homes to send" stays until they are sent or passed over. Messages are as before: read by being opened. `PickListItem.freshIds` is typed again — the server never stopped sending it (dropped from the app in phase1083).
+2. `app/agent/picks/send.tsx`: "Not now" is "Don't send these" ("Don't send this home" for one): all of them go to `homes_skipped`, by the route that was there. Going back is still the way to leave them for later.
+3. A row archived or deleted does not count until it is back in the list. `unreadRows` in `lib/messages/inbox.ts` does the same for the agent's own conversations, and so for a buyer's Messages tab, which reads the same function.
+**Reverses** phase894's count (his pick, N1 off `/demos/client-picks-v3`): then the number was "homes not sent yet", now it is "homes you have not looked at yet". Told to him before he said 「做」.
+**Decisions, mine**: no question asked on "Don't send these" — the client's page lists every home in budget whether sent or not, so passing over only means it is not marked NEW and not offered again. There is no way back from it in the app.
+**Checks**: typecheck clean; tests mobile 1514 (8 new), web 2664; no unreachable file; mobile lint clean; `pnpm check` stops at the nine lint errors of others in `apps/web/lib`. The real components walked in Chrome with six homes over three clients: 6 on You → none once Agent is opened → 1 when a home lists → none with that client archived → 1 with them back; "Don't send these" posts `sent: []` with both ids and the row's line goes back to "Watched 3 of 4"; two unread conversations stay counted with the tab open.
+**Not checked**: on a phone.
+**Next steps**: 「ota」 on his word (36 + 37 + 34 + 33, on phase1167.1's tags). Owed to 39 with the rest.
+
 ## 2026-12-23 05:17 UTC — phase1167.1: OTA — Preferences as two rows that open in place, the foot as five words; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
