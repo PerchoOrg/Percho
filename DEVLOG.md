@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-23 08:00 UTC — phase1178: the pipeline's Codex runs show in the Codex app
+## 2026-12-23 08:13 UTC — phase1178: the pipeline's Codex runs show in the Codex app
 
 **Owner**: 「我们已经开始调用codex做一些research了 在哪里可以看到那些记录？」, then 「我是想在codex的ui 里看到这些调用的记录」.
 **Why they did not show**: two reasons. `runCodex` started `codex exec --ephemeral`, which keeps nothing. And without it they would still be missing: the app's list asks for the default kinds of chat, which leave out what `exec` ran (81 kept `exec` runs on this Mac, none listed).
