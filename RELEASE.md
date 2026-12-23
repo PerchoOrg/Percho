@@ -22,14 +22,14 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
-- App, for agents (arrives with the next app update): the last step of Community Picks says how the list will reach the client before you send it. A client without the app gets a web link you pass on yourself, and the button says "Share the link". A client with the app gets it in your conversation with a notification, "Send in the app", and you can choose to pass a link on instead
-- App, for agents (arrives with the next app update): Homes is a search. Type part of an address, a community or a city; set Filters for where, price, bedrooms, bathrooms, size and how lately listed; see the homes as a list, with the communities your client liked first, or on a map with their prices
-- App (arrives with the next app update): the short list the ＋ opens stays right on the ＋, with the keyboard up or down. It could be left hanging in the middle of the screen
-- App, for agents (arrives with the next app update): the line under a message to a client without the app is shorter: "Not delivered · Invite", with their name
-- App, for agents (arrives with the next app update): communities chosen from a client's page go through the same steps as any Community Picks. The "Send now" shortcut is gone
-- App (arrives with the next app update): send photos and videos in a message, from the ＋ beside the field. Up to six at a time, a video up to a minute. They go as one group; tap one to see it full screen and swipe to the next
-- App, for agents (arrives with the next app update): the invitation to a client who does not have the app is one link again, their picks, whose page now says where the app is
-- App (arrives with the next app update): the Delete account page says that the photos and videos you sent in messages go with the account
+- App, for agents: the last step of Community Picks says how the list will reach the client before you send it. A client without the app gets a web link you pass on yourself, and the button says "Share the link". A client with the app gets it in your conversation with a notification, "Send in the app", and you can choose to pass a link on instead
+- App, for agents: Homes is a search. Type part of an address, a community or a city; set Filters for where, price, bedrooms, bathrooms, size and how lately listed; see the homes as a list, with the communities your client liked first, or on a map with their prices
+- App: the short list the ＋ opens stays right on the ＋, with the keyboard up or down. It could be left hanging in the middle of the screen
+- App, for agents: the line under a message to a client without the app is shorter: "Not delivered · Invite", with their name
+- App, for agents: communities chosen from a client's page go through the same steps as any Community Picks. The "Send now" shortcut is gone
+- App: send photos and videos in a message, from the ＋ beside the field. Up to six at a time, a video up to a minute. They go as one group; tap one to see it full screen and swipe to the next
+- App, for agents: the invitation to a client who does not have the app is one link again, their picks, whose page now says where the app is
+- App: the Delete account page says that the photos and videos you sent in messages go with the account
 - Community Picks: when an agent has written to a client who does not have the app, the client's page says so at the top, with a button to get the app. What was written is only in the app
 - App, for agents: you can write to a client who does not have the app yet. What you write waits for them: a line under it says it has not been delivered, with "Invite" beside it, which sends them where to get the app. Once they sign in and open their picks, everything you wrote is in the conversation
 - App, for agents: a ＋ beside the message field sends communities or homes. Communities opens Send picks with the client already chosen. Homes opens on the homes for sale where that client put a heart, and takes an address or a Zillow link

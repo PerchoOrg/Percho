@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 08:05 UTC — phase1177.1: OTA — photos and videos, the ＋'s list on the ＋, the last step's way, Homes as a search; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 34e0e1ea7 d57d4b283 -- apps/mobile packages/shared` — phase1173's one-link invitation, phase1174 (photos and videos), phase1176 (the ＋'s list, the shorter line, no Send now) and phase1177 (the way a list is sent, Homes as a search), and nothing else: no other commit is on the app's paths since phase1172.3. On phase1172.3's tags, in ws6 (claimed `ota-1177`, dependencies brought to main's first, released after), script `/tmp/percho-scratch/ota1177/` (`all.sh`, `run.sh`). All four rehearsed (`DRY=1`: apply, fingerprint, tsc, vitest, bundle) before his word, then published; newest update per runtime = its base each time.
+- 36 → `ae9ec515-d082-4fab-ad4f-72d38d10b217`, 1542/1542
+- 37 → `40e6578b-c8cc-4ead-ad3c-3df312c62313`, 1545/1545
+- 34 → `72e407dc-c442-49cd-ba78-bf37b2d203c2`, 1542/1542
+- 33 → `72e5b5f6-0c2b-4a5e-8834-aeb922e3e9b5`, 1536/1536
+**Next bases: 36 `ota/ae9ec515-d082-4fab-ad4f-72d38d10b217`, 37 `ota/40e6578b-c8cc-4ead-ad3c-3df312c62313`, 34 `ota/72e407dc-c442-49cd-ba78-bf37b2d203c2`, 33 `ota/72e5b5f6-0c2b-4a5e-8834-aeb922e3e9b5`.** Tags on origin. The released app equals main at `d57d4b283` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: none of it seen on a device by me. First to try, in this order: ＋ with the keyboard up (the list should stand on the ＋); ＋ → Photos and videos (a real upload, the tile, the viewer, a video's first frame); ＋ → Homes → Map (marks, a tap on a green dot, a card ticked); the last step of Send picks for a client with and without the app.
+
 ## 2026-12-23 07:56 UTC — phase1177: the last step says how a list gets to the client; Homes is a search — filters, a list in two parts, a map
 
 **Owner**, on `/demos/client-chat-v3` (phase1176), quoting its two captions: 「没有app 默认发链接 同时in app message 也会发一条记录 如果之后注册登陆可以看到」, 「有app 默认发站内 同时给选项可以发送网页链接」, 「其他听你的建议」.
