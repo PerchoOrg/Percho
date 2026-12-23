@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:35 UTC — phase1188: "What matters to you" starts open on the You tab
+
+**Owner**, with phase1167's two closed rows on his phone: 「what matters to you这个部分还是默认展开吧」.
+**Action** (`app/(tabs)/you.tsx`): the row starts open, its five rows of dots in view; a tap on it still closes it. "Your choices" starts closed as before — its thirteen answers were the 「太长了」, the five settings were not.
+**Reversal named** (this half only): phase1167's "both closed", drawn on `/demos/you-tab-v9` and built on his 「做」 the same day.
+**Decision, mine**: closed by hand, it stays closed until the app is started again (the tab stays mounted); the choice is not stored. Said nowhere that he wants it remembered.
+**Seen, left alone**: open, the row still says its summary at the right — "Nothing yet" for a buyer with nothing on the two highest steps, over five rows that read "A little". It was so whenever the row was opened; now it is the first thing seen. Offered to him: no summary while the row is open.
+**Checks**: typecheck clean; tests mobile 1551, web 2698; no unreachable file. `pnpm lint` stops at the nine errors in `apps/web/lib/cities` and `lib/poi` that phase1187 names, not this change's (and, in ws7 only, at two JSON files of an old OTA export in `apps/mobile/dist/`, ignored by git). The real tab drawn in Chrome at 390 wide: open on arrival, a dot set, closed by a tap, signed out, in Chinese. With it open, Settings and the foot are below the first screen; signed out, two of the five as well. Not on a device.
+**Next steps**: not on his phone until 「ota」. phase1187.1's OTA was cut before it and does not hold it: patch `56c3ba5a8`..main over `apps/mobile packages/shared`, on phase1187.1's four tags. Owed to 39 with the rest.
+
 ## 2026-12-23 09:34 UTC — phase1187.1: OTA — "Saved as a draft" on the ×, the search box's letters whole, Saved picks beside the title; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
