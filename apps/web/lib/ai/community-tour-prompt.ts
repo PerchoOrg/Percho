@@ -66,8 +66,26 @@ export interface TourResearchOutput {
    * Optional so runs that predate the field still parse.
    */
   community_site?: string;
+  /**
+   * What the place has that its neighbours do not, and what an owner lives
+   * with (phase1199) — for the side-by-side's "Trade-off" lines. Asked here
+   * because STEP 1 already has the association's own pages open (owner,
+   * 2026-12-23: 「这一次性的research 能和我们正在用的research合并吗？不用单独
+   * 跑一次」). Optional: a run from before the ask has neither.
+   */
+  good?: TourOwnLine[];
+  watch?: TourOwnLine[];
   pois: TourPoiCandidate[];
   buckets_deliberately_skipped: Array<{ bucket: string; why: string }>;
+}
+
+/** One line about the place itself, and the page that says it. */
+export interface TourOwnLine {
+  /** 34 characters at most: "Pool is a private club". */
+  line: string;
+  /** One sentence a buyer reads on tapping it. */
+  why: string;
+  source: string;
 }
 
 export function buildResearchPrompt(ctx: {
@@ -148,11 +166,28 @@ superlatives you cannot source, and do not repeat the place's name. These go
 on a page of nearby places, not in the film. The same skips and spelling
 rules apply.
 
+OWN — last, from the pages STEP 1 opened (the association's or its management
+company's site, its covenants, FAQ and fee pages) and the city's: up to 3
+things the place itself has that its neighbours do not ("good"), and up to 3
+an owner lives with ("watch") — approvals needed, limits on renting, fees or
+memberships that cost extra, an amenity that is not included, a second
+association with dues of its own, a road or a rail line at an edge, one way
+in and out. Each is a fact about the PLACE in 34 characters or fewer, no full
+stop ("Private 200-acre lake", "Pool is a private club", "HOA approves
+remodels"), with one plain sentence of why (120 characters at most) and the
+page that says it. Never who lives there, crime, how good the schools are, a
+price, a home's size or age, a drive time, or the usual amenities (a pool, a
+clubhouse, tennis courts). A listing portal's page (Zillow, Redfin,
+Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is
+fine; never guess.
+
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what defines this place",
   "community_site": "the community's own website from STEP 1 — omit if it has none",
   "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
+  "good": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
+  "watch": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
   "pois": [{
     "name": "exact Google Maps name",
     "bucket": "one of the buckets above",
