@@ -22,7 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
-- App (arrives with the next app update): on the You tab, "What matters to you" is open from the start, its five settings in view. Tap the row to close it
+- App: on the You tab, "What matters to you" is open from the start, its five settings in view. Tap the row to close it
 - App, for agents: when you choose communities for a client, "Saved picks" is now a small button right beside the title, where it is easy to see. It was a green word at the top of the screen
 - App, for agents: the search boxes in Community Picks no longer cut off the bottom of the letters
 - App, for agents: when you leave Community Picks with the ×, the app tells you it was saved as a draft and where to find it
