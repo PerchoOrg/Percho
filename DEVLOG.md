@@ -29,7 +29,7 @@ rotation, not on the way in.
 ---
 
 
-## 2026-12-23 04:12 UTC — phase1165: are the buyer's "choices" theirs? — the preferences card rethought, drawn — `/demos/you-tab-v8`
+## 2026-12-23 03:58 UTC — phase1165: are the buyer's "choices" theirs? — the preferences card rethought, drawn — `/demos/you-tab-v8`
 
 **Owner**, with `/demos/you-tab-v7` in front of him: 「有个问题这么多用户的选择 就真的是用户的选择了吗 还是只是他们看到了 或者他们对其他选项也可以接受 显示这些给user有啥用呢 你再想想设计」, and for the foot 「一行5个词」 (v7's "2").
 **Answer, from the code**: mostly not. His thirteen, by kind:
@@ -44,7 +44,7 @@ So the ranking has always treated them as leanings, and only the You tab wrote t
 **Checks**: drawn in headless Chrome at 1820 wide, every phone looked at. No app code touched; `pnpm check` not run — one static page and this entry.
 **Next steps**: 「做」 — then `you.tsx` (two rows, the foot), a budget sheet off `q-budget`'s options (and the retired `to-budget` answer cleared when a band is chosen, so two budgets cannot stand), `AnswerSheet` and `lib/you/answered.ts` gone if nothing else uses them, `lang-words`, a harness state with a full set of answers, then 「ota」.
 
-## 2026-12-23 04:02 UTC — phase1164.1: the same page, a second section — the foot's two buttons as small words
+## 2026-12-23 03:56 UTC — phase1164.1: the same page, a second section — the foot's two buttons as small words
 
 **Owner**, a second screenshot, the foot of his You tab: 「最后这两个按钮 feedabck和contact做成小按钮类似privacy那些放在下面可以吗」. Yes; drawn as section 2 of `/demos/you-tab-v7`, on a's page: **1** (recommended) two lines of grey words — "Send feedback", "Contact us" over Privacy, Terms, Credits — which hold in every language; **2** five words on one line, the two shortened to "Feedback" and "Contact", which fits English and wraps in Spanish and Vietnamese. Where each goes does not change. It takes back the two grey buttons he said 「好」 to on `/demos/you-tab-v6` two hours earlier, on his own word after seeing them on the phone.
 **Next steps**: he answers both sections at once, a letter and a number.
