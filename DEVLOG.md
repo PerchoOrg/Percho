@@ -29,6 +29,133 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:48 UTC — phase1158: a rating asked for inside the app — built, parked on a branch until the next store build
+
+**Owner**: on "the app has 3 ratings and no way to ask for one without a store build": 「做」.
+**Objective**: iOS's own star sheet, shown at a good moment, so a rating takes one tap and nobody has to find the store page.
+**Actions** — branch `phase1158/rating-prompt-app` (`a08896c1d`), pushed, NOT merged:
+- `expo-store-review ~57.0.3` (added from the repo root).
+- `apps/mobile/lib/review/rule.ts` (+ test): ask as a film ends, on the third day somebody has watched a film through (nine tenths, or once round) with five such films in all; once asked, not again for 120 days. `lib/review/ask.ts` keeps the count in AsyncStorage (`percho-v3:review-ask:v1`) and calls the sheet; `use-film-watch.ts` tells it when a film was watched through.
+**Decisions**
+- Parked, as `phase1079/device-id-app` was: the module is native, so on main it would change main's fingerprint and every OTA from main would aim at a runtime no phone has. Whoever makes the next store build rebases and merges this branch first.
+- The moment is a film's end, not a save or a share: most people never sign in, and a save needs an account. Never at launch.
+- No usage event for "asked": App Store Connect's rating count is the readout. No words of ours on screen — the sheet is Apple's, in the phone's language — so no `lang-words` row.
+**Issues**: iOS shows the sheet three times a year at most and never in a TestFlight build, so it cannot be seen before release except in a development build (where it always shows). Not seen on a device.
+**Checks**: mobile typecheck and tests (1517) pass on the branch; its own files lint clean.
+**Next steps**: merge with the next store build. Meanwhile ratings can only come from people sent to the store page by hand.
+
+## 2026-12-23 00:48 UTC — phase1154.1: OTA — Archived without a count, an archived row can be deleted; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 7b8f04b60 753a8583f -- apps/mobile packages/shared` (phase1154 and nothing else: `682e70058` is the only commit on the app's paths since phase1152), on phase1152.1's tags, in ws5, script `/tmp/percho-scratch/ota1154/run.sh`. All four rehearsed first (`DRY=1`), then published; newest update per runtime = its base each time.
+- 36 → `4aafd5f5-05f6-49da-a4fd-979c9f4ee79d`, 1509/1509
+- 37 → `27af577c-7290-4372-acaa-e1c6c5bd16ed`, 1512/1512
+- 34 → `52a45a26-38df-4dd9-8460-93e4858eb629`, 1509/1509
+- 33 → `549acecd-29a8-43ac-a9ed-4e846e4dff8c`, 1503/1503
+**Next bases: 36 `ota/4aafd5f5-05f6-49da-a4fd-979c9f4ee79d`, 37 `ota/27af577c-7290-4372-acaa-e1c6c5bd16ed`, 34 `ota/52a45a26-38df-4dd9-8460-93e4858eb629`, 33 `ota/549acecd-29a8-43ac-a9ed-4e846e4dff8c`.** Tags on origin. The released app equals main at `753a8583f` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. Whether Delete should erase on the server for the side that deletes is still his to say.
+
+## 2026-12-23 00:45 UTC — phase1158: the site's address is `www.percho.co` — the Vercel variable, on his 「好」
+
+**Objective**: phase1155.1 found `NEXT_PUBLIC_APP_URL` set to `https://percho.co` on Vercel (Production + Preview, unchanged for 198 days). That host answers 308 to `www.percho.co`, so every canonical tag and link card address pointed at a redirect.
+**Actions**: `vercel env update NEXT_PUBLIC_APP_URL --value https://www.percho.co` (both environments it was in). `sitemap.ts` and `robots.ts` read `siteOrigin()` again; `SERVED_ORIGIN`, added an hour before as the way round, is gone. A line in `.env.example` says which host and why. This push is the redeploy that takes the new value (a `NEXT_PUBLIC_` variable is set at build).
+**What else reads it** (read before changing): `metadataBase` (canonical, link cards); `siteOrigin()` in the Smart App Banner's argument, the landing page's QR code, the link of a Community Picks list (`pickUrl`, what the agent's app shares), the links in a new-message mail (`lib/messages`), Stripe's return address (test mode). `lib/photos/sizes.ts` had already been swapping the host by hand. The Mac's `.env.local` does not set it, so jobs there were on `www` all along.
+**What changes for a person**: the app claims its links on `www.percho.co` only (`associatedDomains`). A list or a message link built by the server named `percho.co`, which a phone opens in the browser and never in the app. Links made from now on name `www.percho.co`: on a phone with the app, a client's Picks link opens the app's Picks screen and a message's mail link opens the conversation — what phase931 and phase1137 meant. Links already sent keep the old host and behave as before.
+**Not changed**: the `replace` in `lib/photos/sizes.ts`, now doing nothing.
+**Next steps**: he adds the site in Google Search Console and submits the sitemap.
+
+## 2026-12-23 00:44 UTC — phase1157: the You tab, third drawing — the foot of the page, Settings in two named groups — `/demos/you-tab-v6`
+
+**Owner**, on `/demos/you-tab-v5` (phase1156): 「好」 to one Settings page behind a row on You; Send feedback 「这个留在you这一页面的底下」; "I'm an agent" → 「claim agent」; 「settings页面里的分区是什么意思？有些没有sub section name」; 「change password和delete account 永远放在一起」; 「还有you页面最底下privacy terms credits 还有最后的注脚重新设计一下 比如contact可以单独button」; 「给设计先」.
+**Drawn** (nothing built)
+1. The foot of the You tab, two ways. **a** (recommended): under the Settings row two grey buttons, "Send feedback" and "Contact us"; then Privacy, Terms, Credits as three words apart, no dots; then the version and the FMLS line in fine print (12, was 14). **b**: one card of five rows — Send feedback, Contact us, Privacy ↗, Terms ↗, Credits ↗ — and the same fine print; three rows taller.
+2. "Contact us" is new: it opens mail to hello@percho.co. Asked as its own item, since Send feedback replaced "Contact & support" on 2026-12-04 (phase670).
+3. Settings in two groups, both named: "General" (Sound, Subtitles, Language, Reset preferences) for everyone, "Account" signed in. v5's three cards with one name were mine — app settings / feedback and reset / account — and only the last said so.
+4. "I'm an agent" drawn as "Claim agent profile"; the page says his words were two and why a third was added ("Claim agent" reads as claiming an agent), and how to ask for them as written.
+5. Account: Personal Voice (an agent) or Claim agent profile (a buyer), then Change password and Delete account, always the last two rows and never apart; Sign out the grey button, the email under it.
+**The last line of the page**: `TECHNICAL_ENTITY_STATEMENT` — FMLS IDX rule 13.8, shown wherever the phone shows FMLS homes, which is every phone since phase562. Its words are not touched and it is not removed; only its size. The email in it stays text — whether a button alone could carry 13.8's contact is FMLS's to say, so the button is beside the sentence, not instead of it.
+**Mine, found**: the "now" phones of v4 and v5 left this line out of the You tab's foot, so those drawings showed a shorter foot than his phone has.
+**Checks**: drawn in headless Chrome at 1820 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: his 「做」 with a or b. The build is then: `you.tsx` (sign-in card, no liked facts, the Settings row, the foot), a `/settings` route, `account.tsx` down to the agent's card, the reset and delete pages, `lang-words` rows, the route names kept out of `ScreenLanguage`'s English-only rule.
+
+## 2026-12-23 00:31 UTC — phase1156: the You tab, second drawing — one Settings page, the reset inside it — `/demos/you-tab-v5`
+
+**Owner**, on `/demos/you-tab-v4` (phase1153): 「好」 to A (signed out, a white card and a full-width green button); on "Reset preferences" in ink, 「这个能藏的深一点吗」; on the Account page's group, 「这里的setting和you tab里的有啥不一样？能合并吗」; 「其他按照你的想法」 — so "From the places you liked" goes and Delete account gets its own page, no longer asked; 「再出设计」.
+**Answer to his question**: the You tab's card is the app's own settings (Sound, Subtitles, Language — they work signed out); the group behind the picture is the account's (password, sign out, delete). Nothing is repeated; it is one thing kept in two places. They can be one page.
+**Drawn** (nothing built)
+1. One page, "Settings", for everyone, behind one row at the foot of the You tab. Sound, Subtitles, Language and Send feedback move into it; signed in, an "Account" group under them — Personal Voice (an agent), Change password, I'm an agent, Delete account — then Sign out as a grey button with the email under it. The You tab is Recent, Your preferences and that row: one screen.
+2. "Reset preferences" is a row on Settings that opens its own page: what it clears, what it leaves (Saved; "What matters to you", which `clearSignals` never touched), the button. Three taps from the You tab. The button resets with no second question — the page is the recap §5.3 asks for.
+3. The top right of the You tab is an agent's photo and nothing else, and it opens the card alone, titled "Agent card". A signed-in buyer has nothing there.
+4. Drawn beside it as "b", not recommended: no extra level, the account's rows on the You tab under the switches — a page and a half, with Sign out and Delete on the tab itself.
+**Decisions**
+- The way in is a row, not a gear at the top right: that corner is the agent's photo, and the Agent tab's corner is the ＋ (phase1148), so the card had nowhere else to go.
+- Personal Voice goes with the settings, not the card: his later word of 2026-12-10 (「personal voice放到setting里面」).
+- The footer (policy links, version, the FMLS line) stays on the You tab.
+**Reversals named on the page**: 2026-12-20 Subtitles onto the You tab (its reason — a signed-out person could not reach the Account page — is gone, the cost is one more tap to the switches); 2026-12-04 「都放到右上角」 (the corner is the card only); 2026-12-10 「这里只留账号相关的」 (the account's rows leave the page behind the photo); 2026-12-10 the red Delete.
+**Checks**: drawn in headless Chrome at 1820 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: his 「做」 or numbers. Then: `you.tsx`, a new `/settings` route, `account.tsx` down to the card, two new pages, `lang-words` rows, `ScreenLanguage` for the new routes (buyer pages — not under `agent/`), and what an agent's deletion removes, read before its page is written.
+
+## 2026-12-23 00:30 UTC — phase1155.1: the sitemap went out with no places; now built per request, on the host that answers
+
+**Objective**: after the deploy, `www.percho.co/sitemap.xml` held nine pages — the site's own — and no community or city.
+**Cause**: I gave `sitemap.ts` `revalidate = 600`, so it was prerendered, and `fetchSiteData`'s reads do not run at build time. The home page says so in its own comment (phase816 made the same mistake); I went by an old note that `/` was prerendered instead of reading the page.
+**Also found**: `NEXT_PUBLIC_APP_URL` is `https://percho.co` in production, which answers 308 to `www.percho.co`. The sitemap listed the redirecting host.
+**Actions**: `sitemap.ts` is `force-dynamic` (the data stays cached ten minutes); it and `robots.ts` name `SERVED_ORIGIN` (`https://www.percho.co`, `lib/share/app-links.ts`).
+**Not changed**: every page's canonical tag is built from `metadataBase`, so it names `percho.co` too — a tag that points at a redirect. Fixing it is the Vercel variable (`NEXT_PUBLIC_APP_URL` → `https://www.percho.co`), which mail links and share links also read; his call.
+**Learnings**: a route that reads `fetchSiteData` must be `force-dynamic`. Check the first deploy's output for the data, not only the status code.
+
+## 2026-12-23 00:40 UTC — phase1155: a sitemap; installs by link through Apple's campaigns; each agent's steps on the Dashboard
+
+**Owner**: asked how marketing starts once coverage and features are there, then on my list: Google listing 「这是什么 现在能做吗？」, install and agent tracking 「做」.
+**Objective**: three gaps found while answering — percho.co gave a search engine no list of its pages; a tap on a `percho.co/app?s=` link was counted but the install after it could not be tied to the link; the Dashboard counted agents, shares and lists as totals and could not say which agent had gone how far.
+**Actions**
+- `apps/web/app/sitemap.ts` → `/sitemap.xml`: the nine site pages, every city and every community with a film on show (`fetchSiteData`, the directory's own read, 10 minutes). `apps/web/app/robots.ts` → `/robots.txt`: names the sitemap; closes `/admin`, `/review`, `/api/`, `/auth/`, `/demos/`.
+- `/app?s=<source>` now redirects to Apple's campaign link (`appStoreCampaignUrl`: `pt` = the account's provider id from `docs/ios-release.md`, `ct` = the source). A bare `/app` goes where it did.
+- `PageViewBeacon`: a page opened with `?agent=<slug>` is counted under `share-<slug>`, the name that page's App Store button already carries.
+- `apps/web/lib/usage/agents.ts` (+ test) and the Dashboard card "Agents, one by one": per agent, of all time — films sent from the app, lists sent, lists opened, Spotlights live, views of films they shared, taps on to the App Store; four boxes above it (signed up → sent something → it was opened → someone went to the App Store). Three small reads added (`share_sent` events with a user, `site_views` and `link_clicks` by `share-`/`video-` source).
+**Decisions**
+- Installs by link come from Apple, not from us. Nothing a visitor carries survives the App Store; the other ways are matching by IP (the tables hold no IP on purpose, phase586/1038) or reading the clipboard on first launch. Not built, not proposed.
+- `/watch/…` and `/p/…` are not closed in robots.txt: the crawlers that draw a link's card in a chat obey that file, and a shared film or a client's list must keep its card. `/p/…` already carries its own noindex. `/demos/` is closed because those pages are proposals (some with prices he has not confirmed) and carry no tag of their own.
+- No new table or column: an agent's link is known by its name (`share-<slug>`, `video-<slug>`).
+**Issues**
+- `pnpm lint` is red on main before this branch: nine format / import-order errors in `lib/cities/*`, `lib/poi/stamp-mark-template.json`, `lib/poi/tour-steps/{city-shots,city-script.test,research}.ts`. Not touched here. Typecheck, tests (web 2654, mobile 1511) and the unreachable scan pass.
+- Unverified until Apple shows it: that `129382799` is the `pt` App Store Connect expects (it is the provider id EAS printed in August). To check: App Store Connect → Analytics → the campaign link generator shows the same number. Apple lists a campaign only after five installs, a day or two late.
+- "Lists opened" still counts the agent's own tap on the link (known since phase1071). Views of shared films start with this phase; older shares show taps only.
+**Next steps**: he adds percho.co in Google Search Console and submits `/sitemap.xml` (needs his Google account; a DNS or file check). Not built: Apple's campaign figures pulled into the Dashboard; an in-app rating prompt (needs a store build — `expo-store-review` is not in the app).
+
+## 2026-12-23 00:23 UTC — phase1154: Archived without a count; an archived row can be deleted
+
+**Owner**: 「Archived 不要显示数字 并且进去之后滑动应该可以删除」.
+**Changes**
+- "Archived ›" on the Agent tab and under a buyer's messages: the word, no count.
+- On `/messages/archived` a row pulled left shows Unarchive and Delete (red). Unread is not offered there.
+- **What Delete is** (my reading, told to him): a third mark on the phone, beside archived and unread (`state/inbox-marks.ts`, `byArchive`). It asks first — "Delete this conversation? It is removed from your messages. <name> still has it." — and the row is then in neither list. Nothing is deleted on the server and the other side is untouched: a client's lists and an agent's page of picks are other people's too, and erasing them from one side's swipe is not this change. A row that moves again — they write, a new list is made — is back, with what it held.
+**Checks**: typecheck clean; tests mobile 1512, web 2649; no unreachable file. Drawn in Chrome: both tabs with the word alone, the archived page held open for an agent and for a buyer in Chinese, Delete followed to its question in both languages, the row gone after it.
+**Not checked**: on a phone.
+**Open, his to say**: whether Delete should erase on the server for the one who deletes (a column a side on `agent_threads`, and a rule for rows that are lists only).
+**Next steps**: 「ota」 on his word.
+
+## 2026-12-23 00:20 UTC — phase1153: the You tab and the Account page, drawn before built — `/demos/you-tab-v4`
+
+**Owner**: 「重新设计you tab」 — signed out: 「your preferneces 和下面的setting都连着 / from the places you liked - 需要有这个部分吗？reset prefernces - 这个需要嘛？有别的推荐app有这个吗？ / sign in button 能不能再设计设计」; signed in: 「点击头像后还有一个setting, personal voice, change password and signout... delete那个红色的按钮和signout 离得太近。。。 你去参照下别人是怎么做的」.
+**Objective**: a page he can answer by number, nothing built in the app.
+**What others do** (on the page, section 0): a signed-out profile tab leads with a full-width sign-in under the title (Airbnb, TikTok, iOS Settings — from memory, said so on the page); a recommendations reset exists but two levels down, in plain text, with a confirm (TikTok "Refresh your For You feed", Instagram "Reset suggested content", both under Content preferences — sourced); account deletion is a plain row that opens its own page (TikTok Settings → Account, Airbnb Privacy and sharing — sourced), never beside Log out. Apple asks only that deletion be in the app and not hard to find.
+**Proposed, six numbered items**
+1. Signed out, the way in is a full row under the title: A a white card, one line and a full-width green button (recommended); B the same in solid green; C one row, a grey head and two lines. Signed in, the picture stays at the top right.
+2. The Sound / Subtitles / Language / Send feedback card gets the head "Settings".
+3. "From the places you liked" goes.
+4. "Reset preferences" stays where it is, in ink instead of red.
+5. Account page: no "Settings" head; Personal Voice a row of its own under the agent's card; the group under it "Sign-in".
+6. "Delete account" a plain row that opens its own page — what goes, then the red button, then the confirm there is now. "Sign out" a grey button of its own, the email under it.
+**Found**
+- Why Delete is close to Sign out again: phase684 put it at the foot of the SCREEN (`marginTop: "auto"`), and since phase935 an agent's Account page is their whole card, longer than a screen — so the foot of the screen is 32 pt under the Sign out row. A buyer's page is short and still has the distance.
+- Signed out, "From the places you liked" can only ever be its empty sentence: its facts come from Saved, and nothing saves without an account (`state/saved.ts`).
+**Reversals named on the page** (he answers knowing them): 2026-12-04 「我的意思是都放到右上角」 (item 1, signed out only), 2026-12-04 「you里的section太多」 (item 2 puts one head back; three on the page), 2026-12-10 「account 改成 settings personal voice放到setting里面」 (item 5), 2026-12-10 「下面的delete 变成红色」 (item 6: the red moves to the delete page's button).
+**Checks**: drawn in headless Chrome at 1820 and 520 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Not known**: what an agent's deletion does to their card and Spotlights — the delete page's list is the buyer's (saves, taste, messages, by the cascade in `/api/mobile/account`); to be read before that page is written.
+**Next steps**: his answer by number and letter. Building needs the new buyer lines in `lang-words` (five languages), then 「ota」.
+
 ## 2026-12-23 00:10 UTC — phase1152.1: OTA — Unread and Archive behind the left pull, the Agent tag, the finder on its own page; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」 — after asking why his phone still read "Your agent": phase1152 was on main only.

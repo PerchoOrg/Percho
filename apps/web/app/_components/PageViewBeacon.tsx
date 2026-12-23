@@ -9,6 +9,10 @@
  * keeps in sessionStorage so visits can be told from page views. No cookie,
  * nothing kept after the tab closes. The console and the review queue are
  * not counted (`NOT_COUNTED`).
+ *
+ * A film an agent shared (`?agent=<slug>`) is counted under `share-<slug>`
+ * (phase1155), the name its button to the App Store already carries
+ * (`watchCta`), so the Dashboard can set an agent's views beside their taps.
  */
 import { NOT_COUNTED } from '@/lib/zod/site-view';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -43,7 +47,8 @@ function referrerHost(): string | undefined {
 export function PageViewBeacon() {
   const path = usePathname();
   const params = useSearchParams();
-  const source = params.get('s') ?? undefined;
+  const agent = params.get('agent');
+  const source = params.get('s') ?? (agent ? `share-${agent}`.slice(0, 40) : undefined);
 
   useEffect(() => {
     if (!path || NOT_COUNTED.test(path)) return;

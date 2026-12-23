@@ -19,6 +19,20 @@ const APP_ID = '5C84L6M8HT.co.percho.app';
 export const APP_STORE_ID = '6806748456';
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
 
+/** The developer account's provider id (`docs/ios-release.md`), which Apple's campaign links name as `pt`. */
+const APP_STORE_PROVIDER = '129382799';
+
+/**
+ * The App Store page, reached through a named link (phase1155). Nothing a
+ * visitor carries survives the store, so only Apple can say which link an
+ * install came through: it counts the page views and first installs of each
+ * `ct` under App Store Connect → Analytics → Sources → Campaigns, a day or
+ * two late and only once a name has five installs.
+ */
+export function appStoreCampaignUrl(source: string): string {
+  return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PROVIDER}&ct=${source}&mt=8`;
+}
+
 /**
  * The association file. Only the pages the app has a screen for go to it:
  * a shared film (`/watch/…`), a community (`/c/<slug>`, and its video feed,
