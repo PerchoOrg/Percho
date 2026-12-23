@@ -38,10 +38,13 @@ import { imageSizeOf } from '@/lib/poi/image-size';
 import { storePoiPhoto } from '@/lib/poi/store-photo';
 import { type RunRow, type TourDb, mustWrite, saveStep } from './shared';
 
-/** Newest listings read. Agents reuse the same amenity set; eight is plenty. */
-const MAX_LISTINGS = 8;
+/**
+ * Newest listings always read. Agents reuse the same amenity set, so eight are
+ * plenty when they show it; `pickAcrossListings` goes further back when not.
+ */
+const NEWEST_LISTINGS = 8;
 /** Read from the feed before the name and the place are checked: other subdivisions share the words. */
-const CANDIDATES = 60;
+const CANDIDATES = 200;
 /** A listing further than this from the community is another place of the same name. */
 const REACH_KM = 3;
 const MAX_PER_LISTING = 12;
@@ -92,6 +95,31 @@ export function pickCommunityMedia(
     const after = ordered.slice(i + 1).find((x) => !unlabelled(x));
     return isCommunity(before) && isCommunity(after);
   });
+}
+
+/**
+ * The community's photos across its listings, newest listing first: the newest
+ * eight, then older ones for as long as there are too few to fill the place. PURE.
+ *
+ * Why (phase1202): only the newest eight were read. A builder's newest listings
+ * hold a drawing and a floor plan, and Settingdown Farms was planned as a place
+ * with no picture of its own while its pool sat in the nineteenth. Of 271
+ * communities, nineteen had nothing in the newest eight; nine of those had
+ * photos further back (Silverton 54, Alcovy Meadows 49).
+ */
+export function pickAcrossListings(
+  listings: readonly ResoProperty[],
+): Array<{ listing: ResoProperty; media: ResoMedia }> {
+  const picked: Array<{ listing: ResoProperty; media: ResoMedia }> = [];
+  for (const [i, listing] of listings.entries()) {
+    if (i >= NEWEST_LISTINGS && picked.length >= MAX_PHOTOS) break;
+    picked.push(
+      ...pickCommunityMedia(listing.Media ?? [], listing.PoolPrivateYN === true)
+        .slice(0, MAX_PER_LISTING)
+        .map((media) => ({ listing, media })),
+    );
+  }
+  return picked;
 }
 
 /** OData string literal. */
@@ -283,18 +311,12 @@ export async function runListingGalleries(sb: TourDb, run: RunRow) {
     0,
     'ListingContractDate desc',
   );
-  const feed = {
-    value: candidates.value.filter((p) => isOfCommunity(p, keys, community)).slice(0, MAX_LISTINGS),
-  };
-  const picked = feed.value.flatMap((p) =>
-    pickCommunityMedia(p.Media ?? [], p.PoolPrivateYN === true)
-      .slice(0, MAX_PER_LISTING)
-      .map((m) => ({ listing: p, media: m })),
-  );
+  const listings = candidates.value.filter((p) => isOfCommunity(p, keys, community));
+  const picked = pickAcrossListings(listings);
   if (picked.length === 0) {
     return done({
-      listings: feed.value.length,
-      skipped: `no community photo in ${feed.value.length} FMLS listing(s) of ${community.name}`,
+      listings: listings.length,
+      skipped: `no community photo in ${listings.length} FMLS listing(s) of ${community.name}`,
     });
   }
 
