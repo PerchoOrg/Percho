@@ -35,6 +35,8 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   Unread: ['未读', '안 읽음', 'No leído', 'Chưa đọc'],
   Read: ['已读', '읽음', 'Leído', 'Đã đọc'],
   Archived: ['已归档', '보관함', 'Archivados', 'Đã lưu trữ'],
+  'Delete this conversation?': ['删除这个对话？', '이 대화를 삭제할까요?', '¿Eliminar esta conversación?', 'Xóa cuộc trò chuyện này?'],
+  'It is removed from your messages. {x} still has it.': ['它会从你的消息里移除，{x} 那边仍然保留。', '내 메시지에서 사라져요. {x}님에게는 그대로 남아요.', 'Se quita de tus mensajes. {x} la conserva.', 'Cuộc trò chuyện sẽ bị gỡ khỏi tin nhắn của bạn. {x} vẫn giữ nó.'],
   'Nothing archived.': ['没有归档的对话。', '보관한 대화가 없어요.', 'Nada archivado.', 'Chưa lưu trữ gì.'],
   // Before the buyer's own last message on a row.
   'You:': ['你：', '나:', 'Tú:', 'Bạn:'],

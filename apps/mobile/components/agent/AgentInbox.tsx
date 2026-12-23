@@ -7,7 +7,8 @@
  * was what made eight clients a long page (owner 2026-12-22: 「现在显示全部很
  * 长」). A message not read is in bold, with a dot.
  *
- * A row pulled left (`SwipeRow`) shows Unread — or Read — and Archive.
+ * A row pulled left (`SwipeRow`) shows Unread — or Read — and Archive; on
+ * the page of archived ones, Unarchive and Delete (phase1154).
  */
 import { router } from "expo-router";
 import type { ReactNode } from "react";
@@ -32,13 +33,16 @@ export function AgentInbox({
 	archived = false,
 	onArchive,
 	onUnread,
+	onDelete,
 	foot,
 }: {
 	rows: readonly AgentRow[];
-	/** These are the archived ones: Archive is Unarchive. */
+	/** These are the archived ones: the pull shows Unarchive and Delete. */
 	archived?: boolean;
 	onArchive: (row: AgentRow, on: boolean) => void;
 	onUnread: (row: AgentRow, on: boolean) => void;
+	/** An archived row's Delete. */
+	onDelete?: (row: AgentRow) => void;
 	/** The card's last line: "Show more", "Archived". */
 	foot?: ReactNode;
 }) {
@@ -47,18 +51,33 @@ export function AgentInbox({
 			{rows.map((r, i) => (
 				<SwipeRow
 					key={r.key}
-					actions={[
-						{
-							label: r.unread ? "Read" : "Unread",
-							tone: "accent",
-							onPress: () => onUnread(r, !r.unread),
-						},
-						{
-							label: archived ? "Unarchive" : "Archive",
-							tone: "ink",
-							onPress: () => onArchive(r, !archived),
-						},
-					]}
+					actions={
+						archived
+							? [
+									{
+										label: "Unarchive",
+										tone: "ink",
+										onPress: () => onArchive(r, false),
+									},
+									{
+										label: "Delete",
+										tone: "danger",
+										onPress: () => onDelete?.(r),
+									},
+								]
+							: [
+									{
+										label: r.unread ? "Read" : "Unread",
+										tone: "accent",
+										onPress: () => onUnread(r, !r.unread),
+									},
+									{
+										label: "Archive",
+										tone: "ink",
+										onPress: () => onArchive(r, true),
+									},
+								]
+					}
 				>
 					<Pressable
 						style={({ pressed }) => [

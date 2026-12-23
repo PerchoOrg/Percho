@@ -21,6 +21,10 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-23
+- App: on the Archived page, a row pulled left can be deleted. It asks first, and takes the conversation off your own list only: the other person keeps theirs (arrives with the next app update)
+- App: "Archived" under your messages is a word, with no count beside it (arrives with the next app update)
+
 ### 2026-12-22
 - App: Unread and Archive are both behind one pull of a row to the left
 - App: finding an agent has a page of its own. An empty Messages tab has one button to it, "Find an agent"; the list of agents is no longer on the tab itself
