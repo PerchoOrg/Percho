@@ -29,6 +29,7 @@ const ask: ScriptAsk<S> = {
   city: 'Decatur',
   state: 'GA',
   brief: 'THE FIRST MONTH',
+  mustKnow: 'how it began',
   stops: [home, stop('solarium', 'sign'), stop('gym', 'rowers', 'sleds'), home],
   facts: {
     neighborhood: [{ fact: 'A trolley line split here.', source: 'https://a.org' }],
@@ -156,6 +157,22 @@ describe('keepStops', () => {
   it("puts a new picture of the place under the place's line", () => {
     const now = [film[0], shot('weights', 'gym'), film[2], film[3]] as S[];
     expect(keepStops(film, now).map((s) => (s as { stop?: number }).stop)).toEqual([1, 3, 3, 2]);
+  });
+  it("does not put the lake under the pool's line, though both are the community's", () => {
+    const own = (photo: string, name: string) => ({
+      ...shot(photo, 'site'),
+      bucket: 'amenities',
+      poi_name: name,
+    });
+    const club = [
+      { ...own('gate', 'Legacy Park Entrance'), home: true, stop: 1 },
+      { ...own('pool', 'Legacy Park Pool'), stop: 2 },
+      { ...own('slide', 'Legacy Park Pool'), stop: 2 },
+    ];
+    const lake = [club[0], own('lake', 'Legacy Park Lake'), club[2]] as typeof club;
+    expect(keepStops(club, lake).map((s) => s.photo_id)).toEqual(['gate', 'slide']);
+    const lanes = [club[0], own('lanes', 'Legacy Park Pool'), club[2]] as typeof club;
+    expect(keepStops(club, lanes).map((s) => s.stop)).toEqual([1, 2, 2]);
   });
   it('leaves out another place while the line has a picture, else gives it a line', () => {
     const yoga = [film[0], shot('mats', 'yoga'), film[2], film[3]] as S[];

@@ -24,8 +24,11 @@ import {
   TELLING_PLACES,
   TELLING_REACH_M,
   type Telling,
+  aboutPlace,
   isComplex,
+  isInTown,
   isPrivateAmenity,
+  mustKnow,
   namedTelling,
   tellingBrief,
   tellingStops,
@@ -325,11 +328,12 @@ export async function runPlan(
   // An in-town neighborhood told by a day, a month or a walk (`telling.ts`): its
   // film is what can be reached on foot, the neighborhood being the act.
   const telling = run.scope.kind === 'community' ? namedTelling(run.step_results) : null;
-  const notOurs = telling ? await notTheNeighborhood(sb, amenityIds) : null;
+  const inTown = isInTown(telling);
+  const notOurs = inTown ? await notTheNeighborhood(sb, amenityIds) : null;
   if (notOurs) amenityIds = amenityIds.filter((id) => !notOurs.places.has(id));
   const surrounding = preferNearPois({
     surrounding: withoutChains({
-      surrounding: telling
+      surrounding: inTown
         ? outsideIds.filter(
             (id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= TELLING_REACH_M,
           )
@@ -673,7 +677,7 @@ export async function runPlan(
   const ownShots = (computed.shots as Array<{ bucket?: string | null }>).filter(
     (sh) => sh.bucket === 'amenities',
   ).length;
-  if (telling) {
+  if (inTown) {
     const near = new Set(
       (computed.shots as Array<{ poi_id?: string | null }>)
         .map((sh) => sh.poi_id ?? '')
@@ -1162,27 +1166,8 @@ async function writeNarration(
   // The chains nearby are said in a clause, never shown (phase1065,
   // `withoutChains`).
   // Not in a telling: "tacos, with errands close at Publix and Ross" is not a day.
-  let unseenChains: Array<{ name: string; miles: number }> = [];
-  if (run.scope.kind !== 'city' && !telling) {
-    const { data: near } = (await sb
-      .from('community_pois')
-      .select('distance_m, poi:pois(display_name)')
-      .eq('community_id', run.entity_id)
-      .neq('status', 'rejected')
-      .neq('intent_bucket', 'amenities')
-      .lte('distance_m', NEAR_TIER_M)) as {
-      data: Array<{
-        distance_m: number | null;
-        poi: { display_name: string | null } | null;
-      }> | null;
-    };
-    unseenChains = chainsToSay(
-      (near ?? []).flatMap((l) =>
-        l.poi?.display_name ? [{ name: l.poi.display_name, distance_m: l.distance_m }] : [],
-      ),
-      NEAR_TIER_M,
-    );
-  }
+  const unseenChains =
+    run.scope.kind === 'city' || telling ? [] : await chainsNear(sb, run.entity_id);
 
   const fresh = await runNarration(
     shots as Array<{
@@ -1225,6 +1210,28 @@ async function writeNarration(
   return fresh;
 }
 
+/** The everyday chains near a community, by brand (`chainsToSay`). */
+async function chainsNear(sb: TourDb, communityId: string) {
+  const { data: near } = (await sb
+    .from('community_pois')
+    .select('distance_m, poi:pois(display_name)')
+    .eq('community_id', communityId)
+    .neq('status', 'rejected')
+    .neq('intent_bucket', 'amenities')
+    .lte('distance_m', NEAR_TIER_M)) as {
+    data: Array<{
+      distance_m: number | null;
+      poi: { display_name: string | null } | null;
+    }> | null;
+  };
+  return chainsToSay(
+    (near ?? []).flatMap((l) =>
+      l.poi?.display_name ? [{ name: l.poi.display_name, distance_m: l.distance_m }] : [],
+    ),
+    NEAR_TIER_M,
+  );
+}
+
 /** The nearest schools, three at most, that no shot shows. */
 async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
   const out: Array<{ name: string; miles: number }> = [];
@@ -1249,10 +1256,12 @@ async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly 
   return out;
 }
 
-type PoolShot = { photo_id: string; poi_id?: string | null; duration_s: number } & Record<
-  string,
-  unknown
->;
+type PoolShot = {
+  photo_id: string;
+  poi_id?: string | null;
+  poi_name?: string | null;
+  duration_s: number;
+} & Record<string, unknown>;
 /** Tries the script gets before what is still wrong with it is only noted. */
 const SCRIPT_TRIES = 3;
 
@@ -1306,10 +1315,13 @@ async function tellFilm(
       (photoById.get(id)?.curator_tags as { time_of_day?: number } | null)?.time_of_day ?? null,
   }).map((stop) => ({
     ...stop,
-    name: stop.home ? community.name : (poiById.get(stop.id)?.display_name ?? ''),
+    name: stop.home
+      ? community.name
+      : (poiById.get(stop.id)?.display_name ?? stop.shots[0]?.poi_name ?? ''),
     seen: stop.shots.map((sh) => seen(sh.photo_id)),
   }));
-  const places = stops.filter((stop) => !stop.home);
+  if (!stops[0]?.home) throw new Error('no picture of the community itself');
+  const places = stops.filter((stop) => !stop.home && !stop.own);
   const facts = await factsFor(
     sb,
     run,
@@ -1320,6 +1332,7 @@ async function tellFilm(
       address: poiById.get(stop.id)?.formatted_address ?? null,
       seen: stop.seen,
     })),
+    aboutPlace(of.telling),
   );
   const ask: ScriptAsk<PoolShot> = {
     ...community,
@@ -1330,6 +1343,10 @@ async function tellFilm(
         return minutes ? [{ name: stop.name, minutes }] : [];
       }),
     ),
+    mustKnow: mustKnow(of.telling),
+    ...(isInTown(of.telling)
+      ? {}
+      : { chains: (await chainsNear(sb, run.entity_id)).map((chain) => chain.name) }),
     stops,
     facts,
     seconds: of.seconds,

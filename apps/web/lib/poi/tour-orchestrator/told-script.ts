@@ -44,6 +44,10 @@ export interface ScriptAsk<T extends TellingShot> {
   state: string | null;
   /** `tellingBrief`: how it is told and what a line is. */
   brief: string;
+  /** `mustKnow`: what the film must leave the viewer with. */
+  mustKnow: string;
+  /** Everyday chains nearby: a clause for them at most. */
+  chains?: readonly string[];
   stops: readonly ToldStop<T>[];
   facts: FilmFacts;
   seconds: number;
@@ -94,10 +98,10 @@ ${hood}
 
 ${stops}
 
-A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown. And the one story here a stranger would repeat at dinner: find it in the facts and give it room.
+A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}. And the one story here a stranger would repeat at dinner: find it in the facts and give it room.
 
 THE FILM
-- It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}. That is eight or nine stops. Leave the others out, the ones whose facts are thin or beside the point: fewer places, better told. Never leave out the first or the last, nor the stop with the best story.
+- It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}. That is eight or nine stops. Leave the others out, the ones whose facts are thin or beside the point: fewer places, better told. Never leave out the first or the last, nor the stop with the best story. When the facts are thin the film is shorter: sixty seconds of something true, not ninety with filler.
 - One line a stop, one or two sentences. Vary the length.
 - Each line plays over the pictures you name for it, in the order of its words: one to ${PICTURES_A_LINE}, from its own stop, the first always. When a sentence is about the streets, the houses or the porches, a picture of the neighborhood itself may carry it. No picture twice.
 - A line over one picture has ${wordsOver(1)} words at most; over two, ${Math.min(30, wordsOver(2))}; over three, 36.
@@ -106,7 +110,7 @@ THE FILM
 RULES
 - The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
 - Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
-- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.
+- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.${ask.chains?.length ? ` Everyday stores are close by (${ask.chains.join(', ')}): one clause may say so where a line has room, or none.` : ''}
 - An event is told by what happens on the day, never by its name alone.
 - Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
 - SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too.` : ''}
@@ -292,9 +296,7 @@ export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & {
  * place cannot; it is left out while the line has another picture to play
  * over, else it is a place of its own, to be written.
  */
-export function keepStops<
-  T extends { photo_id: string; poi_id?: string | null; bucket?: string | null },
->(shown: readonly T[], now: readonly T[]): T[] {
+export function keepStops<T extends TellingShot>(shown: readonly T[], now: readonly T[]): T[] {
   type S = T & { stop?: number };
   const before = shown as readonly S[];
   // Planned before phase1146: no line is tied to its place.
@@ -314,9 +316,12 @@ export function keepStops<
     }
     const from = before.slice(at + 1).find((b) => !now.some((x) => x.photo_id === b.photo_id));
     if (from) at = before.indexOf(from);
-    // The neighborhood itself comes in under several ids.
+    // The neighborhood itself comes in under several ids; a community's pool and
+    // its lake under one, told apart by their names.
     const same =
-      from?.poi_id === s.poi_id || (from?.bucket === 'amenities' && s.bucket === from.bucket);
+      from?.bucket === 'amenities'
+        ? s.bucket === 'amenities' && (from.home || from.poi_name === s.poi_name)
+        : from?.poi_id === s.poi_id;
     if (from && from.stop !== undefined && same) {
       return [{ ...s, stop: from.stop }];
     }

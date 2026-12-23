@@ -64,8 +64,8 @@ function jsonOf(text: string): unknown {
 export function factsPrompt(
   of: { name: string; city: string | null; state: string | null },
   places: readonly AskedPlace[],
-  /** False when the neighborhood's own facts are kept from before. */
-  neighborhood: boolean,
+  /** What to ask of the neighborhood itself (`aboutPlace`); null when its facts are kept from before. */
+  neighborhood: string | null,
   today: string,
 ): string {
   const where = [of.city, of.state].filter(Boolean).join(', ');
@@ -94,7 +94,7 @@ ${places
 RULES
 - Search the web and open the pages. Every fact carries the page it came from: the place's own site, the city, the school district, a local paper — not a listing site or a review site.
 - It must be true NOW (today is ${today}). A place that has closed, moved, changed hands or been rebuilt: say so in "warning", with the date.
-- Two or three facts a place, the most telling first; none is better than a dull one.${neighborhood ? ' Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.' : ''}
+- Two or three facts a place, the most telling first; none is better than a dull one.${neighborhood ? ` ${neighborhood}` : ''}
 - Each fact one plain sentence, 25 words at most, no adjectives you cannot source.
 
 OUTPUT — JSON only:

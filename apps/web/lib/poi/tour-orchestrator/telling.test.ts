@@ -75,6 +75,32 @@ describe('tellingStops', () => {
   });
 });
 
+describe('a neighbor shows you round', () => {
+  it('goes in at the gate, through its own act, out to the nearest, and home', () => {
+    const club = [
+      shot('gate', 'site', 'amenities', 'Legacy Park Entrance'),
+      shot('pool', 'site', 'amenities', 'Legacy Park Pool'),
+      shot('street', 'site', 'amenities', 'Legacy Park Neighborhood'),
+      shot('lake', 'site', 'amenities', 'Legacy Park Lake'),
+      shot('school', 'elementary', 'schools', 'Big Shanty'),
+      shot('park', 'swift', 'outdoor', 'Swift-Cantrell Park'),
+    ];
+    const stops = tellingStops(club, 'neighbor', {
+      out: (id) => ({ elementary: 900, swift: 400 })[id] ?? 0,
+      time: () => null,
+    });
+    expect(stops.map((s) => s.shots.map((x) => x.photo_id).join('+'))).toEqual([
+      'gate+street',
+      'pool',
+      'lake',
+      'park',
+      'school',
+      'gate+street',
+    ]);
+    expect(stops.map((s) => Boolean(s.own))).toEqual([false, true, true, false, false, false]);
+  });
+});
+
 describe('what is not the neighborhood', () => {
   it('knows a private pool and an apartment complex', () => {
     expect(isPrivateAmenity('A well-maintained swimming pool and hot tub area')).toBe(true);

@@ -11,6 +11,11 @@
  *  - `first-month`  from a stranger's first walk to knowing the way
  *  - `on-foot`      outward from the middle, each place by its minutes on foot
  *
+ * And since phase1153 a community with a gate and a pool may be told from facts
+ * too (owner, the same day: 「我觉的新的旁白很好」, 「找3个做对比」):
+ *
+ *  - `neighbor`     in at the gate, through its own act, out to what is near, home
+ *
  * Named per film (`pnpm tour <slug> --telling on-foot`), kept on the run as
  * `step_results.telling`. It decides three things: the places come from
  * walking distance only, the order they play in, and what the lines are about
@@ -19,8 +24,11 @@
  * `told-script.ts`).
  */
 
-export const TELLINGS = ['saturday', 'first-month', 'on-foot'] as const;
+export const TELLINGS = ['saturday', 'first-month', 'on-foot', 'neighbor'] as const;
 export type Telling = (typeof TELLINGS)[number];
+/** A neighborhood told by what is in walking distance; the rest is a community with its own act. */
+export const isInTown = (telling: Telling | null): boolean =>
+  telling !== null && telling !== 'neighbor';
 
 /** The telling named on a run, or null. */
 export function namedTelling(stepResults: unknown): Telling | null {
@@ -87,6 +95,8 @@ export interface TellingStop<T> {
   /** The poi, or `home`: the neighborhood itself. */
   id: string;
   home: boolean;
+  /** The community's own pool, lake or clubhouse: told from what is known of the community. */
+  own?: boolean;
   shots: T[];
 }
 
@@ -109,6 +119,7 @@ export function tellingStops<T extends TellingShot>(
     time: (photoId: string) => number | null;
   },
 ): TellingStop<T>[] {
+  if (telling === 'neighbor') return neighborStops(shots, of.out);
   const time = (s: T) => of.time(s.photo_id) ?? PLAIN_DAY;
   const blocks = new Map<string, T[]>();
   for (const s of shots) {
@@ -155,6 +166,40 @@ export function tellingStops<T extends TellingShot>(
   ];
 }
 
+/** The community as a whole, not one thing it has: its gate, its houses, its lawns. */
+const WHOLE = /\b(Entrance|Neighborhood|Amenities|Green Space)$|^Near /;
+
+/**
+ * A community's own act a thing at a time, in the cut's order, then the places
+ * around it, the nearest first, and home again.
+ */
+function neighborStops<T extends TellingShot>(
+  shots: readonly T[],
+  out: (poiId: string) => number | null,
+): TellingStop<T>[] {
+  const home: TellingStop<T> = { id: HOME, home: true, shots: [] };
+  const own = new Map<string, TellingStop<T>>();
+  const around = new Map<string, TellingStop<T>>();
+  for (const s of shots) {
+    const name = s.poi_name ?? '';
+    if (s.bucket === 'amenities' && WHOLE.test(name)) {
+      home.shots.push({ ...s, home: true });
+      continue;
+    }
+    const [at, id] = s.bucket === 'amenities' ? [own, `own:${name}`] : [around, s.poi_id ?? ''];
+    const stop = at.get(id) ?? { id, home: false, ...(at === own ? { own: true } : {}), shots: [] };
+    stop.shots.push(s);
+    at.set(id, stop);
+  }
+  const far = (s: TellingStop<T>) => out(s.id) ?? Number.POSITIVE_INFINITY;
+  return [
+    ...(home.shots.length ? [home] : []),
+    ...own.values(),
+    ...[...around.values()].sort((a, b) => far(a) - far(b)),
+    ...(home.shots.length > 1 ? [home] : []),
+  ];
+}
+
 /** How each telling goes, for whoever writes a line of it. */
 const HOW_TOLD: Record<Telling, string> = {
   saturday:
@@ -163,7 +208,21 @@ const HOW_TOLD: Record<Telling, string> = {
     'It is told as THE FIRST MONTH: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour. The last line returns to where the first began, and something learned on the way has changed what is seen.',
   'on-foot':
     "It is told ON FOOT, outward from the middle: leave the car. Each place's minutes are given below; say them for most places, in words, never the same way twice, and only those: never miles. Each is counted from the start, not from the place before. It ends at the farthest place.",
+  neighbor:
+    'It is told by A NEIGHBOR SHOWING YOU AROUND, in this order: in at the gate, through what the community keeps for itself, out to what is near, and home again. Find the one thing that makes this place itself and not the next subdivision down the road; say it in the first line or two, and let the last line come back to it, meaning more than it did. The pool, the courts and the playground are on screen: speak of one only when there is something to tell about it.',
 };
+
+/** What the search is asked to find out about the place as a whole. */
+export const aboutPlace = (telling: Telling): string =>
+  telling === 'neighbor'
+    ? "Six to ten for the community itself, and these matter most: what the land was before, who built it and when; what its name comes from; what is unusual in how it was laid out; what its own lake, pool, clubhouse, courts or trails are to the people who use them (a swim team, a garden, a concert series, a work day) and who looks after them; what happens here every year and what that day is like; how one gets to work from here. Its association's or club's own site, its newsletter, the builder, the county and the local paper know."
+    : 'Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.';
+
+/** What the film must leave the viewer with. */
+export const mustKnow = (telling: Telling): string =>
+  telling === 'neighbor'
+    ? 'what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run'
+    : 'how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown';
 
 /** What a line is, in any telling. */
 const LINE_RULES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.

@@ -55,6 +55,8 @@ export async function factsFor(
   run: RunRow,
   of: { name: string; city: string | null; state: string | null },
   places: readonly AskedPlace[],
+  /** What to ask of the place as a whole: `aboutPlace`. */
+  about: string,
 ): Promise<FilmFacts> {
   const kept = factsOn(run.step_results) ?? { neighborhood: [], places: {} };
   const fresh = places.filter((p) => !kept.places[p.id]);
@@ -63,7 +65,7 @@ export async function factsFor(
 
   const label = run.entity_id;
   const asked = await runCodex(
-    factsPrompt(of, fresh, neighborhood, new Date().toISOString().slice(0, 10)),
+    factsPrompt(of, fresh, neighborhood ? about : null, new Date().toISOString().slice(0, 10)),
     { model: RESEARCH_CODEX_MODEL, label: `facts ${label}` },
   );
   const found = readFacts(asked.text, fresh);
