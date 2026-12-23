@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 03:14 UTC — phase1161.1: OTA — the You tab and Settings, Reset and Delete on pages of their own; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 753a8583f 2da1734ad -- apps/mobile packages/shared` (phase1161 and nothing else: `6a996006a` is the only commit on the app's paths since phase1154), on phase1154.1's tags, in ws5, script `/tmp/percho-scratch/ota1161/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `721d18fb-8ae1-410c-afd4-9ad1c748a1de`, 1503/1503
+- 37 → `26e3dfcb-ef85-47b2-9805-07133e13dd82`, 1506/1506
+- 34 → `fd6c679a-83fc-4d94-8cb8-dcd9e42b7cf2`, 1503/1503
+- 33 → `2ca72380-b187-4855-82ea-312ea50cd016`, 1497/1497
+**Next bases: 36 `ota/721d18fb-8ae1-410c-afd4-9ad1c748a1de`, 37 `ota/26e3dfcb-ef85-47b2-9805-07133e13dd82`, 34 `ota/fd6c679a-83fc-4d94-8cb8-dcd9e42b7cf2`, 33 `ota/2ca72380-b187-4855-82ea-312ea50cd016`.** Tags on origin. The released app equals main at `2da1734ad` for the app's paths (each older build less its own native part).
+**With it, on the site**: `/agents` says "You, then Settings, then "Claim agent profile"" — the row's new place and name, held back until phones had it. The release notes say the four app lines are out.
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it. Until then a 1.2.1 (39) phone has Delete account and "I'm an agent" behind the account's picture, as the legal pages' brackets say.
+**Open**: not seen on a device by me. First to try: "Contact us" opening Mail, Sign out from Settings, the Settings row from a phone in another language. His to say still: "Claim agent profile" or his "claim agent"; whether FMLS is asked about the email in its line.
+
 ## 2026-12-23 01:59 UTC — phase1162: `retell`, new lines over a film's own photos; three of six done, the allowance is spent
 
 **Owner**, on `/demos/told-communities-v1`: 「新的版本感觉能听到一些insights很好」; 「Windward我觉得之前的开场更好 并且照片怎么也不一样？ 照片不应该一样的吗 只是改台词」; 「好」 to a shorter film for a small new community, about what is around it and never a floor plan.
