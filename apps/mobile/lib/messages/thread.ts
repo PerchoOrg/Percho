@@ -136,6 +136,25 @@ export function threadRows(
 	return rows;
 }
 
+/**
+ * Where an agent's newest message to a client with no account stands
+ * (phase1182; owner, of homes he had sent by text message under which the
+ * conversation said "Not delivered": 「这里应该说deliver 了 只是没用app 或者别的
+ * 措辞 不然不准确」): passed on by the agent as a link — it reached them, though
+ * not in the app — or waiting for them to have the app. Null with no message
+ * of the agent's.
+ */
+export function waitingState(
+	items: readonly ThreadItem[],
+): "link" | "waiting" | null {
+	for (let i = items.length - 1; i >= 0; i--) {
+		const item = items[i];
+		if (item?.kind === "message" && item.mine)
+			return item.byLink ? "link" : "waiting";
+	}
+	return null;
+}
+
 /** "Vivian", from "Vivian Xue". */
 export const firstName = (name: string): string =>
 	name.trim().split(/\s+/)[0] || name;
