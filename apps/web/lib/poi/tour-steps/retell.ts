@@ -145,6 +145,7 @@ export async function runRetell(
   };
   const best = await scripted(
     `retell ${run.entity_id}`,
+    community.name,
     (last) => retellPrompt(ask, last),
     (text) => readRetell(text, ask),
   );

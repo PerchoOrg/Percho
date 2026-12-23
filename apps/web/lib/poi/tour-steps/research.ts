@@ -206,6 +206,7 @@ export async function askFromMemory(
 
 async function geminiResearch(opts: {
   prompt: string;
+  place: string;
   run: RunRow;
   sb: TourDb;
 }): Promise<{
@@ -283,6 +284,7 @@ async function geminiResearch(opts: {
           const run = await runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN), {
             model,
             label: `research ${opts.run.entity_id}`,
+            place: opts.place,
           });
           return { ok: true, text: run.text, usage: { output_tokens: run.tokens ?? undefined } };
         } catch (err) {
@@ -591,7 +593,7 @@ export async function runResearch(
   const result: { ok: boolean; text: string; error?: string; prompt?: string } =
     run.scope.kind === 'city'
       ? await cityResearch(sb, community)
-      : await geminiResearch({ prompt: communityPrompt, run, sb });
+      : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
   }

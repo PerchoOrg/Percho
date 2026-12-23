@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:00 UTC — phase1178: the pipeline's Codex runs show in the Codex app
+
+**Owner**: 「我们已经开始调用codex做一些research了 在哪里可以看到那些记录？」, then 「我是想在codex的ui 里看到这些调用的记录」.
+**Why they did not show**: two reasons. `runCodex` started `codex exec --ephemeral`, which keeps nothing. And without it they would still be missing: the app's list asks for the default kinds of chat, which leave out what `exec` ran (81 kept `exec` runs on this Mac, none listed).
+**Actions**: `lib/insights/codex.ts` speaks to a `codex app-server` of its own, one per run, over stdio. Each run is a kept chat in `~/Workspace/Percho-pipeline` (an empty folder), named by its place and its job: "Trilith · research", "Evanshire · fact check". `runCodex` takes `place`; the five callers in the tour steps pass it.
+**As before**: read-only, no approvals, no key in the environment, the ledger, a spent allowance fails the step. `--ignore-user-config` has no counterpart here, so the owner's MCP servers are switched off by name per run (read from `config/read`), plugins and apps by flag, and his `notify` program is not called.
+**Tried**: two runs at once, a wrong model, a time limit, a missing binary: right answer or the reason, no process left behind. The real research prompt for Trilith, nothing written to the database: 15 places, 22,498 tokens, 160 s (22,575 and 169 s through `exec` on 12-22).
+**Changed in the ledger**: `searches` is about half what it was (31 against 60 for Trilith). `exec` most likely printed each search twice; do not compare across this date.
+**Lost**: the 125 runs before this kept no chat and cannot be brought back; their answers are on the runs in the database.
+**Also**: `~/.codex/config.toml` has `project_doc_fallback_filenames = ["CLAUDE.md"]` (his 「加」), so Codex reads this repo's rules.
+**Issues**: `pnpm check` stops at lint on 10 errors that are on `main` already, none in lines of this change; typecheck, tests and the unreachable scan pass.
+**Next steps**: he looks for "Trilith · research" in the app, then merge and pull `~/Workspace/Percho`.
 
 ## 2026-12-23 08:05 UTC — phase1177.1: OTA — photos and videos, the ＋'s list on the ＋, the last step's way, Homes as a search; 36 + 37 + 34 + 33, narrow
 

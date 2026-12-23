@@ -958,6 +958,7 @@ export async function runNarration(
         const asked = await runCodex(prompt, {
           model: NARRATION_MODEL,
           label: `narration ${ctx.seed ?? ctx.communityName}`,
+          place: ctx.communityName,
           search: false,
         });
         const result = joined(parseNarration(asked.text, toWrite, chains));

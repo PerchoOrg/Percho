@@ -1391,6 +1391,7 @@ const SCRIPT_TRIES = 3;
  */
 export async function scripted<S extends { problems: readonly string[] }>(
   label: string,
+  place: string,
   prompt: (last?: { text: string; problems: readonly string[] }) => string,
   read: (text: string) => S | null,
 ): Promise<S | null> {
@@ -1404,6 +1405,7 @@ export async function scripted<S extends { problems: readonly string[] }>(
         reasoning: 'high',
         search: false,
         label,
+        place,
       }));
     } catch (err) {
       if (best) break;
@@ -1542,6 +1544,7 @@ async function tellFilm(
   };
   const best = await scripted<ToldScript<PoolShot>>(
     `narration ${run.entity_id}`,
+    community.name,
     (last) => scriptPrompt(ask, last),
     (text) => readScript(text, ask),
   );

@@ -66,7 +66,7 @@ export async function factsFor(
   const label = run.entity_id;
   const asked = await runCodex(
     factsPrompt(of, fresh, neighborhood ? about : null, new Date().toISOString().slice(0, 10)),
-    { model: RESEARCH_CODEX_MODEL, label: `facts ${label}` },
+    { model: RESEARCH_CODEX_MODEL, label: `facts ${label}`, place: of.name },
   );
   const found = readFacts(asked.text, fresh);
   if (!found) throw new Error('the search for facts gave no answer that could be read');
@@ -90,6 +90,7 @@ export async function factsFor(
     const check = await runCodex(checkPrompt(of, all, pages), {
       model: RESEARCH_CODEX_MODEL,
       label: `fact check ${label}`,
+      place: of.name,
     });
     const ok = readCheck(check.text, all);
     if (!ok) throw new Error('the check of the facts gave no answer that could be read');
