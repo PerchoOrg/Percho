@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:23 UTC — phase1154: Archived without a count; an archived row can be deleted
+
+**Owner**: 「Archived 不要显示数字 并且进去之后滑动应该可以删除」.
+**Changes**
+- "Archived ›" on the Agent tab and under a buyer's messages: the word, no count.
+- On `/messages/archived` a row pulled left shows Unarchive and Delete (red). Unread is not offered there.
+- **What Delete is** (my reading, told to him): a third mark on the phone, beside archived and unread (`state/inbox-marks.ts`, `byArchive`). It asks first — "Delete this conversation? It is removed from your messages. <name> still has it." — and the row is then in neither list. Nothing is deleted on the server and the other side is untouched: a client's lists and an agent's page of picks are other people's too, and erasing them from one side's swipe is not this change. A row that moves again — they write, a new list is made — is back, with what it held.
+**Checks**: typecheck clean; tests mobile 1512, web 2649; no unreachable file. Drawn in Chrome: both tabs with the word alone, the archived page held open for an agent and for a buyer in Chinese, Delete followed to its question in both languages, the row gone after it.
+**Not checked**: on a phone.
+**Open, his to say**: whether Delete should erase on the server for the one who deletes (a column a side on `agent_threads`, and a rule for rows that are lists only).
+**Next steps**: 「ota」 on his word.
+
 ## 2026-12-23 00:20 UTC — phase1153: the You tab and the Account page, drawn before built — `/demos/you-tab-v4`
 
 **Owner**: 「重新设计you tab」 — signed out: 「your preferneces 和下面的setting都连着 / from the places you liked - 需要有这个部分吗？reset prefernces - 这个需要嘛？有别的推荐app有这个吗？ / sign in button 能不能再设计设计」; signed in: 「点击头像后还有一个setting, personal voice, change password and signout... delete那个红色的按钮和signout 离得太近。。。 你去参照下别人是怎么做的」.
