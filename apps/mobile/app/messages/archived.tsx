@@ -1,13 +1,24 @@
 /**
  * `/messages/archived` — the rows pulled out of the list (phase1151): a
  * buyer's from the Messages tab, an agent's from the Agent tab. A row opens
- * as it does there; pulled left it goes back. One that moves again — a new
- * message, a new list — has left this page by itself (`lib/messages/marks.ts`).
+ * as it does there; pulled left it shows Unarchive and Delete. One that moves
+ * again — a new message, a new list — has left this page by itself
+ * (`lib/messages/marks.ts`).
+ *
+ * Delete (phase1154; owner 2026-12-23: 「进去之后滑动应该可以删除」) is asked
+ * about first and takes the row off this phone's lists. It deletes nothing
+ * on the server: the other person keeps the conversation, and if they write
+ * again it is back, whole.
  * An agent's is in English, as the tab it is opened from.
  */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import {
+	Alert as NativeAlert,
+	ScrollView,
+	StyleSheet,
+	View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InLanguage, Text } from "../../components/Text";
 import { AgentInbox } from "../../components/agent/AgentInbox";
@@ -18,9 +29,15 @@ import {
 	usePageCollapse,
 } from "../../hooks/use-page-collapse";
 import { agentInbox } from "../../lib/agent/inbox";
+import { Alert } from "../../lib/lang/alert";
 import { inboxRows } from "../../lib/messages/inbox";
-import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
+import {
+	deleteRow,
+	setRowArchived,
+	setRowUnread,
+} from "../../lib/messages/mark-actions";
 import { byArchive } from "../../lib/messages/marks";
+import { firstName } from "../../lib/messages/thread";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
@@ -66,20 +83,37 @@ export default function ArchivedScreen() {
 		[userId, threads, threadsFor, picks, picksFor],
 	);
 	const buyers = useMemo(
-		() => byArchive(theirs, marks.archived).archived,
-		[theirs, marks.archived],
+		() => byArchive(theirs, marks).archived,
+		[theirs, marks],
 	);
 	const agents = useMemo(
 		() =>
 			isAgent
 				? byArchive(
 						agentInbox(clients, lists, theirs, marks.unread, new Date()),
-						marks.archived,
+						marks,
 					).archived
 				: [],
-		[isAgent, clients, lists, theirs, marks.unread, marks.archived],
+		[isAgent, clients, lists, theirs, marks],
 	);
 	const none = isAgent ? agents.length === 0 : buyers.length === 0;
+
+	/** Asked first; an agent's box is in English, as their screens are. */
+	const confirmDelete = (name: string, mark: string) => {
+		if (!userId) return;
+		(isAgent ? NativeAlert : Alert).alert(
+			"Delete this conversation?",
+			`It is removed from your messages. ${firstName(name)} still has it.`,
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: "Delete",
+					style: "destructive",
+					onPress: () => deleteRow(userId, mark),
+				},
+			],
+		);
+	};
 
 	const page = (
 		<View style={styles.screen}>
@@ -110,6 +144,7 @@ export default function ArchivedScreen() {
 						onUnread={(r, on) =>
 							setRowUnread(userId, r.mark, on, r.unreadThere ? r.read : null)
 						}
+						onDelete={(r) => confirmDelete(r.name, r.mark)}
 					/>
 				) : (
 					<Inbox
@@ -125,6 +160,7 @@ export default function ArchivedScreen() {
 								r.thread?.unread ? { thread: r.thread.id } : null,
 							)
 						}
+						onDelete={(r) => confirmDelete(r.name, r.mark)}
 					/>
 				)}
 			</ScrollView>
