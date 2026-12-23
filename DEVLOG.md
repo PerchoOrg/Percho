@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 18:30 UTC — phase1196: tagging between the cheapest and 3.7-flash — two middle settings on the same 36 photos (`/demos/tagger-models-v2`)
+
+**Owner**, on phase1195's page: 「不用codex token量太大（为啥gemini 的token不大？）」, 「3.7 flash 有点贵 有没有介于中间的？」.
+**Tokens, for the record**: Gemini's are not small — 4,391 in for a photo on either model (the tagger's prompt is about 2,650 of them, the picture the rest), ~160 out, and 600 of thinking on 3.7-flash. Codex's 9,200 is twice that: its own harness around the prompt, reasoning, and a large photo read at full size (12,800 for a photo 2,000 px wide or more, 5,700 below). The difference that matters is that Gemini's are paid by the token and cheap, and Codex's come out of one weekly pool.
+**Tried**, same photos and prompt, nothing written: `gemini-3.5-flash-lite` ($0.30 / $2.50 a million, read from Google's price page today) and `gemini-3.7-flash` with `thinkingBudget: 0`.
+**Found**:
+- 3.5-flash-lite: $0.0018 and 1.4 s a photo, about $0.31 a community. Of the four disputed photos with a clear answer it gets two (it refuses the construction site; the restaurant spread and the market stall it still refuses). Five boxes only.
+- 3.7-flash, not thinking: $0.0041 and 3.2 s, about $0.71 a community (thinking on: $0.0062, 7.7 s, $1.08). All four of those photos right, one more than with thinking on. But 16 boxes against 11, the extra ones on general views the rule says to leave unboxed — a swing in a night skyline, a lake's reflection.
+- From phase1195's numbers, not run: flash-lite first and 3.7-flash only on its unsure answers (score 0.3–0.6: 7 of 36, holding 4 of the 5 disputes) would be about $0.37 a community — the pictures' boxes staying flash-lite's.
+**Price page**: 3.6-flash and 3.8-flash double on 2027-01-01 ($0.75 / $3.75 → $1.50 / $7.50); 3.7-flash and 3.5-flash are not on the page at all. `GEMINI_PRICE` has 3.7-flash at today's figure; not changed.
+**Not settled**: which setting tags. Nothing in the pipeline changed.
+**A slip, mended before the merge**: the page's dollar figures were first written through an unquoted shell heredoc and read "/bin/zsh.0013"; seen on the screenshot.
+
+
 ## 2026-12-23 18:05 UTC — phase1195: photo tagging on three models, one community, side by side (`/demos/tagger-models-v1`)
 
 **Owner**, on the Gemini part of a board batch's price: 「这一部分用codex做效果会更好吗？更省钱吗？」, then 「测试」.
