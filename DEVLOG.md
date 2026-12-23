@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 20:45 UTC — phase1202: "no footage" was "not in the newest eight listings"; Settingdown Farms and Kingsley Creek have their own pictures
+
+**Objective**: owner on the boards with nothing of the community in them: 「我看了几个你没有小区素材的 比如Settingdown Farms Vines at Mill Creek 去网上搜还是能找到一些」, with David Weekley's page for Settingdown Farms.
+**That page** was read on 2026-11-22: 25 pictures, all rejected, rightly. Eleven are rooms of a model home, two are one house (front, rear), six are stock people captioned "Settingdown Farms", six are the outlets and Cumming City Center. None is of the community.
+**What was missed**: the `listings` step read a community's newest EIGHT homes. A builder's newest listings hold a drawing and a floor plan; the pool is in an older one. Settingdown Farms' pool and cabana is photo 41 of 4790 Briscoe Drive (FMLS 7490241), its nineteenth.
+**How far it reached** (read only, 271 communities with a board): nineteen had nothing in the newest eight, nine of those had photos further back; of twenty-two with one to five, seventeen had at least twice as many in all.
+**Actions**: `listing-galleries.ts` — `pickAcrossListings`: the newest eight as before, then older ones for as long as fewer than 40 photos are picked; the feed is asked for 200 homes, not 60. Two tests. A community whose newest eight fill the place reads as it did.
+**Run** on runs of their own, because the owner had the old boards open (a passed board renders what its run holds): `listings,tag,plan`, no Google call.
+- Settingdown Farms: one photo, the pool. Board v4 opens on it. Told as `guide`.
+- Kingsley Creek: four photos, the entrance sign and the pavilion. Board v4 opens and closes on them. Told as `neighbor`.
+- `film_without_own_footage_at` cleared on both (it was 2026-12-23T09:31:16.645Z on each).
+**Vines at Mill Creek**: nothing usable. All 66 of its FMLS homes looked at (291 distinct photos not labelled as a room: empty rooms, yards, one site plan); Meritage's three pages have model homes, the Estate gallery's front photographed at Ivey Township. Meritage's own video (YouTube `CisgPjmaWVA`) shows its sign, its streets and its pool from the air, with their mark on every frame: a marked picture is not used, and a mark is never cropped off. Needs Meritage's word, or a shoot.
+**Issues**: a run keeps the telling it was given (`step_results.telling`), also one chosen because there was no picture. The first plan of each kept it; cleared by hand on these two runs. A community that gains its first picture needs the same — not in code yet.
+**Not looked into**: David Weekley's community video (Vimeo 1055362216) — the player refuses a plain client; not worked around.
+**Cost**: under $0.02 Gemini, no Google Maps; four plans on the Codex plan.
+**Checks**: typecheck clean; web 2728 and mobile 1562 tests green; unreachable ok; lint red on `main`'s nine older errors, none in these files.
+**Next steps**: his look at the two boards; his word on the merge, and on the films on show that gain the most (Silverton: sign, pool, playground; Alcovy Meadows; The Oaks at Cedar Grove; Echo Park's pool).
+
 ## 2026-12-23 20:21 UTC — phase1198.2: 1.3.0 (42) taken back from App Review — Compare is being remade
 
 **Owner**: 「compare 这个功能我正在重做 等做完了重新截图再打包」, then, told that 1.3.0 would go live by itself if approved first (release AFTER_APPROVAL), 「好」 to withdrawing it.

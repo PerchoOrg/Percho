@@ -5,10 +5,11 @@
  * `ImageOf` label decides, not a person and not a model.
  */
 
-import type { ResoMedia } from '@/lib/mls/reso-types';
+import type { ResoMedia, ResoProperty } from '@/lib/mls/reso-types';
 import { describe, expect, it } from 'vitest';
 import {
   isOfCommunity,
+  pickAcrossListings,
   pickCommunityMedia,
   subdivisionFilter,
   subdivisionKeys,
@@ -82,6 +83,28 @@ describe('pickCommunityMedia — a listing with its own pool (phase840)', () => 
   });
   it('keeps the Pool photos of a listing without one', () => {
     expect(pickCommunityMedia(gallery, false).map((m) => m.Order)).toEqual([2, 3, 4]);
+  });
+});
+
+describe('pickAcrossListings (phase1202)', () => {
+  const listing = (id: string, labels: string[]) =>
+    ({ ListingId: id, Media: gallery(labels) }) as ResoProperty;
+  const from = (listings: ResoProperty[]) => [
+    ...new Set(pickAcrossListings(listings).map((p) => p.listing.ListingId)),
+  ];
+
+  it('finds the pool in the nineteenth listing when the newest show none — Settingdown Farms', () => {
+    const bare = Array.from({ length: 18 }, (_, i) =>
+      listing(`${i + 1}`, ['Front of Structure', 'Floor Plan']),
+    );
+    expect(from([...bare, listing('19', ['Kitchen', 'Pool'])])).toEqual(['19']);
+  });
+
+  it('stops at the newest eight when they show the community', () => {
+    const full = Array.from({ length: 12 }, (_, i) =>
+      listing(`${i + 1}`, ['Pool', 'Pool', 'Community', 'Clubhouse', 'Lake']),
+    );
+    expect(from(full)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
   });
 });
 
