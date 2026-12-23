@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 20:05 UTC — phase1200: the first twenty researched targets taken to boards; tagging stays on flash-lite
+
+**Owner**: 「每一个跑到可以让我再admin里review的程度 跑20个先停一下我看看有没有什么修改」. On the tagger, after `/demos/tagger-models-v2`: 「算了 还是先不换了」 — `VISION_MODEL` unchanged, Codex out for tagging (「token量太大」).
+**Run**: `pnpm tour:batch <20 slugs> --board` from the reference worktree, 17:51–19:55 UTC, the twenty highest phase-1 targets the research loop had done (all in-town, form `plain`): Morningside/Lenox Park, Ashford Park, Tuxedo Park, Druid Hills, Kirkwood, East Atlanta Village, North Buckhead, Ansley Park, East Lake, Old Fourth Ward, Downtown Alpharetta, Inman Park, Peachtree Hills, Candler Park, Historic Brookhaven, Peachtree Park, Edgewood, Ormewood Park, Drew Valley, Lake Claire. Research was carried from the loop's runs for all twenty (no second ask).
+**Result**: 20 of 20 planned and on /review as board v1, none failed, nothing rendered. 10 to 17 shots each.
+**How each is told** (chosen by `plan`, phase1175): first-month — Ansley Park, Downtown Alpharetta, Inman Park, Kirkwood, Old Fourth Ward; saturday — Candler Park, Edgewood, Ormewood Park, Peachtree Hills, Peachtree Park; on-foot — Lake Claire; and nine NOT as an in-town neighborhood but as a community with its own act: neighbor — Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park, Tuxedo Park; one-story — Drew Valley, East Lake, Historic Brookhaven, North Buckhead. Why those nine were not taken as in-town (too few places within half a mile, or `isPlainNeighborhood` false) was not looked into; East Atlanta Village and Morningside are the two I would have expected told by what is in walking distance.
+**Few shots of the place itself**: Ashford Park 1 of 11, Kirkwood 2 of 14, Edgewood 2 of 14.
+**Cost**: Gemini $2.38 (1,549 photos tagged $2.08, curator $0.30); Google Maps about $14.55 at list price (258 SearchText, 20 SearchNearby, 654 photos, 12 websites; before the month's free calls) — about $17, $0.85 a community, against the $30 said beforehand. Codex: 1.74M tokens for the twenty plans (facts 0.71M, fact check 0.77M, narration 0.26M), no dollars.
+**The Codex week** went from 2% to 7% over the two hours: these plans, 44 researches by the loop (1.1M tokens), the tagger test (0.33M) and another session's trials (0.19M) — about 680k tokens to a percent, as the first reading said (phase1193).
+**Research loop** at 20:00 UTC: 63 targets researched, none failed, at rank 243.
+**Stopped here** on his word: no further batch until he has looked. The research loop goes on.
+**Next steps**: his marks on the twenty; whether the nine should be told as in-town.
+
+
 ## 2026-12-23 19:35 UTC — phase1199.1: the comparison in seven tabs, one "Trade-off" (`/demos/compare-v2`); the research's own lines live in the loop
 
 **Objective**: owner on `/demos/compare-v1`: 「太长了 做成多个tab In short, Community, Home, Convenience, Schools, Cost, Safety」; 「能Good / Think twice和第一个部分tradeoff合并不？就说tradeoff 放在第二位」; and the research question phase1199 answers.
