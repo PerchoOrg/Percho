@@ -29,6 +29,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:31 UTC — phase1156: the You tab, second drawing — one Settings page, the reset inside it — `/demos/you-tab-v5`
+
+**Owner**, on `/demos/you-tab-v4` (phase1153): 「好」 to A (signed out, a white card and a full-width green button); on "Reset preferences" in ink, 「这个能藏的深一点吗」; on the Account page's group, 「这里的setting和you tab里的有啥不一样？能合并吗」; 「其他按照你的想法」 — so "From the places you liked" goes and Delete account gets its own page, no longer asked; 「再出设计」.
+**Answer to his question**: the You tab's card is the app's own settings (Sound, Subtitles, Language — they work signed out); the group behind the picture is the account's (password, sign out, delete). Nothing is repeated; it is one thing kept in two places. They can be one page.
+**Drawn** (nothing built)
+1. One page, "Settings", for everyone, behind one row at the foot of the You tab. Sound, Subtitles, Language and Send feedback move into it; signed in, an "Account" group under them — Personal Voice (an agent), Change password, I'm an agent, Delete account — then Sign out as a grey button with the email under it. The You tab is Recent, Your preferences and that row: one screen.
+2. "Reset preferences" is a row on Settings that opens its own page: what it clears, what it leaves (Saved; "What matters to you", which `clearSignals` never touched), the button. Three taps from the You tab. The button resets with no second question — the page is the recap §5.3 asks for.
+3. The top right of the You tab is an agent's photo and nothing else, and it opens the card alone, titled "Agent card". A signed-in buyer has nothing there.
+4. Drawn beside it as "b", not recommended: no extra level, the account's rows on the You tab under the switches — a page and a half, with Sign out and Delete on the tab itself.
+**Decisions**
+- The way in is a row, not a gear at the top right: that corner is the agent's photo, and the Agent tab's corner is the ＋ (phase1148), so the card had nowhere else to go.
+- Personal Voice goes with the settings, not the card: his later word of 2026-12-10 (「personal voice放到setting里面」).
+- The footer (policy links, version, the FMLS line) stays on the You tab.
+**Reversals named on the page**: 2026-12-20 Subtitles onto the You tab (its reason — a signed-out person could not reach the Account page — is gone, the cost is one more tap to the switches); 2026-12-04 「都放到右上角」 (the corner is the card only); 2026-12-10 「这里只留账号相关的」 (the account's rows leave the page behind the photo); 2026-12-10 the red Delete.
+**Checks**: drawn in headless Chrome at 1820 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: his 「做」 or numbers. Then: `you.tsx`, a new `/settings` route, `account.tsx` down to the card, two new pages, `lang-words` rows, `ScreenLanguage` for the new routes (buyer pages — not under `agent/`), and what an agent's deletion removes, read before its page is written.
+
 ## 2026-12-23 00:30 UTC — phase1155.1: the sitemap went out with no places; now built per request, on the host that answers
 
 **Objective**: after the deploy, `www.percho.co/sitemap.xml` held nine pages — the site's own — and no community or city.
