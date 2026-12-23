@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 22:05 UTC — phase1207: the comparison in three tabs — every measure a bar a place on the first, no dots (`/demos/compare-v7`)
+
+**Objective**: owner on `/demos/compare-v6`: 「tradeoff community (不用looks) homes （已经有price比对了）能把convinence 和school都做到第一页的bar上吗？ 好多大绿点点 不好看」.
+**Read as**: three tabs — Trade-off, Community, Homes; Community without its photographs; Homes without the price (the first tab has it); Convenience and Schools move onto the first tab's bars; the numbered green dots go.
+**Drawn** (`apps/web/public/demos/compare-v7/`, the same data):
+- **One grid on every tab**: what is measured at the left, then a lane a place, and the places' names pinned in those lanes under the tabs. A place is its lane; the numbers ① ② ③ of v5–v6 are gone from the photographs, the lines and the cards (a card now carries the place's own small photograph).
+- **Trade-off**: one card in three parts. Homes — price, home size, lot, year built, HOA fee. Convenience — the rush-hour drive (the four places of work as chips), the nearest groceries, park and hospital. Schools — elementary, middle and high as "Top N%", and the district. A measure is a row: in each lane the figure and under it a thin bar as long as the figure is large (a school's bar is its standing, a year's its newness); the lane worth having, by the same gaps as before, has the figure and the bar in the deep green; the unit is said once, under the measure's name. A row all places share is said once. Under the card, a place's facts as in v6.
+- **Community**: what the association shares — what all have in one line, then a row a thing with ✓ or –. No photographs.
+- **Homes**: what the first tab does not say — type, bedrooms, the features most homes have (✓ / –), and a month to hold as stacked columns in the same lanes with its total. No price, size, lot or year.
+**Decisions**:
+- Bars in lanes, not marks on a shared line: every place's figure is on the screen (v6's lines named only the two ends), and nothing needs a key but the pinned names.
+- The hardware store's row is left out of Convenience to keep the first tab near a screen and a half; the nearest places keep their names in small type (hidden at five places).
+**Asked on the page**: whether Community and Homes, now a card or two each, should be one tab.
+**Checks**: 2, 3 and 5 places, both buyer states, the sheet — read in headless Chrome at 500 pt; no console error.
+**Next steps**: his word; then the build.
+
 ## 2026-12-23 21:50 UTC — phase1206: the comparison's first tab is "Trade-off"; a figure drawn once; white cards on grey (`/demos/compare-v6`)
 
 **Objective**: owner on `/demos/compare-v5`: 「facts不错 / In short改名叫tradeoff / 价格等信息重复了？ / ui能再更好看吗？」.
