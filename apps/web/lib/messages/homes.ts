@@ -9,6 +9,7 @@
  */
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { activeHomes, threadLists } from '@/lib/picks/server';
+import { siteOrigin } from '@/lib/share/app-links';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
@@ -86,7 +87,7 @@ export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
       db
         .from('listings')
         .select(
-          'id, price, beds, baths, sqft, address, mls_number, external_office, cover_url, created_at, lat, lng, community_id, first:remote_photos->0->>url, listed:home_details->>listedOn, communities(name, city)',
+          'id, price, beds, baths, sqft, address, mls_number, external_office, cover_url, created_at, lat, lng, community_id, source, source_id, first:remote_photos->0->>url, listed:home_details->>listedOn, communities(name, city)',
         )
         .eq('status', 'active')
         .not('community_id', 'is', null)
@@ -94,6 +95,7 @@ export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
         .range(from, to),
     ),
   ]);
+  const origin = siteOrigin();
   const picked = new Set(lists.flatMap((l) => l.places.map((p) => p.id)));
   const hearted = new Set(
     lists.flatMap((l) => l.answers.filter((a) => a.answer === 'like').map((a) => a.placeId)),
@@ -109,6 +111,10 @@ export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
     community: r.communities?.name ?? null,
     office: r.external_office,
     mls: r.mls_number,
+    url:
+      r.source === 'fmls_bridge' && r.source_id
+        ? `${origin}/v/fmls/${encodeURIComponent(r.source_id)}`
+        : null,
     city: r.communities?.city ?? null,
     lat: r.lat,
     lng: r.lng,

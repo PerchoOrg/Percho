@@ -153,6 +153,20 @@ export function withoutChip(f: HomeFilters, key: string): HomeFilters {
 }
 
 /**
+ * What goes by the share sheet for homes sent as links (phase1179): each
+ * home's address over its page on the site. Nothing of the listing's figures:
+ * the page says them, with FMLS's terms.
+ */
+export function homesText(who: string, homes: readonly ClientHome[]): string {
+	const lines = homes.map((h) => [h.address, h.url].filter(Boolean).join("\n"));
+	return homes.length === 1
+		? `${who}, a home I’d like you to see: ${lines[0] ?? ""}`
+		: [`${who}, ${homes.length} homes I’d like you to see:`, ...lines].join(
+				"\n\n",
+			);
+}
+
+/**
  * Whether the box's words are to be looked up as an address, as Search looks
  * one up: they open with a house number and name no home among these.
  */

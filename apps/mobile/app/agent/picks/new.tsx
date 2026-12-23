@@ -59,7 +59,6 @@ import {
 	Platform,
 	Pressable,
 	ScrollView,
-	Share,
 	StyleSheet,
 	Text,
 	View,
@@ -97,6 +96,7 @@ import {
 } from "../../../lib/agent/letter";
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
+import { shareOut } from "../../../lib/agent/share-out";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
@@ -109,6 +109,7 @@ import {
 	usePicksDraft,
 } from "../../../state/picks-draft";
 import { colors } from "../../../theme/tokens";
+import { textStyles } from "../../../theme/typography";
 
 export default function SendPicksScreen() {
 	const insets = useSafeAreaInsets();
@@ -144,6 +145,8 @@ export default function SendPicksScreen() {
 	const [busy, setBusy] = useState(false);
 	/** Clients with the app who are to be sent a link all the same (phase1177). */
 	const [byLink, setByLink] = useState<Record<string, boolean>>({});
+	/** Clients whose share sheet closed without saying the link went (phase1179). */
+	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
@@ -437,16 +440,24 @@ export default function SendPicksScreen() {
 		if (!client || !pick) return;
 		if (pick.threadId && !byLink[client])
 			return sendInApp(client, pick.id, pick.threadId);
-		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
-			() => null,
-		);
-		// Out of the drafts: the agent's lists say Active from here (phase921).
-		// A client with the app has it in their conversation by this, with no
-		// notice of ours: the agent is passing the link on.
-		await updatePick(pick.id, { shared: true });
+		// Sent only when it was (phase1179): a sheet closed leaves the list a
+		// draft, and the foot offers to say it went after all.
+		if (!(await shareOut(sendText(pick.title, pick.url)))) {
+			setUnsure((now) => ({ ...now, [client]: true }));
+			return;
+		}
+		await sentOut(client, pick.id, chat ?? pick.threadId ?? null);
+	};
+
+	/**
+	 * The link is out: the list is no longer a draft — the agent's lists say
+	 * Active from here (phase921), and a client with the app has it in their
+	 * conversation, with no notice of ours. Begun on a client's page, or for a
+	 * client who has one, the flow ends there.
+	 */
+	const sentOut = async (client: string, id: string, page: string | null) => {
+		await updatePick(id, { shared: true });
 		void loadPicks();
-		// Begun on a client's page, or for a client who has one, it ends there.
-		const page = chat ?? pick.threadId;
 		if (sentTo(userId, client) && page) {
 			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
@@ -667,6 +678,26 @@ export default function SendPicksScreen() {
 							)}
 						</Pressable>
 					</View>
+					{/* The share sheet closed without saying the link went: iOS says
+					  so of some real shares, so the agent may say it did. */}
+					{viaLink && !sent && unsure[activeClient] && madeList ? (
+						<Pressable
+							style={styles.markSent}
+							onPress={() =>
+								void sentOut(
+									activeClient,
+									madeList.id,
+									d.chat ?? madeList.threadId ?? null,
+								)
+							}
+							hitSlop={8}
+							accessibilityRole="button"
+						>
+							<Text style={styles.markSentTxt}>
+								Sent it already? Mark as sent
+							</Text>
+						</Pressable>
+					) : null}
 				</View>
 			) : (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
@@ -704,4 +735,10 @@ const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	pair: { flexDirection: "row", gap: 10 },
 	half: { flex: 1 },
+	markSent: { alignSelf: "center", paddingTop: 2 },
+	markSentTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
+	},
 });

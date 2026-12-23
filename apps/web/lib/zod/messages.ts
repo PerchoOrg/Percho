@@ -54,7 +54,15 @@ export const buyerMessageSchema = z
   .refine(says, empty);
 export type BuyerMessage = z.infer<typeof buyerMessageSchema>;
 
-export const agentMessageSchema = z.object({ id: uuid, body, ...carried }).refine(says, empty);
+export const agentMessageSchema = z
+  .object({
+    id: uuid,
+    body,
+    ...carried,
+    /** The agent is telling the client themselves, by a link: no notice of ours (phase1179). */
+    quiet: z.boolean().optional(),
+  })
+  .refine(says, empty);
 export type AgentMessage = z.infer<typeof agentMessageSchema>;
 
 /** Asking where to put a message's photos and videos, by what each is. */

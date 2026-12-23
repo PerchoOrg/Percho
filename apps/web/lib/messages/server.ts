@@ -551,7 +551,7 @@ export async function sendAsAgent(
   });
   if (saved === 'taken') return 'not_found';
   const buyerId = thread?.buyer_id;
-  if (saved === 'new' && thread && buyerId) {
+  if (saved === 'new' && thread && buyerId && !input.quiet) {
     afterwards('to buyer', async () =>
       deliver({
         userId: buyerId,
