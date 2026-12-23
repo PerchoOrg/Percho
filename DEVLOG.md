@@ -29,6 +29,17 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:52 UTC — phase1153: a community with a gate and a pool told from facts too; six films made both ways to compare
+
+**Owner**: 「我觉的新的旁白很好 帮我算算全部重做需要多少钱？」, then 「先把今天开始的这一批里找3个做对比 老的台词和新的台词 然后再找旧的视频里3个做类似的 做完后给我review」.
+**A fourth telling**, `neighbor` (`tour-orchestrator/telling.ts`): in at the gate, through what the community keeps for itself a thing at a time, out to what is near, the nearest first, and home. Unlike the in-town three it is not held to walking distance. The search is asked six to ten things about the community itself (what the land was, who built it, its swim team, its lake, its yearly day). Everyday chains may have one clause. A send-back keeps a pool's line for a picture of the pool, not of the lake.
+**Six films**, each on a run of its own (`step_results.trial`), cut off air; the films on show and their boards are untouched, checked after: Serenbe, Legacy Park, Fern Parc Townhomes of today's batch; Windward, Seven Oaks, Evanshire of the older ones. A place with much written about it, an ordinary subdivision and a small townhome community from each.
+**Page**: `/demos/told-communities-v1`: old and new side by side, played in place, with lines and sources.
+**What came out**: 38 facts a film on average, every one found again by the second run. Legacy Park opens on "one house came from a magazine" and closes on Life's 1994 Dream House; Windward starts with the dam and the lake. Fern Parc is the weakest: little is written about it but its floor plans. Evanshire's pool line is thin. Seven Oaks' ending speaks of dam repairs. Avalon's skating line opens on an ice-cream counter.
+**Cost, measured**: Gemini $0.02 for the six (curator), the voice is not in the ledger (about $0.05 a film by the public price); Codex 58% of a five-hour window and 10% of the week on Plus. So about ten films a window, and just under 60 a week.
+**Estimate given him**: 262 community films on show, 260 to redo: about $26 in API calls; Codex is what takes the time.
+**Next steps**: his marks. Not started: any other film. If yes, order by yearly sales, and what to do with a community nobody has written about is open: shorter, or left as it is.
+
 ## 2026-12-23 00:48 UTC — phase1158: a rating asked for inside the app — built, parked on a branch until the next store build
 
 **Owner**: on "the app has 3 ratings and no way to ask for one without a store build": 「做」.
