@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 04:12 UTC — phase1165: are the buyer's "choices" theirs? — the preferences card rethought, drawn — `/demos/you-tab-v8`
+
+**Owner**, with `/demos/you-tab-v7` in front of him: 「有个问题这么多用户的选择 就真的是用户的选择了吗 还是只是他们看到了 或者他们对其他选项也可以接受 显示这些给user有啥用呢 你再想想设计」, and for the foot 「一行5个词」 (v7's "2").
+**Answer, from the code**: mostly not. His thirteen, by kind:
+- Budget (2: `q-budget`'s band, and the retired `to-budget`'s "Around $875K") — chosen from a list at the start; it is the price part of the score, up to 27 of 100 (`SCORE_WEIGHTS`).
+- Where (2: `q-area`, retired; `to-side`'s highway) — part of place, up to 26.
+- Facts about the person (3: `q-why`, `q-live`, the agents' `q-agent-area`) — not preferences.
+- Either/or cards between films (6) — a card in the way that any tap gets past. All of them together are the `answers` part: at most 8 of 100. And the deck already deals one place in twelve from the side NOT chosen (his 2026-11-30 「平台要open … 要给空间」).
+So the ranking has always treated them as leanings, and only the You tab wrote them as "You said", a row each. The one use of showing them was undoing a mis-tap (phase741) — on something worth a point or two.
+**Drawn** (replaces v7's a / b / c): the card is two rows, "What matters to you" and "Budget" — the two things the buyer states outright and can change with effect. Budget opens the question's own four bands, with Remove; unanswered it reads "Not set" and can be set there. Nothing else of the answers is shown; they stay what they are in the score, and "Reset preferences" on Settings clears them. The foot is his "2": Feedback, Contact, Privacy, Terms, Credits on one line.
+**Reversal named on the page**: 2026-12-07 「可以」 to "You said" rows that open to be turned or removed (phase741).
+**Not proposed, worth a look later**: whether the either/or answers should count at all, or fade — they never expire. His to ask for.
+**Checks**: drawn in headless Chrome at 1820 wide, every phone looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: 「做」 — then `you.tsx` (two rows, the foot), a budget sheet off `q-budget`'s options (and the retired `to-budget` answer cleared when a band is chosen, so two budgets cannot stand), `AnswerSheet` and `lib/you/answered.ts` gone if nothing else uses them, `lang-words`, a harness state with a full set of answers, then 「ota」.
+
 ## 2026-12-23 04:02 UTC — phase1164.1: the same page, a second section — the foot's two buttons as small words
 
 **Owner**, a second screenshot, the foot of his You tab: 「最后这两个按钮 feedabck和contact做成小按钮类似privacy那些放在下面可以吗」. Yes; drawn as section 2 of `/demos/you-tab-v7`, on a's page: **1** (recommended) two lines of grey words — "Send feedback", "Contact us" over Privacy, Terms, Credits — which hold in every language; **2** five words on one line, the two shortened to "Feedback" and "Contact", which fits English and wraps in Spanish and Vietnamese. Where each goes does not change. It takes back the two grey buttons he said 「好」 to on `/demos/you-tab-v6` two hours earlier, on his own word after seeing them on the phone.
