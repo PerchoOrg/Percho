@@ -6,7 +6,7 @@
  */
 import type { BuyerThread, FoundAgent } from "@percho/shared/messages";
 import type { BuyerPick } from "../you/agent-picks";
-import { agentMark } from "./marks";
+import { agentMark, byArchive } from "./marks";
 
 export type InboxRow = {
 	key: string;
@@ -72,6 +72,22 @@ export function inboxRows(
 			),
 		}))
 		.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+/**
+ * How many of these rows wait to be read, by the server's word or marked by
+ * hand: the count on the tab. An archived or a deleted one does not count
+ * until it is back in the list (phase1168).
+ */
+export function unreadRows(
+	rows: readonly InboxRow[],
+	marks: Parameters<typeof byArchive>[1] & {
+		unread: Readonly<Record<string, true>>;
+	},
+): number {
+	return byArchive(rows, marks).shown.filter(
+		(r) => r.thread?.unread === true || marks.unread[r.mark] === true,
+	).length;
 }
 
 /** An agent as the finder lists them, and the community the buyer's words named. */

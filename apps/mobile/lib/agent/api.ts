@@ -533,6 +533,8 @@ export type PickListItem = {
 	openedAt: string | null;
 	/** Homes in budget the client has not been sent. */
 	newHomes: number;
+	/** Their ids: the Agent tab's count is of the ones not looked at (phase1168). */
+	freshIds: string[];
 	closed: boolean;
 	/** Made but not yet shared (phase921); absent from an older server. */
 	draft?: boolean;
