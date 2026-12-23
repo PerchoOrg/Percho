@@ -2,6 +2,7 @@ import type { CodexLimits } from '@/lib/insights/codex';
 import { describe, expect, it } from 'vitest';
 import {
   type RunMark,
+  limitsLine,
   researchQueue,
   researchWait,
   researchedOf,
@@ -104,8 +105,14 @@ describe('researchWait', () => {
   const now = Date.UTC(2026, 11, 23, 9, 30);
   const inHours = (h: number) => Math.round((now + h * 3_600_000) / 1000);
   const limits = (five: number, week: number, weekEndsIn = 150): CodexLimits => ({
-    primary: { usedPercent: five, resetsAt: inHours(4) },
-    secondary: { usedPercent: week, resetsAt: inHours(weekEndsIn) },
+    primary: { usedPercent: five, windowDurationMins: 300, resetsAt: inHours(4) },
+    secondary: { usedPercent: week, windowDurationMins: 10080, resetsAt: inHours(weekEndsIn) },
+    allowed: true,
+  });
+  /** The plan above Plus: the week alone. */
+  const weekOnly = (week: number): CodexLimits => ({
+    primary: { usedPercent: week, windowDurationMins: 10080, resetsAt: inHours(150) },
+    secondary: null,
     allowed: true,
   });
 
@@ -115,7 +122,10 @@ describe('researchWait', () => {
   });
 
   it('waits out a spent five hours', () => {
-    expect(researchWait(limits(100, 8))?.until).toBe(inHours(4) * 1000);
+    expect(researchWait(limits(100, 8))).toEqual({
+      why: 'the 5h is spent',
+      until: inHours(4) * 1000,
+    });
     expect(researchWait({ ...limits(60, 8), allowed: false })?.until).toBe(inHours(4) * 1000);
   });
 
@@ -125,6 +135,17 @@ describe('researchWait', () => {
 
   it('waits out a spent week', () => {
     expect(researchWait(limits(10, 100, 23))?.until).toBe(inHours(23) * 1000);
+    expect(researchWait(limits(100, 100, 23))?.until).toBe(inHours(23) * 1000);
+  });
+
+  it('reads a plan whose only window is the week', () => {
+    expect(researchWait(weekOnly(64))).toBeNull();
+    expect(researchWait(weekOnly(100))).toEqual({
+      why: 'the week is spent',
+      until: inHours(150) * 1000,
+    });
+    expect(limitsLine(weekOnly(64))).toBe('week 64%');
+    expect(limitsLine(limits(41, 11))).toBe('5h 41% · week 11%');
   });
 
   it('asks when the plan reports nothing', () => {

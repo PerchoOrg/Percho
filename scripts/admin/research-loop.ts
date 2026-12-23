@@ -7,7 +7,7 @@
  * target里按照从大到小的顺序」. launchd keeps this running
  * (`com.percho.codex-research.plist`), as it does `pnpm spotlights --watch`.
  *
- * Each turn: read the plan's two windows (no model call); when there is room,
+ * Each turn: read the plan's windows (no model call); when there is room,
  * take the first target by rank with a Percho row and no research, and run the
  * pipeline's own `research` step for it on a run that holds nothing else. A
  * film started later carries the answer (`carriedResearch`, phase707), and
@@ -15,21 +15,20 @@
  * spent, the five hours or the week, it waits for the reset; which targets are
  * taken is `apps/web/lib/fmls-stats/research-queue.ts` (tested).
  *
- * It steps aside while a film is being made (`pnpm tour`, `pnpm tour:batch`):
- * their narration asks the same plan, and a film that fails for want of
- * allowance costs more than research that starts an hour later.
+ * It runs beside the films being made (phase1193). On Plus it stepped aside
+ * for them: twelve films' plans emptied the five-hour window in half an hour.
+ * The plan above it has the week alone, and no short window to be emptied.
  *
  * Research only. `resolve` and everything after it spend on Google Maps.
  *
  * Usage (from apps/web; reads the reference worktree's .env.local):
  *   pnpm research:loop                # for good (launchd)
- *   pnpm research:loop --once         # one community now, a film being made or not; then stop
+ *   pnpm research:loop --once         # one community, then stop
  *   pnpm research:loop --list [--take 30]   # what is next and what is passed over; asks nothing
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -37,6 +36,7 @@ import { createClient } from '@supabase/supabase-js';
 import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
 import {
   type RunMark,
+  limitsLine,
   researchQueue,
   researchWait,
   researchedOf,
@@ -160,11 +160,6 @@ async function runFor(communityId: string): Promise<string> {
   return created.id as string;
 }
 
-/** A film being made on this Mac: its steps ask the same plan. */
-function filmRunning(): boolean {
-  return spawnSync('pgrep', ['-f', 'run-community-(tour|batch)\\.ts']).status === 0;
-}
-
 async function main() {
   if (argv.includes('--list')) {
     const take = Number(argv[argv.indexOf('--take') + 1]) || 30;
@@ -191,10 +186,6 @@ async function main() {
   };
   for (;;) {
     try {
-      if (!once && filmRunning()) {
-        await wait('a film is being made', 2 * MINUTE);
-        continue;
-      }
       const limits = await readCodexLimits();
       const hold = researchWait(limits);
       if (hold) {
@@ -224,7 +215,7 @@ async function main() {
       const run = await getRun(sb, await runFor(row.id), COMMUNITY_TOUR);
       if (!run) throw new Error(`the run for ${row.slug} vanished`);
       const result = await runResearch(sb, run);
-      const used = `5h ${limits.primary?.usedPercent ?? '?'}% · week ${limits.secondary?.usedPercent ?? '?'}% before`;
+      const used = `${limitsLine(limits)} before`;
       const head = `#${next.rank} ${next.name} (${next.city}) → ${row.slug}`;
       if (result.ok) {
         const after = await getRun(sb, run.id, COMMUNITY_TOUR);
