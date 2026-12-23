@@ -44,6 +44,7 @@ describe('the page’s words', () => {
         [l.follow(3), ['3']],
         [l.followLine('Vivian'), ['Vivian']],
         [l.followLineBudget('Vivian'), ['Vivian']],
+        [l.messageWaiting('Vivian'), ['Vivian']],
       ] as const) {
         for (const h of held) expect(line, `${lang}: ${line}`).toContain(h);
       }

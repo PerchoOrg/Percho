@@ -125,6 +125,9 @@ export function PicksView({
   // Any answer given since the last send: a heart, a reason, a note.
   const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
+  // The app is on iPhone and iPad: an Android phone is not sent to a store that has none for it.
+  const [appFits, setAppFits] = useState(false);
+  useEffect(() => setAppFits(!/Android/i.test(navigator.userAgent)), []);
   const w = WORDS[lang];
   const send = (path: string, body: Record<string, unknown>) =>
     preview ? Promise.resolve(true) : post(page.code, path, body);
@@ -177,6 +180,35 @@ export function PicksView({
           </header>
 
           <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
+            {/* The agent has written to this client in the app, where the page does
+              not carry a conversation (phase1173; owner, 2026-12-22: 「网页不负责对话
+              要对话需要下载」, and 「要」 to this band): that there is a message, and
+              where the app is. Nothing of what was written. */}
+            {page.messageWaiting && appFits ? (
+              <a
+                href="/app?s=picks-message"
+                className="mb-5 flex items-center gap-3 rounded-2xl bg-[#E2EDE7] py-3 pl-3.5 pr-3"
+              >
+                <span className="min-w-0 flex-1">
+                  <span
+                    className="block text-[15px] font-semibold leading-tight"
+                    style={{ color: GREEN }}
+                  >
+                    {w.messageWaiting(agentFirst)}
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-snug text-[#5E5E5E]">
+                    {w.messageHow}
+                  </span>
+                </span>
+                <span
+                  className="shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold text-white"
+                  style={{ background: GREEN }}
+                >
+                  {w.getApp}
+                </span>
+              </a>
+            ) : null}
+
             {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
             诚意一些」): their picture, the title, the note in their words. */}
             <Face agent={agent} size={64} />
@@ -269,7 +301,9 @@ export function PicksView({
             {/* No way into the app from this page (phase1063.7; owner: 「先别急着让人
               下载app 先把内容做好了再想着引流」): the phase933 prompts — the button
               here, the one after a follow, "More in the Percho app" and
-              "Communities like …" — are gone until he says otherwise. */}
+              "Communities like …" — are gone until he says otherwise. He has
+              said otherwise of one thing: the band at the top when the agent
+              has written to this client (phase1173). */}
 
             <FmlsDisclosure variant="results" className="mt-8" />
           </div>

@@ -25,6 +25,20 @@ export async function waitingFor(agentId: string, name: string): Promise<string 
   return data?.id ?? null;
 }
 
+/** Whether the agent has written to this name and it waits unread: the page of their list says so. */
+export async function hasWaiting(agentId: string, name: string): Promise<boolean> {
+  const { data, error } = await db()
+    .from('agent_threads')
+    .select('id, agent_messages(id)')
+    .eq('agent_id', agentId)
+    .eq('client_key', nameKey(name))
+    .is('buyer_id', null)
+    .limit(1, { referencedTable: 'agent_messages' })
+    .maybeSingle();
+  if (error) throw new Error(`agent_threads waiting: ${error.message}`);
+  return (data?.agent_messages.length ?? 0) > 0;
+}
+
 /** That thread, made at the first message; two phones at once get the same one. */
 export async function openWaiting(agentId: string, name: string): Promise<string> {
   const known = await waitingFor(agentId, name);
