@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:49 UTC — phase1182: "Sent as a link" under what the agent passed on themselves
+
+**Owner**, with a screenshot of Vivian Zhang's page — two home cards he had sent her by text message, and under them "Not delivered · Invite Vivian": 「这个我已经通过短信share了 这里应该说deliver 了 只是没用app 或者别的措辞 不然不准确」.
+**Found**: the line was one for every message to a client with no account. Since phase1179 a home is recorded for such a client only after its link has gone by the share sheet, so under those cards "Not delivered" was false; under words and photos, which wait for the app, it is true.
+**Actions**
+- Migration `20261223100000_message_by_link.sql`: `agent_messages.by_link` (false by default). The server keeps it from `quiet`, which the app sends for what went by a link (`sendAsAgent`); `ThreadItem` message `byLink`.
+- The same migration marks the homes already sent that way: an agent's messages with a home, in a thread with no buyer, made since the app's update of 08:36 UTC — a handful of rows, his own of this morning among them. A backfill, and small enough to say here rather than ask first: it is the very rows he pointed at.
+- App (`lib/messages/thread.ts` `waitingState`, `Conversation`): under the agent's newest message to a client with no account, "Sent as a link · Invite Vivian" when that message went by a link, "Not delivered · Invite Vivian" when it waits.
+**Decisions, mine**: a column, not a guess from the message's shape — homes recorded before phase1179 were not passed on, and the line must not say they were. The line is the newest message's, as "Sent" is; an older message that waits is not marked once a newer one has gone by link.
+**Checks**: typecheck clean; tests mobile 1547, web 2689; touched files lint clean.
+**Not checked**: on a phone; the marked rows, until the migration is applied.
+**Next steps**: `db push`; 「ota」 for this and phase1181 (bases: phase1180.1's tags; patch = `git diff --binary 6657e0e5b <main> -- apps/mobile packages/shared`).
+
 ## 2026-12-23 08:46 UTC — phase1181: a × that leaves Send picks from any step, the draft kept; an unsent list shows once on Community Picks
 
 **Owner**, with a screenshot of the last step ("Write to Vivian", the keyboard up, "Share the link" and "Mark as sent" over it): 「这个页面应该有个x退出 并保存成草稿」.

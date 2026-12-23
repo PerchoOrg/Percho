@@ -59,7 +59,10 @@ export const agentMessageSchema = z
     id: uuid,
     body,
     ...carried,
-    /** The agent is telling the client themselves, by a link: no notice of ours (phase1179). */
+    /**
+     * The agent has told the client themselves, by a link: no notice of ours
+     * (phase1179), and the message is kept as sent that way (phase1182).
+     */
     quiet: z.boolean().optional(),
   })
   .refine(says, empty);

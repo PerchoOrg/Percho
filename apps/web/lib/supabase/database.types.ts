@@ -246,6 +246,7 @@ export type Database = {
       agent_messages: {
         Row: {
           body: string
+          by_link: boolean
           community_id: string | null
           created_at: string
           id: string
@@ -257,6 +258,7 @@ export type Database = {
         }
         Insert: {
           body: string
+          by_link?: boolean
           community_id?: string | null
           created_at?: string
           id: string
@@ -268,6 +270,7 @@ export type Database = {
         }
         Update: {
           body?: string
+          by_link?: boolean
           community_id?: string | null
           created_at?: string
           id?: string

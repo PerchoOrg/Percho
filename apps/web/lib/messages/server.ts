@@ -98,7 +98,7 @@ function lastOf(
 async function messagesOf(threadId: string): Promise<ThreadMessage[]> {
   const { data, error } = await db()
     .from('agent_messages')
-    .select('id, sender, body, question, community_id, listing_id, media, created_at')
+    .select('id, sender, body, question, community_id, listing_id, media, by_link, created_at')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: false })
     .limit(SHOWN);
@@ -548,6 +548,8 @@ export async function sendAsAgent(
     community_id: input.communityId ?? null,
     listing_id: input.listingId ?? null,
     media: input.media ?? [],
+    // Passed on by the agent themselves: the record of it, with no notice of ours.
+    by_link: input.quiet === true,
   });
   if (saved === 'taken') return 'not_found';
   const buyerId = thread?.buyer_id;

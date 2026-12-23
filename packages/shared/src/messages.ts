@@ -131,6 +131,11 @@ export type ThreadItem =
 			home?: MessageHome | null;
 			/** The photos and videos sent, in the order chosen (phase1174); absent from an older server. */
 			media?: MessageMedia[];
+			/**
+			 * The agent passed it on themselves, as a link, and this is the record
+			 * of it (phase1182): not sent in the app, and not undelivered.
+			 */
+			byLink?: boolean;
 			at: string;
 	  }
 	/** A Community Picks list the agent made for the buyer. */
