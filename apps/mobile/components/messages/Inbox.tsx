@@ -5,7 +5,7 @@
  * each list under it opens by itself.
  *
  * A row pulled left (phase1151, `SwipeRow`) shows Unread — or Read — and
- * Archive, which is Unarchive on the page of archived ones.
+ * Archive; on the page of archived ones, Unarchive and Delete (phase1154).
  */
 import { router } from "expo-router";
 import {
@@ -33,14 +33,17 @@ export function Inbox({
 	archived = false,
 	onArchive,
 	onUnread,
+	onDelete,
 }: {
 	rows: readonly InboxRow[];
 	/** The rows marked unread by hand, by `mark`. */
 	unread: Readonly<Record<string, true>>;
-	/** These are the archived ones: Archive is Unarchive. */
+	/** These are the archived ones: the pull shows Unarchive and Delete. */
 	archived?: boolean;
 	onArchive: (row: InboxRow, on: boolean) => void;
 	onUnread: (row: InboxRow, on: boolean) => void;
+	/** An archived row's Delete. */
+	onDelete?: (row: InboxRow) => void;
 }) {
 	const say = useTx();
 	const now = new Date();
@@ -55,18 +58,33 @@ export function Inbox({
 				return (
 					<SwipeRow
 						key={r.key}
-						actions={[
-							{
-								label: fresh ? "Read" : "Unread",
-								tone: "accent",
-								onPress: () => onUnread(r, !fresh),
-							},
-							{
-								label: archived ? "Unarchive" : "Archive",
-								tone: "ink",
-								onPress: () => onArchive(r, !archived),
-							},
-						]}
+						actions={
+							archived
+								? [
+										{
+											label: "Unarchive",
+											tone: "ink",
+											onPress: () => onArchive(r, false),
+										},
+										{
+											label: "Delete",
+											tone: "danger",
+											onPress: () => onDelete?.(r),
+										},
+									]
+								: [
+										{
+											label: fresh ? "Read" : "Unread",
+											tone: "accent",
+											onPress: () => onUnread(r, !fresh),
+										},
+										{
+											label: "Archive",
+											tone: "ink",
+											onPress: () => onArchive(r, true),
+										},
+									]
+						}
 					>
 						<Pressable
 							style={[styles.row, i > 0 && styles.rule]}
