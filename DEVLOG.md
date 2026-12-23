@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 05:17 UTC — phase1167.1: OTA — Preferences as two rows that open in place, the foot as five words; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 2da1734ad 0992f8df6 -- apps/mobile packages/shared` (phase1167 and nothing else: `87375d0f0` is the only commit on the app's paths since phase1161), on phase1161.1's tags, in ws5, script `/tmp/percho-scratch/ota1167/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `ed2ee6ee-4165-4084-9b56-8907386822f9`, 1503/1503
+- 37 → `548183e3-f4ba-4fbd-bb74-32d1255b508e`, 1506/1506
+- 34 → `436801f0-5080-4be1-a5de-3534bb82076d`, 1503/1503
+- 33 → `1bd2b94d-0d4b-4839-b75f-e5465fec4d9f`, 1497/1497
+**Next bases: 36 `ota/ed2ee6ee-4165-4084-9b56-8907386822f9`, 37 `ota/548183e3-f4ba-4fbd-bb74-32d1255b508e`, 34 `ota/436801f0-5080-4be1-a5de-3534bb82076d`, 33 `ota/1bd2b94d-0d4b-4839-b75f-e5465fec4d9f`.** Tags on origin. The released app equals main at `0992f8df6` for the app's paths (each older build less its own native part).
+**The script** removes `apps/mobile/dist` after publishing now: the export left there made the next `pnpm lint` in that workspace fail (phase1167).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. First to try: the two rows opening and closing, a chip's × under a thumb, the foot's five words on one line on his phone.
+
 ## 2026-12-23 05:03 UTC — phase1167: the preferences card built as two rows that open in place; the foot as five words
 
 **Owner**, on `/demos/you-tab-v9`: 「your preference - Preference / 其他按照你的设计 做」.
