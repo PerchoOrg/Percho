@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:08 UTC — phase1186: design — Saved picks as a small button after the title (`/demos/saved-picks-entry-v2`)
+
+**Objective**: the owner, on option A of `/demos/saved-picks-entry-v1` (a full-width row between the title and the search box): 「这个能做成一个小button放到title后面 吗？给我demo看看」. A drawing only; nothing in the app changes.
+**Actions**: `apps/web/public/demos/saved-picks-entry-v2/index.html` — three phones of step 2 of Send picks and a narrow pair: (1) a grey pill "Saved picks" at the right end of the title's line, (2) the same place, "Saved · 3", (3) "Saved picks · 3" beside the two lines under the title. Head CSS reused from v1.
+**Decisions**: my pick is 1 with 2's short words where the line is too narrow. Measured in Chrome: the title is 241 px, "Saved picks" 97, "Saved · 3" 81; at 390 wide (350 inside the margins) 1 fits with 12 px to spare, at 375 (the owner's Duo box) it does not and 2 does — the page shows both rather than only the phone it fits.
+**Issues**: Chrome's serif is not New York, so the title's real width differs by a few points; the page says so.
+**Next steps**: his number (1 / 2 / 3, or "A" for v1's row); then build it in `StepCommunities` and take the green "Saved picks" word off the bar. phase1184 + phase1185 still wait for 「ota」 (rehearsed, `/tmp/percho-scratch/ota1185/`).
+
 ## 2026-12-23 09:01 UTC — phase1185: the search box of Send picks no longer cuts the foot of its letters
 
 **Owner**: 「choose communities 里面 的搜索框里的字下半部分被截断了」.
