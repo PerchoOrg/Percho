@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:22 UTC — phase1187: Saved picks is a small button at the end of the title's line
+
+**Objective**: the owner, off `/demos/saved-picks-entry-v2`: 「1」 — a grey "Saved picks" button at the right end of "Choose communities", in place of the green word in the bar that he did not see.
+**Actions**: `components/agent/picks/flow-ui.tsx` — `Question` takes a `button` ({label, short, onPress}) and draws it in the title's row; `StepBar` loses its `action` word and style (this was its only use). `steps.tsx` — `StepCommunities` passes a `button` on (Send picks only; `send-communities` has none). `app/agent/picks/new.tsx` — the button where there are saved lists: "Saved picks", short "Saved · N". New `lib/agent/title-fit.ts` + test.
+**Issues**: the drawing was wrong about the room. It set the title in a lighter serif (241 px); the app's is New York 700 at 24 pt, **257 pt**, and with the 97 pt button and the margins that needs a 402 pt screen. So "it just fits on an ordinary iPhone" was false for 390 and 393. Found in the Chrome harness (which loads the system's NewYork.ttf), where the title wrapped to two lines.
+**Decisions**: something has to give — the title's size, the button's words or the line. `titleFit` gives the title's size first: it is drawn smaller by what is missing (390 wide: 22.9 pt for 24, 393: 23.1), which keeps his words "Saved picks" whole; where that would take more than a tenth off the title the button says the short words instead (375 wide: "Saved · 3", title 23.1) — what the demo page promised for narrow screens. Measured by `onLayout` rather than by screen width, since type may be set larger; the title is measured once at its whole size. Considered and left: always the short words (still does not fit at 375), a fixed smaller title on this step (smaller on the wide phones for nothing), letting the title wrap (two lines, the page moves down).
+**Resolution**: the real screen drawn in Chrome at 375 / 390 / 402 / 430: one line each, the button at the right margin, the tap opens Saved picks. `pnpm typecheck`, `pnpm test` (mobile 1551, web 2698) and `pnpm unreachable` pass. **`pnpm lint` is red on main in `apps/web`, not from this**: 9 formatter / import-order errors in `lib/cities/{ask,chapters,highlights.test,chapters.test}.ts`, `lib/poi/tour-steps/{city-shots,research,city-script.test}.ts` and `lib/poi/stamp-mark-template.json`, the same in the reference checkout at `aa459565b`; left for the session that owns the city pipeline. `apps/mobile` lints clean.
+**Learnings**: draw a demo's title in the app's own face and weight before saying what fits beside it — New York is on this Mac (`/System/Library/Fonts/NewYork.ttf`). The harness now takes `w=` / `h=` for other phones.
+**Next steps**: not on a phone until 「ota」: phase1184 + phase1185 + this (patch `aa459565b`..main over `apps/mobile packages/shared`, bases phase1182.1's). Unseen on a device.
+
 ## 2026-12-23 09:08 UTC — phase1186: design — Saved picks as a small button after the title (`/demos/saved-picks-entry-v2`)
 
 **Objective**: the owner, on option A of `/demos/saved-picks-entry-v1` (a full-width row between the title and the search box): 「这个能做成一个小button放到title后面 吗？给我demo看看」. A drawing only; nothing in the app changes.
