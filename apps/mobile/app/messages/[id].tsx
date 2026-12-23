@@ -4,8 +4,8 @@
  * from the Agent tab), a notice, or an email's link. The agent's side is
  * `app/agent/clients/[id].tsx`.
  *
- * The ＋ beside the field (phase1172) sends a place from Saved
- * (`app/messages/saved.tsx`).
+ * The ＋ beside the field sends photos and videos (phase1174) or a place from
+ * Saved (phase1172; `app/messages/saved.tsx`).
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -24,6 +24,7 @@ import { callAgent, emailAgent } from "../../lib/agent/contact";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
 import { agentMark } from "../../lib/messages/marks";
 import { openMenu, safetyItems } from "../../lib/messages/menu";
+import { sendMedia } from "../../lib/messages/send-media";
 import { firstName } from "../../lib/messages/thread";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -141,6 +142,21 @@ function Thread({ id }: { id: string }) {
 					}
 					conversation={c}
 					plus={[
+						{
+							label: "Photos and videos",
+							onPress: () =>
+								void sendMedia(
+									c,
+									(messageId, media) =>
+										sendMessage({
+											id: messageId,
+											agentId: agent.id,
+											body: "",
+											media,
+										}),
+									say,
+								),
+						},
 						{
 							label: "From Saved",
 							onPress: () =>

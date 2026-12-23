@@ -14,7 +14,8 @@
  *
  * What goes is what the account's row takes with it (`DELETE
  * /api/mobile/account`): saves, the feed's taste, reviews, messages with
- * agents — and an agent's card with their Spotlights' rows, which hang off it.
+ * agents and the photos and videos sent in them (phase1174) — and an agent's
+ * card with their Spotlights' rows, which hang off it.
  * The button still asks once, as it did: nothing here can be taken back.
  */
 import { router } from "expo-router";
@@ -87,7 +88,8 @@ export default function DeleteAccount() {
 				<View style={styles.item}>
 					<Text style={styles.say}>•</Text>
 					<Text style={[styles.say, styles.itemWords]}>
-						Your messages with agents
+						Your messages with agents, and the photos and videos you sent in
+						them
 					</Text>
 				</View>
 				{/* An agent's own line, in English as their screens are. */}
