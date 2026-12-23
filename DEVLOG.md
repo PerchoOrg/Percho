@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 10:20 UTC — phase1191.1: OTA — the five review fixes; 36 + 37 + 34 + 33, narrow (not 42, in review)
+
+**Owner**: 「也ota」.
+**OTA**: one patch, `git diff --binary 1156e71cd 130c4a697 -- apps/mobile packages/shared` (phase1191 only, 12 files), on phase1188.1's tags, in ws5 (claimed `ota1191`), script `/tmp/percho-scratch/ota1191/` (`all.sh`, `run.sh` — phase1188's with phase1191's seen-applied greps and phase1188's not-lost one). All four rehearsed first (`DRY=1`), then published; the newest update per runtime was its base before each, and nothing foreign came between.
+- 36 → `7c9f6bbf-76ba-45eb-b3aa-08d9e04923eb`, 1555/1555
+- 37 → `7ab22922-d74a-4eb9-a37e-43c29cdc0da4`, 1558/1558
+- 34 → `aea7a066-be15-44c4-b487-1c04251cab80`, 1555/1555
+- 33 → `e2e42292-04b2-407d-8a69-99aae40e3988`, 1549/1549
+**Next bases: 36 `ota/7c9f6bbf-76ba-45eb-b3aa-08d9e04923eb`, 37 `ota/7ab22922-d74a-4eb9-a37e-43c29cdc0da4`, 34 `ota/aea7a066-be15-44c4-b487-1c04251cab80`, 33 `ota/e2e42292-04b2-407d-8a69-99aae40e3988`.** Tags on origin. Each tree equals main at `130c4a697` for the app's paths less its own native part (36 / 34: the device id and the rating sheet; 37: the rating sheet; 33: those and push).
+**Not sent**: 42 (1.3.0, runtime `d09bb068…`) — in review, it has these already. 39 and 40 have no users.
+**Not seen on a device.**
+
 ## 2026-12-23 10:06 UTC — phase1190.2: 1.3.0 (42) submitted to App Review — main with phase1191's fixes
 
 **Owner**: 「修好再上线1.3.0」 (phase1191 first, then this).

@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App: the five fixes found in review (a heart tapped before signing in is kept, Saved's re-heart, an empty Potential panel, picking a page's own film, a shared link opened twice) also reach phones on the current versions, with the next app update
 - App: version 1.3.0 is with App Review (sent 23 December) and goes live by itself once Apple approves it. It has everything since 1.2.0 — messages with agents, the app in five languages, the new Search, the cards' four figures — plus an App Store rating request after a few tours, and five fixes found in review: a heart tapped before signing in is saved once you sign in (and "Request a tour" opens after sign-in), a place removed and put back in Saved no longer spins, a neighborhood's Potential panel is never empty, picking the film a page opened on plays it, and the same shared link opened twice goes to its card again
 - App: on the You tab, "What matters to you" is open from the start, its five settings in view. Tap the row to close it
 - App, for agents: when you choose communities for a client, "Saved picks" is now a small button right beside the title, where it is easy to see. It was a green word at the top of the screen
