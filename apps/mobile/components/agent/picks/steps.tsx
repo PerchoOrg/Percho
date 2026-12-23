@@ -842,10 +842,17 @@ const s = StyleSheet.create({
 		lineHeight: 22,
 		color: colors.ink2,
 	},
+	/**
+	 * As tall as its box (phase1185): left to its own height with no padding, the
+	 * field was one line of type exactly, and iOS cut the tails of "y" and "g"
+	 * off at its foot (owner: 「搜索框里的字下半部分被截断了」). A field with room
+	 * sets its line in the middle.
+	 */
 	searchInput: {
 		...textStyles.body,
 		color: colors.ink,
 		flex: 1,
+		alignSelf: "stretch",
 		paddingVertical: 0,
 	},
 	/** In the box's right end, as far from its edges all round. */
