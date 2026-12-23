@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { OWN_LINES_MAX, buildOwnLinesPrompt, cleanOwnLines } from './own-lines';
+
+const line = (
+  text: string,
+  source = 'https://example-hoa.org/rules',
+  why = 'One plain sentence.',
+) => ({
+  line: text,
+  why,
+  source,
+});
+
+describe('cleanOwnLines', () => {
+  it('keeps a sourced line and takes the full stop off', () => {
+    const out = cleanOwnLines({ good: [line('Private 200-acre lake.')], watch: [] });
+    expect(out.good).toEqual([line('Private 200-acre lake')]);
+    expect(out.watch).toEqual([]);
+  });
+
+  it('keeps a line that rests on the material', () => {
+    expect(
+      cleanOwnLines({ good: [line('Kroger outside the gate', 'material')] }).good,
+    ).toHaveLength(1);
+  });
+
+  it('leaves out a line over a row, without a why or without a source', () => {
+    const out = cleanOwnLines({
+      watch: [
+        line('Exterior changes always need approval first'),
+        line('HOA approves remodels', 'https://example-hoa.org', ''),
+        line('Rentals are capped', 'the HOA told me'),
+        line('Pool is a private club'),
+      ],
+    });
+    expect(out.watch.map((w) => w.line)).toEqual(['Pool is a private club']);
+  });
+
+  it('does not take a listing portal for a source', () => {
+    const out = cleanOwnLines({
+      watch: [
+        line('HOA caps rentals', 'https://www.redfin.com/GA/Suwanee/1-Main-St/home/1'),
+        line('HOA restricts rentals', 'https://www.compass.com/homedetails/x'),
+        line('HOA initiation fee', 'https://www.homes.com/property/x'),
+      ],
+    });
+    expect(out.watch).toEqual([]);
+  });
+
+  it('leaves drive times to the page, and who lives there out', () => {
+    const out = cleanOwnLines({
+      good: [line('Safe, quiet streets'), line('Loved by young families')],
+      watch: [line('77 minutes downtown at rush hour'), line('Rail line at the east edge')],
+    });
+    expect(out.good).toEqual([]);
+    expect(out.watch.map((w) => w.line)).toEqual(['Rail line at the east edge']);
+  });
+
+  it('drops a list of the usual amenities from "good" but keeps a caution about one', () => {
+    const out = cleanOwnLines({
+      good: [line('Pool, clubhouse and tennis courts'), line('Sports park with two dog runs')],
+      watch: [line('Pool and tennis cost extra')],
+    });
+    expect(out.good.map((g) => g.line)).toEqual(['Sports park with two dog runs']);
+    expect(out.watch.map((w) => w.line)).toEqual(['Pool and tennis cost extra']);
+  });
+
+  it('says a fact once, under "watch", and stops at three a list', () => {
+    const out = cleanOwnLines({
+      good: [
+        line('Two HOAs on some streets'),
+        line('A'),
+        line('a'),
+        line('B'),
+        line('C'),
+        line('D'),
+      ],
+      watch: [line('Two HOAs on some streets')],
+    });
+    expect(out.watch).toHaveLength(1);
+    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C']);
+    expect(out.good).toHaveLength(OWN_LINES_MAX);
+  });
+
+  it('reads nothing from an answer that is not shaped as asked', () => {
+    expect(cleanOwnLines(null)).toEqual({ good: [], watch: [] });
+    expect(cleanOwnLines({ good: 'a lake', watch: [null, 'x', 3] })).toEqual({
+      good: [],
+      watch: [],
+    });
+  });
+});
+
+describe('buildOwnLinesPrompt', () => {
+  it('names the place and carries the material, and no figure of its homes', () => {
+    const prompt = buildOwnLinesPrompt({
+      name: 'Windward',
+      city: 'Alpharetta',
+      state: 'GA',
+      research: '{"narrative_angle":"Everything turns on the lake"}',
+      words: 'Convenient (said of 17% of communities nearby)',
+    });
+    expect(prompt).toContain('Neighbourhood: Windward, Alpharetta, GA');
+    expect(prompt).toContain('Everything turns on the lake');
+    expect(prompt).toContain('Convenient (said of 17%');
+    expect(prompt).not.toMatch(/\$\d/);
+  });
+
+  it('says so when nothing is on file', () => {
+    const prompt = buildOwnLinesPrompt({ name: 'Hillbrooke', city: null, state: null });
+    expect(prompt).toContain('Neighbourhood: Hillbrooke\n');
+    expect(prompt).toContain('none on file');
+  });
+});
