@@ -303,24 +303,27 @@ const usedSay = (fits: readonly string[], used: Readonly<Record<string, number>>
  * much to tell, a neighbor tells it; a thing or two, a guide stops once; little,
  * a guide. A place with a great deal of its own may be guided however much
  * there is to tell. Of the ways that fit, the one its city's films use least.
+ * A neighbor walks in at the gate, so a community no picture shows has a guide.
  */
 export function tellingForCommunity(of: {
   /** Checked facts about the community itself that are history, people or what happens there. */
   stories: number;
   /** Things of its own the film shows: the pool, the lake, the courts. */
   own: number;
+  /** No picture of the community itself: the film is of what is around it. */
+  unseen?: boolean;
   /** Films of the same city by telling. */
   used: Readonly<Record<string, number>>;
 }): { key: Telling; why: string } {
   const fits: Telling[] =
-    of.stories >= 4
+    of.stories >= 4 && !of.unseen
       ? ['neighbor', 'one-story', ...(of.own >= 6 ? (['guide'] as const) : [])]
       : of.stories >= 1
         ? ['one-story', 'guide']
         : ['guide'];
   return {
     key: fewest(fits, of.used),
-    why: `${of.stories} thing(s) to tell of the community itself, ${of.own} of its own on screen${usedSay(fits, of.used)}`,
+    why: `${of.stories} thing(s) to tell of the community itself, ${of.unseen ? 'no picture of it' : `${of.own} of its own on screen`}${usedSay(fits, of.used)}`,
   };
 }
 

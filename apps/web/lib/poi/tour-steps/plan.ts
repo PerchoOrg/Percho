@@ -46,6 +46,7 @@ import {
   readScript,
   scriptPrompt,
   toldShots,
+  withoutPaperwork,
 } from '../tour-orchestrator/told-script';
 import { tourPoiSet } from '../tour-poi-set';
 import { isOffAir } from './assemble';
@@ -92,7 +93,22 @@ export interface KeepBoard {
   rejected: ReadonlySet<string>;
 }
 
-export async function runPlan(
+/**
+ * The film's plan, and what it said when it refused, kept on the run as
+ * `step_results.plan` (phase1192): a refusal was only printed, so thirteen
+ * communities stood on the admin's list as "Stuck" with nothing to say that
+ * they had no picture of their own.
+ */
+export async function runPlan(...args: Parameters<typeof planFilm>) {
+  const [sb, run] = args;
+  const result = await planFilm(...args);
+  const refused =
+    'error' in result && result.error ? { error: result.error, message: result.message } : null;
+  if (refused || run.step_results.plan) await saveStep(sb, run, 'plan', refused);
+  return result;
+}
+
+async function planFilm(
   sb: TourDb,
   run: RunRow,
   keep?: KeepBoard,
@@ -623,6 +639,44 @@ export async function runPlan(
           (computed.shots as Array<{ poi_id?: string | null }>).map((sh) => sh.poi_id ?? ''),
         )
       : null;
+  // No film without the community in it (owner 2026-11-22). The rule was the
+  // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
+  // shots were a shopping centre's page banners, and with those gone the cut
+  // would have been 24 nearby storefronts under the community's name
+  // (phase530). Stops before narration is written or a clip rendered —
+  // unless the owner let the community go on show without it (phase1068,
+  // 2026-12-19: 「没有社区内容也上线 但是内部我们要标记track」); /review tags
+  // and lists those as still waiting for footage.
+  const ownShotsOf = () =>
+    (computed.shots as Array<{ bucket?: string | null }>).filter((sh) => sh.bucket === 'amenities')
+      .length;
+  const withoutFootage = async () => {
+    if (inTown) {
+      const near = new Set(
+        (computed.shots as Array<{ poi_id?: string | null }>)
+          .map((sh) => sh.poi_id ?? '')
+          .filter((id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= TELLING_NEAR_M),
+      );
+      if (near.size < TELLING_MIN_NEAR) {
+        return {
+          error: 'no_community_footage',
+          message: `only ${near.size} place(s) shown within half a mile — the neighborhood itself is not in the film`,
+        };
+      }
+    } else if (ownShotsOf() === 0 && !(await filmWithoutOwnFootage(sb, run.entity_id))) {
+      return {
+        error: 'no_community_footage',
+        message:
+          'no shot from the community itself — every photo of its own places was dropped, FMLS listing galleries included (run the `listings` step if it has not run); find footage of the community before filming it',
+      };
+    }
+    return null;
+  };
+  // Asked before the facts are searched for, which is what a plan costs, and
+  // again of the shots the script kept.
+  const nothingOfIt = telling && !keep ? await withoutFootage() : null;
+  if (nothingOfIt) return nothingOfIt;
+
   // Told from facts, the script comes first and the shots are cut to it
   // (`told-script.ts`, phase1146).
   let told: Awaited<ReturnType<typeof tellFilm>> | undefined;
@@ -710,36 +764,9 @@ export async function runPlan(
   }
   const { dropped, plan } = computed;
 
-  // No film without the community in it (owner 2026-11-22). The rule was the
-  // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
-  // shots were a shopping centre's page banners, and with those gone the cut
-  // would have been 24 nearby storefronts under the community's name
-  // (phase530). Stops before narration is written or a clip rendered —
-  // unless the owner let the community go on show without it (phase1068,
-  // 2026-12-19: 「没有社区内容也上线 但是内部我们要标记track」); /review tags
-  // and lists those as still waiting for footage.
-  const ownShots = (computed.shots as Array<{ bucket?: string | null }>).filter(
-    (sh) => sh.bucket === 'amenities',
-  ).length;
-  if (inTown) {
-    const near = new Set(
-      (computed.shots as Array<{ poi_id?: string | null }>)
-        .map((sh) => sh.poi_id ?? '')
-        .filter((id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= TELLING_NEAR_M),
-    );
-    if (near.size < TELLING_MIN_NEAR) {
-      return {
-        error: 'no_community_footage',
-        message: `only ${near.size} place(s) shown within half a mile — the neighborhood itself is not in the film`,
-      };
-    }
-  } else if (ownShots === 0 && !(await filmWithoutOwnFootage(sb, run.entity_id))) {
-    return {
-      error: 'no_community_footage',
-      message:
-        'no shot from the community itself — every photo of its own places was dropped, FMLS listing galleries included (run the `listings` step if it has not run); find footage of the community before filming it',
-    };
-  }
+  const ownShots = ownShotsOf();
+  const without = await withoutFootage();
+  if (without) return without;
 
   // An agent's video plays as itself (phase457): the shots whose photo is a
   // video's frame take the `footage` engine — see `asFootage`.
@@ -1349,6 +1376,9 @@ export async function chainsNear(sb: TourDb, communityId: string) {
   );
 }
 
+/** A school a buyer asks after; the bucket holds nurseries, tutors and a diving shop too. */
+const GRADE_SCHOOL = /\b(elementary|primary|intermediate|middle|high)\b/i;
+
 /** The nearest schools, three at most, that no shot shows. */
 export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
   const out: Array<{ name: string; miles: number }> = [];
@@ -1366,9 +1396,9 @@ export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: re
     }> | null;
   };
   for (const s of schools ?? []) {
-    if (shown.includes(s.poi_id) || !s.poi?.display_name) continue;
+    if (shown.includes(s.poi_id) || !GRADE_SCHOOL.test(s.poi?.display_name ?? '')) continue;
     if (out.length >= 3) break;
-    out.push({ name: s.poi.display_name, miles: s.distance_m / 1609 });
+    out.push({ name: s.poi?.display_name ?? '', miles: s.distance_m / 1609 });
   }
   return out;
 }
@@ -1486,9 +1516,21 @@ async function tellFilm(
       : (poiById.get(stop.id)?.display_name ?? stop.shots[0]?.poi_name ?? ''),
     seen: stop.shots.map((sh) => seen(sh.photo_id)),
   }));
-  if (!stops[0]?.home) throw new Error('no picture of the community itself');
+  // Its pool is the community as much as its gate is. With neither, only where
+  // the owner let the film go without (`filmWithoutOwnFootage`).
+  const unseen = !stops.some((stop) => stop.home || stop.own);
+  if (unseen && !(await filmWithoutOwnFootage(sb, run.entity_id)))
+    throw new Error('no picture of the community itself');
+  // Such a film opens on the nearest place that is nobody's business: a school,
+  // a park, before the takeaway at the corner.
+  if (unseen) {
+    const first = stops.findIndex(
+      (stop) => !COMMERCIAL_BUCKETS.has(String(stop.shots[0]?.bucket ?? '')),
+    );
+    if (first > 0) stops.unshift(...stops.splice(first, 1));
+  }
   const places = stops.filter((stop) => !stop.home && !stop.own);
-  const facts = await factsFor(
+  const found = await factsFor(
     sb,
     run,
     community,
@@ -1500,10 +1542,12 @@ async function tellFilm(
     })),
     aboutPlace(of.telling),
   );
+  const facts = unseen ? { ...found, neighborhood: withoutPaperwork(found.neighborhood) } : found;
   const picked = of.open
     ? tellingForCommunity({
         stories: facts.neighborhood.filter(isStory).length,
         own: stops.filter((stop) => stop.own).length,
+        unseen,
         used: of.city?.used ?? {},
       })
     : null;
