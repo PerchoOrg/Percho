@@ -231,6 +231,69 @@ async function converse(
   }
 }
 
+/** One window of the plan's allowance. */
+export interface CodexLimitWindow {
+  usedPercent: number;
+  /** Unix seconds. */
+  resetsAt: number | null;
+}
+
+export interface CodexLimits {
+  /** The five-hour window. */
+  primary: CodexLimitWindow | null;
+  /** The week. */
+  secondary: CodexLimitWindow | null;
+  /** False when the plan says no more ordinary use. */
+  allowed: boolean | null;
+}
+
+/**
+ * How much of the plan's two windows is used, asked of a `codex app-server`
+ * (phase1189). No model is called: it costs none of what it reports.
+ */
+export async function readCodexLimits(bin?: string): Promise<CodexLimits> {
+  const child = spawn(codexBin(bin), ['app-server', '--disable', 'plugins', '--disable', 'apps'], {
+    env: planEnv(),
+    stdio: ['pipe', 'pipe', 'ignore'],
+  });
+  const say = (message: object) => child.stdin.write(`${JSON.stringify(message)}\n`);
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await new Promise((resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('codex did not report its limits in 30s')), 30_000);
+      child.on('error', reject);
+      child.stdin.on('error', reject);
+      child.on('close', (code) => reject(new Error(`codex closed before it answered (${code})`)));
+      createInterface({ input: child.stdout }).on('line', (line) => {
+        const event = JSON.parse(line) as CodexEvent;
+        if (event.error) reject(new Error(`codex: ${event.error.message}`));
+        else if (event.id === 1) {
+          say({ method: 'initialized' });
+          say({ id: 2, method: 'account/rateLimits/read' });
+        } else if (event.id === 2) {
+          const read = event.result as {
+            ordinaryUsageAllowed: boolean | null;
+            rateLimits: Pick<CodexLimits, 'primary' | 'secondary'>;
+          };
+          resolve({
+            primary: read.rateLimits.primary,
+            secondary: read.rateLimits.secondary,
+            allowed: read.ordinaryUsageAllowed,
+          });
+        }
+      });
+      say({
+        id: 1,
+        method: 'initialize',
+        params: { clientInfo: { name: 'percho', title: 'Percho pipeline', version: '1' } },
+      });
+    });
+  } finally {
+    clearTimeout(timer);
+    child.kill();
+  }
+}
+
 export async function runCodex(
   prompt: string,
   opts: CodexRunOptions = {},

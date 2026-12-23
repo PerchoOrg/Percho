@@ -36,7 +36,8 @@ const STATES: Record<TourState, { label: string; tone: string; rank: number }> =
   working: { label: 'In progress', tone: 'bg-blue-50 text-blue-700 border-blue-200', rank: 2 },
   live: { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200', rank: 3 },
   withdrawn: { label: 'Withdrawn', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 4 },
-  none: { label: '—', tone: 'border-transparent text-ink2', rank: 5 },
+  researched: { label: 'Researched', tone: 'border-line text-ink2', rank: 5 },
+  none: { label: '—', tone: 'border-transparent text-ink2', rank: 6 },
 };
 
 /** A film cut but never put on show: `tourState` reads it as live. */

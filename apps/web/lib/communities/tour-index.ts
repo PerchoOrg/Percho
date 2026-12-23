@@ -18,6 +18,8 @@ export type TourRunRow = {
   /** `community_tour_runs.status`: researching → … → review → … → assembled. */
   status: string;
   updated_at: string | null;
+  /** `step_results.agent_research.agents.gemini_a.ok`: its research answered. */
+  researched?: boolean | null;
 };
 
 export type TourAssemblyRow = {
@@ -35,11 +37,20 @@ export type TourAssemblyRow = {
  *   withdrawn  its newest cut was taken down by the owner — stored as `failed`
  *              with an error beginning "withdrawn" / "pulled"
  *   failed     its newest cut failed to render
+ *   researched no film, and its run holds research and nothing after it: made
+ *              ahead of the film (`research-loop.ts`, phase1189), waiting on nobody
  *   stuck      no film, and its run has not moved for a day
  *   working    no film yet, run in progress
  *   none       the pipeline has not touched it
  */
-export type TourState = 'live' | 'withdrawn' | 'failed' | 'stuck' | 'working' | 'none';
+export type TourState =
+  | 'live'
+  | 'withdrawn'
+  | 'failed'
+  | 'researched'
+  | 'stuck'
+  | 'working'
+  | 'none';
 
 /** A run that has sat in one step this long is not being worked on. */
 export const STUCK_AFTER_MS = 24 * 3_600_000;
@@ -53,6 +64,8 @@ export type TourActivity = {
   runCount: number;
   /** Status of the most recently touched run — the pipeline's own stage name. */
   stage: string | null;
+  /** That run's research answered. */
+  researched: boolean;
   poiCount: number;
   poiApproved: number;
   videosReady: number;
@@ -71,6 +84,7 @@ function empty(): TourActivity {
   return {
     runCount: 0,
     stage: null,
+    researched: false,
     poiCount: 0,
     poiApproved: 0,
     videosReady: 0,
@@ -120,6 +134,7 @@ export function foldTourActivity(input: {
     const ts = millis(r.updated_at);
     if (a.stage === null || ts >= (stageAt.get(r.community_id) ?? Number.NEGATIVE_INFINITY)) {
       a.stage = r.status;
+      a.researched = r.researched === true;
       stageAt.set(r.community_id, ts);
     }
   }
@@ -175,6 +190,8 @@ export function tourState(a: TourActivity | undefined, now: number): TourState {
   if (!a || (a.runCount === 0 && !a.lastCut)) return 'none';
   if (a.lastCut?.outcome === 'live') return 'live';
   if (a.lastCut?.outcome === 'withdrawn') return 'withdrawn';
+  // `resolve` is the first step to move a run's status.
+  if (a.stage === 'researching' && a.researched) return 'researched';
   if (a.stage && !RESTING.has(a.stage)) {
     return now - millis(a.lastActivityAt) > STUCK_AFTER_MS ? 'stuck' : 'working';
   }

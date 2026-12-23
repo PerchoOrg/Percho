@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:40 UTC — phase1189: research runs ahead of the films, for as long as the Codex plan has allowance
+
+**Owner**: 「从现在开始 不间断的用codex跑research 不要浪费5h的额度 你来决定用什么方式触发。选择下一个community 的方式就是从admin fmls phase 1 target里按照从大到小的顺序」.
+**How it is started**: launchd, `com.percho.codex-research.plist`, always running, as `com.percho.spotlights` is. `scripts/admin/research-loop.ts` (`pnpm research:loop`; `--once` for one by hand, `--list` to read the queue and ask nothing). Log: `~/Library/Logs/percho-codex-research.log`. Each answer is a chat in the Codex app, "Morningside/Lenox Park · research" (phase1178).
+**Each turn**: the plan's two windows are read from `codex app-server` (`account/rateLimits/read`, `readCodexLimits` — no model call, costs nothing); with room, the first phase-1 target by rank that has a Percho row and no research gets the pipeline's own `research` step, on a run that holds nothing else. `resolve` and everything after it are NOT run: they spend on Google Maps. A film started later carries the answer (`carriedResearch`, phase707).
+**Which targets** (`lib/fmls-stats/research-queue.ts`, tested): every form and every city, by rank — research is not a film, so `film:queue`'s holds (form, city without a film) do not apply. Passed over: no Percho row (96), a plat's name (2: Summerhill, Cascades), researched already (217). **218 to research** after the first; the top of the list is in-town Atlanta (Ashford Park, Tuxedo Park, Druid Hills, Kirkwood …).
+**Decisions**:
+- *The week*: the plan has a weekly window beside the five hours, and a full five hours is about 15% of it (measured today: 5h 21 → 41% moved the week 8 → 11%). Research alone would spend the week in a day and a half and stop every film's narration for the other five. So research stops at 80% of the week (`WEEK_KEPT_PERCENT`) and takes the rest in the week's last 24 hours, when unused it would be lost. The five hours are spent to the end. Not asked for by him in so many words: put to him.
+- *Films first*: it waits while `pnpm tour` / `pnpm tour:batch` runs on the Mac (a 20-community batch of another session was in its plan step when this was written). A by-hand `--once` does not wait.
+- *A run that only researched is not a film started*: `film:queue` took any run as started; now one that went past research (`startedOf`: `resolve` is the first step to move a run's status) or an agent's Spotlight. Still 74 ready, as before.
+- */admin communities*: such a run reads "Researched", not "In progress" and a day later "Stuck" (`tourState`). No tile for it.
+- A community that fails twice (not for want of allowance) is passed over until the job restarts; the next is taken.
+**Tried**: `--once` for real — #1 Morningside → `morningside-lenox-park`, 15 places, 172 s, the neighborhood association's site found and kept on the row; `--list` then began at #3. The wait for a film being made, seen in the log.
+**Checks**: typecheck clean; web 2708 and mobile 1551 tests (9 new); unreachable ok; `pnpm lint` red on `main` already (9 format / import-order errors in files this did not touch), the changed files clean.
+**Risks**: the row a target is researched under is `pickRow`'s, by name and distance: Midtown → `midtown-east`, High Point → `the-high-point`, Lavista Park → `lavista`, East Atlanta → `east-atlanta-village` are worth his eye before their films. `/admin` communities reads the newest 1,000 runs (PostgREST's cap, whatever `ACTIVITY_LIMIT` says): 473 today, about 690 when the queue is done. The 96 targets with no row get nothing until they have one.
+**Next steps**: his word on the kept fifth of the week; rows for the 96.
+
 ## 2026-12-23 09:35 UTC — phase1188: "What matters to you" starts open on the You tab
 
 **Owner**, with phase1167's two closed rows on his phone: 「what matters to you这个部分还是默认展开吧」.
