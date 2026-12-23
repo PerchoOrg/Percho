@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:30 UTC — phase1155.1: the sitemap went out with no places; now built per request, on the host that answers
+
+**Objective**: after the deploy, `www.percho.co/sitemap.xml` held nine pages — the site's own — and no community or city.
+**Cause**: I gave `sitemap.ts` `revalidate = 600`, so it was prerendered, and `fetchSiteData`'s reads do not run at build time. The home page says so in its own comment (phase816 made the same mistake); I went by an old note that `/` was prerendered instead of reading the page.
+**Also found**: `NEXT_PUBLIC_APP_URL` is `https://percho.co` in production, which answers 308 to `www.percho.co`. The sitemap listed the redirecting host.
+**Actions**: `sitemap.ts` is `force-dynamic` (the data stays cached ten minutes); it and `robots.ts` name `SERVED_ORIGIN` (`https://www.percho.co`, `lib/share/app-links.ts`).
+**Not changed**: every page's canonical tag is built from `metadataBase`, so it names `percho.co` too — a tag that points at a redirect. Fixing it is the Vercel variable (`NEXT_PUBLIC_APP_URL` → `https://www.percho.co`), which mail links and share links also read; his call.
+**Learnings**: a route that reads `fetchSiteData` must be `force-dynamic`. Check the first deploy's output for the data, not only the status code.
+
 ## 2026-12-23 00:40 UTC — phase1155: a sitemap; installs by link through Apple's campaigns; each agent's steps on the Dashboard
 
 **Owner**: asked how marketing starts once coverage and features are there, then on my list: Google listing 「这是什么 现在能做吗？」, install and agent tracking 「做」.
