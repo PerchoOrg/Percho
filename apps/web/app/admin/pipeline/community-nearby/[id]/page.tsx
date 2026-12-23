@@ -67,6 +67,16 @@ export default async function AdminCommunityNearbyPage({
         storageBase={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}
         bucket="listing-photos"
         photos={photos}
+        placeNames={Object.fromEntries(initialPois.map((p) => [p.poi_id, p.pois.display_name]))}
+        rejectedHere={initialPois.flatMap((p) =>
+          p.photos
+            .filter((ph) => ph.status === 'rejected')
+            .map((ph) => ({
+              id: ph.poi_photo_id,
+              place: p.pois.display_name,
+              description: ph.poi_photos.ai_tags?.description,
+            })),
+        )}
       />
 
       {/* Everything else, collapsible at the bottom */}

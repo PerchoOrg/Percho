@@ -1,27 +1,27 @@
 'use client';
 
 /**
- * What one step of a city's film read and made (phase875), drawn under the
- * pipeline strip for the chip that is chosen (phase880 — owner: 「Step input &
- * output 结合到pipeline 里」). The figures come from `cityStepIO`.
+ * What one step of a film read and made (phase875), drawn under the pipeline
+ * strip for the chip that is chosen (phase880 — owner: 「Step input & output
+ * 结合到pipeline 里」). A city's figures come from `cityStepIO`, a community's
+ * from `communityStepIO` (phase1183).
  */
-import { cityStepIO } from '@/lib/cities/step-io';
+import type { StepIO } from '@/lib/cities/step-io';
 import { useState } from 'react';
 
 /** Rows shown before "show all". */
 const FIRST_ROWS = 12;
 
-export function CityStepDetail({
+export function StepDetail({
   step,
   label,
-  stepResults,
+  io,
 }: {
   step: string;
   label: string;
-  stepResults: unknown;
+  io: StepIO | null;
 }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
-  const io = cityStepIO(step, stepResults);
   if (!io) {
     return <div className="text-[12px] text-muted">{label}: nothing to show for this step.</div>;
   }

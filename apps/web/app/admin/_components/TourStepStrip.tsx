@@ -63,8 +63,7 @@ export type StepName =
 
 /** `review` is the human gate — it has no server step, so it never runs. */
 export type StripStep =
-  // A city's first two, in the strip since phase880; a community's sit in
-  // the header.
+  // In a city's strip since phase880, a community's since phase1183.
   | 'research'
   | 'resolve'
   | 'photos'
@@ -104,18 +103,18 @@ export interface StepSpec {
 }
 
 /**
- * The production line, starting at the photos.
+ * The production line.
  *
- * Research and Resolve are NOT here — they moved into `TourHeader` beside the
- * community facts (owner 2026-08-19: "you can move 1) and 2) to this area…
- * then next section starts with fetch and tag, review, plan, render, and
- * assembly"). They belong there: both answer "which places does this community
- * have", and neither is touched again once it has run.
+ * Research and Resolve are its first two chips since phase1183, as a city's
+ * are, so their input and output open like every other step's. They are in
+ * `TourHeader` beside the community facts as well (owner 2026-08-19).
  *
  * `review` is a chip with no Run button. Making the gate a visible stage is
  * the point — it is a stage of the work, not an absence of one.
  */
-const TOUR_STEPS: StepSpec[] = [
+export const TOUR_STEPS: StepSpec[] = [
+  { name: 'research', label: 'Research', hint: 'the places around it, and why each' },
+  { name: 'resolve', label: 'Resolve', hint: 'each place on the map' },
   { name: 'photos', label: 'Fetch POIs', hint: 'Places photos for each POI' },
   {
     name: 'ingest',
@@ -312,7 +311,7 @@ export const CITY_AUTOMATABLE_STEPS: StepName[] = ['film'];
 export type StepState = 'idle' | 'running' | 'waiting' | 'done' | 'failed';
 
 export function TourStepStrip({
-  steps = TOUR_STEPS,
+  steps,
   stateOf,
   noteOf,
   running,
@@ -325,7 +324,7 @@ export function TourStepStrip({
   onSelect,
   detail,
 }: {
-  steps?: StepSpec[];
+  steps: StepSpec[];
   stateOf: (s: StripStep) => StepState;
   /** Live detail for a step — "rendering 12/39", "encoding". Optional. */
   noteOf?: (s: StripStep) => string | undefined;
@@ -339,12 +338,12 @@ export function TourStepStrip({
   automatedHint?: string;
   error?: string | null;
   /**
-   * A city's strip (phase880 — owner: 「Step input & output 结合到pipeline
-   * 里」): a chip clicked is chosen, and `detail` — what that step read and
-   * made — is drawn under the chips.
+   * A chip clicked is chosen, and `detail` — what that step read and made — is
+   * drawn under the chips (phase880 — owner: 「Step input & output 结合到
+   * pipeline 里」; a community's since phase1183).
    */
-  selected?: StripStep;
-  onSelect?: (s: StripStep) => void;
+  selected: StripStep;
+  onSelect: (s: StripStep) => void;
   detail?: ReactNode;
 }) {
   // Seconds since the current step started. A step can run for minutes and the
@@ -414,22 +413,15 @@ export function TourStepStrip({
                             : 'border-line bg-bg'
                 }`}
               >
-                {onSelect ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelect(s.name)}
-                    className="flex items-center gap-1.5 text-left hover:underline"
-                    title="Show what this step read and made"
-                  >
-                    <StateIcon state={isRunning ? 'running' : state} />
-                    <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <StateIcon state={isRunning ? 'running' : state} />
-                    <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onSelect(s.name)}
+                  className="flex items-center gap-1.5 text-left hover:underline"
+                  title="Show what this step read and made"
+                >
+                  <StateIcon state={isRunning ? 'running' : state} />
+                  <span className="font-medium text-ink text-xs">{`${i + 1} · ${s.label}`}</span>
+                </button>
                 <div className="mt-0.5 text-[11px] text-ink2">
                   {/* Plan and Assemble run for a minute or more. A 12px spinner
                       on its own does not read as "this is working" (owner
