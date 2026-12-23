@@ -12,8 +12,8 @@
  * pipeline's own `research` step for it on a run that holds nothing else. A
  * film started later carries the answer (`carriedResearch`, phase707), and
  * until then the run is not a film started (`startedOf`). When a window is
- * spent it waits for the reset; which targets are taken and how much of the
- * week is left alone is `apps/web/lib/fmls-stats/research-queue.ts` (tested).
+ * spent, the five hours or the week, it waits for the reset; which targets are
+ * taken is `apps/web/lib/fmls-stats/research-queue.ts` (tested).
  *
  * It steps aside while a film is being made (`pnpm tour`, `pnpm tour:batch`):
  * their narration asks the same plan, and a film that fails for want of
@@ -196,7 +196,7 @@ async function main() {
         continue;
       }
       const limits = await readCodexLimits();
-      const hold = researchWait(limits, Date.now());
+      const hold = researchWait(limits);
       if (hold) {
         const until = hold.until
           ? ` until ${new Date(hold.until).toISOString().slice(0, 16)}Z`

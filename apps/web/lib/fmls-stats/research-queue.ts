@@ -75,38 +75,16 @@ export function researchQueue(input: {
 }
 
 /**
- * The share of the week research leaves alone: the films' narration and the
- * owner's own chats run on the same plan, and a week spent on research in its
- * first two days would stop them for the other five.
- */
-export const WEEK_KEPT_PERCENT = 20;
-/** In the week's last day what was kept is research's too: unused, it is lost. */
-export const WEEK_RELEASE_MS = 24 * 3_600_000;
-
-/**
  * Whether research may ask now: null, or why not and when to look again.
- * The five-hour window is spent to the end; the week to `WEEK_KEPT_PERCENT`.
+ * Both windows are spent to the end (owner 2026-12-23, asked whether a fifth
+ * of the week should be kept for the films' narration: 「不留」).
  */
-export function researchWait(
-  limits: CodexLimits,
-  now: number,
-): { why: string; until: number | null } | null {
+export function researchWait(limits: CodexLimits): { why: string; until: number | null } | null {
   const at = (w: CodexLimitWindow | null) => (w?.resetsAt ? w.resetsAt * 1000 : null);
   const week = limits.secondary;
   if (week && week.usedPercent >= 100) return { why: 'the week is spent', until: at(week) };
   const five = limits.primary;
   if ((five && five.usedPercent >= 100) || limits.allowed === false)
     return { why: 'the five hours are spent', until: at(five) };
-  const weekEnds = at(week);
-  if (
-    week &&
-    week.usedPercent >= 100 - WEEK_KEPT_PERCENT &&
-    weekEnds !== null &&
-    weekEnds - now > WEEK_RELEASE_MS
-  )
-    return {
-      why: `the week is at ${week.usedPercent}%: the rest is kept for the films until its last day`,
-      until: weekEnds - WEEK_RELEASE_MS,
-    };
   return null;
 }

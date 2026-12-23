@@ -28,14 +28,14 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-23 09:40 UTC — phase1189: research runs ahead of the films, for as long as the Codex plan has allowance
+## 2026-12-23 09:50 UTC — phase1189: research runs ahead of the films, for as long as the Codex plan has allowance
 
 **Owner**: 「从现在开始 不间断的用codex跑research 不要浪费5h的额度 你来决定用什么方式触发。选择下一个community 的方式就是从admin fmls phase 1 target里按照从大到小的顺序」.
 **How it is started**: launchd, `com.percho.codex-research.plist`, always running, as `com.percho.spotlights` is. `scripts/admin/research-loop.ts` (`pnpm research:loop`; `--once` for one by hand, `--list` to read the queue and ask nothing). Log: `~/Library/Logs/percho-codex-research.log`. Each answer is a chat in the Codex app, "Morningside/Lenox Park · research" (phase1178).
 **Each turn**: the plan's two windows are read from `codex app-server` (`account/rateLimits/read`, `readCodexLimits` — no model call, costs nothing); with room, the first phase-1 target by rank that has a Percho row and no research gets the pipeline's own `research` step, on a run that holds nothing else. `resolve` and everything after it are NOT run: they spend on Google Maps. A film started later carries the answer (`carriedResearch`, phase707).
 **Which targets** (`lib/fmls-stats/research-queue.ts`, tested): every form and every city, by rank — research is not a film, so `film:queue`'s holds (form, city without a film) do not apply. Passed over: no Percho row (96), a plat's name (2: Summerhill, Cascades), researched already (217). **218 to research** after the first; the top of the list is in-town Atlanta (Ashford Park, Tuxedo Park, Druid Hills, Kirkwood …).
 **Decisions**:
-- *The week*: the plan has a weekly window beside the five hours, and a full five hours is about 15% of it (measured today: 5h 21 → 41% moved the week 8 → 11%). Research alone would spend the week in a day and a half and stop every film's narration for the other five. So research stops at 80% of the week (`WEEK_KEPT_PERCENT`) and takes the rest in the week's last 24 hours, when unused it would be lost. The five hours are spent to the end. Not asked for by him in so many words: put to him.
+- *The week*: the plan has a weekly window beside the five hours, and a full five hours is about 15% of it (measured today: 5h 21 → 41% moved the week 8 → 11%). Research alone spends the week in a day and a half, and then nothing on Codex runs until the week turns: no narration for a film, none of his own chats. I had it stop at 80% of the week until the last day; asked, he said 「不留」. Both windows are spent to the end (`researchWait`).
 - *Films first*: it waits while `pnpm tour` / `pnpm tour:batch` runs on the Mac (a 20-community batch of another session was in its plan step when this was written). A by-hand `--once` does not wait.
 - *A run that only researched is not a film started*: `film:queue` took any run as started; now one that went past research (`startedOf`: `resolve` is the first step to move a run's status) or an agent's Spotlight. Still 74 ready, as before.
 - */admin communities*: such a run reads "Researched", not "In progress" and a day later "Stuck" (`tourState`). No tile for it.
@@ -43,7 +43,10 @@ rotation, not on the way in.
 **Tried**: `--once` for real — #1 Morningside → `morningside-lenox-park`, 15 places, 172 s, the neighborhood association's site found and kept on the row; `--list` then began at #3. The wait for a film being made, seen in the log.
 **Checks**: typecheck clean; web 2708 and mobile 1551 tests (9 new); unreachable ok; `pnpm lint` red on `main` already (9 format / import-order errors in files this did not touch), the changed files clean.
 **Risks**: the row a target is researched under is `pickRow`'s, by name and distance: Midtown → `midtown-east`, High Point → `the-high-point`, Lavista Park → `lavista`, East Atlanta → `east-atlanta-village` are worth his eye before their films. `/admin` communities reads the newest 1,000 runs (PostgREST's cap, whatever `ACTIVITY_LIMIT` says): 473 today, about 690 when the queue is done. The 96 targets with no row get nothing until they have one.
-**Next steps**: his word on the kept fifth of the week; rows for the 96.
+**Merged** on his word (「合并」, 2026-12-23).
+**Asked by him**: 「我需要照片等才能review吧？」 — yes: a board needs `resolve`, the photos and the plan, about $1.5 a community, mostly Google Maps. Not started; count and price put to him first.
+**Next steps**: his word on the photos; rows for the 96; when the week is spent, a film's narration waits for its reset.
+
 ## 2026-12-23 09:45 UTC — phase1190: 1.3.0 — main since 1.2.1 (39) plus the rating sheet; store build 40, dev client 41
 
 **Owner**: 「最近又做了很多 现在统一打包 准备下一个app release」, and 「我手动撤的 就是等这一批改动」 — he pulled 1.2.1 (39) from review himself (version `751ee8fb…` DEVELOPER_REJECTED; he also set its release to AFTER_APPROVAL — kept).

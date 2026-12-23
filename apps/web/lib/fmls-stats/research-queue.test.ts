@@ -110,26 +110,24 @@ describe('researchWait', () => {
   });
 
   it('asks while both windows have room', () => {
-    expect(researchWait(limits(21, 8), now)).toBeNull();
-    expect(researchWait(limits(99, 79), now)).toBeNull();
+    expect(researchWait(limits(21, 8))).toBeNull();
+    expect(researchWait(limits(99, 80))).toBeNull();
   });
 
   it('waits out a spent five hours', () => {
-    expect(researchWait(limits(100, 8), now)?.until).toBe(inHours(4) * 1000);
-    expect(researchWait({ ...limits(60, 8), allowed: false }, now)?.until).toBe(inHours(4) * 1000);
+    expect(researchWait(limits(100, 8))?.until).toBe(inHours(4) * 1000);
+    expect(researchWait({ ...limits(60, 8), allowed: false })?.until).toBe(inHours(4) * 1000);
   });
 
-  it('keeps a fifth of the week for the films until the last day', () => {
-    const kept = researchWait(limits(10, 80), now);
-    expect(kept?.until).toBe(inHours(150) * 1000 - 24 * 3_600_000);
-    expect(researchWait(limits(10, 80, 23), now)).toBeNull();
+  it('keeps none of the week back', () => {
+    expect(researchWait(limits(10, 99))).toBeNull();
   });
 
   it('waits out a spent week', () => {
-    expect(researchWait(limits(10, 100, 23), now)?.until).toBe(inHours(23) * 1000);
+    expect(researchWait(limits(10, 100, 23))?.until).toBe(inHours(23) * 1000);
   });
 
   it('asks when the plan reports nothing', () => {
-    expect(researchWait({ primary: null, secondary: null, allowed: null }, now)).toBeNull();
+    expect(researchWait({ primary: null, secondary: null, allowed: null })).toBeNull();
   });
 });
