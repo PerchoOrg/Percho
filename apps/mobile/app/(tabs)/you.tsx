@@ -52,6 +52,9 @@
  *   · The foot is one line of five words — Feedback, Contact, Privacy,
  *     Terms, Credits (「做成小按钮类似privacy那些」, 「一行5个词」). The two
  *     grey buttons of phase1161 stood for some hours.
+ *   · "What matters to you" starts open (phase1188; owner, 2026-12-23, with
+ *     the two closed rows on his phone: 「what matters to you这个部分还是默认
+ *     展开吧」). It still closes on a tap. "Your choices" starts closed.
  *
  * What follows is the tab's history; where it speaks of the liked places'
  * facts, the settings card, the account's picture, the footer, the answers'
@@ -286,9 +289,9 @@ export default function YouTab() {
 	);
 
 	const weights = usePriorityStore((s) => s.weights);
-	// Both closed each time the tab is opened: what is behind them is looked
-	// at now and then, and the page is one screen without it.
-	const [prioritiesOpen, setPrioritiesOpen] = useState(false);
+	// The five to set start open (phase1188); the answers start closed: they
+	// are looked at now and then, and can be a screen of chips.
+	const [prioritiesOpen, setPrioritiesOpen] = useState(true);
 	const [choicesOpen, setChoicesOpen] = useState(false);
 
 	const lang = useLangStore((s) => s.lang);
