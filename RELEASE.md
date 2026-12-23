@@ -22,8 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
-- App: on the Archived page, a row pulled left can be deleted. It asks first, and takes the conversation off your own list only: the other person keeps theirs (arrives with the next app update)
-- App: "Archived" under your messages is a word, with no count beside it (arrives with the next app update)
+- App: on the Archived page, a row pulled left can be deleted. It asks first, and takes the conversation off your own list only: the other person keeps theirs
+- App: "Archived" under your messages is a word, with no count beside it
 
 ### 2026-12-22
 - App: Unread and Archive are both behind one pull of a row to the left

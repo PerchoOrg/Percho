@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:48 UTC — phase1154.1: OTA — Archived without a count, an archived row can be deleted; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 7b8f04b60 753a8583f -- apps/mobile packages/shared` (phase1154 and nothing else: `682e70058` is the only commit on the app's paths since phase1152), on phase1152.1's tags, in ws5, script `/tmp/percho-scratch/ota1154/run.sh`. All four rehearsed first (`DRY=1`), then published; newest update per runtime = its base each time.
+- 36 → `4aafd5f5-05f6-49da-a4fd-979c9f4ee79d`, 1509/1509
+- 37 → `27af577c-7290-4372-acaa-e1c6c5bd16ed`, 1512/1512
+- 34 → `52a45a26-38df-4dd9-8460-93e4858eb629`, 1509/1509
+- 33 → `549acecd-29a8-43ac-a9ed-4e846e4dff8c`, 1503/1503
+**Next bases: 36 `ota/4aafd5f5-05f6-49da-a4fd-979c9f4ee79d`, 37 `ota/27af577c-7290-4372-acaa-e1c6c5bd16ed`, 34 `ota/52a45a26-38df-4dd9-8460-93e4858eb629`, 33 `ota/549acecd-29a8-43ac-a9ed-4e846e4dff8c`.** Tags on origin. The released app equals main at `753a8583f` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. Whether Delete should erase on the server for the side that deletes is still his to say.
+
 ## 2026-12-23 00:45 UTC — phase1158: the site's address is `www.percho.co` — the Vercel variable, on his 「好」
 
 **Objective**: phase1155.1 found `NEXT_PUBLIC_APP_URL` set to `https://percho.co` on Vercel (Production + Preview, unchanged for 198 days). That host answers 308 to `www.percho.co`, so every canonical tag and link card address pointed at a redirect.
