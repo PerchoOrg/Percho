@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 19:20 UTC — phase1198: App Store screenshots v5 — v3's ten in today's app, plus the agent's picks, Spotlight and messages
+
+**Owner**, on v4 (phase1194): 「不好 参照之前的 还是用windward（图片内容也不要变）suwanee的新的ui来做 之前有的现在也要有 就是ui有调整 对于agent 要包括community picks spotlight message」; then, asked, 「两处合并」 and 「新建演示 agent」.
+**The ten** (`/demos/store-screenshots-v5`; full size 1290×2796 / 1284×2778 JPEG in `/tmp/percho-scratch/ios121/out5`), v3's in order: 1 Windward's feed card on the Clubhouse (the film was re-made: a new first shot); 2 Windward's page on its "Windward Golf Course" photo (v3's 2 picture, photo 6 of 41); 3 the page's Cost / Dues / Homes here / Coming up / You may also like / Tools; 4 after the tour, Highlights (groceries); 5 Around Windward, Lake Windward Drive; 6 1430 Hillcrest Heights, $1,175,000 — v3's home, still listed (5/12; the "Touch to browse" hint shows on its first photo); 7 Search (Windward first); 8 Suwanee — the tour at "1871" over the page's rankings, as two stacked slices; 9 Compare Medlock Bridge / Windward / St. Ives (v3's three); 10 three labelled slices: Community Picks (step 3, "Community picks for Jamie"), Spotlight (a draft's six photos), Messages. Captions v3's, at v3's size (6.8% of the width; v4's 8.75% wrapped).
+**Demo accounts (production)**: agent `demo.agent@percho.co` — "Alex Morgan, Demo Realty", agent card claimed; client `demo.client@percho.co` ("Jamie Rivera" in the agent's list). Passwords in `~/.config/percho/demo-agent.txt` (0600, not in the repo). Made through the app: one Community Picks list (Windward, Grand Cascades, Medlock Bridge, St. Ives; new-home alerts off; "shared" by Copy — sent to nobody), `percho.co/p/xtd33zuqty`, claimed by the client; four messages between them; a Spotlight draft on Windward from six of its film's photos (never made — no render, no spend); three saves on the agent (for Compare). The agent has no live Spotlight, so Find an agent does not list it.
+**How**: taps moved from `cliclick` (it needs the Mac unlocked and takes the mouse — the Mac was on its lock screen) to XCUITest — `/tmp/percho-scratch/ios121/uitest` (xcodegen project, a script file of tap / drag / flick / type / url / tapText / tapPrefix / shot; `xcodebuild test`, since `test-without-building` ran a stale runner). Secure fields take a paste (`simctl pbcopy`), not `typeText`. Compositors in `/tmp/percho-scratch/ios121/compose` (`make.py` one phone; `make_panels.py` stacked slices).
+**Next**: his OK → cancel 1.3.0's review, replace both sets, resubmit.
+
 ## 2026-12-23 18:50 UTC — phase1197: the comparison reviewed and redrawn on five real communities; two Codex trials (`/demos/compare-v1`)
 
 **Objective**: owner: 「review现在compare的功能 可以如何提升能真正让agent 和buyer觉得有价值 充分利用已有的信息 对于每次compare希望没有额外成本 但是看具体效果 如果需要做几个有成本的poc也是可以的」, then to the review 「画 用codex」 — draw it, and the model trials go through Codex.
