@@ -47,6 +47,11 @@ export function communityLines(profile: CommunityProfile): string[] {
     profile.ranks?.note,
     profile.highway?.basis,
     profile.estimate?.basis,
+    // The place's facts (phase1210): the line and the sentence under it.
+    ...[...(profile.facts?.good ?? []), ...(profile.facts?.watch ?? [])].flatMap((f) => [
+      f.line,
+      f.why,
+    ]),
   ]);
 }
 

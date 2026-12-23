@@ -154,6 +154,11 @@ export interface CommuteFacts {
   to: Partial<Record<WorkPlace, { offPeak: number; rush: number }>>;
 }
 
+/** A community's researched lines, as `cleanOwnLines` leaves them. */
+export type OwnFacts = NonNullable<Profile['facts']>;
+/** A community's nearest places by kind, as `nearestOf` finds them. */
+export type NearestFacts = NonNullable<Profile['nearest']>;
+
 /**
  * What `scripts/admin/import-community-highway.ts` measured for one community:
  * the drive from its point to the quickest highway on-ramp, without traffic.
@@ -206,6 +211,14 @@ export interface BuildInputs {
   highways?: ReadonlyMap<string, HighwayFacts>;
   /** Keyed by slug. Only the communities someone ran the import for (phase1095). */
   commutes?: ReadonlyMap<string, CommuteFacts>;
+  /**
+   * Keyed by slug (phase1210): the researched lines about the place itself,
+   * already held to `cleanOwnLines` — from its research, or from the pass
+   * over the communities filmed before research was asked for them.
+   */
+  facts?: ReadonlyMap<string, OwnFacts>;
+  /** Keyed by slug (phase1210): the nearest grocery and park among its researched places. */
+  nearest?: ReadonlyMap<string, NearestFacts>;
   /** Keyed by slug. The communities with five or more FMLS sales in the window. */
   sold?: ReadonlyMap<string, SoldFacts>;
   /**
@@ -1250,6 +1263,9 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
   const drives = commute(c, ctx);
+  const own = ctx.inputs.facts?.get(c.slug);
+  const found = own && own.good.length + own.watch.length > 0 ? own : undefined;
+  const near = ctx.inputs.nearest?.get(c.slug);
   const sold = homeFacts(c, ctx);
   const prices = priceRange(c, ctx);
   const district = schoolDistrict(page);
@@ -1268,6 +1284,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (safe) sources.push({ name: 'FEMA National Flood Hazard Layer' });
   if (safe || ramp || drives) sources.push({ name: 'OpenStreetMap' });
   if (drives) sources.push({ name: 'Google Maps traffic, measured for nearby cities' });
+  if (found) sources.push({ name: "The association's own pages and Percho research" });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });
   if (sold || prices || (schools.length > 0 && page.basis === 'listings'))
@@ -1296,6 +1313,8 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(worth ? { estimate: worth } : {}),
     ...(ramp ? { highway: ramp } : {}),
     ...(drives ? { commute: drives } : {}),
+    ...(found ? { facts: found } : {}),
+    ...(near && near.length > 0 ? { nearest: near } : {}),
     ...(sold ? { homeFacts: sold } : {}),
     ...(prices ? { priceRange: prices } : {}),
     ...(district ? { schoolDistrict: district } : {}),
