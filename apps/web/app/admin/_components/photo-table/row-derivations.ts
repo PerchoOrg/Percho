@@ -49,6 +49,8 @@ export interface PhotoRow {
   status?: string | null;
   /** Why it is out. Written by the photos step or the review click. */
   rejection_reason?: string | null;
+  /** Who decided `status`, when a person did. */
+  reviewed_by?: string | null;
   /** City tour: what other places decided, for reference (phase343). */
   elsewhere?: string | null;
   applicable_buckets?: string[] | null;

@@ -25,14 +25,14 @@ export interface StepIO {
   sections: Array<{ title: string; rows: IORow[] }>;
 }
 
-type Rec = Record<string, unknown>;
-const obj = (v: unknown): Rec =>
+export type Rec = Record<string, unknown>;
+export const obj = (v: unknown): Rec =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {};
-const arr = (v: unknown): Rec[] => (Array.isArray(v) ? v.map(obj) : []);
-const str = (v: unknown): string | undefined =>
+export const arr = (v: unknown): Rec[] => (Array.isArray(v) ? v.map(obj) : []);
+export const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : typeof v === 'number' ? String(v) : undefined;
-const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+export const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
+export const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /**
  * US dollars per million tokens, input and output — the two clients' own
@@ -61,7 +61,7 @@ const duration = (seconds: number | undefined) =>
       ? `${seconds} s`
       : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 
-const summary = (pairs: Array<[string, string | undefined]>): Array<[string, string]> =>
+export const summary = (pairs: Array<[string, string | undefined]>): Array<[string, string]> =>
   pairs.filter((p): p is [string, string] => p[1] !== undefined && p[1] !== '');
 
 const research = (r: Rec) =>
@@ -192,7 +192,7 @@ function researchIO(r: Rec): StepIO {
   };
 }
 
-function resolveIO(r: Rec): StepIO {
+export function resolveIO(r: Rec): StepIO {
   const res = obj(r.resolve);
   const placed = arr(res.resolved);
   const dropped = arr(res.dropped);
@@ -356,7 +356,7 @@ function storyIO(r: Rec): StepIO {
 }
 
 /** A fetch step's "place — what it found" list. */
-function fetchIO(
+export function fetchIO(
   r: Rec,
   key: string,
   list: string,
@@ -466,7 +466,7 @@ export function cityStepIO(step: string, stepResults: unknown): StepIO | null {
     : stepIO(step, stepResults);
 }
 
-function stepIO(step: string, stepResults: unknown): StepIO | null {
+export function stepIO(step: string, stepResults: unknown): StepIO | null {
   const r = obj(stepResults);
   switch (step) {
     case 'research':

@@ -7,11 +7,10 @@
  * latest generated video on the right", then: "a lot of empty on the top left
  * box, you can move 1) and 2) to this area."
  *
- * So Research and Resolve live HERE, not in the step strip below. They are the
- * right shape for it: both are about establishing WHICH PLACES this community
- * has — the same question the facts beside them answer — and neither is
- * something you touch again once it has run. The strip below is the production
- * line, and it now starts where the photos do.
+ * So Research and Resolve are HERE. They are the right shape for it: both are
+ * about establishing WHICH PLACES this community has — the same question the
+ * facts beside them answer. They are the strip's first two chips as well
+ * (phase880 for a city, phase1183 for a community).
  *
  * The video column is fixed-width and the info column flexes, because the
  * video's width is not negotiable — it is a portrait player at the render

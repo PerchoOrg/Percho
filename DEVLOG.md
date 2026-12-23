@@ -40,6 +40,21 @@ rotation, not on the way in.
 **Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
 **Open**: not seen on a device by me. First to look at: Vivian Zhang's page — the two homes he sent by text should read "Sent as a link" (the migration marked rows of that kind; how many was not counted); the × on the last step, and the one Draft card it leaves on Community Picks.
 
+## 2026-12-23 08:51 UTC — phase1183: a community's steps open like a city's — each chip shows what the step read and what it made
+
+**Objective**: owner: 「admin communities 也要像city一样 每一步骤可以点击看input and output」.
+**Actions** (`apps/web`, admin only; no migration, no new request):
+- `lib/communities/step-io.ts` `communityStepIO(step, stepResults, ctx)`, PURE, beside the city's `cityStepIO` and on its shapes: Research, Resolve, Fetch POIs, Fetch Sites, FMLS Photos, School Sites, Tag & Filter, Fingerprint, Highlights, Review, Plan, Render, Explore Page, Assemble. All from the run the page already loads.
+- `CityStepDetail` → `StepDetail`, handed the `io` to draw; what a city shows is unchanged. The strip's `selected` / `onSelect` are no longer a city's alone.
+- Research and Resolve are the first two chips of a community's strip (14 in all), as a city's are since phase880. They stay in the header too.
+- What the run keeps only by id is named from the page: `placeNames` (poi id → name) for Highlights and the plan's facts. Review is on no run: it counts a person's verdicts on the photos themselves (`poi_photos.reviewed_by`) and those for this community alone (`community_poi_photos`, 716 across 153 communities), a photo with both listed once.
+**Found**:
+- `0 fetched, 0 reused` on a place does not mean it has no photos: Google renames its photos, so a place stored before may match none. The line says "nothing fetched: it has photos from before, or Google has none". A city's panel still says "0 fetched, 0 already held".
+- Community research on Claude stores cache reads inside `input_tokens`, so a list-price cost would be too high (about $3 for Evanshire's, where phase1139 measured $0.88 a community). Tokens are shown, no dollars.
+- `photos.story` can be older than the way the film is told now (Evanshire: `town` under `telling.key` `neighbor`); the panel takes `telling` and leaves out a reason that is not its own.
+**Checks**: typecheck clean; web 2697 and mobile 1546 tests (9 new); unreachable ok. `pnpm lint` is red on `main` already: 9 format / import-order errors in files this did not touch (`lib/cities/ask.ts`, `chapters.ts`, `highlights.test.ts`, `tour-steps/research.ts` …). Every chip clicked in a browser on a temporary local page drawing the real component over the stored runs of Honey Creek, Evanshire and Johns Creek; the signed-in admin page itself was not opened (sign-in as the owner was refused to the agent).
+**Remaining**: Explore Page's output is what the step saved — the count of links and its notes; the values, highway and safety it wrote are on the community's profile, not on the run. A retold film's newest run has no Explore result and says "Nothing on this run yet".
+**Next steps**: his look at a community on /admin after the merge.
 ## 2026-12-23 08:49 UTC — phase1182: "Sent as a link" under what the agent passed on themselves
 
 **Owner**, with a screenshot of Vivian Zhang's page — two home cards he had sent her by text message, and under them "Not delivered · Invite Vivian": 「这个我已经通过短信share了 这里应该说deliver 了 只是没用app 或者别的措辞 不然不准确」.

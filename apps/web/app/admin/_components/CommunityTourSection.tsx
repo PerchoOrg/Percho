@@ -18,12 +18,14 @@
  * with their result dumps, and the photo table shut behind a `<details>`. The
  * one surface an admin works in was the only thing below the fold and closed.
  *
- * The step-details disclosure is gone too (owner 2026-08-19: "we do not need
- * to keep step details as well, it is already in the big table"). Per-step
- * state now reads off the strip and per-photo state off the table, so the
- * result dumps were a third copy of the same facts.
+ * The step-details disclosure went too (owner 2026-08-19). What each step read
+ * and made came back under the strip, one chosen chip at a time — a city's in
+ * phase880, a community's in phase1183 (owner 2026-12-23: 「admin communities
+ * 也要像city一样 每一步骤可以点击看input and output」).
  */
 
+import { cityStepIO } from '@/lib/cities/step-io';
+import { type RejectedHere, communityStepIO } from '@/lib/communities/step-io';
 import {
   type MacStep,
   type MacStepStatus,
@@ -33,11 +35,11 @@ import {
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CityHighlightsPanel } from './CityHighlightsPanel';
-import { CityStepDetail } from './CityStepDetail';
 import { type BgmChoiceView, NarrationPanel, type NarrationSegmentView } from './NarrationPanel';
 import { PhotoSourcePanel } from './PhotoSourcePanel';
 import type { ClipStatus, PhotoRow } from './PhotoTable';
 import { PhotoTable } from './PhotoTable';
+import { StepDetail } from './StepDetail';
 import { TourHeader } from './TourHeader';
 import {
   AUTOMATABLE_STEPS,
@@ -46,6 +48,7 @@ import {
   type StepName,
   type StepState,
   type StripStep,
+  TOUR_STEPS,
   TourStepStrip,
 } from './TourStepStrip';
 
@@ -100,6 +103,8 @@ export function CommunityTourSection({
   storageBase,
   bucket,
   photos,
+  placeNames = {},
+  rejectedHere = [],
   placeKind = 'community',
 }: {
   /**
@@ -119,6 +124,10 @@ export function CommunityTourSection({
   storageBase: string;
   bucket: string;
   photos: PhotoRow[];
+  /** A community's places by poi id, for the steps that keep only the id. */
+  placeNames?: Record<string, string>;
+  /** A community's photos a person kept out of its film alone. */
+  rejectedHere?: RejectedHere[];
 }) {
   const [clipRows, setClipRows] = useState<ClipRow[]>([]);
   const inFlight = useRef(false);
@@ -182,7 +191,8 @@ export function CommunityTourSection({
   }, [loadMacSteps]);
 
   const run = runs[0];
-  // The city strip's chosen chip, whose input and output show under it.
+  const steps = placeKind === 'city' ? CITY_TOUR_STEPS : TOUR_STEPS;
+  // The strip's chosen chip, whose input and output show under it.
   const [chosenStep, setChosenStep] = useState<StripStep>('research');
 
   // `research` writes under `agent_research`; every other step uses its name.
@@ -604,6 +614,7 @@ export function CommunityTourSection({
         ? `${filterPart} · ${r.failed} undescribed`
         : `${r.tagged ?? 0} tagged · ${filterPart}`;
     }
+    if (s === 'research' && researchPois.length > 0) return `${researchPois.length} places`;
     if (s === 'resolve' && resolveRaw) {
       return `${resolveRaw.resolved?.length ?? 0} on the map · ${resolveRaw.dropped?.length ?? 0} dropped`;
     }
@@ -709,21 +720,31 @@ export function CommunityTourSection({
       <TourStepStrip
         {...(placeKind === 'city'
           ? {
-              steps: CITY_TOUR_STEPS,
               automatedHint:
                 'Runs the whole film on the Mac — research, profile, every fetch and tag, the pictures research asked for, script, plan, render — and cuts it off air for your review',
-              // What the chosen step read and made, under the chips (phase880).
-              selected: chosenStep,
-              onSelect: setChosenStep,
-              detail: run ? (
-                <CityStepDetail
-                  step={chosenStep === 'review' ? 'plan' : chosenStep}
-                  label={CITY_TOUR_STEPS.find((x) => x.name === chosenStep)?.label ?? chosenStep}
-                  stepResults={run.step_results}
-                />
-              ) : null,
             }
           : {})}
+        steps={steps}
+        selected={chosenStep}
+        onSelect={setChosenStep}
+        // What the chosen step read and made, under the chips (phase880).
+        detail={
+          run ? (
+            <StepDetail
+              step={chosenStep}
+              label={steps.find((x) => x.name === chosenStep)?.label ?? chosenStep}
+              io={
+                placeKind === 'city'
+                  ? cityStepIO(chosenStep, run.step_results)
+                  : communityStepIO(chosenStep, run.step_results, {
+                      placeNames,
+                      photos,
+                      rejectedHere,
+                    })
+              }
+            />
+          ) : null
+        }
         stateOf={stateOf}
         noteOf={noteOf}
         running={running}
