@@ -7,7 +7,7 @@
  * Left out on purpose: a shared film (`/watch/…`, the same place as its
  * `/c/…` page), a client's Community Picks (`/p/…`), homes.
  */
-import { SERVED_ORIGIN } from '@/lib/share/app-links';
+import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData } from '@/lib/site/data';
 import type { MetadataRoute } from 'next';
 
@@ -36,5 +36,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SITE_PAGES,
     ...cityTours.map((c) => `/city/${c.slug}`),
     ...tours.map((t) => `/c/${t.slug}`),
-  ].map((path) => ({ url: `${SERVED_ORIGIN}${path}` }));
+  ].map((path) => ({ url: `${siteOrigin()}${path}` }));
 }

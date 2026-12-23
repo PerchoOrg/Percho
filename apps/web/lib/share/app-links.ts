@@ -103,13 +103,6 @@ export function sharedPageMetadata(page: {
 }
 
 /** Where shared links point. Production is `www` (the apex 308s to it). */
-/**
- * The host that answers (phase1155). `percho.co` — what `siteOrigin` gives in
- * production — redirects to it, and a sitemap of redirects is no use to a
- * search engine.
- */
-export const SERVED_ORIGIN = 'https://www.percho.co';
-
 export function siteOrigin(): string {
   return (process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.percho.co').replace(/\/$/, '');
 }

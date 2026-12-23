@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:45 UTC — phase1158: the site's address is `www.percho.co` — the Vercel variable, on his 「好」
+
+**Objective**: phase1155.1 found `NEXT_PUBLIC_APP_URL` set to `https://percho.co` on Vercel (Production + Preview, unchanged for 198 days). That host answers 308 to `www.percho.co`, so every canonical tag and link card address pointed at a redirect.
+**Actions**: `vercel env update NEXT_PUBLIC_APP_URL --value https://www.percho.co` (both environments it was in). `sitemap.ts` and `robots.ts` read `siteOrigin()` again; `SERVED_ORIGIN`, added an hour before as the way round, is gone. A line in `.env.example` says which host and why. This push is the redeploy that takes the new value (a `NEXT_PUBLIC_` variable is set at build).
+**What else reads it** (read before changing): `metadataBase` (canonical, link cards); `siteOrigin()` in the Smart App Banner's argument, the landing page's QR code, the link of a Community Picks list (`pickUrl`, what the agent's app shares), the links in a new-message mail (`lib/messages`), Stripe's return address (test mode). `lib/photos/sizes.ts` had already been swapping the host by hand. The Mac's `.env.local` does not set it, so jobs there were on `www` all along.
+**What changes for a person**: the app claims its links on `www.percho.co` only (`associatedDomains`). A list or a message link built by the server named `percho.co`, which a phone opens in the browser and never in the app. Links made from now on name `www.percho.co`: on a phone with the app, a client's Picks link opens the app's Picks screen and a message's mail link opens the conversation — what phase931 and phase1137 meant. Links already sent keep the old host and behave as before.
+**Not changed**: the `replace` in `lib/photos/sizes.ts`, now doing nothing.
+**Next steps**: he adds the site in Google Search Console and submits the sitemap.
+
 ## 2026-12-23 00:44 UTC — phase1157: the You tab, third drawing — the foot of the page, Settings in two named groups — `/demos/you-tab-v6`
 
 **Owner**, on `/demos/you-tab-v5` (phase1156): 「好」 to one Settings page behind a row on You; Send feedback 「这个留在you这一页面的底下」; "I'm an agent" → 「claim agent」; 「settings页面里的分区是什么意思？有些没有sub section name」; 「change password和delete account 永远放在一起」; 「还有you页面最底下privacy terms credits 还有最后的注脚重新设计一下 比如contact可以单独button」; 「给设计先」.

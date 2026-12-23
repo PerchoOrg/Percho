@@ -8,12 +8,12 @@
  * card in a chat read this file too, and a shared film or a client's list
  * must keep its card. `/p/…` keeps itself out of search with its own tag.
  */
-import { SERVED_ORIGIN } from '@/lib/share/app-links';
+import { siteOrigin } from '@/lib/share/app-links';
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: '*', disallow: ['/admin', '/review', '/api/', '/auth/', '/demos/'] },
-    sitemap: `${SERVED_ORIGIN}/sitemap.xml`,
+    sitemap: `${siteOrigin()}/sitemap.xml`,
   };
 }
