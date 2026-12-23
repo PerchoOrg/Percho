@@ -29,6 +29,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 03:34 UTC — phase1163: a retold film is as long as its photos carry; a new community says it is new; all six to compare
+
+**Owner**, on the first three: 「刚才的三个数字为啥照片不变 时间有的增加了30秒？」. Twice the words over the same eighteen photos: each stood 4.7 s for 2.9, some nearly 8.
+**Length**: `retellSeconds`, 3.6 s a photo, a minute at least and ninety seconds at most, unless one was named; a still is held 6.5 s at most, so nearly every line runs over two photos or more; as many lines as nine seconds each give.
+**A community too new to have a story**: parcels, permits and a builder's announcements neither open nor close it. It says plainly that it is new, or the one thing about its layout a neighbor would notice. Fern Parc went from "what was just paperwork in 2021" to leaving the lawn mower off the moving truck.
+**`--keep-opening`** now alone keeps the present first sentence: it had crept back into Serenbe and Fern Parc.
+**Six films**, off air, the same photos in the same order as the cuts on show (checked by photo id): Windward 91 → 83 s, Serenbe 53 → 59, Legacy Park 50 → 62, Seven Oaks 84 → 89, Fern Parc 55 → 58, Evanshire 88 → 75. `/demos/told-communities-v2`, with the 85-second cuts of Serenbe and Legacy Park folded under them.
+**Codex** answered again at 03:15 UTC, two hours before the Plus window was to reset.
+**Next steps**: his marks; then which go on show, by a new board each; the rest of the day's batch.
+
 ## 2026-12-23 03:14 UTC — phase1161.1: OTA — the You tab and Settings, Reset and Delete on pages of their own; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.

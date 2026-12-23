@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type RetellAsk, laidShots, readRetell, retellPrompt } from './retell';
+import { type RetellAsk, laidShots, readRetell, retellPrompt, retellSeconds } from './retell';
 import { onScreenS } from './scheduler';
 
 const ask: RetellAsk = {
@@ -27,9 +27,13 @@ const good = [
   {
     from: 1,
     to: 2,
-    text: 'At Windward, everything turns on the lake. | They dammed a creek for it.',
+    text: 'At Windward, everything turns on the lake. | They dammed a creek to make it.',
   },
-  { from: 3, to: 4, text: 'At Avalon you skate all winter. | Then the music comes back outside.' },
+  {
+    from: 3,
+    to: 4,
+    text: 'At Avalon you skate all winter long. | Then the music comes back outside.',
+  },
 ];
 
 describe('retellPrompt', () => {
@@ -52,9 +56,9 @@ describe('readRetell', () => {
       [2, 3],
     ]);
     expect(s?.lines[0]?.text).toBe(
-      'At Windward, everything turns on the lake. They dammed a creek for it.',
+      'At Windward, everything turns on the lake. They dammed a creek to make it.',
     );
-    expect(s?.lines[0]?.words).toEqual([7, 6]);
+    expect(s?.lines[0]?.words).toEqual([7, 7]);
   });
 
   it('leaves no picture without a line, and says where one was skipped', () => {
@@ -101,6 +105,12 @@ describe('readRetell', () => {
   });
 });
 
+describe('retellSeconds', () => {
+  it('is as long as the photos carry, a minute to a minute and a half', () => {
+    expect([10, 18, 32].map(retellSeconds)).toEqual([60, 65, 90]);
+  });
+});
+
 describe('laidShots', () => {
   it('keeps the photos and their order, a made clip at its own length', () => {
     const film = ['a', 'b', 'c', 'd'].map((photo_id, i) => ({
@@ -114,8 +124,8 @@ describe('laidShots', () => {
     expect(shots.map((s) => s.photo_id)).toEqual(['a', 'b', 'c', 'd']);
     expect(shots.map((s) => s.stop)).toEqual([1, 1, 2, 2]);
     expect(shots[1]?.duration_s).toBe(4);
-    // 25 words at the narrator's pace, and a breath after each line.
-    expect(onScreenS(shots.map((s) => s.duration_s))).toBeGreaterThan(25 / 2.3 + 0.7);
+    // 27 words at the narrator's pace, and a breath after each line.
+    expect(onScreenS(shots.map((s) => s.duration_s))).toBeGreaterThan(27 / 2.3 + 0.7);
   });
 
   it('gives back from the long what a short one takes, and adds no half seconds', () => {
@@ -124,14 +134,14 @@ describe('laidShots', () => {
       engine: 'kenburns',
       duration_s: 3,
     }));
-    const text = Array(23).fill('word').join(' ');
+    const text = Array(17).fill('word').join(' ');
     const [first, second, third] = laidShots(film, [
-      { start: 0, end: 2, text, words: [1, 21, 1] },
+      { start: 0, end: 2, text, words: [1, 15, 1] },
     ]).map((s) => s.duration_s);
     expect(first).toBeCloseTo(2.5, 1);
     expect(third).toBeCloseTo(2.5, 1);
-    // Ten seconds of words, no more: the two short ones take theirs from the long one.
-    expect(second).toBeGreaterThan(6);
-    expect(onScreenS([first ?? 0, second ?? 0, third ?? 0])).toBeLessThan(11.6);
+    // Seven and a half seconds of words, no more: the two short ones take theirs from the long one.
+    expect(second).toBeGreaterThan(3.5);
+    expect(onScreenS([first ?? 0, second ?? 0, third ?? 0])).toBeLessThan(9);
   });
 });

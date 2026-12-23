@@ -16,12 +16,31 @@ import { WORDS_PER_SECOND } from './pace';
 import { onScreenS } from './scheduler';
 import { speaksToTheBuyer } from './school-language';
 import { LINE_RULES } from './telling';
-import { type ScriptAsk, TOLD_STILL_MAX_S, houseRules, wordsOver } from './told-script';
+import { type ScriptAsk, TOLD_SECONDS, houseRules } from './told-script';
 import { countWords } from './vo-pass';
 
 /** Fewer words than this are a remark, not a line. */
-const LINE_WORDS_MIN = 11;
-const LINES_MAX = 11;
+const LINE_WORDS_MIN = 13;
+/** A line takes nine seconds, about: ten in ninety, seven in sixty. */
+const linesMost = (seconds: number): number => Math.round(seconds / 9);
+
+/**
+ * As long as a film of so many photos runs, unless a length was named: with
+ * eighteen photos under twice the words, each stood still for five seconds and
+ * some for eight (owner 2026-12-22: 「为啥照片不变 时间有的增加了30秒？」). A
+ * minute at least, a minute and a half at most.
+ */
+export const retellSeconds = (photos: number): number =>
+  Math.min(TOLD_SECONDS, Math.max(60, Math.round(photos * 3.6)));
+
+/** As long as one is held: a line of more words goes on over the next. */
+const HELD_MAX_S = 6.5;
+/** Words that fit over these photos. */
+const wordsOver = (photos: ReadonlyArray<{ clip_s?: number }>): number =>
+  Math.floor(
+    (photos.reduce((n, p) => n + (p.clip_s ?? HELD_MAX_S) - TOUR_XFADE_S, 0) - LINE_GAP_S) *
+      WORDS_PER_SECOND,
+  );
 
 /** As short as a photo is held, however few words it has. */
 const SHORTEST_S = 2.5;
@@ -50,7 +69,7 @@ export interface RetellAsk
     | 'unseenSchools'
   > {
   frames: readonly Frame[];
-  /** The first line the film has now. */
+  /** The film's present first line, when its first sentence is to stay. */
   opening?: string;
   /** Lines written for it before, and liked. */
   liked?: readonly string[];
@@ -88,13 +107,13 @@ ${
   ask.opening
     ? `
 THE FILM OPENS NOW WITH: "${ask.opening}"
-If its first sentence names the place and says what it turns on, keep that sentence word for word and go on from it. If it only lists or describes, write a better one.
+Its first sentence stays, word for word, as the first thing said. Go on from it.
 `
     : ''
 }${
   ask.liked?.length
     ? `
-LINES WRITTEN BEFORE, for other pictures, and liked. The first opened that film and the last closed it: keep them at the two ends, the first over the first pictures, the last begun from what the last picture shows. What the first holds back for the last to tell stays held back until then. Between them use the whole line where its place or story fits these pictures, never a shortened one; leave the others. Change a word where it no longer agrees with the picture; only the last line goes "back home".
+LINES WRITTEN BEFORE, for other pictures, and liked. The first opened that film and the last closed it: keep them at the two ends, the first over the first pictures, the last begun from what the last picture shows. What the first holds back for the last to tell stays held back until then. Between them take the best that the film has room for, the whole line, never a shortened one; leave the others. Change a word where it no longer agrees with the picture; only the last line goes "back home".
 ${ask.liked.map((l) => `- ${l}`).join('\n')}
 `
     : ''
@@ -109,11 +128,12 @@ A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask
 
 THE LINES
 - A line plays over a run of pictures, "from" one number "to" another. The runs follow each other with no gap: together they cover every picture, 1 to ${ask.frames.length}.
-- EIGHT TO TEN LINES, no more, however many pictures there are. Each is a whole thought of one or two sentences, ${LINE_WORDS_MIN} to 34 words, that someone who knows nothing here follows at one hearing: it says what the thing is before it says anything about it. A clipped remark over a picture is not a line.
+- ${linesMost(ask.seconds) - 2} TO ${linesMost(ask.seconds)} LINES, no more, however many pictures there are. Each is a whole thought of one or two sentences, ${LINE_WORDS_MIN} to 34 words, that someone who knows nothing here follows at one hearing: it says what the thing is before it says anything about it. A clipped remark over a picture is not a line.
 - So a line runs over several pictures, up to seven. A picture needs no words of its own: parks, shops and streets may go by while you finish a story about one of them, about the community, or about what lies around it. What must not happen is that the words name one place while the picture plainly shows another by name.
-- Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver(1)} words at most.
+- Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver([{}])} words at most, so nearly every line runs over two or more.
 - THE LAST PICTURE is number ${ask.frames.length}, ${ask.frames.at(-1)?.place}. The last line begins from what is there and turns home in its words. It does not say "here" or "back home" as if the picture showed it.
-- The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}. When little is known of the community but who built it and when, say that in a line and give the time to what is around it.
+- The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}. 
+- A COMMUNITY TOO NEW TO HAVE A STORY: parcels, approvals, permits, a builder's announcements are paperwork, and nobody repeats paperwork. Never open or close on them. Say plainly and kindly that the place is new, or tell the one thing about how it was laid out that a person living there would notice, and let the stories be the ones around it.
 
 ${houseRules(ask)}
 
@@ -201,8 +221,11 @@ export function readRetell(
     return { start, end, text: said, words };
   });
   if (lines.length === 0) return null;
-  if (lines.length > LINES_MAX) {
-    problems.push(`there are ${lines.length} lines, ten at most: let some run over more pictures`);
+  const most = linesMost(ask.seconds);
+  if (lines.length > most + 1) {
+    problems.push(
+      `there are ${lines.length} lines, ${most} at most: let some run over more pictures`,
+    );
   }
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
   for (const school of ask.unseenSchools) {
@@ -242,7 +265,7 @@ function onScreen(words: readonly number[], fixed: ReadonlyArray<number | undefi
       .filter(({ t, i }) =>
         fixed[i] === undefined && over > 0
           ? t > least + 0.01
-          : fixed[i] === undefined && t < TOLD_STILL_MAX_S - TOUR_XFADE_S,
+          : fixed[i] === undefined && t < HELD_MAX_S - TOUR_XFADE_S,
       )
       .sort((a, b) => (over > 0 ? b.t - a.t : a.t - b.t))[0];
     if (!open) break;
@@ -271,6 +294,6 @@ export function laidShots<
   return roomForLines(
     timed,
     lines.map((l) => ({ text: l.text, startClip: l.start, endClip: l.end })),
-    TOLD_STILL_MAX_S,
+    HELD_MAX_S,
   );
 }

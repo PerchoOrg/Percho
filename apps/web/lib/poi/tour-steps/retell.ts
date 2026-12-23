@@ -10,10 +10,15 @@
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
-import { type RetellAsk, laidShots, readRetell, retellPrompt } from '../tour-orchestrator/retell';
+import {
+  type RetellAsk,
+  laidShots,
+  readRetell,
+  retellPrompt,
+  retellSeconds,
+} from '../tour-orchestrator/retell';
 import { onScreenS } from '../tour-orchestrator/scheduler';
 import { aboutPlace, mustKnow } from '../tour-orchestrator/telling';
-import { TOLD_SECONDS } from '../tour-orchestrator/told-script';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
 import { factsFor } from './place-facts';
@@ -38,7 +43,7 @@ export async function runRetell(
   opts: {
     /** Lines written for this film before, to keep where they fit. */
     liked?: readonly string[];
-    /** The film's present opening stays, though other lines are given. */
+    /** The film's present first sentence stays. */
     keepOpening?: boolean;
   } = {},
 ) {
@@ -99,12 +104,10 @@ export async function runRetell(
       ...(s.clip_s === undefined ? {} : { clip_s: s.clip_s }),
     })),
     facts,
-    seconds: namedSeconds(run.step_results) ?? TOLD_SECONDS,
+    seconds: namedSeconds(run.step_results) ?? retellSeconds(film.length),
     year: new Date().getFullYear(),
     unseenSchools: (await unseenSchoolsOf(sb, run.entity_id, outside)).map((s) => s.name),
-    ...(opts.keepOpening || !opts.liked?.length
-      ? { opening: step?.narration?.segments?.[0]?.text }
-      : {}),
+    ...(opts.keepOpening ? { opening: step?.narration?.segments?.[0]?.text } : {}),
     ...(opts.liked?.length ? { liked: opts.liked } : {}),
   };
   const best = await scripted(
