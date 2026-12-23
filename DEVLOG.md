@@ -29,6 +29,20 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:44 UTC — phase1157: the You tab, third drawing — the foot of the page, Settings in two named groups — `/demos/you-tab-v6`
+
+**Owner**, on `/demos/you-tab-v5` (phase1156): 「好」 to one Settings page behind a row on You; Send feedback 「这个留在you这一页面的底下」; "I'm an agent" → 「claim agent」; 「settings页面里的分区是什么意思？有些没有sub section name」; 「change password和delete account 永远放在一起」; 「还有you页面最底下privacy terms credits 还有最后的注脚重新设计一下 比如contact可以单独button」; 「给设计先」.
+**Drawn** (nothing built)
+1. The foot of the You tab, two ways. **a** (recommended): under the Settings row two grey buttons, "Send feedback" and "Contact us"; then Privacy, Terms, Credits as three words apart, no dots; then the version and the FMLS line in fine print (12, was 14). **b**: one card of five rows — Send feedback, Contact us, Privacy ↗, Terms ↗, Credits ↗ — and the same fine print; three rows taller.
+2. "Contact us" is new: it opens mail to hello@percho.co. Asked as its own item, since Send feedback replaced "Contact & support" on 2026-12-04 (phase670).
+3. Settings in two groups, both named: "General" (Sound, Subtitles, Language, Reset preferences) for everyone, "Account" signed in. v5's three cards with one name were mine — app settings / feedback and reset / account — and only the last said so.
+4. "I'm an agent" drawn as "Claim agent profile"; the page says his words were two and why a third was added ("Claim agent" reads as claiming an agent), and how to ask for them as written.
+5. Account: Personal Voice (an agent) or Claim agent profile (a buyer), then Change password and Delete account, always the last two rows and never apart; Sign out the grey button, the email under it.
+**The last line of the page**: `TECHNICAL_ENTITY_STATEMENT` — FMLS IDX rule 13.8, shown wherever the phone shows FMLS homes, which is every phone since phase562. Its words are not touched and it is not removed; only its size. The email in it stays text — whether a button alone could carry 13.8's contact is FMLS's to say, so the button is beside the sentence, not instead of it.
+**Mine, found**: the "now" phones of v4 and v5 left this line out of the You tab's foot, so those drawings showed a shorter foot than his phone has.
+**Checks**: drawn in headless Chrome at 1820 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: his 「做」 with a or b. The build is then: `you.tsx` (sign-in card, no liked facts, the Settings row, the foot), a `/settings` route, `account.tsx` down to the agent's card, the reset and delete pages, `lang-words` rows, the route names kept out of `ScreenLanguage`'s English-only rule.
+
 ## 2026-12-23 00:31 UTC — phase1156: the You tab, second drawing — one Settings page, the reset inside it — `/demos/you-tab-v5`
 
 **Owner**, on `/demos/you-tab-v4` (phase1153): 「好」 to A (signed out, a white card and a full-width green button); on "Reset preferences" in ink, 「这个能藏的深一点吗」; on the Account page's group, 「这里的setting和you tab里的有啥不一样？能合并吗」; 「其他按照你的想法」 — so "From the places you liked" goes and Delete account gets its own page, no longer asked; 「再出设计」.
