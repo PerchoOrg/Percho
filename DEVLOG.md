@@ -29,6 +29,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 05:49 UTC — phase1170: a row pulled aside goes back at a touch elsewhere; Community Picks' cards slide too
+
+**Owner**, on his phone: 「滑动后看到unread archive 点击别的地方应该复位 / Community picks 页面也应该支持滑动操作」. Two instructions, built as said.
+**The row goes back** (`components/messages/SwipeRow.tsx`)
+- One row is open at a time, on whatever page (`openRow`, one for the app). A touch anywhere else on the page puts it back: `onTouchStart={closeSwiped}` on the root of the Agent tab, a buyer's Messages, Archived and Community Picks. Pulling another row, scrolling and leaving the page do as well.
+- A touch on a row, the open one or another, only puts it back and does not open that row's page: the row's face takes the touch first (`onStartShouldSetResponderCapture`). This rests on React Native running its responder plugin before `onTouchStart` — read in the installed renderer (0.86.3, `eventPluginOrder`). A button elsewhere on the page (＋, Show more) still does its own thing at the same touch.
+- The actions behind a row at rest are at 2% opacity: their colour showed as a thread around a card's rounded corner, red with Delete behind it. Not 0, so VoiceOver still finds them.
+**Community Picks** (`app/agent/picks/index.tsx`, `components/agent/PickRow.tsx`)
+- A card pulled left shows Close link and Delete; a closed one Reopen and Delete; a list made and not shared, Delete alone. They are the two things its own page has behind "…", with the same questions asked first (`lib/agent/pick-ask.ts`, now said in one place for both). Reopen is not asked about, as there.
+- The card's edge is its frame's now, so it stays while what is in it slides.
+**Decisions, mine**
+- Close link and Delete rather than Archive: a list has its own three states, and Closed is already last and faint. Unlike Archive it is the client's too — they see it closed — so it is asked about.
+- The draft left on the way (`DraftRow`) does not slide: Discard is on the card. A saved picks' page (`saved/[id]`), which draws the same cards, does not either; he named one page.
+**Checks**: typecheck clean; tests mobile 1514, web 2664; no unreachable file; mobile lint clean. The real components walked in Chrome with a pan written into the harness's gesture stub, presses by the responder as native has them, and touches sent by the browser: every case above, on the three pages, with what each action sent (`PATCH closed`, `DELETE`). No unit test: the row is all gesture, and nothing here runs one.
+**Not checked**: on a phone. First to try: pull a row and tap another; pull a card on Community Picks.
+**Next steps**: 「ota」 on his word, with phase1168 (36 + 37 + 34 + 33, on phase1167.1's tags). Owed to 39 with the rest.
+
 ## 2026-12-23 05:50 UTC — phase1169: design — a client's page with one message field for everyone, a ＋ beside it, and no question at Send picks (`/demos/client-chat-v1`)
 
 **Owner**, with two screenshots of Vivian Zhang's page on the Agent tab (a client who has only opened her list on the web): 「不明白discard意味着啥 / 这个页面的share link是啥意思？没有东西怎么share？ / 如果用户没有注册 现在不允许说话 那发送的那些东西却可以看到 很奇怪 / 对话框打开应该有个加号啥的 可以发送照片视频 picks等等等 / 设计设计 再设计设计」.

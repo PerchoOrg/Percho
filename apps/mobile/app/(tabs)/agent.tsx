@@ -42,6 +42,7 @@ import {
 } from "../../components/agent/AgentTutorial";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
+import { closeSwiped } from "../../components/messages/SwipeRow";
 import { agentInbox, homesWaiting } from "../../lib/agent/inbox";
 import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
@@ -199,7 +200,12 @@ export default function AgentScreen() {
 	if (!agent || !own) return <View style={styles.screen} />;
 
 	return (
-		<View ref={rootRef} style={styles.screen} collapsable={false}>
+		<View
+			ref={rootRef}
+			style={styles.screen}
+			collapsable={false}
+			onTouchStart={closeSwiped}
+		>
 			<ScrollView
 				style={styles.screen}
 				contentContainerStyle={{

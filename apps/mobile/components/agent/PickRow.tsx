@@ -12,6 +12,9 @@
  * had not looked at, and a list opened but not yet watched read as disabled.
  * What they looked at is said in figures on the last line instead. Every card
  * has the same four lines at the same insets; nothing wraps.
+ *
+ * With `actions` the card slides aside to them (phase1170, `SwipeRow`): the
+ * edge stays where it is and what is in it moves.
  */
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -26,6 +29,7 @@ import {
 } from "../../lib/agent/picks";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { type SwipeAction, SwipeRow } from "../messages/SwipeRow";
 
 /** Covers drawn before "+n". */
 const STRIP = 6;
@@ -33,11 +37,18 @@ const COVER = 36;
 const AVATAR = 32;
 const INSET = AVATAR + 10;
 
-export function PickRow({ pick }: { pick: PickListItem }) {
+export function PickRow({
+	pick,
+	actions,
+}: {
+	pick: PickListItem;
+	/** What a pull to the left shows; none, and the card does not slide. */
+	actions?: readonly SwipeAction[];
+}) {
 	const status = pickStatus(pick);
 	const marks = pick.marks ?? [];
 	const more = marks.length - STRIP;
-	return (
+	const card = (
 		<Pressable
 			style={({ pressed }) => [
 				styles.card,
@@ -121,6 +132,11 @@ export function PickRow({ pick }: { pick: PickListItem }) {
 			</Text>
 		</Pressable>
 	);
+	return (
+		<View style={styles.frame}>
+			{actions ? <SwipeRow actions={actions}>{card}</SwipeRow> : card}
+		</View>
+	);
 }
 
 const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
@@ -131,15 +147,19 @@ const TONE: Record<PickStatusTone, { color: string; backgroundColor: string }> =
 	};
 
 const styles = StyleSheet.create({
-	card: {
+	/** Clipped, so an action ends at the card's rounded edge. */
+	frame: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile + 2,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: colors.border,
+		marginBottom: 10,
+		overflow: "hidden",
+	},
+	card: {
 		paddingHorizontal: 14,
 		paddingTop: 12,
 		paddingBottom: 12,
-		marginBottom: 10,
 	},
 	closed: { opacity: 0.6 },
 	down: { opacity: 0.85 },
