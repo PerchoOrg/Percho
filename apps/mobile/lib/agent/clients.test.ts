@@ -26,6 +26,7 @@ const list = (patch: Partial<PickListItem> = {}): PickListItem => ({
 	watched: 0,
 	openedAt: null,
 	newHomes: 0,
+	freshIds: [],
 	closed: false,
 	draft: false,
 	createdAt: at(18),

@@ -6,25 +6,31 @@
  *   · Messages counts the conversations with an unread message. The count
  *     was on You while the conversations were a section of that tab.
  *   · Agent counts the clients waiting for an answer (phase1137), the new
- *     homes waiting to be sent across their open Community Picks lists
- *     (phase894; owner: N1 off `/demos/client-picks-v3`), and the agent's own
- *     unread conversations with other agents, which are on that tab too.
+ *     homes to send that came since the tab was last shown (phase1168; every
+ *     one not sent, looked at or not, from phase894 until then), and the
+ *     agent's own unread conversations with other agents, which are on that
+ *     tab too.
  *
  * A row marked unread by hand counts as well (phase1151): the mark is the
- * phone's own (`state/inbox-marks.ts`), and it is there to be reminded by.
+ * phone's own (`state/inbox-marks.ts`), and it is there to be reminded by. A
+ * row archived or deleted does not, until it is back in the list (phase1168).
  *
  * All of it is what the stores keep (read at sign-in and when a tab is
  * shown), so the bar is drawn at once from what the phone last knew.
  */
 import { useMemo } from "react";
 import { AGENT_TABS, APP_TABS, type TabItem } from "../components/TabBar";
-import { agentMark, clientMark } from "../lib/messages/marks";
+import { clientsWaiting } from "../lib/agent/inbox";
+import { inboxRows, unreadRows } from "../lib/messages/inbox";
+import type { BuyerPick } from "../lib/you/agent-picks";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
+import { useBuyerPicksStore } from "../state/buyer-picks";
 import { useMarks } from "../state/inbox-marks";
 import { useMessagesStore } from "../state/messages";
 
 const NONE: Readonly<Record<string, number>> = {};
+const NO_PICKS: readonly BuyerPick[] = [];
 
 export function useBarTabs(): {
 	tabs: readonly TabItem[];
@@ -33,17 +39,17 @@ export function useBarTabs(): {
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const agentFor = useAgentStore((s) => s.userId);
 	const agent = useAgentStore((s) => s.agent);
-	const marked = useMarks(userId).unread;
+	const marks = useMarks(userId);
+	const sent = useBuyerPicksStore((s) =>
+		s.userId === userId ? s.picks : NO_PICKS,
+	);
 	const isAgent = agent !== null && userId !== null && agentFor === userId;
-	const waiting = useAgentStore(
-		(s) =>
-			s.clients.filter((c) => c.unread || marked[clientMark(c.key)]).length +
-			s.picks.reduce((n, p) => n + (p.closed ? 0 : p.newHomes), 0),
+	const waiting = useAgentStore((s) =>
+		clientsWaiting(s.clients, s.picks, marks),
 	);
 	const unread = useMessagesStore((s) =>
-		userId !== null && s.userId === userId
-			? s.threads.filter((t) => t.unread || marked[agentMark(t.agent.id)])
-					.length
+		userId !== null
+			? unreadRows(inboxRows(s.userId === userId ? s.threads : [], sent), marks)
 			: 0,
 	);
 	return useMemo(() => {

@@ -10,7 +10,7 @@
  */
 import type { Client } from "@percho/shared/messages";
 import type { InboxRow } from "../messages/inbox";
-import { clientMark } from "../messages/marks";
+import { byArchive, clientMark } from "../messages/marks";
 import { lastLine, rowTime } from "../messages/thread";
 import type { PickListItem } from "./api";
 import { clientAt, clientLine, listsWithHomes } from "./clients";
@@ -112,3 +112,43 @@ export function agentInbox(
 		.sort((a, b) => rank(a) - rank(b) || Date.parse(b.at) - Date.parse(a.at))
 		.map(({ answered: _answered, ...row }) => row);
 }
+
+/**
+ * What the agent's clients put on the Agent tab's count: each one with a
+ * message not read, or marked unread by hand, and each new home to send that
+ * was not there when the tab was last shown (phase1168; owner 2026-12-22:
+ * 「agent tab一直显示数字6 点进去也不知道怎么消除」 — until then every home not
+ * sent counted, looked at or not). The row still says "2 new homes to send".
+ * A client archived or deleted counts for nothing until they are back in the
+ * list.
+ */
+export function clientsWaiting(
+	clients: readonly Client[],
+	picks: readonly PickListItem[],
+	marks: Parameters<typeof byArchive>[1] & {
+		unread: Readonly<Record<string, true>>;
+		seenHomes: readonly string[];
+	},
+): number {
+	const seen = new Set(marks.seenHomes);
+	const rows = clients.flatMap((c) => {
+		const at = clientAt(c, picks);
+		if (at === null) return [];
+		const mark = clientMark(c.key);
+		const homes = homesWaiting(picks.filter((p) => c.pickIds.includes(p.id)));
+		return [
+			{
+				mark,
+				at,
+				count:
+					(c.unread || marks.unread[mark] === true ? 1 : 0) +
+					homes.filter((id) => !seen.has(id)).length,
+			},
+		];
+	});
+	return byArchive(rows, marks).shown.reduce((n, r) => n + r.count, 0);
+}
+
+/** The new homes to send across these lists, a home once for each list it is in. */
+export const homesWaiting = (picks: readonly PickListItem[]): string[] =>
+	listsWithHomes(picks).flatMap((p) => p.freshIds);

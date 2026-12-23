@@ -8,8 +8,15 @@
  * 「unread archive 都放到左滑」) — a pull to the right showed Unread until then.
  *
  * The pan takes a sideways drag only, so the list it is in still scrolls.
+ *
+ * One row is open at a time, and a touch anywhere else puts it back
+ * (phase1170; owner: 「滑动后看到unread archive 点击别的地方应该复位」): the
+ * page says so by `onTouchStart={closeSwiped}` on its root. A touch on a row
+ * — the open one or another — only puts it back; it does not open that row's
+ * page as well. Leaving the page puts it back too.
  */
-import { type ReactNode, useMemo } from "react";
+import { useFocusEffect } from "expo-router";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -30,8 +37,16 @@ export type SwipeAction = {
 	tone: "ink" | "accent" | "danger";
 };
 
-/** The tick a row gives as it comes to rest open. */
-const tick = () => haptics.press();
+/** How the row that is open now slides back; null when none is. */
+let openRow: (() => void) | null = null;
+
+/** Puts the open row back; whether there was one. */
+export function closeSwiped(): boolean {
+	const close = openRow;
+	openRow = null;
+	close?.();
+	return close !== null;
+}
 
 /** How wide an action is. */
 const WIDTH = 84;
@@ -53,6 +68,32 @@ export function SwipeRow({
 	/** Where the row rests when open. */
 	const open = -WIDTH * actions.length;
 
+	const close = useCallback(() => {
+		x.value = withTiming(0, { duration: SETTLE_MS });
+	}, [x]);
+	/** The row came to rest after a pull: open, with a tick, or back. */
+	const rested = useCallback(
+		(isOpen: boolean) => {
+			if (isOpen === (openRow === close)) return;
+			if (!isOpen) {
+				openRow = null;
+				return;
+			}
+			closeSwiped();
+			openRow = close;
+			haptics.press();
+		},
+		[close],
+	);
+	useFocusEffect(
+		useCallback(
+			() => () => {
+				if (openRow === close) closeSwiped();
+			},
+			[close],
+		),
+	);
+
 	const pan = useMemo(
 		() =>
 			Gesture.Pan()
@@ -66,24 +107,35 @@ export function SwipeRow({
 				})
 				.onEnd(() => {
 					const to = x.value < open / 2 ? open : 0;
-					if (to !== 0 && from.value === 0) runOnJS(tick)();
+					runOnJS(rested)(to !== 0);
 					x.value = withTiming(to, { duration: SETTLE_MS });
 				}),
-		[x, from, open],
+		[x, from, open, rested],
 	);
 	const slid = useAnimatedStyle(() => ({
 		transform: [{ translateX: x.value }],
 	}));
+	/**
+	 * At rest the actions' colour showed as a thread around a card's rounded
+	 * corner. Not quite gone, so VoiceOver still finds them.
+	 */
+	const behind = useAnimatedStyle(() => ({
+		opacity: x.value === 0 ? 0.02 : 1,
+	}));
 
 	return (
 		<View style={styles.row}>
-			<View style={styles.actions}>
+			{/* A touch here is an action's, not one elsewhere. */}
+			<Animated.View
+				style={[styles.actions, behind]}
+				onTouchStart={(e) => e.stopPropagation()}
+			>
 				{actions.map((a) => (
 					<Pressable
 						key={a.label}
 						style={[styles.action, styles[a.tone]]}
 						onPress={() => {
-							x.value = withTiming(0, { duration: SETTLE_MS });
+							closeSwiped();
 							a.onPress();
 						}}
 						accessibilityRole="button"
@@ -91,9 +143,15 @@ export function SwipeRow({
 						<Text style={styles.label}>{a.label}</Text>
 					</Pressable>
 				))}
-			</View>
+			</Animated.View>
 			<GestureDetector gesture={pan}>
-				<Animated.View style={[styles.face, slid]}>{children}</Animated.View>
+				<Animated.View
+					style={[styles.face, slid]}
+					// With a row open, the touch is spent on putting it back.
+					onStartShouldSetResponderCapture={closeSwiped}
+				>
+					{children}
+				</Animated.View>
 			</GestureDetector>
 		</View>
 	);
