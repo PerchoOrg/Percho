@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compare 重画 v1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:860px;margin:0 auto;padding:26px 18px 80px}
+h1{font-family:"New York",ui-serif,Georgia,"Songti SC",serif;font-size:28px;margin:0 0 10px}
+h2{font-size:23px;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+p,li{font-size:16px;line-height:1.7;color:#333}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 10px;padding-left:22px}
+section{border-top:1px solid #e2e2de;margin-top:34px;padding-top:26px}
+.note{background:#fff;border:1px solid #e2e2de;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.65;margin:10px 0}
+.ask{background:#eef5f1;border:1px solid #cfe2d8;border-radius:12px;padding:14px 16px;margin-top:14px}
+.ask p,.ask li{color:#0E4534}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.sw button{font:inherit;font-size:15px;padding:9px 14px;border-radius:999px;border:1px solid #cfcfca;background:#fff;color:#111;cursor:pointer}
+.sw button.on{background:#0E4534;border-color:#0E4534;color:#fff}
+.n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:11px;background:#c2410c;color:#fff;font-size:13px;font-weight:700;margin-right:6px;flex:none}
+.n.g{background:#0E4534}
+summary{cursor:pointer;color:#0E4534;font-weight:600;font-size:16px;padding:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid #e9e9e4}
+th{font-weight:600}
+td small,th small{color:#666;font-weight:400}
+a{color:#0E4534}
+
+/* ── the phone ─────────────────────────────────────────────── */
+.phone{width:100%;max-width:400px;margin:14px auto 0;background:#fff;border:1px solid #d9d9d4;border-radius:34px;padding:18px 16px 26px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#111;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+.bar{display:flex;align-items:center;height:36px}
+.back{width:34px;height:34px;border-radius:17px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:20px;color:#111}
+.ptitle{font-family:"New York",ui-serif,Georgia,serif;font-size:30px;font-weight:700;margin:6px 0 12px}
+.hero{display:flex;gap:3px;border-radius:18px;overflow:hidden;height:172px;position:relative}
+.hero.pair{height:208px}
+.hc{flex:1;position:relative;background:#26332d center/cover;display:flex;align-items:flex-end}
+.hc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.hk{position:absolute;left:0;right:0;top:0;height:5px}
+.ht{position:relative;z-index:1;padding:10px;color:#fff}
+.hn{font-family:"New York",ui-serif,Georgia,serif;font-size:20px;font-weight:700;line-height:1.15}
+.hp{font-size:13px;color:rgba(255,255,255,.75);margin-top:2px}
+.vs{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;font-family:"New York",ui-serif,Georgia,serif;font-weight:700;z-index:2}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid #e2e2e2}
+.ki{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.card{border:1px solid #e2e2e2;border-radius:18px;padding:12px 14px 14px;margin-top:12px;position:relative}
+.ch{display:flex;align-items:baseline;gap:8px}
+.ct{font-size:18px;font-weight:600}
+.cn{font-size:13px;color:#5e5e5e;flex:1}
+.g{margin-top:12px}
+.gl{font-size:12px;color:#5e5e5e;margin-bottom:6px}
+.ln{display:flex;align-items:flex-start;gap:8px;margin-top:7px}
+.ln .dot{margin-top:4px}
+.lb{flex:1;min-width:0}
+.lt{display:flex;align-items:baseline;gap:8px}
+.lx{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv{font-size:13px;font-weight:600;white-space:nowrap}
+.la{font-size:12px;color:#5e5e5e;white-space:nowrap}
+.blank{color:#737373}
+.track{height:6px;border-radius:3px;background:#f0f0f0;margin-top:4px;position:relative}
+.fill{position:absolute;top:0;bottom:0;left:0;border-radius:3px}
+.tick{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:#111}
+.band{position:absolute;top:-4px;bottom:-4px;background:rgba(14,69,52,.13);border-left:1px dashed #0E4534;border-right:1px dashed #0E4534}
+.once{font-size:13px;line-height:1.5}
+.short{margin-top:10px;display:flex;flex-direction:column;gap:12px}
+.sp{display:flex;gap:8px}
+.sp .dot{margin-top:7px}
+.st{font-size:15.5px;line-height:1.5;flex:1}
+.st b{font-weight:600}
+.st .but{display:block;color:#5e5e5e;margin-top:2px}
+.you{font-size:15px;line-height:1.5;background:#eef5f1;border-radius:12px;padding:9px 11px;margin-top:10px;color:#0E4534}
+.cols{display:flex;gap:8px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.ring{width:68px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:center}
+.ring>div{width:54px;height:54px;border-radius:27px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rt{font-size:11px;color:#5e5e5e;line-height:13px}
+.rv{font-size:16px;font-weight:600;line-height:19px}
+.cnm{font-size:12px;text-align:center;line-height:1.3}
+.cno{font-size:12px;color:#5e5e5e}
+.figs{display:flex;gap:10px;margin-top:4px}
+.fc{flex:1;min-width:0}
+.fk{width:22px;height:4px;border-radius:2px}
+.fv{font-family:"New York",ui-serif,Georgia,serif;font-size:21px;font-weight:700;margin-top:3px}
+.fn{font-size:12px;color:#5e5e5e;line-height:1.35}
+.stacks{display:flex;gap:8px;align-items:flex-end;height:170px}
+.stk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.sv{font-size:13px;font-weight:600}
+.sb{width:46px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column-reverse;gap:2px}
+.pk{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:8px}
+.pk span{font-size:12px;color:#5e5e5e;display:flex;align-items:center;gap:5px}
+.pk i{width:10px;height:10px;border-radius:2px;background:#111;display:inline-block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid #d5d5d5;background:#fff;cursor:pointer;color:#111}
+.chips button.on{background:#111;border-color:#111;color:#fff}
+.prow{display:flex;gap:4px;margin-top:6px}
+.pc{flex:1;aspect-ratio:1/1;border-radius:10px;background:#f2f2f2 center/cover;position:relative;overflow:hidden}
+.pc i{position:absolute;left:0;right:0;top:0;height:4px}
+.vl{font-size:11px;letter-spacing:.06em;color:#5e5e5e;font-weight:600;margin-top:8px}
+.vi{font-size:14px;line-height:1.45;margin-top:3px}
+.foot{font-size:12px;color:#737373;line-height:1.45;margin-top:16px}
+.mark{position:absolute;right:-8px;top:-8px}
+.sal{font-size:12px;color:#737373;margin-top:10px;line-height:1.4}
+.pair{background:#fff;border:1px solid #e2e2de;border-radius:14px;padding:14px;margin-top:14px}
+.pair h3{margin-bottom:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.two h4{margin:0 0 6px;font-size:13.5px;color:#666;font-weight:600}
+.two p{font-size:14.5px;line-height:1.55;margin:0 0 7px}
+.two .but{color:#5e5e5e}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Compare 重画 v1</h1>
+<p>2026-12-23。页面里的数字全部是这五个小区今天线上的真实数据：Windward、Three Bridges、Hillbrooke、Avensong、Harlow。手机里的字是英文（app 里会按买家的语言显示），说明是中文。</p>
+<p><b>一句话</b>：现在的对比页是把五张 Explore 卡并排放，数字有几处跟卡片对不上；新的一版先说每个小区“突出在哪、代价是什么”，再把房子、小区、通勤、学校、月成本各画一张卡，全部用已有数据，每次对比不花钱。</p>
+
+<section>
+<h2>一、新的对比页</h2>
+<p>先看下面这台手机。上面两个按钮切换“买家什么都没填”和“买家在 Search 里填过预算和上班地点”，看 In short 和价格条怎么变。</p>
+<ol>
+<li><b>In short</b>：每个小区一段。第一句是它突出的地方，灰色的 Trade-off 是代价。按规则拼出来的，不用模型。</li>
+<li><b>Homes</b>（新）：成交价区间画成条，中位价是黑色竖线；下面是房型、建成年份、面积、地块、卧室。</li>
+<li><b>Community</b>（新）：入口、泳池、街道三排同类照片并排；大家都有的设施只说一次；HOA 费。</li>
+<li><b>Convenience</b>：高峰开车分钟（可以点别的目的地）；最近的超市、公园、五金店换成真正最近的，不再是片子里拍到的那几个。</li>
+<li><b>Schools</b>：圆环不变，加一行学区（不同才分开写）。</li>
+<li><b>Cost</b>：每月持有成本三个小区同一口径，都算 HOA，房产税按小区自己的中位价算。</li>
+<li><b>Safety</b>：不变。</li>
+<li><b>Good / Think twice</b>：Codex 写的，见第三节。你不要的话整张卡去掉，其余不受影响。</li>
+</ol>
+<div class="sw" id="buyer">
+<button data-b="0" class="on">买家什么都没填</button>
+<button data-b="1">买家填了预算 $650–850K、上班在 Perimeter</button>
+</div>
+<div class="phone" id="new"></div>
+<div class="note">原来的 Potential 卡（房价走势线）没有单独保留：那条线是城市的，同城小区画出来一模一样。现在只在 Homes 卡底部留一行“所在城市 2020 年以来涨了多少”。要不要保留整张卡你定。</div>
+</section>
+
+<section>
+<h2>二、现在的对比页（同样三个小区）</h2>
+<p>四处有问题，手机里用橙色数字标出来：</p>
+<p><span class="n">1</span>In short 说 Three Bridges 房价约 $589K。这是 Suwanee 全市的数，它自己的卡片印的是 $503K。Windward 这里是 $747K，卡片是 $900K。</p>
+<p><span class="n">2</span>In short 说 Three Bridges 每月持有成本最低，约 $740。这个数没算它 $235 的 HOA，而 Windward 的数算了 HOA，两边口径不一样。</p>
+<p><span class="n">3</span>HOA dues 一行，Three Bridges 和 Hillbrooke 是横线，卡片上明明有 $235/mo 和 $115/mo。</p>
+<p><span class="n">4</span>Convenience 用的是片子里拍到的地点，所以 Windward 的“Errands”是 Halcyon 商场，Hillbrooke 的“Outdoors”是一个游泳俱乐部。</p>
+<div class="note">更正我上一条消息里的一句话：我说“都加上 HOA 后 Three Bridges 反而最高”，那是按城市的典型房价算的。按小区自己的中位价、同一口径重算（就是上面新页面 Cost 卡里的数），Three Bridges 约 $905，Hillbrooke 约 $940，Windward 约 $1,080。所以它仍然最低，但只比 Hillbrooke 低三十多美元，不到我们“差 $50 才说”的线，新页面不会点名。</div>
+<details><summary>展开看现在的页面</summary><div class="phone" id="old"></div></details>
+</section>
+
+<section>
+<h2>三、Codex 试验 A：每个小区写一次“好在哪 / 要留意什么”</h2>
+<p>给 Codex 的材料是这个小区已有的调研笔记、片子旁白、居民用词、通勤和医院距离，允许它上网查 HOA 官网和管理公司页面，每条必须有出处。没有给它任何 FMLS 的价格、面积、年份。</p>
+<p><b>花费</b>：5 个小区每个 26–32 秒，共 4.7 万 token，走订阅，没有 API 费用。今天升级后一周额度的 1% 约 66 万 token，244 个已拍小区全做一遍约 230 万 token，大概是一周额度的 3–4%（按今天的一次读数估的）。写一次存起来，以后每次对比不再花钱。</p>
+<p><b>我的看法</b>：能用。Windward 那两条手工调研过的（泳池是会所另收费、外立面改动要 HOA 批）它自己查到了，还多查出一条“部分分区要交两份 HOA”。要改三处规则再铺开：</p>
+<ul>
+<li>通勤分钟不该进这张卡（“77 minutes downtown at rush hour”），Convenience 卡已经有了。</li>
+<li>出处里有 Redfin、Compass、Homes.com 的房源页（两条“HOA 限制出租”）。应该只认 HOA 官网、管理公司、市政府这类页面，房源页的不要。</li>
+<li>“Pool, clubhouse and tennis courts”这种设施清单跟 Community 卡重复，应该只留设施清单里没有的事。</li>
+</ul>
+<div id="pocA"></div>
+</section>
+
+<section>
+<h2>四、Codex 试验 B：为“这一对”专门写，值不值</h2>
+<p>5 个小区两两一对共 10 对。左边是规则拼的（免费，就是新页面 In short 的两个小区版本），右边是 Codex 看着这一对的材料现写的（不上网，每对约 5 秒、5,500 token）。</p>
+<p><b>结论：不值得为每一对单独写。</b>Windward 在四对里的那句话几乎一字不差，Hillbrooke、Harlow 也一样：它写的其实是每个小区自己的特点，不是这一对之间的差别。这些特点试验 A 写一次就有了。右边真正多出来的只有最后那句“Pick A if you want…; B if you want…”，这句可以用 A 的两条 good 按模板拼出来，同样不花钱。</p>
+<div id="pocB"></div>
+</section>
+
+<section>
+<h2>这一页没有画的</h2>
+<ul>
+<li>入口：小区页上的“Compare with ⟨上一个喜欢的小区⟩”，以及那句现成问题“How does it compare with X?”先打开对比页。</li>
+<li>Agent 在客户对话里发一份对比、每个小区加一句自己的话。这条和你 12 月 11 日去掉的 Picks 页对比链接方向相近，要你点头才做。</li>
+<li>埋点（从哪进来、比了几个）。画不出来，做的时候一起加。</li>
+<li>城市对比和房源对比没动。</li>
+</ul>
+<div class="ask">
+<p><b>请回：</b></p>
+<ol>
+<li>新页面的顺序和内容：照做，还是哪张卡要改、要删？</li>
+<li>In short 的写法（突出点 + 灰色 Trade-off）可以吗？</li>
+<li>Good / Think twice 要不要？要的话我先改上面三条规则，再给全部已拍小区写一遍（走 Codex 订阅）。</li>
+<li>Potential 卡去掉，只留一行城市涨幅，可以吗？</li>
+</ol>
+</div>
+</section>
+</div>
+
+<script src="/demos/compare-v1/data.js"></script>
+<script>
+(function () {
+var DATA = window.COMPARE_DEMO;
+var COLORS = ["#00856A", "#3272C0", "#D2622A", "#B8508A", "#B98A10"];
+var BY = {};
+DATA.places.forEach(function (p) { BY[p.slug] = p; });
+var TRIO = ["windward", "three-bridges", "hillbrooke"];
+var WORK = { downtown: "Downtown", buckhead: "Buckhead", perimeter: "Perimeter", airport: "the airport" };
+var AMENITY = { pool: "a pool", clubhouse: "a clubhouse", tennis: "tennis courts", playground: "a playground", pickleball: "pickleball courts", gated: "a gate", golf: "golf", lake: "a lake", fitness: "a fitness center", trails: "trails", dogpark: "a dog park" };
+var AMENITY_WORD = { pool: "Pool", clubhouse: "Clubhouse", tennis: "Tennis courts", playground: "Playground", pickleball: "Pickleball", gated: "Gate", golf: "Golf", lake: "Lake", fitness: "Fitness center", trails: "Trails", dogpark: "Dog park" };
+var FEATURE = { mainBedroom: "a bedroom on the main level", basement: "a basement", garage3: "a three-car garage" };
+var KIND = { house: "houses", townhome: "townhomes", condo: "condos" };
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function usd(n) {
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  return "$" + Math.round(n / 1000) + "K";
+}
+function num(n) { return Math.round(n).toLocaleString("en-US"); }
+function about(n) { return num(Math.round(n / 50) * 50); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function join(list) {
+  if (list.length <= 1) return list.join("");
+  return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+}
+function cover(url) {
+  var m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(url || "");
+  return m ? "https://www.percho.co/api/photo/cover/" + m[1] : url;
+}
+function dues5(n) { return "$" + Math.round(n / 5) * 5 + "/mo"; }
+function allWord(n) { return n === 2 ? "Both" : "All " + n; }
+
+/** The lowest and the highest, each only when clear of the next by `gap(next)`. */
+function ends(values, gap) {
+  var known = values.map(function (v, i) { return { v: v, i: i }; }).filter(function (x) { return x.v !== undefined && x.v !== null; });
+  known.sort(function (a, b) { return a.v - b.v; });
+  if (known.length < 2) return { lo: null, hi: null };
+  var lo = known[1].v - known[0].v >= gap(known[1].v) ? known[0].i : null;
+  var n = known.length;
+  var hi = known[n - 1].v - known[n - 2].v >= gap(known[n - 1].v) ? known[n - 1].i : null;
+  return { lo: lo, hi: hi };
+}
+
+/** Which place of work the drive rows are about: the buyer's, else the widest gap. */
+function workOf(places, buyer) {
+  if (buyer && buyer.work) return buyer.work;
+  var best = "perimeter", spread = -1;
+  Object.keys(WORK).forEach(function (k) {
+    var v = places.map(function (p) { return p.commute && p.commute[k] ? p.commute[k].rush : null; }).filter(function (x) { return x !== null; });
+    if (v.length < 2) return;
+    var s = Math.max.apply(null, v) - Math.min.apply(null, v);
+    if (s > spread) { spread = s; best = k; }
+  });
+  return best;
+}
+
+function meanShare(p) {
+  if (!p.schools.length) return undefined;
+  return p.schools.reduce(function (a, s) { return a + s.share; }, 0) / p.schools.length;
+}
+
+/** In short, the new way: per place what stands out and what it costs. Rules only. */
+function standouts(places, buyer) {
+  var out = places.map(function () { return { is: "", gives: [], costs: [], mid: [] }; });
+  var work = workOf(places, buyer);
+  var axes = [];
+
+  var price = places.map(function (p) { return p.price ? p.price.mid : undefined; });
+  var e = ends(price, function (v) { return v * 0.05; });
+  axes.push({ key: "price", lo: e.lo, hi: e.hi,
+    give: function (i) { return e.lo === i ? "the least expensive — homes sell around " + usd(price[i]) : null; },
+    cost: function (i) { return e.hi === i ? "the most expensive — around " + usd(price[i]) : null; } });
+
+  var sqft = places.map(function (p) { return p.homes && p.homes.sqft ? p.homes.sqft.mid : undefined; });
+  var lot = places.map(function (p) { return p.homes && p.homes.lotAcres ? p.homes.lotAcres.mid : undefined; });
+  var es = ends(sqft, function (v) { return v * 0.1; });
+  var el = ends(lot, function (v) { return Math.max(0.05, v * 0.25); });
+  axes.push({ key: "size", lo: es.lo, hi: es.hi,
+    give: function (i) {
+      if (es.hi === i && el.hi === i) return "the largest homes and lots — about " + about(sqft[i]) + " sq ft on " + lot[i] + " acre";
+      if (es.hi === i) return "the largest homes — about " + about(sqft[i]) + " sq ft";
+      if (el.hi === i) return "the largest lots — about " + lot[i] + " acre";
+      return null;
+    },
+    cost: function (i) {
+      if (es.lo === i && el.lo === i) return "the smallest homes and lots — about " + about(sqft[i]) + " sq ft on " + lot[i] + " acre";
+      if (es.lo === i) return "the smallest homes — about " + about(sqft[i]) + " sq ft";
+      if (el.lo === i) return "the smallest lots — about " + lot[i] + " acre";
+      return null;
+    } });
+
+  var rush = places.map(function (p) { return p.commute && p.commute[work] ? p.commute[work].rush : undefined; });
+  var ed = ends(rush, function () { return 8; });
+  var drive = { key: "drive", lo: ed.lo, hi: ed.hi,
+    give: function (i) { return ed.lo === i ? "the shortest rush-hour drive to " + WORK[work] + " — " + rush[i] + " min" : null; },
+    cost: function (i) { return ed.hi === i ? "the longest rush-hour drive to " + WORK[work] + " — " + rush[i] + " min" : null; } };
+  if (buyer && buyer.work) axes.unshift(drive); else axes.push(drive);
+
+  var built = places.map(function (p) { return p.homes && p.homes.built ? p.homes.built.mid : undefined; });
+  var eb = ends(built, function () { return 5; });
+  axes.push({ key: "age", lo: eb.lo, hi: eb.hi,
+    give: function (i) { return eb.hi === i ? "the newest homes — built around " + built[i] : null; },
+    cost: function (i) { return eb.lo === i ? "the oldest homes — built around " + built[i] : null; } });
+
+  axes.push({ key: "only",
+    give: function (i) {
+      var mine = (places[i].homes ? places[i].homes.amenities : []).filter(function (a) {
+        return places.every(function (p, j) { return j === i || !p.homes || p.homes.amenities.indexOf(a) < 0; });
+      });
+      return mine.length ? "the only one with " + join(mine.slice(0, 2).map(function (a) { return AMENITY[a]; })) : null;
+    },
+    cost: function () { return null; } });
+
+  var dues = places.map(function (p) { return p.homes && p.homes.duesMonthly !== undefined ? p.homes.duesMonthly : undefined; });
+  var eu = ends(dues, function () { return 50; });
+  axes.push({ key: "dues", lo: eu.lo, hi: eu.hi,
+    give: function (i) { return eu.lo === i ? "the lowest HOA fee — " + dues5(dues[i]) : null; },
+    cost: function (i) { return eu.hi === i ? "the highest HOA fee — " + dues5(dues[i]) : null; } });
+
+  var groc = places.map(function (p) { var g = p.near.filter(function (n) { return n.label === "Groceries"; })[0]; return g ? g.miles : undefined; });
+  var eg = ends(groc, function () { return 0.5; });
+  axes.push({ key: "groceries",
+    give: function (i) { if (eg.lo !== i) return null; var g = places[i].near.filter(function (n) { return n.label === "Groceries"; })[0]; return "the closest groceries — " + g.name.replace(/ Super Market.*$/, "") + ", " + g.miles + " mi"; },
+    cost: function () { return null; } });
+
+  var share = places.map(meanShare);
+  var eh = ends(share, function () { return 5; });
+  axes.push({ key: "schools",
+    give: function (i) {
+      if (eh.lo !== i) return null;
+      var s = places[i].schools.map(function (x) { return x.share; });
+      var a = Math.min.apply(null, s), b = Math.max.apply(null, s);
+      return "the best-ranked schools — Top " + (a === b ? a : a + "–" + b) + "% in Georgia";
+    },
+    cost: function () { return null; } });
+
+  var kinds = places.map(function (p) { return p.homes ? p.homes.kinds.join("+") : ""; });
+  // A kind is said of the place that differs from the rest, not of every place.
+  var common = kinds.slice().sort(function (a, b) {
+    return kinds.filter(function (k) { return k === b; }).length - kinds.filter(function (k) { return k === a; }).length;
+  })[0];
+  var split = places.length === 2 && kinds[0] !== kinds[1];
+  places.forEach(function (p, i) {
+    if (p.homes && (split || kinds[i] !== common)) out[i].is = cap(join(p.homes.kinds.map(function (k) { return KIND[k]; })));
+    axes.forEach(function (a) {
+      var g = a.give(i), c = a.cost(i);
+      if (g && out[i].gives.length < 3) out[i].gives.push(g);
+      if (c && out[i].costs.length < 3) out[i].costs.push(c);
+    });
+    if (!out[i].gives.length) {
+      var words = { price: "price", size: "size", drive: "the drive", dues: "HOA fee" };
+      var mids = ["price", "size", "drive", "dues"].filter(function (k) {
+        var a = axes.filter(function (x) { return x.key === k; })[0];
+        return a && a.lo !== i && a.hi !== i;
+      });
+      if (mids.length && places.length > 2) {
+        out[i].mid = "in between on " + join(mids.map(function (k) { return k === "price" && price[i] ? "price (around " + usd(price[i]) + ")" : words[k]; }));
+      }
+    }
+  });
+  return out;
+}
+
+/** Where a buyer's budget falls in what sold here. */
+function fit(price, b) {
+  if (!price) return null;
+  if (b.max < price.lo) return "below what sells in";
+  if (b.min > price.hi) return "above what sells in";
+  if (b.min <= price.lo && b.max >= price.hi) return "any home in";
+  if (b.min <= price.mid && price.mid <= b.max) return "the typical home in";
+  return b.max < price.mid ? "the lower-priced homes in" : "the higher-priced homes in";
+}
+
+function sentence(parts) { return parts.map(cap).join(". ") + "."; }
+
+function shortHtml(places, buyer) {
+  var so = standouts(places, buyer);
+  var h = '<div class="card"><div class="ch"><div class="ct">In short</div></div>';
+  if (buyer && buyer.budget) {
+    var fits = places.map(function (p) { var f = fit(p.price, buyer.budget); return f ? f + " " + p.name : null; }).filter(Boolean);
+    h += '<div class="you">Your ' + usd(buyer.budget.min) + "–" + usd(buyer.budget.max) + " buys " + esc(join(fits)) + ".</div>";
+  }
+  h += '<div class="short">';
+  places.forEach(function (p, i) {
+    var s = so[i];
+    var first = s.gives.length ? sentence(s.gives) : s.mid.length ? sentence([s.mid]) : "";
+    h += '<div class="sp"><span class="dot" style="background:' + p.color + '"></span><div class="st"><b>' + esc(p.name) + "</b>" +
+      (s.is ? " · " + esc(s.is) : "") + "<br>" + esc(first) +
+      (s.costs.length ? '<span class="but">Trade-off: ' + esc(sentence(s.costs).replace(/^T/, "t")) + "</span>" : "") + "</div></div>";
+  });
+  return h + "</div></div>";
+}
+
+function heroHtml(places) {
+  var h = '<div class="hero' + (places.length === 2 ? " pair" : "") + '">';
+  places.forEach(function (p) {
+    h += '<div class="hc" style="background-image:url(\'' + cover(p.hero) + '\')"><div class="hk" style="background:' + p.color + '"></div><div class="ht"><div class="hn">' + esc(p.name) + '</div><div class="hp">' + esc(p.city) + ", GA</div></div></div>";
+  });
+  if (places.length === 2) h += '<div class="vs">vs</div>';
+  h += '</div><div class="key">';
+  places.forEach(function (p) { h += '<div class="ki"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + "</div>"; });
+  return h + "</div>";
+}
+
+function line(p, text, value, bar, aside) {
+  return '<div class="ln"><span class="dot" style="background:' + p.color + '"></span><div class="lb"><div class="lt"><div class="lx' + (text ? "" : " blank") + '">' + esc(text || "—") + "</div>" +
+    (aside ? '<div class="la">' + esc(aside) + "</div>" : "") + (value ? '<div class="lv">' + esc(value) + "</div>" : "") + "</div>" + (bar || "") + "</div></div>";
+}
+function bar(p, pct) { return '<div class="track"><div class="fill" style="width:' + Math.max(2, Math.min(100, pct)) + "%;background:" + p.color + '"></div></div>'; }
+function group(label, inner) { return '<div class="g"><div class="gl">' + esc(label) + "</div>" + inner + "</div>"; }
+function card(title, note, inner, mark) {
+  return '<div class="card">' + (mark ? '<span class="n mark">' + mark + "</span>" : "") + '<div class="ch"><div class="ct">' + esc(title) + '</div><div class="cn">' + esc(note || "") + "</div></div>" + inner + "</div>";
+}
+function once(places, cells, each) {
+  var same = cells.every(function (c) { return c && c === cells[0]; });
+  if (same) return '<div class="once">' + allWord(places.length) + ": " + esc(cells[0]) + "</div>";
+  return places.map(function (p, i) { return each(p, cells[i]); }).join("");
+}
+
+// ── the new page's cards ────────────────────────────────────────────────
+
+function homesCard(places, buyer) {
+  var lo = Math.min.apply(null, places.map(function (p) { return p.price.lo; }));
+  var hi = Math.max.apply(null, places.map(function (p) { return p.price.hi; }));
+  var x = function (v) { return ((v - lo) / (hi - lo)) * 100; };
+  var h = "";
+  var rows = places.map(function (p) {
+    var band = buyer && buyer.budget ? '<div class="band" style="left:' + Math.max(0, x(buyer.budget.min)) + "%;width:" + (Math.min(100, x(buyer.budget.max)) - Math.max(0, x(buyer.budget.min))) + '%"></div>' : "";
+    var track = '<div class="track" style="margin-top:7px">' + band + '<div class="fill" style="left:' + x(p.price.lo) + "%;width:" + Math.max(2, x(p.price.hi) - x(p.price.lo)) + "%;background:" + p.color + ';opacity:.45"></div><div class="tick" style="left:calc(' + x(p.price.mid) + '% - 1px)"></div></div>';
+    return line(p, usd(p.price.lo) + " – " + usd(p.price.hi), usd(p.price.mid), track);
+  }).join("");
+  h += group("What homes sold for — most of them, and the median" + (buyer && buyer.budget ? " · your budget shaded" : ""), rows);
+
+  h += group("Home type", once(places, places.map(function (p) { return cap(join(p.homes.kinds.map(function (k) { return KIND[k]; }))); }), function (p, c) { return line(p, c); }));
+
+  var b0 = Math.min.apply(null, places.map(function (p) { return p.homes.built.lo; })) - 2;
+  var b1 = Math.max.apply(null, places.map(function (p) { return p.homes.built.hi; })) + 2;
+  var bx = function (v) { return ((v - b0) / (b1 - b0)) * 100; };
+  h += group("Built", places.map(function (p) {
+    var b = p.homes.built;
+    var track = '<div class="track"><div class="fill" style="left:' + bx(b.lo) + "%;width:" + Math.max(3, bx(b.hi) - bx(b.lo)) + "%;background:" + p.color + '"></div></div>';
+    return line(p, b.lo === b.hi ? String(b.lo) : b.lo + " – " + b.hi, "", track);
+  }).join(""));
+
+  var smax = Math.max.apply(null, places.map(function (p) { return p.homes.sqft.mid; }));
+  h += group("Size and lot", places.map(function (p) {
+    return line(p, num(p.homes.sqft.mid) + " sq ft", p.homes.lotAcres.mid + " acre", bar(p, (p.homes.sqft.mid / smax) * 100), "lot");
+  }).join(""));
+
+  h += group("Bedrooms", once(places, places.map(function (p) { var b = p.homes.beds; return b.lo === b.hi ? String(b.lo) : b.lo + " – " + b.hi; }), function (p, c) { return line(p, c); }));
+
+  if (places.some(function (p) { return p.homes.features && p.homes.features.length; })) {
+    h += group("Most homes have", places.map(function (p) {
+      var f = (p.homes.features || []).map(function (k) { return FEATURE[k]; });
+      return line(p, f.length ? cap(join(f)) : "");
+    }).join(""));
+  }
+  // The city's (or ZIP's) rise, said once when the places' are within five points.
+  var rises = places.map(function (p) { var m = /([+−-]\d+)%/.exec(p.today.valueChange); return m ? Number(m[1].replace("−", "-")) : null; });
+  var since = (/since (\d{4})/.exec(places[0].today.valueChange) || [])[1];
+  var trend = "";
+  if (rises.every(function (r) { return r !== null; }) && since) {
+    var rl = Math.min.apply(null, rises), rh = Math.max.apply(null, rises);
+    trend = rh - rl <= 5
+      ? " Home values around " + (places.length === 2 ? "both" : "all " + places.length) + " are up " + (rl === rh ? rl : rl + "–" + rh) + "% since " + since + "."
+      : " Home values around them since " + since + ": " + places.map(function (p, i) { return p.name + " " + (rises[i] >= 0 ? "+" : "") + rises[i] + "%"; }).join(", ") + ".";
+  }
+  h += '<div class="sal">From the homes sold here since Dec 2024: ' + places.map(function (p) { return p.homes.sales; }).join(" · ") + " sales." + esc(trend) + "</div>";
+  return card("Homes", "what sells here, and what it buys", h);
+}
+
+function communityCard(places) {
+  var h = "";
+  var kinds = ["Entrance", "Pool", "Streets"].filter(function (k) { return places.every(function (p) { return p.photos[k]; }); });
+  kinds.forEach(function (k) {
+    h += '<div class="g"><div class="gl">' + k + '</div><div class="prow">' + places.map(function (p) {
+      return '<div class="pc" style="background-image:url(\'' + p.photos[k] + '\')"><i style="background:' + p.color + '"></i></div>';
+    }).join("") + "</div></div>";
+  });
+  var all = places[0].homes.amenities.filter(function (a) { return places.every(function (p) { return p.homes.amenities.indexOf(a) >= 0; }); });
+  var inner = "";
+  if (all.length) inner += '<div class="once">' + allWord(places.length) + " have: " + all.map(function (a) { return AMENITY_WORD[a]; }).join(" · ") + "</div>";
+  inner += places.map(function (p) {
+    var more = p.homes.amenities.filter(function (a) { return all.indexOf(a) < 0; }).map(function (a) { return AMENITY_WORD[a]; });
+    return line(p, more.length ? "Also: " + more.join(" · ") : all.length ? "Nothing more" : "");
+  }).join("");
+  h += group("Shared by the association", inner);
+  var dmax = Math.max.apply(null, places.map(function (p) { return p.homes.duesMonthly || 0; }));
+  h += group("HOA fee", places.map(function (p) {
+    return line(p, p.name, dues5(p.homes.duesMonthly), bar(p, (p.homes.duesMonthly / dmax) * 100));
+  }).join(""));
+  return card("Community", "what is inside, and what it charges", h);
+}
+
+function convenienceCard(places, buyer, work, id) {
+  var max = Math.max.apply(null, places.map(function (p) { return p.commute[work].rush; }));
+  var h = '<div class="g"><div class="gl">Rush-hour drive to</div><div class="chips" data-chips="' + id + '">' + Object.keys(WORK).map(function (k) {
+    return '<button data-w="' + k + '"' + (k === work ? ' class="on"' : "") + ">" + cap(WORK[k].replace("the ", "")) + "</button>";
+  }).join("") + "</div>" + places.map(function (p) {
+    var c = p.commute[work];
+    return line(p, p.name, c.rush + " min", bar(p, (c.rush / max) * 100), c.offPeak + " off-peak");
+  }).join("") + "</div>";
+  ["Groceries", "Park", "Hardware"].forEach(function (label) {
+    var cells = places.map(function (p) { return p.near.filter(function (n) { return n.label === label; })[0]; });
+    if (!cells.some(Boolean)) return;
+    var far = Math.max.apply(null, cells.map(function (c) { return c ? c.miles : 0; }));
+    h += group("Nearest " + label.toLowerCase().replace("hardware", "hardware store").replace("groceries", "groceries"), places.map(function (p, i) {
+      var c = cells[i];
+      return line(p, c ? c.name : "", c ? c.miles + " mi" : "", bar(p, c ? (c.miles / Math.max(1, Math.ceil(far))) * 100 : 0));
+    }).join(""));
+  });
+  return card("Convenience", buyer && buyer.work ? "your drive to work, and the errands" : "the drive to work, and the errands", h);
+}
+
+function schoolsCard(places, withDistrict) {
+  var h = "";
+  ["Elementary", "Middle", "High"].forEach(function (level) {
+    h += '<div class="g"><div class="gl">' + level + '</div><div class="cols">' + places.map(function (p) {
+      var s = p.schools.filter(function (x) { return x.level === level; })[0];
+      if (!s) return '<div class="col"><div class="ring" style="background:#f0f0f0"><div><div class="rv blank">—</div></div></div></div>';
+      return '<div class="col"><div class="ring" style="background:conic-gradient(' + p.color + " " + (100 - s.share) + '%,#f0f0f0 0)"><div><div class="rt">Top</div><div class="rv">' + s.share + '%</div></div></div><div class="cnm">' + esc(s.name) + "</div>" + (s.distance ? '<div class="cno">' + esc(s.distance) + "</div>" : "") + "</div>";
+    }).join("") + "</div></div>";
+  });
+  if (withDistrict) h += group("School district", once(places, places.map(function (p) { return p.district; }), function (p, c) { return line(p, c); }));
+  return card("Schools", "nearby, by their standing in Georgia", h);
+}
+
+function monthOf(p) {
+  var tax = Math.round((p.taxRate / 100) * p.price.mid / 12);
+  var util = p.utilities.reduce(function (a, r) { return a + r.usd; }, 0);
+  return [{ label: "Property tax", usd: tax }, { label: "HOA fee", usd: Math.round(p.homes.duesMonthly || 0) }, { label: "Utilities", usd: util }];
+}
+function stacksHtml(places, rowsOf, displayOf) {
+  var totals = places.map(function (p) { var r = rowsOf(p); return r ? r.reduce(function (a, x) { return a + x.usd; }, 0) : 0; });
+  var max = Math.max.apply(null, totals);
+  var parts = [];
+  places.forEach(function (p) { (rowsOf(p) || []).forEach(function (r) { if (parts.indexOf(r.label) < 0) parts.push(r.label); }); });
+  var op = function (k) { return Math.max(0.2, 1 - k * 0.26); };
+  var h = '<div class="stacks">' + places.map(function (p, i) {
+    var rows = rowsOf(p);
+    if (!rows) return '<div class="stk"><div class="sv blank">—</div></div>';
+    return '<div class="stk"><div class="sv">' + esc(displayOf(p, totals[i])) + '</div><div class="sb" style="height:' + Math.round((totals[i] / max) * 132) + 'px">' + parts.map(function (label, k) {
+      var r = rows.filter(function (x) { return x.label === label; })[0];
+      return r && r.usd > 0 ? '<div style="flex:' + r.usd + ";background:" + p.color + ";opacity:" + op(k) + '"></div>' : "";
+    }).join("") + "</div></div>";
+  }).join("") + '</div><div class="pk">' + parts.map(function (label, k) { return '<span><i style="opacity:' + op(k) + '"></i>' + esc(label) + "</span>"; }).join("") + "</div>";
+  return h;
+}
+function costCard(places) {
+  var h = group("A month to hold the typical home here", stacksHtml(places, monthOf, function (p, t) { return "≈ $" + num(Math.round(t / 5) * 5); }));
+  return card("Cost", "before the mortgage, HOA fee included", h);
+}
+
+function safetyCard(places) {
+  var h = '<div class="g"><div class="gl">Hospital</div><div class="figs">' + places.map(function (p) {
+    return '<div class="fc"><div class="fk" style="background:' + p.color + '"></div><div class="fv">' + p.hospital.miles + ' mi</div><div class="fn">' + esc(p.hospital.name) + "</div></div>";
+  }).join("") + "</div></div>";
+  h += group("Flood zone", once(places, places.map(function (p) { return p.flood; }), function (p, c) { return line(p, c); }));
+  return card("Safety", "the nearest hospital, and the flood zone", h);
+}
+
+/** Codex's lines, less the ones the page already draws as figures. */
+function kept(list) {
+  return (list || []).filter(function (x) { return !/minutes? .*(rush|downtown)/i.test(x.line); });
+}
+function verdictCard(places) {
+  var h = "";
+  places.forEach(function (p) {
+    var good = kept(p.codex.good).slice(0, 2), watch = kept(p.codex.watch).slice(0, 2);
+    h += '<div class="g"><div class="ki"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) + "</div>" +
+      (good.length ? '<div class="vl">GOOD</div>' + good.map(function (x) { return '<div class="vi">' + esc(x.line) + "</div>"; }).join("") : "") +
+      (watch.length ? '<div class="vl">THINK TWICE</div>' + watch.map(function (x) { return '<div class="vi">' + esc(x.line) + "</div>"; }).join("") : "") + "</div>";
+  });
+  return card("Good to know", "from each place's own pages and our research", h);
+}
+
+var state = { buyer: null, work: null };
+function renderNew() {
+  var places = TRIO.map(function (s, i) { var p = Object.create(BY[s]); p.color = COLORS[i]; return p; });
+  var work = state.work || workOf(places, state.buyer);
+  var h = '<div class="bar"><div class="back">‹</div></div><div class="ptitle">Compare</div>' + heroHtml(places) +
+    shortHtml(places, state.buyer) + homesCard(places, state.buyer) + communityCard(places) +
+    convenienceCard(places, state.buyer, work, "new") + schoolsCard(places, true) + costCard(places) + safetyCard(places) + verdictCard(places) +
+    '<div class="foot">Prices, sizes and fees are from the homes sold here. Schools are the ones nearby, not an assignment — ask the district about an address. Drive times are for a Tuesday at 8:00.</div>';
+  document.getElementById("new").innerHTML = h;
+}
+
+// ── today's page, from the same rules the app runs ──────────────────────
+
+function lowest(values, gap) {
+  var known = values.map(function (v, i) { return { v: v, i: i }; }).filter(function (x) { return x.v !== undefined && x.v !== null; });
+  known.sort(function (a, b) { return a.v - b.v; });
+  if (known.length < 2 || known[1].v - known[0].v < gap) return null;
+  return known[0].i;
+}
+function todayShort(places) {
+  var lines = [];
+  var shares = places.map(meanShare);
+  var s = lowest(shares, 5);
+  if (s !== null) {
+    var v = places[s].schools.map(function (x) { return x.share; });
+    var a = Math.min.apply(null, v), b = Math.max.apply(null, v);
+    lines.push({ place: s, text: "The best-ranked schools nearby — Top " + (a === b ? a : a + "–" + b) + "% in Georgia." });
+  }
+  var errands = places.map(function (p) { var e = p.today.closeBy.filter(function (c) { return c.group === "Errands"; })[0]; return e ? e.miles : undefined; });
+  var g = lowest(errands, 0.5);
+  if (g !== null) lines.push({ place: g, text: "The shortest trip for groceries — " + errands[g] + " mi.", mark: 4 });
+  var hosp = lowest(places.map(function (p) { return p.hospital ? p.hospital.miles : undefined; }), 1);
+  if (hosp !== null) lines.push({ place: hosp, text: "The shortest drive to a hospital — " + places[hosp].hospital.miles + " mi." });
+  var values = places.map(function (p) { return p.today.valueLast; });
+  var c = lowest(values, 0);
+  if (c !== null && lowest(values, values[c] * 0.05) === c) lines.push({ place: c, text: "The lowest home values — around " + places[c].today.valueDisplay + ".", mark: 1 });
+  var hold = places.map(function (p) { return p.today.holdingRows.reduce(function (a, r) { return a + r.usd; }, 0); });
+  var hl = lowest(hold, 50);
+  if (hl !== null) lines.push({ place: hl, text: "The least to hold a home — " + places[hl].today.holdingDisplay + " a month before the mortgage.", mark: 2 });
+  return lines;
+}
+function renderOld() {
+  var places = TRIO.map(function (s, i) { var p = Object.create(BY[s]); p.color = COLORS[i]; return p; });
+  var h = '<div class="bar"><div class="back">‹</div></div><div class="ptitle">Compare</div>' + heroHtml(places);
+  h += '<div class="card"><div class="ch"><div class="ct">In short</div></div><div class="short">' + todayShort(places).map(function (l) {
+    var p = places[l.place];
+    return '<div class="sp"><span class="dot" style="background:' + p.color + '"></span><div class="st"><b>' + esc(p.name) + "</b>&nbsp; " + esc(l.text) + (l.mark ? ' <span class="n">' + l.mark + "</span>" : "") + "</div></div>";
+  }).join("") + "</div></div>";
+  h += safetyCard(places) + schoolsCard(places, false);
+  var groups = [];
+  places.forEach(function (p) { p.today.closeBy.forEach(function (c) { if (groups.indexOf(c.group) < 0) groups.push(c.group); }); });
+  h += card("Convenience", "the closest of each kind", groups.map(function (gname) {
+    var cells = places.map(function (p) { return p.today.closeBy.filter(function (c) { return c.group === gname; })[0]; });
+    var far = Math.max.apply(null, cells.map(function (c) { return c ? c.miles : 0; }));
+    return group(gname, places.map(function (p, i) { var c = cells[i]; return line(p, c ? c.name : "", c ? c.miles + " mi" : "", bar(p, c ? (c.miles / Math.max(1, Math.ceil(far))) * 100 : 0)); }).join(""));
+  }).join(""), 4);
+  h += card("Potential", "what a typical home there is worth", '<div class="figs" style="margin-top:12px">' + places.map(function (p) {
+    return '<div class="fc"><div class="fk" style="background:' + p.color + '"></div><div class="fv">' + esc(p.today.valueDisplay) + '</div><div class="fn">' + esc(p.today.valueArea + " · " + p.today.valueChange) + "</div></div>";
+  }).join("") + "</div>" + linesSvg(places), 1);
+  h += card("Cost", "before the mortgage",
+    group("A month to hold a home", stacksHtml(places, function (p) { return p.today.holdingRows; }, function (p) { return p.today.holdingDisplay; })) +
+    '<span class="n" style="position:absolute;right:-8px;top:120px">2</span>' +
+    group("HOA dues", places.map(function (p) { return line(p, p.today.dues ? p.name : "", p.today.dues || ""); }).join("")) +
+    '<span class="n" style="position:absolute;right:-8px;bottom:14px">3</span>');
+  h += '<div class="foot">Built from these figures alone. Ratings come from residents whose review we approved, and a count is of the places we know about nearby, not a census.</div>';
+  document.getElementById("old").innerHTML = h;
+}
+function linesSvg(places) {
+  var years = places[0].today.valueSeries.map(function (x) { return x[0]; }).filter(function (y) {
+    return places.every(function (p) { return p.today.valueSeries.some(function (x) { return x[0] === y; }); });
+  });
+  if (years.length < 2) return "";
+  var all = [];
+  var series = places.map(function (p) { return years.map(function (y) { var v = p.today.valueSeries.filter(function (x) { return x[0] === y; })[0][1]; all.push(v); return v; }); });
+  var max = Math.max.apply(null, all) * 1.08, W = 320, H = 100;
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%;height:auto;margin-top:12px">';
+  series.forEach(function (s, i) {
+    svg += '<polyline fill="none" stroke="' + places[i].color + '" stroke-width="2.5" points="' + s.map(function (v, k) { return (k / (s.length - 1)) * (W - 8) + 4 + "," + (H - (v / max) * H); }).join(" ") + '"/>';
+  });
+  return svg + '</svg><div class="lt"><div class="la">' + years[0] + '</div><div class="lx"></div><div class="la">' + years[years.length - 1] + "</div></div>";
+}
+
+// ── the two Codex trials ────────────────────────────────────────────────
+
+function renderA() {
+  var h = "";
+  DATA.places.forEach(function (p) {
+    var c = p.codex;
+    if (!c) return;
+    var rows = function (list, label) {
+      return list.map(function (x, i) {
+        var src = x.source === "material" ? "已有材料" : '<a href="' + esc(x.source) + '" target="_blank" rel="noopener">' + esc(x.source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]) + "</a>";
+        return "<tr><th>" + (i === 0 ? label : "") + "</th><td><b>" + esc(x.line) + "</b><br><small>" + esc(x.why) + "</small></td><td><small>" + src + "</small></td></tr>";
+      }).join("");
+    };
+    h += '<div class="pair"><h3>' + esc(p.name) + " <small style=\"font-weight:400;color:#666\">" + esc(p.city) + " · " + c.meta.seconds + " 秒 · 搜了 " + c.meta.searches + " 次</small></h3><table>" + rows(c.good, "Good") + rows(c.watch, "Think twice") + "</table>" +
+      (p.verdict.good.length + p.verdict.watch.length ? '<p style="font-size:14px;color:#666;margin:10px 0 0">现在页面上已有的：Good — ' + esc(p.verdict.good.join("、") || "无") + "；Think twice — " + esc(p.verdict.watch.join("、") || "无") + "</p>" : '<p style="font-size:14px;color:#666;margin:10px 0 0">现在页面上这两栏是空的。</p>') + "</div>";
+  });
+  document.getElementById("pocA").innerHTML = h;
+}
+
+function renderB() {
+  var h = "";
+  (DATA.pairs || []).forEach(function (pair) {
+    var places = [pair.a, pair.b].map(function (s, i) { var p = Object.create(BY[s]); p.color = COLORS[i]; return p; });
+    var so = standouts(places, null);
+    var rule = places.map(function (p, i) {
+      var s = so[i];
+      return "<p><b>" + esc(p.name) + "</b>" + (s.is ? " · " + esc(s.is) : "") + "<br>" + esc(s.gives.length ? sentence(s.gives) : "") + (s.costs.length ? '<br><span class="but">Trade-off: ' + esc(sentence(s.costs).replace(/^T/, "t")) + "</span>" : "") + "</p>";
+    }).join("");
+    var c = pair.codex;
+    h += '<div class="pair"><h3>' + esc(places[0].name) + " / " + esc(places[1].name) + '</h3><div class="two"><div><h4>规则拼的 · 免费</h4>' + rule + "</div><div><h4>Codex 为这一对写的</h4><p>" + esc(c.a) + "</p><p>" + esc(c.b) + "</p><p><b>" + esc(c.choose) + "</b></p></div></div></div>";
+  });
+  document.getElementById("pocB").innerHTML = h;
+}
+
+document.getElementById("buyer").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
+  state.buyer = b.getAttribute("data-b") === "1" ? { budget: { min: 650000, max: 850000 }, work: "perimeter" } : null;
+  state.work = null;
+  renderNew();
+});
+document.getElementById("new").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-w]");
+  if (!b) return;
+  state.work = b.getAttribute("data-w");
+  renderNew();
+});
+
+if (/[?&]buyer=1/.test(location.search)) document.querySelector('#buyer button[data-b="1"]').click();
+else renderNew();
+renderOld();
+renderA();
+renderB();
+})();
+</script>
+</body>
+</html>
