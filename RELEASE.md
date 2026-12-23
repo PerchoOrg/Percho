@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App (arrives with the next app update): a message row pulled aside goes back when you tap anywhere else
+- App, for agents (arrives with the next app update): on Community Picks, pull a list to the left to close its link, reopen it or delete it
 - App, for agents (arrives with the next app update): the red number on the Agent tab goes away once you open the tab, and comes back only when another home is listed or a client writes. The green "2 new homes to send" stays on the client's row until you deal with it
 - App, for agents (arrives with the next app update): new homes you do not want to send can be passed over with "Don't send these", and are not offered again
 - App (arrives with the next app update): a conversation you archived or deleted no longer counts in the number on the tab
