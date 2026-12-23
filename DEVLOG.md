@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-23 11:45 UTC — phase1194: App Store screenshots for 1.3.0 from build 42 on a simulator — for his review
+## 2026-12-23 17:58 UTC — phase1194: App Store screenshots for 1.3.0 from build 42 on a simulator — for his review
 
 **Owner**: on the old screenshots (1.1.4's: A+ grades, the thumbs-down, no messages) 「A」 — pull 1.3.0 from review, put new ones on, resubmit — then 「你能截图吗？」, installed Xcode on this Mac (「做好了」), turned on Accessibility for Ghostty (「打开了」), and 「做完给我review后再发布」.
 **How they were taken** (no phone, no account): Xcode 26.6 + the iOS 26.5 simulator runtime (`xcodebuild -downloadPlatform iOS`, 8.5 GB); an iPhone 17 Pro Max simulator ("Percho Shots", 1320×2868); EAS simulator build `8507d3ab-0479-409a-af83-c2638d9e539f` of main as 42 (no app change since 42), from a profile added to `eas.json` for the call only (channel `screenshots`, so no update can reach it; not committed). Taps with `cliclick` through the Simulator window (device bezel off), screens reached by `percho://` links (`feed?shared=community:<slug>`, `feed?shared=city:<slug>-ga`, `community/<slug>`, `settings`, `search`). Signed out throughout — nothing was sent: the message is the sheet behind "Ask Qiao", unsent. A third-party tap tool (AXe) was refused by the session's safety check and not installed.
