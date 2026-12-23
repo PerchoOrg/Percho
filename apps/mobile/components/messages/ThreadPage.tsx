@@ -5,7 +5,7 @@
  */
 import type { Blocked, ThreadItem } from "@percho/shared/messages";
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	ActivityIndicator,
 	KeyboardAvoidingView,
@@ -20,7 +20,12 @@ import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { PageBar } from "../page-bar/PageBar";
 import { Composer } from "./Composer";
-import type { PlusItem } from "./ComposerPlus";
+import {
+	PLUS_DISC,
+	type PlusItem,
+	PlusList,
+	PlusListContext,
+} from "./ComposerPlus";
 import { Conversation, type PicksItem, type Undelivered } from "./Conversation";
 
 export function ThreadPage<P>({
@@ -45,38 +50,54 @@ export function ThreadPage<P>({
 	children: ReactNode;
 }) {
 	const insets = useSafeAreaInsets();
+	/** What the ＋ offers, while its list is up. */
+	const [plus, setPlus] = useState<readonly PlusItem[] | null>(null);
+	const footPad = insets.bottom + 8;
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
 			behavior="padding"
 			keyboardVerticalOffset={Math.min(0, 8 - insets.bottom)}
 		>
-			{bar}
-			{items ? (
-				<>
-					<Conversation
-						items={items}
-						pending={c.pending}
-						side={side}
-						onPicks={onPicks}
-						undelivered={undelivered}
+			{/* What the keyboard pushes up, whole: the ＋'s list is placed in it,
+			  so it stands on the ＋ with the keyboard up or down. */}
+			<View style={styles.page}>
+				{bar}
+				{items ? (
+					<PlusListContext.Provider value={setPlus}>
+						<Conversation
+							items={items}
+							pending={c.pending}
+							side={side}
+							onPicks={onPicks}
+							undelivered={undelivered}
+						/>
+						<View style={[styles.foot, { paddingBottom: footPad }]}>
+							{children}
+						</View>
+					</PlusListContext.Provider>
+				) : c.failed ? (
+					<State
+						line={
+							c.failed.gone ? "This conversation is not here." : c.failed.line
+						}
+						{...(c.failed.gone
+							? {}
+							: { button: "Try again", onPress: c.reload })}
 					/>
-					<View style={[styles.foot, { paddingBottom: insets.bottom + 8 }]}>
-						{children}
+				) : (
+					<View style={styles.fill}>
+						<ActivityIndicator color={colors.ink3} />
 					</View>
-				</>
-			) : c.failed ? (
-				<State
-					line={
-						c.failed.gone ? "This conversation is not here." : c.failed.line
-					}
-					{...(c.failed.gone ? {} : { button: "Try again", onPress: c.reload })}
-				/>
-			) : (
-				<View style={styles.fill}>
-					<ActivityIndicator color={colors.ink3} />
-				</View>
-			)}
+				)}
+				{plus ? (
+					<PlusList
+						items={plus}
+						bottom={footPad + PLUS_DISC + 8}
+						onClose={() => setPlus(null)}
+					/>
+				) : null}
+			</View>
 		</KeyboardAvoidingView>
 	);
 }
@@ -171,6 +192,7 @@ function State({
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	page: { flex: 1 },
 	fill: {
 		flex: 1,
 		alignItems: "center",

@@ -184,14 +184,14 @@ describe("threadOf", () => {
 });
 
 describe("inviteText", () => {
-	it("says where the app is, then their list to open in it", () => {
-		const text = inviteText("Vivian", "https://www.percho.co/p/abc");
-		expect(text.split("\n\n")).toEqual([
-			"Vivian, I sent you a message on Percho. Get the app to read it and reply: https://www.percho.co/app?s=invite",
-			"Then open your picks in the app: https://www.percho.co/p/abc",
-		]);
+	it("is their list's link, whose page says where the app is", () => {
+		expect(inviteText("Vivian", "https://www.percho.co/p/abc")).toBe(
+			"Vivian, I sent you a message on Percho. Open your picks to get the app and read it: https://www.percho.co/p/abc",
+		);
 	});
-	it("is the app alone for a client with no open list", () => {
-		expect(inviteText("Vivian", null)).not.toContain("picks");
+	it("is the app itself for a client with no open list", () => {
+		expect(inviteText("Vivian", null)).toBe(
+			"Vivian, I sent you a message on Percho. Get the app to read it and reply: https://www.percho.co/app?s=invite",
+		);
 	});
 });

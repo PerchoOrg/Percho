@@ -5,6 +5,7 @@
 import type {
 	LastMessage,
 	MessageHome,
+	MessageMedia,
 	MessagePlace,
 	ThreadItem,
 } from "@percho/shared/messages";
@@ -22,6 +23,14 @@ export type ThreadRow =
 	  }
 	/** The home a message sends (phase1172). */
 	| { kind: "home"; key: string; of: string; mine: boolean; home: MessageHome }
+	/** The photos and videos a message sends (phase1174). */
+	| {
+			kind: "media";
+			key: string;
+			of: string;
+			mine: boolean;
+			media: MessageMedia[];
+	  }
 	| { kind: "item"; key: string; item: ThreadItem };
 
 /** A silence this long is given a time line. */
@@ -113,6 +122,15 @@ export function threadRows(
 				home: item.home,
 			});
 		}
+		if (item.media && item.media.length > 0) {
+			rows.push({
+				kind: "media",
+				key: `media:${item.id}`,
+				of: item.id,
+				mine: item.mine,
+				media: item.media,
+			});
+		}
 		if (said) rows.push({ kind: "item", key: `message:${item.id}`, item });
 	}
 	return rows;
@@ -128,7 +146,25 @@ export const firstName = (name: string): string =>
  */
 export const lastLine = (last: LastMessage): string =>
 	last.body.replace(/\s+/g, " ").trim() ||
-	(last.home ? CARD_SENT.home : last.community ? CARD_SENT.community : "");
+	(last.media
+		? mediaSent(last.media)
+		: last.home
+			? CARD_SENT.home
+			: last.community
+				? CARD_SENT.community
+				: "");
+
+/** "Sent a photo", "Sent 3 photos", "Sent a video", "Sent 4 photos and videos". */
+export function mediaSent({
+	photos,
+	videos,
+}: { photos: number; videos: number }): string {
+	if (videos === 0)
+		return photos === 1 ? "Sent a photo" : `Sent ${photos} photos`;
+	if (photos === 0)
+		return videos === 1 ? "Sent a video" : `Sent ${videos} videos`;
+	return `Sent ${photos + videos} photos and videos`;
+}
 
 export const CARD_SENT = {
 	home: "Sent a home",
