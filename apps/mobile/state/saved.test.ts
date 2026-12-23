@@ -64,7 +64,7 @@ vi.mock("../lib/supabase", () => ({
 }));
 
 import { useAuthStore } from "./auth";
-import { syncSaved, useSavedStore } from "./saved";
+import { forgetPendingSave, syncSaved, useSavedStore } from "./saved";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -81,6 +81,8 @@ beforeEach(async () => {
 	insertError = null;
 	clock = 0;
 	routerPush.mockClear();
+	forgetPendingSave();
+	vi.restoreAllMocks();
 	useAuthStore.setState({ session: null, hydrated: true });
 	useSavedStore.setState({ items: [], hydrated: true, migratedAt: null });
 	await flush();
@@ -100,6 +102,52 @@ describe("toggle, signed out", () => {
 		expect(useSavedStore.getState().toggle("a1", "area")).toBe(false);
 		expect(useSavedStore.getState().items).toEqual([]);
 		expect(routerPush).toHaveBeenCalledWith("/auth");
+	});
+});
+
+describe("a heart while signed out (phase1191)", () => {
+	const settle = async () => {
+		for (let i = 0; i < 6; i++) await flush();
+	};
+
+	it("is made once the account's list is back, and its like with it", async () => {
+		const onSaved = vi.fn();
+		expect(useSavedStore.getState().toggle("c1", "community", onSaved)).toBe(
+			false,
+		);
+		expect(useSavedStore.getState().items).toEqual([]);
+		signIn("u1");
+		await settle();
+		expect(useSavedStore.getState().isSaved("c1")).toBe(true);
+		expect(db.saved_communities).toEqual([
+			expect.objectContaining({ user_id: "u1", community_id: "c1" }),
+		]);
+		expect(onSaved).toHaveBeenCalledTimes(1);
+	});
+
+	it("is not taken away when the account already had it", async () => {
+		db.saved_communities.push({
+			user_id: "u1",
+			community_id: "c1",
+			created_at: "2026-09-05T00:00:00Z",
+		});
+		const onSaved = vi.fn();
+		useSavedStore.getState().toggle("c1", "community", onSaved);
+		signIn("u1");
+		await settle();
+		expect(useSavedStore.getState().isSaved("c1")).toBe(true);
+		expect(onSaved).not.toHaveBeenCalled();
+	});
+
+	it("is dropped after ten minutes", async () => {
+		const now = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+		const onSaved = vi.fn();
+		useSavedStore.getState().toggle("c1", "community", onSaved);
+		now.mockReturnValue(1_000_000 + 11 * 60 * 1000);
+		signIn("u1");
+		await settle();
+		expect(useSavedStore.getState().isSaved("c1")).toBe(false);
+		expect(onSaved).not.toHaveBeenCalled();
 	});
 });
 

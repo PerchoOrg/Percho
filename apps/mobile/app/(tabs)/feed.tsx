@@ -926,6 +926,13 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const [pendingShare, setPendingShare] = useState<SharedRef | null>(null);
 	const consumedShare = useRef<string | null>(null);
 	useEffect(() => {
+		// Cleared, the link is done with: the same link opened again later in
+		// this launch is a new open, and its card goes on top (phase1191). A
+		// param left in place after `setParams` stays consumed.
+		if (shared === undefined) {
+			consumedShare.current = null;
+			return;
+		}
 		const ref = unconsumedShare(shared, consumedShare.current);
 		if (!ref || typeof shared !== "string") return;
 		consumedShare.current = shared;
@@ -1898,11 +1905,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				//
 				// The heart is the LIKE as well as the save since phase414, when a
 				// swipe stopped being one. A buyer who is not signed in is sent to
-				// sign in and nothing is saved (`toggle` hands back the old state),
-				// so nothing is liked either: a lit heart is always in Saved.
+				// sign in and nothing is saved yet (`toggle` hands back the old
+				// state); the save and this like are made once they are in
+				// (phase1191). A lit heart is always in Saved.
 				if (top && top.kind !== "tradeoff") {
 					const was = useSavedStore.getState().isSaved(top.id);
-					const now = toggleSaved(top.id, top.kind);
+					const now = toggleSaved(top.id, top.kind, () =>
+						recordVerdict(top, "right"),
+					);
 					if (now && !was) {
 						haptics.cardSettle();
 						recordVerdict(top, "right");
