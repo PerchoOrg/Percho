@@ -82,6 +82,40 @@ describe('cleanOwnLines', () => {
     expect(out.good).toHaveLength(OWN_LINES_MAX);
   });
 
+  it('says a school as near, never as zoned, and drops a line that still claims a zone', () => {
+    const out = cleanOwnLines({
+      good: [
+        line(
+          'Walk to Mimosa Elementary',
+          'https://example-hoa.org',
+          'The zoned elementary school is about 0.2 miles from the gate.',
+        ),
+        line('All 3 zoned schools within 1.6 mi'),
+      ],
+      watch: [
+        line(
+          'Atlanta city limits despite name',
+          'https://example.org',
+          'The neighbourhood is in the City of Atlanta and zoned for Atlanta Public Schools.',
+        ),
+        line(
+          '10% rental cap on detached homes',
+          'https://example.org',
+          'City zoning conditions limit rentals to one in ten detached homes.',
+        ),
+      ],
+    });
+    expect(out.good).toEqual([
+      line(
+        'Walk to Mimosa Elementary',
+        'https://example-hoa.org',
+        'The elementary school is about 0.2 miles from the gate.',
+      ),
+      line('All 3 schools within 1.6 mi'),
+    ]);
+    expect(out.watch.map((w) => w.line)).toEqual(['10% rental cap on detached homes']);
+  });
+
   it('reads nothing from an answer that is not shaped as asked', () => {
     expect(cleanOwnLines(null)).toEqual({ good: [], watch: [] });
     expect(cleanOwnLines({ good: 'a lake', watch: [null, 'x', 3] })).toEqual({
