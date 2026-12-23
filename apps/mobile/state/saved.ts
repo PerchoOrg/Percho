@@ -56,9 +56,10 @@ interface SavedState {
 	 * Toggle an entry's saved state. Returns the new state. Signed out, any
 	 * kind routes to the sign-in screen instead of toggling — the gate
 	 * lives HERE so every bookmark in the app (five call sites and counting)
-	 * gets it without repeating itself.
+	 * gets it without repeating itself. The save waits for the sign-in and is
+	 * made then (`pendingSave`); `onSaved` runs when it is — a caller's like.
 	 */
-	toggle: (id: string, kind: SavedKind) => boolean;
+	toggle: (id: string, kind: SavedKind, onSaved?: () => void) => boolean;
 	isSaved: (id: string) => boolean;
 }
 
@@ -112,19 +113,55 @@ async function fetchServerItems(uid: string): Promise<SavedItem[]> {
 	return rows.map(({ id, kind }) => ({ id, kind }));
 }
 
+/**
+ * A heart tapped while signed out (phase1191). Since phase1083 a buyer meets
+ * the sign-in screen first at their first save, and the save was lost on the
+ * way: they came back to an unlit heart and had to tap it again. It waits
+ * here — not in `items`, which only ever holds what the server has — and is
+ * made once the account's list is back (`syncSaved`). Only the last one, and
+ * for ten minutes: a sign-in long after was not for this heart.
+ */
+let pendingSave: {
+	item: SavedItem;
+	onSaved: (() => void) | null;
+	at: number;
+} | null = null;
+const PENDING_MS = 10 * 60 * 1000;
+
+/** Forget a waiting save. Exported for tests. */
+export function forgetPendingSave(): void {
+	pendingSave = null;
+}
+
+function makePendingSave(): void {
+	const waiting = pendingSave;
+	pendingSave = null;
+	if (!waiting || Date.now() - waiting.at > PENDING_MS) return;
+	const saved = useSavedStore.getState();
+	if (saved.isSaved(waiting.item.id)) return;
+	if (saved.toggle(waiting.item.id, waiting.item.kind)) waiting.onSaved?.();
+}
+
 export const useSavedStore = create<SavedState>()(
 	persist(
 		(set, get) => ({
 			items: [],
 			hydrated: false,
 			migratedAt: null,
-			toggle: (id, kind) => {
+			toggle: (id, kind, onSaved) => {
 				const before = get().items;
 				const has = before.some((x) => x.id === id);
 				const uid = useAuthStore.getState().session?.user.id;
 				// Signed out, nothing saves — send the user to sign in instead
 				// (areas too since phase313, though they stay on this device).
+				// The save waits for the account (`pendingSave`).
 				if (!uid) {
+					if (!has)
+						pendingSave = {
+							item: { id, kind },
+							onSaved: onSaved ?? null,
+							at: Date.now(),
+						};
 					router.push("/auth");
 					return has;
 				}
@@ -222,6 +259,7 @@ export async function syncSaved(uid: string): Promise<void> {
 	} catch {
 		// Offline sync failure: keep showing the cache.
 	}
+	makePendingSave();
 }
 
 let lastUid: string | null = null;
