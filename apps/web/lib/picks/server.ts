@@ -25,7 +25,7 @@ import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { tellOfPicks } from '@/lib/messages/notify';
 import { samePerson } from '@/lib/messages/rules';
 import type { ListName, ThreadList } from '@/lib/messages/rules';
-import { adoptWaiting, waitingFor } from '@/lib/messages/waiting';
+import { adoptWaiting, hasWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
@@ -1225,6 +1225,11 @@ export type PickPage =
         /** The agent has an account, so a message in the app reaches them (phase1137). */
         messages: boolean;
       };
+      /**
+       * The agent has written to this client, who has no account to read it with
+       * (phase1173): the web page says so, and where the app is.
+       */
+      messageWaiting: boolean;
       places: PickPagePlace[];
       /** Percho's mark over the films (phase932) — off when the agent has paid it away. */
       mark: boolean;
@@ -1331,6 +1336,7 @@ export async function pickPage(code: string): Promise<PickPage | null> {
           (r.verdict || r.note) && Date.parse(r.updated_at) > Date.parse(row.answered_at ?? ''),
       ),
     agent: { ...agentCard(agentRow as AgentRow), messages: agentRow.user_id !== null },
+    messageWaiting: row.thread_id === null && (await hasWaiting(row.agent_id, row.client_name)),
     places,
     mark: !agentRow.watermark_off,
   };

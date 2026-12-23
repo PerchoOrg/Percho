@@ -6,7 +6,8 @@
  * community: its tour (played in the page, never over it), its figures, the
  * Active homes there in budget, and a heart / a pass / a note that the agent
  * sees in the app. At the foot the client may follow the list by email. Nothing
- * on the page sends the client to the app (phase1063.7).
+ * on the page sends the client to the app (phase1063.7) but one band at its
+ * top, when the agent has written to them in the app (phase1173).
  *
  * No account and no app: the link is the right to see and answer it, so it is
  * kept out of search engines. A closed list says so and shows nothing else.
