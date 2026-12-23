@@ -29,6 +29,11 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 04:02 UTC — phase1164.1: the same page, a second section — the foot's two buttons as small words
+
+**Owner**, a second screenshot, the foot of his You tab: 「最后这两个按钮 feedabck和contact做成小按钮类似privacy那些放在下面可以吗」. Yes; drawn as section 2 of `/demos/you-tab-v7`, on a's page: **1** (recommended) two lines of grey words — "Send feedback", "Contact us" over Privacy, Terms, Credits — which hold in every language; **2** five words on one line, the two shortened to "Feedback" and "Contact", which fits English and wraps in Spanish and Vietnamese. Where each goes does not change. It takes back the two grey buttons he said 「好」 to on `/demos/you-tab-v6` two hours earlier, on his own word after seeing them on the phone.
+**Next steps**: he answers both sections at once, a letter and a number.
+
 ## 2026-12-23 03:53 UTC — phase1164: "You said" is thirteen rows on his phone — three ways to shorten it, drawn — `/demos/you-tab-v7`
 
 **Owner**, a screenshot of his You tab after phase1161.1's OTA — "You said" with thirteen rows under "What matters to you": 「太长了 toomuch 重新设计」.
