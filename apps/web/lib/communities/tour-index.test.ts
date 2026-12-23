@@ -126,6 +126,17 @@ describe('tourState', () => {
     expect(tourState(undefined, NOW)).toBe('none');
   });
 
+  it('is researched, never stuck, when its run holds research and nothing after it', () => {
+    const run = { community_id: 'c', status: 'researching', updated_at: ago(72) };
+    const of = (researched: boolean | null) =>
+      tourState(
+        foldTourActivity({ runs: [{ ...run, researched }], assemblies: [], pois: [] }).get('c'),
+        NOW,
+      );
+    expect(of(true)).toBe('researched');
+    expect(of(null)).toBe('stuck');
+  });
+
   it('is live when the newest cut is a finished film', () => {
     expect(
       state(

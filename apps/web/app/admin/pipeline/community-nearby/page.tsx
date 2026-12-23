@@ -84,7 +84,9 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<{
   const [runsRes, asmRes] = (await Promise.all([
     supabase
       .from('community_tour_runs')
-      .select('community_id, status, updated_at')
+      .select(
+        'community_id, status, updated_at, researched:step_results->agent_research->agents->gemini_a->ok',
+      )
       .order('updated_at', { ascending: false })
       .limit(ACTIVITY_LIMIT),
     supabase
@@ -204,6 +206,7 @@ async function loadCommunities(q?: string): Promise<{
     live: 0,
     withdrawn: 0,
     failed: 0,
+    researched: 0,
     stuck: 0,
     working: 0,
     none: 0,
