@@ -139,7 +139,10 @@ async function shown(
 }
 
 /** Whether what a message carries is there to be carried. */
-async function carries(input: { communityId?: string | undefined; listingId?: string | undefined }) {
+async function carries(input: {
+  communityId?: string | undefined;
+  listingId?: string | undefined;
+}) {
   const [place, home] = await Promise.all([
     input.communityId
       ? db().from('communities').select('id').eq('id', input.communityId).maybeSingle()

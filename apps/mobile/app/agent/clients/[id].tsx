@@ -5,15 +5,19 @@
  * the Agent tab, a notice, or an email's link; the buyer's side is
  * `app/messages/[id].tsx`.
  *
- * A client who has only opened a link on the web cannot be written to: their
- * page has Share link where the message field would be.
+ * The foot is the same for every client (phase1172; owner, 2026-12-22, of a
+ * client with no account: 「如果用户没有注册 现在不允许说话 那发送的那些东西却可以
+ * 看到 很奇怪」, 「没装app的也可以写 但是提示收不到」, 「做」 on
+ * `/demos/client-chat-v2`): the message field with a ＋ for communities and
+ * homes. What is written to a client with no account waits for them; the line
+ * under it says so and offers to invite them. Share link and ＋ Send picks,
+ * which stood there, are gone: a list's link is on the list's own page.
  */
 import type { Client } from "@percho/shared/messages";
 import { greetingName } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
-import { Alert, Pressable, Share, StyleSheet, Text, View } from "react-native";
-import { ui } from "../../../components/agent/picks/flow-ui";
+import { Alert, Pressable, Share, StyleSheet, Text } from "react-native";
 import { ThreadBar } from "../../../components/messages/ThreadBar";
 import {
 	MessageFoot,
@@ -33,12 +37,11 @@ import {
 } from "../../../lib/agent/api";
 import {
 	homesToSend,
+	inviteText,
 	linkToShare,
 	listsWithHomes,
 } from "../../../lib/agent/clients";
-import { sendText } from "../../../lib/agent/picks";
 import { CLIENTS } from "../../../lib/agent/words";
-import { haptics } from "../../../lib/haptics";
 import { threadAct } from "../../../lib/messages/api";
 import { clientMark } from "../../../lib/messages/marks";
 import {
@@ -49,8 +52,8 @@ import {
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useInboxMarks } from "../../../state/inbox-marks";
-import { draftInProgress, usePicksDraft } from "../../../state/picks-draft";
-import { colors, explore, radii } from "../../../theme/tokens";
+import { usePicksDraft } from "../../../state/picks-draft";
+import { explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 /** Back to where it was opened from; from an email's link, to the Agent tab. */
@@ -97,6 +100,19 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	const page = c.page;
 	const client: Client | null = page?.client ?? kept ?? null;
 	const who = client ? greetingName(client.name) : "";
+
+	/** The invitation and their list's link, by the share sheet; a list not yet shared is, by this. */
+	const invite = async () => {
+		if (!page) return;
+		const list = linkToShare(page.picks);
+		const shared = await Share.share({
+			message: inviteText(who, list?.url ?? null),
+		}).catch(() => null);
+		if (!list?.draft || shared?.action !== Share.sharedAction) return;
+		await updatePick(list.id, { shared: true });
+		c.reload();
+		void loadPicks();
+	};
 
 	/** This client's lists are that person's too. */
 	const join = (other: { key: string; name: string }) =>
@@ -157,45 +173,35 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 			onPicks={(list) =>
 				router.push({ pathname: "/agent/picks/[id]", params: { id: list.id } })
 			}
+			{...(page && page.client.threadId === null
+				? { undelivered: { name: who, onInvite: () => void invite() } }
+				: {})}
 		>
 			{page ? (
 				<>
 					{page.blocked === null ? <NewHomes lists={page.picks} /> : null}
-					{page.client.threadId === null ? (
-						<OnTheWeb
-							name={who}
-							lists={page.picks}
-							onShared={() => {
-								c.reload();
-								void loadPicks();
-							}}
-							onSendPicks={() => sendPicksTo(userId, page.client)}
-						/>
-					) : (
-						<>
-							{page.blocked === null ? (
-								<Pressable
-									style={({ pressed }) => [styles.chip, pressed && styles.down]}
-									onPress={() => sendPicksTo(userId, page.client)}
-									onPressIn={() => haptics.press()}
-									hitSlop={4}
-									accessibilityRole="button"
-								>
-									<Text style={styles.chipTxt}>＋ Send picks</Text>
-								</Pressable>
-							) : null}
-							<MessageFoot
-								name={who}
-								blocked={page.blocked}
-								onUnblock={() =>
-									void actOnClient(id, { action: "unblock" }).then(() =>
-										c.reload(),
-									)
-								}
-								conversation={c}
-							/>
-						</>
-					)}
+					<MessageFoot
+						name={who}
+						blocked={page.blocked}
+						onUnblock={() =>
+							void actOnClient(id, { action: "unblock" }).then(() => c.reload())
+						}
+						conversation={c}
+						plus={[
+							{
+								label: "Communities",
+								onPress: () => sendPicksTo(userId, id, page.client),
+							},
+							{
+								label: "Homes",
+								onPress: () =>
+									router.push({
+										pathname: "/agent/client-homes",
+										params: { id, name: page.client.name },
+									}),
+							},
+						]}
+					/>
 				</>
 			) : null}
 		</ThreadPage>
@@ -223,26 +229,20 @@ function joinItems(
 	];
 }
 
-/** Send picks, on this client already; what is sent lands in their conversation. */
-function sendPicksTo(userId: string, { name, threadId }: Client) {
-	const start = () => {
-		usePicksDraft.getState().reset(userId, {
-			clients: [name],
-			...(threadId ? { threads: { [name]: threadId } } : {}),
-			step: 2,
-			reached: 2,
-		});
-		router.push("/agent/picks/new");
-	};
-	if (!draftInProgress(usePicksDraft.getState().draft, userId)) return start();
-	Alert.alert(
-		"Start new picks?",
-		"The picks you were making will be discarded.",
-		[
-			{ text: "Cancel", style: "cancel" },
-			{ text: "Start new", onPress: start },
-		],
-	);
+/**
+ * Communities for this client, from their page: Send picks on its second step,
+ * which can send from there at once. Nothing is asked (phase1172): picks in
+ * hand for somebody else are kept, this client's own unfinished ones go on.
+ */
+function sendPicksTo(userId: string, key: string, { name, threadId }: Client) {
+	usePicksDraft.getState().begin(userId, {
+		clients: [name],
+		...(threadId ? { threads: { [name]: threadId } } : {}),
+		chat: key,
+		step: 2,
+		reached: 2,
+	});
+	router.push("/agent/picks/new");
 }
 
 /** "3 new homes to send · Review ›", a list at a time. */
@@ -263,58 +263,6 @@ function NewHomes({ lists }: { lists: readonly PickListItem[] }) {
 	);
 }
 
-/** The foot of a client with no account: their list's link, by the share sheet. */
-function OnTheWeb({
-	name,
-	lists,
-	onShared,
-	onSendPicks,
-}: {
-	name: string;
-	lists: readonly PickListItem[];
-	/** A draft was shared: it is a list of theirs now. */
-	onShared: () => void;
-	onSendPicks: () => void;
-}) {
-	const list = linkToShare(lists);
-	const opened = lists.some((p) => p.openedAt !== null);
-	const share = async () => {
-		if (!list) return;
-		const shared = await Share.share({
-			message: sendText(list.title, list.url),
-		}).catch(() => null);
-		if (!list.draft || shared?.action !== Share.sharedAction) return;
-		await updatePick(list.id, { shared: true });
-		onShared();
-	};
-	return (
-		<>
-			<Text style={styles.web}>
-				{opened ? `${name} opened this on the web. ` : ""}
-				{`You can message here once ${name} ${name.includes(" ") ? "sign" : "signs"} in to the app.`}
-			</Text>
-			<View style={styles.pair}>
-				{list ? (
-					<Pressable
-						style={[ui.cta, styles.half]}
-						onPress={() => void share()}
-						accessibilityRole="button"
-					>
-						<Text style={ui.ctaTxt}>Share link</Text>
-					</Pressable>
-				) : null}
-				<Pressable
-					style={[ui.ghost, styles.half]}
-					onPress={onSendPicks}
-					accessibilityRole="button"
-				>
-					<Text style={ui.ghostTxt}>＋ Send picks</Text>
-				</Pressable>
-			</View>
-		</>
-	);
-}
-
 const styles = StyleSheet.create({
 	down: { opacity: 0.8 },
 	homes: {
@@ -332,18 +280,4 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: explore.posInk,
 	},
-	chip: {
-		alignSelf: "flex-start",
-		minHeight: 36,
-		justifyContent: "center",
-		borderRadius: radii.pill,
-		borderWidth: 1.5,
-		borderColor: colors.accent,
-		paddingHorizontal: 14,
-		marginBottom: 10,
-	},
-	chipTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-	web: { ...textStyles.footnote, color: colors.ink2, marginBottom: 12 },
-	pair: { flexDirection: "row", gap: 10 },
-	half: { flex: 1 },
 });

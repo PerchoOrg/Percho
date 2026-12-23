@@ -11,8 +11,11 @@ const body = z.string().trim().max(MESSAGE_MAX);
 /** What a message may carry beside its words (phase1172): a community, a home. */
 const carried = { communityId: uuid.optional(), listingId: uuid.optional() };
 /** Words, or something carried: a message of nothing is not one. */
-const says = (m: { body: string; communityId?: string | undefined; listingId?: string | undefined }) =>
-  m.body.length > 0 || m.communityId !== undefined || m.listingId !== undefined;
+const says = (m: {
+  body: string;
+  communityId?: string | undefined;
+  listingId?: string | undefined;
+}) => m.body.length > 0 || m.communityId !== undefined || m.listingId !== undefined;
 const empty = { message: 'empty', path: ['body'] };
 
 /** From a buyer: the first message to an agent starts the thread. `id` is made on the phone. */

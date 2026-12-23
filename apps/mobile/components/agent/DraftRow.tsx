@@ -21,8 +21,14 @@ const INSET = AVATAR + 10;
 
 export function DraftRow({
 	draft,
+	onOpen,
 	onDiscard,
-}: { draft: PicksDraft; onDiscard: () => void }) {
+}: {
+	draft: PicksDraft;
+	/** One kept beside the picks in hand is taken up first (phase1172). */
+	onOpen?: () => void;
+	onDiscard: () => void;
+}) {
 	const who = draft.clients.length > 0 ? draft.clients.join(", ") : "New picks";
 	const name = draft.nameEdited
 		? draft.name
@@ -36,7 +42,10 @@ export function DraftRow({
 	return (
 		<Pressable
 			style={({ pressed }) => [styles.card, pressed && styles.down]}
-			onPress={() => router.push("/agent/picks/new")}
+			onPress={() => {
+				onOpen?.();
+				router.push("/agent/picks/new");
+			}}
 			accessibilityRole="button"
 			accessibilityLabel={`Draft for ${who}. Continue`}
 		>
