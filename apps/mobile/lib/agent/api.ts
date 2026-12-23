@@ -6,7 +6,7 @@
  */
 import type { FinderFilters, FinderKind } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
-import type { Client, ClientPage } from "@percho/shared/messages";
+import type { Client, ClientPage, MessageHome } from "@percho/shared/messages";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
 
@@ -629,10 +629,26 @@ export type ClientDetail = ClientPage & { picks: PickListItem[] };
 /** `key` is a `Client.key` or any list of theirs. Reading marks their messages read. */
 export const getClient = (key: string) => call<ClientDetail>(`/clients/${key}`);
 
+/**
+ * Words, a community or a home (phase1172). A client with no account can be
+ * written to: it waits for them.
+ */
 export const sendToClient = (
 	key: string,
-	message: { id: string; body: string },
+	message: {
+		id: string;
+		body: string;
+		communityId?: string;
+		listingId?: string;
+	},
 ) => call<ClientDetail>(`/clients/${key}`, { method: "POST", body: message });
+
+/**
+ * The homes offered first for a client: for sale where they put a heart, or,
+ * with no heart yet (`liked` false), in every community of their lists.
+ */
+export const getClientHomes = (key: string) =>
+	call<{ homes: MessageHome[]; liked: boolean }>(`/clients/${key}/homes`);
 
 export const actOnClient = (
 	key: string,

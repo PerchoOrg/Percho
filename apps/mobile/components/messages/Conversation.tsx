@@ -5,6 +5,11 @@
  *
  * What a person wrote is drawn with React Native's own `Text`, as they wrote
  * it; a ready-made question reads in the reader's language.
+ *
+ * A message may send a community or a home (phase1172): its card, with the
+ * words under it when there are any. Under the agent's newest message to a
+ * client with no account the line is not "Sent": it says that it has not been
+ * delivered, and offers to invite them.
  */
 import type { MessagePlace, ThreadItem } from "@percho/shared/messages";
 import { router } from "expo-router";
@@ -22,20 +27,30 @@ import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { AnswerMark, CoverMarks } from "../CoverMarks";
 import { Text } from "../Text";
+import { HomeCard } from "./HomeCard";
 
 export type PicksItem = Extract<ThreadItem, { kind: "picks" }>;
+
+/** The other side has no account: what is written waits for them. */
+export type Undelivered = {
+	/** "Vivian" */
+	name: string;
+	onInvite: () => void;
+};
 
 export function Conversation({
 	items,
 	pending = null,
 	side,
 	onPicks,
+	undelivered,
 }: {
 	items: readonly ThreadItem[];
 	/** The message on its way. */
 	pending?: ThreadItem | null;
 	side: "buyer" | "agent";
 	onPicks: (list: PicksItem) => void;
+	undelivered?: Undelivered | undefined;
 }) {
 	// Newest first: the list is drawn from its foot.
 	const rows = useMemo(
@@ -43,8 +58,10 @@ export function Conversation({
 			threadRows(pending ? [...items, pending] : items, new Date()).reverse(),
 		[items, pending],
 	);
-	const last = rows[0];
-	const sent = pending === null && last?.kind === "item" && saidByMe(last.item);
+	const last = items[items.length - 1];
+	const sent = pending === null && last !== undefined && saidByMe(last);
+	// Nothing the agent wrote has been delivered, whatever came after it.
+	const waits = undelivered !== undefined && items.some(saidByMe);
 	return (
 		<FlatList
 			style={styles.fill}
@@ -55,7 +72,13 @@ export function Conversation({
 			keyboardDismissMode="interactive"
 			keyboardShouldPersistTaps="handled"
 			showsVerticalScrollIndicator={false}
-			ListHeaderComponent={sent ? <Text style={styles.sent}>Sent</Text> : null}
+			ListHeaderComponent={
+				waits ? (
+					<NotDelivered {...undelivered} />
+				) : sent ? (
+					<Text style={styles.sent}>Sent</Text>
+				) : null
+			}
 			renderItem={({ item: row }) => (
 				<Row
 					row={row}
@@ -74,6 +97,22 @@ export function Conversation({
 
 const saidByMe = (item: ThreadItem) => item.kind === "message" && item.mine;
 
+/** "Not delivered · Vivian needs the app · Invite Vivian"; the agent's side only, so in English. */
+function NotDelivered({ name, onInvite }: Undelivered) {
+	return (
+		<NativeText style={styles.sent}>
+			{`Not delivered · ${name} ${name.includes(" ") ? "need" : "needs"} the app · `}
+			<NativeText
+				style={styles.invite}
+				onPress={onInvite}
+				accessibilityRole="button"
+			>
+				{`Invite ${name}`}
+			</NativeText>
+		</NativeText>
+	);
+}
+
 function Row({
 	row,
 	side,
@@ -87,6 +126,10 @@ function Row({
 }) {
 	if (row.kind === "time") return <Text style={styles.time}>{row.line}</Text>;
 	if (row.kind === "about") return <Place place={row.place} mine={row.mine} />;
+	if (row.kind === "home")
+		return (
+			<HomeCard home={row.home} style={row.mine ? styles.right : styles.left} />
+		);
 	const { item } = row;
 	switch (item.kind) {
 		case "message":
@@ -249,6 +292,7 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 	},
 	sent: { ...textStyles.note, color: colors.ink3, textAlign: "right" },
+	invite: { fontWeight: "600", color: colors.accent },
 	bubble: {
 		maxWidth: 272,
 		borderRadius: 18,
