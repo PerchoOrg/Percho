@@ -36,6 +36,25 @@ rotation, not on the way in.
 **Read of a sample**: place facts of the kind asked for — "Freight trains along Main Street" (Old Town Suwanee), "US-78 borders the south side" (Smoke Rise), "Full pool access costs extra", "Groceries over 2 miles away". Not read line by line: 1,090 lines are the owner's or a reviewer's to scan before they are printed in the app, and nothing prints them yet.
 **Next steps**: the comparison's build reads this file and, for communities researched since phase1199, the research's `good` / `watch`, into `communities.profile` through the same `cleanOwnLines`.
 
+## 2026-12-23 20:56 UTC — phase1204: films on show given their own pictures — Silverton, Echo Park, The Oaks at Cedar Grove; a community's own shots come as far as they fit
+
+**Owner**: 「合并」 to phase1202 (main `c8db9e0b1`, reference worktree pulled); 「补」 to the four films named there; on Meritage's video of Vines at Mill Creek: 「这个看着不错呀 有没有办法用？」.
+**Corrected to him**: of the four, only Silverton had nothing of its own on show. Alcovy Meadows and The Oaks at Cedar Grove already had their sign, pool and playground; Echo Park had four shots, two of them drawings, and no pool.
+**Run**: `listings,tag` on each film's own run (57 photos read, 46 kept), then `tour:batch --replan --supplement` with the 33 at the pipeline's own bar (0.85).
+**Issue**: Silverton came back unchanged. `growShots` brings a place in whole or not at all: its five shots made 91.0 s of 90 and all five were left out. Echo Park the same, 91.5 s for one.
+**Actions**: `keep-shots.ts` — the community's own place comes as far as it fits; any other place whole, as before. One test.
+**On /review, the films on show playing as they were until passed**:
+- Silverton v4: opens on its sign, two of its pool, the clubhouse and playground; 19 → 23 shots, none lost, seven of eight lines kept. Its new first line and the old one after it both introduce Silverton.
+- The Oaks at Cedar Grove v3: three more of its pool, 16 → 19, none lost.
+- Echo Park v5: 29 shots; the film is full, so its pool takes the place of shot 4, a drawing of the street (let in by the pipeline, passed by no person; the tagger's rule now refuses drawings). The other drawing, shot 3, stays.
+- Alcovy Meadows: left as it is. Its clubhouse, pool, sign and playground are in the film, and it has room for one shot.
+- `film_without_own_footage_at` cleared on Silverton and Echo Park (2026-12-19T19:09:30.89Z on each).
+**Learnings**: running `tag` on the run of a film on show leaves a first arrangement where its plan was; the batch puts the film's plan back before it adds to it, but a "same" result puts back what `tag` left. Put back by hand from a copy taken first.
+**Vines at Mill Creek's video**: Meritage's terms of use forbid reproducing its content or making works from it, the video carries YouTube's standard licence, and its mark is on every frame. Offered: ask Meritage for the footage (letter drafted, not sent), a link to the video from the community's page, or a shoot. His to choose.
+**Cost**: $0.09 Gemini, no Google Maps.
+**Checks**: typecheck clean; web 2729 and mobile 1562 tests green; unreachable ok; the changed files lint clean.
+**Next steps**: his look at the three boards; his word on this merge.
+
 ## 2026-12-23 20:52 UTC — phase1203: the comparison designed twice — mine again, and Codex astra high given the whole brief (`/demos/compare-v4`)
 
 **Objective**: owner on `/demos/compare-v3`: 「有进步但是不够好 你给足context让codex astra 6.3 high 试试design」, then 「也要出demo」 and 「你自己也重新设计」.

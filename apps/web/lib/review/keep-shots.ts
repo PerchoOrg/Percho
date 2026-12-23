@@ -97,11 +97,11 @@ export interface GrowResult<T> {
  * 预期是大部分tour新增好的素材 而不是减少很多」. `film` is the film as it
  * stands (after `keepShots`); `fresh` is a plan made over every nearby place
  * with a strong picture. Each place of `fresh` the film does not show comes in
- * whole — its shots together, where the film already shows that kind of place,
- * else where `fresh` puts that kind, never inside the community's opening act
- * — the places that are not shops first, then shops, one at least and no more
- * than half as many, while the film stays within `maxSeconds`. Nothing of the film moves
- * but to make room.
+ * whole (the community's own, as far as it fits) — its shots together, where
+ * the film already shows that kind of place, else where `fresh` puts that
+ * kind, never inside the community's opening act — the places that are not
+ * shops first, then shops, one at least and no more than half as many, while
+ * the film stays within `maxSeconds`. Nothing of the film moves but to make room.
  */
 export function growShots<T extends KeptShot & { duration_s: number }>(
   film: readonly T[],
@@ -158,8 +158,15 @@ export function growShots<T extends KeptShot & { duration_s: number }>(
         .filter((s) => s.bucket !== 'amenities' && isShop(s.bucket ?? 'other') === shop)
         .map((s) => s.poi_id),
     ).size;
-  for (const place of queue) {
-    const bucket = bucketOf(place);
+  for (const whole of queue) {
+    const bucket = bucketOf(whole);
+    // The community's own place comes as far as it fits, not whole or not at
+    // all (phase1204): Silverton's film had no shot of Silverton, and its
+    // entrance, pool and playground were left out for one second over.
+    const place = [...whole];
+    if (bucket === 'amenities')
+      while (place.length > 0 && seconds([...shots, ...place]) > maxSeconds) place.pop();
+    if (place.length === 0) continue;
     const shop = isShop(bucket);
     const more = isShown(place);
     if (shop && !more) {

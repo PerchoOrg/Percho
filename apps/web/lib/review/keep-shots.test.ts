@@ -105,6 +105,21 @@ describe('growShots (phase1069.7)', () => {
     expect(out.shots.filter((x) => x.bucket === 'dining')).toHaveLength(1);
   });
 
+  it("takes as much of the community's own place as fits, at the opening — Silverton (phase1204)", () => {
+    const around = [s('p1', 'park', 'outdoor'), s('k1', 'school', 'schools')];
+    const fresh = [
+      s('own1', 'silverton', 'amenities'),
+      s('own2', 'silverton', 'amenities'),
+      s('own3', 'silverton', 'amenities'),
+      s('t1', 'trail', 'outdoor'),
+      s('t2', 'trail', 'outdoor'),
+    ];
+    // 7.5 s of film; two of the three fit in 15 s, and then no whole trail does.
+    const out = growShots(around, fresh, 15, 0.5, isShop);
+    expect(out.shots.map((x) => x.photo_id)).toEqual(['own1', 'own2', 'p1', 'k1']);
+    expect(out.added).toEqual([1, 2]);
+  });
+
   it('never opens a film with an added place', () => {
     const out = growShots(film, [s('m1', 'museum', 'culture')], 60, 0.5, isShop);
     expect(out.shots[0]?.photo_id).toBe('c1');
