@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You 页第三轮</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --s2:#F2F2F2; --neg:#B3402A; --red:#FF3B4E; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1790px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:44px 0 12px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 10px;padding-left:22px}
+.lead li{margin:3px 0}
+.row{display:flex;gap:24px;overflow-x:auto;padding:22px 2px 22px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible;gap:34px}.col{width:auto}}
+.lbl{font-size:17px;font-weight:700;margin:0 2px 10px}
+.cap{font-size:14.5px;color:#444;margin:12px 2px 0;line-height:1.7;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 8px}
+.ask p,.ask li{font-size:15px;line-height:1.75;color:#333;margin:6px 0}
+.ask ol,.ask ul{margin:4px 0 10px;padding-left:22px}
+.rec{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+
+/* ── what other apps do ── */
+.refs{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch;margin-top:14px}
+.refc{background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px;width:520px;max-width:100%;display:flex;gap:14px}
+.refc h4{margin:0 0 6px;font-size:17px}
+.refc p{font-size:14.5px;line-height:1.7;margin:4px 0;color:#333}
+.refc .take{color:var(--green);font-weight:600}
+.wf{width:150px;height:270px;border:1.5px solid #BDBDB8;border-radius:18px;background:#fff;padding:12px 10px 0;position:relative;overflow:hidden;flex:0 0 auto;font-size:8.5px;color:#666}
+.wf .ti{font-weight:700;font-size:13px;color:#111;margin-bottom:6px}
+.wf .tx{line-height:1.45;margin-bottom:8px}
+.wf .bt{height:22px;border-radius:6px;background:#111;color:#fff;font-weight:700;font-size:8.5px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.wf .rw{display:flex;justify-content:space-between;align-items:center;height:22px;border-bottom:1px solid #EAEAE6;color:#888}
+.wf .rw.on{color:#111;font-weight:700;background:#FFF3C4;margin:0 -10px;padding:0 10px}
+.wf .cr{font-size:7.5px;color:#999;margin-bottom:5px}
+.wf .lo{position:absolute;left:10px;right:10px;bottom:12px;text-align:center;font-weight:700;color:#111;border-top:1px solid #EAEAE6;padding-top:8px}
+.src{font-size:13px;color:var(--ink3);margin-top:12px;max-width:900px;line-height:1.7}
+.src a{color:var(--ink2)}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:60}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:59;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px}
+.status .bat{display:block;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:61}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+
+/* ── the You tab ── */
+.pg{position:absolute;left:0;right:0;top:59px;height:689px;padding:0 20px;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:40px}
+.top h3,.pt{font-family:var(--serif);font-size:32px;line-height:40px;font-weight:700;margin:0}
+.pill{height:40px;border-radius:20px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;padding:0 18px}
+.ini{width:38px;height:38px;border-radius:19px;background:var(--s2);border:.5px solid var(--border);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.hd{font-size:19px;font-weight:700;letter-spacing:-.2px;margin:22px 0 10px}
+.strip{display:flex;gap:10px;margin-right:-20px;overflow:hidden}
+.tile{flex:0 0 140px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile i{display:block;position:relative;width:140px;height:104px;border-radius:18px;background:var(--s2) center/cover;margin-bottom:6px}
+.tile .cc{position:absolute;top:6px;right:6px;display:flex;gap:6px}
+.tile .cc span{width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:#111}
+.tile .cc svg{width:17px;height:17px}
+.tile .cc .lit{color:#E0344B}
+.tile .cc .lit svg{fill:currentColor}
+.card{border:1px solid var(--border);border-radius:18px;padding:6px 14px}
+.card.gap{margin-top:22px}
+.pref{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:17px;gap:12px}
+.pref+.pref,.fact+.pref,.empty+.pref{border-top:.5px solid var(--border)}
+.pref .v{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink2);white-space:nowrap}
+.ch{font-size:24px;line-height:26px;color:var(--ink3)}
+.pref small{display:block;font-size:15px;color:var(--ink3);margin-top:1px}
+.sw{width:51px;height:31px;border-radius:16px;background:#1B7A4D;position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff}
+.gh{font-size:15px;font-weight:600;color:var(--ink2);margin-top:6px;padding:14px 0 2px;border-top:.5px solid var(--border)}
+.fact{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:17px;font-weight:600}
+.empty{font-size:15px;line-height:20px;color:var(--ink2);padding:12px 0}
+.neg{color:var(--neg)}
+.foot{text-align:center;font-size:14px;line-height:1.6;color:var(--ink3);margin-top:26px}
+
+/* sign-in, three ways */
+.si{border:1px solid var(--border);border-radius:18px;padding:16px}
+.si b{display:block;font-size:19px;font-weight:700;letter-spacing:-.2px}
+.si p{margin:4px 0 14px;font-size:15px;line-height:20px;color:var(--ink2)}
+.si .btn{height:48px;border-radius:24px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.si.g{background:var(--green);border-color:var(--green);color:#fff}
+.si.g p{color:#B9CEC5}
+.si.g .btn{background:#fff;color:var(--green)}
+.sr{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:18px;padding:12px 14px}
+.sr .av{width:48px;height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--ink3);flex:0 0 auto}
+.sr .av svg{width:26px;height:26px}
+.sr div.tx{flex:1;min-width:0}
+.sr b{display:block;font-size:17px;font-weight:600}
+.sr p{margin:2px 0 0;font-size:15px;color:var(--ink2)}
+
+/* ── the Account page ── */
+.bar{position:absolute;left:0;right:0;top:47px;height:52px;display:flex;align-items:center;padding:0 12px;z-index:5;background:#fff}
+.bar b{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600}
+.pg2{position:absolute;left:0;right:0;top:99px;bottom:0;padding:0 20px;overflow:hidden;display:flex;flex-direction:column}
+.pg2.end{justify-content:flex-end;padding-bottom:54px}
+.fl{font-size:15px;color:var(--ink2);margin:0 0 6px}
+.in{height:48px;border-radius:12px;background:var(--s2);padding:0 14px;display:flex;align-items:center;font-size:17px;margin-bottom:14px;flex:0 0 auto}
+.voice{font-size:17px;font-weight:600;color:var(--green);white-space:nowrap}
+.voice em{font-style:normal;color:#1B7A4D}
+.del{text-align:center;font-size:15px;color:var(--neg);padding-top:32px}
+.out{height:50px;border-radius:25px;background:var(--s2);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:36px;flex:0 0 auto}
+.mail{text-align:center;font-size:15px;color:var(--ink3);margin-top:10px}
+.say{font-size:17px;line-height:25px;margin:14px 0 0}
+.say ul{margin:8px 0;padding-left:22px}
+.redbtn{height:50px;border-radius:25px;background:var(--neg);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:26px}
+
+/* marks on the "now" phones */
+.hl{position:relative;outline:2px dashed var(--red);outline-offset:4px;border-radius:12px}
+.hl>s{position:absolute;right:-2px;top:-19px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px;text-decoration:none;z-index:5;white-space:nowrap}
+.hl.in2{outline-offset:1px}
+.hl.low>s{top:auto;bottom:-19px}
+.hl.rt>s{left:calc(100% + 10px);right:auto;top:2px}
+
+/* ── v5 ── */
+.ini.ph{background:linear-gradient(135deg,#C9B8A4,#8C7A66);border:0;color:#fff;font-size:15px}
+.card.one{margin-top:22px}
+.card.sp{margin-top:16px}
+.pg2 .pt{margin-bottom:18px}
+.photo{width:96px;height:96px;border-radius:48px;background:linear-gradient(135deg,#C9B8A4,#8C7A66);color:#fff;font-size:32px;font-weight:600;display:flex;align-items:center;justify-content:center;margin:4px auto 8px;flex:0 0 auto}
+.chg{text-align:center;font-size:15px;font-weight:600;color:var(--green);margin-bottom:18px}
+.gobtn{height:50px;border-radius:25px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:26px}
+.long{zoom:var(--z);width:414px;padding:0 12px}
+.lp{position:relative;width:390px;background:#fff;border-radius:28px;padding:24px 20px 30px;box-shadow:0 12px 34px rgba(0,0,0,.12)}
+.fold{position:absolute;left:0;right:0;top:713px;border-top:2px dashed var(--red)}
+.fold s{position:absolute;right:10px;top:-22px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px;text-decoration:none}
+.new{position:relative;outline:2px dashed var(--green);outline-offset:4px;border-radius:18px}
+.new>s{position:absolute;right:-2px;top:-19px;background:var(--green);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:1px 8px;text-decoration:none;z-index:5;white-space:nowrap}
+
+/* ── v6 ── */
+.pg.end{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:18px}
+.pg.end>*,.pg2>*{flex:0 0 auto}
+.btn2{display:flex;gap:10px;margin-top:16px}
+.btn2 div{flex:1;height:46px;border-radius:23px;background:var(--s2);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.links{display:flex;justify-content:center;gap:36px;margin-top:22px;font-size:15px;color:var(--ink2)}
+.fine{font-size:12px;line-height:17px;color:var(--ink3);text-align:center;margin-top:12px}
+.fine b{display:block;font-weight:400;margin-bottom:4px}
+.foot14{text-align:center;font-size:14px;line-height:20px;color:var(--ink3);margin-top:26px}
+.foot14 span{display:block;margin-top:4px}
+.ext{font-size:17px;color:var(--ink3)}
+.new.low>s{top:auto;bottom:-19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>You 页第三轮：页面底部，和 Settings 里的分组</h1>
+<div class="lead">
+<p>已经定下、这一轮不再问的：没登录的登录入口用 A；From the places you liked 去掉；设置合成一页 Settings，从 You 页的一行进去；Reset preferences 和 Delete account 各有自己的一页（样子和上一轮画的一样，这里不重画）。</p>
+<p>这一轮画你提的四处。手机上的字是 app 里的英文原样，人名和邮箱是我编的。</p>
+</div>
+
+<h2 class="sec">1　You 页底部：Send feedback、Contact、三个链接、最后那句话</h2>
+<div class="lead">
+<ul>
+<li><b>最后那句话是什么：</b>「Technical entity: Percho, Inc. … Contact: hello@percho.co」是 FMLS 房源许可要求的一句（谁在运营、怎么联系），只要手机上显示房源就得有。<b>字不能改、不能删</b>，能动的是大小和颜色。现在它和上面两行一样大，挤成一团灰字；下面两种画法里它都小一号。</li>
+<li><b>Contact 单独一个按钮：</b>那句话里的邮箱现在点不了。a 里加了一个 Contact us 按钮，点了是打开邮件写给 hello@percho.co。Send feedback 照你说的留在 You 页底部，还是现在那张表单。</li>
+<li><b>Privacy、Terms、Credits：</b>现在是一行带圆点的灰字。a 里是三个分开的词；b 里是列表里的三行。</li>
+</ul>
+</div>
+<div class="row" id="r1"></div>
+
+<h2 class="sec">2　Settings 页：两组，每组都有名字</h2>
+<div class="lead">
+<ul>
+<li><b>上一轮的分组是什么意思：</b>我按「app 的设置 / 反馈和重置 / 账号」分了三块，只有账号那块写了名字，另外两块没写，所以看不出为什么分开。这是我没画清楚。</li>
+<li><b>这一版只有两组，都有名字：</b>General 是 app 自己的设置，不登录也有；Account 是账号的事，登录后才出现。Send feedback 回了 You 页，Reset preferences 并进 General 的最后一行。</li>
+<li><b>Change password 和 Delete account 永远挨着：</b>它们是 Account 的最后两行，顺序不变，中间不插别的。</li>
+<li><b>I’m an agent 改名：</b>画的是 Claim agent profile。你写的是 claim agent，我加了 profile：单独两个词容易读成「认领一个 agent」。要原样两个词就回「4 原样」。</li>
+</ul>
+</div>
+<div class="row" id="r2"></div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>都同意就回「做」加第 1 条的字母</b>，比如「做 a」。哪条要改，回数字和你想怎么改：</p>
+  <ol>
+    <li>You 页底部：a 还是 b。我建议 a。</li>
+    <li>加一个 Contact us 按钮，点了打开邮件写给 hello@percho.co。这是新加的东西；不要就回「2 不要」，底部就只有 Send feedback 一个按钮。</li>
+    <li>Settings 页两组：General（Sound、Subtitles、Language、Reset preferences）和 Account。</li>
+    <li>I’m an agent 改成 Claim agent profile。</li>
+    <li>Account 一组：agent 是 Personal Voice、Change password、Delete account；买家是 Claim agent profile、Change password、Delete account。下面是 Sign out 按钮和邮箱。</li>
+  </ol>
+  <p><b>和你以前说过的不一样的一处：</b>12 月 4 日 Send feedback 上线时，Contact &amp; support 那一行被它替换掉了。第 2 条是把联系方式加回来，这次是邮件按钮。</p>
+  <p>FMLS 那句话我只改了大小（14 号变 12 号），字一个没动。新出现的几句英文要补另外四种语言。做完在手机上看要等你说「ota」。</p>
+</div>
+</div>
+
+<script>
+const IMG = (uid, h = 300) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=${h}`;
+const NG = { n: "Nottingham Gate", u: "24b35d402fec76f540fd1719a8e6dcf3" }, CR = { n: "Canterbury Reserve", u: "72ea71f82d2ab3f03dedf316369a3e9f" }, DL = { n: "Dove Lake", u: "2cbca88573aab89e90fd7140dad2a08c" };
+const BACK = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>`;
+const HEART = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.600-4.500-7.600-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.600 2.600C19.600 15.500 12 20 12 20Z"/></svg>`;
+const DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V3"/><path d="M9 18.100 10 14H4.200a2 2 0 0 1-1.900-2.600l2.300-7A2 2 0 0 1 6.500 3H20a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 14h-2.800a2 2 0 0 0-1.800 1.100L12 21.500a3 3 0 0 1-3-3.400Z"/></svg>`;
+const TAB = {
+  Feed: `<circle cx="12" cy="12" r="9.200"/><path d="M10 8.600v6.800l5.600-3.400z" fill="currentColor"/>`,
+  Search: `<circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.500 4.500"/>`,
+  Saved: `<path d="M12 20s-7.600-4.500-7.600-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.600 2.600C19.600 15.500 12 20 12 20Z"/>`,
+  Messages: `<path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6.500a3 3 0 0 1-3 3h-5.500L7.500 20v-3.500H7a3 3 0 0 1-3-3z"/>`,
+  You: `<circle cx="12" cy="8.400" r="3.900"/><path d="M4.600 20a7.400 7.400 0 0 1 14.800 0"/>`,
+};
+const tabs = () => `<div class="tabbar">${Object.keys(TAB).map(n => `<div class="${n === "You" ? "on" : ""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round">${TAB[n]}</svg>${n}</div>`).join("")}</div>`;
+const phone = (inner) => `<div class="phone"><div class="scr"><div class="island"></div><div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>${inner}<div class="home-ind"></div></div></div>`;
+
+const tile = (c, lit) => `<div class="tile"><i style="background-image:url('${IMG(c.u)}')"><span class="cc"><span>${DOWN}</span><span class="${lit ? "lit" : ""}">${HEART}</span></span></i>${c.n}</div>`;
+const recent = `<div class="hd">Recent</div><div class="strip">${tile(NG, true)}${tile(CR, false)}${tile(DL, true)}</div>`;
+const go = (v = "") => `<span class="v">${v}<span class="ch">›</span></span>`;
+const row = (l, r = go()) => `<div class="pref"><span>${l}</span>${r}</div>`;
+const SW = `<span class="sw"></span>`;
+const OUT = `<span class="ext">↗</span>`;
+const said = `<div class="gh">You said</div><div class="fact" style="font-weight:400"><span>Newer homes</span><span class="ch">›</span></div><div class="fact" style="font-weight:400"><span>A bigger yard over a shorter drive</span><span class="ch">›</span></div>`;
+const prefs = `<div class="hd">Your preferences</div><div class="card">${row("What matters to you", go("Schools, Safety"))}${said}</div>`;
+const toSettings = `<div class="card one">${row("Settings")}</div>`;
+const VOICE = `<span class="voice"><em>Ready · </em>Re-record ›</span>`;
+const TECH = "Technical entity: Percho, Inc. provides and supports this website and app, including the FMLS listing content shown. Contact: hello@percho.co";
+
+/* The foot of the You tab, three ways. */
+const footNow = `<div class="hl" style="outline-offset:6px"><s>现在的底部</s><div class="foot14" style="margin-top:0">Privacy · Terms · Credits<span>Percho 1.2.1 (build 39)</span><span>${TECH}</span></div></div>`;
+const footA = `<div class="btn2"><div>Send feedback</div><div>Contact us</div></div><div class="links"><span>Privacy</span><span>Terms</span><span>Credits</span></div><div class="fine"><b>Percho 1.2.1 (build 39)</b>${TECH}</div>`;
+const footB = `<div class="card sp">${row("Send feedback")}${row("Contact us")}${row("Privacy", OUT)}${row("Terms", OUT)}${row("Credits", OUT)}</div><div class="fine"><b>Percho 1.2.1 (build 39)</b>${TECH}</div>`;
+const end = (body) => phone(`<div class="pg end">${body}</div>${tabs()}`);
+
+/* ── the Settings page ── */
+const bar = `<div class="bar">${BACK}</div>`;
+const page = (title, body) => phone(`${bar}<div class="pg2"><div class="pt">${title}</div>${body}</div>`);
+const general = `<div class="hd" style="margin-top:2px">General</div><div class="card">${row("Sound", SW)}${row("Subtitles", SW)}${row("Language", go("English"))}${row("Reset preferences")}</div>`;
+const account = (first, mail) => `<div class="hd">Account</div><div class="card">${first}<div class="new low" style="outline-offset:1px;border-radius:10px"><s>永远挨着</s>${row("Change password")}<div class="pref" style="border-top:.5px solid var(--border)"><span>Delete account</span>${go()}</div></div></div><div class="out">Sign out</div><div class="mail">${mail}</div>`;
+
+const FRAMES = {
+  r1: [
+    { l: "现在（滑到底）", h: end(`<div class="card">${row("What matters to you", go("Schools, Safety"))}${said}<div class="pref" style="border-top:.5px solid var(--border)"><span class="neg">Reset preferences</span></div></div><div class="card gap">${row("Sound", SW)}${row("Subtitles", SW)}${row("Language", go("English"))}${row("Send feedback")}</div><div style="height:26px"></div>${footNow}`),
+      c: "你现在手机上 You 页的最底下：三行一样大的灰字，最后一句占了三行，邮箱点不了。" },
+    { l: `a　两个按钮，三个词，一行小字<span class="rec">我建议</span>`, h: end(`${prefs}${toSettings}${footA}`),
+      c: "<b>Settings 一行下面是两个灰色按钮：</b>Send feedback 和 Contact us。再下面 Privacy、Terms、Credits 三个词分开排，没有圆点。最底下是小一号的版本号和 FMLS 那句话。" },
+    { l: "b　一张列表", h: end(`${toSettings}${footB}`),
+      c: "<b>五行排成一张卡：</b>Send feedback、Contact us，然后是三个链接，右边的斜箭头表示会跳到浏览器。最清楚，也最长：比 a 多出三行的高度，Your preferences 被顶到屏幕外面。" },
+    { l: "a 的整页（登录后的买家）", h: `<div class="long"><div class="lp"><div class="top"><h3>You</h3></div>${recent}${prefs}${toSettings}${footA}<div class="fold"><s>第一屏到这里</s></div></div></div>`,
+      c: "a 从头到尾的样子。回答过两个问题的买家，整页比一屏多出最后那几行小字；没回答过问题的，一屏放完。" },
+  ],
+  r2: [
+    { l: "没登录", h: page("Settings", general),
+      c: "没登录时只有 General 一组：声音、字幕、语言，最后一行 Reset preferences，点进去是它自己的那一页。" },
+    { l: "登录后：买家", h: page("Settings", `${general}${account(row("Claim agent profile"), "roy@example.com")}`),
+      c: "<b>多出 Account 一组。</b>第一行 Claim agent profile（原来的 I’m an agent），后面是 Change password 和 Delete account。用 Apple 登录的账号没有密码，那一行不出现，只剩 Delete account。" },
+    { l: "登录后：agent", h: page("Settings", `${general}${account(row("Personal Voice", VOICE), "dana@example.com")}`),
+      c: "agent 的 Account 第一行是 Personal Voice，后面两行和买家的一样、位置一样。" },
+  ],
+};
+for (const [id, l] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = l.map(f => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
+const zoom = () => document.documentElement.style.setProperty("--z", Math.min(1, (window.innerWidth - 28) / 414).toFixed(3));
+zoom();
+window.addEventListener("resize", zoom);
+</script>
+</body>
+</html>
