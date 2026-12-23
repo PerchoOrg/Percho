@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 06:16 UTC — phase1170.1: OTA — the Agent count clears once opened, new homes passed over, swiped rows go back, Community Picks slides; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 0992f8df6 94c68ece0 -- apps/mobile packages/shared` (phase1168 `69e546c11` and phase1170 `ccc297cc2`, the only commits on the app's paths since phase1167; phase1169 is a demo page), on phase1167.1's tags, in ws5, script `/tmp/percho-scratch/ota1170/run.sh`. All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time. React Native is 0.86.3 on all four, which phase1170's touch order rests on.
+- 36 → `ef94c6bd-9c43-499e-8493-491599f30fef`, 1511/1511
+- 37 → `af657aa2-2db1-4a10-a71c-bf391ee3de38`, 1514/1514
+- 34 → `ec426a60-f58a-42a4-93d9-ce3e2311dcc2`, 1511/1511
+- 33 → `6024f725-9d8a-482b-bda0-7323c47295dc`, 1505/1505
+**Next bases: 36 `ota/ef94c6bd-9c43-499e-8493-491599f30fef`, 37 `ota/af657aa2-2db1-4a10-a71c-bf391ee3de38`, 34 `ota/ec426a60-f58a-42a4-93d9-ce3e2311dcc2`, 33 `ota/6024f725-9d8a-482b-bda0-7323c47295dc`.** Tags on origin. The released app equals main at `94c68ece0` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. First to try: the red 6 gone after the Agent tab is opened; a row pulled and another tapped; "Don't send these" on test2; a card pulled on Community Picks.
+
 ## 2026-12-23 06:25 UTC — phase1171: design, round 2 — a client without the app is written to and told it is not delivered; ＋ holds Photos and videos, Communities, Homes (`/demos/client-chat-v2`)
 
 **Owner**, on `/demos/client-chat-v1` (phase1169): 「没装app的也可以写 但是提示收不到 网页不负责对话 要对话需要下载 / 拿掉 / 2a photo和video必须分开吗？community picks， a community不能并入picks？这里应该允许能分享房子本身 / 不需要那两个buttons了吧？ / 你再设计设计」.
