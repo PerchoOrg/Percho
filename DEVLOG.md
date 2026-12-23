@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-23 23:25 UTC — phase1211: the facts are live in the profiles; a school is near, never "zoned"; the page of every line for his scan (`/demos/facts-scan-v1`)
+## 2026-12-23 23:05 UTC — phase1211: the facts are live in the profiles; a school is near, never "zoned"; the page of every line for his scan (`/demos/facts-scan-v1`)
 
 **Objective**: after phase1210's merge — write the profiles, and give the owner the page he said 「可以」 to: every fact, before any of it is on a phone.
 **Actions**
@@ -60,7 +60,7 @@ rotation, not on the way in.
 **Checks**: typecheck clean; tests green (web 2738, mobile 1558 — the language coverage test among them); unreachable scan clean; `pnpm lint` stops on main's nine older format errors, none in this change. The profile writer dry-run for Windward, Three Bridges and Hillbrooke with the reference worktree's data files: facts and nearest places on all three, nothing lost. **Not seen on a device** — there is no simulator in this session; the layout is the demo's, re-made in plain views.
 **Next steps**: merge; pull the reference worktree; write the filmed communities' profiles from there; a page of all the lines for him to scan; his 「ota」.
 
-## 2026-12-23 22:14 UTC — phase1208: the comparison opens on Facts; no green under the photographs (`/demos/compare-v8`)
+## 2026-12-23 22:33 UTC — phase1208: the comparison opens on Facts; no green under the photographs (`/demos/compare-v8`)
 
 **Objective**: owner on `/demos/compare-v7`: 「不要图片上的绿色背景 丑 / facts 单独放第一个 then tradeoff, community, homes」.
 **Drawn** (`apps/web/public/demos/compare-v8/`, the same data):
