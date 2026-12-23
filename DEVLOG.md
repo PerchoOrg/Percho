@@ -29,6 +29,23 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 06:25 UTC — phase1171: design, round 2 — a client without the app is written to and told it is not delivered; ＋ holds Photos and videos, Communities, Homes (`/demos/client-chat-v2`)
+
+**Owner**, on `/demos/client-chat-v1` (phase1169): 「没装app的也可以写 但是提示收不到 网页不负责对话 要对话需要下载 / 拿掉 / 2a photo和video必须分开吗？community picks， a community不能并入picks？这里应该允许能分享房子本身 / 不需要那两个buttons了吧？ / 你再设计设计」.
+**Read as**: (1) the field stays for a client with no account, the web page carries no conversation; (2) Share link and the grey lines go; (3) ＋ as 2a, photos and video as one row, Community Picks and A community as one row, a home can be sent; (4) "those two buttons" = Share link and ＋ Send picks at the foot — said on the page with the other reading (the question's Cancel / Start new), both of which end the same way, and he is asked to name them if he meant others.
+**Design** (demo only, nothing built), seven numbered items
+1. Under the agent's newest message to such a client: "Not delivered · Vivian needs the app · Invite Vivian" → the share sheet with a line of invitation and her list's link; what was written is not in it. Once she signs in and opens the link the thread is hers, with what was written before (the way a list finds its thread today).
+2. Mine, marked as such and his to strike: one green band at the top of her web page, "Roy sent you a message" + Get the app. No text of the message, no reply field.
+3. ＋: Photos and videos · Communities · Homes.
+4. Communities = Send picks' step 2 as it is; one ticked goes as a community card, several as a list; "Send now" (named by itself) beside "Add a name and note" (today's last two steps).
+5. Homes: the homes for sale in the communities she hearted, a box for an address or a portal link; sent as a card (photo, price, rooms, address, the brokerage and FMLS number the IDX rules ask for) opening `/listing/[id]`. Only homes the app has a page for.
+6. A buyer's ＋: Photos and videos · From Saved.
+7. The two foot buttons gone; no question at Send picks, every unfinished one a Draft card (v1's 3a — he gave no letter, so it is drawn as my pick and said so).
+**Taken back from v1**: the reply field and the message's text on the web page, "Seen", and "Send Vivian the link" under a message.
+**Phase number**: another session merged `phase1170/swipe-picks` while this was drawn; this is 1171.
+**Checks**: drawn in headless Chrome at 2300 wide. The three homes on the page are invented (photo, price, address, brokerage) and said to be.
+**Next steps**: his 「做」 or numbers.
+
 ## 2026-12-23 05:49 UTC — phase1170: a row pulled aside goes back at a touch elsewhere; Community Picks' cards slide too
 
 **Owner**, on his phone: 「滑动后看到unread archive 点击别的地方应该复位 / Community picks 页面也应该支持滑动操作」. Two instructions, built as said.
