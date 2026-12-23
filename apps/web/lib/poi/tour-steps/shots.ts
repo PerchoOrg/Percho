@@ -30,6 +30,30 @@ import { type RunRow, type TourDb, mustWrite } from './shared';
 /** A community film shorter than this, as played, gets a `film_short` warning. */
 export const FILM_SHORT_S = 55;
 
+/**
+ * The photos that have a generated clip ready, and how long it runs: the cut
+ * plays it before any still (`worker.py`, AI first), at that length and no
+ * other. Windward's told film came out six seconds short for not knowing it.
+ */
+export async function madeClips(
+  sb: TourDb,
+  photoIds: readonly string[],
+): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (let i = 0; i < photoIds.length; i += 100) {
+    const { data } = (await sb
+      .from('photo_clips')
+      .select('photo_id, duration_s')
+      .eq('engine', 'seedance')
+      .eq('status', 'ready')
+      .in('photo_id', photoIds.slice(i, i + 100))) as {
+      data: Array<{ photo_id: string; duration_s: number }> | null;
+    };
+    for (const c of data ?? []) out.set(c.photo_id, Number(c.duration_s));
+  }
+  return out;
+}
+
 /** One planned clip as the photos step persisted it. */
 export interface PlannedShot {
   photo_id: string;

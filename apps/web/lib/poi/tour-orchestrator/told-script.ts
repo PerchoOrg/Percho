@@ -28,9 +28,14 @@ export const TOLD_SECONDS = 90;
 export const TOLD_STILL_MAX_S = 8;
 const PICTURES_A_LINE = 3;
 
-/** Words that fit over this many pictures. */
-export const wordsOver = (pictures: number): number =>
-  Math.floor((pictures * (TOLD_STILL_MAX_S - TOUR_XFADE_S) - LINE_GAP_S) * WORDS_PER_SECOND);
+/** Words that fit over this many pictures, or over these: a clip made before is as long as it is. */
+export const wordsOver = (pictures: number | ReadonlyArray<{ clip_s?: number }>): number => {
+  const held =
+    typeof pictures === 'number'
+      ? pictures * (TOLD_STILL_MAX_S - TOUR_XFADE_S)
+      : pictures.reduce((n, p) => n + (p.clip_s ?? TOLD_STILL_MAX_S) - TOUR_XFADE_S, 0);
+  return Math.floor((held - LINE_GAP_S) * WORDS_PER_SECOND);
+};
 
 export interface ToldStop<T extends TellingShot> extends TellingStop<T> {
   name: string;
@@ -64,6 +69,23 @@ function pictures<T extends TellingShot>(stops: readonly ToldStop<T>[]) {
     for (const shot of s.shots)
       if (!ids.has(shot.photo_id)) ids.set(shot.photo_id, `p${ids.size + 1}`);
   return ids;
+}
+
+/** What holds for every line of a told film, whoever chose its pictures. */
+export function houseRules(
+  ask: Pick<ScriptAsk<TellingShot>, 'year' | 'chains' | 'unseenSchools'>,
+): string {
+  return `RULES
+- The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
+- Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
+- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.${ask.chains?.length ? ` Everyday stores are close by (${ask.chains.join(', ')}): one clause may say so where a line has room, or none.` : ''}
+- An event is told by what happens on the day, never by its name alone.
+- Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
+- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too.` : ''}
+- Never a floor plan: no square feet, no bedroom count, no plan's name, no builder's option.
+- No price, no ranking, no safety, no religion, no "beloved", "vibrant", "nestled", "hidden gem", "boasts", "offers", "charm".
+- The lines are read on screen too: years, "5K" and a bus route in figures (1883), minutes in words.
+- Never "I", "me" or "we". No dash. No question. Do not name the city more than once.`;
 }
 
 export function scriptPrompt<T extends TellingShot>(
@@ -107,16 +129,7 @@ THE FILM
 - A line over one picture has ${wordsOver(1)} words at most; over two, ${Math.min(30, wordsOver(2))}; over three, 36.
 - THE PICTURE MUST AGREE WITH THE WORDS. A picture of something else, a ball field while you speak of a trolley, is worse than one picture held longer. Something rebuilt, moved or replaced (see TRUE NOW) may still look the old way in the pictures: say where it is now, or leave the stop out.
 
-RULES
-- The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
-- Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
-- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.${ask.chains?.length ? ` Everyday stores are close by (${ask.chains.join(', ')}): one clause may say so where a line has room, or none.` : ''}
-- An event is told by what happens on the day, never by its name alone.
-- Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
-- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too.` : ''}
-- No price, no ranking, no safety, no religion, no "beloved", "vibrant", "nestled", "hidden gem", "boasts", "offers", "charm".
-- The lines are read on screen too: years, "5K" and a bus route in figures (1883), minutes in words.
-- Never "I", "me" or "we". No dash. No question. Do not name the city more than once.
+${houseRules(ask)}
 
 OUTPUT — JSON only: {"lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${
     last
@@ -199,19 +212,17 @@ export function readScript<T extends TellingShot>(
     // The first is the place's own, and a line too long for its pictures takes more of them.
     const spare = stop.shots.map((s) => s.photo_id).filter((id) => free(id) && !named.includes(id));
     if (!own.has(named[0] ?? '') && spare[0]) named.unshift(spare.shift() as string);
-    while (
-      countWords(said) > wordsOver(named.length) &&
-      spare.length &&
-      named.length < PICTURES_A_LINE
-    )
+    const over = () =>
+      wordsOver(named.map((id) => all.find((s) => s.photo_id === id) as { clip_s?: number }));
+    while (countWords(said) > over() && spare.length && named.length < PICTURES_A_LINE)
       named.push(spare.shift() as string);
     if (!own.has(named[0] ?? '')) {
       problems.push(`stop ${line.stop} has no picture of its own left`);
       continue;
     }
-    if (countWords(said) > wordsOver(named.length)) {
+    if (countWords(said) > over()) {
       problems.push(
-        `stop ${line.stop} has ${countWords(said)} words over ${named.length} picture(s): ${wordsOver(named.length)} at most`,
+        `stop ${line.stop} has ${countWords(said)} words over ${named.length} picture(s): ${over()} at most`,
       );
     }
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
@@ -247,8 +258,9 @@ type Timed = { duration_s: number; engine?: string | null };
 /**
  * The film's shots, each as long as its words: a sentence a picture when there
  * are as many of each, else the line shared out evenly. `stop` ties a shot to
- * its line however many places its pictures come from. A still for all of it:
- * a generated clip is the length it was made at.
+ * its line however many places its pictures come from. A still for all of it,
+ * but for a photo that has a generated clip: the cut plays that, at the length it
+ * was made (`clip_s`).
  */
 export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & { stop: number }> {
   const shots = lines.flatMap((line) => {
@@ -261,8 +273,10 @@ export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & {
     return line.shots.map((shot, i) => {
       const spoken = (words[i] ?? 0) / WORDS_PER_SECOND + (i === n - 1 ? LINE_GAP_S : 0);
       const held = Math.ceil((spoken + TOUR_XFADE_S) * 2) / 2;
+      const { engine, clip_s } = shot as { engine?: string | null; clip_s?: number };
+      if (clip_s !== undefined) return { ...shot, duration_s: clip_s, stop: line.stop };
       const still =
-        (shot as { engine?: string | null }).engine === 'seedance'
+        engine === 'seedance'
           ? {
               engine: 'kenburns',
               move: 'push_in',

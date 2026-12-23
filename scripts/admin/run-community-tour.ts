@@ -48,6 +48,9 @@
  *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
  *   pnpm tour grant-park --steps plan --telling on-foot          # an in-town neighborhood told by
  *                      # a day, a month or a walk; kept and carried as the length is (phase1139)
+ *   pnpm tour windward --run <id> --steps retell,generate,assemble --off-air
+ *                      # the run's film with its photos and their order untouched, new lines
+ *                      # written from facts (phase1159); --liked <file> keeps lines
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -107,6 +110,9 @@ const ALL_STEPS = [
   // only; by name, not in `film`.
   'section',
   'plan',
+  // New lines over the film a run holds, its photos and their order untouched
+  // (`tour-steps/retell.ts`, phase1159). Community only; by name, not in `film`.
+  'retell',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
   // there (`community-explore-step.ts`, phase527). Before `assemble` on
@@ -261,7 +267,8 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--keep-board' &&
       argv[argv.indexOf(a) - 1] !== '--replace' &&
       argv[argv.indexOf(a) - 1] !== '--supplement' &&
-      argv[argv.indexOf(a) - 1] !== '--restore',
+      argv[argv.indexOf(a) - 1] !== '--restore' &&
+      argv[argv.indexOf(a) - 1] !== '--liked',
   );
   if (!slug) {
     console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
@@ -517,6 +524,7 @@ async function main() {
   );
   const { runCitySection } = await import('../../apps/web/lib/poi/tour-steps/city-section.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
+  const { runRetell } = await import('../../apps/web/lib/poi/tour-steps/retell.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
   const { runGenerate, fallBackRefusedShots, withoutNewSeedance } = await import(
@@ -642,6 +650,17 @@ async function main() {
         break;
       case 'around':
         result = city ? { skipped: 'city film' } : await runAround(sb, run, { notesOnly });
+        break;
+      case 'retell':
+        {
+          // `--liked <file>`: a JSON list of lines written before, to keep;
+          // `--keep-opening`: but the film's present first line stays the first.
+          const liked = flagValue(process.argv.slice(2), 'liked');
+          result = await runRetell(sb, run, {
+            keepOpening: process.argv.includes('--keep-opening'),
+            ...(liked ? { liked: JSON.parse(readFileSync(liked, 'utf8')) as string[] } : {}),
+          });
+        }
         break;
       case 'plan':
         // Copies of one picture are found by fingerprint (phase860): the photos
@@ -1072,6 +1091,8 @@ function summarise(step: Step, result: unknown): string {
         .map((w) => `\n  WARNING ${w}`)
         .join('')}`;
     }
+    case 'retell':
+      return `${r.lines} lines over the same ${r.shots} shots, ${r.seconds} s${((r.warnings as string[] | undefined) ?? []).map((w) => `\n  WARNING ${w}`).join('')}`;
     case 'generate':
       return `${r.created} clips queued, ${r.requeued} requeued`;
     case 'explore':

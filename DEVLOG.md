@@ -29,6 +29,19 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 01:59 UTC — phase1159: `retell`, new lines over a film's own photos; three of six done, the allowance is spent
+
+**Owner**, on `/demos/told-communities-v1`: 「新的版本感觉能听到一些insights很好」; 「Windward我觉得之前的开场更好 并且照片怎么也不一样？ 照片不应该一样的吗 只是改台词」; 「好」 to a shorter film for a small new community, about what is around it and never a floor plan.
+**Why the photos had changed**: `--telling` was made for new films, whose writer picks pictures from every strong one there is. I had used it on films whose photos he has passed one by one.
+**A step of its own**: `pnpm tour <slug> --run <id> --steps retell` (`tour-steps/retell.ts`, `tour-orchestrator/retell.ts`). The run's photos stay, all of them, in their order; nothing is chosen, approved or set aside; the music and the voice stay. The writer lays eight to ten whole lines over runs of photos and marks where each next photo comes in; each is held for the words said over it, two seconds at least. `--liked <file>` gives it lines to keep, `--keep-opening` the film's present first line.
+**From reading them**: asked for a word on every photo it wrote fifteen remarks for Windward's thirty-two ("That's Aesop's mouse saving the lion"), so a line now has eleven words at least and may pass over seven photos. Half-second steps came to seven seconds over thirty photos: tenths now. The two ends of a liked script stay its ends.
+**Generated clips**: a photo that has one plays it, at its own length, before any still (`worker.py`); the timing did not know, and Windward's first new cut was six seconds short of its plan. `madeClips` tells both ways of telling a film.
+**A failed second try** no longer loses the script the first one wrote (`scripted`).
+**Rule**: no square feet, bedroom count, plan name or builder's option in a line.
+**Done, off air**: Windward 91 → 83 s (his opening kept), Serenbe 53 → 85 s, Legacy Park 50 → 85 s: same photos in the same order, checked against the cuts on show. `/demos/told-communities-v2`.
+**Not done**: Seven Oaks, Fern Parc Townhomes, Evanshire. Codex answered "usage limit" at 01:47 UTC, until 05:08; the plan it reports is still Plus. A script on the Mac asks every five minutes and finishes the three.
+**Next steps**: those three onto the page; his marks; then what goes on show, by board.
+
 ## 2026-12-23 01:05 UTC — phase1160: the pages the You tab opens, read against the code — four statements corrected
 
 **Owner**, after `/demos/you-tab-v6`: 「每个能点击的网页也重新review一下 保证是正确并且好看的」 — the pages the You tab's foot opens in the browser: Privacy, Terms, Credits (and Contact and Fair Housing, which they link to).

@@ -21,6 +21,8 @@ const STEP_S = 0.5;
 interface Shot {
   duration_s: number;
   engine?: string | null;
+  /** Its photo plays as a clip made before, which is this long whatever is planned. */
+  clip_s?: number;
 }
 interface Line {
   text?: string;
@@ -54,7 +56,10 @@ export function roomForLines<T extends Shot>(
         .slice(from, to + 1)
         .filter(
           (s) =>
-            s.engine !== 'seedance' && s.engine !== 'footage' && s.duration_s + STEP_S <= longest,
+            s.engine !== 'seedance' &&
+            s.engine !== 'footage' &&
+            s.clip_s === undefined &&
+            s.duration_s + STEP_S <= longest,
         )
         .sort((a, b) => a.duration_s - b.duration_s)[0];
       if (!open) break;

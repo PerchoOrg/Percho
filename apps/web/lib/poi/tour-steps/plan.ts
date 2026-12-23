@@ -69,7 +69,7 @@ import {
 import { factsFor, factsOn } from './place-facts';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { type LiveOpener, asFootage, computeFinalShots, plannedShots } from './shots';
+import { type LiveOpener, asFootage, computeFinalShots, madeClips, plannedShots } from './shots';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -1211,7 +1211,7 @@ async function writeNarration(
 }
 
 /** The everyday chains near a community, by brand (`chainsToSay`). */
-async function chainsNear(sb: TourDb, communityId: string) {
+export async function chainsNear(sb: TourDb, communityId: string) {
   const { data: near } = (await sb
     .from('community_pois')
     .select('distance_m, poi:pois(display_name)')
@@ -1233,7 +1233,7 @@ async function chainsNear(sb: TourDb, communityId: string) {
 }
 
 /** The nearest schools, three at most, that no shot shows. */
-async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
+export async function unseenSchoolsOf(sb: TourDb, communityId: string, shown: readonly string[]) {
   const out: Array<{ name: string; miles: number }> = [];
   const { data: schools } = (await sb
     .from('community_pois')
@@ -1261,9 +1261,44 @@ type PoolShot = {
   poi_id?: string | null;
   poi_name?: string | null;
   duration_s: number;
+  clip_s?: number;
 } & Record<string, unknown>;
 /** Tries the script gets before what is still wrong with it is only noted. */
 const SCRIPT_TRIES = 3;
+
+/**
+ * A script from the writer, sent back with what is wrong with it until nothing
+ * is or the tries are spent: the best there was. A try that fails after one was
+ * written — the plan's allowance ran out between the two (2026-12-22) — does
+ * not take that one with it.
+ */
+export async function scripted<S extends { problems: readonly string[] }>(
+  label: string,
+  prompt: (last?: { text: string; problems: readonly string[] }) => string,
+  read: (text: string) => S | null,
+): Promise<S | null> {
+  let best: S | null = null;
+  let last: { text: string; problems: readonly string[] } | undefined;
+  for (let i = 0; i < SCRIPT_TRIES && best?.problems.length !== 0; i++) {
+    let text: string;
+    try {
+      ({ text } = await runCodex(prompt(last), {
+        model: RESEARCH_CODEX_MODEL,
+        reasoning: 'high',
+        search: false,
+        label,
+      }));
+    } catch (err) {
+      if (best) break;
+      throw err;
+    }
+    const script = read(text);
+    if (!script) continue;
+    last = { text, problems: script.problems };
+    if (!best || script.problems.length < best.problems.length) best = script;
+  }
+  return best;
+}
 
 /**
  * An in-town film told from facts (phase1146): its places in the telling's
@@ -1306,7 +1341,15 @@ async function tellFilm(
   const poiById = new Map((pois ?? []).map((p) => [p.id, p]));
   const seen = (id: string) =>
     (photoById.get(id)?.ai_tags as { description?: string } | null)?.description ?? '';
-  const stops = tellingStops(of.pool, of.telling, {
+  const made = await madeClips(
+    sb,
+    of.pool.map((sh) => sh.photo_id),
+  );
+  const pool = of.pool.map((sh) => {
+    const clip = made.get(sh.photo_id);
+    return clip === undefined ? sh : { ...sh, clip_s: clip };
+  });
+  const stops = tellingStops(pool, of.telling, {
     out: (id) => {
       const metres = of.distanceByPoiId.get(id) ?? null;
       return of.walk && metres !== 0 ? (of.walk.get(id) ?? null) : metres;
@@ -1359,20 +1402,11 @@ async function tellFilm(
       )
     ).map((school) => school.name),
   };
-  let best: ToldScript<PoolShot> | null = null;
-  let last: { text: string; problems: readonly string[] } | undefined;
-  for (let i = 0; i < SCRIPT_TRIES && best?.problems.length !== 0; i++) {
-    const { text } = await runCodex(scriptPrompt(ask, last), {
-      model: RESEARCH_CODEX_MODEL,
-      reasoning: 'high',
-      search: false,
-      label: `narration ${run.entity_id}`,
-    });
-    const script = readScript(text, ask);
-    if (!script) continue;
-    last = { text, problems: script.problems };
-    if (!best || script.problems.length < best.problems.length) best = script;
-  }
+  const best = await scripted<ToldScript<PoolShot>>(
+    `narration ${run.entity_id}`,
+    (last) => scriptPrompt(ask, last),
+    (text) => readScript(text, ask),
+  );
   if (!best) throw new Error('no script came back');
   const shots = toldShots(best.lines);
   const sections = buildSections(shots, TOUR_XFADE_S, true);

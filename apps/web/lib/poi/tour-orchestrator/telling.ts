@@ -225,7 +225,7 @@ export const mustKnow = (telling: Telling): string =>
     : 'how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown';
 
 /** What a line is, in any telling. */
-const LINE_RULES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
+export const LINE_RULES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
 
 SO, EVERY LINE:
 1. starts from what is on screen — a word is enough: "this porch", "that lot", "in here" — so the picture and the voice belong together;
