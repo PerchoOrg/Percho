@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:39 UTC — phase1180.1: OTA — sent only when it was, homes by link or in the app, an agent's ＋ with another agent, no note and no choice on the last step; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary d57d4b283 6657e0e5b -- apps/mobile packages/shared` — phase1179 and phase1180 and nothing else on the app's paths — on phase1177.1's tags, in ws5 (claimed `ota-1180`, released after), script `/tmp/percho-scratch/ota1180/` (`all.sh`, `run.sh`). Rehearsed on all four (`DRY=1`: apply, fingerprint, tsc, vitest, bundle) and published in the one run, the publish only on a rehearsal that passed everywhere; newest update per runtime = its base each time.
+- 36 → `990d89b2-4973-4073-afff-a69bb697ec22`, 1543/1543
+- 37 → `3e8c9f90-aa05-4e46-a8e1-f952a2a8ccdb`, 1546/1546
+- 34 → `77eb512c-ee02-45a1-8d6d-c51f6bc9c886`, 1543/1543
+- 33 → `9909934c-4456-4e16-8b52-c74b5586fd9e`, 1537/1537
+**Next bases: 36 `ota/990d89b2-4973-4073-afff-a69bb697ec22`, 37 `ota/3e8c9f90-aa05-4e46-a8e1-f952a2a8ccdb`, 34 `ota/77eb512c-ee02-45a1-8d6d-c51f6bc9c886`, 33 `ota/9909934c-4456-4e16-8b52-c74b5586fd9e`.** Tags on origin. The released app equals main at `6657e0e5b` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. First to try: Create picks and go back — no card in the conversation, a Draft on Community Picks; Share the link and close the sheet — still a draft, "Mark as sent" under the button; share into WeChat and see whether the app knows it went; Homes for a client without the app; the ＋ in a conversation with another agent.
+
 ## 2026-12-23 08:34 UTC — phase1180: the two rows to choose by are gone too
 
 **Owner**, of the two rows left for a client with the app ("In the app" / "A link I send myself"): 「都去掉」, and 「ota」.
