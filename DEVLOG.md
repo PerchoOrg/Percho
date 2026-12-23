@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:55 UTC — phase1182.1: OTA — a × on every step of Send picks, "Sent as a link"; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 6657e0e5b aa459565b -- apps/mobile packages/shared` — phase1181 and phase1182 and nothing else on the app's paths — on phase1180.1's tags, in ws5 (claimed `ota-1182`, released after), script `/tmp/percho-scratch/ota1182/` (`all.sh`, `run.sh`). All four rehearsed before his word (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published, main unmoved on the app's paths between the two; newest update per runtime = its base each time.
+- 36 → `e2d845cc-6e33-4c20-b160-23d5763326e9`, 1544/1544
+- 37 → `8afb2e93-c711-4714-b131-75eea242e1c8`, 1547/1547
+- 34 → `ac6b174b-14a0-4289-ba4a-cf5726c08734`, 1544/1544
+- 33 → `cfb28036-56fe-44e9-9e4e-0a91c9b23374`, 1538/1538
+**Next bases: 36 `ota/e2d845cc-6e33-4c20-b160-23d5763326e9`, 37 `ota/8afb2e93-c711-4714-b131-75eea242e1c8`, 34 `ota/ac6b174b-14a0-4289-ba4a-cf5726c08734`, 33 `ota/cfb28036-56fe-44e9-9e4e-0a91c9b23374`.** Tags on origin. The released app equals main at `aa459565b` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. First to look at: Vivian Zhang's page — the two homes he sent by text should read "Sent as a link" (the migration marked rows of that kind; how many was not counted); the × on the last step, and the one Draft card it leaves on Community Picks.
+
 ## 2026-12-23 08:49 UTC — phase1182: "Sent as a link" under what the agent passed on themselves
 
 **Owner**, with a screenshot of Vivian Zhang's page — two home cards he had sent her by text message, and under them "Not delivered · Invite Vivian": 「这个我已经通过短信share了 这里应该说deliver 了 只是没用app 或者别的措辞 不然不准确」.
