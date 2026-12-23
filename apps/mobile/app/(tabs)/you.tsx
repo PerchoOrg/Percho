@@ -32,9 +32,30 @@
  *     and FMLS's line in fine print. That line's words are FMLS rule 13.8's
  *     and stay as they are, the address in it too.
  *
+ * ── phase1167 (owner, 2026-12-23, his phone after that OTA) ────────────────
+ *   · "You said" was thirteen rows on his account, the card a screen high:
+ *     「太长了 toomuch 重新设计」. Then, of the answers themselves: 「这么多
+ *     用户的选择 就真的是用户的选择了吗 … 显示这些给user有啥用呢」 — a card
+ *     between films that any tap gets past is a leaning, and all of them
+ *     together are 8 of the score's 100 (`@percho/shared/recommend`). His
+ *     shape, drawn on `/demos/you-tab-v9` and 「做」: the card is two rows,
+ *     closed until tapped, each opening in place — 「Weights - 这几个权重可以
+ *     展开 / Choice - 点开后是那种小灰块的tag可以x掉」.
+ *     "What matters to you" opens to the five rows of dots
+ *     (`components/you/PriorityRows.tsx`; a sheet since phase1083).
+ *     "Your choices" opens to the answers as grey chips, each with an × that
+ *     takes it back; the count beside the row says how many. An answer can
+ *     no longer be turned to its other door here (phase741's sheet is gone):
+ *     taken back, the feed may ask again. `flipAnswer` and the row's `other`
+ *     are still in the store and `lib/you/answered.ts`, unused.
+ *   · The section is headed "Preferences" (「your preference - Preference」).
+ *   · The foot is one line of five words — Feedback, Contact, Privacy,
+ *     Terms, Credits (「做成小按钮类似privacy那些」, 「一行5个词」). The two
+ *     grey buttons of phase1161 stood for some hours.
+ *
  * What follows is the tab's history; where it speaks of the liked places'
- * facts, the settings card, the account's picture or the footer, the block
- * above is what stands.
+ * facts, the settings card, the account's picture, the footer, the answers'
+ * rows or the priorities' sheet, the blocks above are what stands.
  *
  * ── phase276 layout (owner, 2026-09-11: "a lot of sections there and people
  *    will get confused") — eight sections became six ─────────────────────────
@@ -136,8 +157,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
-import { AnswerSheet } from "../../components/you/AnswerSheet";
-import { PrioritiesSheet } from "../../components/you/PrioritiesSheet";
+import { PriorityRows } from "../../components/you/PriorityRows";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
@@ -266,7 +286,10 @@ export default function YouTab() {
 	);
 
 	const weights = usePriorityStore((s) => s.weights);
+	// Both closed each time the tab is opened: what is behind them is looked
+	// at now and then, and the page is one screen without it.
 	const [prioritiesOpen, setPrioritiesOpen] = useState(false);
+	const [choicesOpen, setChoicesOpen] = useState(false);
 
 	const lang = useLangStore((s) => s.lang);
 
@@ -295,12 +318,10 @@ export default function YouTab() {
 
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
-	 * a row that opens to be turned or taken back (phase741).
+	 * a chip that can be taken back (phase1167).
 	 */
 	const said = useMemo(() => answeredRows(signals.answers), [signals.answers]);
-	const [editing, setEditing] = useState<string | null>(null);
 	const removeAnswer = useFeedSession((s) => s.removeAnswer);
-	const flipAnswer = useFeedSession((s) => s.flipAnswer);
 
 	return (
 		<ScrollView
@@ -384,45 +405,76 @@ export default function YouTab() {
 				</>
 			)}
 
-			{/* What the buyer said. Open for an agent too (phase935; owner:
-			    「preference 不要隐藏」 — phase890 had folded it to one row on an
-			    agent's tab). */}
-			<Text style={styles.sectionHead}>Your preferences</Text>
+			{/* Two rows, each opening in place (phase1167). On an agent's tab too
+			    (phase935; owner: 「preference 不要隐藏」 — phase890 had folded the
+			    whole block to one row there). */}
+			<Text style={styles.sectionHead}>Preferences</Text>
 			<View style={styles.card}>
-				{/* As one row: the ones set high, by name. The five rows and their
-				    dots are in the sheet (phase1083). */}
+				{/* The ones set high, by name; open, the five with their dots. */}
 				<Pressable
 					style={[styles.row, styles.rowFirst]}
-					onPress={() => setPrioritiesOpen(true)}
+					onPress={() => setPrioritiesOpen((open) => !open)}
 					accessibilityRole="button"
+					accessibilityState={{ expanded: prioritiesOpen }}
 				>
 					<Text style={styles.rowLabel}>What matters to you</Text>
 					<View style={styles.rowEnd}>
 						<Text style={styles.rowValue} numberOfLines={1}>
 							{prioritySummary(weights)}
 						</Text>
-						<Text style={styles.chevron}>›</Text>
+						<NativeText
+							style={[styles.chevron, prioritiesOpen ? styles.up : styles.dn]}
+						>
+							›
+						</NativeText>
 					</View>
 				</Pressable>
+				{prioritiesOpen && (
+					<View style={styles.opened}>
+						<PriorityRows />
+					</View>
+				)}
+
+				{/* How many answers; open, each as a chip that can be taken back.
+				    Nothing answered, no row. */}
 				{said.length > 0 && (
 					<>
-						<Text style={[styles.groupHead, styles.groupHeadSplit]}>
-							You said
-						</Text>
-						{said.map((row) => (
-							<Pressable
-								key={row.cardId}
-								style={styles.factRow}
-								onPress={() => setEditing(row.cardId)}
-								accessibilityRole="button"
-								accessibilityLabel={`${row.prompt} ${row.label}. Change`}
-							>
-								<Text style={styles.factLabel} numberOfLines={1}>
-									{row.label}
-								</Text>
-								<Text style={styles.chevron}>›</Text>
-							</Pressable>
-						))}
+						<Pressable
+							style={styles.row}
+							onPress={() => setChoicesOpen((open) => !open)}
+							accessibilityRole="button"
+							accessibilityState={{ expanded: choicesOpen }}
+						>
+							<Text style={styles.rowLabel}>Your choices</Text>
+							<View style={styles.rowEnd}>
+								<NativeText style={styles.rowValue}>{said.length}</NativeText>
+								<NativeText
+									style={[styles.chevron, choicesOpen ? styles.up : styles.dn]}
+								>
+									›
+								</NativeText>
+							</View>
+						</Pressable>
+						{choicesOpen && (
+							<View style={[styles.opened, styles.chips]}>
+								{said.map((row) => (
+									<View key={row.cardId} style={styles.chip}>
+										<Text style={styles.chipTxt} numberOfLines={1}>
+											{row.label}
+										</Text>
+										<Pressable
+											onPress={() => removeAnswer(row.cardId)}
+											hitSlop={CHIP_SLOP}
+											style={styles.chipX}
+											accessibilityRole="button"
+											accessibilityLabel={`Remove: ${row.prompt} ${row.label}`}
+										>
+											<NativeText style={styles.chipXTxt}>×</NativeText>
+										</Pressable>
+									</View>
+								))}
+							</View>
+						)}
 					</>
 				)}
 			</View>
@@ -447,33 +499,16 @@ export default function YouTab() {
 				</Pressable>
 			</View>
 
-			{/* Two ways to write to us: the form (`/feedback`), and mail. */}
-			<View style={styles.footBtns}>
-				<Pressable
-					style={({ pressed }) => [styles.footBtn, pressed && styles.down]}
-					onPress={() => router.push("/feedback")}
-					accessibilityRole="button"
-				>
-					<Text style={styles.footBtnTxt}>Send feedback</Text>
-				</Pressable>
-				<Pressable
-					style={({ pressed }) => [styles.footBtn, pressed && styles.down]}
-					onPress={() => void openLink(CONTACT)}
-					accessibilityRole="button"
-				>
-					<Text style={styles.footBtnTxt}>Contact us</Text>
-				</Pressable>
-			</View>
-
-			{/* References — the pages the store listing points at (one source:
-			    they open over the app), then the build. */}
+			{/* One line of words: two ways to write to us — the form
+			    (`/feedback`) and mail — then the pages the store listing points
+			    at, which open over the app. */}
 			<View style={styles.links}>
-				{LINKS.map((l) => (
+				{FOOT.map((l) => (
 					<Pressable
-						key={l.href}
-						onPress={() => void openLink(l.href)}
+						key={l.label}
+						onPress={l.go}
 						hitSlop={LINK_SLOP}
-						accessibilityRole="link"
+						accessibilityRole={l.role}
 					>
 						<Text style={styles.link}>{l.label}</Text>
 					</Pressable>
@@ -492,23 +527,6 @@ export default function YouTab() {
 					<Text style={styles.fineTxt}>{TECHNICAL_ENTITY_STATEMENT}</Text>
 				)}
 			</View>
-
-			<PrioritiesSheet
-				visible={prioritiesOpen}
-				onClose={() => setPrioritiesOpen(false)}
-			/>
-			<AnswerSheet
-				answer={said.find((row) => row.cardId === editing) ?? null}
-				onTurn={(cardId) => {
-					flipAnswer(cardId, Date.now());
-					setEditing(null);
-				}}
-				onRemove={(cardId) => {
-					removeAnswer(cardId);
-					setEditing(null);
-				}}
-				onClose={() => setEditing(null)}
-			/>
 		</ScrollView>
 	);
 }
@@ -519,18 +537,26 @@ export default function YouTab() {
  */
 const RECENT_SHOWN = 10;
 
-const LINKS = [
-	{ label: "Privacy", href: "https://www.percho.co/privacy" },
-	{ label: "Terms", href: "https://www.percho.co/terms" },
-	// The CC BY 4.0 music credit and the photo note live on this page.
-	{ label: "Credits", href: "https://www.percho.co/credits" },
-] as const;
-
-/** Where "Contact us" writes: the address FMLS's line names. */
+/** Where "Contact" writes: the address FMLS's line names. */
 const CONTACT = "mailto:hello@percho.co";
 
+const page = (href: string) => () => void openLink(href);
+
+/** The foot's five words. A row of `lang-words` each: they are not in the JSX for the test to find. */
+const FOOT = [
+	{ label: "Feedback", role: "button", go: () => router.push("/feedback") },
+	{ label: "Contact", role: "button", go: page(CONTACT) },
+	{ label: "Privacy", role: "link", go: page("https://www.percho.co/privacy") },
+	{ label: "Terms", role: "link", go: page("https://www.percho.co/terms") },
+	// The CC BY 4.0 music credit and the photo note live on this page.
+	{ label: "Credits", role: "link", go: page("https://www.percho.co/credits") },
+] as const;
+
 /** A link is a word; its touch is wider than it. */
-const LINK_SLOP = { top: 12, bottom: 12, left: 10, right: 10 } as const;
+const LINK_SLOP = { top: 12, bottom: 12, left: 7, right: 7 } as const;
+
+/** A chip's × is small; its touch is not. */
+const CHIP_SLOP = { top: 8, bottom: 8, left: 6, right: 8 } as const;
 
 /** " (build 2)" from app.json; empty in Expo Go where there is no build. */
 function buildLabel(): string {
@@ -619,28 +645,40 @@ const styles = StyleSheet.create({
 	/** The card's row of controls, where the card has it: the picture's top right. */
 	recentControls: { position: "absolute", top: 6, right: 6 },
 	recentTitle: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	groupHead: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink2,
-		paddingTop: 10,
-		paddingBottom: 2,
-	},
-	groupHeadSplit: {
-		marginTop: 6,
-		paddingTop: 14,
+	/** What a row opens to, under it and inside the card. */
+	opened: {
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
+		paddingTop: 4,
+		paddingBottom: 6,
 	},
-	/** One answer: what was said, then the ›. */
-	factRow: {
+	chips: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		gap: 8,
+		paddingTop: 12,
+		paddingBottom: 12,
+	},
+	/** An answer and its ×. As wide as its words, never wider than the card. */
+	chip: {
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
-		gap: 12,
-		paddingVertical: 10,
+		maxWidth: "100%",
+		minHeight: 34,
+		borderRadius: radii.pill,
+		backgroundColor: colors.surface2,
+		paddingLeft: 13,
+		paddingRight: 5,
+		gap: 2,
 	},
-	factLabel: { ...textStyles.headline, color: colors.ink },
+	chipTxt: { ...textStyles.footnote, flexShrink: 1, color: colors.ink },
+	chipX: {
+		width: 24,
+		height: 24,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	chipXTxt: { fontSize: 18, lineHeight: 20, color: colors.ink2 },
 	/** A grouped-list row: label left, control or chevron right. */
 	row: {
 		flexDirection: "row",
@@ -664,22 +702,19 @@ const styles = StyleSheet.create({
 	},
 	rowValue: { ...textStyles.footnote, flexShrink: 1, color: colors.ink2 },
 	chevron: { fontSize: 26, lineHeight: 28, color: colors.ink3 },
-	footBtns: { flexDirection: "row", gap: 10, marginTop: 16 },
-	footBtn: {
-		flex: 1,
-		minHeight: 46,
-		borderRadius: radii.pill,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 8,
-	},
-	footBtnTxt: { ...textStyles.headline, fontSize: 16, color: colors.ink },
+	/**
+	 * The same mark turned: a row that opens in place, closed and open. In a
+	 * box of its own width, so that turned it keeps clear of the value.
+	 */
+	dn: { width: 20, textAlign: "center", transform: [{ rotate: "90deg" }] },
+	up: { width: 20, textAlign: "center", transform: [{ rotate: "-90deg" }] },
 	links: {
 		flexDirection: "row",
 		flexWrap: "wrap",
 		justifyContent: "center",
-		columnGap: 36,
+		// Five English words and four of these are 325 pt: one line on the
+		// narrowest phone (335 pt inside the page). A longer language wraps.
+		columnGap: 14,
 		rowGap: 12,
 		marginTop: 22,
 	},

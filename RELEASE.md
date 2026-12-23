@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, with the next update: on the You tab, Preferences is two short rows. Tap "What matters to you" and its five settings open right there; tap "Your choices" and your answers open as small tags, each with an × to take it back
+- App, with the next update: the foot of the You tab is one line of words: Feedback, Contact, Privacy, Terms, Credits
 - App: the You tab is shorter. Signed out, it opens on a card that says what an account is for, with one button to sign in. Sound, Subtitles and Language moved to a Settings page of their own, one row away, together with everything about your account
 - App: "Reset preferences" and "Delete account" each open a page that says exactly what will be cleared before anything happens. Delete account is no longer a red line under Sign out
 - App: at the foot of the You tab, "Send feedback" and a new "Contact us" button that writes to us by email
