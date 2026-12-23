@@ -13,7 +13,7 @@
  *      ride under it as green chips.
  *   2. Communities — a search by name or city and one Filters button over the
  *      photographs of every community that passes, each ticked by a tap
- *      (phase1127), or over the same ones on a map (phase1132); or Saved picks, from the bar (each card opens its page, or
+ *      (phase1127), or over the same ones on a map (phase1132); or Saved picks, from the button beside the title (each card opens its page, or
  *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
@@ -53,7 +53,7 @@ import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
 import { ClientLanguage } from "./ClientLanguage";
 import { type KeptMap, PicksMap } from "./PicksMap";
-import { Question, Tick, ui } from "./flow-ui";
+import { Question, type QuestionButton, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
 
@@ -274,6 +274,7 @@ export function StepCommunities({
 	keptMap,
 	onToggle,
 	line = `Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`,
+	button,
 }: {
 	filters: FinderFilters;
 	onFilters: () => void;
@@ -298,6 +299,8 @@ export function StepCommunities({
 	onToggle: (id: string) => void;
 	/** What is said under the title; another where the communities are not a client's list. */
 	line?: string;
+	/** Beside the title: Send picks' way to the saved lists (phase1187). */
+	button?: QuestionButton | undefined;
 }) {
 	const [query, setQuery] = useState("");
 	/** The box has the keyboard, and the foot with it: the Map button stands aside. */
@@ -409,7 +412,7 @@ export function StepCommunities({
 				keyboardDismissMode="on-drag"
 				ListHeaderComponent={
 					<View style={s.listHead}>
-						<Question title="Choose communities" line={line} />
+						<Question title="Choose communities" line={line} button={button} />
 					</View>
 				}
 				// The header is 0; the row is the first of the data.
@@ -473,7 +476,7 @@ export function StepCommunities({
 	);
 }
 
-/** Lists sent before, from the bar's "Saved picks" (phase1127; a segment until then). */
+/** Lists sent before, from the "Saved picks" beside step 2's title (phase1187; in the bar since phase1127, a segment until then). */
 export function StepSaved({
 	saved,
 	coverOf,
@@ -842,10 +845,17 @@ const s = StyleSheet.create({
 		lineHeight: 22,
 		color: colors.ink2,
 	},
+	/**
+	 * As tall as its box (phase1185): left to its own height with no padding, the
+	 * field was one line of type exactly, and iOS cut the tails of "y" and "g"
+	 * off at its foot (owner: 「搜索框里的字下半部分被截断了」). A field with room
+	 * sets its line in the middle.
+	 */
 	searchInput: {
 		...textStyles.body,
 		color: colors.ink,
 		flex: 1,
+		alignSelf: "stretch",
 		paddingVertical: 0,
 	},
 	/** In the box's right end, as far from its edges all round. */
