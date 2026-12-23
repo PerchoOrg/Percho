@@ -29,6 +29,25 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 07:07 UTC — phase1173: the client's web page says when the agent has written to them; phase1172.3: OTA — 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota / 要 / 接着做」 — the OTA of phase1172's app half; yes to the band on the client's web page, asked with what it reverses named (his 2026-12-18 「先别急着让人下载app 先把内容做好了再想着引流」, phase1063.7); and Photos and videos next.
+**OTA (phase1172.3)**: one patch, `git diff --binary 94c68ece0 34e0e1ea7 -- apps/mobile packages/shared` (phase1172's two commits and nothing else on the app's paths), on phase1170.1's tags, in ws5 (claimed `ota-1172`, released after), script `/tmp/percho-scratch/ota1172/` (`all.sh`, `run.sh`). All four rehearsed first (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published; newest update per runtime = its base each time.
+- 36 → `76d38eff-d12e-4541-aaa6-d0dec6dd3559`, 1522/1522
+- 37 → `37a37ab7-e177-4e0b-8822-9707b96afc3c`, 1525/1525
+- 34 → `c7c41986-5f48-4c52-ae00-21733c67c6ad`, 1522/1522
+- 33 → `01cfc740-5496-4fdd-8d35-77588e2dc0d9`, 1516/1516
+**Next bases: 36 `ota/76d38eff-d12e-4541-aaa6-d0dec6dd3559`, 37 `ota/37a37ab7-e177-4e0b-8822-9707b96afc3c`, 34 `ota/c7c41986-5f48-4c52-ae00-21733c67c6ad`, 33 `ota/01cfc740-5496-4fdd-8d35-77588e2dc0d9`.** Tags on origin. The released app equals main at `34e0e1ea7` for the app's paths (each older build less its own native part). The first rehearsal stopped on a check of the script's own (it looked for the words "Share link", which the page's header comment still says); the check now looks for the button.
+**The band (phase1173)** — `/demos/client-chat-v2`, item 2
+- `pickPage` answers `messageWaiting`: the list is joined to no account and the agent has a waiting thread for that name with a message in it (`hasWaiting`, one read, only for a list with no thread).
+- `PicksView`: over the letter, a pale green band — "Roy sent you a message" / "Get the app, then open this link again to read it and reply." / Get the app → `/app?s=picks-message` (counted, then the App Store). Nothing of what was written. Not on an Android phone (set after the page is up, so the server's page and the phone's agree): the app is on iPhone and iPad.
+- Words in the five languages (`words.ts`); the test that every language keeps a name holds the new line too.
+- The page's header and the note at its foot say the one exception to phase1063.7 and whose word it is.
+- App (`lib/agent/clients.ts`, for the next OTA): the invitation is the one link again — "…Open your picks to get the app and read it: <list>" — since the page now says where the app is; a client with no open list is still sent to `percho.co/app?s=invite`. What is on phones now sends both links, which stays right.
+**Checks**: web typecheck clean, the page's and the messages' tests pass; mobile typecheck clean, `clients.test.ts` 10/10. **Not seen**: the band itself — it draws only for a list whose agent has written to a client with no account, and no such list exists until he writes to one from the updated app. First to look at once he has: that list's page on a phone.
+**Open**: 39 is owed this OTA with the rest, after 1.2.1's release.
+**Next steps**: Photos and videos (branch `phase1174/message-media`, begun: bucket, column, the upload and read routes).
+
 ## 2026-12-23 06:48 UTC — phase1172: a client's page with one message field for everyone — a client with no account can be written to, the ＋ sends communities and homes, nothing is asked at Send picks
 
 **Owner**: 「做」 on `/demos/client-chat-v2` (phase1171), seven numbered items. Built here: 1, 3 (two of its three rows), 4, 5, 6, 7. **Not built: item 2, and the Photos and videos row** — see Held and Next.

@@ -22,11 +22,12 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
-- App, for agents (arrives with the next app update): you can write to a client who does not have the app yet. What you write waits for them: a line under it says it has not been delivered, with "Invite" beside it, which sends them where to get the app. Once they sign in and open their picks, everything you wrote is in the conversation
-- App, for agents (arrives with the next app update): a ＋ beside the message field sends communities or homes. One community goes as a card; several go as Community Picks, at once with "Send now" or with a name and a note as before. Homes opens on the homes for sale where that client put a heart, and takes an address or a Zillow link
-- App, for agents (arrives with the next app update): "Share link" and "＋ Send picks" are gone from the foot of a client's page. A list's link is on the list's own page
-- App, for agents (arrives with the next app update): starting new picks no longer asks whether to discard the ones you were making. Unfinished picks are all kept, each as a Draft card on Community Picks
-- App (arrives with the next app update): a ＋ beside the message field sends your agent a community or a home from your Saved
+- Community Picks: when an agent has written to a client who does not have the app, the client's page says so at the top, with a button to get the app. What was written is only in the app
+- App, for agents: you can write to a client who does not have the app yet. What you write waits for them: a line under it says it has not been delivered, with "Invite" beside it, which sends them where to get the app. Once they sign in and open their picks, everything you wrote is in the conversation
+- App, for agents: a ＋ beside the message field sends communities or homes. One community goes as a card; several go as Community Picks, at once with "Send now" or with a name and a note as before. Homes opens on the homes for sale where that client put a heart, and takes an address or a Zillow link
+- App, for agents: "Share link" and "＋ Send picks" are gone from the foot of a client's page. A list's link is on the list's own page
+- App, for agents: starting new picks no longer asks whether to discard the ones you were making. Unfinished picks are all kept, each as a Draft card on Community Picks
+- App: a ＋ beside the message field sends your agent a community or a home from your Saved
 - App: a message row pulled aside goes back when you tap anywhere else
 - App, for agents: on Community Picks, pull a list to the left to close its link, reopen it or delete it
 - App, for agents: the red number on the Agent tab goes away once you open the tab, and comes back only when another home is listed or a client writes. The green "2 new homes to send" stays on the client's row until you deal with it
