@@ -26,7 +26,6 @@ import {
 	Image,
 	Pressable,
 	ScrollView,
-	Share,
 	StyleSheet,
 	Text,
 	View,
@@ -54,6 +53,7 @@ import {
 	pickStatus,
 	sendText,
 } from "../../../lib/agent/picks";
+import { shareOut } from "../../../lib/agent/share-out";
 import { useAgentStore } from "../../../state/agent";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -76,13 +76,11 @@ export default function PickScreen() {
 		}, [id]),
 	);
 
-	/** Sharing a draft makes it Active (phase921). */
+	/** Sharing a draft makes it Active (phase921) — once the sheet says it went (phase1179). */
 	const share = async () => {
 		if (!pick) return;
-		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
-			() => null,
-		);
-		if (!pick.draft) return;
+		const went = await shareOut(sendText(pick.title, pick.url));
+		if (!pick.draft || !went) return;
 		const r = await updatePick(pick.id, { shared: true });
 		if (r.ok) setPick(r.data.pick);
 		void loadPicks();

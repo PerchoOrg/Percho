@@ -6,6 +6,7 @@ import {
 	filterChips,
 	homeFits,
 	homeNamed,
+	homesText,
 	looksLikeAddress,
 	searchHomes,
 	whereOptions,
@@ -24,6 +25,7 @@ const home = (over: Partial<ClientHome>): ClientHome => ({
 	community: "Park Meadows",
 	office: null,
 	mls: null,
+	url: "https://www.percho.co/v/fmls/1",
 	city: "Suwanee",
 	lat: 34.05,
 	lng: -84.07,
@@ -92,6 +94,19 @@ describe("the box", () => {
 		expect(looksLikeAddress("850 Lake Medlock Dr", 0)).toBe(true);
 		expect(looksLikeAddress("850 Lake Medlock Dr", 2)).toBe(false);
 		expect(looksLikeAddress("suwanee", 0)).toBe(false);
+	});
+});
+
+describe("homesText", () => {
+	it("is a home's address over its page, for one and for several", () => {
+		expect(homesText("Vivian", [home({})])).toBe(
+			"Vivian, a home I’d like you to see: 412 Meadow Park Ln\nhttps://www.percho.co/v/fmls/1",
+		);
+		expect(
+			homesText("Vivian", [home({}), home({ address: "9 Elm St", url: null })]),
+		).toBe(
+			"Vivian, 2 homes I’d like you to see:\n\n412 Meadow Park Ln\nhttps://www.percho.co/v/fmls/1\n\n9 Elm St",
+		);
 	});
 });
 

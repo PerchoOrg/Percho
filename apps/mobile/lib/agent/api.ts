@@ -512,6 +512,8 @@ export type PickHome = {
 	photo: string | null;
 	mls: string | null;
 	office: string | null;
+	/** Its page on the site, `/v/fmls/<id>`; null for a home not from the feed, absent from an older server. */
+	path?: string | null;
 	listedAt: string;
 };
 
@@ -647,6 +649,8 @@ export const sendToClient = (
 		communityId?: string;
 		listingId?: string;
 		media?: SentMedia[];
+		/** The agent is telling the client themselves, by a link: no notice of ours (phase1179). */
+		quiet?: boolean;
 	},
 ) => call<ClientDetail>(`/clients/${key}`, { method: "POST", body: message });
 
@@ -663,6 +667,9 @@ export const getClientHomes = (key: string) =>
  */
 export const getHomesToSearch = (key: string) =>
 	call<{ homes: ClientHome[] }>(`/clients/${key}/homes?all=1`);
+
+/** The same for a conversation that is not with a client: no list and no heart to mark them by (phase1179). */
+export const getAllHomes = () => call<{ homes: ClientHome[] }>("/homes");
 
 export const actOnClient = (
 	key: string,

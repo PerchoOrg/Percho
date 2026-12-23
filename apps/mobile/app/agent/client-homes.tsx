@@ -12,6 +12,20 @@
  * ticked, in the list or on the map, and each goes into the conversation as
  * its own card.
  *
+ * How they go is as a list of Community Picks goes (phase1179; owner: 「homes
+ * 分享 也是一样的逻辑 如果没有app就默认是share link」): to a client with no
+ * account, by the share sheet as links to the homes' pages, which the agent
+ * passes on — and into the conversation once they have gone, where the client
+ * finds them when they have the app; to a client with the app, into the
+ * conversation. Nothing is recorded as sent that was not. (A client with the
+ * app could be sent links instead, by two rows over the button, until the
+ * owner took them off: phase1180, 「都去掉」.)
+ *
+ * The page also serves a conversation that is not with a client — an agent
+ * writing to another agent (phase1179; owner: 「如果我是agent 身份 那就可以发
+ * communities / homes. 不论对方是什么身份」): `agentId` in place of `id`, the
+ * homes with no heart to mark them by, and always into the conversation.
+ *
  * Every home is said as the listing has it, with its brokerage and FMLS number
  * beside it and FMLS's terms under the list.
  */
@@ -42,17 +56,25 @@ import {
 	VIEW_SWITCH_HEIGHT,
 	ViewSwitch,
 } from "../../components/search/ViewSwitch";
-import { getHomesToSearch, sendToClient } from "../../lib/agent/api";
+import {
+	getAllHomes,
+	getHomesToSearch,
+	sendToClient,
+} from "../../lib/agent/api";
 import {
 	type HomeFilters,
 	NO_HOME_FILTERS,
 	filterChips,
+	homesText,
 	looksLikeAddress,
 	searchHomes,
 	whereOptions,
 	withoutChip,
 } from "../../lib/agent/home-search";
+import { shareOut } from "../../lib/agent/share-out";
 import { fetchLookup } from "../../lib/lookup/api";
+import { sendMessage } from "../../lib/messages/api";
+import { SHARE_HOST } from "../../lib/share/share-link";
 import { makeUuid } from "../../lib/uuid";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -61,9 +83,21 @@ import { textStyles } from "../../theme/typography";
 const HOMES_MAX = 5;
 
 export default function ClientHomesScreen() {
-	const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
+	const { id, agentId, name, inApp } = useLocalSearchParams<{
+		/** The client's key; absent in a conversation with an agent. */
+		id?: string;
+		/** The agent written to, in a conversation that is not with a client. */
+		agentId?: string;
+		name: string;
+		/** "1" when the client has the app; an agent written to always has. */
+		inApp?: string;
+	}>();
 	const insets = useSafeAreaInsets();
 	const who = greetingName(name ?? "");
+	const hasApp = agentId !== undefined || inApp === "1";
+	const viaLink = !hasApp;
+	/** The share sheet closed without saying the links went. */
+	const [unsure, setUnsure] = useState(false);
 	/** Every home there is to send; null until read. */
 	const [homes, setHomes] = useState<ClientHome[] | null>(null);
 	const [filters, setFilters] = useState<HomeFilters>(NO_HOME_FILTERS);
@@ -81,7 +115,7 @@ export default function ClientHomesScreen() {
 
 	useEffect(() => {
 		let live = true;
-		void getHomesToSearch(id).then((r) => {
+		void (id ? getHomesToSearch(id) : getAllHomes()).then((r) => {
 			if (live) setHomes(r.ok ? r.data.homes : []);
 		});
 		return () => {
@@ -121,6 +155,7 @@ export default function ClientHomesScreen() {
 						community: r.community?.name ?? null,
 						office: h.office,
 						mls: h.mls,
+						url: h.path ? `${SHARE_HOST}${h.path}` : null,
 						city: r.community?.city ?? null,
 						lat: null,
 						lng: null,
@@ -141,16 +176,22 @@ export default function ClientHomesScreen() {
 					: [...was, home],
 		);
 
-	const send = async () => {
+	/**
+	 * Each ticked home into the conversation as its own message. `quiet`: the
+	 * agent has passed the links on themselves, so no notice of ours follows.
+	 */
+	const record = async (quiet: boolean) => {
 		setBusy(true);
 		for (const home of ticked) {
 			const messageId = messageIds.current.get(home.id) ?? makeUuid();
 			messageIds.current.set(home.id, messageId);
-			const r = await sendToClient(id, {
-				id: messageId,
-				body: "",
-				listingId: home.id,
-			});
+			const sent = { id: messageId, body: "", listingId: home.id };
+			const r = agentId
+				? await sendMessage({ ...sent, agentId })
+				: await sendToClient(id ?? "", {
+						...sent,
+						...(quiet ? { quiet } : {}),
+					});
 			if (!r.ok) {
 				setBusy(false);
 				Alert.alert("Couldn’t send it", "Please try again.");
@@ -158,6 +199,13 @@ export default function ClientHomesScreen() {
 			}
 		}
 		router.back();
+	};
+
+	const send = async () => {
+		if (!viaLink) return record(false);
+		// Recorded only once the links have gone: a sheet closed sends nothing.
+		if (await shareOut(homesText(who, ticked))) return record(true);
+		setUnsure(true);
 	};
 
 	const lookedUp = typeof found === "object" && found !== null ? found : null;
@@ -309,10 +357,28 @@ export default function ClientHomesScreen() {
 						<ActivityIndicator color={colors.onCard} />
 					) : (
 						<Text style={ui.ctaTxt}>
-							{n === 0 ? "Send" : `Send ${n} ${n === 1 ? "home" : "homes"}`}
+							{viaLink
+								? n > 1
+									? `Share ${n} links`
+									: "Share the link"
+								: n === 0
+									? "Send in the app"
+									: `Send ${n} ${n === 1 ? "home" : "homes"} in the app`}
 						</Text>
 					)}
 				</Pressable>
+				{viaLink && unsure && n > 0 && !busy ? (
+					<Pressable
+						style={styles.markSent}
+						onPress={() => void record(true)}
+						hitSlop={8}
+						accessibilityRole="button"
+					>
+						<Text style={styles.markSentTxt}>
+							Sent it already? Mark as sent
+						</Text>
+					</Pressable>
+				) : null}
 			</View>
 
 			<HomeFiltersSheet
@@ -452,4 +518,10 @@ const styles = StyleSheet.create({
 		marginTop: 3,
 	},
 	fmls: { paddingTop: 16 },
+	markSent: { alignSelf: "center", paddingTop: 2 },
+	markSentTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.accent,
+	},
 });
