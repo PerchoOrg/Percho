@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compare 重画 v3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:860px;margin:0 auto;padding:26px 18px 80px}
+h1{font-family:"New York",ui-serif,Georgia,"Songti SC",serif;font-size:28px;margin:0 0 10px}
+h2{font-size:23px;margin:0 0 8px}
+p,li{font-size:16px;line-height:1.7;color:#333}
+p{margin:0 0 10px}
+ol,ul{margin:0 0 10px;padding-left:22px}
+section{border-top:1px solid #e2e2de;margin-top:34px;padding-top:26px}
+.note{background:#fff;border:1px solid #e2e2de;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.65;margin:10px 0}
+.ask{background:#eef5f1;border:1px solid #cfe2d8;border-radius:12px;padding:14px 16px;margin-top:14px}
+.ask p,.ask li{color:#0E4534}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.sw button{font:inherit;font-size:15px;padding:9px 14px;border-radius:999px;border:1px solid #cfcfca;background:#fff;color:#111;cursor:pointer}
+.sw button.on{background:#0E4534;border-color:#0E4534;color:#fff}
+a{color:#0E4534}
+
+/* ── the phone: the place page's own grammar — a bold label, a large figure, a grey line ── */
+.phone{width:100%;max-width:402px;margin:14px auto 0;background:#fff;border:1px solid #d9d9d4;border-radius:36px;padding:18px 0 22px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#111;box-shadow:0 8px 30px rgba(0,0,0,.06);overflow:hidden}
+.pad{padding:0 18px}
+.back{width:36px;height:36px;border-radius:18px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:20px;color:#0E4534;font-weight:600}
+.ptitle{font-size:31px;font-weight:800;letter-spacing:-.02em;margin:10px 0 12px}
+.cols{display:grid;grid-template-columns:repeat(var(--n),1fr);column-gap:10px}
+.hero>div{display:flex;flex-direction:column}
+.hero .ph{height:104px;border-radius:14px 14px 0 0;background:#26332d center/cover}
+.hero .nm{background:#0E4534;color:#fff;border-radius:0 0 14px 14px;padding:8px 9px 9px;flex:1}
+.hero .nm b{display:block;font-size:14.5px;font-weight:700;line-height:1.15}
+.hero .nm span{display:block;font-size:11.5px;color:rgba(255,255,255,.72);margin-top:3px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:14px 18px 12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14.5px;font-weight:600;padding:8px 14px;border-radius:999px;border:0;background:#f2f2f2;color:#111;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:#0E4534;color:#fff}
+.lead{background:#eef5f1;border-radius:16px;padding:14px 16px;font-size:18px;font-weight:700;line-height:1.32;letter-spacing:-.01em;color:#0b3a2b}
+.lead small{display:block;font-size:13.5px;font-weight:500;line-height:1.4;color:#3d5c50;margin-top:6px;letter-spacing:0}
+.heads{position:sticky;top:0;margin-top:14px;padding:0 18px 8px;border-bottom:1px solid #ececec}
+.heads div{font-size:12.5px;font-weight:700;color:#5e5e5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{padding:14px 18px 15px;border-bottom:1px solid #ececec}
+.row:last-of-type{border-bottom:0}
+.rt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.rt b{font-size:16.5px;font-weight:700}
+.rt span{font-size:13px;color:#5e5e5e;white-space:nowrap}
+.fig{font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig i{font-style:normal;font-size:13px;font-weight:600;letter-spacing:0;margin-left:2px}
+.fig.wd{font-size:16px;font-weight:700;letter-spacing:0;white-space:normal;line-height:1.25}
+.nt{font-size:12.5px;color:#5e5e5e;line-height:1.3;margin-top:4px}
+.cell.top .fig{color:#0E4534}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#0E4534;background:#e3f0e9;border-radius:5px;padding:2px 6px;margin-top:6px}
+.yo{font-size:12.5px;font-weight:700;color:#0E4534;line-height:1.3;margin-top:6px}
+.blank{color:#9a9a9a}
+.all{font-size:16px;font-weight:700}
+.all span{font-weight:400;color:#5e5e5e}
+.pic{aspect-ratio:1/1;border-radius:12px;background:#f2f2f2 center/cover}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{font:inherit;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid #d5d5d5;background:#fff;cursor:pointer;color:#111}
+.chips button.on{background:#111;border-color:#111;color:#fff}
+.foot{font-size:12.5px;color:#737373;line-height:1.45;padding:12px 18px 0}
+
+/* In short: a card a place */
+.pc{margin:12px 18px 0;border:1px solid #e2e2e2;border-radius:18px;overflow:hidden}
+.pc .hd{display:flex;align-items:center;gap:11px;padding:12px 14px}
+.pc .th{width:44px;height:44px;border-radius:10px;background:#26332d center/cover;flex:none}
+.pc .hd b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.pc .hd span{display:block;font-size:13px;color:#5e5e5e;margin-top:2px}
+.gl{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;padding:10px 14px 11px;border-top:1px solid #ececec;border-bottom:1px solid #ececec;background:#fafafa}
+.gl b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.gl span{display:block;font-size:11.5px;color:#5e5e5e;margin-top:2px}
+.ls{padding:11px 14px 4px}
+.li{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:15px;line-height:1.3}
+.li .tx{flex:1}
+.li em{font-style:normal;color:#5e5e5e;white-space:nowrap;font-size:14px}
+.mk{width:20px;height:20px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1;margin-top:-1px}
+.mk.p{background:#e3f0e9;color:#0E4534}
+.mk.m{background:#fbeee0;color:#a04a06}
+.mk.o{background:#f0f0f0;color:#5e5e5e}
+.tr{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a04a06;padding:9px 14px 0;border-top:1px solid #ececec}
+.ls.t{padding-top:9px}
+.you-line{font-size:13.5px;font-weight:600;color:#0E4534;padding:0 14px 11px;margin-top:-3px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Compare 重画 v3</h1>
+<p>2026-12-23。<a href="/demos/compare-v2">v2</a> 你说不好看，这一版整个重画。三个要求我是这样做的：</p>
+<ul>
+<li><b>风格统一</b>：全部用小区页（Explore）现在那一种格子：粗体小标题、一个大数字、一行灰色小字。字体、深绿色、圆角也跟小区页一致，不再有条形、圆环、堆叠柱、点线这些混在一起。三个小区固定三列，照片下面的深绿名字条跟小区页的名字条是同一个样子。</li>
+<li><b>重点突出</b>：每个 tab 最上面一块浅绿底的结论，一句话说完这一页。每一行里最突出的那个数字是绿色的，下面有个小标签说它是什么（lowest、largest、shortest）。每行右上角写着差多少（“$397K apart”）或者“about the same”。</li>
+<li><b>有内容</b>：In short 每个小区一张卡：上面是它卡片上那四个数，下面先是它有什么（+），然后 Trade-off（−）。调研查到的句子都在这里。其余六个 tab 每行都是三个小区的真实数字。</li>
+</ul>
+
+<section>
+<h2>手机</h2>
+<div class="sw" id="buyer">
+<button data-b="0" class="on">买家什么都没填</button>
+<button data-b="1">买家填了预算 $650–850K、上班在 Perimeter</button>
+</div>
+<div class="phone" id="new"></div>
+<div class="note" id="src" hidden></div>
+</section>
+
+<section>
+<h2>给已拍小区补调研句子：正在跑</h2>
+<p id="fill"></p>
+<p>做法就是 v1 的试验 A，加了四条规则：不写通勤分钟；不认 Zillow / Redfin / Homes.com 这类房源页当出处；“好在哪”不列泳池会所网球这些常见设施；只写会影响选择或预算的事，不写每个 HOA 都有的琐碎规定（缴费方式、泳池开放时间、访客停车）。最后这条是我先试了 5 个之后加的，第一遍出来了“在线缴费有手续费”“不许装篮球架”这种句子。</p>
+<p>两点跟我之前说的不一样：已拍小区现在是 276 个，不是 244 个；每个小区实际用 0.9–1.9 万 token，比试验时多，全部跑完我估约占 Codex 一周额度的 5–6%，之前说的是 3–4%。</p>
+</section>
+
+<section>
+<div class="ask">
+<p><b>请回：</b></p>
+<ol>
+<li>这一版的样子可以吗？可以我就开始在 app 里做；哪里还不对直接说。</li>
+<li>tab 用了胶囊按钮（跟 Search 里的筛选一个样子），v2 是下划线文字。要换回去说一声。</li>
+</ol>
+</div>
+</section>
+</div>
+
+<script src="/demos/compare-v3/data.js"></script>
+<script>
+(function () {
+var DATA = window.COMPARE_DEMO;
+var BY = {};
+DATA.places.forEach(function (p) { BY[p.slug] = p; });
+var TRIO = ["windward", "three-bridges", "hillbrooke"];
+var WORK = { downtown: "Downtown", buckhead: "Buckhead", perimeter: "Perimeter", airport: "the airport" };
+var AMENITY = { pool: "a pool", clubhouse: "a clubhouse", tennis: "tennis courts", playground: "a playground", pickleball: "pickleball courts", gated: "a gate", golf: "golf", lake: "a lake", fitness: "a fitness center", trails: "trails", dogpark: "a dog park" };
+var AMENITY_WORD = { pool: "Pool", clubhouse: "Clubhouse", tennis: "Tennis courts", playground: "Playground", pickleball: "Pickleball", gated: "Gate", golf: "Golf", lake: "Lake", fitness: "Fitness center", trails: "Trails", dogpark: "Dog park" };
+var FEATURE = { mainBedroom: "Main-level bedroom", basement: "Basement", garage3: "Three-car garage" };
+var KIND = { house: "houses", townhome: "townhomes", condo: "condos" };
+var COUNT = ["", "", "two", "three", "four", "five"];
+var YOURS = { "below what sells in": "below what sells", "above what sells in": "above what sells", "any home in": "any home", "the typical home in": "the typical home", "the lower-priced homes in": "the lower end", "the higher-priced homes in": "the upper end" };
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function usd(n) {
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  return "$" + Math.round(n / 1000) + "K";
+}
+function num(n) { return Math.round(n).toLocaleString("en-US"); }
+function about(n) { return num(Math.round(n / 50) * 50); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function join(list) {
+  if (list.length <= 1) return list.join("");
+  return list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+}
+function cover(url) {
+  var m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(url || "");
+  return m ? "https://www.percho.co/api/photo/cover/" + m[1] : url;
+}
+function five(n) { return Math.round(n / 5) * 5; }
+function allWord(n) { return n === 2 ? "Both" : "All " + n; }
+function shortName(s) { return s.replace(/ Super Market.*$/, "").replace(/ Elementary School$/, " Elementary").replace(/ Middle School$/, " Middle").replace(/ High School$/, " High"); }
+
+/** The lowest and the highest, each only when clear of the next by `gap(next)`. */
+function ends(values, gap) {
+  var known = values.map(function (v, i) { return { v: v, i: i }; }).filter(function (x) { return x.v !== undefined && x.v !== null; });
+  known.sort(function (a, b) { return a.v - b.v; });
+  if (known.length < 2) return { lo: null, hi: null, spread: 0 };
+  var n = known.length;
+  return {
+    lo: known[1].v - known[0].v >= gap(known[1].v) ? known[0].i : null,
+    hi: known[n - 1].v - known[n - 2].v >= gap(known[n - 1].v) ? known[n - 1].i : null,
+    spread: known[n - 1].v - known[0].v,
+    wide: known[n - 1].v - known[0].v >= gap(known[n - 1].v)
+  };
+}
+
+function workOf(places, buyer) {
+  if (buyer && buyer.work) return buyer.work;
+  var best = "perimeter", spread = -1;
+  Object.keys(WORK).forEach(function (k) {
+    var v = places.map(function (p) { return p.commute && p.commute[k] ? p.commute[k].rush : null; }).filter(function (x) { return x !== null; });
+    if (v.length < 2) return;
+    var s = Math.max.apply(null, v) - Math.min.apply(null, v);
+    if (s > spread) { spread = s; best = k; }
+  });
+  return best;
+}
+function monthOf(p) {
+  var tax = Math.round((p.taxRate / 100) * p.price.mid / 12);
+  var util = p.utilities.reduce(function (a, r) { return a + r.usd; }, 0);
+  var hoa = Math.round(p.homes.duesMonthly || 0);
+  return { tax: tax, hoa: hoa, util: util, total: tax + hoa + util };
+}
+function meanShare(p) {
+  if (!p.schools.length) return undefined;
+  return p.schools.reduce(function (a, s) { return a + s.share; }, 0) / p.schools.length;
+}
+function groc(p) { return p.near.filter(function (n) { return n.label === "Groceries"; })[0]; }
+
+/** Every measured direction: each place's value, which end is the one to have, and the gap that counts. */
+function axesOf(places, work) {
+  var G = {
+    price: function (v) { return v * 0.05; }, sqft: function (v) { return v * 0.1; }, lot: function (v) { return Math.max(0.05, v * 0.25); },
+    built: function () { return 5; }, drive: function () { return 8; }, dues: function () { return 50; }, miles: function () { return 0.5; },
+    hospital: function () { return 1; }, share: function () { return 5; }, month: function () { return 50; }
+  };
+  var val = {
+    price: places.map(function (p) { return p.price ? p.price.mid : undefined; }),
+    sqft: places.map(function (p) { return p.homes && p.homes.sqft ? p.homes.sqft.mid : undefined; }),
+    lot: places.map(function (p) { return p.homes && p.homes.lotAcres ? p.homes.lotAcres.mid : undefined; }),
+    built: places.map(function (p) { return p.homes && p.homes.built ? p.homes.built.mid : undefined; }),
+    drive: places.map(function (p) { return p.commute && p.commute[work] ? p.commute[work].rush : undefined; }),
+    dues: places.map(function (p) { return p.homes && p.homes.duesMonthly !== undefined ? p.homes.duesMonthly : undefined; }),
+    groceries: places.map(function (p) { var g = groc(p); return g ? g.miles : undefined; }),
+    hospital: places.map(function (p) { return p.hospital ? p.hospital.miles : undefined; }),
+    share: places.map(meanShare),
+    month: places.map(function (p) { return monthOf(p).total; })
+  };
+  return {
+    val: val,
+    price: ends(val.price, G.price), sqft: ends(val.sqft, G.sqft), lot: ends(val.lot, G.lot), built: ends(val.built, G.built),
+    drive: ends(val.drive, G.drive), dues: ends(val.dues, G.dues), groceries: ends(val.groceries, G.miles),
+    hospital: ends(val.hospital, G.hospital), share: ends(val.share, G.share), month: ends(val.month, G.month)
+  };
+}
+
+function fit(price, b) {
+  if (!price) return null;
+  if (b.max < price.lo) return "below what sells in";
+  if (b.min > price.hi) return "above what sells in";
+  if (b.min <= price.lo && b.max >= price.hi) return "any home in";
+  if (b.min <= price.mid && price.mid <= b.max) return "the typical home in";
+  return b.max < price.mid ? "the lower-priced homes in" : "the higher-priced homes in";
+}
+
+// ── the parts ────────────────────────────────────────────────────────────
+
+function grid(n, inner, cls) { return '<div class="cols ' + (cls || "") + '" style="--n:' + n + '">' + inner + "</div>"; }
+function lead(text, small) { return '<div class="pad"><div class="lead">' + esc(text) + (small ? "<small>" + esc(small) + "</small>" : "") + "</div></div>"; }
+function heads(places) { return grid(places.length, places.map(function (p) { return "<div>" + esc(p.name) + "</div>"; }).join(""), "heads"); }
+/** value: "46", unit: "min", note under it, tag when it is the end to have. */
+function cell(c) {
+  if (!c || c.value === undefined || c.value === null || c.value === "") return '<div class="cell"><div class="fig blank">—</div></div>';
+  return '<div class="cell' + (c.tag ? " top" : "") + '"><div class="fig' + (c.words ? " wd" : "") + '">' + esc(c.value) + (c.unit ? "<i>" + esc(c.unit) + "</i>" : "") + "</div>" +
+    (c.note ? '<div class="nt">' + esc(c.note) + "</div>" : "") + (c.tag ? '<div class="tag">' + esc(c.tag) + "</div>" : "") + (c.you ? '<div class="yo">' + esc(c.you) + "</div>" : "") + "</div>";
+}
+/** A fact: its name, how far apart the places are, a figure a place. The same for every place is said once. */
+function row(places, title, gap, cells, before) {
+  var same = cells.length > 1 && cells.every(function (c) { return c && c.value !== undefined && !c.tag && c.value === cells[0].value && (c.unit || "") === (cells[0].unit || "") && (c.note || "") === (cells[0].note || ""); });
+  return '<div class="row"><div class="rt"><b>' + esc(title) + "</b>" + (gap ? "<span>" + esc(gap) + "</span>" : "") + "</div>" + (before || "") +
+    (same ? '<div class="all">' + allWord(places.length) + " <span>·</span> " + esc(cells[0].value + (cells[0].unit ? " " + cells[0].unit : "")) + (cells[0].note ? ' <span>· ' + esc(cells[0].note) + "</span>" : "") + "</div>" : grid(places.length, cells.map(cell).join(""))) + "</div>";
+}
+function apart(e, say) { return e.wide ? say(e.spread) + " apart" : "about the same"; }
+function tagAt(e, end, i, word) { return e[end] === i ? word : undefined; }
+
+// ── In short ─────────────────────────────────────────────────────────────
+
+var PORTAL = /zillow|redfin|realtor\.com|homes\.com|compass\.com|trulia/i;
+var USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
+function ownLines(list, good) {
+  return (list || []).filter(function (x) {
+    return !/minutes?\b|rush/i.test(x.line) && !PORTAL.test(x.source || "") && !(good && USUAL.test(x.line));
+  }).slice(0, 2).map(function (x) { return x.line; });
+}
+function ownOf(p) { return p.own || p.merged || p.codex || {}; }
+
+function shortTab(places, buyer, work) {
+  var A = axesOf(places, work), v = A.val;
+  var price = A.price, drive = A.drive;
+  // The page's one sentence: who leads on what.
+  var say = places.map(function (p, i) {
+    var is = [], has = [];
+    if (price.lo === i) is.push("the least expensive");
+    if (A.built.hi === i) is.push("the newest");
+    if (A.sqft.hi === i) has.push("the largest homes");
+    if (drive.lo === i) has.push("the shortest drive to " + WORK[work]);
+    var parts = [];
+    if (is.length) parts.push("is " + join(is.slice(0, 2)));
+    if (has.length) parts.push("has " + join(has.slice(0, 2)));
+    return parts.length ? p.name + " " + parts.join(" and ") : null;
+  }).filter(Boolean);
+  var headline = say.length ? say.join("; ") + "." : "On the figures these are close — the differences are in what each place is.";
+  var small = "";
+  if (buyer && buyer.budget) {
+    var fits = places.map(function (p) { var f = fit(p.price, buyer.budget); return f ? f + " " + p.name : null; }).filter(Boolean);
+    small = headline;
+    headline = "Your " + usd(buyer.budget.min) + "–" + usd(buyer.budget.max) + " buys " + join(fits) + ".";
+  }
+  var h = lead(headline, small);
+
+  places.forEach(function (p, i) {
+    var plus = [], minus = [];
+    var add = function (list, text, fig) { list.push({ text: text, fig: fig }); };
+    var driveP = function () { if (drive.lo === i) add(plus, "Shortest rush-hour drive", cap(WORK[work]) + " · " + v.drive[i] + " min"); };
+    var driveM = function () { if (drive.hi === i) add(minus, "Longest rush-hour drive", cap(WORK[work]) + " · " + v.drive[i] + " min"); };
+    if (buyer && buyer.work) { driveP(); driveM(); }
+    if (price.lo === i) add(plus, "Least expensive of the " + COUNT[places.length]);
+    if (price.hi === i) add(minus, "Most expensive of the " + COUNT[places.length]);
+    if (A.sqft.hi === i && A.lot.hi === i) add(plus, "Largest homes and lots", about(v.sqft[i]) + " sq ft · " + v.lot[i] + " ac");
+    else if (A.sqft.hi === i) add(plus, "Largest homes", about(v.sqft[i]) + " sq ft");
+    else if (A.lot.hi === i) add(plus, "Largest lots", v.lot[i] + " acre");
+    if (A.sqft.lo === i && A.lot.lo === i) add(minus, "Smallest homes and lots", about(v.sqft[i]) + " sq ft · " + v.lot[i] + " ac");
+    else if (A.sqft.lo === i) add(minus, "Smallest homes", about(v.sqft[i]) + " sq ft");
+    else if (A.lot.lo === i) add(minus, "Smallest lots", v.lot[i] + " acre");
+    if (!(buyer && buyer.work)) { driveP(); driveM(); }
+    if (A.built.hi === i) add(plus, "Newest homes");
+    if (A.built.lo === i) add(minus, "Oldest homes");
+    if (A.dues.lo === i) add(plus, "Lowest HOA fee");
+    if (A.dues.hi === i) add(minus, "Highest HOA fee");
+    if (A.groceries.lo === i) add(plus, "Closest groceries", shortName(groc(p).name) + ", " + v.groceries[i] + " mi");
+    var good = ownLines(ownOf(p).good, true), watch = ownLines(ownOf(p).watch, false);
+    var mine = (p.homes ? p.homes.amenities : []).filter(function (a) {
+      return places.every(function (q, j) { return j === i || !q.homes || q.homes.amenities.indexOf(a) < 0; });
+    }).filter(function (a) {
+      var word = AMENITY[a].replace(/^an? /, "").replace(/s$/, "");
+      return !good.some(function (l) { return l.toLowerCase().indexOf(word) >= 0; });
+    });
+    if (mine.length) add(plus, "Only one with " + join(mine.slice(0, 2).map(function (a) { return AMENITY[a]; })));
+    plus = plus.slice(0, 3).concat(good.map(function (l) { return { text: l }; }));
+    minus = minus.slice(0, 3).concat(watch.map(function (l) { return { text: l }; }));
+    var li = function (x, k) { return '<div class="li"><span class="mk ' + k + '">' + (k === "p" ? "+" : k === "m" ? "−" : "·") + "</span><span class=\"tx\">" + esc(x.text) + "</span>" + (x.fig ? "<em>" + esc(x.fig) + "</em>" : "") + "</div>"; };
+    var kinds = p.homes ? cap(join(p.homes.kinds.map(function (k) { return KIND[k]; }))) : "";
+    h += '<div class="pc"><div class="hd"><div class="th" style="background-image:url(\'' + cover(p.hero) + '\')"></div><div><b>' + esc(p.name) + "</b><span>" + esc(p.city + ", GA" + (kinds ? " · " + kinds : "")) + "</span></div></div>" +
+      '<div class="gl">' + p.card.map(function (c) { return "<div><b>" + esc(c[0]) + "</b><span>" + esc(c[1]) + "</span></div>"; }).join("") + "</div>" +
+      '<div class="ls">' + (plus.length ? plus.map(function (x) { return li(x, "p"); }).join("") : li({ text: "In between on price, size and the drive" }, "o")) + "</div>" +
+      (minus.length ? '<div class="tr">Trade-off</div><div class="ls t">' + minus.map(function (x) { return li(x, "m"); }).join("") + "</div>" : "") + "</div>";
+  });
+  return h;
+}
+
+// ── the six tabs of facts ────────────────────────────────────────────────
+
+function communityTab(places) {
+  var n = places.length;
+  var all = places[0].homes.amenities.filter(function (a) { return places.every(function (p) { return p.homes.amenities.indexOf(a) >= 0; }); });
+  var only = places.map(function (p, i) {
+    var mine = p.homes.amenities.filter(function (a) { return places.every(function (q, j) { return j === i || q.homes.amenities.indexOf(a) < 0; }); });
+    return mine.length ? "only " + p.name + " has " + join(mine.map(function (a) { return AMENITY[a]; })) : null;
+  }).filter(Boolean);
+  var headline = (all.length ? allWord(n) + " have " + join(all.map(function (a) { return AMENITY[a]; })) + "." : "") + (only.length ? " " + cap(only.join("; ")) + "." : "");
+  var h = lead(headline.trim()) + heads(places);
+  ["Entrance", "Pool", "Streets"].forEach(function (k) {
+    if (!places.every(function (p) { return p.photos[k]; })) return;
+    h += '<div class="row"><div class="rt"><b>' + k + "</b></div>" + grid(n, places.map(function (p) { return '<div class="pic" style="background-image:url(\'' + p.photos[k] + '\')"></div>'; }).join("")) + "</div>";
+  });
+  h += row(places, "Beyond " + (all.length ? join(all.map(function (a) { return AMENITY_WORD[a].toLowerCase(); })) : "the basics"), "", places.map(function (p) {
+    var more = p.homes.amenities.filter(function (a) { return all.indexOf(a) < 0; }).map(function (a) { return AMENITY_WORD[a]; });
+    return more.length ? { value: more.join(", "), words: true } : { value: "Nothing more", words: true };
+  }));
+  var A = axesOf(places, "perimeter");
+  h += row(places, "HOA fee", apart(A.dues, function (s) { return "$" + five(s); }), places.map(function (p, i) {
+    return { value: "$" + five(p.homes.duesMonthly), unit: "/mo", tag: tagAt(A.dues, "lo", i, "lowest") };
+  }));
+  return h;
+}
+
+function homesTab(places, buyer) {
+  var A = axesOf(places, "perimeter"), v = A.val;
+  var sorted = places.slice().sort(function (a, b) { return a.price.mid - b.price.mid; });
+  var h = lead("Homes sell around " + join(sorted.map(function (p) { return usd(p.price.mid) + " in " + p.name; })) + ".") + heads(places);
+  h += row(places, "Median price", apart(A.price, usd), places.map(function (p, i) {
+    var f = buyer && buyer.budget ? fit(p.price, buyer.budget) : null;
+    return { value: usd(p.price.mid), note: usd(p.price.lo) + " – " + usd(p.price.hi), tag: tagAt(A.price, "lo", i, "lowest"), you: f ? "Your budget: " + YOURS[f] : undefined };
+  }));
+  h += row(places, "Home type", "", places.map(function (p) { return { value: cap(join(p.homes.kinds.map(function (k) { return KIND[k]; }))), words: true }; }));
+  h += row(places, "Year built", apart(A.built, function (s) { return s + " years"; }), places.map(function (p, i) {
+    var b = p.homes.built; return { value: String(b.mid), note: b.lo + " – " + b.hi, tag: tagAt(A.built, "hi", i, "newest") };
+  }));
+  h += row(places, "Size", apart(A.sqft, function (s) { return about(s) + " sq ft"; }), places.map(function (p, i) {
+    var s = p.homes.sqft; return { value: num(s.mid), unit: "sq ft", note: num(s.lo) + " – " + num(s.hi), tag: tagAt(A.sqft, "hi", i, "largest") };
+  }));
+  h += row(places, "Lot", apart(A.lot, function (s) { return s.toFixed(2) + " acre"; }), places.map(function (p, i) {
+    var l = p.homes.lotAcres; return { value: String(l.mid), unit: "acre", note: l.lo + " – " + l.hi, tag: tagAt(A.lot, "hi", i, "largest") };
+  }));
+  h += row(places, "Bedrooms", "", places.map(function (p) { var b = p.homes.beds; return { value: b.lo === b.hi ? String(b.lo) : b.lo + " – " + b.hi }; }));
+  if (places.some(function (p) { return p.homes.features && p.homes.features.length; })) {
+    h += row(places, "Most homes have", "", places.map(function (p) {
+      var f = (p.homes.features || []).map(function (k) { return FEATURE[k]; });
+      return f.length ? { value: f.join(", "), words: true } : null;
+    }));
+  }
+  var rises = places.map(function (p) { var m = /([+−-]\d+)%/.exec(p.today.valueChange); return m ? Number(m[1].replace("−", "-")) : null; });
+  var since = (/since (\d{4})/.exec(places[0].today.valueChange) || [])[1];
+  var trend = "";
+  if (rises.every(function (r) { return r !== null; }) && since) {
+    var rl = Math.min.apply(null, rises), rh = Math.max.apply(null, rises);
+    trend = rh - rl <= 5 ? " Home values around " + (places.length === 2 ? "both" : "all " + places.length) + " are up " + (rl === rh ? rl : rl + "–" + rh) + "% since " + since + "."
+      : " Home values around them since " + since + ": " + places.map(function (p, i) { return p.name + " " + (rises[i] >= 0 ? "+" : "") + rises[i] + "%"; }).join(", ") + ".";
+  }
+  return h + '<div class="foot">From the homes sold here since Dec 2024 — ' + places.map(function (p) { return p.homes.sales; }).join(", ") + " sales. Under each figure, what most homes are." + esc(trend) + "</div>";
+}
+
+function convenienceTab(places, buyer, work) {
+  var A = axesOf(places, work), v = A.val;
+  var sorted = places.slice().sort(function (a, b) { return a.commute[work].rush - b.commute[work].rush; });
+  var h = lead((buyer && buyer.work ? "Your drive to " : "To ") + WORK[work] + " at rush hour: " + sorted.map(function (p, k) { return p.commute[work].rush + (k === 0 ? " minutes" : "") + " from " + p.name; }).join(", ") + ".") + heads(places);
+  var chips = '<div class="chips">' + Object.keys(WORK).map(function (k) { return '<button data-w="' + k + '"' + (k === work ? ' class="on"' : "") + ">" + cap(WORK[k].replace("the ", "")) + "</button>"; }).join("") + "</div>";
+  h += row(places, "Rush-hour drive", apart(A.drive, function (s) { return s + " min"; }), places.map(function (p, i) {
+    var c = p.commute[work]; return { value: String(c.rush), unit: "min", note: c.offPeak + " min off-peak", tag: tagAt(A.drive, "lo", i, "shortest") };
+  }), chips);
+  [["Groceries", "Nearest groceries"], ["Park", "Nearest park"], ["Hardware", "Nearest hardware store"]].forEach(function (k) {
+    var cells = places.map(function (p) { return p.near.filter(function (x) { return x.label === k[0]; })[0]; });
+    if (!cells.some(Boolean)) return;
+    var e = ends(cells.map(function (c) { return c ? c.miles : undefined; }), function () { return 0.5; });
+    h += row(places, k[1], apart(e, function (s) { return s.toFixed(1) + " mi"; }), cells.map(function (c, i) {
+      return c ? { value: String(c.miles), unit: "mi", note: shortName(c.name), tag: tagAt(e, "lo", i, "closest") } : null;
+    }));
+  });
+  return h + '<div class="foot">Drive times are for a Tuesday, leaving at 8:00 and at 10:00.</div>';
+}
+
+function schoolsTab(places) {
+  var A = axesOf(places, "perimeter");
+  var worst = Math.max.apply(null, places.map(function (p) { return Math.max.apply(null, p.schools.map(function (s) { return s.share; })); }));
+  var districts = places.map(function (p) { return p.district; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
+  var headline = (A.share.lo !== null ? places[A.share.lo].name + "'s schools stand highest." : allWord(places.length) + " are served by schools in Georgia's top " + worst + "%.") +
+    (districts.length > 1 ? " " + cap(COUNT[districts.length]) + " districts: " + join(districts) + "." : "");
+  var h = lead(headline) + heads(places);
+  ["Elementary", "Middle", "High"].forEach(function (level) {
+    var cells = places.map(function (p) { return p.schools.filter(function (x) { return x.level === level; })[0]; });
+    var e = ends(cells.map(function (s) { return s ? s.share : undefined; }), function () { return 5; });
+    h += row(places, level, e.wide ? e.spread + " points apart" : "about the same", cells.map(function (s, i) {
+      return s ? { value: "Top " + s.share + "%", note: shortName(s.name) + (s.distance ? " · " + s.distance : ""), tag: tagAt(e, "lo", i, "highest") } : null;
+    }));
+  });
+  h += row(places, "School district", "", places.map(function (p) { return { value: p.district, words: true }; }));
+  return h + '<div class="foot">Standing among Georgia\'s schools of the same level. The schools nearby, not an assignment — ask the district about an address.</div>';
+}
+
+function costTab(places) {
+  var A = axesOf(places, "perimeter");
+  var m = places.map(monthOf);
+  var order = places.map(function (p, i) { return i; }).sort(function (a, b) { return m[a].total - m[b].total; });
+  var h = lead("A month to hold the typical home, before the mortgage: " + "about " + join(order.map(function (i) { return "$" + num(five(m[i].total)) + " in " + places[i].name; })) + ".") + heads(places);
+  h += row(places, "A month to hold", apart(A.month, function (s) { return "$" + num(five(s)); }), places.map(function (p, i) {
+    return { value: "$" + num(five(m[i].total)), note: "tax, HOA, utilities", tag: tagAt(A.month, "lo", i, "lowest") };
+  }));
+  var et = ends(m.map(function (x) { return x.tax; }), function () { return 50; });
+  h += row(places, "Property tax", apart(et, function (s) { return "$" + num(five(s)); }), places.map(function (p, i) {
+    return { value: "$" + num(five(m[i].tax)), note: "est. " + p.taxRate + "% of " + usd(p.price.mid), tag: tagAt(et, "lo", i, "lowest") };
+  }));
+  h += row(places, "HOA fee", apart(A.dues, function (s) { return "$" + five(s); }), places.map(function (p, i) {
+    return { value: "$" + five(m[i].hoa), tag: tagAt(A.dues, "lo", i, "lowest") };
+  }));
+  var eu = ends(m.map(function (x) { return x.util; }), function () { return 50; });
+  h += row(places, "Power, water, trash", apart(eu, function (s) { return "$" + five(s); }), places.map(function (p, i) { return { value: "$" + five(m[i].util) }; }));
+  return h + '<div class="foot">Each a month. The tax is worked on the typical home sold here; the mortgage is not in any of them.</div>';
+}
+
+function safetyTab(places) {
+  var A = axesOf(places, "perimeter");
+  var floods = places.map(function (p) { return p.flood; });
+  var sameFlood = floods.every(function (f) { return f && f === floods[0]; });
+  var order = places.slice().sort(function (a, b) { return a.hospital.miles - b.hospital.miles; });
+  var headline = (sameFlood ? allWord(places.length) + " sit in a " + floods[0].split(" · ")[0].toLowerCase() + " zone. " : "") +
+    "The nearest hospital is " + order[0].hospital.miles + " miles from " + order[0].name + ", " + order[order.length - 1].hospital.miles + " from " + order[order.length - 1].name + ".";
+  var h = lead(headline) + heads(places);
+  h += row(places, "Nearest hospital", apart(A.hospital, function (s) { return s.toFixed(1) + " mi"; }), places.map(function (p, i) {
+    return { value: String(p.hospital.miles), unit: "mi", note: p.hospital.name, tag: tagAt(A.hospital, "lo", i, "closest") };
+  }));
+  h += row(places, "Flood zone", "", places.map(function (p) { var f = p.flood.split(" · "); return { value: f[0], note: f[1], words: true }; }));
+  return h + '<div class="foot">FEMA\'s flood map, read at the community\'s centre.</div>';
+}
+
+// ── the screen ───────────────────────────────────────────────────────────
+
+var TABS = [["short", "In short"], ["community", "Community"], ["homes", "Homes"], ["convenience", "Convenience"], ["schools", "Schools"], ["cost", "Cost"], ["safety", "Safety"]];
+var state = { buyer: null, work: null, tab: "short" };
+function render() {
+  var places = TRIO.map(function (s) { return BY[s]; });
+  var work = state.work || workOf(places, state.buyer);
+  var pane = {
+    short: function () { return shortTab(places, state.buyer, work); },
+    community: function () { return communityTab(places); },
+    homes: function () { return homesTab(places, state.buyer); },
+    convenience: function () { return convenienceTab(places, state.buyer, work); },
+    schools: function () { return schoolsTab(places); },
+    cost: function () { return costTab(places); },
+    safety: function () { return safetyTab(places); }
+  }[state.tab]();
+  var h = '<div class="pad"><div class="back">‹</div><div class="ptitle">Compare</div>' +
+    grid(places.length, places.map(function (p) {
+      return '<div><div class="ph" style="background-image:url(\'' + cover(p.hero) + '\')"></div><div class="nm"><b>' + esc(p.name) + "</b><span>" + esc(p.city) + "</span></div></div>";
+    }).join(""), "hero") + "</div>" +
+    '<div class="tabs">' + TABS.map(function (t) { return '<button data-t="' + t[0] + '"' + (t[0] === state.tab ? ' class="on"' : "") + ">" + t[1] + "</button>"; }).join("") + "</div>" + pane;
+  var el = document.getElementById("new");
+  var bar = el.querySelector(".tabs");
+  var left = bar ? bar.scrollLeft : 0;
+  el.innerHTML = h;
+  bar = el.querySelector(".tabs");
+  bar.scrollLeft = left;
+  var on = bar.querySelector(".on");
+  if (on && state.moved) bar.scrollLeft = Math.max(0, on.offsetLeft - bar.offsetWidth / 2 + on.offsetWidth / 2);
+}
+
+document.getElementById("buyer").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
+  state.buyer = b.getAttribute("data-b") === "1" ? { budget: { min: 650000, max: 850000 }, work: "perimeter" } : null;
+  state.work = null;
+  render();
+});
+document.getElementById("new").addEventListener("click", function (e) {
+  var t = e.target.closest("button[data-t]");
+  if (t) { state.tab = t.getAttribute("data-t"); state.moved = true; render(); return; }
+  var b = e.target.closest("button[data-w]");
+  if (!b) return;
+  state.work = b.getAttribute("data-w");
+  render();
+});
+
+var meta = DATA.fill || {};
+document.getElementById("fill").textContent = meta.text || "";
+if (meta.source) { document.getElementById("src").textContent = meta.source; document.getElementById("src").hidden = false; }
+var asked = /[?&]tab=([a-z]+)/.exec(location.search);
+if (asked && TABS.some(function (t) { return t[0] === asked[1]; })) { state.tab = asked[1]; state.moved = true; }
+if (/[?&]buyer=1/.test(location.search)) document.querySelector('#buyer button[data-b="1"]').click();
+else render();
+})();
+</script>
+</body>
+</html>
