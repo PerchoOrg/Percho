@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:52 UTC — phase1191: the five findings left from the 1.2.1 review, fixed before 1.3.0
+
+**Owner**: 「修好再上线1.3.0」, to "five of the review's findings are still open".
+**Fixed** (all JS; tests with each where the logic is a module's):
+1. **A heart tapped while signed out is no longer lost.** `state/saved.ts`: `toggle(id, kind, onSaved?)` keeps the save (`pendingSave`, the last one, ten minutes) and `syncSaved` makes it once the account's list is back — after the list, so the server's list cannot drop it — then runs `onSaved`. The feed's heart passes `recordVerdict(top, "right")`, `toggleLike` its `setVerdict`, so the like comes with it. Every other save button gets the save. 3 tests (made + liked; already on the account → left as it is, no second like; after ten minutes → dropped).
+   `app/listing/[id].tsx`: "Request a tour" while signed out opens the sheet by itself on coming back signed in — on focus, not on the session (the sheet is a `Modal` and the sign-in page is still leaving when the session arrives); a cancelled sign-in opens nothing.
+2. **Saved: a place un-hearted and hearted again no longer spins.** `state/saved-rows.ts` `refreshSavedRows` forgets `fetchedAt` for every id no longer saved, so putting it back within `FRESH_MS` fetches its row. 1 test.
+3. **The Potential tile never opens an empty sheet.** A place with a price but no `homeValue` (no Zillow series for its city, or under three points): the sheet draws the price and `priceBasis` — "median price · the middle of 42 sales here", or "median price · Suwanee's, from 1,204 sales there" for a city's price. Two lines in `lang-words/places.ts` in the four languages. 3 tests, one that both lines are read in zh / ko / es / vi.
+4. **A film picked from the row plays, the page's own one too.** `app/community/[slug].tsx`: the hero's key carries whether a film was picked, so picking the film the page opened on (same url) leaves the photos for the film.
+5. **The same shared link twice in one launch puts its card on top again.** `app/(tabs)/feed.tsx`: once `shared` is cleared, `consumedShare` is forgotten; a param left in place after `setParams` (the Dove Lake case, 2026-12-16) stays consumed.
+**Not touched**: the "$0/mo" HOA reading (a data question, his) and the double-unsave rollback (plausible only).
+**Checks**: typecheck green; tests mobile 1562 (7 new), web 2708; unreachable ok; the changed files lint clean but `feed.tsx`'s old `useExhaustiveDependencies` at the deck effect (on main before this).
+**Next**: 1.3.0 rebuilt from main as 42 (40 is left in EAS, never sent); OTA of these five to 36 / 37 / 34 / 33 only on his word.
+
 ## 2026-12-23 09:50 UTC — phase1189: research runs ahead of the films, for as long as the Codex plan has allowance
 
 **Owner**: 「从现在开始 不间断的用codex跑research 不要浪费5h的额度 你来决定用什么方式触发。选择下一个community 的方式就是从admin fmls phase 1 target里按照从大到小的顺序」.

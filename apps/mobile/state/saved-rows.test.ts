@@ -125,6 +125,20 @@ describe("saved rows", () => {
 		expect(useSavedRowsStore.getState()).toMatchObject({ rows: {}, areas: {} });
 	});
 
+	it("fetches a save again when it is removed and put back (phase1191)", async () => {
+		const id = nextId();
+		useSavedStore.setState({ items: [{ id, kind: "community" }] });
+		await flush();
+		useSavedStore.setState({ items: [] });
+		await flush();
+		useSavedStore.setState({ items: [{ id, kind: "community" }] });
+		await flush();
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(useSavedRowsStore.getState().rows[id]).toMatchObject({
+			status: "ready",
+		});
+	});
+
 	it("does not bring back a save removed while its fetch was out", async () => {
 		const id = nextId();
 		useSavedStore.setState({ items: [{ id, kind: "community" }] });

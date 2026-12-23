@@ -318,8 +318,10 @@ export default function CommunityWhyScreen() {
 				 * structure is known.
 				 */}
 				<TourHero
-					// A picked film starts from its own first place.
-					key={videoUrl ?? "none"}
+					// A picked film starts from its own first place — the one the
+					// page opened on too, picked while its photos show (phase1191:
+					// same url, same key, and the hero stayed on the photos).
+					key={`${videoUrl ?? "none"}${pickedFilm === null ? "" : ":picked"}`}
 					watchId={`community/${slug}`}
 					width={width}
 					height={heroH}

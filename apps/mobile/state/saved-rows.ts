@@ -209,6 +209,10 @@ export function refreshSavedRows(): void {
 	if (!hydrated) return;
 
 	const saved = new Set(items.map((i) => i.id));
+	// A removed save forgets when it was fetched: put back within FRESH_MS it
+	// was skipped below and sat with no row, a spinner, once the tab let go
+	// of the card it had kept (phase1191).
+	for (const id of fetchedAt.keys()) if (!saved.has(id)) fetchedAt.delete(id);
 	const { rows, areas } = useSavedRowsStore.getState();
 	const stale = (kept: Record<string, unknown>) =>
 		Object.keys(kept).some((id) => !saved.has(id));
