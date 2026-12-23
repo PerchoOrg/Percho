@@ -97,6 +97,8 @@ export type MessageMedia = {
  * the card's facts, and what Homes filters and maps it by.
  */
 export type ClientHome = MessageHome & {
+	/** Its page on the site, for a client who is sent a link; null where it has none. */
+	url: string | null;
 	city: string | null;
 	lat: number | null;
 	lng: number | null;

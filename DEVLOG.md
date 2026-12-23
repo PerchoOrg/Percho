@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 08:28 UTC — phase1179: sent only when it was — a draft is in nobody's conversation, a closed share sheet sends nothing; homes go by link or in the app as a list does; an agent sends communities and homes to anybody
+
+**Owner**, after phase1177.1's OTA, quoting my line on the last step: 「如果我是agent 身份 那就可以发communities / homes. 不论对方是什么身份 / 每次分享到最后 即使没有点击send link 这个message还是会在站内发出去 这是不准确的 存草稿就好 / homes分享 也是一样的逻辑 如果没有app就默认是share link」; and while this was being built, with a screenshot of the last step for `t5`: 「去掉这些绿框框 干扰」.
+**Found**: "Create picks" makes the list (a draft), and the agent's page of that client drew every list of theirs, a draft too — so a list stood in the conversation the moment it was made, sent or not. And since phase914 any close of the share sheet counted as a send.
+**Built**
+1. *A draft is in nobody's thread* (`lib/messages/rules.ts` `timeline`): the agent's side leaves drafts out as the buyer's always did. A draft is on Community Picks, and the client's row still says "Draft, not sent yet".
+2. *A closed share sheet sends nothing* (`lib/agent/share-out.ts`, used by the last step of Send picks, the preview's and a list's own Share link, and Homes): only a sheet iOS says went marks a list shared. Because iOS calls some real shares dismissed (phase914's reason for counting every close), two ways back: after a sheet closes the foot offers "Sent it already? Mark as sent"; and a list its client opens is no longer a draft (`seen` in `lib/picks/server.ts`).
+3. *The green note is gone* (`SendWay` draws nothing for a client with no account; the button, "Share the link", says it). The two rows for a client with the app stay.
+4. *Homes go as a list goes* (`app/agent/client-homes.tsx`): to a client with no account, "Share the link" / "Share 2 links" — the share sheet with each home's address over its page on the site (`homesText`; `ClientHome.url`, `/v/fmls/<id>`), and only once they have gone, each home into the conversation with `quiet` (no notice of ours: `agentMessageSchema.quiet`), where the client finds it when they have the app. To a client with the app, "Send 1 home in the app", with the same two rows to pass links on instead.
+5. *An agent sends communities and homes whoever they write to* (`app/messages/[id].tsx`): in a conversation where the reader is an agent themselves — one agent writing to another — the ＋ is Photos and videos · Communities · Homes, not From Saved. Homes is the same page with `agentId` (`GET /api/mobile/agent/homes`, the homes with no list or heart to mark them by; sent by the buyer's route). Communities is `app/agent/send-communities.tsx`: Send picks' second step as a picker of its own, each community ticked going as its card.
+**Decisions, mine, to tell him**
+- To another agent, communities go as cards and not as a list of Community Picks: a list is an agent's to a client, and in that conversation the two stand the other way round — a list would open a second conversation between the same two people.
+- No question after a closed sheet; a line to tap instead. `send.tsx` (new homes of a list) has treated a closed sheet as not sent since phase888.
+**Reverses**: phase914's "any close counts"; phase1177's green note (an hour old); phase1137's draft card on the client's page.
+**Checks**: typecheck clean; tests mobile 1546, web 2688; no unreachable file; touched files lint clean. In headless Chrome, the share sheet made to close or to go: a closed sheet patches nothing and the foot offers Mark as sent, which then marks and ends on the client's page; homes to a client with no account share two links and are recorded only after (`quiet`), to one with the app go in the app or, chosen, by link; an agent in a conversation with an agent has the three rows, sends two communities as two messages and a home by the buyer's route; a buyer still has From Saved.
+**Not checked**: on a phone; which share targets iOS reports as dismissed on his (WeChat is the one to watch).
+**Waiting for 「ota」**: the app half (patch on phase1177.1's tags). The server half is live with the merge: drafts leave the agent's conversations on phones at once.
+
 ## 2026-12-23 08:13 UTC — phase1178: the pipeline's Codex runs show in the Codex app
 
 **Owner**: 「我们已经开始调用codex做一些research了 在哪里可以看到那些记录？」, then 「我是想在codex的ui 里看到这些调用的记录」.

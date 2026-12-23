@@ -219,13 +219,13 @@ describe('timeline', () => {
     expect(items[1]).toMatchObject({ mine: true });
   });
 
-  it('keeps a draft and a closed list from the buyer', () => {
-    const hidden = [
-      { ...picks, draft: true },
-      { ...picks, id: 'p2', closed: true },
-    ];
-    expect(timeline('buyer', [], hidden, new Map())).toEqual([]);
-    expect(kinds(timeline('agent', [], hidden, new Map()))).toContain('picks');
+  it('keeps a closed list from the buyer, and a draft from both', () => {
+    const closed = [{ ...picks, id: 'p2', closed: true }];
+    expect(timeline('buyer', [], closed, new Map())).toEqual([]);
+    expect(kinds(timeline('agent', [], closed, new Map()))).toContain('picks');
+    const draft = [{ ...picks, draft: true }];
+    expect(timeline('buyer', [], draft, new Map())).toEqual([]);
+    expect(timeline('agent', [], draft, new Map())).toEqual([]);
   });
 
   it('carries the community a message was sent from', () => {

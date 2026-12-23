@@ -273,6 +273,7 @@ export function StepCommunities({
 	onFace,
 	keptMap,
 	onToggle,
+	line = `Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`,
 }: {
 	filters: FinderFilters;
 	onFilters: () => void;
@@ -295,6 +296,8 @@ export function StepCommunities({
 	/** Where the map was, for coming back to it. */
 	keptMap: RefObject<KeptMap | null>;
 	onToggle: (id: string) => void;
+	/** What is said under the title; another where the communities are not a client's list. */
+	line?: string;
 }) {
 	const [query, setQuery] = useState("");
 	/** The box has the keyboard, and the foot with it: the Map button stands aside. */
@@ -406,10 +409,7 @@ export function StepCommunities({
 				keyboardDismissMode="on-drag"
 				ListHeaderComponent={
 					<View style={s.listHead}>
-						<Question
-							title="Choose communities"
-							line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
-						/>
+						<Question title="Choose communities" line={line} />
 					</View>
 				}
 				// The header is 0; the row is the first of the data.
@@ -800,12 +800,7 @@ export function StepMessage({
 				value={langOf(client)}
 				onChange={(lang) => onLang(client, lang)}
 			/>
-			<SendWay
-				who={greeting(client)}
-				inApp={inApp}
-				byLink={byLink}
-				onByLink={onByLink}
-			/>
+			<SendWay inApp={inApp} byLink={byLink} onByLink={onByLink} />
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />
 				<TextInput
@@ -841,37 +836,27 @@ export function StepMessage({
 }
 
 /**
- * How the list gets to the client, said before it is sent (phase1177; owner,
- * 2026-12-23, of "Send link" and "Send" on this step: 「send的时候有点confuse到底
- * 是send 网页链接还是in app message」, then of `/demos/client-chat-v3`: 「没有app
- * 默认发链接 同时in app message 也会发一条记录 如果之后注册登陆可以看到」, 「有app
- * 默认发站内 同时给选项可以发送网页链接」).
+ * How a list or a home gets to a client who has the app: in their conversation
+ * unless the agent would sooner pass a link on (phase1177; owner, 2026-12-23,
+ * of "Send link" and "Send" on the last step: 「send的时候有点confuse到底是send
+ * 网页链接还是in app message」, then 「有app 默认发站内 同时给选项可以发送网页链接」).
+ * The button under it is named for the one chosen.
  *
- * A client with no account can only be sent a link, which the agent passes on;
- * the list stands in their conversation all the same, and is the client's
- * there once they sign in and open it. A client with the app is sent it in the
- * conversation unless the agent would sooner pass a link on.
+ * A client with no account has no choice to make — a link, which the agent
+ * passes on — and nothing is drawn for them: the button says "Share the link".
+ * A pale green note stood here saying so for an hour (phase1177), which the
+ * owner took off on his phone: 「去掉这些绿框框 干扰」 (phase1179).
  */
-function SendWay({
-	who,
+export function SendWay({
 	inApp,
 	byLink,
 	onByLink,
 }: {
-	who: string;
 	inApp: boolean;
 	byLink: boolean;
 	onByLink: (byLink: boolean) => void;
 }) {
-	if (!inApp)
-		return (
-			<View style={s.way}>
-				<Text style={s.wayTitle}>A link you send yourself</Text>
-				<Text style={s.waySub}>
-					{`${who} will get this as a web link: share it by text, WeChat or email. It stays in your conversation too, for when they have the app.`}
-				</Text>
-			</View>
-		);
+	if (!inApp) return null;
 	const row = (link: boolean, title: string, sub: string) => (
 		<Pressable
 			style={[s.wayRow, link && s.wayRule]}
@@ -895,15 +880,6 @@ function SendWay({
 }
 
 const s = StyleSheet.create({
-	way: {
-		borderRadius: radii.tile,
-		backgroundColor: explore.posBg,
-		paddingHorizontal: 14,
-		paddingVertical: 11,
-		marginBottom: 12,
-	},
-	wayTitle: { ...textStyles.headline, fontSize: 16, color: explore.posInk },
-	waySub: { ...textStyles.footnote, color: colors.ink, marginTop: 2 },
 	ways: {
 		borderWidth: 1,
 		borderColor: colors.border,

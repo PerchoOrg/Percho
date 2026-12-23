@@ -181,8 +181,11 @@ export type ThreadList = {
 /**
  * A thread in time: the messages, the lists, and what the buyer did with
  * them. The buyer sees their own notes but no line about their own hearts, no
- * list that is a draft or closed, and not that the agent can see they opened
- * it.
+ * list that is closed, and not that the agent can see they opened it.
+ *
+ * A list made and not yet sent is in nobody's thread (phase1179; owner, of a
+ * draft's card standing in the conversation: 「即使没有点击send link 这个message
+ * 还是会在站内发出去 这是不准确的 存草稿就好」): it is a draft, on Community Picks.
  */
 export function timeline(
   side: 'buyer' | 'agent',
@@ -191,7 +194,7 @@ export function timeline(
   places: ReadonlyMap<string, MessagePlace>,
   homes: ReadonlyMap<string, MessageHome> = new Map(),
 ): ThreadItem[] {
-  const shown = side === 'agent' ? lists : lists.filter((l) => !l.draft && !l.closed);
+  const shown = lists.filter((l) => !l.draft && (side === 'agent' || !l.closed));
   const items: ThreadItem[] = [
     ...shown.flatMap((l): ThreadItem[] => {
       const answerOf = new Map(l.answers.map((a) => [a.placeId, a]));

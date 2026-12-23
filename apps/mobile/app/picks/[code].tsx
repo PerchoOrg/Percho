@@ -13,7 +13,6 @@ import {
 	Text as NativeText,
 	Pressable,
 	ScrollView,
-	Share,
 	StyleSheet,
 	View,
 	useWindowDimensions,
@@ -87,6 +86,7 @@ import {
 	sendText,
 } from "../../lib/agent/picks";
 import { sentTo } from "../../lib/agent/sent-to";
+import { shareOut } from "../../lib/agent/share-out";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { askForPush } from "../../lib/push/device";
 import { SHARE_HOST } from "../../lib/share/share-link";
@@ -226,9 +226,9 @@ export default function BuyerPicksScreen() {
 	/** From the preview: the client's own link; sharing a draft makes it Active (phase921). */
 	const share = async () => {
 		if (!open) return;
-		await Share.share({
-			message: sendText(open.title, `${SHARE_HOST}/p/${open.code}`),
-		}).catch(() => null);
+		// Sent only when it was (phase1179): a sheet closed leaves a draft a draft.
+		if (!(await shareOut(sendText(open.title, `${SHARE_HOST}/p/${open.code}`))))
+			return;
 		if (mine?.draft) {
 			const r = await updatePick(mine.id, { shared: true });
 			if (r.ok) setMine({ ...mine, draft: false });

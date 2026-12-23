@@ -1470,7 +1470,13 @@ export async function seen(
   if (!row) return false;
   const db = createUncachedServiceClient();
   const now = new Date().toISOString();
-  const { error } = await db.from('community_picks').update({ opened_at: now }).eq('id', row.id);
+  // A list its client has opened was sent, whatever the share sheet said of it
+  // (phase1179): iOS calls some real shares dismissed, and the app now keeps a
+  // list a draft until it knows better.
+  const { error } = await db
+    .from('community_picks')
+    .update({ opened_at: now, ...(row.draft ? { draft: false } : {}) })
+    .eq('id', row.id);
   if (error) throw new Error(`community_picks opened: ${error.message}`);
   const inList =
     what.communityId !== undefined &&
