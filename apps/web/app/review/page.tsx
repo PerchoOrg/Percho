@@ -317,7 +317,7 @@ export default async function ReviewPage({
       )}
       {tracked.length > 0 ? (
         <div className="mt-4 rounded-[10px] border border-line bg-surface p-3 text-sm">
-          <div className="font-semibold">On show without community footage · {tracked.length}</div>
+          <div className="font-semibold">Films without community footage · {tracked.length}</div>
           <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">
             Filmed from the places around them. Film again when photos of the community itself come
             in (an agent's Spotlight, a shoot).

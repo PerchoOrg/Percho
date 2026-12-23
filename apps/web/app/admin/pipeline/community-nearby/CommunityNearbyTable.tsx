@@ -33,6 +33,8 @@ export type CommunityNearbyRow = {
 const STATES: Record<TourState, { label: string; tone: string; rank: number }> = {
   stuck: { label: 'Stuck', tone: 'bg-red-50 text-red-700 border-red-200', rank: 0 },
   failed: { label: 'Failed', tone: 'bg-red-50 text-red-700 border-red-200', rank: 1 },
+  toReview: { label: 'To review', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 2 },
+  noFootage: { label: 'No footage', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 2 },
   working: { label: 'In progress', tone: 'bg-blue-50 text-blue-700 border-blue-200', rank: 2 },
   live: { label: 'Live', tone: 'bg-emerald-50 text-emerald-700 border-emerald-200', rank: 3 },
   withdrawn: { label: 'Withdrawn', tone: 'bg-amber-50 text-amber-700 border-amber-200', rank: 4 },

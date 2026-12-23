@@ -81,11 +81,11 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<{
   activity: Map<string, TourActivity>;
   picks: Map<string, FilmPick>;
 }> {
-  const [runsRes, asmRes] = (await Promise.all([
+  const [runsRes, asmRes, boardsRes] = (await Promise.all([
     supabase
       .from('community_tour_runs')
       .select(
-        'community_id, status, updated_at, researched:step_results->agent_research->agents->gemini_a->ok',
+        'id, community_id, status, updated_at, researched:step_results->agent_research->agents->gemini_a->ok',
       )
       .order('updated_at', { ascending: false })
       .limit(ACTIVITY_LIMIT),
@@ -94,15 +94,25 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<{
       .select('id, community_id, status, created_at, updated_at, error, cf_stream_uid')
       .order('updated_at', { ascending: false })
       .limit(ACTIVITY_LIMIT),
+    supabase
+      .from('film_boards')
+      .select('community_id, state')
+      .not('community_id', 'is', null)
+      .not('state', 'in', '(closed,show)'),
   ])) as [
     { data: TourRunRow[] | null; error: { message: string } | null },
     {
       data: (TourAssemblyRow & { id: string; created_at: string })[] | null;
       error: { message: string } | null;
     },
+    {
+      data: { community_id: string | null; state: string }[] | null;
+      error: { message: string } | null;
+    },
   ];
   if (runsRes.error) throw new Error(`tour runs query failed: ${runsRes.error.message}`);
   if (asmRes.error) throw new Error(`tour assemblies query failed: ${asmRes.error.message}`);
+  if (boardsRes.error) throw new Error(`film boards query failed: ${boardsRes.error.message}`);
   const runs = runsRes.data ?? [];
   const assemblies = asmRes.data ?? [];
 
@@ -120,8 +130,28 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<{
     pois = data ?? [];
   }
 
+  const activity = foldTourActivity({ runs, assemblies, pois, boards: boardsRes.data ?? [] });
+  // Why a place with no film has none is in its run's results, which are large:
+  // read for those places alone.
+  const filmless = [...activity.values()].filter((a) => a.runId && a.lastCut?.outcome !== 'live');
+  if (filmless.length > 0) {
+    const { data, error } = (await supabase
+      .from('community_tour_runs')
+      .select('id, refused:step_results->plan->>error')
+      .in(
+        'id',
+        filmless.map((a) => a.runId as string),
+      )) as {
+      data: { id: string; refused: string | null }[] | null;
+      error: { message: string } | null;
+    };
+    if (error) throw new Error(`tour refusals query failed: ${error.message}`);
+    const refused = new Map((data ?? []).map((r) => [r.id, r.refused]));
+    for (const a of filmless) a.refused = refused.get(a.runId as string) ?? null;
+  }
+
   return {
-    activity: foldTourActivity({ runs, assemblies, pois }),
+    activity,
     picks: pickFilms(assemblies.map((a) => ({ ...a, placeId: a.community_id }))),
   };
 }
@@ -207,6 +237,8 @@ async function loadCommunities(q?: string): Promise<{
     withdrawn: 0,
     failed: 0,
     researched: 0,
+    toReview: 0,
+    noFootage: 0,
     stuck: 0,
     working: 0,
     none: 0,
@@ -252,16 +284,21 @@ export default async function CommunityNearbyIndex({
   const { rows, matches, states } = await loadCommunities(query);
   const tiles: [string, number, string][] = [
     ['Live', states.live, 'a film buyers can watch'],
+    ['To review', states.toReview, 'a storyboard waiting on /review'],
     ['Off air', states.offAir, 'cut, waiting for review'],
     ['In progress', states.working, 'a run is moving'],
-    ['Stuck', states.stuck, 'a run has not moved for a day'],
+    ['No footage', states.noFootage, 'no photo of the community itself, so no film'],
     ['Failed', states.failed, 'the last cut did not render'],
     ['Withdrawn', states.withdrawn, 'taken down, waiting for footage'],
+    // Only what stopped with no reason of its own, so rarely there.
+    ...(states.stuck > 0
+      ? [['Stuck', states.stuck, 'a run has not moved for a day'] as [string, number, string]]
+      : []),
   ];
   return (
     <div className="space-y-3">
       <AddPlace />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
         {tiles.map(([label, value, sub]) => (
           <div key={label} className="rounded-2xl border border-line bg-surface p-4">
             <div className="text-ink2 text-xs">{label}</div>

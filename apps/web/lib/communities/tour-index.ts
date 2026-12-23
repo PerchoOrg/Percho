@@ -15,6 +15,7 @@
 
 export type TourRunRow = {
   community_id: string;
+  id?: string;
   /** `community_tour_runs.status`: researching → … → review → … → assembled. */
   status: string;
   updated_at: string | null;
@@ -39,6 +40,10 @@ export type TourAssemblyRow = {
  *   failed     its newest cut failed to render
  *   researched no film, and its run holds research and nothing after it: made
  *              ahead of the film (`research-loop.ts`, phase1189), waiting on nobody
+ *   toReview   no film on show, and its storyboard waits on /review (phase1192)
+ *   noFootage  no film: the plan found no picture of the community itself, or a
+ *              reviewer set its board aside for photos (phase1192 — such a run
+ *              read "stuck" for good, though nothing was broken)
  *   stuck      no film, and its run has not moved for a day
  *   working    no film yet, run in progress
  *   none       the pipeline has not touched it
@@ -48,6 +53,8 @@ export type TourState =
   | 'withdrawn'
   | 'failed'
   | 'researched'
+  | 'toReview'
+  | 'noFootage'
   | 'stuck'
   | 'working'
   | 'none';
@@ -66,6 +73,12 @@ export type TourActivity = {
   stage: string | null;
   /** That run's research answered. */
   researched: boolean;
+  /** That run's id, for the page to ask why it has no film. */
+  runId: string | null;
+  /** What its plan said when it refused (`step_results.plan`); set by the page. */
+  refused: string | null;
+  /** The state of its open storyboard: review, fixing, rendering or waiting. */
+  board: string | null;
   poiCount: number;
   poiApproved: number;
   videosReady: number;
@@ -85,6 +98,9 @@ function empty(): TourActivity {
     runCount: 0,
     stage: null,
     researched: false,
+    runId: null,
+    refused: null,
+    board: null,
     poiCount: 0,
     poiApproved: 0,
     videosReady: 0,
@@ -115,6 +131,8 @@ export function foldTourActivity(input: {
   runs: TourRunRow[];
   assemblies: TourAssemblyRow[];
   pois: TourPoiRow[];
+  /** Storyboards neither closed nor on show. */
+  boards?: { community_id: string | null; state: string }[];
 }): Map<string, TourActivity> {
   const out = new Map<string, TourActivity>();
   const at = (id: string): TourActivity => {
@@ -135,6 +153,7 @@ export function foldTourActivity(input: {
     if (a.stage === null || ts >= (stageAt.get(r.community_id) ?? Number.NEGATIVE_INFINITY)) {
       a.stage = r.status;
       a.researched = r.researched === true;
+      a.runId = r.id ?? null;
       stageAt.set(r.community_id, ts);
     }
   }
@@ -155,6 +174,8 @@ export function foldTourActivity(input: {
       };
     }
   }
+
+  for (const b of input.boards ?? []) if (b.community_id) at(b.community_id).board = b.state;
 
   for (const p of input.pois) {
     const a = at(p.community_id);
@@ -189,9 +210,14 @@ const RESTING = new Set(['assembled', 'failed']);
 export function tourState(a: TourActivity | undefined, now: number): TourState {
   if (!a || (a.runCount === 0 && !a.lastCut)) return 'none';
   if (a.lastCut?.outcome === 'live') return 'live';
+  // A board is newer work than a film taken down, and moves at its reviewer's pace.
+  if (a.board === 'review') return 'toReview';
+  if (a.board === 'waiting') return 'noFootage';
+  if (a.board) return 'working';
   if (a.lastCut?.outcome === 'withdrawn') return 'withdrawn';
   // `resolve` is the first step to move a run's status.
   if (a.stage === 'researching' && a.researched) return 'researched';
+  if (a.refused === 'no_community_footage') return 'noFootage';
   if (a.stage && !RESTING.has(a.stage)) {
     return now - millis(a.lastActivityAt) > STUCK_AFTER_MS ? 'stuck' : 'working';
   }

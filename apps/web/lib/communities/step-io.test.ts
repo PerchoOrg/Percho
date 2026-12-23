@@ -151,6 +151,25 @@ describe('communityStepIO', () => {
       { title: 'Reason', text: 'town: shops' },
     ]);
   });
+  it('says why a plan was refused, and does not pass the first arrangement off as one', () => {
+    const { narration, ...draft } = run.photos;
+    expect(narration).toBeDefined();
+    const refused = {
+      ...run,
+      photos: draft,
+      plan: { error: 'no_community_footage', message: 'no shot from the community itself' },
+    };
+    const io = communityStepIO('plan', refused, ctx);
+    expect(io?.summary[0]).toEqual([
+      'Error',
+      'no_community_footage: no shot from the community itself',
+    ]);
+    expect(rows('plan', 'Shots', refused)).toEqual([]);
+    expect(rows('plan', 'Why photos were left out', refused)).toEqual([]);
+    expect(communityStepIO('generate', refused, ctx)?.reads).toEqual([
+      'plan: refused, no shot list',
+    ]);
+  });
   it('shows every step of an empty run as not run, and none it does not know', () => {
     const steps = ['research', 'resolve', 'photos', 'ingest', 'listings', 'schools', 'tag'];
     const later = ['fingerprint', 'around', 'plan', 'generate', 'explore', 'assemble'];

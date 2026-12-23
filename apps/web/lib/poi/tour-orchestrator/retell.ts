@@ -149,7 +149,6 @@ THE LINES
 - Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver([{}])} words at most, so nearly every line runs over two or more.
 - THE LAST PICTURE is number ${ask.frames.length}, ${ask.frames.at(-1)?.place}. ${ask.telling === 'neighbor' ? 'The last line begins from what is there and turns home in its words. It does not say "here" or "back home" as if the picture showed it.' : 'The last line is about it, and stops there.'}${ask.frames.some((f) => f.away) && ask.telling !== 'neighbor' ? `\n- ${MILES_RULE}` : ''}
 - The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}. 
-- A COMMUNITY TOO NEW TO HAVE A STORY: parcels, approvals, permits, a builder's announcements are paperwork, and nobody repeats paperwork. Never open or close on them. Say plainly and kindly that the place is new, or tell the one thing about how it was laid out that a person living there would notice, and let the stories be the ones around it.
 
 ${houseRules(ask)}
 

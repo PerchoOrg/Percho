@@ -159,6 +159,13 @@ describe('which telling a film gets', () => {
     expect(tellingForCommunity({ stories: 0, own: 1, used: {} }).key).toBe('guide');
   });
 
+  it('gives a community no picture shows a guide, never a neighbor at its gate', () => {
+    const told = tellingForCommunity({ stories: 7, own: 0, unseen: true, used: { guide: 1 } });
+    expect(told.key).toBe('one-story');
+    expect(told.why).toContain('no picture of it');
+    expect(tellingForCommunity({ stories: 0, own: 0, unseen: true, used: {} }).key).toBe('guide');
+  });
+
   it('and of the ways that fit, takes the one its city has heard least', () => {
     const used = { neighbor: 3, 'one-story': 1 };
     expect(tellingForCommunity({ stories: 7, own: 3, used }).key).toBe('one-story');

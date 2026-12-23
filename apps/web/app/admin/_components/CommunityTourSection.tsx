@@ -204,9 +204,18 @@ export function CommunityTourSection({
   // off the thing that produced it beats inferring it from `tag`'s phase.
   const filterResult = run?.step_results.filter as { phase?: string } | undefined;
 
-  /** Clips the current plan needs, and how many are actually rendered. */
-  const plannedShots = ((run?.step_results.photos as { shots?: PlanShot[] } | undefined)?.shots ??
-    []) as PlanShot[];
+  /**
+   * Clips the current plan needs, and how many are actually rendered. The fetch
+   * leaves a first arrangement of its own in the same place; only a plan has
+   * lines, so without them there is none (phase1192: a community whose plan was
+   * refused showed Plan done and Render waiting).
+   */
+  const planResult = run?.step_results.photos as
+    | { shots?: PlanShot[]; narration?: unknown }
+    | undefined;
+  const plannedShots = (planResult?.narration ? planResult.shots : undefined) ?? [];
+  /** What the plan said when it refused; null once one stands. */
+  const refusal = run?.step_results.plan as { error?: string; message?: string } | null | undefined;
   // READY, not merely present: the clips endpoint returns pending and failed
   // rows too, and counting those as rendered would turn Render green the
   // instant the queue was written — the same mistake as Assemble.
@@ -228,7 +237,10 @@ export function CommunityTourSection({
    */
   // A city's film has no review stop (phase886): it runs from tags to script.
   const awaitingReview =
-    placeKind === 'community' && filterResult?.phase === 'review' && plannedShots.length === 0;
+    placeKind === 'community' &&
+    filterResult?.phase === 'review' &&
+    plannedShots.length === 0 &&
+    !refusal?.error;
 
   /** The newest assembly for the run on screen. */
   const latestAssembly = assemblies.find((a) => a.run_id === run?.id) ?? assemblies[0];
@@ -283,6 +295,7 @@ export function CommunityTourSection({
     // `review` has no server step, and `plan` writes back into the photos
     // result rather than a key of its own. Both are "done" once a shot list
     // exists — planning is the only thing that can follow the review.
+    if (s === 'plan' && refusal?.error) return 'failed';
     if (s === 'review' || s === 'plan') {
       return plannedShots.length > 0 ? 'done' : 'idle';
     }
@@ -501,7 +514,7 @@ export function CommunityTourSection({
    * column").
    */
   const planByPhoto = Object.fromEntries(
-    ((run?.step_results.photos as { shots?: PlanShot[] } | undefined)?.shots ?? []).map((sh) => [
+    plannedShots.map((sh) => [
       sh.photo_id,
       {
         sort_order: sh.sort_order ?? 0,
@@ -617,6 +630,11 @@ export function CommunityTourSection({
     if (s === 'research' && researchPois.length > 0) return `${researchPois.length} places`;
     if (s === 'resolve' && resolveRaw) {
       return `${resolveRaw.resolved?.length ?? 0} on the map · ${resolveRaw.dropped?.length ?? 0} dropped`;
+    }
+    if (s === 'plan' && refusal?.error) {
+      return refusal.error === 'no_community_footage'
+        ? 'no photo of the community itself'
+        : refusal.error.replaceAll('_', ' ');
     }
     if (s === 'generate' && plannedShots.length > 0 && shotsRendered < plannedShots.length) {
       return `rendering ${shotsRendered}/${plannedShots.length} clips`;

@@ -53,6 +53,14 @@ describe('scriptPrompt', () => {
     expect(p).not.toContain('YOUR LAST TRY');
     expect(scriptPrompt(ask, { text: '{}', problems: ['too long'] })).toContain('- too long');
   });
+
+  it('forbids claiming a picture of the community only where there is none', () => {
+    const none = 'THERE IS NO PICTURE OF OAKHURST ITSELF';
+    expect(scriptPrompt(ask)).not.toContain(none);
+    const pool = { ...stop('pool', 'water'), own: true };
+    expect(scriptPrompt({ ...ask, stops: [pool, stop('gym', 'rowers')] })).not.toContain(none);
+    expect(scriptPrompt({ ...ask, stops: [stop('gym', 'rowers')] })).toContain(none);
+  });
 });
 
 describe('readScript', () => {

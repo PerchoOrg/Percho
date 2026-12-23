@@ -183,6 +183,48 @@ describe('tourState', () => {
     ).toBe('stuck');
   });
 
+  it('says a place has no footage, not that it is stuck, when its plan found none', () => {
+    const fold = (error?: string) => {
+      const a = foldTourActivity({
+        runs: [{ id: 'r1', community_id: 'c', status: 'review', updated_at: ago(90) }],
+        assemblies: error
+          ? [{ community_id: 'c', status: 'failed', updated_at: ago(200), error }]
+          : [],
+        pois: [],
+      }).get('c');
+      if (!a) throw new Error('not folded');
+      return a;
+    };
+    expect(fold().runId).toBe('r1');
+    expect(tourState(fold(), NOW)).toBe('stuck');
+    const refused = 'no_community_footage';
+    expect(tourState({ ...fold(), refused }, NOW)).toBe('noFootage');
+    expect(tourState({ ...fold(), refused: 'narration_failed' }, NOW)).toBe('stuck');
+    // Taken down on somebody's word stays that.
+    expect(tourState({ ...fold('withdrawn by the owner'), refused }, NOW)).toBe('withdrawn');
+  });
+
+  it('follows an open storyboard, however long it waits, but for a film on show', () => {
+    const at = (state: string, assemblies: Parameters<typeof foldTourActivity>[0]['assemblies']) =>
+      tourState(
+        foldTourActivity({
+          runs: [{ community_id: 'c', status: 'tagging', updated_at: ago(90) }],
+          assemblies,
+          pois: [],
+          boards: [{ community_id: 'c', state }],
+        }).get('c'),
+        NOW,
+      );
+    const down = { community_id: 'c', status: 'failed', updated_at: ago(200), error: 'withdrawn' };
+    expect(at('review', [])).toBe('toReview');
+    expect(at('review', [down])).toBe('toReview');
+    expect(at('rendering', [])).toBe('working');
+    expect(at('waiting', [])).toBe('noFootage');
+    expect(at('review', [{ community_id: 'c', status: 'ready', updated_at: ago(200) }])).toBe(
+      'live',
+    );
+  });
+
   it('keeps the film id of the newest cut', () => {
     const m = foldTourActivity({
       runs: [],

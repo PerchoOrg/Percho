@@ -81,8 +81,9 @@ const read = {
     return n ? `resolve: ${plural(n, 'place')} on the map` : 'resolve: not run yet';
   },
   plan: (r: Rec) => {
-    const n = arr(obj(r.photos).shots).length;
-    return n ? `plan: the shot list, ${plural(n, 'shot')}` : 'plan: not run yet';
+    const n = obj(r.photos).narration ? arr(obj(r.photos).shots).length : 0;
+    if (n) return `plan: the shot list, ${plural(n, 'shot')}`;
+    return obj(r.plan).error ? 'plan: refused, no shot list' : 'plan: not run yet';
   },
 };
 
@@ -307,8 +308,10 @@ function reviewIO(r: Rec, ctx: CommunityStepContext): StepIO {
 
 function planIO(r: Rec, ctx: CommunityStepContext): StepIO {
   const p = obj(r.photos);
-  const shots = arr(p.shots);
   const narration = obj(p.narration);
+  // The fetch leaves a first arrangement where the plan goes; a plan has lines.
+  const planned = Boolean(p.narration);
+  const shots = planned ? arr(p.shots) : [];
   const parts = arr(narration.sections);
   const story = obj(p.story);
   // The way it is told, where one was named or chosen; `story` may still be
@@ -337,6 +340,7 @@ function planIO(r: Rec, ctx: CommunityStepContext): StepIO {
       ...(given.length ? [`${plural(given.length, 'fact')} looked up, each with its page`] : []),
     ],
     summary: summary([
+      ['Error', failure(obj(r.plan))],
       ['Told as', told],
       ['Shots', shots.length ? String(shots.length) : undefined],
       ['Lines', count(arr(narration.segments).length || undefined)],
@@ -382,14 +386,14 @@ function planIO(r: Rec, ctx: CommunityStepContext): StepIO {
       { title: 'Facts it was given', rows: given },
       {
         title: 'Why photos were left out',
-        rows: tally(arr(p.dropped).map((d) => str(d.reason))),
+        rows: planned ? tally(arr(p.dropped).map((d) => str(d.reason))) : [],
       },
       {
         title: 'Warnings',
         rows: [
-          ...notes(obj(p.plan).violations, 'bad'),
+          ...(planned ? notes(obj(p.plan).violations, 'bad') : []),
           ...lines(narration.warnings, 'muted'),
-          ...notes(obj(p.plan).warnings, 'muted'),
+          ...(planned ? notes(obj(p.plan).warnings, 'muted') : []),
         ],
       },
     ],
