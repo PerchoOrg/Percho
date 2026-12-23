@@ -21,7 +21,8 @@
  *     message 可以合并吗」, then 「做」 on `/demos/messages-tab-v6`): "Clients"
  *     and "Your agent" were two lists until then. Seven rows, then "Show
  *     more", ten at a time. A row pulled left shows Unread and Archive; an
- *     archived one is found again behind "Archived" (`lib/messages/marks.ts`).
+ *     archived one is found again behind "Archived" (`lib/messages/marks.ts`),
+ *     a word with no count (owner 2026-12-23: 「Archived 不要显示数字」).
  *
  * "Look up a home" was the second of two buttons here (phase977); Search
  * reads an address and a pasted link (owner: 「拿掉」).
@@ -120,19 +121,9 @@ export default function AgentScreen() {
 					marks.unread,
 					new Date(),
 				),
-				marks.archived,
+				marks,
 			),
-		[
-			userId,
-			clients,
-			picks,
-			threads,
-			threadsFor,
-			sent,
-			sentFor,
-			marks.unread,
-			marks.archived,
-		],
+		[userId, clients, picks, threads, threadsFor, sent, sentFor, marks],
 	);
 	const more = shown.length - limit;
 
@@ -278,9 +269,7 @@ export default function AgentScreen() {
 												hitSlop={10}
 												accessibilityRole="button"
 											>
-												<Text style={styles.archived}>
-													Archived · {archived.length} ›
-												</Text>
+												<Text style={styles.archived}>Archived ›</Text>
 											</Pressable>
 										) : null}
 									</View>

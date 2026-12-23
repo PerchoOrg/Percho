@@ -26,8 +26,8 @@ import { Text } from "../Text";
 export type SwipeAction = {
 	label: string;
 	onPress: () => void;
-	/** Archive is the page's ink; the read mark its green. */
-	tone: "ink" | "accent";
+	/** Archive is the page's ink, the read mark its green, Delete the red. */
+	tone: "ink" | "accent" | "danger";
 };
 
 /** The tick a row gives as it comes to rest open. */
@@ -81,10 +81,7 @@ export function SwipeRow({
 				{actions.map((a) => (
 					<Pressable
 						key={a.label}
-						style={[
-							styles.action,
-							a.tone === "ink" ? styles.ink : styles.accent,
-						]}
+						style={[styles.action, styles[a.tone]]}
 						onPress={() => {
 							x.value = withTiming(0, { duration: SETTLE_MS });
 							a.onPress();
@@ -120,5 +117,6 @@ const styles = StyleSheet.create({
 	},
 	ink: { backgroundColor: colors.ink },
 	accent: { backgroundColor: colors.accent },
+	danger: { backgroundColor: colors.neg },
 	label: { ...textStyles.footnote, fontWeight: "600", color: colors.onCard },
 });
