@@ -29,6 +29,16 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 03:53 UTC — phase1164: "You said" is thirteen rows on his phone — three ways to shorten it, drawn — `/demos/you-tab-v7`
+
+**Owner**, a screenshot of his You tab after phase1161.1's OTA — "You said" with thirteen rows under "What matters to you": 「太长了 toomuch 重新设计」.
+**What the screenshot shows**: phase1161 took the liked places' facts out of the card and left the answers as they were, a row each (phase741). His account has answered thirteen place questions, so the card alone is a screen high and Settings is on the second. My harness drew the tab with no answers, and v4–v6 drew two — the length was never in front of either of us.
+**Also there**: an answer alone does not say what it answers ("Yes, I live here", "One factor of many", "Established"); two of his thirteen are budgets (`to-budget`, kept from before phase759, and `q-budget`); one is the agents' question (`q-agent-area`). Told on the page, not changed.
+**Drawn**, with his thirteen: **a** (recommended) one row, "Your answers · 13 ›", to a page where each answer sits under its question, newest first, a tap to turn or remove as now — the tab fits a screen; **b** the answers as grey chips that wrap, about six tenths of today's height, still no questions; **c** the newest three as rows and "Show all 13" to a's page.
+**Reversal named** (a only): 2026-12-10 「preference 不要隐藏」 — said of an agent's tab with the whole block folded to one row; here the card stays open and the answers go behind its second row.
+**Checks**: drawn in headless Chrome at 2260 wide, the row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: his letter. a and c need a page (`/answers`), two lines in `lang-words`, then 「ota」. A harness state with a full set of answers, so the next drawing of this tab is as long as his.
+
 ## 2026-12-23 03:34 UTC — phase1163: a retold film is as long as its photos carry; a new community says it is new; all six to compare
 
 **Owner**, on the first three: 「刚才的三个数字为啥照片不变 时间有的增加了30秒？」. Twice the words over the same eighteen photos: each stood 4.7 s for 2.9, some nearly 8.
