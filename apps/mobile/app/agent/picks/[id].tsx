@@ -44,6 +44,7 @@ import {
 	getPick,
 	updatePick,
 } from "../../../lib/agent/api";
+import { askToClose, askToDelete } from "../../../lib/agent/pick-ask";
 import {
 	type PickStatusTone,
 	ago,
@@ -96,26 +97,15 @@ export default function PickScreen() {
 
 	const remove = () => {
 		if (!pick) return;
-		Alert.alert(
-			"Delete this list?",
-			"The link stops working, and what your client said is gone.",
-			[
-				{ text: "Cancel", style: "cancel" },
-				{
-					text: "Delete",
-					style: "destructive",
-					onPress: async () => {
-						const r = await deletePick(pick.id);
-						if (!r.ok) {
-							Alert.alert("Couldn’t delete it", "Please try again.");
-							return;
-						}
-						void loadPicks();
-						router.back();
-					},
-				},
-			],
-		);
+		askToDelete(async () => {
+			const r = await deletePick(pick.id);
+			if (!r.ok) {
+				Alert.alert("Couldn’t delete it", "Please try again.");
+				return;
+			}
+			void loadPicks();
+			router.back();
+		});
 	};
 
 	const more = () => {
@@ -126,19 +116,7 @@ export default function PickScreen() {
 				: {
 						text: "Close the link",
 						style: "destructive",
-						onPress: () =>
-							Alert.alert(
-								"Close this link?",
-								`${pick.clientName} will see that the list was closed.`,
-								[
-									{ text: "Cancel", style: "cancel" },
-									{
-										text: "Close link",
-										style: "destructive",
-										onPress: () => void setClosed(true),
-									},
-								],
-							),
+						onPress: () => askToClose(pick, () => void setClosed(true)),
 					},
 			{ text: "Delete this list", style: "destructive", onPress: remove },
 			{ text: "Cancel", style: "cancel" },

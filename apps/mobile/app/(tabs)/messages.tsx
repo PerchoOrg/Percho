@@ -33,6 +33,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { Inbox } from "../../components/messages/Inbox";
+import { closeSwiped } from "../../components/messages/SwipeRow";
 import { haptics } from "../../lib/haptics";
 import { inboxRows } from "../../lib/messages/inbox";
 import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
@@ -78,6 +79,7 @@ export default function MessagesTab() {
 	return (
 		<ScrollView
 			style={styles.screen}
+			onTouchStart={closeSwiped}
 			contentContainerStyle={{
 				paddingTop: insets.top + 12,
 				paddingBottom: insets.bottom + 32,
