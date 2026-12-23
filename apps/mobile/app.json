@@ -3,7 +3,7 @@
     "name": "Percho",
     "slug": "percho",
     "scheme": "percho",
-    "version": "1.2.1",
+    "version": "1.3.0",
     "orientation": "portrait",
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "co.percho.app",
-      "buildNumber": "39",
+      "buildNumber": "41",
       "usesAppleSignIn": true,
       "associatedDomains": ["applinks:www.percho.co"],
       "infoPlist": {
@@ -39,15 +39,15 @@
         "expo-image-picker",
         {
           "photosPermission": "Percho opens your photos when you choose material for a Neighborhood Spotlight.",
-          "cameraPermission": "Percho opens the camera when you take photos or video for a Neighborhood Spotlight.",
-          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight, or your voice for its narration."
+          "cameraPermission": "Percho opens the camera when you take photos or video for a Neighborhood Spotlight or a message.",
+          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight or a message, or your voice for a Spotlight's narration."
         }
       ],
       [
         "expo-audio",
         {
           "enableBackgroundPlayback": false,
-          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight, or your voice for its narration."
+          "microphonePermission": "Percho uses the microphone when you record video for a Spotlight or a message, or your voice for a Spotlight's narration."
         }
       ],
       [
