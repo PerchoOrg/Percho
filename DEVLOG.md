@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:48 UTC — phase1158: a rating asked for inside the app — built, parked on a branch until the next store build
+
+**Owner**: on "the app has 3 ratings and no way to ask for one without a store build": 「做」.
+**Objective**: iOS's own star sheet, shown at a good moment, so a rating takes one tap and nobody has to find the store page.
+**Actions** — branch `phase1158/rating-prompt-app` (`a08896c1d`), pushed, NOT merged:
+- `expo-store-review ~57.0.3` (added from the repo root).
+- `apps/mobile/lib/review/rule.ts` (+ test): ask as a film ends, on the third day somebody has watched a film through (nine tenths, or once round) with five such films in all; once asked, not again for 120 days. `lib/review/ask.ts` keeps the count in AsyncStorage (`percho-v3:review-ask:v1`) and calls the sheet; `use-film-watch.ts` tells it when a film was watched through.
+**Decisions**
+- Parked, as `phase1079/device-id-app` was: the module is native, so on main it would change main's fingerprint and every OTA from main would aim at a runtime no phone has. Whoever makes the next store build rebases and merges this branch first.
+- The moment is a film's end, not a save or a share: most people never sign in, and a save needs an account. Never at launch.
+- No usage event for "asked": App Store Connect's rating count is the readout. No words of ours on screen — the sheet is Apple's, in the phone's language — so no `lang-words` row.
+**Issues**: iOS shows the sheet three times a year at most and never in a TestFlight build, so it cannot be seen before release except in a development build (where it always shows). Not seen on a device.
+**Checks**: mobile typecheck and tests (1517) pass on the branch; its own files lint clean.
+**Next steps**: merge with the next store build. Meanwhile ratings can only come from people sent to the store page by hand.
+
 ## 2026-12-23 00:48 UTC — phase1154.1: OTA — Archived without a count, an archived row can be deleted; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
