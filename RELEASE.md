@@ -22,6 +22,10 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-22
+- App: Unread and Archive are both behind one pull of a row to the left (arrives with the next app update)
+- App: finding an agent has a page of its own. An empty Messages tab has one button to it, "Find an agent"; the list of agents is no longer on the tab itself (arrives with the next app update)
+- App: the page where you find an agent is in your language, as the rest of the app is. It was in English on phones set to another language (arrives with the next app update)
+- App, for agents: an agent you wrote to yourself carries an "Agent" tag in your messages (arrives with the next app update)
 - App: pull a row of your messages to the left to archive it, to the right to mark it unread or read. Archived ones are behind "Archived" under the list, and come back by themselves when there is a new message
 - App: with no messages yet, the Messages tab is where you find an agent: search by an agent's name or a community, or pick from the agents on Percho. Once you have messages, the ＋ beside the title does the same
 - App, for agents: one list on the Agent tab, called Messages, with your clients and any agent you wrote to yourself. Rows are shorter, seven show at first, and "Show more" brings ten more

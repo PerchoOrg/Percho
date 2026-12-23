@@ -3,12 +3,13 @@
  * buyer's from the Messages tab, an agent's from the Agent tab. A row opens
  * as it does there; pulled left it goes back. One that moves again — a new
  * message, a new list — has left this page by itself (`lib/messages/marks.ts`).
+ * An agent's is in English, as the tab it is opened from.
  */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "../../components/Text";
+import { InLanguage, Text } from "../../components/Text";
 import { AgentInbox } from "../../components/agent/AgentInbox";
 import { Inbox } from "../../components/messages/Inbox";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
@@ -80,7 +81,7 @@ export default function ArchivedScreen() {
 	);
 	const none = isAgent ? agents.length === 0 : buyers.length === 0;
 
-	return (
+	const page = (
 		<View style={styles.screen}>
 			<PageBar
 				onBack={() => router.back()}
@@ -129,6 +130,7 @@ export default function ArchivedScreen() {
 			</ScrollView>
 		</View>
 	);
+	return isAgent ? <InLanguage lang="en">{page}</InLanguage> : page;
 }
 
 const styles = StyleSheet.create({

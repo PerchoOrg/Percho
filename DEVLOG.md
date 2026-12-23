@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:03 UTC — phase1152: both actions behind the left pull; an "Agent" tag; finding an agent on its own page
+
+**Owner**, after phase1151 on his phone: 「unread archive 都放到左滑 / 不要那个your agent 文字 改成一个agent tag / agent on percho - 这个部分有点突兀 把它做到子页面 在message 里有个入口就行 / message 的提示也不要说agent name or community」. Four instructions, built as said.
+**Changes**
+- `SwipeRow`: a row pulls left only, and shows Unread (or Read) and Archive side by side, 84 pt each. The pull to the right is gone.
+- `AgentInbox`: the word beside an agent's own agent is "Agent", in the same small grey tag.
+- The agents a buyer can find are a page, `/agents`, titled "Agents on Percho": the search box, then the list. An empty Messages tab says its two lines and has one grey button, "Find an agent"; with rows the ＋ beside the title opens the same page, as before. The box's hint is "Search".
+**Found on the way, mine**: `ScreenLanguage` kept every route that begins "agent" in English, so `/agents` — a buyer's page, out by OTA since phase1151.3 — was English on a phone in another language. The rule is "agent" and what is under it now. The archived page is English when an agent opens it, as their tab is.
+**Checks**: typecheck clean; tests mobile 1511, web 2649; no unreachable file. Drawn in Chrome, 16 states: rows held open on the Agent tab, the archived page and a buyer's tab; the empty tab in English and Chinese, its button followed; the finder page in both, searched, no match, Message followed; the Agent tab and the archived page on a phone set to Chinese.
+**Not checked**: on a phone; the pull itself.
+**Next steps**: 「ota」 on his word.
+
 ## 2026-12-22 23:51 UTC — phase1151.3: OTA — rows that archive, the Agent tab's one list, My Spotlights as banners, a buyer finds an agent; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
