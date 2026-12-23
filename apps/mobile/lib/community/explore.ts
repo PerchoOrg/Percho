@@ -431,6 +431,28 @@ export function holdingLine(holding: {
 }
 
 /**
+ * The Potential sheet's line where a place has a price but no value history
+ * (phase1191): the tile printed the price and its sheet was empty, and from a
+ * card's price it opened by itself. Its own sales', or its city's.
+ */
+export function priceBasis(
+	profile: Pick<CommunityProfile, "priceRange" | "cityPrice">,
+): string | null {
+	const price = communityPrice(profile);
+	if (!price) return null;
+	const count = (n: number) => n.toLocaleString("en-US");
+	const range = profile.priceRange;
+	const city = profile.cityPrice;
+	const basis =
+		range?.basis === "sold"
+			? `the middle of ${count(range.count)} sales here`
+			: city
+				? `${city.city}'s, from ${count(city.sales)} sales there`
+				: null;
+	return basis ? `${price.label} · ${basis}` : price.label;
+}
+
+/**
  * The page's tiles, in the order they are drawn: the four directions as the
  * owner names them (安 学 便 潜 — spec-v3 03 §3.3; titles his, 2026-11-22:
  * "safety, schools, convenience, potential, cost"), then what it costs and

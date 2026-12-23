@@ -1,7 +1,8 @@
-import type {
-	CommunityHomeFacts,
-	CommunityProfile,
-	CommunityRank,
+import {
+	type CommunityHomeFacts,
+	type CommunityProfile,
+	type CommunityRank,
+	communityPrice,
 } from "@percho/shared/community-profile";
 /**
  * What a tile on the community explore page opens (phase339): the full chart
@@ -27,6 +28,7 @@ import {
 	closeBy,
 	homeRanks,
 	otherRanks,
+	priceBasis,
 	rankGroups,
 	schoolName,
 	schoolRanks,
@@ -158,6 +160,22 @@ function Schools({ ranks }: { ranks: NonNullable<CommunityProfile["ranks"]> }) {
 				</View>
 			))}
 		</>
+	);
+}
+
+/**
+ * A price with no value history behind it (phase1191): the figure the tile
+ * printed, and whose sales it is the middle of.
+ */
+function PriceOnly({ profile }: { profile: CommunityProfile }) {
+	const price = communityPrice(profile);
+	const line = priceBasis(profile);
+	if (!price || !line) return null;
+	return (
+		<View style={styles.block}>
+			<Text style={styles.big}>{usdShort(price.mid)}</Text>
+			<Text style={styles.caption}>{line}</Text>
+		</View>
 	);
 }
 
@@ -531,6 +549,9 @@ export function ExploreSheet({
 					estimate={profile.estimate}
 					standing={homeRanks(profile.ranks)}
 				/>
+			)}
+			{which === "homeValue" && !profile.homeValue && (
+				<PriceOnly profile={profile} />
 			)}
 			{which === "safety" && profile.safety && (
 				<Safety
