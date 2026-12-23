@@ -16,7 +16,6 @@ async function read(): Promise<ReviewAsk> {
 	if (!raw) return NEVER_ASKED;
 	const kept = JSON.parse(raw) as Partial<ReviewAsk>;
 	return {
-		days: Array.isArray(kept.days) ? kept.days.map(String) : [],
 		films: typeof kept.films === "number" ? kept.films : 0,
 		askedAt: typeof kept.askedAt === "number" ? kept.askedAt : null,
 	};
