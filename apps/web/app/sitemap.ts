@@ -7,11 +7,16 @@
  * Left out on purpose: a shared film (`/watch/…`, the same place as its
  * `/c/…` page), a client's Community Picks (`/p/…`), homes.
  */
-import { siteOrigin } from '@/lib/share/app-links';
+import { SERVED_ORIGIN } from '@/lib/share/app-links';
 import { fetchSiteData } from '@/lib/site/data';
 import type { MetadataRoute } from 'next';
 
-export const revalidate = 600;
+/**
+ * Built per request, as the home page is: `fetchSiteData`'s reads do not run
+ * at build time, and a prerendered list held the site's pages and no place
+ * (phase1155's first deploy). The data itself is cached ten minutes.
+ */
+export const dynamic = 'force-dynamic';
 
 const SITE_PAGES = [
   '/',
@@ -26,11 +31,10 @@ const SITE_PAGES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const origin = siteOrigin();
   const { tours, cityTours } = await fetchSiteData();
   return [
     ...SITE_PAGES,
     ...cityTours.map((c) => `/city/${c.slug}`),
     ...tours.map((t) => `/c/${t.slug}`),
-  ].map((path) => ({ url: `${origin}${path}` }));
+  ].map((path) => ({ url: `${SERVED_ORIGIN}${path}` }));
 }
