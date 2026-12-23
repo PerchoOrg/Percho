@@ -249,6 +249,7 @@ export type Database = {
           community_id: string | null
           created_at: string
           id: string
+          listing_id: string | null
           question: string | null
           sender: string
           thread_id: string
@@ -258,6 +259,7 @@ export type Database = {
           community_id?: string | null
           created_at?: string
           id: string
+          listing_id?: string | null
           question?: string | null
           sender: string
           thread_id: string
@@ -267,6 +269,7 @@ export type Database = {
           community_id?: string | null
           created_at?: string
           id?: string
+          listing_id?: string | null
           question?: string | null
           sender?: string
           thread_id?: string
@@ -277,6 +280,13 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_messages_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
             referencedColumns: ["id"]
           },
           {
@@ -342,10 +352,11 @@ export type Database = {
           agent_mailed_at: string | null
           agent_read_at: string | null
           buyer_blocked_at: string | null
-          buyer_id: string
+          buyer_id: string | null
           buyer_mailed_at: string | null
           buyer_name: string | null
           buyer_read_at: string | null
+          client_key: string | null
           created_at: string
           id: string
         }
@@ -355,10 +366,11 @@ export type Database = {
           agent_mailed_at?: string | null
           agent_read_at?: string | null
           buyer_blocked_at?: string | null
-          buyer_id: string
+          buyer_id?: string | null
           buyer_mailed_at?: string | null
           buyer_name?: string | null
           buyer_read_at?: string | null
+          client_key?: string | null
           created_at?: string
           id?: string
         }
@@ -368,10 +380,11 @@ export type Database = {
           agent_mailed_at?: string | null
           agent_read_at?: string | null
           buyer_blocked_at?: string | null
-          buyer_id?: string
+          buyer_id?: string | null
           buyer_mailed_at?: string | null
           buyer_name?: string | null
           buyer_read_at?: string | null
+          client_key?: string | null
           created_at?: string
           id?: string
         }

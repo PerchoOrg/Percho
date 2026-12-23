@@ -27,9 +27,29 @@ describe('clientGroups', () => {
       [list('p3', 'Emily'), list('p2', 'Sarah'), list('p1', ' emily ')],
     );
     expect(groups).toEqual([
-      { key: 'p3', threadId: null, name: 'Emily', pickIds: ['p3', 'p1'] },
-      { key: 'p2', threadId: null, name: 'Sarah', pickIds: ['p2'] },
+      { key: 'p3', threadId: null, waitingId: null, name: 'Emily', pickIds: ['p3', 'p1'] },
+      { key: 'p2', threadId: null, waitingId: null, name: 'Sarah', pickIds: ['p2'] },
     ]);
+  });
+
+  it('puts what was written to a name with no account in that name’s row', () => {
+    const groups = clientGroups(
+      [],
+      [list('p2', 'Sarah'), list('p1', ' emily ')],
+      [{ id: 'w1', key: 'emily', name: 'Emily' }],
+    );
+    expect(groups.map((g) => [g.key, g.threadId, g.waitingId])).toEqual([
+      ['p2', null, null],
+      ['p1', null, 'w1'],
+    ]);
+  });
+
+  it('keeps that row when the last list of theirs is gone', () => {
+    const groups = clientGroups([], [], [{ id: 'w1', key: 'emily', name: 'Emily' }]);
+    expect(groups).toEqual([
+      { key: 'w1', threadId: null, waitingId: 'w1', name: 'Emily', pickIds: [] },
+    ]);
+    expect(clientOf(groups, 'w1')?.name).toBe('Emily');
   });
 
   it('takes a list with no thread to the thread its name points at', () => {
@@ -37,7 +57,9 @@ describe('clientGroups', () => {
       [{ id: 't1', buyerName: 'Emily W' }],
       [list('p2', 'Emily'), list('p1', 'Emily', 't1')],
     );
-    expect(groups).toEqual([{ key: 't1', threadId: 't1', name: 'Emily', pickIds: ['p2', 'p1'] }]);
+    expect(groups).toEqual([
+      { key: 't1', threadId: 't1', waitingId: null, name: 'Emily', pickIds: ['p2', 'p1'] },
+    ]);
   });
 
   it('leaves it a row of its own when two people go by that name', () => {
@@ -150,6 +172,7 @@ describe('timeline', () => {
     body: 'Hello',
     question: null,
     community_id: null,
+    listing_id: null,
     created_at: '2026-12-21T10:00:00Z',
     ...over,
   });
@@ -213,6 +236,29 @@ describe('timeline', () => {
       new Map([['c', place]]),
     );
     expect(items.map((i) => (i.kind === 'message' ? i.community : null))).toEqual([place, null]);
+  });
+
+  it('carries the home a message sends, and none for one that is gone', () => {
+    const home = {
+      id: 'h',
+      photo: null,
+      price: 865000,
+      beds: 4,
+      baths: 3,
+      sqft: 2940,
+      address: '412 Meadow Park Ln',
+      community: 'Park Meadows',
+      office: 'Example Realty',
+      mls: '7700001',
+    };
+    const items = timeline(
+      'buyer',
+      [message({ body: '', listing_id: 'h' }), message({ id: 'm2', listing_id: 'gone' })],
+      [],
+      new Map(),
+      new Map([['h', home]]),
+    );
+    expect(items.map((i) => (i.kind === 'message' ? i.home : undefined))).toEqual([home, null]);
   });
 });
 

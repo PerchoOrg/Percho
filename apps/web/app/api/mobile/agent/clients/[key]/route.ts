@@ -3,11 +3,12 @@
  * is their conversation's id, or any of their lists' while there is none.
  *
  *   GET   → 200 ClientPage & { picks: PickListItem[] } | 401 | 403 | 404   (marks it read)
- *   POST  body AgentMessage → 200 as GET | 400 | 403 blocked | 404 | 409 no_thread | 429
+ *   POST  body AgentMessage → 200 as GET | 400 | 403 blocked | 404 | 429
  *   PATCH body { action: block | unblock | report | join, … } → 200 as GET | 400 | 404 | 409
  *
- * 409: the client has only opened a link on the web, so there is no account to
- * write to.
+ * A client with no account can be written to (phase1172): the message waits
+ * for them. 409: there is no account to block or report, or to join another
+ * client's lists to.
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { type Sent, actAsAgent, clientPage, sendAsAgent } from '@/lib/messages/server';

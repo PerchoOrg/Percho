@@ -154,17 +154,18 @@ export function tellOfPicks(p: {
       .eq('id', p.threadId)
       .maybeSingle();
     if (error) throw new Error(`agent_threads: ${error.message}`);
-    if (!thread?.agents || thread.buyer_blocked_at || thread.agent_blocked_at) return;
+    const buyerId = thread?.buyer_id;
+    if (!thread?.agents || !buyerId || thread.buyer_blocked_at || thread.agent_blocked_at) return;
     const { error: keepError } = await db()
       .from('community_pick_buyers')
       .upsert(
-        { pick_id: p.pickId, user_id: thread.buyer_id },
+        { pick_id: p.pickId, user_id: buyerId },
         { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
       );
     if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
     await deliver({
-      userId: thread.buyer_id,
-      to: await accountEmail(thread.buyer_id),
+      userId: buyerId,
+      to: await accountEmail(buyerId),
       notice: picksToBuyer({
         ...p,
         origin: siteOrigin(),
