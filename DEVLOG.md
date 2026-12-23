@@ -29,6 +29,12 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:57 UTC — phase1159: Google Search Console's tag on the site
+
+**Owner**: adding `https://www.percho.co` in Search Console himself; sent the HTML tag it gave him.
+**Actions**: `verification.google` in the root layout's metadata (`apps/web/app/layout.tsx`), so every page carries `<meta name="google-site-verification" …>`. The value is public by nature.
+**Next steps**: he presses Verify, then submits `sitemap.xml` under Sitemaps. The tag has to stay on the site for the property to stay verified.
+
 ## 2026-12-23 00:52 UTC — phase1153: a community with a gate and a pool told from facts too; six films made both ways to compare
 
 **Owner**: 「我觉的新的旁白很好 帮我算算全部重做需要多少钱？」, then 「先把今天开始的这一批里找3个做对比 老的台词和新的台词 然后再找旧的视频里3个做类似的 做完后给我review」.
