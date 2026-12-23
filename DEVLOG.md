@@ -116,7 +116,7 @@ rotation, not on the way in.
 **Not changed**: every page's canonical tag is built from `metadataBase`, so it names `percho.co` too — a tag that points at a redirect. Fixing it is the Vercel variable (`NEXT_PUBLIC_APP_URL` → `https://www.percho.co`), which mail links and share links also read; his call.
 **Learnings**: a route that reads `fetchSiteData` must be `force-dynamic`. Check the first deploy's output for the data, not only the status code.
 
-## 2026-12-23 00:40 UTC — phase1155: a sitemap; installs by link through Apple's campaigns; each agent's steps on the Dashboard
+## 2026-12-23 00:24 UTC — phase1155: a sitemap; installs by link through Apple's campaigns; each agent's steps on the Dashboard
 
 **Owner**: asked how marketing starts once coverage and features are there, then on my list: Google listing 「这是什么 现在能做吗？」, install and agent tracking 「做」.
 **Objective**: three gaps found while answering — percho.co gave a search engine no list of its pages; a tap on a `percho.co/app?s=` link was counted but the install after it could not be tied to the link; the Dashboard counted agents, shares and lists as totals and could not say which agent had gone how far.
