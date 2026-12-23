@@ -29,6 +29,15 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 04:50 UTC — phase1166: the preferences card as two rows that open in place — his shape, drawn — `/demos/you-tab-v9`
+
+**Owner**, on `/demos/you-tab-v8` (preferences as "What matters to you" + "Budget", the answers not shown): 「Preferences / Weights - 这几个权重可以展开 / Choice - 点开后是那种小灰块的tag可以x掉 如何？你再设计」. So the answers are shown after all, folded, and v8's Budget row is not his.
+**Drawn**: the card is two rows, both closed by default, each opening in place. The first — the five priorities — opens to the five rows of dots the sheet draws now (`PrioritiesSheet`), set there; the sheet goes. The second opens to the answers as grey chips, each with an ×; a tap on × removes that answer (`removeAnswer`), no question asked, and the count beside the row drops. Four phones: closed, the weights open, the chips open with his thirteen, after one ×. The foot is his five words on one line.
+**Names**: his words were "Weights" and "Choice". Drawn as "What matters to you" (the row's name today) and "Your choices" — "Weights" is ours, not a buyer's; the page says so and how to ask for his words.
+**Told on the page**: a chip can be removed, not turned to the other answer as a row can today (phase741) — remove it and the question may be asked again; and the dots, taken off the page into a sheet in phase1083 because twenty of them stood open, come back only when asked for.
+**Checks**: drawn in headless Chrome at 1820 wide, every phone looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Next steps**: 「做」 — `you.tsx` (two folding rows, the foot as five words), `PrioritiesSheet` and `AnswerSheet` gone if nothing else draws them, `lang-words`, a harness state with a full set of answers, then 「ota」.
+
 ## 2026-12-23 03:58 UTC — phase1165: are the buyer's "choices" theirs? — the preferences card rethought, drawn — `/demos/you-tab-v8`
 
 **Owner**, with `/demos/you-tab-v7` in front of him: 「有个问题这么多用户的选择 就真的是用户的选择了吗 还是只是他们看到了 或者他们对其他选项也可以接受 显示这些给user有啥用呢 你再想想设计」, and for the foot 「一行5个词」 (v7's "2").
