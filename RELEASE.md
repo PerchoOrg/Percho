@@ -127,7 +127,7 @@ a row, or large, one to a row, with a button in the search box.
 - App, a neighborhood's and a city's page: the name has a line of its own and is never cut in the middle of a word — a long one is set a little smaller, and only the longest go to two lines. Under it, beside the city, a white button says how many homes are for sale there ("7 homes for sale"); on a city's page it says "Browse communities". It replaces the green button further down. Map moved onto the photos, beside the heart and share
 - App, a home in a neighborhood's list: no "In <neighborhood>" line under the address (the list's title already says it), and "Touch to browse at your own pace" fades after a few seconds
 - App, feed cards: a neighborhood's schools rating is its last figure — price, year built, HOA fee, schools
-- App: version 1.2.1 went to App Review on 21 December and was taken back on 22 December to wait for more work; it was never released. Its contents are in 1.3.0
+- App: version 1.2.1 went to App Review on 21 December and was taken back to wait for more work; it was never released. Its contents are in 1.3.0
 - App, feed cards: a city card's drive reads "to Atlanta" — "to downtown Atlanta" was cut off at the end
 - App, feed cards: a neighborhood's card has a fourth figure, its HOA fee a month ("$125/mo · HOA fee"), "$0/mo" where the homes pay none; the figures are a size smaller on every card so all four fit whole, and a saved place's line includes the fee
 - Data: where only a few sales in a neighborhood list an HOA fee — a handful of condos among houses — it no longer counts as having one, so the card, its page and Search's "HOA at most" go by what most homes pay (Garden Hills, Chastain Park, Northcrest and three more)
