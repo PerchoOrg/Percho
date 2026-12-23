@@ -75,6 +75,7 @@ RULES, all of them hard
   price, a home's size or age, never a drive time, never the usual amenities
   on their own (a pool, a clubhouse, tennis courts, a playground), no sales
   words (prestigious, coveted, sought-after, resort-style, top-tier).
+- Never call a school "zoned" for or "assigned" to the place: say how near it is.
 - One fact goes in one list, not both.
 
 OUTPUT — JSON only, no fences, no preamble
@@ -97,17 +98,31 @@ const USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
 const NOT_SAID =
   /\b(safe|safety|crime|family[- ]friendly|families|retirees|prestigious|coveted|sought[- ]after|top[- ]tier|resort[- ]style)\b/i;
 
+/**
+ * Percho holds no attendance zones (`profile-build.ts`: a page's schools are
+ * the ones its listings name, never "assigned"). A school "zoned" for a place
+ * is said as the school it is, near as it is; a line that still claims a zone
+ * after that is left out.
+ */
+const ZONED_SCHOOL = /\bzoned (?=(?:(?:elementary|middle|high|primary|public) )?schools?\b)/gi;
+const CLAIMS_A_ZONE = /\bzoned\b|\bassigned (?:school|elementary|middle|high)\b/i;
+const unzoned = (s: string) => {
+  const out = s.replace(ZONED_SCHOOL, '');
+  return out === s ? s : out.charAt(0).toUpperCase() + out.slice(1);
+};
+
 function lineOf(raw: unknown, list: 'good' | 'watch'): TourOwnLine | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-  const line = text(r.line).replace(/\.$/, '');
-  const why = text(r.why);
+  const line = unzoned(text(r.line).replace(/\.$/, ''));
+  const why = unzoned(text(r.why));
   const source = text(r.source);
   if (!line || line.length > OWN_LINE_MAX || !why || why.length > OWN_WHY_MAX * 1.25) return null;
   if (source !== OWN_SOURCE_MATERIAL && !/^https?:\/\//.test(source)) return null;
   if (PORTAL.test(source)) return null;
   if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;
+  if (CLAIMS_A_ZONE.test(line) || CLAIMS_A_ZONE.test(why)) return null;
   if (list === 'good' && USUAL.test(line)) return null;
   return { line, why, source };
 }

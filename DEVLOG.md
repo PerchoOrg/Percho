@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 23:25 UTC — phase1211: the facts are live in the profiles; a school is near, never "zoned"; the page of every line for his scan (`/demos/facts-scan-v1`)
+
+**Objective**: after phase1210's merge — write the profiles, and give the owner the page he said 「可以」 to: every fact, before any of it is on a phone.
+**Actions**
+- `community:profile <the 293 filmed, active communities> --apply` from the reference worktree (dry run first: 292 of 293 differ, nothing lost, none invalid): **292 profiles written**. `facts` on 274 of them, `nearest` on 292. Read back from the live API after the deploy (Windward, Three Bridges, Hillbrooke: their lines, and Trader Joe's 1.4 mi / Kroger 0.3 mi / Publix 0.7 mi).
+- **Found on reading the lines**: twelve communities had a fact that called a school "zoned" — "The zoned elementary school is about 0.2 miles from the gate", "All 3 zoned schools within 1.6 mi", "zoned for Atlanta Public Schools". Percho holds no attendance zones, and the rule since phase1064 is that a page never says a school is assigned. `cleanOwnLines` now takes "zoned" off a school that is only being said to be near, and leaves out a line that still claims a zone (test added); both prompts — the research's OWN part and the pass's — say so. Profiles written again from this workspace with the reference worktree's data files: 12 changed. 1,087 lines live (578 "good", 509 "watch").
+- `apps/web/public/demos/facts-scan-v1/index.html`: every filmed community's lines as the phone will print them, each with its reason and source, a box to filter by; at the top the twelve already put right, and seventeen lines a word-list pulled out for his eye (family, children, exclusive, Korean, Chinese, church…) — almost all of them a street's or a thing's name ("single-family homes", "White Street", "black iron"), listed all the same.
+**Decisions**: a line about a school's distance stays (a fact of the place); three cautions that a zone is split or changing stay too — they send the buyer to the district, which is the page's own advice.
+**Not done**: the translation of the lines is the hourly job's (`com.percho.translate`), which lists them since phase1210 — about 2,200 short strings in four languages on its first runs, inside its $5 a run cap. The app half reaches phones on his 「ota」.
+**Next steps**: his scan; his 「ota」.
+
 ## 2026-12-23 23:00 UTC — phase1210: the community side-by-side built as drawn — Facts, Trade-off, Community, Homes; a place's page opens on its facts
 
 **Objective**: owner on `/demos/compare-v8`: 「做！！」 (build it in the app), 「不合」 (Community and Homes stay two tabs), 「可以」 (the Facts block under the name on a place's page; and a page of the lines to scan before they are on phones).

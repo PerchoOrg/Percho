@@ -177,7 +177,8 @@ stop ("Private 200-acre lake", "Pool is a private club", "HOA approves
 remodels"), with one plain sentence of why (120 characters at most) and the
 page that says it. Never who lives there, crime, how good the schools are, a
 price, a home's size or age, a drive time, or the usual amenities (a pool, a
-clubhouse, tennis courts). A listing portal's page (Zillow, Redfin,
+clubhouse, tennis courts). Never call a school "zoned" for or "assigned" to the
+place: say how near it is. A listing portal's page (Zillow, Redfin,
 Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is
 fine; never guess.
 
