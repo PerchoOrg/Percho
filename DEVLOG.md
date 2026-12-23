@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 07:56 UTC — phase1177: the last step says how a list gets to the client; Homes is a search — filters, a list in two parts, a map
+
+**Owner**, on `/demos/client-chat-v3` (phase1176), quoting its two captions: 「没有app 默认发链接 同时in app message 也会发一条记录 如果之后注册登陆可以看到」, 「有app 默认发站内 同时给选项可以发送网页链接」, 「其他听你的建议」.
+**The last step of Send picks** (`components/agent/picks/steps.tsx` `SendWay`, `app/agent/picks/new.tsx`)
+- A client with no account: a pale green note over the letter — "A link you send yourself · Daniel will get this as a web link: share it by text, WeChat or email. It stays in your conversation too, for when they have the app." — and the button is "Share the link" ("Share again" once sent). The record he asks for is the list itself: it stands in the agent's page of that client already, and is in the client's own conversation once they sign in and open it (`claimPick`, as before).
+- A client with the app: two rows to choose between, "In the app · Into your conversation, with a notification" (the default) and "A link I send myself · By text, WeChat or email"; the button follows, "Send in the app" / "Share the link". Sent as a link, the list is marked shared with no notice of ours and still lies in their conversation; the flow ends on the client's page either way. The choice is kept while the flow is open, not in the draft.
+- This is his 1a for one and his own form of 1b for the other.
+**Homes** (`app/agent/client-homes.tsx`, `lib/agent/home-search.ts`, `components/agent/HomeFiltersSheet.tsx`, `components/agent/HomesMap.tsx`)
+- Server: `GET /api/mobile/agent/clients/[key]/homes?all=1` → every Active home in a community with a page (`homesToSearch`), each marked `liked` (in a community this client put a heart on) and `picked` (in one of their lists), with its point and the listing's own date. Without `all` the route answers as phase1172's app asks. **2,031 homes on 2026-12-23** — the demo said 578, the count of 2026-12-08; read whole, about 0.8 MB before compression, and filtered on the phone.
+- "Listed" is `home_details.listedOn`, not the row's `created_at`: a community's homes all arrive here on the day it gets a page (two read today were made at 03:27 UTC and listed on 2026-10-09).
+- The page: a box (a part of an address, a community's name or a city's; a link, or an address that names no home here, is looked up as before) and Filters over a list in two parts — "Where Daniel liked · n", then "More for sale · n" — with Search's List/Map button. Conditions set are chips under the box, each taken off by a tap.
+- Filters (a sheet): Where (the hearted communities, the cities of their lists), Price (Search's slider and stops), Bedrooms, Bathrooms, Size, Listed (7 / 30 days). Its button says how many homes are left.
+- Map: as Send picks' map is made, with what that one learned — a tap read off the map itself, homes that stand close as one green dot with their count, a home alone as its price (a heart where its community was hearted, dark when its card is up, green with a tick once chosen), cards along the foot once sixty homes or fewer are in view, a tap on a card ticks it. The demo drew one card; the rail is what the app's maps have.
+**Decisions, mine**: the phone filters (live counts, a map, no round trip per filter) until the stock is several times this; five homes at once, as before; the rail instead of the demo's one card.
+**Checks**: typecheck clean; tests mobile 1545 (10 new, `home-search`), web 2688; no unreachable file; touched files lint clean. The select was run once against the database, read-only with the app's public key (206, 2,031 rows). In headless Chrome with 140 stand-in homes: two parts 56 + 84; where-liked + 4+ beds + last 7 days → "Show 7 homes" → one part of 7 with three chips; the box narrows by a name; List ⇄ Map with the rail; the last step in both forms, and a client with the app sent a link (`shared` with no `notify`, the share sheet, back on their page).
+**Not checked**: on a phone — the map above all (the harness has no map: marks, taps and flights are read, not run); the slider inside the sheet; 2,031 rows on a phone network.
+**Waiting for 「ota」**: this with phase1176, phase1174 and phase1173's invitation, one patch on phase1172.3's tags.
+
 ## 2026-12-23 07:39 UTC — phase1176: his first look at the client page on the phone — the ＋'s list stands on the ＋, a shorter line, no Send now; design for the rest (`/demos/client-chat-v3`)
 
 **Owner**, with a screenshot of Yan & Vivian's page after phase1172.3's OTA: 「点击加号这两个选项浮在上面很奇怪 / 说not delivered, invite... 去掉they need app / 选择communities进去 选择后 按照正常流程 不要send now 并且send的时候有点confuse到底是send 网页链接还是in app message这里要再设计 / 选择homes 显示liked 并且支持地址 有没有别的办法搜比如加filtering 和 map等」.

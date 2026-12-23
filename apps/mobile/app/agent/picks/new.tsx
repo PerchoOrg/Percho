@@ -26,6 +26,12 @@
  *      那个done 很丑 send 结束后就自动返回到agent页面」). A client with a
  *      conversation in the app is sent the list there, with no share sheet,
  *      and the flow ends in that conversation (phase1137).
+ *      The step says which of the two it will be before the button is pressed
+ *      (phase1177; owner: 「send的时候有点confuse到底是send 网页链接还是in app
+ *      message」): a client with no account is sent a link the agent passes
+ *      on, and the button is "Share the link"; one with the app is sent it in
+ *      the conversation, "Send in the app", unless the agent chooses to pass
+ *      a link on (`SendWay` in `steps.tsx`).
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
@@ -136,6 +142,8 @@ export default function SendPicksScreen() {
 		if (d.sent.length > 0 && next >= 0) setActive(next);
 	}, [d.sent]);
 	const [busy, setBusy] = useState(false);
+	/** Clients with the app who are to be sent a link all the same (phase1177). */
+	const [byLink, setByLink] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
@@ -427,16 +435,20 @@ export default function SendPicksScreen() {
 		const { chat } = now();
 		const pick = await listNow();
 		if (!client || !pick) return;
-		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
+		if (pick.threadId && !byLink[client])
+			return sendInApp(client, pick.id, pick.threadId);
 		await Share.share({ message: sendText(pick.title, pick.url) }).catch(
 			() => null,
 		);
 		// Out of the drafts: the agent's lists say Active from here (phase921).
+		// A client with the app has it in their conversation by this, with no
+		// notice of ours: the agent is passing the link on.
 		await updatePick(pick.id, { shared: true });
 		void loadPicks();
-		// Begun on a client's page, it ends there.
-		if (sentTo(userId, client) && chat) {
-			router.push({ pathname: "/agent/clients/[id]", params: { id: chat } });
+		// Begun on a client's page, or for a client who has one, it ends there.
+		const page = chat ?? pick.threadId;
+		if (sentTo(userId, client) && page) {
+			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
 	};
 
@@ -467,13 +479,15 @@ export default function SendPicksScreen() {
 	const inApp = madeList
 		? Boolean(madeList.threadId)
 		: threadFor(activeClient) !== null;
-	const sendLabel = inApp
+	const viaLink = !inApp || byLink[activeClient] === true;
+	// The button says which of the two it does (phase1177).
+	const sendLabel = viaLink
 		? sent
-			? "Update"
-			: "Send"
+			? "Share again"
+			: "Share the link"
 		: sent
-			? "Send again"
-			: "Send link";
+			? "Update"
+			: "Send in the app";
 
 	return (
 		<KeyboardAvoidingView
@@ -588,6 +602,11 @@ export default function SendPicksScreen() {
 								if (watchNew) void askForPush();
 							}}
 							greeting={greetingName}
+							inApp={inApp}
+							byLink={byLink[activeClient] === true}
+							onByLink={(on) =>
+								setByLink((now) => ({ ...now, [activeClient]: on }))
+							}
 						/>
 					) : null}
 				</ScrollView>

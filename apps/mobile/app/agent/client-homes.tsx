@@ -1,27 +1,31 @@
 /**
  * Homes to send a client, from the ＋ of their page (phase1172; owner,
- * 2026-12-22: 「这里应该允许能分享房子本身」, then 「做」 on
- * `/demos/client-chat-v2`, item 5).
+ * 2026-12-22: 「这里应该允许能分享房子本身」).
  *
- * It opens on the homes for sale where the client put a heart, the newest
- * listed first — with no heart yet, in every community of their lists. The box
- * over them takes an address or a portal's link, as Search does, and offers the
- * house when it is one the app has a page for. Each home ticked goes into the
- * conversation as its own card.
+ * Searched as communities are in Send picks (phase1177; owner, on his phone:
+ * 「选择homes 显示liked 并且支持地址 有没有别的办法搜比如加filtering 和 map等」,
+ * then 「其他听你的建议」 on `/demos/client-chat-v3`): a box and Filters over a
+ * list, or a map. The list puts the homes of the communities the client put a
+ * heart on first, then the rest that pass. The box narrows by a part of an
+ * address, a community's name or a city's; an address or a portal's link that
+ * names no home here is looked up as Search looks one up. Up to five homes are
+ * ticked, in the list or on the map, and each goes into the conversation as
+ * its own card.
  *
  * Every home is said as the listing has it, with its brokerage and FMLS number
  * beside it and FMLS's terms under the list.
  */
-import type { MessageHome } from "@percho/shared/messages";
+import { hasLink } from "@percho/shared/lookup";
+import type { ClientHome } from "@percho/shared/messages";
 import { greetingName } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Alert,
 	Image,
 	Pressable,
-	ScrollView,
+	SectionList,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -29,13 +33,28 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import { ui } from "../../components/agent/picks/flow-ui";
+import { HomeFiltersSheet } from "../../components/agent/HomeFiltersSheet";
+import { HomesMap } from "../../components/agent/HomesMap";
+import { Tick, ui } from "../../components/agent/picks/flow-ui";
 import { homeWords } from "../../components/messages/HomeCard";
 import { PageBar } from "../../components/page-bar/PageBar";
-import { getClientHomes, sendToClient } from "../../lib/agent/api";
+import {
+	VIEW_SWITCH_HEIGHT,
+	ViewSwitch,
+} from "../../components/search/ViewSwitch";
+import { getHomesToSearch, sendToClient } from "../../lib/agent/api";
+import {
+	type HomeFilters,
+	NO_HOME_FILTERS,
+	filterChips,
+	looksLikeAddress,
+	searchHomes,
+	whereOptions,
+	withoutChip,
+} from "../../lib/agent/home-search";
 import { fetchLookup } from "../../lib/lookup/api";
 import { makeUuid } from "../../lib/uuid";
-import { colors } from "../../theme/tokens";
+import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** Homes sent at once, at most: each is a card of its own. */
@@ -45,39 +64,53 @@ export default function ClientHomesScreen() {
 	const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
 	const insets = useSafeAreaInsets();
 	const who = greetingName(name ?? "");
-	const [offered, setOffered] = useState<{
-		homes: MessageHome[];
-		liked: boolean;
-	} | null>(null);
+	/** Every home there is to send; null until read. */
+	const [homes, setHomes] = useState<ClientHome[] | null>(null);
+	const [filters, setFilters] = useState<HomeFilters>(NO_HOME_FILTERS);
 	const [query, setQuery] = useState("");
-	/** The house the box's words are of: being looked up, none, or the home. */
-	const [found, setFound] = useState<MessageHome | "looking" | "none" | null>(
+	const [sheet, setSheet] = useState(false);
+	const [face, setFace] = useState<"list" | "map">("list");
+	/** A house the box's words were looked up as: being looked up, none, or the home. */
+	const [found, setFound] = useState<ClientHome | "looking" | "none" | null>(
 		null,
 	);
-	const [ticked, setTicked] = useState<MessageHome[]>([]);
+	const [ticked, setTicked] = useState<ClientHome[]>([]);
 	const [busy, setBusy] = useState(false);
 	/** A home's message keeps its id: sent again after a failure, it is the same one. */
 	const messageIds = useRef(new Map<string, string>());
 
 	useEffect(() => {
 		let live = true;
-		void getClientHomes(id).then((r) => {
-			if (live) setOffered(r.ok ? r.data : { homes: [], liked: false });
+		void getHomesToSearch(id).then((r) => {
+			if (live) setHomes(r.ok ? r.data.homes : []);
 		});
 		return () => {
 			live = false;
 		};
 	}, [id]);
 
+	const now = useMemo(() => Date.now(), []);
+	const passing = useMemo(
+		() => searchHomes(homes ?? [], filters, query, now),
+		[homes, filters, query, now],
+	);
+	const all = useMemo(
+		() => [...passing.liked, ...passing.more],
+		[passing.liked, passing.more],
+	);
+	const chips = filterChips(filters);
+	const places = useMemo(() => whereOptions(homes ?? []), [homes]);
+
+	/** The box's words as an address or a link, when they name no home here. */
 	const look = async () => {
 		const q = query.trim();
-		if (!q) return setFound(null);
+		if (!hasLink(q) && !looksLikeAddress(q, all.length)) return;
 		setFound("looking");
 		const r = await fetchLookup(q, "agent", false, true);
 		const h = r?.home;
 		setFound(
 			h
-				? {
+				? ((homes ?? []).find((x) => x.id === h.id) ?? {
 						id: h.id,
 						photo: h.photo,
 						price: h.price,
@@ -88,18 +121,24 @@ export default function ClientHomesScreen() {
 						community: r.community?.name ?? null,
 						office: h.office,
 						mls: h.mls,
-					}
+						city: r.community?.city ?? null,
+						lat: null,
+						lng: null,
+						listedAt: h.listedAt,
+						liked: false,
+						picked: false,
+					})
 				: "none",
 		);
 	};
 
-	const toggle = (home: MessageHome) =>
-		setTicked((now) =>
-			now.some((h) => h.id === home.id)
-				? now.filter((h) => h.id !== home.id)
-				: now.length >= HOMES_MAX
-					? now
-					: [...now, home],
+	const toggle = (home: ClientHome) =>
+		setTicked((was) =>
+			was.some((h) => h.id === home.id)
+				? was.filter((h) => h.id !== home.id)
+				: was.length >= HOMES_MAX
+					? was
+					: [...was, home],
 		);
 
 	const send = async () => {
@@ -121,71 +160,144 @@ export default function ClientHomesScreen() {
 		router.back();
 	};
 
-	const row = (home: MessageHome) => (
-		<HomeRow
-			key={home.id}
-			home={home}
-			on={ticked.some((h) => h.id === home.id)}
-			onPress={() => toggle(home)}
-		/>
-	);
 	const lookedUp = typeof found === "object" && found !== null ? found : null;
-	const rest = (offered?.homes ?? []).filter((h) => h.id !== lookedUp?.id);
+	const sections = [
+		...(lookedUp ? [{ title: "At that address", data: [lookedUp] }] : []),
+		...(passing.liked.length > 0
+			? [
+					{
+						title: `Where ${who} liked · ${passing.liked.length}`,
+						data: passing.liked,
+					},
+				]
+			: []),
+		...(passing.more.length > 0
+			? [
+					{
+						title:
+							passing.liked.length > 0
+								? `More for sale · ${passing.more.length}`
+								: `For sale · ${passing.more.length}`,
+						data: passing.more,
+					},
+				]
+			: []),
+	];
 	const n = ticked.length;
+	const tickedIds = ticked.map((h) => h.id);
 
 	return (
 		<View style={styles.screen}>
 			<PageBar onBack={() => router.back()} title="Homes" collapsed />
-			<ScrollView
-				contentContainerStyle={styles.body}
-				keyboardShouldPersistTaps="handled"
-				keyboardDismissMode="on-drag"
-			>
-				<TextInput
-					style={styles.box}
-					value={query}
-					onChangeText={(text) => {
-						setQuery(text);
-						if (!text.trim()) setFound(null);
-					}}
-					onSubmitEditing={() => void look()}
-					placeholder="Address or a home link"
-					placeholderTextColor={colors.ink3}
-					autoCorrect={false}
-					autoCapitalize="words"
-					clearButtonMode="while-editing"
-					returnKeyType="search"
-				/>
-				{found === "looking" ? (
-					<ActivityIndicator style={styles.wait} color={colors.ink3} />
-				) : found === "none" ? (
-					<Text style={styles.none}>
-						Percho has no home for sale at that address.
-					</Text>
-				) : lookedUp ? (
-					row(lookedUp)
+			<View style={styles.top}>
+				<View style={styles.bar}>
+					<TextInput
+						style={styles.box}
+						value={query}
+						onChangeText={(text) => {
+							setQuery(text);
+							setFound(null);
+						}}
+						onSubmitEditing={() => void look()}
+						placeholder="Address, community or city"
+						placeholderTextColor={colors.ink3}
+						autoCorrect={false}
+						autoCapitalize="words"
+						clearButtonMode="while-editing"
+						returnKeyType="search"
+					/>
+					<Pressable
+						style={({ pressed }) => [styles.filters, pressed && styles.down]}
+						onPress={() => setSheet(true)}
+						accessibilityRole="button"
+					>
+						<Text style={styles.filtersTxt}>Filters</Text>
+						{chips.length > 0 ? (
+							<View style={styles.count}>
+								<Text style={styles.countTxt}>{chips.length}</Text>
+							</View>
+						) : null}
+					</Pressable>
+				</View>
+				{chips.length > 0 ? (
+					<View style={styles.chips}>
+						{chips.map((c) => (
+							<Pressable
+								key={c.key}
+								style={styles.chip}
+								onPress={() => setFilters(withoutChip(filters, c.key))}
+								accessibilityRole="button"
+								accessibilityLabel={`Remove ${c.label}`}
+							>
+								<Text style={styles.chipTxt}>{`${c.label}  ✕`}</Text>
+							</Pressable>
+						))}
+					</View>
 				) : null}
+			</View>
 
-				{offered === null ? (
-					<ActivityIndicator style={styles.wait} color={colors.ink3} />
-				) : rest.length > 0 ? (
-					<>
-						<Text style={styles.head}>
-							{offered.liked
-								? `For sale where ${who} liked`
-								: `For sale in ${who}’s picks`}
-						</Text>
-						{rest.map(row)}
-					</>
-				) : lookedUp || found === "none" ? null : (
-					<Text style={styles.none}>
-						{`No homes for sale in ${who}’s picks right now.`}
-					</Text>
-				)}
-				{lookedUp || rest.length > 0 ? (
-					<FmlsDisclosure variant="results" style={styles.fmls} />
-				) : null}
-			</ScrollView>
+			{homes === null ? (
+				<ActivityIndicator style={styles.wait} color={colors.ink3} />
+			) : face === "map" ? (
+				<HomesMap
+					homes={all}
+					fitKey={`${JSON.stringify(filters)}|${query.trim()}`}
+					ticked={tickedIds}
+					full={n >= HOMES_MAX}
+					onToggle={toggle}
+					onList={() => setFace("list")}
+				/>
+			) : (
+				<View style={styles.fill}>
+					<SectionList
+						sections={sections}
+						keyExtractor={(h) => h.id}
+						stickySectionHeadersEnabled={false}
+						keyboardShouldPersistTaps="handled"
+						keyboardDismissMode="on-drag"
+						contentContainerStyle={[
+							styles.body,
+							{ paddingBottom: VIEW_SWITCH_HEIGHT + 40 },
+						]}
+						initialNumToRender={10}
+						renderSectionHeader={({ section }) => (
+							<Text style={styles.head}>{section.title}</Text>
+						)}
+						renderItem={({ item }) => (
+							<HomeRow
+								home={item}
+								on={tickedIds.includes(item.id)}
+								onPress={() => toggle(item)}
+							/>
+						)}
+						ListHeaderComponent={
+							found === "looking" ? (
+								<ActivityIndicator style={styles.wait} color={colors.ink3} />
+							) : found === "none" ? (
+								<Text style={styles.none}>
+									Percho has no home for sale at that address.
+								</Text>
+							) : null
+						}
+						ListEmptyComponent={
+							found === null ? (
+								<Text style={styles.none}>
+									No homes for sale match. Try fewer filters.
+								</Text>
+							) : null
+						}
+						ListFooterComponent={
+							sections.length > 0 ? (
+								<FmlsDisclosure variant="results" style={styles.fmls} />
+							) : null
+						}
+					/>
+					{all.length > 0 ? (
+						<ViewSwitch to="map" bottom={16} onPress={() => setFace("map")} />
+					) : null}
+				</View>
+			)}
+
 			<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 				<Pressable
 					style={[ui.cta, (n === 0 || busy) && ui.ctaOff]}
@@ -202,6 +314,16 @@ export default function ClientHomesScreen() {
 					)}
 				</Pressable>
 			</View>
+
+			<HomeFiltersSheet
+				visible={sheet}
+				filters={filters}
+				onChange={setFilters}
+				places={places}
+				who={who}
+				count={all.length}
+				onClose={() => setSheet(false)}
+			/>
 		</View>
 	);
 }
@@ -210,7 +332,7 @@ function HomeRow({
 	home,
 	on,
 	onPress,
-}: { home: MessageHome; on: boolean; onPress: () => void }) {
+}: { home: ClientHome; on: boolean; onPress: () => void }) {
 	const w = homeWords(home);
 	return (
 		<Pressable
@@ -238,27 +360,60 @@ function HomeRow({
 					</Text>
 				) : null}
 			</View>
-			<View style={[styles.tick, on && styles.tickOn]}>
-				{on ? <Text style={styles.check}>✓</Text> : null}
-			</View>
+			<Tick on={on} />
 		</Pressable>
 	);
 }
 
-const TICK = 26;
-
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	body: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 },
+	fill: { flex: 1 },
+	top: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
+	bar: { flexDirection: "row", gap: 8 },
 	box: {
 		...textStyles.body,
+		flex: 1,
 		color: colors.ink,
 		backgroundColor: colors.surface2,
-		borderRadius: 22,
-		minHeight: 44,
+		borderRadius: 23,
+		minHeight: 46,
 		paddingHorizontal: 16,
-		marginBottom: 6,
 	},
+	filters: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		minHeight: 46,
+		borderRadius: 23,
+		borderWidth: 1,
+		borderColor: colors.border,
+		paddingHorizontal: 16,
+	},
+	filtersTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
+	count: {
+		minWidth: 19,
+		height: 19,
+		borderRadius: 10,
+		backgroundColor: colors.accent,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 5,
+	},
+	countTxt: {
+		...textStyles.note,
+		fontWeight: "700",
+		color: colors.onCard,
+	},
+	chips: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginTop: 10 },
+	chip: {
+		minHeight: 32,
+		justifyContent: "center",
+		borderRadius: radii.pill,
+		backgroundColor: colors.surface2,
+		paddingHorizontal: 12,
+	},
+	chipTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	body: { paddingHorizontal: 20 },
 	wait: { marginTop: 22 },
 	none: {
 		...textStyles.footnote,
@@ -269,7 +424,7 @@ const styles = StyleSheet.create({
 	head: {
 		...textStyles.footnote,
 		color: colors.ink3,
-		marginTop: 16,
+		marginTop: 14,
 		marginBottom: 2,
 	},
 	row: {
@@ -295,22 +450,6 @@ const styles = StyleSheet.create({
 		fontSize: 11,
 		color: colors.ink3,
 		marginTop: 3,
-	},
-	tick: {
-		width: TICK,
-		height: TICK,
-		borderRadius: TICK / 2,
-		borderWidth: 2,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	tickOn: { borderColor: colors.accent, backgroundColor: colors.accent },
-	check: {
-		color: colors.onCard,
-		fontSize: 14,
-		lineHeight: 18,
-		fontWeight: "700",
 	},
 	fmls: { paddingTop: 16 },
 });

@@ -9,9 +9,10 @@
  */
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { activeHomes, threadLists } from '@/lib/picks/server';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
-import type { MessageHome } from '@percho/shared/messages';
+import type { ClientHome, MessageHome } from '@percho/shared/messages';
 
 /** Homes offered at once. */
 const OFFERED = 30;
@@ -64,6 +65,58 @@ export async function messageHomes(ids: readonly string[]): Promise<Map<string, 
       },
     ]),
   );
+}
+
+/**
+ * Every home an agent may send (phase1177; owner, of the two ways Homes then
+ * had, the hearted communities and an address: 「有没有别的办法搜比如加filtering
+ * 和 map等」): the Active homes of the communities with a page, the newest
+ * listed first, each marked where it is in a community of this client's lists
+ * and where in one they put a heart on. The phone filters and maps them: some
+ * two thousand rows on 2026-12-23, read whole.
+ *
+ * "Listed" is the listing's own date (`home_details.listedOn`), not the day the
+ * row was made here: a community's homes all arrive on the day it gets a page.
+ */
+export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
+  const db = createUncachedServiceClient();
+  const [lists, rows] = await Promise.all([
+    threadLists({ ids: pickIds }),
+    readAllPages((from, to) =>
+      db
+        .from('listings')
+        .select(
+          'id, price, beds, baths, sqft, address, mls_number, external_office, cover_url, created_at, lat, lng, community_id, first:remote_photos->0->>url, listed:home_details->>listedOn, communities(name, city)',
+        )
+        .eq('status', 'active')
+        .not('community_id', 'is', null)
+        .order('id')
+        .range(from, to),
+    ),
+  ]);
+  const picked = new Set(lists.flatMap((l) => l.places.map((p) => p.id)));
+  const hearted = new Set(
+    lists.flatMap((l) => l.answers.filter((a) => a.answer === 'like').map((a) => a.placeId)),
+  );
+  const homes = rows.map((r) => ({
+    id: r.id,
+    photo: (typeof r.first === 'string' && r.first) || r.cover_url || null,
+    price: r.price,
+    beds: r.beds,
+    baths: r.baths,
+    sqft: r.sqft,
+    address: r.address,
+    community: r.communities?.name ?? null,
+    office: r.external_office,
+    mls: r.mls_number,
+    city: r.communities?.city ?? null,
+    lat: r.lat,
+    lng: r.lng,
+    listedAt: (typeof r.listed === 'string' && r.listed) || r.created_at,
+    liked: r.community_id !== null && hearted.has(r.community_id),
+    picked: r.community_id !== null && picked.has(r.community_id),
+  }));
+  return homes.sort((a, b) => Date.parse(b.listedAt) - Date.parse(a.listedAt));
 }
 
 /** Whether this is a home that can be sent: one the app has a page for. */

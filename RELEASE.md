@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- App, for agents (arrives with the next app update): the last step of Community Picks says how the list will reach the client before you send it. A client without the app gets a web link you pass on yourself, and the button says "Share the link". A client with the app gets it in your conversation with a notification, "Send in the app", and you can choose to pass a link on instead
+- App, for agents (arrives with the next app update): Homes is a search. Type part of an address, a community or a city; set Filters for where, price, bedrooms, bathrooms, size and how lately listed; see the homes as a list, with the communities your client liked first, or on a map with their prices
 - App (arrives with the next app update): the short list the ＋ opens stays right on the ＋, with the keyboard up or down. It could be left hanging in the middle of the screen
 - App, for agents (arrives with the next app update): the line under a message to a client without the app is shorter: "Not delivered · Invite", with their name
 - App, for agents (arrives with the next app update): communities chosen from a client's page go through the same steps as any Community Picks. The "Send now" shortcut is gone
