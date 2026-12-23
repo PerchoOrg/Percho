@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 20:52 UTC — phase1203: the comparison designed twice — mine again, and Codex astra high given the whole brief (`/demos/compare-v4`)
+
+**Objective**: owner on `/demos/compare-v3`: 「有进步但是不够好 你给足context让codex astra 6.3 high 试试design」, then 「也要出demo」 and 「你自己也重新设计」.
+**The page** (`apps/web/public/demos/compare-v4/`): an index in Chinese and two prototypes that open full-screen on a phone, on one `data.js` (the five communities' live details, with the lines of the backfill so far): `a.html` mine, `b.html` Codex's, as it wrote it. Both switch 2 / 3 / 5 places and the buyer's state, and open on `?tab=`, `?n=`, `?buyer=1`.
+**A — mine**:
+- In short is "what the money buys". One line of price with the places on it (a known budget shaded over it), then a card a place in two halves: left, what it has over the least expensive place for the difference in price ("$397K more than Three Bridges buys": homes 1,500 sq ft larger, lots 5× the size, 23 min closer to Perimeter at rush hour, and its researched lines); right, "Trade-off" (what the cheaper place has that it has not, and its researched cautions). The least expensive place's left half is what stands out. So a place in the middle has something to say — v3 could only call it "in between". With no clear cheapest (5%), the v3 ends are used.
+- The six tabs of facts keep v3's lanes and gain one drawing each, in the place's lane and in one green (the lane worth having dark): the sold range with the median (Homes; the budget a band across), columns of the drive split into the drive with no traffic and what rush hour adds (Convenience), rings (Schools), stacked columns (Cost). The rows under a drawing are v3's figures.
+- Sizes go by the count: two, three or five lanes.
+**B — Codex** (`gpt-6.3-astra`, reasoning high, through `codex app-server` so the chat is in his app as "Compare · design"; workspace-write in `~/Workspace/Percho-pipeline/compare-design`; in the ledger):
+- Given: `brief.md` (the product, the shipped app's grammar, his rulings and every reaction to v1–v3 in his words, the seven tabs and what each holds, the hard rules, the deliverables), five captures of the shipped app, six of v3 and its source, the app's theme files, the data.
+- Turn 1 (663 s, 115k tokens): a prototype and notes. Its copy was written by hand a place and a count. Turn 2 (711 s, 213k tokens), with eleven screenshots of its own page and three points — fix what renders badly, every sentence by rule for any set of places, and whether the other six tabs would get a "good" — rewrote it: tabs in two rows so all seven show, a row a place on In short (photo, two figures, one line that stands out, one trade-off, "N more facts" on a tap), a headline that looks for a gap that shrinks elsewhere ("$187K less than Hillbrooke, but just $34 less a month"), cards on the fact tabs. It added a Share sheet (an editable text summary), "Compare bills" and "More ranges" unasked. It says it checked the generated text over 320 orderings; I rendered eleven states in Chrome, no console error.
+- Not touched by me. Seen and left: one unrounded figure in a five-place headline ("$452,500 apart"); the fact tabs are still mostly figures; most researched lines are behind a tap.
+**Decisions**: two prototypes side by side rather than a blend — he asked for both, and the choice between "more on the screen" (A) and "one screen a tab" (B) is his. The Share sheet is the agent-sends-a-comparison question again; put to him, not built in.
+**Backfill** (phase1201): 230 of 276 written at this hour, none failed.
+**Next steps**: his pick (A, B or parts of each), then the app; the data file when the run ends.
+
 ## 2026-12-23 20:45 UTC — phase1202: "no footage" was "not in the newest eight listings"; Settingdown Farms and Kingsley Creek have their own pictures
 
 **Objective**: owner on the boards with nothing of the community in them: 「我看了几个你没有小区素材的 比如Settingdown Farms Vines at Mill Creek 去网上搜还是能找到一些」, with David Weekley's page for Settingdown Farms.

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compare 重画 v4：两个方案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:760px;margin:0 auto;padding:26px 18px 80px}
+h1{font-family:"New York",ui-serif,Georgia,"Songti SC",serif;font-size:28px;margin:0 0 10px}
+h2{font-size:22px;margin:0 0 8px}
+p,li{font-size:16px;line-height:1.7;color:#333}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:22px}
+section{border-top:1px solid #e2e2de;margin-top:30px;padding-top:24px}
+a{color:#0E4534}
+.go{display:block;background:#0E4534;color:#fff;text-decoration:none;border-radius:14px;padding:15px 18px;font-size:18px;font-weight:700;margin:12px 0 6px}
+.go small{display:block;font-size:14px;font-weight:400;opacity:.85;margin-top:3px}
+.note{background:#fff;border:1px solid #e2e2de;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.65;margin:10px 0}
+.ask{background:#eef5f1;border:1px solid #cfe2d8;border-radius:12px;padding:14px 16px;margin-top:14px}
+.ask p,.ask li{color:#0E4534}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Compare 重画 v4：两个方案</h1>
+<p>2026-12-23。<a href="/demos/compare-v3">v3</a> 你说“有进步但是不够好”，让 Codex astra 6.3 high 试试，又说我自己也重画。两个都做成了能点的 demo，打开后占满手机屏幕，跟在 app 里一样。两个用的是同一份真实数据，顶上都能切 2 / 3 / 5 个小区，也能切“买家填没填预算和上班地点”。</p>
+
+<section>
+<h2>A：我重画的</h2>
+<a class="go" href="/demos/compare-v4/a.html">打开 A<small>In short 讲“多花的钱买到什么”，每个 tab 一张主图</small></a>
+<ul>
+<li><b>In short</b>：最上面一句话加一条价格线，三个小区按价格排在线上（填了预算的话，预算是线上一块阴影）。下面每个小区一张卡，分左右两栏：左边是“比最便宜的那个多花 $397K，买到了什么”，右边是 Trade-off。最便宜的那个左边写“突出在哪”。</li>
+<li><b>其余六个 tab</b>：三个小区固定三列。每个 tab 一张主图：Homes 是成交价区间，Convenience 是通勤柱（下半截是不堵车的时间，上半截是高峰多出来的），Schools 是圆环，Cost 是堆叠柱。主图下面是数字行。</li>
+<li>只用一种绿色，最值得要的那个画成深绿。</li>
+<li>我自己觉得的短处：内容多，In short 三个小区要划两屏；左右两栏的字偏小。</li>
+</ul>
+</section>
+
+<section>
+<h2>B：Codex astra 6.3 high 设计的</h2>
+<a class="go" href="/demos/compare-v4/b.html">打开 B<small>很紧凑，每个 tab 基本一屏</small></a>
+<ul>
+<li><b>In short</b>：最上面一句“容易漏掉的差别”（比如“Three Bridges 比 Hillbrooke 便宜 $187K，但每月只少 $34”）。每个小区一行：左边照片，右边两个数、一句突出点、一句 Trade-off。照片上的“2 more facts”点开看其余调研句子。</li>
+<li><b>tab 排成两行</b>，七个全部看得见，不用左右划。</li>
+<li>其余 tab 是每个小区一张卡或一个三列表，没有图，以数字为主。</li>
+<li>它自己加了几样我没要求的：右上角 Share（生成一段可以改的文字摘要）、Cost 里的“Compare bills”、Homes 里的“More ranges”、4 个小区的档位。</li>
+<li>我看到的短处：除了 In short，其余 tab 仍然是数字表；多数调研句子藏在点击后面；有的句子数字没取整（5 个小区时写“$452,500 apart”）。</li>
+</ul>
+<div class="note"><b>怎么让 Codex 做的</b>：给了它一份完整的说明（<a href="/demos/compare-v4/brief.md">brief</a>）：产品是什么、你历次的原话、硬性规则；5 张 app 真机截图、v3 六个 tab 的截图和源码、app 的颜色字号文件、同一份数据。分两轮：第一轮它写出原型；我渲染成截图发回去，指出文案是按小区写死的、其余 tab 还像 v3，让它自己改第二轮。一共约 33 万 token，走订阅，约占一周额度的 0.5%。它写的说明在<a href="/demos/compare-v4/codex-notes.md">这里</a>（英文）。B 的页面我一个字没改。</div>
+</section>
+
+<section>
+<h2>补调研</h2>
+<p>已拍的 276 个小区，写这一页时跑完 230 个，没有失败的。跑完后我把结果合进 main 并告诉你。两个 demo 里的调研句子已经用上了跑出来的结果。</p>
+</section>
+
+<section>
+<div class="ask">
+<p><b>请回：</b></p>
+<ol>
+<li>A、B 哪个方向对？或者混着来，比如“B 的 In short + A 的图”。</li>
+<li>选中的那个还有哪里不对，直接说。</li>
+<li>B 里多出来的 Share（把对比变成一段文字发出去）要不要？这跟之前说的“agent 给客户发对比”是一回事，需要你点头。</li>
+</ol>
+</div>
+</section>
+</div>
+</body>
+</html>
