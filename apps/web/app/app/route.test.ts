@@ -31,6 +31,16 @@ describe('GET /app', () => {
     expect(insert).toHaveBeenCalledWith({ source: 'kw-stanley' });
   });
 
+  it('hands the source to the App Store as the campaign, for a preview too', async () => {
+    const campaign =
+      'https://apps.apple.com/app/apple-store/id6806748456?pt=129382799&ct=kw-stanley&mt=8';
+    expect((await visit('?s=KW-Stanley')).headers.get('location')).toBe(campaign);
+    expect((await visit('?s=kw-stanley', null)).headers.get('location')).toBe(campaign);
+    expect((await visit('?s=<script>')).headers.get('location')).toBe(
+      'https://apps.apple.com/app/id6806748456',
+    );
+  });
+
   it('counts a bare visit, and one with a source that is not a slug, as no source', async () => {
     await visit();
     await visit('?s=<script>');

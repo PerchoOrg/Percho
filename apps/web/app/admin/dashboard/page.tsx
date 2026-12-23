@@ -46,6 +46,7 @@ import {
   taps,
   versionRows,
 } from '@/lib/usage/activity';
+import { agentFunnel, agentSteps } from '@/lib/usage/agents';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
 import {
   type InstallRow,
@@ -337,7 +338,9 @@ export default async function DashboardPage({
     return `/admin/dashboard?${q}`;
   };
 
-  const agentsRead = await sb.from('agents').select('id, user_id, is_admin, created_at');
+  const agentsRead = await sb
+    .from('agents')
+    .select('id, user_id, slug, name, brokerage, is_admin, created_at');
   if (agentsRead.error) throw new Error(`agents read failed: ${agentsRead.error.message}`);
   const agents = agentsRead.data ?? [];
   const adminUsers = agents.filter((a) => a.is_admin).map((a) => a.user_id);
@@ -377,6 +380,9 @@ export default async function DashboardPage({
     seedance,
     siteRead,
     cloudRead,
+    agentShares,
+    agentViews,
+    agentTaps,
   ] = await Promise.all([
     readAll<UsageRow>(
       (from, to) =>
@@ -449,7 +455,7 @@ export default async function DashboardPage({
       .select('q, place_name, community_id, lat, lng, pin_near, created_at')
       .order('created_at', { ascending: false })
       .limit(6),
-    sb.from('agent_films').select('status'),
+    sb.from('agent_films').select('agent_id, status'),
     sb.from('share_cuts').select('id', { count: 'exact', head: true }).eq('status', 'ready'),
     // Every cut, paged: a place's film is its newest ready cut on show, and
     // the newest are the ones a capped read would drop.
@@ -546,6 +552,40 @@ export default async function DashboardPage({
       .gte('published_at', new Date(now.getTime() - 120 * DAY_MS).toISOString())
       .order('published_at', { ascending: true })
       .limit(5000),
+    // "Agents, one by one" is of all time, not the window: every film sent
+    // from the app by someone signed in, and every view and App Store tap
+    // that came through an agent's link.
+    readAll(
+      (from, to) =>
+        sb
+          .from('mobile_events')
+          .select('user_id')
+          .eq('type', 'share_sent')
+          .not('user_id', 'is', null)
+          .order('id', { ascending: true })
+          .range(from, to),
+      'agent shares',
+    ),
+    readAll(
+      (from, to) =>
+        sb
+          .from('site_views')
+          .select('source')
+          .like('source', 'share-%')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'agent link views',
+    ),
+    readAll(
+      (from, to) =>
+        sb
+          .from('link_clicks')
+          .select('source')
+          .or('source.like.share-%,source.like.video-%')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'agent link taps',
+    ),
   ]);
   if (timeline?.error) throw new Error(`timeline read failed: ${timeline.error.message}`);
   if (reviewsRead.error) throw new Error(`reviews read failed: ${reviewsRead.error.message}`);
@@ -680,6 +720,17 @@ export default async function DashboardPage({
   const sentPicks = pickRows.filter((p) => p.sent_at && !p.draft);
   const reactions = (pickReactions.data ?? []).filter((r) => pickIds.has(r.pick_id));
   const follows = (pickFollows.data ?? []).filter((f) => pickIds.has(f.pick_id)).length;
+  const agentRows = agentSteps(
+    agents.filter((a) => showTeam || !a.is_admin),
+    {
+      shares: agentShares.rows,
+      picks: picks.data ?? [],
+      spotlights,
+      views: agentViews.rows,
+      taps: agentTaps.rows,
+    },
+  );
+  const agentReach = agentFunnel(agentRows);
   const lookupRows = (lookups.data ?? []).filter(
     (l) => showTeam || !l.user_id || !teamUsers.has(l.user_id),
   );
@@ -1242,6 +1293,47 @@ export default async function DashboardPage({
           />
         </Card>
       </div>
+
+      <Card
+        title="Agents, one by one"
+        note={`How far each agent has gone, of all time${showTeam ? '' : ', the team left out'}. Views and App Store taps are of films they shared, counted by the name on the link; views are counted from phase1155 on. A list reads as opened when anyone opens its link, the agent included. Installs by link are in App Store Connect → Analytics → Sources → Campaigns.`}
+      >
+        <div className="mb-3 grid grid-cols-4 gap-2 text-center">
+          {[
+            ['Signed up', agentReach.signedUp],
+            ['Sent something', agentReach.sent],
+            ['It was opened', agentReach.opened],
+            ['Someone went to the App Store', agentReach.tapped],
+          ].map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-bg px-2 py-2">
+              <div className="font-semibold text-xl tabular-nums">{v}</div>
+              <div className="text-muted text-xs">{k}</div>
+            </div>
+          ))}
+        </div>
+        <Table
+          head={[
+            'Agent',
+            'Signed up',
+            'Films sent',
+            'Lists sent',
+            'Lists opened',
+            'Spotlights live',
+            'Views of their films',
+            'On to the App Store',
+          ]}
+          rows={agentRows.map((a) => [
+            a.brokerage ? `${a.name} · ${a.brokerage}` : a.name,
+            shortDay(dayKey(a.signedUp)),
+            a.shares,
+            a.picksSent,
+            a.picksOpened,
+            a.spotlightsLive,
+            a.linkViews,
+            a.storeTaps,
+          ])}
+        />
+      </Card>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Card title="Agents" note="The supply side of the launch">
