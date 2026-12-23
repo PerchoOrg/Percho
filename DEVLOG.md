@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 21:50 UTC — phase1206: the comparison's first tab is "Trade-off"; a figure drawn once; white cards on grey (`/demos/compare-v6`)
+
+**Objective**: owner on `/demos/compare-v5`: 「facts不错 / In short改名叫tradeoff / 价格等信息重复了？ / ui能再更好看吗？」.
+**What was repeated in v5** (his question was right): on the first tab the price was said four times — the opening sentence, the line, beside each card's name, and "$397K more buys" — and size and the drive three times each; every other tab opened on a sentence that read out the figures of the drawing under it; the HOA fee was on three tabs.
+**Drawn** (`apps/web/public/demos/compare-v6/`, v5's data):
+- The tab is **Trade-off** (`?tab=short` still opens it). Five tabs: Trade-off · Homes · Community · Convenience · Schools.
+- **Once**: on Trade-off, a measure is drawn once, in "Where each stands"; a place's card under it holds only its facts — "Good to know" | "Trade-off", two a side, "N facts ›" to the sheet — and no measured difference; the opening sentences are gone from every tab; Community no longer draws the HOA fee (it is a dot on Trade-off and a part of Homes' month). A known budget is the shaded band and one grey line under the lines.
+- **Looks**: the page is grey and a question is a white card (the home page's grouping, his ruling of 2026-12-02); the photographs are larger and stand on the place page's deep-green name band with the place's number; the tabs and a row of the places' numbered names stay pinned, so a lane is never unnamed; how far apart is a pill at a card's right, green when the gap is real; one weight for lines, columns and dots; the warm tone only on the Trade-off half.
+- The facts sheet and the place page's Facts block are v5's, unchanged (「facts不错」).
+**Left, and said on the page**: the Trade-off lines carry the two end figures of a measure, and Homes / Convenience carry the same measure in full (the range, the traffic's share) — kept as overview and detail; offered to take the end figures off the lines if he counts that as a repeat too.
+**Checks**: 2, 3 and 5 places, both buyer states, the sheet — read in headless Chrome at 500 pt; no console error.
+**Next steps**: his word; then the build.
+
 ## 2026-12-23 21:30 UTC — phase1205: the comparison in five tabs, drawn before said; the facts on a sheet and on the place page (`/demos/compare-v5`)
 
 **Objective**: owner on `/demos/compare-v4` (A mine, B Codex's): 「tab太多 精简到一屏能放下 / 喜欢tradeoff / 每一个tab尽量短 切中要害 / 能用图表的话不要纯文字 / 喜欢codex那个facts 甚至可以放到explore页面里 / 再设计 不用codex了 就fable来做」.

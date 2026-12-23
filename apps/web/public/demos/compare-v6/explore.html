@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore · Facts (v6)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#f1f1ee;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ctl{max-width:402px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;color:#444}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #c9c9c4;background:#fff;color:#111;cursor:pointer}
+.ctl button.on{background:#111;border-color:#111;color:#fff}
+.app{max-width:402px;margin:0 auto 40px;background:#fff;min-height:100vh;padding-bottom:26px}
+@media(min-width:460px){.app{border-radius:34px;border:1px solid #d9d9d4;overflow:hidden;min-height:0}}
+.photo{height:300px;background:#26332d center/cover;position:relative}
+.photo .bar{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:8px;align-items:center}
+.photo .bar span{background:rgba(20,20,20,.55);color:#fff;border-radius:18px;height:34px;min-width:34px;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.photo .bar i{flex:1}
+.band{background:#0E4534;color:#fff;padding:14px 18px 16px}
+.band b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.band span{display:block;font-size:15px;color:rgba(255,255,255,.75);margin-top:4px}
+
+/* New: the facts, where the page opens. */
+.facts{margin:14px 16px 4px;border:1px solid #e2e2e2;border-radius:16px;overflow:hidden}
+.facts .hd{display:flex;align-items:center;justify-content:space-between;padding:11px 13px 10px}
+.facts .hd b{font-size:18px;font-weight:700}
+.facts .hd button{font:inherit;font-size:13px;font-weight:700;color:#0E4534;background:#e3f0e9;border:0;border-radius:999px;padding:6px 11px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #ececec}
+.two>div{padding:9px 12px 12px}
+.two>div+div{border-left:1px solid #ececec;background:#fffaf4}
+.two h4{margin:0 0 7px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.two .g h4{color:#0E4534}
+.two .t h4{color:#a04a06}
+.li{display:flex;gap:7px;align-items:flex-start;margin-bottom:6px;font-size:13.5px;line-height:1.27}
+.li:last-child{margin-bottom:0}
+.mk{width:16px;height:16px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;margin-top:1px}
+.mk.p{background:#e3f0e9;color:#0E4534}
+.mk.m{background:#f8e3cd;color:#a04a06}
+.none{font-size:13px;color:#8a8a8a}
+
+/* The page as it is today. */
+.tiles{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding:4px 18px 0}
+.tile{padding:14px 0 15px;border-bottom:1px solid #ececec}
+.tile .l{display:flex;justify-content:space-between;font-size:17px;font-weight:700}
+.tile .l i{font-style:normal;color:#8a8a8a;font-weight:400}
+.tile .f{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.tile .n{font-size:13px;color:#5e5e5e;margin-top:5px}
+.old{font-size:12px;color:#8a8a8a;padding:12px 18px 0}
+
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:402px;max-height:82vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:8px 18px 26px}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:#d8d8d4;margin:0 auto 12px}
+.sheet h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sheet .sub{font-size:13px;color:#5e5e5e;margin:4px 0 4px}
+.sheet h4{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 2px}
+.sheet h4.g{color:#0E4534}
+.sheet h4.t{color:#a04a06}
+.fact{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #ececec}
+.fact:last-child{border-bottom:0}
+.fact .mk{width:20px;height:20px;border-radius:10px;font-size:15px;margin-top:0}
+.fact b{display:block;font-size:16px;font-weight:700;line-height:1.25}
+.fact p{margin:3px 0 0;font-size:14px;line-height:1.4;color:#444}
+.fact small{display:block;font-size:12px;color:#8a8a8a;margin-top:4px}
+.sheet .x{position:sticky;top:0;float:right;font:inherit;border:0;background:#f2f2f2;border-radius:16px;width:32px;height:32px;font-size:16px;cursor:pointer;color:#111}
+</style>
+</head>
+<body>
+<div class="ctl" id="pick">小区</div>
+<div class="app" id="app"></div>
+<div id="sheet"></div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+var DATA = window.COMPARE_DEMO;
+var state = { slug: (/[?&]p=([a-z-]+)/.exec(location.search) || [])[1] || "windward", sheet: /[?&]facts=1/.test(location.search) };
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function usd(n) { return n >= 1e6 ? "$" + (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : "$" + Math.round(n / 1000) + "K"; }
+function cover(url) {
+  var m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(url || "");
+  return m ? "https://www.percho.co/api/photo/cover/" + m[1] : url;
+}
+var PORTAL = /zillow|redfin|realtor\.com|homes\.com|compass\.com|trulia/i;
+var USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
+function facts(p, list) {
+  var own = p.own || p.merged || p.codex || {};
+  return (own[list] || []).filter(function (x) {
+    return !/minutes?\b|rush/i.test(x.line) && !PORTAL.test(x.source || "") && !(list === "good" && USUAL.test(x.line) && !/extra|cost|fee/i.test(x.line));
+  });
+}
+function li(t, k) { return '<div class="li"><span class="mk ' + k + '">' + (k === "p" ? "+" : "−") + "</span><span>" + esc(t) + "</span></div>"; }
+function render() {
+  var p = DATA.places.filter(function (x) { return x.slug === state.slug; })[0] || DATA.places[0];
+  var good = facts(p, "good"), watch = facts(p, "watch");
+  var s0 = p.schools[0];
+  var h = '<div class="photo" style="background-image:url(\'' + cover(p.hero) + '\')"><div class="bar"><span>‹</span><i></i><span>Map</span><span>♥</span></div></div>' +
+    '<div class="band"><b>' + esc(p.name) + "</b><span>" + esc(p.city) + ", GA</span></div>" +
+    '<div class="facts"><div class="hd"><b>Facts</b><button data-open="1">All ' + (good.length + watch.length) + " ›</button></div>" +
+    '<div class="two"><div class="g"><h4>Good to know</h4>' + (good.length ? good.slice(0, 2).map(function (x) { return li(x.line, "p"); }).join("") : '<div class="none">Nothing found yet.</div>') + "</div>" +
+    '<div class="t"><h4>Trade-off</h4>' + (watch.length ? watch.slice(0, 2).map(function (x) { return li(x.line, "m"); }).join("") : '<div class="none">None that we found.</div>') + "</div></div></div>" +
+    '<div class="tiles">' +
+    '<div class="tile"><div class="l">Safety<i>›</i></div><div class="f">' + p.hospital.miles + ' mi</div><div class="n">to the hospital</div></div>' +
+    '<div class="tile"><div class="l">Schools<i>›</i></div><div class="f">Top ' + s0.share + '%</div><div class="n">' + esc(s0.level) + "</div></div>" +
+    '<div class="tile"><div class="l">Potential<i>›</i></div><div class="f">' + usd(p.price.mid) + '</div><div class="n">median price</div></div>' +
+    '<div class="tile"><div class="l">Cost<i>›</i></div><div class="f">' + esc(p.today.holdingDisplay) + '</div><div class="n">a month, before the mortgage</div></div>' +
+    "</div>" + '<div class="old">Below Facts, the page as it is today (four of its tiles drawn).</div>';
+  document.getElementById("app").innerHTML = h;
+  var src = function (s) { return s === "material" ? "Percho research" : String(s).replace(/^https?:\/\/(www\.)?/, "").split("/")[0]; };
+  var list = function (xs, k) {
+    return xs.map(function (x) { return '<div class="fact"><span class="mk ' + k + '">' + (k === "p" ? "+" : "−") + "</span><div><b>" + esc(x.line) + "</b><p>" + esc(x.why) + "</p><small>" + esc(src(x.source)) + "</small></div></div>"; }).join("");
+  };
+  document.getElementById("sheet").innerHTML = state.sheet ? '<div class="shade" data-close="1"><div class="sheet"><button class="x" data-close="1">✕</button><div class="grab"></div><h3>' + esc(p.name) + '</h3><div class="sub">' + (good.length + watch.length) + " facts about the place itself, each with where it comes from.</div>" +
+    (good.length ? '<h4 class="g">Good to know</h4>' + list(good, "p") : "") + (watch.length ? '<h4 class="t">Trade-off</h4>' + list(watch, "m") : "") + "</div></div>" : "";
+  document.getElementById("pick").innerHTML = "小区 " + DATA.places.map(function (x) { return '<button data-p="' + x.slug + '"' + (x.slug === p.slug ? ' class="on"' : "") + ">" + esc(x.name) + "</button>"; }).join("");
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-p]");
+  if (b) { state.slug = b.getAttribute("data-p"); state.sheet = false; render(); return; }
+  if (e.target.closest("button[data-open]")) { state.sheet = true; render(); return; }
+  if (e.target.getAttribute("data-close")) { state.sheet = false; render(); }
+});
+render();
+})();
+</script>
+</body>
+</html>
