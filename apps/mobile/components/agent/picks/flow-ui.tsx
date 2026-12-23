@@ -30,6 +30,7 @@ export function StepBar({
 	reached = step,
 	closes,
 	onBack,
+	onClose,
 	onJump,
 	action,
 	top,
@@ -44,6 +45,12 @@ export function StepBar({
 	 */
 	closes: boolean;
 	onBack: () => void;
+	/**
+	 * Past step 1, a × at the bar's right that leaves the flow where it stands
+	 * (phase1181; owner, on the last step: 「这个页面应该有个x退出 并保存成草稿」).
+	 * Nothing is lost by it: every answer is in the draft as it is given.
+	 */
+	onClose?: () => void;
 	onJump?: (step: number) => void;
 	/** A word at the bar's right: step 2's Saved picks (phase1127). */
 	action?: { label: string; onPress: () => void };
@@ -57,15 +64,23 @@ export function StepBar({
 				) : (
 					<BackDisc onPress={onBack} />
 				)}
-				{action ? (
-					<Pressable
-						onPress={action.onPress}
-						hitSlop={12}
-						accessibilityRole="button"
-					>
-						<Text style={ui.barAction}>{action.label}</Text>
-					</Pressable>
-				) : null}
+				<View style={ui.barRight}>
+					{action ? (
+						<Pressable
+							onPress={action.onPress}
+							hitSlop={12}
+							accessibilityRole="button"
+						>
+							<Text style={ui.barAction}>{action.label}</Text>
+						</Pressable>
+					) : null}
+					{onClose && !closes ? (
+						<CloseDisc
+							onPress={onClose}
+							accessibilityLabel="Close and keep as a draft"
+						/>
+					) : null}
+				</View>
 			</View>
 			{step > 0 ? (
 				<View style={ui.barProgress}>
@@ -177,6 +192,7 @@ export function Foot({
 
 export const ui = StyleSheet.create({
 	bar: { paddingBottom: 4 },
+	barRight: { flexDirection: "row", alignItems: "center", gap: 16 },
 	/** The shared page bar's row (`components/page-bar`): the disc alone. */
 	barRow: {
 		height: PAGE_BAR_ROW,
