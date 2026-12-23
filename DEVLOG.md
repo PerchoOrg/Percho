@@ -67,6 +67,24 @@ rotation, not on the way in.
 **Checks**: 2, 3 and 5 places, both buyer states, the sheet — read in headless Chrome at 500 pt; no console error.
 **Next steps**: his word; then the build.
 
+## 2026-12-23 21:47 UTC — phase1209: the last places with no picture of their own — four of six have one now
+
+**Owner**: 「现在还有几个社区完全没有镜头？」, then on what had been found: 「找到了fmls照片用就行了」. On the letter to Meritage: 「不发」.
+**Counted** by the shots of every film (280 on show, 28 on /review): seven with none of the community itself. On show: Stratford Square, and Silverton (its v4 waits on /review, phase1204). On /review: Apremont - Highcroft, Heritage Park of East Point, Creekview Glen, Ashley Crossing, Vines at Mill Creek. Eleven more have exactly one.
+**Looked at**: the pictures of every FMLS home in the five not looked at before, labelled or not.
+**Used**, 14 pictures put in by hand (`storeGalleryPhotos`, each with its listing), then `tag,plan` on runs of their own:
+- Apremont - Highcroft v3: sign, courts and pool from the air, the streets; 3 of 15 shots.
+- Heritage Park v2: sign, the streets from the air. Its pool, playground and green are there at 296 px only — too small.
+- Creekview Glen v2: sign.
+- Ashley Crossing v3: sign (hung with wreaths), the streets from the air.
+- `film_without_own_footage_at` cleared on the four (2026-12-23T09:31:16.645Z; Ashley Crossing 2026-12-23T15:22:43.986Z).
+**Nothing found**: Stratford Square, Vines at Mill Creek.
+**Why the `listings` step does not find these**, not in code: older galleries carry no `ImageOf` label, so nothing in them is picked; and FMLS files Apremont and Highcroft as two subdivisions, neither under the joined name.
+**Read before showing him**: Apremont's line named "Give West High School", which is Gwinnett's GIVE Center, where pupils are sent from their own schools — `isNamedSchool` leaves those out (three tests), planned again. Creekview Glen's opened and closed on Pulte's application to build a house; planned again as `guide`.
+**Cost**: $0.03 Gemini, no Google Maps.
+**Checks**: typecheck clean; web 2732 and mobile 1562 tests green; unreachable ok; the changed files lint clean.
+**Next steps**: his look at the four boards; his word on this merge.
+
 ## 2026-12-23 21:30 UTC — phase1205: the comparison in five tabs, drawn before said; the facts on a sheet and on the place page (`/demos/compare-v5`)
 
 **Objective**: owner on `/demos/compare-v4` (A mine, B Codex's): 「tab太多 精简到一屏能放下 / 喜欢tradeoff / 每一个tab尽量短 切中要害 / 能用图表的话不要纯文字 / 喜欢codex那个facts 甚至可以放到explore页面里 / 再设计 不用codex了 就fable来做」.
