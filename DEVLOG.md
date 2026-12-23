@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 19:30 UTC — phase1199: a community's research also says what the place has and what an owner lives with
+
+**Objective**: owner, on `/demos/compare-v1`'s "Good / Think twice" lines (a Codex call of their own a community): 「这一次性的research 能和我们正在用的research合并吗？不用单独跑一次」.
+**Actions**: `apps/web/lib/ai/community-tour-prompt.ts` — the research prompt gains a last section, OWN: from the pages STEP 1 already opens (the association's or its manager's site, covenants, fee pages) and the city's, up to 3 `good` and up to 3 `watch` lines, each 34 characters at most with one sentence of why and the page that says it. The three rules the trial wanted are in the ask: no drive times, no listing portal as a source, no list of the usual amenities; and the standing ones — nothing on who lives there, crime, school quality, prices, a home's size or age. `TourResearchOutput.good` / `.watch` (optional: a run from before has neither). Nothing else changed: the answer is kept whole in `step_results.agent_research` as before, so the two lists are stored with it; nothing reads them yet.
+**Tried first** (the step's own call — `runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN))`, astra medium — to a file, not the database):
+- Three Bridges: 14 places + 23 around (the stored run: 15 + 12); 3 `watch` lines from the management company's page and the covenants ("Dues vary by home type", "Two months' dues to join", "Written approval before work"), no `good`; 177 s, 35.6k tokens.
+- Hillbrooke: 13 places + 14 around (stored: 14 + 0); no line at all — it found no site of the community's own, and the ask says never guess; 151 s, 28.3k tokens.
+- The loop's last ten researches on the old prompt: 19–30k tokens, 14–15 places. So places hold, and the ask costs nothing where there is no association page and some thousands of tokens where there are documents to read. Two communities; not a measurement.
+**Decisions**:
+- Asked inside the research call, not after it — his standing rule for this step (2026-12-06, on a city's known places: 「research的结果应该已经包含了… 改进prompt就好 不要单独搜索这一步」).
+- It mostly returns cautions, few "good" lines: what a place has is already in the film's places and the page's figures; what an owner lives with is only in the association's papers. That is the part the comparison lacks.
+- Made live at once, not held for his look at the lines: the research loop was at #162 of the phase-1 targets with 168 left, one every three minutes — each hour held back is twenty communities researched without it, and a second pass over them is what he asked not to have.
+**Not done**: the 244 communities already filmed were researched before this and have neither list — a pass over them is his to ask for. Reading the lists into `communities.profile` (and from there the comparison) belongs to the comparison's build.
+**Next steps**: watch the loop's next researches for places (≥ 12) and tokens; if places drop, take the section out again — it is one block of the prompt.
+
 ## 2026-12-23 19:20 UTC — phase1198: App Store screenshots v5 — v3's ten in today's app, plus the agent's picks, Spotlight and messages
 
 **Owner**, on v4 (phase1194): 「不好 参照之前的 还是用windward（图片内容也不要变）suwanee的新的ui来做 之前有的现在也要有 就是ui有调整 对于agent 要包括community picks spotlight message」; then, asked, 「两处合并」 and 「新建演示 agent」.
