@@ -1,4 +1,5 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import { txKnown } from "@percho/shared/lang-tx";
 import { usdShort } from "@percho/shared/money";
 import { topShare } from "@percho/shared/rank-share";
 import { describe, expect, it } from "vitest";
@@ -19,6 +20,7 @@ import {
 	nearbyStops,
 	otherRanks,
 	pointAt,
+	priceBasis,
 	rankGroups,
 	schoolName,
 	schoolRanks,
@@ -585,5 +587,37 @@ describe("lines", () => {
 		expect(axisTop([414000, 759000])).toBe(800000);
 		expect(usdShort(747000)).toBe("$747K");
 		expect(usdShort(1200000)).toBe("$1.2M");
+	});
+});
+
+describe("priceBasis (phase1191)", () => {
+	const sold = {
+		priceRange: {
+			lo: 400_000,
+			mid: 563_000,
+			hi: 700_000,
+			basis: "sold" as const,
+			count: 42,
+		},
+	};
+	const city = { cityPrice: { city: "Suwanee", mid: 610_000, sales: 1204 } };
+
+	it("says whose sales a price is the middle of", () => {
+		expect(priceBasis(sold)).toBe("median price · the middle of 42 sales here");
+		expect(priceBasis(city)).toBe(
+			"median price · Suwanee's, from 1,204 sales there",
+		);
+	});
+
+	it("is nothing with no price", () => {
+		expect(priceBasis({})).toBeNull();
+	});
+
+	it("is read in every language", () => {
+		for (const line of [priceBasis(sold), priceBasis(city)]) {
+			for (const lang of ["zh", "ko", "es", "vi"] as const) {
+				expect(txKnown(line ?? "", lang)).toBe(true);
+			}
+		}
 	});
 });

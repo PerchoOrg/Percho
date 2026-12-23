@@ -313,6 +313,10 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'ask each': ['请逐一询问', '각각 문의', 'pregunta a cada uno', 'hỏi từng nơi'],
   'Its site': ['官网', '공식 사이트', 'Su sitio', 'Trang web'],
 
+  // The Potential sheet of a place priced with no value history (phase1191)
+  'the middle of {n} sales here': ['这里 {n} 笔成交的中位数', '이곳 거래 {n}건의 중간값', 'el valor medio de {n} ventas aquí', 'mức giữa của {n} giao dịch ở đây'],
+  "{s}'s, from {n} sales there": ['{s} 的，按那里 {n} 笔成交', '{s} 기준, 거래 {n}건', 'el de {s}, de {n} ventas allí', 'của {s}, từ {n} giao dịch ở đó'],
+
   // The homes that sold here
   Built: ['建成年份', '준공', 'Construidas', 'Năm xây'],
   Size: ['面积', '면적', 'Tamaño', 'Diện tích'],
