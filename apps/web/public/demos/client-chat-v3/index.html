@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>客户对话页，第三版</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --s2:#F2F2F2; --red:#FF3B4E; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:2240px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:19px;margin:44px 0 12px}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 6px}
+.lead ul,.lead ol{margin:4px 0 10px;padding-left:22px}
+.lead li{margin:3px 0}
+.lead.after{margin-top:2px}
+.row{display:flex;gap:24px;overflow-x:auto;padding:4px 2px 22px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible;gap:34px}.col{width:auto}}
+.lbl{font-size:17px;font-weight:700;margin:0 2px 10px}
+.cap{font-size:14.5px;color:#444;margin:12px 2px 0;line-height:1.7;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:30px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 8px}
+.ask p,.ask li{font-size:15px;line-height:1.75;color:#333;margin:6px 0}
+.ask ol{margin:4px 0 10px;padding-left:22px}
+.rec{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+.old{display:inline-block;font-size:12.5px;font-weight:700;color:#fff;background:#8A8A8A;border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:60}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:59;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px}
+.status .bat{display:block;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:61}
+
+/* ── a conversation ── */
+.bar{position:absolute;left:0;right:0;top:47px;height:60px;display:flex;align-items:center;gap:10px;padding:0 16px 0 10px;border-bottom:.5px solid var(--border);background:#fff}
+.bar img,.bar .ini{width:38px;height:38px;border-radius:19px;object-fit:cover}
+.bar b{display:block;font-size:17px;font-weight:600}
+.bar em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}
+.bar .more{margin-left:auto}
+.ini{background:var(--s2);color:var(--green);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.body{position:absolute;left:0;right:0;top:107px;bottom:92px;padding:6px 16px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start}
+.body.end{justify-content:flex-end}
+.msgs{display:flex;flex-direction:column;gap:6px}
+.when{align-self:center;font-size:12px;color:var(--ink3);margin:8px 0 2px}
+.b{max-width:272px;border-radius:18px;padding:9px 14px;font-size:16px;line-height:21px}
+.b.me{align-self:flex-end;background:var(--green);color:#fff}
+.b.them{align-self:flex-start;background:var(--s2)}
+.abt{font-size:12px;color:var(--ink3);margin:4px 0 -2px}
+.list{width:262px;border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:6px}
+.list.me{align-self:flex-end}.list.them{align-self:flex-start}
+.list b{display:block;font-size:15px;font-weight:600;line-height:20px}
+.list em{display:block;font-style:normal;font-size:13px;color:var(--ink2);margin-top:2px}
+.covers{display:flex;gap:6px;margin-top:8px}
+.covers div{position:relative;width:34px;height:34px;border-radius:8px;background:var(--s2) center/cover}
+.covers u{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:9px;border:1.5px solid #fff;color:#fff;font-size:9px;line-height:14px;font-weight:700;text-align:center;text-decoration:none}
+.covers .y{background-color:var(--red)}.covers .n{background-color:var(--ink2)}
+.act{display:flex;align-items:center;gap:9px;font-size:15px;color:var(--ink2);padding:1px 0}
+.act i{width:24px;height:24px;border-radius:12px;color:#fff;font-size:12px;font-style:normal;font-weight:700;display:flex;align-items:center;justify-content:center}
+.act i.y{background:var(--red)}.act i.n{background:var(--ink2)}
+.act b{color:var(--ink);font-weight:600}
+.ref{display:flex;align-items:center;gap:10px;width:230px;border:1px solid var(--border);border-radius:16px;padding:7px;margin-top:6px}
+.ref.me{align-self:flex-end}
+.ref i{width:44px;height:44px;border-radius:10px;background:var(--s2) center/cover;flex:0 0 auto}
+.ref b{display:block;font-size:14px;font-weight:600}
+.ref em{display:block;font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:1px}
+/* Under the newest thing of mine: where it has got to. */
+.st{align-self:flex-end;font-size:13px;color:var(--ink3);margin:1px 4px 0 0}
+.st b{color:var(--green);font-weight:600}
+/* Photos and a video, as sent. */
+.ph2{align-self:flex-end;display:grid;grid-template-columns:1fr 1fr;gap:3px;width:236px;border-radius:18px;overflow:hidden;margin-top:4px}
+.ph2 div{height:150px;background:var(--s2) center/cover}
+.vid{align-self:flex-end;position:relative;width:150px;height:200px;border-radius:18px;background:var(--s2) center/cover;margin-top:4px}
+.vid::before{content:"";position:absolute;left:53px;top:78px;width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.5)}
+.vid::after{content:"";position:absolute;left:70px;top:90px;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent}
+.vid u{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:1px 7px;text-decoration:none}
+
+/* ── the foot ── */
+.foot{position:absolute;left:16px;right:16px;bottom:34px}
+.foot p{margin:0 0 12px;font-size:15px;line-height:21px;color:var(--ink2)}
+.foot .two{display:flex;gap:10px}
+.foot .two div{flex:1;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border:1.5px solid var(--green);color:var(--green)}
+.foot .two div:first-child{background:var(--green);color:#fff}
+.field{display:flex;align-items:center;gap:8px;min-height:48px;border:1px solid var(--border);border-radius:24px;padding:5px 5px 5px 16px;font-size:16px}
+.field span{flex:1;min-width:0;line-height:21px}
+.field.empty span{color:var(--ink3)}
+.field i{flex:0 0 auto;width:36px;height:36px;border-radius:18px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.field.empty i{background:#D4D4D4}
+.field i.add{background:var(--s2)}
+.line{display:flex;align-items:center;gap:8px}
+.line .field{flex:1}
+.plus{flex:0 0 auto;width:48px;height:48px;border-radius:24px;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.plus.on{background:var(--green)}
+.chip{display:inline-flex;align-items:center;height:36px;border-radius:18px;border:1.5px solid var(--green);color:var(--green);font-size:15px;font-weight:600;padding:0 14px;margin-bottom:10px}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.14);z-index:40}
+.veil.dark{background:rgba(0,0,0,.2)}
+.up{position:absolute;left:16px;bottom:92px;width:246px;border-radius:16px;background:#fff;box-shadow:0 8px 34px rgba(0,0,0,.24);z-index:42;overflow:hidden;font-size:17px}
+.up div{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px}
+.up div+div{border-top:.5px solid var(--border)}
+.over{z-index:43}
+.tray{display:flex;gap:12px;margin-top:14px;padding-bottom:6px}
+.tray div{width:80px;font-size:13px;color:var(--ink2);text-align:center}
+.tray i{display:flex;align-items:center;justify-content:center;width:80px;height:72px;border-radius:16px;background:var(--s2);margin-bottom:6px}
+.hl{position:relative;outline:2px dashed var(--red);outline-offset:6px;border-radius:12px}
+
+/* ── the question that is asked today, and its plain form ── */
+.dlg{position:absolute;left:46px;right:46px;top:318px;background:#F3F3F3;border-radius:30px;padding:24px 18px 16px;z-index:45;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.dlg b{display:block;font-size:18px;font-weight:700;padding:0 8px}
+.dlg p{margin:8px 0 18px;padding:0 8px;font-size:16px;line-height:22px;color:var(--ink2)}
+.dlg .btns{display:flex;gap:8px}
+.dlg .btns div{flex:1;height:48px;border-radius:24px;background:#DDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+.dlg .col3{display:flex;flex-direction:column;gap:8px}
+.dlg .col3 div{height:48px;border-radius:24px;background:#DDD;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500}
+.dlg .col3 .go{background:var(--green);color:#fff;font-weight:600}
+.dlg .col3 .bad{color:#D92D20}
+
+/* ── the share sheet ── */
+.shr{position:absolute;left:8px;right:8px;bottom:8px;background:#F7F7F7;border-radius:38px;padding:20px 22px 34px;z-index:45}
+.shr .pv{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;border-bottom:.5px solid #D8D8D8}
+.shr .pv i{flex:0 0 auto;width:56px;height:56px;border-radius:12px;background:#fff center/cover}
+.shr .pv p{margin:0;font-size:14.5px;line-height:20px;color:var(--ink)}
+.shr .pv em{display:block;font-style:normal;color:var(--ink3);margin-top:3px}
+.shr .apps{display:flex;justify-content:space-between;padding-top:18px;font-size:12px;text-align:center;color:var(--ink)}
+.shr .apps i{display:block;width:60px;height:60px;border-radius:14px;margin:0 auto 6px}
+
+/* ── the client's page on the web ── */
+.url{position:absolute;top:54px;left:16px;right:16px;height:34px;border-radius:11px;background:var(--s2);font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+.web{position:absolute;top:100px;left:0;right:0;bottom:0;padding:0 20px;overflow:hidden}
+.who{display:flex;align-items:center;gap:12px}
+.who .ini{width:44px;height:44px;border-radius:22px;font-size:15px}
+.who b{display:block;font-size:19px;font-weight:700}
+.who em{display:block;font-style:normal;font-size:14px;color:var(--ink2);margin-top:1px}
+.said{margin-top:16px;border:1px solid var(--border);border-radius:18px;padding:12px}
+.said small{display:block;font-size:12px;color:var(--ink3);margin:0 2px 6px}
+.said .b{max-width:none;display:inline-block}
+.said .mine{text-align:right;margin-top:8px}
+.said .field{margin-top:12px}
+.letter{font-size:24px;line-height:29px;font-weight:700;margin:22px 0 0}
+.place{border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-top:16px}
+.place .ph{height:300px;background:var(--s2) center/cover}
+
+/* ── the Community Picks page ── */
+.pg{position:absolute;left:0;right:0;top:107px;bottom:0;padding:8px 20px;overflow:hidden}
+.bar.page{border-bottom:0;justify-content:space-between;padding:0 20px 0 10px}
+.bar.page b{font-size:17px}
+.bar .pl{width:38px;height:38px;border-radius:19px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.pk{border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:10px}
+.pk .h{display:flex;align-items:center;gap:10px}
+.pk .ini{width:32px;height:32px;border-radius:16px;font-size:12px}
+.pk .h b{flex:1;font-size:17px;font-weight:600}
+.pk .stt{font-size:12px;font-weight:700;color:var(--ink2);background:var(--s2);border-radius:20px;padding:3px 9px}
+.pk .stt.g{color:var(--green);background:#E2EDE7}
+.pk p{margin:2px 0 0 42px;font-size:15px;color:var(--ink)}
+.pk .covers{margin-left:42px}
+.pk .f{margin:8px 0 0 42px;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between}
+.pk .f b{color:var(--green)}
+/* ── v2 ── */
+.st u{text-decoration:none;color:var(--ink3)}
+.banner{display:flex;align-items:center;gap:12px;background:#E2EDE7;border-radius:16px;padding:12px 12px 12px 14px;margin-top:16px}
+.banner p{margin:0;flex:1;font-size:15px;line-height:20px;font-weight:600;color:var(--green)}
+.banner p em{display:block;font-style:normal;font-weight:400;font-size:13px;color:var(--ink2);margin-top:1px}
+.banner b{flex:0 0 auto;height:38px;display:flex;align-items:center;border-radius:19px;background:var(--green);color:#fff;font-size:15px;font-weight:600;padding:0 14px}
+.list .open{height:38px;margin-top:12px;border-radius:19px;background:var(--s2);color:var(--green);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+/* Photos and videos chosen together go as one group. */
+.ph3{align-self:flex-end;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:92px 92px;gap:3px;width:236px;border-radius:18px;overflow:hidden;margin-top:4px}
+.ph3 div{position:relative;background:var(--s2) center/cover}
+.ph3 div:first-child{grid-row:1 / 3}
+.ph3 .v::before{content:"";position:absolute;left:calc(50% - 17px);top:calc(50% - 17px);width:34px;height:34px;border-radius:17px;background:rgba(0,0,0,.5)}
+.ph3 .v::after{content:"";position:absolute;left:calc(50% - 4px);top:calc(50% - 8px);border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+.ph3 u{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:600;border-radius:7px;padding:1px 6px;text-decoration:none}
+/* A home, as sent. */
+.home{align-self:flex-end;width:236px;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:6px}
+.home i{display:block;height:104px;background:var(--s2) center/cover}
+.home div{padding:10px 12px 11px}
+.home b{display:block;font-size:17px;font-weight:700}
+.home em{display:block;font-style:normal;font-size:13.5px;color:var(--ink);margin-top:2px}
+.home em+em{color:var(--ink2)}
+.home small{display:block;font-size:10.5px;color:var(--ink3);margin-top:6px}
+/* Choosing communities, choosing homes. */
+.bar.page span.sp{width:38px}
+.sbox{display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;border:1px solid var(--border);padding:0 6px 0 16px;font-size:16px;color:var(--ink3)}
+.sbox span{flex:1}
+.sbox b{height:36px;border-radius:18px;background:var(--s2);color:var(--ink);font-size:14px;font-weight:600;display:flex;align-items:center;padding:0 14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:14px}
+.tile i{display:block;position:relative;height:118px;border-radius:14px;background:var(--s2) center/cover}
+.tile b{display:block;font-size:15px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile em{display:block;font-style:normal;font-size:13px;color:var(--ink2)}
+.tick{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.tick.on{background:var(--green)}
+.tray2{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:.5px solid var(--border);padding:12px 16px 34px}
+.tray2 .t{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);margin-bottom:10px}
+.tray2 .t i{width:34px;height:34px;border-radius:8px;background:var(--s2) center/cover}
+.tray2 .btns{display:flex;gap:10px}
+.tray2 .btns div{flex:1;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border:1.5px solid var(--green);color:var(--green)}
+.tray2 .btns .go{background:var(--green);color:#fff}
+.hsec{font-size:13px;color:var(--ink3);margin:18px 0 4px}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 0}
+.hrow+.hrow{border-top:.5px solid var(--border)}
+.hrow i{flex:0 0 auto;width:76px;height:60px;border-radius:10px;background:var(--s2) center/cover}
+.hrow div{flex:1;min-width:0}
+.hrow b{display:block;font-size:16px;font-weight:700}
+.hrow em{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .tick{position:static;flex:0 0 auto;border-color:#C9C9C9;background:#fff}
+.hrow .tick.on{border-color:var(--green);background:var(--green)}
+/* ── v3 ── */
+.flow{position:absolute;left:0;right:0;top:47px;bottom:0;padding:0 20px;overflow:hidden}
+.flow .bk{height:52px;display:flex;align-items:center;margin-left:-4px}
+.prog{display:flex;gap:4px}
+.prog div{flex:1;font-size:11px;color:var(--ink2);padding-top:7px;border-top:3px solid var(--green)}
+.prog div:last-child{color:var(--green);font-weight:700}
+.flow h3{font-family:var(--serif);font-size:25px;font-weight:700;margin:18px 0 16px}
+.rowx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.rowx b{display:block;font-size:16px;font-weight:600}
+.rowx em{display:block;font-style:normal;font-size:14px;line-height:19px;color:var(--ink2);margin-top:1px}
+.rowx span{flex:0 0 auto;font-size:16px;font-weight:600;color:var(--green)}
+.rowx .sw{width:46px;height:28px;border-radius:14px;background:var(--green);position:relative}
+.rowx .sw::after{content:"";position:absolute;right:2px;top:2px;width:24px;height:24px;border-radius:12px;background:#fff}
+.letterbox{border:1px solid var(--border);border-radius:18px;padding:14px;margin:8px 0 10px}
+.letterbox .ini{width:40px;height:40px;border-radius:20px;font-size:13px}
+.letterbox b{display:block;font-size:17px;font-weight:700;line-height:22px;margin-top:10px;padding-bottom:10px;border-bottom:1px dashed var(--border)}
+.letterbox p{margin:10px 0 0;font-size:15px;line-height:21px;color:#333}
+.ft{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:.5px solid var(--border);padding:10px 20px 34px}
+.ft .two{display:flex;gap:10px}
+.ft .two div{flex:1;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;border:1.5px solid var(--green);color:var(--green)}
+.ft .two .go{background:var(--green);color:#fff}
+.ft .one{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;background:var(--green);color:#fff}
+.way{border-radius:14px;background:#E2EDE7;padding:11px 14px;margin:6px 0 2px}
+.way b{display:block;font-size:15.5px;font-weight:700;color:var(--green)}
+.way em{display:block;font-style:normal;font-size:14px;line-height:19px;color:#3d4a44;margin-top:2px}
+.pickway{border:1px solid var(--border);border-radius:14px;margin:6px 0 2px}
+.pickway div{display:flex;align-items:center;gap:12px;padding:11px 14px}
+.pickway div+div{border-top:.5px solid var(--border)}
+.pickway i{flex:0 0 auto;width:22px;height:22px;border-radius:11px;border:2px solid #C9C9C9}
+.pickway i.on{border:7px solid var(--green)}
+.pickway b{display:block;font-size:15.5px;font-weight:600}
+.pickway em{display:block;font-style:normal;font-size:13.5px;color:var(--ink2);margin-top:1px}
+/* homes */
+.sbar{display:flex;gap:8px}
+.sbar .sbox{flex:1;height:46px;border-radius:23px;border:0;background:var(--s2);padding:0 16px;font-size:16px;color:var(--ink3);display:flex;align-items:center}
+.sbar b{flex:0 0 auto;height:46px;border-radius:23px;border:1px solid var(--border);display:flex;align-items:center;padding:0 16px;font-size:15px;font-weight:600}
+.sbar b u{text-decoration:none;margin-left:6px;min-width:19px;height:19px;border-radius:10px;background:var(--green);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.fchips{display:flex;gap:7px;margin-top:10px}
+.fchips span{height:32px;border-radius:16px;background:#E2EDE7;color:var(--green);font-size:14px;font-weight:600;display:flex;align-items:center;padding:0 12px}
+.mappill{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;height:42px;border-radius:21px;background:var(--green);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;padding:0 18px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+.sheet2{position:absolute;left:0;right:0;bottom:0;top:120px;background:#fff;border-radius:24px 24px 0 0;z-index:41;padding:10px 20px 0}
+.sheet2 .grab{width:38px;height:5px;border-radius:3px;background:#D4D4D4;margin:0 auto 12px}
+.sheet2 h4{font-size:19px;margin:0 0 6px}
+.sheet2 .sec{font-size:15px;font-weight:700;margin:16px 0 8px}
+.opts{display:flex;gap:7px;flex-wrap:wrap}
+.opts span{height:36px;border-radius:18px;border:1px solid var(--border);display:flex;align-items:center;padding:0 14px;font-size:15px}
+.opts span.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.slider{height:28px;position:relative;margin:4px 8px 0}
+.slider::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--border)}
+.slider::after{content:"";position:absolute;left:0;width:58%;top:12px;height:4px;border-radius:2px;background:var(--green)}
+.slider i{position:absolute;top:1px;width:26px;height:26px;border-radius:13px;background:#fff;border:1px solid #C9C9C9;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}
+.srange{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);margin-top:4px}
+.mapbg{position:absolute;left:0;right:0;top:167px;bottom:0;background:#E6ECE4;overflow:hidden}
+.mapbg::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(28deg,transparent 48.6%,#fff 48.6%,#fff 50.2%,transparent 50.2%),
+  linear-gradient(118deg,transparent 30%,#fff 30%,#fff 31.2%,transparent 31.2%),
+  linear-gradient(95deg,transparent 68%,#fff 68%,#fff 69%,transparent 69%),
+  radial-gradient(circle at 78% 30%,#CFE0EC 0 13%,transparent 13.5%),
+  radial-gradient(circle at 20% 70%,#D5E3CD 0 18%,transparent 18.5%)}
+.pin{position:absolute;height:28px;border-radius:14px;background:#fff;border:1px solid #C9C9C9;font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 9px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.pin.on{background:var(--green);border-color:var(--green);color:#fff}
+.pin.like::after{content:"♥";color:var(--red);margin-left:4px;font-size:11px}
+.pin.on.like::after{color:#fff}
+.mapcard{position:absolute;left:12px;right:12px;bottom:104px;background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:2px 12px;z-index:6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>客户对话页，第三版</h1>
+<div class="lead">
+<p>你在手机上提的四条，三条是直接的指示，我已经改好了，在 main 上，等你说「ota」：</p>
+<ul>
+<li>＋ 点开的那两行，现在紧贴在 ＋ 上方。之前是键盘开着时点 ＋，键盘一收，菜单留在了半空。</li>
+<li>那行小字改成「Not delivered · Invite Yan &amp; Vivian」，中间那句拿掉了。</li>
+<li>Communities 进去选完，底下是原来的 Continue，走原来的后两步。Send now 拿掉了。</li>
+</ul>
+<p>剩下两件要你看图定：发的时候到底是发链接还是发 app 消息；Homes 怎么搜。图里的客户用你手机上的 Yan &amp; Vivian，房子和 Emily 是我编的例子。</p>
+</div>
+
+<h2 class="sec">1　最后一步：说清楚这份 picks 怎么到她手上</h2>
+<div class="lead">
+<p>现在最后一步的按钮，没装 app 的客户是「Send link」，装了的是「Send」，页面上没有一句话说明差别。实际上是两回事：</p>
+<ul>
+<li>客户<b>没装 app</b>：只能是一个网页链接，由你自己用短信或微信发给她。</li>
+<li>客户<b>装了 app</b>：直接进你们的对话，她收到通知，不需要你再发什么。</li>
+</ul>
+</div>
+<div class="row" id="r1"></div>
+
+<h2 class="sec">2　Homes：加筛选和地图</h2>
+<div class="lead">
+<p>现在只有两种找法：她点过 ♥ 的社区里的在售房，和输地址。改成和选社区那一页一样：上面一个搜索框加 Filters，下面是列表，可以切到地图。</p>
+</div>
+<div class="row" id="r2"></div>
+<div class="lead after">
+<ul>
+<li>能搜到的只有 app 里有页面的在售房：有片子的社区里的 FMLS 在售房（12 月 8 日是 578 套）。没片子的社区里的房子搜不到，这一点不变。</li>
+<li>筛选项我按房源数据里有的列了六个。哪个不要、还想加什么，告诉我。</li>
+</ul>
+</div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>都按我选的来，回「做」。</b>要改就回数字：</p>
+  <ol>
+    <li>最后一步：<b>1a</b>（加一块绿底的说明，按钮改名，我选这个）或 <b>1b</b>（装了 app 的客户可以自己选走 app 还是走链接）。</li>
+    <li>Homes 加 Filters：Where、Price、Bedrooms、Bathrooms、Size、Listed。</li>
+    <li>Homes 加地图：价格标在图上，她点过 ♥ 的社区带红心，点一个出卡片打勾。</li>
+  </ol>
+  <p>另外：上面三条已改好的，加上照片视频，都在等「ota」。可以现在发，也可以等这一版一起。</p>
+</div>
+</div>
+
+<script>
+const COVER = p => `https://www.percho.co/api/photo/cover/${p}`;
+const FRAME = (uid, t, h = 600) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=${h}`;
+const X2 = FRAME("c93857905ad721433720b099263a789e", 2, 300), X3 = FRAME("b3c4555b6de9faf09fca67d1e1598d93", 2, 300), STREET = FRAME("3384972598ac08fc4c0e8873e25e659f", 8), X1 = FRAME("2cbca88573aab89e90fd7140dad2a08c", 2, 300);
+const H = [
+  { p: "$865,000", f: "4 bd · 3 ba · 2,940 sqft", a: "412 Meadow Park Ln · Ward's Crossing", i: STREET },
+  { p: "$1,150,000", f: "5 bd · 4 ba · 4,120 sqft", a: "9035 Island Walk Trce · Fripp Island", i: X2 },
+  { p: "$799,000", f: "4 bd · 2.5 ba · 2,610 sqft", a: "388 Meadow Park Ln · Ward's Crossing", i: X3 },
+  { p: "$725,000", f: "4 bd · 3 ba · 2,480 sqft", a: "1207 Lakeshore Dr · Dove Lake", i: X1 },
+];
+const s = (d, c = "#111", w = 22, sw = 2) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const BACK = `<span style="width:34px;height:34px;border-radius:17px;background:var(--s2);display:flex;align-items:center;justify-content:center">${s(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`, "#0E4534", 20, 2.4)}</span>`;
+const CHECK = s(`<path d="m6 12.500 4 4 8-9"/>`, "#fff", 16, 3);
+const phone = (inner, t = "9:41") => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">${t}</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}<div class="home-ind"></div></div></div>`;
+const ini = t => `<div class="ini">${t}</div>`;
+const tick = on => `<span class="tick${on ? " on" : ""}">${on ? CHECK : ""}</span>`;
+const hrow = (h, on) => `<div class="hrow"><i style="background-image:url('${h.i}')"></i><div><b>${h.p}</b><em>${h.f}</em><em>${h.a}</em></div>${tick(on)}</div>`;
+
+const step4 = (who, extra, foot) => `<div class="flow"><div class="bk">${BACK}</div>
+  <div class="prog"><div>Clients</div><div>Communities</div><div>Name</div><div>Message</div></div>
+  <h3>Write to ${who}</h3>
+  <div class="rowx"><div><b>Their language</b><em>Their page, and the tours' subtitles</em></div><span>English ›</span></div>
+  ${extra}
+  <div class="letterbox">${ini("RX")}<b>${who}, 3 communities I'd love to show you</b><p>Hi ${who}, I went through these with what you told me in mind. Watch the tours when you have ten minutes.</p></div>
+  <div class="rowx"><div><b>Tell me about new homes</b><em>When one lists in their budget here</em></div><div class="sw"></div></div>
+  </div><div class="ft">${foot}</div>`;
+const two = (a, b) => `<div class="two"><div>${a}</div><div class="go">${b}</div></div>`;
+const way = (b, em) => `<div class="way hl"><b>${b}</b><em>${em}</em></div>`;
+
+const homesTop = (ph, filters) => `<div class="bar page" style="border-bottom:0;justify-content:space-between;padding:0 20px 0 10px">${s(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`, "#111", 26)}<b>Homes</b><span style="width:26px"></span></div>
+  <div style="position:absolute;left:20px;right:20px;top:111px"><div class="sbar"><div class="sbox">${ph}</div>${filters === null ? "" : `<b>Filters${filters ? `<u>${filters}</u>` : ""}</b>`}</div>${filters ? `<div class="fchips"><span>Under $900K ✕</span><span>4+ beds ✕</span></div>` : ""}</div>`;
+const sendFoot = n => `<div class="ft"><div class="one"${n ? "" : ` style="opacity:.45"`}>${n ? `Send ${n} home${n > 1 ? "s" : ""}` : "Send"}</div></div>`;
+
+const FRAMES = {
+  r1: [
+    { l: `现在<span class="old">现在</span>`,
+      h: phone(step4("Yan &amp; Vivian", "", `<div class="hl">${two("Preview as client", "Send link")}</div>`)),
+      c: "红框里是最后的按钮。没有一句话说这是一个要你自己转发的网页链接；换成装了 app 的客户，这里变成「Send」，也不说是进对话。" },
+    { l: `1a　没装 app 的客户<span class="rec">我选这个</span>`,
+      h: phone(step4("Yan &amp; Vivian", way("Yan &amp; Vivian don’t have the app", "This is a web link. You send it to them yourself: text, WeChat or email."), two("Preview as client", "Share the link"))),
+      c: "信的上面多一块绿底的说明（红框）：<b>她没装 app，这是一个网页链接，由你自己发给她</b>。按钮叫 Share the link，点了就是分享面板。" },
+    { l: "1a　装了 app 的客户",
+      h: phone(step4("Emily", way("Emily has the app", "This goes into your conversation, and she gets a notification."), two("Preview as client", "Send in the app"))),
+      c: "同一块地方换成：<b>她有 app，这份 picks 进你们的对话，她会收到通知</b>。按钮叫 Send in the app，点了不弹分享面板，直接回到对话，里面多一张 picks 卡片。" },
+    { l: "1b　装了 app 的客户可以选",
+      h: phone(step4("Emily", `<div class="pickway hl"><div><i class="on"></i><span><b>In the app</b><em>Into your conversation, with a notification</em></span></div><div><i></i><span><b>A link I send myself</b><em>Text, WeChat or email</em></span></div></div>`, two("Preview as client", "Send in the app"))),
+      c: "多一步选择：装了 app 的客户，你也可以选走链接（比如想顺手在微信里发）。按钮跟着选的变。没装 app 的客户还是只有链接一种。多一个要想的东西，所以我没选它；想走链接的话，进那份 picks 自己的页面也有 Share link。" },
+  ],
+  r2: [
+    { l: `现在<span class="old">现在</span>`,
+      h: phone(`${homesTop("Address or a home link", null)}<div class="pg" style="top:167px"><div class="hsec" style="margin-top:6px">For sale where Yan &amp; Vivian liked</div>${hrow(H[0])}${hrow(H[1])}${hrow(H[2])}</div>${sendFoot(0)}`),
+      c: "只有一个地址框和她点过 ♥ 的社区里的房子。想找别的社区的、想按价格或卧室数找，都没办法。" },
+    { l: "列表：搜索框 + Filters",
+      h: phone(`${homesTop("Address, community or city", 2)}<div class="pg" style="top:209px"><div class="hsec" style="margin-top:6px">Where Yan &amp; Vivian liked · 2</div>${hrow(H[0], true)}${hrow(H[2])}<div class="hsec">More for sale · 84</div>${hrow(H[3])}</div><div class="mappill">Map</div>${sendFoot(1)}`),
+      c: "搜索框除了地址和链接，也能输社区名或城市名。右边 Filters，选了的条件在下面一排，点 ✕ 去掉。列表分两段：<b>她点过 ♥ 的社区排前面</b>，然后是其它符合条件的。中间浮着 Map 按钮，和选社区那页一样。" },
+    { l: "点 Filters",
+      h: phone(`${homesTop("Address, community or city", 2)}<div class="veil dark"></div><div class="sheet2"><div class="grab"></div><h4>Filters</h4>
+        <div class="sec">Where</div><div class="opts"><span class="on">Where they liked</span><span>Suwanee</span><span>Johns Creek</span><span>＋ City or community</span></div>
+        <div class="sec">Price</div><div class="slider"><i style="left:-13px"></i><i style="left:calc(58% - 13px)"></i></div><div class="srange"><span>No min</span><span>$900K</span></div>
+        <div class="sec">Bedrooms</div><div class="opts"><span>Any</span><span>2+</span><span>3+</span><span class="on">4+</span><span>5+</span></div>
+        <div class="sec">Bathrooms</div><div class="opts"><span class="on">Any</span><span>2+</span><span>3+</span><span>4+</span></div>
+        <div class="sec">Size</div><div class="opts"><span class="on">Any</span><span>2,000+ sqft</span><span>3,000+</span><span>4,000+</span></div>
+        <div class="sec">Listed</div><div class="opts"><span class="on">Any time</span><span>Last 7 days</span><span>Last 30 days</span></div>
+        </div><div class="ft" style="z-index:42"><div class="one">Show 86 homes</div></div>`),
+      c: "六项：<b>Where</b>（她喜欢的社区、她 picks 里的城市，或自己输一个）、<b>Price</b>、<b>Bedrooms</b>、<b>Bathrooms</b>、<b>Size</b>、<b>Listed</b>（最近 7 天或 30 天上市的）。底下按钮实时写着符合的套数。" },
+    { l: "点 Map",
+      h: phone(`${homesTop("Address, community or city", 2)}<div class="mapbg" style="top:209px"></div>
+        <div class="pin like" style="left:60px;top:300px">$799K</div><div class="pin on like" style="left:150px;top:352px">$865K</div><div class="pin" style="left:250px;top:270px">$725K</div><div class="pin" style="left:228px;top:440px">$689K</div><div class="pin" style="left:76px;top:470px">$880K</div><div class="pin like" style="left:290px;top:380px">$845K</div>
+        <div class="mapcard">${hrow(H[0], true)}</div><div class="mappill" style="bottom:206px">List</div>${sendFoot(1)}`),
+      c: "符合条件的房子标在地图上，写着价格；<b>在她点过 ♥ 的社区里的带一颗红心</b>。点一个，底下出它的卡片，在卡片上打勾。List 按钮切回列表。勾好的在两边都算，最多 5 套，Send 发出去。" },
+  ],
+};
+for (const [id, l] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = l.map(f => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
+const zoom = () => document.documentElement.style.setProperty("--z", Math.min(1, (window.innerWidth - 28) / 414).toFixed(3));
+zoom();
+window.addEventListener("resize", zoom);
+</script>
+</body>
+</html>

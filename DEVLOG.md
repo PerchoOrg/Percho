@@ -29,6 +29,21 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 07:39 UTC — phase1176: his first look at the client page on the phone — the ＋'s list stands on the ＋, a shorter line, no Send now; design for the rest (`/demos/client-chat-v3`)
+
+**Owner**, with a screenshot of Yan & Vivian's page after phase1172.3's OTA: 「点击加号这两个选项浮在上面很奇怪 / 说not delivered, invite... 去掉they need app / 选择communities进去 选择后 按照正常流程 不要send now 并且send的时候有点confuse到底是send 网页链接还是in app message这里要再设计 / 选择homes 显示liked 并且支持地址 有没有别的办法搜比如加filtering 和 map等」.
+**Found**: the list was a `Modal` placed by measuring the ＋ as it opened. A modal puts the keyboard away: opened just after sending "hello", the list was placed over a keyboard that then left, and stood in the middle of the screen while the field dropped to the foot. (In his picture it is 290 pt above the ＋, a keyboard's height.)
+**Built** (`apps/mobile`, JS only; three direct instructions)
+1. `ComposerPlus` is the disc alone; `PlusList` is drawn by `ThreadPage` inside the one view the keyboard pushes up, a fixed step over the foot (`PlusListContext` hands the items up). No modal, no measuring: it stands on the ＋ with the keyboard up or down, and a tap on the veil closes it.
+2. "Not delivered · Invite Yan & Vivian" — the middle ("… need the app") is gone; it ran off the screen for a two-name client.
+3. Send picks opened from a client's page is the ordinary flow again: step 2's foot is Continue. `sendNow` and its two buttons are out (v2's item 4, which he had said 「做」 to: reversed on his word). An agent no longer sends one community as a card; `draft.chat` still brings the flow back to the client's page.
+**Design, not built** (`/demos/client-chat-v3`, three numbered items)
+- The last step says how the list gets there: **1a** (my pick) a green note over the letter — "Yan & Vivian don't have the app · This is a web link. You send it to them yourself" / "Emily has the app · This goes into your conversation, and she gets a notification" — and the button named for it, "Share the link" / "Send in the app"; **1b** a client with the app can be sent either way, chosen there.
+- Homes with Filters (Where, Price, Bedrooms, Bathrooms, Size, Listed) over a list that puts the communities she hearted first, and a map with price marks (a heart on those in a hearted community). Only homes the app has a page for, as now.
+**Checks**: mobile typecheck clean, 1535 tests, touched files lint clean. In headless Chrome: the list's foot stands 8 pt over the ＋, the veil closes it, the line reads "Not delivered · Invite Daniel", step 2 from a client's page shows Continue alone.
+**Not checked**: on a phone, with a real keyboard — the thing that was wrong.
+**Waiting for 「ota」**: this, phase1174 (photos and videos) and phase1173's one-link invitation, one patch on phase1172.3's tags.
+
 ## 2026-12-23 07:20 UTC — phase1175: six ways to tell a community film, one chosen for each from its material
 
 **Owner**: 「新的台词写得生动 有温度 旧的直接干练 各有利弊 我想要的是多元化的台词而不是一成不变的」; on the library I drew: 「主题是素材决定的 不要写死 你给的这个几个更多的是统计结果而不是编排指引」, 「讲法风格比较重要 先定这6个 现在做改动」.

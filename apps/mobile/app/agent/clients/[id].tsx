@@ -242,8 +242,8 @@ function joinItems(
 
 /**
  * Communities for this client, from their page: Send picks on its second step,
- * which can send from there at once. Nothing is asked (phase1172): picks in
- * hand for somebody else are kept, this client's own unfinished ones go on.
+ * which ends back here. Nothing is asked (phase1172): picks in hand for
+ * somebody else are kept, this client's own unfinished ones go on.
  */
 function sendPicksTo(userId: string, key: string, { name, threadId }: Client) {
 	usePicksDraft.getState().begin(userId, {
