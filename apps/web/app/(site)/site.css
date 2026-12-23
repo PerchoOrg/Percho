@@ -21,6 +21,9 @@ body:has(.site) {
     sans-serif;
 }
 html:has(.site) {
+  /* The page under the footer, and what shows when a phone's page is pulled
+     past its end: white like the site, not the older pages' cream. */
+  background: #fff;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }

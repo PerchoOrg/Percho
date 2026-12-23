@@ -29,6 +29,24 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 01:05 UTC — phase1160: the pages the You tab opens, read against the code — four statements corrected
+
+**Owner**, after `/demos/you-tab-v6`: 「每个能点击的网页也重新review一下 保证是正确并且好看的」 — the pages the You tab's foot opens in the browser: Privacy, Terms, Credits (and Contact and Fair Housing, which they link to).
+**Read against the code; not so, and corrected**
+- Privacy §1 Saves: "Before you sign in, saves live only on your phone." Nothing saves without an account (`state/saved.ts`, since 2026-09-04), and a saved city never reaches the server. Now: saving needs an account; neighborhoods and homes are on the account, cities on the phone.
+- Privacy §1 and Terms §5 Reviews: "shown … as soon as you post it". A review has waited to be read since phase631 (2026-12-03); phase813's rewrite five days later wrote the opposite. Now: a person on our team reads it first.
+- Privacy: nothing about notifications. The phone's APNs token is kept with the account since phase945 and forgotten at sign-out. Added to §1, to the providers in §3 (Apple) and to the permissions in §4.
+- Privacy §3: an address typed into Search goes to Google's geocoder (phase977). Added to the providers.
+- Both pages' dates: December 22, 2026.
+**Looks**
+- `html` kept the older pages' cream behind the site, so the strip under the footer on a tall window — and what a phone shows when the page is pulled past its end — was cream under a white site. `html:has(.site)` is white now.
+- Credits: the track titles in typographic quotes.
+- Otherwise read as they should at 500 and 1440 wide: one column on a phone, the section list beside the text on a desktop.
+**Checked and right**: the ten track titles are `KML_TRACKS`; photo credits are on a neighborhood's page (`CreditsFoot`); deleting an account does take the reviews (cascade); location is read only for a Spotlight photo (`lib/agent/device.ts` is the one user of expo-location); Contact's four addresses; Fair Housing.
+**Left for the owner**: Terms §13 still names Delaware and the company is a Georgia corporation (the page's header has said so since phase813). Terms has no word on in-app messages with an agent (Privacy has). "You, then your account, then Delete account" on both pages is true today and must be reworded in the same change that moves Delete account into Settings.
+**His question on v6** — 「最底下也有个email 去掉底下那个？」: the line is the Technical Entity statement FMLS required and saw before granting the licence (phase307: name + hello@percho.co), shared with the site's footer. Not removed; answered, with keeping both as the recommendation.
+**Checks**: typecheck clean; tests mobile 1512, web 2656; no unreachable file. `pnpm lint` fails on nine format / import-order errors in `apps/web/lib/cities/*` and `lib/poi/*` — none in the four files of this change, which pass; left to whoever owns those files.
+
 ## 2026-12-23 01:04 UTC — phase1158.2: the rating is asked for at the third film, no count of days
 
 **Owner**: on "the third day somebody has watched a film through, five films in all": 「不要这个时间限制 3部就够了」.
