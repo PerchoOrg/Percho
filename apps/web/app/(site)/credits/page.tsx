@@ -31,7 +31,7 @@ export default function CreditsPage() {
     <LegalLayout eyebrow="Credits" title="Music and photos.">
       <h2>Music</h2>
       <p>
-        {TRACKS.map((t) => `"${t}"`).join(', ')} by Kevin MacLeod (
+        {TRACKS.map((t) => `“${t}”`).join(', ')} by Kevin MacLeod (
         <a href="https://incompetech.com">incompetech.com</a>). Licensed under Creative Commons: By
         Attribution 4.0 License —{' '}
         <a href="https://creativecommons.org/licenses/by/4.0/">

@@ -18,12 +18,18 @@ export const metadata = {
  * (`lib/agent/device.ts`); a home's "Request a tour" posts `/api/leads`, while
  * an agent's Call and Email open the phone's own apps. Messages to an agent
  * are kept by Percho (phase1137).
+ * Read against the code again 2026-12-22 (phase1160; owner: 「每个能点击的网页
+ * 也重新review一下 保证是正确」), four things were not so: nothing saves without
+ * an account, and a saved city stays on the phone (`state/saved.ts`); a review
+ * waits to be read (phase631 — the "no longer" above was already out of
+ * date when it was written); the phone's notification token is kept (phase945);
+ * an address typed into Search goes to Google's geocoder (phase977).
  * Change what the product collects and this page has to change with it.
  * NOT reviewed by counsel.
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 21, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 22, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
@@ -45,8 +51,8 @@ export default function PrivacyPage() {
           use it only as the name an agent sees when you send them a message.
         </li>
         <li>
-          <strong>Saves</strong> — the neighborhoods, cities and homes you save are stored on your
-          account so they follow you across devices. Before you sign in, saves live only on your
+          <strong>Saves</strong> — saving needs an account. The neighborhoods and homes you save are
+          stored on your account so they follow you across devices; cities you save are kept on your
           phone.
         </li>
         <li>
@@ -63,8 +69,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Reviews</strong> — if you review a neighborhood, we store the rating and text with
-          your account. A review is shown to other people as soon as you post it, without your name
-          or email. We can hide a review that breaks our Terms.
+          your account. A person on our team reads a review before it is shown to other people, and
+          it is shown without your name or email. We can hide a review that breaks our Terms.
         </li>
         <li>
           <strong>Photos, video and voice you send</strong> — if you send us material of a
@@ -82,6 +88,11 @@ export default function PrivacyPage() {
         <li>
           <strong>Feedback</strong> — what you write in the app&apos;s feedback form, with your
           account if you are signed in.
+        </li>
+        <li>
+          <strong>Notifications</strong> — if you allow them, we keep your phone&apos;s notification
+          token with your account, to tell you when an agent has answered you or when a list you
+          follow has new homes. Signing out removes it.
         </li>
         <li>
           <strong>Tour requests</strong> — when you ask for a tour of a home in the app, you give us
@@ -135,12 +146,13 @@ export default function PrivacyPage() {
       <p>
         Beyond that, we share information with: (a) service providers that run our infrastructure
         under data-processing terms — database and authentication (Supabase), hosting (Vercel),
-        video delivery (Cloudflare), email (Resend), sign-in (Apple and Google) and app updates
-        (Expo); (b) AI service providers that process photos, video and voice recordings to make
-        tours — Google, and video models reached through OpenRouter; (c) the agent for a home, when
-        you request a tour of it, and an agent you write to; (d) law enforcement when required by
-        valid legal process. We do not sell personal information, and we do not share it with
-        advertisers or data brokers.
+        video delivery (Cloudflare), email (Resend), sign-in (Apple and Google), notifications
+        (Apple), finding an address you type into Search (Google Maps) and app updates (Expo); (b)
+        AI service providers that process photos, video and voice recordings to make tours — Google,
+        and video models reached through OpenRouter; (c) the agent for a home, when you request a
+        tour of it, and an agent you write to; (d) law enforcement when required by valid legal
+        process. We do not sell personal information, and we do not share it with advertisers or
+        data brokers.
       </p>
 
       <h2>4. Your choices</h2>
@@ -160,8 +172,8 @@ export default function PrivacyPage() {
           one entirely, email us or delete your account.
         </li>
         <li>
-          <strong>Permissions.</strong> Location, photos, camera and microphone are each asked for
-          when first needed and can be turned off in iOS Settings.
+          <strong>Permissions.</strong> Location, photos, camera, microphone and notifications are
+          each asked for when first needed and can be turned off in iOS Settings.
         </li>
         <li>
           Request a copy of your data, or ask us to delete it, by emailing{' '}

@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-23
+- Website: the Privacy Policy and the Terms now say four things as they are: saving needs an account, a review is read by a person before it shows, the app keeps a notification token if you allow notifications, and an address typed into Search is looked up with Google Maps
+- Website: the strip under the footer is white like the rest of the page
 - App: on the Archived page, a row pulled left can be deleted. It asks first, and takes the conversation off your own list only: the other person keeps theirs
 - App: "Archived" under your messages is a word, with no count beside it
 

@@ -14,10 +14,12 @@ export const metadata = {
  * videos, and a copyright contact with a 24-hour takedown. NOT reviewed by
  * counsel — the governing-law clause is the owner's to confirm (the company is
  * a Georgia corporation; the clause still names Delaware).
+ * 2026-12-22 (phase1160): a review is read before it shows (phase631); §5 said
+ * it showed as soon as it was posted.
  */
 export default function TermsPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Terms of Service" updated="December 8, 2026">
+    <LegalLayout eyebrow="Legal" title="Terms of Service" updated="December 22, 2026">
       <p>
         These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the Percho iOS
         app, percho.co and related services (together, the &ldquo;Service&rdquo;) operated by
@@ -78,10 +80,10 @@ export default function TermsPage() {
       <p>
         <strong>Reviews.</strong> If you post a review of a neighborhood you confirm that you live
         or have lived there and that it reflects your own experience. You keep ownership of what you
-        write and grant Percho the license above to display it. A review is shown as soon as you
-        post it, without your name; we may hide or remove a review at any time, without notice. To
-        report a review, email <a href="mailto:hello@percho.co">hello@percho.co</a> and we will
-        respond within 24 hours.
+        write and grant Percho the license above to display it. A person on our team reads a review
+        before it is shown, and it is shown without your name; we may hide or remove a review at any
+        time, without notice. To report a review, email{' '}
+        <a href="mailto:hello@percho.co">hello@percho.co</a> and we will respond within 24 hours.
       </p>
       <p>
         You may not send or post content that is infringing, deceptive, defamatory, harassing, that
