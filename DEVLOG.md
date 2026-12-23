@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 22:14 UTC — phase1208: the comparison opens on Facts; no green under the photographs (`/demos/compare-v8`)
+
+**Objective**: owner on `/demos/compare-v7`: 「不要图片上的绿色背景 丑 / facts 单独放第一个 then tradeoff, community, homes」.
+**Drawn** (`apps/web/public/demos/compare-v8/`, the same data):
+- The photographs no longer stand on the deep-green name band (v6–v7 had taken it from the place page): a place's name and city are plain type under its photograph.
+- Four tabs: **Facts · Trade-off · Community · Homes**; the screen opens on Facts. Facts is a card a place — its small photograph and name, "Good to know" | "Trade-off" with every researched line (three a side at most), "N facts ›" to the sheet of reasons and sources. Trade-off is the card of bars alone; the facts cards that followed it in v7 are the first tab now. The pinned row of names is drawn on the three tabs that have lanes, not on Facts.
+- Community, Homes, the sheet and the place page's Facts block are v7's.
+**Checks**: 2, 3 and 5 places, both buyer states, the sheet (`?sheet=`) — read in headless Chrome at 500 pt; no console error.
+**Next steps**: his word; then the build.
+
 ## 2026-12-23 22:05 UTC — phase1207: the comparison in three tabs — every measure a bar a place on the first, no dots (`/demos/compare-v7`)
 
 **Objective**: owner on `/demos/compare-v6`: 「tradeoff community (不用looks) homes （已经有price比对了）能把convinence 和school都做到第一页的bar上吗？ 好多大绿点点 不好看」.
