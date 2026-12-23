@@ -164,6 +164,9 @@ h2.sec{font-size:19px;margin:44px 0 12px}
 /* ── v7 ── */
 .wrap{max-width:2200px}
 .new.low>s{top:auto;bottom:-19px}
+.links.two{margin-top:20px}
+.links.two+.links{margin-top:14px}
+.links.five{gap:20px}
 .ans{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:17px;font-weight:600}
 .chips2{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 12px}
 .chips2 span{height:34px;border-radius:17px;background:var(--s2);padding:0 13px;display:flex;align-items:center;font-size:15px;white-space:nowrap}
@@ -178,7 +181,7 @@ h2.sec{font-size:19px;margin:44px 0 12px}
 </head>
 <body>
 <div class="wrap">
-<h1>You 页：You said 太长，三种收法</h1>
+<h1>You 页：You said 太长，和底部的两个按钮</h1>
 <div class="lead">
 <p>你截图里 You said 下面是 13 行，每行一个回答，偏好这张卡自己就有一整屏高。下面用你手机上那 13 条回答画的。</p>
 <ul>
@@ -187,17 +190,32 @@ h2.sec{font-size:19px;margin:44px 0 12px}
 </ul>
 </div>
 
-<h2 class="sec">三种收法</h2>
+<h2 class="sec">1　You said：三种收法</h2>
 <div class="row" id="r1"></div>
+
+<h2 class="sec">2　底部：Send feedback 和 Contact us 做成小字</h2>
+<div class="lead">
+<ul>
+<li><b>可以。</b>两个灰按钮去掉，变成和 Privacy 那几个一样的小字，放在同一块。下面画了两种排法，都画在第 1 节 a 的页面上。</li>
+<li>点了以后去的地方不变：Send feedback 还是那张表单，Contact us 还是打开邮件。</li>
+</ul>
+</div>
+<div class="row" id="r2"></div>
 
 <div class="ask">
   <h2>你回什么</h2>
-  <p>回字母：<b>a</b>、<b>b</b> 还是 <b>c</b>。我建议 a。</p>
+  <p>回一个字母加一个数字，比如「a 1」。我建议 a 和 1。</p>
+  <p><b>You said：</b></p>
   <ol>
     <li><b>a</b>：偏好这张卡只有两行。第二行 Your answers，右边写个数，点进去是一页，每条回答上面带着当时的问题；点一条能改或删，和现在一样。You 页一屏放完。</li>
     <li><b>b</b>：回答变成一个个小灰块排在卡里，点一块能改。都看得见，这张卡的高度大约是现在的六成；还是只有回答没有问题。</li>
     <li><b>c</b>：只显示最近 3 条，下面一行 Show all 13，点了进 a 的那一页。</li>
   </ol>
+  <p><b>底部的两个按钮：</b></p>
+  <ul>
+    <li><b>1</b>：两行小字。上面一行 Send feedback、Contact us，下面一行 Privacy、Terms、Credits。</li>
+    <li><b>2</b>：一行五个词，前两个缩短成 Feedback、Contact。英文刚好放下；西语、越南语的词长，会自己折成两行。</li>
+  </ul>
   <p><b>和你以前说过的不一样的一处（只有 a）：</b>12 月 10 日「preference 不要隐藏」，当时是 agent 的 You 页把整块偏好折成了一行。a 没有折整块：卡还开着，What matters to you 照旧，但回答本身收到了第二行后面。</p>
   <p>选 a 或 c 会多一页和两句新英文（Your answers，Show all），要补另外四种语言。做完等你说「ota」。</p>
 </div>
@@ -244,6 +262,9 @@ const PHOTO = `<div class="ini ph">QX</div>`;
 const head = `<div class="top"><h3>You</h3>${PHOTO}</div>`;
 const TECH = "Technical entity: Percho, Inc. provides and supports this website and app, including the FMLS listing content shown. Contact: hello@percho.co";
 const foot = `<div class="card one">${row("Settings")}</div><div class="btn2"><div>Send feedback</div><div>Contact us</div></div><div class="links"><span>Privacy</span><span>Terms</span><span>Credits</span></div><div class="fine"><b>Percho 1.2.1 (build 39)</b>${TECH}</div>`;
+const fine = `<div class="fine"><b>Percho 1.2.1 (build 39)</b>${TECH}</div>`;
+const setRow = `<div class="card one">${row("Settings")}</div>`;
+const aCard = `<div class="card">${matters}<div class="pref" style="border-top:.5px solid var(--border)"><span>Your answers</span>${go("13")}</div></div>`;
 const bold = (rows) => rows.map(([, a]) => `<div class="ans"><span>${a}</span><span class="ch">›</span></div>`).join("");
 const you = (card) => phone(`<div class="pg">${head}${recent}<div class="hd">Your preferences</div>${card}${foot}</div>${tabs()}`);
 
@@ -259,6 +280,14 @@ const FRAMES = {
       c: "<b>13 条回答变成 13 个小灰块</b>，自己换行排。点一块能改。全都看得见；还是只有回答没有问题，回答越多越高。" },
     { l: "c　只显示最近 3 条", h: you(`<div class="card">${matters}<div class="gh">You said</div>${bold(SAID.slice(-3).reverse())}<div class="more"><span>Show all 13</span><span class="ch" style="color:var(--green)">›</span></div></div>`),
       c: "<b>最近的 3 条照现在的样子写着</b>，下面一行 Show all 13，点了进 a 的那一页。比 a 高出四行。" },
+  ],
+  r2: [
+    { l: "现在的底部", h: you(aCard),
+      c: "手机上现在的样子：Settings 下面两个灰按钮，再下面是三个词和小字。" },
+    { l: `1　两行小字<span class="rec">我建议</span>`, h: phone(`<div class="pg">${head}${recent}<div class="hd">Your preferences</div>${aCard}${setRow}<div class="links two"><span>Send feedback</span><span>Contact us</span></div><div class="links"><span>Privacy</span><span>Terms</span><span>Credits</span></div>${fine}</div>${tabs()}`),
+      c: "<b>按钮没了，变成两行灰字。</b>上面一行是找我们的两种办法，下面一行是三个说明页。换成别的语言也是这两行，不会乱。" },
+    { l: "2　一行五个词", h: phone(`<div class="pg">${head}${recent}<div class="hd">Your preferences</div>${aCard}${setRow}<div class="links five"><span>Feedback</span><span>Contact</span><span>Privacy</span><span>Terms</span><span>Credits</span></div>${fine}</div>${tabs()}`),
+      c: "<b>五个词排成一行</b>，Send feedback 和 Contact us 缩成 Feedback、Contact 才放得下。最省地方；五个词一样大，分不出哪个是找我们、哪个是说明。" },
   ],
 };
 for (const [id, l] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = l.map(f => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
