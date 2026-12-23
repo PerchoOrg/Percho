@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 18:05 UTC — phase1195: photo tagging on three models, one community, side by side (`/demos/tagger-models-v1`)
+
+**Owner**, on the Gemini part of a board batch's price: 「这一部分用codex做效果会更好吗？更省钱吗？」, then 「测试」.
+**What was run**: the tagger's own prompt (`SYSTEM` + `userPromptForPoi`, `vision-tagger.ts`) on 36 of Morningside/Lenox Park's 175 tagged photos — Google Places, the neighborhood association's site, Wikimedia; both of flash-lite's verdicts — by `gemini-3.7-flash` and by Codex (`gpt-6.3-astra`, medium, the photo as a `localImage` of a chat that is not kept), four at a time. flash-lite's answers are the stored ones. Nothing written to the database. No FMLS photo: that rule stands for a second company's model.
+**Found**:
+- Verdicts: all three agree on 31; Codex and 3.7-flash agree on 35. flash-lite differs from both on 4: two good photos refused (a restaurant's spread, a market stall), a school under construction kept, a park event with backs in the foreground kept (arguable under 2026-12-19's "people in the scene are in").
+- Boxes: Codex's follow 3.7-flash's closely (mean overlap 0.85 on the seven all three drew; flash-lite against them 0.64 / 0.72). flash-lite boxed a logo on a bar's wall and a whole corridor. My guess beforehand, that a GPT model would draw worse boxes, did not hold on this sample.
+- A photo: flash-lite $0.0013 and 2.4 s (today's ledger, 248 calls); 3.7-flash $0.0062 and 7.7 s; Codex no dollars, about 9,200 tokens and 7.1 s. A community of 175 photos: $0.23 / $1.08 / about 1.6M tokens, which by today's one reading (662k tokens moved the week by 1%) is 2–3% of the week.
+- Wrong before the test, said to him: "a few cents a community" for 3.7-flash (it is about a dollar) and "10–20 s a photo" for Codex (7 s).
+**Not settled**: which model tags. Put to him with the numbers; FMLS galleries, the main footage of most communities, could not go to Codex without his word, so a move there would be partial.
+**The script** was a one-off and is not in the repo (kept in the session's scratch folder).
+**Checks**: the page seen at 1000 and 500 px before the merge; after it, the live page and every picture on it.
+
+
 ## 2026-12-23 17:58 UTC — phase1194: App Store screenshots for 1.3.0 from build 42 on a simulator — for his review
 
 **Owner**: on the old screenshots (1.1.4's: A+ grades, the thumbs-down, no messages) 「A」 — pull 1.3.0 from review, put new ones on, resubmit — then 「你能截图吗？」, installed Xcode on this Mac (「做好了」), turned on Accessibility for Ghostty (「打开了」), and 「做完给我review后再发布」.
