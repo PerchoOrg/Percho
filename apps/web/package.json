@@ -48,6 +48,7 @@
     "community:values": "tsx ../../scripts/admin/import-community-values.ts",
     "community:highway": "tsx ../../scripts/admin/import-community-highway.ts",
     "community:commute": "tsx ../../scripts/admin/import-community-commute.ts",
+    "community:own-lines": "tsx ../../scripts/admin/community-own-lines.ts",
     "osm:region": "tsx ../../scripts/admin/build-osm-region.ts",
     "city:schools": "tsx ../../scripts/admin/build-city-schools.ts",
     "city:crime": "tsx ../../scripts/admin/import-city-crime.ts",

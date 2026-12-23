@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 20:12 UTC — phase1201: the comparison redrawn in the place page's own grammar (`/demos/compare-v3`); the filmed communities' own lines being written
+
+**Objective**: owner on `/demos/compare-v2`: 「UI不好看 重新设计这个板块 风格统一 重点突出 有内容」; on the 244 filmed communities without researched lines: 「补」; on dropping the Potential card for one line of the city's rise: 「可以」.
+**What was wrong with v2** (my reading, checked against the store captures of build 42 in `/demos/store-screenshots-v5`): it drew in its own hand — a serif title, text tabs, and a different mark a tab (strips, bars, rings, stacked columns, dotted lines), three colours down the page — beside a place page that is one grammar: a bold label, one large figure, one grey line, the deep green. And In short was a column of lines of one weight.
+**Drawn** (`apps/web/public/demos/compare-v3/`, the same five communities' live details):
+- **One grammar**: every fact is a row — its name, how far apart the places are at the right ("$397K apart", "about the same"), and a figure a place in three fixed columns with one grey line under it. No bars, rings or stacks; a row all places share is said once ("All 3 · …"). The system face, the place page's weights; the photographs carry a deep-green name band like the place page's; tabs are the finder's pills. The places' three colours are gone: a column is a place, named in a row that would stay pinned.
+- **The point first**: each tab opens on one sentence in a pale green block, written by rule from the tab's own figures (Homes: the three medians in order; Convenience: the rush minutes in order; Cost: the month in order; Schools: the worst standing among them and the districts; Community: what all have and what only one has; Safety: the flood zone once and the hospital's two ends). In a row, the end worth having is green with a word under it — lowest, largest, newest, shortest, closest, highest — by the same gaps as v1.
+- **In short**: that sentence (a buyer's budget first when there is one), then a card a place: its photograph and name, the four figures its feed card prints, then "+" lines, then a ruled heading "Trade-off" and "−" lines. Up to three by rule and two researched in each; a figure the card already prints is not repeated in a line.
+- Budget: the Homes tab says under each median which part of the place's sold range the budget reaches.
+**The filmed communities' lines** — `pnpm --filter @percho/web community:own-lines --filmed`, started 20:02 UTC, 276 communities, four at once:
+- `apps/web/lib/communities/own-lines.ts` — `buildOwnLinesPrompt` (the stored research answer, residents' words, researched dues; web search for the association's own pages; no figure from the listing feed) and `cleanOwnLines`, the rule a line is held to whichever call wrote it: shaped as asked, 34 characters, a why, a source that is a page or "material", no listing portal, no drive time, nothing on who lives there or crime, no list of the usual amenities under "good", a fact once and under "watch", three a list (10 tests).
+- `scripts/admin/community-own-lines.ts` — one `runCodex` call a community (astra medium, in the ledger), written after each to `scripts/admin/data/community-own-lines.json`; a later `--filmed` asks only for the ones not in the file; "usage limit" stops the run and buys nothing.
+- Five were asked dry first. The first answers held house rules nobody chooses a home by ("Online HOA payments carry fees", "No basketball hoops") → the ask now says only what could change a choice or a budget. That also lost one that mattered (Harlow's garage-parking rule); left so.
+- Told him two figures of mine were off: 276 filmed, not 244; 9–19k tokens a community against the trial's 9.5k, so about 5–6% of the Codex week, not 3–4%.
+**Not done**: nothing reads the file or the research's `good` / `watch` yet — the comparison's build puts them in `communities.profile`. No app code.
+**Checks**: typecheck clean; web tests 2726 green; unreachable scan clean; the new files pass biome (`pnpm lint` still stops on main's nine older errors); every tab read in headless Chrome at 520 pt, both buyer states.
+**Next steps**: the data file committed when the run ends; his word on v3, then the app.
+
 ## 2026-12-23 20:05 UTC — phase1200: the first twenty researched targets taken to boards; tagging stays on flash-lite
 
 **Owner**: 「每一个跑到可以让我再admin里review的程度 跑20个先停一下我看看有没有什么修改」. On the tagger, after `/demos/tagger-models-v2`: 「算了 还是先不换了」 — `VISION_MODEL` unchanged, Codex out for tagging (「token量太大」).
