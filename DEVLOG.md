@@ -39,7 +39,8 @@ rotation, not on the way in.
 **Lost**: the 125 runs before this kept no chat and cannot be brought back; their answers are on the runs in the database.
 **Also**: `~/.codex/config.toml` has `project_doc_fallback_filenames = ["CLAUDE.md"]` (his 「加」), so Codex reads this repo's rules.
 **Issues**: `pnpm check` stops at lint on 10 errors that are on `main` already, none in lines of this change; typecheck, tests and the unreachable scan pass.
-**Next steps**: he looks for "Trilith · research" in the app, then merge and pull `~/Workspace/Percho`.
+**Merged** on his word (「合」, 2026-12-23), after he was asked to look for "Trilith · research" in the app.
+**Next steps**: if a day's runs crowd out his own chats, put them in a section of their own (`threadSection/*` in the app-server).
 
 ## 2026-12-23 08:05 UTC — phase1177.1: OTA — photos and videos, the ＋'s list on the ＋, the last step's way, Homes as a search; 36 + 37 + 34 + 33, narrow
 
