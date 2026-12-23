@@ -4,6 +4,8 @@
  * it never touches playback.
  */
 import { useEffect } from "react";
+import { filmWatchedThrough } from "../review/ask";
+import { watchedThrough } from "../review/rule";
 import { EMPTY_TALLY, type FilmWatchEvent, addTick } from "./events";
 import { trackUsage } from "./track";
 
@@ -45,6 +47,10 @@ export function useFilmWatch(
 				durationMs: Math.round(duration * 1000),
 				loops: tally.loops,
 			});
+			// A film seen to its end is the moment to ask for a rating (phase1158).
+			if (watchedThrough(tally.playedS, duration, tally.loops)) {
+				filmWatchedThrough();
+			}
 		};
 	}, [player, filmId, surface, active]);
 }
