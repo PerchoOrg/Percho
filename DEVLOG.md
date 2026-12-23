@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-23 09:34 UTC — phase1187.1: OTA — "Saved as a draft" on the ×, the search box's letters whole, Saved picks beside the title; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary aa459565b 56c3ba5a8 -- apps/mobile packages/shared` — phase1184, phase1185 and phase1187 and nothing else on the app's paths — on phase1182.1's tags, in ws6 (claimed `ota1187`, released after; the rehearsal ran in ws5), script `/tmp/percho-scratch/ota1187/` (`all.sh`, `run.sh`). All four rehearsed before his word (`DRY=1`: apply, fingerprint, tsc, vitest, bundle), then published, main unmoved on the app's paths between the two; newest update per runtime = its base each time.
+- 36 → `c6a25a9b-d428-4757-b672-8c9a9072afab`, 1548/1548
+- 37 → `66a51f27-ecba-4e90-a941-afaab6dbdc00`, 1551/1551
+- 34 → `c412caba-72c8-4ff5-bd49-0dad231f4b91`, 1548/1548
+- 33 → `5a4e0189-31b6-4574-9d7f-cbe84b4f0f32`, 1542/1542
+**Next bases: 36 `ota/c6a25a9b-d428-4757-b672-8c9a9072afab`, 37 `ota/66a51f27-ecba-4e90-a941-afaab6dbdc00`, 34 `ota/c412caba-72c8-4ff5-bd49-0dad231f4b91`, 33 `ota/5a4e0189-31b6-4574-9d7f-cbe84b4f0f32`.** Tags on origin. The released app equals main at `56c3ba5a8` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me. First to look at, all in Send picks: step 2 — the grey "Saved picks" at the end of "Choose communities" (one line; on a 390/393 pt phone the title a point smaller than the other steps', on 375 "Saved · N"), and that iOS draws the title at the size `titleFit` gives without a visible jump on first draw; the search box's "g" and "y"; the × and its "Saved as a draft".
+
 ## 2026-12-23 09:22 UTC — phase1187: Saved picks is a small button at the end of the title's line
 
 **Objective**: the owner, off `/demos/saved-picks-entry-v2`: 「1」 — a grey "Saved picks" button at the right end of "Choose communities", in place of the green word in the bar that he did not see.
