@@ -4,8 +4,9 @@
  * RECENT. One place for the rules, so the three cannot drift:
  *
  *   - A lit heart is always in Saved, and a like is always a save. A buyer
- *     who is not signed in is sent to sign in and nothing is recorded
- *     (`useSavedStore.toggle` hands back the old state).
+ *     who is not signed in is sent to sign in and nothing is recorded yet
+ *     (`useSavedStore.toggle` hands back the old state); the save and the
+ *     like are made once they are in (phase1191).
  *   - The thumbs-down wins over the heart (owner, 2026-11-28: 「有爱心的情况
  *     选择大拇指应该尊重大拇指 自动清除爱心」): disliking a liked place takes
  *     its heart and its save away.
@@ -35,9 +36,11 @@ export function clearLike(id: string, kind: SavedKind): boolean {
 export function toggleLike(place: RecentPlace): boolean {
 	const saved = useSavedStore.getState();
 	const was = saved.isSaved(place.id);
-	const now = saved.toggle(place.id, place.kind);
-	if (now && !was) {
+	const like = () =>
 		useFeedSession.getState().setVerdict(place, "right", Date.now());
+	const now = saved.toggle(place.id, place.kind, like);
+	if (now && !was) {
+		like();
 	} else if (was && !now) {
 		useFeedSession.getState().bringBack(place.id);
 	}
