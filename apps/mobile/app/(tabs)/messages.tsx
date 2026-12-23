@@ -6,11 +6,13 @@
  * the You tab until then (phase912, phase1137), where the bar did not say the
  * app has messages; the unread count is on this tab's icon.
  *
- * With nothing yet, the tab says what it is for and is where an agent is
- * found (phase1151, `AgentFinder`; owner: 「message是空的时候有没有办法搜索
- * agent 然后说话？」): a search box over the agents with a Spotlight on show.
- * Once there are rows the finder is the ＋ beside the title (`/agents`).
- * Signing in is asked at Send, as everywhere.
+ * With nothing yet, the tab says what it is for and has one way to an agent:
+ * "Find an agent", which opens `/agents` — a search box over the agents with
+ * a Spotlight on show (phase1151; owner: 「message是空的时候有没有办法搜索agent
+ * 然后说话？」). The list was on this tab itself for a day; a page of its own
+ * since phase1152 (「有点突兀 把它做到子页面 在message 里有个入口就行」). Once
+ * there are rows the way in is the ＋ beside the title. Signing in is asked
+ * at Send, as everywhere.
  *
  * A row pulled left is archived, and found again behind "Archived" under the
  * list (`lib/messages/marks.ts`).
@@ -30,8 +32,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
-import { AgentFinder } from "../../components/messages/AgentFinder";
 import { Inbox } from "../../components/messages/Inbox";
+import { haptics } from "../../lib/haptics";
 import { inboxRows } from "../../lib/messages/inbox";
 import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
 import { byArchive } from "../../lib/messages/marks";
@@ -39,7 +41,7 @@ import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { useMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
-import { colors } from "../../theme/tokens";
+import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 export default function MessagesTab() {
@@ -81,7 +83,6 @@ export default function MessagesTab() {
 				paddingBottom: insets.bottom + 32,
 				paddingHorizontal: 20,
 			}}
-			keyboardShouldPersistTaps="handled"
 		>
 			<View style={styles.top}>
 				<Text style={styles.title}>Messages</Text>
@@ -108,16 +109,20 @@ export default function MessagesTab() {
 					}
 				/>
 			) : (
-				<AgentFinder
-					intro={
-						<View style={styles.none}>
-							<Text style={styles.noneHead}>No messages yet</Text>
-							<Text style={styles.noneLine}>
-								Ask an agent what the video doesn’t show.
-							</Text>
-						</View>
-					}
-				/>
+				<View style={styles.none}>
+					<Text style={styles.noneHead}>No messages yet</Text>
+					<Text style={styles.noneLine}>
+						Ask an agent what the video doesn’t show.
+					</Text>
+					<Pressable
+						style={({ pressed }) => [styles.find, pressed && styles.down]}
+						onPress={() => router.push("/agents")}
+						onPressIn={() => haptics.press()}
+						accessibilityRole="button"
+					>
+						<Text style={styles.findTxt}>Find an agent</Text>
+					</Pressable>
+				</View>
 			)}
 			{archived.length > 0 ? (
 				<Pressable
@@ -146,7 +151,7 @@ const styles = StyleSheet.create({
 		marginBottom: 12,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	none: { alignItems: "center", paddingTop: 26, paddingBottom: 4 },
+	none: { alignItems: "center", paddingTop: 54, paddingBottom: 4 },
 	noneHead: { ...textStyles.sectionHead, color: colors.ink },
 	noneLine: {
 		...textStyles.body,
@@ -154,6 +159,17 @@ const styles = StyleSheet.create({
 		textAlign: "center",
 		marginTop: 8,
 	},
+	/** A way in, as the Agent tab's two are: grey, the page's own ink. */
+	find: {
+		marginTop: 22,
+		backgroundColor: colors.surface2,
+		borderRadius: radii.btn,
+		minHeight: 52,
+		paddingHorizontal: 28,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	findTxt: { ...textStyles.headline, color: colors.ink },
 	archived: {
 		flexDirection: "row",
 		justifyContent: "space-between",

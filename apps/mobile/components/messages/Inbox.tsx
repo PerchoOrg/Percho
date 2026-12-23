@@ -4,8 +4,8 @@
  * opens the conversation — or the list, while there is no conversation — and
  * each list under it opens by itself.
  *
- * A row slides aside (phase1151, `SwipeRow`): left for Archive — Unarchive on
- * the page of archived ones — and right to mark it unread, or read.
+ * A row pulled left (phase1151, `SwipeRow`) shows Unread — or Read — and
+ * Archive, which is Unarchive on the page of archived ones.
  */
 import { router } from "expo-router";
 import {
@@ -37,7 +37,7 @@ export function Inbox({
 	rows: readonly InboxRow[];
 	/** The rows marked unread by hand, by `mark`. */
 	unread: Readonly<Record<string, true>>;
-	/** These are the archived ones: the left pull takes a row back out. */
+	/** These are the archived ones: Archive is Unarchive. */
 	archived?: boolean;
 	onArchive: (row: InboxRow, on: boolean) => void;
 	onUnread: (row: InboxRow, on: boolean) => void;
@@ -55,16 +55,18 @@ export function Inbox({
 				return (
 					<SwipeRow
 						key={r.key}
-						trailing={{
-							label: archived ? "Unarchive" : "Archive",
-							tone: "ink",
-							onPress: () => onArchive(r, !archived),
-						}}
-						leading={{
-							label: fresh ? "Read" : "Unread",
-							tone: "accent",
-							onPress: () => onUnread(r, !fresh),
-						}}
+						actions={[
+							{
+								label: fresh ? "Read" : "Unread",
+								tone: "accent",
+								onPress: () => onUnread(r, !fresh),
+							},
+							{
+								label: archived ? "Unarchive" : "Archive",
+								tone: "ink",
+								onPress: () => onArchive(r, !archived),
+							},
+						]}
 					>
 						<Pressable
 							style={[styles.row, i > 0 && styles.rule]}
