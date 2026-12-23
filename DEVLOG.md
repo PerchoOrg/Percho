@@ -29,6 +29,26 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:20 UTC — phase1153: the You tab and the Account page, drawn before built — `/demos/you-tab-v4`
+
+**Owner**: 「重新设计you tab」 — signed out: 「your preferneces 和下面的setting都连着 / from the places you liked - 需要有这个部分吗？reset prefernces - 这个需要嘛？有别的推荐app有这个吗？ / sign in button 能不能再设计设计」; signed in: 「点击头像后还有一个setting, personal voice, change password and signout... delete那个红色的按钮和signout 离得太近。。。 你去参照下别人是怎么做的」.
+**Objective**: a page he can answer by number, nothing built in the app.
+**What others do** (on the page, section 0): a signed-out profile tab leads with a full-width sign-in under the title (Airbnb, TikTok, iOS Settings — from memory, said so on the page); a recommendations reset exists but two levels down, in plain text, with a confirm (TikTok "Refresh your For You feed", Instagram "Reset suggested content", both under Content preferences — sourced); account deletion is a plain row that opens its own page (TikTok Settings → Account, Airbnb Privacy and sharing — sourced), never beside Log out. Apple asks only that deletion be in the app and not hard to find.
+**Proposed, six numbered items**
+1. Signed out, the way in is a full row under the title: A a white card, one line and a full-width green button (recommended); B the same in solid green; C one row, a grey head and two lines. Signed in, the picture stays at the top right.
+2. The Sound / Subtitles / Language / Send feedback card gets the head "Settings".
+3. "From the places you liked" goes.
+4. "Reset preferences" stays where it is, in ink instead of red.
+5. Account page: no "Settings" head; Personal Voice a row of its own under the agent's card; the group under it "Sign-in".
+6. "Delete account" a plain row that opens its own page — what goes, then the red button, then the confirm there is now. "Sign out" a grey button of its own, the email under it.
+**Found**
+- Why Delete is close to Sign out again: phase684 put it at the foot of the SCREEN (`marginTop: "auto"`), and since phase935 an agent's Account page is their whole card, longer than a screen — so the foot of the screen is 32 pt under the Sign out row. A buyer's page is short and still has the distance.
+- Signed out, "From the places you liked" can only ever be its empty sentence: its facts come from Saved, and nothing saves without an account (`state/saved.ts`).
+**Reversals named on the page** (he answers knowing them): 2026-12-04 「我的意思是都放到右上角」 (item 1, signed out only), 2026-12-04 「you里的section太多」 (item 2 puts one head back; three on the page), 2026-12-10 「account 改成 settings personal voice放到setting里面」 (item 5), 2026-12-10 「下面的delete 变成红色」 (item 6: the red moves to the delete page's button).
+**Checks**: drawn in headless Chrome at 1820 and 520 wide, every row looked at. No app code touched; `pnpm check` not run — one static page and this entry.
+**Not known**: what an agent's deletion does to their card and Spotlights — the delete page's list is the buyer's (saves, taste, messages, by the cascade in `/api/mobile/account`); to be read before that page is written.
+**Next steps**: his answer by number and letter. Building needs the new buyer lines in `lang-words` (five languages), then 「ota」.
+
 ## 2026-12-23 00:10 UTC — phase1152.1: OTA — Unread and Archive behind the left pull, the Agent tag, the finder on its own page; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」 — after asking why his phone still read "Your agent": phase1152 was on main only.
