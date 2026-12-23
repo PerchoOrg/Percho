@@ -29,6 +29,18 @@ rotation, not on the way in.
 ---
 
 
+## 2026-12-23 00:10 UTC — phase1152.1: OTA — Unread and Archive behind the left pull, the Agent tag, the finder on its own page; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」 — after asking why his phone still read "Your agent": phase1152 was on main only.
+**OTA**: one patch, `git diff --binary ebc493f1d 7b8f04b60 -- apps/mobile packages/shared` (phase1152 and nothing else), on phase1151.3's tags, in ws5, script `/tmp/percho-scratch/ota1152/run.sh`. All four rehearsed first (`DRY=1`), then published; newest update per runtime = its base each time.
+- 36 → `a0d8ecb5-86d5-4e37-9411-f145c3ccfd17`, 1508/1508
+- 37 → `61190344-dc8a-443f-8b5e-1946adef21c8`, 1511/1511
+- 34 → `809f9c83-af67-44c6-a477-beb788be711e`, 1508/1508
+- 33 → `7d10485e-3769-449b-adf9-0e962d8157a4`, 1502/1502
+**Next bases: 36 `ota/a0d8ecb5-86d5-4e37-9411-f145c3ccfd17`, 37 `ota/61190344-dc8a-443f-8b5e-1946adef21c8`, 34 `ota/809f9c83-af67-44c6-a477-beb788be711e`, 33 `ota/7d10485e-3769-449b-adf9-0e962d8157a4`.** Tags on origin. The released app equals main at `7b8f04b60` for the app's paths (each older build less its own native part).
+**Owed to 39 once 1.2.1 is released**: everything since `eade6ee6e`, this with it.
+**Open**: not seen on a device by me.
+
 ## 2026-12-23 00:03 UTC — phase1152: both actions behind the left pull; an "Agent" tag; finding an agent on its own page
 
 **Owner**, after phase1151 on his phone: 「unread archive 都放到左滑 / 不要那个your agent 文字 改成一个agent tag / agent on percho - 这个部分有点突兀 把它做到子页面 在message 里有个入口就行 / message 的提示也不要说agent name or community」. Four instructions, built as said.
