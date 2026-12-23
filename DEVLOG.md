@@ -31,7 +31,7 @@ rotation, not on the way in.
 ## 2026-12-23 20:45 UTC — phase1202: "no footage" was "not in the newest eight listings"; Settingdown Farms and Kingsley Creek have their own pictures
 
 **Objective**: owner on the boards with nothing of the community in them: 「我看了几个你没有小区素材的 比如Settingdown Farms Vines at Mill Creek 去网上搜还是能找到一些」, with David Weekley's page for Settingdown Farms.
-**That page** was read on 2026-11-22: 25 pictures, all rejected, rightly. Eleven are rooms of a model home and one its bonus room, two are one house (front, rear), six are stock people captioned "Settingdown Farms", six are the outlets and Cumming City Center. None is of the community.
+**That page** was read on 2026-11-22: 25 pictures, all rejected, rightly. Eleven are rooms of a model home, two are one house (front, rear), six are stock people captioned "Settingdown Farms", six are the outlets and Cumming City Center. None is of the community.
 **What was missed**: the `listings` step read a community's newest EIGHT homes. A builder's newest listings hold a drawing and a floor plan; the pool is in an older one. Settingdown Farms' pool and cabana is photo 41 of 4790 Briscoe Drive (FMLS 7490241), its nineteenth.
 **How far it reached** (read only, 271 communities with a board): nineteen had nothing in the newest eight, nine of those had photos further back; of twenty-two with one to five, seventeen had at least twice as many in all.
 **Actions**: `listing-galleries.ts` — `pickAcrossListings`: the newest eight as before, then older ones for as long as fewer than 40 photos are picked; the feed is asked for 200 homes, not 60. Two tests. A community whose newest eight fill the place reads as it did.
