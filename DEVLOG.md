@@ -47,6 +47,25 @@ rotation, not on the way in.
 **ASC**: build 42 `858c72a4-c7b9-4304-87cb-484a518d30a6` VALID, `usesNonExemptEncryption` false, in `Internal`, attached to version 1.3.0 (`751ee8fb…`, the record that was 1.2.1). Preflight: review notes 1.3.0's (2,511 characters), demo account signs in (Supabase 200), age rating 4+ with `messagingAndChat` true, no open submission, /privacy and /terms 200. **Submitted**: reviewSubmission `8d4f04a2-fbd5-4a0b-8701-21adf8db5788`, 10:05:06 UTC, WAITING_FOR_REVIEW, release AFTER_APPROVAL (his) — it goes live by itself once approved.
 **While in review**: nothing to runtime `d09bb068…` (main's fingerprint equals it while app.json says "42"). OTAs to 36 / 37 / 34 / 33 from their tags as before; phase1191's fixes are not on them yet — his word.
 **Still his**: App Privacy — Identifiers → Device ID; User Content → Emails or Text Messages and Photos or Videos (messages). A test agent for the reviewer's messages, if he does not want them to reach a real agent.
+## 2026-12-23 09:59 UTC — phase1192: "Stuck" was "no footage" — the reason kept and shown; twenty-one communities without a film taken to storyboards
+
+**Owner**, on /admin communities (Live 268, Stuck 12, Withdrawn 8): 「这些其他状态是咋回事？」; then 「好」 to the page saying it and to trying Ashebrooke and Gates at Old Atlanta again, and of the rest, 「不要等 做出来 我来review」.
+**Found**: nothing was stuck. The twelve (and Kingsley Creek) stopped at `plan` with `no_community_footage`, the eight withdrawn were taken down for the same want. The refusal was printed and never stored, so the run read "review" for good; and the runner's photo step leaves a first arrangement where the plan goes, so Plan showed done and Render waiting for a film nobody had planned.
+**Pages**
+- `runPlan` keeps a refusal on the run (`step_results.plan`), cleared by the next plan that stands. A plan is one with lines: the first arrangement no longer counts as one. The Plan chip is red and says why.
+- The list: "No footage" and "To review" (a storyboard waiting on /review, however long) join the states (`tourState`, `film_boards`); "Stuck" has a tile only when something stopped with no reason. The reason is read for the places with no film alone: a run's results are large.
+**Pipeline**
+- Since phase1175 every new film is told from facts, and that way threw without a picture of the community "as a whole": the owner's exception (`film_without_own_footage_at`, phase1068) could no longer be planned. A marked community is now told by a guide from the places near it, the words forbidden to claim a picture (`unseenRule`); a community with only its pool on screen opens on the pool.
+- The check for footage comes before the facts are searched for: it was after, and a refusal cost a film's worth of Codex.
+- Two rules for a line: paperwork neither opens nor closes a film (it was `retell`'s alone — Gates closed on a 2017 permit application), and nobody who was ill, in need or helped is told of. Ashebrooke's first script named a family the neighbors had raised money for; found reading it, planned again before it was passed.
+**Films**: research reused, the photo half run again for all twenty-one: FMLS now has homes for sale with the community's own pool, courts and gate for fourteen of them (Maxwell 40 photos, Bridgetowne 24, Chattahoochee River Club 24, Lockridge Forest 19, Berkeley Mill 18 …).
+- On show, passed by a reviewer: Ashebrooke, Gates at Old Atlanta.
+- On /review: Wexford, Maxwell, Lockridge Forest, Magnolia Walk, Hampton Trace, Ivey Township.
+- Waiting for Codex, whose five hours ran out at 09:57 UTC: Kingsley Creek, Creekview Glen, Stratford Square, Heritage Park, Vines at Mill Creek; Bridgetowne, Chattahoochee River Club, Berkeley Mill, Woodlands at Chateau Elan, Halcyon Garden Homes, Ashley Crossing, Apremont, Settingdown Farms. `/tmp/tour-batch-1184/rest.sh` plans them at 06:14 PT and again at 11:20 for what is left. The research loop (phase1189) stands aside while they run.
+**Data written**: `film_without_own_footage_at` on seven with nothing of their own (Vines at Mill Creek, Stratford Square, Heritage Park, Creekview Glen, Kingsley Creek, Apremont, Settingdown Farms). `community_pois.status` `approved` → `rejected` on 26 links of Halcyon Garden Homes and 13 of Settingdown Farms: web pages of a shopping centre and a builder taken for places, the reason he took Halcyon's film down. Each old value is in `/tmp/tour-batch-1184/undo-links.json`; no photo was touched.
+**Cost**: Google Maps about $10 at list price, Gemini $0.41, Codex 16 points of the plan's week. A voice is about $0.10 a film, after it is passed.
+**Checks**: typecheck clean; web and mobile tests; unreachable ok; the changed files lint clean (`main` is red on nine format errors elsewhere). The list page's own reader run on live data; the refused state drawn on a temporary local page over Kingsley Creek's run.
+**Open**: the community is stored as "Wexford-roswell", and its labels say so: his word on "Wexford" before its board is passed.
 
 ## 2026-12-23 09:52 UTC — phase1191: the five findings left from the 1.2.1 review, fixed before 1.3.0
 
