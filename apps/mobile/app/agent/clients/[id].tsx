@@ -208,7 +208,11 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 								onPress: () =>
 									router.push({
 										pathname: "/agent/client-homes",
-										params: { id, name: page.client.name },
+										params: {
+											id,
+											name: page.client.name,
+											inApp: page.client.threadId === null ? "0" : "1",
+										},
 									}),
 							},
 						]}
