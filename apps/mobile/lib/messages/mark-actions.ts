@@ -14,6 +14,11 @@ export function setRowArchived(userId: string, mark: string, on: boolean) {
 	useInboxMarks.getState().setArchived(userId, mark, on);
 }
 
+/** Out of this phone's lists, the archived one too, until the row moves again. */
+export function deleteRow(userId: string, mark: string) {
+	useInboxMarks.getState().setDeleted(userId, mark);
+}
+
 /** Where the server holds a row's unread message: a buyer's thread, or an agent's client. */
 export type ReadThere = { thread: string } | { client: string } | null;
 

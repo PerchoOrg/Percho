@@ -70,9 +70,9 @@ export default function MessagesTab() {
 					userId && threadsFor === userId ? threads : [],
 					userId && picksFor === userId ? picks : [],
 				),
-				marks.archived,
+				marks,
 			),
-		[userId, threads, threadsFor, picks, picksFor, marks.archived],
+		[userId, threads, threadsFor, picks, picksFor, marks],
 	);
 
 	return (
@@ -131,9 +131,7 @@ export default function MessagesTab() {
 					accessibilityRole="button"
 				>
 					<Text style={styles.archivedTxt}>Archived</Text>
-					<NativeText style={styles.archivedTxt}>
-						{archived.length} ›
-					</NativeText>
+					<NativeText style={styles.archivedTxt}>›</NativeText>
 				</Pressable>
 			) : null}
 		</ScrollView>

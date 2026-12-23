@@ -5,6 +5,7 @@
  * nothing the other side or the server acts on (`lib/messages/marks.ts`).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useMemo } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
@@ -15,7 +16,10 @@ interface InboxMarksState {
 	archived: Record<string, string>;
 	/** Marks set unread by hand. */
 	unread: Record<string, true>;
+	/** mark → when the row was deleted from this phone's lists (phase1154). */
+	deleted: Record<string, string>;
 	setArchived: (userId: string, mark: string, on: boolean) => void;
+	setDeleted: (userId: string, mark: string) => void;
 	setUnread: (userId: string, mark: string, on: boolean) => void;
 }
 
@@ -30,17 +34,32 @@ export const useInboxMarks = create<InboxMarksState>()(
 			/** Another account's marks are never this one's. */
 			const own = (userId: string) =>
 				get().userId === userId
-					? { archived: get().archived, unread: get().unread }
-					: { archived: {}, unread: {} };
+					? {
+							archived: get().archived,
+							unread: get().unread,
+							deleted: get().deleted,
+						}
+					: { archived: {}, unread: {}, deleted: {} };
 			return {
 				userId: null,
 				archived: {},
 				unread: {},
+				deleted: {},
+				setDeleted: (userId, mark) => {
+					const mine = own(userId);
+					set({
+						userId,
+						archived: without(mine.archived, mark),
+						unread: without(mine.unread, mark),
+						deleted: { ...mine.deleted, [mark]: new Date().toISOString() },
+					});
+				},
 				setArchived: (userId, mark, on) => {
 					const mine = own(userId);
 					set({
 						userId,
 						unread: mine.unread,
+						deleted: mine.deleted,
 						archived: on
 							? { ...mine.archived, [mark]: new Date().toISOString() }
 							: without(mine.archived, mark),
@@ -53,6 +72,7 @@ export const useInboxMarks = create<InboxMarksState>()(
 					set({
 						userId,
 						archived: mine.archived,
+						deleted: mine.deleted,
 						unread: on
 							? { ...mine.unread, [mark]: true }
 							: without(mine.unread, mark),
@@ -67,6 +87,7 @@ export const useInboxMarks = create<InboxMarksState>()(
 				userId: s.userId,
 				archived: s.archived,
 				unread: s.unread,
+				deleted: s.deleted,
 			}),
 		},
 	),
@@ -74,13 +95,21 @@ export const useInboxMarks = create<InboxMarksState>()(
 
 const NONE = {};
 
-/** This user's marks; none for anyone else. */
+/** This user's marks; none for anyone else. The same object until one changes. */
 export function useMarks(userId: string | null): {
 	archived: Readonly<Record<string, string>>;
 	unread: Readonly<Record<string, true>>;
+	deleted: Readonly<Record<string, string>>;
 } {
 	const mine = useInboxMarks((s) => userId !== null && s.userId === userId);
 	const archived = useInboxMarks((s) => s.archived);
 	const unread = useInboxMarks((s) => s.unread);
-	return mine ? { archived, unread } : { archived: NONE, unread: NONE };
+	const deleted = useInboxMarks((s) => s.deleted);
+	return useMemo(
+		() =>
+			mine
+				? { archived, unread, deleted }
+				: { archived: NONE, unread: NONE, deleted: NONE },
+		[mine, archived, unread, deleted],
+	);
 }
