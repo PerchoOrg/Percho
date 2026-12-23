@@ -412,7 +412,7 @@ export default function AgentsPage() {
             <li>
               <b>Say you are an agent</b>
               <span>
-                You, then your account, then "I'm an agent". Your name, brokerage, and a phone or
+                You, then Settings, then "Claim agent profile". Your name, brokerage, and a phone or
                 email.
               </span>
             </li>
