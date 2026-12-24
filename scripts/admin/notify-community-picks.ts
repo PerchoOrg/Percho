@@ -19,7 +19,9 @@
  * pass, one at a time (CLAUDE.md §7).
  *
  * And by push (phase945; owner: 「watch for new home 可以有app提示」), to the
- * phones in `push_devices`, straight to Apple (`apps/web/lib/push/apns.ts`):
+ * phones in `push_devices`: an iPhone straight to Apple
+ * (`apps/web/lib/push/apns.ts`), an Android phone straight to Google
+ * (`apps/web/lib/push/fcm.ts`), chosen in `apps/web/lib/push/senders.ts`:
  *
  *   · the agent's phone, with their email: the same homes, the same
  *     `agent_told`, so nothing is told twice. It opens the screen that sends
@@ -30,8 +32,9 @@
  *     their once-a-day email. It opens their picks. Who gets what is
  *     `buyerPushes` in `apps/web/lib/picks/push.ts`.
  *
- * Without an APNs key in the environment no push is sent and the emails go on
- * as before.
+ * Without an APNs key in the environment no iPhone is pushed to, and without
+ * `FCM_SERVICE_ACCOUNT` no Android phone: such a phone is not read as a phone
+ * at all, and the emails go on as before.
  *
  * Usage, from apps/web:
  *   pnpm picks:notify --dry    # who would be written to; sends nothing
@@ -59,8 +62,14 @@ import {
   buyerPushes,
 } from '../../apps/web/lib/picks/push.js';
 import { fitsList, newHomes } from '../../apps/web/lib/picks/rules.js';
-import { type PushDevice, apnsFromEnv } from '../../apps/web/lib/push/apns.js';
 import type { PushMessage } from '../../apps/web/lib/push/payload.js';
+import {
+  type StoredDevice,
+  closeSenders,
+  pushSendersFromEnv,
+  reaches,
+  sendPush,
+} from '../../apps/web/lib/push/senders.js';
 import { maskEmail } from '../../apps/web/lib/requests/ready-email.js';
 import { pickBriefOf } from '../../apps/web/lib/zod/buyer-brief.js';
 import { storedFilters } from '../../apps/web/lib/zod/community-picks.js';
@@ -303,34 +312,41 @@ async function once(dry: boolean): Promise<void> {
   const homes = await homesIn(communityIds, names);
 
   // ── The phones ──────────────────────────────────────────────────────────────
-  const apns = apnsFromEnv();
+  const senders = pushSendersFromEnv();
   // Read failing (the table not migrated yet) is no phones, not no emails.
-  const devices = apns
-    ? await everyRow<PushDevice & { user_id: string }>('push_devices', (a, b) =>
-        sb.from('push_devices').select('user_id, token, environment').order('id').range(a, b),
+  const devices = senders
+    ? await everyRow<StoredDevice & { user_id: string }>('push_devices', (a, b) =>
+        sb
+          .from('push_devices')
+          .select('user_id, token, environment, platform')
+          .order('id')
+          .range(a, b),
       ).catch((err: unknown) => {
         console.warn(err instanceof Error ? err.message : err);
         return [];
       })
     : [];
-  const phonesOf = new Map<string, PushDevice[]>();
+  const phonesOf = new Map<string, StoredDevice[]>();
   for (const d of devices) {
+    // A phone whose service has no key here (an Android phone before Firebase
+    // is set up) is no phone: its owner is told by email, as before.
+    if (!senders || !reaches(senders, d)) continue;
     phonesOf.set(d.user_id, [
       ...(phonesOf.get(d.user_id) ?? []),
-      { token: d.token, environment: d.environment },
+      { token: d.token, environment: d.environment, platform: d.platform },
     ]);
   }
   let pushes = 0;
   /** To every phone the user has; true when at least one took it. */
   const pushTo = async (userId: string, message: PushMessage): Promise<boolean> => {
-    if (!apns) return false;
+    if (!senders) return false;
     pushes += 1;
     let delivered = false;
     for (const device of phonesOf.get(userId) ?? []) {
-      const r = await apns.send(device, message);
+      const r = await sendPush(senders, device, message);
       if (r.ok) delivered = true;
       else if (r.gone) {
-        // The app was removed, or the token is not one: Apple will not take it again.
+        // The app was removed, or the token is not one: Apple, or Google, will not take it again.
         await sb.from('push_devices').delete().eq('token', r.token);
         console.log(`push: forgot a gone phone (${r.reason ?? r.status})`);
       } else console.error(`push failed: ${r.status} ${r.reason ?? ''}`);
@@ -689,7 +705,7 @@ async function once(dry: boolean): Promise<void> {
     }
   }
   // An open HTTP/2 connection would keep `--once` from ending.
-  apns?.close();
+  if (senders) closeSenders(senders);
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

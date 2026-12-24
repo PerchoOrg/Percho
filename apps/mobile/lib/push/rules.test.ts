@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apnsEnvironment, notificationHref } from "./rules";
+import { PUSH_CHANNEL_ID, apnsEnvironment, notificationHref } from "./rules";
 
 describe("apnsEnvironment", () => {
 	it("is sandbox only for a development-signed build", () => {
@@ -8,6 +8,14 @@ describe("apnsEnvironment", () => {
 		// TestFlight and the App Store carry no profile.
 		expect(apnsEnvironment(null)).toBe("production");
 		expect(apnsEnvironment(undefined)).toBe("production");
+	});
+});
+
+describe("PUSH_CHANNEL_ID", () => {
+	it("is the channel the server names in every Android push", () => {
+		// `FCM_CHANNEL_ID` in apps/web/lib/push/fcm-payload.ts, pinned there by
+		// fcm-payload.test.ts: change one and the other test says so.
+		expect(PUSH_CHANNEL_ID).toBe("default");
 	});
 });
 
@@ -51,6 +59,42 @@ describe("notificationHref", () => {
 			pathname: "/agent/clients/[id]",
 			params: { id },
 		});
+	});
+
+	it("reads an Android push as it reads an iPhone's, whoever drew it", () => {
+		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
+		// The app was open: expo-notifications drew it and hands over FCM's
+		// `data` alone.
+		expect(notificationHref({ path: `/messages/${id}` })).toEqual({
+			pathname: "/messages/[id]",
+			params: { id },
+		});
+		// The app was closed: Android drew it, and the tap brings the launch
+		// intent's extras — the data among Firebase's own keys.
+		expect(
+			notificationHref({
+				path: "/picks/k7pq2mzx9a",
+				"google.message_id": "0:1766500000000000%7031b2e6f9fd7ecd",
+				"google.sent_time": 1766500000000,
+				"google.ttl": 2419200,
+				"google.original_priority": "high",
+				"google.delivered_priority": "high",
+				"google.product_id": 111881503,
+				"gcm.n.analytics_data": { "google.c.a.e": "1" },
+				from: "188846054900",
+				collapse_key: "co.percho.app",
+			}),
+		).toEqual({ pathname: "/picks/[code]", params: { code: "k7pq2mzx9a" } });
+	});
+
+	it("opens nothing for an Android push that carries no path of ours", () => {
+		for (const data of [
+			// Sent from the Firebase console: no data at all.
+			{ "google.message_id": "0:1%2", from: "188846054900" },
+			{ path: "/account", "google.message_id": "0:1%2" },
+		]) {
+			expect(notificationHref(data)).toBeNull();
+		}
 	});
 
 	it("opens nothing for anything else", () => {

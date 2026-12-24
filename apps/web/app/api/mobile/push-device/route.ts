@@ -2,14 +2,16 @@
  * The phone the app runs on, for pushes (phase945). Owner, 2026-12-10:
  * 「watch for new home 可以有app提示」.
  *
- *   POST   body { token, environment, platform: 'ios' } → 200 { ok } | 400 | 401 | 500
- *   DELETE body { token }                               → 200 { ok } | 400 | 401 | 500
+ *   POST   body { token, environment, platform: 'ios' }               → 200 { ok } | 400 | 401 | 500
+ *          body { token, environment: 'production', platform: 'android' }
+ *   DELETE body { token }                                             → 200 { ok } | 400 | 401 | 500
  *
- * POST registers the native APNs token for the signed-in user; the app sends
- * it whenever it starts signed in with notifications allowed, and when the
- * user first allows them. A token already held by another account moves to
- * this one: it is the same phone, signed in as someone else now. DELETE, on
- * sign-out, forgets it — only if it is the caller's.
+ * POST registers the phone's native token for the signed-in user — an
+ * iPhone's APNs token, an Android phone's FCM registration token; the app
+ * sends it whenever it starts signed in with notifications allowed, and when
+ * the user first allows them. A token already held by another account moves
+ * to this one: it is the same phone, signed in as someone else now. DELETE,
+ * on sign-out, forgets it — only if it is the caller's.
  *
  * The table is written with the service role after the session is read
  * (CLAUDE.md §3.7); RLS on `push_devices` has no policies.
