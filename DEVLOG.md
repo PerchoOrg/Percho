@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 23:26 UTC — phase1259: the films before and after, for his look (`/demos/rich-films-v2`); no code
+
+**Owner**, to phase1258: 「好 给我看前后对比」.
+**The page**: six films, each as it was before today's rules and as the rule makes it now, the pictures it did not have marked. On a phone one under the other, side by side from 900 px.
+- Three not yet on show, their lines written again — planned once more for this by the rule as it stands (phase1258), each on a copy of its board's run, and that plan is now their board on /review (v4): Deerlake 12 → 27 pictures, 7.25 → 3.5 s a picture, 5 → 9 places around it, 78 → 87 s; Thompson Ridge 10 → 22, 6.75 → 4.25 s, 60 → 85 s; Williams Park 14 → 24, 7.5 → 4 s, 88.5 → 88 s. "Before" is each one's first board's run.
+- Three on show, lines kept and pictures added (`--fill`): Gresham Park 13 → 17, Inman Park 14 → 19, Mountain Creek 15 → 21; the same lines and words, one to two seconds longer. "Before" is the cut on show, "now" the board waiting for his pass.
+- At the top: 69 boards planned again 14 → 24 pictures at the median; 77 films on show filled 14 → 17; the 260 older films at 24.
+**Cost**: three plans of the Codex week; nothing else.
+**Next steps**: his marks on the page or on the boards.
+
 ## 2026-12-24 22:54 UTC — phase1258: no count of places, no count of street pictures — the time is the only limit
 
 **Owner**, to the two counts phase1256 left for him (eight of a community's streets in the pool, sixteen places offered): 「不要规定这个上线没意义 只有总时长上线 内容动态调整 既不能错失好的内容 也不能滥竽充数」.
