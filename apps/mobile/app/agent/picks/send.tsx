@@ -234,7 +234,11 @@ export default function SendHomesScreen() {
 								accessibilityRole="button"
 								accessibilityLabel={place.name}
 							>
-								<Image source={{ uri: place.cover }} style={styles.cover} />
+								<Image
+									resizeMethod="resize"
+									source={{ uri: place.cover }}
+									style={styles.cover}
+								/>
 								<View style={styles.placeText}>
 									<Text style={styles.placeName} numberOfLines={1}>
 										{place.name}
@@ -271,7 +275,11 @@ export default function SendHomesScreen() {
 									accessibilityState={{ checked: on }}
 								>
 									{h.photo ? (
-										<Image source={{ uri: h.photo }} style={styles.photo} />
+										<Image
+											resizeMethod="resize"
+											source={{ uri: h.photo }}
+											style={styles.photo}
+										/>
 									) : (
 										<View style={styles.photo} />
 									)}

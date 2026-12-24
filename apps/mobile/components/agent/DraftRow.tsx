@@ -66,7 +66,12 @@ export function DraftRow({
 			{covers.length > 0 ? (
 				<View style={styles.strip}>
 					{covers.slice(0, STRIP).map((uri) => (
-						<Image key={uri} source={{ uri }} style={styles.cover} />
+						<Image
+							resizeMethod="resize"
+							key={uri}
+							source={{ uri }}
+							style={styles.cover}
+						/>
 					))}
 					{covers.length > STRIP ? (
 						<Text style={styles.more}>+{covers.length - STRIP}</Text>

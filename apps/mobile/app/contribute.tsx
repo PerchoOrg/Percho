@@ -209,6 +209,7 @@ export default function Contribute() {
 						>
 							{material.map((m) => (
 								<Image
+									resizeMethod="resize"
 									key={m.uri}
 									source={{ uri: m.uri }}
 									style={styles.thumb}

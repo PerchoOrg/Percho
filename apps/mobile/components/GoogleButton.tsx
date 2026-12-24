@@ -25,7 +25,7 @@ export function GoogleButton({
 			disabled={disabled}
 			accessibilityRole="button"
 		>
-			<Image source={GOOGLE_G} style={styles.g} />
+			<Image resizeMethod="resize" source={GOOGLE_G} style={styles.g} />
 			<Text style={styles.txt}>{label}</Text>
 		</Pressable>
 	);

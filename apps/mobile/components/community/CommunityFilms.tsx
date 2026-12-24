@@ -58,7 +58,11 @@ export function CommunityFilms({
 							}
 						>
 							<View style={[styles.pic, on && styles.picOn]}>
-								<Image source={{ uri: f.posterUrl }} style={styles.poster} />
+								<Image
+									resizeMethod="resize"
+									source={{ uri: f.posterUrl }}
+									style={styles.poster}
+								/>
 								<View style={styles.badge}>
 									{f.by ? (
 										<View style={styles.faceRing}>

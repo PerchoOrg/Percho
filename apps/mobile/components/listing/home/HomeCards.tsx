@@ -260,6 +260,7 @@ export function LivingInCard({
 			<View style={styles.community}>
 				{!!community.heroUrl && (
 					<Image
+						resizeMethod="resize"
 						source={{ uri: community.heroUrl }}
 						style={styles.communityThumb}
 						resizeMode="cover"

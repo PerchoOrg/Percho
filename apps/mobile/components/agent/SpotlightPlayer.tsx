@@ -145,6 +145,7 @@ export function SpotlightPlayer({
 			/>
 			{started ? null : (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: poster }}
 					style={StyleSheet.absoluteFill}
 					resizeMode={fit}

@@ -135,6 +135,7 @@ export default function LookupResultScreen() {
 				/>
 			) : (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: t.cover }}
 					style={[styles.cover, { height: filmHeight }]}
 				/>

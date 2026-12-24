@@ -31,6 +31,7 @@ export function CoverMarks({ marks }: { marks: readonly ThreadMark[] }) {
 					<View style={styles.cover}>
 						{m.cover ? (
 							<Image
+								resizeMethod="resize"
 								source={{ uri: m.cover }}
 								style={StyleSheet.absoluteFill}
 							/>

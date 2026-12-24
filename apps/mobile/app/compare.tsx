@@ -172,7 +172,11 @@ function CompareScreen() {
 									accessibilityRole="button"
 								>
 									{h.thumbUrl ? (
-										<Image source={{ uri: h.thumbUrl }} style={styles.thumb} />
+										<Image
+											resizeMethod="resize"
+											source={{ uri: h.thumbUrl }}
+											style={styles.thumb}
+										/>
 									) : (
 										<View style={styles.thumb} />
 									)}

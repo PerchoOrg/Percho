@@ -213,7 +213,11 @@ export function FactsCard({
 		<View style={styles.card}>
 			<View style={styles.cardHead}>
 				{thumbUrl ? (
-					<Image source={{ uri: thumbUrl }} style={styles.thumb} />
+					<Image
+						resizeMethod="resize"
+						source={{ uri: thumbUrl }}
+						style={styles.thumb}
+					/>
 				) : (
 					<View style={styles.thumb} />
 				)}

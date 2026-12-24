@@ -309,6 +309,7 @@ export function HomePhotoFace({
 						<Animated.View style={[styles.reel, stripStyle]}>
 							{items.map((item) => (
 								<Image
+									resizeMethod="resize"
 									key={item.key}
 									source={{ uri: photos[item.index]?.url }}
 									resizeMode="contain"

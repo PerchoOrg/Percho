@@ -520,7 +520,12 @@ export function StepSaved({
 									.map((id) => {
 										const uri = coverOf(id);
 										return uri ? (
-											<Image key={id} source={{ uri }} style={s.stripCover} />
+											<Image
+												resizeMethod="resize"
+												key={id}
+												source={{ uri }}
+												style={s.stripCover}
+											/>
 										) : (
 											<View key={id} style={s.stripCover} />
 										);
@@ -570,7 +575,12 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 		<View style={s.tray}>
 			<View style={s.trayCovers}>
 				{chosen.slice(0, 7).map((p) => (
-					<Image key={p.id} source={{ uri: p.cover }} style={s.trayCover} />
+					<Image
+						resizeMethod="resize"
+						key={p.id}
+						source={{ uri: p.cover }}
+						style={s.trayCover}
+					/>
 				))}
 			</View>
 			<Text style={s.trayCount}>
@@ -628,7 +638,11 @@ export function StepName({
 				return (
 					<View key={p.id} style={s.why}>
 						<View style={s.whyHead}>
-							<Image source={{ uri: p.cover }} style={s.whyCover} />
+							<Image
+								resizeMethod="resize"
+								source={{ uri: p.cover }}
+								style={s.whyCover}
+							/>
 							<Text style={[ui.rowTitle, s.whyName]} numberOfLines={1}>
 								{p.name}
 							</Text>
@@ -735,6 +749,7 @@ export function ClientSwitch({
 function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	return agent?.photoUrl ? (
 		<Image
+			resizeMethod="resize"
 			source={{ uri: agent.photoUrl }}
 			style={{
 				width: size,

@@ -267,7 +267,11 @@ export function CardCorner({
 			style={({ pressed }) => [styles.agent, pressed && styles.pressed]}
 		>
 			{agent.photoUrl ? (
-				<Image source={{ uri: agent.photoUrl }} style={styles.agentPhoto} />
+				<Image
+					resizeMethod="resize"
+					source={{ uri: agent.photoUrl }}
+					style={styles.agentPhoto}
+				/>
 			) : (
 				<View style={[styles.agentPhoto, styles.agentInitials]}>
 					<Text style={styles.agentInitialsText}>

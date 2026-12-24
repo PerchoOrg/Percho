@@ -278,7 +278,12 @@ function Taken(props: {
 			<Text style={styles.takenTitle}>{props.material.length} taken</Text>
 			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
 				{props.material.map((m) => (
-					<Image key={m.uri} source={{ uri: m.uri }} style={styles.thumb} />
+					<Image
+						resizeMethod="resize"
+						key={m.uri}
+						source={{ uri: m.uri }}
+						style={styles.thumb}
+					/>
 				))}
 				<Pressable
 					onPress={props.onShoot}
@@ -412,7 +417,12 @@ function Where(props: {
 					showsHorizontalScrollIndicator={false}
 				>
 					{props.material.map((m) => (
-						<Image key={m.uri} source={{ uri: m.uri }} style={styles.thumb} />
+						<Image
+							resizeMethod="resize"
+							key={m.uri}
+							source={{ uri: m.uri }}
+							style={styles.thumb}
+						/>
 					))}
 				</ScrollView>
 			) : null}

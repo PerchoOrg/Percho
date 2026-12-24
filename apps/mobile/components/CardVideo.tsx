@@ -633,6 +633,7 @@ export function CardVideo({
 				<>
 					{!!poster && (
 						<Image
+							resizeMethod="resize"
 							source={{ uri: poster }}
 							style={StyleSheet.absoluteFill}
 							resizeMode="cover"
@@ -649,6 +650,7 @@ export function CardVideo({
 			 */}
 			{!framed && !!poster && (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: poster }}
 					style={StyleSheet.absoluteFill}
 					resizeMode={appliedFit}

@@ -119,6 +119,7 @@ export function SubjectBoxEditor({
 		<View style={styles.fill}>
 			<View style={{ width: slotWidth, height: slotHeight }}>
 				<Image
+					resizeMethod="resize"
 					source={{ uri: photo.url }}
 					style={{ width: slotWidth, height: slotHeight }}
 					resizeMode="contain"

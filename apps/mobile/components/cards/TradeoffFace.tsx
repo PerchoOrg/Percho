@@ -292,6 +292,7 @@ function Door({
 						{photos.map((photo) => (
 							<View key={photo.url} style={styles.plate}>
 								<Image
+									resizeMethod="resize"
 									source={{ uri: photo.url }}
 									style={StyleSheet.absoluteFill}
 									resizeMode="cover"

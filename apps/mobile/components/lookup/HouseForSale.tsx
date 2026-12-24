@@ -61,6 +61,7 @@ export function HouseForSale({
 					{home.photos.map((url) => (
 						<Pressable key={url} onPress={onOpen} disabled={!onOpen}>
 							<Image
+								resizeMethod="resize"
 								source={{ uri: url }}
 								style={[styles.photo, { width: photoW, height: photoH }]}
 							/>

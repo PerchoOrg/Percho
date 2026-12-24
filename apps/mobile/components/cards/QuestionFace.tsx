@@ -178,6 +178,7 @@ export function QuestionFace({
 						{card.scene !== undefined && (
 							<View style={styles.scene}>
 								<Image
+									resizeMethod="resize"
 									source={{ uri: SCENES[card.scene] }}
 									style={StyleSheet.absoluteFill}
 									resizeMode="cover"
@@ -284,6 +285,7 @@ function Choice({
 				<View style={styles.pic}>
 					{answer.photo !== undefined && (
 						<Image
+							resizeMethod="resize"
 							source={{ uri: answer.photo }}
 							style={StyleSheet.absoluteFill}
 							resizeMode="cover"

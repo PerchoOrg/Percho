@@ -530,6 +530,7 @@ export default function SpotlightScreen() {
 						>
 							{m.url ? (
 								<Image
+									resizeMethod="resize"
 									source={{ uri: m.url }}
 									style={[
 										StyleSheet.absoluteFill,

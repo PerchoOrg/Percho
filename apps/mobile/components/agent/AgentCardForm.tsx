@@ -191,7 +191,11 @@ export function AgentCardForm({
 					accessibilityLabel="Change your photo"
 				>
 					{current.photoUrl ? (
-						<Image source={{ uri: current.photoUrl }} style={styles.photo} />
+						<Image
+							resizeMethod="resize"
+							source={{ uri: current.photoUrl }}
+							style={styles.photo}
+						/>
 					) : (
 						<View style={[styles.photo, styles.photoEmpty]}>
 							<Text style={styles.photoInitials}>

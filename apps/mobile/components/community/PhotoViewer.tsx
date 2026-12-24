@@ -423,6 +423,7 @@ function PhotoPager({
 					<View style={[styles.slide, { width }]}>
 						<View style={{ width, height: slotH }}>
 							<Image
+								resizeMethod="resize"
 								source={{ uri: item.url }}
 								style={{ width, height: slotH }}
 								resizeMode="contain"

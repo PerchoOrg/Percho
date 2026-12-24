@@ -27,6 +27,7 @@ export function SpotlightBanner({ film }: { film: FilmListItem }) {
 		>
 			{film.coverUrl ? (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: film.coverUrl }}
 					style={StyleSheet.absoluteFill}
 				/>

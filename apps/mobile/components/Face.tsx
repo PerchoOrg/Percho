@@ -22,7 +22,7 @@ export function Face({
 }) {
 	const shape = { width: size, height: size, borderRadius: size / 2 };
 	return photoUrl ? (
-		<Image source={{ uri: photoUrl }} style={shape} />
+		<Image resizeMethod="resize" source={{ uri: photoUrl }} style={shape} />
 	) : (
 		<View style={[shape, styles.initials]}>
 			<Text

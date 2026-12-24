@@ -6,7 +6,7 @@
  * every aspect ratio: a landscape photo ends up full-width with bands above and
  * below, a portrait photo fills, and nothing is ever cropped or magnified.
  *
- * Every card face previously rendered a bare `<Image style={absoluteFill} />`,
+ * Every card face previously rendered a bare `<Image resizeMethod="resize" style={absoluteFill} />`,
  * which defaults to `cover` — it FILLS by cropping, so a 16:9 house exterior in a
  * ~9:16 card lost most of its width and upscaled the remainder.
  *
