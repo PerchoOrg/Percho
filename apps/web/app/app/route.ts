@@ -1,4 +1,4 @@
-import { APP_STORE_URL, appStoreCampaignUrl } from '@/lib/share/app-links';
+import { storeUrl } from '@/lib/share/app-links';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { linkSourceSchema } from '@/lib/zod/link-source';
 
@@ -26,6 +26,9 @@ const FULL_PAGE = /^\/(c|city|v)\/[A-Za-z0-9/_-]+$/;
  * so App Store Connect can say how many installs each link brought — a tap
  * counted here is not an install.
  *
+ * An Android phone goes to Google Play instead, once the app is there
+ * (`ANDROID_APP_LIVE`, phase1232), with the source as the install referrer.
+ *
  * `&to=<path>` (phase593): a shared film's button on an Android phone, which
  * the App Store cannot help — counted the same, then sent to that place's
  * full page on this site. Only a community, city or home page is accepted.
@@ -45,5 +48,8 @@ export async function GET(req: Request) {
   }
   const to = new URL(req.url).searchParams.get('to');
   if (to && FULL_PAGE.test(to)) return Response.redirect(new URL(to, req.url), 307);
-  return Response.redirect(source.success ? appStoreCampaignUrl(source.data) : APP_STORE_URL, 307);
+  return Response.redirect(
+    storeUrl(req.headers.get('user-agent'), source.success ? source.data : undefined),
+    307,
+  );
 }

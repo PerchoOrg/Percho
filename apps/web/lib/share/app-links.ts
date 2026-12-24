@@ -33,6 +33,69 @@ export function appStoreCampaignUrl(source: string): string {
   return `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?pt=${APP_STORE_PROVIDER}&ct=${source}&mt=8`;
 }
 
+/** The Android app's package name (`apps/mobile/app.android.json`). */
+export const ANDROID_PACKAGE = 'co.percho.app';
+
+/**
+ * Whether the Android app is in Google Play (phase1232). Until it is, an
+ * Android phone is offered the full web page, as before (phase593). Turn it on
+ * the day the app's Play page is public and not before: until then the link
+ * leads to "not found".
+ */
+export const ANDROID_APP_LIVE = false;
+
+/**
+ * Google Play's page for the app. A source goes as the install referrer's
+ * `utm_source`, which Play Console counts under Acquisition, as Apple counts
+ * a campaign.
+ */
+export function playStoreUrl(source?: string): string {
+  const page = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+  return source ? `${page}&referrer=${encodeURIComponent(`utm_source=${source}`)}` : page;
+}
+
+/** The store a phone can use: Play for an Android phone once the app is there, else Apple's. */
+export function storeUrl(
+  userAgent: string | null,
+  source?: string,
+  androidLive: boolean = ANDROID_APP_LIVE,
+): string {
+  if (androidLive && /android/i.test(userAgent ?? '')) return playStoreUrl(source);
+  return source ? appStoreCampaignUrl(source) : APP_STORE_URL;
+}
+
+/**
+ * SHA-256 of every certificate an Android build of the app is signed with:
+ * Expo's keystore, which signs what is built here and uploaded, and — once the
+ * app exists in Play Console — Play's own app-signing key, which signs what
+ * users install (Play Console → Setup → App signing). Android opens the
+ * site's links in the app only when the certificate of the installed build is
+ * listed here.
+ */
+const ANDROID_CERTS: readonly string[] = [
+  // Expo's keystore for co.percho.app (read from a build with `apksigner verify --print-certs`).
+  '54:DF:CF:9E:09:DE:23:6A:E9:E2:EB:AA:AD:7D:AD:C6:82:2F:48:82:42:D6:CE:60:1F:38:E0:50:0D:6F:5E:D2',
+];
+
+/**
+ * Android's counterpart of the association file, served at
+ * `/.well-known/assetlinks.json`. It names the app, not the paths: those are
+ * the `intentFilters` in `apps/mobile/app.android.json`, kept the same as the
+ * components below.
+ */
+export function androidAssetLinks() {
+  return [
+    {
+      relation: ['delegate_permission/common.handle_all_urls'],
+      target: {
+        namespace: 'android_app',
+        package_name: ANDROID_PACKAGE,
+        sha256_cert_fingerprints: ANDROID_CERTS,
+      },
+    },
+  ];
+}
+
 /**
  * The association file. Only the pages the app has a screen for go to it:
  * a shared film (`/watch/…`), a community (`/c/<slug>`, and its video feed,
@@ -126,17 +189,27 @@ export type WatchCta = { href: string; label: string; note: string; wechat?: tru
  * so would the App Store. Opened in Safari from WeChat's ··· menu, the link is
  * a universal link again — the app, on this card, when installed.
  */
-export function watchCta(page: {
-  userAgent: string | null;
-  /** The `?agent=` the link came with. */
-  agent?: string | undefined;
-  /** The full page for the same place, site-relative: `/c/…`, `/city/…`, `/v/…`. */
-  fullPath?: string | undefined;
-}): WatchCta {
+export function watchCta(
+  page: {
+    userAgent: string | null;
+    /** The `?agent=` the link came with. */
+    agent?: string | undefined;
+    /** The full page for the same place, site-relative: `/c/…`, `/city/…`, `/v/…`. */
+    fullPath?: string | undefined;
+  },
+  androidLive: boolean = ANDROID_APP_LIVE,
+): WatchCta {
   const named = linkSourceSchema.safeParse(`share-${page.agent ?? ''}`.slice(0, 40));
   const source = page.agent && named.success ? named.data : 'share';
   const ua = page.userAgent ?? '';
   const android = /android/i.test(ua);
+  // Once the app is in Play, an Android phone gets the app too (`/app` picks the store).
+  if (android && androidLive)
+    return {
+      href: `/app?s=${source}`,
+      label: 'See more in the Percho app',
+      note: 'Free on Google Play',
+    };
   if (page.fullPath && android)
     return {
       href: `/app?s=${source}&to=${encodeURIComponent(page.fullPath)}`,

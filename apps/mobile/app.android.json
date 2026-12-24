@@ -1,4 +1,23 @@
 {
 	"package": "co.percho.app",
-	"versionCode": 1
+	"versionCode": 1,
+	"adaptiveIcon": {
+		"foregroundImage": "./assets/adaptive-icon.png",
+		"backgroundColor": "#0E6B57"
+	},
+	"blockedPermissions": ["android.permission.READ_MEDIA_AUDIO"],
+	"intentFilters": [
+		{
+			"action": "VIEW",
+			"autoVerify": true,
+			"data": [
+				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/watch/" },
+				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/c/" },
+				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/city/" },
+				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/p/" },
+				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/messages/" }
+			],
+			"category": ["BROWSABLE", "DEFAULT"]
+		}
+	]
 }
