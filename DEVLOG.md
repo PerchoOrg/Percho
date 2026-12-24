@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 08:52 UTC — phase1239: design — how a 55+ community is marked (`/demos/fifty-five-plus-v1`)
+
+**Owner**, reading about in-town tellings: 「要不要把55社区标记出来？」; to my yes, as a fact of the place with its source: 「标 给我demo先」. On the four in-town films told as a community by the plan's wrong reading (phase1231): 「没关系」 — nothing is told again, the reading is left as it is.
+**Drawn**, on three real communities with films (Soleil, Cresswind at Lake Lanier, Del Webb at Chateau Elan) and today's card figures:
+- the feed card's block three ways — 1 the tag reads "55+ Community"; 2 the city's line reads "55+ community · Canton, GA"; 3 the fourth figure reads "55+ · age-restricted" where schools stood (how Fripp Island's `profile.feature` takes that slot). Mine is 3;
+- the place page — a white-outlined "55+ community" in the name band, and a row under it with the rule in the community's own words and the page that says it;
+- Search and Send picks — one row, Show / Hide / Only, default Show (the filter drawn on 2026-12-21 as waiting for data);
+- the film — said once, in the opening line.
+**The words**: a fact, "55+ community"; never who a place suits. No source, no mark.
+**Where the fact would come from**: the feed has no field for it (`fmls-stats/facts.ts`, 2026-12-21). The research call can answer it with the rest — the rule, its words, the page. A free read of the stored answers names fifteen communities that say "55+" or "active adult" (nine filmed): candidates, each to be checked against its source; the ~900 researched before would need a short ask each.
+**Not built**: anything. His number for the card, and his word on the rest and on the films already on show.
+
+
 ## 2026-12-24 08:52 UTC — phase1238: comparing with where a buyer lives, redrawn as his own choice inside Saved's Compare (`/demos/origin-compare-v2`); no app code
 
 **Objective**: owner on `/demos/origin-compare-v1` (phase1236): 「我倾向第三种 让user去主动选择compare 这个功能放到saved / compare里 你设计一下」. So: no reading of the network address, nothing on the feed card, nothing on a city's page; a buyer who wants the comparison goes to Saved, taps Compare and says once where he lives. A leaning, so this is a page for his look and nothing is built.
