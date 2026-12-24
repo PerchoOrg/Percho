@@ -63,6 +63,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+import { translateLines } from './translate-new.js';
 
 const ALL_STEPS = [
   // A city film's direction — angle, storyline, highlights, the pictures each
@@ -127,6 +128,8 @@ const ALL_STEPS = [
   'page',
 ] as const;
 type Step = (typeof ALL_STEPS)[number];
+/** The steps that write what a place's pages say, the Explore page apart: `community:profile` sees to its own. */
+const PAGE_TEXT_STEPS: ReadonlySet<Step> = new Set<Step>(['around', 'profile', 'page']);
 
 /**
  * What a bare `pnpm tour <slug>` runs — the automated first half only.
@@ -814,6 +817,10 @@ async function main() {
       process.exit(1);
     }
   }
+  // The page's text written again for a place that has a film (phase1218); a
+  // new film's comes with its cut, from the render worker.
+  if (steps.some((s) => PAGE_TEXT_STEPS.has(s)))
+    translateLines([slug], city ? 'city' : 'community');
 }
 
 /** Whether any film of the community has been cut — Percho's or an agent's. */

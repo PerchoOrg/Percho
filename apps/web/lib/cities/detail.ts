@@ -310,13 +310,17 @@ async function cityHolding(
   return undefined;
 }
 
-export async function fetchCityDetail(slug: string): Promise<CityDetailDTO | null> {
+export async function fetchCityDetail(
+  slug: string,
+  /** A city whose first film is not on show yet too, for the pipeline alone (phase1218). */
+  opts: { offShow?: boolean } = {},
+): Promise<CityDetailDTO | null> {
   const anon = createUncachedAnonClient();
-  const { data: city, error } = await anon
+  const { data: city, error } = await (opts.offShow ? createUncachedServiceClient() : anon)
     .from('cities')
     .select('id, slug, name, state, county, geo_unit_id, lat, lng, website, profile, page_data')
     .eq('slug', slug)
-    .eq('status', 'active')
+    .in('status', opts.offShow ? ['active', 'inactive'] : ['active'])
     .maybeSingle();
   if (error) throw new Error(`city read failed: ${error.message}`);
   const profile = parseCityProfile(city?.profile);

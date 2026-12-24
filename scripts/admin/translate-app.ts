@@ -2,10 +2,16 @@
  * Put the films' subtitles and the pages' free text into the app's other four
  * languages (phase1123) — the rows of `translations`.
  *
- * Collects what is on show now, leaves out what the app can already say (its
- * dictionary, `packages/shared/src/lang-words/`) and what is translated, and
- * asks for the rest. A line is found by its English, so a run after a new film
- * asks for that film alone, and one with nothing new asks for nothing.
+ * New text is translated by whatever made it (phase1218; owner, 2026-12-23:
+ * 「这不应该是对旧的一次性的 + 对新的管线要支持」 — an hourly look over everything
+ * until then). A film, with its place's page, when the render worker finishes
+ * the cut (`--film`, `worker.py`); a page's text when a script writes it again
+ * (`--lines <slug…>`, `translate-new.ts`). With neither, everything on show:
+ * the one run after a rule here changes.
+ *
+ * Leaves out what the app can already say (its dictionary,
+ * `packages/shared/src/lang-words/`) and what is translated, and asks for the
+ * rest. A line is found by its English, so nothing is asked for twice.
  *
  *   films   every community's and city's film with subtitles, one film in one
  *           language a call
@@ -25,9 +31,10 @@
  *   pnpm app:translate                       # what is missing; asks for nothing
  *   pnpm app:translate --apply               # translate and write
  *   pnpm app:translate --apply --films --limit 5
+ *   pnpm app:translate --apply --film <assembly id>        # one cut, on show or not, and its place's page
+ *   pnpm app:translate --apply --lines <slug…> [--city]    # these places' pages; one without a film is passed over
  *
- * Runs as service role from scripts/admin/ (CLAUDE.md §3), hourly on the Mac
- * mini (`com.percho.translate.plist`).
+ * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -72,6 +79,18 @@ const APPLY = flag('--apply');
 const limitAt = process.argv.indexOf('--limit');
 const LIMIT = limitAt > 0 ? Number(process.argv[limitAt + 1]) : Number.POSITIVE_INFINITY;
 const BOTH = !flag('--films') && !flag('--lines');
+const filmAt = process.argv.indexOf('--film');
+/** One cut's assembly. */
+const FILM = filmAt > 0 ? process.argv[filmAt + 1] : undefined;
+/** The slugs are cities'. */
+const CITY = flag('--city');
+const SLUGS = process.argv
+  .slice(2)
+  .filter((a, i, all) => !a.startsWith('--') && !['--limit', '--film'].includes(all[i - 1] ?? ''));
+/** Everything on show, and not one film or some places. */
+const ALL = !FILM && SLUGS.length === 0;
+/** Hashes asked for at once: 64 characters each, under PostgREST's 8 KB header. */
+const HASHES_A_READ = 60;
 
 const RULES = `The readers are people looking for a home near Atlanta who read Chinese (zh, Simplified), Korean (ko), Spanish (es, as spoken in the United States) or Vietnamese (vi). Write each language the way a person who grew up with it would say it, not word for word.
 
@@ -243,7 +262,64 @@ async function scriptsByFilm(sb: TypedClient): Promise<Map<string, string>> {
   return scripts;
 }
 
+/** The place a cut is of, and what is said in it. */
+async function cutOf(sb: TypedClient, id: string) {
+  const { filmSubtitles } = await import('../../apps/web/lib/feed/film-subtitles.js');
+  const columns =
+    'ordered_clips, body_stream_uid, cues:narration->cues, segments:narration->segments';
+  const said = (row: {
+    ordered_clips: unknown;
+    body_stream_uid: string | null;
+    cues: unknown;
+    segments: unknown;
+  }) => {
+    const script = segmentsSchema.safeParse(row.segments);
+    return {
+      subtitles: filmSubtitles(row.cues, row.ordered_clips, row.body_stream_uid !== null),
+      script: script.success ? script.data.map((s) => s.text).join('\n') : null,
+    };
+  };
+  const community = await sb
+    .from('tour_assemblies')
+    .select(`community_id, ${columns}`)
+    .eq('id', id)
+    .maybeSingle();
+  if (community.error) throw new Error(community.error.message);
+  if (community.data) return { community: community.data.community_id, ...said(community.data) };
+  const city = await sb
+    .from('city_tour_assemblies')
+    .select(`city:cities(slug), ${columns}`)
+    .eq('id', id)
+    .maybeSingle();
+  if (city.error) throw new Error(city.error.message);
+  if (!city.data?.city) throw new Error(`no cut ${id}`);
+  return { city: city.data.city.slug, ...said(city.data) };
+}
+
+/** Of these places, the ones that have a film: a page nobody can open yet is not translated. */
+async function filmedOf(sb: TypedClient, slugs: readonly string[]) {
+  const out: { id: string; slug: string }[] = [];
+  for (let i = 0; i < slugs.length; i += 100) {
+    const some = slugs.slice(i, i + 100);
+    const { data, error } = CITY
+      ? await sb
+          .from('cities')
+          .select('id, slug, films:city_tour_assemblies!inner(id)')
+          .in('slug', some)
+          .eq('films.status', 'ready')
+      : await sb
+          .from('communities')
+          .select('id, slug, films:tour_assemblies!inner(id)')
+          .in('slug', some)
+          .eq('films.status', 'ready');
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []).map((p) => ({ id: p.id, slug: p.slug })));
+  }
+  return out;
+}
+
 async function main() {
+  if (SLUGS.length > 0 && !flag('--lines')) throw new Error('slugs go with --lines');
   // Read after the environment above: these build their clients from it.
   const { askClaude, isClaudeModel } = await import('../../apps/web/lib/ai/claude.js');
   const { geminiCost, geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
@@ -262,8 +338,12 @@ async function main() {
   const { parseCommunityProfile } = await import('../../apps/web/lib/zod/community-profile.js');
   const sb = createUncachedServiceClient();
 
-  const have = new Set(
-    (
+  const have = new Set<string>();
+  const keep = (rows: readonly { lang: string; source_sha: string }[]) => {
+    for (const r of rows) have.add(`${r.lang} ${r.source_sha}`);
+  };
+  if (ALL) {
+    keep(
       await readAllPages((from, to) =>
         sb
           .from('translations')
@@ -271,9 +351,21 @@ async function main() {
           .order('lang')
           .order('source_sha')
           .range(from, to),
-      )
-    ).map((r) => `${r.lang} ${r.source_sha}`),
-  );
+      ),
+    );
+  }
+  /** Learn which of these are translated; everything is known already when all is looked over. */
+  const look = async (sources: readonly string[]) => {
+    if (ALL) return;
+    for (let i = 0; i < sources.length; i += HASHES_A_READ) {
+      const { data, error } = await sb
+        .from('translations')
+        .select('lang, source_sha')
+        .in('source_sha', sources.slice(i, i + HASHES_A_READ).map(sha));
+      if (error) throw new Error(error.message);
+      keep(data ?? []);
+    }
+  };
   const missing = (source: string) => OTHERS.filter((l) => !have.has(`${l} ${sha(source)}`));
   let spent = 0;
   /** One prompt to whichever model; null, with why on the console, when it does not answer. */
@@ -313,13 +405,20 @@ async function main() {
     if (error) throw new Error(`write failed: ${error.message}`);
   };
 
+  const cut = FILM ? await cutOf(sb, FILM) : null;
+
   if (BOTH || flag('--films')) {
-    const scripts = await scriptsByFilm(sb);
+    const scripts = cut
+      ? new Map(cut.script ? [[FILM ?? '', cut.script]] : [])
+      : await scriptsByFilm(sb);
     const jobs = new Map<
       string,
       { lang: Other; source: string; script: string; subtitles: FilmSubtitle[] }
     >();
-    const films = await filmsWithWords();
+    const films = cut
+      ? new Map(cut.subtitles.length > 0 ? [[FILM ?? '', cut.subtitles]] : [])
+      : await filmsWithWords();
+    await look([...films.values()].map(filmSource));
     for (const [uid, subtitles] of films) {
       const source = filmSource(subtitles);
       for (const lang of missing(source)) {
@@ -392,13 +491,27 @@ async function main() {
     const add = (into: Set<string>, lines: readonly string[]) => {
       for (const l of lines) if (!OTHERS.every((g) => txKnown(l, g))) into.add(l);
     };
-    const { data: cities, error } = await sb.from('cities').select('slug').eq('status', 'active');
-    if (error) throw new Error(error.message);
-    await each(cities ?? [], async ({ slug }) => {
-      const city: CityDetailDTO | null = await fetchCityDetail(slug);
+    let cities: string[];
+    let filmed: string[];
+    if (cut) {
+      cities = 'city' in cut ? [cut.city] : [];
+      filmed = 'community' in cut ? [cut.community] : [];
+    } else if (SLUGS.length > 0) {
+      const places = await filmedOf(sb, SLUGS);
+      console.log(`${places.length} of ${SLUGS.length} place(s) have a film`);
+      cities = CITY ? places.map((p) => p.slug) : [];
+      filmed = CITY ? [] : places.map((p) => p.id);
+    } else {
+      const { data, error } = await sb.from('cities').select('slug').eq('status', 'active');
+      if (error) throw new Error(error.message);
+      cities = (data ?? []).map((c) => c.slug);
+      filmed = [...(await fetchVerticalVideos(sb)).byCommunity.keys()];
+    }
+    await each(cities, async (slug) => {
+      // A new city is not `active` until its first film is put on show.
+      const city: CityDetailDTO | null = await fetchCityDetail(slug, { offShow: cut !== null });
       if (city?.videoUrl) add(pages, cityLines(city));
     });
-    const filmed = [...(await fetchVerticalVideos(sb)).byCommunity.keys()];
     for (let i = 0; i < filmed.length; i += 100) {
       const { data, error: failed } = await sb
         .from('communities')
@@ -411,10 +524,14 @@ async function main() {
       }
     }
     await each(filmed, async (id) => {
-      const around = await fetchCommunityAround(id, { withFilm: true }).catch(() => null);
+      const around = await fetchCommunityAround(id, {
+        withFilm: true,
+        ...(FILM ? { cut: FILM } : {}),
+      }).catch(() => null);
       if (around) add(notes, aroundLines(around));
     });
     for (const l of pages) notes.delete(l);
+    await look([...pages, ...notes]);
     for (const [name, all] of [
       ['page lines', pages],
       ['notes on places', notes],
@@ -427,9 +544,14 @@ async function main() {
         todo.slice(i * LINES_A_CALL, (i + 1) * LINES_A_CALL),
       );
       let refused = 0;
+      let unasked = 0;
       await each(batches, async (batch) => {
         const text = await ask(LINES_MODEL, 'translate lines', linePrompt(batch));
-        const said = table(text ?? '');
+        if (text === null) {
+          unasked += batch.length;
+          return;
+        }
+        const said = table(text);
         refused += batch.filter((_, i) => !said.has(i + 1)).length;
         await write(
           batch.flatMap((source, i) =>
@@ -453,6 +575,7 @@ async function main() {
       });
       if (refused > 0)
         console.warn(`${name}: ${refused} left in English, the answer did not match`);
+      if (unasked > 0) console.warn(`${name}: ${unasked} left in English, no answer was had`);
     }
   }
   console.log(`spent $${spent.toFixed(2)}`);

@@ -28,14 +28,6 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-24 04:13 UTC — phase1216: 1.3.0 (44) to App Review — main with the new Compare and Community Picks at five
-
-**Owner**: 「可以」 to the screenshots and What's New (phase1212.2), then 「查一查改好了吗」 once the Community Picks change (phase1214) was in.
-**Build**: main since 43 holds phase1214 only (Community Picks hold five; each community's Facts on the client's page and in the app), no native change; nothing unmerged anywhere. EAS production `7ae365ea-5546-40eb-b3a6-771e82f7eaf1`, **1.3.0 (44)** (43 → 44, committed `11f199f92`), runtime `41f0fa0aefeeb395b1955f22a7516188362910b8`, image `macos-tahoe-26.5-xcode-26.6`; ASC build `be9436fc-2571-4cf9-bf96-3f6aa40ba501` VALID, in `Internal`, attached to version 1.3.0 in place of 42. Typecheck green, tests green (mobile 1559, web 2741), unreachable ok.
-**Screenshots**: the ten uploaded in phase1212.2 stand — phase1214 changed Send picks' step 2 only (five, "Take out N"); screenshot 10 shows step 3, Messages and My Spotlights, none of which changed.
-**Submitted**: preflight clean (build 44 VALID, encryption false, review notes 1.3.0's, demo account signs in — Supabase 200, age 4+ with `messagingAndChat`, What's New with the Compare line, no open submission). reviewSubmission `19e1278f-8d5a-4514-9eac-bbfc2fd996e7`, 04:12:47 UTC, WAITING_FOR_REVIEW, release AFTER_APPROVAL (his) — live by itself once approved.
-**While in review**: nothing to runtime `41f0fa0a…` (main's fingerprint equals it while app.json says "44"). OTAs to 36 / 37 / 34 / 33 from their tags as before.
-
 ## 2026-12-24 04:15 UTC — phase1217: fifty more researched targets taken to boards, 48 made; every phase-1 target with a row is researched
 
 **Owner** (2026-12-23, after passing the first twenty): 「做下一批50个 做之前确认管线里有最新的facts等新家的东西」. On the `listings` step reading older homes: 「需要设置花费上线」, 「你怎么找？往前看需要所有照片然后tag吗 还是只看有amenities的照片然后再用？」 — answered from the code (one feed request a community; only photos the feed labels as the community's, 40 at most, then `tag`: five cents at the most) — and 「不动」: the cap stays 40.
@@ -55,6 +47,13 @@ rotation, not on the way in.
 **Not mended, told to him**: phase1200's twenty were researched on the old prompt and are in neither the research's own lines nor `community-own-lines.json`.
 **Rows for his eye on the boards**: `midtown-east` for Midtown, `the-high-point` for High Point, `lavista` for Lavista Park, `monticello-park` for Monticello, `atlantic-station` (the district) for the tower The Atlantic; two condominium buildings in the batch (Park Place on Peachtree, The Atlantic).
 
+## 2026-12-24 04:13 UTC — phase1216: 1.3.0 (44) to App Review — main with the new Compare and Community Picks at five
+
+**Owner**: 「可以」 to the screenshots and What's New (phase1212.2), then 「查一查改好了吗」 once the Community Picks change (phase1214) was in.
+**Build**: main since 43 holds phase1214 only (Community Picks hold five; each community's Facts on the client's page and in the app), no native change; nothing unmerged anywhere. EAS production `7ae365ea-5546-40eb-b3a6-771e82f7eaf1`, **1.3.0 (44)** (43 → 44, committed `11f199f92`), runtime `41f0fa0aefeeb395b1955f22a7516188362910b8`, image `macos-tahoe-26.5-xcode-26.6`; ASC build `be9436fc-2571-4cf9-bf96-3f6aa40ba501` VALID, in `Internal`, attached to version 1.3.0 in place of 42. Typecheck green, tests green (mobile 1559, web 2741), unreachable ok.
+**Screenshots**: the ten uploaded in phase1212.2 stand — phase1214 changed Send picks' step 2 only (five, "Take out N"); screenshot 10 shows step 3, Messages and My Spotlights, none of which changed.
+**Submitted**: preflight clean (build 44 VALID, encryption false, review notes 1.3.0's, demo account signs in — Supabase 200, age 4+ with `messagingAndChat`, What's New with the Compare line, no open submission). reviewSubmission `19e1278f-8d5a-4514-9eac-bbfc2fd996e7`, 04:12:47 UTC, WAITING_FOR_REVIEW, release AFTER_APPROVAL (his) — live by itself once approved.
+**While in review**: nothing to runtime `41f0fa0a…` (main's fingerprint equals it while app.json says "44"). OTAs to 36 / 37 / 34 / 33 from their tags as before.
 
 ## 2026-12-24 01:34 UTC — phase1214.2: the translation job ran by the clock for the first time; the facts come after the films, some four hours on
 

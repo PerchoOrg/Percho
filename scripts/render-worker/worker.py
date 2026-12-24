@@ -2370,6 +2370,9 @@ def process_assembly(row: dict[str, Any]) -> None:
                 {"assembly_id": assembly_id},
             )
         print(f"[assembly {assembly_id}] ready {timings}", flush=True)
+        # A Spotlight has no subtitles, and plays on a page that has its film.
+        if not row.get("agent_film_id"):
+            translate_film(assembly_id)
     except Exception as e:
         err = f"{type(e).__name__}: {e}"
         print(f"[assembly {assembly_id}] FAILED: {err}", flush=True)
@@ -2384,6 +2387,32 @@ def process_assembly(row: dict[str, Any]) -> None:
             traceback.print_exc()
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+
+
+TRANSLATE_LOG = Path.home() / "Library" / "Logs" / "percho-translate.log"
+
+
+def translate_film(assembly_id: str) -> None:
+    """Have a finished film, and its place's page, put in the app's other languages.
+
+    Here because every cut ends here, whoever asked for it: a new film, a
+    re-cut with other words, a retold one (phase1218; an hourly look over every
+    film until then). A process of its own: the next film does not wait for it,
+    and one that fails leaves English subtitles, not a failed cut. A film whose
+    words are translated already asks for nothing.
+    """
+    try:
+        with TRANSLATE_LOG.open("ab") as log:
+            subprocess.Popen(
+                ["pnpm", "--silent", "app:translate", "--apply", "--film", assembly_id],
+                cwd=str(REPO_ROOT / "apps" / "web"),
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+    except OSError as exc:
+        print(f"[assembly {assembly_id}] not translated: {exc}", flush=True)
 
 
 def append_end_card(body: Path, card_png: Path, body_s: float, dest: Path) -> Path:

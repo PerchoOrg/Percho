@@ -768,8 +768,12 @@ const isUuid = (s: string) =>
 
 export async function fetchCommunityAround(
   idOrSlug: string,
-  /** `?film=1`: the film's places among the rows (phase714). */
-  opts: { withFilm?: boolean } = {},
+  opts: {
+    /** `?film=1`: the film's places among the rows (phase714). */
+    withFilm?: boolean;
+    /** The page as it will be with this cut, which may not be on show yet (phase1218). */
+    cut?: string;
+  } = {},
 ): Promise<AroundDTO | null> {
   const sb = createUncachedServiceClient();
   const { data: community, error } = await sb
@@ -780,13 +784,13 @@ export async function fetchCommunityAround(
     .maybeSingle();
   if (error) throw new Error(`around: community read failed: ${error.message}`);
   if (!community) return null;
+  const films = sb
+    .from('tour_assemblies')
+    .select('ordered_clips, cf_stream_uid, body_stream_uid')
+    .eq('community_id', community.id)
+    .eq('status', 'ready');
   const [film, links, notes] = await Promise.all([
-    sb
-      .from('tour_assemblies')
-      .select('ordered_clips, cf_stream_uid, body_stream_uid')
-      .eq('community_id', community.id)
-      .eq('status', 'ready')
-      .is('agent_film_id', null)
+    (opts.cut ? films.eq('id', opts.cut) : films.is('agent_film_id', null))
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle(),

@@ -68,6 +68,7 @@ import {
   communityProfileResearchSchema,
   communityProfileSchema,
 } from '../../apps/web/lib/zod/community-profile.js';
+import { translateLines } from './translate-new.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APPLY = process.argv.includes('--apply');
@@ -575,6 +576,10 @@ async function main() {
     }),
   );
   console.log(`wrote ${done} profiles`);
+  translateLines(
+    writes.map((w) => w.slug),
+    'community',
+  );
 }
 
 main().catch((err) => {
