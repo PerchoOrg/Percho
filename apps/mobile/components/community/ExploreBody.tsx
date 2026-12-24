@@ -38,6 +38,7 @@ import { BottomSheet } from "../BottomSheet";
 import { Lines } from "./ExploreCharts";
 import { GAP, PAGE_PAD, Resources, Tile, parts } from "./ExploreParts";
 import { ExploreSheet } from "./ExploreSheets";
+import { FactsBlock } from "./Facts";
 
 /** Sheets tall enough to need most of the screen; the rest open half-way. */
 const TALL: ReadonlySet<ExploreTileKey> = new Set([
@@ -73,11 +74,14 @@ function tileToOpen(
 
 export function ExploreBody({
 	profile,
+	place,
 	segments,
 	open,
 	beforeResources,
 }: {
 	profile: CommunityProfile;
+	/** The community, for its facts' sheet; absent, the facts are not drawn. */
+	place?: { name: string; slug: string } | undefined;
 	segments: readonly TourSegment[] | undefined;
 	/** A feed figure's topic: the page opens on that tile's sheet. */
 	open?: string | undefined;
@@ -109,6 +113,12 @@ export function ExploreBody({
 
 	return (
 		<>
+			{/* What research found about the place itself, before the figures
+			    (phase1210; owner 2026-12-23: 「喜欢codex那个facts 甚至可以放到
+			    explore页面里」, and 「可以」 to this place for it). */}
+			{place && profile.facts && (
+				<FactsBlock name={place.name} slug={place.slug} facts={profile.facts} />
+			)}
 			{/* Two across; an odd one out stays half the row, at the left. */}
 			<View style={parts.grid}>
 				{tiles.map((t) => (
