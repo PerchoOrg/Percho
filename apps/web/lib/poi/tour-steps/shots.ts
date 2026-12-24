@@ -1326,7 +1326,9 @@ export async function computeFinalShots(
     // community没有照片数量上线 时间最长是90秒」). It was sixteen.
     budget: roomy ? Number.POSITIVE_INFINITY : COMMUNITY_ACT_CLIP_BUDGET,
     ceiling: clipsAllowedFor('amenities'),
-    ...(roomy ? { streets: COMMUNITY_ACT_CLIP_BUDGET } : {}),
+    // And of its streets, every picture that is not another's scene again: it
+    // was eight (owner, the same day: 「不要规定这个上线没意义」).
+    ...(roomy ? { streets: Number.POSITIVE_INFINITY } : {}),
   });
   // The slots are the AMENITY's, shared by every group that shows it. A
   // community can carry several amenity places (its site ingest and, since

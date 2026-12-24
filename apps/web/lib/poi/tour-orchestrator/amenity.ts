@@ -204,7 +204,7 @@ export function communityActSlots(
 
   const queue: Amenity[] = [];
   for (const a of named) if (present(a, 1)) queue.push(a);
-  for (let n = 1; n <= ceilingFor('streetscape'); n++) {
+  for (let n = 1; n <= Math.min(ceilingFor('streetscape'), countOf('streetscape')); n++) {
     if (present('streetscape', n)) queue.push('streetscape');
   }
   for (let n = 2; n <= opts.ceiling; n++) {
