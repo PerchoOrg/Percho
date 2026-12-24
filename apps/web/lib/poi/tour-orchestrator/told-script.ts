@@ -463,6 +463,43 @@ export function fillLines<T extends TellingShot>(
 }
 
 /**
+ * A film as it stands given more pictures under its own lines (phase1253):
+ * its lines read back from its script, each over its shots, and filled. A
+ * line's place is the stop that holds its first picture; where none does, the
+ * line gains nothing. Every shot keeps its line's own `stop`, so the line
+ * stands when the narration is asked for (`standingLines`). Null when the film
+ * was not cut to a script, or a section of it is silent.
+ */
+export function fillTold<T extends TellingShot & { stop?: number }>(
+  film: readonly T[],
+  script: {
+    sections: ReadonlyArray<{ index: number; startClip: number; endClip: number }>;
+    segments: ReadonlyArray<{ index: number; text: string }>;
+  },
+  stops: readonly TellingStop<T>[],
+  seconds: number,
+): Array<T & Timed & { stop: number }> | null {
+  const lines = script.sections.map((section) => ({
+    stop: film[section.startClip]?.stop,
+    text: script.segments.find((g) => g.index === section.index)?.text ?? '',
+    shots: film.slice(section.startClip, section.endClip + 1),
+  }));
+  if (lines.length === 0 || lines.some((line) => line.stop === undefined || !line.text))
+    return null;
+  const filled = fillLines(
+    lines.map((line) => ({
+      ...line,
+      stop:
+        stops.findIndex((stop) => stop.shots.some((x) => x.photo_id === line.shots[0]?.photo_id)) +
+        1,
+    })),
+    stops,
+    seconds,
+  );
+  return toldShots(filled.map((line, i) => ({ ...line, stop: lines[i]?.stop as number })));
+}
+
+/**
  * A told film after a send-back: a new picture of the same place plays under
  * the line of the one it took over from, which stands. A picture of another
  * place cannot; it is left out while the line has another picture to play
