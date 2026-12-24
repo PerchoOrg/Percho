@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:15 UTC — phase1227: all 534 phase-1 targets are researched
+
+**Done** at 07:08 UTC: `research:loop --list` reads `0 to research`, `researched 534`, none passed over. Since 2026-12-23 09:36 UTC: 316 researches by the loop and its trial rounds, on the Codex plan alone.
+**Sixteen at a time under launchd** (phase1225), the last 34: 165–302 s each, mean 206. One failure, the loop's first — Buckhead Grand, "the answer named no place" in the first round of sixteen; taken again in the next round by the loop's own rule (two tries) and answered, 15 places. Whether sixteen at once had a part in it cannot be told from one.
+**The Codex week**: 47%.
+**What follows**: `board-loop.ts`, ten an hour — 206 researched targets without a board (about 20 hours, about $155 at the last batches' price), the 96 new rows among them and first by rank. Twelve more are held by it for a row of another name (Vinings → Vinings Run … ; phase1219); those rows are researched, under the row's name.
+**The research job** stays up and looks every six hours; nothing is left for it in phase 1.
+
+
 ## 2026-12-24 06:56 UTC — phase1226: a school's line never says whose school it is — "zoned", "assigned" and the rest are gone from every page
 
 **Owner**: 「改」, to the 695 lines phase1220 found that said a school is "zoned".
