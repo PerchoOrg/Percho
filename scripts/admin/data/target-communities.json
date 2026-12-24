@@ -1,6 +1,6 @@
 {
  "made": "2026-12-24",
- "note": "Phase-1 film targets that had no Percho row: one row each, at the middle of its FMLS sales.",
+ "note": "Phase-1 film targets that had no Percho row: one row each, at the middle of its FMLS sales. pinned: targets whose own row stands farther from their sales than the matcher reaches — feed name to slug.",
  "communities": [
   {
    "rank": 24,
@@ -102,6 +102,17 @@
    "lng": -83.74540522
   },
   {
+   "rank": 94,
+   "fmls_key": "summerhill",
+   "name": "Summerhill",
+   "slug": "summerhill-atlanta",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "plain",
+   "lat": 33.736009545,
+   "lng": -84.384858
+  },
+  {
    "rank": 117,
    "fmls_key": "promenade at sawnee village",
    "name": "Promenade at Sawnee Village",
@@ -144,6 +155,17 @@
    "form": "new",
    "lat": 33.983232,
    "lng": -84.79393334
+  },
+  {
+   "rank": 138,
+   "fmls_key": "one river place",
+   "name": "One River Place",
+   "slug": "one-river-place",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "amenity",
+   "lat": 33.901177,
+   "lng": -84.439907
   },
   {
    "rank": 140,
@@ -287,6 +309,17 @@
    "form": "new",
    "lat": 34.106442735,
    "lng": -83.742191825
+  },
+  {
+   "rank": 254,
+   "fmls_key": "brooks village",
+   "name": "Brooks Village",
+   "slug": "brooks-village-dacula",
+   "city": "Dacula",
+   "county": "Gwinnett",
+   "form": "amenity",
+   "lat": 33.943463675,
+   "lng": -83.90424255
   },
   {
    "rank": 270,
@@ -452,6 +485,17 @@
    "form": "amenity",
    "lat": 33.989237645,
    "lng": -84.7925855
+  },
+  {
+   "rank": 335,
+   "fmls_key": "realm",
+   "name": "Realm",
+   "slug": "realm",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "building",
+   "lat": 33.845966,
+   "lng": -84.369382
   },
   {
    "rank": 339,
@@ -630,6 +674,17 @@
    "lng": -84.81105745
   },
   {
+   "rank": 403,
+   "fmls_key": "west midtown",
+   "name": "West Midtown",
+   "slug": "west-midtown",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "new",
+   "lat": 33.79004965,
+   "lng": -84.42031214
+  },
+  {
    "rank": 405,
    "fmls_key": "kingsley",
    "name": "Kingsley",
@@ -650,6 +705,17 @@
    "form": "new",
    "lat": 33.92414948,
    "lng": -84.74543177
+  },
+  {
+   "rank": 418,
+   "fmls_key": "swift",
+   "name": "The Swift",
+   "slug": "the-swift",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "plain",
+   "lat": 33.723451,
+   "lng": -84.362488
   },
   {
    "rank": 419,
@@ -883,6 +949,17 @@
    "lng": -84.481737
   },
   {
+   "rank": 492,
+   "fmls_key": "westland mill",
+   "name": "Westland Mill",
+   "slug": "westland-mill",
+   "city": "Acworth",
+   "county": "Cherokee",
+   "form": "plain",
+   "lat": 34.109372,
+   "lng": -84.622125
+  },
+  {
    "rank": 498,
    "fmls_key": "peachtree walk",
    "name": "Peachtree Walk",
@@ -914,6 +991,17 @@
    "form": "building",
    "lat": 33.786141,
    "lng": -84.380797
+  },
+  {
+   "rank": 509,
+   "fmls_key": "aramore",
+   "name": "The Aramore",
+   "slug": "the-aramore",
+   "city": "Atlanta",
+   "county": "Fulton",
+   "form": "building",
+   "lat": 33.815871,
+   "lng": -84.390395
   },
   {
    "rank": 510,
@@ -970,5 +1058,9 @@
    "lat": 33.763419,
    "lng": -84.375377
   }
- ]
+ ],
+ "pinned": {
+  "inverness at sugarloaf": "inverness-at-sugarloaf",
+  "cascades": "the-cascades"
+ }
 }

@@ -8,6 +8,8 @@
   <array>
     <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
     <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/research-loop.ts</string>
+    <string>--parallel</string>
+    <string>4</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>

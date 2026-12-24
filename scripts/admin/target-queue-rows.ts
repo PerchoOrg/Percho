@@ -9,7 +9,8 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
 import {
@@ -24,6 +25,18 @@ import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const PHASE = 1;
+
+/**
+ * Targets whose own row stands farther from their sales than `pickRow` reaches
+ * (phase1224): the feed's subdivision name → the row's slug. Read by a person,
+ * kept beside the rows made by hand (`data/target-communities.json`).
+ */
+const PINNED: Record<string, string> = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), 'data', 'target-communities.json'),
+    'utf8',
+  ),
+).pinned;
 
 /** A service client on the reference worktree's `.env.local`. */
 // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
@@ -103,7 +116,9 @@ export async function readTargetQueue(sb: any) {
       rank: t.rank,
       lat: t.lat,
       lng: t.lng,
-      row: pickRow({ fmlsKey: t.fmls_key, lat: t.lat, lng: t.lng }, rows, worked),
+      row:
+        rows.find((r) => r.slug === PINNED[t.fmls_key]) ??
+        pickRow({ fmlsKey: t.fmls_key, lat: t.lat, lng: t.lng }, rows, worked),
     })),
     researched,
     started,

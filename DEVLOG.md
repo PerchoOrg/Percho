@@ -28,6 +28,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 06:55 UTC — phase1224: every phase-1 target has a row; research four at a time, and 32 at once tried
+
+**Owner**, to phase1223's three questions: 「公寓楼也建」, 「名字你来定」, 「改成4 并且我想知道最大的并发」.
+**Buildings**: the 29 added, with their profiles.
+**The ten held for their names**, mine to settle:
+- Eight get a row under the name FMLS sells them by, at the middle of their sales: Realm, The Aramore, Brooks Village, Westland Mill, The Swift, Summerhill, One River Place, West Midtown. The row that stood there is a county's name for a building or a tract (The Realm Master Condo, Summerhill Tract, Swift Township's lots), a part of the place (Front of Westland Mill, Astoria at the Aramore), or not certainly the same (Village at Brooks, River Place Townhomes, Apex West Midtown) — and a wrong rename of a row is worse than a second row beside a plat. `add-target-communities.ts` no longer takes a plat's row for "the name stands there".
+- Two keep their own row, which stands farther from their sales than `pickRow` reaches (3 km): Inverness at Sugarloaf (5.3 km, same city and county, the only row of that name) and Cascades → The Cascades (3.1 km). `pinned` in `data/target-communities.json`, read by `target-queue-rows.ts` before `pickRow`. `film:queue` does not read it.
+- So the list is 96 rows, all there, all with a profile; `research:loop --list` passes over none for want of a row. 534 targets, 534 with a row.
+**Research in rounds** (`research-loop.ts --parallel N`, launchd's plist says 4): the round's communities at once, each a Codex run of its own, the next round when the slowest has answered. Failures count as before, each community by itself.
+**How many at once** — tried on the queue itself, real researches, the job stopped meanwhile, the board loop and another session's translations on the same plan beside them:
+
+| at once | answered | seconds each | a round | an hour |
+|---|---|---|---|---|
+| 1 | — | ~160 | 160 s | ~22 |
+| 8 | 8 of 8 | 162–192 | 192 s | ~150 |
+| 16 | 16 of 16 | 153–223 | 223 s | ~258 |
+| 32 | 32 of 32 | 195–371 (mean 253) | 371 s | ~310 |
+
+No refusal, no "usage limit", no failed Codex call of any kind in those minutes; 12 to 15 places an answer at every size. At 32 the Mac's load stood at 23 and the slowest took twice as long, so past 16 little is gained here. Not tried above 32; what the plan would refuse is still unknown — only that 32 is not it.
+**The Codex week**: 44% (it was 27% at 04:43): the 59 researches of this morning are about 1.6M tokens of it, the rest the board loop's plans and, mostly, the translations.
+**Left**: 38 to research, at four at a time about half an hour; the board loop takes them from there (96 new rows in all: about $70 at the last batches' price).
+**Checks**: typecheck clean; web 2745 and mobile 1562 tests; unreachable ok; the changed files lint clean.
+**A slip**: I sent a `git stash` by mistake while moving the work onto the new main; it was refused, nothing was stashed or lost.
+
+
 ## 2026-12-24 06:34 UTC — phase1220: every translation is Codex's, the old ones too; nothing here is paid for by the call
 
 (Its first commits say phase1219; the board loop had the number minutes before.)

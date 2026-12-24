@@ -9,9 +9,12 @@
  * The rows are the list in `data/target-communities.json`, written once from
  * the targets and read by a person: the target's name (its "At" / "On" put
  * right), a free slug, its city and county, and the middle of its FMLS sales
- * as its place. Ten targets are NOT in it — a row of another name stands where
- * they are (The Realm Master Condo for Realm, Village at Brooks for Brooks
- * Village, Summerhill Tract …): those are a naming question, not a missing row.
+ * as its place. Ten targets had a row of another name standing where they are
+ * (The Realm Master Condo for Realm, Village at Brooks for Brooks Village,
+ * Summerhill Tract …). The owner left those to me (「名字你来定」, phase1224):
+ * eight get a row under the name FMLS sells them by — the other row is a
+ * county's name for a building or a tract, or a part of the place — and two,
+ * whose own row stands a few kilometres from their sales, are `pinned` to it.
  *
  * A row is `source: 'agent'` (made by hand, as Fripp Island's), active, with
  * no boundary. It is not added when its slug is taken, or when a row of its
@@ -30,6 +33,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
 import { normalizeSubdivision } from '../../apps/web/lib/fmls-stats/build.js';
 import { SAME_COMMUNITY_KM, kmBetween } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
@@ -74,6 +78,8 @@ async function main() {
         r.lat !== null &&
         r.lng !== null &&
         normalizeSubdivision(r.name) === t.fmls_key &&
+        // A plat's row is a tract of the place, not the place (Summerhill Tract).
+        !communityNameIssue(r.name) &&
         kmBetween(t.lat, t.lng, r.lat, r.lng) <= SAME_COMMUNITY_KM,
     );
     if (same) {
