@@ -303,8 +303,8 @@ const page = (c, o) => `<div class="band"><h3>${c.n}</h3><div class="sub">${c.w}
     ${tile("Cost", "…", "", "ghost")}${tile("Homes here", "…", "", "ghost")}${o ? "" : tile("Coming up", "…", "", "ghost")}
   </div>`;
 const fmt = { money, usd: v => `$${v}`, pct: v => (v === 0 ? "None" : `${v}%`), pct2: v => `${v.toFixed(2)}%`, idx: v => v.toFixed(1), days: v => `${Math.round(v)}` };
-// Neither end is "the better one" when the two are within a twentieth of each other.
-const wins = (m, a, b) => (Math.abs(a - b) <= Math.max(a, b) * 0.05 ? "" : (a < b) === (m.better === "low") ? "o" : "a");
+// Neither end is "the better one" when the two are within a tenth of each other.
+const wins = (m, a, b) => (Math.abs(a - b) <= Math.max(a, b) * 0.1 ? "" : (a < b) === (m.better === "low") ? "o" : "a");
 const loses = o => MEASURES.filter(m => wins(m, o[m.k], ATL[m.k]) === "o").map(m => LOSES[m.k]).join("、");
 function rows(o) {
   return MEASURES.map(m => {
