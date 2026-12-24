@@ -22,6 +22,10 @@
  *     does not get the last one's pushes.
  *   · `routeNotifications` — a tapped push opens its screen, from a cold
  *     start too, and one that arrives with the app open shows as a banner.
+ *     On Android the app draws every push itself: the server sends data
+ *     alone (`fcm-payload.ts` says why). expo-notifications' messaging
+ *     service makes the notification from it while the app is not on screen;
+ *     with the app open it is made here (`foregroundNotice` in `rules.ts`).
  *
  * expo-notifications and expo-application are NATIVE modules a build made
  * before phase945 (the store builds up to 1.1.4 (33), the dev client
@@ -48,6 +52,8 @@ import {
 	PUSH_CHANNEL_NAME,
 	type PushHref,
 	apnsEnvironment,
+	foregroundNotice,
+	foregroundPush,
 	notificationHref,
 } from "./rules";
 
@@ -225,15 +231,21 @@ export async function routeNotifications(
 	try {
 		const N = await native();
 		if (!N) return () => {};
-		// A push that arrives with the app open shows as a banner, quietly.
+		// A push that arrives with the app open shows as a banner.
 		N.setNotificationHandler({
-			handleNotification: async () => ({
-				shouldShowBanner: true,
-				shouldShowList: true,
-				shouldPlaySound: false,
-				shouldSetBadge: false,
-			}),
+			handleNotification: async () => foregroundPush(Platform.OS),
 		});
+		// On Android expo-notifications shows no data-only push while the app
+		// is open, and the server's are all that: the app shows it itself, and
+		// the handler above then gives it its banner (`foregroundNotice`).
+		const shown =
+			Platform.OS === "android"
+				? N.addNotificationReceivedListener((n) => {
+						const notice = foregroundNotice(n.request);
+						if (notice)
+							void N.scheduleNotificationAsync(notice).catch(() => {});
+					})
+				: null;
 		const open = (r: NotificationsModule.NotificationResponse | null) => {
 			if (!r) return;
 			const id = r.notification.request.identifier;
@@ -244,7 +256,10 @@ export async function routeNotifications(
 		};
 		const sub = N.addNotificationResponseReceivedListener(open);
 		open(await N.getLastNotificationResponseAsync());
-		return () => sub.remove();
+		return () => {
+			sub.remove();
+			shown?.remove();
+		};
 	} catch {
 		return () => {};
 	}

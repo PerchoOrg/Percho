@@ -28,12 +28,82 @@ export function apnsEnvironment(
 /**
  * The Android notification channel every push is shown in. The server names
  * it in each message (`FCM_CHANNEL_ID` in `apps/web/lib/push/fcm-payload.ts`):
- * the two must stay the same word, or a push falls into Firebase's own
- * "Miscellaneous".
+ * the two must stay the same word, or a push falls into expo-notifications'
+ * own fallback channel.
  */
 export const PUSH_CHANNEL_ID = "default";
 /** What Android's Settings call the channel; the one line of it a person reads. */
 export const PUSH_CHANNEL_NAME = "Messages and new homes";
+
+/**
+ * How a notification that arrives with the app open is shown: as a banner, and
+ * in the list. An iPhone shows it quietly. An Android phone cannot:
+ * expo-notifications marks a notification that may not sound as silent
+ * (`ExpoNotificationBuilder.applySoundsAndVibrations`), and Android gives a
+ * silent one no banner — it only went into the shade. So there it sounds, as
+ * the same push does when the app is closed.
+ */
+export function foregroundPush(os: string): {
+	shouldShowBanner: boolean;
+	shouldShowList: boolean;
+	shouldPlaySound: boolean;
+	shouldSetBadge: boolean;
+} {
+	return {
+		shouldShowBanner: true,
+		shouldShowList: true,
+		shouldPlaySound: os === "android",
+		shouldSetBadge: false,
+	};
+}
+
+/** A notification of the app's own making, as expo-notifications takes one. */
+export interface ForegroundNotice {
+	identifier: string;
+	content: { title: string; body: string; data: { path?: string } };
+	trigger: { channelId: string };
+}
+
+/**
+ * An Android push that came with the app open, as the notification the app
+ * then shows itself; null for anything that is not one.
+ *
+ * The server's push is data alone, and expo-notifications draws one of those
+ * only while the app is NOT on screen. With the app open it hands the message
+ * to JS and shows nothing (`NotificationsHandler.onNotificationReceived`
+ * leaves a data-only one out, "for consistency with iOS"). So the same title,
+ * line and path are shown from here, in the same channel, and a tap on it is
+ * read as any other.
+ *
+ * A notification the app made is not a push, and comes back null: showing it
+ * must not show it again.
+ */
+export function foregroundNotice(request: {
+	identifier: string;
+	trigger: object | null;
+	content: { data?: unknown };
+}): ForegroundNotice | null {
+	const trigger: { type?: unknown } | null = request.trigger;
+	if (trigger?.type !== "push") return null;
+	const data = request.content.data;
+	if (!data || typeof data !== "object") return null;
+	const { title, message, path } = data as {
+		title?: unknown;
+		message?: unknown;
+		path?: unknown;
+	};
+	if (typeof title !== "string" || typeof message !== "string") return null;
+	if (title === "" && message === "") return null;
+	return {
+		identifier: request.identifier,
+		content: {
+			title,
+			body: message,
+			data: typeof path === "string" ? { path } : {},
+		},
+		trigger: { channelId: PUSH_CHANNEL_ID },
+	};
+}
 
 /** The screens a push may open, as expo-router takes them. */
 export type PushHref =
@@ -57,11 +127,15 @@ const CLIENT = /^\/agent\/clients\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
  * Android phone); null for anything else, which opens the app where it was.
  * Only the paths the server sends are taken.
  *
- * On Android the data comes in two ways, and `path` is at the top of both
- * (expo-notifications' `NotificationSerializer`): alone when the app was open
- * and expo-notifications drew the notification, and among Firebase's own keys
- * (`google.message_id`, `from`, …) when the app was closed and Android drew
- * it. So one reading serves both systems.
+ * On Android the server sends data alone and the app draws the notification
+ * in every state. Drawn with the app closed, its data is the message's own:
+ * `path` beside the `title`, `message` and `channelId` it was drawn from
+ * (expo-notifications' `NotificationSerializer`). Drawn with the app open
+ * (`foregroundNotice`), it is `path` alone. A push with a `notification`
+ * block — Firebase's console sends those — is drawn by Firebase when the app
+ * is closed, and its tap brings the same keys among Firebase's own
+ * (`google.message_id`, `from`, …). `path` is at the top of all three, so one
+ * reading serves both systems.
  */
 export function notificationHref(data: unknown): PushHref | null {
 	if (!data || typeof data !== "object") return null;

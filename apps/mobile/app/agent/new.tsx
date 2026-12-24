@@ -24,6 +24,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
+	Keyboard,
+	KeyboardAvoidingView,
+	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -57,6 +60,7 @@ import {
 } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
+import { useBackKey } from "../../lib/back-key";
 import { haptics } from "../../lib/haptics";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -82,6 +86,13 @@ export default function NewSpotlight() {
 	const [note, setNote] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+
+	// Android's back key on "Where is this?" goes back to the photos, which
+	// are kept: left to itself it left the page, and what had just been taken
+	// was gone without a word. (The arrow in the bar still leaves, as on iOS.)
+	useBackKey(step === "where", () => {
+		if (!busy) setStep("pick");
+	});
 
 	/** What a pick or a shot brought back, added to what is there. */
 	const took = (r: Picked): Material | null => {
@@ -350,6 +361,12 @@ function Where(props: {
 	const [found, setFound] = useState<FoundPlace | null | undefined>(undefined);
 	const [searching, setSearching] = useState(false);
 
+	// Android: the name box opens the keyboard, which lay over Continue. The
+	// page now ends at the keyboard, and is moved up just far enough for
+	// Continue to stand above it, the box still in view.
+	const scroller = useRef<ScrollView>(null);
+	const continueBottom = useRef(0);
+
 	useEffect(() => {
 		if (points.length === 0) {
 			setFound(null);
@@ -375,58 +392,75 @@ function Where(props: {
 	}
 
 	return (
-		<ScrollView
-			contentContainerStyle={[
-				styles.body,
-				{ paddingBottom: props.bottom + 24 },
-			]}
-			keyboardShouldPersistTaps="handled"
+		<KeyboardAvoidingView
+			style={styles.fill}
+			behavior="padding"
+			enabled={Platform.OS === "android"}
 		>
-			<Text style={styles.title}>Where is this?</Text>
-			{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
+			<ScrollView
+				ref={scroller}
+				contentContainerStyle={[
+					styles.body,
+					{ paddingBottom: props.bottom + 24 },
+				]}
+				keyboardShouldPersistTaps="handled"
+				onLayout={(e) => {
+					if (Platform.OS !== "android" || !Keyboard.isVisible()) return;
+					const room = e.nativeEvent.layout.height;
+					scroller.current?.scrollTo({
+						y: Math.max(0, continueBottom.current + 12 - room),
+					});
+				}}
+			>
+				<Text style={styles.title}>Where is this?</Text>
+				{props.note ? <Text style={styles.note}>{props.note}</Text> : null}
 
-			{found && !searching ? (
-				<PlaceCard
-					place={found}
-					lead={`${found.count} of your ${props.material.length} were taken here`}
-					busy={props.busy}
-					onYes={() => props.onChoose(found.id)}
-					no="Somewhere else"
-					onNo={() => setSearching(true)}
-				/>
-			) : (
-				<MarkPlace
-					centre={centre}
-					located={points.length > 0}
-					busy={props.busy}
-					onChoose={props.onChoose}
-					onAdd={props.onAdd}
-				/>
-			)}
-			{props.busy ? (
-				<ActivityIndicator style={{ marginTop: 16 }} color={colors.ink} />
-			) : null}
-			{props.error ? <Text style={styles.error}>{props.error}</Text> : null}
-			{/* The rights box became this line (phase434): choosing the place is
-			    the moment the material is sent, so that is where it is agreed to. */}
-			<Text style={styles.consent}>{CONSENT}</Text>
-			{props.material.length > 0 ? (
-				<ScrollView
-					horizontal
-					style={styles.strip}
-					showsHorizontalScrollIndicator={false}
-				>
-					{props.material.map((m) => (
-						<Image
-							resizeMethod="resize"
-							key={m.uri}
-							source={{ uri: m.uri }}
-							style={styles.thumb}
-						/>
-					))}
-				</ScrollView>
-			) : null}
-		</ScrollView>
+				{found && !searching ? (
+					<PlaceCard
+						place={found}
+						lead={`${found.count} of your ${props.material.length} were taken here`}
+						busy={props.busy}
+						onYes={() => props.onChoose(found.id)}
+						no="Somewhere else"
+						onNo={() => setSearching(true)}
+					/>
+				) : (
+					<MarkPlace
+						centre={centre}
+						located={points.length > 0}
+						busy={props.busy}
+						onChoose={props.onChoose}
+						onAdd={props.onAdd}
+						onContinueAt={(bottom) => {
+							continueBottom.current = bottom;
+						}}
+					/>
+				)}
+				{props.busy ? (
+					<ActivityIndicator style={{ marginTop: 16 }} color={colors.ink} />
+				) : null}
+				{props.error ? <Text style={styles.error}>{props.error}</Text> : null}
+				{/* The rights box became this line (phase434): choosing the place is
+				    the moment the material is sent, so that is where it is agreed to. */}
+				<Text style={styles.consent}>{CONSENT}</Text>
+				{props.material.length > 0 ? (
+					<ScrollView
+						horizontal
+						style={styles.strip}
+						showsHorizontalScrollIndicator={false}
+					>
+						{props.material.map((m) => (
+							<Image
+								resizeMethod="resize"
+								key={m.uri}
+								source={{ uri: m.uri }}
+								style={styles.thumb}
+							/>
+						))}
+					</ScrollView>
+				) : null}
+			</ScrollView>
+		</KeyboardAvoidingView>
 	);
 }
 
@@ -491,6 +525,8 @@ function MarkPlace(props: {
 	busy: boolean;
 	onChoose: (communityId: string) => void;
 	onAdd: (p: NewPlace) => void;
+	/** Where Continue ends, down the page it is laid out in. */
+	onContinueAt: (bottom: number) => void;
 }) {
 	const map = useRef<MapView>(null);
 	const [q, setQ] = useState("");
@@ -626,6 +662,11 @@ function MarkPlace(props: {
 				]}
 				disabled={name.length < 2 || matching || props.busy}
 				onPress={() => void next()}
+				onLayout={(e) =>
+					props.onContinueAt(
+						e.nativeEvent.layout.y + e.nativeEvent.layout.height,
+					)
+				}
 				accessibilityRole="button"
 			>
 				{matching ? (
@@ -640,6 +681,7 @@ function MarkPlace(props: {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
+	fill: { flex: 1 },
 	body: { paddingHorizontal: 24, paddingTop: 8 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
 	sub: {
