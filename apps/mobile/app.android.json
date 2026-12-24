@@ -5,7 +5,12 @@
 		"foregroundImage": "./assets/adaptive-icon.png",
 		"backgroundColor": "#0E6B57"
 	},
-	"blockedPermissions": ["android.permission.READ_MEDIA_AUDIO"],
+	"blockedPermissions": [
+		"android.permission.READ_MEDIA_AUDIO",
+		"android.permission.SYSTEM_ALERT_WINDOW",
+		"android.permission.USE_BIOMETRIC",
+		"android.permission.USE_FINGERPRINT"
+	],
 	"intentFilters": [
 		{
 			"action": "VIEW",
