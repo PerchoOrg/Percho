@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 11:00 UTC — phase1251: Android — build 3, with the release check's fixes in
+
+**Objective**: a bundle for Play that holds phase1249 (build 2 was made before it).
+**Actions**: from main `bb9f1628e`+ a release APK to look into and then `build-android-local.sh production` → `~/Desktop/Percho-Android/percho-1.3.0-build3.aab` (84 MB, `versionCode` 3; `app.android.json` says 3). Build 2 is taken off the Desktop so the wrong one is not uploaded.
+**Seen in the release APK of the same tree**: `ACCESS_MEDIA_LOCATION` is in the manifest; `SYSTEM_ALERT_WINDOW`, `USE_BIOMETRIC` and `USE_FINGERPRINT` are not; the notification icon's meta-data is there for both drawers. Installed over the last build on the emulator: opens, a community's page shows its pictures (the first look at `resizeMethod="resize"` on every image, phase1242, on release code), Java heap 35 MB, no `Pool hard cap violation`.
+**Noticed**: the feedback form's foot says "Percho 1.3.0 (44) · android 36" — 44 is the iPhone's build number; on Android it should be the version code. Not changed.
+**Not seen**: the photo viewer, message media and Compare with the resize hint; the photo-place permission at work (it needs a library photo with a place, and a Spotlight carried past "Where").
+
 ## 2026-12-24 10:50 UTC — phase1250: Android — a page for the owner: where it stands before the first upload (`/demos/android-launch-check-v1`)
 
 **Objective**: the owner looks at pages, not at `/tmp`. One page with what the release check measured, the first walk's faults as they are now (nine screens), push (three), the seven screenshots meant for Play, and what is not done or cannot be done from here.
