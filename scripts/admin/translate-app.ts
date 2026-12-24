@@ -17,7 +17,13 @@
  *           language a call
  *   lines   a city's history, plans, rankings; a community's events and dues;
  *           the note under each place on the page after a film. Thousands of
- *           short lines: Gemini Flash, in batches.
+ *           short lines, in batches.
+ *
+ * Every word of it by Codex, on the owner's subscription (phase1219; owner,
+ * 2026-12-24: 「所有都走codex 包括所有旧的」 — Opus, Gemini Carbon and Flash until
+ * then). Nothing here is paid for by the call, and nothing paid stands in when
+ * the plan's allowance is spent: what was not answered stays in English and is
+ * owed (`OWED`), and the next run that is answered looks over everything.
  *
  * What comes back is checked before it is written: a film's lines must cover
  * its English ones in order and fit the card, and a Chinese or Korean line has
@@ -31,12 +37,14 @@
  *   pnpm app:translate                       # what is missing; asks for nothing
  *   pnpm app:translate --apply               # translate and write
  *   pnpm app:translate --apply --films --limit 5
+ *   pnpm app:translate --apply --again       # and what another model wrote, in its place
  *   pnpm app:translate --apply --film <assembly id>        # one cut, on show or not, and its place's page
  *   pnpm app:translate --apply --lines <slug…> [--city]    # these places' pages; one without a film is passed over
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { CityDetailDTO } from '@percho/shared/city';
@@ -64,15 +72,15 @@ const LANGUAGE: Record<Other, string> = {
   vi: 'Vietnamese',
 };
 const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
-const FILM_MODEL = process.env.TRANSLATE_FILM_MODEL ?? 'gemini-4-carbon';
-const LINES_MODEL = process.env.TRANSLATE_LINES_MODEL ?? 'gemini-3.7-flash';
-// For a `claude-` model: left to its default, Opus thought sixteen thousand
-// tokens on a film and wrote nothing (2026-12-22).
-process.env.PERCHO_CLAUDE_EFFORT ??= 'low';
-const AT_ONCE = 6;
+const MODEL = 'gpt-6.3-astra';
+/** What a program wrote; a line a person has corrected carries no such name and is never replaced. */
+const BY_A_MODEL = /^(claude|gemini|gpt)-/;
+const AT_ONCE = 8;
 const LINES_A_CALL = 30;
-/** What one run may spend: a few new films are cents, so more than this is a fault. */
-const CAP_USD = Number(process.env.TRANSLATE_CAP_USD ?? 5);
+/** More questions than this in one run, and their chats are not kept in the Codex app. */
+const LISTED = 40;
+/** There while something was left unanswered, by any run. */
+const OWED = join(homedir(), '.config', 'percho', 'translate-owed');
 
 const flag = (name: string) => process.argv.includes(name);
 const APPLY = flag('--apply');
@@ -87,6 +95,8 @@ const CITY = flag('--city');
 const SLUGS = process.argv
   .slice(2)
   .filter((a, i, all) => !a.startsWith('--') && !['--limit', '--film'].includes(all[i - 1] ?? ''));
+/** What another model wrote is asked for again, and replaced. */
+const AGAIN = flag('--again');
 /** Everything on show, and not one film or some places. */
 const ALL = !FILM && SLUGS.length === 0;
 /** Hashes asked for at once: 64 characters each, under PostgREST's 8 KB header. */
@@ -124,6 +134,14 @@ function table(text: string): Map<number, Record<Other, string>> {
   }
   return rows;
 }
+
+/** The one place with a name of its own in these two. */
+const ATLANTA: Record<Other, string> = {
+  zh: ', but "Atlanta" is 亚特兰大',
+  ko: ', but "Atlanta" is 애틀랜타',
+  es: '',
+  vi: '',
+};
 
 /** How a subtitle line is written in each language: its length, how one must not break, a school. */
 const SUBTITLES: Record<Other, { line: string; school: string }> = {
@@ -170,7 +188,7 @@ ${subtitles.map((s, i) => `${i} ${s.text}`).join('\n')}
 First understand each sentence. Then say it the way a narrator who grew up with the language would: short, plain, in its own word order. Do not follow the English word by word or line by line; a sentence may take fewer lines than the English.
 Say everything that is said and nothing more: no feeling, no praise and no detail the narrator does not give. Describe the place, never whom it suits.
 Break a sentence where a reader pauses. A line is ${SUBTITLES[lang].line}.
-Keep names of cities, parks, streets, shops, libraries and neighborhoods in English. ${SUBTITLES[lang].school} Figures in digits, money as "$437,000"; miles stay miles. No full stop or comma at a line's end.
+Keep names of people, cities, parks, streets, shops, libraries and neighborhoods in English${ATLANTA[lang]}. ${SUBTITLES[lang].school} Figures in digits, money as "$437,000"; miles stay miles. No full stop or comma at a line's end.
 ${wrong ? `\nYour last answer was refused: ${wrong}.\n` : ''}
 Write one row for each line, and nothing else:
 number | the line
@@ -281,19 +299,22 @@ async function cutOf(sb: TypedClient, id: string) {
   };
   const community = await sb
     .from('tour_assemblies')
-    .select(`community_id, ${columns}`)
+    .select(`community_id, community:communities(name), ${columns}`)
     .eq('id', id)
     .maybeSingle();
   if (community.error) throw new Error(community.error.message);
-  if (community.data) return { community: community.data.community_id, ...said(community.data) };
+  if (community.data) {
+    const { community_id, community: of } = community.data;
+    return { community: community_id, name: of?.name, ...said(community.data) };
+  }
   const city = await sb
     .from('city_tour_assemblies')
-    .select(`city:cities(slug), ${columns}`)
+    .select(`city:cities(slug, name), ${columns}`)
     .eq('id', id)
     .maybeSingle();
   if (city.error) throw new Error(city.error.message);
   if (!city.data?.city) throw new Error(`no cut ${id}`);
-  return { city: city.data.city.slug, ...said(city.data) };
+  return { city: city.data.city.slug, name: city.data.city.name, ...said(city.data) };
 }
 
 /** Of these places, the ones that have a film: a page nobody can open yet is not translated. */
@@ -321,8 +342,7 @@ async function filmedOf(sb: TypedClient, slugs: readonly string[]) {
 async function main() {
   if (SLUGS.length > 0 && !flag('--lines')) throw new Error('slugs go with --lines');
   // Read after the environment above: these build their clients from it.
-  const { askClaude, isClaudeModel } = await import('../../apps/web/lib/ai/claude.js');
-  const { geminiCost, geminiGenerate } = await import('../../apps/web/lib/ai/gemini.js');
+  const { runCodex } = await import('../../apps/web/lib/insights/codex.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
   const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
   const { filmLinesProblem, filmSource, sha, strangeWord, tooWide } = await import(
@@ -339,15 +359,18 @@ async function main() {
   const sb = createUncachedServiceClient();
 
   const have = new Set<string>();
-  const keep = (rows: readonly { lang: string; source_sha: string }[]) => {
-    for (const r of rows) have.add(`${r.lang} ${r.source_sha}`);
+  const keep = (rows: readonly { lang: string; source_sha: string; model: string }[]) => {
+    for (const r of rows) {
+      if (AGAIN && BY_A_MODEL.test(r.model) && r.model !== MODEL) continue;
+      have.add(`${r.lang} ${r.source_sha}`);
+    }
   };
   if (ALL) {
     keep(
       await readAllPages((from, to) =>
         sb
           .from('translations')
-          .select('lang, source_sha')
+          .select('lang, source_sha, model')
           .order('lang')
           .order('source_sha')
           .range(from, to),
@@ -360,52 +383,62 @@ async function main() {
     for (let i = 0; i < sources.length; i += HASHES_A_READ) {
       const { data, error } = await sb
         .from('translations')
-        .select('lang, source_sha')
+        .select('lang, source_sha, model')
         .in('source_sha', sources.slice(i, i + HASHES_A_READ).map(sha));
       if (error) throw new Error(error.message);
       keep(data ?? []);
     }
   };
   const missing = (source: string) => OTHERS.filter((l) => !have.has(`${l} ${sha(source)}`));
-  let spent = 0;
-  /** One prompt to whichever model; null, with why on the console, when it does not answer. */
-  const ask = async (model: string, label: string, prompt: string): Promise<string | null> => {
-    if (spent >= CAP_USD) return null;
-    if (isClaudeModel(model)) {
-      const a = await askClaude(prompt, { model, label, maxTokens: 24_000 });
-      spent += a.cost;
-      if (a.ok) return a.text;
-      console.warn(`${label}: ${a.error}`);
-      return null;
+  let runs = 0;
+  let tokens = 0;
+  let unanswered = 0;
+  /** The plan has no more to give: the rest of the run asks for nothing. */
+  let spent = false;
+  /** One prompt; null, with why on the console, when it is not answered. */
+  const ask = async (label: string, prompt: string, listed: boolean): Promise<string | null> => {
+    if (!spent) {
+      try {
+        const a = await runCodex(prompt, {
+          model: MODEL,
+          reasoning: 'medium',
+          search: false,
+          timeoutMs: 5 * 60_000,
+          label,
+          listed,
+          ...(place ? { place } : {}),
+        });
+        runs += 1;
+        tokens += a.tokens ?? 0;
+        return a.text;
+      } catch (err) {
+        const why = err instanceof Error ? err.message : String(err);
+        console.warn(`${label}: ${why}`);
+        spent = /usage limit/i.test(why);
+      }
     }
-    const a = await geminiGenerate(
-      model,
-      {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 24_000, thinkingConfig: { thinkingBudget: 0 } },
-      },
-      { label, timeoutMs: 180_000, retries: 3 },
-    );
-    if (a.ok) {
-      spent += geminiCost(model, a.usage) ?? 0;
-      return a.text;
-    }
-    console.warn(`${label}: ${a.status} ${a.body}`);
+    unanswered += 1;
     return null;
   };
   const write = async (
-    rows: { lang: Other; kind: 'film' | 'line'; source: string; value: unknown; model: string }[],
+    rows: { lang: Other; kind: 'film' | 'line'; source: string; value: unknown }[],
   ) => {
     if (rows.length === 0) return;
     const { error } = await sb.from('translations').upsert(
-      rows.map((r) => ({ ...r, value: r.value as never, source_sha: sha(r.source) })),
-      // A line a person has corrected is never written over.
-      { onConflict: 'lang,source_sha', ignoreDuplicates: true },
+      rows.map((r) => ({
+        ...r,
+        model: MODEL,
+        value: r.value as never,
+        source_sha: sha(r.source),
+      })),
+      // `keep` has left out a line a person corrected, so --again never asks for one.
+      { onConflict: 'lang,source_sha', ignoreDuplicates: !AGAIN },
     );
     if (error) throw new Error(`write failed: ${error.message}`);
   };
 
   const cut = FILM ? await cutOf(sb, FILM) : null;
+  const place = cut?.name ?? (SLUGS.length === 1 ? SLUGS[0] : undefined);
 
   if (BOTH || flag('--films')) {
     const scripts = cut
@@ -438,21 +471,21 @@ async function main() {
         let wrong: string | null = null;
         for (let turn = 0; turn < 2; turn++) {
           const answer = await ask(
-            FILM_MODEL,
-            'translate film',
+            `translate film ${lang}`,
             filmPrompt(lang, script, subtitles, wrong),
+            todo.length <= LISTED,
           );
           if (answer === null) return;
           const lines = filmLines(answer, subtitles.length);
           const wide = tooWide(lines);
           if (wide.length > 0) {
             const shorter = await ask(
-              FILM_MODEL,
-              'translate film, shorter',
+              `translate film ${lang}, shorter`,
               shorterPrompt(
                 lang,
                 wide.map((l) => l[2]),
               ),
+              todo.length <= LISTED,
             );
             for (const row of (shorter ?? '').split('\n')) {
               const [n, text] = row.split('|').map((c) => c.trim());
@@ -468,7 +501,7 @@ async function main() {
             ? `"${slip}" is not a word of the English`
             : filmLinesProblem(subtitles.length, lines);
           if (wrong === null) {
-            await write([{ lang, kind: 'film', source, value: lines, model: FILM_MODEL }]);
+            await write([{ lang, kind: 'film', source, value: lines }]);
             break;
           }
         }
@@ -479,7 +512,7 @@ async function main() {
         }
         done += 1;
         if (done % 40 === 0) {
-          console.log(`  ${done}/${todo.length}, $${spent.toFixed(2)}`);
+          console.log(`  ${done}/${todo.length}, ${tokens} tokens`);
         }
       });
     }
@@ -546,7 +579,7 @@ async function main() {
       let refused = 0;
       let unasked = 0;
       await each(batches, async (batch) => {
-        const text = await ask(LINES_MODEL, 'translate lines', linePrompt(batch));
+        const text = await ask('translate lines', linePrompt(batch), batches.length <= LISTED);
         if (text === null) {
           unasked += batch.length;
           return;
@@ -565,7 +598,6 @@ async function main() {
                       kind: 'line' as const,
                       source,
                       value: { text: words },
-                      model: LINES_MODEL,
                     },
                   ]
                 : [];
@@ -578,9 +610,21 @@ async function main() {
       if (unasked > 0) console.warn(`${name}: ${unasked} left in English, no answer was had`);
     }
   }
-  console.log(`spent $${spent.toFixed(2)}`);
-  if (spent >= CAP_USD)
-    console.warn(`stopped at the run's cap of $${CAP_USD}; run again for the rest`);
+  console.log(`${runs} answers, ${tokens} tokens`);
+  if (!APPLY) return;
+  if (unanswered > 0) {
+    writeFileSync(OWED, `${new Date().toISOString()} ${process.argv.slice(2).join(' ')}\n`);
+    console.warn(
+      `${unanswered} not answered: owed, and asked for by the next run that is answered`,
+    );
+  } else if (ALL) {
+    if (BOTH && LIMIT === Number.POSITIVE_INFINITY) rmSync(OWED, { force: true });
+  } else if (runs > 0 && existsSync(OWED)) {
+    console.log('something is owed from before: everything is looked over once');
+    spawnSync(process.execPath, [...process.execArgv, process.argv[1] ?? '', '--apply'], {
+      stdio: 'inherit',
+    });
+  }
 }
 
 main().catch((err) => {

@@ -40,6 +40,11 @@ export interface CodexRunOptions {
   label?: string;
   /** The community or city it is for: with the label, the chat's name in the Codex app. */
   place?: string;
+  /**
+   * False for one run of hundreds: its chat is not kept, so it does not bury
+   * the owner's own in the Codex app. The ledger has it all the same.
+   */
+  listed?: boolean;
   /** Path to the codex binary. Defaults to `$CODEX_BIN`, then `~/.local/bin/codex`, then `codex`. */
   bin?: string;
 }
@@ -146,6 +151,7 @@ async function converse(
     reasoning: string;
     search: boolean;
     name: string;
+    listed: boolean;
     timeoutMs: number;
   },
 ): Promise<CodexEvent[]> {
@@ -209,6 +215,7 @@ async function converse(
       cwd: RUNS_DIR,
       sandbox: 'read-only',
       approvalPolicy: 'never',
+      ephemeral: !of.listed,
       config: {
         web_search: of.search ? 'live' : 'disabled',
         model_reasoning_effort: of.reasoning,
@@ -216,7 +223,8 @@ async function converse(
         notify: [],
       },
     });
-    await call('thread/name/set', { threadId: thread.id, name: of.name });
+    // A chat that is not kept has no name to give.
+    if (of.listed) await call('thread/name/set', { threadId: thread.id, name: of.name });
     await call('turn/start', {
       threadId: thread.id,
       input: [{ type: 'text', text: prompt, text_elements: [] }],
@@ -316,6 +324,7 @@ export async function runCodex(
         reasoning,
         search: opts.search !== false,
         name: runName(label, opts.place),
+        listed: opts.listed !== false,
         timeoutMs,
       }),
     );
