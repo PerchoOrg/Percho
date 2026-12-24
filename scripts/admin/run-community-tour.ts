@@ -41,6 +41,9 @@
  *                      # those shots back as a cut had them, every other kept (phase1069.14)
  *   pnpm tour windward --run <id> --steps plan --keep-lines
  *                      # planned again; a section showing the same photos keeps its line
+ *   pnpm tour windward --run <id> --steps plan --fill
+ *                      # a told film given more pictures under its own lines; no line is
+ *                      # written or voiced again (phase1253)
  *   pnpm tour windward --run <id> --steps plan --keep-board <board-id>
  *                      # re-plan after a /review send-back: only the marked shots change
  *                      # (phase1032; the Mac runs it for the board)
@@ -724,6 +727,7 @@ async function main() {
               ),
             {
               keepLines: argv.includes('--keep-lines'),
+              fill: argv.includes('--fill'),
               grow: argv.includes('--grow'),
               supplement,
               restore,

@@ -43,6 +43,7 @@ import {
   TOLD_STILL_MAX_S,
   type ToldScript,
   fillLines,
+  fillTold,
   keepStops,
   readScript,
   scriptPrompt,
@@ -121,6 +122,11 @@ async function planFilm(
   opts: {
     keepLines?: boolean;
     grow?: boolean;
+    /**
+     * A told film given more pictures under its own lines (`fillFilm`,
+     * phase1253): no line is written, so none is voiced again.
+     */
+    fill?: boolean;
     /**
      * Grow with these photos only (phase1069.8 — owner: 「对以前的片子增补哪些
      * 曾经被认为是拒绝的照片 但是在新规则和人工校准下是可以用的」): every shot
@@ -361,8 +367,10 @@ async function planFilm(
     !spotlightId &&
     !keep &&
     !opts.keepLines &&
+    !opts.fill &&
     !process.env.VERCEL;
-  const city = choosing || (telling && !keep) ? await cityTellings(sb, run.entity_id) : null;
+  const city =
+    choosing || (telling && !keep && !opts.fill) ? await cityTellings(sb, run.entity_id) : null;
   if (choosing) {
     const within = (metres: number) =>
       outsideIds.filter((id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= metres);
@@ -630,6 +638,10 @@ async function planFilm(
   }
   // A told film's writer, and a send-back of one, choose among every strong
   // picture of the same places.
+  // And a film being filled, among every strong picture of the places it shows.
+  if (telling && opts.fill) {
+    cutPoiIds = [...new Set([...cutPoiIds, ...plannedShots(run).map((sh) => sh.poi_id)])];
+  }
   if (telling) computed = await compute(cutPoiIds, true);
   // A walk is told in minutes by the streets, so it is ordered by them too.
   const walk =
@@ -681,7 +693,18 @@ async function planFilm(
   // Told from facts, the script comes first and the shots are cut to it
   // (`told-script.ts`, phase1146).
   let told: Awaited<ReturnType<typeof tellFilm>> | undefined;
-  if (telling && !keep) {
+  if (telling && opts.fill) {
+    const filled = await fillFilm(sb, run, {
+      telling,
+      walk,
+      pool: computed.shots as unknown as PoolShot[],
+      distanceByPoiId,
+      seconds,
+    });
+    if ('error' in filled) return filled;
+    computed = { ...computed, shots: filled.shots };
+    cutPoiIds = [...new Set(filled.shots.map((sh) => sh.poi_id ?? ''))].filter(Boolean);
+  } else if (telling && !keep) {
     try {
       told = await tellFilm(sb, run, {
         telling,
@@ -805,7 +828,7 @@ async function planFilm(
       run,
       plannedCut,
       telling ? { telling, walk } : (story?.brief ?? null),
-      keep || opts.keepLines
+      keep || opts.keepLines || opts.fill
         ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
         : undefined,
     ));
@@ -836,7 +859,10 @@ async function planFilm(
   // plan puts it beside every other decision about the film and makes it
   // reviewable before anything renders — owner 2026-08-20: "planner to
   // decide".
-  const bgm = await chooseBgm(sb, run, shots);
+  // A film that only gains pictures keeps its music.
+  const bgm =
+    (opts.fill && (photosStep as { bgm?: Awaited<ReturnType<typeof chooseBgm>> }).bgm) ||
+    (await chooseBgm(sb, run, shots));
 
   // NO reframing is queued here. Owner 2026-09-03, after Windward's plan queued
   // 16 outpaints in a single step: "never reframe automatically" — the function
@@ -1457,6 +1483,56 @@ export async function scripted<S extends { problems: readonly string[] }>(
     if (!best || script.problems.length < best.problems.length) best = script;
   }
   return best;
+}
+
+/**
+ * A told film given more pictures under its own lines (phase1253 — owner
+ * 2026-12-24, of the films on show that play 14 pictures: 「补之前内容不足的」,
+ * and of doing it with no new line and no new recording: 「这样最好」). Its
+ * lines as they are, each over its pictures; `fillLines` gives a still held
+ * long another picture of the same place. Every shot keeps its line's `stop`,
+ * so every line stands (`standingLines`) and the writer is not called.
+ */
+async function fillFilm(
+  sb: TourDb,
+  run: RunRow,
+  of: {
+    telling: Telling;
+    walk: Map<string, number> | null;
+    pool: readonly PoolShot[];
+    distanceByPoiId: ReadonlyMap<string, number | null>;
+    seconds: number | null;
+  },
+): Promise<{ shots: PoolShot[] } | { error: string; message: string }> {
+  const { standingScriptOf } = await import('../tour-orchestrator/narration');
+  const script = standingScriptOf(run.step_results.photos);
+  const film = plannedShots(run) as unknown as Array<PoolShot & { stop?: number }>;
+  const made = await madeClips(
+    sb,
+    [...film, ...of.pool].map((sh) => sh.photo_id),
+  );
+  const asMade = <T extends PoolShot>(sh: T): T => {
+    const clip = made.get(sh.photo_id);
+    return clip === undefined ? sh : { ...sh, clip_s: clip };
+  };
+  const pool: Array<PoolShot & { stop?: number }> = of.pool.map(asMade);
+  const stops = tellingStops(pool, of.telling, {
+    out: (id) => {
+      const metres = of.distanceByPoiId.get(id) ?? null;
+      return of.walk && metres !== 0 ? (of.walk.get(id) ?? null) : metres;
+    },
+    time: () => null,
+  });
+  const shots = script
+    ? fillTold(film.map(asMade), script, stops, of.seconds ?? tellingSeconds(of.telling))
+    : null;
+  return shots
+    ? { shots }
+    : {
+        error: 'not_told',
+        message:
+          'this film was not cut to a script of its own: there are no lines to put pictures under',
+      };
 }
 
 /**

@@ -5,6 +5,7 @@ import {
   type ScriptAsk,
   claimsItsOwn,
   fillLines,
+  fillTold,
   keepStops,
   readScript,
   scriptPrompt,
@@ -294,6 +295,42 @@ describe('fillLines', () => {
     const clip = { ...shot('rowers', 'gym'), clip_s: 6 };
     const lines = [{ stop: 1, text: words(10), shots: [clip as S] }];
     expect(fillLines(lines, [gym], 90)[0]?.shots).toHaveLength(1);
+  });
+});
+
+describe('fillTold', () => {
+  const gym = stop('gym', 'rowers', 'sleds');
+  const film = [
+    { ...shot('roofs', 'own'), stop: 1 },
+    { ...shot('rowers', 'gym'), stop: 4 },
+  ];
+  const script = {
+    sections: [
+      { index: 0, startClip: 0, endClip: 0 },
+      { index: 1, startClip: 1, endClip: 1 },
+    ],
+    segments: [
+      { index: 0, text: words(16) },
+      { index: 1, text: words(16) },
+    ],
+  };
+
+  it("adds pictures under a film's own lines, each shot under its line's number", () => {
+    const shots = fillTold(film, script, [home, gym], 90);
+    expect(shots?.map((s) => s.photo_id)).toEqual(['roofs', 'street', 'rowers', 'sleds']);
+    expect(shots?.map((s) => s.stop)).toEqual([1, 1, 4, 4]);
+  });
+
+  it('gives nothing to a line whose place the pool no longer holds', () => {
+    const shots = fillTold(film, script, [gym], 90);
+    expect(shots?.map((s) => s.photo_id)).toEqual(['roofs', 'rowers', 'sleds']);
+  });
+
+  it('is null for a film that was not cut to a script, or has a silent section', () => {
+    expect(fillTold([shot('roofs', 'own'), film[1] as S], script, [home, gym], 90)).toBeNull();
+    expect(
+      fillTold(film, { ...script, segments: [script.segments[0]] as never }, [home, gym], 90),
+    ).toBeNull();
   });
 });
 
