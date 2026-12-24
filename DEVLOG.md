@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:08 UTC — phase1238.1: his verdict on `/demos/origin-compare-v2` — the way in is wrong; where people in the app actually go
+
+**Owner**: 「感觉一般 入口不好 没人会用」. The comparison behind Saved's Compare button is not to be built as drawn.
+**Measured** (`mobile_events`, the three weeks to today, 45 installs, the owner's and the agents' among them; screen views, then installs): Feed 1,261 / 45; Search 589 / 29; You 505 / 23; Saved 323 / 21; a community's page 299 / 22; a place's deck 232 / 21; a city's page 77 / 13. Saves 26. `compare_open` 1 (the event dates from 2026-12-23). Read with a scratch script, not kept.
+**Reading**: only the feed reaches every install; a thing behind a button on Saved reaches about nobody, as he says. Three pages (phase1236, phase1238) treated "beside where you live" as a feature in search of a door. What is used here is a card in the feed.
+**Put to him, in words, not drawn**: the level above a city as a card of its own in the feed — "Atlanta area" first: the city card's block with four area figures, a film told in chapters a mover asks about (cost, space, weather, getting around, where people live), and on its page the eight rows of phase1238 with a "Compare with" that takes any of the 100 areas. Other areas get the same card as their films are made; a buyer from Seattle finds "Seattle area" in Search or the feed, and Saved's Compare sets areas side by side as it sets cities today — no new door. It is his own ladder of 2026-11-14 (country → state → city → community → home; `supabase/migrations/20261114230000_cities_and_city_tours.sql`), with the metro area where "state" stood. It takes back what I said in phase1236 (no metro film); his doubt that a metro is too wide to film stands and is to be judged on Atlanta's alone.
+**Next steps**: his word on that direction before anything is drawn.
+
 ## 2026-12-24 08:52 UTC — phase1239: design — how a 55+ community is marked (`/demos/fifty-five-plus-v1`)
 
 **Owner**, reading about in-town tellings: 「要不要把55社区标记出来？」; to my yes, as a fact of the place with its source: 「标 给我demo先」. On the four in-town films told as a community by the plan's wrong reading (phase1231): 「没关系」 — nothing is told again, the reading is left as it is.
