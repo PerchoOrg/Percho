@@ -40,7 +40,7 @@ rotation, not on the way in.
 **Kept**: a school's district and cluster ("part of the North Gwinnett cluster"): those are the school's own.
 **Next steps**: none.
 
-## 2026-12-24 07:05 UTC — phase1225: research sixteen at a time; the Mac was not the limit — a correction to phase1224
+## 2026-12-24 06:53 UTC — phase1225: research sixteen at a time; the Mac was not the limit — a correction to phase1224
 
 **Owner**: 「都是调用codex mac有什么瓶颈？」, 「并发改成16」, 「高并发质量有降低吗？」.
 **Corrected**: phase1224 said that past 16 "little is gained here" because the Mac's load stood at 23. That was not measured, and it was wrong. Measured with four researches running: a research's `codex app-server` takes 0.3–0.5% of a core and about 100 MB; the model and its searches run at OpenAI. The load (40 on 14 cores at 06:52 UTC) was the render workers enhancing the board loop's photos — its batch began at 06:43, three minutes into the round of 32 — with another session's test run and an Android emulator. Sixteen researches are about 1.6 GB of the Mac's 48. Why the round of 32 was slower (253 s a research against 168) is therefore not known: Codex answering 32 at once more slowly, or this Mac being busy with other work in those minutes.
@@ -58,7 +58,7 @@ Nothing moves at 8 or 16. At 32 an answer is as long and as sourced, on about a 
 **Left when this was written**: about 30 to research.
 
 
-## 2026-12-24 06:55 UTC — phase1224: every phase-1 target has a row; research four at a time, and 32 at once tried
+## 2026-12-24 06:48 UTC — phase1224: every phase-1 target has a row; research four at a time, and 32 at once tried
 
 **Owner**, to phase1223's three questions: 「公寓楼也建」, 「名字你来定」, 「改成4 并且我想知道最大的并发」.
 **Buildings**: the 29 added, with their profiles.
