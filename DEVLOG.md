@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
+
+**Owner**, with phase 1 researched through: 「research不要空转 看看现在的fmls覆盖率是多少 接下来做哪些可以继续扩大覆盖」.
+**Counted** (read only; a year = the mean of the last three, five years to 2026-11: 71,170 sales, $35.6B):
+- City films on show: 55 cities, 84.8% of the volume.
+- Phase 1, 534 communities, is 20.5% of the volume: 238 with a film on show (13.6%), 74 on a board (3.2%), 222 researched and waiting for the board loop (3.7%). 308 community films are on show in all; the 70 outside phase 1 are not in these shares.
+- What is left, by how much a name sells: 10 a year or more outside the twenty cities — 373 communities in 90 cities, 8.5% ($8.1M a year each; phase 1's are $13.6M); 5 to 10 a year — 1,824 communities, 15.8% ($3.1M each; 1,050 of them in the twenty cities; the 400 largest are 6.1%); 2 to 5 — 5,554 names, 21.4%; under 2 — 27,201 names, 22.2%; no subdivision name on the sale 9.6%; a name that is several places or none 1.8%.
+- So every community that sells five a year, filmed, would be 45% of the volume in 2,731 films; below that a film reaches $1M a year or less and the city's film is what covers it.
+**Decision** (mine, to keep research at work; boards and rows are his): the next list is the 10-a-year communities of every other city, by the same rule as phase 1. `buildTargets` gives them as `beyond`; `film:targets --phase 2 [--apply]` writes them as phase 2, communities only, phase 1 untouched. Written: 373.
+**Research reads both lists** (`readTargetQueue(sb, [1, 2])`; a phase-2 rank reads #1000 + its rank); `board-loop.ts` reads phase 1 alone, so nothing of phase 2 is paid for until he says. A target matched to a row of another name is no longer researched (`sameName`, as the board loop holds them): 17 named by `--list` (Chestatee → Chestatee Bend, Providence Club → Providence …).
+**Phase 2 as it stands**: 147 to research now (about 4M tokens, 6% of the Codex week, which is at 47%), 17 held for the name, 178 with no Percho row, 31 researched or filmed before (Big Canoe, Serenbe, Independence …). 251 of the 373 (5.5% of the volume) are in a city that has a film.
+**Found on the way, not mended**: `isPlainNeighborhood` (the plan's test for an in-town telling) reads `film_targets.community_id`, set by name when a list is built — null for the 96 rows made on 2026-12-24 and wrong for some others (Morningside's points at a row in Alpharetta). It is why nine of phase1200's twenty and thirty of phase1217's fifty were told as a community with its own act. His to say whether those are told again.
+**Checks**: typecheck, tests, unreachable as below; `film:targets` without `--phase` still counts the 534 of phase 1.
 ## 2026-12-24 07:41 UTC — phase1229: Android — a conversation's "…" opens, the tour sheet can be sent from, the back key closes what is on top, a Picks note is written above the keyboard
 
 **Objective**: owner: 「先功能」 — the faults of phase1228's list that stop something from being done, before the serif samples and the look.

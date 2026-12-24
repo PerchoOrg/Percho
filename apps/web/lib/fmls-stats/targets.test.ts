@@ -131,5 +131,10 @@ describe('buildTargets', () => {
     expect(t.cities[0]?.name).toBe('City V');
     expect(t.communities).toHaveLength(20);
     expect(t.communities.some((c) => c.city === 'City A')).toBe(false);
+    // The two cities left over are the list after it, ranked among themselves.
+    expect(t.beyond.map((c) => [c.rank, c.city])).toEqual([
+      [1, 'City B'],
+      [2, 'City A'],
+    ]);
   });
 });
