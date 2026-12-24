@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 04:15 UTC — phase1217: fifty more researched targets taken to boards, 48 made; every phase-1 target with a row is researched
+
+**Owner** (2026-12-23, after passing the first twenty): 「做下一批50个 做之前确认管线里有最新的facts等新家的东西」. On the `listings` step reading older homes: 「需要设置花费上线」, 「你怎么找？往前看需要所有照片然后tag吗 还是只看有amenities的照片然后再用？」 — answered from the code (one feed request a community; only photos the feed labels as the community's, 40 at most, then `tag`: five cents at the most) — and 「不动」: the cap stays 40.
+**Checked first**: the reference worktree was `origin/main` (`657a22df1`): phase1199's research (`good` / `watch`), phase1202's listings, phase1204, phase1206 / 1209's school names. 32 of the fifty had been researched before phase1199 went live (19:26 UTC), so they were run with `--fresh`; the first of them (Lavista) read back with both lists before the rest went on.
+**Run**: `tour:batch … --board`, 22:45–04:00 UTC, the fifty highest researched targets without a board, ranks 61–282 (48 `plain`, 2 `building`), the 32 first, then the 18.
+**Result**: 48 on /review as board v1, nothing rendered; 10 to 16 shots each.
+- Failed at `plan`, `no_community_footage`, not run again: **Sweetbay Farm** (Lawrenceville) and **Glenwood Est** (Decatur; the row the target "Glenwood Estates" is matched to).
+- Told as an in-town neighborhood, 18: on-foot 7 (Cabbagetown, Capitol View, Collier Hills, Lavista, Manning on the Square, Underwood Hills, West End), first-month 7 (Ecco Park, Loring Heights, Piedmont Heights, Pittsburgh, Poncey-Highland, Springlake, Williams Park), saturday 4 (Adair Park, Lindridge Martin Manor, Towns on Thompson, Winnona Park).
+- Told as a community with its own act, 30: one-story 15, neighbor 13, guide 2 (Shady Shores, Sylvan Hills). As in phase1200, why a plain neighbourhood is not taken as in-town was not looked into; he passed the nine of that batch as they were.
+- One or two shots of the place itself: Collier Hills 1 of 11, Hillandale 1 of 12, Castlewood 2 of 12, Pine Hills 2 of 13.
+- Midtown East: one Google photo was over the storage's size limit and was left out; the board has 15 shots, 4 of the place.
+**The listings step since phase1202**, seen here: it reads older homes until 40 photos are picked, not only when the newest eight show nothing — 39 picked a community on the first six of this batch against 14 on phase1200's twenty. Told to him with the numbers.
+**Cost**: Google Maps about $30.84 at list price (614 SearchText, 58 SearchNearby, 923 photos, 43 websites); Gemini $5.83 (3,884 photos tagged $5.22, curator $0.61) — about $36.70, $0.73 a community, against $43 said beforehand. In the same hours the translate job spent $3.14 on the films he had put on show; not this batch's.
+**Codex**: 48 plans 4.18M tokens (facts 1.68M, fact check 1.84M, narration 0.66M); the 32 fresh researches about 0.9M. The week went 14 → 27% with the loop's own researches beside them.
+**The research loop is through**: at 04:02 UTC `0 to research` — 436 phase-1 targets hold research, 96 have no Percho row, 2 are under a plat's name (Summerhill, Cascades). 216 by the loop and one by hand since 2026-12-23 09:36 UTC, none failed. The job stays up and looks every six hours; a target that gains a row is taken then.
+**Left researched without a board**: about 150, and the two that failed. No further batch without his word.
+**Not mended, told to him**: phase1200's twenty were researched on the old prompt and are in neither the research's own lines nor `community-own-lines.json`.
+**Rows for his eye on the boards**: `midtown-east` for Midtown, `the-high-point` for High Point, `lavista` for Lavista Park, `monticello-park` for Monticello, `atlantic-station` (the district) for the tower The Atlantic; two condominium buildings in the batch (Park Place on Peachtree, The Atlantic).
+
+
 ## 2026-12-24 01:34 UTC — phase1214.2: the translation job ran by the clock for the first time; the facts come after the films, some four hours on
 
 **Seen**: `com.percho.translate` started by itself at 01:23 UTC on its new `StartCalendarInterval` (`runs = 1`, exit 0) and stopped at its $1 cap ($1.05): 80 of the 268 films' subtitles done, two lines left in English by its own checks.
