@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:16 UTC — phase1243: the level above a city drawn as a card in the feed — "Atlanta area" (`/demos/area-card-v1`); no app code, no film made
+
+**Objective**: owner, to the direction put in words in phase1238.1: 「给我demo」. A page for his look; nothing is built and no film is made.
+**Actions**: `apps/web/public/demos/area-card-v1/index.html`, in Chinese.
+1. Three cards side by side — Area (new), City and Community (today's, from the live feed): one block, a kind tag, a name, four figures. The Area card's four are the area's: typical home $369K, income tax 4.99%, 47 days above 90°F, 6.5M people. The round button at the lower right goes one level down on each (Cities / Community / Homes).
+2. The film as five frames, a chapter each, in the city film's own hand (a large figure over the picture, the chapter rail at the left): Cost, Space, Weather, Getting around, Where people live. One film for every viewer; each line sets Atlanta beside places people know (half of Seattle's or New York's typical home, a third of the Bay Area's). The lines are mine, as a sample; a made film's come from the pipeline and are checked. The pictures are frames of Atlanta's and Suwanee's city films, borrowed.
+3. The area's page: eight tiles in the place page's grammar (a figure, a grey line), a "Compare with" row over them. After an area is chosen — A, my pick: each tile's grey line becomes the other area's figure ("Seattle area: $703K"; the two taxes name the state); B: the tiles give way to phase1238's two-lane table.
+4. Two areas in today's Compare, for when other areas have cards. Seattle's photograph is an empty box: it has no film.
+**Decisions**: no door is added anywhere — the card is in the feed, the comparison on the page a viewer reaches from it, and two areas meet in Saved's Compare as two cities do. This takes back phase1236's "no metro film"; his doubt (a metro is too wide to film) is answered only by the telling and is to be judged on Atlanta's film, not on this page.
+**Figures**: phase1238's, and the Census Bureau's 2025 estimate of the metro's people (6,482,182; the `cbsa-est2025-alldata.csv` file needs no key, unlike the API). "24–94 min to Atlanta" and "53 cities" are read from the live feed's city cards (Brookhaven 24, Dahlonega 94; 53 city units with a film).
+**Open, said on the page**: where the card sits in the feed (my word: first on a new install, then ranked like any card); an area without a film has no card — until then it is only a name in "Compare with".
+**Next steps**: his four answers (the level; the four figures; A or B; whether to make Atlanta's film as a trial, ~$2 — the pipeline needs this telling added, to be measured before a price for the work is given).
+
 ## 2026-12-24 09:14 UTC — phase1242: Android — every image is decoded at the size it is shown
 
 **Objective**: left over from phase1240: on Android a network image is decoded whole (11 MB for a 2048 px cover), Fresco's pool stops at 144 MB, and past that every image fails (`Pool hard cap violation`). Five components had been given `resizeMethod="resize"`; some sixty other `<Image>`s had not — the photo viewer, message media, Compare, the agent's pages.
