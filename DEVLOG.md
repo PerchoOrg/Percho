@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:40 UTC — phase1246: a 55+ community's page carries "55+" after its city, on the city's line (phone; not on a phone until an OTA)
+
+**Owner**, on `/demos/fifty-five-plus-v2`: 「a」 — the white-outlined "55+" right after the city, no row of its own (his 「能不要单独占一行吗」).
+**Built**: `AgeMark` (`apps/mobile/components/community/`) — the mark, and the app's bottom sheet when it is touched: "55+ community", "Age-restricted: for residents 55 and older.", the sentence of the community's own page in quotation marks as it wrote it (React Native's own `Text`: never translated), and "The community's own page ↗" (`openLink`). `NameBand` takes a `mark` and draws it right after the place; the place and its mark now grow together where the place alone did, so the homes' button stays at the right and drops a line as before. The community page hands it `profile.age` (phase1245) — nine communities today. A city's page is untouched.
+**Words**: three rows in `lang-words/places.ts`, tried in the four languages with `tx`.
+**Not seen on a device.** The band's line was reasoned, not looked at: a long city with the mark and the button may put the button on its second line sooner than before.
+**A thing to know**: the quoted sentence is whatever the page said, and several are a builder's line ("We're not just another 55+ community.") — true to the source, thin as a rule. The line above it is ours and says the rule plainly.
+**Checks**: typecheck clean; mobile 1589 and web 2805 tests; unreachable ok; mobile lint clean, web lint main's nine older errors.
+**Next**: his 「ota」 sends it (and phase1245's card words in the four languages) to the phones.
+
+
 ## 2026-12-24 09:29 UTC — phase1245: a 55+ community's card says so where its schools stood; the place page's mark redrawn on the city's line (`/demos/fifty-five-plus-v2`)
 
 **Owner**, on `/demos/fifty-five-plus-v1`: 「做」 to the card's third way — the fourth figure reads "55+ · age-restricted"; and of the place page's mark on a line of its own: 「能不要单独占一行吗」.
