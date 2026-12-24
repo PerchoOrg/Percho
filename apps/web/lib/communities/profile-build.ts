@@ -163,6 +163,13 @@ export type NearestFacts = NonNullable<Profile['nearest']>;
  * What `scripts/admin/import-community-highway.ts` measured for one community:
  * the drive from its point to the quickest highway on-ramp, without traffic.
  */
+/** An age-restricted community's rule, as `data/community-age.json` holds it. */
+export interface AgeFacts {
+  min: number;
+  rule: string;
+  source: string;
+}
+
 export interface HighwayFacts {
   /** "I-85", "GA-400" */
   road: string;
@@ -211,6 +218,8 @@ export interface BuildInputs {
   highways?: ReadonlyMap<string, HighwayFacts>;
   /** Keyed by slug. Only the communities someone ran the import for (phase1095). */
   commutes?: ReadonlyMap<string, CommuteFacts>;
+  /** Keyed by slug (phase1245): the age-restricted communities, each from its own page. */
+  ages?: ReadonlyMap<string, AgeFacts>;
   /**
    * Keyed by slug (phase1210): the researched lines about the place itself,
    * already held to `cleanOwnLines` — from its research, or from the pass
@@ -1262,6 +1271,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const safe = safety(c, ctx);
   const worth = estimate(c, ctx);
   const ramp = highway(c, ctx);
+  const aged = ctx.inputs.ages?.get(c.slug);
   const drives = commute(c, ctx);
   const own = ctx.inputs.facts?.get(c.slug);
   const found = own && own.good.length + own.watch.length > 0 ? own : undefined;
@@ -1312,6 +1322,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
     ...(value ? { homeValue: value } : {}),
     ...(worth ? { estimate: worth } : {}),
     ...(ramp ? { highway: ramp } : {}),
+    ...(aged ? { age: aged } : {}),
     ...(drives ? { commute: drives } : {}),
     ...(found ? { facts: found } : {}),
     ...(near && near.length > 0 ? { nearest: near } : {}),

@@ -144,6 +144,20 @@ export const communityProfileSchema = z.object({
       basis: z.string().min(1).max(80),
     })
     .optional(),
+  /**
+   * An age-restricted community (phase1245 — owner 2026-12-24: 「要不要把55社区
+   * 标记出来」, 「标」): the youngest a resident the rule asks for may be, the
+   * sentence of the community's own page that says so, and that page. A fact
+   * of the place with its source, never a word on who a place suits. Absent
+   * for every other community, and for one no page was found to say it of.
+   */
+  age: z
+    .object({
+      min: z.number().int().min(50).max(75),
+      rule: z.string().min(1).max(200),
+      source: z.string().url(),
+    })
+    .optional(),
   priceRange: homeSpan
     .extend({
       basis: z.enum(['sold', 'asking']),

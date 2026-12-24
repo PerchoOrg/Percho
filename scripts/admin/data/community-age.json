@@ -1,0 +1,51 @@
+{
+ "asOf": "2026-12-24",
+ "note": "Age-restricted communities: the youngest a resident the rule asks for may be, the sentence of the community's, its association's or its builder's own page that says so, and that page. One with no such page is not here.",
+ "communities": {
+  "courtyards-at-traditions": {
+   "min": 55,
+   "rule": "Courtyards at Traditions is a 55+ age restricted community.",
+   "source": "https://www.tratonhomes.com/brochures/Courtyards-at-Traditions-Brochure.pdf#page=11"
+  },
+  "cresswind-at-lake-lanier": {
+   "min": 55,
+   "rule": "Welcome to our exciting 55+ lifestyle at Cresswind at Lake Lanier.",
+   "source": "https://www.cresswindatll.com/home/"
+  },
+  "cresswind-at-twin-lakes": {
+   "min": 55,
+   "rule": "Cresswind Georgia at Twin Lakes is a thoughtfully designed 55+ community offering a vibrant resort-style lifestyle in the heart of Hoschton, Georgia.",
+   "source": "https://www.kolterhomes.com/new-homes/cresswind-twin-lakes-active-adult-community/"
+  },
+  "del-webb-at-chateau-elan": {
+   "min": 55,
+   "rule": "Discover Del Webb Chateau Elan by Del Webb in Hoschton, GA—a dynamic 55+ community near premier golf courses and a winery.",
+   "source": "https://www.delwebb.com/homes/georgia/atlanta/hoschton/del-webb-chateau-elan-209635"
+  },
+  "soleil": {
+   "min": 55,
+   "rule": "We're not just another 55+ community.",
+   "source": "https://www.soleilatlaurelcanyon.com/"
+  },
+  "soleil-belmont-park": {
+   "min": 55,
+   "rule": "The resort-level, 55-and-better living you’ve been waiting to call home has arrived.",
+   "source": "https://pmcommunities.com/active-adult-communities/soleil/soleil-belmont-park/"
+  },
+  "sun-city-peachtree": {
+   "min": 55,
+   "rule": "This engaging 55+ community offers world-class amenities, fun clubs, and social events that bring neighbors together.",
+   "source": "https://www.delwebb.com/homes/georgia/atlanta/griffin/sun-city-peachtree-15829"
+  },
+  "village-at-deaton-creek": {
+   "min": 55,
+   "rule": "The Village at Deaton Creek is a gated, 55+, active adult, HOA-managed community located in the foothills of North Georgia.",
+   "source": "https://www.villageatdeatoncreek.net/home/"
+  },
+  "villages-at-cedar-hill": {
+   "min": 55,
+   "rule": "Villages at Cedar Hill is a new 55+ community in Dallas GA for active adults offering quality built homes with energy saving features & modern design.",
+   "source": "https://piedmontresidential.com/new-home-communities/dallas-ga-active-adult-villages-at-cedar-hill/"
+  }
+ }
+}

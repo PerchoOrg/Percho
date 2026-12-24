@@ -144,6 +144,20 @@ describe('communityGlance', () => {
     });
   });
 
+  it('says a community is age-restricted where its schools would stand', () => {
+    const soleil = {
+      ...windward,
+      age: {
+        min: 55,
+        rule: "We're not just another 55+ community.",
+        source: 'https://www.soleilatlaurelcanyon.com/',
+      },
+    };
+    const cells = communityGlance({ city: 'Canton', ...at, profile: soleil })?.cells ?? [];
+    expect(cells.at(-1)).toEqual({ value: '55+', label: 'age-restricted' });
+    expect(cells.some((c) => c.label === 'schools')).toBe(false);
+  });
+
   it('leaves out what it has no figure for', () => {
     const glance = communityGlance({ city: 'Duluth', county: null, profile: null });
     expect(glance).toEqual({ place: { lead: 'Duluth' }, cells: [], named: [] });

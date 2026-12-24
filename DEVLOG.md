@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:29 UTC — phase1245: a 55+ community's card says so where its schools stood; the place page's mark redrawn on the city's line (`/demos/fifty-five-plus-v2`)
+
+**Owner**, on `/demos/fifty-five-plus-v1`: 「做」 to the card's third way — the fourth figure reads "55+ · age-restricted"; and of the place page's mark on a line of its own: 「能不要单独占一行吗」.
+**The fact** is `profile.age` {`min`, `rule`, `source`} — zod, the shared type, `buildProfile` — read from `scripts/admin/data/community-age.json`, as the highway minutes are from theirs. One writer, `community:profile`.
+**The card**: `glance.ts` — a place's own `feature`, else `age` ("55+" over "age-restricted"), else the schools. Server only: a phone draws the figures it is sent. The words in the four languages are in `lang-words/cards.ts` ("age-restricted", and the line form "55+ age-restricted"); a phone has them at its next OTA and says the English till then.
+**Who is in the file** — nine, each with the sentence of its own page: sixteen candidates (every stored research that says "55+", "active adult" or "age-restricted", and the brand names among researched rows) were put to Codex with search, one question each — the rule in the page's own words and the page, never from a name or a listing portal. True with a quoted page: Cresswind at Lake Lanier, Cresswind at Twin Lakes, Del Webb at Chateau Elan, Soleil, Soleil Belmont Park, Sun City Peachtree, Courtyards at Traditions, Village at Deaton Creek, Villages at Cedar Hill. No page found to say it, so not marked: Traditions, Overlook at Old Atlanta, Westbrook Village, Piedmont Corners, Park Meadows, Hickory Bluffs, Mountain Crest. The quotes are mostly a builder's sentence ("a dynamic 55+ community"), not the covenant's; read by me, not by him.
+**Research asks it from now on**: an AGE part in the community prompt, after OWN — `age` in the answer, left out for every other community. Tried without writing: Cresswind at Lake Lanier came back with its rules' own "Qualifying Occupant means a person fifty-five (55) years of age or older"; Kirkwood and Windward with none; places 13–15 as before. A researched answer is not read into the file by itself: a person puts a checked one there. The ~1,600 researches made before today have no such part.
+**The place page**, drawn again and not built: the mark on the city's line — A a small white-outlined "55+" after the city, B the words "· 55+ community" in the line — and the rule with its page on a small sheet when it is touched, no row of its own. His A or B.
+**Not built**: the filter row (needs the fact on every community, not nine), the film's line, the place page.
+**Checks**: typecheck clean; web 2805 and mobile 1589 tests (1 new); unreachable ok; lint has main's nine older errors, the changed files clean.
+
+
 ## 2026-12-24 09:16 UTC — phase1243: the level above a city drawn as a card in the feed — "Atlanta area" (`/demos/area-card-v1`); no app code, no film made
 
 **Objective**: owner, to the direction put in words in phase1238.1: 「给我demo」. A page for his look; nothing is built and no film is made.
