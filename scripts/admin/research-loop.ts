@@ -8,8 +8,9 @@
  * (`com.percho.codex-research.plist`), as it does `pnpm spotlights --watch`.
  *
  * Each turn: read the plan's windows (no model call); when there is room,
- * take the first target by rank with a Percho row and no research, and run the
- * pipeline's own `research` step for it on a run that holds nothing else. A
+ * take the first targets by rank with a Percho row and no research — one, or
+ * as many as `--parallel` says — and run the pipeline's own `research` step
+ * for each on a run that holds nothing else. A
  * film started later carries the answer (`carriedResearch`, phase707), and
  * until then the run is not a film started (`startedOf`). When a window is
  * spent, the five hours or the week, it waits for the reset; which targets are
@@ -23,7 +24,8 @@
  *
  * Usage (from apps/web; reads the reference worktree's .env.local):
  *   pnpm research:loop                # for good (launchd)
- *   pnpm research:loop --once         # one community, then stop
+ *   pnpm research:loop --parallel 4   # four at once (launchd's setting since phase1224)
+ *   pnpm research:loop --once         # one round, then stop
  *   pnpm research:loop --list [--take 30]   # what is next and what is passed over; asks nothing
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
@@ -86,6 +88,8 @@ async function main() {
   }
 
   const once = argv.includes('--once');
+  /** How many are researched at once (owner 2026-12-24: 「改成4」). */
+  const parallel = Number(argv[argv.indexOf('--parallel') + 1]) || 1;
   const failed = new Map<string, number>();
   let waiting = '';
   /** Said once, not at every look. */
@@ -110,8 +114,10 @@ async function main() {
         continue;
       }
       const { ready } = await readQueue();
-      const next = ready.find((t) => (failed.get(t.row?.id ?? '') ?? 0) < TRIES);
-      if (!next?.row) {
+      const round = ready
+        .filter((t) => t.row && (failed.get(t.row.id) ?? 0) < TRIES)
+        .slice(0, parallel);
+      if (round.length === 0) {
         if (once) return;
         await wait(
           `nothing to research (${ready.length} left after ${TRIES} failures)`,
@@ -120,30 +126,41 @@ async function main() {
         continue;
       }
       waiting = '';
-      const { row } = next;
-      const started = Date.now();
-      const run = await getRun(sb, await runFor(row.id), COMMUNITY_TOUR);
-      if (!run) throw new Error(`the run for ${row.slug} vanished`);
-      const result = await runResearch(sb, run);
       const used = `${limitsLine(limits)} before`;
-      const head = `#${next.rank} ${next.name} (${next.city}) → ${row.slug}`;
-      if (result.ok) {
-        const after = await getRun(sb, run.id, COMMUNITY_TOUR);
-        const places = (
-          after?.step_results as {
-            agent_research?: { agents?: { gemini_a?: { parsed?: { pois?: unknown[] } } } };
-          } | null
-        )?.agent_research?.agents?.gemini_a?.parsed?.pois?.length;
-        say(
-          `${head} … ${places ?? 0} places, ${Math.round((Date.now() - started) / 1000)} s; ${used}`,
-        );
-      } else {
-        const spent = /usage limit/i.test(result.error ?? '');
-        if (!spent) failed.set(row.id, (failed.get(row.id) ?? 0) + 1);
-        say(`${head} … FAILED ${(result.error ?? 'research failed').slice(-200)}`);
-        // The windows above say when; a limit they did not show yet is looked at again soon.
-        if (spent) await sleep(10 * MINUTE);
-      }
+      // The round's communities at once, each a Codex run of its own; the next
+      // round when the slowest has answered.
+      const spent = await Promise.all(
+        round.map(async (next) => {
+          const row = next.row;
+          if (!row) return false;
+          const head = `#${next.rank} ${next.name} (${next.city}) → ${row.slug}`;
+          const started = Date.now();
+          try {
+            const run = await getRun(sb, await runFor(row.id), COMMUNITY_TOUR);
+            if (!run) throw new Error(`the run for ${row.slug} vanished`);
+            const result = await runResearch(sb, run);
+            if (!result.ok) throw new Error(result.error ?? 'research failed');
+            const after = await getRun(sb, run.id, COMMUNITY_TOUR);
+            const places = (
+              after?.step_results as {
+                agent_research?: { agents?: { gemini_a?: { parsed?: { pois?: unknown[] } } } };
+              } | null
+            )?.agent_research?.agents?.gemini_a?.parsed?.pois?.length;
+            say(
+              `${head} … ${places ?? 0} places, ${Math.round((Date.now() - started) / 1000)} s; ${used}`,
+            );
+            return false;
+          } catch (err) {
+            const why = (err as Error).message;
+            const limit = /usage limit/i.test(why);
+            if (!limit) failed.set(row.id, (failed.get(row.id) ?? 0) + 1);
+            say(`${head} … FAILED ${why.slice(-200)}`);
+            return limit;
+          }
+        }),
+      );
+      // The windows above say when; a limit they did not show yet is looked at again soon.
+      if (spent.some(Boolean) && !once) await sleep(10 * MINUTE);
       if (once) return;
     } catch (err) {
       say(`FAILED ${(err as Error).message}`);
