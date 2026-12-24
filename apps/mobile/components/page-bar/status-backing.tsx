@@ -50,17 +50,12 @@ interface StatusBacking {
 
 const NOTHING: StatusBacking = { scroll: {}, backing: null };
 
-/**
- * @param dark What is under the bar is dark wherever the scroll stands — the
- *   film opened to the whole screen, a photo being looked at.
- */
-export function useStatusBacking(dark: boolean): StatusBacking {
+function useAndroidStatusBacking(dark: boolean): StatusBacking {
 	const insets = useSafeAreaInsets();
 	const focused = useIsFocused();
 	const bodyY = useRef(0);
 	const bandEnd = useRef(0);
 	const [onWhite, setOnWhite] = useState(false);
-	if (Platform.OS !== "android") return NOTHING;
 
 	const white = onWhite && !dark;
 	return {
@@ -100,6 +95,13 @@ export function useStatusBacking(dark: boolean): StatusBacking {
 		),
 	};
 }
+
+/**
+ * @param dark What is under the bar is dark wherever the scroll stands — the
+ *   film opened to the whole screen, a photo being looked at.
+ */
+export const useStatusBacking: (dark: boolean) => StatusBacking =
+	Platform.OS === "android" ? useAndroidStatusBacking : () => NOTHING;
 
 const styles = StyleSheet.create({
 	strip: {
