@@ -6,10 +6,11 @@ import {
 	type PassReason,
 } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
+	Keyboard,
 	KeyboardAvoidingView,
 	Text as NativeText,
 	Platform,
@@ -105,6 +106,7 @@ import {
 	claimPick,
 	getPickPage,
 } from "../../lib/you/agent-picks";
+import { NOTE_SETTLE_MS, noteUnderKeyboard } from "../../lib/you/note-box";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useFeedSession } from "../../state/feed-session";
@@ -212,6 +214,12 @@ export default function BuyerPicksScreen() {
 	const [mapOpen, setMapOpen] = useState(false);
 	const scroller = useRef<ScrollView | null>(null);
 	const cardTops = useRef<Record<string, number>>({});
+	// Android: how far the page is scrolled, for a note's box to be moved by
+	// what is left of it under the keyboard (`PlaceCard`).
+	const scrolledTo = useRef(0);
+	const scrollOn = useCallback((by: number) => {
+		scroller.current?.scrollTo({ y: scrolledTo.current + by, animated: true });
+	}, []);
 	useEffect(() => {
 		if (!open) return;
 		setVerdicts(
@@ -290,7 +298,14 @@ export default function BuyerPicksScreen() {
 								styles.body,
 								preview && styles.bodyUnderBand,
 							]}
-							onScroll={onScroll}
+							onScroll={
+								Platform.OS === "android"
+									? (e) => {
+											scrolledTo.current = e.nativeEvent.contentOffset.y;
+											onScroll(e);
+										}
+									: onScroll
+							}
 							scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 						>
 							<AgentRow agent={page.agent} preview={preview} />
@@ -355,6 +370,7 @@ export default function BuyerPicksScreen() {
 											setVerdicts((all) => ({ ...all, [p.id]: v }))
 										}
 										onAnswer={() => setUnsent(true)}
+										scrollOn={scrollOn}
 									/>
 								</View>
 							))}
@@ -519,6 +535,7 @@ function PlaceCard({
 	homesFit,
 	onVerdict,
 	onAnswer,
+	scrollOn,
 }: {
 	tell: Tell;
 	lang: Lang;
@@ -535,6 +552,8 @@ function PlaceCard({
 	onVerdict: (v: BuyerVerdict | null) => void;
 	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
 	onAnswer: () => void;
+	/** Scrolls the page on by this much (Android, a note being written). */
+	scrollOn: (by: number) => void;
 }) {
 	const { width } = useWindowDimensions();
 	const [verdict, setVerdict] = useState(place.reaction.verdict);
@@ -567,6 +586,42 @@ function PlaceCard({
 		onAnswer();
 		void tell("react", { communityId: place.id, passReason: next });
 	};
+	// Android brings the line being written above the keyboard and no more:
+	// the box's own Save button, under it, stayed out of sight. So the whole
+	// box is brought up — when the keyboard is up, and again as the note
+	// grows a line. (iOS's keyboard does not cover the page this way.)
+	const noteBox = useRef<View>(null);
+	const keyboardTop = useRef<number | null>(null);
+	const showNoteBox = useCallback(() => {
+		const top = keyboardTop.current;
+		if (top === null) return;
+		noteBox.current?.measureInWindow((_x, y, _w, h) => {
+			const under = noteUnderKeyboard(y, h, top);
+			if (under > 0) scrollOn(under);
+		});
+	}, [scrollOn]);
+	useEffect(() => {
+		if (Platform.OS !== "android" || !writing) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const up = (screenY: number) => {
+			keyboardTop.current = screenY;
+			// Once the page has drawn itself above the keyboard.
+			clearTimeout(timer);
+			timer = setTimeout(showNoteBox, NOTE_SETTLE_MS);
+		};
+		const shown = Keyboard.addListener("keyboardDidShow", (e) =>
+			up(e.endCoordinates.screenY),
+		);
+		// Already up: a second note opened while the first was being written.
+		const now = Keyboard.metrics();
+		if (now) up(now.screenY);
+		return () => {
+			clearTimeout(timer);
+			shown.remove();
+			keyboardTop.current = null;
+		};
+	}, [writing, showNoteBox]);
+
 	const saveNote = () => {
 		const text = note.trim();
 		setSaved(text);
@@ -797,7 +852,11 @@ function PlaceCard({
 					</View>
 				) : null}
 				{writing ? (
-					<View style={styles.noteBox}>
+					<View
+						ref={noteBox}
+						style={styles.noteBox}
+						{...(Platform.OS === "android" ? { onLayout: showNoteBox } : {})}
+					>
 						<TextInput
 							style={styles.noteInput}
 							value={note}
