@@ -116,7 +116,7 @@ No React in here. If it renders, it belongs in `app/`.
 | `perf/` | Server timing helpers. |
 | `cleanup/` | What the admin Cloudflare Stream cleanup reads: every uid the database still points at (`refs.ts`, paged — a short read would offer live videos for deletion) and the live/superseded/orphan classification. |
 | `insights/` | The move-in insight research: prompt, parser, and `codex.ts`, which shells out to the local Codex CLI. Node-only — imported from `scripts/`, never from a route. |
-| `lang/` | The server's side of the app's other languages (phase1123): `lines.ts` names the free text a place's pages draw, `film.ts` lays a translated subtitle line over the English ones it stands for, `served.ts` is what `GET /api/mobile/lang/<lang>` answers from the `translations` table. The rows are written by `scripts/admin/translate-app.ts` (hourly, `com.percho.translate.plist`), which checks each answer before keeping it. |
+| `lang/` | The server's side of the app's other languages (phase1123): `lines.ts` names the free text a place's pages draw, `film.ts` lays a translated subtitle line over the English ones it stands for, `served.ts` is what `GET /api/mobile/lang/<lang>` answers from the `translations` table. The rows are written by `scripts/admin/translate-app.ts`, which checks each answer before keeping it: the render worker runs it for each film it finishes, and the scripts that write a page's text run it for the places they wrote (`translate-new.ts`, phase1218). |
 | `rates/` | Freddie Mac PMMS mortgage rates for `GET /api/mobile/rates`. |
 | `schools/` | School map pins for the mobile map (no attendance zones — read the header for why). |
 | `docs/` | Not code: the tests that hold `DEVLOG.md` and `RELEASE.md` to their format. |

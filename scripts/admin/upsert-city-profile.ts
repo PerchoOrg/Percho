@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { chapterProblems } from '../../apps/web/lib/cities/chapters.js';
 import { cityProfileSchema } from '../../apps/web/lib/zod/city-profile.js';
+import { translateLines } from './translate-new.js';
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -76,6 +77,7 @@ async function main() {
   if (error) throw new Error(`update failed: ${error.message}`);
   if (!data?.length) throw new Error(`No city with slug "${slug}"`);
   console.log(`wrote the profile of ${data[0]?.name}`);
+  translateLines([slug], 'city');
 }
 
 main().catch((err) => {
