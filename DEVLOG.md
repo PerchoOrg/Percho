@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 08:10 UTC — phase1231: the in-town films told two ways, for his judgment (`/demos/intown-tellings-v1`); a cause corrected
+
+**Owner**, on the in-town neighbourhoods told as a community with its own act: 「给我看视频我来判断」.
+**The page**: the nineteen films of phase1200's twenty that are cut (Peachtree Hills was sent back), each playing from Stream with its lines under it, in three groups.
+**Corrected** — phase1230 put all of them down to `isPlainNeighborhood` reading a wrong row. Checked film by film, it is two causes:
+- Four have no target pointing at their row (Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park), so the plan never took them for a plain neighbourhood. That is the fault.
+- Five are known as plain (Drew Valley, East Lake, Historic Brookhaven, North Buckhead, Tuxedo Park) and were still told by their own story because fewer than three places lie within half a mile (`TELLING_MIN_NEAR` within `TELLING_NEAR_M`). That is the rule, working.
+- The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
+**Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
+
+
 ## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
 
 **Owner**, with phase 1 researched through: 「research不要空转 看看现在的fmls覆盖率是多少 接下来做哪些可以继续扩大覆盖」.
