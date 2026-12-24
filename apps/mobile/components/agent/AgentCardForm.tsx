@@ -45,6 +45,7 @@ import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { androidHairline } from "../android-edge";
 
 function Field(props: TextInputProps & { label: string }) {
 	const { label, ...input } = props;
@@ -290,6 +291,7 @@ const styles = StyleSheet.create({
 		paddingTop: 9,
 		paddingBottom: 10,
 		marginBottom: 10,
+		...androidHairline,
 	},
 	fieldLabel: { ...textStyles.footnote, color: colors.ink2 },
 	fieldInput: { ...textStyles.body, color: colors.ink, paddingVertical: 3 },

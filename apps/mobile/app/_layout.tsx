@@ -24,6 +24,7 @@ import { ShareVideoNotice } from "../components/ShareVideoNotice";
 import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
+import { useBlurWhenKeyboardHides } from "../lib/keyboard-blur";
 import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
@@ -50,6 +51,7 @@ const DRAIN_THRESHOLD = 20;
 holdSplash();
 
 export default function RootLayout() {
+	useBlurWhenKeyboardHides();
 	/**
 	 * The card icon fonts — Phosphor Fill (main set, see `icon-font.ts`) plus
 	 * the outline weight the trade-off card uses, plus BOTH TabBar weights —

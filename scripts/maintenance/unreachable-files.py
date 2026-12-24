@@ -73,6 +73,15 @@ def main() -> int:
             text = fh.read()
         graph[f] = {r for r in (resolve(f, m.group(1)) for m in IMPORT.finditer(text)) if r}
 
+    # Metro reads `x.android.ts` in place of `x.ts` when it bundles for Android
+    # (and `.ios`, `.native` likewise): what reaches the plain file reaches them.
+    for f in source:
+        m = re.match(r"(.+)\.(android|ios|native)\.(ts|tsx)$", f)
+        if m:
+            for ext in (".ts", ".tsx"):
+                if m.group(1) + ext in graph:
+                    graph[m.group(1) + ext].add(f)
+
     runs, tests = set(), set()
     for f in source:
         if is_test(f):

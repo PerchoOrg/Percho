@@ -33,6 +33,8 @@ import {
 } from "react-native";
 import MapView, { Circle, Marker } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { androidHairline } from "../../components/android-edge";
+import { androidMap } from "../../components/map/android";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	AREA_RADIUS_M,
@@ -557,6 +559,7 @@ function MarkPlace(props: {
 			<MapView
 				ref={map}
 				style={styles.map}
+				{...androidMap}
 				initialRegion={{
 					latitude: props.centre.lat,
 					longitude: props.centre.lng,
@@ -674,6 +677,7 @@ const styles = StyleSheet.create({
 		borderRadius: radii.btn,
 		paddingHorizontal: 16,
 		paddingVertical: 13,
+		...androidHairline,
 	},
 	map: {
 		height: 190,

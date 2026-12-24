@@ -92,6 +92,8 @@ export function AlsoLike({
 								{ width: photoW, height: Math.round(photoW * 1.15) },
 							]}
 							resizeMode="cover"
+							// Android: decoded at the size drawn (`CardPhoto`).
+							resizeMethod="resize"
 						/>
 						{/* One line: a long name gives size, not letters. */}
 						<Text

@@ -5,12 +5,16 @@
  * (phase1132; owner, 2026-12-21: 「和search一致 显示名字 不要显示价格」), so the
  * two are the same drawing at the same zoom.
  */
-import { Image, StyleSheet, View } from "react-native";
-import { type LatLng, Marker } from "react-native-maps";
+import { useRef } from "react";
+import { Image, Platform, StyleSheet, View } from "react-native";
+import { type LatLng, type MapMarker, Marker } from "react-native-maps";
+import { coverCardUrl } from "../../lib/api/base";
 import type { PlaceCluster } from "../../lib/search/map-places";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { MarkPhoto } from "../map/MarkPhoto";
+import { STATIC_MARK_TRACKS } from "../map/android";
 
 /** How close (screen points) a tap must land to a mark to count as
  *  a tap on it. Generous on purpose: it has to cover the whole 26pt photo dot
@@ -62,6 +66,8 @@ const COMMUNITY_LABEL_H = 30;
 const COMMUNITY_LABEL_GAP = -1;
 const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
 const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
+/** The photo inside the 26pt dot's 2pt ring (`communityDot`). */
+const COMMUNITY_PHOTO = 22;
 
 /** A community is its own FACE — the cover photo in a green ring (owner,
  *  2026-09-13: "Use hero pic for communities, same circle size or little
@@ -89,6 +95,7 @@ export function CommunityMark({
 	picked?: boolean;
 	onPress: () => void;
 }) {
+	const mark = useRef<MapMarker>(null);
 	return (
 		// `anchor` puts the DOT on the community's point. Without it the
 		// whole column — pad plus the reserved label slot — is centred on the
@@ -101,6 +108,7 @@ export function CommunityMark({
 		// Default view tracking stays: it is what lets the photo appear once
 		// it loads.
 		<Marker
+			ref={mark}
 			coordinate={coordinate}
 			identifier={identifier}
 			anchor={COMMUNITY_ANCHOR}
@@ -121,10 +129,22 @@ export function CommunityMark({
 						{picked ? (
 							<Text style={markStyles.communityTick}>✓</Text>
 						) : heroUrl ? (
-							<Image
-								source={{ uri: heroUrl }}
-								style={markStyles.communityPhoto}
-							/>
+							Platform.OS === "android" ? (
+								// An `Image` in a mark never loads on Android, and
+								// nothing draws the mark again when a photo comes.
+								// The small copy: `MarkPhoto` decodes the whole file,
+								// and forty originals are more than the phone allows.
+								<MarkPhoto
+									uri={coverCardUrl(heroUrl)}
+									size={COMMUNITY_PHOTO}
+									redraw={() => mark.current?.redraw()}
+								/>
+							) : (
+								<Image
+									source={{ uri: heroUrl }}
+									style={markStyles.communityPhoto}
+								/>
+							)
 						) : (
 							<Text style={markStyles.communityInitial}>
 								{name.trim().charAt(0).toUpperCase()}
@@ -164,7 +184,7 @@ export function CountMark({
 	return (
 		<Marker
 			coordinate={{ latitude: cluster.lat, longitude: cluster.lng }}
-			tracksViewChanges={false}
+			tracksViewChanges={STATIC_MARK_TRACKS}
 			{...(onPress ? { onPress } : {})}
 		>
 			<View style={markStyles.placeMark}>

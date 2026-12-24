@@ -73,6 +73,7 @@ import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { PageBar } from "../../components/page-bar/PageBar";
+import { useStatusBacking } from "../../components/page-bar/status-backing";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { communityDetailUrl } from "../../lib/api/base";
@@ -146,6 +147,7 @@ export default function CommunityWhyScreen() {
 	const [reviewed, setReviewed] = useState(0);
 	// The film at the whole screen, in place (phase680).
 	const [filmFull, setFilmFull] = useState(false);
+	const status = useStatusBacking(filmFull || viewing !== null);
 	const scroller = useRef<ScrollView>(null);
 	const toggleFilmFull = () => {
 		if (!filmFull) scroller.current?.scrollTo({ y: 0, animated: false });
@@ -310,6 +312,7 @@ export default function CommunityWhyScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				{...status.scroll}
 			>
 				{/*
 				 * The film with its places as a strip — the listing hero's pattern.
@@ -392,12 +395,13 @@ export default function CommunityWhyScreen() {
 					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
 				/>
 
-				<View style={styles.body}>
+				<View style={styles.body} onLayout={status.onBodyLayout}>
 					{/* Headline under the media, where the listing page puts its own:
 					    the name, then the city with the way into the neighbourhood's
 					    own deck (phase404.4) — its homes. A build without homes does
 					    not ask whether there are any. */}
 					<NameBand
+						onLayout={status.onBandLayout}
 						name={data.name}
 						{...(place ? { place } : {})}
 						{...(LISTINGS_IN_APP || homesOn
@@ -536,6 +540,7 @@ export default function CommunityWhyScreen() {
 					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
+			{status.backing}
 			{viewing !== null && (
 				<PhotoViewer
 					photos={photos}

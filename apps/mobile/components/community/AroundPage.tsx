@@ -41,9 +41,14 @@ import { LinearGradient } from "expo-linear-gradient";
  * control's, and Map and Watch again did nothing.
  */
 import { type Ref, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Platform, Pressable, StyleSheet, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
-import MapView, { Marker, Polygon, Polyline } from "react-native-maps";
+import MapView, {
+	type MapMarker,
+	Marker,
+	Polygon,
+	Polyline,
+} from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
@@ -72,6 +77,8 @@ import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
 import { Text } from "../Text";
 import { ActionGlyph } from "../cards/ActionGlyph";
+import { MarkPhoto } from "../map/MarkPhoto";
+import { STATIC_MARK_TRACKS, androidMap } from "../map/android";
 
 /** Photos a row holds. */
 const PER_ROW = 3;
@@ -455,6 +462,7 @@ export function AroundMap({
 			ref={mapRef}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
+			{...androidMap}
 			showsPointsOfInterests
 			showsCompass={false}
 			initialRegion={region}
@@ -495,7 +503,7 @@ export function AroundMap({
 					coordinate={{ latitude: lat, longitude: lng }}
 					anchor={{ x: 0.5, y: 0.5 }}
 					zIndex={3}
-					tracksViewChanges={false}
+					tracksViewChanges={STATIC_MARK_TRACKS}
 				>
 					<HomeHeart />
 				</Marker>
@@ -534,7 +542,7 @@ function AnchorDot({
 			coordinate={{ latitude: anchor.lat, longitude: anchor.lng }}
 			anchor={{ x: left ? 1 - ANCHOR_DOT_AT : ANCHOR_DOT_AT, y: 0.5 }}
 			zIndex={2}
-			tracksViewChanges={false}
+			tracksViewChanges={STATIC_MARK_TRACKS}
 		>
 			<View style={[styles.anchorRow, left && styles.anchorRowLeft]}>
 				<View style={styles.anchorDotBox}>
@@ -578,8 +586,10 @@ function PhotoPin({
 	onPress?: () => void;
 }) {
 	const [loaded, setLoaded] = useState(false);
+	const mark = useRef<MapMarker>(null);
 	return (
 		<Marker
+			ref={mark}
 			coordinate={{ latitude: place.lat, longitude: place.lng }}
 			anchor={{ x: 0.5, y: 0.5 }}
 			onPress={onPress}
@@ -587,11 +597,22 @@ function PhotoPin({
 			tracksViewChanges={!loaded || selected}
 		>
 			<View style={[styles.photoPin, selected && styles.photoPinOn]}>
-				<Image
-					source={{ uri: place.photoUrl }}
-					style={styles.photoPinImage}
-					onLoadEnd={() => setLoaded(true)}
-				/>
+				{Platform.OS === "android" ? (
+					// An `Image` in a mark never loads on Android, and a mark
+					// there is not drawn again because tracking stopped.
+					<MarkPhoto
+						uri={place.photoUrl}
+						size={selected ? PHOTO_PIN_ON : PHOTO_PIN}
+						redraw={() => mark.current?.redraw()}
+						onLoad={() => setLoaded(true)}
+					/>
+				) : (
+					<Image
+						source={{ uri: place.photoUrl }}
+						style={styles.photoPinImage}
+						onLoadEnd={() => setLoaded(true)}
+					/>
+				)}
 			</View>
 		</Marker>
 	);
@@ -621,6 +642,10 @@ function HomeHeart() {
 		</Svg>
 	);
 }
+
+/** A place's photo inside its ring: `photoPin` and `photoPinOn`, less their borders. */
+const PHOTO_PIN = 20;
+const PHOTO_PIN_ON = 30;
 
 /** The badge's size; a place's photo is smaller. */
 const HEART = 36;
@@ -704,6 +729,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.18,
 		shadowRadius: 10,
 		shadowOffset: { width: 0, height: 3 },
+		elevation: 4,
 	},
 	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
 	cardText: { flex: 1, gap: 2 },
@@ -789,6 +815,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.12,
 		shadowRadius: 2,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 1,
 	},
 	segText: {
 		fontFamily: fonts.ui,
@@ -869,6 +896,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.2,
 		shadowRadius: 3,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 3,
 	},
 	level: { paddingHorizontal: 12, paddingVertical: 7 },
 	levelOn: { backgroundColor: colors.accent },

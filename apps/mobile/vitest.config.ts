@@ -4,7 +4,8 @@ import { defineConfig } from "vitest/config";
 // Pure-TS unit tests only (owner-approved #4) — no React Native runtime.
 // `lib/` holds the §0.5 gesture-decision core; `state/` holds the Zustand
 // stores, which need no RN runtime once AsyncStorage is aliased to a stub;
-// `theme/` is plain token data (tokens.ts imports nothing at all).
+// `theme/` is plain token data (tokens.ts imports nothing but its own
+// `display-family.ts`, a string).
 // Keep RN-dependent code out of this include glob.
 export default defineConfig({
 	test: {

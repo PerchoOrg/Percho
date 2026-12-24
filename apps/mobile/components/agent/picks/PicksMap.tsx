@@ -41,6 +41,7 @@ import {
 } from "../../../lib/search/map-places";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
+import { androidMap } from "../../map/android";
 import { MapRail, type MapRailCard } from "../../search/MapRail";
 import { ViewSwitch } from "../../search/ViewSwitch";
 import {
@@ -209,6 +210,7 @@ export function PicksMap({
 				ref={map}
 				style={StyleSheet.absoluteFill}
 				mapType="mutedStandard"
+				{...androidMap}
 				showsPointsOfInterests={false}
 				showsCompass={false}
 				initialRegion={region}
@@ -327,6 +329,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.14,
 		shadowRadius: 6,
 		shadowOffset: { width: 0, height: 2 },
+		elevation: 3,
 	},
 	noteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
 });

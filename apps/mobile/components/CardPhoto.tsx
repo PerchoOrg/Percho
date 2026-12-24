@@ -13,6 +13,14 @@
  * No `Image.getSize` call: an earlier version measured the photo to choose
  * between fit modes, which was both slower (an extra network round trip per
  * card) and pointless, since `contain` already satisfies the rule at every ratio.
+ *
+ * `resizeMethod="resize"` is Android's, and iOS ignores it. Android decodes a
+ * photo from the network whole, whatever the size it is drawn at — a 2048px
+ * cover is 11 MB in memory behind a 190pt tile — and its photo memory has a
+ * hard ceiling (144 MB on a Pixel). A list of tiles under a place's page
+ * reached it, and from then on no photo anywhere loaded: the map's rail, its
+ * marks. `resize` decodes at the size drawn. The tiles, rows and heroes that
+ * hold many photos at once carry it too.
  */
 import { Image, StyleSheet, View } from "react-native";
 import { colors } from "../theme/tokens";
@@ -49,6 +57,7 @@ export function CardPhoto({ url, fit = "contain" }: CardPhotoProps) {
 						source={{ uri: url }}
 						style={StyleSheet.absoluteFill}
 						resizeMode="cover"
+						resizeMethod="resize"
 						blurRadius={16}
 					/>
 					<View style={styles.scrim} />
@@ -58,6 +67,7 @@ export function CardPhoto({ url, fit = "contain" }: CardPhotoProps) {
 				source={{ uri: url }}
 				style={StyleSheet.absoluteFill}
 				resizeMode={fit}
+				resizeMethod="resize"
 			/>
 		</View>
 	);
