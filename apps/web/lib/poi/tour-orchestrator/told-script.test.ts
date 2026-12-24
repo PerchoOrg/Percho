@@ -314,7 +314,8 @@ describe('fillLines', () => {
       ],
     };
     expect(scriptPrompt(many)).toContain('about 26 of them');
-    expect(scriptPrompt(many)).toContain('10 to 14 stops');
+    expect(scriptPrompt(many)).toContain('the time is the only limit');
+    expect(scriptPrompt(many)).not.toMatch(/\d+ to \d+ stops/);
   });
 
   it('shares a line out evenly when one of its pictures is left long beside a short one', () => {

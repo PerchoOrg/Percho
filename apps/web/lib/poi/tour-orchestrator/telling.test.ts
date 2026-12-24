@@ -8,6 +8,7 @@ import {
   tellingBrief,
   tellingForCommunity,
   tellingForNeighborhood,
+  tellingPlaces,
   tellingStops,
   tellingVoice,
 } from './telling';
@@ -182,5 +183,14 @@ describe('which telling a film gets', () => {
     expect(tellingForNeighborhood({ ...all, used: { 'first-month': 1, saturday: 1 } }).key).toBe(
       'on-foot',
     );
+  });
+});
+
+describe('tellingPlaces', () => {
+  it('offers places till their pictures come to what is wanted, and all of them when they never do', () => {
+    // Two pictures a place.
+    expect(tellingPlaces(40, (n) => n * 2, 39)).toBe(20);
+    expect(tellingPlaces(9, (n) => n * 2, 39)).toBe(9);
+    expect(tellingPlaces(0, () => 0, 39)).toBe(0);
   });
 });

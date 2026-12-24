@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 22:54 UTC — phase1258: no count of places, no count of street pictures — the time is the only limit
+
+**Owner**, to the two counts phase1256 left for him (eight of a community's streets in the pool, sixteen places offered): 「不要规定这个上线没意义 只有总时长上线 内容动态调整 既不能错失好的内容 也不能滥竽充数」.
+**Changed**:
+- **Places** (`tellingPlaces`, `telling.ts`; `plan.ts`): a told film is offered its places, the nearest and best first as `surroundingCut` ranks them, till their pictures (three of a place at most, strong ones) would fill a ninety-second film one and a half times over — 39 pictures — and all of them where they never come to that. `TELLING_PLACES` is gone. One and a half is mine: the writer must have a choice to make, and every place offered has its facts looked up on the Codex plan; it is derived from the length, the one limit he names, and said to him.
+- **Streets** (`shots.ts`, `communityActSlots`): the writer is shown every picture of a community's streets that is not another's scene again; it was eight. `communityActSlots` counted to its ceiling, which without one never ends: it counts to the pictures there are.
+- **The brief** (`scriptPrompt`): no number of stops ("10 to 14" is gone). More may be offered than the film can hold; the time is the only limit; a second of a kind goes before a first of another; nothing is padded and no picture is there to fill time.
+**Standing, and why**: three pictures of a place (his, the same day); a picture's pace (3.5 s, the older films'); the usable-picture test; ninety seconds.
+**A rule of his this touches**, told to him: on 2026-08-23 and 2026-11-21 he held a community film to ONE picture of a group of homes (`STREETSCAPE_MAX_CLIPS`, still the rule for a film not told from a script). Told films have shown several since phase1139 and he has passed them; with no count the writer may be shown more. What keeps them from being filler is the picture test and the scene check, not a number.
+**Tried on the three**, trial copies of their boards' runs, since deleted — against the boards made by phase1256: Deerlake 25 → 25 pictures, 8 → 10 places around it, facts looked up for 17 places where it was 15; Thompson Ridge 21 → 22, 8 → 9 places; Williams Park 24 → 27, 9 → 11 places. All between 86 and 90 s before and after: **the time was already what stopped them**, so the boards waiting are not planned a third time.
+**Checks**: web typecheck clean; `lib/poi` 820 tests (three new); biome clean on the changed files.
+**Next steps**: the reference worktree to `main`; the loop's next batch is made by it.
+
 ## 2026-12-24 19:01 UTC — phase1257: the revised rule, counted — 69 waiting boards planned again, 77 films on show with a fill board; no code
 
 **After phase1256** (three of a place, no count for the community's own, a picture every 3.5 s, ninety seconds):

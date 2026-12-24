@@ -47,8 +47,21 @@ export function namedTelling(stepResults: unknown): Telling | null {
 
 /** About half an hour's walk: what a film told on foot may show. */
 export const TELLING_REACH_M = 2575;
-/** Places such a film is offered; the script keeps those it has something to show or tell of. */
-export const TELLING_PLACES = 16;
+/**
+ * How many of its ranked places a told film is offered: as many as it takes
+ * for their pictures to come to `want`, and all of them when they never do.
+ * No count of places is a rule (owner 2026-12-24: 「不要规定这个上线没意义 只有
+ * 总时长上线 内容动态调整 既不能错失好的内容 也不能滥竽充数」) — it was eleven,
+ * then sixteen. `picturesWith(n)`: the pictures the first `n` would bring.
+ */
+export function tellingPlaces(
+  places: number,
+  picturesWith: (n: number) => number,
+  want: number,
+): number {
+  for (let n = 1; n < places; n++) if (picturesWith(n) >= want) return n;
+  return places;
+}
 /** "The neighborhood itself": three places at least must be this near. */
 export const TELLING_NEAR_M = 805;
 export const TELLING_MIN_NEAR = 3;

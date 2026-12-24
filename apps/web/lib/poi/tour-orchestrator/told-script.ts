@@ -51,6 +51,9 @@ export const PLACE_PICTURES = 3;
  * 定的这种规则影响内容丰富度」.
  */
 const PICTURE_S = 3.5;
+/** The pictures a film of this length plays. */
+export const filmPictures = (seconds: number = TOLD_SECONDS): number =>
+  Math.round(seconds / PICTURE_S);
 
 /** The pictures a film may play of each stop: three of a place, all of the community itself. */
 const offered = <T extends TellingShot>(stops: readonly TellingStop<T>[]): number[] =>
@@ -210,9 +213,7 @@ export function scriptPrompt<T extends TellingShot>(
     offered(ask.stops).reduce((n, k) => n + wordsOver(k), 0),
   );
   const runs = Math.min(ask.seconds, words / WORDS_PER_SECOND + 5);
-  const shown = Math.round(runs / PICTURE_S);
-  const few = Math.round(runs / 9);
-  const many = Math.round(runs / 6.5);
+  const shown = filmPictures(runs);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. ${ask.voice} Spoken English.
 
 ${ask.brief}
@@ -229,7 +230,7 @@ A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask
 THE FILM
 - It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}.
 - IT IS A FILM OF PICTURES: about ${shown} of them, three to four and a half seconds each. The viewer wants to see what living here is like, so no good picture of a stop you keep is wasted, and a place worth seeing is not left out for want of a story.
-- That is ${few} to ${many} stops. The ones with something to tell get the long lines. A stop whose facts are thin gets a short line that says what it is and how near, and nine words can be a line. Leave a stop out only when nothing true can be said of it, or it is beside the point. Never leave out the first or the last, nor the stop with the best story. When there is little to say the lines are short, never padded.
+- You may be offered more stops than the film can hold: the time is the only limit. Keep the ones that show most of what living here is like, as many as the time allows. Leave out a second of a kind before a first of another, a stop of which nothing true can be said, and anything beside the point. Never leave out the first or the last, nor the stop with the best story. The stops with something to tell get the long lines; one whose facts are thin gets a short line that says what it is and how near, and nine words can be a line. When there is little to say the lines are short and the film is short: nothing is padded, and no picture is there to fill time.
 - One line a stop, one or two sentences. Vary the length.
 - Each line plays over the pictures you name for it, in the order of its words: one to ${PLACE_PICTURES}, from its own stop, the first always — never more than ${PLACE_PICTURES} of one place. A line at the stop that is the neighborhood itself may play over as many of that stop's pictures as it has words for. When a sentence is about the streets, the houses or the porches, a picture of the neighborhood itself may carry it. No picture twice.
 - A line over one picture has ${wordsOver(1)} words at most; over two, ${wordsOver(2)}; over three, ${wordsOver(3)}; over more, nine or ten words a picture. A line that wants more words wants more of its stop's pictures: name them.

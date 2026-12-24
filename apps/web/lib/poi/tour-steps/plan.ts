@@ -22,7 +22,6 @@ import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import {
   TELLING_MIN_NEAR,
   TELLING_NEAR_M,
-  TELLING_PLACES,
   TELLING_REACH_M,
   type Telling,
   aboutPlace,
@@ -34,16 +33,19 @@ import {
   tellingBrief,
   tellingForCommunity,
   tellingForNeighborhood,
+  tellingPlaces,
   tellingSeconds,
   tellingStops,
   tellingVoice,
 } from '../tour-orchestrator/telling';
 import {
+  PLACE_PICTURES,
   type ScriptAsk,
   TOLD_STILL_MAX_S,
   type ToldScript,
   fillLines,
   fillTold,
+  filmPictures,
   keepStops,
   readScript,
   scriptPrompt,
@@ -479,7 +481,7 @@ async function planFilm(
     : seconds
       ? lengthBudget(seconds, 0).places
       : telling
-        ? TELLING_PLACES
+        ? surrounding.length
         : SURROUNDING_POI_BUDGET;
   // Made again from every candidate each time — see `surroundingCut`.
   // `resolve`'s own score, not `community_pois.ai_score` — nothing has ever
@@ -500,6 +502,32 @@ async function planFilm(
       budget: placeBudget,
     }),
   ];
+
+  // A told film is offered places, the nearest and best first, till their
+  // pictures would fill it one and a half times over: the writer has a choice
+  // to make and the facts are looked up for no more places than that. No count
+  // of places is a rule (`tellingPlaces`).
+  if (telling && !growing && !seconds) {
+    const strongOf = (id: string) =>
+      linkedPhotos.filter(
+        (p) =>
+          p.poi_id === id &&
+          p.status !== 'rejected' &&
+          !crowded.has(p.id) &&
+          (p.picture_rule ?? 0) >= PICTURE_RULE &&
+          (p.ai_score ?? 0) >= STRONG_PICTURE_SCORE,
+      ).length;
+    placeBudget = tellingPlaces(
+      surrounding.length,
+      (n) => {
+        placeBudget = n;
+        return cut()
+          .filter((id) => bucketOf(id) !== 'amenities')
+          .reduce((sum, id) => sum + Math.min(PLACE_PICTURES, Math.max(1, strongOf(id))), 0);
+      },
+      Math.ceil(1.5 * filmPictures()),
+    );
+  }
 
   // The story this film tells (`story.ts`, phase673): which kinds of place it
   // reaches for first, and what the narration is about.

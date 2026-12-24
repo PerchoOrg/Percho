@@ -156,6 +156,18 @@ describe('communityActSlots', () => {
     expect(slots.get('streetscape')).toBe(1);
   });
 
+  it('offers a told film every picture of its streets, when no count is set for them', () => {
+    const slots = communityActSlots(
+      new Map<Amenity, number>([
+        ['pool', 6],
+        ['streetscape', 9],
+      ]),
+      { ceiling: 3, budget: Number.POSITIVE_INFINITY, streets: Number.POSITIVE_INFINITY },
+    );
+    expect(slots.get('pool')).toBe(3);
+    expect(slots.get('streetscape')).toBe(9);
+  });
+
   it('never spends a slot on a photo it could not place', () => {
     // `other` holds the site plan and two elevation renderings. The review
     // table is where one of those gets promoted, by hand.
