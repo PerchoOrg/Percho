@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-24
+- App: new neighborhood tours show more of the place — about twenty photos a tour, each for four or five seconds, where the most recent ones showed fourteen. A place with little history still gets its photo and a short line instead of being left out.
 - Website: the home page shows the app as it is today — four new screens (a neighborhood's page with its Facts, what is around it, Search, Compare) and what they do now: search by your drive to work, compare up to five, homes for sale, asking an agent, five languages
 - Website, for agents: the example of a client's Community Picks page has each place's four figures and its Facts, as the real page does; the steps say five places, a list or a map, and the client's language; a new part shows Messages, with a client's conversation from the app
 - Website, for builders: the line about a "starting price" on a community's card is gone. The card shows the price homes there sell for, the year built, the HOA fee and the schools

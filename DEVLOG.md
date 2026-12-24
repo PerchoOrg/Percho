@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 16:10 UTC — phase1248: a told film is a film of pictures — the rule on main; the board loop to start again
+
+**Owner**, on `/demos/rich-films-v1` (phase1247): 「上 - 再把新加的规则说一遍 补之前内容不足的」.
+**On main** (the four files as tried on Deerlake, Thompson Ridge and Williams Park; untouched on `main` since):
+- `TELLING_PLACES` 11 → 16 (`telling.ts`): the writer is offered sixteen places.
+- The brief (`scriptPrompt`, `told-script.ts`): about one picture every 4.5 s (20 in 90 s), 10 to 14 stops in 90 s, a short line for a stop whose facts are thin and never none, one to four pictures a line; 9 words over one picture, 19 over two, 30 over three, 40 over four (`TOLD_STILL_S` 5), and `readScript` holds the writer to it. The line that names the schools no picture shows may run 8 s, the schools in the order a child goes through them.
+- `fillLines`: after the script, the still held longest past 5 s hands half its words to another picture of its own place that the film does not show; the community's opening and close may take a picture of something of its own that no line tells; no word changes; never past the film's length.
+- A trial's run (`step_results.trial`) stamps no photo `approved` or `pending` (`plan.ts`).
+**Checks**: web typecheck clean; web 2,814 tests (nine new); unreachable ok; lint has main's older errors, the four files clean.
+**Branch `phase1244/told-films-more-pictures`** held the same code under a number main had passed; deleted.
+**Next, in this order**: the reference worktree brought to `main` and `com.percho.board-loop` started again; the boards waiting on /review planned again by the rule, each on a copy of its run so a pass of the old board still renders what he saw; then 「补」 — the films on show given pictures under their own lines, which wants a plan path that keeps a film's lines (not built yet).
+
 ## 2026-12-24 11:00 UTC — phase1251: Android — build 3, with the release check's fixes in
 
 **Objective**: a bundle for Play that holds phase1249 (build 2 was made before it).

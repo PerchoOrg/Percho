@@ -42,6 +42,7 @@ import {
   type ScriptAsk,
   TOLD_STILL_MAX_S,
   type ToldScript,
+  fillLines,
   keepStops,
   readScript,
   scriptPrompt,
@@ -865,11 +866,15 @@ async function planFilm(
   // the reviewer's call (phase1069.8) — stays rejected: until phase1069.9 this
   // stamped it `approved` and undid the reviewer's "the photo itself" (eleven
   // photos, 2026-12-20).
+  //
+  // A trial's run is no film (`cityTellings`): its cut stamps nothing, and the
+  // film's own photos keep what its own plan said of them.
+  const stamps = !run.step_results.trial;
   const promote = linkedPhotos
-    .filter((r) => chosen.has(r.id) && r.status !== 'approved' && r.status !== 'rejected')
+    .filter((r) => stamps && chosen.has(r.id) && r.status !== 'approved' && r.status !== 'rejected')
     .map((r) => r.id);
   const demote = linkedPhotos
-    .filter((r) => !chosen.has(r.id) && r.status === 'approved')
+    .filter((r) => stamps && !chosen.has(r.id) && r.status === 'approved')
     .map((r) => r.id);
   // Chunked for the same 8 KB header limit as the read above: `demote` is now
   // community-wide, so it is no longer bounded by one cut's worth of photos.
@@ -1598,12 +1603,13 @@ async function tellFilm(
     (text) => readScript(text, ask),
   );
   if (!best) throw new Error('no script came back');
-  const shots = toldShots(best.lines);
+  const lines = fillLines(best.lines, told, ask.seconds);
+  const shots = toldShots(lines);
   const sections = buildSections(shots, TOUR_XFADE_S, true);
   const narration: NarrationResult = {
     ok: true,
     sections,
-    segments: best.lines.flatMap((line, i) => {
+    segments: lines.flatMap((line, i) => {
       const at = sections[i];
       if (!at) return [];
       const { index, startClip, endClip, startS, endS } = at;
