@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 01:10 UTC — phase1214.1: OTA — Community Picks hold five, Facts on each community of a list; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary cea209e9a bebf785c4 -- apps/mobile packages/shared` less `app.json` (phase1214's app side, 12 files — everything on main's app paths since phase1211.1 but the build number), on phase1211.1's tags, in ws6 (claimed `ota1214`), with `/tmp/percho-scratch/ota1214/run.sh` / `all.sh`. All four rehearsed first (`DRY=1`: fingerprint, tsc, tests, export), then published; the newest update per runtime was its base before each, and nothing foreign came between.
+- 36 → `b1caf914-8775-4d17-a1ad-2f77977bf212`, 1552/1552
+- 37 → `88ba7708-e11c-4398-b5d2-1e620d46d3fc`, 1555/1555
+- 34 → `63442982-1242-4906-9e6f-f1cee270a331`, 1552/1552
+- 33 → `f83f9a76-0660-489a-a938-d643a6caee31`, 1546/1546
+**Next bases: 36 `ota/b1caf914-8775-4d17-a1ad-2f77977bf212`, 37 `ota/88ba7708-e11c-4398-b5d2-1e620d46d3fc`, 34 `ota/63442982-1242-4906-9e6f-f1cee270a331`, 33 `ota/f83f9a76-0660-489a-a938-d643a6caee31`.** Tags on origin. Each tree equals main at `bebf785c4` for the app's paths less its own native part.
+**Not sent**: 43 (TestFlight Internal, cut before phase1214): 1.3.0's next build from main has these.
+**Not seen on a device.** Undo: `eas update:rollback --channel production`, a runtime at a time.
+**Next steps**: his look on the phone (Agent → Send picks, step 2; Preview of any list; a list opened as its client). With the phones moved over, the server's limit on a new list can go from ten to five.
+
 ## 2026-12-24 00:36 UTC — phase1214: Community Picks hold five; each community's Facts on the client's page and in the app; the translation job had never run
 
 **Objective**: owner on `/demos/picks-facts-v1`: 「只加facts」 (no comparison table), 「可以」 (the trade-offs are always shown to the client; no switch for the agent).
