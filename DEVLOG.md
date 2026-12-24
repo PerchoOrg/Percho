@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 00:05 UTC — phase1211.1: OTA — the community side-by-side and a place's Facts; 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「ota」.
+**OTA**: one patch, `git diff --binary 451a1bb1a cea209e9a -- apps/mobile packages/shared` (phase1210's app side, 16 files — everything on main's app paths since phase1191.1 but the build number), on phase1191.1's tags, in ws5 (claimed `ota1210`), with phase1191's `run.sh` / `all.sh` carrying phase1210's seen-applied greps and two of phase1191's not-lost ones. All four rehearsed first (`DRY=1`: fingerprint, tsc, tests, export), then published; the newest update per runtime was its base before each, and nothing foreign came between.
+- 36 → `0fca9ef6-00f2-44f5-9f55-dd1e29a35950`, 1551/1551
+- 37 → `82f3c977-8f66-4a0d-b603-db0f5d34c386`, 1554/1554
+- 34 → `b5cd5726-647d-4e8b-9b73-7be8c009fdc0`, 1551/1551
+- 33 → `5b163995-75be-48e0-b53d-c0d0d3e0a852`, 1545/1545
+**Next bases: 36 `ota/0fca9ef6-00f2-44f5-9f55-dd1e29a35950`, 37 `ota/82f3c977-8f66-4a0d-b603-db0f5d34c386`, 34 `ota/b5cd5726-647d-4e8b-9b73-7be8c009fdc0`, 33 `ota/5b163995-75be-48e0-b53d-c0d0d3e0a852`.** Tags on origin. Each tree equals main at `cea209e9a` for the app's paths less its own native part (36 / 34: the device id and the rating sheet; 37: the rating sheet; 33: those and push).
+**Not sent**: 42 (taken back from review, no users) and 43 (phase1212's build number, another session's store build — it is main, so it has these already).
+**Not seen on a device.** The fact lines are English until the hourly translation job has been over them. Undo: `eas update:rollback --channel production`, a runtime at a time.
+**Next steps**: his look on the phone (Saved → Compare with two to five communities; any filmed community's page, under its name); his scan of `/demos/facts-scan-v1`.
+
 ## 2026-12-23 23:05 UTC — phase1211: the facts are live in the profiles; a school is near, never "zoned"; the page of every line for his scan (`/demos/facts-scan-v1`)
 
 **Objective**: after phase1210's merge — write the profiles, and give the owner the page he said 「可以」 to: every fact, before any of it is on a phone.

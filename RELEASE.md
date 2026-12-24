@@ -21,6 +21,9 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-24
+- App: the rebuilt Compare and the Facts on a neighborhood's page are on phones now — they arrive by themselves on the current versions, with no App Store update needed
+
 ### 2026-12-23
 - App: Compare is rebuilt. Pick two to five saved neighborhoods and it opens on Facts — what each place has that the others do not, and the trade-off of living there — then Trade-off (price, home size, lot, year built, HOA fee, the rush-hour drive, the nearest groceries, park and hospital, and the schools: one bar a neighborhood, the one worth having in green), Community (what the association shares) and Homes (what the homes are, and what a month of holding one costs). A budget or a place of work set in Search is used without asking again. On phones with the next update
 - App: a neighborhood's page now opens with Facts under its name — two things good to know and two trade-offs, and one tap for all of them with the reason and the source of each. 276 filmed neighborhoods have them
