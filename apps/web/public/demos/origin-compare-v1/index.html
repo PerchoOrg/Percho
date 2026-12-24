@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>外地来的买家：怎么知道他在哪，卡片上怎么写</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA; --mark:#B4541A;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:20px;margin:40px 0 6px;padding-top:16px;border-top:2px solid #111}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.ctl{position:sticky;top:0;z-index:60;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctl span{font-size:13px;color:#666;flex-basis:100%}
+.ctl span.in{flex-basis:auto;margin-right:2px;font-weight:600;color:#333}
+.row{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.lbl.rec::after{content:"我推荐";font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}
+.lbl.old{color:#777}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul,.ask ol{margin:4px 0;padding-left:22px}
+table.t{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px;width:100%;max-width:800px;margin-top:10px}
+table.t th,table.t td{padding:8px 12px;border-bottom:1px solid #EEE;text-align:left;vertical-align:top;line-height:1.55}
+table.t th{background:#F6F6F4;font-weight:700;font-size:13px;color:#555}
+table.t td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t a{color:var(--green)}
+
+/* how the place is known */
+.steps{display:flex;gap:10px;flex-wrap:wrap;max-width:800px;margin:12px 0 4px}
+.stp{flex:1 1 170px;background:#fff;border:1px solid #D6D6D2;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#333}
+.stp b{display:block;font-size:14.5px;color:var(--ink);margin-bottom:2px}
+.stp i{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:9px;min-width:18px;height:18px;line-height:18px;text-align:center;margin-right:6px}
+.stp code{font:12px ui-monospace,Menlo,monospace;background:#F1F1EE;border-radius:4px;padding:1px 4px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:50}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:49;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:55}
+.slot{position:absolute;top:191px;left:11px;width:368px;height:537px}
+.film{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#2a2a2a center/cover no-repeat;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92) 100%)}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.prog{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.prog i{display:block;height:3px;width:9%;border-radius:2px;background:#fff}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2}
+.act{display:flex;flex-direction:column;align-items:center;gap:5px}
+.act i{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.act span{font-size:11.5px;line-height:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.blk{position:absolute;left:19px;top:60.5px;width:352px;z-index:3;background:#fff}
+
+/* the block above a city's card, as the app draws it */
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;margin-left:auto;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--border)}
+.figs>div{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}
+.figs>div.first{align-items:flex-start}
+.figs>div.last{align-items:flex-end}
+.figs b,.figs em{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.figs .first b,.figs .first em{text-align:left}
+.figs .last b,.figs .last em{text-align:right}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums}
+.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.figs .rule{flex:0 0 0;align-self:center;height:36px;margin:0 4px;border-left:.5px solid var(--border)}
+/* my pointer, not part of the design */
+.pt::after{content:"";position:absolute;left:-5px;right:-5px;top:-5px;bottom:-5px;border:1.5px dashed var(--mark);border-radius:8px;pointer-events:none}
+
+/* a city's page, scrolled to its name band */
+.band{position:absolute;left:0;right:0;top:47px;height:108px;background:var(--green);color:#fff;padding:14px 20px 0}
+.band h3{font-size:28px;font-weight:700;margin:0;letter-spacing:-.3px}
+.band .sub{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:14px;color:rgba(255,255,255,.78)}
+.band .go{background:#fff;color:var(--green);font-weight:700;font-size:13.5px;border-radius:999px;padding:5px 12px}
+.ranks{position:absolute;top:171px;left:20px;display:flex;gap:10px;white-space:nowrap}
+.rank{flex:0 0 auto;width:152px;height:112px;border:1px solid var(--border);border-radius:14px;padding:11px 12px;white-space:normal}
+.rank b{font-size:25px;font-weight:800;color:var(--green)}
+.rank s{text-decoration:none;font-size:12px;color:var(--ink2);margin-left:6px}
+.rank p{margin:3px 0 4px;font-size:13.5px;font-weight:600;line-height:1.3}
+.rank em{font-style:normal;font-size:11.5px;color:var(--ink2)}
+.tiles{position:absolute;top:297px;left:20px;right:20px;display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.tile{position:relative;padding:14px 0 14px;border-bottom:.5px solid var(--border);height:124px}
+.tile h4{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700;margin:0 0 5px}
+.tile h4 svg{flex:0 0 auto}
+.tile b{font-size:24px;font-weight:800;display:block;letter-spacing:-.3px}
+.tile em{font-style:normal;font-size:13px;color:var(--ink2);display:block;margin-top:5px;line-height:1.3}
+.tile.ghost{opacity:.28}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:104px;background:#fff;border-radius:24px 24px 0 0;z-index:41;padding:9px 20px 0}
+.grab{width:38px;height:5px;border-radius:3px;background:#D0D0D0;margin:0 auto 14px}
+.sheet h3{font-size:22px;margin:0;font-weight:700;letter-spacing:-.2px}
+.sheet .who{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink2);margin-top:5px}
+.sheet .who u{position:relative;color:var(--green);font-weight:700;text-decoration:none}
+.lanes{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;margin-top:15px;padding-bottom:8px;border-bottom:.5px solid var(--border);font-size:13px;font-weight:700}
+.m{padding:10px 0 11px;border-bottom:.5px solid var(--border)}
+.m .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:600}
+.m .hd span{font-size:12px;color:var(--ink2);font-weight:500}
+.m .hd>span{flex:0 0 auto;margin-left:8px}
+.m .two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;margin-top:4px}
+.m .two b{font-size:20px;font-weight:700;display:block;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+.m .two .win b{color:var(--green)}
+.m .bar{height:4px;border-radius:2px;background:#EEE;margin-top:5px}
+.m .bar i{display:block;height:4px;border-radius:2px;background:#BDBDBD}
+.m .win .bar i{background:var(--green)}
+.srcl{font-size:11px;color:#8A8A8A;margin-top:9px}
+.none{display:flex;align-items:center;justify-content:center;height:100%;font-size:14px;color:#777;text-align:center;padding:0 40px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>外地来的买家：怎么知道他在哪，卡片上怎么写</h1>
+<div class="lead">
+<p>你问了两件事：<b>怎么判断他在 Seattle</b>，<b>怎么呈现</b>。这页三段：① 怎么知道，② feed 卡上那一行，③ Explore 页里的一格和点开的表。</p>
+<p>不加开场问题，不加新的屏，片子照常放。app 里什么都没改，这只是画出来给你看。</p>
+<p>数字都是真的（2026 年 11 月的公开数据，来源在最下面），只有 Suwanee 等城市卡上的四个数字是今天 feed 里发的。</p>
+</div>
+
+<div class="ctl">
+  <span class="in">假装这台手机在</span>
+  <button data-o="sea" class="on">Seattle</button><button data-o="sf">Bay Area</button><button data-o="ny">New York</button><button data-o="local">Atlanta（本地人）</button>
+  <span class="in" style="margin-left:10px">看哪张卡</span>
+  <button data-c="0" class="on">Suwanee</button><button data-c="1">Atlanta</button><button data-c="2">Johns Creek</button>
+  <span>下面所有手机一起变。</span>
+</div>
+
+<h2 class="sec">① 怎么知道他在 Seattle</h2>
+<div class="lead">
+<p>不问他，也不要定位权限。手机每次打开 app 都要向 percho.co 要 feed，这个请求本来就带着手机的网络地址；我们的服务器托管方（Vercel）会在每个请求上附一行「这个地址大致在哪个城市」。</p>
+</div>
+<div class="steps">
+  <div class="stp"><b><i>1</i>手机要 feed</b>和现在一样的那一次请求，手机上不多做任何事。</div>
+  <div class="stp"><b><i>2</i>请求上带着城市</b>Vercel 附的：<code>city: Bellevue</code>、<code>region: WA</code>、经纬度。精确到城市，不到街道。</div>
+  <div class="stp"><b><i>3</i>归到一个地区</b>Bellevue 属于 Seattle 这个都会区。前 100 个都会区各有一行数字，就是之前说的「第一圈」。</div>
+  <div class="stp"><b><i>4</i>随 feed 发回一个词</b>「Seattle」和它的几个数字。手机拿它去写 ② 和 ③。服务器不存。</div>
+</div>
+<table class="t">
+<tr><th>手机在哪</th><th>他看到什么</th></tr>
+<tr><td>亚特兰大一带</td><td>和今天完全一样，什么都不多。</td></tr>
+<tr><td>Seattle、Bay Area、New York……（前 100 个都会区）</td><td>② 的那一行，③ 的那一格。</td></tr>
+<tr><td>小地方、国外、判断不出来</td><td>和今天完全一样。宁可不写，不猜。</td></tr>
+<tr><td>开着 VPN，或者人在出差</td><td>会判断错。所以 ③ 的表里有一个 <b>Change</b>，他自己改一次，之后以他选的为准（记在手机上）。</td></tr>
+</table>
+<div class="lead" style="margin-top:12px">
+<p><b>另外两种办法</b>，我不推荐但你可以选：</p>
+<ul>
+<li><b>问一次</b>「Where do you live now?」。最准，但你在 phase786 定过：没有明显好处的问题只会让人走，「你住不住这儿」那一问当时就退掉了。</li>
+<li><b>完全不判断</b>，③ 的那一格默认写「Compare with where you live」，他点进去自己选城市。最干净，但大多数人不会去点。</li>
+</ul>
+<p><b>要核对的一件事</b>：用网络地址推断城市，Apple 的 App Privacy 可能要申报「粗略位置」。你刚把 App Privacy 改到 1.3.0，真做之前我先查清楚再告诉你要不要再改。</p>
+</div>
+
+<h2 class="sec">② Feed 卡：只动价格下面那行灰字</h2>
+<div class="lead"><p>卡片不加行、不加格。四个数字还是四个，只有 price 下面的灰字从「median price」换成和他所在地的比较。橙色虚线框是我标出来让你找的，真做没有框。</p></div>
+<div class="row" id="cards"></div>
+
+<h2 class="sec">③ Explore 页：一格，点开是表</h2>
+<div class="lead"><p>城市页的小格里多一格（外地来的人才有），一个数字一句话，和旁边的 Safety、Schools 同一个写法。点开是 sheet，表在这里，不在 feed 里。左边是页面，右边是点开以后。</p></div>
+<div class="row" id="explore"></div>
+
+<div class="ask">
+  <h2>回我三个字母</h2>
+  <ol>
+    <li><b>怎么知道他在哪</b>：<b>A</b> 网络地址 + 表里可改（我推荐）；<b>B</b> 开场问一次；<b>C</b> 不判断，他自己选。</li>
+    <li><b>Feed 卡</b>：<b>A</b> 写他那边的价格（「Seattle $703K」）；<b>B</b> 写差多少（「12% under Seattle」）；<b>C</b> 卡上什么都不动，只在 Explore 里。</li>
+    <li><b>Explore 的格和表</b>：这样可以吗？六行里要加哪行、去哪行？</li>
+  </ol>
+  <p><b>我自己不放心的两点，先告诉你：</b></p>
+  <ul>
+    <li>卡上 Suwanee 的 $620K 是这个城市成交的中位价，Seattle 的 $703K 是 Zillow 给整个 Seattle 地区的典型房价，两个不是同一种数。真做的时候两边要用同一种（都用 Zillow 的），Suwanee 那个数会和现在卡上的略有出入，到时候给你看差多少。</li>
+    <li>「Bay Area」这里用的是 San Francisco–Oakland 都会区的数；人在 San Jose 一带的会用 San Jose 自己的（典型房价 $1.5M）。</li>
+  </ul>
+</div>
+
+<h2 class="sec">这页用到的数字</h2>
+<table class="t" id="nums"></table>
+<div class="lead" style="margin-top:10px"><p id="srcs"></p></div>
+</div>
+
+<script>
+const IMG = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=1100`;
+// The city cards as the live feed sent them on 2026-12-24.
+const CITIES = [
+  { n:"Suwanee", w:"Gwinnett County, GA", u:"dfe3c478f621f2a01d43535786e131d4", price:620000, c:[["$620K","median price"],["62 min","to Atlanta"],["86K","people"],["Excellent","schools"]] },
+  { n:"Atlanta", w:"Fulton County, GA", u:"88a35109a2ba8eeace9b91c8018de3b2", price:435000, c:[["$435K","median price"],["13 min","to airport"],["894K","people"],["90.5%","grad rate"]] },
+  { n:"Johns Creek", w:"Fulton County, GA", u:"e7210556f6932ab359f110cd61637103", price:780000, c:[["$780K","median price"],["62 min","to Atlanta"],["82K","people"],["Top-rated","schools"]] },
+];
+// Where the phone is: the area's own figures. Sources in SOURCES below; read 2026-12-24.
+const ATL = { short:"Atlanta", area:"Atlanta area", zhvi:369231, ppsf:191, tax:4.99, ptax:0.79, rpp:99.9, hot:47.1 };
+const ORIGINS = {
+  sea: { short:"Seattle", from:"From Seattle", area:"Seattle area", zhvi:702623, ppsf:417, tax:0, ptax:0.75, rpp:111.9, hot:3.8 },
+  sf: { short:"Bay Area", from:"From the Bay Area", area:"Bay Area", zhvi:1118402, ppsf:620, tax:9.3, ptax:0.70, rpp:116.5, hot:4.2 },
+  ny: { short:"New York", from:"From New York", area:"New York area", zhvi:725529, ppsf:494, tax:5.9, taxNote:"+3.9% in NYC", ptax:1.30, rpp:113.8, hot:17.4 },
+};
+const trim = v => String(Number(v.toFixed(2)));
+const MEASURES = [
+  { k:"zhvi", label:"Typical home value", zh:"典型房价（Zillow，2026 年 11 月）", f:"money", better:"low", apart:(a, b) => `${money(Math.abs(a - b))} apart` },
+  { k:"ppsf", label:"Price per sq ft", zh:"每平方英尺挂牌价（Realtor.com，2026 年 11 月）", f:"usd", better:"low", apart:(a, b) => `${(Math.max(a, b) / Math.min(a, b)).toFixed(1)}×` },
+  { k:"tax", label:"State income tax <span>· a couple at $200K</span>", zh:"州所得税（夫妻合报、应税收入 20 万那一档，2026）", f:"pct", better:"low", apart:(a, b) => `${trim(Math.abs(a - b))} pts apart` },
+  { k:"ptax", label:"Property tax <span>· of home value, a year</span>", zh:"房产税占房价（州，Tax Foundation，2024 年数据）", f:"pct2", better:"low", apart:(a, b) => `${trim(Math.abs(a - b))} pts apart` },
+  { k:"rpp", label:"Everyday prices <span>· U.S. = 100</span>", zh:"物价水平（BEA，2025，全美 = 100）", f:"idx", better:"low", apart:(a, b) => `${Math.round((Math.max(a, b) / Math.min(a, b) - 1) * 100)}% apart` },
+  { k:"hot", label:"Days above 90°F <span>· a year</span>", zh:"一年里 90°F 以上的天数（NOAA 1991–2020）", f:"days", better:"low", apart:(a, b) => `${Math.round(Math.abs(a - b))} days apart` },
+];
+const LOSES = { tax:"有州所得税", ptax:"房产税率高一点", hot:"夏天热", rpp:"物价", zhvi:"房价", ppsf:"单价" };
+const SOURCES = `来源，都是 2026-12-24 读的：典型房价是 <a href="https://www.zillow.com/research/data/">Zillow Home Value Index</a>（都会区，2026-11-30）；每平方英尺挂牌价是 <a href="https://www.realtor.com/research/data/">Realtor.com 的都会区月度数据</a>（2026 年 11 月）；州所得税是各州税务局 2026 年的税率表（Georgia 4.99% 来自 <a href="https://dor.georgia.gov/taxes/important-tax-updates">Georgia DOR</a>，Tax Foundation 1 月 1 日的表还印着 5.19%；Washington 对工资不征税；California 9.3%、New York 5.9% 是夫妻合报应税收入 20 万所在的那一档，纽约市居民另加 3.876%）；房产税是 <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation</a> 的州有效税率（2024 年数据）；物价是 <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA Regional Price Parities</a>（都会区，2025）；高温天数是 <a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals">NOAA 1991–2020 气候常年值</a>（Hartsfield-Jackson、Sea-Tac、SFO、Central Park）。真做的时候房产税会换成都会区自己的数（Census，要申请一个免费的 key）。`;
+const money = v => (v >= 999500 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000)}K`);
+const gap = (city, o) => { const p = Math.round((city.price / o.zhvi - 1) * 100); return p === 0 ? `same as ${o.short}` : `${Math.abs(p)}% ${p < 0 ? "under" : "over"} ${o.short}`; };
+
+let origin = "sea", cityIx = 0;
+
+const ICON = {
+  sound:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>`,
+  info:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="#181B18"/></svg>`,
+  chev:`<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="#8A8A8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5.5 5.5-5.5 5.5"/></svg>`,
+};
+const svgTab = {
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2" fill="rgba(14,69,52,.22)"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  msg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4.5 5.5h15v10.5h-8l-4 3.5V16h-3z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>`,
+};
+const tabbar = `<div class="tabbar"><div class="on">${svgTab.feed}Feed</div><div>${svgTab.search}Search</div><div>${svgTab.saved}Saved</div><div>${svgTab.msg}Messages</div><div>${svgTab.you}You</div></div>`;
+const chrome = (inner, bar = true) => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}${bar ? tabbar : ""}<div class="home-ind"></div></div></div>`;
+
+// ── ② the feed card ─────────────────────────────────────────────────────
+const SLOTS = { plain:[78, 79, 50, 81], a:[96, 72, 46, 78], b:[112, 66, 44, 74] };
+const CARD_STYLES = [
+  { key:"now", label:"现在", tag:"今天的卡", old:true, slots:SLOTS.plain, first: () => null,
+    cap: () => "今天的卡。本地人以后看到的也还是这张。" },
+  { key:"a", label:"A", tag:"写他那边的价格", rec:true, slots:SLOTS.a, first: (c, o) => `${o.short} ${money(o.zhvi)}`,
+    cap: (c, o) => `灰字换成 <b>${o.short} ${money(o.zhvi)}</b>：上面是这里的价格，下面是他熟悉的那个价格。两个数自己摆在一起，不替他下结论。` },
+  { key:"b", label:"B", tag:"写差多少", slots:SLOTS.b, first: (c, o) => gap(c, o),
+    cap: (c, o) => `灰字换成 <b>${gap(c, o)}</b>：替他算好了。更直接，但更长（挤掉别的格一点宽度），而且贵的地方要老实写「over」。切到 Johns Creek 看。` },
+  { key:"c", label:"C", tag:"卡上不动", slots:SLOTS.plain, first: () => null,
+    cap: () => "卡片和今天一样，比较只在 ③ 的 Explore 页里。feed 最干净，但他不点进 Explore 就不知道有这回事。" },
+];
+const block = (c, s, o) => {
+  const lbl = o ? s.first(c, o) : null;
+  const cells = c.c.map((x, i) => (i === 0 && lbl ? [x[0], lbl, true] : x));
+  const slots = lbl ? s.slots : SLOTS.plain;
+  return `<div class="nl"><div class="tag"><b>City</b><i></i></div><div class="nm" data-fit="26" data-min=".55">${c.n}</div></div>
+  <div class="wh">${c.w}</div>
+  <div class="figs">${cells.map((x, i) => `${i ? '<i class="rule"></i>' : ""}<div class="${i === 0 ? "first" : i === 3 ? "last" : ""}${x[2] ? " pt" : ""}" style="width:${slots[i]}px"><b data-fit="17" data-min=".75">${x[0]}</b><em data-fit="12.5" data-min=".8">${x[1]}</em></div>`).join("")}</div>`;
+};
+const film = c => `<div class="slot"><div class="film" style="background-image:url('${IMG(c.u)}')"><div class="scrim"></div>
+  <div class="discs"><i>${ICON.sound}</i><i>${ICON.heart}</i><i>${ICON.share}</i></div>
+  <div class="acts"><div class="act"><i>${ICON.home}</i><span>Community</span></div><div class="act"><i>${ICON.info}</i><span>Explore</span></div></div>
+  <div class="prog"><i></i></div></div></div>`;
+function drawCards() {
+  const c = CITIES[cityIx], o = ORIGINS[origin];
+  document.getElementById("cards").innerHTML = CARD_STYLES.map(s => `<div class="col">
+    <div class="lbl${s.rec ? " rec" : ""}${s.old ? " old" : ""}">${s.label}<small>${s.tag}</small></div>
+    ${chrome(`<div class="blk">${block(c, s, o)}</div>${film(c)}`)}
+    <div class="cap">${o ? s.cap(c, o) : (s.key === "now" ? s.cap() : "手机在亚特兰大：和「现在」一模一样。")}</div></div>`).join("");
+}
+
+// ── ③ the city's page and the sheet ─────────────────────────────────────
+const RANKS = [["#1", "in Georgia", "Best Places to Live for Families", "Fortune · 2024 ↗"], ["#6", "in the U.S.", "Suburbs for city-like living", "StorageCafe · 2024 ↗"], ["#10", "in the U.S.", "Best Places to Live", "Money · 2007 ↗"]];
+const times = (o) => (o.ppsf / ATL.ppsf).toFixed(1) + "×";
+const tile = (h, b, e, cls = "") => `<div class="tile ${cls}"><h4>${h}${ICON.chev}</h4><b>${b}</b><em>${e}</em></div>`;
+const page = (c, o) => `<div class="band"><h3>${c.n}</h3><div class="sub">${c.w}<span class="go">Browse communities ›</span></div></div>
+  <div class="ranks">${RANKS.map(r => `<div class="rank"><b>${r[0]}</b><s>${r[1]}</s><p>${r[2]}</p><em>${r[3]}</em></div>`).join("")}</div>
+  <div class="tiles">
+    ${o ? tile(o.from, times(o), "the space for the same price", "pt") : ""}
+    ${tile("Safety", "Well below", "Georgia's violent-crime rate")}
+    ${tile("Schools", "#6", "in Georgia · North Gwinnett Middle School")}
+    ${tile("Cost", "…", "", "ghost")}${tile("Homes here", "…", "", "ghost")}${o ? "" : tile("Coming up", "…", "", "ghost")}
+  </div>`;
+const fmt = { money, usd: v => `$${v}`, pct: v => (v === 0 ? "None" : `${v}%`), pct2: v => `${v.toFixed(2)}%`, idx: v => v.toFixed(1), days: v => `${Math.round(v)}` };
+// Neither end is "the better one" when the two are within a twentieth of each other.
+const wins = (m, a, b) => (Math.abs(a - b) <= Math.max(a, b) * 0.05 ? "" : (a < b) === (m.better === "low") ? "o" : "a");
+const loses = o => MEASURES.filter(m => wins(m, o[m.k], ATL[m.k]) === "o").map(m => LOSES[m.k]).join("、");
+function rows(o) {
+  return MEASURES.map(m => {
+    const a = o[m.k], b = ATL[m.k];
+    const max = Math.max(a, b) || 1;
+    const win = wins(m, a, b);
+    const lane = (v, me, note) => `<div class="${win === me ? "win" : ""}"><b>${fmt[m.f](v)}${note ? `<span style="font-size:12px;font-weight:500;color:#5E5E5E"> ${note}</span>` : ""}</b><div class="bar"><i style="width:${Math.max(v / max * 100, v ? 4 : 0)}%"></i></div></div>`;
+    return `<div class="m"><div class="hd"><div>${m.label}</div><span>${m.apart(a, b)}</span></div><div class="two">${lane(a, "o", o[m.k + "Note"])}${lane(b, "a", ATL[m.k + "Note"])}</div></div>`;
+  }).join("");
+}
+const sheet = o => `<div class="dim"></div><div class="sheet"><div class="grab"></div>
+  <h3>${o.from}</h3>
+  <div class="who">The Atlanta area beside the ${o.area}<u class="pt">Change</u></div>
+  <div class="lanes"><div>${o.area}</div><div>Atlanta area</div></div>
+  ${rows(o)}
+  <div class="srcl">Zillow · Realtor.com · state tax tables · Tax Foundation · BEA · NOAA</div></div>`;
+function drawExplore() {
+  const c = CITIES[0], o = ORIGINS[origin];
+  const cols = [
+    { label:"页面", tag:"多一格", inner: page(c, o), cap: o ? `第一格是新的：<b>${o.from} · ${times(o)}</b>，同样的钱能买到几倍的面积。只有手机不在亚特兰大的人有这一格；本地人的页面不变。` : "手机在亚特兰大：没有这一格，页面和今天一样。" },
+    { label:"点开", tag:"表在这里", inner: page(c, o) + (o ? sheet(o) : ""), cap: o ? `两列：他那边、亚特兰大这边。每行一个数加一条细线，对买家更好的那一头是深绿，差不多的两头都不标。<b>亚特兰大输的行照样写</b>（${loses(o)}）。右上 Change 可以换成别的地区。这张表整个亚特兰大地区共用一张，从哪个城市页点进来都一样。` : "没有这一格，也就没有这张表。" },
+  ];
+  document.getElementById("explore").innerHTML = cols.map(k => `<div class="col"><div class="lbl">${k.label}<small>${k.tag}</small></div>${chrome(k.inner, false)}<div class="cap">${k.cap}</div></div>`).join("");
+}
+
+// the figures, as a table
+function drawNums() {
+  const os = ["sea", "sf", "ny"].map(k => ORIGINS[k]);
+  document.getElementById("nums").innerHTML = `<tr><th></th>${os.map(o => `<th>${o.area}</th>`).join("")}<th>Atlanta area</th></tr>` +
+    MEASURES.map(m => `<tr><td>${m.zh}</td>${[...os, ATL].map(o => `<td class="n">${fmt[m.f](o[m.k])}${o[m.k + "Note"] ? ` <small>${o[m.k + "Note"]}</small>` : ""}</td>`).join("")}</tr>`).join("");
+  document.getElementById("srcs").innerHTML = SOURCES;
+}
+
+function measure(text, css) {
+  const s = document.createElement("span");
+  s.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;${css}`;
+  s.textContent = text;
+  document.body.appendChild(s);
+  const w = s.getBoundingClientRect().width;
+  s.remove();
+  return w;
+}
+const natural = el => {
+  const cs = getComputedStyle(el);
+  return measure(el.textContent, `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};letter-spacing:${cs.letterSpacing};font-variant-numeric:${cs.fontVariantNumeric}`);
+};
+const zoomOf = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--z")) || 1;
+function fitAll() {
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    const base = Number(el.dataset.fit), min = base * Number(el.dataset.min);
+    let s = base;
+    el.style.fontSize = s + "px";
+    while (natural(el) > el.getBoundingClientRect().width / zoomOf() + 0.05 && s > min) { s -= 0.25; el.style.fontSize = s + "px"; }
+  });
+}
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+function draw() { setZoom(); drawCards(); drawExplore(); fitAll(); }
+const q = new URLSearchParams(location.search);
+if (q.get("o") && (q.get("o") === "local" || ORIGINS[q.get("o")])) origin = q.get("o");
+if (q.get("c") && CITIES[Number(q.get("c"))]) cityIx = Number(q.get("c"));
+const sync = () => document.querySelectorAll(".ctl button").forEach(b => b.classList.toggle("on", b.dataset.o ? b.dataset.o === origin : Number(b.dataset.c) === cityIx));
+document.querySelectorAll(".ctl button").forEach(b => b.addEventListener("click", () => { if (b.dataset.o) origin = b.dataset.o; else cityIx = Number(b.dataset.c); sync(); draw(); }));
+sync(); drawNums(); draw();
+window.addEventListener("resize", draw);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
