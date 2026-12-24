@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Greater Atlanta 和 Greater Seattle：卡、影片、Explore 页</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA; --mark:#B4541A; --gold:#D8A84A;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:20px;margin:40px 0 6px;padding-top:16px;border-top:2px solid #111}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.row{display:flex;gap:28px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul,.ask ol{margin:4px 0;padding-left:22px}
+.srcs{font-size:13px;line-height:1.7;color:#555;max-width:800px;margin-top:22px}
+.srcs a{color:var(--green)}
+.srcs p{margin:0 0 8px}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.scr.long{height:auto;padding-bottom:34px}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:50}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:49;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:55}
+
+/* ── a feed card, playing ── */
+.slot{position:absolute;top:191px;left:11px;width:368px;height:537px}
+.film{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#2a2a2a;box-shadow:0 16px 38px rgba(32,28,22,.085),0 3px 10px rgba(32,28,22,.05)}
+.film .pic{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .7s}
+.film .pic.on{opacity:1}
+.film .scrim{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.46) 0%,rgba(0,0,0,0) 50%),linear-gradient(to bottom,rgba(0,0,0,0) 50%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.92) 100%)}
+.discs{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:2}
+.discs i{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.prog{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);z-index:2}
+.prog i{display:block;height:3px;width:0;border-radius:2px;background:#fff;transition:width .5s linear}
+.sub{position:absolute;left:24px;right:92px;bottom:26px;color:#fff;font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.32;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:2}
+.act{display:flex;flex-direction:column;align-items:center;gap:5px}
+.act i{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.act span{font-size:11.5px;line-height:14px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.rail{position:absolute;left:18px;top:64px;height:190px;z-index:3;display:flex;flex-direction:column;justify-content:space-between;border-left:1.5px solid rgba(255,255,255,.35)}
+.rail span{position:relative;padding-left:12px;font-size:12px;font-weight:500;color:rgba(255,255,255,.78);text-shadow:0 1px 3px rgba(0,0,0,.6);line-height:1;cursor:pointer}
+.rail span::before{content:"";position:absolute;left:-4px;top:3px;width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.6)}
+.rail span.on{color:#fff;font-weight:700}
+.rail span.on::before{left:-2.5px;top:-5px;width:3px;height:22px;border-radius:2px;background:#fff}
+.big{position:absolute;left:30px;right:96px;top:282px;color:#fff;z-index:2;opacity:0;transition:opacity .5s;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.big.on{opacity:1}
+.big b{display:block;font-family:var(--serif);font-size:44px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.big i{display:block;width:34px;height:3px;background:var(--gold);margin:10px 0 9px}
+.big span{display:block;font-size:14px;line-height:1.3;font-weight:500}
+.big small{display:block;font-size:9.5px;opacity:.75;margin-top:5px}
+.blk{position:absolute;left:19px;top:60.5px;width:352px;z-index:3;background:#fff}
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;margin-left:auto;font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--border)}
+.figs>div{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center}
+.figs>div.first{align-items:flex-start}
+.figs>div.last{align-items:flex-end}
+.figs b,.figs em{display:block;max-width:100%;white-space:nowrap;text-align:center}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green);font-variant-numeric:tabular-nums}
+.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.figs .rule{flex:0 0 0;align-self:center;height:36px;margin:0 4px;border-left:.5px solid var(--border)}
+
+/* ── the script, a chapter a block ── */
+.script{margin-top:18px;max-width:414px}
+.chap{background:#fff;border-radius:16px;padding:12px 14px 6px;margin-bottom:10px}
+.chap h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.chap h3 small{font-size:12px;font-weight:500;color:#777}
+.ln{display:flex;gap:11px;padding:8px 0;border-top:1px solid #efefeb;cursor:pointer}
+.ln .th{flex:0 0 54px;height:78px;border-radius:8px;background:#2a2a2a center/cover}
+.ln p{margin:0;font-family:var(--serif);font-size:14.5px;line-height:1.5;color:#222}
+.ln em{display:block;font-family:var(--ui);font-style:normal;font-size:12px;color:var(--green);font-weight:700;margin-top:4px}
+.ln.now{background:#f3f6f4;margin:0 -8px;padding:8px}
+
+/* ── an area's page ── */
+.pg{padding-top:47px}
+.band{background:var(--green);color:#fff;padding:14px 20px 16px}
+.band h3{font-size:28px;font-weight:700;margin:0;letter-spacing:-.3px}
+.band .sb{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:14px;color:rgba(255,255,255,.78);min-height:28px}
+.band .go{background:#fff;color:var(--green);font-weight:700;font-size:13.5px;border-radius:999px;padding:5px 12px}
+.body{background:#f4f4f1;padding:12px 12px 16px}
+.card{background:#fff;border-radius:20px;margin:0 0 12px;padding:6px 14px 14px}
+.gp{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a8a8a;padding:11px 0 4px;display:flex;justify-content:space-between}
+.gp span{color:var(--green);font-size:15px;letter-spacing:0}
+.halves{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.halves h5{font-size:13px;font-weight:700;margin:2px 0 6px}
+.fl{display:flex;gap:7px;font-size:12.5px;line-height:1.35;color:#222;margin-bottom:8px}
+.fl i{flex:0 0 16px;height:16px;border-radius:8px;font-style:normal;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fl i.p{background:#e3eee8;color:var(--green)}
+.fl i.m{background:#f6e7dc;color:var(--mark)}
+.with{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;height:46px;background:#fff;border-radius:14px;padding:0 14px;font-size:15px}
+.with b{font-weight:700;color:var(--green)}
+.with span{color:var(--ink2)}
+.with.pt{outline:1.5px dashed var(--mark);outline-offset:3px}
+.grid{display:grid;grid-template-columns:118px repeat(var(--n),minmax(0,1fr));column-gap:12px;align-items:start}
+.names{padding:2px 0 6px}
+.names div{font-size:11.5px;font-weight:700;color:#333}
+.r{padding:7px 0 6px;border-top:1px solid #efefeb}
+.lb{font-size:13.5px;font-weight:600;line-height:1.2}
+.lb small{display:block;font-weight:400;color:#7a7a7a;font-size:11px;margin-top:2px;line-height:1.2}
+.v{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.v.s{font-size:13.5px;white-space:normal;line-height:1.2}
+.b{height:6px;border-radius:3px;background:#efefeb;margin-top:6px;overflow:hidden}
+.b i{display:block;height:100%;border-radius:3px;background:#bfd1c8}
+.c.best .v{color:var(--green)}
+.c.best .b i{background:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Greater Atlanta 和 Greater Seattle</h1>
+<div class="lead">
+<p>按你定的做：<b>影片五章</b>讲搬家的人问的事；<b>数字放进 Explore 页</b>，两个地区可以并排比；<b>片子里不特意说缺点</b>，代价写在页面的 Facts 里（社区页现在的 Good to know / Trade-off 两栏）；没有三城对比。</p>
+<p>两段：① 卡和影片，手机里的卡会自己放，点左边的章节名或下面任何一句可以跳，卡下面是每一句旁白和它的画面；② Explore 页。app 没改，片子没做，这是画出来给你看的。数字都是真的，来源在最下面。</p>
+</div>
+
+<h2 class="sec">① 卡和影片</h2>
+<div class="lead"><p>和城市卡同一个样子。卡上四个数：典型房价、平均上班路程、州所得税、一年多少天超过 90°F。片子左边五个章节名：Where to live · Budget · Commute · Costs · Life。亚特兰大的卡右下有 Cities，进到已经拍过的 53 个城市；西雅图下面还没有城市，所以只有 Explore。</p></div>
+<div class="row" id="films"></div>
+
+<h2 class="sec">② Explore 页</h2>
+<div class="lead"><p>名字下面先是 Facts 两栏，再是一行 <b>Compare with</b>，然后五组数字。左：亚特兰大的页，没选对比。中：选了 Greater Seattle 以后，每行并排两个数，对买家更好的那头是深绿；天气和出行方式不标谁好。右：西雅图自己的页。</p></div>
+<div class="row" id="pages"></div>
+
+<div class="ask">
+  <h2>回我四样</h2>
+  <ol>
+    <li><b>五章讲的内容</b>对不对。第五章我叫 <b>Life</b>（天气和周末），因为你说片子里不特意讲缺点，原来的 Trade-offs 挪到了页面的 Facts 里。</li>
+    <li><b>卡上四个数</b>（典型房价、上班路程、州所得税、90°F 以上天数）：要换哪个？上一版的「人口」我换成了「上班路程」。</li>
+    <li><b>Explore 页的五组数</b>：多了还是少了？</li>
+    <li><b>做不做片子</b>。回「做片子」，我先量管线要改多少（地区片要有自己的五章），再出亚特兰大的分镜给你看，然后才渲染。每部约 $2。</li>
+  </ol>
+  <p><b>先告诉你的四件事：</b></p>
+  <ul>
+    <li><b>旁白是我写的样稿。</b>真做时由管线写，逐句查证。</li>
+    <li><b>亚特兰大的城市数字</b>（成交中位价、到亚特兰大多少分钟、学校评级）是 app 城市卡上今天的数；<b>西雅图的</b>是 Zillow 和 Census 的。西雅图现在没有「开车到市区多少分钟」，也没有学校评级，所以它的片子少一句学校、通勤那句讲的是公司在哪。做西雅图的片子之前这两样要先有来源。</li>
+    <li><b>画面是借的。</b>亚特兰大用的是现有城市片里的镜头；西雅图用的是 Wikimedia Commons 上可自由使用的照片（署名在最下面）。真做西雅图的片子要像城市片那样自己找照片。</li>
+    <li><b>西雅图下面是空的。</b>它只有这一张卡和这一页，没有城市，没有社区。</li>
+  </ul>
+</div>
+<div class="srcs" id="srcs"></div>
+</div>
+
+<script>
+const VID = (uid, t, h = 1100) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=${t}s&height=${h}`;
+const SEA = n => `/demos/area-films-v1/sea-${n}.jpg`;
+const F = { atl:"88a35109a2ba8eeace9b91c8018de3b2", sandy:"1e1a5c4eaac6ea31a98ace0cf9a8a16d", suwanee:"dfe3c478f621f2a01d43535786e131d4", mcd:"9b0adb063f54a603e0932a4717feda89",
+  wood:"1166fbf9568526b3f94bfd8cc2e90264", brook:"477f0aac030b22d8026e6edcc0dbd2be", decatur:"55e51cd1da5b4119e8acb08fb9b1184f", jc:"e7210556f6932ab359f110cd61637103", buford:"4b8872da9cf4a27ab03fb43f286ae7e3" };
+const CHAPTERS = ["Where to live", "Budget", "Commute", "Costs", "Life"];
+
+// Every figure is sourced at the foot of the page; read 2026-12-24.
+const AREAS = {
+  atl: {
+    name:"Greater Atlanta", state:"Georgia", people:"6.5M people", cities:53,
+    cells:[["$369K", "typical home"], ["32 min", "to work"], ["4.99%", "income tax"], ["47 days", "above 90°F"]], slots:[86, 72, 84, 80],
+    shots:[
+      { c:0, img:VID(F.atl, 7), big:["6.5M", "people in Greater Atlanta", "Census Bureau, 2025"],
+        say:"Six and a half million people live around Atlanta, and fewer than one in ten of them inside the city itself." },
+      { c:0, img:VID(F.sandy, 7.2),
+        say:"The rest pick a side. North, up Georgia 400, are Sandy Springs, Roswell and Alpharetta. Northwest, up I-75: Smyrna, Marietta and Woodstock." },
+      { c:0, img:VID(F.suwanee, 29),
+        say:"Northeast, along I-85, are Duluth, Suwanee and Buford. South and east of the city, homes cost least." },
+      { c:0, img:VID(F.suwanee, 58.6),
+        say:"The highest-rated public schools are north: Alpharetta and Johns Creek first, then Suwanee, Duluth and Cumming." },
+      { c:1, img:VID(F.mcd, 82.3), big:["$369K", "the typical home in Greater Atlanta", "Zillow, November 2026"],
+        say:"The median sale is $350,000 to $370,000 in McDonough, Snellville and Dallas, forty-five minutes to an hour from Atlanta." },
+      { c:1, img:VID(F.wood, 37),
+        say:"Near $480,000 it is Marietta, Smyrna, Woodstock and Duluth." },
+      { c:1, img:VID(F.brook, 97.9),
+        say:"Past $700,000: Alpharetta, Sandy Springs, Brookhaven and Johns Creek." },
+      { c:2, img:VID(F.jc, 104.5), big:["32 min", "the average trip to work", "Census Bureau, ACS 2024"],
+        say:"Most people drive. Two in three commuters ride alone in a car, and the average trip to work is 32 minutes." },
+      { c:2, img:VID(F.brook, 88.9),
+        say:"MARTA’s trains reach Sandy Springs, Brookhaven, Decatur and the airport. They do not run to Cobb, Gwinnett or Forsyth County." },
+      { c:2, img:VID(F.suwanee, 99.6),
+        say:"By car, Atlanta is 24 minutes from Brookhaven, 35 from Marietta, 55 from Alpharetta and 62 from Suwanee." },
+      { c:3, img:VID(F.decatur, 27.3), big:["4.99%", "Georgia’s income tax, one flat rate", "Georgia Department of Revenue, 2026"],
+        say:"Georgia taxes income at one flat rate, 4.99 percent. Sales tax averages 7.56 percent across the state." },
+      { c:3, img:VID(F.atl, 31),
+        say:"Property tax is the county’s. A typical owner pays about $2,700 a year in Cobb, $3,600 in Gwinnett, and $4,000 in Fulton or Forsyth." },
+      { c:4, img:VID(F.atl, 19.6), big:["47 days", "a year reach 90°F", "NOAA, 1991–2020"],
+        say:"Summer is long: 47 days a year reach 90 degrees. Winter is short, with January afternoons in the mid-fifties." },
+      { c:4, img:VID(F.buford, 59.3),
+        say:"Weekends go to the BeltLine’s trail around the city, to Lake Lanier an hour north, and to the mountains beyond it." },
+    ],
+    good:["Typical home $369K, at $191 a square foot", "One flat state income tax, 4.99%", "Short winters: January afternoons average 54°F"],
+    watch:["Two in three commuters drive alone; no trains to Cobb, Gwinnett or Forsyth", "47 days a year reach 90°F", "One commuter in seven travels over an hour"],
+    d:{ zhvi:369231, ppsf:191, size:2191, tax:4.99, sales:7.56, ptax:3254, income:92344, trip:32.4, alone:67.8, transit:1.6, rail:"48 mi · 38 stations", hot:47.1, rain:116.3, jul:90.1, jan:54.0, jobs:3137600, added:5900 },
+  },
+  sea: {
+    name:"Greater Seattle", state:"Washington", people:"4.2M people", cities:0,
+    cells:[["$703K", "typical home"], ["30 min", "to work"], ["None", "income tax"], ["4 days", "above 90°F"]], slots:[86, 72, 84, 80],
+    shots:[
+      { c:0, img:SEA("skyline"), big:["4.2M", "people in Greater Seattle", "Census Bureau, 2025"],
+        say:"Four million people live around Puget Sound, fewer than one in five of them in Seattle itself." },
+      { c:0, img:SEA("water"),
+        say:"Water divides the rest. East across Lake Washington: Bellevue, Redmond, Kirkland. North: Lynnwood and Everett. South: Renton, Kent and Tacoma." },
+      { c:1, img:SEA("aerial"), big:["$703K", "the typical home in Greater Seattle", "Zillow, November 2026"],
+        say:"The typical home is worth about $470,000 in Tacoma, and $570,000 to $610,000 in Federal Way, Everett and Kent." },
+      { c:1, img:SEA("craftsman"),
+        say:"In Seattle it is about $800,000; in Renton, Lynnwood and Shoreline, $700,000 to $760,000." },
+      { c:1, img:SEA("bellevue"),
+        say:"Across the lake it passes a million: Kirkland $1.1 million, Redmond $1.3 million, Bellevue $1.4 million." },
+      { c:2, img:SEA("bridge"), big:["30 min", "the average trip to work", "Census Bureau, ACS 2024"],
+        say:"The average trip to work is 30 minutes. Six in ten commuters drive alone; one in sixteen takes a bus or a train." },
+      { c:2, img:SEA("rail"),
+        say:"Light rail has 50 stations, from Lynnwood to Federal Way, and since March 2026 it crosses the lake to Bellevue and Redmond." },
+      { c:2, img:SEA("downtown"),
+        say:"The work is spread out: Amazon in Seattle and Bellevue, Microsoft in Redmond, Boeing in Everett and Renton." },
+      { c:3, img:SEA("market"), big:["0%", "Washington’s tax on wages", "Washington Department of Revenue"],
+        say:"Washington does not tax wages. Sales tax averages 9.57 percent, the third highest of any state." },
+      { c:3, img:SEA("house"),
+        say:"Property tax follows the price of the house. A typical owner pays about $7,100 a year in King County, $5,400 in Snohomish and $4,800 in Pierce." },
+      { c:4, img:SEA("rainier"), big:["156 days", "of rain a year", "NOAA, 1991–2020"],
+        say:"It rains on 156 days a year, most of them from October to April. July gets about half an inch, and its afternoons reach 77." },
+      { c:4, img:SEA("ferry"),
+        say:"Weekends go to the ferries across Puget Sound, to the ski slopes at Snoqualmie Pass an hour east, and to Mount Rainier." },
+    ],
+    good:["No state tax on wages", "Light rail to 50 stations, across Lake Washington since March 2026", "Only 4 days a year reach 90°F"],
+    watch:["Typical home $703K; over $1 million across the lake", "Rain on 156 days a year", "Sales tax averages 9.57%, third highest of any state"],
+    d:{ zhvi:702623, ppsf:417, size:1849, tax:0, sales:9.57, ptax:6294, income:112388, trip:30.0, alone:60.3, transit:6.3, rail:"63 mi · 50 stations", hot:3.8, rain:156.2, jul:77.4, jan:48.0, jobs:2144200, added:18200 },
+  },
+};
+
+const money = v => (v >= 999500 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000)}K`);
+const fmt = { money, usd: v => `$${Math.round(v).toLocaleString("en-US")}`, num: v => Math.round(v).toLocaleString("en-US"), tax: v => (v === 0 ? "None" : `${v}%`), pct: v => `${v}%`,
+  min: v => `${Math.round(v)} min`, days: v => `${Math.round(v)}`, deg: v => `${Math.round(v)}°F`, jobs: v => `${(v / 1e6).toFixed(2)}M`, plus: v => `+${v.toLocaleString("en-US")}`, str: v => v };
+// `better`: the end a buyer would rather have; absent where it is a matter of taste.
+const GROUPS = [
+  ["Homes", [
+    { k:"zhvi", l:"Typical home", s:"value", f:"money", better:"low" },
+    { k:"ppsf", l:"Per sq ft", s:"asking", f:"usd", better:"low" },
+    { k:"size", l:"Home size", s:"sq ft, for sale", f:"num", better:"high" },
+  ]],
+  ["Money", [
+    { k:"tax", l:"Income tax", s:"state, on wages", f:"tax", better:"low" },
+    { k:"sales", l:"Sales tax", s:"state average", f:"pct", better:"low" },
+    { k:"ptax", l:"Property tax", s:"a year, typical owner", f:"usd", better:"low" },
+    { k:"income", l:"Household income", s:"median", f:"usd", better:"high" },
+  ]],
+  ["Getting around", [
+    { k:"trip", l:"Trip to work", s:"average", f:"min", better:"low" },
+    { k:"alone", l:"Drive alone", s:"of commuters", f:"pct" },
+    { k:"transit", l:"Take transit", s:"of commuters", f:"pct" },
+    { k:"rail", l:"Rail", s:"", f:"str" },
+  ]],
+  ["Weather", [
+    { k:"hot", l:"Above 90°F", s:"days a year", f:"days" },
+    { k:"rain", l:"Rain", s:"days a year", f:"days" },
+    { k:"jul", l:"July high", s:"average afternoon", f:"deg" },
+    { k:"jan", l:"January high", s:"average afternoon", f:"deg" },
+  ]],
+  ["Work", [
+    { k:"jobs", l:"Jobs", s:"November 2026", f:"jobs" },
+    { k:"added", l:"Added in a year", s:"", f:"plus" },
+  ]],
+];
+const wins = (m, a, b) => (!m.better || Math.abs(a - b) <= Math.max(a, b) * 0.1 ? "" : (a < b) === (m.better === "low") ? "a" : "b");
+
+const ICON = {
+  sound:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg>`,
+  share:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`,
+  heart:`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`,
+  home:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>`,
+  info:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#181B18" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="#181B18"/></svg>`,
+};
+const svgTab = {
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2" fill="rgba(14,69,52,.22)"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  msg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4.5 5.5h15v10.5h-8l-4 3.5V16h-3z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>`,
+};
+const tabbar = `<div class="tabbar"><div class="on">${svgTab.feed}Feed</div><div>${svgTab.search}Search</div><div>${svgTab.saved}Saved</div><div>${svgTab.msg}Messages</div><div>${svgTab.you}You</div></div>`;
+const chrome = (inner, bar, long) => `<div class="phone"><div class="scr${long ? " long" : ""}"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}${bar ? tabbar : ""}<div class="home-ind"></div></div></div>`;
+const col = (label, tag, inner, cap = "") => `<div class="col"><div class="lbl">${label}<small>${tag}</small></div>${inner}${cap ? `<div class="cap">${cap}</div>` : ""}</div>`;
+
+// ── ① the card, playing, and its lines ──────────────────────────────────
+const feedCard = (id, a) => `<div class="blk"><div class="nl"><div class="tag"><b>Area</b><i></i></div><div class="nm">${a.name}</div></div>
+  <div class="wh">${a.state}</div>
+  <div class="figs">${a.cells.map((x, i) => `${i ? '<i class="rule"></i>' : ""}<div class="${i === 0 ? "first" : i === 3 ? "last" : ""}" style="width:${a.slots[i]}px"><b>${x[0]}</b><em>${x[1]}</em></div>`).join("")}</div></div>
+  <div class="slot"><div class="film" id="film-${id}">
+  ${a.shots.map((s, i) => `<div class="pic${i ? "" : " on"}" data-i="${i}" style="background-image:url('${s.img}')"></div>`).join("")}
+  <div class="scrim"></div>
+  <div class="discs"><i>${ICON.sound}</i><i>${ICON.heart}</i><i>${ICON.share}</i></div>
+  <div class="rail">${CHAPTERS.map((r, i) => `<span data-c="${i}">${r}</span>`).join("")}</div>
+  <div class="big"><b></b><i></i><span></span><small></small></div>
+  <div class="sub"></div>
+  <div class="acts">${a.cities ? `<div class="act"><i>${ICON.home}</i><span>Cities</span></div>` : ""}<div class="act"><i>${ICON.info}</i><span>Explore</span></div></div>
+  <div class="prog"><i></i></div></div></div>`;
+const script = (id, a) => `<div class="script" id="script-${id}">${CHAPTERS.map((ch, c) => `<div class="chap"><h3>${c + 1}. ${ch}<small>${a.shots.filter(s => s.c === c).length} 句</small></h3>
+  ${a.shots.map((s, i) => (s.c === c ? `<div class="ln" data-i="${i}"><div class="th" style="background-image:url('${s.img}')"></div><div><p>${s.say}</p>${s.big ? `<em>画面上的大字：${s.big[0]} · ${s.big[1]}</em>` : ""}</div></div>` : "")).join("")}</div>`).join("")}</div>`;
+document.getElementById("films").innerHTML = Object.entries(AREAS).map(([id, a]) =>
+  col(a.name, `${a.shots.length} 句，约 1 分 ${id === "atl" ? "45" : "35"} 秒`, chrome(feedCard(id, a), true) + script(id, a))).join("");
+
+// A shot every four seconds; a chapter's name or a line jumps to it.
+function player(id, a) {
+  const film = document.getElementById(`film-${id}`), lines = document.getElementById(`script-${id}`);
+  const pics = film.querySelectorAll(".pic"), rail = film.querySelectorAll(".rail span"), big = film.querySelector(".big"), sub = film.querySelector(".sub"), bar = film.querySelector(".prog i");
+  let i = -1, timer;
+  const show = n => {
+    i = (n + a.shots.length) % a.shots.length;
+    const s = a.shots[i];
+    pics.forEach((p, k) => p.classList.toggle("on", k === i));
+    rail.forEach((r, k) => r.classList.toggle("on", k === s.c));
+    sub.textContent = s.say;
+    big.classList.toggle("on", !!s.big);
+    if (s.big) { big.querySelector("b").textContent = s.big[0]; big.querySelector("span").textContent = s.big[1]; big.querySelector("small").textContent = s.big[2]; }
+    bar.style.width = `${((i + 1) / a.shots.length) * 100}%`;
+    lines.querySelectorAll(".ln").forEach(l => l.classList.toggle("now", +l.dataset.i === i));
+    clearTimeout(timer); timer = setTimeout(() => show(i + 1), 4200);
+  };
+  rail.forEach(r => r.addEventListener("click", () => show(a.shots.findIndex(s => s.c === +r.dataset.c))));
+  lines.querySelectorAll(".ln").forEach(l => l.addEventListener("click", () => show(+l.dataset.i)));
+  show(0);
+}
+
+// ── ② an area's page ────────────────────────────────────────────────────
+const facts = a => `<div class="card"><div class="gp">Facts<span>›</span></div><div class="halves">
+  <div><h5>Good to know</h5>${a.good.map(t => `<div class="fl"><i class="p">+</i><span>${t}</span></div>`).join("")}</div>
+  <div><h5>Trade-off</h5>${a.watch.map(t => `<div class="fl"><i class="m">−</i><span>${t}</span></div>`).join("")}</div></div></div>`;
+const lane = (m, v, max, best, bars) => `<div class="c${best ? " best" : ""}"><div class="v${m.f === "str" ? " s" : ""}">${fmt[m.f](v)}</div>${bars && m.f !== "str" ? `<div class="b"><i style="width:${Math.max((v / max) * 100, v ? 4 : 0)}%"></i></div>` : ""}</div>`;
+function page(a, o, mark) {
+  const n = o ? 2 : 1;
+  const groups = GROUPS.map(([g, ms]) => `<div class="card" style="--n:${n}"><div class="gp">${g}<span>›</span></div>
+    ${o ? `<div class="names grid"><div></div><div>${a.name}</div><div>${o.name}</div></div>` : ""}
+    ${ms.map(m => {
+      const x = a.d[m.k], y = o ? o.d[m.k] : null, w = o && m.f !== "str" ? wins(m, x, y) : "", max = o && m.f !== "str" ? Math.max(x, y) || 1 : 1;
+      return `<div class="r grid"><div class="lb">${m.l}${m.s ? `<small>${m.s}</small>` : ""}</div>${lane(m, x, max, w === "a", !!o)}${o ? lane(m, y, max, w === "b", true) : ""}</div>`;
+    }).join("")}</div>`).join("");
+  return `<div class="pg"><div class="band"><h3>${a.name}</h3><div class="sb">${a.state} · ${a.people}${a.cities ? `<span class="go">${a.cities} cities ›</span>` : ""}</div></div>
+    <div class="body">${facts(a)}<div class="with${mark ? " pt" : ""}"><span>Compare with</span><b>${o ? `${o.name} ⌄` : "Choose an area ⌄"}</b></div>${groups}</div></div>`;
+}
+document.getElementById("pages").innerHTML =
+  col("Greater Atlanta", "没选对比", chrome(page(AREAS.atl, null, true), false, true), "Facts 两栏和社区页今天的一样：左边值得知道的，右边要付的代价。<b>片子里不说的缺点在这里</b>：三分之二的人独自开车、47 天 90°F 以上、七分之一的人上班超过一小时。下面五组数，每组右上的 › 点开是来源和更细的数。") +
+  col("Greater Atlanta", "选了 Greater Seattle", chrome(page(AREAS.atl, AREAS.sea, false), false, true), "<b>Compare with</b> 选一个地区，每行多出对方的数。亚特兰大输的行照样写：家庭收入、州所得税。") +
+  col("Greater Seattle", "没选对比", chrome(page(AREAS.sea, null, false), false, true), "西雅图自己的页。上面没有「cities」，因为下面还没有城市。");
+
+function setZoom() { document.documentElement.style.setProperty("--z", Math.min(1, (window.innerWidth - 28) / 414).toFixed(3)); }
+setZoom(); window.addEventListener("resize", setZoom);
+Object.entries(AREAS).forEach(([id, a]) => player(id, a));
+
+const C = (file, who, lic) => `<a href="https://commons.wikimedia.org/wiki/File:${file}">${who}</a>（${lic}）`;
+document.getElementById("srcs").innerHTML = `<p><b>数字的来源</b>，都是 2026-12-24 读的。
+典型房价：<a href="https://www.zillow.com/research/data/">Zillow Home Value Index</a>，都会区和城市，2026-11-30。
+每平方英尺挂牌价、在售房子的中位面积：<a href="https://www.realtor.com/research/data/">Realtor.com 都会区月度数据</a>，2026 年 11 月。
+上班路程、独自开车、公共交通、家庭收入、都会区的房产税：<a href="https://censusreporter.org/">Census Bureau ACS 2024 一年期</a>；各县的房产税（自住房主一年交的中位数）和「城里的人占几分之一」：ACS 2020–2024 五年期。
+人口：<a href="https://www.census.gov/programs-surveys/popest.html">Census Bureau 2025 年都会区估计</a>（Atlanta 6,482,182；Seattle 4,161,883）。
+州所得税：<a href="https://dor.georgia.gov/taxes/important-income-tax-updates">Georgia 税务局</a>，2026 年 4.99%；Washington 对工资不征税。
+销售税：<a href="https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/">Tax Foundation，2026 年 7 月 1 日</a>，州加地方的平均（Georgia 7.56%，第 18；Washington 9.57%，第 3）。
+天气：<a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals">NOAA 1991–2020 气候常年值</a>，两地机场的测站。
+轨道：MARTA 约 48 英里、38 站；<a href="https://www.soundtransit.org/get-to-know-us/news-events/news-releases/link-light-rail-opens-across-lake-washington">Sound Transit</a> Link 63 英里、50 站，跨湖段 2026-03-28 开通。
+就业：BLS 非农就业，2026 年 11 月。
+亚特兰大各城市的成交中位价、到亚特兰大的分钟数、学校评级：app 城市卡今天的数。</p>
+<p><b>西雅图的照片</b>来自 Wikimedia Commons，裁成了竖幅：
+${C("Seattle_4.jpg", "Daniel Schwen", "CC BY-SA 4.0")}、
+${C("Washington_State_Ferry_with_Port_of_Seattle_cranes_from_Kerry_Park,_June_2026.jpg", "Guywelch2000", "CC BY 4.0")}、
+${C("Alki_Beach,_West_Seattle_aerial.jpg", "Dicklyon", "CC BY-SA 4.0")}、
+${C("Craftsman_house,_Wallingford_-_Flickr_-_brewbooks.jpg", "brewbooks", "CC BY-SA 2.0")}、
+${C("Bellevue_Downtown_Park_aerial,_April_2023.png", "Spicypepper999", "CC0")}、
+${C("Evergreen_Point_Floating_Bridge_eastbound_from_HOV_lane.jpg", "SounderBruce", "CC BY-SA 4.0")}、
+${C("Aerial_view_of_2_Line_train_on_SR_520_in_Bellevue,_WA,_May_2024.jpg", "Spicypepper999", "CC0")}、
+${C("Washington_State_Ferries_vessel_MV_Puyallup_departing_Seattle.jpg", "Quintin Soloviev", "CC BY 4.0")}、
+${C("Pike_Place_Market_Seattle.jpg", "Daniel Schwen", "CC BY-SA 4.0")}、
+${C("Seattle_-_4746_2nd_Ave_NE_01.jpg", "Joe Mabel", "CC BY-SA 4.0")}、
+${C("Mount_Rainier,_Seattle,_Washington_(22692083104).jpg", "Tobias Haase", "CC BY 2.0")}、
+${C("MV_Suquamish,_Mount_Rainier,_and_the_Seattle_skyline.jpg", "SounderBruce", "CC BY-SA 4.0")}。
+亚特兰大的画面是 Percho 现有城市片里的镜头。</p>`;
+</script>
+</body>
+</html>
