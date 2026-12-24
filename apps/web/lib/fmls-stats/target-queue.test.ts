@@ -6,6 +6,7 @@ import {
   kmBetween,
   pickRow,
   queueTargets,
+  sameName,
 } from './target-queue';
 
 const row = (over: Partial<QueueRow> = {}): QueueRow => ({
@@ -38,6 +39,14 @@ const none = new Set<string>();
 describe('kmBetween', () => {
   it('measures Morningside in Atlanta to the Alpharetta row it was matched to', () => {
     expect(kmBetween(33.795, -84.354, 34.06, -84.27)).toBeGreaterThan(25);
+  });
+});
+
+describe('sameName', () => {
+  it("tells a row of the target's own name from a longer or shorter one", () => {
+    expect(sameName('del webb chateau elan', 'Del Webb at Chateau Elan')).toBe(true);
+    expect(sameName('vinings', 'Vinings Run')).toBe(false);
+    expect(sameName('atlantic', 'Atlantic Station')).toBe(false);
   });
 });
 

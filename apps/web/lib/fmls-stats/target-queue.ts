@@ -75,6 +75,11 @@ const plain = (name: string) =>
     .filter((w) => !/^(at|of|on|in|the|and)$/.test(w))
     .join(' ');
 
+/** Whether a row carries the target's own name, not a longer or shorter form of it. PURE. */
+export function sameName(fmlsKey: string, rowName: string): boolean {
+  return plain(normalizeSubdivision(rowName)) === plain(fmlsKey);
+}
+
 /**
  * The Percho row a target is: of its name (or the longer / shorter form of
  * it — "St Ives Country Club" for the feed's "St Ives") within

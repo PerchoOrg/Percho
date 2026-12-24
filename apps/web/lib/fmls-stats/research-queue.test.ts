@@ -2,6 +2,7 @@ import type { CodexLimits } from '@/lib/insights/codex';
 import { describe, expect, it } from 'vitest';
 import {
   type RunMark,
+  boardQueue,
   limitsLine,
   researchQueue,
   researchWait,
@@ -98,6 +99,27 @@ describe('researchQueue', () => {
       nameIssue: noIssue,
     });
     expect(ready.map((t) => t.rank)).toEqual([1]);
+  });
+});
+
+describe('boardQueue', () => {
+  it('takes what is researched and not yet a film started, by rank, a shared row once', () => {
+    const shared = row('a');
+    const boards = boardQueue({
+      targets: [
+        target(7, row('d', 'Polo Fields Phase 6 Sheet 2')),
+        target(5, row('c')),
+        target(3, row('b')),
+        target(2, shared),
+        target(1, shared),
+        target(4, null),
+        target(6, row('e')),
+      ],
+      researched: new Set(['a', 'b', 'd', 'e']),
+      started: new Set(['b']),
+      nameIssue: (name) => (/Sheet/.test(name) ? 'a plat' : null),
+    });
+    expect(boards.map((t) => t.rank)).toEqual([1, 6]);
   });
 });
 

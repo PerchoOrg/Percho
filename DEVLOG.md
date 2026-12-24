@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 04:55 UTC — phase1219: the researched targets go to their boards by themselves, ten an hour
+
+**Owner**, with 436 targets researched and about 150 of them without a board: 「启动后台程序 每小时跑10个」.
+**How it is started**: launchd, `com.percho.board-loop.plist`, always running. `scripts/admin/board-loop.ts` (`pnpm board:loop`; `--list` reads the queue and spends nothing, `--once` one batch, `--per-hour N`). Log `~/Library/Logs/percho-board-loop.log`, each batch's own logs under `~/Library/Logs/percho-board-loop/<time>/`.
+**Each hour**: the next ten targets by rank that hold research and whose film has not been started (`boardQueue`, tested) go through `pnpm tour:batch … --board` — research carried, photos, plan, nothing rendered — onto /review. One batch at a time; the next starts an hour after the last began, or when it ends if that is later.
+**It spends** (about 75 cents a community on Google Maps and Gemini, and a plan of the Codex week), so:
+- a community is tried once: what the batch said of it — `ok`, the failure, or nothing — is kept in `~/.config/percho/board-loop.json`, and nothing in that file is run again by this job;
+- it waits while the Codex plan has no allowance (`researchWait`), where a plan would fail with its photos paid for;
+- a target whose matched row carries another name than its own is held for a person (`sameName`): `pickRow` takes a longer or shorter form of a name, and Vinings was matched to "Vinings Run", Horizon to "Horizon at Wildwood", Overlook to "Overlook at Riverview". Twelve held, named by `--list`. The two earlier batches did take such rows (Midtown East, Atlantic Station, Monticello Park …): those are his to judge on their boards. Not asked for by him; told to him.
+**The queue**: 135 to take, ranks 286–534 — about $100 and fourteen hours, about 17% of the Codex week (it stood at 27%).
+**Also**: the two jobs read the targets through one reader now (`scripts/admin/target-queue-rows.ts`); `research-loop.ts` does what it did.
+**Checks**: typecheck clean; web 2743 and mobile 1559 tests (2 new); unreachable ok; lint red on `main`'s nine older errors, the changed files clean. The line reader tried against the two batches of 2026-12-23 (31 ok + Sweetbay Farm, 17 ok + Glenwood Est). The first hour's batch watched after the start.
+**Risks**: a batch cut off by a restart of the job leaves its unfinished communities untried, and they are taken again — the one way a community is paid for twice. Boards arrive faster than he may read them: 135 on /review by tomorrow.
+**Next steps**: his word on the twelve held; the two that failed for want of footage (Sweetbay Farm, Glenwood Est).
+
 ## 2026-12-24 04:39 UTC — phase1218: new text is translated by the pipeline that made it; the hourly job is gone; a trial of Codex for the translations
 
 **Owner**: 「每小时跑啥翻译 这不应该是对旧的一次性的 + 对新的管线要支持」, then 「翻译用codex可以吗」.
