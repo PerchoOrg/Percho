@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const server = vi.hoisted(() => ({ pickPage: vi.fn(), ownPick: vi.fn() }));
 const mobileUser = vi.hoisted(() => vi.fn());
 const placeSubtitles = vi.hoisted(() => vi.fn());
+const placeFacts = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/picks/server', () => server);
 vi.mock('@/lib/picks/subtitles', () => ({ placeSubtitles }));
+vi.mock('@/lib/picks/facts', () => ({ placeFacts }));
 vi.mock('@/lib/agent-films/server', () => ({ mobileUser }));
 
 import { GET } from './route';
@@ -18,11 +20,14 @@ const read = async () => {
 
 const PAGE = { closed: false, code: 'abc234defg', lang: 'zh', places: [{ id: 'a' }, { id: 'b' }] };
 
+const FACTS = { good: [{ line: '私家湖', why: '可以划船。', source: 'material' }], watch: [] };
+
 describe('GET /api/picks/<code>', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     server.pickPage.mockResolvedValue(PAGE);
     placeSubtitles.mockResolvedValue(new Map([['a', [[[0, 0.1, '湖边']]]]]));
+    placeFacts.mockResolvedValue(new Map([['a', FACTS]]));
   });
 
   it('says nothing of whose list it is to somebody signed out', async () => {
@@ -34,13 +39,14 @@ describe('GET /api/picks/<code>', () => {
     expect(server.ownPick).not.toHaveBeenCalled();
   });
 
-  it('sends the films’ subtitles in the language the list is in', async () => {
+  it('sends the films’ subtitles and the places’ facts in the language the list is in', async () => {
     mobileUser.mockResolvedValue(null);
     expect((await read()).body.page.places).toEqual([
-      { id: 'a', subtitles: [[[0, 0.1, '湖边']]] },
-      { id: 'b', subtitles: [] },
+      { id: 'a', subtitles: [[[0, 0.1, '湖边']]], placeFacts: FACTS },
+      { id: 'b', subtitles: [], placeFacts: null },
     ]);
     expect(placeSubtitles).toHaveBeenCalledWith(PAGE.places, 'zh');
+    expect(placeFacts).toHaveBeenCalledWith(PAGE.places, 'zh');
   });
 
   it('reads no subtitles for a list that was closed', async () => {

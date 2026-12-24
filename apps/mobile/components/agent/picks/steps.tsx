@@ -308,6 +308,8 @@ export function StepCommunities({
 	const q = query.trim().toLowerCase();
 	const set = filtersCount(filters);
 	const full = ticked.length >= PICKS_MAX;
+	/** A list from when the limit was ten: its own places alone, until enough are taken out. */
+	const over = chosen.length > PICKS_MAX;
 	const none = found?.length === 0;
 	const inCities = q
 		? allCities.filter(
@@ -332,7 +334,7 @@ export function StepCommunities({
 					: "No community or city by that name has a tour yet."
 				: null;
 	const rows: Row[] = [{ key: "bar", kind: "bar" }];
-	if (waiting) rows.push({ key: "wait", kind: "wait" });
+	if (waiting && !over) rows.push({ key: "wait", kind: "wait" });
 	const pairs = (list: readonly PickTile[]) => {
 		for (let i = 0; i < list.length; i += 2) {
 			const tiles = list.slice(i, i + 2);
@@ -340,7 +342,8 @@ export function StepCommunities({
 		}
 	};
 	// "Close:" is said of the communities, so a named city's film stands over it.
-	if (note) {
+	if (over) pairs(chosen);
+	else if (note) {
 		pairs(inCities);
 		rows.push({ key: "note", kind: "note", words: note });
 		pairs(inPlaces);
@@ -560,8 +563,9 @@ function SearchIcon() {
 	);
 }
 
-/** The covers chosen so far and how many of ten, over step 2's button once there is one. */
+/** The covers chosen so far and how many of five, over step 2's button once there is one. */
 export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
+	const over = chosen.length - PICKS_MAX;
 	return (
 		<View style={s.tray}>
 			<View style={s.trayCovers}>
@@ -570,7 +574,7 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 				))}
 			</View>
 			<Text style={s.trayCount}>
-				{chosen.length} of {PICKS_MAX}
+				{over > 0 ? `Take out ${over}` : `${chosen.length} of ${PICKS_MAX}`}
 			</Text>
 		</View>
 	);

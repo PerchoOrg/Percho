@@ -67,7 +67,12 @@ import {
   pickBriefSchema,
 } from '../../apps/web/lib/zod/buyer-brief.js';
 import { pickFiltersSchema } from '../../apps/web/lib/zod/community-picks.js';
-import { PICKS_MAX, letterNote, letterTitle } from '../../packages/shared/src/picks.js';
+import {
+  PICKS_HELD_MAX,
+  PICKS_MAX,
+  letterNote,
+  letterTitle,
+} from '../../packages/shared/src/picks.js';
 
 /** The live feed has ~28,000 Active residential rows; the test dataset ~1,200 rows in all. */
 const MIN_LIVE_ACTIVE = 10_000;
@@ -347,9 +352,11 @@ async function main() {
   const code = arg('--code');
   const client = arg('--client');
   const agentSlug = arg('--agent');
-  if (slugs.length === 0 || slugs.length > PICKS_MAX || (!code && (!client || !agentSlug))) {
+  // A page made when a list held ten is refreshed with the places it has.
+  const most = code ? PICKS_HELD_MAX : PICKS_MAX;
+  if (slugs.length === 0 || slugs.length > most || (!code && (!client || !agentSlug))) {
     throw new Error(
-      `--page needs --communities (1–${PICKS_MAX} slugs) and either --code, or --agent and --client`,
+      `--page needs --communities (1–${most} slugs) and either --code, or --agent and --client`,
     );
   }
   // Cities whose own films lead the page (`--cities alpharetta,johns-creek`): a
@@ -358,8 +365,8 @@ async function main() {
     .split(',')
     .filter(Boolean)
     .map((slug) => `city:${slug}-ga`);
-  if (slugs.length + cityIds.length > PICKS_MAX) {
-    throw new Error(`a page holds at most ${PICKS_MAX} places, cities and communities together`);
+  if (slugs.length + cityIds.length > most) {
+    throw new Error(`a page holds at most ${most} places, cities and communities together`);
   }
   if (cityIds.length > 0) {
     const known = await sb.from('city_geo_units').select('id').in('id', cityIds);
