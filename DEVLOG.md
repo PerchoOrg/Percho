@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-24 00:35 UTC — phase1212.2: 1.3.0's new screenshots uploaded and What's New has Compare; the build waits for the Community Picks change
+## 2026-12-24 00:30 UTC — phase1212.2: 1.3.0's new screenshots uploaded and What's New has Compare; the build waits for the Community Picks change
 
 **Owner**: 「可以」 (to v5 and the What's New line), then 「等等另一个thread里对community pick的改动 再一起打包」.
 **Done in ASC** (version 1.3.0 `751ee8fb…`, DEVELOPER_REJECTED, not submitted): both sets replaced — `APP_IPHONE_67` 10 × 1290×2796 and `APP_IPHONE_65` 10 × 1284×2778, 01–10 in order, all COMPLETE (`~/.asc-tools/shots-130.mjs` from `/tmp/percho-scratch/ios121/out5`). What's New adds "Compare neighborhoods side by side: the facts, the trade-offs, the community and the homes." Build 43 (`10dd1272…`, VALID) is in TestFlight Internal, not attached.
