@@ -36,6 +36,7 @@ import {
 } from "../../lib/search/map-places";
 import { colors, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { STATIC_MARK_TRACKS, androidMap } from "../map/android";
 import { MapRail, type MapRailCard } from "../search/MapRail";
 import { ViewSwitch } from "../search/ViewSwitch";
 import { CountMark, MARK_TAP_RADIUS_PX } from "../search/map-marks";
@@ -160,6 +161,7 @@ export function HomesMap({
 				ref={map}
 				style={StyleSheet.absoluteFill}
 				mapType="mutedStandard"
+				{...androidMap}
 				showsPointsOfInterests={false}
 				showsCompass={false}
 				initialRegion={region}
@@ -256,7 +258,7 @@ function PriceMark({
 	return (
 		<Marker
 			coordinate={{ latitude: home.lat ?? 0, longitude: home.lng ?? 0 }}
-			tracksViewChanges={false}
+			tracksViewChanges={STATIC_MARK_TRACKS}
 			zIndex={active ? 3 : ticked ? 2 : 1}
 			onPress={onPress}
 		>

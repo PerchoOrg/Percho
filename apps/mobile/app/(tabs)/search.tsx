@@ -184,6 +184,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
 import { Text, TextInput } from "../../components/Text";
+import { STATIC_MARK_TRACKS, androidMap } from "../../components/map/android";
 import {
 	EmptySearchActions,
 	RequestPinPanel,
@@ -1142,6 +1143,7 @@ export default function SearchTab() {
 						ref={mapRef}
 						style={StyleSheet.absoluteFill}
 						mapType="mutedStandard"
+						{...androidMap}
 						showsPointsOfInterests={false}
 						showsCompass={false}
 						initialRegion={METRO_REGION}
@@ -1218,7 +1220,7 @@ export default function SearchTab() {
 											latitude: shape.centre[1],
 											longitude: shape.centre[0],
 										}}
-										tracksViewChanges={false}
+										tracksViewChanges={STATIC_MARK_TRACKS}
 									>
 										<Text style={styles.countyName}>{shape.name}</Text>
 									</Marker>
@@ -1240,7 +1242,7 @@ export default function SearchTab() {
 									latitude: u.centroid.lat,
 									longitude: u.centroid.lng,
 								}}
-								tracksViewChanges={false}
+								tracksViewChanges={STATIC_MARK_TRACKS}
 							>
 								<Text style={styles.cityLabel}>{u.name}</Text>
 							</Marker>
@@ -1833,6 +1835,8 @@ export default function SearchTab() {
  * react-native-maps marker with a custom child re-rasterises that child on
  * every frame by default; at a hundred pins that is the difference between a
  * map that pans and one that does not. The content is fixed at mount.
+ * (`STATIC_MARK_TRACKS` is that `false` on iOS; Android's marks are drawn
+ * another way and need it `true` — `components/map/android.ts`.)
  *
  * A school with no published score is deliberately grey rather than dropped or
  * given a middling colour. GA suppresses cells with too few tested students,
@@ -1886,7 +1890,7 @@ function SchoolMarker({
 			// Anchored on the DOT, not on the middle of the row: the dot is what
 			// sits at the school's coordinate, and the name hangs off it.
 			anchor={labelled ? SCHOOL_ANCHOR_LABELLED : SCHOOL_ANCHOR_BARE}
-			tracksViewChanges={false}
+			tracksViewChanges={STATIC_MARK_TRACKS}
 			// A school row is 112pt wide (dot + gap + a FIXED 96pt label slot)
 			// and there can be 120 of them — at street zoom they blanket the
 			// map in annotation views, and an annotation view swallows the

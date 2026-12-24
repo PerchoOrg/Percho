@@ -73,6 +73,7 @@ import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { ui } from "../../components/agent/picks/flow-ui";
 import { FactsInCard } from "../../components/community/Facts";
+import { androidMap } from "../../components/map/android";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import { FactsBlock } from "../../components/you/FactsBlock";
 import {
@@ -480,6 +481,7 @@ function PicksMap({
 	return (
 		<MapView
 			style={styles.map}
+			{...androidMap}
 			initialRegion={{
 				latitude: mid(lats),
 				longitude: mid(lngs),
