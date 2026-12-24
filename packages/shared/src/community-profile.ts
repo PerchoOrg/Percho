@@ -215,6 +215,18 @@ export interface CommunityProfile {
     /** Where the figure comes from. */
     basis: string;
   };
+  /**
+   * An age-restricted community (phase1245): a fact of the place, with the
+   * page that says it. On its card "55+" stands where the schools would.
+   */
+  age?: {
+    /** 55: the youngest a resident the rule asks for may be. */
+    min: number;
+    /** The sentence of the community's own page that says so. */
+    rule: string;
+    /** That page. */
+    source: string;
+  };
   dues?: {
     /** "$824" */
     display: string;

@@ -143,6 +143,17 @@ function featureCell(feature: CommunityProfile['feature'] | undefined): GlanceCe
 }
 
 /**
+ * An age-restricted community's rule in the schools slot — "55+" over
+ * "age-restricted" (phase1245; owner, of three ways drawn on
+ * `/demos/fifty-five-plus-v1`: 「做」 to this one). Who may buy there comes
+ * before how its schools score; the schools stay on its page.
+ */
+function ageCell(age: CommunityProfile['age'] | undefined): GlanceCell | null {
+  if (!age) return null;
+  return { value: `${age.min}+`, label: 'age-restricted' };
+}
+
+/**
  * When a community's homes were built — the middle sale's year, "2004" over
  * "year built" (phase1096). A figure of the homes, not a way into the page:
  * no topic. Under five sales there is no such figure, and no third cell.
@@ -197,7 +208,7 @@ export function communityGlance(
     homesCell(c.profile),
     builtCell(c.profile?.homeFacts),
     duesCell(c.profile?.homeFacts),
-    featureCell(c.profile?.feature) ?? schoolsCell(c.profile?.ranks),
+    featureCell(c.profile?.feature) ?? ageCell(c.profile?.age) ?? schoolsCell(c.profile?.ranks),
   ]);
   return {
     place: {

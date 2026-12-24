@@ -75,6 +75,13 @@ export interface TourResearchOutput {
    */
   good?: TourOwnLine[];
   watch?: TourOwnLine[];
+  /**
+   * The community's age rule, when it has one (phase1245 — owner 2026-12-24:
+   * 「要不要把55社区标记出来」, 「标」): asked in the same call, of the same
+   * pages. Kept with the answer; `data/community-age.json` is what the
+   * profile reads, and a person puts a checked answer there.
+   */
+  age?: { min: number; rule: string; source: string };
   pois: TourPoiCandidate[];
   buckets_deliberately_skipped: Array<{ bucket: string; why: string }>;
 }
@@ -185,6 +192,14 @@ place: say how near it is. A listing portal's page (Zillow, Redfin,
 Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is
 fine; never guess.
 
+AGE — only for an age-restricted community (55+, "active adult", housing for
+older persons): the youngest a resident its rule asks for may be, the sentence
+of the community's, its association's or its builder's own page that says so,
+quoted exactly (160 characters at most), and that page. This is a rule of the
+place, the one thing about who may live there that is said. Leave "age" out
+for every other community, and when no such page says it: never from the
+name, the builder's brand or a listing portal.
+
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what defines this place",
@@ -192,6 +207,7 @@ OUTPUT — JSON only, no fences, no preamble
   "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
   "good": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
   "watch": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
+  "age": {"min": 55, "rule": "the page's own sentence — leave the whole \"age\" entry out unless the community is age-restricted", "source": "the page that says it"},
   "pois": [{
     "name": "exact Google Maps name",
     "bucket": "one of the buckets above",

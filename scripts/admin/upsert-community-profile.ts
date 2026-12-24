@@ -47,6 +47,7 @@ import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
 import { cleanOwnLines } from '../../apps/web/lib/communities/own-lines.js';
 import {
+  type AgeFacts,
   type BuildCommunity,
   type BuildSchool,
   type CommuteFacts,
@@ -277,6 +278,14 @@ async function main() {
         ),
       )
     : undefined;
+  // The age-restricted communities, each read off its own page (phase1245).
+  const ages = existsSync(join(here, 'data/community-age.json'))
+    ? new Map(
+        Object.entries(
+          json<{ communities: Record<string, AgeFacts> }>('data/community-age.json').communities,
+        ),
+      )
+    : undefined;
   // Measured by `import-community-highway.ts`.
   const highways = existsSync(join(here, 'data/community-highway.json'))
     ? new Map(
@@ -466,6 +475,7 @@ async function main() {
     ...(safety ? { safety } : {}),
     ...(values ? { values } : {}),
     ...(highways ? { highways } : {}),
+    ...(ages ? { ages } : {}),
     ...(commutes ? { commutes } : {}),
     facts,
     nearest,
