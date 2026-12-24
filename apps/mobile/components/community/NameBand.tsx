@@ -5,6 +5,9 @@
  *     Waterside                                    the name, alone on its line
  *     Peachtree Corners, GA     [7 homes for sale ›]
  *
+ * A mark of the place's own stands right after the city, on its line (`mark`,
+ * phase1246: a 55+ community's "55+" — `AgeMark`).
+ *
  * The name shared one row with the city and Map, on one baseline (owner's
  * notes, 2026-09-05), and a name got what was left of the row: a word wider
  * than that was cut in two, "Watersid / e" (owner, 2026-12-21: 「重新设计这一
@@ -35,12 +38,15 @@ const SIDE = 18;
 export function NameBand({
 	name,
 	place,
+	mark,
 	deck,
 	onLayout,
 }: {
 	name: string;
 	/** "Suwanee, GA" under a community's name; "Gwinnett County, GA" a city's. */
 	place?: string;
+	/** What stands right after the place, on its line (`AgeMark`). */
+	mark?: ReactNode;
 	/** The way into the place's deck (`PlaceDeckLink`), when it has one. */
 	deck?: ReactNode;
 	/** Where the band ends, for the page's status bar on Android (`useStatusBacking`). */
@@ -90,7 +96,12 @@ export function NameBand({
 			</Text>
 			{(!!place || !!deck) && (
 				<View style={styles.line}>
-					{!!place && <Text style={styles.place}>{place}</Text>}
+					{!!place && (
+						<View style={styles.placed}>
+							<Text style={styles.place}>{place}</Text>
+							{mark}
+						</View>
+					)}
 					{deck}
 				</View>
 			)}
@@ -126,10 +137,16 @@ const styles = StyleSheet.create({
 		rowGap: 8,
 		marginTop: 8,
 	},
+	/** The place and its mark; what is left of the line lies between them and the button. */
+	placed: {
+		flexDirection: "row",
+		alignItems: "center",
+		columnGap: 8,
+		flexGrow: 1,
+	},
 	place: {
 		...textStyles.footnote,
 		fontSize: 16,
 		color: colors.onBandDim,
-		flexGrow: 1,
 	},
 });
