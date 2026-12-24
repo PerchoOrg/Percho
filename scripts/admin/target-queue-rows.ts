@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
+import { titleCaseName } from '../../apps/web/lib/communities/naming.js';
 import {
   type RunMark,
   boardQueue,
@@ -111,6 +112,8 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
       sb
         .from('communities')
         .select('id, slug, name, lat, lng, source, city')
+        // A row folded into another (`merge-communities.ts`) is inactive: not a target's.
+        .eq('status', 'active')
         .not('lat', 'is', null)
         .order('id')
         .range(from, to),
@@ -173,7 +176,8 @@ export async function makeMissingRows(
   const made: string[] = [];
   for (const t of missing) {
     if (t.lat === null || t.lng === null) continue;
-    const name = tidyName(t.name);
+    // The feed's own spelling, unless it carries a recorder's "Ph I": then the name without it.
+    const name = communityNameIssue(t.name) ? titleCaseName(t.fmlsKey) : tidyName(t.name);
     const county = countyOf.get(t.rank) ?? '';
     const base = slugify(name, { fallback: 'community' });
     const slugs = [base, `${base}-${slugify(t.city)}`, `${base}-${slugify(county)}-county`].filter(

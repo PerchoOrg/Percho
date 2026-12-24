@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:10 UTC — phase1241: the rows made for targets folded into the like-named rows they are — 104, by where the sales lie
+
+**Owner**, told that "a new row when in doubt" leaves two rows where a county's spelling and FMLS's are one place (Marina Bay / Marina Bay on Lanier): 「查两个的地理位置 能合并就合并 不管留哪个都要有范围」.
+**Read too late**: `lib/communities/naming.ts` begins "Read this before writing anything that creates a community row" — one row a place, under the name people say, a duplicate merged into the EXISTING row. phase1223 / 1233 / 1235 made 875 rows without it.
+**Looked at** (read only): each of the 875 `fmls` rows against every active row within 2.5 km of a like name — the same key once cleaned, one a prefix of the other, the same telling words — and for those with a boundary, the share of the target's FMLS sales of the last three years that fall inside it, and its area beside the area the sales span. 274 had such a row.
+**The test for one place** (strict; a wrong fold renames someone else's row):
+- M1 — name alike, half the sales or more inside, the boundary no more than five times the sales' own span (a town's or a master plan's polygon holds every sale and is forty times the size: Statham for Statham Place, Kingsgate for The Park at Kingsgate — not folded). 85.
+- M2 — the same name once cleaned, within a kilometre (`squash`, the duplicate key the naming rules already use). 16.
+- M3 — the target's telling words all in the other name, four fifths of the sales inside, no more than three times the span (Clairemont Great Lakes, Paces Landing/Lake Capri). 9.
+- M4 — one building: every sale at a point, the boundary under 0.06 km² holding four fifths (The Realm Master Condo, Horizon at Wildwood). 10.
+- Never a row that is another target's own (Lindridge Martin Manor for Martin Manor; eleven left apart for that), never where both rows have a film begun.
+**Done** with `merge-communities.ts`, pair by pair: **104 groups folded.** In 102 the existing row is kept — its slug, its boundary, its homes — and takes FMLS's name ("Northcliff on the River" is now "Northcliff", "Sweet Water Oak" "Sweetwater Oaks", "The Realm Master Condo" "Realm"); the row made for the target is inactive, its research moved over. In two (Summerhill, Deerlake) a board was already made on the new row, so the old rows were folded into it and it has their boundary now. Every kept row has a boundary (checked: 104 of 104). Two folds stopped halfway on a photo source both rows held (Horizon, Reserve at South River); the new row's copy removed, then finished.
+**Left apart**: 159 with a like name near and no such evidence (Riverside and Village at Riverside; Creekside at Magnolia and Magnolia), and the 11.
+**The reader** takes active rows only (`target-queue-rows.ts`): a folded row is nobody's target.
+**A row that kept being made**: FMLS writes one target "Macland Township Ph I"; a row under that name reads as a plat's, was let go by `settleRow`, and a second was made at the next start. `makeMissingRows` now names such a row by the name without the recorder's words (`titleCaseName` of the key); the first row renamed "Macland Township", the second set inactive (nothing on it). All 2,728 targets have a row: 723 researched, 2,005 to go.
+**Not built**: the test as a step of the loops. `makeMissingRows` still makes a row with no look at what stands near; a list written later needs this pass run by hand after (the two one-off scripts and the applied log are kept at `~/.config/percho/session-notes/`: `merge-plan.ts`, `apply-merges.cjs`).
+**Open**: 771 rows made for targets have no like-named row and so no boundary. One can be drawn from the target's own sales (a hull around them); his to say.
+
 ## 2026-12-24 09:08 UTC — phase1238.1: his verdict on `/demos/origin-compare-v2` — the way in is wrong; where people in the app actually go
 
 **Owner**: 「感觉一般 入口不好 没人会用」. The comparison behind Saved's Compare button is not to be built as drawn.
