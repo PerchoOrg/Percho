@@ -60,7 +60,7 @@ the copy the script throws away. So **after a production build, write the
 number it built with into `app.android.json`** (the log says "Bumping
 expo.android.versionCode from 1 to 2"), or the next build makes the same number
 again and Play refuses it. The file says the number of the last bundle built:
-2 on 2026-12-24 (`percho-1.3.0-build2.aab`).
+3 on 2026-12-24 (`percho-1.3.0-build3.aab`; build 2 was made and never uploaded from here).
 
 `expo doctor` fails three checks in every build, iOS's too: `expo-asset` is
 not a direct dependency (it is there through `expo`), `expo-constants` is
