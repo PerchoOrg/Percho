@@ -85,9 +85,9 @@ phase137:
       `eas init` in Stage 2 creates it and writes the id back into `app.json`;
       that edit must be committed.
 
-⚠ **Xcode is not installed on this Mac** (Command Line Tools only). That is
-fine and does not need fixing: EAS builds and submits in the cloud. Do not
-attempt `expo run:ios` or a local archive.
+Xcode 26.6 has been on this Mac since 2026-12-23 (`xcode-select` still points
+at the Command Line Tools; set `DEVELOPER_DIR`), CocoaPods and fastlane since
+phase1215. See "Builds cost money" below for what is built where.
 
 ## Stage 2 — first build + TestFlight (DONE 2026-08-30)
 
@@ -464,6 +464,34 @@ External TestFlight first (one Beta App Review, ~1 day) with a handful of
 real buyers; then submit with **manual release** so the owner picks the day.
 Budget one or two bounces. Launch week: someone reads the review queue and
 hello@percho.co daily — the terms promise 24 h.
+
+## Builds cost money — what is built where (phase1215)
+
+A cloud build is $2 (iOS, medium). The Starter plan's $45 covers 22 in a billing
+period; past that builds are not refused, they are billed. Read what is used:
+`npx eas-cli account:usage percho --non-interactive --json` (in `apps/mobile`).
+
+- **The store version is built once**, when everything meant for it is on
+  `main`. Until then a change with nothing native in it goes to the TestFlight
+  build by OTA, on the owner's word. The build that is submitted must hold the
+  final code: a first launch shows what is in the build, not the OTA.
+- **Simulator and dev-client builds are made here**, free:
+
+  ```bash
+  scripts/admin/build-ios-local.sh simulator /tmp/percho.tar.gz
+  scripts/admin/build-ios-local.sh development-testflight /tmp/percho-dev.ipa
+  ```
+
+  A signed build on another Mac needs Apple's intermediate certificate in the
+  login keychain first, or it stops at "Distribution certificate … hasn't been
+  imported successfully": `AppleWWDRCAG3.cer` from
+  apple.com/certificateauthority, then `security add-certificates -k
+  ~/Library/Keychains/login.keychain-db AppleWWDRCAG3.cer`. Done on this one.
+
+- **Never commit a new profile to `eas.json` between store builds.** The file is
+  part of the fingerprint: one added profile changed main's from `ebcb834f…` to
+  another, and main's OTAs would no longer reach the builds already out. The
+  script adds the simulator's for the call and puts the file back.
 
 ## OTA updates — tag what was published (phase671)
 
