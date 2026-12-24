@@ -103,6 +103,13 @@ export interface CommunityFact {
   why: string;
   source: string;
 }
+/** `CommunityProfile.facts`, for the pages that carry it alone. */
+export type CommunityFacts = NonNullable<CommunityProfile['facts']>;
+/** The host a fact's page is on: "windwardhomesga.com"; null for Percho's own research. */
+export function factHost(source: string): string | null {
+  if (!/^https?:\/\//.test(source)) return null;
+  return source.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? source;
+}
 /** The everyday kinds a community's nearest place is named for. */
 export const NEAREST_KINDS = ['groceries', 'park'] as const;
 export type NearestKind = (typeof NEAREST_KINDS)[number];

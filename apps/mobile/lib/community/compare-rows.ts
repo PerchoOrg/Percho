@@ -35,6 +35,7 @@ import {
 	WORK_PLACES,
 	type WorkPlace,
 	communityPrice,
+	factHost,
 } from "@percho/shared/community-profile";
 import { WORK_LABEL } from "@percho/shared/finder";
 import { usdShort } from "@percho/shared/money";
@@ -573,6 +574,5 @@ export function factsOf(profile: CommunityProfile | undefined): PlaceFacts {
 
 /** Where a fact comes from, as printed: the page's host, or Percho's own research. */
 export function factSource(source: string): string {
-	if (!/^https?:\/\//.test(source)) return "Percho research";
-	return source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0] ?? source;
+	return factHost(source) ?? "Percho research";
 }

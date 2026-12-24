@@ -9,6 +9,7 @@
  * (phase879). Pure.
  */
 
+import { COMMUNITY_COMPARE_MAX } from "./community-compare";
 import {
 	KIND_WORDS,
 	PRICE_BANDS,
@@ -20,8 +21,19 @@ import {
 } from "./finder";
 import { usdPrice } from "./money";
 
-/** At most this many communities in one list (owner: 「一次最多可以选10个分享」). */
-export const PICKS_MAX = 10;
+/**
+ * At most this many places in a list an agent makes: as many as stand side by
+ * side in Compare (phase1214; owner, 2026-12-23: 「把community picks的上线从10个
+ * 降低到5个 和compare的上线保持一致」 — ten until then).
+ */
+export const PICKS_MAX = COMMUNITY_COMPARE_MAX;
+
+/**
+ * What a list may hold on the server: one made when the limit was ten, or by a
+ * phone that has not taken the update, keeps its places. The app only lets
+ * such a list grow shorter.
+ */
+export const PICKS_HELD_MAX = 10;
 
 /** A "why I picked it" line, at most. */
 export const PICKS_REASON_MAX = 200;
