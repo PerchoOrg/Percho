@@ -119,9 +119,13 @@ describe('createFcmSender', () => {
     expect(JSON.parse(String(sent?.init.body))).toEqual({
       message: {
         token: 'device-1',
-        notification: { title: 'New home', body: 'In White Columns' },
-        data: { path: '/picks/abc' },
-        android: { priority: 'high', notification: { channel_id: 'default' } },
+        data: {
+          title: 'New home',
+          message: 'In White Columns',
+          channelId: 'default',
+          path: '/picks/abc',
+        },
+        android: { priority: 'high' },
       },
     });
   });
