@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-24 00:40 UTC — phase1212: 1.3.0 rebuilt as 43 with the new Compare; screenshots 2, 3 and 9 retaken from it
+## 2026-12-24 00:19 UTC — phase1212: 1.3.0 rebuilt as 43 with the new Compare; screenshots 2, 3 and 9 retaken from it
 
 **Owner**: 「新的compare做好了」 (phase1210: Compare as Facts / Trade-off / Community / Homes; a community's page opens on its Facts block).
 **Build**: main since 42 holds three app changes only (phase1210.1–.3), no native one; nothing unmerged anywhere (worktrees, ws1–8, recent branches checked). EAS production `d464325d-9bdc-4fac-ab32-ae66f3a657f6`, **1.3.0 (43)** (autoIncrement 42 → 43, committed `762774f75`), runtime `ebcb834f…`; submitted to ASC (processing). Simulator build `0ae2c640-afcf-420d-9a71-861ec4435f40` of the same tree for the screenshots. Tests green (mobile 1558, web 2739), unreachable ok.
