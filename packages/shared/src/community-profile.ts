@@ -92,6 +92,21 @@ export interface HomeSpan {
   hi: number;
 }
 
+/**
+ * One researched line about the place itself (phase1210): what it says, the
+ * sentence a buyer reads on opening it, and where it comes from — a page, or
+ * "material" for what Percho's own research already held.
+ */
+export interface CommunityFact {
+  /** 34 characters at most: "Pool is a private club". */
+  line: string;
+  why: string;
+  source: string;
+}
+/** The everyday kinds a community's nearest place is named for. */
+export const NEAREST_KINDS = ['groceries', 'park'] as const;
+export type NearestKind = (typeof NEAREST_KINDS)[number];
+
 /** `CommunityProfile.homeFacts`, for the cards and lists that carry it alone. */
 export type CommunityHomeFacts = NonNullable<CommunityProfile['homeFacts']>;
 /** `CommunityProfile.commute`, for the cards and rows that carry it alone. */
@@ -264,6 +279,21 @@ export interface CommunityProfile {
     /** What half or more of the homes sold have (phase1093); absent on a profile stored before it. */
     features?: HomeFeature[];
   };
+  /**
+   * What research found about the place itself (phase1210): what it has that
+   * its neighbours do not, and what an owner lives with — the place page's
+   * and the comparison's "Facts". From the community's research since
+   * phase1199, and from one pass over the communities filmed before it
+   * (`scripts/admin/data/community-own-lines.json`); every line held to
+   * `cleanOwnLines`. Never who lives there, never crime.
+   */
+  facts?: { good: CommunityFact[]; watch: CommunityFact[] };
+  /**
+   * The nearest place of an everyday kind among the places researched around
+   * the community (phase1210), by straight line. The comparison's
+   * Convenience rows; the hospital is in `safety`.
+   */
+  nearest?: Array<{ kind: NearestKind; name: string; miles: number }>;
   safety?: {
     rows: Array<{
       /** "Hospital", "Fire station", "Flood zone" */

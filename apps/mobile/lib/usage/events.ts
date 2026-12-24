@@ -47,6 +47,31 @@ export interface LinkOpenEvent extends UsageBase {
 }
 
 /**
+ * A side-by-side came up with its places loaded (phase1210). The screen's
+ * path is a `screen_view` already; this says how many were compared.
+ */
+export interface CompareOpenEvent extends UsageBase {
+	type: "compare_open";
+	kind: "community";
+	places: number;
+}
+
+/** A tab of the side-by-side was opened: which, among how many places. */
+export interface CompareTabEvent extends UsageBase {
+	type: "compare_tab";
+	tab: string;
+	places: number;
+}
+
+/** A place's facts were opened, from the side-by-side or from its own page. */
+export interface FactsOpenEvent extends UsageBase {
+	type: "facts_open";
+	from: "compare" | "place";
+	/** The community's slug. */
+	place: string;
+}
+
+/**
  * One stretch of a film in front of the buyer: from the card reaching the top
  * (or the page opening) to its leaving. `playedMs` is film time that actually
  * ran — not wall time, so a stall, a pause or a seek adds nothing.
@@ -150,6 +175,9 @@ export type UsageEvent =
 	| ShareEvent
 	| SearchEvent
 	| FinderOpenEvent
+	| CompareOpenEvent
+	| CompareTabEvent
+	| FactsOpenEvent
 	| TutorialEndEvent
 	| RolePickEvent
 	| AuthEvent
