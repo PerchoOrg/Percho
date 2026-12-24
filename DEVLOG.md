@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 06:30 UTC — phase1223: the film targets Percho had no community for get a row each — 59 made, 29 buildings wait for his word, 10 held
+
+**Owner**, told the research loop had nothing left but 96 targets with no Percho row: 「做1」 (make the rows).
+**Looked at first** — 98 targets (96 with no row, 2 matched only to a plat's name), $892M of sales a year, 31 buildings, 27 amenity, 22 new, 18 plain. For each, every row of its name anywhere and every row within 400 m:
+- 72 have nothing of their name within 8 km: subdivisions and new communities the county plats and the Nextdoor seed do not name (Soleil Belmont Park, Carmichael Farms, Brackley, Cresswind at Twin Lakes …) and condominium buildings (The Dillon Buckhead, 1010 Midtown, Spire, Metropolis …).
+- 26 have a row of a like name near. Sixteen of those are other places (Riverside is not "Village at Riverside"); **ten are held, not given a row**, because a row of another name stands where they are: Realm (The Realm Master Condo, 0 km), The Aramore (Astoria at the Aramore Condo), Brooks Village (Village at Brooks), Westland Mill (Front of Westland Mill), The Swift (Swift Township's plats), Summerhill (Summerhill Tract), Cascades (The Cascades, 3.1 km), Inverness at Sugarloaf (its own row, 5.3 km from its sales), One River Place (River Place Townhomes), West Midtown (Apex West Midtown). A naming or matching question for him, not a missing row.
+**Actions**: `scripts/admin/data/target-communities.json` — the 88 rows, read by me line by line: the target's name ("At" / "On" put right), a free slug, city, county, and the middle of its FMLS sales. `scripts/admin/add-target-communities.ts` (`pnpm community:add-targets [slug…] [--apply]`, dry run without) adds what is not there and holds a row whose name already stands within 3 km. `source: 'agent'` as Fripp Island's — the list in the repo is the record of which they are; no new source value, no migration. Active, `kind` subdivision, no boundary, no zip.
+**One first**: Soleil Belmont Park. Its profile computed as any row's (`community:profile`: schools near it, the city's home values, 29 links); `/api/mobile/community/soleil-belmont-park` answered with its glance; the research loop, woken, took it by itself (12 places, the developer's own page found, three lines of its own; 202 s), and `board:loop --list` named it next.
+**Then 58 more**, every row of the list that is not a building, and their profiles (59 of 59 stored). **The 29 buildings are in the list and not added**: whether a condominium building gets a film has been his to say since 2026-12-06, a row is researched and then taken to a board by the two jobs without anyone asking, and I had put the question to him without an answer. `pnpm community:add-targets --apply` adds them on his word.
+**What follows by itself**: the research loop researches the 59 (about 1.7M tokens of the Codex week, no dollars), and `board-loop.ts` then takes them to boards ahead of the rest, their ranks being higher — about $45 more on Google Maps and Gemini at the last batches' price. Told to him.
+**In the app**: 59 more places a search can find, each with a computed page and no film. A home within 250 m of a row's point, and inside no community's boundary, is matched to it (`match_community`).
+**Checks**: typecheck clean; unreachable ok; lint has main's nine older errors, the new files clean. No new logic in `lib/`: the script inserts a list.
+**Also asked by him**: 「research可以并发做吗？最快可以同时做几个？」 — yes; seven Codex calls at once is the most seen without an error (2026-12-23), more is untried; four proposed, not built without his word.
+**Next steps**: his word on the 29 buildings, the ten held, and research four at a time.
+
 ## 2026-12-24 06:19 UTC — phase1222: Android — a waiting film holds 3 MB and the film on show 12 MB; the heap that stopped the app is halved
 
 **Objective**: owner: 「做！」 to the next steps of phase1221 — the walk signed in and on the agent side, and the fixes starting with the fault that stopped the app (`OutOfMemoryError` after ten films and Search). The fault first, or the walk stops on it again.
