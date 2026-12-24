@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Send picks: up to five</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9e9e5;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.ctl{max-width:402px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px;font-family:-apple-system,"PingFang SC",sans-serif}
+.ctl button{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #c9c9c4;background:#fff;color:#111;cursor:pointer}
+.ctl button.on{background:#111;border-color:#111;color:#fff}
+.app{max-width:402px;margin:0 auto;background:#fff;min-height:calc(100vh - 48px);display:flex;flex-direction:column}
+.top{padding:14px 20px 0}
+h1{font-size:28px;letter-spacing:-.02em;margin:0}
+.ln{font-size:15px;line-height:1.45;color:#5E5E5E;margin:6px 0 12px}
+.box{display:flex;gap:8px}
+.box div{height:46px;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:15px}
+.box .s{flex:1;background:#F2F2F2;color:#8a8a8a}
+.box .f{border:1px solid #E2E2E2;font-size:14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 20px 20px;flex:1}
+.t{aspect-ratio:1/1.08;border:0;border-radius:16px;background:#26332d center/cover;position:relative;overflow:hidden;color:#fff;text-align:left;padding:0;font:inherit;cursor:pointer}
+.t::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.72))}
+.t span{position:absolute;left:12px;right:12px;bottom:10px;z-index:1}
+.t b{display:block;font-size:16px;line-height:1.2}
+.t small{font-size:13px;opacity:.92}
+.t i{position:absolute;top:10px;right:10px;z-index:1;width:26px;height:26px;border-radius:13px;border:2px solid #fff;font-style:normal;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;color:transparent}
+.t.on i{background:#0E4534;color:#fff}
+.t.on{box-shadow:0 0 0 3px #0E4534}
+.t.dim{opacity:.42;cursor:default}
+.foot{position:sticky;bottom:0;z-index:3;background:#fff;border-top:1px solid #E2E2E2;padding:12px 20px 22px}
+.tray{display:flex;align-items:center;gap:5px;margin-bottom:10px}
+.tray div{width:30px;height:30px;border-radius:7px;background:#ddd center/cover}
+.tray b{margin-left:auto;font-size:15px;color:#0E4534;white-space:nowrap}
+.go{background:#0E4534;color:#fff;border-radius:14px;text-align:center;padding:14px;font-size:17px;font-weight:600}
+.go.off{opacity:.4}
+</style>
+</head>
+<body>
+<div class="ctl"><button data-s="five">选满 5 个</button><button data-s="ten">再用一份旧的 10 个</button></div>
+<div class="app"><div class="top"><h1>Choose communities</h1><p class="ln">Pick up to 5. Your client gets a video tour of each, with the homes for sale in your price range.</p><div class="box"><div class="s">City or community</div><div class="f">Filters</div></div></div><div class="tiles" id="tiles"></div><div class="foot" id="foot"></div></div>
+<script src="/demos/picks-facts-v1/data.js"></script>
+<script>
+(function () {
+var MAX = 5;
+var D = window.PICKS_FACTS;
+var all = D.places.map(function (p) { return { name: p.name, place: p.place.split(",")[0], cover: p.cover, price: p.figures[0][0] }; }).concat(D.more);
+var mode = new URLSearchParams(location.search).get("s") || "five", on;
+function start() { on = all.map(function (_, i) { return i; }).slice(0, mode === "ten" ? all.length : MAX); }
+function render() {
+  var full = on.length >= MAX;
+  document.getElementById("tiles").innerHTML = all.map(function (p, i) {
+    var t = on.indexOf(i) >= 0;
+    return '<button class="t ' + (t ? "on" : full ? "dim" : "") + '" data-i="' + i + '" style="background-image:url(\'' + p.cover + '\')"><i>✓</i><span><b>' + p.name + "</b><small>" + p.place + " · " + p.price + "</small></span></button>";
+  }).join("");
+  var over = on.length - MAX;
+  document.getElementById("foot").innerHTML = (on.length ? '<div class="tray">' + on.slice(0, 5).map(function (i) { return "<div style=\"background-image:url('" + all[i].cover + "')\"></div>"; }).join("") + "<b>" + (over > 0 ? "Take out " + over : on.length + " of " + MAX) + "</b></div>" : "") + '<div class="go' + (over > 0 || !on.length ? " off" : "") + '">Next</div>';
+  document.querySelectorAll(".ctl button").forEach(function (b) { b.classList.toggle("on", b.dataset.s === mode); });
+}
+document.querySelector(".ctl").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { mode = b.dataset.s; start(); render(); } });
+document.getElementById("tiles").addEventListener("click", function (e) {
+  var b = e.target.closest(".t"); if (!b) return;
+  var i = Number(b.dataset.i), at = on.indexOf(i);
+  if (at >= 0) on.splice(at, 1); else if (on.length < MAX) on.push(i);
+  render();
+});
+start(); render();
+})();
+</script>
+</body>
+</html>

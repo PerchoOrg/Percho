@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 00:09 UTC — phase1213: design — Community Picks hold five, and the client's page shows each community's Facts (`/demos/picks-facts-v1`)
+
+**Objective**: owner: 「把community picks的上线从10个降低到5个 和compare的上线保持一致 然后在share的网页link里加上这部分compare的facts 先给我出设计」. A drawing only; no app or server code changed.
+**Drawn** (`apps/web/public/demos/picks-facts-v1/`):
+- `page.html` — the client's page as `PicksView.tsx` has it, with a switch: as it is now / with Facts / with a comparison table too; 3 or 5 communities. Facts stands in a community's card under the four figures and above the homes button: two lines a side, "All N ›" opens every line with its reason and source in the card (that page opens things in the card, never over it).
+- `agent.html` — Send picks' step 2 at five of five, and a saved list of ten used again ("Take out 5", Next off until it holds five).
+- `data.js` — live profiles, figures and nearby places of five communities; the table's rows are the app's own `tradeoffSections`, run on them. The agent, the client, the agent's lines and the homes counts are made up, and the page says so.
+**Read as**: "上线" is 上限, the limit. "compare的facts" is the comparison's Facts tab, not its table.
+**Decisions**
+- The table is drawn but not recommended: it says again the price, year, HOA fee and schools the cards have, and he took the compare link off this page on 2026-12-11 (phase959).
+- Lists already sent stay whole. Counted in production: 5 of 16 hold more than five (6, 9, 9, 10, 10; four of them buyer pages), and 1 of 21 saved picks holds ten.
+- The app's own screen of a list (`app/picks/[code].tsx`) gets the same block: it is also the agent's Preview, which must show what the client sees.
+**For the build**
+- `PICKS_MAX` (`packages/shared/src/picks.ts`) is read by the app, the zod schemas and `buyer-brief.ts`. A list's edit screen sends every place back each time, so a flat max of five on the patch would refuse any edit of the older lists: a patch may hold what the row holds already, or five.
+- Phones that have not taken the update still offer ten; the server's limit on a new list should go down after the OTA, not with it.
+- The page's words go through `sayPage`, which knows only the built-in dictionary; the facts' translations are rows of `translations` (kind `line`), so the page must read those for its places. None of the 25 lines checked had a Chinese row yet: the hourly job has not reached them.
+**Checks**: read in headless Chrome at 390 pt. A card grows by 184 px at most; five communities with Facts are about 7.3 screens, ten without about 11.6.
+**Next steps**: his answers to the page's two questions (Facts alone or the table too; whether the client always sees the Trade-off half), then the build.
+
 ## 2026-12-24 00:05 UTC — phase1211.1: OTA — the community side-by-side and a place's Facts; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.

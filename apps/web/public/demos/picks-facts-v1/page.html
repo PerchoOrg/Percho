@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Community Picks page with Facts</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e9e9e5;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.ctl{max-width:402px;margin:0 auto;padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;font-family:-apple-system,"PingFang SC",sans-serif;font-size:13px;color:#444}
+.ctl .g{display:flex;gap:4px;align-items:center}
+.ctl button{font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #c9c9c4;background:#fff;color:#111;cursor:pointer}
+.ctl button.on{background:#111;border-color:#111;color:#fff}
+.page{max-width:402px;margin:0 auto 40px;background:#fff;min-height:100vh;padding-bottom:40px}
+@media(min-width:460px){.page{border:1px solid #d3d3ce;border-radius:28px}}
+
+/* The page as it is today (app/p/[code]/PicksView.tsx). */
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid #E2E2E2;display:flex;align-items:center;gap:12px;padding:10px 16px}
+@media(min-width:460px){.bar{border-radius:28px 28px 0 0}}
+.face{border-radius:50%;background:#D9E3DE;color:#0E4534;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.bar .who{flex:1;min-width:0}
+.bar b{display:block;font-size:15px;font-weight:600;line-height:1.2}
+.bar small{font-size:12px;color:#5E5E5E}
+.pill{border:1.5px solid #0E4534;color:#0E4534;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.pills{display:flex;gap:6px}
+.in{padding:16px 16px 0}
+h1{font-size:24px;line-height:1.22;margin:12px 0 0;text-wrap:balance}
+.note{font-size:16px;line-height:1.55;margin:12px 0 0;white-space:pre-line}
+.crit{font-size:13px;color:#5E5E5E;margin:12px 0 0}
+.card{border:1px solid #E2E2E2;border-radius:16px;overflow:hidden;margin-top:20px}
+.film{aspect-ratio:4/3;background:#ddd center/cover;position:relative}
+.film span{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;font-size:15px;font-weight:600;border-radius:999px;padding:8px 16px 8px 12px;display:flex;gap:8px;align-items:center}
+.bd{padding:12px 14px 14px}
+.bd h2{font-size:19px;line-height:1.25;margin:0}
+.city{font-size:13px;color:#5E5E5E;margin:0}
+.why{display:flex;gap:8px;align-items:flex-start;background:#F2F2F2;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:14px;line-height:1.45}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.figs div{background:#F2F2F2;border-radius:8px;padding:6px 10px}
+.figs b{display:block;font-size:15px;line-height:1.25}
+.figs small{font-size:11px;color:#5E5E5E}
+.homes{margin-top:12px;width:100%;min-height:48px;border:1.5px solid #0E4534;border-radius:12px;background:#fff;color:#0E4534;font-size:15px;font-weight:600}
+.ans{display:flex;gap:8px;margin-top:16px}
+.ans div{flex:1;min-height:56px;border:1.5px solid #E2E2E2;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600}
+.ans svg{width:22px;height:22px}
+.near{margin-top:16px}
+.near h3{font-size:15px;margin:0 0 8px}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip>div{width:132px;flex:none}
+.strip .p{aspect-ratio:4/3;border-radius:10px;background:#F2F2F2 center/cover}
+.strip b,.strip small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip b{font-size:13px;font-weight:600;margin-top:4px}
+.strip small{font-size:12px;color:#5E5E5E}
+.two2{display:flex;gap:8px;margin-top:12px}
+.two2 div{flex:1;min-height:44px;border:1.5px solid #0E4534;border-radius:12px;color:#0E4534;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.follow{border:1px solid #E2E2E2;border-radius:16px;padding:16px;margin-top:32px}
+.follow h2{font-size:18px;margin:0}
+.follow p{font-size:14px;color:#5E5E5E;margin:4px 0 0;line-height:1.4}
+.follow .f{background:#F2F2F2;border-radius:12px;padding:11px 12px;color:#8a8a8a;font-size:16px;margin-top:12px}
+.follow .go{background:#0E4534;color:#fff;border-radius:12px;text-align:center;padding:12px;font-size:16px;font-weight:600;margin-top:8px}
+
+/* New: a place's facts, edge to edge in its card. */
+.facts{margin:14px -14px 0;border-top:1px solid #E9E9E5;border-bottom:1px solid #E9E9E5}
+.fh{display:flex;align-items:center;padding:10px 14px}
+.fh h3{font-size:15px;margin:0;flex:1}
+.fh button{background:#E2EDE7;color:#0E4534;border:0;border-radius:999px;font-size:12.5px;font-weight:700;padding:7px 12px;cursor:pointer}
+.halves{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #E9E9E5}
+.halves>div{padding:10px 12px 12px 14px}
+.halves>div+div{border-left:1px solid #E9E9E5;background:#FFFAF4;padding:10px 14px 12px 12px}
+.hd{font-size:11.5px;font-weight:700;margin:0 0 7px}
+.g .hd,.hd.g{color:#0E4534}.t .hd,.hd.t{color:#96551A}
+.li{display:flex;gap:7px;align-items:flex-start;font-size:13.5px;line-height:1.28;margin-bottom:7px}
+.li:last-child{margin-bottom:0}
+.mk{width:16px;height:16px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1;margin-top:1px}
+.mk.p{background:#E2EDE7;color:#0E4534}.mk.m{background:#F6E7D6;color:#96551A}
+.none{font-size:13px;color:#737373}
+.open{border-top:1px solid #E9E9E5;padding:12px 14px 4px}
+.open .hd{font-size:12px;margin:0}
+.open .hd.t{margin-top:8px}
+.fact{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #EFEFEB}
+.fact.last{border-bottom:0}
+.fact .mk{width:20px;height:20px;font-size:15px}
+.fact b{display:block;font-size:15px;line-height:1.3}
+.fact p{margin:2px 0 0;font-size:14px;line-height:1.42;color:#444}
+.fact small{display:block;margin-top:3px;font-size:12px;color:#737373;overflow-wrap:anywhere}
+
+/* The option: the comparison's Trade-off tab under the last card. */
+.cmp{border:1px solid #E2E2E2;border-radius:16px;padding:14px;margin-top:20px;--lab:84px;--gap:9px;--v:15px}
+.cmp.n5{--lab:60px;--gap:7px;--v:11.5px;padding:14px 12px}
+.cmp h2{font-size:19px;margin:0}
+.grid{display:grid;grid-template-columns:var(--lab) repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);align-items:start}
+.names{padding:10px 0 8px;border-bottom:1px solid #EFEFEB}
+.names div{font-size:12px;font-weight:700;line-height:1.2}
+.n5 .names div{font-size:9px;letter-spacing:-.01em}
+.gp{font-size:12px;font-weight:700;color:#737373;padding:12px 0 2px}
+.r{padding:7px 0}
+.lb{font-size:13px;font-weight:600;line-height:1.2}
+.lb small{display:block;font-weight:400;color:#737373;font-size:11px;margin-top:2px}
+.n5 .lb{font-size:11px}.n5 .lb small{font-size:9.5px}.n5 .v,.n5 .w{letter-spacing:-.02em}.n5 .w{font-size:10.5px}
+.v{font-size:var(--v);font-weight:700;line-height:1.1;white-space:nowrap}
+.b{height:6px;border-radius:3px;background:#EFEFEB;margin-top:6px;overflow:hidden}
+.b i{display:block;height:100%;border-radius:3px;background:#BFD1C8}
+.best .v{color:#0E4534}.best .b i{background:#0E4534}
+.nt{font-size:11px;color:#737373;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n5 .nt{display:none}
+.w{font-size:calc(var(--v) - 1px);font-weight:600;line-height:1.25}
+.all{grid-column:2/-1;font-size:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="ctl">
+<div class="g" data-k="v"><button data-x="now">现在</button><button data-x="facts">加 Facts</button><button data-x="table">再加对比表</button></div>
+<div class="g" data-k="n">小区数 <button data-x="3">3</button><button data-x="5">5</button></div>
+</div>
+<div class="page" id="page"></div>
+<script src="/demos/picks-facts-v1/data.js"></script>
+<script>
+(function () {
+var D = window.PICKS_FACTS;
+var q = new URLSearchParams(location.search);
+var S = { v: q.get("v") || "facts", n: Number(q.get("n")) || 3, open: {} };
+if (q.get("open")) S.open[q.get("open")] = true;
+// Samples: what the agent wrote, and how many homes fit.
+var WHY = {
+  windward: "The lake is the reason to look here. Ask me which streets are closest to the boat launch.",
+  "three-bridges": "Gated, and you can walk to the park and the lake loop.",
+  hillbrooke: "The quietest streets on the list, and the school is right at the entrance.",
+  avensong: "The easiest price on the list, close to everything on Windward Parkway.",
+  "harlow-east": "Lock-and-leave, and downtown Alpharetta is minutes away."
+};
+var HOMES = { windward: 6, "three-bridges": 9, hillbrooke: 2, avensong: 4, "harlow-east": 3 };
+var WORK = { downtown: "Downtown", buckhead: "Buckhead", perimeter: "Perimeter", airport: "the airport" };
+
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function face(size) { return '<div class="face" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size * .36) + 'px">DW</div>'; }
+var HEART = '<svg viewBox="0 0 24 24" style="color:#B3261E"><path d="M12 20.5s-7.5-4.4-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.6 3.4 4.3 6.8-1.8 4.8-9.3 9.2-9.3 9.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+var CROSS = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+var PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+function mark(k) { return '<span class="mk ' + k + '">' + (k === "p" ? "+" : "−") + "</span>"; }
+function half(list, k, empty) {
+  if (!list.length) return '<div class="none">' + empty + "</div>";
+  return list.slice(0, 2).map(function (f) { return '<div class="li">' + mark(k) + "<span>" + esc(f.line) + "</span></div>"; }).join("");
+}
+function full(list, k) {
+  return list.map(function (f, i) {
+    return '<div class="fact' + (i === list.length - 1 ? " last" : "") + '">' + mark(k) + "<div><b>" + esc(f.line) + "</b><p>" + esc(f.why) + "</p><small>" + esc(f.source) + "</small></div></div>";
+  }).join("");
+}
+function facts(p) {
+  var g = p.facts.good, t = p.facts.watch, n = g.length + t.length, open = S.open[p.slug];
+  if (!n) return "";
+  return '<div class="facts"><div class="fh"><h3>Facts</h3><button data-open="' + p.slug + '">' + (open ? "Less" : "All " + n + " ›") + "</button></div>" +
+    (open
+      ? '<div class="open">' + (g.length ? '<p class="hd g">Good to know</p>' + full(g, "p") : "") + (t.length ? '<p class="hd t">Trade-off</p>' + full(t, "m") : "") + "</div>"
+      : '<div class="halves"><div class="g"><p class="hd">Good to know</p>' + half(g, "p", "Nothing found yet.") + '</div><div class="t"><p class="hd">Trade-off</p>' + half(t, "m", "None that we found.") + "</div></div>") +
+    "</div>";
+}
+function card(p) {
+  var h = HOMES[p.slug];
+  return '<article class="card"><div class="film" style="background-image:url(\'' + p.cover + '\')"><span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Explore this neighborhood</span></div>' +
+    '<div class="bd"><h2>' + esc(p.name) + '</h2><p class="city">' + esc(p.place) + "</p>" +
+    '<div class="why">' + face(22) + "<span>“" + esc(WHY[p.slug]) + "”</span></div>" +
+    '<div class="figs">' + p.figures.map(function (f) { return "<div><b>" + esc(f[0]) + "</b><small>" + esc(f[1]) + "</small></div>"; }).join("") + "</div>" +
+    (S.v === "now" ? "" : facts(p)) +
+    '<button class="homes">' + h + " homes for sale in your budget ›</button>" +
+    '<div class="ans"><div>' + HEART + "Like</div><div>" + CROSS + "Not for us</div><div>" + PEN + "Note</div></div>" +
+    '<div class="near"><h3>Nearby</h3><div class="strip">' + p.nearby.map(function (x) {
+      return '<div><div class="p" style="background-image:url(\'' + x.photo + '\')"></div><b>' + esc(x.name) + "</b><small>" + esc(x.kind) + " · " + esc(x.distance) + "</small></div>";
+    }).join("") + '</div></div><div class="two2"><div>Map</div><div>Tools</div></div></div></article>';
+}
+function grid(first, cells, cls) { return '<div class="grid ' + (cls || "") + '">' + first + cells + "</div>"; }
+function row(r) {
+  var lb = '<div class="lb">' + esc(r.label) + (r.unit ? "<small>" + esc(r.unit) + "</small>" : "") + "</div>";
+  if (r.kind === "same") return '<div class="r">' + grid(lb, '<div class="all">All ' + S.n + " · " + esc(r.value) + "</div>") + "</div>";
+  return '<div class="r">' + grid(lb, r.cells.map(function (c) {
+    if (c === null) return '<div class="v" style="color:#b9b9b9">—</div>';
+    if (r.kind === "words") return '<div class="w">' + esc(c === true ? "✓" : c === false ? "–" : c) + "</div>";
+    return '<div class="' + (c.best ? "best" : "") + '"><div class="v">' + esc(c.value) + '</div><div class="b"><i style="width:' + Math.max(5, Math.min(100, c.share * 100)) + '%"></i></div>' + (c.note ? '<div class="nt">' + esc(c.note) + "</div>" : "") + "</div>";
+  }).join("")) + "</div>";
+}
+function table(places) {
+  return '<section class="cmp n' + S.n + '" style="--n:' + S.n + '"><h2>Side by side</h2>' +
+    grid("<div></div>", places.map(function (p) { return "<div>" + esc(p.name) + "</div>"; }).join(""), "names") +
+    D.tables[S.n].map(function (s) { return '<div class="gp">' + esc(s.title) + "</div>" + s.rows.map(row).join(""); }).join("") + "</section>";
+}
+function render() {
+  var places = D.places.slice(0, S.n);
+  document.getElementById("page").innerHTML =
+    '<div class="bar">' + face(40) + '<div class="who"><b>Dana Wells</b><small>Sample Realty</small></div><div class="pills"><span class="pill">Text</span><span class="pill">Call</span><span class="pill">Email</span></div></div>' +
+    '<div class="in">' + face(64) + "<h1>Lily &amp; Tom, " + S.n + " communities I'd love to show you</h1>" +
+    '<p class="note">Hi Lily &amp; Tom,\n\nI went through these myself with what you told me in mind. Watch the tours when you have ten minutes and tap ♥ on the ones you\'d like to see in person.\n\n— Dana</p><p class="crit">North Fulton · $450K – $950K</p>' +
+    places.map(card).join("") + (S.v === "table" ? table(places) : "") +
+    '<section class="follow"><h2>Follow these ' + S.n + ' communities</h2><p>Get an email when a home lists in your budget. Dana still sends you picks too.</p><div class="f">Your email</div><div class="go">Follow</div></section></div>';
+  document.querySelectorAll(".ctl .g").forEach(function (g) {
+    g.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", String(S[g.dataset.k]) === b.dataset.x); });
+  });
+}
+document.querySelector(".ctl").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  var k = b.parentNode.dataset.k;
+  S[k] = k === "n" ? Number(b.dataset.x) : b.dataset.x;
+  render();
+  if (S.v === "table" && k === "v") document.querySelector(".cmp").scrollIntoView({ block: "start" });
+});
+document.getElementById("page").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-open]");
+  if (!b) return;
+  S.open[b.dataset.open] = !S.open[b.dataset.open];
+  render();
+});
+render();
+})();
+</script>
+</body>
+</html>
