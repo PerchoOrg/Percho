@@ -44,7 +44,13 @@ export function strangeWord(source: string, text: string): string | null {
     /(?:^|[^\p{ASCII}])\s*(the|and|with|from|for|here|there|you|your|this|that|its|are|was)\s*(?=$|[^\p{ASCII}])/u;
   const stray = left.exec(text)?.[1];
   if (stray) return stray;
-  const known = new Set(source.toLowerCase().match(/[a-z]+/g));
+  // "HOA" is how a buyer says "association" in any of the four (phase1220).
+  // One of the English's many is its own word too: "Roswell and Abernathy roads"
+  // is "Roswell Road".
+  const known = new Set([
+    'hoa',
+    ...(source.toLowerCase().match(/[a-z]+/g) ?? []).flatMap((w) => [w, w.replace(/s$/, '')]),
+  ]);
   return (
     text
       .toLowerCase()

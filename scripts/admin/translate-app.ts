@@ -192,7 +192,7 @@ Keep names of people, cities, parks, streets, shops, libraries and neighborhoods
 ${wrong ? `\nYour last answer was refused: ${wrong}.\n` : ''}
 Write one row for each line, and nothing else:
 number | the line
-where number is the English subtitle the line comes up with. It stays until the next line. The first is 0; numbers go up.`;
+where number is the English subtitle the line comes up with. It stays until the next line. The first is 0; numbers go up, none twice, so there are ${subtitles.length} rows at most.`;
 }
 
 /** "12 | the line", and "12 the line": Codex leaves the bar out now and then. */
@@ -505,7 +505,9 @@ async function main() {
               : null;
           wrong = slip
             ? `"${slip}" is not a word of the English`
-            : filmLinesProblem(subtitles.length, lines);
+            : lines.length > subtitles.length
+              ? `${lines.length} rows, where ${subtitles.length} is the most there can be; put two short lines in one`
+              : filmLinesProblem(subtitles.length, lines);
           if (wrong === null) {
             await write([{ lang, kind: 'film', source, value: lines }]);
             break;
