@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 04:39 UTC — phase1218: new text is translated by the pipeline that made it; the hourly job is gone; a trial of Codex for the translations
+
+**Owner**: 「每小时跑啥翻译 这不应该是对旧的一次性的 + 对新的管线要支持」, then 「翻译用codex可以吗」.
+**The pipeline** (main `57b61ac6d`)
+- `translate_film` in `worker.py`: every cut that ends `ready` is handed to `pnpm app:translate --apply --film <assembly id>` in a process of its own — the film's subtitles, its place's page and the notes under the places after the film, whether the cut is on show yet or not. Every way of cutting ends there: a board's render, a re-cut, a retold film, the console. Not a Spotlight's (no subtitles).
+- `scripts/admin/translate-new.ts` (`app:translate --apply --lines <slug…> [--city]`): called by `community:profile --apply`, `city:profile`, and `pnpm tour` after `around`, `profile` or `page` — text written again with no new cut. A place without a film is passed over.
+- `app:translate` with neither is the look over everything, by hand. "No answer was had" (the cap, an error) is now said apart from "the answer did not match".
+- `com.percho.translate` booted out, its plist deleted here and in LaunchAgents. The nine render workers restarted on the new code, their queues empty.
+- Two entries of this log (phase1216, phase1217) put in order; the test for it was red on main.
+**The old, once**: the films are done but for a few that fail their own checks. Of 1,975 page lines about 1,440 were in when the run was stopped for the Codex question; those left and about 1,100 notes are in English. Gemini tonight: $3.78.
+**Codex tried** (`gpt-6.3-astra`, no search, nothing written): two films in four languages at low and at medium, and thirty of the facts' lines.
+- Tokens: 2.1–3.1k a film's language, 4.1k a batch of thirty lines in all four. A new film with its page is some 15–20k, against about 75k for its plan; 1% of the week was 662k (phase1193). 11–30 s a call.
+- At medium all eight films' answers passed the checks the first time; at low one had a line too wide.
+- Read side by side: its Chinese says whole sentences where Carbon's is clipped, and its Korean keeps what Carbon's drops. Of the seven lines Flash had already put in Chinese, two were wrong: "sidewalks" became 人车分流 (cars and people kept apart), which nobody said.
+- To put right in the prompt if it is chosen: it spells people's names in Chinese and leaves "Atlanta" in English; the lines' prompt has both rules, the films' has not.
+**Next steps**: his word on Codex; then the lines left, and tonight's Flash lines made again by it.
+**Checks**: typecheck clean; tests green (web 2741, mobile 1559, render worker 246); unreachable ok; lint has main's nine older errors. `translate_film` run for real under launchd's environment on Ashley Crossing: 17 notes, $0.01.
+
 ## 2026-12-24 04:15 UTC — phase1217: fifty more researched targets taken to boards, 48 made; every phase-1 target with a row is researched
 
 **Owner** (2026-12-23, after passing the first twenty): 「做下一批50个 做之前确认管线里有最新的facts等新家的东西」. On the `listings` step reading older homes: 「需要设置花费上线」, 「你怎么找？往前看需要所有照片然后tag吗 还是只看有amenities的照片然后再用？」 — answered from the code (one feed request a community; only photos the feed labels as the community's, 40 at most, then `tag`: five cents at the most) — and 「不动」: the cap stays 40.
