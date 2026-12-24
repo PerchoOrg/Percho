@@ -31,6 +31,8 @@ export interface QueueRow {
   lng: number | null;
   /** `county_gis` rows are plats: one phase or pod of a community. */
   source: string | null;
+  /** The row's postal city, where the reader asked for it. */
+  city?: string | null;
 }
 
 export interface QueueTarget {
@@ -147,37 +149,86 @@ export function queueTargets(input: QueueInput): {
   return { ready, held };
 }
 
-/** How far a row of a like name is looked for before a target is given a row of its own. */
-export const LIKE_NAME_KM = 8;
+/** How far a target's own name is looked for beyond `pickRow`'s reach. */
+export const OWN_NAME_KM = 8;
 
-/** Words too common in a community's name to tell two of them apart. */
-const COMMON_WORD =
-  /^(park|place|club|village|estates?|heights|station|towers?|pointe?|farms?|creek|ridge|lake|hills?|city|north|south|east|west|the|at|of|on|and|homes?|townhomes?|condos?|condominiums?)$/;
+/** What a county or a seed adds to a name without making it another place's. */
+const NO_OTHER_PLACE = /^(master|subdivision|sub|community|phase|unit|section)$/;
+
+/** One letter added, dropped or changed: "Hunters Glen" / "Hunters Glenn", "Farms" / "Farm". */
+function oneLetterApart(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return (
+    a.slice(i + 1) === b.slice(i + 1) ||
+    a.slice(i + 1) === b.slice(i) ||
+    a.slice(i) === b.slice(i + 1)
+  );
+}
 
 /**
- * The row that stands in the way of making a new one for a target (phase1233):
- * a row within LIKE_NAME_KM whose name is the target's, or holds every telling
- * word of it — "The Realm Master Condo" for Realm, "Village at Brooks" for
- * Brooks Village, the target's own row five kilometres from its sales. It may
- * be the same place under another name; a person says. Null when nothing is.
- * PURE.
+ * Whether a row of a longer or shorter name is still the target: the names
+ * differ only by the city's own name, a county's filing word, or a letter.
+ * "Mirror Lake Villa Rica" is Mirror Lake in Villa Rica; "Chestatee Bend" is
+ * not Chestatee. PURE.
  */
-export function rowConflict(
-  target: Pick<QueueTarget, 'fmlsKey' | 'lat' | 'lng'>,
+export function nearlySameName(fmlsKey: string, rowName: string, city: string): boolean {
+  const cityWords = new Set(city.toLowerCase().split(/\s+/));
+  const bare = (name: string) =>
+    plain(name)
+      .split(' ')
+      .filter((w) => !cityWords.has(w) && !NO_OTHER_PLACE.test(w))
+      .join(' ');
+  const a = bare(fmlsKey);
+  const b = bare(normalizeSubdivision(rowName));
+  if (!a || !b) return false;
+  return a === b || (Math.min(a.length, b.length) >= 8 && oneLetterApart(a, b));
+}
+
+/**
+ * The row a target keeps, of the one `pickRow` found (phase1235 — the owner,
+ * asked how the 242 targets with a like-named row should be settled: 「你来定」,
+ * on my rule of a new row when in doubt). A row whose film has been started
+ * stays the target's whatever its name: that is done. Otherwise the row must
+ * carry the target's own name, or nearly; a plat's row, or one of another
+ * name ("Vinings Run" for Vinings), is let go, and the target is given a row
+ * of its own. PURE.
+ */
+export function settleRow(
+  target: Pick<QueueTarget, 'fmlsKey' | 'city'>,
+  picked: QueueRow | null,
+  started: ReadonlySet<string>,
+  nameIssue: (name: string) => string | null,
+): QueueRow | null {
+  if (!picked) return null;
+  if (started.has(picked.id)) return picked;
+  if (nameIssue(picked.name)) return null;
+  return sameName(target.fmlsKey, picked.name) ||
+    nearlySameName(target.fmlsKey, picked.name, target.city)
+    ? picked
+    : null;
+}
+
+/**
+ * The target's own row farther off than `pickRow` reaches: of its exact name,
+ * in its city, within OWN_NAME_KM (Inverness at Sugarloaf's row stands 5.3 km
+ * from the middle of its sales). The nearest; null when there is none. PURE.
+ */
+export function ownRowFarther(
+  target: Pick<QueueTarget, 'fmlsKey' | 'city' | 'lat' | 'lng'>,
   rows: readonly QueueRow[],
+  nameIssue: (name: string) => string | null,
 ): QueueRow | null {
   const { lat, lng } = target;
   if (lat === null || lng === null) return null;
-  const words = target.fmlsKey.split(' ').filter((w) => w.length >= 4 && !COMMON_WORD.test(w));
   let nearest: { row: QueueRow; km: number } | null = null;
   for (const row of rows) {
-    if (row.lat === null || row.lng === null) continue;
+    if (row.lat === null || row.lng === null || !row.city) continue;
+    if (row.city.toLowerCase() !== target.city.toLowerCase()) continue;
+    if (!sameName(target.fmlsKey, row.name) || nameIssue(row.name)) continue;
     const km = kmBetween(lat, lng, row.lat, row.lng);
-    if (km > LIKE_NAME_KM) continue;
-    const name = normalizeSubdivision(row.name);
-    const like =
-      name === target.fmlsKey || (words.length > 0 && words.every((w) => name.includes(w)));
-    if (like && (!nearest || km < nearest.km)) nearest = { row, km };
+    if (km <= OWN_NAME_KM && (!nearest || km < nearest.km)) nearest = { row, km };
   }
   return nearest?.row ?? null;
 }

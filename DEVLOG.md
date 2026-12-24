@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 08:45 UTC — phase1235: which row is a target's is settled by rule; no target waits for a name
+
+**Owner**, on the 242 targets phase1233 left for him (116 with a like-named row near and no row, 117 matched to a row of another name, 9 to a plat's name): 「你来定」 — I had offered "a new row when in doubt". Also: 「我一会儿就可以重置」 of the Codex week, on the share research leaves the boards — nothing changed for that: the share stays, and after a reset the loop goes on by itself at its next look.
+**The rule** (`settleRow`, `ownRowFarther`, `nearlySameName` in `target-queue.ts`, tested), applied by the one reader of both loops:
+- a row a person pinned is the target's;
+- the row `pickRow` finds is kept if its film has been started (East Atlanta Village for East Atlanta, Midtown East: done is done), or if it carries the target's own name, or nearly — the names differing only by the city's name, a county's filing word ("Master", "Unit") or one letter (Hunters Glen / Hunters Glenn);
+- a row of another name (Vinings Run, Chestatee Bend, Marina Bay on Lanier) or under a plat's name is let go;
+- then the target's exact name in its own city within 8 km is taken (Vinings's own row, past `pickRow`'s 3 km);
+- and a target left with nothing is given a row (`makeMissingRows`, no test of what stands near any more).
+**So**: nothing is held for a name by either loop; `rowConflict` and the two loops' own `sameName` holds are gone. 219 more rows to be made at the next round; 1,855 to research in all; the board loop's twelve held of phase1219 come back to it — two through their own row (Hunters Glen, Brandon Mill Farms), the rest after a row and a research of their own.
+**What it costs**: where the county's row and FMLS's name are one place under two spellings the rule cannot see through (Marina Bay / Marina Bay on Lanier), there are now two rows — the new one gets the research and the film, the county's stays as it was. That is the side he let me err on.
+**Checks**: typecheck clean; web 2804 and mobile 1579 tests (the conflict tests replaced by the rule's); unreachable ok; both lists read dry before the merge.
+
+
 ## 2026-12-24 08:50 UTC — phase1233: every community that sells five a year is a target; rows are made without asking; research leaves the boards their share
 
 **Owner**, to phase1230's count: 「做这部分」 on "every community that sells five a year, filmed, is about 45% of the volume in 2,731 films"; on the targets with no Percho row: 「没有就建 不用再问了 除非有conflict」.
