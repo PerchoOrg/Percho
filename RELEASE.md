@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-24
+- App: the tours' subtitles and the pages' text in Chinese, Korean, Spanish and Vietnamese are written again, all of them, and read more naturally. A new tour now has its four languages minutes after it is made
 - Community Picks: the page a client opens now shows Facts for each neighborhood — two things good to know and two trade-offs, and one tap for all of them with the reason and the source of each. Lists already sent have them too. The app shows the same, and it arrives by itself on the current versions
 - App, for agents: a Community Picks list now holds up to five places, the same as Compare; the change arrives by itself on the current versions. Lists already sent keep all their places
 - App: the rebuilt Compare and the Facts on a neighborhood's page are on phones now — they arrive by themselves on the current versions, with no App Store update needed

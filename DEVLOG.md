@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 06:34 UTC — phase1220: every translation is Codex's, the old ones too; nothing here is paid for by the call
+
+(Its first commits say phase1219; the board loop had the number minutes before.)
+
+**Owner**, on the trial in phase1218: 「换 123都做 所有都走codex 包括所有旧的」.
+**Actions**
+- `translate-app.ts` asks `gpt-6.3-astra` at medium, no search, through `runCodex`; the Claude and Gemini branches and the dollar cap are gone. An allowance that is spent leaves English and a mark (`~/.config/percho/translate-owed`); the next run that is answered looks over everything once. No paid model stands in.
+- `--again` asks once more for what another model wrote and puts Codex's in its place. A line a person corrected carries no model's name and is never asked for. With more than forty questions in a run the chats are not kept (`listed: false`, `ephemeral`), so his Codex app is not buried; a new film's are there under its name.
+- The films' prompt keeps people's names in English and "Atlanta" as 亚特兰大 / 애틀랜타, as the lines' prompt did, and says how many rows there is room for.
+- Read and checked better (`lib/lang/film.ts`): a row without its bar is a row; an English word of the sentence left in a Chinese or Korean line is refused ("距 here不到2英里"); a name stands apart from the Chinese beside it; "HOA" and an English word's singular are not slips.
+**The old, done again**: 1,432 films' translations (all that are on show) and 8,918 lines in four languages — but one, "Oaxacan-inspired Mexican; the original location is here", which stays Flash's in Chinese. 1,132 of the films' had been Opus's, 310 Carbon's; read side by side on a few, Codex's are no worse than Opus's. 2,088 answers, 5.87M tokens, about 1 h 20 min. The plan's week went 27 → 41% with the board loop's work beside it.
+**Kept**: everything as it was before, in `~/Workspace/Percho-pipeline/translations-before-codex-2026-12-24.jsonl` (30,492 rows).
+**Checked over all 37,097**: no stray English word left in Chinese or Korean; every figure of the English is in the translation but for 79 written another way ("$140 million" as 1.4 亿, "0,7 dặm").
+**Found, not changed**: 695 of the English notes and lines on show say a school is "zoned" ("Zoned middle school for every Tuxford address") — the notes under the places after a film. The rule since phase1064 is that a page never says a school is assigned; phase1211 took it off the facts only. His word first.
+**Checks**: typecheck clean; tests green (web 2745, mobile 1562); unreachable ok.
+**Next steps**: his word on the zoned notes.
+
 ## 2026-12-24 06:30 UTC — phase1223: the film targets Percho had no community for get a row each — 59 made, 29 buildings wait for his word, 10 held
 
 **Owner**, told the research loop had nothing left but 96 targets with no Percho row: 「做1」 (make the rows).
