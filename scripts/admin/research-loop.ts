@@ -24,7 +24,7 @@
  *
  * Usage (from apps/web; reads the reference worktree's .env.local):
  *   pnpm research:loop                # for good (launchd)
- *   pnpm research:loop --parallel 4   # four at once (launchd's setting since phase1224)
+ *   pnpm research:loop --parallel 16  # sixteen at once (launchd's setting since phase1225)
  *   pnpm research:loop --once         # one round, then stop
  *   pnpm research:loop --list [--take 30]   # what is next and what is passed over; asks nothing
  *
@@ -88,7 +88,7 @@ async function main() {
   }
 
   const once = argv.includes('--once');
-  /** How many are researched at once (owner 2026-12-24: 「改成4」). */
+  /** How many are researched at once (owner 2026-12-24: 「改成4」, then 「并发改成16」). */
   const parallel = Number(argv[argv.indexOf('--parallel') + 1]) || 1;
   const failed = new Map<string, number>();
   let waiting = '';
