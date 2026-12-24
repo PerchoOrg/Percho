@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 00:36 UTC — phase1214: Community Picks hold five; each community's Facts on the client's page and in the app; the translation job had never run
+
+**Objective**: owner on `/demos/picks-facts-v1`: 「只加facts」 (no comparison table), 「可以」 (the trade-offs are always shown to the client; no switch for the agent).
+**Actions**
+- *Five* — `PICKS_MAX` (`packages/shared/src/picks.ts`) is `COMMUNITY_COMPARE_MAX`, so the two cannot part. Send picks says "Pick up to 5" and "5 of 5"; a list that is full is told so where a place is added to it; `buyer:brief --page` makes a page of five at most. `PICKS_HELD_MAX` (10) is what the server's schemas and a `--code` refresh take: the lists already sent keep their places, and a phone without the update can still send. The app only lets such a list grow shorter.
+- *A list from when it was ten, used again* — `fromSaved` stops at step 2; there the list shows its own places alone, the tray says "Take out 5" and Continue is off until five are left. No step past 2 opens with more than five.
+- *Facts, the server* — `lib/picks/facts.ts`: `placeFacts` reads `communities.profile->facts` of the list's communities and puts each line and reason in the list's language from `translations` (English where there is no row). `/p/<code>` and `GET /api/picks/<code>` both carry it as `placeFacts`.
+- *Facts, drawn* — web `app/p/[code]/PlaceFacts.tsx`, app `FactsInCard` (`components/community/Facts.tsx`): under the four figures, above the homes; two lines a side, "All N ›" opens every line with its reason and source in the card, "Less" closes it. Words in five languages, held equal between page and app by `words.test.ts`. The app tells `facts_open` from "picks", never in a preview.
+- `factHost` moved to the shared package; the app's `factSource` uses it.
+**Found: `com.percho.translate` had never run.** Its log was one run by hand on 2026-12-21; launchd showed `runs = 0`, "pended nondemand spawn = interval". It is the fault `run-share-cuts.ts` met with a ten-second `StartInterval`; `StartCalendarInterval` works here (`fmls-refresh`, 88 runs). The plist now runs at :23 of every hour. Waiting (dry run): 268 films' subtitles, 1,975 page lines (the facts are among them), 1,134 notes — about $3.50, at $1 a run at most.
+**Checks**: typecheck clean; tests green (web 2741, mobile 1559); unreachable ok; lint has main's nine older errors and none of these files. The page read locally on the owner's own list of five (`?preview=1`, every POST refused): Facts on four, none on Fripp Island, which has no facts; opened and closed. The API gives the same counts. **The app's side has not been seen on a device.**
+**Next steps**: 1.3.0's build 44 was waiting for this (phase1212.2); his 「ota」 for the phones on 36 / 37 / 34 / 33. Once they have it, the server's limit on a NEW list can go down to five.
+
 ## 2026-12-24 00:30 UTC — phase1212.2: 1.3.0's new screenshots uploaded and What's New has Compare; the build waits for the Community Picks change
 
 **Owner**: 「可以」 (to v5 and the What's New line), then 「等等另一个thread里对community pick的改动 再一起打包」.
