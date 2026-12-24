@@ -45,6 +45,10 @@ const apiKey = readFileSync(
  *     phase492). `app.json` still says the old paper, #F7F5F0, and the
  *     hand-over showed as a jump from cream to white. Android only: the same
  *     change for the iPhone is a change to `app.json`.
+ *   · expo-media-library — `ACCESS_MEDIA_LOCATION`. Without it Android 10+
+ *     hands over a library photo with where it was taken struck out, and
+ *     that place is what names the neighbourhood of a Spotlight
+ *     (`lib/agent/device.ts`). The release check's manifest did not have it.
  */
 const androidPlugins = {
 	"expo-notifications": {
@@ -53,6 +57,7 @@ const androidPlugins = {
 		defaultChannel: "default",
 	},
 	"expo-splash-screen": { android: { backgroundColor: "#FFFFFF" } },
+	"expo-media-library": { isAccessMediaLocationEnabled: true },
 };
 const seen = new Set();
 app.expo.plugins = app.expo.plugins.map((entry) => {
