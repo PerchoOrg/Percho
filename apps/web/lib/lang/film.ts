@@ -38,6 +38,12 @@ export const MAX_SHRUNK_EM = MAX_EM / 0.8;
  * that is not is a slip ("공립대학입니status", twice in 1,172 films).
  */
 export function strangeWord(source: string, text: string): string | null {
+  // An English word of the sentence and not of a name, left standing alone:
+  // "距 here不到2英里" (phase1220).
+  const left =
+    /(?:^|[^\p{ASCII}])\s*(the|and|with|from|for|here|there|you|your|this|that|its|are|was)\s*(?=$|[^\p{ASCII}])/u;
+  const stray = left.exec(text)?.[1];
+  if (stray) return stray;
   const known = new Set(source.toLowerCase().match(/[a-z]+/g));
   return (
     text
@@ -45,6 +51,13 @@ export function strangeWord(source: string, text: string): string | null {
       .match(/[a-z]{3,}/g)
       ?.find((w) => !known.has(w)) ?? null
   );
+}
+
+/** A space between Chinese and a name in Latin letters, always: "在 Burdett Park". */
+export function spaced(text: string): string {
+  return text
+    .replace(/(\p{Script=Han})([A-Za-z])/gu, '$1 $2')
+    .replace(/([A-Za-z])(\p{Script=Han})/gu, '$1 $2');
 }
 
 /** The lines the phone would cut off. */
