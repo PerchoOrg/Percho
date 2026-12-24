@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 10:50 UTC — phase1250: Android — a page for the owner: where it stands before the first upload (`/demos/android-launch-check-v1`)
+
+**Objective**: the owner looks at pages, not at `/tmp`. One page with what the release check measured, the first walk's faults as they are now (nine screens), push (three), the seven screenshots meant for Play, and what is not done or cannot be done from here.
+**Actions**: `apps/web/public/demos/android-launch-check-v1/` — `index.html` and nineteen JPEGs from the release check, the fixes' verification and the Play set.
+**Decisions**: the Homes screenshot stays out of the Play set and the page says why (FMLS photos as advertising need FMLS's written consent). The page says plainly that nothing has been on a real phone.
+
 ## 2026-12-24 10:48 UTC — phase1249: Android — what the release check found, fixed: a push's tap opens its page from every state, a banner with the app open, a small icon, the Spotlight's "Where", three permissions out
 
 **Objective**: the faults of phase1248's check, under the owner's 「把安卓做到可以上线的程度 中间不要停」. Done by a subagent on the emulator (branch `android/release-fixes`, report `/tmp/percho-android/release-fixes.md`), read and merged here. iOS fingerprint `41f0fa0a…` before and after; no dependency, no change to `app.json`.

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="/demos/android-launch-check-v1/">
+<title>安卓：上线前的状态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+.w{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 10px}
+p{margin:8px 0}
+.sub{color:#555;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:14px}
+figure{margin:0;background:#fff;border:1px solid #e4e2dc;border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 12px 12px;font-size:14px}
+figcaption b{display:block;font-size:15px;margin-bottom:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{border-bottom:1px solid #e4e2dc;padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:600;color:#444}
+li{margin:6px 0}
+.ok{color:#0E6B57;font-weight:600}
+.no{color:#b3261e;font-weight:600}
+.wait{color:#9a6a00;font-weight:600}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>安卓：上线前的状态</h1>
+<p class="sub">2026-12-24 · 正式版代码（release 包）· 模拟器 Pixel 8 / Android 16 · 还没有上过真机</p>
+
+<h2>一句话</h2>
+<p>安卓版可以交给测试者了：正式包跑了四十分钟没有崩溃，链接能进 app，推送真的发到了手机上，从任何状态点开都进对应页面。还没在真机上跑过；Google 登录选完账号之后的结果没看到（模拟器没有 Google 账号）。</p>
+
+<h2>量出来的</h2>
+<table>
+<tr><th>项目</th><th>结果</th></tr>
+<tr><td>崩溃 / 卡死 / 内存溢出</td><td><span class="ok">0 次</span>（约 40 分钟）</td></tr>
+<tr><td>启动</td><td>装好后第一次 6.9 秒，之后 1.6 秒</td></tr>
+<tr><td>内存</td><td>整个 app 241–557 MB；有上限的那块最高 83 MB（上限 192 MB）。第一次走查时这块曾被占满而崩溃</td></tr>
+<tr><td>网站链接进 app</td><td><span class="ok">已验证</span>：社区、城市、分享影片三种链接都直接打开 app 里对应的卡片</td></tr>
+<tr><td>推送</td><td><span class="ok">Google 接口全部成功</span>；app 开着、在后台、被系统回收、完全关掉四种状态下，通知都弹出，点开都进对应页面</td></tr>
+<tr><td>经纪人拍 Spotlight</td><td>从相机回来照片还在；走到 “Where is this?” 为止（没有提交）</td></tr>
+<tr><td>Google 登录</td><td><span class="wait">只看到一半</span>：能打开 Google 的页面、没有报错；选账号之后没法在模拟器上看</td></tr>
+</table>
+
+<h2>第一次走查的问题，现在的样子</h2>
+<div class="grid">
+<figure><img src="rel-12-map-out.jpg" alt=""><figcaption><b>地图缩小</b>圆点里有数字了。地图换成了淡色样式。</figcaption></figure>
+<figure><img src="rel-13-map-in-b.jpg" alt=""><figcaption><b>地图放大</b>社区标记里有封面照片了（没缓存过的要等几秒才出全）。</figcaption></figure>
+<figure><img src="rel-42-around.jpg" alt=""><figcaption><b>周边地图</b>照片点不再是白圆。</figcaption></figure>
+<figure><img src="rel-43-community-scrolled-b.jpg" alt=""><figcaption><b>社区页滚动后</b>顶部有白底，内容不再和时间叠在一起。标题是衬线体。</figcaption></figure>
+<figure><img src="rel-54-where.jpg" alt=""><figcaption><b>筛选</b>格子每行排满了。</figcaption></figure>
+<figure><img src="rel-34-thread-menu.jpg" alt=""><figcaption><b>对话页的 “…”</b>以前点了报错，现在是底部菜单。</figcaption></figure>
+<figure><img src="rel-46-tour-sheet.jpg" alt=""><figcaption><b>Request a tour</b>发送按钮完整露出，不再被页面底栏盖住。</figcaption></figure>
+<figure><img src="rel-58-note-keyboard.jpg" alt=""><figcaption><b>Picks 页写 Note</b>输入框和保存按钮都在键盘上方。</figcaption></figure>
+<figure><img src="fix-04-where-keyboard.jpg" alt=""><figcaption><b>Spotlight 的 “Where is this?”</b>Continue 在键盘上方；按返回键回到照片那一步，照片还在。</figcaption></figure>
+</div>
+
+<h2>推送</h2>
+<div class="grid">
+<figure><img src="rel-20-picks-prompt.jpg" alt=""><figcaption><b>什么时候问</b>客户打开经纪人发的 Picks 时才问，不在启动时问。</figcaption></figure>
+<figure><img src="fix-10-s1-foreground-banner.jpg" alt=""><figcaption><b>app 开着时</b>顶部弹横幅。</figcaption></figure>
+<figure><img src="fix-10-s3-killed-headsup.jpg" alt=""><figcaption><b>app 被系统回收后</b>照样弹出，小图标是小鸟和屋顶。右下角是桌面图标。</figcaption></figure>
+</div>
+
+<h2>准备放到 Google Play 的 7 张截图</h2>
+<p class="sub">Play 不收比 9:16 更长的图，所以每张都缩放后放在米色底上。Homes 那张没放：画面里是 FMLS 的房源照片，拿来做宣传需要 FMLS 的书面同意。</p>
+<div class="grid">
+<figure><img src="play-01-feed.jpg" alt=""><figcaption>1 · 影片</figcaption></figure>
+<figure><img src="play-02-community.jpg" alt=""><figcaption>2 · 社区页</figcaption></figure>
+<figure><img src="play-03-facts.jpg" alt=""><figcaption>3 · Facts</figcaption></figure>
+<figure><img src="play-04-search-list.jpg" alt=""><figcaption>4 · Search 列表</figcaption></figure>
+<figure><img src="play-05-search-map.jpg" alt=""><figcaption>5 · Search 地图</figcaption></figure>
+<figure><img src="play-06-compare.jpg" alt=""><figcaption>6 · Compare</figcaption></figure>
+<figure><img src="play-07-picks.jpg" alt=""><figcaption>7 · 经纪人发来的 Picks</figcaption></figure>
+</div>
+
+<h2>还没做 / 做不了的</h2>
+<ul>
+<li><b>真机</b>：一切都只在模拟器上看过。影片流的流畅度、推送的声音、国产和三星机型的省电策略下推送还能不能弹，都要真机确认。</li>
+<li><b>从 Play 安装的包</b>：Play 会用自己的密钥重新签名。在把它的指纹配进去之前，从 Play 装的包地图空白、链接进不了 app、Google 登录不能用。上传第一个包后把 Setup → App signing 里的 SHA-1 和 SHA-256 发给我即可。</li>
+<li><b>经纪人的 “Download video” 分享</b>：安卓上发不了文件，要加一个原生模块，只能跟下一个 iPhone 商店包一起做。</li>
+<li><b>首页卡片的名字和数字、房源页的大价格不是衬线体</b>：查过，iPhone 上这几处本来就是无衬线，不是安卓的问题。</li>
+<li><b>安卓的衬线体</b>用的是系统自带的（Noto Serif），和 iPhone 的 New York 不是同一款；想换可以再挑。</li>
+</ul>
+</div>
+</body>
+</html>
