@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>和你住的地方比：放在 Saved 的 Compare 里，他自己选</title>
+<style>
+:root{
+  --green:#0E4534; --ink:#111; --ink2:#5E5E5E; --border:#E2E2E2; --page:#EDEDEA; --mark:#B4541A;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}
+h2.sec{font-size:20px;margin:40px 0 6px;padding-top:16px;border-top:2px solid #111}
+.lead{font-size:15px;line-height:1.75;color:#333;max-width:800px;margin:0 0 8px}
+.lead p{margin:0 0 6px}
+.lead ul{margin:4px 0 8px;padding-left:22px}
+.ctl{position:sticky;top:0;z-index:60;background:var(--page);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{font:600 14px var(--ui);color:var(--green);background:#fff;border:1px solid #D6D6D2;border-radius:10px;padding:8px 12px}
+.ctl button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.ctl span{font-size:13px;font-weight:600;color:#333}
+.row{display:flex;gap:24px;overflow-x:auto;padding:8px 2px 18px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(414px * var(--z))}
+@media (max-width:900px){.row{flex-direction:column;overflow:visible}.col{width:auto}}
+.lbl{height:26px;font-size:18px;font-weight:700;margin:0 2px 10px;white-space:nowrap}
+.lbl small{font-size:14px;font-weight:600;color:#666;margin-left:6px}
+.lbl.rec::after{content:"我推荐";font-size:12px;font-weight:700;color:#fff;background:var(--green);border-radius:6px;padding:2px 7px;margin-left:8px;vertical-align:3px}
+.lbl.old{color:#777}
+.cap{font-size:14px;color:#444;margin:12px 2px 0;line-height:1.65;max-width:414px}
+.cap b{color:var(--ink)}
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px;max-width:800px}
+.ask h2{font-size:18px;margin:0 0 6px}
+.ask p,.ask li{font-size:14.5px;line-height:1.7;color:#333;margin:4px 0}
+.ask ul,.ask ol{margin:4px 0;padding-left:22px}
+.srcs{font-size:13px;line-height:1.7;color:#555;max-width:800px;margin-top:22px}
+.srcs a{color:var(--green)}
+
+/* ── phone: an iPhone 15 at its own size (390 × 844 pt) ─────────────── */
+.phone{zoom:var(--z);width:414px;border-radius:62px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:390px;height:844px;border-radius:50px;background:#fff;overflow:hidden}
+.island{position:absolute;left:132px;top:11px;width:126px;height:37px;border-radius:19px;background:#000;z-index:50}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:49;font-size:17px;font-weight:600}
+.status .t{position:absolute;left:51px;top:16px}
+.status .r{position:absolute;right:30px;top:18px;display:flex;gap:6px;align-items:center}
+.status .bat{width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.tabbar{position:absolute;left:0;right:0;top:748px;height:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;z-index:25}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:8px;font-size:12px;font-weight:500;color:#8A8A8A;gap:3px}
+.tabbar div.on{color:var(--green);font-weight:700}
+.tabbar svg{width:24px;height:24px}
+.home-ind{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:#111;z-index:55}
+.body{position:absolute;left:0;right:0;top:47px;bottom:0;overflow:hidden}
+/* my pointer, not part of the design */
+.pt{position:relative}
+.pt::after{content:"";position:absolute;left:-5px;right:-5px;top:-5px;bottom:-5px;border:1.5px dashed var(--mark);border-radius:10px;pointer-events:none;z-index:9}
+
+/* ── Saved ── */
+.sv-h{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 12px}
+.sv-h h3{font-size:34px;font-weight:800;letter-spacing:-.6px;margin:0}
+.sv-h .btns{display:flex;gap:8px}
+.ib{height:36px;display:flex;align-items:center;padding:0 14px;border:1px solid var(--border);border-radius:18px;font-size:15px;font-weight:600;color:var(--ink);background:#fff}
+.ib.on{background:var(--green);border-color:var(--green);color:#fff}
+.sv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px}
+.tl{position:relative;height:222px;border-radius:14px;overflow:hidden;background:#26332d center/cover}
+.tl::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 52%,rgba(0,0,0,.72) 100%)}
+.tl .tg{position:absolute;left:8px;top:8px;background:#fff;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:600;color:#111}
+.tl .hr{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:15px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.tl .ck{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:rgba(14,13,11,.3)}
+.tl b{position:absolute;left:10px;right:10px;bottom:27px;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl em{position:absolute;left:10px;right:10px;bottom:10px;color:rgba(255,255,255,.92);font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pop{position:absolute;right:16px;top:60px;width:262px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.16);z-index:30}
+.pop div{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 10px;border-radius:10px;font-size:16px}
+.pop div span{font-size:14px;color:var(--ink2)}
+.pop hr{border:0;border-top:1px solid #EFEFEB;margin:2px 10px}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.12);z-index:28}
+.lnk{margin:0 20px 12px;height:48px;border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;font-weight:600}
+.bar{position:absolute;left:0;right:0;bottom:96px;background:#fff;border-top:.5px solid #DADADA;display:flex;align-items:center;gap:12px;padding:12px 20px;z-index:26}
+.bar>div{flex:1}
+.bar b{display:block;font-size:17px;font-weight:600}
+.bar small{display:block;font-size:13px;color:var(--ink2);line-height:1.3;margin-top:2px}
+.bar i{font-style:normal;background:var(--green);color:#fff;font-size:17px;font-weight:600;border-radius:14px;padding:12px 16px;opacity:.35;white-space:nowrap}
+
+/* ── the sheet where the area is chosen ── */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:150px;background:#fff;border-radius:24px 24px 0 0;z-index:41;padding:9px 20px 0}
+.grab{width:38px;height:5px;border-radius:3px;background:#D0D0D0;margin:0 auto 16px}
+.sheet h3{font-size:24px;margin:0;font-weight:800;letter-spacing:-.3px}
+.sheet p{font-size:14px;color:var(--ink2);margin:6px 0 14px;line-height:1.4}
+.fld{height:46px;border-radius:23px;background:#F2F2F2;display:flex;align-items:center;padding:0 16px;font-size:17px}
+.fld u{display:inline-block;width:2px;height:20px;background:var(--green);margin-left:1px;text-decoration:none}
+.res{margin-top:8px}
+.res div{padding:13px 2px;border-bottom:.5px solid var(--border);font-size:17px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline}
+.res div span{font-size:14px;font-weight:400;color:var(--ink2)}
+.res div.hit{color:var(--green)}
+.sheet .n{font-size:12.5px;color:#8A8A8A;margin-top:14px;line-height:1.45}
+
+/* ── Compare, in the grammar of the screen built in phase1210 ── */
+.cmp{position:absolute;left:0;right:0;top:47px;bottom:0;background:#f4f4f1;overflow:hidden;--lab:96px;--gap:12px;--v:17px;--note:12px}
+.cmp.n3{--lab:86px;--gap:10px;--v:15px;--note:11px}
+.head{background:#fff;padding-bottom:12px}
+.top{padding:6px 16px 0}
+.back{width:36px;height:36px;border-radius:18px;background:#f2f2f2;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--green);font-weight:600}
+.title{font-size:29px;font-weight:800;letter-spacing:-.025em;padding:8px 16px 0}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;padding:10px 16px 0}
+.who .ph{height:78px;border-radius:14px;background:#26332d center/cover}
+.who b{display:block;font-size:14.5px;font-weight:700;line-height:1.18;margin-top:8px}
+.who small{display:block;font-size:11.5px;color:#6b6b6b;margin-top:2px}
+.grid{display:grid;grid-template-columns:var(--lab) repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);align-items:start}
+.pin{background:#fff;border-bottom:1px solid #e4e4e0}
+.tabs{display:flex;gap:24px;padding:2px 16px 0}
+.tabs span{font-size:16px;font-weight:600;padding:9px 0 10px;color:#7a7a7a;position:relative}
+.tabs span.on{color:#111;font-weight:700}
+.tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--green)}
+.names{padding:8px 26px;border-top:1px solid #efefeb}
+.names div{font-size:12px;font-weight:700;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.two-names{padding:14px 26px 2px}
+.two-names b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.two-names small{display:block;font-size:12px;color:#6b6b6b;margin-top:3px}
+.two-names u{text-decoration:none;color:var(--green);font-weight:700}
+.card{background:#fff;border-radius:20px;margin:12px 12px 0;padding:6px 14px 14px}
+.gp{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a8a8a;padding:13px 0 3px;margin-top:9px;border-top:1px solid #efefeb}
+.gp:first-child{border-top:0;margin-top:0;padding-top:10px}
+.r{padding:8px 0 7px}
+.lb{font-size:13.5px;font-weight:600;line-height:1.2}
+.lb small{display:block;font-weight:400;color:#7a7a7a;font-size:11px;margin-top:2px;line-height:1.2}
+.v{font-size:var(--v);font-weight:700;letter-spacing:-.01em;line-height:1.1;white-space:nowrap}
+.b{height:6px;border-radius:3px;background:#efefeb;margin-top:6px;overflow:hidden}
+.b i{display:block;height:100%;border-radius:3px;background:#bfd1c8}
+.c.best .v{color:var(--green)}
+.c.best .b i{background:var(--green)}
+.nt{font-size:var(--note);color:#7a7a7a;line-height:1.25;margin-top:4px}
+.ref{grid-column:2 / -1;font-size:13px;color:#5e5e5e;line-height:1.3}
+.ref b{color:#111;font-weight:700}
+.go{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;padding:10px 0 2px}
+.go span{color:#8a8a8a;font-weight:600}
+.foot{font-size:12px;color:#7a7a7a;line-height:1.45;padding:12px 26px 0}
+.fade{opacity:.3}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>和你住的地方比：放在 Saved 的 Compare 里，他自己选</h1>
+<div class="lead">
+<p>按你说的第三种：<b>不猜他在哪</b>，feed 卡和 Explore 页<b>一个字都不动</b>。想比的人自己到 Saved 点 Compare，选一次他住的地区，看一张比较页。</p>
+<p>四段：① 从 Saved 怎么进去，② 选地区，③ 比较页，④ 选过以后，社区比较里多的一行。app 里什么都没改，这只是画出来给你看。数字是真的（2026 年 11 月的公开数据，来源在最下面）。</p>
+</div>
+<div class="ctl">
+  <span>假设他住在</span>
+  <button data-o="sea" class="on">Seattle</button><button data-o="sf">Bay Area</button><button data-o="ny">New York</button>
+</div>
+
+<h2 class="sec">① 从 Saved 进去</h2>
+<div class="lead"><p>Saved 页本身不变，入口在右上角的 Compare 里。两种进法，橙色虚线框是我标的，真做没有。</p></div>
+<div class="row" id="entry"></div>
+
+<h2 class="sec">② 选一次他住的地区</h2>
+<div class="lead"><p>第一次点进来才出现。打两三个字母就能找到，选完记在手机上，以后直接进比较页。这是他自己点进来回答的问题，不是开场拦着他问的。</p></div>
+<div class="row" id="pick"></div>
+
+<h2 class="sec">③ 比较页</h2>
+<div class="lead"><p>就是现在的 Compare 页的写法：左边是量什么，右边一个地方一列，一个数加一条线，对买家更好的那头是深绿。没有照片（别的地区我们还没有片子）。</p></div>
+<div class="row" id="area"></div>
+
+<h2 class="sec">④ 选过以后：社区比较里多一行</h2>
+<div class="lead"><p>他选过地区以后，再去比 Saved 里的社区，Trade-off 页的 Price 下面多一行他那边的价格，页底多一条回到 ③ 的链接。没选过的人，这页和今天一样。</p></div>
+<div class="row" id="place"></div>
+
+<div class="ask">
+  <h2>回我三样</h2>
+  <ol>
+    <li><b>入口</b>：<b>A</b> 点 Compare 出两行让他选（我推荐）；<b>B</b> 点 Compare 还是直接进勾选，上面多一行链接。</li>
+    <li><b>比较页的八行</b>：要加哪行、去哪行？</li>
+    <li><b>④ 社区比较里那一行和那条链接</b>：要 / 不要。</li>
+  </ol>
+  <p><b>先告诉你的三件事：</b></p>
+  <ul>
+    <li><b>会找到它的人不多。</b>过去三周 Saved 页被打开 318 次，Compare 页只有 7 次。入口放在 Compare 里，就是接受这一点。我会给它记一个打开次数，上线后看数再说要不要挪。</li>
+    <li><b>A 让现在的社区比较多点一下</b>（先点 Compare，再点「Saved places」）。B 不多点，但链接只有进了勾选状态才看得见。</li>
+    <li><b>天气两行不标谁更好</b>：热和雨哪个算好，各人不一样，只摆数。</li>
+  </ul>
+</div>
+<div class="srcs" id="srcs"></div>
+</div>
+
+<script>
+const VID = uid => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=700`;
+const COVER = p => `https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/${p}`;
+// What he has saved: three communities and two cities, as the app writes them today.
+const SAVED = [
+  { k:"Community", n:"Windward", l:"$695K–$1.9M · Alpharetta", img:COVER("ef8e204b-fc90-4c6e-a58a-8052c4d1e819/27c879a5-9083-401f-a4c9-b59eac337551.jpg") },
+  { k:"City", n:"Suwanee", l:"$620K · Gwinnett County, GA", img:VID("dfe3c478f621f2a01d43535786e131d4") },
+  { k:"Community", n:"Three Bridges", l:"$450K–$750K · Suwanee", img:COVER("35c02121-a7f2-44d5-a083-1b430e526345/c959bb94-15f7-476c-9a24-e1781cbbee18.jpg") },
+  { k:"Community", n:"Hillbrooke", l:"$610K–$750K · Johns Creek", img:COVER("8484f6d2-a59e-41f5-90f0-11d6c4b0a4ba/fc776355-190c-4fa3-889f-0ee58d3d066a.jpg") },
+  { k:"City", n:"Johns Creek", l:"$780K · Fulton County, GA", img:VID("e7210556f6932ab359f110cd61637103") },
+  { k:"City", n:"Atlanta", l:"$435K · Fulton County, GA", img:VID("88a35109a2ba8eeace9b91c8018de3b2") },
+];
+// The areas' own figures. Sources at the foot of the page; read 2026-12-24.
+const ATL = { short:"Atlanta", area:"Atlanta area", zhvi:369231, ppsf:191, size:2191, tax:4.99, ptax:0.79, rpp:99.9, hot:47.1, rain:116.3 };
+const ORIGINS = {
+  sea: { short:"Seattle", area:"Seattle area", typed:"sea", hits:[["Seattle area", "Washington"]], zhvi:702623, ppsf:417, size:1849, tax:0, ptax:0.75, rpp:111.9, hot:3.8, rain:156.2 },
+  sf: { short:"the Bay Area", area:"Bay Area", typed:"bay", hits:[["Bay Area", "San Francisco–Oakland, California"], ["Tampa Bay area", "Florida"]], zhvi:1118402, ppsf:620, size:1550, tax:9.3, ptax:0.70, rpp:116.5, hot:4.2, rain:65.4 },
+  ny: { short:"New York", area:"New York area", typed:"new", hits:[["New York area", "New York–New Jersey"], ["New Orleans area", "Louisiana"], ["New Haven area", "Connecticut"]], zhvi:725529, ppsf:494, size:1441, tax:5.9, taxNote:"+3.9% in New York City", ptax:1.30, rpp:113.8, hot:17.4, rain:125.4 },
+};
+const money = v => (v >= 999500 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1000)}K`);
+const fmt = { money, usd: v => `$${v}`, num: v => Math.round(v).toLocaleString("en-US"), pct: v => (v === 0 ? "None" : `${v}%`), pct2: v => `${v.toFixed(2)}%`, idx: v => v.toFixed(1), days: v => `${Math.round(v)}` };
+// `better`: which end a buyer would rather have; absent where that is a matter of taste.
+const GROUPS = [
+  ["Homes", [
+    { k:"zhvi", zh:"房价", l:"Home value", s:"typical", f:"money", better:"low" },
+    { k:"ppsf", zh:"单价", l:"Per sq ft", s:"asking", f:"usd", better:"low" },
+    { k:"size", zh:"房子面积", l:"Home size", s:"sq ft, for sale", f:"num", better:"high" },
+  ]],
+  ["Money", [
+    { k:"tax", zh:"州所得税", l:"Income tax", s:"state, a couple at $200K", f:"pct", better:"low" },
+    { k:"ptax", zh:"房产税", l:"Property tax", s:"of home value, a year", f:"pct2", better:"low" },
+    { k:"rpp", zh:"物价", l:"Prices", s:"U.S. = 100", f:"idx", better:"low" },
+  ]],
+  ["Weather", [
+    { k:"hot", l:"Above 90°F", s:"days a year", f:"days" },
+    { k:"rain", l:"Rain", s:"days a year", f:"days" },
+  ]],
+];
+// Neither end is "the better one" when the two are within a tenth of each other.
+const wins = (m, a, b) => (!m.better || Math.abs(a - b) <= Math.max(a, b) * 0.1 ? "" : (a < b) === (m.better === "low") ? "o" : "a");
+
+let origin = "sea";
+const svgTab = {
+  feed:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.5 4.5"/></svg>`,
+  saved:`<svg viewBox="0 0 24 24" fill="rgba(14,69,52,.22)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20s-7.6-4.5-7.6-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.6 2.6C19.6 15.5 12 20 12 20Z"/></svg>`,
+  msg:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4.5 5.5h15v10.5h-8l-4 3.5V16h-3z"/></svg>`,
+  you:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>`,
+};
+const heart = `<svg width="16" height="16" viewBox="0 0 24 24" fill="#F0483E"><path d="M12 20.5s-7.8-4.6-7.8-10.4A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.8 2.7c0 5.8-7.8 10.4-7.8 10.4Z"/></svg>`;
+const tabbar = `<div class="tabbar"><div>${svgTab.feed}Feed</div><div>${svgTab.search}Search</div><div class="on">${svgTab.saved}Saved</div><div>${svgTab.msg}Messages</div><div>${svgTab.you}You</div></div>`;
+const chrome = (inner, bar) => `<div class="phone"><div class="scr"><div class="island"></div>
+  <div class="status"><span class="t">9:41</span><span class="r"><span class="bat"><i></i></span></span></div>
+  ${inner}${bar ? tabbar : ""}<div class="home-ind"></div></div></div>`;
+const col = (label, tag, inner, cap, cls = "") => `<div class="col"><div class="lbl ${cls}">${label}<small>${tag}</small></div>${inner}<div class="cap">${cap}</div></div>`;
+
+// ── ① Saved ─────────────────────────────────────────────────────────────
+const tiles = picking => `<div class="sv-g">${SAVED.map(t => `<div class="tl" style="background-image:url('${t.img}')"><span class="tg">${t.k}</span>${picking ? '<span class="ck"></span>' : `<span class="hr">${heart}</span>`}<b>${t.n}</b><em>${t.l}</em></div>`).join("")}</div>`;
+const savedHead = (mode, mark) => `<div class="sv-h"><h3>Saved</h3><div class="btns"><span class="ib">Filter</span><span class="ib${mode ? " on" : ""}${mark ? " pt" : ""}">${mode === "pick" ? "Done" : "Compare"}</span></div></div>`;
+const saved = (o, chosen) => {
+  const both = chosen ? `Atlanta and ${o.short}` : "Atlanta and where you live";
+  return {
+    now: `<div class="body">${savedHead("", false)}${tiles(false)}</div>`,
+    a: `<div class="body">${savedHead("open", false)}${tiles(false)}<div class="veil"></div>
+      <div class="pop"><div>Saved places<span>pick 2–5</span></div><hr><div class="pt">${both}<span>›</span></div></div></div>`,
+    b: `<div class="body">${savedHead("pick", false)}<div class="lnk pt">${both}<span style="color:#8a8a8a">›</span></div>${tiles(true)}
+      <div class="bar"><div><b>Pick 2–5</b><small>Tap what you’re torn between — different cities are fine</small></div><i>Get the take</i></div></div>`,
+  };
+};
+function drawEntry() {
+  const o = ORIGINS[origin], s = saved(o, false);
+  document.getElementById("entry").innerHTML =
+    col("现在", "Saved 页", chrome(s.now, true), "今天的 Saved 页。右上 Filter 和 Compare 两个按钮。这页不动。", "old") +
+    col("A", "点 Compare 出两行", chrome(s.a, true), `点 Compare，按钮下面出两行（和旁边 Filter 点开是同一种小菜单）：<b>Saved places</b> 是现在的勾选比较，<b>Atlanta and where you live</b> 是新的。选过地区以后第二行写成「Atlanta and ${o.short}」。一个地方都没收藏的人也能用第二行。`, "rec") +
+    col("B", "勾选状态上面多一行", chrome(s.b, true), "点 Compare 和今天一样直接进勾选，只是格子上面多一行链接。少点一下，但要进了勾选状态才看得见；而且一页里又要勾、又有一条链接，是两件事。");
+}
+
+// ── ② the sheet ─────────────────────────────────────────────────────────
+function drawPick() {
+  const o = ORIGINS[origin], s = saved(o, false);
+  const sheet = `<div class="dim"></div><div class="sheet"><div class="grab"></div>
+    <h3>Where do you live now?</h3>
+    <p>To set the Atlanta area beside it.</p>
+    <div class="fld">${o.typed}<u></u></div>
+    <div class="res">${o.hits.map((h, i) => `<div class="${i === 0 ? "hit" : ""}">${h[0]}<span>${h[1]}</span></div>`).join("")}</div>
+    <div class="n">The 100 largest areas in the U.S. so far.</div></div>`;
+  document.getElementById("pick").innerHTML =
+    col("选地区", "只在第一次", chrome(s.now + sheet, false), `打「${o.typed}」就出来了。只有美国最大的 100 个地区（之前说的第一圈，都是公开数字，不用片子）。小地方的人找不到，底下那行灰字说明。`);
+}
+
+// ── ③ the two areas ─────────────────────────────────────────────────────
+const lane = (m, v, max, best, note) => `<div class="c${best ? " best" : ""}"><div class="v">${fmt[m.f](v)}</div><div class="b"><i style="width:${Math.max(v / max * 100, v ? 4 : 0)}%"></i></div>${note ? `<div class="nt">${note}</div>` : ""}</div>`;
+const areaRows = o => GROUPS.map(([g, ms]) => `<div class="gp">${g}</div>` + ms.map(m => {
+  const a = o[m.k], b = ATL[m.k], w = wins(m, a, b), max = Math.max(a, b) || 1;
+  return `<div class="r grid"><div class="lb">${m.l}<small>${m.s}</small></div>${lane(m, a, max, w === "o", o[m.k + "Note"])}${lane(m, b, max, w === "a")}</div>`;
+}).join("")).join("");
+function drawArea() {
+  const o = ORIGINS[origin];
+  const lost = GROUPS.flatMap(g => g[1]).filter(m => wins(m, o[m.k], ATL[m.k]) === "o").map(m => m.zh);
+  const scr = `<div class="cmp" style="--n:2"><div class="head"><div class="top"><div class="back">‹</div></div><div class="title">Compare</div>
+    <div class="two-names grid"><div></div><div><b>${o.area}</b><small>Where you live</small><small><u class="pt">Change</u></small></div><div><b>Atlanta area</b><small>Where you’re looking</small></div></div></div>
+    <div class="card">${areaRows(o)}</div>
+    <div class="foot">Whole-area figures: Zillow, Realtor.com, state tax tables, Tax Foundation, BEA, NOAA. Weather is yours to weigh, so neither end is marked.</div></div>`;
+  document.getElementById("area").innerHTML =
+    col("比较页", "一屏，八行", chrome(scr, false), `三组八行：房子、钱、天气。${lost.length ? `<b>亚特兰大输的行照样写</b>（这里是${lost.join("、")}）` : `和 ${o.area} 比，标了的行亚特兰大都占优`}，差不到一成的两头都不标，天气不标。名字下面的 Change 可以换地区。`);
+}
+
+// ── ④ inside a comparison of saved communities ──────────────────────────
+const PLACES = [
+  { n:"Windward", c:"Alpharetta", img:SAVED[0].img, price:900000, size:3878, lot:0.41, built:1996, hoa:80 },
+  { n:"Three Bridges", c:"Suwanee", img:SAVED[2].img, price:503000, size:2354, lot:0.08, built:2013, hoa:235 },
+  { n:"Hillbrooke", c:"Johns Creek", img:SAVED[3].img, price:690000, size:2501, lot:0.29, built:1990, hoa:115 },
+];
+const PROWS = [
+  { k:"price", l:"Price", s:"median sold", f: money, best:"low" },
+  { k:"size", l:"Home size", s:"sq ft", f: v => v.toLocaleString("en-US"), best:"high" },
+  { k:"lot", l:"Lot", s:"acres", f: v => v.toFixed(2), best:"high" },
+  { k:"built", l:"Built", s:"typical year", f: v => String(v), best:"high", from:1980 },
+  { k:"hoa", l:"HOA fee", s:"a month", f: v => `$${v}` },
+];
+function drawPlace() {
+  const o = ORIGINS[origin];
+  const rows = PROWS.map(m => {
+    const vs = PLACES.map(p => p[m.k]), max = Math.max(...vs), top = m.best === "low" ? Math.min(...vs) : m.best === "high" ? max : null;
+    const w = v => (m.from ? (v - m.from) / (max - m.from) : v / max) * 100;
+    const r = `<div class="r grid"><div class="lb">${m.l}<small>${m.s}</small></div>${vs.map(v => `<div class="c${v === top ? " best" : ""}"><div class="v">${m.f(v)}</div><div class="b"><i style="width:${Math.max(w(v), 6)}%"></i></div></div>`).join("")}</div>`;
+    return m.k === "price" ? r + `<div class="r grid" style="padding-top:2px"><div class="lb"><small style="margin-top:0">Where you live</small></div><div class="ref pt"><b>${money(o.zhvi)}</b> · ${o.area}, typical home</div></div>` : r;
+  }).join("");
+  const scr = `<div class="cmp n3" style="--n:3"><div class="head"><div class="top"><div class="back">‹</div></div><div class="title">Compare</div>
+    <div class="who">${PLACES.map(p => `<div><div class="ph" style="background-image:url('${p.img}')"></div><b>${p.n}</b><small>${p.c}</small></div>`).join("")}</div></div>
+    <div class="pin"><div class="tabs"><span>Facts</span><span class="on">Trade-off</span><span>Community</span><span>Homes</span></div>
+    <div class="names grid"><div></div>${PLACES.map(p => `<div>${p.n}</div>`).join("")}</div></div>
+    <div class="card"><div class="gp">Homes</div>${rows}<div class="gp fade">Convenience · Schools</div><div class="r fade" style="font-size:13px;color:#7a7a7a;padding-bottom:0">as today</div></div>
+    <div class="card" style="padding:6px 14px 10px"><div class="go pt">Atlanta area beside ${o.area}<span>›</span></div></div></div>`;
+  document.getElementById("place").innerHTML =
+    col("社区比较", "Trade-off 页", chrome(scr, false), `Price 下面一行：<b>${money(o.zhvi)} · ${o.area}, typical home</b>。三个社区的价格旁边有了一个他熟悉的数。页底一条链接回到 ③（真页面里它在 Schools 下面，这里为了一屏看全往上挪了）。别的行都不动。`);
+}
+
+function setZoom() {
+  const z = Math.min(1, (window.innerWidth - 28) / 414);
+  document.documentElement.style.setProperty("--z", z.toFixed(3));
+}
+function draw() { setZoom(); drawEntry(); drawPick(); drawArea(); drawPlace(); }
+const q = new URLSearchParams(location.search);
+if (q.get("o") && ORIGINS[q.get("o")]) origin = q.get("o");
+const sync = () => document.querySelectorAll(".ctl button").forEach(b => b.classList.toggle("on", b.dataset.o === origin));
+document.querySelectorAll(".ctl button").forEach(b => b.addEventListener("click", () => { origin = b.dataset.o; sync(); draw(); }));
+document.getElementById("srcs").innerHTML = `<b>数字的来源</b>，都是 2026-12-24 读的：典型房价是 <a href="https://www.zillow.com/research/data/">Zillow Home Value Index</a>（都会区，2026-11-30）；每平方英尺挂牌价和在售房子的中位面积是 <a href="https://www.realtor.com/research/data/">Realtor.com 的都会区月度数据</a>（2026 年 11 月）；州所得税是各州税务局 2026 年的税率表（Georgia 4.99%；Washington 对工资不征税；California 9.3%、New York 5.9% 是夫妻合报应税收入 20 万所在的那一档，纽约市居民另加 3.876%）；房产税是 <a href="https://taxfoundation.org/data/all/state/property-taxes-by-state-county/">Tax Foundation</a> 的州有效税率（2024 年数据）；物价是 <a href="https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area">BEA Regional Price Parities</a>（都会区，2025）；高温和下雨天数是 <a href="https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals">NOAA 1991–2020 气候常年值</a>（Hartsfield-Jackson、Sea-Tac、SFO、Central Park；下雨指当天降水 0.01 英寸以上）。Saved 里六个地方和 ④ 里三个社区的数字是 app 今天的。「Bay Area」用的是 San Francisco–Oakland 都会区的数。`;
+sync(); draw();
+window.addEventListener("resize", draw);
+</script>
+</body>
+</html>

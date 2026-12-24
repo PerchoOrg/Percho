@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 08:52 UTC — phase1238: comparing with where a buyer lives, redrawn as his own choice inside Saved's Compare (`/demos/origin-compare-v2`); no app code
+
+**Objective**: owner on `/demos/origin-compare-v1` (phase1236): 「我倾向第三种 让user去主动选择compare 这个功能放到saved / compare里 你设计一下」. So: no reading of the network address, nothing on the feed card, nothing on a city's page; a buyer who wants the comparison goes to Saved, taps Compare and says once where he lives. A leaning, so this is a page for his look and nothing is built.
+**Actions**: `apps/web/public/demos/origin-compare-v2/index.html`, in Chinese, one switch (he lives in Seattle / the Bay Area / New York).
+1. The way in, on Saved (the page itself unchanged). A, my pick: Compare opens a small menu of two rows, the kind Filter already opens — "Saved places" (today's ticking) and "Atlanta and where you live" (after a choice: "Atlanta and Seattle"); it works with nothing saved. B: Compare goes straight to ticking as today, with one link row over the grid.
+2. A sheet, the first time only: "Where do you live now?", a field, the 100 largest areas. Asked because he tapped, not at the opening — phase786's rule is kept.
+3. The comparison, in the grammar of the Compare built in phase1210: what is measured at the left, a lane an area, a figure and a bar, the better end deep green. Eight rows in three groups — Homes (typical value, asking price per sq ft, size of homes for sale), Money (state income tax, property tax, prices), Weather (days above 90°F, days of rain). Weather has no better end: which is better is the buyer's to say. Two figures within a tenth have none either. No photographs: no other area has a film yet.
+4. After a choice, a comparison of saved communities gains one line under Price ("$703K · Seattle area, typical home") and one link at the foot of Trade-off to the comparison of the two areas. Without a choice the screen is today's.
+**Decisions**: the area is not a lane among the saved places — of a community's rows (lot, year built, HOA, drives, schools) an area has a figure for the price alone, and a lane of dashes says nothing; it is a line of reference where it has something to say, and a screen of its own for what is true of the whole area and so is said once.
+**Issues, told to him on the page**: Compare was opened 7 times in three weeks against 318 for Saved (measured 2026-12-23), so a way in through Compare will be found by few — an event should count it. A costs today's comparison one more tap.
+**Figures**: phase1236's, plus Realtor.com's median size of homes for sale (2,191 / 1,849 / 1,550 / 1,441 sq ft) and NOAA's days with 0.01 in. of rain or more (116 / 156 / 65 / 125).
+**Next steps**: his three answers (A or B; the eight rows; the line and link in a community comparison), and city against metro, still open from phase1236. A build would need the 100 areas' rows (`area_metrics`), a route for them, the sheet, the screen, the line in `compare-rows.ts`, words in five languages, an event.
+
 ## 2026-12-24 08:40 UTC — phase1237.0: the site's update drawn before and after, for his look (`/demos/site-current-v1`)
 
 **Objective**: owner: 「更新landing page上的信息 功能和截图」. The change itself is on `phase1237/site-current-app` (pushed, not merged; the number 1236 went to another session's work while this was being made); this is the page that shows it to him, since a file cannot be handed to him in the session.
