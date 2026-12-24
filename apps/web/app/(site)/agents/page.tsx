@@ -37,15 +37,15 @@ const WAVE = [22, 48, 74, 40, 92, 60, 30, 82, 52, 68, 26, 58, 86, 44, 20];
 const PICKS_HOW = [
   {
     title: 'Choose the client, then the places',
-    text: 'Filter by city, price and kind of home, or start from picks you saved. Up to ten neighborhoods and cities.',
+    text: 'Search or filter as a buyer would: by city, the drive to work, price or kind of home, in a list or on a map. Or start from picks you saved. Up to five neighborhoods and cities.',
   },
   {
     title: 'Say why, in your words',
-    text: 'Percho drafts the title and a short letter signed by you. Add a line under any neighborhood.',
+    text: 'Percho drafts the title and a short letter signed by you, in the language your client reads. Add a line under any neighborhood.',
   },
   {
     title: 'They answer on the page',
-    text: 'Each tour plays right there. They tap Like or Not for us, or leave you a note. No app needed.',
+    text: 'Each tour plays right there, with the facts of the place under it. They tap Like or Not for us, or leave you a note. No app needed.',
   },
   {
     title: 'You see what they did',
@@ -54,9 +54,10 @@ const PICKS_HOW = [
 ] as const;
 
 /**
- * The three places on the example list, with each card's own figures
- * (production, 2026-12-11; all three in the list's $750K – $1.5M). The homes
- * counts and the answers are made up, as Emily's clients are.
+ * The three places on the example list, each with its card's own figures and
+ * the first two of its facts either way (production, 2026-12-24; all three in
+ * the list's $750K – $1.5M). The homes counts and the answers are made up, as
+ * Emily's clients are.
  */
 const PICKED = [
   {
@@ -65,23 +66,29 @@ const PICKED = [
     cover: 'p7.jpg',
     why: 'The lake is why people stay.',
     figures: [
-      ['$1M', 'asking'],
+      ['$900K', 'median price'],
+      ['1996', 'year built'],
+      ['$80/mo', 'HOA fee'],
       ['Top-rated', 'schools'],
-      ['3 min', 'to GA-400'],
     ],
+    good: ['Private 200-acre lake', 'Gated boat launch'],
+    watch: ['Pool, tennis and marina cost extra', 'Some homes have two HOA bills'],
     homes: 4,
     answer: 'like',
   },
   {
     name: 'White Columns',
-    place: 'Alpharetta, GA',
+    place: 'Milton, GA',
     cover: 'c-white-columns.jpg',
     why: null,
     figures: [
-      ['$1.2M', 'asking'],
+      ['$1.5M', 'median price'],
+      ['1999', 'year built'],
+      ['$125/mo', 'HOA fee'],
       ['Top-rated', 'schools'],
-      ['20 min', 'to GA-400'],
     ],
+    good: ['250-acre Tom Fazio golf course', 'Gated section by Glenover Pond'],
+    watch: ['Country club dues are extra', 'Club can veto changes in the North'],
     homes: 2,
     answer: null,
   },
@@ -91,12 +98,31 @@ const PICKED = [
     cover: 'c-vickery.jpg',
     why: null,
     figures: [
-      ['$1.2M', 'asking'],
+      ['$1M', 'median price'],
+      ['2009', 'year built'],
+      ['$125/mo', 'HOA fee'],
       ['Excellent', 'schools'],
-      ['11 min', 'to GA-400'],
     ],
+    good: ['Walk or golf-cart to the village', 'Weekly markets on the green'],
+    watch: ['Homes sit close together', 'HOA dues vary by section'],
     homes: 3,
     answer: 'pass',
+  },
+] as const;
+
+/** What the Agent tab's conversations do (phase1137 on), beside one of them. */
+const TALK = [
+  {
+    title: 'They write back',
+    text: 'A client with the app answers in the conversation and is notified when you write. One without it still gets your link, and what you wrote waits for them.',
+  },
+  {
+    title: 'Send more from the ＋',
+    text: 'Another neighborhood, a home for sale, photos or a video, from the ＋ beside the message.',
+  },
+  {
+    title: 'Buyers find you',
+    text: 'A buyer watching your Spotlight taps your name and writes to you. They pick a ready question in their own language, and you read it in English.',
   },
 ] as const;
 
@@ -118,6 +144,7 @@ function PicksPage() {
           </div>
           <em>Text</em>
           <em>Call</em>
+          <em>Email</em>
         </div>
         <b className="pick-title">Lily &amp; Tom, 3 neighborhoods I&apos;d love to show you</b>
         <p className="pick-crit">Houses · $750K – $1.5M</p>
@@ -145,6 +172,20 @@ function PicksPage() {
                   </span>
                 ))}
               </div>
+              <div className="pick-facts">
+                <div>
+                  <b>Good to know</b>
+                  {c.good.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </div>
+                <div className="off">
+                  <b>Trade-off</b>
+                  {c.watch.map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </div>
+              </div>
               <p className="pick-homes">{c.homes} homes for sale in your budget ›</p>
               <div className="pick-say">
                 <span className={c.answer === 'like' ? 'like' : ''}>♥ Like</span>
@@ -164,8 +205,9 @@ function PicksPage() {
  * iOS app (owner, 2026-11-28), so the page explains and sends them there; it
  * takes no sign-up of its own. Nothing here is priced or promised beyond what
  * the app does today. Since phase848 it is told in pictures (owner, 2026-12-09:
- * 「多用画面和视频来展示他们的benefit」): a Spotlight playing, the two ways to
- * share, photos in → tour out, and where the agent's name appears.
+ * 「多用画面和视频来展示他们的benefit」): a Spotlight playing, a client's picks,
+ * a conversation, the two ways to share, photos in → tour out, and where the
+ * agent's name appears.
  */
 export default function AgentsPage() {
   return (
@@ -223,6 +265,31 @@ export default function AgentsPage() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="band picks-band" id="messages">
+        <div className="wrap">
+          <p className="eyebrow">Messages</p>
+          <h2 className="mid">Every client, in one conversation.</h2>
+          <p className="sub">
+            The picks you sent, what they liked and what you both wrote, together on the Agent tab.
+          </p>
+          <div className="convo">
+            <img
+              loading="lazy"
+              src={`${MEDIA}/app-messages.jpg`}
+              alt="A conversation with a client in the Percho app: the picks sent, then the messages"
+            />
+            <div className="convo-points">
+              {TALK.map((t) => (
+                <div key={t.title}>
+                  <b>{t.title}</b>
+                  <span>{t.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -350,7 +417,9 @@ export default function AgentsPage() {
                 <span className="ask">Ask Emily</span>
                 <div className="ask-sheet" aria-hidden="true">
                   <b>Emily Carter · Northside Realty</b>
+                  <em>Can you show me around in person?</em>
                   <div>
+                    <span>Message</span>
                     <span>Call</span>
                     <span>Email</span>
                   </div>
@@ -358,7 +427,8 @@ export default function AgentsPage() {
               </div>
               <h3>On the card in the app</h3>
               <p>
-                Your name, or your face, sits on the tour. A buyer taps it to call or email you.
+                Your name, or your face, sits on the tour. A buyer taps it to message, call or email
+                you.
               </p>
             </div>
             <div>
@@ -419,7 +489,7 @@ export default function AgentsPage() {
             <li>
               <b>Send picks, share, or make a Spotlight</b>
               <span>
-                On the Agent tab, tap Send picks to a client or New spotlight. Or open any
+                On the Agent tab, tap ＋ for new Community Picks or a new Spotlight. Or open any
                 neighborhood and tap share.
               </span>
             </li>
@@ -439,6 +509,10 @@ export default function AgentsPage() {
               {
                 q: 'Does my client need the app for Community Picks?',
                 a: 'No. The link opens as a page on any phone, where the tours play and they answer. If they sign up for Percho with the email they gave on that page, the picks are in their app too.',
+              },
+              {
+                q: 'Can my client read the picks in their own language?',
+                a: "Yes. Choose English, Chinese, Korean, Spanish or Vietnamese when you send. The letter is drafted in it, and the page and the tours' subtitles follow. What you write yourself stays as you wrote it.",
               },
               {
                 q: 'Is my name on what I share?',

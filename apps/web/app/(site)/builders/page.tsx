@@ -24,7 +24,7 @@ export const generateMetadata = () =>
  * `/builders` — the Builders tab (phase811). There is nothing self-serve for a
  * builder, so the page's one action is a message — since phase869 a form at
  * the foot of the page, not a mailto: link. It names what exists — a tour
- * per community, the starting price and homes beside it, sharing — and no
+ * per community, its card's figures and the homes beside it, sharing — and no
  * price, report or builder page, none of which is built.
  */
 export default async function BuildersPage() {
@@ -68,10 +68,10 @@ export default async function BuildersPage() {
             </div>
             <div className="card">
               <span className="n">Your homes</span>
-              <h3>Your price and your homes beside it.</h3>
+              <h3>Your homes beside it.</h3>
               <p>
-                Your starting price on the community's card, and the homes for sale there under the
-                tour.
+                The community's card carries its price, year built, HOA fee and schools, and the
+                homes for sale there are one tap from the tour.
               </p>
             </div>
             <div className="card">

@@ -406,7 +406,7 @@ html:has(.site) {
 }
 .site .phone img {
   width: 100%;
-  aspect-ratio: 545 / 1052;
+  aspect-ratio: 660 / 1434;
   object-fit: cover;
   object-position: top;
   border-radius: 30px;
@@ -430,12 +430,17 @@ html:has(.site) {
   font-size: 16px;
   color: var(--ink2);
 }
-@media (min-width: 820px) {
+@media (min-width: 620px) {
+  .site .phones {
+    grid-auto-columns: 40%;
+  }
+}
+@media (min-width: 1000px) {
   .site .phones {
     grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     align-items: start;
-    gap: 44px;
+    gap: 30px;
     overflow: visible;
     margin-left: 0;
     margin-right: 0;
@@ -1499,7 +1504,8 @@ html:has(.site) {
 }
 .site .pick-figs {
   margin: 8px 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 5px;
 }
 .site .pick-figs span {
@@ -1514,6 +1520,34 @@ html:has(.site) {
   display: block;
   font-size: 13px;
   color: var(--ink);
+}
+/* a place's Facts on the client's page (phase1214): two good to know, two trade-offs */
+.site .pick-facts {
+  margin: 10px -11px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+.site .pick-facts div {
+  padding: 8px 9px 9px 11px;
+}
+.site .pick-facts .off {
+  background: #fbf6ec;
+}
+.site .pick-facts b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  color: var(--green);
+}
+.site .pick-facts .off b {
+  color: #a4571c;
+}
+.site .pick-facts span {
+  display: block;
+  margin-top: 2px;
 }
 .site .pick-homes {
   margin-top: 10px;
@@ -1552,6 +1586,42 @@ html:has(.site) {
   margin-top: 30px;
   display: grid;
   counter-reset: p;
+}
+/* Messages: one conversation as the app draws it, and what it does beside it */
+.site .convo {
+  margin-top: 36px;
+  padding: 22px 18px;
+  border-radius: 28px;
+  background: var(--well);
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+.site .convo img {
+  width: min(100%, 280px);
+  aspect-ratio: 660 / 1434;
+  border-radius: 30px;
+  box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgba(0, 0, 0, 0.35);
+}
+.site .convo-points {
+  display: grid;
+  gap: 18px;
+  align-content: center;
+}
+.site .convo-points div {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.site .convo-points b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+.site .convo-points span {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--ink2);
 }
 .site .pick-how li {
   list-style: none;
@@ -1595,6 +1665,11 @@ html:has(.site) {
     gap: 18px;
     padding: 0 30px;
     overflow: visible;
+  }
+  .site .convo {
+    padding: 34px 56px;
+    grid-template-columns: 280px 1fr;
+    gap: 64px;
   }
   .site .pick-how {
     grid-template-columns: repeat(4, 1fr);
@@ -1911,9 +1986,19 @@ html:has(.site) {
   display: block;
   margin-bottom: 6px;
 }
+.site .ask-sheet em {
+  display: block;
+  margin-bottom: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 11px;
+  font-style: normal;
+}
 .site .ask-sheet div {
   display: flex;
-  gap: 8px;
+  gap: 5px;
+  font-size: 11px;
 }
 .site .ask-sheet span {
   flex: 1;
