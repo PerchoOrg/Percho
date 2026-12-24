@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:41 UTC — phase1229: Android — a conversation's "…" opens, the tour sheet can be sent from, the back key closes what is on top, a Picks note is written above the keyboard
+
+**Objective**: owner: 「先功能」 — the faults of phase1228's list that stop something from being done, before the serif samples and the look.
+**Actions** (each on Android only unless said; iOS takes its old path)
+- **The "…" of a conversation** (2 of the list): `lib/messages/menu.ts` `openMenu` kept `ActionSheetIOS` for iOS; on Android it fills `state/menu.ts`, and `components/MenuSheet.tsx` (in the root layout, beside `AgentSharePanel`) draws the lines at the foot of the screen, Cancel last, the destructive ones in `colors.neg`. Android's `Alert` holds three buttons, one fewer than Email / Report / Block / Cancel.
+- **Request a tour** (3): the sheet's root has `zIndex: 10`, over the page's `ActionDock` (9) — on both platforms; the back key closes the sheet.
+- **The back key** (7): `lib/back-key.ts` `useBackKey(active, onBack)` — in the tour sheet, the photo viewer, the film at the whole screen (`TourHero`), Saved's filter, and Send picks, where it now goes back a step as the page's arrow does (from step 1 it leaves).
+- **The client's Note** on the Picks page (5): the scroll view is inside a `KeyboardAvoidingView` that is `enabled` on Android only.
+**Seen on the emulator** (Android 16, demo client): the menu shows Email / Report / Block Alex / Cancel and the back key closes it, the thread still there. The tour sheet's Send request is whole and above the bar; with the keyboard up all four fields and the button stand above it (button at y 1281–1412 of 2400, keyboard from about 1500); back hides the keyboard, back again closes the sheet, the home's page stays. Back from the whole-screen view stays on the community's page. The note's box stands at y 1332–1517, right over the keyboard (was 2251–2400, under it).
+**Not seen**: the photo viewer's, Saved filter's and Send picks' back key (same hook, not walked); the menu on the agent's side; the note's own Send button, which is still below the box and wants a scroll.
+**Open from phase1228's list**: map marks that draw empty (6) — `tracksViewChanges={false}` is called load-bearing in `search.tsx`, so it wants its own look; pages scrolling under the status bar (8); filter cells (9); the "music and audio" prompt (10); outlines and the rest (11); Download video and push wait for a store build; the serif.
+**Checks**: typecheck clean; tests green (web 2763, mobile 1563); unreachable ok; lint has main's nine older errors (none in a file of this change). JS only — no fingerprint source.
+
+
 ## 2026-12-24 07:32 UTC — phase1228: Android — the second walk (signed in, the agent side) and its first fixes: Picks page memory, the keyboard, the shared link
 
 **Objective**: owner: 「做！」 — finish the walk of phase1221 signed in and on the agent side, and go on fixing. The walk was done by a subagent on the emulator with the demo accounts (`~/.config/percho/demo-agent.txt`: agent Alex Morgan, client Jamie Rivera), not the owner's; nothing sent, submitted, uploaded or deleted. Three places saved for the demo client, and the client opened the agent's list once ("watched 1 of 4" on the agent's side).

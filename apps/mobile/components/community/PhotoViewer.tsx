@@ -38,6 +38,7 @@ import {
 	deletePhoto,
 	getSubjectBox,
 } from "../../lib/agent/api";
+import { useBackKey } from "../../lib/back-key";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
 import {
@@ -91,6 +92,7 @@ export function PhotoViewer({
 	const { width, height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
 	const [index, setIndex] = useState(initialIndex);
+	useBackKey(true, onClose);
 
 	const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
 		const next = Math.round(e.nativeEvent.contentOffset.x / width);

@@ -103,6 +103,7 @@ import {
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
 import { shareOut } from "../../../lib/agent/share-out";
+import { useBackKey } from "../../../lib/back-key";
 import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
@@ -484,6 +485,8 @@ export default function SendPicksScreen() {
 	 */
 	const backRef = useRef(back);
 	backRef.current = back;
+	// Android's back key goes back a step too; from step 1 it leaves, as it would.
+	useBackKey(d.step > 1, back);
 	const swipe = useRef(
 		PanResponder.create({
 			onMoveShouldSetPanResponderCapture: (e, g) =>

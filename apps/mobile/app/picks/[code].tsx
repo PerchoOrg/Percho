@@ -10,7 +10,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Image,
+	KeyboardAvoidingView,
 	Text as NativeText,
+	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -275,94 +277,101 @@ export default function BuyerPicksScreen() {
 				</View>
 			) : (
 				<InLanguage lang={page.lang ?? "en"}>
-					<ScrollView
-						ref={scroller}
-						contentContainerStyle={[
-							styles.body,
-							preview && styles.bodyUnderBand,
-						]}
-						onScroll={onScroll}
-						scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+					{/* Android: the page ends at the keyboard, so the note being written is above it. */}
+					<KeyboardAvoidingView
+						style={styles.fill}
+						behavior="padding"
+						enabled={Platform.OS === "android"}
 					>
-						<AgentRow agent={page.agent} preview={preview} />
-						<PageTitle flush onLayout={onTitleLayout}>
-							{page.title}
-						</PageTitle>
-						{page.note ? (
-							<NativeText style={styles.note}>
-								{txLetter(page.note, page.lang ?? "en")}
-							</NativeText>
-						) : null}
-						{page.criteria.length > 0 ? (
-							<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
-						) : null}
-						{hasMap ? (
-							<>
-								<Pressable
-									style={styles.homesBtn}
-									onPress={() => {
-										if (!mapOpen) void tell("event", { kind: "map" });
-										setMapOpen((o) => !o);
-									}}
-									accessibilityRole="button"
-									accessibilityState={{ expanded: mapOpen }}
-								>
-									<Text style={styles.homesTxt}>
-										See all {points.length} on a map {mapOpen ? "▾" : "›"}
-									</Text>
-								</Pressable>
-								{mapOpen ? (
-									<PicksMap
-										points={points}
-										onPick={(id) => {
-											const y = cardTops.current[id];
-											if (y !== undefined)
-												scroller.current?.scrollTo({ y, animated: true });
+						<ScrollView
+							ref={scroller}
+							contentContainerStyle={[
+								styles.body,
+								preview && styles.bodyUnderBand,
+							]}
+							onScroll={onScroll}
+							scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+						>
+							<AgentRow agent={page.agent} preview={preview} />
+							<PageTitle flush onLayout={onTitleLayout}>
+								{page.title}
+							</PageTitle>
+							{page.note ? (
+								<NativeText style={styles.note}>
+									{txLetter(page.note, page.lang ?? "en")}
+								</NativeText>
+							) : null}
+							{page.criteria.length > 0 ? (
+								<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
+							) : null}
+							{hasMap ? (
+								<>
+									<Pressable
+										style={styles.homesBtn}
+										onPress={() => {
+											if (!mapOpen) void tell("event", { kind: "map" });
+											setMapOpen((o) => !o);
 										}}
+										accessibilityRole="button"
+										accessibilityState={{ expanded: mapOpen }}
+									>
+										<Text style={styles.homesTxt}>
+											See all {points.length} on a map {mapOpen ? "▾" : "›"}
+										</Text>
+									</Pressable>
+									{mapOpen ? (
+										<PicksMap
+											points={points}
+											onPick={(id) => {
+												const y = cardTops.current[id];
+												if (y !== undefined)
+													scroller.current?.scrollTo({ y, animated: true });
+											}}
+										/>
+									) : null}
+								</>
+							) : null}
+							{(page.blocks ?? []).map((b) => (
+								<FactsBlock key={b.title.en} block={b} width={width - 40} />
+							))}
+							{page.places.map((p, i) => (
+								<View
+									key={p.id}
+									onLayout={(e) => {
+										cardTops.current[p.id] = e.nativeEvent.layout.y;
+									}}
+								>
+									<PlaceCard
+										tell={tell}
+										lang={page.lang ?? "en"}
+										preview={preview}
+										place={p}
+										number={hasMap && p.at ? i + 1 : null}
+										agent={page.agent}
+										fit={fit}
+										homesFit={page.homesFit ?? fit}
+										onVerdict={(v) =>
+											setVerdicts((all) => ({ ...all, [p.id]: v }))
+										}
+										onAnswer={() => setUnsent(true)}
 									/>
-								) : null}
-							</>
-						) : null}
-						{(page.blocks ?? []).map((b) => (
-							<FactsBlock key={b.title.en} block={b} width={width - 40} />
-						))}
-						{page.places.map((p, i) => (
-							<View
-								key={p.id}
-								onLayout={(e) => {
-									cardTops.current[p.id] = e.nativeEvent.layout.y;
-								}}
-							>
-								<PlaceCard
-									tell={tell}
-									lang={page.lang ?? "en"}
-									preview={preview}
-									place={p}
-									number={hasMap && p.at ? i + 1 : null}
-									agent={page.agent}
-									fit={fit}
-									homesFit={page.homesFit ?? fit}
-									onVerdict={(v) =>
-										setVerdicts((all) => ({ ...all, [p.id]: v }))
-									}
-									onAnswer={() => setUnsent(true)}
+								</View>
+							))}
+							{fit ? (
+								<SendAnswers
+									agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
+									verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
+									unsent={unsent}
+									sentBefore={page.answersSent === true}
+									onSend={async () => {
+										const ok = await tell("answer", {});
+										if (ok) setUnsent(false);
+										return ok;
+									}}
 								/>
-							</View>
-						))}
-						{fit ? (
-							<SendAnswers
-								agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
-								verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
-								unsent={unsent}
-								sentBefore={page.answersSent === true}
-								onSend={async () => {
-									const ok = await tell("answer", {});
-									if (ok) setUnsent(false);
-									return ok;
-								}}
-							/>
-						) : null}
-					</ScrollView>
+							) : null}
+						</ScrollView>
+					</KeyboardAvoidingView>
 				</InLanguage>
 			)}
 			{preview && open ? (
@@ -976,6 +985,7 @@ function SendAnswers({
 }
 
 const styles = StyleSheet.create({
+	fill: { flex: 1 },
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
 	/** Over a preview: whose view it is. */
