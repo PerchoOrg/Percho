@@ -97,19 +97,20 @@ export default async function BuyersPage() {
             <div className="phone">
               <img
                 loading="lazy"
-                src="/site/app-02.jpg"
+                src="/site/app-place.jpg"
                 alt="A neighborhood's page in the Percho app"
               />
               <span className="n">1</span>
               <h3>Watch the tour, read the facts</h3>
               <p>
-                How the schools rank, the nearest hospital, the flood zone, what homes sell for.
+                Two things good to know and two trade-offs, then the schools, the nearest hospital,
+                the flood zone and what homes sell for.
               </p>
             </div>
             <div className="phone">
               <img
                 loading="lazy"
-                src="/site/app-04.jpg"
+                src="/site/app-nearby.jpg"
                 alt="The places around a neighborhood in the Percho app"
               />
               <span className="n">2</span>
@@ -120,12 +121,44 @@ export default async function BuyersPage() {
               </p>
             </div>
             <div className="phone">
-              <img loading="lazy" src="/site/app-07.jpg" alt="Search in the Percho app" />
+              <img loading="lazy" src="/site/app-search.jpg" alt="Search in the Percho app" />
               <span className="n">3</span>
+              <h3>Search the way you would ask</h3>
+              <p>
+                By price, school rating, a lake or a golf course. Or say where work is and how long
+                a rush-hour drive you will take.
+              </p>
+            </div>
+            <div className="phone">
+              <img
+                loading="lazy"
+                src="/site/app-compare.jpg"
+                alt="Three neighborhoods compared in the Percho app"
+              />
+              <span className="n">4</span>
               <h3>Keep the ones that fit</h3>
               <p>
-                Search by price, school rating, a lake, a golf course. Compare three side by side.
+                Save the places you like and compare up to five side by side: price, home size, HOA
+                fee, the drive, the schools.
               </p>
+            </div>
+          </div>
+          <div className="made">
+            <div>
+              <b>Homes for sale</b>
+              <span>
+                Each neighborhood shows the homes on the market there, from the local MLS.
+              </span>
+            </div>
+            <div>
+              <b>Ask an agent</b>
+              <span>Write to an agent who knows the neighborhood, without leaving the app.</span>
+            </div>
+            <div>
+              <b>In your language</b>
+              <span>
+                English, Chinese, Korean, Spanish or Vietnamese, the tours&apos; subtitles included.
+              </span>
             </div>
           </div>
           <div className="act">
@@ -160,6 +193,10 @@ export default async function BuyersPage() {
               {
                 q: 'Is there an Android app?',
                 a: 'The app is on iPhone. On an Android phone or a computer, every tour plays on this site.',
+              },
+              {
+                q: 'What languages is the app in?',
+                a: "English, Chinese, Korean, Spanish and Vietnamese. It opens in your phone's language, and the tours' subtitles follow it. The narrator speaks English.",
               },
               {
                 q: 'Which areas do you cover?',

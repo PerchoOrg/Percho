@@ -30,7 +30,7 @@ rotation, not on the way in.
 
 ## 2026-12-24 08:40 UTC — phase1237.0: the site's update drawn before and after, for his look (`/demos/site-current-v1`)
 
-**Objective**: owner: 「更新landing page上的信息 功能和截图」. The change itself is on `phase1237/site-current-app` (commit `8dd38a76a`, pushed, not merged; the number 1236 went to another session's work while this was being made); this is the page that shows it to him, since a file cannot be handed to him in the session.
+**Objective**: owner: 「更新landing page上的信息 功能和截图」. The change itself is on `phase1237/site-current-app` (pushed, not merged; the number 1236 went to another session's work while this was being made); this is the page that shows it to him, since a file cannot be handed to him in the session.
 **Actions**: `apps/web/public/demos/site-current-v1/` — the home page's "How it works" and the Agents page's Community Picks as they are live and as the branch draws them, the new Messages part, the agent's corner, and the one line changed on Builders. In Chinese, in plain terms.
 **Next steps**: his word, then merge the branch; its own entry comes with it.
 
@@ -53,6 +53,17 @@ rotation, not on the way in.
 - Reading a city from the network address may have to be declared as coarse location in App Privacy (he brought it to 1.3.0 this morning). Not looked up yet; to be settled before any build.
 - All eight workspaces were held, so this was made in the session's own worktree, as has been done before when the pool was full.
 **Next steps**: his three letters (how the place is known; the card's line; the tile and its rows) and his word on city against metro. Then: the 100 metro areas' rows into `area_metrics` (free), and one city outside Georgia through the city pipeline as a trial — its Homes step reads FMLS and its drive anchors are Atlanta's, both to be measured before a price is quoted for 100.
+## 2026-12-24 08:30 UTC — phase1237: the site shows the app as it is today — new screens, Facts, Compare of five, Messages, five languages
+
+**Objective**: owner: 「更新landing page上的信息 功能和截图」. The site was last brought up to date on 2026-12-11; since then the app got the new Search, the cards' four figures, Facts, the rebuilt Compare, Messages, five languages, and Community Picks of five with Facts on the client's page.
+**Actions** (branch `phase1237/site-current-app`, not merged — it waits for his look)
+- **`/` (Buyers)**: the three app screens under "How it works" were from early December (four tabs, "A+", a price range under the name). Now four, from the captures made for 1.3.0's store screenshots on 2026-12-23 (`~/.local/share/percho-store-shots/caps`: `n2-1`, `w4-2`, `s7-4`, `c9-2`), whole screens at 660 px: a neighborhood's page with its Facts, what is around it, Search, Compare. The words under them say what the app does now (two good to know and two trade-offs; search by the drive to work; compare up to five — it said three). Under the screens a row of three lines for what has no screen there: homes for sale, asking an agent, the five languages. One question added (languages). `site/app-02|04|07.jpg` removed; the old demos keep their own copies.
+- **`/agents`**: the drawn client's page (`PicksPage`) matches `/p/<code>` as it is: Text / Call / Email, four figures a place, its Facts in two columns. Figures and facts are production's of today (Windward $900K, White Columns $1.5M and in Milton, Vickery $1M). The steps say five places (it said ten), the list or the map, the client's language, the facts on the page. A new part, **Messages**, after Community Picks: the conversation screen from the same captures (`ai-5`) with three lines beside it. The agent's corner on a tour now says message, call or email (the sheet is `app/ask.tsx` since phase1137). "Start in a minute" names the ＋ on the Agent tab. One question added (the client's language).
+- **`/builders`**: "Your starting price on the community's card" was never drawn by the app (the card's first figure is the median price); the line now says what the card carries.
+- `site.css`: the screens' grid is four across from 1000 px and a sideways row under it; `.pick-facts`, `.convo` (the name `.talk` is the builders' form).
+**Decisions**: no new captures — yesterday's are of build 43/44 and nothing on those screens changed since. The Messages screen is the demo accounts' conversation (Jamie Rivera), the same one that is on the App Store; Emily Carter stays the page's invented agent and her name is not on that screen. Android is not mentioned: `ANDROID_APP_LIVE` is false. Nothing added that changes when Percho adds a place.
+**Checks**: both pages drawn locally against production's data at 1280 and 500 px and read. Typecheck clean; tests green (web 2804, mobile 1579); unreachable ok; lint has main's older errors (nine in `apps/web`, one in `apps/mobile`, none in a file touched here), so `pnpm check` as a whole stops at lint, as on main.
+**Next steps**: his word, then merge; the site's screens come from the store captures, so retake both together next time.
 
 ## 2026-12-24 08:22 UTC — phase1235: which row is a target's is settled by rule; no target waits for a name
 

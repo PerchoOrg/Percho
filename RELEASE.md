@@ -22,6 +22,9 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-24
+- Website: the home page shows the app as it is today — four new screens (a neighborhood's page with its Facts, what is around it, Search, Compare) and what they do now: search by your drive to work, compare up to five, homes for sale, asking an agent, five languages
+- Website, for agents: the example of a client's Community Picks page has each place's four figures and its Facts, as the real page does; the steps say five places, a list or a map, and the client's language; a new part shows Messages, with a client's conversation from the app
+- Website, for builders: the line about a "starting price" on a community's card is gone. The card shows the price homes there sell for, the year built, the HOA fee and the schools
 - App: after a tour, the line under a school says what the school is and how near, and no longer that it is "zoned" or "assigned". Which school a home gets is for the district to say
 - App: the tours' subtitles and the pages' text in Chinese, Korean, Spanish and Vietnamese are written again, all of them, and read more naturally. A new tour now has its four languages minutes after it is made
 - Community Picks: the page a client opens now shows Facts for each neighborhood — two things good to know and two trade-offs, and one tap for all of them with the reason and the source of each. Lists already sent have them too. The app shows the same, and it arrives by itself on the current versions
