@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 01:24 UTC — phase1215: simulator and dev-client builds are made on this Mac, free; the store version is built once
+
+**Objective**: owner: 「我的expobuild额度好像用完了 怎么能省着点？」, then 「好装上」 (CocoaPods and fastlane, and a local simulator build tried).
+**What was used** (`eas-cli account:usage percho`): Starter, period 2026-11-29 → 12-29 09:48 UTC, 23 iOS builds at $2 = $46 of a $45 credit, $1 over. Builds past the credit are billed, not refused. 17 store / TestFlight, 4 dev clients, 2 simulator. Eight of the 17 were the same version built again with nothing native changed (25, 26, 29, 32, 33, 39, 42, 43).
+**Actions**
+- Installed with Homebrew: cocoapods 1.17.0, fastlane 2.243.0 (with ruby 4.0.10, libyaml, terminal-notifier).
+- `scripts/admin/build-ios-local.sh <profile> <output>`: `eas build --local` with what this Mac needs. `docs/ios-release.md`: "Builds cost money — what is built where"; the paragraph that said there is no Xcode here is gone.
+- Apple's G3 intermediate certificate (public; its hash is the one fastlane pins) added to the login keychain.
+**Issues, each with its cause**
+1. `pod install` refused `~/.netrc` (mode 644, it wants 600). The file is the owner's and was left as it is; `NETRC` points CocoaPods at an empty folder for the call. **The file is still readable by other accounts on this Mac — `chmod 600 ~/.netrc` is his to say.**
+2. "Runtime version mismatch": `npx` in `apps/mobile` hands `.npmrc`'s `node-linker=hoisted` down as an environment variable, the build's own `pnpm install` obeyed it, and the modules lay elsewhere than in the cloud. `npm_config_node_linker=isolated` for the call. The check was kept, not switched off.
+3. "Distribution certificate … hasn't been imported successfully": this Mac had only the intermediate that expired in 2023. `security verify-cert` passed without G3, so that command does not show this fault; `find-identity -v`, which the build uses, does.
+**Results**: simulator 1.3.0 (43) in 5 min 59 s, opened on an iPhone 17 Pro simulator as far as the first page (moving / agent); `development-testflight` 1.3.0 (43) in 3 min 47 s, signature valid, runtime `ebcb834f…` — the same as the cloud's store build 43. Account usage still 23 builds. The renders were running all the while.
+**Decisions**: the simulator's profile is added to `eas.json` for the call only — the file is part of the fingerprint, and committing a profile would cut main's OTAs off from the builds already out.
+**Not done**: the signed build was not put on a phone or sent to TestFlight (its number, 43, is taken). A `production` build has not been made here; `autoIncrement` under `--local` is untested.
+**Checks**: typecheck clean; tests green (web 2741, mobile 1559); unreachable ok; lint has main's nine older errors (this change has no file it reads).
+**Next steps**: 1.3.0's build 44 once, from main, now that phase1214 is in; its simulator build for the screenshots with the script.
+
 ## 2026-12-24 01:10 UTC — phase1214.1: OTA — Community Picks hold five, Facts on each community of a list; 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「ota」.
