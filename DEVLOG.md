@@ -28,6 +28,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:44 UTC — phase1247: why the boards hold 14 pictures; a film of pictures tried on three communities beside their boards (`/demos/rich-films-v1`); the board loop held; the rule NOT on main
+
+**Owner**: 「为啥最近的review都只有14 15个shots？我记得之前有很多的那种 codex质量有降低吗」; 「好」 to a still held about 4.5 seconds at most; 「记住 内容要丰富 有好的照片可以展示生活的不要浪费」; 「有多少被影响了？我觉得有必要返工一波 你出计划」; to the plan 「停 做样板」; and of the films on show, lines kept and pictures added with no new recording: 「这样最好」.
+**Not Codex.** Since phase1146 / 1153 / 1175 (2026-12-22) a film is written first and cut to its words: "eight or nine stops", one to three pictures a line, a still up to 8 s. Boards of 2026-12-13 and 12-22: 18 pictures, 3.5–4 s each, 4–7 lines, 52–78 s. Boards of 12-23 / 24: 14 pictures, 6.5 s each, 9 lines, 165–174 words, 78–82 s. Of 1,078 pictures on the 12-24 boards 63% are held 6 s or more; 49% of lines play over one picture.
+**What is left out**: the writer was shown a pool of 19 pictures at the median — eleven places (`TELLING_PLACES`), four pictures a place, strong ones only. Across the told films a community holds 80 usable pictures at the median (not rejected, `picture_rule` ≥ 2, `ai_score` ≥ 0.85, counted before repeats of a subject are taken out) and its film shows 14: 15 of its own and 52 of 28 other places within seven miles are not in it.
+**Affected** when counted (09:20 UTC): 132 told films — 73 on show, 15 rendering, 42 on /review, 2 being fixed.
+**The board loop** is held on his word: a watcher boots `com.percho.board-loop` out when the batch that began at 09:00 UTC ends, so the ten in flight are not left half paid for. Still running at the time of writing; to start it again `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.percho.board-loop.plist`.
+**The rule, on branch `phase1244/told-films-more-pictures` (`499172cbf`), not merged**:
+- `TELLING_PLACES` 11 → 16.
+- The writer's brief (`scriptPrompt`): a film of pictures, about one every 4.5 s (20 in 90 s); 10 to 14 stops in 90 s; a stop whose facts are thin gets a short line, not none; one to four pictures a line; a line over one picture has 9 words, over two 19, three 30, four 40 (`wordsOver` on a 5-second still, `TOLD_STILL_S`); `readScript` holds the writer to it. The line that names the schools no picture shows may run a still's whole 8 s — without that the first try put the high school before the elementary (Thompson Ridge).
+- `fillLines`, after the script: the still held longest past 5 s hands half its words to another picture of its own place that the film does not show, till none is held that long or the place has no more; the community's own opening and close may take a picture of something of its own that no line tells; no word changes; nothing that takes the film past its length. Tried first at 4.5 s: Williams Park came to 29 pictures at 3 s each, six under its last line — faster than the films he liked, so the aim is the still the writer is asked for.
+- A trial's run (`step_results.trial`) stamps no photo `approved` or `pending` (`plan.ts`): it is no film.
+- 811 tests in `lib/poi` (nine new); web typecheck clean; biome clean on the four files.
+**The three, each a copy of its board's run marked `trial` and dated a second before it, planned from the branch; the boards and their runs untouched, nothing rendered**:
+- Deerlake (Alpharetta, neighbor): 12 → 20 pictures, median hold 7.25 → 4.75 s, 9 → 11 lines, 78 → 80 s.
+- Thompson Ridge (Dallas, guide; a new community with little): 10 → 14, 6.75 → 4.5 s, 9 → 10 lines, 60 → 59 s.
+- Williams Park (Smyrna, first-month): 14 → 22, 7.5 → 4.5 s, 9 → 10 lines, 88.5 → 86 s.
+Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109…` (Williams Park) — to be deleted once he has looked.
+**The films on show, their own lines kept** (`fillLines` alone, worked out for all 77 now on show by a one-off script that writes nothing, `~/.config/percho/session-notes/fill-trial.ts`): 14 → 16 pictures at the median, 10 to 26; 8 films gain none, 38 gain three or more. No new line, so no new recording. I had told him "about 17". Not built into the pipeline yet: it needs a plan path that keeps a film's lines and adds pictures.
+**The page**: `/demos/rich-films-v1` — the three as planned by the rule with the pictures their boards do not have marked, each board as it is behind a fold, and Gresham Park and Inman Park with pictures added under their own lines.
+**Found, not mended**: a told film's pictures come from the roomy pool, made after the pass that looks for a stock photo's corner mark (`stampedOf`, phase1052) — a Google picture the writer takes that was not in the first cut has not been looked at for it. Sixteen places for eleven makes that more likely. Not counted.
+**Cost of the trial**: Codex only — two plans each for three communities (facts for the added places, their check, the script); no Google Maps; the Curator's tags for pictures new to a plan, cents.
+**Review, counted the same day, his answer awaited** (his first question: 「人工审核是bottleneck 有没有解决方案？」): he passes a board in 10–20 s; since 2026-12-20, 112 of 121 first boards passed as they were; a send-back marks one picture (People close up 15 of 37, Other: the photo 8, Same scene twice 7) and comes back 1.3 hours later at the median; he is the only reviewer. Put to him: a marked picture replaced with no second board; a board clear of the hard guards on show by itself, scanned after; his 797 marks as labels for three pipeline rules.
+**Next steps**: his word on the page — the rule to `main` and the loop again; the waiting boards made again by it; the films on show given pictures under their own lines.
+
 ## 2026-12-24 09:40 UTC — phase1246: a 55+ community's page carries "55+" after its city, on the city's line (phone; not on a phone until an OTA)
 
 **Owner**, on `/demos/fifty-five-plus-v2`: 「a」 — the white-outlined "55+" right after the city, no row of its own (his 「能不要单独占一行吗」).
