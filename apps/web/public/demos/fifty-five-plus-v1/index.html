@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>55+ 社区怎么标</title>
+<style>
+:root{--green:#0E4534;--ink:#111;--ink2:#5E5E5E;--border:#E2E2E2;--page:#EDEDEA;--dim:rgba(255,255,255,.78);
+--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;--serif:"New York",ui-serif,Georgia,"Songti SC",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:26px 14px 80px}
+h1{font-family:var(--serif);font-size:27px;margin:0 0 12px}h2{font-size:20px;margin:36px 0 6px}h3{font-size:15.5px;margin:18px 2px 6px}h3 small{font-weight:500;color:#666;margin-left:6px}
+p,li{font-size:15px;line-height:1.75;color:#333}p{margin:0 0 8px}ul{margin:4px 0 8px;padding-left:22px}
+.x{overflow-x:auto;padding:2px 0 8px}
+.item{position:relative;width:390px;height:150px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.05)}
+.peek{position:absolute;left:11px;top:142.5px;width:368px;height:40px;border-radius:28px 28px 0 0;background:#2a2a2a center/cover no-repeat}
+.blk{position:absolute;left:19px;top:12px;width:352px;background:#fff}
+.nl{height:31px;display:flex;align-items:center}
+.tag{display:flex;flex:0 0 auto;margin-right:9px}
+.tag b{height:24px;display:flex;align-items:center;padding:0 7px 0 11px;background:var(--green);border-radius:4px 0 0 4px;color:#fff;font-size:12.3px;font-weight:600;white-space:nowrap}
+.tag i{width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid var(--green)}
+.nm{flex:0 1 auto;min-width:0;margin-left:auto;font-weight:700;letter-spacing:-.5px;color:var(--ink);white-space:nowrap;overflow:hidden}
+.wh{height:26px;display:flex;align-items:center;justify-content:flex-end;font-size:13px;color:var(--ink2)}
+.wh b{color:var(--ink);font-weight:700}
+.map{display:flex;align-items:center;gap:4px;margin-left:10px;color:var(--green);font-size:13.5px;font-weight:700}
+.figs{height:54px;margin-top:5.5px;display:flex;align-items:center;justify-content:space-between;border-top:.5px solid var(--border)}
+.figs>div{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
+.figs>div:first-child{align-items:flex-start}.figs>div:last-child{align-items:flex-end}
+.figs b{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--green)}.figs em{font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.figs .rule{flex:0 0 0;height:36px;border-left:.5px solid var(--border)}
+.hl{outline:2px solid #E5484D;outline-offset:3px;border-radius:3px}
+.pg{width:375px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.hero{height:150px;background:#333 center/cover}
+.band{background:var(--green);color:#fff;padding:16px 18px 15px}
+.band .name{font-weight:800;font-size:30px;letter-spacing:-.3px;line-height:1.08;margin:0;color:#fff}
+.l2{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px}
+.l2 .place{color:var(--dim);font-size:16px;flex:1 0 auto}
+.pill{min-height:28px;border-radius:14px;background:#fff;color:var(--green);padding:3px 14px;font-size:15px;font-weight:600;display:flex;align-items:center}
+.age{margin-top:9px;display:inline-flex;align-items:center;height:26px;padding:0 11px;border:1.5px solid #fff;border-radius:13px;font-size:14px;font-weight:700;color:#fff}
+.fact{padding:14px 18px;border-bottom:.5px solid var(--border)}
+.fact b{display:block;font-size:16px;color:var(--ink)}.fact span{display:block;font-size:14px;line-height:1.5;color:var(--ink2);margin-top:3px}.fact a{color:var(--green);font-weight:600;text-decoration:none}
+.sheet{width:375px;background:#fff;border-radius:18px 18px 14px 14px;box-shadow:0 4px 14px rgba(0,0,0,.06);padding:8px 18px 16px}
+.sheet h4{font-size:17px;margin:12px 0 10px}
+.frow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:.5px solid var(--border);font-size:16px}
+.seg{display:flex;border:1px solid #CFCFCB;border-radius:10px;overflow:hidden}
+.seg span{padding:7px 13px;font-size:14.5px;font-weight:600;color:var(--ink2)}.seg span+span{border-left:1px solid #CFCFCB}.seg span.on{background:var(--green);color:#fff}
+.say{background:#fff;border-left:4px solid var(--green);border-radius:6px;padding:12px 16px;font-family:var(--serif);font-size:18px;line-height:1.5;max-width:640px}
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:16px 20px}
+.ask h2{margin:0 0 6px;font-size:18px}
+.note{background:#fff;border:1px solid #D6D6D2;border-radius:12px;padding:12px 16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>55+ 社区怎么标</h1>
+<p>你说「标 给我demo先」。下面是四个会出现的地方，卡片那里给了三种标法请你选一个数字，其余是我的建议，你看着改。画的是 App 现在的样子，用的是三个已有影片的真实小区和它们今天卡片上的数字；字号是示意，不是最终像素。红框只是为了让你看到改了哪里，App 里没有。2026-12-24。</p>
+<p class="note"><b>写法的原则</b>：只写事实，“55+ community”，意思是这个小区有年龄限制；不写“适合退休”“养老社区”这类对人的评价。每一处都能点到出处（小区自己的网站或章程）。</p>
+
+<h2>1 · Feed 上的卡片：三种标法，选一个</h2>
+<p>卡片上面那一块：标签、名字、城市、四个数字。下面每种标法各画了两个小区（名字短的 Soleil、名字长的 Cresswind at Lake Lanier）。</p>
+<div id="cards"></div>
+
+<h2>2 · 小区页：名字横栏里一个标记，下面一行说明</h2>
+<p>横栏里城市名下面加一个白边的 “55+ community”。往下的事实里加一行，写清楚规定是什么、出处在哪。</p>
+<div class="x"><div class="pg">
+  <div class="hero" style="background-image:url(https://videodelivery.net/1494dee1a138b54db84acedf1a28ef68/thumbnails/thumbnail.jpg?time=2s&height=500)"></div>
+  <div class="band"><p class="name">Del Webb at Chateau Elan</p>
+    <div class="l2"><span class="place">Braselton, GA</span><span class="pill">9 homes for sale</span></div>
+    <span class="age hl">55+ community</span></div>
+  <div class="fact hl"><b>55+ community</b><span>At least one person living in each home must be 55 or older. <a>The community’s own page ↗</a></span></div>
+  <div class="fact"><b>$574K</b><span>median price</span></div>
+</div></div>
+<p>“9 homes for sale” 是示意数字。说明那一行的原文从小区自己的网站或章程里来，每个小区的规定不完全一样（有的是 55，有的要求 80% 的住户达到），所以这一行按查到的原话写，查不到出处就不标。</p>
+
+<h2>3 · 搜索和 Send picks 的筛选：一行三个选项</h2>
+<p>12 月 21 日画筛选时，55+ 那一项标的是“等数据”。有了数据就是这一行，默认 Show（都显示）。很多买家是想把这类小区去掉，所以有 Hide；也有人只看这类，所以有 Only。上下两行（Gated、Pool）只是为了画出这一行在列表里的样子。</p>
+<div class="x"><div class="sheet"><h4>More</h4>
+  <div class="frow"><span>Gated</span><span style="color:#999">Any</span></div>
+  <div class="frow hl"><span>55+ communities</span><span class="seg"><span class="on">Show</span><span>Hide</span><span>Only</span></span></div>
+  <div class="frow"><span>Pool</span><span style="color:#999">Any</span></div>
+</div></div>
+
+<h2>4 · 影片旁白：开头说一次</h2>
+<p>片子里只在开头用一句话说清楚，后面不再提。例子（我写的示意句，不是现在片子里的）：</p>
+<p class="say">Soleil is a 55-and-over community: one person in each home has to be at least 55.</p>
+<p>已经上线的片子不会自动改。要不要给已有的这几部补这一句（重新配音，照片不动），你定。</p>
+
+<h2>数据从哪来，现在有多少</h2>
+<ul>
+<li>FMLS 的数据里没有这个字段（12 月 21 日查过）。做法是让 research 在同一次调用里多回答一项：有没有年龄限制、原话是什么、哪一页写的。不单独再跑一遍。</li>
+<li>已经 research 过的约 900 个小区没有这一项。我免费扫了一遍它们存下来的答案，有 15 个提到 55+ 或 active adult：Cresswind at Lake Lanier、Cresswind at Twin Lakes、Del Webb at Chateau Elan、Soleil、Soleil Belmont Park、Sun City Peachtree、Courtyards at Traditions、Traditions、Hickory Bluffs、Villages at Cedar Hill、Mountain Crest、Overlook at Old Atlanta、Park Meadows、Piedmont Corners、Westbrook Village。其中 9 个已有影片。</li>
+<li>这 15 个只是候选：有的可能只是提到附近有一个 55+ 小区。上线前每个都要核对到出处。没扫到的也可能有，所以补一遍核对是需要的，约 900 个小区、每个一次很短的 Codex 调用。</li>
+</ul>
+
+<div class="ask">
+<h2>请你回</h2>
+<ul>
+<li><b>卡片用哪种</b>：1、2 或 3。我的建议是 <b>3</b>：55+ 小区的买家不看学校那一格，换成 “55+” 不多占地方，也不用改卡片的排版；Fripp Island 那张卡把学校格换成“离海滩 3 英里”用的是同一个办法。</li>
+<li><b>小区页、筛选、旁白</b>：照上面画的做，还是要改哪里。</li>
+<li><b>已有的片子</b>要不要补那一句旁白。</li>
+</ul>
+<p style="color:#666;font-size:13.5px">顺序上我会先把数据补齐、核对好，再让标记出现，不会先上一个没有出处的标记。手机上的改动要走 OTA，照旧等你说「ota」。</p>
+</div>
+</div>
+<script>
+const IMG = (uid) => `https://videodelivery.net/${uid}/thumbnails/thumbnail.jpg?time=2s&height=600`;
+const S = [
+  { name: "Soleil", px: 26, where: "Canton, GA", uid: "66d7d3379c9a83ec73c9a3f5f7d16e53",
+    figs: [["$547K", "median price"], ["2015", "year built"], ["$405/mo", "HOA fee"], ["Good", "schools"]] },
+  { name: "Cresswind at Lake Lanier", px: 20, where: "Gainesville, GA", uid: "ad62118804062bc4870e699bbd6f6b68",
+    figs: [["$585K", "median price"], ["2014", "year built"], ["$385/mo", "HOA fee"], ["Top 56%", "best school"]] },
+];
+const V = [
+  { t: "现在", note: "没有任何标记。" },
+  { t: "1 · 写在标签里", note: "绿色标签从 “Community” 变成 “55+ Community”。最显眼，一眼就看到；标签变宽，长名字要再缩小一点。" },
+  { t: "2 · 写在城市那一行", note: "城市前面加 “55+ community”。最安静，排版不动；容易被略过。" },
+  { t: "3 · 第四格换掉学校", note: "数字行的最后一格从学校换成 “55+ · age-restricted”。不多占地方；学校在小区页里还看得到。" },
+];
+function block(s, v) {
+  const tag = v === 1 ? '<b class="hl">55+ Community</b>' : "<b>Community</b>";
+  const px = v === 1 ? Math.min(s.px, s.name.length > 12 ? 17 : 26) : s.px;
+  const where = v === 2 ? `<span class="hl"><b>55+ community</b> · ${s.where}</span>` : s.where;
+  const figs = s.figs.map((f, i) => (v === 3 && i === 3 ? ["55+", "age-restricted", true] : f));
+  return `<div class="item"><div class="blk">
+    <div class="nl"><span class="tag">${tag}<i></i></span><span class="nm" style="font-size:${px}px">${s.name}</span></div>
+    <div class="wh">${where}<span class="map">Map</span></div>
+    <div class="figs">${figs.map((f, i) => `${i ? '<span class="rule"></span>' : ""}<div${f[2] ? ' class="hl"' : ""}><b>${f[0]}</b><em>${f[1]}</em></div>`).join("")}</div>
+  </div><div class="peek" style="background-image:url(${IMG(s.uid)})"></div></div>`;
+}
+document.getElementById("cards").innerHTML = V.map((v, i) =>
+  `<h3>${v.t}<small>${v.note}</small></h3>` + S.map((s) => `<div class="x">${block(s, i)}</div>`).join("")).join("");
+</script>
+</body>
+</html>
