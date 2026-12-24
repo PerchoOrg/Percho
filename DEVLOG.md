@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:58 UTC — phase1232: Android towards release — a release build made here, the site vouches for the app, Play behind a switch, the release book
+
+**Objective**: owner: 「你是安卓专员 把安卓做到可以上线的程度 中间不要停」. This is the part that needs no emulator: the build that Play takes, the links, the store switch, and `docs/android-release.md`. Two subagents run beside it (the look and the map marks on the emulator; push through Firebase), each on a branch of its own, merged after a read.
+**Actions**
+- **Release build here**: `build-android-local.sh preview` first stopped on `OutOfMemoryError: Metaspace` in `:app:mergeExtDexRelease` (a development build does not); the script now gives Gradle 4 GB and 1 GB of Metaspace through `GRADLE_OPTS`. Then a 119 MB release APK, signed with Expo's keystore — SHA-1 `7a24ee6f…dc9f`, SHA-256 `54dfcf9e…5ed2`; the development build is signed with the same one.
+- **The Android settings** (`app.android.json`): an adaptive icon (`assets/adaptive-icon.png`: the icon at 640 px on its own green `#0E6B57`), `READ_MEDIA_AUDIO` blocked, and the link filters for `www.percho.co` `/watch/ /c/ /city/ /p/ /messages/` with `autoVerify`. `scripts/admin/android-app-json.mjs` now puts them into `app.json` for the build script and for the new `scripts/admin/ota-android.sh` (`--fingerprint` says the runtime; with a message it publishes for Android alone). **The runtime inside the built APK (`1510d264…`) equals what `ota-android.sh --fingerprint` says for the same tree**, so an Android OTA published that way reaches the build.
+- **`/.well-known/assetlinks.json`** (`androidAssetLinks()`): the package and the keystore's SHA-256. Play's own signing key is added when the app exists in Play Console.
+- **Play behind a switch**: `ANDROID_APP_LIVE = false` in `app-links.ts`. Off, an Android phone gets the full page as before. On, `/app` sends it to Play (`storeUrl`, the source as `referrer=utm_source%3D…`) and a shared film's button says "Free on Google Play". A test holds it at `false` until someone turns it on knowingly.
+- **The library is asked for photos and videos only** (`lib/agent/device.ts`, `requestPermissionsAsync(…, ["photo", "video"])`): Android had opened with "music and audio". iOS takes no notice of the list.
+- **The Maps key** now answers only `co.percho.app` signed with that SHA-1.
+- **`docs/android-release.md`**: the overlay rule, building, signing and the three places a fingerprint goes, links, OTA, push, what differs from iOS in the code, the Play listing, a Data safety table, what only the owner can do, and the list before a first upload.
+**Issues**: Firebase could not be added to the project from here — `projects/vicinity-498910:addFirebase` answers 403 until a person accepts Firebase's terms in the console. Push and Google sign-in on Android wait for that one step of the owner's.
+**Decisions**: the overlay stays to release and after — the Android runtime is computed with it, and the script proves the two agree; moving the block into `app.json` is for an iOS store build. The Data safety table is drawn from the permission texts and the walk, not a line-by-line read; the doc says so.
+**Checks**: typecheck clean; tests green (web 2767, mobile 1563); unreachable ok; lint has main's nine older errors. iOS fingerprint `41f0fa0a…` with all of this in the tree.
+**Next steps**: the release build on the emulator once the look's subagent is off it (memory again, links verified against the live file, the Spotlight after the camera); merge the two branches; screenshots for Play.
+
+
 ## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
 
 **Owner**, with phase 1 researched through: 「research不要空转 看看现在的fmls覆盖率是多少 接下来做哪些可以继续扩大覆盖」.

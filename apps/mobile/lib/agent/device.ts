@@ -63,7 +63,11 @@ export async function pickMaterial(limit: number): Promise<Picked> {
 	// Refusing it no longer stops anything (phase447): the picker itself needs
 	// no permission, so the photos still come, located only by their own GPS,
 	// and the agent names the place.
-	const perm = await library.requestPermissionsAsync(false).catch(() => null);
+	// Photos and videos only: asked plainly, Android would open with "music and
+	// audio", which nothing here reads (the list is Android's; iOS has no such split).
+	const perm = await library
+		.requestPermissionsAsync(false, ["photo", "video"])
+		.catch(() => null);
 	const canRead = perm?.granted === true;
 
 	const res = await picker.launchImageLibraryAsync({
@@ -202,7 +206,10 @@ async function keepInLibrary(uris: readonly string[]): Promise<void> {
 	try {
 		const library = await import("expo-media-library/legacy");
 		// Add-only access is enough, and is all that is asked for here.
-		const perm = await library.requestPermissionsAsync(true);
+		const perm = await library.requestPermissionsAsync(true, [
+			"photo",
+			"video",
+		]);
 		if (!perm.granted) return;
 		for (const uri of uris) {
 			await library.saveToLibraryAsync(uri).catch(() => undefined);

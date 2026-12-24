@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { APP_STORE_ID, appleAppSiteAssociation, sharedPageMetadata, watchCta } from './app-links';
+import {
+  ANDROID_APP_LIVE,
+  APP_STORE_ID,
+  androidAssetLinks,
+  appleAppSiteAssociation,
+  playStoreUrl,
+  sharedPageMetadata,
+  storeUrl,
+  watchCta,
+} from './app-links';
 
 describe('appleAppSiteAssociation', () => {
   it('hands shared films, communities, cities, picks and messages to the app, and nothing else', () => {
@@ -96,5 +105,47 @@ describe('watchCta', () => {
     });
     expect(watchCta({ userAgent: IPHONE }).wechat).toBeUndefined();
     expect(watchCta({ userAgent: `${ANDROID} MicroMessenger/8.0.50` }).wechat).toBeUndefined();
+  });
+});
+
+describe('the Android app', () => {
+  const pixel =
+    'Mozilla/5.0 (Linux; Android 16; Pixel 8) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36';
+  const iphone =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+
+  it('names the package and at least one signing certificate, as Android wants them written', () => {
+    const [statement] = androidAssetLinks();
+    expect(statement?.relation).toEqual(['delegate_permission/common.handle_all_urls']);
+    expect(statement?.target.package_name).toBe('co.percho.app');
+    expect(statement?.target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
+    for (const cert of statement?.target.sha256_cert_fingerprints ?? [])
+      expect(cert).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  });
+
+  it('is not offered on the web until it is in Play', () => {
+    // Turned on the day the Play page is public; this test then says so.
+    expect(ANDROID_APP_LIVE).toBe(false);
+    expect(storeUrl(pixel, 'share')).toContain('apps.apple.com');
+    expect(watchCta({ userAgent: pixel, fullPath: '/c/windward' }).label).toBe('See the full page');
+  });
+
+  it('sends an Android phone to Play once it is, with the source as the referrer', () => {
+    expect(playStoreUrl()).toBe('https://play.google.com/store/apps/details?id=co.percho.app');
+    expect(storeUrl(pixel, 'share-vivian', true)).toBe(
+      'https://play.google.com/store/apps/details?id=co.percho.app&referrer=utm_source%3Dshare-vivian',
+    );
+    expect(storeUrl(pixel, undefined, true)).toBe(playStoreUrl());
+    expect(storeUrl(iphone, 'share', true)).toContain('apps.apple.com');
+    expect(storeUrl(null, undefined, true)).toContain('apps.apple.com');
+  });
+
+  it('offers the app under a shared film on Android once it is there', () => {
+    const cta = watchCta({ userAgent: pixel, agent: 'vivian', fullPath: '/c/windward' }, true);
+    expect(cta).toEqual({
+      href: '/app?s=share-vivian',
+      label: 'See more in the Percho app',
+      note: 'Free on Google Play',
+    });
   });
 });
