@@ -3,6 +3,7 @@
  * /api/mobile/picks`, found by the account's email: the lists they followed
  * with it on the page.
  */
+import type { CommunityFacts } from "@percho/shared/community-profile";
 import type { Lang } from "@percho/shared/lang";
 import type { SpokenLine } from "@percho/shared/subtitle-lines";
 import type { Result } from "../agent/api";
@@ -90,6 +91,8 @@ export type BuyerPickPlace = {
 	film: { url: string; poster: string } | null;
 	/** Its film's subtitles in the page's language, a list a sentence (phase1135); absent from an older server. */
 	subtitles?: SpokenLine[][];
+	/** What research found about the community itself, in the page's language (phase1214); absent from an older server. */
+	placeFacts?: CommunityFacts | null;
 	homesInBudget: BuyerPickHome[];
 	/** A maybe and a pass's reason are a buyer's own page's (phase1063). */
 	reaction: {
