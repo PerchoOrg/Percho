@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="/demos/android-first-run-v1/">
+<title>安卓第一次跑起来</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fafaf8;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+.w{max-width:980px;margin:0 auto;padding:26px 18px 80px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:34px 0 10px}
+p{margin:8px 0}
+.sub{color:#555;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:14px}
+figure{margin:0;background:#fff;border:1px solid #e4e2dc;border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 12px 12px;font-size:14px}
+figcaption b{display:block;font-size:15px;margin-bottom:2px}
+ol{padding-left:22px}
+li{margin:7px 0}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 6px;margin-right:6px;color:#fff;background:#0E4534}
+.tag.bad{background:#b3261e}
+.tag.mid{background:#9a6a00}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>安卓第一次跑起来</h1>
+<p class="sub">2026-12-24 · 模拟器 Pixel 8 / Android 16 · 代码一行没改，只是打包装上去看 · 未登录状态，走了大约 12 个页面</p>
+
+<h2>结论</h2>
+<p>App 在安卓上能打开、能用：影片能播，字幕、数字、滑动、社区页、地图、Search、筛选、登录页都在。下面是这一轮看到的问题，都还没修。</p>
+
+<h2>看到的问题</h2>
+<ol>
+<li><span class="tag bad">必须先修</span><b>看了十来部影片再进 Search，app 内存用完，停了。</b> 安卓的播放器把缓冲放在一块有上限的内存里（这台模拟器是 192 MB），而首页同时活着好几个播放器：第一部影片时已占约 100 MB，再滑四部到 143 MB。要给旁边待命的影片设小缓冲。</li>
+<li><span class="tag mid">要你挑</span><b>标题、名字、价格不是衬线体。</b> iPhone 上用的 New York 是苹果的字体，不能带到安卓。需要另选一款数字齐平的衬线体，我出样张。</li>
+<li><span class="tag">小</span><b>阴影没有了。</b> Search 的搜索框在白底上没有边，看不出是个框。</li>
+<li><span class="tag">小</span><b>地图是 Google 的默认样子</b>，比 iPhone 上的花：有商店图标、县界线。要配一套淡色样式（免费的那种做法）。</li>
+<li><span class="tag">小</span><b>社区页顶部的时间看不清</b>（深色字压在深色照片上）；页面最后一行压在底部横条下面。</li>
+<li><span class="tag">小</span><b>Search 地图上的预览卡</b>价格那一行断得不好（“$1.1M–$2.8M ·” 单独一行）。</li>
+<li><span class="tag">待查</span>首页第一个问题，第一次点没反应，第二次才有。只出现一次。</li>
+<li><span class="tag">第 3 步</span>Google 登录还没法试（要先建安卓的登录凭据）。Apple 登录按钮在安卓上已自动不显示，这是对的。</li>
+</ol>
+
+<h2>还没走到的</h2>
+<p>登录后的一切（Saved 有内容时、Compare、消息、Picks）、房源页和 Homes、整个经纪人一侧（拍摄、Spotlight 上传、发 Picks）、分享、从链接进 app、推送。</p>
+
+<h2>截图</h2>
+<div class="grid">
+<figure><img src="02-welcome.jpg" alt=""><figcaption><b>欢迎页</b>正常。标题本该是衬线体。</figcaption></figure>
+<figure><img src="03-after-moving.jpg" alt=""><figcaption><b>首页的问题卡</b>正常。右上角灰色齿轮是开发版自带的，正式版没有。</figcaption></figure>
+<figure><img src="06b-feed.jpg" alt=""><figcaption><b>影片流</b>影片在播，字幕、场景标签、进度条、四个数字都在。</figcaption></figure>
+<figure><img src="08-explore.jpg" alt=""><figcaption><b>社区页</b>内容都在。左上角时间看不清；名字不是衬线体。</figcaption></figure>
+<figure><img src="09-around-map.jpg" alt=""><figcaption><b>Search 地图</b>Google 地图能用，标记、名字、预览卡都在。样式偏花，搜索框没有边。</figcaption></figure>
+<figure><img src="11-search-list.jpg" alt=""><figcaption><b>Search 列表</b>正常。搜索框没有边。</figcaption></figure>
+<figure><img src="12-price-sheet.jpg" alt=""><figcaption><b>价格筛选</b>正常。</figcaption></figure>
+<figure><img src="13-saved.jpg" alt=""><figcaption><b>Saved（未登录）</b>正常。</figcaption></figure>
+<figure><img src="15-you.jpg" alt=""><figcaption><b>You（未登录）</b>正常。</figcaption></figure>
+<figure><img src="21-keyboard.jpg" alt=""><figcaption><b>登录页</b>键盘弹出时布局正常。没有 Apple 按钮（安卓上本来就没有）。</figcaption></figure>
+</div>
+</div>
+</body>
+</html>
