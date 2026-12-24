@@ -3,7 +3,8 @@
  * other ways to reach the person, Report, and Block. `say` puts a line in the
  * reader's language — an agent's screens leave it as it is.
  */
-import { ActionSheetIOS, Alert } from "react-native";
+import { ActionSheetIOS, Alert, Platform } from "react-native";
+import { useMenu } from "../../state/menu";
 import type { Result } from "../agent/api";
 import type { ThreadAction } from "./api";
 import { messageProblem } from "./api";
@@ -17,6 +18,14 @@ export type MenuItem = {
 };
 
 export function openMenu(items: readonly MenuItem[], say: Say): void {
+	// Android has no action sheet, and its Alert holds three buttons.
+	if (Platform.OS === "android") {
+		useMenu.getState().open(
+			items.map((i) => ({ ...i, label: say(i.label) })),
+			say("Cancel"),
+		);
+		return;
+	}
 	ActionSheetIOS.showActionSheetWithOptions(
 		{
 			options: [...items.map((i) => say(i.label)), say("Cancel")],

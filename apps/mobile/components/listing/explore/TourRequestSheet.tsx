@@ -21,6 +21,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leadsUrl } from "../../../lib/api/base";
+import { useBackKey } from "../../../lib/back-key";
 import { useAuthStore } from "../../../state/auth";
 import { explore, exploreRadii, radii } from "../../../theme/tokens";
 import { Text, TextInput } from "../../Text";
@@ -43,6 +44,9 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 	const [phone, setPhone] = useState("");
 	const [message, setMessage] = useState("");
 	const [phase, setPhase] = useState<Phase>("form");
+	useBackKey(true, () => {
+		if (phase !== "sending") onClose();
+	});
 	const [error, setError] = useState<string | null>(null);
 
 	const submit = async () => {
@@ -80,7 +84,7 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 	};
 
 	return (
-		<View style={StyleSheet.absoluteFill}>
+		<View style={[StyleSheet.absoluteFill, styles.over]}>
 			<Pressable
 				style={styles.backdrop}
 				onPress={phase === "sending" ? undefined : onClose}
@@ -176,6 +180,8 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 }
 
 const styles = StyleSheet.create({
+	// Over the page's own bottom bar (`ActionDock`, zIndex 9).
+	over: { zIndex: 10 },
 	backdrop: {
 		position: "absolute",
 		top: 0,

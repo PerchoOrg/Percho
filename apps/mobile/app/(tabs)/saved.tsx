@@ -88,6 +88,7 @@ import { useHomesOn } from "../../hooks/use-test-homes";
 import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { countyKeyForPoint } from "../../lib/areas/locate";
+import { useBackKey } from "../../lib/back-key";
 import {
 	CITY_COMPARE_MAX,
 	CITY_COMPARE_MIN,
@@ -217,6 +218,7 @@ export default function SavedTab() {
 	 */
 	const [town, setTown] = useState<string | null>(null);
 	const [popOpen, setPopOpen] = useState(false);
+	useBackKey(popOpen, () => setPopOpen(false));
 	/** Where the title's row ends on screen — the filter's popover opens under it. */
 	const [popTop, setPopTop] = useState(0);
 	const [selecting, setSelecting] = useState(false);

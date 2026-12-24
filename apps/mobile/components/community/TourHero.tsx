@@ -51,6 +51,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useBackKey } from "../../lib/back-key";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { awayDistance } from "../../lib/community/explore";
 import { useSubtitles } from "../../lib/lang/films";
@@ -440,6 +441,7 @@ export function TourHero(props: TourHeroProps) {
 	// A tap on the film holds it, and another lets it go (phase681; owner:
 	// 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
 	const [paused, setPaused] = useState(false);
+	useBackKey(Boolean(expanded && onToggleExpand), () => onToggleExpand?.());
 	// The film's end is the photos when there are some (phase1087) — at the
 	// whole screen too, which it leaves. With none it loops.
 	const onEnd = useCallback(() => {

@@ -13,6 +13,7 @@ import { threadRows } from "./thread";
 
 const shown = vi.hoisted(() => [] as string[]);
 vi.mock("react-native", () => ({
+	Platform: { OS: "ios" },
 	ActionSheetIOS: {
 		showActionSheetWithOptions: (o: { options: string[] }) =>
 			shown.push(...o.options),

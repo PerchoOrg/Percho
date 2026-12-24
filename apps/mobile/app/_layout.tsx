@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AgentSharePanel } from "../components/AgentSharePanel";
 import { LaunchAnimation } from "../components/LaunchAnimation";
+import { MenuSheet } from "../components/MenuSheet";
 import { RoleGate } from "../components/RoleGate";
 import { ScreenLanguage } from "../components/ScreenLanguage";
 import { ShareVideoNotice } from "../components/ShareVideoNotice";
@@ -166,6 +167,7 @@ export default function RootLayout() {
 					<RoleGate />
 					<ShareVideoNotice />
 					<AgentSharePanel />
+					<MenuSheet />
 				</SafeAreaProvider>
 			) : (
 				<View style={{ flex: 1, backgroundColor: colors.bg }} />
