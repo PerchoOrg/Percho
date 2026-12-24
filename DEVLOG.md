@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 19:01 UTC — phase1257: the revised rule, counted — 69 waiting boards planned again, 77 films on show with a fill board; no code
+
+**After phase1256** (three of a place, no count for the community's own, a picture every 3.5 s, ninety seconds):
+- **The films on show** (`tour:batch … --replan --fill` over the 88 told films, no writer called): 77 now have a board of added pictures on /review — 14 → 17 pictures at the median, 22 at the most, 215 added in all; 45 boards are new this round (25 films gained more than in the first fill, 4 had gained nothing before, and a few show one or two fewer than the first fill did: three of a place), 32 stand as the first fill left them; 11 films gain nothing and have no board. Nothing on show changed.
+- **The waiting boards** (the one-off of phase1253, `BEFORE=2026-12-24T17:56:00Z`, boards whose note begins "Every line" left alone): 72 found, 69 planned again and opened anew — 20 → 24 pictures at the median, 13 to 28; two show one fewer than before (three of a place). Three came back with the very pictures their board has (Castlewood 19, Stillwater Springs 11, Braselton Village 20 — they have no more to show) and keep their board. None was passed by him meanwhile. No waiting board shows more than three pictures of a place.
+- **The loop**: the batch of 17:09 ended 17:55 with nine boards (planned again above) and one refusal, Creekside Landing (Dallas), `no_community_footage` at 17:19, before the rule changed; the batch of 18:09, the first wholly by the revised rule, put ten on /review by 18:45.
+**/review** at 19:00 UTC: 159 waiting, 316 on show, 1 being fixed; he has passed none since 16:00.
+**Workspaces**: ws5 released after this entry. The one-off is kept at `~/.config/percho/session-notes/rework-waiting.ts`.
+**Still his**: the streets' eight and the sixteen places (phase1256); whether a line stops at four pictures is answered by his three; Deerlake's opening picture; the stock-photo mark on a told film's pictures; review by exception (phase1247).
+
 ## 2026-12-24 17:52 UTC — phase1256: three pictures of a place and no more; no count for the community's own; a picture every three or four seconds; ninety seconds the only limit on length
 
 **Owner**, on the counts of phase1254: 「同一个地方不要超过三张」 and 「一个community没有照片数量上线 时间最长是90秒 你去看看之前做的有些肯定比20个多 不知道为啥变成最多16了 不要因为自己定的这种规则影响内容丰富度」.
