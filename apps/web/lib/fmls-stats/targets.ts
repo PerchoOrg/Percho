@@ -26,6 +26,8 @@ import {
 } from './build';
 
 export const TARGET_MIN_PER_YEAR = 10;
+/** The third list: the communities that sell this many and fewer than the first two ask. */
+export const SMALLER_MIN_PER_YEAR = 5;
 export const TARGET_CITY_COUNT = 20;
 
 /** A name that is also a city's, with sales spread wider than this, is the city. */
@@ -107,6 +109,12 @@ export function buildTargets(input: TargetInput): {
    * target researched: 「research不要空转 … 接下来做哪些可以继续扩大覆盖」).
    */
   beyond: CommunityTarget[];
+  /**
+   * The communities of ANY city that sell five to ten a year, one place each
+   * by the same test (phase1233 — owner, shown that every community selling
+   * five a year is 45% of the volume in 2,731 films: 「做这部分」).
+   */
+  smaller: CommunityTarget[];
   dropped: DroppedName[];
 } {
   const sales = readSales(input.closed, input.lastMonth);
@@ -136,6 +144,13 @@ export function buildTargets(input: TargetInput): {
   }
 
   const dropped: DroppedName[] = [];
+  const small = ranked.filter(
+    (c) =>
+      c.perYear >= SMALLER_MIN_PER_YEAR &&
+      c.perYear < TARGET_MIN_PER_YEAR &&
+      !folded.has(`${c.key}|${c.out.county}`) &&
+      !notOnePlace(c, cityNames),
+  );
   const kept = ranked.filter((c) => {
     if (c.perYear < TARGET_MIN_PER_YEAR || folded.has(`${c.key}|${c.out.county}`)) return false;
     const why = notOnePlace(c, cityNames);
@@ -172,9 +187,8 @@ export function buildTargets(input: TargetInput): {
   const chosen = new Set(cities.map((c) => c.name));
 
   const match = perchoMatcher(input.percho);
-  const targetsOf = (inChosen: boolean): CommunityTarget[] =>
-    kept
-      .filter((c) => chosen.has(c.out.city) === inChosen)
+  const targetsOf = (inChosen: boolean | null): CommunityTarget[] =>
+    (inChosen === null ? small : kept.filter((c) => chosen.has(c.out.city) === inChosen))
       .sort((a, b) => b.volumePerYear - a.volumePerYear)
       .map((c, i) => ({
         fmlsKey: c.key,
@@ -195,5 +209,11 @@ export function buildTargets(input: TargetInput): {
         communityId: match(c)[0]?.id ?? null,
       }));
 
-  return { cities, communities: targetsOf(true), beyond: targetsOf(false), dropped };
+  return {
+    cities,
+    communities: targetsOf(true),
+    beyond: targetsOf(false),
+    smaller: targetsOf(null),
+    dropped,
+  };
 }

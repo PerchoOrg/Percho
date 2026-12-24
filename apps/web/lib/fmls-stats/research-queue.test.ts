@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type RunMark,
   boardQueue,
+  keptForBoards,
   limitsLine,
   researchQueue,
   researchWait,
@@ -168,6 +169,16 @@ describe('researchWait', () => {
     });
     expect(limitsLine(weekOnly(64))).toBe('week 64%');
     expect(limitsLine(limits(41, 11))).toBe('5h 41% · week 11%');
+  });
+
+  it('leaves the boards their share of the longest window', () => {
+    expect(keptForBoards(0)).toBe(0);
+    expect(keptForBoards(200)).toBe(29);
+    expect(researchWait(weekOnly(70), 29)).toBeNull();
+    expect(researchWait(weekOnly(71), 29)?.until).toBe(inHours(150) * 1000);
+    expect(researchWait(limits(10, 75), 29)?.why).toContain('kept for the boards');
+    // The boards themselves ask to the end.
+    expect(researchWait(weekOnly(99))).toBeNull();
   });
 
   it('asks when the plan reports nothing', () => {

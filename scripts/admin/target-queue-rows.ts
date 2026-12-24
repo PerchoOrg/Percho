@@ -20,12 +20,19 @@ import {
   researchedOf,
   startedOf,
 } from '../../apps/web/lib/fmls-stats/research-queue.js';
-import { type QueueRow, pickRow } from '../../apps/web/lib/fmls-stats/target-queue.js';
+import {
+  type QueueRow,
+  type QueueTarget,
+  pickRow,
+  rowConflict,
+  tidyName,
+} from '../../apps/web/lib/fmls-stats/target-queue.js';
 import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { slugify } from '../../apps/web/lib/utils/slug.js';
 
 /** A later phase's ranks follow the one before: phase 2's twelfth reads #1012. */
-const PHASE_RANKS = 1000;
+export const PHASE_RANKS = 1000;
 
 /**
  * Targets whose own row stands farther from their sales than `pickRow` reaches
@@ -71,7 +78,7 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
     readAllPages((from, to) =>
       sb
         .from('film_targets')
-        .select('phase, fmls_key, name, city, form, rank, lat, lng')
+        .select('phase, fmls_key, name, city, county, form, rank, lat, lng')
         .in('phase', [...phases])
         .eq('kind', 'community')
         .order('phase')
@@ -83,6 +90,7 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
         fmls_key: string;
         name: string;
         city: string;
+        county: string;
         form: string | null;
         rank: number;
         lat: number | null;
@@ -127,5 +135,70 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
     started,
     nameIssue: communityNameIssue,
   };
-  return { ...researchQueue(input), boards: boardQueue(input) };
+  return {
+    ...researchQueue(input),
+    boards: boardQueue(input),
+    rows,
+    /** A target's county, by its rank as read here: what a new row of it is filed under. */
+    countyOf: new Map(targets.map((t) => [(t.phase - 1) * PHASE_RANKS + t.rank, t.county])),
+  };
+}
+
+/**
+ * A row for each target that has none, at the middle of its FMLS sales
+ * (phase1233 — owner 2026-12-24: 「没有就建 不用再问了 除非有conflict」). A
+ * target with a row of a like name near it (`rowConflict`) is not given one:
+ * those are returned for a person. `community:profile <slug…> --apply` writes
+ * the new rows' pages; the caller runs it.
+ */
+export async function makeMissingRows(
+  // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
+  sb: any,
+  missing: readonly QueueTarget[],
+  rows: QueueRow[],
+  countyOf: ReadonlyMap<number, string>,
+  apply: boolean,
+): Promise<{ made: string[]; conflicts: Array<{ target: QueueTarget; row: QueueRow }> }> {
+  const taken = new Set(rows.map((r) => r.slug));
+  const made: string[] = [];
+  const conflicts: Array<{ target: QueueTarget; row: QueueRow }> = [];
+  for (const t of missing) {
+    if (t.lat === null || t.lng === null) continue;
+    const conflict = rowConflict(t, rows);
+    if (conflict) {
+      conflicts.push({ target: t, row: conflict });
+      continue;
+    }
+    const name = tidyName(t.name);
+    const county = countyOf.get(t.rank) ?? '';
+    const base = slugify(name, { fallback: 'community' });
+    const slugs = [base, `${base}-${slugify(t.city)}`, `${base}-${slugify(county)}-county`].filter(
+      (s) => !taken.has(s),
+    );
+    for (const slug of slugs) {
+      if (apply) {
+        const { error } = await sb.from('communities').insert({
+          name,
+          slug,
+          city: t.city,
+          county,
+          state: 'GA',
+          lat: t.lat,
+          lng: t.lng,
+          source: 'fmls',
+          kind: 'subdivision',
+          status: 'active',
+        });
+        // A row without a position holds the slug: the next one is tried.
+        if (error?.code === '23505') continue;
+        if (error) throw new Error(`row for ${name}: ${error.message}`);
+      }
+      taken.add(slug);
+      made.push(slug);
+      // The next target sees it: two names for one place are not both given a row.
+      rows.push({ id: '', slug, name, lat: t.lat, lng: t.lng, source: 'fmls' });
+      break;
+    }
+  }
+  return { made, conflicts };
 }

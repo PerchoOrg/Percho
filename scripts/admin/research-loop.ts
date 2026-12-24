@@ -22,6 +22,13 @@
  *
  * Research only. `resolve` and everything after it spend on Google Maps.
  *
+ * Since phase1233 it reads all three lists (`film_targets` phase 1, 2, 3), in
+ * that order; gives a target with no Percho row a row at the middle of its
+ * sales, unless a row of a like name stands near (owner: 「没有就建 不用再问了
+ * 除非有conflict」 — `makeMissingRows`); and stops short of the end of the
+ * Codex week by what the board loop still needs (`keptForBoards`), since three
+ * lists are more than a week holds and the boards are what he is waiting for.
+ *
  * Usage (from apps/web; reads the reference worktree's .env.local):
  *   pnpm research:loop                # for good (launchd)
  *   pnpm research:loop --parallel 16  # sixteen at once (launchd's setting since phase1225)
@@ -31,13 +38,18 @@
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 
-import { limitsLine, researchWait } from '../../apps/web/lib/fmls-stats/research-queue.js';
+import { spawnSync } from 'node:child_process';
+import {
+  keptForBoards,
+  limitsLine,
+  researchWait,
+} from '../../apps/web/lib/fmls-stats/research-queue.js';
 import { sameName } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
 import { runResearch } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope.js';
 import { getRun } from '../../apps/web/lib/poi/tour-steps/shared.js';
-import { readTargetQueue, targetDb } from './target-queue-rows.js';
+import { PHASE_RANKS, makeMissingRows, readTargetQueue, targetDb } from './target-queue-rows.js';
 
 const MINUTE = 60_000;
 /** A reset can come early, and the plan is shared: never sleep longer than this. */
@@ -55,7 +67,7 @@ const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
  * the first until the owner says otherwise (`board-loop.ts`).
  */
 const readQueue = async () => {
-  const queue = await readTargetQueue(sb, [1, 2]);
+  const queue = await readTargetQueue(sb, [1, 2, 3]);
   // A row of a longer or shorter name may be another place ("Chestatee Bend" for
   // Chestatee): not researched under the target's rank, named for a person.
   const own = (t: (typeof queue.ready)[number]) => !!t.row && sameName(t.fmlsKey, t.row.name);
@@ -63,8 +75,25 @@ const readQueue = async () => {
     ready: queue.ready.filter(own),
     other: queue.ready.filter((t) => !own(t)),
     held: queue.held,
+    missing: queue.held.filter((h) => h.why === 'no_row').map((h) => h.target),
+    // The boards the board loop has still to make: the first list's alone.
+    boardsLeft: queue.boards.filter((t) => t.rank < PHASE_RANKS).length,
+    rows: queue.rows,
+    countyOf: queue.countyOf,
   };
 };
+
+/** The pages of rows just made, by the one writer of a community's profile. */
+function writeProfiles(slugs: string[]) {
+  for (let i = 0; i < slugs.length; i += 60) {
+    const run = spawnSync(
+      'pnpm',
+      ['--silent', 'community:profile', ...slugs.slice(i, i + 60), '--apply'],
+      { stdio: ['ignore', 'ignore', 'inherit'] },
+    );
+    if (run.status !== 0) say(`FAILED community:profile for ${slugs.slice(i, i + 60).join(' ')}`);
+  }
+}
 
 /** The run research is kept on: one an earlier try left empty, or a new one. */
 async function runFor(communityId: string): Promise<string> {
@@ -90,16 +119,22 @@ async function runFor(communityId: string): Promise<string> {
 async function main() {
   if (argv.includes('--list')) {
     const take = Number(argv[argv.indexOf('--take') + 1]) || 30;
-    const { ready, other, held } = await readQueue();
+    const { ready, other, held, missing, rows, countyOf } = await readQueue();
+    const rowsToMake = await makeMissingRows(sb, missing, rows, countyOf, false);
     for (const t of ready.slice(0, take))
       console.log(`#${t.rank} ${t.name} (${t.city}, ${t.form}) → ${t.row?.slug}`);
     const why = new Map<string, number>();
     for (const h of held) why.set(h.why, (why.get(h.why) ?? 0) + 1);
     console.log(`\n${ready.length} to research`);
     console.log(`passed over: ${[...why].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+    console.log(`${rowsToMake.made.length} with no row, to be given one`);
     for (const t of other)
       console.log(`  the row's name differs: #${t.rank} ${t.name} (${t.city}) → ${t.row?.name}`);
-    for (const h of held.filter((x) => x.why === 'no_row' || x.why === 'name'))
+    for (const c of rowsToMake.conflicts)
+      console.log(
+        `  no row, and a like name stands near: #${c.target.rank} ${c.target.name} (${c.target.city}) ← ${c.row.name} (${c.row.slug})`,
+      );
+    for (const h of held.filter((x) => x.why === 'name'))
       console.log(`  ${h.why} #${h.target.rank} ${h.target.name} (${h.target.city})`);
     return;
   }
@@ -108,6 +143,8 @@ async function main() {
   /** How many are researched at once (owner 2026-12-24: 「改成4」, then 「并发改成16」). */
   const parallel = Number(argv[argv.indexOf('--parallel') + 1]) || 1;
   const failed = new Map<string, number>();
+  /** Targets a row was tried for since the job started: once each. */
+  const rowTried = new Set<string>();
   let waiting = '';
   /** Said once, not at every look. */
   const wait = async (why: string, ms: number) => {
@@ -117,8 +154,27 @@ async function main() {
   };
   for (;;) {
     try {
+      const queue = await readQueue();
+      // A target with no row is given one, unless a like name stands near it.
+      const rowless = queue.missing.filter((t) => !rowTried.has(t.fmlsKey));
+      if (rowless.length > 0) {
+        for (const t of rowless) rowTried.add(t.fmlsKey);
+        const { made, conflicts } = await makeMissingRows(
+          sb,
+          rowless,
+          queue.rows,
+          queue.countyOf,
+          true,
+        );
+        if (made.length + conflicts.length > 0)
+          say(`${made.length} rows made, ${conflicts.length} left for a person (a like name near)`);
+        if (made.length > 0) {
+          writeProfiles(made);
+          continue;
+        }
+      }
       const limits = await readCodexLimits();
-      const hold = researchWait(limits);
+      const hold = researchWait(limits, keptForBoards(queue.boardsLeft));
       if (hold) {
         const until = hold.until
           ? ` until ${new Date(hold.until).toISOString().slice(0, 16)}Z`
@@ -130,7 +186,7 @@ async function main() {
         );
         continue;
       }
-      const { ready } = await readQueue();
+      const { ready } = queue;
       const round = ready
         .filter((t) => t.row && (failed.get(t.row.id) ?? 0) < TRIES)
         .slice(0, parallel);
