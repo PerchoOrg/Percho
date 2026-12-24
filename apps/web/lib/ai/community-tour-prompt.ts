@@ -129,7 +129,10 @@ DISTANCE — two tiers, both measured from the community:
 Give approx_miles for every POI. Beyond 15 minutes is dropped, so do not list it
 — except the schools: the zoned elementary, middle and high go in "pois" however
 far they are, under the names the district uses today. Where the community is
-split between two zones, take the one its centre falls in.
+split between two zones, take the one its centre falls in. That is for choosing
+them: a school's "why" says what the school is and how near ("Middle school with
+a STEM lab, half a mile up Majors Road"), never that it is zoned for, assigned
+to or serves the community — which school a home gets is the district's to say.
 A downtown, town square, stadium or festival street is the city's, not this
 community's: include one only if it is under 3 miles and residents treat it as
 their own.
@@ -287,7 +290,8 @@ RULES
 - 18 words at most. Plain words. A fact about this place or this kind of place.
 - Do not repeat the place's name, and do not start with "A" followed by its type alone.
 - No ratings, no prices, no opening hours, no superlatives ("best", "top").
-- Nothing about who goes there or who lives nearby.
+- Nothing about who goes there or who lives nearby. Never that a school is
+  zoned for, assigned to or serves a neighborhood.
 - If you do not know the place, say what a place of its type is used for.
 
 PLACES (id | name | type | distance from ${ctx.scope === 'city' ? 'its centre' : 'the community'})

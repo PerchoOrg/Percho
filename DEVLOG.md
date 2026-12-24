@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 06:56 UTC — phase1226: a school's line never says whose school it is — "zoned", "assigned" and the rest are gone from every page
+
+**Owner**: 「改」, to the 695 lines phase1220 found that said a school is "zoned".
+**Actions**
+- `lib/communities/school-note.ts` (`schoolNote`, pure, tested): the claim goes and what is true of the school stays — "Zoned elementary on Barnwell Road, a short drive" is "Elementary school on Barnwell Road, a short drive"; a line that said nothing else is "Middle school nearby". Clauses about listings, builders, resale and which streets go where go too. Some 75 lines made the same claim in other words ("Assigned middle school …", "… serving the neighborhood") and are held to it alike.
+- Used where the lines are read (`readAround`, a place of kind `schools`): on file they are as research wrote them, on a page they are not, and what is written next is covered without a second step.
+- Both prompts say so as well: research still looks for a community's own schools, and its "why" says what the school is and how near; the notes prompt has the rule too.
+- The 599 lines this made anew were translated by Codex before the merge (72k tokens), so no language falls back to English — six lines, in one language or two, did not pass the check and are in English there.
+**Checks**: all 364 pages on show read through the new code — 1,169 schools, none says zoned, assigned or districted. Typecheck clean; tests green (web 2763, mobile 1562); unreachable ok.
+**Kept**: a school's district and cluster ("part of the North Gwinnett cluster"): those are the school's own.
+**Next steps**: none.
+
 ## 2026-12-24 07:05 UTC — phase1225: research sixteen at a time; the Mac was not the limit — a correction to phase1224
 
 **Owner**: 「都是调用codex mac有什么瓶颈？」, 「并发改成16」, 「高并发质量有降低吗？」.

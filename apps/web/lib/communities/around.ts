@@ -43,6 +43,7 @@ import {
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import { schoolNote } from './school-note';
 
 /**
  * Every Percho film ends on this page — a community's and a city's (phase807;
@@ -670,7 +671,8 @@ async function readAround(
         types: poi.types,
         rating: poi.rating,
         reviews: poi.reviews,
-        summary: poi.summary,
+        // Which homes a school takes is not ours to say (`school-note.ts`).
+        summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
         distanceM,
         lat: poi.lat,
         lng: poi.lng,
@@ -716,7 +718,8 @@ async function readAround(
         types: poi.types,
         rating: poi.rating,
         reviews: poi.reviews,
-        summary: poi.summary,
+        // Which homes a school takes is not ours to say (`school-note.ts`).
+        summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
         distanceM,
         lat: poi.lat,
         lng: poi.lng,
