@@ -29,6 +29,7 @@ function Logo({ url, label }: { url: string; label: string }) {
 	return (
 		<View style={styles.logo}>
 			<Image
+				resizeMethod="resize"
 				source={{ uri: logo }}
 				style={styles.logoImage}
 				onError={() => setFailed(true)}

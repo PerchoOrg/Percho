@@ -91,6 +91,7 @@ export function PhotoHero({
 							accessibilityLabel={`Photo ${i + 1} of ${photos.length}`}
 						>
 							<Image
+								resizeMethod="resize"
 								source={{ uri: item.url }}
 								resizeMode="contain"
 								style={[styles.photo, { width, height }]}
@@ -132,6 +133,7 @@ export function PhotoHero({
 							accessibilityLabel={`Photo ${i + 2} of ${photos.length}`}
 						>
 							<Image
+								resizeMethod="resize"
 								source={{ uri: photo.url }}
 								resizeMode="cover"
 								style={StyleSheet.absoluteFill}
@@ -146,6 +148,7 @@ export function PhotoHero({
 					>
 						{fourth && (
 							<Image
+								resizeMethod="resize"
 								source={{ uri: fourth.url }}
 								resizeMode="cover"
 								style={StyleSheet.absoluteFill}
@@ -221,6 +224,7 @@ export function PhotoColumn({
 					windowSize={5}
 					renderItem={({ item, index: i }) => (
 						<Image
+							resizeMethod="resize"
 							source={{ uri: item.url }}
 							resizeMode="contain"
 							style={[

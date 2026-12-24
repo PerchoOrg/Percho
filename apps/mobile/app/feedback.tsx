@@ -243,7 +243,11 @@ export default function Feedback() {
 								accessibilityRole="button"
 								accessibilityLabel="Remove screenshot"
 							>
-								<Image source={{ uri: s.uri }} style={styles.shot} />
+								<Image
+									resizeMethod="resize"
+									source={{ uri: s.uri }}
+									style={styles.shot}
+								/>
 								<View style={styles.remove}>
 									<Text style={styles.removeTxt}>×</Text>
 								</View>

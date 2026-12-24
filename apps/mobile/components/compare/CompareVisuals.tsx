@@ -70,6 +70,7 @@ export function CompareHero({
 				>
 					{!!p.thumbUrl && (
 						<Image
+							resizeMethod="resize"
 							source={{ uri: p.thumbUrl }}
 							style={StyleSheet.absoluteFill}
 						/>

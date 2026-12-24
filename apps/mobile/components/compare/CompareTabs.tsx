@@ -77,6 +77,7 @@ export function PlacePhotos({
 				>
 					{p.thumbUrl ? (
 						<Image
+							resizeMethod="resize"
 							source={{ uri: p.thumbUrl }}
 							style={[styles.photo, { height: fit.photo }]}
 						/>

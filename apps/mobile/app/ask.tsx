@@ -431,7 +431,11 @@ function About({ place }: { place: AskPlace }) {
 	return (
 		<View style={styles.place}>
 			{place.cover ? (
-				<Image source={{ uri: place.cover }} style={styles.placeCover} />
+				<Image
+					resizeMethod="resize"
+					source={{ uri: place.cover }}
+					style={styles.placeCover}
+				/>
 			) : (
 				<View style={styles.placeCover} />
 			)}

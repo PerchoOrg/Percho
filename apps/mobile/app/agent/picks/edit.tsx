@@ -179,6 +179,7 @@ export default function EditPicksScreen() {
 									<Tick on={on} />
 								</Pressable>
 								<Image
+									resizeMethod="resize"
 									source={{ uri: p.cover }}
 									style={[ui.thumb, !on && styles.off]}
 								/>

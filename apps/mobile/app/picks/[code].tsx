@@ -409,7 +409,11 @@ export default function BuyerPicksScreen() {
 function Face({ agent, size }: { agent: Agent; size: number }) {
 	const round = { width: size, height: size, borderRadius: size / 2 };
 	return agent.photoUrl ? (
-		<Image source={{ uri: agent.photoUrl }} style={[styles.face, round]} />
+		<Image
+			resizeMethod="resize"
+			source={{ uri: agent.photoUrl }}
+			style={[styles.face, round]}
+		/>
 	) : (
 		<View style={[styles.face, styles.faceEmpty, round]}>
 			<Text style={[styles.faceTxt, { fontSize: Math.round(size * 0.36) }]}>
@@ -657,6 +661,7 @@ function PlaceCard({
 				/>
 			) : (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: place.cover }}
 					style={[styles.cover, { height: Math.round((width - 40) * 0.75) }]}
 				/>
@@ -749,7 +754,11 @@ function PlaceCard({
 								accessibilityRole="button"
 							>
 								{h.photo ? (
-									<Image source={{ uri: h.photo }} style={styles.homePhoto} />
+									<Image
+										resizeMethod="resize"
+										source={{ uri: h.photo }}
+										style={styles.homePhoto}
+									/>
 								) : (
 									<View style={styles.homePhoto} />
 								)}

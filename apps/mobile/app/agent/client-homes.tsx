@@ -408,7 +408,11 @@ function HomeRow({
 			accessibilityState={{ checked: on }}
 		>
 			{home.photo ? (
-				<Image source={{ uri: home.photo }} style={styles.photo} />
+				<Image
+					resizeMethod="resize"
+					source={{ uri: home.photo }}
+					style={styles.photo}
+				/>
 			) : (
 				<View style={styles.photo} />
 			)}

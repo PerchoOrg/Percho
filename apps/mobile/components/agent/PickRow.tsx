@@ -83,6 +83,7 @@ export function PickRow({
 							<View style={styles.cover}>
 								{m.cover ? (
 									<Image
+										resizeMethod="resize"
 										source={{ uri: m.cover }}
 										style={StyleSheet.absoluteFill}
 									/>

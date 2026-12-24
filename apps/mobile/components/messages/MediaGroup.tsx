@@ -93,7 +93,14 @@ export function MediaGroup({
 function Tile({ item }: { item: MessageMedia }) {
 	const source = useSource(item.url);
 	if (item.kind === "photo")
-		return <Image source={source} style={styles.fill} resizeMode="cover" />;
+		return (
+			<Image
+				resizeMethod="resize"
+				source={source}
+				style={styles.fill}
+				resizeMode="cover"
+			/>
+		);
 	return (
 		<View style={styles.fill}>
 			<Still source={source} />
@@ -203,6 +210,7 @@ type Sized = { item: MessageMedia; width: number; height: number };
 function Whole({ item, width, height }: Sized) {
 	return (
 		<Image
+			resizeMethod="resize"
 			source={useSource(item.url)}
 			style={{ width, height }}
 			resizeMode="contain"

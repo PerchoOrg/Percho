@@ -62,7 +62,11 @@ export function HomeCard({
 			accessibilityRole="button"
 		>
 			{home.photo ? (
-				<Image source={{ uri: home.photo }} style={styles.photo} />
+				<Image
+					resizeMethod="resize"
+					source={{ uri: home.photo }}
+					style={styles.photo}
+				/>
 			) : null}
 			<View style={styles.text}>
 				{w.price ? <Text style={styles.price}>{w.price}</Text> : null}

@@ -115,7 +115,11 @@ export function AgentSharePanel() {
 				<View style={styles.grabber} />
 				<View style={styles.what}>
 					{target.image ? (
-						<Image source={{ uri: target.image }} style={styles.thumb} />
+						<Image
+							resizeMethod="resize"
+							source={{ uri: target.image }}
+							style={styles.thumb}
+						/>
 					) : null}
 					<View style={styles.whatWords}>
 						<Text style={styles.name} numberOfLines={1}>

@@ -143,6 +143,7 @@ export function Inbox({
 											<View style={styles.covers}>
 												{p.covers.map((uri) => (
 													<Image
+														resizeMethod="resize"
 														key={uri}
 														source={{ uri }}
 														style={styles.cover}

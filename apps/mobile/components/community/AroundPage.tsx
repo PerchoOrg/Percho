@@ -168,6 +168,7 @@ export function AroundPage({
 		<View style={styles.page} onTouchStart={onPage}>
 			{!!poster && (
 				<Image
+					resizeMethod="resize"
 					source={{ uri: poster }}
 					style={[styles.picture, { height: pictureH }]}
 					resizeMode="cover"
@@ -273,6 +274,7 @@ export function AroundPage({
 												onTouchStart={press(aroundPlaceTarget(p.id))}
 											>
 												<Image
+													resizeMethod="resize"
 													source={{ uri: p.photoUrl }}
 													style={styles.photo}
 													resizeMode="cover"
@@ -335,6 +337,7 @@ export function AroundPage({
 								onTouchStart={press(aroundPlaceTarget(p.id))}
 							>
 								<Image
+									resizeMethod="resize"
 									source={{ uri: p.photoUrl }}
 									style={styles.listThumb}
 									resizeMode="cover"
@@ -608,6 +611,7 @@ function PhotoPin({
 					/>
 				) : (
 					<Image
+						resizeMethod="resize"
 						source={{ uri: place.photoUrl }}
 						style={styles.photoPinImage}
 						onLoadEnd={() => setLoaded(true)}
@@ -673,6 +677,7 @@ export function PlaceCard({
 	return (
 		<View style={styles.card}>
 			<Image
+				resizeMethod="resize"
 				source={{ uri: place.photoUrl }}
 				style={styles.cardPhoto}
 				resizeMode="cover"

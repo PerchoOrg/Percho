@@ -36,6 +36,7 @@ export function FmlsLogo({ height = 14 }: { height?: number }) {
 	return (
 		<View style={styles.chip}>
 			<Image
+				resizeMethod="resize"
 				source={LOGO}
 				style={{ height, width: Math.round(height * LOGO_RATIO) }}
 				resizeMode="contain"

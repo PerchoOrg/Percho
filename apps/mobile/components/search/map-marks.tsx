@@ -141,6 +141,7 @@ export function CommunityMark({
 								/>
 							) : (
 								<Image
+									resizeMethod="resize"
 									source={{ uri: heroUrl }}
 									style={markStyles.communityPhoto}
 								/>

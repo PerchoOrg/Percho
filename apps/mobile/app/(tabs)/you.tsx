@@ -227,6 +227,7 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 			<View style={styles.recentThumb}>
 				{entry.thumbUrl ? (
 					<Image
+						resizeMethod="resize"
 						source={{ uri: entry.thumbUrl }}
 						style={StyleSheet.absoluteFill}
 					/>
@@ -347,7 +348,11 @@ export default function YouTab() {
 						accessibilityLabel="Your agent card"
 					>
 						{agent.photoUrl ? (
-							<Image source={{ uri: agent.photoUrl }} style={styles.me} />
+							<Image
+								resizeMethod="resize"
+								source={{ uri: agent.photoUrl }}
+								style={styles.me}
+							/>
 						) : (
 							<View style={styles.me}>
 								<NativeText style={styles.meTxt}>

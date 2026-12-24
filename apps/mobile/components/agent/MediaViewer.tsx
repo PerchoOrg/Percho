@@ -84,6 +84,7 @@ export function MediaViewer({
 												/>
 											) : item.url ? (
 												<Image
+													resizeMethod="resize"
 													source={{ uri: item.url }}
 													style={{ width, height: height * 0.7 }}
 													resizeMode="contain"
@@ -93,6 +94,7 @@ export function MediaViewer({
 									) : (
 										<Pressable style={styles.center} onPress={onClose}>
 											<Image
+												resizeMethod="resize"
 												source={{ uri: full }}
 												style={{ width, height: height * 0.8 }}
 												resizeMode="contain"

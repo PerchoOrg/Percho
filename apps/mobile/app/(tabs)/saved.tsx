@@ -519,6 +519,7 @@ export default function SavedTab() {
 						<View style={styles.fan}>
 							{covers.map((uri, i) => (
 								<Image
+									resizeMethod="resize"
 									key={uri}
 									source={{ uri }}
 									style={[styles.fanCard, FAN[i]]}

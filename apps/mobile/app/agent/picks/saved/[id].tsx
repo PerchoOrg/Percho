@@ -209,7 +209,11 @@ export default function SavedPicksScreen() {
 						const on = kept.includes(p.id);
 						return (
 							<View key={p.id} style={[styles.card, !on && styles.off]}>
-								<Image source={{ uri: p.cover }} style={styles.cover} />
+								<Image
+									resizeMethod="resize"
+									source={{ uri: p.cover }}
+									style={styles.cover}
+								/>
 								<View style={styles.cardBody}>
 									<View style={styles.cardHead}>
 										<Text

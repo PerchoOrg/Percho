@@ -306,7 +306,11 @@ export default function PickScreen() {
 						<View key={p.id} style={styles.card}>
 							{fresh ? <NewBadge inset={10} /> : null}
 							<View style={styles.cardRow}>
-								<Image source={{ uri: p.cover }} style={styles.cover} />
+								<Image
+									resizeMethod="resize"
+									source={{ uri: p.cover }}
+									style={styles.cover}
+								/>
 								<View style={styles.cardText}>
 									<Text
 										style={[styles.cardName, fresh && styles.cardNameNew]}

@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:14 UTC — phase1242: Android — every image is decoded at the size it is shown
+
+**Objective**: left over from phase1240: on Android a network image is decoded whole (11 MB for a 2048 px cover), Fresco's pool stops at 144 MB, and past that every image fails (`Pool hard cap violation`). Five components had been given `resizeMethod="resize"`; some sixty other `<Image>`s had not — the photo viewer, message media, Compare, the agent's pages.
+**Actions**: `resizeMethod="resize"` on the remaining 68 `<Image>` tags in 49 files, by a script that touches the opening tag and nothing else (`components/map/MarkPhoto.tsx` is react-native-svg's and is left). The prop is Android's alone; iOS does not read it.
+**Not seen**: the emulator was in use for the release check, so this has not been looked at on a device. A picture that is then enlarged (a pinch, a slow zoom) is drawn from the smaller bitmap and may look softer on Android; to be looked at in the next walk of the photo viewer, messages and Compare.
+**Checks**: typecheck clean; mobile tests 1589; unreachable ok; mobile lint clean. JS only.
+
 ## 2026-12-24 09:10 UTC — phase1241: the rows made for targets folded into the like-named rows they are — 104, by where the sales lie
 
 **Owner**, told that "a new row when in doubt" leaves two rows where a county's spelling and FMLS's are one place (Marina Bay / Marina Bay on Lanier): 「查两个的地理位置 能合并就合并 不管留哪个都要有范围」.
