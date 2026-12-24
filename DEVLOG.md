@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 17:24 UTC — phase1254: the films of pictures, counted — 53 waiting boards planned again, 73 films on show with a board of added pictures; no code
+
+**The waiting boards** (phase1253's one-off, ended 17:24 UTC): all 53 that waited under the old rule have a new board — 49 planned again (14 → 20 pictures at the median, 12 to 25, none with fewer than before, none failed, none passed by him meanwhile), Lost Creek tried first (9 → 13), and the three he saw as samples on their trial's plan. No board made before the rule is left on /review.
+**The films on show** (`tour:batch … --replan --fill`, 88 told films): 73 have a board of added pictures on /review (Gresham Park first, then 72: 14 → 16 at the median, 188 pictures added; 16 films gained one, 23 two, 33 three or more; the most is 22), every line kept on each; 15 gained nothing — their places hold no other usable picture — and have no board, their runs put back as they were. Nothing on show changed: a film is cut again when he passes its board.
+**The board loop**: its first batch by the rule ended 17:03 UTC, ten on /review, none failed; the second began 17:09.
+**What the rule makes, counted on the 57 boards planned by it then waiting** (his question: when does a line take four pictures, and how many may one place have): 20 pictures a film at the median (11 to 25). A line plays over one picture 293 times, two 201, three 109, four 17, five 3. Four: a line of 31 to 40 words whose place has four usable pictures — ten of the seventeen are the community's own opening or close, seven a place around it with a story. Five: an opening of 39–40 words where `fillLines` added one after the writer's four; `fillLines` has no cap of its own (told to him; a word from him caps it). One place around a community: four pictures at most in the pool (`ROOMY_CLIPS_PER_POI`; his own approvals are outside the cap) — on the boards one picture 234 times, two 141, three 58, four 6. The community's own: sixteen at most (three an amenity, eight of its streets) — 3 to 11 a film, 7 at the median.
+**/review** at the time of writing: 136 waiting, 320 on show, 1 being fixed.
+**Workspaces**: ws5 released; ws8 released after this entry.
+**Still his**: Deerlake's opening picture (a ball field's aerial under "Deerlake Amenities"); the stock-photo mark not looked for on a told film's pictures (phase1247); review by exception (phase1247).
+
 ## 2026-12-24 16:17 UTC — phase1253: a film on show is given pictures under its own lines (`--fill`); the board loop runs again; the waiting boards are being planned again
 
 **Owner** (2026-12-24, on `/demos/rich-films-v1`): 「上 - 再把新加的规则说一遍 补之前内容不足的」; of the films on show keeping their lines and gaining pictures only, with no new recording: 「这样最好」.
