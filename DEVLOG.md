@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 09:06 UTC — phase1240: Android's look — map marks drawn whole, a quiet map, the status bar, filter cells, edges, a serif, menus, the Picks note
+
+**Objective**: the faults of look and touch from phase1228's walk, under the owner's 「把安卓做到可以上线的程度 中间不要停」. Done by a subagent on the emulator (branch `android/ui-batch`, ten commits), read and merged here. Every change is behind `Platform.OS === "android"`, in a `*.android.ts` file, or an Android-only prop; iOS fingerprint `41f0fa0a…` with it in.
+**What was wrong and what was done**
+- **Map marks drew empty**, for three reasons. (1) With `tracksViewChanges={false}` Android takes the mark's picture as soon as its outer view is laid out, before a `Text` inside is: static marks now track on Android (`STATIC_MARK_TRACKS`; there a change is redrawn once, 40 ms on, not every frame). (2) react-native-maps 1.27.2 puts a mark's views into the window through a `ViewAttacherGroup` that Google's `MapView.onCreate` then removes, so an `Image` in a mark never loads on first show: on Android the photo is drawn with react-native-svg's image (`components/map/MarkPhoto.tsx`), which fetches when drawn, then `Marker.redraw()`. (3) Android decodes a network image whole — 11 MB for a 2048 px cover — and Fresco's pool stops at 144 MB (`Pool hard cap violation`), after which every image fails: marks use the 420×560 `coverCardUrl`, and five components that hold many photos take `resizeMethod="resize"`.
+- **The map's look**: `theme/map-style.ts` `QUIET_MAP_STYLE` (JSON through `customMapStyle`, never a Map ID, which is billed) on all six maps, with Google's own toolbar off. Colouring the land turns it mid-grey at street level, so the land is left; a test holds that.
+- **A community's and a city's page under the status bar**: `components/page-bar/status-backing.tsx` — light icons and a short gradient over the film or the green band, a white strip and dark icons once the white page reaches the top.
+- **Filter cells one short a row**: the width came out a fraction of a pixel wide on a 2.625-density screen; `lib/search/cell-width.ts` rounds down to whole pixels on Android.
+- **Edges**: `elevation` where a shadow is the point (Search's box, pins, menus, notes, rail cards), a hairline on white fields (`components/android-edge.ts`). The Agent card's and a Spotlight's fields have no shadow on iOS either — white on white there too; left as it is on iOS.
+- **Serif**: `theme/display-family.ts` ("New York") and `display-family.android.ts` ("serif", Noto Serif). Measured against the subtitle table on 96 lines of two films: Regular 4.2% narrower, Bold 1.6% wider on average and 3.9% at most, inside the card's shrink-to-fit — no Android width factor. `unreachable-files.py` now lets a platform sibling follow the file it stands in for.
+- **Menus**: none of the app's 54 `Alert.alert`s has more than three buttons; an agent's ways to be reached (`contact.ts`) and a Picks list's "…" use the menu sheet on Android, which gained a title.
+- **The Picks note**: with the keyboard up the box and its Save button are scrolled into sight (`lib/you/note-box.ts`). **A box loses the focus when the keyboard is put away with the back key** (`lib/keyboard-blur.ts`).
+**Not done, with reasons**: the large ▶ over the after-film page comes from `adb`'s 0 ms tap and a finger does not make it. The picture-in-picture warning needs expo-video's plugin option, which would switch PiP on. The real cure for marks is a patch to react-native-maps (a dependency change: with an iOS store build).
+**Not seen on the device**: `HomesMap`'s price marks, the composer's and ＋ menus' lift, the Spotlight name field, `contact.ts`'s sheet (needs an agent without an account).
+**Left for later**: some sixty other remote images still decode whole (photo viewer, message media, Compare) — a page with many photos can still fill the pool. "Most homes have" shrinks some labels more than others. Also here: `app.android.json` reformatted — phase1232 left it failing the mobile lint.
+**Checks**: typecheck clean; tests green (web 2804, mobile 1589); unreachable ok; mobile lint clean, web has main's nine older errors.
+
 ## 2026-12-24 08:52 UTC — phase1239: design — how a 55+ community is marked (`/demos/fifty-five-plus-v1`)
 
 **Owner**, reading about in-town tellings: 「要不要把55社区标记出来？」; to my yes, as a fact of the place with its source: 「标 给我demo先」. On the four in-town films told as a community by the plan's wrong reading (phase1231): 「没关系」 — nothing is told again, the reading is left as it is.

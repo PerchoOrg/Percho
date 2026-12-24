@@ -15,7 +15,11 @@
 				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/c/" },
 				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/city/" },
 				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/p/" },
-				{ "scheme": "https", "host": "www.percho.co", "pathPrefix": "/messages/" }
+				{
+					"scheme": "https",
+					"host": "www.percho.co",
+					"pathPrefix": "/messages/"
+				}
 			],
 			"category": ["BROWSABLE", "DEFAULT"]
 		}
