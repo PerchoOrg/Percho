@@ -6,8 +6,8 @@
  * Runs after the answer has gone out (`waitUntil`): the message is saved by
  * then, so a notice that fails is logged and nothing else.
  */
-import { apnsFromEnv } from '@/lib/push/apns';
 import type { PushMessage } from '@/lib/push/payload';
+import { closeSenders, pushSendersFromEnv, reaches, sendPush } from '@/lib/push/senders';
 import { siteOrigin } from '@/lib/share/app-links';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { waitUntil } from '@vercel/functions';
@@ -20,27 +20,24 @@ const OPEN_NOW_MS = 25_000;
 
 const db = createUncachedServiceClient;
 
-/** Whether a phone of theirs took it; a token Apple calls dead is forgotten. */
+/**
+ * Whether a phone of theirs took it; a token Apple or Google calls dead is
+ * forgotten. An iPhone goes to Apple and an Android phone to Google
+ * (`lib/push/senders.ts`); a phone whose service has no key here is passed
+ * over, so with only such phones the email goes out.
+ */
 async function pushTo(userId: string, message: PushMessage): Promise<boolean> {
   const { data: devices, error } = await db()
     .from('push_devices')
-    .select('token, environment')
+    .select('token, environment, platform')
     .eq('user_id', userId);
   if (error) throw new Error(`push_devices: ${error.message}`);
   if (!devices || devices.length === 0) return false;
-  const apns = apnsFromEnv();
-  if (!apns) return false;
+  const senders = pushSendersFromEnv();
+  if (!senders) return false;
   try {
     const outcomes = await Promise.all(
-      devices.map((d) =>
-        apns.send(
-          {
-            token: d.token,
-            environment: d.environment === 'sandbox' ? 'sandbox' : 'production',
-          },
-          message,
-        ),
-      ),
+      devices.filter((d) => reaches(senders, d)).map((d) => sendPush(senders, d, message)),
     );
     const gone = outcomes.filter((o) => o.gone).map((o) => o.token);
     if (gone.length > 0) await db().from('push_devices').delete().in('token', gone);
@@ -49,7 +46,7 @@ async function pushTo(userId: string, message: PushMessage): Promise<boolean> {
     }
     return outcomes.some((o) => o.ok);
   } finally {
-    apns.close();
+    closeSenders(senders);
   }
 }
 
