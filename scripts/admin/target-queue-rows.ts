@@ -23,8 +23,9 @@ import {
 import {
   type QueueRow,
   type QueueTarget,
+  ownRowFarther,
   pickRow,
-  rowConflict,
+  settleRow,
   tidyName,
 } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
@@ -109,7 +110,7 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
     readAllPages((from, to) =>
       sb
         .from('communities')
-        .select('id, slug, name, lat, lng, source')
+        .select('id, slug, name, lat, lng, source, city')
         .not('lat', 'is', null)
         .order('id')
         .range(from, to),
@@ -118,6 +119,17 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
   const started = startedOf(runs);
   const researched = researchedOf(runs);
   const worked = new Set([...started, ...researched]);
+  // A target's row: the one a person pinned; else the one of its name near its
+  // sales, kept only if the name is its own or its film is begun (`settleRow`);
+  // else its own name a little farther off. None of these: it is given a row.
+  const rowOf = (t: (typeof targets)[number]) => {
+    const target = { fmlsKey: t.fmls_key, city: t.city, lat: t.lat, lng: t.lng };
+    return (
+      rows.find((r) => r.slug === PINNED[t.fmls_key]) ??
+      settleRow(target, pickRow(target, rows, worked), started, communityNameIssue) ??
+      ownRowFarther(target, rows, communityNameIssue)
+    );
+  };
   const input = {
     targets: targets.map((t) => ({
       fmlsKey: t.fmls_key,
@@ -127,9 +139,7 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
       rank: (t.phase - 1) * PHASE_RANKS + t.rank,
       lat: t.lat,
       lng: t.lng,
-      row:
-        rows.find((r) => r.slug === PINNED[t.fmls_key]) ??
-        pickRow({ fmlsKey: t.fmls_key, lat: t.lat, lng: t.lng }, rows, worked),
+      row: rowOf(t),
     })),
     researched,
     started,
@@ -146,10 +156,10 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
 
 /**
  * A row for each target that has none, at the middle of its FMLS sales
- * (phase1233 — owner 2026-12-24: 「没有就建 不用再问了 除非有conflict」). A
- * target with a row of a like name near it (`rowConflict`) is not given one:
- * those are returned for a person. `community:profile <slug…> --apply` writes
- * the new rows' pages; the caller runs it.
+ * (phase1233 — owner 2026-12-24: 「没有就建 不用再问了 除非有conflict」; and of
+ * the conflicts, a row of a like name near: 「你来定」, phase1235 — which row
+ * a target keeps is `settleRow`, and what is left comes here). `community:profile
+ * <slug…> --apply` writes the new rows' pages; the caller runs it.
  */
 export async function makeMissingRows(
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
@@ -158,17 +168,11 @@ export async function makeMissingRows(
   rows: QueueRow[],
   countyOf: ReadonlyMap<number, string>,
   apply: boolean,
-): Promise<{ made: string[]; conflicts: Array<{ target: QueueTarget; row: QueueRow }> }> {
+): Promise<{ made: string[] }> {
   const taken = new Set(rows.map((r) => r.slug));
   const made: string[] = [];
-  const conflicts: Array<{ target: QueueTarget; row: QueueRow }> = [];
   for (const t of missing) {
     if (t.lat === null || t.lng === null) continue;
-    const conflict = rowConflict(t, rows);
-    if (conflict) {
-      conflicts.push({ target: t, row: conflict });
-      continue;
-    }
     const name = tidyName(t.name);
     const county = countyOf.get(t.rank) ?? '';
     const base = slugify(name, { fallback: 'community' });
@@ -195,10 +199,8 @@ export async function makeMissingRows(
       }
       taken.add(slug);
       made.push(slug);
-      // The next target sees it: two names for one place are not both given a row.
-      rows.push({ id: '', slug, name, lat: t.lat, lng: t.lng, source: 'fmls' });
       break;
     }
   }
-  return { made, conflicts };
+  return { made };
 }

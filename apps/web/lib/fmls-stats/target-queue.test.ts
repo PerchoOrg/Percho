@@ -4,10 +4,12 @@ import {
   type QueueTarget,
   heldBecause,
   kmBetween,
+  nearlySameName,
+  ownRowFarther,
   pickRow,
   queueTargets,
-  rowConflict,
   sameName,
+  settleRow,
   tidyName,
 } from './target-queue';
 
@@ -44,36 +46,59 @@ describe('kmBetween', () => {
   });
 });
 
-describe('rowConflict', () => {
-  const realm = { fmlsKey: 'realm', lat: 33.85, lng: -84.37 };
+describe('settleRow', () => {
+  const none = new Set<string>();
+  const noIssue = () => null;
+  const vinings = { fmlsKey: 'vinings', city: 'Atlanta' };
 
-  it("finds a row of another name that holds the target's telling words, or its own name far off", () => {
-    const condo = row({
-      id: 'c',
-      slug: 'the-realm-master-condo',
-      name: 'The Realm Master Condo',
-      lat: 33.85,
-      lng: -84.37,
-    });
-    expect(rowConflict(realm, [condo])?.slug).toBe('the-realm-master-condo');
-    const own = row({
-      id: 'o',
-      slug: 'inverness',
-      name: 'Inverness at Sugarloaf',
-      lat: 33.916,
-      lng: -83.987,
-    });
-    expect(
-      rowConflict({ fmlsKey: 'inverness at sugarloaf', lat: 33.9255, lng: -83.931 }, [own])?.slug,
-    ).toBe('inverness');
+  it('lets go of a row of another name, and keeps one that differs by the city or a letter', () => {
+    const run = row({ id: 'r', name: 'Vinings Run' });
+    expect(settleRow(vinings, run, none, noIssue)).toBeNull();
+    const lake = row({ id: 'm', name: 'Mirror Lake Villa Rica' });
+    expect(settleRow({ fmlsKey: 'mirror lake', city: 'Villa Rica' }, lake, none, noIssue)).toBe(
+      lake,
+    );
+    const glenn = row({ id: 'h', name: 'Hunters Glenn' });
+    expect(settleRow({ fmlsKey: 'hunters glen', city: 'Dallas' }, glenn, none, noIssue)).toBe(
+      glenn,
+    );
+    expect(nearlySameName('chestatee', 'Chestatee Bend', 'Dawsonville')).toBe(false);
+    expect(nearlySameName('marina bay', 'Marina Bay on Lanier', 'Gainesville')).toBe(false);
   });
 
-  it('finds nothing in a row of other words, a like name too far, or common words alone', () => {
-    const other = row({ id: 'x', name: 'Regency Buckhead', lat: 33.85, lng: -84.37 });
-    const far = row({ id: 'y', name: 'Realm', lat: 34.6, lng: -84.37 });
-    expect(rowConflict(realm, [other, far])).toBeNull();
-    const village = row({ id: 'v', name: 'Park Village', lat: 33.85, lng: -84.37 });
-    expect(rowConflict({ fmlsKey: 'east park', lat: 33.85, lng: -84.37 }, [village])).toBeNull();
+  it('keeps a row whose film is started whatever its name, and lets go of a plat', () => {
+    const village = row({ id: 'e', name: 'East Atlanta Village' });
+    expect(
+      settleRow({ fmlsKey: 'east atlanta', city: 'Atlanta' }, village, new Set(['e']), noIssue),
+    ).toBe(village);
+    const tract = row({ id: 't', name: 'Summerhill Tract' });
+    expect(
+      settleRow({ fmlsKey: 'summerhill', city: 'Atlanta' }, tract, none, () => 'a plat'),
+    ).toBeNull();
+    expect(settleRow(vinings, null, none, noIssue)).toBeNull();
+  });
+});
+
+describe('ownRowFarther', () => {
+  const inverness = {
+    fmlsKey: 'inverness at sugarloaf',
+    city: 'Lawrenceville',
+    lat: 33.9255,
+    lng: -83.931,
+  };
+  const own = row({
+    id: 'o',
+    name: 'Inverness at Sugarloaf',
+    city: 'Lawrenceville',
+    lat: 33.916,
+    lng: -83.987,
+  });
+
+  it("finds the target's own name in its city a few kilometres off, not in another city or far away", () => {
+    expect(ownRowFarther(inverness, [own], () => null)).toBe(own);
+    expect(ownRowFarther(inverness, [{ ...own, city: 'Duluth' }], () => null)).toBeNull();
+    expect(ownRowFarther(inverness, [{ ...own, lat: 34.2 }], () => null)).toBeNull();
+    expect(ownRowFarther(inverness, [{ ...own, name: 'Inverness' }], () => null)).toBeNull();
   });
 });
 

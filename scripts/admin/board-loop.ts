@@ -17,6 +17,8 @@
  *   · a community is tried ONCE. What the batch said of it is kept in
  *     `~/.config/percho/board-loop.json`, and one that failed is left for a
  *     person — never run again by this job;
+ *   · which row is a target's is settled before it comes here (`settleRow`,
+ *     phase1235): never a row of another name, unless its film was begun;
  *   · it waits while the Codex plan has no allowance (`researchWait`): a plan
  *     that fails for want of it would leave the photos paid for and no board.
  *
@@ -35,7 +37,6 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { limitsLine, researchWait } from '../../apps/web/lib/fmls-stats/research-queue.js';
-import { sameName } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
 import { readTargetQueue, targetDb } from './target-queue-rows.js';
 
@@ -59,20 +60,11 @@ function keepTried(tried: Record<string, { at: string; said: string }>) {
   writeFileSync(STATE, `${JSON.stringify({ tried }, null, 1)}\n`);
 }
 
-/**
- * The targets a board is made for next: researched, not started, never tried
- * by this job — and under the target's own name. A row of a longer or shorter
- * name (`pickRow` takes "Vinings Run" for Vinings, "Atlantic Station" for the
- * tower The Atlantic) may be another place: those are held for a person.
- */
+/** The targets a board is made for next: researched, not started, never tried by this job. */
 async function nextTargets() {
   const tried = readTried();
   const { boards } = await readTargetQueue(sb);
-  const untried = boards.filter((t) => t.row && !tried[t.row.slug]);
-  return {
-    left: untried.filter((t) => t.row && sameName(t.fmlsKey, t.row.name)),
-    held: untried.filter((t) => t.row && !sameName(t.fmlsKey, t.row.name)),
-  };
+  return boards.filter((t) => t.row && !tried[t.row.slug]);
 }
 
 /**
@@ -113,14 +105,10 @@ async function runBatch(slugs: string[]): Promise<{ ok: number; failed: number }
 async function main() {
   const perHour = Number(argv[argv.indexOf('--per-hour') + 1]) || 10;
   if (argv.includes('--list')) {
-    const { left, held } = await nextTargets();
+    const left = await nextTargets();
     for (const t of left.slice(0, perHour))
       console.log(`#${t.rank} ${t.name} (${t.city}, ${t.form}) → ${t.row?.slug}`);
     console.log(`\n${left.length} to take to a board`);
-    for (const t of held)
-      console.log(
-        `  held, the row's name differs: #${t.rank} ${t.name} (${t.city}) → ${t.row?.name}`,
-      );
     const failed = Object.entries(readTried()).filter(([, v]) => v.said !== 'ok');
     for (const [slug, v] of failed) console.log(`  tried, failed: ${slug} — ${v.said}`);
     return;
@@ -143,7 +131,7 @@ async function main() {
         await wait(hold.why, 30 * MINUTE);
         continue;
       }
-      const { left } = await nextTargets();
+      const left = await nextTargets();
       const batch = left.slice(0, perHour);
       if (batch.length === 0) {
         if (once) return say('nothing to take to a board');
