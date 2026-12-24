@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 00:40 UTC — phase1212: 1.3.0 rebuilt as 43 with the new Compare; screenshots 2, 3 and 9 retaken from it
+
+**Owner**: 「新的compare做好了」 (phase1210: Compare as Facts / Trade-off / Community / Homes; a community's page opens on its Facts block).
+**Build**: main since 42 holds three app changes only (phase1210.1–.3), no native one; nothing unmerged anywhere (worktrees, ws1–8, recent branches checked). EAS production `d464325d-9bdc-4fac-ab32-ae66f3a657f6`, **1.3.0 (43)** (autoIncrement 42 → 43, committed `762774f75`), runtime `ebcb834f…`; submitted to ASC (processing). Simulator build `0ae2c640-afcf-420d-9a71-861ec4435f40` of the same tree for the screenshots. Tests green (mobile 1558, web 2739), unreachable ok.
+**Screenshots** (`/demos/store-screenshots-v5`): 2 Windward's page on the Golf Course photo now with the Facts block — caption "Facts, safety and schools at a glance"; 3 the page from Convenience to Tools (unchanged below Facts, retaken from 43); 9 the new Compare's Trade-off tab, Medlock Bridge / Windward / St. Ives. The other seven are 42's; their screens did not change in 43. Medlock Bridge and Windward both show 3,878 sq ft: their profiles' `homeFacts.sqft.mid` are both 3878 (ranges differ) — the data, not the screen.
+**Runner**: `sdrag` (slow drag, held) added — `drag` flings past the place.
+**Next**: his OK → 43 attached to 1.3.0, both sets replaced, What's New with the comparison, resubmit.
+
 ## 2026-12-24 00:09 UTC — phase1213: design — Community Picks hold five, and the client's page shows each community's Facts (`/demos/picks-facts-v1`)
 
 **Objective**: owner: 「把community picks的上线从10个降低到5个 和compare的上线保持一致 然后在share的网页link里加上这部分compare的facts 先给我出设计」. A drawing only; no app or server code changed.
