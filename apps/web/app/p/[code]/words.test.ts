@@ -33,6 +33,7 @@ describe('the page’s words', () => {
         [l.moreOutside(4), ['4']],
         [l.moreOutsideBudget(4), ['4']],
         [l.beds(4), ['4']],
+        [l.allFacts(5), ['5']],
         [l.sqft('2,805'), ['2,805']],
         [l.built(2019), ['2019']],
         [l.notePlaceholder('Windward'), ['Windward']],
@@ -90,6 +91,13 @@ describe('the page’s words', () => {
       l.note,
       l.saveNote,
       ...Object.values(l.passReason),
+      l.facts,
+      l.allFacts(5),
+      l.less,
+      l.goodToKnow,
+      l.noGood,
+      l.noTradeOff,
+      l.ourResearch,
       l.shortlist,
       l.shortlistEmpty('Vivian'),
       l.shortlistCount(3, 2, 4),
@@ -100,6 +108,8 @@ describe('the page’s words', () => {
     ];
     for (const lang of LANGS) {
       expect(lines(WORDS.en).map((line) => tx(line, lang))).toEqual(lines(WORDS[lang]));
+      // The feed's question is headed by the same English word: here it has a key of its own.
+      if (lang !== 'en') expect(tx('Trade-off (of a place)', lang)).toBe(WORDS[lang].tradeOff);
     }
   });
 });

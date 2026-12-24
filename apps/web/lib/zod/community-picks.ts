@@ -17,7 +17,7 @@ import {
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
 import { type Lang, isLang } from '@percho/shared/lang';
-import { PASS_REASONS, PICKS_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
+import { PASS_REASONS, PICKS_HELD_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
 import { z } from 'zod';
 
 const bands = PRICE_BANDS.map((b) => b.value) as [PriceBand, ...PriceBand[]];
@@ -92,13 +92,16 @@ const cityId = z.string().regex(/^city:[a-z0-9-]{1,80}$/);
 /** A place of a list: a community's uuid or a city's id. */
 const placeId = z.union([uuid, cityId]);
 
-/** At least one place and at most ten, communities and cities together (phase916). */
+/**
+ * At least one place, communities and cities together (phase916), and at most
+ * what a list may hold: the app offers `PICKS_MAX`, five since phase1214.
+ */
 const placesInBounds = (v: {
   communityIds?: string[] | undefined;
   cityIds?: string[] | undefined;
 }) => {
   const n = (v.communityIds?.length ?? 0) + (v.cityIds?.length ?? 0);
-  return n >= 1 && n <= PICKS_MAX;
+  return n >= 1 && n <= PICKS_HELD_MAX;
 };
 
 /**
@@ -113,8 +116,8 @@ export const pickCreateSchema = z.object({
       name: z.string().trim().min(1).max(120),
       filters: pickFiltersSchema,
       kind: z.enum(kindKeys).default('all'),
-      communityIds: z.array(uuid).max(PICKS_MAX).default([]),
-      cityIds: z.array(cityId).max(PICKS_MAX).default([]),
+      communityIds: z.array(uuid).max(PICKS_HELD_MAX).default([]),
+      cityIds: z.array(cityId).max(PICKS_HELD_MAX).default([]),
       reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)).default({}),
     })
     .refine(placesInBounds, { message: 'one to ten places' }),
@@ -141,8 +144,8 @@ export const pickCreateSchema = z.object({
 export const savedPatchSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
-    communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
-    cityIds: z.array(cityId).max(PICKS_MAX),
+    communityIds: z.array(z.string().uuid()).max(PICKS_HELD_MAX),
+    cityIds: z.array(cityId).max(PICKS_HELD_MAX),
     reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)),
   })
   .partial();
@@ -152,8 +155,8 @@ export const pickPatchSchema = z
     clientName: z.string().trim().min(1).max(80),
     title: z.string().trim().min(1).max(120),
     note: note.nullable(),
-    communityIds: z.array(z.string().uuid()).max(PICKS_MAX),
-    cityIds: z.array(cityId).max(PICKS_MAX),
+    communityIds: z.array(z.string().uuid()).max(PICKS_HELD_MAX),
+    cityIds: z.array(cityId).max(PICKS_HELD_MAX),
     watchNew: z.boolean(),
     closed: z.boolean(),
     shared: z.literal(true),

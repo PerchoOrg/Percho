@@ -26,6 +26,15 @@ describe("conditions kept from before phase1127", () => {
 		});
 		expect(d.kind).toBe("all");
 		expect(d.ticked).toEqual(["city:suwanee-ga", "a", "b"]);
+		expect(d.step).toBe(3);
+	});
+
+	it("stop at the communities when they hold more than a list takes now", () => {
+		const ten = { ...saved, communityIds: [..."abcdefghi"] };
+		const d = fromSaved(ten);
+		expect(d.ticked).toHaveLength(10);
+		expect(d.step).toBe(2);
+		expect(fromSaved({ ...saved, communityIds: [..."abcd"] }).step).toBe(3);
 	});
 
 	it("are read as Search's in a draft the phone kept", async () => {

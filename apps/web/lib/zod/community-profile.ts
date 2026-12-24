@@ -35,6 +35,11 @@ const fact = z.object({
   source: z.string().min(1).max(500),
 });
 
+/** A community's researched facts: three lines a side at most, one at least. */
+export const communityFactsSchema = z
+  .object({ good: z.array(fact).max(3), watch: z.array(fact).max(3) })
+  .refine((f) => f.good.length + f.watch.length > 0, { message: 'no fact in either list' });
+
 const rank = z.object({
   group: z.string().min(1).max(16),
   label: z.string().min(1).max(16),
@@ -217,10 +222,7 @@ export const communityProfileSchema = z.object({
     .max(8)
     .optional(),
   // Researched lines about the place itself; `cleanOwnLines` is the rule they pass first.
-  facts: z
-    .object({ good: z.array(fact).max(3), watch: z.array(fact).max(3) })
-    .refine((f) => f.good.length + f.watch.length > 0, { message: 'no fact in either list' })
-    .optional(),
+  facts: communityFactsSchema.optional(),
   nearest: z
     .array(
       z.object({

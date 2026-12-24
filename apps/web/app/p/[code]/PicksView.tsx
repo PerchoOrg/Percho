@@ -28,6 +28,7 @@ import {
 import { PicksMap } from './ExploreMap';
 import { Film } from './Film';
 import { PlaceExplore } from './PlaceExplore';
+import { PlaceFacts } from './PlaceFacts';
 import { WORDS, type Words } from './words';
 
 type Verdict = PickPagePlace['reaction']['verdict'];
@@ -563,6 +564,8 @@ function PlaceCard({
             <Figure key={f.label} value={f.value} label={f.label} />
           ))}
         </div>
+
+        {place.placeFacts ? <PlaceFacts facts={place.placeFacts} w={w} /> : null}
 
         {/* A city (phase916) is its film, figures and answers; homes are its communities'. */}
         {/* The homes are a button of their own, first under the figures (phase926;

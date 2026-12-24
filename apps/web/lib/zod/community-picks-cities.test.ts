@@ -22,9 +22,10 @@ describe('cities in the picks schemas (phase916)', () => {
   it('takes a list of cities alone, by their city ids', () => {
     expect(pickCreateSchema.safeParse(create([], ['city:suwanee-ga'])).success).toBe(true);
   });
-  it('wants one to ten places in all', () => {
+  it('wants one to ten places in all: a list made when the limit was ten is still taken', () => {
     expect(pickCreateSchema.safeParse(create([], [])).success).toBe(false);
     const ten = Array.from({ length: 10 }, () => C);
+    expect(pickCreateSchema.safeParse(create(ten, [])).success).toBe(true);
     expect(pickCreateSchema.safeParse(create(ten, ['city:roswell-ga'])).success).toBe(false);
   });
   it('refuses a city id that is not one', () => {

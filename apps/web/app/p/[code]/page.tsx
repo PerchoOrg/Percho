@@ -16,6 +16,7 @@
  * In the language the agent chose for this client when they sent it (phase1135)
  * — the page itself has no choice of language, and its card in a chat is in it.
  */
+import { placeFacts } from '@/lib/picks/facts';
 import { sayPage } from '@/lib/picks/say';
 import { pickPage } from '@/lib/picks/server';
 import { placeSubtitles } from '@/lib/picks/subtitles';
@@ -81,6 +82,12 @@ export default async function PicksPage({
       </main>
     );
   }
-  const said = sayPage(page, await placeSubtitles(page.places, page.lang));
+  const said = sayPage(
+    page,
+    ...(await Promise.all([
+      placeSubtitles(page.places, page.lang),
+      placeFacts(page.places, page.lang),
+    ])),
+  );
   return <PicksView page={said} preview={(await searchParams).preview === '1'} />;
 }

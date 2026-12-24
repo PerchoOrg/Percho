@@ -63,10 +63,10 @@ export interface CompareTabEvent extends UsageBase {
 	places: number;
 }
 
-/** A place's facts were opened, from the side-by-side or from its own page. */
+/** A place's facts were opened: from the side-by-side, its own page, or an agent's list. */
 export interface FactsOpenEvent extends UsageBase {
 	type: "facts_open";
-	from: "compare" | "place";
+	from: "compare" | "place" | "picks";
 	/** The community's slug. */
 	place: string;
 }

@@ -6,7 +6,9 @@
  * 可以放到explore页面里」, then 「facts不错」. So the same two halves are
  * drawn in two places — a card a place on the comparison's first tab, and a
  * block under the name on the place's own page — and both open the same
- * sheet: every line, the sentence under it, and where it comes from.
+ * sheet: every line, the sentence under it, and where it comes from. In a
+ * card of an agent's Community Picks (phase1214) the lines open in the card,
+ * as the web page's do.
  *
  * "Good to know" at the left, "Trade-off" at the right: his word for what a
  * place costs you (「喜欢tradeoff」). The lines are `profile.facts`, held to
@@ -261,6 +263,67 @@ export function FactsBlock({
 	);
 }
 
+/**
+ * The facts in a community's card of an agent's Community Picks, edge to edge
+ * under its figures: two lines a side, and every line in their place once
+ * "All N ›" is touched. The web page draws the same (`app/p/[code]/PlaceFacts.tsx`).
+ */
+export function FactsInCard({
+	facts,
+	onOpen,
+}: { facts: PlaceFacts; onOpen: () => void }) {
+	const [open, setOpen] = useState(false);
+	const tradeOff = useTradeOff("place");
+	return (
+		<View style={styles.inCard}>
+			<View style={styles.cardHead}>
+				<Text style={styles.blockTitle}>Facts</Text>
+				{open ? (
+					<Pressable
+						style={styles.button}
+						onPress={() => setOpen(false)}
+						hitSlop={8}
+						accessibilityRole="button"
+					>
+						<Text style={styles.buttonText}>Less</Text>
+					</Pressable>
+				) : (
+					<FactsButton
+						all
+						count={facts.good.length + facts.watch.length}
+						onPress={() => {
+							onOpen();
+							setOpen(true);
+						}}
+					/>
+				)}
+			</View>
+			{open ? (
+				<View style={styles.opened}>
+					{facts.good.length > 0 && (
+						<>
+							<Text style={[styles.sheetHead, styles.plusInk]}>
+								Good to know
+							</Text>
+							<SheetList facts={facts.good} side="good" />
+						</>
+					)}
+					{facts.watch.length > 0 && (
+						<>
+							<Text style={[styles.sheetHead, styles.minusInk]}>
+								{tradeOff}
+							</Text>
+							<SheetList facts={facts.watch} side="watch" />
+						</>
+					)}
+				</View>
+			) : (
+				<FactsHalves facts={facts} limit={2} />
+			)}
+		</View>
+	);
+}
+
 const MARK = 16;
 
 const styles = StyleSheet.create({
@@ -271,6 +334,20 @@ const styles = StyleSheet.create({
 	},
 	// On the place's page the card stands on white: a hairline tells it apart.
 	block: { borderWidth: 1, borderColor: colors.border, marginTop: 16 },
+	// Over the 14 the picks' card keeps at its sides.
+	inCard: {
+		marginTop: 14,
+		marginHorizontal: -14,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+	},
+	opened: {
+		paddingHorizontal: 14,
+		paddingBottom: 4,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
 	cardHead: {
 		flexDirection: "row",
 		alignItems: "center",

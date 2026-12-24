@@ -10,6 +10,7 @@
  * shows it as a preview and records nothing (phase1122).
  */
 import { mobileUser } from '@/lib/agent-films/server';
+import { placeFacts } from '@/lib/picks/facts';
 import { failed } from '@/lib/picks/http';
 import { tooMany } from '@/lib/picks/limit';
 import { ownPick, pickPage } from '@/lib/picks/server';
@@ -29,8 +30,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
     if (!page) return NextResponse.json({ error: 'not_found' }, { status: 404 });
     const mine = user ? await ownPick(code.data, user.id) : null;
     if (page.closed) return NextResponse.json({ page, ...(mine ? { mine } : {}) });
-    const subtitles = await placeSubtitles(page.places, page.lang);
-    const places = page.places.map((p) => ({ ...p, subtitles: subtitles.get(p.id) ?? [] }));
+    const [subtitles, facts] = await Promise.all([
+      placeSubtitles(page.places, page.lang),
+      placeFacts(page.places, page.lang),
+    ]);
+    const places = page.places.map((p) => ({
+      ...p,
+      subtitles: subtitles.get(p.id) ?? [],
+      placeFacts: facts.get(p.id) ?? null,
+    }));
     return NextResponse.json({ page: { ...page, places }, ...(mine ? { mine } : {}) });
   } catch (err) {
     return failed('read', err);

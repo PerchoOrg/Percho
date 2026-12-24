@@ -11,8 +11,10 @@
  * reasons, the client's notes. The letter is drafted in the client's language
  * in the app; one drafted in English before is turned while it is still the
  * app's: with one line of the agent's own in it, all of it stays. PURE; the
- * subtitles are read by `placeSubtitles` in `./subtitles.ts`.
+ * subtitles are read by `placeSubtitles` in `./subtitles.ts`, a community's
+ * facts by `placeFacts` in `./facts.ts`.
  */
+import type { CommunityFacts } from '@percho/shared/community-profile';
 import type { Lang } from '@percho/shared/lang';
 import { tx, txLetter } from '@percho/shared/lang-tx';
 import type { SpokenLine } from '@percho/shared/subtitle-lines';
@@ -26,6 +28,8 @@ export type SaidPlace = PickPagePlace & {
   figures: { value: string; label: string }[];
   /** Its film's subtitles in the page's language, a list a sentence; empty where it has none. */
   subtitles: SpokenLine[][];
+  /** What research found about the community itself, in the page's language; null where it found nothing. */
+  placeFacts: CommunityFacts | null;
 };
 
 export type SaidPage = Omit<OpenPage, 'places'> & { places: SaidPlace[] };
@@ -36,7 +40,11 @@ function figureOf(fact: string): { value: string; label: string } {
   return { value: m?.[1] ?? fact, label: m?.[2] ?? '' };
 }
 
-export function sayPage(page: OpenPage, subtitles: ReadonlyMap<string, SpokenLine[][]>): SaidPage {
+export function sayPage(
+  page: OpenPage,
+  subtitles: ReadonlyMap<string, SpokenLine[][]>,
+  facts: ReadonlyMap<string, CommunityFacts>,
+): SaidPage {
   const { lang } = page;
   const say = (line: string) => tx(line, lang);
   const cell = (c: { en: string }) => ({ ...c, en: say(c.en) });
@@ -57,6 +65,7 @@ export function sayPage(page: OpenPage, subtitles: ReadonlyMap<string, SpokenLin
       basis: p.basis.map(say),
       figures: p.facts.map(figureOf).map((f) => ({ value: say(f.value), label: say(f.label) })),
       subtitles: subtitles.get(p.id) ?? [],
+      placeFacts: facts.get(p.id) ?? null,
       homesInBudget: p.homesInBudget.map((h) => ({ ...h, tags: h.tags.map(say) })),
     })),
   };
