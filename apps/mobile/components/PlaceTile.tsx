@@ -94,7 +94,12 @@ export function PhotoTile({
 				]}
 			>
 				{!!imageUrl && (
-					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+					<Image
+						source={{ uri: imageUrl }}
+						style={StyleSheet.absoluteFill}
+						// Android: decoded at the size drawn (`CardPhoto`).
+						resizeMethod="resize"
+					/>
 				)}
 				<LinearGradient
 					colors={[colors.cardGradFrom, colors.cardGradTo]}

@@ -603,10 +603,8 @@ function PhotoPin({
 					<MarkPhoto
 						uri={place.photoUrl}
 						size={selected ? PHOTO_PIN_ON : PHOTO_PIN}
-						onLoad={() => {
-							setLoaded(true);
-							mark.current?.redraw();
-						}}
+						redraw={() => mark.current?.redraw()}
+						onLoad={() => setLoaded(true)}
 					/>
 				) : (
 					<Image

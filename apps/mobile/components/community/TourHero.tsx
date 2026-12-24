@@ -491,6 +491,8 @@ export function TourHero(props: TourHeroProps) {
 					source={{ uri: heroUrl }}
 					style={{ width, height }}
 					resizeMode="cover"
+					// Android: decoded at the size drawn (`CardPhoto`).
+					resizeMethod="resize"
 				/>
 			) : (
 				<View style={[styles.initialWrap, { width, height }]}>
@@ -526,6 +528,8 @@ export function TourHero(props: TourHeroProps) {
 								source={{ uri: item.url }}
 								style={{ width, height, backgroundColor: explore.overlayBg }}
 								resizeMode="cover"
+								// Android: decoded at the size drawn (`CardPhoto`).
+								resizeMethod="resize"
 							/>
 						</Pressable>
 					)}

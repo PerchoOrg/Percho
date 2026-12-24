@@ -137,7 +137,7 @@ export function CommunityMark({
 								<MarkPhoto
 									uri={coverCardUrl(heroUrl)}
 									size={COMMUNITY_PHOTO}
-									onLoad={() => mark.current?.redraw()}
+									redraw={() => mark.current?.redraw()}
 								/>
 							) : (
 								<Image

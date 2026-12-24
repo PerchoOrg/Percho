@@ -77,7 +77,12 @@ export function PlaceRow({
 		>
 			<View style={[styles.thumb, !!corner && styles.thumbWide]}>
 				{!!imageUrl && (
-					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+					<Image
+						source={{ uri: imageUrl }}
+						style={StyleSheet.absoluteFill}
+						// Android: decoded at the size drawn (`CardPhoto`).
+						resizeMethod="resize"
+					/>
 				)}
 				{!!corner && <View style={styles.corner}>{corner}</View>}
 			</View>
