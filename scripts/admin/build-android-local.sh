@@ -25,6 +25,11 @@ scratch="$(mktemp -d)"
 cp app.json "$scratch/app.json"
 trap 'cp "$scratch/app.json" app.json; rm -rf "$scratch"' EXIT
 
+# Firebase's file for push, kept outside the repo like the Maps key.
+if [[ -f "$HOME/.config/percho/google-services.json" && ! -f google-services.json ]]; then
+  cp "$HOME/.config/percho/google-services.json" google-services.json
+  trap 'cp "$scratch/app.json" app.json; rm -rf "$scratch"; rm -f google-services.json' EXIT
+fi
 node ../../scripts/admin/android-app-json.mjs
 
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"

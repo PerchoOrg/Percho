@@ -13,6 +13,11 @@
  *     goes to `/api/mobile/push-device` for whoever is signed in, with the
  *     APNs host its build answers on (`rules.ts`). Again at every start
  *     signed in, as tokens can change.
+ *
+ *     An Android phone does the same with its native FCM registration token
+ *     (Percho sends to Google itself, `apps/web/lib/push/fcm.ts`), always as
+ *     `production`: FCM has no sandbox. See `pushable` for what it needs
+ *     first.
  *   · `forgetPushDevice` — on sign-out, so the next account on this phone
  *     does not get the last one's pushes.
  *   · `routeNotifications` — a tapped push opens its screen, from a cold
@@ -28,21 +33,32 @@
  * development build Metro shows a module that throws while it loads as a red
  * screen even when the import's promise is caught, and dev client 1.1.2 (23)
  * opened on "Cannot find native module 'ExpoPushTokenManager'".
+ *
+ * An Android build made without Firebase (no `google-services.json`) has the
+ * modules and no token to give: `getDevicePushTokenAsync` throws there. That
+ * is caught, and such a build neither asks nor registers.
  */
 import { requireOptionalNativeModule } from "expo";
 import type * as NotificationsModule from "expo-notifications";
 import { Platform } from "react-native";
 import { apiBase } from "../api/base";
 import { supabase } from "../supabase";
-import { type PushHref, apnsEnvironment, notificationHref } from "./rules";
+import {
+	PUSH_CHANNEL_ID,
+	PUSH_CHANNEL_NAME,
+	type PushHref,
+	apnsEnvironment,
+	notificationHref,
+} from "./rules";
 
 type Notifications = typeof NotificationsModule;
 
 let loading: Promise<Notifications | null> | null = null;
 
-/** The module, or null on a build without it (or off iOS). */
+/** The module, or null on a build without it (or off a phone). */
 function native(): Promise<Notifications | null> {
-	if (Platform.OS !== "ios") return Promise.resolve(null);
+	if (Platform.OS !== "ios" && Platform.OS !== "android")
+		return Promise.resolve(null);
 	if (!requireOptionalNativeModule("ExpoPushTokenManager"))
 		return Promise.resolve(null);
 	loading ??= import("expo-notifications").then(
@@ -50,6 +66,33 @@ function native(): Promise<Notifications | null> {
 		() => null,
 	);
 	return loading;
+}
+
+/**
+ * The module once this phone can be pushed to. An iPhone can as soon as the
+ * module is there. An Android phone needs two things more:
+ *
+ *   · its notification channel, made BEFORE the question and before the token
+ *     is read (expo-notifications' own order for Android 13 and later). High
+ *     importance, so a push shows over the screen as an iPhone's banner does.
+ *     Making it again changes nothing a person has set.
+ *   · a token to register. A build made without Firebase has none, and is
+ *     found out here — before the question — so it never asks "Allow
+ *     notifications?" for pushes that cannot come.
+ */
+async function pushable(): Promise<Notifications | null> {
+	const N = await native();
+	if (!N || Platform.OS !== "android") return N;
+	try {
+		await N.setNotificationChannelAsync(PUSH_CHANNEL_ID, {
+			name: PUSH_CHANNEL_NAME,
+			importance: N.AndroidImportance.HIGH,
+		});
+		await N.getDevicePushTokenAsync();
+		return N;
+	} catch {
+		return null;
+	}
 }
 
 /** `aps-environment` of the profile this build was signed with, if any. */
@@ -80,6 +123,7 @@ async function register(N: Notifications): Promise<void> {
 	if (!session) return;
 	const device = await N.getDevicePushTokenAsync();
 	if (typeof device.data !== "string" || device.data.length === 0) return;
+	const android = Platform.OS === "android";
 	const res = await fetch(deviceUrl(), {
 		method: "POST",
 		headers: {
@@ -88,8 +132,11 @@ async function register(N: Notifications): Promise<void> {
 		},
 		body: JSON.stringify({
 			token: device.data,
-			environment: apnsEnvironment(await apsEnvironment()),
-			platform: "ios",
+			// FCM has one host, so an Android phone is always production.
+			environment: android
+				? "production"
+				: apnsEnvironment(await apsEnvironment()),
+			platform: android ? "android" : "ios",
 		}),
 	});
 	if (res.ok) registered = device.data;
@@ -99,10 +146,14 @@ async function register(N: Notifications): Promise<void> {
  * Ask to send notifications, if iOS still lets the app ask, then register.
  * Asked once: after an answer iOS shows no prompt again, and a "no" is left
  * alone (Settings is where it changes).
+ *
+ * The same on Android: 13 and later show the system's question, and stop
+ * showing it after a second "no"; before 13 there is no question and the
+ * phone registers straight away.
  */
 export async function askForPush(): Promise<void> {
 	try {
-		const N = await native();
+		const N = await pushable();
 		if (!N) return;
 		let perm = await N.getPermissionsAsync();
 		if (!perm.granted && perm.canAskAgain) {
@@ -119,7 +170,7 @@ export async function askForPush(): Promise<void> {
 /** Whether iOS would still show its question: not answered, on a build that can. */
 export async function canAskForPush(): Promise<boolean> {
 	try {
-		const N = await native();
+		const N = await pushable();
 		if (!N) return false;
 		const perm = await N.getPermissionsAsync();
 		return !perm.granted && perm.canAskAgain;
@@ -131,7 +182,7 @@ export async function canAskForPush(): Promise<boolean> {
 /** Register again when notifications are allowed and someone is signed in. */
 export async function registerPushIfAllowed(): Promise<void> {
 	try {
-		const N = await native();
+		const N = await pushable();
 		if (!N) return;
 		const perm = await N.getPermissionsAsync();
 		if (perm.granted) await register(N);

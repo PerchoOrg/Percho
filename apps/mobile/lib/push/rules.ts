@@ -1,6 +1,7 @@
 /**
  * Pushes (phase945) — the pure part: which APNs host a build's tokens belong
- * to, and which screen a tapped notification opens. See `device.ts`.
+ * to, the channel an Android phone shows them in, and which screen a tapped
+ * notification opens. See `device.ts`.
  */
 
 export type ApnsEnvironment = "sandbox" | "production";
@@ -24,6 +25,16 @@ export function apnsEnvironment(
 	return apsEnvironment === "development" ? "sandbox" : "production";
 }
 
+/**
+ * The Android notification channel every push is shown in. The server names
+ * it in each message (`FCM_CHANNEL_ID` in `apps/web/lib/push/fcm-payload.ts`):
+ * the two must stay the same word, or a push falls into Firebase's own
+ * "Miscellaneous".
+ */
+export const PUSH_CHANNEL_ID = "default";
+/** What Android's Settings call the channel; the one line of it a person reads. */
+export const PUSH_CHANNEL_NAME = "Messages and new homes";
+
 /** The screens a push may open, as expo-router takes them. */
 export type PushHref =
 	| { pathname: "/agent/picks/send"; params: { id: string } }
@@ -42,8 +53,15 @@ const CLIENT = /^\/agent\/clients\/([0-9a-f]{8}-[0-9a-f-]{27})$/;
 
 /**
  * The screen for a notification's data (`{ path }`, put there by
- * `apps/web/lib/push/payload.ts`); null for anything else, which opens the
- * app where it was. Only the paths the server sends are taken.
+ * `apps/web/lib/push/payload.ts` for an iPhone and by `fcm-payload.ts` for an
+ * Android phone); null for anything else, which opens the app where it was.
+ * Only the paths the server sends are taken.
+ *
+ * On Android the data comes in two ways, and `path` is at the top of both
+ * (expo-notifications' `NotificationSerializer`): alone when the app was open
+ * and expo-notifications drew the notification, and among Firebase's own keys
+ * (`google.message_id`, `from`, …) when the app was closed and Android drew
+ * it. So one reading serves both systems.
  */
 export function notificationHref(data: unknown): PushHref | null {
 	if (!data || typeof data !== "object") return null;

@@ -40,6 +40,31 @@ rotation, not on the way in.
 **Not done**: `db:types` after the migration — the column's type is `string` before and after.
 
 
+## 2026-12-24 08:10 UTC — phase1231: the in-town films told two ways, for his judgment (`/demos/intown-tellings-v1`); a cause corrected
+
+**Owner**, on the in-town neighbourhoods told as a community with its own act: 「给我看视频我来判断」.
+**The page**: the nineteen films of phase1200's twenty that are cut (Peachtree Hills was sent back), each playing from Stream with its lines under it, in three groups.
+**Corrected** — phase1230 put all of them down to `isPlainNeighborhood` reading a wrong row. Checked film by film, it is two causes:
+- Four have no target pointing at their row (Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park), so the plan never took them for a plain neighbourhood. That is the fault.
+- Five are known as plain (Drew Valley, East Lake, Historic Brookhaven, North Buckhead, Tuxedo Park) and were still told by their own story because fewer than three places lie within half a mile (`TELLING_MIN_NEAR` within `TELLING_NEAR_M`). That is the rule, working.
+- The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
+**Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
+
+
+## 2026-12-24 08:07 UTC — phase1234: Android push — the code, a Firebase project, the server's key; Google sign-in still wants one client made by hand
+
+**Objective**: step 4 of the Android plan, under the owner's 「把安卓做到可以上线的程度 中间不要停」. He made a Firebase project while the code was being written (`percho-28de4`, the console link sent 2026-12-24) — a project of its own, not Firebase on `vicinity-498910`, where `addFirebase` had answered 403.
+**Actions**
+- **Code** (a subagent's branch `android/push`, read and merged here): `apps/web/lib/push/fcm.ts`, `fcm-token.ts`, `fcm-payload.ts` — FCM HTTP v1 with a service account, the JWT signed with Node's `crypto`, no new dependency; the access token is kept until five minutes before it ends. `senders.ts` is the one place that says which service a phone is reached through; `notify.ts` and `scripts/admin/notify-community-picks.ts` go through it. `push-device.ts` (zod) takes `platform: 'android'` with an FCM token. `supabase/migrations/20261224090000_push_devices_android.sql` widens the check on `platform`. On the phone, `lib/push/device.ts` makes the channel (`default`, "Messages and new homes", high), reads the FCM token and registers it; a build without Firebase reads none and asks for nothing.
+- **Firebase** (through its API, as the owner): the Android app `co.percho.app` registered in `percho-28de4` with the keystore's SHA-1 and SHA-256; Cloud Messaging switched on; `google-services.json` saved to `~/.config/percho/` (not in the repo — the build and OTA scripts copy it beside `app.json` for the call and take it away again).
+- **The server's key**: service account `percho-push-sender@percho-28de4` with Firebase Cloud Messaging Admin; its key in `~/.config/percho/fcm-service-account.json` (0600).
+- `docs/android-release.md`: the Push section rewritten for what now exists.
+**Decisions** (the subagent's, kept): an `INVALID_ARGUMENT` removes a device only when it names the token, so a fault in the message cannot empty the table; an unset `FCM_SERVICE_ACCOUNT` is silent, a broken one warns once; with FCM not set up an Android phone counts as no phone and its owner gets the email.
+**Not seen**: nothing has been sent to Google — the sender is unit-tested against a mocked `fetch`; the phone side is tested against a mocked `expo-notifications`. FCM's error shapes are from memory of its documents. A real push to the emulator is the next check, after the migration and the env var.
+**Open**: Google sign-in on Android. The app asks for an ID token for the web client of `vicinity-498910`; Google answers only if an Android OAuth client for `co.percho.app` and SHA-1 `7A:24:EE:6F:…:DC:9F` exists in that project, and no API makes one — the owner's minute in the console (the doc has the steps).
+**Also**: phase1232's entry stood above phase1231's with an earlier time and `devlog-order.test.ts` failed on main since that merge (mine); the entries are in order of their times again.
+**Checks**: typecheck clean; tests green (web 2803, mobile 1579); unreachable ok; lint has main's nine older errors. No iOS fingerprint source touched.
+
 ## 2026-12-24 07:58 UTC — phase1232: Android towards release — a release build made here, the site vouches for the app, Play behind a switch, the release book
 
 **Objective**: owner: 「你是安卓专员 把安卓做到可以上线的程度 中间不要停」. This is the part that needs no emulator: the build that Play takes, the links, the store switch, and `docs/android-release.md`. Two subagents run beside it (the look and the map marks on the emulator; push through Firebase), each on a branch of its own, merged after a read.
@@ -55,17 +80,6 @@ rotation, not on the way in.
 **Decisions**: the overlay stays to release and after — the Android runtime is computed with it, and the script proves the two agree; moving the block into `app.json` is for an iOS store build. The Data safety table is drawn from the permission texts and the walk, not a line-by-line read; the doc says so.
 **Checks**: typecheck clean; tests green (web 2767, mobile 1563); unreachable ok; lint has main's nine older errors. iOS fingerprint `41f0fa0a…` with all of this in the tree.
 **Next steps**: the release build on the emulator once the look's subagent is off it (memory again, links verified against the live file, the Spotlight after the camera); merge the two branches; screenshots for Play.
-
-## 2026-12-24 08:10 UTC — phase1231: the in-town films told two ways, for his judgment (`/demos/intown-tellings-v1`); a cause corrected
-
-**Owner**, on the in-town neighbourhoods told as a community with its own act: 「给我看视频我来判断」.
-**The page**: the nineteen films of phase1200's twenty that are cut (Peachtree Hills was sent back), each playing from Stream with its lines under it, in three groups.
-**Corrected** — phase1230 put all of them down to `isPlainNeighborhood` reading a wrong row. Checked film by film, it is two causes:
-- Four have no target pointing at their row (Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park), so the plan never took them for a plain neighbourhood. That is the fault.
-- Five are known as plain (Drew Valley, East Lake, Historic Brookhaven, North Buckhead, Tuxedo Park) and were still told by their own story because fewer than three places lie within half a mile (`TELLING_MIN_NEAR` within `TELLING_NEAR_M`). That is the rule, working.
-- The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
-**Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
-
 
 ## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
 

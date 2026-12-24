@@ -110,12 +110,37 @@ platforms): it is harmless and reaches nobody.
 ## Push
 
 Android push goes through Firebase Cloud Messaging; iOS goes to Apple
-directly. Firebase must be added to the Google Cloud project in a browser first
-(its terms have to be accepted by a person). After that: register the Android
-app with its SHA-1s (this also makes the Android OAuth client for Google
-sign-in), put `google-services.json` beside `app.json`, give Vercel the
-service account, rebuild. Until then the app asks for nothing and the server
-skips Android devices.
+directly. The Firebase project is `percho-28de4` ("Percho", the owner's,
+2026-12-24) — a project of its own, not the Google Cloud project
+`vicinity-498910` that holds the Maps key and the sign-in clients.
+
+- The Android app is registered there (`co.percho.app`, with the keystore's
+  SHA-1 and SHA-256). Its `google-services.json` is in
+  `~/.config/percho/google-services.json`; the build and OTA scripts copy it
+  beside `app.json` for the call. A build without it has no push and asks for
+  nothing.
+- The server sends with the service account
+  `percho-push-sender@percho-28de4.iam.gserviceaccount.com` (role: Firebase
+  Cloud Messaging Admin). Its key is in
+  `~/.config/percho/fcm-service-account.json`; `FCM_SERVICE_ACCOUNT` is that
+  file in base64 (`base64 < file | tr -d "\\n"`), set in Vercel (Production)
+  and, for `picks:notify`, in the Mac mini's environment. Without it the server
+  skips Android devices and they get the email, as before.
+- `push_devices.platform` takes `android`
+  (`20261224090000_push_devices_android.sql`); the channel is `default`,
+  "Messages and new homes", importance high — an app cannot change a
+  channel's importance once a phone has it.
+- When Play's app-signing key is known, add its SHA-1 and SHA-256 to the
+  Firebase app too.
+
+**Google sign-in on Android is separate and still open**: the app asks for an ID
+token for the web client of `vicinity-498910`, and Google answers an Android
+app only if an **Android** OAuth client for its package and SHA-1 exists in
+that same project. There is no API for making one: Google Cloud console →
+project "Percho" (`vicinity-498910`) → APIs & Services → Credentials → Create
+credentials → OAuth client ID → Android, package `co.percho.app`, SHA-1
+`7A:24:EE:6F:2D:66:E6:92:2C:CA:48:84:91:AD:E0:A7:09:AD:DC:9F` (and a second
+client for Play's signing key later). Nothing in the app changes.
 
 ## What differs from iOS in the code
 
@@ -187,10 +212,9 @@ taken as is (`adb exec-out screencap -p`).
    identity check). A personal account made after November 2023 must run a
    closed test with **12 testers for 14 days** before it may ask for
    production.
-2. **Add Firebase to the "Percho" Google Cloud project**
-   (console.firebase.google.com → Add project → choose the existing project
-   "Percho" → accept the terms). Two minutes; push and Google sign-in on
-   Android wait for it.
+2. **Make the Android OAuth client** for Google sign-in (see "Push" above:
+   console, project "Percho", Credentials → OAuth client ID → Android). One
+   minute. Firebase itself is done (`percho-28de4`).
 3. Create the app in Play Console (package `co.percho.app`), upload the first
    `.aab` to Internal testing, and read Play's app-signing fingerprints back
    for the three places under "Signing".
@@ -203,5 +227,5 @@ taken as is (`adb exec-out screencap -p`).
 - [ ] `versionCode` raised; `production` build made here; installs and opens.
 - [ ] `adb shell pm get-app-links co.percho.app` says verified.
 - [ ] Maps key restricted to the package and both SHA-1s.
-- [ ] Firebase added; push arrives; Google sign-in works.
+- [ ] A push arrives on a real phone; Google sign-in works.
 - [ ] `ANDROID_APP_LIVE` still `false` until the Play page is public.

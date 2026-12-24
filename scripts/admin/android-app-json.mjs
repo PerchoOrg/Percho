@@ -9,8 +9,10 @@
  * `app.json` back afterwards (`build-android-local.sh`, `ota-android.sh`).
  *
  * The Google Maps key is not in the repo: `~/.config/percho/android-maps-key`.
- * `google-services.json` is used when it is beside `app.json` (Firebase, for
- * push); without it the build has no push and nothing else changes.
+ * `google-services.json` (Firebase project `percho-28de4`, for push) is not in
+ * the repo either: the caller copies `~/.config/percho/google-services.json`
+ * beside `app.json` for the call. Without it the build has no push and nothing
+ * else changes.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
