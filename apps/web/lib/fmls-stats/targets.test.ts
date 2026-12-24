@@ -42,7 +42,10 @@ describe('buildTargets', () => {
     const t = build([
       ...many(30, { ClosePrice: 900_000 }),
       ...many(29, { SubdivisionName: 'Too Small', Latitude: 34.2 }),
+      ...many(14, { SubdivisionName: 'Smaller Still', Latitude: 34.3 }),
     ]);
+    // Under ten a year and five or more: the third list's; under five, nobody's.
+    expect(t.smaller.map((c) => [c.rank, c.fmlsKey])).toEqual([[1, 'too small']]);
     expect(t.communities).toEqual([
       expect.objectContaining({
         fmlsKey: 'windward',

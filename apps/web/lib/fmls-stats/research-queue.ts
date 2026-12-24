@@ -110,16 +110,42 @@ export function limitsLine(limits: CodexLimits): string {
   return windows.map((w) => `${windowName(w)} ${w.usedPercent}%`).join(' · ') || 'no window read';
 }
 
+/** What a board's plan takes of the Codex week, in percent (87k tokens; 680k to a percent, 2026-12-23). */
+export const PLAN_WEEK_PERCENT = 0.13;
+/** Beside the boards' share: the films he passes are narrated again, and lines translated. */
+const KEPT_MARGIN_PERCENT = 3;
+
 /**
- * Whether research may ask now: null, or why not and when to look again.
- * Every window is spent to the end (owner 2026-12-23, asked whether a fifth
- * of the week should be kept for the films' narration: 「不留」).
+ * The share of the plan's longest window research leaves for the boards still
+ * to be made (phase1233). Research ahead of every list would spend the week in
+ * hours — 1,821 communities are three quarters of one — and the board loop,
+ * which he set going at ten an hour, would stop for the rest of it. PURE.
  */
-export function researchWait(limits: CodexLimits): { why: string; until: number | null } | null {
+export function keptForBoards(boardsLeft: number): number {
+  return boardsLeft > 0 ? Math.ceil(boardsLeft * PLAN_WEEK_PERCENT) + KEPT_MARGIN_PERCENT : 0;
+}
+
+/**
+ * Whether Codex may be asked now: null, or why not and when to look again.
+ * Every window is spent to the end (owner 2026-12-23, asked whether a fifth
+ * of the week should be kept for the films' narration: 「不留」) — but for
+ * `kept` percent of the longest, which research passes and the boards do not.
+ */
+export function researchWait(
+  limits: CodexLimits,
+  kept = 0,
+): { why: string; until: number | null } | null {
   const at = (w: CodexLimitWindow) => (w.resetsAt ? w.resetsAt * 1000 : null);
   // The longer window first: its reset is the one to wait for.
   for (const w of [limits.secondary, limits.primary]) {
     if (w && w.usedPercent >= 100) return { why: `the ${windowName(w)} is spent`, until: at(w) };
+  }
+  const longest = limits.secondary ?? limits.primary;
+  if (kept > 0 && longest && longest.usedPercent >= 100 - kept) {
+    return {
+      why: `the ${windowName(longest)} is at ${longest.usedPercent}%: the last ${kept}% is kept for the boards`,
+      until: at(longest),
+    };
   }
   if (limits.allowed === false) {
     const first = limits.primary ?? limits.secondary;

@@ -146,3 +146,43 @@ export function queueTargets(input: QueueInput): {
   }
   return { ready, held };
 }
+
+/** How far a row of a like name is looked for before a target is given a row of its own. */
+export const LIKE_NAME_KM = 8;
+
+/** Words too common in a community's name to tell two of them apart. */
+const COMMON_WORD =
+  /^(park|place|club|village|estates?|heights|station|towers?|pointe?|farms?|creek|ridge|lake|hills?|city|north|south|east|west|the|at|of|on|and|homes?|townhomes?|condos?|condominiums?)$/;
+
+/**
+ * The row that stands in the way of making a new one for a target (phase1233):
+ * a row within LIKE_NAME_KM whose name is the target's, or holds every telling
+ * word of it — "The Realm Master Condo" for Realm, "Village at Brooks" for
+ * Brooks Village, the target's own row five kilometres from its sales. It may
+ * be the same place under another name; a person says. Null when nothing is.
+ * PURE.
+ */
+export function rowConflict(
+  target: Pick<QueueTarget, 'fmlsKey' | 'lat' | 'lng'>,
+  rows: readonly QueueRow[],
+): QueueRow | null {
+  const { lat, lng } = target;
+  if (lat === null || lng === null) return null;
+  const words = target.fmlsKey.split(' ').filter((w) => w.length >= 4 && !COMMON_WORD.test(w));
+  let nearest: { row: QueueRow; km: number } | null = null;
+  for (const row of rows) {
+    if (row.lat === null || row.lng === null) continue;
+    const km = kmBetween(lat, lng, row.lat, row.lng);
+    if (km > LIKE_NAME_KM) continue;
+    const name = normalizeSubdivision(row.name);
+    const like =
+      name === target.fmlsKey || (words.length > 0 && words.every((w) => name.includes(w)));
+    if (like && (!nearest || km < nearest.km)) nearest = { row, km };
+  }
+  return nearest?.row ?? null;
+}
+
+/** "Cresswind At Twin Lakes" as a place is written: its small words small. PURE. */
+export function tidyName(name: string): string {
+  return name.trim().replace(/ (At|On|Of|The|In|And) /g, (word) => word.toLowerCase());
+}

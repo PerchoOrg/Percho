@@ -47,6 +47,7 @@ import {
   tourState,
 } from '@/lib/communities/tour-index';
 import { filmThumb } from '@/lib/communities/tour-watches';
+import { readAllPages } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { formatAge } from '@/lib/worker-hub/format';
 import { AddPlace } from '../../_components/AddPlace';
@@ -64,8 +65,28 @@ type DbRow = {
   updated_at: string | null;
 };
 
-/** How many runs / assemblies to read. Both tables are in the tens today. */
-const ACTIVITY_LIMIT = 4000;
+/**
+ * How many ids one `.in()` carries. A request's address holds only so much, and
+ * research ahead of the films (phase1189) gave thousands of communities a run:
+ * 637 ids in one list was refused when tried on 2026-12-24.
+ */
+const IDS_A_REQUEST = 100;
+
+/** `ids` in lists short enough to send, their answers together. */
+async function inLists<T>(
+  ids: string[],
+  ask: (some: string[]) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  what: string,
+): Promise<T[]> {
+  const lists = Array.from({ length: Math.ceil(ids.length / IDS_A_REQUEST) }, (_, i) =>
+    ids.slice(i * IDS_A_REQUEST, (i + 1) * IDS_A_REQUEST),
+  );
+  const answers = await Promise.all(lists.map((some) => ask(some)));
+  return answers.flatMap(({ data, error }) => {
+    if (error) throw new Error(`${what} query failed: ${error.message}`);
+    return data ?? [];
+  });
+}
 
 /**
  * Every community the tour pipeline has touched, folded into per-community
@@ -81,72 +102,91 @@ async function loadTourActivity(supabase: SupabaseClient): Promise<{
   activity: Map<string, TourActivity>;
   picks: Map<string, FilmPick>;
 }> {
-  const [runsRes, asmRes, boardsRes] = (await Promise.all([
-    supabase
-      .from('community_tour_runs')
-      .select(
-        'id, community_id, status, updated_at, researched:step_results->agent_research->agents->gemini_a->ok',
-      )
-      .order('updated_at', { ascending: false })
-      .limit(ACTIVITY_LIMIT),
-    supabase
-      .from('tour_assemblies')
-      .select('id, community_id, status, created_at, updated_at, error, cf_stream_uid')
-      .order('updated_at', { ascending: false })
-      .limit(ACTIVITY_LIMIT),
+  // Every row, a page at a time: one answer holds a thousand, and both tables
+  // are past it (931 runs and 1,103 cuts on 2026-12-24) — the oldest films were
+  // falling off the list.
+  const [runs, assemblies, boardsRes] = await Promise.all([
+    readAllPages<TourRunRow>(
+      (from, to) =>
+        supabase
+          .from('community_tour_runs')
+          .select(
+            'id, community_id, status, updated_at, researched:step_results->agent_research->agents->gemini_a->ok',
+          )
+          .order('updated_at', { ascending: false })
+          .order('id')
+          .range(from, to) as unknown as PromiseLike<{
+          data: TourRunRow[] | null;
+          error: { message: string } | null;
+        }>,
+    ),
+    readAllPages<TourAssemblyRow & { id: string; created_at: string }>(
+      (from, to) =>
+        supabase
+          .from('tour_assemblies')
+          .select('id, community_id, status, created_at, updated_at, error, cf_stream_uid')
+          .order('updated_at', { ascending: false })
+          .order('id')
+          .range(from, to) as unknown as PromiseLike<{
+          data: (TourAssemblyRow & { id: string; created_at: string })[] | null;
+          error: { message: string } | null;
+        }>,
+    ),
     supabase
       .from('film_boards')
       .select('community_id, state')
       .not('community_id', 'is', null)
-      .not('state', 'in', '(closed,show)'),
-  ])) as [
-    { data: TourRunRow[] | null; error: { message: string } | null },
-    {
-      data: (TourAssemblyRow & { id: string; created_at: string })[] | null;
-      error: { message: string } | null;
-    },
-    {
+      .not('state', 'in', '(closed,show)') as unknown as PromiseLike<{
       data: { community_id: string | null; state: string }[] | null;
       error: { message: string } | null;
-    },
-  ];
-  if (runsRes.error) throw new Error(`tour runs query failed: ${runsRes.error.message}`);
-  if (asmRes.error) throw new Error(`tour assemblies query failed: ${asmRes.error.message}`);
+    }>,
+  ]);
   if (boardsRes.error) throw new Error(`film boards query failed: ${boardsRes.error.message}`);
-  const runs = runsRes.data ?? [];
-  const assemblies = asmRes.data ?? [];
 
-  const activeIds = [...new Set([...runs, ...assemblies].map((r) => r.community_id))];
-  let pois: TourPoiRow[] = [];
-  if (activeIds.length > 0) {
-    const { data, error } = (await supabase
-      .from('community_pois')
-      .select('community_id, status')
-      .in('community_id', activeIds)) as {
-      data: TourPoiRow[] | null;
-      error: { message: string } | null;
-    };
-    if (error) throw new Error(`community POI query failed: ${error.message}`);
-    pois = data ?? [];
-  }
+  // A run that only researched has no place of its own yet: not asked for.
+  const researchedOnly = (r: TourRunRow) => r.status === 'researching' && r.researched === true;
+  const activeIds = [
+    ...new Set(
+      [...runs.filter((r) => !researchedOnly(r)), ...assemblies].map((r) => r.community_id),
+    ),
+  ];
+  const pois = await inLists<TourPoiRow>(
+    activeIds,
+    (some) =>
+      supabase
+        .from('community_pois')
+        .select('community_id, status')
+        .in('community_id', some) as unknown as PromiseLike<{
+        data: TourPoiRow[] | null;
+        error: { message: string } | null;
+      }>,
+    'community POI',
+  );
 
   const activity = foldTourActivity({ runs, assemblies, pois, boards: boardsRes.data ?? [] });
   // Why a place with no film has none is in its run's results, which are large:
   // read for those places alone.
-  const filmless = [...activity.values()].filter((a) => a.runId && a.lastCut?.outcome !== 'live');
+  const filmless = [...activity.values()].filter(
+    (a) =>
+      a.runId &&
+      a.lastCut?.outcome !== 'live' &&
+      // Researched ahead and nothing after: it has no plan to have been refused.
+      !(a.stage === 'researching' && a.researched),
+  );
   if (filmless.length > 0) {
-    const { data, error } = (await supabase
-      .from('community_tour_runs')
-      .select('id, refused:step_results->plan->>error')
-      .in(
-        'id',
-        filmless.map((a) => a.runId as string),
-      )) as {
-      data: { id: string; refused: string | null }[] | null;
-      error: { message: string } | null;
-    };
-    if (error) throw new Error(`tour refusals query failed: ${error.message}`);
-    const refused = new Map((data ?? []).map((r) => [r.id, r.refused]));
+    const data = await inLists<{ id: string; refused: string | null }>(
+      filmless.map((a) => a.runId as string),
+      (some) =>
+        supabase
+          .from('community_tour_runs')
+          .select('id, refused:step_results->plan->>error')
+          .in('id', some) as unknown as PromiseLike<{
+          data: { id: string; refused: string | null }[] | null;
+          error: { message: string } | null;
+        }>,
+      'tour refusals',
+    );
+    const refused = new Map(data.map((r) => [r.id, r.refused]));
     for (const a of filmless) a.refused = refused.get(a.runId as string) ?? null;
   }
 

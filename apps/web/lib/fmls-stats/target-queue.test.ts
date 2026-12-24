@@ -6,7 +6,9 @@ import {
   kmBetween,
   pickRow,
   queueTargets,
+  rowConflict,
   sameName,
+  tidyName,
 } from './target-queue';
 
 const row = (over: Partial<QueueRow> = {}): QueueRow => ({
@@ -39,6 +41,46 @@ const none = new Set<string>();
 describe('kmBetween', () => {
   it('measures Morningside in Atlanta to the Alpharetta row it was matched to', () => {
     expect(kmBetween(33.795, -84.354, 34.06, -84.27)).toBeGreaterThan(25);
+  });
+});
+
+describe('rowConflict', () => {
+  const realm = { fmlsKey: 'realm', lat: 33.85, lng: -84.37 };
+
+  it("finds a row of another name that holds the target's telling words, or its own name far off", () => {
+    const condo = row({
+      id: 'c',
+      slug: 'the-realm-master-condo',
+      name: 'The Realm Master Condo',
+      lat: 33.85,
+      lng: -84.37,
+    });
+    expect(rowConflict(realm, [condo])?.slug).toBe('the-realm-master-condo');
+    const own = row({
+      id: 'o',
+      slug: 'inverness',
+      name: 'Inverness at Sugarloaf',
+      lat: 33.916,
+      lng: -83.987,
+    });
+    expect(
+      rowConflict({ fmlsKey: 'inverness at sugarloaf', lat: 33.9255, lng: -83.931 }, [own])?.slug,
+    ).toBe('inverness');
+  });
+
+  it('finds nothing in a row of other words, a like name too far, or common words alone', () => {
+    const other = row({ id: 'x', name: 'Regency Buckhead', lat: 33.85, lng: -84.37 });
+    const far = row({ id: 'y', name: 'Realm', lat: 34.6, lng: -84.37 });
+    expect(rowConflict(realm, [other, far])).toBeNull();
+    const village = row({ id: 'v', name: 'Park Village', lat: 33.85, lng: -84.37 });
+    expect(rowConflict({ fmlsKey: 'east park', lat: 33.85, lng: -84.37 }, [village])).toBeNull();
+  });
+});
+
+describe('tidyName', () => {
+  it("writes a name's small words small", () => {
+    expect(tidyName('Cresswind At Twin Lakes')).toBe('Cresswind at Twin Lakes');
+    expect(tidyName('The Swift')).toBe('The Swift');
   });
 });
 
