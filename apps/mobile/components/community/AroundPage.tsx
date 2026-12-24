@@ -729,6 +729,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.18,
 		shadowRadius: 10,
 		shadowOffset: { width: 0, height: 3 },
+		elevation: 4,
 	},
 	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
 	cardText: { flex: 1, gap: 2 },
@@ -814,6 +815,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.12,
 		shadowRadius: 2,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 1,
 	},
 	segText: {
 		fontFamily: fonts.ui,
@@ -894,6 +896,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.2,
 		shadowRadius: 3,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 3,
 	},
 	level: { paddingHorizontal: 12, paddingVertical: 7 },
 	levelOn: { backgroundColor: colors.accent },

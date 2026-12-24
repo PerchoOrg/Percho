@@ -184,6 +184,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
 import { Text, TextInput } from "../../components/Text";
+import { androidLift } from "../../components/android-edge";
 import { STATIC_MARK_TRACKS, androidMap } from "../../components/map/android";
 import {
 	EmptySearchActions,
@@ -2049,6 +2050,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.35,
 		shadowRadius: 3,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 3,
 	},
 	// ── School pins ───────────────────────────────────────────────────────────
 	// A dot and its name. The dot is small on purpose — it sits UNDER the photo
@@ -2149,6 +2151,8 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.08,
 		shadowRadius: 8,
 		shadowOffset: { width: 0, height: 2 },
+		// Android: on the white list the box had no edge at all.
+		...androidLift(4),
 	},
 	searchInput: { flex: 1, ...textStyles.body, color: colors.ink },
 	foundNote: {
@@ -2170,6 +2174,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.1,
 		shadowRadius: 12,
 		shadowOffset: { width: 0, height: -2 },
+		elevation: 12,
 	},
 	schoolThumb: {
 		backgroundColor: colors.surface2,

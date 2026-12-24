@@ -329,6 +329,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.14,
 		shadowRadius: 6,
 		shadowOffset: { width: 0, height: 2 },
+		elevation: 3,
 	},
 	noteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
 });
