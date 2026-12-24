@@ -28,6 +28,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:15 UTC — phase1216.2: App Privacy brought up to 1.3.0 (by him, in App Store Connect)
+
+**Owner**: asked what to change, then 「改好了」.
+**What he was asked to set** (App Store Connect → App Privacy → Edit → Publish; no API, so not read back by me): new — Identifiers → Device ID (Analytics, Product Personalization; linked; no tracking) and User Content → Emails or Text Messages (App Functionality; linked; no tracking); to check and add if missing — Photos or Videos (Spotlights and now messages), Usage Data → Product Interaction, Search History, Contact Info → Email Address, Identifiers → User ID; tracking "No" throughout. 1.3.0 (44) still WAITING_FOR_REVIEW.
+
 ## 2026-12-24 07:15 UTC — phase1227: all 534 phase-1 targets are researched
 
 **Done** at 07:08 UTC: `research:loop --list` reads `0 to research`, `researched 534`, none passed over. Since 2026-12-23 09:36 UTC: 316 researches by the loop and its trial rounds, on the Codex plan alone.
