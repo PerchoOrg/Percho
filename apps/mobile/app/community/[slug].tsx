@@ -427,6 +427,7 @@ export default function CommunityWhyScreen() {
 					{profile && (
 						<ExploreBody
 							profile={profile}
+							place={{ name: data.name, slug: data.slug }}
 							segments={data.tourSegments}
 							open={open}
 							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
