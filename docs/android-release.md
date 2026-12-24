@@ -19,6 +19,10 @@ and main's OTAs would stop reaching the iOS builds already out. So:
 - `scripts/admin/android-app-json.mjs` puts them into `app.json`, with the
   Google Maps key from `~/.config/percho/android-maps-key` and
   `google-services.json` when that file is beside `app.json`.
+- A setting that is a **plugin's option** and not a key of the `android` block
+  is in that script too (`androidPlugins`): the notification icon and its
+  colour (expo-notifications), and the launch screen's colour
+  (expo-splash-screen).
 - `build-android-local.sh` and `ota-android.sh` call it and put `app.json` back.
 
 The same holds for a new script in `apps/mobile/package.json`, a plugin entry, a
@@ -139,6 +143,17 @@ directly. The Firebase project is `percho-28de4` ("Percho", the owner's,
   (`20261224090000_push_devices_android.sql`); the channel is `default`,
   "Messages and new homes", importance high — an app cannot change a
   channel's importance once a phone has it.
+- A push is a message of **data alone** (`fcmMessage` in
+  `apps/web/lib/push/fcm-payload.ts`: `title`, `message`, `channelId`, `path`,
+  no `notification` block), and the app draws it itself in every state. With
+  a `notification` block Firebase drew it, and a tap on a phone that had put
+  the app's process away and kept its task opened the feed: Expo's activity
+  drops an intent that arrives while expo-updates is still holding the load.
+  A test from the Firebase console is such a message and still does that.
+- The small icon is `apps/mobile/assets/notification-icon.png` (white on
+  transparent, drawn by `scripts/app-icon/build-notification-icon.sh`), tinted
+  `#0E6B57`. With the app open a push sounds as it does closed: Android shows
+  no banner for a silent one.
 - When Play's app-signing key is known, add its SHA-1 and SHA-256 to the
   Firebase app too.
 
@@ -164,7 +179,12 @@ client for Play's signing key later). Nothing in the app changes.
 - No Sign in with Apple (the button hides itself). No Kotlin half of
   `modules/video-shrink` yet: a video is uploaded as shot.
 - The library is asked for photos and videos only (`lib/agent/device.ts`), and
-  `READ_MEDIA_AUDIO` is blocked in the manifest.
+  `READ_MEDIA_AUDIO` is blocked in the manifest. So are three the app has no
+  use for: `SYSTEM_ALERT_WINDOW` (React Native's debug overlay),
+  `USE_BIOMETRIC` and `USE_FINGERPRINT` (expo-secure-store, for items kept
+  behind a fingerprint — the app keeps none that way).
+- The native launch screen is white, the colour of the launch layer that
+  draws the mark over it (on iOS it is still the old paper, from `app.json`).
 
 ## Google Play — the listing
 

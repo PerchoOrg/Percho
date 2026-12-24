@@ -20,6 +20,8 @@ const phone = vi.hoisted(() => ({
 	handler: null as unknown,
 	last: null as unknown,
 	onResponse: null as ((r: unknown) => void) | null,
+	onReceived: null as ((n: unknown) => void) | null,
+	scheduled: [] as unknown[],
 }));
 
 vi.mock("react-native", () => ({
@@ -65,6 +67,15 @@ vi.mock("expo-notifications", () => ({
 	setNotificationHandler: (h: unknown) => {
 		phone.handler = h;
 	},
+	addNotificationReceivedListener: (on: (n: unknown) => void) => {
+		phone.calls.push("listen");
+		phone.onReceived = on;
+		return { remove: () => {} };
+	},
+	scheduleNotificationAsync: async (request: unknown) => {
+		phone.scheduled.push(request);
+		return "id";
+	},
 	addNotificationResponseReceivedListener: (on: (r: unknown) => void) => {
 		phone.onResponse = on;
 		return { remove: () => {} };
@@ -104,6 +115,8 @@ beforeEach(() => {
 		handler: null,
 		last: null,
 		onResponse: null,
+		onReceived: null,
+		scheduled: [],
 	});
 	sent.length = 0;
 	vi.stubGlobal(
@@ -203,17 +216,18 @@ describe("an Android phone", () => {
 	});
 
 	it("opens the screen of a tapped push, the one that started the app included", async () => {
-		// Started by a tap on a notification Android drew: the launch intent's
-		// extras, Firebase's keys beside the path.
+		// Started by a tap on a notification the app drew from the server's
+		// data: the path beside what the notification was drawn from.
 		phone.last = {
 			notification: {
 				request: {
 					identifier: "0:1766500000000000%7031b2e6f9fd7ecd",
 					content: {
 						data: {
+							title: "1 new home for you",
+							message: "White Columns $649K.",
+							channelId: "default",
 							path: "/picks/k7pq2mzx9a",
-							"google.message_id": "0:1766500000000000%7031b2e6f9fd7ecd",
-							from: "188846054900",
 						},
 					},
 				},
@@ -228,7 +242,7 @@ describe("an Android phone", () => {
 			params: { code: "k7pq2mzx9a" },
 		});
 
-		// Then one that came with the app open, drawn by expo-notifications.
+		// Then one that came with the app open.
 		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
 		const tap = {
 			notification: {
@@ -246,9 +260,65 @@ describe("an Android phone", () => {
 			pathname: "/messages/[id]",
 			params: { id },
 		});
-		expect(phone.handler).not.toBeNull();
 		// Routing a tap reads no token: it works on any build.
 		expect(phone.calls).not.toContain("token");
+	});
+
+	it("shows a push that comes with the app open as a banner, with its sound", async () => {
+		const { routeNotifications } = await load();
+		await routeNotifications(vi.fn());
+		const handler = phone.handler as {
+			handleNotification: () => Promise<unknown>;
+		};
+		// Without the sound Android shows no banner at all.
+		expect(await handler.handleNotification()).toEqual({
+			shouldShowBanner: true,
+			shouldShowList: true,
+			shouldPlaySound: true,
+			shouldSetBadge: false,
+		});
+	});
+});
+
+describe("an Android phone with the app open", () => {
+	it("shows the server's push itself, once, and nothing else", async () => {
+		const { routeNotifications } = await load();
+		await routeNotifications(vi.fn());
+		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
+		phone.onReceived?.({
+			request: {
+				identifier: "0:1766500000000002%7031b2e6f9fd7ecd",
+				trigger: { type: "push" },
+				content: {
+					data: {
+						title: "Alex Morgan",
+						message: "Are you free on Saturday?",
+						channelId: "default",
+						path: `/messages/${id}`,
+					},
+				},
+			},
+		});
+		expect(phone.scheduled).toEqual([
+			{
+				identifier: "0:1766500000000002%7031b2e6f9fd7ecd",
+				content: {
+					title: "Alex Morgan",
+					body: "Are you free on Saturday?",
+					data: { path: `/messages/${id}` },
+				},
+				trigger: { channelId: "default" },
+			},
+		]);
+		// The notice comes back through the same listener, and is left alone.
+		phone.onReceived?.({
+			request: {
+				identifier: "0:1766500000000002%7031b2e6f9fd7ecd",
+				trigger: { channelId: "default" },
+				content: { data: { path: `/messages/${id}` } },
+			},
+		});
+		expect(phone.scheduled).toHaveLength(1);
 	});
 });
 
@@ -314,6 +384,23 @@ describe("an iPhone", () => {
 		await registerPushIfAllowed();
 		expect(sent).toHaveLength(1);
 		expect(phone.calls).not.toContain("channel");
+	});
+
+	it("shows a push that comes with the app open as a banner, quietly, as it did", async () => {
+		const { routeNotifications } = await load();
+		await routeNotifications(vi.fn());
+		// iOS shows its own pushes: the app listens for none to show.
+		expect(phone.calls).not.toContain("listen");
+		expect(phone.onReceived).toBeNull();
+		const handler = phone.handler as {
+			handleNotification: () => Promise<unknown>;
+		};
+		expect(await handler.handleNotification()).toEqual({
+			shouldShowBanner: true,
+			shouldShowList: true,
+			shouldPlaySound: false,
+			shouldSetBadge: false,
+		});
 	});
 });
 

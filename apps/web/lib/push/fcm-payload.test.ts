@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fcmGone, fcmMessage, fcmRefusal } from './fcm-payload';
 
 describe('fcmMessage', () => {
-  it('says the line as a notification and carries the path as flat data', () => {
+  it('carries the line and the path as flat data, under the keys the app reads', () => {
     expect(
       fcmMessage('fcm-token', {
         title: '2 new homes for Lily & Tom Chen',
@@ -13,19 +13,28 @@ describe('fcmMessage', () => {
     ).toEqual({
       message: {
         token: 'fcm-token',
-        notification: {
+        data: {
           title: '2 new homes for Lily & Tom Chen',
-          body: 'White Columns $649K and Sugarloaf $712K. Choose which to send.',
+          message: 'White Columns $649K and Sugarloaf $712K. Choose which to send.',
+          channelId: 'default',
+          path: '/agent/picks/send?id=abc',
         },
-        data: { path: '/agent/picks/send?id=abc' },
-        android: { priority: 'high', notification: { channel_id: 'default' } },
+        android: { priority: 'high' },
       },
     });
   });
 
+  it('has no notification block: the app draws the push itself, in every state', () => {
+    const { message } = fcmMessage('t', { title: 't', body: 'b', path: '/picks/x' });
+    expect(message).not.toHaveProperty('notification');
+    expect(message.android).not.toHaveProperty('notification');
+    // Google takes strings only as data, and refuses the whole message otherwise.
+    for (const value of Object.values(message.data)) expect(typeof value).toBe('string');
+  });
+
   it('gives no tag for a thread: a second push must not replace the first', () => {
     const { message } = fcmMessage('t', { title: 't', body: 'b', path: '/picks/x', thread: 'x' });
-    expect(message.android.notification).toEqual({ channel_id: 'default' });
+    expect(Object.keys(message.data).sort()).toEqual(['channelId', 'message', 'path', 'title']);
     expect(JSON.stringify(message)).not.toContain('tag');
   });
 });

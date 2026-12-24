@@ -1,0 +1,16 @@
+<svg viewBox="62 65 900 900" xmlns="http://www.w3.org/2000/svg">
+  <!-- Android's small notification icon: the app icon's bird on a roofline (icon.svg, same geometry),
+       white on nothing. Android keeps only the alpha of a small icon and tints it itself, which turned
+       the launcher icon — a full square — into a ring. The eye is cut out, a little larger than in the
+       icon, so it survives at 24 dp; the box is cropped to the mark, which a status bar draws small. -->
+  <defs>
+    <mask id="eye">
+      <rect x="-400" y="-400" width="800" height="800" fill="#fff"/>
+      <circle cx="108" cy="-226" r="20" fill="#000"/>
+    </mask>
+  </defs>
+  <polyline points="150,830 512,550 874,830" fill="none" stroke="#fff" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(534 536) scale(1.3)">
+    <path mask="url(#eye)" d="M222 -206 L156 -232 C140 -268 98 -288 58 -280 C6 -270 -52 -232 -104 -168 L-286 -44 L-262 -8 L-96 -66 C-60 -18 4 0 62 -10 C128 -22 170 -82 170 -150 C170 -168 164 -182 156 -188 Z" fill="#fff"/>
+  </g>
+</svg>
