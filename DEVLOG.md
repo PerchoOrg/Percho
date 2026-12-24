@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 08:40 UTC — phase1237.0: the site's update drawn before and after, for his look (`/demos/site-current-v1`)
+
+**Objective**: owner: 「更新landing page上的信息 功能和截图」. The change itself is on `phase1237/site-current-app` (commit `8dd38a76a`, pushed, not merged; the number 1236 went to another session's work while this was being made); this is the page that shows it to him, since a file cannot be handed to him in the session.
+**Actions**: `apps/web/public/demos/site-current-v1/` — the home page's "How it works" and the Agents page's Community Picks as they are live and as the branch draws them, the new Messages part, the agent's corner, and the one line changed on Builders. In Chinese, in plain terms.
+**Next steps**: his word, then merge the branch; its own entry comes with it.
+
 ## 2026-12-24 08:35 UTC — phase1236: a buyer from another state — a design page for how the app knows where he is and where the comparison goes (`/demos/origin-compare-v1`); no app code
 
 **Objective**: owner, over four messages: the buyers Percho is for move across states, the app covers Atlanta alone, so how do they set places side by side and narrow down; other popular areas need basic coverage, without listings, down to the city if not the community. My first answer put a question at the opening ("Where do you live now?") and a table after it; he: 「开场问题后进入一个数据卡完全颠覆了我门沉浸的体验」, then, on the line I proposed for the card instead: 「不明白 如何判断是seattle 如何呈现？ 给我出demo看看」.
