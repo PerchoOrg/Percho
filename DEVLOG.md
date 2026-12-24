@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 06:19 UTC — phase1222: Android — a waiting film holds 3 MB and the film on show 12 MB; the heap that stopped the app is halved
+
+**Objective**: owner: 「做！」 to the next steps of phase1221 — the walk signed in and on the agent side, and the fixes starting with the fault that stopped the app (`OutOfMemoryError` after ten films and Search). The fault first, or the walk stops on it again.
+**Cause**: Android's player (ExoPlayer under expo-video) keeps what it has downloaded on the Java heap, 192 MB on the emulator. `CardVideo` makes a player for the film on show and for each film waiting beside it, and expo-video's default on Android is 20 seconds ahead with no ceiling in bytes.
+**Actions**: `apps/mobile/lib/media/buffer.ts` — `androidFilmBuffer(isTop)`: 10 s and 12 MB for the film on show, 3 s and 3 MB for one that waits; `CardVideo.tsx` sets it as `player.bufferOptions` when the player is made and when the card comes to the top or leaves it, on Android only. iOS is not asked: its buffer is not on such a heap and it decides for itself. Three tests.
+**Measured** on the same development build and the same path (cold start, 12 swipes at 5 s each, Search's map, its list, back to the feed), Java heap in MB, limits off → on: first film 99 → 47; 4 swipes 88 → 43 (56 in a second run); 8 swipes 72 → 56 (52); 12 swipes 81 → 43; Search map 127 → 68; Search list 123 → 68; back on the feed 131 → 67. Films start at once after a swipe and play on (`[film] playing at 0.0s`, two frames three seconds apart differ). No stop in three runs with the limits.
+**Not answered by this**: the native heap is 300–450 MB and the whole app 720–900 MB in this debug build, limits or not — to be taken again on a release build, and on a real mid-range phone, where the system may close an app of that size. Search's map adds about 25 MB of Java heap either way. The players of a home's music (`HomePhotoFace`) and of a message's video (`MediaGroup`) are as they were.
+**Checks**: typecheck clean (with `.expo/types` removed, see phase1221); mobile tests 1562; unreachable ok; lint has nothing in these files. JS only: no fingerprint source is touched.
+**Next steps**: the walk signed in and on the agent side.
+
 ## 2026-12-24 05:09 UTC — phase1221: Android, first run — the app is built on this Mac and opens on an emulator; nothing fixed yet
 
 **Objective**: owner: 「接下来要做安卓的支持，你帮我计划一下怎么开展工作」, then to my four questions 「先用个人 / 没有真机 / 一起上 / 可以开」: a personal Play account (Google then wants 12 testers for 14 days of closed testing; he opens it, $25), an emulator for now, buyer and agent sides in one first version, Firebase and a Google Maps key allowed. The order agreed: (1) run it and fix nothing, show him what is broken; (2) buyer side; (3) sign-in and links; (4) push; (5) agent side; (6) Play listing and testing. This entry is step 1, in part.

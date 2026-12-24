@@ -55,12 +55,13 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 import {
 	type SharedValue,
 	runOnJS,
 	useAnimatedReaction,
 } from "react-native-reanimated";
+import { androidFilmBuffer } from "../lib/media/buffer";
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
 import { setMuted } from "../lib/media/mute";
@@ -280,6 +281,11 @@ export function CardVideo({
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
 	useFilmWatch(player, watchId, "feed", isTop);
+	// Android holds a player's buffer on a heap with a ceiling (`buffer.ts`).
+	useEffect(() => {
+		if (Platform.OS !== "android") return;
+		player.bufferOptions = androidFilmBuffer(isTop);
+	}, [player, isTop]);
 	// A new source is a new player, and it starts unframed.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
 	useEffect(() => {
