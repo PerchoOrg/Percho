@@ -4,12 +4,18 @@
  *
  * The other films are cut first and spoken over after. Here the writer holds
  * both: every place in the telling's order, all the strong pictures there are
- * of it, and what was found out about it (`place-facts.ts`). It keeps the
- * eight or so places it can tell, names the pictures each line plays over, and
- * the shots are timed to the words. So a picture and its line agree, and a
- * long line has something to look at.
+ * of it, and what was found out about it (`place-facts.ts`). It names the
+ * pictures each line plays over, and the shots are timed to the words. So a
+ * picture and its line agree, and a long line has something to look at.
  *
  * Owner 2026-12-22, on `/demos/neighborhood-stories-v2`: 「90以内」.
+ *
+ * And a film of pictures (phase1244). Written for "eight or nine stops", a
+ * film showed 14 pictures of the 80 usable ones its community held, each for
+ * six seconds and a half. Owner 2026-12-24: 「内容要丰富 有好的照片可以展示生活的
+ * 不要浪费」. So the writer is asked for a picture every four or five seconds,
+ * a place with little to tell gets a short line, not none, and `fillLines`
+ * gives a still held past five seconds another picture of its place.
  */
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
@@ -24,16 +30,27 @@ import { countWords } from './vo-pass';
 
 /** As long as a told film runs, when nobody named its length. */
 export const TOLD_SECONDS = 90;
-/** As long as a still is held while a line about it is spoken. */
+/** As long as a still is ever held: a line that ran over what it was written for. */
 export const TOLD_STILL_MAX_S = 8;
-const PICTURES_A_LINE = 3;
+/**
+ * As long as a still is held in the script as it is asked for, and while its
+ * place has another picture to show (`fillLines`).
+ */
+export const TOLD_STILL_S = 5;
+const PICTURES_A_LINE = 4;
 
-/** Words that fit over this many pictures, or over these: a clip made before is as long as it is. */
-export const wordsOver = (pictures: number | ReadonlyArray<{ clip_s?: number }>): number => {
+/**
+ * Words that fit over this many pictures, or over these: a clip made before is
+ * as long as it is. `still`: as long as one of them may be held.
+ */
+export const wordsOver = (
+  pictures: number | ReadonlyArray<{ clip_s?: number }>,
+  still: number = TOLD_STILL_S,
+): number => {
   const held =
     typeof pictures === 'number'
-      ? pictures * (TOLD_STILL_MAX_S - TOUR_XFADE_S)
-      : pictures.reduce((n, p) => n + (p.clip_s ?? TOLD_STILL_MAX_S) - TOUR_XFADE_S, 0);
+      ? pictures * (still - TOUR_XFADE_S)
+      : pictures.reduce((n, p) => n + (p.clip_s ?? still) - TOUR_XFADE_S, 0);
   return Math.floor((held - LINE_GAP_S) * WORDS_PER_SECOND);
 };
 
@@ -128,7 +145,7 @@ export function houseRules(
 - An event is told by what happens on the day, never by its name alone.
 - PEOPLE: name only who started, built or runs a thing. Never anyone who was ill, in need, helped, hurt or died, by name or as "one family", though a paper told it.
 - Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
-- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too.` : ''}
+- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too, the schools in the order a child goes through them. That line may have ${wordsOver(1, TOLD_STILL_MAX_S)} words over one picture.` : ''}
 - Never a floor plan: no square feet, no bedroom count, no plan's name, no builder's option.
 - No price, no ranking, no safety, no religion, no "beloved", "vibrant", "nestled", "hidden gem", "boasts", "offers", "charm".
 - The lines are read on screen too: years, "5K" and a bus route in figures (1883), minutes in words.
@@ -156,6 +173,9 @@ export function scriptPrompt<T extends TellingShot>(
     })
     .join('\n');
   const words = Math.floor((ask.seconds - 5) * WORDS_PER_SECOND);
+  const shown = Math.round(ask.seconds / 4.5);
+  const few = Math.round(ask.seconds / 9);
+  const many = Math.round(ask.seconds / 6.5);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. ${ask.voice} Spoken English.
 
 ${ask.brief}
@@ -170,10 +190,12 @@ ${stops}
 A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}
 
 THE FILM
-- It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}. That is eight or nine stops. Leave the others out, the ones whose facts are thin or beside the point: fewer places, better told. Never leave out the first or the last, nor the stop with the best story. When the facts are thin the film is shorter: sixty seconds of something true, not ninety with filler.
+- It runs ${ask.seconds} seconds at most: about ${words - 10} words in all, never over ${words}.
+- IT IS A FILM OF PICTURES: about ${shown} of them, four or five seconds each. The viewer wants to see what living here is like, so no good picture of a stop you keep is wasted, and a place worth seeing is not left out for want of a story.
+- That is ${few} to ${many} stops. The ones with something to tell get the long lines. A stop whose facts are thin gets a short line that says what it is and how near, and nine words can be a line. Leave a stop out only when nothing true can be said of it, or it is beside the point. Never leave out the first or the last, nor the stop with the best story. When there is little to say the lines are short, never padded.
 - One line a stop, one or two sentences. Vary the length.
 - Each line plays over the pictures you name for it, in the order of its words: one to ${PICTURES_A_LINE}, from its own stop, the first always. When a sentence is about the streets, the houses or the porches, a picture of the neighborhood itself may carry it. No picture twice.
-- A line over one picture has ${wordsOver(1)} words at most; over two, ${Math.min(30, wordsOver(2))}; over three, 36.
+- A line over one picture has ${wordsOver(1)} words at most; over two, ${wordsOver(2)}; over three, ${wordsOver(3)}; over four, ${wordsOver(4)}. A line that wants more words wants more of its stop's pictures: name them.
 - THE PICTURE MUST AGREE WITH THE WORDS. A picture of something else, a ball field while you speak of a trolley, is worse than one picture held longer. Something rebuilt, moved or replaced (see TRUE NOW) may still look the old way in the pictures: say where it is now, or leave the stop out.
 ${ask.stops.some((x) => x.away) ? `- ${MILES_RULE}\n` : ''}
 ${houseRules(ask)}
@@ -208,6 +230,8 @@ export interface ToldLine<T> {
   stop: number;
   text: string;
   shots: T[];
+  /** The words spoken under each picture, where `fillLines` shared them out. */
+  under?: number[];
 }
 export interface ToldScript<T> {
   lines: ToldLine<T>[];
@@ -269,8 +293,15 @@ export function readScript<T extends TellingShot>(
     // The first is the place's own, and a line too long for its pictures takes more of them.
     const spare = stop.shots.map((s) => s.photo_id).filter((id) => free(id) && !named.includes(id));
     if (!own.has(named[0] ?? '') && spare[0]) named.unshift(spare.shift() as string);
+    // The line that names the schools no picture shows has names to get through.
+    const names = ask.unseenSchools.some((school) =>
+      said.toLowerCase().includes(school.toLowerCase().replace(/\s+school$/, '')),
+    );
     const over = () =>
-      wordsOver(named.map((id) => all.find((s) => s.photo_id === id) as { clip_s?: number }));
+      wordsOver(
+        named.map((id) => all.find((s) => s.photo_id === id) as { clip_s?: number }),
+        names ? TOLD_STILL_MAX_S : TOLD_STILL_S,
+      );
     while (countWords(said) > over() && spare.length && named.length < PICTURES_A_LINE)
       named.push(spare.shift() as string);
     if (!own.has(named[0] ?? '')) {
@@ -312,6 +343,16 @@ export function readScript<T extends TellingShot>(
 
 type Timed = { duration_s: number; engine?: string | null };
 
+/** The words spoken under each of a line's pictures. */
+function wordsUnder<T>(line: ToldLine<T>): number[] {
+  const n = line.shots.length;
+  if (line.under?.length === n) return line.under;
+  const sentences = line.text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  return sentences.length === n
+    ? sentences.map(countWords)
+    : line.shots.map(() => countWords(line.text) / n);
+}
+
 /**
  * The film's shots, each as long as its words: a sentence a picture when there
  * are as many of each, else the line shared out evenly. `stop` ties a shot to
@@ -321,12 +362,8 @@ type Timed = { duration_s: number; engine?: string | null };
  */
 export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & { stop: number }> {
   const shots = lines.flatMap((line) => {
-    const sentences = line.text.split(/(?<=[.!?])\s+/).filter(Boolean);
     const n = line.shots.length;
-    const words =
-      sentences.length === n
-        ? sentences.map(countWords)
-        : line.shots.map(() => countWords(line.text) / n);
+    const words = wordsUnder(line);
     return line.shots.map((shot, i) => {
       const spoken = (words[i] ?? 0) / WORDS_PER_SECOND + (i === n - 1 ? LINE_GAP_S : 0);
       const held = Math.ceil((spoken + TOUR_XFADE_S) * 2) / 2;
@@ -359,6 +396,70 @@ export function toldShots<T>(lines: readonly ToldLine<T>[]): Array<T & Timed & {
     return { text: line.text, startClip, endClip: at - 1 };
   });
   return roomForLines(shots, spans, TOLD_STILL_MAX_S);
+}
+
+/**
+ * More pictures under the same words (owner 2026-12-24: 「为啥最近的review都只有
+ * 14 15个shots」). The writer named one picture for half its lines, and a still
+ * was held six seconds and a half where the films cut before were at four. So
+ * the still held longest past `aim` hands half its words to another picture of
+ * its own place, one the film does not show yet, till none is held that long
+ * or its place has no more. A line about the community as a whole may take a
+ * picture of something of the community's that no line tells. No word changes,
+ * and the film is no longer for it: a picture that would take it past
+ * `seconds` stays out.
+ */
+export function fillLines<T extends TellingShot>(
+  lines: readonly ToldLine<T>[],
+  stops: readonly TellingStop<T>[],
+  seconds: number,
+  aim: number = TOLD_STILL_S,
+): ToldLine<T>[] {
+  const length = (film: readonly ToldLine<T>[]) =>
+    onScreenS(toldShots(film).map((s) => s.duration_s));
+  const most = Math.max(seconds, length(lines));
+  const used = new Set(lines.flatMap((line) => line.shots.map((s) => s.photo_id)));
+  const told = new Set(lines.map((line) => stops[line.stop - 1]?.id));
+  const untold = stops.filter((stop) => stop.own && !told.has(stop.id)).flatMap((x) => x.shots);
+  let out = lines.map((line) => ({ ...line, under: wordsUnder(line) }));
+  // Stills whose place has nothing more for them.
+  const done = new Set<string>();
+  for (;;) {
+    const timed = toldShots(out);
+    let at = 0;
+    const long = out
+      .flatMap((line, i) =>
+        line.shots.map((shot, k) => ({ i, k, shot, held: timed[at++]?.duration_s ?? 0 })),
+      )
+      .filter(
+        ({ shot, held }) =>
+          held > aim &&
+          (shot as { clip_s?: number }).clip_s === undefined &&
+          !done.has(shot.photo_id),
+      )
+      .sort((a, b) => b.held - a.held)[0];
+    if (!long) return out;
+    const withSpare = (spare: T) =>
+      out.map((line, i) => {
+        if (i !== long.i) return line;
+        const half = (line.under[long.k] ?? 0) / 2;
+        return {
+          ...line,
+          shots: [...line.shots.slice(0, long.k + 1), spare, ...line.shots.slice(long.k + 1)],
+          under: [...line.under.slice(0, long.k), half, half, ...line.under.slice(long.k + 1)],
+        };
+      });
+    const stop = stops[(out[long.i]?.stop ?? 0) - 1];
+    const spare = [...(stop?.shots ?? []), ...(stop?.home ? untold : [])].find(
+      (s) => !used.has(s.photo_id) && length(withSpare(s)) <= most,
+    );
+    if (!spare) {
+      done.add(long.shot.photo_id);
+      continue;
+    }
+    used.add(spare.photo_id);
+    out = withSpare(spare);
+  }
 }
 
 /**

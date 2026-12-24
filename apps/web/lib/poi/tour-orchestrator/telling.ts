@@ -47,8 +47,8 @@ export function namedTelling(stepResults: unknown): Telling | null {
 
 /** About half an hour's walk: what a film told on foot may show. */
 export const TELLING_REACH_M = 2575;
-/** Places such a film is offered; the script keeps the eight or so it tells best. */
-export const TELLING_PLACES = 11;
+/** Places such a film is offered; the script keeps those it has something to show or tell of. */
+export const TELLING_PLACES = 16;
 /** "The neighborhood itself": three places at least must be this near. */
 export const TELLING_NEAR_M = 805;
 export const TELLING_MIN_NEAR = 3;

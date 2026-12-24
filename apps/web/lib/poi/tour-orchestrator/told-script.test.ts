@@ -4,6 +4,7 @@ import { onScreenS } from './scheduler';
 import {
   type ScriptAsk,
   claimsItsOwn,
+  fillLines,
   keepStops,
   readScript,
   scriptPrompt,
@@ -113,16 +114,16 @@ describe('readScript', () => {
 
   it('gives a long line more of its own pictures, and says when there are none', () => {
     const gym = readScript(
-      script([first, { stop: 3, text: words(24), pictures: ['p4'] }, end]),
+      script([first, { stop: 3, text: words(18), pictures: ['p4'] }, end]),
       ask,
     );
     expect(gym?.lines[1]?.shots.map((x) => x.photo_id)).toEqual(['rowers', 'sleds']);
     expect(gym?.problems).toEqual([]);
     const one = readScript(
-      script([first, { stop: 2, text: words(24), pictures: ['p3'] }, end]),
+      script([first, { stop: 2, text: words(18), pictures: ['p3'] }, end]),
       ask,
     );
-    expect(one?.problems.join()).toContain('stop 2 has 24 words over 1 picture(s)');
+    expect(one?.problems.join()).toContain('stop 2 has 18 words over 1 picture(s): 9 at most');
   });
 
   it('says how the school years run, and never promises the listener one', () => {
@@ -211,6 +212,88 @@ describe('toldShots', () => {
     const shots = toldShots(lines);
     const again = roomForLines(shots, [{ text: lines[0]?.text, startClip: 0, endClip: 1 }], 8);
     expect(again.map((s) => s.duration_s)).toEqual(shots.map((s) => s.duration_s));
+  });
+});
+
+describe('fillLines', () => {
+  const gym = stop('gym', 'rowers', 'sleds', 'ropes');
+  const held = (lines: Parameters<typeof toldShots<S>>[0]) =>
+    toldShots(lines).map((s) => s.duration_s);
+
+  it('gives a still held long another picture of its place, under the same words', () => {
+    const lines = [{ stop: 1, text: words(16), shots: [gym.shots[0] as S] }];
+    expect(held(lines)).toEqual([8]);
+    const filled = fillLines(lines, [gym], 90);
+    expect(filled[0]?.shots.map((s) => s.photo_id)).toEqual(['rowers', 'sleds']);
+    expect(filled[0]?.text).toBe(lines[0]?.text);
+    expect(Math.max(...held(filled))).toBeLessThanOrEqual(5);
+    expect(onScreenS(held(filled))).toBeLessThanOrEqual(onScreenS(held(lines)));
+  });
+
+  it('splits the long sentence, not the short one beside it', () => {
+    const lines = [
+      { stop: 1, text: `Short one. ${words(14)}`, shots: [gym.shots[0] as S, gym.shots[1] as S] },
+    ];
+    const filled = fillLines(lines, [gym], 90);
+    expect(filled[0]?.shots.map((s) => s.photo_id)).toEqual(['rowers', 'sleds', 'ropes']);
+    expect(held(filled)[0]).toBe(held(lines)[0]);
+  });
+
+  it('shows no picture twice, and leaves a place with no more as it is', () => {
+    const lines = [
+      { stop: 1, text: words(16), shots: [home.shots[0] as S] },
+      { stop: 2, text: words(16), shots: [home.shots[1] as S] },
+      { stop: 3, text: words(16), shots: [shot('sign', 'solarium')] },
+    ];
+    const filled = fillLines(lines, [home, home, stop('solarium', 'sign')], 90);
+    expect(filled.map((line) => line.shots.map((s) => s.photo_id))).toEqual([
+      ['roofs'],
+      ['street'],
+      ['sign'],
+    ]);
+  });
+
+  it('leaves out a picture that would make the film longer', () => {
+    // Ten words are 5.5 seconds over one still and 6 over two.
+    const lines = [{ stop: 1, text: words(10), shots: [gym.shots[0] as S] }];
+    expect(fillLines(lines, [gym], 5)[0]?.shots).toHaveLength(1);
+    expect(fillLines(lines, [gym], 90)[0]?.shots).toHaveLength(2);
+  });
+
+  it("gives the community's opening what no line tells of its own, and its pool's line nothing of the courts", () => {
+    const own = (id: string, ...photos: string[]) => ({ ...stop(id, ...photos), own: true });
+    const stops = [home, own('pool', 'lanes'), own('courts', 'nets', 'lights')];
+    const lines = [
+      { stop: 1, text: words(40), shots: home.shots as S[] },
+      { stop: 2, text: words(16), shots: [shot('lanes', 'pool')] },
+    ];
+    const filled = fillLines(lines, stops, 90);
+    expect(filled[0]?.shots.map((s) => s.photo_id)).toEqual(['roofs', 'nets', 'street', 'lights']);
+    expect(filled[1]?.shots.map((s) => s.photo_id)).toEqual(['lanes']);
+  });
+
+  it('lets the line that names an unseen school run as long as a still may', () => {
+    const schools = { ...ask, unseenSchools: ['Beacon Hill Middle School'] };
+    const at = (text: string) =>
+      readScript(script([first, { stop: 2, text, pictures: ['p3'] }, end]), schools)?.problems;
+    expect(at(`Beacon Hill Middle is close by too. ${words(9)}`)).toEqual([]);
+    expect(at(words(16))?.join()).toContain('16 words over 1 picture(s): 9 at most');
+    expect(scriptPrompt(schools)).toContain('That line may have 16 words over one picture');
+  });
+
+  it('asks the writer for a picture every four or five seconds', () => {
+    const p = scriptPrompt(ask);
+    expect(p).toContain('about 20 of them');
+    expect(p).toContain('10 to 14 stops');
+    expect(p).toContain(
+      'over one picture has 9 words at most; over two, 19; over three, 30; over four, 40',
+    );
+  });
+
+  it('does not cut a clip made before, which is as long as it is', () => {
+    const clip = { ...shot('rowers', 'gym'), clip_s: 6 };
+    const lines = [{ stop: 1, text: words(10), shots: [clip as S] }];
+    expect(fillLines(lines, [gym], 90)[0]?.shots).toHaveLength(1);
   });
 });
 
