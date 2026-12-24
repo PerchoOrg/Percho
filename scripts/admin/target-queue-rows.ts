@@ -24,7 +24,8 @@ import { type QueueRow, pickRow } from '../../apps/web/lib/fmls-stats/target-que
 import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
-const PHASE = 1;
+/** A later phase's ranks follow the one before: phase 2's twelfth reads #1012. */
+const PHASE_RANKS = 1000;
 
 /**
  * Targets whose own row stands farther from their sales than `pickRow` reaches
@@ -60,23 +61,25 @@ export function targetDb(): any {
 }
 
 /**
- * The targets by rank, each with its Percho row: those still to research and
- * those passed over (`researchQueue`), and those researched whose film has not
- * been started (`boardQueue`).
+ * The targets of the phases asked for, by rank, each with its Percho row: those
+ * still to research and those passed over (`researchQueue`), and those
+ * researched whose film has not been started (`boardQueue`).
  */
 // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
-export async function readTargetQueue(sb: any) {
+export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) {
   const [targets, runs, rows] = await Promise.all([
     readAllPages((from, to) =>
       sb
         .from('film_targets')
-        .select('fmls_key, name, city, form, rank, lat, lng')
-        .eq('phase', PHASE)
+        .select('phase, fmls_key, name, city, form, rank, lat, lng')
+        .in('phase', [...phases])
         .eq('kind', 'community')
+        .order('phase')
         .order('rank')
         .range(from, to),
     ) as Promise<
       Array<{
+        phase: number;
         fmls_key: string;
         name: string;
         city: string;
@@ -113,7 +116,7 @@ export async function readTargetQueue(sb: any) {
       name: t.name,
       city: t.city,
       form: t.form as TargetForm | null,
-      rank: t.rank,
+      rank: (t.phase - 1) * PHASE_RANKS + t.rank,
       lat: t.lat,
       lng: t.lng,
       row:

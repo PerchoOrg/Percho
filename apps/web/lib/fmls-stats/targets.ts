@@ -101,6 +101,12 @@ function notOnePlace(c: RankedCommunity, cityNames: Set<string>): DroppedName['w
 export function buildTargets(input: TargetInput): {
   cities: CityTarget[];
   communities: CommunityTarget[];
+  /**
+   * The communities of every OTHER city, by the same rule and ranked the same
+   * way: the list after the first (phase1230 — owner, with every phase-1
+   * target researched: 「research不要空转 … 接下来做哪些可以继续扩大覆盖」).
+   */
+  beyond: CommunityTarget[];
   dropped: DroppedName[];
 } {
   const sales = readSales(input.closed, input.lastMonth);
@@ -166,25 +172,28 @@ export function buildTargets(input: TargetInput): {
   const chosen = new Set(cities.map((c) => c.name));
 
   const match = perchoMatcher(input.percho);
-  const communities: CommunityTarget[] = kept
-    .filter((c) => chosen.has(c.out.city))
-    .sort((a, b) => b.volumePerYear - a.volumePerYear)
-    .map((c, i) => ({
-      fmlsKey: c.key,
-      name: c.out.name,
-      county: c.out.county,
-      city: c.out.city,
-      form:
-        c.condoShare >= BUILDING_CONDO_SHARE && c.reachKm !== null && c.reachKm < BUILDING_REACH_KM
-          ? 'building'
-          : c.out.kind,
-      rank: i + 1,
-      salesPerYear: Math.round(c.perYear * 10) / 10,
-      volumePerYear: Math.round(c.volumePerYear),
-      lat: c.lat,
-      lng: c.lng,
-      communityId: match(c)[0]?.id ?? null,
-    }));
+  const targetsOf = (inChosen: boolean): CommunityTarget[] =>
+    kept
+      .filter((c) => chosen.has(c.out.city) === inChosen)
+      .sort((a, b) => b.volumePerYear - a.volumePerYear)
+      .map((c, i) => ({
+        fmlsKey: c.key,
+        name: c.out.name,
+        county: c.out.county,
+        city: c.out.city,
+        form:
+          c.condoShare >= BUILDING_CONDO_SHARE &&
+          c.reachKm !== null &&
+          c.reachKm < BUILDING_REACH_KM
+            ? 'building'
+            : c.out.kind,
+        rank: i + 1,
+        salesPerYear: Math.round(c.perYear * 10) / 10,
+        volumePerYear: Math.round(c.volumePerYear),
+        lat: c.lat,
+        lng: c.lng,
+        communityId: match(c)[0]?.id ?? null,
+      }));
 
-  return { cities, communities, dropped };
+  return { cities, communities: targetsOf(true), beyond: targetsOf(false), dropped };
 }

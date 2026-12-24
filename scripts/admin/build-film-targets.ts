@@ -17,6 +17,9 @@
  *   pnpm --filter @percho/web film:targets                 # count, print
  *   pnpm --filter @percho/web film:targets --dropped       # …and the names left out
  *   pnpm --filter @percho/web film:targets --apply         # …and write phase 1
+ *   pnpm --filter @percho/web film:targets --phase 2 [--apply]
+ *                      # the communities of every OTHER city, by the same rule (phase1230):
+ *                      # written as phase 2, communities only; phase 1 is not touched
  *
  * DRY RUN BY DEFAULT.
  */
@@ -31,7 +34,13 @@ import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
 const DROPPED = process.argv.includes('--dropped');
-const PHASE = 1;
+const PHASE = process.argv.includes('--phase')
+  ? Number(process.argv[process.argv.indexOf('--phase') + 1])
+  : 1;
+if (PHASE !== 1 && PHASE !== 2) {
+  console.error('--phase is 1 or 2');
+  process.exit(1);
+}
 /** Five years of the live feed is ~375,000 sales. */
 const MIN_CLOSED = 200_000;
 const CACHE_DIR = join(homedir(), 'Library', 'Caches', 'percho-fmls-stats');
@@ -84,9 +93,13 @@ async function main() {
   if (cityError) throw new Error(`cities: ${cityError.message}`);
   const cityId = new Map((cityRows ?? []).map((c) => [c.name.toLowerCase(), c.id]));
 
-  const { cities, communities, dropped } = buildTargets({ closed, lastMonth, percho });
+  const built = buildTargets({ closed, lastMonth, percho });
+  const { dropped } = built;
+  // Phase 2 is the same communities in the cities phase 1 did not take; no city rows.
+  const cities = PHASE === 1 ? built.cities : [];
+  const communities = PHASE === 1 ? built.communities : built.beyond;
   console.error(
-    `[film-targets] five years to ${lastMonth}: ${cities.length} cities, ${communities.length} communities ` +
+    `[film-targets] phase ${PHASE}, five years to ${lastMonth}: ${cities.length} cities, ${communities.length} communities ` +
       `(${communities.filter((c) => c.communityId).length} in Percho), ${dropped.length} names left out`,
   );
   for (const c of cities) {

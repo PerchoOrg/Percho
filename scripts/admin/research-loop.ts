@@ -32,6 +32,7 @@
  */
 
 import { limitsLine, researchWait } from '../../apps/web/lib/fmls-stats/research-queue.js';
+import { sameName } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
 import { runResearch } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope.js';
@@ -49,7 +50,21 @@ const sb = targetDb();
 const argv = process.argv.slice(2);
 const say = (line: string) => console.log(`${new Date().toISOString().slice(0, 16)}Z ${line}`);
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const readQueue = () => readTargetQueue(sb);
+/**
+ * Research runs ahead through every list there is; boards, which spend, stay on
+ * the first until the owner says otherwise (`board-loop.ts`).
+ */
+const readQueue = async () => {
+  const queue = await readTargetQueue(sb, [1, 2]);
+  // A row of a longer or shorter name may be another place ("Chestatee Bend" for
+  // Chestatee): not researched under the target's rank, named for a person.
+  const own = (t: (typeof queue.ready)[number]) => !!t.row && sameName(t.fmlsKey, t.row.name);
+  return {
+    ready: queue.ready.filter(own),
+    other: queue.ready.filter((t) => !own(t)),
+    held: queue.held,
+  };
+};
 
 /** The run research is kept on: one an earlier try left empty, or a new one. */
 async function runFor(communityId: string): Promise<string> {
@@ -75,13 +90,15 @@ async function runFor(communityId: string): Promise<string> {
 async function main() {
   if (argv.includes('--list')) {
     const take = Number(argv[argv.indexOf('--take') + 1]) || 30;
-    const { ready, held } = await readQueue();
+    const { ready, other, held } = await readQueue();
     for (const t of ready.slice(0, take))
       console.log(`#${t.rank} ${t.name} (${t.city}, ${t.form}) → ${t.row?.slug}`);
     const why = new Map<string, number>();
     for (const h of held) why.set(h.why, (why.get(h.why) ?? 0) + 1);
     console.log(`\n${ready.length} to research`);
     console.log(`passed over: ${[...why].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+    for (const t of other)
+      console.log(`  the row's name differs: #${t.rank} ${t.name} (${t.city}) → ${t.row?.name}`);
     for (const h of held.filter((x) => x.why === 'no_row' || x.why === 'name'))
       console.log(`  ${h.why} #${h.target.rank} ${h.target.name} (${h.target.city})`);
     return;
