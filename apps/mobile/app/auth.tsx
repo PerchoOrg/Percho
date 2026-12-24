@@ -33,7 +33,6 @@ import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -246,10 +245,7 @@ export default function AuthScreen() {
 	);
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			{agentFlow ? (
 				<>
 					<Stack.Screen options={{ gestureEnabled: false }} />

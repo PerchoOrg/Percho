@@ -7,7 +7,7 @@
  * gets Percho's own panel first (phase637, `AgentSharePanel`): the link, or
  * the film as a file for the apps that take no link. Never a home's film.
  */
-import { Share } from "react-native";
+import { Platform, Share } from "react-native";
 import { useAgentStore } from "../../state/agent";
 import { useSharePanel } from "../../state/share-panel";
 import { trackUsage } from "../usage/track";
@@ -26,7 +26,11 @@ export function sendLink(target: ShareTarget, onShared?: () => void): void {
 	const agentSlug = useAgentStore.getState().agent?.slug;
 	// A dismissed sheet resolves; a rejection here is the sheet failing to open,
 	// which leaves nothing for the buyer to retry from a toast.
-	void Share.share(shareContent(target, agentSlug))
+	const content = shareContent(target, agentSlug);
+	// Android's sheet takes the link as a message; a `url` alone is shared as nothing.
+	void Share.share(
+		Platform.OS === "android" ? { message: content.url } : content,
+	)
 		.then((result) => {
 			if (result.action === Share.sharedAction) onShared?.();
 		})

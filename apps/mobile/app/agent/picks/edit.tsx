@@ -15,7 +15,6 @@ import {
 	Alert,
 	Image,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -114,10 +113,7 @@ export default function EditPicksScreen() {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			<PageBar
 				onClose={() => router.back()}
 				discLabel="Cancel"

@@ -15,7 +15,6 @@ import { useState } from "react";
 import {
 	ActivityIndicator,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	StyleSheet,
 	View,
@@ -88,7 +87,7 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 				accessibilityLabel="Close"
 			/>
 			<KeyboardAvoidingView
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				behavior="padding"
 				style={styles.kav}
 				pointerEvents="box-none"
 			>

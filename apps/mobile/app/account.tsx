@@ -20,7 +20,6 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import {
 	KeyboardAvoidingView,
-	Platform,
 	ScrollView,
 	StyleSheet,
 	View,
@@ -53,10 +52,7 @@ export default function Account() {
 
 	return (
 		<InLanguage lang="en">
-			<KeyboardAvoidingView
-				style={styles.screen}
-				behavior={Platform.OS === "ios" ? "padding" : undefined}
-			>
+			<KeyboardAvoidingView style={styles.screen} behavior="padding">
 				<PageBar
 					onBack={() => router.back()}
 					title="Agent card"

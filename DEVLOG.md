@@ -28,6 +28,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 07:32 UTC — phase1228: Android — the second walk (signed in, the agent side) and its first fixes: Picks page memory, the keyboard, the shared link
+
+**Objective**: owner: 「做！」 — finish the walk of phase1221 signed in and on the agent side, and go on fixing. The walk was done by a subagent on the emulator with the demo accounts (`~/.config/percho/demo-agent.txt`: agent Alex Morgan, client Jamie Rivera), not the owner's; nothing sent, submitted, uploaded or deleted. Three places saved for the demo client, and the client opened the agent's list once ("watched 1 of 4" on the agent's side).
+**Found** (the subagent's report, checked where a fix followed; most serious first)
+1. **A client's Community Picks page filled the heap**: 41 MB on the feed, 134 MB on opening `app/picks/[code].tsx`, 188–199 MB twenty seconds on, one `OutOfMemoryError`. A `SpotlightPlayer` for every place, each buffering without a limit. **Fixed here.**
+2. **A conversation's "…" throws** "ActionSheetManager doesn't exist": `lib/messages/menu.ts` `openMenu` calls `ActionSheetIOS` on every platform, so Call / Email / Report / Block cannot be reached (`app/messages/[id].tsx`, `app/agent/clients/[id].tsx`). Android's `Alert` holds three buttons, so it needs a sheet of its own. Open.
+3. **Request a tour** (`TourRequestSheet`): the page's own bottom bar (`ActionDock`, zIndex 9) is drawn over the sheet's Send button; the fields were under the keyboard (the keyboard half fixed here, not looked at again on this sheet); the back key closes the listing, not the sheet. Open.
+4. **A shared link was empty**: Android's `Share.share` reads `message`, and `sendLink` gave it `url` alone. **Fixed here.** "Download video" (`share-video.ts`) hands the sheet a file, which React Native's `Share` cannot send on Android at all — it needs a native module (expo-sharing), so it waits for a store build. Open.
+5. **The keyboard covered the field or the button** wherever `KeyboardAvoidingView` had no `behavior` on Android (eleven places). **Fixed here.** Still under the keyboard: the client's Note on the Picks page, which has no such view at all. Open.
+6. **Map marks draw empty**: the around map's photo pins are white circles, Search's count dots have no number, a community's mark no cover (`tracksViewChanges={false}` before the picture is there, a guess). Google's own "directions" strip shows after a tap. Open.
+7. **The back key leaves the page instead of closing what is over it**: the full-screen photo viewer, the full-screen film, the tour sheet, Saved's filter, and step 4 of Send picks (the whole flow ends; the draft is kept). Sheets of the `BottomSheet` kind close as they should. Open.
+8. A community's or city's page scrolls under the status bar. Open.
+9. Filter cells: two to a row come out one, three come out two (`SearchSheet` `Cells`). Open.
+10. The library asks for "music and audio" first (`READ_MEDIA_AUDIO`, from expo-media-library's request in `lib/agent/device.ts`) — Play's review will ask why. Open.
+11. Inputs with no outline (Agent card, Claim agent profile, a Spotlight's name); a Picks list's "…" as three capital-letter buttons; a large ▶ over the after-film page on return; no push at all (`lib/push/device.ts` returns null off iOS, step 4 of the plan).
+- **Search map taps**: a tap on a mark chose that mark each time; no 46 pt offset seen. On Android the mark's own press fires first and its touch area is the whole view (about 108×65 dp), so close neighbours could take each other's taps — not met.
+- **In order**: sign-in, the feed, Homes, a home's page, a place's page and its sheets, Saved, Compare's four tabs, Search and its filters, Messages, You and Settings, Chinese (no missing glyph, nothing cut), the agent tab, Send picks to step 4, Picks lists, the Spotlight flow as far as "Where", every permission prompt.
+- **Not walked**: anything that sends; the Spotlight's steps after the camera (the dev client lost its bundler when the system camera came up — to be tried on a release build); Google sign-in, sign-up, forgotten password; Personal Voice; `app/ask.tsx` (every way in leads to a real agent).
+**Actions**
+- `SpotlightPlayer.tsx`: `androidFilmBuffer(playing)`; `TourHero.tsx`: `androidFilmBuffer(true)`. Picks page afterwards: 51 MB on opening, 43 MB twenty seconds on, 53 MB after scrolling (was 134 / 188–199).
+- `behavior="padding"` on both platforms in the eleven `KeyboardAvoidingView`s that had it for iOS only (`ThreadPage` and `ask` already had, and the thread's box was right on Android). Seen on Claim agent profile: with the keyboard up the page ends at the keyboard's top and the licence field stands above it. **Seen on that one page and on Android 16 only.**
+- `share-sheet.ts` `sendLink`: on Android the link goes as `message`. Seen: the sheet shows `https://www.percho.co/watch/c/windward` and "Copy link".
+**Learnings**: `adb shell am start -d "percho://<route>"` opens a route in the running dev client (`percho://agent/join`, `percho://community/windward`) — far quicker than tapping there. `uiautomator dump` fails while a film plays and hands back the last page; trust a screenshot there. `adb input tap` is 0 ms and the feed's controls want a press: `input swipe x y x y 90`.
+**Checks**: typecheck clean; tests green (web 2763, mobile 1562); unreachable ok; lint has main's nine older errors (none in a file of this change). JS only.
+**Next steps**: 2 (the menu), 3 (the tour sheet), 7 (the back key), 6 (map marks), the Picks note, then 8–11; serif samples for the owner.
+
+
 ## 2026-12-24 07:15 UTC — phase1216.2: App Privacy brought up to 1.3.0 (by him, in App Store Connect)
 
 **Owner**: asked what to change, then 「改好了」.

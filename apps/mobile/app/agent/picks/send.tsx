@@ -29,7 +29,6 @@ import {
 	Alert,
 	Image,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	ScrollView,
 	Share,
@@ -199,10 +198,7 @@ export default function SendHomesScreen() {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			<PageBar
 				onBack={() => router.back()}
 				title={title}
