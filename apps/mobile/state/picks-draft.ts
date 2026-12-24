@@ -21,6 +21,7 @@ import {
 	NO_FILTERS,
 } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
+import { PICKS_MAX } from "@percho/shared/picks";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -236,22 +237,24 @@ export function draftInProgress(d: PicksDraft, userId: string | null): boolean {
 /**
  * What saved picks put into a draft (phase904): their communities, lines and
  * name, on to step 3 (owner: 「saved picks 可以看细节 或者直接选择 选择之后进入
- * 选名字阶段」). Tiles are passed when the caller has them.
+ * 选名字阶段」). Tiles are passed when the caller has them. One saved when a
+ * list held ten stops at the communities, for some to be taken out (phase1214).
  */
 export function fromSaved(
 	saved: SavedPicks,
 	tiles: Readonly<Record<string, PickTile>> = {},
 ): Partial<PicksDraft> {
+	const ticked = [...(saved.cityIds ?? []), ...saved.communityIds];
 	return {
 		savedId: saved.id,
 		filters: keptFilters(saved.filters, saved.kind),
 		kind: "all",
-		ticked: [...(saved.cityIds ?? []), ...saved.communityIds],
+		ticked,
 		tiles: { ...tiles },
 		reasons: saved.reasons,
 		name: saved.name,
 		nameEdited: true,
 		mode: "find",
-		step: 3,
+		step: ticked.length > PICKS_MAX ? 2 : 3,
 	};
 }

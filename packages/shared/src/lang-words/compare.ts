@@ -104,6 +104,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   'Nothing found yet.': ['还没查到。', '아직 찾은 내용이 없어요.', 'Aún no hay nada.', 'Chưa tìm thấy gì.'],
   'None that we found.': ['没查到。', '찾은 내용이 없어요.', 'No encontramos ninguno.', 'Chưa thấy điều gì.'],
   '{n} facts': ['{n} 条事实', '사실 {n}개', '{n} datos', '{n} thông tin'],
+  Less: ['收起', '접기', 'Menos', 'Thu gọn'],
   'All {n}': ['全部 {n} 条', '{n}개 모두', 'Los {n}', 'Cả {n}'],
   '{n} facts about the place itself, each with where it comes from.': [
     '关于这个地方本身的 {n} 条事实，每条都注明出处。',

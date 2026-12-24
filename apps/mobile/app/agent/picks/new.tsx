@@ -308,7 +308,10 @@ export default function SendPicksScreen() {
 		: picksName(d.clients, d.filters, placeCounts(d.ticked, tileOf));
 
 	// ── moving ──
-	const go = (step: DraftStep) => {
+	/** More places than a list takes now: a list or a draft from when it took ten. */
+	const over = chosenTiles.length > PICKS_MAX;
+	const go = (to: DraftStep) => {
+		const step = over && to > 2 ? 2 : to;
 		if (step === 4) {
 			const letters = { ...now().letters };
 			for (const c of now().clients) {
@@ -645,7 +648,7 @@ export default function SendPicksScreen() {
 					<Foot
 						label="Continue"
 						onPress={() => go(3)}
-						disabled={d.ticked.length === 0}
+						disabled={d.ticked.length === 0 || over}
 						bottom={insets.bottom}
 						{...(d.ticked.length > 0
 							? { tray: <Tray chosen={chosenTiles} /> }
