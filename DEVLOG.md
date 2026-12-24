@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 10:00 UTC — phase1248: Android — the release build checked on the emulator; the first bundle for Play; what the check found
+
+**Objective**: the last look before a first upload, under the owner's 「把安卓做到可以上线的程度 中间不要停」. He has made the Android OAuth client in `vicinity-498910` (「做好了」) and opened the Play Console account (「都注册好了」).
+**The check** (a subagent on the emulator with `percho-preview.apk`, release code, Firebase in; report in `/tmp/percho-android/release-check.md`; the demo accounts; nothing sent but three test pushes to the demo client's own device)
+- **No crash, ANR or OOM** in about forty minutes. First cold start 6.9 s, later ones 1.6 s.
+- **Memory on release code**: Java heap 23–83 MB of 192 (the debug build's 43–68), native 63–195 MB (debug 300–450), the whole app 241–557 MB (debug 720–900). Five minutes of films: Java 62–82, PSS 485–530. No `OutOfMemoryError`, no `Pool hard cap violation`. PSS only rose over the forty minutes (511 → 557); longer was not tried.
+- **Links**: `pm get-app-links` says `www.percho.co: verified`; `/c/windward`, `/city/alpharetta-ga`, `/watch/c/windward` each open the app on that card, from a cold start too.
+- **Push, for the first time against Google**: the token exchange and three sends all answered 200; the phone registered within nine seconds of Allow. In the background the notification shows and its tap opens the page. **Two faults**: with the process killed and the task still in recents the tap opens the feed, not the page; in the foreground there is no banner. And the small icon is a hollow ring (the launcher icon masked).
+- **Google sign-in**: the sheet opens Google's add-account pages with no error; the emulator has no Google account, so what follows the choice of one is not seen.
+- **The agent's side**: the app comes back from the system camera with the photo on a release build (the dev build's reload was the bundler's). "Where is this?" has Continue under the keyboard, and back there throws the photos away without a word.
+- **What phase1240 fixed** holds on release code: marks with numbers and photos (photos take 6–15 s; one mark stayed empty), the quiet map, the status bar's backing, filter cells, edges, the menus, the note, the tour sheet, the back key.
+- Other: the native splash shows no logo and jumps from cream to white; the feed card's name and figures and a home's large price are still sans; `SYSTEM_ALERT_WINDOW` and `USE_BIOMETRIC` are in the manifest with no use.
+**Actions**
+- **The first bundle**: `build-android-local.sh production` → `percho-1.3.0-build2.aab` (84 MB) in `~/Desktop/Percho-Android/` on the Mac mini. `autoIncrement` took `versionCode` from 1 to 2 inside the build; `app.android.json` now says 2, and the doc says to write the built number back after every production build.
+- **Play screenshots**: seven, 1080×1920 — the emulator's 1080×2400 is taller than Play takes (9:16 at most), so each is fitted on a cream ground. In `~/Desktop/Percho-Android/play-screenshots/`. The Homes one is set aside: it shows FMLS listing photos, and advertising with them needs FMLS's written consent.
+- `docs/android-release.md`: "The first upload, step by step" for the owner, the version-code rule, and what `expo doctor` says of every build (iOS's too).
+**A thing to know before testers install from Play**: Play re-signs with its own key. Until its SHA-1 and SHA-256 are in the Maps key, `ANDROID_CERTS`, a second OAuth client and the Firebase app, a build installed from Play has a blank map, opens no links in the app and cannot sign in with Google. The owner reads the two values from Play Console → Setup → App signing after the first upload.
+**Next steps**: a second subagent is on the faults above (branch `android/release-fixes`); then build 3.
+
 ## 2026-12-24 09:44 UTC — phase1247: why the boards hold 14 pictures; a film of pictures tried on three communities beside their boards (`/demos/rich-films-v1`); the board loop held; the rule NOT on main
 
 **Owner**: 「为啥最近的review都只有14 15个shots？我记得之前有很多的那种 codex质量有降低吗」; 「好」 to a still held about 4.5 seconds at most; 「记住 内容要丰富 有好的照片可以展示生活的不要浪费」; 「有多少被影响了？我觉得有必要返工一波 你出计划」; to the plan 「停 做样板」; and of the films on show, lines kept and pictures added with no new recording: 「这样最好」.

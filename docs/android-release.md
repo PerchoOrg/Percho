@@ -49,10 +49,19 @@ and a system image. The first Gradle run is about 11 minutes. A release build
 needs more memory than Gradle allows itself (it stopped on `OutOfMemoryError:
 Metaspace`); the script sets it.
 
-`versionCode` in `app.android.json` must go up for every upload to Play.
-`production` has `autoIncrement` in `eas.json`, which with `appVersionSource:
-local` writes the new number into `app.json` — into the copy the script throws
-away. So raise it by hand in `app.android.json` before a production build.
+`versionCode` must go up for every upload to Play. `production` has
+`autoIncrement` in `eas.json`: the build takes the number in
+`app.android.json`, adds one, builds with that, and writes it into `app.json` —
+the copy the script throws away. So **after a production build, write the
+number it built with into `app.android.json`** (the log says "Bumping
+expo.android.versionCode from 1 to 2"), or the next build makes the same number
+again and Play refuses it. The file says the number of the last bundle built:
+2 on 2026-12-24 (`percho-1.3.0-build2.aab`).
+
+`expo doctor` fails three checks in every build, iOS's too: `expo-asset` is
+not a direct dependency (it is there through `expo`), `expo-constants` is
+installed twice, and seven Expo packages are a patch behind. Each is a
+dependency change, so a fingerprint change: for an iOS store build.
 
 The emulator: `emulator -avd percho_pixel -no-window -no-audio`. A dev client
 opens on `http://10.0.2.2:<port>` (an `adb reverse` is lost when adb restarts);
@@ -205,6 +214,37 @@ typed by the person.
 
 Screenshots: phone, 16:9 to 9:16, at least two; the emulator's 1080×2400 is
 taken as is (`adb exec-out screencap -p`).
+
+## The first upload, step by step (owner, in Play Console)
+
+The first bundle of a new app has to be uploaded by hand in the browser; the
+API takes over only afterwards. The bundle: `~/Desktop/Percho-Android/` on the
+Mac mini.
+
+1. **Create app**: name `Percho`, default language English (United States),
+   App, Free; accept the declarations.
+2. **Testing → Closed testing → Create track** (or the ready "Alpha" track) →
+   **Testers**: make an email list with at least 12 Google accounts → save.
+3. **Create new release** on that track → let Play manage app signing (the
+   default) → upload the `.aab` → release name fills itself → release notes:
+   `First Android build of Percho.` → Save → Review release.
+4. Play lists what is still missing before it can go out to testers — the
+   "Set up your app" tasks: privacy policy, app access (give the demo client's
+   sign-in), ads (none), content rating, target audience (18+), data safety,
+   category and contact details, the store listing (text and screenshots
+   below). Fill them, then **Start rollout to Closed testing**. A first review
+   takes from hours to a few days.
+5. Send the testers the opt-in link from the Testers tab. Each must open it,
+   accept, and install from Play. **The 14 days count from when 12 have opted
+   in**, and they have to stay in.
+6. From **Setup → App signing**, copy the *App signing key certificate*'s
+   SHA-1 and SHA-256 back here: they go into `ANDROID_CERTS`, the Maps key, a
+   second Android OAuth client and the Firebase app (see "Signing"). Until
+   then, a build installed **from Play** opens no links in the app, shows a
+   blank map and cannot sign in with Google; a build installed from the file
+   here does all three.
+7. After the 14 days: Dashboard → **Apply for production access**, answer the
+   questions about the test, then make the production release.
 
 ## What only the owner can do
 
