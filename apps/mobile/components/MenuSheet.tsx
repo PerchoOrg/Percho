@@ -12,6 +12,7 @@ import { textStyles } from "../theme/typography";
 export function MenuSheet() {
 	const lines = useMenu((s) => s.lines);
 	const cancel = useMenu((s) => s.cancel);
+	const title = useMenu((s) => s.title);
 	const close = useMenu((s) => s.close);
 	const insets = useSafeAreaInsets();
 	return (
@@ -27,12 +28,17 @@ export function MenuSheet() {
 				accessibilityLabel={cancel}
 			/>
 			<View style={[styles.sheet, { paddingBottom: insets.bottom + 8 }]}>
+				{title ? (
+					<Text style={styles.title} numberOfLines={1}>
+						{title}
+					</Text>
+				) : null}
 				{(lines ?? []).map((line, i) => (
 					<Pressable
 						key={line.label}
 						style={({ pressed }) => [
 							styles.item,
-							i > 0 && styles.rule,
+							(i > 0 || !!title) && styles.rule,
 							pressed && styles.down,
 						]}
 						onPress={() => {
@@ -73,6 +79,14 @@ const styles = StyleSheet.create({
 		borderTopLeftRadius: 20,
 		borderTopRightRadius: 20,
 		backgroundColor: colors.surface,
+	},
+	title: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		textAlign: "center",
+		paddingHorizontal: 24,
+		paddingTop: 8,
+		paddingBottom: 14,
 	},
 	item: { minHeight: 56, justifyContent: "center", paddingHorizontal: 24 },
 	rule: {

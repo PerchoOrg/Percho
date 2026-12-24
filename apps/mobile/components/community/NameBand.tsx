@@ -18,7 +18,12 @@
  * drops a line, still at the right, when the two do not fit beside each other.
  */
 import { type ReactNode, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+	type LayoutChangeEvent,
+	StyleSheet,
+	View,
+	useWindowDimensions,
+} from "react-native";
 import { bandNameFit } from "../../lib/place/band-name";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -31,12 +36,15 @@ export function NameBand({
 	name,
 	place,
 	deck,
+	onLayout,
 }: {
 	name: string;
 	/** "Suwanee, GA" under a community's name; "Gwinnett County, GA" a city's. */
 	place?: string;
 	/** The way into the place's deck (`PlaceDeckLink`), when it has one. */
 	deck?: ReactNode;
+	/** Where the band ends, for the page's status bar on Android (`useStatusBacking`). */
+	onLayout?: (e: LayoutChangeEvent) => void;
 }) {
 	const { width } = useWindowDimensions();
 	const [measured, setMeasured] = useState<{
@@ -48,7 +56,7 @@ export function NameBand({
 			? bandNameFit(measured.width, width - 2 * SIDE)
 			: null;
 	return (
-		<View style={styles.band}>
+		<View style={styles.band} onLayout={onLayout}>
 			{/* The name on one line at its own size, never seen or read. */}
 			<View
 				style={styles.measure}

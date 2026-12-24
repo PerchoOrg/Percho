@@ -82,6 +82,7 @@ import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { PageBar } from "../../components/page-bar/PageBar";
+import { useStatusBacking } from "../../components/page-bar/status-backing";
 import { cityDetailUrl } from "../../lib/api/base";
 import {
 	cityTiles,
@@ -198,6 +199,7 @@ export default function CityScreen() {
 	const [reviewed, setReviewed] = useState(0);
 	// The film at the whole screen, in place, as the community page's (phase714).
 	const [filmFull, setFilmFull] = useState(false);
+	const status = useStatusBacking(filmFull || viewing !== null);
 	const scroller = useRef<ScrollView>(null);
 	const toggleFilmFull = () => {
 		if (!filmFull) scroller.current?.scrollTo({ y: 0, animated: false });
@@ -327,6 +329,7 @@ export default function CityScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				{...status.scroll}
 			>
 				{/* The community page's hero, as is (phase331): same height, glass
 				    buttons, sound toggle, and its chip strip — one chip per
@@ -390,10 +393,11 @@ export default function CityScreen() {
 					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
 				/>
 
-				<View style={styles.body}>
+				<View style={styles.body} onLayout={status.onBodyLayout}>
 					{/* The name, then the county with the way into the city's own deck
 					    (phase404.3) — its neighbourhoods. */}
 					<NameBand
+						onLayout={status.onBandLayout}
 						name={data.name}
 						{...(where ? { place: where } : {})}
 						{...(data.geoUnitId
@@ -474,6 +478,7 @@ export default function CityScreen() {
 					<WrongOnPage place={{ cityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
+			{status.backing}
 
 			<BottomSheet
 				visible={sheet !== null}

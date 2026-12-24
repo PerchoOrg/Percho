@@ -8,6 +8,8 @@
  * `fonts.*` — never a raw hex string, never a literal border radius.
  */
 
+import { DISPLAY_FAMILY } from "./display-family";
+
 // ─── Color (§0.3) ───────────────────────────────────────────────────
 export const colors = {
 	/**
@@ -513,8 +515,11 @@ export const radii = {
 // the family name Core Text registers. `displayFallback` keeps Georgia reachable
 // so a platform without New York still gets a serif rather than defaulting to
 // sans — see `serifStack()` in `typography.ts`, which is what call sites use.
+//
+// Android has no New York: there `DISPLAY_FAMILY` is the system `serif`
+// (`display-family.android.ts`, which Metro reads in this import's place).
 export const fonts = {
-	display: "New York",
+	display: DISPLAY_FAMILY,
 	displayFallback: "Georgia",
 	ui: "System",
 } as const;

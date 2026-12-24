@@ -14,4 +14,13 @@ describe("the Android menu", () => {
 		useMenu.getState().close();
 		expect(useMenu.getState().lines).toBeNull();
 	});
+
+	it("carries a title only when it is opened with one", () => {
+		const go = () => {};
+		useMenu.getState().open([{ label: "Call", go }], "Cancel", "Vivian Xue");
+		expect(useMenu.getState().title).toBe("Vivian Xue");
+		// The next menu does not inherit it.
+		useMenu.getState().open([{ label: "Report", go }], "Cancel");
+		expect(useMenu.getState().title).toBeNull();
+	});
 });

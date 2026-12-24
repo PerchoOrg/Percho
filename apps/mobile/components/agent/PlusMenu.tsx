@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.24,
 		shadowRadius: 17,
 		shadowOffset: { width: 0, height: 8 },
+		elevation: 8,
 	},
 	item: { minHeight: 50, justifyContent: "center", paddingHorizontal: 16 },
 	rule: {

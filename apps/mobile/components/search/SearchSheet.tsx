@@ -63,7 +63,15 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  * its own page in the sheet, the price, the home type and More stand in place.
  */
 import { Children, type ReactNode, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import {
+	PixelRatio,
+	Platform,
+	Pressable,
+	ScrollView,
+	StyleSheet,
+	View,
+} from "react-native";
+import { cellWidth } from "../../lib/search/cell-width";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
@@ -289,8 +297,14 @@ function Cells({
 	children: ReactNode;
 }) {
 	const [width, setWidth] = useState(0);
+	// Android's points are not whole pixels, and the exact share of the row
+	// comes back a hair too wide there: the last cell of each row wrapped.
 	const cell =
-		width > 0 ? (width - CELL_GAP * (columns - 1)) / columns : undefined;
+		width <= 0
+			? undefined
+			: Platform.OS === "android"
+				? cellWidth(width, columns, CELL_GAP, PixelRatio.get())
+				: (width - CELL_GAP * (columns - 1)) / columns;
 	return (
 		<View
 			style={styles.cellsRow}

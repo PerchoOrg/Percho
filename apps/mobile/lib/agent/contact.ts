@@ -3,13 +3,15 @@
  * opens the sheet that writes to them (`app/ask.tsx`, phase1137), about the
  * community it was tapped on. An agent the server sent without an id (a card
  * kept from before) gets the phone's own action sheet, as until then — Call
- * and Email, whichever they gave.
+ * and Email, whichever they gave. On Android, which has no action sheet, the
+ * app's own menu at the foot of the screen.
  */
 import { router } from "expo-router";
 import { ActionSheetIOS, Linking, Platform } from "react-native";
 import { type AskPlace, useAskStore } from "../../state/ask";
+import { useMenu } from "../../state/menu";
 import type { SpotlightBy } from "../feed/card-types";
-import { Alert, say } from "../lang/alert";
+import { say } from "../lang/alert";
 
 /** The community a button is on, as the sheet names it. */
 export function askPlace(c: {
@@ -58,8 +60,10 @@ export function contactAgent(by: SpotlightBy, place: AskPlace | null): void {
 		);
 		return;
 	}
-	Alert.alert(title, undefined, [
-		...ways.map((w, i) => ({ text: w.label, onPress: () => open(i) })),
-		{ text: "Cancel", style: "cancel" as const },
-	]);
+	// Android's own stand-in for the action sheet (`state/menu.ts`).
+	useMenu.getState().open(
+		ways.map((w) => ({ label: say(w.label), go: w.go })),
+		say("Cancel"),
+		title,
+	);
 }

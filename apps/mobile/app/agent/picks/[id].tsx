@@ -24,6 +24,7 @@ import {
 	ActivityIndicator,
 	Alert,
 	Image,
+	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -55,6 +56,7 @@ import {
 } from "../../../lib/agent/picks";
 import { shareOut } from "../../../lib/agent/share-out";
 import { useAgentStore } from "../../../state/agent";
+import { useMenu } from "../../../state/menu";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
@@ -108,6 +110,25 @@ export default function PickScreen() {
 
 	const more = () => {
 		if (!pick) return;
+		// Android sets an alert's three buttons out of order, across its two
+		// sides; there the app's own menu holds them, as written.
+		if (Platform.OS === "android") {
+			useMenu.getState().open(
+				[
+					pick.closed
+						? { label: "Open the link again", go: () => void setClosed(false) }
+						: {
+								label: "Close the link",
+								destructive: true,
+								go: () => askToClose(pick, () => void setClosed(true)),
+							},
+					{ label: "Delete this list", destructive: true, go: remove },
+				],
+				"Cancel",
+				pick.clientName,
+			);
+			return;
+		}
 		Alert.alert(pick.clientName, undefined, [
 			pick.closed
 				? { text: "Open the link again", onPress: () => void setClosed(false) }
