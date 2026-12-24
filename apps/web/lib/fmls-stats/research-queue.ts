@@ -74,6 +74,29 @@ export function researchQueue(input: {
   return { ready, held };
 }
 
+/**
+ * The targets by rank that hold research and whose film has not been started:
+ * what a board is made for next (phase1219). A row two targets share once.
+ */
+export function boardQueue(input: {
+  targets: QueueTarget[];
+  researched: ReadonlySet<string>;
+  started: ReadonlySet<string>;
+  nameIssue: (name: string) => string | null;
+}): QueueTarget[] {
+  const taken = new Set<string>();
+  return [...input.targets]
+    .sort((a, b) => a.rank - b.rank)
+    .filter((t) => {
+      const row = t.row;
+      if (!row || taken.has(row.id)) return false;
+      if (!input.researched.has(row.id) || input.started.has(row.id)) return false;
+      if (input.nameIssue(row.name)) return false;
+      taken.add(row.id);
+      return true;
+    });
+}
+
 /** A window by its length: "5h", "week". PURE. */
 export function windowName(w: CodexLimitWindow): string {
   const mins = w.windowDurationMins;

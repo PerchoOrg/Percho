@@ -29,115 +29,25 @@
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
-import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
-import {
-  type RunMark,
-  limitsLine,
-  researchQueue,
-  researchWait,
-  researchedOf,
-  startedOf,
-} from '../../apps/web/lib/fmls-stats/research-queue.js';
-import { type QueueRow, pickRow } from '../../apps/web/lib/fmls-stats/target-queue.js';
-import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
+import { limitsLine, researchWait } from '../../apps/web/lib/fmls-stats/research-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
 import { runResearch } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope.js';
 import { getRun } from '../../apps/web/lib/poi/tour-steps/shared.js';
-import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { readTargetQueue, targetDb } from './target-queue-rows.js';
 
-const PHASE = 1;
 const MINUTE = 60_000;
 /** A reset can come early, and the plan is shared: never sleep longer than this. */
 const LOOK_AGAIN_MS = 30 * MINUTE;
 /** A community that failed this often is left for a person; the next is taken. */
 const TRIES = 2;
 
-const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
-if (existsSync(file)) {
-  for (const m of readFileSync(file, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
-    const [, name, value] = m;
-    if (name && value !== undefined && !process.env[name]) {
-      process.env[name] = value.trim().replace(/^"|"$/g, '');
-    }
-  }
-}
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not found');
-  process.exit(1);
-}
-// biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
-const sb: any = createClient(url, key, { auth: { persistSession: false } });
+const sb = targetDb();
 
 const argv = process.argv.slice(2);
 const say = (line: string) => console.log(`${new Date().toISOString().slice(0, 16)}Z ${line}`);
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-/** The targets by rank, each with its Percho row, and what the runs say of them. */
-async function readQueue() {
-  const [targets, runs, rows] = await Promise.all([
-    readAllPages((from, to) =>
-      sb
-        .from('film_targets')
-        .select('fmls_key, name, city, form, rank, lat, lng')
-        .eq('phase', PHASE)
-        .eq('kind', 'community')
-        .order('rank')
-        .range(from, to),
-    ) as Promise<
-      Array<{
-        fmls_key: string;
-        name: string;
-        city: string;
-        form: string | null;
-        rank: number;
-        lat: number | null;
-        lng: number | null;
-      }>
-    >,
-    readAllPages((from, to) =>
-      sb
-        .from('community_tour_runs')
-        .select(
-          'community_id, status, ok:step_results->agent_research->agents->gemini_a->ok, spotlight:step_results->spotlight->>agent_film_id',
-        )
-        .order('id')
-        .range(from, to),
-    ) as Promise<RunMark[]>,
-    readAllPages((from, to) =>
-      sb
-        .from('communities')
-        .select('id, slug, name, lat, lng, source')
-        .not('lat', 'is', null)
-        .order('id')
-        .range(from, to),
-    ) as Promise<QueueRow[]>,
-  ]);
-  const started = startedOf(runs);
-  const researched = researchedOf(runs);
-  const worked = new Set([...started, ...researched]);
-  return researchQueue({
-    targets: targets.map((t) => ({
-      fmlsKey: t.fmls_key,
-      name: t.name,
-      city: t.city,
-      form: t.form as TargetForm | null,
-      rank: t.rank,
-      lat: t.lat,
-      lng: t.lng,
-      row: pickRow({ fmlsKey: t.fmls_key, lat: t.lat, lng: t.lng }, rows, worked),
-    })),
-    researched,
-    started,
-    nameIssue: communityNameIssue,
-  });
-}
+const readQueue = () => readTargetQueue(sb);
 
 /** The run research is kept on: one an earlier try left empty, or a new one. */
 async function runFor(communityId: string): Promise<string> {

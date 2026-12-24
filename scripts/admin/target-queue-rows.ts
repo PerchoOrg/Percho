@@ -1,0 +1,113 @@
+/**
+ * The phase's film targets with their Percho rows and what the runs say of
+ * them, read once for the two jobs that work through them by rank:
+ * `research-loop.ts` (phase1189) and `board-loop.ts` (phase1219).
+ *
+ * Runs as service role from scripts/admin/ (CLAUDE.md §3); the environment is
+ * the reference worktree's.
+ */
+
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { createClient } from '@supabase/supabase-js';
+import { communityNameIssue } from '../../apps/web/lib/communities/explore-audit.js';
+import {
+  type RunMark,
+  boardQueue,
+  researchQueue,
+  researchedOf,
+  startedOf,
+} from '../../apps/web/lib/fmls-stats/research-queue.js';
+import { type QueueRow, pickRow } from '../../apps/web/lib/fmls-stats/target-queue.js';
+import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
+import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+
+const PHASE = 1;
+
+/** A service client on the reference worktree's `.env.local`. */
+// biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
+export function targetDb(): any {
+  const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
+  if (existsSync(file)) {
+    for (const m of readFileSync(file, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
+      const [, name, value] = m;
+      if (name && value !== undefined && !process.env[name]) {
+        process.env[name] = value.trim().replace(/^"|"$/g, '');
+      }
+    }
+  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    console.error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not found');
+    process.exit(1);
+  }
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+/**
+ * The targets by rank, each with its Percho row: those still to research and
+ * those passed over (`researchQueue`), and those researched whose film has not
+ * been started (`boardQueue`).
+ */
+// biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
+export async function readTargetQueue(sb: any) {
+  const [targets, runs, rows] = await Promise.all([
+    readAllPages((from, to) =>
+      sb
+        .from('film_targets')
+        .select('fmls_key, name, city, form, rank, lat, lng')
+        .eq('phase', PHASE)
+        .eq('kind', 'community')
+        .order('rank')
+        .range(from, to),
+    ) as Promise<
+      Array<{
+        fmls_key: string;
+        name: string;
+        city: string;
+        form: string | null;
+        rank: number;
+        lat: number | null;
+        lng: number | null;
+      }>
+    >,
+    readAllPages((from, to) =>
+      sb
+        .from('community_tour_runs')
+        .select(
+          'community_id, status, ok:step_results->agent_research->agents->gemini_a->ok, spotlight:step_results->spotlight->>agent_film_id',
+        )
+        .order('id')
+        .range(from, to),
+    ) as Promise<RunMark[]>,
+    readAllPages((from, to) =>
+      sb
+        .from('communities')
+        .select('id, slug, name, lat, lng, source')
+        .not('lat', 'is', null)
+        .order('id')
+        .range(from, to),
+    ) as Promise<QueueRow[]>,
+  ]);
+  const started = startedOf(runs);
+  const researched = researchedOf(runs);
+  const worked = new Set([...started, ...researched]);
+  const input = {
+    targets: targets.map((t) => ({
+      fmlsKey: t.fmls_key,
+      name: t.name,
+      city: t.city,
+      form: t.form as TargetForm | null,
+      rank: t.rank,
+      lat: t.lat,
+      lng: t.lng,
+      row: pickRow({ fmlsKey: t.fmls_key, lat: t.lat, lng: t.lng }, rows, worked),
+    })),
+    researched,
+    started,
+    nameIssue: communityNameIssue,
+  };
+  return { ...researchQueue(input), boards: boardQueue(input) };
+}
