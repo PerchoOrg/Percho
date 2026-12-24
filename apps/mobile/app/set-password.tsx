@@ -16,7 +16,6 @@ import { useEffect, useState } from "react";
 import {
 	ActivityIndicator,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	StyleSheet,
 	View,
@@ -72,10 +71,7 @@ export default function SetPasswordScreen() {
 	}, [done]);
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			<PageBar onClose={() => router.back()} />
 			<View style={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
 				<PageTitle flush>Set a password</PageTitle>

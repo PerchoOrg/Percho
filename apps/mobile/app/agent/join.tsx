@@ -13,7 +13,6 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import {
 	KeyboardAvoidingView,
-	Platform,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -55,10 +54,7 @@ export default function JoinScreen() {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			{first ? (
 				<>
 					<Stack.Screen options={{ gestureEnabled: false }} />

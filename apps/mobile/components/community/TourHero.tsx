@@ -45,6 +45,7 @@ import {
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
 	Text as NativeText,
+	Platform,
 	Pressable,
 	StyleSheet,
 	View,
@@ -53,6 +54,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { awayDistance } from "../../lib/community/explore";
 import { useSubtitles } from "../../lib/lang/films";
+import { androidFilmBuffer } from "../../lib/media/buffer";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
@@ -258,6 +260,11 @@ function TourVideo({
 	});
 	const hold = useRef<{ at: number; until: number } | null>(null);
 	useFilmWatch(player, watchId, "page", true);
+	// Android holds a player's buffer on a heap with a ceiling (`buffer.ts`).
+	useEffect(() => {
+		if (Platform.OS !== "android") return;
+		player.bufferOptions = androidFilmBuffer(true);
+	}, [player]);
 
 	useEffect(() => {
 		setMuted(player, !soundOn);

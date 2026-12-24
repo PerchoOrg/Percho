@@ -27,7 +27,6 @@ import {
 	KeyboardAvoidingView,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
-	Platform,
 	Pressable,
 	StyleSheet,
 	View,
@@ -204,10 +203,7 @@ export function PhotoViewer({
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.overlay}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.overlay} behavior="padding">
 			<View style={[styles.bar, { paddingTop: insets.top }]}>
 				<Pressable
 					onPress={onClose}

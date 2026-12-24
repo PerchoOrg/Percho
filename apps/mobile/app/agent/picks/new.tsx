@@ -63,7 +63,6 @@ import {
 	Alert,
 	KeyboardAvoidingView,
 	PanResponder,
-	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -518,7 +517,7 @@ export default function SendPicksScreen() {
 	return (
 		<KeyboardAvoidingView
 			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
+			behavior="padding"
 			{...swipe.panHandlers}
 		>
 			<Stack.Screen options={{ gestureEnabled: false }} />

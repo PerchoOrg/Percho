@@ -12,7 +12,15 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { VideoView, useVideoPlayer } from "expo-video";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+	Image,
+	Platform,
+	Pressable,
+	StyleSheet,
+	Text,
+	View,
+} from "react-native";
+import { androidFilmBuffer } from "../../lib/media/buffer";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { colors, explore, fonts, radii } from "../../theme/tokens";
 
@@ -58,6 +66,12 @@ export function SpotlightPlayer({
 		p.loop = true;
 		p.muted = false;
 	});
+	// Android holds a player's buffer on a heap with a ceiling (`buffer.ts`); a
+	// client's picks have a film for every place.
+	useEffect(() => {
+		if (Platform.OS !== "android") return;
+		player.bufferOptions = androidFilmBuffer(playing);
+	}, [player, playing]);
 	const reached = useRef(0);
 	const told = useRef(onReach);
 	told.current = onReach;

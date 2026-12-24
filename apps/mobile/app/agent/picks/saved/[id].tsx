@@ -19,7 +19,6 @@ import {
 	Alert,
 	Image,
 	KeyboardAvoidingView,
-	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -148,10 +147,7 @@ export default function SavedPicksScreen() {
 	};
 
 	return (
-		<KeyboardAvoidingView
-			style={styles.screen}
-			behavior={Platform.OS === "ios" ? "padding" : undefined}
-		>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			<PageBar
 				{...(editing
 					? { onClose: () => setEditing(false), discLabel: "Cancel" }
