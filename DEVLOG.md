@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 01:34 UTC — phase1214.2: the translation job ran by the clock for the first time; the facts come after the films, some four hours on
+
+**Seen**: `com.percho.translate` started by itself at 01:23 UTC on its new `StartCalendarInterval` (`runs = 1`, exit 0) and stopped at its $1 cap ($1.05): 80 of the 268 films' subtitles done, two lines left in English by its own checks.
+**Read right**: "1975 left in English, the answer did not match" is the cap, not a fault — films go first, and nothing is asked once the money is spent. At $0.0125 a film's language the other 188 are about $2.35, so three more runs; the 1,975 page lines (a community's facts among them) and 1,134 notes begin in the run after. The $3.50 written in phase1214 was low: about $4.50 in all, the lines' part not measured yet.
+**Until then** a list sent in another language shows its facts in English. No list is in another language today.
+**Next steps**: read the log after about 06:23 UTC for "page lines".
+
 ## 2026-12-24 01:24 UTC — phase1215: simulator and dev-client builds are made on this Mac, free; the store version is built once
 
 **Objective**: owner: 「我的expobuild额度好像用完了 怎么能省着点？」, then 「好装上」 (CocoaPods and fastlane, and a local simulator build tried).
