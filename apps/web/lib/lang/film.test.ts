@@ -7,6 +7,7 @@ import {
   filmSource,
   putOnFilm,
   sha,
+  spaced,
   strangeWord,
   tooWide,
 } from './film';
@@ -65,6 +66,18 @@ describe('strangeWord', () => {
     const source = 'Dalton State is a public college\nin Ellijay';
     expect(strangeWord(source, 'Dalton State는 공립대학입니다')).toBeNull();
     expect(strangeWord(source, '공립대학입니status')).toBe('status');
+  });
+  it('finds a word of the sentence left in English, and not one inside a name', () => {
+    const source = 'Benjamin Banneker is less than 2 miles from here\nThe Collection at the Avenue';
+    expect(strangeWord(source, '在 Feldwood 路上，距 here不到2英里')).toBe('here');
+    expect(strangeWord(source, '去 The Collection at the Avenue 购物')).toBeNull();
+  });
+});
+
+describe('spaced', () => {
+  it('sets a name off from the Chinese beside it, and leaves figures as they are', () => {
+    expect(spaced('在Burdett Park踢球')).toBe('在 Burdett Park 踢球');
+    expect(spaced('Lambert 高中于2009年开校')).toBe('Lambert 高中于2009年开校');
   });
 });
 

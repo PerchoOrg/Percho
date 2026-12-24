@@ -19,7 +19,7 @@
  *           the note under each place on the page after a film. Thousands of
  *           short lines, in batches.
  *
- * Every word of it by Codex, on the owner's subscription (phase1219; owner,
+ * Every word of it by Codex, on the owner's subscription (phase1220; owner,
  * 2026-12-24: 「所有都走codex 包括所有旧的」 — Opus, Gemini Carbon and Flash until
  * then). Nothing here is paid for by the call, and nothing paid stands in when
  * the plan's allowance is spent: what was not answered stays in English and is
@@ -75,7 +75,7 @@ const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
 const MODEL = 'gpt-6.3-astra';
 /** What a program wrote; a line a person has corrected carries no such name and is never replaced. */
 const BY_A_MODEL = /^(claude|gemini|gpt)-/;
-const AT_ONCE = 8;
+const AT_ONCE = 12;
 const LINES_A_CALL = 30;
 /** More questions than this in one run, and their chats are not kept in the Codex app. */
 const LISTED = 40;
@@ -195,6 +195,12 @@ number | the line
 where number is the English subtitle the line comes up with. It stays until the next line. The first is 0; numbers go up.`;
 }
 
+/** "12 | the line", and "12 the line": Codex leaves the bar out now and then. */
+function numbered(row: string): { n: number; text: string } | null {
+  const [, n, text] = /^\s*(\d+)(?:\s*[|｜]|\s)\s*(.+?)\s*$/.exec(row) ?? [];
+  return n !== undefined && text ? { n: Number(n), text } : null;
+}
+
 /**
  * The answer's rows as lines of the film, each kept until the next one starts.
  * Two rows given the same start are set one English line apart, later where
@@ -202,8 +208,8 @@ where number is the English subtitle the line comes up with. It stays until the 
  */
 function filmLines(text: string, count: number): [number, number, string][] {
   const rows = text.split('\n').flatMap((row) => {
-    const [, n, words] = /^\s*(\d+)\s*\|\s*(.+?)\s*$/.exec(row) ?? [];
-    return n !== undefined && words ? [{ from: Number(n), words }] : [];
+    const { n, text: words } = numbered(row) ?? {};
+    return n !== undefined && words ? [{ from: n, words }] : [];
   });
   let next = 0;
   for (const row of rows) {
@@ -345,7 +351,7 @@ async function main() {
   const { runCodex } = await import('../../apps/web/lib/insights/codex.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
   const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
-  const { filmLinesProblem, filmSource, sha, strangeWord, tooWide } = await import(
+  const { filmLinesProblem, filmSource, sha, spaced, strangeWord, tooWide } = await import(
     '../../apps/web/lib/lang/film.js'
   );
   const { aroundLines, cityLines, communityLines } = await import(
@@ -476,7 +482,7 @@ async function main() {
             todo.length <= LISTED,
           );
           if (answer === null) return;
-          const lines = filmLines(answer, subtitles.length);
+          const lines = filmLines(lang === 'zh' ? spaced(answer) : answer, subtitles.length);
           const wide = tooWide(lines);
           if (wide.length > 0) {
             const shorter = await ask(
@@ -488,9 +494,9 @@ async function main() {
               todo.length <= LISTED,
             );
             for (const row of (shorter ?? '').split('\n')) {
-              const [n, text] = row.split('|').map((c) => c.trim());
+              const { n, text } = numbered(row) ?? {};
               const line = wide[Number(n) - 1];
-              if (line && text) line[2] = text;
+              if (line && text) line[2] = lang === 'zh' ? spaced(text) : text;
             }
           }
           const slip =
@@ -589,7 +595,8 @@ async function main() {
         await write(
           batch.flatMap((source, i) =>
             missing(source).flatMap((lang) => {
-              const words = said.get(i + 1)?.[lang];
+              const answered = said.get(i + 1)?.[lang];
+              const words = answered && lang === 'zh' ? spaced(answered) : answered;
               const slip = lang === 'zh' || lang === 'ko' ? strangeWord(source, words ?? '') : null;
               return words && !slip
                 ? [
