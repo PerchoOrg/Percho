@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-24 08:45 UTC — phase1235: which row is a target's is settled by rule; no target waits for a name
+## 2026-12-24 08:22 UTC — phase1235: which row is a target's is settled by rule; no target waits for a name
 
 **Owner**, on the 242 targets phase1233 left for him (116 with a like-named row near and no row, 117 matched to a row of another name, 9 to a plat's name): 「你来定」 — I had offered "a new row when in doubt". Also: 「我一会儿就可以重置」 of the Codex week, on the share research leaves the boards — nothing changed for that: the share stays, and after a reset the loop goes on by itself at its next look.
 **The rule** (`settleRow`, `ownRowFarther`, `nearlySameName` in `target-queue.ts`, tested), applied by the one reader of both loops:
@@ -40,29 +40,6 @@ rotation, not on the way in.
 **So**: nothing is held for a name by either loop; `rowConflict` and the two loops' own `sameName` holds are gone. 219 more rows to be made at the next round; 1,855 to research in all; the board loop's twelve held of phase1219 come back to it — two through their own row (Hunters Glen, Brandon Mill Farms), the rest after a row and a research of their own.
 **What it costs**: where the county's row and FMLS's name are one place under two spellings the rule cannot see through (Marina Bay / Marina Bay on Lanier), there are now two rows — the new one gets the research and the film, the county's stays as it was. That is the side he let me err on.
 **Checks**: typecheck clean; web 2804 and mobile 1579 tests (the conflict tests replaced by the rule's); unreachable ok; both lists read dry before the merge.
-
-
-## 2026-12-24 08:50 UTC — phase1233: every community that sells five a year is a target; rows are made without asking; research leaves the boards their share
-
-**Owner**, to phase1230's count: 「做这部分」 on "every community that sells five a year, filmed, is about 45% of the volume in 2,731 films"; on the targets with no Percho row: 「没有就建 不用再问了 除非有conflict」.
-**A third list**: `buildTargets().smaller` — the communities of any city that sell five to ten a year, one place by the same test; `film:targets --phase 3 [--apply]`. 1,821 communities (1,340 with a row by name). The research loop reads lists 1, 2, 3 in that order (#2000 + rank for the third).
-**Rows without asking** (`makeMissingRows` in `target-queue-rows.ts`, called by the research loop before each round): a target with no row gets one at the middle of its sales — its name with the small words small (`tidyName`), a free slug, city, county, `source: 'fmls'` — and `community:profile <slug…> --apply` writes its page. **The conflict he excepted** is `rowConflict`: a row within 8 km whose name is the target's or holds every telling word of it (The Realm Master Condo for Realm; a target's own row five kilometres from its sales). Those get no row and are named by `research:loop --list` for him. On phase 1's 98 that rule would have stopped 26, of which I judged 16 to be other places: it asks more than it must, on purpose.
-**A migration**: `communities.source` may be `fmls` (20261224080000). The 96 rows made by hand as `agent` on 2026-12-24 are set to it, so every row made for a target can be found.
-**The boards' share** — not asked for; he had said 「不留」 to a share kept for the films on 2026-12-23, before there was a board loop. Three lists are about 2,200 researches, some 62M tokens, nine tenths of a Codex week; the week stood near half. Unchecked, research would have spent it in a few hours and stopped the board loop — ten an hour on his word — until 2026-12-30. So research waits once the week is at 100% less what the boards still to make need (`keptForBoards`: 0.13% a board and three points; 28% with 190 left) and goes on as they are made or the week turns. One word from him removes it.
-**Also mended, mine to mend**: `/admin` communities. Research ahead gave hundreds of communities a run, and the page sent every such id in one request's address — 637 ids were refused when tried by hand (`fetch failed`, `Bad Request`); production logged no error in the last six hours, so it had not yet broken there. It also read one page of runs and of cuts where there are now 947 and 1,103: the oldest films were falling off. Now every row is read (`readAllPages`), ids go a hundred to a request (`inLists`), and a community that was only researched is not asked for places or a refused plan. Tried against today's rows: 412 ids in five requests, no error.
-**Checks**: typecheck clean; web 2767 and mobile 1563 tests (5 new); unreachable ok; lint has main's older errors (web 9, mobile 2), the changed files clean. The admin page's new reads tried by hand against production rows; the page itself not opened (no sign-in).
-**Not done**: `db:types` after the migration — the column's type is `string` before and after.
-
-
-## 2026-12-24 08:10 UTC — phase1231: the in-town films told two ways, for his judgment (`/demos/intown-tellings-v1`); a cause corrected
-
-**Owner**, on the in-town neighbourhoods told as a community with its own act: 「给我看视频我来判断」.
-**The page**: the nineteen films of phase1200's twenty that are cut (Peachtree Hills was sent back), each playing from Stream with its lines under it, in three groups.
-**Corrected** — phase1230 put all of them down to `isPlainNeighborhood` reading a wrong row. Checked film by film, it is two causes:
-- Four have no target pointing at their row (Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park), so the plan never took them for a plain neighbourhood. That is the fault.
-- Five are known as plain (Drew Valley, East Lake, Historic Brookhaven, North Buckhead, Tuxedo Park) and were still told by their own story because fewer than three places lie within half a mile (`TELLING_MIN_NEAR` within `TELLING_NEAR_M`). That is the rule, working.
-- The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
-**Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
 
 
 ## 2026-12-24 08:07 UTC — phase1234: Android push — the code, a Firebase project, the server's key; Google sign-in still wants one client made by hand
@@ -79,6 +56,18 @@ rotation, not on the way in.
 **Also**: phase1232's entry stood above phase1231's with an earlier time and `devlog-order.test.ts` failed on main since that merge (mine); the entries are in order of their times again.
 **Checks**: typecheck clean; tests green (web 2803, mobile 1579); unreachable ok; lint has main's nine older errors. No iOS fingerprint source touched.
 
+## 2026-12-24 08:00 UTC — phase1233: every community that sells five a year is a target; rows are made without asking; research leaves the boards their share
+
+**Owner**, to phase1230's count: 「做这部分」 on "every community that sells five a year, filmed, is about 45% of the volume in 2,731 films"; on the targets with no Percho row: 「没有就建 不用再问了 除非有conflict」.
+**A third list**: `buildTargets().smaller` — the communities of any city that sell five to ten a year, one place by the same test; `film:targets --phase 3 [--apply]`. 1,821 communities (1,340 with a row by name). The research loop reads lists 1, 2, 3 in that order (#2000 + rank for the third).
+**Rows without asking** (`makeMissingRows` in `target-queue-rows.ts`, called by the research loop before each round): a target with no row gets one at the middle of its sales — its name with the small words small (`tidyName`), a free slug, city, county, `source: 'fmls'` — and `community:profile <slug…> --apply` writes its page. **The conflict he excepted** is `rowConflict`: a row within 8 km whose name is the target's or holds every telling word of it (The Realm Master Condo for Realm; a target's own row five kilometres from its sales). Those get no row and are named by `research:loop --list` for him. On phase 1's 98 that rule would have stopped 26, of which I judged 16 to be other places: it asks more than it must, on purpose.
+**A migration**: `communities.source` may be `fmls` (20261224080000). The 96 rows made by hand as `agent` on 2026-12-24 are set to it, so every row made for a target can be found.
+**The boards' share** — not asked for; he had said 「不留」 to a share kept for the films on 2026-12-23, before there was a board loop. Three lists are about 2,200 researches, some 62M tokens, nine tenths of a Codex week; the week stood near half. Unchecked, research would have spent it in a few hours and stopped the board loop — ten an hour on his word — until 2026-12-30. So research waits once the week is at 100% less what the boards still to make need (`keptForBoards`: 0.13% a board and three points; 28% with 190 left) and goes on as they are made or the week turns. One word from him removes it.
+**Also mended, mine to mend**: `/admin` communities. Research ahead gave hundreds of communities a run, and the page sent every such id in one request's address — 637 ids were refused when tried by hand (`fetch failed`, `Bad Request`); production logged no error in the last six hours, so it had not yet broken there. It also read one page of runs and of cuts where there are now 947 and 1,103: the oldest films were falling off. Now every row is read (`readAllPages`), ids go a hundred to a request (`inLists`), and a community that was only researched is not asked for places or a refused plan. Tried against today's rows: 412 ids in five requests, no error.
+**Checks**: typecheck clean; web 2767 and mobile 1563 tests (5 new); unreachable ok; lint has main's older errors (web 9, mobile 2), the changed files clean. The admin page's new reads tried by hand against production rows; the page itself not opened (no sign-in).
+**Not done**: `db:types` after the migration — the column's type is `string` before and after.
+
+
 ## 2026-12-24 07:58 UTC — phase1232: Android towards release — a release build made here, the site vouches for the app, Play behind a switch, the release book
 
 **Objective**: owner: 「你是安卓专员 把安卓做到可以上线的程度 中间不要停」. This is the part that needs no emulator: the build that Play takes, the links, the store switch, and `docs/android-release.md`. Two subagents run beside it (the look and the map marks on the emulator; push through Firebase), each on a branch of its own, merged after a read.
@@ -94,6 +83,17 @@ rotation, not on the way in.
 **Decisions**: the overlay stays to release and after — the Android runtime is computed with it, and the script proves the two agree; moving the block into `app.json` is for an iOS store build. The Data safety table is drawn from the permission texts and the walk, not a line-by-line read; the doc says so.
 **Checks**: typecheck clean; tests green (web 2767, mobile 1563); unreachable ok; lint has main's nine older errors. iOS fingerprint `41f0fa0a…` with all of this in the tree.
 **Next steps**: the release build on the emulator once the look's subagent is off it (memory again, links verified against the live file, the Spotlight after the camera); merge the two branches; screenshots for Play.
+
+## 2026-12-24 07:53 UTC — phase1231: the in-town films told two ways, for his judgment (`/demos/intown-tellings-v1`); a cause corrected
+
+**Owner**, on the in-town neighbourhoods told as a community with its own act: 「给我看视频我来判断」.
+**The page**: the nineteen films of phase1200's twenty that are cut (Peachtree Hills was sent back), each playing from Stream with its lines under it, in three groups.
+**Corrected** — phase1230 put all of them down to `isPlainNeighborhood` reading a wrong row. Checked film by film, it is two causes:
+- Four have no target pointing at their row (Ashford Park, Druid Hills, East Atlanta Village, Morningside/Lenox Park), so the plan never took them for a plain neighbourhood. That is the fault.
+- Five are known as plain (Drew Valley, East Lake, Historic Brookhaven, North Buckhead, Tuxedo Park) and were still told by their own story because fewer than three places lie within half a mile (`TELLING_MIN_NEAR` within `TELLING_NEAR_M`). That is the rule, working.
+- The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
+**Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
+
 
 ## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
 
