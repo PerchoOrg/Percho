@@ -28,7 +28,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-24 16:10 UTC — phase1248: a told film is a film of pictures — the rule on main; the board loop to start again
+## 2026-12-24 16:10 UTC — phase1252: a told film is a film of pictures — the rule on main; the board loop to start again
+
+**Number**: committed and merged as "phase1248" (`d29fc4f11`, `2d6220461`), a number the Android release check already held — I read the count and pushed in one command. The work is phase1252; the commits keep their wrong name.
 
 **Owner**, on `/demos/rich-films-v1` (phase1247): 「上 - 再把新加的规则说一遍 补之前内容不足的」.
 **On main** (the four files as tried on Deerlake, Thompson Ridge and Williams Park; untouched on `main` since):
