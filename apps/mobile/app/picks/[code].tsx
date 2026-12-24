@@ -36,7 +36,8 @@ import {
  * the answers given on the web page before are taken in when the list opens.
  *
  * A card runs as the web page's does since phase926 (phase947): name, the
- * agent's line, the three figures as tiles, "N homes for sale in your budget"
+ * agent's line, the figures as tiles, what research found about the community
+ * (phase1214), "N homes for sale in your budget"
  * (with how many are new, phase951) as a full-width button, the answers, then "Explore this neighborhood" at
  * the foot — the app's own page standing for the web's Highlights / Map / Tools.
  *
@@ -69,6 +70,7 @@ import { InLanguage, Text, TextInput } from "../../components/Text";
 import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { ui } from "../../components/agent/picks/flow-ui";
+import { FactsInCard } from "../../components/community/Facts";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import { FactsBlock } from "../../components/you/FactsBlock";
 import {
@@ -90,6 +92,7 @@ import { shareOut } from "../../lib/agent/share-out";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { askForPush } from "../../lib/push/device";
 import { SHARE_HOST } from "../../lib/share/share-link";
+import { trackUsage } from "../../lib/usage/track";
 import {
 	type BuyerPickPage,
 	type BuyerPickPlace,
@@ -623,6 +626,19 @@ function PlaceCard({
 						<Figure key={f} {...figureParts(f)} />
 					))}
 				</View>
+				{place.placeFacts ? (
+					<FactsInCard
+						facts={place.placeFacts}
+						onOpen={() => {
+							if (!preview)
+								trackUsage({
+									type: "facts_open",
+									from: "picks",
+									place: place.slug,
+								});
+						}}
+					/>
+				) : null}
 
 				{city ? null : homes.length > 0 ? (
 					<Pressable
