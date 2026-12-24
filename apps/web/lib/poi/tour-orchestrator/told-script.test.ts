@@ -9,6 +9,7 @@ import {
   keepStops,
   readScript,
   scriptPrompt,
+  toldSeconds,
   toldShots,
   withoutPaperwork,
 } from './told-script';
@@ -282,13 +283,48 @@ describe('fillLines', () => {
     expect(scriptPrompt(schools)).toContain('That line may have 16 words over one picture');
   });
 
-  it('asks the writer for a picture every four or five seconds', () => {
+  it('plays three pictures of a place and no more, and of the community as many as it has', () => {
+    const park = stop('park', 'lawn', 'pond', 'swings', 'bridge');
+    const lines = [{ stop: 1, text: words(40), shots: [park.shots[0] as S, park.shots[1] as S] }];
+    expect(fillLines(lines, [park], 90)[0]?.shots.map((s) => s.photo_id)).toEqual([
+      'lawn',
+      'swings',
+      'pond',
+    ]);
+    const own = {
+      ...home,
+      shots: ['roofs', 'street', 'porch', 'gate', 'lawns'].map((x) => shot(x, 'own')),
+    };
+    const opening = [{ stop: 1, text: words(40), shots: [own.shots[0] as S] }];
+    expect(fillLines(opening, [own], 90)[0]?.shots).toHaveLength(5);
+  });
+
+  it('asks the writer for a picture every three or four seconds, as far as the pictures go', () => {
+    // Five pictures in all: two of the neighborhood, one sign, two of the gym.
     const p = scriptPrompt(ask);
-    expect(p).toContain('about 20 of them');
-    expect(p).toContain('10 to 14 stops');
-    expect(p).toContain(
-      'over one picture has 9 words at most; over two, 19; over three, 30; over four, 40',
-    );
+    expect(p).toContain('about 37 words in all, never over 47');
+    expect(p).toContain('about 7 of them, three to four and a half seconds each');
+    expect(p).toContain('never more than 3 of one place');
+    expect(p).toContain('over one picture has 9 words at most; over two, 19; over three, 30;');
+    const many = {
+      ...ask,
+      stops: [
+        home,
+        ...'abcdefghijkl'.split('').map((x) => stop(x, `${x}1`, `${x}2`, `${x}3`, `${x}4`)),
+      ],
+    };
+    expect(scriptPrompt(many)).toContain('about 26 of them');
+    expect(scriptPrompt(many)).toContain('10 to 14 stops');
+  });
+
+  it('shares a line out evenly when one of its pictures is left long beside a short one', () => {
+    const pool = stop('pool', 'lanes', 'slide');
+    const lines = [{ stop: 1, text: `${words(16)} Permanent marker.`, shots: pool.shots as S[] }];
+    expect(held(lines)).toEqual([7.5, 2]);
+    const filled = fillLines(lines, [pool], 90);
+    expect(filled[0]?.shots.map((s) => s.photo_id)).toEqual(['lanes', 'slide']);
+    expect(Math.max(...held(filled))).toBeLessThanOrEqual(5);
+    expect(onScreenS(held(filled))).toBeLessThanOrEqual(onScreenS(held(lines)));
   });
 
   it('does not cut a clip made before, which is as long as it is', () => {
@@ -331,6 +367,35 @@ describe('fillTold', () => {
     expect(
       fillTold(film, { ...script, segments: [script.segments[0]] as never }, [home, gym], 90),
     ).toBeNull();
+  });
+});
+
+describe('toldSeconds', () => {
+  it('runs as its telling runs, and longer while there are pictures for it, to ninety', () => {
+    const places = (n: number) =>
+      Array.from({ length: n }, (_, i) => stop(`p${i}`, `${i}a`, `${i}b`, `${i}c`, `${i}d`));
+    // Two of the neighborhood, counted once though it opens and closes the film.
+    expect(toldSeconds(65, [home, ...places(2), home])).toBe(65);
+    // Three of a place, never its fourth: 2 + 7 × 3 = 23 pictures.
+    expect(toldSeconds(65, [home, ...places(7)])).toBe(81);
+    expect(toldSeconds(65, [home, ...places(12)])).toBe(90);
+  });
+});
+
+describe('readScript and three of a place', () => {
+  const park = stop('park', 'lawn', 'pond', 'swings', 'bridge');
+  const film = { ...ask, stops: [home, park, home] };
+  it('keeps three of the four pictures the writer named for a place', () => {
+    const s = readScript(
+      script([
+        first,
+        { stop: 2, text: words(30), pictures: ['p3', 'p4', 'p5', 'p6'] },
+        { stop: 3, text: 'That porch looks like a stage.', pictures: ['p2'] },
+      ]),
+      film,
+    );
+    expect(s?.lines[1]?.shots.map((x) => x.photo_id)).toEqual(['lawn', 'pond', 'swings']);
+    expect(s?.problems).toEqual([]);
   });
 });
 

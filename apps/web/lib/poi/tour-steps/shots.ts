@@ -150,8 +150,11 @@ const CLIPS_BY_BUCKET: Record<string, number> = {
   other: 1,
 };
 const DEFAULT_CLIPS_PER_POI = 2;
-/** Pictures of one place a told film's writer is shown. */
-const ROOMY_CLIPS_PER_POI = 4;
+/**
+ * Pictures of one place a told film's writer is shown, which is as many as a
+ * film plays of one (`PLACE_PICTURES` — owner 2026-12-24: 「同一个地方不要超过三张」).
+ */
+const ROOMY_CLIPS_PER_POI = 3;
 
 function clipsAllowedFor(bucket: string | null | undefined): number {
   return CLIPS_BY_BUCKET[bucket ?? ''] ?? DEFAULT_CLIPS_PER_POI;
@@ -1318,7 +1321,10 @@ export async function computeFinalShots(
     if (live > 0) availableByAmenity.set(amenity, (availableByAmenity.get(amenity) ?? 0) + live);
   }
   const amenitySlots = communityActSlots(availableByAmenity, {
-    budget: roomy ? 2 * COMMUNITY_ACT_CLIP_BUDGET : COMMUNITY_ACT_CLIP_BUDGET,
+    // A told film's writer is shown all of the community there is: three of
+    // each thing it has, no count for the whole (owner 2026-12-24: 「一个
+    // community没有照片数量上线 时间最长是90秒」). It was sixteen.
+    budget: roomy ? Number.POSITIVE_INFINITY : COMMUNITY_ACT_CLIP_BUDGET,
     ceiling: clipsAllowedFor('amenities'),
     ...(roomy ? { streets: COMMUNITY_ACT_CLIP_BUDGET } : {}),
   });

@@ -47,6 +47,7 @@ import {
   keepStops,
   readScript,
   scriptPrompt,
+  toldSeconds,
   toldShots,
   withoutPaperwork,
 } from '../tour-orchestrator/told-script';
@@ -1662,7 +1663,7 @@ async function tellFilm(
       : { chains: (await chainsNear(sb, run.entity_id)).map((chain) => chain.name) }),
     stops: told,
     facts,
-    seconds: of.seconds ?? tellingSeconds(telling),
+    seconds: of.seconds ?? toldSeconds(tellingSeconds(telling), told),
     year: new Date().getFullYear(),
     unseenSchools: (
       await unseenSchoolsOf(

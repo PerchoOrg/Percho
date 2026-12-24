@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-24 17:52 UTC — phase1256: three pictures of a place and no more; no count for the community's own; a picture every three or four seconds; ninety seconds the only limit on length
+
+**Owner**, on the counts of phase1254: 「同一个地方不要超过三张」 and 「一个community没有照片数量上线 时间最长是90秒 你去看看之前做的有些肯定比20个多 不知道为啥变成最多16了 不要因为自己定的这种规则影响内容丰富度」.
+**Looked, as he said**: the 260 films on show cut before the script came first play 24 pictures at the median (13 to 36; 200 of them more than twenty), each 3.5 s (3 to 4.5), 78 s; 7 of the community itself at the median, 16 at the most. So "about twenty, four or five seconds each" (phase1252) was itself under what the films had been, and three numbers in it were mine, not his:
+- **16 of the community's own** was `2 * COMMUNITY_ACT_CLIP_BUDGET` — the pool a told film's writer is shown (phase1146), twice the eight an older film's own act was cut to. Now no count (`shots.ts`): three of each thing the community has (`clipsAllowedFor('amenities')`, as before), whatever that comes to.
+- **A still split only past 5 s** — I had moved it from the 4.5 he said 「好」 to, calling Williams Park's 29 pictures at three seconds too fast; the films he remembers run at 3.5. Back to 4.5 (`TOLD_STILL_AIM_S`): a split still is held three seconds or more.
+- **A film as long as its telling** (a guide's 65 s, one story's 80) whatever it had to show. Now `toldSeconds`: its telling's length, and longer while its stops hold the pictures — three of a place, all of the community's — at 3.5 s a picture, to ninety.
+**His rule of three** (`PLACE_PICTURES`): the writer is shown three pictures of a place (`ROOMY_CLIPS_PER_POI` 4 → 3), names three at most for its line (`readScript` keeps three), and `fillLines` stops a line at three. The stop that is the community itself has no count, in the brief, the check or the fill.
+**The brief**: about one picture every 3.5 s (26 in 90 s), "three to four and a half seconds each"; the words asked for are no more than the pictures carry (9 over one, 19 over two, 30 over three), so a place with little is a short film and nothing is padded.
+**Also** (`fillLines`): a line whose pictures are held unevenly with one still left long — "Permanent marker." two seconds, the sentence before it eight; or "D.R. Horton", which the sentence reader takes for two sentences — is shared out evenly between its pictures, all of the one place.
+**Not touched, and his to say**: the community's streets are still eight pictures at most in the pool (`streets`, phase1139), and sixteen places are offered (`TELLING_PLACES`) — both mine; with ninety seconds neither is what stops a film today.
+**Tried on the three**, each on a trial copy of its board's run, since deleted (before the evening-out was added): Deerlake 20 → 27 pictures, 13 of its own for 6, 3.5 s each at the median, 89.5 s; Thompson Ridge 14 → 20, 10 of its own for 7, 84 s for 59 (told by a guide); Williams Park 22 → 24, 4 s, 85 s. No place has more than three.
+**Checks**: web typecheck clean; `lib/poi` 818 tests (seven new or changed); biome clean on the changed files.
+**Next steps**: the reference worktree to `main` so the loop's next batch is made by it; the films on show filled again by it (no writer); the boards waiting planned again — about seventy-five, a plan of the Codex week each (67% before the 17:09 batch).
+
 ## 2026-12-24 17:46 UTC — phase1255: Greater Atlanta and Greater Seattle drawn — the card, the film in five chapters, the Explore page (`/demos/area-films-v1`); no app code, no film made
 
 **Objective**: the owner's answers on what an area film is for, then 「给我出亚特兰大地区和西雅图地区的demo」. His view (same day, in chat): a family moving to a city it does not know asks ten things (which areas, what the budget buys, safety, schools, commute, daily convenience, a community's feel, weekends, long-term cost, the biggest downside); the three he weighs most are *Where should I live?*, *What is it like to live here?*, *Why here over somewhere else?*; the product's direction is 「帮助用户从一个陌生的城市，逐步缩小到 3–5 个真正适合自己的社区」. So an area film is the mouth of that funnel — "where in Atlanta", not "why Atlanta" — which takes back the Work / Climate chapters I had put to him.
