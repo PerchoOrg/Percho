@@ -66,6 +66,7 @@ describe('strangeWord', () => {
     const source = 'Dalton State is a public college\nin Ellijay';
     expect(strangeWord(source, 'Dalton State는 공립대학입니다')).toBeNull();
     expect(strangeWord(source, '공립대학입니status')).toBe('status');
+    expect(strangeWord('At Roswell and Abernathy roads', 'Abernathy Road 路口')).toBeNull();
   });
   it('finds a word of the sentence left in English, and not one inside a name', () => {
     const source = 'Benjamin Banneker is less than 2 miles from here\nThe Collection at the Avenue';
