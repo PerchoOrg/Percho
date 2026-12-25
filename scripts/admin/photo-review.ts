@@ -33,7 +33,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { OFF_AIR_AT } from '../../apps/web/lib/poi/tour-steps/assemble';
-import { passBoard, sendBack } from '../../apps/web/lib/review/boards';
+import { holdBoard, passBoard, sendBack } from '../../apps/web/lib/review/boards';
 import {
   PAGE_FILMS,
   type PageFilm,
@@ -230,6 +230,10 @@ async function apply(line: string) {
   if (unknown.length)
     throw new Error(`not on ${answer.page}: ${unknown.join(', ')} — nothing done`);
   const who = await reviewer();
+  // Held first: a photo sent back on one board leaves every board nobody holds
+  // (`swapRefused`), and this line's other marks would go with it.
+  for (const { film, marks } of films)
+    if (marks.length > 0) await holdBoard(sb as never, film.board, who.me);
   for (const { film, marks } of films) {
     const { data: b } = await sb
       .from('film_boards')
@@ -244,8 +248,10 @@ async function apply(line: string) {
     }
     try {
       if (marks.length === 0) {
-        await passBoard(sb as never, film.board, who.me, who.userId);
-        console.log(`pass ${film.slug} — rendering, then on show`);
+        const { swapping } = await passBoard(sb as never, film.board, who.me, who.userId);
+        console.log(
+          `pass ${film.slug} — ${swapping ? 'a photo refused elsewhere is swapped first' : 'rendering, then on show'}`,
+        );
       } else {
         await sendBack(
           sb as never,

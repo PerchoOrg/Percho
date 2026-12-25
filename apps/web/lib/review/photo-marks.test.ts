@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type Mark,
+  markPhoto,
   markWords,
   marksBody,
   nextMark,
@@ -20,6 +21,33 @@ describe('marking a page of photos', () => {
     expect(nextMark(bad)).toEqual(off);
     expect(nextMark(off)).toBeNull();
     expect(nextMark(blurry)).toBeNull();
+  });
+
+  it('puts a bad photo’s mark on every board of the page showing it, and takes it off with it', () => {
+    const boards = [
+      { id: 'spire', shots: [{ n: 19, photoId: 'park' }] },
+      {
+        id: 'viewpoint',
+        shots: [
+          { n: 20, photoId: 'lake' },
+          { n: 21, photoId: 'park' },
+        ],
+      },
+    ];
+    const at = { board: 'spire', n: 19 };
+    const marked = markPhoto(new Map([['viewpoint', new Map([[20, blurry]])]]), boards, at, bad);
+    expect(marked.get('spire')?.get(19)).toEqual(bad);
+    expect([...(marked.get('viewpoint') ?? [])]).toEqual([
+      [20, blurry],
+      [21, bad],
+    ]);
+    // The next tap makes it Spire's alone: Viewpoint may keep it.
+    const alone = markPhoto(marked, boards, at, off);
+    expect(alone.get('spire')?.get(19)).toEqual(off);
+    expect([...(alone.get('viewpoint') ?? [])]).toEqual([[20, blurry]]);
+    // Clearing one board's own mark leaves another board's own.
+    const both = markPhoto(alone, boards, { board: 'viewpoint', n: 21 }, off);
+    expect(markPhoto(both, boards, at, null).get('viewpoint')?.get(21)).toEqual(off);
   });
 
   it('names a mark in short', () => {

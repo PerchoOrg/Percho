@@ -30,6 +30,7 @@ import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import {
   type Mark,
   type Marks,
+  markPhoto,
   marksBody,
   nextMark,
   packMarks,
@@ -78,17 +79,18 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     }
   }, [marks, read]);
 
+  const open = boards.filter((b) => !b.heldBy && !b.stale && !outcomes.get(b.id)?.ok);
   const setMark = (id: string, n: number, mark: Mark | null) =>
-    setMarks((all) => {
-      const next = new Map(all.get(id));
-      if (mark) next.set(n, mark);
-      else next.delete(n);
-      return new Map(all).set(id, next);
-    });
+    setMarks((all) => markPhoto(all, open, { board: id, n }, mark));
   const act = async (id: string, body: BoardActionBody, words: string) => {
     const r = await boardAction(id, body);
     setOutcomes((all) =>
-      new Map(all).set(id, r.ok ? { ok: true, words } : { ok: false, words: r.error ?? w.failed }),
+      new Map(all).set(
+        id,
+        r.ok
+          ? { ok: true, words: r.swapping ? w.passedSwap(r.swapping) : words }
+          : { ok: false, words: r.error ?? w.failed },
+      ),
     );
     if (r.ok) setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
   };
@@ -109,7 +111,6 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     setBusy(false);
   };
 
-  const open = boards.filter((b) => !b.heldBy && !b.stale && !outcomes.get(b.id)?.ok);
   const count = tally(open.map((b) => marks.get(b.id) ?? NONE));
   const photos = open.reduce((n, b) => n + toLookAt(b.shots).length, 0);
   const submit = () => {
@@ -247,7 +248,8 @@ function Block({
 
   const look = toLookAt(board.shots);
   const part = look.length < board.shots.length;
-  const shown = all ? board.shots : look;
+  // A photo marked on another block is marked here too, one already seen as well.
+  const shown = all ? board.shots : board.shots.filter((s) => look.includes(s) || marks.has(s.n));
   const w = useWords();
   const line = (n: number) => board.groups.find((g) => n >= g.from && n <= g.to)?.say;
   const k = marks.size;

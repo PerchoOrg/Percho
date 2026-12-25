@@ -381,7 +381,9 @@ function replacing(stepResults: unknown, ids: string | undefined, always = false
 /**
  * `--keep-board <id>` (phase1032): the board a reviewer sent shots back on —
  * the shots it showed and the ones marked — so `plan` keeps every other shot
- * where it was. Run by the Mac for /review; the board must be this run's.
+ * where it was. A photo refused for every film since the board was planned
+ * goes with the marked ones (phase1280). Run by the Mac for /review; the board
+ * must be this run's.
  */
 async function keepBoardOf(
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
@@ -392,7 +394,7 @@ async function keepBoardOf(
   if (!boardId) return undefined;
   const { data: board } = await sb
     .from('film_boards')
-    .select('run_id, photo_ids')
+    .select('run_id, kind, photo_ids, created_at')
     .eq('id', boardId)
     .maybeSingle();
   if (!board || board.run_id !== runId) throw new Error(`board ${boardId} is not run ${runId}'s`);
@@ -400,9 +402,13 @@ async function keepBoardOf(
     .from('film_board_marks')
     .select('photo_id')
     .eq('board_id', boardId);
+  const { refusedOn } = await import('../../apps/web/lib/review/boards.js');
   return {
     shown: board.photo_ids as string[],
-    rejected: new Set(((marks ?? []) as Array<{ photo_id: string }>).map((m) => m.photo_id)),
+    rejected: new Set([
+      ...((marks ?? []) as Array<{ photo_id: string }>).map((m) => m.photo_id),
+      ...(await refusedOn(sb, board)),
+    ]),
   };
 }
 

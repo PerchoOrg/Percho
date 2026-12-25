@@ -19,7 +19,15 @@ const STATE_FOR: Record<(typeof BOARD_COMMANDS)[number], string> = {
 };
 
 export interface AskedBoard {
-  board: { id: string; kind: BoardKind; run_id: string };
+  board: {
+    id: string;
+    kind: BoardKind;
+    run_id: string;
+    photo_ids: string[];
+    created_at: string;
+    note: string | null;
+    passed_by: string | null;
+  };
   slug: string;
   placeId: string;
 }
@@ -33,7 +41,9 @@ export async function askedBoard(
   if (!parsed.success || !target) return { refused: 'refused: not a board command this Mac runs' };
   const { data: board } = await sb
     .from('film_boards')
-    .select('id, kind, community_id, city_id, run_id, state')
+    .select(
+      'id, kind, community_id, city_id, run_id, state, photo_ids, created_at, note, passed_by',
+    )
     .eq('id', parsed.data.boardId)
     .maybeSingle();
   if (!board) return { refused: 'refused: no such board' };
@@ -49,7 +59,8 @@ export async function askedBoard(
     .maybeSingle();
   const slug = (place as { slug?: string } | null)?.slug ?? '';
   if (!SLUG.test(slug)) return { refused: 'refused: the place has no usable slug' };
-  return { board: { id: board.id, kind, run_id: board.run_id }, slug, placeId };
+  const { id, run_id, photo_ids, created_at, note, passed_by } = board;
+  return { board: { id, kind, run_id, photo_ids, created_at, note, passed_by }, slug, placeId };
 }
 
 /**
@@ -66,4 +77,20 @@ export function failedStep(lines: readonly string[]): string | undefined {
     if (m) return `${m[1]}${m[2]}`;
   }
   return undefined;
+}
+
+/**
+ * What a re-planned board says of the shots that left it with no mark of its
+ * reviewer's (phase1280): their photo was refused on another film. The board's
+ * own note is kept where nobody marked it. Null for a plain send-back. PURE.
+ */
+export function swapNote(
+  board: { photo_ids: readonly string[]; note: string | null },
+  marked: ReadonlySet<string>,
+  refused: readonly string[],
+): string | null {
+  const at = refused.filter((id) => !marked.has(id)).map((id) => board.photo_ids.indexOf(id) + 1);
+  if (at.length === 0) return null;
+  const words = `Taken out, refused on another film: shot${at.length === 1 ? '' : 's'} ${at.join(', ')} of the last version.`;
+  return marked.size === 0 && board.note ? `${board.note} ${words}` : words;
 }
