@@ -30,8 +30,9 @@ import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/citi
 import { type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
+import { showsAChain } from '@/lib/poi/chains';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
-import type { AreaHome } from './area-homes';
+import type { AreaHome, AreaLentPlace } from './area-homes';
 import {
   type DraftLine,
   isWideView,
@@ -40,6 +41,7 @@ import {
   showsHomes,
   storedLine,
   timeCallouts,
+  twoAPlace,
   unknownFigures,
   writeProfile,
 } from './city-script';
@@ -67,17 +69,100 @@ export interface AreaScriptPlace {
  * The places a script may show: each researched place the map found, with the
  * photos of it that can be used — best first, one of a scene. PURE.
  */
+/**
+ * A photograph that shows where people live, from outside (phase1267): houses,
+ * or the towers and rows a city's homes mostly are — Greater Seattle's Budget
+ * places are condominiums and townhomes — and not the lounge, lobby, gym or
+ * pool a development's own photographs are half made of. PURE.
+ */
+export function showsDwellings(description: string): boolean {
+  if (
+    /\b(lounge|lobby|interior|kitchen|bedroom|living room|fitness|gym|pool|clubhouse)\b/i.test(
+      description,
+    )
+  ) {
+    return false;
+  }
+  return (
+    showsHomes(description) ||
+    /\b(apartments?|condominiums?|condos?|high-rise|tower|townhouse)\b/i.test(description)
+  );
+}
+
+/** A photograph the film may show: not a chain's front under another place's name (`showsAChain`). */
+const mayShow = (p: PoolPhoto) => p.usable && !showsAChain(p.description, p.place);
+
+/**
+ * The tagger's mark from which a photograph is a good picture. Greater
+ * Atlanta's second board had seven under it — a motorway through a wire
+ * fence, a skyline in haze from a car — each chosen by its description alone
+ * while its place held better.
+ */
+const STRONG = 0.8;
+
+/**
+ * A place's good pictures; its one best when it has none, so that a place a
+ * line must show is not lost. PURE.
+ */
+export function strongOf(own: readonly PoolPhoto[]): PoolPhoto[] {
+  const strong = own.filter((p) => p.score >= STRONG);
+  if (strong.length > 0) return strong;
+  const best = [...own].sort((a, b) => b.score - a.score)[0];
+  return best ? [best] : [];
+}
+
 export function areaScriptPlaces(
   places: readonly AreaPlace[],
   pool: readonly PoolPhoto[],
   /** Filmed communities lent for the Budget chapter (`area-homes.ts`): only their photos of homes. */
   homes: readonly AreaHome[] = [],
+  /** Places of the cities' own films (`area-homes.ts`): the photographs those films show first. */
+  lent: readonly AreaLentPlace[] = [],
 ): AreaScriptPlace[] {
-  const lent = homes.flatMap((home): AreaScriptPlace[] => {
+  const found = places.flatMap((place): AreaScriptPlace[] => {
+    if (!place.place_id) return [];
+    const own = pool.filter(
+      (p) =>
+        mayShow(p) &&
+        p.placeId === place.place_id &&
+        // A Budget line is spoken over homes, whatever else a development's photos hold.
+        (place.chapter !== 'budget' || showsDwellings(p.description)),
+    );
+    const photos = offeredPhotos(strongOf(own), PHOTOS_PER_PLACE);
+    return photos.length
+      ? [{ name: place.name, city: place.city, chapter: place.chapter, shows: place.shows, photos }]
+      : [];
+  });
+  const fromFilms = lent.flatMap((place): AreaScriptPlace[] => {
+    const own = pool.filter((p) => mayShow(p) && p.poiId === place.poi_id);
+    const shown = place.photos.flatMap((id) => own.find((p) => p.id === id) ?? []);
+    const others = offeredPhotos(
+      strongOf(own.filter((p) => !place.photos.includes(p.id))),
+      PHOTOS_PER_PLACE,
+    );
+    const photos = [...shown, ...others]
+      .filter((p) => place.chapter !== 'budget' || showsDwellings(p.description))
+      .slice(0, PHOTOS_PER_PLACE);
+    return photos.length
+      ? [
+          {
+            name: place.name,
+            city: place.city,
+            chapter: place.chapter,
+            shows:
+              place.chapter === 'budget'
+                ? `HOMES — a community in ${place.city}: what homes there look like.`
+                : `In ${place.city} — a place its own film shows.`,
+            photos,
+          },
+        ]
+      : [];
+  });
+  const communities = homes.flatMap((home): AreaScriptPlace[] => {
     const own = pool.filter(
       (p) => p.usable && p.poiId === home.poi_id && showsHomes(p.description),
     );
-    const photos = offeredPhotos(own, PLACE_PICTURES);
+    const photos = offeredPhotos(strongOf(own), PLACE_PICTURES);
     return photos.length
       ? [
           {
@@ -90,15 +175,61 @@ export function areaScriptPlaces(
         ]
       : [];
   });
-  const found = places.flatMap((place): AreaScriptPlace[] => {
-    if (!place.place_id) return [];
-    const own = pool.filter((p) => p.usable && p.placeId === place.place_id);
-    const photos = offeredPhotos(own, PHOTOS_PER_PLACE);
-    return photos.length
-      ? [{ name: place.name, city: place.city, chapter: place.chapter, shows: place.shows, photos }]
-      : [];
+  // One place once: as research named it, else as a city's film shows it.
+  const seen = new Set<string>();
+  return [...found, ...fromFilms, ...communities].filter((place) => {
+    const poi = place.photos[0]?.poiId ?? '';
+    if (seen.has(poi)) return false;
+    seen.add(poi);
+    return true;
   });
-  return [...found, ...lent];
+}
+
+/** The photographs a film may open on, best first: the wide views of the places that show the area. */
+const OPENINGS = 4;
+
+/** Research names the views of the area itself first among its "where" places: this many. */
+const AREA_VIEW_PLACES = 4;
+
+/**
+ * The film's opening candidates: wide views among the photographs of the
+ * first "where" places — the ones research named for the area itself, not a
+ * suburb's square — the tagger's best first. PURE.
+ */
+export function areaOpenings(places: readonly AreaScriptPlace[]): PoolPhoto[] {
+  return places
+    .filter((p) => p.chapter === 'where')
+    .slice(0, AREA_VIEW_PLACES)
+    .flatMap((p) => p.photos)
+    .filter((p) => isWideView(p.description))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, OPENINGS);
+}
+
+/**
+ * The film opens on one of its opening candidates (phase1267 — owner, of
+ * Greater Seattle's first board: 「前几个照片不好看」; its first picture was a
+ * viewpoint's wall with visitors sitting on it). When the writer's first
+ * picture is not one of them, the best is put in front — taken from wherever
+ * else the draft used it. PURE.
+ */
+export function openOnAView(
+  lines: readonly DraftLine[],
+  openings: readonly PoolPhoto[],
+): DraftLine[] {
+  const first = lines[0];
+  const ids = openings.map((p) => short(p.id));
+  if (!first || ids.length === 0 || ids.includes(first.shots?.[0]?.photo ?? '')) return [...lines];
+  const best = ids[0] as string;
+  const without = lines.map((line) => ({
+    ...line,
+    shots: (line.shots ?? []).filter((s) => s.photo !== best),
+  }));
+  const head = without[0] as DraftLine;
+  return [
+    { ...head, shots: [{ photo: best }, ...(head.shots ?? [])].slice(0, 4) },
+    ...without.slice(1),
+  ].filter((line) => (line.shots ?? []).length > 0);
 }
 
 const short = (id: string) => id.slice(0, 8);
@@ -127,7 +258,7 @@ export function areaScriptPrompt(input: {
         `${p.name} — ${p.city} [researched for: ${p.chapter}] ${p.shows}\n${p.photos
           .map(
             (ph) =>
-              `    ${short(ph.id)}${isWideView(ph.description) ? ' (wide view)' : ''}: ${ph.description}`,
+              `    ${short(ph.id)} [${ph.score.toFixed(2)}]${isWideView(ph.description) ? ' (wide view)' : ''}: ${ph.description}`,
           )
           .join('\n')}`,
     )
@@ -136,13 +267,13 @@ export function areaScriptPrompt(input: {
 
 THE FILM
 - Five chapters, in this order, each told together: ${sections}.
-- Twelve lines: four for "where", two for each of the other chapters. (An area with four parts or fewer: three for "where" and a third for "budget".)
-- The film runs about 1 minute 50 seconds: 185 to 195 words in all, counted the ordinary way ("$460,000" is one word). Not fewer — a thin film wastes the pictures — and not more: past two minutes a line is cut. A line is one or two spoken sentences, 14 to 19 words.
+- Thirteen lines: five for "where" — it is the question they came with — and two for each of the other chapters.
+- The film runs just under two minutes: 185 to 195 words in all, counted the ordinary way ("$460,000" is one word). Not fewer — a thin film wastes the pictures — and not more: past two minutes a line is cut. A line is one or two spoken sentences, 12 to 17 words.
 - Each chapter's first sentence makes sense to someone who jumped straight to that chapter.
 
 WHAT EACH CHAPTER TELLS
 The viewer asked these questions. Answer each from FACTS, and pack two facts into a line where they fit: a line that says one figure wastes their time.
-- where: line one, how many people live in the area and how few of them in the core city, and the thing that divides it. Lines two and three, the parts — each by its direction and its highway or water, with the two or three cities that stand for it; every part in THE PARTS is named once across these two lines, three parts to a line if there are six. Line four, if FACTS has it, where the highest-rated public schools are and who rated them; if not, what the parts are like.
+- where: line one, how many people live in the area and how few of them in the core city, and the thing that divides it. Lines two to four, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). One or two parts to a line, never three; the part with the most cities gets a line of its own; every part in THE PARTS is told once. Never a list of highways. Line five, if FACTS has it, where the highest-rated public schools are and who rated them; if not, another line on the parts.
 - budget: what a home costs at three levels — the lower, the middle, the upper — each with the two or three cities that sit there.
 - commute: where the jobs are and how long the rush-hour drive to them is from named cities; then how people get to work (the share driving alone, the average trip) and what rail reaches and what it does not.
 - costs: the income tax and the sales tax in one line; what a typical owner pays in property tax, county by county, in the other.
@@ -157,12 +288,15 @@ HOW IT IS SAID
 - Name the cities. The area's own name is said in the first line and seldom after.
 
 THE PHOTOGRAPHS
-- Every line is spoken over THREE photographs (two if nothing else fits; a fourth only under the film's first line): a picture changes every three or four seconds.
+- Every line is spoken over THREE photographs, FOUR when it names four places (two only if nothing else fits): a picture changes every three seconds or so.
+- Show the place LIVED IN. Before an empty lawn or a building's front, take the photograph with something going on in it: a market with people at the stalls, a concert on a green, a street of restaurants at night, boats on the water, a full ballpark, children in a fountain. A courthouse or a city hall only when nothing else shows that city.
+- Vary them: never two alike in a row — two views from the air, two squares, two buildings' fronts — and not the same kind of picture line after line.
 - A photograph is of a place the line names, or of a place in a city the line names, or shows the very thing the line says (a train under a line about rail). Give them in the order the line says them.
 - A line about what homes cost is spoken over photographs of HOMES, in the cities it names where PLACES has them (the places marked HOMES) — never over a park, a city hall or a market.
-- Use the ids from PLACES. Never the same photograph twice in the film, and no more than ${PLACE_PICTURES} photographs of one place in the whole film.
-- The film's first photograph is a wide view of the area — a skyline or a view from above. Its last is a wide view too.
+- Use the ids from PLACES. Never the same photograph twice in the film; no more than two photographs of one place under a line, nor ${PLACE_PICTURES} of it in the whole film.
+- The film's first photograph is one of OPENING. Its last is a wide view too.
 - Read each photograph's description: do not put a picture under words it does not show.
+- The number in brackets is how good a picture it is, 1 the best. Of two that fit a line, take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 
 CARDS
 - A figure the line says can be printed over the photograph that is on screen as it is said. One or two a chapter, the figures a viewer would write down: a home value, a drive in minutes, a tax rate, a count of days.
@@ -170,6 +304,9 @@ CARDS
 
 THE OPENING
 ${research.opening ?? 'Open on what divides the area — the thing a newcomer must understand first.'}
+OPENING photographs, the best first: ${areaOpenings(places)
+    .map((p) => short(p.id))
+    .join(', ')}
 
 THE PARTS OF THE AREA
 ${parts}
@@ -293,11 +430,10 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
     area.name,
     (run.step_results.fingerprint as { scenes?: SceneMap } | undefined)?.scenes,
   );
-  const places = areaScriptPlaces(
-    resolved,
-    pool,
-    (run.step_results.listings as { homes?: AreaHome[] } | undefined)?.homes,
-  );
+  const borrowed = run.step_results.listings as
+    | { homes?: AreaHome[]; lent?: AreaLentPlace[] }
+    | undefined;
+  const places = areaScriptPlaces(resolved, pool, borrowed?.homes, borrowed?.lent);
   const offered = places.flatMap((p) => p.photos);
   if (offered.length < MIN_POOL) {
     return {
@@ -340,8 +476,12 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
       callError = 'the answer held no lines';
       continue;
     }
-    const settled = settleAreaLines(draft.lines, byShort);
-    let lines = paceCards(timeCallouts(settled.lines));
+    // No more than two pictures of one place under a line, as in a city's film.
+    const settled = settleAreaLines(
+      twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
+      byShort,
+    );
+    let lines = paceCards(timeCallouts(openOnAView(settled.lines, areaOpenings(places))));
     const notes = [...settled.notes];
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {

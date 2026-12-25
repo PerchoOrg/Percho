@@ -253,7 +253,12 @@ export async function resolveCandidates(
       });
       continue;
     }
-    const place = places[0];
+    // A name that is also a district's ("Pike Place Market" came back first as
+    // the neighbourhood) is the place under it, for a candidate looked up in
+    // its own city (phase1267): the first answer that is not an area.
+    const place = first.locality
+      ? (places.find((p) => !p.types?.some((t) => ADMINISTRATIVE_TYPES.has(t))) ?? places[0])
+      : places[0];
     if (!place?.id) {
       dropped.push({
         name: first.name,

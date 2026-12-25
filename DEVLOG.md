@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 01:58 UTC — phase1267: an area film shows the place lived in — his word on the first two boards, and the rules it became; both boards again (v3)
+
+**Objective**: owner, on the first boards of Greater Atlanta and Greater Seattle (phase1262): 「亚特兰大有讲到北部区域吗？ 西雅图的前几个照片不好看 两个的照片内容都感觉不够丰富」.
+**What was wrong** (counted, not guessed): Atlanta's "Where to live" was a list of highways — the north got one clause ("GA-400 north through Roswell and Alpharetta"). Seattle opened on a viewpoint's wall with visitors sitting on it, then parks. Research had named a square, a courthouse, a station and a park for each part (Seattle's twelve "where" places were twelve parks), five photos each; and the writer chose by description alone, with no word on which picture was good — seven of Atlanta's second draft's forty-three were marked under 0.8 by the tagger (a motorway through a wire fence, a skyline in haze from a car).
+**The rules**
+- `area-homes.ts`: the places a city's film ON SHOW is cut from are lent to its area — the six it shows most, the photographs that film shows first (`lentPlaces`; under Budget, Commute or Life by the city chapter they were cut for, else Where). Pictures he has already looked at on a board, and nothing paid. Greater Atlanta: 102 places of 17 city films.
+- `area-research.ts`: 46–54 places, and they must show life — for each part three places where its people spend time (the main street, the market hall, the waterfront, the green where concerts are held), one plain park a part at most; 11–13 for Life; one courthouse at most.
+- `photos.ts`: ten photos a place for an area (five for a city).
+- `area-script.ts`: thirteen lines, five for "where" — the people and what divides the area; the parts, one or two to a line, each with where it lies, its cities and WHAT IT IS LIKE, the part with the most cities a line of its own, never a list of highways; the schools. Four pictures under a line that names four places. "Show the place lived in", "never two alike in a row". Each place's GOOD pictures are offered (`strongOf`: the tagger's mark 0.8 and up, its best alone when none) with the mark printed. The opening is one of the best wide views of the places research named for the area itself, and is put in front when the draft opens elsewhere (`openOnAView`). Two pictures of a place a line (`twoAPlace`). A Budget place is offered by its homes from outside — houses, towers, rows — never its lounge (`showsDwellings`); no chain's front (`showsAChain`).
+- `community-tour.ts`: a candidate looked up in its own city takes the first answer that is not an area — "Pike Place Market" had come back as the neighbourhood and been dropped.
+**The boards now** (v3 on /review, the earlier ones closed)
+- Greater Atlanta, run dcbf3422 (same research; +122 photos, the lent places, new script): 13 lines, 40 shots of 37 places, 113 s — a picture every 2.8 s. The north has its line ("North, Dunwoody's office towers give way to Roswell's riverfront and Alpharetta's office parks."). Board 408092e0.
+- Greater Seattle, run 8653c06c (the third research: 49 places named, 45 found; 360 new photos): 13 lines, 43 shots of 32 places, 112 s. Opens on Kerry Park's skyline, the floating bridge from the air, Gas Works Park. Board b2b7bc47.
+**Seen by me on the boards, left for him** (no hand fixes): Atlanta — a road with one building under Marietta's price (the writer put a lent Commute place under Budget), an office park's entrance, two dusk roads in Commute, a plain street in Norcross. Seattle — a roast-chicken close-up with a stall's banner, a dark lake through a railing, a planting bed with a sign at night, a mudflat. The parts are told by what the pictures show ("Conyers has wetlands"), which is thin where research's `known_for` is thin.
+**Spend, this round**: Google Maps — Atlanta +244 photo calls ≈ $1.7; Seattle +49 searches, +445 photo calls ≈ $4.9. To date: Atlanta ≈ $4.3, Seattle ≈ $10 (three researches), Gemini tags and scenes about $3 between them.
+**Next steps**: his look at v3. On his pass the Mac cuts each off air. Render workers still not restarted since phase1262 (boards were rendering); the cut does not need it.
+
 ## 2026-12-25 01:29 UTC — phase1266: Buyer pages are Client pages — every list any agent sent, together and one by one
 
 **Owner**: 「buyer pages 可以generalize 吗」. Read as the third page of Buyers & agents: it showed the six lists made by hand for one buyer (`community_picks.brief`), though every Community Picks list has recorded the same acts since 2026-12-18. The filter was the page's own; nothing in the app or on `/p/<code>` changes.
