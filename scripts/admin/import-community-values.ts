@@ -39,10 +39,11 @@
  * Then rebuild those profiles:
  *   pnpm --filter @percho/web community:profile edinburgh windward --apply
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import type { ValueFacts } from '../../apps/web/lib/communities/profile-build.js';
 import {
   type GeoJsonPolygonLike,
@@ -51,7 +52,6 @@ import {
 } from '../../apps/web/lib/geo/point-in-polygon.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FILE = join(here, 'data/community-values.json');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 const PAGE = 1000;
@@ -95,11 +95,6 @@ const COUNTIES: Record<string, County> = {
     taxYear: (a) => num(a.TaxYear),
   },
 };
-
-interface Stored {
-  asOf: string;
-  communities: Record<string, ValueFacts>;
-}
 
 interface Lot {
   attributes: Attributes;
@@ -189,9 +184,7 @@ async function main() {
     .in('slug', SLUGS);
   if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
 
-  const stored: Stored = existsSync(FILE)
-    ? (JSON.parse(readFileSync(FILE, 'utf8')) as Stored)
-    : { asOf: '', communities: {} };
+  const stored = await openPageData<ValueFacts>(sb, 'values');
 
   for (const slug of SLUGS) {
     const c = data?.find((r) => r.slug === slug);
@@ -234,12 +227,10 @@ async function main() {
     );
   }
 
-  stored.asOf = new Date().toISOString().slice(0, 10);
-  stored.communities = Object.fromEntries(
-    Object.entries(stored.communities).sort(([a], [b]) => a.localeCompare(b)),
+  const { written, removed } = await stored.save();
+  console.log(
+    `Wrote ${written}, removed ${removed}; ${Object.keys(stored.communities).length} communities kept`,
   );
-  writeFileSync(FILE, `${JSON.stringify(stored, null, 2)}\n`);
-  console.log(`Wrote ${Object.keys(stored.communities).length} communities to ${FILE}`);
 }
 
 main().catch((err) => {
