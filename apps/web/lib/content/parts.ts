@@ -91,8 +91,12 @@ export const PARTS: readonly Part[] = [
     makers: ['code'],
     layer: null,
     at: {
-      community: { steps: [], start: 'hand' },
-      city: { steps: [], start: 'hand' },
+      // One list by what each place sells, counted again every day
+      // (`com.percho.fmls-stats`, phase1304): the order is the list's.
+      community: { steps: [], start: 'daily' },
+      city: { steps: [], start: 'daily' },
+      // The Census list of metro areas, seeded once (`pnpm area:seed`,
+      // phase1303); which is filmed next is still a command.
       area: { steps: [], start: 'hand' },
     },
   },
@@ -248,7 +252,8 @@ export const PARTS: readonly Part[] = [
     makers: ['code'],
     layer: 'page',
     at: {
-      community: { steps: ['explore'], start: 'pass' },
+      // `page` alone writes the page again from what is kept (phase1306).
+      community: { steps: ['explore', 'page'], start: 'pass' },
       city: { steps: ['page'], start: 'pass' },
       area: null,
     },

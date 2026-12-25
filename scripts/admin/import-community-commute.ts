@@ -1,7 +1,7 @@
 /**
  * Works out each community's drive to the four places of work — Downtown
  * Atlanta, Buckhead, Perimeter Center, the airport — off-peak and at rush
- * hour, and writes it to `scripts/admin/data/community-commute.json`, which
+ * hour, and keeps it in `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` turns into the profile's `commute` block.
  * Search's "Close to work" finds communities by the rush-hour figure.
  *
@@ -30,9 +30,7 @@
  * A community with no measured city within 25 miles (Fripp Island, South
  * Carolina) gets no entry: the four places are Atlanta's.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
 import type { WorkPlace } from '@percho/shared/community-profile';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -47,10 +45,9 @@ import {
   leaveOneOut,
   measuredFrom,
 } from '../../apps/web/lib/communities/commute.js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { ANCHORS } from '../../apps/web/lib/poi/tour-steps/city-profile.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const FILE = join(here, 'data/community-commute.json');
 const ARGS = process.argv.slice(2);
 const FILMED = ARGS.includes('--filmed');
 const DRY = ARGS.includes('--dry');
@@ -59,12 +56,6 @@ const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 /** Points routed per OSRM request: the demo server takes a hundred coordinates, the four places among them. */
 const BATCH = 90;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-interface Stored {
-  asOf: string;
-  method: string;
-  communities: Record<string, Drives>;
-}
 
 const METRO = ANCHORS.GA;
 if (!METRO) throw new Error('no drive anchors for GA');
@@ -209,9 +200,9 @@ async function main() {
   const factors = fitFactors(cities);
   await pause(1500);
   const flows = await freeFlow(communities);
-  const stored: Stored = existsSync(FILE)
-    ? (JSON.parse(readFileSync(FILE, 'utf8')) as Stored)
-    : { asOf: '', method: '', communities: {} };
+  // How: OSRM free-flow from the community, moved onto the two nearest city
+  // pages measured with Google traffic (Tue 10:00 / 08:00).
+  const stored = await openPageData<Drives>(sb, 'commute');
   let written = 0;
   communities.forEach((c, i) => {
     delete stored.communities[c.slug];
@@ -230,19 +221,13 @@ async function main() {
       );
     }
   });
-  stored.asOf = new Date().toISOString().slice(0, 10);
-  stored.method =
-    'OSRM free-flow from the community, moved onto the two nearest city pages measured with Google traffic (Tue 10:00 / 08:00)';
-  stored.communities = Object.fromEntries(
-    Object.entries(stored.communities).sort(([a], [b]) => a.localeCompare(b)),
-  );
   if (DRY) {
     console.error(`[commute] dry run — ${written} communities worked out, nothing written.`);
     return;
   }
-  writeFileSync(FILE, `${JSON.stringify(stored, null, 2)}\n`);
+  const saved = await stored.save();
   console.error(
-    `[commute] ${written} worked out; ${Object.keys(stored.communities).length} in ${FILE}`,
+    `[commute] ${written} worked out, ${saved.written} written; ${Object.keys(stored.communities).length} kept`,
   );
 }
 

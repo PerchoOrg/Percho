@@ -1738,6 +1738,35 @@ export type Database = {
           },
         ]
       }
+      community_page_data: {
+        Row: {
+          as_of: string
+          community_id: string
+          data: Json
+          kind: string
+        }
+        Insert: {
+          as_of?: string
+          community_id: string
+          data: Json
+          kind: string
+        }
+        Update: {
+          as_of?: string
+          community_id?: string
+          data?: Json
+          kind?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_page_data_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_photo_sources: {
         Row: {
           community_id: string

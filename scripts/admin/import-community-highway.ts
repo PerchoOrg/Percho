@@ -1,6 +1,6 @@
 /**
  * Measures the drive from a community to the nearest highway on-ramp and
- * writes it to `scripts/admin/data/community-highway.json`, which
+ * keeps it in `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` turns into the profile's `highway` block —
  * the third figure over a community's feed card ("6 min · to I-85").
  *
@@ -34,7 +34,7 @@
  * Re-running a slug replaces its entry. Then rebuild those profiles:
  *   pnpm --filter @percho/web community:profile edinburgh windward --apply
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -45,10 +45,10 @@ import {
   covers,
   roadName,
 } from '../../apps/web/lib/communities/osm-region.js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { type HighwayFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FILE = join(here, 'data/community-highway.json');
 const REGION_FILE = join(here, 'data/osm-region.json');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
@@ -64,11 +64,6 @@ const OVERPASS = [
   'https://overpass.openstreetmap.fr/api/interpreter',
 ];
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-interface Stored {
-  asOf: string;
-  communities: Record<string, HighwayFacts>;
-}
 
 interface Way {
   nodes: number[];
@@ -188,9 +183,7 @@ async function main() {
   });
   console.log(`${ramps.length} on-ramps around ${found.length} communities`);
 
-  const stored: Stored = existsSync(FILE)
-    ? (JSON.parse(readFileSync(FILE, 'utf8')) as Stored)
-    : { asOf: '', communities: {} };
+  const stored = await openPageData<HighwayFacts>(sb, 'highway');
 
   for (const c of found) {
     const near = ramps
@@ -220,12 +213,10 @@ async function main() {
     await pause(1100);
   }
 
-  stored.asOf = new Date().toISOString().slice(0, 10);
-  stored.communities = Object.fromEntries(
-    Object.entries(stored.communities).sort(([a], [b]) => a.localeCompare(b)),
+  const { written, removed } = await stored.save();
+  console.log(
+    `Wrote ${written}, removed ${removed}; ${Object.keys(stored.communities).length} communities kept`,
   );
-  writeFileSync(FILE, `${JSON.stringify(stored, null, 2)}\n`);
-  console.log(`Wrote ${Object.keys(stored.communities).length} communities to ${FILE}`);
 }
 
 main().catch((err) => {
