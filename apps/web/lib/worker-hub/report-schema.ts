@@ -32,7 +32,8 @@ const reportSchema = z.object({
       codex: z.object({ usedPct: z.number(), resetsAt: z.string().nullable() }).nullable(),
       db: z.object({ usedBytes: z.number(), totalBytes: z.number() }).nullable(),
       files: z.object({ bytes: z.number() }).nullable(),
-      voice: z.object({ used: z.number(), limit: z.number() }).nullable(),
+      // A report from before phase1276 counted them against a limit that was not so.
+      voice: z.object({ made: z.number(), spent: z.number() }).nullable().catch(null),
       homes: z
         .object({
           live: z.number(),

@@ -93,15 +93,21 @@ export function RunningOut({ watched }: { watched: HostWatched | null | undefine
           hint={codex?.resetsAt ? `starts again ${day(codex.resetsAt)}` : 'research and scripts'}
           calm
         />
-        <Meter
-          label="Voices today"
-          pct={voice ? pctOf(voice.used, voice.limit) : null}
-          hint={
-            voice
-              ? `${voice.used} of ${voice.limit}, Google’s limit a day`
-              : 'none made since counting began'
-          }
-        />
+        <div>
+          <div className="flex items-baseline justify-between gap-2 text-xs">
+            <span className="text-ink2">Voices today</span>
+            <span className="font-semibold text-sm tabular-nums">
+              {voice ? voice.made.toLocaleString() : '—'}
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-muted">
+            {!voice
+              ? 'none made since counting began'
+              : voice.spent > 0
+                ? `Google has refused ${voice.spent} of 3 voice models for today`
+                : 'Google has refused none'}
+          </div>
+        </div>
         <div>
           <div className="flex items-baseline justify-between gap-2 text-xs">
             <span className="text-ink2">Homes for sale</span>
