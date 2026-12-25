@@ -2,6 +2,7 @@
  * `generate` and `regenerate-all` steps — enqueue photo->clip jobs in
  * `photo_clips`; the Seedance / Ken Burns workers pick them up.
  */
+import { type KeptFile, LOCAL_ENGINES, keptFilesOf } from '@/lib/poi/clip-files';
 import { appliedBox, findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
 import { filmedAsCity } from './scope';
@@ -276,17 +277,46 @@ export function staleClipKeys(
   return stale;
 }
 
+/** A shot as the clip queue takes it: a run's planned shot, or a cut's stored one. */
+export interface ShotToQueue {
+  photo_id: string;
+  engine: string;
+  duration_s: number;
+  move?: string | null;
+  prompt?: string | null;
+  ai_generated?: boolean;
+}
+
 async function enqueueClips(
   sb: TourDb,
   run: RunRow,
-  shotsWithEngine: Array<{
-    photo_id: string;
-    engine: string;
-    duration_s: number;
-    move?: string | null;
-    prompt?: string | null;
-    ai_generated?: boolean;
-  }>,
+  shotsWithEngine: ShotToQueue[],
+  requeueReady = false,
+) {
+  const queued = await queueShots(sb, shotsWithEngine, requeueReady);
+  await saveStep(sb, run, 'generate', {
+    shots: shotsWithEngine,
+    created: queued.created,
+    requeued: queued.requeued,
+    kept: queued.kept,
+    reused: shotsWithEngine.length - queued.created - queued.requeued,
+  });
+  await setRunStatus(sb, run, 'generating');
+  return queued;
+}
+
+/**
+ * The clip rows brought to these shots: made where there is none, rendered
+ * again where the file is not what the shot asks for, and — since phase1311 —
+ * turned back to a file KEPT from an earlier render of exactly that key
+ * instead of being rendered again (`clip-files.ts`). No run is written: a
+ * run's `generate` calls this through `enqueueClips`, and a film on show has
+ * its own clips made again by it before it is cut again
+ * (`scripts/admin/film-clips.ts`).
+ */
+export async function queueShots(
+  sb: TourDb,
+  shotsWithEngine: ShotToQueue[],
   /**
    * A per-row click means "render this again", so a clip that is already
    * ready has to go back to pending — otherwise the button updates the row's
@@ -295,12 +325,14 @@ async function enqueueClips(
    * on every Generate would burn Seedance spend nobody asked for.
    */
   requeueReady = false,
-) {
+): Promise<{ shots: number; created: number; requeued: number; kept: number }> {
   const photoIdsInPlay = shotsWithEngine.map((s) => s.photo_id);
   const existing = await sb
     .from('photo_clips')
     .select('photo_id, engine, status, render_key')
     .in('photo_id', photoIdsInPlay);
+  // A render asked for by hand is a render: no kept file stands in for it.
+  const keptFiles = requeueReady ? new Map() : await keptFilesOf(sb, photoIdsInPlay);
   const have = new Map(
     (existing.data ?? []).map((r: { photo_id: string; engine: string; status: string }) => [
       `${r.photo_id}:${r.engine}`,
@@ -340,14 +372,25 @@ async function enqueueClips(
   // Rows that already exist keep their id but must follow the current plan —
   // a re-plan that changed the move or the prompt has to reach the worker.
   let requeued = 0;
+  let kept = 0;
   for (const s of shotsWithEngine) {
     const key = `${s.photo_id}:${s.engine}`;
     const status = have.get(key);
     if (status === undefined) continue;
     if (status === 'processing') continue;
+    // The row holds another film's length or move, and this film's own file
+    // was kept when it was rendered: the row is turned back to it. Nothing is
+    // rendered, and the other film's file stays where it is, kept too.
+    const again =
+      status === 'ready' && stale.has(key) && LOCAL_ENGINES.includes(s.engine)
+        ? keptFiles
+            .get(s.photo_id)
+            ?.find((k: KeptFile) => k.engine === s.engine && k.render_key === wanted.get(key))
+        : undefined;
+    if (again) kept += 1;
     // Re-render on an explicit per-row click, or when the render inputs moved
     // out from under the clip.
-    const rerender = status === 'ready' && (requeueReady || stale.has(key));
+    const rerender = status === 'ready' && !again && (requeueReady || stale.has(key));
     if (rerender) requeued += 1;
     // `render_key` describes the file this row is FOR, so it advances only
     // alongside a re-render. Writing it on a row we are not requeueing would
@@ -364,6 +407,14 @@ async function enqueueClips(
           ai_generated: s.ai_generated ?? false,
           ...(rerender
             ? { status: 'pending', error: null, render_key: wanted.get(key) ?? null }
+            : {}),
+          ...(again ? { render_key: again.render_key, storage_path: again.storage_path } : {}),
+          // A row still waiting to be rendered will be rendered with the
+          // length and move just written, so its key says so too (phase1311):
+          // left as the other film's, the file would be filed in that film's
+          // name. (The worker files by what it rendered in any case.)
+          ...(status === 'pending' && LOCAL_ENGINES.includes(s.engine) && wanted.get(key)
+            ? { render_key: wanted.get(key) }
             : {}),
           updated_at: new Date().toISOString(),
         })
@@ -388,14 +439,7 @@ async function enqueueClips(
     );
   }
 
-  await saveStep(sb, run, 'generate', {
-    shots: shotsWithEngine,
-    created: toCreate.length,
-    requeued,
-    reused: shotsWithEngine.length - toCreate.length - requeued,
-  });
-  await setRunStatus(sb, run, 'generating');
-  return { shots: shotsWithEngine.length, created: toCreate.length, requeued };
+  return { shots: shotsWithEngine.length, created: toCreate.length, requeued, kept };
 }
 
 // ─── step: regenerate-all — "Generate all clips" (owner 2026-08-17) ───────

@@ -33,9 +33,12 @@
  *     cut too: one with an old `created_at`).
  *   · `--drop <photo>`: take that shot out as well (an id or its first eight).
  *
- * Check the cut's clips against `photo_clips` before running it for real: a
- * clip file is one per photo and engine across films (see
- * `reassemble-community-tours.ts`).
+ * A clip row is one per photo and engine across films. The shots that stay
+ * are checked (phase1311, `lib/poi/clip-files.ts`): one whose row another
+ * film has rendered since, its own file never kept, would come out at that
+ * film's length or move — the run says so and queues nothing, until
+ * `pnpm film:clips --slug <slug> --remake` has had the film's own made again
+ * (`--as-it-comes` cuts it regardless).
  *
  *   pnpm --filter @percho/web exec tsx ../../scripts/admin/trim-film-shops.ts --slug cardinal-lake --dry
  */
@@ -63,6 +66,8 @@ const SAY = new Map(
 const fromAt = argv.indexOf('--from');
 const FROM = fromAt >= 0 ? argv[fromAt + 1] : undefined;
 const KEEP_LINE_TIME = argv.includes('--keep-line-time');
+/** `--as-it-comes`: cut even where a shot that stays would play another film's clip (phase1311). */
+const AS_IT_COMES = argv.includes('--as-it-comes');
 /** `--drop <photo>`: a shot he asked to take out (phase805: a gym screen, a blurred aerial). */
 /** `--off-air`: queue the cut dated before the live one, so it never plays until moved (phase792's way). */
 const OFF_AIR = argv.includes('--off-air');
@@ -305,6 +310,30 @@ async function main() {
       console.log(
         `  line ${at} (by hand): "${String(segments[at]?.text ?? '')}"\n     → "${words}"`,
       );
+  // The shots that stay play their own clips, or the cut is not this film
+  // with shots removed (phase1311). The lengthened ones are rendered below.
+  {
+    const { driftOfCut, keptFilesOf, readyClipsOf } = await import(
+      '../../apps/web/lib/poi/clip-files.js'
+    );
+    const stay = next.filter((c) => !lengthened.some((l) => l.photo_id === c.photo_id));
+    const ids = stay.flatMap((c) => (c.photo_id ? [c.photo_id] : []));
+    const { drifted } = driftOfCut(
+      stay as Array<{ photo_id?: string; engine?: string; move?: string; duration_s?: number }>,
+      await readyClipsOf(sb, ids),
+      await keptFilesOf(sb, ids),
+      false,
+    );
+    if (drifted.length > 0) {
+      console.log(
+        `  ${drifted.length} shot(s) that stay would play another film's length or move ` +
+          `(${drifted.map((d) => d.photo_id.slice(0, 8)).join(', ')}): ` +
+          `pnpm --filter @percho/web film:clips --slug ${SLUG} --remake first`,
+      );
+      if (!DRY && !AS_IT_COMES)
+        throw new Error('not queued — have its own clips made again, or pass --as-it-comes');
+    }
+  }
   if (DRY) return;
 
   if (lengthened.length > 0) {

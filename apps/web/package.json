@@ -16,6 +16,7 @@
     "fmls:stats": "tsx ../../scripts/admin/build-fmls-stats.ts",
     "film:targets": "tsx ../../scripts/admin/build-film-targets.ts",
     "film:queue": "tsx ../../scripts/admin/film-target-queue.ts",
+    "film:clips": "tsx ../../scripts/admin/film-clips.ts",
     "research:loop": "tsx ../../scripts/admin/research-loop.ts",
     "board:loop": "tsx ../../scripts/admin/board-loop.ts",
     "community:facts": "tsx ../../scripts/admin/build-community-facts.ts",

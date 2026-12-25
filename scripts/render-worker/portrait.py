@@ -28,6 +28,8 @@ from pathlib import Path
 
 import requests
 
+from spend_ledger import note_spend
+
 OPENROUTER = "https://openrouter.ai/api/v1"
 MODEL = "heygen/heygen-avatar-6-turbo"
 PROMPT = (
@@ -65,8 +67,26 @@ def narration_track(placed: list[tuple[Path, float]], total: float, out: Path) -
 
 
 def talking_portrait(photo_url: str, audio_url: str, out: Path, api_key: str,
-                     wait_s: int = 900) -> tuple[Path, float | None]:
-    """The talking clip and what it cost, from OpenRouter's video API."""
+                     wait_s: int = 900, ledger: Path | None = None) -> tuple[Path, float | None]:
+    """The talking clip and what it cost, from OpenRouter's video API.
+
+    A paid call: with `ledger`, one line in it whatever comes of the call —
+    the cost where OpenRouter gave one (phase1311, `spend_ledger.py`).
+    """
+    cost: float | None = None
+    try:
+        clip, cost = _talking_portrait(photo_url, audio_url, out, api_key, wait_s)
+    except Exception as exc:
+        if ledger is not None:
+            note_spend(ledger, "portrait", MODEL, False, error=str(exc))
+        raise
+    if ledger is not None:
+        note_spend(ledger, "portrait", MODEL, True, cost)
+    return clip, cost
+
+
+def _talking_portrait(photo_url: str, audio_url: str, out: Path, api_key: str,
+                      wait_s: int) -> tuple[Path, float | None]:
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     r = requests.post(
         f"{OPENROUTER}/videos",

@@ -1,0 +1,480 @@
+{
+ "paths": [
+  {
+   "photo": "11111111-2222-3333-4444-555555555555",
+   "engine": "kenburns",
+   "key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00"
+  },
+  {
+   "photo": "11111111-2222-3333-4444-555555555555",
+   "engine": "depthflow",
+   "key": null
+  }
+ ],
+ "cases": [
+  {
+   "name": "a first cut plays the file just rendered for it, by its kept name",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-aaa.mp4"
+  },
+  {
+   "name": "a clip from before files were kept plays from its row, as it always did",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [],
+   "how": "row",
+   "path": "clips/p1-kenburns.mp4"
+  },
+  {
+   "name": "another film rendered the row since: the shot still plays its own kept file",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-bbb.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    },
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-bbb.mp4",
+     "made_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-aaa.mp4"
+  },
+  {
+   "name": "another film rendered the row and the shot's own file was never kept: the row's, and it is said",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [],
+   "how": "drift",
+   "path": "clips/p1-kenburns.mp4"
+  },
+  {
+   "name": "a paid clip is played by a community film whatever the shot names",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    },
+    {
+     "id": "r2",
+     "photo_id": "p1",
+     "engine": "seedance",
+     "storage_path": "seedance/p1.mp4",
+     "render_key": null,
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "how": "seedance",
+   "path": "seedance/p1.mp4"
+  },
+  {
+   "name": "a city film plays a paid clip only where its script named one",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": true,
+   "ready": [
+    {
+     "id": "r2",
+     "photo_id": "p1",
+     "engine": "seedance",
+     "storage_path": "seedance/p1.mp4",
+     "render_key": null,
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    },
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-aaa.mp4"
+  },
+  {
+   "name": "of two kept files of the shot's variant, the one the row holds now: its newest framing",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-ccc.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00|b=0.100,0.200,0.300,0.400:place",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    },
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00|b=0.100,0.200,0.300,0.400:place",
+     "storage_path": "clips/p1-kenburns-ccc.mp4",
+     "made_at": "2026-12-24T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-ccc.mp4"
+  },
+  {
+   "name": "of two kept files of the shot's variant while the row holds another, the last one made",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns-bbb.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    },
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-22T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-ddd.mp4",
+     "made_at": "2026-12-23T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-ddd.mp4"
+  },
+  {
+   "name": "the row is being rendered for another film: the shot's kept file plays all the same",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-kenburns-aaa.mp4"
+  },
+  {
+   "name": "nothing ready and nothing kept: the shot is skipped",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [],
+   "kept": [],
+   "how": "none",
+   "path": null
+  },
+  {
+   "name": "the shot's engine has no clip: any ready clip of the photo, and that is no drift",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "depthflow",
+    "move": "tilt_parallax",
+    "duration_s": 3.0
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [],
+   "how": "row",
+   "path": "clips/p1-kenburns.mp4"
+  },
+  {
+   "name": "a shot from before cuts stored a length plays from the row",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns"
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "render_key": "c=1080x1576|e=kenburns|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-kenburns-aaa.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    }
+   ],
+   "how": "row",
+   "path": "clips/p1-kenburns.mp4"
+  },
+  {
+   "name": "a kept file of another engine is not the shot's",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": "c=1080x1576|e=kenburns|m=pull_back|d=5.50|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "depthflow",
+     "render_key": "c=1080x1576|e=depthflow|m=push_in|d=3.50|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-depthflow-eee.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    }
+   ],
+   "how": "drift",
+   "path": "clips/p1-kenburns.mp4"
+  },
+  {
+   "name": "an agent's footage is kept by its length too",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "footage",
+    "move": null,
+    "duration_s": 6
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "footage",
+     "storage_path": "clips/p1-footage-fff.mp4",
+     "render_key": "c=1080x1576|e=footage|m=-|d=4.00|p=2026-12-01T00:00:00+00:00",
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [
+    {
+     "photo_id": "p1",
+     "engine": "footage",
+     "render_key": "c=1080x1576|e=footage|m=-|d=6.00|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-footage-ggg.mp4",
+     "made_at": "2026-12-20T10:00:00+00:00"
+    },
+    {
+     "photo_id": "p1",
+     "engine": "footage",
+     "render_key": "c=1080x1576|e=footage|m=-|d=4.00|p=2026-12-01T00:00:00+00:00",
+     "storage_path": "clips/p1-footage-fff.mp4",
+     "made_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "how": "kept",
+   "path": "clips/p1-footage-ggg.mp4"
+  },
+  {
+   "name": "a row with no key cannot be told from the shot's own: it plays, and is not called drift",
+   "shot": {
+    "photo_id": "p1",
+    "engine": "kenburns",
+    "move": "push_in",
+    "duration_s": 3.5
+   },
+   "city": false,
+   "ready": [
+    {
+     "id": "r1",
+     "photo_id": "p1",
+     "engine": "kenburns",
+     "storage_path": "clips/p1-kenburns.mp4",
+     "render_key": null,
+     "status": "ready",
+     "updated_at": "2026-12-25T10:00:00+00:00"
+    }
+   ],
+   "kept": [],
+   "how": "row",
+   "path": "clips/p1-kenburns.mp4"
+  }
+ ]
+}
