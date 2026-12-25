@@ -92,7 +92,7 @@ export function dropShownCards<L extends DraftLine>(
   }));
 }
 
-function sectionPrompt(input: {
+export function sectionPrompt(input: {
   city: string;
   state: string;
   section: (typeof CITY_FILM_SECTIONS)[number];

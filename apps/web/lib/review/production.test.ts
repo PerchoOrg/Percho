@@ -68,4 +68,8 @@ describe('which version each place stands on', () => {
     ).toBe(7);
     expect(behind(undefined, 'research')).toBe(0);
   });
+
+  it('counts no place behind for being older than a track’s first written version', () => {
+    expect(behind([{ v: 0, all: 55, show: 55 }], 'city.script')).toBe(0);
+  });
 });

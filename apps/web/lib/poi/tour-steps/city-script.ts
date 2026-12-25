@@ -1590,7 +1590,7 @@ ${input.places.map(place).join('\n')}${
 }`;
 }
 
-function scriptPrompt(input: {
+export function scriptPrompt(input: {
   city: string;
   state: string;
   facts: unknown;
@@ -2289,6 +2289,35 @@ export function storedLine(
   };
 }
 
+/** What `cards` asks with: the lines as they are said, the facts, and the rules of a card. */
+export function cardsPrompt(
+  lines: ReadonlyArray<{
+    say: string;
+    shots: ReadonlyArray<{ callout?: { type?: string; big?: unknown } | null }>;
+  }>,
+  facts: unknown,
+): string {
+  return `A city film's narration, line by line, with the figure cards each line already shows. A card is a figure printed over the picture while the narration says it.
+
+LINES:
+${lines
+  .map(
+    (l, i) =>
+      `${i + 1}. "${l.say}"${l.shots.some((s) => s.callout) ? `  [cards: ${l.shots.flatMap((s) => (s.callout?.type === 'stat' ? [s.callout.big] : [])).join(', ')}]` : ''}`,
+  )
+  .join('\n')}
+
+FACTS:
+${JSON.stringify(facts)}
+
+Give a card for a figure a line says aloud that tells what living there is like — a rank, a price, a share, minutes, a size — that has no card yet. Not every number: never a year, a figure once in the film; a line may carry two. The film's cards follow its sections:
+${CARD_KIT}
+Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
+
+Answer JSON only:
+{ "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`;
+}
+
 /**
  * `cards` (phase936): a card for every figure the film's lines already say,
  * the lines and photos kept as they are. One call names each figure's
@@ -2315,28 +2344,11 @@ export async function runCityCards(sb: TourDb, run: RunRow) {
     places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
   };
   const lines = script.film.lines;
-  const asked = await askJson(
-    `A city film's narration, line by line, with the figure cards each line already shows. A card is a figure printed over the picture while the narration says it.
-
-LINES:
-${lines
-  .map(
-    (l, i) =>
-      `${i + 1}. "${l.say}"${l.shots.some((s) => s.callout) ? `  [cards: ${l.shots.flatMap((s) => (s.callout?.type === 'stat' ? [s.callout.big] : [])).join(', ')}]` : ''}`,
-  )
-  .join('\n')}
-
-FACTS:
-${JSON.stringify(facts)}
-
-Give a card for a figure a line says aloud that tells what living there is like — a rank, a price, a share, minutes, a size — that has no card yet. Not every number: never a year, a figure once in the film; a line may carry two. The film's cards follow its sections:
-${CARD_KIT}
-Each card's exact figure must be in FACTS (a line says it rounded in words; the card prints the exact value from FACTS). A figure FACTS does not hold gets no card. "source" is the source FACTS names for that figure, copied; leave it out when its entry names none — never guess one.
-
-Answer JSON only:
-{ "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`,
-    { label: 'cards', place: city.name, reasoning: 'low' },
-  );
+  const asked = await askJson(cardsPrompt(lines, facts), {
+    label: 'cards',
+    place: city.name,
+    reasoning: 'low',
+  });
   if (!asked.ok) return { error: 'cards_failed', message: asked.error };
   const known = new Set(figuresIn(JSON.stringify(facts)));
   const factsText = JSON.stringify(facts).toLowerCase();

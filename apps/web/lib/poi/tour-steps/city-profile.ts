@@ -95,7 +95,7 @@ interface Research {
   signature?: { name?: string; what?: string } | null;
 }
 
-function researchPrompt(
+export function researchPrompt(
   city: string,
   state: string,
   year: number,
@@ -125,6 +125,20 @@ RULES — an item that breaks one is thrown away:
 - No crime or safety figures, and nothing about who lives there.
 
 THIS TIME answer only these keys, and leave the others out of the object: ${keys.join(', ')}.`;
+}
+
+/** What the profile's own words are asked with: the tagline, the summary and the schools' note, from the facts alone. */
+export function wordsPrompt(
+  city: { name: string },
+  census: { stateName: string },
+  facts: unknown,
+): string {
+  return `Write three pieces of a homebuyer's guide to ${city.name}, ${census.stateName}, from the FACTS below and nothing else. No figure, name or claim that is not in them. Plain and specific, no adjectives of praise ("vibrant", "charming", "thriving"), nothing about who lives there.
+
+Return ONLY JSON: { "tagline": "one line for the card, at most 140 characters — what sets this city apart, said with a fact", "summary": "the page's opening paragraph, at most 600 characters: where it came from, what it is now", "schoolsNote": "at most 360 characters: which district serves the city, and where the figures come from" }
+
+FACTS
+${JSON.stringify(facts)}`;
 }
 
 /** The figure a ranking must carry: its number. */
@@ -347,15 +361,11 @@ export async function buildCityFundamentals(
     graduation: graduation ? { measure: graduation.measure, rows: graduation.rows } : null,
     district: found.district ?? null,
   };
-  const written = await askJson(
-    `Write three pieces of a homebuyer's guide to ${city.name}, ${census.stateName}, from the FACTS below and nothing else. No figure, name or claim that is not in them. Plain and specific, no adjectives of praise ("vibrant", "charming", "thriving"), nothing about who lives there.
-
-Return ONLY JSON: { "tagline": "one line for the card, at most 140 characters — what sets this city apart, said with a fact", "summary": "the page's opening paragraph, at most 600 characters: where it came from, what it is now", "schoolsNote": "at most 360 characters: which district serves the city, and where the figures come from" }
-
-FACTS
-${JSON.stringify(facts)}`,
-    { label: 'city facts: words', place: city.name, reasoning: 'low' },
-  );
+  const written = await askJson(wordsPrompt(city, census, facts), {
+    label: 'city facts: words',
+    place: city.name,
+    reasoning: 'low',
+  });
   if (!written.ok) return { error: 'writing_failed', message: written.error };
   const words = written.value as { tagline?: string; summary?: string; schoolsNote?: string };
 

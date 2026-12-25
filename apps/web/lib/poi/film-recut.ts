@@ -131,9 +131,9 @@ export function narrationFor(
   return out;
 }
 
-/** One line, said again without the places that are no longer shown. Null on any failure. */
-export async function lineWithout(text: string, places: string[]): Promise<string | null> {
-  const prompt = `This is one line of narration from a short neighbourhood video:
+/** What a line is asked to be said again with: itself, and the places no longer shown. */
+export function withoutPrompt(text: string, places: readonly string[]): string {
+  return `This is one line of narration from a short neighbourhood video:
 
 "${text}"
 
@@ -142,6 +142,11 @@ The video no longer shows: ${places.map((p) => `"${p}"`).join(', ')}.
 Rewrite the line so it does not mention ${places.length > 1 ? 'those places' : 'that place'}, changing as little as possible: keep every other place, the tone and the tense, and do not add anything new. It must not be longer than the original.
 
 Answer with the rewritten line only, no quotes.`;
+}
+
+/** One line, said again without the places that are no longer shown. Null on any failure. */
+export async function lineWithout(text: string, places: string[]): Promise<string | null> {
+  const prompt = withoutPrompt(text, places);
   const res = await askWords(prompt, { label: 'line without a place' });
   if (!res.ok) return null;
   const line = res.text.trim().replace(/^["“]|["”]$/g, '');

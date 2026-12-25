@@ -66,8 +66,17 @@ export interface PartAt {
   /** The steps of `pnpm tour` that make it (`run-community-tour.ts`). */
   steps: readonly string[];
   start: Start;
-  /** What decides it there (`versions.ts`). */
+  /** What decides it there (`versions.ts`): every track of the part at this level. */
   tracks?: readonly TrackKey[];
+  /**
+   * Which of them the ending of a step stamps, where that is not all of them
+   * (phase1310): a step named here stamps these and no others. A step not
+   * named stamps none — the part's own code writes that stamp where the work
+   * is done, because the step cannot tell what it did (a community's `plan`
+   * writes a told script, lines over a cut that is kept, or no line at all;
+   * `fingerprint` asks for scenes only where a place has photos enough).
+   */
+  stamps?: Readonly<Record<string, readonly TrackKey[]>>;
 }
 
 export interface Part {
@@ -135,7 +144,11 @@ export const PARTS: readonly Part[] = [
     zh: '城市底数：排名、历史、规划、学校',
     makers: ['codex', 'code'],
     layer: 'page',
-    at: { community: null, city: { steps: ['profile'], start: 'run' }, area: null },
+    at: {
+      community: null,
+      city: { steps: ['profile'], start: 'run', tracks: ['city.profile'] },
+      area: null,
+    },
   },
   {
     key: 'resolve',
@@ -181,8 +194,14 @@ export const PARTS: readonly Part[] = [
     layer: 'pictures',
     at: {
       community: null,
-      city: { steps: ['shots', 'fingerprint'], start: 'run' },
-      area: { steps: ['fingerprint'], start: 'run' },
+      city: {
+        steps: ['shots', 'fingerprint'],
+        start: 'run',
+        tracks: ['city.shots', 'scenes'],
+        // The scenes are asked only of a place with three photos or more: stamped where they are.
+        stamps: { shots: ['city.shots'] },
+      },
+      area: { steps: ['fingerprint'], start: 'run', tracks: ['scenes'], stamps: {} },
     },
   },
   {
@@ -216,9 +235,28 @@ export const PARTS: readonly Part[] = [
     makers: ['codex'],
     layer: 'lines',
     at: {
-      community: { steps: ['plan', 'retell'], start: 'queue' },
-      city: { steps: ['script', 'cards', 'section'], start: 'run' },
-      area: { steps: ['script'], start: 'run' },
+      // Stamped where each is written (`plan.ts`, `retell.ts`, `place-facts.ts`,
+      // `trim-film-shops.ts`), not by the step: a `plan` that keeps its lines
+      // writes none, and a told film's script is not a narrated film's.
+      community: {
+        steps: ['plan', 'retell'],
+        start: 'queue',
+        tracks: ['place.facts', 'lines.told', 'lines.narration', 'lines.retell', 'lines.without'],
+        stamps: {},
+      },
+      // `story` is by name only: a film's direction, out of the run of steps since phase896.
+      city: {
+        steps: ['story', 'script', 'cards', 'section'],
+        start: 'run',
+        tracks: ['city.story', 'city.script', 'city.cards', 'city.section'],
+        stamps: {
+          story: ['city.story'],
+          script: ['city.script'],
+          cards: ['city.cards'],
+          section: ['city.section'],
+        },
+      },
+      area: { steps: ['script'], start: 'run', tracks: ['area.script'] },
     },
   },
   {
@@ -279,9 +317,13 @@ export const PARTS: readonly Part[] = [
     layer: null,
     selfStamped: true,
     at: {
-      community: { steps: ['assemble', 'explore', 'around'], start: 'pass' },
-      city: { steps: ['assemble', 'page'], start: 'pass' },
-      area: { steps: ['assemble'], start: 'pass' },
+      community: {
+        steps: ['assemble', 'explore', 'around'],
+        start: 'pass',
+        tracks: ['translation'],
+      },
+      city: { steps: ['assemble', 'page'], start: 'pass', tracks: ['translation'] },
+      area: { steps: ['assemble'], start: 'pass', tracks: ['translation'] },
     },
   },
   {
@@ -305,7 +347,8 @@ export function tracksOfStep(level: Level, step: string): TrackKey[] {
   for (const part of PARTS) {
     if (part.selfStamped) continue;
     const at = part.at[level];
-    if (at?.steps.includes(step)) for (const t of at.tracks ?? []) out.add(t);
+    if (!at?.steps.includes(step)) continue;
+    for (const t of at.stamps ? (at.stamps[step] ?? []) : (at.tracks ?? [])) out.add(t);
   }
   return [...out];
 }

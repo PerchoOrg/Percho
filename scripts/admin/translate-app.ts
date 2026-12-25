@@ -48,10 +48,18 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { CityDetailDTO } from '@percho/shared/city';
-import { LANG_NAMES, type Lang } from '@percho/shared/lang';
+import { LANG_NAMES } from '@percho/shared/lang';
 import { txKnown } from '@percho/shared/lang-tx';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { z } from 'zod';
+import type { Level } from '../../apps/web/lib/content/parts.js';
+import { stamp } from '../../apps/web/lib/content/stamps.js';
+import {
+  type Other,
+  filmPrompt,
+  linePrompt,
+  shorterPrompt,
+} from '../../apps/web/lib/lang/translate-prompts.js';
 import type { TypedClient } from '../../apps/web/lib/supabase/server.js';
 
 const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
@@ -64,13 +72,6 @@ if (existsSync(file)) {
   }
 }
 
-type Other = Exclude<Lang, 'en'>;
-const LANGUAGE: Record<Other, string> = {
-  zh: 'Chinese (Simplified)',
-  ko: 'Korean',
-  es: 'Spanish (as spoken in the United States)',
-  vi: 'Vietnamese',
-};
 const OTHERS: readonly Other[] = ['zh', 'ko', 'es', 'vi'];
 const MODEL = 'gpt-6.3-astra';
 /** What a program wrote; a line a person has corrected carries no such name and is never replaced. */
@@ -102,12 +103,6 @@ const ALL = !FILM && SLUGS.length === 0;
 /** Hashes asked for at once: 64 characters each, under PostgREST's 8 KB header. */
 const HASHES_A_READ = 60;
 
-const RULES = `The readers are people looking for a home near Atlanta who read Chinese (zh, Simplified), Korean (ko), Spanish (es, as spoken in the United States) or Vietnamese (vi). Write each language the way a person who grew up with it would say it, not word for word.
-
-Keep exactly as written, in English letters: names of cities, counties, neighborhoods, streets, parks, shops, restaurants, companies, agencies and people. "Atlanta" is 亚特兰大 in Chinese and 애틀랜타 in Korean. A school keeps its name and its kind is said: "Lambert High" is "Lambert 高中", "Lambert 고등학교", "Lambert High", "Trường cấp ba Lambert". Keep "HOA", and money as "$725K".
-Figures stay in digits. Miles stay miles (英里, 마일, millas, dặm).
-Say only what the English says. Describe the place, never who lives in it or whom it suits: no "good for families", no "学区房".`;
-
 const segmentsSchema = z.array(z.object({ text: z.string() }));
 
 /**
@@ -133,66 +128,6 @@ function table(text: string): Map<number, Record<Other, string>> {
     });
   }
   return rows;
-}
-
-/** The one place with a name of its own in these two. */
-const ATLANTA: Record<Other, string> = {
-  zh: ', but "Atlanta" is 亚特兰大',
-  ko: ', but "Atlanta" is 애틀랜타',
-  es: '',
-  vi: '',
-};
-
-/** How a subtitle line is written in each language: its length, how one must not break, a school. */
-const SUBTITLES: Record<Other, { line: string; school: string }> = {
-  zh: {
-    line: 'a phrase of 6 to 15 characters. A line never holds only the end of a phrase begun on another ("和跑道", "的长椅")',
-    school:
-      'A school is its name and its kind: "Lambert 高中". A fire pit is 火塘, a townhome 联排屋, a clubhouse 会所.',
-  },
-  ko: {
-    line: 'a phrase of 8 to 17 syllables. A line never holds only the end of a phrase begun on another ("의 벤치")',
-    school:
-      'A school is its name and its kind: "Lambert 고등학교". Keep one polite ending throughout, and noun phrases where a caption would.',
-  },
-  es: {
-    line: 'a phrase of 12 to 32 letters. A line does not end on "de", "y" or "la"',
-    school: 'A school keeps its English name: "Lambert High".',
-  },
-  vi: {
-    line: 'a phrase of 12 to 32 letters. A line does not end on "của" or "và"',
-    school: 'A school is its kind and its name: "Trường cấp ba Lambert".',
-  },
-};
-
-/**
- * One film in one language. The script is given whole: the English subtitles
- * are the narrator's sentences cut every few words, and put in another
- * language cut by cut they came back as cut — readable in Spanish, not in
- * Chinese (2026-12-22).
- */
-function filmPrompt(
-  lang: Other,
-  script: string,
-  subtitles: readonly FilmSubtitle[],
-  wrong: string | null,
-): string {
-  return `You write the ${LANGUAGE[lang]} subtitles of a short film about a neighborhood or a city near Atlanta. The voice is English; the viewer hears it and reads your line, one line at a time.
-
-What the narrator says:
-${script}
-
-The same words as the English subtitles, numbered, a few words at a time:
-${subtitles.map((s, i) => `${i} ${s.text}`).join('\n')}
-
-First understand each sentence. Then say it the way a narrator who grew up with the language would: short, plain, in its own word order. Do not follow the English word by word or line by line; a sentence may take fewer lines than the English.
-Say everything that is said and nothing more: no feeling, no praise and no detail the narrator does not give. Describe the place, never whom it suits.
-Break a sentence where a reader pauses. A line is ${SUBTITLES[lang].line}.
-Keep names of people, cities, parks, streets, shops, libraries and neighborhoods in English${ATLANTA[lang]}. ${SUBTITLES[lang].school} Figures in digits, money as "$437,000"; miles stay miles. No full stop or comma at a line's end.
-${wrong ? `\nYour last answer was refused: ${wrong}.\n` : ''}
-Write one row for each line, and nothing else:
-number | the line
-where number is the English subtitle the line comes up with. It stays until the next line. The first is 0; numbers go up, none twice, so there are ${subtitles.length} rows at most.`;
 }
 
 /** "12 | the line", and "12 the line": Codex leaves the bar out now and then. */
@@ -223,28 +158,6 @@ function filmLines(text: string, count: number): [number, number, string][] {
   }
   if (rows[0]) rows[0].from = 0;
   return rows.map((row, i) => [row.from, (rows[i + 1]?.from ?? count) - 1, row.words]);
-}
-
-/** The few lines that are too long for the card, said shorter. */
-function shorterPrompt(lang: Other, lines: readonly string[]): string {
-  return `These ${LANGUAGE[lang]} subtitle lines are too long for a phone. Say each one shorter: at most ${lang === 'zh' ? '17 characters' : lang === 'ko' ? '18 syllables' : '32 letters'}. Keep names of places and shops in English; leave out a detail if you must.
-
-${lines.map((l, i) => `${i + 1} | ${l}`).join('\n')}
-
-Answer with one row for each line, and nothing else:
-number | the shorter line`;
-}
-
-function linePrompt(lines: readonly string[]): string {
-  return `You translate lines from the pages of an app about neighborhoods and cities near Atlanta: headings, notes, a city's history, what a place is.
-
-${RULES}
-Keep a line about as long as the English. Keep "·" and the line's own punctuation style; a heading stays a heading.
-
-${lines.map((l, i) => `${i + 1}. ${l}`).join('\n')}
-
-Write a table, one row for each line, in this form and with nothing before or after it:
-number | Chinese | Korean | Spanish | Vietnamese`;
 }
 
 /** `work` over `jobs`, `AT_ONCE` at a time. */
@@ -319,22 +232,32 @@ async function cutOf(sb: TypedClient, id: string) {
   }
   const city = await sb
     .from('city_tour_assemblies')
-    .select(`city:cities(slug, name), ${columns}`)
+    .select(`city:cities(id, slug, name), ${columns}`)
     .eq('id', id)
     .maybeSingle();
   if (city.error) throw new Error(city.error.message);
   if (city.data?.city) {
-    return { city: city.data.city.slug, name: city.data.city.name, ...said(city.data) };
+    return {
+      city: city.data.city.slug,
+      cityId: city.data.city.id,
+      name: city.data.city.name,
+      ...said(city.data),
+    };
   }
   // A metro area's cut (phase1303): its subtitles, and no page to go with them yet.
   const area = await sb
     .from('metro_area_tour_assemblies')
-    .select(`area:metro_areas(slug, name), ${columns}`)
+    .select(`area:metro_areas(id, slug, name), ${columns}`)
     .eq('id', id)
     .maybeSingle();
   if (area.error) throw new Error(area.error.message);
   if (!area.data?.area) throw new Error(`no cut ${id}`);
-  return { area: area.data.area.slug, name: area.data.area.name, ...said(area.data) };
+  return {
+    area: area.data.area.slug,
+    areaId: area.data.area.id,
+    name: area.data.area.name,
+    ...said(area.data),
+  };
 }
 
 /** Of these places, the ones that have a film: a page nobody can open yet is not translated. */
@@ -440,6 +363,16 @@ async function main() {
     unanswered += 1;
     return null;
   };
+  /** The English of everything this run wrote a translation of. */
+  const wrote = new Set<string>();
+  /** The lines each place's pages draw, by its level and id: whose words were written. */
+  const wordsOf = new Map<string, Set<string>>();
+  const its = (level: Level, id: string, lines: readonly string[]) => {
+    const key = `${level} ${id}`;
+    const had = wordsOf.get(key) ?? new Set<string>();
+    wordsOf.set(key, had);
+    for (const l of lines) had.add(l);
+  };
   const write = async (
     rows: { lang: Other; kind: 'film' | 'line'; source: string; value: unknown }[],
   ) => {
@@ -455,6 +388,7 @@ async function main() {
       { onConflict: 'lang,source_sha', ignoreDuplicates: !AGAIN },
     );
     if (error) throw new Error(`write failed: ${error.message}`);
+    for (const r of rows) wrote.add(r.source);
   };
 
   const cut = FILM ? await cutOf(sb, FILM) : null;
@@ -474,6 +408,11 @@ async function main() {
     await look([...films.values()].map(filmSource));
     for (const [uid, subtitles] of films) {
       const source = filmSource(subtitles);
+      if (cut) {
+        if ('community' in cut) its('community', cut.community, [source]);
+        else if ('cityId' in cut) its('city', cut.cityId, [source]);
+        else its('area', cut.areaId, [source]);
+      }
       for (const lang of missing(source)) {
         jobs.set(`${lang} ${source}`, {
           lang,
@@ -565,7 +504,10 @@ async function main() {
     await each(cities, async (slug) => {
       // A new city is not `active` until its first film is put on show.
       const city: CityDetailDTO | null = await fetchCityDetail(slug, { offShow: cut !== null });
-      if (city?.videoUrl) add(pages, cityLines(city));
+      if (city?.videoUrl) {
+        add(pages, cityLines(city));
+        its('city', city.id, cityLines(city));
+      }
     });
     for (let i = 0; i < filmed.length; i += 100) {
       const { data, error: failed } = await sb
@@ -575,7 +517,10 @@ async function main() {
       if (failed) throw new Error(failed.message);
       for (const row of data ?? []) {
         const profile = parseCommunityProfile(row.profile);
-        if (profile) add(pages, communityLines(profile));
+        if (profile) {
+          add(pages, communityLines(profile));
+          its('community', row.id, communityLines(profile));
+        }
       }
     }
     await each(filmed, async (id) => {
@@ -583,7 +528,10 @@ async function main() {
         withFilm: true,
         ...(FILM ? { cut: FILM } : {}),
       }).catch(() => null);
-      if (around) add(notes, aroundLines(around));
+      if (around) {
+        add(notes, aroundLines(around));
+        its('community', id, aroundLines(around));
+      }
     });
     for (const l of pages) notes.delete(l);
     await look([...pages, ...notes]);
@@ -635,6 +583,14 @@ async function main() {
   }
   console.log(`${runs} answers, ${tokens} tokens`);
   if (!APPLY) return;
+  // Which wording put a place's words into the other languages (`content_stamps`,
+  // phase1310): a place some of whose words this run wrote, and no other. A
+  // look over every film knows no film's place, and stamps none for it.
+  for (const [key, lines] of wordsOf) {
+    if (![...lines].some((l) => wrote.has(l))) continue;
+    const [level, placeId] = key.split(' ') as [Level, string];
+    await stamp(sb, { level, placeId, model: MODEL }, ['translation']);
+  }
   if (unanswered > 0) {
     writeFileSync(OWED, `${new Date().toISOString()} ${process.argv.slice(2).join(' ')}\n`);
     console.warn(

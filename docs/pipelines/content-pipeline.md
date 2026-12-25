@@ -66,10 +66,21 @@ figures.
   Chinese, as /review prints it).
 - `versions.test.ts` holds each prompt track's newest version to the prompt
   asked today. Change the wording and it fails until the new wording has a
-  row. `NOT_YET` in that test names the prompts with no track so far.
+  row. Every prompt has a track (phase1310): the test reads every file that
+  sends one — through `runCodex`, `askWords`, `askJson`, `askLong` or
+  `geminiGenerate` — and fails on a file its table (`ASKS`) names no track
+  for. A step that begins to ask gets a track, a prompt builder the test can
+  import (a function, not a template inside the call), a sample in
+  `ASKED_TODAY`, and its line in `ASKS`.
 - `content_stamps` — one row each time a part is made for a place: level,
   place, track, version, model, run. Written by the runner as a step ends
-  (`stamps.ts`), or by the part itself (a community's facts).
+  (`stamps.ts`): every track of the step's part, or — where the part names
+  them a step (`stamps` in `parts.ts`) — that step's own. A step that cannot
+  tell what it did leaves the stamp to the code that asks: a community's
+  facts, its film's place facts and lines (`plan` writes a told script, lines
+  over a cut that is kept, or no line at all), the scenes (asked only where a
+  place has three photos), the other languages (`translate-app.ts`, for the
+  places whose words it wrote).
 - What was made before stamps were kept gets a version from when it was made
   (`versionAt`): 0 when that is before a track's first version.
 
