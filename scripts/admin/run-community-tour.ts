@@ -622,6 +622,7 @@ async function main() {
   );
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
   const { runExplore } = await import('./community-explore-step.js');
+  const { didTheWork, stampStep } = await import('../../apps/web/lib/content/stamps.js');
 
   // `tag` and what has to follow it, for the step itself and for the `plan`
   // fallback below.
@@ -912,6 +913,18 @@ async function main() {
       console.error(`\nstopped: ${JSON.stringify(result)}`);
       process.exit(1);
     }
+    // Which version of its prompt and rules this step's work stands on
+    // (`content_stamps`, phase1302). A record, written after the work.
+    if (didTheWork(result))
+      await stampStep(
+        sb,
+        {
+          level: area ? 'area' : city ? 'city' : 'community',
+          placeId: community.id,
+          runId: runId as string,
+        },
+        step,
+      );
   }
   // An area's plan goes to /review as a community's and a city's do (owner
   // 2026-12-25: 「把community 和city的board review process也 apply到metro area」):

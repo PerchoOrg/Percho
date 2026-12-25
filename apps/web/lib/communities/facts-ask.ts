@@ -14,6 +14,7 @@
  * `buildFactsPrompt`, the wording `wordFacts`.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { stamp } from '../content/stamps';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { type FactRow, factRows, keepFacts, toWord } from './facts-store';
 import { buildFactsPrompt } from './own-lines';
@@ -51,7 +52,12 @@ export async function askForFacts(
     'facts',
     new Date().toISOString(),
   );
-  if (keep) await keepFacts(sb, rows);
+  if (keep) {
+    await keepFacts(sb, rows);
+    await stamp(sb, { level: 'community', placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
+      'facts.ask',
+    ]);
+  }
   return { rows, seconds: run.seconds, tokens: run.tokens };
 }
 
@@ -110,6 +116,10 @@ export async function wordRows(
       .from('community_facts')
       .upsert(done, { onConflict: 'community_id,answer,side,place' });
     if (error) throw new Error(`community_facts: ${error.message}`);
+    for (const placeId of new Set(done.map((row) => row.community_id)))
+      await stamp(sb, { level: 'community', placeId, model: RESEARCH_CODEX_MODEL }, [
+        'facts.words',
+      ]);
     console.log(`  ${done.length} of ${some.length} worded`);
   };
   await Promise.all(
