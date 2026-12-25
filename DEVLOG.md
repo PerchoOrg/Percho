@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:16 UTC — phase1291: eight swapped films, old beside new, for his word on clearing the old cuts
+
+**Objective**: owner, on Stream's room after the music swap: 「给我看几个新旧对比 我再决定」.
+**Found**: Stream at 1,718 of 2,000 minutes (875 at 00:34 today): about 590 from today's new films, 255 from the music swap. 694 minutes are replaced cuts; 513 (378 videos) may go once replaced a day, 181 (136 videos) are still named by demo pages.
+**Actions**: `/demos/music-swap-v2`. One film of each of fourteen styles measured, the eight that differ most shown, worst first: SSIM 0.988–0.992 over a film, 0.88–0.95 on its single worst frame. Each pair plays in step, with either's sound, and shows a 540 px piece of that worst frame at full size.
+**Issues**: the Mac's disk was full from about 14:27 (macOS had not given back ~188 GB of deleted files; 14 GB free again by 17:20). 268 photo enhancements failed between 14:36 and 14:54, and the board loop's batch of three (Brandon Mill Farm, City Heights, Normandy) stopped. Not mended here.
+**Next steps**: his word on the 378; then a daily prune. Take this page and `music-swap-v1` down first — a page we serve keeps its videos from the prune.
+
 ## 2026-12-25 17:07 UTC — phase1288: /review shows a community's facts under its photos, and one marked there leaves the page for good
 
 **Owner**: 「admin review的时候也可以加上facts」; asked whether a marked fact should leave the community's page: 「1可以」. Putting the facts in plain words was another thread's (phase1289, on `main` before this).
