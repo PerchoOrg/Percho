@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:36 UTC — phase1286: the ask with guidance, second round on the same ten communities (`/demos/facts-ask-v2`)
+
+**Owner**: 「都同意」 to two changes after phase1281: a fact in plain words is left out for two reasons only (true of nearly every neighbourhood; means nothing for someone living there), and three of the seven things research looks for are changed — the community's own rule on renting and not the city's; no approvals of changes to a house, there nor among the examples; what the HOA dues take care of and whether they differ, in place of how many homes there are.
+**Result** (last round's guided list → this one): found 52 → 46, kept 36 → 42, trade-offs 13 → 18; approvals 5 → 0, city-wide laws 2 → 0; not wholly as the page has it 6 of 52 → 9 of 46; a blind judge 10 to 10 of 20. Of last round's own 52 the two reasons alone keep 41.
+- The line on dues brought lawn care in one community of three where the open ask had found it.
+- The two versions of an ask differ less than what one run and the next happen to find: this round lost Oakhurst's Porchfest and Serenbe's swim club and found Haynes Manor's festival and a second HOA at Serenbe. Seven communities of ten filled all three places for "good", two all three for "watch": what fits decides more than what is asked.
+**Fixed on the way**: two reworded lines read alone said another thing ("Sidewalks are limited to Campbellton Road"; "Pay yearly to have your home checked"). The check now reads the line first without its sentence, as a buyer does. `PORTAL` no longer refuses a builder's `somethinghomes.com`.
+**Where it stands**: the code is on `phase1285/facts-plain-words` (`4b3395dab`), not merged; the facts on show are as they were, at his word. The answers kept on the Mac were made by the old rule and will be asked again.
+**Next steps**: his word on this version; whether research may bring five a side.
+
 ## 2026-12-25 09:35 UTC — phase1229.1: OTA — "Send request" is no longer under the page's bottom bar on iPhones; 44 + 36 + 37 + 34 + 33, narrow
 
 **Owner**: 「推」, to the fault told in phase1246.1.
