@@ -219,7 +219,8 @@ not repeat the place's name. Spell each name exactly as Google Maps does.`;
 
 /**
  * The same ask on its own, for a city researched before the ask existed.
- * Answered from the model's memory (`askFromMemory`).
+ * Asked with a search (`askWords`, phase1305): these are names, each looked up
+ * on the map next.
  */
 export function buildCityKnownPrompt(ctx: {
   name: string;

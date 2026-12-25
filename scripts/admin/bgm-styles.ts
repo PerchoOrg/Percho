@@ -20,7 +20,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { geminiGenerate } from '../../apps/web/lib/ai/gemini';
-import { LYRIA_COST_USD, buildStylePrompt, generateLyriaTrack } from '../../apps/web/lib/bgm/lyria';
+import { LYRIA_COST_USD } from '../../apps/web/lib/ai/prices';
+import { buildStylePrompt, generateLyriaTrack } from '../../apps/web/lib/bgm/lyria';
 import { readBgmState, writeBgmState } from '../../apps/web/lib/bgm/state-store';
 import { BGM_BUCKET, type BgmTrackMeta } from '../../apps/web/lib/bgm/storage';
 import {

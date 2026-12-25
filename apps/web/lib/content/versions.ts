@@ -205,6 +205,13 @@ export const TRACKS = {
         en: 'Words stamped onto a photo (a camera’s mark, a date) are found.',
         zh: '找出后加在照片上的字（相机水印、日期）。',
       },
+      {
+        v: 4,
+        key: '4fba7fc',
+        since: '2026-12-25T21:50',
+        en: 'No line of narration is asked for with the reading: nothing spoke it. Readings kept under 3 stand.',
+        zh: '读图时不再顺手写一句旁白（没人用）。第 3 版的读图结果继续有效。',
+      },
     ],
   },
 

@@ -27,7 +27,12 @@ import { readAllPages } from '@/lib/supabase/paginate';
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import { judgedAsPicture } from '../picture-rule';
 import { STAMP_REFUSAL, refuseStamped, stampedOf } from '../stamped-photos';
-import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
+import {
+  CURATOR_READS_FROM,
+  CURATOR_VERSION,
+  type CuratorPhoto,
+  curateBatch,
+} from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
 import { type RunRow, type TourDb, asJson, mustWrite } from './shared';
@@ -410,7 +415,7 @@ async function readShots(
       description: row.ai_tags?.description ?? '',
     });
     const cached =
-      row.curator_version === CURATOR_VERSION && row.curator_tags
+      (row.curator_version ?? 0) >= CURATOR_READS_FROM && row.curator_tags
         ? annotationSchema.safeParse(row.curator_tags)
         : null;
     if (cached?.success) {

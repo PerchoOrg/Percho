@@ -15,9 +15,9 @@
  * outcome so the UI can say which.
  */
 
+import { LYRIA_COST_USD } from '@/lib/ai/prices';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import {
-  LYRIA_COST_USD,
   buildLyriaPrompt,
   describeTrack,
   generateLyriaTrack,

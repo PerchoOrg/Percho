@@ -17,8 +17,8 @@
  *
  * Who may rule: the owner only (`mayEditBox`, phase611).
  *
- * Nothing here changes a film. The film-wide re-cut is its own route,
- * `/api/mobile/agent/film-recut`; `{ recut: true }` below is the per-photo
+ * Nothing here changes a film. The film-wide re-cut was its own route until
+ * phase1305, when it went with the app's button; `{ recut: true }` below is the per-photo
  * one phase601 shipped, kept for app bundles that still show that button.
  *
  * Saving only stores the box. The film changes when the person asks for the
