@@ -156,6 +156,8 @@ export async function askLong(
     /** On the Codex plan: the step in the ledger, and the city the chat is named for. */
     label?: string;
     place?: string;
+    reasoning?: 'low' | 'medium' | 'high';
+    timeoutMs?: number;
   },
 ): Promise<
   | { ok: true; value: unknown; usage: AskUsage; seconds: number; continued: number }
@@ -192,12 +194,16 @@ export async function askLong(
   // allowance fails the call, never a paid model in its place.
   if (isCodexModel(opts.model)) {
     try {
-      const { text } = await runCodex(prompt, {
+      const { text, tokens, searches } = await runCodex(prompt, {
         model: opts.model,
         search: opts.grounded === true,
         label: opts.label ?? 'askLong',
         place: opts.place,
+        reasoning: opts.reasoning,
+        timeoutMs: opts.timeoutMs,
       });
+      usage.output = tokens ?? 0;
+      usage.searches = searches;
       const value = jsonIn(text);
       return value === null
         ? done({
