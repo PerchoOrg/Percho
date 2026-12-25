@@ -161,13 +161,16 @@ interface FmlsListing {
   city: string | null;
   remote_photos: unknown;
   bgm_path: string | null;
+  community_id: string | null;
 }
 
 function fmlsListings(): Promise<FmlsListing[]> {
   return readAllPages<FmlsListing>((from, to) =>
     sb
       .from('listings')
-      .select('id, source_id, mls_number, price, status, city, remote_photos, bgm_path')
+      .select(
+        'id, source_id, mls_number, price, status, city, remote_photos, bgm_path, community_id',
+      )
       .eq('source', 'fmls_bridge')
       .not('source_id', 'is', null)
       .order('id')
@@ -387,6 +390,15 @@ async function main() {
   // counted before the next, so the tracks spread over the homes.
   const candidates = APPLY && incoming.length > 0 ? await bgmCandidates() : [];
   const usage: Record<string, number> = {};
+  // The same, within each community: its homes are seen one after another.
+  const near = new Map<string, Record<string, number>>();
+  const heard = (communityId: string | null, path: string) => {
+    usage[path] = (usage[path] ?? 0) + 1;
+    if (!communityId) return;
+    const own = near.get(communityId) ?? {};
+    own[path] = (own[path] ?? 0) + 1;
+    near.set(communityId, own);
+  };
   const pricesByCity = new Map<string, number[]>();
   const allPrices: number[] = [];
   const counted = (city: string | null, price: number | null) => {
@@ -396,7 +408,7 @@ async function main() {
   };
   for (const l of live) {
     counted(l.city, l.price);
-    if (l.bgm_path) usage[l.bgm_path] = (usage[l.bgm_path] ?? 0) + 1;
+    if (l.bgm_path) heard(l.community_id, l.bgm_path);
   }
   for (const k of incoming) counted(read.get(k)?.City ?? null, read.get(k)?.ListPrice ?? null);
 
@@ -437,9 +449,10 @@ async function main() {
       cityPrices: pricesByCity.get(place.city) ?? [],
       allPrices,
       usage,
+      near: near.get(was?.community_id ?? community.id) ?? {},
       incumbent: was?.bgm_path ?? null,
     });
-    if (bgm) usage[bgm] = (usage[bgm] ?? 0) + 1;
+    if (bgm) heard(was?.community_id ?? community.id, bgm);
     const fields = {
       ...decision.fields,
       fmls_synced_at: stamp,

@@ -152,6 +152,18 @@ function hash(seed: string): number {
 const MIN_ENERGY_SHARE = 0.25;
 
 /**
+ * The palettes that may stand in for another where its own tracks have all
+ * been heard nearby (phase1276). Guitar and piano sit under a voice the same
+ * way; electronic is asked for, never handed out — a synth under a street of
+ * trees is wrong in a way a repeated guitar is not.
+ */
+const STAND_INS: Record<BgmVibe, readonly BgmVibe[]> = {
+  acoustic: ['piano'],
+  piano: ['acoustic'],
+  electronic: ['piano', 'acoustic'],
+};
+
+/**
  * Pick one track.
  *
  * Filters hard on ROLE — a narrated film may only use a bed, and a track that
@@ -164,6 +176,13 @@ const MIN_ENERGY_SHARE = 0.25;
  * evenly only in the average; over a real book it leaves some tracks on eight
  * films and others on two, and `usage` is the difference between "random" and
  * "even" — which is what was actually asked for.
+ *
+ * `near` comes before all of that (phase1276, owner 2026-12-25: 「改规则尽量避免
+ * 重复」). Even over the whole library still put one track on five films of one
+ * city, and those are the films seen one after another. So a track no film
+ * nearby has is taken first: of the asked-for energy, else of the palette, else
+ * of the palette that may stand in for it. Only when every one of them has been
+ * heard nearby does the least-heard repeat.
  */
 export function selectBgm({
   candidates,
@@ -173,6 +192,7 @@ export function selectBgm({
   seed,
   incumbent,
   usage,
+  near,
   minSeconds,
 }: {
   candidates: BgmCandidate[];
@@ -184,7 +204,8 @@ export function selectBgm({
   seed: string;
   /**
    * The track this community last shipped with. Kept if it is still usable,
-   * whatever else has been added to the library since.
+   * whatever else has been added to the library since — unless a film nearby
+   * has it too and there is one that fewer of them have.
    */
   incumbent?: string | null;
   /**
@@ -195,6 +216,11 @@ export function selectBgm({
    * track ties and the seed decides, exactly as before.
    */
   usage?: Readonly<Record<string, number>>;
+  /**
+   * How many of those are seen beside this one, by path: a film's city, a
+   * home's community. Absent means nothing is known to be nearby.
+   */
+  near?: Readonly<Record<string, number>>;
   /**
    * How long the film runs. A shorter track is looped by the mux and heard
    * twice (phase366.25), so it is left out — the incumbent too — unless that
@@ -217,29 +243,39 @@ export function selectBgm({
     : byRole;
   const pool = longEnough.length > 0 ? longEnough : byRole;
 
-  // INCUMBENCY, before anything else. A track that already shipped keeps the
-  // film sounding like itself; it loses its place only by being rejected,
-  // deleted, or made unusable for this role — never merely by the library
-  // growing around it.
-  if (incumbent) {
-    const held = pool.find((c) => c.path === incumbent);
-    if (held) return held;
-  }
   const onVibe = pool.filter((c) => vibeOf(c) === vibe);
   const vibePool = onVibe.length > 0 ? onVibe : pool;
   // Energy narrows within the palette, and only while it still leaves a real
-  // choice — see MIN_ENERGY_SHARE. The palette itself is never widened this
-  // way: a thin bucket means the library needs more of that instrument, not
-  // that a piano home should be handed a guitar.
+  // choice — see MIN_ENERGY_SHARE.
   const onEnergy = energy ? vibePool.filter((c) => c.meta?.energy === energy) : [];
-  const finalPool =
+  const wanted =
     onEnergy.length >= vibePool.length * MIN_ENERGY_SHARE && onEnergy.length > 0
       ? onEnergy
       : vibePool;
 
+  // The first of these with a track nobody nearby has; failing that, the one
+  // whose best is heard least. With nothing nearby it is the first, as it was.
+  const nearOf = (c: BgmCandidate): number => near?.[c.path] ?? 0;
+  const fewestNear = (cs: readonly BgmCandidate[]) => Math.min(...cs.map(nearOf));
+  const standIns = pool.filter((c) => (STAND_INS[vibe] as readonly string[]).includes(vibeOf(c)));
+  const tiers = [wanted, vibePool, [...vibePool, ...standIns]];
+  const quietest = Math.min(...tiers.map(fewestNear));
+
+  // INCUMBENCY. A track that already shipped keeps the film sounding like
+  // itself; it loses its place by being rejected, deleted, made unusable for
+  // this role, or heard nearby when another need not be — never merely by the
+  // library growing around it.
+  if (incumbent) {
+    const held = pool.find((c) => c.path === incumbent);
+    if (held && nearOf(held) <= quietest) return held;
+  }
+  const tier = tiers.find((cs) => fewestNear(cs) === quietest) ?? wanted;
+
   // Sorted first, so the pick does not move when Storage returns a different
   // order.
-  const sorted = [...finalPool].sort((a, b) => a.path.localeCompare(b.path));
+  const sorted = tier
+    .filter((c) => nearOf(c) === quietest)
+    .sort((a, b) => a.path.localeCompare(b.path));
   const useCount = (c: BgmCandidate): number => usage?.[c.path] ?? 0;
   const fewest = Math.min(...sorted.map(useCount));
   const leastUsed = sorted.filter((c) => useCount(c) === fewest);

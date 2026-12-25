@@ -441,3 +441,54 @@ describe('musicSwitchAt (phase868)', () => {
     expect(musicSwitchAt([], 88, 88, 117)).toBeNull();
   });
 });
+
+describe('selectBgm — nearby (phase1276)', () => {
+  const library = [...beds, track('piano/p.mp3', 'bed'), track('electronic/e.mp3', 'bed')];
+  const pick = (over: Partial<Parameters<typeof selectBgm>[0]>) =>
+    selectBgm({ candidates: library, vibe: 'acoustic', role: 'bed', seed: 'abc', ...over })?.path;
+
+  it('takes a track no film nearby has, though the library uses it more', () => {
+    expect(
+      pick({
+        near: { 'acoustic/a.mp3': 1, 'acoustic/b.mp3': 1 },
+        usage: { 'acoustic/c.mp3': 9 },
+      }),
+    ).toBe('acoustic/c.mp3');
+  });
+
+  it('takes a piano before it repeats a guitar nearby, and never a synth', () => {
+    const near = { 'acoustic/a.mp3': 1, 'acoustic/b.mp3': 1, 'acoustic/c.mp3': 1 };
+    expect(pick({ near })).toBe('piano/p.mp3');
+    // All heard: the palette asked for, not the synth nobody has.
+    expect(pick({ near: { ...near, 'piano/p.mp3': 1 } })).toMatch(/^acoustic\//);
+  });
+
+  it('leaves the energy asked for before it repeats within it', () => {
+    const mixed = [
+      track('acoustic/still.mp3', 'bed', 'acoustic', 'still'),
+      track('acoustic/moving.mp3', 'bed', 'acoustic', 'moving'),
+    ];
+    expect(pick({ candidates: mixed, energy: 'still', near: { 'acoustic/still.mp3': 1 } })).toBe(
+      'acoustic/moving.mp3',
+    );
+  });
+
+  it('lets a shipped track go only when another is heard less nearby', () => {
+    const incumbent = 'acoustic/a.mp3';
+    expect(pick({ incumbent, near: { 'acoustic/b.mp3': 1 } })).toBe(incumbent);
+    expect(pick({ incumbent, near: { 'acoustic/a.mp3': 1 } })).not.toBe(incumbent);
+    // Everything is heard once: moving would swap one repeat for another.
+    expect(pick({ incumbent, near: Object.fromEntries(library.map((c) => [c.path, 1])) })).toBe(
+      incumbent,
+    );
+  });
+
+  it('gives a city no repeat until the library runs out', () => {
+    const near: Record<string, number> = {};
+    for (let i = 0; i < 4; i++) {
+      const got = pick({ seed: `film-${i}`, near, usage: near }) as string;
+      near[got] = (near[got] ?? 0) + 1;
+    }
+    expect(Object.values(near)).toEqual([1, 1, 1, 1]);
+  });
+});
