@@ -24,7 +24,9 @@ import {
   offeredPhotos,
   openingPhotos,
   openingProblems,
+  opensAFilm,
   orderBySaying,
+  ordersToAvoid,
   paceCards,
   paceProblems,
   placeProblems,
@@ -40,6 +42,7 @@ import {
   unknownFigures,
   unnamedPlaces,
   withClosing,
+  withPictures,
   withShownSchools,
 } from './city-script';
 
@@ -409,6 +412,46 @@ describe('twoAPlace (phase948)', () => {
       ['a2', '+7%'],
       ['b1', null],
     ]);
+  });
+});
+
+describe('phase1301 — sixteen thin films told again', () => {
+  const five = (rest: string) => `Overview → ${rest}`;
+  it('avoids every order in use, and once all are, those used more than the rarest', () => {
+    expect(ordersToAvoid([five('A'), five('B'), five('A')])).toEqual([five('A'), five('B')]);
+    const all = Array.from({ length: 24 }, (_, i) => five(String(i)));
+    expect(ordersToAvoid([...all, five('3'), five('7')])).toEqual([five('3'), five('7')]);
+    expect(ordersToAvoid(all)).toEqual([]);
+  });
+  it('gives a line with no photo one that stands for the town, its card kept', () => {
+    const card = { big: '30 min' };
+    const none = null as unknown as string;
+    const lines = [
+      { say: 'a', shots: [{ photo: 'p1' }, { photo: none }] },
+      { say: 'b', shots: [{ photo: none }, { photo: none, callout: card }] },
+      { say: 'c', shots: [] },
+    ];
+    expect(withPictures(lines, new Set(['p1', 's1']), ['p1', 's1'])).toEqual([
+      { say: 'a', shots: [{ photo: 'p1' }] },
+      { say: 'b', shots: [{ photo: 's1', callout: card }] },
+    ]);
+  });
+  it('plays a photo two lines name under the first of them', () => {
+    const lines = [
+      { say: 'a', shots: [{ photo: 'p1' }] },
+      { say: 'b', shots: [{ photo: 'p1' }, { photo: 'p2' }] },
+    ];
+    expect(
+      withPictures(lines, new Set(['p1', 'p2']), []).map((l) => l.shots?.map((s) => s.photo)),
+    ).toEqual([['p1'], ['p2']]);
+  });
+  it('opens on no neighbourhood, school or hospital', () => {
+    const at = (name: string, chapter: string | null, description = 'a view') =>
+      opensAFilm({ name, chapter, photos: [{ description } as PoolPhoto] });
+    expect(at('Ashton Pointe', 'homes')).toBe(false);
+    expect(at('Piedmont Eastside Medical Center', 'daily')).toBe(false);
+    expect(at('Ashton Pointe', null, 'Aerial view of an apartment complex')).toBe(false);
+    expect(at('Towne Green', 'events')).toBe(true);
   });
 });
 
