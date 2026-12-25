@@ -110,7 +110,7 @@ const CHAPTER_BUCKET: Record<string, string> = {
   history: KIND_BUCKET.landmark,
 };
 
-function queriesPrompt(city: string, state: string, beats: readonly Beat[]): string {
+export function queriesPrompt(city: string, state: string, beats: readonly Beat[]): string {
   return `A film about ${city}, ${state} needs these pictures. For each, write the searches that would find a real photograph of it:
 - "maps": the name of ONE real place in or next to ${city} as Google Maps would find it, whose visitors' photos would show this picture ("Roswell Mill Covered Bridge", "Vickery Creek Trail") — or "" if no single place would (a general view of streets, a neighbourhood from the air).
 - "commons": a short Wikimedia Commons search for it, naming ${city} ("Roswell Georgia mill ruins") — or "".

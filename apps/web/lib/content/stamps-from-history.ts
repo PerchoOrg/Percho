@@ -8,6 +8,10 @@
  *   · `date` — everything else kept a date at most. The version is the one
  *     that had begun by then (`versionAt`): right where a track's history is
  *     written down by the day, and 0 for what is older than a track's first.
+ *     So for the prompts that have had a track since phase1310 — a city's
+ *     profile, script, cards and section, an area's script, the scenes, a
+ *     film's place facts and its lines: by when the run's step last kept a
+ *     result (`step_results.<step>.ran_at`).
  *
  * Nothing is asked again and nothing of a place's content is touched: these
  * are records. `scripts/admin/backfill-content-stamps.ts` writes them, and
@@ -39,7 +43,33 @@ export interface HistoryRun {
   scriptedAt?: string | null;
   /** The places around, with their sentences. */
   aroundAt?: string | null;
+  /** A community film told from facts: the run names a telling (`step_results.telling.key`). */
+  told?: boolean;
+  /**
+   * When a step last kept a result that was work done — no error, no step
+   * passed over — by the key it keeps it under (`ASKED_BY_STEP`).
+   */
+  askedAt?: Readonly<Record<string, string | null | undefined>>;
 }
+
+/**
+ * The steps that ask with a prompt of their own track (phase1310), by the key
+ * each keeps its result under in a run. A community film's lines are not
+ * here: `plan` writes them, by one prompt or another (`stampsOfRun`).
+ */
+export const ASKED_BY_STEP: Record<Level, Readonly<Record<string, readonly TrackKey[]>>> = {
+  community: { place_facts: ['place.facts'] },
+  city: {
+    profile: ['city.profile'],
+    story: ['city.story'],
+    shots: ['city.shots'],
+    fingerprint: ['scenes'],
+    script: ['city.script'],
+    cards: ['city.cards'],
+    section: ['city.section'],
+  },
+  area: { fingerprint: ['scenes'], script: ['area.script'] },
+};
 
 const RESEARCH_TRACK: Record<Level, TrackKey> = {
   community: 'research',
@@ -94,6 +124,19 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
   }
   if (level !== 'area' && run.aroundAt)
     out.push(row('around.notes', versionAt('around.notes', run.aroundAt), run.aroundAt, 'date'));
+  for (const [step, tracks] of Object.entries(ASKED_BY_STEP[level])) {
+    const at = run.askedAt?.[step];
+    if (at) for (const track of tracks) out.push(row(track, versionAt(track, at), at, 'date'));
+  }
+  // A community film's lines were written with its plan: told from facts where
+  // the run names a telling, narrated over the cut where it names none. Before
+  // the told script began, a telling was a brief to the narration. A film told
+  // again by `retell` keeps no mark of it in its run, and reads here as told.
+  if (level === 'community' && run.plannedAt) {
+    const told = run.told === true && versionAt('lines.told', run.plannedAt) > 0;
+    const track: TrackKey = told ? 'lines.told' : 'lines.narration';
+    out.push(row(track, versionAt(track, run.plannedAt), run.plannedAt, 'date'));
+  }
   return out;
 }
 

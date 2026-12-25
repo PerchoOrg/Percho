@@ -143,6 +143,162 @@ export const TRACKS = {
       },
     ],
   },
+  'place.facts': {
+    kind: 'prompt',
+    en: 'A told film’s material: what is found out about its places, and the check of each fact',
+    zh: '讲述式片子的素材：查每个地方的事实，并逐条核对',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-22T20:33',
+        en: 'Two or three facts a place, each with the page it came from; a second run checks every one against its page.',
+        zh: '每个地方两三条事实，都带出处；再跑一遍，逐条对照原页面。',
+      },
+      {
+        v: 2,
+        since: '2026-12-23T00:24',
+        en: 'What is asked about the place as a whole follows how the film is told: a community with its own act is asked what the land was, who built it, where its name comes from.',
+        zh: '问整个地方什么，跟着片子的讲法走：有自己设施的社区，要问这块地原来是什么、谁建的、名字怎么来的。',
+      },
+      {
+        v: 3,
+        since: '2026-12-23T01:59',
+        en: 'No floor plans, square feet, bedroom counts or permits.',
+        zh: '不要户型、面积、卧室数和许可证这类内容。',
+      },
+      {
+        v: 4,
+        since: '2026-12-23T07:21',
+        en: 'Each fact says what kind it is: history, people, an event, a use, a record.',
+        zh: '每条事实标明类型：历史、人物、活动、用途、记录。',
+      },
+      {
+        v: 5,
+        key: '472ad40',
+        since: '2026-12-23T17:03',
+        en: 'What a plan or a zoning case proposed is not a fact of the place.',
+        zh: '规划或分区申请里提出的东西，不算这个地方的事实。',
+      },
+    ],
+  },
+  // phase1159 (2026-12-23) moved the script's house rules into a function the
+  // retelling shares; nothing it asks changed, so that is no version.
+  'lines.told': {
+    kind: 'prompt',
+    en: 'Lines of a told film: the script, written before the pictures are laid under it',
+    zh: '讲述式片子的台词：先写稿，再把图铺在词下面',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-22T20:33',
+        en: 'An in-town film told from facts: eight or nine stops, ninety seconds at most.',
+        zh: '市区片按查到的事实来讲：八九个停留点，最长 90 秒。',
+      },
+      {
+        v: 2,
+        since: '2026-12-23T00:24',
+        en: 'A community with its own act is told this way too; what a buyer must come away knowing follows the way it is told.',
+        zh: '有自己设施的社区也这样讲；买家看完该知道什么，跟着讲法走。',
+      },
+      {
+        v: 3,
+        since: '2026-12-23T07:21',
+        en: 'Six ways to tell a film, one chosen for each community; a guide may say how far the nearest school and the groceries are; the writer says what the place turns on.',
+        zh: '六种讲法，每个社区选一种；向导式可以说最近的学校和超市有多远；写稿时说出这个地方的核心是什么。',
+      },
+      {
+        v: 4,
+        since: '2026-12-23T17:03',
+        en: 'A community too new to have a story says it is new: a plan is not a place; nobody who was ill or in need is named; no claim to a picture of the community where there is none.',
+        zh: '太新、还没有故事的社区就直说是新的：规划不等于实景；不提生病或有难处的人；没有社区自己的图就不说有。',
+      },
+      {
+        v: 5,
+        since: '2026-12-24T16:06',
+        en: 'A film of pictures: one every four or five seconds, more stops, a short line where the facts are thin.',
+        zh: '以图为主：四五秒一张，停留点更多，事实少的地方用短句。',
+      },
+      {
+        v: 6,
+        since: '2026-12-24T17:52',
+        en: 'Three pictures of a place at most; no more words than the pictures carry.',
+        zh: '每个地方最多 3 张图；词数不超过图能撑住的长度。',
+      },
+      {
+        v: 7,
+        key: '0850b27',
+        since: '2026-12-24T22:54',
+        en: 'No count of stops: the time is the only limit.',
+        zh: '不再限制停留点数量：只看时长。',
+      },
+    ],
+  },
+  'lines.retell': {
+    kind: 'prompt',
+    en: 'Lines written again over a film’s own photographs',
+    zh: '照片不动，重写台词',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-23T01:59',
+        en: 'New lines over a film’s own photographs, their order kept.',
+        zh: '照片和顺序不变，只重写台词。',
+      },
+      {
+        v: 2,
+        since: '2026-12-23T03:34',
+        en: 'As long as its photographs carry; an opening that is kept stays word for word.',
+        zh: '片长跟着照片走；要保留的开场一字不改。',
+      },
+      {
+        v: 3,
+        since: '2026-12-23T07:21',
+        en: 'Told one of three ways — a neighbor, a guide, one story; a guide may say how far a place is.',
+        zh: '三种讲法选一种：邻居、向导、一个故事；向导式可以说有多远。',
+      },
+      {
+        v: 4,
+        since: '2026-12-23T17:03',
+        en: 'A community too new to have a story says so: a plan is not a place; nobody who was ill or in need is named.',
+        zh: '太新、还没有故事的社区就直说：规划不等于实景；不提生病或有难处的人。',
+      },
+      {
+        v: 5,
+        key: '8d52acd',
+        since: '2026-12-24T16:06',
+        en: 'Schools no picture shows are named in the order a child goes through them.',
+        zh: '没有照片的学校，按孩子升学的顺序报出名字。',
+      },
+    ],
+  },
+  'lines.narration': {
+    kind: 'prompt',
+    en: 'Lines over a film already cut: a line a section',
+    zh: '给已经排好的片子配词：每段一句',
+    versions: [
+      {
+        v: 1,
+        key: 'ddfd9b3',
+        since: '2026-12-22T09:36',
+        en: 'As asked when versions began: one line for each section of a film already cut, from what is known of each place; what the place is known for said early; no ratings, distances rationed, a school told as a place.',
+        zh: '开始记版本时的问法：片子排好后每段写一句，只用每个地方已知的事实；先说这个地方因什么出名；不提评分，少说距离，学校只当作地方来讲。',
+      },
+    ],
+  },
+  'lines.without': {
+    kind: 'prompt',
+    en: 'A line said again without a place taken out of the film',
+    zh: '片中拿掉一个地方后，把那句词重说一遍',
+    versions: [
+      {
+        v: 1,
+        key: 'd391b92',
+        since: '2026-12-03T04:39',
+        en: 'As asked when versions began: the line without the place no longer shown, changed as little as possible.',
+        zh: '开始记版本时的问法：去掉不再出现的地方，其余尽量不改。',
+      },
+    ],
+  },
   'plan.rules': {
     kind: 'rules',
     en: 'A community’s board: which pictures, in what order',
@@ -227,6 +383,34 @@ export const TRACKS = {
     ],
   },
 
+  scenes: {
+    kind: 'prompt',
+    en: 'One scene kept once: a place’s photographs grouped by what they show',
+    zh: '同景归并：把一个地方的照片按画面分组',
+    versions: [
+      {
+        v: 1,
+        key: 'a716f1e',
+        since: '2026-12-25T19:29',
+        en: 'As asked when versions began: every place’s photographs in one ask, grouped by the scene they show, from their descriptions.',
+        zh: '开始记版本时的问法：所有地方的照片一次问完，按描述把同一画面的归成一组。',
+      },
+    ],
+  },
+  translation: {
+    kind: 'prompt',
+    en: 'The four other languages: a film’s subtitles and a page’s lines',
+    zh: '另外四种语言：字幕和页面文字',
+    versions: [
+      {
+        v: 1,
+        key: 'a24d5c7',
+        since: '2026-12-24T06:34',
+        en: 'As asked when versions began: a film’s subtitles written from the narrator’s whole script, a language at a time, told how many rows there is room for; a page’s lines kept about as long as the English; names left in English.',
+        zh: '开始记版本时的问法：字幕按整段旁白来写，一次一种语言，并告知最多几行；页面文字和英文差不多长；人名地名保留英文。',
+      },
+    ],
+  },
   // ── a city ────────────────────────────────────────────────────────────────
   'city.research': {
     kind: 'prompt',
@@ -289,6 +473,110 @@ export const TRACKS = {
         since: '2026-12-25T22:08',
         en: 'The community’s two runs, with a city’s examples; left out when true of nearly every city near it.',
         zh: '沿用 community 的两轮改写，换成城市的例子；「附近每个城市都这样」的不放。',
+      },
+    ],
+  },
+  'city.profile': {
+    kind: 'prompt',
+    en: 'A city’s own figures: rankings, history, plans and schools looked up, and the page’s opening words',
+    zh: '城市底数：查排名、历史、规划和学校，并写页面开头的几句',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-09T08:30',
+        en: 'Rankings, history, plans, ranked schools and graduation rates, each with its page and the words on it that say so.',
+        zh: '排名、历史、规划、有排名的学校、毕业率，每条都带出处页面和原文。',
+      },
+      {
+        v: 2,
+        since: '2026-12-09T08:53',
+        en: 'Asked in two calls, the place and its schools: one answer had run past its limit.',
+        zh: '拆成两次问（城市本身、学校）：一次问完答案会被截断。',
+        // The same things asked, in two parts.
+        noRedo: true,
+      },
+      {
+        v: 3,
+        key: 'c89feba',
+        since: '2026-12-25T19:29',
+        en: 'A ranking only from a list people have heard of, never a site that scores towns by itself; one item a list, its newest year.',
+        zh: '排名只用大家听说过的榜单，不用自己给城镇打分的网站；每个榜单只取最新一年的一条。',
+      },
+    ],
+  },
+  'city.story': {
+    kind: 'prompt',
+    en: 'A city film’s direction, set before anything is filmed',
+    zh: '城市片的方向：开拍前先定',
+    versions: [
+      {
+        v: 1,
+        key: '907bd68',
+        since: '2026-12-10T23:39',
+        en: 'As asked when versions began: what the film is about, its story beat by beat, and the pictures each beat needs, from the city’s research.',
+        zh: '开始记版本时的问法：根据城市调研，定下片子讲什么、一拍一拍怎么讲、每一拍需要什么画面。',
+      },
+    ],
+  },
+  'city.shots': {
+    kind: 'prompt',
+    en: 'More pictures: where to look for each one the film wants',
+    zh: '补图：片子要的每个画面去哪里找',
+    versions: [
+      {
+        v: 1,
+        key: '82f98b0',
+        since: '2026-12-09T21:00',
+        en: 'As asked when versions began: for each picture wanted, one real place to find on the map and a search of Wikimedia Commons.',
+        zh: '开始记版本时的问法：每个想要的画面，给出一个能在地图上找到的真实地点，和一条 Wikimedia Commons 搜索词。',
+      },
+    ],
+  },
+  'city.script': {
+    kind: 'prompt',
+    en: 'A city film’s script: its lines and the photographs under each',
+    zh: '城市片写稿：台词和每句配的照片',
+    versions: [
+      {
+        v: 1,
+        key: '1fd5fde',
+        since: '2026-12-25T19:55',
+        en: 'As asked when versions began: a film of about a minute fifty told from its places’ photographs, a picture for every nine words or so, three of a place at most, its sections in an order other cities’ films do not use.',
+        zh: '开始记版本时的问法：约 1 分 50 秒，按各个地方的照片来讲，约 9 个词一张图，每处最多 3 张，章节顺序不和别的城市重样。',
+      },
+    ],
+  },
+  'city.cards': {
+    kind: 'prompt',
+    en: 'A city film’s figure cards',
+    zh: '城市片的数字字卡',
+    versions: [
+      {
+        v: 1,
+        key: '67d4729',
+        since: '2026-12-25T19:29',
+        en: 'As asked when versions began: a card for a figure a line says that has none yet, its exact value from the facts.',
+        zh: '开始记版本时的问法：台词里说到、还没有字卡的数字补一张，数值必须和事实里的一致。',
+      },
+    ],
+  },
+  'city.section': {
+    kind: 'prompt',
+    en: 'One section of a city film written again, the rest kept',
+    zh: '城市片只重写一章，其余不动',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-11T17:25',
+        en: 'One section rewritten, the other four kept word for word; two photographs a place.',
+        zh: '只重写一章，其余四章一字不动；每个地方配 2 张图。',
+      },
+      {
+        v: 2,
+        key: 'b500c2e',
+        since: '2026-12-25T18:54',
+        en: 'The community films’ picture rule: a picture for every nine words or so, three of a place at most.',
+        zh: '用 community 的图片规则：约 9 个词一张图，每处最多 3 张。',
       },
     ],
   },
@@ -370,6 +658,32 @@ export const TRACKS = {
         since: '2026-12-25T22:08',
         en: 'The community’s two runs, with an area’s examples; left out when true of nearly every large metro area.',
         zh: '沿用 community 的两轮改写，换成都会区的例子；「几乎每个大都会区都这样」的不放。',
+      },
+    ],
+  },
+  'area.script': {
+    kind: 'prompt',
+    en: 'A metro area film’s script: its lines and the photographs under each',
+    zh: '都会区片写稿：台词和每句配的照片',
+    versions: [
+      {
+        v: 1,
+        since: '2026-12-25T00:33',
+        en: 'Five chapters in twelve lines, three photographs a line.',
+        zh: '五章共 12 句，每句配 3 张图。',
+      },
+      {
+        v: 2,
+        since: '2026-12-25T01:55',
+        en: 'Thirteen lines, five for where to live: each part told by what it is like there; only its good pictures, their marks shown to the writer.',
+        zh: '13 句，其中 5 句讲住哪：每个片区说那里是什么样；只给好图，并把评分给写稿的看。',
+      },
+      {
+        v: 3,
+        key: '5746560',
+        since: '2026-12-25T04:28',
+        en: 'Unhurried: twelve lines of one thought each, 150 to 165 words, no more figures in a line than it has photographs.',
+        zh: '放慢：12 句，每句只说一件事，共 150–165 个词，一句里的数字不多于它的图。',
       },
     ],
   },

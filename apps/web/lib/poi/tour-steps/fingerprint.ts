@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { askJson } from '@/lib/cities/ask';
 import { readCityPhotoPool } from '@/lib/cities/photo-pool';
+import { stamp } from '@/lib/content/stamps';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { tourPoiIds } from '../tour-poi-set';
 import { cityTablesOf, filmedAsCity } from './scope';
@@ -112,6 +113,34 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
   return { ok: true, hashed, failed, grouped: result.grouped };
 }
 
+/** What the scenes are asked with: each set's photos as the tagger described them. */
+export function scenesPrompt(
+  city: { name: string } | null,
+  asking: ReadonlyArray<
+    ReadonlyArray<{
+      id: string;
+      place: string;
+      width: number | null;
+      height: number | null;
+      description: string;
+    }>
+  >,
+  short: (id: string) => string,
+): string {
+  return `Photos of places in ${city?.name ?? 'a city'}, as a tagger described them, in numbered SETS. Within each set, group the photos that show the SAME SCENE — the same subject from a similar viewpoint (the lake from the air, the entrance sign, the pool and clubhouse, the front of the building) — so a film would never use two of them side by side. A photo unlike the others is a group of its own; photos of two sets are never one group. In each group put the best first: the clearer, wider, more informative picture of the place.
+
+${asking
+  .map(
+    (own, i) =>
+      `SET ${i + 1} — ${[...new Set(own.map((p) => p.place))].join(', ')}\n${own
+        .map((p) => `${short(p.id)} | ${p.width ?? '?'}x${p.height ?? '?'} | ${p.description}`)
+        .join('\n')}`,
+  )
+  .join('\n\n')}
+
+Return ONLY JSON: {"groups":[["id","id"],["id"]]} — every id once.`;
+}
+
 /**
  * Each place's usable photos grouped by the scene they show, best first — one
  * call for every place that has three or more (phase1300; a call a place
@@ -147,22 +176,14 @@ async function groupScenes(sb: TourDb, run: RunRow) {
   const asking = sets.filter((own) => own.length >= 3);
   if (asking.length === 0) return scenes;
   const short = (id: string) => id.slice(0, 8);
-  const asked = await askJson(
-    `Photos of places in ${city?.name ?? 'a city'}, as a tagger described them, in numbered SETS. Within each set, group the photos that show the SAME SCENE — the same subject from a similar viewpoint (the lake from the air, the entrance sign, the pool and clubhouse, the front of the building) — so a film would never use two of them side by side. A photo unlike the others is a group of its own; photos of two sets are never one group. In each group put the best first: the clearer, wider, more informative picture of the place.
-
-${asking
-  .map(
-    (own, i) =>
-      `SET ${i + 1} — ${[...new Set(own.map((p) => p.place))].join(', ')}\n${own
-        .map((p) => `${short(p.id)} | ${p.width ?? '?'}x${p.height ?? '?'} | ${p.description}`)
-        .join('\n')}`,
-  )
-  .join('\n\n')}
-
-Return ONLY JSON: {"groups":[["id","id"],["id"]]} — every id once.`,
-    { label: 'scenes', place: city?.name ?? 'city', reasoning: 'low' },
-  );
+  const asked = await askJson(scenesPrompt(city, asking, short), {
+    label: 'scenes',
+    place: city?.name ?? 'city',
+    reasoning: 'low',
+  });
   if (!asked.ok) return scenes;
+  // Asked and answered now, by this wording (`content_stamps`, phase1310).
+  await stamp(sb, { level: run.scope.kind, placeId: cityId, runId: run.id }, ['scenes']);
   const byShort = new Map(asking.flat().map((p) => [short(p.id), p.id]));
   for (const group of ((asked.value as { groups?: unknown }).groups ?? []) as unknown[]) {
     if (!Array.isArray(group)) continue;
