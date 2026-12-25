@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:45 UTC — phase1294: every fact found is kept whole; the filmed communities without facts were asked for them alone
+
+**Owner**, of the count by version (292 communities reworded by the morning's strict rule, 123 by the agreed one): 「先存最完整的版本 怎么删除和过滤是后话」; of the 118 filmed communities with no facts: 「好」 (ask again); of research, 1,151 communities in seven hours: 「很多了 先暂停research」.
+**Actions**
+- *Table* `community_facts` (migration `20261225180000`): one row a fact an answer — as it was found, as a buyer reads it, and, where it is off the page, why (`everywhere`, `means nothing`, `unclear`, `rule`). RLS on, no policies. Written by the research step, by `community:facts-ask`, and once by hand from the 2,038 runs that were asked, the file of December 23 and today's answers: 6,621 facts of 1,458 communities.
+- *Wording* (`plain-facts.ts`): nothing is dropped any more; the two reasons are marks. `community:profile` words what its page needs and prints the newest answer's unmarked facts, five a side (`facts-store.ts`). `~/.config/percho/facts-plain.json` and `data/community-own-lines.json` are no longer read.
+- *Asked alone* (`buildFactsPrompt`, `community:facts-ask`): the same list as in research (`FACTS_ASK`, one text for both) without the places. Tried on six: 6 to 10 facts each where research had brought 7 to 10 for the same four and nothing for Inman Park and Ansley Park, at 13k tokens and a minute instead of 28k and three. The 118: 114 have facts now, 477 in all; none for Argyle Estates, Belmont Hills I, Coleman's Bluff, Vinings Forest.
+- `com.percho.codex-research` disabled and booted out, 17:17 UTC, 820 targets left.
+**Result**: of the filmed communities' 2,155 facts 2,031 are printed on 527 pages (415 before, 1,434 facts); 124 are kept off with their reason.
+**Order of going live**: merge → `db push` → the rows by hand (`~/.config/percho/session-notes/facts-store/`) → the reference worktree → `community:profile` for the filmed.
+**Learnings**
+- Facts found inside a research share its searches with twenty places; alone they are the better answer. The 411 others on show still have the older ones.
+- "New road at the entrance" (Bellmoore Park, this morning's research) was a plan the city has since cancelled: a fact can be true to its page and out of date.
+**Issues**: the Mac's disk was full about 14:48 UTC (a few writes failed, no film lost), 0.4 GB free at 17:10, 14 GB at 17:17 and 110 GB by 17:40, untouched: macOS holds deleted files and gives them back late. The page reads what it could give, not what is free. Voices: Google answers 402 since 11:00 UTC; Castlewood and Ovation failed on it.
+**Next steps**: his merge word; whether the other 411 are asked alone too (~5% of a Codex week).
+
 ## 2026-12-25 17:35 UTC — phase1293: every replaced film cleared now, and the 78 demo pages that held some of them
 
 **Objective**: owner: 「这一次旧的都清掉 演示也清掉 重新排」 — the replaced cuts now instead of a day after each; the old demo pages with them; the photos and communities the full disk stopped, again.
