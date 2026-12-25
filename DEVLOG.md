@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:46 UTC — phase1280: a photo refused for every film leaves the boards already open
+
+**Owner**, on /review, of the hot-air balloons over Piedmont Park: 「这个照片本身我已经拒绝很多次了 为啥一直出现？」, then 「做」 to the four changes below.
+**Found**: photo a9d54aa0 was marked bad on four boards — Haynes Manor (00:12 UTC), Metropolis (07:56), Spire and Viewpoint (08:22). The first mark did reject it everywhere, and none of the 180 boards opened since held it. But a refusal bound only the plans made after it: every board he met it on had been planned on December 24, and four more were waiting with it. Two more holes beside it: a pass did not look (Plaza Midtown went on show with it five hours after the refusal; Rivershyre, East Atlanta Village and five films in the render line held other refused photos), and a re-plan dropped only the photos marked on its own board.
+**Changed**
+- `refusedOn` (`lib/review/boards.ts`): a board's photos refused for every film (`bindsEveryCity`: sent back for what they are, or a legal reason). For a city's board only what was refused after it opened counts (`toSwap`): a city's line keeps a photo whose place has no other, and would be planned again for ever.
+- `sendBack` → `swapRefused`: every other board waiting with the photo goes to the Mac to have that shot swapped, the rest kept. A board somebody is marking is left to them.
+- `sweepRefused`, on the Mac every five minutes: the same for whatever a person refused in the last day — a refusal on another page, a board opened from an older plan, one marked and left.
+- `passBoard` swaps first where there is one (the page says so), and the Mac looks again as a passed board's turn to render comes. When the swap brings nothing new the pass stands; else the board comes back with the new photo alone to look at.
+- `--keep-board` drops refused photos with the marked ones; the new board's note says which shots left and why (`swapNote`).
+- /review: a bad mark goes on the same photo in every block of the page and comes off with it; "not in this film" stays that block's (`markPhoto`).
+- `photo:review apply` holds the boards it has marks for before it sends the first back.
+**Data, by this branch's own code** (`mac-report --command`, one board at a time): seven waiting boards; Colemans Bluff and Vinings, caught before their render began — each only lost a shot, so their passes stand; and six films on show (Plaza Midtown, Rivershyre, East Atlanta Village, and West Village, Ashley Crossing and River Park, which were cut while this was written) have a new board on /review and stay on show until it is passed. In all fifteen only the refused shots changed. No waiting or rendering board holds a refused photo now.
+**Not done**: 54 films on show (49 communities, 5 cities) hold 59 shots refused since they were cut, 46 of them "Not this place" from phase1272. A replan is some 20 s and a render about 5 min each on the Mac, with no Google Maps call. His word is awaited.
+**Checks**: typecheck clean; web 2,936 and mobile 1,598 tests (ten new here); unreachable ok; lint's nine errors are on main, none in files touched here. Read-only on production before any write: the new check found the same seven boards as the count by hand. The page clicked through locally with made-up boards (Chrome headless): one tap marks three blocks, the second leaves one, the page's button sends the three back.
+**Not checked**: /review itself signed in.
+**Workspace**: all eight were claimed; done in the session's own worktree (`.claude/worktrees/`), not the reference one.
+**Next steps**: merge; his word on the 54.
+
 ## 2026-12-25 08:36 UTC — phase1279: Approve / Redraw / Delete leave the photo viewer (phone; OTA to follow)
 
 **Objective**: owner, asked whether the photo viewer's review tools are still used now that he reviews on `/review`: 「ota 都删掉吧」.
