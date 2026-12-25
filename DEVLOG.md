@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 18:41 UTC — phase1299: the shared videos' kept parts are cleared by the job that makes them; the Mac mini page says what can be written this minute
+
+**Owner**: 「怎么解决？」 of the full disk, then 「做」 to two of three proposals (the third, a restart of the Mac with its waiting update, is his to do).
+**What happened**: about 14:48 UTC writes failed for want of room (render workers, board loop, Codex) while the page read 62%. macOS holds some 170 GB of long deleted files and counts them as available; it gives them back late, and a burst of films, research and uploads got there first. 0.4 GB free at 17:10, 14 at 17:17, 110 at 17:40, nothing deleted by anyone. No local snapshot and no open file explains what is held; the Mac has been up 116 days.
+**Actions**
+- `run-share-cuts.ts`: with every `--fill` (ten minutes) the kept parts of a film that has not played for a day go, and an older design's, and one left half made (`lib/share/kept-parts.ts`). Every cut of a Spotlight stays. Of 978 folders 240 would go today, 9 GB; it had been cleared by hand on December 23.
+- `DiskSnapshot.nowBytes`: what `df` has free, beside what macOS could give. Under 6 GB the page warns, under 2 GB it is an error and an email. The disk's line says both.
+**Next steps**: his merge word; the restart when he is at the Mac.
+
 ## 2026-12-25 18:07 UTC — phase1296: a community's facts are an ask of their own, out of its research
 
 **Owner**: 「如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」 — the samples of phase1295 say it is so in ten of ten.
