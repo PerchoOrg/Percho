@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:35 UTC — phase1229.1: OTA — "Send request" is no longer under the page's bottom bar on iPhones; 44 + 36 + 37 + 34 + 33, narrow
+
+**Owner**: 「推」, to the fault told in phase1246.1.
+**OTA**: `TourRequestSheet.tsx`'s `over: { zIndex: 10 }` and nothing else of the Android work, on phase1246.1's tags, in ws6 with `/tmp/percho-scratch/ota1283/run.sh` / `all.sh`; all five rehearsed first, then published, the newest update of each runtime being its base before.
+- 44 → `af50185c-984a-423a-8b84-aa07d425ec19`, 1539/1539
+- 36 → `1fcb6f32-0836-4738-84db-829f25b2b650`, 1532/1532
+- 37 → `b00a257e-cc9b-48d7-a185-516b75d1fec6`, 1535/1535
+- 34 → `5551cce0-5d6f-4017-9481-ac7ec399a245`, 1532/1532
+- 33 → `2867f4d6-3174-4c8e-9604-d4f0d2de5987`, 1526/1526
+**Next bases: 44 `ota/af50185c-984a-423a-8b84-aa07d425ec19`, 36 `ota/1fcb6f32-0836-4738-84db-829f25b2b650`, 37 `ota/b00a257e-cc9b-48d7-a185-516b75d1fec6`, 34 `ota/5551cce0-5d6f-4017-9481-ac7ec399a245`, 33 `ota/2867f4d6-3174-4c8e-9604-d4f0d2de5987`.** Tags on origin.
+**Looked at before it went** (iPhone 17 Pro Max simulator): the button whole with the keyboard down and with it up. The simulator's bundle had the sign-in gate taken out; the published ones have it, and the script checks for it. No request was sent, so the sending itself was not tried.
+**Next steps**: nothing owed to iPhones from the Android work but what does nothing there.
+
 ## 2026-12-25 09:34 UTC — phase1285: music by place, styles in turn; a film on show can change its music alone
 
 **Objective**: owner on the three listening pages: 「全部都approval」 — 70 tracks and all eight new styles; then the plan's next steps: the rest of the new styles, music by place, and other music for the films on show, sound only.
