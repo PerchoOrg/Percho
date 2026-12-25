@@ -50,16 +50,9 @@ export type SchoolLevel = (typeof SCHOOL_LEVELS)[number];
  */
 export const REFERENCE_FILM = 'sugar-hill-ga';
 
-/**
- * The direction's model. Overridden by `GEMINI_STORY_MODEL`. Gemini 4
- * since phase875 (owner: 「neon or carbon should do this」); Carbon by default,
- * Neon beside it on Johns Creek for the owner to choose.
- */
 /** A shot asked for that is a picture OF people: a portrait, a pose, a team photo. */
 const PICTURE_OF_PEOPLE =
   /\b(portraits?|selfies?|headshots?|posing|posed|poses|team photo|group photo|close-?ups? of (a |the )?(man|woman|child|person|people|family|students?))\b/i;
-
-export const STORY_MODEL = 'gemini-4-carbon';
 
 export interface StoryFact {
   text: string;

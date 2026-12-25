@@ -22,10 +22,8 @@
  * and had never been read by anything.
  */
 
-import { askClaude, isClaudeModel } from '@/lib/ai/claude';
-import { geminiGenerate } from '@/lib/ai/gemini';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
-import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
+import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import {
   ANGLE_BRIEF,
   type InsightAngle,
@@ -41,12 +39,12 @@ import { countWords } from './vo-pass';
 
 /**
  * Codex on the owner's ChatGPT plan since phase1146 (2026-12-22: 「可以」), Neon
- * for the hours before it, Opus before that. A subprocess, so the Mac's only:
- * a plan made on Vercel is still written by Neon.
+ * for the hours before it, Opus before that — and nothing else since
+ * phase1312: a plan made on Vercel was still written by Neon, a second
+ * standard for the same lines. A subprocess, so the Mac's only; the admin
+ * page's Plan chip leaves the step for the Mac (`COMMUNITY_MAC_STEPS`).
  */
-const NARRATION_MODEL =
-  process.env.GEMINI_VO_MODEL ?? (process.env.VERCEL ? 'gemini-4-neon' : RESEARCH_CODEX_MODEL);
-const GEMINI_4 = NARRATION_MODEL.startsWith('gemini-4-');
+const NARRATION_MODEL = RESEARCH_CODEX_MODEL;
 
 /**
  * Narration covers this share of a section's runtime, not all of it.
@@ -952,91 +950,22 @@ export async function runNarration(
     const segments = [...keptSegments, ...parsed.segments].sort((a, b) => a.startS - b.startS);
     return { segments, sections, voice, angles, warnings: parsed.warnings, ...keptNote };
   };
-  if (isCodexModel(NARRATION_MODEL)) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        const asked = await runCodex(prompt, {
-          model: NARRATION_MODEL,
-          label: `narration ${ctx.seed ?? ctx.communityName}`,
-          place: ctx.communityName,
-          search: false,
-        });
-        const result = joined(parseNarration(asked.text, toWrite, chains));
-        if (result) return { ...result, ok: true };
-      } catch (err) {
-        // Spent for now, or not on this machine: said so, never on to a paid model.
-        return { ...base, ok: false, error: (err as Error).message.slice(-300) };
-      }
-    }
-    return { ...base, ok: false, error: 'no lines' };
-  }
-  if (isClaudeModel(NARRATION_MODEL)) {
-    let error = 'unknown';
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      const asked = await askClaude(prompt, {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const asked = await runCodex(prompt, {
         model: NARRATION_MODEL,
         label: `narration ${ctx.seed ?? ctx.communityName}`,
-        maxTokens: 16_384,
+        place: ctx.communityName,
+        search: false,
       });
-      if (!asked.ok) {
-        error = asked.error;
-        continue;
-      }
-      const parsed = parseNarration(asked.text, toWrite, chains);
-      const result = joined(parsed);
+      const result = joined(parseNarration(asked.text, toWrite, chains));
       if (result) return { ...result, ok: true };
-      const { warnings } = parsed;
-      error = warnings[0] ?? 'no lines';
+    } catch (err) {
+      // Spent for now, or not on this machine: said so, never on to a paid model.
+      return { ...base, ok: false, error: (err as Error).message.slice(-300) };
     }
-    return { ...base, ok: false, error };
   }
-  if (!process.env.GEMINI_API_KEY) return { ...base, ok: false, error: 'GEMINI_API_KEY not set' };
-
-  // Retried, because the failure mode is transient and the cost of accepting it
-  // is a silent film. One live call came back with unparseable JSON — a
-  // thinking model that ran out of room mid-object — and the empty result then
-  // overwrote a perfectly good script.
-  let lastError = 'unknown';
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await geminiGenerate(
-      NARRATION_MODEL,
-      {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          // Room for the reasoning AND the answer. 8192 was enough while the
-          // sections carried only names; with facts under each one, and a
-          // denser script asked for, a reply ran out of room mid-object.
-          maxOutputTokens: ctx.byPlace ? 32768 : 16384,
-          temperature: 1.1,
-          responseMimeType: 'application/json',
-          // Left to itself Neon thought until it had spent the whole limit and
-          // wrote nothing, three times over ($0.76, Legacy Park, phase1139).
-          // At `low` it writes the same script in 26 s for $0.06; a
-          // `thinkingBudget` it does not keep to.
-          // A telling is written, not counted out: a level more, about $0.13.
-          ...(GEMINI_4
-            ? { thinkingConfig: { thinkingLevel: ctx.byPlace ? 'medium' : 'low' } }
-            : {}),
-        },
-      },
-      { label: `narration ${ctx.seed ?? ctx.communityName}`, timeoutMs: 300_000 },
-    );
-    if (!res.ok) {
-      lastError = res.status ? `narration ${res.status}: ${res.body.slice(0, 200)}` : res.body;
-      continue;
-    }
-    // Skip the thinking block: it is parts[0] often enough that reading
-    // parts[0].text returned prose instead of JSON on every call.
-    const raw = (res.data.candidates?.[0]?.content?.parts ?? [])
-      .filter((p) => !p.thought)
-      .map((p) => p.text ?? '')
-      .join('');
-    const parsed = parseNarration(raw, toWrite, chains);
-    const result = joined(parsed);
-    if (result) return { ...result, ok: true };
-    lastError = parsed.warnings[0] ?? 'no lines';
-  }
-  return { ...base, ok: false, error: lastError };
+  return { ...base, ok: false, error: 'no lines' };
 }
 
 /**

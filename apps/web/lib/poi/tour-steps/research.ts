@@ -1,17 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { request } from 'node:https';
-import { type ClaudeAnswer, askClaude, isClaudeModel, withSearchBudget } from '@/lib/ai/claude';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
+import { withSearchBudget } from '@/lib/ai/search-budget';
 /**
- * `research` step — dual Gemini grounding calls (gemini_a / gemini_b).
- *
- * Runs INLINE on Vercel: plain HTTP to Gemini, no local CLI. ~5-10s total,
- * comfortably under the platform function timeout.
- *
- * (That was the two-agent version. The one grounded call it became takes
- * 100-330 s — see `researchWithFallback`.)
+ * `research` step: what a place's film and page are made from, asked once of
+ * the Codex plan with a search — a community's places, a city's highlights, a
+ * metro area's chapters. The Mac's only (a subprocess): nothing runs it in a
+ * request since phase1312, when the Gemini calls it began as were taken out.
  */
-import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
 import {
   areaResearchGap,
   buildAreaResearchPrompt,
@@ -26,27 +21,14 @@ import {
   withPages,
 } from '@/lib/cities/city-research';
 import { KIND_BUCKET } from '@/lib/cities/highlights';
-import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
+import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import { cityTablesOf, filmedAsCity } from './scope';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
-export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-
-/**
- * How long the grounded call may take. `fetch` gave it 300 s — undici's limit
- * on waiting for response headers, which a non-streaming call only sends when
- * it is finished — and the owner's Nottingham Gate Spotlight lost its research
- * twice to it: replayed, Gemini answered at 300.3 s and 332 s (12k tokens of
- * search results read, 14k of thinking, for a 1.5k answer). phase561.
- * On Vercel the function itself ends at 300 s, so the search gives way sooner
- * and leaves time for the fallback.
- */
-const GROUNDED_TIMEOUT_MS = process.env.VERCEL ? 240_000 : 600_000;
-const MEMORY_TIMEOUT_MS = 50_000;
-
+/** How an answer's places were found. `from_memory` is on answers kept from before phase1312. */
 export type ResearchMode = 'grounded' | 'from_memory';
 export interface ResearchAttempt {
   ok: boolean;
@@ -62,61 +44,15 @@ export interface ResearchAttempt {
 const COMMUNITY_SEARCH_PLAN =
   "answer the must-haves first: (1) the community's own website, (2) its zoned elementary, middle and high schools, (3) the main grocery store, (4) the parks, trails and amenities nearest it; then dining and coffee; then everything else (errands, pets, fitness, civic). Do not let the budget run out before 1 to 4 are answered";
 
-/** A Claude answer in the shape the research steps read (phase1012). PURE. */
-function fromClaude(asked: ClaudeAnswer): ResearchAttempt {
-  const usage = {
-    input_tokens: asked.usage.input + asked.usage.cacheRead + asked.usage.cacheWrite,
-    output_tokens: asked.usage.output,
-  };
-  return asked.ok
-    ? { ok: true, text: asked.text, usage }
-    : { ok: false, text: '', error: asked.error, usage };
-}
-
-/**
- * The grounded search, and when it fails or names no place, the same question
- * answered from the model's memory. PURE but for `call`.
- *
- * The second answer takes ~23 s (thinking capped, no search) and may name a
- * place that has closed; `resolve` looks every name up on Google Maps and
- * drops what is not there. Before this a failed search was reported as "done"
- * and the film was cut from `fillSurroundings` alone — 21 map places, none
- * chosen for the community.
- */
-export async function researchWithFallback(
+/** The search, asked once: an answer that names no place is a failure. PURE but for `call`. */
+export async function researchOnPlan(
   call: (mode: ResearchMode) => Promise<ResearchAttempt>,
 ): Promise<
   ResearchAttempt & {
     mode: ResearchMode;
     parsed: ReturnType<typeof parseResearchJson>;
-    grounded_error?: string;
   }
 > {
-  const named = (a: ResearchAttempt) => {
-    const parsed = a.ok ? parseResearchJson(a.text) : null;
-    return parsed?.pois?.length ? parsed : null;
-  };
-  const grounded = await call('grounded');
-  const groundedParsed = named(grounded);
-  if (groundedParsed) return { ...grounded, mode: 'grounded', parsed: groundedParsed };
-  const groundedError = grounded.error ?? 'the answer named no place';
-
-  const memory = await call('from_memory');
-  const memoryParsed = named(memory);
-  return {
-    ...memory,
-    ok: memoryParsed !== null,
-    error: memoryParsed ? undefined : (memory.error ?? 'the answer named no place'),
-    mode: 'from_memory',
-    parsed: memoryParsed,
-    grounded_error: groundedError,
-  };
-}
-
-/** The search alone, asked once, in `researchWithFallback`'s shape. */
-export async function researchOnPlan(
-  call: (mode: ResearchMode) => Promise<ResearchAttempt>,
-): Promise<Awaited<ReturnType<typeof researchWithFallback>>> {
   const asked = await call('grounded');
   const parsed = asked.ok ? parseResearchJson(asked.text) : null;
   const found = parsed?.pois?.length ? parsed : null;
@@ -129,33 +65,7 @@ export async function researchOnPlan(
   };
 }
 
-/** POST JSON over node:https — no limit but the one given. */
-export function postJson(
-  url: string,
-  headers: Record<string, string>,
-  body: string,
-  timeoutMs: number,
-): Promise<{ status: number; text: string }> {
-  return new Promise((resolve, reject) => {
-    const req = request(url, { method: 'POST', headers }, (res) => {
-      const chunks: Buffer[] = [];
-      res.on('data', (c: Buffer) => chunks.push(c));
-      res.on('end', () =>
-        resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString('utf8') }),
-      );
-      res.on('error', reject);
-    });
-    const timer = setTimeout(
-      () => req.destroy(new Error(`no answer after ${Math.round(timeoutMs / 1000)} s`)),
-      timeoutMs,
-    );
-    req.on('error', reject);
-    req.on('close', () => clearTimeout(timer));
-    req.end(body);
-  });
-}
-
-async function geminiResearch(opts: {
+async function communityResearch(opts: {
   prompt: string;
   place: string;
   run: RunRow;
@@ -166,32 +76,15 @@ async function geminiResearch(opts: {
   error?: string;
   usage?: { input_tokens?: number; output_tokens?: number };
 }> {
-  // Its own env var, NOT the shared GEMINI_MODEL: that is set to
-  // gemini-3.5-flash-lite for the cheap high-volume callers, and reading it
-  // here would silently drag research back down.
-  //
   // Codex on the owner's ChatGPT plan since phase1139 (2026-12-22, on
-  // `/demos/research-models-v1`: Opus over the API was $0.88 a community). A
-  // subprocess, so the Mac's only: on Vercel the grounded Flash call stays.
-  //
-  // The owner picked Pro on 2026-08-19, but Pro ships only as
-  // `gemini-3.1-pro-preview` and that endpoint returned 503 "experiencing high
-  // demand" on the first two attempts. A preview model behind an overloaded
-  // endpoint is the wrong thing to put a production step on, so the default is
-  // the newest stable flash. Measured on Aberdeen with the rewritten prompt:
-  //   flash-lite  12 POIs / 8 buckets
-  //   3.7-flash   14 POIs / 9 buckets
-  // Most of the gain came from the prompt, not the model — the same prompt on
-  // flash-lite went from 5 POIs to 12. Set GEMINI_RESEARCH_MODEL to
-  // gemini-3.1-pro-preview to try Pro once its capacity settles.
-  const model =
-    process.env.GEMINI_RESEARCH_MODEL ??
-    (process.env.VERCEL ? 'gemini-3.7-flash' : RESEARCH_CODEX_MODEL);
-  const key = process.env.GEMINI_API_KEY;
-  if (!key && !isClaudeModel(model) && !isCodexModel(model))
-    return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
+  // `/demos/research-models-v1`: Opus over the API was $0.88 a community), and
+  // nothing else since phase1312: a job with words is the plan's (CLAUDE.md
+  // §11). A subprocess, so the Mac's only — the admin page's Research chip
+  // leaves the step for the Mac (`COMMUNITY_MAC_STEPS`), where until then it
+  // ran in the request on Gemini's Flash, with an answer from memory when the
+  // search failed: a second, weaker standard for the same step.
+  const model = RESEARCH_CODEX_MODEL;
   const prompt = opts.prompt;
-  const url = `${GEMINI_API_BASE}/${model}:generateContent`;
   const startedAt = new Date().toISOString();
   const patchProgress = async (patch: Record<string, unknown>) => {
     const { data: run } = (await opts.sb
@@ -218,91 +111,28 @@ async function geminiResearch(opts: {
     research_progress: { status: 'running', started_at: startedAt, agents_done: [] },
   });
 
-  // One agent, on the strongest model (owner 2026-08-19). The pair existed to
-  // give `agreement` a signal — a place both agents named scored higher — but
-  // they differed only in temperature and returned near-identical lists: on
-  // Aberdeen, 3 of each agent's 5 POIs were the same place, so the second call
-  // bought almost nothing. Scoring now uses the model's own `confidence`
-  // instead (see scorePoi). Kept as a list so a second, differently-briefed
-  // agent can be added later without restructuring.
-  const AGENTS = [{ name: 'gemini_a', temperature: 0.5 }];
+  // One agent (owner 2026-08-19). The pair existed to give `agreement` a
+  // signal — a place both agents named scored higher — but they differed only
+  // in temperature and returned near-identical lists, so scoring uses the
+  // model's own `confidence` instead (see scorePoi). Its answer is kept under
+  // the name it has had since it was Gemini's: every reader knows `gemini_a`.
+  const AGENTS = [{ name: 'gemini_a' }];
   const results: Record<string, unknown> = {};
   const agentsDone: string[] = [];
-  for (const { name, temperature } of AGENTS) {
-    const call = async (mode: ResearchMode): Promise<ResearchAttempt> => {
-      if (isCodexModel(model)) {
-        try {
-          const run = await runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN), {
-            model,
-            label: `research ${opts.run.entity_id}`,
-            place: opts.place,
-          });
-          return { ok: true, text: run.text, usage: { output_tokens: run.tokens ?? undefined } };
-        } catch (err) {
-          return { ok: false, text: '', error: (err as Error).message.slice(-500) };
-        }
-      }
-      if (isClaudeModel(model)) {
-        return fromClaude(
-          await askClaude(prompt, {
-            model,
-            label: `research ${opts.run.entity_id}`,
-            search: mode === 'grounded',
-            searchPlan: COMMUNITY_SEARCH_PLAN,
-            maxTokens: 32_000,
-          }),
-        );
-      }
+  for (const { name } of AGENTS) {
+    const call = async (): Promise<ResearchAttempt> => {
       try {
-        const res = await postJson(
-          url,
-          { 'x-goog-api-key': key ?? '', 'content-type': 'application/json' },
-          JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            ...(mode === 'grounded' ? { tools: [{ google_search: {} }] } : {}),
-            generationConfig: {
-              temperature,
-              maxOutputTokens: 8000,
-              ...(mode === 'from_memory' ? { thinkingConfig: { thinkingBudget: 2048 } } : {}),
-            },
-          }),
-          mode === 'grounded' ? GROUNDED_TIMEOUT_MS : MEMORY_TIMEOUT_MS,
-        );
-        if (res.status < 200 || res.status >= 300) {
-          return {
-            ok: false,
-            text: '',
-            error: `Gemini HTTP ${res.status}: ${res.text.slice(0, 400)}`,
-          };
-        }
-        const data = JSON.parse(res.text) as {
-          candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
-          usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-        };
-        recordGemini({
+        const run = await runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN), {
+          model,
           label: `research ${opts.run.entity_id}`,
-          model: model,
-          ok: true,
-          usage: geminiUsage(data),
+          place: opts.place,
         });
-        const answer =
-          data.candidates?.[0]?.content?.parts?.find((p) => p.text && !p.thought)?.text ?? '';
-        if (!answer) return { ok: false, text: '', error: 'Gemini returned no text content' };
-        return {
-          ok: true,
-          text: answer,
-          usage: {
-            input_tokens: data.usageMetadata?.promptTokenCount ?? 0,
-            output_tokens: data.usageMetadata?.candidatesTokenCount ?? 0,
-          },
-        };
+        return { ok: true, text: run.text, usage: { output_tokens: run.tokens ?? undefined } };
       } catch (err) {
-        return { ok: false, text: '', error: (err as Error).message.slice(0, 500) };
+        return { ok: false, text: '', error: (err as Error).message.slice(-500) };
       }
     };
-    const attempt = isCodexModel(model)
-      ? await researchOnPlan(call)
-      : await researchWithFallback(call);
+    const attempt = await researchOnPlan(call);
     const { ok, text, error, usage } = attempt;
     agentsDone.push(name);
     await patchProgress({
@@ -317,7 +147,7 @@ async function geminiResearch(opts: {
     // The plan's allowance is spent, or Codex failed: the step stops here and
     // says so. Never on to a paid API, and never to a film cut from map places
     // (owner 2026-12-22: 「额度用完就停下来告诉你」).
-    if (!ok && isCodexModel(model)) return { ok: false, text: '', error };
+    if (!ok) return { ok: false, text: '', error };
     results[name] = {
       ok,
       raw: ok ? text.slice(0, 20_000) : null,
@@ -325,9 +155,9 @@ async function geminiResearch(opts: {
       error: error ?? null,
       usage: usage ?? null,
       model,
-      // How the places were found, and why the search was not used (phase561).
+      // How the places were found: by a search, always, since phase1312.
       mode: attempt.mode,
-      grounded_error: attempt.grounded_error ?? null,
+      grounded_error: null,
     };
   }
   return {
@@ -638,9 +468,9 @@ export async function runResearch(
     return { ok: true, started: false };
   }
 
-  // A city's research reads and writes for ten minutes (phase875): the Mac's.
-  if (cityLike && process.env.VERCEL) {
-    return { ok: false, started: false, error: "A city's research runs on the Mac." };
+  // Asked of the Codex plan, for minutes: the Mac's, whatever is researched.
+  if (process.env.VERCEL) {
+    return { ok: false, started: false, error: 'Research runs on the Mac.' };
   }
   const communityPrompt = buildResearchPrompt(community);
   const area = run.scope.kind === 'area';
@@ -648,7 +478,7 @@ export async function runResearch(
     ? area
       ? await areaResearch(community)
       : await cityResearch(sb, community)
-    : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
+    : await communityResearch({ prompt: communityPrompt, place: community.name, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
   }

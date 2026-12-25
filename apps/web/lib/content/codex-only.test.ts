@@ -10,9 +10,9 @@
  * This reads the source: a file that can reach a paid model (it imports one
  * of the two clients, names Google's endpoint, calls `askFromMemory`, or
  * names a paid model or its setting) must be listed below, either as one that
- * is not a job with words, or as one still to move. The second list only gets
- * shorter; when it is empty it goes, and a new job with words on a paid model
- * fails here.
+ * is not a job with words. There was a second list, of jobs with words still
+ * to move — ten at the audit; phase1305 and phase1312 emptied it. A new job
+ * with words on a paid model fails here.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -45,16 +45,6 @@ const NOT_WORDS: Record<string, string> = {
   'scripts/admin/bgm-styles.ts': 'listens to a track for a voice or a jolt',
 };
 
-/** Jobs with words still on a paid model. None may be added; each goes as it is moved. */
-const WORDS_STILL_PAID: Record<string, string> = {
-  'apps/web/lib/poi/tour-steps/research.ts': 'a community’s research on Vercel (Flash)',
-  'apps/web/lib/poi/tour-orchestrator/narration.ts': 'narration on Vercel (Neon), a Claude branch',
-  'apps/web/lib/cities/ask.ts': 'branches to Gemini and Claude nothing takes any more',
-  'apps/web/lib/cities/story.ts': 'the retired city story step (Carbon)',
-  'apps/web/lib/poi/tour-steps/city-story.ts': 'the retired city story step (Carbon)',
-  'scripts/admin/rewrite-narration.ts': 'a hand script that names the narration model',
-};
-
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const at = join(dir, e.name);
@@ -72,14 +62,7 @@ describe('jobs with words run on the Codex plan', () => {
     .map((file) => relative(REPO, file))
     .sort();
 
-  it('lists every file that can reach a paid model, as not words or as still to move', () => {
-    const listed = [
-      ...new Set([...Object.keys(NOT_WORDS), ...Object.keys(WORDS_STILL_PAID)]),
-    ].sort();
-    expect(reaching).toEqual(listed);
-  });
-
-  it('has no more jobs with words on a paid model than the audit found', () => {
-    expect(Object.keys(WORDS_STILL_PAID).length).toBeLessThanOrEqual(6);
+  it('lets no file reach a paid model but the ones that read photographs, speak or make music', () => {
+    expect(reaching).toEqual(Object.keys(NOT_WORDS).sort());
   });
 });

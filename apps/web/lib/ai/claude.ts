@@ -1,3 +1,8 @@
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
+import Anthropic from '@anthropic-ai/sdk';
+import { CLAUDE_PRICE } from './prices';
 /**
  * Claude as a drop-in for the pipeline's text steps (phase1012).
  *
@@ -15,11 +20,7 @@
  *   the ledger reaches the cap (`PERCHO_ANTHROPIC_CAP_USD`, default $330 —
  *   under the balance, which the console stays the truth for).
  */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import path from 'node:path';
-import Anthropic from '@anthropic-ai/sdk';
-import { CLAUDE_PRICE } from './prices';
+import { SEARCH_BUDGET, withSearchBudget } from './search-budget';
 
 const HOME_DIR = path.join(homedir(), '.config', 'percho');
 const KEY_FILE = process.env.PERCHO_ANTHROPIC_KEY_FILE ?? path.join(HOME_DIR, 'anthropic-key');
@@ -31,20 +32,8 @@ const CAP_USD = Number(process.env.PERCHO_ANTHROPIC_CAP_USD ?? 330);
 const SEARCH_USD = 10 / 1000;
 
 /** The searches and page reads one answer may make (`max_uses`). */
-const SEARCHES = 25;
-const FETCHES = 15;
-
-/**
- * The prompt with its search budget said out loud (phase1018). Not told,
- * Opus spent its 25 searches on the first categories and wrote "search
- * limit reached" for the rest — Bridgemill's post office, Canton's
- * restaurants. `plan` names what must be answered first. PURE.
- */
-export function withSearchBudget(prompt: string, plan?: string): string {
-  return `${prompt}
-
-SEARCH BUDGET: you have at most ${SEARCHES} web searches and ${FETCHES} page fetches for this whole answer, and none after that. Plan before your first search${plan ? `: ${plan}` : '.'} Keep two searches in reserve to check what you are unsure of.`;
-}
+const SEARCHES = SEARCH_BUDGET.searches;
+const FETCHES = SEARCH_BUDGET.fetches;
 
 /** True when a step's model setting names Claude. PURE. */
 export function isClaudeModel(model: string | undefined): model is string {

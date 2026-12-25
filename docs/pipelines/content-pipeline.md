@@ -103,7 +103,9 @@ sentence under a place on a page (`around.ts`, `city-around.ts`), a line said
 again without a removed place (`film-recut.ts`), a music track's title
 (`lyria.ts`), the retired city story step, and a community's `research` and
 `plan` when started from the admin page, which then ran on Vercel with Gemini.
-`codex-only.test.ts` lists them; the list only gets shorter.
+`codex-only.test.ts` listed them; phase1305 and phase1312 moved them all, and
+the test now lets no file reach a paid model but the ones that read
+photographs, speak or make music.
 
 **Facts.** Asked only inside the research step, so a community researched
 earlier and taken to a board later was never asked alone; a failed ask was a
