@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:02 UTC — phase1282: demo — the refused photos still in films on show, for his choice (`/demos/refused-on-show-v1`)
+
+**Owner**, on the 54 films phase1280 left: 「给我看哪些照片先我再决定」.
+**The page**: 29 photos in 54 films (59 shots), numbered, each with why it was refused and the films it is in; a tap turns "换" (out of those films) to "留" (stays, and the photo is usable again); one line to send back, `线上旧照片v1 | 留: … | 其余换`. `keys.json` beside it holds number → photo, films, shots and runs.
+**Whose marks**: 8 are his of December 22–25, 8 of December 14; 13 are of December 16–17, when the agent reviewed on his word (phase1057–1061) under his account, and phase1272.1 made them refusals everywhere. The page says so. Looked at again, two of those were wrong — Vinings Jubilee's (154cb9a4) and Bethesda Park Senior Center's (1555eaeb) do show the place they name — and stand at "留".
+**Nothing is written** to a photo or a film.
+**Next steps**: his line. Then: the kept photos' refusal undone, and each film's board opened again and planned without the rest, as phase1280 did for six. The other 110 or so photos phase1272.1 refused on December 16–17's marks are in no film on show and were not looked at again.
+
 ## 2026-12-25 09:10 UTC — phase1281: how to ask for a community's facts, tried on ten communities — with guidance, or open (`/demos/facts-ask-v1`)
 
 **Owner**: 「太棒了 facts就按这个新标准来」 (the plain words of phase1275); then, of guidance in the ask, 「停 … 给出具体的指引会不会让结果范围缩小？」; then 「已有的facts稍等」 and 「一种是在原来的基础上给更多指引 做加分 一种是开放做减法 哪种效果好找10个社区做测试」.
