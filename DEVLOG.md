@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 18:01 UTC — phase1295: facts asked for inside a community's research or alone, ten communities (`/demos/facts-alone-v1`)
+
+**Owner**: 「合并」 to phase1294; and of asking the other 411 alone: 「你给我看几个sample 看看是不是都是单独问的好，如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」.
+**Live** (phase1294, main `f20f17bc0`): migration `20261225180000` applied, 6,621 facts in `community_facts`, 531 pages written.
+**The test**: the same list, model and wording; ten filmed communities none of which was among the 118; both ways the same day. Worded in mixed batches; each fact opened against the page it names; a blind judge, twice a community with the order turned.
+**Result** (inside research → alone): found 79 → 85, may be printed 74 → 82, trade-offs 32 → 39; wholly as the page has it 61 of 79 → 80 of 85; the judge took the list asked alone in 20 of 20. About 17k tokens and a minute alone, on top of a research of 24–41k.
+**Caution**: one run each, and the judge is the model that wrote them. The numbers of facts are close: what differs is how often a fact says more than its page, and how much of this place alone it is (Grant Park alone: the zoo, the Beltline, no front yard parking in one section; inside research: narrow yards, mosquitoes).
+**Next steps**: his look; then the ask leaves research and is one of its own.
+
 ## 2026-12-25 17:45 UTC — phase1294: every fact found is kept whole; the filmed communities without facts were asked for them alone
 
 **Owner**, of the count by version (292 communities reworded by the morning's strict rule, 123 by the agreed one): 「先存最完整的版本 怎么删除和过滤是后话」; of the 118 filmed communities with no facts: 「好」 (ask again); of research, 1,151 communities in seven hours: 「很多了 先暂停research」.
