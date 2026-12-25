@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
@@ -10,7 +11,6 @@ import { checkPrompt, rewritePrompt } from '@/lib/communities/plain-facts';
 import { CURATOR_PROMPT, CURATOR_VERSION } from '@/lib/poi/tour-orchestrator/curator';
 import { SYSTEM } from '@/lib/poi/vision-tagger';
 import { describe, expect, it } from 'vitest';
-import { wordingKey } from './version-key';
 import {
   TRACKS,
   TRACK_KEYS,
@@ -19,6 +19,19 @@ import {
   versionAt,
   versionsOf,
 } from './versions';
+
+/**
+ * What tells one wording of a prompt from another: a short hash of its text,
+ * built for one fixed place, whatever its line breaks and capitals. A
+ * community's research has its own (`promptKey`, phase1297), read off the
+ * prompt a run stored.
+ */
+function wordingKey(...prompts: string[]): string {
+  return createHash('sha1')
+    .update(prompts.join('\n\n').replace(/\s+/g, ' ').toLowerCase())
+    .digest('hex')
+    .slice(0, 7);
+}
 
 const lake = {
   name: 'Lake Heights',

@@ -28,7 +28,7 @@ import { RESEARCH_VERSIONS } from '@/lib/ai/research-versions';
 
 export interface Version {
   v: number;
-  /** `wordingKey` of its prompt. A prompt track's newest has one; older ones where it is known. */
+  /** The key of its prompt (`wordingKey`, versions.test.ts). A prompt track's newest has one; older ones where it is known. */
   key?: string;
   /** When it began, UTC: a day, or a day and a time when two fell on one day. */
   since: string;
