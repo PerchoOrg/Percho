@@ -21,6 +21,13 @@
  * off-air cut waiting for review is not (`isOffAir`). Leads (none ever) and
  * the communities-on-the-map count went.
  *
+ * phase1283 (owner 2026-12-25: 「Searches that found nothing 很久都没变了
+ * 我需要知道最新的 最多的 以及我能做的」): that card counted every half-typed
+ * word in `search_log`, the team's test runs with them, so December 1's
+ * "roswell" led it for good. It reads the app's own `search` events now, by
+ * person, latest or most first, asks again whether each place has a film
+ * today, and says what can be done about the ones that have not.
+ *
  * Team devices are left out unless asked for — an install that ever sent an
  * event signed in as an admin agent. With a few dozen installs the team is a
  * third of them, and every film watch in the first days was ours.
@@ -35,6 +42,8 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { fetchCommunityListCards } from '@/lib/communities/list';
+import { resolveSearchPlace } from '@/lib/listings/search-place';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { type CloudBudget, cloudByDay, monthToDate } from '@/lib/spend/cloud-costs';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
@@ -49,12 +58,19 @@ import {
 import { agentFunnel, agentSteps } from '@/lib/usage/agents';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
 import {
+  type FilmedPlace,
+  type SearchAnswer,
+  answerFromFilms,
+  answerFromPlace,
+} from '@/lib/usage/search-answers';
+import {
   type InstallRow,
   USAGE_TIME_ZONE,
   type UsageRow,
   dailyRows,
   dayKey,
   describeEvent,
+  emptySearches,
   filmRows,
   funnel,
   lastDays,
@@ -63,6 +79,7 @@ import { REPORT_STALE_SEC } from '@/lib/worker-hub/alerts';
 import { formatDuration, formatUsd } from '@/lib/worker-hub/format';
 import { reportAgeSec } from '@/lib/worker-hub/report';
 import { readHostAlerts, readHostStatus } from '@/lib/worker-hub/status';
+import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
@@ -85,7 +102,11 @@ const paramsSchema = z.object({
   days: z.coerce.number().int().min(1).max(90).catch(30),
   team: z.enum(['0', '1']).catch('0'),
   install: z.string().uuid().optional().catch(undefined),
+  searches: z.enum(['latest', 'most']).catch('latest'),
 });
+
+/** Searches the card lists: each asks the communities table what it names. */
+const SEARCHES_SHOWN = 10;
 
 /**
  * PostgREST answers at most 1000 rows whatever the range asks for, so every
@@ -149,6 +170,45 @@ function requestPin(r: {
 }): string {
   if (r.lat === null || r.lng === null) return '';
   return ` · pin near ${r.pin_near ?? `${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}`}`;
+}
+
+/** Where a search that found nothing stands today, and what the owner can do about it. */
+function searchCells(
+  a: Exclude<SearchAnswer, { kind: 'found' | 'school' }>,
+): [string, React.ReactNode] {
+  switch (a.kind) {
+    case 'missed':
+      return [`${a.name} has a film; search does not connect the words`, 'Have search fixed'];
+    case 'near':
+      return [`Perhaps ${a.name}, which has a film`, 'Nothing'];
+    case 'address':
+      return ['A home’s address', 'Nothing: the app looks addresses up'];
+    case 'listing_number':
+      return ['A listing number; search does not read them', 'Have search read them'];
+    case 'several':
+      return ['Several communities carry this name', 'Nothing until one is asked for'];
+    case 'unknown':
+      return ['Not a place Percho knows', 'Nothing yet'];
+    case 'no_film': {
+      if (!a.board) return [`${a.name}: no film`, 'Have its film made'];
+      if (a.board.state !== 'review' && a.board.state !== 'watch')
+        return [`${a.name}: film being made`, 'Nothing: it is on its way'];
+      const [stands, act] =
+        a.board.state === 'review'
+          ? ['storyboard waiting', 'Review the storyboard']
+          : ['film waiting', 'Watch the film'];
+      return [
+        `${a.name}: ${stands}`,
+        <Link
+          key={a.board.id}
+          href={`/review/${a.board.id}`}
+          className="text-green hover:underline"
+        >
+          {act}
+        </Link>,
+      ];
+    }
+  }
 }
 
 function filmLabel(id: string, names: Map<string, string>): string {
@@ -316,12 +376,17 @@ function Table({ head, rows }: { head: string[]; rows: (string | number | React.
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ days?: string; team?: string; install?: string }>;
+  searchParams: Promise<{ days?: string; team?: string; install?: string; searches?: string }>;
 }) {
   const admin = await requireAdmin();
   if (!admin) redirect('/auth/continue?redirect=%2Fadmin');
 
-  const { days: window, team, install } = paramsSchema.parse(await searchParams);
+  const {
+    days: window,
+    team,
+    install,
+    searches: searchOrder,
+  } = paramsSchema.parse(await searchParams);
   const showTeam = team === '1';
   const now = new Date();
   const today = dayKey(now);
@@ -331,10 +396,16 @@ export default async function DashboardPage({
   const since = new Date(now.getTime() - (window * 2 + 32) * DAY_MS).toISOString();
   const weekAgo = new Date(now.getTime() - 7 * DAY_MS).toISOString();
   const sb = createUncachedServiceClient();
-  const href = (over: { days?: number; team?: boolean; install?: string }) => {
+  const href = (over: {
+    days?: number;
+    team?: boolean;
+    install?: string;
+    searches?: 'latest' | 'most';
+  }) => {
     const q = new URLSearchParams({ days: String(over.days ?? window) });
     if (over.team ?? showTeam) q.set('team', '1');
     if (over.install) q.set('install', over.install);
+    if ((over.searches ?? searchOrder) === 'most') q.set('searches', 'most');
     return `/admin/dashboard?${q}`;
   };
 
@@ -357,7 +428,8 @@ export default async function DashboardPage({
     clicks,
     saves,
     buyers,
-    searches,
+    filmedCommunities,
+    cityNames,
     requests,
     films,
     cuts,
@@ -440,16 +512,8 @@ export default async function DashboardPage({
       'saves',
     ),
     sb.from('buyers').select('user_id, created_at').order('created_at', { ascending: true }),
-    readAll(
-      (from, to) =>
-        sb
-          .from('search_log')
-          .select('q, cities, communities, created_at')
-          .gte('created_at', new Date(now.getTime() - window * DAY_MS).toISOString())
-          .order('id', { ascending: true })
-          .range(from, to),
-      'searches',
-    ),
+    fetchCommunityListCards(),
+    sb.from('cities').select('id, name'),
     sb
       .from('community_requests')
       .select('q, place_name, community_id, lat, lng, pin_near, created_at')
@@ -506,7 +570,17 @@ export default async function DashboardPage({
           .order('id', { ascending: false })
           .limit(PAGE)
       : null,
-    sb.from('film_boards').select('kind, state, created_at, updated_at'),
+    // Paged: past a thousand boards a capped read said 3 to review of 58 (phase1283).
+    readAll(
+      (from, to) =>
+        sb
+          .from('film_boards')
+          .select('id, state, community_id, city_id, created_at')
+          .neq('state', 'closed')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'boards',
+    ),
     sb
       .from('community_picks')
       .select('id, agent_id, draft, sent_at, opened_at, closed_at, watch_new, created_at'),
@@ -592,13 +666,13 @@ export default async function DashboardPage({
   // A failed read must not draw as a zero.
   for (const [what, r] of Object.entries({
     buyers,
+    cityNames,
     requests,
     films,
     cuts,
     homes,
     clipsReady,
     clipsFailed,
-    boards,
     picks,
     pickReactions,
     pickFollows,
@@ -680,15 +754,50 @@ export default async function DashboardPage({
     bySource.set(key, (bySource.get(key) ?? 0) + 1);
   }
   const sources = [...bySource.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const empty = new Map<string, number>();
-  let emptyCount = 0;
-  for (const s of searches.rows) {
-    if (s.cities + s.communities > 0) continue;
-    emptyCount += 1;
-    const q = s.q.trim().toLowerCase();
-    empty.set(q, (empty.get(q) ?? 0) + 1);
-  }
-  const emptyTop = [...empty.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+  // ── searches that found nothing ───────────────────────────────────────
+  const citiesOnShow = new Set(
+    cityAssemblies.rows
+      .filter((a) => a.status === 'ready' && !isOffAir(a.created_at))
+      .map((a) => a.city_id),
+  );
+  const cityRows = cityNames.data ?? [];
+  const filmedPlaces: FilmedPlace[] = [
+    ...cityRows.filter((c) => citiesOnShow.has(c.id)).map((c) => ({ name: c.name, city: null })),
+    ...filmedCommunities.map((c) => ({ name: c.name, city: c.city })),
+  ];
+  const answeredSince = new Set<string>();
+  const unanswered = emptySearches(windowEvents).flatMap((s) => {
+    const q = mobileSearchQuerySchema.safeParse(s.q);
+    if (!q.success) return [];
+    const answer = answerFromFilms(q.data, filmedPlaces);
+    if (answer?.kind === 'found') {
+      answeredSince.add(answer.name);
+      return [];
+    }
+    return [{ ...s, q: q.data, answer }];
+  });
+  if (searchOrder === 'most') unanswered.sort((a, b) => b.people - a.people || b.times - a.times);
+  const searchRead = await Promise.all(
+    unanswered.slice(0, SEARCHES_SHOWN).map(async (s) => {
+      const answer =
+        s.answer ??
+        answerFromPlace(s.q, await resolveSearchPlace(s.q), s.schools, filmedPlaces, (place) => {
+          const cityId = cityRows.find((c) => c.name === place.name)?.id;
+          return (
+            boards.rows.find((b) =>
+              place.kind === 'city'
+                ? cityId !== undefined && b.city_id === cityId
+                : b.community_id === place.communityId,
+            ) ?? null
+          );
+        });
+      // A school's name that found its school was answered.
+      if (answer.kind === 'found' || answer.kind === 'school') return [];
+      return [[s.q, s.people, s.times, shortDay(dayKey(s.lastAt)), ...searchCells(answer)]];
+    }),
+  );
+  const searchTable = searchRead.flat();
 
   // ── supply ────────────────────────────────────────────────────────────
   const communityFilms = filmState(
@@ -708,8 +817,7 @@ export default async function DashboardPage({
   const macOk = host !== null && hostAge !== null && hostAge <= REPORT_STALE_SEC;
 
   // ── waiting on someone ────────────────────────────────────────────────
-  const boardRows = boards.data ?? [];
-  const boardsIn = (...states: string[]) => boardRows.filter((b) => states.includes(b.state));
+  const boardsIn = (...states: string[]) => boards.rows.filter((b) => states.includes(b.state));
   const toReview = boardsIn('review');
   const oldestReview = toReview.map((b) => b.created_at).sort()[0] ?? null;
   const feedbackWaiting = feedbackOpen.data ?? [];
@@ -1201,7 +1309,43 @@ export default async function DashboardPage({
         </Card>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-3">
+      <Card
+        title="Searches that found nothing"
+        note={
+          <>
+            What people ended up typing in these {window} days that still leads to no film
+            {showTeam ? ', the team’s included' : ', the team left out'}.{' '}
+            {(['latest', 'most'] as const).map((order) => (
+              <Link
+                key={order}
+                href={`${href({ searches: order })}#searches`}
+                className={`mr-2 ${order === searchOrder ? 'font-semibold text-ink' : 'text-green hover:underline'}`}
+              >
+                {order === 'latest' ? 'Latest first' : 'Most people first'}
+              </Link>
+            ))}
+          </>
+        }
+      >
+        <div id="searches" className="scroll-mt-4">
+          <Table
+            head={['Typed', 'People', 'Times', 'Last', 'Today', 'What you can do']}
+            rows={searchTable}
+          />
+        </div>
+        {unanswered.length > SEARCHES_SHOWN ? (
+          <p className="mt-2 text-muted text-xs">
+            {unanswered.length - SEARCHES_SHOWN} more not shown.
+          </p>
+        ) : null}
+        {answeredSince.size > 0 ? (
+          <p className="mt-2 text-muted text-xs">
+            Found nothing then, have a film now: {[...answeredSince].join(', ')}.
+          </p>
+        ) : null}
+      </Card>
+
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card
           title="Films people watched"
           note="Share watched: how much of the film played, for the middle viewer"
@@ -1215,12 +1359,6 @@ export default async function DashboardPage({
               pct(f.share),
             ])}
           />
-        </Card>
-        <Card
-          title="Searches that found nothing"
-          note={`${emptyCount} of ${searches.rows.length} searches in these ${window} days. The team's are in here — a search carries no device.`}
-        >
-          <Table head={['Typed', 'Times']} rows={emptyTop} />
         </Card>
         <Card
           title="Places people asked for"

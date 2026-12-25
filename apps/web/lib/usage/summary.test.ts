@@ -5,11 +5,11 @@ import {
   dailyRows,
   dayKey,
   describeEvent,
+  emptySearches,
   filmRows,
   funnel,
   lastDays,
   median,
-  searchRows,
 } from './summary';
 
 function ev(
@@ -136,17 +136,39 @@ describe('funnel', () => {
   });
 });
 
-describe('searchRows', () => {
-  it('keeps the finished query, not the prefixes typed on the way, empty ones first', () => {
+describe('emptySearches', () => {
+  const none = { cities: 0, communities: 0 };
+  it('keeps what a person ended on, not the words typed on the way', () => {
     const rows = [
-      ev('a', 'search', '2026-12-01T15:00:00Z', { q: 'vic', communities: 4 }),
-      ev('a', 'search', '2026-12-01T15:00:01Z', { q: 'vickery', communities: 1 }),
-      ev('a', 'search', '2026-12-01T15:01:00Z', { q: 'harlow west' }),
-      ev('b', 'search', '2026-12-01T16:00:00Z', { q: 'Harlow West' }),
+      ev('a', 'search', '2026-12-04T00:33:46Z', { q: 'River', communities: 4 }),
+      ev('a', 'search', '2026-12-04T00:33:54Z', { q: 'RiverWalk', ...none }),
+      ev('a', 'search', '2026-12-04T00:34:12Z', { q: 'RiverWalk Johns Creek', ...none }),
     ];
-    expect(searchRows(rows)).toEqual([
-      { q: 'harlow west', installs: 2, places: 0 },
-      { q: 'vickery', installs: 1, places: 1 },
+    expect(emptySearches(rows).map((s) => s.q)).toEqual(['riverwalk johns creek']);
+  });
+
+  it('drops a misspelling the person put right', () => {
+    const rows = [
+      ev('a', 'search', '2026-12-03T23:41:05Z', { q: 'harvesr', ...none }),
+      ev('a', 'search', '2026-12-03T23:41:08Z', { q: 'harvesr Past', ...none }),
+      ev('a', 'search', '2026-12-03T23:41:12Z', { q: 'harve', communities: 1 }),
+      ev('a', 'search', '2026-12-03T23:41:13Z', { q: 'harvest', communities: 1 }),
+      ev('b', 'search', '2026-12-03T23:41:05Z', { q: 'harvesr', ...none }),
+      ev('b', 'search', '2026-12-03T23:41:09Z', { q: 'harvest', communities: 1 }),
+    ];
+    expect(emptySearches(rows)).toEqual([]);
+  });
+
+  it('counts people and times apart, latest first, and keeps the schools found', () => {
+    const rows = [
+      ev('a', 'search', '2026-12-04T02:25:45Z', { q: 'Tucker', ...none, schools: 3 }),
+      ev('a', 'search', '2026-12-04T16:11:30Z', { q: 'Tucker', ...none, schools: 3 }),
+      ev('b', 'search', '2026-12-05T10:00:00Z', { q: 'tucker', ...none, schools: 3 }),
+      ev('b', 'search', '2026-12-15T01:58:47Z', { q: 'Dove Lake', ...none }),
+    ];
+    expect(emptySearches(rows)).toEqual([
+      { q: 'dove lake', people: 1, times: 1, lastAt: '2026-12-15T01:58:47Z', schools: 0 },
+      { q: 'tucker', people: 2, times: 3, lastAt: '2026-12-05T10:00:00Z', schools: 3 },
     ]);
   });
 });
