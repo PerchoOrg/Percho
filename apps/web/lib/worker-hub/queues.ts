@@ -306,7 +306,7 @@ async function loadFilms(): Promise<Omit<QueueSnapshot, 'error'>> {
   return {
     id: 'films',
     label: 'Films to make',
-    hint: 'Boards passed on Review. The Mac makes five at a time and puts each on show when it is done.',
+    hint: 'Boards passed on Review. The Mac makes five at a time and puts each on show when it is done. A board you sent back goes first.',
     worker: 'mac-report',
     waiting: waiting.count,
     active: active.count,

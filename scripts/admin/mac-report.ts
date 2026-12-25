@@ -424,10 +424,13 @@ async function once(dry: boolean): Promise<void> {
       .order('id', { ascending: true })
       .limit(10);
   // The films' line is long and read by the ten; on its own, or a restart
-  // asked for behind ten waiting films is not seen until they are made.
-  const [others, boards] = await Promise.all([
+  // asked for behind ten waiting films is not seen until they are made. A board
+  // sent back goes before the films to cut (phase1274; owner 2026-12-25: 「做」):
+  // behind 130 of them its new plan was five hours away, and he is waiting on it.
+  const [others, sentBack, films] = await Promise.all([
     asked().neq('action', 'board'),
-    asked().eq('action', 'board'),
+    asked().eq('action', 'board').neq('target', 'render'),
+    asked().eq('action', 'board').eq('target', 'render'),
   ]);
   const { count: boardsRunning } = await sb
     .from('host_commands')
@@ -437,7 +440,7 @@ async function once(dry: boolean): Promise<void> {
     .is('done_at', null)
     .gt('started_at', new Date(now - BOARD_LONGEST_MS).toISOString());
   let boardSlots = BOARD_PARALLEL - (boardsRunning ?? 0);
-  for (const cmd of [...(others.data ?? []), ...(boards.data ?? [])]) {
+  for (const cmd of [...(others.data ?? []), ...(sentBack.data ?? []), ...(films.data ?? [])]) {
     if (cmd.action === 'board') {
       if (boardSlots <= 0) continue;
       boardSlots -= 1;

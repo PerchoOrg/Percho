@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 07:05 UTC — phase1274: films made twice as fast — macOS had held the render workers to its slow cores; a board sent back goes first
+
+**Owner**: 「做」 (a board sent back jumps the line) and 「渲染能不能请再快点？」
+**Found**: launchd runs an agent with no `ProcessType` at a throttled priority (20; a program started by hand has 31), and every ffmpeg it starts inherits it. macOS keeps such work to the M4 Pro's four slow cores: a third of the processor stood idle at a load of 170–300. The same 20-clip cut of one film, as launchd ran it and as it runs with `ProcessType` = `Interactive`, on the same busy Mac: 129 s and 17.5 s.
+**Actions**
+- The nine render workers' plists (`~/Library/LaunchAgents`, not in the repo) say `Interactive`; each worker was let finish the job in its hands (`render-drain`), then booted out, bootstrapped and kicked. The reporter too, whose children are the film steps — `com.percho.mac-report.plist` here. Live since 06:47 UTC; nothing dropped.
+- `mac-report.ts`: a board sent back (`replan`, `resource`) is taken before the films to cut. One was 74th in the line.
+- `scripts/render-worker/README.md`: the setting, and that a changed plist is read only after `bootout` + `bootstrap` + `kickstart`.
+**Result**: a film from pass to on show 9.6 → 4.5 min at the median (70 films before, 11 after); joining its clips 130–250 → 16–43 s; 16 films in the first 13 minutes, where it had been about 30 an hour. The processor is now full, so more boards at once would gain nothing.
+**Tried, not taken**: other encoders for the joining. `veryfast` at crf 18 takes half the processor time for a VMAF of 98.1 against 98.6; the hardware encoder a seventh, for a file two to three times the size. The picture is left as it is while the line is an hour and a quarter long.
+**Learnings**: phase1265 raised the boards at once from three to five to fill the idle cores; the cores were idle because of this. Look at a job's priority (`ps -o pri`) before adding workers.
+**Next**: the facts under a community (`profile.facts`): the owner cannot make sense of them. A trial of plainer words on twelve communities is in the reply to him; nothing is written.
+
 ## 2026-12-25 06:31 UTC — phase1272: /review in English or Chinese, the reviewer's choice; "Not this place" is out of every film
 
 **Owner**, after phase1269 merged: 「能不能给review页面也支持中文？？」, and on the question it left: 「挂错地方不是全局的问题 有可能在别的地方用吗？」

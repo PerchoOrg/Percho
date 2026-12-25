@@ -116,7 +116,13 @@ The worker runs as the launchd agent `com.percho.render-worker` on the Mac
 mini (`~/Library/LaunchAgents/com.percho.render-worker.plist`, not checked
 in — the plist is the source of truth for working directory, interpreter and
 log path; `apps/web/lib/worker-hub/host.ts` reads it). Extra instances are
-`com.percho.render-worker-2`, `-3`.
+`com.percho.render-worker-2` to `-6`, and `-cpu-1` to `-cpu-3` (`RENDER_WORKER_CPU_ONLY=1`).
+
+Every one of them must say `ProcessType` = `Interactive`. Without it launchd
+runs the worker, and each ffmpeg it starts, at a priority macOS keeps to the
+four slow cores: the same 20-clip cut took 129 s that way and 17.5 s with it
+(phase1274, on a busy Mac), while a third of the processor stood idle. A
+changed plist is read only after `launchctl bootout` + `bootstrap` + `kickstart`.
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/com.percho.render-worker   # restart
