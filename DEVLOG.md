@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:10 UTC — phase1276: background music — plans count, a city's films repeat a track last; eight sample tracks
+
+**Objective**: owner: 「review现在的背景音乐使用情况 给出扩展建议」, then 「改规则尽量避免重复 做然后给我review」.
+**Found** (production, read-only): 70 tracks (51 acoustic, 12 piano, 7 electronic, all approved); 96% of films on acoustic, electronic never used. Of 131 films planned and not on show, 66 had "Inspiring Spaces" or "Vibe Horn". Cause: `chooseBgm` counted rendered films only, and `tour:batch --board` opens its boards after its LAST plan, so the films of a batch saw neither each other nor a board. Also: the read stopped at 1,000 of 1,269 rows, and a city film's second track was not counted. 176 of the 428 films on show share a track with another film of their city (106 changes would clear it, 49 of them in Atlanta).
+**Actions**:
+- `lib/bgm/in-use.ts` (new, 6 tests): every film's cut on show, the plans of open boards and the plans of the last 24 h, newest row per film, both tracks of a film that changes music; counted over all films and within the film's city. Read in pages.
+- `lib/bgm/select.ts`: `near` — a track no film of the same city has comes first: of the energy asked for, else the palette, else the palette that may stand in (acoustic ↔ piano; electronic only when asked for). Then least-used, as before. A shipped track is kept unless a film of its city has it and another track is heard less there.
+- `plan.ts` `chooseBgm` uses both; it warns when it gives up instead of saying nothing.
+- Homes: `homeBgmPath` and the FMLS job do the same within a community.
+- `scripts/admin/spread-music.ts` (`--films`, `--homes`, `--apply`; backs up first): chooses again for films not rendered and for homes that repeat. Dry run: 119 films, 105 change — the most-used track 26 → 7 films, sharing a track with a film of their city 84 → 35; 429 of 2,498 homes change, communities with a repeat 107 → 1.
+- `/demos/music-samples-v1`: eight styles made with `lyria-4` ($0.10 each, $0.80), each under a real film's narration through the worker's own mix, and alone, beside a track in use.
+**NOT applied**: `spread-music.ts --apply` was refused by the permission check (a bulk write to production). Boards passed before it runs render with the music they were planned with.
+**Cost of new music on a film already on show**: no model is called — 423 of 428 have every line stored; the cut is joined and uploaded again, 137 s a film in the middle (58–340 s, 1,372 cuts in the logs), nine workers.
+**Open**: levelling the tracks (home cards play the files as they are: −8 to −21 LUFS) — it overwrites the library's files, so it waits for his word; 11 tracks of unknown origin (noted 2026-10-25) are still in use; the generator still asks for `lyria-3-pro-preview`, to be moved with the new styles; `docs/bgm/vibe-map.md` still describes one folder and a random pick.
+**Checks**: typecheck clean; web 2,926 tests; unreachable ok; lint red only on ten files this does not touch.
+**Next steps**: his picks from the samples; his word on the write, the levelling and the 11 tracks.
+
 ## 2026-12-25 08:10 UTC — phase1275: demo — ten communities' facts in plain words (`/demos/facts-plain-v1`); the board loop started again
 
 **Owner**: 「codex上次加的facts我咋有点看不懂呢？」, then of the proposal 「再给我做10个sample我看看 再决定」; on the board loop 「开」.
