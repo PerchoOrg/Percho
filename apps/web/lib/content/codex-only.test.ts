@@ -47,16 +47,11 @@ const NOT_WORDS: Record<string, string> = {
 
 /** Jobs with words still on a paid model. None may be added; each goes as it is moved. */
 const WORDS_STILL_PAID: Record<string, string> = {
-  'apps/web/lib/poi/tour-steps/research.ts':
-    'a community’s research on Vercel (Flash), and `askFromMemory`',
-  'apps/web/lib/poi/tour-steps/around.ts': 'a place’s sentence on the community’s page',
-  'scripts/admin/city-around.ts': 'a place’s sentence and the known places on a city’s page',
+  'apps/web/lib/poi/tour-steps/research.ts': 'a community’s research on Vercel (Flash)',
   'apps/web/lib/poi/tour-orchestrator/narration.ts': 'narration on Vercel (Neon), a Claude branch',
   'apps/web/lib/cities/ask.ts': 'branches to Gemini and Claude nothing takes any more',
   'apps/web/lib/cities/story.ts': 'the retired city story step (Carbon)',
   'apps/web/lib/poi/tour-steps/city-story.ts': 'the retired city story step (Carbon)',
-  'apps/web/lib/poi/film-recut.ts': 'a line said again without a removed place (Flash-Lite)',
-  'apps/web/lib/bgm/lyria.ts': 'a track’s title and tags (`describeTrack`)',
   'scripts/admin/rewrite-narration.ts': 'a hand script that names the narration model',
 };
 
@@ -85,6 +80,6 @@ describe('jobs with words run on the Codex plan', () => {
   });
 
   it('has no more jobs with words on a paid model than the audit found', () => {
-    expect(Object.keys(WORDS_STILL_PAID).length).toBeLessThanOrEqual(10);
+    expect(Object.keys(WORDS_STILL_PAID).length).toBeLessThanOrEqual(6);
   });
 });

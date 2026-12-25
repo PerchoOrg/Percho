@@ -44,3 +44,6 @@ export const CLAUDE_PRICE: Record<string, [number, number, number, number]> = {
   'claude-sonnet-5-5': [2, 10, 0.2, 2.5],
   'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
 };
+
+/** A Lyria music track: per request at the published rate, whatever its length. */
+export const LYRIA_COST_USD = 0.1;

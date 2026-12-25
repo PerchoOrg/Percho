@@ -43,7 +43,7 @@ code.
 | 5 | Photographs | Google, own sites, schools, listings | `photos` `ingest` `listings` `schools` | `photos` `commons` `ingest` `listings` | `photos` `listings` | pictures |
 | 6 | Reading each photograph as it comes in | photo model | `tag` | `tag` | `tag` | pictures |
 | 7 | More pictures searched for; one scene once | Codex, Maps | — | `shots` `fingerprint` | `fingerprint` | pictures |
-| 8 | Places around, each with a sentence | Maps, a model | `around` | `page` | — | page |
+| 8 | Places around, each with a sentence | Maps, Codex | `around` | `page` | — | page |
 | 9 | The board: which pictures, in what order | rules, photo model | `plan` | `plan` | `plan` | pictures |
 | 10 | The lines: narration and cards | Codex | `plan`, `retell` | `script`, `cards`, `section` | `script` | lines |
 | ★ | The board is reviewed on /review | a person | | | | |

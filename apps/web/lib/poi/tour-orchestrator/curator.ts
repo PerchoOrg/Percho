@@ -36,8 +36,16 @@ export const CURATOR_MODEL =
  * 1 — initial four-layer Curator
  * 2 — institution names count as brand signage; nature vs open_space narrowed
  * 3 — has_overlay_text added (camera watermarks)
+ * 4 — no line of narration is asked for (phase1305): nothing spoke it — the
+ *     lines are written by the script — and it was a third of every answer.
+ *     Every field a plan reads is asked as in 3, so a reading kept under 3
+ *     still stands (`CURATOR_READS_FROM`): nothing is read again for this.
+ *
+ * The numbers are the `curate` track's (`lib/content/versions.ts`).
  */
-export const CURATOR_VERSION = 3;
+export const CURATOR_VERSION = 4;
+/** The oldest generation whose kept reading answers what is asked today. */
+export const CURATOR_READS_FROM = 3;
 
 const FILES_UPLOAD_URL = 'https://generativelanguage.googleapis.com/upload/v1beta/files';
 
@@ -173,18 +181,6 @@ For each photo, emit an object with exactly these keys:
     // pair must reference each other. Otherwise null.
 
   "pair_role": "wide" | "close" | null,
-
-  "vo_line": string,
-    // One spoken line of narration, max 14 words, plain declarative English.
-    // Describe what a buyer gains from this place. No hype adjectives
-    // ("stunning", "vibrant", "charming"). No second-person imperatives.
-    // Return "" for photos that should carry no narration (typically the
-    // "close" half of a pair, which rides on the wide shot's line).
-    //
-    // HARD CONSTRAINT - schools: never state or imply school assignment.
-    // Forbidden: "zoned for", "your kids", "will attend", "assigned to",
-    // "feeds into". Use location phrasing only, e.g. "Norcross High School
-    // sits on the north side."
 
   "chip_label": string
     // On-screen label, max 24 chars, usually the POI name.
