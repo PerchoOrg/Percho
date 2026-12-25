@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 10:00 UTC — phase1290: 181 films on show have other music; the last 72 tracks in
+
+**Objective**: owner on pages 3 and 4 and the three films: 「全部通过换」.
+**Written to production**:
+- 72 tracks approved: 158 new ones in the library; 217 tracks a film may be given, the seven electronic ones among them, eleven retired.
+- The three cuts he passed put on show as he saw them (`film:review live --assembly`). The first ten of the swap had chosen Country Club of the South and Twin Lakes again, on other tracks; those cuts were on show for a few minutes.
+- `swap-film-music.ts --apply`: 10, then 170 films, none failed, the 170 in under nine minutes (09:51–10:00).
+- Before that, `spread-music.ts --films --apply` at 09:42: 19 of 91 films not rendered yet changed track, none left sharing one with a film of its city.
+**Measured** over the 513 films on show: 181 swapped, each with the subtitles of the cut before it to the same moment; two films share a track with another of their city (176 of 428 this morning); five still play a retired track. Those are among the eleven films with a new cut coming, which chooses for itself.
+**Actions**: `docs/bgm/vibe-map.md` rewritten — it still described one folder and a random pick.
+**Learned**: a look off air and the run after it choose separately. Put the passed cuts on show first, then run the rest.
+**Open**: the films' second generation of compression means a film should not be swapped again and again; nothing counts it.
+
 ## 2026-12-25 09:54 UTC — phase1289: a community's facts in plain words, on show; research asks by the agreed list, five a side
 
 **Owner**: 「太棒了 facts就按这个新标准来」, 「都同意」, and of phase1286's round 「12 做 / 3 … 把剩余的按照新的标准做完 做过的就不重新做 可以上线」.
