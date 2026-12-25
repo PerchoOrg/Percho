@@ -72,7 +72,6 @@
  * Steps run in the order given and stop at the first failure. `assemble`
  * enqueues the job; the render worker finishes it out of band.
  */
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { translateLines } from './translate-new.js';
@@ -695,22 +694,20 @@ async function main() {
         // Whether its research was made in this run or carried from another.
         result = await runFacts(sb, run);
         // A community that has its film reads its facts off its page: a new
-        // answer is put on it now, unless this run builds the page itself
-        // further on (`explore`). A page that could not be written stops nothing.
+        // answer is put on it now (the `page` step, phase1306), unless this
+        // run builds the page itself further on (`explore`). A page that
+        // could not be written stops nothing here.
         if (
           !city &&
           (result as { asked?: boolean }).asked &&
-          !steps.slice(steps.indexOf(step) + 1).includes('explore') &&
+          !steps.slice(steps.indexOf(step) + 1).some((s) => s === 'explore' || s === 'page') &&
           (await hasReadyFilm(sb, community.id))
         ) {
-          const page = spawnSync('pnpm', ['--silent', 'community:profile', slug, '--apply'], {
-            encoding: 'utf8',
-          });
-          const said = `${page.stdout ?? ''}${page.stderr ?? ''}`.trim().split('\n').at(-1) ?? '';
+          const page = await runPage(sb, slug);
           console.log(
-            page.status === 0
-              ? '\n  its page written again with them'
-              : `\n  its page NOT written again: ${said.slice(0, 200)}`,
+            'error' in page
+              ? `\n  its page NOT written again: ${page.message.slice(0, 200)}`
+              : '\n  its page written again with them',
           );
         }
         break;
