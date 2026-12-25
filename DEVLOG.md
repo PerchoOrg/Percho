@@ -28,6 +28,10 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:27 UTC — phase1292.1: the nightly prune's first run
+
+26 replaced cuts deleted through launchd (`com.percho.prune-films`, runs = 1, exit 0); each of the 26 cities still has its cut on show, ready on Stream. 1,723 → 1,679 minutes. The log named each twice and counted 52: a film without an end card is its own body, one id in two columns. Counted once now. The music swap's 181 come up at the run of December 26, 04:21 local (12:21 UTC).
+
 ## 2026-12-25 17:25 UTC — phase1292: replaced films are cleared from Stream every night
 
 **Objective**: owner on `/demos/music-swap-v2`: 「清」 — clear what the music swap and today's new films replaced, a day after each was replaced, and do so daily.
