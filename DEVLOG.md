@@ -28,6 +28,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 00:57 UTC — phase1264: the console — /review is a page of photos with one button; Buyers & agents, together and one by one; the four everyday tabs first
+
+**Owner**: 「Dashboard, Review, Buyer page, FMLS 四个常用放到最左侧」; 「Buyer page现在只有几个 - 扩展到buyer and agents，包括overview and individual by search 分析用户的行为 你来设计」; Review: 「支持列表模式 我想能快速审核 不用点进去就能看到所有照片 如果太长可以分页 能做到inline approval」, 「每个review加一些时间戳什么时候进来的」, 「可以分都会区 city community等等」, 「onshow 的也可以看到具体的照片和编排 不是只有video」. Then, while it was being built: 「review photo页面 类似 /demos/photo-review-001 这种形式」.
+
+**Tabs** (`admin-tabs.tsx`): Dashboard · Review · Buyers & agents · FMLS, then the rest as they stood.
+
+**/review**
+- Opens as a list, ten boards a page (`?view=cards` is the grid it was). To review is his photo page (phase1261) with a button in place of the line to paste (`PhotoReview.tsx`, `lib/review/photo-marks.ts`): a block a community, the photos in a 4:3 grid with place, number and line; a tap marks one bad (out everywhere), a second not for this film, a third clears; the corner opens it large, whole, with every reason. The bar at the bottom answers for the page — unmarked boards passed, marked ones sent back, after one confirmation that says how many of each — and each block has its own Pass / Send back. A refusal stays on its block and the rest go on. Marks are kept in the browser. A judged block keeps its place, greyed, until "Next page": closed up, the next one's Pass would slide under the pointer.
+- What a block shows of a board looked at before is what nobody has looked at, the rest a tap away: the rule is `photo:review`'s (every earlier version passed, or sent back with marks). It was "not on the version before", which after the pipeline's own re-plans called a picture old that no person had seen. The film on show counts there only through the board that made it; `photo:review` reads the film itself.
+- Narrowed by level (metro area, city, community: an area is `isAreaUnit`), by city and by name, newest or oldest first, all in the address (`lib/review/queue-view.ts`). Each board says when it came in (`created_at` of that version, Eastern), when it was passed, when it went on show and by whom.
+- The other queues list each film's photos in its order, framed 9:16 as the film frames them, each line under its photos (`ShotStrip`), with the film one tap away. The page of a film on show has the same beside the video.
+- Reads: a page's boards in one go (`readBoards`), each run's plan alone and not the 400 KB of `step_results`. Measured from the Mac on 514 boards: the queue 0.3 s without cards and 2.2 s with, ten boards 0.3 s.
+
+**/admin/people** (`/admin/picks` leads there)
+- *Buyers*: how far they get, what they say they want, where the ones who came once stopped, which places held them — each line opens the people behind it — then the people, with the stretch and the team as on the Dashboard. *Agents*: from signing up to a client who answers, who has sent nothing yet, a row each. *Buyer pages*: as it was.
+- *One person*, from the box at the top (name, email, company, a client's name on a list) or from any row: days, time, what they are drawn to, what they said and typed, lists and conversations, and every visit told in words with places by name (`person-story.ts`). A typed word that names nobody looks in what buyers looked at and typed.
+- A person is an account across its phones, or a phone nobody signed in on; what a phone did before the sign-in is that person's (`ownerOf`). Somebody who said "agent" on the first screen is not a buyer.
+- Decisions: of messages it reads who wrote and when, never the words. Percho's demo accounts (`@percho.co`) are the team here: the Android walks' two hours as Jamie Rivera were the keenest "buyer" in the list. The Dashboard still counts them.
+- What it says today, 30 days, team left out: 33 buyers, 27 of them seen once and gone; 11 watched ten seconds of a film, 10 opened a place, 2 saved or shared, 2 signed in, 2 reached out. Five agents outside the team, one of whom has sent a client anything.
+
+**Checks**: typecheck clean; web 2,871 tests (27 new); nothing unreachable; biome clean on every file touched — `pnpm check` itself stops on nine format and import errors in `lib/cities` and `lib/poi`, on main before this. Reads run against production, read-only. The page's submit tried in Chrome with the API intercepted: right action and marks for each of ten boards, a refused one offered again.
+**Not checked**: the pages behind the sign-in. Making a session as the owner was refused to this session; the components were drawn on a local page outside the gate, with names masked.
+**To know**: the button makes passing quick, and Stream has room for few more films (phase1261); a render that cannot upload fails with its film unchanged.
+**Merged** on his 「合并」 (2026-12-25).
+**Next steps**: /review and /admin/people opened signed in, by him or with his leave.
+
 ## 2026-12-25 00:55 UTC — phase1263: a station named for the area is not the community's own place (North Springs opened on a MARTA timetable); subtitles join "twenty four"
 
 **Owner**: 「North Springs 第一个镜头明显有问题」.

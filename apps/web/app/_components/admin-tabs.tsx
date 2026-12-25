@@ -18,12 +18,18 @@ import {
 import type { AdminNavTab } from './AdminNav';
 
 export const ADMIN_TABS: AdminNavTab[] = [
+  // The four used every day come first (owner 2026-12-24: 「四个常用放到最左侧」).
   {
     id: 'dashboard',
     label: 'Dashboard',
     href: '/admin/dashboard',
     icon: <LayoutDashboard size={15} />,
   },
+  // phase1032: the storyboards several people review before a film renders.
+  { id: 'review', label: 'Review', href: '/review', icon: <ClipboardCheck size={15} /> },
+  // phase1264: buyers and agents, one by one and together; "Buyer pages" until then.
+  { id: 'people', label: 'Buyers & agents', href: '/admin/people', icon: <Users size={15} /> },
+  { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
   {
     id: 'community',
     label: 'Community',
@@ -37,8 +43,6 @@ export const ADMIN_TABS: AdminNavTab[] = [
     href: '/admin/pipeline/city-tours',
     icon: <Landmark size={15} />,
   },
-  // phase1032: the storyboards several people review before a film renders.
-  { id: 'review', label: 'Review', href: '/review', icon: <ClipboardCheck size={15} /> },
   {
     id: 'jobs',
     label: 'Jobs',
@@ -58,9 +62,6 @@ export const ADMIN_TABS: AdminNavTab[] = [
     href: '/admin/feedback',
     icon: <MessageSquare size={15} />,
   },
-  { id: 'fmls', label: 'FMLS', href: '/admin/fmls', icon: <BarChart3 size={15} /> },
-  // phase1063.9: what each buyer did with the page made for them.
-  { id: 'buyers', label: 'Buyer pages', href: '/admin/picks', icon: <Users size={15} /> },
 ];
 
 /** What a reviewer who is not an admin sees: Review alone. */

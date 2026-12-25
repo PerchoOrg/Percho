@@ -8,22 +8,16 @@
  * The board is held while it is open — taken on arrival, kept every few
  * minutes, let go on leaving — so two reviewers never judge one film.
  */
-import {
-  type MarkReason,
-  PHOTO_REASONS,
-  PLACE_REASONS,
-  REVIEW_CHECKLIST,
-  needsNote,
-} from '@/lib/review/board-view';
+import { REVIEW_CHECKLIST } from '@/lib/review/board-view';
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
+import { type Mark, marksBody } from '@/lib/review/photo-marks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ReasonPicker } from './ReasonPicker';
 import { boardAction, releaseOnLeave } from './board-api';
 
 const KEEP_HOLD_MS = 5 * 60_000;
-
-type Mark = { reason: MarkReason; note: string | null };
 
 function Checklist() {
   return (
@@ -56,7 +50,7 @@ function Shot({
   mark: Mark | undefined;
   picking: boolean;
   onTap: () => void;
-  onMark: (reason: MarkReason) => void;
+  onMark: (mark: Mark) => void;
 }) {
   const details = [
     shot.kind ? `${shot.kind}${shot.distance ? ` ${shot.distance}` : ''}` : '',
@@ -119,42 +113,7 @@ function Shot({
             </span>
           </>
         ) : null}
-        {/* Two kinds (owner 2026-12-19): the photo itself is out of every film;
-            a good photo in the wrong film is out of this one only. */}
-        {picking && !mark ? (
-          <>
-            <span className="mt-1.5 block text-[11px] text-ink2">
-              The photo itself — out of every film
-            </span>
-            <span className="mt-0.5 flex flex-wrap gap-1">
-              {PHOTO_REASONS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => onMark(r)}
-                  className="rounded-full border border-line bg-surface px-2 py-0.5 text-ink text-xs hover:border-red-700 hover:text-red-700"
-                >
-                  {r}
-                </button>
-              ))}
-            </span>
-            <span className="mt-1.5 block text-[11px] text-ink2">
-              A good photo, not right here — out of this film only
-            </span>
-            <span className="mt-0.5 flex flex-wrap gap-1">
-              {PLACE_REASONS.map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => onMark(r)}
-                  className="rounded-full border border-line bg-surface px-2 py-0.5 text-ink text-xs hover:border-amber-700 hover:text-amber-700"
-                >
-                  {r}
-                </button>
-              ))}
-            </span>
-          </>
-        ) : null}
+        {picking && !mark ? <ReasonPicker onPick={onMark} /> : null}
       </figcaption>
     </figure>
   );
@@ -197,13 +156,8 @@ export function BoardReview({ board }: { board: BoardDetail }) {
       setPicking(null);
     } else setPicking(picking === n ? null : n);
   };
-  const mark = (n: number, reason: MarkReason) => {
-    let note: string | null = null;
-    if (needsNote(reason)) {
-      note = (window.prompt('What is wrong with it?') ?? '').trim();
-      if (!note) return;
-    }
-    setMarks(new Map(marks).set(n, { reason, note }));
+  const mark = (n: number, why: Mark) => {
+    setMarks(new Map(marks).set(n, why));
     setPicking(null);
   };
   const act = async (body: Parameters<typeof boardAction>[1]) => {
@@ -296,7 +250,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
                     mark={marks.get(s.n)}
                     picking={picking === s.n}
                     onTap={() => tap(s.n)}
-                    onMark={(r) => mark(s.n, r)}
+                    onMark={(why) => mark(s.n, why)}
                   />
                 ))}
               </div>
@@ -338,16 +292,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
           <button
             type="button"
             disabled={busy || board.stale}
-            onClick={() =>
-              act({
-                action: 'send-back',
-                marks: [...marks].map(([position, m]) => ({
-                  position,
-                  reason: m.reason,
-                  note: m.note,
-                })),
-              })
-            }
+            onClick={() => act({ action: 'send-back', marks: marksBody(marks) })}
             className="whitespace-nowrap rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
           >
             Send back {k} shot{k > 1 ? 's' : ''}

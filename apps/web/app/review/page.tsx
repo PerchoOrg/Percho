@@ -3,77 +3,32 @@
  * to review, being fixed, rendering, on show (all of them since phase1070) — one
  * queue at a time (`?q=`, count tiles on top; phase1039), and
  * `?view=activity`: who did what this week and why shots were sent back.
+ *
+ * Since phase1264 it opens as a list, ten boards a page: To review as a page
+ * of photos judged on the spot (`PhotoReview`), the rest with their photos
+ * and lines (`BoardList`); `?view=cards` is the grid it was. Either way it narrows to a level (metro area, city, community), a
+ * city or a name, and says when each board came in (`queue-view.ts`).
  */
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   type QueueItem,
   readActivity,
+  readBoards,
   readQueue,
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
+import { LEVEL_WORDS, ago, narrow, pageOf, readParams, stamp } from '@/lib/review/queue-view';
 import { createServiceClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { BoardList } from './_components/BoardList';
+import { PhotoReview } from './_components/PhotoReview';
+import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
 
 export const dynamic = 'force-dynamic';
 
-type Queue = 'review' | 'fixing' | 'rendering' | 'show' | 'waiting';
-
-/** One tab per queue; `act` = a person's turn, the rest wait on the Mac. */
-const QUEUES: Array<{
-  key: Queue;
-  title: string;
-  states: QueueItem['state'][];
-  act: boolean;
-  hint: string;
-}> = [
-  {
-    key: 'review',
-    title: 'To review',
-    states: ['review'],
-    act: true,
-    hint: 'Your turn. Open a board, tap any photo that is wrong, then Pass or Send back.',
-  },
-  {
-    key: 'fixing',
-    title: 'Fixing',
-    states: ['fixing'],
-    act: false,
-    hint: 'Nothing to do. The Mac is replacing the photos sent back; the board returns to To review.',
-  },
-  {
-    key: 'rendering',
-    title: 'Rendering',
-    states: ['rendering'],
-    act: false,
-    hint: 'Nothing to do. The Mac is making the film; it goes on show when ready.',
-  },
-  {
-    key: 'show',
-    title: 'On show',
-    states: ['live', 'show'],
-    act: false,
-    hint: 'Every film on show. Open one to watch it; send it back if something is wrong.',
-  },
-  {
-    key: 'waiting',
-    title: 'Need photos',
-    states: ['waiting'],
-    act: false,
-    hint: 'Parked: too few photos inside the community, or a shot with no better photo to take. Open one to see why, and review it again if you would pass it.',
-  },
-];
-
-const ago = (iso: string) => {
-  const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
-  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} d ago`;
-};
-
-function status(it: QueueItem): { text: string; tone: string } | null {
+function status(it: QueueItem, now: number): { text: string; tone: string } | null {
   if (it.error) return { text: `Stopped: ${it.error}`, tone: 'text-red-700' };
   switch (it.state) {
     case 'review':
@@ -87,7 +42,10 @@ function status(it: QueueItem): { text: string; tone: string } | null {
     case 'live':
       return { text: 'Going on show…', tone: 'text-green' };
     case 'show':
-      return { text: `Put on show by ${it.who ?? 'someone'} · ${ago(it.at)}`, tone: 'text-green' };
+      return {
+        text: `Put on show by ${it.who ?? 'someone'} · ${ago(it.at, now)}`,
+        tone: 'text-green',
+      };
     case 'waiting':
       return it.note ? { text: it.note, tone: 'text-ink2' } : null;
     default:
@@ -95,8 +53,8 @@ function status(it: QueueItem): { text: string; tone: string } | null {
   }
 }
 
-function Card({ it }: { it: QueueItem }) {
-  const s = status(it);
+function Card({ it, now }: { it: QueueItem; now: number }) {
+  const s = status(it, now);
   const open =
     (it.state === 'review' && !it.heldBy) ||
     (it.state === 'show' && Boolean(it.stream)) ||
@@ -126,8 +84,8 @@ function Card({ it }: { it: QueueItem }) {
       )}
       <div className="font-semibold">
         {it.name}
-        <span className="ml-1.5 rounded border border-line px-1 align-[1px] font-normal text-[11px] text-ink2 capitalize">
-          {it.kind}
+        <span className="ml-1.5 rounded border border-line px-1 align-[1px] font-normal text-[11px] text-ink2">
+          {LEVEL_WORDS[it.level].one}
         </span>
         {it.withoutOwnFootage ? (
           <span className="ml-1.5 rounded border border-amber-300 bg-amber-50 px-1 align-[1px] font-normal text-[11px] text-amber-800">
@@ -140,6 +98,9 @@ function Card({ it }: { it: QueueItem }) {
         {it.state === 'review' && it.fresh > 0 ? (
           <span className="font-semibold text-red-700"> · {it.fresh} new</span>
         ) : null}
+      </div>
+      <div className="text-[12.5px] text-ink2">
+        Came in {stamp(it.cameIn)} · {ago(it.cameIn, now)}
       </div>
       {s ? <div className={`mt-1 text-[12.5px] ${s.tone}`}>{s.text}</div> : null}
     </>
@@ -154,70 +115,24 @@ function Card({ it }: { it: QueueItem }) {
   );
 }
 
-/** The queues as count tiles, always on top, so every queue is one tap away on a phone. */
-function Tabs({ on, items }: { on: Queue | 'activity'; items: QueueItem[] }) {
-  return (
-    <div className="mb-3">
-      <div className="grid grid-cols-5 gap-1.5 sm:max-w-2xl">
-        {QUEUES.map((q) => {
-          const n = items.filter((i) => q.states.includes(i.state)).length;
-          const active = on === q.key;
-          return (
-            <Link
-              key={q.key}
-              href={`/review?q=${q.key}`}
-              className={`rounded-[10px] border px-1 py-2 text-center ${
-                active ? 'border-green bg-green text-white' : 'border-line bg-surface'
-              }`}
-            >
-              <div
-                className={`font-semibold text-[22px] leading-none ${
-                  active ? '' : q.act && n > 0 ? 'text-green' : 'text-ink2'
-                }`}
-              >
-                {n}
-              </div>
-              <div className={`mt-1 text-[11.5px] leading-tight ${active ? '' : 'text-ink2'}`}>
-                {q.title}
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-      <div className="mt-2 flex items-baseline justify-between gap-3 text-[13px]">
-        <span className="text-ink2">
-          {on === 'activity'
-            ? 'Who reviewed what this week.'
-            : QUEUES.find((q) => q.key === on)?.hint}
-        </span>
-        <Link
-          href="/review?view=activity"
-          className={`shrink-0 ${on === 'activity' ? 'font-semibold text-ink' : 'text-green underline'}`}
-        >
-          Activity
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default async function ReviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; q?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const me = await requireReviewer();
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const sb = createServiceClient();
-  const items = await readQueue(sb, me.id);
-  const params = await searchParams;
+  const params = readParams(await searchParams);
+  const items = await readQueue(sb, me.id, params.view === 'cards');
+  const now = Date.now();
 
   if (params.view === 'activity') {
     const a = await readActivity(sb);
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} />
+        <Tabs on="activity" items={items} params={params} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
@@ -263,7 +178,7 @@ export default async function ReviewPage({
                         <span className="text-ink2"> · {l.reasons.join(', ')}</span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-2 text-ink2">{ago(l.at)}</td>
+                    <td className="px-3 py-2 text-ink2">{ago(l.at, now)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -296,22 +211,45 @@ export default async function ReviewPage({
 
   const queue = QUEUES.find((q) => q.key === params.q) ?? QUEUES[0];
   const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
-  // Boards someone else holds go last: the ones you can open come first.
-  const list = items
-    .filter((i) => queue?.states.includes(i.state))
-    .sort((a, b) => Number(Boolean(a.heldBy)) - Number(Boolean(b.heldBy)));
+  const inQueue = items.filter((i) => queue?.states.includes(i.state));
+  const list = narrow(
+    inQueue.map((i) => ({ ...i, since: i.state === 'show' ? i.at : i.cameIn })),
+    params,
+  );
+  const cut = pageOf(list, params.page);
+  const boards =
+    params.view === 'list'
+      ? await readBoards(
+          sb,
+          cut.items.map((i) => i.id),
+          me.id,
+        )
+      : [];
   return (
     <>
-      <Refresh />
-      <Tabs on={queue?.key ?? 'review'} items={items} />
+      {/* A page being judged keeps still; everything else follows the Mac. */}
+      {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
+      <Tabs on={queue?.key ?? 'review'} items={items} params={params} />
+      <Narrow params={params} inQueue={inQueue} />
       {list.length === 0 ? (
         <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
           Nothing here right now.
         </div>
+      ) : params.view === 'list' ? (
+        <>
+          {queue?.key === 'review' ? (
+            <PhotoReview boards={boards} now={now} />
+          ) : (
+            <BoardList boards={boards} now={now} />
+          )}
+          <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} />
+          {/* The bar that answers for a page of photos lies over the foot of it. */}
+          {queue?.key === 'review' ? <div className="h-20" /> : null}
+        </>
       ) : (
         <div className="grid items-start gap-x-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((it) => (
-            <Card key={it.id} it={it} />
+            <Card key={it.id} it={it} now={now} />
           ))}
         </div>
       )}

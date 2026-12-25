@@ -26,6 +26,10 @@ with everything said, sent, liked and passed on.
 - App: tour subtitles show a number said without a hyphen as one figure — "24 hours", not "20 four hours"
 
 ### 2026-12-24
+- Admin, Review: the boards waiting are now a page of photos, ten communities at a time. Tap a photo once if it is bad, twice if it is good but not for this film; one button at the bottom passes the rest and sends the marked ones back. Every board says when it came in, and the list narrows to metro areas, cities or communities, to one city, or to a name
+- Admin, Review: a film on show opens with its photos in order and the line under each, beside the video
+- Admin: a new Buyers & agents tab, where Buyer pages was. How far buyers get, what they say they want, which places hold them and where they stop; how far agents get and who has sent nothing yet; and a search box that opens one person and everything they did, visit by visit
+- Admin: Dashboard, Review, Buyers & agents and FMLS are the first four tabs
 - App: new neighborhood tours show more of the place — about twenty-five photos a tour, three to four seconds each, where the most recent ones showed fourteen. Never more than three photos of one spot, and as many of the neighborhood itself as it has good ones. A place with little history still gets its photo and a short line instead of being left out.
 - Website: the home page shows the app as it is today — four new screens (a neighborhood's page with its Facts, what is around it, Search, Compare) and what they do now: search by your drive to work, compare up to five, homes for sale, asking an agent, five languages
 - Website, for agents: the example of a client's Community Picks page has each place's four figures and its Facts, as the real page does; the steps say five places, a list or a map, and the client's language; a new part shows Messages, with a client's conversation from the app

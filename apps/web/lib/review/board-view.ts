@@ -122,7 +122,7 @@ export function groupShots(
   return groups;
 }
 
-/** Photos on this board that the version before it did not show. */
+/** Photos on this board that no version a person judged before it showed. */
 export function newSince(ids: readonly string[], before: readonly string[] | null): Set<string> {
   if (!before) return new Set();
   const seen = new Set(before);

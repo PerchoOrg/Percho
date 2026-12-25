@@ -27,7 +27,9 @@ export const PHOTO_SIZES = {
    * than others when swiping」) it is ~7x fewer bytes.
    */
   plate: { width: 640, height: 427, fit: 'cover', quality: 75 },
-  /** A community's "around" tiles (`lib/communities/around.ts`). */
+  /** A shot on a storyboard's row on /review (phase1264): the film's own 9:16, small. */
+  frame: { width: 300, height: 533, fit: 'cover', quality: 72 },
+  /** A community's "around" tiles (`lib/communities/around.ts`), and a photo under review. */
   around: { width: 480, height: 360, fit: 'cover', quality: 75 },
   /**
    * A community cover as a small portrait card — the phone's empty Saved tab
