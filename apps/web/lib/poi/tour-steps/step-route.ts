@@ -5,6 +5,7 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { didTheWork, stampStep } from '@/lib/content/stamps';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { runAssemble } from './assemble';
@@ -137,6 +138,9 @@ export async function postTourStep(
     // Only `generate` and `assemble` read the optional arguments; every other
     // handler ignores them, so one call shape serves the whole registry.
     const result = await handler(sb, run, body.photoIds, body.engine, body.approve);
+    // Which version of its prompt and rules this step's work stands on (phase1302).
+    if (didTheWork(result))
+      await stampStep(sb, { level: scope.kind, placeId: run.entity_id, runId: run.id }, step);
     return NextResponse.json({ ok: true, step, result });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
