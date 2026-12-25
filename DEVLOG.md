@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:10 UTC — phase1281: how to ask for a community's facts, tried on ten communities — with guidance, or open (`/demos/facts-ask-v1`)
+
+**Owner**: 「太棒了 facts就按这个新标准来」 (the plain words of phase1275); then, of guidance in the ask, 「停 … 给出具体的指引会不会让结果范围缩小？」; then 「已有的facts稍等」 and 「一种是在原来的基础上给更多指引 做加分 一种是开放做减法 哪种效果好找10个社区做测试」.
+**Held at his word**: the facts on show are as they were. The step that puts them in plain words as a page is built is written and tested on `phase1278/facts-plain-words` (`f040a033d`), not merged; the answers for 422 of 560 communities are kept on the Mac (`~/.config/percho/facts-plain.json`).
+**The test**: the whole research ask, Codex as in the pipeline, ten communities, 30 runs the same hour; only the OWN section differs — as it is; with a list of seven things to look for in turn; one open question ("what would someone who lives here tell a friend") with the bans kept. Then the same rewording for all, each fact opened against the page it names, and a blind judge that ranks the three lists.
+**Result**
+- Found 39 / 52 / 50; kept after rewording 24 / 36 / 36, trade-offs among them 6 / 13 / 15. Subjects touched 17 / 20 / 20: the list did not narrow what came back, as I had told him it would.
+- The open ask took 8 of its 50 from real estate agents' own sites (the other two none), wrote twice which school a child goes to and once a lot's size, and 11 of 50 say more than their page does (5 of 39, 6 of 52).
+- Judged as they came, the open lists were first in 7 of 10. Judged without what cannot be printed (36 → 27 facts), the lists with guidance were first in 20 of 30 goes, the open ones in 6, today's in 4.
+- The open question with its sources and bans held tighter (a fourth set of ten): 30 kept and 6 trade-offs, drifting to the town's farmers market and community center. Not on the page.
+**Caution**: one run each, ten communities, and the judge is the same model that wrote them.
+**Found**: `PORTAL` in `own-lines.ts` matches any host that ends in "homes.com" (`atlantatownhomes.com`), so a builder's own page can be refused.
+**Next steps**: his pick; then the ask, then the facts on show. Scripts and answers in `~/.config/percho/session-notes/` (`ask-test.ts`, `ask-judge.ts`, `ask-judge2.ts`, `ask-test/`).
+
 ## 2026-12-25 08:54 UTC — phase1279.1: OTA — the owner's review tools leave the app; 44 + 36 + 37 + 34 + 33, narrow. The first to 1.3.0
 
 **Owner**: 「ota 都删掉吧」.
