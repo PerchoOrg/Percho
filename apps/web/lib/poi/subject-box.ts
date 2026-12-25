@@ -523,7 +523,7 @@ export function uploadedBySomeoneElse(
  * Take a photo out (phase611): a duplicate, an unclear one, one that says
  * nothing. The photo is rejected for every film, the way an editorial
  * rejection is (`scripts/admin/reject-photos.ts`); the films that show it lose
- * the shot at their next re-cut (`film-recut.ts`), not before.
+ * the shot the next time their clips are rendered, not before.
  */
 export async function deletePhoto(
   sb: Db,

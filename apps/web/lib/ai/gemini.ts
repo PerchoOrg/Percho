@@ -83,12 +83,14 @@ export function recordGemini(entry: {
   model: string;
   ok: boolean;
   usage?: GeminiUsage;
+  /** What it cost, for a call billed by the piece and not by tokens (a music track). */
+  cost?: number;
   seconds?: number;
   error?: string;
 }): void {
   if (process.env.VERCEL || process.env.VITEST) return;
   try {
-    const cost = entry.usage ? geminiCost(entry.model, entry.usage) : null;
+    const cost = entry.cost ?? (entry.usage ? geminiCost(entry.model, entry.usage) : null);
     mkdirSync(path.dirname(LEDGER_FILE), { recursive: true });
     appendFileSync(
       LEDGER_FILE,

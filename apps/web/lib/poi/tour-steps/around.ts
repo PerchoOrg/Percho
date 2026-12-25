@@ -298,8 +298,8 @@ async function placeNotes(
 
   // Short ids in the prompt: a uuid a line is a third of its tokens.
   const byShort = new Map(missing.map((l, i) => [`p${i + 1}`, l.poi_id]));
-  const { askFromMemory } = await import('./research');
-  const answer = await askFromMemory(
+  const { askWords } = await import('@/lib/ai/words');
+  const answer = await askWords(
     buildPlaceNotesPrompt({
       community: community.name,
       city: community.city,
@@ -310,7 +310,7 @@ async function placeNotes(
         miles: (l.distance_m ?? 0) / 1609.344,
       })),
     }),
-    NOTES_MAX_TOKENS,
+    { label: 'place notes', place: community.name },
   );
   if (!answer.ok) return { highlights, written: 0, notes_error: answer.error ?? 'no answer' };
   const parsed = parsePlaceNotes(answer.text);
@@ -326,9 +326,8 @@ async function placeNotes(
   return { highlights, written };
 }
 
-/** How many places one notes call is asked about, and what it may answer with. */
+/** How many places one notes call is asked about. */
 const NOTES_MAX = 60;
-const NOTES_MAX_TOKENS = 4000;
 /** A sentence, not a paragraph: longer answers are not kept. */
 const NOTE_MAX_CHARS = 160;
 

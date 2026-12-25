@@ -163,9 +163,10 @@ async function reserve(path: string, meta: TrackMeta): Promise<void> {
 
 async function main() {
   const lyria = await import('../../apps/web/lib/bgm/lyria.js');
+  const { LYRIA_COST_USD } = await import('../../apps/web/lib/ai/prices.js');
   const total = plan.reduce((n, p) => n + p.count, 0);
 
-  console.log(`${total} tracks, $${(total * lyria.LYRIA_COST_USD).toFixed(2)}, ~${SECONDS}s each`);
+  console.log(`${total} tracks, $${(total * LYRIA_COST_USD).toFixed(2)}, ~${SECONDS}s each`);
   for (const p of plan) console.log(`  ${p.vibe}/${p.energy} × ${p.count}`);
 
   if (!APPLY) {
@@ -222,7 +223,7 @@ async function main() {
   }
 
   const got = Object.values(landed).reduce((a, b) => a + b, 0);
-  console.log(`\n${got}/${total} landed, $${(got * lyria.LYRIA_COST_USD).toFixed(2)} spent`);
+  console.log(`\n${got}/${total} landed, $${(got * LYRIA_COST_USD).toFixed(2)} spent`);
   for (const [k, v] of Object.entries(landed)) console.log(`  ${k}: ${v}`);
   if (failed.length > 0) {
     console.log(`\n${failed.length} failed:`);

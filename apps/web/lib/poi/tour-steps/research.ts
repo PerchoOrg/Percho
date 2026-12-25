@@ -156,61 +156,6 @@ export function postJson(
   });
 }
 
-/**
- * One prompt, answered from the model's memory — no search, a capped answer.
- * For the page's place notes (`tour-steps/around.ts`, phase698): the research
- * model, about 1k tokens out.
- */
-export async function askFromMemory(
-  prompt: string,
-  maxOutputTokens: number,
-): Promise<ResearchAttempt> {
-  const model = process.env.GEMINI_RESEARCH_MODEL ?? 'gemini-3.7-flash';
-  if (isClaudeModel(model)) {
-    return fromClaude(
-      await askClaude(prompt, { model, label: 'askFromMemory', maxTokens: maxOutputTokens * 4 }),
-    );
-  }
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) return { ok: false, text: '', error: 'GEMINI_API_KEY not set' };
-  try {
-    const res = await postJson(
-      `${GEMINI_API_BASE}/${model}:generateContent`,
-      { 'x-goog-api-key': key, 'content-type': 'application/json' },
-      JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens,
-          thinkingConfig: { thinkingBudget: 1024 },
-        },
-      }),
-      MEMORY_TIMEOUT_MS,
-    );
-    if (res.status < 200 || res.status >= 300) {
-      return { ok: false, text: '', error: `Gemini HTTP ${res.status}: ${res.text.slice(0, 400)}` };
-    }
-    const data = JSON.parse(res.text) as {
-      candidates?: Array<{ content?: { parts?: { text?: string; thought?: boolean }[] } }>;
-      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
-    };
-    recordGemini({ label: 'askFromMemory', model: model, ok: true, usage: geminiUsage(data) });
-    const answer =
-      data.candidates?.[0]?.content?.parts?.find((p) => p.text && !p.thought)?.text ?? '';
-    if (!answer) return { ok: false, text: '', error: 'Gemini returned no text content' };
-    return {
-      ok: true,
-      text: answer,
-      usage: {
-        input_tokens: data.usageMetadata?.promptTokenCount ?? 0,
-        output_tokens: data.usageMetadata?.candidatesTokenCount ?? 0,
-      },
-    };
-  } catch (err) {
-    return { ok: false, text: '', error: (err as Error).message.slice(0, 500) };
-  }
-}
-
 async function geminiResearch(opts: {
   prompt: string;
   place: string;

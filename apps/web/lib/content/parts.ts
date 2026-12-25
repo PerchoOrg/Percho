@@ -182,7 +182,7 @@ export const PARTS: readonly Part[] = [
     key: 'around',
     en: 'Places around, each with a sentence',
     zh: '周边地方和一句话说明',
-    makers: ['maps', 'gemini-text'],
+    makers: ['maps', 'codex'],
     layer: 'page',
     at: {
       community: { steps: ['around'], start: 'run', tracks: ['around.notes'] },

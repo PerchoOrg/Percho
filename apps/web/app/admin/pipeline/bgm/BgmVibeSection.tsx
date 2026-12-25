@@ -15,7 +15,7 @@
  *     106 called "Import").
  */
 
-import { LYRIA_COST_USD } from '@/lib/bgm/lyria';
+import { LYRIA_COST_USD } from '@/lib/ai/prices';
 import {
   BGM_ENERGIES,
   BGM_VIBE_META,

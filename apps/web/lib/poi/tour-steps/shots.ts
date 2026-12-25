@@ -1573,10 +1573,12 @@ export async function computeFinalShots(
   // the enhanced one: enhancement changes the light, and time_of_day is judged
   // from the light.
   const { buildTourPlan } = await import('@/lib/poi/tour-orchestrator/plan');
-  const { CURATOR_VERSION } = await import('@/lib/poi/tour-orchestrator/curator');
+  const { CURATOR_READS_FROM, CURATOR_VERSION } = await import(
+    '@/lib/poi/tour-orchestrator/curator'
+  );
   const { annotationSchema } = await import('@/lib/poi/tour-orchestrator/types');
   const planPhotos: TourPlanPhoto[] = [];
-  // photo_id → annotation already stored at the current CURATOR_VERSION.
+  // photo_id → annotation already stored, by a generation that asked what is asked today.
   const cached = new Map<string, PhotoAnnotation>();
   for (const p of usable) {
     // The size the render will read, as at the resolution gate above. The plan
@@ -1598,7 +1600,7 @@ export async function computeFinalShots(
     // A photo whose annotation is already cached at the current version never
     // has to be downloaded, let alone uploaded to the model.
     const cachedAnnotation =
-      p.curator_version === CURATOR_VERSION && p.curator_tags
+      (p.curator_version ?? 0) >= CURATOR_READS_FROM && p.curator_tags
         ? annotationSchema.safeParse(p.curator_tags)
         : null;
     let bytes = new Uint8Array();
