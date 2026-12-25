@@ -63,7 +63,7 @@ export interface AreaResearch {
 }
 
 /** The fewest places an area's research must name for a film to be made from it. */
-export const AREA_MIN_PLACES = 18;
+export const AREA_MIN_PLACES = 24;
 /** The fewest facts a chapter needs. */
 export const AREA_MIN_FACTS = 3;
 
@@ -87,13 +87,13 @@ RULES FOR FACTS
 - At least {{MIN_FACTS}} facts a chapter; six to eight is better. In "where" include one fact for each part of the area.
 
 RULES FOR PLACES
-The film shows photographs of real places. Name 34 to 40, each a public place that Google Maps lists under exactly that name, with the city it stands in:
-- where (12 to 14): two or three wide views of the area itself (a skyline viewpoint, a hilltop or waterfront park that looks onto the core city); then, for each part of the area, two places that show what it looks like — a downtown square, a main street, a town green, a riverfront, a signature park — in the cities that stand for that part.
+The film shows photographs of real places, and it must look like LIFE there, not like a list of civic buildings. Name 46 to 54, each a place that Google Maps lists as a place under exactly that name (not a neighborhood or a district as a whole — the market hall, the pier, the square inside it), with the city it stands in:
+- where (18 to 20): first, three or four places that show the area itself — the famous skyline viewpoints and the sight everyone knows it by. Then, for each part of the area, three places where its people actually spend time, in the cities that stand for that part: the main street of restaurants and shops, the market hall or farmers market, the waterfront or riverfront, the town green where concerts are held, the landmark a resident would take a visitor to. At most one plain park a part.
 - budget (7 to 8): places whose photographs show HOMES, and nothing else will do: a master-planned community, a named subdivision or housing development, a townhome or condominium community, a residential tower — each listed on Google Maps under the development's own name, so that its photographs are of its houses. Never a park, a school or a street that merely has houses near it. Spread them over the three price levels, in cities the budget facts name.
-- commute (6 to 7): the rail stations and transit centres, a bridge or a named interchange with a public viewpoint, and the employment centres (an office district, a corporate campus with a public front, the airport).
-- costs (3 to 4): a county courthouse or city hall of the main counties, a public market or a main shopping street.
-- living (7 to 8): the parks, trails, lakes, beaches, mountains and venues the Life facts name.
-- Not: chain stores, restaurants, schools, hospitals, places of worship, private clubs, or anything a visitor could not photograph from a public place.
+- commute (6 to 7): the busiest rail stations and transit centres, a bridge, ferry terminal or named interchange with a public viewpoint, and the employment centres (an office district's plaza, a corporate campus with a public front, the airport).
+- costs (3 to 4): a public market, a main shopping street or a grocery hall where money is spent; one county courthouse or city hall at most.
+- living (11 to 13): where weekends go — the big parks and trails, the lakes, beaches and ferries, the mountains or coast within two hours, the food halls and markets, the stadiums and concert venues, the festival grounds — the places the Life facts name and the ones every resident knows.
+- Not: chain stores, schools, hospitals, places of worship, private clubs, or anything a visitor could not photograph from a public place.
 - "shows" says in one sentence what a photograph of the place shows and which fact it would sit under.
 
 ANSWER

@@ -1119,7 +1119,9 @@ function summarise(step: Step, result: unknown): string {
         : `${r.added} Commons photo(s) for ${r.places} place(s)`;
     case 'listings':
       if (r.neighbourhoods !== undefined)
-        return `${r.added} photo(s) of ${r.neighbourhoods} neighbourhood(s), ${r.linked} filmed communit${r.linked === 1 ? 'y' : 'ies'} linked`;
+        return `${r.added} photo(s) of ${r.neighbourhoods} neighbourhood(s), ${r.linked} filmed communit${r.linked === 1 ? 'y' : 'ies'} linked${
+          r.lent === undefined ? '' : `, ${r.lent} place(s) of ${r.cities} city film(s) lent`
+        }`;
       return r.skipped
         ? `skipped — ${r.skipped}`
         : `${r.added} community photo(s) from ${r.listings} FMLS listing(s)`;

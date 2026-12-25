@@ -38,6 +38,10 @@ export const SURROUNDING_POI_BUDGET = 9;
 // about twenty photos of ~250 fetched, and every fetch is a paid Place Photo
 // and a paid tag. 2026-12-13 fetched 8.5k Google photos in eleven hours.
 const CITY_PHOTOS_PER_PLACE = 5;
+// …and ten for an area's (phase1267 — owner, of the first two area boards: 「照片内容都感觉
+// 不够丰富」): its places are the ones a whole metro is known by, and five photos of each left
+// the script choosing among a wall, a lawn and a sign.
+const AREA_PHOTOS_PER_PLACE = 10;
 
 /**
  * Slots reserved for schools, before every other kind of place competes.
@@ -595,6 +599,9 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
   if (!resolve?.resolved?.length) {
     return { error: 'no_resolved', message: 'Run the resolve step first.' };
   }
+  const area =
+    (run.step_results.agent_research as { community?: { area?: boolean } } | undefined)?.community
+      ?.area === true;
 
   // Claim the step before the first fetch. Until now the earliest write was the
   // 'tagging' one below — minutes in — so a death during the fetch loop (Vercel
@@ -721,7 +728,13 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
       // A city film speaks a line over two or three photos of one place, so a
       // highlight needs more than a community's stop does (phase849 — the
       // first eight cities were topped up to ten by hand).
-      max: run.scope.kind === 'city' ? CITY_PHOTOS_PER_PLACE : poi.bucket === 'amenities' ? 10 : 3,
+      max: area
+        ? AREA_PHOTOS_PER_PLACE
+        : run.scope.kind === 'city'
+          ? CITY_PHOTOS_PER_PLACE
+          : poi.bucket === 'amenities'
+            ? 10
+            : 3,
       ...(run.scope.kind === 'city' ? { topUp: true } : {}),
       actor,
     });

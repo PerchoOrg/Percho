@@ -1,8 +1,17 @@
 import type { AreaPlace } from '@/lib/cities/area-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
-import { budgetCities } from './area-homes';
-import { PLACE_PICTURES, areaScriptPlaces, areaScriptPrompt, settleAreaLines } from './area-script';
+import { budgetCities, lentPlaces } from './area-homes';
+import {
+  PLACE_PICTURES,
+  areaOpenings,
+  areaScriptPlaces,
+  areaScriptPrompt,
+  openOnAView,
+  settleAreaLines,
+  showsDwellings,
+  strongOf,
+} from './area-script';
 
 const photo = (n: number, poi: string, over: Partial<PoolPhoto> = {}): PoolPhoto => ({
   id: `${String(n).padStart(8, '0')}-0000-0000-0000-000000000000`,
@@ -13,7 +22,7 @@ const photo = (n: number, poi: string, over: Partial<PoolPhoto> = {}): PoolPhoto
   placeType: 'park',
   width: 2000,
   height: 1500,
-  score: 10 - n / 100,
+  score: 1 - n / 1000,
   description: `photo ${n} of ${poi}`,
   source: 'google',
   usable: true,
@@ -72,10 +81,10 @@ describe('the places an area script may show', () => {
       },
       places: areaScriptPlaces([place('Square', 'where')], pool),
     });
-    expect(prompt).toContain('00000001: photo 1 of Square');
+    expect(prompt).toContain('00000001 [1.00]: photo 1 of Square');
     expect(prompt).toContain('The average trip is 32 minutes. [card: 32 min] (ACS 2024)');
     expect(prompt).toContain('Most of it is not Atlanta.');
-    expect(prompt).toContain(`no more than ${PLACE_PICTURES} photographs of one place`);
+    expect(prompt).toContain(`nor ${PLACE_PICTURES} of it in the whole film`);
     expect(prompt).toContain('Never say who lives in a place');
   });
 });
@@ -119,6 +128,143 @@ describe("an area's Budget homes", () => {
     expect(
       areaScriptPlaces([], pool.slice(1), [{ poi_id: 'gallery', name: 'W', city: 'M' }]),
     ).toEqual([]);
+  });
+});
+
+describe("the places of a city's film, lent to its area", () => {
+  const clips = [
+    { photo_id: 'a1', poi_id: 'green', poi_name: 'Town Center Park', bucket: 'overview' },
+    { photo_id: 'a2', poi_id: 'green', poi_name: 'Town Center Park', bucket: 'events' },
+    { photo_id: 'b1', poi_id: 'trail', poi_name: 'Suwanee Creek Greenway', bucket: 'outdoor' },
+    { photo_id: 'c1', poi_id: 'homes', poi_name: 'Greystone Community', bucket: 'homes' },
+    { photo_id: 'd1', poi_id: 'view', poi_name: '', bucket: 'overview' },
+  ];
+
+  it('are those it shows most, under the area chapter each belongs to', () => {
+    expect(lentPlaces('Suwanee', clips, 3)).toEqual([
+      {
+        poi_id: 'green',
+        name: 'Town Center Park',
+        city: 'Suwanee',
+        chapter: 'where',
+        photos: ['a1', 'a2'],
+      },
+      {
+        poi_id: 'trail',
+        name: 'Suwanee Creek Greenway',
+        city: 'Suwanee',
+        chapter: 'living',
+        photos: ['b1'],
+      },
+      { poi_id: 'homes', name: 'Greystone', city: 'Suwanee', chapter: 'budget', photos: ['c1'] },
+    ]);
+    // A shot of the city itself is named for the city.
+    expect(lentPlaces('Suwanee', clips).at(-1)?.name).toBe('Suwanee');
+  });
+
+  it('are offered with the photographs the film shows first, and once', () => {
+    const pool = [photo(1, 'green'), photo(2, 'green'), photo(3, 'green'), photo(4, 'Square')];
+    const shown = pool[2]?.id as string;
+    const places = areaScriptPlaces(
+      [place('Square', 'where')],
+      pool,
+      [],
+      [
+        {
+          poi_id: 'green',
+          name: 'Town Center Park',
+          city: 'Suwanee',
+          chapter: 'where',
+          photos: [shown],
+        },
+        { poi_id: 'Square', name: 'Square again', city: 'Marietta', chapter: 'where', photos: [] },
+      ],
+    );
+    expect(places.map((p) => p.name)).toEqual(['Square', 'Town Center Park']);
+    expect(places[1]?.photos[0]?.id).toBe(shown);
+  });
+});
+
+describe("a place's good pictures", () => {
+  it('are those the tagger marks 0.8 and up; its best alone when it has none', () => {
+    const own = [
+      photo(1, 'P', { score: 0.6 }),
+      photo(2, 'P', { score: 0.9 }),
+      photo(3, 'P', { score: 0.7 }),
+    ];
+    expect(strongOf(own).map((p) => p.score)).toEqual([0.9]);
+    expect(strongOf([own[0] as PoolPhoto, own[2] as PoolPhoto]).map((p) => p.score)).toEqual([0.7]);
+    expect(strongOf([])).toEqual([]);
+  });
+});
+
+describe('a Budget place', () => {
+  it('is shown by its homes from outside — houses, towers, rows — never its lounge', () => {
+    expect(showsDwellings('Aerial view of high-rise condominium towers in Bellevue')).toBe(true);
+    expect(showsDwellings('A row of townhomes along a residential street')).toBe(true);
+    expect(showsDwellings('Modern residential amenity lounge with waterfront views')).toBe(false);
+    expect(showsDwellings('A wooden boardwalk along a river')).toBe(false);
+  });
+
+  it("is not offered a chain store's front, nor a development's lobby", () => {
+    const pool = [
+      photo(1, 'Village', {
+        description: 'Exterior view of a Starbucks Coffee with outdoor seating',
+      }),
+      photo(2, 'Village', { description: 'A fountain plaza between low shop fronts at dusk' }),
+      photo(3, 'Towers', { description: 'A stylish lobby with leather sofas' }),
+    ];
+    const places = areaScriptPlaces([place('Village', 'costs'), place('Towers', 'budget')], pool);
+    expect(places.map((p) => [p.name, p.photos.map((ph) => ph.id.slice(0, 8))])).toEqual([
+      ['Village', ['00000002']],
+    ]);
+  });
+});
+
+describe("an area film's opening", () => {
+  const places = [
+    {
+      name: 'Bridge',
+      city: 'Atlanta',
+      chapter: 'where' as const,
+      shows: '',
+      photos: [
+        photo(1, 'Bridge', { description: 'A wide view of the skyline at sunset', score: 0.9 }),
+        photo(2, 'Bridge', { description: 'Visitors sitting on a wall', score: 0.95 }),
+      ],
+    },
+    {
+      name: 'Park',
+      city: 'Atlanta',
+      chapter: 'where' as const,
+      shows: '',
+      photos: [
+        photo(3, 'Park', { description: 'Panoramic view of the lake and skyline', score: 1 }),
+      ],
+    },
+  ];
+  const shot = (n: number) => ({ photo: String(n).padStart(8, '0') });
+
+  it('is the best wide view of the places that show the area', () => {
+    expect(areaOpenings(places).map((p) => p.id.slice(0, 8))).toEqual(['00000003', '00000001']);
+  });
+
+  it('is put in front when the draft opens on something else, and shown once', () => {
+    const lines = openOnAView(
+      [
+        { chapter: 'where', say: 'One.', shots: [shot(2), shot(1)] },
+        { chapter: 'where', say: 'Two.', shots: [shot(3)] },
+      ],
+      areaOpenings(places),
+    );
+    expect(lines.map((l) => l.shots?.map((s) => s.photo))).toEqual([
+      ['00000003', '00000002', '00000001'],
+    ]);
+  });
+
+  it('is left alone when the draft already opens on one', () => {
+    const draft = [{ chapter: 'where', say: 'One.', shots: [shot(1), shot(2)] }];
+    expect(openOnAView(draft, areaOpenings(places))).toEqual(draft);
   });
 });
 
