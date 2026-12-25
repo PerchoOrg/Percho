@@ -31,25 +31,44 @@ export const QUEUES: Array<{
   { key: 'waiting', states: ['waiting'], act: false },
 ];
 
-/** The queues as count tiles, always on top, so every queue is one tap away on a phone. */
+/**
+ * The queues as count tiles, always on top, so every queue is one tap away on a
+ * phone. Before them, the communities researched and waiting for a board
+ * (phase1297); null when they could not be counted.
+ */
 export function Tabs({
   on,
   items,
+  toMake,
   params,
   w,
-}: { on: QueueKey | 'activity'; items: QueueItem[]; params: QueueParams; w: ReviewWords }) {
+}: {
+  on: QueueKey | 'activity';
+  items: QueueItem[];
+  toMake: number | null;
+  params: QueueParams;
+  w: ReviewWords;
+}) {
   // Level, city and view go with you from queue to queue; a name was typed for one.
   const queue = (q: QueueKey) =>
     queueHref(params, {
       q,
       name: undefined,
+      v: undefined,
       view: params.view === 'activity' ? 'list' : params.view,
     });
+  const tiles = [
+    { key: 'make' as const, n: toMake, act: false },
+    ...QUEUES.map((q) => ({
+      key: q.key,
+      n: items.filter((i) => q.states.includes(i.state)).length,
+      act: q.act,
+    })),
+  ];
   return (
     <div className="mb-3">
-      <div className="grid grid-cols-5 gap-1.5 sm:max-w-2xl">
-        {QUEUES.map((q) => {
-          const n = items.filter((i) => q.states.includes(i.state)).length;
+      <div className="grid grid-cols-3 gap-1.5 sm:max-w-3xl sm:grid-cols-6">
+        {tiles.map((q) => {
           const active = on === q.key;
           return (
             <Link
@@ -61,10 +80,10 @@ export function Tabs({
             >
               <div
                 className={`font-semibold text-[22px] leading-none ${
-                  active ? '' : q.act && n > 0 ? 'text-green' : 'text-ink2'
+                  active ? '' : q.act && q.n ? 'text-green' : 'text-ink2'
                 }`}
               >
-                {n}
+                {q.n ?? '–'}
               </div>
               <div className={`mt-1 text-[11.5px] leading-tight ${active ? '' : 'text-ink2'}`}>
                 {w.queues[q.key].title}

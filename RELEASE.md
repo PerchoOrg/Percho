@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- Admin, Review: a new list before "To review", "To make": the neighborhoods that are researched and have no storyboard yet. Each shows what the research found, with its sources, the question it was asked in full, and which version of that question it was; the list narrows to one version, city or name, and says what each version changed
 - App and Community Picks: 114 neighborhoods that had no Facts have them, Inman Park, Ansley Park, Druid Hills and Candler Park among them; many others show more than before, up to five on each side
 - Admin, Review: a neighborhood's facts — Good to know and Trade-off — are listed under its photos, each with where it came from. Tap one to leave it out: it comes off the neighborhood's page and does not return when the page is refreshed. Works for tours already on show too
 - App: 181 tours have new music. Tours of the same city no longer share a track, and the music suits the place; the pictures and the narration are the same

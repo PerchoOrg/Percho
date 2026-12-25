@@ -1,0 +1,117 @@
+/**
+ * The versions of the prompt a community is researched with
+ * (`buildResearchPrompt`), and which one a stored prompt is (phase1297).
+ *
+ * Owner 2026-12-25, of /review: 「要显示每个research用的prompt和对应的结果 最好
+ * 有个version标记 这样好track」. A run keeps the prompt it was asked with, so its
+ * version is read off that text: nothing is written beside it that could say
+ * otherwise, and what was researched before this has one too.
+ *
+ * Change what the prompt asks and its test fails until the new wording has a
+ * row here: the next number, the day, and what changed. Line breaks and
+ * capitals are not a new version.
+ */
+import { createHash } from 'node:crypto';
+
+export interface ResearchVersion {
+  v: number;
+  /** `promptKey` of its wording. */
+  key: string;
+  /** The day it was first asked with, UTC. */
+  since: string;
+  /** What changed from the one before, as /review says it. */
+  en: string;
+  zh: string;
+}
+
+export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
+  {
+    v: 1,
+    key: 'a7fa3c8',
+    since: '2026-08-19',
+    en: 'The first in this form: the community’s own site, then 12 to 15 places nearby.',
+    zh: '这种写法的第一版：先读社区自己的网站，再找附近 12–15 个地方。',
+  },
+  {
+    v: 2,
+    key: '770b290',
+    since: '2026-08-19',
+    en: 'Places with nothing to look at are skipped: waste sites, car washes, bank branches.',
+    zh: '没什么可看的地方不要：垃圾站、洗车店、银行网点。',
+  },
+  {
+    v: 3,
+    key: 'cd50429',
+    since: '2026-08-20',
+    en: 'Elementary, middle and high school each asked for by name.',
+    zh: '小学、初中、高中分别问出名字。',
+  },
+  {
+    v: 4,
+    key: 'd4a222b',
+    since: '2026-08-20',
+    en: 'The address of the community’s own site is kept.',
+    zh: '记下社区自己网站的网址。',
+  },
+  {
+    v: 5,
+    key: '39da431',
+    since: '2026-12-04',
+    en: 'Up to 25 more places around, for the community’s page.',
+    zh: '另外再找最多 25 个周边地方，放在社区页上。',
+  },
+  {
+    v: 6,
+    key: '3cf4a8d',
+    since: '2026-12-12',
+    en: 'A full sentence for each of the places around: what it is and what you use it for.',
+    zh: '周边每个地方写一整句：是什么、拿来做什么。',
+  },
+  {
+    v: 7,
+    key: 'c5832bf',
+    since: '2026-12-22',
+    en: 'No chains in the film; the three schools however far they are.',
+    zh: '片子里不放连锁店；三所学校再远也要列。',
+  },
+  {
+    v: 8,
+    key: 'f32d3e8',
+    since: '2026-12-23',
+    en: 'Facts asked for: up to 3 good to know, up to 3 trade-offs, each with its source.',
+    zh: '开始问 facts：好处、取舍各最多 3 条，都带来源。',
+  },
+  {
+    v: 9,
+    key: '4b29ff1',
+    since: '2026-12-23',
+    en: 'A fact never calls a school “zoned” or “assigned”.',
+    zh: 'facts 里不说学校是「划片」或「指定」的。',
+  },
+  {
+    v: 10,
+    key: 'b5c0685',
+    since: '2026-12-24',
+    en: 'A school’s line says what it is and how near, never whom it serves.',
+    zh: '学校那句只说是什么学校、有多近，不说归谁上。',
+  },
+  {
+    v: 11,
+    key: '3e7fde3',
+    since: '2026-12-25',
+    en: 'Up to 5 facts a side, looked for by a list (renting, building, dues, extra costs, clubs, edges); the age rule of a 55+ community.',
+    zh: 'facts 每边最多 5 条，按清单逐项找（出租限制、在建、HOA 包什么、额外收费、活动、周边界线）；55+ 社区的年龄规定。',
+  },
+];
+
+/**
+ * What tells one wording from another: the prompt from "STEP 1" on, where the
+ * community it is about is no longer named. PURE.
+ */
+export function promptKey(prompt: string): string {
+  const asked = prompt.slice(Math.max(0, prompt.indexOf('STEP 1')));
+  return createHash('sha1')
+    .update(asked.replace(/\s+/g, ' ').toLowerCase())
+    .digest('hex')
+    .slice(0, 7);
+}

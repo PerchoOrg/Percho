@@ -37,6 +37,24 @@ rotation, not on the way in.
 **Caution**: one run each, and the judge is the model that wrote them. The numbers of facts are close: what differs is how often a fact says more than its page, and how much of this place alone it is (Grant Park alone: the zoo, the Beltline, no front yard parking in one section; inside research: narrow yards, mosquitoes).
 **Next steps**: his look; then the ask leaves research and is one of its own.
 
+## 2026-12-25 18:01 UTC — phase1297: /review lists the communities researched and waiting for a board, with the prompt, its version and the answer
+
+**Objective**: owner: 「admin review页面 to review之前有一个待生产board的research个数」; then, of a tile with a figure alone: 「不能只显示数字 要显示每个research用的prompt和对应的结果 最好有个version标记 这样好track」.
+**Actions**:
+- A queue before To review, "To make" / 「待生产」 (`?q=make`), ten communities a page: version, city, model and when; the prompt whole, folded; what came back — its angle, own site, facts with sources, the film's places, and folded, the places around and the kinds left out. Narrowed by version (`?v=`), city and name. Six tiles are two rows of three on a phone.
+- `lib/ai/research-versions.ts`: the eleven wordings `buildResearchPrompt` has had since August 19, each with its number, day and what it changed, listed on the page too.
+- `lib/review/research.ts`: the reads. `ResearchList.tsx`: the page.
+**Decisions**:
+- A version is read off the prompt a run stored (a hash of its text from "STEP 1" on), not written beside it: no backfill, nothing that could disagree with the prompt, and all 1,304 waiting have one. Line breaks and capitals do not count, so phase1294's rearranged lines are still v11. **Change what the prompt asks and `research-versions.test.ts` fails until the wording has a row.**
+- Who is waiting: a community with research whose film has not been started, by the board loop's own rules (`startedOf`, `researchedOf`). One whose board failed is started, so not in it.
+- Not `readTargetQueue`: 47 s. The answer lies in `step_results`, and a filter on it over all 2,674 runs timed out; read by id for the 1,320 runs still at `researching` the count is 0.3–0.4 s (kept five minutes) and the list, with every prompt, about 1 s and 10 MB (kept ten, read only when the queue is opened).
+- A count that cannot be read shows "–" and does not take the page down.
+**Numbers**: 1,304: v11 1,151, v10 149, v9 3, v8 1. The board loop's queue over the three lists is 1,301; the other three are rows of another name researched before phase1235 (Overlook at Riverview, Avondale Park at Mountain, Collier).
+**Learnings**: none of the 1,304 is being made. The board loop reads phase 1 alone and has nothing left there; 341 are of phase 2 and 960 of phase 3, whose boards are the owner's to order (about $0.75 each).
+**Not yet opened signed in**: seen on a local preview of the same components with production's data, read only.
+**Left out**: the facts asked for alone (`community:facts-ask`) keep no prompt; they are of filmed communities, not of these.
+**For phase1296** (`facts-of-their-own`, not merged yet): it takes the facts out of `buildResearchPrompt`, so `research-versions.test.ts` will fail on it until the new wording has its row, v12.
+
 ## 2026-12-25 17:45 UTC — phase1294: every fact found is kept whole; the filmed communities without facts were asked for them alone
 
 **Owner**, of the count by version (292 communities reworded by the morning's strict rule, 123 by the agreed one): 「先存最完整的版本 怎么删除和过滤是后话」; of the 118 filmed communities with no facts: 「好」 (ask again); of research, 1,151 communities in seven hours: 「很多了 先暂停research」.

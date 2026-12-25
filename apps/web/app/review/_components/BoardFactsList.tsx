@@ -90,7 +90,7 @@ export function BoardFactsList({
 }
 
 /** The page a fact came from, by its site; or that Percho's own research said it. */
-function Source({ of }: { of: string }) {
+export function Source({ of }: { of: string }) {
   const w = useWords();
   const cls = 'ml-2.5 text-[11.5px] text-ink2';
   if (!/^https?:\/\//.test(of) || !URL.canParse(of))
