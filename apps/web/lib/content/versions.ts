@@ -21,8 +21,10 @@
  * (`stamps.ts`); what was made before this file existed is given one by the
  * moment it was made (`versionAt`), 0 when that is before a track's first.
  *
- * A prompt asked by a step and not listed here yet is named in
- * `versions.test.ts` (`NOT_YET`): that list only gets shorter.
+ * Every prompt a step asks with has its track (phase1310). The test reads
+ * every file that sends one and fails on a file no track is named for
+ * (`ASKS` there): a step that begins to ask gets a track here, a builder the
+ * test can import, and a sample in `ASKED_TODAY`.
  */
 import { RESEARCH_VERSIONS } from '@/lib/ai/research-versions';
 

@@ -28,6 +28,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:43 UTC — phase1310: every prompt a step asks with has a version track — fourteen more, a stamp where each is asked, and a test that reads every file that asks
+
+**Owner**: 「版本管理只看到research 没有facts和其他的需要控制的步骤」. Part, layer: the ledger itself (`lib/content/`); no part's output changes. Ninth phase of the pipeline upgrade.
+**Objective**: phase1302 left twelve files in `NOT_YET` — prompts a step asks with that had no track. Empty it, with no prompt's wording changed.
+**Actions**
+- `versions.ts`: fourteen prompt tracks more, 27 in all. A community film's `place.facts` (5 versions), `lines.told` (7), `lines.retell` (5), `lines.narration`, `lines.without`; `scenes` and `translation` at every level; a city's `city.profile` (3, one `noRedo`), `city.story`, `city.shots`, `city.script`, `city.cards`, `city.section` (2); `area.script` (3). Where the history could be read off the diffs it is written out with its moments; where it could not — a script with 24 wordings behind it, a prompt that moved between files — there is ONE version, "As asked when versions began", dated at the template's last change. Nothing is made up.
+- Builders the test can reach, the text the same byte for byte: `scriptPrompt`, `sectionPrompt`, `queriesPrompt` and a city profile's `researchPrompt` are exported; four templates written inside a call became functions (`cardsPrompt`, a profile's `wordsPrompt`, `scenesPrompt`, `withoutPrompt`); the translation's prompts moved out of the script, which runs when it is loaded, into `lib/lang/translate-prompts.ts`. Each moved template was checked to be a substring of the file on main.
+- `versions.test.ts`: a sample for each new track (every telling, the four languages, the five sections of a city film). `NOT_YET` and its test are gone. In their place the test reads every source file under `lib`, `app` and `scripts/admin`, and a file that sends a prompt (`runCodex`, `askWords`, `askJson`, `askLong`, `geminiGenerate`) must be in `ASKS` with its tracks or in `NO_TRACK` with why; every prompt track must have a file that asks with it.
+- `parts.ts`: `stamps`, a step → tracks map for a part whose steps ask with different prompts (a city's `story` / `script` / `cards` / `section`; `shots`). A step not named stamps nothing.
+- Stamps where the step cannot tell what it did: `plan` stamps `lines.told` when a told script comes back and `lines.narration` when a line was written over the cut (not for one kept); `retell` its own; `place-facts` when it asked; `fingerprint` the scenes when the ask was answered; `translate-app.ts` the places whose words it wrote; `trim-film-shops.ts` a line the model said again.
+- `stamps-from-history.ts` + `backfill-content-stamps.ts`: the new tracks by when each step last kept a result that was work done (`step_results.<step>.ran_at`, no error, not passed over); a community film's lines by its kind — told where the run names a telling, narrated where not. Read eight columns at a time: thirty in one statement ran past its time.
+**Decisions**
+- A community's lines are not stamped by the runner. `plan` with `--fill` or a kept board writes no line, and a stamp is a record of work done; so the stamp is written beside the ask.
+- No track for a home's insights (a home is none of the three levels), the music's titles, the name-sign finder. Each is in `NO_TRACK` with its reason, so the scan stays whole.
+- `lib/poi/subject-box.ts` is named for `tag`: its rules are `SUBJECT_RULES`, which the tagger's text holds; the two lines around them in the catch-up call are not in the key.
+**Issues**
+- The backfill was DRY-RUN only (8,355 stamps, 1,698 of them the new tracks'); `--apply` is the lead's to run. Dated stamps lag: a version begins at its commit, so the fifteen city scripts told an hour before phase1301 was committed read as before `city.script`'s first version, and a track with one version counts everything older as behind.
+- A film told again by `retell` keeps no mark of it in its run: its lines read as `lines.told` in the history (39 retell asks in the Codex ledger, all on 2026-12-23). From now on the step stamps itself.
+- The search-budget sentence added to a community's research on its way to Codex (`withSearchBudget`) is outside the `research` key, which is read off the prompt a run keeps.
+**Resolution**: `pnpm check` green on the branch. Not merged; no production write.
+**Learnings**: `git log -L` on a prompt builder misses the commits behind a merge and stops at the first `}` of a JSON example — read the file at every commit that touched it. A template written inside a call cannot be held to a version; a builder can.
+**Next steps**: the lead's merge and `--apply`; whether a one-version track's "before" should count as behind on the production table.
+
 ## 2026-12-25 22:40 UTC — phase1312: no job with words is left on a paid model — a community's research and plan are the Mac's from the admin page too
 
 **Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」. The second half of phase1305; part, layer: research and the lines. Eighth phase of the pipeline upgrade.
