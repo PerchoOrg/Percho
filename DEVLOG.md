@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:54 UTC — phase1289: a community's facts in plain words, on show; research asks by the agreed list, five a side
+
+**Owner**: 「太棒了 facts就按这个新标准来」, 「都同意」, and of phase1286's round 「12 做 / 3 … 把剩余的按照新的标准做完 做过的就不重新做 可以上线」.
+**Actions**
+- *Wording* — `lib/communities/plain-facts.ts`: two runs on the Codex plan as a page is built, one rewording or leaving out each fact, one holding each against the line it came from and reading it alone first, as a buyer does. A fact is left out for two reasons only: true of nearly every neighbourhood, or it means nothing for someone living there. `scripts/admin/facts-in-plain-words.ts` asks ten communities a run and keeps the answers on the Mac by what they were made from (`~/.config/percho/facts-plain.json`). `community:profile` prints no fact that has not been through it: one not answered leaves the page its old facts and is asked again at the next build; a community with nothing left loses its block and that is no "drop" to the guard.
+- *Asking* — the research ask (`community-tour-prompt.ts`) names seven things to look for, without approvals of house changes, city-wide renting laws or the number of homes; up to five a side, the most telling first (the page shows two). Tried on four communities: 10, 8, 8 and 7 facts, places still 15 each.
+- Limits: a line 34 → 44 characters, its sentence 120 → 160, three a side → five (`own-lines.ts`, `zod/community-profile.ts`). `PORTAL` no longer refuses a builder's `somethinghomes.com`.
+- *Mac mini page*: voices are counted without a limit — "393 made, Google has refused none" — where it said "N of 300", which was never so on today's plan.
+**Figures**: 598 communities' facts asked (422 by the rule of the morning, which stand; 176 by the agreed one), 26 left with none; about 1% of the Codex week.
+**Order of going live**: the schema that takes 44 characters must be deployed before a longer line is written — the old one refuses the whole profile, not the line. So: merge, Vercel ready, then the reference worktree is pulled (the films being made build pages from it), then `community:profile` for the filmed.
+**To know**: the comparison's Facts tab prints every line of a place, so a card there can now hold ten. Another session's phase1288 (facts on /review) meets this one in `upsert-community-profile.ts`: a line a reviewer drops has to be taken out before the rewording and after it.
+**Next steps**: `com.percho.codex-research` starts again with the new ask.
+
 ## 2026-12-25 09:41 UTC — phase1286: listening pages 3 and 4; three films with other music, off air, beside the ones on show
 
 **Objective**: what phase1285 left for the owner: the 72 new tracks and the first three sound-only re-cuts.
