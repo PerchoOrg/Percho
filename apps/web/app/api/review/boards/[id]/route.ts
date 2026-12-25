@@ -2,7 +2,7 @@
  * POST /api/review/boards/<id> — what a reviewer does with a storyboard
  * (phase1032): hold / release it, pass it (render and put on show), send marked shots back
  * (re-plan keeping the rest), say a community has too few photos (look again,
- * phase1049), send the film on show back with a note, try the Mac's failed
+ * phase1049), take facts off the community's page (phase1288), send the film on show back with a note, try the Mac's failed
  * work again, or bring a board waiting for photos back to be reviewed. See `lib/review/boards.ts`.
  *
  * Reviewer-gated; the board tables are service-role only, so the write runs
@@ -12,6 +12,7 @@ import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   BoardError,
   cutBack,
+  dropBoardFacts,
   holdBoard,
   passBoard,
   releaseBoard,
@@ -47,6 +48,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         return NextResponse.json({ ok: true, ...(await passBoard(sb, id, me.id, me.user_id)) });
       case 'send-back':
         await sendBack(sb, id, me.id, me.user_id, body.marks);
+        break;
+      case 'drop-facts':
+        await dropBoardFacts(sb, id, me.id, body.lines);
         break;
       case 'cut-back':
         await cutBack(sb, id, me.id, body.note);

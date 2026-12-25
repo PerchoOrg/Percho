@@ -32,6 +32,7 @@ import {
   newSince,
   toSwap,
 } from './board-view';
+import { type BoardFacts, dropFacts, readFacts } from './facts';
 import { type Level, levelOf } from './queue-view';
 
 export type BoardKind = 'community' | 'city';
@@ -549,6 +550,8 @@ export interface BoardDetail {
   seconds: number;
   gone: number;
   stream: string | null;
+  /** What research found about the community itself, less what a reviewer dropped (phase1288). */
+  facts: BoardFacts | null;
   /** The plan moved since this board was opened: it cannot be judged as shown, and has no lines. */
   stale: boolean;
 }
@@ -580,18 +583,20 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       kind,
       boards.filter((b) => b.kind === kind).map((b) => b.run_id),
     );
-  const [places, names, paths, before, streams, communityPlans, cityPlans] = await Promise.all([
-    placesOf(sb, boards),
-    agentNames(
-      sb,
-      boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
-    ),
-    photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids))]),
-    judgedBefore(sb, boards),
-    streamsOf(sb, boards),
-    runs('community'),
-    runs('city'),
-  ]);
+  const [places, names, paths, before, streams, facts, communityPlans, cityPlans] =
+    await Promise.all([
+      placesOf(sb, boards),
+      agentNames(
+        sb,
+        boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
+      ),
+      photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids))]),
+      judgedBefore(sb, boards),
+      streamsOf(sb, boards),
+      readFacts(sb, boards),
+      runs('community'),
+      runs('city'),
+    ]);
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : null);
   const now = Date.now();
   return boards.map((b) => {
@@ -628,6 +633,7 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       seconds: Math.round(planned.reduce((n, s) => n + Number(s.duration_s ?? 0), 0)),
       gone: looked ? looked.last.filter((x) => !b.photo_ids.includes(x)).length : 0,
       stream: (b.assembly_id && streams.get(b.assembly_id)) || null,
+      facts: facts.get(b.id) ?? null,
       stale,
     };
   });
@@ -951,6 +957,18 @@ export async function sendBack(
     bad.map((r) => r.photo_id),
     userId,
   ).catch((e) => console.error('[review] refused photos not swapped on other boards', e));
+}
+
+/**
+ * Facts a reviewer marked, off the community's page for good (phase1288). It
+ * moves no board: on one being reviewed it is sent just before the answer.
+ */
+export async function dropBoardFacts(sb: TourDb, id: string, me: string, lines: string[]) {
+  const b = await boardOf(sb, id);
+  if (b.state === 'review' && heldByOther(b, me, Date.now()))
+    throw new BoardError(409, 'someone else is reviewing it');
+  if (!(await dropFacts(sb, b, me, lines)))
+    throw new BoardError(409, 'these facts changed since the page was opened: reload it');
 }
 
 /**

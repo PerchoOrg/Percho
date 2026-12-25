@@ -11,6 +11,7 @@ import type { BoardDetail } from '@/lib/review/boards';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+import { FactsOnShow } from './BoardFactsList';
 import { ShotStrip } from './ShotStrip';
 import { ShotViewer } from './ShotViewer';
 import { boardAction } from './board-api';
@@ -87,6 +88,7 @@ export function CutReview({ board }: { board: BoardDetail }) {
           {board.stale ? <p className="mt-0 mb-2 text-ink2 text-sm">{w.cutStale}</p> : null}
           <div className="rounded-[10px] border border-line bg-surface p-3">
             <ShotStrip shots={board.shots} groups={board.groups} whole onOpen={setAt} />
+            {board.kind === 'community' ? <FactsOnShow board={board} /> : null}
           </div>
         </div>
       </div>

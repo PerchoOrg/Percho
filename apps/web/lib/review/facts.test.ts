@@ -1,0 +1,153 @@
+/** A community's facts on /review: which are shown, and what dropping one does (phase1288). */
+import { beforeEach, describe, expect, it } from 'vitest';
+import { packFacts, tapFact, unpackFacts } from './fact-marks';
+import { dropFacts, readFacts, withoutDropped } from './facts';
+
+type Row = Record<string, unknown>;
+type Tables = Record<string, Row[]>;
+
+/** The PostgREST calls these functions make, over rows in memory. */
+function db(tables: Tables) {
+  const from = (table: string) => {
+    let kept = tables[table] ?? [];
+    let change: Row | null = null;
+    const run = () => {
+      if (change) for (const r of kept) Object.assign(r, change);
+      return { data: kept.map((r) => ({ ...r })), error: null };
+    };
+    const chain = {
+      select: (columns: string) => {
+        if (columns.includes('profile->facts'))
+          kept = kept.map((r) => ({
+            id: r.id,
+            facts: (r.profile as { facts?: unknown } | null)?.facts ?? null,
+          }));
+        return chain;
+      },
+      eq: (k: string, v: unknown) => {
+        kept = kept.filter((r) => r[k] === v);
+        return chain;
+      },
+      in: (k: string, v: unknown[]) => {
+        kept = kept.filter((r) => v.includes(r[k]));
+        return chain;
+      },
+      update: (v: Row) => {
+        change = v;
+        return chain;
+      },
+      upsert: (rows: Row[]) => {
+        tables[table] = [...(tables[table] ?? []), ...rows];
+        return Promise.resolve({ error: null });
+      },
+      single: () => Promise.resolve({ ...run(), data: run().data[0] ?? null }),
+      // biome-ignore lint/suspicious/noThenProperty: a PostgREST query is awaited as it stands
+      then: (done: (r: unknown) => unknown) => Promise.resolve(run()).then(done),
+    };
+    return chain;
+  };
+  return { from } as unknown as Parameters<typeof readFacts>[0];
+}
+
+const fact = (line: string) => ({ line, why: 'One sentence.', source: 'https://example-hoa.org' });
+const board = (state = 'review') => ({
+  id: 'board',
+  community_id: 'lake',
+  run_id: 'run',
+  state,
+});
+
+let t: Tables;
+const page = () => t.communities?.[0]?.profile as Row | null;
+const lines = async (state?: string) => {
+  const f = (await readFacts(db(t), [board(state)])).get('board');
+  return f && [f.onPage, f.good.map((x) => x.line), f.watch.map((x) => x.line)];
+};
+beforeEach(() => {
+  t = {
+    communities: [{ id: 'lake', profile: { asOf: '2026-12-25' } }],
+    community_tour_runs: [
+      { id: 'run', good: [fact('Private lake')], watch: [fact('One way in'), fact('Rail line')] },
+    ],
+  };
+});
+const onPage = () => {
+  t.communities = [
+    {
+      id: 'lake',
+      profile: { asOf: '2026-12-25', facts: { good: [fact('Sail')], watch: [fact('Trains')] } },
+    },
+  ];
+};
+
+describe('the facts a board is shown with', () => {
+  it('are what research found until the page has its own', async () => {
+    expect(await lines()).toEqual([false, ['Private lake'], ['One way in', 'Rail line']]);
+    onPage();
+    expect(await lines()).toEqual([true, ['Sail'], ['Trains']]);
+  });
+
+  it('are the page’s alone once the film is on show', async () => {
+    expect(await lines('show')).toBeUndefined();
+  });
+
+  it('are held to the rules a page’s are, and a city has none', async () => {
+    t.community_tour_runs = [
+      { id: 'run', good: [fact('Safe streets')], watch: [{ line: 'No source' }] },
+    ];
+    expect(await lines()).toBeUndefined();
+    expect((await readFacts(db(t), [{ ...board(), community_id: null }])).size).toBe(0);
+  });
+});
+
+describe('dropping a fact', () => {
+  it('leaves it off the board, and the page is not touched before it has facts', async () => {
+    expect(await dropFacts(db(t), board(), 'me', ['One way in'])).toBe(true);
+    expect(await lines()).toEqual([false, ['Private lake'], ['Rail line']]);
+    expect(page()).toEqual({ asOf: '2026-12-25' });
+    expect(t.community_facts_dropped).toEqual([
+      { community_id: 'lake', side: 'watch', dropped_by: 'me', ...fact('One way in') },
+    ]);
+  });
+
+  it('takes it off a page that has it, and the rest of the page stays', async () => {
+    onPage();
+    expect(await dropFacts(db(t), board('show'), 'me', ['Sail'])).toBe(true);
+    expect(page()).toEqual({ asOf: '2026-12-25', facts: { good: [], watch: [fact('Trains')] } });
+    expect(await dropFacts(db(t), board('show'), 'me', ['Trains'])).toBe(true);
+    expect(page()).toEqual({ asOf: '2026-12-25' });
+  });
+
+  it('can be asked twice, and does nothing for a line that is no longer there', async () => {
+    onPage();
+    await dropFacts(db(t), board(), 'me', ['Sail']);
+    expect(await dropFacts(db(t), board(), 'me', ['Sail'])).toBe(true);
+    expect(t.community_facts_dropped).toHaveLength(1);
+    expect(await dropFacts(db(t), board(), 'me', ['Trains', 'Reworded'])).toBe(false);
+    expect(t.community_facts_dropped).toHaveLength(1);
+  });
+
+  it('finishes a page left as it was by a drop that failed half way', async () => {
+    onPage();
+    t.community_facts_dropped = [{ community_id: 'lake', ...fact('Sail') }];
+    expect(await dropFacts(db(t), board('show'), 'me', ['Sail'])).toBe(true);
+    expect(page()?.facts).toEqual({ good: [], watch: [fact('Trains')] });
+  });
+});
+
+describe('withoutDropped', () => {
+  it('goes by the line, whatever its capitals, and says when nothing is left', () => {
+    const all = { good: [fact('Private lake')], watch: [] };
+    expect(withoutDropped(all, ['Another'])).toEqual(all);
+    expect(withoutDropped(all, ['private LAKE '])).toBeNull();
+  });
+});
+
+describe('the marks kept in the browser', () => {
+  it('go on and off with a tap, and come back as they were', () => {
+    const one = tapFact(tapFact(new Map(), 'a', 'x'), 'a', 'y');
+    expect([...(unpackFacts(packFacts(one)).get('a') ?? [])]).toEqual(['x', 'y']);
+    expect(packFacts(tapFact(tapFact(one, 'a', 'x'), 'a', 'y'))).toBe('[]');
+    for (const bad of [null, '{', '{"a":1}', '[1,["a",2]]']) expect(unpackFacts(bad).size).toBe(0);
+  });
+});
