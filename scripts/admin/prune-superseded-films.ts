@@ -33,7 +33,9 @@
  * 如果0 就删掉」): one a page we serve plays (`apps/web/public`, the demos), one
  * whose frame a buyer's kept taste shows, one watched on a day after it was
  * replaced. With those asked, `--days` may go down to 1: a phone and the
- * site's cache hold a film for less than that.
+ * site's cache hold a film for less than that. By hand, on his word, down to
+ * 0.25 (owner 2026-12-25: 「这一次旧的都清掉」): the site's caches hold an
+ * answer for an hour at the most, and what is left is an app open since then.
  *
  * Every night since phase1292 (owner 2026-12-25: 「清」, to clearing what the
  * music swap left and to a daily run), by `com.percho.prune-films.plist` with
@@ -78,8 +80,8 @@ const argv = process.argv.slice(2);
 const APPLY = argv.includes('--apply');
 const at = argv.indexOf('--days');
 const DAYS = at >= 0 ? Number(argv[at + 1]) : 7;
-if (!Number.isFinite(DAYS) || DAYS < 1) {
-  console.error('--days must be 1 or more');
+if (!Number.isFinite(DAYS) || DAYS < 0.25) {
+  console.error('--days must be 0.25 or more');
   process.exit(1);
 }
 const kindAt = argv.indexOf('--kind');

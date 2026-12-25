@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:35 UTC — phase1293: every replaced film cleared now, and the 78 demo pages that held some of them
+
+**Objective**: owner: 「这一次旧的都清掉 演示也清掉 重新排」 — the replaced cuts now instead of a day after each; the old demo pages with them; the photos and communities the full disk stopped, again.
+**Actions**:
+- 78 pages under `apps/web/public/demos/` taken down, the ones naming a replaced cut (134 videos, 178 minutes). None was sent outside. Comments in the code still name some of them as where a choice was made: they are in git before this commit. address-lookup-v1, address-lookup-v2, agent-messages-v2, app-subtraction-v1, area-card-v1, area-films-v1, atlanta-city-review-v1, batch-2026-12-22, batch2-recut-v1, batch3a-recut-v1, batch3b-recut-v2, batch3c-recut-v1, braselton-city-review-v3, canton-city-review-v3, card-block-unity-v1, card-block-unity-v2, card-block-unity-v3, card-block-unity-v4, card-city-size-v1, card-figure-gaps-v1, card-figures-even-v1, card-figures-even-v2, card-hoa-figure-v1, city-wave1-review-v1, client-chat-v1, client-chat-v2, client-chat-v3, community-batch1-films-v1, dacula-city-review-v2, duo-feed-v1, fifty-five-plus-v1, fifty-five-plus-v2, film-subtitles-v10, film-subtitles-v11, film-subtitles-v12, film-subtitles-v6, film-subtitles-v7, film-subtitles-v8, film-subtitles-v9, harvest-park-recut-v1, hoschton-city-review-v3, intown-tellings-v1, landing-v1, landing-v2, landing-v3, languages-v1, marietta-city-review-v1, messages-tab-v1, messages-tab-v2, messages-tab-v3, messages-tab-v4, messages-tab-v5, messages-tab-v6, milton-city-review-v3, northbrooke-recut-v1, origin-compare-v1, origin-compare-v2, picks-filter-v1, picks-filter-v2, picks-map-v1, picks-preview-v1, pipeline-check-v1, place-name-band-v2, place-name-band-v3, review-console-v1, saved-picks-entry-v1, saved-picks-entry-v2, school-rating-words-v1, schools-fix-v2, subtitles-recut-cities-v1, told-communities-v1, told-communities-v2, you-tab-v4, you-tab-v5, you-tab-v6, you-tab-v7, you-tab-v8, you-tab-v9.
+- `prune-superseded-films.ts` takes `--days` down to 0.25 by hand; the nightly job stays at 1. The site's caches hold an answer for an hour at the most.
+- 323 photos put back in the enhancement queue: 268 failed when the disk was full (14:36–14:54), 55 left `processing` by the same.
+**Blocked**: Gemini answers 402, "prepayment credits are depleted", since 11:27 UTC. Brandon Mill Farm, City Heights and Normandy stopped on that as much as on the disk, and twelve passed films cannot be voiced. The 121 music tracks made last night ($20.80, then known only to this log: Lyria is not in the ledger) came out of the same credit.
+**Next steps**: he adds credit; then the twelve films again and the three communities to their boards.
+
 ## 2026-12-25 17:27 UTC — phase1292.1: the nightly prune's first run
 
 26 replaced cuts deleted through launchd (`com.percho.prune-films`, runs = 1, exit 0); each of the 26 cities still has its cut on show, ready on Stream. 1,723 → 1,679 minutes. The log named each twice and counted 52: a film without an end card is its own body, one id in two columns. Counted once now. The music swap's 181 come up at the run of December 26, 04:21 local (12:21 UTC).
