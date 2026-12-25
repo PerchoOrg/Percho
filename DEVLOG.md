@@ -28,6 +28,10 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 01:09 UTC — phase1264.1: /review names all three levels, a level with none too
+
+**Owner**: 「review页面没有city类别？」 No city board waits today (45 are on show; the two `city` rows in review are the areas), and a level with nothing in the queue was left off the row (`QueueHead.tsx`). Metro areas, Cities and Communities now always stand there, with 0 where there is none.
+
 ## 2026-12-25 00:57 UTC — phase1264: the console — /review is a page of photos with one button; Buyers & agents, together and one by one; the four everyday tabs first
 
 **Owner**: 「Dashboard, Review, Buyer page, FMLS 四个常用放到最左侧」; 「Buyer page现在只有几个 - 扩展到buyer and agents，包括overview and individual by search 分析用户的行为 你来设计」; Review: 「支持列表模式 我想能快速审核 不用点进去就能看到所有照片 如果太长可以分页 能做到inline approval」, 「每个review加一些时间戳什么时候进来的」, 「可以分都会区 city community等等」, 「onshow 的也可以看到具体的照片和编排 不是只有video」. Then, while it was being built: 「review photo页面 类似 /demos/photo-review-001 这种形式」.

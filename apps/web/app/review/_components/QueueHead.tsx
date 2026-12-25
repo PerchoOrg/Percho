@@ -120,10 +120,11 @@ export function Tabs({
 
 /** What to narrow the queue to, and how to draw it. */
 export function Narrow({ params, inQueue }: { params: QueueParams; inQueue: QueueItem[] }) {
+  // All three, a level with none too: left out, it reads as one that does not exist.
   const levels = LEVELS.map((l) => ({
     key: l,
     n: inQueue.filter((i) => i.level === l).length,
-  })).filter((l) => l.n > 0 || l.key === params.level);
+  }));
   const chip = (on: boolean) =>
     `whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${
       on ? 'border-green bg-green text-white' : 'border-line bg-surface hover:border-green'
