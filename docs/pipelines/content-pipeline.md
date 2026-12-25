@@ -76,6 +76,12 @@ figures.
 "Which places are behind version N of part X" is a read of the stamps. The
 redo is that part, for those places.
 
+A version that changes nothing for a place already made — it moved something
+elsewhere, or tightened a rule that is also held where the part is read — is
+marked `noRedo`; no place is behind for it. /review's "To make" queue is the
+table of all this: the places and where they stand, the pipeline with its
+versions, and every version with how many places stand on it.
+
 ## Changing something
 
 1. Name the part and its layer. If it is not clear which part a change

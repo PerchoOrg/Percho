@@ -126,6 +126,9 @@ async function main() {
       was.wordedAt = f.worded_at;
   }
   for (const [id, n] of newest) stamps.push(...stampsOfFacts(id, n));
+  // A community asked alone that had nothing found has no row and so no stamp
+  // here: the `facts` step asks it once more at its next film and stamps that.
+  // (The Codex ledger knows of such asks, but not which were only tried.)
   console.log(`facts: ${facts.length} rows of ${newest.size} communities read`);
 
   const count = new Map<string, number>();

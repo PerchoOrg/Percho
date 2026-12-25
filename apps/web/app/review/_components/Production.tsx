@@ -266,6 +266,11 @@ const RESEARCH_TRACK: Record<Level, TrackKey> = {
   city: 'city.research',
   area: 'area.research',
 };
+const FACTS_TRACK: Record<Level, TrackKey> = {
+  community: 'facts.ask',
+  city: 'city.facts.ask',
+  area: 'area.facts.ask',
+};
 const BOARD_TRACK: Record<Level, TrackKey> = {
   community: 'plan.rules',
   city: 'city.film.rules',
@@ -345,7 +350,7 @@ export function PlaceTable({
             </th>
             <th className="px-2 py-1.5 font-medium" />
             <th className="px-2 py-1.5 font-medium">{mw.research}</th>
-            {level === 'community' ? <th className="px-2 py-1.5 font-medium">{mw.facts}</th> : null}
+            <th className="px-2 py-1.5 font-medium">{mw.facts}</th>
             <th className="px-2 py-1.5 font-medium">{mw.board}</th>
           </tr>
         </thead>
@@ -400,11 +405,9 @@ export function PlaceTable({
                     mw={mw}
                   />
                 </td>
-                {level === 'community' ? (
-                  <td className="px-2 py-1.5">
-                    <Mark track="facts.ask" v={stands['facts.ask']} mw={mw} />
-                  </td>
-                ) : null}
+                <td className="px-2 py-1.5">
+                  <Mark track={FACTS_TRACK[p.level]} v={stands[FACTS_TRACK[p.level]]} mw={mw} />
+                </td>
                 <td className="px-2 py-1.5">
                   <Mark track={BOARD_TRACK[p.level]} v={stands[BOARD_TRACK[p.level]]} mw={mw} />
                 </td>
