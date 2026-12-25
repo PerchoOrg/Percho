@@ -80,9 +80,11 @@ const KEEP_SAMPLES_MS = 8 * 86_400_000;
 const COMMAND_TTL_MS = 10 * 60_000;
 /**
  * Storyboard work at once (phase1032): renders contend for the render workers,
- * as `tour:batch` runs three. The rest wait their turn — not expired.
+ * as `tour:batch` runs three. The rest wait their turn — not expired. Five
+ * since phase1265 (owner 2026-12-25: 「能再快点吗？我看cpu还有空间」 — three
+ * left a third of the fourteen cores idle with 65 boards waiting).
  */
-const BOARD_PARALLEL = 3;
+const BOARD_PARALLEL = 5;
 /**
  * No board's work runs longer (a render two hours, then its film put on show).
  * One begun before this is a process that died, and holds no place.
