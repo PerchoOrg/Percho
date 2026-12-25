@@ -34,7 +34,7 @@ rotation, not on the way in.
 **The page**: 29 photos in 54 films (59 shots), numbered, each with why it was refused and the films it is in; a tap turns "换" (out of those films) to "留" (stays, and the photo is usable again); one line to send back, `线上旧照片v1 | 留: … | 其余换`. `keys.json` beside it holds number → photo, films, shots and runs.
 **Whose marks**: 8 are his of December 22–25, 8 of December 14; 13 are of December 16–17, when the agent reviewed on his word (phase1057–1061) under his account, and phase1272.1 made them refusals everywhere. The page says so. Looked at again, two of those were wrong — Vinings Jubilee's (154cb9a4) and Bethesda Park Senior Center's (1555eaeb) do show the place they name — and stand at "留".
 **Nothing is written** to a photo or a film.
-**Next steps**: his line. Then: the kept photos' refusal undone, and each film's board opened again and planned without the rest, as phase1280 did for six. The other 110 or so photos phase1272.1 refused on December 16–17's marks are in no film on show and were not looked at again.
+**Next steps**: his line. Then: the kept photos' refusal undone, and each film's board opened again and planned without the rest, as phase1280 did for six. Another 67 photos phase1272.1 refused on December 16–17's marks alone are in no film on show and were not looked at again: some may be as wrong as those two.
 
 ## 2026-12-25 09:10 UTC — phase1281: how to ask for a community's facts, tried on ten communities — with guidance, or open (`/demos/facts-ask-v1`)
 
