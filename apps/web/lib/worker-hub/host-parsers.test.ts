@@ -14,6 +14,7 @@ import {
   parseLogChunk,
   parsePsTable,
   parseVmStat,
+  withReclaimable,
 } from './host-parsers';
 
 const LAUNCHCTL = `PID\tStatus\tLabel
@@ -274,5 +275,22 @@ describe('describeSchedule', () => {
 
   it('takes an entry with no hour as hourly', () => {
     expect(describeSchedule({ StartCalendarInterval: { Minute: 5 } })?.maxGapSec).toBe(3600);
+  });
+});
+
+describe('withReclaimable', () => {
+  const df = { totalBytes: 500e9, freeBytes: 18e9, usedPct: 96.4 };
+
+  it('takes what macOS can give back as free', () => {
+    const disk = withReclaimable(df, '212000000000\n');
+    expect(disk.freeBytes).toBe(212e9);
+    expect(disk.usedPct).toBeCloseTo(57.6);
+  });
+
+  it('keeps df’s reading where macOS gives none, or one that makes no sense', () => {
+    expect(withReclaimable(df, null)).toEqual(df);
+    expect(withReclaimable(df, '')).toEqual(df);
+    expect(withReclaimable(df, 'undefined')).toEqual(df);
+    expect(withReclaimable(df, '1000')).toEqual(df);
   });
 });
