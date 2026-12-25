@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:41 UTC — phase1286: listening pages 3 and 4; three films with other music, off air, beside the ones on show
+
+**Objective**: what phase1285 left for the owner: the 72 new tracks and the first three sound-only re-cuts.
+**Written to production**: migration `20261225100000_assemblies_picture_from.sql` applied; the nine render workers restarted on `f694dae04` at 09:35.
+**Actions**: `/demos/music-library-3`, `-4` (36 tracks each); `swap-film-music.ts --off-air --apply` on Country Club of the South (string quartet), Twin Lakes (harp and kalimba) and Carmichael Farms (country strings); `/demos/music-swap-v1` plays each beside the film on show.
+**Measured** on the three, new cut against the one on show: the same number of frames and length, every subtitle at the same moment, loudness within 0.2, picture SSIM 0.989–0.991 — what the second pass of Stream's compression costs. 18–38 s a film, no model called.
+**Next steps**: his word on the three and on pages 3 and 4; then `approve`, and `swap-film-music.ts --apply` for the 189 films — ten to twenty minutes with the workers free.
+
 ## 2026-12-25 09:36 UTC — phase1286: the ask with guidance, second round on the same ten communities (`/demos/facts-ask-v2`)
 
 **Owner**: 「都同意」 to two changes after phase1281: a fact in plain words is left out for two reasons only (true of nearly every neighbourhood; means nothing for someone living there), and three of the seven things research looks for are changed — the community's own rule on renting and not the city's; no approvals of changes to a house, there nor among the examples; what the HOA dues take care of and whether they differ, in place of how many homes there are.
