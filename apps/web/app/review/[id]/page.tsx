@@ -12,17 +12,10 @@ import { BoardReview } from '../_components/BoardReview';
 import { CutReview } from '../_components/CutReview';
 import { Refresh } from '../_components/Refresh';
 import { RetryButton } from '../_components/RetryButton';
+import { readReviewLang } from '../read-lang';
+import { wordsOf } from '../words';
 
 export const dynamic = 'force-dynamic';
-
-const WHERE: Record<string, string> = {
-  fixing:
-    'The shots sent back are being replaced on the Mac mini. The board comes back under “To review”.',
-  rendering: 'Passed. Rendering on the Mac mini; the film goes on show when it is ready.',
-  live: 'Going on show.',
-  show: 'On show.',
-  closed: 'A newer board of this place replaced this one.',
-};
 
 export default async function BoardPage({ params }: { params: Promise<{ id: string }> }) {
   const me = await requireReviewer();
@@ -31,6 +24,7 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
   if (!z.string().uuid().safeParse(id).success) notFound();
   const board = await readBoard(createServiceClient(), id, me.id);
   if (!board) notFound();
+  const w = wordsOf(readReviewLang());
 
   if (board.state === 'review' && !board.error) return <BoardReview board={board} />;
   if (board.state === 'show' && board.stream) return <CutReview board={board} />;
@@ -39,16 +33,16 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
       <div>
         <div className="mb-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
           <Link href="/review?q=waiting" className="text-ink2">
-            ← Need photos
+            {w.needPhotosBack}
           </Link>
           <span className="font-semibold text-[17px]">{board.name}</span>
           <span className="text-ink2">
-            {board.place} · {board.shots.length} shots · board v{board.version}
+            {board.place} · {w.shots(board.shots.length)} · {w.boardV(board.version)}
           </span>
         </div>
         <div className="mb-3 rounded-[10px] border border-line bg-surface p-4">
-          <p className="m-0">{board.note ?? 'Waiting for photos of the community.'}</p>
-          <RetryButton id={board.id} action="reopen" label="Review this board" />
+          <p className="m-0">{board.note ?? w.waitingDefault}</p>
+          <RetryButton id={board.id} action="reopen" label={w.reviewThis} />
         </div>
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
           {board.shots.map((s) => (
@@ -72,21 +66,21 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
       <Refresh />
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
         <Link href="/review" className="text-ink2">
-          ← Queue
+          {w.queueBack}
         </Link>
         <span className="font-semibold text-[17px]">{board.name}</span>
         <span className="text-ink2">
-          {board.place} · {board.shots.length} shots · board v{board.version}
+          {board.place} · {w.shots(board.shots.length)} · {w.boardV(board.version)}
         </span>
       </div>
       <div className="rounded-[10px] border border-line bg-surface p-4">
         {board.error ? (
           <>
-            <p className="m-0 text-red-700">Stopped: {board.error}</p>
+            <p className="m-0 text-red-700">{w.stopped(board.error)}</p>
             <RetryButton id={board.id} />
           </>
         ) : (
-          <p className="m-0">{WHERE[board.state] ?? board.state}</p>
+          <p className="m-0">{w.where[board.state] ?? board.state}</p>
         )}
       </div>
     </div>

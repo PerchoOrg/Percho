@@ -8,7 +8,6 @@
  * The board is held while it is open — taken on arrival, kept every few
  * minutes, let go on leaving — so two reviewers never judge one film.
  */
-import { REVIEW_CHECKLIST } from '@/lib/review/board-view';
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import { type Mark, marksBody } from '@/lib/review/photo-marks';
 import Link from 'next/link';
@@ -16,25 +15,23 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ReasonPicker } from './ReasonPicker';
 import { boardAction, releaseOnLeave } from './board-api';
+import { useWords } from './lang';
 
 const KEEP_HOLD_MS = 5 * 60_000;
 
 function Checklist() {
+  const w = useWords();
   return (
     <>
       <ul className="m-0 list-disc pl-4">
-        {REVIEW_CHECKLIST.map((c) => (
+        {w.checklist.map((c) => (
           <li key={c} className="mb-1">
             {c}
           </li>
         ))}
       </ul>
-      <p className="mt-2 mb-0 text-ink2">
-        Look at the photos and their order. The lines rarely need a second look.
-      </p>
-      <p className="mt-2 mb-0 text-ink2">
-        Shots you do not mark stay exactly as they are. Only marked shots are replaced.
-      </p>
+      <p className="mt-2 mb-0 text-ink2">{w.lookAtPhotos}</p>
+      <p className="mt-2 mb-0 text-ink2">{w.unmarkedStay}</p>
     </>
   );
 }
@@ -52,10 +49,11 @@ function Shot({
   onTap: () => void;
   onMark: (mark: Mark) => void;
 }) {
+  const w = useWords();
   const details = [
-    shot.kind ? `${shot.kind}${shot.distance ? ` ${shot.distance}` : ''}` : '',
-    shot.source,
-    shot.paid ? 'AI motion' : '',
+    shot.kind ? `${w.term(shot.kind)}${shot.distance ? ` ${shot.distance}` : ''}` : '',
+    w.term(shot.source),
+    shot.paid ? w.aiMotion : '',
     shot.photoId.slice(0, 8),
   ].filter(Boolean);
   return (
@@ -63,7 +61,7 @@ function Shot({
       <button
         type="button"
         onClick={onTap}
-        aria-label={`Shot ${shot.n}`}
+        aria-label={w.shotAria(shot.n)}
         className={`relative block aspect-[9/16] w-full overflow-hidden rounded-lg bg-line p-0 ${
           mark
             ? 'outline outline-[3px] outline-red-700'
@@ -85,13 +83,13 @@ function Shot({
         </span>
         {shot.fresh ? (
           <span className="absolute top-1.5 right-1.5 rounded bg-red-700 px-1.5 font-semibold text-[11px] text-white">
-            New
+            {w.isNew}
           </span>
         ) : null}
         {mark ? (
           <span className="absolute inset-x-0 bottom-0 bg-red-700 px-2 py-1 text-left text-white text-xs">
-            {mark.reason}
-            {mark.note ? `: ${mark.note}` : ''} · tap to undo
+            {w.reason(mark.reason)}
+            {mark.note ? `: ${mark.note}` : ''} · {w.tapToUndo}
           </span>
         ) : null}
       </button>
@@ -102,7 +100,7 @@ function Shot({
         {shot.flag ? (
           <>
             <br />
-            <span className={shot.flagBad ? 'text-red-700' : ''}>{shot.flag}</span>
+            <span className={shot.flagBad ? 'text-red-700' : ''}>{w.term(shot.flag)}</span>
           </>
         ) : null}
         {shot.card ? (
@@ -121,6 +119,7 @@ function Shot({
 
 export function BoardReview({ board }: { board: BoardDetail }) {
   const router = useRouter();
+  const w = useWords();
   const [held, setHeld] = useState<'asking' | 'mine' | 'taken'>(board.heldBy ? 'taken' : 'asking');
   const [marks, setMarks] = useState<Map<number, Mark>>(new Map());
   const [picking, setPicking] = useState<number | null>(null);
@@ -166,16 +165,16 @@ export function BoardReview({ board }: { board: BoardDetail }) {
     const r = await boardAction(board.id, body);
     setBusy(false);
     if (r.ok) router.push('/review');
-    else setError(r.error ?? 'failed');
+    else setError(r.error ?? w.failed);
   };
 
   if (held === 'taken') {
     return (
       <div className="rounded-[10px] border border-line bg-surface p-4">
         <p className="m-0">
-          {board.heldBy ?? 'Someone else'} is reviewing {board.name}.{' '}
+          {w.takenBy(board.heldBy ?? w.someoneElse, board.name)}{' '}
           <Link href="/review" className="text-green underline">
-            Back to the queue
+            {w.backToQueue}
           </Link>
         </p>
       </div>
@@ -184,10 +183,10 @@ export function BoardReview({ board }: { board: BoardDetail }) {
 
   const facts = [
     board.place,
-    `${board.shots.length} shots`,
-    board.kind === 'community' ? `${board.own} in the community` : `${board.groups.length} lines`,
-    board.seconds ? `about ${board.seconds} s` : '',
-    `board v${board.version}`,
+    w.shots(board.shots.length),
+    board.kind === 'community' ? w.inCommunity(board.own) : w.linesN(board.groups.length),
+    board.seconds ? w.aboutSeconds(board.seconds) : '',
+    w.boardV(board.version),
   ].filter(Boolean);
   const k = marks.size;
 
@@ -195,26 +194,26 @@ export function BoardReview({ board }: { board: BoardDetail }) {
     <div className="pb-24">
       <div className="mb-2.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
         <Link href="/review" onClick={() => releaseOnLeave(board.id)} className="text-ink2">
-          ← Queue
+          {w.queueBack}
         </Link>
         <span className="font-semibold text-[17px]">
           {board.name}
-          <span className="ml-1.5 rounded border border-line px-1 align-[2px] font-normal text-[11px] text-ink2 capitalize">
-            {board.kind}
+          <span className="ml-1.5 rounded border border-line px-1 align-[2px] font-normal text-[11px] text-ink2">
+            {w.levels[board.level].one}
           </span>
         </span>
         <span className="text-ink2">{facts.join(' · ')}</span>
         {fresh > 0 ? (
           <span className="text-ink2">
-            <b className="text-red-700">{fresh} new</b> since the last look
-            {board.gone ? `, ${board.gone} gone` : ''} ·{' '}
+            <b className="text-red-700">{w.nNew(fresh)}</b> {w.sinceLastLook}
+            {board.gone ? w.goneN(board.gone) : ''} ·{' '}
             <label>
               <input
                 type="checkbox"
                 checked={onlyNew}
                 onChange={(e) => setOnlyNew(e.target.checked)}
               />{' '}
-              only the new ones
+              {w.onlyNewOnes}
             </label>
           </span>
         ) : null}
@@ -226,12 +225,11 @@ export function BoardReview({ board }: { board: BoardDetail }) {
       ) : null}
       {board.stale ? (
         <div className="mb-3 rounded-[10px] border border-red-300 bg-red-50 px-3 py-2 text-red-800 text-sm">
-          The film was planned again since this board was opened, so it no longer shows the film.
-          Leave it; a new board comes with the new plan.
+          {w.staleBoard}
         </div>
       ) : null}
       <details className="mb-3 rounded-[10px] border border-line bg-surface p-3 text-[13px] md:hidden">
-        <summary className="font-semibold">Mark a photo when it is</summary>
+        <summary className="font-semibold">{w.markWhen}</summary>
         <div className="mt-1.5">
           <Checklist />
         </div>
@@ -267,14 +265,14 @@ export function BoardReview({ board }: { board: BoardDetail }) {
           })}
         </div>
         <aside className="sticky top-16 hidden rounded-[10px] border border-line bg-surface p-3 text-[13px] md:block">
-          <div className="mb-1.5 font-semibold">Mark a photo when it is</div>
+          <div className="mb-1.5 font-semibold">{w.markWhen}</div>
           <Checklist />
         </aside>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end gap-2.5 border-line border-t bg-surface px-4 py-2.5">
         <span className="mr-auto hidden text-ink2 sm:inline">
-          {board.shots.length} shots ·{' '}
-          {k ? <b className="text-red-700">{k} marked</b> : 'none marked'} · tap a photo to mark it
+          {w.shots(board.shots.length)} ·{' '}
+          {k ? <b className="text-red-700">{w.nMarked(k)}</b> : w.noneMarked} · {w.tapToMark}
           {error ? <span className="ml-2 text-red-700">{error}</span> : null}
         </span>
         <button
@@ -286,7 +284,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
           }}
           className="whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 sm:px-4"
         >
-          Leave for someone else
+          {w.leave}
         </button>
         {k ? (
           <button
@@ -295,7 +293,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
             onClick={() => act({ action: 'send-back', marks: marksBody(marks) })}
             className="whitespace-nowrap rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
           >
-            Send back {k} shot{k > 1 ? 's' : ''}
+            {w.sendBackShots(k)}
           </button>
         ) : (
           <>
@@ -304,16 +302,11 @@ export function BoardReview({ board }: { board: BoardDetail }) {
                 type="button"
                 disabled={busy || board.stale || held !== 'mine'}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      'Too few photos inside the community? Percho looks for more once; if it finds none, the film waits for someone to add photos.',
-                    )
-                  )
-                    act({ action: 'too-few' });
+                  if (window.confirm(w.tooFewAsk)) act({ action: 'too-few' });
                 }}
                 className="whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-2 disabled:opacity-50 sm:px-4"
               >
-                Too few photos
+                {w.tooFew}
               </button>
             ) : null}
             <button
@@ -322,7 +315,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
               onClick={() => act({ action: 'pass' })}
               className="whitespace-nowrap rounded-lg bg-green px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
             >
-              Pass — render
+              {w.passRender}
             </button>
           </>
         )}

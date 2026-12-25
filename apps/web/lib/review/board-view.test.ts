@@ -76,11 +76,12 @@ describe('the two kinds of reason', () => {
       'People close up',
       'Sign, not the place',
       'Close-up or goods',
+      'Not this place',
       'Other: the photo',
     ]) {
       expect(isPhotoProblem(r)).toBe(true);
     }
-    for (const r of ['Not this place', 'Same scene twice', 'Other: not for this film']) {
+    for (const r of ['Same scene twice', 'Other: not for this film']) {
       expect(isPhotoProblem(r)).toBe(false);
     }
   });

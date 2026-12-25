@@ -30,7 +30,6 @@ import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import {
   type Mark,
   type Marks,
-  markWords,
   marksBody,
   nextMark,
   packMarks,
@@ -45,6 +44,7 @@ import { useCallback, useEffect, useState, useTransition } from 'react';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
 import { ShotViewer } from './ShotViewer';
 import { boardAction, releaseOnLeave } from './board-api';
+import { useWords } from './lang';
 
 const KEPT = 'percho-review-marks';
 const NONE: Marks = new Map();
@@ -54,6 +54,7 @@ type Outcome = { ok: boolean; words: string };
 
 export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: number }) {
   const router = useRouter();
+  const w = useWords();
   const [marks, setMarks] = useState<ReadonlyMap<string, Marks>>(new Map());
   const [read, setRead] = useState(false);
   const [outcomes, setOutcomes] = useState<ReadonlyMap<string, Outcome>>(new Map());
@@ -87,7 +88,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const act = async (id: string, body: BoardActionBody, words: string) => {
     const r = await boardAction(id, body);
     setOutcomes((all) =>
-      new Map(all).set(id, r.ok ? { ok: true, words } : { ok: false, words: r.error ?? 'failed' }),
+      new Map(all).set(id, r.ok ? { ok: true, words } : { ok: false, words: r.error ?? w.failed }),
     );
     if (r.ok) setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
   };
@@ -95,17 +96,11 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const answer = (id: string) => {
     const mine = marks.get(id) ?? NONE;
     return mine.size > 0
-      ? act(
-          id,
-          { action: 'send-back', marks: marksBody(mine) },
-          `Sent back · ${mine.size} to replace`,
-        )
+      ? act(id, { action: 'send-back', marks: marksBody(mine) }, w.sentBackToReplace(mine.size))
       : act(
           id,
           { action: 'pass' },
-          boards.find((b) => b.id === id)?.level === 'area'
-            ? 'Passed · rendering, for a look only'
-            : 'Passed · rendering, then on show',
+          boards.find((b) => b.id === id)?.level === 'area' ? w.passedLook : w.passedShow,
         );
   };
   const alone = async (work: () => Promise<void>) => {
@@ -117,16 +112,11 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const open = boards.filter((b) => !b.heldBy && !b.stale && !outcomes.get(b.id)?.ok);
   const count = tally(open.map((b) => marks.get(b.id) ?? NONE));
   const photos = open.reduce((n, b) => n + toLookAt(b.shots).length, 0);
-  const films = (n: number) => `${n} film${n === 1 ? '' : 's'}`;
   const submit = () => {
     const what = [
-      count.clean ? `Pass ${films(count.clean)}: rendered and put on show.` : '',
-      open.some((b) => b.level === 'area')
-        ? 'A metro area’s film is only rendered: the app has no place for it yet.'
-        : '',
-      count.marked
-        ? `Send back ${films(count.marked)}: ${count.bad + count.off} photos replaced.`
-        : '',
+      count.clean ? w.confirmPass(count.clean) : '',
+      open.some((b) => b.level === 'area') ? w.confirmArea : '',
+      count.marked ? w.confirmSendBack(count.marked, count.bad + count.off) : '',
     ].filter(Boolean);
     if (!window.confirm(what.join('\n'))) return;
     alone(async () => {
@@ -137,10 +127,10 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   return (
     <div>
       <p className="mt-0 mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-        <Key tone="bg-red-700">Tap once: a bad photo, out of every film</Key>
-        <Key tone="bg-amber-600">Twice: a good photo, not in this film</Key>
-        <Key tone="bg-line-strong">Three times: clear</Key>
-        <span className="text-ink2">A marked photo’s label says why</span>
+        <Key tone="bg-red-700">{w.keyBad}</Key>
+        <Key tone="bg-amber-600">{w.keyOff}</Key>
+        <Key tone="bg-line-strong">{w.keyClear}</Key>
+        <span className="text-ink2">{w.keyWhy}</span>
       </p>
       {boards.map((b) => (
         <Block
@@ -152,9 +142,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
           busy={busy}
           onMark={(n, mark) => setMark(b.id, n, mark)}
           onAnswer={() => alone(() => answer(b.id))}
-          onTooFew={() =>
-            alone(() => act(b.id, { action: 'too-few' }, 'Sent to look for more photos'))
-          }
+          onTooFew={() => alone(() => act(b.id, { action: 'too-few' }, w.lookingForMore))}
         />
       ))}
       <div className="fixed inset-x-0 bottom-0 z-30 border-line border-t bg-surface px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,.08)]">
@@ -162,17 +150,17 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
           <span className="mr-auto">
             {open.length > 0 ? (
               <>
-                {photos} photos ·{' '}
+                {w.photos(photos)} ·{' '}
                 <span className={count.bad ? 'font-semibold text-red-700' : ''}>
-                  {count.bad} bad
+                  {w.nBad(count.bad)}
                 </span>{' '}
                 ·{' '}
                 <span className={count.off ? 'font-semibold text-amber-700' : ''}>
-                  {count.off} not in this film
+                  {w.nOff(count.off)}
                 </span>
               </>
             ) : (
-              'This page is done.'
+              w.pageDone
             )}
           </span>
           {open.length > 0 ? (
@@ -183,10 +171,10 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
               className="rounded-[9px] bg-green px-4 py-2.5 font-semibold text-white disabled:opacity-60"
             >
               {busy
-                ? 'Sending…'
+                ? w.sending
                 : [
-                    count.clean ? `Pass ${count.clean}` : '',
-                    count.marked ? `Send back ${count.marked}` : '',
+                    count.clean ? w.passN(count.clean) : '',
+                    count.marked ? w.sendBackN(count.marked) : '',
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -203,7 +191,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
               }
               className="rounded-[9px] bg-green px-4 py-2.5 font-semibold text-white disabled:opacity-60"
             >
-              {loading ? 'Loading…' : 'Next page'}
+              {loading ? w.loading : w.nextPage}
             </button>
           )}
         </div>
@@ -260,6 +248,7 @@ function Block({
   const look = toLookAt(board.shots);
   const part = look.length < board.shots.length;
   const shown = all ? board.shots : look;
+  const w = useWords();
   const line = (n: number) => board.groups.find((g) => n >= g.from && n <= g.to)?.say;
   const k = marks.size;
   return (
@@ -268,9 +257,9 @@ function Block({
         board={board}
         now={now}
         facts={[
-          `${board.shots.length} photos`,
-          board.seconds ? `about ${board.seconds} s` : '',
-          part ? `${look.length} nobody has looked at` : '',
+          w.photos(board.shots.length),
+          board.seconds ? w.aboutSeconds(board.seconds) : '',
+          part ? w.nobodyLooked(look.length) : '',
         ]}
       >
         {outcome ? (
@@ -279,11 +268,11 @@ function Block({
           </span>
         ) : null}
         {board.heldBy ? (
-          <span className="text-amber-700 text-sm">{board.heldBy} is reviewing</span>
+          <span className="text-amber-700 text-sm">{w.reviewing(board.heldBy)}</span>
         ) : null}
         {part ? (
           <button type="button" onClick={() => setAll(!all)} className={PLAIN_BUTTON}>
-            {all ? `Only the ${look.length} new` : `Show all ${board.shots.length}`}
+            {all ? w.onlyTheNew(look.length) : w.showAll(board.shots.length)}
           </button>
         ) : null}
         {mine && k === 0 && board.kind === 'community' ? (
@@ -291,16 +280,11 @@ function Block({
             type="button"
             disabled={busy}
             onClick={() => {
-              if (
-                window.confirm(
-                  'Too few photos inside the community? Percho looks for more once; if it finds none, the film waits for someone to add photos.',
-                )
-              )
-                onTooFew();
+              if (window.confirm(w.tooFewAsk)) onTooFew();
             }}
             className={PLAIN_BUTTON}
           >
-            Too few photos
+            {w.tooFew}
           </button>
         ) : null}
         {mine ? (
@@ -314,17 +298,12 @@ function Block({
                 : 'border-green text-green hover:bg-green hover:text-white'
             }`}
           >
-            {k > 0 ? `Send back ${k}` : 'Pass'}
+            {k > 0 ? w.sendBackN(k) : w.pass}
           </button>
         ) : null}
       </BoardHead>
       <div className={`px-3 pb-3 ${mine ? '' : 'opacity-45'}`}>
-        {board.stale ? (
-          <p className="mt-0 mb-2 text-red-700 text-sm">
-            The film was planned again since this board was opened. Leave it; a new board comes with
-            the new plan.
-          </p>
-        ) : null}
+        {board.stale ? <p className="mt-0 mb-2 text-red-700 text-sm">{w.stale}</p> : null}
         {board.note ? <p className="mt-0 mb-2 text-[13px] text-amber-800">{board.note}</p> : null}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]">
           {shown.map((s) => (
@@ -374,6 +353,7 @@ function Photo({
   onReason: (reason: MarkReason) => void;
   onOpen: () => void;
 }) {
+  const w = useWords();
   const bad = mark ? isPhotoProblem(mark.reason) : false;
   const edge = mark ? (bad ? 'border-red-700' : 'border-amber-600') : 'border-transparent';
   return (
@@ -381,7 +361,7 @@ function Photo({
       <button
         type="button"
         onClick={onTap ?? onOpen}
-        aria-label={`Photo ${shot.n}${shot.label ? `, ${shot.label}` : ''}`}
+        aria-label={w.photoAria(shot.n, shot.label)}
         aria-pressed={onTap ? Boolean(mark) : undefined}
         className={`block h-full w-full select-none overflow-hidden rounded-[9px] border-[3px] bg-[#eef1ee] p-0 text-left align-top ${edge}`}
       >
@@ -398,8 +378,10 @@ function Photo({
           )}
           <span className="px-1.5 py-1.5 text-[12px] text-ink2 leading-[1.35]">
             <b className="font-semibold text-ink">{shot.label}</b> · {shot.n}
-            {isNew ? <b className="font-semibold text-red-700"> · New</b> : null}
-            {shot.flagBad ? <span className="block text-red-700">{shot.flag}</span> : null}
+            {isNew ? <b className="font-semibold text-red-700"> · {w.isNew}</b> : null}
+            {shot.flagBad && shot.flag ? (
+              <span className="block text-red-700">{w.term(shot.flag)}</span>
+            ) : null}
             {line ? <span className="line-clamp-4 font-serif">{line}</span> : null}
           </span>
         </span>
@@ -412,7 +394,7 @@ function Photo({
             bad ? 'bg-red-700' : 'bg-amber-600'
           }`}
         >
-          {markWords(mark)}
+          {w.markLabel(mark)}
           <ChevronDown size={14} className="mt-[3px] shrink-0" aria-hidden />
           <select
             value={mark.reason}
@@ -420,12 +402,12 @@ function Photo({
               const reason = MARK_REASONS.find((r) => r === e.target.value);
               if (reason) onReason(reason);
             }}
-            aria-label={`Why photo ${shot.n} is marked`}
+            aria-label={w.whyAria(shot.n)}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           >
             {(bad ? PHOTO_REASONS : PLACE_REASONS).map((r) => (
               <option key={r} value={r}>
-                {markWords({ reason: r, note: r === mark.reason ? mark.note : null })}
+                {w.markLabel({ reason: r, note: r === mark.reason ? mark.note : null })}
               </option>
             ))}
           </select>
@@ -436,15 +418,15 @@ function Photo({
             bad ? 'bg-red-700' : 'bg-amber-600'
           }`}
         >
-          {markWords(mark)}
+          {w.markLabel(mark)}
         </span>
       ) : null}
       {onTap ? (
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`Photo ${shot.n}, large`}
-          title="Large, with every reason"
+          aria-label={w.largeAria(shot.n)}
+          title={w.largeTitle}
           className="absolute top-2 right-2 rounded bg-black/50 p-1.5 text-white hover:bg-black"
         >
           <Maximize2 size={13} />

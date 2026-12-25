@@ -8,16 +8,17 @@
  * show until that board's film replaces it.
  */
 import type { BoardDetail } from '@/lib/review/boards';
-import { LEVEL_WORDS, stamp } from '@/lib/review/queue-view';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { ShotStrip } from './ShotStrip';
 import { ShotViewer } from './ShotViewer';
 import { boardAction } from './board-api';
+import { useWords } from './lang';
 
 export function CutReview({ board }: { board: BoardDetail }) {
   const router = useRouter();
+  const w = useWords();
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,26 +30,26 @@ export function CutReview({ board }: { board: BoardDetail }) {
     const r = await boardAction(board.id, body);
     setBusy(false);
     if (r.ok) router.push('/review');
-    else setError(r.error ?? 'failed');
+    else setError(r.error ?? w.failed);
   };
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
         <Link href="/review?q=show" className="text-ink2">
-          ← Queue
+          {w.queueBack}
         </Link>
         <span className="font-semibold text-[17px]">
           {board.name}
           <span className="ml-1.5 rounded border border-line px-1 align-[2px] font-normal text-[11px] text-ink2">
-            {LEVEL_WORDS[board.level].one}
+            {w.levels[board.level].one}
           </span>
         </span>
         <span className="text-ink2">
           {[
             board.place,
-            `${board.shots.length} shots`,
-            board.shownAt ? `on show since ${stamp(board.shownAt)}` : 'on show',
-            `came in ${stamp(board.cameIn)}`,
+            w.shots(board.shots.length),
+            board.shownAt ? w.onShowSinceLower(w.stamp(board.shownAt)) : w.onShowLower,
+            w.cameInLower(w.stamp(board.cameIn)),
           ]
             .filter(Boolean)
             .join(' · ')}
@@ -64,11 +65,11 @@ export function CutReview({ board }: { board: BoardDetail }) {
         />
         <div>
           <div className="rounded-[10px] border border-line bg-surface p-4">
-            <b>{board.level === 'area' ? 'Cut. On no card in the app yet.' : 'On show.'}</b>
+            <b>{board.level === 'area' ? w.areaCutDone : w.onShowDone}</b>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Something wrong? Say what: the shot, the second, what you heard"
+              placeholder={w.cutPlaceholder}
               className="mt-3 mb-2 min-h-20 w-full rounded-lg border border-line p-2"
             />
             <button
@@ -77,22 +78,13 @@ export function CutReview({ board }: { board: BoardDetail }) {
               onClick={() => act({ action: 'cut-back', note })}
               className="rounded-lg bg-red-700 px-4 py-2 font-semibold text-white disabled:opacity-40"
             >
-              Send back with this note
+              {w.sendWithNote}
             </button>
-            <p className="mt-2 mb-0 text-ink2 text-xs">
-              The same shots come back as a new board with your note on top, so the photos it is
-              about can be marked. This film stays on show until the new one is ready.
-            </p>
+            <p className="mt-2 mb-0 text-ink2 text-xs">{w.cutBackNote}</p>
             {error ? <p className="mt-2 mb-0 text-red-700 text-sm">{error}</p> : null}
           </div>
-          <h2 className="mt-4 mb-2 font-semibold text-[15px]">
-            Its photos, in order, and the lines
-          </h2>
-          {board.stale ? (
-            <p className="mt-0 mb-2 text-ink2 text-sm">
-              The film was planned again since it was cut, so its lines are not kept here.
-            </p>
-          ) : null}
+          <h2 className="mt-4 mb-2 font-semibold text-[15px]">{w.itsPhotos}</h2>
+          {board.stale ? <p className="mt-0 mb-2 text-ink2 text-sm">{w.cutStale}</p> : null}
           <div className="rounded-[10px] border border-line bg-surface p-3">
             <ShotStrip shots={board.shots} groups={board.groups} whole onOpen={setAt} />
           </div>

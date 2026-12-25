@@ -12,6 +12,7 @@ import { RetryButton } from './RetryButton';
 import { ShotStrip } from './ShotStrip';
 import { ShotViewer } from './ShotViewer';
 import { boardAction } from './board-api';
+import { useWords } from './lang';
 
 export function BoardList({ boards, now }: { boards: BoardDetail[]; now: number }) {
   return (
@@ -28,21 +29,16 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
   const [watching, setWatching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; words: string } | null>(null);
+  const w = useWords();
   const close = useCallback(() => setAt(null), []);
 
   const sendBack = async () => {
-    const note = window
-      .prompt('Something wrong? Say what: the photo’s number, the second, what you heard')
-      ?.trim();
+    const note = window.prompt(w.cutBackPrompt)?.trim();
     if (!note) return;
     setBusy(true);
     const r = await boardAction(board.id, { action: 'cut-back', note });
     setBusy(false);
-    setSaid(
-      r.ok
-        ? { ok: true, words: 'Back in To review with your note' }
-        : { ok: false, words: r.error ?? 'failed' },
-    );
+    setSaid(r.ok ? { ok: true, words: w.backWithNote } : { ok: false, words: r.error ?? w.failed });
   };
 
   return (
@@ -51,9 +47,9 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
         board={board}
         now={now}
         facts={[
-          `${board.shots.length} photos`,
-          board.level === 'community' ? `${board.own} in the community` : '',
-          board.seconds ? `about ${board.seconds} s` : '',
+          w.photos(board.shots.length),
+          board.level === 'community' ? w.inCommunity(board.own) : '',
+          board.seconds ? w.aboutSeconds(board.seconds) : '',
         ]}
       >
         {said ? (
@@ -63,22 +59,22 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
         ) : null}
         {board.state === 'show' && board.stream ? (
           <button type="button" onClick={() => setWatching(!watching)} className={PLAIN_BUTTON}>
-            {watching ? 'Close the film' : '▶ Watch'}
+            {watching ? w.closeFilm : w.watch}
           </button>
         ) : null}
         {board.state === 'show' && !said?.ok ? (
           <button type="button" disabled={busy} onClick={sendBack} className={PLAIN_BUTTON}>
-            Send back…
+            {w.sendBackDots}
           </button>
         ) : null}
         {board.error ? <RetryButton id={board.id} /> : null}
         {board.state === 'waiting' && !board.error ? (
-          <RetryButton id={board.id} action="reopen" label="Review this board" />
+          <RetryButton id={board.id} action="reopen" label={w.reviewThis} />
         ) : null}
       </BoardHead>
       <div className="px-3 pb-3">
         {board.error ? (
-          <p className="mt-0 mb-2 text-red-700 text-sm">Stopped: {board.error}</p>
+          <p className="mt-0 mb-2 text-red-700 text-sm">{w.stopped(board.error)}</p>
         ) : null}
         {board.state === 'waiting' && board.note ? (
           <p className="mt-0 mb-2 text-[13px] text-ink2">{board.note}</p>
