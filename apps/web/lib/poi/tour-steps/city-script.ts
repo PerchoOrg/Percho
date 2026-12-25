@@ -2195,7 +2195,7 @@ export async function writeProfile(sb: TourDb, cityId: string, profile: CityProf
 
 /**
  * `cards` (phase936): a card for every figure the film's lines already say,
- * the lines and photos kept as they are. One cheap call names each figure's
+ * the lines and photos kept as they are. One call names each figure's
  * card from the facts; code keeps only a figure the facts hold, puts it on
  * the shot on screen as it is said, and stores the film again. Then `plan`,
  * `generate`, `assemble` cut it.
@@ -2243,7 +2243,7 @@ Each card's exact figure must be in FACTS (a line says it rounded in words; the 
 
 Answer JSON only:
 { "cards": [ { "line": 1, "type": "stat", "big": "the figure, at most 12 characters (\\"$567,100\\", \\"#3\\", \\"1839\\", \\"54 acres\\")", "label": "what it is, at most 64 characters", "source": "who says so, at most 48 characters", "said": "the words of the line that say this figure, copied exactly" } ] }`,
-    { maxOutputTokens: 4000, temperature: 0.2 },
+    { label: 'cards', place: city.name, reasoning: 'low' },
   );
   if (!asked.ok) return { error: 'cards_failed', message: asked.error };
   const known = new Set(figuresIn(JSON.stringify(facts)));
