@@ -85,7 +85,7 @@ const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const PAGE = 1000;
 const WRITERS = 8;
 
-type Row = BuildCommunity & { id: string; profile: unknown };
+type Row = BuildCommunity & { id: string; name: string; profile: unknown };
 
 async function pageAll<T>(
   read: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,

@@ -39,7 +39,7 @@ rotation, not on the way in.
 **Decisions**: a table and not a flag in the profile, which each build writes anew. A drop goes by the line, whatever its capitals; when the line is no longer the community's (the page was built again since), it is refused with "reload" and nothing is done.
 **Risk**: a drop knows a fact by its wording. Researched again, or reworded by a later set of rules, the same fact is a new line and may come back. A line dropped before a pass has the community's other facts reworded once more, on the Codex plan.
 **Not yet opened signed in**: seen on a local preview of the same components with production's data, read only; the write was tested in memory (`facts.test.ts`), not on a real community.
-**Checks**: types, tests (web 2,972, mobile 1,578) and the reachability scan pass; lint is clean for the files of this phase, and red on `main` before it: 10 errors under `apps/web/lib/cities` and `lib/poi`, one in `scripts/admin/android-app-json.mjs`, left to the threads working there.
+**Checks**: types (`upsert-community-profile.ts` had come to `main` red with phase1289, a name read as optional; mended here), tests (web 2,979, mobile 1,578) and the reachability scan pass; lint is clean for the files of this phase, and red on `main` before it: 10 errors under `apps/web/lib/cities` and `lib/poi`, one in `scripts/admin/android-app-json.mjs`, left to the threads working there.
 **To go live**: merge, then `db push` at once. /review and `community:profile` read the new table, so neither works between the two.
 **Next steps**: his first pass with a fact marked; see that it is off the community's page.
 
