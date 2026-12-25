@@ -31,13 +31,25 @@ export const QUEUES: Array<{
   { key: 'waiting', states: ['waiting'], act: false },
 ];
 
-/** The queues as count tiles, always on top, so every queue is one tap away on a phone. */
+/**
+ * The queues as count tiles, always on top, so every queue is one tap away on a
+ * phone. Before them, how many communities are researched and wait for a board
+ * (phase1295): a figure, not a queue — there is nothing to open. Null when it
+ * could not be read.
+ */
 export function Tabs({
   on,
   items,
+  toMake,
   params,
   w,
-}: { on: QueueKey | 'activity'; items: QueueItem[]; params: QueueParams; w: ReviewWords }) {
+}: {
+  on: QueueKey | 'activity';
+  items: QueueItem[];
+  toMake: number | null;
+  params: QueueParams;
+  w: ReviewWords;
+}) {
   // Level, city and view go with you from queue to queue; a name was typed for one.
   const queue = (q: QueueKey) =>
     queueHref(params, {
@@ -47,7 +59,14 @@ export function Tabs({
     });
   return (
     <div className="mb-3">
-      <div className="grid grid-cols-5 gap-1.5 sm:max-w-2xl">
+      <div className="grid grid-cols-3 gap-1.5 sm:max-w-3xl sm:grid-cols-6">
+        <div
+          title={w.toMake.hint}
+          className="rounded-[10px] border border-line border-dashed px-1 py-2 text-center text-ink2"
+        >
+          <div className="font-semibold text-[22px] leading-none">{toMake ?? '–'}</div>
+          <div className="mt-1 text-[11.5px] leading-tight">{w.toMake.title}</div>
+        </div>
         {QUEUES.map((q) => {
           const n = items.filter((i) => q.states.includes(i.state)).length;
           const active = on === q.key;

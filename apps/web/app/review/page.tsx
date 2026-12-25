@@ -12,6 +12,7 @@
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   type QueueItem,
+  countToMake,
   readActivity,
   readBoards,
   readQueue,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/review/boards';
 import { narrow, pageOf, readParams } from '@/lib/review/queue-view';
 import { createServiceClient } from '@/lib/supabase/server';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BoardList } from './_components/BoardList';
@@ -29,6 +31,11 @@ import { readReviewLang } from './read-lang';
 import { type ReviewWords, wordsOf } from './words';
 
 export const dynamic = 'force-dynamic';
+
+/** Kept five minutes: the page reads itself again every twenty seconds. */
+const readToMake = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
+  revalidate: 300,
+});
 
 function status(it: QueueItem, now: number, w: ReviewWords): { text: string; tone: string } | null {
   if (it.error) return { text: w.stopped(it.error), tone: 'text-red-700' };
@@ -126,7 +133,13 @@ export default async function ReviewPage({
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const sb = createServiceClient();
   const params = readParams(await searchParams);
-  const items = await readQueue(sb, me.id, params.view === 'cards');
+  const [items, toMake] = await Promise.all([
+    readQueue(sb, me.id, params.view === 'cards'),
+    readToMake().catch((err) => {
+      console.warn('[review] communities to make not counted', err);
+      return null;
+    }),
+  ]);
   const now = Date.now();
   const w = wordsOf(readReviewLang());
 
@@ -135,7 +148,7 @@ export default async function ReviewPage({
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} params={params} w={w} />
+        <Tabs on="activity" items={items} toMake={toMake} params={params} w={w} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
@@ -229,7 +242,7 @@ export default async function ReviewPage({
     <>
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
-      <Tabs on={queue?.key ?? 'review'} items={items} params={params} w={w} />
+      <Tabs on={queue?.key ?? 'review'} items={items} toMake={toMake} params={params} w={w} />
       <Narrow params={params} inQueue={inQueue} w={w} />
       {list.length === 0 ? (
         <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">

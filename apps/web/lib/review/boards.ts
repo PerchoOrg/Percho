@@ -10,6 +10,7 @@
  * runs it and moves the board on.
  */
 import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
+import { type RunMark, researchedOf, startedOf } from '@/lib/fmls-stats/research-queue';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
@@ -21,6 +22,7 @@ import {
   idColumnOf,
 } from '@/lib/poi/tour-steps/scope';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
+import { readAllPages, readByIds } from '@/lib/supabase/paginate';
 import { HOST_NAME } from '@/lib/worker-hub/report';
 import {
   type BoardGroup,
@@ -505,6 +507,32 @@ export async function readWithoutOwnFootage(
     place: c.city ?? '',
     since: c.film_without_own_footage_at as string,
   }));
+}
+
+/**
+ * How many communities are researched and have no board yet: their film has not
+ * been started (`startedOf`), so what they wait for is a plan (phase1295).
+ * What research answered is read only of the runs still at `researching`: it
+ * lies in `step_results`, which over every run is more than one read may take.
+ */
+export async function countToMake(sb: TourDb): Promise<number> {
+  const runs = await readAllPages((from, to) =>
+    sb.from('community_tour_runs').select('id, community_id, status').order('id').range(from, to),
+  );
+  const past = new Set(runs.filter((r) => r.status !== 'researching').map((r) => r.community_id));
+  const open = runs.filter((r) => !past.has(r.community_id)).map((r) => r.id);
+  const marks = (await readByIds(open, (ids, from, to) =>
+    sb
+      .from('community_tour_runs')
+      .select(
+        'community_id, status, ok:step_results->agent_research->agents->gemini_a->ok, spotlight:step_results->spotlight->>agent_film_id',
+      )
+      .in('id', ids)
+      .order('id')
+      .range(from, to),
+  )) as unknown as RunMark[];
+  const started = startedOf(marks);
+  return [...researchedOf(marks)].filter((id) => !started.has(id)).length;
 }
 
 export interface BoardShot {

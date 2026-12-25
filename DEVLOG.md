@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:53 UTC — phase1295: /review says how many communities are researched and wait for a board
+
+**Objective**: owner: 「admin review页面 to review之前有一个待生产board的research个数」.
+**Actions**: a tile before To review, "To make" / 「待生产」 (`QueueHead.tsx`, dashed: a figure, nothing to open). `countToMake` in `lib/review/boards.ts`, tested (`to-make.test.ts`). Six tiles are two rows of three on a phone: a four-digit figure does not fit six across.
+**Decisions**: what is counted is a community with research whose film has not been started, by the board loop's own rules (`startedOf`, `researchedOf`). One whose board failed is started, so not in it.
+- Not `readTargetQueue`: it took 47 s. The research answer lies in `step_results`, and a filter on it over all 2,674 runs timed out; read by id for the 1,320 runs still at `researching` it is 0.3–0.4 s. Kept five minutes, since the page reads itself again every twenty seconds.
+- A count that cannot be read shows "–" and does not take the page down.
+**Numbers**: 1,304 on the day. The board loop's queue over the three lists is 1,301; the other three are rows of another name researched before phase1235 (Overlook at Riverview, Avondale Park at Mountain, Collier).
+**Learnings**: none of the 1,304 is being made. The board loop reads phase 1 alone and has nothing left there; 341 are of phase 2 and 960 of phase 3, whose boards are the owner's to order (about $0.75 each).
+**Not yet opened signed in**: the tiles were seen on a local preview with production's data, read only.
+
 ## 2026-12-25 17:45 UTC — phase1294: every fact found is kept whole; the filmed communities without facts were asked for them alone
 
 **Owner**, of the count by version (292 communities reworded by the morning's strict rule, 123 by the agreed one): 「先存最完整的版本 怎么删除和过滤是后话」; of the 118 filmed communities with no facts: 「好」 (ask again); of research, 1,151 communities in seven hours: 「很多了 先暂停research」.
