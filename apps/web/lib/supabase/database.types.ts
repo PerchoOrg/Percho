@@ -4635,6 +4635,38 @@ export type Database = {
         }
         Relationships: []
       }
+      photo_clip_files: {
+        Row: {
+          engine: string
+          made_at: string
+          photo_id: string
+          render_key: string
+          storage_path: string
+        }
+        Insert: {
+          engine: string
+          made_at?: string
+          photo_id: string
+          render_key: string
+          storage_path: string
+        }
+        Update: {
+          engine?: string
+          made_at?: string
+          photo_id?: string
+          render_key?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_clip_files_photo_id_fkey"
+            columns: ["photo_id"]
+            isOneToOne: false
+            referencedRelation: "poi_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       photo_clips: {
         Row: {
           ai_generated: boolean
