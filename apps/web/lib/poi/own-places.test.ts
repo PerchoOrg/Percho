@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { PlaceResult } from './google-places';
-import { carriesCommunityName, isOwnPlace } from './own-places';
+import { borrowsTheName, carriesCommunityName, isOwnPlace } from './own-places';
 
 const WILD_TIMBER = { lat: 34.112867, lng: -84.093641 };
 
@@ -142,5 +142,40 @@ describe('isOwnPlace — a club with a restaurant (phase366.10)', () => {
         }),
       ),
     ).toBe(false);
+  });
+});
+
+describe('isOwnPlace — a station named for the area (phase1263)', () => {
+  // MARTA's North Springs, 1.2 mi from the North Springs community: its bus
+  // timetable board opened the film as "North Springs Entrance".
+  const NORTH_SPRINGS = { lat: 33.950994, lng: -84.37722 };
+  const marta = place({
+    displayName: { text: 'North Springs' },
+    primaryType: 'subway_station',
+    types: ['subway_station', 'transit_station', 'transportation_service', 'establishment'],
+    location: { latitude: 33.9449545, longitude: -84.3572075 },
+  });
+
+  it('is not the community it is named after', () => {
+    expect(isOwnPlace('North Springs', NORTH_SPRINGS, marta)).toBe(false);
+  });
+
+  it('nor is a car park', () => {
+    expect(
+      isOwnPlace(
+        'Wild Timber',
+        WILD_TIMBER,
+        place({ displayName: { text: 'Wild Timber Lot' }, primaryType: 'parking_lot' }),
+      ),
+    ).toBe(false);
+  });
+
+  it('turns the same kinds away in the plan, by primary type', () => {
+    expect(borrowsTheName('subway_station')).toBe(true);
+    expect(borrowsTheName('parking_lot')).toBe(true);
+    expect(borrowsTheName('restaurant')).toBe(true);
+    expect(borrowsTheName('association_or_organization')).toBe(false);
+    expect(borrowsTheName('community_amenity')).toBe(false);
+    expect(borrowsTheName(null)).toBe(false);
   });
 });

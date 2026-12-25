@@ -8,6 +8,7 @@
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { showsAChain } from '@/lib/poi/chains';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
+import { borrowsTheName } from '@/lib/poi/own-places';
 import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
@@ -374,6 +375,8 @@ const OWN_BUILDING =
   /\b(club ?house|club|amenity|amenities|community|gate|gated|gatehouse|monument|pavilion|lodge|pool|cabana|townho\w+|homes|residential|hoa)\b/i;
 export const NOT_OWN_PLACE_DROP_REASON =
   "a business's shopfront or a site map — not the community's own place";
+export const BORROWED_NAME_DROP_REASON =
+  "a station or a business that borrows the community's name — not its own place";
 
 /**
  * A shop or a shopping district described as one, whatever the tagger filed it
@@ -1266,6 +1269,13 @@ export async function computeFinalShots(
       // 2026-11-21: "不要用这么多房子照片 … 最多是一张俯瞰一群房子的图").
       // Only the owner's own approval overrides.
       const ownerPick = !!p.reviewed_by && p.status === 'approved';
+      // A place linked as the community's own before `isOwnPlace` turned its
+      // kind away (phase1263): MARTA's North Springs station opened the North
+      // Springs film on a bus timetable board.
+      if (!ownerPick && borrowsTheName(poiType.get(p.poi_id))) {
+        dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: BORROWED_NAME_DROP_REASON });
+        continue;
+      }
       if (!ownerPick && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: LISTING_PHOTO_DROP_REASON });
         continue;

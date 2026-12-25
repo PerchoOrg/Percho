@@ -96,7 +96,27 @@ const BORROWED_NAME_TYPES = new Set([
   'real_estate_agency',
   'car_dealer',
   'car_repair',
+  // A station is named for the area it serves: MARTA's North Springs, 1.2 mi
+  // from the North Springs community, came in as its own place, and a bus
+  // timetable board on its platform opened the film as "North Springs
+  // Entrance" (phase1263). A car park is named for what it serves too.
+  'subway_station',
+  'train_station',
+  'transit_station',
+  'light_rail_station',
+  'bus_station',
+  'bus_stop',
+  'park_and_ride',
+  'parking',
+  'parking_lot',
 ]);
+
+/**
+ * Is a place of this primary type a business or a station that borrows the
+ * community's name, never the community's own? PURE.
+ */
+export const borrowsTheName = (primaryType: string | null | undefined): boolean =>
+  !!primaryType && BORROWED_NAME_TYPES.has(primaryType);
 
 const words = (s: string) =>
   s
@@ -145,7 +165,7 @@ export function isOwnPlace(
   // What the place IS is its primary type. A club with a restaurant lists
   // `restaurant` among its secondary types — TPC Sugarloaf did, and was
   // turned away as a business borrowing the name (phase366.10).
-  if (p.primaryType && BORROWED_NAME_TYPES.has(p.primaryType)) return false;
+  if (borrowsTheName(p.primaryType)) return false;
   if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') return false;
   if (
     isReligiousPlace({
