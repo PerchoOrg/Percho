@@ -81,7 +81,7 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 	};
 
 	return (
-		<View style={StyleSheet.absoluteFill}>
+		<View style={[StyleSheet.absoluteFill, styles.over]}>
 			<Pressable
 				style={styles.backdrop}
 				onPress={phase === "sending" ? undefined : onClose}
@@ -177,6 +177,8 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 }
 
 const styles = StyleSheet.create({
+	// Over the page's own bottom bar (`ActionDock`, zIndex 9).
+	over: { zIndex: 10 },
 	backdrop: {
 		position: "absolute",
 		top: 0,
