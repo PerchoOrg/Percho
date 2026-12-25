@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 21:25 UTC — phase1302: the content pipeline as one table — its parts, their layers, a version for every prompt and rule set, a stamp for every making
+
+**Owner**: 「现在做一次全面的对都会区，城市以及community和home内容的audit … 保证正在生产的 以及将来新作的都不要返工 … 遵循最小改变原则 比如尽量模块化 保证对任何改动不用动全局 做到指哪打哪」; of the plan 「整体计划可以」; then 「好 现在开始做 你是这个管线升级优化的总负责人 全部做完给我验收」. This is the first phase of that work: the ledger everything else writes to. No content is changed by it.
+**The audit** (read-only, main `e871ca71a`; whole in `docs/pipelines/content-pipeline.md`): research, facts, lines and translation were on the Codex plan at all three levels; ten files still reached a paid model for a job with words (a place's sentence on a page, a line said again without a removed place, a track's title, the retired city story, a community's research and plan started from the admin page). Facts were asked only inside the research step, so a community researched earlier and boarded later was never asked alone, and a failed ask was a line in a log. Only a community's research had versions. A city's script was written onto the live row before review. On show that day: 547 communities, 55 cities; the research behind them v4 62, v6 196, v7–v10 289, none v11 or v12; 1,304 communities researched and waiting.
+**Actions**
+- `apps/web/lib/content/parts.ts`: every part of a place's content in the order a place goes through it — who makes it, by which steps at each of the three levels, how it is started, and its layer (page, lines, pictures, research: what a redo of it touches). The table the owner asked for (「给我一个整体管线逻辑的汇总表」); /review's production table will draw it.
+- `versions.ts`: a track for every prompt and rule set, each version with when it began and what it changed, in English and Chinese. Eleven tracks so far (a community's research, facts asked, facts worded, places' sentences, board rules; the two photo readings; a city's research, known places and film rules; a metro area's research and film rules). `versions.test.ts` holds each prompt track's newest to the prompt asked today, and names the twelve files whose prompts have no track yet (`NOT_YET`).
+- Table `content_stamps` (migration `20261225210000`): one row each time a part is made — level, place, track, version, model, run. `stamps.ts` writes it; the runner and the step route call it as a step ends well; a community's facts stamp themselves where they are asked and worded. Never a gate: a stamp that cannot be written is a warning.
+- `codex-only.test.ts`: reads the source for anything that can reach a paid model; each file is listed as not a job with words (photo reading, voice, music, the clients) or as still to move — ten, the audit's, to be emptied by the phase that moves them.
+- CLAUDE.md §11, the content rules: a change names its part and layer; a redo never reaches a layer above its own; every prompt and rule set has versions; a new version is for new content; try it first; words on the Codex plan; one rule, every level; a step's state in the database.
+**Decisions**
+- A version is a number kept beside the work (a stamp), not read off a stored prompt as research's is: most steps keep no prompt. Research keeps its own way too, so /review's reading of old runs stands.
+- Rule tracks are bumped by hand. Nothing can tell a rule change from a tidy-up in code; the rule in CLAUDE.md and the DEVLOG entry are what holds it.
+- What was made before today gets a version by when it was made (`versionAt`); the filling of old rows is a later phase, by reading.
+- The curator's track keeps `CURATOR_VERSION`'s numbers: a photo's reading is already kept under them.
+**Not done here** (phases to follow, same order as the plan): a metro area's own tables and the national list; targets by FMLS coverage; facts as a step at every level; the last words onto Codex; the page build out of `explore`; a city's script as a draft; the production table on /review.
+**Checks**: types and the new tests pass; lint clean on the files touched (two `console.log` warnings in `facts-ask.ts` are main's).
+**Next steps**: `db push` after the merge; then the phases above.
+
 ## 2026-12-25 19:55 UTC — phase1301: fifteen thin city films told again, boards on /review; the orders of their chapters differ again
 
 **Objective**: the sixteen city films of 20 pictures or fewer, by phase1300's rule, as agreed with the owner.

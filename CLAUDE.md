@@ -483,3 +483,48 @@ A task is done when **all** of the following are true:
   **stop**. There's a better path.
 - If a migration is going to require backfilling data, **stop and ask** before
   writing the migration. Backfills on production data need a plan.
+
+---
+
+## 11. Content rules (films, pages, facts)
+
+Owner, 2026-12-25, after an audit of metro area, city, community and home
+content: 「内容的调整和变动不能避免 但是要遵循最小改变原则 … 保证对任何改动不用动
+全局 做到指哪打哪 速战速决」. Many small improvements had each reached one step
+or one level; redoing everything costs more every week. These rules keep a
+change the size of what it changes. The map is `apps/web/lib/content/parts.ts`
+(every part of a place's content, who makes it at each level) and
+`docs/pipelines/content-pipeline.md`.
+
+1. **A change names its part and its layer** before any code: page, lines,
+   pictures or research (`parts.ts`). A redo never reaches a layer above its
+   own — a page part never touches a film; new lines keep the photographs and
+   their order (`retell`); new pictures are a new board and a person's pass;
+   only new research makes a film again. A passed board is never planned
+   again.
+2. **Every prompt and rule set has versions** (`apps/web/lib/content/versions.ts`).
+   Change what a prompt asks and `versions.test.ts` fails until the wording
+   has a row: the next number, the moment, what changed, in English and
+   Chinese. Change what a film or a page comes out as by RULES (a plan rule, a
+   page rule) and add the row by hand, in the same commit. A step writes the
+   version it worked with to `content_stamps`; never write a stamp for work
+   that was not done.
+3. **A new version is for new content.** Places already made stay as they are
+   until the owner orders that part made again, quoted by count and price
+   first. "Which places are behind version N of part X" is a read of the
+   stamps, and the redo is that part for those places — never "run the
+   pipeline again".
+4. **Try it first.** A change to a prompt or a rule is run on a few places
+   with nothing written (the same ones before and after), and the owner is
+   shown the two side by side when a buyer would see the difference.
+5. **A model's job with words runs on the Codex plan**, on the Mac: research,
+   finding and checking facts, writing, choosing, rewording, translating. The
+   paid models read photographs, speak and make music, and nothing else
+   (`codex-only.test.ts`). A spent allowance fails the step; nothing falls
+   back to a paid model.
+6. **One rule, every level.** A rule that holds for a community, a city and a
+   metro area lives in one module all three import (`picture-rule.ts` is the
+   pattern). When a rule is changed in one level's own code, say in the DEVLOG
+   entry whether the other levels have it.
+7. **What a step needs is in the database**, not in a file on one Mac: a
+   step's inputs and outputs, what was tried, what is owed.

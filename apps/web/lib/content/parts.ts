@@ -1,0 +1,303 @@
+/**
+ * The parts a place's content is made of, and how each is made at each level
+ * (phase1302): the one table of the whole pipeline.
+ *
+ * Owner 2026-12-25, after the audit of metro area, city, community and home
+ * content: 「内容的调整和变动不能避免 但是要遵循最小改变原则 比如尽量模块化 保证对
+ * 任何改动不用动全局 做到指哪打哪」, and 「给我一个整体管线逻辑的汇总表（如果好的话
+ * 可以加到admin里做实时的监控）」. Improvements had gone in a step at a time and a
+ * level at a time; nothing said which step makes what, by whom, at which
+ * version. This is that table, in the order a place goes through it. /review's
+ * production table draws it with live counts; `stamps.ts` reads from it which
+ * versions a step's work stands on.
+ *
+ * A change to content names its PART, and a part has a LAYER — what a redo of
+ * it touches. A redo never reaches a layer above its own (CLAUDE.md §11):
+ *
+ *   page      facts, figures, places around, translations: the page is
+ *             written again; the film is not touched and nobody reviews.
+ *   lines     what is said and how it sounds: the photographs and their order
+ *             stay, the film is voiced and cut again.
+ *   pictures  which photographs, in what order: a new board, and a person's
+ *             pass.
+ *   research  which places the film tells: the film is made again — for a new
+ *             place, or one the owner names.
+ *
+ * A home is not a level here: nothing of a home is made by a model
+ * (`refresh-fmls-listings.ts` brings homes in four times a day, the phone
+ * plays their photographs, a weekly job counts them into figures).
+ *
+ * PURE data: no imports but the tracks' keys.
+ */
+import type { TrackKey } from './versions';
+
+export const LEVELS = ['community', 'city', 'area'] as const;
+export type Level = (typeof LEVELS)[number];
+
+export const LAYERS = ['research', 'pictures', 'lines', 'page'] as const;
+export type Layer = (typeof LAYERS)[number];
+
+/**
+ * Who does the work. `codex` is every job a model does with words; the photo
+ * model reads photographs, the voice model speaks, and nothing else is a
+ * model's. `gemini-text` marks a job with words still on the paid API: the
+ * owner's rule (2026-12-25: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有
+ * 工作」) is that there are none, and `codex-only.test.ts` lists the last.
+ */
+export type Maker =
+  | 'codex'
+  | 'photo-model'
+  | 'voice-model'
+  | 'gemini-text'
+  | 'maps'
+  | 'mac'
+  | 'code'
+  | 'person';
+
+/**
+ * How a part is started at a level: `queue` — a job takes the next place by
+ * itself; `daily` — a scheduled job; `run` — inside a run of steps one command
+ * starts; `pass` — by itself once a reviewer passes the board; `hand` — a
+ * command of its own that someone has to remember.
+ */
+export type Start = 'queue' | 'daily' | 'run' | 'pass' | 'hand';
+
+export interface PartAt {
+  /** The steps of `pnpm tour` that make it (`run-community-tour.ts`). */
+  steps: readonly string[];
+  start: Start;
+  /** What decides it there (`versions.ts`). */
+  tracks?: readonly TrackKey[];
+}
+
+export interface Part {
+  key: string;
+  en: string;
+  zh: string;
+  makers: readonly Maker[];
+  /** Null: not content of its own (choosing targets, the review, going on show). */
+  layer: Layer | null;
+  /** The part writes its own stamps, not the step it runs in (`stamps.ts`). */
+  selfStamped?: true;
+  /** Null: the level has no such part. */
+  at: Record<Level, PartAt | null>;
+}
+
+export const PARTS: readonly Part[] = [
+  {
+    key: 'targets',
+    en: 'Choosing what is next',
+    zh: '选目标',
+    makers: ['code'],
+    layer: null,
+    at: {
+      community: { steps: [], start: 'hand' },
+      city: { steps: [], start: 'hand' },
+      area: { steps: [], start: 'hand' },
+    },
+  },
+  {
+    key: 'research',
+    en: 'Research: which places, what angle',
+    zh: '调研：讲哪些地方、什么角度',
+    makers: ['codex'],
+    layer: 'research',
+    at: {
+      community: { steps: ['research'], start: 'queue', tracks: ['research'] },
+      city: { steps: ['research'], start: 'run', tracks: ['city.research'] },
+      area: { steps: ['research'], start: 'run', tracks: ['area.research'] },
+    },
+  },
+  {
+    key: 'facts',
+    en: 'Facts: good to know, trade-off',
+    zh: 'Facts：Good to know / Trade-off',
+    makers: ['codex'],
+    layer: 'page',
+    selfStamped: true,
+    at: {
+      // Asked inside the research step; a step of its own is to come.
+      community: { steps: ['research'], start: 'queue', tracks: ['facts.ask', 'facts.words'] },
+      city: null,
+      area: null,
+    },
+  },
+  {
+    key: 'profile',
+    en: 'A city’s own figures: rankings, history, plans, schools',
+    zh: '城市底数：排名、历史、规划、学校',
+    makers: ['codex', 'code'],
+    layer: 'page',
+    at: { community: null, city: { steps: ['profile'], start: 'run' }, area: null },
+  },
+  {
+    key: 'resolve',
+    en: 'Finding each place on the map',
+    zh: '地图定位',
+    makers: ['maps'],
+    layer: 'pictures',
+    at: {
+      community: { steps: ['resolve'], start: 'run' },
+      city: { steps: ['resolve'], start: 'run' },
+      area: { steps: ['resolve'], start: 'run' },
+    },
+  },
+  {
+    key: 'photos',
+    en: 'Photographs: Google, own sites, schools, listings',
+    zh: '取照片：Google、官网、学校、房源图',
+    makers: ['maps', 'code'],
+    layer: 'pictures',
+    at: {
+      community: { steps: ['photos', 'ingest', 'listings', 'schools'], start: 'run' },
+      city: { steps: ['photos', 'commons', 'ingest', 'listings'], start: 'run' },
+      area: { steps: ['photos', 'listings'], start: 'run' },
+    },
+  },
+  {
+    key: 'tag',
+    en: 'Reading each photograph as it comes in',
+    zh: '入库读图',
+    makers: ['photo-model'],
+    layer: 'pictures',
+    at: {
+      community: { steps: ['tag'], start: 'run', tracks: ['tag'] },
+      city: { steps: ['tag'], start: 'run', tracks: ['tag'] },
+      area: { steps: ['tag'], start: 'run', tracks: ['tag'] },
+    },
+  },
+  {
+    key: 'shots',
+    en: 'More pictures searched for; one scene kept once',
+    zh: '补图搜索、同景归并',
+    makers: ['codex', 'maps'],
+    layer: 'pictures',
+    at: {
+      community: null,
+      city: { steps: ['shots', 'fingerprint'], start: 'run' },
+      area: { steps: ['fingerprint'], start: 'run' },
+    },
+  },
+  {
+    key: 'around',
+    en: 'Places around, each with a sentence',
+    zh: '周边地方和一句话说明',
+    makers: ['maps', 'gemini-text'],
+    layer: 'page',
+    at: {
+      community: { steps: ['around'], start: 'run', tracks: ['around.notes'] },
+      city: { steps: ['page'], start: 'pass', tracks: ['around.notes', 'city.known'] },
+      area: null,
+    },
+  },
+  {
+    key: 'plan',
+    en: 'The board: which pictures, in what order',
+    zh: '编排：选图、顺序',
+    makers: ['code', 'photo-model'],
+    layer: 'pictures',
+    at: {
+      community: { steps: ['plan'], start: 'queue', tracks: ['plan.rules', 'curate'] },
+      city: { steps: ['plan'], start: 'run', tracks: ['city.film.rules', 'curate'] },
+      area: { steps: ['plan'], start: 'run', tracks: ['area.film.rules', 'curate'] },
+    },
+  },
+  {
+    key: 'lines',
+    en: 'The lines: narration and cards',
+    zh: '写词：旁白、字卡',
+    makers: ['codex'],
+    layer: 'lines',
+    at: {
+      community: { steps: ['plan', 'retell'], start: 'queue' },
+      city: { steps: ['script', 'cards', 'section'], start: 'run' },
+      area: { steps: ['script'], start: 'run' },
+    },
+  },
+  {
+    key: 'review',
+    en: 'The board is reviewed',
+    zh: '审 board',
+    makers: ['person'],
+    layer: null,
+    at: {
+      community: { steps: [], start: 'hand' },
+      city: { steps: [], start: 'hand' },
+      area: { steps: [], start: 'hand' },
+    },
+  },
+  {
+    key: 'clips',
+    en: 'Each photograph made a shot',
+    zh: '片段：照片做成镜头',
+    makers: ['mac'],
+    layer: 'pictures',
+    at: {
+      community: { steps: ['generate'], start: 'pass' },
+      city: { steps: ['generate'], start: 'pass' },
+      area: { steps: ['generate'], start: 'pass' },
+    },
+  },
+  {
+    key: 'page',
+    en: 'The page’s figures, links and cover',
+    zh: '页面数据：价格、学校、安全、通勤、链接、封面',
+    makers: ['code'],
+    layer: 'page',
+    at: {
+      community: { steps: ['explore'], start: 'pass' },
+      city: { steps: ['page'], start: 'pass' },
+      area: null,
+    },
+  },
+  {
+    key: 'cut',
+    en: 'Voice, music and the cut',
+    zh: '配音、音乐、合成',
+    makers: ['voice-model', 'mac'],
+    layer: 'lines',
+    at: {
+      community: { steps: ['assemble'], start: 'pass' },
+      city: { steps: ['assemble'], start: 'pass' },
+      area: { steps: ['assemble'], start: 'pass' },
+    },
+  },
+  {
+    key: 'translation',
+    en: 'The four other languages',
+    zh: '翻译四种语言',
+    makers: ['codex'],
+    // It follows whatever was written again: a film's subtitles, a page's lines.
+    layer: null,
+    selfStamped: true,
+    at: {
+      community: { steps: ['assemble', 'explore', 'around'], start: 'pass' },
+      city: { steps: ['assemble', 'page'], start: 'pass' },
+      area: { steps: ['assemble'], start: 'pass' },
+    },
+  },
+  {
+    key: 'show',
+    en: 'On show',
+    zh: '上线',
+    makers: ['code'],
+    layer: null,
+    at: {
+      community: { steps: [], start: 'pass' },
+      city: { steps: [], start: 'pass' },
+      // An area's film is cut off air and stays off: its card and page are to come.
+      area: null,
+    },
+  },
+];
+
+/** The tracks a finished step's work stands on at a level, each once. PURE. */
+export function tracksOfStep(level: Level, step: string): TrackKey[] {
+  const out = new Set<TrackKey>();
+  for (const part of PARTS) {
+    if (part.selfStamped) continue;
+    const at = part.at[level];
+    if (at?.steps.includes(step)) for (const t of at.tracks ?? []) out.add(t);
+  }
+  return [...out];
+}

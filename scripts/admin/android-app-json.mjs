@@ -18,17 +18,17 @@
  * `android` block, so they cannot live in `app.android.json`. They are put in
  * here, for the same reason and for as long (`androidPlugins` below).
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const mobile = join(dirname(fileURLToPath(import.meta.url)), "../../apps/mobile");
-const app = JSON.parse(readFileSync(join(mobile, "app.json"), "utf8"));
-const android = JSON.parse(readFileSync(join(mobile, "app.android.json"), "utf8"));
+const mobile = join(dirname(fileURLToPath(import.meta.url)), '../../apps/mobile');
+const app = JSON.parse(readFileSync(join(mobile, 'app.json'), 'utf8'));
+const android = JSON.parse(readFileSync(join(mobile, 'app.android.json'), 'utf8'));
 const apiKey = readFileSync(
-	process.env.MAPS_KEY_FILE ?? join(homedir(), ".config/percho/android-maps-key"),
-	"utf8",
+  process.env.MAPS_KEY_FILE ?? join(homedir(), '.config/percho/android-maps-key'),
+  'utf8',
 ).trim();
 
 /**
@@ -51,33 +51,33 @@ const apiKey = readFileSync(
  *     (`lib/agent/device.ts`). The release check's manifest did not have it.
  */
 const androidPlugins = {
-	"expo-notifications": {
-		icon: "./assets/notification-icon.png",
-		color: "#0E6B57",
-		defaultChannel: "default",
-	},
-	"expo-splash-screen": { android: { backgroundColor: "#FFFFFF" } },
-	"expo-media-library": { isAccessMediaLocationEnabled: true },
+  'expo-notifications': {
+    icon: './assets/notification-icon.png',
+    color: '#0E6B57',
+    defaultChannel: 'default',
+  },
+  'expo-splash-screen': { android: { backgroundColor: '#FFFFFF' } },
+  'expo-media-library': { isAccessMediaLocationEnabled: true },
 };
 const seen = new Set();
 app.expo.plugins = app.expo.plugins.map((entry) => {
-	const [name, options] = Array.isArray(entry) ? entry : [entry, {}];
-	const more = androidPlugins[name];
-	if (!more) return entry;
-	seen.add(name);
-	return [name, { ...options, ...more }];
+  const [name, options] = Array.isArray(entry) ? entry : [entry, {}];
+  const more = androidPlugins[name];
+  if (!more) return entry;
+  seen.add(name);
+  return [name, { ...options, ...more }];
 });
 for (const name of Object.keys(androidPlugins)) {
-	// A plugin renamed or dropped from `app.json` must not lose its Android
-	// options without a word.
-	if (!seen.has(name)) throw new Error(`android-app-json: no "${name}" plugin in app.json`);
+  // A plugin renamed or dropped from `app.json` must not lose its Android
+  // options without a word.
+  if (!seen.has(name)) throw new Error(`android-app-json: no "${name}" plugin in app.json`);
 }
 
 app.expo.android = {
-	...android,
-	config: { googleMaps: { apiKey } },
-	...(existsSync(join(mobile, "google-services.json"))
-		? { googleServicesFile: "./google-services.json" }
-		: {}),
+  ...android,
+  config: { googleMaps: { apiKey } },
+  ...(existsSync(join(mobile, 'google-services.json'))
+    ? { googleServicesFile: './google-services.json' }
+    : {}),
 };
-writeFileSync(join(mobile, "app.json"), `${JSON.stringify(app, null, 2)}\n`);
+writeFileSync(join(mobile, 'app.json'), `${JSON.stringify(app, null, 2)}\n`);
