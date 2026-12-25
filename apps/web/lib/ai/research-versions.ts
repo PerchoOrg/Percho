@@ -102,6 +102,13 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     en: 'Up to 5 facts a side, looked for by a list (renting, building, dues, extra costs, clubs, edges); the age rule of a 55+ community.',
     zh: 'facts 每边最多 5 条，按清单逐项找（出租限制、在建、HOA 包什么、额外收费、活动、周边界线）；55+ 社区的年龄规定。',
   },
+  {
+    v: 12,
+    key: 'b15abc4',
+    since: '2026-12-25',
+    en: 'Facts are no longer asked for here: they are an ask of their own.',
+    zh: '这里不再问 facts，改成单独问一次。',
+  },
 ];
 
 /**

@@ -8,6 +8,7 @@
  * than one read may take: it is read by id, of the runs that are waiting.
  */
 import { promptKey } from '@/lib/ai/research-versions';
+import { type FactRow, factsToCome } from '@/lib/communities/facts-store';
 import { type RunMark, researchedOf, startedOf } from '@/lib/fmls-stats/research-queue';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { readAllPages, readByIds } from '@/lib/supabase/paginate';
@@ -114,22 +115,49 @@ export interface ResearchDetail {
   answer: ResearchAnswer;
 }
 
-/** The prompt and the answer of these runs, by run id. */
+/**
+ * The prompt and the answer of these runs, by run id. The facts are the ones
+ * the prompt brought; a community whose facts were asked for alone (phase1296)
+ * has them in `community_facts`.
+ */
 export async function readAnswers(
   sb: TourDb,
   ids: readonly string[],
 ): Promise<Map<string, ResearchDetail>> {
   const rows = await read<{
     id: string;
+    community_id: string;
     prompt: string | null;
     model: string | null;
     parsed: unknown;
   }>(
     sb,
     ids,
-    `id, prompt:step_results->agent_research->>prompt, model:${ANSWER}->>model, parsed:${ANSWER}->parsed`,
+    `id, community_id, prompt:step_results->agent_research->>prompt, model:${ANSWER}->>model, parsed:${ANSWER}->parsed`,
   );
+  const alone = new Map<string, FactRow[]>();
+  for (const f of (await readByIds(
+    [...new Set(rows.map((r) => r.community_id))],
+    (batch, from, to) =>
+      sb
+        .from('community_facts')
+        .select('*')
+        .in('community_id', batch)
+        .order('community_id')
+        .order('answer')
+        .order('side')
+        .order('place')
+        .range(from, to),
+  )) as FactRow[])
+    alone.set(f.community_id, [...(alone.get(f.community_id) ?? []), f]);
   return new Map(
-    rows.map((r) => [r.id, { prompt: r.prompt ?? '', model: r.model, answer: answerOf(r.parsed) }]),
+    rows.map((r) => {
+      const said = answerOf(r.parsed);
+      const facts =
+        said.good.length + said.watch.length > 0
+          ? {}
+          : factsToCome(alone.get(r.community_id) ?? []);
+      return [r.id, { prompt: r.prompt ?? '', model: r.model, answer: { ...said, ...facts } }];
+    }),
   );
 }
