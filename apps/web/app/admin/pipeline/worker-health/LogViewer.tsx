@@ -50,20 +50,15 @@ const LEVEL_CLASS: Record<Level, string> = {
   info: 'text-ink2',
 };
 
-export function LogViewer({ sources }: { sources: LogSource[] }) {
+export function LogViewer({ sources, first }: { sources: LogSource[]; first: string }) {
   const withLogs = sources.filter((s) => s.logPath);
-  const [source, setSource] = useState<string>(withLogs[0]?.id ?? '');
+  const [source, setSource] = useState<string>(first);
   const [query, setQuery] = useState('');
   const [showNoise, setShowNoise] = useState(false);
   const [live, setLive] = useState(true);
   const [data, setData] = useState<LogResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
-
-  // First render has no processes yet; adopt the first source once it arrives.
-  useEffect(() => {
-    if (!source && withLogs[0]) setSource(withLogs[0].id);
-  }, [source, withLogs[0]]);
 
   const load = useCallback(async () => {
     if (!source) return;
@@ -100,7 +95,7 @@ export function LogViewer({ sources }: { sources: LogSource[] }) {
   return (
     <section className="rounded-2xl border border-line bg-surface">
       <header className="flex flex-wrap items-center gap-2 border-line border-b px-3 py-2">
-        <h2 className="font-semibold text-[11.5px]">Worker log</h2>
+        <h2 className="font-semibold text-[11.5px]">Log</h2>
         {/* A menu, not a row of buttons: there are fifteen agents, and the row
             was wider than a phone. */}
         <select
@@ -156,10 +151,6 @@ export function LogViewer({ sources }: { sources: LogSource[] }) {
       {data?.available === false ? (
         <div className="px-3 py-6 text-[11px] text-ink2">
           <p>{data.reason ?? data.error ?? 'unavailable'}</p>
-          <p className="mt-1 text-[10px]">
-            This panel tails the render and Seedance workers' log files. They are launchd agents on
-            the Mac mini, so their logs only exist there — a deployed build has no file to read.
-          </p>
         </div>
       ) : (
         <>

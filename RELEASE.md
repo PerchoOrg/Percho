@@ -24,6 +24,10 @@ with everything said, sent, liked and passed on.
 ### 2026-12-25
 - App: the North Springs (Sandy Springs) tour no longer opens on a bus timetable board at the MARTA station, which it had taken for the neighborhood's own entrance. A station or a car park that shares a neighborhood's name is no longer counted as part of the neighborhood. The new cut goes on show once it is rendered
 - App: tour subtitles show a number said without a hyphen as one figure — "24 hours", not "20 four hours"
+- Admin, Mac mini: the page starts with what is wrong, what it means and a button that mends it. The work is seven lines in plain words, films waiting to be made first, with about how long they have to go; each service says what it is for
+- Admin, Mac mini: a service can be switched off and on, not only restarted, and one switched off on purpose is no longer reported as a problem or emailed about. The film-making services can restart when they finish what they are doing
+- Admin, Mac mini: shows what may run out — room for videos and files, the database, the week's research allowance, the day's voices — and whether homes for sale are still coming in
+- "Share video": some videos were not made when the Mac was busy. They are now
 
 ### 2026-12-24
 - Admin, Review: the boards waiting are now a page of photos, ten communities at a time. Tap a photo once if it is bad, twice if it is good but not for this film; one button at the bottom passes the rest and sends the marked ones back. Every board says when it came in, and the list narrows to metro areas, cities or communities, to one city, or to a name

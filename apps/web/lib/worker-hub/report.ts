@@ -13,6 +13,7 @@
 
 import type { Alert } from './alerts';
 import type { ProcessSnapshot, SystemSnapshot } from './host';
+import type { HostWatched } from './watched';
 
 /** One Mac, one row. A second machine would be a second name. */
 export const HOST_NAME = 'mac-mini';
@@ -43,6 +44,8 @@ export interface HostReport {
   logs: Record<string, string[]>;
   tunnel: HostTunnel;
   problems: HostProblem[];
+  /** Null on a report from before phase1268. */
+  watched: HostWatched | null;
 }
 
 /**
@@ -110,7 +113,7 @@ export interface HostSample {
 }
 
 export function sampleFrom(report: HostReport, at: string): HostSample {
-  const daemons = report.processes.filter((p) => p.installed && !p.schedule);
+  const daemons = report.processes.filter((p) => p.installed && !p.schedule && !p.off);
   return {
     at,
     cpu_pct: report.system.cpuPct,

@@ -273,6 +273,19 @@ export async function listVideos(): Promise<
   return out;
 }
 
+/** Minutes of video kept on Stream, and how many the account may keep. */
+export async function streamStorage(): Promise<{ usedMin: number; limitMin: number }> {
+  const res = await fetch(`${CF_API_BASE}/accounts/${accountId()}/stream/storage-usage`, {
+    headers: authHeaders(),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Cloudflare Stream storage failed: ${res.status}`);
+  const { result } = (await res.json()) as {
+    result: { totalStorageMinutes: number; totalStorageMinutesLimit: number };
+  };
+  return { usedMin: result.totalStorageMinutes, limitMin: result.totalStorageMinutesLimit };
+}
+
 /**
  * Delete one video. A 404 counts as success — the asset is gone, which is what
  * the caller asked for, and re-running a cleanup must not error on the work it

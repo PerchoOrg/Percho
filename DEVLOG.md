@@ -28,6 +28,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 02:17 UTC — phase1268: the Mac mini page says what is wrong and how to mend it; services can be switched off and on; six lines of work in words; what nobody was watching
+
+**Owner**, on the page: 「显示1 problem 不知道是啥怎么修 / Recent transitions 没啥用 靠后 / Queue 能不能优化下 简洁一点 我看不懂这么多哪些有用 给点注释 除了restart还有别的操作空间吗？/ 还有别的需要monitor的吗？」
+**The one problem** was no fault: `com.percho.codex-research` "not running" since 2026-12-24 10:14 UTC. Another session had unloaded it on purpose (`launchctl bootout`, 09:36), waiting for his choice of what else the research should ask. The page could not tell "switched off" from "crashed".
+**The page** (`worker-health/`, `WorkerHub.tsx` split)
+- *Problems* first, each with what it means and its button. Nine render workers on old code are one problem, not nine.
+- *Work*: seven lines in words, each with what it is — films to make, cutting films, moving shots, photo touch-ups, videos to share, Spotlights, paid clips — with now / waiting / done / failed and how it goes. It was nine tables by their own names, nine columns wide. "Films to make" (boards passed on /review) was not on the page at all; it is the line he waits for, and says about how long it has to go.
+- *Services*: a line each, what it is for (`lib/worker-hub/services.ts`), its state, its buttons. pids and commits are under Technical details.
+- At the foot, folded: storage, past incidents, paid clips, recent transitions. The log opens from a service's own button.
+**What can be asked of the Mac** (`POST /api/admin/worker/service`, was `/restart`): restart (*run now* for a job on the clock); **stop** — `launchctl disable`, so it stays off over a reboot and is known to be meant: no problem, no email — and **start**; **restart when free** for the render workers: the reporter touches `~/.config/percho/render-drain`, and a worker that finds it newer than its own start ends between two jobs and launchd starts it on the new code (`drain_asked`, `worker.py`). The reporter itself cannot be stopped from the page: nothing would be left to start it. An agent pausing a service should `disable` it as well as `bootout`, or it reads as a problem.
+**Migrations**: `20261225030000_host_commands_start_stop.sql` — `host_commands.action` takes start, stop, drain; `20261225031000_storage_bytes.sql` — `storage_bytes()`, the size of all file storage, for the service key alone. No data touched.
+**Now watched** (`lib/worker-hub/watched.ts`, read every ten minutes by the reporter; owner, to three more offered: 「加」):
+- Video storage on Cloudflare Stream: 970 of 2,000 minutes (the limit was 1,000 the day before). The Codex week: 87%, starts again Dec 30.
+- Supabase: the database's disk (2.6 of 8.4 GB, off the project's metrics page) and **file storage: 183 GB, where the plan includes 100**. It was passed without anybody seeing it: enhanced photos 59 GB, their originals 41, share videos 40, clips and film sections 38; 40 to 60 GB more a week in December. Past the plan it is $0.0213 a GB a month, so about $1.8 now — the money is nothing, the spend cap is: he means to turn it back on in January, and with it on, passing a quota is what stopped the project on 2026-12-10. The page says so.
+- Voices: each request to a voice model is written down by the render worker (`tts-ledger.jsonl`, from its next restart), counted against Google's 100 a day a model, a day that begins at midnight in California.
+- Homes for sale: how many, how many new, and when they were last updated; 13 hours without an update is an email, two days with none new a warning.
+- Not read: Supabase's egress. Its API has a meter for it (alpha) that wants an access token with `analytics_usage_read`, which only he can make.
+**Found on the way**
+- *A restart asked for while ten films waited was never seen*: the reporter read the ten oldest commands and all ten were boards; the restart expired behind them. Services are read apart from boards now.
+- *Two false alarms*, "in flight for 2762h" and "33.6h": the age was taken from `created_at`, which an off-air cut has a stand-in for and a shot made again keeps. It is `updated_at` now. A long line that is moving is no longer called stuck.
+- *Five of the day's videos to share had failed*: on a busy Mac headless Chrome draws the card and overruns its own time to close — exit 2 with the picture written — and `run-share-cuts.ts` threw the picture away. It is taken when it is there.
+**Checks**: typecheck clean (app and scripts); tests for the alerts, the services, the parser and the drain; the reporter run dry on the Mac; the page drawn with the day's readings and its buttons tried on intercepted requests. Not opened behind the sign-in, and no service stopped or started for a test. Merged on his 「合并」.
+**On the merge**: `db push`; the reference worktree to `main` (the reporter runs from it); one ordinary restart of the nine render workers when the films in hand are done — they must have the new code before "when free" means anything to them; `pnpm share-cuts --retry` for the failed five.
+**His to decide**: the token for egress; what of the 183 GB may go before the spend cap is on again.
+
 ## 2026-12-25 01:58 UTC — phase1267: an area film shows the place lived in — his word on the first two boards, and the rules it became; both boards again (v3)
 
 **Objective**: owner, on the first boards of Greater Atlanta and Greater Seattle (phase1262): 「亚特兰大有讲到北部区域吗？ 西雅图的前几个照片不好看 两个的照片内容都感觉不够丰富」.

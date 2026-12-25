@@ -58,6 +58,7 @@ from narration_timing import (  # type: ignore  # noqa: E402
     film_script,
     pace_tempo,
     is_daily_quota,
+    note_tts_request,
     plan_narration_starts,
     retry_after_s,
     split_film_audio,
@@ -100,6 +101,22 @@ DEPTHFLOW_PYTHON = os.environ.get(
 )
 
 POLL_IDLE_SEC = 5
+
+# "Restart when free" on the admin's Mac mini page (phase1268): the Mac's
+# reporter writes this file, and a worker that finds it newer than its own
+# start ends between two jobs. launchd starts it again on the newest code, and
+# no render is thrown away. `DRAIN_FILE` in apps/web/lib/worker-hub/host.ts.
+DRAIN_FILE = Path.home() / ".config" / "percho" / "render-drain"
+BOOTED_AT = time.time()
+
+
+def drain_asked() -> bool:
+    try:
+        return DRAIN_FILE.stat().st_mtime > BOOTED_AT
+    except OSError:
+        return False
+
+
 PHOTO_BUCKET = "listing-photos"
 
 
@@ -362,6 +379,8 @@ def clip_start_times(durs: list[float], xfade: float) -> list[float]:
 # the third still lost one, because 65s of retrying can end just short of the
 # window reopening. The last two waits make sure it cannot.
 TTS_RETRY_DELAYS_S: tuple[float, ...] = (5, 10, 20, 30, 45, 60)
+#: Each request to a voice model, for "Voices today" on the admin's Mac mini page.
+TTS_LEDGER = Path.home() / ".config" / "percho" / "tts-ledger.jsonl"
 
 
 def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> requests.Response:
@@ -382,7 +401,9 @@ def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> reques
         },
         timeout=timeout,
     )
-    if is_daily_quota(r.status_code, r.text):
+    spent = is_daily_quota(r.status_code, r.text)
+    note_tts_request(TTS_LEDGER, model, r.status_code, spent)
+    if spent:
         raise TtsDailyQuota(
             f"{model}'s daily request quota is spent",
             model=model,
@@ -2633,7 +2654,7 @@ CPU_ONLY = os.environ.get("RENDER_WORKER_CPU_ONLY") == "1"
 def cpu_only_loop() -> None:
     print(f"[worker] CPU-only, polling every {POLL_IDLE_SEC}s", flush=True)
     sync_bgm_if_due(force=True)
-    while True:
+    while not drain_asked():
         sync_bgm_if_due()
         try:
             assembly = claim_assembly()
@@ -2659,7 +2680,7 @@ def main() -> None:
     except Exception:  # noqa: BLE001 — never block startup on housekeeping
         traceback.print_exc()
     sync_bgm_if_due(force=True)
-    while True:
+    while not drain_asked():
         sync_bgm_if_due()
         # Before claiming anything: put back whatever a dead worker was
         # holding. Cheap, and it is the only thing that ever unsticks a row
@@ -2725,6 +2746,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
+        print("[worker] asked to start again on the newest code", flush=True)
     except KeyboardInterrupt:
         print("[worker] shutting down", flush=True)
         sys.exit(0)

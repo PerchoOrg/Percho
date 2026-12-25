@@ -277,6 +277,16 @@ export function parseLaunchctlRuns(text: string): number | null {
   return m?.[1] ? Number(m[1]) : null;
 }
 
+/**
+ * `launchctl print-disabled gui/<uid>` — the labels switched off to stay off.
+ * launchd prints `=> disabled`; before macOS 13 it was `=> true`.
+ */
+export function parseDisabled(text: string): Set<string> {
+  return new Set(
+    [...text.matchAll(/"([^"]+)"\s*=>\s*(?:disabled|true)\b/g)].map((m) => m[1] ?? ''),
+  );
+}
+
 /** The two plist keys that make a job a scheduled one rather than a daemon. */
 export interface PlistSchedule {
   StartInterval?: number;

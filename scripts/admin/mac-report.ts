@@ -14,7 +14,8 @@
  *                  each sample (phase1041)
  *
  * and, with each report, runs what the page has left for it in
- * `host_commands`: a restart of one agent, or one of the two film steps that
+ * `host_commands`: a service restarted, started, stopped or drained
+ * (phase1268), or one of the two film steps that
  * only run here (`listings`, `explore` — phase614), or a storyboard's next
  * piece of work from /review (`board`: re-plan, render, put on show —
  * phase1032). Nothing reaches into the Mac from outside; it asks.
@@ -54,7 +55,7 @@ import {
   findManaged,
   loadProcesses,
   loadSystem,
-  restartAgent,
+  runServiceAction,
   tailLog,
 } from '../../apps/web/lib/worker-hub/host.js';
 import { isMacStep } from '../../apps/web/lib/worker-hub/mac-steps.js';
@@ -69,12 +70,20 @@ import {
   sampleFrom,
   withRunTimes,
 } from '../../apps/web/lib/worker-hub/report.js';
+import { SERVICE_ACTIONS, mayAsk } from '../../apps/web/lib/worker-hub/services.js';
+import {
+  type HostWatched,
+  parseDbDisk,
+  voicesToday,
+} from '../../apps/web/lib/worker-hub/watched.js';
 import { macStepArgs } from '../../apps/web/lib/zod/mac-steps.js';
 
 const EVERY_MS = 30_000;
 const SAMPLE_EVERY_MS = 5 * 60_000;
 /** Days of the spend ledgers re-added into `spend_daily` with each sample. */
 const SPEND_DAYS = 35;
+/** What is watched moves slowly, and reading Codex's week starts a program of its own. */
+const WATCHED_EVERY_MS = 10 * 60_000;
 const KEEP_SAMPLES_MS = 8 * 86_400_000;
 /** A restart nobody ran within this long was asked of a Mac that was away. */
 const COMMAND_TTL_MS = 10 * 60_000;
@@ -120,8 +129,115 @@ async function readTunnel(): Promise<HostTunnel> {
   }
 }
 
-async function buildReport(before: HostReport | null, at: string): Promise<HostReport> {
-  const [loaded, system, tunnel] = await Promise.all([loadProcesses(), loadSystem(), readTunnel()]);
+/** The disk the database lives on, off the project's own metrics page. */
+async function readDbDisk(): Promise<HostWatched['db']> {
+  const auth = Buffer.from(`service_role:${process.env.SUPABASE_SERVICE_ROLE_KEY}`);
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_SUPABASE_URL}/customer/v1/privileged/metrics`,
+    {
+      headers: { Authorization: `Basic ${auth.toString('base64')}` },
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+  if (!res.ok) throw new Error(`metrics ${res.status}`);
+  return parseDbDisk(await res.text());
+}
+
+async function readFiles(sb: SupabaseClient): Promise<HostWatched['files']> {
+  const { data, error } = await sb.rpc('storage_bytes');
+  if (error) throw new Error(error.message);
+  return { bytes: Number(data) };
+}
+
+async function readHomes(sb: SupabaseClient, now: number): Promise<HostWatched['homes']> {
+  const homes = () =>
+    sb
+      .from('listings')
+      .select('id', { count: 'exact', head: true })
+      .eq('source', 'fmls_bridge')
+      .eq('status', 'active');
+  const since = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
+  const [live, day, two, last] = await Promise.all([
+    homes(),
+    homes().gte('created_at', since(24)),
+    homes().gte('created_at', since(48)),
+    sb
+      .from('listings')
+      .select('fmls_synced_at')
+      .eq('source', 'fmls_bridge')
+      .not('fmls_synced_at', 'is', null)
+      .order('fmls_synced_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  for (const r of [live, day, two, last]) if (r.error) throw new Error(r.error.message);
+  return {
+    live: live.count ?? 0,
+    syncedAt: last.data?.fmls_synced_at ?? null,
+    new24h: day.count ?? 0,
+    new48h: two.count ?? 0,
+  };
+}
+
+/** The day's voices; null until a render worker has written one down. */
+async function readVoices(now: number): Promise<HostWatched['voice']> {
+  const file = join(homedir(), '.config', 'percho', 'tts-ledger.jsonl');
+  return existsSync(file) ? voicesToday(readFileSync(file, 'utf8'), now) : null;
+}
+
+async function readCodexWeek(): Promise<HostWatched['codex']> {
+  const { readCodexLimits } = await import('../../apps/web/lib/insights/codex.js');
+  const { primary, secondary } = await readCodexLimits();
+  // The week is the longer window; on some plans it is the only one.
+  const week = secondary ?? primary;
+  return week
+    ? {
+        usedPct: week.usedPercent,
+        resetsAt: week.resetsAt ? new Date(week.resetsAt * 1000).toISOString() : null,
+      }
+    : null;
+}
+
+/**
+ * What may run out or go quiet with nothing crashed (`watched.ts`). One that
+ * cannot be read keeps what was last known of it and is a log line; the
+ * health report never waits on any for long.
+ */
+async function readWatched(
+  sb: SupabaseClient,
+  before: HostWatched | null,
+  at: string,
+): Promise<HostWatched> {
+  const now = Date.parse(at);
+  if (before && now - Date.parse(before.at) < WATCHED_EVERY_MS) return before;
+  const { streamStorage } = await import('../../apps/web/lib/cloudflare/stream.js');
+  const or = <T>(what: string, read: Promise<T>, last: T | null | undefined): Promise<T | null> =>
+    read.catch((e: unknown) => {
+      say(`${what} not read: ${e instanceof Error ? e.message.split('\n')[0] : e}`);
+      return last ?? null;
+    });
+  const [stream, codex, db, files, voice, homes] = await Promise.all([
+    or('video storage', streamStorage(), before?.stream),
+    or('codex week', readCodexWeek(), before?.codex),
+    or('database disk', readDbDisk(), before?.db),
+    or('file storage', readFiles(sb), before?.files),
+    or('voices', readVoices(now), before?.voice),
+    or('homes for sale', readHomes(sb, now), before?.homes),
+  ]);
+  return { at, stream, codex, db, files, voice, homes };
+}
+
+async function buildReport(
+  sb: SupabaseClient,
+  before: HostReport | null,
+  at: string,
+): Promise<HostReport> {
+  const [loaded, system, tunnel, watched] = await Promise.all([
+    loadProcesses(),
+    loadSystem(),
+    readTunnel(),
+    readWatched(sb, before?.watched ?? null, at),
+  ]);
   const processes = withRunTimes(loaded, before?.processes ?? null, at);
 
   const logs: Record<string, string[]> = {};
@@ -138,13 +254,14 @@ async function buildReport(before: HostReport | null, at: string): Promise<HostR
   );
 
   // Queues are judged from the database by the page; here only the Mac.
-  const alerts = deriveAlerts({ processes, system, queues: [] });
+  const alerts = deriveAlerts({ processes, system, queues: [], watched });
   return {
     processes,
     system,
     logs,
     tunnel,
     problems: problemsFrom(alerts, before?.problems ?? null, at),
+    watched,
   };
 }
 
@@ -232,11 +349,6 @@ async function reportCloudCosts(sb: SupabaseClient): Promise<void> {
 }
 
 async function once(dry: boolean): Promise<void> {
-  if (dry) {
-    const report = await buildReport(null, new Date().toISOString());
-    console.log(JSON.stringify({ ...report, logs: Object.keys(report.logs) }, null, 2));
-    return;
-  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
@@ -245,12 +357,17 @@ async function once(dry: boolean): Promise<void> {
   const sb = createClient(url, key);
   const now = Date.now();
   const at = new Date(now).toISOString();
+  if (dry) {
+    const report = await buildReport(sb, null, at);
+    console.log(JSON.stringify({ ...report, logs: Object.keys(report.logs) }, null, 2));
+    return;
+  }
 
   const prev = await sb.from('host_status').select('payload').eq('host', HOST_NAME).maybeSingle();
   if (prev.error) throw new Error(`host_status read failed: ${prev.error.message}`);
   const before = prev.data ? parseHostReport(prev.data.payload) : null;
 
-  const report = await buildReport(before, at);
+  const report = await buildReport(sb, before, at);
 
   const write = await sb
     .from('host_status')
@@ -284,15 +401,22 @@ async function once(dry: boolean): Promise<void> {
     await reportCloudCosts(sb);
   }
 
-  const waiting = await sb
-    .from('host_commands')
-    .select('id, action, target, requested_at')
-    .eq('host', HOST_NAME)
-    .is('done_at', null)
-    // A film step that has begun is its own process's to finish.
-    .is('started_at', null)
-    .order('id', { ascending: true })
-    .limit(10);
+  const asked = () =>
+    sb
+      .from('host_commands')
+      .select('id, action, target, requested_at')
+      .eq('host', HOST_NAME)
+      .is('done_at', null)
+      // A film step that has begun is its own process's to finish.
+      .is('started_at', null)
+      .order('id', { ascending: true })
+      .limit(10);
+  // The films' line is long and read by the ten; on its own, or a restart
+  // asked for behind ten waiting films is not seen until they are made.
+  const [others, boards] = await Promise.all([
+    asked().neq('action', 'board'),
+    asked().eq('action', 'board'),
+  ]);
   const { count: boardsRunning } = await sb
     .from('host_commands')
     .select('id', { count: 'exact', head: true })
@@ -301,7 +425,7 @@ async function once(dry: boolean): Promise<void> {
     .is('done_at', null)
     .gt('started_at', new Date(now - BOARD_LONGEST_MS).toISOString());
   let boardSlots = BOARD_PARALLEL - (boardsRunning ?? 0);
-  for (const cmd of waiting.data ?? []) {
+  for (const cmd of [...(others.data ?? []), ...(boards.data ?? [])]) {
     if (cmd.action === 'board') {
       if (boardSlots <= 0) continue;
       boardSlots -= 1;
@@ -330,19 +454,20 @@ async function once(dry: boolean): Promise<void> {
       say(`film step ${cmd.target} started (command ${cmd.id})`);
       continue;
     }
-    const spec = cmd.action === 'restart' ? await findManaged(cmd.target) : null;
-    if (!spec) {
-      await done(false, 'no such agent on this Mac');
+    const action = SERVICE_ACTIONS.find((a) => a === cmd.action);
+    const spec = await findManaged(cmd.target);
+    if (!action || !spec || !mayAsk(spec.id, action)) {
+      await done(false, 'refused: no such agent on this Mac, or not something to ask of it');
       continue;
     }
     // Marked before it is run: restarting this reporter itself ends the
     // process here, and a command still waiting would be run again for ever.
-    await done(true, 'restarted');
-    say(`restart ${spec.label} (asked from the page)`);
+    await done(true, 'done');
+    say(`${action} ${spec.label} (asked from the page)`);
     try {
-      await restartAgent(spec);
+      await runServiceAction(spec, action);
     } catch (e) {
-      await done(false, e instanceof Error ? e.message.slice(0, 300) : 'restart failed');
+      await done(false, e instanceof Error ? e.message.slice(0, 300) : `${action} failed`);
     }
   }
 }

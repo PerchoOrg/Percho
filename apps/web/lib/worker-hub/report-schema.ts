@@ -25,6 +25,25 @@ const reportSchema = z.object({
   problems: z
     .array(z.object({ key: z.string(), title: z.string(), detail: z.string(), since: z.string() }))
     .default([]),
+  watched: z
+    .object({
+      at: z.string(),
+      stream: z.object({ usedMin: z.number(), limitMin: z.number() }).nullable(),
+      codex: z.object({ usedPct: z.number(), resetsAt: z.string().nullable() }).nullable(),
+      db: z.object({ usedBytes: z.number(), totalBytes: z.number() }).nullable(),
+      files: z.object({ bytes: z.number() }).nullable(),
+      voice: z.object({ used: z.number(), limit: z.number() }).nullable(),
+      homes: z
+        .object({
+          live: z.number(),
+          syncedAt: z.string().nullable(),
+          new24h: z.number(),
+          new48h: z.number(),
+        })
+        .nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export function parseHostReport(payload: unknown): HostReport | null {

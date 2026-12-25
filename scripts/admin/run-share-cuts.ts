@@ -169,6 +169,10 @@ function shoot(html: string, frame: Frame, dir: string, name: string): string {
       );
       break;
     } catch (e) {
+      // On a busy Mac Chrome draws the picture and then overruns its own time to
+      // close, which is an error code and no fault in the picture (2026-12-25:
+      // four cuts thrown away with their pictures made).
+      if (existsSync(png)) break;
       if (tries >= 2) throw e;
       // Give whatever stopped it a moment before the next try.
       spawnSync('sleep', ['2']);

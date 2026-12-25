@@ -3,7 +3,6 @@ import {
   ACTIVE_STALL_SEC,
   LOG_SILENCE_SEC,
   REPORT_STALE_SEC,
-  WAITING_STALL_SEC,
   alertsFor,
   deriveAlerts,
   systemAlerts,
@@ -12,6 +11,8 @@ import {
 import type { ProcessSnapshot, SystemSnapshot } from './host';
 import type { QueueSnapshot } from './queues';
 
+/** What the lines below allow before a wait is a stall. */
+const PATIENCE_SEC = 30 * 60;
 const NOW = Date.parse('2026-08-21T12:00:00.000Z');
 const agoIso = (sec: number) => new Date(NOW - sec * 1000).toISOString();
 
@@ -56,7 +57,8 @@ function queue(over: Partial<QueueSnapshot> = {}): QueueSnapshot {
     done24h: 0,
     oldestWaitingAt: null,
     oldestActiveAt: null,
-    completions: [],
+    patienceSec: PATIENCE_SEC,
+    etaMin: null,
     error: null,
     ...over,
   };
@@ -100,10 +102,19 @@ describe('deriveAlerts', () => {
     const alerts = run({
       processes: [proc()],
       system: system(),
-      queues: [queue({ waiting: 4, oldestWaitingAt: agoIso(WAITING_STALL_SEC + 60) })],
+      queues: [queue({ waiting: 4, oldestWaitingAt: agoIso(PATIENCE_SEC + 60) })],
     });
     expect(alerts[0]?.level).toBe('error');
     expect(alerts[0]?.title).toContain('4 waiting');
+  });
+
+  it('leaves a long line alone while it moves, and one whose wait means nothing', () => {
+    const old = { waiting: 40, oldestWaitingAt: agoIso(PATIENCE_SEC + 7200) };
+    const judge = (over: Partial<QueueSnapshot>) =>
+      run({ processes: [proc()], system: system(), queues: [queue({ ...old, ...over })] });
+    expect(judge({ active: 5, oldestActiveAt: agoIso(60) })).toEqual([]);
+    expect(judge({ patienceSec: null })).toEqual([]);
+    expect(judge({})).toHaveLength(1);
   });
 
   it('flags a claim left behind by a restart', () => {
@@ -149,6 +160,26 @@ describe('deriveAlerts', () => {
     expect(alerts[0]?.detail).toContain('78');
   });
 
+  it('says one unloaded by hand is switched off, under the same key as a crash', () => {
+    const gone = { running: false, pid: null, lastExitCode: null, loaded: false };
+    const alerts = run({ processes: [proc(gone)], system: system(), queues: [] });
+    expect(alerts[0]).toMatchObject({
+      level: 'error',
+      code: 'down',
+      title: 'Render worker is switched off',
+    });
+    // Before a job's schedule is looked at: unloaded, it will never run.
+    const scheduled = { ...gone, schedule: { label: '04:47', maxGapSec: 86_400 } };
+    expect(run({ processes: [proc(scheduled)], system: system(), queues: [] })[0]?.title).toContain(
+      'switched off',
+    );
+  });
+
+  it('says nothing of a service switched off to stay off', () => {
+    const off = proc({ running: false, pid: null, loaded: false, off: true });
+    expect(run({ processes: [off], system: system(), queues: [] })).toEqual([]);
+  });
+
   it('says nothing about an agent that is not installed here', () => {
     expect(
       run({ processes: [proc({ installed: false, running: false })], system: null, queues: [] }),
@@ -158,6 +189,15 @@ describe('deriveAlerts', () => {
   it('warns when the running process predates its source', () => {
     const alerts = run({ processes: [proc({ stale: true })], system: system(), queues: [] });
     expect(alerts[0]?.title).toContain('older code');
+  });
+
+  it('does not ask a restart of a service that starts each job afresh', () => {
+    const alerts = run({
+      processes: [proc({ id: 'share-cuts', name: 'Share cuts', stale: true })],
+      system: system(),
+      queues: [],
+    });
+    expect(alerts).toEqual([]);
   });
 
   it('escalates disk pressure by threshold', () => {
@@ -194,7 +234,7 @@ describe('deriveAlerts', () => {
       system: system(),
       queues: [
         queue({ failed24h: 3 }),
-        queue({ id: 'q2', waiting: 1, oldestWaitingAt: agoIso(WAITING_STALL_SEC + 1) }),
+        queue({ id: 'q2', waiting: 1, oldestWaitingAt: agoIso(PATIENCE_SEC + 1) }),
       ],
     });
     expect(alerts.map((a) => a.level)).toEqual(['error', 'warn', 'info']);
@@ -303,7 +343,7 @@ describe('a Mac that has gone quiet', () => {
     const alerts = deriveAlerts({
       processes: [],
       system: null,
-      queues: [queue({ waiting: 3, oldestWaitingAt: agoIso(WAITING_STALL_SEC + 60) })],
+      queues: [queue({ waiting: 3, oldestWaitingAt: agoIso(PATIENCE_SEC + 60) })],
       reportAgeSec: REPORT_STALE_SEC + 1,
       now: NOW,
     });

@@ -7,8 +7,11 @@
  * the thresholds are reviewable in one place instead of scattered across JSX.
  */
 
+import { formatDuration } from './format';
 import type { ProcessSnapshot, SystemSnapshot } from './host';
 import type { QueueSnapshot } from './queues';
+import { serviceOf } from './services';
+import { type HostWatched, watchedAlerts } from './watched';
 
 export type AlertLevel = 'error' | 'warn' | 'info';
 
@@ -35,8 +38,6 @@ export interface Alert {
   scope: AlertScope;
 }
 
-/** A queue that has waited this long with nothing draining it is stuck. */
-export const WAITING_STALL_SEC = 30 * 60;
 /** A claimed row still `processing` after this is almost always a dead claim. */
 export const ACTIVE_STALL_SEC = 90 * 60;
 /** A running worker that hasn't written a line in this long, while work waits. */
@@ -69,6 +70,7 @@ export interface AlertInput {
    * from the Mac itself. Null or absent when they were read live.
    */
   reportAgeSec?: number | null;
+  watched?: HostWatched | null;
   now?: number;
 }
 
@@ -88,6 +90,7 @@ export function deriveAlerts({
   system: reportedSystem,
   queues,
   reportAgeSec = null,
+  watched = null,
   now = Date.now(),
 }: AlertInput): Alert[] {
   const out: Alert[] = [];
@@ -112,7 +115,20 @@ export function deriveAlerts({
   }
 
   for (const p of processes) {
-    if (!p.installed) continue;
+    // Switched off to stay off is somebody's decision, not a fault.
+    if (!p.installed || p.off) continue;
+
+    if (!p.running && p.loaded === false) {
+      out.push({
+        scope: { kind: 'process', id: p.id },
+        level: 'error',
+        // Under the name of a crash, so an incident open from before stays one.
+        code: 'down',
+        title: `${p.name} is switched off`,
+        detail: `Somebody unloaded it on the Mac; it did not crash. ${serviceOf(p.id)?.without ?? ''} Start it, or press "Leave it off" if that is meant: the page and the emails then let it be.`,
+      });
+      continue;
+    }
 
     // A scheduled job is not running most of the time, and that is health.
     // What can be wrong with it is that its last run failed, or that it has
@@ -125,7 +141,7 @@ export function deriveAlerts({
           level: 'error',
           code: 'failed-run',
           title: `${p.name}: the last run failed`,
-          detail: `launchd reports exit code ${p.lastExitCode}. Runs ${p.schedule.label} — check the log.`,
+          detail: `It ended with code ${p.lastExitCode}. It runs again by itself (${p.schedule.label}); if that fails too, its log says why.`,
         });
       }
       const since = ageSec(p.lastRunAt, now);
@@ -135,7 +151,7 @@ export function deriveAlerts({
           level: 'error',
           code: 'overdue',
           title: `${p.name} has not run for ${mins(since)}`,
-          detail: `It is meant to run ${p.schedule.label}. launchd is not starting it — restart it here, or \`launchctl kickstart\` it on the Mac.`,
+          detail: `It is meant to run ${p.schedule.label}, and the Mac is not starting it. Press "Run now"; if it stays late after that, its schedule needs mending.`,
         });
       }
       continue;
@@ -149,19 +165,19 @@ export function deriveAlerts({
         title: `${p.name} is not running`,
         detail:
           p.lastExitCode !== null && p.lastExitCode !== 0
-            ? `launchd reports exit code ${p.lastExitCode}. KeepAlive should have restarted it — check the log.`
-            : 'The launchd agent is loaded but has no PID.',
+            ? `It stopped with code ${p.lastExitCode} and has not come back by itself. Press Restart; if it stops again, its log says why.`
+            : 'It should be running and is not. Press Restart; if it stops again, its log says why.',
       });
       continue;
     }
 
-    if (p.stale) {
+    if (p.stale && !serviceOf(p.id)?.fresh) {
       out.push({
         scope: { kind: 'process', id: p.id },
         level: 'warn',
         code: 'stale-code',
         title: `${p.name} is running older code`,
-        detail: `Its source was edited after the process booted ${p.uptimeSec ? mins(p.uptimeSec) : '?'} ago. A merged fix does nothing until it restarts.`,
+        detail: `It started ${p.uptimeSec ? formatDuration(p.uptimeSec) : 'some time'} ago and the code has changed since: a fix does nothing here until it restarts.`,
       });
     }
 
@@ -194,7 +210,7 @@ export function deriveAlerts({
         level: 'error',
         code: 'silent',
         title: `${p.name} has been silent for ${mins(silence)}`,
-        detail: `${waiting} job(s) are waiting and nothing has been written to its log. The process is up but not working.`,
+        detail: `${waiting} jobs are waiting and it has written nothing to its log. It is up but not working. Press Restart.`,
       });
     }
   }
@@ -212,14 +228,21 @@ export function deriveAlerts({
     }
 
     const waitAge = ageSec(q.oldestWaitingAt, now);
-    if (q.waiting > 0 && waitAge !== null && waitAge > WAITING_STALL_SEC) {
+    // A long line that is moving is only a long line.
+    if (
+      q.waiting > 0 &&
+      q.active === 0 &&
+      q.patienceSec !== null &&
+      waitAge !== null &&
+      waitAge > q.patienceSec
+    ) {
       out.push({
         scope: { kind: 'queue', id: q.id },
         level: 'error',
         code: 'waiting',
         title: `${q.label}: ${q.waiting} waiting, oldest ${mins(waitAge)}`,
         detail:
-          'Nothing has claimed it. The worker for this queue is down, stuck, or starved by a queue above it.',
+          'Nothing has picked it up. Whatever does this work is stopped or stuck: look for it under Services and restart it.',
       });
     }
 
@@ -231,7 +254,7 @@ export function deriveAlerts({
         code: 'in-flight',
         title: `${q.label}: a row has been in flight for ${mins(activeAge)}`,
         detail:
-          'Most likely a claim left behind by a worker restart. It will never be picked up again — requeue it.',
+          'Most likely a worker was restarted with it in hand. Such a job is put back in line by itself after half an hour; one still here after that is worth a look in the log.',
       });
     }
 
@@ -241,7 +264,7 @@ export function deriveAlerts({
         level: 'info',
         code: 'failed',
         title: `${q.label}: ${q.failed24h} failed in 24h`,
-        detail: 'See the activity feed for the error.',
+        detail: 'What each one ran into is under Recent transitions, at the foot of the page.',
       });
     }
   }
@@ -255,7 +278,8 @@ export function deriveAlerts({
           level: 'error',
           code: 'disk',
           title: `Disk ${pct.toFixed(0)}% full`,
-          detail: 'A render writes hundreds of MB of scratch. This box will start failing jobs.',
+          detail:
+            'A film needs hundreds of MB while it is made, and jobs will start to fail. Files have to be cleared on the Mac.',
         });
       } else if (pct >= DISK_WARN_PCT) {
         out.push({
@@ -263,7 +287,7 @@ export function deriveAlerts({
           level: 'warn',
           code: 'disk',
           title: `Disk ${pct.toFixed(0)}% full`,
-          detail: 'Worth clearing before the next batch of renders.',
+          detail: 'Worth clearing on the Mac before the next batch of films.',
         });
       }
     }
@@ -274,7 +298,7 @@ export function deriveAlerts({
         level: 'warn',
         code: 'memory',
         title: `Memory ${system.memory.usedPct.toFixed(0)}% used`,
-        detail: 'Real-ESRGAN and DepthFlow both load models per job; swapping makes renders crawl.',
+        detail: 'Films are made slower until some is free again. Nothing to do unless it lasts.',
       });
     }
 
@@ -284,7 +308,7 @@ export function deriveAlerts({
         level: 'warn',
         code: 'cpu',
         title: `CPU ${system.cpuPct.toFixed(0)}% busy`,
-        detail: 'The box is oversubscribed — renders will take longer than their usual wall time.',
+        detail: 'Films take longer than usual. Nothing to do unless it lasts.',
       });
     }
 
@@ -298,6 +322,8 @@ export function deriveAlerts({
       });
     }
   }
+
+  if (watched && !offline) out.push(...watchedAlerts(watched, now));
 
   return out.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
 }
