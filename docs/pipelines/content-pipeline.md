@@ -1,0 +1,121 @@
+# The content pipeline — metro area, city, community, home
+
+How every part of a place's content is made, by whom, in what order, and what
+a change to it touches. The table itself is code
+(`apps/web/lib/content/parts.ts`); this page is how to read it and why it is
+the way it is. The rules are in CLAUDE.md §11. Read both before changing a
+step.
+
+Written 2026-12-25 from an audit of main `e871ca71a` (phase1302). The audit's
+notes are at the foot.
+
+## The four layers
+
+A change to content names its **part**, and every part has a **layer**: what
+making it again touches. A redo never reaches a layer above its own.
+
+| Layer | Parts | What a redo does |
+|---|---|---|
+| page | facts, a city's own figures, the page's figures and links, places around, translations, the cover | The page is written again. No film is touched, nobody reviews. |
+| lines | narration and cards, voice, music, the cut | The photographs and their order stay; the film is voiced and cut again. |
+| pictures | finding and fetching photographs, reading them, the board, the shots | A new board, and a person's pass on /review. |
+| research | which places a film tells | The film is made again: for a new place, or one the owner names. |
+
+These are the owner's own rulings made structure: a redo of the lines keeps
+the photographs (2026-12-22), a passed board is never planned again
+(2026-12-22), a page's gaps are pipeline work (2026-12-02).
+
+## The steps, in order
+
+`pnpm tour <slug> [--city | --area] --steps …` runs them
+(`scripts/admin/run-community-tour.ts`). "By" is who does the work: every job
+a model does with words is the Codex plan's; the photo model reads
+photographs; the voice model speaks; the rest is the map, the Mac or plain
+code.
+
+| # | Part | By | Community | City | Metro area | Layer |
+|---|---|---|---|---|---|---|
+| 0 | Choosing what is next | code | FMLS sold volume, one ranking | FMLS sold volume | the Census list of metro areas | — |
+| 1 | Research: which places, what angle | Codex | `research` | `research` | `research` | research |
+| 2 | Facts: good to know, trade-off | Codex | asked beside the research | — | — | page |
+| 3 | A city's own figures | Codex, Census | — | `profile` | — | page |
+| 4 | Finding each place on the map | Google Maps | `resolve` | `resolve` | `resolve` | pictures |
+| 5 | Photographs | Google, own sites, schools, listings | `photos` `ingest` `listings` `schools` | `photos` `commons` `ingest` `listings` | `photos` `listings` | pictures |
+| 6 | Reading each photograph as it comes in | photo model | `tag` | `tag` | `tag` | pictures |
+| 7 | More pictures searched for; one scene once | Codex, Maps | — | `shots` `fingerprint` | `fingerprint` | pictures |
+| 8 | Places around, each with a sentence | Maps, a model | `around` | `page` | — | page |
+| 9 | The board: which pictures, in what order | rules, photo model | `plan` | `plan` | `plan` | pictures |
+| 10 | The lines: narration and cards | Codex | `plan`, `retell` | `script`, `cards`, `section` | `script` | lines |
+| ★ | The board is reviewed on /review | a person | | | | |
+| 11 | Each photograph made a shot | the Mac | `generate` | `generate` | `generate` | pictures |
+| 12 | The page's figures, links and cover | code | `explore` | `page` | — | page |
+| 13 | Voice, music and the cut | voice model, the Mac | `assemble` | `assemble` | `assemble` | lines |
+| 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
+| 15 | On show | code | by the pass | by the pass | never (off air) | — |
+
+A **home** is not in the table: nothing of a home is made by a model.
+`refresh-fmls-listings.ts` brings the Active homes of filmed communities in
+four times a day, the phone plays their photographs, and a weekly job
+(`build-community-facts.ts`) counts them into a community's and a city's
+figures.
+
+## Versions and stamps
+
+- `apps/web/lib/content/versions.ts` — a **track** for every prompt and rule
+  set: numbered versions, when each began, what it changed (English and
+  Chinese, as /review prints it).
+- `versions.test.ts` holds each prompt track's newest version to the prompt
+  asked today. Change the wording and it fails until the new wording has a
+  row. `NOT_YET` in that test names the prompts with no track so far.
+- `content_stamps` — one row each time a part is made for a place: level,
+  place, track, version, model, run. Written by the runner as a step ends
+  (`stamps.ts`), or by the part itself (a community's facts).
+- What was made before stamps were kept gets a version from when it was made
+  (`versionAt`): 0 when that is before a track's first version.
+
+"Which places are behind version N of part X" is a read of the stamps. The
+redo is that part, for those places.
+
+## Changing something
+
+1. Name the part and its layer. If it is not clear which part a change
+   belongs to, the change is two changes.
+2. Try it on a few places with nothing written, the same ones before and
+   after. Show the owner both when a buyer would see the difference.
+3. Add the version row. New content is made with it from then on.
+4. Places already made stay as they are until the owner orders that part
+   again — count and price first.
+
+## What the audit found (2026-12-25)
+
+Kept here because each item is a reason for a rule above; the phases that
+mend them are in DEVLOG from phase1302 on.
+
+**Who does the work.** Research, facts, lines and translation were on the
+Codex plan at all three levels. Jobs with words still on a paid model: the
+sentence under a place on a page (`around.ts`, `city-around.ts`), a line said
+again without a removed place (`film-recut.ts`), a music track's title
+(`lyria.ts`), the retired city story step, and a community's `research` and
+`plan` when started from the admin page, which then ran on Vercel with Gemini.
+`codex-only.test.ts` lists them; the list only gets shorter.
+
+**Facts.** Asked only inside the research step, so a community researched
+earlier and taken to a board later was never asked alone; a failed ask was a
+line in a log; the page's gate did not look for facts; a city and a metro area
+had no such part.
+
+**Versions.** Only a community's research had them. Everything else had a
+date at most, and a city's run is used again for a re-telling, so its dates do
+not describe the film on show.
+
+**Coupling.** A city's script was written onto the live row before any
+review, and planned again after the pass. The four inputs of a community's
+page (safety, highway, values, commute) were uncommitted files in one
+checkout. A shot's clip is one row a photo and engine, shared by every film.
+The same step is separate code at each level in nine places, so a rule
+reached one level at a time.
+
+**State that day.** 547 communities and 55 cities on show, two metro areas
+off air. Research behind the films on show: v4 62, v6 196, v7–v10 289, none on
+v11 or v12. 539 of 547 communities had facts. 1,304 communities researched and
+waiting for a board.

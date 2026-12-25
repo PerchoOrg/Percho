@@ -2447,6 +2447,42 @@ export type Database = {
           },
         ]
       }
+      content_stamps: {
+        Row: {
+          basis: string
+          id: number
+          level: string
+          made_at: string
+          model: string | null
+          place_id: string
+          run_id: string | null
+          track: string
+          version: number
+        }
+        Insert: {
+          basis?: string
+          id?: never
+          level: string
+          made_at?: string
+          model?: string | null
+          place_id: string
+          run_id?: string | null
+          track: string
+          version: number
+        }
+        Update: {
+          basis?: string
+          id?: never
+          level?: string
+          made_at?: string
+          model?: string | null
+          place_id?: string
+          run_id?: string | null
+          track?: string
+          version?: number
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           card_id: string | null

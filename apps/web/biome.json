@@ -9,6 +9,7 @@
       "lib/supabase/database.types.ts",
       "data/rent-by-zip.json",
       "data/metro-county-shapes.json",
+      "lib/poi/stamp-mark-template.json",
       "public/demos/**"
     ]
   },
