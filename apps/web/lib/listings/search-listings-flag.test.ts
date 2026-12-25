@@ -6,26 +6,35 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * the database for that app. This fake records which tables were queried.
  */
 const tables: string[] = [];
-/** Every `.in()` filter, as `[column, values]`. */
-const inFilters: Array<[string, unknown]> = [];
 /** Every `.eq()` filter, as `table.column=value`. */
 const eqFilters: string[] = [];
+/** Every `.or()` filter: how homes are matched. */
+const orFilters: string[] = [];
+/** The whole communities table's names, films or none, as `search-place.ts` reads it. */
+let named: { id: string; name: string; city: string }[] = [];
 
 /** Every read in `search.ts` ends in `.limit()`, so that is where it resolves. */
 function fakeQuery(table: string): unknown {
   const chain: Record<string, unknown> = {};
-  for (const m of ['select', 'not', 'or', 'ilike', 'gte', 'lte', 'order']) {
+  let rows: unknown[] = [];
+  for (const m of ['select', 'not', 'gte', 'lte', 'order']) {
     chain[m] = () => chain;
   }
+  chain.or = (filter: string) => {
+    orFilters.push(filter);
+    return chain;
+  };
+  chain.ilike = (column: string, pattern: string) => {
+    const like = new RegExp(`^${pattern.replaceAll('%', '.*')}$`, 'i');
+    if (table === 'communities')
+      rows = named.filter((c) => like.test(column === 'city' ? c.city : c.name));
+    return chain;
+  };
   chain.eq = (column: string, value: unknown) => {
     eqFilters.push(`${table}.${column}=${String(value)}`);
     return chain;
   };
-  chain.in = (column: string, values: unknown) => {
-    inFilters.push([column, values]);
-    return chain;
-  };
-  chain.limit = () => Promise.resolve({ data: [], error: null });
+  chain.limit = () => Promise.resolve({ data: rows, error: null });
   return chain;
 }
 
@@ -53,9 +62,26 @@ vi.mock('@/lib/cities/detail', () => ({
     ]),
 }));
 
-vi.mock('@/lib/communities/list', () => ({
-  fetchCommunityListCards: async () => [{ id: 'filmed-1' }, { id: 'filmed-2' }],
-}));
+/** Filmed communities, as many as were on show on 2026-12-25 and those the tests ask for. */
+const card = (id: string, name: string, city: string, zip = '30005') => ({
+  id,
+  slug: id,
+  name,
+  city,
+  state: 'GA',
+  coverPath: null,
+  zip,
+  lat: 34,
+  lng: -84.2,
+});
+const filmed = [
+  ...Array.from({ length: 460 }, (_, i) => card(`plain-${i}`, `Aaaa ${i}`, 'Nowhere')),
+  card('harvest-park', 'Harvest Park', 'Suwanee', '30024'),
+  card('river-walk', 'River Walk', 'Johns Creek'),
+  card('walden-park', 'Walden Park', 'Cumming'),
+  { ...card('far-off', 'Zebulon Far', 'Savannah'), lat: 32.1, lng: -81.1 },
+];
+vi.mock('@/lib/communities/list', () => ({ fetchCommunityListCards: async () => filmed }));
 
 const { mapEntities, searchEntities } = await import('./search');
 
@@ -63,47 +89,71 @@ const BOUNDS = { minLat: 33.6, maxLat: 34.1, minLng: -84.6, maxLng: -84.1 };
 
 beforeEach(() => {
   tables.length = 0;
-  inFilters.length = 0;
   eqFilters.length = 0;
+  orFilters.length = 0;
+  named = [];
 });
 
 describe('searchEntities / mapEntities — the listings option', () => {
-  it('reads listings and communities by default', async () => {
-    await searchEntities('oak');
-    // The second communities read is the misspelling fallback (phase657).
-    expect(tables.sort()).toEqual(['communities', 'communities', 'k12_schools', 'listings']);
+  it('reads listings by default', async () => {
+    await searchEntities('harvest');
+    expect(tables.sort()).toEqual(['k12_schools', 'listings']);
   });
 
   it('search with listings off never touches the listings table', async () => {
-    const res = await searchEntities('oak', { listings: false });
-    expect(tables.sort()).toEqual(['communities', 'communities', 'k12_schools']);
+    const res = await searchEntities('harvest', { listings: false });
+    expect(tables.sort()).toEqual(['k12_schools']);
     expect(res.listings).toEqual([]);
   });
 
   it('the map with listings off never touches the listings table', async () => {
     const res = await mapEntities(BOUNDS, { listings: false });
-    expect(tables).toEqual(['communities']);
+    expect(tables).toEqual([]);
     expect(res.listings).toEqual([]);
   });
 
-  it('the map still reads both by default', async () => {
+  it('the map still reads them by default', async () => {
     await mapEntities(BOUNDS);
-    expect(tables.sort()).toEqual(['communities', 'listings']);
+    expect(tables).toEqual(['listings']);
+  });
+
+  it('a listing number finds the home that carries it, and nothing by address', async () => {
+    await searchEntities('7866306');
+    expect(orFilters).toEqual(['mls_number.eq.7866306']);
   });
 });
 
-describe('searchEntities / mapEntities — only communities with a video', () => {
-  it('search limits the community read to the grid set', async () => {
-    await searchEntities('oak', { listings: false });
-    expect(inFilters).toEqual([
-      ['id', ['filmed-1', 'filmed-2']],
-      ['id', ['filmed-1', 'filmed-2']],
-    ]);
+describe('searchEntities — filmed communities (phase1284)', () => {
+  const found = async (q: string) =>
+    (await searchEntities(q, { listings: false })).communities.map((c) => c.id);
+
+  it('finds one by its name, its city, or both together', async () => {
+    expect(await found('river walk')).toEqual(['river-walk']);
+    expect(await found('johns creek')).toEqual(['river-walk']);
+    expect(await found('riverwalk johns creek')).toEqual(['river-walk']);
   });
 
-  it('the map limits the community read to the same set', async () => {
-    await mapEntities(BOUNDS, { listings: false });
-    expect(inFilters).toEqual([['id', ['filmed-1', 'filmed-2']]]);
+  it('forgives a misspelling whichever film it is, not only of the first hundred', async () => {
+    expect(await found('harvesr')).toEqual(['harvest-park']);
+    expect(tables.filter((t) => t === 'communities')).toHaveLength(2);
+  });
+
+  it('never answers a community without a film with one of a like name', async () => {
+    named = [{ id: 'w', name: 'Waldon Park', city: 'Buford' }];
+    const res = await searchEntities('waldon park', { listings: false });
+    expect(res.communities).toEqual([]);
+    expect(res.place).toMatchObject({ kind: 'community', communityId: 'w' });
+    named = [];
+    expect(await found('waldon park')).toEqual(['walden-park']);
+  });
+
+  it('the map draws those inside its bounds, a hundred at most', async () => {
+    const res = await mapEntities(BOUNDS, { listings: false });
+    expect(res.communities).toHaveLength(100);
+    const south = { minLat: 32, maxLat: 32.5, minLng: -81.5, maxLng: -81 };
+    expect((await mapEntities(south, { listings: false })).communities.map((c) => c.id)).toEqual([
+      'far-off',
+    ]);
   });
 });
 
@@ -130,7 +180,7 @@ describe('searchEntities — cities (phase409)', () => {
 describe('searchEntities — a ZIP (phase410)', () => {
   it('matches communities and schools by ZIP, and no city by name', async () => {
     const res = await searchEntities('30024', { listings: false });
-    expect(eqFilters).toContain('communities.zip=30024');
+    expect(res.communities.map((c) => c.id)).toEqual(['harvest-park']);
     expect(eqFilters).toContain('k12_schools.zip=30024');
     expect(res.cities).toEqual([]);
   });

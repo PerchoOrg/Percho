@@ -30,3 +30,32 @@ export async function readAllPages<T>(
     if (rows.length < PAGE_ROWS) return out;
   }
 }
+
+/**
+ * How many ids one request carries. They travel in its address, 39 characters
+ * each: the database refuses it between 600 and 700 (27 KB), and Node on the
+ * Mac fails from about 395 (measured 2026-12-25, phase1284).
+ */
+export const BATCH_IDS = 100;
+
+/**
+ * Every row `read` finds for a list of ids that grows with the catalogue: a
+ * batch of ids at a time, each batch in pages. The query needs a stable
+ * `.order()`, as for `readAllPages`; the answers follow the ids' batches, so
+ * an order across all of them is the caller's to make. Throws like it too.
+ */
+export async function readByIds<T>(
+  ids: readonly string[],
+  read: (
+    batch: string[],
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const batches: string[][] = [];
+  for (let i = 0; i < ids.length; i += BATCH_IDS) batches.push(ids.slice(i, i + BATCH_IDS));
+  const rows = await Promise.all(
+    batches.map((batch) => readAllPages((from, to) => read(batch, from, to))),
+  );
+  return rows.flat();
+}

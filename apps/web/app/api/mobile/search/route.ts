@@ -19,7 +19,7 @@
  */
 
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
-import { resolveSearchPlace, searchCandidates } from '@/lib/listings/search-place';
+import { searchCandidates } from '@/lib/listings/search-place';
 import { timed } from '@/lib/site-health/timed';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
@@ -44,9 +44,7 @@ export const GET = timed('/api/mobile/search', 'GET', async function GET(req: Re
     // No filmed place came back — schools or homes may have ("roswell"
     // finds Roswell High School), but the buyer asked for a place.
     const noPlace = result.cities.length + result.communities.length === 0;
-    const place = noPlace ? await placeOrNull(result.q) : null;
-    if (place) result.place = place;
-    if (noPlace && place?.kind !== 'city') {
+    if (noPlace && result.place?.kind !== 'city') {
       const candidates = await candidatesOrNone(result.q);
       if (candidates.length > 0) result.candidates = candidates;
     }
@@ -70,16 +68,6 @@ async function logSearch(r: SearchResultDTO): Promise<void> {
       place_kind: r.place?.kind ?? null,
     });
   if (error) console.warn('[mobile-search] log write failed', error.message);
-}
-
-/** What the words named is extra: a failed read leaves the search as it was. */
-async function placeOrNull(q: string) {
-  try {
-    return await resolveSearchPlace(q);
-  } catch (err) {
-    console.warn('[mobile-search] place read failed', err instanceof Error ? err.message : err);
-    return null;
-  }
 }
 
 /** Extra, like the place: a failed read leaves the plain request button. */

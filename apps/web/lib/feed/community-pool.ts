@@ -21,7 +21,7 @@
 import type { SpotlightBy } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
-import { readAllPages } from '@/lib/supabase/paginate';
+import { readByIds } from '@/lib/supabase/paginate';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type {
@@ -279,26 +279,30 @@ export async function fetchCommunityPoolByIds(ids: string[]): Promise<PoolCommun
   if (ids.length === 0) return [];
   // Uncached — see `fetchCommunityPool`.
   const supabase = createUncachedAnonClient();
-  const { data, error } = await supabase
-    .from('communities')
-    // Same column list as the paged read, minus `boundary` — see the header.
-    .select(
-      'id, slug, name, city, state, county, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng, profile',
-    )
-    .eq('status', 'active')
-    .not('cover_storage_path', 'is', null)
-    .in('id', ids);
-
-  // A failed read here must not take the feed down: this is a dev-only ordering
-  // aid, and the funnel's real community page is fetched separately.
-  if (error) {
+  let rows: CommunityPoolRow[];
+  try {
+    // In batches (phase1284): the phone's feed asks for every filmed community,
+    // and past 600-odd ids one request is refused — a feed with none of them.
+    rows = (await readByIds(ids, (batch, from, to) =>
+      supabase
+        .from('communities')
+        // Same column list as the paged read, minus `boundary` — see the header.
+        .select(
+          'id, slug, name, city, state, county, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng, profile',
+        )
+        .eq('status', 'active')
+        .not('cover_storage_path', 'is', null)
+        .in('id', batch)
+        .order('id')
+        .range(from, to),
+    )) as CommunityPoolRow[];
+  } catch (err) {
     console.warn(
       '[feed] community-by-id fetch failed, serving the paged window only:',
-      error.message,
+      err instanceof Error ? err.message : err,
     );
     return [];
   }
-  const rows = (data ?? []) as CommunityPoolRow[];
   // Same counts as the paged read. Omitting them here would make a by-id card
   // (the dev sampler's path, and the owner's device) show WEAKER facts than the
   // identical card served from the page window.
@@ -318,12 +322,12 @@ export async function fetchHomesForSale(communityIds: string[]): Promise<Map<str
   if (communityIds.length === 0) return out;
   const supabase = createUncachedAnonClient();
   try {
-    const rows = await readAllPages<{ community_id: string | null }>((from, to) =>
+    const rows = await readByIds<{ community_id: string | null }>(communityIds, (batch, from, to) =>
       supabase
         .from('listings')
         .select('community_id')
         .eq('status', 'active')
-        .in('community_id', communityIds)
+        .in('community_id', batch)
         .order('id')
         .range(from, to),
     );
