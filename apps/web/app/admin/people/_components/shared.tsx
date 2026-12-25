@@ -96,7 +96,6 @@ export function Lists({ lists, side }: { lists: ListSeen[]; side: 'agent' | 'buy
       ]}
       rows={lists.map((l) => ({
         key: l.id,
-        id: `list-${l.id}`,
         cells: [
           side === 'agent' ? (
             <span key="n" className="font-medium">
@@ -117,25 +116,9 @@ export function Lists({ lists, side }: { lists: ListSeen[]; side: 'agent' | 'buy
           l.liked || '',
           l.maybe || '',
           l.passed || '',
-          l.brief ? (
-            <Link
-              key="p"
-              href={`/admin/people/pages#list-${l.id}`}
-              className="text-green underline"
-            >
-              What they did
-            </Link>
-          ) : (
-            <a
-              key="p"
-              href={`/p/${l.code}?preview=1`}
-              target="_blank"
-              rel="noreferrer"
-              className="text-green underline"
-            >
-              The list ↗
-            </a>
-          ),
+          <Link key="p" href={`/admin/people/pages/${l.id}`} className="text-green underline">
+            What they did
+          </Link>,
         ],
       }))}
     />

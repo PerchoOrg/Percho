@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 01:29 UTC — phase1266: Buyer pages are Client pages — every list any agent sent, together and one by one
+
+**Owner**: 「buyer pages 可以generalize 吗」. Read as the third page of Buyers & agents: it showed the six lists made by hand for one buyer (`community_picks.brief`), though every Community Picks list has recorded the same acts since 2026-12-18. The filter was the page's own; nothing in the app or on `/p/<code>` changes.
+**Actions**
+- `lib/picks/pages-read.ts`: every list, any agent's, with its readout. Cities on a list are read too (their reactions are a table of their own, and a list names a city by its geo unit, `city:suwanee-ga` — found by drawing the page, not by the types: the id is a string either way). `readout` takes what the answer rows keep — tour played, homes opened — so the three lists opened before acts were recorded are not blank.
+- `/admin/people/pages`: how far clients get (sent, opened, played a tour, looked at homes, answered, came back), what they answered and why they passed, the places they went for across pages, then a row a page; by agent, and any step opens the pages behind it. `/admin/people/pages/<id>` is one client: what the block on the old page said, on a page of its own. The search box, an agent's lists and a buyer's lists all lead there.
+- The demo account's page is under its own name and out of the counts.
+**What it says**: 13 pages with clients, 8 opened, 6 played a tour, 3 looked at homes, 3 answered, 1 came back another day. Eight of the fifteen are the owner's own lists, some of them tries; Vivian's seven are the real ones.
+**Checks**: typecheck clean; tests for the steps, the places across pages and the older lists; biome clean on the files touched. Drawn locally with names masked; not opened behind the sign-in.
+**Not this**: letting an agent make a page to order from what a buyer asks for is still a script (`buyer:brief`); asked of him.
+
 ## 2026-12-25 01:09 UTC — phase1264.1: /review names all three levels, a level with none too
 
 **Owner**: 「review页面没有city类别？」 No city board waits today (45 are on show; the two `city` rows in review are the areas), and a level with nothing in the queue was left off the row (`QueueHead.tsx`). Metro areas, Cities and Communities now always stand there, with 0 where there is none.

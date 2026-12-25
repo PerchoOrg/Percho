@@ -162,4 +162,34 @@ describe('readout', () => {
       'Watched Harvest Park to the end',
     ]);
   });
+
+  it('reads a list opened before acts were recorded from what its answers kept', () => {
+    const old = readout({
+      places,
+      reactions: [
+        {
+          placeId: 'h',
+          verdict: 'like',
+          passReason: null,
+          note: null,
+          watchedAt: at(11, 0),
+          openedHomes: ['a', 'b'],
+        },
+      ],
+      events: [],
+      dayOf,
+    });
+    expect(old.places[0]).toMatchObject({ played: true, watched: 0, homes: 2, answer: 'like' });
+    expect(old).toMatchObject({ opens: 0, played: 1, liked: 1 });
+    // The same homes told by both are counted once.
+    const both = readout({
+      places,
+      reactions: [
+        { placeId: 'h', verdict: null, passReason: null, note: null, openedHomes: ['a'] },
+      ],
+      events: [ev(at(18, 0), 'home', 'h', { home: 'a' })],
+      dayOf,
+    });
+    expect(both.places[0]?.homes).toBe(1);
+  });
 });

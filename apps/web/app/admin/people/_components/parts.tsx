@@ -87,7 +87,7 @@ export function Table({
   empty = 'Nothing yet.',
 }: {
   head: string[];
-  rows: { key: string; id?: string; cells: React.ReactNode[] }[];
+  rows: { key: string; cells: React.ReactNode[] }[];
   empty?: string;
 }) {
   if (rows.length === 0) return <p className="m-0 text-ink2 text-sm">{empty}</p>;
@@ -105,11 +105,7 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr
-              key={r.key}
-              id={r.id}
-              className="scroll-mt-16 border-line/60 border-b align-top last:border-0 target:bg-green/10"
-            >
+            <tr key={r.key} className="border-line/60 border-b align-top last:border-0">
               {r.cells.map((c, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a cell's position is its identity
                 <td key={i} className="px-2 py-1.5 tabular-nums">
