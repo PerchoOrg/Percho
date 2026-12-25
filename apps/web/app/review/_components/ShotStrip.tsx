@@ -6,6 +6,7 @@
  */
 import type { BoardGroup } from '@/lib/review/board-view';
 import type { BoardShot } from '@/lib/review/boards';
+import { useWords } from './lang';
 
 export function ShotStrip({
   shots,
@@ -19,6 +20,7 @@ export function ShotStrip({
   whole?: boolean;
   onOpen: (n: number) => void;
 }) {
+  const w = useWords();
   return (
     <div className="flex flex-wrap gap-x-2.5 gap-y-3 [--shot:72px] sm:[--shot:104px]">
       {groups.map((g) => (
@@ -34,7 +36,7 @@ export function ShotStrip({
                 key={s.n}
                 type="button"
                 onClick={() => onOpen(s.n)}
-                aria-label={`Photo ${s.n}${s.label ? `, ${s.label}` : ''}`}
+                aria-label={w.photoAria(s.n, s.label)}
                 className="block w-[--shot] shrink-0 p-0 text-left"
               >
                 <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-md bg-line outline-[3px] hover:outline hover:outline-green">

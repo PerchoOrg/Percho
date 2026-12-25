@@ -10,6 +10,7 @@ import type { BoardShot } from '@/lib/review/boards';
 import type { Mark } from '@/lib/review/photo-marks';
 import { useEffect } from 'react';
 import { ReasonPicker } from './ReasonPicker';
+import { useWords } from './lang';
 
 export function ShotViewer({
   shots,
@@ -30,6 +31,7 @@ export function ShotViewer({
   onClose: () => void;
 }) {
   const last = shots.length;
+  const w = useWords();
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -46,9 +48,9 @@ export function ShotViewer({
   if (!shot) return null;
   const say = groups.find((g) => n >= g.from && n <= g.to)?.say;
   const details = [
-    shot.kind ? `${shot.kind}${shot.distance ? ` ${shot.distance}` : ''}` : '',
-    shot.source,
-    shot.paid ? 'AI motion' : '',
+    shot.kind ? `${w.term(shot.kind)}${shot.distance ? ` ${shot.distance}` : ''}` : '',
+    w.term(shot.source),
+    shot.paid ? w.aiMotion : '',
     shot.photoId.slice(0, 8),
   ].filter(Boolean);
   const arrow =
@@ -63,7 +65,7 @@ export function ShotViewer({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Shot ${n}`}
+        aria-label={w.shotAria(n)}
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-xl bg-surface md:flex-row md:overflow-hidden lg:max-w-7xl"
       >
@@ -89,18 +91,16 @@ export function ShotViewer({
             >
               →
             </button>
-            <span className="text-ink2">
-              {n} of {last}
-            </span>
+            <span className="text-ink2">{w.nOf(n, last)}</span>
             <button type="button" onClick={onClose} className={`ml-auto ${arrow}`}>
-              Close
+              {w.close}
             </button>
           </div>
-          <div className="font-semibold">{shot.label || 'No name'}</div>
+          <div className="font-semibold">{shot.label || w.noName}</div>
           <div className="text-ink2 text-xs">{details.join(' · ')}</div>
           {shot.flag ? (
             <div className={`text-xs ${shot.flagBad ? 'text-red-700' : 'text-ink2'}`}>
-              {shot.flag}
+              {w.term(shot.flag)}
             </div>
           ) : null}
           {shot.card ? (

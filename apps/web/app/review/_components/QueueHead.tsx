@@ -6,58 +6,29 @@
 import type { QueueItem } from '@/lib/review/boards';
 import {
   LEVELS,
-  LEVEL_WORDS,
   type QueueKey,
   type QueueParams,
   citiesAmong,
   queueHref,
 } from '@/lib/review/queue-view';
 import Link from 'next/link';
+import type { ReviewWords } from '../words';
 import { QueueFind } from './QueueFind';
 
-/** One tab per queue; `act` = a person's turn, the rest wait on the Mac. */
+/**
+ * One tab per queue; `act` = a person's turn, the rest wait on the Mac. What
+ * each is called and the line under it are in `words.ts` (`queues`).
+ */
 export const QUEUES: Array<{
   key: QueueKey;
-  title: string;
   states: QueueItem['state'][];
   act: boolean;
-  hint: string;
 }> = [
-  {
-    key: 'review',
-    title: 'To review',
-    states: ['review'],
-    act: true,
-    hint: 'Your turn. Tap any photo that is wrong, then Pass or Send back.',
-  },
-  {
-    key: 'fixing',
-    title: 'Fixing',
-    states: ['fixing'],
-    act: false,
-    hint: 'Nothing to do. The Mac is replacing the photos sent back; the board returns to To review.',
-  },
-  {
-    key: 'rendering',
-    title: 'Rendering',
-    states: ['rendering'],
-    act: false,
-    hint: 'Nothing to do. The Mac is making the film; it goes on show when ready.',
-  },
-  {
-    key: 'show',
-    title: 'On show',
-    states: ['live', 'show'],
-    act: false,
-    hint: 'Every film on show. Open one to watch it; send it back if something is wrong.',
-  },
-  {
-    key: 'waiting',
-    title: 'Need photos',
-    states: ['waiting'],
-    act: false,
-    hint: 'Parked: too few photos inside the community, or a shot with no better photo to take. Open one to see why, and review it again if you would pass it.',
-  },
+  { key: 'review', states: ['review'], act: true },
+  { key: 'fixing', states: ['fixing'], act: false },
+  { key: 'rendering', states: ['rendering'], act: false },
+  { key: 'show', states: ['live', 'show'], act: false },
+  { key: 'waiting', states: ['waiting'], act: false },
 ];
 
 /** The queues as count tiles, always on top, so every queue is one tap away on a phone. */
@@ -65,7 +36,8 @@ export function Tabs({
   on,
   items,
   params,
-}: { on: QueueKey | 'activity'; items: QueueItem[]; params: QueueParams }) {
+  w,
+}: { on: QueueKey | 'activity'; items: QueueItem[]; params: QueueParams; w: ReviewWords }) {
   // Level, city and view go with you from queue to queue; a name was typed for one.
   const queue = (q: QueueKey) =>
     queueHref(params, {
@@ -95,23 +67,19 @@ export function Tabs({
                 {n}
               </div>
               <div className={`mt-1 text-[11.5px] leading-tight ${active ? '' : 'text-ink2'}`}>
-                {q.title}
+                {w.queues[q.key].title}
               </div>
             </Link>
           );
         })}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3 text-[13px]">
-        <span className="text-ink2">
-          {on === 'activity'
-            ? 'Who reviewed what this week.'
-            : QUEUES.find((q) => q.key === on)?.hint}
-        </span>
+        <span className="text-ink2">{on === 'activity' ? w.activityHint : w.queues[on].hint}</span>
         <Link
           href={queueHref(params, { view: 'activity' })}
           className={`shrink-0 ${on === 'activity' ? 'font-semibold text-ink' : 'text-green underline'}`}
         >
-          Activity
+          {w.activity}
         </Link>
       </div>
     </div>
@@ -119,7 +87,11 @@ export function Tabs({
 }
 
 /** What to narrow the queue to, and how to draw it. */
-export function Narrow({ params, inQueue }: { params: QueueParams; inQueue: QueueItem[] }) {
+export function Narrow({
+  params,
+  inQueue,
+  w,
+}: { params: QueueParams; inQueue: QueueItem[]; w: ReviewWords }) {
   // All three, a level with none too: left out, it reads as one that does not exist.
   const levels = LEVELS.map((l) => ({
     key: l,
@@ -134,7 +106,7 @@ export function Narrow({ params, inQueue }: { params: QueueParams; inQueue: Queu
   return (
     <div className="mb-3 flex flex-wrap items-center gap-1.5">
       <Link href={queueHref(params, { level: undefined })} className={chip(!params.level)}>
-        All {inQueue.length}
+        {w.all(inQueue.length)}
       </Link>
       {levels.map((l) => (
         <Link
@@ -142,7 +114,7 @@ export function Narrow({ params, inQueue }: { params: QueueParams; inQueue: Queu
           href={queueHref(params, { level: l.key })}
           className={chip(params.level === l.key)}
         >
-          {LEVEL_WORDS[l.key].many} {l.n}
+          {w.levels[l.key].many} {l.n}
         </Link>
       ))}
       <QueueFind
@@ -155,17 +127,17 @@ export function Narrow({ params, inQueue }: { params: QueueParams; inQueue: Queu
           href={queueHref(params, { sort: params.sort === 'new' ? 'old' : 'new' })}
           className="whitespace-nowrap text-[13px] text-green underline"
         >
-          {params.sort === 'new' ? 'Newest first ⇅' : 'Oldest first ⇅'}
+          {params.sort === 'new' ? w.newestFirst : w.oldestFirst}
         </Link>
         <div className="flex overflow-hidden rounded-lg border border-line">
           <Link href={queueHref(params, { view: 'list' })} className={side(params.view === 'list')}>
-            List
+            {w.list}
           </Link>
           <Link
             href={queueHref(params, { view: 'cards' })}
             className={side(params.view === 'cards')}
           >
-            Cards
+            {w.cards}
           </Link>
         </div>
       </div>
@@ -178,21 +150,20 @@ export function Pages({
   page,
   pages,
   total,
-}: { params: QueueParams; page: number; pages: number; total: number }) {
+  w,
+}: { params: QueueParams; page: number; pages: number; total: number; w: ReviewWords }) {
   const step = 'rounded-lg border border-line bg-surface px-3 py-1.5';
   return (
     <div className="flex items-center justify-center gap-3 py-2 text-[13px]">
       {page > 1 ? (
         <Link href={queueHref(params, { page: page - 1 })} className={`${step} hover:border-green`}>
-          ← Previous
+          {w.previous}
         </Link>
       ) : null}
-      <span className="text-ink2">
-        Page {page} of {pages} · {total} in all
-      </span>
+      <span className="text-ink2">{w.pageOf(page, pages, total)}</span>
       {page < pages ? (
         <Link href={queueHref(params, { page: page + 1 })} className={`${step} hover:border-green`}>
-          Next →
+          {w.next}
         </Link>
       ) : null}
     </div>

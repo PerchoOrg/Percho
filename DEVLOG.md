@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 04:31 UTC — phase1270: /review in English or Chinese, the reviewer's choice; "Not this place" — where a mis-filed photo could still be used
+
+**Owner**, after phase1269 merged: 「能不能给review页面也支持中文？？」, and on the question it left: 「挂错地方不是全局的问题 有可能在别的地方用吗？」
+**Chinese** (`app/review/words.ts`, `read-lang.ts`, `_components/lang.tsx`):
+- A 中文 · English switch at the top of every /review page. The choice is a cookie (`percho-review-lang`, whole site, a year), so the parts drawn on the server follow it as the browser's do; with no choice made, a browser that puts Chinese first gets Chinese. The console's bar and every other admin page stay English; CLAUDE.md §1 and ARCHITECTURE.md say so.
+- Everything /review itself words: the five queues and their lines, filters, pages, the photo page and its bar and confirmations, the large view, the two kinds and every reason with its line, the board page, the on-show page, the activity tab, dates (`12月24日 19:12`, `3 小时前`, Eastern as before). The words the server puts on a shot (`In community`, `Street View`, `Map pin NOT removed`) are looked up (`term`); one it does not know is shown as it came.
+- As written in both: places and people, the lines a film speaks, a board's note from the pipeline, an error from the server. Stored is English: a reason goes to `film_board_marks` as its English label, so the Dashboard and old marks read the same.
+- English is as it was, word for word, but two: the board page's kind tag says "Metro area" for an area (was "City"), as the other heads do. The activity rows carry what was done (`did`, `shots`) instead of English words (`readActivity`, `boards.ts`).
+**His question — can a photo under the wrong name be used elsewhere?** The 141 "Not this place" marks are three different things:
+- *Filed under the wrong place* (~50): River Ridge High labelled Woodstock High, the Dallas, Texas library for Dallas, Georgia, Gus's Fried Chicken as Publix, Julianna's door for The Freakin Incan, a Tallahassee bus. A photo is only ever shown under the place it is filed under, so every other film that uses that place shows it under the same wrong name. Nowhere is it right; out wherever that place is shown loses nothing.
+- *A real place, shown as the community's own* (~30): a public park's playground, a town-square fountain, the downtown skyline, another complex's pool, labelled "in community". The photo is right for that park or square, and other films that use it are right to. Film-only, as now.
+- *Not recognisably the place* (~25): treetops, an empty infield, a poster inside the school. That is "Tells a buyer nothing" now, and out everywhere already.
+- 13 of the 123 photos marked so are on boards of two or more places today.
+- So "Not this place" cannot be made global as one button: it would take the second kind's good photos out of other films. Proposed to him: split it — "Wrong name: it is somewhere else" under bad photo (out wherever that place is shown), and "Not this community's own" under good photo (this film only). Not built; his word awaited.
+**Checks**: see below. Drawn on a local page outside the sign-in with made-up shots, in both languages (Chrome headless, 1280 wide); the switch driven through the DevTools protocol: a Chinese browser starts in Chinese, English is chosen and kept after a reload, and back. A cookie set for `/review` alone could not be read on that local page, so it is set for the whole site.
+**Not checked**: /review itself signed in.
+**Next steps**: his 「合并」; his word on splitting "Not this place".
+
 ## 2026-12-25 04:02 UTC — phase1269: why a photo is sent back — two kinds, the reasons his marks gave, a note kept with every one
 
 **Owner**, on the large view of a photo on /review: 「这个选项有点乱 分成两类 照片不好 - 根据我们之前的对话有各种原因你来加 / 照片好但是和地方不符合 你来重新补充设计这块 ui也不好看 拒绝的原因会记录note吗？」
