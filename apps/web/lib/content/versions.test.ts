@@ -8,6 +8,11 @@ import { buildAreaResearchPrompt } from '@/lib/cities/area-research';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import { buildFactsPrompt } from '@/lib/communities/own-lines';
 import { checkPrompt, rewritePrompt } from '@/lib/communities/plain-facts';
+import {
+  buildAreaFactsPrompt,
+  buildCityFactsPrompt,
+  printedOnCityPage,
+} from '@/lib/communities/wider-facts';
 import { CURATOR_PROMPT, CURATOR_VERSION } from '@/lib/poi/tour-orchestrator/curator';
 import { SYSTEM } from '@/lib/poi/vision-tagger';
 import { describe, expect, it } from 'vitest';
@@ -48,24 +53,58 @@ const fact = {
 };
 const places = [{ id: 'p1', name: 'Mill Park', type: 'park', miles: 1.2 }];
 
+/** The two prompts of the plain-words pass, for one fixed fact of a level. */
+const wording = (level: 'community' | 'city' | 'area') => [
+  rewritePrompt([{ id: 'f1', neighbourhood: lake.name, side: 'good', ...fact }], level),
+  checkPrompt(
+    [
+      {
+        id: 'f1',
+        neighbourhood: lake.name,
+        source_line: fact.line,
+        source_why: fact.why,
+        line: 'A lake only owners may use',
+        why: 'It covers 200 acres.',
+      },
+    ],
+    level,
+  ),
+];
+
 /** The key of each prompt track's prompt as it is asked today, for one fixed place. */
 const ASKED_TODAY: Record<string, () => string> = {
   research: () => promptKey(buildResearchPrompt(lake)),
   'facts.ask': () => wordingKey(buildFactsPrompt({ ...lake, website: 'https://lakeheights.org' })),
-  'facts.words': () =>
+  'facts.words': () => wordingKey(...wording('community')),
+  'city.facts.ask': () =>
     wordingKey(
-      rewritePrompt([{ id: 'f1', neighbourhood: lake.name, side: 'good', ...fact }]),
-      checkPrompt([
-        {
-          id: 'f1',
-          neighbourhood: lake.name,
-          source_line: fact.line,
-          source_why: fact.why,
-          line: 'A lake only owners may use',
-          why: 'It covers 200 acres.',
-        },
-      ]),
+      buildCityFactsPrompt({ name: 'Milltown', state: 'GA' }),
+      buildCityFactsPrompt({
+        name: 'Milltown',
+        state: 'GA',
+        county: 'Mill County',
+        website: 'https://milltown.gov',
+        printed: printedOnCityPage({
+          rankings: [{ rank: '#3', title: 'Best Places to Live', scope: 'in Georgia' }],
+          history: [{ year: '1857', short: 'The mill opens' }],
+          planning: [{ title: 'A new town green' }],
+        }),
+      }),
     ),
+  'city.facts.words': () => wordingKey(...wording('city')),
+  'area.facts.ask': () =>
+    wordingKey(
+      buildAreaFactsPrompt({ name: 'Greater Milltown', state: 'GA' }),
+      buildAreaFactsPrompt({
+        name: 'Greater Milltown',
+        coreCity: 'Milltown',
+        state: 'GA',
+        censusName: 'Milltown-Oldtown, GA-AL',
+        states: ['GA', 'AL'],
+        counties: 12,
+      }),
+    ),
+  'area.facts.words': () => wordingKey(...wording('area')),
   'around.notes': () =>
     wordingKey(
       buildPlaceNotesPrompt({ community: lake.name, city: lake.city, places }),

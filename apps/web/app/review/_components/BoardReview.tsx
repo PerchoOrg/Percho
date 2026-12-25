@@ -265,7 +265,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
               </div>
             );
           })}
-          {board.kind === 'community' ? (
+          {board.kind === 'community' || board.facts ? (
             <div className="rounded-[10px] border border-line bg-surface px-2.5 pb-2.5">
               <BoardFactsList
                 facts={board.facts}

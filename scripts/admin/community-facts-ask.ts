@@ -2,9 +2,11 @@
  * Asks for the facts of communities alone — no places, no photos — and keeps
  * what is found in `community_facts` (phase1294).
  *
- * The pipeline asks as a community is taken to a film (`factsForFilm`); this
- * is for one that has its film. The newest answer is the one a page is made
- * from, so a page follows with `community:profile <slug…> --apply`.
+ * The pipeline asks as a community is taken to a film (the `facts` step,
+ * `tour-steps/facts.ts`); this is for many that have their films, asked at
+ * once. The newest answer is the one a page is made from, so a page follows
+ * with `community:profile <slug…> --apply`. A city's and a metro area's are
+ * `facts:ask`.
  *
  *   pnpm --filter @percho/web community:facts-ask inman-park ansley-park
  *   pnpm --filter @percho/web community:facts-ask inman-park --dry    # print, keep nothing

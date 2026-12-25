@@ -41,6 +41,7 @@ import {
   pickCoverPhotoId,
 } from '../../apps/web/lib/communities/cover-pick.js';
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
+import { factsAsked } from '../../apps/web/lib/communities/facts-ask.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '../../apps/web');
 function script(name: string, args: string[]): { ok: boolean; tail: string } {
@@ -200,7 +201,11 @@ export async function runPage(
     if (/failed|no shots|no file/.test(made)) notes.push(`cover: ${made}`);
     else c.cover_storage_path = made;
   }
-  const { blocking, warnings } = exploreIssues(c as Parameters<typeof exploreIssues>[0]);
+  // A page that prints no facts is held unless the place was asked for them
+  // alone (phase1307): the `facts` step runs before this one.
+  const { blocking, warnings } = exploreIssues(c as Parameters<typeof exploreIssues>[0], {
+    factsAsked: await factsAsked(sb, 'community', c.id as string),
+  });
   if (blocking.length > 0)
     return { error: 'explore_incomplete', message: [...blocking, ...notes].join('; ') };
   const links = (c.profile as { links?: unknown[] } | null)?.links?.length ?? 0;

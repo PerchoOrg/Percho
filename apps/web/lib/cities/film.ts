@@ -227,7 +227,8 @@ export function swapRejectedPhotos(
 }
 
 export function buildCityFilm(input: {
-  profile: CityProfile;
+  /** Only its script is read: a draft's film stands for a whole profile here. */
+  profile: Pick<CityProfile, 'film'>;
   /** Every photo linked to this city; a rejected one carries `rejected`. */
   photos: readonly FilmPhoto[];
 }): CityFilm {

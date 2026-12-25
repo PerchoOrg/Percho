@@ -188,7 +188,8 @@ const EN = {
   factsOnPage: 'Facts · on the community’s page now',
   factsToCome:
     'Facts as research found them · in plain words on the community’s page once this film passes',
-  factsNone: 'No facts found for this community.',
+  factsKept: 'Facts · kept for this place, on no page yet',
+  factsNone: 'No facts found for this place.',
   factsTap: 'Tap one to leave it out',
   factsOut: 'Left out',
   factsFromNotes: 'from the research notes',
@@ -196,6 +197,9 @@ const EN = {
   confirmFacts: (n: number) =>
     `Leave ${n} fact${n === 1 ? '' : 's'} out: off the community’s page, and not back on it later.`,
   takeFactsOff: (n: number) => `Take ${n} off the page`,
+  confirmFactsKept: (n: number) =>
+    `Leave ${n} fact${n === 1 ? '' : 's'} out: not printed when its page is built, and not back later.`,
+  leaveFactsOut: (n: number) => `Leave ${n} out`,
 
   badPhoto: 'Bad photo',
   badSays: 'out of every film',
@@ -485,13 +489,16 @@ const ZH: ReviewWords = {
   factsWatch: '要权衡的',
   factsOnPage: 'Facts · 现在就在社区页面上',
   factsToCome: 'Facts（research 原话）· 通过后改成白话，放上社区页面',
-  factsNone: '这个社区没有找到 facts。',
+  factsKept: 'Facts · 已存下，还没有放到任何页面',
+  factsNone: '这个地方没有找到 facts。',
   factsTap: '点一条就是不要它',
   factsOut: '不要',
   factsFromNotes: '来自 research 笔记',
   nFactsOut: (n) => `不要 ${n} 条 facts`,
   confirmFacts: (n) => `不要 ${n} 条 facts：从社区页面拿掉，以后也不会再放回来。`,
   takeFactsOff: (n) => `从页面拿掉 ${n} 条`,
+  confirmFactsKept: (n) => `不要 ${n} 条 facts：以后做页面时不放，也不会再放回来。`,
+  leaveFactsOut: (n) => `不要这 ${n} 条`,
 
   badPhoto: '照片不好',
   badSays: '所有片子都不用',

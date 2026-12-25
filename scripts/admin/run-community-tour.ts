@@ -11,7 +11,7 @@
  * may pass 'service'.
  *
  * Usage, from apps/web:
- *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
+ *   pnpm tour <community-slug>            # research -> facts -> resolve -> photos, then STOPS
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
  *   pnpm tour roswell-ga --city
@@ -24,6 +24,9 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour avensong --steps facts [--city | --area]
+ *                      # its Good to know / Trade-off asked alone and put in plain words
+ *                      # (phase1307); once a place, so a second run only words what is unworded
  *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
  *                      # a draft the writer already wrote taken as the script, no call
  *   pnpm tour greater-atlanta-ga --area --steps film
@@ -79,6 +82,11 @@ const ALL_STEPS = [
   // phase850). City only.
   'story',
   'research',
+  // The place's Good to know and Trade-off, asked for by themselves on the
+  // Codex plan and put in plain words (`tour-steps/facts.ts`, phase1307).
+  // After `research` for a community and a metro area, after `profile` for a
+  // city; once a place — a second run words what is unworded and asks nothing.
+  'facts',
   'resolve',
   'photos',
   // The community's own website (`tour-steps/ingest.ts`) — the admin's "Fetch
@@ -148,6 +156,7 @@ const PAGE_TEXT_STEPS: ReadonlySet<Step> = new Set<Step>(['around', 'profile', '
  */
 const DEFAULT_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'ingest',
@@ -188,6 +197,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
   'research',
   'resolve',
   'profile',
+  'facts',
   'photos',
   'ingest',
   'listings',
@@ -212,6 +222,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
  */
 const AREA_FILM_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'listings',
@@ -241,6 +252,7 @@ const NOT_AN_AREAS: ReadonlySet<Step> = new Set<Step>([
  */
 const COMMUNITY_FILM_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'ingest',
@@ -397,7 +409,7 @@ function replacing(stepResults: unknown, ids: string | undefined, always = false
  * the shots it showed and the ones marked — so `plan` keeps every other shot
  * where it was. A photo refused for every film since the board was planned
  * goes with the marked ones (phase1280). Run by the Mac for /review; the board
- * must be this run's.
+ * must be this run's, or the run's this one re-tells.
  */
 async function keepBoardOf(
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
@@ -411,7 +423,21 @@ async function keepBoardOf(
     .select('run_id, kind, photo_ids, created_at')
     .eq('id', boardId)
     .maybeSingle();
-  if (!board || board.run_id !== runId) throw new Error(`board ${boardId} is not run ${runId}'s`);
+  if (!board) throw new Error(`no board ${boardId}`);
+  if (board.run_id !== runId) {
+    // A film already cut is sent back on a run of its own, which carries the
+    // board's (phase1308, `retellingRun`).
+    const scope = board.kind === 'area' ? 'metro_area_tour_runs' : 'city_tour_runs';
+    const { data: run } =
+      board.kind === 'community'
+        ? { data: null }
+        : await sb
+            .from(scope)
+            .select('from:step_results->>carried_from')
+            .eq('id', runId)
+            .maybeSingle();
+    if (run?.from !== board.run_id) throw new Error(`board ${boardId} is not run ${runId}'s`);
+  }
   const { data: marks } = await sb
     .from('film_board_marks')
     .select('photo_id')
@@ -446,6 +472,9 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/scope.js'
   );
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+  const { RETELLING_STEPS, retellingRun } = await import(
+    '../../apps/web/lib/poi/tour-steps/city-draft.js'
+  );
   const scope = area ? AREA_TOUR : city ? CITY_TOUR : COMMUNITY_TOUR;
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
   const sb: any = createClient(
@@ -506,6 +535,17 @@ async function main() {
       .limit(1)
       .maybeSingle();
     runId = latest?.id;
+  }
+  // A city's or an area's film that has been cut is not written over
+  // (phase1308): its script or its plan made again is a re-telling, on a run
+  // of its own that carries what the first holds. The run behind a film on
+  // show stays that film's record.
+  if (runId && city && steps.some((s) => RETELLING_STEPS.has(s))) {
+    const next = await retellingRun(sb, scope, community.id, runId);
+    if (next.carriedFrom) {
+      console.log(`run ${runId} has been cut — its re-telling is run ${next.runId}`);
+    }
+    runId = next.runId;
   }
   // A community researched before keeps that research (phase707): the grounded
   // call answers the same question it answered last time, and was paid again
@@ -592,6 +632,7 @@ async function main() {
   }
 
   const { runResearch } = await import('../../apps/web/lib/poi/tour-steps/research.js');
+  const { runFacts } = await import('../../apps/web/lib/poi/tour-steps/facts.js');
   const { runResolve } = await import('../../apps/web/lib/poi/tour-steps/resolve.js');
   const { runPhotos } = await import('../../apps/web/lib/poi/tour-steps/photos.js');
   const { runIngest } = await import('../../apps/web/lib/poi/tour-steps/ingest.js');
@@ -676,6 +717,27 @@ async function main() {
         break;
       case 'research':
         result = carried ? { reused: `run ${carried.from}` } : await runResearch(sb, run);
+        break;
+      case 'facts':
+        // Whether its research was made in this run or carried from another.
+        result = await runFacts(sb, run);
+        // A community that has its film reads its facts off its page: a new
+        // answer is put on it now (the `page` step, phase1306), unless this
+        // run builds the page itself further on (`explore`). A page that
+        // could not be written stops nothing here.
+        if (
+          !city &&
+          (result as { asked?: boolean }).asked &&
+          !steps.slice(steps.indexOf(step) + 1).some((s) => s === 'explore' || s === 'page') &&
+          (await hasReadyFilm(sb, community.id))
+        ) {
+          const page = await runPage(sb, slug);
+          console.log(
+            'error' in page
+              ? `\n  its page NOT written again: ${page.message.slice(0, 200)}`
+              : '\n  its page written again with them',
+          );
+        }
         break;
       case 'resolve':
         result = await runResolve(sb, run);
@@ -1102,6 +1164,20 @@ async function settleEnhancements(
     .select('id');
   if (approved?.length) process.stdout.write(`\r  approved ${approved.length} enhanced file(s)   `);
 
+  // A city's or an area's film is its script cut by `plan`, never this pick
+  // of photographs (phase1308). Until now a `tag` on such a run — after a late
+  // photo fetch, say — wrote the community's kind of shot list over the plan,
+  // and the board and the cut were of shots nobody had scripted.
+  const { tagMayPickShots } = await import('../../apps/web/lib/cities/film-draft.js');
+  if (
+    !tagMayPickShots(
+      scope.kind,
+      (runRow?.step_results as Record<string, unknown> | undefined)?.photos,
+    )
+  ) {
+    return photosResult;
+  }
+
   const buckets = new Map<string, string>(
     scoped.map((l: { poi_id: string; intent_bucket: string }) => [l.poi_id, l.intent_bucket]),
   );
@@ -1141,6 +1217,12 @@ function summarise(step: Step, result: unknown): string {
           : 'the film gets nearby map places only'
       }`;
     }
+    case 'facts':
+      if (r.skipped) return `skipped — ${r.skipped}`;
+      // Not a step that failed (`failedStep` reads "… FAILED"): the film goes on.
+      if (r.not_asked)
+        return `NOT ASKED ${String(r.not_asked).replace(/…/g, '...')}\n  the film goes on; the step asks again the next time it runs`;
+      return `${r.asked ? 'asked' : 'asked before'}: ${r.found} fact(s), ${r.worded} in plain words`;
     case 'resolve':
       return `${r.resolved} resolved, ${r.dropped} dropped`;
     case 'photos':
@@ -1252,7 +1334,11 @@ function summarise(step: Step, result: unknown): string {
       if (film.status !== 'ready') return `FAILED — ${film.error ?? film.status}`;
       return `${film.shots} of ${planned} shots in the film${
         film.shots === planned ? '' : '\n  WARNING the film is short of its plan'
-      }`;
+      }${
+        r.scriptOnRow
+          ? `\n  its script is on the row now (the page's fundamentals: the ${r.scriptOnRow}'s)`
+          : ''
+      }${r.scriptNotOnRow ? `\n  WARNING its script is not on the row: ${r.scriptNotOnRow}` : ''}`;
     }
   }
 }

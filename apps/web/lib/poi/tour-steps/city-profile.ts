@@ -152,8 +152,9 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
   };
   if (!city) return { error: 'not_found', message: 'No such city.' };
 
-  // The profile is saved on the run only; `script` is what writes the city's
-  // own, and it is the step that leaves a hand-researched one alone (phase875).
+  // The profile is saved on the run only. It reaches the city's own row with
+  // a cut of this run (phase1308, `lib/cities/film-draft.ts`); `script` is the
+  // step that leaves a hand-researched one alone (phase875).
 
   // GA only today: the scores table holds Georgia's schools.
   const scored = await cityScoredSchools(sb, city).catch(() => []);
