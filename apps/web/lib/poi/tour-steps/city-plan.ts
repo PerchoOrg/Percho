@@ -19,12 +19,14 @@ import {
   swapRejectedPhotos,
 } from '@/lib/cities/film';
 import { directCityFilm } from '@/lib/cities/motion';
-import { describesPeople, streetWithPassersBy } from '@/lib/cities/photo-pool';
+import { describesPeople, readCityPhotoPool, streetWithPassersBy } from '@/lib/cities/photo-pool';
 import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
+import { swapMarked } from '@/lib/review/city-swap';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import { judgedAsPicture } from '../picture-rule';
+import { STAMP_REFUSAL, refuseStamped, stampedOf } from '../stamped-photos';
 import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
@@ -132,6 +134,26 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     );
   }
 
+  // No photo with Homes.com's mark in its corner, a competitor's (owner
+  // 2026-12-17: 「如果是不要用 有竞争关系」): refused everywhere, and another of the
+  // place plays, stored in the script as a rejected photo's swap is below. A
+  // community's plan has looked since phase1060; until phase1284 this did not,
+  // and twenty-two were on show in sixteen cities' films.
+  const clean = await withoutStamped(sb, run.entity_id, city.name, profile.film.lines, rows);
+  if (clean.marked.length > 0) {
+    profile = { ...profile, film: { ...profile.film, lines: clean.lines } };
+    await mustWrite(
+      'store the film without a competitor’s photos',
+      sb
+        .from('cities')
+        .update({ profile: asJson(profile) })
+        .eq('id', run.entity_id),
+    );
+    for (const r of rows)
+      if (clean.marked.includes(r.id))
+        Object.assign(r, { status: 'rejected', rejection_reason: STAMP_REFUSAL });
+  }
+
   // Only the photos the script names can have a clip worth knowing about.
   const refs = profile.film.lines.flatMap((l) => l.shots.map((s) => s.photo));
   const named = rows.filter((r) => refs.some((ref) => r.id === ref || r.id.startsWith(ref)));
@@ -183,7 +205,10 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   }
 
   let film = buildCityFilm({ profile, photos });
-  film.warnings.push(...swaps.swapped);
+  film.warnings.push(
+    ...clean.marked.map((id) => `${id.slice(0, 8)} is a competitor's photo — refused, not shown`),
+    ...swaps.swapped,
+  );
   if (film.problems.length > 0) {
     // Owner 2026-11-15: "最好是全部都有对应的照片". A line without its photo is
     // fixed in the script or in the photo table, never by planning around it.
@@ -296,6 +321,32 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
       warnings: film.warnings,
     },
   };
+}
+
+/** The script's lines with no photo carrying a competitor's mark, and the ones refused for it. */
+async function withoutStamped<L extends { shots: Array<{ photo: string }> } & { say: string }>(
+  sb: TourDb,
+  cityId: string,
+  cityName: string,
+  lines: L[],
+  rows: ReadonlyArray<{ id: string }>,
+): Promise<{ lines: L[]; marked: string[] }> {
+  const markedAmong = async (ids: string[]) => {
+    const { data } = await sb
+      .from('poi_photos')
+      .select('id, storage_path')
+      .eq('source', 'google_places')
+      .in('id', ids);
+    return stampedOf(sb, data ?? []);
+  };
+  const shown = rows.filter((r) =>
+    lines.some((l) => l.shots.some((s) => r.id.startsWith(s.photo))),
+  );
+  if ((await markedAmong(shown.map((r) => r.id))).length === 0) return { lines, marked: [] };
+  const pool = await readCityPhotoPool(sb, cityId, cityName);
+  const out = await swapMarked<L['shots'][number], L>(lines, pool, markedAmong);
+  await refuseStamped(sb, out.marked);
+  return { lines: out.lines, marked: out.marked };
 }
 
 /** The Curator sends ~230 tokens a photo back; this keeps a batch well inside its limit. */

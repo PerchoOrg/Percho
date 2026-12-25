@@ -111,3 +111,34 @@ export function swapCityPhotos<S extends SwapShot, L extends SwapLine<S>>(
   });
   return { lines: out, swapped, dropped, held };
 }
+
+/**
+ * The script without the photos `markedAmong` finds among those it shows
+ * (phase1284: Homes.com's corner mark), each swapped as a send-back's is. A
+ * photo swapped in is looked at in its turn: Cartersville's first replacement
+ * carried the mark itself.
+ */
+export async function swapMarked<S extends SwapShot, L extends SwapLine<S>>(
+  lines: readonly L[],
+  pool: readonly SwapCandidate[],
+  markedAmong: (ids: string[]) => Promise<string[]>,
+): Promise<SwapResult<L> & { marked: string[] }> {
+  const marked = new Set<string>();
+  const looked = new Set<string>();
+  const out: SwapResult<L> = { lines: [...lines], swapped: [], dropped: [], held: [] };
+  for (;;) {
+    const shown = pool.filter(
+      (p) =>
+        !looked.has(p.id) && out.lines.some((l) => l.shots.some((s) => refersTo(s.photo, p.id))),
+    );
+    for (const p of shown) looked.add(p.id);
+    const found = shown.length > 0 ? await markedAmong(shown.map((p) => p.id)) : [];
+    if (found.length === 0) return { ...out, marked: [...marked] };
+    for (const id of found) marked.add(id);
+    const next = swapCityPhotos<S, L>(out.lines, marked, pool);
+    out.lines = next.lines;
+    out.swapped.push(...next.swapped);
+    out.dropped.push(...next.dropped);
+    out.held = next.held;
+  }
+}

@@ -15,6 +15,7 @@ import { keepCityShots } from '../../review/keep-city';
 import { growShots, keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
+import { stampedOf } from '../stamped-photos';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import type { NarrationResult, StandingScript } from '../tour-orchestrator/narration';
@@ -1790,31 +1791,6 @@ async function notTheNeighborhood(sb: TourDb, amenityIds: readonly string[]) {
     }
   }
   return { places, photos };
-}
-
-/** A photo's file read once a process: a batch plans dozens of films over shared schools. */
-const stampVerdicts = new Map<string, boolean>();
-
-/** Of these photos, the ids carrying a stock photo's mark (`hasStampMark`). */
-async function stampedOf(
-  sb: TourDb,
-  photos: Array<{ id: string; storage_path: string | null }>,
-): Promise<string[]> {
-  const { hasStampMark } = await import('../stamp-mark');
-  const verdicts = await Promise.all(
-    photos.map(async (p) => {
-      const known = stampVerdicts.get(p.id);
-      if (known !== undefined) return known;
-      if (!p.storage_path) return false;
-      const { data: blob } = await sb.storage.from('listing-photos').download(p.storage_path);
-      // An unread file is left in: the render reads it again and fails loudly.
-      if (!blob) return false;
-      const marked = await hasStampMark(new Uint8Array(await blob.arrayBuffer()));
-      stampVerdicts.set(p.id, marked);
-      return marked;
-    }),
-  );
-  return photos.filter((_, i) => verdicts[i]).map((p) => p.id);
 }
 
 // ─── step: tag ──────────────────────────────────────────────────────────────
