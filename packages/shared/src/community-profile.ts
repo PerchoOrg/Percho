@@ -299,12 +299,10 @@ export interface CommunityProfile {
     features?: HomeFeature[];
   };
   /**
-   * What research found about the place itself (phase1210): what it has that
-   * its neighbours do not, and what an owner lives with — the place page's
-   * and the comparison's "Facts". From the community's research since
-   * phase1199, and from one pass over the communities filmed before it
-   * (`scripts/admin/data/community-own-lines.json`); every line held to
-   * `cleanOwnLines`. Never who lives there, never crime.
+   * What was found about the place itself (phase1210): what it has that its
+   * neighbours do not, and what an owner lives with — the place page's and the
+   * comparison's "Facts". Chosen from `community_facts`, where every fact
+   * found is kept, as the page is built. Never who lives there, never crime.
    */
   facts?: { good: CommunityFact[]; watch: CommunityFact[] };
   /**

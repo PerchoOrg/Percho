@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OWN_LINES_MAX, buildOwnLinesPrompt, cleanOwnLines } from './own-lines';
+import { FACTS_ASK, OWN_LINES_MAX, buildFactsPrompt, cleanOwnLines } from './own-lines';
 
 const line = (
   text: string,
@@ -136,24 +136,18 @@ describe('cleanOwnLines', () => {
   });
 });
 
-describe('buildOwnLinesPrompt', () => {
-  it('names the place and carries the material, and no figure of its homes', () => {
-    const prompt = buildOwnLinesPrompt({
+describe('buildFactsPrompt', () => {
+  it('names the place and its own website, and asks by the same list as research', () => {
+    const prompt = buildFactsPrompt({
       name: 'Windward',
       city: 'Alpharetta',
       state: 'GA',
-      research: '{"narrative_angle":"Everything turns on the lake"}',
-      words: 'Convenient (said of 17% of communities nearby)',
+      website: 'https://windwardhomesga.com',
     });
-    expect(prompt).toContain('Neighbourhood: Windward, Alpharetta, GA');
-    expect(prompt).toContain('Everything turns on the lake');
-    expect(prompt).toContain('Convenient (said of 17%');
-    expect(prompt).not.toMatch(/\$\d/);
-  });
-
-  it('says so when nothing is on file', () => {
-    const prompt = buildOwnLinesPrompt({ name: 'Hillbrooke', city: null, state: null });
-    expect(prompt).toContain('Neighbourhood: Hillbrooke\n');
-    expect(prompt).toContain('none on file');
+    expect(prompt).toContain('Neighbourhood: Windward, Alpharetta, GA\nIts website: https://');
+    expect(prompt).toContain(FACTS_ASK);
+    expect(buildFactsPrompt({ name: 'Hillbrooke', city: null, state: null })).toContain(
+      'Neighbourhood: Hillbrooke\n',
+    );
   });
 });

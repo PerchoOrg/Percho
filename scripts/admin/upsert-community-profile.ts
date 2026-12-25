@@ -17,9 +17,8 @@
  *   community-values.json  county-appraised home values (`import-community-values.ts`)
  *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
  *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
- *   community-own-lines.json researched lines about the place (`community-own-lines.ts`)
- * and, for those lines, the Codex plan: `facts-in-plain-words.ts` (a dry run asks too; the
- * answers are kept, so the run that writes does not ask again).
+ * A community's facts come from the table `community_facts`; the ones not in plain words yet
+ * are worded on the Codex plan by a run with --apply (`facts-in-plain-words.ts`).
  *
  * Idempotent: every profile is recomputed and only the ones that differ from
  * what is stored are written, so re-run it after a school-score import, a new
@@ -36,8 +35,8 @@
  *
  * DRY RUN BY DEFAULT. Nothing is written without --apply.
  *
- * A run that would take Safety, the highway minutes, the estimate or the
- * researched facts off a page that has them — or a quarter of its links — writes nothing unless
+ * A run that would take Safety, the highway minutes or the estimate off a
+ * page that has them — or a quarter of its links — writes nothing unless
  * `--allow-drop` is passed (phase527). That is what a checkout whose data
  * files or link tables are behind looks like: on 2026-12-02 a run from an
  * older worktree put fifteen pages back from 19 links to 12.
@@ -46,8 +45,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
+import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
-import { cleanOwnLines } from '../../apps/web/lib/communities/own-lines.js';
 import {
   type AgeFacts,
   type BuildCommunity,
@@ -72,7 +71,7 @@ import {
   communityProfileResearchSchema,
   communityProfileSchema,
 } from '../../apps/web/lib/zod/community-profile.js';
-import { factsInPlainWords } from './facts-in-plain-words.js';
+import { wordRows } from './facts-in-plain-words.js';
 import { translateLines } from './translate-new.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -386,47 +385,27 @@ async function main() {
   // The pages this run is for — what is read a community at a time is read for these.
   const wanted = ALL ? rows : rows.filter((c) => SLUGS.includes(c.slug));
 
-  // Researched lines about the place itself (phase1210): the pass over the
-  // communities filmed before research was asked for them, and under it the
-  // answer of a research run since. Research's lines win where it found any.
-  const facts = new Map<string, OwnFacts>();
-  if (existsSync(join(here, 'data/community-own-lines.json'))) {
-    const file = json<{ communities: Record<string, unknown> }>('data/community-own-lines.json');
-    for (const [slug, lines] of Object.entries(file.communities)) {
-      const kept = cleanOwnLines(lines);
-      if (kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
-    }
-  }
-  const PARSED = 'step_results->agent_research->agents->gemini_a->parsed';
+  // What was found about the place itself (phase1210): every fact is kept in
+  // `community_facts`, and a page prints of the newest answer what is in plain
+  // words and not left out (`facts-store.ts`, phase1294).
+  const kept = new Map<string, FactRow[]>();
+  const dropped = new Map<string, string[]>();
   for (let i = 0; i < wanted.length; i += 100) {
     const ids = wanted.slice(i, i + 100).map((c) => c.id);
-    const runs = await pageAll<{ community_id: string; good: unknown; watch: unknown }>(
-      (from, to) =>
-        sb
-          .from('community_tour_runs')
-          .select(`community_id, good:${PARSED}->good, watch:${PARSED}->watch`)
-          .in('community_id', ids)
-          .or(`${PARSED}->good.not.is.null,${PARSED}->watch.not.is.null`)
-          .order('created_at')
-          .order('id')
-          .range(from, to)
-          .returns<{ community_id: string; good: unknown; watch: unknown }[]>(),
-    );
-    // Oldest first, so a community's newest answer is the one left standing.
-    for (const run of runs) {
-      const slug = slugOf.get(run.community_id);
-      const kept = cleanOwnLines({ good: run.good, watch: run.watch });
-      if (slug && kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
-    }
+    for (const row of await pageAll<FactRow>((from, to) =>
+      sb
+        .from('community_facts')
+        .select('*')
+        .in('community_id', ids)
+        .order('community_id')
+        .order('answer')
+        .order('side')
+        .order('place')
+        .range(from, to)
+        .returns<FactRow[]>(),
+    ))
+      kept.set(row.community_id, [...(kept.get(row.community_id) ?? []), row]);
   }
-  // Where every fact was dropped a page has none, and that is no loss.
-  const nothingWorth = new Set<string>();
-
-  // What a reviewer dropped on /review (phase1288): a line as research wrote it
-  // on a board not passed yet, or as it was reworded on a page already built.
-  // So it is left out before the rewording and again after. After the sources
-  // above, so that an older answer does not take a dropped line's place unread.
-  const dropped = new Map<string, string[]>();
   for (const d of await pageAll<{ community_id: string; line: string }>((from, to) =>
     sb
       .from('community_facts_dropped')
@@ -435,41 +414,21 @@ async function main() {
       .order('line')
       .range(from, to)
       .returns<{ community_id: string; line: string }[]>(),
-  )) {
-    const slug = slugOf.get(d.community_id);
-    if (slug) dropped.set(slug, [...(dropped.get(slug) ?? []), d.line]);
-  }
-  const leaveOut = () => {
-    for (const [slug, lines] of dropped) {
-      const all = facts.get(slug);
-      if (!all) continue;
-      const kept = withoutDropped(all, lines);
-      if (kept) facts.set(slug, kept);
-      else {
-        facts.delete(slug);
-        nothingWorth.add(slug);
-      }
-    }
-  };
-  leaveOut();
-
-  // A page carries no fact that has not been put in plain words (phase1276).
-  // Where that was not answered it keeps the facts it has, and the next build
-  // asks again.
-  const plain = await factsInPlainWords(
-    wanted.flatMap((c) => {
-      const lines = facts.get(c.slug);
-      return lines ? [{ slug: c.slug, name: c.name, lines }] : [];
-    }),
-  );
+  ))
+    dropped.set(d.community_id, [...(dropped.get(d.community_id) ?? []), d.line]);
+  if (APPLY) await wordRows(sb, kept, new Map(wanted.map((c) => [c.id, c.name])));
+  const facts = new Map<string, OwnFacts>();
   for (const c of wanted) {
-    if (!facts.has(c.slug)) continue;
-    const said = plain.get(c.slug) ?? (c.profile as StoredCommunityProfile | null)?.facts;
-    if (said && said.good.length + said.watch.length > 0) facts.set(c.slug, said);
-    else facts.delete(c.slug);
-    if (plain.has(c.slug) && !facts.has(c.slug)) nothingWorth.add(c.slug);
+    const rows = kept.get(c.id);
+    // Not worded, or nothing kept: the page keeps the facts it has, less what was dropped on /review.
+    const page =
+      (rows && factsOfPage(rows, dropped.get(c.id))) ??
+      withoutDropped(
+        (c.profile as StoredCommunityProfile | null)?.facts ?? { good: [], watch: [] },
+        dropped.get(c.id) ?? [],
+      );
+    if (page && page.good.length + page.watch.length > 0) facts.set(c.slug, page);
   }
-  leaveOut();
 
   // The nearest grocery and park among each community's researched places (phase1210).
   const nearest = new Map<string, NearestFacts>();
@@ -595,8 +554,8 @@ async function main() {
   const drops = writes.flatMap((w) => {
     const was = targets.find((c) => c.id === w.id)?.profile as StoredCommunityProfile | null;
     if (!was) return [];
-    const lost = (['safety', 'highway', 'estimate', 'facts'] as const).filter(
-      (b) => was[b] && !w.profile?.[b] && !(b === 'facts' && nothingWorth.has(w.slug)),
+    const lost = (['safety', 'highway', 'estimate'] as const).filter(
+      (b) => was[b] && !w.profile?.[b],
     ) as string[];
     const before = was.links?.length ?? 0;
     const after = w.profile?.links?.length ?? 0;

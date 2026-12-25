@@ -1435,6 +1435,57 @@ export type Database = {
           },
         ]
       }
+      community_facts: {
+        Row: {
+          answer: string
+          asked_by: string
+          community_id: string
+          found_at: string
+          left_out: string | null
+          line: string
+          place: number
+          plain_line: string | null
+          plain_side: string | null
+          plain_why: string | null
+          side: string
+          source: string
+          why: string
+          worded_at: string | null
+        }
+        Insert: {
+          answer: string
+          asked_by: string
+          community_id: string
+          found_at: string
+          left_out?: string | null
+          line: string
+          place: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side: string
+          source: string
+          why: string
+          worded_at?: string | null
+        }
+        Update: {
+          answer?: string
+          asked_by?: string
+          community_id?: string
+          found_at?: string
+          left_out?: string | null
+          line?: string
+          place?: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side?: string
+          source?: string
+          why?: string
+          worded_at?: string | null
+        }
+        Relationships: []
+      }
       community_facts_dropped: {
         Row: {
           community_id: string
