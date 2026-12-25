@@ -5,11 +5,12 @@
  *
  * The page's facts are written when a film's `explore` step runs, which is
  * after its board is passed. So a community with facts on its page is shown
- * those, and one whose film is not on show yet is shown what its run's
- * research found: the page is built from that, put in plain words as it is
- * (`plain-facts.ts`).
+ * those, and one whose film is not on show yet is shown what its page will be
+ * built from: the newest answer in `community_facts`, in plain words where
+ * they are written (`facts-store.ts`).
  */
-import { type OwnLines, cleanOwnLines } from '@/lib/communities/own-lines';
+import { type FactRow, factsToCome } from '@/lib/communities/facts-store';
+import type { OwnLines } from '@/lib/communities/own-lines';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import type { Json } from '@/lib/supabase/database.types';
 
@@ -33,13 +34,11 @@ export function withoutDropped(facts: OwnLines, dropped: Iterable<string>): OwnL
   return count(kept) > 0 ? kept : null;
 }
 
-const RESEARCHED = 'step_results->agent_research->agents->gemini_a->parsed';
-
 /** Every fact of these boards' communities by board id, the dropped ones too. */
 async function allFacts(sb: TourDb, boards: readonly Of[]): Promise<Map<string, BoardFacts>> {
   const of = boards.filter((b) => b.community_id);
   if (of.length === 0) return new Map();
-  const [pages, runs] = await Promise.all([
+  const [pages, kept] = await Promise.all([
     sb
       .from('communities')
       .select('id, facts:profile->facts')
@@ -48,31 +47,29 @@ async function allFacts(sb: TourDb, boards: readonly Of[]): Promise<Map<string, 
         of.map((b) => b.community_id as string),
       ),
     sb
-      .from('community_tour_runs')
-      .select(`id, good:${RESEARCHED}->good, watch:${RESEARCHED}->watch`)
+      .from('community_facts')
+      .select('*')
       .in(
-        'id',
-        of.map((b) => b.run_id),
+        'community_id',
+        of.filter((b) => b.state !== 'show').map((b) => b.community_id as string),
       ),
   ]);
   if (pages.error) throw new Error(pages.error.message);
-  if (runs.error) throw new Error(runs.error.message);
+  if (kept.error) throw new Error(kept.error.message);
   const onPage = new Map(
     (pages.data as unknown as Array<{ id: string; facts: OwnLines | null }>).map((c) => [
       c.id,
       c.facts,
     ]),
   );
-  const found = new Map(
-    (runs.data as unknown as Array<{ id: string; good: unknown; watch: unknown }>).map((r) => [
-      r.id,
-      cleanOwnLines(r),
-    ]),
-  );
+  const found = new Map<string, FactRow[]>();
+  for (const row of kept.data as FactRow[])
+    found.set(row.community_id, [...(found.get(row.community_id) ?? []), row]);
   const out = new Map<string, BoardFacts>();
   for (const b of of) {
     const page = onPage.get(b.community_id as string);
-    const facts = page ?? (b.state === 'show' ? null : found.get(b.run_id));
+    const facts =
+      page ?? (b.state === 'show' ? null : factsToCome(found.get(b.community_id as string) ?? []));
     if (facts && count(facts) > 0) {
       out.set(b.id, { good: facts.good, watch: facts.watch, onPage: Boolean(page) });
     }

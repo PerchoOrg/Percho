@@ -285,6 +285,7 @@ describe('withReclaimable', () => {
     const disk = withReclaimable(df, '212000000000\n');
     expect(disk.freeBytes).toBe(212e9);
     expect(disk.usedPct).toBeCloseTo(57.6);
+    expect(disk.nowBytes).toBe(18e9);
   });
 
   it('keeps df’s reading where macOS gives none, or one that makes no sense', () => {

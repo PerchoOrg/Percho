@@ -18,7 +18,7 @@
  *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
  *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
  * A community's facts come from the table `community_facts`; the ones not in plain words yet
- * are worded on the Codex plan by a run with --apply (`facts-in-plain-words.ts`).
+ * are worded on the Codex plan by a run with --apply (`lib/communities/facts-ask.ts`).
  *
  * Idempotent: every profile is recomputed and only the ones that differ from
  * what is stored are written, so re-run it after a school-score import, a new
@@ -45,6 +45,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
+import { wordRows } from '../../apps/web/lib/communities/facts-ask.js';
 import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
 import {
@@ -71,7 +72,6 @@ import {
   communityProfileResearchSchema,
   communityProfileSchema,
 } from '../../apps/web/lib/zod/community-profile.js';
-import { wordRows } from './facts-in-plain-words.js';
 import { translateLines } from './translate-new.js';
 
 const here = dirname(fileURLToPath(import.meta.url));

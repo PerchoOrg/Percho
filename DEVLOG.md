@@ -46,6 +46,25 @@ rotation, not on the way in.
 **Checks**: types, tests (web 2,993, mobile 1,578) and the reachability scan pass; lint's four errors are in files not touched here.
 **Next steps**: his look at the board; the 16 other films of 20 pictures or fewer, scripts first, boards on /review. Merged on his 「合并」.
 
+## 2026-12-25 18:41 UTC — phase1299: the shared videos' kept parts are cleared by the job that makes them; the Mac mini page says what can be written this minute
+
+**Owner**: 「怎么解决？」 of the full disk, then 「做」 to two of three proposals (the third, a restart of the Mac with its waiting update, is his to do).
+**What happened**: about 14:48 UTC writes failed for want of room (render workers, board loop, Codex) while the page read 62%. macOS holds some 170 GB of long deleted files and counts them as available; it gives them back late, and a burst of films, research and uploads got there first. 0.4 GB free at 17:10, 14 at 17:17, 110 at 17:40, nothing deleted by anyone. No local snapshot and no open file explains what is held; the Mac has been up 116 days.
+**Actions**
+- `run-share-cuts.ts`: with every `--fill` (ten minutes) the kept parts of a film that has not played for a day go, and an older design's, and one left half made (`lib/share/kept-parts.ts`). Every cut of a Spotlight stays. Of 978 folders 240 would go today, 9 GB; it had been cleared by hand on December 23.
+- `DiskSnapshot.nowBytes`: what `df` has free, beside what macOS could give. Under 6 GB the page warns, under 2 GB it is an error and an email. The disk's line says both.
+**Next steps**: his merge word; the restart when he is at the Mac.
+
+## 2026-12-25 18:07 UTC — phase1296: a community's facts are an ask of their own, out of its research
+
+**Owner**: 「如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」 — the samples of phase1295 say it is so in ten of ten.
+**Actions**
+- `lib/communities/facts-ask.ts`: `askForFacts` (ask, keep) and `factsForFilm` — once a community, beside its research, then in plain words. The research step runs it on the Mac for a new community and for one researched before whose facts were only ever found inside a research. An ask that fails stops no film and is made again the next time the step runs. The wording of rows moved here from `scripts/admin/facts-in-plain-words.ts`.
+- The research ask (`community-tour-prompt.ts`) no longer has the facts in it. Four communities without them: 15, 13, 15 and 15 places (15 each before), 2–8k tokens less.
+- /review reads a board's facts from `community_facts` — the newest answer, in plain words where they are written — not from the run.
+**To know**: a community now costs about 23k + 17k tokens of the Codex plan where it was 24–41k.
+**Next steps**: his look at `/demos/facts-alone-v1` and his merge word; then the filmed communities whose facts came from inside a research or from December 23 asked alone (~410, ~7M tokens).
+
 ## 2026-12-25 18:01 UTC — phase1295: facts asked for inside a community's research or alone, ten communities (`/demos/facts-alone-v1`)
 
 **Owner**: 「合并」 to phase1294; and of asking the other 411 alone: 「你给我看几个sample 看看是不是都是单独问的好，如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」.
@@ -54,6 +73,24 @@ rotation, not on the way in.
 **Result** (inside research → alone): found 79 → 85, may be printed 74 → 82, trade-offs 32 → 39; wholly as the page has it 61 of 79 → 80 of 85; the judge took the list asked alone in 20 of 20. About 17k tokens and a minute alone, on top of a research of 24–41k.
 **Caution**: one run each, and the judge is the model that wrote them. The numbers of facts are close: what differs is how often a fact says more than its page, and how much of this place alone it is (Grant Park alone: the zoo, the Beltline, no front yard parking in one section; inside research: narrow yards, mosquitoes).
 **Next steps**: his look; then the ask leaves research and is one of its own.
+
+## 2026-12-25 18:01 UTC — phase1297: /review lists the communities researched and waiting for a board, with the prompt, its version and the answer
+
+**Objective**: owner: 「admin review页面 to review之前有一个待生产board的research个数」; then, of a tile with a figure alone: 「不能只显示数字 要显示每个research用的prompt和对应的结果 最好有个version标记 这样好track」.
+**Actions**:
+- A queue before To review, "To make" / 「待生产」 (`?q=make`), ten communities a page: version, city, model and when; the prompt whole, folded; what came back — its angle, own site, facts with sources, the film's places, and folded, the places around and the kinds left out. Narrowed by version (`?v=`), city and name. Six tiles are two rows of three on a phone.
+- `lib/ai/research-versions.ts`: the eleven wordings `buildResearchPrompt` has had since August 19, each with its number, day and what it changed, listed on the page too.
+- `lib/review/research.ts`: the reads. `ResearchList.tsx`: the page.
+**Decisions**:
+- A version is read off the prompt a run stored (a hash of its text from "STEP 1" on), not written beside it: no backfill, nothing that could disagree with the prompt, and all 1,304 waiting have one. Line breaks and capitals do not count, so phase1294's rearranged lines are still v11. **Change what the prompt asks and `research-versions.test.ts` fails until the wording has a row.**
+- Who is waiting: a community with research whose film has not been started, by the board loop's own rules (`startedOf`, `researchedOf`). One whose board failed is started, so not in it.
+- Not `readTargetQueue`: 47 s. The answer lies in `step_results`, and a filter on it over all 2,674 runs timed out; read by id for the 1,320 runs still at `researching` the count is 0.3–0.4 s (kept five minutes) and the list, with every prompt, about 1 s and 10 MB (kept ten, read only when the queue is opened).
+- A count that cannot be read shows "–" and does not take the page down.
+**Numbers**: 1,304: v11 1,151, v10 149, v9 3, v8 1. The board loop's queue over the three lists is 1,301; the other three are rows of another name researched before phase1235 (Overlook at Riverview, Avondale Park at Mountain, Collier).
+**Learnings**: none of the 1,304 is being made. The board loop reads phase 1 alone and has nothing left there; 341 are of phase 2 and 960 of phase 3, whose boards are the owner's to order (about $0.75 each).
+**Not yet opened signed in**: seen on a local preview of the same components with production's data, read only.
+**Left out**: the facts asked for alone (`community:facts-ask`) keep no prompt; they are of filmed communities, not of these.
+**For phase1296** (`facts-of-their-own`, not merged yet): it takes the facts out of `buildResearchPrompt`, so `research-versions.test.ts` will fail on it until the new wording has its row, v12.
 
 ## 2026-12-25 17:45 UTC — phase1294: every fact found is kept whole; the filmed communities without facts were asked for them alone
 

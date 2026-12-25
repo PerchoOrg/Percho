@@ -26,7 +26,7 @@ import {
   withPages,
 } from '@/lib/cities/city-research';
 import { KIND_BUCKET } from '@/lib/cities/highlights';
-import { factRows, keepFacts } from '@/lib/communities/facts-store';
+import { factsForFilm } from '@/lib/communities/facts-ask';
 import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
@@ -652,9 +652,6 @@ export async function runResearch(
   const previous = run.step_results.agent_research as
     | { agents?: Record<string, { ok?: boolean }> }
     | undefined;
-  if (previous && Object.values(previous.agents ?? {}).some((a) => a?.ok)) {
-    return { ok: true, started: false };
-  }
 
   // A city (phase318) has no `city` / `zip` column — its name is the city.
   const { data: place } = (await (run.scope.kind === 'city'
@@ -687,6 +684,19 @@ export async function runResearch(
     city: run.scope.kind === 'city' ? place.name : (place.city ?? null),
     zip: place.zip ?? null,
   };
+  // Its facts are an ask of their own (phase1296), beside the research and for
+  // a community researched before too. A film is not stopped for want of them:
+  // an ask that failed is made again the next time this step is run.
+  const facts =
+    run.scope.kind === 'community' && !process.env.VERCEL
+      ? factsForFilm(sb, community).catch((err) =>
+          console.error('[community-tour] asking for the facts failed:', err),
+        )
+      : Promise.resolve();
+  if (previous && Object.values(previous.agents ?? {}).some((a) => a?.ok)) {
+    await facts;
+    return { ok: true, started: false };
+  }
 
   // A city's research reads and writes for ten minutes (phase875): the Mac's.
   if (run.scope.kind === 'city' && process.env.VERCEL) {
@@ -700,6 +710,7 @@ export async function runResearch(
         ? await areaResearch(community)
         : await cityResearch(sb, community)
       : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
+  await facts;
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
   }
@@ -757,18 +768,6 @@ export async function runResearch(
       'save community website',
       sb.from(run.scope.entityTable).update({ website: site }).eq('id', community.id),
     );
-  }
-
-  // Every fact it found about the community itself, kept as it came (phase1294).
-  // Best-effort like the rest here: the run holds the answer too.
-  if (run.scope.kind === 'community') {
-    const own = (parsed as { gemini_a?: { parsed?: { good?: unknown; watch?: unknown } } }).gemini_a
-      ?.parsed;
-    try {
-      await keepFacts(sb, factRows(community.id, own ?? {}, 'research', research.ran_at));
-    } catch (err) {
-      console.error('[community-tour] keeping the facts failed:', err);
-    }
   }
 
   // List the pages the ingest step could read, NOW — the community's own site

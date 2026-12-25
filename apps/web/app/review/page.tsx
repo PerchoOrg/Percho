@@ -18,17 +18,33 @@ import {
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
 import { narrow, pageOf, readParams } from '@/lib/review/queue-view';
+import { countToMake, readAnswers, readToMake } from '@/lib/review/research';
 import { createServiceClient } from '@/lib/supabase/server';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
 import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
+import { ResearchHead, ResearchList, versionOf } from './_components/ResearchList';
 import { readReviewLang } from './read-lang';
 import { type ReviewWords, wordsOf } from './words';
 
 export const dynamic = 'force-dynamic';
+
+/** Kept five minutes: the page reads itself again every twenty seconds. */
+const toMakeCount = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
+  revalidate: 300,
+});
+/** Kept ten: every waiting community's prompt is read for it. */
+const toMakeList = unstable_cache(
+  () => readToMake(createServiceClient()),
+  ['review-to-make-list'],
+  {
+    revalidate: 600,
+  },
+);
 
 function status(it: QueueItem, now: number, w: ReviewWords): { text: string; tone: string } | null {
   if (it.error) return { text: w.stopped(it.error), tone: 'text-red-700' };
@@ -126,7 +142,13 @@ export default async function ReviewPage({
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const sb = createServiceClient();
   const params = readParams(await searchParams);
-  const items = await readQueue(sb, me.id, params.view === 'cards');
+  const [items, toMake] = await Promise.all([
+    readQueue(sb, me.id, params.view === 'cards'),
+    toMakeCount().catch((err) => {
+      console.warn('[review] communities to make not counted', err);
+      return null;
+    }),
+  ]);
   const now = Date.now();
   const w = wordsOf(readReviewLang());
 
@@ -135,7 +157,7 @@ export default async function ReviewPage({
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} params={params} w={w} />
+        <Tabs on="activity" items={items} toMake={toMake} params={params} w={w} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
@@ -209,6 +231,27 @@ export default async function ReviewPage({
     );
   }
 
+  if (params.q === 'make') {
+    const all = await toMakeList();
+    const list = narrow(
+      all.filter((r) => !params.v || versionOf(r.key)?.v === params.v),
+      { ...params, level: undefined },
+    );
+    const cut = pageOf(list, params.page);
+    const details = await readAnswers(
+      sb,
+      cut.items.map((r) => r.id),
+    );
+    return (
+      <>
+        <Tabs on="make" items={items} toMake={all.length} params={params} w={w} />
+        <ResearchHead params={params} all={all} w={w} />
+        <ResearchList items={cut.items} details={details} now={now} w={w} />
+        <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} w={w} />
+      </>
+    );
+  }
+
   const queue = QUEUES.find((q) => q.key === params.q) ?? QUEUES[0];
   const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
   const inQueue = items.filter((i) => queue?.states.includes(i.state));
@@ -229,7 +272,7 @@ export default async function ReviewPage({
     <>
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
-      <Tabs on={queue?.key ?? 'review'} items={items} params={params} w={w} />
+      <Tabs on={queue?.key ?? 'review'} items={items} toMake={toMake} params={params} w={w} />
       <Narrow params={params} inQueue={inQueue} w={w} />
       {list.length === 0 ? (
         <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
