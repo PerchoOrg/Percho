@@ -16,8 +16,8 @@
  * Approve, or Redraw (`SubjectBoxEditor`, phase600), with a line for why —
  * the reasons are kept and the model's instructions are revised from them.
  * Delete takes a photo out — a duplicate, an unclear one (phase611). None of
- * them changes a film: the film's one Re-cut is on its Explore page
- * (`FilmRecutBar`). All of this is the owner's alone
+ * them changes a film by itself, and the app no longer asks for a re-cut
+ * (phase1278). All of this is the owner's alone
  * (`AgentCard.canReviewPhotos`); nobody else is asked about or shown it.
  */
 import { useEffect, useState } from "react";
@@ -240,7 +240,7 @@ export function PhotoViewer({
 						setReason("");
 						setNote(
 							awaitsRecut
-								? "Saved. Re-cut the video from its page to apply it."
+								? "Saved. The video takes it at its next re-cut."
 								: "Saved. This photo has no clip to re-make.",
 						);
 						setEditing(false);

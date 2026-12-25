@@ -74,7 +74,6 @@ import {
 	parts,
 } from "../../components/community/ExploreParts";
 import { HoldingCost } from "../../components/community/ExploreSheets";
-import { FilmRecutBar } from "../../components/community/FilmRecutBar";
 import { NameBand } from "../../components/community/NameBand";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
@@ -195,8 +194,6 @@ export default function CityScreen() {
 	const [sheet, setSheet] = useState<GlanceTopic | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
 	const [viewing, setViewing] = useState<number | null>(null);
-	// Counts the photo viewer's closings, so the re-cut bar asks again.
-	const [reviewed, setReviewed] = useState(0);
 	// The film at the whole screen, in place, as the community page's (phase714).
 	const [filmFull, setFilmFull] = useState(false);
 	const status = useStatusBacking(filmFull || viewing !== null);
@@ -383,14 +380,6 @@ export default function CityScreen() {
 							...(data.posterUrl ? { image: data.posterUrl } : {}),
 						})
 					}
-				/>
-
-				{/* The owner's one Re-cut for this city's film (phase612). */}
-				<FilmRecutBar
-					kind="city"
-					slug={data.slug}
-					refreshKey={reviewed}
-					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
 				/>
 
 				<View style={styles.body} onLayout={status.onBodyLayout}>
@@ -731,10 +720,7 @@ export default function CityScreen() {
 				<PhotoViewer
 					photos={photos}
 					initialIndex={viewing}
-					onClose={() => {
-						setViewing(null);
-						setReviewed((n) => n + 1);
-					}}
+					onClose={() => setViewing(null)}
 				/>
 			)}
 		</View>

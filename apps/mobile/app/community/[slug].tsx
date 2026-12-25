@@ -64,7 +64,6 @@ import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
-import { FilmRecutBar } from "../../components/community/FilmRecutBar";
 import { NameBand } from "../../components/community/NameBand";
 import { NearbyChart } from "../../components/community/NearbyChart";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
@@ -144,8 +143,6 @@ export default function CommunityWhyScreen() {
 	const [pickedFilm, setPickedFilm] = useState<string | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
 	const [viewing, setViewing] = useState<number | null>(null);
-	// Counts the photo viewer's closings, so the re-cut bar asks again.
-	const [reviewed, setReviewed] = useState(0);
 	// The film at the whole screen, in place (phase680).
 	const [filmFull, setFilmFull] = useState(false);
 	const status = useStatusBacking(filmFull || viewing !== null);
@@ -388,14 +385,6 @@ export default function CommunityWhyScreen() {
 					}
 				/>
 
-				{/* The owner's one Re-cut for this film (phase611); nobody else's
-				    page has it. Asked again each time the photo viewer closes. */}
-				<FilmRecutBar
-					slug={data.slug}
-					refreshKey={reviewed}
-					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
-				/>
-
 				<View style={styles.body} onLayout={status.onBodyLayout}>
 					{/* Headline under the media, where the listing page puts its own:
 					    the name, then the city with the way into the neighbourhood's
@@ -547,10 +536,7 @@ export default function CommunityWhyScreen() {
 				<PhotoViewer
 					photos={photos}
 					initialIndex={viewing}
-					onClose={() => {
-						setViewing(null);
-						setReviewed((n) => n + 1);
-					}}
+					onClose={() => setViewing(null)}
 				/>
 			)}
 		</View>

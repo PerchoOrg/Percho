@@ -42,7 +42,7 @@ export type AgentCard = {
 	shareCard?: boolean;
 	/**
 	 * The owner: the photo viewer shows each photo's framing proposal with
-	 * Approve / Redraw / Delete, and a film's page offers its re-cut (phase611).
+	 * Approve / Redraw / Delete.
 	 */
 	canReviewPhotos?: boolean;
 };
@@ -274,43 +274,6 @@ export const deletePhoto = (photoId: string, reason?: string) =>
 		method: "POST",
 		body: { photoId, delete: true, ...(reason ? { reason } : {}) },
 	});
-
-/** What a re-cut of a community's film would change, and whether one is on its way. */
-export type FilmChanges = {
-	deleted: number;
-	reframed: number;
-	/** Model proposals not ruled on; a re-cut leaves them alone (phase612). */
-	proposals?: number;
-	busy: boolean;
-	/** Where the re-cut stands (phase623); absent from an older server. */
-	stage?: RecutStage;
-};
-
-/** The server's stages of a re-cut. */
-export type RecutStage =
-	| "idle"
-	| "rendering"
-	| "queued"
-	| "assembling"
-	| "failed";
-
-/** Whose film: a community's or a city's (phase612). */
-export type FilmKind = "community" | "city";
-
-export const getFilmChanges = (kind: FilmKind, slug: string) =>
-	call<FilmChanges>(
-		`/film-recut?kind=${kind}&slug=${encodeURIComponent(slug)}`,
-	);
-
-/**
- * Re-cut a film with every ruling made on its photos — deleted shots
- * removed, approved framings applied. The film changes a few minutes later.
- */
-export const recutFilm = (kind: FilmKind, slug: string) =>
-	call<{ removed: number; rendering: number; rewritten: number }>(
-		"/film-recut",
-		{ method: "POST", body: { kind, slug } },
-	);
 
 /** "The proposed box is right" — kept with the reason, if one was given (phase606). */
 export const approveSubjectBox = (photoId: string, reason?: string) =>
