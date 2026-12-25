@@ -8,7 +8,7 @@ const FINE: HostWatched = {
   codex: { usedPct: 84, resetsAt: '2026-12-30T16:40:36Z' },
   db: { usedBytes: 2.6e9, totalBytes: 8.4e9 },
   files: { bytes: 90e9 },
-  voice: { used: 40, limit: 300 },
+  voice: { made: 393, spent: 1 },
   homes: { live: 2500, syncedAt: '2026-12-25T15:00:00Z', new24h: 4, new48h: 9 },
 };
 const said = (over: Partial<HostWatched>) =>
@@ -37,7 +37,7 @@ describe('what is watched', () => {
 
   it('says when the Codex week and the day’s voices are gone', () => {
     expect(said({ codex: { usedPct: 100, resetsAt: null } })).toEqual([['warn', 'codex']]);
-    expect(said({ voice: { used: 260, limit: 300 } })).toEqual([['warn', 'voice']]);
+    expect(said({ voice: { made: 700, spent: 3 } })).toEqual([['warn', 'voice']]);
   });
 
   it('tells homes not updated from homes updated with none new', () => {
@@ -53,7 +53,7 @@ describe('voicesToday', () => {
   const row = (at: string, model: string, over: object = {}) =>
     JSON.stringify({ at, model, status: 200, ...over });
 
-  it('counts a day that begins at midnight in California, by model', () => {
+  it('counts a day that begins at midnight in California', () => {
     const ledger = [
       row('2026-12-25T07:59:00Z', 'flash'), // still the 24th there
       row('2026-12-25T08:01:00Z', 'flash'),
@@ -62,16 +62,17 @@ describe('voicesToday', () => {
       'not json',
       '',
     ].join('\n');
-    expect(voicesToday(ledger, NOW)).toEqual({ used: 2, limit: 300 });
+    expect(voicesToday(ledger, NOW)).toEqual({ made: 2, spent: 0 });
   });
 
-  it('takes a model that said its day is spent as spent', () => {
+  it('counts the models that said their day is spent, once each', () => {
     const ledger = [
       row('2026-12-25T10:00:00Z', 'flash'),
       row('2026-12-25T10:05:00Z', 'flash', { status: 429, spent: true }),
+      row('2026-12-25T10:05:30Z', 'flash', { status: 429, spent: true }),
       row('2026-12-25T10:06:00Z', 'pro'),
     ].join('\n');
-    expect(voicesToday(ledger, NOW).used).toBe(101);
+    expect(voicesToday(ledger, NOW)).toEqual({ made: 2, spent: 1 });
   });
 });
 

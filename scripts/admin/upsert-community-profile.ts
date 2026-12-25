@@ -18,6 +18,8 @@
  *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
  *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
  *   community-own-lines.json researched lines about the place (`community-own-lines.ts`)
+ * and, for those lines, the Codex plan: `facts-in-plain-words.ts` (a dry run asks too; the
+ * answers are kept, so the run that writes does not ask again).
  *
  * Idempotent: every profile is recomputed and only the ones that differ from
  * what is stored are written, so re-run it after a school-score import, a new
@@ -69,6 +71,7 @@ import {
   communityProfileResearchSchema,
   communityProfileSchema,
 } from '../../apps/web/lib/zod/community-profile.js';
+import { factsInPlainWords } from './facts-in-plain-words.js';
 import { translateLines } from './translate-new.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -415,6 +418,23 @@ async function main() {
       if (slug && kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
     }
   }
+  // A page carries no fact that has not been put in plain words (phase1276).
+  // Where that was not answered it keeps the facts it has, and the next build
+  // asks again; where every fact was dropped it has none, and that is no loss.
+  const nothingWorth = new Set<string>();
+  const plain = await factsInPlainWords(
+    wanted.flatMap((c) => {
+      const lines = facts.get(c.slug);
+      return lines ? [{ slug: c.slug, name: c.name, lines }] : [];
+    }),
+  );
+  for (const c of wanted) {
+    if (!facts.has(c.slug)) continue;
+    const said = plain.get(c.slug) ?? (c.profile as StoredCommunityProfile | null)?.facts;
+    if (said && said.good.length + said.watch.length > 0) facts.set(c.slug, said);
+    else facts.delete(c.slug);
+    if (plain.has(c.slug) && !facts.has(c.slug)) nothingWorth.add(c.slug);
+  }
 
   // The nearest grocery and park among each community's researched places (phase1210).
   const nearest = new Map<string, NearestFacts>();
@@ -541,7 +561,7 @@ async function main() {
     const was = targets.find((c) => c.id === w.id)?.profile as StoredCommunityProfile | null;
     if (!was) return [];
     const lost = (['safety', 'highway', 'estimate', 'facts'] as const).filter(
-      (b) => was[b] && !w.profile?.[b],
+      (b) => was[b] && !w.profile?.[b] && !(b === 'facts' && nothingWorth.has(w.slug)),
     ) as string[];
     const before = was.links?.length ?? 0;
     const after = w.profile?.links?.length ?? 0;

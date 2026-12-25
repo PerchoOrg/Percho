@@ -27,7 +27,7 @@ describe('cleanOwnLines', () => {
   it('leaves out a line over a row, without a why or without a source', () => {
     const out = cleanOwnLines({
       watch: [
-        line('Exterior changes always need approval first'),
+        line('Exterior changes always need approval from the board first'),
         line('HOA approves remodels', 'https://example-hoa.org', ''),
         line('Rentals are capped', 'the HOA told me'),
         line('Pool is a private club'),
