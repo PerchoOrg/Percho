@@ -1,6 +1,12 @@
 'use client';
 
-import { isPhotoProblem } from '@/lib/review/board-view';
+import {
+  MARK_REASONS,
+  type MarkReason,
+  PHOTO_REASONS,
+  PLACE_REASONS,
+  isPhotoProblem,
+} from '@/lib/review/board-view';
 /**
  * To review, as a page of photos (phase1264) — the form of the owner's photo
  * pages, on /review with a button: 「想能快速审核 不用点进去就能看到所有照片 …
@@ -33,7 +39,7 @@ import {
   unpackMarks,
 } from '@/lib/review/photo-marks';
 import type { BoardActionBody } from '@/lib/zod/film-board';
-import { Maximize2 } from 'lucide-react';
+import { ChevronDown, Maximize2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
@@ -134,6 +140,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
         <Key tone="bg-red-700">Tap once: a bad photo, out of every film</Key>
         <Key tone="bg-amber-600">Twice: a good photo, not in this film</Key>
         <Key tone="bg-line-strong">Three times: clear</Key>
+        <span className="text-ink2">A marked photo’s label says why</span>
       </p>
       {boards.map((b) => (
         <Block
@@ -328,6 +335,7 @@ function Block({
               mark={marks.get(s.n)}
               isNew={all && s.fresh}
               onTap={mine ? () => onMark(s.n, nextMark(marks.get(s.n))) : undefined}
+              onReason={(reason) => onMark(s.n, { reason, note: marks.get(s.n)?.note ?? null })}
               onOpen={() => setAt(s.n)}
             />
           ))}
@@ -339,14 +347,7 @@ function Block({
           groups={board.groups}
           n={at}
           mark={marks.get(at)}
-          onMark={
-            mine
-              ? (mark) => {
-                  onMark(at, mark);
-                  close();
-                }
-              : undefined
-          }
+          onMark={mine ? (mark) => onMark(at, mark) : undefined}
           onGo={setAt}
           onClose={close}
         />
@@ -361,6 +362,7 @@ function Photo({
   mark,
   isNew,
   onTap,
+  onReason,
   onOpen,
 }: {
   shot: BoardShot;
@@ -369,6 +371,7 @@ function Photo({
   isNew: boolean;
   /** Marks it; left out where the board is not this reviewer's to judge. */
   onTap: (() => void) | undefined;
+  onReason: (reason: MarkReason) => void;
   onOpen: () => void;
 }) {
   const bad = mark ? isPhotoProblem(mark.reason) : false;
@@ -401,7 +404,33 @@ function Photo({
           </span>
         </span>
       </button>
-      {mark ? (
+      {mark && onTap ? (
+        // A tap marks the kind; the label says why, so the reason is kept too.
+        // The menu lies over the words, unseen, so a long reason can wrap.
+        <span
+          className={`absolute top-2 left-2 flex max-w-[calc(100%-3.25rem)] items-start gap-1 rounded-[10px] px-2.5 py-0.5 font-bold text-[13px] text-white leading-snug ${
+            bad ? 'bg-red-700' : 'bg-amber-600'
+          }`}
+        >
+          {markWords(mark)}
+          <ChevronDown size={14} className="mt-[3px] shrink-0" aria-hidden />
+          <select
+            value={mark.reason}
+            onChange={(e) => {
+              const reason = MARK_REASONS.find((r) => r === e.target.value);
+              if (reason) onReason(reason);
+            }}
+            aria-label={`Why photo ${shot.n} is marked`}
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          >
+            {(bad ? PHOTO_REASONS : PLACE_REASONS).map((r) => (
+              <option key={r} value={r}>
+                {markWords({ reason: r, note: r === mark.reason ? mark.note : null })}
+              </option>
+            ))}
+          </select>
+        </span>
+      ) : mark ? (
         <span
           className={`pointer-events-none absolute top-2 left-2 rounded-full px-2.5 py-0.5 font-bold text-[13px] text-white ${
             bad ? 'bg-red-700' : 'bg-amber-600'

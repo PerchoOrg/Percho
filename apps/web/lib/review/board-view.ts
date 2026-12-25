@@ -16,22 +16,50 @@
  *
  * "Other" was one reason until then, and its notes were both kinds ("a fence
  * across the foreground", "a second homes shot"); it is two now.
+ *
+ * phase1269 (owner 2026-12-25: 「分成两类 照片不好 … 照片好但是和地方不符合 …
+ * 根据我们之前的对话有各种原因你来加」): the reasons the 335 "Other" notes
+ * gave most, and his own (「铁栅栏不好看」「半个汽车不好看」「大马路」), are
+ * reasons of their own. A label once written is never renamed: the marks keep it.
  */
 export const PHOTO_REASONS = [
+  'Something in the way',
+  'Mostly road or parking lot',
+  'Tells a buyer nothing',
   'Sign, not the place',
   'Blurry',
   'Words or pins on it',
   'People close up',
   'Close-up or goods',
+  'A single home',
   'Other: the photo',
 ] as const;
 export const PLACE_REASONS = [
   'Not this place',
+  'Not what the line says',
   'Same scene twice',
+  'One too many of these',
   'Other: not for this film',
 ] as const;
 export const MARK_REASONS = [...PHOTO_REASONS, ...PLACE_REASONS] as const;
 export type MarkReason = (typeof MARK_REASONS)[number];
+
+/** What each reason covers, in the words of the marks that gave it. */
+export const REASON_HINTS: Partial<Record<MarkReason, string>> = {
+  'Something in the way': 'a fence, net, railing, car or window in front',
+  'Mostly road or parking lot': 'the place small behind asphalt',
+  'Tells a buyer nothing': 'empty lawn, bare dirt, treetops, covered pool',
+  'Sign, not the place': 'a sign, marker or scoreboard fills it',
+  Blurry: 'soft, dark, hazy, or small and blown up',
+  'Words or pins on it': 'a logo, watermark, date or drawn mark',
+  'People close up': 'a face or a pose; an animal as the subject',
+  'Close-up or goods': 'one thing, a shelf, a phone snap of a plate',
+  'A single home': 'one house, its yard, or a room inside',
+  'Not this place': 'another school, business or town',
+  'Not what the line says': 'the words over it are about something else',
+  'Same scene twice': 'as another shot in this film',
+  'One too many of these': 'another homes aerial; the film has enough',
+};
 
 /** The photo itself is wrong: out of every film. PURE. */
 export const isPhotoProblem = (reason: string): boolean =>
@@ -51,8 +79,11 @@ export const REVIEW_CHECKLIST = [
   'People close enough to recognise',
   'Not this place: the wrong business, another town',
   'A close-up of a thing, or goods for sale outside a store',
-  'A place seen through a net or a fence',
+  'A place seen through a net or a fence, or behind a car',
+  'Mostly road or parking lot, the place small behind it',
+  'Nothing a buyer learns from: an empty lawn, bare dirt, treetops',
   'The same scene twice in one film',
+  'A picture under a line about something else',
   'Community films: a single home or an interior, or homes as the first shot',
 ] as const;
 
