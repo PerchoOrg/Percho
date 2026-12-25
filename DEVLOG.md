@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 04:32 UTC — phase1271: the area films, after he watched them — unhurried, every figure printed, a sideways photo; an area's plan opens its board like a city's
+
+**Owner**, having passed both v3 boards and watched the cuts (Atlanta a835981b, Seattle 4757020f, both off air): 「亚特兰大有一张照片是倒着的 / 两个tour总体感觉显示的数字以及文字不够多 没有跟上旁白介绍的 / 节奏感觉有点赶 不是很沉浸」; and, while this was being done, 「把community 和city的board review process也 apply到metro area」.
+**What the cuts were**: 13 lines, 40 and 43 pictures at 2.5 s each (phase1267 had asked for "a picture every three seconds or so" and four under a line that names four places); 9 and 8 cards — the brief said "one or two a chapter", and a line that said three prices printed one.
+**Rules** (`area-script.ts`)
+- Pace: twelve lines (four for Where), 150–165 words, one thought a line; two pictures a line, three under a line of fourteen words — and by rule no line shows more pictures than its time gives each 3.3 s (`unhurried`). Now 28 and 29 pictures in 97 s: 3.4 s each.
+- Cards: every figure a line says is printed, each price with its city; a line about a part of the area prints the part and its cities ("North · Dunwoody · Roswell · Alpharetta"). A city film's cap and pacing of cards (`paceCards`) is not applied. Cards take a line's pictures in the order the line says them (`cardsInOrder`): the city film's timing had put "$700K · Alpharetta" over the words "Marietta … $460,000". Now 23 and 25 cards.
+- `vision-tagger.ts`: a photograph that is not upright is not usable. The one in the cut — Buford High School, fe2e6090, on its side as Google serves it — is rejected everywhere with that reason; photos tagged before the rule are not looked at again.
+**The review process**: a run of an area that ends on a new plan opens its board on /review (`run-community-tour.ts`), as `tour:batch` does for a community or a city — there he marks photographs with the two kinds of reason, sends back (the Mac re-plans with `--keep-board` and opens the next version) or passes (the Mac cuts it). The one difference stands: a passed area film is cut off air and shown on its board, on no card — the app has no place for an area yet.
+**Boards**: v5 of each on /review — Atlanta 8ec80abb (12 lines, 28 pictures, 97 s), Seattle 7307516d (12 lines, 29 pictures, 97 s).
+**To know**: with four Where lines Atlanta's film no longer names the east and south sides (Decatur, Conyers, College Park appear only under Budget) — the brief gives the room to the parts a newcomer hears of first. Slower means fewer pictures: 28 where v3 had 40. Both are his to weigh against 「不够丰富」.
+**Spend**: none on Maps; two script calls each on the Codex plan.
+**Next steps**: his look at v5.
+
 ## 2026-12-25 04:23 UTC — phase1270: a service that ends is started again — launchd leaves it down on this Mac
 
 **Owner**: 「如果有新的逻辑需要重启 不要等我approval 自己尽快找机会重启就好了」. So the nine render workers were restarted at 04:08 UTC with films in the making: killed together, the eight jobs and three photos in their hands put back in line at once — and none of the nine came back. `KeepAlive` is set; launchd prints `pended nondemand spawn = inefficient`, as it does for interval jobs here. Kicked by name at 04:10, all nine were up; they run the code of phase1262 to 1268 since (sections of an area film, "24 hours" in subtitles, voices written down).
