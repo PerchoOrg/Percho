@@ -68,6 +68,20 @@ const PHOTOS_OF_THE_CITY = 14;
 const ATTEMPTS = 2;
 /** The orders the four sections after the Overview can be told in. */
 const SECTION_ORDERS = 24;
+
+/**
+ * The orders a new film is not told in (owner 2026-12-06: 「叙事顺序不要同质化」):
+ * those other films use; and once all twenty-four are used, those used more
+ * than the rarest is (phase1301 — asked for none, twelve films in one evening
+ * all ended on Life and five were the same order). PURE.
+ */
+export function ordersToAvoid(orders: readonly string[]): string[] {
+  const count = new Map<string, number>();
+  for (const order of orders) count.set(order, (count.get(order) ?? 0) + 1);
+  if (count.size < SECTION_ORDERS) return [...count.keys()];
+  const rarest = Math.min(...count.values());
+  return [...count].flatMap(([order, n]) => (n > rarest ? [order] : []));
+}
 /** Fewer photos than this cannot make a film of five sections at all. */
 const MIN_POOL = 12;
 /** The longest a photo may stay up. Roswell's first highlight script held them 6–8 s. */
@@ -244,6 +258,10 @@ export function anotherSchool(p: Pick<PoolPhoto, 'description' | 'bucket' | 'pla
   return own !== null && shown !== null && own !== shown;
 }
 
+/** No film of living somewhere shows a grave or a ward (phase1301: Snellville's did both). */
+const GRIM =
+  /\b(cemeter(y|ies)|graveyard|graves?|gravestones?|headstones?|tombs?|tombstones?|mausoleums?|hospital (bed|room)|(patient|emergency|treatment|medical) (bed|room)|exam(ination)? room)\b/i;
+
 export function scriptPlaces(
   pool: readonly PoolPhoto[],
   highlights: readonly CityHighlight[],
@@ -255,6 +273,7 @@ export function scriptPlaces(
   const views = pool.find((p) => p.placeType === 'city_view' && p.place === cityName);
   for (const photo of pool) {
     if (!photo.usable || anotherSchool(photo)) continue;
+    if (GRIM.test(photo.description) || GRIM.test(photo.place)) continue;
     const p: PoolPhoto =
       views && showsTheTown(photo)
         ? { ...photo, poiId: views.poiId, place: cityName, placeType: 'city_view', sceneRank: 1 }
@@ -503,6 +522,23 @@ export function cityViews(
         b.p.score - a.p.score,
     )
     .map((x) => x.p);
+}
+
+/**
+ * Whether a film may open on a place (phase1301): not on a neighbourhood, a
+ * school or a hospital — Monroe opened on an apartment complex and its pool,
+ * Snellville on a medical center and a ward. PURE.
+ */
+export function opensAFilm(
+  place: Pick<ScriptPlace, 'chapter' | 'bucket' | 'name' | 'photos'>,
+): boolean {
+  return (
+    !place.photos.some((ph) => /\b(apartments?|condominiums?)\b/i.test(ph.description)) &&
+    place.chapter !== 'homes' &&
+    place.chapter !== 'schools' &&
+    place.bucket !== 'schools' &&
+    !/\b(hospital|medical|clinic|health)\b/i.test(place.name)
+  );
 }
 
 /** A closing shot may be softer than the opening: it is on screen as the film ends. */
@@ -947,6 +983,38 @@ export function paceCards<L extends DraftLine>(lines: readonly L[]): L[] {
 }
 
 /**
+ * A line whose photos are none of those offered plays one that can stand for
+ * the town (phase1301): four small towns with no photo of a road or of homes
+ * had their Commute and Homes lines come back with no photo at all, and the
+ * film stopped. `spares` best first, each used once, the lost shots' card
+ * kept; with none left the line goes. PURE.
+ */
+export function withPictures(
+  lines: readonly DraftLine[],
+  offered: ReadonlySet<string>,
+  spares: readonly string[],
+): DraftLine[] {
+  const used = new Set(lines.flatMap((l) => (l.shots ?? []).map((s) => s.photo)));
+  // A photo is the first line's that names it: twice in a film, `plan` refuses it.
+  const shown = new Set<string>();
+  return lines.flatMap((line) => {
+    const shots = line.shots ?? [];
+    const kept = shots.filter((s) => {
+      const id = s.photo ?? '';
+      if (!offered.has(id) || shown.has(id)) return false;
+      shown.add(id);
+      return true;
+    });
+    if (kept.length > 0) return [kept.length === shots.length ? line : { ...line, shots: kept }];
+    const spare = spares.find((id) => !used.has(id));
+    if (!spare) return [];
+    used.add(spare);
+    const callout = shots.find((s) => s.callout)?.callout;
+    return [{ ...line, shots: [{ photo: spare, ...(callout ? { callout } : {}) }] }];
+  });
+}
+
+/**
  * At most `PLACE_PICTURES` of one place in the whole film (phase1300 — owner
  * 2026-12-24, of every film: 「同一个地方不要超过三张」), the city's general views
  * aside (`placeOf` names no place for them). One past it is dropped, its card
@@ -1050,7 +1118,8 @@ export function commuteViews(pool: readonly PoolPhoto[]): PoolPhoto[] {
 }
 
 /** A neighbourhood's pool or clubhouse, wherever its description names it. */
-const AMENITY = /\b(pool|clubhouse|playground|community center|tennis|courts?)\b/i;
+const AMENITY =
+  /\b(pool|clubhouse|playground|community center|tennis|courts?|gym|fitness|lounge|lobby|interior)\b/i;
 
 /**
  * A Commute line's pictures of an attraction, a school or a pool — the race
@@ -1118,12 +1187,22 @@ export function fillStills(
   const shownOf = (poiId: string) => [...used].filter((id) => poiOf.get(id ?? '') === poiId).length;
   const free = (ph: PoolPhoto) =>
     ph.score >= STRONG && !used.has(short(ph.id)) && shownOf(ph.poiId) < PLACE_PICTURES;
+  // Views of a scene the film does not show yet come first: Braselton played
+  // one house from the air under the Commute and again under Homes.
+  const all = [...views, ...places.flatMap((p) => p.photos)];
+  const fresh = () => {
+    const scenes = new Set(all.flatMap((ph) => (used.has(short(ph.id)) ? [ph.scene] : [])));
+    return views.filter((ph) => !ph.scene || !scenes.has(ph.scene));
+  };
   return lines.map((line) => {
     const shots = [...(line.shots ?? [])];
     const held = (n: number) => lineSeconds(line.say ?? '', n) / Math.max(1, n);
     const spareView = () => {
       const shown = new Set(shots.map((s) => poiOf.get(s.photo ?? '')));
-      return shots.length < 2 ? views.find((ph) => free(ph) && !shown.has(ph.poiId)) : undefined;
+      return shots.length < 2
+        ? (fresh().find((ph) => free(ph) && !shown.has(ph.poiId)) ??
+            views.find((ph) => free(ph) && !shown.has(ph.poiId)))
+        : undefined;
     };
     // A line stores four shots at the most, none held for less than it takes to look.
     while (
@@ -1274,8 +1353,12 @@ export function withClosing(
   const last = lines[lines.length - 1];
   if (!closing || !last || lines.length < 2 || ownKindOnly(last)) return [...lines];
   const shots = [...(last.shots ?? [])];
-  // A line of three keeps its length: its last photo gives way.
-  if (shots.length >= 3) shots.pop();
+  // A line of three keeps its length: its last photo gives way. So does one
+  // whose words leave no time for another (phase1301: 2.5 s each).
+  const n = shots.length + 1;
+  if (shots.length >= 3 || (shots.length > 1 && lineSeconds(last.say ?? '', n) / n < STILL_S)) {
+    shots.pop();
+  }
   shots.push({ photo: short(closing.id) });
   return [...lines.slice(0, -1), { ...last, shots }];
 }
@@ -1547,19 +1630,19 @@ Return ONLY JSON:
 
 THE FILM
 - Show as much of living there as fits. There is NO set number of lines or places: the length is the only limit — AT MOST ${FILM_WORDS} words in all, ${MAX_FILM_S} seconds at the narrator's pace: count them before you answer. A place with much to tell gets a line of 14 to ${LINE_WORDS} words, never more; a place with a good picture and little to tell gets a short one of 7 to 12, not none. Plain sentences a person would say aloud to a friend, not a brochure.
-- Every line is ABOUT A PLACE in PLACES and is spoken over that place's photos. THE PICTURE CHANGES ABOUT EVERY FOUR SECONDS — one photo for every 9 words or so: one under a line of up to 10 words, two up to 18, three past that — so the film shows about 25. Count a place's photos before you write its line: over a place with ONE photo a line is 10 words at most, and any other fact goes to a place with more. At most ${PLACE_PICTURES} of one place, each showing something else of it, never one building again. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once.
+- Every line is ABOUT A PLACE in PLACES and is spoken over that place's photos. THE PICTURE CHANGES ABOUT EVERY FOUR SECONDS — one photo for every 9 words or so: one under a line of up to 10 words, two up to 18, three past that — so the film shows about 25. Count a place's photos before you write its line: over a place with ONE photo a line is 10 words at most, and any other fact goes to a place with more. At most ${PLACE_PICTURES} of one place, each showing something else of it, never one building again. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once. EVERY line has at least one photo of PLACES, by its id, never null: a Homes line in a town with no photo of homes goes over a view of the town.
 - PICTURES THAT SHOW LIFE COME FIRST: a market with people at its stalls, a festival on the green, karts on the track, before an empty lawn, an office's front or a thing hung on a wall. A good picture of a place people go to is not left out while a dull one plays. The number in brackets is how good a picture it is, 1 the best: of two that fit take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 - A line about a figure with no place of its own (home value, income) goes over a place that shows it: homes over a neighbourhood's photos — the ones that show its houses, never a pool, a clubhouse or a sign under a home's price.
-- THE COMMUTE IS TOLD FROM THE CITY, not from a subdivision: the drive is "from ${input.city}" — a Commute line never names a neighbourhood. Its pictures, best first: a road, a bridge, a rail line or a station; the city's centre or the city from the air, whatever place that photo is filed under; only when PLACES holds none of these, neighbourhoods' widest aerials, two under a line, shown and not named. NEVER a pool, a government office, a school, a wall, a park or an attraction: they say nothing of a drive.
+- THE COMMUTE IS TOLD FROM THE CITY, not from a subdivision: the drive is "from ${input.city}" — a Commute line never names a neighbourhood. Its pictures, best first: a road, a bridge, a rail line or a station; the city's centre or the city from the air, whatever place that photo is filed under; only when PLACES holds none of these, neighbourhoods' widest aerials, two under a line, shown and not named; and in a town with none of those either, its main street or its best-known building from outside. NEVER a pool, a government office, a school, a wall, a park or an attraction: they say nothing of a drive.
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
 - WHAT IS SAID IS WHAT IS ON SCREEN (owner: the narration fits the pictures closely). A line's photos play in the order its words come to them: the place it names first is on screen first. Choose each photo for what its description shows of what the line says — a line about the trail plays the trail, a line about the stage plays the stage, a line about the clubhouse plays the clubhouse. A figure is said over the place it belongs to, its callout on that shot. Never speak of a place, a school or a number over another place's picture.
 - NEVER DESCRIBE THE PICTURE. The viewer can see the lawn, the benches, the buses: a line says what cannot be seen — what the place is, when it was built, what happens there, what it means for living here. A place with no checked fact still gets a line that SAYS something, from FACTS: a school its standing, a neighbourhood what homes cost, a park the city's own figures. If nothing can be said about a place, do not use it.
-- The first line says "${input.city}" and what kind of place it is; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
+- The first line says "${input.city}" and what kind of place it is, over the town's centre or the place it is best known for — NEVER over a neighbourhood, an apartment complex, a school or a hospital; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
 - Chapters, each ONE unbroken block:
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     Schools section: "schools"      Homes section: "homes"      Commute section: "commute"
     Life section: any of "daily", "outdoor", "downtown", "events"
-  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. Every section must be at least 15% of the film — some 17 seconds, 30 words or more between a section's two lines: the Overview has 2 or 3 lines, Schools, Homes and Commute have 2 each, and LIFE HAS THE REST — a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
+  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. Every section must be at least 15% of the film — some 17 seconds, 30 words or more between a section's two lines: the Overview has 2 or 3 lines, Schools, Homes and Commute have 2 each, of 14 words or more, and LIFE HAS THE REST — a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
 - A place marked "research: hero" with a good picture is ALWAYS told, whatever else is left out: it is what the city is known by.
 - THE ORDER of the four sections after the Overview is yours to choose for THIS city — put first what its spine needs first.${
     input.usedOrders.length
@@ -1707,19 +1790,14 @@ export async function runCityScript(
     .neq('id', run.entity_id)
     .neq('name', city.name)
     .not('profile', 'is', null);
-  const taken = [
-    ...new Set(
-      (others ?? []).flatMap((c) => {
-        // An area's film has sections of its own (phase1262).
-        if (isAreaUnit(c.geo_unit_id)) return [];
-        const order = sectionOrder(parseCityProfile(c.profile)?.film.lines ?? []);
-        return order.length === 5 ? [order.join(' → ')] : [];
-      }),
-    ),
-  ];
-  // Four sections after the Overview have 24 orders, and fifty-five films use
-  // them all: the writer is not asked for one that does not exist.
-  const usedOrders = taken.length < SECTION_ORDERS ? taken : [];
+  const usedOrders = ordersToAvoid(
+    (others ?? []).flatMap((c) => {
+      // An area's film has sections of its own (phase1262).
+      if (isAreaUnit(c.geo_unit_id)) return [];
+      const order = sectionOrder(parseCityProfile(c.profile)?.film.lines ?? []);
+      return order.length === 5 ? [order.join(' → ')] : [];
+    }),
+  );
 
   // The owner's approved direction, when there is one (phase856).
   const story = run.step_results.story as
@@ -1864,7 +1942,14 @@ export async function runCityScript(
               last,
               opening: (cityViews(offered, city.name, blanked).length
                 ? cityViews(offered, city.name, blanked)
-                : openingPhotos(offered, blanked)
+                : openingPhotos(
+                    offered
+                      .filter(opensAFilm)
+                      .sort(
+                        (a, b) => Number(b.priority === 'hero') - Number(a.priority === 'hero'),
+                      ),
+                    blanked,
+                  )
               ).map((p) => short(p.id)),
               cityOpening: cityViews(offered, city.name, blanked).length > 0,
               schools: schoolsRule(offered),
@@ -1887,6 +1972,24 @@ export async function runCityScript(
     }
     callError = null;
     const draft = asked.value as { spine?: string; signature?: string; lines?: DraftLine[] };
+    const offeredShort = new Set([...byShort.keys()]);
+    // What can stand for the town: homes from the air, its own views, then
+    // its centre and its landmarks, then anywhere but a school, all from outside.
+    const outside = (of: (p: ScriptPlace) => boolean) =>
+      offered
+        .filter((p) => of(p) && p.chapter !== 'schools' && p.bucket !== 'schools')
+        .flatMap((p) => p.photos)
+        .filter(
+          (ph) => ph.score >= STRONG && !/\b(interior|inside|indoor|lobby)\b/i.test(ph.description),
+        );
+    const spares = [
+      ...aerials,
+      ...offered.filter((p) => p.general).flatMap((p) => p.photos),
+      ...outside((p) => p.chapter === 'downtown' || p.chapter === 'history'),
+      ...outside(() => true).sort(
+        (a, b) => Number(isWideView(b.description)) - Number(isWideView(a.description)),
+      ),
+    ].map((ph) => short(ph.id));
     const placeOfShort = (photo: string) =>
       live.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo))?.poiId;
     // The first and last pictures are put right in code before any check.
@@ -1910,7 +2013,13 @@ export async function runCityScript(
               orderBySaying(
                 fillStills(
                   commutePictures(
-                    unhurried(threeAPlace(draft.lines ?? [], placeOfShort), 1),
+                    unhurried(
+                      threeAPlace(
+                        withPictures(draft.lines ?? [], offeredShort, spares),
+                        placeOfShort,
+                      ),
+                      1,
+                    ),
                     offered,
                     short,
                     aerials,

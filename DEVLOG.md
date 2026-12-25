@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 19:55 UTC — phase1301: fifteen thin city films told again, boards on /review; the orders of their chapters differ again
+
+**Objective**: the sixteen city films of 20 pictures or fewer, by phase1300's rule, as agreed with the owner.
+**Boards** (pictures, on show → new): Marietta 20 → 32, Lilburn 17 → 29, Gainesville 19 → 28, Woodstock, Snellville 20 → 27, Dahlonega 18 → 27, Braselton 19 → 26, Hoschton, Ball Ground 20 → 26, Stockbridge 20 → 25, Flowery Branch 20 → 23, Ellijay 16 → 23, Monroe 19 → 23, Grayson, Fairburn 18 → 21. The films on show stay until each is passed. **Lithonia** put back as it was: 16 pictures either way, there being no more to show. Rows and runs before: `~/.config/percho/session-notes/cities-before-1300/`.
+**What the first round got wrong, made rules**
+- Phase1300 asked for no order at all once the twenty-four were used: twelve films, five in one order and nearly all ending on Life, against 「叙事顺序不要同质化」. `ordersToAvoid`: those used more than the rarest is.
+- Four small towns with no photo of a road or of homes got lines with no photo, and stopped. `withPictures` gives such a line a view that can stand for the town; a photo two lines name plays under the first.
+- A film opens on no neighbourhood, school or hospital (`opensAFilm`; Snellville's opened on a medical center, Monroe's on an apartment pool), and shows no grave or ward.
+- The closing view takes the last picture's place when the words leave no time for one more (2.5 s each).
+- The Commute's fill prefers a scene the film has not shown.
+**Refused, each for its own city only** (`city_poi_photos`, mine and not the owner's; before: `city-verdicts-before-1301.json`, `-1301b.json`): Cherokee Bluff High's with its name across it (he had said no to it), a festival gate filed under Duncan Park, a screenshot of a ramp, Carver Middle through a windscreen, two of downtown Woodstock with a map pin drawn on, a band under Berkmar High.
+**Weak still**: Stockbridge, Ellijay and Dahlonega have no photo of homes, so prices are said over a library, a courthouse, a bar; Monroe and Ball Ground want school photos; Braselton shows one house twice (2 and 19).
+**Checks**: types, tests (web 3,009, mobile 1,578), reachability pass; lint's four errors are main's.
+**Next steps**: his passes; his word to merge.
+
 ## 2026-12-25 18:53 UTC — phase1300: a city's film is written by the community films' picture rule, on the Codex plan; Dawsonville told again, on /review
 
 **Owner**: of Dawsonville's board 「内容怎么这么单薄 你查查他用的什么规则？」; 「好」 to carrying the rule over, and to a script of Dawsonville before the others; of the writer's price 「都用codex哪里花钱？」 — a city's script was still Carbon's, left on the paid API when the others moved.
