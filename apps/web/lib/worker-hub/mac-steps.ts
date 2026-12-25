@@ -17,6 +17,10 @@ export const COMMUNITY_MAC_STEPS = [
   // The whole film, research to an off-air cut (phase871): what the admin's
   // "Start film" box queues for a community not yet in the pipeline.
   'film',
+  // Asked of the Codex plan, which only the Mac has (phase1312): run in a
+  // request they were Gemini's — a second, weaker standard for the same step.
+  'research',
+  'plan',
   'listings',
   'schools',
   // Picture fingerprints, which find copies of one picture (phase860).
@@ -60,7 +64,12 @@ export const CITY_MAC_STEPS = [
 export const MAC_STEPS = [
   ...COMMUNITY_MAC_STEPS,
   ...CITY_MAC_STEPS.filter(
-    (s) => s !== 'film' && s !== 'listings' && s !== 'schools' && s !== 'fingerprint',
+    (s) =>
+      s !== 'film' &&
+      s !== 'research' &&
+      s !== 'listings' &&
+      s !== 'schools' &&
+      s !== 'fingerprint',
   ),
 ] as const;
 export type MacStep = (typeof MAC_STEPS)[number];
