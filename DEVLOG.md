@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:11 UTC — phase1277: 160 new tracks — sixteen styles, the first 78 made and up for review; eleven tracks retired; one loudness
+
+**Objective**: owner on the plan: 「64首重复的还是很多 再多点？」, then 「160」 — 160 tracks in sixteen styles, ten each, about $21; phase1276 merged and written; the tracks of unknown origin out of use; one loudness.
+**Written to production**: phase1276 merged (`63c2adece`) and `spread-music.ts --apply` run at 08:24 — 88 planned films and 429 homes changed track (what was there: `~/.config/percho/spread-music-2026-12-25T08-24-33-781Z.json`).
+**Actions**:
+- `lib/bgm/styles.ts` (new): the sixteen styles; every track takes its own lead, key, metre and pace, so no two are asked for in the same words.
+- `scripts/admin/bgm-styles.ts` (new): `make` → `hear` (length, loudness, range, and a model listening for a voice or a jolt) → `upload` (levelled, pending) → `approve`.
+- `lyria.ts`: `lyria-4`, $0.10 a request; the rules say it is heard on a phone speaker.
+- `BgmState.retired`: given to no film or home any more, kept by the workers — films on show still play them, and a re-cut must find the same music. The eleven of 2026-10-25 are in it. `barredTracks` is the one list the plan, the homes job and the scripts leave out.
+- `measure-bgm.ts --level`: every track to −16 LUFS by one gain, the file as it was kept at `_originals/<path>`. It reads the sidecar again before writing, not only at the start.
+- `spread-music.ts`: a plan whose track is allowed and heard in no other film of its city keeps it — choosing all again sent 60 of 67 to the eight newest tracks.
+- Library: eight approved samples in; 70 tracks of the eight approved styles pending (`/demos/music-library-1`, `-2`); eight samples of the new styles pending (`/demos/music-samples-v2`).
+**Spend**: 113 tracks, $11.30 (two blocked, not billed), and the listening calls on top. The new styles' other tracks: about $9.60.
+**Found**: within a style the tracks are closer to each other in timbre than the old twenty-three were (country strings 0.66, southern folk 0.70, against 1.07), though the styles stand apart from each other. So the nine kept of each are those furthest apart, and the styles are to be turned over among nearby films as well (not built yet). The two models that listened named different instruments for the same track; a style's name is what was asked for, not what was checked.
+**Next steps**: his three lines from the pages; `approve`; the rest of the new styles; styles by place, turning over nearby; then the films on show that repeat or play a retired track — sound only, picture copied, three first for him to see.
+
 ## 2026-12-25 09:02 UTC — phase1282: demo — the refused photos still in films on show, for his choice (`/demos/refused-on-show-v1`)
 
 **Owner**, on the 54 films phase1280 left: 「给我看哪些照片先我再决定」.
