@@ -92,6 +92,13 @@ describe('homeBgmPath', () => {
     ).toBe('acoustic/a.mp3');
   });
 
+  it("does not give a home the track of its community's other homes", () => {
+    const home = { id: 'h3', price: null, yearBuilt: 2021 };
+    const near = { 'piano/p.mp3': 1 };
+    expect(homeBgmPath({ ...base, home, near })).toMatch(/^acoustic\//);
+    expect(homeBgmPath({ ...base, home, near, incumbent: 'piano/p.mp3' })).toMatch(/^acoustic\//);
+  });
+
   it('has no track when the library is empty', () => {
     expect(
       homeBgmPath({ ...base, candidates: [], home: { id: 'h', price: 1, yearBuilt: 1 } }),

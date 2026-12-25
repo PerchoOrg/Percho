@@ -7,6 +7,7 @@
  * queue; this step writes its result back under that step's `photos` key,
  * because the whole admin surface reads the shot list from there.
  */
+import type { FilmMusic } from '@/lib/bgm/in-use';
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
@@ -54,7 +55,6 @@ import {
   withoutPaperwork,
 } from '../tour-orchestrator/told-script';
 import { tourPoiSet } from '../tour-poi-set';
-import { isOffAir } from './assemble';
 import { planCityFilm } from './city-plan';
 import {
   FILM_SECONDS_MIN,
@@ -1003,14 +1003,22 @@ async function planFilm(
  * or an unreachable bucket should fall back to the worker's own pick rather
  * than produce a silent film.
  */
-async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
+export async function chooseBgm(
+  sb: TourDb,
+  run: RunRow,
+  shots: unknown[],
+  /** The films' music, when the caller holds it already — else it is read. */
+  films?: readonly FilmMusic[],
+) {
   try {
     const [
       { selectBgm, paletteForCommunity, musicSwitchAt },
+      { placeKey, readFilmMusic, shippedTrack, tracksInUse },
       { readBgmState },
       { BGM_BUCKET, BGM_VIBES },
     ] = await Promise.all([
       import('@/lib/bgm/select'),
+      import('@/lib/bgm/in-use'),
       import('@/lib/bgm/state-store'),
       import('@/lib/bgm/storage'),
     ]);
@@ -1060,61 +1068,25 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
       TOUR_XFADE_S * Math.max(0, clipSeconds.length - 1) +
       TOUR_END_CARD_S;
 
-    // What this community last shipped with. Keeping it is what actually makes
-    // the choice stable: the seed only picks an index, so growing the library
-    // moves every index and a re-render would come back with music nobody
-    // reviewed. Assemblies are the record of what really went out.
+    // What this film last went out with, and what the others have. Keeping the
+    // first is what makes the choice stable: the seed only picks an index, so
+    // growing the library moves every index and a re-render would come back
+    // with music nobody reviewed.
     //
-    // The same rows also give the usage counts that spread the choice across
-    // the library (2026-09-03) — one per FILM, since a community that was
-    // re-rendered six times is still one film. City films count too
-    // (phase366.25): they play in the same deck, and counting only community
-    // films is how five tracks came to be in a city's film and a
-    // neighbourhood's both, and Cumming's and Buford's city films shared one.
-    // The film's own rows do not count against it.
-    const [{ data: shipped }, { data: cityShipped }] = await Promise.all([
-      sb
-        .from('tour_assemblies')
-        .select('community_id, bgm, created_at')
-        .not('bgm', 'is', null)
-        .order('created_at', { ascending: false }),
-      sb
-        .from('city_tour_assemblies')
-        .select('city_id, bgm, created_at')
-        .not('bgm', 'is', null)
-        .order('created_at', { ascending: false }),
-    ]);
-    const films = [
-      ...(shipped ?? []).map((r) => ({
-        kind: 'community',
-        id: r.community_id,
-        bgm: r.bgm,
-        at: r.created_at,
-      })),
-      ...(cityShipped ?? []).map((r) => ({
-        kind: 'city',
-        id: r.city_id,
-        bgm: r.bgm,
-        at: r.created_at,
-      })),
-    ];
-    const usage: Record<string, number> = {};
-    const counted = new Set<string>();
-    let incumbent: string | null = null;
-    for (const film of films) {
-      const path = (film.bgm as { path?: string } | null)?.path;
-      if (!path) continue;
-      if (film.kind === run.scope.kind && film.id === run.entity_id) {
-        // Only a cut that went out holds its track: Milton's off-air v1 handed
-        // its old track to v2 (phase868).
-        if (!isOffAir(film.at)) incumbent ??= path;
-        continue;
-      }
-      const key = `${film.kind} ${film.id} ${path}`;
-      if (counted.has(key)) continue;
-      counted.add(key);
-      usage[path] = (usage[path] ?? 0) + 1;
-    }
+    // City films and neighbourhood films are counted together (phase366.25):
+    // they play in the same deck. So are the plans not rendered yet, and a
+    // city film's second track (phase1276, `lib/bgm/in-use.ts`).
+    const music = films ?? (await readFilmMusic(sb));
+    const entity = `${run.scope.kind} ${run.entity_id}`;
+    const { data: where } = (await (run.scope.kind === 'city'
+      ? sb.from('cities').select('city:name, state').eq('id', run.entity_id)
+      : sb.from('communities').select('city, state').eq('id', run.entity_id)
+    ).maybeSingle()) as { data: { city: string | null; state: string | null } | null };
+    const { usage, near } = tracksInUse(music, {
+      entity,
+      place: placeKey(where?.city, where?.state),
+    });
+    const incumbent = shippedTrack(music, entity);
 
     // A city film longer than any one track of its choice plays two, changing
     // at a chapter (phase868) — so the newer, shorter tracks are in its choice.
@@ -1126,6 +1098,7 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
         seed: run.entity_id,
         incumbent,
         usage,
+        near,
       });
       if (first?.seconds !== undefined && first.seconds < filmSeconds) {
         const second = selectBgm({
@@ -1136,6 +1109,7 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
           role: 'bed',
           seed: `${run.entity_id}:2`,
           usage,
+          near,
         });
         const boundaries: number[] = [];
         let at = 0;
@@ -1170,11 +1144,13 @@ async function chooseBgm(sb: TourDb, run: RunRow, shots: unknown[]) {
       seed: run.entity_id,
       incumbent,
       usage,
+      near,
       minSeconds: filmSeconds,
     });
     if (!picked) return null;
     return { path: picked.path, title: picked.meta?.title ?? null, vibe, role: 'bed' as const };
-  } catch {
+  } catch (e) {
+    console.warn(`music not chosen, left to the worker: ${e instanceof Error ? e.message : e}`);
     return null;
   }
 }

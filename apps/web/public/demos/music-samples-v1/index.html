@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>新配乐 — 8 种风格试听</title>
+<style>
+:root{--ink:#16211c;--soft:#5d6b64;--line:#dfe5e1;--green:#0E4534;--bg:#f6f7f5;--red:#c62828}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 200px}h1{font-size:24px;line-height:1.25;margin:6px 0 8px}h2{font-size:18px;margin:0 0 4px}h2 b{color:var(--green)}
+p{margin:0 0 10px}small,label{color:var(--soft);font-size:13px}label{display:block;margin:8px 0 4px}audio{width:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.base{background:#eef3ef}
+.pick{display:flex;gap:10px;margin-top:14px}.pick button{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line)}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:9px;padding:8px 14px;border:0;background:var(--green);color:#fff;cursor:pointer}
+.pick button.on[data-v="要"]{background:var(--green);color:#fff;border-color:var(--green)}.pick button.on[data-v="不要"]{background:var(--red);color:#fff;border-color:var(--red)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#bar div{max-width:1072px;margin:0 auto;display:flex;gap:12px;align-items:center}#out{flex:1;font-size:14px;overflow-wrap:anywhere;user-select:all}
+</style></head><body><main>
+<h1>新配乐：8 种风格，每种一首</h1>
+<p>旁白来自一部真实的社区片，混音和片子里一样。每首选「要」或「不要」，最后点「复制」发给我。要的风格每种再做几首，长度都在 110 秒左右，片子不用循环。</p>
+<div class="grid"><section class="base"><h2>现在的曲子，作对比</h2><p>Maple Street，木吉他<br><small>目前 23 首生成的吉他曲都是这个路子</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/now-maple-street-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/now-maple-street-alone.m4a"></audio></section><section><h2><b>1</b> 乡村拨弦</h2><p>木吉他 + 曼陀林，轻刷鼓<br><small>适合：马场、大树、独栋大地块</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/country-strings-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/country-strings-alone.m4a"></audio><div class="pick" data-k="country-strings" data-n="乡村拨弦"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>2</b> 马林巴</h2><p>马林巴 + 钟琴，轻拨弦<br><small>适合：有泳池、孩子多的社区</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/marimba-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/marimba-alone.m4a"></audio><div class="pick" data-k="marimba" data-n="马林巴"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>3</b> 尼龙吉他</h2><p>两把古典吉他，一问一答<br><small>适合：55+、安静的老社区</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/nylon-guitar-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/nylon-guitar-alone.m4a"></audio><div class="pick" data-k="nylon-guitar" data-n="尼龙吉他"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>4</b> 弦乐四重奏</h2><p>小提琴到大提琴，轻弓和拨弦<br><small>适合：高尔夫、乡村俱乐部</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/string-quartet-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/string-quartet-alone.m4a"></audio><div class="pick" data-k="string-quartet" data-n="弦乐四重奏"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>5</b> 柔和电钢琴</h2><p>电钢琴 + 干净的电吉他，轻节拍<br><small>适合：Atlanta 市区老街</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/soft-keys-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/soft-keys-alone.m4a"></audio><div class="pick" data-k="soft-keys" data-n="柔和电钢琴"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>6</b> 竖琴 + 卡林巴</h2><p>清亮的重复音型<br><small>适合：湖边社区</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/harp-kalimba-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/harp-kalimba-alone.m4a"></audio><div class="pick" data-k="harp-kalimba" data-n="竖琴 + 卡林巴"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>7</b> 南方民谣</h2><p>轻弹班卓琴 + 木吉他 + 低音提琴<br><small>适合：小镇、老城广场</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/southern-folk-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/southern-folk-alone.m4a"></audio><div class="pick" data-k="southern-folk" data-n="南方民谣"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section><section><h2><b>8</b> 吉他 + 轻合成器</h2><p>电吉他 + 淡淡的电子脉冲<br><small>适合：新楼盘、BeltLine 一带</small></p>
+<label>压在旁白下面（片子里就是这个音量）</label><audio controls preload="none" src="/demos/music-samples-v1/guitar-synth-film.m4a"></audio>
+<label>单独听</label><audio controls preload="none" src="/demos/music-samples-v1/guitar-synth-alone.m4a"></audio><div class="pick" data-k="guitar-synth" data-n="吉他 + 轻合成器"><button type="button" data-v="要">要</button><button type="button" data-v="不要">不要</button></div></section></div></main>
+<div id="bar"><div><span id="out">还没选</span><button type="button" id="copy">复制</button></div></div>
+<script>
+const K='music-samples-v1',st=JSON.parse(localStorage.getItem(K)||'{}'),out=document.getElementById('out');
+const picks=[...document.querySelectorAll('.pick')];
+function draw(){const by={'要':[],'不要':[]};picks.forEach(p=>{const v=st[p.dataset.k];p.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v)by[v].push(p.dataset.n)});
+const n=by['要'].length+by['不要'].length;out.textContent=n?`配乐 要：${by['要'].join('、')||'无'}；不要：${by['不要'].join('、')||'无'}${n<picks.length?`（还差 ${picks.length-n} 首）`:''}`:'还没选'}
+picks.forEach(p=>p.addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st[p.dataset.k]=st[p.dataset.k]===v?undefined:v;localStorage.setItem(K,JSON.stringify(st));draw()}));
+document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(o=>o!==a&&o.pause())));
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(out.textContent);e.target.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(out);getSelection().removeAllRanges();getSelection().addRange(r);e.target.textContent='长按上面的字复制'}setTimeout(()=>e.target.textContent='复制',2000)});
+draw();
+</script></body></html>

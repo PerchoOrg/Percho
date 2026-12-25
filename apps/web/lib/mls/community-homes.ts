@@ -67,8 +67,10 @@ export function placeFieldsFromBridge(row: BridgeListingRow): {
  * The track under a home's photos, as a home tour chooses its own
  * (`chooseListingBgm`): the palette from the year built and from where the
  * price sits among the homes of its city — of all the homes when its city has
- * too few — then the least-used track of that palette. A home keeps the
- * track it has while the library still holds it.
+ * too few — then the least-used track of that palette. A community's homes
+ * are swiped through one after another, so a track none of them has comes
+ * first (phase1276). A home keeps the track it has while the library still
+ * holds it and no neighbour's home need share it.
  */
 export function homeBgmPath(input: {
   candidates: BgmCandidate[];
@@ -76,6 +78,8 @@ export function homeBgmPath(input: {
   cityPrices: readonly number[];
   allPrices: readonly number[];
   usage: Readonly<Record<string, number>>;
+  /** How many of its community's other homes have each track. */
+  near?: Readonly<Record<string, number>>;
   incumbent: string | null;
 }): string | null {
   const { home } = input;
@@ -97,6 +101,7 @@ export function homeBgmPath(input: {
       seed: home.id,
       incumbent: input.incumbent,
       usage: input.usage,
+      near: input.near,
     })?.path ?? null
   );
 }
