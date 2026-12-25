@@ -34,6 +34,7 @@
     "claude:spend": "tsx ../../scripts/admin/claude-spend.ts",
     "gemini:spend": "tsx ../../scripts/admin/gemini-spend.ts",
     "film:review": "tsx ../../scripts/admin/film-review.ts",
+    "photo:review": "tsx ../../scripts/admin/photo-review.ts",
     "spotlights": "tsx ../../scripts/admin/run-spotlights.ts",
     "share-cuts": "tsx ../../scripts/admin/run-share-cuts.ts",
     "app:translate": "tsx ../../scripts/admin/translate-app.ts",

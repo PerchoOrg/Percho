@@ -1,0 +1,1383 @@
+{
+ "name": "photo-review-001",
+ "films": [
+  {
+   "slug": "downtown-alpharetta",
+   "name": "Downtown Alpharetta",
+   "city": "Alpharetta",
+   "board": "7909b5f7-c9f1-4bf0-ba17-22b465e7794a",
+   "photoIds": [
+    "14cb1fd9-d51c-467b-990c-6532db54213c",
+    "b77456b6-3895-4e8d-b396-0c7c00e357de",
+    "99a9b25c-188a-4b79-9573-5c8e9b49fec5",
+    "f51a9363-509c-47d0-8fc1-15c782110ac0",
+    "6fdfd005-1ce5-45e7-9c2c-b66c669a8f57",
+    "882256df-f5ff-4ed8-a3d0-1f4970488629",
+    "0e7ec04f-a72a-4d34-bcc6-9ae77ec82bcd",
+    "d33641b8-2207-4862-a518-755fc40ce181",
+    "c6222f89-d560-4326-a8a2-e666df812bf1",
+    "57162438-5238-47f9-93ed-42e545b20326",
+    "7828cc81-d010-4e76-8b3a-9cae74801749",
+    "28543689-8331-4383-a34d-048aca23d886",
+    "b2637a72-1af9-420d-9cbf-370795a18830",
+    "baae15c6-8856-4e01-8ce9-4e2d4a3f8e0f",
+    "8dc58484-5b03-4171-a36b-a7050b215152",
+    "c8b68c5d-f669-4d1a-8442-2c0f99638d88",
+    "d5f24c88-23a0-4c2e-b43b-c484890f063e",
+    "57425726-cbfe-474a-8871-042b6b1e91bf",
+    "62786f92-2bbe-42fc-95a3-2bb06b060a62",
+    "c921a719-423d-40e5-a3ec-fb132327a346",
+    "fe549a5f-41f5-4841-8d6c-32eaabc379f9",
+    "de2cc4e3-8ae4-4d59-9c44-8375d690676d",
+    "25ffa41e-ac0f-449a-8caa-6fd57dc5991a"
+   ],
+   "was": 17,
+   "shown": [
+    {
+     "position": 19,
+     "photoId": "62786f92-2bbe-42fc-95a3-2bb06b060a62",
+     "label": "Downtown Alpharetta Amenities",
+     "line": "A month in, you walk a friend downtown from Avalon, a mile along the Alpha Loop. You know the way, and the map never did mention Karen’s records.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/0f6732e8-9f91-4fee-86d2-eaec480f83cf/a036f045b04d1beb90c3c674618c7cee.jpg"
+    },
+    {
+     "position": 21,
+     "photoId": "fe549a5f-41f5-4841-8d6c-32eaabc379f9",
+     "label": "Downtown Alpharetta Amenities",
+     "line": "A month in, you walk a friend downtown from Avalon, a mile along the Alpha Loop. You know the way, and the map never did mention Karen’s records.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/df112de9-8853-4c40-9bc6-47993b3c830c/81c56dd1e74191b420de5e0de9aeb0ee.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "haynes-manor",
+   "name": "Haynes Manor",
+   "city": "Atlanta",
+   "board": "25b4f74b-63d0-44ce-83f5-189fc9a33450",
+   "photoIds": [
+    "d5e5e2f8-f596-4a55-972c-882b72fd9cd7",
+    "dfa32e60-9546-464e-848d-fd363c59fe6b",
+    "3e0d7b66-f949-4fd7-ad26-c2cd71920acb",
+    "71f343f1-2f5f-4dc0-be53-5a7fe3942a82",
+    "50cac972-f6ae-451d-8fe3-a37c6dc0360b",
+    "d52da1cf-b838-4d6b-a181-05112f725252",
+    "d48583eb-057a-4ec4-bd57-0889eaca94f0",
+    "9cc8814b-7e56-4eb0-a803-2285f18701ee",
+    "7235faa6-db6a-4140-bdac-5eed456054ab",
+    "c30cd18f-1fa1-491b-abd0-375bfa3a6883",
+    "56feb9f6-81c1-4ce2-bbb5-d793d37ce28e",
+    "98d7cc94-7892-44fe-957d-2fae9a61518b",
+    "e09a8569-0521-43de-b117-913aa6166f6a",
+    "7ce3f03b-57ba-40e6-aa8a-525fd354a2f2",
+    "e9c31050-c030-453c-afbf-0a76fd004676",
+    "c7acd430-3ad1-4bab-b6a8-f0cb5c98740e",
+    "434b2ed1-1cdd-4394-b0f9-817c8726eeef"
+   ],
+   "was": 14,
+   "shown": [
+    {
+     "position": 14,
+     "photoId": "7ce3f03b-57ba-40e6-aa8a-525fd354a2f2",
+     "label": "Piedmont Park",
+     "line": "For groceries, Piedmont Park’s Green Market is just under three miles away. Farmers come most Saturdays from late March through the middle of December.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/c14efd77.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "castlewood",
+   "name": "Castlewood",
+   "city": "Atlanta",
+   "board": "9b6072f8-a355-4132-8cda-fde10ff53195",
+   "photoIds": [
+    "b4bf328b-c428-4c90-bef3-ca408f463b0b",
+    "676b9008-a79b-4bc0-992f-2cca8608481d",
+    "0734f289-8026-4979-9e3f-b3586ae86723",
+    "6d3d14a2-f07d-492e-8efc-d15967f4acc5",
+    "c09d226d-7471-4672-bcdc-d13a502266bc",
+    "e25bf1c9-bcb4-4b92-80bd-e4e7161a22c5",
+    "aba99265-1cf7-4741-9fd9-920c58adf896",
+    "338e64af-4298-4373-85d4-d734f29ee5c3",
+    "05a0476a-485e-4174-be42-b5cc29992df4",
+    "0c8900b9-9076-4a96-bf44-37f5da8ba31a",
+    "933cc218-155a-45dc-a5a1-abddb6f3f0e9",
+    "7947fb25-b81a-4c67-8b6d-6c70a89264db",
+    "834fae53-a56f-4a41-8649-0775f755ac9d",
+    "eaa3e726-89f0-4942-894b-d443789e5bd4",
+    "828dbe95-6853-42d6-913f-ae164eaf1ecd",
+    "cccd8a7a-29a4-4e74-ac98-3fe36a82c6d0",
+    "e9c31050-c030-453c-afbf-0a76fd004676",
+    "e9177881-ca1f-4cb8-b841-7f751ac04dd0",
+    "b97a2b8f-78a2-4212-b217-b97e55be265d"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "b4bf328b-c428-4c90-bef3-ca408f463b0b",
+     "label": "Castlewood Amenities",
+     "line": "Castlewood had a school pickup route through these woods.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d3047aa4-6492-4bd9-99e1-2c91adb72bbf/fc931708e6c91e16cb4321fc66c596ab.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "676b9008-a79b-4bc0-992f-2cca8608481d",
+     "label": "Castlewood Pool",
+     "line": "Castlewood started with ranch houses on these hills in the 1950s. Come fall, neighbors get competitive about chili.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d3047aa4-6492-4bd9-99e1-2c91adb72bbf/4649394f6ba349aa8a8f250c09758975.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "0734f289-8026-4979-9e3f-b3586ae86723",
+     "label": "Castlewood Pool",
+     "line": "Castlewood started with ranch houses on these hills in the 1950s. Come fall, neighbors get competitive about chili.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d3047aa4-6492-4bd9-99e1-2c91adb72bbf/fbf1dcf6c01fa15407c070ef45a84dd4.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "6d3d14a2-f07d-492e-8efc-d15967f4acc5",
+     "label": "Northside Branch Library",
+     "line": "Northside Library gave teenagers their own space in 2020.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/87c56217-0e53-4e85-b7c8-38ef572213f8/eee131b9.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "c09d226d-7471-4672-bcdc-d13a502266bc",
+     "label": "Atlanta Memorial Park",
+     "line": "Memorial Park’s conservancy matched the city’s $200,000 for this.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/f7213ddd-f8f2-4649-90cf-abbdc8f5b3c7/fae1f6b7.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "e25bf1c9-bcb4-4b92-80bd-e4e7161a22c5",
+     "label": "Bobby Jones Golf Course",
+     "line": "At Bobby Jones, nine holes play in both directions.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/16ca57ad-2dd5-4ae9-9b16-1a89703af80b/4ea75572.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "aba99265-1cf7-4741-9fd9-920c58adf896",
+     "label": "Swan House at Atlanta History Center",
+     "line": "Swan House was a private home until the Historical Society bought it in 1966. Most of the original furniture came with the place.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/e6a7b6bd-dd86-4609-8757-0ceed9679b33/c04c6b10.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "338e64af-4298-4373-85d4-d734f29ee5c3",
+     "label": "Swan House at Atlanta History Center",
+     "line": "Swan House was a private home until the Historical Society bought it in 1966. Most of the original furniture came with the place.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/e6a7b6bd-dd86-4609-8757-0ceed9679b33/8c7b23a2.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "05a0476a-485e-4174-be42-b5cc29992df4",
+     "label": "Swan House at Atlanta History Center",
+     "line": "Swan House was a private home until the Historical Society bought it in 1966. Most of the original furniture came with the place.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/e6a7b6bd-dd86-4609-8757-0ceed9679b33/c9d28489.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "0c8900b9-9076-4a96-bf44-37f5da8ba31a",
+     "label": "Pero's Pizza & Pasta",
+     "line": "Charlie and Wendy Pero opened this place as Gigi’s. After the 1979 fire, they reopened under their own name.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/b2166042-33d0-4aba-9704-9022dce1a3fb/65e4d12f.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "933cc218-155a-45dc-a5a1-abddb6f3f0e9",
+     "label": "Pero's Pizza & Pasta",
+     "line": "Charlie and Wendy Pero opened this place as Gigi’s. After the 1979 fire, they reopened under their own name.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/b2166042-33d0-4aba-9704-9022dce1a3fb/df395448.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "7947fb25-b81a-4c67-8b6d-6c70a89264db",
+     "label": "Atlanta History Center",
+     "line": "Swan House doubled as headquarters for what became the History Center. Inside the Center, you’ll find the Texas, built in 1856 for the railroad this city grew up around.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/4e1df8c0.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "834fae53-a56f-4a41-8649-0775f755ac9d",
+     "label": "Atlanta History Center",
+     "line": "Swan House doubled as headquarters for what became the History Center. Inside the Center, you’ll find the Texas, built in 1856 for the railroad this city grew up around.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/66da4cdb.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "eaa3e726-89f0-4942-894b-d443789e5bd4",
+     "label": "Atlanta History Center",
+     "line": "Swan House doubled as headquarters for what became the History Center. Inside the Center, you’ll find the Texas, built in 1856 for the railroad this city grew up around.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/832139e16c5698719a8acfad30ffff15.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "828dbe95-6853-42d6-913f-ae164eaf1ecd",
+     "label": "Buckhead Village",
+     "line": "These six blocks got the name Buckhead Village District in 2020. Jamestown bought them in 2019.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5549487b-8555-420c-b37b-3fbb077c1b27/5c7d8800.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "cccd8a7a-29a4-4e74-ac98-3fe36a82c6d0",
+     "label": "Buckhead Village",
+     "line": "These six blocks got the name Buckhead Village District in 2020. Jamestown bought them in 2019.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5549487b-8555-420c-b37b-3fbb077c1b27/e8bafd3d.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "e9c31050-c030-453c-afbf-0a76fd004676",
+     "label": "North Atlanta High School",
+     "line": "Nearby, it’s Morris Brandon Elementary: Main Campus, then Sutton Middle School, then North Atlanta High.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5e585033-65f9-4a80-9182-ab4e0ab8b735/3ea9e414.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "e9177881-ca1f-4cb8-b841-7f751ac04dd0",
+     "label": "Castlewood Neighborhood",
+     "line": "Under those trees, parents walked to the playground to meet their kids. The pickup lane was a footpath.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d3047aa4-6492-4bd9-99e1-2c91adb72bbf/52592eaefcfffb21e49277a84fc8e38a.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "b97a2b8f-78a2-4212-b217-b97e55be265d",
+     "label": "Castlewood Neighborhood",
+     "line": "Under those trees, parents walked to the playground to meet their kids. The pickup lane was a footpath.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d3047aa4-6492-4bd9-99e1-2c91adb72bbf/93187abbf8ec09e57210bbaa17d852ff.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "stillwater-springs",
+   "name": "Stillwater Springs",
+   "city": "Dacula",
+   "board": "c40c2c98-1b76-4ca5-b355-9d9e81df167a",
+   "photoIds": [
+    "9d83c1fd-f676-44e1-9790-60262cda7bc5",
+    "04f1e987-21ae-45d3-9a0e-ba70f9959e85",
+    "e189d62e-e867-4b85-a1a4-7dca24549e81",
+    "2c770c7f-8379-4eb5-94b5-38c802670173",
+    "cbe2fd08-6c12-43b6-b601-b3fc87760ce3",
+    "347021b6-33cb-4fad-ba7f-33a65baf6b5c",
+    "2b69fcf6-8e18-4d38-b260-97e6e6745139",
+    "38ae88b0-c15f-408f-80cd-fdede6c16bcd",
+    "05559cad-e9c3-401b-a995-98a04ea49052",
+    "0fcecdc4-66bc-4974-879a-961ca1390998",
+    "da01501f-94c4-4bd1-beb5-726e501828fb"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "9d83c1fd-f676-44e1-9790-60262cda7bc5",
+     "label": "Stillwater Springs Entrance",
+     "line": "Here at Stillwater Springs, you put Dacula on the envelope. The first of these detached houses went up off Bold Springs Road, on land nobody’d built on before.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/4f4da290-6744-483b-b216-18d7b3ac1a12/904b70e8c2914a1c2937e189d04681f8.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "04f1e987-21ae-45d3-9a0e-ba70f9959e85",
+     "label": "Stillwater Springs Neighborhood",
+     "line": "Here at Stillwater Springs, you put Dacula on the envelope. The first of these detached houses went up off Bold Springs Road, on land nobody’d built on before.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/4f4da290-6744-483b-b216-18d7b3ac1a12/30787df807c98582ed161f1bfe1cf87a.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "e189d62e-e867-4b85-a1a4-7dca24549e81",
+     "label": "Stillwater Springs Neighborhood",
+     "line": "Here at Stillwater Springs, you put Dacula on the envelope. The first of these detached houses went up off Bold Springs Road, on land nobody’d built on before.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/4f4da290-6744-483b-b216-18d7b3ac1a12/a37be30bd970034ebdc26aac1db718ae.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "2c770c7f-8379-4eb5-94b5-38c802670173",
+     "label": "Harbins Dog Park",
+     "line": "Here at Harbins Dog Park, you can bring two dogs. You can’t bring a single dog treat.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/f4070898-2800-4d69-b7b8-66f99bb0c0ce/48a28ce0.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "cbe2fd08-6c12-43b6-b601-b3fc87760ce3",
+     "label": "Harbins Dog Park",
+     "line": "Here at Harbins Dog Park, you can bring two dogs. You can’t bring a single dog treat.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/f4070898-2800-4d69-b7b8-66f99bb0c0ce/c5eb481f.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "347021b6-33cb-4fad-ba7f-33a65baf6b5c",
+     "label": "Harbins Park, Football/Multiuse Entrance",
+     "line": "These fields share an entrance with the dog park.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3c4785c1-b6b9-4fa6-b1f9-2ccf49593add/40614968.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "2b69fcf6-8e18-4d38-b260-97e6e6745139",
+     "label": "Harbins Park Equestrian Trailer Parking",
+     "line": "On these trails, walkers step aside for horses.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/959e81fb-4363-4e25-bc0c-eec574fd9d6f/17ee4061.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "38ae88b0-c15f-408f-80cd-fdede6c16bcd",
+     "label": "Harbins Park Baseball Complex",
+     "line": "This baseball entrance takes glass, metal lids and all.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3c3f6c42-da86-41c8-aded-febb72c8a0b2/998a2375.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "05559cad-e9c3-401b-a995-98a04ea49052",
+     "label": "The Providence Club",
+     "line": "The Providence Club’s part of a family business.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82fb2180-81a7-4334-8129-f3e0b9b4e7f1/bdfe56fb.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "0fcecdc4-66bc-4974-879a-961ca1390998",
+     "label": "Bold Springs Park",
+     "line": "Bold Springs Park’s right next door to the course.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/8eea8869-599e-429c-bdc9-fba5dbfbf248/edd8caa9.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "da01501f-94c4-4bd1-beb5-726e501828fb",
+     "label": "Stillwater Springs Neighborhood",
+     "line": "Back home, Walker Park Elementary School’s nearby, too. That envelope finds you in Walton County.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/4f4da290-6744-483b-b216-18d7b3ac1a12/e48a586851f94a040adef8e20082cda2.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "braselton-village",
+   "name": "Braselton Village",
+   "city": "Braselton",
+   "board": "62dc0703-def3-470f-a39c-935e06b9a78b",
+   "photoIds": [
+    "af429be3-b7bd-4c9f-a5e4-76004c7e0e61",
+    "ae9977eb-09ae-4618-ac09-a5d74870596e",
+    "61470049-50d8-43a4-b882-f24ffbfc5fd4",
+    "91137b47-7f05-4d63-89d5-66ffde7be02c",
+    "e27f3dce-57ce-4e13-a0c7-391d2a8e9c8e",
+    "fc237382-d0f0-4081-98ce-d992f35e646a",
+    "f23eef63-bf32-4431-ad35-d3b3552f2b5d",
+    "de9d198f-269e-4048-a180-397fd0c36e61",
+    "4300b136-3d79-4e35-895a-be7b5f9dfd80",
+    "b27c66c1-6bde-4ed5-9411-e3f1f6e67076",
+    "68b32179-48e6-48d0-806c-524d204e2791",
+    "50bc493d-3a3a-4b6d-8b18-2ebcbb83b07f",
+    "300dc7d7-b309-46d2-9c68-fb01bafa7437",
+    "8a1699e2-9294-4e9e-8e38-3d022012d288",
+    "5d815704-7060-4904-a3af-b1a432cdf514",
+    "5dd71752-23ec-4941-bc3c-749a68b83843",
+    "2be3a1dd-088f-4a63-be36-2de8b5ba9ac9",
+    "057d8bf3-2fe8-4d27-863d-70033944d622",
+    "174e5e40-9c1f-4c3e-85cc-155822cb36a6",
+    "cee8579f-f0f3-410c-918d-5fa83f603792"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "af429be3-b7bd-4c9f-a5e4-76004c7e0e61",
+     "label": "Braselton Village Entrance",
+     "line": "In 2023, Publix got a new neighbor, Braselton Village.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1e1c295c-9c2b-4cc8-931d-b658a137f032/4aa16bd25d2e8d06d2cd533bf7bbfce8.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "ae9977eb-09ae-4618-ac09-a5d74870596e",
+     "label": "Braselton Village Clubhouse",
+     "line": "This clubhouse was ready by April of 2025.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d73c1836-f6cf-49a6-838a-b081098ee960/0a5fe4f30aaa66faf9b2347eae6f89dc.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "61470049-50d8-43a4-b882-f24ffbfc5fd4",
+     "label": "Braselton Village Pool",
+     "line": "Here at the pool, your homeowners association dues get you in.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/a322d184-9431-44fb-9b2f-ffdde451fff0/5d47cb53.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "91137b47-7f05-4d63-89d5-66ffde7be02c",
+     "label": "Braselton Village Pool",
+     "line": "Here at the pool, your homeowners association dues get you in.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1e1c295c-9c2b-4cc8-931d-b658a137f032/c7a330ff7c09380e402f4e1a35bcaf4b.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "e27f3dce-57ce-4e13-a0c7-391d2a8e9c8e",
+     "label": "Braselton Village Courts",
+     "line": "Besides tennis and pickleball, you can play bocce here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1e1c295c-9c2b-4cc8-931d-b658a137f032/3b6624de67c9491df604c71d407e1f41.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "fc237382-d0f0-4081-98ce-d992f35e646a",
+     "label": "Vineyards at Chateau Elan",
+     "line": "Château Élan was the region’s first winery since Prohibition.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3711932c-8d38-44f5-9943-692ef2302f92/6d66f971.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "f23eef63-bf32-4431-ad35-d3b3552f2b5d",
+     "label": "Jacks",
+     "line": "Jacks gave the Road Atlanta racetrack a neighborhood bar.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/936e0f85-9259-4333-b806-3dd8f5ce3653/feb764a1.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "de9d198f-269e-4048-a180-397fd0c36e61",
+     "label": "Braselton Mulberry RiverWalk",
+     "line": "Here on the Mulberry RiverWalk, volunteers usually get together twice a year for a cleanup. There’s a monument along this trail where Barrow, Gwinnett, Hall and Jackson counties meet.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/11e68a34-789f-49aa-80c0-bc7c80c66550/8d9a792e.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "4300b136-3d79-4e35-895a-be7b5f9dfd80",
+     "label": "Braselton Mulberry RiverWalk",
+     "line": "Here on the Mulberry RiverWalk, volunteers usually get together twice a year for a cleanup. There’s a monument along this trail where Barrow, Gwinnett, Hall and Jackson counties meet.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/11e68a34-789f-49aa-80c0-bc7c80c66550/2a1fe434.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "b27c66c1-6bde-4ed5-9411-e3f1f6e67076",
+     "label": "Braselton Mulberry RiverWalk",
+     "line": "Here on the Mulberry RiverWalk, volunteers usually get together twice a year for a cleanup. There’s a monument along this trail where Barrow, Gwinnett, Hall and Jackson counties meet.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/11e68a34-789f-49aa-80c0-bc7c80c66550/2a1b070e.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "68b32179-48e6-48d0-806c-524d204e2791",
+     "label": "Thompson Mills Forest - Georgia State Arboretum",
+     "line": "Thompson Mills Forest is the state arboretum. Ninety percent of Georgia’s native tree species grow here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/ff11b81e-6c47-4e79-8292-65b791bc2362/b9c6dd6e.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "50bc493d-3a3a-4b6d-8b18-2ebcbb83b07f",
+     "label": "Thompson Mills Forest - Georgia State Arboretum",
+     "line": "Thompson Mills Forest is the state arboretum. Ninety percent of Georgia’s native tree species grow here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/ff11b81e-6c47-4e79-8292-65b791bc2362/9049e5bf.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "300dc7d7-b309-46d2-9c68-fb01bafa7437",
+     "label": "Northeast Georgia Medical Center Braselton",
+     "line": "This is Northeast Georgia Medical Center. In the hospital’s first ten years, more than 10,000 babies were born here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/e00356c2-76ca-4631-a60f-3399e357ed71/82aa00e5.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "8a1699e2-9294-4e9e-8e38-3d022012d288",
+     "label": "Northeast Georgia Medical Center Braselton",
+     "line": "This is Northeast Georgia Medical Center. In the hospital’s first ten years, more than 10,000 babies were born here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/e00356c2-76ca-4631-a60f-3399e357ed71/0f1d29ed.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "5d815704-7060-4904-a3af-b1a432cdf514",
+     "label": "Braselton Park",
+     "line": "This splash pad opens at eight every summer morning.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eae24fa5-cce1-41a4-a152-115d07222b36/9dc554ea.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "5dd71752-23ec-4941-bc3c-749a68b83843",
+     "label": "Local Station",
+     "line": "The folks who run Jacks run Local Station, too.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/aa554141-a486-4be1-8231-10f01774f0a5/47fa6b06.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "2be3a1dd-088f-4a63-be36-2de8b5ba9ac9",
+     "label": "Bramlett Elementary School",
+     "line": "Bramlett Elementary runs from prekindergarten through fifth grade.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/8fe1c7e7-fed7-4e43-bbaf-890ebfd37955/b72d1d4d.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "057d8bf3-2fe8-4d27-863d-70033944d622",
+     "label": "Braselton Village Amenities",
+     "line": "Across Highway 211 from Château Élan, you’re back among the detached houses. In 2025, Publix moved in, too.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1e1c295c-9c2b-4cc8-931d-b658a137f032/8b71e7246d0da8ec55aaf7bafda29ec1.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "174e5e40-9c1f-4c3e-85cc-155822cb36a6",
+     "label": "Braselton Village Playground",
+     "line": "Across Highway 211 from Château Élan, you’re back among the detached houses. In 2025, Publix moved in, too.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/a322d184-9431-44fb-9b2f-ffdde451fff0/908d6ec1.jpg"
+    },
+    {
+     "position": 20,
+     "photoId": "cee8579f-f0f3-410c-918d-5fa83f603792",
+     "label": "Braselton Village Neighborhood",
+     "line": "Across Highway 211 from Château Élan, you’re back among the detached houses. In 2025, Publix moved in, too.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1e1c295c-9c2b-4cc8-931d-b658a137f032/eb02a61e59a3b9b400eb7bbdd4ad644c.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "lost-creek-dallas",
+   "name": "Lost Creek",
+   "city": "Dallas",
+   "board": "e51d4f6f-7728-4b82-982d-ce0f641d80d9",
+   "photoIds": [
+    "4e859186-d9e4-4c19-971e-1dbe3f825b8d",
+    "173647bf-4826-4467-805b-3bcb12749a50",
+    "2a248db8-a239-42d0-a6b0-0341830880ab",
+    "689b93bf-f9ca-449f-b558-8d595bf3ecb5",
+    "23f7bd0a-c959-44a4-b37a-3383114d5b39",
+    "b884a6b3-0edc-4341-8977-cb9ab85af502",
+    "67b81573-e072-41b0-8765-9ea6091a1a70",
+    "495c69d9-43a0-4506-9cb4-c28127c570b0",
+    "dcdb5325-1a6d-49db-85c3-b62a31debcb5",
+    "3959b062-3b1a-4305-9767-2ba5a40f24c1",
+    "781b6a4e-dacc-416f-a3b8-619f94b71d11",
+    "f7dbe5cf-24df-4055-8876-c3029add72a0",
+    "5771aacd-86d2-4b88-abab-2e2ca98dba0e",
+    "e657becb-9c65-449f-8665-b5a8e825acea",
+    "fd9b557b-cb70-4471-8573-69f7e74f4912",
+    "c9ba4679-449a-4af0-ae88-3829d383d6ce",
+    "5e52a723-97fc-4b6d-90b7-e63fff3da0a9",
+    "df02d927-1157-4d9f-99dd-5cd33a1cd1b2",
+    "f803a6b9-fb54-4409-be84-6300f84025e1"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "4e859186-d9e4-4c19-971e-1dbe3f825b8d",
+     "label": "Lost Creek Entrance",
+     "line": "Lost Creek, a newer Dallas neighborhood, shares Edenwood’s pools.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82f65eab-46ed-4b7b-8af3-437447423f87/df23c03e9b06c80116437defdfc80867.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "173647bf-4826-4467-805b-3bcb12749a50",
+     "label": "Lost Creek Entrance",
+     "line": "Lost Creek, a newer Dallas neighborhood, shares Edenwood’s pools.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/997d88f9-d5e6-4f19-833e-aac6215fac8d/9378d753fd21819fe2e84a7fe0fca756.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "2a248db8-a239-42d0-a6b0-0341830880ab",
+     "label": "Lost Creek Clubhouse",
+     "line": "You can gather for meals at Lost Creek’s clubhouse.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/997d88f9-d5e6-4f19-833e-aac6215fac8d/e0d1d84c4dc0b17db6dfe6867a5aeeb3.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "689b93bf-f9ca-449f-b558-8d595bf3ecb5",
+     "label": "Lost Creek Pool",
+     "line": "At Edenwood, you can walk into one pool without steps, and the Junior Olympic pool has a spiral waterslide. Homeowners volunteer on committees that help maintain the pool and clubhouse.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/997d88f9-d5e6-4f19-833e-aac6215fac8d/c231ce1042246ad6b992d963587d147c.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "23f7bd0a-c959-44a4-b37a-3383114d5b39",
+     "label": "Lost Creek Pool",
+     "line": "At Edenwood, you can walk into one pool without steps, and the Junior Olympic pool has a spiral waterslide. Homeowners volunteer on committees that help maintain the pool and clubhouse.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82f65eab-46ed-4b7b-8af3-437447423f87/102b02e5f1cfbcd85863dd5493b32203.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "b884a6b3-0edc-4341-8977-cb9ab85af502",
+     "label": "Lost Creek Pool",
+     "line": "At Edenwood, you can walk into one pool without steps, and the Junior Olympic pool has a spiral waterslide. Homeowners volunteer on committees that help maintain the pool and clubhouse.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/4c98cb4a-9a71-43ed-9fc9-aa8d0f678f11/ce8d3327.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "67b81573-e072-41b0-8765-9ea6091a1a70",
+     "label": "Lost Creek Courts",
+     "line": "At the Lost Creek courts, you can play basketball or tennis.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82f65eab-46ed-4b7b-8af3-437447423f87/64914ee66b1ef16e01d47b134e9297f8.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "495c69d9-43a0-4506-9cb4-c28127c570b0",
+     "label": "Lost Creek Courts",
+     "line": "At the Lost Creek courts, you can play basketball or tennis.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82f65eab-46ed-4b7b-8af3-437447423f87/41c8bb983c67866f2f43b704c71dbe8b.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "dcdb5325-1a6d-49db-85c3-b62a31debcb5",
+     "label": "Lost Creek Lake",
+     "line": "You can swim from Lost Creek Lake’s sandy beach.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/997d88f9-d5e6-4f19-833e-aac6215fac8d/d59f2d050a304e7f066102ea5fd4408a.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "3959b062-3b1a-4305-9767-2ba5a40f24c1",
+     "label": "Burnt Hickory Elementary School",
+     "line": "Burnt Hickory Elementary School is a mile from here.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/25ff08c6-680e-4af0-be16-81806394307e/149008e9.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "781b6a4e-dacc-416f-a3b8-619f94b71d11",
+     "label": "Sammy McClure Sr. Middle School",
+     "line": "Next comes Sammy McClure Senior Middle School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/afef5d1d-72f7-453a-8084-4175b572622f/9e41916f.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "f7dbe5cf-24df-4055-8876-c3029add72a0",
+     "label": "North Paulding High School",
+     "line": "After McClure comes North Paulding High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/8f03f009-509c-48db-8f68-4e1b24dc74ad/8ad4706d.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "5771aacd-86d2-4b88-abab-2e2ca98dba0e",
+     "label": "Cedarcrest Animal Hospital",
+     "line": "Cedarcrest Animal Hospital takes morning dropoffs for vet appointments.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/44ff7841-7d7b-495e-b65e-e7065a40c6c7/7b284412.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "e657becb-9c65-449f-8665-b5a8e825acea",
+     "label": "Indigo Goods",
+     "line": "Love Street Enterprises is the company behind Indigo Goods. For groceries, there’s a Publix nearby.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/22f8c27b-4d9c-4df7-b9d0-b3a6e09747de/aa6df372.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "fd9b557b-cb70-4471-8573-69f7e74f4912",
+     "label": "Indigo Goods",
+     "line": "Love Street Enterprises is the company behind Indigo Goods. For groceries, there’s a Publix nearby.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/22f8c27b-4d9c-4df7-b9d0-b3a6e09747de/e6ebd929.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "c9ba4679-449a-4af0-ae88-3829d383d6ce",
+     "label": "Pizza Shack",
+     "line": "Five original Pizza Shack tabletops came from one trunk.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/c3900507-9c40-4449-b15f-c3602dac955b/7fb2e1c7.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "5e52a723-97fc-4b6d-90b7-e63fff3da0a9",
+     "label": "Lost Creek Neighborhood",
+     "line": "From home, take Dabbs Bridge Road toward Acworth. You cross Lake Allatoona twice before reaching Interstate 75.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6d99a30a-a607-4add-814b-a96e91b42db8/fce3368e9c45a7bcdeed84042e4e0b25.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "df02d927-1157-4d9f-99dd-5cd33a1cd1b2",
+     "label": "Lost Creek Neighborhood",
+     "line": "From home, take Dabbs Bridge Road toward Acworth. You cross Lake Allatoona twice before reaching Interstate 75.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/82f65eab-46ed-4b7b-8af3-437447423f87/d9138987a9db5f781c9ac98ccbc00cf1.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "f803a6b9-fb54-4409-be84-6300f84025e1",
+     "label": "Lost Creek Playground",
+     "line": "From home, take Dabbs Bridge Road toward Acworth. You cross Lake Allatoona twice before reaching Interstate 75.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/997d88f9-d5e6-4f19-833e-aac6215fac8d/04a399c56a15aa512dd75d072c2a9799.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "midtown-east",
+   "name": "Midtown East",
+   "city": "Atlanta",
+   "board": "38ede899-ae61-43a2-a2c9-d31bee8d7583",
+   "photoIds": [
+    "a39ac305-34d0-45e5-9754-54a2d600194d",
+    "94ef8996-bcda-4944-823c-ceb64bab9b2d",
+    "76061a50-4671-4534-a2f0-f467ef0f749c",
+    "be142adc-3494-4fcf-a2a8-3cb6db6c68d5",
+    "f997b53a-0550-4c23-89fc-107c7275baed",
+    "072355ae-2c9f-4d7e-84f7-eff6b54bc14e",
+    "afc5964c-759b-441c-8d14-d3e4fb0d0bce",
+    "7bfa816d-c171-4926-99b5-3a3169aa06c7",
+    "d9ddf41d-8f66-45a3-b2ec-033173067721",
+    "4ffce87e-eff7-497f-94e3-8d64b99459ed",
+    "764106b4-18ce-4d55-bffe-5f295f43c4ed",
+    "9087d8aa-f922-42f0-9e76-9dc9cce9e11e",
+    "0014e414-fead-439a-a09d-cab4e2e0522e",
+    "2a410b76-2661-457f-aa17-3f513acc0ccc",
+    "98d7cc94-7892-44fe-957d-2fae9a61518b",
+    "e09a8569-0521-43de-b117-913aa6166f6a",
+    "c3de5978-607b-4c82-9268-a2c277d3c964",
+    "bb9b20dc-448b-4a18-bb74-7793387f0b8b",
+    "eaf606d0-8c83-4f61-ad0e-3cefe833934a",
+    "142f7dfe-2652-44e3-be24-0b8b1bf1da0a",
+    "ab99167e-ac89-4751-8c10-42a7f6f26536",
+    "1364c1b2-a023-4c11-b0cc-3249f729e469",
+    "8fb7aad8-52db-4749-b7ea-f48ee010e038",
+    "2d0da483-5e8b-45f7-ba43-656e5b91dfc5",
+    "06ba245a-2d53-4058-a040-fee6533156e3",
+    "05ceba19-845f-4878-8b5c-cd2ab56833e2",
+    "528ddb4b-4dbb-4d4b-975f-bee99e1e4bfd"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "a39ac305-34d0-45e5-9754-54a2d600194d",
+     "label": "Midtown East Entrance",
+     "line": "Each May, Midtown East neighbors open their private gardens for free. The high school’s about a third of a mile away.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eb359520-2851-46c0-b384-92776ff7680b/90b613ea7de0f7925e1ae41fd76e5403.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "94ef8996-bcda-4944-823c-ceb64bab9b2d",
+     "label": "Midtown East Green Space",
+     "line": "Each May, Midtown East neighbors open their private gardens for free. The high school’s about a third of a mile away.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eb359520-2851-46c0-b384-92776ff7680b/78844e709085f56ccd0457222a1d36d4.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "76061a50-4671-4534-a2f0-f467ef0f749c",
+     "label": "Midtown East Amenities",
+     "line": "Each May, Midtown East neighbors open their private gardens for free. The high school’s about a third of a mile away.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/35d930be-39e2-4fc6-91ba-d507cf2255d6/86cbf414dbf0a337699a2ea03ee43263.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "be142adc-3494-4fcf-a2a8-3cb6db6c68d5",
+     "label": "Midtown East Pool",
+     "line": "The pool’s at Midtown Beach Club.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6100dfad-e7ba-40a6-bf2f-a8546ed60f2c/b2d008d3.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "f997b53a-0550-4c23-89fc-107c7275baed",
+     "label": "Midtown East Courts",
+     "line": "You can play tennis in the park.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/35d930be-39e2-4fc6-91ba-d507cf2255d6/c5868e0c5ec55c5215c2e88302cdc76b.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "072355ae-2c9f-4d7e-84f7-eff6b54bc14e",
+     "label": "Midtown High School",
+     "line": "Virginia Highland Elementary School’s nearby, then Howard Middle for sixth through eighth, then Midtown High.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/fc7b6e38-80e4-450a-9c1c-55044f65cb9e/e1f1f002.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "afc5964c-759b-441c-8d14-d3e4fb0d0bce",
+     "label": "The Green Market at Piedmont Park",
+     "line": "For produce, the Green Market’s under half a mile.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/f23e5e2b-b0c2-4ef4-8365-74b409abc9f7/05e724b1.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "7bfa816d-c171-4926-99b5-3a3169aa06c7",
+     "label": "Stroll Coffee",
+     "line": "Stroll Coffee opened in 2024 in Banjo Coffee’s old trailer.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1b984440-0750-46c6-afa9-f8dac1e46947/4801b76b.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "d9ddf41d-8f66-45a3-b2ec-033173067721",
+     "label": "Stroll Coffee",
+     "line": "Stroll Coffee opened in 2024 in Banjo Coffee’s old trailer.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1b984440-0750-46c6-afa9-f8dac1e46947/5c5185f9.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "4ffce87e-eff7-497f-94e3-8d64b99459ed",
+     "label": "Noguchi Playscape",
+     "line": "Isamu Noguchi spent decades refining that spiral slide and those swings. Of all the playgrounds he designed, this is the only one he lived to see finished.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9becfd17-bf54-4731-a9bd-af13760358d7/3de9c02b.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "764106b4-18ce-4d55-bffe-5f295f43c4ed",
+     "label": "Noguchi Playscape",
+     "line": "Isamu Noguchi spent decades refining that spiral slide and those swings. Of all the playgrounds he designed, this is the only one he lived to see finished.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9becfd17-bf54-4731-a9bd-af13760358d7/c0d1a7d0.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "9087d8aa-f922-42f0-9e76-9dc9cce9e11e",
+     "label": "Noguchi Playscape",
+     "line": "Isamu Noguchi spent decades refining that spiral slide and those swings. Of all the playgrounds he designed, this is the only one he lived to see finished.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9becfd17-bf54-4731-a9bd-af13760358d7/4a16d713.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "0014e414-fead-439a-a09d-cab4e2e0522e",
+     "label": "Ponce City Market",
+     "line": "Ponce City Market’s food hall is two floors below the Beltline entrance.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d206ba80-15c4-45e2-b099-db341aaca261/452b9219.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "2a410b76-2661-457f-aa17-3f513acc0ccc",
+     "label": "Ponce City Market",
+     "line": "Ponce City Market’s food hall is two floors below the Beltline entrance.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/d206ba80-15c4-45e2-b099-db341aaca261/2513a2082adbf02551ebb779826e02ad.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "98d7cc94-7892-44fe-957d-2fae9a61518b",
+     "label": "Piedmont Park",
+     "line": "Piedmont Park’s Lake Clara Meer is catch and release. You’ll need a Georgia fishing license.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/a927fa37866cccd80e9ee6a1bc75843d.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "e09a8569-0521-43de-b117-913aa6166f6a",
+     "label": "Piedmont Park",
+     "line": "Piedmont Park’s Lake Clara Meer is catch and release. You’ll need a Georgia fishing license.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/f72d64eca04984cc62d46346e13d1749.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "c3de5978-607b-4c82-9268-a2c277d3c964",
+     "label": "High Museum of Art",
+     "line": "The High Museum of Art is free the second Sunday of each month, noon to five.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/717ff297-f7b9-4538-aa49-92102d4f37aa/b49e5728.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "bb9b20dc-448b-4a18-bb74-7793387f0b8b",
+     "label": "High Museum of Art",
+     "line": "The High Museum of Art is free the second Sunday of each month, noon to five.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/717ff297-f7b9-4538-aa49-92102d4f37aa/b86e88f0.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "eaf606d0-8c83-4f61-ad0e-3cefe833934a",
+     "label": "High Museum of Art",
+     "line": "The High Museum of Art is free the second Sunday of each month, noon to five.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/717ff297-f7b9-4538-aa49-92102d4f37aa/62a5e03d.jpg"
+    },
+    {
+     "position": 20,
+     "photoId": "142f7dfe-2652-44e3-be24-0b8b1bf1da0a",
+     "label": "David T. Howard Middle School",
+     "line": "David T. Howard Middle School’s in Old Fourth Ward.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/b1892e6c-432a-462e-83e3-aaed5be20357/f7683b7e.jpg"
+    },
+    {
+     "position": 21,
+     "photoId": "ab99167e-ac89-4751-8c10-42a7f6f26536",
+     "label": "Atlanta Beltline Eastside Trail",
+     "line": "You can walk the Beltline’s Eastside Trail from Piedmont Park to Reynoldstown.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3fe50c17-79cd-41b7-a3e4-08e1ff23fe4e/861a8178.jpg"
+    },
+    {
+     "position": 22,
+     "photoId": "1364c1b2-a023-4c11-b0cc-3249f729e469",
+     "label": "Atlanta Beltline Eastside Trail",
+     "line": "You can walk the Beltline’s Eastside Trail from Piedmont Park to Reynoldstown.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3fe50c17-79cd-41b7-a3e4-08e1ff23fe4e/6ab5f19eb19bb2e89771e4152e7e94a5.jpg"
+    },
+    {
+     "position": 23,
+     "photoId": "8fb7aad8-52db-4749-b7ea-f48ee010e038",
+     "label": "Atlanta Beltline Eastside Trail",
+     "line": "You can walk the Beltline’s Eastside Trail from Piedmont Park to Reynoldstown.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/3fe50c17-79cd-41b7-a3e4-08e1ff23fe4e/487affda.jpg"
+    },
+    {
+     "position": 24,
+     "photoId": "2d0da483-5e8b-45f7-ba43-656e5b91dfc5",
+     "label": "Midtown East Neighborhood",
+     "line": "Richard Peters bought the pine woods west of Argonne for his flour mill, then divided them into house lots.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/35d930be-39e2-4fc6-91ba-d507cf2255d6/c1348026bbd7f9dd4f42170e008e594b.jpg"
+    },
+    {
+     "position": 25,
+     "photoId": "06ba245a-2d53-4058-a040-fee6533156e3",
+     "label": "Midtown East Green Space",
+     "line": "Richard Peters bought the pine woods west of Argonne for his flour mill, then divided them into house lots.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eb359520-2851-46c0-b384-92776ff7680b/64ff39ce5705b08c7a431fef0dea23fb.jpg"
+    },
+    {
+     "position": 26,
+     "photoId": "05ceba19-845f-4878-8b5c-cd2ab56833e2",
+     "label": "Midtown East Neighborhood",
+     "line": "Richard Peters bought the pine woods west of Argonne for his flour mill, then divided them into house lots.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/35d930be-39e2-4fc6-91ba-d507cf2255d6/20dd62bdbd10f320915a6da02e911dd1.jpg"
+    },
+    {
+     "position": 27,
+     "photoId": "528ddb4b-4dbb-4d4b-975f-bee99e1e4bfd",
+     "label": "Midtown East Green Space",
+     "line": "Richard Peters bought the pine woods west of Argonne for his flour mill, then divided them into house lots.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eb359520-2851-46c0-b384-92776ff7680b/588819bb12cfb213f3c6a88022b6a0b7.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "lavista",
+   "name": "Lavista",
+   "city": "Atlanta",
+   "board": "8fac0144-d213-44c2-a03c-9224a6602bb4",
+   "photoIds": [
+    "6f9a47ad-acb7-47e0-ab69-e8059f013574",
+    "cf157f82-6422-4e09-b32d-e6f7cdfa6415",
+    "d93debad-af8c-4f6e-a506-5d0096abba75",
+    "ca9ff3f5-3914-40a9-a839-033489fab162",
+    "9e2f4306-ea33-4869-bb46-a2eedc9e6d10",
+    "d4499fba-4f47-4c06-9906-c9813a34a531",
+    "206d1363-ecc2-486d-92cb-5ff2e6b110a2",
+    "01502932-daa5-483e-ac8f-6bd522164f97",
+    "6c61984d-d746-47b1-9c96-d097701beaa4",
+    "d80cc51f-26a6-4ed1-a5c2-5df95dc84e07",
+    "c53fdd27-23a1-445c-82b6-1d818373ec74",
+    "b743c7e4-7990-472f-aa54-24c3e661b8eb",
+    "04126e16-a5a9-4d81-bdf4-81f69c2be95f",
+    "a99dce61-7188-4be9-90a1-f80b9f10f333",
+    "ccef991c-5164-4e7f-95bc-8f0d28b8deb4",
+    "4bfa38e6-4625-46a6-9303-94165da8a884",
+    "85ccdb47-caf2-4806-ab05-aa428c4eaa8c",
+    "f1e8a14c-cceb-44f9-ab25-29b73524c44d",
+    "a564cb9b-0c2d-41b9-b6e3-a2b8a29686f7",
+    "46e2b927-9b63-4b69-a759-97e5628cb6f8",
+    "b62542c3-dffd-4b52-8923-4d110c670507",
+    "f11c397d-61ea-4894-8c1b-4e9ebdc629fa"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "6f9a47ad-acb7-47e0-ab69-e8059f013574",
+     "label": "Lavista Entrance",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/7e166131bf50c11269d789eda6402113.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "cf157f82-6422-4e09-b32d-e6f7cdfa6415",
+     "label": "Lavista Neighborhood",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/1cefa7fa62cb9ebe6ef74cb8414f1aaf.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "d93debad-af8c-4f6e-a506-5d0096abba75",
+     "label": "Lavista Neighborhood",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/5e78f896727027ac760bf37d27811ca3.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "ca9ff3f5-3914-40a9-a839-033489fab162",
+     "label": "Lavista Neighborhood",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/11ad744aaeec6691b55e0169da94ebf1.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "9e2f4306-ea33-4869-bb46-a2eedc9e6d10",
+     "label": "Lavista Neighborhood",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/1b07064abe96c5f0d07d0fc4f24fa28d.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "d4499fba-4f47-4c06-9906-c9813a34a531",
+     "label": "Lavista Neighborhood",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/026dcae47b70acb16918e7979e07cf32.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "206d1363-ecc2-486d-92cb-5ff2e6b110a2",
+     "label": "Lavista Playground",
+     "line": "Here in Lavista you can leave the car even for downtown, thanks to the 15 bus to Lindbergh Center and the Gold Line south to Five Points. Off the main roads there are plenty of 1960s and 1970s ranch houses, and nearby it’s Briar Vista Elementary School, then Druid Hills Middle School, then Druid Hills High School.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/1c57f145-6350-46ef-a31d-8f88d7661e35/568abb31a5dd757cfaca69babbf1cb72.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "01502932-daa5-483e-ac8f-6bd522164f97",
+     "label": "Briarcliff Frame, Gallery & Gift",
+     "line": "Briarcliff Frame Shop’s five minutes from the middle. It’s been a family business since 1978.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/54f26937-c337-4fcc-be8d-a62ea409ada0/39f7bd72.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "6c61984d-d746-47b1-9c96-d097701beaa4",
+     "label": "Briarcliff Frame, Gallery & Gift",
+     "line": "Briarcliff Frame Shop’s five minutes from the middle. It’s been a family business since 1978.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/54f26937-c337-4fcc-be8d-a62ea409ada0/20974427.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "d80cc51f-26a6-4ed1-a5c2-5df95dc84e07",
+     "label": "Thai Chili",
+     "line": "Thai Chili changed hands in 2021, recipes and all.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/7a4ea07e-61ff-4b8d-a6a7-efae5345df99/d36eca4c.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "c53fdd27-23a1-445c-82b6-1d818373ec74",
+     "label": "Lavista Playground",
+     "line": "LaVista Park’s twelve minutes away. Every October the neighborhood throws a fall festival with a cookout and crafts for kids.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/ca9b227b-7a6a-4f58-bf99-7c6aa9ce6b0a/94ec8de0.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "b743c7e4-7990-472f-aa54-24c3e661b8eb",
+     "label": "Lavista Playground",
+     "line": "LaVista Park’s twelve minutes away. Every October the neighborhood throws a fall festival with a cookout and crafts for kids.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/ca9b227b-7a6a-4f58-bf99-7c6aa9ce6b0a/095329e5.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "04126e16-a5a9-4d81-bdf4-81f69c2be95f",
+     "label": "Lavista Walking Trails",
+     "line": "LaVista Park’s twelve minutes away. Every October the neighborhood throws a fall festival with a cookout and crafts for kids.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/ca9b227b-7a6a-4f58-bf99-7c6aa9ce6b0a/8f565da0.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "a99dce61-7188-4be9-90a1-f80b9f10f333",
+     "label": "Brighten Park",
+     "line": "Brighten Park, thirteen minutes out, was once Loehmann’s Plaza.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/eec126db-c8eb-4d6a-8052-fae2669527a3/d92c6eb7.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "ccef991c-5164-4e7f-95bc-8f0d28b8deb4",
+     "label": "Arthur M. Blank Hospital Main Entrance - Children's Healthcare of Atlanta",
+     "line": "Arthur M. Blank Hospital is a children’s hospital, twenty minutes on foot. On opening day, 65 ambulances brought 202 patients here from Egleston in under twelve hours.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/c53e0bfd-bb56-4861-a6e3-8e1ea4395ee0/0d17c71a.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "4bfa38e6-4625-46a6-9303-94165da8a884",
+     "label": "Arthur M. Blank Hospital Main Entrance - Children's Healthcare of Atlanta",
+     "line": "Arthur M. Blank Hospital is a children’s hospital, twenty minutes on foot. On opening day, 65 ambulances brought 202 patients here from Egleston in under twelve hours.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/c53e0bfd-bb56-4861-a6e3-8e1ea4395ee0/356d91e7.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "85ccdb47-caf2-4806-ab05-aa428c4eaa8c",
+     "label": "Arthur M. Blank Hospital Main Entrance - Children's Healthcare of Atlanta",
+     "line": "Arthur M. Blank Hospital is a children’s hospital, twenty minutes on foot. On opening day, 65 ambulances brought 202 patients here from Egleston in under twelve hours.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/c53e0bfd-bb56-4861-a6e3-8e1ea4395ee0/cf976904.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "f1e8a14c-cceb-44f9-ab25-29b73524c44d",
+     "label": "Tara Atlanta",
+     "line": "The Tara movie theater closed in 2022. People chipped in, and it reopened in 2023.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/757ef793-0c8c-47ca-a197-d146dc0fc50c/3093a24d.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "a564cb9b-0c2d-41b9-b6e3-a2b8a29686f7",
+     "label": "Tara Atlanta",
+     "line": "The Tara movie theater closed in 2022. People chipped in, and it reopened in 2023.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/757ef793-0c8c-47ca-a197-d146dc0fc50c/cb5a44f9.jpg"
+    },
+    {
+     "position": 20,
+     "photoId": "46e2b927-9b63-4b69-a759-97e5628cb6f8",
+     "label": "Havana Sandwich Shop",
+     "line": "Havana Sandwich Shop returned here after the 2008 fire.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5728fec8-179f-4c72-aec9-81175c84893a/a9c1b072.jpg"
+    },
+    {
+     "position": 21,
+     "photoId": "b62542c3-dffd-4b52-8923-4d110c670507",
+     "label": "The Spicy Peach",
+     "line": "One Spicy Peach founder sold cheese from her garage.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/a6c225ec-71cc-4909-8f48-a6e4e3f72d3c/806cb2c8.jpg"
+    },
+    {
+     "position": 22,
+     "photoId": "f11c397d-61ea-4894-8c1b-4e9ebdc629fa",
+     "label": "Peachtree Creek Greenway",
+     "line": "Peachtree Creek Greenway. Forty two minutes from the car.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/8e5e95c4-33fb-4cb9-adc7-19ebbd93ea7f/548fadf4.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "peachtree-hills",
+   "name": "Peachtree Hills",
+   "city": "Atlanta",
+   "board": "0c3c90f3-1c6b-4a76-9e38-6783969aa42b",
+   "photoIds": [
+    "338b97c6-6533-49fe-86b0-224ae9369d2f",
+    "fbb485f2-1096-4516-913e-898d757d2dba",
+    "af7c5e7b-c04f-4bac-840c-0c61e0fcd2d9",
+    "5194cbcd-7603-4e61-97c6-7c8322c32203",
+    "ebc0fc88-1f6c-4427-b04f-e3c95c69b10a",
+    "1856665e-2e30-41ed-b42e-6eb9bf3092c6",
+    "9cc8814b-7e56-4eb0-a803-2285f18701ee",
+    "7235faa6-db6a-4140-bdac-5eed456054ab",
+    "69bdf947-aa17-4a74-9598-d6e7df79d269",
+    "67279e72-1592-43cc-b34b-f85abf3f889f",
+    "15cd268f-b4dc-4984-ba67-44d58f413614",
+    "a8e7c001-a2df-44c2-bacf-fd13a02178c9",
+    "e04cdcb5-a24a-4467-8a43-940fc132cdaa",
+    "917b0505-3bae-4f55-9387-d2606a1b1cb1",
+    "8f9e56de-4f70-4655-b4fb-39771fcdd6b8",
+    "463e163a-6323-419a-93a1-f3c194279bc1",
+    "84d6808b-6ecf-41e3-95a7-66e2b0a1b81b",
+    "8d311661-7499-47e3-895d-d222dfcac816",
+    "d294a460-a150-4149-abcf-f9bb4bea2a24",
+    "859c3cc0-2f45-4a0a-9f7e-2b7468c1c799",
+    "9a3ca3ea-80c0-4980-80b1-47fda2fce724"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 3,
+     "photoId": "af7c5e7b-c04f-4bac-840c-0c61e0fcd2d9",
+     "label": "Peachtree Hills Amenities",
+     "line": "Peachtree Hills started as a streetcar suburb in 1910, and one Craftsman cottage dates to 1928. October’s big day is Spooky on Springdale, with music and trick or treating.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/922cb3c5-1ef5-4a23-a714-c95cf017db75/94df4d140b038a514201641e5f26f1fc.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "ebc0fc88-1f6c-4427-b04f-e3c95c69b10a",
+     "label": "Peachtree Hills Walking Trails",
+     "line": "Saturday morning at Peachtree Hills Park. The playground’s been replaced, but the volunteer group started in 1995, when Barbara Schubert looked down from Hurst and pictured the park without kudzu.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/0495e1a2-e81f-4eec-aec0-66b200b9d2c3/2f96058b.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "1856665e-2e30-41ed-b42e-6eb9bf3092c6",
+     "label": "Peachtree Hills Green Space",
+     "line": "Saturday morning at Peachtree Hills Park. The playground’s been replaced, but the volunteer group started in 1995, when Barbara Schubert looked down from Hurst and pictured the park without kudzu.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/0495e1a2-e81f-4eec-aec0-66b200b9d2c3/abeefa9a.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "69bdf947-aa17-4a74-9598-d6e7df79d269",
+     "label": "Peachtree Hills Clubhouse",
+     "line": "At Peachtree Hills Place, the residents have a croquet club. Once a week there’s a friendly game called Wine and Wickets.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/7d40c45c-9177-47d7-b4cc-e4761bcbc06a/e5300ca8.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "67279e72-1592-43cc-b34b-f85abf3f889f",
+     "label": "Peachtree Hills Clubhouse",
+     "line": "At Peachtree Hills Place, the residents have a croquet club. Once a week there’s a friendly game called Wine and Wickets.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/7d40c45c-9177-47d7-b4cc-e4761bcbc06a/2c72a120.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "15cd268f-b4dc-4984-ba67-44d58f413614",
+     "label": "Peachtree Hills Green Space",
+     "line": "At Peachtree Hills Place, the residents have a croquet club. Once a week there’s a friendly game called Wine and Wickets.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/7d40c45c-9177-47d7-b4cc-e4761bcbc06a/874f78d5.jpg"
+    }
+   ]
+  },
+  {
+   "slug": "pine-hills",
+   "name": "Pine Hills",
+   "city": "Atlanta",
+   "board": "eab4764c-c630-42a6-8516-d11c2fcd0ae7",
+   "photoIds": [
+    "70a26d7d-46da-4942-8c16-73e1b8ae4666",
+    "b286b9c9-23dd-466d-ae29-75df17d0fbe7",
+    "a911660a-0ce2-42f9-99c0-bf8249e0e888",
+    "f61e7d2f-2d64-4060-a27f-526c4ef979e9",
+    "1eafb1e2-b03b-4b16-9c0c-b9dbeac24983",
+    "5ecef3a5-c34a-4dfd-8462-08def23520c7",
+    "6a476a0c-4bf0-4a14-90e8-53b538914c70",
+    "4025476e-8799-4e8e-a63a-e35178540969",
+    "b8262b41-238e-4ed0-821b-8db5779208f2",
+    "40d1f63d-604a-48ae-be5f-f988d7e6493d",
+    "2a815a05-7312-40cb-abbc-2e6ae29ed7db",
+    "2ba6b2a5-147b-4336-9c99-086635b8f3ba",
+    "a564cb9b-0c2d-41b9-b6e3-a2b8a29686f7",
+    "f1e8a14c-cceb-44f9-ab25-29b73524c44d",
+    "7947fb25-b81a-4c67-8b6d-6c70a89264db",
+    "834fae53-a56f-4a41-8649-0775f755ac9d",
+    "eaa3e726-89f0-4942-894b-d443789e5bd4",
+    "39ca768d-f489-4697-9598-9d9a8c7d2a96",
+    "98d7cc94-7892-44fe-957d-2fae9a61518b",
+    "e09a8569-0521-43de-b117-913aa6166f6a",
+    "a9d54aa0-18d6-4265-be62-96b0a4502d56",
+    "e9c31050-c030-453c-afbf-0a76fd004676",
+    "15997318-254f-4908-b35b-b72a81a672b4",
+    "7174dc8f-55ea-4913-a563-c24cd1d3dedc",
+    "e1d12175-2072-4c3b-96ac-b8e1b541579a"
+   ],
+   "was": null,
+   "shown": [
+    {
+     "position": 1,
+     "photoId": "70a26d7d-46da-4942-8c16-73e1b8ae4666",
+     "label": "Pine Hills Entrance",
+     "line": "Pine Hills’ private swim and tennis club, Roxboro Valley, sits at the end of Roxboro Drive.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/0a5dcceb1cd1445e4006c2adb8ebad60.jpg"
+    },
+    {
+     "position": 2,
+     "photoId": "b286b9c9-23dd-466d-ae29-75df17d0fbe7",
+     "label": "Pine Hills Green Space",
+     "line": "Pine Hills’ private swim and tennis club, Roxboro Valley, sits at the end of Roxboro Drive.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/bd8c944508f0f335cbe8e4415a720936.jpg"
+    },
+    {
+     "position": 3,
+     "photoId": "a911660a-0ce2-42f9-99c0-bf8249e0e888",
+     "label": "Pine Hills Pool",
+     "line": "Members’ kids can swim for the Roxboro Valley Sharks from five through eighteen.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/098186e331bc7419bc0fb773d4249d2c.jpg"
+    },
+    {
+     "position": 4,
+     "photoId": "f61e7d2f-2d64-4060-a27f-526c4ef979e9",
+     "label": "Pine Hills Pool",
+     "line": "Members’ kids can swim for the Roxboro Valley Sharks from five through eighteen.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/900fc2f64eb180adfe09cbff2f1ad21e.jpg"
+    },
+    {
+     "position": 5,
+     "photoId": "1eafb1e2-b03b-4b16-9c0c-b9dbeac24983",
+     "label": "Shady Valley Park",
+     "line": "Shady Valley Park has three public tennis courts.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5c0055de-0fae-415e-9987-76a1ca01f131/b44091d7.jpg"
+    },
+    {
+     "position": 6,
+     "photoId": "5ecef3a5-c34a-4dfd-8462-08def23520c7",
+     "label": "Toast On Lenox",
+     "line": "Chef Virgil Harper opened Toast on Lenox near home.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/2c8d0c8a-990f-4b4d-94df-04a48eb95ce8/98c4f2c0.jpg"
+    },
+    {
+     "position": 7,
+     "photoId": "6a476a0c-4bf0-4a14-90e8-53b538914c70",
+     "label": "Indian Creek Park",
+     "line": "Students and parents helped turn two house lots into Indian Creek Park.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/2b28ab20-f43e-430d-9682-bf1819d50f0b/87b3b577.jpg"
+    },
+    {
+     "position": 8,
+     "photoId": "4025476e-8799-4e8e-a63a-e35178540969",
+     "label": "Indian Creek Park",
+     "line": "Students and parents helped turn two house lots into Indian Creek Park.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/2b28ab20-f43e-430d-9682-bf1819d50f0b/0e1d4541.jpg"
+    },
+    {
+     "position": 9,
+     "photoId": "b8262b41-238e-4ed0-821b-8db5779208f2",
+     "label": "The Painted Pin",
+     "line": "At the Painted Pin, anyone under twenty one can bowl only on weekends before seven.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/93cfd1dd-dfd6-47cb-b4a4-46d63e58e150/385572c4.jpg"
+    },
+    {
+     "position": 10,
+     "photoId": "40d1f63d-604a-48ae-be5f-f988d7e6493d",
+     "label": "The Painted Pin",
+     "line": "At the Painted Pin, anyone under twenty one can bowl only on weekends before seven.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/93cfd1dd-dfd6-47cb-b4a4-46d63e58e150/75ebd1d2.jpg"
+    },
+    {
+     "position": 11,
+     "photoId": "2a815a05-7312-40cb-abbc-2e6ae29ed7db",
+     "label": "The Painted Pin",
+     "line": "At the Painted Pin, anyone under twenty one can bowl only on weekends before seven.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/93cfd1dd-dfd6-47cb-b4a4-46d63e58e150/86e5ff4c.jpg"
+    },
+    {
+     "position": 12,
+     "photoId": "2ba6b2a5-147b-4336-9c99-086635b8f3ba",
+     "label": "Lenox Square",
+     "line": "Lenox Square’s a mile away. Publix is close by.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/bee96bf5-10cd-4b83-9aa8-dddc077460cf/2c49446d.jpg"
+    },
+    {
+     "position": 13,
+     "photoId": "a564cb9b-0c2d-41b9-b6e3-a2b8a29686f7",
+     "label": "Tara Atlanta",
+     "line": "When the Tara went dark, the Plaza’s owner and his partners raised over $50,000 to open those doors again.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/757ef793-0c8c-47ca-a197-d146dc0fc50c/cb5a44f9.jpg"
+    },
+    {
+     "position": 14,
+     "photoId": "f1e8a14c-cceb-44f9-ab25-29b73524c44d",
+     "label": "Tara Atlanta",
+     "line": "When the Tara went dark, the Plaza’s owner and his partners raised over $50,000 to open those doors again.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/757ef793-0c8c-47ca-a197-d146dc0fc50c/3093a24d.jpg"
+    },
+    {
+     "position": 15,
+     "photoId": "7947fb25-b81a-4c67-8b6d-6c70a89264db",
+     "label": "Atlanta History Center",
+     "line": "The History Center has Swan House and the Texas, the engine that chased the stolen General.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/4e1df8c0.jpg"
+    },
+    {
+     "position": 16,
+     "photoId": "834fae53-a56f-4a41-8649-0775f755ac9d",
+     "label": "Atlanta History Center",
+     "line": "The History Center has Swan House and the Texas, the engine that chased the stolen General.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/66da4cdb.jpg"
+    },
+    {
+     "position": 17,
+     "photoId": "eaa3e726-89f0-4942-894b-d443789e5bd4",
+     "label": "Atlanta History Center",
+     "line": "The History Center has Swan House and the Texas, the engine that chased the stolen General.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/29934d18-b253-4c44-8784-10d0fa12af64/832139e16c5698719a8acfad30ffff15.jpg"
+    },
+    {
+     "position": 18,
+     "photoId": "39ca768d-f489-4697-9598-9d9a8c7d2a96",
+     "label": "Brookhaven Park",
+     "line": "Brookhaven Park’s playground and dog park opened in 2024.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/cce1fd1a-9937-45a9-b233-86ce75c5b758/af7d101d.jpg"
+    },
+    {
+     "position": 19,
+     "photoId": "98d7cc94-7892-44fe-957d-2fae9a61518b",
+     "label": "Piedmont Park",
+     "line": "Piedmont Park’s ball fields were once a racetrack. Lake Clara Meer had a giant double water slide.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/a927fa37866cccd80e9ee6a1bc75843d.jpg"
+    },
+    {
+     "position": 20,
+     "photoId": "e09a8569-0521-43de-b117-913aa6166f6a",
+     "label": "Piedmont Park",
+     "line": "Piedmont Park’s ball fields were once a racetrack. Lake Clara Meer had a giant double water slide.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/f72d64eca04984cc62d46346e13d1749.jpg"
+    },
+    {
+     "position": 21,
+     "photoId": "a9d54aa0-18d6-4265-be62-96b0a4502d56",
+     "label": "Piedmont Park",
+     "line": "Piedmont Park’s ball fields were once a racetrack. Lake Clara Meer had a giant double water slide.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/6ed75441-000c-4c4d-9985-aad535697fcf/f07c693c.jpg"
+    },
+    {
+     "position": 22,
+     "photoId": "e9c31050-c030-453c-afbf-0a76fd004676",
+     "label": "North Atlanta High School",
+     "line": "Sarah Smith Elementary, then Sutton Middle, both nearby. North Atlanta High is nearly six miles away.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/5e585033-65f9-4a80-9182-ab4e0ab8b735/3ea9e414.jpg"
+    },
+    {
+     "position": 23,
+     "photoId": "15997318-254f-4908-b35b-b72a81a672b4",
+     "label": "Pine Hills Neighborhood",
+     "line": "Pine Hills was farm country until the early 1900s. It spans two cities and two counties.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/c5d269ee7528f1d6b93aa162eb856832.jpg"
+    },
+    {
+     "position": 24,
+     "photoId": "7174dc8f-55ea-4913-a563-c24cd1d3dedc",
+     "label": "Pine Hills Neighborhood",
+     "line": "Pine Hills was farm country until the early 1900s. It spans two cities and two counties.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/7a58ff53cbf45e7b073820bec68d8df5.jpg"
+    },
+    {
+     "position": 25,
+     "photoId": "e1d12175-2072-4c3b-96ac-b8e1b541579a",
+     "label": "Pine Hills Neighborhood",
+     "line": "Pine Hills was farm country until the early 1900s. It spans two cities and two counties.",
+     "url": "https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/listing-photos/enhanced/poi/9ced3b43-3b0b-4188-a367-492ecc0ec5c8/4f8734b21732222c385073d863219d07.jpg"
+    }
+   ]
+  }
+ ]
+}
