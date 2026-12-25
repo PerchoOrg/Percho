@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:25 UTC — phase1292: replaced films are cleared from Stream every night
+
+**Objective**: owner on `/demos/music-swap-v2`: 「清」 — clear what the music swap and today's new films replaced, a day after each was replaced, and do so daily.
+**Actions**:
+- `/demos/music-swap-v1` and `-v2` taken down: a page we serve keeps its videos.
+- `prune-superseded-films.ts` runs unread now, so it asks three things more: the pages of `origin/main` as well as of the checkout (a fetch that fails stops the run), that each video is the render worker's own, and it logs every id it deletes. It fills its own env from `.env.local`.
+- `com.percho.prune-films.plist`: every night at 04:21 local, `--days 1 --apply`; its note on the Mac mini page.
+**Found**: `madeByPipeline` has never been true of a film. The worker sends its `scope` stamp as a form field of a plain upload and Stream drops it: of 1,373 videos not one has a `scope`. So the cleanup panel can offer no film, and this script asks something else — the id stands in an assembly row, which only the worker writes, under one of the worker's own file names. Every stored cut of a place's own film passes; what people sent up is in no such row. Mending the stamp (setting `meta` after the upload) is left open: it would open the panel to about 28 loose cuts nobody has looked at.
+**Numbers**: 1,719 of 2,000 minutes before. 26 cuts, all of cities, can go today; the music swap's 181 are a day old at 10:00 UTC on December 26, so that night's run takes them.
+
 ## 2026-12-25 17:16 UTC — phase1291: eight swapped films, old beside new, for his word on clearing the old cuts
 
 **Objective**: owner, on Stream's room after the music swap: 「给我看几个新旧对比 我再决定」.
