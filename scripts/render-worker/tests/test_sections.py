@@ -30,6 +30,17 @@ def test_runs_follow_the_film_by_section():
     ]
 
 
+def test_an_area_film_is_cut_by_its_own_sections():
+    ordered = [{"bucket": b} for b in ("where", "where", "budget", "commute", "costs", "living")]
+    assert section_runs(ordered) == [
+        ("where", [0, 1]),
+        ("budget", [2]),
+        ("commute", [3]),
+        ("costs", [4]),
+        ("life", [5]),
+    ]
+
+
 def test_a_shot_with_no_chapter_joins_the_run_before_it():
     assert section_runs([{"bucket": "homes"}, {"bucket": None}]) == [("homes", [0, 1])]
 

@@ -1,4 +1,5 @@
 import { cityLimits } from '@/lib/cities/add-city';
+import type { AreaPlace } from '@/lib/cities/area-research';
 import { type CityHighlight, homesPlaceId } from '@/lib/cities/highlights';
 import { insideLimits } from '@/lib/cities/region';
 /**
@@ -9,6 +10,9 @@ import { insideLimits } from '@/lib/cities/region';
 import { FIVE_MILES_M } from '@/lib/geo/distance';
 import { idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep, setRunStatus } from './shared';
+
+/** How far from its centre an area's place may be: the mountains and the coast a weekend reaches. */
+const AREA_REACH_M = 160_000;
 
 export async function runResolve(sb: TourDb, run: RunRow) {
   const research = run.step_results.agent_research as
@@ -26,6 +30,8 @@ export async function runResolve(sb: TourDb, run: RunRow) {
           lng?: number | null;
           city?: string | null;
           state?: string | null;
+          /** An area film's research (phase1262): its places lie across a metro. */
+          area?: boolean;
         };
       }
     | undefined;
@@ -42,6 +48,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
     source: string;
     confidence: 'high' | 'medium';
     agent: 'gemini_a' | 'gemini_b';
+    locality?: string;
   }> = [];
 
   for (const agent of ['gemini_a', 'gemini_b'] as const) {
@@ -55,6 +62,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
         shot_note?: string;
         source?: string;
         confidence?: string;
+        locality?: string;
       };
       if (!p.name) continue;
       candidates.push({
@@ -65,6 +73,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
         source: p.source ?? '',
         confidence: p.confidence === 'high' ? 'high' : 'medium',
         agent,
+        ...(p.locality ? { locality: p.locality } : {}),
       });
     }
   }
@@ -80,14 +89,24 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   const { resolveCandidates } = await import('@/lib/poi/community-tour');
   // Suburban default — the <4 POI widen hook lives at step 4. A city film
   // (phase318) searches the whole town around its centre.
-  const radiusMeters = run.scope.kind === 'city' ? 10000 : 6000;
+  // An area's places (phase1262) are named with their own cities and lie
+  // across the metro and the country a weekend reaches: the search leans on
+  // the widest circle Places takes, and a place may be a hundred miles out.
+  const area = run.scope.kind === 'city' && research.community?.area === true;
+  const radiusMeters = area ? 50_000 : run.scope.kind === 'city' ? 10000 : 6000;
   // The community's real city/state, not the agent's guess at a street address.
   const locality = [research.community?.city, research.community?.state].filter(Boolean).join(', ');
   // What neighbouring communities' runs already stored (phase707): read once,
   // used for the researched names and for the fill.
   const { storedPlacesNear } = await import('@/lib/poi/stored-places');
-  const stored = await storedPlacesNear(sb, center, Math.max(radiusMeters, FIVE_MILES_M));
-  const result = await resolveCandidates(candidates, center, radiusMeters, locality, stored);
+  // …and none is taken from the library by its name alone: across fifty
+  // cities a name ("Town Green", "City Hall") is several places.
+  const stored = area
+    ? []
+    : await storedPlacesNear(sb, center, Math.max(radiusMeters, FIVE_MILES_M));
+  const result = area
+    ? await resolveCandidates(candidates, center, radiusMeters, locality, stored, AREA_REACH_M)
+    : await resolveCandidates(candidates, center, radiusMeters, locality, stored);
 
   // The community's own clubhouse / pool / HOA on Google feeds its amenity act
   // (phase366). Research looks outward and never proposes these. If it did
@@ -112,7 +131,20 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   // the map, and nothing outside the city's limits but a school — research
   // for Johns Creek returned Suwanee's park and Peachtree Corners' Forum.
   let highlights: CityHighlight[] | undefined;
-  if (run.scope.kind === 'city') {
+  let areaPlaces: AreaPlace[] | undefined;
+  if (area) {
+    result.resolved = result.resolved.filter((r) => r.source !== 'google_top_rated');
+    const placed = new Map(
+      result.resolved.flatMap((r) => {
+        const at = /^highlight:(\d+)$/.exec(r.shot_note)?.[1];
+        return at ? [[Number(at), r.place_id] as const] : [];
+      }),
+    );
+    const named = (
+      research.agents.gemini_a?.parsed as { area?: { places?: AreaPlace[] } } | null | undefined
+    )?.area?.places;
+    areaPlaces = (named ?? []).map((p, i) => ({ ...p, place_id: placed.get(i) ?? null }));
+  } else if (run.scope.kind === 'city') {
     const limits = await cityLimits(sb, run.entity_id);
     result.resolved = result.resolved.filter((r) => r.source !== 'google_top_rated');
     // A school may stand just outside the limits, and the way out of town —
@@ -179,7 +211,16 @@ export async function runResolve(sb: TourDb, run: RunRow) {
       return { ...r, is_new: !poiId, in_film: !!poiId && inFilm.has(poiId) };
     }),
   };
-  await saveStep(sb, run, 'resolve', highlights ? { ...annotated, highlights } : annotated);
+  await saveStep(
+    sb,
+    run,
+    'resolve',
+    areaPlaces
+      ? { ...annotated, area_places: areaPlaces }
+      : highlights
+        ? { ...annotated, highlights }
+        : annotated,
+  );
   await setRunStatus(sb, run, result.resolved.length >= 4 ? 'fetching_photos' : 'resolving');
   return {
     resolved: result.resolved.length,

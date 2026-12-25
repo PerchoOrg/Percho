@@ -141,3 +141,54 @@ export async function addCity(
   if (error || !data) return { error: 'insert_failed', message: error?.message ?? 'no row' };
   return data;
 }
+
+/**
+ * Add an AREA — a metro area's row, "Greater Atlanta" (phase1262): the level
+ * above a city, told in a film of its own (`AREA_FILM_SECTIONS`). It is a row
+ * of `cities` so that every later step — photos, plan, clips, the cut, the
+ * board — is the city film's; what marks it is its geo unit, `area:<slug>`
+ * (`isAreaUnit`), which no feed unit matches, so it is on no card until its
+ * own is made. No limits and no county: an area is not an administrative
+ * thing. Its centre is its core city's, from the Census Bureau.
+ */
+export async function addArea(
+  sb: TourDb,
+  input: { name: string; state: string; core: string },
+): Promise<{ id: string; slug: string } | { error: string; message: string }> {
+  const name = input.name.trim();
+  const core = input.core.trim();
+  const state = input.state.trim().toUpperCase();
+  if (!name || !core || !/^[A-Z]{2}$/.test(state)) {
+    return { error: 'bad_input', message: "An area's name, a two-letter state and its core city." };
+  }
+  const slug = citySlug(name, state);
+  const { data: existing } = await sb.from('cities').select('id').eq('slug', slug).maybeSingle();
+  if (existing) return { error: 'exists', message: `${slug} is already there.` };
+  const [st] = await tiger(80, `where=${encodeURIComponent(`STUSAB='${state}'`)}&outFields=GEOID`);
+  if (!st) return { error: 'no_state', message: `No state ${state}.` };
+  const [place] = await tiger(
+    28,
+    `where=${encodeURIComponent(`BASENAME='${core.replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`)}&outFields=INTPTLAT,INTPTLON`,
+  );
+  if (!place) {
+    return {
+      error: 'not_a_city',
+      message: `The Census Bureau lists no incorporated place named ${core} in ${state}.`,
+    };
+  }
+  const { data, error } = (await sb
+    .from('cities')
+    .insert({
+      slug,
+      name,
+      state,
+      lat: Number(place.attributes.INTPTLAT),
+      lng: Number(place.attributes.INTPTLON),
+      geo_unit_id: `area:${slug}`,
+      status: 'inactive',
+    })
+    .select('id, slug')
+    .single()) as { data: { id: string; slug: string } | null; error: { message: string } | null };
+  if (error || !data) return { error: 'insert_failed', message: error?.message ?? 'no row' };
+  return data;
+}

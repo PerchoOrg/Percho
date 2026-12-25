@@ -37,6 +37,29 @@ export const CITY_FILM_SECTIONS = [
 }>;
 
 /**
+ * An AREA film's sections (phase1262): a metro area — "Greater Atlanta" — is
+ * told to someone moving there, who has to choose where in it to live. Owner
+ * 2026-12-24: 「不要和city完全一样 要说moving的人关心的事情」, then, of these five,
+ * 「这五章可以作为影片」. A chapter each; the fifth is the weather and the
+ * weekends — what a place costs you is on its page's Facts, not in the film
+ * (「不用在片子里刻意说缺点 我们有facts 部分」).
+ */
+export const AREA_FILM_SECTIONS = [
+  { key: 'where', label: 'Where to live', chapters: ['where'] },
+  { key: 'budget', label: 'Budget', chapters: ['budget'] },
+  { key: 'commute', label: 'Commute', chapters: ['commute'] },
+  { key: 'costs', label: 'Costs', chapters: ['costs'] },
+  { key: 'life', label: 'Life', chapters: ['living'] },
+] as const satisfies ReadonlyArray<{
+  key: string;
+  label: string;
+  chapters: readonly CityFilmChapter[];
+}>;
+
+/** An area film's chapters, in the order it tells them. */
+export const AREA_FILM_CHAPTERS = AREA_FILM_SECTIONS.map((s) => s.chapters[0]);
+
+/**
  * The least of the film a section may take (phase354).
  *
  * The card draws the sections as a timeline: a dot where one hands over to the
@@ -104,7 +127,7 @@ export function sectionStretch(
 
 /** The section a chapter belongs to; null for a key that is not a chapter. */
 export function sectionOf(chapter: string): { key: string; label: string } | null {
-  const section = CITY_FILM_SECTIONS.find((s) =>
+  const section = [...CITY_FILM_SECTIONS, ...AREA_FILM_SECTIONS].find((s) =>
     (s.chapters as readonly string[]).includes(chapter),
   );
   return section ? { key: section.key, label: section.label } : null;

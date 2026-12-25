@@ -185,6 +185,12 @@ export type CandidateInput = {
   source: string;
   confidence: 'high' | 'medium';
   agent: 'gemini_a' | 'gemini_b';
+  /**
+   * "Marietta, GA" — this place's own city, for an area film (phase1262),
+   * whose places lie in thirty cities: it is searched for with its own, and
+   * two cities' "Town Green" stay two places.
+   */
+  locality?: string;
 };
 
 /**
@@ -209,10 +215,12 @@ export async function resolveCandidates(
    * researched name that is one of them, whole, is not searched for.
    */
   stored: readonly PlaceResult[] = [],
+  /** How far from the centre a place may be: a community's seven miles, an area's hundred. */
+  maxDistanceM: number = MAX_DISTANCE_M,
 ): Promise<ResolveResult> {
   const byName = new Map<string, CandidateInput[]>();
   for (const c of candidates) {
-    const key = c.name.trim().toLowerCase();
+    const key = `${c.name.trim().toLowerCase()}|${c.locality?.toLowerCase() ?? ''}`;
     const arr = byName.get(key) ?? [];
     arr.push(c);
     byName.set(key, arr);
@@ -224,7 +232,7 @@ export async function resolveCandidates(
 
   for (const [_name, group] of byName) {
     const first = group[0]!;
-    const query = [first.name, locality].filter(Boolean).join(', ');
+    const query = [first.name, first.locality ?? locality].filter(Boolean).join(', ');
     let places: PlaceResult[];
     const known = matchStoredPlace(first.name, stored, center);
     if (known) fromLibrary += 1;
@@ -317,11 +325,11 @@ export async function resolveCandidates(
         lat: place.location.latitude,
         lng: place.location.longitude,
       });
-      if (d > MAX_DISTANCE_M) {
+      if (d > maxDistanceM) {
         dropped.push({
           name: first.name,
           bucket: first.bucket,
-          reason: `too far (${(d / 1609).toFixed(1)} mi — a community tour stops at ${(MAX_DISTANCE_M / 1609).toFixed(0)})`,
+          reason: `too far (${(d / 1609).toFixed(1)} mi — a community tour stops at ${(maxDistanceM / 1609).toFixed(0)})`,
           agent: group.some((c) => c.agent === 'gemini_a')
             ? group.some((c) => c.agent === 'gemini_b')
               ? 'both'

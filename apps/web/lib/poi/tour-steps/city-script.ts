@@ -32,6 +32,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { isAreaUnit } from '@/lib/cities/area-research';
 import { askJson, askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
@@ -1440,13 +1441,15 @@ export async function runCityScript(
   // copy of a city on show would otherwise be told its own film's order.
   const { data: others } = await sb
     .from('cities')
-    .select('id, profile')
+    .select('id, profile, geo_unit_id')
     .neq('id', run.entity_id)
     .neq('name', city.name)
     .not('profile', 'is', null);
   const usedOrders = [
     ...new Set(
       (others ?? []).flatMap((c) => {
+        // An area's film has sections of its own (phase1262).
+        if (isAreaUnit(c.geo_unit_id)) return [];
         const order = sectionOrder(parseCityProfile(c.profile)?.film.lines ?? []);
         return order.length === 5 ? [order.join(' → ')] : [];
       }),

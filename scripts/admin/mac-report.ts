@@ -468,6 +468,15 @@ async function runBoardCommand(
   }
   const { board, slug, placeId } = asked;
   const city = board.kind === 'city';
+  // An area's film (phase1262) is cut for a look and put on no card: the app
+  // has no place for it yet, so nothing of `live` is asked for it.
+  const { isAreaUnit } = await import('../../apps/web/lib/cities/area-research.js');
+  const area =
+    city &&
+    isAreaUnit(
+      (await db.from('cities').select('geo_unit_id').eq('id', placeId).maybeSingle()).data
+        ?.geo_unit_id,
+    );
   const stopped = async (message: string) => {
     await finish(false, message);
     await db
@@ -616,7 +625,7 @@ async function runBoardCommand(
       })
       .eq('id', board.id);
     say(`board live for ${slug} (board ${board.id})`);
-    const notShown = failure([...live, '--assembly', cut.id], 45);
+    const notShown = area ? null : failure([...live, '--assembly', cut.id], 45);
     if (notShown) {
       await stopped(notShown);
       return;
@@ -627,7 +636,7 @@ async function runBoardCommand(
     .from('film_boards')
     .update({ state: 'show', shown_at: now, error: null, updated_at: now })
     .eq('id', board.id);
-  await finish(true, 'on show');
+  await finish(true, area ? 'cut, off air' : 'on show');
 }
 
 async function main() {

@@ -39,6 +39,11 @@ SECTION_OF_CHAPTER: dict[str, str] = {
     "outdoor": "life",
     "downtown": "life",
     "events": "life",
+    # An area film's (`AREA_FILM_SECTIONS`, phase1262); its `commute` is the city's.
+    "where": "where",
+    "budget": "budget",
+    "costs": "costs",
+    "living": "life",
 }
 
 

@@ -26,6 +26,10 @@
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
  *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
  *                      # a draft the writer already wrote taken as the script, no call
+ *   pnpm tour greater-atlanta-ga --city --steps film
+ *                      # an AREA's film (phase1262; `pnpm area:add` makes its row): research
+ *                      # by chapter, its places across the metro, their photos, the script, the
+ *                      # plan — and it stops there, for the board; then `--steps generate,assemble`
  *   pnpm tour windward --steps film   # a community's whole film, off air (phase871)
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble --off-air
  *                      # cut it without putting it on show; `pnpm film:review` shows and
@@ -197,6 +201,37 @@ const CITY_FILM_STEPS: readonly Step[] = [
 ];
 
 /**
+ * An AREA's film (phase1262) — a metro area's row of `cities`, told in its own
+ * five chapters: research by chapter, its places looked up across the metro,
+ * their photos, the homes of communities already filmed in its cities, the
+ * script and the plan. It stops at the plan: the owner looks
+ * at the photographs before anything is cut (2026-12-12: 「以后给我review照片和
+ * 编排」). No city limits, census place or page: an area is
+ * none of a city's administrative things, and its page comes after its film.
+ */
+const AREA_FILM_STEPS: readonly Step[] = [
+  'research',
+  'resolve',
+  'photos',
+  'listings',
+  'tag',
+  'script',
+  'plan',
+];
+/** A city's steps that an area's row has nothing for; asked for by name, each is passed over. */
+const NOT_AN_AREAS: ReadonlySet<Step> = new Set<Step>([
+  'story',
+  'ingest',
+  'schools',
+  'commons',
+  'shots',
+  'profile',
+  'cards',
+  'section',
+  'page',
+]);
+
+/**
  * A community's film from nothing to an off-air cut (phase871): the two halves
  * `pnpm tour:batch` runs, as one command — what the admin's "Start film" box
  * queues on the Mac.
@@ -248,6 +283,8 @@ function flagValue(argv: string[], name: string): string | undefined {
 function parseArgs(): {
   slug: string;
   steps: Step[];
+  /** `--steps film`: the whole film, whose steps an area's row has its own list of. */
+  film: boolean;
   runId?: string;
   city: boolean;
   notesOnly: boolean;
@@ -309,6 +346,7 @@ function parseArgs(): {
   return {
     slug,
     steps,
+    film: raw === 'film',
     runId: flagValue(argv, 'run'),
     city: argv.includes('--city'),
     notesOnly: argv.includes('--notes-only'),
@@ -371,7 +409,8 @@ async function keepBoardOf(
 async function main() {
   const {
     slug,
-    steps,
+    steps: asked,
+    film,
     runId: explicitRun,
     city,
     agentFilm,
@@ -393,11 +432,20 @@ async function main() {
 
   const { data: community } = await sb
     .from(scope.entityTable)
-    .select(city ? 'id, name, state' : 'id, name, city, state')
+    .select(city ? 'id, name, state, geo_unit_id' : 'id, name, city, state')
     .eq('slug', slug)
     .maybeSingle();
   if (!community) throw new Error(`No ${scope.kind} with slug "${slug}"`);
-  console.log(`${community.name} (${community.city ?? 'city'}, ${community.state})\n`);
+  const { isAreaUnit } = await import('../../apps/web/lib/cities/area-research.js');
+  const area = city && isAreaUnit(community.geo_unit_id);
+  console.log(
+    `${community.name} (${community.city ?? (area ? 'area' : 'city')}, ${community.state})\n`,
+  );
+  // An area's whole film is its own list of steps; tags are followed by fingerprints as a city's are.
+  const steps: Step[] =
+    area && film
+      ? AREA_FILM_STEPS.flatMap((s) => (s === 'tag' ? (CITY_STEP_PARTS.tag ?? [s]) : [s]))
+      : asked;
 
   // A county plat or one side of a community is not what a buyer calls the
   // place (phase527: three films were cut under "… Phase 4a 5a" names while
@@ -531,6 +579,8 @@ async function main() {
   const { runCityScript, runCityCards } = await import(
     '../../apps/web/lib/poi/tour-steps/city-script.js'
   );
+  const { runAreaHomes } = await import('../../apps/web/lib/poi/tour-steps/area-homes.js');
+  const { runAreaScript } = await import('../../apps/web/lib/poi/tour-steps/area-script.js');
   const { runCitySection } = await import('../../apps/web/lib/poi/tour-steps/city-section.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runRetell } = await import('../../apps/web/lib/poi/tour-steps/retell.js');
@@ -577,6 +627,10 @@ async function main() {
     process.env.PERCHO_PLACE = slug;
     process.stdout.write(`${step} … `);
     let result: unknown;
+    if (area && NOT_AN_AREAS.has(step)) {
+      console.log('skipped (an area film has no such step)');
+      continue;
+    }
     switch (step) {
       case 'story':
         // `--from <run>`: revise that run's direction instead of starting over.
@@ -603,7 +657,12 @@ async function main() {
         break;
       case 'listings':
         // The FMLS galleries: a community's own footage, a city's neighbourhoods.
-        result = city ? await runCityHomes(sb, run) : await runListingGalleries(sb, run);
+        // …an area's Budget chapter: the homes of communities filmed in its cities.
+        result = area
+          ? await runAreaHomes(sb, run)
+          : city
+            ? await runCityHomes(sb, run)
+            : await runListingGalleries(sb, run);
         break;
       case 'schools':
         result = await runSchoolSites(sb, run);
@@ -626,13 +685,15 @@ async function main() {
       case 'script':
         {
           const draft = flagValue(process.argv.slice(2), 'draft');
-          result = city
-            ? await runCityScript(
-                sb,
-                run,
-                draft ? { draft: JSON.parse(readFileSync(draft, 'utf8')) as unknown } : {},
-              )
-            : { skipped: 'community film' };
+          result = area
+            ? await runAreaScript(sb, run)
+            : city
+              ? await runCityScript(
+                  sb,
+                  run,
+                  draft ? { draft: JSON.parse(readFileSync(draft, 'utf8')) as unknown } : {},
+                )
+              : { skipped: 'community film' };
         }
         break;
       case 'cards':
@@ -823,7 +884,8 @@ async function main() {
   }
   // The page's text written again for a place that has a film (phase1218); a
   // new film's comes with its cut, from the render worker.
-  if (steps.some((s) => PAGE_TEXT_STEPS.has(s)))
+  // An area has no page yet (phase1262), so nothing of one to put into languages.
+  if (!area && steps.some((s) => PAGE_TEXT_STEPS.has(s)))
     translateLines([slug], city ? 'city' : 'community');
 }
 
