@@ -11,9 +11,8 @@ import {
   openOnAView,
   settleAreaLines,
   showsDwellings,
-  strongOf,
-  unhurried,
 } from './area-script';
+import { strongOf, unhurried } from './city-script';
 
 const photo = (n: number, poi: string, over: Partial<PoolPhoto> = {}): PoolPhoto => ({
   id: `${String(n).padStart(8, '0')}-0000-0000-0000-000000000000`,

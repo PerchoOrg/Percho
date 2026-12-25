@@ -15,8 +15,8 @@
  *   pnpm tour <slug> --city --steps section,plan,generate,assemble --run <id> \
  *     --section homes [--notes "what to change"]
  *
- * One call to the writer (Carbon, `askLong`), one attempt. The code-side rules
- * the whole script applies run on the new lines: two shots of a place a line,
+ * One call to the writer (the Codex plan's, `askLong`), one attempt. The code-side rules
+ * the whole script applies run on the new lines: three shots of a place a line,
  * photos in the order they are named, cards timed to their words and paced, a
  * figure once in the film.
  */
@@ -24,8 +24,9 @@ import { askLong } from '@/lib/cities/ask';
 import { CITY_FILM_SECTIONS, sectionOf } from '@/lib/cities/chapters';
 import { highlightsOf } from '@/lib/cities/highlights';
 import { type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
-import { STORY_MODEL } from '@/lib/cities/story';
+import { RESEARCH_CODEX_MODEL } from '@/lib/insights/codex';
 import { cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
+import { PLACE_PICTURES } from '../tour-orchestrator/told-script';
 import { cityFundamentalsSchema } from './city-profile';
 import {
   CARD_KIT,
@@ -33,14 +34,17 @@ import {
   type ScriptPlace,
   blankBanded,
   closingReserve,
+  commuteViews,
+  fillStills,
   orderBySaying,
   paceCards,
   schoolsRule,
   scriptPlaces,
   settleEnds,
   storedLine,
+  threeAPlace,
   timeCallouts,
-  twoAPlace,
+  unhurried,
   unknownFigures,
   withClosing,
   withShownSchools,
@@ -121,7 +125,7 @@ Return ONLY JSON:
 
 THE SECTION
 - ${n} line${n === 1 ? '' : 's'} (${Math.max(2, n - 1)} to ${n + 1}), each 16 to 24 words: plain sentences a person would say aloud to a friend, not a brochure. "chapter" is one of: ${input.section.chapters.join(', ')}.
-- Every line is ABOUT A PLACE in PLACES and is spoken over 2 of that place's photos — never 3 of one place; a third photo only of a second place the line names. A photo is used once. Name the place the line is over.
+- Every line is ABOUT A PLACE in PLACES and is spoken over that place's photos, one for every 9 words or so — a picture changes about every four seconds. At most ${PLACE_PICTURES} of one place, each showing something else of it. A photo is used once. Pictures with people doing something there come first. Name the place the line is over.
 - WHAT IS SAID IS WHAT IS ON SCREEN: a line's photos play in the order its words name them. Never speak of a place or a number over another place's picture.
 - NEVER DESCRIBE THE PICTURE: say what cannot be seen — what the place is, what it means for living here.
 ${input.schools}${
@@ -195,7 +199,10 @@ export async function runCitySection(
   );
   const short = (id: string) => id.slice(0, 8);
   const all = scriptPlaces(pool, highlights, city.name, found);
-  const byShort = new Map(all.flatMap((p) => p.photos).map((ph) => [short(ph.id), ph]));
+  const aerials = commuteViews(pool);
+  const byShort = new Map(
+    [...aerials, ...all.flatMap((p) => p.photos)].map((ph) => [short(ph.id), ph]),
+  );
   // A place told elsewhere in the film is not offered again (a place is told
   // under one line); the city's general views are, less the photos used.
   const usedPhotos = new Set(rest.flatMap((l) => l.shots.map((s) => s.photo)));
@@ -232,7 +239,11 @@ export async function runCitySection(
       photoless,
       ...(opts.notes ? { notes: opts.notes } : {}),
     }),
-    { model: process.env.GEMINI_STORY_MODEL ?? STORY_MODEL, continuations: 1 },
+    {
+      model: RESEARCH_CODEX_MODEL,
+      label: `section ${run.id}`,
+      place: city.name,
+    },
   );
   if (!asked.ok) return { error: 'section_failed', message: asked.error };
   const written = ((asked.value as { lines?: DraftLine[] }).lines ?? []).map((l) => ({
@@ -247,8 +258,18 @@ export async function runCitySection(
 
   // The code-side rules on the new lines only — the kept lines are not touched.
   const placeOfShort = (photo: string) =>
-    places.find((p) => p.photos.some((ph) => short(ph.id) === photo))?.poiId;
-  let lines = orderBySaying(twoAPlace(written, placeOfShort), places, short, city.name);
+    places.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo))?.poiId;
+  let lines = orderBySaying(
+    fillStills(
+      unhurried(threeAPlace(written, placeOfShort), 1),
+      places,
+      short,
+      aerials.filter((ph) => !usedPhotos.has(short(ph.id))),
+    ),
+    places,
+    short,
+    city.name,
+  );
   const first = range.start === 0;
   const last = range.end === film.length;
   if (first || last) {

@@ -20,7 +20,6 @@ import {
 } from '@/lib/cities/area-research';
 import { askLong, jsonIn } from '@/lib/cities/ask';
 import {
-  CITY_RESEARCH_MODEL,
   buildCityResearchPrompt,
   groundingRedirects,
   parseCityResearch,
@@ -394,10 +393,11 @@ async function geminiResearch(opts: {
 }
 
 /**
- * A city's research (phase875): one long searching answer on the strongest
- * model — places, neighbourhoods, everyday places, how the city differs from
- * its neighbours, what living there trades off — that every later step of
- * the city's film stands on. See `lib/cities/city-research.ts`.
+ * A city's research (phase875): one long searching answer on the Codex plan
+ * (phase1300 — owner: 「新city 调研也用codex」; Carbon's before) — places,
+ * neighbourhoods, everyday places, how the city differs from its neighbours,
+ * what living there trades off — that every later step of the city's film
+ * stands on. See `lib/cities/city-research.ts`.
  *
  * Stored in the shape a community's research has, so `resolve`, the photo
  * steps and the admin header read it unchanged: every highlight that is a
@@ -406,6 +406,7 @@ async function geminiResearch(opts: {
  * `profile`, `story` and `script`, and the rest is `context` for `story`.
  */
 type CitySearchArea = {
+  id: string;
   name: string;
   state: string | null;
   lat: number | null;
@@ -454,7 +455,7 @@ async function cityResearch(
     return opening ? [{ city: c.name, opening }] : [];
   });
   const prompt = buildCityResearchPrompt(city, others);
-  const model = process.env.GEMINI_CITY_RESEARCH_MODEL ?? CITY_RESEARCH_MODEL;
+  const model = RESEARCH_CODEX_MODEL;
   // An answer already paid for and kept on the Mac (`keepAnswer`, phase1022.2)
   // is read instead of asking again (phase1022.9): `CITY_RESEARCH_ANSWER=<file>`.
   const kept = process.env.CITY_RESEARCH_ANSWER;
@@ -477,13 +478,20 @@ async function cityResearch(
           seconds: 0,
           continued: 0,
         }
-      : await askLong(prompt, { model, grounded: true });
+      : await askLong(prompt, {
+          model,
+          grounded: true,
+          reasoning: 'high',
+          timeoutMs: 40 * 60 * 1000,
+          label: `research ${city.id}`,
+          place: city.name,
+        });
   const run = {
     model,
     usage: asked.usage,
     seconds: asked.seconds,
     continued: asked.continued,
-    mode: 'grounded',
+    mode: 'codex',
     raw: null,
     grounded_error: null,
   };

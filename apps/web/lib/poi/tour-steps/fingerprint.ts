@@ -15,7 +15,6 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { askJson } from '@/lib/cities/ask';
 import { readCityPhotoPool } from '@/lib/cities/photo-pool';
-import { mapLimit } from '@/lib/utils/map-limit';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { tourPoiIds } from '../tour-poi-set';
 import { type RunRow, type TourDb, saveStep } from './shared';
@@ -113,8 +112,8 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
 
 /**
  * Each place's usable photos grouped by the scene they show, best first — one
- * cheap call per place that has three or more, reading the tagger's
- * descriptions (no image is sent). Owner 2026-12-09: 「文字是帮助决定同一个场景要
+ * call for every place that has three or more (phase1300; a call a place
+ * before), reading the tagger's descriptions (no image is sent). Owner 2026-12-09: 「文字是帮助决定同一个场景要
  * 不要取多个照片 去哪一个更好看 信息量更大」. Word overlap had left Martin's
  * Landing's four lake aerials as four scenes.
  */
@@ -139,29 +138,32 @@ async function groupScenes(sb: TourDb, run: RunRow) {
   }
   for (const [poiId, own] of byPlace) if (!grouped.has(poiId)) sets.push(own);
   const scenes: Record<string, { scene: string; rank: number }> = {};
-  await mapLimit(
-    sets.filter((own) => own.length >= 3),
-    4,
-    async (own) => {
-      const short = (id: string) => id.slice(0, 8);
-      const asked = await askJson(
-        `Photos of ${[...new Set(own.map((p) => p.place))].join(', ')}, as a tagger described them. Group the photos that show the SAME SCENE — the same subject from a similar viewpoint (the lake from the air, the entrance sign, the pool and clubhouse, the front of the building) — so a film would never use two of them side by side. A photo unlike the others is a group of its own. In each group put the best first: the clearer, wider, more informative picture of the place.
+  const asking = sets.filter((own) => own.length >= 3);
+  if (asking.length === 0) return scenes;
+  const short = (id: string) => id.slice(0, 8);
+  const asked = await askJson(
+    `Photos of places in ${city?.name ?? 'a city'}, as a tagger described them, in numbered SETS. Within each set, group the photos that show the SAME SCENE — the same subject from a similar viewpoint (the lake from the air, the entrance sign, the pool and clubhouse, the front of the building) — so a film would never use two of them side by side. A photo unlike the others is a group of its own; photos of two sets are never one group. In each group put the best first: the clearer, wider, more informative picture of the place.
 
-${own.map((p) => `${short(p.id)} | ${p.width ?? '?'}x${p.height ?? '?'} | ${p.description}`).join('\n')}
+${asking
+  .map(
+    (own, i) =>
+      `SET ${i + 1} — ${[...new Set(own.map((p) => p.place))].join(', ')}\n${own
+        .map((p) => `${short(p.id)} | ${p.width ?? '?'}x${p.height ?? '?'} | ${p.description}`)
+        .join('\n')}`,
+  )
+  .join('\n\n')}
 
 Return ONLY JSON: {"groups":[["id","id"],["id"]]} — every id once.`,
-        { maxOutputTokens: 2000, temperature: 0 },
-      );
-      if (!asked.ok) return;
-      const byShort = new Map(own.map((p) => [short(p.id), p.id]));
-      for (const group of ((asked.value as { groups?: unknown }).groups ?? []) as unknown[]) {
-        if (!Array.isArray(group)) continue;
-        const ids = group.flatMap((g) => byShort.get(String(g)) ?? []);
-        ids.forEach((id, i) => {
-          if (!scenes[id]) scenes[id] = { scene: ids[0] as string, rank: i + 1 };
-        });
-      }
-    },
+    { label: 'scenes', place: city?.name ?? 'city', reasoning: 'low' },
   );
+  if (!asked.ok) return scenes;
+  const byShort = new Map(asking.flat().map((p) => [short(p.id), p.id]));
+  for (const group of ((asked.value as { groups?: unknown }).groups ?? []) as unknown[]) {
+    if (!Array.isArray(group)) continue;
+    const ids = group.flatMap((g) => byShort.get(String(g)) ?? []);
+    ids.forEach((id, i) => {
+      if (!scenes[id]) scenes[id] = { scene: ids[0] as string, rank: i + 1 };
+    });
+  }
   return scenes;
 }

@@ -5,13 +5,17 @@ import {
   MAX_FILM_CARDS,
   type ScriptPlace,
   addCallouts,
+  cardOffClosing,
   cityViewProblems,
   cityViews,
   closingProblems,
   closingReserve,
   commuteFromANeighbourhood,
+  commutePictures,
+  commuteViews,
   directedBeats,
   figuresIn,
+  fillStills,
   fitCallout,
   homesFirst,
   isWideView,
@@ -30,6 +34,7 @@ import {
   shapeProblems,
   showsHomes,
   storedLine,
+  threeAPlace,
   timeCallouts,
   twoAPlace,
   unknownFigures,
@@ -77,7 +82,7 @@ describe('jsonIn', () => {
     expect(jsonIn('{"a":{"b":2}} trailing')).toEqual({ a: { b: 2 } });
     expect(jsonIn('no object')).toBeNull();
   });
-  it("drops a backslash JSON does not know, keeps the ones it does (phase1022.9)", () => {
+  it('drops a backslash JSON does not know, keeps the ones it does (phase1022.9)', () => {
     expect(jsonIn(String.raw`{"fact":"Gainesville\'s daytime population"}`)).toEqual({
       fact: "Gainesville's daytime population",
     });
@@ -110,18 +115,64 @@ describe('scriptPlaces', () => {
     place_id: 'g-mill',
   };
 
-  it('offers a highlight once it has three usable photos, with its checked fact', () => {
-    const two = [photo('a'), photo('b'), photo('c', { usable: false })];
-    expect(scriptPlaces(two, [mill], 'Roswell')).toEqual([]);
-    const [place] = scriptPlaces([...two, photo('d')], [{ ...mill, verified: true }], 'Roswell');
-    expect(place).toMatchObject({ key: 'P1', chapter: 'signature', fact: 'Built in 1839.' });
-    expect(place?.photos.map((p) => p.id)).toEqual(['a', 'b', 'd']);
-  });
-  it('offers a highlight with one photo when asked to (phase1022.13 — small towns)', () => {
-    const one = [photo('a')];
-    expect(scriptPlaces(one, [mill], 'Lithonia')).toEqual([]);
-    expect(scriptPlaces(one, [mill], 'Lithonia', new Set(), 1).map((p) => p.name)).toEqual([
+  it('offers a highlight with its usable photos and its checked fact, one photo or more (phase1300)', () => {
+    const own = [photo('a', { score: 0.9 }), photo('b', { score: 0.85 })];
+    const [place] = scriptPlaces(
+      [...own, photo('c', { score: 1, usable: false })],
+      [{ ...mill, verified: true }],
+      'Roswell',
+    );
+    expect(place).toMatchObject({
+      key: 'P1',
+      chapter: 'signature',
+      fact: 'Built in 1839.',
+    });
+    expect(place?.photos.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(scriptPlaces([photo('a')], [mill], 'Lithonia').map((p) => p.name)).toEqual([
       'Old Mill Park',
+    ]);
+  });
+  it("offers a place's weak photos only when it has no good one, and then its best (phase1300)", () => {
+    const quilt = photo('quilt', { score: 0.5 });
+    const offered = (pool: PoolPhoto[]) =>
+      scriptPlaces(pool, [mill], 'Dawsonville')[0]?.photos.map((p) => p.id);
+    expect(offered([quilt, photo('planes', { score: 0.85 })])).toEqual(['planes']);
+    expect(offered([quilt, photo('blur', { score: 0.3 })])).toEqual(['quilt']);
+  });
+  it("offers a neighbourhood's photo of the town as a view of the city (phase1300)", () => {
+    const town = photo('town', {
+      poiId: 'poi-h',
+      placeId: 'percho:community:x:listing-galleries',
+      place: 'Maple Street',
+      placeType: 'community_amenity',
+      description: 'Aerial view of a town village area featuring a water tower',
+    });
+    const view = photo('v', {
+      poiId: 'poi-v',
+      place: 'Dawsonville',
+      placeType: 'city_view',
+      description: 'Aerial view of the race track',
+    });
+    const places = scriptPlaces([town, view], [], 'Dawsonville');
+    expect(places.map((p) => [p.name, p.photos.length])).toEqual([['Dawsonville', 2]]);
+  });
+  it("leaves out a school's photo that shows a school of another level (phase1300)", () => {
+    const school = {
+      place: 'Dawson County Junior High School',
+      bucket: 'schools',
+      poiId: 'poi-s',
+      placeId: 'g-s',
+      score: 0.9,
+    };
+    const pool = [
+      photo('own', { ...school, description: 'Exterior of Dawson County Junior High School' }),
+      photo('field', { ...school, description: 'A school sports field and bleachers' }),
+      photo('other', { ...school, description: 'Front entrance of Dawson County Middle School' }),
+    ];
+    const junior = { ...mill, kind: 'schools' as const, place_id: 'g-s' };
+    expect(scriptPlaces(pool, [junior], 'Dawsonville')[0]?.photos.map((p) => p.id)).toEqual([
+      'own',
+      'field',
     ]);
   });
   it('withholds a fact that did not stand on its page', () => {
@@ -194,19 +245,14 @@ describe('shapeProblems', () => {
   const short = (id: string) => id;
   const line = (...photos: string[]) => ({ say: 'x', shots: photos.map((photo) => ({ photo })) });
 
-  it('passes lines of two or three photos, a place told once', () => {
+  it('passes lines of one to three photos, a place told once', () => {
     expect(
       shapeProblems(
-        [line('aaaaaaaa', 'aaaaaaab', 'aaaaaaac'), line('bbbbbbbb', 'cccccccc')],
+        [line('aaaaaaaa', 'aaaaaaab', 'aaaaaaac'), line('bbbbbbbb'), line('cccccccc')],
         places,
         short,
       ),
     ).toEqual([]);
-  });
-  it('refuses a line over one photo', () => {
-    expect(shapeProblems([line('aaaaaaaa')], places, short)).toEqual([
-      'line 1 has 1 photo(s) — every line is spoken over 2 or 3 photos of its place',
-    ]);
   });
   it('refuses a place under two lines, a photo used twice, and a photo not offered', () => {
     const problems = shapeProblems(
@@ -363,6 +409,137 @@ describe('twoAPlace (phase948)', () => {
       ['a2', '+7%'],
       ['b1', null],
     ]);
+  });
+});
+
+describe('threeAPlace (phase1300)', () => {
+  it('shows three of a place in the whole film, and leaves no line without a picture', () => {
+    const lines = [
+      { say: 'x', shots: [{ photo: 'a1' }, { photo: 'a2' }] },
+      {
+        say: 'y',
+        shots: [{ photo: 'a3' }, { photo: 'a4', callout: { big: '3' } }, { photo: 'v1' }],
+      },
+      { say: 'z', shots: [{ photo: 'a5' }] },
+    ];
+    const out = threeAPlace(lines, (p) => (p.startsWith('a') ? 'A' : undefined));
+    expect(out.map((l) => l.shots?.map((s) => s.photo))).toEqual([
+      ['a1', 'a2'],
+      ['a3', 'v1'],
+      ['a5'],
+    ]);
+    expect(out[1]?.shots?.[0]?.callout).toEqual({ big: '3' });
+  });
+});
+
+describe('fillStills (phase1300)', () => {
+  const place = (name: string, photos: Array<[string, number]>, general = false): ScriptPlace => ({
+    key: name,
+    poiId: name,
+    name,
+    chapter: null,
+    fact: null,
+    general,
+    made: general,
+    photos: photos.map(([id, score]) => ({ id, score, poiId: name }) as PoolPhoto),
+  });
+  const park = place('park', [
+    ['gate', 0.95],
+    ['festival', 0.9],
+    ['pavilion', 0.95],
+    ['court', 0.9],
+    ['pines', 0.6],
+  ]);
+  const short = (id: string) => id;
+  const long = Array(21).fill('word').join(' ');
+  const film = (say: string, ...photos: string[]) => [
+    { say, shots: photos.map((photo) => ({ photo })) },
+  ];
+  const shown = (lines: ReturnType<typeof fillStills>) => lines[0]?.shots?.map((s) => s.photo);
+
+  it('gives a line that holds a still long more good photos of its place, three at most', () => {
+    expect(shown(fillStills(film(long, 'gate'), [park], short))).toEqual([
+      'gate',
+      'festival',
+      'pavilion',
+    ]);
+  });
+  it('leaves a short line, a place with no good photo left and a view of the city as they are', () => {
+    expect(shown(fillStills(film('A short line.', 'gate'), [park], short))).toEqual(['gate']);
+    const weak = place('hall', [
+      ['front', 0.9],
+      ['door', 0.6],
+    ]);
+    expect(shown(fillStills(film(long, 'front'), [weak], short))).toEqual(['front']);
+    const views = place(
+      'city',
+      [
+        ['v1', 1],
+        ['v2', 1],
+      ],
+      true,
+    );
+    expect(shown(fillStills(film(long, 'v1'), [views], short))).toEqual(['v1']);
+  });
+  it("gives a Commute line another neighbourhood's view from the air", () => {
+    const view = (id: string, poiId: string, description: string) =>
+      ({
+        id,
+        poiId,
+        description,
+        score: 0.9,
+        usable: true,
+        placeType: 'community_amenity',
+      }) as PoolPhoto;
+    const views = commuteViews([
+      view('pool', 'rainhill', 'Aerial view of a neighborhood with a clubhouse and pool'),
+      view('creek', 'creek', 'Aerial view of a residential neighborhood'),
+      view('creek2', 'creek', 'Aerial view of a residential neighborhood in rolling hills'),
+      view('ridge', 'ridge', 'Aerial view of houses and winding streets'),
+    ]);
+    expect(views.map((p) => p.id)).toEqual(['creek', 'creek2', 'ridge']);
+    const lines = [{ ...film(long, 'creek')[0], chapter: 'commute' }];
+    expect(shown(fillStills(lines, [], short, views))).toEqual(['creek', 'ridge']);
+  });
+  it('plays no attraction under the Commute while there is a view of the roads (phase1300)', () => {
+    const track = { ...place('Motorsports Park', [['track', 1]]), chapter: 'signature' };
+    const air = {
+      id: 'air',
+      poiId: 'creek',
+      description: 'Aerial view of a neighborhood',
+      score: 0.9,
+    } as PoolPhoto;
+    const card = { type: 'stat', big: '31 min', label: 'to work' };
+    const lines = [{ say: 'x', chapter: 'commute', shots: [{ photo: 'track', callout: card }] }];
+    expect(commutePictures(lines, [track], short, [air])[0]?.shots).toEqual([
+      { photo: 'air', callout: card },
+    ]);
+    expect(commutePictures(lines, [track], short, [])).toEqual(lines);
+  });
+  it("leaves out a city site's photo that is not said to show its place", () => {
+    const court = place('The Old Court House', [
+      ['front', 0.95],
+      ['sunset', 0.95],
+    ]);
+    Object.assign(court.photos[1] as PoolPhoto, {
+      source: 'city_site',
+      place: 'The Old Court House',
+      description: 'A scenic sunset overlook from a mountain vantage point',
+    });
+    expect(shown(fillStills(film(long, 'front'), [court], short))).toEqual(['front']);
+  });
+  it("moves a card off the city's closing view", () => {
+    const card = { type: 'stat', big: '2 miles', label: 'road circuit' };
+    const lines = [{ say: 'x', shots: [{ photo: 'track' }, { photo: 'town', callout: card }] }];
+    expect(cardOffClosing(lines, 'town')[0]?.shots).toEqual([
+      { photo: 'track', callout: card },
+      { photo: 'town', callout: undefined },
+    ]);
+    expect(cardOffClosing(lines, 'other')).toEqual(lines);
+  });
+  it('plays no photo another line shows, nor a fourth of its place', () => {
+    const lines = [...film(long, 'gate'), ...film('Short.', 'festival')];
+    expect(shown(fillStills(lines, [park], short))).toEqual(['gate', 'pavilion']);
   });
 });
 
@@ -1201,12 +1378,13 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     expect(showsHomes('Aerial view of a wooded area at Deer Creek Farms')).toBe(false);
   });
 
-  it('offers a Homes line the photos of homes when a neighbourhood has two', () => {
+  it('offers a Homes line the photos of homes when a neighbourhood has one', () => {
     const homes1 = photo('h1', 'Aerial view of a residential neighborhood with detached houses');
     const homes2 = photo('h2', 'A street of townhomes');
     const pool = photo('p1', 'A community swimming pool and cabana');
     expect(homesFirst([pool, homes1, homes2]).map((p) => p.id)).toEqual(['h1', 'h2']);
-    expect(homesFirst([pool, homes1]).map((p) => p.id)).toEqual(['p1', 'h1']);
+    expect(homesFirst([pool, homes1]).map((p) => p.id)).toEqual(['h1']);
+    expect(homesFirst([pool]).map((p) => p.id)).toEqual(['p1']);
   });
 
   it("opens the film on the city's view, whichever place line 1 names", () => {
@@ -1268,6 +1446,9 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
       ]),
     ).toBe(4);
     expect(lineToDrop([line('overview'), line('homes'), line('homes')])).toBe(-1);
+    // A market in two pictures outlasts a library's one, whatever their cards (phase1300).
+    const market = { say: 'x', chapter: 'events', shots: [{ photo: 'a' }, { photo: 'b' }] };
+    expect(lineToDrop([line('overview'), line('daily', 1), market, line('outdoor')])).toBe(1);
   });
 
   it('notes a commute told from a neighbourhood', () => {

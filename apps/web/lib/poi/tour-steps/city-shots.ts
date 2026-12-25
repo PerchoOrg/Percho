@@ -28,9 +28,9 @@ import { haversineMeters } from '@/lib/geo/distance';
 import { ADMINISTRATIVE_TYPES } from '../community-tour';
 import { CITY_SCOPE } from '../entity-scope';
 import { searchText } from '../google-places';
-import { matchStoredPlace, storedPlacesNear } from '../stored-places';
 import { fetchPhotosForPoi } from '../poi-actions-core';
 import { isReligiousPlace } from '../religious-content';
+import { matchStoredPlace, storedPlacesNear } from '../stored-places';
 import { searchCommons, storeCommonsFiles } from './city-commons';
 import { cityOfRun, cityViewsPlaceId, ensureCityPlace, poiIdOf } from './city-places';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
@@ -150,8 +150,9 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   const limits = await cityLimits(sb, city.id);
 
   const asked = await askJson(queriesPrompt(city.name, state, beats), {
-    maxOutputTokens: 4000,
-    temperature: 0.2,
+    label: 'picture searches',
+    place: city.name,
+    reasoning: 'low',
   });
   if (!asked.ok) return { error: 'queries_failed', message: asked.error };
   const searches = ((asked.value as { searches?: unknown }).searches ?? []) as Array<{

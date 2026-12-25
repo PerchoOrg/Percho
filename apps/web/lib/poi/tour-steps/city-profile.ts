@@ -117,7 +117,7 @@ Return ONLY a JSON object, no prose:
 RULES — an item that breaks one is thrown away:
 - Every item carries "url", the page you read it on, and "quote": 10 to 25 consecutive words copied exactly from that page that state the fact. Prefer the city's own site, the school district, the state, and local news; never a page behind a login. niche.com and usnews.com refuse to be read back: for one of their rankings cite the news article or the city or district page that reports it.
 - If you cannot find a page that says it, leave the item out. Fewer true items beat more.
-- rankings: at most 6, each from a list a named publisher (U.S. News, Niche, Fortune, Money, Travel + Leisure …) published in ${year - 1} or ${year}. "rank" is the number on that list; the quote must contain it.
+- rankings: at most 6, each from a list a publisher people have heard of (U.S. News, Niche, Fortune, Money, Travel + Leisure …), never a site that scores towns by itself, published in ${year - 1} or ${year}. "rank" is the number on that list; the quote must contain it. One item a list, its newest year: not last year's beside this year's.
 - history: 5 to 8 moments, from the earliest worth telling to this decade, each with its year.
 - planning: 2 to 4 things being planned or built now, or opened in the last three years.
 - schools: the best-ranked public schools at each level that serve the city (and a college inside it, if any), at most 12, each with the publisher's rank; the quote must contain the rank.
@@ -266,8 +266,9 @@ export async function buildCityFundamentals(
   // asked again once if its answer cannot be read.
   const ask = async (keys: readonly string[]) => {
     const prompt = researchPrompt(city.name, census.stateName, now.getUTCFullYear(), keys);
-    const first = await askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
-    return first.ok ? first : askJson(prompt, { grounded: true, maxOutputTokens: 16_000 });
+    const opts = { label: `city facts: ${keys[0]}`, place: city.name, grounded: true };
+    const first = await askJson(prompt, opts);
+    return first.ok ? first : askJson(prompt, opts);
   };
   const [place, learning] = await Promise.all([
     ask(['rankings', 'history', 'planning', 'signature']),
@@ -352,7 +353,7 @@ Return ONLY JSON: { "tagline": "one line for the card, at most 140 characters �
 
 FACTS
 ${JSON.stringify(facts)}`,
-    { maxOutputTokens: 2000, temperature: 0.5 },
+    { label: 'city facts: words', place: city.name, reasoning: 'low' },
   );
   if (!written.ok) return { error: 'writing_failed', message: written.error };
   const words = written.value as { tagline?: string; summary?: string; schoolsNote?: string };

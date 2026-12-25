@@ -21,9 +21,6 @@
  */
 import { type CityHighlight, parseHighlights, parseSkipped } from './highlights';
 
-/** Overridden by `GEMINI_CITY_RESEARCH_MODEL`. */
-export const CITY_RESEARCH_MODEL = 'gemini-4-carbon';
-
 const PROMPT = `Percho — City Tour Research Prompt V2.0
 
 ROLE AND OBJECTIVE
