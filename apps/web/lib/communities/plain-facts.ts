@@ -27,7 +27,7 @@ import {
  */
 
 /** Goes up when the rules (`PLAIN_FACT_RULES`, the two prompts below) change: every community's facts are then asked for again. */
-const RULES_VERSION = 1;
+const RULES_VERSION = 3;
 
 type Side = 'good' | 'watch';
 
@@ -70,9 +70,9 @@ export function rewritePrompt(facts: readonly Asked[]): string {
 "good" (Good to know) and "watch" (Trade-off). The buyer sees only "line"; "why" opens on a tap.
 Buyers say they cannot understand them. Go over each and answer whether it stays, and in what words.
 
-DROP a fact when any of these is true
+DROP a fact for one of these two reasons and no other. A fact that is small, or that you find dull, stays.
 ${NOT_WORTH_A_LINE}
-- You cannot tell from "line" and "why" what it means for someone living there. Never guess the meaning.
+  Never guess at a meaning that "line" and "why" do not give.
 
 REWRITE each fact that stays
 ${PLAIN_FACT_RULES}
@@ -80,7 +80,7 @@ ${PLAIN_FACT_RULES}
 - A fact on the wrong side changes side.
 
 Answer with JSON only, one entry for every id:
-{"facts":[{"id":"","keep":true,"side":"good","line":"","why":"","reason":"only when dropped: five words"}]}
+{"facts":[{"id":"","keep":true,"side":"good","line":"","why":"","reason":"only when dropped: 'everywhere' or 'means nothing'"}]}
 
 FACTS
 ${JSON.stringify(
@@ -101,13 +101,16 @@ export function checkPrompt(
   }[],
 ): string {
   return `Each of these facts about a neighbourhood was rewritten in plainer words for a home buyer's phone.
-Hold each rewrite against its source and answer one of three things.
+Most buyers read "line" and never open "why": read it alone first, as they would, and ask what they would take from it.
+"Sidewalks are limited to Campbellton Road" says the only sidewalks are there, where the source says few lead to it;
+"Pay yearly to have your home checked" names one thing a membership brings and hides that it is a membership.
+Then hold each rewrite against its source and answer one of three things.
 - "ok": it is true to the source. Leave it exactly as it is, even if you would word it another way.
-- "fix": it says something the source does not — a cause, a figure, one place mistaken for another, every home where the
+- "fix": the line alone would be taken for something else, or it says something the source does not — a cause, a figure, one place mistaken for another, every home where the
   source says some — or a buyer would not know what it means for them. Give it again, true, and as natural as a friend
   would say it: a correction that is stiff or hedged is no better. When only part of the neighbourhood is meant, say
   "some homes" or "one section", and name the section in "why".
-- "drop": it cannot be both true and clear in ${OWN_LINE_MAX} characters, or once it is true it no longer matters to a buyer.
+- "drop": it cannot be both true and clear in ${OWN_LINE_MAX} characters. That it is small is no reason.
 
 The rules the rewrite was held to:
 ${PLAIN_FACT_RULES}
