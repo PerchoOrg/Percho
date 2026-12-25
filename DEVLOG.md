@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 18:53 UTC — phase1300: a city's film is written by the community films' picture rule, on the Codex plan; Dawsonville told again, on /review
+
+**Owner**: of Dawsonville's board 「内容怎么这么单薄 你查查他用的什么规则？」; 「好」 to carrying the rule over, and to a script of Dawsonville before the others; of the writer's price 「都用codex哪里花钱？」 — a city's script was still Carbon's, the one writer left on the paid API besides a city's research, its fact step and its cards.
+**Found**: its script dated from 2026-12-13, before the pictures rule of 2026-12-24 (phase1252–1258), which only reached communities. A city was asked for 10 or 11 lines, two photos a place, two lines of Life. 17 pictures in 108 s, one of them held 12 s, 6 of 10 lines on schools, prices and drives, two quilts for an arts centre; 109 usable photos, 17 shown; the farmers market and the 1858 courthouse in none. Seven "held too long" notes stood on the draft and nothing acted on them. Of 55 city films the median shows 22 pictures, 17 films show 20 or fewer.
+**Changed** (`city-script.ts`; the section rewrite follows)
+- *The ask*: no number of lines or places, the length is the limit (116 s, as before); a picture for every nine words or so; three of a place at most; Life has every place people go that has a good picture; life before lawns and fronts; what research marked "hero" is always told; no office, school, attraction or pool under a drive.
+- *What is offered*: a place with one photo too (the Pool Room, a hero with one, was kept out for want of three); good pictures only (`strongOf`, 0.80, a metro film's), its best where it has none; no photo with Homes.com's mark — `plan` refuses it and a line written over it alone stops the film; no school's photo that names another level (the Junior High held "Dawson County Middle School"); a neighbourhood's aerial of the town as a view of the city.
+- *In code, after the draft*: `threeAPlace` counts over the film; `fillStills` gives a line that holds a still past 4.5 s another picture of its place, never one so short it cannot be looked at (3.3 s); a Commute or Homes line takes a second from the neighbourhoods' aerials; `cardOffClosing`; a film too long gives up the line with the fewest pictures (by cards alone it gave up the farmers market).
+- *Writer*: `askLong` runs on the Codex plan when the model is Codex's. A spent allowance fails the step; nothing falls back to a paid model.
+- *Mended on the way*: two sections a little short of their 15% were each held longer without counting the other, so one stayed short and `plan` refused the film (`sectionStretch`). And the writer was told to use an order of sections no other film uses, when the 24 there are are all taken: it is no longer asked for one.
+**Dawsonville**: board version 11 (`0ec96515`), 24 pictures, 15 lines, 15 places, 109 s; the film on show stays until it is passed. The script was written four times on the real row and four times dry while the rules were being set, all on the plan. The row and run before: `~/.config/percho/session-notes/dawsonville-before-1297.json`, `dawsonville-run-before-1297.json`.
+**Still thin there**: each school has one good photo, held 9 s; Homes and the Commute are eight aerials of four neighbourhoods, there being no photo of a road.
+**Known**: `plan` leaves out a photo the Curator sees people in and does not fill the gap; a second `script` does, the photo having been read by then. A city's research, `profile`, `shots` and `cards` are still paid Gemini calls; so are photo reading and the voice, which cannot move.
+**Checks**: types, tests (web 2,993, mobile 1,578) and the reachability scan pass; lint's four errors are in files not touched here.
+**Next steps**: his look at the board; his word to merge; then the 16 other films of 20 pictures or fewer, scripts first, boards on /review.
+
 ## 2026-12-25 18:01 UTC — phase1295: facts asked for inside a community's research or alone, ten communities (`/demos/facts-alone-v1`)
 
 **Owner**: 「合并」 to phase1294; and of asking the other 411 alone: 「你给我看几个sample 看看是不是都是单独问的好，如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」.

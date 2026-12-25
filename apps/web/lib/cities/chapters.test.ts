@@ -1,12 +1,6 @@
 import type { CityFilmChapter, CityFilmLine } from '@/lib/zod/city-profile';
 import { describe, expect, it } from 'vitest';
-import {
-  bySection,
-  chapterProblems,
-  sectionOf,
-  sectionStretch,
-  shortSections,
-} from './chapters';
+import { bySection, chapterProblems, sectionOf, sectionStretch, shortSections } from './chapters';
 
 const line = (chapter?: CityFilmChapter): CityFilmLine =>
   ({
@@ -139,6 +133,19 @@ describe('sectionStretch (phase1022.3)', () => {
     const d = got.get('schools') ?? 0;
     expect(d).toBe(1);
     expect((16 + d) / (110 + d)).toBeGreaterThanOrEqual(0.15);
+  });
+  it('brings two short sections there together (phase1300)', () => {
+    const parts = [
+      { chapter: 'overview', seconds: 24 },
+      { chapter: 'schools', seconds: 15 },
+      { chapter: 'homes', seconds: 21 },
+      { chapter: 'commute', seconds: 15.5 },
+      { chapter: 'outdoor', seconds: 34 },
+    ];
+    const got = sectionStretch(parts);
+    const held = parts.map((p) => ({ ...p, seconds: p.seconds + (got.get(p.chapter) ?? 0) }));
+    expect([...got.keys()]).toEqual(['schools', 'commute']);
+    expect(shortSections(held)).toEqual([]);
   });
   it('leaves a section far short to be refused', () => {
     expect(

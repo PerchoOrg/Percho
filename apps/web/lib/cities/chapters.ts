@@ -116,11 +116,23 @@ export function sectionStretch(
   }
   const out = new Map<string, number>();
   if (total <= 0) return out;
-  for (const [key, seconds] of bySection) {
-    if (seconds / total >= MIN_SECTION_SHARE) continue;
-    // (s + d) / (T + d) ≥ share  ⇔  d ≥ (share·T − s) / (1 − share)
-    const d = Math.ceil((((MIN_SECTION_SHARE * total - seconds) / (1 - MIN_SECTION_SHARE)) * 2) - 1e-9) / 2;
-    if (d <= MAX_SECTION_STRETCH_S) out.set(key, d);
+  // Seconds given to one section make the film longer and another's share
+  // smaller (phase1300: Schools and Commute both short), so it is worked out
+  // again until nothing changes.
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [key, seconds] of bySection) {
+      const others = [...out].reduce((a, [k, d]) => (k === key ? a : a + d), 0);
+      const film = total + others;
+      if (seconds / film >= MIN_SECTION_SHARE) continue;
+      // (s + d) / (T + d) ≥ share  ⇔  d ≥ (share·T − s) / (1 − share)
+      const d =
+        Math.ceil(((MIN_SECTION_SHARE * film - seconds) / (1 - MIN_SECTION_SHARE)) * 2 - 1e-9) / 2;
+      if (d <= MAX_SECTION_STRETCH_S && d > (out.get(key) ?? 0)) {
+        out.set(key, d);
+        changed = true;
+      }
+    }
   }
   return out;
 }

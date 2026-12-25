@@ -1,4 +1,3 @@
-import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 /**
  * One question to the research model, answered as JSON (phase843) — for the
  * city pipeline's `profile` and `script` steps.
@@ -6,7 +5,9 @@ import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { askClaude, isClaudeModel } from '@/lib/ai/claude';
 import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
+import { isCodexModel, runCodex } from '@/lib/insights/codex';
 import { GEMINI_API_BASE, postJson } from '@/lib/poi/tour-steps/research';
 
 /** A searching call reads a dozen pages before it answers. */
@@ -148,7 +149,14 @@ export interface AskUsage {
  */
 export async function askLong(
   prompt: string,
-  opts: { model: string; grounded?: boolean; continuations?: number },
+  opts: {
+    model: string;
+    grounded?: boolean;
+    continuations?: number;
+    /** On the Codex plan: the step in the ledger, and the city the chat is named for. */
+    label?: string;
+    place?: string;
+  },
 ): Promise<
   | { ok: true; value: unknown; usage: AskUsage; seconds: number; continued: number }
   | { ok: false; error: string; usage: AskUsage; seconds: number; continued: number }
@@ -179,6 +187,30 @@ export async function askLong(
           error: `no JSON in the answer (${asked.text.length} chars): ${asked.text.slice(0, 120)} … ${asked.text.slice(-160)}`,
         })
       : done({ ok: true as const, value });
+  }
+  // The owner's plan (phase1300), as a community's narration is: a spent
+  // allowance fails the call, never a paid model in its place.
+  if (isCodexModel(opts.model)) {
+    try {
+      const { text } = await runCodex(prompt, {
+        model: opts.model,
+        search: opts.grounded === true,
+        label: opts.label ?? 'askLong',
+        place: opts.place,
+      });
+      const value = jsonIn(text);
+      return value === null
+        ? done({
+            ok: false as const,
+            error: `no JSON in the answer (${text.length} chars${keepAnswer(text)}): ${text.slice(0, 120)} … ${text.slice(-160)}`,
+          })
+        : done({ ok: true as const, value });
+    } catch (err) {
+      return done({
+        ok: false as const,
+        error: (err as Error).message.slice(-300),
+      });
+    }
   }
   const key = process.env.GEMINI_API_KEY;
   if (!key) return done({ ok: false as const, error: 'GEMINI_API_KEY not set' });

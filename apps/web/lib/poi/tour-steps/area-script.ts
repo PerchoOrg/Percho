@@ -27,7 +27,7 @@ import {
 } from '@/lib/cities/area-research';
 import { jsonIn } from '@/lib/cities/ask';
 import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/cities/chapters';
-import { type FilmPhoto, buildCityFilm, lineSeconds } from '@/lib/cities/film';
+import { type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { showsAChain } from '@/lib/poi/chains';
@@ -35,11 +35,14 @@ import { cityProfileSchema } from '@/lib/zod/city-profile';
 import type { AreaHome, AreaLentPlace } from './area-homes';
 import {
   type DraftLine,
+  STRONG,
   isWideView,
   offeredPhotos,
   showsHomes,
   storedLine,
+  strongOf,
   twoAPlace,
+  unhurried,
   unknownFigures,
   writeProfile,
 } from './city-script';
@@ -89,25 +92,6 @@ export function showsDwellings(description: string): boolean {
 
 /** A photograph the film may show: not a chain's front under another place's name (`showsAChain`). */
 const mayShow = (p: PoolPhoto) => p.usable && !showsAChain(p.description, p.place);
-
-/**
- * The tagger's mark from which a photograph is a good picture. Greater
- * Atlanta's second board had seven under it — a motorway through a wire
- * fence, a skyline in haze from a car — each chosen by its description alone
- * while its place held better.
- */
-const STRONG = 0.8;
-
-/**
- * A place's good pictures; its one best when it has none, so that a place a
- * line must show is not lost. PURE.
- */
-export function strongOf(own: readonly PoolPhoto[]): PoolPhoto[] {
-  const strong = own.filter((p) => p.score >= STRONG);
-  if (strong.length > 0) return strong;
-  const best = [...own].sort((a, b) => b.score - a.score)[0];
-  return best ? [best] : [];
-}
 
 export function areaScriptPlaces(
   places: readonly AreaPlace[],
@@ -180,29 +164,6 @@ export function areaScriptPlaces(
     if (seen.has(poi)) return false;
     seen.add(poi);
     return true;
-  });
-}
-
-/** The least a picture stays on screen: under it a film feels hurried (owner 2026-12-25: 「节奏感觉有点赶 不是很沉浸」, of cuts that held each for 2.5 s). */
-const STILL_S = 3.3;
-
-/**
- * No line shows more pictures than its words give time to look at: a line's
- * pictures share its time, each at least `STILL_S` — two at the fewest. The
- * ones left out are the last; a card on one of them moves to a kept picture
- * without one. PURE.
- */
-export function unhurried(lines: readonly DraftLine[]): DraftLine[] {
-  return lines.map((line) => {
-    const shots = line.shots ?? [];
-    const room = Math.max(2, Math.floor(lineSeconds(line.say ?? '', 3) / STILL_S));
-    if (shots.length <= room) return line;
-    const kept = shots.slice(0, room).map((shot) => ({ ...shot }));
-    for (const dropped of shots.slice(room)) {
-      const free = dropped.callout ? kept.find((shot) => !shot.callout) : undefined;
-      if (free) free.callout = dropped.callout;
-    }
-    return { ...line, shots: kept };
   });
 }
 
