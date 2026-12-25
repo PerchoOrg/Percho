@@ -154,6 +154,21 @@ export function parseDf(text: string): DiskSnapshot | null {
   };
 }
 
+/**
+ * The disk by what can really still be written (phase1268.2). `df` counts as
+ * used what macOS holds on to and gives back when it is wanted — on this Mac
+ * up to 190 GB of files long deleted — so it climbed to 98% most days, wrote
+ * "Disk 98% full" to the owner, and fell to 63% by itself minutes later.
+ * `available` is macOS's own figure for that
+ * (`volumeAvailableCapacityForImportantUsage`); without it, `df`'s stands.
+ */
+export function withReclaimable(disk: DiskSnapshot, available: string | null): DiskSnapshot {
+  const free = Number(available?.trim());
+  if (!available?.trim() || !Number.isFinite(free) || free <= disk.freeBytes) return disk;
+  const freeBytes = Math.min(free, disk.totalBytes);
+  return { ...disk, freeBytes, usedPct: ((disk.totalBytes - freeBytes) / disk.totalBytes) * 100 };
+}
+
 export interface LogLine {
   n: number;
   text: string;

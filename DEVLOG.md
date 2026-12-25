@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 03:50 UTC — phase1268.2: "Disk 96% full" was not full — the Mac's disk is read by what can really be written
+
+**Found** while phase1268 went out: the page and an email said the disk was 96% full, up from 88% in ninety minutes, and the files on it come to about 235 GB of the 401 `df` calls used. No snapshot of the data volume, nothing large deleted and held open. Then the history: 98.2% at 17:25 UTC the same day and 63.2% at 17:31, nobody touching it; the same on Dec 17, 19, 22 and twice on the 24th. macOS keeps the space of deleted files and gives it back when it is wanted — a pipeline that writes and deletes gigabytes an hour makes much of that. Its own figure for what can still be written (`volumeAvailableCapacityForImportantUsage`): 212 GB.
+**Changed**: `withReclaimable` (`host-parsers.ts`): the disk's free space is that figure, asked with `osascript`; `df` where it gives none. 96% reads 57%. The thresholds stand: 85% and 93% now mean it.
+**So**: the "Disk 9x% full" emails of Dec 13 and 24 were false alarms, and part of the cleaning on Dec 23 was not needed. The strip of history before this is in the old measure.
+
 ## 2026-12-25 02:17 UTC — phase1268: the Mac mini page says what is wrong and how to mend it; services can be switched off and on; six lines of work in words; what nobody was watching
 
 **Owner**, on the page: 「显示1 problem 不知道是啥怎么修 / Recent transitions 没啥用 靠后 / Queue 能不能优化下 简洁一点 我看不懂这么多哪些有用 给点注释 除了restart还有别的操作空间吗？/ 还有别的需要monitor的吗？」

@@ -41,6 +41,7 @@ import {
   parseLogChunk,
   parsePsTable,
   parseVmStat,
+  withReclaimable,
 } from './host-parsers';
 import { type ServiceAction, serviceOf } from './services';
 
@@ -354,10 +355,24 @@ async function ffmpegCount(): Promise<number> {
   return Number.isFinite(n) ? n : 0;
 }
 
+/** What macOS says can still be written, its own reserves included, in bytes. */
+const DISK_ROOM = `
+ObjC.import('Foundation');
+const room = Ref();
+$.NSURL.fileURLWithPath('/').getResourceValueForKeyError(
+  room, $.NSURLVolumeAvailableCapacityForImportantUsageKey, null);
+ObjC.unwrap(room[0]);`;
+
+function diskOf(df: string | null, room: string | null): DiskSnapshot | null {
+  const disk = df ? parseDf(df) : null;
+  return disk && withReclaimable(disk, room);
+}
+
 export async function loadSystem(): Promise<SystemSnapshot> {
-  const [vmStat, df, scratch, ffmpeg, cpuPct] = await Promise.all([
+  const [vmStat, df, room, scratch, ffmpeg, cpuPct] = await Promise.all([
     runQuiet('/usr/bin/vm_stat', []),
     runQuiet('/bin/df', ['-k', '/']),
+    runQuiet('/usr/bin/osascript', ['-l', 'JavaScript', '-e', DISK_ROOM]),
     scratchCount(),
     ffmpegCount(),
     cpuSample(),
@@ -378,7 +393,7 @@ export async function loadSystem(): Promise<SystemSnapshot> {
       availableBytes: freemem(),
       usedPct: ((total - freemem()) / total) * 100,
     },
-    disk: df ? parseDf(df) : null,
+    disk: diskOf(df, room),
     scratchDirs: scratch,
     ffmpegProcs: ffmpeg,
   };
