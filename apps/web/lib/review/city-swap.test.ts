@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { swapCityPhotos } from './city-swap';
+import { swapCityPhotos, swapMarked } from './city-swap';
 
 const photo = (id: string, poiId: string, extra: Record<string, unknown> = {}) => ({
   id,
@@ -52,5 +52,44 @@ describe('swapCityPhotos', () => {
     const out = swapCityPhotos(one, new Set(['cccccccc-1']), pool);
     expect(out.lines[0]?.shots).toEqual([{ photo: 'cccccccc-1' }]);
     expect(out.held).toEqual(['cccccccc-1']);
+  });
+});
+
+describe('swapMarked (phase1287)', () => {
+  const marks =
+    (...ids: string[]) =>
+    async (asked: string[]) =>
+      asked.filter((id) => ids.includes(id));
+
+  it('leaves a film with no marked photo as it is, asking of each photo once', async () => {
+    const asked: string[] = [];
+    const out = await swapMarked(lines, pool, async (ids) => {
+      asked.push(...ids);
+      return [];
+    });
+    expect(out.lines).toEqual(lines);
+    expect(out.marked).toEqual([]);
+    expect(asked).toEqual(['aaaaaaaa-1', 'bbbbbbbb-1', 'cccccccc-1']);
+  });
+
+  it('looks at the photo swapped in too, until one is clean', async () => {
+    const out = await swapMarked(lines, pool, marks('aaaaaaaa-1', 'aaaaaaaa-3'));
+    // -3 is another scene, so it comes first; marked as well, it gives way to -2.
+    expect(out.lines[0]?.shots[0]?.photo).toBe('aaaaaaaa-2');
+    expect(out.marked).toEqual(['aaaaaaaa-1', 'aaaaaaaa-3']);
+  });
+
+  it('drops the shot where its place has nothing else and the line keeps another', async () => {
+    const out = await swapMarked(lines, pool, marks('bbbbbbbb-1'));
+    expect(out.lines[1]?.shots.map((s) => s.photo)).toEqual(['cccccccc-1']);
+    expect(out.dropped).toEqual(['bbbbbbbb-1']);
+    expect(out.held).toEqual([]);
+  });
+
+  it('says a line it cannot mend: the plan then stops on the refused photo', async () => {
+    const one = [{ say: 'The square.', shots: [{ photo: 'cccccccc-1' }] }];
+    const out = await swapMarked(one, pool, marks('cccccccc-1'));
+    expect(out.held).toEqual(['cccccccc-1']);
+    expect(out.marked).toEqual(['cccccccc-1']);
   });
 });

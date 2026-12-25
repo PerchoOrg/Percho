@@ -36,6 +36,24 @@ rotation, not on the way in.
 **Measured** on the three, new cut against the one on show: the same number of frames and length, every subtitle at the same moment, loudness within 0.2, picture SSIM 0.989–0.991 — what the second pass of Stream's compression costs. 18–38 s a film, no model called.
 **Next steps**: his word on the three and on pages 3 and 4; then `approve`, and `swap-film-music.ts --apply` for the 189 films — ten to twenty minutes with the workers free.
 
+## 2026-12-25 09:41 UTC — phase1287: no photo with Homes.com's corner mark in a city's film; fifteen films re-planned without them
+
+**Owner**: 「做」 to the check for city films and the marked photos out of the ones on show; 「好」 to passing the seven boards of phase1282.2 that hold no new photo.
+**The hole**: `stampedOf` ran in a community's plan only (phase1060). `planCityFilm` and the swap behind a city's send-back never looked.
+**Changed**
+- `lib/poi/stamped-photos.ts`: `stampedOf`, moved out of `plan.ts`, and `refuseStamped` — a marked photo is rejected for every film and page (`legal — a stock photo's mark stamped in the corner`: binds every city, and `rejudge-photos` leaves it).
+- `planCityFilm` looks at every Google photo its script names, a metro area's too; a marked one is refused and another usable photo of its place plays (`swapMarked`, `lib/review/city-swap.ts`), looked at in its turn. The script is stored with the change. A line left with no photo stops the plan and says which.
+**The count, by the pixels of all 785 Google photos in the 55 city films on air** (phase1282.2's went by four contributors, over films with a board): 22 in 16 films — Milton's was already out; the 21 are phase1282.2's 17 and Buford 6, Cumming 15, Duluth 15, Peachtree Corners 19. Every score was 0.43 or more, or 0.23 or less: nothing at the edge.
+**Data, by this branch's code, one film at a time**: all fifteen have a new board on /review and stay on show until it is passed. 10 have a new photo, 5 lost the shot (Dallas, Fairburn two, Gainesville, Lilburn two, Loganville). No other shot moved.
+- **Sandy Springs**: Heards Ferry Elementary has two photos and both carried the mark; Commons has none and the school's site answers 403. Without the line the Schools section is too short to cut, so the section was written again (`section`, one call): Riverwood International Charter School, "#88 in Georgia" from the run's own SchoolDigger figure. The writer took a photo through a fence; it plays 70738e8d instead, chosen by hand. The script before: `~/.config/percho/session-notes/sandy-springs-profile-before-1284.json`.
+- Buford, Cumming, Duluth and Peachtree Corners had no board: version 1 is the film as it was, marked with the swapped shot, so version 2 shows only the new photo.
+- The seven community boards were passed as him.
+**Poor replacements, told to him**: Buford 6 (water bottles from a craft table, filed under the school) and Dawsonville 13 (black and white) — both on boards he has passed — and Smyrna 12 (a poster of two logos over an aerial). The tagger calls all three usable; a city's swap takes the best of the place and has no floor.
+**Checks**: typecheck clean; web 2,949 and mobile 1,578 tests; unreachable ok; lint's nine errors are on main.
+**Known, not changed**: a told community film's pictures from the wider pool are not looked at (noted 2026-12-24); none on show has one, by the four contributors.
+**Merged** on his 「合并」 (2026-12-25); built as phase1284, a number taken meanwhile.
+**Next steps**: his passes; Buford 6 and Dawsonville 13 swapped again on his 「换」.
+
 ## 2026-12-25 09:36 UTC — phase1286: the ask with guidance, second round on the same ten communities (`/demos/facts-ask-v2`)
 
 **Owner**: 「都同意」 to two changes after phase1281: a fact in plain words is left out for two reasons only (true of nearly every neighbourhood; means nothing for someone living there), and three of the seven things research looks for are changed — the community's own rule on renting and not the city's; no approvals of changes to a house, there nor among the examples; what the HOA dues take care of and whether they differ, in place of how many homes there are.
