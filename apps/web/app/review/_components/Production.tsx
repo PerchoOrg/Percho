@@ -487,9 +487,7 @@ export function VersionsTab({
                     <td className="py-1 text-ink2">v0</td>
                     <td className="py-1" />
                     <td className="py-1 text-ink2">{mw.before}</td>
-                    <td className="py-1 text-right font-semibold text-red-700">
-                      {counts.get(0)?.show ?? 0}
-                    </td>
+                    <td className="py-1 text-right text-ink2">{counts.get(0)?.show ?? 0}</td>
                     <td className="py-1 text-right text-ink2">{counts.get(0)?.all ?? 0}</td>
                   </tr>
                 ) : null}
