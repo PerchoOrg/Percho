@@ -137,6 +137,8 @@ export interface DiskSnapshot {
   totalBytes: number;
   freeBytes: number;
   usedPct: number;
+  /** What can be written this minute, where macOS has yet to give the rest of `freeBytes` back (phase1299). */
+  nowBytes?: number;
 }
 
 /** `df -k <path>` — second line, 1K blocks. */
@@ -161,12 +163,20 @@ export function parseDf(text: string): DiskSnapshot | null {
  * "Disk 98% full" to the owner, and fell to 63% by itself minutes later.
  * `available` is macOS's own figure for that
  * (`volumeAvailableCapacityForImportantUsage`); without it, `df`'s stands.
+ *
+ * It gives them back late, though: on 2026-12-25 writes failed for want of
+ * room while this read 62%. So what `df` has free stays beside it, `nowBytes`.
  */
 export function withReclaimable(disk: DiskSnapshot, available: string | null): DiskSnapshot {
   const free = Number(available?.trim());
   if (!available?.trim() || !Number.isFinite(free) || free <= disk.freeBytes) return disk;
   const freeBytes = Math.min(free, disk.totalBytes);
-  return { ...disk, freeBytes, usedPct: ((disk.totalBytes - freeBytes) / disk.totalBytes) * 100 };
+  return {
+    ...disk,
+    freeBytes,
+    usedPct: ((disk.totalBytes - freeBytes) / disk.totalBytes) * 100,
+    nowBytes: disk.freeBytes,
+  };
 }
 
 export interface LogLine {

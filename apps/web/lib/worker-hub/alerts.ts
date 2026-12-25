@@ -44,6 +44,9 @@ export const ACTIVE_STALL_SEC = 90 * 60;
 export const LOG_SILENCE_SEC = 15 * 60;
 const DISK_WARN_PCT = 85;
 const DISK_ERROR_PCT = 93;
+/** Room this minute: a film's parts are hundreds of MB, and five films are made at once. */
+const DISK_NOW_WARN = 6e9;
+const DISK_NOW_ERROR = 2e9;
 const MEM_WARN_PCT = 92;
 /**
  * CPU in use across the whole Mac (phase1088; was a load of 2 per core). A
@@ -288,6 +291,15 @@ export function deriveAlerts({
           code: 'disk',
           title: `Disk ${pct.toFixed(0)}% full`,
           detail: 'Worth clearing on the Mac before the next batch of films.',
+        });
+      } else if ((system.disk.nowBytes ?? Number.POSITIVE_INFINITY) < DISK_NOW_WARN) {
+        const now = (system.disk.nowBytes ?? 0) / 1e9;
+        out.push({
+          scope: { kind: 'system' },
+          level: now * 1e9 < DISK_NOW_ERROR ? 'error' : 'warn',
+          code: 'disk-now',
+          title: `Only ${now.toFixed(1)} GB can be written right now`,
+          detail: `macOS is holding ${((system.disk.freeBytes - now * 1e9) / 1e9).toFixed(0)} GB of deleted files and gives them back slowly, usually within minutes. Until then a film being made can fail; Try again on Review makes it. If it stays like this, restart the Mac.`,
         });
       }
     }

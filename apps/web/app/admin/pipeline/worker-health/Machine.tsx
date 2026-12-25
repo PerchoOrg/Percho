@@ -41,7 +41,15 @@ export function Machine({
             <Meter
               label="Disk"
               pct={system.disk?.usedPct ?? null}
-              hint={system.disk ? `${formatBytes(system.disk.freeBytes)} free` : 'not read'}
+              hint={
+                system.disk
+                  ? `${formatBytes(system.disk.freeBytes)} free${
+                      system.disk.nowBytes === undefined
+                        ? ''
+                        : `, ${formatBytes(system.disk.nowBytes)} right now`
+                    }`
+                  : 'not read'
+              }
             />
           </div>
           {host?.history ? <LastDay history={host.history} /> : null}

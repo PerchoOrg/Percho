@@ -216,6 +216,23 @@ describe('deriveAlerts', () => {
     expect(err[0]?.level).toBe('error');
   });
 
+  it('says when there is no room this minute, however much macOS could give back', () => {
+    const at = (nowBytes: number) =>
+      run({
+        processes: [],
+        system: system({
+          disk: { totalBytes: 494e9, freeBytes: 187e9, usedPct: 62, nowBytes },
+        }),
+        queues: [],
+      });
+    expect(at(110e9)).toEqual([]);
+    expect(at(5e9)[0]).toMatchObject({ level: 'warn', code: 'disk-now' });
+    expect(at(0.4e9)[0]).toMatchObject({
+      level: 'error',
+      title: 'Only 0.4 GB can be written right now',
+    });
+  });
+
   it('warns, never errors, on a busy CPU', () => {
     const busy = run({ processes: [], system: system({ cpuPct: 97 }), queues: [] });
     expect(busy).toEqual([expect.objectContaining({ level: 'warn', title: 'CPU 97% busy' })]);

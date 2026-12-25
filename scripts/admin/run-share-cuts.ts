@@ -28,7 +28,8 @@
  * encoded (five seconds of a still) and joined to them without re-encoding.
  * So the first cut of a film takes about half a minute and every other —
  * each carded agent's — a few seconds. The kept parts are this job's own work and
- * may be deleted at any time; they are made again when missing.
+ * may be deleted at any time; they are made again when missing. With every
+ * `--fill` those of a film that has not played for a day are (phase1299).
  *
  * A first cut takes about half a minute. One that fails is marked `failed` with the
  * reason and the app is told to try later (the next ask after a minute
@@ -53,8 +54,10 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -62,6 +65,7 @@ import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
 import { requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
+import { staleParts } from '../../apps/web/lib/share/kept-parts.js';
 import {
   BODY_VERSION,
   type CutDetails,
@@ -416,6 +420,54 @@ async function fill(): Promise<number> {
   return asked;
 }
 
+/** Take away the kept parts of films that no longer play (`staleParts`). */
+async function prune(): Promise<void> {
+  if (!existsSync(KEPT)) return;
+  const films = await all<{ cf_stream_uid: string | null; place: string }>((from, to) =>
+    sb
+      .from('tour_assemblies')
+      .select('cf_stream_uid, community_id, agent_film_id')
+      .eq('status', 'ready')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)
+      .then(({ data, error }) => ({
+        data:
+          data?.map((r) => ({
+            cf_stream_uid: r.cf_stream_uid,
+            // Every cut of a Spotlight stays: the one it plays is the voice its agent chose, not the newest.
+            place: r.agent_film_id ? r.cf_stream_uid : r.community_id,
+          })) ?? null,
+        error,
+      })),
+  );
+  const cities = await all<{ cf_stream_uid: string | null; place: string }>((from, to) =>
+    sb
+      .from('city_tour_assemblies')
+      .select('cf_stream_uid, place:city_id')
+      .eq('status', 'ready')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to),
+  );
+  const playing = new Set<string>();
+  const seen = new Set<string>();
+  for (const f of [...films, ...cities]) {
+    if (!f.cf_stream_uid || seen.has(f.place)) continue;
+    seen.add(f.place);
+    playing.add(f.cf_stream_uid);
+  }
+  // A read that came back with nothing is not a reason to clear everything.
+  if (playing.size === 0) return;
+  const folders = readdirSync(KEPT).map((name) => ({
+    name,
+    at: statSync(join(KEPT, name)).mtimeMs,
+  }));
+  const stale = staleParts(folders, playing, Number(BODY_VERSION), Date.now());
+  for (const name of stale) rmSync(join(KEPT, name), { recursive: true, force: true });
+  if (stale.length > 0) say(`prune: parts of ${stale.length} film(s) that no longer play`);
+}
+
 /** Cut whatever is waiting; a failure is written on its row, not thrown. */
 async function pass(): Promise<void> {
   // One at a time, looked up afresh each time: a cut an agent is waiting for
@@ -471,7 +523,10 @@ async function main() {
       .eq('status', 'failed');
   }
   const fillNow = process.argv.includes('--fill');
-  if (fillNow) say(`fill: asked for ${await fill()} cut(s)`);
+  if (fillNow) {
+    say(`fill: asked for ${await fill()} cut(s)`);
+    await prune();
+  }
   if (retry || fillNow || process.argv.includes('--once')) {
     await pass();
     return;
