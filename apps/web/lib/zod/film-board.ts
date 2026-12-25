@@ -21,6 +21,11 @@ export const boardActionBody = z.discriminatedUnion('action', [
       .min(1)
       .max(100),
   }),
+  z.object({
+    action: z.literal('drop-facts'),
+    // Three a side at most; a line is a row of a phone, two when reworded.
+    lines: z.array(z.string().min(1).max(200)).min(1).max(6),
+  }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal('retry') }),
   z.object({ action: z.literal('too-few') }),

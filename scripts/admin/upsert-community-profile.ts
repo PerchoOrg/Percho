@@ -66,6 +66,7 @@ import {
   mergeProfile,
 } from '../../apps/web/lib/communities/profile-build.js';
 import { milestones } from '../../apps/web/lib/listings/schools.js';
+import { withoutDropped } from '../../apps/web/lib/review/facts.js';
 import {
   type StoredCommunityProfile,
   communityProfileResearchSchema,
@@ -434,6 +435,29 @@ async function main() {
     if (said && said.good.length + said.watch.length > 0) facts.set(c.slug, said);
     else facts.delete(c.slug);
     if (plain.has(c.slug) && !facts.has(c.slug)) nothingWorth.add(c.slug);
+  }
+
+  // Less what a reviewer dropped on /review (phase1288). Last, so that a line
+  // research also found, or an older answer, does not take its place unread.
+  const dropped = new Map<string, string[]>();
+  for (const d of await pageAll<{ community_id: string; line: string }>((from, to) =>
+    sb
+      .from('community_facts_dropped')
+      .select('community_id, line')
+      .order('community_id')
+      .order('line')
+      .range(from, to)
+      .returns<{ community_id: string; line: string }[]>(),
+  )) {
+    const slug = slugOf.get(d.community_id);
+    if (slug) dropped.set(slug, [...(dropped.get(slug) ?? []), d.line]);
+  }
+  for (const [slug, lines] of dropped) {
+    const all = facts.get(slug);
+    if (!all) continue;
+    const kept = withoutDropped(all, lines);
+    if (kept) facts.set(slug, kept);
+    else facts.delete(slug);
   }
 
   // The nearest grocery and park among each community's researched places (phase1210).

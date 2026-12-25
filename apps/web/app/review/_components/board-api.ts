@@ -20,6 +20,23 @@ export async function boardAction(
     : { ok: false, error: json.error ?? `failed (${res.status})` };
 }
 
+/**
+ * A board's answer, with the facts marked on it left out first (phase1288):
+ * the Mac builds the community's page soon after a pass, so the list has to
+ * be there before it.
+ */
+export async function answerBoard(
+  id: string,
+  body: BoardActionBody,
+  factsOut: ReadonlySet<string> | undefined,
+): ReturnType<typeof boardAction> {
+  if (factsOut?.size) {
+    const r = await boardAction(id, { action: 'drop-facts', lines: [...factsOut] });
+    if (!r.ok) return r;
+  }
+  return boardAction(id, body);
+}
+
 /** Let go of a board as the page closes; nothing waits for the answer. */
 export function releaseOnLeave(id: string) {
   const blob = new Blob([JSON.stringify({ action: 'release' })], { type: 'application/json' });

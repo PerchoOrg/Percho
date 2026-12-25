@@ -7,6 +7,7 @@
  */
 import type { BoardDetail } from '@/lib/review/boards';
 import { useCallback, useState } from 'react';
+import { BoardFactsList, FactsOnShow } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
 import { RetryButton } from './RetryButton';
 import { ShotStrip } from './ShotStrip';
@@ -91,6 +92,11 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
           ) : null}
           <ShotStrip shots={board.shots} groups={board.groups} onOpen={setAt} />
         </div>
+        {board.kind !== 'community' ? null : board.state === 'show' ? (
+          <FactsOnShow board={board} />
+        ) : (
+          <BoardFactsList facts={board.facts} />
+        )}
       </div>
       {at !== null ? (
         <ShotViewer shots={board.shots} groups={board.groups} n={at} onGo={setAt} onClose={close} />

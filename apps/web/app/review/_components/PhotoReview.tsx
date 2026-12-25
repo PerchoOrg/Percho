@@ -23,10 +23,14 @@ import {
  * For the same reason nothing here re-reads the queue by itself. Marks are
  * kept in the browser, so a reload loses none.
  *
+ * Under a community's photos are its facts (phase1288): a tap leaves one out,
+ * with whatever the board is answered. It sends nothing back by itself.
+ *
  * Looking holds no board; the first mark on one does, so two reviewers cannot
  * both be marking it, and the server refuses a pass of one somebody else has.
  */
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
+import { type FactMarks, packFacts, tapFact, unpackFacts } from '@/lib/review/fact-marks';
 import {
   type Mark,
   type Marks,
@@ -42,13 +46,16 @@ import type { BoardActionBody } from '@/lib/zod/film-board';
 import { ChevronDown, Maximize2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, useTransition } from 'react';
+import { BoardFactsList } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
 import { ShotViewer } from './ShotViewer';
-import { boardAction, releaseOnLeave } from './board-api';
+import { answerBoard, boardAction, releaseOnLeave } from './board-api';
 import { useWords } from './lang';
 
 const KEPT = 'percho-review-marks';
+const KEPT_FACTS = 'percho-review-facts';
 const NONE: Marks = new Map();
+const NO_FACTS: ReadonlySet<string> = new Set();
 
 /** What became of a board on this page. */
 type Outcome = { ok: boolean; words: string };
@@ -57,6 +64,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const router = useRouter();
   const w = useWords();
   const [marks, setMarks] = useState<ReadonlyMap<string, Marks>>(new Map());
+  const [factsOut, setFactsOut] = useState<FactMarks>(new Map());
   const [read, setRead] = useState(false);
   const [outcomes, setOutcomes] = useState<ReadonlyMap<string, Outcome>>(new Map());
   const [busy, setBusy] = useState(false);
@@ -65,6 +73,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   useEffect(() => {
     try {
       setMarks(unpackMarks(localStorage.getItem(KEPT)));
+      setFactsOut(unpackFacts(localStorage.getItem(KEPT_FACTS)));
     } catch {
       // A browser that keeps nothing still marks.
     }
@@ -74,16 +83,23 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     if (!read) return;
     try {
       localStorage.setItem(KEPT, packMarks(marks));
+      localStorage.setItem(KEPT_FACTS, packFacts(factsOut));
     } catch {
       // As above.
     }
-  }, [marks, read]);
+  }, [marks, factsOut, read]);
 
   const open = boards.filter((b) => !b.heldBy && !b.stale && !outcomes.get(b.id)?.ok);
   const setMark = (id: string, n: number, mark: Mark | null) =>
     setMarks((all) => markPhoto(all, open, { board: id, n }, mark));
+  /** The facts marked on a board that it still shows: a page built since may have dropped one. */
+  const outOf = (id: string): ReadonlySet<string> => {
+    const f = boards.find((b) => b.id === id)?.facts;
+    const shown = new Set([...(f?.good ?? []), ...(f?.watch ?? [])].map((x) => x.line));
+    return new Set([...(factsOut.get(id) ?? NO_FACTS)].filter((line) => shown.has(line)));
+  };
   const act = async (id: string, body: BoardActionBody, words: string) => {
-    const r = await boardAction(id, body);
+    const r = await answerBoard(id, body, outOf(id));
     setOutcomes((all) =>
       new Map(all).set(
         id,
@@ -92,7 +108,9 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
           : { ok: false, words: r.error ?? w.failed },
       ),
     );
-    if (r.ok) setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
+    if (!r.ok) return;
+    setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
+    setFactsOut((all) => new Map([...all].filter(([other]) => other !== id)));
   };
   /** Its marked photos sent back, or the board passed where there are none. */
   const answer = (id: string) => {
@@ -112,12 +130,14 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   };
 
   const count = tally(open.map((b) => marks.get(b.id) ?? NONE));
+  const facts = open.reduce((n, b) => n + outOf(b.id).size, 0);
   const photos = open.reduce((n, b) => n + toLookAt(b.shots).length, 0);
   const submit = () => {
     const what = [
       count.clean ? w.confirmPass(count.clean) : '',
       open.some((b) => b.level === 'area') ? w.confirmArea : '',
       count.marked ? w.confirmSendBack(count.marked, count.bad + count.off) : '',
+      facts ? w.confirmFacts(facts) : '',
     ].filter(Boolean);
     if (!window.confirm(what.join('\n'))) return;
     alone(async () => {
@@ -139,9 +159,11 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
           board={b}
           now={now}
           marks={marks.get(b.id) ?? NONE}
+          factsOut={outOf(b.id)}
           outcome={outcomes.get(b.id)}
           busy={busy}
           onMark={(n, mark) => setMark(b.id, n, mark)}
+          onFact={(line) => setFactsOut((all) => tapFact(all, b.id, line))}
           onAnswer={() => alone(() => answer(b.id))}
           onTooFew={() => alone(() => act(b.id, { action: 'too-few' }, w.lookingForMore))}
         />
@@ -159,6 +181,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
                 <span className={count.off ? 'font-semibold text-amber-700' : ''}>
                   {w.nOff(count.off)}
                 </span>
+                {facts ? <> · {w.nFactsOut(facts)}</> : null}
               </>
             ) : (
               w.pageDone
@@ -214,18 +237,22 @@ function Block({
   board,
   now,
   marks,
+  factsOut,
   outcome,
   busy,
   onMark,
+  onFact,
   onAnswer,
   onTooFew,
 }: {
   board: BoardDetail;
   now: number;
   marks: Marks;
+  factsOut: ReadonlySet<string>;
   outcome: Outcome | undefined;
   busy: boolean;
   onMark: (n: number, mark: Mark | null) => void;
+  onFact: (line: string) => void;
   onAnswer: () => void;
   onTooFew: () => void;
 }) {
@@ -234,7 +261,7 @@ function Block({
   const close = useCallback(() => setAt(null), []);
   const mine = !board.heldBy && !board.stale && !outcome?.ok;
 
-  const holding = marks.size > 0 && mine;
+  const holding = (marks.size > 0 || factsOut.size > 0) && mine;
   useEffect(() => {
     if (!holding) return;
     boardAction(board.id, { action: 'hold' });
@@ -321,6 +348,9 @@ function Block({
             />
           ))}
         </div>
+        {board.kind === 'community' ? (
+          <BoardFactsList facts={board.facts} out={factsOut} onTap={mine ? onFact : undefined} />
+        ) : null}
       </div>
       {at !== null ? (
         <ShotViewer

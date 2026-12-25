@@ -1435,6 +1435,36 @@ export type Database = {
           },
         ]
       }
+      community_facts_dropped: {
+        Row: {
+          community_id: string
+          dropped_at: string
+          dropped_by: string | null
+          line: string
+          side: string
+          source: string
+          why: string
+        }
+        Insert: {
+          community_id: string
+          dropped_at?: string
+          dropped_by?: string | null
+          line: string
+          side: string
+          source: string
+          why: string
+        }
+        Update: {
+          community_id?: string
+          dropped_at?: string
+          dropped_by?: string | null
+          line?: string
+          side?: string
+          source?: string
+          why?: string
+        }
+        Relationships: []
+      }
       community_home_facts: {
         Row: {
           active: number

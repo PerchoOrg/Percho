@@ -13,8 +13,9 @@ import { type Mark, marksBody } from '@/lib/review/photo-marks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { BoardFactsList } from './BoardFactsList';
 import { ReasonPicker } from './ReasonPicker';
-import { boardAction, releaseOnLeave } from './board-api';
+import { answerBoard, boardAction, releaseOnLeave } from './board-api';
 import { useWords } from './lang';
 
 const KEEP_HOLD_MS = 5 * 60_000;
@@ -122,6 +123,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   const w = useWords();
   const [held, setHeld] = useState<'asking' | 'mine' | 'taken'>(board.heldBy ? 'taken' : 'asking');
   const [marks, setMarks] = useState<Map<number, Mark>>(new Map());
+  const [factsOut, setFactsOut] = useState<ReadonlySet<string>>(new Set());
   const [picking, setPicking] = useState<number | null>(null);
   const [onlyNew, setOnlyNew] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -162,7 +164,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   const act = async (body: Parameters<typeof boardAction>[1]) => {
     setBusy(true);
     setError(null);
-    const r = await boardAction(board.id, body);
+    const r = await answerBoard(board.id, body, factsOut);
     setBusy(false);
     if (r.ok) router.push('/review');
     else setError(r.error ?? w.failed);
@@ -263,6 +265,21 @@ export function BoardReview({ board }: { board: BoardDetail }) {
               </div>
             );
           })}
+          {board.kind === 'community' ? (
+            <div className="rounded-[10px] border border-line bg-surface px-2.5 pb-2.5">
+              <BoardFactsList
+                facts={board.facts}
+                out={factsOut}
+                onTap={(line) =>
+                  setFactsOut((was) => {
+                    const next = new Set(was);
+                    if (!next.delete(line)) next.add(line);
+                    return next;
+                  })
+                }
+              />
+            </div>
+          ) : null}
         </div>
         <aside className="sticky top-16 hidden rounded-[10px] border border-line bg-surface p-3 text-[13px] md:block">
           <div className="mb-1.5 font-semibold">{w.markWhen}</div>
@@ -272,7 +289,8 @@ export function BoardReview({ board }: { board: BoardDetail }) {
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-end gap-2.5 border-line border-t bg-surface px-4 py-2.5">
         <span className="mr-auto hidden text-ink2 sm:inline">
           {w.shots(board.shots.length)} ·{' '}
-          {k ? <b className="text-red-700">{w.nMarked(k)}</b> : w.noneMarked} · {w.tapToMark}
+          {k ? <b className="text-red-700">{w.nMarked(k)}</b> : w.noneMarked}
+          {factsOut.size ? ` · ${w.nFactsOut(factsOut.size)}` : ''} · {w.tapToMark}
           {error ? <span className="ml-2 text-red-700">{error}</span> : null}
         </span>
         <button
