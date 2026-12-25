@@ -18,6 +18,8 @@
  * place's own site wherever one exists.
  */
 
+import { OWN_LINES_MAX } from '@/lib/communities/own-lines';
+
 export type TourBucket =
   | 'schools'
   | 'dining'
@@ -177,20 +179,31 @@ on a page of nearby places, not in the film. The same skips and spelling
 rules apply.
 
 OWN — last, from the pages STEP 1 opened (the association's or its management
-company's site, its covenants, FAQ and fee pages) and the city's: up to 3
-things the place itself has that its neighbours do not ("good"), and up to 3
-an owner lives with ("watch") — approvals needed, limits on renting, fees or
-memberships that cost extra, an amenity that is not included, a second
-association with dues of its own, a road or a rail line at an edge, one way
-in and out. Each is a fact about the PLACE in 34 characters or fewer, no full
-stop ("Private 200-acre lake", "Pool is a private club", "HOA approves
-remodels"), with one plain sentence of why (120 characters at most) and the
-page that says it. Never who lives there, crime, how good the schools are, a
+company's site, its covenants, FAQ and fee pages) and the city's: up to ${OWN_LINES_MAX}
+things the place itself has that its neighbours do not ("good"), and up to ${OWN_LINES_MAX}
+an owner lives with ("watch"), the most telling first in each — limits on renting, fees or memberships that
+cost extra, an amenity that is not included, a second association with dues of
+its own, a road or a rail line at an edge, one way in and out. Each is a fact
+about the PLACE in 34 characters or fewer, no full stop ("Private 200-acre
+lake", "Pool is a private club"), with one plain sentence of why (120
+characters at most) and the page that says it. Never who lives there, crime, how good the schools are, a
 price, a home's size or age, a drive time, or the usual amenities (a pool, a
 clubhouse, tennis courts). Never call a school "zoned" for or "assigned" to the
 place: say how near it is. A listing portal's page (Zillow, Redfin,
 Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is
 fine; never guess.
+Look for each of these in turn, and write down what the pages say of it:
+- whether the community itself limits renting a home out: a cap, a shortest
+  lease, a wait before an owner may. Its own rule, not the city's law
+- whether homes are still being built, by whom, and what is planned next to it
+- what the HOA dues take care of (the lawn, outside walls, the roof, internet)
+  and whether they differ by section or by type of home
+- what costs extra: a club, golf, the pool, a boat slip, a fee at the sale
+- what neighbours do together all year: a swim team, a tennis league, clubs,
+  events
+- what is allowed and what is not: pets, fences, parking, boats. That changes
+  to a house need approval is so everywhere: leave it out
+- what stands at its edges: a road, a rail line, a flight path, a park, water
 
 AGE — only for an age-restricted community (55+, "active adult", housing for
 older persons): the youngest a resident its rule asks for may be, the sentence

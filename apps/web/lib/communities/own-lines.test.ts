@@ -27,7 +27,7 @@ describe('cleanOwnLines', () => {
   it('leaves out a line over a row, without a why or without a source', () => {
     const out = cleanOwnLines({
       watch: [
-        line('Exterior changes always need approval first'),
+        line('Exterior changes always need approval from the board first'),
         line('HOA approves remodels', 'https://example-hoa.org', ''),
         line('Rentals are capped', 'the HOA told me'),
         line('Pool is a private club'),
@@ -45,6 +45,15 @@ describe('cleanOwnLines', () => {
       ],
     });
     expect(out.watch).toEqual([]);
+  });
+
+  it("takes a builder's own page whose name ends as a portal's does", () => {
+    const out = cleanOwnLines({
+      watch: [
+        line('Homes still being built', 'https://www.atlantatownhomes.com/project/windcroft/'),
+      ],
+    });
+    expect(out.watch).toHaveLength(1);
   });
 
   it('leaves drive times to the page, and who lives there out', () => {
@@ -65,7 +74,7 @@ describe('cleanOwnLines', () => {
     expect(out.watch.map((w) => w.line)).toEqual(['Pool and tennis cost extra']);
   });
 
-  it('says a fact once, under "watch", and stops at three a list', () => {
+  it('says a fact once, under "watch", and stops at five a list', () => {
     const out = cleanOwnLines({
       good: [
         line('Two HOAs on some streets'),
@@ -74,11 +83,13 @@ describe('cleanOwnLines', () => {
         line('B'),
         line('C'),
         line('D'),
+        line('E'),
+        line('F'),
       ],
       watch: [line('Two HOAs on some streets')],
     });
     expect(out.watch).toHaveLength(1);
-    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C']);
+    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C', 'D', 'E']);
     expect(out.good).toHaveLength(OWN_LINES_MAX);
   });
 
