@@ -10,8 +10,8 @@
 import { formatDuration } from './format';
 import type { ProcessSnapshot, SystemSnapshot } from './host';
 import type { QueueSnapshot } from './queues';
-import type { HostLimits } from './report';
 import { serviceOf } from './services';
+import { type HostWatched, watchedAlerts } from './watched';
 
 export type AlertLevel = 'error' | 'warn' | 'info';
 
@@ -51,9 +51,6 @@ const MEM_WARN_PCT = 92;
  * an email.
  */
 export const CPU_WARN_PCT = 95;
-/** Of what the plan or the account allows. */
-const LIMIT_WARN_PCT = 85;
-const LIMIT_ERROR_PCT = 96;
 /** Scratch dirs left in /tmp — a few are in flight, dozens are a leak. */
 const SCRATCH_WARN = 25;
 /**
@@ -73,7 +70,7 @@ export interface AlertInput {
    * from the Mac itself. Null or absent when they were read live.
    */
   reportAgeSec?: number | null;
-  limits?: HostLimits | null;
+  watched?: HostWatched | null;
   now?: number;
 }
 
@@ -93,7 +90,7 @@ export function deriveAlerts({
   system: reportedSystem,
   queues,
   reportAgeSec = null,
-  limits = null,
+  watched = null,
   now = Date.now(),
 }: AlertInput): Alert[] {
   const out: Alert[] = [];
@@ -326,28 +323,7 @@ export function deriveAlerts({
     }
   }
 
-  if (limits && !offline) {
-    const { stream, codex } = limits;
-    const streamPct = stream ? (stream.usedMin / stream.limitMin) * 100 : 0;
-    if (stream && streamPct >= LIMIT_WARN_PCT) {
-      out.push({
-        scope: { kind: 'system' },
-        level: streamPct >= LIMIT_ERROR_PCT ? 'error' : 'warn',
-        code: 'stream',
-        title: `Video storage ${streamPct.toFixed(0)}% full`,
-        detail: `${Math.round(stream.usedMin)} of ${stream.limitMin} minutes on Cloudflare Stream. When it is full a finished film cannot be uploaded. Buy more minutes there, or remove cuts nothing plays under Storage below.`,
-      });
-    }
-    if (codex && codex.usedPct >= 100) {
-      out.push({
-        scope: { kind: 'system' },
-        level: 'warn',
-        code: 'codex',
-        title: 'The Codex week is used up',
-        detail: `Research, film scripts and translations wait until it starts again${codex.resetsAt ? ` on ${codex.resetsAt.slice(0, 10)}` : ''}. Films already passed on Review are still made.`,
-      });
-    }
-  }
+  if (watched && !offline) out.push(...watchedAlerts(watched, now));
 
   return out.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
 }

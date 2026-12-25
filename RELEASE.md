@@ -26,7 +26,7 @@ with everything said, sent, liked and passed on.
 - App: tour subtitles show a number said without a hyphen as one figure — "24 hours", not "20 four hours"
 - Admin, Mac mini: the page starts with what is wrong, what it means and a button that mends it. The work is seven lines in plain words, films waiting to be made first, with about how long they have to go; each service says what it is for
 - Admin, Mac mini: a service can be switched off and on, not only restarted, and one switched off on purpose is no longer reported as a problem or emailed about. The film-making services can restart when they finish what they are doing
-- Admin, Mac mini: shows how much room is left for videos and how much of the week's research allowance is used
+- Admin, Mac mini: shows what may run out — room for videos and files, the database, the week's research allowance, the day's voices — and whether homes for sale are still coming in
 - "Share video": some videos were not made when the Mac was busy. They are now
 
 ### 2026-12-24

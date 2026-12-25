@@ -30,7 +30,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CleanupPanel } from './CleanupPanel';
 import { Fold, Incidents, PaidClips, Transitions } from './Foot';
 import { LogViewer } from './LogViewer';
-import { Machine } from './Machine';
+import { Machine, RunningOut } from './Machine';
 import { Problems, problemsOf } from './Problems';
 import { Services } from './Services';
 import { WorkTable } from './WorkTable';
@@ -145,7 +145,7 @@ export function WorkerHub() {
     system: host?.system ?? null,
     queues,
     reportAgeSec: reportAge,
-    limits: host?.limits,
+    watched: host?.watched,
   });
 
   return (
@@ -165,7 +165,10 @@ export function WorkerHub() {
             void loadMetrics();
           }}
         />
-        <Machine host={host} reportAge={reportAge} />
+        <div className="space-y-3">
+          <Machine host={host} reportAge={reportAge} />
+          <RunningOut watched={host?.watched} />
+        </div>
       </div>
 
       {notice ? (

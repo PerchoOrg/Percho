@@ -1,9 +1,10 @@
 'use client';
 
-/** The Mac itself: how hard it works, what is nearly used up, and its last day. */
+/** The Mac itself, how hard it works and its last day; and what may run out. */
 import { CPU_WARN_PCT, REPORT_STALE_SEC } from '@/lib/worker-hub/alerts';
-import { formatBytes, formatDuration } from '@/lib/worker-hub/format';
+import { formatAge, formatBytes, formatDuration } from '@/lib/worker-hub/format';
 import type { HistoryBucket } from '@/lib/worker-hub/report';
+import { FILES_INCLUDED_GB, type HostWatched, gb, pctOf } from '@/lib/worker-hub/watched';
 import { Panel } from './bits';
 import type { HostResponse } from './types';
 
@@ -16,7 +17,6 @@ export function Machine({
   reportAge: number | null;
 }) {
   const system = host?.system;
-  const { stream = null, codex = null } = host?.limits ?? {};
   return (
     <Panel title="The Mac">
       {system ? (
@@ -43,31 +43,79 @@ export function Machine({
               pct={system.disk?.usedPct ?? null}
               hint={system.disk ? `${formatBytes(system.disk.freeBytes)} free` : 'not read'}
             />
-            <Meter
-              label="Video storage"
-              pct={stream ? (stream.usedMin / stream.limitMin) * 100 : null}
-              hint={
-                stream
-                  ? `${Math.round(stream.usedMin).toLocaleString()} of ${stream.limitMin.toLocaleString()} min on Cloudflare`
-                  : 'not read yet'
-              }
-            />
-            <Meter
-              label="Codex week"
-              pct={codex?.usedPct ?? null}
-              hint={
-                codex?.resetsAt
-                  ? `starts again ${new Date(codex.resetsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
-                  : 'research and scripts'
-              }
-              calm
-            />
           </div>
           {host?.history ? <LastDay history={host.history} /> : null}
         </>
       ) : (
         <p className="m-0 text-ink2 text-sm">{host?.reason ?? 'Reading…'}</p>
       )}
+    </Panel>
+  );
+}
+
+/** What may run out or go quiet with nothing crashed; read every ten minutes. */
+export function RunningOut({ watched }: { watched: HostWatched | null | undefined }) {
+  if (!watched) return null;
+  const { stream, codex, db, files, voice, homes } = watched;
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return (
+    <Panel title="What may run out" note={`Read ${formatAge(watched.at)}; every ten minutes.`}>
+      <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
+        <Meter
+          label="Video storage"
+          pct={stream ? pctOf(stream.usedMin, stream.limitMin) : null}
+          hint={
+            stream
+              ? `${Math.round(stream.usedMin).toLocaleString()} of ${stream.limitMin.toLocaleString()} min, Cloudflare`
+              : 'not read'
+          }
+        />
+        <Meter
+          label="File storage"
+          pct={files ? pctOf(gb(files.bytes), FILES_INCLUDED_GB) : null}
+          hint={
+            files
+              ? `${gb(files.bytes).toFixed(0)} of ${FILES_INCLUDED_GB} GB, Supabase`
+              : 'not read'
+          }
+        />
+        <Meter
+          label="Database disk"
+          pct={db ? pctOf(db.usedBytes, db.totalBytes) : null}
+          hint={
+            db ? `${gb(db.usedBytes).toFixed(1)} of ${gb(db.totalBytes).toFixed(1)} GB` : 'not read'
+          }
+        />
+        <Meter
+          label="Codex week"
+          pct={codex?.usedPct ?? null}
+          hint={codex?.resetsAt ? `starts again ${day(codex.resetsAt)}` : 'research and scripts'}
+          calm
+        />
+        <Meter
+          label="Voices today"
+          pct={voice ? pctOf(voice.used, voice.limit) : null}
+          hint={
+            voice
+              ? `${voice.used} of ${voice.limit}, Google’s limit a day`
+              : 'none made since counting began'
+          }
+        />
+        <div>
+          <div className="flex items-baseline justify-between gap-2 text-xs">
+            <span className="text-ink2">Homes for sale</span>
+            <span className="font-semibold text-sm tabular-nums">
+              {homes ? homes.live.toLocaleString() : '—'}
+            </span>
+          </div>
+          <div className="mt-1 text-[11px] text-muted">
+            {homes
+              ? `${homes.new24h} new in a day · updated ${formatAge(homes.syncedAt)}`
+              : 'not read'}
+          </div>
+        </div>
+      </div>
     </Panel>
   );
 }

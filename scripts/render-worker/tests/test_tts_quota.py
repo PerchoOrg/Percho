@@ -57,3 +57,27 @@ def test_a_spent_model_comes_back_when_its_quota_reopens():
 
 def test_nothing_is_usable_when_every_model_is_spent():
     assert usable_tts_models(MODELS, dict.fromkeys(MODELS, 500.0), now=100.0) == []
+
+
+def test_each_request_is_written_down_and_a_spent_day_marked(tmp_path):
+    import json
+
+    from narration_timing import note_tts_request
+
+    ledger = tmp_path / "percho" / "tts-ledger.jsonl"
+    note_tts_request(ledger, MODELS[0], 200, False)
+    note_tts_request(ledger, MODELS[0], 429, True)
+    rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert [(r["model"], r["status"], r.get("spent")) for r in rows] == [
+        (MODELS[0], 200, None),
+        (MODELS[0], 429, True),
+    ]
+    assert rows[0]["at"].endswith("+00:00")
+
+
+def test_a_ledger_that_cannot_be_written_never_stops_a_film(tmp_path):
+    from narration_timing import note_tts_request
+
+    in_the_way = tmp_path / "file"
+    in_the_way.write_text("")
+    note_tts_request(in_the_way / "tts-ledger.jsonl", MODELS[0], 200, False)

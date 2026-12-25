@@ -58,6 +58,7 @@ from narration_timing import (  # type: ignore  # noqa: E402
     film_script,
     pace_tempo,
     is_daily_quota,
+    note_tts_request,
     plan_narration_starts,
     retry_after_s,
     split_film_audio,
@@ -378,6 +379,8 @@ def clip_start_times(durs: list[float], xfade: float) -> list[float]:
 # the third still lost one, because 65s of retrying can end just short of the
 # window reopening. The last two waits make sure it cannot.
 TTS_RETRY_DELAYS_S: tuple[float, ...] = (5, 10, 20, 30, 45, 60)
+#: Each request to a voice model, for "Voices today" on the admin's Mac mini page.
+TTS_LEDGER = Path.home() / ".config" / "percho" / "tts-ledger.jsonl"
 
 
 def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> requests.Response:
@@ -398,7 +401,9 @@ def _tts_post(text: str, voice: str, model: str, timeout: float = 120) -> reques
         },
         timeout=timeout,
     )
-    if is_daily_quota(r.status_code, r.text):
+    spent = is_daily_quota(r.status_code, r.text)
+    note_tts_request(TTS_LEDGER, model, r.status_code, spent)
+    if spent:
         raise TtsDailyQuota(
             f"{model}'s daily request quota is spent",
             model=model,

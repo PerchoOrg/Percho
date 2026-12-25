@@ -16,7 +16,10 @@ overlaps").
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable
 
 # A line must finish before the next one starts, with room to breathe.
@@ -244,3 +247,19 @@ def pace_tempo(words: int, seconds: float) -> float:
     if wpm <= NARRATION_MAX_WPM:
         return 1.0
     return max(NARRATION_MIN_TEMPO, NARRATION_TARGET_WPM / wpm)
+
+
+def note_tts_request(ledger: Path, model: str, status: int, spent: bool) -> None:
+    """One line a request, so the day's use of a 100-a-day quota can be seen
+    before it is gone. The nine workers append to one file, a short line each;
+    a line that cannot be written costs the count one, never the film.
+    """
+    row = {"at": datetime.now(timezone.utc).isoformat(), "model": model, "status": status}
+    if spent:
+        row["spent"] = True
+    try:
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        with ledger.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError:
+        pass

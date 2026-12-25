@@ -223,26 +223,6 @@ describe('deriveAlerts', () => {
     expect(run({ processes: [], system: system({ cpuPct: null }), queues: [] })).toEqual([]);
   });
 
-  it('warns before video storage is full, and says when the Codex week is gone', () => {
-    const judge = (usedMin: number, usedPct: number) =>
-      run({
-        processes: [],
-        system: system(),
-        queues: [],
-        limits: {
-          at: agoIso(60),
-          stream: { usedMin, limitMin: 1000 },
-          codex: { usedPct, resetsAt: '2026-12-30T10:00:00.000Z' },
-        },
-      }).map((a) => [a.level, a.title]);
-    expect(judge(700, 82)).toEqual([]);
-    expect(judge(900, 82)).toEqual([['warn', 'Video storage 90% full']]);
-    expect(judge(980, 100)).toEqual([
-      ['error', 'Video storage 98% full'],
-      ['warn', 'The Codex week is used up'],
-    ]);
-  });
-
   it('surfaces a queue whose read failed instead of reporting zero', () => {
     const alerts = run({ processes: [], system: null, queues: [queue({ error: 'timeout' })] });
     expect(alerts[0]).toMatchObject({ level: 'warn', detail: 'timeout' });
