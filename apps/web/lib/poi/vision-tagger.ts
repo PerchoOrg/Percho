@@ -194,6 +194,9 @@ helping saddle a horse), and swimmers filling the foreground of a pool, make
 the picture theirs. A glass display case of
 cakes or ice cream is still only a case; one small child alone in the middle
 of the frame is still that child's picture.
+A photograph that is not upright — turned on its side or upside down, the
+ground running up the frame, buildings and flagpoles lying sideways — is NOT
+usable, whatever it shows.
 For everything else — a park, a trail, a lake, a street, a school from
 outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
 IS usable, with a lower score. Do not turn these away for being ordinary.

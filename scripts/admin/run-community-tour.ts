@@ -882,6 +882,16 @@ async function main() {
       process.exit(1);
     }
   }
+  // An area's plan goes to /review as a community's and a city's do (owner
+  // 2026-12-25: 「把community 和city的board review process也 apply到metro area」):
+  // a run that ends on a new plan opens its board, where he marks photographs,
+  // sends it back or passes it. Not a re-plan the Mac made for a board
+  // (`--keep-board`: it opens the next version itself), nor a render's.
+  if (area && steps.at(-1) === 'plan' && !process.argv.includes('--keep-board')) {
+    const { openBoard } = await import('../../apps/web/lib/review/boards.js');
+    const board = await openBoard(sb, 'city', community.id, runId as string);
+    console.log(`board v${board.version} on /review`);
+  }
   // The page's text written again for a place that has a film (phase1218); a
   // new film's comes with its cut, from the render worker.
   // An area has no page yet (phase1262), so nothing of one to put into languages.
