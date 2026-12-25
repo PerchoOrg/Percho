@@ -26,6 +26,8 @@ from typing import Any, Callable
 
 import requests
 
+from narration_timing import is_daily_quota, note_tts_request
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERIF = REPO_ROOT / "apps/mobile/assets/fonts/DMSerifDisplay-Regular.ttf"
 
@@ -167,27 +169,37 @@ def render_agent_end_card(agent: dict[str, Any], community: str, avatar: Path | 
     return True
 
 
-def tts_replicated(text: str, voice_id: str, out_wav: Path) -> bool:
+def tts_replicated(text: str, voice_id: str, out_wav: Path, ledger: Path | None = None) -> bool:
     """One narration line in the agent's replicated voice.
 
     Gemini 3.8 Flash TTS via the Interactions API answers with a WAV (probed
     2026-11-29: `steps[].content[]` of type "audio", mime "audio/wav"); it is
     re-encoded to 24 kHz mono so it mixes like every other line. False on any
     failure — the line is dropped, as a failed house-voice line is.
+
+    A paid request: with `ledger`, one line in the voices' record whatever
+    comes of it, as each of the house voice's requests has (phase1311).
+    Status 0 is a request that got no answer.
     """
+    status, body = 0, ""
     try:
-        r = requests.post(
-            "https://generativelanguage.googleapis.com/v1beta/interactions",
-            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"],
-                     "content-type": "application/json"},
-            json={
-                "model": REPLICATED_TTS_MODEL,
-                "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
-                "response_format": {"type": "audio"},
-                "generation_config": {"speech_config": [{"voice": voice_id}]},
-            },
-            timeout=120,
-        )
+        try:
+            r = requests.post(
+                "https://generativelanguage.googleapis.com/v1beta/interactions",
+                headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"],
+                         "content-type": "application/json"},
+                json={
+                    "model": REPLICATED_TTS_MODEL,
+                    "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+                    "response_format": {"type": "audio"},
+                    "generation_config": {"speech_config": [{"voice": voice_id}]},
+                },
+                timeout=120,
+            )
+            status, body = r.status_code, r.text
+        finally:
+            if ledger is not None:
+                note_tts_request(ledger, REPLICATED_TTS_MODEL, status, is_daily_quota(status, body))
         r.raise_for_status()
         data = next(
             c["data"]

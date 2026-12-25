@@ -70,11 +70,13 @@ from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
 from film_timeline import played_shots, played_timeline  # type: ignore  # noqa: E402
 from captions import film_narration, line_cues  # type: ignore  # noqa: E402
+import clip_files  # type: ignore  # noqa: E402
 import footage  # type: ignore  # noqa: E402
 import kept_sound  # type: ignore  # noqa: E402
 import portrait  # type: ignore  # noqa: E402
 import spotlight  # type: ignore  # noqa: E402
 import sections  # type: ignore  # noqa: E402
+import spend_ledger  # type: ignore  # noqa: E402
 
 
 def _now_iso() -> str:
@@ -630,7 +632,7 @@ def render_narration(
             if not text or not isinstance(idx, int) or not (0 <= idx < len(starts)):
                 continue
             wav = workdir / f"vo-{idx}.wav"
-            if spotlight.tts_replicated(text, replicated_voice, wav):
+            if spotlight.tts_replicated(text, replicated_voice, wav, ledger=TTS_LEDGER):
                 made.append({"wav": wav, "start": starts[idx], "dur": _wav_seconds(wav)})
         made.sort(key=lambda m: m["start"])
         kept, _shifted, _sped, _dropped = plan_narration_starts(made, total, _speed_up)
@@ -915,24 +917,34 @@ def process_outpaint(row: dict[str, Any]) -> None:
             "Add no text, no people, no vehicles."
         )
         b64 = base64.b64encode(crop_path.read_bytes()).decode()
-        resp = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{OUTPAINT_MODEL}:generateContent",
-            json={
-                "contents": [{"role": "user", "parts": [
-                    {"text": prompt},
-                    {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-                ]}],
-                "generationConfig": {"imageConfig": {"aspectRatio": "9:16"}},
-            },
-            headers={
-                "x-goog-api-key": os.environ["GEMINI_API_KEY"],
-                "content-type": "application/json",
-            },
-            timeout=OUTPAINT_TIMEOUT_SEC,
-        )
+        # A paid call: one line in the spend ledger, whatever comes of it (phase1311).
+        try:
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{OUTPAINT_MODEL}:generateContent",
+                json={
+                    "contents": [{"role": "user", "parts": [
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                    ]}],
+                    "generationConfig": {"imageConfig": {"aspectRatio": "9:16"}},
+                },
+                headers={
+                    "x-goog-api-key": os.environ["GEMINI_API_KEY"],
+                    "content-type": "application/json",
+                },
+                timeout=OUTPAINT_TIMEOUT_SEC,
+            )
+        except Exception as exc:
+            spend_ledger.note_spend(spend_ledger.GEMINI_LEDGER, "outpaint", OUTPAINT_MODEL, False,
+                                    error=str(exc))
+            raise
         if not resp.ok:
+            spend_ledger.note_spend(spend_ledger.GEMINI_LEDGER, "outpaint", OUTPAINT_MODEL, False,
+                                    error=f"HTTP {resp.status_code}")
             raise RuntimeError(f"outpaint HTTP {resp.status_code}: {resp.text[:200]}")
         payload = resp.json()
+        spend_ledger.note_spend(spend_ledger.GEMINI_LEDGER, "outpaint", OUTPAINT_MODEL, True,
+                                usage=spend_ledger.gemini_usage(payload))
 
         parts = (payload.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
         inline = next((p.get("inlineData") or p.get("inline_data") for p in parts
@@ -1384,7 +1396,7 @@ def claim_photo_clip(
     rows = sb_get(
         "photo_clips",
         {
-            "select": "id,photo_id,engine,duration_s,status,move",
+            "select": "id,photo_id,engine,duration_s,status,move,render_key",
             "status": "eq.pending",
             "or": "(" + ",".join(f"engine.eq.{e}" for e in engines) + ")",
             "order": "created_at.asc",
@@ -1402,6 +1414,58 @@ def claim_photo_clip(
     if not updated:
         return None
     return row
+
+
+def keep_clip_file(clip_id: str, photo_id: str, engine: str, render_key: str | None,
+                   storage_path: str) -> None:
+    """List a rendered clip's file under what it was rendered from
+    (`photo_clip_files`, phase1311), so the film it was made for finds it
+    again after another film has had the row rendered its own way.
+
+    A record, never the render: the clip is ready whether or not this is
+    written, and a film whose file is not listed plays the row's as before.
+    """
+    if not render_key:
+        return
+    try:
+        r = requests.post(
+            f"{REST}/photo_clip_files",
+            headers={**SB_HEADERS, "Prefer": "resolution=merge-duplicates,return=minimal"},
+            params={"on_conflict": "photo_id,engine,render_key"},
+            json={
+                "photo_id": photo_id,
+                "engine": engine,
+                "render_key": render_key,
+                "storage_path": storage_path,
+                "made_at": _now_iso(),
+            },
+            timeout=30,
+        )
+        r.raise_for_status()
+    except Exception as exc:  # noqa: BLE001 — the clip is ready either way
+        print(f"[clip {clip_id}] file not listed as kept: {exc}", flush=True)
+
+
+def kept_clip_files(photo_ids: list[str]) -> dict[str, list[dict[str, Any]]]:
+    """The kept files of these photos, by photo. Empty on any failure: the
+    films then play the rows' present files, as they did before any was kept."""
+    kept: dict[str, list[dict[str, Any]]] = {}
+    try:
+        for at in range(0, len(photo_ids), 50):  # keep the URL sane
+            chunk = photo_ids[at : at + 50]
+            for r in sb_get(
+                "photo_clip_files",
+                {
+                    "select": "photo_id,engine,render_key,storage_path,made_at",
+                    "photo_id": f"in.({','.join(chunk)})",
+                    "limit": "1000",
+                },
+            ):
+                kept.setdefault(r["photo_id"], []).append(r)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[assembly] kept clip files not read, rows' files play: {exc}", flush=True)
+        return {}
+    return kept
 
 
 def process_photo_clip(row: dict[str, Any]) -> None:
@@ -1427,13 +1491,18 @@ def process_photo_clip(row: dict[str, Any]) -> None:
                 workdir,
                 lambda u, dest: footage.download_stream_mp4(CF_ACCOUNT, CF_TOKEN, u, dest),
             )
-            storage_path = f"clips/{photo_id}-footage.mp4"
+            key = clip_files.key_for_render(
+                row.get("render_key"), "footage", row.get("move"), float(row.get("duration_s") or 4.0)
+            )
+            storage_path = clip_files.kept_path(photo_id, "footage", key)
             storage_upload("clip-renders", storage_path, out_path, content_type="video/mp4")
             sb_patch(
                 "photo_clips",
                 {"id": f"eq.{clip_id}"},
-                {"status": "ready", "storage_path": storage_path, "error": None, "updated_at": _now_iso()},
+                {"status": "ready", "storage_path": storage_path, "error": None, "updated_at": _now_iso(),
+                 **({"render_key": key} if key else {})},
             )
+            keep_clip_file(clip_id, photo_id, "footage", key, storage_path)
             print(f"[clip {clip_id}] footage ready — {uid} from {start:.1f}s", flush=True)
             return
 
@@ -1542,9 +1611,14 @@ def process_photo_clip(row: dict[str, Any]) -> None:
             raise RuntimeError("generate.py produced no output")
 
         # 3. Upload to the clip-renders bucket (LOCAL render output, NOT the
-        #    paid ai-videos bucket). Path includes the engine so a seedance
-        #    and a depthflow/kenburns clip of the same photo never collide.
-        storage_path = f"clips/{photo_id}-{engine}.mp4"
+        #    paid ai-videos bucket). The path names the engine and what the
+        #    clip was rendered from (phase1311, clip_files.py): another length
+        #    or move of this photo, for another film, is another file, and
+        #    this one is never written over.
+        #    Filed under what was rendered: the row's key, but for a row
+        #    another film wrote its length onto while this render was waiting.
+        key = clip_files.key_for_render(row.get("render_key"), engine, row.get("move"), duration)
+        storage_path = clip_files.kept_path(photo_id, engine, key)
         storage_upload("clip-renders", storage_path, out_path, content_type="video/mp4")
         print(f"[clip {clip_id}] uploaded {storage_path}", flush=True)
 
@@ -1556,9 +1630,13 @@ def process_photo_clip(row: dict[str, Any]) -> None:
                 "storage_path": storage_path,
                 "error": None,
                 "updated_at": _now_iso(),
+                # With the file, always: the key says what the file is, whatever
+                # was written to the row while it was being rendered.
+                **({"render_key": key} if key else {}),
             },
         )
         print(f"[clip {clip_id}] ready", flush=True)
+        keep_clip_file(clip_id, photo_id, engine, key, storage_path)
         try:
             recut_films_after(clip_id, photo_id)
         except Exception:  # noqa: BLE001 — the clip is ready either way
@@ -1864,30 +1942,26 @@ PICTURE_TOLERANCE_S = 0.4
 
 
 def tour_clip(c: dict[str, Any], by_photo: dict[str, list[dict[str, Any]]],
-              row: dict[str, Any]) -> dict[str, Any] | None:
-    """The ready clip a shot plays, or None when it has none."""
-    engine = c.get("engine") or "kenburns"
-    candidates = by_photo.get(c.get("photo_id"), [])
-    # AI-first: when BOTH a seedance (AI) clip and a local DA+KB clip are
-    # ready for the same photo, prefer seedance regardless of what the shot
-    # declared (owner 2026-08-17: "有ai 选ai"). Fall back to the shot's
-    # engine, then any ready row.
-    #
-    # Not in a city film (phase588). Its Seedance shots are named by the
-    # script, three at most, and a clip a community film made later
-    # from the same photo is not one of them: re-assembling the eight
-    # city films would have turned two more shots into AI clips.
-    seedance = (
-        next((r for r in candidates if r["engine"] == "seedance"), None)
-        if row.get("_kind") != "city" or engine == "seedance"
-        else None
+              row: dict[str, Any],
+              kept: dict[str, list[dict[str, Any]]] | None = None,
+              drifted: list[str] | None = None) -> dict[str, Any] | None:
+    """The ready clip a shot plays, or None when it has none.
+
+    A paid clip first, as ever; then the kept file of the shot's own engine,
+    move and length; then the row's present file (`clip_files.clip_for_shot`,
+    phase1311). `drifted` collects the photos whose shot plays a file rendered
+    for another film's length or move, its own never having been kept.
+    """
+    photo_id = c.get("photo_id")
+    clip, how = clip_files.clip_for_shot(
+        c,
+        by_photo.get(photo_id, []),
+        (kept or {}).get(photo_id, []),
+        row.get("_kind") == "city",
     )
-    ready = (
-        seedance
-        or next((r for r in candidates if r["engine"] == engine), None)
-        or (candidates[0] if candidates else None)
-    )
-    return ready if ready and ready.get("storage_path") else None
+    if how == "drift" and drifted is not None:
+        drifted.append(photo_id or "")
+    return clip
 
 
 def fetch_clip(assembly_id: str, i: int, c: dict[str, Any], ready: dict[str, Any] | None,
@@ -2003,6 +2077,8 @@ def cut_city_sections(
     workdir: Path,
     xfade: float,
     scale_to: list[int],
+    kept: dict[str, list[dict[str, Any]]] | None = None,
+    drifted: list[str] | None = None,
 ) -> tuple[Path, list[float], list[int], list[str], Path]:
     """A city film's picture cut section by section (phase955, see sections.py).
 
@@ -2021,7 +2097,7 @@ def cut_city_sections(
     skipped: list[str] = []
     for n, (section, idxs) in enumerate(sections.section_runs(ordered)):
         shots = [ordered[i] for i in idxs]
-        clips = [tour_clip(c, by_photo, city_row) for c in shots]
+        clips = [tour_clip(c, by_photo, city_row, kept, drifted) for c in shots]
         key = sections.section_key(section, shots, clips, (scale_to[0], scale_to[1]), xfade)
         picture = workdir / f"section-{n:02d}.mp4"
         note_path = workdir / f"section-{n:02d}.json"
@@ -2126,7 +2202,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             rows = sb_get(
                 "photo_clips",
                 {
-                    "select": "id,photo_id,engine,storage_path,status,updated_at",
+                    "select": "id,photo_id,engine,storage_path,status,updated_at,render_key",
                     "status": "eq.ready",
                     "photo_id": f"in.({','.join(chunk)})",
                     "limit": str(len(chunk) * 4),  # a photo has at most a few engines
@@ -2134,6 +2210,11 @@ def process_assembly(row: dict[str, Any]) -> None:
             )
             for r in rows:
                 by_photo.setdefault(r["photo_id"], []).append(r)
+        # Each shot plays the file of its own length and move where one was
+        # kept (phase1311): the rows are shared with every film that shows
+        # the photo, and another film may have had one rendered since.
+        kept = kept_clip_files(wanted)
+        drifted: list[str] = []
         xfade = 0.5
         scale_to = [TOUR_CANVAS_W, TOUR_CANVAS_H]
         # A city film is cut section by section (phase955): each section's
@@ -2156,11 +2237,13 @@ def process_assembly(row: dict[str, Any]) -> None:
                 )
         elif city_cut:
             out_path, durs, played_idx, skipped, first_clip = cut_city_sections(
-                assembly_id, ordered, by_photo, workdir, xfade, scale_to
+                assembly_id, ordered, by_photo, workdir, xfade, scale_to, kept, drifted
             )
         else:
             for i, c in enumerate(ordered, start=1):
-                dest = fetch_clip(assembly_id, i, c, tour_clip(c, by_photo, row), workdir)
+                dest = fetch_clip(
+                    assembly_id, i, c, tour_clip(c, by_photo, row, kept, drifted), workdir
+                )
                 if dest is None:
                     skipped.append(c.get("photo_id", ""))
                     continue
@@ -2199,6 +2282,16 @@ def process_assembly(row: dict[str, Any]) -> None:
         # It used to be built AFTER the label chain and had to be, because the
         # last label's span ran to `total` and would have been worn across the
         # card. With the labels gone it simply follows the xfade chain.
+        if drifted:
+            # Said, not refused: the film is cut as it always was. To cut it as
+            # it was made, its own clips are rendered again first (`generate`
+            # on its run, or `pnpm film:clips --remake`) — they are kept now.
+            print(
+                f"[assembly {assembly_id}] {len(drifted)} shot(s) play a clip rendered for "
+                f"another film's length or move, their own never kept: "
+                f"{', '.join(p[:8] for p in drifted[:8])}",
+                flush=True,
+            )
         lap("download")
         community_name = (row.get("place") or {}).get("name") or ""
         hero = workdir / "hero.png"
@@ -2321,6 +2414,7 @@ def process_assembly(row: dict[str, Any]) -> None:
                     storage_signed_url("agent-uploads", track_path, 3600),
                     workdir / "portrait.mp4",
                     os.environ["OPENROUTER_API_KEY"],
+                    ledger=spend_ledger.OPENROUTER_LEDGER,
                 )
                 until = total
                 out_path = portrait.overlay_portrait(
