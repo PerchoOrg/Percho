@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   HOLD_MS,
   MARK_REASONS,
+  REASON_HINTS,
   groupShots,
   heldByOther,
   isPhotoProblem,
@@ -82,6 +83,21 @@ describe('the two kinds of reason', () => {
     for (const r of ['Not this place', 'Same scene twice', 'Other: not for this film']) {
       expect(isPhotoProblem(r)).toBe(false);
     }
+  });
+
+  it('sorts the reasons added in phase1269 into his two kinds, each with what it covers', () => {
+    for (const r of [
+      'Something in the way',
+      'Mostly road or parking lot',
+      'Tells a buyer nothing',
+      'A single home',
+    ]) {
+      expect(isPhotoProblem(r)).toBe(true);
+    }
+    for (const r of ['Not what the line says', 'One too many of these']) {
+      expect(isPhotoProblem(r)).toBe(false);
+    }
+    expect(MARK_REASONS.filter((r) => !needsNote(r) && !REASON_HINTS[r])).toEqual([]);
   });
 
   it('reads the old one-word Other as not a photo problem, and asks a note of both Others', () => {

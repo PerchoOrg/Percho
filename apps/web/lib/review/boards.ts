@@ -738,6 +738,10 @@ export async function passBoard(sb: TourDb, id: string, me: string, userId: stri
   await askMac(sb, id, 'render', userId);
 }
 
+/** A mark as a photo row keeps it: the reason and the reviewer's note. */
+const rejectionOf = (r: { reason: string; note: string | null }) =>
+  `board: ${r.reason}${r.note ? ` — ${r.note}` : ''}`.slice(0, 500);
+
 /**
  * Send back the marked shots: each is rejected for THIS place (its own verdict
  * table — never `poi_photos.status`, never a delete) and the Mac re-plans
@@ -771,7 +775,7 @@ async function rejectEverywhere(
       .from('poi_photos')
       .update({
         status: 'rejected',
-        rejection_reason: `board: ${r.reason}${r.note ? ` — ${r.note}` : ''}`.slice(0, 500),
+        rejection_reason: rejectionOf(r),
         reviewed_by: me,
         reviewed_at: now,
       })
@@ -812,7 +816,7 @@ export async function sendBack(
             city_id: b.city_id as string,
             poi_photo_id: r.photo_id,
             status: 'rejected',
-            rejection_reason: `board: ${r.reason}`,
+            rejection_reason: rejectionOf(r),
             reviewed_by: me,
             reviewed_at: now,
           })),

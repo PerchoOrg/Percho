@@ -33,6 +33,8 @@ export function ShotViewer({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      // The arrows move the caret while a note is being written.
+      if (e.target instanceof HTMLInputElement) return;
       if (e.key === 'ArrowLeft' && n > 1) onGo(n - 1);
       if (e.key === 'ArrowRight' && n < last) onGo(n + 1);
     };
@@ -63,18 +65,18 @@ export function ShotViewer({
         aria-modal="true"
         aria-label={`Shot ${n}`}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-xl bg-surface md:flex-row md:overflow-hidden"
+        className="flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-xl bg-surface md:flex-row md:overflow-hidden lg:max-w-7xl"
       >
-        <div className="flex min-h-[40vh] flex-1 items-center justify-center bg-black md:h-[82vh]">
+        <div className="flex min-h-[40vh] flex-none items-center justify-center bg-black md:h-[90vh] md:flex-1">
           {shot.url ? (
             <img
               src={shot.url}
               alt={shot.label}
-              className="max-h-[60vh] max-w-full object-contain md:max-h-[82vh]"
+              className="max-h-[60vh] max-w-full object-contain md:max-h-[90vh]"
             />
           ) : null}
         </div>
-        <div className="w-full shrink-0 p-4 text-sm md:w-[320px] md:overflow-y-auto">
+        <div className="w-full shrink-0 p-4 text-sm md:w-[340px] md:overflow-y-auto lg:w-[580px]">
           <div className="mb-3 flex items-center gap-2">
             <button type="button" disabled={n <= 1} onClick={() => onGo(n - 1)} className={arrow}>
               ←
@@ -108,20 +110,8 @@ export function ShotViewer({
           ) : null}
           {say ? <p className="mt-3 mb-0 leading-snug">“{say}”</p> : null}
           {onMark ? (
-            <div className="mt-4 border-line border-t pt-2">
-              {mark ? (
-                <>
-                  <p className="m-0 text-red-700">
-                    {mark.reason}
-                    {mark.note ? `: ${mark.note}` : ''}
-                  </p>
-                  <button type="button" onClick={() => onMark(null)} className={`mt-2 ${arrow}`}>
-                    Take the mark back
-                  </button>
-                </>
-              ) : (
-                <ReasonPicker onPick={onMark} />
-              )}
+            <div className="mt-4 border-line border-t pt-3">
+              <ReasonPicker key={n} mark={mark} onPick={onMark} onClear={() => onMark(null)} wide />
             </div>
           ) : null}
         </div>

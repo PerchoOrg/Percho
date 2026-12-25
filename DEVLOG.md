@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 04:02 UTC — phase1269: why a photo is sent back — two kinds, the reasons his marks gave, a note kept with every one
+
+**Owner**, on the large view of a photo on /review: 「这个选项有点乱 分成两类 照片不好 - 根据我们之前的对话有各种原因你来加 / 照片好但是和地方不符合 你来重新补充设计这块 ui也不好看 拒绝的原因会记录note吗？」
+**Where the reasons come from**: the 800 marks in `film_board_marks` (read-only). 335 were the old one-word "Other", and their notes say the same few things over and over — a fence, net, railing, car or window in front (~100); mostly road or parking lot (~60); an empty lawn, bare dirt, treetops, a covered pool; a single house; a picture under a line about something else; a second homes aerial. His own notes were the same: 「铁栅栏不好看」「半个汽车不好看」「有杠子挡着了」「大马路」「一只鸟太写实了有点吓人」.
+**Reasons** (`board-view.ts`; labels already in use kept as written, so old marks and the Dashboard's counts still match):
+- *Bad photo — out of every film*: Something in the way · Mostly road or parking lot · Tells a buyer nothing · Sign, not the place · Blurry · Words or pins on it · People close up (an animal as the subject too) · Close-up or goods · A single home · Something else.
+- *Good photo, not for this film — other films may use it*: Not this place · Not what the line says · Same scene twice · One too many of these · Something else.
+- Each has a line of what it covers (`REASON_HINTS`), in the words the marks used. `REVIEW_CHECKLIST` (the board page's side list) carries the new ones.
+**The large view** (`ReasonPicker.tsx`, `ShotViewer.tsx`): two boxes, red and amber, one row a reason with its line under it, a dot for the one chosen; on a wide screen side by side, so all of it is seen at 1280×800 without scrolling (the panel is 580 px there, the view 90vh). Picking a reason marks the photo and the view stays open: the reason can be changed, a note written, ← → go on. The note box is always there; "Something else" waits for it (Enter marks) where it was a `window.prompt`. The arrows move the caret while a note is written.
+**The grid** (`PhotoReview.tsx`): a tap still marks the kind (once bad, twice not in this film); the label on a marked photo is now a menu of that kind's reasons, so a reason is kept without opening the photo. The label wraps where the reason is long.
+**What is recorded** (his question): every mark's reason and note in `film_board_marks`; a bad photo also in its own row (`poi_photos.rejection_reason` = `board: <reason> — <note>`, rejected, his name, so nothing brings it back). A city's own row kept the reason without the note; it keeps both now (`rejectionOf`, `boards.ts`). Until now a quick tap kept only "bad photo" / "not for this film", and a note was asked for only by Other.
+**Also**: on a phone the large view's picture box was squeezed to 40vh with the photo spilling under the panel once the panel was tall; it now takes the photo's height (`flex-none md:flex-1`).
+**Decisions**: the re-plan still reads only which photos were marked, never why — a reason is a record and a count, not an instruction. Not done: the reasons feeding the tagger; one thing for him (below).
+**Checks**: `pnpm check` — typecheck clean; lint stops on the nine errors in `lib/cities` and `lib/poi` that are on main (none in the files touched here; the review folders are clean); then tests run by hand: web 2,903 (one new: the new reasons fall in his two kinds and each has its line), mobile 1,598, nothing unreachable. Drawn on a local page outside the sign-in with made-up shots, Chrome headless, 1280×800 and 390 wide; driven through the DevTools protocol: Something else asks first and marks on Enter, a reason after it keeps the note, Take the mark back clears it, the arrows stay in the note box and move shots outside it, the grid menu changes the reason and the browser keeps it.
+**Not checked**: /review itself signed in.
+**Open, his to say**: "Not this place" is mostly a photo filed under the wrong place (River Ridge High labelled Woodstock High; a library in Dallas, Texas for Dallas, Georgia; a playground labelled dog park). As his rule stands it leaves only this film, so the next film with that school or park gets it again. Whether such a photo should be out wherever that place is shown is his call.
+**Next steps**: his look and 「合并」; then the question above.
+
 ## 2026-12-25 02:17 UTC — phase1268: the Mac mini page says what is wrong and how to mend it; services can be switched off and on; six lines of work in words; what nobody was watching
 
 **Owner**, on the page: 「显示1 problem 不知道是啥怎么修 / Recent transitions 没啥用 靠后 / Queue 能不能优化下 简洁一点 我看不懂这么多哪些有用 给点注释 除了restart还有别的操作空间吗？/ 还有别的需要monitor的吗？」
