@@ -3,6 +3,10 @@
  * `community_pick_events` and the reaction rows that `/admin/people/pages` shows.
  * Pure: the page reads the rows.
  *
+ * Every list an agent sends is read this way since phase1266 (owner
+ * 2026-12-24: 「buyer pages 可以generalize 吗」); until then only the pages made
+ * by hand for one buyer.
+ *
  * Why: the pages are a trial of one question (owner, 2026-12-17) — does a
  * shortlist picked for a buyer change what they go to see, and do they come
  * back to it. So the reading is of acts, in the order they happened: opened,
@@ -29,6 +33,13 @@ export interface ReadoutReaction {
   verdict: string | null;
   passReason: string | null;
   note: string | null;
+  /**
+   * What the row itself keeps of the visit: when the tour was played, the
+   * homes opened. All there is of a list read before acts were recorded
+   * (2026-12-18), and no more than the acts say since.
+   */
+  watchedAt?: string | null;
+  openedHomes?: readonly string[];
 }
 
 export interface ReadoutPlace {
@@ -166,10 +177,13 @@ export function readout(input: {
     return {
       ...p,
       seen: mine.length > 0,
-      played: mine.some((e) => e.kind === 'play' || e.kind === 'watch'),
+      played: Boolean(r?.watchedAt) || mine.some((e) => e.kind === 'play' || e.kind === 'watch'),
       watched: reached.length > 0 ? (Math.max(...reached) as 25 | 50 | 90) : 0,
       homesSeen: mine.some((e) => e.kind === 'homes' || e.kind === 'home'),
-      homes: new Set(mine.flatMap((e) => (e.kind === 'home' ? [String(e.detail?.home)] : []))).size,
+      homes: new Set([
+        ...(r?.openedHomes ?? []),
+        ...mine.flatMap((e) => (e.kind === 'home' ? [String(e.detail?.home)] : [])),
+      ]).size,
       answer,
       reason: answer === 'pass' ? reasonWords(r?.passReason) : null,
       note: r?.note || null,

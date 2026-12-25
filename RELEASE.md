@@ -28,6 +28,7 @@ with everything said, sent, liked and passed on.
 ### 2026-12-24
 - Admin, Review: the boards waiting are now a page of photos, ten communities at a time. Tap a photo once if it is bad, twice if it is good but not for this film; one button at the bottom passes the rest and sends the marked ones back. Every board says when it came in, and the list narrows to metro areas, cities or communities, to one city, or to a name
 - Admin, Review: a film on show opens with its photos in order and the line under each, beside the video
+- Admin, Buyers & agents: Client pages shows every page any agent sent a client, not only the few made to order — how far clients get, which places they go for and why they pass, by agent, and one page for each client with everything they did
 - Admin: a new Buyers & agents tab, where Buyer pages was. How far buyers get, what they say they want, which places hold them and where they stop; how far agents get and who has sent nothing yet; and a search box that opens one person and everything they did, visit by visit
 - Admin: Dashboard, Review, Buyers & agents and FMLS are the first four tabs
 - App: new neighborhood tours show more of the place — about twenty-five photos a tour, three to four seconds each, where the most recent ones showed fourteen. Never more than three photos of one spot, and as many of the neighborhood itself as it has good ones. A place with little history still gets its photo and a short line instead of being left out.

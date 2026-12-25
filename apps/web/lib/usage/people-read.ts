@@ -133,7 +133,7 @@ async function readAccounts(sb: TypedClient): Promise<Accounts> {
 }
 
 /** Percho's own demo accounts, the ones App Review and our walks sign in with. */
-const isDemo = (email: string | null) => /@percho\.co$/i.test(email ?? '');
+export const isDemo = (email: string | null) => /@percho\.co$/i.test(email ?? '');
 
 /** Phones an admin or a demo account ever signed in on: ours, left out unless asked for. */
 async function teamPhones(sb: TypedClient, { agents, buyers }: Accounts): Promise<Set<string>> {
@@ -171,7 +171,7 @@ export async function readDirectory(sb: TypedClient): Promise<Named[]> {
     readAllPages((from, to) =>
       sb
         .from('community_picks')
-        .select('id, client_name, agent_id, brief')
+        .select('id, client_name, agent_id')
         .order('created_at', { ascending: false })
         .range(from, to),
     ),
@@ -196,9 +196,7 @@ export async function readDirectory(sb: TypedClient): Promise<Named[]> {
       return {
         name: p.client_name,
         what: `Client of ${agent?.name ?? 'an agent'}`,
-        href: p.brief
-          ? `/admin/people/pages#list-${p.id}`
-          : `/admin/people/agent/${agent?.slug ?? ''}#list-${p.id}`,
+        href: `/admin/people/pages/${p.id}`,
       };
     }),
   ];
@@ -385,14 +383,10 @@ async function rowsOf(
 
 export interface ListSeen {
   id: string;
-  title: string | null;
   client: string;
   agent: string;
   agentSlug: string | null;
-  code: string;
   draft: boolean;
-  /** Made for one buyer, with a page of its own to read on. */
-  brief: boolean;
   communities: number;
   sentAt: string;
   openedAt: string | null;
@@ -412,9 +406,7 @@ async function readLists(
       ? await readAllPages((from, to) =>
           sb
             .from('community_picks')
-            .select(
-              'id, title, client_name, agent_id, code, draft, brief, community_ids, city_ids, sent_at, opened_at',
-            )
+            .select('id, client_name, agent_id, draft, community_ids, city_ids, sent_at, opened_at')
             .eq('agent_id', of.agentId)
             .order('created_at', { ascending: false })
             .range(from, to),
@@ -422,9 +414,7 @@ async function readLists(
       : await inChunks(of.ids, (part) =>
           sb
             .from('community_picks')
-            .select(
-              'id, title, client_name, agent_id, code, draft, brief, community_ids, city_ids, sent_at, opened_at',
-            )
+            .select('id, client_name, agent_id, draft, community_ids, city_ids, sent_at, opened_at')
             .in('id', part),
         );
   const reactions = await inChunks(
@@ -438,13 +428,10 @@ async function readLists(
     const agent = agentOf.get(p.agent_id);
     return {
       id: p.id,
-      title: p.title,
       client: p.client_name,
       agent: agent?.name ?? 'An agent',
       agentSlug: agent?.slug ?? null,
-      code: p.code,
       draft: p.draft,
-      brief: p.brief !== null,
       communities: p.community_ids.length + p.city_ids.length,
       sentAt: p.sent_at,
       openedAt: p.opened_at,

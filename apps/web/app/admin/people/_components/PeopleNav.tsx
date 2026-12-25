@@ -13,7 +13,7 @@ import { useState } from 'react';
 const TABS = [
   { href: '/admin/people', words: 'Buyers', owns: /^\/admin\/people($|\/buyer)/ },
   { href: '/admin/people/agents', words: 'Agents', owns: /^\/admin\/people\/agent/ },
-  { href: '/admin/people/pages', words: 'Buyer pages', owns: /^\/admin\/people\/pages/ },
+  { href: '/admin/people/pages', words: 'Client pages', owns: /^\/admin\/people\/pages/ },
 ];
 
 export function PeopleNav({ directory }: { directory: Named[] }) {
