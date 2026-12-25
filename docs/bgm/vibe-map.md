@@ -1,52 +1,47 @@
-# BGM Vibe Map
+# Music for the films
 
-**Last updated**: 2026-07-19
+**Last updated**: 2026-12-25 (phase1290)
 
-The render worker picks a random background track for every generated
-listing video. Tracks live under `scripts/render-worker/bgm/warm-acoustic/`.
-`worker.pick_bgm()` picks uniformly at random from that single bucket.
+Where it lives: the public Storage bucket `bgm` (`acoustic/`, `piano/`,
+`electronic/`), with `_state/state.json` beside it — what is approved, pending,
+rejected or retired, and each track's title, style and length. The files as they
+were before levelling are in `_originals/`. The render workers copy the bucket
+every 15 minutes (`scripts/render-worker/pull-bgm.sh`).
 
-## SOP (from owner)
+## What a track must be
 
-Real-estate video music must feel like premium home-tour production —
-never like a nightclub or a coffee-shop playlist.
+Instrumental, steady from beginning to end, quiet enough to sit under a voice:
+no vocals, no swells, no drops, no big finish. Heard on a phone speaker, so the
+tune sits above a light bass. 100 s or longer — a community film runs to about
+97 s, and a shorter track plays twice. Every track is at −16 LUFS.
 
-**Use** — instrumental, tempo 80–100 BPM, Intro→Verse→Outro (no loops),
-natural fade-out. Video length 45s / 60s / 90s.
+## Which track a film gets
 
-**Do NOT use** — Jazz, Pop, HipHop, Rock, Vocal tracks, EDM drops,
-"boom" hits, cinematic swells that hijack attention. Music is the
-supporting layer; the home is the star.
+`chooseBgm` in `lib/poi/tour-steps/plan.ts`, with the rules in `lib/bgm/`:
 
-## Active bucket
+1. Never one that is pending, rejected or retired, nor one shorter than the film.
+2. One that no other film of its city has, films only planned counted too
+   (`in-use.ts`).
+3. Among those the styles take turns, and one that suits the place has three
+   turns more (`stylesForPlace` in `styles.ts`): strings for a golf course, a
+   harp for a lake, soft keys for a place on foot.
+4. Then the one the library has used least.
 
-Only one bucket is production-approved:
+A film that went out keeps its track unless a film of its city has it too and
+another is heard less there. A home for sale follows its age and price instead,
+and no other home of its community has the same track while there is a choice.
 
-| Bucket          | Target | Vibe                                                    | Property fit                                   |
-| --------------- | -----: | ------------------------------------------------------- | ---------------------------------------------- |
-| `warm-acoustic` |     10 | Acoustic guitar, ukulele, hand percussion. Cozy, human. | All property types — safe universal default.   |
+## Adding music
 
-**Current inventory**: 10 / 10 (Kevin MacLeod / incompetech.com).
+`scripts/admin/bgm-styles.ts`: `make` → `hear` → `upload` (pending) → the owner
+listens → `approve`. A track is $0.10. Tracks of one style sound close to each
+other, so more variety means another style, not more of one. For files from
+elsewhere, `/admin/pipeline/bgm`, then `measure-bgm.ts --level`; the licence must
+allow commercial use, and a Kevin MacLeod track (CC BY 4.0) must be named on
+`/credits`.
 
-## Rejected buckets
+## Changing the music of films on show
 
-The following buckets were trialed and pulled from production. They
-consistently violated the SOP — the music led the video instead of
-supporting it. `worker.pick_bgm()` no longer reads from them.
-
-- `modern-corporate` — clean piano + light pads. Even the "restrained"
-  tracks read as ad-music; hijacks attention.
-- `luxury-ambient` — sparse piano + soft strings. Ends up feeling
-  cinematic / trailer-y on longer pans.
-- `chill-electronic` — organic electronic. Any beat, however mellow,
-  pulls the eye away from the home.
-- `cinematic` — sweeping strings. SOP-explicit "cinematic swells" fail.
-
-Files may stay on disk in `_archive/` for reference; the worker skips
-them regardless.
-
-## Sources
-
-Active tracks are **Kevin MacLeod / incompetech.com**, licensed
-**Creative Commons: By Attribution 4.0**. Full track-level attribution
-in `scripts/render-worker/bgm/manifest.json`.
+`scripts/admin/swap-film-music.ts`: the picture is taken from the cut on show and
+only the sound is made again — 20–40 s a film, no model called. Each time costs
+the picture one more pass of compression, so not over and over.
