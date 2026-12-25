@@ -104,8 +104,8 @@ POLL_IDLE_SEC = 5
 
 # "Restart when free" on the admin's Mac mini page (phase1268): the Mac's
 # reporter writes this file, and a worker that finds it newer than its own
-# start ends between two jobs. launchd starts it again on the newest code, and
-# no render is thrown away. `DRAIN_FILE` in apps/web/lib/worker-hub/host.ts.
+# start ends between two jobs. The reporter starts it again within half a minute,
+# on the newest code, and no render is thrown away. `DRAIN_FILE` in apps/web/lib/worker-hub/host.ts.
 DRAIN_FILE = Path.home() / ".config" / "percho" / "render-drain"
 BOOTED_AT = time.time()
 

@@ -438,8 +438,9 @@ export async function tailLog(path: string, opts: ParseLogOptions = {}): Promise
 
 /**
  * A render worker compares this file's time with its own start between two
- * jobs, and ends when it is newer; launchd starts it again (`drain_asked` in
- * `scripts/render-worker/worker.py`).
+ * jobs, and ends when it is newer (`drain_asked` in
+ * `scripts/render-worker/worker.py`); the reporter's next look starts it again
+ * (`toStart`), as launchd by itself does not.
  */
 const DRAIN_FILE = join(homedir(), '.config', 'percho', 'render-drain');
 

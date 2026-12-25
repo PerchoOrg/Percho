@@ -93,6 +93,28 @@ export function problemsFrom(
   return out;
 }
 
+/**
+ * The services to start again (phase1270): up all day by their nature, held
+ * by launchd, switched off by nobody — and not running. KeepAlive should have
+ * them back, and on this Mac does not: launchd puts off every start it was not
+ * asked for by name ("pended nondemand spawn = inefficient"), so on 2026-12-25
+ * nine render workers that had ended stayed down until they were kicked. The
+ * reporter is not among them: it is what does the starting.
+ */
+export function toStart(processes: readonly ProcessSnapshot[]): string[] {
+  return processes
+    .filter(
+      (p) =>
+        p.installed &&
+        !p.running &&
+        !p.off &&
+        p.loaded !== false &&
+        !p.schedule &&
+        p.id !== 'mac-report',
+    )
+    .map((p) => p.id);
+}
+
 /** Seconds since the Mac last reported; null when it never has. */
 export function reportAgeSec(reportedAt: string | null, now: number): number | null {
   if (!reportedAt) return null;
