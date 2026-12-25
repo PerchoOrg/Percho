@@ -506,9 +506,10 @@ change the size of what it changes. The map is `apps/web/lib/content/parts.ts`
    Change what a prompt asks and `versions.test.ts` fails until the wording
    has a row: the next number, the moment, what changed, in English and
    Chinese. Change what a film or a page comes out as by RULES (a plan rule, a
-   page rule) and add the row by hand, in the same commit. A step writes the
-   version it worked with to `content_stamps`; never write a stamp for work
-   that was not done.
+   page rule) and add the row by hand, in the same commit. Mark the row
+   `noRedo` when a place made with the version before comes out the same: no
+   place is counted behind for it. A step writes the version it worked with
+   to `content_stamps`; never write a stamp for work that was not done.
 3. **A new version is for new content.** Places already made stay as they are
    until the owner orders that part made again, quoted by count and price
    first. "Which places are behind version N of part X" is a read of the

@@ -16,6 +16,7 @@
  * (`content_stamps`, a few thousand rows a level) reduced to the newest of a
  * place and track. Plain objects, so the answer can be kept.
  */
+import { PARTS, LEVELS as PART_LEVELS } from '@/lib/content/parts';
 import { type TrackKey, redoFrom } from '@/lib/content/versions';
 import type { KindCoverage, TargetState } from '@/lib/fmls-stats/coverage';
 import { readCoverage } from '@/lib/fmls-stats/coverage-read';
@@ -59,20 +60,26 @@ export interface Production {
   census: Record<string, VersionCount[]>;
   /** `<level>:<place id>` → track → the version its newest making stands on. */
   stamps: Record<string, Record<string, number>>;
+  /** The same for places with a film on show: the version that film and its page stand on. */
+  shown: Record<string, Record<string, number>>;
 }
 
 /** A board a person or the Mac is still working on. */
 const OPEN_BOARD = new Set(['review', 'fixing', 'rendering', 'watch', 'live']);
 
-/** The tracks that are a film's: on show, a place stands on the run its film was cut from. */
-const OF_A_FILM = new Set<string>([
-  'research',
-  'city.research',
-  'area.research',
-  'plan.rules',
-  'city.film.rules',
-  'area.film.rules',
-]);
+/**
+ * The tracks that are a film's — every part but the page's: on show, a place
+ * stands on the run its film was cut from, not on a newer making that waits
+ * for a board.
+ */
+const OF_A_FILM = new Set<string>(
+  PARTS.filter((p) => p.layer && p.layer !== 'page').flatMap((p) =>
+    PART_LEVELS.flatMap((level) => {
+      const at = p.at[level];
+      return [...(at?.tracks ?? []), ...Object.values(at?.stamps ?? {}).flat()];
+    }),
+  ),
+);
 
 interface Stamp {
   level: Level;
@@ -90,7 +97,7 @@ interface Stamp {
 export function census(
   stamps: readonly Stamp[],
   shown: ReadonlyMap<string, string>,
-): Pick<Production, 'census' | 'stamps'> {
+): Pick<Production, 'census' | 'stamps' | 'shown'> {
   const newest = new Map<string, Stamp>();
   const onShow = new Map<string, Stamp>();
   for (const s of stamps) {
@@ -103,6 +110,7 @@ export function census(
     }
   }
   const byPlace: Record<string, Record<string, number>> = {};
+  const byShown: Record<string, Record<string, number>> = {};
   const counts = new Map<string, Map<number, VersionCount>>();
   const bump = (track: string, v: number, which: 'all' | 'show') => {
     const of = counts.get(track) ?? new Map<number, VersionCount>();
@@ -121,9 +129,13 @@ export function census(
     // A film's track on show is the film's run's, when that run has a stamp of it.
     const playing = OF_A_FILM.has(s.track) ? (onShow.get(k) ?? s) : s;
     bump(s.track, playing.version, 'show');
+    const on = byShown[place] ?? {};
+    byShown[place] = on;
+    on[s.track] = playing.version;
   }
   return {
     stamps: byPlace,
+    shown: byShown,
     census: Object.fromEntries(
       [...counts].map(([track, of]) => [track, [...of.values()].sort((a, b) => b.v - a.v)]),
     ),
