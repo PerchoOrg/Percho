@@ -96,6 +96,7 @@ describe('what the Mac runs for a board (phase1308)', () => {
     ]);
     expect(steps(boardTourArgs('render', { ...of, city: false }))).toEqual([
       'generate',
+      'facts',
       'explore',
       'assemble',
     ]);

@@ -1,9 +1,10 @@
 'use client';
 
 /**
- * A community's facts under its photos (phase1288): the two lists its page
- * has, each line with the sentence a buyer opens and the page it came from.
- * A tap marks one to leave out.
+ * A place's facts under its photos (phase1288): the two lists its page has,
+ * each line with the sentence a buyer opens and the page it came from. A tap
+ * marks one to leave out. A city's and a metro area's are shown the same way
+ * (phase1307); theirs are on no page yet.
  */
 import type { BoardDetail } from '@/lib/review/boards';
 import type { BoardFacts } from '@/lib/review/facts';
@@ -34,7 +35,7 @@ export function BoardFactsList({
     <div className="mt-3 border-line border-t pt-2.5">
       <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink2">
         <span>
-          {facts.onPage ? w.factsOnPage : w.factsToCome}
+          {facts.kept ? w.factsKept : facts.onPage ? w.factsOnPage : w.factsToCome}
           {onTap ? ` · ${w.factsTap}` : ''}
         </span>
         {children}
@@ -114,7 +115,8 @@ export function FactsOnShow({ board }: { board: BoardDetail }) {
     .map((f) => f.line)
     .filter((l) => out.has(l));
   const takeOff = async () => {
-    if (!window.confirm(w.confirmFacts(lines.length))) return;
+    const kept = board.facts?.kept;
+    if (!window.confirm((kept ? w.confirmFactsKept : w.confirmFacts)(lines.length))) return;
     setBusy(true);
     setError(null);
     const r = await boardAction(board.id, { action: 'drop-facts', lines });
@@ -141,7 +143,7 @@ export function FactsOnShow({ board }: { board: BoardDetail }) {
           onClick={takeOff}
           className="rounded-lg border border-red-700 px-3 py-1 font-semibold text-red-700 text-sm hover:bg-red-700 hover:text-white disabled:opacity-50"
         >
-          {busy ? w.sending : w.takeFactsOff(lines.length)}
+          {busy ? w.sending : (board.facts?.kept ? w.leaveFactsOut : w.takeFactsOff)(lines.length)}
         </button>
       ) : null}
       {error ? <span className="text-red-700">{error}</span> : null}

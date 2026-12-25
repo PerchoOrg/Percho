@@ -134,12 +134,17 @@ interface As {
   inPlainWords?: boolean;
   /** As it was found, before it is worded to fit a row. */
   anyLength?: boolean;
+  /**
+   * A city's or a metro area's fact (`wider-facts.ts`, phase1307): a pool there
+   * is the city's own, not the amenity every subdivision lists.
+   */
+  wider?: boolean;
 }
 
 function lineOf(
   raw: unknown,
   list: 'good' | 'watch',
-  { inPlainWords, anyLength }: As,
+  { inPlainWords, anyLength, wider }: As,
 ): TourOwnLine | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -153,7 +158,7 @@ function lineOf(
   if (PORTAL.test(source)) return null;
   if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;
   if (CLAIMS_A_ZONE.test(line) || CLAIMS_A_ZONE.test(why)) return null;
-  if (list === 'good' && !inPlainWords && USUAL.test(line)) return null;
+  if (list === 'good' && !inPlainWords && !wider && USUAL.test(line)) return null;
   return { line, why, source };
 }
 

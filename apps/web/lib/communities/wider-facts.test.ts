@@ -1,0 +1,152 @@
+/** A city's and a metro area's facts: how they are asked for and worded (phase1307). */
+import { describe, expect, it } from 'vitest';
+import { NOT_WORTH_A_LINE, PLAIN_FACT_RULES } from './own-lines';
+import { checkPrompt, wordFacts } from './plain-facts';
+import {
+  FACTS_WORDS,
+  buildAreaFactsPrompt,
+  buildCityFactsPrompt,
+  printedOnCityPage,
+} from './wider-facts';
+
+describe('a city’s ask', () => {
+  const prompt = buildCityFactsPrompt({
+    name: 'Milltown',
+    state: 'GA',
+    county: 'Mill County',
+    website: 'https://milltown.example',
+    printed: {
+      rankings: ['#3 Best Places to Live in Georgia'],
+      history: ['1857 The mill opens'],
+      planning: ['A new town green'],
+    },
+  });
+
+  it('names the city, its county once and its site', () => {
+    expect(prompt).toContain(
+      'City: Milltown, GA (Mill County)\nIts website: https://milltown.example',
+    );
+  });
+
+  it('is told what the page prints already, so that none of it comes back as a fact', () => {
+    expect(prompt).toContain('- Its rankings: #3 Best Places to Live in Georgia');
+    expect(prompt).toContain('- Its history: 1857 The mill opens');
+    expect(prompt).toContain('- Planned or being built: A new town green');
+    expect(buildCityFactsPrompt({ name: 'Milltown', state: null })).not.toContain('- Its rankings');
+  });
+
+  it('looks for the eight things, five a side, and never for who lives there or how good the schools are', () => {
+    expect(prompt.match(/^- /gm)?.length).toBe(3 + 8);
+    expect(prompt).toContain('Up to 5 things living in this city gives');
+    expect(prompt).toContain('city limits and the mailing address');
+    expect(prompt).toMatch(
+      /Never who lives there, crime, how good the schools are, a home price, a drive\s+time or a ranking/,
+    );
+    expect(prompt).toContain('{"good":[{"line":"","why":"","source":');
+  });
+});
+
+describe('a metro area’s ask', () => {
+  const prompt = buildAreaFactsPrompt({
+    name: 'Greater Milltown',
+    coreCity: 'Milltown',
+    state: 'GA',
+    censusName: 'Milltown-Oldtown, GA-AL',
+    states: ['GA', 'AL'],
+    counties: 12,
+  });
+
+  it('says which area it is, by the Census Bureau’s name and its reach', () => {
+    expect(prompt).toContain(
+      'Area: Greater Milltown (Milltown, GA); the Census Bureau\'s "Milltown-Oldtown, GA-AL" metropolitan area, 12 counties; it reaches into AL',
+    );
+    expect(buildAreaFactsPrompt({ name: 'Greater Milltown', state: null })).toContain(
+      'Area: Greater Milltown\n',
+    );
+  });
+
+  it('looks for the nine things a family from another state learns in its first year', () => {
+    expect(prompt.match(/^- /gm)?.length).toBe(9);
+    expect(prompt).toContain('bringing a car');
+    expect(prompt).toContain('must be so across the area, or name the counties it is so in');
+  });
+});
+
+describe('printedOnCityPage', () => {
+  it('reads a city’s fundamentals as a few words each, and nothing from what is not a profile', () => {
+    expect(
+      printedOnCityPage({
+        rankings: [
+          { rank: '#3', title: 'Best Places to Live', scope: 'in Georgia' },
+          'not a ranking',
+        ],
+        history: [
+          { year: '1857', short: 'The mill opens' },
+          { year: '1901', text: 'A long sentence of history.' },
+        ],
+        planning: [
+          { title: 'A new town green' },
+          { title: 'A new town green' },
+          { text: 'no title' },
+        ],
+      }),
+    ).toEqual({
+      rankings: ['#3 Best Places to Live in Georgia'],
+      history: ['1857 The mill opens', '1901 A long sentence of history.'],
+      planning: ['A new town green'],
+    });
+    expect(printedOnCityPage(null)).toEqual({ rankings: [], history: [], planning: [] });
+    expect(printedOnCityPage('a string')).toEqual({ rankings: [], history: [], planning: [] });
+  });
+});
+
+describe('the plain words, by level', () => {
+  it('leaves a community’s rules word for word what they were', () => {
+    expect(FACTS_WORDS.community.rules).toBe(PLAIN_FACT_RULES);
+    expect(FACTS_WORDS.community.notWorth).toBe(NOT_WORTH_A_LINE);
+  });
+
+  it('holds a city’s "true of nearly every" against the cities near it, and an area’s against other metro areas', () => {
+    expect(FACTS_WORDS.city.notWorth).toContain('nearly every city near it');
+    expect(FACTS_WORDS.area.notWorth).toContain('nearly every large metro area in the country');
+    const pair = [
+      {
+        id: 'f1',
+        neighbourhood: 'Milltown',
+        source_line: 'a',
+        source_why: 'b',
+        line: 'c',
+        why: 'd',
+      },
+    ];
+    expect(checkPrompt(pair, 'city')).toContain('"city": "Milltown"');
+    expect(checkPrompt(pair, 'city')).toContain('When only part of the city is meant');
+    expect(checkPrompt(pair, 'area')).toContain('"area": "Milltown"');
+    expect(checkPrompt(pair)).toContain('"neighbourhood": "Milltown"');
+  });
+
+  it('words a city’s pool where a subdivision’s would be the usual amenity', async () => {
+    const pool = {
+      side: 'good' as const,
+      place: 0,
+      line: 'Residents swim at city pools for less',
+      why: 'The city charges residents half the visitor rate.',
+      source: 'https://milltown.example/parks',
+    };
+    const ask = async (prompt: string) =>
+      /hold each rewrite/i.test(prompt)
+        ? '{"facts":[{"id":"f1","verdict":"ok"}]}'
+        : '{"facts":[{"id":"f1","side":"good","line":"City pools cost residents less","why":"Half the visitor rate."}]}';
+    const asCity = await wordFacts(
+      [{ id: 'f1', neighbourhood: 'Milltown', fact: pool }],
+      ask,
+      'city',
+    );
+    expect(asCity.get('f1')).toMatchObject({
+      plain_line: 'City pools cost residents less',
+      left_out: null,
+    });
+    const asCommunity = await wordFacts([{ id: 'f1', neighbourhood: 'Mill Run', fact: pool }], ask);
+    expect(asCommunity.get('f1')).toMatchObject({ plain_line: null, left_out: 'rule' });
+  });
+});

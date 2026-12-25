@@ -1,4 +1,4 @@
-import { factRows } from '@/lib/communities/facts-store';
+import { factRows, factRowsOf } from '@/lib/communities/facts-store';
 /** A community's facts on /review: which are shown, and what dropping one does (phase1288). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { packFacts, tapFact, unpackFacts } from './fact-marks';
@@ -161,5 +161,66 @@ describe('the marks kept in the browser', () => {
     expect([...(unpackFacts(packFacts(one)).get('a') ?? [])]).toEqual(['x', 'y']);
     expect(packFacts(tapFact(tapFact(one, 'a', 'x'), 'a', 'y'))).toBe('[]');
     for (const bad of [null, '{', '{"a":1}', '[1,["a",2]]']) expect(unpackFacts(bad).size).toBe(0);
+  });
+});
+
+describe('a city’s and a metro area’s facts', () => {
+  const cityBoard = {
+    id: 'b',
+    kind: 'city',
+    community_id: null,
+    city_id: 'mill',
+    run_id: 'r',
+    state: 'review',
+  };
+  const areaBoard = { ...cityBoard, id: 'a', kind: 'area', city_id: null, metro_area_id: 'metro' };
+  const of = (
+    level: 'city' | 'area',
+    place: string,
+    lines: string[],
+    at = '2026-12-25T00:00:00Z',
+  ) => factRowsOf(level, place, { good: lines.map(fact) }, 'facts', at) as unknown as Row[];
+  const shown = async (b: Parameters<typeof readFacts>[1][number]) => {
+    const f = (await readFacts(db(t), [b])).get(b.id);
+    return f && [f.kept, f.onPage, f.good.map((x) => x.line)];
+  };
+  beforeEach(() => {
+    t = {
+      city_facts: of('city', 'mill', ['No city property tax', 'Own school district']),
+      metro_area_facts: of('area', 'metro', ['Free pre-K by lottery']),
+    };
+  });
+
+  it('are shown under its board from its own table, kept and on no page', async () => {
+    expect(await shown(cityBoard)).toEqual([
+      true,
+      false,
+      ['No city property tax', 'Own school district'],
+    ]);
+    expect(await shown(areaBoard)).toEqual([true, false, ['Free pre-K by lottery']]);
+    // A board of a place with none shows none.
+    expect(await shown({ ...cityBoard, city_id: 'elsewhere' })).toBeUndefined();
+  });
+
+  it('are marked on their rows, and a marked one stays out when found again in the same words', async () => {
+    expect(await dropFacts(db(t), cityBoard, 'me', ['Own school district'])).toBe(true);
+    expect(await shown(cityBoard)).toEqual([true, false, ['No city property tax']]);
+    expect(t.city_facts?.map((r) => [r.line, r.dropped_by ?? null])).toEqual([
+      ['No city property tax', null],
+      ['Own school district', 'me'],
+    ]);
+    // Asked again: the newest answer has it once more, and it is still off.
+    t.city_facts?.push(
+      ...of(
+        'city',
+        'mill',
+        ['Own school district', 'Trash is yours to hire'],
+        '2026-12-26T00:00:00Z',
+      ),
+    );
+    expect(await shown(cityBoard)).toEqual([true, false, ['Trash is yours to hire']]);
+    // Marked twice is marked once; a line that is not shown changes nothing.
+    expect(await dropFacts(db(t), cityBoard, 'me', ['Own school district'])).toBe(true);
+    expect(await dropFacts(db(t), cityBoard, 'me', ['Never shown'])).toBe(false);
   });
 });

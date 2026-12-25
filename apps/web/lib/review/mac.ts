@@ -91,7 +91,7 @@ export function boardTourArgs(
       'tour',
       of.slug,
       '--steps',
-      'research,resolve,photos,ingest,listings,schools,tag,around,plan',
+      'research,facts,resolve,photos,ingest,listings,schools,tag,around,plan',
       '--fresh',
     ];
   }
@@ -103,7 +103,9 @@ export function boardTourArgs(
         '--run',
         of.runId,
         '--steps',
-        'generate,explore,assemble',
+        // `facts` before the page (phase1307): nothing for a community asked at
+        // its board; the ask, for one that was never asked or whose ask failed.
+        'generate,facts,explore,assemble',
         '--off-air',
         // No new paid clip (owner 2026-12-19: 「不用新的seedance 我觉得
         // 效果很一般 很假 不如一张好看的高清照片」); one already made is reused.

@@ -8,18 +8,84 @@
  * those, and one whose film is not on show yet is shown what its page will be
  * built from: the newest answer in `community_facts`, in plain words where
  * they are written (`facts-store.ts`).
+ *
+ * A city's and a metro area's facts are shown the same way since phase1307,
+ * from their own tables. They are on no page yet, so there is nothing to take
+ * off one: a fact marked is marked on its row (`dropped_at`), and stays out of
+ * this list and of any page built later, found again in the same words or not.
  */
-import { type FactRow, factsToCome } from '@/lib/communities/facts-store';
+import {
+  type AnyFactRow,
+  FACTS_AT,
+  type FactRow,
+  droppedLines,
+  factsToCome,
+  newestAnswer,
+  placeOf,
+} from '@/lib/communities/facts-store';
 import type { OwnLines } from '@/lib/communities/own-lines';
+import type { FactsLevel } from '@/lib/communities/wider-facts';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import type { Json } from '@/lib/supabase/database.types';
 
 export interface BoardFacts extends OwnLines {
   /** On the community's page now; else they go on it once the board is passed. */
   onPage: boolean;
+  /** A city's or a metro area's: kept, and on no page yet. */
+  kept?: true;
 }
 
-type Of = { id: string; community_id: string | null; run_id: string; state: string };
+type Of = {
+  id: string;
+  /** A board's kind is its film's; one read before phase1303 is a community's. */
+  kind?: string;
+  community_id: string | null;
+  city_id?: string | null;
+  metro_area_id?: string | null;
+  run_id: string;
+  state: string;
+};
+
+/** The level and place of a city's or a metro area's board; null for a community's. */
+function widerOf(b: Of): { level: Exclude<FactsLevel, 'community'>; place: string } | null {
+  if (b.kind === 'city' && b.city_id) return { level: 'city', place: b.city_id };
+  if (b.kind === 'area' && b.metro_area_id) return { level: 'area', place: b.metro_area_id };
+  return null;
+}
+
+/**
+ * A level's table and its column for the place, typed as the city's: the two
+ * are column-for-column mirrors, and supabase-js types a query from one table
+ * name (as `tour-steps/scope.ts` does for the film tables).
+ */
+const widerTable = (level: Exclude<FactsLevel, 'community'>) => ({
+  table: FACTS_AT[level].table as 'city_facts',
+  id: FACTS_AT[level].id as 'city_id',
+});
+
+/** Every row kept for these cities or metro areas, by place. */
+async function widerRows(
+  sb: TourDb,
+  level: Exclude<FactsLevel, 'community'>,
+  places: string[],
+): Promise<Map<string, AnyFactRow[]>> {
+  const out = new Map<string, AnyFactRow[]>();
+  if (places.length === 0) return out;
+  const { table, id } = widerTable(level);
+  const { data, error } = await sb.from(table).select('*').in(id, places);
+  if (error) throw new Error(error.message);
+  for (const row of (data ?? []) as AnyFactRow[]) {
+    const place = placeOf(level, row);
+    out.set(place, [...(out.get(place) ?? []), row]);
+  }
+  return out;
+}
+
+/** A city's or an area's facts as a reviewer is shown them: the newest answer's, less the marked. PURE. */
+export function widerFacts(rows: readonly AnyFactRow[]): BoardFacts | null {
+  const kept = withoutDropped(factsToCome(rows), droppedLines(rows));
+  return kept ? { ...kept, onPage: false, kept: true } : null;
+}
 
 const keyOf = (line: string) => line.trim().toLowerCase();
 const count = (f: OwnLines) => f.good.length + f.watch.length;
@@ -107,7 +173,51 @@ export async function readFacts(
     const kept = all && withoutDropped(all, dropped.get(b.community_id as string) ?? []);
     if (all && kept) out.set(b.id, { ...kept, onPage: all.onPage });
   }
+  for (const level of ['city', 'area'] as const) {
+    const of = boards.flatMap((b) => {
+      const w = widerOf(b);
+      return w?.level === level ? [{ id: b.id, place: w.place }] : [];
+    });
+    const rows = await widerRows(sb, level, [...new Set(of.map((b) => b.place))]);
+    for (const b of of) {
+      const shown = widerFacts(rows.get(b.place) ?? []);
+      if (shown) out.set(b.id, shown);
+    }
+  }
   return out;
+}
+
+/**
+ * A city's or an area's facts a reviewer marked: marked on their rows. False,
+ * and nothing done, when a line is not among the ones shown — the place was
+ * asked again since the page was opened.
+ */
+async function dropWider(
+  sb: TourDb,
+  { level, place }: { level: Exclude<FactsLevel, 'community'>; place: string },
+  by: string,
+  lines: readonly string[],
+): Promise<boolean> {
+  const { table, id } = widerTable(level);
+  const rows = (await widerRows(sb, level, [place])).get(place) ?? [];
+  const gone = new Set(droppedLines(rows).map(keyOf));
+  // A fact is shown by its plain words where they are written, else as found.
+  const shown = new Map(newestAnswer(rows).map((r) => [keyOf(r.plain_line ?? r.line), r]));
+  if (lines.some((l) => !shown.has(keyOf(l)) && !gone.has(keyOf(l)))) return false;
+  const at = new Date().toISOString();
+  for (const k of new Set(lines.map(keyOf))) {
+    const row = shown.get(k);
+    if (!row || row.dropped_at) continue;
+    const { error } = await sb
+      .from(table)
+      .update({ dropped_at: at, dropped_by: by })
+      .eq(id, place)
+      .eq('answer', row.answer)
+      .eq('side', row.side)
+      .eq('place', row.place);
+    if (error) throw new Error(error.message);
+  }
+  return true;
 }
 
 /**
@@ -123,6 +233,8 @@ export async function dropFacts(
   by: string,
   lines: readonly string[],
 ): Promise<boolean> {
+  const wider = widerOf(board);
+  if (wider) return dropWider(sb, wider, by, lines);
   const community = board.community_id;
   if (!community) return false;
   const [all, before] = await Promise.all([allFacts(sb, [board]), droppedOf(sb, [community])]);

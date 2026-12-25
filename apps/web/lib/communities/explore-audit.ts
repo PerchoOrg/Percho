@@ -55,8 +55,21 @@ export interface ExploreIssues {
 
 export function exploreIssues(
   c: ExploreSubject,
-  /** The cover is cut from the film, so the step that runs before it cannot ask. */
-  { cover = true }: { cover?: boolean } = {},
+  {
+    cover = true,
+    factsAsked,
+  }: {
+    /** The cover is cut from the film, so the step that runs before it cannot ask. */
+    cover?: boolean;
+    /**
+     * Whether the community was ever asked for its facts alone (`factsAsked`,
+     * `facts-ask.ts`; phase1307). A page that prints none is held back when it
+     * was not — the `facts` step has not run, or its ask failed — and let
+     * through when it was: asked, and nothing found or nothing fit to print.
+     * A caller that has not read it leaves it out, and nothing is held.
+     */
+    factsAsked?: boolean;
+  } = {},
 ): ExploreIssues {
   const blocking: string[] = [];
   const warnings: string[] = [];
@@ -77,6 +90,13 @@ export function exploreIssues(
   if (links.length < MIN_LINKS) blocking.push(`${links.length} links (under ${MIN_LINKS})`);
   const missing = LINK_GROUPS.filter((g) => !links.some((l) => l.group === g));
   if (missing.length > 0) blocking.push(`no ${missing.join(' / ')} links`);
+
+  const facts = (p.facts?.good.length ?? 0) + (p.facts?.watch.length ?? 0);
+  if (facts === 0) {
+    if (factsAsked === false)
+      blocking.push('no facts, and never asked for them (pnpm tour <slug> --steps facts)');
+    else warnings.push(factsAsked ? 'no facts: asked, none to print' : 'no facts on the page');
+  }
 
   if (!p.estimate) warnings.push('no own home-value estimate');
   if (!links.some((l) => l.group === 'Homes' && l.label === 'Redfin'))

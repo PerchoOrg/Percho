@@ -23,6 +23,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
+import { factsAskedAmong } from '../../apps/web/lib/communities/facts-ask.js';
 
 const LINKS = process.argv.includes('--links');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -103,10 +104,16 @@ async function main() {
   }
   rows.sort((a, b) => a.slug.localeCompare(b.slug));
 
+  // A page with no facts is held only where the community was never asked (phase1307).
+  const asked = await factsAskedAmong(
+    sb,
+    'community',
+    rows.map((r) => r.id),
+  );
   let held = 0;
   let warned = 0;
   for (const r of rows) {
-    const { blocking, warnings } = exploreIssues(r);
+    const { blocking, warnings } = exploreIssues(r, { factsAsked: asked.has(r.id) });
     if (blocking.length > 0) held += 1;
     if (warnings.length > 0) warned += 1;
     if (blocking.length > 0) console.log(`FAIL ${r.slug} — ${blocking.join('; ')}`);

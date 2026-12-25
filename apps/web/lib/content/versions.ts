@@ -250,6 +250,34 @@ export const TRACKS = {
       },
     ],
   },
+  'city.facts.ask': {
+    kind: 'prompt',
+    en: 'A city’s facts: how they are asked for',
+    zh: '城市 Facts：怎么问',
+    versions: [
+      {
+        v: 1,
+        key: 'a49266d',
+        since: '2026-12-25T22:08',
+        en: 'An ask of its own after the city’s figures: eight things to look for that the next city over does not have, five a side; told what the page prints already.',
+        zh: '在城市底数之后单独问：按八项清单找「隔壁城市没有的」，每边最多 5 条；告诉它页面上已有什么，不重复。',
+      },
+    ],
+  },
+  'city.facts.words': {
+    kind: 'prompt',
+    en: 'A city’s facts: how they are put in plain words',
+    zh: '城市 Facts：白话改写',
+    versions: [
+      {
+        v: 1,
+        key: '4715de5',
+        since: '2026-12-25T22:08',
+        en: 'The community’s two runs, with a city’s examples; left out when true of nearly every city near it.',
+        zh: '沿用 community 的两轮改写，换成城市的例子；「附近每个城市都这样」的不放。',
+      },
+    ],
+  },
   'city.film.rules': {
     kind: 'rules',
     en: 'A city’s film: its script and its board',
@@ -300,6 +328,34 @@ export const TRACKS = {
         since: '2026-12-25T01:55',
         en: 'Places that show life (a main street, a market, a waterfront), 46 to 54 of them; never a list of highways.',
         zh: '找能拍出生活的地方（主街、市集、水岸），46–54 个；不再罗列高速。',
+      },
+    ],
+  },
+  'area.facts.ask': {
+    kind: 'prompt',
+    en: 'A metro area’s facts: how they are asked for',
+    zh: '都会区 Facts：怎么问',
+    versions: [
+      {
+        v: 1,
+        key: 'b05f8b6',
+        since: '2026-12-25T22:08',
+        en: 'An ask of its own after the research: nine things a family from another state learns in its first year, five a side.',
+        zh: '在调研之后单独问：外州搬来的一家人第一年才知道的九类事，每边最多 5 条。',
+      },
+    ],
+  },
+  'area.facts.words': {
+    kind: 'prompt',
+    en: 'A metro area’s facts: how they are put in plain words',
+    zh: '都会区 Facts：白话改写',
+    versions: [
+      {
+        v: 1,
+        key: '67a7c4a',
+        since: '2026-12-25T22:08',
+        en: 'The community’s two runs, with an area’s examples; left out when true of nearly every large metro area.',
+        zh: '沿用 community 的两轮改写，换成都会区的例子；「几乎每个大都会区都这样」的不放。',
       },
     ],
   },

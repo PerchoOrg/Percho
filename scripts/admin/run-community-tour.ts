@@ -11,7 +11,7 @@
  * may pass 'service'.
  *
  * Usage, from apps/web:
- *   pnpm tour <community-slug>            # research -> resolve -> photos, then STOPS
+ *   pnpm tour <community-slug>            # research -> facts -> resolve -> photos, then STOPS
  *   pnpm tour aberdeen-2 --steps plan,generate,explore,assemble   # after the manual review
  *   pnpm tour suwanee-ga --city                           # a city film (phase318)
  *   pnpm tour roswell-ga --city
@@ -24,6 +24,9 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour avensong --steps facts [--city | --area]
+ *                      # its Good to know / Trade-off asked alone and put in plain words
+ *                      # (phase1307); once a place, so a second run only words what is unworded
  *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
  *                      # a draft the writer already wrote taken as the script, no call
  *   pnpm tour greater-atlanta-ga --area --steps film
@@ -79,6 +82,11 @@ const ALL_STEPS = [
   // phase850). City only.
   'story',
   'research',
+  // The place's Good to know and Trade-off, asked for by themselves on the
+  // Codex plan and put in plain words (`tour-steps/facts.ts`, phase1307).
+  // After `research` for a community and a metro area, after `profile` for a
+  // city; once a place — a second run words what is unworded and asks nothing.
+  'facts',
   'resolve',
   'photos',
   // The community's own website (`tour-steps/ingest.ts`) — the admin's "Fetch
@@ -148,6 +156,7 @@ const PAGE_TEXT_STEPS: ReadonlySet<Step> = new Set<Step>(['around', 'profile', '
  */
 const DEFAULT_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'ingest',
@@ -188,6 +197,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
   'research',
   'resolve',
   'profile',
+  'facts',
   'photos',
   'ingest',
   'listings',
@@ -212,6 +222,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
  */
 const AREA_FILM_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'listings',
@@ -241,6 +252,7 @@ const NOT_AN_AREAS: ReadonlySet<Step> = new Set<Step>([
  */
 const COMMUNITY_FILM_STEPS: readonly Step[] = [
   'research',
+  'facts',
   'resolve',
   'photos',
   'ingest',
@@ -620,6 +632,7 @@ async function main() {
   }
 
   const { runResearch } = await import('../../apps/web/lib/poi/tour-steps/research.js');
+  const { runFacts } = await import('../../apps/web/lib/poi/tour-steps/facts.js');
   const { runResolve } = await import('../../apps/web/lib/poi/tour-steps/resolve.js');
   const { runPhotos } = await import('../../apps/web/lib/poi/tour-steps/photos.js');
   const { runIngest } = await import('../../apps/web/lib/poi/tour-steps/ingest.js');
@@ -704,6 +717,27 @@ async function main() {
         break;
       case 'research':
         result = carried ? { reused: `run ${carried.from}` } : await runResearch(sb, run);
+        break;
+      case 'facts':
+        // Whether its research was made in this run or carried from another.
+        result = await runFacts(sb, run);
+        // A community that has its film reads its facts off its page: a new
+        // answer is put on it now (the `page` step, phase1306), unless this
+        // run builds the page itself further on (`explore`). A page that
+        // could not be written stops nothing here.
+        if (
+          !city &&
+          (result as { asked?: boolean }).asked &&
+          !steps.slice(steps.indexOf(step) + 1).some((s) => s === 'explore' || s === 'page') &&
+          (await hasReadyFilm(sb, community.id))
+        ) {
+          const page = await runPage(sb, slug);
+          console.log(
+            'error' in page
+              ? `\n  its page NOT written again: ${page.message.slice(0, 200)}`
+              : '\n  its page written again with them',
+          );
+        }
         break;
       case 'resolve':
         result = await runResolve(sb, run);
@@ -1183,6 +1217,12 @@ function summarise(step: Step, result: unknown): string {
           : 'the film gets nearby map places only'
       }`;
     }
+    case 'facts':
+      if (r.skipped) return `skipped — ${r.skipped}`;
+      // Not a step that failed (`failedStep` reads "… FAILED"): the film goes on.
+      if (r.not_asked)
+        return `NOT ASKED ${String(r.not_asked).replace(/…/g, '...')}\n  the film goes on; the step asks again the next time it runs`;
+      return `${r.asked ? 'asked' : 'asked before'}: ${r.found} fact(s), ${r.worded} in plain words`;
     case 'resolve':
       return `${r.resolved} resolved, ${r.dropped} dropped`;
     case 'photos':

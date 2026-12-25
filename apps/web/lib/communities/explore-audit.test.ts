@@ -55,6 +55,16 @@ describe('exploreIssues', () => {
       ...['ES', 'MS', 'HS'].map((l) => link('Schools', l)),
       ...['Crime map', 'FEMA flood map'].map((l) => link('Safety', l)),
     ],
+    facts: {
+      good: [
+        {
+          line: 'A lake only owners may use',
+          why: 'It covers 200 acres and has two docks.',
+          source: 'https://rivermoorepark.org/amenities',
+        },
+      ],
+      watch: [],
+    },
     sources: [{ name: 'Georgia Milestones' }],
   };
   const subject = { name: 'Rivermoore Park', city: 'Suwanee', cover_storage_path: 'a/b.jpg' };
@@ -92,6 +102,24 @@ describe('exploreIssues', () => {
     expect(
       exploreIssues({ ...subject, cover_storage_path: null, profile }, { cover: false }).blocking,
     ).toEqual([]);
+  });
+
+  it('holds a page with no facts when the community was never asked for them', () => {
+    const { facts: _none, ...bare } = profile;
+    const page = { ...subject, profile: bare };
+    // The `facts` step has not run, or its ask failed: the film waits.
+    expect(exploreIssues(page, { factsAsked: false }).blocking).toEqual([
+      expect.stringMatching(/no facts, and never asked/),
+    ]);
+    // Asked, and nothing found or nothing fit to print: the page goes out.
+    expect(exploreIssues(page, { factsAsked: true })).toEqual({
+      blocking: [],
+      warnings: ['no facts: asked, none to print'],
+    });
+    // A caller that has not read whether it was asked holds nothing.
+    expect(exploreIssues(page)).toEqual({ blocking: [], warnings: ['no facts on the page'] });
+    // A page that prints facts is never held for them.
+    expect(exploreIssues({ ...subject, profile }, { factsAsked: false }).blocking).toEqual([]);
   });
 
   it('warns, without holding, on a missing estimate or an unlisted city', () => {

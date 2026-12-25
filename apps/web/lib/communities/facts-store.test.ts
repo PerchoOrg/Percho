@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { type FactRow, factRows, factsOfPage, toWord } from './facts-store';
+import {
+  FACTS_AT,
+  type FactRow,
+  droppedLines,
+  factRows,
+  factRowsOf,
+  factsOfPage,
+  placeOf,
+  toWord,
+} from './facts-store';
 
 const raw = (...lines: string[]) => ({
   good: lines.map((line) => ({ line, why: 'Why.', source: 'https://a.org' })),
@@ -50,5 +59,32 @@ describe('factsOfPage', () => {
 describe('factRows', () => {
   it('gives an answer without a fact no rows', () => {
     expect(factRows('c', { good: [], watch: [] }, 'research', '2026-12-25T00:00:00Z')).toEqual([]);
+  });
+});
+
+describe('a city’s and a metro area’s rows', () => {
+  it('are a community’s, with the level’s own column for the place', () => {
+    const [city] = factRowsOf('city', 'mill', raw('one'), 'facts', '2026-12-25T00:00:00Z');
+    const [area] = factRowsOf('area', 'metro', raw('one'), 'facts', '2026-12-25T00:00:00Z');
+    const [community] = factRows('c', raw('one'), 'facts', '2026-12-25T00:00:00Z');
+    expect(city).toMatchObject({ city_id: 'mill', line: 'one', asked_by: 'facts' });
+    expect(city).not.toHaveProperty('community_id');
+    expect(area && placeOf('area', area)).toBe('metro');
+    // The same answer is the same answer at any level.
+    expect(city?.answer).toBe(community?.answer);
+    expect(Object.values(FACTS_AT).map((l) => l.table)).toEqual([
+      'community_facts',
+      'city_facts',
+      'metro_area_facts',
+    ]);
+  });
+
+  it('keep a reviewer’s mark by the fact’s two wordings', () => {
+    const rows = factRowsOf('city', 'mill', raw('one', 'two'), 'facts', '2026-12-25T00:00:00Z');
+    const marked = rows.map((r, i) =>
+      i === 0 ? { ...r, plain_line: 'Plain one', dropped_at: '2026-12-25T01:00:00Z' } : r,
+    );
+    expect(droppedLines(marked)).toEqual(['one', 'Plain one']);
+    expect(droppedLines(rows)).toEqual([]);
   });
 });
