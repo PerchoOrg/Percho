@@ -22,11 +22,12 @@
  */
 import { askLong } from '@/lib/cities/ask';
 import { CITY_FILM_SECTIONS, sectionOf } from '@/lib/cities/chapters';
+import { filmScriptSchema } from '@/lib/cities/film-draft';
 import { highlightsOf } from '@/lib/cities/highlights';
 import { type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { RESEARCH_CODEX_MODEL } from '@/lib/insights/codex';
-import { cityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import { PLACE_PICTURES } from '../tour-orchestrator/told-script';
+import { readScript, storeScript } from './city-draft';
 import { cityFundamentalsSchema } from './city-profile';
 import {
   CARD_KIT,
@@ -48,7 +49,6 @@ import {
   unknownFigures,
   withClosing,
   withShownSchools,
-  writeProfile,
 } from './city-script';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
@@ -167,14 +167,16 @@ export async function runCitySection(
   );
   const { data: city } = await sb
     .from('cities')
-    .select('id, name, state, profile')
+    .select('id, name, state')
     .eq('id', run.entity_id)
     .maybeSingle();
-  const profile = parseCityProfile(city?.profile);
-  if (!city || !profile || !fundamentals.success) {
+  // The script where it is kept: the run's draft, or the row of a run from
+  // before drafts (phase1308).
+  const script = await readScript(sb, run);
+  if (!city || !script || !fundamentals.success) {
     return { error: 'no_script', message: 'Run the profile and script steps first.' };
   }
-  const film = profile.film.lines;
+  const film = script.film.lines;
   const range = sectionRange(film, section.key);
   if (!range) {
     return {
@@ -288,21 +290,18 @@ export async function runCitySection(
   }
   lines = paceCards(dropShownCards(timeCallouts(lines), rest));
 
-  const next = cityProfileSchema.safeParse({
-    ...profile,
-    film: {
-      ...profile.film,
-      lines: [
-        ...film.slice(0, range.start),
-        ...lines.map((l) => storedLine(l, byShort, city.name)),
-        ...film.slice(range.end),
-      ],
-    },
+  const next = filmScriptSchema.safeParse({
+    ...script.film,
+    lines: [
+      ...film.slice(0, range.start),
+      ...lines.map((l) => storedLine(l, byShort, city.name)),
+      ...film.slice(range.end),
+    ],
   });
   if (!next.success) {
     const problems = next.error.issues
       .slice(0, 12)
-      .map((issue) => `${issue.path.slice(1).join('.')}: ${issue.message}`);
+      .map((issue) => `${issue.path.join('.')}: ${issue.message}`);
     await saveStep(sb, run, 'section', {
       error: 'section_refused',
       section: section.key,
@@ -314,7 +313,7 @@ export async function runCitySection(
       message: `the ${section.label} lines did not pass — stopped for review:\n  ${problems.join('\n  ')}`,
     };
   }
-  await writeProfile(sb, city.id, next.data);
+  await storeScript(sb, run, script.from, next.data);
   const summary = {
     section: section.key,
     before: film.slice(range.start, range.end).map((l) => l.say),

@@ -3,7 +3,8 @@
  * for the render worker to concat.
  */
 import { creditOf } from '@/lib/feed/photo-credits';
-import { type TourScope, assembliesTableOf, ownerOf } from './scope';
+import { scriptOntoRow } from './city-draft';
+import { type TourScope, assembliesTableOf, filmedAsCity, ownerOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
 /** The date an off-air cut carries: older than any film on show. */
@@ -147,6 +148,13 @@ export async function runAssemble(
   const notReady = planned.filter((sh) => !haveSomething.has(sh.photo_id)).length;
 
   if (approve) {
+    // A film made the city's way keeps its script on its run until a cut of
+    // it is asked for (phase1308, `lib/cities/film-draft.ts`): on /review
+    // that is the render after a pass. Now the place's row takes it.
+    const onRow = filmedAsCity(run.scope) ? await scriptOntoRow(sb, run) : null;
+    if (onRow && !onRow.written && onRow.why) {
+      console.warn(`${run.scope.logPrefix} the script is not on the row: ${onRow.why}`);
+    }
     const spotlight = agentFilmId && run.scope.kind === 'community' ? agentFilmId : null;
     const cuts: Array<'percho' | 'agent' | null> = spotlight
       ? [...(voices ?? (await spotlightVoices(sb, spotlight)))]
@@ -184,6 +192,8 @@ export async function runAssemble(
       notReady,
       narrated: narration?.segments?.length ?? 0,
       assemblyIds: (inserted ?? []).map((r) => r.id),
+      ...(onRow?.written ? { scriptOnRow: onRow.fundamentals } : {}),
+      ...(onRow && !onRow.written && onRow.why ? { scriptNotOnRow: onRow.why } : {}),
     };
   }
 

@@ -397,7 +397,7 @@ function replacing(stepResults: unknown, ids: string | undefined, always = false
  * the shots it showed and the ones marked — so `plan` keeps every other shot
  * where it was. A photo refused for every film since the board was planned
  * goes with the marked ones (phase1280). Run by the Mac for /review; the board
- * must be this run's.
+ * must be this run's, or the run's this one re-tells.
  */
 async function keepBoardOf(
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
@@ -411,7 +411,21 @@ async function keepBoardOf(
     .select('run_id, kind, photo_ids, created_at')
     .eq('id', boardId)
     .maybeSingle();
-  if (!board || board.run_id !== runId) throw new Error(`board ${boardId} is not run ${runId}'s`);
+  if (!board) throw new Error(`no board ${boardId}`);
+  if (board.run_id !== runId) {
+    // A film already cut is sent back on a run of its own, which carries the
+    // board's (phase1308, `retellingRun`).
+    const scope = board.kind === 'area' ? 'metro_area_tour_runs' : 'city_tour_runs';
+    const { data: run } =
+      board.kind === 'community'
+        ? { data: null }
+        : await sb
+            .from(scope)
+            .select('from:step_results->>carried_from')
+            .eq('id', runId)
+            .maybeSingle();
+    if (run?.from !== board.run_id) throw new Error(`board ${boardId} is not run ${runId}'s`);
+  }
   const { data: marks } = await sb
     .from('film_board_marks')
     .select('photo_id')
@@ -446,6 +460,9 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/scope.js'
   );
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+  const { RETELLING_STEPS, retellingRun } = await import(
+    '../../apps/web/lib/poi/tour-steps/city-draft.js'
+  );
   const scope = area ? AREA_TOUR : city ? CITY_TOUR : COMMUNITY_TOUR;
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
   const sb: any = createClient(
@@ -506,6 +523,17 @@ async function main() {
       .limit(1)
       .maybeSingle();
     runId = latest?.id;
+  }
+  // A city's or an area's film that has been cut is not written over
+  // (phase1308): its script or its plan made again is a re-telling, on a run
+  // of its own that carries what the first holds. The run behind a film on
+  // show stays that film's record.
+  if (runId && city && steps.some((s) => RETELLING_STEPS.has(s))) {
+    const next = await retellingRun(sb, scope, community.id, runId);
+    if (next.carriedFrom) {
+      console.log(`run ${runId} has been cut — its re-telling is run ${next.runId}`);
+    }
+    runId = next.runId;
   }
   // A community researched before keeps that research (phase707): the grounded
   // call answers the same question it answered last time, and was paid again
@@ -1102,6 +1130,20 @@ async function settleEnhancements(
     .select('id');
   if (approved?.length) process.stdout.write(`\r  approved ${approved.length} enhanced file(s)   `);
 
+  // A city's or an area's film is its script cut by `plan`, never this pick
+  // of photographs (phase1308). Until now a `tag` on such a run — after a late
+  // photo fetch, say — wrote the community's kind of shot list over the plan,
+  // and the board and the cut were of shots nobody had scripted.
+  const { tagMayPickShots } = await import('../../apps/web/lib/cities/film-draft.js');
+  if (
+    !tagMayPickShots(
+      scope.kind,
+      (runRow?.step_results as Record<string, unknown> | undefined)?.photos,
+    )
+  ) {
+    return photosResult;
+  }
+
   const buckets = new Map<string, string>(
     scoped.map((l: { poi_id: string; intent_bucket: string }) => [l.poi_id, l.intent_bucket]),
   );
@@ -1252,7 +1294,11 @@ function summarise(step: Step, result: unknown): string {
       if (film.status !== 'ready') return `FAILED — ${film.error ?? film.status}`;
       return `${film.shots} of ${planned} shots in the film${
         film.shots === planned ? '' : '\n  WARNING the film is short of its plan'
-      }`;
+      }${
+        r.scriptOnRow
+          ? `\n  its script is on the row now (the page's fundamentals: the ${r.scriptOnRow}'s)`
+          : ''
+      }${r.scriptNotOnRow ? `\n  WARNING its script is not on the row: ${r.scriptNotOnRow}` : ''}`;
     }
   }
 }

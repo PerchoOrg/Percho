@@ -4,10 +4,11 @@
  *
  * An area — "Greater Atlanta" — is told to someone moving there, in five
  * chapters of its own (`AREA_FILM_SECTIONS`; owner 2026-12-24: 「这五章可以作为
- * 影片」). Everything after this step is a city film's: the script is stored
- * as the area's `profile.film` (`metro_areas`, its own table since
- * phase1303), and `plan`, the clips and the cut read it as they read a
- * city's — the tour's own orchestration, never a second one.
+ * 影片」). Everything after this step is a city film's: the script is kept
+ * on its run as a city's is (phase1308, `lib/cities/film-draft.ts`) and goes
+ * onto the area's row (`metro_areas.profile.film`, its own table since
+ * phase1303) when a cut is asked for; `plan`, the clips and the cut read it
+ * as they read a city's — the tour's own orchestration, never a second one.
  *
  * What is this film's own, and the owner's:
  *   · a picture every three or four seconds — his word on the sample drawn
@@ -45,7 +46,6 @@ import {
   twoAPlace,
   unhurried,
   unknownFigures,
-  writeProfile,
 } from './city-script';
 import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
@@ -569,8 +569,11 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
         shots: l.shots.length,
       })),
     };
-    await writeProfile(sb, run.entity_id, data, run.scope);
-    await saveStep(sb, run, 'script', summary);
+    // A draft on its run, as a city's is (phase1308): the area's row takes it
+    // when a cut is asked for. An area has no `profile` step, so the page's
+    // stand-in parts are kept beside the film for a row that has none.
+    const { film, ...fundamentals } = data;
+    await saveStep(sb, run, 'script', { ...summary, film, fundamentals });
     return { ok: true, ...summary };
   }
   await saveStep(sb, run, 'script', { error: 'script_refused', problems: [callError] });

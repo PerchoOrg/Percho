@@ -594,7 +594,9 @@ async function runCommand(id: number): Promise<void> {
  *           straight away (owner 2026-12-14: a passed board needs no second
  *           look before its film goes on show). A board passed before one of
  *           its photos was refused elsewhere is a `replan` instead
- *           (phase1280); with nothing new on it the pass stands
+ *           (phase1280); with nothing new on it the pass stands. A city's or
+ *           an area's is cut as passed, never planned again here (phase1308):
+ *           a run whose plan is no longer the board's opens a new board
  *   live    `pnpm film:review live <slug>` — the owner's own command, with a
  *           city's page checks — then On show; asked alone only by Try again
  *   resource  a community board marked "Too few photos" (phase1049): research
@@ -608,10 +610,12 @@ async function runBoardCommand(
   db: any,
   cmd: { id: number; target: string; args: unknown; requested_by: string | null },
 ): Promise<void> {
-  const { newestOffAirCut, openBoard, ownShotsOf, passBoard, refusedOn } = await import(
-    '../../apps/web/lib/review/boards.js'
+  const { newestOffAirCut, openBoard, ownShotsOf, passBoard, planIsTheBoards, refusedOn, scopeOf } =
+    await import('../../apps/web/lib/review/boards.js');
+  const { retellingRun } = await import('../../apps/web/lib/poi/tour-steps/city-draft.js');
+  const { askedBoard, boardTourArgs, failedStep, swapNote } = await import(
+    '../../apps/web/lib/review/mac.js'
   );
-  const { askedBoard, failedStep, swapNote } = await import('../../apps/web/lib/review/mac.js');
   const finish = (ok: boolean, message: string) => closeCommand(db, cmd.id, ok, message);
   const asked = await askedBoard(db, cmd);
   if ('refused' in asked) {
@@ -641,42 +645,36 @@ async function runBoardCommand(
       .update({ error: message.slice(0, 300), updated_at: new Date().toISOString() })
       .eq('id', board.id);
   };
+  // A render cuts what was passed (phase1308). A city's or an area's run that
+  // was planned again since — by hand, by another board's work — is not cut
+  // unread: its plan as it stands goes on a new board first.
+  if (target === 'render' && city && !(await planIsTheBoards(db, board))) {
+    try {
+      const next = await openBoard(
+        db,
+        board.kind,
+        placeId,
+        board.run_id,
+        'Planned again after it was passed: this is the plan as it stands now.',
+      );
+      await finish(true, `board v${next.version}: planned again since the pass`);
+    } catch (e) {
+      await stopped(`its plan changed after the pass: ${(e as Error).message}`);
+    }
+    return;
+  }
+  // A send-back of a film already cut is a re-telling: it works on a run of
+  // its own, which carries the board's, and the run behind the film on show
+  // is not written again (phase1308). A board never cut keeps its run.
+  const planRun =
+    target === 'replan' && city
+      ? (await retellingRun(db, scopeOf(board.kind), placeId, board.run_id)).runId
+      : board.run_id;
   const live = ['film:review', 'live', slug];
   const args =
-    target === 'replan'
-      ? ['tour', slug, '--run', board.run_id, '--steps', 'plan', '--keep-board', board.id]
-      : target === 'resource'
-        ? [
-            'tour',
-            slug,
-            '--steps',
-            'research,resolve,photos,ingest,listings,schools,tag,around,plan',
-            '--fresh',
-          ]
-        : target === 'render'
-          ? city
-            ? [
-                'tour',
-                slug,
-                '--run',
-                board.run_id,
-                '--steps',
-                'plan,generate,assemble,page',
-                '--no-seedance',
-              ]
-            : [
-                'tour',
-                slug,
-                '--run',
-                board.run_id,
-                '--steps',
-                'generate,explore,assemble',
-                '--off-air',
-                // No new paid clip (owner 2026-12-19: 「不用新的seedance 我觉得
-                // 效果很一般 很假 不如一张好看的高清照片」); one already made is reused.
-                '--no-seedance',
-              ]
-          : live;
+    target === 'replan' || target === 'resource' || target === 'render'
+      ? boardTourArgs(target, { slug, city, runId: planRun, boardId: board.id })
+      : live;
   /** Runs one command; what stopped it, or null when it went through. */
   const failure = (command: string[], minutes: number): string | null => {
     const which = area ? ['--area'] : city ? ['--city'] : [];
@@ -760,7 +758,7 @@ async function runBoardCommand(
       .eq('board_id', board.id);
     const marked = new Set(((marks ?? []) as Array<{ photo_id: string }>).map((m) => m.photo_id));
     const note = swapNote(board, marked, refused);
-    const next = await openBoard(db, board.kind, placeId, board.run_id, note);
+    const next = await openBoard(db, board.kind, placeId, planRun, note);
     // Passed, and what it lost was all that changed: nothing new to look at.
     const stands =
       board.passed_by && next.photo_ids.every((id: string) => board.photo_ids.includes(id));

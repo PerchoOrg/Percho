@@ -77,8 +77,10 @@ async function main() {
   if (upErr) throw new Error(upErr.message);
   console.warn(`\nwritten onto ${slug}`);
 
-  // The `script` step stores the profile from the run's saved fundamentals,
-  // not from the city: a later script re-run on Roswell's run a51b90fc
+  // A run's saved fundamentals can go onto the row with its film (until
+  // phase1308 the `script` step put them there every time; since then only
+  // when the row has none or `profile` was run for that telling —
+  // `lib/cities/film-draft.ts`): a later script re-run on Roswell's run a51b90fc
   // (phase872) put the free-flow rows back and the card lost its third
   // figure again (owner 2026-12-11: 「roswell还是只有两个数字」). So the
   // runs' copies get the same rows.

@@ -28,6 +28,34 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:05 UTC — phase1308: a city's or an area's script is a draft on its run until a cut is asked for; the render cuts what was passed; a re-telling has a run of its own
+
+**Objective**: phase G of the pipeline upgrade (owner 2026-12-25: 「保证对任何改动不用动全局 做到指哪打哪」; 「全部做完给我验收」). A city's or a metro area's film is changed without touching what is on show until a person passes it. Parts: the lines and the board (layers: lines, pictures). No film comes out differently, so no version row.
+**What the audit said, checked against the code**
+- (a) *`script` writes the live row before any review* — so. It stored `cities.profile` whole (the page's fundamentals from the run's `profile` step, and the film) and `description`, and the run kept a summary. Narrower than said in one way: the film's lines in the row are shown to no buyer (the phone plays the cut's own clips and cues; `detail.ts` leaves `film` out) — what a buyer could see change was the fundamentals, and only when `profile` had been run again on that run. What did change at once: the script `plan`, `cards`, `section` and a send-back work on, and the orders other cities' scripts are told to avoid.
+- (b) *`plan` edits the script and the render plans again* — so: three writes of the row in `city-plan.ts` (a competitor's photo, a rejected photo's swap, people), one in `keep-city.ts`, and `plan,generate,assemble,page` after a pass. The second `plan` dates from phase1022, when photo notes were applied at render; since /review a refused photo makes a re-plan and a new board before any render, so it only gave the cut a chance to differ.
+- (c) *`tag` undoes a city's plan* — so: `settleEnhancements` wrote the community's kind of shot list over `photos`.
+- (d) *a re-telling uses the same run* — so, and a film on show sent back from /review does too (`cutBack` opens the board on the film's run). Today 3 of 55 films on show have a run scripted or planned after their cut; 53 of 55 are cut from their city's newest run.
+**Actions**
+- `lib/cities/film-draft.ts` (pure) and `lib/poi/tour-steps/city-draft.ts` (the reads and writes).
+- *The draft*: `script` (a city's, an area's) keeps the film on its run, `step_results.script.film`, beside what it said before; an area's script keeps the page's stand-in parts there too. `plan`, `cards`, `section` and a send-back's swap read it (`readScript`) and store it where it was read (`storeScript`).
+- *The row*: written by `runAssemble`, when a cut is asked for (`scriptOntoRow`) — on /review the render after a pass; the one place every way of cutting goes through, a step started from the admin page too. The film always; the fundamentals and `description` only when the row has none (a city's first film) or `profile` ran on this run since its script last reached the row (`rowOnCut`). The run notes when (`script.adopted_at`).
+- *A run from before*: no draft, so it reads and writes the row as it did. The boards open now and every film on show are of that kind.
+- *The render*: `generate,assemble,page` (`boardTourArgs`, now in `lib/review/mac.ts`). Before it the Mac checks that the run's plan is still the board's photographs in their order (`planIsTheBoards`); a run planned again since the pass gets a new board instead of a cut.
+- *`tag`*: leaves a city's or an area's run alone once it holds a plan (`tagMayPickShots`); the enhanced files are still approved.
+- *A re-telling*: `script`, `cards`, `section` or `plan` on a run a film has been cut from (a ready cut, or one on its way) works on a new run that carries everything but the cut — research, places, photos, plan, script; a script only ever in the row is taken from there (`retellingRun`, `carryForRetelling`). The runner does it for a command by hand, the Mac for a send-back, and `--keep-board` takes a board of the run carried. Asked twice it is the same new run. A profile written by hand gets no draft: the row is its script.
+- *Other cities' orders*: a script is told the orders of the other cities as their scripts stand — a draft on /review as much as a film on show (`otherCitiesFilms`) — or fifteen told again in one evening would no longer see one another.
+- `film:review board` draws the newest run's draft.
+**Proved on what there is, nothing written** (every city and area with a cut, and every open board): all 55 films on show and both areas read their script from the row; a re-telling of each of the 47 the pipeline wrote, and of both areas, starts with the row's film as its draft, and cut unchanged leaves the row exactly as it is; the 8 written by hand get no draft; all 51 open boards (47 city on show, 2 area, 2 city in review) are still their runs' plans.
+**In flight**: Flowery Branch and Marietta (in review, on the run of the film on show, their re-told scripts already in the row): a pass renders them as before, nothing more is written to the row; a send-back plans on a new run whose draft is taken from the row. The two area boards and the 47 on show: nothing changes until something is asked of them.
+**Decisions**
+- At the cut's asking, not at its going on show: a city's `page` step and its gate read the row between the two, and a city's first film needs its fundamentals there. A render that then fails leaves a passed script on the row under the old film; before, an unread one was there from the moment it was written.
+- The guard on the render is for city and area boards. A community's render has the same hole (memory: a passed board planned again renders unread lines) and the same check would close it for photographs, not for lines.
+- `tour:batch --city --render` still runs `plan,generate,assemble,page`: it is the hand path from before /review, and on a run with a cut its `plan` now starts a re-telling's run.
+**Not done**: `research.ts` still reads other cities' opening lines from their rows (another phase is in that file). A re-telling's run is made as the command starts, so a `script` that then fails leaves the carried run with nothing new on it; the next try takes it up. No step of this was run against production: the first real re-telling and the first pass after it are the proof still to come.
+**Checks**: types, lint, tests (web 3,106, mobile 1,578), the reachability scan.
+**Next steps**: the lead's merge. Nothing running needs a restart: the Mac's reporter starts each command in a program of its own, and the render worker is not touched.
+
 ## 2026-12-25 22:02 UTC — phase1306.1: the page data is live from the database; the four files are out of git
 
 **Live** (phase1306, main `5af670a69`): migration applied; the loader, run in the reference checkout on its uncommitted files, wrote 555 communities' place facts, 209 home values, 554 drives to a highway and 552 drives to work — every slug a community's.

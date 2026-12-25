@@ -9,6 +9,7 @@
  * a `host_commands` row (`action = 'board'`); `scripts/admin/mac-report.ts`
  * runs it and moves the board on.
  */
+import { sameShots } from '@/lib/cities/film-draft';
 import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
@@ -105,6 +106,20 @@ async function plansOf(sb: TourDb, kind: BoardKind, runIds: string[]) {
 export async function ownShotsOf(sb: TourDb, runId: string): Promise<number> {
   const plan = (await plansOf(sb, 'community', [runId])).get(runId);
   return (plan?.shots ?? []).filter((s) => s.bucket === 'amenities').length;
+}
+
+/**
+ * Whether a board's run still holds the plan the board shows: the same
+ * photographs in the same order (phase1308). A render cuts what was passed,
+ * so the Mac asks before it does: a run planned again since the pass shows
+ * its new plan on a board first.
+ */
+export async function planIsTheBoards(
+  sb: TourDb,
+  board: Pick<BoardRow, 'kind' | 'run_id' | 'photo_ids'>,
+): Promise<boolean> {
+  const plan = (await plansOf(sb, board.kind as BoardKind, [board.run_id])).get(board.run_id);
+  return sameShots(board.photo_ids, plan?.shots);
 }
 
 /**

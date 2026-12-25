@@ -529,7 +529,19 @@ async function boardPage(name: string, slugs: string[]) {
       .eq('slug', slug)
       .maybeSingle();
     if (!place) throw new Error(`${slug}: no such ${scope.kind}`);
-    const lines = ((place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ??
+    // The newest run's plan is what goes on /review below, so its script is
+    // the one drawn: the draft that run keeps (phase1308), or the row's for a
+    // run from before drafts.
+    const { data: cityRun } = await sb
+      .from(of.runs)
+      .select('id, film:step_results->script->film')
+      .eq(of.id, place.id)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const draft = (cityRun as { film?: { lines?: Line[] } | null } | null)?.film;
+    const lines = (draft?.lines ??
+      (place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ??
       []) as Line[];
     if (lines.length === 0) throw new Error(`${slug}: no script written`);
     // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
@@ -579,13 +591,6 @@ async function boardPage(name: string, slugs: string[]) {
     );
     console.log(`${slug}: ${lines.length} lines, ${n} shots`);
     // On the /review queue too (phase1032), from the newest run's plan.
-    const { data: cityRun } = await sb
-      .from(of.runs)
-      .select('id')
-      .eq(of.id, place.id)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
     if (cityRun) {
       // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb
       await openBoard(sb as any, scope.kind, place.id, cityRun.id).catch((e: Error) =>
