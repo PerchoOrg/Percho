@@ -29,6 +29,7 @@ import {
   isPhotoProblem,
   newSince,
 } from './board-view';
+import { type Level, levelOf } from './queue-view';
 
 export type BoardKind = 'community' | 'city';
 export const scopeOf = (kind: BoardKind): TourScope =>
@@ -52,6 +53,7 @@ interface PlanShot {
   label?: string | null;
   bucket?: string | null;
   engine?: string | null;
+  duration_s?: number | null;
   label_distance?: string | null;
   callout?: { big?: string; label?: string } | null;
 }
@@ -60,22 +62,33 @@ interface PlanStep {
   narration?: { segments?: Array<{ text?: string; startClip?: number; endClip?: number }> };
 }
 
-const planOf = (stepResults: unknown): PlanStep =>
-  ((stepResults as { photos?: PlanStep } | null)?.photos ?? {}) as PlanStep;
-
-async function runOf(sb: TourDb, kind: BoardKind, runId: string) {
-  const { data } = await sb
-    .from(kind === 'city' ? 'city_tour_runs' : 'community_tour_runs')
-    .select('id, step_results')
-    .eq('id', runId)
-    .maybeSingle();
-  return data as { id: string; step_results: unknown } | null;
+/**
+ * The plans of these runs, by run id. The plan alone, never the whole of
+ * `step_results`: that is some 400 KB a run, most of it the places it
+ * resolved, and the list on /review reads ten at once.
+ */
+async function plansOf(sb: TourDb, kind: BoardKind, runIds: string[]) {
+  const reads = await Promise.all(
+    chunks([...new Set(runIds)]).map((part) =>
+      sb
+        .from(kind === 'city' ? 'city_tour_runs' : 'community_tour_runs')
+        .select('id, photos:step_results->photos')
+        .in('id', part),
+    ),
+  );
+  const out = new Map<string, PlanStep>();
+  for (const { data, error } of reads) {
+    if (error) throw new Error(error.message);
+    for (const r of (data ?? []) as unknown as Array<{ id: string; photos: PlanStep | null }>)
+      out.set(r.id, r.photos ?? {});
+  }
+  return out;
 }
 
 /** The shots of a community run's plan taken inside the community. */
 export async function ownShotsOf(sb: TourDb, runId: string): Promise<number> {
-  const run = await runOf(sb, 'community', runId);
-  return (planOf(run?.step_results).shots ?? []).filter((s) => s.bucket === 'amenities').length;
+  const plan = (await plansOf(sb, 'community', [runId])).get(runId);
+  return (plan?.shots ?? []).filter((s) => s.bucket === 'amenities').length;
 }
 
 /**
@@ -90,9 +103,8 @@ export async function openBoard(
   runId: string,
   note: string | null = null,
 ) {
-  const run = await runOf(sb, kind, runId);
-  const shots = planOf(run?.step_results).shots ?? [];
-  if (!run || shots.length === 0) throw new Error('that run has no plan to show');
+  const shots = (await plansOf(sb, kind, [runId])).get(runId)?.shots ?? [];
+  if (shots.length === 0) throw new Error('that run has no plan to show');
   const owner = kind === 'city' ? 'city_id' : 'community_id';
   // The same plan already waiting is that board, not a new version: the batch
   // opens one and `film:review board` may be run over the same films.
@@ -157,7 +169,10 @@ export async function askMac(
 export interface QueueItem {
   id: string;
   kind: BoardKind;
+  level: Level;
   name: string;
+  /** The city it is in; a city's film, its own name; an area, none. */
+  city: string | null;
   place: string;
   slug: string;
   state: BoardState;
@@ -171,6 +186,8 @@ export interface QueueItem {
   note: string | null;
   who: string | null;
   at: string;
+  /** When this board came in to be reviewed. */
+  cameIn: string;
   /** The cut's Stream uid, once rendered. */
   stream: string | null;
   /** The owner let it go on show without footage of the community itself (phase1068). */
@@ -216,13 +233,20 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
     ),
     Promise.all(
       chunks(ids('city_id')).map((part) =>
-        sb.from('cities').select('id, name, slug, county').in('id', part),
+        sb.from('cities').select('id, name, slug, county, geo_unit_id').in('id', part),
       ),
     ),
   ]);
   const out = new Map<
     string,
-    { name: string; slug: string; place: string; withoutOwnFootage?: boolean }
+    {
+      name: string;
+      slug: string;
+      place: string;
+      level: Level;
+      city: string | null;
+      withoutOwnFootage?: boolean;
+    }
   >();
   for (const c of communities.flatMap((r) => r.data ?? []) as Array<{
     id: string;
@@ -236,6 +260,8 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
       name: c.name,
       slug: c.slug,
       place: c.city ?? '',
+      level: 'community',
+      city: c.city,
       withoutOwnFootage: Boolean(c.film_without_own_footage_at),
     });
   for (const c of cities.flatMap((r) => r.data ?? []) as Array<{
@@ -243,8 +269,17 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
     name: string;
     slug: string;
     county: string | null;
-  }>)
-    out.set(c.id, { name: c.name, slug: c.slug, place: c.county ? `${c.county} County` : '' });
+    geo_unit_id: string | null;
+  }>) {
+    const level = levelOf('city', c.geo_unit_id);
+    out.set(c.id, {
+      name: c.name,
+      slug: c.slug,
+      place: c.county ? `${c.county} County` : '',
+      level,
+      city: level === 'city' ? c.name : null,
+    });
+  }
   return out;
 }
 
@@ -293,27 +328,57 @@ async function photoPaths(sb: TourDb, ids: string[]) {
   return out;
 }
 
-/** The version before this one of the same place's board, for what is new. */
-async function previousIds(sb: TourDb, b: BoardRow): Promise<string[] | null> {
-  if (b.version <= 1) return null;
-  const owner = b.kind === 'city' ? 'city_id' : 'community_id';
-  const { data } = await sb
-    .from('film_boards')
-    .select('photo_ids')
-    .eq(owner, (b.city_id ?? b.community_id) as string)
-    .eq('version', b.version - 1)
-    .maybeSingle();
-  return data?.photo_ids ?? null;
-}
+const placeIdOf = (b: Pick<BoardRow, 'city_id' | 'community_id'>) =>
+  (b.city_id ?? b.community_id) as string;
 
-async function streamOf(sb: TourDb, kind: BoardKind, assemblyId: string | null) {
-  if (!assemblyId) return null;
-  const { data } = await sb
-    .from(kind === 'city' ? 'city_tour_assemblies' : 'tour_assemblies')
-    .select('cf_stream_uid')
-    .eq('id', assemblyId)
-    .maybeSingle();
-  return (data as { cf_stream_uid: string | null } | null)?.cf_stream_uid ?? null;
+/**
+ * What a person has already looked at of each board's place, by board id: the
+ * photos of every earlier version passed, or sent back with marks (`seen`),
+ * and of the last of those alone (`last`). The version just before will not
+ * do: the pipeline may plan a film again while its board waits, and then what
+ * nobody has seen would not be "new". The same rule as `photo:review`'s.
+ */
+interface Before {
+  seen: string[];
+  last: string[];
+}
+async function judgedBefore(sb: TourDb, boards: BoardRow[]): Promise<Map<string, Before>> {
+  const later = boards.filter((b) => b.version > 1);
+  const reads = await Promise.all(
+    (['community_id', 'city_id'] as const).flatMap((owner) =>
+      // A place holds a dozen versions at most: 50 places stay under the API's 1000 rows.
+      Array.from({ length: Math.ceil(later.length / 50) }, (_, i) =>
+        later
+          .slice(i * 50, (i + 1) * 50)
+          .map((b) => b[owner])
+          .filter((x): x is string => Boolean(x)),
+      )
+        .filter((ids) => ids.length > 0)
+        .map((ids) =>
+          sb
+            .from('film_boards')
+            .select('community_id, city_id, version, photo_ids, passed_at, film_board_marks(id)')
+            .in(owner, ids)
+            .order('version', { ascending: false }),
+        ),
+    ),
+  );
+  const judged = new Map<string, Array<{ version: number; photoIds: string[] }>>();
+  for (const { data, error } of reads) {
+    if (error) throw new Error(error.message);
+    for (const r of data ?? []) {
+      if (!r.passed_at && r.film_board_marks.length === 0) continue;
+      const of = placeIdOf(r);
+      judged.set(of, [...(judged.get(of) ?? []), { version: r.version, photoIds: r.photo_ids }]);
+    }
+  }
+  const out = new Map<string, Before>();
+  for (const b of later) {
+    const earlier = (judged.get(placeIdOf(b)) ?? []).filter((v) => v.version < b.version);
+    const last = earlier[0];
+    if (last) out.set(b.id, { seen: earlier.flatMap((v) => v.photoIds), last: last.photoIds });
+  }
+  return out;
 }
 
 /** The cuts' Stream uids by assembly id, for every board on show at once. */
@@ -348,7 +413,12 @@ async function streamsOf(sb: TourDb, boards: BoardRow[]) {
  * Every open board — On show is every film on show, not a week's worth
  * (owner 2026-12-19: 「这里要包括所有的」) — paged past the API's 1000-row cap.
  */
-export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
+export async function readQueue(
+  sb: TourDb,
+  me: string,
+  /** What only a card shows: four photos and how many are new. The list reads its page's own. */
+  cards: boolean,
+): Promise<QueueItem[]> {
   const boards: BoardRow[] = [];
   for (let from = 0; ; from += 1000) {
     const { data, error } = await sb
@@ -362,51 +432,52 @@ export async function readQueue(sb: TourDb, me: string): Promise<QueueItem[]> {
     boards.push(...((data ?? []) as BoardRow[]));
     if ((data ?? []).length < 1000) break;
   }
-  const [places, names, paths, streams] = await Promise.all([
+  const [places, names, paths, streams, before] = await Promise.all([
     placesOf(sb, boards),
     agentNames(
       sb,
       boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
     ),
-    photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids.slice(0, 4)))]),
-    streamsOf(sb, boards),
+    photoPaths(sb, cards ? [...new Set(boards.flatMap((b) => b.photo_ids.slice(0, 4)))] : []),
+    streamsOf(sb, cards ? boards : []),
+    judgedBefore(sb, cards ? boards.filter((b) => b.state === 'review') : []),
   ]);
   const now = Date.now();
-  return Promise.all(
-    boards.map(async (b) => {
-      const kind = b.kind as BoardKind;
-      const place = places.get((b.city_id ?? b.community_id) as string);
-      const before = b.state === 'review' ? await previousIds(sb, b) : null;
-      const held = b.state === 'review' && heldByOther(b, me, now);
-      const who = b.state === 'review' ? null : b.state === 'show' ? b.shown_by : b.passed_by;
-      return {
-        id: b.id,
-        kind,
-        name: place?.name ?? '—',
-        place: place?.place ?? '',
-        slug: place?.slug ?? '',
-        state: b.state as BoardState,
-        version: b.version,
-        shots: b.photo_ids.length,
-        fresh: newSince(b.photo_ids, before).size,
-        thumbs: b.photo_ids.slice(0, 4).flatMap((id) => {
-          const p = paths.get(id);
-          return p?.path ? [photoSizedUrl(p.path, 'square', p.at)] : [];
-        }),
-        heldBy: held && b.held_by ? (names.get(b.held_by) ?? 'someone') : null,
-        heldMine: b.held_by === me && !heldByOther(b, me, now) && b.state === 'review',
-        error: b.error,
-        note: b.note,
-        who: who ? (names.get(who) ?? null) : null,
-        at: b.shown_at ?? b.passed_at ?? b.updated_at,
-        stream:
-          (b.state === 'show' || b.state === 'live') && b.assembly_id
-            ? (streams.get(b.assembly_id) ?? null)
-            : null,
-        withoutOwnFootage: place?.withoutOwnFootage ?? false,
-      };
-    }),
-  );
+  return boards.map((b) => {
+    const kind = b.kind as BoardKind;
+    const place = places.get(placeIdOf(b));
+    const held = b.state === 'review' && heldByOther(b, me, now);
+    const who = b.state === 'review' ? null : b.state === 'show' ? b.shown_by : b.passed_by;
+    return {
+      id: b.id,
+      kind,
+      level: place?.level ?? kind,
+      name: place?.name ?? '—',
+      city: place?.city ?? null,
+      place: place?.place ?? '',
+      slug: place?.slug ?? '',
+      state: b.state as BoardState,
+      version: b.version,
+      shots: b.photo_ids.length,
+      fresh: newSince(b.photo_ids, before.get(b.id)?.seen ?? null).size,
+      thumbs: b.photo_ids.slice(0, 4).flatMap((id) => {
+        const p = paths.get(id);
+        return p?.path ? [photoSizedUrl(p.path, 'square', p.at)] : [];
+      }),
+      heldBy: held && b.held_by ? (names.get(b.held_by) ?? 'someone') : null,
+      heldMine: b.held_by === me && !heldByOther(b, me, now) && b.state === 'review',
+      error: b.error,
+      note: b.note,
+      who: who ? (names.get(who) ?? null) : null,
+      at: b.shown_at ?? b.passed_at ?? b.updated_at,
+      cameIn: b.created_at,
+      stream:
+        (b.state === 'show' || b.state === 'live') && b.assembly_id
+          ? (streams.get(b.assembly_id) ?? null)
+          : null,
+      withoutOwnFootage: place?.withoutOwnFootage ?? false,
+    };
+  });
 }
 
 /**
@@ -436,6 +507,9 @@ export interface BoardShot {
   n: number;
   photoId: string;
   url: string;
+  /** The photo as the film frames it, small; and as wide as most photos are. */
+  thumb: string;
+  tile: string;
   label: string;
   kind: string;
   distance: string;
@@ -450,6 +524,7 @@ export interface BoardShot {
 export interface BoardDetail {
   id: string;
   kind: BoardKind;
+  level: Level;
   name: string;
   place: string;
   slug: string;
@@ -458,13 +533,20 @@ export interface BoardDetail {
   note: string | null;
   error: string | null;
   heldBy: string | null;
+  /** When it came in to be reviewed, was passed, and went on show; and by whom. */
+  cameIn: string;
+  passedAt: string | null;
+  passedBy: string | null;
+  shownAt: string | null;
+  shownBy: string | null;
+  withoutOwnFootage: boolean;
   shots: BoardShot[];
   groups: BoardGroup[];
   own: number;
   seconds: number;
   gone: number;
   stream: string | null;
-  /** The plan moved since this board was opened: it cannot be judged as shown. */
+  /** The plan moved since this board was opened: it cannot be judged as shown, and has no lines. */
   stale: boolean;
 }
 
@@ -479,29 +561,89 @@ const SOURCE: Record<string, string> = {
 };
 
 export async function readBoard(sb: TourDb, id: string, me: string): Promise<BoardDetail | null> {
-  const { data } = await sb.from('film_boards').select(BOARD_COLUMNS).eq('id', id).maybeSingle();
-  const b = data as BoardRow | null;
-  if (!b) return null;
-  const kind = b.kind as BoardKind;
-  const run = await runOf(sb, kind, b.run_id);
-  const plan = planOf(run?.step_results);
-  const byId = new Map((plan.shots ?? []).map((s) => [s.photo_id, s]));
-  const stale =
-    b.state === 'review' && (plan.shots ?? []).map((s) => s.photo_id).join() !== b.photo_ids.join();
-  const [places, names, paths, before] = await Promise.all([
-    placesOf(sb, [b]),
-    agentNames(sb, [b.held_by]),
-    photoPaths(sb, b.photo_ids),
-    previousIds(sb, b),
+  return (await readBoards(sb, [id], me))[0] ?? null;
+}
+
+/** These boards with every shot and line, in the order asked for: one, or a page of the list. */
+export async function readBoards(sb: TourDb, ids: string[], me: string): Promise<BoardDetail[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await sb.from('film_boards').select(BOARD_COLUMNS).in('id', ids);
+  if (error) throw new Error(error.message);
+  const byId = new Map(((data ?? []) as BoardRow[]).map((b) => [b.id, b]));
+  const boards = ids.flatMap((id) => byId.get(id) ?? []);
+  const runs = (kind: BoardKind) =>
+    plansOf(
+      sb,
+      kind,
+      boards.filter((b) => b.kind === kind).map((b) => b.run_id),
+    );
+  const [places, names, paths, before, streams, communityPlans, cityPlans] = await Promise.all([
+    placesOf(sb, boards),
+    agentNames(
+      sb,
+      boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
+    ),
+    photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids))]),
+    judgedBefore(sb, boards),
+    streamsOf(sb, boards),
+    runs('community'),
+    runs('city'),
   ]);
-  const fresh = newSince(b.photo_ids, before);
-  const place = places.get((b.city_id ?? b.community_id) as string);
-  const shots: BoardShot[] = b.photo_ids.map((photoId, i) => {
+  const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : null);
+  const now = Date.now();
+  return boards.map((b) => {
+    const kind = b.kind as BoardKind;
+    const plan = (kind === 'city' ? cityPlans : communityPlans).get(b.run_id) ?? {};
+    const planned = plan.shots ?? [];
+    const place = places.get(placeIdOf(b));
+    const looked = before.get(b.id) ?? null;
+    // The lines are the plan's: a run planned again since has none for these shots.
+    const stale = planned.map((s) => s.photo_id).join() !== b.photo_ids.join();
+    return {
+      id: b.id,
+      kind,
+      level: place?.level ?? kind,
+      name: place?.name ?? '—',
+      place: place?.place ?? '',
+      slug: place?.slug ?? '',
+      state: b.state as BoardState,
+      version: b.version,
+      note: b.note,
+      error: b.error,
+      heldBy: b.state === 'review' && heldByOther(b, me, now) ? nameOf(b.held_by) : null,
+      cameIn: b.created_at,
+      passedAt: b.passed_at,
+      passedBy: nameOf(b.passed_by),
+      shownAt: b.shown_at,
+      shownBy: nameOf(b.shown_by),
+      withoutOwnFootage: place?.withoutOwnFootage ?? false,
+      shots: shotsOf(b, planned, paths, looked?.seen ?? null),
+      groups: stale
+        ? [{ say: null, from: 1, to: b.photo_ids.length }]
+        : groupShots(b.photo_ids.length, plan.narration?.segments ?? []),
+      own: planned.filter((s) => s.bucket === 'amenities').length,
+      seconds: Math.round(planned.reduce((n, s) => n + Number(s.duration_s ?? 0), 0)),
+      gone: looked ? looked.last.filter((x) => !b.photo_ids.includes(x)).length : 0,
+      stream: (b.assembly_id && streams.get(b.assembly_id)) || null,
+      stale,
+    };
+  });
+}
+
+function shotsOf(
+  b: BoardRow,
+  planned: PlanShot[],
+  paths: Awaited<ReturnType<typeof photoPaths>>,
+  seen: string[] | null,
+): BoardShot[] {
+  const byId = new Map(planned.map((s) => [s.photo_id, s]));
+  const fresh = newSince(b.photo_ids, seen);
+  return b.photo_ids.map((photoId, i) => {
     const s = byId.get(photoId);
     const p = paths.get(photoId);
     const marked = (p?.pins ?? 0) > 0 || (p?.words ?? 0) > 0;
     const kindOf =
-      kind === 'city'
+      b.kind === 'city'
         ? ''
         : s?.bucket === 'amenities'
           ? 'In community'
@@ -512,6 +654,8 @@ export async function readBoard(sb: TourDb, id: string, me: string): Promise<Boa
       n: i + 1,
       photoId,
       url: p?.path ? photoSizedUrl(p.path, 'full', p.at) : '',
+      thumb: p?.path ? photoSizedUrl(p.path, 'frame', p.at) : '',
+      tile: p?.path ? photoSizedUrl(p.path, 'around', p.at) : '',
       label: s?.label ?? s?.poi_name ?? '',
       kind: kindOf,
       distance: s?.label_distance ?? '',
@@ -525,36 +669,6 @@ export async function readBoard(sb: TourDb, id: string, me: string): Promise<Boa
       card: s?.callout?.big ? `${s.callout.big} · ${s.callout.label ?? ''}` : null,
     };
   });
-  const now = Date.now();
-  return {
-    id: b.id,
-    kind,
-    name: place?.name ?? '—',
-    place: place?.place ?? '',
-    slug: place?.slug ?? '',
-    state: b.state as BoardState,
-    version: b.version,
-    note: b.note,
-    error: b.error,
-    heldBy:
-      b.state === 'review' && heldByOther(b, me, now) && b.held_by
-        ? (names.get(b.held_by) ?? 'someone')
-        : null,
-    shots,
-    groups: stale
-      ? [{ say: null, from: 1, to: shots.length }]
-      : groupShots(shots.length, plan.narration?.segments ?? []),
-    own: (plan.shots ?? []).filter((s) => s.bucket === 'amenities').length,
-    seconds: Math.round(
-      (plan.shots ?? []).reduce(
-        (n, s) => n + Number((s as { duration_s?: number }).duration_s ?? 0),
-        0,
-      ),
-    ),
-    gone: before ? before.filter((x) => !b.photo_ids.includes(x)).length : 0,
-    stream: await streamOf(sb, kind, b.assembly_id),
-    stale,
-  };
 }
 
 // ─── writes ────────────────────────────────────────────────────────────────

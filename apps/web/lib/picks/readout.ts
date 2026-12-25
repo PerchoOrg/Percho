@@ -1,6 +1,6 @@
 /**
  * What one buyer did with their own page (phase1063.9) — the reading of
- * `community_pick_events` and the reaction rows that `/admin/picks` shows.
+ * `community_pick_events` and the reaction rows that `/admin/people/pages` shows.
  * Pure: the page reads the rows.
  *
  * Why: the pages are a trial of one question (owner, 2026-12-17) — does a
