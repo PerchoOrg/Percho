@@ -98,7 +98,7 @@ interface Row {
 }
 
 const videosOf = (r: Pick<Row, 'cf_stream_uid' | 'body_stream_uid'>): string[] =>
-  [r.cf_stream_uid, r.body_stream_uid].filter((u): u is string => !!u);
+  [...new Set([r.cf_stream_uid, r.body_stream_uid])].filter((u): u is string => !!u);
 
 const UID = /[0-9a-f]{32}/g;
 
