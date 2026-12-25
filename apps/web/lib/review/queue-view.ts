@@ -14,9 +14,10 @@ export const QUEUE_KEYS = ['make', 'review', 'fixing', 'rendering', 'show', 'wai
 export type QueueKey = (typeof QUEUE_KEYS)[number];
 
 /**
- * What a film is of: a metro area, a city, a community. An area is a row of
- * `cities` told apart by its geo unit (`isAreaUnit`). Its film is cut for a
- * look and on no card: the app has no place for it yet (phase1262).
+ * What a film is of: a metro area, a city, a community — its board's kind
+ * (phase1303: an area has its own tables and its boards their own kind). An
+ * area's film is cut for a look and on no card: the app has no place for it
+ * yet (phase1262).
  */
 export const LEVELS = ['area', 'city', 'community'] as const;
 export type Level = (typeof LEVELS)[number];
@@ -26,8 +27,12 @@ export const LEVEL_WORDS: Record<Level, { one: string; many: string }> = {
   community: { one: 'Community', many: 'Communities' },
 };
 
-export function levelOf(kind: 'community' | 'city', geoUnit: string | null): Level {
-  if (kind === 'community') return 'community';
+/**
+ * A board's level is its kind. `geoUnit` is a city row's: one left in `cities`
+ * from before areas had their own table still reads as an area.
+ */
+export function levelOf(kind: Level, geoUnit: string | null = null): Level {
+  if (kind !== 'city') return kind;
   return isAreaUnit(geoUnit) ? 'area' : 'city';
 }
 

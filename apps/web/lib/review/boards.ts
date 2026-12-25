@@ -14,11 +14,13 @@ import { photoSizedUrl } from '@/lib/photos/sizes';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
 import {
-  CITY_TOUR,
-  COMMUNITY_TOUR,
+  type TourKind,
   type TourScope,
   assembliesTableOf,
+  cityTablesOf,
   idColumnOf,
+  runsTableOf,
+  tourScopeOf,
 } from '@/lib/poi/tour-steps/scope';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { HOST_NAME } from '@/lib/worker-hub/report';
@@ -35,9 +37,19 @@ import {
 import { type BoardFacts, dropFacts, readFacts } from './facts';
 import { type Level, levelOf } from './queue-view';
 
-export type BoardKind = 'community' | 'city';
-export const scopeOf = (kind: BoardKind): TourScope =>
-  kind === 'city' ? CITY_TOUR : COMMUNITY_TOUR;
+/** A board's kind is its film's: a community's, a city's, or a metro area's (phase1303). */
+export type BoardKind = TourKind;
+export const scopeOf = (kind: BoardKind): TourScope => tourScopeOf(kind);
+/** The board's column that holds its place: named as its scope's owning FK is. */
+const ownerColumn = (kind: BoardKind) => scopeOf(kind).idColumn;
+/** `{ <that column>: id }` for a new board. */
+const placedAt = (kind: BoardKind, id: string) =>
+  kind === 'community'
+    ? { community_id: id }
+    : kind === 'city'
+      ? { city_id: id }
+      : { metro_area_id: id };
+const OWNER_COLUMNS = ['community_id', 'city_id', 'metro_area_id'] as const;
 
 /** What the Mac is asked to do for a board. */
 export const BOARD_COMMANDS = ['replan', 'render', 'live', 'resource'] as const;
@@ -75,7 +87,7 @@ async function plansOf(sb: TourDb, kind: BoardKind, runIds: string[]) {
   const reads = await Promise.all(
     chunks([...new Set(runIds)]).map((part) =>
       sb
-        .from(kind === 'city' ? 'city_tour_runs' : 'community_tour_runs')
+        .from(runsTableOf(scopeOf(kind)))
         .select('id, photos:step_results->photos')
         .in('id', part),
     ),
@@ -109,7 +121,7 @@ export async function openBoard(
 ) {
   const shots = (await plansOf(sb, kind, [runId])).get(runId)?.shots ?? [];
   if (shots.length === 0) throw new Error('that run has no plan to show');
-  const owner = kind === 'city' ? 'city_id' : 'community_id';
+  const owner = ownerColumn(kind);
   // The same plan already waiting is that board, not a new version: the batch
   // opens one and `film:review board` may be run over the same films.
   const ids = shots.map((s) => s.photo_id);
@@ -139,7 +151,7 @@ export async function openBoard(
     .from('film_boards')
     .insert({
       kind,
-      ...(kind === 'city' ? { city_id: placeId } : { community_id: placeId }),
+      ...placedAt(kind, placeId),
       run_id: runId,
       version: (last?.version ?? 0) + 1,
       photo_ids: ids,
@@ -203,6 +215,7 @@ type BoardRow = {
   kind: string;
   community_id: string | null;
   city_id: string | null;
+  metro_area_id: string | null;
   run_id: string;
   version: number;
   photo_ids: string[];
@@ -220,13 +233,13 @@ type BoardRow = {
   updated_at: string;
 };
 const BOARD_COLUMNS =
-  'id, kind, community_id, city_id, run_id, version, photo_ids, state, error, note, held_by, held_at, passed_by, passed_at, assembly_id, shown_by, shown_at, created_at, updated_at';
+  'id, kind, community_id, city_id, metro_area_id, run_id, version, photo_ids, state, error, note, held_by, held_at, passed_by, passed_at, assembly_id, shown_by, shown_at, created_at, updated_at';
 
 async function placesOf(sb: TourDb, boards: BoardRow[]) {
-  const ids = (k: 'community_id' | 'city_id') => [
+  const ids = (k: (typeof OWNER_COLUMNS)[number]) => [
     ...new Set(boards.map((b) => b[k]).filter((x): x is string => Boolean(x))),
   ];
-  const [communities, cities] = await Promise.all([
+  const [communities, cities, areas] = await Promise.all([
     Promise.all(
       chunks(ids('community_id')).map((part) =>
         sb
@@ -238,6 +251,11 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
     Promise.all(
       chunks(ids('city_id')).map((part) =>
         sb.from('cities').select('id, name, slug, county, geo_unit_id').in('id', part),
+      ),
+    ),
+    Promise.all(
+      chunks(ids('metro_area_id')).map((part) =>
+        sb.from('metro_areas').select('id, name, slug, states').in('id', part),
       ),
     ),
   ]);
@@ -284,6 +302,19 @@ async function placesOf(sb: TourDb, boards: BoardRow[]) {
       city: level === 'city' ? c.name : null,
     });
   }
+  for (const a of areas.flatMap((r) => r.data ?? []) as Array<{
+    id: string;
+    name: string;
+    slug: string;
+    states: string[] | null;
+  }>)
+    out.set(a.id, {
+      name: a.name,
+      slug: a.slug,
+      place: (a.states ?? []).join(' · '),
+      level: 'area',
+      city: null,
+    });
   return out;
 }
 
@@ -332,8 +363,8 @@ async function photoPaths(sb: TourDb, ids: string[]) {
   return out;
 }
 
-const placeIdOf = (b: Pick<BoardRow, 'city_id' | 'community_id'>) =>
-  (b.city_id ?? b.community_id) as string;
+const placeIdOf = (b: Pick<BoardRow, (typeof OWNER_COLUMNS)[number]>) =>
+  (b.metro_area_id ?? b.city_id ?? b.community_id) as string;
 
 /**
  * What a person has already looked at of each board's place, by board id: the
@@ -349,7 +380,7 @@ interface Before {
 async function judgedBefore(sb: TourDb, boards: BoardRow[]): Promise<Map<string, Before>> {
   const later = boards.filter((b) => b.version > 1);
   const reads = await Promise.all(
-    (['community_id', 'city_id'] as const).flatMap((owner) =>
+    OWNER_COLUMNS.flatMap((owner) =>
       // A place holds a dozen versions at most: 50 places stay under the API's 1000 rows.
       Array.from({ length: Math.ceil(later.length / 50) }, (_, i) =>
         later
@@ -361,7 +392,9 @@ async function judgedBefore(sb: TourDb, boards: BoardRow[]): Promise<Map<string,
         .map((ids) =>
           sb
             .from('film_boards')
-            .select('community_id, city_id, version, photo_ids, passed_at, film_board_marks(id)')
+            .select(
+              'community_id, city_id, metro_area_id, version, photo_ids, passed_at, film_board_marks(id)',
+            )
             .in(owner, ids)
             .order('version', { ascending: false }),
         ),
@@ -388,7 +421,7 @@ async function judgedBefore(sb: TourDb, boards: BoardRow[]): Promise<Map<string,
 /** The cuts' Stream uids by assembly id, for every board on show at once. */
 async function streamsOf(sb: TourDb, boards: BoardRow[]) {
   const out = new Map<string, string>();
-  for (const kind of ['community', 'city'] as const) {
+  for (const kind of ['community', 'city', 'area'] as const) {
     const ids = [
       ...new Set(
         boards
@@ -400,7 +433,7 @@ async function streamsOf(sb: TourDb, boards: BoardRow[]) {
     const reads = await Promise.all(
       chunks(ids).map((part) =>
         sb
-          .from(kind === 'city' ? 'city_tour_assemblies' : 'tour_assemblies')
+          .from(assembliesTableOf(scopeOf(kind)))
           .select('id, cf_stream_uid')
           .in('id', part),
       ),
@@ -583,7 +616,7 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       kind,
       boards.filter((b) => b.kind === kind).map((b) => b.run_id),
     );
-  const [places, names, paths, before, streams, facts, communityPlans, cityPlans] =
+  const [places, names, paths, before, streams, facts, communityPlans, cityPlans, areaPlans] =
     await Promise.all([
       placesOf(sb, boards),
       agentNames(
@@ -596,12 +629,14 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       readFacts(sb, boards),
       runs('community'),
       runs('city'),
+      runs('area'),
     ]);
+  const plansByKind = { community: communityPlans, city: cityPlans, area: areaPlans };
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : null);
   const now = Date.now();
   return boards.map((b) => {
     const kind = b.kind as BoardKind;
-    const plan = (kind === 'city' ? cityPlans : communityPlans).get(b.run_id) ?? {};
+    const plan = plansByKind[kind].get(b.run_id) ?? {};
     const planned = plan.shots ?? [];
     const place = places.get(placeIdOf(b));
     const looked = before.get(b.id) ?? null;
@@ -652,7 +687,7 @@ function shotsOf(
     const p = paths.get(photoId);
     const marked = (p?.pins ?? 0) > 0 || (p?.words ?? 0) > 0;
     const kindOf =
-      b.kind === 'city'
+      b.kind !== 'community'
         ? ''
         : s?.bucket === 'amenities'
           ? 'In community'
@@ -921,26 +956,27 @@ export async function sendBack(
   const ins = await sb.from('film_board_marks').insert(rows);
   if (ins.error) throw new Error(ins.error.message);
   const now = new Date().toISOString();
-  const v =
-    b.kind === 'city'
-      ? await sb.from('city_poi_photos').upsert(
-          rows.map((r) => ({
-            city_id: b.city_id as string,
-            poi_photo_id: r.photo_id,
-            status: 'rejected',
-            rejection_reason: rejectionOf(r),
-            reviewed_by: me,
-            reviewed_at: now,
-          })),
-        )
-      : await sb.from('community_poi_photos').upsert(
-          rows.map((r) => ({
-            community_id: b.community_id as string,
-            poi_photo_id: r.photo_id,
-            status: 'rejected',
-            reviewed_at: now,
-          })),
-        );
+  // A city's rulings are its own, and an area's: each on its own table.
+  const of = b.kind === 'community' ? null : cityTablesOf(scopeOf(b.kind as BoardKind));
+  const v = of
+    ? await sb.from(of.rulings).upsert(
+        rows.map((r) => ({
+          [of.id]: placeIdOf(b),
+          poi_photo_id: r.photo_id,
+          status: 'rejected',
+          rejection_reason: rejectionOf(r),
+          reviewed_by: me,
+          reviewed_at: now,
+        })),
+      )
+    : await sb.from('community_poi_photos').upsert(
+        rows.map((r) => ({
+          community_id: b.community_id as string,
+          poi_photo_id: r.photo_id,
+          status: 'rejected',
+          reviewed_at: now,
+        })),
+      );
   if (v.error) throw new Error(v.error.message);
   const bad = rows.filter((r) => isPhotoProblem(r.reason));
   await rejectEverywhere(sb, bad, me, now);
@@ -1046,7 +1082,7 @@ export async function tooFew(sb: TourDb, id: string, me: string, userId: string)
 export async function cutBack(sb: TourDb, id: string, me: string, note: string) {
   const b = await boardOf(sb, id);
   if (b.state !== 'show') throw new BoardError(409, 'this film is not on show');
-  const placeId = (b.city_id ?? b.community_id) as string;
+  const placeId = placeIdOf(b);
   const names = await agentNames(sb, [me]);
   await openBoard(
     sb,
@@ -1139,7 +1175,7 @@ export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
     ]),
   ]);
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : 'someone');
-  const placeOf = (b: BoardRow) => places.get((b.city_id ?? b.community_id) as string)?.name ?? '—';
+  const placeOf = (b: BoardRow) => places.get(placeIdOf(b))?.name ?? '—';
   const people = new Map<string, { passed: number; sentBack: number; shown: number }>();
   const tally = (id: string | null, key: 'passed' | 'sentBack' | 'shown') => {
     const p = people.get(nameOf(id)) ?? { passed: 0, sentBack: 0, shown: 0 };

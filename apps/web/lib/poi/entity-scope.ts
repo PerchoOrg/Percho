@@ -1,16 +1,17 @@
 /**
  * What the POI discovery and photo fetch need (`poi-actions-core.ts`). A city
  * (phase318) is one of these, but not a `PoiEntityScope`: it has no bucket
- * videos, and `generated_videos` has no `city_id`.
+ * videos, and `generated_videos` has no `city_id`. A metro area (phase1303)
+ * is one as a city is, in tables of its own.
  */
 export interface PoiPlaceScope {
   /** Used in log prefixes and error `reason` strings. */
-  readonly kind: 'listing' | 'community' | 'city';
+  readonly kind: 'listing' | 'community' | 'city' | 'area';
   /** Log prefix shared by both pipelines. */
   readonly logPrefix: string;
 
   // ─── entity ───────────────────────────────────────────────────────────
-  readonly entityTable: 'listings' | 'communities' | 'cities';
+  readonly entityTable: 'listings' | 'communities' | 'cities' | 'metro_areas';
   /** Column that names the entity in user-facing copy. */
   readonly labelColumn: 'address' | 'name';
   /** Used when `labelColumn` is null on the row. */
@@ -18,11 +19,19 @@ export interface PoiPlaceScope {
 
   // ─── join tables ──────────────────────────────────────────────────────
   /** Owning FK on the per-scope join tables. */
-  readonly idColumn: 'listing_id' | 'community_id' | 'city_id';
-  readonly poiTable: 'listing_pois' | 'community_pois' | 'city_pois';
-  readonly photoJoinTable: 'listing_poi_photos' | 'community_poi_photos' | 'city_poi_photos';
+  readonly idColumn: 'listing_id' | 'community_id' | 'city_id' | 'metro_area_id';
+  readonly poiTable: 'listing_pois' | 'community_pois' | 'city_pois' | 'metro_area_pois';
+  readonly photoJoinTable:
+    | 'listing_poi_photos'
+    | 'community_poi_photos'
+    | 'city_poi_photos'
+    | 'metro_area_poi_photos';
 
-  readonly notFoundReason: 'listing_not_found' | 'community_not_found' | 'city_not_found';
+  readonly notFoundReason:
+    | 'listing_not_found'
+    | 'community_not_found'
+    | 'city_not_found'
+    | 'area_not_found';
   readonly notFoundMessage: string;
 
   // ─── messages / routing ───────────────────────────────────────────────
@@ -79,6 +88,23 @@ export const CITY_SCOPE: PoiPlaceScope = {
   anchorNotFound: (id) => `city ${id} not found`,
   missingLatLng: (label) => `city "${label}" has no lat/lng — set its town-centre point first`,
   revalidatePathFor: (id) => `/admin/pipeline/city-tours/${id}`,
+};
+
+/** A metro area (phase1303): the city's scope over the area's own tables. It has no admin page. */
+export const AREA_SCOPE: PoiPlaceScope = {
+  kind: 'area',
+  logPrefix: '[area-poi]',
+  entityTable: 'metro_areas',
+  labelColumn: 'name',
+  labelFallback: 'this area',
+  idColumn: 'metro_area_id',
+  poiTable: 'metro_area_pois',
+  photoJoinTable: 'metro_area_poi_photos',
+  notFoundReason: 'area_not_found',
+  notFoundMessage: 'Area not found.',
+  anchorNotFound: (id) => `area ${id} not found`,
+  missingLatLng: (label) => `area "${label}" has no lat/lng — set its core city's point first`,
+  revalidatePathFor: () => '/review',
 };
 
 /** Storage bucket for POI photos. Shared by every scope. */

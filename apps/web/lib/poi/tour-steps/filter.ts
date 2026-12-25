@@ -29,6 +29,7 @@
 import { cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { tourPoiIds } from '../tour-poi-set';
+import { filmedAsCity } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { initialVerdict } from './shots';
 
@@ -64,7 +65,10 @@ export async function runFilter(
     return { error: 'no_pois', message: 'Nothing to filter — run the fetch steps first.' };
   }
 
-  const cityRows = run.scope.kind === 'city' ? await readCityVerdictRows(sb, run.entity_id) : null;
+  // A city's verdicts are its own, and an area's (phase1303): on its own table.
+  const cityRows = filmedAsCity(run.scope)
+    ? await readCityVerdictRows(sb, run.entity_id, run.scope)
+    : null;
 
   type Judgeable = Record<string, unknown> & {
     id: string;
@@ -128,7 +132,7 @@ export async function runFilter(
     rejected += ids.length;
     reasons[reason] = ids.length;
     if (cityRows) {
-      await writeCityVerdicts(sb, run.entity_id, ids, { status: 'rejected', reason });
+      await writeCityVerdicts(sb, run.entity_id, ids, { status: 'rejected', reason }, run.scope);
     } else {
       await mustWrite(
         `reject ${ids.length} photo(s): ${reason}`,

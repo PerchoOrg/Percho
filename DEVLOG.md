@@ -47,6 +47,30 @@ rotation, not on the way in.
 **Checks**: `pnpm check` and `next build` on the merge result.
 **Next steps**: the admin chips to the Mac and the last branches out; outpainting, the replicated voice and the portrait into a ledger with the worker's next change.
 
+## 2026-12-25 21:35 UTC — phase1303: a metro area has its own tables — a third kind of film, the country's list of 107, and the move of the two there are
+
+**Owner**, of the plan's table: 「都会区要有自己的表」 (an area had been a row of `cities` told apart by its geo unit, phase1262), and of the areas added one by one by hand: 「要cover全国范围」. Phase B of the pipeline upgrade; built on a branch for the lead to merge.
+**Objective**: nothing of an area in `cities` / `city_*` any more; the national list as rows; the two areas there are carried over with their films and boards as they stand.
+**Actions**
+- *Migration* `20261225220000_metro_areas.sql` (additive): `metro_areas` — every column of `cities` a borrowed step reads (all but `geo_unit_id`) and its own: the Census CBSA code and name, `states[]`, `counties[]` (FIPS), core city, population and rank; `inactive` by default. `metro_area_tour_runs`, `_pois`, `_poi_photos`, `_tour_assemblies` mirrored from the city tables as they stand today (the later alters folded in), RLS and policies name for name. `film_boards`: kind `area`, `metro_area_id`, its paired check, its one-open-board index. `database.types.ts` by hand.
+- *Scope* (`tour-steps/scope.ts`): `AREA_TOUR`, `tourScopeOf(kind)`, and two helpers. **`filmedAsCity(scope)`** is the one question a step asks where it used to ask "is this a city?" and an area was one. **`cityTablesOf(scope)`** hands a city's step the city's tables or the area's own, typed as the city's. `entity-scope.ts` has `AREA_SCOPE` for the photo fetch.
+- *Steps an area borrows* read their tables from the run's scope: research, resolve, photos, filter, fingerprint (and its scenes), `area-homes`, `area-script`, `planCityFilm`, the plan's music and narration reads, generate; `readCityPhotoPool`, the photo ruling store, `ensureCityPlace`, `writeProfile` and `keepCityShots` take a scope (a city's by default). `putOnShow` refuses an area.
+- *Review*: a board's kind is its film's (`BoardKind = TourKind`); /review's level is the board's kind; a send-back writes the area's own rulings; the Mac runs an area board with `--area` and still asks nothing of `live`.
+- *Commands*: `pnpm tour <slug> --area …` (`--city` on a row left in `cities` from before is refused, with the reason); `film:review board … --area`; `area:add` writes `metro_areas`.
+- *Around it*: the render worker claims and reclaims `metro_area_tour_assemblies` and cuts them as a city's; Stream's reference list reads them (an unread table would offer the cut a reviewer is looking at for deletion); the queue page, the music in use and the film translation know them.
+- *The list*: `scripts/admin/build-metro-areas.py` reads two Census files (the metro population estimates, vintage 2025, and the places gazetteer) and writes `scripts/admin/data/metro-areas.json` — the 100 largest metropolitan statistical areas and the largest of each state they do not reach (AK, ME, MT, ND, SD, VT, WY): **107 of 387**, each with its code, counties and the point of its first principal city. `lib/cities/metro-areas.ts` names them ("Greater <first city>", nineteen said otherwise: Chicagoland, Twin Cities, Inland Empire …) and says what a seed may change. `pnpm area:seed` is dry by default.
+- *The move*: `scripts/admin/move-areas-to-own-tables.ts`, dry by default, copies each area row of `cities` and its runs, places, rulings and cuts with their ids and turns its boards into kind `area` in place. Dry run against production: Greater Atlanta 1 run, 153 places, 555 rulings, 2 cuts, 5 boards (v5 on show); Greater Seattle 3, 88, 628, 2, 5.
+**Decisions**
+- Named `metro_areas`, not `areas`: `area_metrics` and `lib/areas/` are about counties and districts.
+- A mirror the city's steps can read by its name alone, rather than a second set of steps: the film is a city film's from `photos` on (phase1262), and the mirrored-table pattern is the repo's (phase318).
+- The move copies and deletes nothing: the old rows are the owner's to let go. Until they go, three filters keep them out of the cities' lists (`isAreaUnit`, now only that).
+- The seed never writes a name, a slug, a status or a script over; the Census Bureau's own fields it refreshes; a point only where there is none.
+- Names are a first pass for a card that is not built: a name set on a row stays.
+**Issues**: between the deploy and `db push` /review reads a column that is not there yet (`film_boards.metro_area_id`): the migration goes on within the build's minutes. The render workers are restarted after it, not before.
+**Not changed, on purpose**: the city-only steps still refuse anything but a city (`profile`, `shots`, `commons`, `cards`, `section`, `page`, `story`); the admin's city pages, the Jobs page and the share cuts know no area (it has no admin page and is never on show); the dead re-cut route.
+**Checks**: types (web and scripts), tests (web 3,044 with 20 new: the scope, the list, the seed, the move), the worker's queue test, lint clean on what this touched.
+**Next steps** (the lead's, after the merge): `db push`; `move-areas-to-own-tables.ts --apply`; `area:seed --apply` (finds the two by slug, adds 105); restart the render workers; the owner's word on the two old `cities` rows.
+
 ## 2026-12-25 21:25 UTC — phase1302: the content pipeline as one table — its parts, their layers, a version for every prompt and rule set, a stamp for every making
 
 **Owner**: 「现在做一次全面的对都会区，城市以及community和home内容的audit … 保证正在生产的 以及将来新作的都不要返工 … 遵循最小改变原则 比如尽量模块化 保证对任何改动不用动全局 做到指哪打哪」; of the plan 「整体计划可以」; then 「好 现在开始做 你是这个管线升级优化的总负责人 全部做完给我验收」. This is the first phase of that work: the ledger everything else writes to. No content is changed by it.

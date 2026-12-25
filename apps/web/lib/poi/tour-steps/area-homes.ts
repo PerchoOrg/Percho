@@ -24,13 +24,9 @@
  * for a city's houses answers with photographs of 1910, and the files a film
  * may use (no share-alike) are few.
  */
-import {
-  type AreaChapter,
-  type AreaResearch,
-  isAreaUnit,
-  parseAreaResearch,
-} from '@/lib/cities/area-research';
+import { type AreaChapter, type AreaResearch, parseAreaResearch } from '@/lib/cities/area-research';
 import { poiIdOf } from './city-places';
+import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep } from './shared';
 
 /** Filmed communities lent from one city. */
@@ -114,8 +110,13 @@ export function budgetCities(research: AreaResearch): string[] {
 }
 
 export async function runAreaHomes(sb: TourDb, run: RunRow) {
+  if (run.scope.kind !== 'area') {
+    return { error: 'not_supported', message: "Lent homes and places are an area film's step." };
+  }
+  // The area's own tables (phase1303), read and written as a city's.
+  const of = cityTablesOf(run.scope);
   const { data: area } = await sb
-    .from('cities')
+    .from(of.place)
     .select('id, state')
     .eq('id', run.entity_id)
     .maybeSingle();
@@ -147,15 +148,15 @@ export async function runAreaHomes(sb: TourDb, run: RunRow) {
       if (!poiId) continue;
       await mustWrite(
         'lend a filmed community to the area',
-        sb.from('city_pois').upsert(
+        sb.from(of.pois).upsert(
           {
-            city_id: area.id,
+            [of.id]: area.id,
             poi_id: poiId,
             intent_bucket: 'other',
             status: 'approved',
             distance_m: null,
           },
-          { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+          { onConflict: `${of.id},poi_id`, ignoreDuplicates: true },
         ),
       );
       homes.push({ poi_id: poiId, name: c.name, city });
@@ -171,13 +172,13 @@ export async function runAreaHomes(sb: TourDb, run: RunRow) {
   ]);
   const { data: filmedCities, error: citiesErr } = await sb
     .from('cities')
-    .select('id, name, geo_unit_id')
+    .select('id, name')
     .eq('state', area.state)
     .eq('status', 'active');
   if (citiesErr) return { error: 'read_failed', message: `cities: ${citiesErr.message}` };
   const lent: AreaLentPlace[] = [];
   for (const city of filmedCities ?? []) {
-    if (!known.has(city.name) || isAreaUnit(city.geo_unit_id)) continue;
+    if (!known.has(city.name)) continue;
     const { data: cut } = await sb
       .from('city_tour_assemblies')
       .select('ordered_clips')
@@ -194,15 +195,15 @@ export async function runAreaHomes(sb: TourDb, run: RunRow) {
     for (const place of places) {
       await mustWrite(
         "lend a city film's place to the area",
-        sb.from('city_pois').upsert(
+        sb.from(of.pois).upsert(
           {
-            city_id: area.id,
+            [of.id]: area.id,
             poi_id: place.poi_id,
             intent_bucket: 'other',
             status: 'approved',
             distance_m: null,
           },
-          { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+          { onConflict: `${of.id},poi_id`, ignoreDuplicates: true },
         ),
       );
     }

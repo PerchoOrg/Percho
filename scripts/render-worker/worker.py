@@ -5,7 +5,8 @@ Percho render worker.
 Long-running poller on the Mac mini. Each pass takes at most one row from the
 first queue that has work, in this order:
 
-  1. `tour_assemblies` / `city_tour_assemblies` — the final cut of a film:
+  1. `tour_assemblies` / `city_tour_assemblies` / `metro_area_tour_assemblies` —
+     the final cut of a film:
      concat the clips, narration, BGM, upload to Cloudflare Stream.
   2. `photo_clips` — one clip per photo (Ken Burns, DepthFlow, footage).
   3. `poi_photos` awaiting outpainting to 9:16.
@@ -1629,7 +1630,7 @@ def release_held_recuts(clip_id: str, photo_id: str) -> None:
     rendering they are handed the flag, as below.
     """
     held: list[tuple[str, dict[str, Any]]] = []
-    for table, _fk, _owner in ASSEMBLY_TABLES:  # community films and city films
+    for table, _fk, _owner in ASSEMBLY_TABLES:  # community, city and area films
         held += [
             (table, r)
             for r in sb_get(
@@ -1749,11 +1750,13 @@ def recut_films_after(clip_id: str, photo_id: str) -> None:
 ASSEMBLY_STALE_MIN = 15
 
 # Community films and, since phase318, city films: (table, owning FK, owner
-# table). The two tables are column-for-column mirrors, so one claim and one
-# process function serve both; the row remembers which table it came from.
+# table). The tables are column-for-column mirrors, so one claim and one
+# process function serve them all; the row remembers which table it came from.
+# A metro area's films (phase1303) are in their own table, cut as a city's are.
 ASSEMBLY_TABLES: tuple[tuple[str, str, str], ...] = (
     ("tour_assemblies", "community_id", "communities"),
     ("city_tour_assemblies", "city_id", "cities"),
+    ("metro_area_tour_assemblies", "metro_area_id", "metro_areas"),
 )
 
 
@@ -1799,7 +1802,9 @@ def claim_assembly() -> dict[str, Any] | None:
             continue
         row["_table"] = table
         row["_owner_id"] = row.get(fk)
-        row["_kind"] = "city" if table == "city_tour_assemblies" else "community"
+        # How it is cut: a community's way, or a city's (an area's film is a
+        # city's cut — sections, cards, no borrowed Seedance clip).
+        row["_kind"] = "community" if table == "tour_assemblies" else "city"
         return row
     return None
 
@@ -2635,6 +2640,7 @@ STALE_QUEUES: tuple[tuple[str, str, str, str, dict[str, str]], ...] = (
      {"or": "(engine.eq.depthflow,engine.eq.kenburns)"}),
     ("tour_assemblies", "processing", "pending", "updated_at", {}),
     ("city_tour_assemblies", "processing", "pending", "updated_at", {}),
+    ("metro_area_tour_assemblies", "processing", "pending", "updated_at", {}),
 )
 
 

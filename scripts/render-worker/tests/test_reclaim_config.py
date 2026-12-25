@@ -51,10 +51,24 @@ def test_the_clip_table_is_covered():
     assert '"photo_clips"' in stale_queue_entries()
 
 
-def test_both_assembly_tables_are_covered():
+def test_every_assembly_table_is_covered():
     block = stale_queue_entries()
     assert '"tour_assemblies"' in block
     assert '"city_tour_assemblies"' in block
+    # A metro area's cuts are in their own table since phase1303.
+    assert '"metro_area_tour_assemblies"' in block
+
+
+def test_every_claimed_assembly_table_is_reclaimed():
+    # A table the worker claims cuts from and never puts back would strand a
+    # cut for good on the first restart mid-render.
+    source = WORKER.read_text()
+    start = source.index("ASSEMBLY_TABLES: tuple")
+    claimed = re.findall(r'\("(\w+_assemblies)"', source[start : source.index(")\n", start)])
+    assert claimed == ["tour_assemblies", "city_tour_assemblies", "metro_area_tour_assemblies"]
+    block = stale_queue_entries()
+    for table in claimed:
+        assert f'"{table}"' in block
 
 
 def test_generated_videos_is_excluded():

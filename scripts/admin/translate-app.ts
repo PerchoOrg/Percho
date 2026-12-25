@@ -263,7 +263,11 @@ async function each<T>(jobs: readonly T[], work: (job: T) => Promise<void>): Pro
 /** What the narrator of each film says, in whole sentences, by the film's Stream ids. */
 async function scriptsByFilm(sb: TypedClient): Promise<Map<string, string>> {
   const scripts = new Map<string, string>();
-  for (const table of ['tour_assemblies', 'city_tour_assemblies'] as const) {
+  for (const table of [
+    'tour_assemblies',
+    'city_tour_assemblies',
+    'metro_area_tour_assemblies',
+  ] as const) {
     for (let from = 0; ; from += 500) {
       const { data, error } = await sb
         .from(table)
@@ -319,8 +323,18 @@ async function cutOf(sb: TypedClient, id: string) {
     .eq('id', id)
     .maybeSingle();
   if (city.error) throw new Error(city.error.message);
-  if (!city.data?.city) throw new Error(`no cut ${id}`);
-  return { city: city.data.city.slug, name: city.data.city.name, ...said(city.data) };
+  if (city.data?.city) {
+    return { city: city.data.city.slug, name: city.data.city.name, ...said(city.data) };
+  }
+  // A metro area's cut (phase1303): its subtitles, and no page to go with them yet.
+  const area = await sb
+    .from('metro_area_tour_assemblies')
+    .select(`area:metro_areas(slug, name), ${columns}`)
+    .eq('id', id)
+    .maybeSingle();
+  if (area.error) throw new Error(area.error.message);
+  if (!area.data?.area) throw new Error(`no cut ${id}`);
+  return { area: area.data.area.slug, name: area.data.area.name, ...said(area.data) };
 }
 
 /** Of these places, the ones that have a film: a page nobody can open yet is not translated. */

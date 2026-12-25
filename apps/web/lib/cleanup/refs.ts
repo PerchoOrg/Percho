@@ -1,6 +1,6 @@
 /**
  * Every Cloudflare Stream uid the database still points at, read from all
- * ten columns that hold one, plus the stalled home-tour runs the cleanup
+ * eleven columns that hold one, plus the stalled home-tour runs the cleanup
  * panel offers to close.
  *
  * The `live` / `superseded` split is the whole safety story, so it is spelled
@@ -112,6 +112,15 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
   const footage = await readAllPages((from, to) =>
     sb.from('poi_photos').select('footage').not('footage', 'is', null).order('id').range(from, to),
   );
+  // A metro area's cuts (phase1303), in their own table: read like a city's,
+  // or the film a reviewer is looking at would be offered for deletion.
+  const areaAsm = await readAllPages((from, to) =>
+    sb
+      .from('metro_area_tour_assemblies')
+      .select('metro_area_id, status, created_at, cf_stream_uid, audio_from, picture_from')
+      .order('id')
+      .range(from, to),
+  );
 
   const live: Array<string | null | undefined> = [];
   for (const m of agentMedia) live.push(m.cf_video_id);
@@ -142,6 +151,14 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
     })),
     ...cityAsm.map((a) => ({
       film: `city:${a.city_id}`,
+      status: a.status,
+      created_at: a.created_at,
+      cf_stream_uid: a.cf_stream_uid,
+      audio_from: a.audio_from,
+      picture_from: a.picture_from,
+    })),
+    ...areaAsm.map((a) => ({
+      film: `area:${a.metro_area_id}`,
       status: a.status,
       created_at: a.created_at,
       cf_stream_uid: a.cf_stream_uid,

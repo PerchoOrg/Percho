@@ -92,7 +92,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   // An area's places (phase1262) are named with their own cities and lie
   // across the metro and the country a weekend reaches: the search leans on
   // the widest circle Places takes, and a place may be a hundred miles out.
-  const area = run.scope.kind === 'city' && research.community?.area === true;
+  const area = run.scope.kind === 'area';
   const radiusMeters = area ? 50_000 : run.scope.kind === 'city' ? 10000 : 6000;
   // The community's real city/state, not the agent's guess at a street address.
   const locality = [research.community?.city, research.community?.state].filter(Boolean).join(', ');

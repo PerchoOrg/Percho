@@ -1,4 +1,5 @@
 import { contentHashOf, storePoiPhoto } from '../store-photo';
+import { CITY_TOUR, type TourScope, cityTablesOf } from './scope';
 import { type TourDb, asJson, mustWrite } from './shared';
 
 /** The place the city's general views are filed under. Named for the city. */
@@ -19,7 +20,10 @@ export async function ensureCityPlace(
   sb: TourDb,
   city: { id: string; name: string; state: string },
   place: { placeId: string; name: string; type: 'city_view' | 'community_amenity' },
+  /** Whose place it is: a city's, or an area's own (phase1303). */
+  scope: TourScope = CITY_TOUR,
 ): Promise<string> {
+  const of = cityTablesOf(scope);
   const { data: poi, error } = await sb
     .from('pois')
     .upsert(
@@ -37,15 +41,15 @@ export async function ensureCityPlace(
   if (error || !poi) throw new Error(`place not stored: ${error?.message ?? 'no row'}`);
   await mustWrite(
     'link the place to the city',
-    sb.from('city_pois').upsert(
+    sb.from(of.pois).upsert(
       {
-        city_id: city.id,
+        [of.id]: city.id,
         poi_id: poi.id,
         intent_bucket: 'other',
         status: 'approved',
         distance_m: 0,
       },
-      { onConflict: 'city_id,poi_id', ignoreDuplicates: true },
+      { onConflict: `${of.id},poi_id`, ignoreDuplicates: true },
     ),
   );
   return poi.id;

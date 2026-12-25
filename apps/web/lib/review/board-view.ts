@@ -168,7 +168,7 @@ export function newSince(ids: readonly string[], before: readonly string[] | nul
  * The shots of a board to be swapped because their photo was refused for every
  * film (phase1280): its photos among `refused` (id → when it was refused). PURE.
  *
- * A community's re-plan always lets go of such a shot. A city's keeps one whose
+ * A community's re-plan always lets go of such a shot. A city's (and an area's) keeps one whose
  * line has no other picture (`held`, `city-swap.ts`), so there only what was
  * refused after the board opened counts, or the board would be planned again
  * for ever.
@@ -180,7 +180,7 @@ export function toSwap(
   return board.photo_ids.filter((id) => {
     if (!refused.has(id)) return false;
     return (
-      board.kind !== 'city' || Date.parse(refused.get(id) ?? '') > Date.parse(board.created_at)
+      board.kind === 'community' || Date.parse(refused.get(id) ?? '') > Date.parse(board.created_at)
     );
   });
 }

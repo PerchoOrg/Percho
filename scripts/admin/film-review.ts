@@ -21,6 +21,8 @@
  *   pnpm film:review board <name> <city-slug…> --city
  *       writes the storyboard of each city's written film (phase1012): every
  *       shot's photo in film order with its line and card, before rendering.
+ *   pnpm film:review board <name> <area-slug…> --area
+ *       the same for a metro area's (phase1303), from its own tables.
  *   pnpm film:review board <name> <slug…>
  *       the same for communities (phase1029): the shots of each one's newest
  *       plan, after `pnpm tour:batch <slug…> --board`. Both also put the
@@ -50,7 +52,13 @@ import { fetchCityAround } from '../../apps/web/lib/communities/around';
 import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
-import { CITY_TOUR, COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope';
+import {
+  AREA_TOUR,
+  CITY_TOUR,
+  COMMUNITY_TOUR,
+  cityTablesOf,
+  filmedAsCity,
+} from '../../apps/web/lib/poi/tour-steps/scope';
 import { openBoard } from '../../apps/web/lib/review/boards';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -60,7 +68,12 @@ if (!URL || !KEY)
 const sb = createClient(URL, KEY);
 
 const argv = process.argv.slice(2);
-const scope = argv.includes('--city') ? CITY_TOUR : COMMUNITY_TOUR;
+// `--area`: a metro area's films, in its own tables (phase1303).
+const scope = argv.includes('--area')
+  ? AREA_TOUR
+  : argv.includes('--city')
+    ? CITY_TOUR
+    : COMMUNITY_TOUR;
 // `live <slug> --assembly <id>`: that cut and no other (phase1069.17 — the
 // Mac names the cut its render made; the newest off-air cut of the place can
 // be an older run's, never reviewed).
@@ -507,18 +520,20 @@ async function boardPage(name: string, slugs: string[]) {
   type Line = { say: string; chapter?: string; shots?: Shot[] };
   const sections: string[] = [];
   const nav: string[] = [];
+  // A city's tables, or a metro area's own (`--area`).
+  const of = cityTablesOf(scope);
   for (const slug of slugs) {
     const { data: place } = await sb
-      .from('cities')
+      .from(of.place)
       .select('id, name, profile')
       .eq('slug', slug)
       .maybeSingle();
-    if (!place) throw new Error(`${slug}: no such city`);
+    if (!place) throw new Error(`${slug}: no such ${scope.kind}`);
     const lines = ((place.profile as { film?: { lines?: Line[] } } | null)?.film?.lines ??
       []) as Line[];
     if (lines.length === 0) throw new Error(`${slug}: no script written`);
     // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
-    const pool = await readCityPhotoPool(sb as any, place.id, place.name, undefined);
+    const pool = await readCityPhotoPool(sb as any, place.id, place.name, undefined, scope);
     const full = (prefix: string) => pool.find((p) => p.id.startsWith(prefix));
     const ids = lines.flatMap((l) =>
       (l.shots ?? []).flatMap((s) => (s.photo ? [full(s.photo)?.id ?? ''] : [])),
@@ -565,15 +580,15 @@ async function boardPage(name: string, slugs: string[]) {
     console.log(`${slug}: ${lines.length} lines, ${n} shots`);
     // On the /review queue too (phase1032), from the newest run's plan.
     const { data: cityRun } = await sb
-      .from('city_tour_runs')
+      .from(of.runs)
       .select('id')
-      .eq('city_id', place.id)
+      .eq(of.id, place.id)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
     if (cityRun) {
       // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb
-      await openBoard(sb as any, 'city', place.id, cityRun.id).catch((e: Error) =>
+      await openBoard(sb as any, scope.kind, place.id, cityRun.id).catch((e: Error) =>
         console.log(`  not on /review: ${e.message}`),
       );
     }
@@ -744,6 +759,8 @@ async function cityPageAfterFilm(slug: string) {
 }
 
 async function live(slugs: string[]) {
+  // An area is on no card and has no page yet (phase1262): nothing to put on show.
+  if (scope.kind === 'area') throw new Error("an area's film is not put on show yet");
   let incomplete = false;
   for (const slug of slugs) {
     const { pending } = await filmsOf(slug);
@@ -824,11 +841,11 @@ async function main() {
   if (command === 'story' && rest.length === 2)
     return storyPage(rest[0] as string, rest[1] as string);
   if (command === 'board' && rest.length >= 2)
-    return scope === CITY_TOUR
+    return filmedAsCity(scope)
       ? boardPage(rest[0] as string, rest.slice(1))
       : communityBoardPage(rest[0] as string, rest.slice(1));
   console.error(
-    'Usage: pnpm film:review page <name> <slug…> [--city]\n       pnpm film:review live <slug…> [--city]',
+    'Usage: pnpm film:review page <name> <slug…> [--city | --area]\n       pnpm film:review live <slug…> [--city]',
   );
   process.exit(1);
 }

@@ -78,7 +78,7 @@ import {
   withoutChains,
 } from './photos';
 import { factsFor, factsOn } from './place-facts';
-import { idColumnOf, poisTableOf } from './scope';
+import { cityTablesOf, filmedAsCity, idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type LiveOpener, asFootage, computeFinalShots, madeClips, plannedShots } from './shots';
 
@@ -156,7 +156,8 @@ async function planFilm(
   //
   // It leaves `poi_photos.status` alone: a city's verdicts are its own, on
   // `city_poi_photos` (phase343), and `planCityFilm` stamps the cut there.
-  if (run.scope.kind === 'city') {
+  // An area's film (phase1262) is cut the same way, from its own tables.
+  if (filmedAsCity(run.scope)) {
     // A send-back swaps each marked photo for another of its place in the
     // script itself (`swapCityPhotos`); the plan below then cuts that script.
     const swap = keep ? await keepCityShots(sb, run, keep) : undefined;
@@ -1081,8 +1082,9 @@ export async function chooseBgm(
     // city film's second track (phase1276, `lib/bgm/in-use.ts`).
     const music = films ?? (await readFilmMusic(sb));
     const entity = `${run.scope.kind} ${run.entity_id}`;
-    const { data: where } = (await (run.scope.kind === 'city'
-      ? sb.from('cities').select('city:name, state').eq('id', run.entity_id)
+    const cityLike = filmedAsCity(run.scope);
+    const { data: where } = (await (cityLike
+      ? sb.from(cityTablesOf(run.scope).place).select('city:name, state').eq('id', run.entity_id)
       : sb
           .from('communities')
           .select('name, city, state, homes:profile->homeFacts, age:profile->age')
@@ -1105,21 +1107,20 @@ export async function chooseBgm(
     const shown = shots as Array<{ home?: boolean; bucket?: string | null; poi_name?: string }>;
     const isOwn = (sh: (typeof shown)[number]) => sh.home === true || sh.bucket === 'amenities';
     const names = (list: typeof shown) => list.map((sh) => sh.poi_name ?? '');
-    const styles =
-      run.scope.kind === 'city'
-        ? []
-        : stylesForPlace({
-            own: [where?.name ?? '', ...names(shown.filter(isOwn))],
-            around: names(shown.filter((sh) => !isOwn(sh))),
-            built: where?.homes?.built?.mid ?? null,
-            lotAcres: where?.homes?.lotAcres?.mid ?? null,
-            ageRule: Boolean(where?.age),
-            onFoot: medianMiles !== null && medianMiles <= 1,
-          });
+    const styles = cityLike
+      ? []
+      : stylesForPlace({
+          own: [where?.name ?? '', ...names(shown.filter(isOwn))],
+          around: names(shown.filter((sh) => !isOwn(sh))),
+          built: where?.homes?.built?.mid ?? null,
+          lotAcres: where?.homes?.lotAcres?.mid ?? null,
+          ageRule: Boolean(where?.age),
+          onFoot: medianMiles !== null && medianMiles <= 1,
+        });
 
     // A city film longer than any one track of its choice plays two, changing
     // at a chapter (phase868) — so the newer, shorter tracks are in its choice.
-    if (run.scope.kind === 'city') {
+    if (cityLike) {
       const first = selectBgm({
         candidates,
         vibe,
@@ -1210,8 +1211,8 @@ async function writeNarration(
   const { runNarration } = await import('../tour-orchestrator/narration');
   // A city (phase318) has no `city` or `narration_voice` column — its name is
   // the city, and the voice falls back to the seeded pick.
-  const { data: community } = (await (run.scope.kind === 'city'
-    ? sb.from('cities').select('name, state').eq('id', run.entity_id)
+  const { data: community } = (await (filmedAsCity(run.scope)
+    ? sb.from(cityTablesOf(run.scope).place).select('name, state').eq('id', run.entity_id)
     : sb.from('communities').select('name, city, state, narration_voice').eq('id', run.entity_id)
   ).maybeSingle()) as {
     data: {
@@ -1309,14 +1310,15 @@ async function writeNarration(
   }
 
   // Schools the film has no picture of are said instead (phase837).
-  const unseenSchools =
-    run.scope.kind === 'city' ? [] : await unseenSchoolsOf(sb, run.entity_id, poiIds);
+  const unseenSchools = filmedAsCity(run.scope)
+    ? []
+    : await unseenSchoolsOf(sb, run.entity_id, poiIds);
 
   // The chains nearby are said in a clause, never shown (phase1065,
   // `withoutChains`).
   // Not in a telling: "tacos, with errands close at Publix and Ross" is not a day.
   const unseenChains =
-    run.scope.kind === 'city' || telling ? [] : await chainsNear(sb, run.entity_id);
+    filmedAsCity(run.scope) || telling ? [] : await chainsNear(sb, run.entity_id);
 
   const fresh = await runNarration(
     shots as Array<{
@@ -1328,9 +1330,9 @@ async function writeNarration(
     }>,
     {
       communityName: community?.name ?? `this ${run.scope.kind}`,
-      placeKind: run.scope.kind,
+      placeKind: filmedAsCity(run.scope) ? 'city' : 'community',
       // A city is its own name; "Suwanee, Suwanee, GA" helps nobody.
-      city: run.scope.kind === 'city' ? null : (community?.city ?? null),
+      city: filmedAsCity(run.scope) ? null : (community?.city ?? null),
       state: community?.state ?? null,
       narrativeAngle,
       story,

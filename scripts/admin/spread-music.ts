@@ -34,7 +34,12 @@ import { readBgmState } from '../../apps/web/lib/bgm/state-store';
 import { BGM_BUCKET, BGM_VIBES, barredTracks } from '../../apps/web/lib/bgm/storage';
 import { homeBgmPath } from '../../apps/web/lib/mls/community-homes';
 import { chooseBgm } from '../../apps/web/lib/poi/tour-steps/plan';
-import { CITY_TOUR, COMMUNITY_TOUR, runsTableOf } from '../../apps/web/lib/poi/tour-steps/scope';
+import {
+  type TourKind,
+  cityTablesOf,
+  runsTableOf,
+  tourScopeOf,
+} from '../../apps/web/lib/poi/tour-steps/scope';
 import { type RunRow, asJson, getRun } from '../../apps/web/lib/poi/tour-steps/shared';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate';
 import { createServiceClient } from '../../apps/web/lib/supabase/server';
@@ -79,10 +84,11 @@ async function films() {
     run_id: string;
     community_id: string | null;
     city_id: string | null;
+    metro_area_id: string | null;
   }>((from, to) =>
     sb
       .from('film_boards')
-      .select('id, kind, run_id, community_id, city_id')
+      .select('id, kind, run_id, community_id, city_id, metro_area_id')
       .in('state', ['review', 'rendering'])
       .order('id')
       .range(from, to),
@@ -91,11 +97,12 @@ async function films() {
   // `tagging` is a run at its plan; from there on its clips and its cut are made.
   const runs = new Map<string, RunRow>();
   for (const b of boards) {
-    const run = await getRun(sb, b.run_id, b.kind === 'city' ? CITY_TOUR : COMMUNITY_TOUR);
+    const run = await getRun(sb, b.run_id, tourScopeOf(b.kind as TourKind));
     if (run?.status === 'tagging') runs.set(b.id, run);
   }
   const planned = boards.filter((b) => runs.has(b.id));
-  const waiting = new Set(planned.map((b) => `${b.kind} ${b.community_id ?? b.city_id}`));
+  const placeOf = (b: (typeof boards)[number]) => b.community_id ?? b.city_id ?? b.metro_area_id;
+  const waiting = new Set(planned.map((b) => `${b.kind} ${placeOf(b)}`));
   const all = await readFilmMusic(sb);
   const barred = barredTracks(await readBgmState());
   // A plan whose track is allowed and heard in no other film of its city keeps
@@ -117,18 +124,22 @@ async function films() {
     const run = runs.get(b.id);
     const photos = run?.step_results.photos as { shots?: unknown[]; bgm?: unknown } | undefined;
     if (!run || !photos?.shots?.length) continue;
-    if (fine.has(`${b.kind} ${b.community_id ?? b.city_id}`)) {
+    if (fine.has(`${b.kind} ${placeOf(b)}`)) {
       was.push(...tracksOf(photos.bgm));
       now.push(...tracksOf(photos.bgm));
       continue;
     }
     const bgm = await chooseBgm(sb, run, photos.shots, music);
     if (!bgm) continue;
-    const entity = `${b.kind} ${b.community_id ?? b.city_id}`;
+    const entity = `${b.kind} ${placeOf(b)}`;
     const place =
-      b.kind === 'city'
-        ? await sb.from('cities').select('city:name, state').eq('id', run.entity_id).single()
-        : await sb.from('communities').select('city, state').eq('id', run.entity_id).single();
+      b.kind === 'community'
+        ? await sb.from('communities').select('city, state').eq('id', run.entity_id).single()
+        : await sb
+            .from(cityTablesOf(run.scope).place)
+            .select('city:name, state')
+            .eq('id', run.entity_id)
+            .single();
     music.push({
       entity,
       film: entity,
@@ -156,7 +167,7 @@ async function films() {
         .select('state')
         .eq('id', w.board)
         .single();
-      const scope = w.kind === 'city' ? CITY_TOUR : COMMUNITY_TOUR;
+      const scope = tourScopeOf(w.kind as TourKind);
       const { data: row } = await sb
         .from(runsTableOf(scope))
         .select('status, step_results, updated_at')

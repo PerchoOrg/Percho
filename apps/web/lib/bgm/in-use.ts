@@ -10,6 +10,7 @@
  */
 
 import { isOffAir } from '../poi/tour-steps/assemble';
+import { tourScopeOf } from '../poi/tour-steps/scope';
 import { readAllPages } from '../supabase/paginate';
 import type { createServiceClient } from '../supabase/server';
 
@@ -98,16 +99,20 @@ export async function readFilmMusic(sb: Db): Promise<FilmMusic[]> {
     updated_at: string;
   } & Pick<Cut, 'place'>;
 
-  for (const kind of ['community', 'city'] as const) {
-    // One reading for both kinds: the city tables are the community ones with
-    // `city_id`, and a city's own name is its place.
+  for (const kind of ['community', 'city', 'area'] as const) {
+    // One reading for every kind: the city tables are the community ones with
+    // `city_id`, a metro area's the city's with `metro_area_id` (phase1303),
+    // and a city's or an area's own name is its place.
     // biome-ignore lint/suspicious/noExplicitAny: table and columns vary by kind; the rows are typed on the way out
     const db = sb as any;
-    const cuts = kind === 'city' ? 'city_tour_assemblies' : 'tour_assemblies';
-    const runs = kind === 'city' ? 'city_tour_runs' : 'community_tour_runs';
+    const scope = tourScopeOf(kind);
+    const cuts = scope.assembliesTable;
+    const runs = scope.runsTable;
     const place =
-      kind === 'city' ? 'place:cities(city:name, state)' : 'place:communities(city, state)';
-    const owner = `owner:${kind}_id`;
+      kind === 'community'
+        ? 'place:communities(city, state)'
+        : `place:${scope.entityTable}(city:name, state)`;
+    const owner = `owner:${scope.idColumn}`;
 
     const cutRows = await readAllPages<Cut>((from, to) =>
       db

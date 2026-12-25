@@ -5,7 +5,7 @@
  */
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { z } from 'zod';
-import { BOARD_COMMANDS, type BoardKind } from './boards';
+import { BOARD_COMMANDS, type BoardKind, scopeOf } from './boards';
 
 const args = z.object({ boardId: z.string().uuid() });
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
@@ -42,7 +42,7 @@ export async function askedBoard(
   const { data: board } = await sb
     .from('film_boards')
     .select(
-      'id, kind, community_id, city_id, run_id, state, photo_ids, created_at, note, passed_by',
+      'id, kind, community_id, city_id, metro_area_id, run_id, state, photo_ids, created_at, note, passed_by',
     )
     .eq('id', parsed.data.boardId)
     .maybeSingle();
@@ -51,9 +51,10 @@ export async function askedBoard(
     return { refused: `refused: the board is ${board.state}, not waiting to ${target}` };
   }
   const kind = board.kind as BoardKind;
-  const placeId = (kind === 'city' ? board.city_id : board.community_id) as string;
+  const scope = scopeOf(kind);
+  const placeId = board[scope.idColumn] as string;
   const { data: place } = await sb
-    .from(kind === 'city' ? 'cities' : 'communities')
+    .from(scope.entityTable as 'communities')
     .select('slug')
     .eq('id', placeId)
     .maybeSingle();

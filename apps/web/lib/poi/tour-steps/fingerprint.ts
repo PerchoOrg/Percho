@@ -17,6 +17,7 @@ import { askJson } from '@/lib/cities/ask';
 import { readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { tourPoiIds } from '../tour-poi-set';
+import { cityTablesOf, filmedAsCity } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 /** Where the repository's root is, from this file. */
@@ -43,11 +44,12 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
   const poiIds = new Set(await tourPoiIds(sb, run.entity_id, resolved, run.scope));
   // A city's photo pool reads every place linked to it (`readCityPhotoPool`),
   // so every one is fingerprinted, or a copy filed under an older place hides.
-  if (run.scope.kind === 'city') {
+  if (filmedAsCity(run.scope)) {
+    const of = cityTablesOf(run.scope);
     const { data: links } = await sb
-      .from('city_pois')
+      .from(of.pois)
       .select('poi_id')
-      .eq('city_id', run.entity_id)
+      .eq(of.id, run.entity_id)
       .neq('status', 'rejected');
     for (const l of links ?? []) poiIds.add(l.poi_id);
   }
@@ -104,7 +106,7 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
     }
   }
   // Scenes are grouped every time: the photos usable change with every fetch.
-  const scenes = run.scope.kind === 'city' ? await groupScenes(sb, run) : {};
+  const scenes = filmedAsCity(run.scope) ? await groupScenes(sb, run) : {};
   const result = { hashed, failed, scenes, grouped: Object.keys(scenes).length };
   await saveStep(sb, run, 'fingerprint', result);
   return { ok: true, hashed, failed, grouped: result.grouped };
@@ -119,8 +121,12 @@ export async function runFingerprint(sb: TourDb, run: RunRow) {
  */
 async function groupScenes(sb: TourDb, run: RunRow) {
   const cityId = run.entity_id;
-  const { data: city } = await sb.from('cities').select('name').eq('id', cityId).maybeSingle();
-  const pool = await readCityPhotoPool(sb, cityId, city?.name ?? '');
+  const { data: city } = await sb
+    .from(cityTablesOf(run.scope).place)
+    .select('name')
+    .eq('id', cityId)
+    .maybeSingle();
+  const pool = await readCityPhotoPool(sb, cityId, city?.name ?? '', undefined, run.scope);
   const byPlace = new Map<string, typeof pool>();
   for (const p of pool) if (p.usable) byPlace.set(p.poiId, [...(byPlace.get(p.poiId) ?? []), p]);
   // A beat's places are one set (phase859): the covered bridge was filed
