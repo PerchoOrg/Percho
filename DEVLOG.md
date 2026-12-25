@@ -28,6 +28,10 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 17:06 UTC — phase1287.2: Smyrna's logo poster out
+
+**Owner**: 「换」. Shot 12 (74abb625, two school logos over a grey aerial) is refused for every film, and Smyrna Elementary plays there: the line opens on that school and had no photo of it since phase1287 took the marked one out. It is 5cde08c3, the walk up to the school with its name sign and a bus; chosen by hand over b4f6eaf2, the front of the building, which is 434 px wide and would be blown up. Commons has none. Nothing else in the film moved. The board is on /review; the film on show stays until it is passed. The script before: `~/.config/percho/session-notes/smyrna-profile-before-1287.json`.
+
 ## 2026-12-25 10:08 UTC — phase1287.1: Buford's bottles and Dawsonville's black-and-white photo out; `tag` undoes a city's plan
 
 **Owner**: 「合并 换」 — phase1287 on main (`f8abf809a`), and the two poor replacements swapped again. Both boards are on /review; the films on show stay until they are passed.
