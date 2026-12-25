@@ -12,6 +12,15 @@ export const PLACES: Readonly<Record<string, Said>> = {
   '{n} homes for sale': ['{n} 套在售', '매물 {n}채', '{n} casas en venta', '{n} căn đang bán'],
   'Homes for sale': ['在售的房子', '판매 중인 집', 'Casas en venta', 'Nhà đang bán'],
   'Browse communities': ['看这里的小区', '커뮤니티 보기', 'Ver comunidades', 'Xem các khu'],
+  // A 55+ community's mark, and the sheet it opens (phase1246)
+  '{n}+ community': ['{n}+ 社区', '{n}세 이상 커뮤니티', 'Comunidad {n}+', 'Khu {n}+'],
+  'Age-restricted: for residents {n} and older.': [
+    '有年龄限制：住户须年满 {n} 岁。',
+    '연령 제한: {n}세 이상 거주자를 위한 곳입니다.',
+    'Con límite de edad: para residentes de {n} años o más.',
+    'Giới hạn độ tuổi: dành cho cư dân từ {n} tuổi trở lên.',
+  ],
+  "The community's own page ↗": ['小区自己的网页 ↗', '커뮤니티 공식 페이지 ↗', 'La página de la comunidad ↗', 'Trang của chính khu ↗'],
   // The community's own places in its film; every other place keeps its name.
   '{s} Entrance': ['{s} 入口', '{s} 입구', 'Entrada de {s}', 'Lối vào {s}'],
   '{s} Clubhouse': ['{s} 会所', '{s} 클럽하우스', 'Casa club de {s}', 'Nhà câu lạc bộ {s}'],
