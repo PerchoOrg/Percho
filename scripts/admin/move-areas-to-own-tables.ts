@@ -94,6 +94,15 @@ async function main() {
   for (const area of areas) {
     console.log(`\n${area.name} (${area.slug}, ${area.id})`);
     const there = ready ? await countOf('metro_areas', 'id', area.id) : null;
+    // A row of its slug under another id is not this area carried over: stop.
+    const { data: other } = ready
+      ? await sb.from('metro_areas').select('id').eq('slug', area.slug).neq('id', area.id)
+      : { data: [] };
+    if ((other ?? []).length > 0) {
+      throw new Error(
+        `metro_areas already holds ${area.slug} as another row (${other[0].id}) — remove that one first; nothing copied`,
+      );
+    }
     console.log(`  metro_areas            ${there ? 'already there' : 'to copy'}`);
     if (APPLY && !there) {
       const { error: e } = await sb

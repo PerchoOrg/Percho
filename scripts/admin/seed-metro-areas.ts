@@ -44,7 +44,19 @@ async function main() {
     .select(
       'id, slug, cbsa_code, census_name, states, counties, core_city, population, population_rank, lat, lng',
     );
-  if (error) throw new Error(`metro_areas: ${error.message}`);
+  if (error) {
+    throw new Error(`metro_areas: ${error.message} — is the migration applied (pnpm db:push)?`);
+  }
+  // An area still only a row of `cities` (before phase1303) is moved first, with
+  // its id and its film: seeded here it would be a second, empty row of its slug.
+  const { data: old } = await sb.from('cities').select('slug').like('geo_unit_id', 'area:%');
+  const have = new Set((rows ?? []).map((r) => r.slug));
+  const unmoved = (old ?? []).map((c) => c.slug as string).filter((slug) => !have.has(slug));
+  if (unmoved.length > 0) {
+    throw new Error(
+      `${unmoved.join(', ')} still only in \`cities\`: run scripts/admin/move-areas-to-own-tables.ts --apply first`,
+    );
+  }
   const { insert, update } = seedChanges(list.areas, (rows ?? []) as SeededArea[]);
 
   console.log(
