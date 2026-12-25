@@ -38,13 +38,18 @@ export const PLAIN_FACT_RULES = `- "line": what it means for the person living t
   who it applies to, or what it is. Never the line again; never "the association describes" or "the page identifies".
 - Never who lives there, never "safe" or crime, never a drive in minutes, never a school as "zoned" or "assigned".`;
 
-/** What is not worth a buyer's reading. */
-export const NOT_WORTH_A_LINE = `- Knowing it would not change whether someone buys there or what it costs them: how an association is run,
-  who may vote, extra key cards, booking accounts, a yearly egg hunt, holiday lights, an old landmark nobody visits.
-- It is so of nearly every place with an association: exterior changes need approval, there are dues, a swim club takes a
-  sign-up. It is worth a line only when unusually strict, and then the line says what is unusual (a wait of 45 days,
-  a fine for each tree).
-- It is on the "watch" side and costs the owner nothing, or on the "good" side and gives the owner nothing.`;
+/**
+ * The only two reasons a true fact is left out (owner, 2026-12-25, shown what
+ * a wider rule had dropped: 「都同意」). Until then it also went by whether a
+ * fact was important, and "Townhomes, Garden homes and Manor homes have
+ * different dues" went with the key cards.
+ */
+export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said of most others, the sentence would still be true. Changes to the outside
+  of a house need approval, a fence needs a permit, there are dues, a board meets. Unusual strictness is not this: a wait
+  of 30 days, a fine for each tree.
+- It means nothing for someone living there: they could not say from it what they would do, pay, be kept from or live
+  next to. How many units a building has, the day dues are payable, whom the association hires, a gathering held once
+  some years ago.`;
 
 /** In the pass's answer: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
@@ -85,7 +90,7 @@ ${PLAIN_FACT_RULES}
   memberships that cost extra, an amenity that is not included, a second
   association with dues of its own, a road or a rail line at an edge, one way
   in and out, nothing to walk to.
-- Only what could change someone's choice or budget. Leave a fact out when:
+- Leave a fact out for these two reasons:
 ${NOT_WORTH_A_LINE}
 - Never who lives there (age, families, income, ethnicity, religion, "family
   friendly", "safe"), never crime, never how good the schools are, never a
@@ -108,7 +113,8 @@ ${ctx.dues ?? ''}
 `;
 }
 
-const PORTAL = /zillow|redfin|realtor\.com|homes\.com|trulia|compass\.com/i;
+/** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */
+const PORTAL = /zillow|redfin|realtor\.com|(?:\/\/|\.)homes\.com|trulia|(?:\/\/|\.)compass\.com/i;
 const DRIVE_TIME = /\b\d+\s*(min|mins|minutes?)\b|rush[- ]hour/i;
 /** The amenities every swim-and-tennis community lists — said by the page's own figures. */
 const USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;

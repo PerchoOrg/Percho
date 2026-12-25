@@ -47,6 +47,15 @@ describe('cleanOwnLines', () => {
     expect(out.watch).toEqual([]);
   });
 
+  it("takes a builder's own page whose name ends as a portal's does", () => {
+    const out = cleanOwnLines({
+      watch: [
+        line('Homes still being built', 'https://www.atlantatownhomes.com/project/windcroft/'),
+      ],
+    });
+    expect(out.watch).toHaveLength(1);
+  });
+
   it('leaves drive times to the page, and who lives there out', () => {
     const out = cleanOwnLines({
       good: [line('Safe, quiet streets'), line('Loved by young families')],
