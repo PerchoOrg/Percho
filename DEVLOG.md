@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:36 UTC — phase1279: Approve / Redraw / Delete leave the photo viewer (phone; OTA to follow)
+
+**Objective**: owner, asked whether the photo viewer's review tools are still used now that he reviews on `/review`: 「ota 都删掉吧」.
+**Actions**: `PhotoViewer.tsx` is phase574's viewer again — the photo whole, swipe, caption, credit — keeping what came since for everyone (the translated `Text`, Android's back key and image decoding). Deleted: `SubjectBoxEditor.tsx`, `lib/community/subject-box.ts` + test, the five subject-box calls in `lib/agent/api.ts`, `canReviewPhotos` in the app's agent card. The words test no longer passes over `PhotoViewer`: it is a buyer's screen now with nothing of the owner's on it.
+**Decisions**: the server keeps `/api/mobile/agent/subject-box`, `/api/mobile/agent/film-recut` and `canReviewPhotos` in its answer: phones that have not taken the update still ask for them. The boxes and rulings already stored stay, and the model's own boxes go on framing the clips — only drawing one by hand is gone.
+**Verified**: typecheck, mobile lint, tests (1,578 mobile, 2,926 web), unreachable files. ws8's left-over `apps/mobile/dist/` (Dec 7) was moved out to `/tmp`: it was what failed mobile lint in phase1278.
+**Next steps**: the OTA; the two routes can go once no live version calls them.
+
 ## 2026-12-25 08:31 UTC — phase1278: the "Human review" bar and its "Re-cut video" leave the Explore pages (phone; not on a phone until an OTA)
 
 **Objective**: owner: 「我还能在 Explorer 页面里边看到 Recut Video 的 option，现在已经没有用了，你能把它删除吗？」
