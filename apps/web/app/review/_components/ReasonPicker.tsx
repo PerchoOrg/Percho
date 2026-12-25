@@ -9,15 +9,10 @@
  * mark; only "Something else" asks for it. Where the shot is marked already,
  * its reason stands chosen and the note can still be written.
  */
-import {
-  type MarkReason,
-  PHOTO_REASONS,
-  PLACE_REASONS,
-  REASON_HINTS,
-  needsNote,
-} from '@/lib/review/board-view';
+import { type MarkReason, PHOTO_REASONS, PLACE_REASONS, needsNote } from '@/lib/review/board-view';
 import type { Mark } from '@/lib/review/photo-marks';
 import { useRef, useState } from 'react';
+import { useWords } from './lang';
 
 const TONES = {
   red: {
@@ -50,6 +45,7 @@ export function ReasonPicker({
    */
   wide?: boolean;
 }) {
+  const w = useWords();
   const [note, setNote] = useState(mark?.note ?? '');
   const [asking, setAsking] = useState<MarkReason | null>(null);
   const box = useRef<HTMLInputElement>(null);
@@ -76,8 +72,8 @@ export function ReasonPicker({
   return (
     <div className={`grid gap-3 ${wide ? 'lg:grid-cols-2 lg:items-start' : ''}`}>
       <Kind
-        title="Bad photo"
-        says="out of every film"
+        title={w.badPhoto}
+        says={w.badSays}
         tone="red"
         reasons={PHOTO_REASONS}
         chosen={chosen}
@@ -86,8 +82,8 @@ export function ReasonPicker({
       />
       <div className="grid gap-3">
         <Kind
-          title="Good photo, not for this film"
-          says="other films may use it"
+          title={w.goodPhoto}
+          says={w.goodSays}
           tone="amber"
           reasons={PLACE_REASONS}
           chosen={chosen}
@@ -96,7 +92,7 @@ export function ReasonPicker({
         />
         <label className="block">
           <span className={`mb-1 block text-[11px] ${asking ? 'text-red-700' : 'text-ink2'}`}>
-            {asking ? 'Say what is wrong, then Enter' : 'Note, if you like — kept with the mark'}
+            {asking ? w.noteAsk : w.noteLabel}
           </span>
           <input
             ref={box}
@@ -105,9 +101,7 @@ export function ReasonPicker({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && asking) pick(asking);
             }}
-            placeholder={
-              asking ? 'What is wrong with it?' : 'e.g. the pool is under its winter cover'
-            }
+            placeholder={asking ? w.noteAskPlaceholder : w.notePlaceholder}
             className="w-full rounded-md border border-line bg-surface px-2 py-1.5 text-[13px] text-ink placeholder:text-ink2/60 focus:border-green focus:outline-none"
           />
         </label>
@@ -117,7 +111,7 @@ export function ReasonPicker({
             onClick={onClear}
             className="justify-self-start rounded-lg border border-line bg-surface px-3 py-1.5 hover:border-green"
           >
-            Take the mark back
+            {w.takeBack}
           </button>
         ) : null}
       </div>
@@ -143,6 +137,7 @@ function Kind({
   onPick: (reason: MarkReason) => void;
 }) {
   const t = TONES[tone];
+  const w = useWords();
   return (
     <section>
       <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
@@ -152,7 +147,7 @@ function Kind({
       <div className="overflow-hidden rounded-lg border border-line">
         {reasons.map((r) => {
           const on = r === chosen;
-          const hint = REASON_HINTS[r];
+          const hint = w.hint(r);
           return (
             <button
               key={r}
@@ -175,7 +170,7 @@ function Kind({
                     on ? `font-semibold ${t.head}` : 'text-ink'
                   }`}
                 >
-                  {needsNote(r) ? 'Something else…' : r}
+                  {needsNote(r) ? w.somethingElse : w.reason(r)}
                 </span>
                 {hints && hint ? (
                   <span className="mt-0.5 block text-[11px] text-ink2 leading-tight">{hint}</span>

@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 06:31 UTC — phase1272: /review in English or Chinese, the reviewer's choice; "Not this place" is out of every film
+
+**Owner**, after phase1269 merged: 「能不能给review页面也支持中文？？」, and on the question it left: 「挂错地方不是全局的问题 有可能在别的地方用吗？」
+**Chinese** (`app/review/words.ts`, `read-lang.ts`, `_components/lang.tsx`):
+- A 中文 · English switch at the top of every /review page. The choice is a cookie (`percho-review-lang`, whole site, a year), so the parts drawn on the server follow it as the browser's do; with no choice made, a browser that puts Chinese first gets Chinese. The console's bar and every other admin page stay English; CLAUDE.md §1 and ARCHITECTURE.md say so.
+- Everything /review itself words: the five queues and their lines, filters, pages, the photo page and its bar and confirmations, the large view, the two kinds and every reason with its line, the board page, the on-show page, the activity tab, dates (`12月24日 19:12`, `3 小时前`, Eastern as before). The words the server puts on a shot (`In community`, `Street View`, `Map pin NOT removed`) are looked up (`term`); one it does not know is shown as it came.
+- As written in both: places and people, the lines a film speaks, a board's note from the pipeline, an error from the server. Stored is English: a reason goes to `film_board_marks` as its English label, so the Dashboard and old marks read the same.
+- English is as it was, word for word, but two: the board page's kind tag says "Metro area" for an area (was "City"), as the other heads do. The activity rows carry what was done (`did`, `shots`) instead of English words (`readActivity`, `boards.ts`).
+**His question — can a photo under the wrong name be used elsewhere?** The 141 "Not this place" marks are three different things:
+- *Filed under the wrong place* (~50): River Ridge High labelled Woodstock High, the Dallas, Texas library for Dallas, Georgia, Gus's Fried Chicken as Publix, Julianna's door for The Freakin Incan, a Tallahassee bus. A photo is only ever shown under the place it is filed under, so every other film that uses that place shows it under the same wrong name. Nowhere is it right; out wherever that place is shown loses nothing.
+- *A real place, shown as the community's own* (~30): a public park's playground, a town-square fountain, the downtown skyline, another complex's pool, labelled "in community". The photo is right for that park or square, and other films that use it are right to. Film-only, as now.
+- *Not recognisably the place* (~25): treetops, an empty infield, a poster inside the school. That is "Tells a buyer nothing" now, and out everywhere already.
+- 13 of the 123 photos marked so are on boards of two or more places today.
+- Proposed to him: split it, the first kind out wherever that place is shown, the second this film only. **His answer**: 「挂错的不纠结了都不用了」 — no split; every such photo out.
+- **Done (phase1272.1)**: "Not this place" is a bad-photo reason now (`PHOTO_REASONS`, second in the list; its line says the name is wrong), so a send-back with it rejects the photo everywhere. The 123 photos marked so before: 118 rejected as a send-back writes it (`board: Not this place — <the mark's note>`, `reviewed_by` the one who marked it, `reviewed_at` 2026-12-25 06:30:28.217 UTC — that stamp and reason find all of them, to undo), 5 already rejected. None was an upload by a person. Of the 118, 12 had been approved and are now rejected: his later mark wins. The ~30 public-place photos are among them; on his word they go too.
+**Checks**: see below. Drawn on a local page outside the sign-in with made-up shots, in both languages (Chrome headless, 1280 wide); the switch driven through the DevTools protocol: a Chinese browser starts in Chinese, English is chosen and kept after a reload, and back. A cookie set for `/review` alone could not be read on that local page, so it is set for the whole site.
+**Not checked**: /review itself signed in.
+**Merged** on his 「合并」 (2026-12-25), with phase1272.1. Built as phase1270; 1270 and 1271 went to other sessions meanwhile.
+**Next steps**: films on show keep the photos they were cut with; the rejected ones leave a film only when it is planned again.
+
 ## 2026-12-25 04:32 UTC — phase1271: the area films, after he watched them — unhurried, every figure printed, a sideways photo; an area's plan opens its board like a city's
 
 **Owner**, having passed both v3 boards and watched the cuts (Atlanta a835981b, Seattle 4757020f, both off air): 「亚特兰大有一张照片是倒着的 / 两个tour总体感觉显示的数字以及文字不够多 没有跟上旁白介绍的 / 节奏感觉有点赶 不是很沉浸」; and, while this was being done, 「把community 和city的board review process也 apply到metro area」.
@@ -65,7 +85,7 @@ rotation, not on the way in.
 **Not checked**: /review itself signed in.
 **Open, his to say**: "Not this place" is mostly a photo filed under the wrong place (River Ridge High labelled Woodstock High; a library in Dallas, Texas for Dallas, Georgia; a playground labelled dog park). As his rule stands it leaves only this film, so the next film with that school or park gets it again. Whether such a photo should be out wherever that place is shown is his call.
 **Merged** on his 「合并」 (2026-12-25).
-**Next steps**: the question above (his reply: 「挂错地方不是全局的问题 有可能在别的地方用吗？」, answered in phase1270's entry).
+**Next steps**: the question above (his reply: 「挂错地方不是全局的问题 有可能在别的地方用吗？」, answered in phase1272's entry).
 
 ## 2026-12-25 03:50 UTC — phase1268.2: "Disk 96% full" was not full — the Mac's disk is read by what can really be written
 
@@ -399,7 +419,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Checks**: typecheck clean; mobile 1589 and web 2805 tests; unreachable ok; mobile lint clean, web lint main's nine older errors.
 **Next**: his 「ota」 sends it (and phase1245's card words in the four languages) to the phones.
 
-
 ## 2026-12-24 09:29 UTC — phase1245: a 55+ community's card says so where its schools stood; the place page's mark redrawn on the city's line (`/demos/fifty-five-plus-v2`)
 
 **Owner**, on `/demos/fifty-five-plus-v1`: 「做」 to the card's third way — the fourth figure reads "55+ · age-restricted"; and of the place page's mark on a line of its own: 「能不要单独占一行吗」.
@@ -410,7 +429,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **The place page**, drawn again and not built: the mark on the city's line — A a small white-outlined "55+" after the city, B the words "· 55+ community" in the line — and the rule with its page on a small sheet when it is touched, no row of its own. His A or B.
 **Not built**: the filter row (needs the fact on every community, not nine), the film's line, the place page.
 **Checks**: typecheck clean; web 2805 and mobile 1589 tests (1 new); unreachable ok; lint has main's nine older errors, the changed files clean.
-
 
 ## 2026-12-24 09:16 UTC — phase1243: the level above a city drawn as a card in the feed — "Atlanta area" (`/demos/area-card-v1`); no app code, no film made
 
@@ -486,7 +504,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Where the fact would come from**: the feed has no field for it (`fmls-stats/facts.ts`, 2026-12-21). The research call can answer it with the rest — the rule, its words, the page. A free read of the stored answers names fifteen communities that say "55+" or "active adult" (nine filmed): candidates, each to be checked against its source; the ~900 researched before would need a short ask each.
 **Not built**: anything. His number for the card, and his word on the rest and on the films already on show.
 
-
 ## 2026-12-24 08:52 UTC — phase1238: comparing with where a buyer lives, redrawn as his own choice inside Saved's Compare (`/demos/origin-compare-v2`); no app code
 
 **Objective**: owner on `/demos/origin-compare-v1` (phase1236): 「我倾向第三种 让user去主动选择compare 这个功能放到saved / compare里 你设计一下」. So: no reading of the network address, nothing on the feed card, nothing on a city's page; a buyer who wants the comparison goes to Saved, taps Compare and says once where he lives. A leaning, so this is a page for his look and nothing is built.
@@ -550,7 +567,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **What it costs**: where the county's row and FMLS's name are one place under two spellings the rule cannot see through (Marina Bay / Marina Bay on Lanier), there are now two rows — the new one gets the research and the film, the county's stays as it was. That is the side he let me err on.
 **Checks**: typecheck clean; web 2804 and mobile 1579 tests (the conflict tests replaced by the rule's); unreachable ok; both lists read dry before the merge.
 
-
 ## 2026-12-24 08:07 UTC — phase1234: Android push — the code, a Firebase project, the server's key; Google sign-in still wants one client made by hand
 
 **Objective**: step 4 of the Android plan, under the owner's 「把安卓做到可以上线的程度 中间不要停」. He made a Firebase project while the code was being written (`percho-28de4`, the console link sent 2026-12-24) — a project of its own, not Firebase on `vicinity-498910`, where `addFirebase` had answered 403.
@@ -575,7 +591,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Also mended, mine to mend**: `/admin` communities. Research ahead gave hundreds of communities a run, and the page sent every such id in one request's address — 637 ids were refused when tried by hand (`fetch failed`, `Bad Request`); production logged no error in the last six hours, so it had not yet broken there. It also read one page of runs and of cuts where there are now 947 and 1,103: the oldest films were falling off. Now every row is read (`readAllPages`), ids go a hundred to a request (`inLists`), and a community that was only researched is not asked for places or a refused plan. Tried against today's rows: 412 ids in five requests, no error.
 **Checks**: typecheck clean; web 2767 and mobile 1563 tests (5 new); unreachable ok; lint has main's older errors (web 9, mobile 2), the changed files clean. The admin page's new reads tried by hand against production rows; the page itself not opened (no sign-in).
 **Not done**: `db:types` after the migration — the column's type is `string` before and after.
-
 
 ## 2026-12-24 07:58 UTC — phase1232: Android towards release — a release build made here, the site vouches for the app, Play behind a switch, the release book
 
@@ -603,7 +618,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 - The other ten were told by what lies in walking distance: first-month 4, saturday 4 … as phase1200 lists.
 **Not changed**: nothing in the plan. Which group, if either, is told again is his after watching.
 
-
 ## 2026-12-24 07:45 UTC — phase1230: what the films reach of FMLS's sales, and a second list — 373 communities outside the twenty cities
 
 **Owner**, with phase 1 researched through: 「research不要空转 看看现在的fmls覆盖率是多少 接下来做哪些可以继续扩大覆盖」.
@@ -629,7 +643,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Not seen**: the photo viewer's, Saved filter's and Send picks' back key (same hook, not walked); the menu on the agent's side; the note's own Send button, which is still below the box and wants a scroll.
 **Open from phase1228's list**: map marks that draw empty (6) — `tracksViewChanges={false}` is called load-bearing in `search.tsx`, so it wants its own look; pages scrolling under the status bar (8); filter cells (9); the "music and audio" prompt (10); outlines and the rest (11); Download video and push wait for a store build; the serif.
 **Checks**: typecheck clean; tests green (web 2763, mobile 1563); unreachable ok; lint has main's nine older errors (none in a file of this change). JS only — no fingerprint source.
-
 
 ## 2026-12-24 07:32 UTC — phase1228: Android — the second walk (signed in, the agent side) and its first fixes: Picks page memory, the keyboard, the shared link
 
@@ -657,7 +670,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Checks**: typecheck clean; tests green (web 2763, mobile 1562); unreachable ok; lint has main's nine older errors (none in a file of this change). JS only.
 **Next steps**: 2 (the menu), 3 (the tour sheet), 7 (the back key), 6 (map marks), the Picks note, then 8–11; serif samples for the owner.
 
-
 ## 2026-12-24 07:15 UTC — phase1216.2: App Privacy brought up to 1.3.0 (by him, in App Store Connect)
 
 **Owner**: asked what to change, then 「改好了」.
@@ -670,7 +682,6 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **The Codex week**: 47%.
 **What follows**: `board-loop.ts`, ten an hour — 206 researched targets without a board (about 20 hours, about $155 at the last batches' price), the 96 new rows among them and first by rank. Twelve more are held by it for a row of another name (Vinings → Vinings Run … ; phase1219); those rows are researched, under the row's name.
 **The research job** stays up and looks every six hours; nothing is left for it in phase 1.
-
 
 ## 2026-12-24 06:56 UTC — phase1226: a school's line never says whose school it is — "zoned", "assigned" and the rest are gone from every page
 
@@ -701,7 +712,6 @@ Nothing moves at 8 or 16. At 32 an answer is as long and as sourced, on about a 
 **Actions**: `com.percho.codex-research.plist` `--parallel 16`; the job restarted on it.
 **Left when this was written**: about 30 to research.
 
-
 ## 2026-12-24 06:48 UTC — phase1224: every phase-1 target has a row; research four at a time, and 32 at once tried
 
 **Owner**, to phase1223's three questions: 「公寓楼也建」, 「名字你来定」, 「改成4 并且我想知道最大的并发」.
@@ -725,7 +735,6 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Left**: 38 to research, at four at a time about half an hour; the board loop takes them from there (96 new rows in all: about $70 at the last batches' price).
 **Checks**: typecheck clean; web 2745 and mobile 1562 tests; unreachable ok; the changed files lint clean.
 **A slip**: I sent a `git stash` by mistake while moving the work onto the new main; it was refused, nothing was stashed or lost.
-
 
 ## 2026-12-24 06:34 UTC — phase1220: every translation is Codex's, the old ones too; nothing here is paid for by the call
 
@@ -1159,7 +1168,6 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Stopped here** on his word: no further batch until he has looked. The research loop goes on.
 **Next steps**: his marks on the twenty; whether the nine should be told as in-town.
 
-
 ## 2026-12-23 19:35 UTC — phase1199.1: the comparison in seven tabs, one "Trade-off" (`/demos/compare-v2`); the research's own lines live in the loop
 
 **Objective**: owner on `/demos/compare-v1`: 「太长了 做成多个tab In short, Community, Home, Convenience, Schools, Cost, Safety」; 「能Good / Think twice和第一个部分tradeoff合并不？就说tradeoff 放在第二位」; and the research question phase1199 answers.
@@ -1228,7 +1236,6 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Not settled**: which setting tags. Nothing in the pipeline changed.
 **A slip, mended before the merge**: the page's dollar figures were first written through an unquoted shell heredoc and read "/bin/zsh.0013"; seen on the screenshot.
 
-
 ## 2026-12-23 18:05 UTC — phase1195: photo tagging on three models, one community, side by side (`/demos/tagger-models-v1`)
 
 **Owner**, on the Gemini part of a board batch's price: 「这一部分用codex做效果会更好吗？更省钱吗？」, then 「测试」.
@@ -1241,7 +1248,6 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Not settled**: which model tags. Put to him with the numbers; FMLS galleries, the main footage of most communities, could not go to Codex without his word, so a move there would be partial.
 **The script** was a one-off and is not in the repo (kept in the session's scratch folder).
 **Checks**: the page seen at 1000 and 500 px before the merge; after it, the live page and every picture on it.
-
 
 ## 2026-12-23 17:58 UTC — phase1194: App Store screenshots for 1.3.0 from build 42 on a simulator — for his review
 
@@ -1262,7 +1268,6 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Researched by the loop so far**: Morningside, Ashford Park, Tuxedo Park, Druid Hills, Kirkwood, East Atlanta, North Buckhead — 13 to 15 places each, about 160 s, no failure.
 **Checks**: typecheck clean; tests green; unreachable ok; lint red on `main`'s own files only. Not run by hand against Codex this time: the job was mid-queue and a second asker would have taken the same community; read from its log after the restart instead.
 **Next steps**: the first board batch of 20 when he says, count and price first; his word on in-town neighbourhoods before the three pilots' verdict; rows for the 96 targets with none.
-
 
 ## 2026-12-23 17:15 UTC — phase1192.1: merged; Wexford has its name; Magnolia Walk mended for review
 

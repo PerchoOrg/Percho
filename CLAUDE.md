@@ -104,6 +104,10 @@ target audience, not a separate Chinese-community spinoff. Concretely:
 - The agent's screens, the admin console, the rest of the public site and the
   listing schema: **English only** (no `_zh` fields, no bilingual UI in the
   data layer).
+- The one exception in the console: **`/review`** offers English or Chinese,
+  the reviewer's choice at the top (owner, 2026-12-25: 「能不能给review页面也
+  支持中文？？」; phase1272). Its words are in `apps/web/app/review/words.ts`;
+  what is stored (a reason, a note) and what a film says stay as written.
 - Buyer-facing **marketing copy generators** MAY emit multiple languages
   when the agent opts in — that's how a US listing agent reaches a
   multilingual buyer pool. Platforms popular with those buyers (Rednote /

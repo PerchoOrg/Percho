@@ -966,7 +966,15 @@ export async function retryBoard(sb: TourDb, id: string, userId: string) {
 export interface Activity {
   people: Array<{ name: string; passed: number; sentBack: number; shown: number }>;
   reasons: Array<{ reason: string; count: number }>;
-  latest: Array<{ who: string; what: string; place: string; at: string; reasons?: string[] }>;
+  /** What was done, as the page words it: passed, put on show, or `shots` sent back. */
+  latest: Array<{
+    who: string;
+    did: 'passed' | 'shown' | 'sentBack';
+    shots: number;
+    place: string;
+    at: string;
+    reasons?: string[];
+  }>;
 }
 
 export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
@@ -1015,13 +1023,20 @@ export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
   for (const b of (boards ?? []) as BoardRow[]) {
     if (b.passed_at && b.passed_at >= since) {
       tally(b.passed_by, 'passed');
-      latest.push({ who: nameOf(b.passed_by), what: 'passed', place: placeOf(b), at: b.passed_at });
+      latest.push({
+        who: nameOf(b.passed_by),
+        did: 'passed',
+        shots: 0,
+        place: placeOf(b),
+        at: b.passed_at,
+      });
     }
     if (b.shown_at && b.shown_at >= since) {
       tally(b.shown_by, 'shown');
       latest.push({
         who: nameOf(b.shown_by),
-        what: 'put on show',
+        did: 'shown',
+        shots: 0,
         place: placeOf(b),
         at: b.shown_at,
       });
@@ -1037,7 +1052,8 @@ export async function readActivity(sb: TourDb, days = 7): Promise<Activity> {
     tally(first.marked_by, 'sentBack');
     latest.push({
       who: nameOf(first.marked_by),
-      what: `sent back ${ms.length} shot${ms.length > 1 ? 's' : ''}`,
+      did: 'sentBack',
+      shots: ms.length,
       place: placeOf(b),
       at: first.created_at,
       reasons: [...new Set(ms.map((m) => m.reason))],

@@ -17,7 +17,7 @@ import {
   readQueue,
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
-import { LEVEL_WORDS, ago, narrow, pageOf, readParams, stamp } from '@/lib/review/queue-view';
+import { narrow, pageOf, readParams } from '@/lib/review/queue-view';
 import { createServiceClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -25,25 +25,27 @@ import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
 import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
+import { readReviewLang } from './read-lang';
+import { type ReviewWords, wordsOf } from './words';
 
 export const dynamic = 'force-dynamic';
 
-function status(it: QueueItem, now: number): { text: string; tone: string } | null {
-  if (it.error) return { text: `Stopped: ${it.error}`, tone: 'text-red-700' };
+function status(it: QueueItem, now: number, w: ReviewWords): { text: string; tone: string } | null {
+  if (it.error) return { text: w.stopped(it.error), tone: 'text-red-700' };
   switch (it.state) {
     case 'review':
-      if (it.heldBy) return { text: `${it.heldBy} is reviewing`, tone: 'text-amber-700' };
-      if (it.heldMine) return { text: 'You are reviewing', tone: 'text-amber-700' };
+      if (it.heldBy) return { text: w.reviewing(it.heldBy), tone: 'text-amber-700' };
+      if (it.heldMine) return { text: w.youReviewing, tone: 'text-amber-700' };
       return it.note ? { text: it.note, tone: 'text-amber-700' } : null;
     case 'fixing':
-      return { text: 'Replacing the shots sent back', tone: 'text-amber-700' };
+      return { text: w.replacing, tone: 'text-amber-700' };
     case 'rendering':
-      return { text: `Passed by ${it.who ?? 'someone'} · on the Mac mini`, tone: 'text-amber-700' };
+      return { text: w.passedOnMac(it.who ?? w.someone), tone: 'text-amber-700' };
     case 'live':
-      return { text: 'Going on show…', tone: 'text-green' };
+      return { text: w.goingOnShow, tone: 'text-green' };
     case 'show':
       return {
-        text: `Put on show by ${it.who ?? 'someone'} · ${ago(it.at, now)}`,
+        text: w.shownBy(it.who ?? w.someone, w.ago(it.at, now)),
         tone: 'text-green',
       };
     case 'waiting':
@@ -53,8 +55,8 @@ function status(it: QueueItem, now: number): { text: string; tone: string } | nu
   }
 }
 
-function Card({ it, now }: { it: QueueItem; now: number }) {
-  const s = status(it, now);
+function Card({ it, now, w }: { it: QueueItem; now: number; w: ReviewWords }) {
+  const s = status(it, now, w);
   const open =
     (it.state === 'review' && !it.heldBy) ||
     (it.state === 'show' && Boolean(it.stream)) ||
@@ -85,22 +87,22 @@ function Card({ it, now }: { it: QueueItem; now: number }) {
       <div className="font-semibold">
         {it.name}
         <span className="ml-1.5 rounded border border-line px-1 align-[1px] font-normal text-[11px] text-ink2">
-          {LEVEL_WORDS[it.level].one}
+          {w.levels[it.level].one}
         </span>
         {it.withoutOwnFootage ? (
           <span className="ml-1.5 rounded border border-amber-300 bg-amber-50 px-1 align-[1px] font-normal text-[11px] text-amber-800">
-            No community footage
+            {w.noOwnFootage}
           </span>
         ) : null}
       </div>
       <div className="text-[12.5px] text-ink2">
-        {[it.place, `${it.shots} shots`, `board v${it.version}`].filter(Boolean).join(' · ')}
+        {[it.place, w.shots(it.shots), w.boardV(it.version)].filter(Boolean).join(' · ')}
         {it.state === 'review' && it.fresh > 0 ? (
-          <span className="font-semibold text-red-700"> · {it.fresh} new</span>
+          <span className="font-semibold text-red-700"> · {w.nNew(it.fresh)}</span>
         ) : null}
       </div>
       <div className="text-[12.5px] text-ink2">
-        Came in {stamp(it.cameIn)} · {ago(it.cameIn, now)}
+        {w.cameInAgo(w.stamp(it.cameIn), w.ago(it.cameIn, now))}
       </div>
       {s ? <div className={`mt-1 text-[12.5px] ${s.tone}`}>{s.text}</div> : null}
     </>
@@ -126,22 +128,23 @@ export default async function ReviewPage({
   const params = readParams(await searchParams);
   const items = await readQueue(sb, me.id, params.view === 'cards');
   const now = Date.now();
+  const w = wordsOf(readReviewLang());
 
   if (params.view === 'activity') {
     const a = await readActivity(sb);
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} params={params} />
+        <Tabs on="activity" items={items} params={params} w={w} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
               <thead>
                 <tr className="border-line border-b text-left text-ink2 text-xs">
-                  <th className="px-3 py-2 font-medium">This week</th>
-                  <th className="px-3 py-2 font-medium">Boards passed</th>
-                  <th className="px-3 py-2 font-medium">Sent back</th>
-                  <th className="px-3 py-2 font-medium">Put on show</th>
+                  <th className="px-3 py-2 font-medium">{w.thisWeek}</th>
+                  <th className="px-3 py-2 font-medium">{w.boardsPassed}</th>
+                  <th className="px-3 py-2 font-medium">{w.sentBack}</th>
+                  <th className="px-3 py-2 font-medium">{w.putOnShow}</th>
                 </tr>
               </thead>
               <tbody>
@@ -156,7 +159,7 @@ export default async function ReviewPage({
                 {a.people.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="px-3 py-3 text-ink2">
-                      Nothing reviewed this week.
+                      {w.nothingThisWeek}
                     </td>
                   </tr>
                 ) : null}
@@ -166,30 +169,30 @@ export default async function ReviewPage({
               <tbody>
                 {a.latest.map((l) => (
                   <tr
-                    key={`${l.at}-${l.place}-${l.what}`}
+                    key={`${l.at}-${l.place}-${l.did}`}
                     className="border-line border-b last:border-0"
                   >
                     <td className="px-3 py-2">
-                      {l.who} {l.what}
+                      {l.who} {w.did(l.did, l.shots)}
                     </td>
                     <td className="px-3 py-2">
                       {l.place}
                       {l.reasons ? (
-                        <span className="text-ink2"> · {l.reasons.join(', ')}</span>
+                        <span className="text-ink2"> · {l.reasons.map(w.reason).join(', ')}</span>
                       ) : null}
                     </td>
-                    <td className="px-3 py-2 text-ink2">{ago(l.at, now)}</td>
+                    <td className="px-3 py-2 text-ink2">{w.ago(l.at, now)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="rounded-[10px] border border-line bg-surface p-4">
-            <div className="font-semibold text-sm">Why shots were sent back · this week</div>
+            <div className="font-semibold text-sm">{w.whySentBack}</div>
             <div className="mt-2 space-y-1.5">
               {a.reasons.map((r) => (
                 <div key={r.reason} className="flex items-center gap-2 text-sm">
-                  <span className="w-40 shrink-0">{r.reason}</span>
+                  <span className="w-40 shrink-0">{w.reason(r.reason)}</span>
                   <i
                     className="block h-2 rounded bg-green"
                     style={{ width: `${Math.round((r.count / max) * 160)}px` }}
@@ -197,12 +200,9 @@ export default async function ReviewPage({
                   <span>{r.count}</span>
                 </div>
               ))}
-              {a.reasons.length === 0 ? <div className="text-ink2 text-sm">None yet.</div> : null}
+              {a.reasons.length === 0 ? <div className="text-ink2 text-sm">{w.noneYet}</div> : null}
             </div>
-            <p className="mt-3 mb-0 text-ink2 text-sm">
-              A reason that keeps coming back becomes a pipeline rule, so the same kind of photo
-              stops reaching a board.
-            </p>
+            <p className="mt-3 mb-0 text-ink2 text-sm">{w.reasonsBecomeRules}</p>
           </div>
         </div>
       </>
@@ -229,11 +229,11 @@ export default async function ReviewPage({
     <>
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
-      <Tabs on={queue?.key ?? 'review'} items={items} params={params} />
-      <Narrow params={params} inQueue={inQueue} />
+      <Tabs on={queue?.key ?? 'review'} items={items} params={params} w={w} />
+      <Narrow params={params} inQueue={inQueue} w={w} />
       {list.length === 0 ? (
         <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
-          Nothing here right now.
+          {w.nothingHere}
         </div>
       ) : params.view === 'list' ? (
         <>
@@ -242,31 +242,28 @@ export default async function ReviewPage({
           ) : (
             <BoardList boards={boards} now={now} />
           )}
-          <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} />
+          <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} w={w} />
           {/* The bar that answers for a page of photos lies over the foot of it. */}
           {queue?.key === 'review' ? <div className="h-20" /> : null}
         </>
       ) : (
         <div className="grid items-start gap-x-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((it) => (
-            <Card key={it.id} it={it} now={now} />
+            <Card key={it.id} it={it} now={now} w={w} />
           ))}
         </div>
       )}
       {tracked.length > 0 ? (
         <div className="mt-4 rounded-[10px] border border-line bg-surface p-3 text-sm">
-          <div className="font-semibold">Films without community footage · {tracked.length}</div>
-          <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">
-            Filmed from the places around them. Film again when photos of the community itself come
-            in (an agent's Spotlight, a shoot).
-          </p>
+          <div className="font-semibold">{w.noFootageFilms(tracked.length)}</div>
+          <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">{w.noFootageNote}</p>
           <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
             {tracked.map((t) => (
               <div key={t.slug} className="py-0.5">
                 {t.name}
                 <span className="text-ink2">
                   {' '}
-                  · {t.place} · since {t.since.slice(0, 10)}
+                  · {t.place} · {w.since(t.since.slice(0, 10))}
                 </span>
               </div>
             ))}

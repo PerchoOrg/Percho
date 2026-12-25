@@ -21,9 +21,14 @@
  * 根据我们之前的对话有各种原因你来加」): the reasons the 335 "Other" notes
  * gave most, and his own (「铁栅栏不好看」「半个汽车不好看」「大马路」), are
  * reasons of their own. A label once written is never renamed: the marks keep it.
+ *
+ * "Not this place" moved to the first kind on his word (2026-12-25:
+ * 「挂错的不纠结了都不用了」): most of its marks were a photo filed under the
+ * wrong place, which is wrong wherever that place is shown.
  */
 export const PHOTO_REASONS = [
   'Something in the way',
+  'Not this place',
   'Mostly road or parking lot',
   'Tells a buyer nothing',
   'Sign, not the place',
@@ -35,7 +40,6 @@ export const PHOTO_REASONS = [
   'Other: the photo',
 ] as const;
 export const PLACE_REASONS = [
-  'Not this place',
   'Not what the line says',
   'Same scene twice',
   'One too many of these',
@@ -55,7 +59,7 @@ export const REASON_HINTS: Partial<Record<MarkReason, string>> = {
   'People close up': 'a face or a pose; an animal as the subject',
   'Close-up or goods': 'one thing, a shelf, a phone snap of a plate',
   'A single home': 'one house, its yard, or a room inside',
-  'Not this place': 'another school, business or town',
+  'Not this place': 'another school, business or town; the name is wrong',
   'Not what the line says': 'the words over it are about something else',
   'Same scene twice': 'as another shot in this film',
   'One too many of these': 'another homes aerial; the film has enough',
