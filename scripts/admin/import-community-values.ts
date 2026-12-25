@@ -40,8 +40,6 @@
  *   pnpm --filter @percho/web community:profile edinburgh windward --apply
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import type { ValueFacts } from '../../apps/web/lib/communities/profile-build.js';
@@ -51,7 +49,6 @@ import {
   pointInPolygon,
 } from '../../apps/web/lib/geo/point-in-polygon.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 const PAGE = 1000;

@@ -31,8 +31,6 @@
  * Carolina) gets no entry: the four places are Atlanta's.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { WorkPlace } from '@percho/shared/community-profile';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -50,7 +48,6 @@ import {
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { ANCHORS } from '../../apps/web/lib/poi/tour-steps/city-profile.js';
 
-const here = dirname(fileURLToPath(import.meta.url));
 const ARGS = process.argv.slice(2);
 const FILMED = ARGS.includes('--filmed');
 const DRY = ARGS.includes('--dry');

@@ -51,19 +51,21 @@ export function changesSince<T>(
 }
 
 export async function openPageData<T>(sb: Db, kind: PageDataKind): Promise<PageData<T>> {
-  const rows = await readAllPages<{
+  interface Row {
     community_id: string;
     data: T;
     as_of: string;
     communities: { slug: string } | null;
-  }>((from, to) =>
+  }
+  // An untyped client reads the joined community as a list; it is one row.
+  const rows = (await readAllPages((from, to) =>
     sb
       .from('community_page_data')
       .select('community_id, data, as_of, communities(slug)')
       .eq('kind', kind)
       .order('community_id')
       .range(from, to),
-  );
+  )) as unknown as Row[];
   const ids = new Map<string, string>();
   const before: Record<string, string> = {};
   const communities: Record<string, T> = {};

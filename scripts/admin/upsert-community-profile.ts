@@ -14,9 +14,10 @@
  * Inputs beside the database, all in `scripts/admin/data/`:
  *   zhvi-ga.json       Zillow's home value index per Georgia city (`import-zhvi.ts`)
  *   city-events.json   dated things per city; the phone drops what has passed
- *   community-values.json  county-appraised home values (`import-community-values.ts`)
- *   community-highway.json the drive to the nearest highway (`import-community-highway.ts`)
- *   community-commute.json the drive to each place of work (`import-community-commute.ts`)
+ * And from the table `community_page_data` (`lib/communities/page-data.ts`), files of that
+ * folder until phase1306: the place facts of Safety, county-appraised home values, the drive to
+ * the nearest highway and the drive to each place of work — written by the four
+ * `import-community-*.ts`.
  * A community's facts come from the table `community_facts`; the ones not in plain words yet
  * are worded on the Codex plan by a run with --apply (`lib/communities/facts-ask.ts`).
  *
@@ -48,6 +49,7 @@ import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 import { wordRows } from '../../apps/web/lib/communities/facts-ask.js';
 import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import {
   type AgeFacts,
   type BuildCommunity,
@@ -262,25 +264,18 @@ async function main() {
       ),
     ).map(([city, v]) => [city, { source: v.source, events: v.events ?? [] }]),
   );
-  // Looked up per community by `import-community-safety.ts`; absent until
-  // someone has run it.
-  const safety = existsSync(join(here, 'data/community-safety.json'))
-    ? new Map(
-        Object.entries(
-          json<{ communities: Record<string, SafetyFacts> }>('data/community-safety.json')
-            .communities,
-        ),
-      )
-    : undefined;
+  // What the importers keep for each community, read from the database
+  // (`community_page_data`, phase1306; files under `data/` until then).
+  const [safetyData, valueData, highwayData, commuteData] = await Promise.all([
+    openPageData<SafetyFacts>(sb, 'safety'),
+    openPageData<ValueFacts>(sb, 'values'),
+    openPageData<HighwayFacts>(sb, 'highway'),
+    openPageData<CommuteFacts['to']>(sb, 'commute'),
+  ]);
+  // Looked up per community by `import-community-safety.ts`.
+  const safety = new Map(Object.entries(safetyData.communities));
   // Read from the counties' parcel records by `import-community-values.ts`.
-  const values = existsSync(join(here, 'data/community-values.json'))
-    ? new Map(
-        Object.entries(
-          json<{ communities: Record<string, ValueFacts> }>('data/community-values.json')
-            .communities,
-        ),
-      )
-    : undefined;
+  const values = new Map(Object.entries(valueData.communities));
   // The age-restricted communities, each read off its own page (phase1245).
   const ages = existsSync(join(here, 'data/community-age.json'))
     ? new Map(
@@ -290,25 +285,14 @@ async function main() {
       )
     : undefined;
   // Measured by `import-community-highway.ts`.
-  const highways = existsSync(join(here, 'data/community-highway.json'))
-    ? new Map(
-        Object.entries(
-          json<{ communities: Record<string, HighwayFacts> }>('data/community-highway.json')
-            .communities,
-        ),
-      )
-    : undefined;
+  const highways = new Map(Object.entries(highwayData.communities));
   // Worked out by `import-community-commute.ts` (phase1095).
-  const commutes = existsSync(join(here, 'data/community-commute.json'))
-    ? (() => {
-        const file = json<{ asOf: string; communities: Record<string, CommuteFacts['to']> }>(
-          'data/community-commute.json',
-        );
-        return new Map(
-          Object.entries(file.communities).map(([slug, to]) => [slug, { asOf: file.asOf, to }]),
-        );
-      })()
-    : undefined;
+  const commutes = new Map(
+    Object.entries(commuteData.communities).map(([slug, to]) => [
+      slug,
+      { asOf: commuteData.asOf[slug] ?? '', to },
+    ]),
+  );
   // Counted from FMLS closed sales by `build-community-facts.ts`.
   const slugOf = new Map(rows.map((c) => [c.id, c.slug]));
   const soldRows = await pageAll<{
@@ -486,11 +470,11 @@ async function main() {
     zhvi,
     costs,
     events,
-    ...(safety ? { safety } : {}),
-    ...(values ? { values } : {}),
-    ...(highways ? { highways } : {}),
+    safety,
+    values,
+    highways,
     ...(ages ? { ages } : {}),
-    ...(commutes ? { commutes } : {}),
+    commutes,
     facts,
     nearest,
     sold,

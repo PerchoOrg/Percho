@@ -621,7 +621,7 @@ async function main() {
     '../../apps/web/lib/poi/tour-steps/generate.js'
   );
   const { runAssemble } = await import('../../apps/web/lib/poi/tour-steps/assemble.js');
-  const { runExplore } = await import('./community-explore-step.js');
+  const { runExplore, runPage } = await import('./community-explore-step.js');
   const { didTheWork, stampStep } = await import('../../apps/web/lib/content/stamps.js');
 
   // `tag` and what has to follow it, for the step itself and for the `plan`
@@ -703,7 +703,13 @@ async function main() {
         result = city ? await runCityCommons(sb, run) : { skipped: 'community film' };
         break;
       case 'page':
-        result = city ? await runCityPage(sb, run) : { skipped: 'community film' };
+        // A city's: the rest of its page. A community's (phase1306): its page
+        // written again from what is kept — no importer run, no film touched.
+        if (city) result = await runCityPage(sb, run);
+        else {
+          result = await runPage(sb, slug);
+          await saveStep(sb, run, 'page', result);
+        }
         break;
       case 'shots':
         result = city ? await runCityShots(sb, run) : { skipped: 'community film' };
@@ -1148,6 +1154,11 @@ function summarise(step: Step, result: unknown): string {
         r.pagesLeft ? `, ${r.pagesLeft} page(s) left — run ingest again` : ''
       }`;
     case 'page':
+      // A community's page reads as its `explore` does; a city's by its parts.
+      if (typeof r.links === 'number')
+        return `${r.links} links${((r.warnings as string[] | undefined) ?? [])
+          .map((w) => `\n  WARNING ${w}`)
+          .join('')}`;
       return r.skipped
         ? `skipped — ${r.skipped}`
         : ((r.parts as Array<{ what: string; said: string }> | undefined) ?? [])
