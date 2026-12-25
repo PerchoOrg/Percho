@@ -5,8 +5,7 @@ import type { TourOwnLine } from '@/lib/ai/community-tour-prompt';
  * with — its "Facts" (phase1201; the page's block and the comparison's tab
  * since phase1210).
  *
- * Here is how they are asked for (`FACTS_ASK`), in a community's research and
- * alone (`buildFactsPrompt`), and the rules a line is held to before it is
+ * Here is how they are asked for (`buildFactsPrompt`; `facts-ask.ts`), and the rules a line is held to before it is
  * printed (`cleanOwnLines`). What is found is kept in `community_facts` and
  * put in plain words (`plain-facts.ts`, `facts-store.ts`).
  *
@@ -52,13 +51,12 @@ export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said 
   some years ago.`;
 
 /**
- * What a community's facts are asked by, in its research and where they are
- * asked for alone (phase1294). The list was agreed with the owner on ten
- * communities (phases 1281 and 1286): naming what to look for did not narrow
- * what came back, and an open question took real estate agents' own pages for
- * its sources.
+ * What a community's facts are asked by. The list was agreed with the owner on
+ * ten communities (phases 1281 and 1286): naming what to look for did not
+ * narrow what came back, and an open question took real estate agents' own
+ * pages for its sources.
  */
-export const FACTS_ASK = `Up to ${OWN_LINES_MAX} things the place itself has that its neighbours do not ("good"), and
+const FACTS_ASK = `Up to ${OWN_LINES_MAX} things the place itself has that its neighbours do not ("good"), and
 up to ${OWN_LINES_MAX} an owner lives with ("watch"), the most telling first in each — limits on
 renting, fees or memberships that cost extra, an amenity that is not included,
 a second association with dues of its own, a road or a rail line at an edge,
@@ -86,7 +84,7 @@ Look for each of these in turn, and write down what the pages say of it:
 /** In an answer of 2026-12-23: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
 
-/** The facts asked for alone: a filmed community whose research was never asked for them, or found none. */
+/** The facts asked for by themselves: no places, no photos. */
 export function buildFactsPrompt(ctx: {
   name: string;
   city: string | null;

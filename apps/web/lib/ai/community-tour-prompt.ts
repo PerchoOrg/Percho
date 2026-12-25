@@ -18,8 +18,6 @@
  * place's own site wherever one exists.
  */
 
-import { FACTS_ASK } from '@/lib/communities/own-lines';
-
 export type TourBucket =
   | 'schools'
   | 'dining'
@@ -68,15 +66,6 @@ export interface TourResearchOutput {
    * Optional so runs that predate the field still parse.
    */
   community_site?: string;
-  /**
-   * What the place has that its neighbours do not, and what an owner lives
-   * with (phase1199) — for the side-by-side's "Trade-off" lines. Asked here
-   * because STEP 1 already has the association's own pages open (owner,
-   * 2026-12-23: 「这一次性的research 能和我们正在用的research合并吗？不用单独
-   * 跑一次」). Optional: a run from before the ask has neither.
-   */
-  good?: TourOwnLine[];
-  watch?: TourOwnLine[];
   /**
    * The community's age rule, when it has one (phase1245 — owner 2026-12-24:
    * 「要不要把55社区标记出来」, 「标」): asked in the same call, of the same
@@ -178,10 +167,6 @@ superlatives you cannot source, and do not repeat the place's name. These go
 on a page of nearby places, not in the film. The same skips and spelling
 rules apply.
 
-OWN — last, from the pages STEP 1 opened (the association's or its management
-company's site, its covenants, FAQ and fee pages) and the city's:
-${FACTS_ASK}
-
 AGE — only for an age-restricted community (55+, "active adult", housing for
 older persons): the youngest a resident its rule asks for may be, the sentence
 of the community's, its association's or its builder's own page that says so,
@@ -195,8 +180,6 @@ OUTPUT — JSON only, no fences, no preamble
   "narrative_angle": "one honest, specific sentence on what defines this place",
   "community_site": "the community's own website from STEP 1 — omit if it has none",
   "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
-  "good": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
-  "watch": [{"line": "34 characters at most", "why": "one sentence", "source": "the page that says it"}],
   "age": {"min": 55, "rule": "the page's own sentence — leave the whole \"age\" entry out unless the community is age-restricted", "source": "the page that says it"},
   "pois": [{
     "name": "exact Google Maps name",

@@ -83,6 +83,16 @@ export function factsOfPage(rows: readonly FactRow[], dropped: readonly string[]
   );
 }
 
+/** What a page built today would say, a fact not in plain words yet as it was found: for /review. PURE. */
+export function factsToCome(rows: readonly FactRow[]) {
+  const newest = newestAnswer(rows);
+  return pageFacts(
+    newest.map((r) =>
+      said(r) ? r : { ...r, plain_side: r.side, plain_line: r.line, plain_why: r.why },
+    ),
+  );
+}
+
 /** The facts still to be put in plain words for these communities' pages. PURE. */
 export const toWord = (rows: readonly FactRow[]): FactRow[] =>
   newestAnswer(rows).filter((r) => !said(r));

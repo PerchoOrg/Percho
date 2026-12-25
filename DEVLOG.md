@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 18:07 UTC — phase1296: a community's facts are an ask of their own, out of its research
+
+**Owner**: 「如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」 — the samples of phase1295 say it is so in ten of ten.
+**Actions**
+- `lib/communities/facts-ask.ts`: `askForFacts` (ask, keep) and `factsForFilm` — once a community, beside its research, then in plain words. The research step runs it on the Mac for a new community and for one researched before whose facts were only ever found inside a research. An ask that fails stops no film and is made again the next time the step runs. The wording of rows moved here from `scripts/admin/facts-in-plain-words.ts`.
+- The research ask (`community-tour-prompt.ts`) no longer has the facts in it. Four communities without them: 15, 13, 15 and 15 places (15 each before), 2–8k tokens less.
+- /review reads a board's facts from `community_facts` — the newest answer, in plain words where they are written — not from the run.
+**To know**: a community now costs about 23k + 17k tokens of the Codex plan where it was 24–41k.
+**Next steps**: his look at `/demos/facts-alone-v1` and his merge word; then the filmed communities whose facts came from inside a research or from December 23 asked alone (~410, ~7M tokens).
+
 ## 2026-12-25 18:01 UTC — phase1295: facts asked for inside a community's research or alone, ten communities (`/demos/facts-alone-v1`)
 
 **Owner**: 「合并」 to phase1294; and of asking the other 411 alone: 「你给我看几个sample 看看是不是都是单独问的好，如果是的话我门可以把这一把单独做 不放在research里 因为现在不走api 花费不是主要问题 质量好更重要」.

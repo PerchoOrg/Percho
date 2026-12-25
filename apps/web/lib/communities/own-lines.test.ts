@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FACTS_ASK, OWN_LINES_MAX, buildFactsPrompt, cleanOwnLines } from './own-lines';
+import { OWN_LINES_MAX, buildFactsPrompt, cleanOwnLines } from './own-lines';
 
 const line = (
   text: string,
@@ -137,7 +137,7 @@ describe('cleanOwnLines', () => {
 });
 
 describe('buildFactsPrompt', () => {
-  it('names the place and its own website, and asks by the same list as research', () => {
+  it('names the place and its own website, and asks by the agreed list', () => {
     const prompt = buildFactsPrompt({
       name: 'Windward',
       city: 'Alpharetta',
@@ -145,7 +145,7 @@ describe('buildFactsPrompt', () => {
       website: 'https://windwardhomesga.com',
     });
     expect(prompt).toContain('Neighbourhood: Windward, Alpharetta, GA\nIts website: https://');
-    expect(prompt).toContain(FACTS_ASK);
+    expect(prompt).toContain('whether the community itself limits renting a home out');
     expect(buildFactsPrompt({ name: 'Hillbrooke', city: null, state: null })).toContain(
       'Neighbourhood: Hillbrooke\n',
     );
