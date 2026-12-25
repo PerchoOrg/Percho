@@ -29,9 +29,17 @@ describe('the parts of a place’s content', () => {
     expect(tracksOfStep('community', 'resolve')).toEqual([]);
   });
 
-  it('leaves a community’s facts to the ask that makes them', () => {
-    // The research step runs the ask only for a community that has none.
+  it('leaves a place’s facts to the ask and the wording that make them', () => {
+    // The step asks a place once: most of its runs make nothing to stamp.
+    for (const level of LEVELS) expect(tracksOfStep(level, 'facts')).toEqual([]);
     expect(tracksOfStep('community', 'research')).toEqual(['research']);
+    const facts = PARTS.find((p) => p.key === 'facts');
+    expect(facts?.selfStamped).toBe(true);
+    expect(LEVELS.map((level) => facts?.at[level]?.steps)).toEqual([
+      ['facts'],
+      ['facts'],
+      ['facts'],
+    ]);
   });
 });
 

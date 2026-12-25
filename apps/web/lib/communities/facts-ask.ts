@@ -1,27 +1,70 @@
 /**
- * A community's facts asked for by themselves, and put in plain words
- * (phase1296).
+ * A place's facts asked for by themselves, and put in plain words: a
+ * community's (phase1296), a city's and a metro area's (phase1307).
  *
- * Until then they were asked for inside the research, beside twenty places.
- * Owner, 2026-12-25: 「如果是的话我们可以把这一把单独做 不放在research里 因为现在
- * 不走api 花费不是主要问题 质量好更重要」. On ten communities asked both ways
- * (`/demos/facts-alone-v1`) 80 of 85 facts asked alone were wholly as their
- * page has them, against 61 of 79, and a blind judge took the list asked
- * alone in twenty of twenty.
+ * Until phase1296 a community's were asked for inside its research, beside
+ * twenty places. Owner, 2026-12-25: 「如果是的话我们可以把这一把单独做 不放在
+ * research里 因为现在不走api 花费不是主要问题 质量好更重要」. On ten communities
+ * asked both ways (`/demos/facts-alone-v1`) 80 of 85 facts asked alone were
+ * wholly as their page has them, against 61 of 79, and a blind judge took the
+ * list asked alone in twenty of twenty.
+ *
+ * Since phase1307 the ask is a STEP of a film's run (`tour-steps/facts.ts`,
+ * `pnpm tour <slug> --steps facts`), after the research, whether that research
+ * was made in this run or carried from an earlier one — it had been a call
+ * inside `runResearch`, so a community researched first and taken to a board
+ * later was never asked alone. `factsOnce` is what the step does: ask if the
+ * place was never asked alone, then word whatever of its newest answer is not
+ * in plain words.
+ *
+ * "Asked" is on record two ways, and `factsAsked` reads both: rows the ask
+ * kept (`asked_by = 'facts'`), or — when it found nothing to keep — the stamp
+ * the ask writes as it ends (`content_stamps`, the level's `…facts.ask`
+ * track). A page with no facts is held back unless one of them is there
+ * (`exploreIssues`). An ask that failed leaves neither, so the next run of the
+ * step asks again.
  *
  * On the Codex plan, so on the Mac alone: nothing on Vercel may call this.
- * What is found is kept in `community_facts` (`facts-store.ts`); the ask is
- * `buildFactsPrompt`, the wording `wordFacts`.
+ * What is found is kept in the level's table (`facts-store.ts`); the asks are
+ * `buildFactsPrompt` (`own-lines.ts`) and the two of `wider-facts.ts`, the
+ * wording `wordFacts`.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { stamp } from '../content/stamps';
+import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
-import { type FactRow, factRows, keepFacts, toWord } from './facts-store';
+import { readByIds } from '../supabase/paginate';
+import {
+  type AnyFactRow,
+  FACTS_AT,
+  type FactRow,
+  factRowsOf,
+  keepFactsOf,
+  newestAnswer,
+  placeOf,
+  readFactsOf,
+  toWord,
+} from './facts-store';
 import { buildFactsPrompt } from './own-lines';
 import { wordFacts } from './plain-facts';
+import type { FactsLevel } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
 type Db = SupabaseClient<any>;
+
+/** The tracks an ask and a wording stand on at each level (`lib/content/versions.ts`). */
+export const FACTS_TRACKS = {
+  community: { ask: 'facts.ask', words: 'facts.words' },
+  city: { ask: 'city.facts.ask', words: 'city.facts.words' },
+  area: { ask: 'area.facts.ask', words: 'area.facts.words' },
+} as const satisfies Record<FactsLevel, { ask: TrackKey; words: TrackKey }>;
+
+/** How the ledger names an ask (`~/.config/percho/codex-ledger.jsonl`); a community's as it was. */
+const LABEL: Record<FactsLevel, string> = {
+  community: 'facts',
+  city: 'city facts',
+  area: 'area facts',
+};
 
 export interface FactsPlace {
   id: string;
@@ -31,95 +74,198 @@ export interface FactsPlace {
   website: string | null;
 }
 
-/** Asks, keeps what is found and returns it; one Codex run, about 17k tokens and a minute. */
-export async function askForFacts(
+/**
+ * One ask of a level: the prompt's answer as rows, kept unless told not to.
+ * One Codex run, about 17k tokens and a minute for a community. An answer with
+ * no fact in it is an answer: nothing is kept, and the stamp says it was asked.
+ */
+export async function askFactsOf(
   sb: Db,
-  place: FactsPlace,
+  level: FactsLevel,
+  place: { id: string; name: string },
+  prompt: string,
   { keep = true } = {},
-): Promise<{ rows: FactRow[]; seconds: number; tokens: number | null }> {
-  const run = await runCodex(buildFactsPrompt(place), {
+): Promise<{ rows: AnyFactRow[]; seconds: number; tokens: number | null }> {
+  const run = await runCodex(prompt, {
     model: RESEARCH_CODEX_MODEL,
-    label: `facts ${place.id}`,
+    label: `${LABEL[level]} ${place.id}`,
     place: place.name,
     listed: false,
   });
   const start = run.text.indexOf('{');
   const end = run.text.lastIndexOf('}');
   if (start < 0 || end <= start) throw new Error('no JSON in the answer');
-  const rows = factRows(
+  const rows = factRowsOf(
+    level,
     place.id,
     JSON.parse(run.text.slice(start, end + 1)),
     'facts',
     new Date().toISOString(),
   );
   if (keep) {
-    await keepFacts(sb, rows);
-    await stamp(sb, { level: 'community', placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
-      'facts.ask',
+    await keepFactsOf(sb, level, rows);
+    await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
+      FACTS_TRACKS[level].ask,
     ]);
   }
   return { rows, seconds: run.seconds, tokens: run.tokens };
 }
 
+/** A community's ask. */
+export async function askForFacts(
+  sb: Db,
+  place: FactsPlace,
+  opts: { keep?: boolean } = {},
+): Promise<{ rows: FactRow[]; seconds: number; tokens: number | null }> {
+  const asked = await askFactsOf(sb, 'community', place, buildFactsPrompt(place), opts);
+  return { ...asked, rows: asked.rows as FactRow[] };
+}
+
 /**
- * The facts of a community about to be filmed: asked for once, and in plain
- * words before a reviewer reads them. One whose facts were only ever found
- * inside a research is asked again, alone.
+ * Whether a place was ever asked for its facts alone: an answer kept, or the
+ * ask's stamp where the answer held nothing.
  */
-export async function factsForFilm(sb: Db, place: FactsPlace): Promise<void> {
-  const { count, error } = await sb
-    .from('community_facts')
+export async function factsAsked(sb: Db, level: FactsLevel, placeId: string): Promise<boolean> {
+  const { table, id } = FACTS_AT[level];
+  const kept = await sb
+    .from(table)
     .select('answer', { count: 'exact', head: true })
-    .eq('community_id', place.id)
+    .eq(id, placeId)
     .eq('asked_by', 'facts');
-  if (error) throw new Error(`community_facts: ${error.message}`);
-  if (count) return;
-  const { rows } = await askForFacts(sb, place);
-  await wordRows(sb, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
+  if (kept.error) throw new Error(`${table}: ${kept.error.message}`);
+  if (kept.count) return true;
+  const stamped = await sb
+    .from('content_stamps')
+    .select('id', { count: 'exact', head: true })
+    .eq('level', level)
+    .eq('place_id', placeId)
+    .eq('track', FACTS_TRACKS[level].ask);
+  if (stamped.error) throw new Error(`content_stamps: ${stamped.error.message}`);
+  return Boolean(stamped.count);
+}
+
+/** Of these places, the ones ever asked alone: `factsAsked` for many at once (the audit of every page). */
+export async function factsAskedAmong(
+  sb: Db,
+  level: FactsLevel,
+  placeIds: readonly string[],
+): Promise<Set<string>> {
+  const { table, id } = FACTS_AT[level];
+  const kept = await readByIds<Record<string, string>>(placeIds, (batch, from, to) =>
+    sb
+      .from(table)
+      .select(id)
+      .in(id, batch)
+      .eq('asked_by', 'facts')
+      .order(id)
+      .order('answer')
+      .order('side')
+      .order('place')
+      .range(from, to),
+  );
+  const stamped = await readByIds<{ place_id: string }>(placeIds, (batch, from, to) =>
+    sb
+      .from('content_stamps')
+      .select('place_id')
+      .eq('level', level)
+      .eq('track', FACTS_TRACKS[level].ask)
+      .in('place_id', batch)
+      .order('id')
+      .range(from, to),
+  );
+  return new Set([...kept.map((r) => r[id] as string), ...stamped.map((r) => r.place_id)]);
+}
+
+/** What the step did for one place. */
+export interface FactsDone {
+  /** False: it had been asked alone before, and was not asked again. */
+  asked: boolean;
+  /** The facts of its newest answer. */
+  found: number;
+  /** Of those, the ones in plain words now. */
+  worded: number;
+}
+
+/** How many of a place's newest answer there are, and how many are in plain words. PURE. */
+export function factsDone(rows: readonly AnyFactRow[], asked: boolean): FactsDone {
+  const found = newestAnswer(rows).length;
+  return { asked, found, worded: found - toWord(rows).length };
+}
+
+/**
+ * A place's facts, for its film's run: asked for once, and in plain words
+ * before a reviewer reads them. A community whose facts were only ever found
+ * inside a research is asked again, alone. The prompt is built only when the
+ * place has to be asked.
+ */
+export async function factsOnce(
+  sb: Db,
+  level: FactsLevel,
+  place: { id: string; name: string },
+  prompt: () => string | Promise<string>,
+): Promise<FactsDone> {
+  const before = await factsAsked(sb, level, place.id);
+  if (!before) await askFactsOf(sb, level, place, await prompt());
+  const rows = await readFactsOf(sb, level, place.id);
+  if (toWord(rows).length > 0)
+    await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
+  return factsDone(rows, !before);
 }
 
 const A_RUN = 40;
 const AT_ONCE = 4;
 
-/** Words `rows` in place and in the table, for the communities named in `names` (id → name). */
-export async function wordRows(
+/**
+ * Words `rows` in place and in the level's table, for the places named in
+ * `names` (id → name), and says how many tokens of the plan it took. With
+ * `keep` false they are worded in place only: for a trial that writes nothing.
+ */
+export async function wordRowsOf(
   sb: Db,
-  rows: ReadonlyMap<string, FactRow[]>,
+  level: FactsLevel,
+  rows: ReadonlyMap<string, AnyFactRow[]>,
   names: ReadonlyMap<string, string>,
-): Promise<void> {
-  const todo = [...names].flatMap(([id, name]) =>
-    toWord(rows.get(id) ?? []).map((row) => ({ row, neighbourhood: name })),
+  { keep = true } = {},
+): Promise<number> {
+  const { table, id } = FACTS_AT[level];
+  const todo = [...names].flatMap(([place, name]) =>
+    toWord(rows.get(place) ?? []).map((row) => ({ row, neighbourhood: name })),
   );
-  if (todo.length === 0) return;
+  let tokens = 0;
+  if (todo.length === 0) return tokens;
   console.log(`${todo.length} facts to put in plain words`);
   const runs: (typeof todo)[] = [];
   for (let i = 0; i < todo.length; i += A_RUN) runs.push(todo.slice(i, i + A_RUN));
   const one = async (some: typeof todo) => {
     const words = await wordFacts(
       some.map(({ row, neighbourhood }, i) => ({ id: `f${i + 1}`, neighbourhood, fact: row })),
-      async (prompt) =>
-        (
-          await runCodex(prompt, {
-            model: RESEARCH_CODEX_MODEL,
-            search: false,
-            label: 'facts in plain words',
-            listed: false,
-          })
-        ).text,
+      async (prompt) => {
+        const run = await runCodex(prompt, {
+          model: RESEARCH_CODEX_MODEL,
+          search: false,
+          label: `${LABEL[level]} in plain words`,
+          listed: false,
+        });
+        tokens += run.tokens ?? 0;
+        return run.text;
+      },
+      level,
     );
     const at = new Date().toISOString();
     const done = some.flatMap(({ row }, i) => {
       const w = words.get(`f${i + 1}`);
       return w ? [Object.assign(row, w, { worded_at: at })] : [];
     });
-    const { error } = await sb
-      .from('community_facts')
-      .upsert(done, { onConflict: 'community_id,answer,side,place' });
-    if (error) throw new Error(`community_facts: ${error.message}`);
-    for (const placeId of new Set(done.map((row) => row.community_id)))
-      await stamp(sb, { level: 'community', placeId, model: RESEARCH_CODEX_MODEL }, [
-        'facts.words',
-      ]);
+    if (keep && done.length > 0) {
+      const { error } = await sb
+        .from(table)
+        .upsert(done, { onConflict: `${id},answer,side,place` });
+      if (error) throw new Error(`${table}: ${error.message}`);
+      for (const placeId of new Set(done.map((row) => placeOf(level, row))))
+        await stamp(sb, { level, placeId, model: RESEARCH_CODEX_MODEL }, [
+          FACTS_TRACKS[level].words,
+        ]);
+    }
     console.log(`  ${done.length} of ${some.length} worded`);
   };
   await Promise.all(
@@ -133,4 +279,14 @@ export async function wordRows(
       }
     }),
   );
+  return tokens;
+}
+
+/** A community's. */
+export async function wordRows(
+  sb: Db,
+  rows: ReadonlyMap<string, FactRow[]>,
+  names: ReadonlyMap<string, string>,
+): Promise<void> {
+  await wordRowsOf(sb, 'community', rows, names);
 }

@@ -348,7 +348,7 @@ function Block({
             />
           ))}
         </div>
-        {board.kind === 'community' ? (
+        {board.kind === 'community' || board.facts ? (
           <BoardFactsList facts={board.facts} out={factsOut} onTap={mine ? onFact : undefined} />
         ) : null}
       </div>

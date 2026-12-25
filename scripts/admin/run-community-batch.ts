@@ -94,15 +94,18 @@ import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { failureOf } from '../../apps/web/lib/fmls-stats/board-try.js';
 
-const FIRST_HALF = 'research,resolve,photos,ingest,listings,schools,tag,around';
+// `facts` straight after `research` (phase1307): asked for whether the research is new or carried.
+const FIRST_HALF = 'research,facts,resolve,photos,ingest,listings,schools,tag,around';
 const SECOND_HALF = 'plan,generate,explore,assemble';
 /** A community film up to its plan — what the board shows — and the plan he saw, rendered. */
 const TO_PLAN = `${FIRST_HALF},plan`;
-const RENDER = 'generate,explore,assemble';
+// `facts` before the page is built: a no-op for a community asked at its board, the ask for one that never was.
+const RENDER = 'generate,facts,explore,assemble';
 /** The film on show arranged again on its own run: no research, no new material. */
 const REPLAN = 'tag,plan';
 /** A city film up to its plan — what the board shows — and from there to its page. */
-const CITY_TO_PLAN = 'research,resolve,profile,photos,ingest,listings,tag,shots,tag,script,plan';
+const CITY_TO_PLAN =
+  'research,resolve,profile,facts,photos,ingest,listings,tag,shots,tag,script,plan';
 const CITY_RENDER = 'plan,generate,assemble,page';
 /** The worktree whose `.env.local` and render Python are kept current. */
 const REFERENCE = path.join(homedir(), 'Workspace', 'Percho');

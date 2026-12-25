@@ -88,7 +88,7 @@ export function CutReview({ board }: { board: BoardDetail }) {
           {board.stale ? <p className="mt-0 mb-2 text-ink2 text-sm">{w.cutStale}</p> : null}
           <div className="rounded-[10px] border border-line bg-surface p-3">
             <ShotStrip shots={board.shots} groups={board.groups} whole onOpen={setAt} />
-            {board.kind === 'community' ? <FactsOnShow board={board} /> : null}
+            {board.kind === 'community' || board.facts ? <FactsOnShow board={board} /> : null}
           </div>
         </div>
       </div>

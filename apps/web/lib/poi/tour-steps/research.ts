@@ -26,7 +26,6 @@ import {
   withPages,
 } from '@/lib/cities/city-research';
 import { KIND_BUCKET } from '@/lib/cities/highlights';
-import { factsForFilm } from '@/lib/communities/facts-ask';
 import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
@@ -632,17 +631,10 @@ export async function runResearch(
     city: cityLike ? place.name : (place.city ?? null),
     zip: place.zip ?? null,
   };
-  // Its facts are an ask of their own (phase1296), beside the research and for
-  // a community researched before too. A film is not stopped for want of them:
-  // an ask that failed is made again the next time this step is run.
-  const facts =
-    run.scope.kind === 'community' && !process.env.VERCEL
-      ? factsForFilm(sb, community).catch((err) =>
-          console.error('[community-tour] asking for the facts failed:', err),
-        )
-      : Promise.resolve();
+  // Its facts are not asked for here any more: they are a step of their own,
+  // straight after this one (`tour-steps/facts.ts`, phase1307), so that a run
+  // which carries an earlier research asks for them too.
   if (previous && Object.values(previous.agents ?? {}).some((a) => a?.ok)) {
-    await facts;
     return { ok: true, started: false };
   }
 
@@ -657,7 +649,6 @@ export async function runResearch(
       ? await areaResearch(community)
       : await cityResearch(sb, community)
     : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
-  await facts;
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
   }

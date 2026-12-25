@@ -1,0 +1,145 @@
+/** A place's facts asked for once and put in plain words (phase1307). */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type FactsTables, factsTestDb } from './__tests__/facts-db';
+
+/** What Codex answers, by what it is asked: the ask itself, the rewording, the check. */
+const codex = vi.hoisted(() => ({
+  asks: [] as string[],
+  answer: '{"good":[],"watch":[]}',
+  fail: '',
+}));
+vi.mock('../insights/codex', () => ({
+  RESEARCH_CODEX_MODEL: 'the-model',
+  runCodex: async (prompt: string, opts: { label?: string }) => {
+    if (codex.fail) throw new Error(codex.fail);
+    codex.asks.push(opts.label ?? '');
+    const ids = [...prompt.matchAll(/"id": "(f\d+)"/g)].map((m) => m[1]);
+    const text =
+      prompt.includes('Hold each rewrite') || prompt.includes('hold each rewrite')
+        ? JSON.stringify({ facts: ids.map((id) => ({ id, verdict: 'ok' })) })
+        : prompt.includes('Put every one of them in plain words')
+          ? JSON.stringify({
+              facts: ids.map((id) => ({
+                id,
+                side: 'good',
+                line: `Plain ${id}`,
+                why: 'Plain why.',
+              })),
+            })
+          : codex.answer;
+    return { text, tokens: 100, seconds: 1, searches: 0, model: 'the-model', reasoning: 'low' };
+  },
+}));
+const { factsAsked, factsAskedAmong, factsDone, factsOnce } = await import('./facts-ask');
+const { factRowsOf } = await import('./facts-store');
+
+const found = (...lines: string[]) =>
+  JSON.stringify({
+    good: lines.map((line) => ({ line, why: 'It says so.', source: 'https://city.example/page' })),
+    watch: [],
+  });
+const lake = { id: 'lake', name: 'Lake Heights' };
+
+let t: FactsTables;
+const rowsOf = (table: string) => (t[table] ?? []) as Array<Record<string, unknown>>;
+beforeEach(() => {
+  t = {};
+  codex.asks = [];
+  codex.fail = '';
+  codex.answer = found('No city property tax', 'Own school district');
+});
+
+describe('factsOnce', () => {
+  it('asks a place that was never asked, keeps what is found and words it', async () => {
+    const done = await factsOnce(factsTestDb(t), 'city', lake, () => 'the ask');
+    expect(done).toEqual({ asked: true, found: 2, worded: 2 });
+    expect(codex.asks).toEqual([
+      'city facts lake',
+      'city facts in plain words',
+      'city facts in plain words',
+    ]);
+    expect(rowsOf('city_facts').map((r) => [r.city_id, r.line, r.plain_line, r.asked_by])).toEqual([
+      ['lake', 'No city property tax', 'Plain f1', 'facts'],
+      ['lake', 'Own school district', 'Plain f2', 'facts'],
+    ]);
+    // The ask and the wording say which version they were made with.
+    expect(rowsOf('content_stamps').map((s) => [s.level, s.place_id, s.track])).toEqual([
+      ['city', 'lake', 'city.facts.ask'],
+      ['city', 'lake', 'city.facts.words'],
+    ]);
+  });
+
+  it('does not ask again a place asked alone before, and words only what is unworded', async () => {
+    const db = factsTestDb(t);
+    await factsOnce(db, 'community', lake, () => 'the ask');
+    codex.asks = [];
+    const again = await factsOnce(db, 'community', lake, () => {
+      throw new Error('no prompt is built for a place that is not asked');
+    });
+    expect(again).toEqual({ asked: false, found: 2, worded: 2 });
+    expect(codex.asks).toEqual([]);
+  });
+
+  it('asks alone a community whose facts were only ever found inside a research', async () => {
+    t.community_facts = factRowsOf(
+      'community',
+      'lake',
+      JSON.parse(found('Found beside twenty places')),
+      'research',
+      '2026-12-24T00:00:00Z',
+    );
+    const done = await factsOnce(factsTestDb(t), 'community', lake, () => 'the ask');
+    expect(done.asked).toBe(true);
+    expect(codex.asks[0]).toBe('facts lake');
+    // The answer asked alone is the newest: the page is made from it.
+    expect(done.found).toBe(2);
+  });
+
+  it('remembers an ask that found nothing, and does not ask a second time', async () => {
+    codex.answer = '{"good":[],"watch":[]}';
+    const db = factsTestDb(t);
+    expect(await factsOnce(db, 'area', lake, () => 'the ask')).toEqual({
+      asked: true,
+      found: 0,
+      worded: 0,
+    });
+    expect(t.metro_area_facts ?? []).toEqual([]);
+    expect(await factsAsked(db, 'area', 'lake')).toBe(true);
+    expect((await factsOnce(db, 'area', lake, () => 'the ask')).asked).toBe(false);
+  });
+
+  it('leaves a place whose ask failed unasked, so the next run asks again', async () => {
+    const db = factsTestDb(t);
+    codex.fail = 'usage limit reached';
+    await expect(factsOnce(db, 'city', lake, () => 'the ask')).rejects.toThrow(/usage limit/);
+    expect(await factsAsked(db, 'city', 'lake')).toBe(false);
+    codex.fail = '';
+    expect((await factsOnce(db, 'city', lake, () => 'the ask')).asked).toBe(true);
+  });
+});
+
+describe('factsAskedAmong', () => {
+  it('names the places asked alone, by a kept answer or by the ask’s stamp', async () => {
+    t.community_facts = [
+      ...factRowsOf('community', 'a', JSON.parse(found('One')), 'facts', '2026-12-25T00:00:00Z'),
+      ...factRowsOf('community', 'b', JSON.parse(found('Two')), 'research', '2026-12-25T00:00:00Z'),
+    ];
+    t.content_stamps = [{ level: 'community', place_id: 'c', track: 'facts.ask' }];
+    const asked = await factsAskedAmong(factsTestDb(t), 'community', ['a', 'b', 'c', 'd']);
+    expect([...asked].sort()).toEqual(['a', 'c']);
+  });
+});
+
+describe('factsDone', () => {
+  it('counts the newest answer and how much of it is in plain words', () => {
+    const rows = factRowsOf(
+      'city',
+      'lake',
+      JSON.parse(found('One', 'Two')),
+      'facts',
+      '2026-12-25T00:00:00Z',
+    );
+    expect(factsDone(rows, true)).toEqual({ asked: true, found: 2, worded: 0 });
+    expect(factsDone([], false)).toEqual({ asked: false, found: 0, worded: 0 });
+  });
+});

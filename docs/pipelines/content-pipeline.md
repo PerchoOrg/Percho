@@ -37,7 +37,7 @@ code.
 |---|---|---|---|---|---|---|
 | 0 | Choosing what is next | code | FMLS sold volume, one ranking | FMLS sold volume | the Census list of metro areas | — |
 | 1 | Research: which places, what angle | Codex | `research` | `research` | `research` | research |
-| 2 | Facts: good to know, trade-off | Codex | asked beside the research | — | — | page |
+| 2 | Facts: good to know, trade-off | Codex | `facts` | `facts` (after `profile`) | `facts` | page |
 | 3 | A city's own figures | Codex, Census | — | `profile` | — | page |
 | 4 | Finding each place on the map | Google Maps | `resolve` | `resolve` | `resolve` | pictures |
 | 5 | Photographs | Google, own sites, schools, listings | `photos` `ingest` `listings` `schools` | `photos` `commons` `ingest` `listings` | `photos` `listings` | pictures |

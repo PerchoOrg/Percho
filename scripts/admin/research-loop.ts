@@ -20,7 +20,10 @@
  * for them: twelve films' plans emptied the five-hour window in half an hour.
  * The plan above it has the week alone, and no short window to be emptied.
  *
- * Research only. `resolve` and everything after it spend on Google Maps.
+ * Research, and then the community's facts (the `facts` step, phase1307: an
+ * ask of their own on the same plan, so a board made later shows them). No
+ * more: `resolve` and everything after it spend on Google Maps. Facts that
+ * could not be asked stop nothing: the film's own run asks again.
  *
  * Since phase1233 it reads all three lists (`film_targets` phase 1, 2, 3) —
  * since phase1304 in the order of what each target sells, whatever list it was
@@ -51,6 +54,7 @@ import {
 } from '../../apps/web/lib/fmls-stats/research-queue.js';
 import { parseReach, reachLine } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
+import { runFacts } from '../../apps/web/lib/poi/tour-steps/facts.js';
 import { runResearch } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope.js';
 import { getRun } from '../../apps/web/lib/poi/tour-steps/shared.js';
@@ -212,10 +216,16 @@ async function main() {
                 agent_research?: { agents?: { gemini_a?: { parsed?: { pois?: unknown[] } } } };
               } | null
             )?.agent_research?.agents?.gemini_a?.parsed?.pois?.length;
+            // Then its facts, an ask of their own (phase1307).
+            const facts = await runFacts(sb, after ?? run);
+            const found =
+              'found' in facts
+                ? `${facts.found} facts`
+                : `facts not asked (${'not_asked' in facts ? facts.not_asked.slice(-120) : 'skipped'})`;
             say(
-              `${head} … ${places ?? 0} places, ${Math.round((Date.now() - started) / 1000)} s; ${used}`,
+              `${head} … ${places ?? 0} places, ${found}, ${Math.round((Date.now() - started) / 1000)} s; ${used}`,
             );
-            return false;
+            return 'not_asked' in facts && /usage limit/i.test(facts.not_asked);
           } catch (err) {
             const why = (err as Error).message;
             const limit = /usage limit/i.test(why);

@@ -92,7 +92,7 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
           ) : null}
           <ShotStrip shots={board.shots} groups={board.groups} onOpen={setAt} />
         </div>
-        {board.kind !== 'community' ? null : board.state === 'show' ? (
+        {board.kind !== 'community' && !board.facts ? null : board.state === 'show' ? (
           <FactsOnShow board={board} />
         ) : (
           <BoardFactsList facts={board.facts} />

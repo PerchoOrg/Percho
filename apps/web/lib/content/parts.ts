@@ -114,12 +114,15 @@ export const PARTS: readonly Part[] = [
     zh: 'Facts：Good to know / Trade-off',
     makers: ['codex'],
     layer: 'page',
+    // A step of its own since phase1307: after `research` for a community and
+    // a metro area, after `profile` for a city. The ask and the wording stamp
+    // themselves (`facts-ask.ts`), not the step: it asks a place once, so most
+    // of its runs make nothing, and a page build words what is left outside it.
     selfStamped: true,
     at: {
-      // Asked inside the research step; a step of its own is to come.
-      community: { steps: ['research'], start: 'queue', tracks: ['facts.ask', 'facts.words'] },
-      city: null,
-      area: null,
+      community: { steps: ['facts'], start: 'queue', tracks: ['facts.ask', 'facts.words'] },
+      city: { steps: ['facts'], start: 'run', tracks: ['city.facts.ask', 'city.facts.words'] },
+      area: { steps: ['facts'], start: 'run', tracks: ['area.facts.ask', 'area.facts.words'] },
     },
   },
   {

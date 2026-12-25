@@ -873,6 +873,71 @@ export type Database = {
         }
         Relationships: []
       }
+      city_facts: {
+        Row: {
+          answer: string
+          asked_by: string
+          city_id: string
+          dropped_at: string | null
+          dropped_by: string | null
+          found_at: string
+          left_out: string | null
+          line: string
+          place: number
+          plain_line: string | null
+          plain_side: string | null
+          plain_why: string | null
+          side: string
+          source: string
+          why: string
+          worded_at: string | null
+        }
+        Insert: {
+          answer: string
+          asked_by: string
+          city_id: string
+          dropped_at?: string | null
+          dropped_by?: string | null
+          found_at: string
+          left_out?: string | null
+          line: string
+          place: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side: string
+          source: string
+          why: string
+          worded_at?: string | null
+        }
+        Update: {
+          answer?: string
+          asked_by?: string
+          city_id?: string
+          dropped_at?: string | null
+          dropped_by?: string | null
+          found_at?: string
+          left_out?: string | null
+          line?: string
+          place?: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side?: string
+          source?: string
+          why?: string
+          worded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_facts_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       city_geo_units: {
         Row: {
           active_listings: number | null
@@ -3990,6 +4055,71 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      metro_area_facts: {
+        Row: {
+          answer: string
+          asked_by: string
+          dropped_at: string | null
+          dropped_by: string | null
+          found_at: string
+          left_out: string | null
+          line: string
+          metro_area_id: string
+          place: number
+          plain_line: string | null
+          plain_side: string | null
+          plain_why: string | null
+          side: string
+          source: string
+          why: string
+          worded_at: string | null
+        }
+        Insert: {
+          answer: string
+          asked_by: string
+          dropped_at?: string | null
+          dropped_by?: string | null
+          found_at: string
+          left_out?: string | null
+          line: string
+          metro_area_id: string
+          place: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side: string
+          source: string
+          why: string
+          worded_at?: string | null
+        }
+        Update: {
+          answer?: string
+          asked_by?: string
+          dropped_at?: string | null
+          dropped_by?: string | null
+          found_at?: string
+          left_out?: string | null
+          line?: string
+          metro_area_id?: string
+          place?: number
+          plain_line?: string | null
+          plain_side?: string | null
+          plain_why?: string | null
+          side?: string
+          source?: string
+          why?: string
+          worded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metro_area_facts_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       metro_area_poi_photos: {
         Row: {
