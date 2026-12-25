@@ -2,25 +2,21 @@
  * Asks for the facts of communities alone — no places, no photos — and keeps
  * what is found in `community_facts` (phase1294).
  *
- * For a filmed community whose research was never asked for them, or found
- * none. Asked alone they come to more than inside a community's research: ten
- * for Inman Park and Ansley Park, which had none, at half the tokens
- * (phase1294). The newest answer is the one a page is made
+ * The pipeline asks as a community is taken to a film (`factsForFilm`); this
+ * is for one that has its film. The newest answer is the one a page is made
  * from, so a page follows with `community:profile <slug…> --apply`.
  *
  *   pnpm --filter @percho/web community:facts-ask inman-park ansley-park
  *   pnpm --filter @percho/web community:facts-ask inman-park --dry    # print, keep nothing
  *
- * One Codex run a community, on the plan, about 13k tokens and a minute.
+ * One Codex run a community, on the plan, about 17k tokens and a minute.
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { factRows, keepFacts } from '../../apps/web/lib/communities/facts-store.js';
-import { buildFactsPrompt } from '../../apps/web/lib/communities/own-lines.js';
-import { RESEARCH_CODEX_MODEL, runCodex } from '../../apps/web/lib/insights/codex.js';
+import { askForFacts } from '../../apps/web/lib/communities/facts-ask.js';
 
 const ARGS = process.argv.slice(2);
 const DRY = ARGS.includes('--dry');
@@ -61,23 +57,8 @@ async function main() {
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c) throw new Error('no such community');
-    const run = await runCodex(buildFactsPrompt(c), {
-      model: RESEARCH_CODEX_MODEL,
-      label: `facts ${slug}`,
-      place: c.name,
-      listed: false,
-    });
-    const start = run.text.indexOf('{');
-    const end = run.text.lastIndexOf('}');
-    if (start < 0 || end <= start) throw new Error('no JSON in the answer');
-    const rows = factRows(
-      c.id,
-      JSON.parse(run.text.slice(start, end + 1)),
-      'facts',
-      new Date().toISOString(),
-    );
-    if (!DRY) await keepFacts(sb, rows);
-    console.log(`${slug}: ${rows.length} facts, ${run.seconds} s, ${run.tokens ?? '?'} tokens`);
+    const { rows, seconds, tokens } = await askForFacts(sb, c, { keep: !DRY });
+    console.log(`${slug}: ${rows.length} facts, ${seconds} s, ${tokens ?? '?'} tokens`);
     if (DRY)
       for (const r of rows)
         console.log(`    ${r.side === 'good' ? '+' : '−'} ${r.line} ← ${r.source}`);

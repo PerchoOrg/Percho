@@ -1,3 +1,4 @@
+import { factRows } from '@/lib/communities/facts-store';
 /** A community's facts on /review: which are shown, and what dropping one does (phase1288). */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { packFacts, tapFact, unpackFacts } from './fact-marks';
@@ -57,6 +58,9 @@ const board = (state = 'review') => ({
   state,
 });
 
+const found = (answer: { good?: unknown; watch?: unknown }, at = '2026-12-25T00:00:00Z') =>
+  factRows('lake', answer, 'facts', at) as unknown as Row[];
+
 let t: Tables;
 const page = () => t.communities?.[0]?.profile as Row | null;
 const lines = async (state?: string) => {
@@ -66,9 +70,10 @@ const lines = async (state?: string) => {
 beforeEach(() => {
   t = {
     communities: [{ id: 'lake', profile: { asOf: '2026-12-25' } }],
-    community_tour_runs: [
-      { id: 'run', good: [fact('Private lake')], watch: [fact('One way in'), fact('Rail line')] },
-    ],
+    community_facts: found({
+      good: [fact('Private lake')],
+      watch: [fact('One way in'), fact('Rail line')],
+    }),
   };
 });
 const onPage = () => {
@@ -81,10 +86,19 @@ const onPage = () => {
 };
 
 describe('the facts a board is shown with', () => {
-  it('are what research found until the page has its own', async () => {
+  it('are what was found until the page has its own', async () => {
     expect(await lines()).toEqual([false, ['Private lake'], ['One way in', 'Rail line']]);
     onPage();
     expect(await lines()).toEqual([true, ['Sail'], ['Trains']]);
+  });
+
+  it('are the newest answer’s, in plain words where they are written', async () => {
+    const [one, two] = found({ good: [fact('Lake'), fact('Dues')] }, '2026-12-26T00:00:00Z');
+    t.community_facts?.push(
+      { ...one, plain_side: 'good', plain_line: 'Sail on a lake', plain_why: 'It is private.' },
+      { ...two, plain_side: 'good', plain_line: 'You pay', plain_why: 'x', left_out: 'everywhere' },
+    );
+    expect(await lines()).toEqual([false, ['Sail on a lake'], []]);
   });
 
   it('are the page’s alone once the film is on show', async () => {
@@ -92,9 +106,7 @@ describe('the facts a board is shown with', () => {
   });
 
   it('are held to the rules a page’s are, and a city has none', async () => {
-    t.community_tour_runs = [
-      { id: 'run', good: [fact('Safe streets')], watch: [{ line: 'No source' }] },
-    ];
+    t.community_facts = found({ good: [fact('Safe streets')], watch: [{ line: 'No source' }] });
     expect(await lines()).toBeUndefined();
     expect((await readFacts(db(t), [{ ...board(), community_id: null }])).size).toBe(0);
   });
