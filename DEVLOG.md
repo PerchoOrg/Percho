@@ -48,6 +48,22 @@ rotation, not on the way in.
 **Merged** on his 「合并」 (2026-12-25), with phase1272.1. Built as phase1270; 1270 and 1271 went to other sessions meanwhile.
 **Next steps**: films on show keep the photos they were cut with; the rejected ones leave a film only when it is planned again.
 
+## 2026-12-25 05:50 UTC — phase1273: the films on show still thin from old rules, told again — 109 richer boards on /review
+
+**Owner**: 「codex开始之前 先检查已经做完的视频和board 还有旧规则下导致内容不足的情况吗」, then on the two groups found 「现在就做」 and 「做」, and on the order 「先把旧的做好 再开新的」. No code changed; this is the record of a run.
+**The count** (348 community films on show, 140 boards)
+- 88 films told first by script (December 22–24): 16 pictures at 5.4 s each and 7.5 places at the median, against 24, 4.1 s and 10 for a board of today. The fill (phase1253–1260) kept their lines, so it could add pictures but no places.
+- 23 films of the December 22 batch outside the twenty cities: about 60 s, 15–18 pictures, the community's own act capped at eight — Serenbe had left 72 of its own photos out.
+- The boards are of today's rules. The ten or so thin ones have no more usable photos.
+**Actions**: a one-off script, not committed (`~/.config/percho/session-notes/rework-on-show.ts`): the film's run copied, `tag,plan` run on the copy, a board opened only when it comes to more pictures than the film. A film stays on show until its board is passed; a board being made or sent back was left alone.
+**Result**: of 111, 109 have a richer board — 17 → 23 pictures, 8 → 12 places, 5.2 → 4.3 s a picture at the median. The 21 already cut and on show run 54–90 s: none is over the ninety. Downtown Alpharetta (23 already) and Towns on Thompson (the new plan had fewer) stay as they are. Haynes Manor came last, at 06:29 UTC, once its own passed board was cut and on show: 17 → 28 pictures. Still short, with no more usable photos: Traditions at Cedarcrest 12, Ivey Township 14, Hillandale 15, Heritage Park 16, Peachtree Park 17, Vines at Mill Creek 17.
+**Decisions**: the board loop is off (`launchctl disable` and booted out) so new boards do not compete with these for the Codex week, the voices and the render line; `com.percho.codex-research` stays unloaded until he picks the extra dimensions. Neither starts without his word.
+**Spend**: the Codex week at 6% (he upgraded the plan); no Google.
+**Learnings**
+- The pictures' seconds in a plan add up to more than the film: each overlaps the next by half a second. A plan of 103 s is a film of 90; read the length off the cut.
+- Every board command waits in one line, oldest first (`mac-report.ts`), so a board sent back today waits behind some 130 films to be cut — about five hours — before it is planned again.
+**Next steps**: his passes on /review; his word on the board loop and on the research dimensions.
+
 ## 2026-12-25 04:32 UTC — phase1271: the area films, after he watched them — unhurried, every figure printed, a sideways photo; an area's plan opens its board like a city's
 
 **Owner**, having passed both v3 boards and watched the cuts (Atlanta a835981b, Seattle 4757020f, both off air): 「亚特兰大有一张照片是倒着的 / 两个tour总体感觉显示的数字以及文字不够多 没有跟上旁白介绍的 / 节奏感觉有点赶 不是很沉浸」; and, while this was being done, 「把community 和city的board review process也 apply到metro area」.
