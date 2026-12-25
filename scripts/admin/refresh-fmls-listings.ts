@@ -75,6 +75,7 @@ import {
   BGM_STATE_PATH,
   BGM_VIBES,
   type BgmState,
+  barredTracks,
 } from '../../apps/web/lib/bgm/storage.js';
 import type { PerchoCommunity } from '../../apps/web/lib/fmls-stats/build.js';
 import {
@@ -264,7 +265,7 @@ async function bgmCandidates(): Promise<BgmCandidate[]> {
       // An unreadable sidecar blocks nothing; the tracks go by their folder.
     }
   }
-  const blocked = new Set([...(state.rejected ?? []), ...(state.pending ?? [])]);
+  const blocked = barredTracks(state);
   const out: BgmCandidate[] = [];
   for (const vibe of BGM_VIBES) {
     const { data } = await sb.storage.from(BGM_BUCKET).list(vibe, { limit: 1000 });

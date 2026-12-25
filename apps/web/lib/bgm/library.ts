@@ -86,11 +86,12 @@ export function titleFromFile(file: string): string {
 
 export function buildLibrary(
   files: readonly { palette: string; file: string }[],
-  state: Pick<BgmState, 'rejected' | 'pending' | 'meta' | 'seconds'>,
+  state: Pick<BgmState, 'rejected' | 'pending' | 'retired' | 'meta' | 'seconds'>,
   uses: readonly TrackUse[],
 ): LibraryTrack[] {
   const rejected = new Set(state.rejected);
   const pending = new Set(state.pending ?? []);
+  const retired = new Set(state.retired ?? []);
   const useCount = new Map<string, { n: number; last: string }>();
   for (const u of uses) {
     const cur = useCount.get(u.path);
@@ -132,7 +133,8 @@ export function buildLibrary(
     }
     // The curation rule is instrumental only; a stock file says what it is in its name.
     if (/vocal/i.test(t.file)) t.flags.push('"vocal" in the file name');
-    if (t.status === 'approved' && t.uses === 0) t.flags.push('never used');
+    if (retired.has(t.path)) t.flags.push('retired — origin unknown, given to no new film');
+    else if (t.status === 'approved' && t.uses === 0) t.flags.push('never used');
     if (t.status !== 'approved' && t.uses > 0) t.flags.push('in a film, but not approved');
     if (t.seconds !== null && t.seconds < 75) t.flags.push('short — loops in most films');
     if (mostUsed >= 8 && t.uses === mostUsed) t.flags.push('the most used');

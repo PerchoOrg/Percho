@@ -110,6 +110,8 @@ export type BgmTrackMeta = {
   energy: BgmEnergy;
   /** Free-form descriptors the planner matches on: "calm", "sunlit", "piano". */
   tags: string[];
+  /** Its style (`styles.ts`), for tracks made since phase1277. */
+  style?: string;
   /** 'lyria' | 'import' | 'upload' — where it came from. */
   source: string;
   created_at: string;
@@ -133,6 +135,12 @@ export type BgmState = {
    */
   pending?: string[];
   /**
+   * Given to no film or home any more (phase1277): the tracks nobody can say
+   * the origin of. Unlike `rejected` they stay with the render worker, because
+   * films on show still play them and a re-cut must find the same music.
+   */
+  retired?: string[];
+  /**
    * Each track's length in seconds, keyed like `meta` (phase366.25). A film
    * longer than its track loops it — the mux runs the track with
    * `-stream_loop -1` — and Alpharetta's and Sugar Hill's city films (118 s)
@@ -142,6 +150,11 @@ export type BgmState = {
   seconds?: Record<string, number>;
   updated_at: string;
 };
+
+/** The tracks that may not be chosen, for whatever reason. */
+export function barredTracks(state: Partial<BgmState>): Set<string> {
+  return new Set([...(state.rejected ?? []), ...(state.pending ?? []), ...(state.retired ?? [])]);
+}
 
 export function emptyBgmState(): BgmState {
   return {

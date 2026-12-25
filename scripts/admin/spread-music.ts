@@ -5,9 +5,11 @@
  * The rule itself is in the plan (`chooseBgm`) and in the homes job
  * (`homeBgmPath`); this puts what was chosen before it right:
  *
- *   · films planned and not rendered — the boards on /review, and the
- *     passed ones whose render has not begun — choose again, one after another, each seeing the last one's choice. A
- *     film already on show, or being rendered, keeps its track.
+ *   · films planned and not rendered — the boards on /review, and the passed
+ *     ones whose render has not begun — choose again where their track is barred
+ *     or another film of their city has it, one after another, each seeing the
+ *     last one's choice. A film being rendered keeps its track, and so does a
+ *     cut already on show.
  *   · homes for sale — a home whose track another home of its community has
  *     takes one that none of them has, where there is one.
  *
@@ -29,7 +31,7 @@ import {
 } from '../../apps/web/lib/bgm/in-use';
 import type { BgmCandidate } from '../../apps/web/lib/bgm/select';
 import { readBgmState } from '../../apps/web/lib/bgm/state-store';
-import { BGM_BUCKET, BGM_VIBES } from '../../apps/web/lib/bgm/storage';
+import { BGM_BUCKET, BGM_VIBES, barredTracks } from '../../apps/web/lib/bgm/storage';
 import { homeBgmPath } from '../../apps/web/lib/mls/community-homes';
 import { chooseBgm } from '../../apps/web/lib/poi/tour-steps/plan';
 import { CITY_TOUR, COMMUNITY_TOUR, runsTableOf } from '../../apps/web/lib/poi/tour-steps/scope';
@@ -95,7 +97,19 @@ async function films() {
   const planned = boards.filter((b) => runs.has(b.id));
   const waiting = new Set(planned.map((b) => `${b.kind} ${b.community_id ?? b.city_id}`));
   const all = await readFilmMusic(sb);
-  const music = all.filter((m) => m.shipped || !waiting.has(m.entity));
+  const barred = barredTracks(await readBgmState());
+  // A plan whose track is allowed and heard in no other film of its city keeps
+  // it: choosing them all again sends every one to whatever is newest.
+  const fine = new Set(
+    all
+      .filter((m) => !m.shipped && waiting.has(m.entity))
+      .filter((m) => {
+        const { near } = tracksInUse(all, m);
+        return m.paths.every((p) => !barred.has(p) && !near[p]);
+      })
+      .map((m) => m.entity),
+  );
+  const music = all.filter((m) => m.shipped || !waiting.has(m.entity) || fine.has(m.entity));
   const was: string[] = [];
   const now: string[] = [];
   const writes: Array<{ board: string; run: string; kind: string; bgm: unknown }> = [];
@@ -103,6 +117,11 @@ async function films() {
     const run = runs.get(b.id);
     const photos = run?.step_results.photos as { shots?: unknown[]; bgm?: unknown } | undefined;
     if (!run || !photos?.shots?.length) continue;
+    if (fine.has(`${b.kind} ${b.community_id ?? b.city_id}`)) {
+      was.push(...tracksOf(photos.bgm));
+      now.push(...tracksOf(photos.bgm));
+      continue;
+    }
     const bgm = await chooseBgm(sb, run, photos.shots, music);
     if (!bgm) continue;
     const entity = `${b.kind} ${b.community_id ?? b.city_id}`;
@@ -162,7 +181,7 @@ async function films() {
 
 async function homes() {
   const state = await readBgmState();
-  const blocked = new Set([...state.rejected, ...(state.pending ?? [])]);
+  const blocked = barredTracks(state);
   const candidates: BgmCandidate[] = [];
   for (const vibe of BGM_VIBES) {
     const { data } = await sb.storage.from(BGM_BUCKET).list(vibe, { limit: 1000 });

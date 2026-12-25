@@ -1015,7 +1015,7 @@ export async function chooseBgm(
       { selectBgm, paletteForCommunity, musicSwitchAt },
       { placeKey, readFilmMusic, shippedTrack, tracksInUse },
       { readBgmState },
-      { BGM_BUCKET, BGM_VIBES },
+      { BGM_BUCKET, BGM_VIBES, barredTracks },
     ] = await Promise.all([
       import('@/lib/bgm/select'),
       import('@/lib/bgm/in-use'),
@@ -1024,7 +1024,7 @@ export async function chooseBgm(
     ]);
     type Candidate = Parameters<typeof selectBgm>[0]['candidates'][number];
     const state = await readBgmState();
-    const blocked = new Set([...state.rejected, ...(state.pending ?? [])]);
+    const blocked = barredTracks(state);
     const lengths = state.seconds ?? {};
 
     const candidates: Candidate[] = [];
