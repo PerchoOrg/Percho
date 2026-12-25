@@ -25,6 +25,14 @@ const reportSchema = z.object({
   problems: z
     .array(z.object({ key: z.string(), title: z.string(), detail: z.string(), since: z.string() }))
     .default([]),
+  limits: z
+    .object({
+      at: z.string(),
+      stream: z.object({ usedMin: z.number(), limitMin: z.number() }).nullable(),
+      codex: z.object({ usedPct: z.number(), resetsAt: z.string().nullable() }).nullable(),
+    })
+    .nullable()
+    .default(null),
 });
 
 export function parseHostReport(payload: unknown): HostReport | null {

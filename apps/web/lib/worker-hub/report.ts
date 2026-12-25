@@ -36,6 +36,18 @@ export interface HostTunnel {
   url: string | null;
 }
 
+/**
+ * What the pipeline may use up and cannot make more of (phase1268): room for
+ * films on Cloudflare Stream, and the week's allowance of the Codex plan,
+ * which only the Mac can read.
+ */
+export interface HostLimits {
+  /** When these were read; they are read less often than the rest. */
+  at: string;
+  stream: { usedMin: number; limitMin: number } | null;
+  codex: { usedPct: number; resetsAt: string | null } | null;
+}
+
 export interface HostReport {
   processes: ProcessSnapshot[];
   system: SystemSnapshot;
@@ -43,6 +55,8 @@ export interface HostReport {
   logs: Record<string, string[]>;
   tunnel: HostTunnel;
   problems: HostProblem[];
+  /** Null on a report from before phase1268. */
+  limits: HostLimits | null;
 }
 
 /**
@@ -110,7 +124,7 @@ export interface HostSample {
 }
 
 export function sampleFrom(report: HostReport, at: string): HostSample {
-  const daemons = report.processes.filter((p) => p.installed && !p.schedule);
+  const daemons = report.processes.filter((p) => p.installed && !p.schedule && !p.off);
   return {
     at,
     cpu_pct: report.system.cpuPct,

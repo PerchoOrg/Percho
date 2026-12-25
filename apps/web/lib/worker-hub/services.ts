@@ -1,0 +1,92 @@
+/**
+ * What each service on the Mac mini is for, in words for whoever opens the
+ * page (phase1268; owner 2026-12-25: 「简洁一点 我看不懂这么多哪些有用 给点注释」),
+ * and what may be asked of it. PURE — the page and the Mac's reporter both
+ * read it. A service not named here still shows, by its launchd name.
+ */
+import { agentFamily } from './host-parsers';
+
+export const SERVICE_ACTIONS = ['restart', 'start', 'stop', 'drain'] as const;
+export type ServiceAction = (typeof SERVICE_ACTIONS)[number];
+
+export interface Service {
+  what: string;
+  /** What stands still while it is off. */
+  without: string;
+  /**
+   * It only keeps watch and does each job in a program of its own, so new code
+   * reaches it without a restart: "running older code" would be no news.
+   */
+  fresh?: true;
+}
+
+const RENDER: Service = {
+  what: 'Make the moving shots and cut the films.',
+  without: 'No film is made.',
+};
+
+const SERVICES: Record<string, Service> = {
+  'seedance-worker': {
+    what: 'Sends photos to the paid video model and collects the clips. Idle most days.',
+    without: 'No paid clip is made; films without one go on.',
+  },
+  'board-loop': {
+    what: 'Plans ten more communities an hour and puts their boards on Review.',
+    without: 'No new boards arrive on Review.',
+  },
+  'codex-research': {
+    what: 'Reads up on communities ahead of their boards, on the Codex plan.',
+    without: 'Nothing new is researched; communities already researched still get boards.',
+  },
+  'community-facts': {
+    what: 'Counts each community’s home facts again from the sales feed, once a day.',
+    without: 'Sizes, years and dues on community pages stop moving.',
+  },
+  'fmls-refresh': {
+    what: 'Updates the homes for sale, four times a day.',
+    without: 'Homes for sale in the app grow old.',
+  },
+  'mac-report': {
+    what: 'Sends this page its readings and runs what you ask for here.',
+    without: 'This page goes blind and its buttons do nothing.',
+    fresh: true,
+  },
+  'ota-status': {
+    what: 'Compares the app on phones with the newest code, for the Dashboard.',
+    without: '“Store app vs main” on the Dashboard stops moving.',
+    fresh: true,
+  },
+  'picks-notify': {
+    what: 'Tells agents and clients about Community Picks: new homes, a shortlist sent.',
+    without: 'Those emails and pushes are not sent.',
+    fresh: true,
+  },
+  'request-notify': {
+    what: 'Emails people when a community they asked for has its film.',
+    without: 'They are not told.',
+    fresh: true,
+  },
+  'share-cuts': {
+    what: 'Makes the video file an agent sends a client.',
+    without: '“Share video” in the app waits for ever.',
+    fresh: true,
+  },
+  spotlights: {
+    what: 'Cuts the Spotlights agents hand in.',
+    without: 'A Spotlight handed in stays uncut.',
+    fresh: true,
+  },
+};
+
+export function serviceOf(id: string): Service | null {
+  return agentFamily(id) === 'render' ? RENDER : (SERVICES[id] ?? null);
+}
+
+/** Whether the page may ask this of that service. */
+export function mayAsk(id: string, action: ServiceAction): boolean {
+  // Switched off, the reporter could not be told to switch itself on again.
+  if (action === 'stop') return id !== 'mac-report';
+  // Only the render workers know how to finish what is in their hands first.
+  if (action === 'drain') return agentFamily(id) === 'render';
+  return true;
+}

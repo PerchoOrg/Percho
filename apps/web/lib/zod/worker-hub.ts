@@ -1,11 +1,12 @@
 /**
  * Request schemas for the /admin worker hub endpoints.
  *
- * The log and restart routes take an agent id that ends up selecting a file to
+ * The log and service routes take an agent id that ends up selecting a file to
  * read and a launchd label to kick, so neither a path nor a label may be
  * shaped by the request (CLAUDE.md §4).
  */
 
+import { SERVICE_ACTIONS } from '@/lib/worker-hub/services';
 import { z } from 'zod';
 
 /**
@@ -26,6 +27,10 @@ export const WorkerLogQuery = z.object({
 
 export type WorkerLogQuery = z.infer<typeof WorkerLogQuery>;
 
-export const WorkerRestartBody = z.object({ id: AgentId });
+export const WorkerServiceBody = z.object({
+  action: z.enum(SERVICE_ACTIONS),
+  /** One service, or the render workers together. */
+  ids: z.array(AgentId).min(1).max(20),
+});
 
-export type WorkerRestartBody = z.infer<typeof WorkerRestartBody>;
+export type WorkerServiceBody = z.infer<typeof WorkerServiceBody>;

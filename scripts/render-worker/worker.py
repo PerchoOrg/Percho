@@ -100,6 +100,22 @@ DEPTHFLOW_PYTHON = os.environ.get(
 )
 
 POLL_IDLE_SEC = 5
+
+# "Restart when free" on the admin's Mac mini page (phase1268): the Mac's
+# reporter writes this file, and a worker that finds it newer than its own
+# start ends between two jobs. launchd starts it again on the newest code, and
+# no render is thrown away. `DRAIN_FILE` in apps/web/lib/worker-hub/host.ts.
+DRAIN_FILE = Path.home() / ".config" / "percho" / "render-drain"
+BOOTED_AT = time.time()
+
+
+def drain_asked() -> bool:
+    try:
+        return DRAIN_FILE.stat().st_mtime > BOOTED_AT
+    except OSError:
+        return False
+
+
 PHOTO_BUCKET = "listing-photos"
 
 
@@ -2633,7 +2649,7 @@ CPU_ONLY = os.environ.get("RENDER_WORKER_CPU_ONLY") == "1"
 def cpu_only_loop() -> None:
     print(f"[worker] CPU-only, polling every {POLL_IDLE_SEC}s", flush=True)
     sync_bgm_if_due(force=True)
-    while True:
+    while not drain_asked():
         sync_bgm_if_due()
         try:
             assembly = claim_assembly()
@@ -2659,7 +2675,7 @@ def main() -> None:
     except Exception:  # noqa: BLE001 — never block startup on housekeeping
         traceback.print_exc()
     sync_bgm_if_due(force=True)
-    while True:
+    while not drain_asked():
         sync_bgm_if_due()
         # Before claiming anything: put back whatever a dead worker was
         # holding. Cheap, and it is the only thing that ever unsticks a row
@@ -2725,6 +2741,7 @@ def main() -> None:
 if __name__ == "__main__":
     try:
         main()
+        print("[worker] asked to start again on the newest code", flush=True)
     except KeyboardInterrupt:
         print("[worker] shutting down", flush=True)
         sys.exit(0)

@@ -15,6 +15,7 @@ import {
   bucketSamples,
 } from './report';
 import { parseHostReport } from './report-schema';
+import type { ServiceAction } from './services';
 
 export interface HostStatus {
   reportedAt: string;
@@ -80,14 +81,20 @@ export async function readHostAlerts(limit = 20): Promise<HostAlertRow[]> {
 }
 
 /**
- * Leave a restart for the Mac. It polls `host_commands` with each report and
- * runs the ones it finds — nothing reaches into the Mac from outside. `target`
- * is an agent id the caller has already matched against the last report; the
- * Mac checks it again against its own LaunchAgents.
+ * Leave something for the Mac to do to its services. It polls `host_commands`
+ * with each report and runs what it finds — nothing reaches into the Mac from
+ * outside. The targets are agent ids the caller has already matched against
+ * the last report; the Mac checks them again against its own LaunchAgents.
  */
-export async function queueRestart(target: string, requestedBy: string): Promise<void> {
+export async function queueServiceAction(
+  action: ServiceAction,
+  targets: string[],
+  requestedBy: string,
+): Promise<void> {
   const { error } = await createServiceClient()
     .from('host_commands')
-    .insert({ host: HOST_NAME, action: 'restart', target, requested_by: requestedBy });
-  if (error) throw new Error(`restart could not be queued: ${error.message}`);
+    .insert(
+      targets.map((target) => ({ host: HOST_NAME, action, target, requested_by: requestedBy })),
+    );
+  if (error) throw new Error(`could not be left for the Mac: ${error.message}`);
 }

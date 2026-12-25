@@ -1,44 +1,74 @@
 /**
- * The queues the two local workers drain, as data.
+ * The work the Mac mini does, as lines waiting to be served.
  *
- * There is no jobs table. There are thirteen independent queues across nine
- * tables, each with its own status vocabulary, and the render worker polls
- * them in a fixed priority order (`main()` in
- * `scripts/render-worker/worker.py`). The order below IS that order, so the
- * hub shows the pipeline in the sequence the worker actually walks it — a
- * queue high in the list starves everything under it, which is a diagnosis
- * you cannot reach from counts alone.
+ * There is no jobs table: the work is rows of a dozen tables, each with its
+ * own status words. Until phase1268 the page showed every one of them, down
+ * to a table's name; the owner: 「简洁一点 我看不懂这么多哪些有用 给点注释」. So a
+ * line here is a piece of work somebody would recognise — films, moving
+ * shots, photo touch-ups — with the tables it is made of underneath, in the
+ * order the render worker walks them (`main()` in
+ * `scripts/render-worker/worker.py`): a line high up is served before
+ * everything under it.
  *
- * Keeping this a list rather than thirteen hand-written loaders is what makes
- * "did we forget a queue" answerable: the tab shows every entry here, and
- * adding a queue to the worker means adding one object. Phase 74 landed three
- * new ones (`tag`/`plan` steps, listing clips, listing assemblies) between
- * this file being written and merged, which is the argument for the list.
+ * Keeping this a list is what makes "did we forget a queue" answerable:
+ * adding a queue to a worker means adding a source to a line here.
  */
 
+import { median } from '@/lib/usage/summary';
 import { restQuery } from './rest';
 
-export type QueueWorker = 'render' | 'seedance';
+/** Who serves a line; `render` and `seedance` are judged by their logs too. */
+export type QueueWorker = 'render' | 'seedance' | 'mac-report' | 'share-cuts' | 'spotlights';
 
-export interface QueueSpec {
-  id: string;
-  label: string;
-  worker: QueueWorker;
+interface QueueSource {
   table: string;
   /** Status column. Two queues live in photo tables and use their own column. */
   column: string;
   /** Extra PostgREST filters ANDed into every count (scope, engine, …). */
-  filters: Record<string, string>;
+  filters?: Record<string, string>;
   waiting: string[];
   active: string[];
   done: string[];
   failed: string[];
-  /** Column recording when a row entered the queue. Null when the table has none. */
+  /** ANDed into the count of failures alone. */
+  failedOnly?: Record<string, string>;
+  /** Column recording when a row took the status it has. Null when the table has none. */
   enqueued: string | null;
   /** Column that moves when a row finishes. Null when the table has none. */
   completed: string | null;
-  hint: string;
+  /** The same for a row that failed, where `completed` is left empty then. */
+  failedAt?: string;
 }
+
+interface QueueSpec {
+  id: string;
+  label: string;
+  /** What this work is, for somebody who has never read the code. */
+  hint: string;
+  worker: QueueWorker;
+  /** Waiting longer than this with nothing being done is a stall; null where a wait means nothing. */
+  patienceSec: number | null;
+  sources: QueueSource[];
+}
+
+const HALF_HOUR = 30 * 60;
+const RENDER = {
+  column: 'status',
+  waiting: ['pending'],
+  active: ['processing'],
+  done: ['ready'],
+  failed: ['failed'],
+  // `updated_at`, which every change of status moves, for the start of a wait
+  // and of the work too: a cut kept off air has a stand-in for `created_at`
+  // and a shot made again keeps its first, and both read as stuck for months.
+  enqueued: 'updated_at',
+  completed: 'updated_at',
+};
+/** A film taken off show by hand is written down as a failed cut; it is not one. */
+const NOT_WITHDRAWN = {
+  and: '(error.not.ilike.withdrawn*,error.not.ilike.pulled*,error.not.ilike.off show*)',
+};
+const SEEDANCE = { ...RENDER, active: ['submitting', 'processing'] };
 
 /**
  * `enhanced_status` / `outpaint_status` live on the photo rows themselves, so
@@ -46,133 +76,103 @@ export interface QueueSpec {
  * Both time columns are null there on purpose: an age or a throughput built on
  * `poi_photos.created_at` would be a number that looks right and means nothing.
  */
+const PHOTO = {
+  waiting: ['queued'],
+  active: ['processing'],
+  done: ['ready', 'approved', 'skipped'],
+  failed: ['failed'],
+  enqueued: null,
+  completed: null,
+};
+
 const QUEUES: QueueSpec[] = [
   {
     id: 'assemblies',
-    label: 'Tour assemblies',
+    label: 'Cutting films',
+    hint: 'Joins a film’s shots with the voice and the music, and uploads it.',
     worker: 'render',
-    table: 'tour_assemblies',
-    column: 'status',
-    filters: {},
-    waiting: ['pending'],
-    active: ['processing'],
-    done: ['ready'],
-    failed: ['failed'],
-    enqueued: 'created_at',
-    completed: 'updated_at',
-    hint: 'stitch approved clips into the film — TTS + BGM mux',
+    patienceSec: HALF_HOUR,
+    sources: [
+      { ...RENDER, table: 'tour_assemblies', failedOnly: NOT_WITHDRAWN },
+      { ...RENDER, table: 'city_tour_assemblies', failedOnly: NOT_WITHDRAWN },
+    ],
   },
   {
-    id: 'photo-clips',
-    label: 'Community clips (local)',
+    id: 'clips',
+    label: 'Moving shots',
+    hint: 'Turns a photo into a few seconds of movement. Made on this Mac, free.',
     worker: 'render',
-    table: 'photo_clips',
-    column: 'status',
-    filters: { engine: 'in.(depthflow,kenburns)' },
-    waiting: ['pending'],
-    active: ['processing'],
-    done: ['ready'],
-    failed: ['failed'],
-    enqueued: 'created_at',
-    completed: 'updated_at',
-    hint: 'DepthFlow / Ken Burns — free, runs on this box',
+    patienceSec: HALF_HOUR,
+    sources: [
+      {
+        ...RENDER,
+        table: 'photo_clips',
+        filters: { engine: 'in.(depthflow,kenburns,footage)' },
+      },
+    ],
   },
   {
-    id: 'outpaint',
-    label: 'Outpaint',
+    id: 'photos',
+    label: 'Photo touch-ups',
+    hint: 'Sharpens photos for films to come. Done only when nothing else waits, so a long line here is fine.',
     worker: 'render',
-    table: 'poi_photos',
-    column: 'outpaint_status',
-    filters: {},
-    waiting: ['queued'],
-    active: ['processing'],
-    done: ['ready', 'skipped'],
-    failed: ['failed'],
-    enqueued: null,
-    completed: null,
-    hint: 'reframe a POI photo to portrait before enhancement',
+    patienceSec: null,
+    sources: [
+      { ...PHOTO, table: 'poi_photos', column: 'outpaint_status' },
+      { ...PHOTO, table: 'poi_photos', column: 'enhanced_status' },
+      { ...PHOTO, table: 'listing_photos', column: 'enhanced_status' },
+    ],
   },
   {
-    id: 'enhance-listing',
-    label: 'Enhance · listing photos',
-    worker: 'render',
-    table: 'listing_photos',
-    column: 'enhanced_status',
-    filters: {},
-    waiting: ['queued'],
-    active: ['processing'],
-    done: ['ready', 'approved'],
-    failed: ['failed'],
-    enqueued: null,
-    completed: null,
-    hint: 'batch — deliberately last, never delays a render',
+    id: 'share-cuts',
+    label: 'Videos to share',
+    hint: 'The file an agent sends a client, made ahead for each new film.',
+    worker: 'share-cuts',
+    // One at a time, minutes each, and a batch of films brings a batch of these.
+    patienceSec: 3 * 3600,
+    sources: [
+      {
+        ...RENDER,
+        table: 'share_cuts',
+        // No word for "being made": the one in hand is still `requested`.
+        waiting: ['requested'],
+        active: [],
+        enqueued: 'requested_at',
+        completed: 'ready_at',
+        failedAt: 'requested_at',
+      },
+    ],
   },
   {
-    id: 'enhance-poi',
-    label: 'Enhance · POI photos',
-    worker: 'render',
-    table: 'poi_photos',
-    column: 'enhanced_status',
-    filters: {},
-    waiting: ['queued'],
-    active: ['processing'],
-    done: ['ready', 'approved'],
-    failed: ['failed'],
-    enqueued: null,
-    completed: null,
-    hint: 'same chain, one photo at a time (no listing to group by)',
+    id: 'spotlights',
+    label: 'Agents’ Spotlights',
+    hint: 'Films agents handed in themselves.',
+    worker: 'spotlights',
+    patienceSec: 3 * 3600,
+    sources: [
+      {
+        ...RENDER,
+        table: 'agent_films',
+        waiting: ['submitted'],
+        active: [],
+        done: ['live'],
+        failed: [],
+        enqueued: 'submitted_at',
+        completed: 'live_at',
+      },
+    ],
   },
   {
-    id: 'seedance-clips',
-    label: 'Community clips (Seedance)',
+    id: 'paid-clips',
+    label: 'Paid clips',
+    hint: 'Photos sent to the paid video model (Seedance). Costs money; empty unless somebody asked for one.',
     worker: 'seedance',
-    table: 'photo_clips',
-    column: 'status',
-    filters: { engine: 'eq.seedance' },
-    waiting: ['pending'],
-    active: ['submitting', 'processing'],
-    done: ['ready'],
-    failed: ['failed'],
-    enqueued: 'created_at',
-    completed: 'updated_at',
-    hint: 'PAID — OpenRouter. Every row here costs money',
-  },
-  {
-    // Drained since 2026-08-21. It was NOT when this entry was written: the
-    // seedance worker polled `photo_clips` and `ai_tour_videos` only, so a
-    // home-tour hero clip sat pending forever. Listing the queue here is what
-    // surfaced it — a stalled queue rather than a clip that never appears —
-    // and `processClipQueue` in the seedance worker is now parameterised over
-    // both tables. The two share one per-tick budget, so adding the queue did
-    // not double the spend rate.
-    id: 'listing-seedance-clips',
-    label: 'Home tour clips (Seedance)',
-    worker: 'seedance',
-    table: 'listing_photo_clips',
-    column: 'status',
-    filters: { engine: 'eq.seedance' },
-    waiting: ['pending'],
-    active: ['submitting', 'processing'],
-    done: ['ready'],
-    failed: ['failed'],
-    enqueued: 'created_at',
-    completed: 'updated_at',
-    hint: 'PAID — OpenRouter. Every row here costs money',
-  },
-  {
-    id: 'ai-tour-videos',
-    label: 'AI tour videos',
-    worker: 'seedance',
-    table: 'ai_tour_videos',
-    column: 'status',
-    filters: {},
-    waiting: ['pending'],
-    active: ['submitting', 'processing'],
-    done: ['ready'],
-    failed: ['failed'],
-    enqueued: 'created_at',
-    completed: 'updated_at',
-    hint: 'PAID — multi-photo community clips',
+    patienceSec: HALF_HOUR,
+    sources: [
+      { ...SEEDANCE, table: 'photo_clips', filters: { engine: 'eq.seedance' } },
+      { ...SEEDANCE, table: 'listing_photo_clips', filters: { engine: 'eq.seedance' } },
+      { ...SEEDANCE, table: 'ai_tour_videos' },
+    ],
   },
 ];
 
@@ -184,107 +184,192 @@ export interface QueueSnapshot {
   waiting: number;
   active: number;
   failed24h: number;
+  /** Null where the table does not say when a row was finished. */
   done24h: number | null;
-  /** Enqueue time of the oldest waiting row — the real "is it stuck" signal. */
+  /** Since when the oldest waiting row has waited — the real "is it stuck" signal. */
   oldestWaitingAt: string | null;
   /** Start time of the oldest in-flight row. A day-old one is a dead claim. */
   oldestActiveAt: string | null;
-  /** Completion timestamps in the last 24h, newest first (capped at 500). */
-  completions: string[];
+  patienceSec: number | null;
+  /** About how long until the line is empty, where that can be said. */
+  etaMin: number | null;
   /** Set when this queue's read failed; the rest of the hub still renders. */
   error: string | null;
 }
 
 const DAY_MS = 24 * 3600 * 1000;
-const COMPLETION_SAMPLE = 500;
 
-function inList(values: string[]): string {
-  return `in.(${values.join(',')})`;
-}
+const inList = (values: string[]): string => `in.(${values.join(',')})`;
+const oldest = (at: (string | null)[]): string | null =>
+  at.filter((x): x is string => x !== null).sort()[0] ?? null;
 
-async function loadQueue(spec: QueueSpec): Promise<QueueSnapshot> {
-  const base = { ...spec.filters };
-  const since = new Date(Date.now() - DAY_MS).toISOString();
-
-  const waitingQ = restQuery<Record<string, string>>(spec.table, {
-    ...base,
-    [spec.column]: inList(spec.waiting),
-    select: spec.enqueued ?? 'id',
-    limit: '1',
-    ...(spec.enqueued ? { order: `${spec.enqueued}.asc` } : {}),
-  });
-
-  const activeQ = restQuery<Record<string, string>>(spec.table, {
-    ...base,
-    [spec.column]: inList(spec.active),
-    select: spec.enqueued ?? 'id',
-    limit: '1',
-    ...(spec.enqueued ? { order: `${spec.enqueued}.asc` } : {}),
-  });
-
-  const failedQ = restQuery<Record<string, string>>(spec.table, {
-    ...base,
-    [spec.column]: inList(spec.failed),
-    select: 'id',
-    limit: '1',
-    ...(spec.completed ? { [spec.completed]: `gte.${since}` } : {}),
-  });
-
-  const doneQ = spec.completed
-    ? restQuery<Record<string, string>>(spec.table, {
-        ...base,
-        [spec.column]: inList(spec.done),
-        [spec.completed]: `gte.${since}`,
-        select: spec.completed,
-        order: `${spec.completed}.desc`,
-        limit: String(COMPLETION_SAMPLE),
-      })
-    : null;
-
-  const [waiting, active, failed, done] = await Promise.all([waitingQ, activeQ, failedQ, doneQ]);
-
-  const completedCol = spec.completed;
+async function loadSource(s: QueueSource) {
+  const base = s.filters ?? {};
+  const since = `gte.${new Date(Date.now() - DAY_MS).toISOString()}`;
+  // The oldest row of a status and how many there are, in one read.
+  const none = { count: 0, rows: [] };
+  const line = async (statuses: string[]) => {
+    if (statuses.length === 0) return none;
+    return restQuery<Record<string, string>>(s.table, {
+      ...base,
+      [s.column]: inList(statuses),
+      select: s.enqueued ?? 'id',
+      limit: '1',
+      ...(s.enqueued ? { order: `${s.enqueued}.asc` } : {}),
+    });
+  };
+  const failedAt = s.failedAt ?? s.completed;
+  const [waiting, active, failed, done] = await Promise.all([
+    line(s.waiting),
+    line(s.active),
+    s.failed.length === 0
+      ? none
+      : restQuery(s.table, {
+          ...base,
+          ...s.failedOnly,
+          [s.column]: inList(s.failed),
+          select: 'id',
+          limit: '1',
+          ...(failedAt ? { [failedAt]: since } : {}),
+        }),
+    s.completed
+      ? restQuery(s.table, {
+          ...base,
+          [s.column]: inList(s.done),
+          [s.completed]: since,
+          select: 'id',
+          limit: '1',
+        })
+      : null,
+  ]);
+  const at = (rows: Record<string, string>[]) =>
+    s.enqueued ? (rows[0]?.[s.enqueued] ?? null) : null;
   return {
-    id: spec.id,
-    label: spec.label,
-    worker: spec.worker,
-    hint: spec.hint,
     waiting: waiting.count,
     active: active.count,
-    failed24h: failed.count,
-    done24h: done ? done.count : null,
-    oldestWaitingAt: spec.enqueued ? (waiting.rows[0]?.[spec.enqueued] ?? null) : null,
-    oldestActiveAt: spec.enqueued ? (active.rows[0]?.[spec.enqueued] ?? null) : null,
-    completions:
-      done && completedCol
-        ? done.rows.map((r) => r[completedCol]).filter((v): v is string => typeof v === 'string')
-        : [],
-    error: null,
+    failed: failed.count,
+    done: done?.count ?? null,
+    oldestWaitingAt: at(waiting.rows),
+    oldestActiveAt: at(active.rows),
   };
 }
 
-/** Every queue, in worker polling order. A failing queue degrades to an error row. */
-export async function loadQueues(): Promise<QueueSnapshot[]> {
-  return Promise.all(
-    QUEUES.map(async (spec) => {
-      try {
-        return await loadQueue(spec);
-      } catch (e) {
-        return {
-          id: spec.id,
-          label: spec.label,
-          worker: spec.worker,
-          hint: spec.hint,
-          waiting: 0,
-          active: 0,
-          failed24h: 0,
-          done24h: null,
-          oldestWaitingAt: null,
-          oldestActiveAt: null,
-          completions: [],
-          error: e instanceof Error ? e.message : 'read failed',
-        } satisfies QueueSnapshot;
-      }
+/** Boards the Mac makes at once: `BOARD_PARALLEL` in `scripts/admin/mac-report.ts`. */
+const FILMS_AT_ONCE = 5;
+
+/**
+ * The films themselves: boards passed on /review, waiting for the Mac to make
+ * them and put them on show. The line the owner cares about, and until
+ * phase1268 the one the page did not have. Its rows are what /review leaves
+ * for the Mac (`host_commands`), which has no status column.
+ */
+async function loadFilms(): Promise<Omit<QueueSnapshot, 'error'>> {
+  const board = { action: 'eq.board' };
+  const since = new Date(Date.now() - DAY_MS).toISOString();
+  const [waiting, active, done, stopped] = await Promise.all([
+    restQuery<{ requested_at: string }>('host_commands', {
+      ...board,
+      done_at: 'is.null',
+      started_at: 'is.null',
+      select: 'requested_at',
+      order: 'id.asc',
+      limit: '1',
     }),
+    restQuery<{ started_at: string }>('host_commands', {
+      ...board,
+      done_at: 'is.null',
+      started_at: 'not.is.null',
+      select: 'started_at',
+      order: 'started_at.asc',
+      limit: '1',
+    }),
+    restQuery<{ started_at: string; done_at: string }>('host_commands', {
+      ...board,
+      ok: 'is.true',
+      target: 'in.(render,live)',
+      done_at: `gte.${since}`,
+      select: 'started_at,done_at',
+      order: 'id.desc',
+      limit: '50',
+    }),
+    // What stopped and still waits on somebody: Try again is on /review.
+    restQuery('film_boards', {
+      error: 'not.is.null',
+      state: 'neq.closed',
+      select: 'id',
+      limit: '1',
+    }),
+  ]);
+  const each = median(
+    done.rows.map((r) => (Date.parse(r.done_at) - Date.parse(r.started_at)) / 60_000),
   );
+  return {
+    id: 'films',
+    label: 'Films to make',
+    hint: 'Boards passed on Review. The Mac makes five at a time and puts each on show when it is done.',
+    worker: 'mac-report',
+    waiting: waiting.count,
+    active: active.count,
+    failed24h: stopped.count,
+    done24h: done.count,
+    oldestWaitingAt: waiting.rows[0]?.requested_at ?? null,
+    oldestActiveAt: active.rows[0]?.started_at ?? null,
+    patienceSec: HALF_HOUR,
+    etaMin:
+      each !== null && waiting.count > 0
+        ? Math.ceil((waiting.count + active.count) / FILMS_AT_ONCE) * each
+        : null,
+  };
+}
+
+const EMPTY = {
+  waiting: 0,
+  active: 0,
+  failed24h: 0,
+  done24h: null,
+  oldestWaitingAt: null,
+  oldestActiveAt: null,
+  etaMin: null,
+};
+
+async function loadQueue(spec: QueueSpec): Promise<Omit<QueueSnapshot, 'error'>> {
+  const got = await Promise.all(spec.sources.map(loadSource));
+  const sum = (f: (s: (typeof got)[number]) => number) => got.reduce((n, s) => n + f(s), 0);
+  const { sources, ...named } = spec;
+  return {
+    ...named,
+    waiting: sum((s) => s.waiting),
+    active: sum((s) => s.active),
+    failed24h: sum((s) => s.failed),
+    done24h: got.some((s) => s.done !== null) ? sum((s) => s.done ?? 0) : null,
+    oldestWaitingAt: oldest(got.map((s) => s.oldestWaitingAt)),
+    oldestActiveAt: oldest(got.map((s) => s.oldestActiveAt)),
+    etaMin: null,
+  };
+}
+
+/** Every line, in the order they are served. One that cannot be read degrades to an error row. */
+export async function loadQueues(): Promise<QueueSnapshot[]> {
+  const guarded = (
+    read: Promise<Omit<QueueSnapshot, 'error'>>,
+    named: Pick<QueueSnapshot, 'id' | 'label' | 'hint' | 'worker' | 'patienceSec'>,
+  ): Promise<QueueSnapshot> =>
+    read.then(
+      (q) => ({ ...q, error: null }),
+      (e: unknown) => ({
+        ...EMPTY,
+        ...named,
+        error: e instanceof Error ? e.message : 'read failed',
+      }),
+    );
+  return Promise.all([
+    guarded(loadFilms(), {
+      id: 'films',
+      label: 'Films to make',
+      hint: '',
+      worker: 'mac-report',
+      patienceSec: HALF_HOUR,
+    }),
+    ...QUEUES.map(({ sources, ...named }) => guarded(loadQueue({ sources, ...named }), named)),
+  ]);
 }

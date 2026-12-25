@@ -17,7 +17,7 @@
  */
 
 import { execFile } from 'node:child_process';
-import { open, readdir, stat } from 'node:fs/promises';
+import { mkdir, open, readdir, stat, writeFile } from 'node:fs/promises';
 import { arch, cpus, freemem, homedir, hostname, platform, totalmem, uptime } from 'node:os';
 import { basename, dirname, extname, join } from 'node:path';
 import { promisify } from 'node:util';
@@ -35,12 +35,14 @@ import {
   cpuBusyPct,
   describeSchedule,
   parseDf,
+  parseDisabled,
   parseLaunchctlList,
   parseLaunchctlRuns,
   parseLogChunk,
   parsePsTable,
   parseVmStat,
 } from './host-parsers';
+import { type ServiceAction, serviceOf } from './services';
 
 const exec = promisify(execFile);
 const EXEC_TIMEOUT_MS = 4_000;
@@ -51,17 +53,6 @@ export interface ManagedSpec {
   name: string;
   description: string;
 }
-
-const DESCRIPTIONS: Record<string, string> = {
-  'render-worker': 'ffmpeg / DepthFlow / enhance — drains the render queues in priority order',
-  'seedance-worker': 'submits and polls the two paid OpenRouter queues',
-  litellm: 'local model proxy on :4000',
-  'share-cuts': 'cuts the video an agent shares as a file',
-  translate: 'puts new films and pages into the app’s other languages',
-  spotlights: 'cuts every submitted Spotlight',
-  'fmls-refresh': 're-reads every live FMLS home',
-  'mac-report': 'writes these readings to the database for the deployed page',
-};
 
 const FAMILY_ORDER = { render: 0, seedance: 1 } as const;
 
@@ -91,9 +82,7 @@ export async function listManaged(): Promise<ManagedSpec[]> {
       id,
       label: `${AGENT_PREFIX}${id}`,
       name: agentName(id),
-      description:
-        DESCRIPTIONS[id] ??
-        (agentFamily(id) === 'render' ? (DESCRIPTIONS['render-worker'] ?? '') : ''),
+      description: serviceOf(id)?.what ?? '',
     }));
 }
 
@@ -215,6 +204,13 @@ export interface ProcessSnapshot {
   /** False when no plist exists here — this machine does not run that agent. */
   installed: boolean;
   running: boolean;
+  /**
+   * Whether launchd holds it at all. One unloaded by hand (`launchctl bootout`)
+   * is not down, it is switched off; absent on a report from before phase1268.
+   */
+  loaded?: boolean;
+  /** Switched off to stay off (`launchctl disable`): meant, and no problem. */
+  off?: boolean;
   pid: number | null;
   lastExitCode: number | null;
   cpuPct: number | null;
@@ -245,11 +241,13 @@ export interface ProcessSnapshot {
 export async function loadProcesses(): Promise<ProcessSnapshot[]> {
   const specs = await listManaged();
   const uid = process.getuid?.() ?? 501;
-  const [plists, prints, list] = await Promise.all([
+  const [plists, prints, list, disabled] = await Promise.all([
     Promise.all(specs.map((m) => readPlist(m.label))),
     Promise.all(specs.map((m) => runQuiet('/bin/launchctl', ['print', `gui/${uid}/${m.label}`]))),
     runQuiet('/bin/launchctl', ['list']),
+    runQuiet('/bin/launchctl', ['print-disabled', `gui/${uid}`]),
   ]);
+  const off = parseDisabled(disabled ?? '');
   const entries = specs.map((m) => parseLaunchctlList(list ?? '', m.label));
 
   const pids = entries.map((e) => e?.pid).filter((p): p is number => typeof p === 'number');
@@ -283,6 +281,9 @@ export async function loadProcesses(): Promise<ProcessSnapshot[]> {
         description: spec.description,
         installed: plist !== null,
         running: pid !== null,
+        // A listing that could not be read says nothing against anybody.
+        loaded: list === null || entry !== null,
+        off: pid === null && off.has(spec.label),
         pid,
         lastExitCode: entry?.lastExitCode ?? null,
         cpuPct: proc?.cpuPct ?? null,
@@ -421,14 +422,38 @@ export async function tailLog(path: string, opts: ParseLogOptions = {}): Promise
 }
 
 /**
- * `launchctl kickstart -k` — stop if running, then start. The spec must come
- * from `findManaged`; the caller resolves it by id so no request string ever
- * reaches the command line.
+ * A render worker compares this file's time with its own start between two
+ * jobs, and ends when it is newer; launchd starts it again (`drain_asked` in
+ * `scripts/render-worker/worker.py`).
  */
-export async function restartAgent(spec: ManagedSpec): Promise<void> {
-  await run('/bin/launchctl', [
-    'kickstart',
-    '-k',
-    `gui/${process.getuid?.() ?? 501}/${spec.label}`,
+const DRAIN_FILE = join(homedir(), '.config', 'percho', 'render-drain');
+
+/**
+ * Do what the page asked of one agent. The spec must come from `findManaged`;
+ * the caller resolves it by id so no request string ever reaches the command
+ * line.
+ */
+export async function runServiceAction(spec: ManagedSpec, action: ServiceAction): Promise<void> {
+  const domain = `gui/${process.getuid?.() ?? 501}`;
+  const target = `${domain}/${spec.label}`;
+  if (action === 'drain') {
+    await mkdir(dirname(DRAIN_FILE), { recursive: true });
+    await writeFile(DRAIN_FILE, `${new Date().toISOString()} ${spec.id}\n`);
+    return;
+  }
+  if (action === 'stop') {
+    await run('/bin/launchctl', ['disable', target]);
+    // Fails when it is already unloaded, which is what was asked.
+    await runQuiet('/bin/launchctl', ['bootout', target]);
+    return;
+  }
+  // Start and restart alike work on one that was switched off or unloaded;
+  // both steps are no-ops on one that is up.
+  await run('/bin/launchctl', ['enable', target]);
+  await runQuiet('/bin/launchctl', [
+    'bootstrap',
+    domain,
+    join(homedir(), 'Library', 'LaunchAgents', `${spec.label}.plist`),
   ]);
+  await run('/bin/launchctl', ['kickstart', ...(action === 'restart' ? ['-k'] : []), target]);
 }

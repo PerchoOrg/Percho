@@ -48,6 +48,7 @@ export async function GET() {
       processes: status.report.processes,
       system: status.report.system,
       tunnel: status.report.tunnel,
+      limits: status.report.limits,
       reportedAt: status.reportedAt,
       history,
       incidents,
