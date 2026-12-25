@@ -61,6 +61,10 @@ const SERVICES: Record<string, Service> = {
     without: 'Those emails and pushes are not sent.',
     fresh: true,
   },
+  'prune-films': {
+    what: 'Clears films replaced a day ago from the video store, every night.',
+    without: 'Every re-made film leaves its old copy, and the video store fills up.',
+  },
   'request-notify': {
     what: 'Emails people when a community they asked for has its film.',
     without: 'They are not told.',

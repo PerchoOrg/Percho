@@ -35,6 +35,17 @@
  * replaced. With those asked, `--days` may go down to 1: a phone and the
  * site's cache hold a film for less than that.
  *
+ * Every night since phase1292 (owner 2026-12-25: 「清」, to clearing what the
+ * music swap left and to a daily run), by `com.percho.prune-films.plist` with
+ * `--days 1 --apply`. Nobody reads its list first, so three things are asked
+ * again: the pages we serve are read from `origin/main` as well as from this
+ * checkout, a video goes only if it can be shown to be the render worker's own
+ * (`WORKER_FILES`, CLAUDE.md §3.8), and each one is written to the log.
+ *
+ *   cp scripts/admin/com.percho.prune-films.plist ~/Library/LaunchAgents/
+ *   launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.percho.prune-films.plist
+ *   tail ~/Library/Logs/percho-prune-films.log
+ *
  * Dry by default: it prints what it would delete. `--apply` deletes a cut's
  * videos from Stream — the film and the same film without its end card — and
  * then clears them on its row, so nothing is left pointing at a video that is
@@ -44,12 +55,24 @@
  *   pnpm --filter @percho/web exec tsx ../../scripts/admin/prune-superseded-films.ts [--apply] [--days 7] [--kind community|city]
  */
 import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import { loadStreamRefs } from '@/lib/cleanup/refs';
-import { deleteVideo } from '@/lib/cloudflare/stream';
+import { deleteVideo, listVideos } from '@/lib/cloudflare/stream';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
 import { z } from 'zod';
+
+// Fill missing vars from .env.local (run from apps/web, as the usage says).
+for (const p of ['../../.env.local', '.env.local']) {
+  if (!existsSync(p)) continue;
+  for (const m of readFileSync(p, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
+    const [, name, value] = m;
+    if (name && value !== undefined && !process.env[name]) {
+      process.env[name] = value.trim().replace(/^"|"$/g, '');
+    }
+  }
+}
 
 const argv = process.argv.slice(2);
 const APPLY = argv.includes('--apply');
@@ -79,13 +102,36 @@ const videosOf = (r: Pick<Row, 'cf_stream_uid' | 'body_stream_uid'>): string[] =
 
 const UID = /[0-9a-f]{32}/g;
 
-/** Every Stream id written in a page we serve. */
+/**
+ * What the render worker calls the film it uploads (`process_assembly`). Its
+ * id stands in an assembly row, which only the worker writes, and Stream holds
+ * it under one of these names: together that is the worker's own. The `scope`
+ * stamp `madeByPipeline` reads cannot be asked for — Stream drops the `meta` of
+ * a plain upload, and of 1,373 videos on 2026-12-25 not one carried it.
+ */
+const WORKER_FILES = new Set([
+  'tour.mp4',
+  'tour_audio.mp4',
+  'with-portrait.mp4',
+  'with-kept-sound.mp4',
+  'body.mp4',
+  'whole.mp4',
+]);
+
+/**
+ * Every Stream id written in a page we serve: in this checkout, and on main as
+ * it is now — a page merged since the last pull is served all the same. A fetch
+ * that fails stops the run: an old list would offer a film a page plays.
+ */
 function onServedPages(): Set<string> {
-  const found = execFileSync('git', ['grep', '-ohE', '[0-9a-f]{32}', '--', ':/apps/web/public'], {
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  return new Set(found.match(UID) ?? []);
+  execFileSync('git', ['fetch', '-q', 'origin', 'main'], { timeout: 120_000 });
+  const found = [[], ['origin/main']].map((at) =>
+    execFileSync('git', ['grep', '-ohE', '[0-9a-f]{32}', ...at, '--', ':/apps/web/public'], {
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    }),
+  );
+  return new Set(found.join('\n').match(UID) ?? []);
 }
 
 /** Each video's last day with a view, of the past week, as Stream counts them. */
@@ -151,7 +197,7 @@ export function replacedLongAgo(
 
 async function main() {
   const sb = createServiceClient();
-  const [community, city, refs, watched, tastes, spotlights] = await Promise.all([
+  const [community, city, refs, watched, tastes, spotlights, videos] = await Promise.all([
     readAllPages((from, to) =>
       sb
         .from('tour_assemblies')
@@ -178,7 +224,11 @@ async function main() {
     readAllPages((from, to) =>
       sb.from('agent_films').select('assembly_id').order('id').range(from, to),
     ),
+    listVideos(),
   ]);
+  const ours = new Set(
+    videos.filter((v) => WORKER_FILES.has(String(v.meta?.name))).map((v) => v.uid),
+  );
   const pages = onServedPages();
   const kept = new Set(tastes.flatMap((t) => JSON.stringify(t.state).match(UID) ?? []));
   const pointed = new Set(spotlights.map((f) => f.assembly_id));
@@ -232,6 +282,7 @@ async function main() {
   const wantedFor = (r: (typeof old)[number]): string | null => {
     if (pointed.has(r.id)) return 'a Spotlight plays it';
     for (const uid of videosOf(r)) {
+      if (!ours.has(uid)) return 'gone, or not known to be our own';
       if (refs.get(uid) === 'live') return 'on show';
       if (wanted.has(uid)) return 'a re-cut takes its sound';
       if (holders.get(uid) !== inList.get(uid)) return 'another cut holds it';
@@ -250,7 +301,7 @@ async function main() {
 
   const films = new Set(go.map((r) => r.film)).size;
   console.log(
-    `${rows.length} ready cut(s) of ${new Set(rows.map((r) => r.film)).size} film(s); ${old.length} replaced ${DAYS}+ day(s) ago; ${go.length} to delete across ${films} film(s)`,
+    `[${new Date().toISOString()}] ${rows.length} ready cut(s) of ${new Set(rows.map((r) => r.film)).size} film(s); ${old.length} replaced ${DAYS}+ day(s) ago; ${go.length} to delete across ${films} film(s)`,
   );
   for (const [reason, n] of why) console.log(`  ${n} kept: ${reason}`);
   if (!APPLY) {
@@ -268,8 +319,10 @@ async function main() {
     const left: string[] = [];
     for (const uid of videosOf(r)) {
       const res = await deleteVideo(uid);
-      if (res.ok) deleted += 1;
-      else {
+      if (res.ok) {
+        deleted += 1;
+        console.log(`  deleted ${uid}  ${r.film}  cut ${r.id} of ${r.created_at.slice(0, 10)}`);
+      } else {
         left.push(uid);
         console.warn(`  NOT deleted ${uid}: ${res.error}`);
       }
