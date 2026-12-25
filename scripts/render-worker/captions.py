@@ -220,7 +220,9 @@ def _figures(raw: list[str]) -> list[_Word]:
 
         # Number words, across as many words as run on without punctuation.
         # "forty-six three-story" is 46 and a 3-story: a word from one to nine
-        # carries on a figure only after "hundred", "thousand" or "million".
+        # carries on a figure only after "hundred", "thousand" or "million" —
+        # or after a bare "twenty" to "ninety": a script that writes "twenty
+        # four hours" without the hyphen was shown "20 four hours" (phase1263).
         nums: list[str] = []
         spoken: list[str] = []
         suffix = ""
@@ -234,7 +236,12 @@ def _figures(raw: list[str]) -> list[_Word]:
             k = 0
             while k < len(ps) and (ps[k].lower() in _CARDINAL or ps[k].lower() in _SCALES):
                 k += 1
-            if k == 0 or (nums and nums[-1] not in _SCALES and _ONES.get(ps[0].lower(), 10) < 10):
+            if k == 0 or (
+                nums
+                and nums[-1] not in _SCALES
+                and nums[-1] not in _TENS
+                and _ONES.get(ps[0].lower(), 10) < 10
+            ):
                 break
             nums.extend(p.lower() for p in ps[:k])
             spoken.append(raw[j])

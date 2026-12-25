@@ -21,6 +21,10 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-25
+- App: the North Springs (Sandy Springs) tour no longer opens on a bus timetable board at the MARTA station, which it had taken for the neighborhood's own entrance. A station or a car park that shares a neighborhood's name is no longer counted as part of the neighborhood. The new cut goes on show once it is rendered
+- App: tour subtitles show a number said without a hyphen as one figure — "24 hours", not "20 four hours"
+
 ### 2026-12-24
 - App: new neighborhood tours show more of the place — about twenty-five photos a tour, three to four seconds each, where the most recent ones showed fourteen. Never more than three photos of one spot, and as many of the neighborhood itself as it has good ones. A place with little history still gets its photo and a short line instead of being left out.
 - Website: the home page shows the app as it is today — four new screens (a neighborhood's page with its Facts, what is around it, Search, Compare) and what they do now: search by your drive to work, compare up to five, homes for sale, asking an agent, five languages

@@ -128,6 +128,10 @@ def test_figures_in_digits():
         "restored nineteenth-century storefronts": "restored 19th-century storefronts",
         "the one-acre Brown Park": "the 1-acre Brown Park",
         "forty-six three-story townhomes": "46 three-story townhomes",
+        # Without the hyphen (phase1263: North Springs read "20 four hours").
+        "free parking for under twenty four hours": "free parking for under 24 hours",
+        "Freedom Park's thirty eight acres": "Freedom Park's 38 acres",
+        "built in nineteen twenty four": "built in 1924",
         "seven days a week": "7 days a week",
         "about a hundred acres": "about 100 acres",
     }
