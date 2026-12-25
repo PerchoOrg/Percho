@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:10 UTC — phase1275: demo — ten communities' facts in plain words (`/demos/facts-plain-v1`); the board loop started again
+
+**Owner**: 「codex上次加的facts我咋有点看不懂呢？」, then of the proposal 「再给我做10个sample我看看 再决定」; on the board loop 「开」.
+**Read**: 329 communities carry 1,323 facts (702 good, 621 trade-offs). A line is a label ("Rentals capped at 15 lots"), says it in the association's words (initiation fee, design review), or is there to fill three places (extra key cards, who may vote); some trade-offs cost an owner nothing.
+**The samples**: two runs on the Codex plan, no search. One rewrites — what it means for the person living there, 44 characters, nothing that is not in the stored line and sentence, or drops the fact; the second holds each against its source (ok / fix / drop). The trial before it, without the second run, took Adair Park the neighbourhood for a park; and a first wording of the check hedged good lines into stiff ones, so it now leaves alone what is true. 51 facts → 48; about 16k tokens for ten communities. In Chinese beside the old Chinese. Nothing is written to a community.
+**Board loop**: enabled and started 07:51 UTC, 77 of phase 1 left, about $0.75 each on Google Maps (~$58).
+**Next steps**: his word on the ten. On a yes: the rule into `own-lines.ts` and the research prompt, the pass over all 329, `community:profile`, translations. The one-offs are in `~/.config/percho/session-notes/facts-samples.ts` and `facts-zh.ts`. Owed with it: the Mac mini page's "N of 300 voices" is wrong — 393 were answered today and none refused.
+
 ## 2026-12-25 07:05 UTC — phase1274: films made twice as fast — macOS had held the render workers to its slow cores; a board sent back goes first
 
 **Owner**: 「做」 (a board sent back jumps the line) and 「渲染能不能请再快点？」
