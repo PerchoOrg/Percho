@@ -5,8 +5,9 @@
  * nothing.
  *
  * One query hits two tables the buyer can actually open:
- *   listings     — address / city / state / zip / neighborhood, active only
- *   communities  — name / city, active
+ *   listings     — address / city / state / zip / neighborhood / FMLS number,
+ *                  active only
+ *   communities  — name / city, active (`place-match.ts`)
  *
  * Communities are map DOTS: one mark per row at its centroid. `boundary` is
  * deliberately NOT selected by any query in this file. It was shipped and
@@ -35,13 +36,19 @@
  * with a film but no cover photo (Northbrooke) is in; one with photos and no
  * video is out. Search and the map read the same set, so they still agree.
  *
+ * ── Matched here, not in the database (2026-12-25, phase1284) ───────────────
+ * That set is read whole and kept a minute, so a search and the map pick from
+ * it in memory. They used to send its ids back to the database in one request:
+ * 464 films on that day, and one is refused past 600-odd. The misspelling step
+ * asked for a hundred of them and never saw the rest.
+ *
  * Communities therefore get their own, much higher ceiling. It is still a
  * ceiling: a city like Atlanta has 731 communities and this returns the first
  * `COMMUNITY_LIMIT` of them by name. True full coverage needs a viewport query
  * (`st_intersects` against the map's bounds, refetched on pan) rather than a
  * bigger number here — see the DEVLOG entry for phase268.
  *
- * `ilike '%q%'` on ≤ a few thousand rows is fine; the query string has
+ * `ilike '%q%'` on a few thousand homes is fine; the query string has
  * already been folded to `[a-z0-9 -]` by `lib/zod/mobile-search.ts` so it
  * can be interpolated into PostgREST's `.or()` DSL safely. Same projection
  * rule as `detail.ts`: absent means the key is OMITTED.
@@ -49,9 +56,14 @@
 
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
-import { fetchCommunityListCards } from '@/lib/communities/list';
+import { type CommunityListCard, fetchCommunityListCards } from '@/lib/communities/list';
 import { fuzzyMatches } from '@/lib/listings/fuzzy-name';
-import type { SearchCandidateDTO, SearchPlaceDTO } from '@/lib/listings/search-place';
+import { namesPlace } from '@/lib/listings/place-match';
+import {
+  type SearchCandidateDTO,
+  type SearchPlaceDTO,
+  resolveSearchPlace,
+} from '@/lib/listings/search-place';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 
 const SEARCH_LIMIT = 24;
@@ -152,16 +164,11 @@ type ListingRow = {
   mls_number?: string | null;
 };
 
-type CommunityRow = {
-  id: string;
-  slug: string;
-  name: string;
-  city: string;
-  state: string | null;
-  cover_storage_path: string | null;
-  lat: number | null;
-  lng: number | null;
-};
+/** A filmed community, of the set Search and the map read — see the header. */
+type FilmedCommunity = Pick<
+  CommunityListCard,
+  'id' | 'slug' | 'name' | 'city' | 'state' | 'coverPath' | 'zip' | 'lat' | 'lng'
+>;
 
 function coord(lat: number | null, lng: number | null): { lat: number; lng: number } | undefined {
   return lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)
@@ -187,33 +194,28 @@ export function projectSearchListings(rows: ListingRow[]): SearchListingDTO[] {
   }));
 }
 
-export function projectSearchCommunities(rows: CommunityRow[]): SearchCommunityDTO[] {
+export function projectSearchCommunities(rows: FilmedCommunity[]): SearchCommunityDTO[] {
   return rows.map((r) => ({
     id: r.id,
     slug: r.slug,
     name: r.name,
-    city: r.city,
+    city: r.city ?? '',
     state: r.state ?? 'GA',
-    ...(r.cover_storage_path ? { heroUrl: publicCoverImageUrl(r.cover_storage_path) } : {}),
+    ...(r.coverPath ? { heroUrl: publicCoverImageUrl(r.coverPath) } : {}),
     ...(coord(r.lat, r.lng) ?? {}),
   }));
 }
 
 /**
- * Cities whose name contains `q`: only cities with a film, the same set the
- * feed shows, so a hit always opens a page. Until phase409 the app matched
- * cities itself against the feed pool's `geoUnits`, which the pool stopped
- * sending — so no city could be found by name. Eight rows; filtered here.
+ * Every city with a film, by name: the same set the feed shows, so a hit
+ * always opens a page. Until phase409 the app matched cities itself against
+ * the feed pool's `geoUnits`, which the pool stopped sending — so no city
+ * could be found by name.
  *
  * The service client is the films' own (`fetchCityFilms`, as the feed route
  * uses it): assemblies are not readable with the anon key. It reads only
  * published films' ids and names — nothing a buyer cannot already see.
  */
-export async function searchCities(q: string): Promise<SearchCityDTO[]> {
-  return (await filmedCities()).filter((c) => c.name.toLowerCase().includes(q));
-}
-
-/** Every city with a film, by name — `searchCities` before its filter. */
 async function filmedCities(): Promise<SearchCityDTO[]> {
   const films = await fetchCityFilms(createUncachedServiceClient());
   return [...films.values()]
@@ -226,15 +228,6 @@ async function filmedCities(): Promise<SearchCityDTO[]> {
       posterUrl: f.posterUrl,
       ...(coord(f.place.lat, f.place.lng) ?? {}),
     }));
-}
-
-/**
- * A NAME pattern that survives the fold (phase508.1): `mobileSearchQuerySchema`
- * turns "St. Ives" into "st ives", which `%st ives%` never finds in the name
- * "St. Ives". Any run of characters may stand between the words instead.
- */
-export function nameLike(q: string): string {
-  return `%${q.split(' ').join('%')}%`;
 }
 
 /** A five-digit query is a ZIP (phase410): it matches `zip` exactly, not names. */
@@ -280,15 +273,21 @@ function schoolSearch(supabase: ReturnType<typeof createUncachedAnonClient>, q: 
     .limit(isZipQuery(q) ? SCHOOL_LIMIT.zip : SCHOOL_LIMIT.name);
 }
 
-/** Ids of the communities a buyer may see: those with a video — see the header. */
-async function videoCommunityIds(): Promise<string[]> {
-  return (await fetchCommunityListCards()).map((c) => c.id);
+/** The communities a buyer may see, by name: those with a video — see the header. */
+async function filmedCommunities(): Promise<FilmedCommunity[]> {
+  return [...(await fetchCommunityListCards())].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** An empty listing read, for the communities-only app (phase308). */
 const NO_LISTINGS = Promise.resolve({ data: [] as ListingRow[], error: null });
 
-function listingSearch(supabase: ReturnType<typeof createUncachedAnonClient>, like: string) {
+/** A listing number, as FMLS writes one ("7866306"): the home by it, and nothing by address. */
+function isListingNumber(q: string): boolean {
+  return /^\d{6,8}$/.test(q);
+}
+
+function listingSearch(supabase: ReturnType<typeof createUncachedAnonClient>, q: string) {
+  const like = `%${q}%`;
   return supabase
     .from('listings')
     .select(
@@ -296,7 +295,9 @@ function listingSearch(supabase: ReturnType<typeof createUncachedAnonClient>, li
     )
     .eq('status', 'active')
     .or(
-      `address.ilike.${like},city.ilike.${like},state.ilike.${like},zip.ilike.${like},neighborhood.ilike.${like}`,
+      isListingNumber(q)
+        ? `mls_number.eq.${q}`
+        : `address.ilike.${like},city.ilike.${like},state.ilike.${like},zip.ilike.${like},neighborhood.ilike.${like}`,
     )
     .order('created_at', { ascending: false })
     .limit(SEARCH_LIMIT);
@@ -330,85 +331,59 @@ export async function searchEntities(
   opts: { listings: boolean } = { listings: true },
 ): Promise<SearchResultDTO> {
   const supabase = createUncachedAnonClient();
-  const like = `%${q}%`;
-  const videoIds = await videoCommunityIds();
-
   const zip = isZipQuery(q);
-  const communityRead = supabase
-    .from('communities')
-    .select('id, slug, name, city, state, cover_storage_path, lat, lng')
-    .eq('status', 'active')
-    // The content gate — see the header. Only communities with a video.
-    .in('id', videoIds);
-  const [cities, listingRes, communityRes, schoolRes] = await Promise.all([
-    zip ? Promise.resolve([] as SearchCityDTO[]) : searchCities(q),
-    opts.listings ? listingSearch(supabase, like) : NO_LISTINGS,
-    // A ZIP is the community's own (`backfill-community-zip.ts`, from the
-    // Census's ZIP areas), so 30024 finds Suwanee's communities exactly.
-    (zip
-      ? communityRead.eq('zip', q)
-      : communityRead.or(`name.ilike.${nameLike(q)},city.ilike.${like}`)
-    )
-      .order('name', { ascending: true })
-      .limit(COMMUNITY_LIMIT),
+  const [allCities, filmed, listingRes, schoolRes] = await Promise.all([
+    zip ? Promise.resolve([] as SearchCityDTO[]) : filmedCities(),
+    filmedCommunities(),
+    opts.listings ? listingSearch(supabase, q) : NO_LISTINGS,
     schoolSearch(supabase, q),
   ]);
 
   if (listingRes.error)
     throw new Error(`search: listings read failed: ${listingRes.error.message}`);
-  if (communityRes.error) {
-    throw new Error(`search: communities read failed: ${communityRes.error.message}`);
-  }
   if (schoolRes.error) throw new Error(`search: schools read failed: ${schoolRes.error.message}`);
 
-  let communityRows = (communityRes.data ?? []) as CommunityRow[];
-  let cityHits = cities;
-  // No place by its exact letters: try them as a misspelling (phase657).
-  if (!zip && cityHits.length === 0 && communityRows.length === 0) {
-    const fuzzy = await fuzzyPlaces(supabase, q, videoIds);
-    cityHits = fuzzy.cities;
-    communityRows = fuzzy.communities;
+  let cities = allCities.filter((c) => namesPlace(q, { ...c, city: null }));
+  // A ZIP is the community's own (`backfill-community-zip.ts`, from the
+  // Census's ZIP areas), so 30024 finds Suwanee's communities exactly.
+  let communities = filmed
+    .filter((c) => (zip ? c.zip === q : namesPlace(q, c)))
+    .slice(0, COMMUNITY_LIMIT);
+
+  // Nothing with a film: what the words name in the whole table (phase508).
+  // Only words that name nothing there are a misspelling (phase657) — a
+  // community without a film, typed right, is never answered with another of
+  // a like name.
+  let place: SearchPlaceDTO | null = null;
+  if (cities.length === 0 && communities.length === 0) {
+    place = await placeOrNull(q);
+    if (!zip && !place) {
+      cities = fuzzyMatches(q, allCities, (c) => c.name).slice(0, FUZZY_LIMIT);
+      communities = fuzzyMatches(q, filmed, (c) => c.name).slice(0, FUZZY_LIMIT);
+    }
   }
 
   return {
     q,
-    cities: cityHits,
+    cities,
     schools: projectSearchSchools((schoolRes.data ?? []) as SchoolRow[]),
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
-    communities: projectSearchCommunities(communityRows),
+    communities: projectSearchCommunities(communities),
+    ...(place ? { place } : {}),
   };
 }
 
 /** Most places one misspelling may bring back; the nearest come first. */
 const FUZZY_LIMIT = 8;
 
-/**
- * The filmed cities and communities whose name is close to `q`
- * (`fuzzy-name.ts`). The filmed set is small — a few dozen communities and
- * eight cities — so it is read whole and compared here.
- */
-async function fuzzyPlaces(
-  supabase: ReturnType<typeof createUncachedAnonClient>,
-  q: string,
-  videoIds: string[],
-): Promise<{ cities: SearchCityDTO[]; communities: CommunityRow[] }> {
-  const [allCities, res] = await Promise.all([
-    filmedCities(),
-    supabase
-      .from('communities')
-      .select('id, slug, name, city, state, cover_storage_path, lat, lng')
-      .eq('status', 'active')
-      .in('id', videoIds)
-      .limit(COMMUNITY_LIMIT),
-  ]);
-  if (res.error) throw new Error(`search: fuzzy communities read failed: ${res.error.message}`);
-  return {
-    cities: fuzzyMatches(q, allCities, (c) => c.name).slice(0, FUZZY_LIMIT),
-    communities: fuzzyMatches(q, (res.data ?? []) as CommunityRow[], (c) => c.name).slice(
-      0,
-      FUZZY_LIMIT,
-    ),
-  };
+/** What the words named is extra: a failed read leaves the search as it was. */
+async function placeOrNull(q: string): Promise<SearchPlaceDTO | null> {
+  try {
+    return await resolveSearchPlace(q);
+  } catch (err) {
+    console.warn('[mobile-search] place read failed', err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 /** What one viewport read may carry. Communities reuse `COMMUNITY_LIMIT`;
@@ -437,34 +412,24 @@ export async function mapEntities(
   opts: { listings: boolean } = { listings: true },
 ): Promise<Omit<SearchResultDTO, 'q' | 'cities' | 'schools'>> {
   const supabase = createUncachedAnonClient();
-  const videoIds = await videoCommunityIds();
-
-  const [listingRes, communityRes] = await Promise.all([
+  const [listingRes, filmed] = await Promise.all([
     opts.listings ? listingsInBounds(supabase, bounds) : NO_LISTINGS,
-    supabase
-      .from('communities')
-      // No `boundary`: the map does not draw community shapes at any zoom —
-      // see the rule in `apps/mobile/app/(tabs)/search.tsx`'s header.
-      .select('id, slug, name, city, state, cover_storage_path, lat, lng')
-      .eq('status', 'active')
-      // The content gate — see the header.
-      .in('id', videoIds)
-      .gte('lat', bounds.minLat)
-      .lte('lat', bounds.maxLat)
-      .gte('lng', bounds.minLng)
-      .lte('lng', bounds.maxLng)
-      .order('name', { ascending: true })
-      .limit(COMMUNITY_LIMIT),
+    // No `boundary`: the map does not draw community shapes at any zoom —
+    // see the rule in `apps/mobile/app/(tabs)/search.tsx`'s header.
+    filmedCommunities(),
   ]);
-
   if (listingRes.error) throw new Error(`map: listings read failed: ${listingRes.error.message}`);
-  if (communityRes.error) {
-    throw new Error(`map: communities read failed: ${communityRes.error.message}`);
-  }
 
+  const inBounds = (c: FilmedCommunity) =>
+    c.lat !== null &&
+    c.lng !== null &&
+    c.lat >= bounds.minLat &&
+    c.lat <= bounds.maxLat &&
+    c.lng >= bounds.minLng &&
+    c.lng <= bounds.maxLng;
   return {
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
-    communities: projectSearchCommunities((communityRes.data ?? []) as CommunityRow[]),
+    communities: projectSearchCommunities(filmed.filter(inBounds).slice(0, COMMUNITY_LIMIT)),
   };
 }
 
@@ -484,24 +449,16 @@ export interface MapPlaceDTO {
  * The viewport query above cannot serve that (its bounds are capped at 2°),
  * and the set is small: the filmed communities (the same gate as
  * `mapEntities`) and the filmed cities (the same service read as
- * `searchCities`, names and points only).
+ * `filmedCities`, names and points only).
  */
 export async function mapPlaces(): Promise<MapPlaceDTO[]> {
-  const [videoIds, films] = await Promise.all([
-    videoCommunityIds(),
+  const [filmed, films] = await Promise.all([
+    filmedCommunities(),
     fetchCityFilms(createUncachedServiceClient()),
   ]);
-  const { data, error } = videoIds.length
-    ? await createUncachedAnonClient()
-        .from('communities')
-        .select('slug, name, lat, lng')
-        .eq('status', 'active')
-        .in('id', videoIds)
-    : { data: [], error: null };
-  if (error) throw new Error(`map places: communities read failed: ${error.message}`);
 
   const places: MapPlaceDTO[] = [];
-  for (const c of data ?? []) {
+  for (const c of filmed) {
     const at = coord(c.lat, c.lng);
     if (at) places.push({ kind: 'community', slug: c.slug, name: c.name, ...at });
   }

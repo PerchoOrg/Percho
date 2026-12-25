@@ -1,6 +1,6 @@
 import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
 import { describe, expect, it } from 'vitest';
-import { nameLike, projectSearchCommunities, projectSearchListings } from './search';
+import { projectSearchCommunities, projectSearchListings } from './search';
 
 describe('mobileSearchQuerySchema', () => {
   it('folds to the ilike-safe alphabet and trims', () => {
@@ -91,7 +91,8 @@ describe('projectSearchCommunities', () => {
         name: 'Windward',
         city: 'Alpharetta',
         state: 'GA',
-        cover_storage_path: 'windward/cover.jpg',
+        coverPath: 'windward/cover.jpg',
+        zip: '30005',
         lat: 34.1,
         lng: -84.25,
       },
@@ -129,12 +130,5 @@ describe('projectSearchListings — FMLS number (IDX rule 13.7.b)', () => {
     expect(fmls?.mlsNumber).toBe('7404568');
     expect(blank && 'mlsNumber' in blank).toBe(false);
     expect(own && 'mlsNumber' in own).toBe(false);
-  });
-});
-
-describe('nameLike', () => {
-  it('lets anything stand between the words, so "st ives" finds "St. Ives"', () => {
-    expect(nameLike('st ives')).toBe('%st%ives%');
-    expect(nameLike('suwanee')).toBe('%suwanee%');
   });
 });

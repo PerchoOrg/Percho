@@ -1,44 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { PAGE_ROWS, readAllPages } from './paginate';
+import { BATCH_IDS, PAGE_ROWS, readByIds } from './paginate';
 
-function table(n: number) {
-  const rows = Array.from({ length: n }, (_, i) => ({ i }));
-  const calls: Array<[number, number]> = [];
-  const page = async (from: number, to: number) => {
-    calls.push([from, to]);
-    // PostgREST's cap: never more than PAGE_ROWS, whatever range was asked.
-    return { data: rows.slice(from, Math.min(to + 1, from + PAGE_ROWS)), error: null };
-  };
-  return { page, calls };
-}
+const ids = (n: number) => Array.from({ length: n }, (_, i) => `id-${i}`);
 
-describe('readAllPages', () => {
-  it('reads past the 1000-row cap', async () => {
-    const { page, calls } = table(2500);
-    const rows = await readAllPages(page);
-    expect(rows).toHaveLength(2500);
-    expect(rows[2499]).toEqual({ i: 2499 });
-    expect(calls).toEqual([
-      [0, 999],
-      [1000, 1999],
-      [2000, 2999],
-    ]);
+describe('readByIds', () => {
+  it('never puts more than a batch of ids in one request, and joins the answers in order', async () => {
+    const asked: number[] = [];
+    const rows = await readByIds(ids(464), async (batch) => {
+      asked.push(batch.length);
+      return { data: batch.map((id) => ({ id })), error: null };
+    });
+    expect(Math.max(...asked)).toBe(BATCH_IDS);
+    expect(rows.map((r) => r.id)).toEqual(ids(464));
   });
 
-  it('asks once more when the last page is exactly full', async () => {
-    const { page, calls } = table(PAGE_ROWS);
-    expect(await readAllPages(page)).toHaveLength(PAGE_ROWS);
-    expect(calls).toHaveLength(2);
+  it('reads a batch’s every page: a hundred communities can hold over a thousand homes', async () => {
+    const rows = await readByIds(ids(1), async (_batch, from, to) => ({
+      data: Array.from({ length: 1500 }, (_, i) => i).slice(from, to + 1),
+      error: null,
+    }));
+    expect(rows).toHaveLength(1500);
+    expect(rows.length).toBeGreaterThan(PAGE_ROWS);
   });
 
-  it('throws instead of returning a partial read', async () => {
-    let n = 0;
-    await expect(
-      readAllPages(async () =>
-        n++ === 0
-          ? { data: Array.from({ length: PAGE_ROWS }, () => ({})), error: null }
-          : { data: null, error: { message: 'timeout' } },
-      ),
-    ).rejects.toThrow(/row 1000: timeout/);
+  it('asks nothing for no ids, and throws when a batch fails', async () => {
+    let calls = 0;
+    const read = async () => {
+      calls += 1;
+      return { data: null, error: { message: 'Bad Request' } };
+    };
+    expect(await readByIds([], read)).toEqual([]);
+    expect(calls).toBe(0);
+    await expect(readByIds(ids(2), read)).rejects.toThrow('Bad Request');
   });
 });

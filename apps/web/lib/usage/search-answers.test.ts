@@ -1,11 +1,12 @@
+import type { NamedPlace } from '@/lib/listings/place-match';
 import { describe, expect, it } from 'vitest';
-import { type FilmedPlace, answerFromFilms, answerFromPlace } from './search-answers';
+import { answerFromFilms, answerFromPlace } from './search-answers';
 
-const filmed: FilmedPlace[] = [
-  { name: 'Tucker', city: null },
-  { name: 'St. Ives Country Club', city: 'Johns Creek' },
-  { name: 'River Walk', city: 'Johns Creek' },
-  { name: 'Harvest Park', city: 'Suwanee' },
+const filmed: NamedPlace[] = [
+  { name: 'Tucker', city: null, state: 'GA' },
+  { name: 'St. Ives Country Club', city: 'Johns Creek', state: 'GA' },
+  { name: 'River Walk', city: 'Johns Creek', state: 'GA' },
+  { name: 'Harvest Park', city: 'Suwanee', state: 'GA' },
 ];
 const noBoard = () => null;
 
@@ -17,12 +18,9 @@ describe('answerFromFilms', () => {
       name: 'St. Ives Country Club',
     });
     expect(answerFromFilms('suwanee', filmed)).toEqual({ kind: 'found', name: 'Suwanee' });
-  });
-
-  it('says when a film is there and the words do not reach it', () => {
     expect(answerFromFilms('riverwalk johns creek', filmed)).toEqual({
-      kind: 'missed',
-      name: 'River Walk · Johns Creek',
+      kind: 'found',
+      name: 'River Walk',
     });
   });
 

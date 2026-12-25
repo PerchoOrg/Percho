@@ -29,7 +29,7 @@ import { resolveCommunityCoverWithCfIds } from '@/lib/communities/cover';
 import { COMMUNITY_STUB_NAMES_FILTER } from '@/lib/communities/naming';
 import { fetchVerticalVideoCommunityIds } from '@/lib/feed/vertical-videos';
 import { startTimer } from '@/lib/perf/timing';
-import { readAllPages } from '@/lib/supabase/paginate';
+import { readAllPages, readByIds } from '@/lib/supabase/paginate';
 import { createAnonClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
 
@@ -44,26 +44,17 @@ export type CommunityListCard = {
   /** real count of active listings (`status='active'` && `community_id`). */
   listingCount: number;
   cover: ReturnType<typeof resolveCommunityCoverWithCfIds>;
+  /** For Search and its map, which read this set (phase1284). */
+  coverPath: string | null;
+  zip: string | null;
+  lat: number | null;
+  lng: number | null;
 };
 
 const COMMUNITY_CARDS_TAG = 'community-cards';
 
-const CARD_COLUMNS = 'id, name, slug, city, state, description, cover_video_id, cover_storage_path';
-
-/** `.in()` batch size: 8k ids in one URL is a 300 KB request PostgREST rejects. */
-const CHUNK = 500;
-
-async function inChunks<T>(
-  ids: string[],
-  fn: (batch: string[]) => PromiseLike<{ data: T[] | null }>,
-): Promise<T[]> {
-  const out: T[] = [];
-  for (let i = 0; i < ids.length; i += CHUNK) {
-    const { data } = await fn(ids.slice(i, i + CHUNK));
-    if (data) out.push(...data);
-  }
-  return out;
-}
+const CARD_COLUMNS =
+  'id, name, slug, city, state, description, cover_video_id, cover_storage_path, zip, lat, lng';
 
 const _NIL_UUID = '00000000-0000-0000-0000-000000000000';
 
@@ -76,6 +67,9 @@ type CommunityRow = {
   description: string | null;
   cover_video_id: string | null;
   cover_storage_path: string | null;
+  zip: string | null;
+  lat: number | null;
+  lng: number | null;
 };
 
 /**
@@ -97,15 +91,16 @@ async function hydrateCommunityCards(communities: CommunityRow[]): Promise<Commu
   if (communities.length === 0) return [];
   const supabase = createAnonClient();
   const communityIds = communities.map((c) => c.id);
-  const chunkedIn = <T>(fn: (batch: string[]) => PromiseLike<{ data: T[] | null }>) =>
-    inChunks(communityIds, fn);
 
   // Wave 1: memberships (needed to compute videoCount + fallback cover cf id).
-  const memberRows = await chunkedIn((batch) =>
+  const memberRows = await readByIds(communityIds, (batch, from, to) =>
     supabase
       .from('community_video_membership')
       .select('community_id, video_id')
-      .in('community_id', batch),
+      .in('community_id', batch)
+      .order('community_id')
+      .order('video_id')
+      .range(from, to),
   );
   const allVideoIds = Array.from(
     new Set(memberRows.map((m) => m.video_id).filter((id): id is string => id !== null)),
@@ -117,7 +112,7 @@ async function hydrateCommunityCards(communities: CommunityRow[]): Promise<Commu
   const [videoRows, listingRows] = await Promise.all([
     allVideoIds.length === 0
       ? Promise.resolve([] as Array<{ id: string; cf_video_id: string }>)
-      : inChunks(allVideoIds, (batch) =>
+      : readByIds(allVideoIds, (batch, from, to) =>
           supabase
             .from('community_videos')
             .select('id, cf_video_id, status')
@@ -125,14 +120,18 @@ async function hydrateCommunityCards(communities: CommunityRow[]): Promise<Commu
             .eq('status', 'ready')
             .eq('visibility', 'public')
             // skip history renders.
-            .eq('is_primary', true),
+            .eq('is_primary', true)
+            .order('id')
+            .range(from, to),
         ),
-    chunkedIn((batch) =>
+    readByIds(communityIds, (batch, from, to) =>
       supabase
         .from('listings')
         .select('community_id')
         .eq('status', 'active')
-        .in('community_id', batch),
+        .in('community_id', batch)
+        .order('id')
+        .range(from, to),
     ),
   ]);
 
@@ -172,8 +171,13 @@ async function hydrateCommunityCards(communities: CommunityRow[]): Promise<Commu
     .map((c) => c.id);
   const boundaryByCommunity = new Map<string, unknown>();
   if (needsBoundaryIds.length > 0) {
-    const boundaryRows = await inChunks(needsBoundaryIds, (batch) =>
-      supabase.from('communities').select('id, boundary').in('id', batch),
+    const boundaryRows = await readByIds(needsBoundaryIds, (batch, from, to) =>
+      supabase
+        .from('communities')
+        .select('id, boundary')
+        .in('id', batch)
+        .order('id')
+        .range(from, to),
     );
     for (const r of boundaryRows) boundaryByCommunity.set(r.id, r.boundary);
   }
@@ -198,6 +202,10 @@ async function hydrateCommunityCards(communities: CommunityRow[]): Promise<Commu
           | import('@/lib/communities/logo-cover').BoundaryGeoJSON
           | null) ?? null,
     }),
+    coverPath: c.cover_storage_path,
+    zip: c.zip,
+    lat: c.lat,
+    lng: c.lng,
   }));
 }
 
@@ -245,13 +253,15 @@ async function activeRowsByIds(
   supabase: ReturnType<typeof createAnonClient>,
   ids: string[],
 ): Promise<CommunityRow[]> {
-  return inChunks(ids, (batch) =>
+  return readByIds(ids, (batch, from, to) =>
     supabase
       .from('communities')
       .select(CARD_COLUMNS)
       .eq('status', 'active')
       .not('name', 'in', COMMUNITY_STUB_NAMES_FILTER)
-      .in('id', batch),
+      .in('id', batch)
+      .order('id')
+      .range(from, to),
   );
 }
 
@@ -291,7 +301,8 @@ async function fetchActiveCommunitiesImpl(): Promise<CommunityListCard[]> {
 
 const cachedActive = unstable_cache(
   () => fetchActiveCommunitiesImpl(),
-  ['community-cards', 'active-only'],
+  // Renamed when a card's shape changes: the kept answer outlives a deploy.
+  ['community-cards', 'active-placed'],
   { revalidate: 60, tags: [COMMUNITY_CARDS_TAG] },
 );
 
@@ -346,7 +357,7 @@ async function fetchAgentScopedCommunities(agentId: string): Promise<CommunityLi
   const [createdRes, listingRes] = await Promise.all([
     supabase
       .from('communities')
-      .select('id, name, slug, city, state, description, cover_video_id, cover_storage_path')
+      .select(CARD_COLUMNS)
       .eq('created_by', agentId)
       .neq('name', 'Untitled community'),
     supabase
@@ -369,7 +380,7 @@ async function fetchAgentScopedCommunities(agentId: string): Promise<CommunityLi
   if (needIds.length > 0) {
     const { data } = (await supabase
       .from('communities')
-      .select('id, name, slug, city, state, description, cover_video_id, cover_storage_path')
+      .select(CARD_COLUMNS)
       .in('id', needIds)) as { data: CommunityRow[] | null };
     linkedRows = data ?? [];
   }

@@ -10,13 +10,8 @@
  * (the filmed places once, `resolveSearchPlace` for the few rows it shows).
  */
 import { fuzzyMatches } from '@/lib/listings/fuzzy-name';
+import { type NamedPlace, namesPlace } from '@/lib/listings/place-match';
 import type { SearchPlaceDTO } from '@/lib/listings/search-place';
-
-/** A city or a community with a film on show. A city's `city` is null. */
-export interface FilmedPlace {
-  name: string;
-  city: string | null;
-}
 
 /** A community's or a city's open board, by the states of `film_boards`. */
 export interface OpenBoard {
@@ -27,8 +22,6 @@ export interface OpenBoard {
 export type SearchAnswer =
   /** The same words find it now. */
   | { kind: 'found'; name: string }
-  /** It has a film, but these words do not reach it. */
-  | { kind: 'missed'; name: string }
   /** A film of a name spelt nearly so: a guess at what was meant. */
   | { kind: 'near'; name: string }
   | { kind: 'address' }
@@ -41,30 +34,15 @@ export type SearchAnswer =
   | { kind: 'school' }
   | { kind: 'unknown' };
 
-/** The search's own name match (`nameLike`): the words in order, anything between. */
-function namedBy(q: string, name: string): boolean {
-  const text = name.toLowerCase();
-  let from = 0;
-  for (const word of q.split(' ')) {
-    const at = text.indexOf(word, from);
-    if (at < 0) return false;
-    from = at + word.length;
-  }
-  return true;
-}
-
-const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-
 /**
  * What can be said from the filmed places alone, or null when the communities
  * table has to be asked. `q` is `mobileSearchQuerySchema`'s output.
  */
-export function answerFromFilms(q: string, filmed: readonly FilmedPlace[]): SearchAnswer | null {
-  const hit = filmed.find((p) => namedBy(q, p.name) || p.city?.toLowerCase().includes(q));
-  if (hit) return { kind: 'found', name: namedBy(q, hit.name) ? hit.name : (hit.city ?? hit.name) };
-  // "riverwalk johns creek" is River Walk in Johns Creek.
-  const joined = filmed.find((p) => squash(`${p.name}${p.city ?? ''}`).includes(squash(q)));
-  if (joined) return { kind: 'missed', name: placeName(joined) };
+export function answerFromFilms(q: string, filmed: readonly NamedPlace[]): SearchAnswer | null {
+  const hit = filmed.find((p) => namesPlace(q, p));
+  // "suwanee" is answered by a community there: the city is what was asked for.
+  if (hit)
+    return { kind: 'found', name: hit.city?.toLowerCase().includes(q) ? hit.city : hit.name };
   if (/^\d+ [a-z]/.test(q)) return { kind: 'address' };
   if (/^\d{6,}$/.test(q)) return { kind: 'listing_number' };
   return null;
@@ -75,7 +53,7 @@ export function answerFromPlace(
   q: string,
   place: SearchPlaceDTO | null,
   schools: number,
-  filmed: readonly FilmedPlace[],
+  filmed: readonly NamedPlace[],
   boardOf: (place: SearchPlaceDTO) => OpenBoard | null,
 ): SearchAnswer {
   if (place?.name)
@@ -91,4 +69,4 @@ export function answerFromPlace(
   return near ? { kind: 'near', name: placeName(near) } : { kind: 'unknown' };
 }
 
-const placeName = (p: FilmedPlace) => (p.city ? `${p.name} · ${p.city}` : p.name);
+const placeName = (p: NamedPlace) => (p.city ? `${p.name} · ${p.city}` : p.name);

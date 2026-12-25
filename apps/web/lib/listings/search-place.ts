@@ -28,7 +28,7 @@
  * safe inside `ilike` (no `%` / `_`).
  */
 import { fetchCommunityListCards } from '@/lib/communities/list';
-import { nameLike } from '@/lib/listings/search';
+import { nameLike } from '@/lib/listings/place-match';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
 
 export type SearchPlaceKind = 'city' | 'community';

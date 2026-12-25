@@ -43,6 +43,7 @@
 
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { fetchCommunityListCards } from '@/lib/communities/list';
+import type { NamedPlace } from '@/lib/listings/place-match';
 import { resolveSearchPlace } from '@/lib/listings/search-place';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { type CloudBudget, cloudByDay, monthToDate } from '@/lib/spend/cloud-costs';
@@ -57,12 +58,7 @@ import {
 } from '@/lib/usage/activity';
 import { agentFunnel, agentSteps } from '@/lib/usage/agents';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
-import {
-  type FilmedPlace,
-  type SearchAnswer,
-  answerFromFilms,
-  answerFromPlace,
-} from '@/lib/usage/search-answers';
+import { type SearchAnswer, answerFromFilms, answerFromPlace } from '@/lib/usage/search-answers';
 import {
   type InstallRow,
   USAGE_TIME_ZONE,
@@ -177,14 +173,12 @@ function searchCells(
   a: Exclude<SearchAnswer, { kind: 'found' | 'school' }>,
 ): [string, React.ReactNode] {
   switch (a.kind) {
-    case 'missed':
-      return [`${a.name} has a film; search does not connect the words`, 'Have search fixed'];
     case 'near':
       return [`Perhaps ${a.name}, which has a film`, 'Nothing'];
     case 'address':
       return ['A home’s address', 'Nothing: the app looks addresses up'];
     case 'listing_number':
-      return ['A listing number; search does not read them', 'Have search read them'];
+      return ['A listing number', 'Nothing: search finds the home if it is on Percho'];
     case 'several':
       return ['Several communities carry this name', 'Nothing until one is asked for'];
     case 'unknown':
@@ -513,7 +507,7 @@ export default async function DashboardPage({
     ),
     sb.from('buyers').select('user_id, created_at').order('created_at', { ascending: true }),
     fetchCommunityListCards(),
-    sb.from('cities').select('id, name'),
+    sb.from('cities').select('id, name, state'),
     sb
       .from('community_requests')
       .select('q, place_name, community_id, lat, lng, pin_near, created_at')
@@ -762,9 +756,9 @@ export default async function DashboardPage({
       .map((a) => a.city_id),
   );
   const cityRows = cityNames.data ?? [];
-  const filmedPlaces: FilmedPlace[] = [
-    ...cityRows.filter((c) => citiesOnShow.has(c.id)).map((c) => ({ name: c.name, city: null })),
-    ...filmedCommunities.map((c) => ({ name: c.name, city: c.city })),
+  const filmedPlaces: NamedPlace[] = [
+    ...cityRows.filter((c) => citiesOnShow.has(c.id)).map((c) => ({ ...c, city: null })),
+    ...filmedCommunities,
   ];
   const answeredSince = new Set<string>();
   const unanswered = emptySearches(windowEvents).flatMap((s) => {

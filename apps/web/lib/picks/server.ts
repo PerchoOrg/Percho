@@ -29,7 +29,7 @@ import { adoptWaiting, hasWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
-import { readAllPages } from '@/lib/supabase/paginate';
+import { readByIds } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { photoPublicUrl } from '@/lib/supabase/storage';
 import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
@@ -138,17 +138,21 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
   const db = createUncachedServiceClient();
   // Every filmed community at once is past PostgREST's 1000 rows (step 2 of Send
   // picks, unfiltered): one read lost the dearest homes, and their tiles said none.
-  const rows = await readAllPages((from, to) =>
+  const rows = await readByIds(communityIds, (batch, from, to) =>
     db
       .from('listings')
       .select(
         'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa',
       )
-      .in('community_id', [...communityIds])
+      .in('community_id', batch)
       .eq('status', 'active')
-      .order('price', { ascending: true, nullsFirst: false })
       .order('id')
       .range(from, to),
+  );
+  // Read a batch of communities at a time (phase1284), so put in order here.
+  const cost = (r: { price: number | null }) => r.price ?? Number.POSITIVE_INFINITY;
+  rows.sort((a, b) =>
+    cost(a) === cost(b) ? a.id.localeCompare(b.id) : cost(a) < cost(b) ? -1 : 1,
   );
   // Homes copied into Storage (the first hand-imported few) have photo rows
   // and no feed URLs; read the first photo of those.
