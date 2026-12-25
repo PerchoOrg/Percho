@@ -42,6 +42,7 @@ import {
   buildCityKnownPrompt,
   buildPlaceNotesPrompt,
 } from '../../apps/web/lib/ai/community-tour-prompt.js';
+import { askWords } from '../../apps/web/lib/ai/words.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
 import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/around.js';
@@ -53,11 +54,9 @@ import { fetchPhotosForPoi } from '../../apps/web/lib/poi/poi-actions-core.js';
 import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
 import { parsePlaceNotes } from '../../apps/web/lib/poi/tour-steps/around.js';
-import { askFromMemory } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { tagPoiPhoto } from '../../apps/web/lib/poi/vision-tagger.js';
 
 const NOTES_PER_CALL = 60;
-const NOTES_MAX_TOKENS = 4000;
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -365,7 +364,7 @@ async function main() {
   for (let i = 0; i < wanting.length && !dry; i += NOTES_PER_CALL) {
     const batch = wanting.slice(i, i + NOTES_PER_CALL);
     // Short ids in the prompt: a uuid a line is a third of its tokens.
-    const answer = await askFromMemory(
+    const answer = await askWords(
       buildPlaceNotesPrompt({
         community: city.name as string,
         city: null,
@@ -377,7 +376,7 @@ async function main() {
           miles: distance(r.raw_place as PlaceResult) / 1609.344,
         })),
       }),
-      NOTES_MAX_TOKENS,
+      { label: 'place notes', place: city.name as string },
     );
     if (!answer.ok) {
       console.warn(`  notes call failed: ${answer.error ?? 'no answer'}`);
@@ -420,10 +419,12 @@ async function knownPlaces(
     const thin = FILL_KINDS.filter((k) => (shown.get(k)?.length ?? 0) < FILL_BELOW);
     if (thin.length === 0) return [];
     const have = thin.flatMap((k) => (shown.get(k) ?? []).map((p) => p.name));
-    const answer = await askFromMemory(
-      buildCityKnownPrompt({ ...city, fill: { kinds: thin, have } }),
-      4000,
-    );
+    // Names of real places: looked up, not remembered (each is then found on the map).
+    const answer = await askWords(buildCityKnownPrompt({ ...city, fill: { kinds: thin, have } }), {
+      label: 'known places, more',
+      place: city.name,
+      search: true,
+    });
     if (!answer.ok) {
       console.warn(`  fill call failed: ${answer.error ?? 'no answer'}`);
       return [];
@@ -447,7 +448,11 @@ async function knownPlaces(
       if (named.length > 0) return named;
     }
   }
-  const answer = await askFromMemory(buildCityKnownPrompt(city), 4000);
+  const answer = await askWords(buildCityKnownPrompt(city), {
+    label: 'known places',
+    place: city.name,
+    search: true,
+  });
   if (!answer.ok) {
     console.warn(`  known-places call failed: ${answer.error ?? 'no answer'}`);
     return [];

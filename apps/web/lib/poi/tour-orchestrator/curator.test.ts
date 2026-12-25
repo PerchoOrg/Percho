@@ -30,9 +30,11 @@ describe('buildCuratorPrompt', () => {
     expect(prompt).toContain('3072x4080');
   });
 
-  it('keeps the hard school constraint in the prompt', () => {
-    expect(CURATOR_PROMPT).toContain('never state or imply school assignment');
+  it('asks for one opener and one closer, and for no line of narration', () => {
     expect(CURATOR_PROMPT).toContain('Assign at most ONE opener and at most ONE closer');
+    // The lines are the script's (phase1305); the school rule is held there
+    // and by the Guard, not by a reading of photographs.
+    expect(CURATOR_PROMPT).not.toContain('vo_line');
   });
 
   it('lists photos in order with poi and bucket context', () => {

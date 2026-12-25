@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-25 21:35 UTC — phase1304: the film targets are one list by what FMLS sells — a share and a rank for each, coverage as a sum, the loops' reach an argument
+## 2026-12-25 22:15 UTC — phase1304: the film targets are one list by what FMLS sells — a share and a rank for each, coverage as a sum, the loops' reach an argument
 
 **Owner**, of the pipeline table's first row, "targets chosen by hand": 「要按照fmls的覆盖率」. Part of the pipeline upgrade (phase1302's plan); built on a branch for the lead to merge.
 **Objective**: no list written by hand a phase at a time. One list of communities and of cities in the order of what they sell, the films' coverage of FMLS as a figure anyone can read, and the two loops going down that list as far as their plist says.
@@ -60,6 +60,24 @@ rotation, not on the way in.
 - The feed's "MCDONOUGH" is written "Mcdonough" (`cityName`); joined to the city's row without regard to capitals.
 **Checks**: see the report to the lead for `pnpm check` on the branch.
 **Next steps** (the lead's, after the merge): `db push`; `film:targets --apply` once; `film:queue --coverage`; restart the board loop so it runs this code; load `com.percho.fmls-stats` if the list is to follow the sales daily. Widening a loop is one argument in its plist, on the owner's word.
+## 2026-12-25 22:10 UTC — phase1305: the small jobs with words are the Codex plan's — a place's sentence, a line without a removed place, a track's title; the photo reading asks for no narration
+
+**Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」; of the two photo readings 「读图和tag是一类工作吗？如果是让gemini的专有模型更有性价比」 — they are, and both stay on Gemini's cheapest; of the line reworded when a place is taken out 「删除地方改词本来是怎么做的 你的推荐是什么」. Part, layer: places around (page); the lines (lines); the photo reading (pictures). Second phase of the pipeline upgrade.
+**Actions**
+- `lib/ai/words.ts`, `askWords`: one small job with words, asked of the Codex plan at low effort, no search unless asked for. The Mac's only.
+- *A place's sentence on a page* (`around.ts` for a community, `city-around.ts` for a city) and *a city's known places and the fill of its thin kinds* ask through it; the known places with a search, being names that are then looked up on the map. `askFromMemory` (Gemini's Flash, 219 calls in three days) is gone from `research.ts`.
+- *A line said again without a removed place* (`lineWithout`) asks through it. Its other way in, `POST /api/mobile/agent/film-recut`, is gone with what only it used (`recutFilm`, `pendingFilmChanges`, the stage readers, `FilmRecut`): it was the owner's "Re-cut video" in the app, which left with the review tools (phase1278), and nothing called it. `trim-film-shops.ts` is the one way left to take shots out of a film on show, on the Mac.
+- *A track's title and tags* (`describeTrack`) ask through it; a track made from the admin page on Vercel gets the name built from its vibe, as it did when the call failed.
+- *The photo reading as a photo reaches a film* (`CURATOR_PROMPT`) no longer asks for a line of narration: nothing spoke it — the lines are the script's — and it was a third of every answer. `CURATOR_VERSION` 4, the `curate` track's v4; readings kept under 3 still stand (`CURATOR_READS_FROM`), so nothing is read again for this.
+- *Music in the spend ledger*: each Lyria track is written to `gemini-ledger.jsonl` at its price (`recordGemini` takes a `cost`). The price moved to `lib/ai/prices.ts`, so the page that prints it no longer loads the music module.
+- `codex-only.test.ts`: six files left to move, from ten.
+**Tried first** (nothing written): the sentences for 24 places each of Avensong and Windward, by Codex, beside the ones on their pages now (Gemini's). 24 of 24 answered both times, 14 and 15 s; the same kind of sentence, a little more of what one does there ("has a deli where you can grab a sandwich" for "carries everyday groceries"). Both name details from memory (two courses at the golf club); neither is checked. Kept in the session's scratch for the acceptance page. And the film reading, on 24 of Windward's photos as one batch: the old prompt twice read every field the same both times; the old against the new differed on the role of 4 photos of 24, the pairing of 2, how prominent people are in 2, one each on subject, sign and light. So the reading moves a little without the line; no reading is plainly better. It is for photos read from now on.
+**Decisions**
+- The route is deleted, not left answering: with its line on Codex it could only have worked without the rewording, for nobody.
+- `describeTrack` does not queue to the Mac from Vercel: tracks are made by the Mac's scripts now, and the fallback name was already there.
+- Not here: a community's research and plan started from the admin page still run on Vercel with Gemini, and the dormant Gemini and Claude branches of narration and `askLong` — the next phase, once the metro area's tables are in (the same files).
+**Checks**: `pnpm check` and `next build` on the merge result.
+**Next steps**: the admin chips to the Mac and the last branches out; outpainting, the replicated voice and the portrait into a ledger with the worker's next change.
 
 ## 2026-12-25 21:25 UTC — phase1302: the content pipeline as one table — its parts, their layers, a version for every prompt and rule set, a stamp for every making
 

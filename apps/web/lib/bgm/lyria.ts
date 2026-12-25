@@ -24,13 +24,13 @@
  * `lyria-4` since phase1277: Google lists the model used before it as legacy.
  */
 
+import { recordGemini } from '@/lib/ai/gemini';
+import { LYRIA_COST_USD } from '@/lib/ai/prices';
+import { askWords } from '@/lib/ai/words';
 import type { BgmEnergy, BgmVibe } from './storage';
 
 const LYRIA_MODEL = process.env.GEMINI_MUSIC_MODEL ?? 'lyria-4';
 const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-
-/** Per request at the published rate, whatever the length — shown in the admin before generating. */
-export const LYRIA_COST_USD = 0.1;
 
 /**
  * The half of the prompt that never changes.
@@ -187,6 +187,7 @@ export async function generateLyriaTrack(
       .flatMap((s) => s.content ?? [])
       .find((c) => c.type === 'audio' && c.data);
     if (audio?.data) {
+      inLedger(true);
       return {
         bytes: Buffer.from(audio.data, 'base64'),
         mimeType: audio.mime_type ?? 'audio/mpeg',
@@ -194,7 +195,21 @@ export async function generateLyriaTrack(
     }
     lastError = 'response carried no audio';
   }
+  inLedger(false, lastError);
   throw new Error(lastError);
+}
+
+/**
+ * A track in the spend ledger (phase1305): 216 tracks of 2026-12-25 — $21.60 —
+ * were in none, and were found by counting files.
+ */
+function inLedger(ok: boolean, error?: string): void {
+  recordGemini({
+    label: 'music track',
+    model: LYRIA_MODEL,
+    ok,
+    ...(ok ? { cost: LYRIA_COST_USD } : { error }),
+  });
 }
 
 /** `ai-warm-20260820-4f2a.mp3` — sorts by date, says where it came from. */
@@ -226,8 +241,6 @@ export interface TrackDescription {
   tags: string[];
 }
 
-const TAG_MODEL = process.env.GEMINI_VO_MODEL ?? 'gemini-3.5-flash';
-
 /**
  * Name and tag a track, so a person and the planner can both tell them apart.
  *
@@ -245,8 +258,9 @@ export async function describeTrack(
   energy: BgmEnergy = 'gentle',
   extra?: string,
 ): Promise<TrackDescription | null> {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  // A job with words: the Codex plan's, so the Mac's (phase1305). A track made
+  // from the admin page on Vercel gets the name built from its vibe.
+  if (process.env.VERCEL) return null;
   const prompt = `A short instrumental background music track was just generated to this brief:
 
 ${LYRIA_PRESETS[vibe].brief}
@@ -264,31 +278,9 @@ main instrument, the pace. No punctuation, no multi-word phrases.
 JSON only: {"title": "...", "tags": ["...", "..."]}`;
 
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${TAG_MODEL}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 2048,
-            temperature: 1.0,
-            responseMimeType: 'application/json',
-          },
-        }),
-      },
-    );
+    const res = await askWords(prompt, { label: 'track title' });
     if (!res.ok) return null;
-    const data = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-    };
-    // Thinking models put their reasoning in parts[0]; only non-thought parts
-    // are the answer.
-    const raw = (data.candidates?.[0]?.content?.parts ?? [])
-      .filter((p) => !p.thought)
-      .map((p) => p.text ?? '')
-      .join('');
+    const raw = res.text;
     const start = raw.indexOf('{');
     if (start < 0) return null;
     const parsed = JSON.parse(raw.slice(start, raw.lastIndexOf('}') + 1)) as TrackDescription;
