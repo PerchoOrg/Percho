@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 00:03 UTC — phase1260: every picture the fill added, on one page for his look (`/demos/fill-photos-v1`); the loop freed from a hung process
+
+**Owner**, asked whether any film is still as it was arranged before: told there are the 88 told films on show (77 with a fill board waiting, 11 that gain nothing) and Soleil Belmont Park in fixing, and offered a whole new plan for them. His answer: 「给我review全部新补的照片 我只审核照片 然后好了就自动渲染上线」 — the fill stands, lines kept; he looks at the added pictures only, and then the films render and go on show by themselves.
+**The page**: the 215 pictures the fill added to 77 films on show (152 of the communities themselves), by film, each with its place, its shot number and the line it plays under. One tap marks a picture bad in itself (out everywhere), two taps good but not for this film (out for this community), three clears; the marks are kept in the browser; a bar at the bottom makes one line to paste back ("补照片v1 | 不行: slug#n, … | 不在这部: …" or "全部可以"). Which photo and board each key names: `~/.config/percho/session-notes/rich-films/fill-keys.json`.
+**On his line** (not done yet): a marked picture is rejected as its mark says (`poi_photos` everywhere, or `community_poi_photos` for that community — his two kinds, phase1063.25); the films it was in are filled again without it; then every fill board is passed for him — this pass is his word, given here for these boards — and the Mac renders and puts each on show. No line changes, so no voice is made again; clips are free engines; one new cut a film on Stream.
+**The loop**: its batch of 22:09 UTC stood still from 22:45 — the last community, The Cascades, had finished its plan (24 shots) and its process sat idle on an open connection for 68 minutes, so no batch followed. The process was ended at 23:54; the batch closed with nine boards; The Cascades' board was opened by hand from its finished plan and its entry in `~/.config/percho/board-loop.json` set to `ok`. Not found: what the connection was waiting for. A watcher reports if the next batch runs past a hundred minutes.
+**Next steps**: his line from the page.
+
 ## 2026-12-24 23:26 UTC — phase1259: the films before and after, for his look (`/demos/rich-films-v2`); no code
 
 **Owner**, to phase1258: 「好 给我看前后对比」.
