@@ -21,6 +21,9 @@
   <true/>
   <key>RunAtLoad</key>
   <true/>
+  <!-- Without it macOS holds a job of launchd's to the slow cores, and every film step this starts (phase1274). -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
   <key>StandardOutPath</key>
   <string>/Users/apocalypsee/Library/Logs/percho-mac-report.log</string>
   <key>StandardErrorPath</key>
