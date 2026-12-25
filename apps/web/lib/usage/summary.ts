@@ -5,6 +5,7 @@
  * Days are Eastern days. The launch is in Atlanta, and a UTC day would split
  * every evening there across two rows.
  */
+import { editDistance } from '@/lib/listings/fuzzy-name';
 import type { Json } from '@/lib/supabase/database.types';
 
 export const USAGE_TIME_ZONE = 'America/New_York';
@@ -230,40 +231,69 @@ export function funnel(rows: readonly UsageRow[], ids: ReadonlySet<string>): Fun
   ];
 }
 
-export interface SearchRow {
+export interface EmptySearch {
+  /** As typed the last time, lower-cased. */
   q: string;
-  installs: number;
-  /** Cities + communities found — the places a buyer asks for. */
-  places: number;
+  people: number;
+  times: number;
+  lastAt: string;
+  /** Schools the words did find: "lambert high" was answered, "hawthorn" was not. */
+  schools: number;
+}
+
+/** Typing goes on within this long; a word typed again later is a new search. */
+const SAME_SEARCH_MS = 2 * 60_000;
+
+/** Whether `next` is the same words typed on, taken back, or put right by a letter or two. */
+function carriesOn(q: string, next: string): boolean {
+  if (next.startsWith(q) || q.startsWith(next)) return true;
+  return q.length >= 5 && editDistance(q, next) <= 2;
 }
 
 /**
- * What people searched for, each query once per install. The app searches as
- * the buyer types, so "vic", "vick", "vickery" arrive as three events: a query
- * the same install's next one extends is dropped.
+ * The searches that found no city and no community (phase1283), each query
+ * once however many typed it, latest first. The app searches as the buyer
+ * types, so "vic", "vick", "vickery" arrive as three events: only what a
+ * person ended on is their search.
  */
-export function searchRows(rows: readonly UsageRow[]): SearchRow[] {
-  const byInstall = new Map<string, UsageRow[]>();
+export function emptySearches(rows: readonly UsageRow[]): EmptySearch[] {
+  const byPerson = new Map<string, UsageRow[]>();
   for (const r of rows) {
-    if (r.type === 'search')
-      byInstall.set(r.install_id, [...(byInstall.get(r.install_id) ?? []), r]);
+    if (r.type === 'search') byPerson.set(r.install_id, [...(byPerson.get(r.install_id) ?? []), r]);
   }
-  const found = new Map<string, { installs: Set<string>; places: number }>();
-  for (const [install, list] of byInstall) {
+  const typed = (r: UsageRow) => str(r.payload, 'q').trim().toLowerCase();
+  const found = new Map<string, EmptySearch & { who: Set<string> }>();
+  for (const [person, list] of byPerson) {
     list.sort((a, b) => a.at.localeCompare(b.at));
     list.forEach((r, i) => {
-      const q = str(r.payload, 'q').toLowerCase();
+      const q = typed(r);
+      if (!q || num(r.payload, 'cities') + num(r.payload, 'communities') > 0) return;
       const next = list[i + 1];
-      if (!q || (next && str(next.payload, 'q').toLowerCase().startsWith(q))) return;
-      const entry = found.get(q) ?? { installs: new Set<string>(), places: 0 };
+      if (
+        next &&
+        Date.parse(next.at) - Date.parse(r.at) < SAME_SEARCH_MS &&
+        carriesOn(q, typed(next))
+      )
+        return;
+      const entry = found.get(q) ?? {
+        q,
+        people: 0,
+        times: 0,
+        lastAt: r.at,
+        schools: 0,
+        who: new Set<string>(),
+      };
       found.set(q, entry);
-      entry.installs.add(install);
-      entry.places = num(r.payload, 'cities') + num(r.payload, 'communities');
+      entry.who.add(person);
+      entry.people = entry.who.size;
+      entry.times += 1;
+      entry.schools = Math.max(entry.schools, num(r.payload, 'schools'));
+      if (r.at > entry.lastAt) entry.lastAt = r.at;
     });
   }
-  return [...found.entries()]
-    .map(([q, e]) => ({ q, installs: e.installs.size, places: e.places }))
-    .sort((a, b) => a.places - b.places || b.installs - a.installs || a.q.localeCompare(b.q));
+  return [...found.values()]
+    .map(({ who: _, ...e }) => e)
+    .sort((a, b) => b.lastAt.localeCompare(a.lastAt));
 }
 
 /** One line of an install's timeline, in words. */

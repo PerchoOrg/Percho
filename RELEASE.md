@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- Admin: the Dashboard's "Searches that found nothing" shows the latest searches or the ones most people typed, leaves out half-typed words, the team's own tests and places that have a film by now, and says what can be done about each — with a link when its storyboard is waiting
+- Admin: the Dashboard's count of storyboards to review is right again. It had said 3 while 58 were waiting
 - App: the page of a 55+ community says so — "55+" stands after its city, and a tap shows the age rule, what the community's own website says and a link to it. Nine communities have it today
 - App: music on home cards plays at one loudness, and eight new pieces of music in new styles are in use, with more on the way
 - Admin, Review: a photo sent back as bad no longer turns up again on other boards. It is replaced on every board still waiting, a board passed with one has it replaced before the film is made, and one tap marks the same photo everywhere on the page

@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:20 UTC — phase1283: Dashboard — "Searches that found nothing" says what is latest, what most people typed, and what to do about it
+
+**Objective**: owner: 「admin dashboard Searches that found nothing 很久都没变了 我需要知道最新的 最多的 以及我能做的」.
+**Found** (production, read-only):
+- The card added up `search_log` over 30 days. That table has a row per 350 ms pause in typing and no device, so half-typed words and the team's own test runs counted: December 1–4 put "roswell" (45), "milton" (14) and "st ives" (11) on top, and nothing typed since could pass them. All three have films now.
+- Outside the team: 43 search events since December 3, from 12 people. What they ended on and got nothing for is ten searches; six of those places have a film today (Dove Lake, Hawthorn, Tucker, South Fulton, Atlanta, Avensong). Left: "manning on the square" (its board is on /review since December 24), "riverwalk johns creek", a listing number, an address.
+- The same page read `film_boards` in one capped request: 1,000 of 1,905 rows, so "storyboards to review" said 3 where 58 wait.
+**Actions**:
+- `lib/usage/summary.ts` `emptySearches` (in place of `searchRows`, which nothing called): the app's `search` events by person, only what each ended on — typed on, taken back or put right by a letter or two within two minutes is one search.
+- `lib/usage/search-answers.ts` (new, tested): where each stands today — found now, a film the words do not reach, known with no film (with its open board), several of the name, a school, an address, a listing number, unknown.
+- The card is a row of its own: Typed, People, Times, Last, Today, What you can do; "Latest first" / "Most people first" (`?searches=most`); a storyboard or a cut that waits is a link to it; below, what found nothing then and has a film now. The team is left out unless the page shows it.
+- `film_boards` is read in pages, open boards only.
+**Decisions**: `search_log` is still written and no longer read here: it cannot tell a person from a test. No button that orders a film — it would spend money and needs a job on the Mac to take it; the card says "Have its film made".
+**Not fixed, told to him** (`lib/listings/search.ts`):
+- the misspelling step reads its films with `.limit(100)`, unordered, of 404 on show: "harvesr" finds Harvest Park only if it is among the hundred;
+- a name typed with its city ("riverwalk johns creek") finds nothing, nor does a listing number;
+- every filmed community's id goes into one request's address. From this Mac (Node 22) that request fails from about 395 ids (`UND_ERR_HEADERS_OVERFLOW`); production answered with 404 today. How much room it has is not known, and past it Search and the map fail for everyone.
+**Checks**: typecheck, 2,933 web tests, unreachable; the card's logic run over production's events.
+**Next steps**: he said 「都做」: the merge, and the three search points as the next phase.
+
 ## 2026-12-25 09:19 UTC — phase1246.1: OTA — "55+" after a community's city; 44 + 36 + 37 + 34 + 33, narrow. And what the Android work changes on an iPhone: one fix it needs
 
 **Owner**: 「发55标记 andriod对iphone有啥影响？」.
@@ -59,14 +79,6 @@ rotation, not on the way in.
 **Found**: within a style the tracks are closer to each other in timbre than the old twenty-three were (country strings 0.66, southern folk 0.70, against 1.07), though the styles stand apart from each other. So the nine kept of each are those furthest apart, and the styles are to be turned over among nearby films as well (not built yet). The two models that listened named different instruments for the same track; a style's name is what was asked for, not what was checked.
 **Next steps**: his three lines from the pages; `approve`; the rest of the new styles; styles by place, turning over nearby; then the films on show that repeat or play a retired track — sound only, picture copied, three first for him to see.
 
-## 2026-12-25 09:02 UTC — phase1282: demo — the refused photos still in films on show, for his choice (`/demos/refused-on-show-v1`)
-
-**Owner**, on the 54 films phase1280 left: 「给我看哪些照片先我再决定」.
-**The page**: 29 photos in 54 films (59 shots), numbered, each with why it was refused and the films it is in; a tap turns "换" (out of those films) to "留" (stays, and the photo is usable again); one line to send back, `线上旧照片v1 | 留: … | 其余换`. `keys.json` beside it holds number → photo, films, shots and runs.
-**Whose marks**: 8 are his of December 22–25, 8 of December 14; 13 are of December 16–17, when the agent reviewed on his word (phase1057–1061) under his account, and phase1272.1 made them refusals everywhere. The page says so. Looked at again, two of those were wrong — Vinings Jubilee's (154cb9a4) and Bethesda Park Senior Center's (1555eaeb) do show the place they name — and stand at "留".
-**Nothing is written** to a photo or a film.
-**Next steps**: his line. Then: the kept photos' refusal undone, and each film's board opened again and planned without the rest, as phase1280 did for six. Another 67 photos phase1272.1 refused on December 16–17's marks alone are in no film on show and were not looked at again: some may be as wrong as those two.
-
 ## 2026-12-25 09:10 UTC — phase1281: how to ask for a community's facts, tried on ten communities — with guidance, or open (`/demos/facts-ask-v1`)
 
 **Owner**: 「太棒了 facts就按这个新标准来」 (the plain words of phase1275); then, of guidance in the ask, 「停 … 给出具体的指引会不会让结果范围缩小？」; then 「已有的facts稍等」 and 「一种是在原来的基础上给更多指引 做加分 一种是开放做减法 哪种效果好找10个社区做测试」.
@@ -80,6 +92,14 @@ rotation, not on the way in.
 **Caution**: one run each, ten communities, and the judge is the same model that wrote them.
 **Found**: `PORTAL` in `own-lines.ts` matches any host that ends in "homes.com" (`atlantatownhomes.com`), so a builder's own page can be refused.
 **Next steps**: his pick; then the ask, then the facts on show. Scripts and answers in `~/.config/percho/session-notes/` (`ask-test.ts`, `ask-judge.ts`, `ask-judge2.ts`, `ask-test/`).
+
+## 2026-12-25 09:02 UTC — phase1282: demo — the refused photos still in films on show, for his choice (`/demos/refused-on-show-v1`)
+
+**Owner**, on the 54 films phase1280 left: 「给我看哪些照片先我再决定」.
+**The page**: 29 photos in 54 films (59 shots), numbered, each with why it was refused and the films it is in; a tap turns "换" (out of those films) to "留" (stays, and the photo is usable again); one line to send back, `线上旧照片v1 | 留: … | 其余换`. `keys.json` beside it holds number → photo, films, shots and runs.
+**Whose marks**: 8 are his of December 22–25, 8 of December 14; 13 are of December 16–17, when the agent reviewed on his word (phase1057–1061) under his account, and phase1272.1 made them refusals everywhere. The page says so. Looked at again, two of those were wrong — Vinings Jubilee's (154cb9a4) and Bethesda Park Senior Center's (1555eaeb) do show the place they name — and stand at "留".
+**Nothing is written** to a photo or a film.
+**Next steps**: his line. Then: the kept photos' refusal undone, and each film's board opened again and planned without the rest, as phase1280 did for six. Another 67 photos phase1272.1 refused on December 16–17's marks alone are in no film on show and were not looked at again: some may be as wrong as those two.
 
 ## 2026-12-25 08:54 UTC — phase1279.1: OTA — the owner's review tools leave the app; 44 + 36 + 37 + 34 + 33, narrow. The first to 1.3.0
 
@@ -636,6 +656,7 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Reading**: only the feed reaches every install; a thing behind a button on Saved reaches about nobody, as he says. Three pages (phase1236, phase1238) treated "beside where you live" as a feature in search of a door. What is used here is a card in the feed.
 **Put to him, in words, not drawn**: the level above a city as a card of its own in the feed — "Atlanta area" first: the city card's block with four area figures, a film told in chapters a mover asks about (cost, space, weather, getting around, where people live), and on its page the eight rows of phase1238 with a "Compare with" that takes any of the 100 areas. Other areas get the same card as their films are made; a buyer from Seattle finds "Seattle area" in Search or the feed, and Saved's Compare sets areas side by side as it sets cities today — no new door. It is his own ladder of 2026-11-14 (country → state → city → community → home; `supabase/migrations/20261114230000_cities_and_city_tours.sql`), with the metro area where "state" stood. It takes back what I said in phase1236 (no metro film); his doubt that a metro is too wide to film stands and is to be judged on Atlanta's alone.
 **Next steps**: his word on that direction before anything is drawn.
+
 ## 2026-12-24 09:06 UTC — phase1240: Android's look — map marks drawn whole, a quiet map, the status bar, filter cells, edges, a serif, menus, the Picks note
 
 **Objective**: the faults of look and touch from phase1228's walk, under the owner's 「把安卓做到可以上线的程度 中间不要停」. Done by a subagent on the emulator (branch `android/ui-batch`, ten commits), read and merged here. Every change is behind `Platform.OS === "android"`, in a `*.android.ts` file, or an Android-only prop; iOS fingerprint `41f0fa0a…` with it in.
@@ -703,6 +724,7 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 - Reading a city from the network address may have to be declared as coarse location in App Privacy (he brought it to 1.3.0 this morning). Not looked up yet; to be settled before any build.
 - All eight workspaces were held, so this was made in the session's own worktree, as has been done before when the pool was full.
 **Next steps**: his three letters (how the place is known; the card's line; the tile and its rows) and his word on city against metro. Then: the 100 metro areas' rows into `area_metrics` (free), and one city outside Georgia through the city pipeline as a trial — its Homes step reads FMLS and its drive anchors are Atlanta's, both to be measured before a price is quoted for 100.
+
 ## 2026-12-24 08:30 UTC — phase1237: the site shows the app as it is today — new screens, Facts, Compare of five, Messages, five languages
 
 **Objective**: owner: 「更新landing page上的信息 功能和截图」. The site was last brought up to date on 2026-12-11; since then the app got the new Search, the cards' four figures, Facts, the rebuilt Compare, Messages, five languages, and Community Picks of five with Facts on the client's page.
@@ -792,6 +814,7 @@ Trial runs: `874094c0…` (Deerlake), `70ffe55b…` (Thompson Ridge), `6cb37109�
 **Phase 2 as it stands**: 147 to research now (about 4M tokens, 6% of the Codex week, which is at 47%), 17 held for the name, 178 with no Percho row, 31 researched or filmed before (Big Canoe, Serenbe, Independence …). 251 of the 373 (5.5% of the volume) are in a city that has a film.
 **Found on the way, not mended**: `isPlainNeighborhood` (the plan's test for an in-town telling) reads `film_targets.community_id`, set by name when a list is built — null for the 96 rows made on 2026-12-24 and wrong for some others (Morningside's points at a row in Alpharetta). It is why nine of phase1200's twenty and thirty of phase1217's fifty were told as a community with its own act. His to say whether those are told again.
 **Checks**: typecheck, tests, unreachable as below; `film:targets` without `--phase` still counts the 534 of phase 1.
+
 ## 2026-12-24 07:41 UTC — phase1229: Android — a conversation's "…" opens, the tour sheet can be sent from, the back key closes what is on top, a Picks note is written above the keyboard
 
 **Objective**: owner: 「先功能」 — the faults of phase1228's list that stop something from being done, before the serif samples and the look.
@@ -1457,6 +1480,7 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **ASC**: build 42 `858c72a4-c7b9-4304-87cb-484a518d30a6` VALID, `usesNonExemptEncryption` false, in `Internal`, attached to version 1.3.0 (`751ee8fb…`, the record that was 1.2.1). Preflight: review notes 1.3.0's (2,511 characters), demo account signs in (Supabase 200), age rating 4+ with `messagingAndChat` true, no open submission, /privacy and /terms 200. **Submitted**: reviewSubmission `8d4f04a2-fbd5-4a0b-8701-21adf8db5788`, 10:05:06 UTC, WAITING_FOR_REVIEW, release AFTER_APPROVAL (his) — it goes live by itself once approved.
 **While in review**: nothing to runtime `d09bb068…` (main's fingerprint equals it while app.json says "42"). OTAs to 36 / 37 / 34 / 33 from their tags as before; phase1191's fixes are not on them yet — his word.
 **Still his**: App Privacy — Identifiers → Device ID; User Content → Emails or Text Messages and Photos or Videos (messages). A test agent for the reviewer's messages, if he does not want them to reach a real agent.
+
 ## 2026-12-23 09:59 UTC — phase1192: "Stuck" was "no footage" — the reason kept and shown; twenty-one communities without a film taken to storyboards
 
 **Owner**, on /admin communities (Live 268, Stuck 12, Withdrawn 8): 「这些其他状态是咋回事？」; then 「好」 to the page saying it and to trying Ashebrooke and Gates at Old Atlanta again, and of the rest, 「不要等 做出来 我来review」.
@@ -1623,6 +1647,7 @@ No refusal, no "usage limit", no failed Codex call of any kind in those minutes;
 **Checks**: typecheck clean; web 2697 and mobile 1546 tests (9 new); unreachable ok. `pnpm lint` is red on `main` already: 9 format / import-order errors in files this did not touch (`lib/cities/ask.ts`, `chapters.ts`, `highlights.test.ts`, `tour-steps/research.ts` …). Every chip clicked in a browser on a temporary local page drawing the real component over the stored runs of Honey Creek, Evanshire and Johns Creek; the signed-in admin page itself was not opened (sign-in as the owner was refused to the agent).
 **Remaining**: Explore Page's output is what the step saved — the count of links and its notes; the values, highway and safety it wrote are on the community's profile, not on the run. A retold film's newest run has no Explore result and says "Nothing on this run yet".
 **Next steps**: his look at a community on /admin after the merge.
+
 ## 2026-12-23 08:49 UTC — phase1182: "Sent as a link" under what the agent passed on themselves
 
 **Owner**, with a screenshot of Vivian Zhang's page — two home cards he had sent her by text message, and under them "Not delivered · Invite Vivian": 「这个我已经通过短信share了 这里应该说deliver 了 只是没用app 或者别的措辞 不然不准确」.
