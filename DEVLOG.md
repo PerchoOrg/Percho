@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 10:08 UTC — phase1287.1: Buford's bottles and Dawsonville's black-and-white photo out; `tag` undoes a city's plan
+
+**Owner**: 「合并 换」 — phase1287 on main (`f8abf809a`), and the two poor replacements swapped again. Both boards are on /review; the films on show stay until they are passed.
+- **Dawsonville 13**: the graduation at Dawson County High (e4d78c74), from the school's own site (`schools` step, free). The one good photo already held, 4176fa8f from Wikimedia Commons, is the Homes.com picture just refused with its corner cropped off, posted by the same photographer under his full name (Xaiver McClendon-Rodriguez; "Xaiver Houston" on Google): refused as well. It was in no film, and is the only Commons photo by any of the four names. A cropped copy is what `stampedOf` cannot see.
+- **Buford 6**: nothing usable of Buford Elementary — ribbons, class portraits, and on the school's site only graphics. The shot is out; its line plays over Buford High alone.
+**My mistake, mended**: `pnpm tour <city> --steps schools,tag` on a run that already has a plan writes a plan of its own over it (`settleEnhancements` works the shots out the community's way): Dawsonville's 17 shots became 24, and a wrong board stood on /review for about three minutes, 10:02–10:05 UTC, not passed. `--steps plan` rebuilt it from the script, the same 17 photos as the cut on show, before the one was sent back. **Until that is mended: after `tag` on a city that has a film, run `plan`, and compare with the board before opening one.**
+**To know**: Smyrna's shot 12 is a poster of two school logos (74abb625); its board was passed before he read of it and the film is on show with it.
+**Next steps**: his passes on the two; his word on Smyrna.
+
 ## 2026-12-25 10:00 UTC — phase1290: 181 films on show have other music; the last 72 tracks in
 
 **Objective**: owner on pages 3 and 4 and the three films: 「全部通过换」.
