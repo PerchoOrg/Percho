@@ -136,6 +136,18 @@ const RELIGIOUS_SUBJECT = new RegExp(
 );
 
 /**
+ * A place of worship as the SUBJECT of a picture (phase1262): the tagger's own
+ * tag for it, or the building named in the first words of its description.
+ * Clark Park in Everett is a park, so every check of the place passed, and the
+ * photo Google holds of it is "A tall, white church with red trim and a
+ * steeple": it was offered to Greater Seattle's script and taken. A church
+ * somewhere in the background of a square is not this — only the picture OF one.
+ */
+const WORSHIP_BUILDING = /^(church|chapel|cathedral|mosque|synagogue|temple|steeple)$/i;
+const WORSHIP_SUBJECT =
+  /^\W*(an?|the)?\s*([\w'’-]+,?\s+){0,4}(church|chapel|cathedral|mosque|synagogue|temple)\b/i;
+
+/**
  * True when a photo's own content is religious, whatever place it belongs to.
  *
  * `title` is the source's own name for the picture — a Commons file title, a
@@ -151,6 +163,8 @@ export function isReligiousPhoto(photo: {
 }): boolean {
   const text = [photo.description ?? '', ...(photo.tags ?? [])].join(' ');
   if (text.trim() && RELIGIOUS_SUBJECT.test(text)) return true;
+  if ((photo.tags ?? []).some((t) => WORSHIP_BUILDING.test(t.trim()))) return true;
+  if (WORSHIP_SUBJECT.test(photo.description ?? '')) return true;
   const title = (photo.title ?? '').replace(/[_-]+/g, ' ');
   return title.trim() ? RELIGIOUS_SUBJECT.test(title) || RELIGIOUS_NAME.test(title) : false;
 }

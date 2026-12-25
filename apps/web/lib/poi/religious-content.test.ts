@@ -72,6 +72,26 @@ describe('isReligiousPhoto', () => {
     );
   });
 
+  it('catches a picture whose subject is a place of worship, by its tag or its first words', () => {
+    expect(
+      isReligiousPhoto({
+        description:
+          'A tall, white church with red trim and a steeple against a clear blue sky, situated next to some residential houses.',
+        tags: ['church', 'architecture', 'sunny', 'community'],
+      }),
+    ).toBe(true);
+    expect(isReligiousPhoto({ description: 'The stone chapel at the end of the lawn.' })).toBe(
+      true,
+    );
+    // A square with a church somewhere behind it is still the square.
+    expect(
+      isReligiousPhoto({
+        description: 'Marietta Square at dusk, the fountain lit, a church spire beyond the trees.',
+        tags: ['square', 'fountain'],
+      }),
+    ).toBe(false);
+  });
+
   it('leaves an ordinary school photo alone', () => {
     expect(
       isReligiousPhoto({

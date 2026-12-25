@@ -12,6 +12,12 @@ import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
  * 100-330 s — see `researchWithFallback`.)
  */
 import { geminiUsage, recordGemini } from '@/lib/ai/gemini';
+import {
+  areaResearchGap,
+  buildAreaResearchPrompt,
+  isAreaUnit,
+  parseAreaResearch,
+} from '@/lib/cities/area-research';
 import { askLong, jsonIn } from '@/lib/cities/ask';
 import {
   CITY_RESEARCH_MODEL,
@@ -437,10 +443,12 @@ async function cityResearch(
   // (phase896) — not another row of the same city's.
   const { data: rows } = await sb
     .from('cities')
-    .select('name, profile')
+    .select('name, profile, geo_unit_id')
     .neq('name', city.name)
     .not('profile', 'is', null);
   const others = (rows ?? []).flatMap((c) => {
+    // An area's film is not a city's (phase1262).
+    if (isAreaUnit(c.geo_unit_id)) return [];
     const opening = parseCityProfile(c.profile)?.film.lines[0]?.say;
     return opening ? [{ city: c.name, opening }] : [];
   });
@@ -521,6 +529,82 @@ async function cityResearch(
   };
 }
 
+/** The tour bucket an area place is filed under (`city_pois.intent_bucket`), by its chapter. */
+const AREA_BUCKET = {
+  where: 'civic',
+  budget: 'other',
+  commute: 'transit',
+  costs: 'civic',
+  living: 'outdoor',
+} as const;
+
+/**
+ * An area's research (phase1262): one searching run on the Codex plan, as a
+ * community's is — the owner's rule for research since 2026-12-22 (「每次用api
+ * 做research 太贵了」). A spent allowance fails the step; nothing paid stands in.
+ * The answer is kept in the slot every later step reads (`gemini_a`).
+ */
+async function areaResearch(area: {
+  id: string;
+  name: string;
+  state: string | null;
+}): Promise<{ ok: boolean; text: string; error?: string; prompt: string }> {
+  const prompt = buildAreaResearchPrompt(area);
+  const model = RESEARCH_CODEX_MODEL;
+  let run: Awaited<ReturnType<typeof runCodex>>;
+  try {
+    run = await runCodex(prompt, {
+      model,
+      reasoning: 'high',
+      label: `research ${area.id}`,
+      place: area.name,
+      timeoutMs: 40 * 60 * 1000,
+    });
+  } catch (err) {
+    const error = (err as Error).message.slice(-500);
+    return {
+      ok: true,
+      prompt,
+      text: JSON.stringify({ gemini_a: { model, ok: false, parsed: null, error } }),
+    };
+  }
+  const research = parseAreaResearch(jsonIn(run.text));
+  const gap = areaResearchGap(research);
+  const parsed = {
+    narrative_angle: research.opening,
+    community_site: research.site,
+    area: research,
+    pois: research.places.map((p, i) => ({
+      name: p.name,
+      // Looked up on the map with the city it stands in, not the area's name.
+      locality: [p.city, p.state || area.state].filter(Boolean).join(', '),
+      bucket: AREA_BUCKET[p.chapter],
+      why: p.shows,
+      shot_note: `highlight:${i}`,
+      source: p.url ?? '',
+      confidence: 'high',
+    })),
+  };
+  return {
+    ok: true,
+    prompt,
+    text: JSON.stringify({
+      gemini_a: {
+        model,
+        mode: 'codex',
+        seconds: run.seconds,
+        searches: run.searches,
+        usage: { output_tokens: run.tokens ?? undefined },
+        ok: !gap,
+        parsed: gap ? null : parsed,
+        // The answer as it came, when it cannot be used: for a look, never a second call.
+        ...(gap ? { raw: run.text.slice(0, 60_000) } : {}),
+        error: gap,
+      },
+    }),
+  };
+}
+
 function parseResearchJson(raw: string): { narrative_angle?: string; pois?: unknown[] } | null {
   const extracted = extractJsonObject(raw);
   if (!extracted) return null;
@@ -559,7 +643,10 @@ export async function runResearch(
 
   // A city (phase318) has no `city` / `zip` column — its name is the city.
   const { data: place } = (await (run.scope.kind === 'city'
-    ? sb.from('cities').select('id, name, state, lat, lng, website').eq('id', run.entity_id)
+    ? sb
+        .from('cities')
+        .select('id, name, state, lat, lng, website, geo_unit_id')
+        .eq('id', run.entity_id)
     : sb
         .from('communities')
         .select('id, name, city, state, zip, lat, lng, website')
@@ -574,6 +661,7 @@ export async function runResearch(
       lat: number | null;
       lng: number | null;
       website: string | null;
+      geo_unit_id?: string | null;
     } | null;
   };
   if (!place) {
@@ -590,9 +678,12 @@ export async function runResearch(
     return { ok: false, started: false, error: "A city's research runs on the Mac." };
   }
   const communityPrompt = buildResearchPrompt(community);
+  const area = run.scope.kind === 'city' && isAreaUnit(place.geo_unit_id);
   const result: { ok: boolean; text: string; error?: string; prompt?: string } =
     run.scope.kind === 'city'
-      ? await cityResearch(sb, community)
+      ? area
+        ? await areaResearch(community)
+        : await cityResearch(sb, community)
       : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
@@ -607,6 +698,8 @@ export async function runResearch(
       zip: community.zip,
       lat: community.lat,
       lng: community.lng,
+      // An area's places are looked up across the whole metro (`resolve`).
+      ...(area ? { area: true } : {}),
     },
     // The question actually asked.
     prompt: result.prompt ?? communityPrompt,

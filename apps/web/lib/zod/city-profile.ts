@@ -159,6 +159,11 @@ export const CITY_FILM_CHAPTERS = [
   'growth',
   'history',
   'future',
+  // An area film's own (phase1262, `AREA_FILM_SECTIONS`); `commute` is shared.
+  'where',
+  'budget',
+  'costs',
+  'living',
 ] as const;
 export type CityFilmChapter = (typeof CITY_FILM_CHAPTERS)[number];
 
