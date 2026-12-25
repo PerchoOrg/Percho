@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:34 UTC — phase1285: music by place, styles in turn; a film on show can change its music alone
+
+**Objective**: owner on the three listening pages: 「全部都approval」 — 70 tracks and all eight new styles; then the plan's next steps: the rest of the new styles, music by place, and other music for the films on show, sound only.
+**Actions**:
+- Library: 78 tracks approved; 95 more made of the eight new styles ($9.50; $20.80 in all), 90-odd heard fit, nine of each picked for being furthest apart in timbre → 72 pending, `/demos/music-library-3`, `-4`.
+- `lib/bgm/styles.ts` `stylesForPlace`: the course gets strings, a lake a harp, an acre or a farm country strings, an age rule nylon guitar, a place on foot soft keys, the BeltLine guitar and synth; a pool, the age of the homes or an old town speak only for a place with nothing rarer. Facts of the place only.
+- `lib/bgm/select.ts`: for a film the style stands in for the palette and the energy; the styles take turns among the films of a city, one that suits the place having three turns more.
+- Sound-only re-cut: `picture_from` on both assembly tables (migration `20261225100000`), the mirror of `audio_from`. The worker takes the picture of the cut on show as it is, checks it is as long as its shots say, and mixes the stored lines over the new track; it fails, and the film on show stays, when the picture or the track cannot be had. The Stream cleanups keep a cut a queued one is about to take its picture from.
+- `scripts/admin/swap-film-music.ts` (`--only`, `--limit`, `--off-air`, `--apply`): films that play a retired track or share one with a film of their city. Dry run: 189 films (104 and 85).
+**Decisions**: the clips are NOT joined again for this. A clip is one file per photo and engine, and 412 of 458 films on show have one rendered again since — today's retold films re-rendered shared photos at other lengths — so it would come out another film. The cost is one more pass of Stream's compression on the picture; measured on the first three.
+**Next steps**: three films off air for him to compare; on his word the rest, after pages 3 and 4, so they choose from the whole library.
+
 ## 2026-12-25 09:25 UTC — phase1284: Search, the map, the feed and Send picks stop sending every film's id in one request; name + city, any misspelling and an FMLS number find their place
 
 **Objective**: owner: 「都做」, on the three search points phase1283 left open.

@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "render-worker"))
 
-from film_timeline import played_timeline  # noqa: E402
+from film_timeline import played_shots, played_timeline  # noqa: E402
 
 
 def clip(photo, seconds):
@@ -38,3 +38,8 @@ def test_does_not_mutate_the_input():
     ordered = [clip("a", 2)]
     played_timeline(ordered, {0: 4.0}, 2.4)
     assert ordered[0]["duration_s"] == 2
+
+
+def test_a_finished_films_shots_read_back_without_the_skipped():
+    done = played_timeline([clip("a", 2), clip("b", 3), clip("c", 3)], {0: 2.04, 2: 3.0}, 0)
+    assert played_shots(done) == ([0, 2], [2.04, 3.0])

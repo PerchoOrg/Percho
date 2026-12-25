@@ -1014,11 +1014,13 @@ export async function chooseBgm(
     const [
       { selectBgm, paletteForCommunity, musicSwitchAt },
       { placeKey, readFilmMusic, shippedTrack, tracksInUse },
+      { stylesForPlace },
       { readBgmState },
       { BGM_BUCKET, BGM_VIBES, barredTracks },
     ] = await Promise.all([
       import('@/lib/bgm/select'),
       import('@/lib/bgm/in-use'),
+      import('@/lib/bgm/styles'),
       import('@/lib/bgm/state-store'),
       import('@/lib/bgm/storage'),
     ]);
@@ -1080,13 +1082,39 @@ export async function chooseBgm(
     const entity = `${run.scope.kind} ${run.entity_id}`;
     const { data: where } = (await (run.scope.kind === 'city'
       ? sb.from('cities').select('city:name, state').eq('id', run.entity_id)
-      : sb.from('communities').select('city, state').eq('id', run.entity_id)
-    ).maybeSingle()) as { data: { city: string | null; state: string | null } | null };
+      : sb
+          .from('communities')
+          .select('name, city, state, homes:profile->homeFacts, age:profile->age')
+          .eq('id', run.entity_id)
+    ).maybeSingle()) as {
+      data: {
+        name?: string;
+        city: string | null;
+        state: string | null;
+        homes?: { built?: { mid?: number }; lotAcres?: { mid?: number } } | null;
+        age?: unknown;
+      } | null;
+    };
     const { usage, near } = tracksInUse(music, {
       entity,
       place: placeKey(where?.city, where?.state),
     });
     const incumbent = shippedTrack(music, entity);
+    // A city is every kind of place at once: its styles only take turns.
+    const shown = shots as Array<{ home?: boolean; bucket?: string | null; poi_name?: string }>;
+    const isOwn = (sh: (typeof shown)[number]) => sh.home === true || sh.bucket === 'amenities';
+    const names = (list: typeof shown) => list.map((sh) => sh.poi_name ?? '');
+    const styles =
+      run.scope.kind === 'city'
+        ? []
+        : stylesForPlace({
+            own: [where?.name ?? '', ...names(shown.filter(isOwn))],
+            around: names(shown.filter((sh) => !isOwn(sh))),
+            built: where?.homes?.built?.mid ?? null,
+            lotAcres: where?.homes?.lotAcres?.mid ?? null,
+            ageRule: Boolean(where?.age),
+            onFoot: medianMiles !== null && medianMiles <= 1,
+          });
 
     // A city film longer than any one track of its choice plays two, changing
     // at a chapter (phase868) — so the newer, shorter tracks are in its choice.
@@ -1099,6 +1127,7 @@ export async function chooseBgm(
         incumbent,
         usage,
         near,
+        styles,
       });
       if (first?.seconds !== undefined && first.seconds < filmSeconds) {
         const second = selectBgm({
@@ -1110,6 +1139,7 @@ export async function chooseBgm(
           seed: `${run.entity_id}:2`,
           usage,
           near,
+          styles,
         });
         const boundaries: number[] = [];
         let at = 0;
@@ -1145,6 +1175,7 @@ export async function chooseBgm(
       incumbent,
       usage,
       near,
+      styles,
       minSeconds: filmSeconds,
     });
     if (!picked) return null;

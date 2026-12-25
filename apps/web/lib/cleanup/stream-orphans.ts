@@ -171,6 +171,8 @@ export type FilmCutRow = {
   cf_stream_uid: string | null;
   /** The cut whose sound track a queued re-cut is about to take (phase613). */
   audio_from?: string | null;
+  /** The cut whose picture a queued re-cut is about to take (phase1285). */
+  picture_from?: string | null;
 };
 
 /**
@@ -185,15 +187,16 @@ export type FilmCutRow = {
  *   live        the newest ready cut of each community's own film and of each
  *               city's film; every cut of an agent's Spotlight (a Spotlight
  *               names its cut by id and keeps one per voice); a cut some
- *               queued re-cut takes its sound from
+ *               queued re-cut takes its sound or its picture from
  *   superseded  every other cut that still has a video
  */
 export function splitFilmCuts(rows: FilmCutRow[]): { live: string[]; superseded: string[] } {
   const live = new Set<string>();
   const newest = new Map<string, FilmCutRow>();
   for (const r of rows) {
-    if (r.audio_from && ['held', 'pending', 'processing'].includes(r.status)) {
-      live.add(r.audio_from);
+    if (['held', 'pending', 'processing'].includes(r.status)) {
+      if (r.audio_from) live.add(r.audio_from);
+      if (r.picture_from) live.add(r.picture_from);
     }
     if (!r.cf_stream_uid) continue;
     if (r.film.startsWith('spotlight:')) {

@@ -164,6 +164,18 @@ const STAND_INS: Record<BgmVibe, readonly BgmVibe[]> = {
 };
 
 /**
+ * How many more films nearby may have a style that suits this place before
+ * another style is its turn (phase1285). Tracks of one style are close to each
+ * other in sound, so a street of films that all suited the marimba would be
+ * one tune over and over, each on a track of its own.
+ */
+const SUITS_WORTH = 3;
+
+/** A track's style; one made before there were styles goes by its palette. */
+const styleOf = (c: BgmCandidate): string =>
+  c.meta?.style ?? c.meta?.vibe ?? c.path.split('/')[0] ?? '';
+
+/**
  * Pick one track.
  *
  * Filters hard on ROLE — a narrated film may only use a bed, and a track that
@@ -182,7 +194,8 @@ const STAND_INS: Record<BgmVibe, readonly BgmVibe[]> = {
  * city, and those are the films seen one after another. So a track no film
  * nearby has is taken first: of the asked-for energy, else of the palette, else
  * of the palette that may stand in for it. Only when every one of them has been
- * heard nearby does the least-heard repeat.
+ * heard nearby does the least-heard repeat. Among those, the styles take turns
+ * (phase1285), and only then does the least-used win.
  */
 export function selectBgm({
   candidates,
@@ -193,6 +206,7 @@ export function selectBgm({
   incumbent,
   usage,
   near,
+  styles,
   minSeconds,
 }: {
   candidates: BgmCandidate[];
@@ -221,6 +235,12 @@ export function selectBgm({
    * home's community. Absent means nothing is known to be nearby.
    */
   near?: Readonly<Record<string, number>>;
+  /**
+   * The styles that suit the place (`stylesForPlace`), for a film. Given, the
+   * style stands in for the palette and the energy: guitar and piano are open
+   * alike. Absent, the palette and the energy narrow as they did.
+   */
+  styles?: readonly string[];
   /**
    * How long the film runs. A shorter track is looped by the mux and heard
    * twice (phase366.25), so it is left out — the incumbent too — unless that
@@ -258,7 +278,8 @@ export function selectBgm({
   const nearOf = (c: BgmCandidate): number => near?.[c.path] ?? 0;
   const fewestNear = (cs: readonly BgmCandidate[]) => Math.min(...cs.map(nearOf));
   const standIns = pool.filter((c) => (STAND_INS[vibe] as readonly string[]).includes(vibeOf(c)));
-  const tiers = [wanted, vibePool, [...vibePool, ...standIns]];
+  const open = [...vibePool, ...standIns.filter((c) => !vibePool.includes(c))];
+  const tiers = styles ? [open] : [wanted, vibePool, open];
   const quietest = Math.min(...tiers.map(fewestNear));
 
   // INCUMBENCY. A track that already shipped keeps the film sounding like
@@ -273,9 +294,18 @@ export function selectBgm({
 
   // Sorted first, so the pick does not move when Storage returns a different
   // order.
-  const sorted = tier
+  const quiet = tier
     .filter((c) => nearOf(c) === quietest)
     .sort((a, b) => a.path.localeCompare(b.path));
+
+  // The styles take turns among the films nearby, one that suits the place
+  // having a few turns more.
+  const heard: Record<string, number> = {};
+  for (const c of candidates) heard[styleOf(c)] = (heard[styleOf(c)] ?? 0) + nearOf(c);
+  const turn = (c: BgmCandidate): number =>
+    (heard[styleOf(c)] ?? 0) - (styles?.includes(styleOf(c)) ? SUITS_WORTH : 0);
+  const next = Math.min(...quiet.map(turn));
+  const sorted = quiet.filter((c) => turn(c) === next);
   const useCount = (c: BgmCandidate): number => usage?.[c.path] ?? 0;
   const fewest = Math.min(...sorted.map(useCount));
   const leastUsed = sorted.filter((c) => useCount(c) === fewest);

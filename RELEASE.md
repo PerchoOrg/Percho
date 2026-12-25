@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- App: seventy more pieces of music in eight styles, and a new tour now gets one that suits its place — strings for a golf community, a harp by a lake — with the styles taking turns within a city
 - App: Search finds a neighborhood by its name and city typed together ("riverwalk johns creek"), forgives a misspelled name whichever neighborhood it is, and finds a home for sale by its FMLS number. A neighborhood without a tour yet is no longer answered with another of a similar name, so it can be requested
 - App: Search, the map and the feed keep working as the number of neighborhoods grows. They were close to a limit past which they would have come back empty
 - Admin: the Dashboard's "Searches that found nothing" shows the latest searches or the ones most people typed, leaves out half-typed words, the team's own tests and places that have a film by now, and says what can be done about each — with a link when its storyboard is waiting

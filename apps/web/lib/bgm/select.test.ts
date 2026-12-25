@@ -492,3 +492,54 @@ describe('selectBgm — nearby (phase1276)', () => {
     expect(Object.values(near)).toEqual([1, 1, 1, 1]);
   });
 });
+
+describe('selectBgm — styles (phase1285)', () => {
+  const styled = (style: string, n: number): BgmCandidate => {
+    const t = track(`acoustic/${style}-${n}.mp3`, 'bed');
+    return { ...t, meta: t.meta && { ...t.meta, style } };
+  };
+  const library = ['harp', 'marimba', 'folk'].flatMap((s) =>
+    [1, 2, 3, 4, 5, 6].map((n) => styled(s, n)),
+  );
+  const run = (films: number, styles: string[]) => {
+    const near: Record<string, number> = {};
+    const order: string[] = [];
+    for (let i = 0; i < films; i++) {
+      const got = selectBgm({
+        candidates: library,
+        vibe: 'acoustic',
+        role: 'bed',
+        seed: `film-${i}`,
+        near,
+        styles,
+      });
+      if (!got) throw new Error('no track');
+      near[got.path] = (near[got.path] ?? 0) + 1;
+      order.push(got.meta?.style ?? '');
+    }
+    return { near, order };
+  };
+
+  it('gives a place its own style while its turn lasts', () => {
+    expect(run(3, ['harp']).order).toEqual(['harp', 'harp', 'harp']);
+  });
+
+  it('turns the styles over where many films nearby suit the same one', () => {
+    const { near, order } = run(12, ['harp']);
+    expect(Object.values(near).every((n) => n === 1)).toBe(true);
+    const n = (s: string) => order.filter((o) => o === s).length;
+    expect([n('harp'), n('marimba'), n('folk')].sort()).toEqual([3, 3, 6]);
+  });
+
+  it('opens guitar and piano alike to a film, and still no synth', () => {
+    const got = selectBgm({
+      candidates: [track('piano/p.mp3', 'bed'), track('electronic/e.mp3', 'bed'), ...beds],
+      vibe: 'acoustic',
+      role: 'bed',
+      seed: 's',
+      near: { 'acoustic/a.mp3': 1 },
+      styles: [],
+    });
+    expect(got?.path).toBe('piano/p.mp3');
+  });
+});

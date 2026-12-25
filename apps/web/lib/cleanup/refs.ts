@@ -74,14 +74,16 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
       readAllPages((from, to) =>
         sb
           .from('tour_assemblies')
-          .select('community_id, agent_film_id, status, created_at, cf_stream_uid, audio_from')
+          .select(
+            'community_id, agent_film_id, status, created_at, cf_stream_uid, audio_from, picture_from',
+          )
           .order('id')
           .range(from, to),
       ),
       readAllPages((from, to) =>
         sb
           .from('city_tour_assemblies')
-          .select('city_id, status, created_at, cf_stream_uid, audio_from')
+          .select('city_id, status, created_at, cf_stream_uid, audio_from, picture_from')
           .order('id')
           .range(from, to),
       ),
@@ -136,6 +138,7 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
       created_at: a.created_at,
       cf_stream_uid: a.cf_stream_uid,
       audio_from: a.audio_from,
+      picture_from: a.picture_from,
     })),
     ...cityAsm.map((a) => ({
       film: `city:${a.city_id}`,
@@ -143,6 +146,7 @@ export async function loadStreamRefs(sb: Db): Promise<Map<string, RefKind>> {
       created_at: a.created_at,
       cf_stream_uid: a.cf_stream_uid,
       audio_from: a.audio_from,
+      picture_from: a.picture_from,
     })),
   ];
   const films = splitFilmCuts(cuts);
