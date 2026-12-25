@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = resolve(__dirname, "../..");
 
 /** Only the owner, an agent or a developer sees these, in English. */
-const NOT_A_BUYERS = /PhotoViewer|SubjectBoxEditor|SendToClient|app\/account/;
+const NOT_A_BUYERS = /SendToClient|app\/account/;
 
 /** The same in every language, or a mark. */
 const AS_IT_IS = new Set(["Percho", "Email", "name@example.com"]);
