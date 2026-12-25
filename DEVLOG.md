@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:54 UTC — phase1279.1: OTA — the owner's review tools leave the app; 44 + 36 + 37 + 34 + 33, narrow. The first to 1.3.0
+
+**Owner**: 「ota 都删掉吧」.
+**Seen first**: 1.3.0 (44) has been on the App Store since 2026-12-24 11:16 UTC (iTunes lookup), so its runtime `41f0fa0a…` takes updates now.
+**OTA**: phase1278 + phase1279 and nothing else, one patch made on build 44's source (`11f199f92`) — main's own diff does not apply there, the Android work having touched the same files. The photo viewer in it is main's less Android's back key and image decoding. 44's base is `11f199f92`; the others' are phase1214.1's tags. In ws8 with `/tmp/percho-scratch/ota1279/run.sh` / `all.sh`; all five rehearsed first (`DRY=1`: fingerprint, tsc, tests, export), then published, the newest update of each runtime being its base before.
+- 44 → `bfbc958a-caea-4ac7-b7f1-bfc9f415dbe1`, 1539/1539
+- 36 → `4f43951d-232d-4d76-9bb9-3ba97e207820`, 1532/1532
+- 37 → `d65e5625-4812-4988-9091-5b4bfaa360f0`, 1535/1535
+- 34 → `3b696abd-2a82-40e0-8dfa-537011e539f4`, 1532/1532
+- 33 → `59dede5c-8614-489d-b849-e0899f81f8e1`, 1526/1526
+**Next bases: 44 `ota/bfbc958a-caea-4ac7-b7f1-bfc9f415dbe1`, 36 `ota/4f43951d-232d-4d76-9bb9-3ba97e207820`, 37 `ota/d65e5625-4812-4988-9091-5b4bfaa360f0`, 34 `ota/3b696abd-2a82-40e0-8dfa-537011e539f4`, 33 `ota/59dede5c-8614-489d-b849-e0899f81f8e1`.** Tags on origin.
+**Not sent**: on main and still owed to iPhones — phase1246's "55+" after a place's city, and the Android commits' changes to shared files (phase1228–1251).
+**Not seen on a device.** Undo: `eas update:rollback --channel production`, a runtime at a time (44's first update rolls back to the build itself).
+
 ## 2026-12-25 08:36 UTC — phase1279: Approve / Redraw / Delete leave the photo viewer (phone; OTA to follow)
 
 **Objective**: owner, asked whether the photo viewer's review tools are still used now that he reviews on `/review`: 「ota 都删掉吧」.
