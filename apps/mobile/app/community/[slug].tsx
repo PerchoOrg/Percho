@@ -59,6 +59,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { AgeMark } from "../../components/community/AgeMark";
 import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
@@ -390,6 +391,7 @@ export default function CommunityWhyScreen() {
 					<NameBand
 						name={data.name}
 						{...(place ? { place } : {})}
+						{...(profile?.age ? { mark: <AgeMark age={profile.age} /> } : {})}
 						{...(LISTINGS_IN_APP || homesOn
 							? {
 									deck: (

@@ -41,6 +41,8 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'grad rate': ['毕业率', '졸업률', 'graduación', 'tốt nghiệp'],
   'top grad rate': ['最高毕业率', '최고 졸업률', 'mayor graduación', 'tốt nghiệp cao nhất'],
   'of beach': ['海滩', '해변', 'de playa', 'bãi biển'],
+  // A 55+ community: "55+" over this, where the schools would stand (phase1245)
+  'age-restricted': ['有年龄限制', '연령 제한', 'con límite de edad', 'giới hạn độ tuổi'],
   'to Atlanta': ['到亚特兰大', '애틀랜타까지', 'a Atlanta', 'đến Atlanta'],
   'to airport': ['到机场', '공항까지', 'al aeropuerto', 'đến sân bay'],
   // The same figures in a line: "$725K median price · Top-rated schools"
@@ -48,6 +50,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   '{n} year built': ['{n} 年建', '{n}년 준공', 'construido en {n}', 'xây năm {n}'],
   '{n}/mo HOA fee': ['HOA 每月 {n}', 'HOA 월 {n}', 'HOA {n}/mes', 'HOA {n}/tháng'],
   '{w} schools': ['学校{w}', '학교 {w}', 'escuelas: {w}', 'trường: {w}'],
+  '{n}+ age-restricted': ['{n}+ 年龄限制', '{n}세 이상 제한', 'solo mayores de {n}', 'chỉ từ {n} tuổi'],
   '{n} min to Atlanta': ['到亚特兰大 {n} 分钟', '애틀랜타까지 {n}분', '{n} min a Atlanta', '{n} phút đến Atlanta'],
   '{n} min to airport': ['到机场 {n} 分钟', '공항까지 {n}분', '{n} min al aeropuerto', '{n} phút đến sân bay'],
   '{n} people': ['{n} 人', '인구 {n}', '{n} habitantes', '{n} dân'],
