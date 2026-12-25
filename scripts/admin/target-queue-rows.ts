@@ -1,7 +1,8 @@
 /**
- * The phase's film targets with their Percho rows and what the runs say of
- * them, read once for the two jobs that work through them by rank:
- * `research-loop.ts` (phase1189) and `board-loop.ts` (phase1219).
+ * The film targets with their Percho rows and what the runs say of them, read
+ * once for the jobs that work through them by rank: `research-loop.ts`
+ * (phase1189), `board-loop.ts` (phase1219) and the count that ranks them
+ * (`build-film-targets.ts`, phase1304).
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3); the environment is
  * the reference worktree's.
@@ -24,6 +25,8 @@ import {
 import {
   type QueueRow,
   type QueueTarget,
+  type Reach,
+  inReach,
   ownRowFarther,
   pickRow,
   settleRow,
@@ -33,8 +36,11 @@ import type { TargetForm } from '../../apps/web/lib/fmls-stats/targets.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 import { slugify } from '../../apps/web/lib/utils/slug.js';
 
-/** A later phase's ranks follow the one before: phase 2's twelfth reads #1012. */
-export const PHASE_RANKS = 1000;
+/**
+ * Before the first count gave every row its rank among all (phase1304), a
+ * later list's ranks followed the one before: the second list's twelfth read #1012.
+ */
+const LIST_RANKS = 1000;
 
 /**
  * Targets whose own row stands farther from their sales than `pickRow` reaches
@@ -70,35 +76,13 @@ export function targetDb(): any {
 }
 
 /**
- * The targets of the phases asked for, by rank, each with its Percho row: those
- * still to research and those passed over (`researchQueue`), and those
- * researched whose film has not been started (`boardQueue`).
+ * What the runs say of every community, and every row with a position: with
+ * them, which Percho row a target is (`rowOf`). Read once; the count and the
+ * queues settle a target's row the same way.
  */
 // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
-export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) {
-  const [targets, runs, rows] = await Promise.all([
-    readAllPages((from, to) =>
-      sb
-        .from('film_targets')
-        .select('phase, fmls_key, name, city, county, form, rank, lat, lng')
-        .in('phase', [...phases])
-        .eq('kind', 'community')
-        .order('phase')
-        .order('rank')
-        .range(from, to),
-    ) as Promise<
-      Array<{
-        phase: number;
-        fmls_key: string;
-        name: string;
-        city: string;
-        county: string;
-        form: string | null;
-        rank: number;
-        lat: number | null;
-        lng: number | null;
-      }>
-    >,
+export async function readQueueWorld(sb: any) {
+  const [runs, rows] = await Promise.all([
     readAllPages((from, to) =>
       sb
         .from('community_tour_runs')
@@ -125,35 +109,91 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
   // A target's row: the one a person pinned; else the one of its name near its
   // sales, kept only if the name is its own or its film is begun (`settleRow`);
   // else its own name a little farther off. None of these: it is given a row.
-  const rowOf = (t: (typeof targets)[number]) => {
-    const target = { fmlsKey: t.fmls_key, city: t.city, lat: t.lat, lng: t.lng };
-    return (
-      rows.find((r) => r.slug === PINNED[t.fmls_key]) ??
-      settleRow(target, pickRow(target, rows, worked), started, communityNameIssue) ??
-      ownRowFarther(target, rows, communityNameIssue)
-    );
-  };
+  const rowOf = (target: {
+    fmlsKey: string;
+    city: string;
+    lat: number | null;
+    lng: number | null;
+  }): QueueRow | null =>
+    rows.find((r) => r.slug === PINNED[target.fmlsKey]) ??
+    settleRow(target, pickRow(target, rows, worked), started, communityNameIssue) ??
+    ownRowFarther(target, rows, communityNameIssue);
+  return { rows, started, researched, rowOf };
+}
+
+/**
+ * The targets within `reach`, by their rank among all, each with its Percho
+ * row: those still to research and those passed over (`researchQueue`), and
+ * those researched whose film has not been started (`boardQueue`). A row the
+ * list no longer holds (under five sales a year since it was listed) is not
+ * offered.
+ */
+// biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
+export async function readTargetQueue(sb: any, reach: Reach = { lists: [1] }) {
+  const [targets, world] = await Promise.all([
+    readAllPages((from, to) =>
+      sb
+        .from('film_targets')
+        .select(
+          'phase, fmls_key, name, city, county, form, rank, lat, lng, overall_rank, counted_at',
+        )
+        .eq('kind', 'community')
+        .order('id')
+        .range(from, to),
+    ) as Promise<
+      Array<{
+        phase: number;
+        fmls_key: string;
+        name: string;
+        city: string;
+        county: string;
+        form: string | null;
+        rank: number;
+        lat: number | null;
+        lng: number | null;
+        overall_rank: number | null;
+        counted_at: string | null;
+      }>
+    >,
+    readQueueWorld(sb),
+  ]);
+  const { rows, started, researched, rowOf } = world;
   const input = {
-    targets: targets.map((t) => ({
-      fmlsKey: t.fmls_key,
-      name: t.name,
-      city: t.city,
-      form: t.form as TargetForm | null,
-      rank: (t.phase - 1) * PHASE_RANKS + t.rank,
-      lat: t.lat,
-      lng: t.lng,
-      row: rowOf(t),
-    })),
+    targets: targets
+      .filter((t) => inReach({ phase: t.phase, overallRank: t.overall_rank }, reach))
+      // Counted, and without a rank: the list has let it go.
+      .filter((t) => !(t.counted_at && t.overall_rank === null))
+      .map((t) => ({
+        fmlsKey: t.fmls_key,
+        name: t.name,
+        city: t.city,
+        county: t.county,
+        form: t.form as TargetForm | null,
+        // Until the first count, the order the lists were written in.
+        rank: t.overall_rank ?? (t.phase - 1) * LIST_RANKS + t.rank,
+        lat: t.lat,
+        lng: t.lng,
+        row: rowOf({ fmlsKey: t.fmls_key, city: t.city, lat: t.lat, lng: t.lng }),
+      })),
     researched,
     started,
     nameIssue: communityNameIssue,
   };
+  const listed = new Map(
+    targets.map((t) => [
+      `${t.fmls_key}|${t.county}`,
+      { phase: t.phase, overallRank: t.overall_rank },
+    ]),
+  );
   return {
     ...researchQueue(input),
     boards: boardQueue(input),
     rows,
-    /** A target's county, by its rank as read here: what a new row of it is filed under. */
-    countyOf: new Map(targets.map((t) => [(t.phase - 1) * PHASE_RANKS + t.rank, t.county])),
+    /** Whether one of these targets is also within another job's reach. */
+    within: (t: QueueTarget, other: Reach) => {
+      const row = listed.get(`${t.fmlsKey}|${t.county ?? ''}`);
+      return row ? inReach(row, other) : false;
+    },
   };
 }
 
@@ -162,14 +202,14 @@ export async function readTargetQueue(sb: any, phases: readonly number[] = [1]) 
  * (phase1233 — owner 2026-12-24: 「没有就建 不用再问了 除非有conflict」; and of
  * the conflicts, a row of a like name near: 「你来定」, phase1235 — which row
  * a target keeps is `settleRow`, and what is left comes here). `community:profile
- * <slug…> --apply` writes the new rows' pages; the caller runs it.
+ * <slug…> --apply` writes the new rows' pages; the caller runs it. The row is
+ * kept on its target (`film_targets.row_id`, phase1304).
  */
 export async function makeMissingRows(
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
   sb: any,
   missing: readonly QueueTarget[],
   rows: QueueRow[],
-  countyOf: ReadonlyMap<number, string>,
   apply: boolean,
 ): Promise<{ made: string[] }> {
   const taken = new Set(rows.map((r) => r.slug));
@@ -178,28 +218,40 @@ export async function makeMissingRows(
     if (t.lat === null || t.lng === null) continue;
     // The feed's own spelling, unless it carries a recorder's "Ph I": then the name without it.
     const name = communityNameIssue(t.name) ? titleCaseName(t.fmlsKey) : tidyName(t.name);
-    const county = countyOf.get(t.rank) ?? '';
+    const county = t.county ?? '';
     const base = slugify(name, { fallback: 'community' });
     const slugs = [base, `${base}-${slugify(t.city)}`, `${base}-${slugify(county)}-county`].filter(
       (s) => !taken.has(s),
     );
     for (const slug of slugs) {
       if (apply) {
-        const { error } = await sb.from('communities').insert({
-          name,
-          slug,
-          city: t.city,
-          county,
-          state: 'GA',
-          lat: t.lat,
-          lng: t.lng,
-          source: 'fmls',
-          kind: 'subdivision',
-          status: 'active',
-        });
+        const { data: row, error } = await sb
+          .from('communities')
+          .insert({
+            name,
+            slug,
+            city: t.city,
+            county,
+            state: 'GA',
+            lat: t.lat,
+            lng: t.lng,
+            source: 'fmls',
+            kind: 'subdivision',
+            status: 'active',
+          })
+          .select('id')
+          .single();
         // A row without a position holds the slug: the next one is tried.
         if (error?.code === '23505') continue;
         if (error) throw new Error(`row for ${name}: ${error.message}`);
+        // The target's row, for what reads coverage before the next count (`coverage-read.ts`).
+        const { error: kept } = await sb
+          .from('film_targets')
+          .update({ row_id: row.id })
+          .eq('kind', 'community')
+          .eq('fmls_key', t.fmlsKey)
+          .eq('county', county);
+        if (kept) console.warn(`row for ${name} not kept on its target: ${kept.message}`);
       }
       taken.add(slug);
       made.push(slug);

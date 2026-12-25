@@ -28,14 +28,19 @@
  *   pnpm --filter @percho/web fmls:stats            # read, build, print
  *   pnpm --filter @percho/web fmls:stats --apply    # …and upload
  *   pnpm --filter @percho/web fmls:stats --apply --full
+ *   pnpm --filter @percho/web fmls:stats --apply --targets
+ *                      # …and count the film targets from the sales just read
+ *                      # (`build-film-targets.ts --apply`, phase1304): the list of
+ *                      # what to film follows the sales with this job
  *
  * DRY RUN BY DEFAULT. Scheduled by `com.percho.fmls-stats.plist` (beside this
- * file), which passes --apply:
+ * file), which passes --apply --targets:
  *   cp scripts/admin/com.percho.fmls-stats.plist ~/Library/LaunchAgents/
  *   launchctl load ~/Library/LaunchAgents/com.percho.fmls-stats.plist
  *   tail ~/Library/Logs/percho-fmls-stats.log
  */
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -56,6 +61,7 @@ import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
 const FULL = process.argv.includes('--full');
+const TARGETS = process.argv.includes('--targets');
 /** The live feed has ~28,000 Active residential rows; the test dataset ~1,200 rows in all. */
 const MIN_LIVE_ACTIVE = 10_000;
 /** Five years of the live feed is ~375,000 sales. */
@@ -246,6 +252,19 @@ async function main() {
     process.exit(1);
   }
   console.error(`[fmls-stats] uploaded ${FMLS_STATS_BUCKET}/${FMLS_STATS_PATH}`);
+
+  // The film targets, from the sales this run left in the cache. Its failure is
+  // this run's: a list that did not follow the sales should be seen in the log.
+  if (TARGETS) {
+    const run = spawnSync('pnpm', ['--silent', 'film:targets', '--apply'], {
+      cwd: process.cwd(),
+      stdio: 'inherit',
+    });
+    if (run.status !== 0) {
+      console.error('[fmls-stats] the film targets were not counted.');
+      process.exit(1);
+    }
+  }
 }
 
 main().catch((err) => {

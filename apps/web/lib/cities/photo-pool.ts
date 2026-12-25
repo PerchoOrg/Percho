@@ -9,6 +9,7 @@
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { judgedAsPicture } from '@/lib/poi/picture-rule';
 import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
+import { CITY_TOUR, type TourScope, cityTablesOf } from '@/lib/poi/tour-steps/scope';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import {
   CROWD_WORDS,
@@ -278,11 +279,14 @@ export async function readCityPhotoPool(
    * Photos it did not group fall back on word overlap.
    */
   scenes: SceneMap = {},
+  /** Whose tables: a city's, or an area's own (phase1303). */
+  scope: TourScope = CITY_TOUR,
 ): Promise<PoolPhoto[]> {
+  const of = cityTablesOf(scope);
   const { data: links } = (await sb
-    .from('city_pois')
+    .from(of.pois)
     .select('poi_id, intent_bucket, pois!inner(display_name, google_place_id, primary_type)')
-    .eq('city_id', cityId)
+    .eq(of.id, cityId)
     .neq('status', 'rejected')) as {
     data: Array<{
       poi_id: string;
@@ -313,7 +317,7 @@ export async function readCityPhotoPool(
       )),
     );
   }
-  const verdictRows = await readCityVerdictRows(sb, cityId);
+  const verdictRows = await readCityVerdictRows(sb, cityId, scope);
 
   type Tags = {
     description?: string;

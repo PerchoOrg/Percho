@@ -44,6 +44,7 @@
     "city:profile": "tsx ../../scripts/admin/upsert-city-profile.ts",
     "city:add": "tsx ../../scripts/admin/add-city.ts",
     "area:add": "tsx ../../scripts/admin/add-area.ts",
+    "area:seed": "tsx ../../scripts/admin/seed-metro-areas.ts",
     "community:add-targets": "tsx ../../scripts/admin/add-target-communities.ts",
     "community:profile": "tsx ../../scripts/admin/upsert-community-profile.ts",
     "community:audit": "tsx ../../scripts/admin/audit-community-explore.ts",

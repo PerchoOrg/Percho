@@ -9,6 +9,8 @@
     <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
     <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/build-fmls-stats.ts</string>
     <string>--apply</string>
+    <!-- …and the film targets counted from the sales just read (phase1304). -->
+    <string>--targets</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>

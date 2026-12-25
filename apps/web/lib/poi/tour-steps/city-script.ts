@@ -55,6 +55,7 @@ import { refuseStamped, stampedOf } from '../stamped-photos';
 import { PLACE_PICTURES, TOLD_STILL_AIM_S } from '../tour-orchestrator/told-script';
 import { cityFundamentalsSchema } from './city-profile';
 import { renderPython } from './fingerprint';
+import { CITY_TOUR, type TourScope, cityTablesOf } from './scope';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
 /** Photos of one place shown to the writer; of the city's general views. */
@@ -1792,7 +1793,8 @@ export async function runCityScript(
     .not('profile', 'is', null);
   const usedOrders = ordersToAvoid(
     (others ?? []).flatMap((c) => {
-      // An area's film has sections of its own (phase1262).
+      // An area's film has sections of its own (phase1262). Areas have their
+      // own table since phase1303; this keeps out a row left in `cities`.
       if (isAreaUnit(c.geo_unit_id)) return [];
       const order = sectionOrder(parseCityProfile(c.profile)?.film.lines ?? []);
       return order.length === 5 ? [order.join(' → ')] : [];
@@ -2292,11 +2294,17 @@ export function storedLine(
   };
 }
 
-export async function writeProfile(sb: TourDb, cityId: string, profile: CityProfile) {
+export async function writeProfile(
+  sb: TourDb,
+  cityId: string,
+  profile: CityProfile,
+  /** Whose row: a city's, or an area's in its own table (phase1303). */
+  scope: TourScope = CITY_TOUR,
+) {
   await mustWrite(
     "store the city's profile",
     sb
-      .from('cities')
+      .from(cityTablesOf(scope).place)
       .update({ profile: asJson(profile), description: profile.summary.slice(0, 600) })
       .eq('id', cityId),
   );

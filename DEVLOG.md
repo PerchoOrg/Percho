@@ -28,6 +28,38 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:15 UTC — phase1304: the film targets are one list by what FMLS sells — a share and a rank for each, coverage as a sum, the loops' reach an argument
+
+**Owner**, of the pipeline table's first row, "targets chosen by hand": 「要按照fmls的覆盖率」. Part of the pipeline upgrade (phase1302's plan); built on a branch for the lead to merge.
+**Objective**: no list written by hand a phase at a time. One list of communities and of cities in the order of what they sell, the films' coverage of FMLS as a figure anyone can read, and the two loops going down that list as far as their plist says.
+**Actions**
+- *Migration* `20261225230000`: `film_targets.share`, `overall_rank`, `row_id`, `counted_at`, and a unique index on (kind, fmls_key, county). Additive; no row touched by it.
+- *The count* (`countTargets`, `mergeCount` in `lib/fmls-stats/targets.ts`; `film:targets`, which takes no `--phase` any more): every community that sells five a year and is one place, by the mean of the last three years; every city 100 sales in five years carry, by its last twelve months, as the waves were ranked. One upsert, nothing deleted. A row keeps what it was first listed as (`phase`, the `rank` it had there, `community_id`); what the count finds new goes on list 4; a row the list no longer holds keeps what was made for it, loses its rank and keeps a share.
+- *With the stats*: `fmls:stats --apply --targets` runs the count on the sales it has just read; the repo's `com.percho.fmls-stats.plist` passes `--targets`.
+- *Coverage* (`coverage.ts`, pure; `coverage-read.ts`, one call of a dozen paged reads; `film:queue --coverage`, `film:queue --cities`): the shares of the targets on show, on a board, begun, researched and not started, and how many more by rank reach each next five points. A community is joined by `row_id` — the row the queues settle on, written by the count and by `makeMissingRows` — a city by its name.
+- *The loops* (`target-queue-rows.ts`: `readQueueWorld`, `readTargetQueue(sb, reach)`): order by `overall_rank`; how far down is `Reach` — `--lists 1,2` or `--through-rank N`. Defaults are what ran before: the board loop the first list, the research loop the first three, `film:queue` the first. The research loop is told the boards' reach too (`--boards-through-rank`), for the share of the Codex week it keeps them.
+- *The board loop's one try* (`board-try.ts`): a community stopped by Gemini's credit, a full disk, the Codex allowance or the network is held, not spent — taken again, three times at the most — and after such a batch the loop takes one community at a time, an hour later, then two, four, eight, twelve. `run-community-batch.ts` now says where a film stopped and why: a step that died without a verdict of its own had been "FAILED at start: exit 1".
+**Decisions**
+- *Labels, not phases*: `phase` is kept as what a row was first listed as, and a loop's default reach is still told by it. A rank cannot say "what was phase 1" — the second list's communities sell as much as the first's — and the instruction was that nothing runs that did not run before.
+- *New rows on a list of their own (4)*, in no loop's default reach: a board costs, and a community that reaches five sales a year next month is filmed when the owner widens the reach, not by itself.
+- *`row_id` beside `community_id`*: the plan step reads `community_id` (`isPlainNeighborhood`), which was set by name alone and is null for the rows made since. Writing the settled row there would change how those films are told. One word in `plan.ts` when that is wanted; not done here.
+- *A city's figures are its own twelve months*, for the twenty rows already there too: their "volume / yr" on /admin/fmls was their target communities' three-year mean.
+- *Held communities are bounded*: without the wait and the three tries, an outage that lasts a day would pay Google again every hour for the same ten.
+- *The state stays in `~/.config/percho/board-loop.json`*, with a `held` map beside `tried`; phase1302's rule that what was tried belongs in the database is not met by this.
+**Counted today** (dry run, production read only; the sales cache is of 2026-12-04, five years to November)
+- A year is 71,170 sales, $35.56B; the last twelve months 69,338, $35.12B.
+- Communities: 2,728 on the list hold 44.8%. On show 545 (21.9%), on a board 44 (0.5%), begun 15 (0.4%), researched 1,305 (17.6%), not started 819 (4.3%). On show reaches 25% with 70 more by rank, 30% with 334, 35% with 742, 40% with 1,304, 44.8% with all 2,183.
+- Cities: 166 on the list hold 98.3%. On show 55 (85.7%) — the first 55 by rank. 90% with 13 more, 95% with 46. Next: Jonesboro, Newnan, Dunwoody, Fayetteville, Auburn, Austell, Hampton, Carrollton (rows there), Locust Grove, Blue Ridge (none).
+- The first `--apply`: 2,748 rows → 2,894; 146 new, all cities; none off the list, the cache being the one the lists were written from.
+- The loops' reader, run against production with the new columns stood in for: before the count and after it the board loop has 0 to take and the research loop 819, as today; `--through-rank 600` would give the board loop 227.
+**Issues**
+- `com.percho.fmls-stats` is not loaded on this Mac and has not run since 2026-12-04 (every cache file is of that day): nothing builds the stats on a schedule, whatever ARCHITECTURE.md said. The plist is in the repo; loading it is the lead's.
+- The 33 communities whose try the empty credit spent on 2026-12-25 are in the live file as "FAILED at start: exit 1": the new rule cannot tell them from the 7 with no footage of their own. Their logs can (`~/Library/Logs/percho-board-loop/*/<slug>.log`).
+- `stepLines` in `run-community-batch.ts` matches a step's line with `.`, which stops at the `\r` progress is drawn over with: such a step reads "?" in a batch's line and its FAILED is not seen. Left as it is; `failureOf` reads those lines whole.
+- 34 communities with a film on show are no target's row (under five sales a year, or a name the feed files otherwise): their sales are not in the 21.9%. 38 targets share a row with another name of the same place; both count.
+- The feed's "MCDONOUGH" is written "Mcdonough" (`cityName`); joined to the city's row without regard to capitals.
+**Checks**: see the report to the lead for `pnpm check` on the branch.
+**Next steps** (the lead's, after the merge): `db push`; `film:targets --apply` once; `film:queue --coverage`; restart the board loop so it runs this code; load `com.percho.fmls-stats` if the list is to follow the sales daily. Widening a loop is one argument in its plist, on the owner's word.
 ## 2026-12-25 22:10 UTC — phase1305: the small jobs with words are the Codex plan's — a place's sentence, a line without a removed place, a track's title; the photo reading asks for no narration
 
 **Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」; of the two photo readings 「读图和tag是一类工作吗？如果是让gemini的专有模型更有性价比」 — they are, and both stay on Gemini's cheapest; of the line reworded when a place is taken out 「删除地方改词本来是怎么做的 你的推荐是什么」. Part, layer: places around (page); the lines (lines); the photo reading (pictures). Second phase of the pipeline upgrade.
@@ -46,6 +78,30 @@ rotation, not on the way in.
 - Not here: a community's research and plan started from the admin page still run on Vercel with Gemini, and the dormant Gemini and Claude branches of narration and `askLong` — the next phase, once the metro area's tables are in (the same files).
 **Checks**: `pnpm check` and `next build` on the merge result.
 **Next steps**: the admin chips to the Mac and the last branches out; outpainting, the replicated voice and the portrait into a ledger with the worker's next change.
+
+## 2026-12-25 21:35 UTC — phase1303: a metro area has its own tables — a third kind of film, the country's list of 107, and the move of the two there are
+
+**Owner**, of the plan's table: 「都会区要有自己的表」 (an area had been a row of `cities` told apart by its geo unit, phase1262), and of the areas added one by one by hand: 「要cover全国范围」. Phase B of the pipeline upgrade; built on a branch for the lead to merge.
+**Objective**: nothing of an area in `cities` / `city_*` any more; the national list as rows; the two areas there are carried over with their films and boards as they stand.
+**Actions**
+- *Migration* `20261225220000_metro_areas.sql` (additive): `metro_areas` — every column of `cities` a borrowed step reads (all but `geo_unit_id`) and its own: the Census CBSA code and name, `states[]`, `counties[]` (FIPS), core city, population and rank; `inactive` by default. `metro_area_tour_runs`, `_pois`, `_poi_photos`, `_tour_assemblies` mirrored from the city tables as they stand today (the later alters folded in), RLS and policies name for name. `film_boards`: kind `area`, `metro_area_id`, its paired check, its one-open-board index. `database.types.ts` by hand.
+- *Scope* (`tour-steps/scope.ts`): `AREA_TOUR`, `tourScopeOf(kind)`, and two helpers. **`filmedAsCity(scope)`** is the one question a step asks where it used to ask "is this a city?" and an area was one. **`cityTablesOf(scope)`** hands a city's step the city's tables or the area's own, typed as the city's. `entity-scope.ts` has `AREA_SCOPE` for the photo fetch.
+- *Steps an area borrows* read their tables from the run's scope: research, resolve, photos, filter, fingerprint (and its scenes), `area-homes`, `area-script`, `planCityFilm`, the plan's music and narration reads, generate; `readCityPhotoPool`, the photo ruling store, `ensureCityPlace`, `writeProfile` and `keepCityShots` take a scope (a city's by default). `putOnShow` refuses an area.
+- *Review*: a board's kind is its film's (`BoardKind = TourKind`); /review's level is the board's kind; a send-back writes the area's own rulings; the Mac runs an area board with `--area` and still asks nothing of `live`.
+- *Commands*: `pnpm tour <slug> --area …` (`--city` on a row left in `cities` from before is refused, with the reason); `film:review board … --area`; `area:add` writes `metro_areas`.
+- *Around it*: the render worker claims and reclaims `metro_area_tour_assemblies` and cuts them as a city's; Stream's reference list reads them (an unread table would offer the cut a reviewer is looking at for deletion); the queue page, the music in use and the film translation know them.
+- *The list*: `scripts/admin/build-metro-areas.py` reads two Census files (the metro population estimates, vintage 2025, and the places gazetteer) and writes `scripts/admin/data/metro-areas.json` — the 100 largest metropolitan statistical areas and the largest of each state they do not reach (AK, ME, MT, ND, SD, VT, WY): **107 of 387**, each with its code, counties and the point of its first principal city. `lib/cities/metro-areas.ts` names them ("Greater <first city>", nineteen said otherwise: Chicagoland, Twin Cities, Inland Empire …) and says what a seed may change. `pnpm area:seed` is dry by default.
+- *The move*: `scripts/admin/move-areas-to-own-tables.ts`, dry by default, copies each area row of `cities` and its runs, places, rulings and cuts with their ids and turns its boards into kind `area` in place. Dry run against production: Greater Atlanta 1 run, 153 places, 555 rulings, 2 cuts, 5 boards (v5 on show); Greater Seattle 3, 88, 628, 2, 5.
+**Decisions**
+- Named `metro_areas`, not `areas`: `area_metrics` and `lib/areas/` are about counties and districts.
+- A mirror the city's steps can read by its name alone, rather than a second set of steps: the film is a city film's from `photos` on (phase1262), and the mirrored-table pattern is the repo's (phase318).
+- The move copies and deletes nothing: the old rows are the owner's to let go. Until they go, three filters keep them out of the cities' lists (`isAreaUnit`, now only that).
+- The seed never writes a name, a slug, a status or a script over; the Census Bureau's own fields it refreshes; a point only where there is none.
+- Names are a first pass for a card that is not built: a name set on a row stays.
+**Issues**: between the deploy and `db push` /review reads a column that is not there yet (`film_boards.metro_area_id`): the migration goes on within the build's minutes. The render workers are restarted after it, not before.
+**Not changed, on purpose**: the city-only steps still refuse anything but a city (`profile`, `shots`, `commons`, `cards`, `section`, `page`, `story`); the admin's city pages, the Jobs page and the share cuts know no area (it has no admin page and is never on show); the dead re-cut route.
+**Checks**: types (web and scripts), tests (web 3,044 with 20 new: the scope, the list, the seed, the move), the worker's queue test, lint clean on what this touched.
+**Next steps** (the lead's, after the merge): `db push`; `move-areas-to-own-tables.ts --apply`; `area:seed --apply` (finds the two by slug, adds 105); restart the render workers; the owner's word on the two old `cities` rows.
 
 ## 2026-12-25 21:25 UTC — phase1302: the content pipeline as one table — its parts, their layers, a version for every prompt and rule set, a stamp for every making
 

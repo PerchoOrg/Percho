@@ -4,6 +4,7 @@
  */
 import { appliedBox, findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
+import { filmedAsCity } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
 
@@ -71,7 +72,7 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
 
   // A city's shots come from its script by way of the plan, not from resolve
   // (phase886): only a community's need resolve's places.
-  if (run.scope.kind !== 'city' && !resolve?.resolved?.length)
+  if (!filmedAsCity(run.scope) && !resolve?.resolved?.length)
     return { error: 'no_resolved', message: 'Run the resolve step first.' };
 
   // The plan is the shot list (orchestration layer, 2026-08-17). Generate no

@@ -12,7 +12,7 @@
 import { type PoiActor, fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { chainOf } from '../chains';
-import { idColumnOf, ownerOf, poisTableOf } from './scope';
+import { filmedAsCity, idColumnOf, ownerOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
 /**
@@ -599,9 +599,7 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
   if (!resolve?.resolved?.length) {
     return { error: 'no_resolved', message: 'Run the resolve step first.' };
   }
-  const area =
-    (run.step_results.agent_research as { community?: { area?: boolean } } | undefined)?.community
-      ?.area === true;
+  const area = run.scope.kind === 'area';
 
   // Claim the step before the first fetch. Until now the earliest write was the
   // 'tagging' one below — minutes in — so a death during the fetch loop (Vercel
@@ -730,12 +728,12 @@ export async function runPhotos(sb: TourDb, run: RunRow, actor: PoiActor = 'user
       // first eight cities were topped up to ten by hand).
       max: area
         ? AREA_PHOTOS_PER_PLACE
-        : run.scope.kind === 'city'
+        : filmedAsCity(run.scope)
           ? CITY_PHOTOS_PER_PLACE
           : poi.bucket === 'amenities'
             ? 10
             : 3,
-      ...(run.scope.kind === 'city' ? { topUp: true } : {}),
+      ...(filmedAsCity(run.scope) ? { topUp: true } : {}),
       actor,
     });
     results[poi.place_id] = r;

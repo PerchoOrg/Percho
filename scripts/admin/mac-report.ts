@@ -619,7 +619,10 @@ async function runBoardCommand(
     return;
   }
   const { board, slug, placeId } = asked;
-  const city = board.kind === 'city';
+  // Made the city film's way: a city's board, or a metro area's (its own
+  // kind and tables since phase1303).
+  const area = board.kind === 'area';
+  const city = board.kind !== 'community';
   const refused =
     cmd.target === 'render' || cmd.target === 'replan' ? await refusedOn(db, board) : [];
   const target = cmd.target === 'render' && refused.length > 0 ? 'replan' : cmd.target;
@@ -631,13 +634,6 @@ async function runBoardCommand(
   }
   // An area's film (phase1262) is cut for a look and put on no card: the app
   // has no place for it yet, so nothing of `live` is asked for it.
-  const { isAreaUnit } = await import('../../apps/web/lib/cities/area-research.js');
-  const area =
-    city &&
-    isAreaUnit(
-      (await db.from('cities').select('geo_unit_id').eq('id', placeId).maybeSingle()).data
-        ?.geo_unit_id,
-    );
   const stopped = async (message: string) => {
     await finish(false, message);
     await db
@@ -683,7 +679,8 @@ async function runBoardCommand(
           : live;
   /** Runs one command; what stopped it, or null when it went through. */
   const failure = (command: string[], minutes: number): string | null => {
-    const run = spawnSync('pnpm', ['--silent', ...command, ...(city ? ['--city'] : [])], {
+    const which = area ? ['--area'] : city ? ['--city'] : [];
+    const run = spawnSync('pnpm', ['--silent', ...command, ...which], {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       timeout: minutes * 60_000,

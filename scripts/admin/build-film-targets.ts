@@ -1,27 +1,40 @@
 /**
- * Mark a phase's film targets: the top cities by homes sold in their
- * communities, and those communities, written to `film_targets` (phase729).
+ * Count the film targets: every community that sells five homes a year and is
+ * one place, and every city the feed files sales under, each with its share
+ * of a year's FMLS sold volume and its rank by it — written to `film_targets`
+ * (phase729; one list, counted, since phase1304).
  *
- * Owner 2026-12-06: 「把这些city和community标记为我们第一阶段需要target的视频卡片」
- * — the top twenty cities (his 「b」), names cleaned before they go in
- * (「处理好了再加他们」). Which names are one place, and which city a
- * community is filed under, is `apps/web/lib/fmls-stats/targets.ts` (tested).
+ * Owner 2026-12-06: 「把这些city和community标记为我们第一阶段需要target的视频卡片」;
+ * and 2026-12-25, of lists written by hand a phase at a time:
+ * 「要按照fmls的覆盖率」. So there is one list, in the order of what each place
+ * sells, and what Percho covers of FMLS is the sum of the shares of the places
+ * with a film (`pnpm film:queue --coverage`). Which names are one place, and
+ * which city a community is filed under, is `apps/web/lib/fmls-stats/targets.ts`
+ * (tested), as before.
  *
  * Reads no feed of its own: it counts the closed sales `fmls:stats` left in
  *   ~/Library/Caches/percho-fmls-stats/closed-<from>.json
- * so run that first when the list should follow newer sales. A phase's list
- * is a decision, not a daily figure — nothing re-runs this on a schedule, and
- * `--apply` replaces the phase's rows with what it counts now.
+ * and `fmls:stats --apply --targets` runs it when it has read them, so the
+ * list follows the sales with that job.
  *
- * Usage (repo-root .env.local: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY):
- *   pnpm --filter @percho/web film:targets                 # count, print
+ * What `--apply` does (`mergeCount`, tested) — one upsert by (kind, name,
+ * county), nothing deleted, safe to run every day:
+ *   · a row on the list gets today's figures, its `share`, its rank among all
+ *     (`overall_rank`) and the Percho row the queues settle on for it
+ *     (`row_id`). `phase` — which list it was first written on — the `rank` it
+ *     had there and `community_id` (read by the plan step) stay as they are;
+ *   · a community or city found new is written on list 4. The jobs that go
+ *     down the list keep to what their plist says (`--lists`,
+ *     `--through-rank`): a new row is filmed when the owner widens them;
+ *   · a row the list no longer holds (under five sales a year, a name counted
+ *     into another) is kept with what was made for it, loses its rank and
+ *     keeps a share: no queue offers it, and a film it has still counts.
+ *
+ * Usage (from apps/web; the environment is the reference worktree's, or the
+ * repo-root .env.local: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY):
+ *   pnpm --filter @percho/web film:targets                 # count, print what would change and the coverage
  *   pnpm --filter @percho/web film:targets --dropped       # …and the names left out
- *   pnpm --filter @percho/web film:targets --apply         # …and write phase 1
- *   pnpm --filter @percho/web film:targets --phase 2 [--apply]
- *                      # the communities of every OTHER city, by the same rule (phase1230):
- *                      # written as phase 2, communities only; phase 1 is not touched
- *   pnpm --filter @percho/web film:targets --phase 3 [--apply]
- *                      # the communities of any city that sell five to ten a year (phase1233)
+ *   pnpm --filter @percho/web film:targets --apply         # …and write
  *
  * DRY RUN BY DEFAULT.
  */
@@ -29,25 +42,26 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
 import type { PerchoCommunity, StatsRow } from '../../apps/web/lib/fmls-stats/build.js';
-import { buildTargets } from '../../apps/web/lib/fmls-stats/targets.js';
+import { coverageRows, readPlaceStates } from '../../apps/web/lib/fmls-stats/coverage-read.js';
+import { coverageLines, coverageOf } from '../../apps/web/lib/fmls-stats/coverage.js';
+import {
+  COUNTED_LIST,
+  type StoredTarget,
+  countTargets,
+  mergeCount,
+} from '../../apps/web/lib/fmls-stats/targets.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { readQueueWorld, targetDb } from './target-queue-rows.js';
 
 const APPLY = process.argv.includes('--apply');
 const DROPPED = process.argv.includes('--dropped');
-const PHASE = process.argv.includes('--phase')
-  ? Number(process.argv[process.argv.indexOf('--phase') + 1])
-  : 1;
-if (PHASE !== 1 && PHASE !== 2 && PHASE !== 3) {
-  console.error('--phase is 1, 2 or 3');
-  process.exit(1);
-}
 /** Five years of the live feed is ~375,000 sales. */
 const MIN_CLOSED = 200_000;
 const CACHE_DIR = join(homedir(), 'Library', 'Caches', 'percho-fmls-stats');
 
-// Fill missing vars from .env.local (run from apps/web, as the usage says).
+// Fill missing vars from .env.local (run from apps/web, as the usage says);
+// `targetDb` reads the reference worktree's for what is still missing.
 for (const p of ['../../.env.local', '.env.local']) {
   if (!existsSync(p)) continue;
   for (const m of readFileSync(p, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
@@ -57,13 +71,7 @@ for (const p of ['../../.env.local', '.env.local']) {
     }
   }
 }
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) {
-  console.error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not found in .env.local');
-  process.exit(1);
-}
-const sb = createClient(url, key, { auth: { persistSession: false } });
+const sb = targetDb();
 
 const millions = (v: number) => `$${Math.round(v / 1e6)}M`;
 
@@ -83,88 +91,114 @@ async function main() {
   // The last month the cache holds: its newest window starts on that month's 16th.
   const lastMonth = files.sort().at(-1)?.slice(7, 14) ?? '';
 
-  const percho = await readAllPages<PerchoCommunity>((from, to) =>
-    sb
-      .from('communities')
-      .select('id, name, county, lat, lng')
-      .eq('status', 'active')
-      .order('id')
-      .range(from, to),
+  const [percho, stored, world, cityRows] = await Promise.all([
+    readAllPages<PerchoCommunity>((from, to) =>
+      sb
+        .from('communities')
+        .select('id, name, county, lat, lng')
+        .eq('status', 'active')
+        .order('id')
+        .range(from, to),
+    ),
+    // Every column: before the migration of phase1304 a row has no share or rank, and reads as never counted.
+    readAllPages<Partial<StoredTarget> & StoredTarget>((from, to) =>
+      sb.from('film_targets').select('*').order('id').range(from, to),
+    ),
+    readQueueWorld(sb),
+    sb.from('cities').select('id, name'),
+  ]);
+  if (cityRows.error) throw new Error(`cities: ${cityRows.error.message}`);
+  const cityId = new Map<string, string>(
+    (cityRows.data ?? []).map((c: { id: string; name: string }) => [c.name.toLowerCase(), c.id]),
   );
-  const { data: cityRows, error: cityError } = await sb.from('cities').select('id, name');
-  if (cityError) throw new Error(`cities: ${cityError.message}`);
-  const cityId = new Map((cityRows ?? []).map((c) => [c.name.toLowerCase(), c.id]));
 
-  const built = buildTargets({ closed, lastMonth, percho });
-  const { dropped } = built;
-  // Phase 2 is the same communities in the cities phase 1 did not take, phase 3
-  // the smaller ones of every city; neither has city rows.
-  const cities = PHASE === 1 ? built.cities : [];
-  const communities = PHASE === 1 ? built.communities : PHASE === 2 ? built.beyond : built.smaller;
-  console.error(
-    `[film-targets] phase ${PHASE}, five years to ${lastMonth}: ${cities.length} cities, ${communities.length} communities ` +
-      `(${communities.filter((c) => c.communityId).length} in Percho), ${dropped.length} names left out`,
+  const count = countTargets({ closed, lastMonth, percho });
+  const at = new Date().toISOString();
+  const { rows, added, offList } = mergeCount(
+    stored.map((t) => ({
+      phase: t.phase,
+      kind: t.kind,
+      fmls_key: t.fmls_key,
+      name: t.name,
+      county: t.county,
+      city: t.city,
+      form: t.form,
+      rank: t.rank,
+      sales_per_year: Number(t.sales_per_year),
+      volume_per_year: Number(t.volume_per_year),
+      lat: t.lat,
+      lng: t.lng,
+      community_id: t.community_id,
+      city_id: t.city_id,
+      share: t.share ?? null,
+      overall_rank: t.overall_rank ?? null,
+      row_id: t.row_id ?? null,
+      counted_at: t.counted_at ?? null,
+    })),
+    count,
+    {
+      at,
+      rowOf: (t) => world.rowOf(t)?.id ?? null,
+      cityId: (name) => cityId.get(name.toLowerCase()) ?? null,
+    },
   );
-  for (const c of cities) {
-    console.error(
-      `  ${String(c.rank).padStart(2)} ${c.name.padEnd(16)} ${String(c.communities).padStart(4)} communities ` +
-        `${String(c.salesPerYear).padStart(5)} sales/yr ${millions(c.volumePerYear).padStart(7)}/yr` +
-        `${cityId.has(c.name.toLowerCase()) ? '  (city in Percho)' : ''}`,
-    );
+
+  const listed = (kind: string) => rows.filter((r) => r.kind === kind && r.overall_rank !== null);
+  const say = (line: string) => console.error(`[film-targets] ${line}`);
+  say(
+    `five years to ${lastMonth}; a year is ${count.year.sales.toLocaleString('en-US')} sales, ${millions(count.year.volume)} ` +
+      `(the last twelve months ${count.twelveMonths.sales.toLocaleString('en-US')}, ${millions(count.twelveMonths.volume)})`,
+  );
+  say(
+    `${listed('community').length} communities (${listed('community').filter((r) => r.row_id).length} with a Percho row) and ` +
+      `${listed('city').length} cities (${listed('city').filter((r) => r.city_id).length} in Percho) on the list; ` +
+      `${count.dropped.length} names left out`,
+  );
+  const lists = [1, 2, 3, COUNTED_LIST].map(
+    (p) =>
+      `list ${p}: ${rows.filter((r) => r.phase === p && r.overall_rank !== null).length} on, ` +
+      `${rows.filter((r) => r.phase === p && r.overall_rank === null).length} off`,
+  );
+  say(`${stored.length} rows there now → ${rows.length}: ${added} new, ${offList} off the list`);
+  say(lists.join(' · '));
+  for (const r of rows.filter((x) => x.phase === COUNTED_LIST).slice(0, 12)) {
+    say(`  new: #${r.overall_rank} ${r.name} (${r.kind === 'city' ? 'city' : r.city})`);
+  }
+  for (const r of rows.filter((x) => x.overall_rank === null).slice(0, 12)) {
+    say(`  off: ${r.name} (${r.kind === 'city' ? 'city' : r.city}), list ${r.phase} #${r.rank}`);
   }
   if (DROPPED) {
-    for (const d of dropped) {
-      console.error(
+    for (const d of count.dropped) {
+      say(
         `  left out: ${d.name} (${d.city}, ${d.county}) ${d.salesPerYear.toFixed(0)}/yr — ${d.why}`,
       );
     }
   }
-  if (!APPLY) {
-    console.error('[film-targets] dry run — pass --apply to write.');
-    return;
+
+  // What the films cover, of the list as it would be written.
+  const states = await readPlaceStates(sb);
+  const coverage = coverageRows(rows, states);
+  for (const kind of ['community', 'city'] as const) {
+    const ofKind = coverage.filter((r) => r.kind === kind);
+    for (const line of coverageLines(kind, coverageOf(ofKind))) console.error(line);
   }
 
-  const rows = [
-    ...cities.map((c) => ({
-      phase: PHASE,
-      kind: 'city',
-      fmls_key: c.name.toLowerCase(),
-      name: c.name,
-      county: '',
-      city: c.name,
-      form: null,
-      rank: c.rank,
-      sales_per_year: c.salesPerYear,
-      volume_per_year: c.volumePerYear,
-      lat: null,
-      lng: null,
-      community_id: null,
-      city_id: cityId.get(c.name.toLowerCase()) ?? null,
-    })),
-    ...communities.map((c) => ({
-      phase: PHASE,
-      kind: 'community',
-      fmls_key: c.fmlsKey,
-      name: c.name,
-      county: c.county,
-      city: c.city,
-      form: c.form,
-      rank: c.rank,
-      sales_per_year: c.salesPerYear,
-      volume_per_year: c.volumePerYear,
-      lat: c.lat,
-      lng: c.lng,
-      community_id: c.communityId,
-      city_id: null,
-    })),
-  ];
-  const { error: clearError } = await sb.from('film_targets').delete().eq('phase', PHASE);
-  if (clearError) throw new Error(`clear phase ${PHASE}: ${clearError.message}`);
-  for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await sb.from('film_targets').insert(rows.slice(i, i + 500));
-    if (error) throw new Error(`insert: ${error.message}`);
+  if (!APPLY) {
+    say('dry run — pass --apply to write.');
+    return;
   }
-  console.error(`[film-targets] wrote ${rows.length} rows for phase ${PHASE}`);
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await sb
+      .from('film_targets')
+      .upsert(rows.slice(i, i + 500), { onConflict: 'kind,fmls_key,county' });
+    if (error) {
+      const unpushed = /share|overall_rank|row_id|counted_at|no unique/i.test(error.message);
+      throw new Error(
+        `upsert at row ${i}: ${error.message}${unpushed ? ' — the migration of phase1304 is not applied (`pnpm db:push`)' : ''}`,
+      );
+    }
+  }
+  say(`wrote ${rows.length} rows`);
 }
 
 main().catch((err) => {

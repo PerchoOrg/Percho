@@ -3,11 +3,14 @@ import {
   type QueueRow,
   type QueueTarget,
   heldBecause,
+  inReach,
   kmBetween,
   nearlySameName,
   ownRowFarther,
+  parseReach,
   pickRow,
   queueTargets,
+  reachLine,
   sameName,
   settleRow,
   tidyName,
@@ -242,5 +245,45 @@ describe('queueTargets', () => {
     expect(noAtlanta.ready.map((t) => t.name)).toEqual(['B', 'A']);
     const only = queueTargets({ ...input([a, b, atl]), onlyCities: new Set(['atlanta']) });
     expect(only.ready.map((t) => t.name)).toEqual(['Chastain Park']);
+  });
+});
+
+describe('a job’s reach down the list', () => {
+  const first = { lists: [1] };
+
+  it('is what the job had before, until its arguments say otherwise', () => {
+    expect(parseReach([], first)).toEqual({ lists: [1] });
+    expect(parseReach(['--per-hour', '6'], first)).toEqual({ lists: [1] });
+    expect(parseReach(['--lists', '1,2'], first)).toEqual({ lists: [1, 2] });
+    expect(parseReach(['--through-rank', '900'], first)).toEqual({ throughRank: 900 });
+    // A rank wins over lists; a word that is no number changes nothing.
+    expect(parseReach(['--lists', '1,2', '--through-rank', '900'], first)).toEqual({
+      throughRank: 900,
+    });
+    expect(parseReach(['--through-rank', 'all'], first)).toEqual({ lists: [1] });
+    expect(parseReach(['--lists', 'x'], first)).toEqual({ lists: [1] });
+  });
+
+  it('reads another job’s reach by its own names', () => {
+    const argv = ['--through-rank', '3000', '--boards-through-rank', '900'];
+    expect(parseReach(argv, { lists: [1, 2, 3] })).toEqual({ throughRank: 3000 });
+    expect(parseReach(argv, first, 'boards-')).toEqual({ throughRank: 900 });
+    expect(parseReach(['--through-rank', '3000'], first, 'boards-')).toEqual({ lists: [1] });
+  });
+
+  it('keeps to the lists a row was first on, or to a rank among all', () => {
+    expect(inReach({ phase: 1, overallRank: 2000 }, first)).toBe(true);
+    expect(inReach({ phase: 4, overallRank: 3 }, first)).toBe(false);
+    expect(inReach({ phase: 4, overallRank: 3 }, { throughRank: 900 })).toBe(true);
+    expect(inReach({ phase: 1, overallRank: 901 }, { throughRank: 900 })).toBe(false);
+    // Never counted, or let go by the list: no rank to be within.
+    expect(inReach({ phase: 1, overallRank: null }, { throughRank: 900 })).toBe(false);
+    expect(inReach({ phase: 1, overallRank: null }, first)).toBe(true);
+  });
+
+  it('says itself in a line', () => {
+    expect(reachLine(first)).toBe('list 1');
+    expect(reachLine({ lists: [1, 2, 3] })).toBe('lists 1, 2, 3');
+    expect(reachLine({ throughRank: 900 })).toBe('to rank 900');
   });
 });

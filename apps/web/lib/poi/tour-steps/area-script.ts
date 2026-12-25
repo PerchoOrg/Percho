@@ -5,8 +5,9 @@
  * An area — "Greater Atlanta" — is told to someone moving there, in five
  * chapters of its own (`AREA_FILM_SECTIONS`; owner 2026-12-24: 「这五章可以作为
  * 影片」). Everything after this step is a city film's: the script is stored
- * as `cities.profile.film`, and `plan`, the clips and the cut read it as they
- * read a city's — the tour's own orchestration, never a second one.
+ * as the area's `profile.film` (`metro_areas`, its own table since
+ * phase1303), and `plan`, the clips and the cut read it as they read a
+ * city's — the tour's own orchestration, never a second one.
  *
  * What is this film's own, and the owner's:
  *   · a picture every three or four seconds — his word on the sample drawn
@@ -46,6 +47,7 @@ import {
   unknownFigures,
   writeProfile,
 } from './city-script';
+import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 /** Photos of one place the writer is offered. */
@@ -402,7 +404,7 @@ export function settleAreaLines(
 }
 
 /**
- * An area's `cities.profile`. Only `film` is real: an area has no page yet
+ * An area's `profile`, in a city's shape. Only `film` is real: an area has no page yet
  * (owner 2026-12-24: 「先做视频本身 review过后再做explore 页面」), so the page's
  * parts are empty until that page is made.
  */
@@ -429,8 +431,11 @@ function areaProfile(area: { name: string; state: string }, research: AreaResear
 }
 
 export async function runAreaScript(sb: TourDb, run: RunRow) {
+  if (run.scope.kind !== 'area') {
+    return { error: 'not_supported', message: "This script is an area film's step." };
+  }
   const { data: area } = await sb
-    .from('cities')
+    .from(cityTablesOf(run.scope).place)
     .select('id, slug, name, state')
     .eq('id', run.entity_id)
     .maybeSingle();
@@ -451,6 +456,7 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
     run.entity_id,
     area.name,
     (run.step_results.fingerprint as { scenes?: SceneMap } | undefined)?.scenes,
+    run.scope,
   );
   const borrowed = run.step_results.listings as
     | { homes?: AreaHome[]; lent?: AreaLentPlace[] }
@@ -563,7 +569,7 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
         shots: l.shots.length,
       })),
     };
-    await writeProfile(sb, run.entity_id, data);
+    await writeProfile(sb, run.entity_id, data, run.scope);
     await saveStep(sb, run, 'script', summary);
     return { ok: true, ...summary };
   }

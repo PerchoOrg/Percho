@@ -161,6 +161,9 @@ describe('toSwap', () => {
     expect(toSwap(shown, before)).toEqual(['b']);
     expect(toSwap({ ...shown, kind: 'city' }, before)).toEqual([]);
     expect(toSwap({ ...shown, kind: 'city' }, after)).toEqual(['b']);
+    // An area's board is re-planned the city's way (phase1303).
+    expect(toSwap({ ...shown, kind: 'area' }, before)).toEqual([]);
+    expect(toSwap({ ...shown, kind: 'area' }, after)).toEqual(['b']);
     expect(toSwap(shown, new Map())).toEqual([]);
   });
 });
