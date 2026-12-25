@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { OwnLines } from './own-lines';
-import { type FactsToPlain, factsKey, inPlainWords } from './plain-facts';
+import { type FoundFact, answerId, foundFacts, wordFacts } from './plain-facts';
 
-const fact = (line: string, why = 'One plain sentence.', source = 'https://example-hoa.org') => ({
-  line,
-  why,
-  source,
-});
-const place = (slug: string, lines: Partial<OwnLines>): FactsToPlain => ({
-  slug,
-  name: slug,
-  lines: { good: [], watch: [], ...lines },
-});
+const fact = (
+  line: string,
+  side: FoundFact['side'] = 'good',
+  source = 'https://example-hoa.org',
+): FoundFact => ({ side, place: 0, line, why: 'One plain sentence.', source });
+const all = (...facts: FoundFact[]) =>
+  facts.map((f, i) => ({ id: `f${i + 1}`, neighbourhood: 'Lake', fact: f }));
 /** Answers the two runs in turn. */
 const says = (...answers: unknown[]) => {
   const prompts: string[] = [];
@@ -23,140 +19,124 @@ const says = (...answers: unknown[]) => {
   return { ask, prompts };
 };
 
-const LAKE = place('lake', {
-  good: [fact('Private 200-acre lake')],
-  watch: [fact('Rentals capped at 15 lots'), fact('Extra access cards cost money')],
+describe('foundFacts', () => {
+  it('keeps every fact that says something and names its page, in its place', () => {
+    expect(
+      foundFacts({
+        good: [{ line: 'A lake', why: 'It is private.', source: 'https://a.org' }, { line: 'x' }],
+        watch: [{ line: 'One gate', why: 'On Bell Road.', source: 'https://a.org' }],
+      }),
+    ).toEqual([
+      { side: 'good', place: 0, line: 'A lake', why: 'It is private.', source: 'https://a.org' },
+      { side: 'watch', place: 0, line: 'One gate', why: 'On Bell Road.', source: 'https://a.org' },
+    ]);
+    expect(foundFacts({})).toEqual([]);
+  });
+
+  it('knows an answer again when its keys come back in another order', () => {
+    const a = foundFacts({ good: [{ line: 'A lake', why: 'w', source: 's' }] });
+    const b = foundFacts({ good: [{ why: 'w', source: 's', line: 'A lake' }] });
+    expect(answerId(a)).toBe(answerId(b));
+    expect(answerId(a)).not.toBe(
+      answerId(foundFacts({ watch: [{ line: 'A lake', why: 'w', source: 's' }] })),
+    );
+  });
 });
 
-describe('inPlainWords', () => {
-  it('keeps the reworded line with the page it came from, and drops what is not worth one', async () => {
+describe('wordFacts', () => {
+  it('words every fact, and marks the one that is off the page instead of losing it', async () => {
     const { ask } = says(
       [
         {
-          id: 'lake/good/0',
-          keep: true,
+          id: 'f1',
           side: 'good',
           line: 'Sail on a private lake',
           why: 'It covers 200 acres.',
+          off: '',
         },
         {
-          id: 'lake/watch/0',
-          keep: true,
+          id: 'f2',
           side: 'watch',
-          line: "You can't rent it out the first year",
-          why: 'Only 15 homes can be rented out.',
+          line: 'You pay dues four times a year',
+          why: 'In January.',
+          off: 'means nothing',
         },
-        { id: 'lake/watch/1', keep: false, reason: 'key cards rarely matter' },
+        { id: 'f3', side: 'good', line: 'You can skip the dues', why: 'Joining is optional.' },
       ],
       [
-        { id: 'lake/good/0', verdict: 'ok' },
         {
-          id: 'lake/watch/0',
+          id: 'f1',
           verdict: 'fix',
-          line: 'Only 15 homes can be rented out',
-          why: 'You need a permit from the HOA.',
+          line: 'Sail on a private 200-acre lake',
+          why: 'For homeowners.',
         },
+        { id: 'f2', verdict: 'ok' },
+        { id: 'f3', verdict: 'unclear', wrong: 'some homes only' },
       ],
     );
-    expect((await inPlainWords([LAKE], ask)).get('lake')).toEqual({
-      good: [fact('Sail on a private lake', 'It covers 200 acres.')],
-      watch: [fact('Only 15 homes can be rented out', 'You need a permit from the HOA.')],
+    const words = await wordFacts(
+      all(
+        fact('Private 200-acre lake'),
+        fact('Quarterly dues', 'watch'),
+        fact('Voluntary dues', 'watch'),
+      ),
+      ask,
+    );
+    expect(Object.fromEntries(words)).toEqual({
+      f1: {
+        plain_side: 'good',
+        plain_line: 'Sail on a private 200-acre lake',
+        plain_why: 'For homeowners.',
+        left_out: null,
+      },
+      f2: {
+        plain_side: 'watch',
+        plain_line: 'You pay dues four times a year',
+        plain_why: 'In January.',
+        left_out: 'means nothing',
+      },
+      f3: {
+        plain_side: 'good',
+        plain_line: 'You can skip the dues',
+        plain_why: 'Joining is optional.',
+        left_out: 'unclear',
+      },
     });
   });
 
-  it('drops what the check drops, and moves a fact that was on the wrong side', async () => {
+  it('does not ask for one the rules refuse as found, and refuses one as worded', async () => {
+    const { ask, prompts } = says(
+      [{ id: 'f2', side: 'good', line: 'Walk on safe streets', why: 'Few cars.' }],
+      [{ id: 'f2', verdict: 'ok' }],
+    );
+    const words = await wordFacts(
+      all(fact('A lake', 'good', 'https://www.zillow.com/x'), fact('Quiet streets')),
+      ask,
+    );
+    expect(words.get('f1')?.left_out).toBe('rule');
+    expect(words.get('f2')).toMatchObject({ plain_line: 'Walk on safe streets', left_out: 'rule' });
+    expect(prompts[0]).not.toContain('A lake');
+  });
+
+  it('asks for a line longer than a row: it is as it was found', async () => {
+    const long = 'Exterior changes always need approval from the board before work begins';
+    const { ask, prompts } = says([], []);
+    await wordFacts(all(fact(long, 'watch')), ask);
+    expect(prompts[0]).toContain(long);
+  });
+
+  it('leaves out one not answered by both runs, for another time', async () => {
+    const one = { side: 'good', line: 'One', why: 'One.' };
     const { ask } = says(
       [
-        {
-          id: 'a/watch/0',
-          keep: true,
-          side: 'good',
-          line: 'You can skip the dues',
-          why: 'Joining is optional.',
-        },
-        {
-          id: 'a/watch/1',
-          keep: true,
-          side: 'watch',
-          line: 'The road is loud',
-          why: 'It has four lanes.',
-        },
+        { id: 'f1', ...one },
+        { id: 'f2', ...one },
       ],
-      [
-        { id: 'a/watch/0', verdict: 'ok' },
-        { id: 'a/watch/1', verdict: 'drop', wrong: 'the source does not say loud' },
-      ],
+      [{ id: 'f2', verdict: 'ok' }],
     );
-    const a = place('a', { watch: [fact('Voluntary dues'), fact('Four-lane road at edge')] });
-    expect((await inPlainWords([a], ask)).get('a')).toEqual({
-      good: [fact('You can skip the dues', 'Joining is optional.')],
-      watch: [],
-    });
-  });
-
-  it('says a community had nothing worth a line, and does not ask for a check of nothing', async () => {
-    const { ask, prompts } = says([{ id: 'a/good/0', keep: false, reason: 'an egg hunt' }]);
-    const said = await inPlainWords([place('a', { good: [fact('Annual egg hunt')] })], ask);
-    expect(said.get('a')).toEqual({ good: [], watch: [] });
-    expect(prompts).toHaveLength(1);
-  });
-
-  it('leaves out a community whose facts were not all answered by both runs', async () => {
-    const two = [
-      place('a', { good: [fact('One'), fact('Two')] }),
-      place('b', { good: [fact('Three')] }),
-      place('c', { good: [fact('Four')] }),
-    ];
-    const { ask } = says(
-      [
-        { id: 'a/good/0', keep: true, side: 'good', line: 'One', why: 'One.' },
-        { id: 'b/good/0', keep: true, side: 'good', line: 'Three', why: 'Three.' },
-        { id: 'c/good/0', keep: true, side: 'good', line: 'Four', why: 'Four.' },
-      ],
-      [
-        { id: 'a/good/0', verdict: 'ok' },
-        { id: 'c/good/0', verdict: 'ok' },
-      ],
-    );
-    expect([...(await inPlainWords(two, ask)).keys()]).toEqual(['c']);
-    expect(await inPlainWords(two, says('no JSON here').ask)).toEqual(new Map());
-  });
-
-  it('holds the reworded lines to the rules for a line, a playground in one apart', async () => {
-    const a = place('a', { good: [fact('Bell-Boles Park next door'), fact('Quiet streets')] });
-    const { ask } = says(
-      [
-        {
-          id: 'a/good/0',
-          keep: true,
-          side: 'good',
-          line: 'Walk to a park with a playground',
-          why: 'It is 0.3 miles away.',
-        },
-        {
-          id: 'a/good/1',
-          keep: true,
-          side: 'good',
-          line: 'Walk on safe streets',
-          why: 'Few cars.',
-        },
-      ],
-      [
-        { id: 'a/good/0', verdict: 'ok' },
-        { id: 'a/good/1', verdict: 'ok' },
-      ],
-    );
-    expect((await inPlainWords([a], ask)).get('a')?.good.map((g) => g.line)).toEqual([
-      'Walk to a park with a playground',
-    ]);
-  });
-});
-
-describe('factsKey', () => {
-  it('changes with the lines and the name, not with the slug', () => {
-    const key = factsKey(LAKE);
-    expect(factsKey({ ...LAKE, slug: 'other' } as FactsToPlain)).toBe(key);
-    expect(factsKey({ ...LAKE, name: 'Other' })).not.toBe(key);
-    expect(factsKey({ ...LAKE, lines: { ...LAKE.lines, watch: [] } })).not.toBe(key);
+    expect([
+      ...(await wordFacts(all(fact('One'), fact('Two'), fact('Three')), ask)).keys(),
+    ]).toEqual(['f2']);
+    expect(await wordFacts(all(fact('One')), says('no JSON here').ask)).toEqual(new Map());
   });
 });

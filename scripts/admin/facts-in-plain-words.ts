@@ -1,75 +1,56 @@
 /**
- * The facts of the communities a page is being built for, in plain words
- * (phase1276; the rules and the two prompts are `lib/communities/plain-facts.ts`).
+ * Puts the facts of the communities a page is being built for in plain words
+ * (phase1276), and keeps the words beside each fact in `community_facts`
+ * (phase1294). The rules and the two prompts are `lib/communities/plain-facts.ts`.
  *
- * On the Codex plan, ten communities a run. An answer is kept on this Mac by
- * what it was made from, so a page rebuilt from the same research asks for
- * nothing. A run that fails leaves its communities out: the caller keeps what
- * their pages have, and the next build asks again.
+ * On the Codex plan, about forty facts a run. A run that fails leaves its
+ * facts as they were: the caller keeps what their pages have, and the next
+ * build asks again.
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
-import type { OwnLines } from '../../apps/web/lib/communities/own-lines.js';
-import {
-  type FactsToPlain,
-  factsKey,
-  inPlainWords,
-} from '../../apps/web/lib/communities/plain-facts.js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { type FactRow, toWord } from '../../apps/web/lib/communities/facts-store.js';
+import { wordFacts } from '../../apps/web/lib/communities/plain-facts.js';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../../apps/web/lib/insights/codex.js';
 
-const DIR = join(homedir(), '.config', 'percho');
-const FILE = join(DIR, 'facts-plain.json');
-const A_RUN = 10;
+const A_RUN = 40;
 const AT_ONCE = 4;
 
-type Kept = Record<string, OwnLines>;
-const load = (): Kept => (existsSync(FILE) ? (JSON.parse(readFileSync(FILE, 'utf8')) as Kept) : {});
-
-/** Read again before it is written: films are made five at a time, each building a page. */
-function keep(more: Kept): void {
-  mkdirSync(DIR, { recursive: true });
-  const part = `${FILE}.${process.pid}`;
-  writeFileSync(part, `${JSON.stringify({ ...load(), ...more }, null, 1)}\n`);
-  renameSync(part, FILE);
-}
-
-export async function factsInPlainWords(
-  all: readonly FactsToPlain[],
-): Promise<Map<string, OwnLines>> {
-  const kept = load();
-  const out = new Map<string, OwnLines>();
-  const todo: FactsToPlain[] = [];
-  for (const c of all) {
-    const had = kept[factsKey(c)];
-    if (had) out.set(c.slug, had);
-    else todo.push(c);
-  }
-  if (todo.length === 0) return out;
-  console.log(`facts of ${todo.length} communities to put in plain words`);
-  const runs: FactsToPlain[][] = [];
+/** Words `rows` in place and in the table, for the communities named in `names` (id → name). */
+export async function wordRows(
+  sb: SupabaseClient,
+  rows: ReadonlyMap<string, FactRow[]>,
+  names: ReadonlyMap<string, string>,
+): Promise<void> {
+  const todo = [...names].flatMap(([id, name]) =>
+    toWord(rows.get(id) ?? []).map((row) => ({ row, neighbourhood: name })),
+  );
+  if (todo.length === 0) return;
+  console.log(`${todo.length} facts to put in plain words`);
+  const runs: (typeof todo)[] = [];
   for (let i = 0; i < todo.length; i += A_RUN) runs.push(todo.slice(i, i + A_RUN));
-  const one = async (some: readonly FactsToPlain[]) => {
-    const place = some.length === 1 ? some[0]?.name : undefined;
-    const said = await inPlainWords(some, async (prompt) => {
-      const run = await runCodex(prompt, {
-        model: RESEARCH_CODEX_MODEL,
-        search: false,
-        label: 'facts in plain words',
-        listed: false,
-        ...(place ? { place } : {}),
-      });
-      return run.text;
+  const one = async (some: typeof todo) => {
+    const words = await wordFacts(
+      some.map(({ row, neighbourhood }, i) => ({ id: `f${i + 1}`, neighbourhood, fact: row })),
+      async (prompt) =>
+        (
+          await runCodex(prompt, {
+            model: RESEARCH_CODEX_MODEL,
+            search: false,
+            label: 'facts in plain words',
+            listed: false,
+          })
+        ).text,
+    );
+    const at = new Date().toISOString();
+    const done = some.flatMap(({ row }, i) => {
+      const w = words.get(`f${i + 1}`);
+      return w ? [Object.assign(row, w, { worded_at: at })] : [];
     });
-    const more: Kept = {};
-    for (const c of some) {
-      const lines = said.get(c.slug);
-      if (!lines) continue;
-      out.set(c.slug, lines);
-      more[factsKey(c)] = lines;
-    }
-    keep(more);
-    console.log(`  ${said.size} of ${some.length} answered`);
+    const { error } = await sb
+      .from('community_facts')
+      .upsert(done, { onConflict: 'community_id,answer,side,place' });
+    if (error) throw new Error(`community_facts: ${error.message}`);
+    console.log(`  ${done.length} of ${some.length} worded`);
   };
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
@@ -77,10 +58,9 @@ export async function factsInPlainWords(
         try {
           await one(some);
         } catch (err) {
-          console.warn(`  not answered: ${err instanceof Error ? err.message : err}`);
+          console.warn(`  not worded: ${err instanceof Error ? err.message : err}`);
         }
       }
     }),
   );
-  return out;
 }

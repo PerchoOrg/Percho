@@ -2,17 +2,16 @@ import type { TourOwnLine } from '@/lib/ai/community-tour-prompt';
 
 /**
  * What a community has that its neighbours do not, and what an owner lives
- * with — the lines under a place in the side-by-side's "In short" (phase1201).
+ * with — its "Facts" (phase1201; the page's block and the comparison's tab
+ * since phase1210).
  *
- * A community researched since phase1199 is asked for them in its research.
- * The ones filmed before were not; the owner, 2026-12-23, asked whether to go
- * over those: 「补」. `buildOwnLinesPrompt` is that pass — one Codex call a
- * community, from what Percho already holds on it and the association's own
- * pages — and `cleanOwnLines` is the rule both answers are held to before a
- * line is kept.
+ * Here is how they are asked for (`FACTS_ASK`), in a community's research and
+ * alone (`buildFactsPrompt`), and the rules a line is held to before it is
+ * printed (`cleanOwnLines`). What is found is kept in `community_facts` and
+ * put in plain words (`plain-facts.ts`, `facts-store.ts`).
  *
- * Nothing from the listing feed goes into the request: no price, size, year
- * or fee. The page prints those from its own figures.
+ * Nothing from the listing feed goes into a request: no price, size, year or
+ * fee. The page prints those from its own figures.
  */
 
 export interface OwnLines {
@@ -26,7 +25,7 @@ export const OWN_WHY_MAX = 160;
 /** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
 export const OWN_LINES_MAX = 5;
 
-/** How a fact is worded (phase1276): for the pass below, and for the rewording in `plain-facts.ts`. */
+/** How a fact is worded (phase1276; `plain-facts.ts`). */
 export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
   bought a home here. ${OWN_LINE_MAX} characters at most, no full stop. Say what they can do, cannot do, pay, or live next to.
   "Walk to Emory through a tunnel", not "Pedestrian tunnel to Emory". "You can't rent it out for the first year", not
@@ -52,66 +51,63 @@ export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said 
   next to. How many units a building has, the day dues are payable, whom the association hires, a gathering held once
   some years ago.`;
 
-/** In the pass's answer: the line rests on what Percho already held, not on a page. */
+/**
+ * What a community's facts are asked by, in its research and where they are
+ * asked for alone (phase1294). The list was agreed with the owner on ten
+ * communities (phases 1281 and 1286): naming what to look for did not narrow
+ * what came back, and an open question took real estate agents' own pages for
+ * its sources.
+ */
+export const FACTS_ASK = `Up to ${OWN_LINES_MAX} things the place itself has that its neighbours do not ("good"), and
+up to ${OWN_LINES_MAX} an owner lives with ("watch"), the most telling first in each — limits on
+renting, fees or memberships that cost extra, an amenity that is not included,
+a second association with dues of its own, a road or a rail line at an edge,
+one way in and out. Each is a fact about the PLACE in 34 characters or fewer,
+no full stop ("Private 200-acre lake", "Pool is a private club"), with one
+plain sentence of why (120 characters at most) and the page that says it.
+Never who lives there, crime, how good the schools are, a price, a home's size
+or age, a drive time, or the usual amenities (a pool, a clubhouse, tennis
+courts). Never call a school "zoned" for or "assigned" to the place: say how
+near it is. A listing portal's page (Zillow, Redfin, Realtor.com, Homes.com,
+Compass) is not a source. Fewer is fine, none is fine; never guess.
+Look for each of these in turn, and write down what the pages say of it:
+- whether the community itself limits renting a home out: a cap, a shortest
+  lease, a wait before an owner may. Its own rule, not the city's law
+- whether homes are still being built, by whom, and what is planned next to it
+- what the HOA dues take care of (the lawn, outside walls, the roof, internet)
+  and whether they differ by section or by type of home
+- what costs extra: a club, golf, the pool, a boat slip, a fee at the sale
+- what neighbours do together all year: a swim team, a tennis league, clubs,
+  events
+- what is allowed and what is not: pets, fences, parking, boats. That changes
+  to a house need approval is so everywhere: leave it out
+- what stands at its edges: a road, a rail line, a flight path, a park, water`;
+
+/** In an answer of 2026-12-23: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
 
-export function buildOwnLinesPrompt(ctx: {
+/** The facts asked for alone: a filmed community whose research was never asked for them, or found none. */
+export function buildFactsPrompt(ctx: {
   name: string;
   city: string | null;
   state: string | null;
-  /** The stored research answer, as it was written. */
-  research?: string;
-  /** "Convenient (said of 17% of communities nearby); …" */
-  words?: string;
-  /** What the association's dues cover and what costs extra, where researched. */
-  dues?: string;
+  /** Its own website, where Percho has it. */
+  website?: string | null;
 }): string {
   const place = [ctx.city, ctx.state].filter(Boolean).join(', ');
-  return `You are writing two short lists about one neighbourhood for someone choosing
-between it and others; the lists are read side by side with other
-neighbourhoods' lists.
+  return `You are finding what a buyer should know about one neighbourhood before choosing
+it over others near Atlanta.
 
-Neighbourhood: ${ctx.name}${place ? `, ${place}` : ''}
+Neighbourhood: ${ctx.name}${place ? `, ${place}` : ''}${ctx.website ? `\nIts website: ${ctx.website}` : ''}
 
-"good"  — what the place itself has that its neighbours do not.
-"watch" — what an owner lives with: what a local would tell a friend to think
-          twice about before choosing it.
-
-Find its association's or management company's own site, its covenants, FAQ
-and fee pages, and the city's pages about it, and read them. Use the material
-below too.
-
-RULES, all of them hard
-- At most ${OWN_LINES_MAX} lines in each list, the most telling first. Fewer is fine, none is fine. Never pad, never guess.
-${PLAIN_FACT_RULES}
-- "source": the page that says it — or the word "${OWN_SOURCE_MATERIAL}" when the material below does.
-  A listing portal's page (Zillow, Redfin, Realtor.com, Homes.com, Trulia,
-  Compass) is not a source: a line that rests on one is left out.
-- "watch" is things like: limits on renting, fees or
-  memberships that cost extra, an amenity that is not included, a second
-  association with dues of its own, a road or a rail line at an edge, one way
-  in and out, nothing to walk to.
-- Leave a fact out for these two reasons:
-${NOT_WORTH_A_LINE}
-- Never who lives there (age, families, income, ethnicity, religion, "family
-  friendly", "safe"), never crime, never how good the schools are, never a
-  price, a home's size or age, never a drive time, never the usual amenities
-  on their own (a pool, a clubhouse, tennis courts, a playground), no sales
-  words (prestigious, coveted, sought-after, resort-style, top-tier).
-- Never call a school "zoned" for or "assigned" to the place: say how near it is.
-- One fact goes in one list, not both.
+Find its association's, civic group's or management company's own site, its
+covenants, FAQ and fee pages, its builder's page if homes are still sold there,
+and the city's pages about it, and read them. A place with no association has a
+neighbourhood group, a city plan or a parks page. From these:
+${FACTS_ASK}
 
 OUTPUT — JSON only, no fences, no preamble
-{"good":[{"line":"","why":"","source":""}],"watch":[{"line":"","why":"","source":""}]}
-
-MATERIAL Percho already holds
-
-Research notes (JSON, from an earlier pass; distances approximate):
-${ctx.research ? ctx.research.slice(0, 9000) : 'none on file'}
-
-Words residents use for it: ${ctx.words || 'none on file'}
-${ctx.dues ?? ''}
-`;
+{"good":[{"line":"","why":"","source":"the page that says it"}],"watch":[{"line":"","why":"","source":"the page that says it"}]}`;
 }
 
 /** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */
@@ -135,14 +131,26 @@ const unzoned = (s: string) => {
   return out === s ? s : out.charAt(0).toUpperCase() + out.slice(1);
 };
 
-function lineOf(raw: unknown, list: 'good' | 'watch', inPlainWords: boolean): TourOwnLine | null {
+interface As {
+  /** Held to this once and reworded since (`plain-facts.ts`): a park's playground may then stand in a line. */
+  inPlainWords?: boolean;
+  /** As it was found, before it is worded to fit a row. */
+  anyLength?: boolean;
+}
+
+function lineOf(
+  raw: unknown,
+  list: 'good' | 'watch',
+  { inPlainWords, anyLength }: As,
+): TourOwnLine | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const line = unzoned(text(r.line).replace(/\.$/, ''));
   const why = unzoned(text(r.why));
   const source = text(r.source);
-  if (!line || line.length > OWN_LINE_MAX || !why || why.length > OWN_WHY_MAX * 1.25) return null;
+  if (!line || !why) return null;
+  if (!anyLength && (line.length > OWN_LINE_MAX || why.length > OWN_WHY_MAX * 1.25)) return null;
   if (source !== OWN_SOURCE_MATERIAL && !/^https?:\/\//.test(source)) return null;
   if (PORTAL.test(source)) return null;
   if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;
@@ -156,17 +164,14 @@ function lineOf(raw: unknown, list: 'good' | 'watch', inPlainWords: boolean): To
  * PURE. Anything not shaped as asked, over length, resting on a listing
  * portal, about a drive time or about who lives there is left out; a line in
  * both lists stays under "watch".
- *
- * `inPlainWords`: the lines were held to this once and have been reworded
- * since (`plain-facts.ts`). A park's playground may then stand in a line.
  */
-export function cleanOwnLines(raw: unknown, { inPlainWords = false } = {}): OwnLines {
+export function cleanOwnLines(raw: unknown, as: As = {}): OwnLines {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const listOf = (key: 'good' | 'watch'): TourOwnLine[] => {
     const seen = new Set<string>();
     const out: TourOwnLine[] = [];
     for (const item of Array.isArray(r[key]) ? (r[key] as unknown[]) : []) {
-      const line = lineOf(item, key, inPlainWords);
+      const line = lineOf(item, key, as);
       if (!line || seen.has(line.line.toLowerCase())) continue;
       seen.add(line.line.toLowerCase());
       out.push(line);

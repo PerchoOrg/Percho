@@ -27,6 +27,7 @@ import {
   withPages,
 } from '@/lib/cities/city-research';
 import { KIND_BUCKET } from '@/lib/cities/highlights';
+import { factRows, keepFacts } from '@/lib/communities/facts-store';
 import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
@@ -469,7 +470,13 @@ async function cityResearch(
   }
   const asked =
     keptValue !== null
-      ? { ok: true as const, value: keptValue, usage: { input: 0, output: 0, thinking: 0 }, seconds: 0, continued: 0 }
+      ? {
+          ok: true as const,
+          value: keptValue,
+          usage: { input: 0, output: 0, thinking: 0 },
+          seconds: 0,
+          continued: 0,
+        }
       : await askLong(prompt, { model, grounded: true });
   const run = {
     model,
@@ -742,6 +749,18 @@ export async function runResearch(
       'save community website',
       sb.from(run.scope.entityTable).update({ website: site }).eq('id', community.id),
     );
+  }
+
+  // Every fact it found about the community itself, kept as it came (phase1294).
+  // Best-effort like the rest here: the run holds the answer too.
+  if (run.scope.kind === 'community') {
+    const own = (parsed as { gemini_a?: { parsed?: { good?: unknown; watch?: unknown } } }).gemini_a
+      ?.parsed;
+    try {
+      await keepFacts(sb, factRows(community.id, own ?? {}, 'research', research.ran_at));
+    } catch (err) {
+      console.error('[community-tour] keeping the facts failed:', err);
+    }
   }
 
   // List the pages the ingest step could read, NOW — the community's own site
