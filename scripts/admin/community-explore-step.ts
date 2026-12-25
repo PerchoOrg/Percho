@@ -10,21 +10,26 @@
  * with one link and no Safety.
  *
  * What it does, for one community:
- *   1. `community:values`, `:highway`, `:safety`, `:commute` — the data files
- *      (`:commute` since phase1095: the drive to each place of work, which
- *      Search's "Close to work" finds communities by)
+ *   1. `community:values`, `:highway`, `:safety`, `:commute` — what the page
+ *      is computed from (`:commute` since phase1095: the drive to each place
+ *      of work, which Search's "Close to work" finds communities by)
  *   2. `community:profile --apply`
  *   3. a cover from one of the film's own shots when the community has none,
  *      or only the one it was imported with
  *   4. `exploreIssues` — a blocking issue fails the step
  *
- * The data files are shared JSON, so the batch's parallel tours take turns
- * through a lock directory. A county whose parcel service refuses
- * (`community:values`, Gwinnett since 2026-12-02) costs the estimate, which
- * the check reports as a warning, not the page.
+ * 2 and 4 alone are the `page` step (`runPage`, phase1306): the page written
+ * again from what is kept — after its facts were asked anew, say — with no
+ * importer run and no film touched. A change to a page part redoes the page,
+ * never the film (CLAUDE.md §11).
+ *
+ * What the importers find is kept in the database (`community_page_data`),
+ * a row a community, so parallel tours no longer take turns: until phase1306
+ * it was four shared JSON files and a lock directory. A county whose parcel
+ * service refuses (`community:values`, Gwinnett since 2026-12-02) costs the
+ * estimate, which the check reports as a warning, not the page.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -38,31 +43,6 @@ import {
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '../../apps/web');
-const LOCK = '/tmp/percho-explore-step.lock';
-/** A lock older than this was left by a run that died. */
-const STALE_MS = 15 * 60_000;
-
-async function withLock<T>(work: () => Promise<T>): Promise<T> {
-  for (;;) {
-    try {
-      mkdirSync(LOCK);
-      break;
-    } catch {
-      try {
-        if (Date.now() - statSync(LOCK).mtimeMs > STALE_MS) rmSync(LOCK, { recursive: true });
-      } catch {
-        // Released between the two calls; try again.
-      }
-      await new Promise((r) => setTimeout(r, 2_000));
-    }
-  }
-  try {
-    return await work();
-  } finally {
-    rmSync(LOCK, { recursive: true, force: true });
-  }
-}
-
 function script(name: string, args: string[]): { ok: boolean; tail: string } {
   const r = spawnSync('pnpm', ['--silent', name, ...args], { cwd: WEB, encoding: 'utf8' });
   const lines = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n');
@@ -183,18 +163,29 @@ export async function runExplore(sb: SupabaseClient, slug: string): Promise<Expl
       }
     }
   }
-  const applied = await withLock(async () => {
-    for (const name of [
-      'community:values',
-      'community:highway',
-      'community:safety',
-      'community:commute',
-    ]) {
-      const r = script(name, [slug]);
-      if (!r.ok) notes.push(`${name} failed: ${r.tail.slice(0, 120)}`);
-    }
-    return script('community:profile', [slug, '--apply']);
-  });
+  for (const name of [
+    'community:values',
+    'community:highway',
+    'community:safety',
+    'community:commute',
+  ]) {
+    const r = script(name, [slug]);
+    if (!r.ok) notes.push(`${name} failed: ${r.tail.slice(0, 120)}`);
+  }
+  return runPage(sb, slug, { notes, cover: true });
+}
+
+/**
+ * The page written again from what is kept, and the check that it is all
+ * there. `cover`: also give the community a cover from its film when it has
+ * none of its own (the `explore` step's; a page written again leaves it).
+ */
+export async function runPage(
+  sb: SupabaseClient,
+  slug: string,
+  { notes = [], cover = false }: { notes?: string[]; cover?: boolean } = {},
+): Promise<ExploreResult> {
+  const applied = script('community:profile', [slug, '--apply']);
   if (!applied.ok)
     return { error: 'explore_incomplete', message: `community:profile failed: ${applied.tail}` };
 
@@ -204,10 +195,10 @@ export async function runExplore(sb: SupabaseClient, slug: string): Promise<Expl
     .eq('slug', slug)
     .single();
   if (!c) return { error: 'explore_incomplete', message: `no community "${slug}"` };
-  if (!c.cover_storage_path || isImportedCover(c.cover_storage_path as string)) {
-    const cover = await ensureCover(sb, c.id as string);
-    if (/failed|no shots|no file/.test(cover)) notes.push(`cover: ${cover}`);
-    else c.cover_storage_path = cover;
+  if (cover && (!c.cover_storage_path || isImportedCover(c.cover_storage_path as string))) {
+    const made = await ensureCover(sb, c.id as string);
+    if (/failed|no shots|no file/.test(made)) notes.push(`cover: ${made}`);
+    else c.cover_storage_path = made;
   }
   const { blocking, warnings } = exploreIssues(c as Parameters<typeof exploreIssues>[0]);
   if (blocking.length > 0)

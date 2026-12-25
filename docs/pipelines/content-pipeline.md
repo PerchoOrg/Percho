@@ -48,7 +48,7 @@ code.
 | 10 | The lines: narration and cards | Codex | `plan`, `retell` | `script`, `cards`, `section` | `script` | lines |
 | ★ | The board is reviewed on /review | a person | | | | |
 | 11 | Each photograph made a shot | the Mac | `generate` | `generate` | `generate` | pictures |
-| 12 | The page's figures, links and cover | code | `explore` | `page` | — | page |
+| 12 | The page's figures, links and cover | code | `explore`, `page` | `page` | — | page |
 | 13 | Voice, music and the cut | voice model, the Mac | `assemble` | `assemble` | `assemble` | lines |
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
