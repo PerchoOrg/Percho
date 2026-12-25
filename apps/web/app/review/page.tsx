@@ -12,13 +12,13 @@
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   type QueueItem,
-  countToMake,
   readActivity,
   readBoards,
   readQueue,
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
 import { narrow, pageOf, readParams } from '@/lib/review/queue-view';
+import { countToMake, readAnswers, readToMake } from '@/lib/review/research';
 import { createServiceClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
@@ -27,15 +27,24 @@ import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
 import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
+import { ResearchHead, ResearchList, versionOf } from './_components/ResearchList';
 import { readReviewLang } from './read-lang';
 import { type ReviewWords, wordsOf } from './words';
 
 export const dynamic = 'force-dynamic';
 
 /** Kept five minutes: the page reads itself again every twenty seconds. */
-const readToMake = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
+const toMakeCount = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
   revalidate: 300,
 });
+/** Kept ten: every waiting community's prompt is read for it. */
+const toMakeList = unstable_cache(
+  () => readToMake(createServiceClient()),
+  ['review-to-make-list'],
+  {
+    revalidate: 600,
+  },
+);
 
 function status(it: QueueItem, now: number, w: ReviewWords): { text: string; tone: string } | null {
   if (it.error) return { text: w.stopped(it.error), tone: 'text-red-700' };
@@ -135,7 +144,7 @@ export default async function ReviewPage({
   const params = readParams(await searchParams);
   const [items, toMake] = await Promise.all([
     readQueue(sb, me.id, params.view === 'cards'),
-    readToMake().catch((err) => {
+    toMakeCount().catch((err) => {
       console.warn('[review] communities to make not counted', err);
       return null;
     }),
@@ -218,6 +227,27 @@ export default async function ReviewPage({
             <p className="mt-3 mb-0 text-ink2 text-sm">{w.reasonsBecomeRules}</p>
           </div>
         </div>
+      </>
+    );
+  }
+
+  if (params.q === 'make') {
+    const all = await toMakeList();
+    const list = narrow(
+      all.filter((r) => !params.v || versionOf(r.key)?.v === params.v),
+      { ...params, level: undefined },
+    );
+    const cut = pageOf(list, params.page);
+    const details = await readAnswers(
+      sb,
+      cut.items.map((r) => r.id),
+    );
+    return (
+      <>
+        <Tabs on="make" items={items} toMake={all.length} params={params} w={w} />
+        <ResearchHead params={params} all={all} w={w} />
+        <ResearchList items={cut.items} details={details} now={now} w={w} />
+        <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} w={w} />
       </>
     );
   }

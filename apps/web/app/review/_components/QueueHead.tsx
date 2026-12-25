@@ -33,9 +33,8 @@ export const QUEUES: Array<{
 
 /**
  * The queues as count tiles, always on top, so every queue is one tap away on a
- * phone. Before them, how many communities are researched and wait for a board
- * (phase1295): a figure, not a queue — there is nothing to open. Null when it
- * could not be read.
+ * phone. Before them, the communities researched and waiting for a board
+ * (phase1295); null when they could not be counted.
  */
 export function Tabs({
   on,
@@ -55,20 +54,21 @@ export function Tabs({
     queueHref(params, {
       q,
       name: undefined,
+      v: undefined,
       view: params.view === 'activity' ? 'list' : params.view,
     });
+  const tiles = [
+    { key: 'make' as const, n: toMake, act: false },
+    ...QUEUES.map((q) => ({
+      key: q.key,
+      n: items.filter((i) => q.states.includes(i.state)).length,
+      act: q.act,
+    })),
+  ];
   return (
     <div className="mb-3">
       <div className="grid grid-cols-3 gap-1.5 sm:max-w-3xl sm:grid-cols-6">
-        <div
-          title={w.toMake.hint}
-          className="rounded-[10px] border border-line border-dashed px-1 py-2 text-center text-ink2"
-        >
-          <div className="font-semibold text-[22px] leading-none">{toMake ?? '–'}</div>
-          <div className="mt-1 text-[11.5px] leading-tight">{w.toMake.title}</div>
-        </div>
-        {QUEUES.map((q) => {
-          const n = items.filter((i) => q.states.includes(i.state)).length;
+        {tiles.map((q) => {
           const active = on === q.key;
           return (
             <Link
@@ -80,10 +80,10 @@ export function Tabs({
             >
               <div
                 className={`font-semibold text-[22px] leading-none ${
-                  active ? '' : q.act && n > 0 ? 'text-green' : 'text-ink2'
+                  active ? '' : q.act && q.n ? 'text-green' : 'text-ink2'
                 }`}
               >
-                {n}
+                {q.n ?? '–'}
               </div>
               <div className={`mt-1 text-[11.5px] leading-tight ${active ? '' : 'text-ink2'}`}>
                 {w.queues[q.key].title}

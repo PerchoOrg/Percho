@@ -9,7 +9,8 @@
 import { isAreaUnit } from '@/lib/cities/area-research';
 import { z } from 'zod';
 
-export const QUEUE_KEYS = ['review', 'fixing', 'rendering', 'show', 'waiting'] as const;
+/** `make`: researched, no board yet (`research.ts`); the rest are boards by where they stand. */
+export const QUEUE_KEYS = ['make', 'review', 'fixing', 'rendering', 'show', 'waiting'] as const;
 export type QueueKey = (typeof QUEUE_KEYS)[number];
 
 /**
@@ -39,6 +40,8 @@ const queueParams = z.object({
   level: z.enum(LEVELS).optional().catch(undefined),
   city: z.string().trim().min(1).max(80).optional().catch(undefined),
   name: z.string().trim().min(1).max(80).optional().catch(undefined),
+  /** In `make`: the version of the research prompt. */
+  v: z.coerce.number().int().min(1).max(999).optional().catch(undefined),
   sort: z.enum(['new', 'old']).catch('new'),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });
@@ -54,19 +57,20 @@ export function queueHref(now: QueueParams, over: Partial<QueueParams> = {}): st
   if (next.level) q.set('level', next.level);
   if (next.city) q.set('city', next.city);
   if (next.name) q.set('name', next.name);
+  if (next.v) q.set('v', String(next.v));
   if (next.sort !== 'new') q.set('sort', next.sort);
   if (next.page > 1) q.set('page', String(next.page));
   return `/review?${q}`;
 }
 
 interface Sortable {
-  level: Level;
+  level?: Level;
   /** The city it is in; a city's film, its own name; an area, none. */
   city: string | null;
   name: string;
   /** When it reached the queue it is in. */
   since: string;
-  heldBy: string | null;
+  heldBy?: string | null;
 }
 
 /** The boards asked for, in order; the ones someone else holds last, as they cannot be judged. */

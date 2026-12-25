@@ -24,7 +24,7 @@ export type ReviewLang = (typeof REVIEW_LANGS)[number];
 export const REVIEW_LANG_COOKIE = 'percho-review-lang';
 
 export type QueueWords = Record<
-  'review' | 'fixing' | 'rendering' | 'show' | 'waiting',
+  'make' | 'review' | 'fixing' | 'rendering' | 'show' | 'waiting',
   { title: string; hint: string }
 >;
 type Did = 'passed' | 'shown' | 'sentBack';
@@ -53,6 +53,10 @@ const EN = {
   reviewing: (who: string) => `${who} is reviewing`,
 
   queues: {
+    make: {
+      title: 'To make',
+      hint: 'Researched, no board made yet. Each shows what research found and the prompt it was asked with.',
+    },
     review: {
       title: 'To review',
       hint: 'Your turn. Tap any photo that is wrong, then Pass or Send back.',
@@ -74,7 +78,18 @@ const EN = {
       hint: 'Parked: too few photos inside the community, or a shot with no better photo to take. Open one to see why, and review it again if you would pass it.',
     },
   } as QueueWords,
-  toMake: { title: 'To make', hint: 'Communities researched, with no board made yet.' },
+
+  promptVersions: 'Prompt versions, and what each changed',
+  promptChange: (r: { en: string; zh: string }) => r.en,
+  nWaiting: (n: number) => `${n} waiting`,
+  noVersion: 'no version',
+  promptAsked: 'The prompt asked',
+  ownSite: 'Its own site:',
+  noOwnSite: 'No site of its own found',
+  filmPlaces: 'Places for the film',
+  pagePlaces: 'Places around, for its page',
+  kindsSkipped: 'Kinds left out, and why',
+
   activityHint: 'Who reviewed what this week.',
   activity: 'Activity',
   all: (n: number) => `All ${n}`,
@@ -358,6 +373,10 @@ const ZH: ReviewWords = {
   reviewing: (who) => `${who} 正在审`,
 
   queues: {
+    make: {
+      title: '待生产',
+      hint: '已经做完 research、还没有做 board。每个社区都能看到 research 的结果和用的 prompt。',
+    },
     review: { title: '待审核', hint: '轮到你了。点出不对的照片，然后通过或退回。' },
     fixing: {
       title: '替换中',
@@ -370,7 +389,18 @@ const ZH: ReviewWords = {
       hint: '先放着：社区里的照片太少，或某个镜头没有更好的照片可换。点开看原因；你觉得能通过就重新审核。',
     },
   },
-  toMake: { title: '待生产', hint: '已经做完 research、还没有做 board 的社区。' },
+
+  promptVersions: 'prompt 版本，每版改了什么',
+  promptChange: (r) => r.zh,
+  nWaiting: (n) => `${n} 个待生产`,
+  noVersion: '没有版本',
+  promptAsked: '用的 prompt',
+  ownSite: '社区自己的网站：',
+  noOwnSite: '没找到社区自己的网站',
+  filmPlaces: '片子用的地方',
+  pagePlaces: '周边的地方（放在社区页上）',
+  kindsSkipped: '没放的种类和原因',
+
   activityHint: '这周谁审了什么。',
   activity: '记录',
   all: (n) => `全部 ${n}`,
