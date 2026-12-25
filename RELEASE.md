@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- App: the page of a 55+ community says so — "55+" stands after its city, and a tap shows the age rule, what the community's own website says and a link to it. Nine communities have it today
 - App: music on home cards plays at one loudness, and eight new pieces of music in new styles are in use, with more on the way
 - Admin, Review: a photo sent back as bad no longer turns up again on other boards. It is replaced on every board still waiting, a board passed with one has it replaced before the film is made, and one tap marks the same photo everywhere on the page
 - App: the "Human review" bar with its "Re-cut video" button is gone from neighborhood and city pages, and so are Approve, Redraw and Delete on a photo opened whole. Only the owner's account ever showed them; photos are reviewed on the Review page

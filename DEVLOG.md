@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:19 UTC — phase1246.1: OTA — "55+" after a community's city; 44 + 36 + 37 + 34 + 33, narrow. And what the Android work changes on an iPhone: one fix it needs
+
+**Owner**: 「发55标记 andriod对iphone有啥影响？」.
+**OTA**: phase1246's app side and phase1245's card words, one patch on phase1279.1's tags, in ws8 with `/tmp/percho-scratch/ota1282/run.sh` / `all.sh`; all five rehearsed first, then published, the newest update of each runtime being its base before.
+- 44 → `bd85e635-a593-4f3b-a965-45e56c1acf0c`, 1539/1539
+- 36 → `95775107-191e-4a31-a8bb-a9530a650e77`, 1532/1532
+- 37 → `5508ae1f-2aeb-44a6-9420-b847b247eed9`, 1535/1535
+- 34 → `c0893451-a3be-432c-bd28-3e6e733b0621`, 1532/1532
+- 33 → `e3498a02-ecd2-4ffc-bc87-7047e4bd2960`, 1526/1526
+**Next bases: 44 `ota/bd85e635-a593-4f3b-a965-45e56c1acf0c`, 36 `ota/95775107-191e-4a31-a8bb-a9530a650e77`, 37 `ota/5508ae1f-2aeb-44a6-9420-b847b247eed9`, 34 `ota/c0893451-a3be-432c-bd28-3e6e733b0621`, 33 `ota/e3498a02-ecd2-4ffc-bc87-7047e4bd2960`.** Tags on origin.
+**Looked at before it went** (iPhone 17 Pro Max simulator, build 43's simulator app with its `main.jsbundle` replaced by the export, updates switched off): Del Webb at Chateau Elan's mark on the city's line beside "17 homes for sale", its sheet; a community without a mark (Windward) and a city (Suwanee) as they were; phase1279's photo viewer. All nine communities' `profile.age` are in the live answer. Not looked at on a narrow phone.
+**The Android work on an iPhone** (`11f199f92..main`, the app's files read one by one): behind `Platform.OS`, or a prop iOS does not read (`resizeMethod`, `elevation`), or the value iOS had already — with one exception.
+**The exception is a fault iPhones have now**: "Request a tour" on a home. The sheet had no `zIndex` and the page's bottom bar has 9, so the bar's "Request a tour" lies over the sheet's "Send request", and a tap there does nothing. Seen in the simulator, before and after (`~/.local/share/percho-tour-sheet/before-after.png` on the Mac mini; the sign-in gate taken out of a throwaway bundle, nothing sent). With the keyboard up the sheet should stand above the bar; read from the code, not tried. phase1229 mended it (`over: { zIndex: 10 }` in `TourRequestSheet.tsx`), for Android's sake; it is on main and not on any iPhone.
+**Next steps**: his word on sending that one fix. The rest of the Android work can wait for the next store build.
+
 ## 2026-12-25 09:11 UTC — phase1277: 160 new tracks — sixteen styles, the first 78 made and up for review; eleven tracks retired; one loudness
 
 **Objective**: owner on the plan: 「64首重复的还是很多 再多点？」, then 「160」 — 160 tracks in sixteen styles, ten each, about $21; phase1276 merged and written; the tracks of unknown origin out of use; one loudness.
