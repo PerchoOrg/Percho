@@ -1,6 +1,6 @@
 /**
- * Looks up the facts behind a community page's safety block and writes them to
- * `scripts/admin/data/community-safety.json`, which
+ * Looks up the facts behind a community page's safety block and keeps them in
+ * `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` reads.
  *
  * Facts about the PLACE, and nothing else (owner 2026-11-22; the rule is in
@@ -68,10 +68,10 @@ import {
   takesEmergencies,
   within,
 } from '../../apps/web/lib/communities/osm-region.js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { type SafetyFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FILE = join(here, 'data/community-safety.json');
 const REGION_FILE = join(here, 'data/osm-region.json');
 const CITY_FILE = join(here, '../../apps/web/lib/cities/city-hazards.json');
 const CITY_PLACES_FILE = join(here, '../../apps/web/lib/cities/city-places.json');
@@ -88,11 +88,6 @@ const OVERPASS = [
   'https://overpass.openstreetmap.fr/api/interpreter',
 ];
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-interface Stored {
-  asOf: string;
-  communities: Record<string, SafetyFacts>;
-}
 
 async function flood(lat: number, lng: number): Promise<SafetyFacts['flood']> {
   const url = new URL(
@@ -391,16 +386,6 @@ function schoolSites(
   );
 }
 
-/** Written after every community, so a run that dies keeps what it found. */
-function save(stored: Stored) {
-  stored.asOf = new Date().toISOString().slice(0, 10);
-  // Slugs in order, so a re-run's diff is the entries that changed.
-  stored.communities = Object.fromEntries(
-    Object.entries(stored.communities).sort(([a], [b]) => a.localeCompare(b)),
-  );
-  writeFileSync(FILE, `${JSON.stringify(stored, null, 2)}\n`);
-}
-
 async function main() {
   if (SLUGS.length === 0 && !CITIES) {
     console.error('Usage: community:safety <slug> [<slug> …] | --cities');
@@ -488,9 +473,7 @@ async function main() {
   const { data, error } = await sb.from('communities').select('slug, lat, lng').in('slug', SLUGS);
   if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
 
-  const stored: Stored = existsSync(FILE)
-    ? (JSON.parse(readFileSync(FILE, 'utf8')) as Stored)
-    : { asOf: '', communities: {} };
+  const stored = await openPageData<SafetyFacts>(sb, 'safety');
   const found = SLUGS.flatMap((slug) => {
     const c = data?.find((r) => r.slug === slug);
     if (!c || typeof c.lat !== 'number' || typeof c.lng !== 'number') {
@@ -517,10 +500,11 @@ async function main() {
     console.log(
       `  ${c.slug}: ${hospital ? `${hospital.name} ${hospital.miles} mi` : 'no hospital'} · ${fire ? `${fire.name} ${fire.miles} mi` : 'no fire station'} · ${zone ? `zone ${zone.zone} (${zone.subtype || '—'})` : 'no flood zone'}`,
     );
-    save(stored);
+    // After every community, so a run that dies keeps what it found.
+    await stored.save();
     await pause(500);
   }
-  console.log(`Wrote ${Object.keys(stored.communities).length} communities to ${FILE}`);
+  console.log(`${Object.keys(stored.communities).length} communities kept`);
 }
 
 main().catch((e) => {

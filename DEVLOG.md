@@ -28,7 +28,35 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-25 22:15 UTC — phase1304: the film targets are one list by what FMLS sells — a share and a rank for each, coverage as a sum, the loops' reach an argument
+## 2026-12-25 22:02 UTC — phase1306.1: the page data is live from the database; the four files are out of git
+
+**Live** (phase1306, main `5af670a69`): migration applied; the loader, run in the reference checkout on its uncommitted files, wrote 555 communities' place facts, 209 home values, 554 drives to a highway and 552 drives to work — every slug a community's.
+**Checked**: the page the new build would write for 24 filmed communities (Avensong, Windward and 22 picked at random) is, key for key, the page each has: Safety, highway, estimate, commute and everything else the same. A dry build of all 23,495 runs through.
+**Actions**: the four JSON files leave git; their importers' headers say where the facts are kept. A copy of the files as they were is in `~/.config/percho/session-notes/page-data-files-2026-12-25/`.
+**For the reference checkout**: its four files are modified and not committed, so they are put back to git's (`git checkout --`) before this is pulled; nothing reads them.
+
+## 2026-12-25 21:52 UTC — phase1306: what a community's page is computed from is in the database; the page can be written again by itself; the stats and the targets are counted every day
+
+**Owner**: of the audit, 「保证对任何改动不用动全局 做到指哪打哪」; of choosing targets, 「要按照fmls的覆盖率」. Part, layer: the page's figures (page). Fourth phase of the pipeline upgrade.
+**Found by the audit**: the place facts of Safety, the county's home values, the drive to the highway and the drive to each place of work were four JSON files under `scripts/admin/data/`, written where the importer ran. The pipeline ran them from the reference checkout and nobody committed the result: the only current copies were four uncommitted files there (commute 174 KB against git's 77, safety 192 against 32, highway 53 against 9, values 26 against 6.5). A profile built from any other checkout would have stripped Safety and the highway from live pages, held back by one guard.
+**Actions**
+- Table `community_page_data` (migration `20261225233000`): a row a community and kind (`safety`, `values`, `highway`, `commute`), the facts as the file had them, and when. RLS on, no policies.
+- `lib/communities/page-data.ts`, `openPageData`: the old file's map of slug to facts, read from the table; `save` writes the rows that are new or changed and removes those taken out. The four `import-community-*.ts` and `upsert-community-profile.ts` go through it; the files are read by nothing.
+- `scripts/admin/load-page-data-files.ts`: the files into the table, once, run where the current files are. Dry by default; removes nothing.
+- The `explore` step no longer takes turns through a lock directory: two tours write two rows.
+- `pnpm tour <slug> --steps page` for a community (`runPage`): its page written again from what is kept, and the check that it is all there — no importer, no cover, no film. `explore` is the importers, then that, with the cover.
+- `com.percho.fmls-stats` is loaded on the Mac (it was not, and had not run since 2026-12-04): five years of sales and, with phase1304's `--targets`, the list of what to film next, every day at 04:23. Run once by hand first: 2,738 communities and 166 cities on the list, eleven new, one off. Named on the Mac mini page (`services.ts`).
+- `parts.ts`: targets are counted daily for a community and a city; a community's page has the two steps.
+- DEVLOG: phase1305's and phase1304's entries were dated ahead of the clock (mine, 22:10, and the one written after it); put at when they were merged.
+**Decisions**
+- One table for the four kinds, the facts as JSON in the shape each importer already kept: the importers' own logic did not have to change, and a fifth kind is a word in a check.
+- Keyed by community, read by slug: the importers and the profile work by slug, a slug can change, a row should not be lost when it does.
+- The JSON files stay in git for this phase. The reference checkout's are modified and uncommitted; removing them upstream would stop its pull. They go in the next commit, once the table holds them and a copy is kept.
+**Order of going live**: merge → pull the reference checkout → `db push` → the loader there (dry, then `--apply`) → `community:profile` dry for every community, which must want to change nothing.
+**Checks**: `pnpm check` on the merge result.
+**Next steps**: the files out of git; the facts check in the page's gate comes with the facts step (phase1307).
+
+## 2026-12-25 21:42 UTC — phase1304: the film targets are one list by what FMLS sells — a share and a rank for each, coverage as a sum, the loops' reach an argument
 
 **Owner**, of the pipeline table's first row, "targets chosen by hand": 「要按照fmls的覆盖率」. Part of the pipeline upgrade (phase1302's plan); built on a branch for the lead to merge.
 **Objective**: no list written by hand a phase at a time. One list of communities and of cities in the order of what they sell, the films' coverage of FMLS as a figure anyone can read, and the two loops going down that list as far as their plist says.
@@ -60,7 +88,7 @@ rotation, not on the way in.
 - The feed's "MCDONOUGH" is written "Mcdonough" (`cityName`); joined to the city's row without regard to capitals.
 **Checks**: see the report to the lead for `pnpm check` on the branch.
 **Next steps** (the lead's, after the merge): `db push`; `film:targets --apply` once; `film:queue --coverage`; restart the board loop so it runs this code; load `com.percho.fmls-stats` if the list is to follow the sales daily. Widening a loop is one argument in its plist, on the owner's word.
-## 2026-12-25 22:10 UTC — phase1305: the small jobs with words are the Codex plan's — a place's sentence, a line without a removed place, a track's title; the photo reading asks for no narration
+## 2026-12-25 21:36 UTC — phase1305: the small jobs with words are the Codex plan's — a place's sentence, a line without a removed place, a track's title; the photo reading asks for no narration
 
 **Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」; of the two photo readings 「读图和tag是一类工作吗？如果是让gemini的专有模型更有性价比」 — they are, and both stay on Gemini's cheapest; of the line reworded when a place is taken out 「删除地方改词本来是怎么做的 你的推荐是什么」. Part, layer: places around (page); the lines (lines); the photo reading (pictures). Second phase of the pipeline upgrade.
 **Actions**

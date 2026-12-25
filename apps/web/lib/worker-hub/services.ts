@@ -46,6 +46,10 @@ const SERVICES: Record<string, Service> = {
     what: 'Updates the homes for sale, four times a day.',
     without: 'Homes for sale in the app grow old.',
   },
+  'fmls-stats': {
+    what: 'Counts five years of sales once a day, and from them the list of what to film next.',
+    without: 'The FMLS page and the film targets stop following what sells.',
+  },
   'mac-report': {
     what: 'Sends this page its readings and runs what you ask for here.',
     without: 'This page goes blind and its buttons do nothing.',
