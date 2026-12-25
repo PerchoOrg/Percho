@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 00:23 UTC — phase1261: he reviews photos, ten communities a page (`pnpm photo:review`); the fill boards passed on his line; Stream is nearly full
+
+**Owner**, from `/demos/fill-photos-v1`: 「补照片v1 | 不行: downtown-alpharetta#21, haynes-manor#14」, and 「以后都用这种方式 我只review 照片 每次review10个社区的照片在一个页面里」.
+**His line, done**:
+- The two photos (a crowd on Alpharetta's Town Green; hot-air balloons over Piedmont Park) are rejected everywhere as his own send-back writes it — a mark on each board (`Other: the photo`), the community's own row, `poi_photos` with him as the reviewer. Nothing deleted.
+- Both films filled again without them: Downtown Alpharetta 17 → 23 pictures, Haynes Manor 14 → 17, and each took in pictures he has not seen (two, one) — so they are not passed; they open the first page below.
+- Gresham Park passed first and watched: rendered and on show in seven and a half minutes (00:13 → 00:21 UTC), 17 clips, `9/9 line(s) in voice Achernar on no model, every line voiced before` — no voice was made again. Then the other 74 passed as him; the Mac renders three at a time.
+**The standing way** (`scripts/admin/photo-review.ts`, `lib/review/photo-page.ts`, tested):
+- `pnpm photo:review page [slug…]` — the next ten communities whose waiting board shows a picture he has not seen, oldest board first, into `apps/web/public/demos/photo-review-NNN/` (the page and `keys.json`). What he has seen of a community is its film on show and every earlier board a reviewer passed or marked; a board with nothing new for him is passed then and there; boards on a page he has not answered are left alone.
+- `pnpm photo:review apply "<his line>"` — a board with no mark is passed as him (rendered and put on show, as a Pass on /review); a board with marks is sent back as /review sends it (不行 = the photo out everywhere, 不在这部 = out of this community's film), the Mac plans it again keeping every other shot, and its new pictures come on a later page. A board that changed since the page is skipped and named.
+- Passing publishes: `apply` runs on his line and nothing else. /review itself is unchanged.
+**Page 1**: `/demos/photo-review-001` — 152 pictures of ten communities: the three new ones of Downtown Alpharetta and Haynes Manor, and Castlewood, Stillwater Springs, Braselton Village, Lost Creek, Midtown East, Lavista, Peachtree Hills (six: he had sent an earlier board of it back), Pine Hills.
+**Stream**: 870.8 of 1,000 minutes after the four replaced cuts with nothing pointing at them were pruned (`prune-superseded-films.ts --kind community --days 1 --apply`; 121 more replaced cuts are kept because an old /demos page plays them). The 74 fill renders bring about 107 minutes: near 978. The 111 new films waiting are another 160: **they will not fit**, and a render that cannot upload fails with its film unchanged. His to decide: more Stream storage, or the old review pages' cuts let go.
+**Checks**: web typecheck clean (app and scripts); six new tests; biome clean on the new files.
+**Next steps**: his line from page 1; then `apply`, the next page, and so on. Offered to him: the same page inside /review with a button, so no line is pasted.
+
 ## 2026-12-25 00:03 UTC — phase1260: every picture the fill added, on one page for his look (`/demos/fill-photos-v1`); the loop freed from a hung process
 
 **Owner**, asked whether any film is still as it was arranged before: told there are the 88 told films on show (77 with a fill board waiting, 11 that gain nothing) and Soleil Belmont Park in fixing, and offered a whole new plan for them. His answer: 「给我review全部新补的照片 我只审核照片 然后好了就自动渲染上线」 — the fill stands, lines kept; he looks at the added pictures only, and then the films render and go on show by themselves.
