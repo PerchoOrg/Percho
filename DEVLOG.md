@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:02 UTC — phase1306.1: the page data is live from the database; the four files are out of git
+
+**Live** (phase1306, main `5af670a69`): migration applied; the loader, run in the reference checkout on its uncommitted files, wrote 555 communities' place facts, 209 home values, 554 drives to a highway and 552 drives to work — every slug a community's.
+**Checked**: the page the new build would write for 24 filmed communities (Avensong, Windward and 22 picked at random) is, key for key, the page each has: Safety, highway, estimate, commute and everything else the same. A dry build of all 23,495 runs through.
+**Actions**: the four JSON files leave git; their importers' headers say where the facts are kept. A copy of the files as they were is in `~/.config/percho/session-notes/page-data-files-2026-12-25/`.
+**For the reference checkout**: its four files are modified and not committed, so they are put back to git's (`git checkout --`) before this is pulled; nothing reads them.
+
 ## 2026-12-25 21:52 UTC — phase1306: what a community's page is computed from is in the database; the page can be written again by itself; the stats and the targets are counted every day
 
 **Owner**: of the audit, 「保证对任何改动不用动全局 做到指哪打哪」; of choosing targets, 「要按照fmls的覆盖率」. Part, layer: the page's figures (page). Fourth phase of the pipeline upgrade.
