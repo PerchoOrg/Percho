@@ -172,7 +172,8 @@ const EN = {
   factsGood: 'Good to know',
   factsWatch: 'Trade-off',
   factsOnPage: 'Facts · on the community’s page now',
-  factsToCome: 'Facts · on the community’s page once this film passes',
+  factsToCome:
+    'Facts as research found them · in plain words on the community’s page once this film passes',
   factsNone: 'No facts found for this community.',
   factsTap: 'Tap one to leave it out',
   factsOut: 'Left out',
@@ -455,7 +456,7 @@ const ZH: ReviewWords = {
   factsGood: '值得知道',
   factsWatch: '要权衡的',
   factsOnPage: 'Facts · 现在就在社区页面上',
-  factsToCome: 'Facts · 这部片通过后放上社区页面',
+  factsToCome: 'Facts（research 原话）· 通过后改成白话，放上社区页面',
   factsNone: '这个社区没有找到 facts。',
   factsTap: '点一条就是不要它',
   factsOut: '不要',

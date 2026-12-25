@@ -1,6 +1,7 @@
 /**
  * What a reviewer sends about a storyboard (phase1032): `/api/review/boards/<id>`.
  */
+import { OWN_LINES_MAX, OWN_LINE_MAX } from '@/lib/communities/own-lines';
 import { MARK_REASONS } from '@/lib/review/board-view';
 import { z } from 'zod';
 
@@ -23,8 +24,10 @@ export const boardActionBody = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('drop-facts'),
-    // Three a side at most; a line is a row of a phone, two when reworded.
-    lines: z.array(z.string().min(1).max(200)).min(1).max(6),
+    lines: z
+      .array(z.string().min(1).max(OWN_LINE_MAX))
+      .min(1)
+      .max(2 * OWN_LINES_MAX),
   }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal('retry') }),

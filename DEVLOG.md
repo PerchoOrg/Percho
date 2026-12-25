@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 10:10 UTC — phase1288: /review shows a community's facts under its photos, and one marked there leaves the page for good
+
+**Owner**: 「admin review的时候也可以加上facts」; asked whether a marked fact should leave the community's page: 「1可以」. Putting the facts in plain words was another thread's (phase1289, on `main` before this).
+**What it does**
+- To review, On show and the single board's page list a community's facts under its photos: Good to know and Trade-off, each with its sentence and a link to the page it came from. Cities and metro areas have none. English or Chinese headings, the facts as written.
+- A tap marks one "Left out". On To review it goes with whatever the board is answered (Pass, Send back, Too few photos), sent just before it; it sends no board back and moves no photo. On show it has a button of its own, "Take N off the page". Marks are kept in the browser like the photos'.
+- `community_facts_dropped` (migration `20261225110000`, RLS on, no policies) keeps the line, side, sentence and source, and who dropped it. The line leaves `communities.profile` at once, and `community:profile` leaves it out of every later build: before the rewording (a line dropped as research wrote it) and after it (one dropped as it stood on the page), and after all its sources, so an older answer does not take its place unread.
+**Which facts are shown**: the page's own where it has them, else what the board's run found, because the page is written by the `explore` step, after the pass. So before a pass they are read as research wrote them, and the heading says they will be put in plain words. Checked against production the same day: no community's page differs from its newest research; of 69 communities waiting 45 had facts from their run and 2 on the page, 22 had none. All were passed at 09:4x–09:5x, before this was live: their facts go on their pages unread, and can be taken off under On show.
+**Decisions**: a table and not a flag in the profile, which each build writes anew. A drop goes by the line, whatever its capitals; when the line is no longer the community's (the page was built again since), it is refused with "reload" and nothing is done.
+**Risk**: a drop knows a fact by its wording. Researched again, or reworded by a later set of rules, the same fact is a new line and may come back. A line dropped before a pass has the community's other facts reworded once more, on the Codex plan.
+**Not yet opened signed in**: seen on a local preview of the same components with production's data, read only; the write was tested in memory (`facts.test.ts`), not on a real community.
+**Checks**: types, tests (web 2,972, mobile 1,578) and the reachability scan pass; lint is clean for the files of this phase, and red on `main` before it: 10 errors under `apps/web/lib/cities` and `lib/poi`, one in `scripts/admin/android-app-json.mjs`, left to the threads working there.
+**To go live**: merge, then `db push` at once. /review and `community:profile` read the new table, so neither works between the two.
+**Next steps**: his first pass with a fact marked; see that it is off the community's page.
+
 ## 2026-12-25 09:54 UTC — phase1289: a community's facts in plain words, on show; research asks by the agreed list, five a side
 
 **Owner**: 「太棒了 facts就按这个新标准来」, 「都同意」, and of phase1286's round 「12 做 / 3 … 把剩余的按照新的标准做完 做过的就不重新做 可以上线」.

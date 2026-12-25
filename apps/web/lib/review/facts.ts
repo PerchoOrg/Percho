@@ -6,7 +6,8 @@
  * The page's facts are written when a film's `explore` step runs, which is
  * after its board is passed. So a community with facts on its page is shown
  * those, and one whose film is not on show yet is shown what its run's
- * research found, which is what the page will be built from.
+ * research found: the page is built from that, put in plain words as it is
+ * (`plain-facts.ts`).
  */
 import { type OwnLines, cleanOwnLines } from '@/lib/communities/own-lines';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
@@ -87,8 +88,7 @@ async function droppedOf(sb: TourDb, communityIds: string[]): Promise<Map<string
     .in('community_id', communityIds);
   if (error) throw new Error(error.message);
   const out = new Map<string, string[]>();
-  for (const d of data ?? [])
-    out.set(d.community_id, [...(out.get(d.community_id) ?? []), d.line]);
+  for (const d of data ?? []) out.set(d.community_id, [...(out.get(d.community_id) ?? []), d.line]);
   return out;
 }
 

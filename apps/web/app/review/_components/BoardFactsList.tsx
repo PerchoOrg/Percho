@@ -57,13 +57,13 @@ export function BoardFactsList({
                         aria-pressed={onTap ? off : undefined}
                         onClick={() => onTap?.(f.line)}
                         className={`block w-full rounded-[9px] border-2 bg-[#eef1ee] px-2.5 py-1.5 text-left ${
-                          off ? 'border-red-700' : 'border-transparent'
-                        } ${onTap ? 'hover:border-green' : ''}`}
+                          off
+                            ? 'border-red-700'
+                            : `border-transparent ${onTap ? 'hover:border-green' : ''}`
+                        }`}
                       >
                         <span className="flex items-start gap-2 text-[14px] text-ink leading-snug">
-                          <span
-                            className={`font-semibold ${off ? 'line-through opacity-60' : ''}`}
-                          >
+                          <span className={`font-semibold ${off ? 'line-through opacity-60' : ''}`}>
                             {f.line}
                           </span>
                           {off ? (

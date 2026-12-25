@@ -1,6 +1,6 @@
 /** A community's facts on /review: which are shown, and what dropping one does (phase1288). */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { unpackFacts, packFacts, tapFact } from './fact-marks';
+import { packFacts, tapFact, unpackFacts } from './fact-marks';
 import { dropFacts, readFacts, withoutDropped } from './facts';
 
 type Row = Record<string, unknown>;

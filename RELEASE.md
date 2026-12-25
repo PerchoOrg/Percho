@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- Admin, Review: a neighborhood's facts — Good to know and Trade-off — are listed under its photos, each with where it came from. Tap one to leave it out: it comes off the neighborhood's page and does not return when the page is refreshed. Works for tours already on show too
 - App and Community Picks: a neighborhood's Facts are in plain words. Each says what it means for someone living there — "You can't rent it out for the first year", not "Rentals capped at 15 lots" — and what is true of nearly every neighborhood, or means nothing to a buyer, is gone. Neighborhoods researched from now on can have up to five on each side
 - Admin, Mac mini: shows how many voices were made today and whether Google has refused any, instead of a daily limit that was not right
 - App: city tours no longer use photos that carry another home site's mark. Sixteen city tours had some; each new cut goes on show once its photos are approved

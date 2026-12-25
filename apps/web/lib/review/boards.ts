@@ -583,19 +583,20 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       kind,
       boards.filter((b) => b.kind === kind).map((b) => b.run_id),
     );
-  const [places, names, paths, before, streams, facts, communityPlans, cityPlans] = await Promise.all([
-    placesOf(sb, boards),
-    agentNames(
-      sb,
-      boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
-    ),
-    photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids))]),
-    judgedBefore(sb, boards),
-    streamsOf(sb, boards),
-    readFacts(sb, boards),
-    runs('community'),
-    runs('city'),
-  ]);
+  const [places, names, paths, before, streams, facts, communityPlans, cityPlans] =
+    await Promise.all([
+      placesOf(sb, boards),
+      agentNames(
+        sb,
+        boards.flatMap((b) => [b.held_by, b.passed_by, b.shown_by]),
+      ),
+      photoPaths(sb, [...new Set(boards.flatMap((b) => b.photo_ids))]),
+      judgedBefore(sb, boards),
+      streamsOf(sb, boards),
+      readFacts(sb, boards),
+      runs('community'),
+      runs('city'),
+    ]);
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : null);
   const now = Date.now();
   return boards.map((b) => {

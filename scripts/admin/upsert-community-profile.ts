@@ -419,26 +419,13 @@ async function main() {
       if (slug && kept.good.length + kept.watch.length > 0) facts.set(slug, kept);
     }
   }
-  // A page carries no fact that has not been put in plain words (phase1276).
-  // Where that was not answered it keeps the facts it has, and the next build
-  // asks again; where every fact was dropped it has none, and that is no loss.
+  // Where every fact was dropped a page has none, and that is no loss.
   const nothingWorth = new Set<string>();
-  const plain = await factsInPlainWords(
-    wanted.flatMap((c) => {
-      const lines = facts.get(c.slug);
-      return lines ? [{ slug: c.slug, name: c.name, lines }] : [];
-    }),
-  );
-  for (const c of wanted) {
-    if (!facts.has(c.slug)) continue;
-    const said = plain.get(c.slug) ?? (c.profile as StoredCommunityProfile | null)?.facts;
-    if (said && said.good.length + said.watch.length > 0) facts.set(c.slug, said);
-    else facts.delete(c.slug);
-    if (plain.has(c.slug) && !facts.has(c.slug)) nothingWorth.add(c.slug);
-  }
 
-  // Less what a reviewer dropped on /review (phase1288). Last, so that a line
-  // research also found, or an older answer, does not take its place unread.
+  // What a reviewer dropped on /review (phase1288): a line as research wrote it
+  // on a board not passed yet, or as it was reworded on a page already built.
+  // So it is left out before the rewording and again after. After the sources
+  // above, so that an older answer does not take a dropped line's place unread.
   const dropped = new Map<string, string[]>();
   for (const d of await pageAll<{ community_id: string; line: string }>((from, to) =>
     sb
@@ -452,13 +439,37 @@ async function main() {
     const slug = slugOf.get(d.community_id);
     if (slug) dropped.set(slug, [...(dropped.get(slug) ?? []), d.line]);
   }
-  for (const [slug, lines] of dropped) {
-    const all = facts.get(slug);
-    if (!all) continue;
-    const kept = withoutDropped(all, lines);
-    if (kept) facts.set(slug, kept);
-    else facts.delete(slug);
+  const leaveOut = () => {
+    for (const [slug, lines] of dropped) {
+      const all = facts.get(slug);
+      if (!all) continue;
+      const kept = withoutDropped(all, lines);
+      if (kept) facts.set(slug, kept);
+      else {
+        facts.delete(slug);
+        nothingWorth.add(slug);
+      }
+    }
+  };
+  leaveOut();
+
+  // A page carries no fact that has not been put in plain words (phase1276).
+  // Where that was not answered it keeps the facts it has, and the next build
+  // asks again.
+  const plain = await factsInPlainWords(
+    wanted.flatMap((c) => {
+      const lines = facts.get(c.slug);
+      return lines ? [{ slug: c.slug, name: c.name, lines }] : [];
+    }),
+  );
+  for (const c of wanted) {
+    if (!facts.has(c.slug)) continue;
+    const said = plain.get(c.slug) ?? (c.profile as StoredCommunityProfile | null)?.facts;
+    if (said && said.good.length + said.watch.length > 0) facts.set(c.slug, said);
+    else facts.delete(c.slug);
+    if (plain.has(c.slug) && !facts.has(c.slug)) nothingWorth.add(c.slug);
   }
+  leaveOut();
 
   // The nearest grocery and park among each community's researched places (phase1210).
   const nearest = new Map<string, NearestFacts>();
