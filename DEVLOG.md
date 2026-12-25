@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 04:23 UTC — phase1270: a service that ends is started again — launchd leaves it down on this Mac
+
+**Owner**: 「如果有新的逻辑需要重启 不要等我approval 自己尽快找机会重启就好了」. So the nine render workers were restarted at 04:08 UTC with films in the making: killed together, the eight jobs and three photos in their hands put back in line at once — and none of the nine came back. `KeepAlive` is set; launchd prints `pended nondemand spawn = inefficient`, as it does for interval jobs here. Kicked by name at 04:10, all nine were up; they run the code of phase1262 to 1268 since (sections of an area film, "24 hours" in subtitles, voices written down).
+**What it means**: "Restart when free" (phase1268) ends a worker and trusted launchd to start it: it would have taken them down one by one. And any service that crashed stayed down until somebody looked.
+**Changed**: the reporter, twice a minute, starts what is meant to run all day, is held by launchd, was switched off by nobody and is not running (`toStart`, `report.ts`). One that will not stay up is started each time and its problem lasts, so the email still goes out.
+
 ## 2026-12-25 04:02 UTC — phase1269: why a photo is sent back — two kinds, the reasons his marks gave, a note kept with every one
 
 **Owner**, on the large view of a photo on /review: 「这个选项有点乱 分成两类 照片不好 - 根据我们之前的对话有各种原因你来加 / 照片好但是和地方不符合 你来重新补充设计这块 ui也不好看 拒绝的原因会记录note吗？」

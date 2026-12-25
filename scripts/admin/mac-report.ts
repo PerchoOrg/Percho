@@ -68,6 +68,7 @@ import {
   clipLogLines,
   problemsFrom,
   sampleFrom,
+  toStart,
   withRunTimes,
 } from '../../apps/web/lib/worker-hub/report.js';
 import { SERVICE_ACTIONS, mayAsk } from '../../apps/web/lib/worker-hub/services.js';
@@ -379,6 +380,17 @@ async function once(dry: boolean): Promise<void> {
   const is = new Set(report.problems.map((p) => p.key));
   for (const p of report.problems) if (!was.has(p.key)) say(`wrong: ${p.title}`);
   for (const p of before?.problems ?? []) if (!is.has(p.key)) say(`cleared: ${p.title}`);
+
+  // One that will not stay up is started each time and reported each time: the
+  // problem lasts, and the email goes out.
+  for (const id of toStart(report.processes)) {
+    const spec = await findManaged(id);
+    if (!spec) continue;
+    say(`starting ${spec.label}: it had ended and launchd left it down`);
+    await runServiceAction(spec, 'start').catch((e: unknown) =>
+      say(`${spec.label} not started: ${e instanceof Error ? e.message : e}`),
+    );
+  }
 
   const last = await sb
     .from('host_samples')

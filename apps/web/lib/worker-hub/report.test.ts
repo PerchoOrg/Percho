@@ -7,6 +7,7 @@ import {
   clipLogLines,
   problemsFrom,
   reportAgeSec,
+  toStart,
   withRunTimes,
 } from './report';
 import { parseHostReport } from './report-schema';
@@ -100,6 +101,24 @@ describe('problemsFrom', () => {
   it('carries the time a problem was first seen', () => {
     const before = [{ key: 'process:render-worker-3:down', title: '', detail: '', since: EARLIER }];
     expect(problemsFrom([alert({})], before, AT)[0]?.since).toBe(EARLIER);
+  });
+});
+
+describe('toStart', () => {
+  const daemon = (over: Partial<ProcessSnapshot>) =>
+    job({ schedule: null, running: false, loaded: true, ...over });
+
+  it('starts what ended and was left down, and nothing else', () => {
+    expect(
+      toStart([
+        daemon({ id: 'render-worker-3' }),
+        daemon({ id: 'share-cuts', running: true }),
+        daemon({ id: 'codex-research', off: true, loaded: false }),
+        daemon({ id: 'board-loop', loaded: false }),
+        daemon({ id: 'mac-report' }),
+        job({ id: 'fmls-refresh', loaded: true }),
+      ]),
+    ).toEqual(['render-worker-3']);
   });
 });
 
