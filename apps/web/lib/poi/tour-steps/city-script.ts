@@ -31,32 +31,33 @@
  * the lines against the facts and names anything unsupported.
  *
  * The photos offered are the city's usable ones (`readCityPhotoPool`). On
- * success the whole profile — fundamentals and film — is stored on the city,
- * and `plan` cuts it like any city film.
+ * success the film is kept on its run as a draft (phase1308,
+ * `lib/cities/film-draft.ts`) and `plan` cuts it like any city film; the
+ * city's row takes it — and its fundamentals, when they are wanting or were
+ * asked for — when a cut is asked for, after a person's pass. Until then
+ * `script` stored the whole profile on the city before anybody had looked.
  */
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { isAreaUnit } from '@/lib/cities/area-research';
 import { askJson, askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { type CityFilm, type FilmPhoto, buildCityFilm, lineSeconds } from '@/lib/cities/film';
+import { filmScriptSchema } from '@/lib/cities/film-draft';
 import { type CityHighlight, KIND_CHAPTER, highlightsOf } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { RESEARCH_CODEX_MODEL } from '@/lib/insights/codex';
 import {
   CITY_FILM_CHAPTERS,
-  type CityProfile,
   cityFilmCalloutSchema,
   cityProfileSchema,
-  parseCityProfile,
 } from '@/lib/zod/city-profile';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
 import { refuseStamped, stampedOf } from '../stamped-photos';
 import { PLACE_PICTURES, TOLD_STILL_AIM_S } from '../tour-orchestrator/told-script';
+import { otherCitiesFilms, readScript, storeScript } from './city-draft';
 import { cityFundamentalsSchema } from './city-profile';
 import { renderPython } from './fingerprint';
-import { CITY_TOUR, type TourScope, cityTablesOf } from './scope';
-import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
+import { type RunRow, type TourDb, saveStep } from './shared';
 
 /** Photos of one place shown to the writer; of the city's general views. */
 const PHOTOS_PER_PLACE = 5;
@@ -1785,18 +1786,11 @@ export async function runCityScript(
   // The orders other cities' films tell their sections in: this one's differs.
   // Another row of the same city is not another city (phase891): a preview
   // copy of a city on show would otherwise be told its own film's order.
-  const { data: others } = await sb
-    .from('cities')
-    .select('id, profile, geo_unit_id')
-    .neq('id', run.entity_id)
-    .neq('name', city.name)
-    .not('profile', 'is', null);
+  // Each as its script stands now — a draft waiting on /review as much as a
+  // film on show (phase1308: the script no longer reaches the row before a pass).
   const usedOrders = ordersToAvoid(
-    (others ?? []).flatMap((c) => {
-      // An area's film has sections of its own (phase1262). Areas have their
-      // own table since phase1303; this keeps out a row left in `cities`.
-      if (isAreaUnit(c.geo_unit_id)) return [];
-      const order = sectionOrder(parseCityProfile(c.profile)?.film.lines ?? []);
+    (await otherCitiesFilms(sb, run.entity_id, city.name)).flatMap((film) => {
+      const order = sectionOrder(film.lines);
       return order.length === 5 ? [order.join(' → ')] : [];
     }),
   );
@@ -2180,8 +2174,9 @@ export async function runCityScript(
       })),
     };
     if (opts.dry) return { ok: true, dry: true, ...summary, film: profile.data.film };
-    await writeProfile(sb, run.entity_id, profile.data);
-    await saveStep(sb, run, 'script', summary);
+    // The film is a draft on its run (phase1308, `lib/cities/film-draft.ts`):
+    // the city's row takes it when a cut is asked for, after a person's pass.
+    await saveStep(sb, run, 'script', { ...summary, film: profile.data.film });
     return { ok: true, ...summary };
   }
   // The draft that did not pass, for the owner's review (phase903).
@@ -2294,22 +2289,6 @@ export function storedLine(
   };
 }
 
-export async function writeProfile(
-  sb: TourDb,
-  cityId: string,
-  profile: CityProfile,
-  /** Whose row: a city's, or an area's in its own table (phase1303). */
-  scope: TourScope = CITY_TOUR,
-) {
-  await mustWrite(
-    "store the city's profile",
-    sb
-      .from(cityTablesOf(scope).place)
-      .update({ profile: asJson(profile), description: profile.summary.slice(0, 600) })
-      .eq('id', cityId),
-  );
-}
-
 /**
  * `cards` (phase936): a card for every figure the film's lines already say,
  * the lines and photos kept as they are. One call names each figure's
@@ -2324,22 +2303,18 @@ export async function runCityCards(sb: TourDb, run: RunRow) {
   const fundamentals = cityFundamentalsSchema.safeParse(
     (run.step_results.profile as { fundamentals?: unknown } | undefined)?.fundamentals,
   );
-  const { data: city } = await sb
-    .from('cities')
-    .select('id, name, profile')
-    .eq('id', run.entity_id)
-    .maybeSingle();
-  const profile = parseCityProfile(city?.profile);
-  if (!city || !profile || !fundamentals.success) {
+  const script = await readScript(sb, run);
+  if (!script || !fundamentals.success) {
     return { error: 'no_script', message: 'Run the profile and script steps first.' };
   }
+  const city = { name: script.name };
   const pool = await readCityPhotoPool(sb, run.entity_id, city.name);
   const places = scriptPlaces(pool, highlightsOf(run.step_results), city.name, new Set());
   const facts = {
     ...withShownSchools(fundamentals.data, places, city.name),
     places: places.flatMap((p) => (p.fact ? [{ place: p.name, fact: p.fact }] : [])),
   };
-  const lines = profile.film.lines;
+  const lines = script.film.lines;
   const asked = await askJson(
     `A city film's narration, line by line, with the figure cards each line already shows. A card is a figure printed over the picture while the narration says it.
 
@@ -2384,13 +2359,13 @@ Answer JSON only:
     return [{ line, ...parsed.data, said: card.said }];
   });
   const before = lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
-  const film = { ...profile.film, lines: paceCards(addCallouts(lines, answered)) };
+  const film = { ...script.film, lines: paceCards(addCallouts(lines, answered)) };
   const after = film.lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
-  const next = cityProfileSchema.safeParse({ ...profile, film });
+  const next = filmScriptSchema.safeParse(film);
   if (!next.success) {
     return { error: 'cards_refused', message: next.error.issues[0]?.message ?? 'invalid film' };
   }
-  await writeProfile(sb, city.id, next.data);
+  await storeScript(sb, run, script.from, next.data);
   const summary = {
     before,
     after,

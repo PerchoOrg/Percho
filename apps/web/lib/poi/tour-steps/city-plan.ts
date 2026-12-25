@@ -1,7 +1,8 @@
 /**
- * The city half of the `plan` step (phase326): read the script in the city's
- * profile and the photos it names, and hand both to `lib/cities/film.ts`,
- * which is pure and does the cutting.
+ * The city half of the `plan` step (phase326): read the film's script — the
+ * draft its run keeps, or the city's row for a run from before drafts
+ * (phase1308, `city-draft.ts`) — and the photos it names, and hand both to
+ * `lib/cities/film.ts`, which is pure and does the cutting.
  *
  * Nothing of the community plan runs for a city. That plan CHOOSES photos —
  * budgets, curator, scheduler — and a city film's photos are chosen by whoever
@@ -18,13 +19,13 @@ import {
   buildCityFilm,
   swapRejectedPhotos,
 } from '@/lib/cities/film';
+import { pipelineWrote } from '@/lib/cities/film-draft';
 import { directCityFilm } from '@/lib/cities/motion';
 import { describesPeople, readCityPhotoPool, streetWithPassersBy } from '@/lib/cities/photo-pool';
 import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { swapMarked } from '@/lib/review/city-swap';
 import { readAllPages } from '@/lib/supabase/paginate';
-import { parseCityProfile } from '@/lib/zod/city-profile';
 import { judgedAsPicture } from '../picture-rule';
 import { STAMP_REFUSAL, refuseStamped, stampedOf } from '../stamped-photos';
 import {
@@ -35,8 +36,9 @@ import {
 } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
+import { readScript, storeScript } from './city-draft';
 import { cityTablesOf } from './scope';
-import { type RunRow, type TourDb, asJson, mustWrite } from './shared';
+import { type RunRow, type TourDb, mustWrite } from './shared';
 import { showsPeople } from './shots';
 
 /**
@@ -89,17 +91,19 @@ export interface CityPlan {
 export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // A city's tables, or an area's own (phase1303): the film is cut the same way.
   const of = cityTablesOf(run.scope);
-  const { data: city } = await sb
-    .from(of.place)
-    .select('name, profile')
-    .eq('id', run.entity_id)
-    .maybeSingle();
-  let profile = parseCityProfile(city?.profile);
-  if (!city || !profile) {
+  // The run's draft, or the row for a run from before drafts and a profile
+  // written by hand (phase1308). What `plan` changes in the script below is
+  // stored where the script was read from — never on the row of a draft.
+  const script = await readScript(sb, run);
+  if (!script) {
     throw new Error(
-      'this city has no film script — write its profile with scripts/admin/upsert-city-profile.ts, then plan again',
+      'this city has no film script — run the script step, or write its profile with scripts/admin/upsert-city-profile.ts, then plan again',
     );
   }
+  const city = { name: script.name };
+  let profile = { film: script.film };
+  // A script the pipeline wrote is mended here; one written by hand is told.
+  const written = pipelineWrote(run.step_results);
 
   // Every photo behind a place linked to the city. Rejected ones stay in the
   // list, flagged, so a script that names one is told why it cannot have it.
@@ -149,14 +153,8 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // and twenty-two were on show in sixteen cities' films.
   const clean = await withoutStamped(sb, run, city.name, profile.film.lines, rows);
   if (clean.marked.length > 0) {
-    profile = { ...profile, film: { ...profile.film, lines: clean.lines } };
-    await mustWrite(
-      'store the film without a competitor’s photos',
-      sb
-        .from(of.place)
-        .update({ profile: asJson(profile) })
-        .eq('id', run.entity_id),
-    );
+    profile = { film: { ...profile.film, lines: clean.lines } };
+    await storeScript(sb, run, script.from, profile.film);
     for (const r of rows)
       if (clean.marked.includes(r.id))
         Object.assign(r, { status: 'rejected', rejection_reason: STAMP_REFUSAL });
@@ -198,18 +196,12 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // place") gives way to another of the same place, stored in the script so
   // the board, the cut and the next plan agree (phase1049). A hand-written
   // script is still told.
-  const swaps = run.step_results.script
+  const swaps = written
     ? swapRejectedPhotos(profile.film.lines, photos)
     : { lines: profile.film.lines, swapped: [] };
   if (swaps.swapped.length > 0) {
-    profile = { ...profile, film: { ...profile.film, lines: swaps.lines } };
-    await mustWrite(
-      'store the film with its rejected photos swapped',
-      sb
-        .from(of.place)
-        .update({ profile: asJson(profile) })
-        .eq('id', run.entity_id),
-    );
+    profile = { film: { ...profile.film, lines: swaps.lines } };
+    await storeScript(sb, run, script.from, profile.film);
   }
 
   let film = buildCityFilm({ profile, photos });
@@ -232,7 +224,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // A shot whose photo the Curator now sees people in leaves a script the
   // pipeline wrote (phase1022.3); the film is stored without it, so the
   // owner's board and the cut agree. A passer-by on a street stays (phase872).
-  if (run.step_results.script) {
+  if (written) {
     const withPeople = new Set(
       film.shots
         .filter((s) => {
@@ -250,14 +242,8 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
       [...withPeople].some((id) => id.startsWith(photo)),
     );
     if (trimmed.dropped.length > 0) {
-      profile = { ...profile, film: { ...profile.film, lines: trimmed.lines } };
-      await mustWrite(
-        'store the film without its photos of people',
-        sb
-          .from(of.place)
-          .update({ profile: asJson(profile) })
-          .eq('id', run.entity_id),
-      );
+      profile = { film: { ...profile.film, lines: trimmed.lines } };
+      await storeScript(sb, run, script.from, profile.film);
       film = buildCityFilm({ profile, photos });
       film.warnings.push(`left out ${trimmed.dropped.join(', ')}: people in the picture`);
     }
@@ -271,13 +257,8 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   const refused = directed.problems.flatMap(
     (p) => /^photo ([0-9a-f]{8}) cannot be a Seedance shot/.exec(p)?.[1] ?? [],
   );
-  if (
-    refused.length > 0 &&
-    refused.length === directed.problems.length &&
-    run.step_results.script
-  ) {
+  if (refused.length > 0 && refused.length === directed.problems.length && written) {
     const plain = {
-      ...profile,
       film: {
         ...profile.film,
         lines: profile.film.lines.map((line) => ({

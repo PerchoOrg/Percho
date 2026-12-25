@@ -65,6 +65,53 @@ export async function askedBoard(
 }
 
 /**
+ * What the Mac runs for a board's piece of work, after `pnpm --silent`. PURE.
+ *
+ * A render cuts the plan its run holds, which is the board that was passed:
+ * neither kind of film plans again here. Until phase1308 a city's did
+ * (`plan,generate,assemble,page`), so its script was cut a second time after
+ * the pass and the film could differ from the board.
+ */
+export function boardTourArgs(
+  target: 'replan' | 'resource' | 'render',
+  of: {
+    slug: string;
+    /** Made the city film's way: a city's board, or a metro area's. */
+    city: boolean;
+    /** The run to work on: the board's, or its re-telling's (`retellingRun`). */
+    runId: string;
+    boardId: string;
+  },
+): string[] {
+  if (target === 'replan') {
+    return ['tour', of.slug, '--run', of.runId, '--steps', 'plan', '--keep-board', of.boardId];
+  }
+  if (target === 'resource') {
+    return [
+      'tour',
+      of.slug,
+      '--steps',
+      'research,resolve,photos,ingest,listings,schools,tag,around,plan',
+      '--fresh',
+    ];
+  }
+  return of.city
+    ? ['tour', of.slug, '--run', of.runId, '--steps', 'generate,assemble,page', '--no-seedance']
+    : [
+        'tour',
+        of.slug,
+        '--run',
+        of.runId,
+        '--steps',
+        'generate,explore,assemble',
+        '--off-air',
+        // No new paid clip (owner 2026-12-19: 「不用新的seedance 我觉得
+        // 效果很一般 很假 不如一张好看的高清照片」); one already made is reused.
+        '--no-seedance',
+      ];
+}
+
+/**
  * The line of a tour step that failed, from what the tour printed. The result
  * follows the step's name (`plan … FAILED — …`) or, for a step that waits on
  * the worker, its last progress note on the same line (`assemble … `, then

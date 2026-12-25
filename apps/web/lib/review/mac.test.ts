@@ -1,7 +1,7 @@
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
 import { describe, expect, it } from 'vitest';
-import { newestOffAirCut } from './boards';
-import { failedStep } from './mac';
+import { newestOffAirCut, planIsTheBoards } from './boards';
+import { boardTourArgs, failedStep } from './mac';
 
 describe('failedStep', () => {
   it('finds a failure printed behind the progress notes (Hoschton, 2026-12-21)', () => {
@@ -81,5 +81,62 @@ describe('newestOffAirCut', () => {
     expect(
       (await newestOffAirCut(db([...rows, made]), 'city', city, run, '2026-12-21T07:35:01Z'))?.id,
     ).toBe('v4');
+  });
+});
+
+describe('what the Mac runs for a board (phase1308)', () => {
+  const of = { slug: 'marietta-ga', runId: 'run-1', boardId: 'board-1' };
+  const steps = (args: string[]) => args[args.indexOf('--steps') + 1]?.split(',') ?? [];
+
+  it('cuts a passed film from the plan its run holds: no kind of film plans again', () => {
+    expect(steps(boardTourArgs('render', { ...of, city: true }))).toEqual([
+      'generate',
+      'assemble',
+      'page',
+    ]);
+    expect(steps(boardTourArgs('render', { ...of, city: false }))).toEqual([
+      'generate',
+      'explore',
+      'assemble',
+    ]);
+  });
+
+  it('plans a send-back on the run it is given, keeping the board’s other shots', () => {
+    expect(boardTourArgs('replan', { ...of, city: true, runId: 'run-2' })).toEqual([
+      'tour',
+      'marietta-ga',
+      '--run',
+      'run-2',
+      '--steps',
+      'plan',
+      '--keep-board',
+      'board-1',
+    ]);
+  });
+});
+
+describe('planIsTheBoards (phase1308)', () => {
+  /** The one read it makes: the plan of the board's run. */
+  const withPlan = (photoIds: string[]) =>
+    ({
+      from: () => ({
+        select: () => ({
+          in: async () => ({
+            data: [{ id: 'run-1', photos: { shots: photoIds.map((photo_id) => ({ photo_id })) } }],
+            error: null,
+          }),
+        }),
+      }),
+    }) as unknown as Parameters<typeof planIsTheBoards>[0];
+  const board = { kind: 'city', run_id: 'run-1', photo_ids: ['a', 'b', 'c'] };
+
+  it('holds while the run’s shots are the ones the reviewer passed', async () => {
+    expect(await planIsTheBoards(withPlan(['a', 'b', 'c']), board)).toBe(true);
+  });
+
+  it('fails once the run has been planned again: another photo, another order, a shot fewer', async () => {
+    expect(await planIsTheBoards(withPlan(['a', 'x', 'c']), board)).toBe(false);
+    expect(await planIsTheBoards(withPlan(['b', 'a', 'c']), board)).toBe(false);
+    expect(await planIsTheBoards(withPlan(['a', 'b']), board)).toBe(false);
   });
 });
