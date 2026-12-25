@@ -2611,6 +2611,7 @@ export type Database = {
           city: string
           city_id: string | null
           community_id: string | null
+          counted_at: string | null
           county: string
           created_at: string
           form: string | null
@@ -2620,15 +2621,19 @@ export type Database = {
           lat: number | null
           lng: number | null
           name: string
+          overall_rank: number | null
           phase: number
           rank: number
+          row_id: string | null
           sales_per_year: number
+          share: number | null
           volume_per_year: number
         }
         Insert: {
           city: string
           city_id?: string | null
           community_id?: string | null
+          counted_at?: string | null
           county?: string
           created_at?: string
           form?: string | null
@@ -2638,15 +2643,19 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name: string
+          overall_rank?: number | null
           phase: number
           rank: number
+          row_id?: string | null
           sales_per_year: number
+          share?: number | null
           volume_per_year: number
         }
         Update: {
           city?: string
           city_id?: string | null
           community_id?: string | null
+          counted_at?: string | null
           county?: string
           created_at?: string
           form?: string | null
@@ -2656,9 +2665,12 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           name?: string
+          overall_rank?: number | null
           phase?: number
           rank?: number
+          row_id?: string | null
           sales_per_year?: number
+          share?: number | null
           volume_per_year?: number
         }
         Relationships: [
@@ -2672,6 +2684,13 @@ export type Database = {
           {
             foreignKeyName: "film_targets_community_id_fkey"
             columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "film_targets_row_id_fkey"
+            columns: ["row_id"]
             isOneToOne: false
             referencedRelation: "communities"
             referencedColumns: ["id"]

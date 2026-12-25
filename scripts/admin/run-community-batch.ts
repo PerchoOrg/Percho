@@ -92,6 +92,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
+import { failureOf } from '../../apps/web/lib/fmls-stats/board-try.js';
 
 const FIRST_HALF = 'research,resolve,photos,ingest,listings,schools,tag,around';
 const SECOND_HALF = 'plan,generate,explore,assemble';
@@ -299,9 +300,16 @@ async function main() {
 
   const results = new Map<string, { ok: boolean; line: string }>();
   const finish = (slug: string, code: number, stage: 'first' | 'second') => {
-    const s = stepLines(path.join(logs, `${slug}.log`));
-    const failed = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
-    const ok = code === 0 && !failed;
+    const log = path.join(logs, `${slug}.log`);
+    const s = stepLines(log);
+    const said = Object.entries(s).find(([, v]) => v.startsWith('FAILED'));
+    const ok = code === 0 && !said;
+    // A step that died without a verdict of its own — an error thrown, a plan
+    // refused after its count — is named with what the log says where it stops
+    // (phase1304): "FAILED at start: exit 1" told the board loop nothing.
+    const stopped = said || ok ? null : failureOf(readFileSync(log, 'utf8'));
+    const failed: [string, string] | undefined =
+      said ?? (stopped ? [stopped.step, stopped.why || `exit ${code}`] : undefined);
     if (ok && stage === 'first' && !triage && !city && !board) return true;
     const line = ok
       ? board
@@ -313,7 +321,7 @@ async function main() {
           : triage
             ? `tag ${s.tag ?? '?'}`
             : `${render ? '' : `plan ${s.plan ?? '?'} | `}explore ${s.explore ?? '?'} | ${s.assemble ?? '?'}`
-      : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 160)}`;
+      : `FAILED at ${failed?.[0] ?? 'start'}: ${(failed?.[1] ?? `exit ${code}`).slice(0, 240)}`;
     results.set(slug, { ok, line });
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${slug} — ${line}`);
     return ok;
