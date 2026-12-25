@@ -18,6 +18,8 @@
  * place's own site wherever one exists.
  */
 
+import { OWN_LINES_MAX } from '@/lib/communities/own-lines';
+
 export type TourBucket =
   | 'schools'
   | 'dining'
@@ -177,9 +179,9 @@ on a page of nearby places, not in the film. The same skips and spelling
 rules apply.
 
 OWN — last, from the pages STEP 1 opened (the association's or its management
-company's site, its covenants, FAQ and fee pages) and the city's: up to 3
-things the place itself has that its neighbours do not ("good"), and up to 3
-an owner lives with ("watch") — limits on renting, fees or memberships that
+company's site, its covenants, FAQ and fee pages) and the city's: up to ${OWN_LINES_MAX}
+things the place itself has that its neighbours do not ("good"), and up to ${OWN_LINES_MAX}
+an owner lives with ("watch"), the most telling first in each — limits on renting, fees or memberships that
 cost extra, an amenity that is not included, a second association with dues of
 its own, a road or a rail line at an edge, one way in and out. Each is a fact
 about the PLACE in 34 characters or fewer, no full stop ("Private 200-acre

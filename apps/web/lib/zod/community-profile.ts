@@ -20,7 +20,7 @@ import {
   WORK_PLACES,
 } from '@percho/shared/community-profile';
 import { z } from 'zod';
-import { OWN_LINE_MAX, OWN_WHY_MAX } from '../communities/own-lines';
+import { OWN_LINES_MAX, OWN_LINE_MAX, OWN_WHY_MAX } from '../communities/own-lines';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const link = z.string().url().startsWith('https://');
@@ -39,9 +39,9 @@ const fact = z.object({
   source: z.string().min(1).max(500),
 });
 
-/** A community's researched facts: three lines a side at most, one at least. */
+/** A community's researched facts: five lines a side at most, one at least. */
 export const communityFactsSchema = z
-  .object({ good: z.array(fact).max(3), watch: z.array(fact).max(3) })
+  .object({ good: z.array(fact).max(OWN_LINES_MAX), watch: z.array(fact).max(OWN_LINES_MAX) })
   .refine((f) => f.good.length + f.watch.length > 0, { message: 'no fact in either list' });
 
 const rank = z.object({

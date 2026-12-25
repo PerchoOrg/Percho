@@ -26,8 +26,12 @@ import {
  * lines (`factsKey`), and keeps the answer.
  */
 
-/** Goes up when the rules (`PLAIN_FACT_RULES`, the two prompts below) change: every community's facts are then asked for again. */
-const RULES_VERSION = 3;
+/**
+ * Goes up when every community's facts are to be asked for again. Not each
+ * time the rules change: the 422 put in plain words before the last change
+ * stand (owner 2026-12-25: 「做过的就不重新做」).
+ */
+const RULES_VERSION = 1;
 
 type Side = 'good' | 'watch';
 

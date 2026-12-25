@@ -74,7 +74,7 @@ describe('cleanOwnLines', () => {
     expect(out.watch.map((w) => w.line)).toEqual(['Pool and tennis cost extra']);
   });
 
-  it('says a fact once, under "watch", and stops at three a list', () => {
+  it('says a fact once, under "watch", and stops at five a list', () => {
     const out = cleanOwnLines({
       good: [
         line('Two HOAs on some streets'),
@@ -83,11 +83,13 @@ describe('cleanOwnLines', () => {
         line('B'),
         line('C'),
         line('D'),
+        line('E'),
+        line('F'),
       ],
       watch: [line('Two HOAs on some streets')],
     });
     expect(out.watch).toHaveLength(1);
-    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C']);
+    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C', 'D', 'E']);
     expect(out.good).toHaveLength(OWN_LINES_MAX);
   });
 

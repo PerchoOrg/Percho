@@ -23,7 +23,8 @@ export interface OwnLines {
 /** Two rows of half a phone's width, three at most. 34 until phase1276: a label fitted, a sentence did not. */
 export const OWN_LINE_MAX = 44;
 export const OWN_WHY_MAX = 160;
-export const OWN_LINES_MAX = 3;
+/** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
+export const OWN_LINES_MAX = 5;
 
 /** How a fact is worded (phase1276): for the pass below, and for the rewording in `plain-facts.ts`. */
 export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
@@ -81,7 +82,7 @@ and fee pages, and the city's pages about it, and read them. Use the material
 below too.
 
 RULES, all of them hard
-- At most ${OWN_LINES_MAX} lines in each list. Fewer is fine, none is fine. Never pad, never guess.
+- At most ${OWN_LINES_MAX} lines in each list, the most telling first. Fewer is fine, none is fine. Never pad, never guess.
 ${PLAIN_FACT_RULES}
 - "source": the page that says it — or the word "${OWN_SOURCE_MATERIAL}" when the material below does.
   A listing portal's page (Zillow, Redfin, Realtor.com, Homes.com, Trulia,
