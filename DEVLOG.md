@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:25 UTC — phase1309: "To make" is the production table — places a line each, the pipeline with its versions, every version with the places that stand on it
+
+**Owner**: 「admin 待生产 这个页面有点杂乱 ui上需要提升」; and of the table of the pipeline 「如果好的话可以加到admin里做实时的监控」. Seventh phase of the pipeline upgrade.
+**Looked first** (signed in as him, on his word): one page of the queue as phase1297 left it printed ten communities' research whole — about 25,000 characters, 1,900 to 2,900 a community — and the 1,304 waiting were 131 such pages, with one way to narrow them (the research version) and no other step's state.
+**Actions** (`/review?q=make`, three tabs)
+- *Places*: each level a line of figures — on the list, on show, on a board, begun, researched, not started, with the share of FMLS sales for communities and cities — and every figure a way into the list below. The list is a line a place, fifty a page, in the order of its list: rank, name, city, share of sales, where it stands, and the versions its research, its facts and its board stand on (green: comes out as today's does; amber: an older way). A community's name opens its research — the prompt, its version, the answer — one at a time.
+- *Pipeline*: `parts.ts` drawn: every part, who makes it, how it starts at each level, the versions it stands at, and in red the places on show that an older version made.
+- *Versions*: every track of `versions.ts`, each version with when it began, what it changed, and how many places stand on it — all places, and places on show.
+- `lib/review/production.ts`: one read for the page, kept ten minutes: the targets and their states, the metro areas, every stamp reduced to the newest of a place and track. A film's track on show is counted by the run that film was cut from, so a newer research waiting for a board does not make a film look newer than it is.
+- `stamps-from-history.ts` and `backfill-content-stamps.ts`: 6,657 stamps for what was made before stamps were kept — a community's research read off the prompt its run kept (`read`), everything else by the day it was made (`date`). Written to production. They say what the audit counted by hand: the research behind the 547 films on show is v10 7, v9 162, v8 74, v7 46, v6 196, v4 62.
+- `noRedo` on a version (`versions.ts`, `redoFrom`): it comes out the same as the one before for a place already made. A community's research since v7 has only changed the facts or a line that is also cleaned where it is read, so 258 films are behind (v6 and v4), not 547. A city's research has two wordings, both of 2026-12-10; its move from Carbon to the Codex plan was the same wording and is no version.
+- Gone: the printed list's reader (`readToMake`) and its head (`ResearchHead`); the two words only they used.
+**Decisions**
+- Nothing on the page starts work. Boards cost Maps money and are made by the loops and by the owner's word; the page is where he sees what a word would start.
+- The words of the table are a file of their own (`make-words.ts`), beside the review's, in both languages.
+- A stamp table read whole and reduced in the page's own code, not a database view: a few thousand rows a level today. A view when it is slow.
+**Seen**: a local preview with production's data, signed in as the owner, in English and Chinese, a community opened. Not yet on production.
+**Checks**: `pnpm check` on the merge result.
+**Next steps**: look at it on production after the deploy; the prompts still without a track (`NOT_YET`).
+
 ## 2026-12-25 22:10 UTC — phase1307: facts are a step of their own at all three levels — a community's after its research, a city's after its profile, a metro area's after its research; a page with none waits for the ask
 
 **Owner**: 「facts应该要放到在管线里自动化 在research之后」; 「facts需要加到所有层级 都会区和city你先设计prompt」. Part: facts. Layer: page — no film is touched by any of this. Third phase of the pipeline upgrade, by a fork of the lead's session; not merged by it.

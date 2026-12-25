@@ -35,6 +35,12 @@ export interface Version {
   /** What changed from the one before, as /review says it. */
   en: string;
   zh: string;
+  /**
+   * The part comes out the same for a place made with the version before: the
+   * change moved something elsewhere, or tightened a rule that is also held
+   * where the part is read. No place is behind for it (`redoFrom`).
+   */
+  noRedo?: true;
 }
 
 export interface Track {
@@ -103,6 +109,8 @@ export const TRACKS = {
         since: '2026-12-25T17:45',
         en: 'Nothing is dropped: every fact is worded and kept, the two reasons are marks.',
         zh: '什么都不丢：每条都改写并保存，两种情况只做标记。',
+        // What a page prints is the same: the facts off it are now kept beside it.
+        noRedo: true,
       },
     ],
   },
@@ -122,6 +130,7 @@ export const TRACKS = {
         since: '2026-12-06',
         en: 'A city’s own places are written the same way.',
         zh: '城市自己的地方也这样写。',
+        noRedo: true,
       },
       {
         v: 3,
@@ -129,6 +138,8 @@ export const TRACKS = {
         since: '2026-12-24T06:56',
         en: 'A school’s sentence never says whose school it is.',
         zh: '学校那句不说归谁上。',
+        // Older sentences are cleaned where they are read (`school-note.ts`, phase1226).
+        noRedo: true,
       },
     ],
   },
@@ -211,6 +222,7 @@ export const TRACKS = {
         since: '2026-12-25T21:50',
         en: 'No line of narration is asked for with the reading: nothing spoke it. Readings kept under 3 stand.',
         zh: '读图时不再顺手写一句旁白（没人用）。第 3 版的读图结果继续有效。',
+        noRedo: true,
       },
     ],
   },
@@ -223,16 +235,18 @@ export const TRACKS = {
     versions: [
       {
         v: 1,
-        since: '2026-12-10',
-        en: 'One question for the whole city: its highlights, each with what the camera should show, and the telling.',
-        zh: '整座城市一个问题：亮点、每个亮点镜头该拍什么、片子怎么讲。',
+        since: '2026-12-10T19:20',
+        en: 'One question for the whole city: its highlights, each with what the camera should show.',
+        zh: '整座城市一个问题：亮点，每个亮点镜头该拍什么。',
       },
+      // The same wording was Carbon's until 2026-12-25 and is the Codex plan's
+      // since (phase1300): the model is on the stamp, not a version of the ask.
       {
         v: 2,
         key: '0e90c18',
-        since: '2026-12-25T19:10',
-        en: 'As asked since a city’s research moved to the Codex plan.',
-        zh: '城市调研搬到 Codex 之后的问法。',
+        since: '2026-12-11T01:41',
+        en: 'It sets the telling too: the hook, the spine, the tone and an opening no other city’s film has.',
+        zh: '同时定下片子怎么讲：钩子、主线、语气，以及和别的城市不重样的开场。',
       },
     ],
   },
@@ -393,6 +407,18 @@ export const TRACK_KEYS = Object.keys(TRACKS) as TrackKey[];
 export const versionsOf = (track: TrackKey): readonly Version[] => TRACKS[track].versions;
 
 const moment = (since: string) => (since.length === 10 ? `${since}T00:00` : since);
+
+/**
+ * The oldest version a place may stand on without being behind: the newest
+ * one that changed what the part comes out as. Everything after it is marked
+ * `noRedo`. PURE.
+ */
+export function redoFrom(track: TrackKey): number {
+  const versions = versionsOf(track);
+  for (let i = versions.length - 1; i >= 0; i--)
+    if (!versions[i]?.noRedo) return versions[i]?.v ?? 0;
+  return versions[0]?.v ?? 0;
+}
 
 /** The version a track stands at today. PURE. */
 export function currentVersion(track: TrackKey): number {

@@ -23,8 +23,8 @@ const OPEN_BOARD = ['review', 'fixing', 'rendering', 'watch', 'live'];
 export interface PlaceStates {
   /** By community id. A community with nothing is in none of them. */
   community: Map<string, TargetState>;
-  /** By the city's name, lower-cased; `row` says whether Percho has the city at all. */
-  city: Map<string, { state: TargetState; row: boolean }>;
+  /** By the city's name, lower-cased; `row` says whether Percho has the city at all, `id` which. */
+  city: Map<string, { state: TargetState; row: boolean; id?: string }>;
 }
 
 // The select strings below are not checked against the schema; every column in
@@ -105,12 +105,13 @@ export async function readPlaceStates(sb: TourDb): Promise<PlaceStates> {
   for (const r of cityRuns) cityState.set(r.city_id, 'begun');
   for (const b of boards) if (b.city_id) cityState.set(b.city_id, 'board');
   for (const f of cityFilms) cityState.set(f.city_id, 'show');
-  const city = new Map<string, { state: TargetState; row: boolean }>();
+  const city = new Map<string, { state: TargetState; row: boolean; id?: string }>();
   for (const c of cities) {
     const state = cityState.get(c.id) ?? 'none';
     const was = city.get(c.name.toLowerCase());
     // Two rows of one name (a city and a trial copy of it): the one further along.
-    if (!was || was.state === 'none') city.set(c.name.toLowerCase(), { state, row: true });
+    if (!was || was.state === 'none')
+      city.set(c.name.toLowerCase(), { state, row: true, id: c.id });
   }
   return { community, city };
 }
@@ -124,6 +125,8 @@ export interface CoverageRow {
   state: TargetState;
   /** Whether Percho has a row for it. */
   row: boolean;
+  /** That row's id: a community's, a city's. Null when there is none. */
+  id: string | null;
 }
 
 export interface Coverage {
@@ -162,6 +165,7 @@ export function coverageRows(
             ? (place?.state ?? 'none')
             : ((t.row_id ? states.community.get(t.row_id) : undefined) ?? 'none'),
         row: kind === 'city' ? Boolean(place) : Boolean(t.row_id),
+        id: kind === 'city' ? (place?.id ?? null) : t.row_id,
       };
     })
     .sort(

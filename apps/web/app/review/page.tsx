@@ -9,6 +9,7 @@
  * and lines (`BoardList`); `?view=cards` is the grid it was. Either way it narrows to a level (metro area, city, community), a
  * city or a name, and says when each board came in (`queue-view.ts`).
  */
+import { promptKey } from '@/lib/ai/research-versions';
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   type QueueItem,
@@ -17,17 +18,28 @@ import {
   readQueue,
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
-import { narrow, pageOf, readParams } from '@/lib/review/queue-view';
-import { countToMake, readAnswers, readToMake } from '@/lib/review/research';
+import { newestResearchRun, readProduction } from '@/lib/review/production';
+import { narrow, pageOf, queueHref, readParams } from '@/lib/review/queue-view';
+import { countToMake, readAnswers } from '@/lib/review/research';
 import { createServiceClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
+import {
+  MAKE_PAGE,
+  MakeTabs,
+  PipelineTable,
+  PlaceFilter,
+  PlaceTable,
+  Standing,
+  VersionsTab,
+} from './_components/Production';
 import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
-import { ResearchHead, ResearchList, versionOf } from './_components/ResearchList';
+import { ResearchList } from './_components/ResearchList';
+import { makeWordsOf } from './make-words';
 import { readReviewLang } from './read-lang';
 import { type ReviewWords, wordsOf } from './words';
 
@@ -37,13 +49,11 @@ export const dynamic = 'force-dynamic';
 const toMakeCount = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
   revalidate: 300,
 });
-/** Kept ten: every waiting community's prompt is read for it. */
-const toMakeList = unstable_cache(
-  () => readToMake(createServiceClient()),
-  ['review-to-make-list'],
-  {
-    revalidate: 600,
-  },
+/** Kept ten: every target, every metro area and every stamp is read for it. */
+const production = unstable_cache(
+  () => readProduction(createServiceClient()),
+  ['review-production'],
+  { revalidate: 600 },
 );
 
 function status(it: QueueItem, now: number, w: ReviewWords): { text: string; tone: string } | null {
@@ -232,21 +242,83 @@ export default async function ReviewPage({
   }
 
   if (params.q === 'make') {
-    const all = await toMakeList();
-    const list = narrow(
-      all.filter((r) => !params.v || versionOf(r.key)?.v === params.v),
-      { ...params, level: undefined },
+    const mw = makeWordsOf(readReviewLang());
+    const data = await production();
+    const tabs = <Tabs on="make" items={items} toMake={toMake} params={params} w={w} />;
+    if (params.tab === 'versions')
+      return (
+        <>
+          {tabs}
+          <MakeTabs params={params} mw={mw} />
+          <VersionsTab data={data} w={w} mw={mw} />
+        </>
+      );
+    if (params.tab === 'pipeline')
+      return (
+        <>
+          {tabs}
+          <MakeTabs params={params} mw={mw} />
+          <PipelineTable data={data} params={params} mw={mw} />
+        </>
+      );
+    const level = params.level ?? 'community';
+    const ofLevel = data.places.filter((p) => p.level === level);
+    const typed = params.name?.toLowerCase();
+    const inState = ofLevel.filter((p) => !params.st || p.state === params.st);
+    const list = inState.filter(
+      (p) =>
+        (!params.city || p.city === params.city) &&
+        (!typed || p.name.toLowerCase().includes(typed)),
     );
-    const cut = pageOf(list, params.page);
-    const details = await readAnswers(
-      sb,
-      cut.items.map((r) => r.id),
-    );
+    const cut = pageOf(list, params.page, MAKE_PAGE);
+    // A community's line opens its research: the prompt it was asked with and what came back.
+    const opened = params.one ? ofLevel.find((p) => p.id === params.one) : undefined;
+    const run = opened?.id ? await newestResearchRun(sb, opened.id) : null;
+    const details = run ? await readAnswers(sb, [run]) : new Map();
+    const detail = run ? details.get(run) : undefined;
     return (
       <>
-        <Tabs on="make" items={items} toMake={all.length} params={params} w={w} />
-        <ResearchHead params={params} all={all} w={w} />
-        <ResearchList items={cut.items} details={details} now={now} w={w} />
+        {tabs}
+        <MakeTabs params={params} mw={mw} />
+        <Standing data={data} params={params} mw={mw} />
+        <PlaceFilter params={params} level={level} among={inState} mw={mw} />
+        {opened ? (
+          <div className="mb-3">
+            {run && detail ? (
+              <ResearchList
+                items={[
+                  {
+                    id: run,
+                    name: opened.name,
+                    city: opened.city,
+                    since: detail.since,
+                    key: promptKey(detail.prompt),
+                  },
+                ]}
+                details={details}
+                now={now}
+                w={w}
+              />
+            ) : (
+              <div className="rounded-[10px] border border-line bg-surface px-3 py-3 text-ink2 text-sm">
+                {mw.noResearch}
+              </div>
+            )}
+            <Link
+              href={queueHref(params, { one: undefined, page: params.page })}
+              className="text-[13px] text-green underline"
+            >
+              {mw.close}
+            </Link>
+          </div>
+        ) : null}
+        {list.length === 0 ? (
+          <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
+            {w.nothingHere}
+          </div>
+        ) : (
+          <PlaceTable places={cut.items} data={data} params={params} mw={mw} />
+        )}
         <Pages params={params} page={cut.page} pages={cut.pages} total={list.length} w={w} />
       </>
     );

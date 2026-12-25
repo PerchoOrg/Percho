@@ -55,7 +55,7 @@ const EN = {
   queues: {
     make: {
       title: 'To make',
-      hint: 'Researched, no board made yet. Each shows what research found and the prompt it was asked with.',
+      hint: 'Everything there is to film and where it stands. The number is communities researched with no board yet.',
     },
     review: {
       title: 'To review',
@@ -79,9 +79,7 @@ const EN = {
     },
   } as QueueWords,
 
-  promptVersions: 'Prompt versions, and what each changed',
   promptChange: (r: { en: string; zh: string }) => r.en,
-  nWaiting: (n: number) => `${n} waiting`,
   noVersion: 'no version',
   promptAsked: 'The prompt asked',
   ownSite: 'Its own site:',
@@ -379,7 +377,7 @@ const ZH: ReviewWords = {
   queues: {
     make: {
       title: '待生产',
-      hint: '已经做完 research、还没有做 board。每个社区都能看到 research 的结果和用的 prompt。',
+      hint: '所有要拍的地方和各自的进度。上面的数字是已调研、还没出 board 的 community。',
     },
     review: { title: '待审核', hint: '轮到你了。点出不对的照片，然后通过或退回。' },
     fixing: {
@@ -394,9 +392,7 @@ const ZH: ReviewWords = {
     },
   },
 
-  promptVersions: 'prompt 版本，每版改了什么',
   promptChange: (r) => r.zh,
-  nWaiting: (n) => `${n} 个待生产`,
   noVersion: '没有版本',
   promptAsked: '用的 prompt',
   ownSite: '社区自己的网站：',

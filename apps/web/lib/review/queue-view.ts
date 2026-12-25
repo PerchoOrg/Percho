@@ -47,6 +47,10 @@ const queueParams = z.object({
   name: z.string().trim().min(1).max(80).optional().catch(undefined),
   /** In `make`: the version of the research prompt. */
   v: z.coerce.number().int().min(1).max(999).optional().catch(undefined),
+  /** In `make` (phase1309): where a place stands; the places, the pipeline or the versions; the place opened. */
+  st: z.enum(['none', 'researched', 'begun', 'board', 'show']).optional().catch(undefined),
+  tab: z.enum(['list', 'pipeline', 'versions']).catch('list'),
+  one: z.string().uuid().optional().catch(undefined),
   sort: z.enum(['new', 'old']).catch('new'),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });
@@ -63,6 +67,9 @@ export function queueHref(now: QueueParams, over: Partial<QueueParams> = {}): st
   if (next.city) q.set('city', next.city);
   if (next.name) q.set('name', next.name);
   if (next.v) q.set('v', String(next.v));
+  if (next.st) q.set('st', next.st);
+  if (next.tab !== 'list') q.set('tab', next.tab);
+  if (next.one) q.set('one', next.one);
   if (next.sort !== 'new') q.set('sort', next.sort);
   if (next.page > 1) q.set('page', String(next.page));
   return `/review?${q}`;
