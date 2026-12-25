@@ -55,6 +55,10 @@ export function Tabs({
       q,
       name: undefined,
       v: undefined,
+      // The production table opens on what is waiting for a board, as "To make" always meant.
+      st: q === 'make' ? 'researched' : undefined,
+      tab: 'list',
+      one: undefined,
       view: params.view === 'activity' ? 'list' : params.view,
     });
   const tiles = [

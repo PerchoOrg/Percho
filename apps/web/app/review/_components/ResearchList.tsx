@@ -1,71 +1,15 @@
 /**
- * The communities researched and waiting for a board (phase1297): the prompt
- * each was asked with, its version, and what came back. Nothing here is
- * answered; it is read before the boards are made.
+ * A community's research (phase1297): the prompt it was asked with, its
+ * version, and what came back. Since phase1309 it opens from the community's
+ * line in the production table, one at a time; until then ten were printed a
+ * page. Nothing here is answered; it is read before the boards are made.
  */
 import { RESEARCH_VERSIONS } from '@/lib/ai/research-versions';
-import { type QueueParams, citiesAmong, queueHref } from '@/lib/review/queue-view';
 import type { ResearchAnswer, ResearchDetail, Researched } from '@/lib/review/research';
-import Link from 'next/link';
 import type { ReviewWords } from '../words';
 import { Source } from './BoardFactsList';
-import { QueueFind } from './QueueFind';
 
-const NEWEST_FIRST = [...RESEARCH_VERSIONS].reverse();
 export const versionOf = (key: string) => RESEARCH_VERSIONS.find((r) => r.key === key);
-
-/** Which version to keep to, what each changed, and the city, name and order. */
-export function ResearchHead({
-  params,
-  all,
-  w,
-}: { params: QueueParams; all: Researched[]; w: ReviewWords }) {
-  const count = (key: string) => all.filter((r) => r.key === key).length;
-  const chip = (on: boolean) =>
-    `whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${
-      on ? 'border-green bg-green text-white' : 'border-line bg-surface hover:border-green'
-    }`;
-  return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <Link href={queueHref(params, { v: undefined })} className={chip(!params.v)}>
-          {w.all(all.length)}
-        </Link>
-        {NEWEST_FIRST.filter((r) => count(r.key) > 0 || r.v === params.v).map((r) => (
-          <Link key={r.v} href={queueHref(params, { v: r.v })} className={chip(params.v === r.v)}>
-            v{r.v} · {count(r.key)}
-          </Link>
-        ))}
-        <QueueFind
-          key={`${params.q}|${params.name ?? ''}`}
-          params={params}
-          cities={citiesAmong(all.filter((r) => !params.v || versionOf(r.key)?.v === params.v))}
-        />
-        <Link
-          href={queueHref(params, { sort: params.sort === 'new' ? 'old' : 'new' })}
-          className="ml-auto whitespace-nowrap text-[13px] text-green underline"
-        >
-          {params.sort === 'new' ? w.newestFirst : w.oldestFirst}
-        </Link>
-      </div>
-      <details className="mb-3 rounded-[10px] border border-line bg-surface px-3 py-2 text-[13px]">
-        <summary className="cursor-pointer font-semibold">{w.promptVersions}</summary>
-        <div className="mt-2 space-y-1.5">
-          {NEWEST_FIRST.map((r) => (
-            <div key={r.v} className="flex gap-3">
-              <span className="w-8 shrink-0 font-semibold">v{r.v}</span>
-              <span className="w-[78px] shrink-0 text-ink2">{r.since}</span>
-              <span>
-                {w.promptChange(r)}
-                <span className="text-ink2"> · {w.nWaiting(count(r.key))}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </details>
-    </>
-  );
-}
 
 export function ResearchList({
   items,

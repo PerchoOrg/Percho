@@ -1,0 +1,132 @@
+/**
+ * The stamps of what was made before stamps were kept (phase1309): which
+ * version each part of a place's content stands on, worked out afterwards.
+ *
+ * Two ways, said in a row's `basis`:
+ *   · `read` — a community's research keeps the prompt it was asked with, so
+ *     its version is read off that text (`promptKey`, phase1297). Exact.
+ *   · `date` — everything else kept a date at most. The version is the one
+ *     that had begun by then (`versionAt`): right where a track's history is
+ *     written down by the day, and 0 for what is older than a track's first.
+ *
+ * Nothing is asked again and nothing of a place's content is touched: these
+ * are records. `scripts/admin/backfill-content-stamps.ts` writes them, and
+ * writes them again whole when it is run again. PURE.
+ */
+import { RESEARCH_VERSIONS, promptKey } from '@/lib/ai/research-versions';
+import type { Level } from './parts';
+import { type TrackKey, versionAt } from './versions';
+
+export interface HistoryStamp {
+  level: Level;
+  place_id: string;
+  track: TrackKey;
+  version: number;
+  model: string | null;
+  run_id: string | null;
+  made_at: string;
+  basis: 'read' | 'date';
+}
+
+/** What a run kept of each step, as far as a stamp needs it. */
+export interface HistoryRun {
+  id: string;
+  placeId: string;
+  research?: { prompt: string | null; ranAt: string | null; ok: boolean; model: string | null };
+  /** When the plan was made: `step_results.photos.ran_at` of a run that has lines. */
+  plannedAt?: string | null;
+  /** A city's or an area's script. */
+  scriptedAt?: string | null;
+  /** The places around, with their sentences. */
+  aroundAt?: string | null;
+}
+
+const RESEARCH_TRACK: Record<Level, TrackKey> = {
+  community: 'research',
+  city: 'city.research',
+  area: 'area.research',
+};
+const FILM_RULES: Record<Level, TrackKey> = {
+  community: 'plan.rules',
+  city: 'city.film.rules',
+  area: 'area.film.rules',
+};
+
+/** The stamps one run's kept steps stand for. */
+export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
+  const out: HistoryStamp[] = [];
+  const row = (
+    track: TrackKey,
+    version: number,
+    made_at: string,
+    basis: 'read' | 'date',
+    model: string | null = null,
+  ): HistoryStamp => ({
+    level,
+    place_id: run.placeId,
+    track,
+    version,
+    model,
+    run_id: run.id,
+    made_at,
+    basis,
+  });
+
+  const r = run.research;
+  if (r?.ok && r.ranAt) {
+    if (level === 'community') {
+      // The wording it was asked with says which; one no list knows is told by its day.
+      const known = RESEARCH_VERSIONS.find((v) => v.key === promptKey(r.prompt ?? ''));
+      out.push(
+        known
+          ? row('research', known.v, r.ranAt, 'read', r.model)
+          : row('research', versionAt('research', r.ranAt), r.ranAt, 'date', r.model),
+      );
+    } else {
+      const track = RESEARCH_TRACK[level];
+      out.push(row(track, versionAt(track, r.ranAt), r.ranAt, 'date', r.model));
+    }
+  }
+  const filmedAt = level === 'community' ? run.plannedAt : (run.scriptedAt ?? run.plannedAt);
+  if (filmedAt) {
+    const track = FILM_RULES[level];
+    out.push(row(track, versionAt(track, filmedAt), filmedAt, 'date'));
+  }
+  if (level !== 'area' && run.aroundAt)
+    out.push(row('around.notes', versionAt('around.notes', run.aroundAt), run.aroundAt, 'date'));
+  return out;
+}
+
+/**
+ * A community's facts as they stand: its newest answer. An answer asked for
+ * alone is the newest way of asking whenever it was asked (the first were,
+ * some minutes before the ask left the research for good); one found inside a
+ * research is told by its day, never as newer than that way of asking.
+ */
+export function stampsOfFacts(
+  placeId: string,
+  newest: { askedBy: string; foundAt: string; wordedAt: string | null },
+): HistoryStamp[] {
+  const ask =
+    newest.askedBy === 'facts'
+      ? 3
+      : newest.askedBy === 'research'
+        ? Math.min(2, Math.max(1, versionAt('facts.ask', newest.foundAt)))
+        : 1;
+  const row = (track: TrackKey, version: number, made_at: string): HistoryStamp => ({
+    level: 'community',
+    place_id: placeId,
+    track,
+    version,
+    model: null,
+    run_id: null,
+    made_at,
+    basis: 'date',
+  });
+  return [
+    row('facts.ask', ask, newest.foundAt),
+    ...(newest.wordedAt
+      ? [row('facts.words', versionAt('facts.words', newest.wordedAt), newest.wordedAt)]
+      : []),
+  ];
+}

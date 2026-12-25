@@ -1,0 +1,283 @@
+/**
+ * What /review's production table draws (phase1309): every place there is to
+ * film at the three levels with where it stands, what the films cover of what
+ * FMLS sells, and which version of each prompt and rule set the places stand
+ * on.
+ *
+ * Owner 2026-12-25, of the "To make" queue as phase1297 left it — ten
+ * communities a page, each with its whole research printed, 131 pages: 「这个
+ * 页面有点杂乱 ui上需要提升」; and of the table of the whole pipeline: 「如果好的话
+ * 可以加到admin里做实时的监控」. So the queue is a table of places, a line each,
+ * under the pipeline's own table with live figures; a place's research is one
+ * tap away, not printed for all.
+ *
+ * One read for the page, kept ten minutes by the caller: the targets and their
+ * states (`fmls-stats/coverage-read.ts`), the metro areas, and every stamp
+ * (`content_stamps`, a few thousand rows a level) reduced to the newest of a
+ * place and track. Plain objects, so the answer can be kept.
+ */
+import { type TrackKey, redoFrom } from '@/lib/content/versions';
+import type { KindCoverage, TargetState } from '@/lib/fmls-stats/coverage';
+import { readCoverage } from '@/lib/fmls-stats/coverage-read';
+import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
+import type { TourDb } from '@/lib/poi/tour-steps/shared';
+import { readAllPages } from '@/lib/supabase/paginate';
+import type { Level } from './queue-view';
+
+export type MakeState = TargetState;
+export const MAKE_STATES = ['none', 'researched', 'begun', 'board', 'show'] as const;
+
+export interface MakePlace {
+  level: Level;
+  /** Its row's id; null for a target Percho has no row for yet. */
+  id: string | null;
+  name: string;
+  /** The city a community is in; a city's own name; an area's states. */
+  city: string | null;
+  /** Its place on its list: by what it sells, or for an area by how many live there. */
+  rank: number | null;
+  /** Of a year's FMLS sold volume; null for an area. */
+  share: number | null;
+  state: MakeState;
+}
+
+export type LevelCount = Record<MakeState, number> & { listed: number };
+
+export interface VersionCount {
+  v: number;
+  /** Places whose newest making of the track is this version. */
+  all: number;
+  /** Of them, places with a film on show — by the run behind that film, where the track is a film's. */
+  show: number;
+}
+
+export interface Production {
+  countedAt: string | null;
+  coverage: { community: KindCoverage; city: KindCoverage };
+  area: LevelCount;
+  places: MakePlace[];
+  census: Record<string, VersionCount[]>;
+  /** `<level>:<place id>` → track → the version its newest making stands on. */
+  stamps: Record<string, Record<string, number>>;
+}
+
+/** A board a person or the Mac is still working on. */
+const OPEN_BOARD = new Set(['review', 'fixing', 'rendering', 'watch', 'live']);
+
+/** The tracks that are a film's: on show, a place stands on the run its film was cut from. */
+const OF_A_FILM = new Set<string>([
+  'research',
+  'city.research',
+  'area.research',
+  'plan.rules',
+  'city.film.rules',
+  'area.film.rules',
+]);
+
+interface Stamp {
+  level: Level;
+  place_id: string;
+  track: string;
+  version: number;
+  run_id: string | null;
+  made_at: string;
+}
+
+/**
+ * The newest making of each place and track, and how many places stand on
+ * each version. `shown` is the run behind each place's film on show. PURE.
+ */
+export function census(
+  stamps: readonly Stamp[],
+  shown: ReadonlyMap<string, string>,
+): Pick<Production, 'census' | 'stamps'> {
+  const newest = new Map<string, Stamp>();
+  const onShow = new Map<string, Stamp>();
+  for (const s of stamps) {
+    const k = `${s.level}:${s.place_id}|${s.track}`;
+    const was = newest.get(k);
+    if (!was || s.made_at > was.made_at) newest.set(k, s);
+    if (s.run_id && shown.get(`${s.level}:${s.place_id}`) === s.run_id) {
+      const had = onShow.get(k);
+      if (!had || s.made_at > had.made_at) onShow.set(k, s);
+    }
+  }
+  const byPlace: Record<string, Record<string, number>> = {};
+  const counts = new Map<string, Map<number, VersionCount>>();
+  const bump = (track: string, v: number, which: 'all' | 'show') => {
+    const of = counts.get(track) ?? new Map<number, VersionCount>();
+    counts.set(track, of);
+    const c = of.get(v) ?? { v, all: 0, show: 0 };
+    of.set(v, c);
+    c[which] += 1;
+  };
+  for (const [k, s] of newest) {
+    const place = `${s.level}:${s.place_id}`;
+    const row = byPlace[place] ?? {};
+    byPlace[place] = row;
+    row[s.track] = s.version;
+    bump(s.track, s.version, 'all');
+    if (!shown.has(place)) continue;
+    // A film's track on show is the film's run's, when that run has a stamp of it.
+    const playing = OF_A_FILM.has(s.track) ? (onShow.get(k) ?? s) : s;
+    bump(s.track, playing.version, 'show');
+  }
+  return {
+    stamps: byPlace,
+    census: Object.fromEntries(
+      [...counts].map(([track, of]) => [track, [...of.values()].sort((a, b) => b.v - a.v)]),
+    ),
+  };
+}
+
+/**
+ * Places on show made with a version that comes out otherwise than today's:
+ * older than the newest one that changed the part (`redoFrom`). PURE.
+ */
+export function behind(counts: readonly VersionCount[] | undefined, track: TrackKey): number {
+  const from = redoFrom(track);
+  return (counts ?? []).filter((c) => c.v < from).reduce((n, c) => n + c.show, 0);
+}
+
+const all = async <T>(
+  page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
+) =>
+  readAllPages<T>(
+    (from, to) =>
+      page(from, to) as PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  );
+
+export async function readProduction(sb: TourDb): Promise<Production> {
+  // The area tables and the stamps are newer than the typed client's unions know how to join.
+  // biome-ignore lint/suspicious/noExplicitAny: reads four tables by name, as the scripts do
+  const db = sb as any;
+  const [coverage, areas, areaBoards, areaRuns, stamps, films, cityFilms] = await Promise.all([
+    readCoverage(sb),
+    all<{ id: string; name: string; states: string[] | null; population_rank: number | null }>(
+      (from, to) =>
+        db
+          .from('metro_areas')
+          .select('id, name, states, population_rank')
+          .order('id')
+          .range(from, to),
+    ),
+    all<{ metro_area_id: string | null; state: string }>((from, to) =>
+      db
+        .from('film_boards')
+        .select('metro_area_id, state')
+        .eq('kind', 'area')
+        .neq('state', 'closed')
+        .order('id')
+        .range(from, to),
+    ),
+    all<{ metro_area_id: string; status: string; ok: boolean | null }>((from, to) =>
+      db
+        .from('metro_area_tour_runs')
+        .select('metro_area_id, status, ok:step_results->agent_research->agents->gemini_a->ok')
+        .order('id')
+        .range(from, to),
+    ),
+    all<Stamp>((from, to) =>
+      db
+        .from('content_stamps')
+        .select('level, place_id, track, version, run_id, made_at')
+        .order('id')
+        .range(from, to),
+    ),
+    all<{ community_id: string; run_id: string; created_at: string }>((from, to) =>
+      db
+        .from('tour_assemblies')
+        .select('community_id, run_id, created_at')
+        .eq('status', 'ready')
+        .is('agent_film_id', null)
+        .neq('created_at', OFF_AIR_AT)
+        .order('id')
+        .range(from, to),
+    ),
+    all<{ city_id: string; run_id: string; created_at: string }>((from, to) =>
+      db
+        .from('city_tour_assemblies')
+        .select('city_id, run_id, created_at')
+        .eq('status', 'ready')
+        .neq('created_at', OFF_AIR_AT)
+        .order('id')
+        .range(from, to),
+    ),
+  ]);
+
+  // The film on show is a place's newest ready cut on air; its run is what it was cut from.
+  const shown = new Map<string, string>();
+  const newestCut = new Map<string, string>();
+  const take = (place: string, run: string, at: string) => {
+    if ((newestCut.get(place) ?? '') >= at) return;
+    newestCut.set(place, at);
+    shown.set(place, run);
+  };
+  for (const f of films) take(`community:${f.community_id}`, f.run_id, f.created_at);
+  for (const f of cityFilms) take(`city:${f.city_id}`, f.run_id, f.created_at);
+
+  const areaState = new Map<string, MakeState>();
+  for (const r of areaRuns) if (r.ok === true) areaState.set(r.metro_area_id, 'researched');
+  for (const r of areaRuns) if (r.status !== 'researching') areaState.set(r.metro_area_id, 'begun');
+  for (const b of areaBoards)
+    if (b.metro_area_id) areaState.set(b.metro_area_id, OPEN_BOARD.has(b.state) ? 'board' : 'show');
+  const area: LevelCount = {
+    listed: areas.length,
+    none: 0,
+    researched: 0,
+    begun: 0,
+    board: 0,
+    show: 0,
+  };
+  const areaPlaces = areas
+    .map((a): MakePlace => {
+      const state = areaState.get(a.id) ?? 'none';
+      area[state] += 1;
+      return {
+        level: 'area',
+        id: a.id,
+        name: a.name,
+        city: (a.states ?? []).join(' · ') || null,
+        rank: a.population_rank,
+        share: null,
+        state,
+      };
+    })
+    .sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9));
+
+  return {
+    countedAt: coverage.countedAt,
+    coverage: { community: coverage.community, city: coverage.city },
+    area,
+    places: [
+      ...coverage.rows
+        // A target under the floor keeps its row for a film it may have, and is no longer waited for.
+        .filter((r) => r.overallRank !== null || r.state !== 'none')
+        .map(
+          (r): MakePlace => ({
+            level: r.kind,
+            id: r.id,
+            name: r.name,
+            city: r.city || null,
+            rank: r.overallRank,
+            share: r.share,
+            state: r.state,
+          }),
+        ),
+      ...areaPlaces,
+    ],
+    ...census(stamps, shown),
+  };
+}
+
+/** The newest answered research run of a community: what its line in the table opens. */
+export async function newestResearchRun(sb: TourDb, communityId: string): Promise<string | null> {
+  const { data } = await sb
+    .from('community_tour_runs')
+    .select('id, ok:step_results->agent_research->agents->gemini_a->ok')
+    .eq('community_id', communityId)
+    .order('created_at', { ascending: false })
+    .limit(10);
+  const rows = (data ?? []) as unknown as Array<{ id: string; ok: boolean | null }>;
+  return rows.find((r) => r.ok === true)?.id ?? null;
+}

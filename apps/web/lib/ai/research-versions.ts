@@ -22,6 +22,12 @@ export interface ResearchVersion {
   /** What changed from the one before, as /review says it. */
   en: string;
   zh: string;
+  /**
+   * It asks the same of the film's places as the one before (`versions.ts`):
+   * since v7 every change has been to the facts, or to a line that is also
+   * cleaned where it is read. No community is behind for it.
+   */
+  noRedo?: true;
 }
 
 export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
@@ -80,6 +86,7 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-23',
     en: 'Facts asked for: up to 3 good to know, up to 3 trade-offs, each with its source.',
     zh: '开始问 facts：好处、取舍各最多 3 条，都带来源。',
+    noRedo: true,
   },
   {
     v: 9,
@@ -87,6 +94,7 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-23',
     en: 'A fact never calls a school “zoned” or “assigned”.',
     zh: 'facts 里不说学校是「划片」或「指定」的。',
+    noRedo: true,
   },
   {
     v: 10,
@@ -94,6 +102,7 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-24',
     en: 'A school’s line says what it is and how near, never whom it serves.',
     zh: '学校那句只说是什么学校、有多近，不说归谁上。',
+    noRedo: true,
   },
   {
     v: 11,
@@ -101,6 +110,7 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-25',
     en: 'Up to 5 facts a side, looked for by a list (renting, building, dues, extra costs, clubs, edges); the age rule of a 55+ community.',
     zh: 'facts 每边最多 5 条，按清单逐项找（出租限制、在建、HOA 包什么、额外收费、活动、周边界线）；55+ 社区的年龄规定。',
+    noRedo: true,
   },
   {
     v: 12,
@@ -108,6 +118,7 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-25',
     en: 'Facts are no longer asked for here: they are an ask of their own.',
     zh: '这里不再问 facts，改成单独问一次。',
+    noRedo: true,
   },
 ];
 

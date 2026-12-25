@@ -1,7 +1,5 @@
-/** The communities researched and waiting for a board (phase1297). */
-import { promptKey } from '@/lib/ai/research-versions';
 import { describe, expect, it } from 'vitest';
-import { answerOf, countToMake, readToMake } from './research';
+import { answerOf, countToMake } from './research';
 
 interface Run {
   id: string;
@@ -55,12 +53,6 @@ const mixed = [
 describe('researched and waiting for a board', () => {
   it('counts a community once, researched and not started', async () => {
     expect(await countToMake(db(mixed))).toBe(1);
-  });
-
-  it('lists the same ones, each with its newest answer and that prompt’s wording', async () => {
-    const list = await readToMake(db(mixed));
-    expect(list.map((r) => r.id)).toEqual(['again']);
-    expect(list[0]?.key).toBe(promptKey('STEP 1 — find the site'));
   });
 
   it('reads the answers of runs whose film is not started, and of no other', async () => {
