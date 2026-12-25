@@ -13,7 +13,7 @@
  * synthesises the voice at assemble time, so the next Assemble speaks the new
  * script.
  *
- * Costs one Gemini text call. Renders nothing, and re-runs no vision model.
+ * Costs one run on the Codex plan (the Mac's). Renders nothing, and re-runs no vision model.
  *
  * Usage (env from the repo-root .env.local, or PERCHO_ENV_FILE):
  *   pnpm --filter @percho/web exec tsx ../../scripts/admin/rewrite-narration.ts <communityId>
@@ -59,8 +59,6 @@ const env = Object.fromEntries(
       ];
     }),
 );
-// The generator reads these from the environment, exactly as it does on Vercel.
-for (const k of ['GEMINI_API_KEY', 'GEMINI_VO_MODEL']) if (env[k]) process.env[k] = env[k];
 
 async function main() {
   const { mentionsDistance, runNarration } = await import(

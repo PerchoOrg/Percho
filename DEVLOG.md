@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:40 UTC — phase1312: no job with words is left on a paid model — a community's research and plan are the Mac's from the admin page too
+
+**Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」. The second half of phase1305; part, layer: research and the lines. Eighth phase of the pipeline upgrade.
+**Found by the audit**: a community's Research and Plan chips on the admin page ran in the request, on Vercel, where there is no Codex: research on Gemini's Flash with an answer from memory when the search failed, the lines on Neon. The same step, a second and weaker standard, chosen by where the button was pressed. And three ways to a paid model nothing took any more: Claude and Gemini branches in `askLong` and in the narration, the story step's Carbon.
+**Actions**
+- `COMMUNITY_MAC_STEPS` gains `research` and `plan`: the page leaves them in the Mac's queue, as a city's research already was, and the chip follows the queue row. "Run automated steps" waits for the Mac's research before it goes on to `resolve` (`macStepDone`). The request route refuses a community's Mac steps (409), so nothing can ask for half a step.
+- `research.ts`: a community's research is one call to the Codex plan (`communityResearch`). Out: the Flash call, the answer from memory (`researchWithFallback`), the Claude branch, `postJson`, the two timeouts. Research asked for on Vercel says it runs on the Mac, for every level.
+- `narration.ts`: the lines are the plan's; the Neon and Claude branches are out.
+- `cities/ask.ts`: `askLong` asks the plan and nothing else; a model named that is not Codex's is answered by the research model. So the story step (by name only since phase896) is on the plan too, with nothing of it changed.
+- `lib/ai/search-budget.ts`: the words that tell a searching answer how many searches it has, out of the Claude client, so the research does not load a paid model's client to say them. The prompt is the same.
+- `codex-only.test.ts` is strict: its list of jobs still to move is empty and gone. A file that can reach a paid model must be one that reads photographs, speaks or makes music.
+**Not changed**: what any prompt asks. The answer kept under `gemini_a` keeps that name: every reader knows it.
+**Left**: `lib/ai/claude.ts` has no caller that asks it anything (its ledger is still read by the Dashboard); the story step itself, unused by the film, is still a chip and a command.
+**Checks**: `pnpm check` and `next build` on the merge result.
+**Next steps**: on production, press a community's Research chip once and see the Mac take it.
+
 ## 2026-12-25 22:25 UTC — phase1309: "To make" is the production table — places a line each, the pipeline with its versions, every version with the places that stand on it
 
 **Owner**: 「admin 待生产 这个页面有点杂乱 ui上需要提升」; and of the table of the pipeline 「如果好的话可以加到admin里做实时的监控」. Seventh phase of the pipeline upgrade.

@@ -22,7 +22,6 @@ import { readCityPhotoPool } from '@/lib/cities/photo-pool';
 import {
   type CityStory,
   REFERENCE_FILM,
-  STORY_MODEL,
   buildCityStoryPrompt,
   parseCityStory,
   researchPlaces,
@@ -30,6 +29,7 @@ import {
   storyProblems,
   withResearch,
 } from '@/lib/cities/story';
+import { RESEARCH_CODEX_MODEL } from '@/lib/insights/codex';
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
@@ -181,7 +181,8 @@ export async function runCityStory(
     keptStory = story;
   }
 
-  const model = process.env.GEMINI_STORY_MODEL ?? STORY_MODEL;
+  // The Codex plan's, as every job with words (phase1312); Carbon's until then.
+  const model = RESEARCH_CODEX_MODEL;
   const base = buildCityStoryPrompt({
     name: city.name,
     state: city.state,
@@ -203,7 +204,7 @@ export async function runCityStory(
         ? `${base}\n\nYOUR LAST ANSWER BROKE THE SHAPE. Fix exactly these and return the whole answer again:\n- ${problems.join('\n- ')}\n\nYOUR LAST ANSWER\n${last}`
         : base;
     // Gemini 4 thinks to its own budget and may answer at length: the long call.
-    const asked = await askLong(prompt, { model, continuations: 1 });
+    const asked = await askLong(prompt, { model, label: 'story', place: city.name });
     spent.input += asked.usage.input;
     spent.output += asked.usage.output;
     spent.thinking += asked.usage.thinking;

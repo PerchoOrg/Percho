@@ -7,6 +7,7 @@
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { didTheWork, stampStep } from '@/lib/content/stamps';
 import { createServiceClient } from '@/lib/supabase/server';
+import { runsOnMac } from '@/lib/worker-hub/mac-steps';
 import { NextResponse } from 'next/server';
 import { runAssemble } from './assemble';
 import { runFilter } from './filter';
@@ -102,6 +103,16 @@ export async function postTourStep(
     return NextResponse.json(
       { error: 'invalid_step', message: `Unknown step: ${step}` },
       { status: 400 },
+    );
+  }
+
+  // A community's research and plan are asked of the Codex plan, which only
+  // the Mac has (phase1312): the page leaves them in its queue (`mac-step`).
+  // Asked for here, they would be half a step — no model to write with.
+  if (scope.kind === 'community' && runsOnMac('community', step)) {
+    return NextResponse.json(
+      { error: 'runs_on_the_mac', message: `${step} runs on the Mac: ask for it there.` },
+      { status: 409 },
     );
   }
 

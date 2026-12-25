@@ -444,6 +444,31 @@ export function CommunityTourSection({
     [apiBase, runs, loadRuns, loadMacSteps, placeKind],
   );
 
+  /**
+   * A step left for the Mac is done when its queue row says so: the chain
+   * waits for it (phase1312 — a community's research is the Mac's now, and
+   * `resolve` has nothing to read until it has answered).
+   */
+  const macStepDone = useCallback(
+    async (step: StepName): Promise<boolean> => {
+      for (let i = 0; i < 180; i++) {
+        await new Promise((r) => setTimeout(r, 10_000));
+        const res = await fetch(`${apiBase}/mac-step`);
+        if (!res.ok) continue;
+        const now = ((await res.json()) as { steps: Partial<Record<MacStep, MacStepStatus>> })
+          .steps?.[step as MacStep];
+        if (now?.state === 'done') return true;
+        if (now?.state === 'failed') {
+          setStepError(`${step}: ${now.message ?? 'failed on the Mac'}`);
+          return false;
+        }
+      }
+      setStepError(`${step}: the Mac has not answered in half an hour`);
+      return false;
+    },
+    [apiBase],
+  );
+
   /** The automated half only — it stops at the review gate, by construction. */
   const runAutomated = useCallback(async () => {
     let rid: string | undefined;
@@ -451,8 +476,13 @@ export function CommunityTourSection({
       const got = await runStep(s, rid);
       if (!got) return; // a failed step stops the chain; the error is on screen
       rid = got;
+      // A city's one step is the whole film, with nothing after it to wait for.
+      if (placeKind !== 'city' && runsOnMac(placeKind, s)) {
+        if (!(await macStepDone(s))) return;
+        await loadRuns();
+      }
     }
-  }, [runStep, placeKind]);
+  }, [runStep, placeKind, macStepDone, loadRuns]);
 
   const loadClips = useCallback(async () => {
     if (inFlight.current) return;
