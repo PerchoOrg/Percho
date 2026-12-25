@@ -33,6 +33,9 @@ export async function readBgmState(): Promise<BgmState> {
       pending: Array.isArray(parsed.pending)
         ? parsed.pending.filter((s) => typeof s === 'string')
         : [],
+      retired: Array.isArray(parsed.retired)
+        ? parsed.retired.filter((s) => typeof s === 'string')
+        : [],
       meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       // Carried through for the same reason as `pending`: a reject click
       // rewrites the sidecar and must not forget every track's length.

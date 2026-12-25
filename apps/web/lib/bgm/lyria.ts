@@ -20,16 +20,17 @@
  * minus its timestamp block was blocked, the original passed. So this retries,
  * and the caller must tolerate partial success.
  *
- * Output is 44.1kHz stereo MP3 carrying an inaudible SynthID watermark.
+ * Output is 48kHz stereo 192 kbps MP3 carrying an inaudible SynthID watermark.
+ * `lyria-4` since phase1277: Google lists the model used before it as legacy.
  */
 
 import type { BgmEnergy, BgmVibe } from './storage';
 
-const LYRIA_MODEL = process.env.GEMINI_MUSIC_MODEL ?? 'lyria-3-pro-preview';
+const LYRIA_MODEL = process.env.GEMINI_MUSIC_MODEL ?? 'lyria-4';
 const INTERACTIONS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
-/** Roughly $0.08 a track at the published rate — shown in the admin before generating. */
-export const LYRIA_COST_USD = 0.08;
+/** Per request at the published rate, whatever the length — shown in the admin before generating. */
+export const LYRIA_COST_USD = 0.1;
 
 /**
  * The half of the prompt that never changes.
@@ -45,7 +46,8 @@ const BED_RULES = `Instrumental only, no vocals, no singing, no spoken word, no 
 This is BACKGROUND music for a short property video. A voice speaks over it for most of its length.
 Keep the energy constant from beginning to end: no dramatic swells, no build-ups, no drops,
 no key changes, no big finish. Nothing should ever pull attention away from a speaker.
-Leave the mid-range uncluttered so a voice sits above it.`;
+Leave the mid-range uncluttered so a voice sits above it.
+It is heard on a phone speaker: keep the bass light and short, and the tune clear above it.`;
 
 interface VibePreset {
   /** The instruments. What the folder is named after. */
@@ -97,6 +99,23 @@ function mmss(total: number): string {
   return `${Math.floor(total / 60)}:${String(Math.round(total % 60)).padStart(2, '0')}`;
 }
 
+/** The prompt for one track of a style (`styles.ts`): the same rules, its own brief. */
+export function buildStylePrompt(brief: string, seconds: number): string {
+  return `Create a ${mmss(seconds)} long instrumental track.
+${BED_RULES}
+
+${brief}
+
+${structure(seconds)}`;
+}
+
+function structure(seconds: number): string {
+  const outroAt = Math.max(16, seconds - 8);
+  return `[0:00 - 0:08] Intro: sparse, one or two instruments
+[0:08 - ${mmss(outroAt)}] Body: full but restrained, constant energy
+[${mmss(outroAt)} - ${mmss(seconds)}] Outro: settle and resolve gently`;
+}
+
 export function buildLyriaPrompt(
   vibe: BgmVibe,
   seconds: number,
@@ -108,7 +127,6 @@ export function buildLyriaPrompt(
   // absent on the one the filter blocked. That is one observation, not a
   // finding — but it also genuinely helps, because it is what makes the track
   // open and resolve rather than fade mid-phrase.
-  const outroAt = Math.max(16, seconds - 8);
   return `${BED_RULES}
 
 ${preset.brief}
@@ -116,11 +134,7 @@ ${preset.brief}
 ${ENERGY_BRIEF[energy]}
 
 Total length about ${seconds} seconds.
-[0:00 - 0:08] Intro: sparse, one or two instruments
-[0:08 - ${mmss(outroAt)}] Body: full but restrained, constant energy
-[${mmss(outroAt)} - ${mmss(seconds)}] Outro: settle and resolve gently${
-    extra?.trim() ? `\n\n${extra.trim()}` : ''
-  }`;
+${structure(seconds)}${extra?.trim() ? `\n\n${extra.trim()}` : ''}`;
 }
 
 export interface LyriaTrack {
@@ -145,11 +159,14 @@ export async function generateLyriaTrack(
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const res = await fetch(INTERACTIONS_URL, {
       method: 'POST',
-      headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+      headers: {
+        'x-goog-api-key': apiKey,
+        'content-type': 'application/json',
+        'Api-Revision': '2026-05-20',
+      },
       body: JSON.stringify({
         model: LYRIA_MODEL,
         input: prompt,
-        response_format: { type: 'audio' },
       }),
       signal,
     });
