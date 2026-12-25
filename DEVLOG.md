@@ -66,7 +66,7 @@ rotation, not on the way in.
 - `openrouter-ledger.jsonl` has no reader: `spend_daily.provider` allows `gemini | claude | google-maps`.
 - No `versions.ts` row: nothing a film comes out as changes by rule.
 
-**Verification**: `pnpm check` green at the workspace root (web 3,168 tests, mobile 1,578, lint, typecheck, unreachable scan); `pnpm test:py` 287 passed (253 before). No production write, no paid call, no worker restart.
+**Verification**: `pnpm check` green at the workspace root with main at `865ddacc4` merged in (web 3,174 tests, mobile 1,578, lint, typecheck, unreachable scan); `pnpm test:py` 287 passed (253 before). No production write, no paid call, no worker restart.
 
 **Next steps (after merge, in this order)**: (1) `echo | pnpm db:push` — the table before any worker runs the new code (without it the worker logs "file not listed" and plays rows as today); (2) `date -u > ~/.config/percho/render-drain`, all nine workers on the new code; (3) `keep-clip-files.ts` dry, then `--apply`; (4) `pnpm --filter @percho/web film:clips --all` for the day's count; `--prune` dry, some days on.
 
