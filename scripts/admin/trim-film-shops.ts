@@ -205,11 +205,14 @@ async function main() {
     ((film.narration ?? {}) as { segments?: Array<Record<string, unknown>> }).segments ?? [];
   const edits = narrationEdits(segments, clips, to);
   const rewritten = new Map<number, string>();
+  /** A line the model said again, not one written by hand. */
+  let asked = false;
   for (const e of edits) {
     if (e.drop) continue;
     const text = String(segments[e.at]?.text ?? '');
     const line = SAY.get(e.at) ?? (await lineWithout(text, e.without));
     if (!line) throw new Error(`line ${e.at} could not be rewritten — not queued`);
+    if (!SAY.has(e.at)) asked = true;
     rewritten.set(e.at, line);
   }
   // `--say` on a line the cut leaves alone replaces it too: a line can describe
@@ -361,6 +364,13 @@ async function main() {
     .single();
   if (error || !row) throw new Error(error?.message ?? 'no row');
   console.log(`  queued ${row.id} (from ${film.id})`);
+  // Which wording said the film's lines again without a place (`content_stamps`, phase1310).
+  if (asked) {
+    const { stamp } = await import('../../apps/web/lib/content/stamps.js');
+    await stamp(sb, { level: 'community', placeId: film.community_id, runId: film.run_id }, [
+      'lines.without',
+    ]);
+  }
 }
 
 main().catch((e) => {

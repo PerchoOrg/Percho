@@ -8,6 +8,7 @@
  * because the whole admin surface reads the shot list from there.
  */
 import type { FilmMusic } from '@/lib/bgm/in-use';
+import { stamp } from '@/lib/content/stamps';
 import { SEVEN_MILES_M } from '@/lib/geo/distance';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { TOUR_END_CARD_S, TOUR_XFADE_S } from '../../feed/tour-segments';
@@ -1358,8 +1359,20 @@ async function writeNarration(
   if (!fresh.ok && (previous?.segments?.length ?? 0) > 0) {
     return { ...previous, error: fresh.error, stale: true } as typeof fresh & { stale: true };
   }
+  // At least one line was written now, not kept from the cut before (phase1310).
+  // Which model wrote them is the narration's own to say; the stamp leaves it out.
+  if (fresh.ok && fresh.segments.length > (fresh.kept ?? 0))
+    await stamp(sb, { ...stampOf(run), model: null }, ['lines.narration']);
   return fresh;
 }
+
+/** Whose content a run's stamp is of, for the lines the script writer (`scripted`) wrote. */
+export const stampOf = (run: RunRow) => ({
+  level: run.scope.kind,
+  placeId: run.entity_id,
+  runId: run.id,
+  model: RESEARCH_CODEX_MODEL,
+});
 
 export interface CityTellings {
   /** Films of the same city by telling. */
@@ -1718,6 +1731,9 @@ async function tellFilm(
     (text) => readScript(text, ask),
   );
   if (!best) throw new Error('no script came back');
+  // The lines were written now, by this wording (`content_stamps`, phase1310):
+  // a plan that keeps its lines or only adds pictures writes none.
+  await stamp(sb, stampOf(run), ['lines.told']);
   const lines = fillLines(best.lines, told, ask.seconds);
   const shots = toldShots(lines);
   const sections = buildSections(shots, TOUR_XFADE_S, true);

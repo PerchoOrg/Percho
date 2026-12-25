@@ -1,7 +1,8 @@
 /**
  * Stamps for what was made before stamps were kept (phase1309): which version
- * of its prompt or rules each run's research, plan and places stand on, and
- * each community's facts (`lib/content/stamps-from-history.ts`).
+ * of its prompt or rules each run's research, plan and places stand on, each
+ * community's facts, and — since phase1310 — the prompt of every other step
+ * that asks with one (`lib/content/stamps-from-history.ts`).
  *
  *   pnpm --filter @percho/web exec tsx ../../scripts/admin/backfill-content-stamps.ts           # dry: the count
  *   pnpm --filter @percho/web exec tsx ../../scripts/admin/backfill-content-stamps.ts --apply
@@ -17,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import type { Level } from '../../apps/web/lib/content/parts.js';
 import {
+  ASKED_BY_STEP,
   type HistoryRun,
   type HistoryStamp,
   stampsOfFacts,
@@ -49,7 +51,25 @@ const KEPT = [
   'planned:step_results->photos->>ran_at',
   'scripted:step_results->script->>ran_at',
   'around:step_results->around->>ran_at',
-].join(', ');
+  'telling:step_results->telling->>key',
+];
+/**
+ * The steps whose prompt has a track of its own (phase1310): when each last
+ * kept a result, and whether that was an error or a step passed over.
+ */
+const askedOf = (level: Level) =>
+  Object.keys(ASKED_BY_STEP[level]).flatMap((s) => [
+    `${s}_at:step_results->${s}->>ran_at`,
+    `${s}_error:step_results->${s}->>error`,
+    `${s}_skipped:step_results->${s}->>skipped`,
+    // The scenes are asked only of a place with photos enough: asked, when some were kept.
+    ...(s === 'fingerprint' ? ['fingerprint_grouped:step_results->fingerprint->>grouped'] : []),
+  ]);
+/**
+ * Columns a read. Each one opens a run's whole results again, and thirty at
+ * once ran past the time a statement is given.
+ */
+const A_READ = 8;
 
 /** A run past its photographs has a plan; before that `photos` is the fetch's. */
 const PLANNED = new Set(['review', 'generating', 'assembled']);
@@ -67,11 +87,7 @@ async function main() {
     const runs = (await readAllPages((from, to) =>
       sb.from(table).select(`id, status, ${owner}`).order('id').range(from, to),
     )) as unknown as Array<Record<string, string>>;
-    const kept = (await readByIds(
-      runs.map((r) => r.id as string),
-      (batch, from, to) =>
-        sb.from(table).select(`id, ${KEPT}`).in('id', batch).order('id').range(from, to),
-    )) as unknown as Array<{
+    type Kept = {
       id: string;
       prompt: string | null;
       researched: string | null;
@@ -80,8 +96,19 @@ async function main() {
       planned: string | null;
       scripted: string | null;
       around: string | null;
-    }>;
-    const byId = new Map(kept.map((k) => [k.id, k]));
+      telling: string | null;
+    } & Record<string, string | null>;
+    const byId = new Map<string, Kept>();
+    const columns = [...KEPT, ...askedOf(level)];
+    for (let i = 0; i < columns.length; i += A_READ) {
+      const some = columns.slice(i, i + A_READ).join(', ');
+      const kept = (await readByIds(
+        runs.map((r) => r.id as string),
+        (batch, from, to) =>
+          sb.from(table).select(`id, ${some}`).in('id', batch).order('id').range(from, to),
+      )) as unknown as Kept[];
+      for (const k of kept) byId.set(k.id, { ...byId.get(k.id), ...k });
+    }
     for (const r of runs) {
       const k = byId.get(r.id as string);
       if (!k) continue;
@@ -92,6 +119,17 @@ async function main() {
         plannedAt: PLANNED.has(r.status as string) ? k.planned : null,
         scriptedAt: k.scripted,
         aroundAt: k.around,
+        told: Boolean(k.telling),
+        askedAt: Object.fromEntries(
+          Object.keys(ASKED_BY_STEP[level]).map((s) => [
+            s,
+            k[`${s}_error`] ||
+            k[`${s}_skipped`] ||
+            (s === 'fingerprint' && !(Number(k.fingerprint_grouped) > 0))
+              ? null
+              : (k[`${s}_at`] ?? null),
+          ]),
+        ),
       };
       stamps.push(...stampsOfRun(level, run));
     }

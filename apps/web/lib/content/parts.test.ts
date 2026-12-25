@@ -29,6 +29,43 @@ describe('the parts of a place’s content', () => {
     expect(tracksOfStep('community', 'resolve')).toEqual([]);
   });
 
+  it('stamps, where a step is named for it, that step’s own tracks and no others', () => {
+    for (const p of PARTS)
+      for (const level of LEVELS) {
+        const at = p.at[level];
+        for (const [step, tracks] of Object.entries(at?.stamps ?? {})) {
+          expect(at?.steps, `${p.key} ${level}`).toContain(step);
+          for (const t of tracks) expect(at?.tracks, `${p.key} ${level} ${step}`).toContain(t);
+        }
+      }
+    expect(tracksOfStep('city', 'script')).toEqual(['city.script']);
+    expect(tracksOfStep('city', 'cards')).toEqual(['city.cards']);
+    expect(tracksOfStep('city', 'story')).toEqual(['city.story']);
+    expect(tracksOfStep('city', 'shots')).toEqual(['city.shots']);
+    // Asked only of a place with photos enough: stamped where the ask is answered.
+    expect(tracksOfStep('city', 'fingerprint')).toEqual([]);
+    expect(tracksOfStep('city', 'profile')).toEqual(['city.profile']);
+    expect(tracksOfStep('area', 'script')).toEqual(['area.script']);
+    expect(tracksOfStep('area', 'fingerprint')).toEqual([]);
+  });
+
+  it('leaves a community’s lines to the code that writes them', () => {
+    // `plan` writes a told script, lines over a kept cut, or none; `retell` its own.
+    expect(tracksOfStep('community', 'retell')).toEqual([]);
+    expect(tracksOfStep('community', 'plan')).not.toContain('lines.told');
+    const lines = PARTS.find((p) => p.key === 'lines')?.at.community;
+    expect(lines?.stamps).toEqual({});
+    expect(lines?.tracks).toEqual([
+      'place.facts',
+      'lines.told',
+      'lines.narration',
+      'lines.retell',
+      'lines.without',
+    ]);
+    // The four other languages are stamped by the script that writes them.
+    for (const level of LEVELS) expect(tracksOfStep(level, 'assemble')).toEqual([]);
+  });
+
   it('leaves a place’s facts to the ask and the wording that make them', () => {
     // The step asks a place once: most of its runs make nothing to stamp.
     for (const level of LEVELS) expect(tracksOfStep(level, 'facts')).toEqual([]);

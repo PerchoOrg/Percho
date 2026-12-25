@@ -7,6 +7,7 @@
  * plan: when the allowance is spent the plan stops and says so.
  */
 
+import { stamp } from '@/lib/content/stamps';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import {
   type AskedPlace,
@@ -110,5 +111,11 @@ export async function factsFor(
     },
   };
   await saveStep(sb, run, 'place_facts', facts);
+  // Asked and checked now (phase1310): a plan whose places were all asked before returns above.
+  await stamp(
+    sb,
+    { level: run.scope.kind, placeId: run.entity_id, runId: run.id, model: RESEARCH_CODEX_MODEL },
+    ['place.facts'],
+  );
   return facts;
 }

@@ -8,6 +8,7 @@
  * photo is chosen, approved or set aside, and the music stays. On the Mac.
  */
 
+import { stamp } from '@/lib/content/stamps';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
 import { isStory } from '../tour-orchestrator/place-facts';
@@ -31,7 +32,7 @@ import {
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
 import { factsFor } from './place-facts';
-import { chainsNear, cityTellings, scripted, unseenSchoolsOf } from './plan';
+import { chainsNear, cityTellings, scripted, stampOf, unseenSchoolsOf } from './plan';
 import { type RunRow, type TourDb, saveStep } from './shared';
 import { madeClips } from './shots';
 
@@ -150,6 +151,7 @@ export async function runRetell(
     (text) => readRetell(text, ask),
   );
   if (!best) return { error: 'narration_failed', message: 'no script came back — retell again' };
+  await stamp(sb, stampOf(run), ['lines.retell']);
 
   const timed = laidShots(shots, best.lines);
   const sections = buildSections(timed, TOUR_XFADE_S, true);
