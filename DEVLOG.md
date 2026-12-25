@@ -28,6 +28,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:58 UTC — phase1313: which places are behind a version and what a redo takes; the pipeline upgrade handed over
+
+**Owner**: 「好 现在开始做 你是这个管线升级优化的总负责人 全部做完给我验收」. This closes that work: ten phases since the audit (1302–1313), all on main, each checked on its merge result.
+**Actions here**
+- `pnpm content:behind` (`scripts/admin/content-behind.ts`): for every track, the places with a film on show made by a version that comes out otherwise than today's; for one track, the places by name, and what making that part again takes — its layer, the step, the cost as it was measured. It reads and prints; a redo is the owner's word. `--below N`, `--all`, `--slugs`.
+- `census` keeps each place's on-show versions (`shown`) for it, and counts every film track on show by the film's own run (it knew six of them by name).
+- CLAUDE.md §11: a version that comes out the same is marked `noRedo`.
+- RELEASE.md: four lines of 2026-12-25 for the reviewers.
+**What the upgrade left on main**
+- *One table of the pipeline* (`lib/content/parts.ts`), 27 prompt tracks and the rule tracks with their versions (`versions.ts`), a stamp for every making (`content_stamps`: 8,355 worked out for what was made before, the steps' own since), and the tests that hold them: a prompt whose wording changes needs a row; a file that asks a model needs a track; no file reaches a paid model but those that read photographs, speak or make music.
+- *Facts a step of their own* at all three levels, a page with none held unless the place was asked; a city's and an area's asked, worded, kept and shown on /review, on no page yet.
+- *A metro area its own tables* and the country's list of 107; *targets one list* by what FMLS sells, counted daily, coverage a sum.
+- *A page's inputs in the database*; the page written again by itself (`--steps page`).
+- *A city's script a draft* on its run until a cut is asked for; the render cuts what was passed; a re-telling has a run of its own.
+- *A film's shots kept as its own files*; a re-assembly refuses another film's lengths.
+- *"To make" on /review* the production table: places, pipeline, versions.
+**Seen working on production**: /review's three tabs with the day's figures (signed in as the owner, on his word); Marietta's and Greater Atlanta's boards with their facts; on the Mac, `--steps facts,page` for Avensong (asked before, 29 links, nothing to translate) and `facts` for Dawsonville and Greater Atlanta in their own tables.
+**Not done, said plainly**
+- A city's own figures (rankings, history, plans) are versioned but not shown under its board for a reviewer; its facts are.
+- A `guard` in `runAssemble` against another film's shot (the two re-assembly scripts have it); the 537 films whose own files were written over before today are healed film by film (`film:clips --remake`) when one is to be cut again.
+- Calls made on Vercel (a photo approved on the admin page, the voice route) are still in no ledger; outpainting has no price in the table yet.
+- The story step is still a chip and a command; nothing films with it.
+- A real research, script and render through the new code: the first of each is still to watch (the loops are as the owner left them: research paused, boards idle on list 1).
+**Waiting for the owner's word**: the city and area facts (five places kept for his look; three facts marked off for the word "families"); whether the two old area rows in `cities` go; which parts of what is on show are made again (`content:behind` says what and how much); opening the board loop past list 1.
+
 ## 2026-12-25 22:50 UTC — phase1311: a film's shots are its own — each render's file is kept, a cut plays its own length and move
 
 **Owner**: plan item 5, 「片段按片子各存各的」. Part, layer: `clips`, pictures. One rule for all three levels (`clip_files.py` / `clip-files.ts`; a city and an area differ only in when a paid clip is played, as before). Not merged: on `phase1311/clips-per-film` for the lead.
