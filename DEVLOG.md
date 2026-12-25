@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 08:31 UTC — phase1278: the "Human review" bar and its "Re-cut video" leave the Explore pages (phone; not on a phone until an OTA)
+
+**Objective**: owner: 「我还能在 Explorer 页面里边看到 Recut Video 的 option，现在已经没有用了，你能把它删除吗？」
+**Actions**: `FilmRecutBar.tsx` deleted, with its two uses (`app/community/[slug].tsx`, `app/city/[slug].tsx`) and what only it used: `lib/community/film-recut.ts` + test, `getFilmChanges` / `recutFilm` and their types in `lib/agent/api.ts`, the pages' `reviewed` counter. The photo viewer's line after a redraw no longer sends him to the button: "Saved. The video takes it at its next re-cut."
+**Decisions**:
+- The whole bar went, not the one button: without it the bar is a count and "Review photos", which only opens the photos a tap on any photo opens.
+- The photo viewer's Approve / Redraw / Delete stay (owner only); he did not ask for them to go. What they store is kept, but nothing in the app puts it in a film any more.
+- The server's `/api/mobile/agent/film-recut` and `lib/poi/film-recut.ts` stay: phones without the update still call the route, and `scripts/admin/trim-film-shops.ts` uses the library.
+**Verified**: typecheck, tests (1,592 mobile, 2,926 web) and the unreachable-file scan pass. Not looked at on a device: for everyone but the owner the bar already drew nothing, so the page without it is the one buyers have.
+**Issues**: `pnpm check` stops at lint for reasons that are not this change: nine errors in `apps/web` files already on main (import order and formatting, e.g. `lib/cities/ask.ts`, `chapters.test.ts`, `highlights.test.ts`) and a left-over `apps/mobile/dist/` in ws8. No changed file has a lint error.
+**Next steps**: an OTA on his word; the route can go once no live app version calls it. `recutForSubjectBox` in `lib/agent/api.ts` had no caller before this either.
+
 ## 2026-12-25 08:10 UTC — phase1276: background music — plans count, a city's films repeat a track last; eight sample tracks
 
 **Objective**: owner: 「review现在的背景音乐使用情况 给出扩展建议」, then 「改规则尽量避免重复 做然后给我review」.

@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- App: the "Human review" bar with its "Re-cut video" button is gone from neighborhood and city pages. Only the owner's account ever showed it. Reaches phones with the next app update
 - App: new tours choose their music so that neighborhoods of the same city do not share a track while there is another to use, and homes coming onto the market do the same within their neighborhood
 - App: the North Springs (Sandy Springs) tour no longer opens on a bus timetable board at the MARTA station, which it had taken for the neighborhood's own entrance. A station or a car park that shares a neighborhood's name is no longer counted as part of the neighborhood. The new cut goes on show once it is rendered
 - App: tour subtitles show a number said without a hyphen as one figure — "24 hours", not "20 four hours"

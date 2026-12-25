@@ -5,9 +5,8 @@
  *
  * Shown by `PhotoViewer` in place of its pager, to an admin or to the agent
  * whose photo it is. One drag across the photo draws the box; dragging again
- * redraws it. Save stores it; the film is cut again only when the person
- * taps "Re-cut video" in the viewer afterwards (phase601). "No subject"
- * clears the box: the clip goes back to its ordinary framing.
+ * redraws it. Save stores it; the film takes it at its next re-cut. "No
+ * subject" clears the box: the clip goes back to its ordinary framing.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
