@@ -20,11 +20,15 @@ const board = (name: string, over: Partial<Parameters<typeof narrow>[0][number]>
 });
 
 describe('the queue as asked for', () => {
-  it('tells an area from a city by its geo unit', () => {
-    expect(levelOf('city', 'area:greater-atlanta-ga')).toBe('area');
+  it('takes a board’s level from its kind (phase1303)', () => {
+    expect(levelOf('area')).toBe('area');
     expect(levelOf('city', 'city:suwanee-ga')).toBe('city');
     expect(levelOf('city', null)).toBe('city');
     expect(levelOf('community', null)).toBe('community');
+  });
+
+  it('still reads a row left in `cities` from before areas had their own table as an area', () => {
+    expect(levelOf('city', 'area:greater-atlanta-ga')).toBe('area');
   });
 
   it('reads an address, and falls back on anything it does not know', () => {

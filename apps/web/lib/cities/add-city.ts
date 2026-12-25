@@ -143,13 +143,17 @@ export async function addCity(
 }
 
 /**
- * Add an AREA — a metro area's row, "Greater Atlanta" (phase1262): the level
- * above a city, told in a film of its own (`AREA_FILM_SECTIONS`). It is a row
- * of `cities` so that every later step — photos, plan, clips, the cut, the
- * board — is the city film's; what marks it is its geo unit, `area:<slug>`
- * (`isAreaUnit`), which no feed unit matches, so it is on no card until its
- * own is made. No limits and no county: an area is not an administrative
- * thing. Its centre is its core city's, from the Census Bureau.
+ * Add an AREA by hand — a metro area's row, "Greater Atlanta" (phase1262): the
+ * level above a city, told in a film of its own (`AREA_FILM_SECTIONS`). A row
+ * of `metro_areas`, its own table since phase1303 (owner 2026-12-25: 「都会区
+ * 要有自己的表」), with working tables mirrored from the city's so every later
+ * step — photos, plan, clips, the cut, the board — is the city film's
+ * (`filmedAsCity`). On no card until its own is made. No limits and no
+ * county: an area is not an administrative thing. Its centre is its core
+ * city's, from the Census Bureau.
+ *
+ * The country's list is seeded whole (`pnpm area:seed`, `metro-areas.ts`);
+ * this is for one that is not on it.
  */
 export async function addArea(
   sb: TourDb,
@@ -162,7 +166,11 @@ export async function addArea(
     return { error: 'bad_input', message: "An area's name, a two-letter state and its core city." };
   }
   const slug = citySlug(name, state);
-  const { data: existing } = await sb.from('cities').select('id').eq('slug', slug).maybeSingle();
+  const { data: existing } = await sb
+    .from('metro_areas')
+    .select('id')
+    .eq('slug', slug)
+    .maybeSingle();
   if (existing) return { error: 'exists', message: `${slug} is already there.` };
   const [st] = await tiger(80, `where=${encodeURIComponent(`STUSAB='${state}'`)}&outFields=GEOID`);
   if (!st) return { error: 'no_state', message: `No state ${state}.` };
@@ -177,14 +185,15 @@ export async function addArea(
     };
   }
   const { data, error } = (await sb
-    .from('cities')
+    .from('metro_areas')
     .insert({
       slug,
       name,
       state,
+      states: [state],
+      core_city: core,
       lat: Number(place.attributes.INTPTLAT),
       lng: Number(place.attributes.INTPTLON),
-      geo_unit_id: `area:${slug}`,
       status: 'inactive',
     })
     .select('id, slug')

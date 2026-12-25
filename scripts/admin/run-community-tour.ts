@@ -26,8 +26,9 @@
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
  *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
  *                      # a draft the writer already wrote taken as the script, no call
- *   pnpm tour greater-atlanta-ga --city --steps film
- *                      # an AREA's film (phase1262; `pnpm area:add` makes its row): research
+ *   pnpm tour greater-atlanta-ga --area --steps film
+ *                      # an AREA's film (phase1262; its own tables and `--area` since
+ *                      # phase1303; `pnpm area:seed` / `area:add` make its row): research
  *                      # by chapter, its places across the metro, their photos, the script, the
  *                      # plan — and it stops there, for the board; then `--steps generate,assemble`
  *   pnpm tour windward --steps film   # a community's whole film, off air (phase871)
@@ -201,7 +202,7 @@ const CITY_FILM_STEPS: readonly Step[] = [
 ];
 
 /**
- * An AREA's film (phase1262) — a metro area's row of `cities`, told in its own
+ * An AREA's film (phase1262) — a metro area's (`metro_areas`, phase1303), told in its own
  * five chapters: research by chapter, its places looked up across the metro,
  * their photos, the homes of communities already filmed in its cities, the
  * script and the plan. It stops at the plan: the owner looks
@@ -286,7 +287,10 @@ function parseArgs(): {
   /** `--steps film`: the whole film, whose steps an area's row has its own list of. */
   film: boolean;
   runId?: string;
+  /** Made the city film's way: a city's (`--city`) or an area's (`--area`). */
   city: boolean;
+  /** `--area`: a metro area's film, from its own tables (phase1303). */
+  area: boolean;
   notesOnly: boolean;
   /** No Seedance clip is bought (phase897). */
   noSeedance: boolean;
@@ -317,20 +321,29 @@ function parseArgs(): {
       argv[argv.indexOf(a) - 1] !== '--liked',
   );
   if (!slug) {
-    console.error('Usage: pnpm tour <slug> [--city] [--steps a,b,c] [--run <run-id>] [--fresh]');
+    console.error(
+      'Usage: pnpm tour <slug> [--city | --area] [--steps a,b,c] [--run <run-id>] [--fresh]',
+    );
     process.exit(1);
   }
+  const area = argv.includes('--area');
+  if (area && argv.includes('--city')) {
+    console.error('--city or --area, not both: an area has its own tables (phase1303).');
+    process.exit(1);
+  }
+  // An area's film is made by the city film's steps (`filmedAsCity`).
+  const cityLike = area || argv.includes('--city');
   const raw = flagValue(argv, 'steps');
   const listed = raw
     ? raw === 'film'
-      ? [...(argv.includes('--city') ? CITY_FILM_STEPS : COMMUNITY_FILM_STEPS)]
+      ? [...(cityLike ? CITY_FILM_STEPS : COMMUNITY_FILM_STEPS)]
       : (raw.split(',').map((s) => s.trim()) as Step[])
-    : argv.includes('--city')
+    : cityLike
       ? [...CITY_DEFAULT_STEPS]
       : [...DEFAULT_STEPS];
   // A merged step's parts, a step listed twice beside itself once; a step
   // may come back later in the list (the film tags twice, phase892).
-  const steps = argv.includes('--city')
+  const steps = cityLike
     ? listed
         .flatMap((s) => CITY_STEP_PARTS[s] ?? [s])
         .filter((s, i, all) => i === 0 || all[i - 1] !== s)
@@ -348,7 +361,8 @@ function parseArgs(): {
     steps,
     film: raw === 'film',
     runId: flagValue(argv, 'run'),
-    city: argv.includes('--city'),
+    city: cityLike,
+    area,
     notesOnly: argv.includes('--notes-only'),
     noSeedance: argv.includes('--no-seedance'),
     fresh: argv.includes('--fresh'),
@@ -356,7 +370,7 @@ function parseArgs(): {
     telling: flagValue(argv, 'telling'),
     // A city's cut is always off air: only the owner puts a city on show
     // (`film:review live`, or Put on show on the page). So is a whole film.
-    offAir: argv.includes('--off-air') || argv.includes('--city') || raw === 'film',
+    offAir: argv.includes('--off-air') || cityLike || raw === 'film',
     ...(agentFilm ? { agentFilm } : {}),
   };
 }
@@ -419,6 +433,7 @@ async function main() {
     film,
     runId: explicitRun,
     city,
+    area,
     agentFilm,
     notesOnly,
     noSeedance,
@@ -427,9 +442,11 @@ async function main() {
     telling,
     offAir,
   } = parseArgs();
-  const { CITY_TOUR, COMMUNITY_TOUR } = await import('../../apps/web/lib/poi/tour-steps/scope.js');
+  const { AREA_TOUR, CITY_TOUR, COMMUNITY_TOUR } = await import(
+    '../../apps/web/lib/poi/tour-steps/scope.js'
+  );
   const { getRun, saveStep } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
-  const scope = city ? CITY_TOUR : COMMUNITY_TOUR;
+  const scope = area ? AREA_TOUR : city ? CITY_TOUR : COMMUNITY_TOUR;
   // biome-ignore lint/suspicious/noExplicitAny: the step modules take TourDb
   const sb: any = createClient(
     requireEnv('NEXT_PUBLIC_SUPABASE_URL'),
@@ -438,12 +455,20 @@ async function main() {
 
   const { data: community } = await sb
     .from(scope.entityTable)
-    .select(city ? 'id, name, state, geo_unit_id' : 'id, name, city, state')
+    .select(
+      area ? 'id, name, state' : city ? 'id, name, state, geo_unit_id' : 'id, name, city, state',
+    )
     .eq('slug', slug)
     .maybeSingle();
   if (!community) throw new Error(`No ${scope.kind} with slug "${slug}"`);
+  // A row left in `cities` from before areas had their own tables (phase1303)
+  // is not filmed as a city: its research, radius and steps are an area's.
   const { isAreaUnit } = await import('../../apps/web/lib/cities/area-research.js');
-  const area = city && isAreaUnit(community.geo_unit_id);
+  if (city && !area && isAreaUnit(community.geo_unit_id)) {
+    throw new Error(
+      `${community.name} is a metro area: its film is made with --area, from its own tables (pnpm tour ${slug} --area …).`,
+    );
+  }
   console.log(
     `${community.name} (${community.city ?? (area ? 'area' : 'city')}, ${community.state})\n`,
   );
@@ -895,7 +920,7 @@ async function main() {
   // (`--keep-board`: it opens the next version itself), nor a render's.
   if (area && steps.at(-1) === 'plan' && !process.argv.includes('--keep-board')) {
     const { openBoard } = await import('../../apps/web/lib/review/boards.js');
-    const board = await openBoard(sb, 'city', community.id, runId as string);
+    const board = await openBoard(sb, 'area', community.id, runId as string);
     console.log(`board v${board.version} on /review`);
   }
   // The page's text written again for a place that has a film (phase1218); a

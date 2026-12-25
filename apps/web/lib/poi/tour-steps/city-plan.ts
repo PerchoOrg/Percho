@@ -30,6 +30,7 @@ import { STAMP_REFUSAL, refuseStamped, stampedOf } from '../stamped-photos';
 import { CURATOR_VERSION, type CuratorPhoto, curateBatch } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
+import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, asJson, mustWrite } from './shared';
 import { showsPeople } from './shots';
 
@@ -81,8 +82,10 @@ export interface CityPlan {
 }
 
 export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
+  // A city's tables, or an area's own (phase1303): the film is cut the same way.
+  const of = cityTablesOf(run.scope);
   const { data: city } = await sb
-    .from('cities')
+    .from(of.place)
     .select('name, profile')
     .eq('id', run.entity_id)
     .maybeSingle();
@@ -96,9 +99,9 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // Every photo behind a place linked to the city. Rejected ones stay in the
   // list, flagged, so a script that names one is told why it cannot have it.
   const { data: links } = (await sb
-    .from('city_pois')
+    .from(of.pois)
     .select('poi_id, intent_bucket, pois!inner(display_name)')
-    .eq('city_id', run.entity_id)
+    .eq(of.id, run.entity_id)
     .neq('status', 'rejected')) as {
     data: Array<{
       poi_id: string;
@@ -139,13 +142,13 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   // place plays, stored in the script as a rejected photo's swap is below. A
   // community's plan has looked since phase1060; until phase1287 this did not,
   // and twenty-two were on show in sixteen cities' films.
-  const clean = await withoutStamped(sb, run.entity_id, city.name, profile.film.lines, rows);
+  const clean = await withoutStamped(sb, run, city.name, profile.film.lines, rows);
   if (clean.marked.length > 0) {
     profile = { ...profile, film: { ...profile.film, lines: clean.lines } };
     await mustWrite(
       'store the film without a competitor’s photos',
       sb
-        .from('cities')
+        .from(of.place)
         .update({ profile: asJson(profile) })
         .eq('id', run.entity_id),
     );
@@ -168,7 +171,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     .eq('status', 'ready')) as { data: Array<{ photo_id: string }> | null };
   const seedanceReady = new Set((ready ?? []).map((r) => r.photo_id));
 
-  const verdictRows = await readCityVerdictRows(sb, run.entity_id);
+  const verdictRows = await readCityVerdictRows(sb, run.entity_id, run.scope);
   const verdictOf = (r: PhotoRow) => cityVerdict(r, verdictRows.get(r.id));
 
   const photos: FilmPhoto[] = rows.map((r) => ({
@@ -198,7 +201,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     await mustWrite(
       'store the film with its rejected photos swapped',
       sb
-        .from('cities')
+        .from(of.place)
         .update({ profile: asJson(profile) })
         .eq('id', run.entity_id),
     );
@@ -246,7 +249,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
       await mustWrite(
         'store the film without its photos of people',
         sb
-          .from('cities')
+          .from(of.place)
           .update({ profile: asJson(profile) })
           .eq('id', run.entity_id),
       );
@@ -303,8 +306,8 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     current,
     new Set(film.shots.map((s) => s.photo_id)),
   );
-  await writeCityVerdicts(sb, run.entity_id, approve, { status: 'approved' });
-  await writeCityVerdicts(sb, run.entity_id, unapprove, { status: 'pending' });
+  await writeCityVerdicts(sb, run.entity_id, approve, { status: 'approved' }, run.scope);
+  await writeCityVerdicts(sb, run.entity_id, unapprove, { status: 'pending' }, run.scope);
 
   return {
     shots: film.shots,
@@ -326,7 +329,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
 /** The script's lines with no photo carrying a competitor's mark, and the ones refused for it. */
 async function withoutStamped<L extends { shots: Array<{ photo: string }> } & { say: string }>(
   sb: TourDb,
-  cityId: string,
+  run: RunRow,
   cityName: string,
   lines: L[],
   rows: ReadonlyArray<{ id: string }>,
@@ -343,7 +346,7 @@ async function withoutStamped<L extends { shots: Array<{ photo: string }> } & { 
     lines.some((l) => l.shots.some((s) => r.id.startsWith(s.photo))),
   );
   if ((await markedAmong(shown.map((r) => r.id))).length === 0) return { lines, marked: [] };
-  const pool = await readCityPhotoPool(sb, cityId, cityName);
+  const pool = await readCityPhotoPool(sb, run.entity_id, cityName, undefined, run.scope);
   const out = await swapMarked<L['shots'][number], L>(lines, pool, markedAmong);
   await refuseStamped(sb, out.marked);
   return { lines: out.lines, marked: out.marked };

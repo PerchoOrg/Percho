@@ -19,7 +19,13 @@ import { AREA_FILM_CHAPTERS } from './chapters';
 
 export type AreaChapter = (typeof AREA_FILM_CHAPTERS)[number];
 
-/** A row of `cities` is an area when its geo unit says so ("area:greater-atlanta-ga"). PURE. */
+/**
+ * Until phase1303 an area was a row of `cities`, told apart by its geo unit
+ * ("area:greater-atlanta-ga"). Areas have their own table now (`metro_areas`)
+ * and a run's scope says what it films; this only knows a row LEFT in
+ * `cities` from before, so it is kept out of the cities' lists and never
+ * filmed or shown as a city. It goes when those rows do. PURE.
+ */
 export function isAreaUnit(geoUnitId: string | null | undefined): boolean {
   return Boolean(geoUnitId?.startsWith('area:'));
 }

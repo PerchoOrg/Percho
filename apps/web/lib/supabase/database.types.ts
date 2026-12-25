@@ -2551,6 +2551,7 @@ export type Database = {
           held_by: string | null
           id: string
           kind: string
+          metro_area_id: string | null
           note: string | null
           passed_at: string | null
           passed_by: string | null
@@ -2572,6 +2573,7 @@ export type Database = {
           held_by?: string | null
           id?: string
           kind: string
+          metro_area_id?: string | null
           note?: string | null
           passed_at?: string | null
           passed_by?: string | null
@@ -2593,6 +2595,7 @@ export type Database = {
           held_by?: string | null
           id?: string
           kind?: string
+          metro_area_id?: string | null
           note?: string | null
           passed_at?: string | null
           passed_by?: string | null
@@ -3848,6 +3851,291 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      metro_areas: {
+        Row: {
+          boundary: Json | null
+          cbsa_code: string | null
+          census_name: string | null
+          core_city: string | null
+          counties: string[]
+          county: string | null
+          cover_storage_path: string | null
+          created_at: string
+          description: string | null
+          highlights: Json
+          id: string
+          lat: number | null
+          lng: number | null
+          name: string
+          page_data: Json | null
+          population: number | null
+          population_rank: number | null
+          profile: Json | null
+          slug: string
+          state: string
+          states: string[]
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          boundary?: Json | null
+          cbsa_code?: string | null
+          census_name?: string | null
+          core_city?: string | null
+          counties?: string[]
+          county?: string | null
+          cover_storage_path?: string | null
+          created_at?: string
+          description?: string | null
+          highlights?: Json
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name: string
+          page_data?: Json | null
+          population?: number | null
+          population_rank?: number | null
+          profile?: Json | null
+          slug: string
+          state: string
+          states?: string[]
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          boundary?: Json | null
+          cbsa_code?: string | null
+          census_name?: string | null
+          core_city?: string | null
+          counties?: string[]
+          county?: string | null
+          cover_storage_path?: string | null
+          created_at?: string
+          description?: string | null
+          highlights?: Json
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          name?: string
+          page_data?: Json | null
+          population?: number | null
+          population_rank?: number | null
+          profile?: Json | null
+          slug?: string
+          state?: string
+          states?: string[]
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      metro_area_poi_photos: {
+        Row: {
+          metro_area_id: string
+          poi_photo_id: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          metro_area_id: string
+          poi_photo_id: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          metro_area_id?: string
+          poi_photo_id?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metro_area_poi_photos_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metro_area_poi_photos_poi_photo_id_fkey"
+            columns: ["poi_photo_id"]
+            isOneToOne: false
+            referencedRelation: "poi_photos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metro_area_poi_photos_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      metro_area_pois: {
+        Row: {
+          ai_score: number | null
+          metro_area_id: string
+          discovered_at: string
+          distance_m: number | null
+          intent_bucket: string
+          poi_id: string
+          reviewed_at: string | null
+          status: string
+        }
+        Insert: {
+          ai_score?: number | null
+          metro_area_id: string
+          discovered_at?: string
+          distance_m?: number | null
+          intent_bucket: string
+          poi_id: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          ai_score?: number | null
+          metro_area_id?: string
+          discovered_at?: string
+          distance_m?: number | null
+          intent_bucket?: string
+          poi_id?: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metro_area_pois_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metro_area_pois_poi_id_fkey"
+            columns: ["poi_id"]
+            isOneToOne: false
+            referencedRelation: "pois"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      metro_area_tour_assemblies: {
+        Row: {
+          audio_from: string | null
+          bgm: Json | null
+          body_stream_uid: string | null
+          cf_stream_uid: string | null
+          metro_area_id: string
+          created_at: string
+          error: string | null
+          id: string
+          narration: Json | null
+          ordered_clips: Json
+          photos_dropped: Json
+          picture_from: string | null
+          run_id: string
+          status: string
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          audio_from?: string | null
+          bgm?: Json | null
+          body_stream_uid?: string | null
+          cf_stream_uid?: string | null
+          metro_area_id: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          narration?: Json | null
+          ordered_clips?: Json
+          photos_dropped?: Json
+          picture_from?: string | null
+          run_id: string
+          status?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          audio_from?: string | null
+          bgm?: Json | null
+          body_stream_uid?: string | null
+          cf_stream_uid?: string | null
+          metro_area_id?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          narration?: Json | null
+          ordered_clips?: Json
+          photos_dropped?: Json
+          picture_from?: string | null
+          run_id?: string
+          status?: string
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metro_area_tour_assemblies_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metro_area_tour_assemblies_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "metro_area_tour_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      metro_area_tour_runs: {
+        Row: {
+          metro_area_id: string
+          created_at: string
+          id: string
+          status: string
+          step_results: Json
+          updated_at: string
+        }
+        Insert: {
+          metro_area_id: string
+          created_at?: string
+          id?: string
+          status?: string
+          step_results?: Json
+          updated_at?: string
+        }
+        Update: {
+          metro_area_id?: string
+          created_at?: string
+          id?: string
+          status?: string
+          step_results?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metro_area_tour_runs_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
             referencedColumns: ["id"]
           },
         ]

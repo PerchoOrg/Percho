@@ -31,6 +31,7 @@ import { RESEARCH_CODEX_MODEL, isCodexModel, runCodex } from '@/lib/insights/cod
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 import { parseCityProfile } from '@/lib/zod/city-profile';
+import { cityTablesOf, filmedAsCity } from './scope';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
 export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -449,7 +450,8 @@ async function cityResearch(
     .neq('name', city.name)
     .not('profile', 'is', null);
   const others = (rows ?? []).flatMap((c) => {
-    // An area's film is not a city's (phase1262).
+    // An area's film is not a city's (phase1262). Areas have their own table
+    // since phase1303; this keeps out a row left in `cities` from before it.
     if (isAreaUnit(c.geo_unit_id)) return [];
     const opening = parseCityProfile(c.profile)?.film.lines[0]?.say;
     return opening ? [{ city: c.name, opening }] : [];
@@ -654,10 +656,12 @@ export async function runResearch(
     | undefined;
 
   // A city (phase318) has no `city` / `zip` column — its name is the city.
-  const { data: place } = (await (run.scope.kind === 'city'
+  // An area's row (phase1303) is read as a city's, from its own table.
+  const cityLike = filmedAsCity(run.scope);
+  const { data: place } = (await (cityLike
     ? sb
-        .from('cities')
-        .select('id, name, state, lat, lng, website, geo_unit_id')
+        .from(cityTablesOf(run.scope).place)
+        .select('id, name, state, lat, lng, website')
         .eq('id', run.entity_id)
     : sb
         .from('communities')
@@ -673,7 +677,6 @@ export async function runResearch(
       lat: number | null;
       lng: number | null;
       website: string | null;
-      geo_unit_id?: string | null;
     } | null;
   };
   if (!place) {
@@ -681,7 +684,7 @@ export async function runResearch(
   }
   const community = {
     ...place,
-    city: run.scope.kind === 'city' ? place.name : (place.city ?? null),
+    city: cityLike ? place.name : (place.city ?? null),
     zip: place.zip ?? null,
   };
   // Its facts are an ask of their own (phase1296), beside the research and for
@@ -699,17 +702,16 @@ export async function runResearch(
   }
 
   // A city's research reads and writes for ten minutes (phase875): the Mac's.
-  if (run.scope.kind === 'city' && process.env.VERCEL) {
+  if (cityLike && process.env.VERCEL) {
     return { ok: false, started: false, error: "A city's research runs on the Mac." };
   }
   const communityPrompt = buildResearchPrompt(community);
-  const area = run.scope.kind === 'city' && isAreaUnit(place.geo_unit_id);
-  const result: { ok: boolean; text: string; error?: string; prompt?: string } =
-    run.scope.kind === 'city'
-      ? area
-        ? await areaResearch(community)
-        : await cityResearch(sb, community)
-      : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
+  const area = run.scope.kind === 'area';
+  const result: { ok: boolean; text: string; error?: string; prompt?: string } = cityLike
+    ? area
+      ? await areaResearch(community)
+      : await cityResearch(sb, community)
+    : await geminiResearch({ prompt: communityPrompt, place: community.name, run, sb });
   await facts;
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
@@ -732,7 +734,7 @@ export async function runResearch(
     agents: parsed,
     // A city's failed research, where the admin chip reads a Mac step's
     // outcome (`macStepState`).
-    ...(run.scope.kind === 'city' && !(parsed as { gemini_a?: { ok?: boolean } }).gemini_a?.ok
+    ...(cityLike && !(parsed as { gemini_a?: { ok?: boolean } }).gemini_a?.ok
       ? {
           error: (parsed as { gemini_a?: { error?: string } }).gemini_a?.error ?? 'research failed',
         }
@@ -795,7 +797,7 @@ export async function runResearch(
       { ok?: boolean; mode?: string; error?: string | null; grounded_error?: string | null }
     >
   ).gemini_a;
-  if (run.scope.kind === 'city' && !agent?.ok) {
+  if (cityLike && !agent?.ok) {
     return { ok: false, started: true, error: agent?.error ?? 'research failed' };
   }
   const fellBack = !agent?.ok

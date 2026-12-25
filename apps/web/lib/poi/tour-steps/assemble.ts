@@ -22,6 +22,10 @@ export async function putOnShow(
   scope: TourScope,
   assemblyId: string,
 ): Promise<{ ok: true } | { error: string; message: string }> {
+  // An area is on no card and has no page (phase1262): its cut stays off air.
+  if (scope.kind === 'area') {
+    return { error: 'not_shown', message: "An area's film is not put on show yet." };
+  }
   const { data: row } = (await sb
     .from(assembliesTableOf(scope))
     .select(`id, status, created_at, ${scope.idColumn}`)

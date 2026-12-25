@@ -1,13 +1,14 @@
 /**
- * Add an area — a metro area, the level above a city — to the film pipeline
- * (phase1262). See `addArea` in `apps/web/lib/cities/add-city.ts`.
+ * Add one area by hand — a metro area, the level above a city — to the film
+ * pipeline (phase1262). See `addArea` in `apps/web/lib/cities/add-city.ts`.
+ * The country's list is seeded whole by `pnpm area:seed`; this is for an area
+ * that is not on it. Its row is in `metro_areas` (phase1303).
  *
  * Usage, from apps/web (source .env.local first):
  *   pnpm area:add "Greater Atlanta" GA Atlanta
  *
- * Then: pnpm tour greater-atlanta-ga --city --steps film   (research … plan)
- *       pnpm film:review board <name> greater-atlanta-ga --city
- *       pnpm tour greater-atlanta-ga --city --run <id> --steps generate,assemble --no-seedance
+ * Then: pnpm tour greater-atlanta-ga --area --steps film   (research … plan, and its board)
+ *       pnpm tour greater-atlanta-ga --area --run <id> --steps generate,assemble --no-seedance
  *
  * Runs as service role from scripts/admin/, invoked by hand (CLAUDE.md §3).
  */

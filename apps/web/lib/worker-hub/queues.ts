@@ -95,6 +95,7 @@ const QUEUES: QueueSpec[] = [
     sources: [
       { ...RENDER, table: 'tour_assemblies', failedOnly: NOT_WITHDRAWN },
       { ...RENDER, table: 'city_tour_assemblies', failedOnly: NOT_WITHDRAWN },
+      { ...RENDER, table: 'metro_area_tour_assemblies', failedOnly: NOT_WITHDRAWN },
     ],
   },
   {

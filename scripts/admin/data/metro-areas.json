@@ -1,0 +1,2363 @@
+{
+ "source": "U.S. Census Bureau, metropolitan statistical areas, vintage 2025",
+ "of": 387,
+ "areas": [
+  {
+   "cbsa": "35620",
+   "census_name": "New York-Newark-Jersey City, NY-NJ",
+   "states": [
+    "NY",
+    "NJ"
+   ],
+   "counties": [
+    "34003",
+    "34013",
+    "34017",
+    "34019",
+    "34023",
+    "34025",
+    "34027",
+    "34029",
+    "34031",
+    "34035",
+    "34037",
+    "34039",
+    "36005",
+    "36047",
+    "36059",
+    "36061",
+    "36079",
+    "36081",
+    "36085",
+    "36087",
+    "36103",
+    "36119"
+   ],
+   "population": 20112448,
+   "rank": 1,
+   "why": "largest",
+   "core_city": "New York",
+   "core_state": "NY",
+   "lat": 40.66271,
+   "lng": -73.93868
+  },
+  {
+   "cbsa": "31080",
+   "census_name": "Los Angeles-Long Beach-Anaheim, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06037",
+    "06059"
+   ],
+   "population": 12844441,
+   "rank": 2,
+   "why": "largest",
+   "core_city": "Los Angeles",
+   "core_state": "CA",
+   "lat": 34.01939,
+   "lng": -118.41083
+  },
+  {
+   "cbsa": "16980",
+   "census_name": "Chicago-Naperville-Elgin, IL-IN",
+   "states": [
+    "IL",
+    "IN"
+   ],
+   "counties": [
+    "17031",
+    "17037",
+    "17043",
+    "17063",
+    "17089",
+    "17093",
+    "17097",
+    "17111",
+    "17197",
+    "18073",
+    "18089",
+    "18111",
+    "18127"
+   ],
+   "population": 9434123,
+   "rank": 3,
+   "why": "largest",
+   "core_city": "Chicago",
+   "core_state": "IL",
+   "lat": 41.83705,
+   "lng": -87.68494
+  },
+  {
+   "cbsa": "19100",
+   "census_name": "Dallas-Fort Worth-Arlington, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48085",
+    "48113",
+    "48121",
+    "48139",
+    "48231",
+    "48251",
+    "48257",
+    "48367",
+    "48397",
+    "48439",
+    "48497"
+   ],
+   "population": 8477157,
+   "rank": 4,
+   "why": "largest",
+   "core_city": "Dallas",
+   "core_state": "TX",
+   "lat": 32.79333,
+   "lng": -96.76651
+  },
+  {
+   "cbsa": "26420",
+   "census_name": "Houston-Pasadena-The Woodlands, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48015",
+    "48039",
+    "48071",
+    "48157",
+    "48167",
+    "48201",
+    "48291",
+    "48339",
+    "48407",
+    "48473"
+   ],
+   "population": 7904627,
+   "rank": 5,
+   "why": "largest",
+   "core_city": "Houston",
+   "core_state": "TX",
+   "lat": 29.78574,
+   "lng": -95.38881
+  },
+  {
+   "cbsa": "12060",
+   "census_name": "Atlanta-Sandy Springs-Roswell, GA",
+   "states": [
+    "GA"
+   ],
+   "counties": [
+    "13013",
+    "13015",
+    "13035",
+    "13045",
+    "13057",
+    "13063",
+    "13067",
+    "13077",
+    "13085",
+    "13089",
+    "13097",
+    "13113",
+    "13117",
+    "13121",
+    "13135",
+    "13143",
+    "13149",
+    "13151",
+    "13159",
+    "13187",
+    "13199",
+    "13211",
+    "13217",
+    "13223",
+    "13227",
+    "13231",
+    "13247",
+    "13255",
+    "13297"
+   ],
+   "population": 6482182,
+   "rank": 6,
+   "why": "largest",
+   "core_city": "Atlanta",
+   "core_state": "GA",
+   "lat": 33.76291,
+   "lng": -84.42267
+  },
+  {
+   "cbsa": "47900",
+   "census_name": "Washington-Arlington-Alexandria, DC-VA-MD-WV",
+   "states": [
+    "DC",
+    "VA",
+    "MD",
+    "WV"
+   ],
+   "counties": [
+    "11001",
+    "24017",
+    "24021",
+    "24031",
+    "24033",
+    "51013",
+    "51043",
+    "51047",
+    "51059",
+    "51061",
+    "51107",
+    "51153",
+    "51157",
+    "51177",
+    "51179",
+    "51187",
+    "51510",
+    "51600",
+    "51610",
+    "51630",
+    "51683",
+    "51685",
+    "54037"
+   ],
+   "population": 6465724,
+   "rank": 7,
+   "why": "largest",
+   "core_city": "Washington",
+   "core_state": "DC",
+   "lat": 38.90424,
+   "lng": -77.01652
+  },
+  {
+   "cbsa": "33100",
+   "census_name": "Miami-Fort Lauderdale-West Palm Beach, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12011",
+    "12086",
+    "12099"
+   ],
+   "population": 6391072,
+   "rank": 8,
+   "why": "largest",
+   "core_city": "Miami",
+   "core_state": "FL",
+   "lat": 25.77516,
+   "lng": -80.20861
+  },
+  {
+   "cbsa": "37980",
+   "census_name": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+   "states": [
+    "PA",
+    "NJ",
+    "DE",
+    "MD"
+   ],
+   "counties": [
+    "10003",
+    "24015",
+    "34005",
+    "34007",
+    "34015",
+    "34033",
+    "42017",
+    "42029",
+    "42045",
+    "42091",
+    "42101"
+   ],
+   "population": 6329118,
+   "rank": 9,
+   "why": "largest",
+   "core_city": "Philadelphia",
+   "core_state": "PA",
+   "lat": 40.00938,
+   "lng": -75.13335
+  },
+  {
+   "cbsa": "38060",
+   "census_name": "Phoenix-Mesa-Chandler, AZ",
+   "states": [
+    "AZ"
+   ],
+   "counties": [
+    "04013",
+    "04021"
+   ],
+   "population": 5228938,
+   "rank": 10,
+   "why": "largest",
+   "core_city": "Phoenix",
+   "core_state": "AZ",
+   "lat": 33.57215,
+   "lng": -112.09013
+  },
+  {
+   "cbsa": "14460",
+   "census_name": "Boston-Cambridge-Newton, MA-NH",
+   "states": [
+    "MA",
+    "NH"
+   ],
+   "counties": [
+    "25009",
+    "25017",
+    "25021",
+    "25023",
+    "25025",
+    "33015",
+    "33017"
+   ],
+   "population": 5034221,
+   "rank": 11,
+   "why": "largest",
+   "core_city": "Boston",
+   "core_state": "MA",
+   "lat": 42.33855,
+   "lng": -71.01825
+  },
+  {
+   "cbsa": "40140",
+   "census_name": "Riverside-San Bernardino-Ontario, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06065",
+    "06071"
+   ],
+   "population": 4769007,
+   "rank": 12,
+   "why": "largest",
+   "core_city": "Riverside",
+   "core_state": "CA",
+   "lat": 33.93814,
+   "lng": -117.39317
+  },
+  {
+   "cbsa": "41860",
+   "census_name": "San Francisco-Oakland-Fremont, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06001",
+    "06013",
+    "06041",
+    "06075",
+    "06081"
+   ],
+   "population": 4630041,
+   "rank": 13,
+   "why": "largest",
+   "core_city": "San Francisco",
+   "core_state": "CA",
+   "lat": 37.72724,
+   "lng": -123.03223
+  },
+  {
+   "cbsa": "19820",
+   "census_name": "Detroit-Warren-Dearborn, MI",
+   "states": [
+    "MI"
+   ],
+   "counties": [
+    "26087",
+    "26093",
+    "26099",
+    "26125",
+    "26147",
+    "26163"
+   ],
+   "population": 4390913,
+   "rank": 14,
+   "why": "largest",
+   "core_city": "Detroit",
+   "core_state": "MI",
+   "lat": 42.38304,
+   "lng": -83.10224
+  },
+  {
+   "cbsa": "42660",
+   "census_name": "Seattle-Tacoma-Bellevue, WA",
+   "states": [
+    "WA"
+   ],
+   "counties": [
+    "53033",
+    "53053",
+    "53061"
+   ],
+   "population": 4161883,
+   "rank": 15,
+   "why": "largest",
+   "core_city": "Seattle",
+   "core_state": "WA",
+   "lat": 47.61933,
+   "lng": -122.35154
+  },
+  {
+   "cbsa": "33460",
+   "census_name": "Minneapolis-St. Paul-Bloomington, MN-WI",
+   "states": [
+    "MN",
+    "WI"
+   ],
+   "counties": [
+    "27003",
+    "27019",
+    "27025",
+    "27037",
+    "27053",
+    "27059",
+    "27079",
+    "27095",
+    "27123",
+    "27139",
+    "27141",
+    "27163",
+    "27171",
+    "55093",
+    "55109"
+   ],
+   "population": 3790295,
+   "rank": 16,
+   "why": "largest",
+   "core_city": "Minneapolis",
+   "core_state": "MN",
+   "lat": 44.96332,
+   "lng": -93.26832
+  },
+  {
+   "cbsa": "45300",
+   "census_name": "Tampa-St. Petersburg-Clearwater, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12053",
+    "12057",
+    "12101",
+    "12103"
+   ],
+   "population": 3418895,
+   "rank": 17,
+   "why": "largest",
+   "core_city": "Tampa",
+   "core_state": "FL",
+   "lat": 27.97009,
+   "lng": -82.47967
+  },
+  {
+   "cbsa": "41740",
+   "census_name": "San Diego-Chula Vista-Carlsbad, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06073"
+   ],
+   "population": 3282248,
+   "rank": 18,
+   "why": "largest",
+   "core_city": "San Diego",
+   "core_state": "CA",
+   "lat": 32.83039,
+   "lng": -117.12092
+  },
+  {
+   "cbsa": "19740",
+   "census_name": "Denver-Aurora-Centennial, CO",
+   "states": [
+    "CO"
+   ],
+   "counties": [
+    "08001",
+    "08005",
+    "08014",
+    "08019",
+    "08031",
+    "08035",
+    "08039",
+    "08047",
+    "08059",
+    "08093"
+   ],
+   "population": 3092037,
+   "rank": 19,
+   "why": "largest",
+   "core_city": "Denver",
+   "core_state": "CO",
+   "lat": 39.76185,
+   "lng": -104.88111
+  },
+  {
+   "cbsa": "36740",
+   "census_name": "Orlando-Kissimmee-Sanford, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12069",
+    "12095",
+    "12097",
+    "12117"
+   ],
+   "population": 2957672,
+   "rank": 20,
+   "why": "largest",
+   "core_city": "Orlando",
+   "core_state": "FL",
+   "lat": 28.47282,
+   "lng": -81.32024
+  },
+  {
+   "cbsa": "16740",
+   "census_name": "Charlotte-Concord-Gastonia, NC-SC",
+   "states": [
+    "NC",
+    "SC"
+   ],
+   "counties": [
+    "37007",
+    "37025",
+    "37071",
+    "37097",
+    "37109",
+    "37119",
+    "37159",
+    "37179",
+    "45023",
+    "45057",
+    "45091"
+   ],
+   "population": 2938830,
+   "rank": 21,
+   "why": "largest",
+   "core_city": "Charlotte",
+   "core_state": "NC",
+   "lat": 35.20905,
+   "lng": -80.83099
+  },
+  {
+   "cbsa": "12580",
+   "census_name": "Baltimore-Columbia-Towson, MD",
+   "states": [
+    "MD"
+   ],
+   "counties": [
+    "24003",
+    "24005",
+    "24013",
+    "24025",
+    "24027",
+    "24035",
+    "24510"
+   ],
+   "population": 2857781,
+   "rank": 22,
+   "why": "largest",
+   "core_city": "Baltimore",
+   "core_state": "MD",
+   "lat": 39.30003,
+   "lng": -76.61048
+  },
+  {
+   "cbsa": "41180",
+   "census_name": "St. Louis, MO-IL",
+   "states": [
+    "MO",
+    "IL"
+   ],
+   "counties": [
+    "17005",
+    "17013",
+    "17027",
+    "17083",
+    "17117",
+    "17119",
+    "17133",
+    "17163",
+    "29071",
+    "29099",
+    "29113",
+    "29183",
+    "29189",
+    "29219",
+    "29510"
+   ],
+   "population": 2814421,
+   "rank": 23,
+   "why": "largest",
+   "core_city": "St. Louis",
+   "core_state": "MO",
+   "lat": 38.6357,
+   "lng": -90.24458
+  },
+  {
+   "cbsa": "41700",
+   "census_name": "San Antonio-New Braunfels, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48013",
+    "48019",
+    "48029",
+    "48091",
+    "48187",
+    "48259",
+    "48325",
+    "48493"
+   ],
+   "population": 2813140,
+   "rank": 24,
+   "why": "largest",
+   "core_city": "San Antonio",
+   "core_state": "TX",
+   "lat": 29.46281,
+   "lng": -98.52464
+  },
+  {
+   "cbsa": "12420",
+   "census_name": "Austin-Round Rock-San Marcos, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48021",
+    "48055",
+    "48209",
+    "48453",
+    "48491"
+   ],
+   "population": 2620945,
+   "rank": 25,
+   "why": "largest",
+   "core_city": "Austin",
+   "core_state": "TX",
+   "lat": 30.29862,
+   "lng": -97.75413
+  },
+  {
+   "cbsa": "38900",
+   "census_name": "Portland-Vancouver-Hillsboro, OR-WA",
+   "states": [
+    "OR",
+    "WA"
+   ],
+   "counties": [
+    "41005",
+    "41009",
+    "41051",
+    "41067",
+    "41071",
+    "53011",
+    "53059"
+   ],
+   "population": 2542282,
+   "rank": 26,
+   "why": "largest",
+   "core_city": "Portland",
+   "core_state": "OR",
+   "lat": 45.53695,
+   "lng": -122.64997
+  },
+  {
+   "cbsa": "40900",
+   "census_name": "Sacramento-Roseville-Folsom, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06017",
+    "06061",
+    "06067",
+    "06113"
+   ],
+   "population": 2477274,
+   "rank": 27,
+   "why": "largest",
+   "core_city": "Sacramento",
+   "core_state": "CA",
+   "lat": 38.56769,
+   "lng": -121.46816
+  },
+  {
+   "cbsa": "38300",
+   "census_name": "Pittsburgh, PA",
+   "states": [
+    "PA"
+   ],
+   "counties": [
+    "42003",
+    "42005",
+    "42007",
+    "42019",
+    "42051",
+    "42073",
+    "42125",
+    "42129"
+   ],
+   "population": 2421992,
+   "rank": 28,
+   "why": "largest",
+   "core_city": "Pittsburgh",
+   "core_state": "PA",
+   "lat": 40.43994,
+   "lng": -79.97568
+  },
+  {
+   "cbsa": "29820",
+   "census_name": "Las Vegas-Henderson-North Las Vegas, NV",
+   "states": [
+    "NV"
+   ],
+   "counties": [
+    "32003"
+   ],
+   "population": 2407226,
+   "rank": 29,
+   "why": "largest",
+   "core_city": "Las Vegas",
+   "core_state": "NV",
+   "lat": 36.2335,
+   "lng": -115.26404
+  },
+  {
+   "cbsa": "17140",
+   "census_name": "Cincinnati, OH-KY-IN",
+   "states": [
+    "OH",
+    "KY",
+    "IN"
+   ],
+   "counties": [
+    "18029",
+    "18047",
+    "18115",
+    "21015",
+    "21023",
+    "21037",
+    "21077",
+    "21081",
+    "21117",
+    "21191",
+    "39015",
+    "39017",
+    "39025",
+    "39061",
+    "39165"
+   ],
+   "population": 2312858,
+   "rank": 30,
+   "why": "largest",
+   "core_city": "Cincinnati",
+   "core_state": "OH",
+   "lat": 39.14018,
+   "lng": -84.50583
+  },
+  {
+   "cbsa": "28140",
+   "census_name": "Kansas City, MO-KS",
+   "states": [
+    "MO",
+    "KS"
+   ],
+   "counties": [
+    "20091",
+    "20103",
+    "20107",
+    "20121",
+    "20209",
+    "29013",
+    "29025",
+    "29037",
+    "29047",
+    "29049",
+    "29095",
+    "29107",
+    "29165",
+    "29177"
+   ],
+   "population": 2270682,
+   "rank": 31,
+   "why": "largest",
+   "core_city": "Kansas City",
+   "core_state": "MO",
+   "lat": 39.12515,
+   "lng": -94.55031
+  },
+  {
+   "cbsa": "18140",
+   "census_name": "Columbus, OH",
+   "states": [
+    "OH"
+   ],
+   "counties": [
+    "39041",
+    "39045",
+    "39049",
+    "39073",
+    "39089",
+    "39097",
+    "39117",
+    "39127",
+    "39129",
+    "39159"
+   ],
+   "population": 2242028,
+   "rank": 32,
+   "why": "largest",
+   "core_city": "Columbus",
+   "core_state": "OH",
+   "lat": 39.98553,
+   "lng": -82.98559
+  },
+  {
+   "cbsa": "26900",
+   "census_name": "Indianapolis-Carmel-Greenwood, IN",
+   "states": [
+    "IN"
+   ],
+   "counties": [
+    "18011",
+    "18013",
+    "18057",
+    "18059",
+    "18063",
+    "18081",
+    "18095",
+    "18097",
+    "18109",
+    "18145",
+    "18159"
+   ],
+   "population": 2205695,
+   "rank": 33,
+   "why": "largest",
+   "core_city": "Indianapolis",
+   "core_state": "IN",
+   "lat": 39.77666,
+   "lng": -86.14593
+  },
+  {
+   "cbsa": "34980",
+   "census_name": "Nashville-Davidson--Murfreesboro--Franklin, TN",
+   "states": [
+    "TN"
+   ],
+   "counties": [
+    "47015",
+    "47021",
+    "47037",
+    "47043",
+    "47081",
+    "47111",
+    "47119",
+    "47147",
+    "47149",
+    "47159",
+    "47165",
+    "47169",
+    "47187",
+    "47189"
+   ],
+   "population": 2197416,
+   "rank": 34,
+   "why": "largest",
+   "core_city": "Nashville",
+   "core_state": "TN",
+   "lat": 36.1718,
+   "lng": -86.785
+  },
+  {
+   "cbsa": "17410",
+   "census_name": "Cleveland, OH",
+   "states": [
+    "OH"
+   ],
+   "counties": [
+    "39007",
+    "39035",
+    "39055",
+    "39085",
+    "39093",
+    "39103"
+   ],
+   "population": 2165775,
+   "rank": 35,
+   "why": "largest",
+   "core_city": "Cleveland",
+   "core_state": "OH",
+   "lat": 41.47846,
+   "lng": -81.67943
+  },
+  {
+   "cbsa": "41940",
+   "census_name": "San Jose-Sunnyvale-Santa Clara, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06069",
+    "06085"
+   ],
+   "population": 1984473,
+   "rank": 36,
+   "why": "largest",
+   "core_city": "San Jose",
+   "core_state": "CA",
+   "lat": 37.29601,
+   "lng": -121.81455
+  },
+  {
+   "cbsa": "47260",
+   "census_name": "Virginia Beach-Chesapeake-Norfolk, VA-NC",
+   "states": [
+    "VA",
+    "NC"
+   ],
+   "counties": [
+    "37029",
+    "37053",
+    "37073",
+    "51073",
+    "51093",
+    "51095",
+    "51115",
+    "51181",
+    "51199",
+    "51550",
+    "51650",
+    "51700",
+    "51710",
+    "51735",
+    "51740",
+    "51800",
+    "51810",
+    "51830"
+   ],
+   "population": 1797213,
+   "rank": 37,
+   "why": "largest",
+   "core_city": "Virginia Beach",
+   "core_state": "VA",
+   "lat": 36.77952,
+   "lng": -76.02914
+  },
+  {
+   "cbsa": "27260",
+   "census_name": "Jacksonville, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12003",
+    "12019",
+    "12031",
+    "12089",
+    "12109"
+   ],
+   "population": 1785500,
+   "rank": 38,
+   "why": "largest",
+   "core_city": "Jacksonville",
+   "core_state": "FL",
+   "lat": 30.33686,
+   "lng": -81.6616
+  },
+  {
+   "cbsa": "39300",
+   "census_name": "Providence-Warwick, RI-MA",
+   "states": [
+    "RI",
+    "MA"
+   ],
+   "counties": [
+    "25005",
+    "44001",
+    "44003",
+    "44005",
+    "44007",
+    "44009"
+   ],
+   "population": 1708161,
+   "rank": 39,
+   "why": "largest",
+   "core_city": "Providence",
+   "core_state": "RI",
+   "lat": 41.82306,
+   "lng": -71.41878
+  },
+  {
+   "cbsa": "39580",
+   "census_name": "Raleigh-Cary, NC",
+   "states": [
+    "NC"
+   ],
+   "counties": [
+    "37069",
+    "37101",
+    "37183"
+   ],
+   "population": 1595720,
+   "rank": 40,
+   "why": "largest",
+   "core_city": "Raleigh",
+   "core_state": "NC",
+   "lat": 35.83187,
+   "lng": -78.64104
+  },
+  {
+   "cbsa": "33340",
+   "census_name": "Milwaukee-Waukesha, WI",
+   "states": [
+    "WI"
+   ],
+   "counties": [
+    "55079",
+    "55089",
+    "55131",
+    "55133"
+   ],
+   "population": 1575010,
+   "rank": 41,
+   "why": "largest",
+   "core_city": "Milwaukee",
+   "core_state": "WI",
+   "lat": 43.06335,
+   "lng": -87.9667
+  },
+  {
+   "cbsa": "36420",
+   "census_name": "Oklahoma City, OK",
+   "states": [
+    "OK"
+   ],
+   "counties": [
+    "40017",
+    "40027",
+    "40051",
+    "40081",
+    "40083",
+    "40087",
+    "40109"
+   ],
+   "population": 1512813,
+   "rank": 42,
+   "why": "largest",
+   "core_city": "Oklahoma City",
+   "core_state": "OK",
+   "lat": 35.46708,
+   "lng": -97.51366
+  },
+  {
+   "cbsa": "31140",
+   "census_name": "Louisville/Jefferson County, KY-IN",
+   "states": [
+    "KY",
+    "IN"
+   ],
+   "counties": [
+    "18019",
+    "18043",
+    "18061",
+    "18175",
+    "21029",
+    "21103",
+    "21111",
+    "21163",
+    "21179",
+    "21185",
+    "21211",
+    "21215"
+   ],
+   "population": 1402509,
+   "rank": 43,
+   "why": "largest",
+   "core_city": "Louisville",
+   "core_state": "KY",
+   "lat": 38.16538,
+   "lng": -85.64738
+  },
+  {
+   "cbsa": "40060",
+   "census_name": "Richmond, VA",
+   "states": [
+    "VA"
+   ],
+   "counties": [
+    "51007",
+    "51036",
+    "51041",
+    "51053",
+    "51075",
+    "51085",
+    "51087",
+    "51097",
+    "51101",
+    "51127",
+    "51145",
+    "51149",
+    "51183",
+    "51570",
+    "51670",
+    "51730",
+    "51760"
+   ],
+   "population": 1389338,
+   "rank": 44,
+   "why": "largest",
+   "core_city": "Richmond",
+   "core_state": "VA",
+   "lat": 37.5314,
+   "lng": -77.47601
+  },
+  {
+   "cbsa": "32820",
+   "census_name": "Memphis, TN-MS-AR",
+   "states": [
+    "TN",
+    "MS",
+    "AR"
+   ],
+   "counties": [
+    "05035",
+    "28009",
+    "28033",
+    "28093",
+    "28137",
+    "28143",
+    "47047",
+    "47157",
+    "47167"
+   ],
+   "population": 1341412,
+   "rank": 45,
+   "why": "largest",
+   "core_city": "Memphis",
+   "core_state": "TN",
+   "lat": 35.10916,
+   "lng": -89.96851
+  },
+  {
+   "cbsa": "41620",
+   "census_name": "Salt Lake City-Murray, UT",
+   "states": [
+    "UT"
+   ],
+   "counties": [
+    "49035",
+    "49045"
+   ],
+   "population": 1308377,
+   "rank": 46,
+   "why": "largest",
+   "core_city": "Salt Lake City",
+   "core_state": "UT",
+   "lat": 40.77693,
+   "lng": -111.93099
+  },
+  {
+   "cbsa": "23420",
+   "census_name": "Fresno, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06019",
+    "06039"
+   ],
+   "population": 1203383,
+   "rank": 47,
+   "why": "largest",
+   "core_city": "Fresno",
+   "core_state": "CA",
+   "lat": 36.78268,
+   "lng": -119.79336
+  },
+  {
+   "cbsa": "13820",
+   "census_name": "Birmingham, AL",
+   "states": [
+    "AL"
+   ],
+   "counties": [
+    "01007",
+    "01009",
+    "01021",
+    "01073",
+    "01115",
+    "01117",
+    "01127"
+   ],
+   "population": 1197766,
+   "rank": 48,
+   "why": "largest",
+   "core_city": "Birmingham",
+   "core_state": "AL",
+   "lat": 33.52717,
+   "lng": -86.79704
+  },
+  {
+   "cbsa": "24340",
+   "census_name": "Grand Rapids-Wyoming-Kentwood, MI",
+   "states": [
+    "MI"
+   ],
+   "counties": [
+    "26015",
+    "26067",
+    "26081",
+    "26117",
+    "26139"
+   ],
+   "population": 1183645,
+   "rank": 49,
+   "why": "largest",
+   "core_city": "Grand Rapids",
+   "core_state": "MI",
+   "lat": 42.96116,
+   "lng": -85.65557
+  },
+  {
+   "cbsa": "25540",
+   "census_name": "Hartford-West Hartford-East Hartford, CT",
+   "states": [
+    "CT"
+   ],
+   "counties": [
+    "09110",
+    "09130"
+   ],
+   "population": 1171426,
+   "rank": 50,
+   "why": "largest",
+   "core_city": "Hartford",
+   "core_state": "CT",
+   "lat": 41.76593,
+   "lng": -72.68158
+  },
+  {
+   "cbsa": "15380",
+   "census_name": "Buffalo-Cheektowaga, NY",
+   "states": [
+    "NY"
+   ],
+   "counties": [
+    "36029",
+    "36063"
+   ],
+   "population": 1155653,
+   "rank": 51,
+   "why": "largest",
+   "core_city": "Buffalo",
+   "core_state": "NY",
+   "lat": 42.89249,
+   "lng": -78.85969
+  },
+  {
+   "cbsa": "46060",
+   "census_name": "Tucson, AZ",
+   "states": [
+    "AZ"
+   ],
+   "counties": [
+    "04019"
+   ],
+   "population": 1074685,
+   "rank": 52,
+   "why": "largest",
+   "core_city": "Tucson",
+   "core_state": "AZ",
+   "lat": 32.15304,
+   "lng": -110.87077
+  },
+  {
+   "cbsa": "46140",
+   "census_name": "Tulsa, OK",
+   "states": [
+    "OK"
+   ],
+   "counties": [
+    "40037",
+    "40111",
+    "40113",
+    "40117",
+    "40131",
+    "40143",
+    "40145"
+   ],
+   "population": 1069273,
+   "rank": 53,
+   "why": "largest",
+   "core_city": "Tulsa",
+   "core_state": "OK",
+   "lat": 36.12795,
+   "lng": -95.90232
+  },
+  {
+   "cbsa": "40380",
+   "census_name": "Rochester, NY",
+   "states": [
+    "NY"
+   ],
+   "counties": [
+    "36051",
+    "36055",
+    "36069",
+    "36073",
+    "36117"
+   ],
+   "population": 1056149,
+   "rank": 54,
+   "why": "largest",
+   "core_city": "Rochester",
+   "core_state": "NY",
+   "lat": 43.16993,
+   "lng": -77.61689
+  },
+  {
+   "cbsa": "24860",
+   "census_name": "Greenville-Anderson-Greer, SC",
+   "states": [
+    "SC"
+   ],
+   "counties": [
+    "45007",
+    "45045",
+    "45059",
+    "45077"
+   ],
+   "population": 1014101,
+   "rank": 55,
+   "why": "largest",
+   "core_city": "Greenville",
+   "core_state": "SC",
+   "lat": 34.8369,
+   "lng": -82.363
+  },
+  {
+   "cbsa": "36540",
+   "census_name": "Omaha, NE-IA",
+   "states": [
+    "NE",
+    "IA"
+   ],
+   "counties": [
+    "19085",
+    "19129",
+    "19155",
+    "31025",
+    "31055",
+    "31153",
+    "31155",
+    "31177"
+   ],
+   "population": 1009836,
+   "rank": 56,
+   "why": "largest",
+   "core_city": "Omaha",
+   "core_state": "NE",
+   "lat": 41.2627,
+   "lng": -96.05348
+  },
+  {
+   "cbsa": "46520",
+   "census_name": "Urban Honolulu, HI",
+   "states": [
+    "HI"
+   ],
+   "counties": [
+    "15003"
+   ],
+   "population": 988703,
+   "rank": 57,
+   "why": "largest",
+   "core_city": "Honolulu",
+   "core_state": "HI",
+   "lat": 21.32435,
+   "lng": -157.84764
+  },
+  {
+   "cbsa": "14860",
+   "census_name": "Bridgeport-Stamford-Danbury, CT",
+   "states": [
+    "CT"
+   ],
+   "counties": [
+    "09120",
+    "09190"
+   ],
+   "population": 978179,
+   "rank": 58,
+   "why": "largest",
+   "core_city": "Bridgeport",
+   "core_state": "CT",
+   "lat": 41.18739,
+   "lng": -73.19576
+  },
+  {
+   "cbsa": "35380",
+   "census_name": "New Orleans-Metairie, LA",
+   "states": [
+    "LA"
+   ],
+   "counties": [
+    "22051",
+    "22071",
+    "22075",
+    "22087",
+    "22089",
+    "22093",
+    "22095"
+   ],
+   "population": 970849,
+   "rank": 59,
+   "why": "largest",
+   "core_city": "New Orleans",
+   "core_state": "LA",
+   "lat": 30.05342,
+   "lng": -89.9345
+  },
+  {
+   "cbsa": "28940",
+   "census_name": "Knoxville, TN",
+   "states": [
+    "TN"
+   ],
+   "counties": [
+    "47001",
+    "47009",
+    "47013",
+    "47057",
+    "47093",
+    "47105",
+    "47129",
+    "47145",
+    "47173"
+   ],
+   "population": 968137,
+   "rank": 60,
+   "why": "largest",
+   "core_city": "Knoxville",
+   "core_state": "TN",
+   "lat": 35.97068,
+   "lng": -83.94927
+  },
+  {
+   "cbsa": "35840",
+   "census_name": "North Port-Bradenton-Sarasota, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12081",
+    "12115"
+   ],
+   "population": 948158,
+   "rank": 61,
+   "why": "largest",
+   "core_city": "North Port",
+   "core_state": "FL",
+   "lat": 27.05817,
+   "lng": -82.19804
+  },
+  {
+   "cbsa": "12540",
+   "census_name": "Bakersfield-Delano, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06029"
+   ],
+   "population": 927068,
+   "rank": 62,
+   "why": "largest",
+   "core_city": "Bakersfield",
+   "core_state": "CA",
+   "lat": 35.35317,
+   "lng": -119.03792
+  },
+  {
+   "cbsa": "10740",
+   "census_name": "Albuquerque, NM",
+   "states": [
+    "NM"
+   ],
+   "counties": [
+    "35001",
+    "35043",
+    "35057",
+    "35061"
+   ],
+   "population": 925279,
+   "rank": 63,
+   "why": "largest",
+   "core_city": "Albuquerque",
+   "core_state": "NM",
+   "lat": 35.10478,
+   "lng": -106.64681
+  },
+  {
+   "cbsa": "32580",
+   "census_name": "McAllen-Edinburg-Mission, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48215"
+   ],
+   "population": 921549,
+   "rank": 64,
+   "why": "largest",
+   "core_city": "McAllen",
+   "core_state": "TX",
+   "lat": 26.22497,
+   "lng": -98.24608
+  },
+  {
+   "cbsa": "10580",
+   "census_name": "Albany-Schenectady-Troy, NY",
+   "states": [
+    "NY"
+   ],
+   "counties": [
+    "36001",
+    "36083",
+    "36091",
+    "36093",
+    "36095"
+   ],
+   "population": 915835,
+   "rank": 65,
+   "why": "largest",
+   "core_city": "Albany",
+   "core_state": "NY",
+   "lat": 42.66575,
+   "lng": -73.79835
+  },
+  {
+   "cbsa": "16700",
+   "census_name": "Charleston-North Charleston, SC",
+   "states": [
+    "SC"
+   ],
+   "counties": [
+    "45015",
+    "45019",
+    "45035"
+   ],
+   "population": 889263,
+   "rank": 66,
+   "why": "largest",
+   "core_city": "Charleston",
+   "core_state": "SC",
+   "lat": 32.82802,
+   "lng": -79.9729
+  },
+  {
+   "cbsa": "12940",
+   "census_name": "Baton Rouge, LA",
+   "states": [
+    "LA"
+   ],
+   "counties": [
+    "22005",
+    "22007",
+    "22033",
+    "22037",
+    "22047",
+    "22063",
+    "22077",
+    "22091",
+    "22121",
+    "22125"
+   ],
+   "population": 888699,
+   "rank": 67,
+   "why": "largest",
+   "core_city": "Baton Rouge",
+   "core_state": "LA",
+   "lat": 30.44217,
+   "lng": -91.13089
+  },
+  {
+   "cbsa": "49340",
+   "census_name": "Worcester, MA",
+   "states": [
+    "MA"
+   ],
+   "counties": [
+    "25027"
+   ],
+   "population": 888502,
+   "rank": 68,
+   "why": "largest",
+   "core_city": "Worcester",
+   "core_state": "MA",
+   "lat": 42.26948,
+   "lng": -71.80778
+  },
+  {
+   "cbsa": "10900",
+   "census_name": "Allentown-Bethlehem-Easton, PA-NJ",
+   "states": [
+    "PA",
+    "NJ"
+   ],
+   "counties": [
+    "34041",
+    "42025",
+    "42077",
+    "42095"
+   ],
+   "population": 887615,
+   "rank": 69,
+   "why": "largest",
+   "core_city": "Allentown",
+   "core_state": "PA",
+   "lat": 40.59365,
+   "lng": -75.47839
+  },
+  {
+   "cbsa": "21340",
+   "census_name": "El Paso, TX",
+   "states": [
+    "TX"
+   ],
+   "counties": [
+    "48141",
+    "48229"
+   ],
+   "population": 881291,
+   "rank": 70,
+   "why": "largest",
+   "core_city": "El Paso",
+   "core_state": "TX",
+   "lat": 31.84778,
+   "lng": -106.43111
+  },
+  {
+   "cbsa": "17900",
+   "census_name": "Columbia, SC",
+   "states": [
+    "SC"
+   ],
+   "counties": [
+    "45017",
+    "45039",
+    "45055",
+    "45063",
+    "45079",
+    "45081"
+   ],
+   "population": 879918,
+   "rank": 71,
+   "why": "largest",
+   "core_city": "Columbia",
+   "core_state": "SC",
+   "lat": 34.04052,
+   "lng": -80.9061
+  },
+  {
+   "cbsa": "15980",
+   "census_name": "Cape Coral-Fort Myers, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12071"
+   ],
+   "population": 875607,
+   "rank": 72,
+   "why": "largest",
+   "core_city": "Cape Coral",
+   "core_state": "FL",
+   "lat": 26.64319,
+   "lng": -81.99736
+  },
+  {
+   "cbsa": "29460",
+   "census_name": "Lakeland-Winter Haven, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12105"
+   ],
+   "population": 874790,
+   "rank": 73,
+   "why": "largest",
+   "core_city": "Lakeland",
+   "core_state": "FL",
+   "lat": 28.0555,
+   "lng": -81.95477
+  },
+  {
+   "cbsa": "14260",
+   "census_name": "Boise City, ID",
+   "states": [
+    "ID"
+   ],
+   "counties": [
+    "16001",
+    "16015",
+    "16027",
+    "16045",
+    "16073"
+   ],
+   "population": 864243,
+   "rank": 74,
+   "why": "largest",
+   "core_city": "Boise",
+   "core_state": "ID",
+   "lat": 43.59805,
+   "lng": -116.2316
+  },
+  {
+   "cbsa": "37100",
+   "census_name": "Oxnard-Thousand Oaks-Ventura, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06111"
+   ],
+   "population": 830851,
+   "rank": 75,
+   "why": "largest",
+   "core_city": "Oxnard",
+   "core_state": "CA",
+   "lat": 34.19944,
+   "lng": -119.20752
+  },
+  {
+   "cbsa": "19430",
+   "census_name": "Dayton-Kettering-Beavercreek, OH",
+   "states": [
+    "OH"
+   ],
+   "counties": [
+    "39057",
+    "39109",
+    "39113"
+   ],
+   "population": 826554,
+   "rank": 76,
+   "why": "largest",
+   "core_city": "Dayton",
+   "core_state": "OH",
+   "lat": 39.78474,
+   "lng": -84.19963
+  },
+  {
+   "cbsa": "44700",
+   "census_name": "Stockton-Lodi, CA",
+   "states": [
+    "CA"
+   ],
+   "counties": [
+    "06077"
+   ],
+   "population": 823815,
+   "rank": 77,
+   "why": "largest",
+   "core_city": "Stockton",
+   "core_state": "CA",
+   "lat": 37.97655,
+   "lng": -121.3086
+  },
+  {
+   "cbsa": "24660",
+   "census_name": "Greensboro-High Point, NC",
+   "states": [
+    "NC"
+   ],
+   "counties": [
+    "37081",
+    "37151",
+    "37157"
+   ],
+   "population": 805945,
+   "rank": 78,
+   "why": "largest",
+   "core_city": "Greensboro",
+   "core_state": "NC",
+   "lat": 36.09485,
+   "lng": -79.82362
+  },
+  {
+   "cbsa": "17820",
+   "census_name": "Colorado Springs, CO",
+   "states": [
+    "CO"
+   ],
+   "counties": [
+    "08041",
+    "08119"
+   ],
+   "population": 781796,
+   "rank": 79,
+   "why": "largest",
+   "core_city": "Colorado Springs",
+   "core_state": "CO",
+   "lat": 38.86726,
+   "lng": -104.76075
+  },
+  {
+   "cbsa": "30780",
+   "census_name": "Little Rock-North Little Rock-Conway, AR",
+   "states": [
+    "AR"
+   ],
+   "counties": [
+    "05045",
+    "05053",
+    "05085",
+    "05105",
+    "05119",
+    "05125"
+   ],
+   "population": 777607,
+   "rank": 80,
+   "why": "largest",
+   "core_city": "Little Rock",
+   "core_state": "AR",
+   "lat": 34.72539,
+   "lng": -92.35856
+  },
+  {
+   "cbsa": "39340",
+   "census_name": "Provo-Orem-Lehi, UT",
+   "states": [
+    "UT"
+   ],
+   "counties": [
+    "49023",
+    "49049"
+   ],
+   "population": 773426,
+   "rank": 81,
+   "why": "largest",
+   "core_city": "Provo",
+   "core_state": "UT",
+   "lat": 40.24531,
+   "lng": -111.64506
+  },
+  {
+   "cbsa": "19780",
+   "census_name": "Des Moines-West Des Moines, IA",
+   "states": [
+    "IA"
+   ],
+   "counties": [
+    "19049",
+    "19077",
+    "19099",
+    "19121",
+    "19153",
+    "19181"
+   ],
+   "population": 758539,
+   "rank": 82,
+   "why": "largest",
+   "core_city": "Des Moines",
+   "core_state": "IA",
+   "lat": 41.57259,
+   "lng": -93.61024
+  },
+  {
+   "cbsa": "19660",
+   "census_name": "Deltona-Daytona Beach-Ormond Beach, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12035",
+    "12127"
+   ],
+   "population": 746933,
+   "rank": 83,
+   "why": "largest",
+   "core_city": "Deltona",
+   "core_state": "FL",
+   "lat": 28.90512,
+   "lng": -81.21098
+  },
+  {
+   "cbsa": "28880",
+   "census_name": "Kiryas Joel-Poughkeepsie-Newburgh, NY",
+   "states": [
+    "NY"
+   ],
+   "counties": [
+    "36027",
+    "36071"
+   ],
+   "population": 718377,
+   "rank": 84,
+   "why": "largest",
+   "core_city": "Kiryas Joel",
+   "core_state": "NY",
+   "lat": 41.34067,
+   "lng": -74.16727
+  },
+  {
+   "cbsa": "49180",
+   "census_name": "Winston-Salem, NC",
+   "states": [
+    "NC"
+   ],
+   "counties": [
+    "37057",
+    "37059",
+    "37067",
+    "37169",
+    "37197"
+   ],
+   "population": 712206,
+   "rank": 85,
+   "why": "largest",
+   "core_city": "Winston-Salem",
+   "core_state": "NC",
+   "lat": 36.10286,
+   "lng": -80.26083
+  },
+  {
+   "cbsa": "31540",
+   "census_name": "Madison, WI",
+   "states": [
+    "WI"
+   ],
+   "counties": [
+    "55021",
+    "55025",
+    "55045",
+    "55049"
+   ],
+   "population": 709685,
+   "rank": 86,
+   "why": "largest",
+   "core_city": "Madison",
+   "core_state": "WI",
+   "lat": 43.08781,
+   "lng": -89.42986
+  },
+  {
+   "cbsa": "10420",
+   "census_name": "Akron, OH",
+   "states": [
+    "OH"
+   ],
+   "counties": [
+    "39133",
+    "39153"
+   ],
+   "population": 701780,
+   "rank": 87,
+   "why": "largest",
+   "core_city": "Akron",
+   "core_state": "OH",
+   "lat": 41.08046,
+   "lng": -81.52143
+  },
+  {
+   "cbsa": "36260",
+   "census_name": "Ogden, UT",
+   "states": [
+    "UT"
+   ],
+   "counties": [
+    "49011",
+    "49029",
+    "49057"
+   ],
+   "population": 672784,
+   "rank": 88,
+   "why": "largest",
+   "core_city": "Ogden",
+   "core_state": "UT",
+   "lat": 41.22839,
+   "lng": -111.96815
+  },
+  {
+   "cbsa": "37340",
+   "census_name": "Palm Bay-Melbourne-Titusville, FL",
+   "states": [
+    "FL"
+   ],
+   "counties": [
+    "12009"
+   ],
+   "population": 663982,
+   "rank": 89,
+   "why": "largest",
+   "core_city": "Palm Bay",
+   "core_state": "FL",
+   "lat": 27.9548,
+   "lng": -80.66496
+  },
+  {
+   "cbsa": "48620",
+   "census_name": "Wichita, KS",
+   "states": [
+    "KS"
+   ],
+   "counties": [
+    "20015",
+    "20079",
+    "20173",
+    "20191"
+   ],
+   "population": 663809,
+   "rank": 90,
+   "why": "largest",
+   "core_city": "Wichita",
+   "core_state": "KS",
+   "lat": 37.69064,
+   "lng": -97.34584
+  },
+  {
+   "cbsa": "45060",
+   "census_name": "Syracuse, NY",
+   "states": [
+    "NY"
+   ],
+   "counties": [
+    "36053",
+    "36067",
+    "36075"
+   ],
+   "population": 652273,
+   "rank": 91,
+   "why": "largest",
+   "core_city": "Syracuse",
+   "core_state": "NY",
+   "lat": 43.041,
+   "lng": -76.14355
+  },
+  {
+   "cbsa": "12260",
+   "census_name": "Augusta-Richmond County, GA-SC",
+   "states": [
+    "GA",
+    "SC"
+   ],
+   "counties": [
+    "13033",
+    "13073",
+    "13181",
+    "13189",
+    "13245",
+    "45003",
+    "45037"
+   ],
+   "population": 641231,
+   "rank": 92,
+   "why": "largest",
+   "core_city": "Augusta",
+   "core_state": "GA",
+   "lat": 33.36553,
+   "lng": -82.07342
+  },
+  {
+   "cbsa": "20500",
+   "census_name": "Durham-Chapel Hill, NC",
+   "states": [
+    "NC"
+   ],
+   "counties": [
+    "37037",
+    "37063",
+    "37135",
+    "37145"
+   ],
+   "population": 625485,
+   "rank": 93,
+   "why": "largest",
+   "core_city": "Durham",
+   "core_state": "NC",
+   "lat": 35.97793,
+   "lng": -78.89811
+  },
+  {
+   "cbsa": "22220",
+   "census_name": "Fayetteville-Springdale-Rogers, AR",
+   "states": [
+    "AR"
+   ],
+   "counties": [
+    "05007",
+    "05087",
+    "05143"
+   ],
+   "population": 622177,
+   "rank": 94,
+   "why": "largest",
+   "core_city": "Fayetteville",
+   "core_state": "AR",
+   "lat": 36.07146,
+   "lng": -94.16656
+  },
+  {
+   "cbsa": "25420",
+   "census_name": "Harrisburg-Carlisle, PA",
+   "states": [
+    "PA"
+   ],
+   "counties": [
+    "42041",
+    "42043",
+    "42099"
+   ],
+   "population": 617427,
+   "rank": 95,
+   "why": "largest",
+   "core_city": "Harrisburg",
+   "core_state": "PA",
+   "lat": 40.27589,
+   "lng": -76.88502
+  },
+  {
+   "cbsa": "27140",
+   "census_name": "Jackson, MS",
+   "states": [
+    "MS"
+   ],
+   "counties": [
+    "28029",
+    "28049",
+    "28051",
+    "28089",
+    "28121",
+    "28123",
+    "28127",
+    "28163"
+   ],
+   "population": 609847,
+   "rank": 96,
+   "why": "largest",
+   "core_city": "Jackson",
+   "core_state": "MS",
+   "lat": 32.31583,
+   "lng": -90.21285
+  },
+  {
+   "cbsa": "44060",
+   "census_name": "Spokane-Spokane Valley, WA",
+   "states": [
+    "WA"
+   ],
+   "counties": [
+    "53063",
+    "53065"
+   ],
+   "population": 608012,
+   "rank": 97,
+   "why": "largest",
+   "core_city": "Spokane",
+   "core_state": "WA",
+   "lat": 47.66694,
+   "lng": -117.43332
+  },
+  {
+   "cbsa": "45780",
+   "census_name": "Toledo, OH",
+   "states": [
+    "OH"
+   ],
+   "counties": [
+    "39051",
+    "39095",
+    "39173"
+   ],
+   "population": 599376,
+   "rank": 98,
+   "why": "largest",
+   "core_city": "Toledo",
+   "core_state": "OH",
+   "lat": 41.66407,
+   "lng": -83.58186
+  },
+  {
+   "cbsa": "16860",
+   "census_name": "Chattanooga, TN-GA",
+   "states": [
+    "TN",
+    "GA"
+   ],
+   "counties": [
+    "13047",
+    "13083",
+    "13295",
+    "47065",
+    "47115",
+    "47153"
+   ],
+   "population": 594530,
+   "rank": 99,
+   "why": "largest",
+   "core_city": "Chattanooga",
+   "core_state": "TN",
+   "lat": 35.06596,
+   "lng": -85.24839
+  },
+  {
+   "cbsa": "35300",
+   "census_name": "New Haven, CT",
+   "states": [
+    "CT"
+   ],
+   "counties": [
+    "09170"
+   ],
+   "population": 578741,
+   "rank": 100,
+   "why": "largest",
+   "core_city": "New Haven",
+   "core_state": "CT",
+   "lat": 41.31081,
+   "lng": -72.92495
+  },
+  {
+   "cbsa": "38860",
+   "census_name": "Portland-South Portland, ME",
+   "states": [
+    "ME"
+   ],
+   "counties": [
+    "23005",
+    "23023",
+    "23031"
+   ],
+   "population": 577635,
+   "rank": 102,
+   "why": "state",
+   "core_city": "Portland",
+   "core_state": "ME",
+   "lat": 43.63316,
+   "lng": -70.1853
+  },
+  {
+   "cbsa": "11260",
+   "census_name": "Anchorage, AK",
+   "states": [
+    "AK"
+   ],
+   "counties": [
+    "02020",
+    "02170"
+   ],
+   "population": 405821,
+   "rank": 138,
+   "why": "state",
+   "core_city": "Anchorage",
+   "core_state": "AK",
+   "lat": 61.17425,
+   "lng": -149.28433
+  },
+  {
+   "cbsa": "43620",
+   "census_name": "Sioux Falls, SD-MN",
+   "states": [
+    "SD",
+    "MN"
+   ],
+   "counties": [
+    "27133",
+    "46083",
+    "46087",
+    "46099",
+    "46125"
+   ],
+   "population": 314638,
+   "rank": 170,
+   "why": "state",
+   "core_city": "Sioux Falls",
+   "core_state": "SD",
+   "lat": 43.5407,
+   "lng": -96.73196
+  },
+  {
+   "cbsa": "22020",
+   "census_name": "Fargo, ND-MN",
+   "states": [
+    "ND",
+    "MN"
+   ],
+   "counties": [
+    "27027",
+    "38017"
+   ],
+   "population": 269528,
+   "rank": 187,
+   "why": "state",
+   "core_city": "Fargo",
+   "core_state": "ND",
+   "lat": 46.8647,
+   "lng": -96.82908
+  },
+  {
+   "cbsa": "15540",
+   "census_name": "Burlington-South Burlington, VT",
+   "states": [
+    "VT"
+   ],
+   "counties": [
+    "50007",
+    "50011",
+    "50013"
+   ],
+   "population": 227803,
+   "rank": 213,
+   "why": "state",
+   "core_city": "Burlington",
+   "core_state": "VT",
+   "lat": 44.49193,
+   "lng": -73.23888
+  },
+  {
+   "cbsa": "13740",
+   "census_name": "Billings, MT",
+   "states": [
+    "MT"
+   ],
+   "counties": [
+    "30009",
+    "30095",
+    "30111"
+   ],
+   "population": 193603,
+   "rank": 238,
+   "why": "state",
+   "core_city": "Billings",
+   "core_state": "MT",
+   "lat": 45.78854,
+   "lng": -108.55248
+  },
+  {
+   "cbsa": "16940",
+   "census_name": "Cheyenne, WY",
+   "states": [
+    "WY"
+   ],
+   "counties": [
+    "56021"
+   ],
+   "population": 102938,
+   "rank": 358,
+   "why": "state",
+   "core_city": "Cheyenne",
+   "core_state": "WY",
+   "lat": 41.12828,
+   "lng": -104.79915
+  }
+ ]
+}
