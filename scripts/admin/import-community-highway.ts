@@ -1,6 +1,6 @@
 /**
  * Measures the drive from a community to the nearest highway on-ramp and
- * writes it to `scripts/admin/data/community-highway.json`, which
+ * keeps it in `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` turns into the profile's `highway` block —
  * the third figure over a community's feed card ("6 min · to I-85").
  *

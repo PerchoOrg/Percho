@@ -1,6 +1,6 @@
 /**
  * Reads what a county appraises the homes inside a community's boundary at,
- * and writes the median to `scripts/admin/data/community-values.json`, which
+ * and keeps the median in `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` turns into the profile's `estimate` block —
  * the figure a community's feed card prints as its own.
  *

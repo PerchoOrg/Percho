@@ -1,6 +1,6 @@
 /**
- * Looks up the facts behind a community page's safety block and writes them to
- * `scripts/admin/data/community-safety.json`, which
+ * Looks up the facts behind a community page's safety block and keeps them in
+ * `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` reads.
  *
  * Facts about the PLACE, and nothing else (owner 2026-11-22; the rule is in

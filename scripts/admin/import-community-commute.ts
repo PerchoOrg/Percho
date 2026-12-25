@@ -1,7 +1,7 @@
 /**
  * Works out each community's drive to the four places of work — Downtown
  * Atlanta, Buckhead, Perimeter Center, the airport — off-peak and at rush
- * hour, and writes it to `scripts/admin/data/community-commute.json`, which
+ * hour, and keeps it in `community_page_data` (`lib/communities/page-data.ts`), which
  * `upsert-community-profile.ts` turns into the profile's `commute` block.
  * Search's "Close to work" finds communities by the rush-hour figure.
  *
