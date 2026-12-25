@@ -40,12 +40,65 @@ export interface QueueTarget {
   fmlsKey: string;
   name: string;
   city: string;
+  /** The county its sales are filed under: what a row made for it is given. */
+  county?: string;
   form: TargetForm | null;
+  /** Among every target, by what it sells in a year (`film_targets.overall_rank`, phase1304). */
   rank: number;
   lat: number | null;
   lng: number | null;
   /** The Percho row that is this community (`pickRow`), when there is one. */
   row: QueueRow | null;
+}
+
+/**
+ * How far down the one list a job goes (phase1304). The order is always the
+ * rank by volume; this is only where it stops, so that widening a job that
+ * spends is one edit of its plist, on the owner's word.
+ */
+export interface Reach {
+  /**
+   * The lists a row was first written on (`film_targets.phase`: 1, 2 and 3
+   * were made by hand, 4 is what the count has found since). The reach the
+   * jobs had before there was one list.
+   */
+  lists?: readonly number[];
+  /** Instead: every target down to this rank, whatever it was first listed as. */
+  throughRank?: number;
+}
+
+/**
+ * A job's reach from its arguments: `--through-rank 900`, or `--lists 1,2`,
+ * or what it had before (`fallback`). `prefix` names another job's reach
+ * (`--boards-through-rank`). PURE.
+ */
+export function parseReach(argv: readonly string[], fallback: Reach, prefix = ''): Reach {
+  const value = (name: string) => {
+    const i = argv.indexOf(`--${prefix}${name}`);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+  const through = Number(value('through-rank'));
+  if (Number.isInteger(through) && through > 0) return { throughRank: through };
+  const lists = (value('lists') ?? '')
+    .split(',')
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0);
+  return lists.length > 0 ? { lists } : fallback;
+}
+
+/** Whether a row is within a job's reach. A row never counted has no rank among all. PURE. */
+export function inReach(t: { phase: number; overallRank: number | null }, reach: Reach): boolean {
+  if (reach.throughRank !== undefined) {
+    return t.overallRank !== null && t.overallRank <= reach.throughRank;
+  }
+  return (reach.lists ?? []).includes(t.phase);
+}
+
+/** "to rank 900" / "lists 1, 2, 3". PURE. */
+export function reachLine(reach: Reach): string {
+  return reach.throughRank !== undefined
+    ? `to rank ${reach.throughRank}`
+    : `${(reach.lists ?? []).length === 1 ? 'list' : 'lists'} ${(reach.lists ?? []).join(', ')}`;
 }
 
 export type Held = 'no_row' | 'form' | 'city_has_no_film' | 'started';

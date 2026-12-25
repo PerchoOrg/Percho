@@ -22,8 +22,10 @@
  *
  * Research only. `resolve` and everything after it spend on Google Maps.
  *
- * Since phase1233 it reads all three lists (`film_targets` phase 1, 2, 3), in
- * that order; gives a target with no Percho row of its own name a row at the
+ * Since phase1233 it reads all three lists (`film_targets` phase 1, 2, 3) —
+ * since phase1304 in the order of what each target sells, whatever list it was
+ * first on, and as far down as its reach says (`--through-rank`, `--lists`);
+ * gives a target with no Percho row of its own name a row at the
  * middle of its sales (owner: 「没有就建 不用再问了 除非有conflict」, and of the
  * conflicts 「你来定」 — `settleRow`, `makeMissingRows`); and stops short of the end of the
  * Codex week by what the board loop still needs (`keptForBoards`), since three
@@ -34,6 +36,9 @@
  *   pnpm research:loop --parallel 16  # sixteen at once (launchd's setting since phase1225)
  *   pnpm research:loop --once         # one round, then stop
  *   pnpm research:loop --list [--take 30]   # what is next and what is passed over; asks nothing
+ *   pnpm research:loop --through-rank 3000  # every target to that rank among all (phase1304)
+ *   pnpm research:loop --lists 1,2          # only what was first on those lists
+ *   pnpm research:loop --boards-through-rank 900   # what the board loop's plist says, for its share of the week
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -44,11 +49,12 @@ import {
   limitsLine,
   researchWait,
 } from '../../apps/web/lib/fmls-stats/research-queue.js';
+import { parseReach, reachLine } from '../../apps/web/lib/fmls-stats/target-queue.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
 import { runResearch } from '../../apps/web/lib/poi/tour-steps/research.js';
 import { COMMUNITY_TOUR } from '../../apps/web/lib/poi/tour-steps/scope.js';
 import { getRun } from '../../apps/web/lib/poi/tour-steps/shared.js';
-import { PHASE_RANKS, makeMissingRows, readTargetQueue, targetDb } from './target-queue-rows.js';
+import { makeMissingRows, readTargetQueue, targetDb } from './target-queue-rows.js';
 
 const MINUTE = 60_000;
 /** A reset can come early, and the plan is shared: never sleep longer than this. */
@@ -62,19 +68,24 @@ const argv = process.argv.slice(2);
 const say = (line: string) => console.log(`${new Date().toISOString().slice(0, 16)}Z ${line}`);
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 /**
- * Research runs ahead through every list there is; boards, which spend, stay on
- * the first until the owner says otherwise (`board-loop.ts`).
+ * Research runs ahead of the boards, by rank among all (phase1304). How far
+ * down the list it goes is its reach — the three lists made by hand, until its
+ * plist says `--through-rank N` or `--lists …` — and the boards', which spend,
+ * is `board-loop.ts`'s own: give this job the same (`--boards-through-rank N`,
+ * `--boards-lists …`) when that one is widened, so it keeps their share of the
+ * Codex week.
  */
+const REACH = parseReach(argv, { lists: [1, 2, 3] });
+const BOARDS_REACH = parseReach(argv, { lists: [1] }, 'boards-');
 const readQueue = async () => {
-  const queue = await readTargetQueue(sb, [1, 2, 3]);
+  const queue = await readTargetQueue(sb, REACH);
   return {
     ready: queue.ready,
     held: queue.held,
     missing: queue.held.filter((h) => h.why === 'no_row').map((h) => h.target),
-    // The boards the board loop has still to make: the first list's alone.
-    boardsLeft: queue.boards.filter((t) => t.rank < PHASE_RANKS).length,
+    // The boards the board loop has still to make: those within its reach.
+    boardsLeft: queue.boards.filter((t) => queue.within(t, BOARDS_REACH)).length,
     rows: queue.rows,
-    countyOf: queue.countyOf,
   };
 };
 
@@ -114,13 +125,13 @@ async function runFor(communityId: string): Promise<string> {
 async function main() {
   if (argv.includes('--list')) {
     const take = Number(argv[argv.indexOf('--take') + 1]) || 30;
-    const { ready, held, missing, rows, countyOf } = await readQueue();
-    const rowsToMake = await makeMissingRows(sb, missing, rows, countyOf, false);
+    const { ready, held, missing, rows } = await readQueue();
+    const rowsToMake = await makeMissingRows(sb, missing, rows, false);
     for (const t of ready.slice(0, take))
       console.log(`#${t.rank} ${t.name} (${t.city}, ${t.form}) → ${t.row?.slug}`);
     const why = new Map<string, number>();
     for (const h of held) why.set(h.why, (why.get(h.why) ?? 0) + 1);
-    console.log(`\n${ready.length} to research`);
+    console.log(`\n${ready.length} to research (${reachLine(REACH)})`);
     console.log(`passed over: ${[...why].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
     console.log(`${rowsToMake.made.length} with no row, to be given one`);
     for (const h of held.filter((x) => x.why === 'name'))
@@ -148,7 +159,7 @@ async function main() {
       const rowless = queue.missing.filter((t) => !rowTried.has(t.fmlsKey));
       if (rowless.length > 0) {
         for (const t of rowless) rowTried.add(t.fmlsKey);
-        const { made } = await makeMissingRows(sb, rowless, queue.rows, queue.countyOf, true);
+        const { made } = await makeMissingRows(sb, rowless, queue.rows, true);
         if (made.length > 0) say(`${made.length} rows made`);
         if (made.length > 0) {
           writeProfiles(made);

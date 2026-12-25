@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StatsRow } from './build';
-import { buildTargets } from './targets';
+import { COUNTED_LIST, type StoredTarget, buildTargets, countTargets, mergeCount } from './targets';
 
 function sale(over: Partial<StatsRow>): StatsRow {
   return {
@@ -139,5 +139,153 @@ describe('buildTargets', () => {
       [1, 'City B'],
       [2, 'City A'],
     ]);
+  });
+});
+
+describe('countTargets', () => {
+  const count = (closed: StatsRow[]) =>
+    countTargets({
+      closed,
+      lastMonth: '2026-11',
+      percho: [{ id: 'p1', name: 'Windward', county: 'Fulton', lat: 34.09, lng: -84.25 }],
+    });
+
+  it('ranks every community that sells five a year together, each with its share of a year', () => {
+    const c = count([
+      ...many(30, { ClosePrice: 900_000 }),
+      // Five to ten a year: on the one list too, below.
+      ...many(18, { SubdivisionName: 'Smaller', Latitude: 34.2 }),
+      // Under five a year: nobody's — but its sales are part of the year.
+      ...many(12, { SubdivisionName: 'Too Small', Latitude: 34.3 }),
+      // No subdivision at all: part of the year as well.
+      ...many(40, { SubdivisionName: '', Latitude: 34.4 }),
+    ]);
+    // 27M + 7.2M + 4.8M + 16M over the three years the mean is taken of.
+    expect(c.year).toEqual({ sales: 33, volume: 18_333_333 });
+    expect(c.communities.map((t) => [t.rank, t.fmlsKey, t.salesPerYear])).toEqual([
+      [1, 'windward', 10],
+      [2, 'smaller', 6],
+    ]);
+    expect(c.communities[0]?.share).toBeCloseTo(9_000_000 / 18_333_333, 6);
+    expect(c.communities[0]?.communityId).toBe('p1');
+    // What a community off the list sells is still known, for a film it may have.
+    expect(c.volumeOf('too small', 'Fulton')).toBe(1_600_000);
+    expect(c.volumeOf('never heard of', 'Fulton')).toBe(0);
+  });
+
+  it('ranks the cities by their last twelve months, a name few sales carry left out', () => {
+    const c = count([
+      // 100 sales in the five years make a name a city; these 60 closed two years ago.
+      ...many(60, { City: 'ROSWELL', SubdivisionName: 'Old', CloseDate: '2024-06-10' }),
+      ...many(40, { City: 'ROSWELL', SubdivisionName: 'New', ClosePrice: 500_000 }),
+      ...many(100, { City: 'ALPHARETTA', ClosePrice: 300_000 }),
+      ...many(20, { City: 'TINYTOWN', ClosePrice: 2_000_000 }),
+      ...many(5, { City: '', ClosePrice: 1_000_000 }),
+    ]);
+    expect(c.twelveMonths).toEqual({ sales: 165, volume: 95_000_000 });
+    expect(c.cities).toEqual([
+      { name: 'Alpharetta', rank: 1, salesPerYear: 100, volumePerYear: 30_000_000, share: 30 / 95 },
+      { name: 'Roswell', rank: 2, salesPerYear: 40, volumePerYear: 20_000_000, share: 20 / 95 },
+    ]);
+  });
+});
+
+describe('mergeCount', () => {
+  const stored = (over: Partial<StoredTarget>): StoredTarget => ({
+    phase: 1,
+    kind: 'community',
+    fmls_key: 'windward',
+    name: 'Windward',
+    county: 'Fulton',
+    city: 'Alpharetta',
+    form: 'amenity',
+    rank: 7,
+    sales_per_year: 12,
+    volume_per_year: 8_000_000,
+    lat: 34.09,
+    lng: -84.25,
+    community_id: 'first-row-of-that-name',
+    city_id: null,
+    share: null,
+    overall_rank: null,
+    row_id: null,
+    counted_at: null,
+    ...over,
+  });
+  const counted = countTargets({
+    closed: [
+      ...many(30, { ClosePrice: 900_000 }),
+      ...many(18, { SubdivisionName: 'Smaller', Latitude: 34.2 }),
+      ...many(12, { SubdivisionName: 'Too Small', Latitude: 34.3 }),
+      ...many(110, { City: 'ROSWELL', SubdivisionName: '', Latitude: 34.5 }),
+    ],
+    lastMonth: '2026-11',
+    percho: [{ id: 'p1', name: 'Windward', county: 'Fulton', lat: 34.09, lng: -84.25 }],
+  });
+  const merged = mergeCount(
+    [
+      stored({}),
+      stored({ phase: 3, fmls_key: 'too small', name: 'Too Small', rank: 40, community_id: null }),
+      stored({ kind: 'city', fmls_key: 'duluth', name: 'Duluth', county: '', city: 'Duluth' }),
+    ],
+    counted,
+    {
+      at: '2026-12-26T04:23:00.000Z',
+      rowOf: (t) => (t.fmlsKey === 'windward' ? 'settled-row' : null),
+      cityId: (name) => (name === 'Roswell' ? 'c-roswell' : null),
+    },
+  );
+  const row = (kind: string, key: string) =>
+    merged.rows.find((r) => r.kind === kind && r.fmls_key === key);
+
+  it('gives a row on the list today’s figures and keeps what it was first listed as', () => {
+    expect(row('community', 'windward')).toEqual(
+      expect.objectContaining({
+        phase: 1,
+        rank: 7,
+        community_id: 'first-row-of-that-name',
+        row_id: 'settled-row',
+        overall_rank: 1,
+        sales_per_year: 10,
+        volume_per_year: 9_000_000,
+        form: 'plain',
+        counted_at: '2026-12-26T04:23:00.000Z',
+      }),
+    );
+    expect(row('community', 'windward')?.share).toBeGreaterThan(0);
+  });
+
+  it('writes what the count finds new on the list of its own, by its rank among all', () => {
+    expect(row('community', 'smaller')).toEqual(
+      expect.objectContaining({ phase: COUNTED_LIST, rank: 2, overall_rank: 2, row_id: null }),
+    );
+    expect(row('city', 'roswell')).toEqual(
+      expect.objectContaining({
+        phase: COUNTED_LIST,
+        overall_rank: 1,
+        city_id: 'c-roswell',
+        county: '',
+        sales_per_year: 110,
+      }),
+    );
+    expect(merged.added).toBe(2);
+  });
+
+  it('keeps a row the list no longer holds, without a rank and with what it still sells', () => {
+    expect(row('community', 'too small')).toEqual(
+      expect.objectContaining({ phase: 3, rank: 40, overall_rank: null, name: 'Too Small' }),
+    );
+    expect(row('community', 'too small')?.share).toBeCloseTo(1_600_000 / counted.year.volume, 6);
+    // A city too small to count now sells nothing the list can say.
+    expect(row('city', 'duluth')).toEqual(
+      expect.objectContaining({ overall_rank: null, share: 0 }),
+    );
+    expect(merged.offList).toBe(2);
+    expect(merged.rows).toHaveLength(5);
+  });
+
+  it('writes every row whole, with the same columns: one upsert takes them all', () => {
+    const columns = new Set(merged.rows.map((r) => Object.keys(r).sort().join(',')));
+    expect(columns.size).toBe(1);
   });
 });
