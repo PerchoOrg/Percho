@@ -28,6 +28,48 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 22:50 UTC — phase1311: a film's shots are its own — each render's file is kept, a cut plays its own length and move
+
+**Owner**: plan item 5, 「片段按片子各存各的」. Part, layer: `clips`, pictures. One rule for all three levels (`clip_files.py` / `clip-files.ts`; a city and an area differ only in when a paid clip is played, as before). Not merged: on `phase1311/clips-per-film` for the lead.
+**Objective**: re-assembling a film, or planning another film that shares its photos, never changes what the first film's shots are.
+
+**Found (production, read-only, 2026-12-25)**
+- A clip is keyed by photo and engine alone: one `photo_clips` row (unique `photo_id, engine`), one file `clips/<photo>-<engine>.mp4`, written over by whichever film rendered last. A film stores per shot only `photo_id, engine, move, duration_s` — no file, no photo version.
+- 610 films on show (547 community, 8 Spotlights, 55 city): 14,323 shots over 8,648 photos. **1,821 photos are in more than one film** (1,121 in three or more; one in 37).
+- Of 14,308 shots checked, **3,601 would be handed another file than the cut used**: 3,367 another length, 505 another move (157 the move only), 75 a Seedance clip made since (the owner's AI-first rule, by design), 2 another engine, 3 no ready row. 3,473 of the 3,524 length/move ones are on shared photos; 2,909 of those rows were last rendered on 2026-12-25 alone.
+- **537 of the 610 films would come out changed if cut again today** (504 community, 8 Spotlights, 25 city); median 7 shots, most 29, 110 films with ten or more.
+- The film on show is only rebuilt from clips by an explicit re-assembly (`reassemble-community-tours.ts`, `trim-film-shops.ts`, the worker's `recut_films_after` for a re-drawn subject box, `--steps assemble`); music swaps take the picture of the cut (`picture_from`, 176 films). So nothing on show is wrong today — the damage waits for the next re-assembly.
+
+**Actions**
+- Migration `20261225250000_photo_clip_files.sql` (additive; RLS on, no policies): `photo_clip_files(photo_id, engine, render_key, storage_path, made_at)`, local engines only.
+- Worker: each render is written to `clips/<photo>-<engine>-<sha1(render_key)[:12]>.mp4` and listed (`keep_clip_file`); the key written with the file is the key of what was RENDERED (`key_for_render`), whatever another film wrote onto the row meanwhile. `tour_clip` is now `clip_files.clip_for_shot`: a paid clip first (unchanged), then the kept file of the shot's own engine, move and length, then the row's file (unchanged) — and the assembly log names the shots that fell to another film's variant.
+- `generate` (`queueShots`, split out of `enqueueClips`): a ready row that is another film's variant is turned back to this film's kept file of exactly the wanted key — no render; rendered only where none was kept, to a file of its own. A pending local row takes the wanted key with its length.
+- `pnpm film:clips --slug <slug> [--city|--area] [--remake]` / `--all`: what a film cut again today would play instead of its own; `--remake` has its own local clips made again (free, on the Mac; no cut, no paid clip).
+- `reassemble-community-tours.ts`, `trim-film-shops.ts`: refuse a film whose shots would play another film's length or move, naming the command; `--as-it-comes` cuts regardless.
+- `scripts/admin/keep-clip-files.ts`: the one-time listing of the files there were (dry by default; `--apply` refuses while a render worker started before the new code), and `--prune`.
+- The worker's three paid calls that were in no record write one line each, never raising (`spend_ledger.py`): outpainting → `gemini-ledger.jsonl` (`outpaint`, tokens; counted "unpriced" on the Spend card until `gemini-3.1-flash-image` has a price in `GEMINI_PRICE`); the replicated voice → `tts-ledger.jsonl` like every other voice request; the talking portrait → `openrouter-ledger.jsonl` with OpenRouter's cost.
+
+**Decisions**
+- The row stays one per photo and engine — a dozen readers count on it. Only the FILE is kept per key. A film is not given rows of its own: that would copy a render per film (10,000+ files more) where 79% of shots already agree.
+- Seedance is outside all of it: never re-made, one clip for every film.
+- Day one changes nothing: with no kept file the lookup is today's, to the shot.
+- NOT built, said plainly: the 537 films are not healed by this — their own files were written over before today. They come back by `film:clips --remake` (a free render) before a re-assembly, which the two scripts now insist on. Not built either: a refusal inside `runAssemble` (the pipeline's own path), or a render inside an assembly.
+
+**Proof (read-only, off the day's rows)**: the new lookup against `origin/main`'s `tour_clip`, every shot of all 610 films — 14,308 of 14,308 handed the same file with nothing listed, and again 14,308 of 14,308 after the one-time listing (9,642 files of 8,547 photos listed; 10,281 shots then stand on a kept file of their own variant). Then every local row rendered again for another film: 10,281 of 10,281 are still handed the file they had. Twenty films by name in the phase report.
+
+**Storage**: `clip-renders/clips/` holds 11,463 files, 37.8 GB. Films on show ask for 11,413 variants over 9,098 photo+engine pairs: every film's own variant kept is 2,315 files more, about **+8.0 GB**, if all 537 were re-made (the project is already past its storage plan — re-make a film when it is to be cut again, not all at once). `--prune` removes only key-named files the worker made since this phase, asked for by no counting cut (newest on air, newest off air, any being made), held by no row, two days old. A file from before (`clips/<photo>-<engine>.mp4`) is never pruned.
+
+**Issues / risks**
+- A subject box drawn again reaches the row (as before) but not other films' kept variants; they keep the old framing until re-made. The key carries the box, so `generate` will not reuse them.
+- Two films' `generate` on a shared row while it is `processing`: the later one is skipped, as before; its cut then says "drift" in the log instead of silently taking the other's length.
+- Kept files of a purged photo: the lines cascade, the files stay in storage.
+- `openrouter-ledger.jsonl` has no reader: `spend_daily.provider` allows `gemini | claude | google-maps`.
+- No `versions.ts` row: nothing a film comes out as changes by rule.
+
+**Verification**: `pnpm check` green at the workspace root (web 3,168 tests, mobile 1,578, lint, typecheck, unreachable scan); `pnpm test:py` 287 passed (253 before). No production write, no paid call, no worker restart.
+
+**Next steps (after merge, in this order)**: (1) `echo | pnpm db:push` — the table before any worker runs the new code (without it the worker logs "file not listed" and plays rows as today); (2) `date -u > ~/.config/percho/render-drain`, all nine workers on the new code; (3) `keep-clip-files.ts` dry, then `--apply`; (4) `pnpm --filter @percho/web film:clips --all` for the day's count; `--prune` dry, some days on.
+
 ## 2026-12-25 22:40 UTC — phase1312: no job with words is left on a paid model — a community's research and plan are the Mac's from the admin page too
 
 **Owner**: 「codex 应该做除了照片，声音和渲染以外的需要ai帮助的所有工作」. The second half of phase1305; part, layer: research and the lines. Eighth phase of the pipeline upgrade.

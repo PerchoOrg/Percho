@@ -61,17 +61,23 @@ for (const p of [join(here, '../../.env.local'), join(here, '../../apps/web/.env
   }
 }
 
-/** The render workers on this Mac that started before the code that keeps files arrived. */
+/**
+ * The render workers on this Mac that started before the code that keeps
+ * files arrived — in the folder each one runs from, which is not this
+ * script's when it is run from another worktree.
+ */
 function workersOnOldCode(): string[] {
-  const arrived = statSync(join(here, '../render-worker/clip_files.py')).mtimeMs;
   const ps = execFileSync('ps', ['-axo', 'pid=,lstart=,command='], { encoding: 'utf8' });
-  return ps
-    .split('\n')
-    .filter((l) => /render-worker\/worker\.py/.test(l))
-    .flatMap((l) => {
-      const m = l.trim().match(/^(\d+)\s+(\w{3}\s+\w{3}\s+\d+\s+[\d:]+\s+\d{4})\s/);
-      return m?.[1] && m[2] && Date.parse(m[2]) < arrived ? [`${m[1]} (since ${m[2]})`] : [];
-    });
+  return ps.split('\n').flatMap((l) => {
+    const m = l.trim().match(/^(\d+)\s+(\w{3}\s+\w{3}\s+\d+\s+[\d:]+\s+\d{4})\s+(.*)$/);
+    const script = (m?.[3] ?? '').split(/\s+/).find((w) => w.endsWith('render-worker/worker.py'));
+    if (!m?.[1] || !m[2] || !script) return [];
+    const code = script.startsWith('/')
+      ? join(dirname(script), 'clip_files.py')
+      : join(here, '../render-worker/clip_files.py');
+    const old = !existsSync(code) || Date.parse(m[2]) < statSync(code).mtimeMs;
+    return old ? [`${m[1]} (since ${m[2]})`] : [];
+  });
 }
 
 async function main() {
