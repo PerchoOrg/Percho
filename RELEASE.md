@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-25
+- App: Search finds a neighborhood by its name and city typed together ("riverwalk johns creek"), forgives a misspelled name whichever neighborhood it is, and finds a home for sale by its FMLS number. A neighborhood without a tour yet is no longer answered with another of a similar name, so it can be requested
+- App: Search, the map and the feed keep working as the number of neighborhoods grows. They were close to a limit past which they would have come back empty
 - Admin: the Dashboard's "Searches that found nothing" shows the latest searches or the ones most people typed, leaves out half-typed words, the team's own tests and places that have a film by now, and says what can be done about each — with a link when its storyboard is waiting
 - Admin: the Dashboard's count of storyboards to review is right again. It had said 3 while 58 were waiting
 - App: the page of a 55+ community says so — "55+" stands after its city, and a tap shows the age rule, what the community's own website says and a link to it. Nine communities have it today

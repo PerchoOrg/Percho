@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:25 UTC — phase1284: Search, the map, the feed and Send picks stop sending every film's id in one request; name + city, any misspelling and an FMLS number find their place
+
+**Objective**: owner: 「都做」, on the three search points phase1283 left open.
+**Found**:
+- An id takes 39 characters of a request's address. Measured from here: the database refuses one between 600 and 700 ids (HTTP 400); Node 22 on the Mac fails from about 395 (`UND_ERR_HEADERS_OVERFLOW`), which production does not. Films on show: 404 at 08:55 UTC, 464 at 09:20.
+- Who sent them all at once: `searchEntities` (twice), `mapEntities`, `mapPlaces`; `lib/communities/list.ts`, in "batches" of 500 whose failures it did not look at, so a refused one was an empty filmed set; the feed's `fetchCommunityPoolByIds`, which answers a failed read with no communities, and `fetchHomesForSale`; Send picks' `activeHomes`. Past the limit: Search and the map fail, the feed carries no community, without a word.
+**Actions**:
+- `readByIds` in `lib/supabase/paginate.ts` (tested): 100 ids a request, each in pages, throws on a failure. Used in `list.ts`, `community-pool.ts` and `activeHomes` (which then sorts by price itself).
+- Search and the map pick from the filmed set in memory: `fetchCommunityListCards` carries the point, the ZIP and the cover's path now, and is kept a minute as before. No `.in()` left there.
+- `lib/listings/place-match.ts` (new, tested): one rule for Search and the Dashboard's card — the name's words in order, the city, or name and city (and state) run together from five letters on. "riverwalk johns creek" finds River Walk; "riverwalk" finds it beside Roswell's Riverwalk.
+- The misspelling step sees every film, not the first hundred. It runs only when the words name nothing in the whole communities table: with every film in it, 3.2% of 4,451 names of communities without a film would have been answered with another place ("Weldon" with Walden Park), and never offered "Request this community".
+- Six to eight digits are an FMLS number: the active home that carries it.
+**Checked** on production's data, read-only: 464 filmed, 323 with homes, as the live feed says; six words searched by the old rule and the new, nothing lost; "7866306" and "7851586" find a home each.
+**Left as they are**: `fetchPoiCounts` and `fillSegmentBuckets` still send every id. They read a thousand rows at most of a far larger table and are decoration: refused, a card shows its own words and a film's part its own kind. On the Mac each costs a job 8 s of retries. Reading them whole would change what cards say and cost the feed several reads.
+**Not covered**: an FMLS number of a home outside the filmed communities is not in `listings`, so Search does not find it.
+**Next steps**: watch "Searches that found nothing" for a week.
+
 ## 2026-12-25 09:23 UTC — phase1282.2: his line on the 29 photos — 14 kept, 15 out of 26 films; Homes.com's mark found in city films
 
 **Owner**: 「线上旧照片v1 | 留: 10, 12, 14, 16, 17, 18, 20, 21, 24, 25, 26, 27, 28, 29 | 其余换」.
