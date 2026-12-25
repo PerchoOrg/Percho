@@ -17,8 +17,8 @@ export interface HostWatched {
   db: { usedBytes: number; totalBytes: number } | null;
   /** Everything in Supabase's file storage. */
   files: { bytes: number } | null;
-  /** Voice requests this Mac made since the day's quota began. */
-  voice: { used: number; limit: number } | null;
+  /** Voices this Mac had made since Google's day began, and the models that have refused for the rest of it. */
+  voice: { made: number; spent: number } | null;
   /** Homes for sale from FMLS. */
   homes: { live: number; syncedAt: string | null; new24h: number; new48h: number } | null;
 }
@@ -26,8 +26,7 @@ export interface HostWatched {
 /** File storage the Pro plan includes, and what a gigabyte past it costs a month. */
 export const FILES_INCLUDED_GB = 100;
 const FILES_USD_PER_GB = 0.0213;
-/** Google's own: 100 requests a day of each voice model, three models deep (`TTS_MODELS` in worker.py). */
-const VOICE_A_MODEL = 100;
+/** A film is voiced by the first that answers (`TTS_MODELS` in worker.py). */
 const VOICE_MODELS = 3;
 /** The refresh runs every six hours; two missed and an hour's grace. */
 const HOMES_STALE_SEC = 13 * 3600;
@@ -42,12 +41,14 @@ const PACIFIC = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angele
 
 /**
  * The day's voices from the workers' own record of each request
- * (`~/.config/percho/tts-ledger.jsonl`). A model that answered "daily quota
- * spent" counts as spent, whoever used it up.
+ * (`~/.config/percho/tts-ledger.jsonl`): how many were made, and how many of
+ * the voice models answered "daily quota spent". Google does not say what the
+ * quota is — 100 a model until December, over 390 on one model on 2026-12-25 —
+ * so it is counted as gone when Google says so and not before (phase1276).
  */
-export function voicesToday(ledger: string, now: number): { used: number; limit: number } {
+export function voicesToday(ledger: string, now: number): NonNullable<HostWatched['voice']> {
   const today = PACIFIC.format(new Date(now));
-  const made = new Map<string, number>();
+  let made = 0;
   const spent = new Set<string>();
   for (const line of ledger.split('\n')) {
     let row: { at?: unknown; model?: unknown; status?: unknown; spent?: unknown };
@@ -59,13 +60,9 @@ export function voicesToday(ledger: string, now: number): { used: number; limit:
     if (typeof row?.at !== 'string' || typeof row.model !== 'string') continue;
     if (Number.isNaN(Date.parse(row.at)) || PACIFIC.format(new Date(row.at)) !== today) continue;
     if (row.spent === true) spent.add(row.model);
-    else if (row.status === 200) made.set(row.model, (made.get(row.model) ?? 0) + 1);
+    else if (row.status === 200) made += 1;
   }
-  const models = new Set([...made.keys(), ...spent]);
-  let used = 0;
-  for (const m of models)
-    used += spent.has(m) ? VOICE_A_MODEL : Math.min(VOICE_A_MODEL, made.get(m) ?? 0);
-  return { used, limit: VOICE_A_MODEL * VOICE_MODELS };
+  return { made, spent: spent.size };
 }
 
 /** The database's data disk, off Supabase's metrics page (Prometheus text). */
@@ -128,12 +125,12 @@ export function watchedAlerts(w: HostWatched, now: number): Alert[] {
       'The Codex week is used up',
       `Research, film scripts and translations wait until it starts again${w.codex.resetsAt ? ` on ${w.codex.resetsAt.slice(0, 10)}` : ''}. Films already passed on Review are still made.`,
     );
-  if (w.voice && pctOf(w.voice.used, w.voice.limit) >= WARN_PCT)
+  if (w.voice && w.voice.spent >= VOICE_MODELS)
     say(
       'warn',
       'voice',
-      `${w.voice.used} of the day’s ${w.voice.limit} voices are used`,
-      'Google allows no more until midnight in California. A film with new lines fails after that and can be tried again on Review the next day; lines voiced before cost nothing.',
+      `Google will make no more voices today (${w.voice.made.toLocaleString('en-US')} made)`,
+      'It begins again at midnight in California. A film with new lines fails until then and can be tried again on Review the next day; lines voiced before cost nothing.',
     );
   if (w.homes) {
     const { syncedAt, new48h } = w.homes;

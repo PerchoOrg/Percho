@@ -20,10 +20,31 @@ export interface OwnLines {
   watch: TourOwnLine[];
 }
 
-/** A line is drawn on one row of a phone. */
-export const OWN_LINE_MAX = 34;
-export const OWN_WHY_MAX = 120;
+/** Two rows of half a phone's width, three at most. 34 until phase1276: a label fitted, a sentence did not. */
+export const OWN_LINE_MAX = 44;
+export const OWN_WHY_MAX = 160;
 export const OWN_LINES_MAX = 3;
+
+/** How a fact is worded (phase1276): for the pass below, and for the rewording in `plain-facts.ts`. */
+export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
+  bought a home here. ${OWN_LINE_MAX} characters at most, no full stop. Say what they can do, cannot do, pay, or live next to.
+  "Walk to Emory through a tunnel", not "Pedestrian tunnel to Emory". "You can't rent it out for the first year", not
+  "Leasing restrictions". "Pool and golf cost extra", not "Separate club membership".
+- No word a first-time buyer has to look up: initiation fee, capital contribution, certificate, transfer fee, phase,
+  frontage, covenant, corridor, moorings. "HOA" and "HOA dues" are understood. A park, road or building by name only
+  with what it is, unless everyone near Atlanta knows it.
+- The neighbourhood's own name is a neighbourhood, never a park, lake or road, whatever it sounds like.
+- "why": one or two plain sentences, ${OWN_WHY_MAX} characters at most, that add what the line does not: how much, how long,
+  who it applies to, or what it is. Never the line again; never "the association describes" or "the page identifies".
+- Never who lives there, never "safe" or crime, never a drive in minutes, never a school as "zoned" or "assigned".`;
+
+/** What is not worth a buyer's reading. */
+export const NOT_WORTH_A_LINE = `- Knowing it would not change whether someone buys there or what it costs them: how an association is run,
+  who may vote, extra key cards, booking accounts, a yearly egg hunt, holiday lights, an old landmark nobody visits.
+- It is so of nearly every place with an association: exterior changes need approval, there are dues, a swim club takes a
+  sign-up. It is worth a line only when unusually strict, and then the line says what is unusual (a wait of 45 days,
+  a fine for each tree).
+- It is on the "watch" side and costs the owner nothing, or on the "good" side and gives the owner nothing.`;
 
 /** In the pass's answer: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
@@ -56,20 +77,16 @@ below too.
 
 RULES, all of them hard
 - At most ${OWN_LINES_MAX} lines in each list. Fewer is fine, none is fine. Never pad, never guess.
-- A line is a fact about THE PLACE in ${OWN_LINE_MAX} characters or fewer, no full stop:
-  "Private 200-acre lake", "Pool is a private club", "HOA approves remodels",
-  "Kroger outside the gate", "No sidewalks on most streets".
-- "why": one plain sentence, ${OWN_WHY_MAX} characters at most, that a buyer reads on tapping the line.
+${PLAIN_FACT_RULES}
 - "source": the page that says it — or the word "${OWN_SOURCE_MATERIAL}" when the material below does.
   A listing portal's page (Zillow, Redfin, Realtor.com, Homes.com, Trulia,
   Compass) is not a source: a line that rests on one is left out.
-- "watch" is things like: approvals needed, limits on renting, fees or
+- "watch" is things like: limits on renting, fees or
   memberships that cost extra, an amenity that is not included, a second
   association with dues of its own, a road or a rail line at an edge, one way
   in and out, nothing to walk to.
-- Only what could change someone's choice or budget. Not a rule every
-  association has or a detail of its running: payment methods, pool hours,
-  trash days, parking of guests, what may stand in a driveway.
+- Only what could change someone's choice or budget. Leave a fact out when:
+${NOT_WORTH_A_LINE}
 - Never who lives there (age, families, income, ethnicity, religion, "family
   friendly", "safe"), never crime, never how good the schools are, never a
   price, a home's size or age, never a drive time, never the usual amenities
@@ -111,7 +128,7 @@ const unzoned = (s: string) => {
   return out === s ? s : out.charAt(0).toUpperCase() + out.slice(1);
 };
 
-function lineOf(raw: unknown, list: 'good' | 'watch'): TourOwnLine | null {
+function lineOf(raw: unknown, list: 'good' | 'watch', inPlainWords: boolean): TourOwnLine | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -123,7 +140,7 @@ function lineOf(raw: unknown, list: 'good' | 'watch'): TourOwnLine | null {
   if (PORTAL.test(source)) return null;
   if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;
   if (CLAIMS_A_ZONE.test(line) || CLAIMS_A_ZONE.test(why)) return null;
-  if (list === 'good' && USUAL.test(line)) return null;
+  if (list === 'good' && !inPlainWords && USUAL.test(line)) return null;
   return { line, why, source };
 }
 
@@ -132,14 +149,17 @@ function lineOf(raw: unknown, list: 'good' | 'watch'): TourOwnLine | null {
  * PURE. Anything not shaped as asked, over length, resting on a listing
  * portal, about a drive time or about who lives there is left out; a line in
  * both lists stays under "watch".
+ *
+ * `inPlainWords`: the lines were held to this once and have been reworded
+ * since (`plain-facts.ts`). A park's playground may then stand in a line.
  */
-export function cleanOwnLines(raw: unknown): OwnLines {
+export function cleanOwnLines(raw: unknown, { inPlainWords = false } = {}): OwnLines {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const listOf = (key: 'good' | 'watch'): TourOwnLine[] => {
     const seen = new Set<string>();
     const out: TourOwnLine[] = [];
     for (const item of Array.isArray(r[key]) ? (r[key] as unknown[]) : []) {
-      const line = lineOf(item, key);
+      const line = lineOf(item, key, inPlainWords);
       if (!line || seen.has(line.line.toLowerCase())) continue;
       seen.add(line.line.toLowerCase());
       out.push(line);
