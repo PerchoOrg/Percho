@@ -19,6 +19,42 @@ export function nextMark(mark: Mark | undefined): Mark | null {
   return mark.reason === MARK_REASON.bad ? { reason: MARK_REASON.off, note: null } : null;
 }
 
+/**
+ * The page's marks once one shot is marked, or its mark changed or taken back.
+ * PURE.
+ *
+ * A bad photo is bad in every film, so the mark goes on each board of the page
+ * that shows the photo, and leaves them all with it (phase1280: he had marked
+ * one picture of Piedmont Park on Spire's board and again on Viewpoint's, two
+ * blocks down). "Not in this film" is that board's alone.
+ */
+export function markPhoto(
+  all: ReadonlyMap<string, Marks>,
+  boards: ReadonlyArray<{
+    id: string;
+    shots: ReadonlyArray<{ n: number; photoId: string }>;
+  }>,
+  at: { board: string; n: number },
+  mark: Mark | null,
+): Map<string, Marks> {
+  const photo = boards.find((b) => b.id === at.board)?.shots.find((s) => s.n === at.n)?.photoId;
+  const bad = mark !== null && isPhotoProblem(mark.reason);
+  const out = new Map(all);
+  for (const b of boards) {
+    const marks = new Map(all.get(b.id));
+    for (const s of b.shots) {
+      if (s.photoId !== photo) continue;
+      const was = marks.get(s.n);
+      if (b.id === at.board || bad) {
+        if (mark) marks.set(s.n, mark);
+        else marks.delete(s.n);
+      } else if (was && isPhotoProblem(was.reason)) marks.delete(s.n);
+    }
+    out.set(b.id, marks);
+  }
+  return out;
+}
+
 /** What a mark is called on the photo: a tap's two in short, any other by its reason. */
 export function markWords(mark: Mark): string {
   if (mark.reason === MARK_REASON.bad) return mark.note ?? 'Bad photo';

@@ -411,6 +411,14 @@ async function once(dry: boolean): Promise<void> {
       .lt('at', new Date(now - KEEP_SAMPLES_MS).toISOString());
     await reportSpend(sb, now);
     await reportCloudCosts(sb);
+    // Photos refused since a board was opened leave it before anybody looks (phase1280).
+    const { sweepRefused } = await import('../../apps/web/lib/review/boards.js');
+    // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb; this client is untyped
+    const swept = await sweepRefused(sb as any).catch((e: unknown) => {
+      say(`boards not swept: ${e instanceof Error ? e.message : e}`);
+      return 0;
+    });
+    if (swept > 0) say(`${swept} board(s) held a refused photo: planned again`);
   }
 
   const asked = () =>
@@ -523,7 +531,7 @@ async function runCommand(id: number): Promise<void> {
   const sb = createClient(url, key);
   const { data: cmd } = await sb
     .from('host_commands')
-    .select('id, action, target, args, done_at')
+    .select('id, action, target, args, done_at, requested_by')
     .eq('id', id)
     .eq('host', HOST_NAME)
     .maybeSingle();
@@ -584,7 +592,9 @@ async function runCommand(id: number): Promise<void> {
  *           marked shots replaced, every other kept — then a new board
  *   render  the batch's render of a passed plan, off air — then `live`
  *           straight away (owner 2026-12-14: a passed board needs no second
- *           look before its film goes on show)
+ *           look before its film goes on show). A board passed before one of
+ *           its photos was refused elsewhere is a `replan` instead
+ *           (phase1280); with nothing new on it the pass stands
  *   live    `pnpm film:review live <slug>` — the owner's own command, with a
  *           city's page checks — then On show; asked alone only by Try again
  *   resource  a community board marked "Too few photos" (phase1049): research
@@ -596,12 +606,12 @@ async function runCommand(id: number): Promise<void> {
 async function runBoardCommand(
   // biome-ignore lint/suspicious/noExplicitAny: lib/review takes TourDb; this client is untyped
   db: any,
-  cmd: { id: number; target: string; args: unknown },
+  cmd: { id: number; target: string; args: unknown; requested_by: string | null },
 ): Promise<void> {
-  const { newestOffAirCut, openBoard, ownShotsOf } = await import(
+  const { newestOffAirCut, openBoard, ownShotsOf, passBoard, refusedOn } = await import(
     '../../apps/web/lib/review/boards.js'
   );
-  const { askedBoard, failedStep } = await import('../../apps/web/lib/review/mac.js');
+  const { askedBoard, failedStep, swapNote } = await import('../../apps/web/lib/review/mac.js');
   const finish = (ok: boolean, message: string) => closeCommand(db, cmd.id, ok, message);
   const asked = await askedBoard(db, cmd);
   if ('refused' in asked) {
@@ -610,6 +620,15 @@ async function runBoardCommand(
   }
   const { board, slug, placeId } = asked;
   const city = board.kind === 'city';
+  const refused =
+    cmd.target === 'render' || cmd.target === 'replan' ? await refusedOn(db, board) : [];
+  const target = cmd.target === 'render' && refused.length > 0 ? 'replan' : cmd.target;
+  if (target !== cmd.target) {
+    await db
+      .from('film_boards')
+      .update({ state: 'fixing', updated_at: new Date().toISOString() })
+      .eq('id', board.id);
+  }
   // An area's film (phase1262) is cut for a look and put on no card: the app
   // has no place for it yet, so nothing of `live` is asked for it.
   const { isAreaUnit } = await import('../../apps/web/lib/cities/area-research.js');
@@ -628,9 +647,9 @@ async function runBoardCommand(
   };
   const live = ['film:review', 'live', slug];
   const args =
-    cmd.target === 'replan'
+    target === 'replan'
       ? ['tour', slug, '--run', board.run_id, '--steps', 'plan', '--keep-board', board.id]
-      : cmd.target === 'resource'
+      : target === 'resource'
         ? [
             'tour',
             slug,
@@ -638,7 +657,7 @@ async function runBoardCommand(
             'research,resolve,photos,ingest,listings,schools,tag,around,plan',
             '--fresh',
           ]
-        : cmd.target === 'render'
+        : target === 'render'
           ? city
             ? [
                 'tour',
@@ -695,10 +714,10 @@ async function runBoardCommand(
       (run.error ? run.error.message : `exit ${run.status}`)
     );
   };
-  say(`board ${cmd.target} for ${slug} (board ${board.id})`);
+  say(`board ${target} for ${slug} (board ${board.id})`);
   const started = new Date().toISOString();
-  const why = failure(args, cmd.target === 'render' ? 120 : 45);
-  if (cmd.target === 'resource' && (!why || why.includes('no_community_footage'))) {
+  const why = failure(args, target === 'render' ? 120 : 45);
+  if (target === 'resource' && (!why || why.includes('no_community_footage'))) {
     // The newest run is the one just researched; more shots inside the
     // community than the board had is a new board, else the board waits.
     const { data: fresh } = await db
@@ -737,12 +756,22 @@ async function runBoardCommand(
     await stopped(why);
     return;
   }
-  if (cmd.target === 'replan') {
-    const next = await openBoard(db, board.kind, placeId, board.run_id);
-    await finish(true, `board v${next.version}`);
+  if (target === 'replan') {
+    const { data: marks } = await db
+      .from('film_board_marks')
+      .select('photo_id')
+      .eq('board_id', board.id);
+    const marked = new Set(((marks ?? []) as Array<{ photo_id: string }>).map((m) => m.photo_id));
+    const note = swapNote(board, marked, refused);
+    const next = await openBoard(db, board.kind, placeId, board.run_id, note);
+    // Passed, and what it lost was all that changed: nothing new to look at.
+    const stands =
+      board.passed_by && next.photo_ids.every((id: string) => board.photo_ids.includes(id));
+    if (stands) await passBoard(db, next.id, board.passed_by as string, cmd.requested_by);
+    await finish(true, `board v${next.version}${stands ? ', passed as before' : ''}`);
     return;
   }
-  if (cmd.target === 'render') {
+  if (target === 'render') {
     // This board's run's cut and no other (phase1069.17), made by this render
     // (phase1112: a run can hold older cuts, long gone from Stream).
     const cut = await newestOffAirCut(db, board.kind, placeId, board.run_id, started);

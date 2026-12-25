@@ -4,15 +4,19 @@ import type { BoardActionBody } from '@/lib/zod/film-board';
 export async function boardAction(
   id: string,
   body: BoardActionBody,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; swapping?: number }> {
   const res = await fetch(`/api/review/boards/${id}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
-  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  const json = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    swapping?: number;
+  };
   return res.ok
-    ? { ok: json.ok !== false }
+    ? { ok: json.ok !== false, swapping: json.swapping }
     : { ok: false, error: json.error ?? `failed (${res.status})` };
 }
 

@@ -9,6 +9,7 @@
  * a `host_commands` row (`action = 'board'`); `scripts/admin/mac-report.ts`
  * runs it and moves the board on.
  */
+import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
@@ -24,10 +25,12 @@ import { HOST_NAME } from '@/lib/worker-hub/report';
 import {
   type BoardGroup,
   type BoardState,
+  HOLD_MS,
   groupShots,
   heldByOther,
   isPhotoProblem,
   newSince,
+  toSwap,
 } from './board-view';
 import { type Level, levelOf } from './queue-view';
 
@@ -116,7 +119,7 @@ export async function openBoard(
     .eq('state', 'review')
     .maybeSingle();
   if (open && !note && open.run_id === runId && open.photo_ids.join() === ids.join()) {
-    return { id: open.id, version: open.version };
+    return open;
   }
   const { data: last } = await sb
     .from('film_boards')
@@ -141,7 +144,7 @@ export async function openBoard(
       photo_ids: ids,
       note,
     })
-    .select('id, version')
+    .select('id, version, photo_ids')
     .single();
   if (error) throw new Error(error.message);
   return data;
@@ -715,16 +718,118 @@ export class BoardError extends Error {
   }
 }
 
-/** Pass: the film is rendered as shown and put on show. */
-export async function passBoard(sb: TourDb, id: string, me: string, userId: string) {
+/**
+ * This board's photos refused for every film since it was planned (`toSwap`):
+ * a refusal binds the plans made after it, not the boards already open.
+ */
+export async function refusedOn(
+  sb: TourDb,
+  board: Pick<BoardRow, 'kind' | 'created_at' | 'photo_ids'>,
+): Promise<string[]> {
+  const reads = await Promise.all(
+    chunks(board.photo_ids).map((part) =>
+      sb
+        .from('poi_photos')
+        .select('id, rejection_reason, reviewed_at')
+        .eq('status', 'rejected')
+        .in('id', part),
+    ),
+  );
+  const refused = new Map<string, string | null>();
+  for (const { data, error } of reads) {
+    if (error) throw new Error(error.message);
+    for (const r of data ?? [])
+      if (bindsEveryCity(r.rejection_reason)) refused.set(r.id, r.reviewed_at);
+  }
+  return toSwap(board, refused);
+}
+
+/**
+ * Refused photos out of every board still waiting (phase1280; owner 2026-12-25,
+ * having sent one picture back four times: 「这个照片本身我已经拒绝很多次了
+ * 为啥一直出现？」): each such board goes to the Mac as a send-back does, which
+ * swaps those shots and keeps every other. A board somebody is marking is left
+ * to them: its pass, or its send-back, swaps them too. Returns how many went.
+ */
+export async function swapRefused(
+  sb: TourDb,
+  photoIds: string[],
+  requestedBy: string | null,
+): Promise<number> {
+  const boards = new Map<string, BoardRow>();
+  for (const part of chunks(photoIds)) {
+    const { data, error } = await sb
+      .from('film_boards')
+      .select(BOARD_COLUMNS)
+      .eq('state', 'review')
+      .overlaps('photo_ids', part);
+    if (error) throw new Error(error.message);
+    for (const b of (data ?? []) as BoardRow[]) boards.set(b.id, b);
+  }
+  let went = 0;
+  for (const b of boards.values()) {
+    if ((await refusedOn(sb, b)).length === 0) continue;
+    const { data, error } = await sb
+      .from('film_boards')
+      .update({
+        state: 'fixing',
+        held_by: null,
+        held_at: null,
+        error: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', b.id)
+      .eq('state', 'review')
+      .or(`held_by.is.null,held_at.lt.${new Date(Date.now() - HOLD_MS).toISOString()}`)
+      .select('id');
+    if (error) throw new Error(error.message);
+    if ((data ?? []).length === 0) continue;
+    await askMac(sb, b.id, 'replan', requestedBy);
+    went += 1;
+  }
+  return went;
+}
+
+/**
+ * The same for whatever a person refused in the last day, wherever they did
+ * (the Mac, every five minutes): a board opened from a plan made before the
+ * refusal, and one whose reviewer marked it and left.
+ */
+export async function sweepRefused(sb: TourDb): Promise<number> {
+  const { data, error } = await sb
+    .from('poi_photos')
+    .select('id')
+    .eq('status', 'rejected')
+    .like('rejection_reason', `${BOARD_REASON_PREFIX}%`)
+    .gt('reviewed_at', new Date(Date.now() - 24 * 60 * 60_000).toISOString());
+  if (error) throw new Error(error.message);
+  return swapRefused(
+    sb,
+    (data ?? []).map((r) => r.id),
+    null,
+  );
+}
+
+/**
+ * Pass: the film is rendered as shown and put on show. A board still holding a
+ * photo refused elsewhere has it swapped first (`swapping`), and comes back
+ * with the new photo alone to look at.
+ */
+export async function passBoard(
+  sb: TourDb,
+  id: string,
+  me: string,
+  userId: string | null,
+): Promise<{ swapping: number }> {
   const b = await boardOf(sb, id);
   if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
   if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  const swapping = (await refusedOn(sb, b)).length;
   const now = new Date().toISOString();
   const { error } = await sb
     .from('film_boards')
     .update({
-      state: 'rendering',
+      state: swapping > 0 ? 'fixing' : 'rendering',
       passed_by: me,
       passed_at: now,
       held_by: null,
@@ -735,7 +840,8 @@ export async function passBoard(sb: TourDb, id: string, me: string, userId: stri
     .eq('id', id)
     .eq('state', 'review');
   if (error) throw new Error(error.message);
-  await askMac(sb, id, 'render', userId);
+  await askMac(sb, id, swapping > 0 ? 'replan' : 'render', userId);
+  return { swapping };
 }
 
 /** A mark as a photo row keeps it: the reason and the reviewer's note. */
@@ -830,18 +936,21 @@ export async function sendBack(
           })),
         );
   if (v.error) throw new Error(v.error.message);
-  await rejectEverywhere(
-    sb,
-    rows.filter((r) => isPhotoProblem(r.reason)),
-    me,
-    now,
-  );
+  const bad = rows.filter((r) => isPhotoProblem(r.reason));
+  await rejectEverywhere(sb, bad, me, now);
   const { error } = await sb
     .from('film_boards')
     .update({ state: 'fixing', held_by: null, held_at: null, error: null, updated_at: now })
     .eq('id', id);
   if (error) throw new Error(error.message);
   await askMac(sb, id, 'replan', userId);
+  // This board has gone back whatever becomes of the others: the Mac's sweep
+  // finds what is missed here.
+  await swapRefused(
+    sb,
+    bad.map((r) => r.photo_id),
+    userId,
+  ).catch((e) => console.error('[review] refused photos not swapped on other boards', e));
 }
 
 /**

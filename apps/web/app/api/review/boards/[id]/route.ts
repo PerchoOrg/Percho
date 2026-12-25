@@ -44,8 +44,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         await releaseBoard(sb, id, me.id);
         break;
       case 'pass':
-        await passBoard(sb, id, me.id, me.user_id);
-        break;
+        return NextResponse.json({ ok: true, ...(await passBoard(sb, id, me.id, me.user_id)) });
       case 'send-back':
         await sendBack(sb, id, me.id, me.user_id, body.marks);
         break;
