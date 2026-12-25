@@ -40,11 +40,6 @@ export type AgentCard = {
 	 * film ends on Percho alone. Absent like `canShareVideo`.
 	 */
 	shareCard?: boolean;
-	/**
-	 * The owner: the photo viewer shows each photo's framing proposal with
-	 * Approve / Redraw / Delete, and a film's page offers its re-cut (phase611).
-	 */
-	canReviewPhotos?: boolean;
 };
 
 export type Place = {
@@ -224,110 +219,6 @@ export const prepareShareVideo = (target: {
 	call<{ url: string | null; percent: number }>("/share-video", {
 		method: "POST",
 		body: target,
-	});
-
-/** The part of a photo its clip must keep on screen: [x, y, w, h], normalized. */
-type SubjectBox = [number, number, number, number];
-
-/** A photo's box, and whether this agent may redraw it (phase600). */
-export const getSubjectBox = (photoId: string) =>
-	call<{
-		canEdit: boolean;
-		box: SubjectBox | null;
-		source: string | null;
-		/** The film still shows the clip rendered before this box. */
-		awaitsRecut?: boolean;
-		/** How a clip treats the box (phase606): shown whole, panned if lettering, or aimed at. */
-		keep?: "always" | "text" | "place";
-		width?: number | null;
-		height?: number | null;
-		/** The photo has been taken out; it leaves the film at the next re-cut. */
-		deleted?: boolean;
-		/** The newest ruling a person made on this box; null when nobody has looked. */
-		ruling?: {
-			verdict: "approved" | "redrawn" | "none";
-			reason: string | null;
-			at: string;
-		} | null;
-	}>(`/subject-box?photo=${encodeURIComponent(photoId)}`);
-
-/**
- * Save a redrawn box — `null` says the photo has no single subject. Only the
- * box is stored; the film changes when `recutForSubjectBox` is asked for.
- */
-export const saveSubjectBox = (
-	photoId: string,
-	box: SubjectBox | null,
-	reason?: string,
-) =>
-	call<{ box: SubjectBox | null; awaitsRecut?: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, box, ...(reason ? { reason } : {}) },
-	});
-
-/**
- * Take a photo out (phase611): a duplicate, an unclear one, one that says
- * nothing. It leaves the film at the next re-cut.
- */
-export const deletePhoto = (photoId: string, reason?: string) =>
-	call<{ ok: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, delete: true, ...(reason ? { reason } : {}) },
-	});
-
-/** What a re-cut of a community's film would change, and whether one is on its way. */
-export type FilmChanges = {
-	deleted: number;
-	reframed: number;
-	/** Model proposals not ruled on; a re-cut leaves them alone (phase612). */
-	proposals?: number;
-	busy: boolean;
-	/** Where the re-cut stands (phase623); absent from an older server. */
-	stage?: RecutStage;
-};
-
-/** The server's stages of a re-cut. */
-export type RecutStage =
-	| "idle"
-	| "rendering"
-	| "queued"
-	| "assembling"
-	| "failed";
-
-/** Whose film: a community's or a city's (phase612). */
-export type FilmKind = "community" | "city";
-
-export const getFilmChanges = (kind: FilmKind, slug: string) =>
-	call<FilmChanges>(
-		`/film-recut?kind=${kind}&slug=${encodeURIComponent(slug)}`,
-	);
-
-/**
- * Re-cut a film with every ruling made on its photos — deleted shots
- * removed, approved framings applied. The film changes a few minutes later.
- */
-export const recutFilm = (kind: FilmKind, slug: string) =>
-	call<{ removed: number; rendering: number; rewritten: number }>(
-		"/film-recut",
-		{ method: "POST", body: { kind, slug } },
-	);
-
-/** "The proposed box is right" — kept with the reason, if one was given (phase606). */
-export const approveSubjectBox = (photoId: string, reason?: string) =>
-	call<{ ok: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, approve: true, ...(reason ? { reason } : {}) },
-	});
-
-/**
- * Put the photo's box in the film (phase601): its clips are rendered again
- * and the films that show them cut again, a few minutes. `requeued` is how
- * many clips; 0 means there was nothing of this photo's to re-make.
- */
-export const recutForSubjectBox = (photoId: string) =>
-	call<{ requeued: number }>("/subject-box", {
-		method: "POST",
-		body: { photoId, recut: true },
 	});
 
 export const joinAsAgent = (card: {
