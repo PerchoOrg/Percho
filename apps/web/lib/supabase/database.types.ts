@@ -1066,6 +1066,7 @@ export type Database = {
           narration: Json | null
           ordered_clips: Json
           photos_dropped: Json
+          picture_from: string | null
           run_id: string
           status: string
           updated_at: string
@@ -1083,6 +1084,7 @@ export type Database = {
           narration?: Json | null
           ordered_clips?: Json
           photos_dropped?: Json
+          picture_from?: string | null
           run_id: string
           status?: string
           updated_at?: string
@@ -1100,6 +1102,7 @@ export type Database = {
           narration?: Json | null
           ordered_clips?: Json
           photos_dropped?: Json
+          picture_from?: string | null
           run_id?: string
           status?: string
           updated_at?: string
@@ -4927,6 +4930,7 @@ export type Database = {
           narration_voice: string | null
           ordered_clips: Json
           photos_dropped: Json
+          picture_from: string | null
           portrait: boolean
           run_id: string
           status: string
@@ -4947,6 +4951,7 @@ export type Database = {
           narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
+          picture_from?: string | null
           portrait?: boolean
           run_id: string
           status?: string
@@ -4967,6 +4972,7 @@ export type Database = {
           narration_voice?: string | null
           ordered_clips?: Json
           photos_dropped?: Json
+          picture_from?: string | null
           portrait?: boolean
           run_id?: string
           status?: string

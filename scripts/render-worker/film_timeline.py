@@ -19,6 +19,13 @@ from __future__ import annotations
 from typing import Any
 
 
+def played_shots(ordered: list[dict[str, Any]]) -> tuple[list[int], list[float]]:
+    """The shots a finished film plays, and for how long — `played_timeline`
+    read back. PURE."""
+    idx = [i for i, c in enumerate(ordered) if not c.get("skipped")]
+    return idx, [float(ordered[i]["duration_s"]) for i in idx]
+
+
 def played_timeline(
     ordered: list[dict[str, Any]],
     played: dict[int, float],

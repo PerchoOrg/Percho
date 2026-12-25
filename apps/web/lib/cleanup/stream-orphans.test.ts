@@ -132,6 +132,15 @@ describe('splitFilmCuts', () => {
     ]);
     expect(live.sort()).toEqual(['a1', 'a2']);
   });
+
+  it('and one whose picture it is about to take', () => {
+    const { live } = splitFilmCuts([
+      cut('city:a', '2026-12-01', 'a1'),
+      cut('city:a', '2026-12-02', 'a2'),
+      { ...cut('city:a', '2026-12-03', null, 'pending'), picture_from: 'a1' },
+    ]);
+    expect(live.sort()).toEqual(['a1', 'a2']);
+  });
 });
 
 describe('only what the pipeline made can be deleted', () => {

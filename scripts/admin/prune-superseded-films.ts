@@ -156,7 +156,7 @@ async function main() {
       sb
         .from('tour_assemblies')
         .select(
-          'id, community_id, created_at, cf_stream_uid, body_stream_uid, audio_from, status, agent_film_id',
+          'id, community_id, created_at, cf_stream_uid, body_stream_uid, audio_from, picture_from, status, agent_film_id',
         )
         .order('id')
         .range(from, to),
@@ -164,7 +164,9 @@ async function main() {
     readAllPages((from, to) =>
       sb
         .from('city_tour_assemblies')
-        .select('id, city_id, created_at, cf_stream_uid, body_stream_uid, audio_from, status')
+        .select(
+          'id, city_id, created_at, cf_stream_uid, body_stream_uid, audio_from, picture_from, status',
+        )
         .order('id')
         .range(from, to),
     ),
@@ -181,11 +183,11 @@ async function main() {
   const kept = new Set(tastes.flatMap((t) => JSON.stringify(t.state).match(UID) ?? []));
   const pointed = new Set(spotlights.map((f) => f.assembly_id));
 
-  // A cut some queued re-cut is about to take its sound from.
+  // A cut some queued re-cut is about to take its sound or its picture from.
   const wanted = new Set(
     [...community, ...city]
-      .filter((r) => r.audio_from && ['held', 'pending', 'processing'].includes(r.status))
-      .map((r) => r.audio_from as string),
+      .filter((r) => ['held', 'pending', 'processing'].includes(r.status))
+      .flatMap((r) => [r.audio_from, r.picture_from].filter((uid) => uid !== null)),
   );
 
   const table = new Map<string, 'tour_assemblies' | 'city_tour_assemblies'>();

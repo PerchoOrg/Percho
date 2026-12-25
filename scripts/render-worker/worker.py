@@ -67,7 +67,7 @@ from narration_timing import (  # type: ignore  # noqa: E402
 )
 from storage_retry import with_retry  # type: ignore  # noqa: E402
 from callouts import burn_callout  # type: ignore  # noqa: E402
-from film_timeline import played_timeline  # type: ignore  # noqa: E402
+from film_timeline import played_shots, played_timeline  # type: ignore  # noqa: E402
 from captions import film_narration, line_cues  # type: ignore  # noqa: E402
 import footage  # type: ignore  # noqa: E402
 import kept_sound  # type: ignore  # noqa: E402
@@ -1780,7 +1780,7 @@ def claim_assembly() -> dict[str, Any] | None:
             table,
             {
                 # `agent_film_id` (phase440) exists on community assemblies only.
-                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,audio_from,status,place:{owner}(name)"
+                "select": f"id,{fk},run_id,ordered_clips,narration,bgm,audio_from,picture_from,status,place:{owner}(name)"
                 + (",agent_film_id,narration_voice,portrait" if table == "tour_assemblies" else ""),
                 "status": "eq.pending",
                 "order": "created_at.asc",
@@ -1851,6 +1851,11 @@ def _label_font() -> str | None:
 
 END_CARD_S = 3.0
 END_CARD_FADE = 0.6
+
+
+#: How far a kept picture may be from what its shots add up to. The encoder and
+#: Stream each round by a few frames.
+PICTURE_TOLERANCE_S = 0.4
 
 
 def tour_clip(c: dict[str, Any], by_photo: dict[str, list[dict[str, Any]]],
@@ -2129,7 +2134,22 @@ def process_assembly(row: dict[str, Any]) -> None:
         # A city film is cut section by section (phase955): each section's
         # picture is kept and reused while its clips and cards are unchanged.
         city_cut = row.get("_kind") == "city"
-        if city_cut:
+        # A sound-only re-cut (phase1285): the picture of the cut on show, as it
+        # is. The clips are not joined again — some have been rendered again
+        # since, for other films, and it would come out another film.
+        picture_from = row.get("picture_from")
+        if picture_from:
+            out_path = footage.download_stream_mp4(
+                CF_ACCOUNT, CF_TOKEN, picture_from, workdir / "picture.mp4"
+            )
+            played_idx, durs = played_shots(ordered)
+            first_clip = out_path
+            said, is_s = crossfade_total(durs, xfade), probe_seconds(out_path)
+            if abs(said - is_s) > PICTURE_TOLERANCE_S:
+                raise RuntimeError(
+                    f"picture of {picture_from} is {is_s:.2f}s, its shots say {said:.2f}s"
+                )
+        elif city_cut:
             out_path, durs, played_idx, skipped, first_clip = cut_city_sections(
                 assembly_id, ordered, by_photo, workdir, xfade, scale_to
             )
@@ -2203,7 +2223,7 @@ def process_assembly(row: dict[str, Any]) -> None:
             print(f"[assembly {assembly_id}] end card for {community_name}", flush=True)
         body_s = total
 
-        if not city_cut:
+        if not city_cut and not picture_from:
             out_path = workdir / "tour.mp4"
             xfade_concat(clip_paths, durs, out_path, scale_to, xfade, f"assembly {assembly_id}")
         lap("concat")
@@ -2247,6 +2267,9 @@ def process_assembly(row: dict[str, Any]) -> None:
             candidate = BGM_DIR / planned_bgm
             if candidate.exists():
                 bgm = candidate
+            elif picture_from:
+                # The music is all this cut is for: any other track is no use.
+                raise RuntimeError(f"track {planned_bgm} is not on this machine yet")
             else:
                 print(
                     f"[assembly {assembly_id}] planned track {planned_bgm} not synced yet;"

@@ -311,3 +311,56 @@ export function styledTrack(style: BgmStyle, n: number): { title: string; brief:
 Around ${style.bpm + turn.pace} BPM, ${turn.key}, ${turn.feel}.`,
   };
 }
+
+/** What a place is, as far as its music is concerned. */
+export interface PlaceForMusic {
+  /** Its name and the names of what its film shows of it. */
+  own: readonly string[];
+  /** The names of everything else in the film. */
+  around: readonly string[];
+  /** The middle year its homes were built, and their middle lot in acres. */
+  built: number | null;
+  lotAcres: number | null;
+  /** It has an age rule of its own — a fact of the place, with its source. */
+  ageRule: boolean;
+  /** Half of what it has near it is within a mile. */
+  onFoot: boolean;
+}
+
+/**
+ * Which styles suit a place — the table the owner passed with 「160」: the
+ * course gets strings, the lake a harp. Facts of the place only, never who
+ * lives there. What sets it apart comes first; a pool or the age of its homes
+ * speaks only for a place with nothing rarer. None may fit, and then every
+ * style is as good. PURE.
+ */
+export function stylesForPlace(p: PlaceForMusic): string[] {
+  const own = p.own.join(' | ').toLowerCase();
+  const all = `${own} | ${p.around.join(' | ').toLowerCase()}`;
+  const built = p.built ?? 0;
+  const of = (fits: ReadonlyArray<[boolean, readonly string[]]>) => [
+    ...new Set(fits.flatMap(([fit, styles]) => (fit ? styles : []))),
+  ];
+  const rare = of([
+    [/\b(golf|country club|fairways?)\b/.test(own), ['string-quartet', 'cello-piano']],
+    [/\b(lakes?|cove|marina|harbou?r|boat|dock)\b/.test(own), ['harp-kalimba', 'handpan']],
+    [
+      (p.lotAcres ?? 0) >= 1 ||
+        /\b(equestrian|horses?|stables?|farms?|barn|ranch|polo)\b/.test(own),
+      ['country-strings', 'slide-guitar'],
+    ],
+    [p.ageRule, ['nylon-guitar', 'harmonica']],
+    [p.onFoot, ['soft-keys', 'vibraphone']],
+    [/\bbeltline\b/.test(all), ['guitar-synth']],
+  ]);
+  if (rare.length > 0) return rare;
+  return of([
+    [/\b(pool|swim|splash|playground)\b/.test(own), ['marimba', 'hand-drum']],
+    [built >= 2015, ['guitar-synth']],
+    [built > 0 && built < 1980, ['nylon-guitar', 'woodwinds']],
+    [
+      /\b(historic|town square|old town|main street|downtown)\b/.test(all),
+      ['southern-folk', 'twelve-string'],
+    ],
+  ]);
+}
