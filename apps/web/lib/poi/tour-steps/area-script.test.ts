@@ -7,10 +7,12 @@ import {
   areaOpenings,
   areaScriptPlaces,
   areaScriptPrompt,
+  cardsInOrder,
   openOnAView,
   settleAreaLines,
   showsDwellings,
   strongOf,
+  unhurried,
 } from './area-script';
 
 const photo = (n: number, poi: string, over: Partial<PoolPhoto> = {}): PoolPhoto => ({
@@ -218,6 +220,44 @@ describe('a Budget place', () => {
     expect(places.map((p) => [p.name, p.photos.map((ph) => ph.id.slice(0, 8))])).toEqual([
       ['Village', ['00000002']],
     ]);
+  });
+});
+
+describe("an area film's pace and cards", () => {
+  const shot = (n: number, said?: string) => ({
+    photo: String(n).padStart(8, '0'),
+    ...(said ? { callout: { type: 'stat', big: said, label: 'x', said } } : {}),
+  });
+
+  it('shows no more pictures than a line gives time to look at, and keeps their cards', () => {
+    const [line] = unhurried([
+      {
+        chapter: 'where',
+        say: 'Six million people live here.',
+        shots: [shot(1), shot(2), shot(3, 'six'), shot(4)],
+      },
+    ]);
+    expect(line?.shots?.map((s) => s.photo)).toEqual(['00000001', '00000002']);
+    expect(line?.shots?.[0]?.callout).toMatchObject({ said: 'six' });
+  });
+
+  it('prints cards in the order the line says them', () => {
+    const [line] = cardsInOrder([
+      {
+        chapter: 'budget',
+        say: 'Marietta’s typical home costs around $460,000. Farther north, Roswell reaches $640,000 and Alpharetta $700,000.',
+        shots: [shot(1, '$700,000'), shot(2, '$460,000'), shot(3, '$640,000')],
+      },
+    ]);
+    expect(line?.shots?.map((s) => s.callout?.big)).toEqual(['$460,000', '$640,000', '$700,000']);
+    expect(line?.shots?.[0]?.callout).not.toHaveProperty('said');
+  });
+
+  it('leaves out a card whose words the line does not say', () => {
+    const [line] = cardsInOrder([
+      { chapter: 'costs', say: 'No tax on wages.', shots: [shot(1, '4.99'), shot(2)] },
+    ]);
+    expect(line?.shots?.some((s) => s.callout)).toBe(false);
   });
 });
 

@@ -27,7 +27,7 @@ import {
 } from '@/lib/cities/area-research';
 import { jsonIn } from '@/lib/cities/ask';
 import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/cities/chapters';
-import { type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
+import { type FilmPhoto, buildCityFilm, lineSeconds } from '@/lib/cities/film';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { showsAChain } from '@/lib/poi/chains';
@@ -37,10 +37,8 @@ import {
   type DraftLine,
   isWideView,
   offeredPhotos,
-  paceCards,
   showsHomes,
   storedLine,
-  timeCallouts,
   twoAPlace,
   unknownFigures,
   writeProfile,
@@ -185,6 +183,68 @@ export function areaScriptPlaces(
   });
 }
 
+/** The least a picture stays on screen: under it a film feels hurried (owner 2026-12-25: 「节奏感觉有点赶 不是很沉浸」, of cuts that held each for 2.5 s). */
+const STILL_S = 3.3;
+
+/**
+ * No line shows more pictures than its words give time to look at: a line's
+ * pictures share its time, each at least `STILL_S` — two at the fewest. The
+ * ones left out are the last; a card on one of them moves to a kept picture
+ * without one. PURE.
+ */
+export function unhurried(lines: readonly DraftLine[]): DraftLine[] {
+  return lines.map((line) => {
+    const shots = line.shots ?? [];
+    const room = Math.max(2, Math.floor(lineSeconds(line.say ?? '', 3) / STILL_S));
+    if (shots.length <= room) return line;
+    const kept = shots.slice(0, room).map((shot) => ({ ...shot }));
+    for (const dropped of shots.slice(room)) {
+      const free = dropped.callout ? kept.find((shot) => !shot.callout) : undefined;
+      if (free) free.callout = dropped.callout;
+    }
+    return { ...line, shots: kept };
+  });
+}
+
+/**
+ * Each card on a picture of its line, IN THE ORDER the line says them
+ * (phase1271). A city film's timing (`timeCallouts`) puts each card on the
+ * free picture nearest its words, and a line that says three prices near its
+ * end printed the last one first: "$700K · Alpharetta" over the words
+ * "Marietta's typical home costs around $460,000". Here the cards are ranked
+ * by where their words fall and take the pictures in that order, each as near
+ * its words as the order allows; a card whose words the line does not say, or
+ * one more than the line has pictures, is left out. PURE.
+ */
+export function cardsInOrder(lines: readonly DraftLine[]): DraftLine[] {
+  return lines.map((line) => {
+    const say = (line.say ?? '').toLowerCase();
+    const shots = (line.shots ?? []).map(({ callout: _c, ...shot }) => ({
+      ...shot,
+    })) as NonNullable<DraftLine['shots']>;
+    const cards = (line.shots ?? [])
+      .flatMap((shot) => (shot.callout ? [shot.callout] : []))
+      .flatMap((card) => {
+        const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
+        const at = said ? say.indexOf(said) : -1;
+        return at < 0 ? [] : [{ card, mid: (at + said.length / 2) / Math.max(1, say.length) }];
+      })
+      .sort((a, b) => a.mid - b.mid)
+      .slice(0, shots.length);
+    let next = 0;
+    cards.forEach(({ card, mid }, i) => {
+      // As near its words as the order allows, leaving a picture for each card after it.
+      const want = Math.min(shots.length - 1, Math.floor(mid * shots.length));
+      const at = Math.min(Math.max(want, next), shots.length - (cards.length - i));
+      const { said: _said, ...shown } = card;
+      const shot = shots[at];
+      if (shot) shot.callout = shown;
+      next = at + 1;
+    });
+    return { ...line, shots };
+  });
+}
+
 /** The photographs a film may open on, best first: the wide views of the places that show the area. */
 const OPENINGS = 4;
 
@@ -267,13 +327,13 @@ export function areaScriptPrompt(input: {
 
 THE FILM
 - Five chapters, in this order, each told together: ${sections}.
-- Thirteen lines: five for "where" — it is the question they came with — and two for each of the other chapters.
-- The film runs just under two minutes: 185 to 195 words in all, counted the ordinary way ("$460,000" is one word). Not fewer — a thin film wastes the pictures — and not more: past two minutes a line is cut. A line is one or two spoken sentences, 12 to 17 words.
+- Twelve lines: four for "where" — it is the question they came with — and two for each of the other chapters.
+- Unhurried. The film runs about 1 minute 50 seconds and is 150 to 165 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words, with no more figures in it than it has photographs.
 - Each chapter's first sentence makes sense to someone who jumped straight to that chapter.
 
 WHAT EACH CHAPTER TELLS
-The viewer asked these questions. Answer each from FACTS, and pack two facts into a line where they fit: a line that says one figure wastes their time.
-- where: line one, how many people live in the area and how few of them in the core city, and the thing that divides it. Lines two to four, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). One or two parts to a line, never three; the part with the most cities gets a line of its own; every part in THE PARTS is told once. Never a list of highways. Line five, if FACTS has it, where the highest-rated public schools are and who rated them; if not, another line on the parts.
+The viewer asked these questions. Answer each from FACTS, one thing at a time: a line that hurries through three facts is heard as none.
+- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Line four, if FACTS has it, where the highest-rated public schools are and who rated them; if not, another line on the parts.
 - budget: what a home costs at three levels — the lower, the middle, the upper — each with the two or three cities that sit there.
 - commute: where the jobs are and how long the rush-hour drive to them is from named cities; then how people get to work (the share driving alone, the average trip) and what rail reaches and what it does not.
 - costs: the income tax and the sales tax in one line; what a typical owner pays in property tax, county by county, in the other.
@@ -288,7 +348,7 @@ HOW IT IS SAID
 - Name the cities. The area's own name is said in the first line and seldom after.
 
 THE PHOTOGRAPHS
-- Every line is spoken over THREE photographs, FOUR when it names four places (two only if nothing else fits): a picture changes every three seconds or so.
+- Every line is spoken over TWO or THREE photographs — three only under a line of 14 words or more: a picture stays three to four seconds, long enough to be looked at.
 - Show the place LIVED IN. Before an empty lawn or a building's front, take the photograph with something going on in it: a market with people at the stalls, a concert on a green, a street of restaurants at night, boats on the water, a full ballpark, children in a fountain. A courthouse or a city hall only when nothing else shows that city.
 - Vary them: never two alike in a row — two views from the air, two squares, two buildings' fronts — and not the same kind of picture line after line.
 - A photograph is of a place the line names, or of a place in a city the line names, or shows the very thing the line says (a train under a line about rail). Give them in the order the line says them.
@@ -299,8 +359,9 @@ THE PHOTOGRAPHS
 - The number in brackets is how good a picture it is, 1 the best. Of two that fit a line, take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 
 CARDS
-- A figure the line says can be printed over the photograph that is on screen as it is said. One or two a chapter, the figures a viewer would write down: a home value, a drive in minutes, a tax rate, a count of days.
-- A card is {"type":"stat","big":"$460K","label":"typical home, Marietta","source":"Zillow, 2026","said":"$460,000"}: "big" at most 12 characters, "said" the exact words of the line that say the figure.
+- What the voice says, the screen prints: EVERY figure a line says gets a card on the photograph that is on screen as it is said — each price with its city, each drive, each rate, each count of days. One card a photograph.
+- A line about a part of the area gets a card that names the part: {"type":"stat","big":"North","label":"Dunwoody · Roswell · Alpharetta","said":"North"}.
+- A figure's card is {"type":"stat","big":"$460K","label":"Marietta · typical home","source":"Zillow, 2026","said":"$460,000"}: "big" at most 12 characters, "label" the city or the thing first, "said" the exact words of the line that say it.
 
 THE OPENING
 ${research.opening ?? 'Open on what divides the area — the thing a newcomer must understand first.'}
@@ -481,7 +542,9 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
       twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
       byShort,
     );
-    let lines = paceCards(timeCallouts(openOnAView(settled.lines, areaOpenings(places))));
+    // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
+    // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
+    let lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
     const notes = [...settled.notes];
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {
