@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-25 09:23 UTC — phase1282.2: his line on the 29 photos — 14 kept, 15 out of 26 films; Homes.com's mark found in city films
+
+**Owner**: 「线上旧照片v1 | 留: 10, 12, 14, 16, 17, 18, 20, 21, 24, 25, 26, 27, 28, 29 | 其余换」.
+**Kept (14)**: `poi_photos` back from rejected to `pending`, the reason cleared, `reviewed_by` him so `rejudge-photos` leaves them alone — not `approved`, which would put them first among a place's pictures. As they were: `~/.config/percho/session-notes/refused-on-show-v1-kept-before.json`. A place's own row that refused one of them (13 communities and 2 cities, none of them a film on his page for that photo) is left. 28 of the 54 films needed nothing.
+**Out (15)**: 23 communities and 3 cities: a board opened on the film's own plan and sent back as him with the photo's own reason (`sendBack`), re-planned by the Mac in about six minutes for all. 19 have a new photo in its place, 7 lost the shot; every other shot stands, but Milton's below. All 26 are on /review with a note; each film stays on show until its board is passed.
+**Found on the way — Homes.com's corner mark in city films**: Cartersville's first replacement (1a92e216) carried it. `stampedOf` runs in a community's plan only; `planCityFilm` and `swapCityPhotos` never look. That photo, and Milton's shot 15 (f01aa317, in the film since it was made), are refused with a `legal — ` reason and swapped. By the four contributor names of phase1052, then `hasStampMark`: **17 more marked photos in 11 city films on show** — Dallas 22, Loganville 8, Stone Mountain 12, Sandy Springs 15–17, Monroe 16 and 20, Dawsonville 13, Smyrna 12 and 14, Fairburn 10 and 12, Lilburn 5 and 8, Gainesville 3, Norcross 17. No community film has one. Other contributors' photos were not looked at.
+**Also**: six boards of phase1280 lost a photo he has now kept — 811c5e14 (West Village, Vinings, Forest Hills, Smyrna Heights) and 9571b8d0 (Colemans Bluff, Brookfield Country Club). Five of them he has passed since; not put back.
+**Next steps**: his passes on /review. His word on the city films: the check in the city's plan and swap, then the 17 out of the eleven.
+
 ## 2026-12-25 09:20 UTC — phase1283: Dashboard — "Searches that found nothing" says what is latest, what most people typed, and what to do about it
 
 **Objective**: owner: 「admin dashboard Searches that found nothing 很久都没变了 我需要知道最新的 最多的 以及我能做的」.
