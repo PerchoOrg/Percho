@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 22:26 UTC — phase1330.1: OTA — the page after a film's two large buttons at its foot; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
+
+**Owner**: 「更新」, to 「你回 ota，我就只发最后一页这两个按钮的改动，不带抽屉」.
+**OTA**: phase1320.1 and phase1330 in `AroundPage.tsx` and `CommunityFace.tsx`, nothing else, on phase1229.1's tags. The five bases hold the same two files, so one patch fits all; main's `CommunityFace` was not taken, the drawer (phase1326, on hold) is in it. In ws6 with `/tmp/percho-scratch/ota1330/run.sh` / `all.sh`, which stop if any of the drawer's files are there; all five rehearsed first, then published, the newest update of each runtime being its base before.
+- 44 → `112bd332-ef91-476d-a306-4affc0df2caa`, 1539/1539
+- 36 → `b9be2651-d8e0-4e9f-b02f-a5aba80019b1`, 1532/1532
+- 37 → `33952926-7561-4439-b170-a2b0dbc14ef5`, 1535/1535
+- 34 → `059e2305-eb1c-4a67-bea4-68e166b2c549`, 1532/1532
+- 33 → `465bcda0-03e1-4b4e-bc40-a29fa1e37fb7`, 1526/1526
+**Next bases: 44 `ota/112bd332-ef91-476d-a306-4affc0df2caa`, 36 `ota/b9be2651-d8e0-4e9f-b02f-a5aba80019b1`, 37 `ota/33952926-7561-4439-b170-a2b0dbc14ef5`, 34 `ota/059e2305-eb1c-4a67-bea4-68e166b2c549`, 33 `ota/465bcda0-03e1-4b4e-bc40-a29fa1e37fb7`.** Tags on origin.
+**Looked at before it went** (iPhone 17e simulator, 44's own bundle): Coosawattee River Resort's film with its round Homes and Explore, its last page with the two buttons, Explore opened.
+**Next steps**: the drawer is still on main and still on hold — the next OTA goes narrow too. The place card's 1 / 2 / 3 (`/demos/last-page-v2`) is his to pick.
+
 ## 2026-12-26 21:46 UTC — phase1332: demo — the fourteen small towns' research, for the owner to say which get a film (`/demos/small-towns-v1`)
 
 **Objective**: owner, after phase1331: 「research做完先停」, 「刚才14个也给我review吧」. The fourteen he had said no to on my count of their places alone.
