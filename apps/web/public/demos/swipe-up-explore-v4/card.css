@@ -1,0 +1,16 @@
+/* v4: one card. The film gives up its lower part and the place's page comes up inside the same frame. */
+.app.one{transition:background .2s}
+.app.one .feed .card{background:#fff;box-shadow:0 0 0 1px #E2E2E2,0 6px 22px rgba(0,0,0,.10)}
+.pic{position:absolute;left:0;right:0;top:0;overflow:hidden;background:#222}
+.panel{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;overflow:hidden}
+.panel .shead{height:100%}
+.panel .shead::before{top:7px;height:4px}
+.panel .shead b{left:16px}
+.panel .word{position:absolute;left:0;right:0;top:13px;text-align:center;font-size:13.5px;line-height:18px;font-weight:600;color:#0E4534}
+.panel .pane{padding-top:22px}
+.panel .pad{padding:0 14px}
+.panel .pics{padding-left:14px}
+.panel .band,.panel .upnext{display:none}
+.blk .bk{flex:none;width:34px;height:34px;border-radius:17px;background:#F2F2F2;color:#0E4534;display:flex;align-items:center;justify-content:center;margin-right:9px}
+.blk .bk svg{width:18px;height:18px}
+.blk .nm .bk+.kind{margin-right:auto}
