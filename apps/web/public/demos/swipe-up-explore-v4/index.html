@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>资料从卡片里升上来</title>
+<link rel="stylesheet" href="/demos/swipe-up-explore-v1/app.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v2/guide.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v3/sheet.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v4/card.css">
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+body.held{position:fixed;inset:0;overflow:hidden}
+main{max-width:860px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:27px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+h2{font-size:20px;line-height:1.35;margin:38px 0 8px}
+main p{margin:0 0 10px;color:var(--soft)}main p b,li b,td b{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;max-width:640px}
+.way h3{font-size:16px;line-height:1.35;margin:0 0 8px}.way h3 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 8px;margin-right:6px}
+.shot{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 8px 26px rgba(0,0,0,.12)}
+.shot>div{position:absolute;left:0;top:0;width:390px;height:780px;transform-origin:0 0;pointer-events:none}
+.say{font-size:13px;line-height:1.45;min-height:38px;margin:8px 2px 8px;color:var(--soft)}
+button{font:inherit}
+.try{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:600;font-size:16px;padding:11px 0;cursor:pointer}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--soft)}
+th{color:var(--ink);font-weight:600;white-space:nowrap}tr:last-child>*{border-bottom:0}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 6px;margin-top:10px}
+.ask p{color:var(--ink)}
+
+/* the demo at the whole screen */
+.full{position:fixed;inset:0;height:100dvh;z-index:50;background:#fff;display:none;flex-direction:column}
+.full.on{display:flex}
+.bar{flex:none;background:#111;color:#fff;padding:7px 10px 6px;padding-top:max(7px,env(safe-area-inset-top))}
+.bar>div{display:flex;gap:8px;align-items:center;max-width:520px;margin:0 auto}
+.bar button{border:0;border-radius:9px;background:#2B2B2B;color:#C9C9C9;font-size:14px;font-weight:600;height:32px;flex:1;cursor:pointer}
+.bar button.on{background:#fff;color:#111}.bar .x{flex:0 0 58px;background:none;color:#fff}
+.bar p{margin:5px auto 0;text-align:center;font-size:14px;line-height:20px;color:#fff;min-height:20px}
+.stage{flex:1;min-height:0;width:100%}
+@media(min-width:700px){.full{background:#E4E7E5}.stage{width:390px;max-height:812px;margin:18px auto;border-radius:30px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2)}}
+.beside{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;margin-top:14px}.beside p{font-size:15px;line-height:1.65}
+.bar button{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+	<h1>资料从卡片里升上来</h1>
+
+	<h2 style="margin-top:20px">① 上滑出来，下滑收回去</h2>
+	<p>资料在下面，手指往上带，它跟着上来；往下推，它回去。方向和手一致。</p>
+
+	<h2>② 一样宽：片子和资料是同一张卡片</h2>
+	<p>上一版别扭，是因为弹框是<b>另外一块</b>东西，比卡片宽，压在下面。这次<b>卡片的外框不动</b>，片子让出下半截，资料从里面升上来。宽度天然一样，上滑时名字、数字、底下的标签栏都不动，左右划是整张一起走。</p>
+	<p>往上翻，卡片才长高，盖住名字和标签栏，多给资料一些地方。浏览器比 app 矮一截，所以 demo 里资料那块看着偏小，app 里会高一些。</p>
+
+	<h2>③ Explore 按钮：不要了</h2>
+	<p>但不能什么都没有，您说过它「太隐蔽了，根本找不到」。所以有两种：</p>
+	<div class="two">
+		<div class="way">
+			<h3><i>1</i>底边留一条</h3>
+			<div class="shot"><div id="pa"></div></div>
+			<div class="say" id="sa"></div>
+			<button class="try" data-way="1">全屏试 1（推荐）</button>
+		</div>
+		<div class="way">
+			<h3><i>2</i>平时不露</h3>
+			<div class="shot"><div id="pb"></div></div>
+			<div class="say" id="sb"></div>
+			<button class="try" data-way="2">全屏试 2</button>
+		</div>
+	</div>
+	<table style="margin-top:16px">
+		<tr><th>1</th><td>片子底下露出资料的上沿，写着 Explore。<b>看得见就知道能往上拉</b>，点一下也行。代价是盖住片子最下面窄窄一条。</td></tr>
+		<tr><th>2</th><td>片子最完整。第一张卡片自己探一下头，之后全靠习惯。错过那一下的人，就不知道有资料。</td></tr>
+	</table>
+	<p style="margin-top:12px">Homes 按钮留在片子上。片子放完那页刚改好的「Explore Windward」也留着，点了就是展开这张卡片。</p>
+
+	<h2>④ Explore 页面：也可以不要</h2>
+	<div class="beside">
+		<div class="way">
+			<div class="shot"><div id="pc"></div></div>
+			<div class="say" id="sc"></div>
+			<button class="try" data-way="3">全屏试</button>
+		</div>
+		<div>
+			<p>从搜索、收藏、分享链接点进来，也打开<b>同一张卡片</b>，已经展开，左上角有返回。左右划就是搜索结果里的下一个。</p>
+			<p>这样一个地方全 app 只有一个样子，以后改一处就行。</p>
+			<p>页面最下面的评价、上传照片、报错，挪到资料的最后，不丢。</p>
+		</div>
+	</div>
+	<p style="margin-top:12px">我建议分两步：<b>先换卡片这边</b>，您用着顺手，再把搜索那边换过来，删掉旧页面。</p>
+
+	<h2>要您定的</h2>
+	<div class="ask">
+		<p><b>1.</b> Explore 按钮换成 1 还是 2？</p>
+		<p><b>2.</b> 旧的 Explore 页面，照上面分两步去掉，可以吗？</p>
+	</div>
+</main>
+
+<div class="full" id="full">
+	<div class="bar"><div>
+		<button data-way="1">1 留一条</button><button data-way="2">2 不露</button><button data-way="3">搜索进来</button><button class="x" id="x">关掉</button>
+	</div><p id="hint"></p></div>
+	<div class="stage" id="stage"></div>
+</div>
+
+<script src="/demos/swipe-up-explore-v1/places.js"></script>
+<script src="/demos/swipe-up-explore-v1/app.js"></script>
+<script src="/demos/swipe-up-explore-v3/sheet.js"></script>
+<script src="/demos/swipe-up-explore-v4/card.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let live = null;
+
+const make = (box, way, opts) =>
+	new CardDemo(box, { way: "a", edge: way !== "2", open: way === "3", back: way === "3", ...opts });
+
+// The three small ones play by themselves while they can be seen.
+const previews = [["pa", "sa", "1"], ["pb", "sb", "2"], ["pc", "sc", "3"]].map(([box, say, way]) => {
+	const node = $(box);
+	const shot = node.parentElement;
+	const fit = () => {
+		const k = shot.clientWidth / 390;
+		node.style.transform = `scale(${k})`;
+		shot.style.height = `${780 * k}px`;
+	};
+	fit();
+	addEventListener("resize", fit);
+	let seen = true;
+	new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(shot);
+	const demo = make(node, way, {
+		auto: true,
+		asleep: () => !seen || live !== null || document.hidden,
+		onStep: (s) => { if (s.startsWith("say:")) $(say).textContent = s.slice(4); },
+	});
+	demo.loop();
+	return demo;
+});
+
+const PULL = [
+	["open", "① 往上滑，把资料拉上来"],
+	["side", "② 左右划一划"],
+	["close", "③ 往下拉，收回去"],
+];
+const HINTS = {
+	1: PULL,
+	2: PULL,
+	3: [
+		["side", "从搜索点进来的样子。左右划一划"],
+		["close", "往下拉，看整张片子"],
+	],
+};
+let trying = "1";
+let done = new Set();
+const hint = () => {
+	const next = HINTS[trying].find(([k]) => !done.has(k));
+	$("hint").textContent = next ? next[1] : "都试过了，可以换另一种比比";
+};
+function show(way) {
+	live?.destroy();
+	document.body.classList.add("held");
+	$("full").classList.add("on");
+	for (const b of document.querySelectorAll(".bar [data-way]")) b.classList.toggle("on", b.dataset.way === way);
+	trying = way;
+	done = new Set();
+	hint();
+	live = make($("stage"), way, { onStep: (s) => { done.add(s); hint(); } });
+}
+let at = 0;
+for (const b of document.querySelectorAll("[data-way]")) b.addEventListener("click", () => {
+	if (!live) at = scrollY;
+	show(b.dataset.way);
+});
+$("x").addEventListener("click", () => {
+	live?.destroy();
+	live = null;
+	$("full").classList.remove("on");
+	document.body.classList.remove("held");
+	scrollTo(0, at);
+});
+// …/swipe-up-explore-v4#1 opens the first at the whole screen.
+if (/^#[123]$/.test(location.hash)) show(location.hash[1]);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && live) $("x").click(); else live?.key(e); });
+</script>
+</body>
+</html>

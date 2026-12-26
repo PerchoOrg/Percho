@@ -28,6 +28,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 10:00 UTC — phase1321: demo — the card unfolds: the Explore page comes up inside its frame, one width with the film (`/demos/swipe-up-explore-v4`)
+
+**Objective**: owner 2026-12-26, off v3's sheet: 「底部弹框看着不错 几个问题：上滑还是下滑出来？ 出来后的explore部分比视频要宽这看着有点别扭？ 还需要explore button和页面吗？ 再设计」.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v4/` — `card.js` (a subclass of v3's `SheetDemo`), `card.css`, `index.html`. It loads v1's engine, films and photos, v2's `guide.css` and v3's sheet by full path: the four folders stay together. `#1`, `#2`, `#3` open one at the whole screen.
+
+**Decisions** (my answers to his three):
+- **Up brings it, down puts it away.** The page is below; it goes with the hand.
+- **One card, so one width.** v3's sheet was a second thing, wider than the card. Here the card's frame does not move: the film keeps 40% of it (160–230 pt) and the page rises inside the rest. Name, figures and tab bar stay; a swipe sideways takes the whole card, page and all. Only scrolling makes the frame grow over the name and the tab bar.
+- **The round Explore button goes**, but not to nothing — he said of the page without one 「太隐蔽了 根本找不到」 (2026-12-02). **1** (recommended): the page's own top edge stands at the film's foot, 36 pt, with the word Explore; pull it or tap it. **2**: nothing shows; the first card's page looks out once.
+- **The Explore page can go too**, in two steps: the feed's card first; then Search, Saved and shared links open the same card, unfolded, a way back before its kind, the results as its row. Its reviews, uploads and "something wrong" go to the page's end. Deleting the old page waits for his word.
+- Homes stays on the film. The "Explore <name>" button on the page after a film (phase1320) stays and unfolds the card.
+
+**Issues**: a card with a white foot over a white tab bar once read as no card at all (home cards, phase546: 「和下面的tab混在一起 看不出是一整张卡」). Here it has a hairline and a soft shadow; look at it on his phone.
+
+**Resolution**: driven by touch in headless Chrome at 390 × 664 and 390 × 844 (the app's card is 537 pt there), and in the iOS 26.5 simulator's Safari, the photo row's own drag included. Not built in the app.
+
+**Next steps**: 1 or 2; and whether the old page may go in two steps. Then the app, JS only.
+
 ## 2026-12-26 09:50 UTC — phase1320: the page after a film keeps Explore and Homes at the card's foot (built, no OTA); demo — a place's card says what Google cannot (`/demos/last-page-v2`)
 
 **Objective**: owner 2026-12-26 on `/demos/last-page-v1` (phase1318): on A, 「这个好」; on 1, 「这跟google有什么区别 我们可以给入口但是不要copy 所有的google的内容来 再设计一下」.
