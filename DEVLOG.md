@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 16:47 UTC — phase1328: demo — the page covers the whole card, as the Facts sheet does (`/demos/swipe-up-explore-v7`)
+
+**Objective**: owner 2026-12-26, on the drawer in the app (phase1326, dev client): 「这样感觉不够focus 视频也被截断了 可以做成类似facts点击all的那种吗 滑动后完全遮挡？你觉得呢 给我demo看看」.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v7/` — `full.js` (a subclass of v6's `HandleDemo`), `full.css`, `index.html`; loads v1, v3, v4 and v6's files (and v2's css) by full path.
+
+**Decisions**:
+- I agree with him. Half open, the film had two fifths of the card and the page half a screen, and neither was looked at. The page now comes up to nine tenths of the screen — the app's own large sheet (`BottomSheet`, `DETENT_FRACTION.large`), with its bar, its ✕ and the page dimmed behind. The film stands whole under it, stops, and goes on from there.
+- It grows out of the strip under the film with the finger; the strip, the tap and the walk-through's step stay as built.
+- **1** (recommended): the name, a row of small photos, then the facts — somebody who has just watched the film sees something new first. **2**: a large photo to page through, then the name.
+- What goes, said on the page: watching while reading, and a sideways swipe with the page open (the owner's own wish of the same morning, 「依然保持卡片的属性可以左右滑动」) — cards turn only while the film shows. Comparing places closely is Compare's.
+- The way up is most of the screen, so 60 pt or a flick opens it, not a quarter of the way.
+
+**Resolution**: both by touch in headless Chrome at 390 × 740; 1 with real touches in the iOS 26.5 simulator's Safari. The app is unchanged: phase1326's drawer is on main and in no update.
+
+**Next steps**: 1 or 2. In the app the body, the photo row, the strip and the gesture's place stay; the frame's growing, the film's cut and the turn with the page open come out.
+
 ## 2026-12-26 16:16 UTC — phase1327: the 36 films planned anew that came to no more pictures, beside what is on show
 
 **Objective**: owner 2026-12-26: 「重做这部分」 of the films on show whose research was below v7 and that held under 22 pictures or ran under 75 s (104), then of the ones that got no board: 「36个出对比 我来审核」.
