@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 09:22 UTC — phase1317: demo — the Explore page ends at its end, and points sideways to the next place
+
+**Objective**: owner 2026-12-26, off `/demos/swipe-up-explore-v1`: 「a好 我认为翻到底不应该接下一个 但是需要有个指引让他横划下一个？你觉得呢 再给我设计设计」. Way A is taken (the card becomes the page's top, the film plays on). Going on to the next place at the page's end is not.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v2/` — `guide.js` (a subclass of v1's engine), `guide.css`, `index.html`; the films, photos and mock are v1's, by full path, so v1's folder must stay while v2 is up.
+
+**Decisions**:
+- I agree with him: up is this place, sideways is another, one rule through the app.
+- A guide has to point at something that works, so in both designs the PAGE can be swiped: left brings the next place's card, right goes back to this place's card (where an iPhone's edge swipe goes today). The photos at the page's top and the Tools rows keep their own sideways drag.
+- Guide 1 (recommended): the next place's card stands at the page's end, cut by the screen's right edge, its name and "Swipe left" beside it; the same card grows into the feed's. Guide 2: its edge shows at the side of the screen near the end, over one line of words.
+- Both: it leans in twice on arrival and stops; a swipe up at the end springs back and the card leans in as the finger pushes; a tap on it goes too.
+- A page opened from Search or Saved has no next place, so no guide.
+
+**Resolution**: every move driven in headless Chrome at 390 × 664 and with real touches in the iOS 26.5 simulator's Safari, both guides. Not built in the app.
+
+**Next steps**: his pick, 1 or 2; then build A with it in the app.
+
 ## 2026-12-26 09:10 UTC — phase1316: demo — swiping up on a card opens its Explore page
 
 **Objective**: owner 2026-12-26: 「用户习惯上下滑动卡片 现在没有任何效果 假如上滑做成explore页面你觉得如何 给我demo看看」. A page he can swipe on his phone; nothing in the app changes.
