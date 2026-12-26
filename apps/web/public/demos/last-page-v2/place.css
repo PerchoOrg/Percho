@@ -1,0 +1,28 @@
+/* On top of v1's app.css: a place's card that says what Google cannot. */
+.pc .ft{display:flex;align-items:center;gap:8px;border-top:1px solid #EAEAEA;margin:0 12px;padding:11px 0 12px;font-size:14.5px;line-height:19px;font-weight:600;color:#0E4534;text-decoration:none}
+.pc .ft span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .ft svg{flex:none;width:19px;height:19px}
+.pc.open .ft{margin:0 16px;padding:13px 0 20px;color:#5E5E5E;font-weight:500}
+.pc.open .ft b{color:#0E4534;font-weight:600}
+.pc.open .row{padding:2px 16px 12px;cursor:default}
+.own{margin:0 16px 13px;padding:9px 12px;border-radius:11px;background:#EEF4F1;color:#0E4534;font-size:14px;line-height:18px;font-weight:600}
+.nr{padding:0 16px 9px}
+.nr h5{font-size:17px;line-height:22px;font-weight:700}
+.nr small{display:block;font-size:13px;line-height:17px;color:#5E5E5E}
+.rail{display:flex;gap:10px;overflow-x:auto;padding:0 16px 15px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.rail::-webkit-scrollbar{display:none}
+.rail div{flex:none;width:126px}
+.rail img{width:126px;height:94px;border-radius:12px;object-fit:cover;background:#F2F2F2}
+.rail b{display:block;font-size:14px;line-height:18px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail small{display:block;font-size:13px;line-height:17px;color:#5E5E5E}.rail small i{font-style:normal;color:#0E4534;font-weight:700}
+.tag{position:absolute;left:0;top:0;z-index:3;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.map .pin.on{z-index:4}
+.map.drag .tag,.still .tag{transition:none}
+.tag span{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #0E4534;color:#0E4534;border-radius:12px;padding:2px 8px;font-size:12.5px;line-height:17px;font-weight:700;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.map.only .pin:not(.keep){display:none}
+.cmp{padding:0 16px 8px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 88px 46px;align-items:center;gap:9px;height:34px;font-size:14px}
+.cmp b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp i{display:block;height:7px;border-radius:4px;background:#BDBDBD}
+.cmp em{font-style:normal;text-align:right;color:#5E5E5E;font-size:13px}
+.cmp .on b,.cmp .on em{font-weight:700;color:#0E4534}.cmp .on i{background:#0E4534}

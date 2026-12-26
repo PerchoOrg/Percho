@@ -975,8 +975,8 @@ export function CommunityFace({
 						? {
 								more: {
 									target: EXPLORE_TAP_TARGET,
-									label: `More about ${card.name}`,
-									lines: ["More about", card.name],
+									label: `Explore ${card.name}`,
+									lines: ["Explore", card.name],
 								},
 							}
 						: {})}
