@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 17:19 UTC — phase1330: the two buttons on the page after a film say one word each, larger
+
+**Objective**: owner 2026-12-26, a picture of Coosawattee River Resort's last page from his phone: 「不要写名字了 太小了」. phase1320's buttons held the place's name on a second line, and a long one shrank both lines.
+
+**Actions**: `AroundPage` — `more` / `deck` take a `word` in place of two `lines`; 17 pt on one line (14 on two), icon and word centred. "Explore", and "Homes for sale" or "Communities". VoiceOver still reads the name. `CommunityFace` passes them. The two patterns phase1320 added to `lang-words/cards.ts` for the named lines are out; the words alone were there. Playbook §4.5, RELEASE.
+
+**Checks**: `pnpm check` green. In a simulator build of this branch (iPhone 17e, 390 pt): Coosawattee River Resort's last page and its Homes button; Alpharetta's last page.
+
+**Next steps**: 「ota」 — narrow: phase1320 and this one's app files on the last update's tag, WITHOUT the drawer (phase1326), which he has put on hold (phase1329). The place card's 1 / 2 / 3 (`/demos/last-page-v2`) is still his to pick.
+
 ## 2026-12-26 17:14 UTC — phase1329: ON HOLD — swiping up on a card for its Explore page. Not to go out by OTA
 
 **The owner, 2026-12-26**, after the drawer on his phone and the full sheet's demo: 「先不要ota 这个形式对不对 还有很多问题需要讨论 留下这个note 先不接着做它」. Nobody builds on it until he takes it up again.

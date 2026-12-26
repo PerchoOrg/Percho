@@ -409,13 +409,14 @@ design he picked from is `/demos/suwanee-city-ending-v1` and
 
 **The two buttons** stand at the card's foot, side by side, and stay there while
 the photos pass behind them (owner 2026-12-26, "A" off `/demos/last-page-v1`;
-over the tabs until then): "Explore <City>" (filled), "Communities in <City>".
+over the tabs until then): "Explore" (filled), "Communities". No name in them:
+a long one shrank the words (「不要写名字了 太小了」).
 
 **Tools** lead Schools with GreatSchools and Community with Nextdoor.
 
 **A community's page** follows the same rules where they apply — the film's
-places in the rows, no title, the two buttons ("Explore <name>" / "Homes for
-sale in <name>"), each tab scrolled on its own — with one difference: nothing
+places in the rows, no title, the two buttons ("Explore" / "Homes for
+sale"), each tab scrolled on its own — with one difference: nothing
 of the community's own (its clubhouse, its pool) is in the rows or on the map
 (「不要在小区内部的」). The page is what is AROUND it.
 
