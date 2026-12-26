@@ -1,0 +1,12 @@
+/* v3: the card gets shorter, and what the Explore page says comes up under it. */
+.app.pop .sheet{z-index:4;overflow:hidden;border-radius:22px 22px 0 0;box-shadow:0 -1px 0 #E4E4E4,0 -8px 26px rgba(0,0,0,.13)}
+.shead{position:absolute;left:0;right:0;top:0;z-index:2;background:#fff;overflow:hidden}
+.shead::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:#CFCFCF}
+.shead b{position:absolute;left:18px;top:18px;font-size:19px;line-height:26px;font-weight:700}
+.pane{position:absolute;left:0;right:0;top:0;padding-top:24px;will-change:transform}
+.pics{overflow:hidden;padding:2px 0 0 18px}
+.pics div{display:flex;gap:7px;width:max-content;padding-right:18px;will-change:transform}
+.pics img{display:block;height:104px;width:138px;object-fit:cover;border-radius:12px}
+.pics span{display:flex;align-items:center;justify-content:center;width:92px;height:104px;border-radius:12px;background:#F2F2F2;color:#0E4534;font-size:14px;font-weight:600}
+.pane .foot{height:30px}
+.app.pop .acts .act{will-change:transform}

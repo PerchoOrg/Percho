@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 09:35 UTC — phase1319: demo — a swipe up brings Explore up as a sheet under the card, which stays a card (`/demos/swipe-up-explore-v3`)
+
+**Objective**: owner 2026-12-26, after v1 (「a好」) and v2's end-of-page guides: 「另外一种方案是上滑从底部弹框看原本explore页面里的更多信息 依然保持卡片的属性可以左右滑动，你决定如何 出demo看看」. One design of my choosing (C), beside v2's whole page (A, guide 1).
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v3/` — `sheet.js` (a subclass of v1's engine), `sheet.css`, `index.html`. It loads v1's engine, films and photos and v2's guide by full path: the three folders stay together.
+
+**Decisions**:
+- I recommend C over A. The buyer never leaves the row of cards: the card gets shorter (30% of the screen, 170–250 pt), the film plays on, a wider strip of its neighbours shows, and a swipe left or right works on the film and on the sheet. The guide he asked for in v2 is then not needed; at the sheet's end the row leans over twice, and leans as the finger pushes.
+- A swipe sideways with the sheet open changes the film AND the sheet, which stays open and starts at its top: places can be compared by their figures along the row.
+- The name and figures stay over the card; scrolling the sheet moves them off for room (112 pt), and the name goes into the sheet's head.
+- Sideways is another place, so the photos cannot page on the film: a row of small ones at the sheet's top, with its own drag.
+- With the sheet open: Explore's button goes, Homes takes its place; a tap on the film brings the whole card back (it pauses today); the film starts over at its end in place of the page after it; a city card's rail is put away.
+- Search and Saved have no row of cards: they keep today's Explore page.
+
+**Issues**: `/demos/last-page-v1` (phase1318, another thread) redraws the page after a film and says a swipe up stops there. If C is taken, that page's Explore button opens this sheet; the two have to be built with each other in mind.
+
+**Resolution**: every move driven in headless Chrome at 390 × 664, and with real touches in the iOS 26.5 simulator's Safari (the photo row's own drag in Chrome only). Not built in the app.
+
+**Next steps**: C or A. If C, v2's 1 / 2 falls away.
+
 ## 2026-12-26 09:26 UTC — phase1318: demo — the page after a film: where Explore and Homes stand, and what a tap on a place's card opens (`/demos/last-page-v1`)
 
 **Objective**: owner 2026-12-26: 「卡片停留在最后一页时 用户没有很容易找到explore和home等button 因为highlight等占据大部分面板 然后点击某个地方出现那个地方的介绍 用户想再点击那个介绍现在没有反应」, then 「你给我出几个demo看看」. Nothing in the app changes.
