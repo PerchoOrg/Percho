@@ -28,6 +28,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 09:26 UTC — phase1318: demo — the page after a film: where Explore and Homes stand, and what a tap on a place's card opens (`/demos/last-page-v1`)
+
+**Objective**: owner 2026-12-26: 「卡片停留在最后一页时 用户没有很容易找到explore和home等button 因为highlight等占据大部分面板 然后点击某个地方出现那个地方的介绍 用户想再点击那个介绍现在没有反应」, then 「你给我出几个demo看看」. Nothing in the app changes.
+
+**Found in the code**:
+- While the film plays the two buttons are round discs at the card's lower right (`ACTIONS_BOTTOM`). On the page after it they are worded rectangles over the tabs, and Explore is called "More about <name>". The photos under them take 324 of the card's 537 pt.
+- `PlaceCard` on `/around/<slug>` is a plain `View`: nothing answers a tap. Its sentence is already whole on it, so a tap has to bring something else.
+
+**Actions**: `apps/web/public/demos/last-page-v1/` — `index.html` (both questions, four phones each, every one opens at the whole screen), `app.js` (one phone: the film's end → the page → the map → the place, so any page goes with any card), `app.css` (`AroundPage` and `/around` as they draw today), `places.js` (Windward's 33 places from `/api/mobile/community/windward/around`, with address and Google place id), the photos and an OpenStreetMap picture copied beside the page.
+- The buttons: **A** (recommended) fixed at the card's foot, the photos passing behind, 314 pt of them; **B** the discs where the film has them, photos two across; **C** two large buttons and one photo a kind, nothing to scroll.
+- The place: **1** (recommended) the card opens upward over the map — photos, address, Directions, Reviews & hours on Google; **2** a page of its own with more of its kind; **3** the two links on the card, a tap opens the photos.
+
+**Decisions**:
+- Said on the page: every one of A, B, C changes two things he settled on 2026-12-06 (phase717/725) — the buttons over the tabs, and the words "More about".
+- He took way A of "swipe up opens Explore" the same hour (phase1317). With A and B here the page scrolls, so that swipe stops at this page; with C it need not. Said on the page beside the question.
+- No fewer places on the page was offered as the way out: 「内容不够多」 (phase669).
+
+**Learnings**: on four communities' pages (Windward, Avensong, Seven Oaks, Vickery; 132 places), 90 have two or more photos that pass `pagePhotoRank` with near-copies taken out, 40 have one, 2 none. Near-copies are real: Alpharetta High School's and Lake Windward Elementary's first two are the same picture — whatever sends several photos has to drop them by `dhash`. Seven of Windward's 33 sentences are the fallback, "Well regarded nearby: 4.5 from 1438 reviews", which also carries the count he had taken off (2026-12-05).
+
+**Checks**: every screen walked by touch in headless Chrome at 390 × 664; drawn in iOS Safari on a spare simulator (iPhone 17e), not touched there.
+
+**Next steps**: his letter and number. Then the app: JS only for A / B / C; 1 / 2 / 3 also need `/around` to send a place's photos (with their authors), address and Google id — all of it already in `pois` / `poi_photos`, no new Google calls.
+
 ## 2026-12-26 09:10 UTC — phase1316: demo — swiping up on a card opens its Explore page
 
 **Objective**: owner 2026-12-26: 「用户习惯上下滑动卡片 现在没有任何效果 假如上滑做成explore页面你觉得如何 给我demo看看」. A page he can swipe on his phone; nothing in the app changes.
