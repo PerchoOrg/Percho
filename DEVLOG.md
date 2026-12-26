@@ -28,6 +28,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 09:50 UTC — phase1320: the page after a film keeps Explore and Homes at the card's foot (built, no OTA); demo — a place's card says what Google cannot (`/demos/last-page-v2`)
+
+**Objective**: owner 2026-12-26 on `/demos/last-page-v1` (phase1318): on A, 「这个好」; on 1, 「这跟google有什么区别 我们可以给入口但是不要copy 所有的google的内容来 再设计一下」.
+
+**Actions — app (1320.1)**:
+- `components/community/AroundPage.tsx`: the two ways on left the head for a solid strip at the card's foot (`styles.foot`), over the scroller, the photos fading to white in the 24 pt above it. The strip takes the touch, so a finger between the two buttons does not open the photo under it. The tabs move up into the room.
+- `CommunityFace.tsx`: "More about <name>" is "Explore <name>", the round button's own word. He did not ask to keep the old one (offered as 「名字不改」), which was his on 2026-12-06.
+- `lang-words/cards.ts`: "Homes for sale in {x}" and "Communities in {x}" — these buttons had been English in the other four languages since phase1123 (a line put together from parts is not seen by the coverage test). "Explore {x}" was there already.
+- `docs/pipelines/city-film-playbook.md` §4.5.
+
+**Actions — demo (1320.2)**: `apps/web/public/demos/last-page-v2/` over v1's engine and photos by full path (both folders stay together). No photos to page, no address, no directions of ours: one line goes to Google Maps. **1** (recommended) the communities near the place, each with its median price and its miles from it, on the card and on the map; **2** the place among its kind near this community; **3** the Google line alone. Where Percho has a word of its own it is said: an event on now, a school's state rank.
+
+**Decisions**:
+- What Google cannot answer is which communities are also near a place someone likes, and what each costs. It leads to the next community; everything in v1's card led out of the app or stopped there.
+- A school's card says which communities are near it, never which it serves.
+
+**Learnings**:
+- On four communities' pages, all 132 places have at least three other communities on show within 3 miles; the median is 15. The phone already has what 1 needs: `/api/mobile/map` for the communities in a box, the pool for prices.
+- The app can be SEEN from here: the 1.3.0 simulator build kept in the "Percho Shots" simulator, its `main.jsbundle` and `assets/` replaced by `expo export:embed` of a branch and `EXUpdatesEnabled` off in `Expo.plist`, installs on another simulator and runs the branch's code against production; `percho://feed?shared=community:<slug>` puts a card on top, a drag along its bar ends the film.
+
+**Checks**: `pnpm check` green. In that build on an iPhone 17e: Windward's and Alpharetta's films to their end; the photos scrolled to the last row, which clears the strip; Map; Explore and Homes each opened; a tap between the two did nothing. The demo by touch in headless Chrome at 390 × 664; the card opened and its row scrolled with real touches in iOS Safari, the pull-down in Chrome only.
+
+**Issues**: phase1319's sheet (another thread) would have the Explore button here open that sheet; nothing in this change stands in its way — the button arms `EXPLORE_TAP_TARGET` as before.
+
+**Next steps**: 「ota」 for the buttons. His 1 / 2 / 3 for the card. Seven of Windward's 33 sentences are still the fallback ("Well regarded nearby: 4.5 from 1438 reviews").
+
 ## 2026-12-26 09:26 UTC — phase1318: demo — the page after a film: where Explore and Homes stand, and what a tap on a place's card opens (`/demos/last-page-v1`)
 
 **Objective**: owner 2026-12-26: 「卡片停留在最后一页时 用户没有很容易找到explore和home等button 因为highlight等占据大部分面板 然后点击某个地方出现那个地方的介绍 用户想再点击那个介绍现在没有反应」, then 「你给我出几个demo看看」. Nothing in the app changes.

@@ -108,7 +108,7 @@ class MapView {
 	}
 	fit(points, [top, bottom], pad = 46) {
 		// Below this the picture is under the card, and may end there.
-		this.foot = points.length > 2 ? this.h : bottom;
+		this.foot = bottom < this.h - 60 ? bottom : this.h;
 		const xy = points.map(at);
 		const xs = xy.map((v) => v[0]);
 		const ys = xy.map((v) => v[1]);
@@ -377,12 +377,17 @@ class Phone {
 		}
 	}
 
+	/** Whether the card opens where it stands. */
+	opens() {
+		return this.o.place === "1";
+	}
+
 	/** Way 1's card follows a pull: up opens it, down folds it; the map folds it too. */
 	pulls() {
 		let y0 = null;
 		this.scr.addEventListener("pointerdown", (e) => {
 			this.pulled = false;
-			if (this.o.place !== "1") return;
+			if (!this.opens()) return;
 			y0 = e.target.closest(".pc") ? e.clientY : null;
 		});
 		const end = (e) => {
