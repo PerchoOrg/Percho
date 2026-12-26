@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 10:21 UTC — phase1322: demo — nothing written on the film: three wordless cues that a card swipes up, and a walk-through step done by doing it (`/demos/swipe-up-explore-v5`)
+
+**Objective**: owner 2026-12-26, off v4's "Explore" edge at the film's foot: 「露不好看 刚开始的教程够吗？如果不够能不能露点什么但是不写字？再demo」.
+
+**Is the walk-through enough?** No, by `mobile_events` since 2026-12-03, our own phones out (read only, counts): 22 phones have a `tutorial_end`; 9 skipped it; of the 13 who saw it through, 6 ever opened Explore, and of the 9 who skipped, 6 did — with a labelled button on every card. 34 phones in all, so a direction, not a rate. And whoever has the app already has been through it.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v5/` — `cue.js` (a subclass of v4's `CardDemo`), `cue.css`, `index.html`; loads v1, v3 and v4's files (and v2's css) by full path, so all five folders stay together.
+
+**Decisions**:
+- **1** (recommended): a second card's edge, 7 pt, under the card. His own rule turned downward — the neighbours' strips at the sides say there are more cards (「左边也露出一点这样知道可以回看」), this says there is more below. It stands on the paper, not on the film. White on white could not be seen; it is a grey green (#AFC1B7).
+- **2**: the film's progress line bent up in its middle. Nothing added; the likeliest to be taken for decoration.
+- **3**: nothing at rest; the page looks out every 6.5 s until the buyer has once swiped it up, then never.
+- The walk-through stays three steps. The third is no longer "Explore" and its button but "Swipe up for more", over the live card, and it ends when he HAS swiped up (or Skip). Those who have done the walk-through get this one step on their first open after the update.
+
+**Issues**: in the demo the finished step came back on the next card; found by touch in Safari, fixed.
+
+**Resolution**: driven by touch in headless Chrome (all three and the step); the step and cue 1 with real touches in the iOS 26.5 simulator's Safari. Not built in the app.
+
+**Next steps**: 1 / 2 / 3, and his yes to the step. Still open from v4: the old Explore page's end, in two steps.
+
 ## 2026-12-26 10:00 UTC — phase1321: demo — the card unfolds: the Explore page comes up inside its frame, one width with the film (`/demos/swipe-up-explore-v4`)
 
 **Objective**: owner 2026-12-26, off v3's sheet: 「底部弹框看着不错 几个问题：上滑还是下滑出来？ 出来后的explore部分比视频要宽这看着有点别扭？ 还需要explore button和页面吗？ 再设计」.
