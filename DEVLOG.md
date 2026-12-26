@@ -28,6 +28,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 09:10 UTC — phase1316: demo — swiping up on a card opens its Explore page
+
+**Objective**: owner 2026-12-26: 「用户习惯上下滑动卡片 现在没有任何效果 假如上滑做成explore页面你觉得如何 给我demo看看」. A page he can swipe on his phone; nothing in the app changes.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v1/` — `index.html` (the case, the two ways playing by themselves, each at full screen), `app.js` (the gesture as one number: card → page → past its end), `app.css` (the feed card and the Explore page as phase1108–1290 draw them), `places.js` (Windward, Seven Oaks, Vickery from `/api/mobile/community/<slug>`), three films cut to 26 s and fifteen photos copied beside the page, so a film replaced later does not empty it.
+
+**Decisions**:
+- My advice is yes: sideways is another place, up is more of this one. The risk is a buyer used to TikTok, who swipes up for the NEXT one, so in both ways a swipe up that begins at the page's end brings the next place's card.
+- Way A (recommended): the card itself becomes the page's top and the film plays on. Way B: today's page rises over the card, photos first, the film stopped.
+- A changes one ruling, said on the page: an Explore page opens on its photos (phase1085, 2026-12-21). Under A a page reached from its card opens on the film; from Search and Saved it still opens on photos.
+- Paging stays sideways (his word, 2026-11-27). A pull down on a card only gives a little. The Explore button stays.
+- Not changed: a home's card (up and down moves its photos), a question card (no page), the page after a film (its list scrolls).
+
+**Issues**: a city card's rail of parts takes an up-and-down drag over 112 pt, 30% of the card's width, and would take these swipes. If this is built the rail has to claim only a strip beside its line.
+
+**Resolution**: every move driven with touch events in headless Chrome at 390 × 664 (both ways) and with real touches in the iOS 26.5 simulator's Safari (A). Not built in the app.
+
+**Learnings**: XCUITest drives the simulator's Safari as it does the app: copy `~/.local/share/percho-store-shots/uitest`, change the bundle id to `com.apple.mobilesafari`, scheme `ShotsUITests`. A demo with a gesture can be tried on WebKit before he opens it.
+
+**Next steps**: his two answers — A or B, and whether the page's end goes on to the next place. Then the app: JS only.
+
 ## 2026-12-26 07:20 UTC — phase1315: a version is what comes out otherwise — rewordings folded, one facts track a level, the Versions tab one table
 
 **Objective**: owner 2026-12-26, reading the research's history on /review, where rows 8 to 12 only changed how the facts were asked inside its prompt: 「这些都是关于facts的 不是关于research本身 对research来讲是同一个版本？」; 「facts怎么问 和白话改写本质一回事 应该合并一起 然后track版本」; 「admin review 版本tab能做成table的形式便于阅读吗？」.
