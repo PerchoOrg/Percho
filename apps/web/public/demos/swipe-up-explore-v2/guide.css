@@ -1,0 +1,20 @@
+/* What v2 adds to v1's mock: the page's end, and the next place beside it. */
+.app .sheet.off{box-shadow:0 0 30px rgba(0,0,0,.28)}
+.nblk{position:absolute;left:0;right:0;top:0;z-index:4;pointer-events:none;opacity:0}
+.ncard{z-index:5;box-shadow:0 6px 26px rgba(0,0,0,.28)}
+.ncard .chrome{position:absolute;inset:0;opacity:0;pointer-events:none}
+.ncard .chrome .back{display:none}
+.ncard .go{position:absolute;left:10px;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.94);color:#0E4534;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ncard .go svg{width:20px;height:20px}
+
+/* 1: the next place's card stands at the end, cut by the screen's edge */
+.nx1{position:relative;margin-top:30px;border-top:1px solid #E2E2E2;padding:26px 0 0 18px}
+.nx1 small{display:block;font-size:13px;color:#5E5E5E;line-height:18px}
+.nx1 b{display:block;font-size:25px;line-height:30px;font-weight:800;letter-spacing:-.3px;margin-top:3px}
+.nx1 .how{display:flex;align-items:center;gap:9px;margin-top:20px;color:#0E4534;font-size:15px;line-height:19px;font-weight:600}
+.nx1 .how i,.nx2 i{flex:none;width:34px;height:34px;border-radius:17px;background:#0E4534;color:#fff;display:flex;align-items:center;justify-content:center}
+.nx1 .how svg,.nx2 svg{width:19px;height:19px}
+
+/* 2: one line, and the next card's edge at the side of the screen */
+.nx2{display:flex;align-items:center;gap:11px;margin:26px 0 0;padding:16px 62px 22px 18px;border-top:1px solid #E2E2E2;font-size:16px;line-height:21px;font-weight:600;color:#0E4534}
+.nx2 small{display:block;font-size:14px;font-weight:400;color:#5E5E5E}
