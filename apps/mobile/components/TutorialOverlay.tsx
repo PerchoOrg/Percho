@@ -23,7 +23,7 @@
  * (`panelTop`, measured from the panel's own height), and Skip is always in
  * the panel beside Next — no longer at the page's top left on the feed.
  */
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
 	type LayoutChangeEvent,
 	Pressable,
@@ -76,6 +76,7 @@ export function TutorialOverlay({
 	skipLabel,
 	onNext,
 	onSkip,
+	doing,
 }: {
 	/** The lit windows; none for a step about the whole page. */
 	holes: readonly TutorialBox[];
@@ -92,6 +93,13 @@ export function TutorialOverlay({
 	skipLabel: string;
 	onNext: () => void;
 	onSkip: () => void;
+	/**
+	 * A step done by doing it (phase1326): touches go through the dark page to
+	 * what is under it, there is no Next, and the caller moves on when it has
+	 * been done. `top` is where the words stand, clear of the finger's way;
+	 * `show` is drawn over the page, to show how.
+	 */
+	doing?: { top: number; arrow: string; show: ReactNode };
 }) {
 	const insets = useSafeAreaInsets();
 	const root = useRef<View>(null);
@@ -106,15 +114,17 @@ export function TutorialOverlay({
 	};
 	const last = index >= dots.length - 1;
 	const top =
-		page.height > 0 && panelHeight > 0
-			? panelTop({
-					holes,
-					panelHeight,
-					topLimit: Math.max(CAPTION_GAP, insets.top - pageTop + 8),
-					bottomLimit: page.height - CAPTION_GAP,
-					gap: CAPTION_GAP,
-				})
-			: null;
+		doing !== undefined
+			? doing.top
+			: page.height > 0 && panelHeight > 0
+				? panelTop({
+						holes,
+						panelHeight,
+						topLimit: Math.max(CAPTION_GAP, insets.top - pageTop + 8),
+						bottomLimit: page.height - CAPTION_GAP,
+						gap: CAPTION_GAP,
+					})
+				: null;
 
 	return (
 		<View
@@ -122,16 +132,22 @@ export function TutorialOverlay({
 			style={styles.root}
 			onLayout={onLayout}
 			// Every touch on the page is the walk-through's while it is up,
-			// and one let go off the buttons moves it on.
-			onStartShouldSetResponder={() => true}
-			onResponderRelease={onNext}
-			accessibilityViewIsModal
+			// and one let go off the buttons moves it on — but for a step that is
+			// done on what is under it.
+			{...(doing
+				? { pointerEvents: "box-none" as const }
+				: {
+						onStartShouldSetResponder: () => true,
+						onResponderRelease: onNext,
+						accessibilityViewIsModal: true,
+					})}
 		>
 			{page.width > 0 && (
 				<Svg
 					width={page.width}
 					height={page.height}
 					style={StyleSheet.absoluteFill}
+					pointerEvents="none"
 				>
 					<Path
 						d={scrimPath(page.width, page.height, holes)}
@@ -159,16 +175,16 @@ export function TutorialOverlay({
 				]}
 				onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)}
 			>
-				{arrows && (
+				{(arrows || doing) && (
 					<Text style={styles.arrows} accessibilityElementsHidden>
-						←　　→
+						{doing ? doing.arrow : "←　　→"}
 					</Text>
 				)}
 				<Text style={styles.title}>{title}</Text>
 				<Text style={styles.body}>{body}</Text>
 				<View style={styles.foot}>
 					<View style={styles.dots}>
-						{dots.map((key, i) => (
+						{(dots.length > 1 ? dots : []).map((key, i) => (
 							<View
 								key={key}
 								style={[styles.dot, i === index && styles.dotOn]}
@@ -176,7 +192,7 @@ export function TutorialOverlay({
 						))}
 					</View>
 					<View style={styles.buttons}>
-						{!last && (
+						{(!last || doing) && (
 							<Pressable
 								onPress={onSkip}
 								hitSlop={14}
@@ -186,16 +202,22 @@ export function TutorialOverlay({
 								<Text style={styles.skipText}>Skip</Text>
 							</Pressable>
 						)}
-						<Pressable
-							onPress={onNext}
-							accessibilityRole="button"
-							style={({ pressed }) => [styles.next, pressed && styles.pressed]}
-						>
-							<Text style={styles.nextText}>{last ? lastLabel : "Next"}</Text>
-						</Pressable>
+						{!doing && (
+							<Pressable
+								onPress={onNext}
+								accessibilityRole="button"
+								style={({ pressed }) => [
+									styles.next,
+									pressed && styles.pressed,
+								]}
+							>
+								<Text style={styles.nextText}>{last ? lastLabel : "Next"}</Text>
+							</Pressable>
+						)}
 					</View>
 				</View>
 			</View>
+			{doing?.show}
 		</View>
 	);
 }

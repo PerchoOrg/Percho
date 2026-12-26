@@ -16,6 +16,7 @@ import {
 	schoolColumns,
 	stopLabel,
 } from "../../lib/city/page";
+import { useRowTouch } from "../../lib/gesture/row-touch";
 import { openLink } from "../../lib/open-link";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -44,9 +45,11 @@ const pct = (value: number, max: number) =>
 export function RankingBadges({
 	rankings,
 }: { rankings: CityDetailDTO["rankings"] }) {
+	const rowTouch = useRowTouch();
 	return (
 		<ScrollView
 			horizontal
+			{...rowTouch}
 			showsHorizontalScrollIndicator={false}
 			contentContainerStyle={styles.badgeRow}
 		>
@@ -311,10 +314,12 @@ export function HistoryTimeline({
 }: { history: CityDetailDTO["history"] }) {
 	const [at, setAt] = useState(history.length - 1);
 	const picked = history[at];
+	const rowTouch = useRowTouch();
 	return (
 		<View style={styles.card}>
 			<ScrollView
 				horizontal
+				{...rowTouch}
 				showsHorizontalScrollIndicator={false}
 				contentContainerStyle={styles.timeline}
 			>

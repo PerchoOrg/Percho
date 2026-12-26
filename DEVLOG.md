@@ -28,6 +28,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 11:07 UTC — phase1326: the drawer in the app — a place's Explore page inside its feed card (built, no OTA)
+
+**Objective**: owner 2026-12-26, off `/demos/swipe-up-explore-v6`: 「1」. Six demos led here (phase1316, 1317, 1319, 1321, 1322, 1324).
+
+**What it is**: the film stops 18 pt short of the card's foot and the page's own top shows under it with its bar. A swipe up, or a tap from there to the tab bar, draws the film's lower edge up; the card keeps its width and its foot; a swipe sideways turns the whole card and the next one's page is open at its top. Scrolling grows the card up over the name and figures. Down, the bar, or the film puts it away. On a community's card and a filmed city's, on the feed and in a place's own deck; a home's card and a question are as they were.
+
+**Actions** (JS only):
+- `lib/gesture/drawer.ts` (the rules, tested), `hooks/use-card-drawer.ts` (one drawer for the deck; one pan opens, grows and scrolls), `SwipeStack` / `use-swipe-card` (its finger beside the deck's; a page's taps and sideways rows are not the deck's), `lib/gesture/row-touch.ts`.
+- `components/cards/CardPage.tsx`: the page in the card — a row of photos, then the page's body. The bodies came out of the two Explore pages whole (`CommunityBody`, `CityBody`), so card and page say the same.
+- `CommunityFace`: no round Explore; Homes in its place. With the page open the film plays round again; opened from the page after the film, it starts over. The bar at the film's foot claims a sideways drag only and seeks a tap when the touch ends — a swipe up starts on it. A city's rail is dragged by a 44 pt strip round its line, its words are still tapped.
+- A figure over the card opens the page, then the figure's sheet. Explore on the page after a film (phase1320) opens the page.
+- The walk-through's third step is the swipe up, ended by doing it; whoever has done the rest gets that step alone (`pullDone`).
+- Explore is logged as before (`explore_tap`), once an opening; a card reached with the page open logs none.
+
+**Decisions**:
+- The tab bar stays while the page is scrolled; in the demo it left. The deck's screen is clipped above it, and growing under it would lay every tab out again a frame at a time. 83 pt, and the way to the other tabs is kept.
+- The page is slid, not scrolled: a screen reader's cursor cannot follow that, so for VoiceOver and TalkBack the bar opens the old page.
+- The Explore pages stay for Search, Saved and links into them. Removing them is the owner's to say.
+
+**Issues, found by running it**: an iOS modal put away by being unmounted counts as still up, and no sheet opened after a photo — it goes by `visible` now. A sheet asked for while the drawer was still moving did not come until the next touch — it waits for the drawer to rest. A shared link's card arrived with the last card's page open — only a turn carries it over. An open film was all scrim, and a city's set-in figures lay under the subtitle.
+
+**Resolution**: `pnpm check` green. Run in the 1.3.0 simulator build with this bundle on an iPhone 17e, by touch: open by tap and swipe, scroll, both ends, photos and viewer, tiles and figures, the film's bar, the page after a film, a city, a place's deck, homes, the walk-through from a fresh install and its last step alone, both old Explore pages. **Not run**: a real phone, Android, VoiceOver, the other four languages. How smooth it is can only be told on a phone.
+
+**Learnings**: `mobile_events` counts a simulator nobody signed in on as a person; the 22 phones of phase1322 may hold some.
+
+**Next steps**: his look on the phone, then 「ota」. Then whether the old Explore pages go.
+
 ## 2026-12-26 10:37 UTC — phase1325: a community's facts come back in plain words from the ask itself
 
 **Objective**: owner 2026-12-26, after phase1323 had made the ask word its answer in the same go: 「再说明白一点，就是 facts对应的 prompt 应该说明白话这一点，一步到位，不要返工」. One prompt, not an ask and then a rewrite.

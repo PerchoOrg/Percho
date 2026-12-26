@@ -149,7 +149,7 @@ import type { FilmSubtitle } from "@percho/shared/subtitles";
  * history.
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
 	type LayoutChangeEvent,
 	Text as NativeText,
@@ -172,11 +172,13 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from "react-native-reanimated";
+import type { CardDrawer } from "../../hooks/use-card-drawer";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { filmEdge } from "../../lib/gesture/drawer";
 import {
 	AGENT_TAP_TARGET,
 	DECK_TAP_TARGET,
@@ -190,7 +192,14 @@ import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
-import { colors, fonts, redline, redlineRadii } from "../../theme/tokens";
+import {
+	colors,
+	feedHeader,
+	fonts,
+	radii,
+	redline,
+	redlineRadii,
+} from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
@@ -213,6 +222,8 @@ import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
  * the radius to read at all.
  */
 const PROGRESS_H = 3;
+/** Where an open city page's window onto its film begins, down the film. */
+const CITY_WINDOW_TOP = 0.14;
 /** A film with no Google photo credits nothing; one array, so the memo holds. */
 const NO_CREDITS: readonly FilmSubtitle[] = [];
 /** Between dashes. Wide enough to separate, narrow enough to still read as
@@ -239,12 +250,23 @@ const BREATH_CYCLES = 6;
 const SCRUB_TAP_TARGET = "scrub";
 /** How far a finger may drift on a part before the touch is a slide, in points. */
 const CHAPTER_TAP_SLOP = 8;
+/** Sideways travel that starts a scrub of the bar at the film's foot. */
+const BAR_SLIDE_SLOP = 4;
 /**
  * Sideways travel past which a touch on the rail is a swipe of the deck, not a
  * tap. Under the deck pan's own 10pt: the rail has to know the touch is not
  * its own BEFORE the deck takes it, or the cancel that follows reads as a tap.
  */
 const RAIL_SWIPE_SLOP = 6;
+/**
+ * How far in from the card's edge a drag along the rail begins (phase1326): a
+ * strip round its line. The words beside it are tapped, and an up-and-down
+ * drag that starts on them — a third of the card's width — is a swipe up to
+ * the page.
+ */
+const RAIL_DRAG_WIDTH = 44;
+/** Travel that settles it, under the rail's own 8. */
+const RAIL_LET_GO = 4;
 /**
  * Armed into `tapSlot` by a touch on a city card's rail of parts. The rail
  * seeks the film itself; the feed's only part is to un-pause — a jump into a
@@ -262,10 +284,10 @@ const RAIL_BOTTOM = 92;
  * buttons with their words, one over the other at the card's lower right, beside
  * the name (phase580; down from above the name in phase581 —
  * 「右下角button移到靠近下方的进度条上 如果有一个button 不要留出空位」; owner off `/demos/card-explore-button-v1`, pick "B", after
- * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). `FeedTutorial`
- * points at them with these.
+ * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). Where the place's page
+ * is under the film (phase1326) there is no Explore among them.
  */
-export const ACTIONS_RIGHT = 8;
+const ACTIONS_RIGHT = 8;
 /**
  * The lowest button's word stands on the name's baseline, so both are the
  * same distance over the progress bar (phase595; owner: 「最下面一个button和
@@ -273,15 +295,13 @@ export const ACTIONS_RIGHT = 8;
  * and its 30pt serif sets the baseline 10 above that; the word's is 3 above
  * its own box. At 22 the word sat 9pt under the name.
  */
-export const ACTIONS_BOTTOM = 31;
+const ACTIONS_BOTTOM = 31;
 /** The column: wide enough for "Community" under its disc. */
-export const ACTIONS_WIDTH = 72;
-export const ACTION_DISC = 46;
+const ACTIONS_WIDTH = 72;
+const ACTION_DISC = 46;
 const ACTION_LABEL_GAP = 5;
 const ACTION_LABEL_LINE = 14;
-/** One button: its disc and its word. */
-export const ACTION_CELL = ACTION_DISC + ACTION_LABEL_GAP + ACTION_LABEL_LINE;
-export const ACTION_GAP = 14;
+const ACTION_GAP = 14;
 /** What the name's block keeps clear on its right when the column is there. */
 const INFO_RIGHT_WITH_ACTIONS = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
 
@@ -370,6 +390,15 @@ interface CommunityFaceProps {
 	 * then the name was drawn there a second time.
 	 */
 	nameAbove?: boolean;
+	/**
+	 * The feed's drawer and the page it draws up (phase1326). The film stops
+	 * short of the card's foot, where the page's top shows; opening, its lower
+	 * edge goes up with everything set on it and the page is under it. With
+	 * them the round Explore button is not drawn — the page is there — and
+	 * Homes stands in its place.
+	 */
+	drawer?: CardDrawer;
+	page?: ReactNode;
 }
 
 export function CommunityFace({
@@ -386,6 +415,8 @@ export function CommunityFace({
 	onShare,
 	onWatched,
 	nameAbove = false,
+	drawer,
+	page,
 }: CommunityFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -720,15 +751,18 @@ export function CommunityFace({
 					if (tapSlot) tapSlot.value = { target: CHAPTER_TAP_TARGET };
 					railTouch.value = { x: e.x, y: e.y, live: true };
 				})
-				.onTouchesMove((e) => {
+				.onTouchesMove((e, manager) => {
 					const touch = e.allTouches[0];
 					const began = railTouch.value;
-					if (
-						touch &&
-						began.live &&
-						Math.abs(touch.x - began.x) > RAIL_SWIPE_SLOP
+					if (!touch || !began.live) return;
+					if (Math.abs(touch.x - began.x) > RAIL_SWIPE_SLOP) {
+						railTouch.value = { x: began.x, y: began.y, live: false };
+					} else if (
+						began.x > RAIL_DRAG_WIDTH &&
+						Math.abs(touch.y - began.y) > RAIL_LET_GO
 					) {
 						railTouch.value = { x: began.x, y: began.y, live: false };
+						manager.fail();
 					}
 				})
 				.onStart((e) => {
@@ -742,11 +776,26 @@ export function CommunityFace({
 				.onTouchesCancelled(finish)
 				.onFinalize(finish);
 		}
+		/*
+		 * The bar claims a SIDEWAYS drag, as the rail claims an up-and-down one
+		 * (phase1326): it lies along the film's foot, where a swipe up to the
+		 * page starts, and while it took every touch the moment it landed that
+		 * swipe moved the film instead. A still tap seeks when the touch ends —
+		 * lifted, or let go of because the deck's own tap won it.
+		 */
+		const finishBar = () => {
+			"worklet";
+			if (!scrubbing.value && railTouch.value.live) {
+				scrubbing.value = true;
+				track(railTouch.value.x);
+			}
+			railTouch.value = { x: 0, y: 0, live: false };
+			commit();
+		};
 		let gesture = Gesture.Pan()
 			.enabled(isTop && !!card.videoUrl)
-			// A scrub starts where the finger lands, so the bar jumps under it on
-			// touch-down rather than waiting for movement.
-			.minDistance(0)
+			.activeOffsetX([-BAR_SLIDE_SLOP, BAR_SLIDE_SLOP])
+			.failOffsetY([-CHAPTER_TAP_SLOP, CHAPTER_TAP_SLOP])
 			.onBegin((e) => {
 				// The deck's tap gesture runs alongside this pan (only the deck's
 				// PAN is blocked below), so a still tap on the bar would also
@@ -756,26 +805,33 @@ export function CommunityFace({
 				if (tapSlot) {
 					tapSlot.value = { target: SCRUB_TAP_TARGET };
 				}
+				railTouch.value = { x: e.x, y: e.y, live: true };
+			})
+			.onTouchesMove((e) => {
+				const touch = e.allTouches[0];
+				const began = railTouch.value;
+				if (
+					touch &&
+					began.live &&
+					Math.abs(touch.y - began.y) > CHAPTER_TAP_SLOP
+				) {
+					railTouch.value = { x: began.x, y: began.y, live: false };
+				}
+			})
+			.onStart((e) => {
 				scrubbing.value = true;
 				track(e.x);
-				// Seek from touch-DOWN, not only from the release. This is the one
-				// callback a tap is guaranteed to reach — it is what draws the fill
-				// and names the place, both of which the owner sees on a tap that
-				// moves nothing. A drag seeks again on release; two tolerant seeks
-				// a few hundred ms apart cost nothing, and jumping the film to
-				// where the finger pressed is what the bar is promising anyway.
-				seekTo.value = progress.value;
 			})
 			.onUpdate((e) => {
 				track(e.x);
 			})
 			// The pointer lift, ahead of any gesture-state decision.
-			.onTouchesUp(commit)
+			.onTouchesUp(finishBar)
 			// A pointer that stops being tracked for any other reason.
-			.onTouchesCancelled(commit)
+			.onTouchesCancelled(finishBar)
 			// And the backstop, for a gesture cancelled without a touch event:
 			// `onFinalize`, not `onEnd`, so a cancel releases the bar too.
-			.onFinalize(commit);
+			.onFinalize(finishBar);
 		if (deckGesture) gesture = gesture.blocksExternalGesture(deckGesture);
 		return gesture;
 	}, [
@@ -876,43 +932,119 @@ export function CommunityFace({
 	/** The agent whose Spotlight this film is, for the button under the heart. */
 	const spotlightBy = card.spotlightBy;
 
+	/* ── The page under the film (phase1326) ──────────────────────────────── */
+
+	const drawerAt = drawer?.s;
+	const shape = drawer?.shape;
+	const open = isTop && drawer?.open === true;
+	// With the page open the film plays round again: the page after it would
+	// have a strip two fifths of the card high to stand in. Opened from that
+	// page, the film starts over.
+	useEffect(() => {
+		if (!open || !ended) return;
+		setEnded(false);
+		seekTo.value = 0;
+	}, [open, ended, seekTo]);
+	const afterFilm = drawer?.afterFilm;
+	useEffect(() => {
+		if (isTop && afterFilm) afterFilm.value = showAround;
+	}, [isTop, afterFilm, showAround]);
+	/** The film's box: the card, or what the page's top leaves of it. */
+	const filmBox = shape
+		? [styles.filmBox, { height: shape.film }]
+		: StyleSheet.absoluteFill;
+	// The picture keeps its middle as its box is cut from below — a city's film
+	// a little above it, clear of the figures set into it lower down, which the
+	// subtitle would lie across.
+	const lifted = shape
+		? byChapter
+			? shape.film * CITY_WINDOW_TOP
+			: shape.reach / 2
+		: 0;
+	const pictureStyle = useAnimatedStyle(() => ({
+		transform: [
+			{
+				translateY:
+					drawerAt && shape && shape.reach > 0
+						? -lifted *
+							((shape.film - filmEdge(drawerAt.value, shape)) / shape.reach)
+						: 0,
+			},
+		],
+	}));
+	// The scrim is a share of what shows of the film, so an open page's film is
+	// not all scrim.
+	const scrimStyle = useAnimatedStyle(() => ({
+		transform: [
+			{
+				scaleY:
+					drawerAt && shape && shape.film > 0
+						? filmEdge(drawerAt.value, shape) / shape.film
+						: 1,
+			},
+		],
+	}));
+	// What stands on the film's lower edge goes all of it.
+	const footStyle = useAnimatedStyle(() => ({
+		transform: [
+			{
+				translateY:
+					drawerAt && shape ? filmEdge(drawerAt.value, shape) - shape.film : 0,
+			},
+		],
+	}));
+	/** A city's rail of parts needs the film's whole height. */
+	const railStyle = useAnimatedStyle(() => ({
+		opacity:
+			drawerAt && shape && shape.reach > 0
+				? Math.max(0, 1 - (Math.max(0, drawerAt.value) / shape.reach) * 2.5)
+				: 1,
+	}));
+	const exploreButton = !!onExplore && !drawer;
+
 	return (
 		<View style={styles.face}>
-			{/* Media — fills the ENTIRE card (owner 2026-08-16: full-image style) */}
-			{card.videoUrl ? (
-				<CardVideo
-					watchId={card.id}
-					url={card.videoUrl}
-					poster={card.posterUrl ?? card.heroUrl}
-					isTop={isTop}
-					suspended={suspended || ended}
-					progress={progress}
-					scrubbing={scrubbing}
-					seekTo={seekTo}
-					stopAt={stopAt}
-					onStop={() => setEnded(true)}
-					onNearEnd={() => {
-						setNearEnd(true);
-						onWatched?.();
-					}}
+			{/* Media — fills the ENTIRE card (owner 2026-08-16: full-image style),
+			    less the page's top where there is one (phase1326). */}
+			<Animated.View style={[filmBox, pictureStyle]}>
+				{card.videoUrl ? (
+					<CardVideo
+						watchId={card.id}
+						url={card.videoUrl}
+						poster={card.posterUrl ?? card.heroUrl}
+						isTop={isTop}
+						suspended={suspended || ended}
+						progress={progress}
+						scrubbing={scrubbing}
+						seekTo={seekTo}
+						stopAt={stopAt}
+						onStop={() => {
+							if (open) seekTo.value = 0;
+							else setEnded(true);
+						}}
+						onNearEnd={() => {
+							setNearEnd(true);
+							onWatched?.();
+						}}
+						/*
+						 * `cover`, unconditionally. NOT the measured `frameAspect` path:
+						 * that makes the fit a RUNTIME decision, and `mediaFit` returns
+						 * `contain` for any source wider than the frame — which uncovers
+						 * `CardVideo`'s blurred-poster backdrop, i.e. the "black gap" the
+						 * owner reported four times. A landscape source is cropped here,
+						 * deliberately; the fix if it ever matters is re-rendering that
+						 * row, not re-deriving the fit.
+						 */
+						fit="cover"
+					/>
+				) : (
 					/*
-					 * `cover`, unconditionally. NOT the measured `frameAspect` path:
-					 * that makes the fit a RUNTIME decision, and `mediaFit` returns
-					 * `contain` for any source wider than the frame — which uncovers
-					 * `CardVideo`'s blurred-poster backdrop, i.e. the "black gap" the
-					 * owner reported four times. A landscape source is cropped here,
-					 * deliberately; the fix if it ever matters is re-rendering that
-					 * row, not re-deriving the fit.
+					 * Same rule for the photo path. Only 1 of 8,679 communities has a
+					 * video, so ~every community card renders through HERE.
 					 */
-					fit="cover"
-				/>
-			) : (
-				/*
-				 * Same rule for the photo path. Only 1 of 8,679 communities has a
-				 * video, so ~every community card renders through HERE.
-				 */
-				<CardPhoto url={card.heroUrl} fit="cover" />
-			)}
+					<CardPhoto url={card.heroUrl} fit="cover" />
+				)}
+			</Animated.View>
 
 			{/* Top-LEFT: the place the film is on, in the COMMUNITY badge's old
 			    slot and its exact shape (phase174). The render worker used to
@@ -964,39 +1096,41 @@ export function CommunityFace({
 			    the scrim and the bar — a city's rail of parts — step out while
 			    it is up. */}
 			{showAround && around && (
-				<AroundPage
-					around={around}
-					poster={card.heroUrl}
-					mode={aroundMode}
-					level={aroundLevel}
-					arm={arm}
-					top={CORNER_INSET}
-					{...(onExplore
-						? {
-								more: {
-									target: EXPLORE_TAP_TARGET,
-									label: `Explore ${card.name}`,
-									lines: ["Explore", card.name],
-								},
-							}
-						: {})}
-					{...(deck
-						? {
-								deck: {
-									target: DECK_TAP_TARGET,
-									label:
-										deck.label === "Homes"
-											? `Homes for sale in ${card.name}`
-											: deck.accessibilityLabel,
-									lines: [
-										deck.label === "Homes" ? "Homes for sale" : "Communities",
-										`in ${card.name}`,
-									],
-									icon: deck.label === "Homes" ? "home" : "homes",
-								},
-							}
-						: {})}
-				/>
+				<View style={[filmBox, styles.afterFilm]} pointerEvents="box-none">
+					<AroundPage
+						around={around}
+						poster={card.heroUrl}
+						mode={aroundMode}
+						level={aroundLevel}
+						arm={arm}
+						top={CORNER_INSET}
+						{...(onExplore
+							? {
+									more: {
+										target: EXPLORE_TAP_TARGET,
+										label: `Explore ${card.name}`,
+										lines: ["Explore", card.name],
+									},
+								}
+							: {})}
+						{...(deck
+							? {
+									deck: {
+										target: DECK_TAP_TARGET,
+										label:
+											deck.label === "Homes"
+												? `Homes for sale in ${card.name}`
+												: deck.accessibilityLabel,
+										lines: [
+											deck.label === "Homes" ? "Homes for sale" : "Communities",
+											`in ${card.name}`,
+										],
+										icon: deck.label === "Homes" ? "home" : "homes",
+									},
+								}
+							: {})}
+					/>
+				</View>
 			)}
 
 			{/* Top-RIGHT: mute, save and share, three discs in one row
@@ -1042,19 +1176,33 @@ export function CommunityFace({
 					: {})}
 			/>
 
-			{/* Bottom scrim — transparent until ~55% down, then darkening to a
+			{/* Everything that stands on the film's lower edge. */}
+			<Animated.View
+				style={[filmBox, styles.onFoot, footStyle]}
+				pointerEvents="box-none"
+			>
+				{/* Bottom scrim — transparent until ~55% down, then darkening to a
 			    deep 0.92 at the bottom (owner 2026-08-19: 底部渐变 + 信息文字条,
 			    same as the listing card). */}
-			<LinearGradient
-				colors={["transparent", "rgba(0,0,0,0.5)", "rgba(0,0,0,0.92)"]}
-				locations={[0.55, 0.78, 1]}
-				start={{ x: 0, y: 0 }}
-				end={{ x: 0, y: 1 }}
-				style={[styles.scrim, showAround && styles.gone]}
-				pointerEvents="none"
-			/>
+				<Animated.View
+					style={[
+						styles.scrim,
+						styles.fromFoot,
+						scrimStyle,
+						showAround && styles.gone,
+					]}
+					pointerEvents="none"
+				>
+					<LinearGradient
+						colors={["transparent", "rgba(0,0,0,0.5)", "rgba(0,0,0,0.92)"]}
+						locations={[0.55, 0.78, 1]}
+						start={{ x: 0, y: 0 }}
+						end={{ x: 0, y: 1 }}
+						style={StyleSheet.absoluteFill}
+					/>
+				</Animated.View>
 
-			{/* Bottom info — the community name on a line of its own; the two
+				{/* Bottom info — the community name on a line of its own; the two
 			    buttons that shared it are the column above its right end
 			    (phase580).
 
@@ -1066,55 +1214,65 @@ export function CommunityFace({
 			    community label on top of the community name"). It came down from
 			    the top-left corner, which the place pill now owns. As an eyebrow
 			    it takes no width from the row, so the name keeps all of it. */}
-			<View
-				style={[
-					styles.info,
-					showAround && styles.gone,
-					(!!onExplore || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
-				]}
-			>
-				{subtitles.length > 0 ? (
-					// The narrator's words where the name was (phase990), one line
-					// filled to the width (phase997) — the worker cuts the lines to
-					// fit; one that runs over shrinks a little rather than wrap.
-					// Between two spoken lines the place is empty.
-					<View style={styles.subtitleBox} pointerEvents="none">
-						<NativeText
-							style={styles.subtitle}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-							minimumFontScale={SUBTITLE_MIN_SCALE}
-							accessibilityLiveRegion="polite"
-						>
-							{subtitle?.text ?? ""}
-						</NativeText>
-					</View>
-				) : nameOnFilm ? (
-					<View style={styles.tagRow}>
-						<Text style={styles.badgeLabel}>{tag}</Text>
-					</View>
-				) : null}
-				<View style={[styles.infoRow, !nameOnFilm && styles.gone]}>
-					<View style={styles.infoLeft}>
-						{/* ONE line, and a long name gives up size before letters
+				<View
+					style={[
+						styles.info,
+						showAround && styles.gone,
+						(exploreButton || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
+					]}
+				>
+					{subtitles.length > 0 ? (
+						// The narrator's words where the name was (phase990), one line
+						// filled to the width (phase997) — the worker cuts the lines to
+						// fit; one that runs over shrinks a little rather than wrap.
+						// Between two spoken lines the place is empty.
+						<View style={styles.subtitleBox} pointerEvents="none">
+							<NativeText
+								style={styles.subtitle}
+								numberOfLines={1}
+								adjustsFontSizeToFit
+								minimumFontScale={SUBTITLE_MIN_SCALE}
+								accessibilityLiveRegion="polite"
+							>
+								{subtitle?.text ?? ""}
+							</NativeText>
+						</View>
+					) : nameOnFilm ? (
+						<View style={styles.tagRow}>
+							<Text style={styles.badgeLabel}>{tag}</Text>
+						</View>
+					) : null}
+					<View style={[styles.infoRow, !nameOnFilm && styles.gone]}>
+						<View style={styles.infoLeft}>
+							{/* ONE line, and a long name gives up size before letters
 					    (phase404.12; owner, 2026-11-27, on "Sugarloaf Country /
 					    Club": 「名字太长两行不好看 控制在一行」). It wrapped to two
 					    lines from 2026-08-22, when a name that did not fit was cut
 					    — "Hidden Lakes at Sug…" — and his rule since 2026-09-07 is
 					    the one applied here: 「Don't cut the community name if it is
 					    too long, use smaller size instead」. */}
-						{onExplore ? (
-							<Pressable
-								onTouchStart={arm(EXPLORE_TAP_TARGET)}
-								onPress={tapSlot ? undefined : onExplore}
-								accessibilityRole="link"
-								accessibilityLabel={`Explore ${card.name}`}
-								hitSlop={12}
-								style={({ pressed }) => [
-									styles.nameLink,
-									pressed && styles.ctaPressed,
-								]}
-							>
+							{onExplore ? (
+								<Pressable
+									onTouchStart={arm(EXPLORE_TAP_TARGET)}
+									onPress={tapSlot ? undefined : onExplore}
+									accessibilityRole="link"
+									accessibilityLabel={`Explore ${card.name}`}
+									hitSlop={12}
+									style={({ pressed }) => [
+										styles.nameLink,
+										pressed && styles.ctaPressed,
+									]}
+								>
+									<Text
+										style={styles.name}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={NAME_MIN_SCALE}
+									>
+										{card.name}
+									</Text>
+								</Pressable>
+							) : (
 								<Text
 									style={styles.name}
 									numberOfLines={1}
@@ -1123,79 +1281,35 @@ export function CommunityFace({
 								>
 									{card.name}
 								</Text>
-							</Pressable>
-						) : (
-							<Text
-								style={styles.name}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={NAME_MIN_SCALE}
-							>
-								{card.name}
-							</Text>
-						)}
+							)}
+						</View>
 					</View>
+					{lines?.map((line, i) => (
+						<Text
+							key={line}
+							style={i === 0 ? styles.line : styles.lineQuiet}
+							numberOfLines={1}
+						>
+							{line}
+						</Text>
+					))}
 				</View>
-				{lines?.map((line, i) => (
-					<Text
-						key={line}
-						style={i === 0 ? styles.line : styles.lineQuiet}
-						numberOfLines={1}
-					>
-						{line}
-					</Text>
-				))}
-			</View>
 
-			{/* Explore and the place's own deck: round buttons with their words,
+				{/* Explore and the place's own deck: round buttons with their words,
 			    one over the other at the lower right, standing on the progress
 			    bar (phase580–581). Both are white (phase618; owner: 「都白色」).
 			    Explore is what breathes at 82%, and the LOWER of the two (phase583; owner: 「explore在下」),
 			    so it is in the same place on a card with one button and a card
 			    with two. */}
-			{/* On the page after the film both are in its head (phase690, 692). */}
-			{(!!onExplore || !!deck) && !showAround && (
-				<View style={styles.actions}>
-					{!!deck && (
-						<Pressable
-							onTouchStart={arm(DECK_TAP_TARGET)}
-							onPress={tapSlot ? undefined : deck.onPress}
-							accessibilityRole="button"
-							accessibilityLabel={deck.accessibilityLabel}
-							style={({ pressed }) => [
-								styles.action,
-								pressed && styles.ctaPressed,
-							]}
-						>
-							<View
-								style={[
-									styles.actionDisc,
-									showAround ? styles.actionDiscGreen : styles.actionDiscWhite,
-								]}
-							>
-								<ActionGlyph
-									name={deck.label === "Homes" ? "home" : "homes"}
-									color={showAround ? "#FFFFFF" : "#181B18"}
-								/>
-							</View>
-							<Text
-								style={[
-									styles.actionLabel,
-									showAround && styles.actionLabelInk,
-								]}
-								numberOfLines={1}
-							>
-								{deck.label}
-							</Text>
-						</Pressable>
-					)}
-					{!!onExplore && (
-						<Animated.View style={breathing}>
+				{/* On the page after the film both are in its head (phase690, 692). */}
+				{(exploreButton || !!deck) && !showAround && (
+					<View style={styles.actions}>
+						{!!deck && (
 							<Pressable
-								onTouchStart={arm(EXPLORE_TAP_TARGET)}
-								onPress={tapSlot ? undefined : onExplore}
+								onTouchStart={arm(DECK_TAP_TARGET)}
+								onPress={tapSlot ? undefined : deck.onPress}
 								accessibilityRole="button"
-								accessibilityLabel={`Explore ${card.name}`}
+								accessibilityLabel={deck.accessibilityLabel}
 								style={({ pressed }) => [
 									styles.action,
 									pressed && styles.ctaPressed,
@@ -1210,7 +1324,7 @@ export function CommunityFace({
 									]}
 								>
 									<ActionGlyph
-										name="explore"
+										name={deck.label === "Homes" ? "home" : "homes"}
 										color={showAround ? "#FFFFFF" : "#181B18"}
 									/>
 								</View>
@@ -1221,19 +1335,55 @@ export function CommunityFace({
 									]}
 									numberOfLines={1}
 								>
-									Explore
+									{deck.label}
 								</Text>
 							</Pressable>
-						</Animated.View>
-					)}
-				</View>
-			)}
+						)}
+						{exploreButton && (
+							<Animated.View style={breathing}>
+								<Pressable
+									onTouchStart={arm(EXPLORE_TAP_TARGET)}
+									onPress={tapSlot ? undefined : onExplore}
+									accessibilityRole="button"
+									accessibilityLabel={`Explore ${card.name}`}
+									style={({ pressed }) => [
+										styles.action,
+										pressed && styles.ctaPressed,
+									]}
+								>
+									<View
+										style={[
+											styles.actionDisc,
+											showAround
+												? styles.actionDiscGreen
+												: styles.actionDiscWhite,
+										]}
+									>
+										<ActionGlyph
+											name="explore"
+											color={showAround ? "#FFFFFF" : "#181B18"}
+										/>
+									</View>
+									<Text
+										style={[
+											styles.actionLabel,
+											showAround && styles.actionLabelInk,
+										]}
+										numberOfLines={1}
+									>
+										Explore
+									</Text>
+								</Pressable>
+							</Animated.View>
+						)}
+					</View>
+				)}
 
-			{/* Tour progress — one continuous line (phase1084; owner, 2026-12-20:
+				{/* Tour progress — one continuous line (phase1084; owner, 2026-12-20:
 			    「下面的进度条连续线条会好看吗」; it was a dash per place from
 			    2026-08-23). Still draggable, and a touch still names the place
 			    under the finger. Only for a card that actually plays something. */}
-			{/* A city film's parts: a rail down the card's left edge (the right
+				{/* A city film's parts: a rail down the card's left edge (the right
 			    until phase581, when Explore's buttons took that side), and a
 			    timeline read top to bottom. The line is the film's progress, a
 			    dot marks where one part hands over to the next, and each part's
@@ -1246,83 +1396,91 @@ export function CommunityFace({
 			    The planner keeps every section to 15% of the film
 			    (`MIN_SECTION_SHARE`), which is about 56pt of this rail: room for
 			    a word's line and a gap either side. */}
-			{!!card.videoUrl && byChapter && !showAround && (
-				<>
-					<LinearGradient
-						colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.22)", "transparent"]}
-						locations={[0, 0.2, 0.38]}
-						start={{ x: 0, y: 0 }}
-						end={{ x: 1, y: 0 }}
-						style={styles.scrim}
-						pointerEvents="none"
-					/>
-					<GestureDetector gesture={scrub}>
-						<View style={styles.rail} onLayout={onBarLayout}>
-							{chapters.map((c, i) => (
-								<View
-									key={`${c.name}-${c.endFraction}`}
-									style={[
-										styles.railCell,
-										{
-											flexGrow:
-												c.endFraction - (chapters[i - 1]?.endFraction ?? 0),
-										},
-									]}
-								>
-									<Text
+				{!!card.videoUrl && byChapter && !showAround && (
+					<Animated.View
+						style={[StyleSheet.absoluteFill, railStyle]}
+						pointerEvents={open ? "none" : "box-none"}
+					>
+						<LinearGradient
+							colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.22)", "transparent"]}
+							locations={[0, 0.2, 0.38]}
+							start={{ x: 0, y: 0 }}
+							end={{ x: 1, y: 0 }}
+							style={styles.scrim}
+							pointerEvents="none"
+						/>
+						<GestureDetector gesture={scrub}>
+							<View style={styles.rail} onLayout={onBarLayout}>
+								{chapters.map((c, i) => (
+									<View
+										key={`${c.name}-${c.endFraction}`}
 										style={[
-											styles.railWord,
-											i === chapterIndex && styles.railWordOn,
+											styles.railCell,
+											{
+												flexGrow:
+													c.endFraction - (chapters[i - 1]?.endFraction ?? 0),
+											},
 										]}
-										numberOfLines={1}
 									>
-										{c.name}
-									</Text>
+										<Text
+											style={[
+												styles.railWord,
+												i === chapterIndex && styles.railWordOn,
+											]}
+											numberOfLines={1}
+										>
+											{c.name}
+										</Text>
+									</View>
+								))}
+								<View style={styles.railTrack}>
+									<Animated.View style={[styles.railFill, railFill]} />
 								</View>
-							))}
-							<View style={styles.railTrack}>
-								<Animated.View style={[styles.railFill, railFill]} />
+								{chapters.slice(0, -1).map((c) => (
+									<RailDot
+										key={`dot-${c.endFraction}`}
+										progress={progress}
+										at={c.endFraction}
+									/>
+								))}
 							</View>
-							{chapters.slice(0, -1).map((c) => (
-								<RailDot
-									key={`dot-${c.endFraction}`}
-									progress={progress}
-									at={c.endFraction}
-								/>
-							))}
-						</View>
-					</GestureDetector>
-				</>
-			)}
-			{!!card.videoUrl && !showAround && (
-				<FrameCredit author={credit?.text} style={styles.frameCredit} />
-			)}
-			{!!card.videoUrl && !byChapter && !showAround && (
-				<GestureDetector gesture={scrub}>
-					{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
+						</GestureDetector>
+					</Animated.View>
+				)}
+				{!!card.videoUrl && !showAround && (
+					<FrameCredit author={credit?.text} style={styles.frameCredit} />
+				)}
+				{!!card.videoUrl && !byChapter && !showAround && (
+					<GestureDetector gesture={scrub}>
+						{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
 					    padding gives it a ~28pt band while the bar stays 3pt, which
 					    is why this view is transparent and the row inside is what
 					    you see. */}
-					<View style={styles.progressHit}>
-						{/* The place under the finger (owner 2026-08-22: "should show
+						<View style={styles.progressHit}>
+							{/* The place under the finger (owner 2026-08-22: "should show
 						    something when hover"). There is no hover on a phone, so
 						    it appears on TOUCH and follows the drag — a label that
 						    could only be summoned by a mouse would never be seen. */}
-						{scrubbedName !== null && scrubbedName !== "" && (
-							<View style={styles.scrubLabel}>
-								<Text style={styles.scrubLabelText} numberOfLines={1}>
-									{scrubbedName}
-								</Text>
-							</View>
-						)}
-						<View style={styles.progressRow} onLayout={onBarLayout}>
-							<View style={styles.dashTrack}>
-								<Animated.View style={[styles.dashFill, fill]} />
+							{scrubbedName !== null && scrubbedName !== "" && (
+								<View style={styles.scrubLabel}>
+									<Text style={styles.scrubLabelText} numberOfLines={1}>
+										{scrubbedName}
+									</Text>
+								</View>
+							)}
+							<View style={styles.progressRow} onLayout={onBarLayout}>
+								<View style={styles.dashTrack}>
+									<Animated.View style={[styles.dashFill, fill]} />
+								</View>
 							</View>
 						</View>
-					</View>
-				</GestureDetector>
-			)}
+					</GestureDetector>
+				)}
+			</Animated.View>
+
+			{page}
+			{/* The card's own edge: its foot is white on a white page. */}
+			{!!page && <View style={styles.edge} pointerEvents="none" />}
 		</View>
 	);
 }
@@ -1400,6 +1558,23 @@ const BOOKMARK_INK = "#181B18";
 
 const styles = StyleSheet.create({
 	face: { flex: 1, backgroundColor: redline.card, overflow: "hidden" },
+	filmBox: { position: "absolute", top: 0, left: 0, right: 0 },
+	/** The page after the film: over the place label, under the discs. */
+	afterFilm: { zIndex: 2 },
+	/** Under both. */
+	onFoot: { zIndex: 1 },
+	fromFoot: { transformOrigin: "bottom" },
+	/**
+	 * A point wide and a step darker than a hairline: a home's white foot over
+	 * the white tab bar once read as no card at all (phase546).
+	 */
+	edge: {
+		...StyleSheet.absoluteFill,
+		zIndex: 5,
+		borderWidth: 1,
+		borderColor: feedHeader.figureRule,
+		borderRadius: radii.card,
+	},
 	/**
 	 * Top-left. It held the COMMUNITY badge until phase174 and now holds the
 	 * PLACE the film is on — same corner, same inset, so nothing about the

@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
+- App: swipe up on a neighborhood's or a city's tour and everything about the place comes up inside the card: photos, facts, schools, prices. Or tap the little bar under the film. The film keeps playing on top, and swiping left or right goes to the next place with its details already open. Swipe down, or tap the film, to put it away. It takes the place of the round Explore button; the short walk-through shows it once. On phones with the next update
 - App: when a tour ends, Explore and Homes for sale (Communities, for a city) stay at the bottom of the card, in reach while you look through the places nearby. They were above the photos and easy to miss. On phones with the next update
 - The review console's Versions tab is one table now: a line for each thing that decides content, the version it is at, when that began, what it changed, and how many places are on it or behind it. A change that only reworded a question without changing what comes back no longer counts as a version, and how a place's facts are asked and worded is one line instead of two
 

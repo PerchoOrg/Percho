@@ -19,6 +19,10 @@
  * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
  * person who had seen the first draw of them, sees the fixed one.
  *
+ * `pullDone` (phase1326): the last step, the swipe up to the place's page, in
+ * the same way — who had finished the walk-through before it was in is shown
+ * that step alone.
+ *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
  * `/demos/app-subtraction-v1`): its three steps said what the buttons already
@@ -33,6 +37,8 @@ interface TutorialState {
 	done: boolean;
 	/** The one-thing-a-step walk-through (phase989), finished or skipped. */
 	stepsDone: boolean;
+	/** Its last step, the swipe up (phase1326), done or skipped. */
+	pullDone: boolean;
 	/** True once the persisted state has been read back from AsyncStorage. */
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
@@ -54,8 +60,9 @@ export const useTutorialStore = create<TutorialState>()(
 		(set) => ({
 			done: false,
 			stepsDone: false,
+			pullDone: false,
 			hydrated: false,
-			finish: () => set({ done: true, stepsDone: true }),
+			finish: () => set({ done: true, stepsDone: true, pullDone: true }),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
 			barSpot: null,
@@ -67,6 +74,7 @@ export const useTutorialStore = create<TutorialState>()(
 			partialize: (s) => ({
 				done: s.done,
 				stepsDone: s.stepsDone,
+				pullDone: s.pullDone,
 				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {

@@ -16,6 +16,19 @@ describe("the feed tutorial", () => {
 		expect(useTutorialStore.getState().done).toBe(true);
 	});
 
+	it("still owes the swipe up to who finished before it was a step", async () => {
+		useTutorialStore.setState({ pullDone: false });
+		await AsyncStorage.setItem(
+			"percho-v3:feed-tutorial:v4",
+			JSON.stringify({ state: { done: true, stepsDone: true }, version: 0 }),
+		);
+		await useTutorialStore.persist.rehydrate();
+		expect(useTutorialStore.getState().stepsDone).toBe(true);
+		expect(useTutorialStore.getState().pullDone).toBe(false);
+		useTutorialStore.getState().finish();
+		expect(useTutorialStore.getState().pullDone).toBe(true);
+	});
+
 	it("reads back what a build with the Search walk-through kept", async () => {
 		useTutorialStore.setState({ hydrated: false });
 		await AsyncStorage.setItem(

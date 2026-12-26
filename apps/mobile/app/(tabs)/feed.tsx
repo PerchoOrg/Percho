@@ -48,7 +48,10 @@ import { Text } from "../../components/Text";
 import { Alert } from "../../lib/lang/alert";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useSharedValue } from "react-native-reanimated";
+import Animated, {
+	useAnimatedStyle,
+	useSharedValue,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
 import {
@@ -59,6 +62,7 @@ import {
 } from "../../components/SwipeStack";
 import { TabBar } from "../../components/TabBar";
 import { AreaFace } from "../../components/cards/AreaFace";
+import { CardPage } from "../../components/cards/CardPage";
 import {
 	CHAPTER_TAP_TARGET,
 	CommunityFace,
@@ -90,12 +94,15 @@ import {
 	PicksSheet,
 } from "../../components/feed/QuestionSheets";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { useCardDrawer } from "../../hooks/use-card-drawer";
 import { useCfScores } from "../../hooks/use-cf-scores";
 import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
+import { useBackKey } from "../../lib/back-key";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
+import { cardPlace } from "../../lib/feed/card-page";
 import type {
 	FeedCardV3,
 	ListingCardV3,
@@ -166,6 +173,7 @@ import {
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	DRAWER_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
@@ -302,6 +310,9 @@ import { textStyles } from "../../theme/typography";
 
 /** How many of a deck's first stills are fetched before it is opened. */
 const DECK_STILLS_AHEAD = 2;
+
+/** Where an open card stops growing: this far under the status bar. */
+const DRAWER_TOP = 8;
 
 /**
  * Whether the deck deals homes: the build with listings, or a development
@@ -491,6 +502,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// The first-visit tutorial (`FeedTutorial`): owed once, then never again.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
 	const tutorialDone = useTutorialStore((s) => s.stepsDone);
+	const pullTaught = useTutorialStore((s) => s.pullDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
 
 	// BOTH stores must be read back before a deck is built, or the first render
@@ -1554,6 +1566,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		[],
 	);
 
+	/**
+	 * Where the card stage sits on the page, measured: the drawer grows the
+	 * card up from it, and the tutorial has to know where the card is.
+	 */
+	const [stageY, setStageY] = useState<number | null>(null);
+
 	const emitGesture = useCallback(
 		(type: "explore_tap" | "datapoint_tap", card: FeedCardV3) => {
 			noteInterest(card, type === "explore_tap" ? "explore" : "figure");
@@ -1572,10 +1590,57 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	);
 
 	/**
-	 * Where the card stage sits on the page, measured: the tutorial lights the
-	 * card's own controls and has to know where the card is.
+	 * The drawer (phase1326): the front card's Explore page, drawn up inside
+	 * the card. One for the deck — a page turned with it open lands on the next
+	 * card's page. Explore is said once a card and visit to the engine and once
+	 * an opening to the log, as the button's tap was; a card reached with the
+	 * drawer already open says nothing.
 	 */
-	const [stageY, setStageY] = useState<number | null>(null);
+	const topPlace = cardPlace(topCard);
+	/** The figure tapped over the card, whose sheet its page opens on. */
+	const [topic, setTopic] = useState<{
+		cardId: string;
+		key: string;
+		n: number;
+	} | null>(null);
+	/** One tapped while its page was shut: it waits for the page to be up. */
+	const byFigure = useRef<{ cardId: string; key: string | null } | null>(null);
+	const openSheet = useCallback((cardId: string, key: string) => {
+		setTopic((t) => ({ cardId, key, n: (t?.n ?? 0) + 1 }));
+	}, []);
+	const drawer = useCardDrawer({
+		front: topCard && (keys[activeIndex] ?? topCard.id),
+		cardHeight: page.cardHeight,
+		rise: (stageY ?? 0) - DRAWER_TOP,
+		on: topPlace !== null,
+		beforeOn: cardPlace(deck[activeIndex - 1]) !== null,
+		afterOn: cardPlace(deck[activeIndex + 1]) !== null,
+		onOpened: () => {
+			setPaused(false);
+			const figure = byFigure.current;
+			byFigure.current = null;
+			if (!figure) {
+				if (topCard) emitGesture("explore_tap", topCard);
+			} else if (figure.key && figure.cardId === topCard?.id) {
+				openSheet(figure.cardId, figure.key);
+			}
+		},
+	});
+	useBackKey(drawer.open && focused, () => drawer.setOpen(false));
+	/** What stands over the card gives way as the card grows over it. */
+	const { s: drawerAt, shape: drawerIs } = drawer;
+	const aboveStyle = useAnimatedStyle(() => {
+		const up = Math.min(
+			Math.max(drawerAt.value - drawerIs.reach, 0),
+			drawerIs.rise,
+		);
+		return {
+			opacity:
+				drawerIs.rise > 0 ? Math.max(0, 1 - (up / drawerIs.rise) * 1.3) : 1,
+			transform: [{ translateY: -up }],
+		};
+	});
+
 	/**
 	 * The tutorial is up: a first visit to the feed tab, once there is a card
 	 * to show it on and the launch animation is out of the way.
@@ -1584,12 +1649,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		!inPlace &&
 		launched &&
 		tutorialHydrated &&
-		!tutorialDone &&
+		!(tutorialDone && pullTaught) &&
 		stageY !== null &&
-		deck[activeIndex] !== undefined &&
-		// It points at a film's controls: the opening questions come first, and
-		// it waits for the first card that has them (phase759).
-		deck[activeIndex]?.kind !== "tradeoff";
+		// It points at a film's controls and ends on its page: the opening
+		// questions come first, and it waits for the first card that has them
+		// (phase759).
+		topPlace !== null;
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
 
@@ -1602,6 +1667,29 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const renderCard = useCallback(
 		(card: FeedCardV3, args: CardRenderArgs) => {
 			const isTop = args.role === "top";
+			// The place's page under its film (phase1326).
+			const place = cardPlace(card);
+			const { tapSlot } = args;
+			const ofPage = place
+				? {
+						drawer,
+						page: (
+							<CardPage
+								drawer={drawer}
+								front={isTop}
+								place={place}
+								width={args.cardWidth}
+								cardHeight={page.cardHeight}
+								topic={topic?.cardId === card.id ? topic : null}
+								pool={pool}
+								arm={(target) => () => {
+									if (tapSlot) tapSlot.value = { target };
+								}}
+								onOpenPage={() => router.push(`/${place.kind}/${place.slug}`)}
+							/>
+						),
+					}
+				: {};
 			// The corner's share (phase335, owner: "feed卡右上角分享按键") — a
 			// community, or a city with a page; no cell on any other card.
 			const share = shareTargetForCard(card)
@@ -1632,6 +1720,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								tapSlot={args.tapSlot}
 								deckGesture={args.deckGesture}
 								{...(toCity ? { onExplore: toCity } : {})}
+								{...ofPage}
 								{...deckOf(card)}
 								{...share}
 								onWatched={() => noteInterest(card, "watched")}
@@ -1704,6 +1793,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							/* Lets the progress bar's drag block the deck's swipe —
 							   without it the two race for the same gesture. */
 							deckGesture={args.deckGesture}
+							{...ofPage}
 							{...deckOf(card)}
 							{...share}
 							onWatched={() => noteInterest(card, "watched")}
@@ -1784,14 +1874,28 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			homesDeck,
 			skippedHere,
 			page.rows,
+			page.cardHeight,
 			inPlace,
 			questionTap,
+			drawer,
+			topic,
+			pool,
 		],
 	);
 
 	const onTapTarget = useCallback(
 		(target: string) => {
+			if (target === DRAWER_TAP_TARGET) {
+				drawer.setOpen(true);
+				return;
+			}
 			if (target === CARD_TAP_TARGET) {
+				// Over the open page the film is small, and a tap on it brings
+				// the whole of it back.
+				if (drawer.open) {
+					drawer.setOpen(false);
+					return;
+				}
 				const top = deckRef.current[activeIndex];
 				// Only a card with a film has anything to pause; a photo card
 				// showing a play glyph would promise a video it does not have.
@@ -2046,16 +2150,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						},
 					});
 				}
-				// The community card's "Why people love it →" link, rebuilt on
-				// 2026-08-14 to the listing card's design system, fires through the
-				// SAME tap target. Its destination is the community route, keyed by
-				// SLUG (see the `onExplore` comment on `CommunityFace` above).
-				if (top && top.kind === "community") {
-					emitGesture("explore_tap", top);
-					router.push(`/community/${top.slug}`);
-				}
-				// The city card's link, to the city's page (phase327).
-				if (top && top.kind === "area" && top.unit.citySlug) {
+				// A community's or a filmed city's page is inside its card
+				// (phase1326); the name on the film and the page after it are the
+				// ways to it that arm this target.
+				if (cardPlace(top)) {
+					drawer.setOpen(true);
+				} else if (top?.kind === "area" && top.unit.citySlug) {
 					emitGesture("explore_tap", top);
 					router.push(`/city/${top.unit.citySlug}`);
 				}
@@ -2075,6 +2175,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			chooseAnswer,
 			markSkipped,
 			undoQuestion,
+			drawer,
 		],
 	);
 
@@ -2206,7 +2307,18 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					explore !== null
 						? (cell) => {
 								if (card) emitGesture("datapoint_tap", card);
-								// The page opens on the part the figure belongs to.
+								// The page opens on the part the figure belongs to — inside
+								// the card where the card has it (phase1326).
+								if (card && card === topCard && topPlace) {
+									const key = cell.topic ?? null;
+									if (drawer.open) {
+										if (key) openSheet(card.id, key);
+									} else {
+										byFigure.current = { cardId: card.id, key };
+										drawer.setOpen(true);
+									}
+									return;
+								}
 								const params = {
 									slug: explore.slug,
 									...(cell.topic ? { open: cell.topic } : {}),
@@ -2309,7 +2421,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					 * is in front: a drag halfway to the next card is the two
 					 * blocks half and half, and the block lands with its card.
 					 */
-					<View style={styles.band}>
+					<Animated.View style={[styles.band, aboveStyle]}>
 						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
 							const card = sharing ? undefined : deck[k];
 							if (card === undefined && k !== activeIndex) return null;
@@ -2326,7 +2438,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								</FollowingBlock>
 							);
 						})}
-					</View>
+					</Animated.View>
 				)}
 				<View
 					style={[
@@ -2387,6 +2499,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							cardHeight={page.cardHeight}
 							cardGap={CARD_GAP}
 							capability={capability}
+							drawer={drawer}
 						/>
 					)}
 					{/*
@@ -2406,6 +2519,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				</View>
 				{/* The other quarter, under the card. */}
 				<View style={styles.foot} />
+				{/* The page's bar is 18 high and a finger is not: the room from the
+				    card's foot to the tab bar answers for it too. */}
+				{topPlace && stageY !== null && (
+					<Pressable
+						style={[styles.underCard, { top: stageY + page.cardHeight }]}
+						onPress={() => drawer.setOpen(!drawer.open)}
+						accessible={false}
+					/>
+				)}
 				{showTutorial && stageY !== null && (
 					<FeedTutorial
 						card={{
@@ -2415,6 +2537,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							height: page.cardHeight,
 						}}
 						shared={!!topCard && !!shareTargetForCard(topCard)}
+						lastOnly={tutorialDone}
+						opened={drawer.open}
 						onDone={finishTutorial}
 					/>
 				)}
@@ -2529,6 +2653,7 @@ const styles = StyleSheet.create({
 	/** The blocks, and the little room under the figures. */
 	band: { paddingBottom: BAND_FOOT },
 	foot: { flex: ROOM_BELOW },
+	underCard: { position: "absolute", left: GUTTER, right: GUTTER, bottom: 0 },
 	/**
 	 * The stage: the card's own box and nothing more, so `SwipeStack` finds no
 	 * slack to share out and the card rests at its top.

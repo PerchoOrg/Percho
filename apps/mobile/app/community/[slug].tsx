@@ -48,7 +48,7 @@
  * The sections above are what every other community still draws.
  */
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	ScrollView,
@@ -58,68 +58,35 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
-import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AgeMark } from "../../components/community/AgeMark";
-import { AlsoLike } from "../../components/community/AlsoLike";
+import { CommunityBody } from "../../components/community/CommunityBody";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
-import { CreditsFoot } from "../../components/community/CreditsFoot";
-import { ExploreBody } from "../../components/community/ExploreBody";
 import { NameBand } from "../../components/community/NameBand";
-import { NearbyChart } from "../../components/community/NearbyChart";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
-import { ReviewsSection } from "../../components/community/ReviewsSection";
-import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
-import { WrongOnPage } from "../../components/community/WrongOnPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useStatusBacking } from "../../components/page-bar/status-backing";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { communityDetailUrl } from "../../lib/api/base";
-import type {
-	CommunityDetailDTO,
-	CommunityReasonDTO,
-} from "../../lib/community/detail-dto";
+import type { CommunityDetailDTO } from "../../lib/community/detail-dto";
 import { listedFilms, playingFilm } from "../../lib/community/films";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
-import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
-import { useAuthStore } from "../../state/auth";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
-import { colors, radii } from "../../theme/tokens";
+import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /* The DTO moved to `lib/community/detail-dto.ts` in phase261 — the compare
    screen reads the same wire shape, and two hand-kept copies of one contract
    is the defect the two phases before it were about. */
-
-/** Reason row: the resident's own word, its glyph, and its evidence. */
-function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
-	return (
-		<View style={styles.row}>
-			<View style={styles.rowIcon}>
-				<RedlineIcon name={reason.icon} size={16} color={colors.ink} />
-			</View>
-			<View style={styles.rowText}>
-				<Text style={styles.rowLabel}>{reason.label}</Text>
-				{/*
-				 * No fallback line. A reason with no evidence renders as the label
-				 * alone — writing "resident-reported" under it would dress an
-				 * unevidenced claim as a cited one. 17.7% of communities resolve zero
-				 * facts and this is what they look like.
-				 */}
-				{!!reason.fact && <Text style={styles.rowFact}>{reason.fact}</Text>}
-			</View>
-		</View>
-	);
-}
 
 export default function CommunityWhyScreen() {
 	// `open` is set when the page is reached from a figure under the feed
@@ -162,22 +129,6 @@ export default function CommunityWhyScreen() {
 	// (owner 2026-08-20: "remove the save button on the top right for cards").
 	const saved = useSavedStore((s) => (data ? s.isSaved(data.id) : false));
 
-	// The signed-in user's own review, in any status — so the CTA can read
-	// "Edit your review" and a pending one can say so. Anon sees only approved
-	// rows, so this is skipped without a session.
-	const uid = useAuthStore((s) => s.session?.user.id);
-	const [myStatus, setMyStatus] = useState<ReviewStatus | null>(null);
-	useEffect(() => {
-		if (!uid || !data) return;
-		let alive = true;
-		fetchMyReview(uid, { kind: "community", id: data.id })
-			.then((mine) => alive && setMyStatus(mine?.status ?? null))
-			.catch(() => {});
-		return () => {
-			alive = false;
-		};
-	}, [uid, data]);
-
 	useEffect(() => {
 		if (!slug) return;
 		let alive = true;
@@ -195,31 +146,6 @@ export default function CommunityWhyScreen() {
 			alive = false;
 		};
 	}, [slug]);
-
-	/**
-	 * The interest chips, de-duplicated.
-	 *
-	 * `communities.interests` is scraped from Nextdoor verbatim and some
-	 * neighbourhoods list the same interest twice — Aberdeen carries "Home
-	 * Improvement & DIY" twice, which React reported as `Encountered two
-	 * children with the same key` and drew as two identical chips
-	 * (owner's device, 2026-09-06). The API de-duplicates now too
-	 * (`dedupeLabels` in `apps/web/lib/communities/detail.ts`); this stays
-	 * because the app talks to whatever version of the API is deployed, and a
-	 * duplicate on the wire must not be able to break this screen again.
-	 *
-	 * First occurrence wins: the order is Nextdoor's own ranking, which is the
-	 * evidence behind the "#N resident interest" sub-lines above.
-	 */
-	const interests = useMemo(() => {
-		const seen = new Set<string>();
-		return (data?.interests ?? []).filter((label) => {
-			const key = label.trim().toLowerCase();
-			if (key === "" || seen.has(key)) return false;
-			seen.add(key);
-			return true;
-		});
-	}, [data?.interests]);
 
 	if (error) {
 		return (
@@ -278,31 +204,7 @@ export default function CommunityWhyScreen() {
 		: data.videoPortrait === true;
 	// The picked film's own photos (phase626); the page's on an older API.
 	const photos = wallPhotos(film?.photos ? film : data);
-	// A researched community gets the one-screen page (phase339); the rest keep
-	// the sections below, which need nothing but the row.
 	const profile = data.profile;
-	const writeReview = () => {
-		if (!uid) {
-			router.push("/auth");
-			return;
-		}
-		router.push({
-			pathname: "/community/review",
-			params: { id: data.id, name: data.name },
-		});
-	};
-	// Photos and videos of the place, for its video (phase646).
-	const upload = () => {
-		if (!uid) {
-			router.push("/auth");
-			return;
-		}
-		router.push({
-			pathname: "/contribute",
-			params: { communityId: data.id, name: data.name },
-		});
-	};
-
 	return (
 		<View style={styles.root}>
 			<ScrollView
@@ -419,116 +321,7 @@ export default function CommunityWhyScreen() {
 						/>
 					)}
 
-					{profile && (
-						<ExploreBody
-							profile={profile}
-							place={{ name: data.name, slug: data.slug }}
-							segments={data.tourSegments}
-							open={open}
-							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
-							beforeResources={
-								<AlsoLike hereId={data.id} herePoint={data.center} />
-							}
-						/>
-					)}
-
-					{/* Three figures as numerals — the old label/value rows charted. */}
-					{!profile && (
-						<View style={styles.bandWrap}>
-							<StatBand stats={data.stats} />
-						</View>
-					)}
-
-					{/* Counts of real places, biggest first. The page's densest
-					    numbers, and the evidence under half the reasons below. */}
-					{!profile && (data.nearby?.length ?? 0) > 0 && (
-						<>
-							<Text style={styles.sectionHead}>What's nearby</Text>
-							<NearbyChart nearby={data.nearby ?? []} />
-						</>
-					)}
-
-					{/*
-					 * The card's three, in the card's order — `communityReasonsAll` is
-					 * the one ranking both surfaces use, so these are the exact tiles
-					 * the user just tapped. These keep their evidence lines: they are
-					 * the key insights the owner's 2026-09-05 note exempts from
-					 * "text is not preferred".
-					 */}
-					{!profile && data.topReasons.length > 0 && (
-						<>
-							<Text style={styles.sectionHead}>Why people love it</Text>
-							<View style={styles.card}>
-								{data.topReasons.map((r) => (
-									<ReasonRow key={r.label} reason={r} />
-								))}
-							</View>
-						</>
-					)}
-
-					{/*
-					 * Everything else the neighbourhood stated, as labels only. It was
-					 * an icon + label + sentence row each, which on a community stating
-					 * ten attributes is ten paragraphs of the page. The numbers those
-					 * sentences carried are charted above — no evidence left the page,
-					 * it stopped being narrated one line at a time.
-					 */}
-					{!profile && data.moreReasons.length > 0 && (
-						<>
-							<Text style={styles.sectionHead}>Also said by residents</Text>
-							<View style={styles.chips}>
-								{data.moreReasons.map((r) => (
-									<View key={r.label} style={styles.chip}>
-										<RedlineIcon name={r.icon} size={13} color={colors.ink2} />
-										<Text style={styles.chipTxt}>{r.label}</Text>
-									</View>
-								))}
-							</View>
-						</>
-					)}
-
-					{!profile && interests.length > 0 && (
-						<>
-							<Text style={styles.sectionHead}>What residents are into</Text>
-							{/*
-							 * Nextdoor's own per-neighbourhood order, so the ranking is
-							 * still readable off the row. The ordinal badges are gone
-							 * (owner 2026-09-05, "no need to show numbers") — position
-							 * already says what they said.
-							 */}
-							<View style={styles.chips}>
-								{interests.map((it) => (
-									<View key={it} style={styles.chip}>
-										<Text style={styles.chipTxt}>{it}</Text>
-									</View>
-								))}
-							</View>
-						</>
-					)}
-
-					{/* The three filmed neighbourhoods most like this one (phase469) —
-					    above Resources when the page has its cards; a page without
-					    them has no Resources either, so it sits above the reviews. */}
-					{!profile && <AlsoLike hereId={data.id} herePoint={data.center} />}
-
-					{/* Reviews, always at the foot, so the door to write one is always
-					    visible — an empty section beats a generated one (phase E). */}
-					<ReviewsSection
-						reviews={data.reviews}
-						myStatus={myStatus}
-						onWrite={writeReview}
-						onUpload={upload}
-					/>
-
-					<CreditsFoot
-						sources={
-							profile
-								? profile.sources.map((src) => src.name).join(" · ")
-								: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
-						}
-						google={data.photoCredits ?? []}
-					/>
-					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
+					<CommunityBody data={data} width={width} open={open} />
 				</View>
 			</ScrollView>
 			{status.backing}
@@ -561,56 +354,4 @@ const styles = StyleSheet.create({
 
 	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
-	bandWrap: { marginTop: 16 },
-	sectionHead: {
-		...textStyles.sectionHead,
-		color: colors.ink,
-		marginTop: 26,
-		marginBottom: 10,
-	},
-	card: {
-		backgroundColor: colors.surface,
-		borderRadius: radii.card,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-		paddingHorizontal: 14,
-	},
-	row: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 13,
-		borderBottomWidth: StyleSheet.hairlineWidth,
-		borderBottomColor: colors.border,
-	},
-	rowIcon: {
-		width: 32,
-		height: 32,
-		borderRadius: radii.pill,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	rowText: { flex: 1, minWidth: 0 },
-	rowLabel: { ...textStyles.headline, color: colors.ink },
-	rowFact: {
-		...textStyles.caption,
-		fontSize: 14,
-		color: colors.ink2,
-		marginTop: 3,
-	},
-
-	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-	chip: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		paddingHorizontal: 11,
-		paddingVertical: 7,
-		borderRadius: radii.pill,
-		backgroundColor: colors.surface,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-	},
-	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
 });
