@@ -132,15 +132,16 @@ export function AroundPage({
 	 * controls.
 	 *
 	 * Side by side since phase725 (owner: 「有点呆板 搞成左右两个按键」, his pick
-	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words on two
-	 * lines — half the width does not hold "Communities in Suwanee" on one.
-	 * `label` is read aloud; `lines` is what shows.
+	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its word. No
+	 * name since phase1330 (owner, on Coosawattee River Resort: 「不要写名字了
+	 * 太小了」) — it is over the card already, and a long one shrank the line.
+	 * `label` is read aloud, with the name; `word` is what shows.
 	 */
-	more?: { target: string; label: string; lines: [string, string] };
+	more?: { target: string; label: string; word: string };
 	deck?: {
 		target: string;
 		label: string;
-		lines: [string, string];
+		word: string;
 		icon: "home" | "homes";
 	};
 }) {
@@ -340,11 +341,11 @@ export function AroundPage({
 							<ActionGlyph name="explore" color={colors.onCard} />
 							<Text
 								style={[styles.wayText, styles.wayFirstText]}
-								numberOfLines={2}
+								numberOfLines={1}
 								adjustsFontSizeToFit
 								minimumFontScale={WAY_MIN_SCALE}
 							>
-								{more.lines.join("\n")}
+								{more.word}
 							</Text>
 						</View>
 					)}
@@ -358,11 +359,11 @@ export function AroundPage({
 							<ActionGlyph name={deck.icon} color={colors.accent} />
 							<Text
 								style={styles.wayText}
-								numberOfLines={2}
+								numberOfLines={1}
 								adjustsFontSizeToFit
 								minimumFontScale={WAY_MIN_SCALE}
 							>
-								{deck.lines.join("\n")}
+								{deck.word}
 							</Text>
 						</View>
 					)}
@@ -375,8 +376,8 @@ export function AroundPage({
 /** The height of the row of discs Watch again sits level with. */
 const CONTROL_H = 36;
 /**
- * How far a way on's words may shrink to keep a long name on its line: half
- * the page leaves about 110 pt for "Homes for sale" / "in Peachtree Corners".
+ * How far a way on's word may shrink on a narrow card: half of a 393 pt
+ * phone's leaves 109 pt, and "Homes for sale" at 17 is 108.
  */
 const WAY_MIN_SCALE = 0.8;
 /** How much of the picture shows under that row before the page is white. */
@@ -820,20 +821,21 @@ const styles = StyleSheet.create({
 		flex: 1,
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "center",
 		gap: 7,
 		height: WAY_H,
 		borderRadius: 10,
-		paddingHorizontal: 10,
+		paddingHorizontal: 8,
 		borderWidth: 1.5,
 		borderColor: colors.accent,
 		backgroundColor: colors.bg,
 	},
 	wayFirst: { backgroundColor: colors.accent },
 	wayText: {
-		flex: 1,
+		flexShrink: 1,
 		fontFamily: fonts.ui,
-		fontSize: 14,
-		lineHeight: 18,
+		fontSize: 17,
+		lineHeight: 22,
 		fontWeight: "600",
 		color: colors.accent,
 	},

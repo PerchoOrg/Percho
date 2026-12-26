@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 17:19 UTC — phase1330: the two buttons on the page after a film say one word each, larger
+
+**Objective**: owner 2026-12-26, a picture of Coosawattee River Resort's last page from his phone: 「不要写名字了 太小了」. phase1320's buttons held the place's name on a second line, and a long one shrank both lines.
+
+**Actions**: `AroundPage` — `more` / `deck` take a `word` in place of two `lines`; 17 pt on one line (14 on two), icon and word centred. "Explore", and "Homes for sale" or "Communities". VoiceOver still reads the name. `CommunityFace` passes them. The two patterns phase1320 added to `lang-words/cards.ts` for the named lines are out; the words alone were there. Playbook §4.5, RELEASE.
+
+**Checks**: `pnpm check` green. In a simulator build of this branch (iPhone 17e, 390 pt): Coosawattee River Resort's last page and its Homes button; Alpharetta's last page.
+
+**Next steps**: 「ota」 — narrow: phase1320 and this one's app files on the last update's tag, WITHOUT the drawer (phase1326), which he has put on hold (phase1329). The place card's 1 / 2 / 3 (`/demos/last-page-v2`) is still his to pick.
+
 ## 2026-12-26 16:47 UTC — phase1328: demo — the page covers the whole card, as the Facts sheet does (`/demos/swipe-up-explore-v7`)
 
 **Objective**: owner 2026-12-26, on the drawer in the app (phase1326, dev client): 「这样感觉不够focus 视频也被截断了 可以做成类似facts点击all的那种吗 滑动后完全遮挡？你觉得呢 给我demo看看」.
