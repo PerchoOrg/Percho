@@ -28,6 +28,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 16:16 UTC — phase1327: the 36 films planned anew that came to no more pictures, beside what is on show
+
+**Objective**: owner 2026-12-26: 「重做这部分」 of the films on show whose research was below v7 and that held under 22 pictures or ran under 75 s (104), then of the ones that got no board: 「36个出对比 我来审核」.
+
+**Actions**:
+- The redo (a one-off under launchd, `com.percho.redo-thin`, since taken out): each of the 104 researched anew on a new run, its new places' photographs fetched and read, planned by today's rules. A board was opened only where the new plan had more pictures and was not shorter (「只增不减」): 67 boards on /review (median 20 → 24 pictures, 70 → 88 s), 36 held back, 1 failed (Courtyards at Traditions: the plan's process died; its film is as it was).
+- `apps/web/public/demos/redo-not-richer-v1/` — the 36 held back, on show at the left and the new plan at the right, by how much longer the new one runs; a box a film and a line to send back naming the ones to take.
+- Also run the same day: every community below facts v4 asked alone (961) and put in plain words.
+
+**Decisions**: 19 of the 36 run ten seconds or more longer with no more pictures (the old films hold a picture 3.5 s, today's rules about 4). Whether that is "richer" is his to say, film by film, on the page.
+
+**Next steps**: on his line, a board is opened for each film he names (the plan is on its new run, in `~/.config/percho/session-notes/latest-samples-2026-12-25/out/redo.json`); the others stay as they are.
+
 ## 2026-12-26 11:07 UTC — phase1326: the drawer in the app — a place's Explore page inside its feed card (built, no OTA)
 
 **Objective**: owner 2026-12-26, off `/demos/swipe-up-explore-v6`: 「1」. Six demos led here (phase1316, 1317, 1319, 1321, 1322, 1324).
