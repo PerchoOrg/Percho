@@ -21,7 +21,6 @@ import {
   TRACK_KEYS,
   type TrackKey,
   currentVersion,
-  redoFrom,
   versionsOf,
 } from '@/lib/content/versions';
 import type { KindCoverage } from '@/lib/fmls-stats/coverage';
@@ -132,7 +131,10 @@ export function PipelineTable({
                       ))}
                       {late > 0 ? (
                         <Link
-                          href={queueHref(params, { tab: 'versions', one: undefined })}
+                          href={queueHref(params, {
+                            tab: 'versions',
+                            one: undefined,
+                          })}
                           className="ml-1 whitespace-nowrap font-semibold text-red-700 underline"
                         >
                           {mw.behind(late)}
@@ -188,7 +190,13 @@ function LevelLine({
       {[...MAKE_STATES].reverse().map((st) => (
         <Link
           key={st}
-          href={queueHref(params, { level, st, city: undefined, name: undefined, one: undefined })}
+          href={queueHref(params, {
+            level,
+            st,
+            city: undefined,
+            name: undefined,
+            one: undefined,
+          })}
           className={chip(on && params.st === st)}
         >
           {level === 'area' && st === 'show' ? mw.areaCut : mw.states[st]}{' '}
@@ -267,9 +275,9 @@ const RESEARCH_TRACK: Record<Level, TrackKey> = {
   area: 'area.research',
 };
 const FACTS_TRACK: Record<Level, TrackKey> = {
-  community: 'facts.ask',
-  city: 'city.facts.ask',
-  area: 'area.facts.ask',
+  community: 'facts',
+  city: 'city.facts',
+  area: 'area.facts',
 };
 const BOARD_TRACK: Record<Level, TrackKey> = {
   community: 'plan.rules',
@@ -277,13 +285,13 @@ const BOARD_TRACK: Record<Level, TrackKey> = {
   area: 'area.film.rules',
 };
 
-/** A version as a mark: green when it comes out as today's does, amber when an older way made it. */
+/** A version as a mark: green when it is today's, amber when an older one made it. */
 function Mark({ track, v, mw }: { track: TrackKey; v: number | undefined; mw: MakeWords }) {
   if (v === undefined) return <span className="text-ink2">{mw.none}</span>;
   return (
     <span
       className={`rounded-full px-1.5 font-semibold text-[11.5px] ${
-        v >= redoFrom(track) ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'
+        v >= currentVersion(track) ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'
       }`}
     >
       v{v}
@@ -335,7 +343,12 @@ export function PlaceTable({
   data,
   params,
   mw,
-}: { places: MakePlace[]; data: ProductionData; params: QueueParams; mw: MakeWords }) {
+}: {
+  places: MakePlace[];
+  data: ProductionData;
+  params: QueueParams;
+  mw: MakeWords;
+}) {
   const level = places[0]?.level ?? params.level ?? 'community';
   return (
     <div className={`${box} overflow-x-auto`}>
@@ -367,7 +380,10 @@ export function PlaceTable({
                 <td className="px-2 py-1.5 font-semibold">
                   {opens ? (
                     <Link
-                      href={queueHref(params, { one: p.id ?? undefined, page: params.page })}
+                      href={queueHref(params, {
+                        one: p.id ?? undefined,
+                        page: params.page,
+                      })}
                       className="text-green underline"
                     >
                       {p.name}
@@ -420,85 +436,171 @@ export function PlaceTable({
   );
 }
 
-/** Every version of every prompt and rule set, and how many places stand on each. */
+/** The level a track is of: its own, or every level's when more than one makes a part by it. */
+const TRACK_LEVEL = (() => {
+  const of = new Map<TrackKey, Set<Level>>();
+  for (const part of PARTS)
+    for (const level of PART_LEVELS) {
+      const at = part.at[level];
+      for (const t of [...(at?.tracks ?? []), ...Object.values(at?.stamps ?? {}).flat()]) {
+        const levels = of.get(t as TrackKey) ?? new Set<Level>();
+        of.set(t as TrackKey, levels);
+        levels.add(level);
+      }
+    }
+  return (key: TrackKey): Level | 'all' => {
+    const levels = [...(of.get(key) ?? [])];
+    return levels.length === 1 && levels[0] ? levels[0] : 'all';
+  };
+})();
+const VERSION_GROUPS = ['community', 'city', 'area', 'all'] as const;
+
+/**
+ * Every prompt and rule set as one table (owner 2026-12-26: 「版本tab能做成table的
+ * 形式便于阅读吗」; a box a track until phase1315): a line each — the version it
+ * stands at, when that began, what it changed, and how many places are on it
+ * or behind it. A track's older versions open under its line.
+ */
 export function VersionsTab({
   data,
   w,
   mw,
 }: { data: ProductionData; w: ReviewWords; mw: MakeWords }) {
+  const th = 'px-2 py-1.5 font-medium';
+  const num = 'px-2 py-1.5 text-right tabular-nums';
   return (
     <>
       <p className="mt-0 mb-3 text-[13px] text-ink2">{mw.versionsHint}</p>
-      {TRACK_KEYS.map((key) => {
-        const track = TRACKS[key];
-        const counts = new Map((data.census[key] ?? []).map((c) => [c.v, c]));
-        const rows = [...versionsOf(key)].reverse();
-        const from = redoFrom(key);
-        return (
-          <section key={key} className={`${box} mb-3 p-3`}>
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-semibold text-[15px]">{said(mw.lang, track)}</span>
-              <span className="text-[12px] text-ink2">
-                {track.kind === 'prompt' ? mw.prompt : mw.rules} · {key}
-              </span>
-            </div>
-            <table className="mt-2 w-full text-[13px]">
-              <thead>
-                <tr className="text-left text-[12px] text-ink2">
-                  <th className="w-12 py-1 font-medium" />
-                  <th className="w-36 py-1 font-medium">{mw.since}</th>
-                  <th className="py-1 font-medium">{mw.changed}</th>
-                  <th className="w-20 py-1 text-right font-medium">{mw.onShow}</th>
-                  <th className="w-20 py-1 text-right font-medium">{mw.allPlaces}</th>
+      <div className={`${box} overflow-x-auto`}>
+        <table className="w-full min-w-[860px] text-[13px]">
+          <thead>
+            <tr className="border-line border-b text-left text-[12px] text-ink2">
+              <th className={th}>{mw.item}</th>
+              <th className={`${th} w-14`}>{mw.version}</th>
+              <th className={`${th} w-28`}>{mw.since}</th>
+              <th className={th}>{mw.changed}</th>
+              <th className={`${th} w-16 text-right`}>{mw.onShow}</th>
+              <th className={`${th} w-16 text-right`}>{mw.behindCol}</th>
+              <th className={`${th} w-20 text-right`}>{mw.allPlaces}</th>
+            </tr>
+          </thead>
+          {VERSION_GROUPS.map((group) => {
+            const keys = TRACK_KEYS.filter((k) => TRACK_LEVEL(k) === group);
+            if (keys.length === 0) return null;
+            return (
+              <tbody key={group}>
+                <tr className="border-line border-t bg-bg">
+                  <td colSpan={7} className="px-2 py-1 font-semibold text-[12.5px]">
+                    {group === 'all' ? mw.everyLevel : mw.levels[group]}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => {
-                  const c = counts.get(r.v);
+                {keys.map((key) => {
+                  const track = TRACKS[key];
+                  const versions = versionsOf(key);
+                  const now = versions.at(-1);
+                  const counts = new Map((data.census[key] ?? []).map((c) => [c.v, c]));
+                  const at = now ? counts.get(now.v) : undefined;
+                  const late = behind(data.census[key], key);
+                  const lateAll = [...counts.values()]
+                    .filter((c) => c.v > 0 && c.v < (now?.v ?? 0))
+                    .reduce((n, c) => n + c.all, 0);
+                  const older = [...versions].reverse().slice(1);
                   return (
-                    <tr key={r.v} className="border-line border-t align-top">
-                      <td className="py-1">
-                        <span
-                          className={`rounded-full px-1.5 font-semibold text-[11.5px] ${
-                            r.v >= from ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'
-                          }`}
-                        >
-                          v{r.v}
+                    <tr key={key} className="border-line border-t align-top">
+                      <td className="px-2 py-1.5">
+                        <div className="font-semibold">{said(mw.lang, track)}</div>
+                        <div className="text-[11.5px] text-ink2">
+                          {track.kind === 'prompt' ? mw.prompt : mw.rules} · {key}
+                        </div>
+                      </td>
+                      <td className="px-2 py-1.5">
+                        <span className="rounded-full bg-green px-1.5 font-semibold text-[11.5px] text-white">
+                          v{now?.v ?? 0}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap py-1 pr-3 text-ink2">
-                        {r.since.replace('T', ' ')}
+                      <td className="whitespace-nowrap px-2 py-1.5 text-ink2">
+                        {now?.since.replace('T', ' ')}
                       </td>
-                      <td className="py-1">
-                        {w.promptChange(r)}
-                        {r.noRedo ? <span className="text-ink2"> · {mw.sameResult}</span> : null}
+                      <td className="px-2 py-1.5">
+                        {now ? w.promptChange(now) : null}
+                        {older.length > 0 || counts.get(0) || now?.same?.length ? (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-[12px] text-green">
+                              {older.length > 0 ? mw.history(older.length) : mw.more}
+                            </summary>
+                            {(now?.same ?? []).map((s) => (
+                              <div key={s.since + s.en} className="mt-0.5 text-[12px] text-ink2">
+                                {mw.sameWording} {s.since.replace('T', ' ')} — {w.promptChange(s)}
+                              </div>
+                            ))}
+                            <table className="mt-1 w-full text-[12.5px]">
+                              <tbody>
+                                {older.map((r) => (
+                                  <tr key={r.v} className="border-line border-t align-top">
+                                    <td className="w-10 py-1">
+                                      <span className="rounded-full bg-amber-100 px-1.5 font-semibold text-[11px] text-amber-900">
+                                        v{r.v}
+                                      </span>
+                                    </td>
+                                    <td className="w-28 whitespace-nowrap py-1 pr-2 text-ink2">
+                                      {r.since.replace('T', ' ')}
+                                    </td>
+                                    <td className="py-1">
+                                      {w.promptChange(r)}
+                                      {(r.same ?? []).map((s) => (
+                                        <div key={s.since + s.en} className="text-[12px] text-ink2">
+                                          {mw.sameWording} {s.since.replace('T', ' ')} —{' '}
+                                          {w.promptChange(s)}
+                                        </div>
+                                      ))}
+                                    </td>
+                                    <td
+                                      className={`w-24 whitespace-nowrap py-1 text-right ${counts.get(r.v)?.show ? 'font-semibold text-red-700' : 'text-ink2'}`}
+                                    >
+                                      {mw.onShow} {counts.get(r.v)?.show ?? 0}
+                                    </td>
+                                    <td className="w-24 whitespace-nowrap py-1 text-right text-ink2">
+                                      {mw.allPlaces} {counts.get(r.v)?.all ?? 0}
+                                    </td>
+                                  </tr>
+                                ))}
+                                {counts.get(0) ? (
+                                  <tr className="border-line border-t">
+                                    <td className="py-1 text-ink2">v0</td>
+                                    <td />
+                                    <td className="py-1 text-ink2">{mw.before}</td>
+                                    <td className="whitespace-nowrap py-1 text-right text-ink2">
+                                      {mw.onShow} {counts.get(0)?.show ?? 0}
+                                    </td>
+                                    <td className="whitespace-nowrap py-1 text-right text-ink2">
+                                      {mw.allPlaces} {counts.get(0)?.all ?? 0}
+                                    </td>
+                                  </tr>
+                                ) : null}
+                              </tbody>
+                            </table>
+                          </details>
+                        ) : null}
+                        {counts.size === 0 ? (
+                          <div className="mt-0.5 text-[12px] text-ink2">{mw.notStamped}</div>
+                        ) : null}
                       </td>
-                      <td
-                        className={`py-1 text-right ${r.v < from && c?.show ? 'font-semibold text-red-700' : ''}`}
-                      >
-                        {c?.show ?? 0}
+                      <td className={num}>{at?.show ?? 0}</td>
+                      <td className={`${num} ${late ? 'font-semibold text-red-700' : 'text-ink2'}`}>
+                        {late}
                       </td>
-                      <td className="py-1 text-right text-ink2">{c?.all ?? 0}</td>
+                      <td className={`${num} text-ink2`}>
+                        {at?.all ?? 0}
+                        {lateAll ? ` + ${lateAll}` : ''}
+                      </td>
                     </tr>
                   );
                 })}
-                {counts.get(0) ? (
-                  <tr className="border-line border-t">
-                    <td className="py-1 text-ink2">v0</td>
-                    <td className="py-1" />
-                    <td className="py-1 text-ink2">{mw.before}</td>
-                    <td className="py-1 text-right text-ink2">{counts.get(0)?.show ?? 0}</td>
-                    <td className="py-1 text-right text-ink2">{counts.get(0)?.all ?? 0}</td>
-                  </tr>
-                ) : null}
               </tbody>
-            </table>
-            {counts.size === 0 ? (
-              <div className="mt-1 text-[12.5px] text-ink2">{mw.notStamped}</div>
-            ) : null}
-          </section>
-        );
-      })}
+            );
+          })}
+        </table>
+      </div>
     </>
   );
 }

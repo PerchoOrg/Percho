@@ -52,7 +52,16 @@ export interface MakeWords {
   current: string;
   before: string;
   notStamped: string;
-  sameResult: string;
+  /** Before a later wording of a version: the part it asks for is the same. */
+  sameWording: string;
+  item: string;
+  version: string;
+  /** Places on show made by an older version. */
+  behindCol: string;
+  everyLevel: string;
+  history: (n: number) => string;
+  /** Opens a track's line when it has no earlier version, only rewordings or unversioned places. */
+  more: string;
 }
 
 const en: MakeWords = {
@@ -115,7 +124,7 @@ const en: MakeWords = {
   noResearch: 'No research is kept for this place.',
   everyState: 'All',
   versionsHint:
-    'Every prompt and rule set that decides content. “On show” counts places whose film is on show, by the run that film was cut from.',
+    'Every prompt and rule set that decides content, a line each. A version is a change that makes the part come out otherwise; a rewording that asks the same is listed under its version. “On show” counts places whose film is on show, by the run that film was cut from; “All places” adds the ones on older versions after the +.',
   prompt: 'prompt',
   rules: 'rules',
   since: 'Since',
@@ -125,7 +134,13 @@ const en: MakeWords = {
   current: 'now',
   before: 'before versions were kept',
   notStamped: 'No place has a record of this yet.',
-  sameResult: 'nothing to redo for it',
+  sameWording: 'same version, reworded',
+  item: 'What',
+  version: 'Now',
+  behindCol: 'Behind',
+  everyLevel: 'Every level',
+  history: (n) => `Earlier versions (${n})`,
+  more: 'More',
 };
 
 const zh: MakeWords = {
@@ -188,7 +203,7 @@ const zh: MakeWords = {
   noResearch: '这个地方没有保存的调研。',
   everyState: '全部',
   versionsHint:
-    '每一个决定内容的 prompt 和规则。「已上线」只数片子在线上的地方，按那部片子所用的那次 run 算。',
+    '每一个决定内容的 prompt 和规则，一行一项。「版本」指做出来的东西会不一样的改动；只是换措辞、结果一样的，列在所属版本下面，不单独算。「已上线」只数片子在线上的地方，按那部片子所用的那次 run 算；「全部地方」里 + 后面是还在旧版本上的。',
   prompt: 'prompt',
   rules: '规则',
   since: '开始于',
@@ -198,7 +213,13 @@ const zh: MakeWords = {
   current: '当前',
   before: '开始记版本之前',
   notStamped: '还没有任何地方有这一项的记录。',
-  sameResult: '已做的不用为它重做',
+  sameWording: '同一版，改过措辞',
+  item: '项',
+  version: '现在',
+  behindCol: '落后',
+  everyLevel: '各层通用',
+  history: (n) => `更早的版本（${n}）`,
+  more: '更多',
 };
 
 export const makeWordsOf = (lang: ReviewLang): MakeWords => (lang === 'zh' ? zh : en);

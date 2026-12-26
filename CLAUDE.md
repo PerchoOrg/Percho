@@ -503,13 +503,17 @@ change the size of what it changes. The map is `apps/web/lib/content/parts.ts`
    only new research makes a film again. A passed board is never planned
    again.
 2. **Every prompt and rule set has versions** (`apps/web/lib/content/versions.ts`).
-   Change what a prompt asks and `versions.test.ts` fails until the wording
-   has a row: the next number, the moment, what changed, in English and
-   Chinese. Change what a film or a page comes out as by RULES (a plan rule, a
-   page rule) and add the row by hand, in the same commit. Mark the row
-   `noRedo` when a place made with the version before comes out the same: no
-   place is counted behind for it. A step writes the version it worked with
-   to `content_stamps`; never write a stamp for work that was not done.
+   A VERSION is a change that makes the part come out otherwise (owner
+   2026-12-26). Change what a prompt asks and `versions.test.ts` fails until
+   the wording has a row, in English and Chinese: the next number where the
+   part comes out otherwise; a `same` entry under the version it belongs to
+   where it does not (a rule also held where the part is read, a call split
+   in two, something moved to a step of its own) — that is no version, and no
+   place is behind for it. What changes another part belongs in that part's
+   track, not here. Change what a film or a page comes out as by RULES (a plan
+   rule, a page rule) and add the row by hand, in the same commit. A step
+   writes the version it worked with to `content_stamps`; never write a stamp
+   for work that was not done.
 3. **A new version is for new content.** Places already made stay as they are
    until the owner orders that part made again, quoted by count and price
    first. "Which places are behind version N of part X" is a read of the

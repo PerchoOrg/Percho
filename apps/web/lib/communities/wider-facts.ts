@@ -30,8 +30,8 @@
  * has seen what comes back.
  *
  * PURE. Change what an ask says and `versions.test.ts` wants a new row for
- * its track (`city.facts.ask`, `area.facts.ask`; the wording rules are
- * `city.facts.words`, `area.facts.words`).
+ * its track (`city.facts`, `area.facts`: the ask and the plain-words pass are
+ * one track a level since phase1315).
  */
 import {
   NOT_WORTH_A_LINE,
@@ -264,7 +264,14 @@ const AREA_NOT_WORTH = `- It is so of nearly every large metro area in the count
 /** How a level's facts are spoken of in the wording pass, and the key each is named by in its JSON. */
 export const FACTS_WORDS: Record<
   FactsLevel,
-  { things: string; a: string; key: string; rules: string; notWorth: string; partial: string }
+  {
+    things: string;
+    a: string;
+    key: string;
+    rules: string;
+    notWorth: string;
+    partial: string;
+  }
 > = {
   community: {
     things: 'neighbourhoods',

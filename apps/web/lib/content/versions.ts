@@ -21,12 +21,30 @@
  * (`stamps.ts`); what was made before this file existed is given one by the
  * moment it was made (`versionAt`), 0 when that is before a track's first.
  *
+ * A VERSION is a change that makes the part come out otherwise (phase1315).
+ * Owner 2026-12-26, of five rows in the research's history that only changed
+ * how the facts were asked inside its prompt: 「这些都是关于facts的 不是关于
+ * research本身 对research来讲是同一个版本？」. A wording that asks the same of
+ * the part — a rule also held where the part is read, a call split in two,
+ * something moved to a step of its own — is kept under the version it belongs
+ * to (`same`) and is no number of its own. So a place below a track's newest
+ * version is, always, a place whose part would come out otherwise today.
+ *
  * Every prompt a step asks with has its track (phase1310). The test reads
  * every file that sends one and fails on a file no track is named for
  * (`ASKS` there): a step that begins to ask gets a track here, a builder the
  * test can import, and a sample in `ASKED_TODAY`.
  */
 import { RESEARCH_VERSIONS } from '@/lib/ai/research-versions';
+
+/** A later wording of a version: the part it asks for is the same. */
+export interface Wording {
+  /** The key of its prompt, where it is known. */
+  key?: string;
+  since: string;
+  en: string;
+  zh: string;
+}
 
 export interface Version {
   v: number;
@@ -37,12 +55,8 @@ export interface Version {
   /** What changed from the one before, as /review says it. */
   en: string;
   zh: string;
-  /**
-   * The part comes out the same for a place made with the version before: the
-   * change moved something elsewhere, or tightened a rule that is also held
-   * where the part is read. No place is behind for it (`redoFrom`).
-   */
-  noRedo?: true;
+  /** Its later wordings, oldest first. The newest of them is the prompt as it is asked today. */
+  same?: readonly Wording[];
 }
 
 export interface Track {
@@ -62,57 +76,53 @@ export const TRACKS = {
     // Kept where phase1297 put them: /review reads a version off a run's stored prompt.
     versions: RESEARCH_VERSIONS,
   },
-  'facts.ask': {
+  // How the facts are asked for and how they are put in plain words are one
+  // thing (owner 2026-12-26: 「facts怎么问 和白话改写本质一回事 应该合并一起 然后
+  // track版本」): one track, its key the ask's prompt and the two of the
+  // plain-words pass together. Two tracks until phase1315.
+  facts: {
     kind: 'prompt',
-    en: 'Facts: how they are asked for',
-    zh: 'Facts：怎么问',
+    en: 'Facts: how they are asked for and put in plain words',
+    zh: 'Facts：怎么问、怎么改成白话',
     versions: [
       {
         v: 1,
         since: '2026-12-23',
-        en: 'Asked inside the research: up to 3 a side, each with its source.',
-        zh: '夹在调研里问：每边最多 3 条，都带来源。',
+        en: 'Asked inside the research: up to 3 good to know and 3 trade-offs, each with its source, printed as found.',
+        zh: '夹在调研里问：好处、取舍各最多 3 条，都带来源，原样放上页面。',
+        same: [
+          {
+            since: '2026-12-23',
+            en: 'A fact never calls a school “zoned” or “assigned”.',
+            zh: '不说学校是「划片」或「指定」的。',
+          },
+        ],
       },
       {
         v: 2,
-        since: '2026-12-25T09:54',
-        en: 'By the agreed list of seven things to look for, up to 5 a side; still inside the research.',
-        zh: '按约定的七项清单逐项找，每边最多 5 条；仍夹在调研里。',
-      },
-      {
-        v: 3,
-        key: '3b4b371',
-        since: '2026-12-25T18:07',
-        en: 'An ask of its own, out of the research; the same list.',
-        zh: '单独问一次，不再夹在调研里；清单不变。',
-      },
-    ],
-  },
-  'facts.words': {
-    kind: 'prompt',
-    en: 'Facts: how they are put in plain words',
-    zh: 'Facts：白话改写',
-    versions: [
-      {
-        v: 1,
         since: '2026-12-25T08:10',
-        en: 'In everyday words; a fact judged unimportant was dropped.',
+        en: 'Put in everyday words; a fact judged unimportant was dropped.',
         zh: '改成大白话；被判为不重要的直接丢掉。',
       },
       {
-        v: 2,
+        v: 3,
         since: '2026-12-25T09:54',
-        en: 'The agreed standard: left out for two reasons only (true of nearly every neighbourhood, means nothing to someone living there).',
-        zh: '约定的标准：只有两种情况不放（几乎每个小区都这样、对住户没意义）。',
+        en: 'By the agreed list of seven things to look for, up to 5 a side; left off the page for two reasons only (true of nearly every neighbourhood, means nothing to someone living there).',
+        zh: '按约定的七项清单逐项找，每边最多 5 条；只有两种情况不放（几乎每个小区都这样、对住户没意义）。',
+        same: [
+          {
+            since: '2026-12-25T17:45',
+            en: 'Nothing is dropped: every fact is worded and kept, the two reasons are marks. A page prints the same.',
+            zh: '什么都不丢：每条都改写并保存，两种情况只做标记。页面上显示的不变。',
+          },
+        ],
       },
       {
-        v: 3,
-        key: 'fd1d800',
-        since: '2026-12-25T17:45',
-        en: 'Nothing is dropped: every fact is worded and kept, the two reasons are marks.',
-        zh: '什么都不丢：每条都改写并保存，两种情况只做标记。',
-        // What a page prints is the same: the facts off it are now kept beside it.
-        noRedo: true,
+        v: 4,
+        key: 'cf4aee0',
+        since: '2026-12-25T18:07',
+        en: 'An ask of its own, out of the research; the same list and the same words.',
+        zh: '单独问一次，不再夹在调研里；清单和改写标准不变。',
       },
     ],
   },
@@ -126,22 +136,20 @@ export const TRACKS = {
         since: '2026-12-05',
         en: 'One sentence a resident would say: what it is and what you use it for.',
         zh: '住户会说的一句话：是什么、拿来做什么。',
-      },
-      {
-        v: 2,
-        since: '2026-12-06',
-        en: 'A city’s own places are written the same way.',
-        zh: '城市自己的地方也这样写。',
-        noRedo: true,
-      },
-      {
-        v: 3,
-        key: 'd2eacad',
-        since: '2026-12-24T06:56',
-        en: 'A school’s sentence never says whose school it is.',
-        zh: '学校那句不说归谁上。',
-        // Older sentences are cleaned where they are read (`school-note.ts`, phase1226).
-        noRedo: true,
+        same: [
+          {
+            since: '2026-12-06',
+            en: 'A city’s own places are written the same way.',
+            zh: '城市自己的地方也这样写。',
+          },
+          {
+            key: 'd2eacad',
+            since: '2026-12-24T06:56',
+            // Older sentences are cleaned where they are read (`school-note.ts`, phase1226).
+            en: 'A school’s sentence never says whose school it is; older ones are cleaned where they are read.',
+            zh: '学校那句不说归谁上；旧的句子在读取时清理。',
+          },
+        ],
       },
     ],
   },
@@ -358,7 +366,7 @@ export const TRACKS = {
     kind: 'prompt',
     en: 'Photo reading as a photo reaches a film: opener or closer, people, signs, pairs',
     zh: '入片读图：适合开场还是收尾、有没有人、招牌、远近配对',
-    // The numbers are `CURATOR_VERSION`'s (curator.ts): a photo's reading is kept under it.
+    // The numbers are the curator's (curator.ts): a reading kept under `CURATOR_READS_FROM` or later stands.
     versions: [
       { v: 1, since: '2026-08-17', en: 'The first curator.', zh: '第一版。' },
       {
@@ -373,14 +381,14 @@ export const TRACKS = {
         since: '2026-08-17',
         en: 'Words stamped onto a photo (a camera’s mark, a date) are found.',
         zh: '找出后加在照片上的字（相机水印、日期）。',
-      },
-      {
-        v: 4,
-        key: '4fba7fc',
-        since: '2026-12-25T21:50',
-        en: 'No line of narration is asked for with the reading: nothing spoke it. Readings kept under 3 stand.',
-        zh: '读图时不再顺手写一句旁白（没人用）。第 3 版的读图结果继续有效。',
-        noRedo: true,
+        same: [
+          {
+            key: '4fba7fc',
+            since: '2026-12-25T21:50',
+            en: 'No line of narration is asked for with the reading: nothing spoke it. The readings stand.',
+            zh: '读图时不再顺手写一句旁白（没人用）。读图结果不变。',
+          },
+        ],
       },
     ],
   },
@@ -450,31 +458,17 @@ export const TRACKS = {
       },
     ],
   },
-  'city.facts.ask': {
+  'city.facts': {
     kind: 'prompt',
-    en: 'A city’s facts: how they are asked for',
-    zh: '城市 Facts：怎么问',
+    en: 'A city’s facts: how they are asked for and put in plain words',
+    zh: '城市 Facts：怎么问、怎么改成白话',
     versions: [
       {
         v: 1,
-        key: 'a49266d',
+        key: '2f6b914',
         since: '2026-12-25T22:08',
-        en: 'An ask of its own after the city’s figures: eight things to look for that the next city over does not have, five a side; told what the page prints already.',
-        zh: '在城市底数之后单独问：按八项清单找「隔壁城市没有的」，每边最多 5 条；告诉它页面上已有什么，不重复。',
-      },
-    ],
-  },
-  'city.facts.words': {
-    kind: 'prompt',
-    en: 'A city’s facts: how they are put in plain words',
-    zh: '城市 Facts：白话改写',
-    versions: [
-      {
-        v: 1,
-        key: '4715de5',
-        since: '2026-12-25T22:08',
-        en: 'The community’s two runs, with a city’s examples; left out when true of nearly every city near it.',
-        zh: '沿用 community 的两轮改写，换成城市的例子；「附近每个城市都这样」的不放。',
+        en: 'An ask of its own after the city’s figures: eight things to look for that the next city over does not have, five a side; told what the page prints already. In plain words by the community’s two runs, with a city’s examples; left out when true of nearly every city near it.',
+        zh: '在城市底数之后单独问：按八项清单找「隔壁城市没有的」，每边最多 5 条；告诉它页面上已有什么，不重复。白话改写沿用 community 的两轮，换成城市的例子；「附近每个城市都这样」的不放。',
       },
     ],
   },
@@ -488,17 +482,16 @@ export const TRACKS = {
         since: '2026-12-09T08:30',
         en: 'Rankings, history, plans, ranked schools and graduation rates, each with its page and the words on it that say so.',
         zh: '排名、历史、规划、有排名的学校、毕业率，每条都带出处页面和原文。',
+        same: [
+          {
+            since: '2026-12-09T08:53',
+            en: 'Asked in two calls, the place and its schools: one answer had run past its limit.',
+            zh: '拆成两次问（城市本身、学校）：一次问完答案会被截断。',
+          },
+        ],
       },
       {
         v: 2,
-        since: '2026-12-09T08:53',
-        en: 'Asked in two calls, the place and its schools: one answer had run past its limit.',
-        zh: '拆成两次问（城市本身、学校）：一次问完答案会被截断。',
-        // The same things asked, in two parts.
-        noRedo: true,
-      },
-      {
-        v: 3,
         key: 'c89feba',
         since: '2026-12-25T19:29',
         en: 'A ranking only from a list people have heard of, never a site that scores towns by itself; one item a list, its newest year.',
@@ -635,31 +628,17 @@ export const TRACKS = {
       },
     ],
   },
-  'area.facts.ask': {
+  'area.facts': {
     kind: 'prompt',
-    en: 'A metro area’s facts: how they are asked for',
-    zh: '都会区 Facts：怎么问',
+    en: 'A metro area’s facts: how they are asked for and put in plain words',
+    zh: '都会区 Facts：怎么问、怎么改成白话',
     versions: [
       {
         v: 1,
-        key: 'b05f8b6',
+        key: 'ce647fe',
         since: '2026-12-25T22:08',
-        en: 'An ask of its own after the research: nine things a family from another state learns in its first year, five a side.',
-        zh: '在调研之后单独问：外州搬来的一家人第一年才知道的九类事，每边最多 5 条。',
-      },
-    ],
-  },
-  'area.facts.words': {
-    kind: 'prompt',
-    en: 'A metro area’s facts: how they are put in plain words',
-    zh: '都会区 Facts：白话改写',
-    versions: [
-      {
-        v: 1,
-        key: '67a7c4a',
-        since: '2026-12-25T22:08',
-        en: 'The community’s two runs, with an area’s examples; left out when true of nearly every large metro area.',
-        zh: '沿用 community 的两轮改写，换成都会区的例子；「几乎每个大都会区都这样」的不放。',
+        en: 'An ask of its own after the research: nine things a family from another state learns in its first year, five a side. In plain words by the community’s two runs, with an area’s examples; left out when true of nearly every large metro area.',
+        zh: '在调研之后单独问：外州搬来的一家人第一年才知道的九类事，每边最多 5 条。白话改写沿用 community 的两轮，换成都会区的例子；「几乎每个大都会区都这样」的不放。',
       },
     ],
   },
@@ -724,16 +703,10 @@ export const versionsOf = (track: TrackKey): readonly Version[] => TRACKS[track]
 
 const moment = (since: string) => (since.length === 10 ? `${since}T00:00` : since);
 
-/**
- * The oldest version a place may stand on without being behind: the newest
- * one that changed what the part comes out as. Everything after it is marked
- * `noRedo`. PURE.
- */
-export function redoFrom(track: TrackKey): number {
-  const versions = versionsOf(track);
-  for (let i = versions.length - 1; i >= 0; i--)
-    if (!versions[i]?.noRedo) return versions[i]?.v ?? 0;
-  return versions[0]?.v ?? 0;
+/** The key of a track's prompt as it is asked today: the newest wording of its newest version. PURE. */
+export function newestKey(track: TrackKey): string | undefined {
+  const last = versionsOf(track).at(-1);
+  return last?.same?.at(-1)?.key ?? last?.key;
 }
 
 /** The version a track stands at today. PURE. */

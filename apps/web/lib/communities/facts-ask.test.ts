@@ -27,7 +27,14 @@ vi.mock('../insights/codex', () => ({
               })),
             })
           : codex.answer;
-    return { text, tokens: 100, seconds: 1, searches: 0, model: 'the-model', reasoning: 'low' };
+    return {
+      text,
+      tokens: 100,
+      seconds: 1,
+      searches: 0,
+      model: 'the-model',
+      reasoning: 'low',
+    };
   },
 }));
 const { factsAsked, factsAskedAmong, factsDone, factsOnce } = await import('./facts-ask');
@@ -35,7 +42,11 @@ const { factRowsOf } = await import('./facts-store');
 
 const found = (...lines: string[]) =>
   JSON.stringify({
-    good: lines.map((line) => ({ line, why: 'It says so.', source: 'https://city.example/page' })),
+    good: lines.map((line) => ({
+      line,
+      why: 'It says so.',
+      source: 'https://city.example/page',
+    })),
     watch: [],
   });
 const lake = { id: 'lake', name: 'Lake Heights' };
@@ -62,10 +73,9 @@ describe('factsOnce', () => {
       ['lake', 'No city property tax', 'Plain f1', 'facts'],
       ['lake', 'Own school district', 'Plain f2', 'facts'],
     ]);
-    // The ask and the wording say which version they were made with.
+    // The ask says which version made them: asking and wording are one thing, on one track.
     expect(rowsOf('content_stamps').map((s) => [s.level, s.place_id, s.track])).toEqual([
-      ['city', 'lake', 'city.facts.ask'],
-      ['city', 'lake', 'city.facts.words'],
+      ['city', 'lake', 'city.facts'],
     ]);
   });
 
@@ -124,7 +134,11 @@ describe('factsAskedAmong', () => {
       ...factRowsOf('community', 'a', JSON.parse(found('One')), 'facts', '2026-12-25T00:00:00Z'),
       ...factRowsOf('community', 'b', JSON.parse(found('Two')), 'research', '2026-12-25T00:00:00Z'),
     ];
-    t.content_stamps = [{ level: 'community', place_id: 'c', track: 'facts.ask' }];
+    t.content_stamps = [
+      { level: 'community', place_id: 'c', track: 'facts', version: 4 },
+      // Found inside a research and stamped from history: not an ask of its own.
+      { level: 'community', place_id: 'd', track: 'facts', version: 3 },
+    ];
     const asked = await factsAskedAmong(factsTestDb(t), 'community', ['a', 'b', 'c', 'd']);
     expect([...asked].sort()).toEqual(['a', 'c']);
   });

@@ -19,8 +19,8 @@
  *
  * "Asked" is on record two ways, and `factsAsked` reads both: rows the ask
  * kept (`asked_by = 'facts'`), or — when it found nothing to keep — the stamp
- * the ask writes as it ends (`content_stamps`, the level's `…facts.ask`
- * track). A page with no facts is held back unless one of them is there
+ * the ask writes as it ends (`content_stamps`, the level's facts track at a
+ * version that asks alone). A page with no facts is held back unless one of them is there
  * (`exploreIssues`). An ask that failed leaves neither, so the next run of the
  * step asks again.
  *
@@ -41,7 +41,6 @@ import {
   factRowsOf,
   keepFactsOf,
   newestAnswer,
-  placeOf,
   readFactsOf,
   toWord,
 } from './facts-store';
@@ -52,12 +51,28 @@ import type { FactsLevel } from './wider-facts';
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
 type Db = SupabaseClient<any>;
 
-/** The tracks an ask and a wording stand on at each level (`lib/content/versions.ts`). */
-export const FACTS_TRACKS = {
-  community: { ask: 'facts.ask', words: 'facts.words' },
-  city: { ask: 'city.facts.ask', words: 'city.facts.words' },
-  area: { ask: 'area.facts.ask', words: 'area.facts.words' },
-} as const satisfies Record<FactsLevel, { ask: TrackKey; words: TrackKey }>;
+/**
+ * The track a level's facts stand on (`lib/content/versions.ts`). How they are
+ * asked for and how they are put in plain words are one thing, on one track
+ * (owner 2026-12-26; two tracks until phase1315). The ask writes the stamp:
+ * the wording that follows it is the same making of the part.
+ */
+export const FACTS_TRACK = {
+  community: 'facts',
+  city: 'city.facts',
+  area: 'area.facts',
+} as const satisfies Record<FactsLevel, TrackKey>;
+
+/**
+ * The version of its track from which a level's facts are asked for alone. A
+ * community's were found inside its research until version 4; a stamp of
+ * that version or later says the place was asked by itself.
+ */
+export const ASKED_ALONE_FROM: Record<FactsLevel, number> = {
+  community: 4,
+  city: 1,
+  area: 1,
+};
 
 /** How the ledger names an ask (`~/.config/percho/codex-ledger.jsonl`); a community's as it was. */
 const LABEL: Record<FactsLevel, string> = {
@@ -105,7 +120,7 @@ export async function askFactsOf(
   if (keep) {
     await keepFactsOf(sb, level, rows);
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
-      FACTS_TRACKS[level].ask,
+      FACTS_TRACK[level],
     ]);
   }
   return { rows, seconds: run.seconds, tokens: run.tokens };
@@ -139,7 +154,8 @@ export async function factsAsked(sb: Db, level: FactsLevel, placeId: string): Pr
     .select('id', { count: 'exact', head: true })
     .eq('level', level)
     .eq('place_id', placeId)
-    .eq('track', FACTS_TRACKS[level].ask);
+    .eq('track', FACTS_TRACK[level])
+    .gte('version', ASKED_ALONE_FROM[level]);
   if (stamped.error) throw new Error(`content_stamps: ${stamped.error.message}`);
   return Boolean(stamped.count);
 }
@@ -168,7 +184,8 @@ export async function factsAskedAmong(
       .from('content_stamps')
       .select('place_id')
       .eq('level', level)
-      .eq('track', FACTS_TRACKS[level].ask)
+      .eq('track', FACTS_TRACK[level])
+      .gte('version', ASKED_ALONE_FROM[level])
       .in('place_id', batch)
       .order('id')
       .range(from, to),
@@ -238,7 +255,11 @@ export async function wordRowsOf(
   for (let i = 0; i < todo.length; i += A_RUN) runs.push(todo.slice(i, i + A_RUN));
   const one = async (some: typeof todo) => {
     const words = await wordFacts(
-      some.map(({ row, neighbourhood }, i) => ({ id: `f${i + 1}`, neighbourhood, fact: row })),
+      some.map(({ row, neighbourhood }, i) => ({
+        id: `f${i + 1}`,
+        neighbourhood,
+        fact: row,
+      })),
       async (prompt) => {
         const run = await runCodex(prompt, {
           model: RESEARCH_CODEX_MODEL,
@@ -261,10 +282,6 @@ export async function wordRowsOf(
         .from(table)
         .upsert(done, { onConflict: `${id},answer,side,place` });
       if (error) throw new Error(`${table}: ${error.message}`);
-      for (const placeId of new Set(done.map((row) => placeOf(level, row))))
-        await stamp(sb, { level, placeId, model: RESEARCH_CODEX_MODEL }, [
-          FACTS_TRACKS[level].words,
-        ]);
     }
     console.log(`  ${done.length} of ${some.length} worded`);
   };

@@ -28,6 +28,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 07:20 UTC — phase1315: a version is what comes out otherwise — rewordings folded, one facts track a level, the Versions tab one table
+
+**Objective**: owner 2026-12-26, reading the research's history on /review, where rows 8 to 12 only changed how the facts were asked inside its prompt: 「这些都是关于facts的 不是关于research本身 对research来讲是同一个版本？」; 「facts怎么问 和白话改写本质一回事 应该合并一起 然后track版本」; 「admin review 版本tab能做成table的形式便于阅读吗？」.
+
+**Actions**:
+- `lib/content/versions.ts` — a VERSION is a change that makes the part come out otherwise. A wording that asks the same of the part is a `same` entry under the version it belongs to (its key kept, so a stored prompt is still told) and no number of its own. `noRedo` and `redoFrom` are gone: a place below a track's newest version is behind, with no second rule. `newestKey(track)` is the prompt as asked today.
+- Folded: the research's wordings 8–12 into 7 (`lib/ai/research-versions.ts`, `researchVersionOf`, `newestResearchKey`); the sentences under the places around, 2 and 3 into 1; the curator's 4 into 3 (the number is `CURATOR_READS_FROM`'s); a city's own figures, 2 into 1, so what was 3 is 2.
+- One facts track a level — `facts`, `city.facts`, `area.facts` — where there were an ask's and a wording's. A community's history on it: 1 inside the research, three a side; 2 put in plain words; 3 by the list of seven and the agreed standard; 4 asked alone. Its key is the ask's prompt and the two of the plain-words pass together. `facts-ask.ts`: `FACTS_TRACK`, `ASKED_ALONE_FROM` (a community's stamp of version 4 or later says it was asked by itself — `factsAsked` reads that); the ask writes the stamp, the wording after it does not.
+- `supabase/migrations/20261226040000_content_stamps_versions_by_result.sql` renumbers and renames the rows already kept; `backfill-content-stamps.ts --apply` after it writes the history rows again (`stampsOfFacts` puts a community's facts on the one track).
+- /review's Versions tab (`Production.tsx`, `make-words.ts`): one table grouped by level — what, the version now, since when, what it changed, places on show on it, places behind (red), all places — with a track's earlier versions and rewordings opening under its line. A box a track before.
+- CLAUDE.md §11 rule 2, `docs/pipelines/content-pipeline.md`, ARCHITECTURE.md say what a version is; `content:behind` counts below the newest.
+
+**Decisions**:
+- The principle applied to every track, not the research alone: four tracks carried `noRedo` rows, and with them gone one concept (`redoFrom`) goes too.
+- What the five research wordings changed about the facts is told in the facts' history, once, not in the research's.
+- Only the ask stamps the facts track. The wording used to stamp its own track for any place it worded, and on a shared track that would have marked a community whose facts were found inside a research as asked alone — and `factsAsked` would then never ask it.
+- Mixed states (asked the old way, worded the new) are put on the older of the two: the track is a line, and the asking is what a redo would change.
+
+**Issues**: `biome check --write` run from the repo root took a different configuration and reformatted 118 files; undone with `git checkout` for every file not of this change, and the lint run from `apps/web` as the project runs it.
+
+**Resolution**: `pnpm check` green. The table was drawn from production's own figures to a local file before the merge (research 258 behind at v4/v6, as before; facts 7; city figures 48).
+
+**Next steps**: the research rule on chains changes when the owner confirms the wording (「没必要封杀连锁店」, same day) — that is a real version 8 of the research and a row in the plan's rules.
+
 ## 2026-12-26 03:05 UTC — phase1314: ten random places an item made by today's version, off air, beside what is on show
 
 **Objective**: owner 2026-12-25, after the count of what stands behind on show and my plan to bring it to "latest, or equal to it": 「每一个项 按照最新版本随机做10个给我 我需要对比前后然后我们决定要不要批量做完」. Nothing is made again in bulk before he has compared.

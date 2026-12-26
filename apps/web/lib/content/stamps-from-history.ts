@@ -17,7 +17,7 @@
  * are records. `scripts/admin/backfill-content-stamps.ts` writes them, and
  * writes them again whole when it is run again. PURE.
  */
-import { RESEARCH_VERSIONS, promptKey } from '@/lib/ai/research-versions';
+import { promptKey, researchVersionOf } from '@/lib/ai/research-versions';
 import type { Level } from './parts';
 import { type TrackKey, versionAt } from './versions';
 
@@ -36,7 +36,12 @@ export interface HistoryStamp {
 export interface HistoryRun {
   id: string;
   placeId: string;
-  research?: { prompt: string | null; ranAt: string | null; ok: boolean; model: string | null };
+  research?: {
+    prompt: string | null;
+    ranAt: string | null;
+    ok: boolean;
+    model: string | null;
+  };
   /** When the plan was made: `step_results.photos.ran_at` of a run that has lines. */
   plannedAt?: string | null;
   /** A city's or an area's script. */
@@ -106,7 +111,7 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
   if (r?.ok && r.ranAt) {
     if (level === 'community') {
       // The wording it was asked with says which; one no list knows is told by its day.
-      const known = RESEARCH_VERSIONS.find((v) => v.key === promptKey(r.prompt ?? ''));
+      const known = researchVersionOf(promptKey(r.prompt ?? ''));
       out.push(
         known
           ? row('research', known.v, r.ranAt, 'read', r.model)
@@ -141,35 +146,30 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
 }
 
 /**
- * A community's facts as they stand: its newest answer. An answer asked for
- * alone is the newest way of asking whenever it was asked (the first were,
- * some minutes before the ask left the research for good); one found inside a
- * research is told by its day, never as newer than that way of asking.
+ * A community's facts as they stand: its newest answer, on the one track the
+ * ask and the plain words share (phase1315). Asked for alone, it is version 4
+ * whenever it was asked (the first were, some minutes before the ask left the
+ * research for good). Found inside a research: by the list of seven and worded
+ * by the agreed standard it is 3; put in plain words at all, 2; as found, 1.
  */
 export function stampsOfFacts(
   placeId: string,
   newest: { askedBy: string; foundAt: string; wordedAt: string | null },
 ): HistoryStamp[] {
-  const ask =
-    newest.askedBy === 'facts'
-      ? 3
-      : newest.askedBy === 'research'
-        ? Math.min(2, Math.max(1, versionAt('facts.ask', newest.foundAt)))
-        : 1;
-  const row = (track: TrackKey, version: number, made_at: string): HistoryStamp => ({
-    level: 'community',
-    place_id: placeId,
-    track,
-    version,
-    model: null,
-    run_id: null,
-    made_at,
-    basis: 'date',
-  });
+  const byList = versionAt('facts', newest.foundAt) >= 3;
+  const worded = newest.wordedAt ? versionAt('facts', newest.wordedAt) : 0;
+  const version = newest.askedBy === 'facts' ? 4 : worded >= 3 && byList ? 3 : worded >= 2 ? 2 : 1;
   return [
-    row('facts.ask', ask, newest.foundAt),
-    ...(newest.wordedAt
-      ? [row('facts.words', versionAt('facts.words', newest.wordedAt), newest.wordedAt)]
-      : []),
+    {
+      level: 'community',
+      place_id: placeId,
+      track: 'facts',
+      version,
+      model: null,
+      run_id: null,
+      made_at:
+        newest.wordedAt && newest.wordedAt > newest.foundAt ? newest.wordedAt : newest.foundAt,
+      basis: 'date',
+    },
   ];
 }

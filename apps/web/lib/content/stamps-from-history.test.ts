@@ -49,7 +49,12 @@ describe('the stamps of what was made before stamps were kept', () => {
     const city = stampsOfRun('city', {
       id: 'r2',
       placeId: 'x',
-      research: { prompt: null, ranAt: '2026-12-13T12:00:00Z', ok: true, model: null },
+      research: {
+        prompt: null,
+        ranAt: '2026-12-13T12:00:00Z',
+        ok: true,
+        model: null,
+      },
       scriptedAt: '2026-12-25T19:00:00Z',
     });
     expect(city.map((s) => [s.track, s.version, s.basis])).toEqual([
@@ -62,13 +67,18 @@ describe('the stamps of what was made before stamps were kept', () => {
     const stamps = stampsOfRun('community', {
       id: 'r1',
       placeId: 'c1',
-      research: { prompt: 'x', ranAt: '2026-12-20T00:00:00Z', ok: false, model: null },
+      research: {
+        prompt: 'x',
+        ranAt: '2026-12-20T00:00:00Z',
+        ok: false,
+        model: null,
+      },
       plannedAt: '2026-12-24T23:30:00Z',
       aroundAt: '2026-12-24T23:00:00Z',
     });
     expect(stamps.map((s) => [s.track, s.version])).toEqual([
       ['plan.rules', 5],
-      ['around.notes', 3],
+      ['around.notes', 1],
       ['lines.narration', 1],
     ]);
   });
@@ -101,7 +111,10 @@ describe('the stamps of what was made before stamps were kept', () => {
     const area = stampsOfRun('area', {
       id: 'r3',
       placeId: 'a',
-      askedAt: { script: '2026-12-25T02:00:00Z', fingerprint: '2026-12-25T20:00:00Z' },
+      askedAt: {
+        script: '2026-12-25T02:00:00Z',
+        fingerprint: '2026-12-25T20:00:00Z',
+      },
     });
     expect(area.map((s) => [s.track, s.version])).toEqual([
       ['scenes', 1],
@@ -135,30 +148,17 @@ describe('the stamps of what was made before stamps were kept', () => {
     ]);
   });
 
-  it('takes facts asked alone as the newest way of asking, and facts inside a research by their day', () => {
-    expect(
-      stampsOfFacts('c1', {
-        askedBy: 'facts',
-        foundAt: '2026-12-25T17:50:00Z',
-        wordedAt: '2026-12-25T17:55:00Z',
-      }).map((s) => [s.track, s.version]),
-    ).toEqual([
-      ['facts.ask', 3],
-      ['facts.words', 3],
-    ]);
-    expect(
-      stampsOfFacts('c1', {
-        askedBy: 'research',
-        foundAt: '2026-12-25T19:00:00Z',
-        wordedAt: null,
-      }).map((s) => [s.track, s.version]),
-    ).toEqual([['facts.ask', 2]]);
-    expect(
-      stampsOfFacts('c1', {
-        askedBy: 'films-2026-12-23',
-        foundAt: '2026-12-23T12:00:00Z',
-        wordedAt: null,
-      })[0]?.version,
-    ).toBe(1);
+  it('puts a community’s facts on their one track: asked alone is the newest, inside a research by how they were found and worded', () => {
+    const of = (askedBy: string, foundAt: string, wordedAt: string | null) =>
+      stampsOfFacts('c1', { askedBy, foundAt, wordedAt }).map((s) => [s.track, s.version]);
+    expect(of('facts', '2026-12-25T17:50:00Z', '2026-12-25T17:55:00Z')).toEqual([['facts', 4]]);
+    // By the list of seven and worded by the agreed standard.
+    expect(of('research', '2026-12-25T10:30:00Z', '2026-12-25T11:00:00Z')).toEqual([['facts', 3]]);
+    // The older three a side, worded since: the words are today's, the asking is not.
+    expect(of('research', '2026-12-24T12:00:00Z', '2026-12-25T12:00:00Z')).toEqual([['facts', 2]]);
+    expect(of('research', '2026-12-24T12:00:00Z', '2026-12-25T08:30:00Z')).toEqual([['facts', 2]]);
+    // Never put in plain words: as found.
+    expect(of('research', '2026-12-25T19:00:00Z', null)).toEqual([['facts', 1]]);
+    expect(of('films-2026-12-23', '2026-12-23T12:00:00Z', null)).toEqual([['facts', 1]]);
   });
 });

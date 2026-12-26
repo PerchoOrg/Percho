@@ -42,6 +42,10 @@ export function factsTestDb(tables: FactsTables): any {
         narrow((r) => r[k] === v);
         return chain;
       },
+      gte: (k: string, v: number) => {
+        narrow((r) => Number(r[k]) >= v);
+        return chain;
+      },
       in: (k: string, v: unknown[]) => {
         narrow((r) => v.includes(r[k]));
         return chain;
