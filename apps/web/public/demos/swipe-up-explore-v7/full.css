@@ -1,0 +1,22 @@
+/* v7: the page covers the card, as the Facts sheet does. */
+.shadeall{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none}
+.fullsheet{position:absolute;top:0;z-index:8;background:#fff;overflow:hidden;will-change:transform}
+.fullsheet .grab{position:absolute;left:50%;top:6.5px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#A9AFAC;z-index:3}
+.fullsheet .shut{position:absolute;right:14px;top:12px;width:30px;height:30px;border-radius:15px;background:#F2F2F2;color:#5E5E5E;font-size:15px;font-weight:600;line-height:30px;text-align:center;z-index:3}
+.fullsheet .top0{position:absolute;left:0;right:0;top:0;height:50px;background:#fff;border-bottom:1px solid #EDEDED;z-index:2;opacity:0}
+.fullsheet .top0 b{position:absolute;left:18px;right:60px;top:17px;font-size:18px;line-height:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fullsheet.ph.past .grab{background:#A9AFAC;box-shadow:none}.fullsheet.ph.past .shut{background:#F2F2F2;color:#5E5E5E}
+.fullsheet .slide{position:absolute;left:0;right:0;top:0;will-change:transform}
+.fullsheet .name{padding:30px 18px 12px}
+.fullsheet .name b{display:block;font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.3px;padding-right:44px}
+.fullsheet .name p{display:flex;justify-content:space-between;align-items:center;font-size:15px;line-height:20px;color:#5E5E5E;margin-top:3px}
+.fullsheet .name em{font-style:normal;background:#0E4534;color:#fff;font-size:14px;font-weight:600;line-height:20px;border-radius:16px;padding:6px 13px}
+.fullsheet .pane{position:relative;padding-top:0}
+.fullsheet .pics{padding-left:18px}
+.fullsheet .big{position:relative;height:290px;overflow:hidden;background:#222}
+.fullsheet .big div{display:flex;height:100%;will-change:transform}
+.fullsheet .big img{flex:none;height:100%;object-fit:cover}
+.fullsheet .big span{position:absolute;right:12px;bottom:12px;background:rgba(14,13,11,.55);color:#fff;font-size:12px;font-weight:600;border-radius:11px;padding:4px 10px}
+.fullsheet.ph .name{padding-top:14px}
+.fullsheet.ph .grab{background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(0,0,0,.35)}
+.fullsheet.ph .shut{background:rgba(14,13,11,.5);color:#fff}
