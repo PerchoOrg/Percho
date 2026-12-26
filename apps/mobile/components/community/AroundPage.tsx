@@ -34,6 +34,12 @@ import { LinearGradient } from "expo-linear-gradient";
  * map has a City | Region switch at its top right — the city and its places,
  * or the metro with the anchors as named dots and no drives.
  *
+ * phase1320, his pick "A" off `/demos/last-page-v1` (「用户没有很容易找到explore
+ * 和home等button 因为highlight等占据大部分面板」): the two ways on stand at the
+ * card's foot and stay there, the photos passing behind them, and the first is
+ * called Explore, as the round button at that end of the card is while the
+ * film plays. Over the tabs they were where nobody had last seen them.
+ *
  * Every control arms a target in `tapSlot` and the FEED acts on it
  * (`state/around.ts`), as every control on a deck card does. A touch bubbles
  * from a control to the page, so the page arms its own catch-all only when no
@@ -119,11 +125,11 @@ export function AroundPage({
 	/** Watch again's left edge — past the hero's back button on a page. */
 	againLeft?: number;
 	/**
-	 * The card's two ways on, over the tabs, as worded buttons (phase717;
-	 * owner: 「两个按钮换个形状比如稍微圆角的长方形 名字和顺序是 More about Suwanee /
-	 * Communities in Suwanee」). `more` is the card's Explore — a round button
-	 * until then (phase690) — and `deck` its homes or communities (phase692).
-	 * Each arms `target` like the page's own controls.
+	 * The card's two ways on, at its foot (phase1320), as worded buttons
+	 * (phase717; owner: 「两个按钮换个形状比如稍微圆角的长方形」). `more` is the
+	 * card's Explore — a round button until then (phase690) — and `deck` its
+	 * homes or communities (phase692). Each arms `target` like the page's own
+	 * controls.
 	 *
 	 * Side by side since phase725 (owner: 「有点呆板 搞成左右两个按键」, his pick
 	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words on two
@@ -191,46 +197,6 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				{(more || deck) && (
-					<View style={styles.ways}>
-						{more && (
-							<View
-								style={[styles.way, styles.wayFirst]}
-								onTouchStart={press(more.target)}
-								accessibilityRole="button"
-								accessibilityLabel={more.label}
-							>
-								<ActionGlyph name="explore" color={colors.onCard} />
-								<Text
-									style={[styles.wayText, styles.wayFirstText]}
-									numberOfLines={2}
-									adjustsFontSizeToFit
-									minimumFontScale={WAY_MIN_SCALE}
-								>
-									{more.lines.join("\n")}
-								</Text>
-							</View>
-						)}
-						{deck && (
-							<View
-								style={styles.way}
-								onTouchStart={press(deck.target)}
-								accessibilityRole="button"
-								accessibilityLabel={deck.label}
-							>
-								<ActionGlyph name={deck.icon} color={colors.accent} />
-								<Text
-									style={styles.wayText}
-									numberOfLines={2}
-									adjustsFontSizeToFit
-									minimumFontScale={WAY_MIN_SCALE}
-								>
-									{deck.lines.join("\n")}
-								</Text>
-							</View>
-						)}
-					</View>
-				)}
 				<View style={styles.seg}>
 					{tabs.map((t) => (
 						<View
@@ -355,6 +321,53 @@ export function AroundPage({
 					</>
 				)}
 			</ScrollView>
+
+			{/* Over the scroller: always in reach, wherever the photos are. */}
+			{(more || deck) && (
+				<View style={styles.foot}>
+					<LinearGradient
+						colors={["rgba(255,255,255,0)", "#FFFFFF"]}
+						style={styles.footFade}
+						pointerEvents="none"
+					/>
+					{more && (
+						<View
+							style={[styles.way, styles.wayFirst]}
+							onTouchStart={press(more.target)}
+							accessibilityRole="button"
+							accessibilityLabel={more.label}
+						>
+							<ActionGlyph name="explore" color={colors.onCard} />
+							<Text
+								style={[styles.wayText, styles.wayFirstText]}
+								numberOfLines={2}
+								adjustsFontSizeToFit
+								minimumFontScale={WAY_MIN_SCALE}
+							>
+								{more.lines.join("\n")}
+							</Text>
+						</View>
+					)}
+					{deck && (
+						<View
+							style={styles.way}
+							onTouchStart={press(deck.target)}
+							accessibilityRole="button"
+							accessibilityLabel={deck.label}
+						>
+							<ActionGlyph name={deck.icon} color={colors.accent} />
+							<Text
+								style={styles.wayText}
+								numberOfLines={2}
+								adjustsFontSizeToFit
+								minimumFontScale={WAY_MIN_SCALE}
+							>
+								{deck.lines.join("\n")}
+							</Text>
+						</View>
+					)}
+				</View>
+			)}
 		</View>
 	);
 }
@@ -368,6 +381,11 @@ const CONTROL_H = 36;
 const WAY_MIN_SCALE = 0.8;
 /** How much of the picture shows under that row before the page is white. */
 const PICTURE_UNDER = 110;
+/** A way on's height, and the room under it to the card's edge. */
+const WAY_H = 54;
+const FOOT_PAD = 16;
+/** Where the photos go to white, above them. */
+const FOOT_FADE = 24;
 
 /**
  * A city map's two views, `City | Region`, at the map's top right (phase717).
@@ -778,13 +796,32 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
-	ways: { flexDirection: "row", gap: 10 },
+	foot: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		flexDirection: "row",
+		gap: 10,
+		paddingBottom: FOOT_PAD,
+		paddingHorizontal: 16,
+		// Solid, and it takes the touch: a photo under it is not tapped by a
+		// finger that lands between the two.
+		backgroundColor: colors.bg,
+	},
+	footFade: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		top: -FOOT_FADE,
+		height: FOOT_FADE,
+	},
 	way: {
 		flex: 1,
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 7,
-		height: 54,
+		height: WAY_H,
 		borderRadius: 10,
 		paddingHorizontal: 10,
 		borderWidth: 1.5,
@@ -806,7 +843,6 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 		borderRadius: 10,
 		padding: 3,
-		marginTop: 14,
 	},
 	segItem: {
 		flex: 1,
@@ -830,7 +866,11 @@ const styles = StyleSheet.create({
 	},
 	segTextOn: { color: colors.accent },
 	body: { flex: 1, marginTop: 12 },
-	bodyContent: { paddingHorizontal: 20, paddingBottom: 96 },
+	/** The last row clears the ways on. */
+	bodyContent: {
+		paddingHorizontal: 20,
+		paddingBottom: WAY_H + FOOT_PAD + FOOT_FADE,
+	},
 	kind: { marginBottom: 14 },
 	kindLabel: {
 		fontFamily: fonts.ui,

@@ -18,6 +18,8 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Homes: ['房子', '매물', 'Casas', 'Nhà'],
   Map: ['地图', '지도', 'Mapa', 'Bản đồ'],
   Explore: ['探索', '둘러보기', 'Explorar', 'Khám phá'],
+  'Homes for sale in {x}': ['{x} 在售的房子', '{x} 매물', 'Casas en venta en {x}', 'Nhà đang bán ở {x}'],
+  'Communities in {x}': ['{x} 的小区', '{x}의 커뮤니티', 'Comunidades en {x}', 'Khu dân cư ở {x}'],
   Highlights: ['亮点', '하이라이트', 'Lo mejor', 'Nổi bật'],
   // The parts of a city's film
   Overview: ['概况', '개요', 'General', 'Tổng quan'],
