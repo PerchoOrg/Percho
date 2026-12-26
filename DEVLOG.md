@@ -28,6 +28,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 17:14 UTC — phase1329: ON HOLD — swiping up on a card for its Explore page. Not to go out by OTA
+
+**The owner, 2026-12-26**, after the drawer on his phone and the full sheet's demo: 「先不要ota 这个形式对不对 还有很多问题需要讨论 留下这个note 先不接着做它」. Nobody builds on it until he takes it up again.
+
+**Before any OTA from main**: main HOLDS the half-open drawer (phase1326, `c9f056285`, merged as `434c44988`), and an update made from main would send it to everyone. Send narrow, from the last update's tag, or take phase1326 out first (`git revert -m 1 434c44988`; its branch is the commit above). What came with it, beside the drawer: no round Explore button on community and city cards, the walk-through's new last step, a tapped progress bar seeking as the finger lifts, a city's rail dragged only by a strip at its line, a figure over the card opening the page in the card.
+
+**Where it stands**
+- In the app, on main, in no update: the drawer — film cut to two fifths, page under it. His word on it: 「不够focus 视频也被截断了」.
+- As demos: `/demos/swipe-up-explore-v1` … `-v7`; v7 is the latest, the page over the whole card as the Facts sheet comes, 1 (facts first) or 2 (a photo first). Not answered. The seven folders load one another: keep them all.
+
+**To discuss**
+1. Is it the right form at all? He began from 「用户习惯上下滑动卡片 现在没有任何效果」. Somebody used to TikTok may mean "next" by it, and nothing we record says what a buyer expected: a swipe up on a card leaves no event.
+2. Half open or the whole screen. Half keeps the film and the sideways swipe and shows neither film nor page well; whole is one thing at a time and loses both.
+3. Sideways with the page open: his own wish (「依然保持卡片的属性可以左右滑动」), and gone in v7.
+4. The film under the page: stopped (v7) or playing (the drawer).
+5. How a buyer finds it with no word on the film: the bar under it, and the walk-through's step. Of 22 phones 9 skipped the walk-through; a few of the 22 may be simulators.
+6. Whether the round Explore button should go, and the old Explore page, which Search, Saved and links still open.
+
+**What he has settled, whichever form**: up never goes to another place; no words on the film; what shows is the page's own top with its bar, not another card's edge; a tap opens it too; page and film of one width where both show.
+
+**Not run**: Android, VoiceOver, the other four languages. How smooth it is on a phone, nobody has said.
+
+**Actions**: this entry; the line in RELEASE.md that promised it with the next update is out.
+
 ## 2026-12-26 16:47 UTC — phase1328: demo — the page covers the whole card, as the Facts sheet does (`/demos/swipe-up-explore-v7`)
 
 **Objective**: owner 2026-12-26, on the drawer in the app (phase1326, dev client): 「这样感觉不够focus 视频也被截断了 可以做成类似facts点击all的那种吗 滑动后完全遮挡？你觉得呢 给我demo看看」.
