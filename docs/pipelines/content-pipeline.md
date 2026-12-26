@@ -87,9 +87,15 @@ figures.
 "Which places are behind version N of part X" is a read of the stamps. The
 redo is that part, for those places.
 
-A version that changes nothing for a place already made — it moved something
-elsewhere, or tightened a rule that is also held where the part is read — is
-marked `noRedo`; no place is behind for it. /review's "To make" queue is the
+A version is a change that makes the part come out otherwise. A wording that
+asks the same of the part — it moved something to a step of its own, or
+tightened a rule that is also held where the part is read — is kept under the
+version it belongs to (`same` in `versions.ts`) and is no version: the
+research prompt's five wordings that only changed how the facts were asked
+inside it are version 7. So a place below a track's newest version is always
+a place whose part would come out otherwise today. How a level's facts are
+asked for and how they are put in plain words are one track (`facts`,
+`city.facts`, `area.facts`). /review's "To make" queue is the
 table of all this: the places and where they stand, the pipeline with its
 versions, and every version with how many places stand on it.
 

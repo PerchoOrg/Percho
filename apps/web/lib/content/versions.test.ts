@@ -18,7 +18,7 @@ import {
 } from '@/lib/communities/wider-facts';
 import { filmPrompt, linePrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
 import { withoutPrompt } from '@/lib/poi/film-recut';
-import { CURATOR_PROMPT, CURATOR_VERSION } from '@/lib/poi/tour-orchestrator/curator';
+import { CURATOR_PROMPT, CURATOR_READS_FROM } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
 import {
@@ -54,6 +54,7 @@ import {
   TRACK_KEYS,
   type TrackKey,
   currentVersion,
+  newestKey,
   versionAt,
   versionsOf,
 } from './versions';
@@ -131,7 +132,13 @@ const pool = {
   seen: ['a pool'],
 };
 const filmFacts = {
-  neighborhood: [{ fact: 'A trolley line split here.', source: 'https://a.org', kind: 'history' }],
+  neighborhood: [
+    {
+      fact: 'A trolley line split here.',
+      source: 'https://a.org',
+      kind: 'history',
+    },
+  ],
   places: {
     mill: {
       facts: [{ fact: 'It ground corn until 1921.', source: 'https://b.org' }],
@@ -161,7 +168,13 @@ const retellAsk = (telling: RetellAsk['telling']): RetellAsk => ({
   others: ['It opens on the lake.'],
   frames: [
     { place: 'Lake Heights Clubhouse', placeId: null, seen: 'a lawn' },
-    { place: 'The Mill', placeId: 'mill', seen: 'a water wheel', away: '0.6 mi', clip_s: 4 },
+    {
+      place: 'The Mill',
+      placeId: 'mill',
+      seen: 'a water wheel',
+      away: '0.6 mi',
+      clip_s: 4,
+    },
   ],
   facts: filmFacts,
   seconds: 60,
@@ -255,9 +268,13 @@ const film = [
 /** The key of each prompt track's prompt as it is asked today, for one fixed place. */
 const ASKED_TODAY: Record<string, () => string> = {
   research: () => promptKey(buildResearchPrompt(lake)),
-  'facts.ask': () => wordingKey(buildFactsPrompt({ ...lake, website: 'https://lakeheights.org' })),
-  'facts.words': () => wordingKey(...wording('community')),
-  'city.facts.ask': () =>
+  // A level's facts are one track: the ask's prompt and the two of the plain-words pass together.
+  facts: () =>
+    wordingKey(
+      buildFactsPrompt({ ...lake, website: 'https://lakeheights.org' }),
+      ...wording('community'),
+    ),
+  'city.facts': () =>
     wordingKey(
       buildCityFactsPrompt({ name: 'Milltown', state: 'GA' }),
       buildCityFactsPrompt({
@@ -271,9 +288,9 @@ const ASKED_TODAY: Record<string, () => string> = {
           planning: [{ title: 'A new town green' }],
         }),
       }),
+      ...wording('city'),
     ),
-  'city.facts.words': () => wordingKey(...wording('city')),
-  'area.facts.ask': () =>
+  'area.facts': () =>
     wordingKey(
       buildAreaFactsPrompt({ name: 'Greater Milltown', state: 'GA' }),
       buildAreaFactsPrompt({
@@ -284,12 +301,17 @@ const ASKED_TODAY: Record<string, () => string> = {
         states: ['GA', 'AL'],
         counties: 12,
       }),
+      ...wording('area'),
     ),
-  'area.facts.words': () => wordingKey(...wording('area')),
   'around.notes': () =>
     wordingKey(
       buildPlaceNotesPrompt({ community: lake.name, city: lake.city, places }),
-      buildPlaceNotesPrompt({ community: 'Milltown', city: null, places, scope: 'city' }),
+      buildPlaceNotesPrompt({
+        community: 'Milltown',
+        city: null,
+        places,
+        scope: 'city',
+      }),
     ),
   tag: () => wordingKey(SYSTEM),
   curate: () => wordingKey(CURATOR_PROMPT),
@@ -315,7 +337,14 @@ const ASKED_TODAY: Record<string, () => string> = {
       ...TELLINGS.map((t) =>
         placeFactsPrompt(
           of,
-          [{ id: 'mill', name: 'The Mill', address: '1 Mill St', seen: ['a water wheel'] }],
+          [
+            {
+              id: 'mill',
+              name: 'The Mill',
+              address: '1 Mill St',
+              seen: ['a water wheel'],
+            },
+          ],
           aboutPlace(t),
           '2026-12-25',
         ),
@@ -434,7 +463,11 @@ const ASKED_TODAY: Record<string, () => string> = {
         name: 'Milltown',
         state: 'GA',
         others: [
-          { city: 'Oldtown', order: 'schools · homes · commute · life', opening: 'A ferry.' },
+          {
+            city: 'Oldtown',
+            order: 'schools · homes · commute · life',
+            opening: 'A ferry.',
+          },
         ],
       }),
       // A direction kept and revised, from the city's research, beside a film that was liked.
@@ -447,7 +480,13 @@ const ASKED_TODAY: Record<string, () => string> = {
         facts: { population: 30214 },
         reference: {
           city: 'Oldtown',
-          lines: [{ chapter: 'overview', seconds: 8, say: 'Oldtown began at a ferry.' }],
+          lines: [
+            {
+              chapter: 'overview',
+              seconds: 8,
+              say: 'Oldtown began at a ferry.',
+            },
+          ],
         },
         research: { places: [], context: { differs: 'It kept its mill.' } },
       }),
@@ -478,7 +517,11 @@ const ASKED_TODAY: Record<string, () => string> = {
         cityOpening: false,
         telling: undefined,
       }),
-      cityScriptPrompt({ ...cityAsk, problems: ['line 2 names no place'], last: '{"lines":[]}' }),
+      cityScriptPrompt({
+        ...cityAsk,
+        problems: ['line 2 names no place'],
+        last: '{"lines":[]}',
+      }),
       cityScriptPrompt({
         ...cityAsk,
         direction: [
@@ -582,14 +625,7 @@ const SENT = /\b(runCodex|askWords|askJson|askLong|geminiGenerate)\(/;
  * that begins to ask is named here with its track, or the test below says so.
  */
 const ASKS: Record<string, readonly TrackKey[]> = {
-  'lib/communities/facts-ask.ts': [
-    'facts.ask',
-    'facts.words',
-    'city.facts.ask',
-    'city.facts.words',
-    'area.facts.ask',
-    'area.facts.words',
-  ],
+  'lib/communities/facts-ask.ts': ['facts', 'city.facts', 'area.facts'],
   'lib/poi/film-recut.ts': ['lines.without'],
   // The catch-up call: its rules are `SUBJECT_RULES`, which the tagger's own text holds.
   'lib/poi/subject-box.ts': ['tag'],
@@ -636,11 +672,14 @@ function sources(dir: string): string[] {
   });
 }
 
+/** A day as the moment it began, so a day and a day-and-time sort together. */
+const moment = (since: string) => (since.length === 10 ? `${since}T00:00` : since);
+
 describe('the versions of what decides a place’s content', () => {
-  it('has the prompt asked today as each prompt track’s newest (changed what is asked? add a version)', () => {
+  it('has the prompt asked today as each prompt track’s newest wording (changed what is asked? add a row: a version where the part comes out otherwise, a `same` wording where it does not)', () => {
     const today = Object.fromEntries(Object.entries(ASKED_TODAY).map(([k, ask]) => [k, ask()]));
     const newest = Object.fromEntries(
-      Object.keys(ASKED_TODAY).map((k) => [k, versionsOf(k as TrackKey).at(-1)?.key]),
+      Object.keys(ASKED_TODAY).map((k) => [k, newestKey(k as TrackKey)]),
     );
     expect(today).toEqual(newest);
   });
@@ -657,23 +696,40 @@ describe('the versions of what decides a place’s content', () => {
         versions.map((r) => r.v),
         k,
       ).toEqual(versions.map((_, i) => i + 1));
-      const keys = versions.flatMap((r) => (r.key ? [r.key] : []));
-      expect(new Set(keys).size, k).toBe(keys.length);
+      const keys = versions.flatMap((r) => [r.key, ...(r.same ?? []).map((w) => w.key)]);
+      const known = keys.filter((key): key is string => Boolean(key));
+      expect(new Set(known).size, k).toBe(known.length);
       const began = versions.map((r) => r.since);
       expect([...began].sort(), k).toEqual(began);
-      for (const r of versions) expect(r.en && r.zh, `${k} v${r.v}`).toBeTruthy();
+      for (const r of versions) {
+        expect(r.en && r.zh, `${k} v${r.v}`).toBeTruthy();
+        // A version's later wordings follow it, in order, and each says what it changed.
+        const order = [r.since, ...(r.same ?? []).map((w) => w.since)].map(moment);
+        expect([...order].sort(), `${k} v${r.v}`).toEqual(order);
+        for (const w of r.same ?? []) expect(w.en && w.zh, `${k} v${r.v}`).toBeTruthy();
+      }
     }
   });
 
-  it('keeps the curator’s number where a photo’s reading is kept under it', () => {
-    expect(currentVersion('curate')).toBe(CURATOR_VERSION);
+  it('keeps the curator’s number: a reading kept under it or later stands', () => {
+    expect(currentVersion('curate')).toBe(CURATOR_READS_FROM);
+  });
+
+  it('counts a wording that asks the same of the part as no version of its own', () => {
+    // Five wordings of the research prompt only changed how the facts were asked (owner 2026-12-26).
+    expect(currentVersion('research')).toBe(7);
+    expect(versionsOf('research').at(-1)?.same?.length).toBe(5);
+    // How the facts are asked and worded is one track, and its history is there.
+    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4]);
+    expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);
   });
 
   it('says which version something made at a moment stood on', () => {
     expect(versionAt('plan.rules', '2026-12-21T10:00:00Z')).toBe(1);
     expect(versionAt('plan.rules', '2026-12-24T16:30:00.000Z')).toBe(3);
     expect(versionAt('plan.rules', '2026-12-25T00:00:00Z')).toBe(5);
-    expect(versionAt('facts.ask', '2026-12-20T00:00:00Z')).toBe(0);
+    expect(versionAt('facts', '2026-12-20T00:00:00Z')).toBe(0);
+    expect(versionAt('facts', '2026-12-25T12:00:00Z')).toBe(3);
     expect(currentVersion('plan.rules')).toBe(5);
   });
 

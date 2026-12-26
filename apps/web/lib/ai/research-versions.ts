@@ -7,11 +7,28 @@
  * version is read off that text: nothing is written beside it that could say
  * otherwise, and what was researched before this has one too.
  *
+ * A VERSION is a wording that makes the research come out otherwise. Owner
+ * 2026-12-26, of five rows that only changed how the facts were asked inside
+ * this prompt: 「这些都是关于facts的 不是关于research本身 对research来讲是同一个
+ * 版本？」 — it is. A wording that asks the same of the film's places is kept
+ * under the version it belongs to (`same`), so a stored prompt can still be
+ * told, and is no number of its own (phase1315). What those five changed is in
+ * the facts' own history (`content/versions.ts`, `facts`).
+ *
  * Change what the prompt asks and its test fails until the new wording has a
- * row here: the next number, the day, and what changed. Line breaks and
- * capitals are not a new version.
+ * row here: the next number where the research comes out otherwise, a `same`
+ * entry where it does not. Line breaks and capitals are neither.
  */
 import { createHash } from 'node:crypto';
+
+/** A wording that asks the same of the part as the version it is kept under. */
+export interface ResearchWording {
+  /** `promptKey` of its wording. */
+  key: string;
+  since: string;
+  en: string;
+  zh: string;
+}
 
 export interface ResearchVersion {
   v: number;
@@ -22,12 +39,8 @@ export interface ResearchVersion {
   /** What changed from the one before, as /review says it. */
   en: string;
   zh: string;
-  /**
-   * It asks the same of the film's places as the one before (`versions.ts`):
-   * since v7 every change has been to the facts, or to a line that is also
-   * cleaned where it is read. No community is behind for it.
-   */
-  noRedo?: true;
+  /** Later wordings of it, oldest first: the research they ask for is the same. */
+  same?: readonly ResearchWording[];
 }
 
 export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
@@ -79,46 +92,38 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
     since: '2026-12-22',
     en: 'No chains in the film; the three schools however far they are.',
     zh: '片子里不放连锁店；三所学校再远也要列。',
-  },
-  {
-    v: 8,
-    key: 'f32d3e8',
-    since: '2026-12-23',
-    en: 'Facts asked for: up to 3 good to know, up to 3 trade-offs, each with its source.',
-    zh: '开始问 facts：好处、取舍各最多 3 条，都带来源。',
-    noRedo: true,
-  },
-  {
-    v: 9,
-    key: '4b29ff1',
-    since: '2026-12-23',
-    en: 'A fact never calls a school “zoned” or “assigned”.',
-    zh: 'facts 里不说学校是「划片」或「指定」的。',
-    noRedo: true,
-  },
-  {
-    v: 10,
-    key: 'b5c0685',
-    since: '2026-12-24',
-    en: 'A school’s line says what it is and how near, never whom it serves.',
-    zh: '学校那句只说是什么学校、有多近，不说归谁上。',
-    noRedo: true,
-  },
-  {
-    v: 11,
-    key: '3e7fde3',
-    since: '2026-12-25',
-    en: 'Up to 5 facts a side, looked for by a list (renting, building, dues, extra costs, clubs, edges); the age rule of a 55+ community.',
-    zh: 'facts 每边最多 5 条，按清单逐项找（出租限制、在建、HOA 包什么、额外收费、活动、周边界线）；55+ 社区的年龄规定。',
-    noRedo: true,
-  },
-  {
-    v: 12,
-    key: 'b15abc4',
-    since: '2026-12-25',
-    en: 'Facts are no longer asked for here: they are an ask of their own.',
-    zh: '这里不再问 facts，改成单独问一次。',
-    noRedo: true,
+    same: [
+      {
+        key: 'f32d3e8',
+        since: '2026-12-23',
+        en: 'The facts began to be asked for inside this prompt (their history: Facts).',
+        zh: '开始在这段 prompt 里顺带问 facts（历史见 Facts）。',
+      },
+      {
+        key: '4b29ff1',
+        since: '2026-12-23',
+        en: 'A fact never calls a school “zoned” or “assigned”.',
+        zh: 'facts 里不说学校是「划片」或「指定」的。',
+      },
+      {
+        key: 'b5c0685',
+        since: '2026-12-24',
+        en: 'A school’s line says what it is and how near, never whom it serves; older lines are cleaned where they are read.',
+        zh: '学校那句只说是什么学校、有多近，不说归谁上；旧的句子在读取时清理。',
+      },
+      {
+        key: '3e7fde3',
+        since: '2026-12-25',
+        en: 'The facts asked by a list, up to 5 a side; the age rule of a 55+ community.',
+        zh: 'facts 按清单逐项找，每边最多 5 条；55+ 社区的年龄规定。',
+      },
+      {
+        key: 'b15abc4',
+        since: '2026-12-25',
+        en: 'The facts are no longer asked for here: they are an ask of their own.',
+        zh: '这里不再问 facts，改成单独问一次。',
+      },
+    ],
   },
 ];
 
@@ -132,4 +137,15 @@ export function promptKey(prompt: string): string {
     .update(asked.replace(/\s+/g, ' ').toLowerCase())
     .digest('hex')
     .slice(0, 7);
+}
+
+/** The key of the prompt as it is asked today: the newest wording of the newest version. PURE. */
+export const newestResearchKey = (): string => {
+  const last = RESEARCH_VERSIONS.at(-1);
+  return last?.same?.at(-1)?.key ?? last?.key ?? '';
+};
+
+/** The version a stored prompt's key is a wording of. PURE. */
+export function researchVersionOf(key: string): ResearchVersion | undefined {
+  return RESEARCH_VERSIONS.find((r) => r.key === key || r.same?.some((w) => w.key === key));
 }

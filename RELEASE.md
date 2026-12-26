@@ -21,6 +21,9 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-26
+- The review console's Versions tab is one table now: a line for each thing that decides content, the version it is at, when that began, what it changed, and how many places are on it or behind it. A change that only reworded a question without changing what comes back no longer counts as a version, and how a place's facts are asked and worded is one line instead of two
+
 ### 2026-12-25
 - Admin, Review: "To make" is now a table instead of pages of research. Every neighborhood, city and metro area there is to film has one line: its place on the list, where it stands, and whether its research, facts and storyboard were made the current way. The figures on top say how much of what sells in the Atlanta area the tours cover (neighborhoods 21.9%, cities 85.7%); tap one to see those places. A neighborhood's research opens from its line
 - Admin, Review: two new tabs beside it. "Pipeline" is every step of making a tour and its page, in order: who does it, how it starts for a neighborhood, a city and a metro area, and what a change to it would touch. "Versions" lists every change ever made to how a step is asked, and how many places were made with each

@@ -5,10 +5,10 @@
  *
  *   pnpm --filter @percho/web content:behind                    # every track: places on show behind it
  *   pnpm --filter @percho/web content:behind research           # the places, by name, and the redo
- *   pnpm --filter @percho/web content:behind facts.ask --below 3 --all
+ *   pnpm --filter @percho/web content:behind facts --below 3 --all
  *
- * `--below N`: count versions under N (default: the track's newest version
- * that changed what comes out — `redoFrom`). `--all`: every place with the
+ * `--below N`: count versions under N (default: the track's newest — a
+ * version is a change that comes out otherwise). `--all`: every place with the
  * part, not only the ones with a film on show. `--slugs`: the slugs alone, a
  * line each, to hand to another command.
  *
@@ -26,7 +26,6 @@ import {
   TRACK_KEYS,
   type TrackKey,
   currentVersion,
-  redoFrom,
 } from '../../apps/web/lib/content/versions.js';
 import { behind, readProduction } from '../../apps/web/lib/review/production.js';
 import { readByIds } from '../../apps/web/lib/supabase/paginate.js';
@@ -91,15 +90,11 @@ async function main() {
   const data = await readProduction(sb as any);
 
   if (!TRACK) {
-    console.log(
-      'places with a film on show, made by a version that comes out otherwise than today’s:\n',
-    );
+    console.log('places with a film on show, made by a version older than today’s:\n');
     for (const t of TRACK_KEYS) {
       const n = behind(data.census[t], t);
-      const from = redoFrom(t);
-      const now = currentVersion(t);
       console.log(
-        `  ${String(n).padStart(4)}  ${t.padEnd(18)} v${now}${from < now ? ` (as v${from} on)` : ''}  ${TRACKS[t].en}`,
+        `  ${String(n).padStart(4)}  ${t.padEnd(18)} v${currentVersion(t)}  ${TRACKS[t].en}`,
       );
     }
     console.log('\n`content:behind <track>` names them and says what a redo takes.');
@@ -107,7 +102,7 @@ async function main() {
   }
   if (!(TRACK in TRACKS)) throw new Error(`no track "${TRACK}" — one of: ${TRACK_KEYS.join(', ')}`);
   const track = TRACK as TrackKey;
-  const below = Number(flag('--below') ?? redoFrom(track));
+  const below = Number(flag('--below') ?? currentVersion(track));
   const of = partOf(track);
   const versions = ALL ? data.stamps : data.shown;
   const late = Object.entries(versions).flatMap(([place, stands]) => {
@@ -124,7 +119,10 @@ async function main() {
     for (const r of rows) names.set(`${level}:${r.id}`, r);
   }
   const rows = late
-    .map((p) => ({ ...p, ...(names.get(`${p.level}:${p.id}`) ?? { slug: p.id, name: '?' }) }))
+    .map((p) => ({
+      ...p,
+      ...(names.get(`${p.level}:${p.id}`) ?? { slug: p.id, name: '?' }),
+    }))
     .sort((a, b) => a.v - b.v || a.name.localeCompare(b.name));
   if (SLUGS) {
     for (const r of rows) console.log(r.slug);

@@ -128,14 +128,14 @@ export const PARTS: readonly Part[] = [
     makers: ['codex'],
     layer: 'page',
     // A step of its own since phase1307: after `research` for a community and
-    // a metro area, after `profile` for a city. The ask and the wording stamp
-    // themselves (`facts-ask.ts`), not the step: it asks a place once, so most
-    // of its runs make nothing, and a page build words what is left outside it.
+    // a metro area, after `profile` for a city. The ask stamps itself
+    // (`facts-ask.ts`), not the step: it asks a place once, so most of its
+    // runs make nothing. Asking and wording are one track a level (phase1315).
     selfStamped: true,
     at: {
-      community: { steps: ['facts'], start: 'queue', tracks: ['facts.ask', 'facts.words'] },
-      city: { steps: ['facts'], start: 'run', tracks: ['city.facts.ask', 'city.facts.words'] },
-      area: { steps: ['facts'], start: 'run', tracks: ['area.facts.ask', 'area.facts.words'] },
+      community: { steps: ['facts'], start: 'queue', tracks: ['facts'] },
+      city: { steps: ['facts'], start: 'run', tracks: ['city.facts'] },
+      area: { steps: ['facts'], start: 'run', tracks: ['area.facts'] },
     },
   },
   {
@@ -169,8 +169,14 @@ export const PARTS: readonly Part[] = [
     makers: ['maps', 'code'],
     layer: 'pictures',
     at: {
-      community: { steps: ['photos', 'ingest', 'listings', 'schools'], start: 'run' },
-      city: { steps: ['photos', 'commons', 'ingest', 'listings'], start: 'run' },
+      community: {
+        steps: ['photos', 'ingest', 'listings', 'schools'],
+        start: 'run',
+      },
+      city: {
+        steps: ['photos', 'commons', 'ingest', 'listings'],
+        start: 'run',
+      },
       area: { steps: ['photos', 'listings'], start: 'run' },
     },
   },
@@ -201,7 +207,12 @@ export const PARTS: readonly Part[] = [
         // The scenes are asked only of a place with three photos or more: stamped where they are.
         stamps: { shots: ['city.shots'] },
       },
-      area: { steps: ['fingerprint'], start: 'run', tracks: ['scenes'], stamps: {} },
+      area: {
+        steps: ['fingerprint'],
+        start: 'run',
+        tracks: ['scenes'],
+        stamps: {},
+      },
     },
   },
   {
@@ -212,7 +223,11 @@ export const PARTS: readonly Part[] = [
     layer: 'page',
     at: {
       community: { steps: ['around'], start: 'run', tracks: ['around.notes'] },
-      city: { steps: ['page'], start: 'pass', tracks: ['around.notes', 'city.known'] },
+      city: {
+        steps: ['page'],
+        start: 'pass',
+        tracks: ['around.notes', 'city.known'],
+      },
       area: null,
     },
   },
@@ -223,9 +238,21 @@ export const PARTS: readonly Part[] = [
     makers: ['code', 'photo-model'],
     layer: 'pictures',
     at: {
-      community: { steps: ['plan'], start: 'queue', tracks: ['plan.rules', 'curate'] },
-      city: { steps: ['plan'], start: 'run', tracks: ['city.film.rules', 'curate'] },
-      area: { steps: ['plan'], start: 'run', tracks: ['area.film.rules', 'curate'] },
+      community: {
+        steps: ['plan'],
+        start: 'queue',
+        tracks: ['plan.rules', 'curate'],
+      },
+      city: {
+        steps: ['plan'],
+        start: 'run',
+        tracks: ['city.film.rules', 'curate'],
+      },
+      area: {
+        steps: ['plan'],
+        start: 'run',
+        tracks: ['area.film.rules', 'curate'],
+      },
     },
   },
   {
@@ -322,7 +349,11 @@ export const PARTS: readonly Part[] = [
         start: 'pass',
         tracks: ['translation'],
       },
-      city: { steps: ['assemble', 'page'], start: 'pass', tracks: ['translation'] },
+      city: {
+        steps: ['assemble', 'page'],
+        start: 'pass',
+        tracks: ['translation'],
+      },
       area: { steps: ['assemble'], start: 'pass', tracks: ['translation'] },
     },
   },

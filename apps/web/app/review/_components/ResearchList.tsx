@@ -4,12 +4,13 @@
  * line in the production table, one at a time; until then ten were printed a
  * page. Nothing here is answered; it is read before the boards are made.
  */
-import { RESEARCH_VERSIONS } from '@/lib/ai/research-versions';
+import { researchVersionOf } from '@/lib/ai/research-versions';
 import type { ResearchAnswer, ResearchDetail, Researched } from '@/lib/review/research';
 import type { ReviewWords } from '../words';
 import { Source } from './BoardFactsList';
 
-export const versionOf = (key: string) => RESEARCH_VERSIONS.find((r) => r.key === key);
+/** The version a stored prompt is a wording of: one that asks the same of the places is the version it is kept under. */
+export const versionOf = researchVersionOf;
 
 export function ResearchList({
   items,

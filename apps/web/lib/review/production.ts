@@ -17,7 +17,7 @@
  * place and track. Plain objects, so the answer can be kept.
  */
 import { PARTS, LEVELS as PART_LEVELS } from '@/lib/content/parts';
-import { type TrackKey, redoFrom } from '@/lib/content/versions';
+import { type TrackKey, currentVersion } from '@/lib/content/versions';
 import type { KindCoverage, TargetState } from '@/lib/fmls-stats/coverage';
 import { readCoverage } from '@/lib/fmls-stats/coverage-read';
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
@@ -143,15 +143,16 @@ export function census(
 }
 
 /**
- * Places on show made with a version that comes out otherwise than today's:
- * older than the newest one that changed the part (`redoFrom`). A place at
- * version 0 — made before the track's first written version — is not counted:
- * for a track whose history was not written out that is every older place,
- * and nothing says its wording differed. PURE.
+ * Places on show made with a version older than today's. A version is a
+ * change that makes the part come out otherwise (`versions.ts`, phase1315), so
+ * each of them would come out otherwise now. A place at version 0 — made
+ * before the track's first written version — is not counted: for a track
+ * whose history was not written out that is every older place, and nothing
+ * says its wording differed. PURE.
  */
 export function behind(counts: readonly VersionCount[] | undefined, track: TrackKey): number {
-  const from = redoFrom(track);
-  return (counts ?? []).filter((c) => c.v > 0 && c.v < from).reduce((n, c) => n + c.show, 0);
+  const now = currentVersion(track);
+  return (counts ?? []).filter((c) => c.v > 0 && c.v < now).reduce((n, c) => n + c.show, 0);
 }
 
 const all = async <T>(
@@ -159,7 +160,10 @@ const all = async <T>(
 ) =>
   readAllPages<T>(
     (from, to) =>
-      page(from, to) as PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+      page(from, to) as PromiseLike<{
+        data: T[] | null;
+        error: { message: string } | null;
+      }>,
   );
 
 export async function readProduction(sb: TourDb): Promise<Production> {
@@ -168,13 +172,17 @@ export async function readProduction(sb: TourDb): Promise<Production> {
   const db = sb as any;
   const [coverage, areas, areaBoards, areaRuns, stamps, films, cityFilms] = await Promise.all([
     readCoverage(sb),
-    all<{ id: string; name: string; states: string[] | null; population_rank: number | null }>(
-      (from, to) =>
-        db
-          .from('metro_areas')
-          .select('id, name, states, population_rank')
-          .order('id')
-          .range(from, to),
+    all<{
+      id: string;
+      name: string;
+      states: string[] | null;
+      population_rank: number | null;
+    }>((from, to) =>
+      db
+        .from('metro_areas')
+        .select('id, name, states, population_rank')
+        .order('id')
+        .range(from, to),
     ),
     all<{ metro_area_id: string | null; state: string }>((from, to) =>
       db
@@ -293,6 +301,9 @@ export async function newestResearchRun(sb: TourDb, communityId: string): Promis
     .eq('community_id', communityId)
     .order('created_at', { ascending: false })
     .limit(10);
-  const rows = (data ?? []) as unknown as Array<{ id: string; ok: boolean | null }>;
+  const rows = (data ?? []) as unknown as Array<{
+    id: string;
+    ok: boolean | null;
+  }>;
   return rows.find((r) => r.ok === true)?.id ?? null;
 }
