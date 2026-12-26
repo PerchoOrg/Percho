@@ -28,28 +28,30 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-26 18:46 UTC — phase1331: the 111 city targets without a film researched on Claude Code; 94 stored, 17 that are no cities kept as files
+## 2026-12-26 18:46 UTC — phase1331: the 111 city targets without a film researched on Claude Code; 95 stored, 16 that are no cities kept as files
 
 **Objective**: owner: 「还剩很多token capacity 你能用调用Claude code opus 5.6 extra model完成剩下的111个城市的research吗」, then 「跑通后 不要一个一个跑 加大并发」. His Max week turned at 20:00 UTC with 70% of it unspent. 111 = the 166 city targets less the 55 on show; none had research.
-**Actions** (data only, no code changed)
+**Actions**
 - Asked with the pipeline's own question (`buildCityResearchPrompt`, `city.research` v2, a word unchanged) through `claude -p`, `claude-opus-5-6` at `xhigh`, web search and page reads only, no user or project settings, on the plan's sign-in.
-- `cities`: 46 new rows by `addCity` (inactive; 46 location searches on Google Maps, about $1.50). 48 had one.
-- `city_tour_runs`: 94 new runs, each holding the answer through the `research` step's own reading of a kept answer (`CITY_RESEARCH_ANSWER`), then the model that really answered, `mode: 'claude-code'`, the question and the time written over the step's Codex defaults. `content_stamps`: `city.research` v2 with the model.
+- `cities`: 47 new rows by `addCity` (inactive; 47 location searches on Google Maps, about $1.50). 48 had one.
+- `city_tour_runs`: 95 new runs, each holding the answer through the `research` step's own reading of a kept answer (`CITY_RESEARCH_ANSWER`), then the model that really answered, `mode: 'claude-code'`, the question and the time written over the step's Codex defaults. `content_stamps`: `city.research` v2 with the model.
+- `lib/cities/census.ts`: `censusName`, the name the Census Bureau lists a city by where it is one with its county — Macon ("Macon-Bibb County") and Athens ("Athens-Clarke County unified government (balance)"). `addCity`, `fetchCityLimits` and `fetchCityCensus` ask by it: Macon could not be added, and `profile` would have found no figures for either.
 - Not run: `facts` (the owner is to redo the cities' in a thread of his own), `resolve`, photos, script.
 - The one-offs, every answer and every log: `~/.config/percho/session-notes/city-research-claude-2026-12-26/`.
 **Decisions**
 - A one-off on the owner's word. CLAUDE.md §11.5 stands: the `research` step still asks Codex and nothing in the code reaches Claude Code.
-- 17 targets were asked and not stored: Ellenwood, Big Canoe, Winston, Murrayville, Rex, Macon, Rydal, Silver Creek, Sautee Nacoochee, Smoke Rise, Bonaire, Lithia Springs, Mineral Bluff, Scottdale, Ranger, Conley, Lindale. `addCity` takes an incorporated place the Census Bureau lists. Sixteen are not one; Macon is, as "Macon-Bibb County".
+- 16 targets were asked and not stored: Ellenwood, Big Canoe, Winston, Murrayville, Rex, Rydal, Silver Creek, Sautee Nacoochee, Smoke Rise, Bonaire, Lithia Springs, Mineral Bluff, Scottdale, Ranger, Conley, Lindale. They are communities or postal names with no city limits, and `addCity` takes an incorporated place only. The owner, on my advice to take Macon alone of the seventeen: 「按你的建议」. No city film is made of them.
+- The 14 small towns with 9 to 14 places, 「不做」: Morganton, Bethlehem, Talking Rock, White, Good Hope, Aragon, Fairmount, Alto, Temple, Pendergrass, Kingston, Mansfield, Palmetto, Nicholson. Their research stays on their runs.
 **Issues**
 - Forty at once was refused by the account (`rateLimitType: concurrents`), which its other sessions share. 23 half-done researches were stopped and asked again, about 2% of the week lost; the rest ran at 24.
 - The same burst rate-limited the page reader's domain check: up to 27% of reads lost, 3–14% at 24, none at two. Fayetteville and Lula came out thin and were asked again two at a time (11 → 18 places, 14 → 16).
 - launchd started the first job a second time after it ended, with forty; stopped within twenty seconds. It cut short the logs of a few cities, not their answers.
-**Resolution**: 94 of 94 stored, read back from the database. Places a city: 15 to 18 for 80 of them, 9 to 14 for 14 small towns (Morganton 9). Quotes, over the 109 answers of the first pass (two of them asked again since): 3,515 of 4,054 stand word for word on their page, 397 are on pages that refuse a script, and of the 142 not found 134 are in what the model was given to read and 8 could not be looked up (their logs were cut short). None was found to be made up.
+**Resolution**: 95 of 95 stored, read back from the database. Places a city: 15 to 18 for 81 of them, 9 to 14 for 14 small towns (Morganton 9). Quotes, over the 109 answers of the first pass (two of them asked again since): 3,515 of 4,054 stand word for word on their page, 397 are on pages that refuse a script, and of the 142 not found 134 are in what the model was given to read and 8 could not be looked up (their logs were cut short). None was found to be made up.
 **Learnings**
 - About 0.6% of the Max 5x week and 16 minutes a city; the week went from 30% to 90%, other sessions included.
 - Nearly every answer calls itself `incomplete` (Carbon's said `complete`): it lists what it could not open, a city's own site most often. Nothing reads that mark.
-- /review's table shows these 94 as "Begun": `coverage-read.ts` counts any run of a city as a film begun, where a community's has "Researched".
-**Next steps**: the owner's word on the 17, and on the small towns, before any city goes on to `resolve`, which spends on Maps.
+- /review's table shows these 95 as "Begun": `coverage-read.ts` counts any run of a city as a film begun, where a community's has "Researched".
+**Next steps**: 81 cities are left to film. Which go on to `resolve`, which spends on Maps, is the owner's to say, with the count and the price first; the largest by volume come first.
 
 ## 2026-12-26 17:19 UTC — phase1330: the two buttons on the page after a film say one word each, larger
 
