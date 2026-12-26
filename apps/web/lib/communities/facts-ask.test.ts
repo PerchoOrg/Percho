@@ -37,7 +37,9 @@ vi.mock('../insights/codex', () => ({
     };
   },
 }));
-const { factsAsked, factsAskedAmong, factsDone, factsOnce } = await import('./facts-ask');
+const { askFactsOf, factsAsked, factsAskedAmong, factsDone, factsOnce } = await import(
+  './facts-ask'
+);
 const { factRowsOf } = await import('./facts-store');
 
 const found = (...lines: string[]) =>
@@ -58,6 +60,23 @@ beforeEach(() => {
   codex.asks = [];
   codex.fail = '';
   codex.answer = found('No city property tax', 'Own school district');
+});
+
+describe('askFactsOf', () => {
+  it('keeps an answer in plain words in the same go: an ask by itself leaves nothing as found', async () => {
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
+    expect(rowsOf('community_facts').map((r) => [r.line, r.plain_line])).toEqual([
+      ['No city property tax', 'Plain f1'],
+      ['Own school district', 'Plain f2'],
+    ]);
+  });
+
+  it('keeps nothing and words nothing for a trial', async () => {
+    const asked = await askFactsOf(factsTestDb(t), 'community', lake, 'the ask', { keep: false });
+    expect(asked.rows).toHaveLength(2);
+    expect(rowsOf('community_facts')).toEqual([]);
+    expect(codex.asks).toEqual(['facts lake']);
+  });
 });
 
 describe('factsOnce', () => {

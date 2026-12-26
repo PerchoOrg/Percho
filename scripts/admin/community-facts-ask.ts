@@ -4,8 +4,9 @@
  *
  * The pipeline asks as a community is taken to a film (the `facts` step,
  * `tour-steps/facts.ts`); this is for many that have their films, asked at
- * once. The newest answer is the one a page is made from, so a page follows
- * with `community:profile <slug…> --apply`. A city's and a metro area's are
+ * once. Each answer is put in plain words as it is kept (phase1316). The
+ * newest answer is the one a page is made from, so a page follows with
+ * `community:profile <slug…> --apply`. A city's and a metro area's are
  * `facts:ask`.
  *
  *   pnpm --filter @percho/web community:facts-ask inman-park ansley-park
