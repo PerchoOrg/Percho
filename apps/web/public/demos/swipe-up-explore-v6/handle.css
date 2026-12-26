@@ -1,0 +1,9 @@
+/* v6: the film lies on the page; the page's top, with its bar, shows under the film. */
+.app.drawer .pic{border-radius:22px;z-index:2}
+.app.drawer .panel{border-radius:0;z-index:1}
+.app.drawer .shead::before{top:50%;margin-top:-2.5px;width:44px;height:5px;margin-left:-22px;background:#A9AFAC}
+.app.drawer .shead.grown::before{top:9px;margin-top:0}
+.app.drawer .shead b{top:17px}
+.app.drawer .feed .card{box-shadow:0 0 0 1px #D9DEDB,0 5px 16px rgba(0,0,0,.13)}
+.app.drawer .feed .card.bare{background:none;box-shadow:none}
+.tongue{position:absolute;z-index:1;background:#fff;box-shadow:0 0 0 1px #D3D9D6,0 4px 12px rgba(0,0,0,.16);border-radius:0 0 16px 16px}

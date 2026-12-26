@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 10:34 UTC — phase1324: demo — a drawer: the page's top and its bar show under the film; tap or swipe to open (`/demos/swipe-up-explore-v6`)
+
+**Objective**: owner 2026-12-26, off v5: 「垫一层 但是不是一层边 垫一层边像是另一张卡片儿 可不可以露出一中间是横杠的那一部分？并且应该允许 click to expand」.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v6/` — `handle.js` (a subclass of v4's `CardDemo`), `handle.css`, `index.html`; loads v1, v3 and v4's files (and v2's css) by full path.
+
+**Decisions**:
+- What shows under the film is the page itself, not an edge that stands for one: its top, 18 pt, white, the grey bar in its middle. The film lies ON it, all four corners round, and opening draws the film's lower edge up. (v4 had the page come over the film.)
+- His sentence reads two ways, so two are drawn. **1** (recommended): the page's top as wide as the film — one card, its lower part. **2**: only the middle, 104 pt, a drawer's pull; it widens as it is drawn up.
+- A tap opens it, as a swipe does. 18 pt is under a finger, so the tap answers from the film's lower edge to the tab bar, the card's whole width; it does not reach the film's progress line, which seeks. Open, a tap on the bar or the film puts it away.
+- Room: the card's foot stands 5 pt lower than today and the film is 13 pt shorter (2.4% of 537).
+- No words anywhere on the card, as he asked in v5's round.
+
+**Resolution**: both driven by touch and tap in headless Chrome at 390 × 740; tap to open (both), tap to close, swipe up and sideways (1) with real touches in the iOS 26.5 simulator's Safari. Not built in the app.
+
+**Next steps**: 1 or 2, then the app (JS only), the feed's card first. The walk-through's step "Swipe up for more" (v5) goes in with it unless he says no. The old Explore page stays until he says otherwise.
+
 ## 2026-12-26 10:30 UTC — phase1323: a place's facts are asked for and put in plain words in one go; all 961 below v4 asked alone
 
 **Objective**: owner 2026-12-26: 「全部换成最新的facts 版本」, then, told that the batch had kept its answers as found: 「v4是白话版 如果不是现在改 facts要一步到位」.
