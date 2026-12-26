@@ -8,10 +8,17 @@
  * the card: the card itself (the swipe), the heart and Explore. Share, the
  * place's own deck and the tabs in the bar are not walked through — each says
  * what it is in its own word.
+ *
+ * The third is the swipe up to the place's page since phase1326, when the
+ * card's Explore button became the page's own top under the film: it is done
+ * by doing it, on the card itself, or skipped. Of 22 phones that had ended the
+ * walk-through 9 had skipped it, and of the 13 that saw it through 6 ever
+ * opened Explore — a sentence about a control had taught nobody. Whoever has
+ * been through the others is shown this one alone, once.
  */
 
 /** What a step points at: the card, or one of its controls. */
-export type TutorialTarget = "card" | "heart" | "explore";
+export type TutorialTarget = "card" | "heart" | "page";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -41,8 +48,8 @@ export const TUTORIAL_STEPS: readonly TutorialStep[] = [
 		body: "The heart keeps it in Saved and brings more places like it.",
 	},
 	{
-		target: "explore",
-		title: "Explore",
+		target: "page",
+		title: "Swipe up for more",
 		body: "Schools, the commute and what’s nearby.",
 	},
 ];

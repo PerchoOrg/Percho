@@ -83,6 +83,12 @@ export const AGENT_TAP_TARGET = "agent";
 export const DECK_TAP_TARGET = "deck";
 
 /**
+ * The top of the place's page, showing under its film (phase1326): a tap
+ * draws it up. Armed while it is shut; open, the page's touches are its own.
+ */
+export const DRAWER_TAP_TARGET = "drawer";
+
+/**
  * The place label at a film card's top left (phase596): a tap opens the map
  * on the place the film is showing. The label changes as the film plays, so
  * the target carries WHICH place — its index in the card's `tourSegments`.

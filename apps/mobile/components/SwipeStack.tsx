@@ -69,6 +69,7 @@ import {
 } from "react";
 import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
 import {
+	Gesture,
 	GestureDetector,
 	type GestureType,
 } from "react-native-gesture-handler";
@@ -78,12 +79,14 @@ import Animated, {
 	useDerivedValue,
 	useSharedValue,
 } from "react-native-reanimated";
+import type { CardDrawer } from "../hooks/use-card-drawer";
 import { useSwipeCard } from "../hooks/use-swipe-card";
 import {
 	type CardCapability,
 	INERT_CAPABILITY,
 } from "../lib/gesture/capability";
 import { dismissExit } from "../lib/gesture/dismiss-exit";
+import { frameRise } from "../lib/gesture/drawer";
 import { type PageStep, cardPageX } from "../lib/gesture/page-layer";
 import type { TapSlot, TapStatus } from "../lib/gesture/tap-slot";
 import { cardFrameHeight } from "../theme/card-frame";
@@ -235,6 +238,12 @@ export interface SwipeStackProps<T> {
 	cardHeight?: number;
 	/** §1.3 per-item gesture capability. Resolved before the gesture is built. */
 	capability: (item: T) => CardCapability;
+	/**
+	 * The feed's drawer (phase1326): its finger runs beside the deck's own, and
+	 * every card's frame grows upwards with it, so a neighbour's edge is as
+	 * tall as the card in front.
+	 */
+	drawer?: CardDrawer;
 }
 
 interface StackCardProps {
@@ -260,6 +269,10 @@ interface StackCardProps {
 	restTop: number;
 	/** The card frame's height in points (see `cardFrameHeight`). */
 	frameHeight: number;
+	/** How far the frame has grown upwards, its foot where it was (`drawer`). */
+	rise: SharedValue<number>;
+	/** A shut drawer pulled down: the card in front gives by this much. */
+	sag: SharedValue<number>;
 	/** The card's only face. */
 	front: React.ReactNode;
 }
@@ -300,15 +313,18 @@ function StackCard({
 	pitch,
 	restTop,
 	frameHeight,
+	rise,
+	sag,
 	front,
 }: StackCardProps) {
 	// Every card is the same box (`cardFrameHeight`) at the same height on the
 	// page; the only thing that moves one is the page turning.
-	const box = { width: cardWidth, height: frameHeight, top: restTop };
+	const box = { width: cardWidth, top: restTop };
 	const style = useAnimatedStyle(() => {
 		if (leaving) {
 			const exit = dismissExit(gone.value, frameHeight);
 			return {
+				height: frameHeight,
 				opacity: exit.opacity,
 				transform: [
 					{ translateX: 0 },
@@ -321,9 +337,11 @@ function StackCard({
 			hole.value >= 0 && uiIndex < hole.value
 				? (uiIndex - hole.value) * pitch
 				: cardPageX(uiIndex - topAbs.value, dragX.value, pitch);
+		const y = (uiIndex === topAbs.value ? sag.value : 0) - rise.value;
 		return {
+			height: frameHeight + rise.value,
 			opacity: 1,
-			transform: [{ translateX: x }, { translateY: 0 }, { rotate: "0deg" }],
+			transform: [{ translateX: x }, { translateY: y }, { rotate: "0deg" }],
 		};
 	});
 	// Only a leaving card mounts the two views these drive, and it mounts
@@ -387,6 +405,7 @@ export function SwipeStack<T>({
 	cardGap,
 	cardHeight,
 	capability,
+	drawer,
 }: SwipeStackProps<T>) {
 	const top = items[activeIndex];
 	const pitch = cardWidth + cardGap;
@@ -468,7 +487,19 @@ export function SwipeStack<T>({
 			if (target === "__touchdown__") return;
 			if (top) onTapTarget?.(target);
 		},
+		drawer,
 	});
+
+	const drawerAt = drawer?.s;
+	const drawerIs = drawer?.shape;
+	const rise = useDerivedValue(() =>
+		drawerAt && drawerIs
+			? frameRise(drawerAt.value, drawerIs, tx.value / pitch)
+			: 0,
+	);
+	const sag = useDerivedValue(() =>
+		drawerAt ? Math.max(0, -drawerAt.value) : 0,
+	);
 
 	/**
 	 * `PagerHandle.follow`: the front card's UI index less the drag. The cards
@@ -600,7 +631,9 @@ export function SwipeStack<T>({
 
 	return (
 		<View style={styles.stack} onLayout={onStageLayout}>
-			<GestureDetector gesture={gesture}>
+			<GestureDetector
+				gesture={drawer ? Gesture.Race(drawer.pan, gesture) : gesture}
+			>
 				<View style={[styles.frame, { width: cardWidth }]}>
 					{mounted.map(({ item, absIndex, key }) => (
 						<StackCard
@@ -616,6 +649,8 @@ export function SwipeStack<T>({
 							pitch={pitch}
 							restTop={restTop}
 							frameHeight={frameHeight}
+							rise={rise}
+							sag={sag}
 							front={renderCard(item, argsFor(roleFor(absIndex - activeIndex)))}
 						/>
 					))}

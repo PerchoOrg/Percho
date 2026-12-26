@@ -182,34 +182,34 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// The feed must actually send that target somewhere, or the link is dead
 		// in the stack (a Pressable inside the pan gesture never fires — RNGH
 		// #3172), which is exactly how the old inert heart shipped.
+		// Since phase1326 the page is inside the card, and it goes there.
 		const feed = readFileSync("app/(tabs)/feed.tsx", "utf8");
-		expect(feed).toContain('top.kind === "community"');
-		expect(feed).toContain("router.push(`/community/${top.slug}`)");
+		const branch = feed.slice(feed.indexOf("target === EXPLORE_TAP_TARGET"));
+		expect(branch.slice(0, branch.indexOf("router.push(`/city/"))).toContain(
+			"drawer.setOpen(true)",
+		);
 		expect(feed).toContain("tapSlot={args.tapSlot}");
 	});
 
-	it("commits the scrub on touch-down and on the raw pointer lift", () => {
-		// Both learned on device, 2026-08-23, from "if you drag it will move, if
-		// you click, it will not":
-		//
-		// 1. A TAP is a pan that never travels, so it can be failed in favour of
-		//    the deck's own gesture and never reach `onFinalize`. The seek has to
-		//    be asked for from `onBegin` — the one callback a tap does reach, and
-		//    the one already drawing the fill and naming the place.
-		// 2. The release has to come off `onTouchesUp` (the raw pointer lift) as
-		//    well, or `scrubbing` stays true after a tap: the bar freezes and the
-		//    place label never goes away.
-		// The BAR's pan. A city card's rail has its own, ahead of it in the file,
-		// which seeks when the touch ends instead — it shares its column with
-		// the deck's swipe (phase416).
+	it("seeks a tapped bar when the touch ends, however it ends", () => {
+		// Learned on device, 2026-08-23, from "if you drag it will move, if you
+		// click, it will not": a TAP is a pan that never travels, so the deck's
+		// own tap wins it and it may never reach `onFinalize`. The seek came off
+		// the touch-DOWN until phase1326; the bar lies along the film's foot,
+		// where a swipe up to the page starts, and that swipe moved the film. So
+		// it seeks as a city card's rail does (phase416): on the lift, on a
+		// cancel, or at the last — whichever comes first — and only for a touch
+		// that has not gone up or down.
 		const scrub = SRC.slice(SRC.indexOf("let gesture = Gesture.Pan()"));
-		expect(scrub).toContain(".onTouchesUp(commit)");
-		expect(scrub).toContain(".onFinalize(commit)");
+		expect(scrub).toContain(".onTouchesUp(finishBar)");
+		expect(scrub).toContain(".onTouchesCancelled(finishBar)");
+		expect(scrub).toContain(".onFinalize(finishBar)");
+		expect(scrub).toContain(".failOffsetY(");
 		const begin = scrub.slice(
 			scrub.indexOf(".onBegin("),
-			scrub.indexOf(".onUpdate("),
+			scrub.indexOf(".onTouchesMove("),
 		);
-		expect(begin).toContain("seekTo.value = progress.value");
+		expect(begin).not.toContain("seekTo.value");
 	});
 
 	it("releases the bar only once per touch", () => {

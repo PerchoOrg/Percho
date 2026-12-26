@@ -22,7 +22,7 @@ import type { CommunityProfile } from "@percho/shared/community-profile";
 import { GLANCE_TOPICS, type GlanceTopic } from "@percho/shared/glance";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { useMemo, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
 import {
 	type ExploreTile,
 	type ExploreTileKey,
@@ -76,6 +76,7 @@ export function ExploreBody({
 	profile,
 	place,
 	segments,
+	width,
 	open,
 	beforeResources,
 }: {
@@ -83,14 +84,15 @@ export function ExploreBody({
 	/** The community, for its facts' sheet; absent, the facts are not drawn. */
 	place?: { name: string; slug: string } | undefined;
 	segments: readonly TourSegment[] | undefined;
+	/** What the page is laid out in, its side padding included. */
+	width: number;
 	/** A feed figure's topic: the page opens on that tile's sheet. */
 	open?: string | undefined;
 	/** Drawn between the cards and Resources — "You may also like" (phase470). */
 	beforeResources?: React.ReactNode;
 }) {
-	const { width: screenW } = useWindowDimensions();
 	// Floored, so two halves and their gap never round up past the row.
-	const half = Math.floor((screenW - PAGE_PAD * 2 - GAP) / 2);
+	const half = Math.floor((width - PAGE_PAD * 2 - GAP) / 2);
 
 	const nearby = useMemo(() => nearbyStops(segments), [segments]);
 	const events = useMemo(

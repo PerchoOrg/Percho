@@ -163,6 +163,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Swipe left for the next place. Swipe right to go back.': ['往左滑看下一个，往右滑回到上一个。', '왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전.', 'Desliza a la izquierda para el siguiente; a la derecha para volver.', 'Vuốt trái để xem nơi tiếp theo, vuốt phải để quay lại.'],
   'Like it': ['喜欢就点心', '마음에 들면', 'Dale me gusta', 'Thích thì bấm tim'],
   'The heart keeps it in Saved and brings more places like it.': ['点心会存进收藏，也会多推类似的地方。', '하트를 누르면 저장되고 비슷한 곳이 더 나와요.', 'El corazón lo guarda y trae más lugares parecidos.', 'Bấm tim để lưu và xem thêm nơi tương tự.'],
+  'Swipe up for more': ['往上滑看更多', '위로 밀면 더 보여요', 'Desliza hacia arriba para ver más', 'Vuốt lên để xem thêm'],
   "Schools, the commute and what's nearby.": ['学校、通勤和周边都在这里。', '학교, 출퇴근, 주변 정보.', 'Escuelas, trayectos y lo que hay cerca.', 'Trường học, đi làm và xung quanh.'],
   Next: ['下一步', '다음', 'Siguiente', 'Tiếp'],
   Done: ['完成', '완료', 'Listo', 'Xong'],

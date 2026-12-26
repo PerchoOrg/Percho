@@ -13,15 +13,10 @@
  */
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-	Image,
-	Pressable,
-	StyleSheet,
-	View,
-	useWindowDimensions,
-} from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
+import type { FeedPool } from "../../lib/feed/generate-feed";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -36,17 +31,23 @@ const BETWEEN = 8;
 export function AlsoLike({
 	hereId,
 	herePoint,
+	width,
+	pool: given,
 }: {
 	hereId: string;
 	herePoint?: { lat: number; lng: number } | undefined;
+	/** What the page is laid out in, its side padding included. */
+	width: number;
+	/** The places to choose from; read for itself when not given. */
+	pool?: FeedPool | undefined;
 }) {
-	const { width } = useWindowDimensions();
-	const { pool } = useFeedPool({
+	const own = useFeedPool({
 		stage: 4,
 		cities: NONE,
 		likedCommunityIds: NONE,
-		enabled: true,
+		enabled: given === undefined,
 	});
+	const pool = given ?? own.pool;
 	const signals = useFeedSession((s) => s.signals);
 	const hiddenIds = useFeedSession((s) => s.hiddenIds);
 	const [batch, setBatch] = useState(0);

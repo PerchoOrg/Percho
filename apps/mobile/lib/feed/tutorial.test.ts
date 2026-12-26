@@ -5,13 +5,14 @@ describe("TUTORIAL_STEPS", () => {
 	/**
 	 * Owner, 2026-12-12: 「一次一个」 (phase989); 2026-12-20: the short one
 	 * (phase1083) — no share, no deck, no tabs; no thumbs-down since
-	 * phase1084 took it off the card.
+	 * phase1084 took it off the card. The swipe up is the last: it ends the
+	 * walk-through by being done (phase1326).
 	 */
-	it("is three steps, one thing each: the swipe, the heart, Explore", () => {
+	it("is three steps, one thing each: the swipe, the heart, the swipe up", () => {
 		expect(TUTORIAL_STEPS.map((s) => s.target)).toEqual([
 			"card",
 			"heart",
-			"explore",
+			"page",
 		]);
 	});
 });
