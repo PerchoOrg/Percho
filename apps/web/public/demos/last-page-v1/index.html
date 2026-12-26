@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>片子放完那页：按钮和地点</title>
+<link rel="stylesheet" href="/demos/last-page-v1/app.css">
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+body.held{position:fixed;inset:0;overflow:hidden}
+main{max-width:1000px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:26px;line-height:1.3;margin:0 0 10px;color:var(--green)}
+h2{font-size:21px;line-height:1.35;margin:40px 0 6px}
+main p{margin:0 0 10px;color:var(--soft);max-width:680px}main p b{color:var(--ink)}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin-top:16px}
+@media(min-width:860px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.opt{display:flex;flex-direction:column}
+.opt h3{font-size:16px;line-height:1.35;margin:0 0 8px;display:flex;align-items:center;gap:7px;min-height:26px}
+.opt h3 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 8px}
+.opt h3 em{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap;color:var(--green);border:1px solid var(--green);border-radius:6px;padding:0 5px}
+.opt.old h3{color:var(--soft)}
+.shot{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 6px 20px rgba(0,0,0,.1);cursor:pointer}
+.shot>div{position:absolute;left:0;top:0;transform-origin:0 0}
+.shot.crop .card{left:0;top:0;border-radius:0}.shot.crop .blk,.shot.crop .tabs{display:none}
+.opt .say{font-size:14px;line-height:1.5;margin:9px 0 9px;color:var(--soft);flex:1}
+.opt .say b{color:var(--ink)}
+button{font:inherit}
+.try{display:block;width:100%;border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:600;font-size:15px;padding:9px 0;cursor:pointer}
+.old .try{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 6px;margin-top:10px;max-width:680px}
+.ask p{color:var(--ink)}
+.small{font-size:14px!important}
+
+.full{position:fixed;inset:0;height:100dvh;z-index:50;background:#DDE2DF;display:none;flex-direction:column}
+.full.on{display:flex}
+.bar{flex:none;background:#111;color:#fff;padding:7px 10px 6px;padding-top:max(7px,env(safe-area-inset-top))}
+.bar>div{display:flex;gap:7px;align-items:center;max-width:520px;margin:0 auto}
+.bar button{border:0;border-radius:9px;background:#2B2B2B;color:#C9C9C9;font-size:15px;font-weight:600;height:34px;flex:1;cursor:pointer}
+.bar button.on{background:#fff;color:#111}.bar .x{flex:0 0 56px;background:none;color:#fff}
+.bar p{margin:5px auto 0;text-align:center;font-size:14px;line-height:20px;color:#fff;min-height:20px}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.stage>div{position:absolute;transform-origin:0 0;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<main>
+	<h1>片子放完那一页：按钮放哪，点了地点怎么办</h1>
+	<p>这是设计稿，<b>还没做进 app</b>。照片、名字、距离都是 Windward 现在的真实内容。点图或「全屏试」，可以在手机上真的点、真的滑。</p>
+
+	<h2>一、Explore 和 Homes 放哪</h2>
+	<p>片子播放时，两个按钮在<b>右下角</b>。片子一完，它们跳到<b>上面</b>，名字也换了，下面六成都是照片。</p>
+	<div class="four" id="one"></div>
+	<p class="small" style="margin-top:16px">A、B、C 都把 "More about Windward" 改成了 "Explore Windward"（B 就是 "Explore"），和播放时同一个名字。这一条和「按钮在标签上面」都是你 12 月 6 日定的，选哪个都会改到。</p>
+
+	<h2>二、点了一个地点以后</h2>
+	<p>点照片会到地图，底下出来一张介绍卡。那句介绍在卡上<b>已经全了</b>，所以再点一下，要给新的东西：更多照片、地址、导航、Google 上的评价和营业时间。</p>
+	<div class="four" id="two"></div>
+	<p class="small" style="margin-top:16px">数过四个社区的 132 个地点：约三分之二有两张以上能用的照片，其余大多只有一张，就只放那一张。照片、地址、Google 链接库里都有，不用再花钱。</p>
+
+	<h2>要你定的</h2>
+	<div class="ask">
+		<p>回一个字母加一个数字就行。我推荐 <b>A1</b>。</p>
+		<p>想留着 "More about" 这个名字，加一句「名字不改」。</p>
+	</div>
+	<p class="small" style="margin-top:14px">你刚选了「往上滑进 Explore」的 A。在这一页上，A、B 往上滑是翻照片，进 Explore 要点按钮；<b>想让这一页也能往上滑进 Explore，就选 C</b>，它一屏看完，不用翻。</p>
+</main>
+
+<div class="full" id="full">
+	<div class="bar"><div id="keys"></div><p id="hint"></p></div>
+	<div class="stage" id="stage"></div>
+</div>
+
+<script src="/demos/last-page-v1/places.js"></script>
+<script src="/demos/last-page-v1/app.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const ONE = [
+	["now", "现在", "", "按钮在上面，和播放时不是一个地方。红框是播放时它们的位置。"],
+	["a", "固定在底部", "推荐", "两个按钮<b>一直看得见</b>，照片从后面滑过去。一屏能看到的照片和现在差不多。"],
+	["b", "留在右下角", "", "和播放时<b>同一个位置、同一个样子</b>。代价：照片只能排两列，一屏少看几个地点。"],
+	["c", "一屏看完", "", "先两个大按钮，下面六类<b>各一张照片</b>，不用滑。代价：看某个地点要多点一下。"],
+];
+const TWO = [
+	["now", "现在", "", "再点这张卡，什么都不会发生。"],
+	["1", "卡片往上展开", "推荐", "地图还在上面，知道它<b>离小区多远</b>。往下拉就收回去，可以接着点别的地点。"],
+	["2", "打开一整页", "", "照片最大，下面还能接着看<b>同类的别的地点</b>。代价：多进一层，要按返回才回到地图。"],
+	["3", "按钮放卡上", "", "不展开，<b>少点一下</b>就能导航、看评价；点卡片是看大图。代价：卡片更高，看不到地址。"],
+];
+
+function draw(box, rows, kind) {
+	for (const [key, name, tag, say] of rows) {
+		const old = key === "now";
+		const node = el(`<div class="opt ${old ? "old" : ""}"><h3>${old ? "" : `<i>${key.toUpperCase()}</i>`}<span>${name}</span>${tag ? `<em>${tag}</em>` : ""}</h3>
+			<div class="shot ${kind === "page" ? "crop" : ""}"><div></div></div><div class="say">${say}</div><button class="try">${old ? "看现在的" : "全屏试"}</button></div>`);
+		box.append(node);
+		const shot = node.querySelector(".shot");
+		const inner = shot.firstElementChild;
+		const phone = new Phone(inner, {
+			still: true, page: kind === "page" ? key : "a", place: kind === "page" ? "1" : key,
+			start: kind === "page" ? "page" : old ? "map" : key === "3" ? "map" : "open",
+		});
+		if (kind === "page" && old) phone.card.append(el('<div class="was"><span>播放时在这儿</span></div>'));
+		if (kind === "place" && old) phone.scr.append(el('<div class="dead"><span>再点，没反应</span></div>'));
+		const [w, h] = kind === "page" ? [368, 537] : [390, 752];
+		if (kind === "page") Object.assign(phone.app.style, { width: "368px", height: "537px" });
+		const fit = () => {
+			const k = shot.clientWidth / w;
+			inner.style.transform = `scale(${k})`;
+			shot.style.height = `${h * k}px`;
+		};
+		fit();
+		addEventListener("resize", fit);
+		for (const b of [shot, node.querySelector(".try")])
+			b.addEventListener("click", () => show(kind === "page" ? key : "a", kind === "page" ? "1" : key, kind === "page" ? "film" : "map"));
+	}
+}
+
+// ── at the whole screen ─────────────────────────────────────────────────
+let live = null;
+let sel = null;
+let scrolled = 0;
+const hint = (t) => { $("hint").textContent = t; };
+/** The keys follow the screen: where the buttons are on the page, what a tap does on the map. */
+function keys(screen, card = true) {
+	const map = screen === "map";
+	const rows = map ? TWO : ONE;
+	$("keys").innerHTML = rows
+		.map(([k]) => `<button data-k="${k}" class="${(map ? sel.place : sel.page) === k ? "on" : ""}">${k === "now" ? "现在" : k.toUpperCase()}</button>`)
+		.join("") + '<button class="x">关掉</button>';
+	for (const b of $("keys").querySelectorAll("[data-k]"))
+		b.addEventListener("click", () => {
+			sel[map ? "place" : "page"] = b.dataset.k;
+			live.set(sel.page, sel.place);
+		});
+	$("keys").querySelector(".x").addEventListener("click", shut);
+	hint(
+		screen === "film" ? "片子快完了，看右下角那两个按钮"
+			: map && !card ? "点地图上的一个地点"
+			: map ? (sel.place === "now" ? "点一下底下那张卡：没反应" : "点一下底下那张卡")
+			: sel.page === "c" && !live?.kind ? "点一类看里面的地点；上面可以换着比" : "上下滑照片，点一张；上面可以换着比",
+	);
+}
+function show(page, place, start) {
+	live?.destroy();
+	if (!document.body.classList.contains("held")) scrolled = scrollY;
+	sel = { page, place };
+	document.body.classList.add("held");
+	$("full").classList.add("on");
+	$("stage").innerHTML = "<div></div>";
+	const box = $("stage").firstElementChild;
+	live = new Phone(box, { page, place, start, onScreen: keys, say: hint });
+	fitStage();
+}
+function fitStage() {
+	const box = $("stage").firstElementChild;
+	if (!box) return;
+	const { clientWidth: w, clientHeight: h } = $("stage");
+	const k = Math.min((w - 12) / 390, (h - 12) / 752, 1.1);
+	Object.assign(box.style, { width: "390px", height: "752px", left: `${(w - 390 * k) / 2}px`, top: `${(h - 752 * k) / 2}px`, transform: `scale(${k})` });
+}
+addEventListener("resize", fitStage);
+function shut() {
+	live?.destroy();
+	live = null;
+	$("full").classList.remove("on");
+	document.body.classList.remove("held");
+	scrollTo(0, scrolled);
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && live) shut(); });
+
+draw($("one"), ONE, "page");
+draw($("two"), TWO, "place");
+</script>
+</body>
+</html>
