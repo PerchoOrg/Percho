@@ -90,9 +90,13 @@ export interface FactsPlace {
 }
 
 /**
- * One ask of a level: the prompt's answer as rows, kept unless told not to.
- * One Codex run, about 17k tokens and a minute for a community. An answer with
- * no fact in it is an answer: nothing is kept, and the stamp says it was asked.
+ * One ask of a level: the prompt's answer as rows, kept unless told not to,
+ * and put in plain words in the same go (phase1316 — owner 2026-12-26: 「v4是
+ * 白话版 … facts要一步到位」; until then the wording waited for the place's page
+ * or its film's step, and 915 communities asked in one batch held facts as
+ * found). One searching Codex run, about 17k tokens and a minute for a
+ * community, then the two of the plain-words pass. An answer with no fact in
+ * it is an answer: nothing is kept, and the stamp says it was asked.
  */
 export async function askFactsOf(
   sb: Db,
@@ -119,6 +123,9 @@ export async function askFactsOf(
   );
   if (keep) {
     await keepFactsOf(sb, level, rows);
+    // What a page prints is the plain words: a fact kept as found is half made.
+    if (rows.length > 0)
+      await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
     ]);

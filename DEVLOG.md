@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 10:30 UTC — phase1323: a place's facts are asked for and put in plain words in one go; all 961 below v4 asked alone
+
+**Objective**: owner 2026-12-26: 「全部换成最新的facts 版本」, then, told that the batch had kept its answers as found: 「v4是白话版 如果不是现在改 facts要一步到位」.
+
+**Actions**:
+- `askFactsOf` (`lib/communities/facts-ask.ts`) words what it keeps before it stamps: one call asks, keeps and words. `community:facts-ask` therefore leaves plain words; a trial (`keep: false`) keeps and words nothing. Two tests.
+- Run on production from the reference checkout: `community:facts-ask` over the 961 communities whose facts were below v4 or had no record (930 + 31) — 948 with facts, 13 with none, 15.1M Codex tokens, no failure. The 15 with a film on show had their pages rebuilt (`pnpm tour <slug> --run <its film's run> --steps facts,page`). The other 915 were worded afterwards by a one-off calling `wordRowsOf` (4,674 facts), since the batch ran before this change.
+- 104 thin films on show (research below v7; under 22 pictures or under 75 s) are being researched and planned anew by a one-off under launchd (`com.percho.redo-thin`, its plist in `~/Library/LaunchAgents`; driver and results in `~/.config/percho/session-notes/latest-samples-2026-12-25/`): a board only where the new plan has more pictures and is not shorter.
+
+**Issues**:
+- I reported the facts "done" when they were asked and kept but worded only for the 15 pages on show. Asked and worded were two steps in the batch tool; they are one now.
+- The redo first ran as a background command of the agent's shell, which stops at two hours, then under `nohup`. Owner: 「启动方式我们mac上有一个launchd 可以做这个 你咋不用那个」 — a long job on this Mac is a launchd job (`ProcessType` Interactive, a log in `~/Library/Logs`), not a child of a session.
+
+**Next steps**: the redo's result when its list ends; whether "longer but no more pictures" counts as richer is his to say (eight films so far were held back by it).
+
 ## 2026-12-26 10:21 UTC — phase1322: demo — nothing written on the film: three wordless cues that a card swipes up, and a walk-through step done by doing it (`/demos/swipe-up-explore-v5`)
 
 **Objective**: owner 2026-12-26, off v4's "Explore" edge at the film's foot: 「露不好看 刚开始的教程够吗？如果不够能不能露点什么但是不写字？再demo」.
