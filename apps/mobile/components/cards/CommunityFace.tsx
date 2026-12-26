@@ -975,8 +975,8 @@ export function CommunityFace({
 						? {
 								more: {
 									target: EXPLORE_TAP_TARGET,
-									label: `More about ${card.name}`,
-									lines: ["More about", card.name],
+									label: `Explore ${card.name}`,
+									word: "Explore",
 								},
 							}
 						: {})}
@@ -988,10 +988,8 @@ export function CommunityFace({
 										deck.label === "Homes"
 											? `Homes for sale in ${card.name}`
 											: deck.accessibilityLabel,
-									lines: [
+									word:
 										deck.label === "Homes" ? "Homes for sale" : "Communities",
-										`in ${card.name}`,
-									],
 									icon: deck.label === "Homes" ? "home" : "homes",
 								},
 							}
