@@ -28,6 +28,43 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 03:05 UTC — phase1314: ten random places an item made by today's version, off air, beside what is on show
+
+**Objective**: owner 2026-12-25, after the count of what stands behind on show and my plan to bring it to "latest, or equal to it": 「每一个项 按照最新版本随机做10个给我 我需要对比前后然后我们决定要不要批量做完」. Nothing is made again in bulk before he has compared.
+
+**Actions**:
+- `apps/web/public/demos/latest-samples-v1/` — five static pages (index, old, recent, city, facts): on show at the left, today's version at the right, pictures in order with their lines. No voice and no render: what differs between versions is pictures and words (the way `/demos/rich-films-v2` was judged).
+- The draws are seeded (20261225), from the pools the audit named: 10 of the 126 old-method films that show a chain or more than three of a place; 10 of the 99 films of the rule before today's (plan v4 / told v6); all 6 earliest told films; 10 of the 21 pages with no facts or facts asked the old way; 10 of the ~40 city films of older rules; 10 of the 14 cities with a ranking today's rule would refuse.
+- What was made, each on a TRIAL copy of the run (`step_results.trial`, so `plan` stamps no photograph and the run counts as no film) or as an answer kept in a file only:
+  - old films, three ways on the same ten: shots today's rules take out (the trim script's own removal plus two rules it lacks — no chain shown, three of a place — nothing queued); `retell` over the trimmed photographs; `plan` anew. And each community researched again (v12), the answer in a file.
+  - the 10 + 6 told films: `plan` anew.
+  - cities: `script,plan` on a re-telling run made as `retellingRun` makes it, marked a trial first, its `carried_from` moved aside afterwards so a real re-telling never takes it.
+  - facts (`askForFacts` and the plain-words pass with `keep: false`) and rankings (`researchPrompt(…, ['rankings'])`): files only.
+- The drivers are one-offs, not committed: `~/.config/percho/session-notes/latest-samples-2026-12-25/` (`pick.py`, `lib.ts`, `plan.ts`, `trim.ts`, `retell.ts`, `city.ts`, `asks.ts`, `rebuild.py`, `page.py`; results in `out/`, the 47 trial run ids in `out/trial-runs.json`).
+
+**Decisions**:
+- Storyboards, not cuts: sixty off-air renders would have taken voices, Stream space and hours to show what the pictures and lines already show. A sample he wants to hear is one command on its trial run.
+- The old films' three treatments on the SAME ten, so a treatment is compared with another on one film, not across films.
+- The research item is shown as the research's own answer (places old against new): a film from it needs the map, new photographs and his pass of them, and `around` would have written the live page.
+- A trial step's version record is a record of no film: the 142 `content_stamps` rows the trial steps wrote were taken out again (an old film on show would otherwise have read as a told one, its run holding no `lines.told` stamp of its own).
+
+**Issues**:
+- Alpharetta was drawn and not made: its profile is written by hand and `script` asks for the `profile` step first. That step was not run; Lithonia was drawn in its place (seed 20261226, among cities whose run holds a profile). The ten cities of hand-written profiles cannot be re-told without it — to settle before any batch.
+- Two drivers of one kind running at once each saved only their own results; `rebuild.py` makes the result files again from the logs.
+
+**Resolution**: checked afterwards against production — every sampled film on show is the cut that was drawn, the ten cities' rows are byte for byte what they were, the approved photographs are the same 6,089, no stamp is left on a trial run.
+
+**Learnings** (the figures on the pages):
+- Old films: trimming takes 1–4 shots a film; a retell keeps every photograph and runs 56–90 s; a plan anew keeps about half the photographs (10–17) and is not always richer (Hedgerows 25 → 16 pictures).
+- The rule before today's: planned anew the films come out the same size (median 21 → 22 pictures, 87 → 88 s) with other lines and about three other photographs; one gained much (Peoplestown 13 → 19 pictures). Of the six earliest, three come back with the very same photographs and three with FEWER (Windward 32 → 25, Evanshire 30 → 24, Seven Oaks 29 → 28): a plan anew is another film, not always a fuller one.
+- City films by today's rules: median 22.5 → 25 pictures at the same length, about twelve photographs a city that were not in the film on show (none of them reviewed); two come out shorter (Loganville 22 → 21, Lithonia 16 → 14, which has no more to show).
+- Facts asked again are FEWER: 18 on the ten pages now, 12 after; five pages lose facts (three go from 2–3 to none), three gain. An ask that finds nothing would empty a page that has some.
+- Rankings by today's rule: 28 → 20 across ten cities; Suwanee's five become none; small publishers still come back (Stacker, Rent.com, Livability).
+- A city's film quotes its rankings (Stone Mountain's opening line says the ranking today's rule refuses): rankings and the film are one job, in that order.
+- Cost: 2.7M Codex tokens, no map call, no voice.
+
+**Next steps**: his comparison, item by item, then the batch he names. The trial runs stay until then (they are the batch's first ten where he says yes) and are deleted where he says no.
+
 ## 2026-12-25 22:58 UTC — phase1313: which places are behind a version and what a redo takes; the pipeline upgrade handed over
 
 **Owner**: 「好 现在开始做 你是这个管线升级优化的总负责人 全部做完给我验收」. This closes that work: ten phases since the audit (1302–1313), all on main, each checked on its merge result.

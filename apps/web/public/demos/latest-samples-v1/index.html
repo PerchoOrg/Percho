@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>每一项按今天的版本做 10 个：前后对比</title><style>
+:root{--ink:#16211c;--soft:#5d6b64;--line:#dfe5e1;--green:#0E4534;--bg:#f6f7f5;--red:#b3372c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:26px;line-height:1.25;margin:8px 0 12px}h2{font-size:21px;margin:0 0 10px}h3{font-size:16px;margin:16px 0 6px;position:sticky;top:0;background:#fff;padding:6px 0;z-index:1}
+small{font-weight:400;color:var(--soft);font-size:14px}a{color:var(--green)}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:18px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;max-width:860px;font-size:15px}td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--soft);font-weight:500;white-space:nowrap}td.to{font-weight:600;color:var(--green)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 28px}@media(min-width:900px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.line{border-top:1px solid var(--line);padding:10px 0 2px}.line p{margin:0 0 6px;font:15px/1.45 Georgia,"Times New Roman",serif}
+.line p.was{color:var(--soft);text-decoration:line-through}.line p.now{background:#eef6f1;border-radius:6px;padding:2px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+figure{margin:0;position:relative;border-radius:7px;overflow:hidden;background:#eef1ee;border:2px solid transparent}figure.new{border-color:#1c9b63}figure.gone{border-color:var(--red);opacity:.72}
+img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}figcaption{font-size:11px;line-height:1.3;padding:4px 5px;color:var(--soft)}figcaption b{color:var(--ink)}
+.tag{position:absolute;top:4px;left:4px;background:#1c9b63;color:#fff;font-size:11px;padding:0 6px;border-radius:9px}figure.gone .tag{background:var(--red)}
+.note{background:#eef6f1;border-radius:8px;padding:8px 12px;font-size:15px;margin:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.tabs button{font:inherit;font-size:15px;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+nav a{display:inline-block;margin:0 12px 6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px}@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.plain{margin:6px 0;padding-left:20px}ul.plain li{margin:3px 0}li.newp{color:var(--green);font-weight:600}li.out{color:var(--soft);text-decoration:line-through}
+details{margin-top:12px}summary{cursor:pointer;color:var(--green);font-weight:600}
+.fact b{display:block}.fact span{color:var(--soft);font-size:14px}.fact{margin:6px 0}
+</style></head><body><main>
+<nav><a href="/demos/latest-samples-v1/index.html"><b>总览</b></a><a href="/demos/latest-samples-v1/old.html">老片 10 部</a><a href="/demos/latest-samples-v1/recent.html">上一版规则 10 部 + 最早的讲述片 6 部</a><a href="/demos/latest-samples-v1/city.html">城市片 10 部</a><a href="/demos/latest-samples-v1/facts.html">Facts 10 页 + 城市排名 10 个</a></nav><h1>每一项按今天的版本做 10 个：前后对比</h1><p>每一项随机抽 10 个，按今天的版本做了一遍，和线上的并排放。<b>全部离线</b>：线上的片子、页面、照片状态一个都没动；没有配音和渲染，看的是图和台词。</p>
+<p class="note">抽样是固定种子的随机数（20261225），不是我挑的。城市片里 Alpharetta 抽中了但没做成：它的城市资料是手写的，重讲之前要先重做资料，这一步没跑；补抽了 Lithonia。</p><div class="scroll"><table><tr><th>项</th><th>怎么抽的</th><th>做了什么</th><th>数字上（中位数）</th><th>看这里</th></tr><tr><td>老片（调研旧、编排旧、老式台词）</td><td>126 部里抽 10</td><td>只去镜头 10 部 · 重讲 10 部 · 重新编排 10 部 · 新调研 10 部</td><td>线上 25 张 / 72 秒 / 连锁镜头 11 · 只去镜头 22 张 / 67.5 秒 / 连锁镜头 0 · 重讲台词 22 张 / 79 秒 / 连锁镜头 0 · 重新编排 21 张 / 83.5 秒 / 连锁镜头 0</td><td><a href="/demos/latest-samples-v1/old.html">打开</a></td></tr><tr><td>上一版规则做的讲述片</td><td>99 部里抽 10</td><td>重新编排 10 部</td><td>21 张 / 87 秒 → 22 张 / 88 秒；每部换了 3 张照片（中位）</td><td><a href="/demos/latest-samples-v1/recent.html">打开</a></td></tr><tr><td>最早的讲述片</td><td>全部 6 部</td><td>重新编排 6 部</td><td>24.5 张 / 84 秒 → 22 张 / 86 秒；每部换了 3 张照片（中位）</td><td><a href="/demos/latest-samples-v1/recent.html">打开</a></td></tr><tr><td>城市片</td><td>约 40 部里抽 10</td><td>重新写稿编排 10 部</td><td>22.5 张 / 106 秒 → 25 张 / 108 秒；每部换了 12 张照片（中位）</td><td><a href="/demos/latest-samples-v1/city.html">打开</a></td></tr><tr><td>Community 页面 Facts</td><td>21 页里抽 10</td><td>重问 10 页</td><td>10 页合计 18 条 → 12 条；3 页变多，5 页变少</td><td><a href="/demos/latest-samples-v1/facts.html">打开</a></td></tr><tr><td>城市页排名</td><td>14 个里抽 10</td><td>重查 10 个</td><td>10 个城市合计 28 条 → 20 条</td><td><a href="/demos/latest-samples-v1/facts.html">打开</a></td></tr></table></div>
+</main><script>document.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;var s=b.closest('section');s.querySelectorAll('button[data-v]').forEach(function(x){x.classList.toggle('on',x===b)});s.querySelectorAll('.variant').forEach(function(v){v.hidden=v.dataset.v!==b.dataset.v})});</script></body></html>
