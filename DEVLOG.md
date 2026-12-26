@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 21:46 UTC — phase1332: demo — the fourteen small towns' research, for the owner to say which get a film (`/demos/small-towns-v1`)
+
+**Objective**: owner, after phase1331: 「research做完先停」, 「刚才14个也给我review吧」. The fourteen he had said no to on my count of their places alone.
+**Actions**: `apps/web/public/demos/small-towns-v1/index.html` — a card a town: people, places (how many inside the town), its story and what is short in Chinese, my call, three buttons and a line to paste back; the whole research in English under a fold, each place linked to its source. Built by `towns-page.mjs` beside phase1331's answers.
+**Decisions**
+- A page of its own: /review opens a community's research and not a city's, and he asked to see fourteen, not for that to be built.
+- My advice changed on reading them: Temple and Palmetto have the people (about 5,000 each) and most of their places inside the town. Five are put to him as open (Pendergrass, Mansfield, Bethlehem, Talking Rock, Aragon), seven as no. A count of places alone had put all fourteen together.
+**Next steps**: his line. No city goes on to `resolve`: research stops here on his word.
+
 ## 2026-12-26 18:46 UTC — phase1331: the 111 city targets without a film researched on Claude Code; 95 stored, 16 that are no cities kept as files
 
 **Objective**: owner: 「还剩很多token capacity 你能用调用Claude code opus 5.6 extra model完成剩下的111个城市的research吗」, then 「跑通后 不要一个一个跑 加大并发」. His Max week turned at 20:00 UTC with 70% of it unspent. 111 = the 166 city targets less the 55 on show; none had research.
