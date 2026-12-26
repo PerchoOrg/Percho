@@ -123,6 +123,14 @@ export const TRACKS = {
         since: '2026-12-25T18:07',
         en: 'An ask of its own, out of the research; the same list and the same words.',
         zh: '单独问一次，不再夹在调研里；清单和改写标准不变。',
+        same: [
+          {
+            key: '1ba3e90',
+            since: '2026-12-26T10:37',
+            en: 'The ask writes each fact in plain words itself, by the same rules: one call, and no rewriting pass after it.',
+            zh: '问的时候就直接写成白话，规则不变：一次问完，后面不再有改写那一步。',
+          },
+        ],
       },
     ],
   },

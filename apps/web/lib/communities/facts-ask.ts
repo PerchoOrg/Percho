@@ -45,7 +45,7 @@ import {
   toWord,
 } from './facts-store';
 import { buildFactsPrompt } from './own-lines';
-import { wordFacts } from './plain-facts';
+import { wordFacts, wordedAsFound } from './plain-facts';
 import type { FactsLevel } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
@@ -114,17 +114,17 @@ export async function askFactsOf(
   const start = run.text.indexOf('{');
   const end = run.text.lastIndexOf('}');
   if (start < 0 || end <= start) throw new Error('no JSON in the answer');
-  const rows = factRowsOf(
-    level,
-    place.id,
-    JSON.parse(run.text.slice(start, end + 1)),
-    'facts',
-    new Date().toISOString(),
-  );
+  const raw = JSON.parse(run.text.slice(start, end + 1));
+  const at = new Date().toISOString();
+  const rows = factRowsOf(level, place.id, raw, 'facts', at);
+  // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
+  // phase1325): its words are the row's plain words, and nothing is asked again.
+  if (level === 'community') wordedAsFound(rows as never, raw, at);
   if (keep) {
     await keepFactsOf(sb, level, rows);
-    // What a page prints is the plain words: a fact kept as found is half made.
-    if (rows.length > 0)
+    // A city's and an area's still come back in their pages' terms: worded here,
+    // in the same go, so no ask leaves a fact as found (phase1323).
+    if (toWord(rows).length > 0)
       await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],

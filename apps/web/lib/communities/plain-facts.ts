@@ -176,6 +176,37 @@ function entries(text: string): Map<string, Record<string, unknown>> {
   );
 }
 
+/**
+ * An answer written in plain words by its own ask (`buildFactsPrompt`,
+ * phase1325): each row's plain words are its words as found, marked off the
+ * page where the ask marked it or the rules refuse it. In place. PURE.
+ */
+export function wordedAsFound<T extends FoundFact & WordedFact>(
+  rows: T[],
+  raw: { good?: unknown; watch?: unknown },
+  at: string,
+): T[] {
+  const offOf = new Map<string, LeftOut>();
+  for (const side of ['good', 'watch'] as const)
+    for (const item of Array.isArray(raw[side]) ? (raw[side] as unknown[]) : []) {
+      const r = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+      const off = text(r.off);
+      if (off === 'everywhere' || off === 'means nothing')
+        offOf.set(`${side}|${text(r.line)}`, off);
+    }
+  for (const row of rows) {
+    const printed = printable(row, false);
+    Object.assign(row, {
+      plain_side: row.side,
+      plain_line: printed?.line ?? row.line,
+      plain_why: printed?.why ?? row.why,
+      left_out: offOf.get(`${row.side}|${row.line}`) ?? (printed ? null : 'rule'),
+      worded_at: at,
+    });
+  }
+  return rows;
+}
+
 export interface ToWord {
   /** Any name the caller knows the fact by. */
   id: string;
