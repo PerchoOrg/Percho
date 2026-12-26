@@ -92,12 +92,25 @@ export function placeFigures(tables: Estimates): CensusPlace | null {
   return figures as CensusPlace;
 }
 
+/**
+ * A city one with its county, which the Census Bureau lists by a name nobody
+ * says (phase1331): asked for as "Macon" or "Athens", it finds no such place.
+ */
+const CENSUS_NAMES: Readonly<Record<string, string>> = {
+  'Macon, GA': 'Macon-Bibb County',
+  'Athens, GA': 'Athens-Clarke County unified government (balance)',
+};
+
+/** The name the Census Bureau lists a city by; most by their own. PURE. */
+export const censusName = (name: string, stateAbbr: string): string =>
+  CENSUS_NAMES[`${name}, ${stateAbbr}`] ?? name;
+
 /** Null when the place cannot be found; throws when a service fails. */
 export async function fetchCityCensus(name: string, stateAbbr: string): Promise<CityCensus | null> {
   const [state] = await tiger('tigerWMS_Current', 80, `STUSAB='${stateAbbr}'`, 'GEOID,NAME');
   if (!state) return null;
   const stateFips = String(state.attributes.GEOID);
-  const where = `BASENAME='${name.replace(/'/g, "''")}' AND STATE='${stateFips}'`;
+  const where = `BASENAME='${censusName(name, stateAbbr).replace(/'/g, "''")}' AND STATE='${stateFips}'`;
   // A city incorporated after 2020 was a census designated place at the census
   // (phase1022.11 — Mableton, a city since 2023, was "Mableton CDP" with the
   // same GEOID): its figures are the CDP's. Layers 26 / 34 are incorporated

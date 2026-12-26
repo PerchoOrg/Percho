@@ -12,6 +12,7 @@
 import { locateText } from '@/lib/poi/google-places';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import type { Json } from '@/lib/supabase/database.types';
+import { censusName } from './census';
 
 const TIGER =
   'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer';
@@ -44,7 +45,7 @@ export async function fetchCityLimits(name: string, state: string): Promise<unkn
   const [st] = await tiger(80, `where=${encodeURIComponent(`STUSAB='${state}'`)}&outFields=GEOID`);
   if (!st) return null;
   const where = encodeURIComponent(
-    `BASENAME='${name.replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`,
+    `BASENAME='${censusName(name, state).replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`,
   );
   const res = await fetch(
     `${TIGER}/28/query?where=${where}&outFields=BASENAME&returnGeometry=true&outSR=4326&geometryPrecision=5&f=geojson`,
@@ -101,7 +102,7 @@ export async function addCity(
   if (!st) return { error: 'no_state', message: `No state ${state}.` };
   const [place] = await tiger(
     28,
-    `where=${encodeURIComponent(`BASENAME='${name.replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`)}&outFields=INTPTLAT,INTPTLON`,
+    `where=${encodeURIComponent(`BASENAME='${censusName(name, state).replace(/'/g, "''")}' AND STATE='${st.attributes.GEOID}'`)}&outFields=INTPTLAT,INTPTLON`,
   );
   if (!place) {
     return {
