@@ -84,7 +84,15 @@ Look for each of these in turn, and write down what the pages say of it:
 /** In an answer of 2026-12-23: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
 
-/** The facts asked for by themselves: no places, no photos. */
+/**
+ * The facts asked for by themselves: no places, no photos — and written in
+ * plain words by the ask itself (phase1325). Owner 2026-12-26: 「facts对应的
+ * prompt 应该说明白话这一点，一步到位，不要返工」. Until then an answer came back
+ * in the pages' own terms and two more calls reworded and checked it; the
+ * rules those calls held are in this prompt now (`PLAIN_FACT_RULES`,
+ * `NOT_WORTH_A_LINE`). On ten communities asked both ways the one prompt
+ * found as many (67 against 72), every line within its length.
+ */
 export function buildFactsPrompt(ctx: {
   name: string;
   city: string | null;
@@ -104,8 +112,19 @@ and the city's pages about it, and read them. A place with no association has a
 neighbourhood group, a city plan or a parks page. From these:
 ${FACTS_ASK}
 
+HOW EACH IS WRITTEN — it goes on a home buyer's phone as it comes back from you; nobody rewrites it.
+The buyer sees only "line"; "why" opens on a tap. "line" is ${OWN_LINE_MAX} characters at most, "why" ${OWN_WHY_MAX}.
+${PLAIN_FACT_RULES}
+- Only what the page says. Add no cause, figure or consequence it does not give, and read your "line" alone before
+  you keep it: it must not be taken for more than the page says.
+- When only part of the neighbourhood is meant, say "some homes" or "one section", and name the section in "why".
+
+Then mark, in "off", a fact that is one of these two and no other; one that is small or dull is neither:
+"everywhere" and "means nothing":
+${NOT_WORTH_A_LINE}
+
 OUTPUT — JSON only, no fences, no preamble
-{"good":[{"line":"","why":"","source":"the page that says it"}],"watch":[{"line":"","why":"","source":"the page that says it"}]}`;
+{"good":[{"line":"","why":"","source":"the page that says it","off":""}],"watch":[{"line":"","why":"","source":"the page that says it","off":""}]}`;
 }
 
 /** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */

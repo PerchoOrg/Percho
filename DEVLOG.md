@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-26 10:37 UTC — phase1325: a community's facts come back in plain words from the ask itself
+
+**Objective**: owner 2026-12-26, after phase1323 had made the ask word its answer in the same go: 「再说明白一点，就是 facts对应的 prompt 应该说明白话这一点，一步到位，不要返工」. One prompt, not an ask and then a rewrite.
+
+**Actions**:
+- `buildFactsPrompt` (`lib/communities/own-lines.ts`) carries the plain-words rules (`PLAIN_FACT_RULES`), the two marks (`NOT_WORTH_A_LINE`, returned as `off`) and the lengths: a fact comes back as the phone prints it.
+- `wordedAsFound` (`plain-facts.ts`): a community's rows take their own words as their plain words, marked off the page where the ask marked them or the rules refuse them. `askFactsOf` calls it for a community and asks nothing more; a city's and an area's are still worded after the ask, in the same call (their prompts are to be made again in the owner's own thread).
+- `versions.ts`: a `same` wording under facts v4 — the list and the standard are the ones v4 had; what changed is that one call does it.
+
+**Decisions**: tried first on ten communities, nothing kept (`one-step.ts` in the session notes): the one prompt found 67 facts where the two-step answers hold 72, every line within 44 characters (median 32), all passing `cleanOwnLines`; about 17k tokens a community against about 30k. It marked none "off" where the rewriting pass had marked 7 of 72 — the page shows a little more, and a reviewer's mark on /review still takes one off.
+
+**Issues**: what is lost is the second run that held each rewrite against its source line. The ask reads the page itself, so there is no rewrite to drift; whether lines say more than their page is to watch on /review.
+
+**Next steps**: the 1,493 communities at v4 keep their answers — same version. A city's and an area's ask the same way when their prompts are redone.
+
 ## 2026-12-26 10:34 UTC — phase1324: demo — a drawer: the page's top and its bar show under the film; tap or swipe to open (`/demos/swipe-up-explore-v6`)
 
 **Objective**: owner 2026-12-26, off v5: 「垫一层 但是不是一层边 垫一层边像是另一张卡片儿 可不可以露出一中间是横杠的那一部分？并且应该允许 click to expand」.

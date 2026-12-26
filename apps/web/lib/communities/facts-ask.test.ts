@@ -63,9 +63,42 @@ beforeEach(() => {
 });
 
 describe('askFactsOf', () => {
-  it('keeps an answer in plain words in the same go: an ask by itself leaves nothing as found', async () => {
+  it('takes a community’s answer as its plain words: the ask writes them, and nothing is asked again', async () => {
+    codex.answer = JSON.stringify({
+      good: [
+        {
+          line: 'You can fish in the lake',
+          why: 'Only owners may.',
+          source: 'https://x.example/a',
+        },
+      ],
+      watch: [
+        {
+          line: 'Changes need approval',
+          why: 'So it is everywhere.',
+          source: 'https://x.example/b',
+          off: 'everywhere',
+        },
+      ],
+    });
     await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
-    expect(rowsOf('community_facts').map((r) => [r.line, r.plain_line])).toEqual([
+    expect(codex.asks).toEqual(['facts lake']);
+    expect(
+      rowsOf('community_facts').map((r) => [
+        r.plain_side,
+        r.plain_line,
+        r.left_out,
+        Boolean(r.worded_at),
+      ]),
+    ).toEqual([
+      ['good', 'You can fish in the lake', null, true],
+      ['watch', 'Changes need approval', 'everywhere', true],
+    ]);
+  });
+
+  it('words a city’s answer in the same go: its ask still comes back in the pages’ terms', async () => {
+    await askFactsOf(factsTestDb(t), 'city', lake, 'the ask');
+    expect(rowsOf('city_facts').map((r) => [r.line, r.plain_line])).toEqual([
       ['No city property tax', 'Plain f1'],
       ['Own school district', 'Plain f2'],
     ]);
