@@ -49,32 +49,6 @@ export function ratingLine(p: Pick<AroundPlace, "rating">): string | null {
 }
 
 /**
- * The view that holds the community and one place, with room round them and
- * the pair sitting above the card at the map's foot (phase698). A map opened
- * on the place alone showed a dot and "0.7 mi" with nothing to measure from
- * (owner: 「是单独的一个点 不够直观 下面的距离数据是相对community的」).
- */
-export function pairRegion(
-	a: { lat: number; lng: number },
-	b: { lat: number; lng: number },
-): {
-	latitude: number;
-	longitude: number;
-	latitudeDelta: number;
-	longitudeDelta: number;
-} {
-	const latitudeDelta = Math.max(0.012, Math.abs(a.lat - b.lat) * 2.4);
-	const longitudeDelta = Math.max(0.012, Math.abs(a.lng - b.lng) * 1.8);
-	return {
-		// South of the midpoint, so the pair is in the upper part of the map.
-		latitude: (a.lat + b.lat) / 2 - latitudeDelta * 0.14,
-		longitude: (a.lng + b.lng) / 2,
-		latitudeDelta,
-		longitudeDelta,
-	};
-}
-
-/**
  * A place on Google: its photos, reviews, hours and the way there, on one page.
  *
  * The search page, not Google Maps' own: without the Maps app a link to that
@@ -84,6 +58,38 @@ export function pairRegion(
 export function googleUrl(p: Pick<AroundPlace, "name" | "address">): string {
 	const q = [p.name, p.address].filter(Boolean).join(", ");
 	return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}
+
+/** No closer than this, in degrees of longitude a point: a few streets. */
+const CLOSEST = 0.00006;
+
+/**
+ * The view that puts `points` in the part of the map that can be seen — under
+ * the title, over the opened card — with `pad` points round them. A map's own
+ * fit knows nothing of what lies over it.
+ */
+export function frameBetween(
+	points: ReadonlyArray<{ lat: number; lng: number }>,
+	map: { width: number; height: number; top: number; bottom: number },
+	pad = 44,
+): MapFrame | null {
+	const box = frameOf(points, { lat: 1, lng: 1 }, 0);
+	if (!box) return null;
+	const squash = Math.cos((box.latitude * Math.PI) / 180);
+	const wide = Math.max(1, map.width - pad * 2);
+	const tall = Math.max(1, map.bottom - map.top - pad * 2);
+	const perPoint = Math.max(
+		CLOSEST,
+		box.longitudeDelta / wide,
+		box.latitudeDelta / squash / tall,
+	);
+	const above = map.height / 2 - (map.top + map.bottom) / 2;
+	return {
+		latitude: box.latitude - above * perPoint * squash,
+		longitude: box.longitude,
+		latitudeDelta: perPoint * squash * map.height,
+		longitudeDelta: perPoint * map.width,
+	};
 }
 
 /** "Regal Avalon, Rumi's Kitchen +1" — what a centre holds, in one short line. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  OWN_LINES_MAX,
+  OWN_LINES_PRINTED,
   OWN_LINE_MAX,
   OWN_LINE_PRINTED_MAX,
   buildFactsPrompt,
@@ -112,23 +112,19 @@ describe('cleanOwnLines', () => {
     expect(out.watch.map((w) => w.line)).toEqual(['Pool and tennis cost extra']);
   });
 
-  it('says a fact once, under "watch", and stops at five a list', () => {
+  it('says a fact once, under "watch", and prints every one of a side, eight at most', () => {
     const out = cleanOwnLines({
       good: [
         line('Two HOAs on some streets'),
         line('A'),
         line('a'),
-        line('B'),
-        line('C'),
-        line('D'),
-        line('E'),
-        line('F'),
+        ...['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map((l) => line(l)),
       ],
       watch: [line('Two HOAs on some streets')],
     });
     expect(out.watch).toHaveLength(1);
-    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C', 'D', 'E']);
-    expect(out.good).toHaveLength(OWN_LINES_MAX);
+    expect(out.good.map((g) => g.line)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    expect(out.good).toHaveLength(OWN_LINES_PRINTED);
   });
 
   it('says a school as near, never as zoned, and drops a line that still claims a zone', () => {

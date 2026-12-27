@@ -28,9 +28,9 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-27 09:12 UTC — phase1356: a community's research prompt put in order, with where the community sits (v8) — on its branch, NOT merged, his word awaited
+## 2026-12-27 13:12 UTC — phase1356: a community's research is asked by v8, in five numbered steps with where the community sits, and a told film says it once — ON MAIN on his word
 
-**Objective**: owner 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 另外一点距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？ 你再想想」. Part: research (research layer). Nothing written to the database, no map call, no film touched. Branch `phase1356/research-prompt`, pushed.
+**Objective**: owner 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 另外一点距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？ 你再想想」. Part: research (research layer). Nothing written to the database, no map call, no film touched. 
 
 **Found, in the 1,751 answers on file by v7** (and what `resolve` and the page did with them):
 - The rules are obeyed: 12–15 places in 99.9% of answers, a chain among them in 0.1%, all three schools in 95%. `resolve` drops 3.3% of the names, most of them closed.
@@ -82,7 +82,192 @@ rotation, not on the way in.
 - No tile on the Explore page: not built, not to be.
 - Open: whether `farther` stays — its only reader now is that sentence.
 
+
+**Merged 2026-12-27 10:36 UTC by the clock, on his word** of `/demos/research-v8-v2`: 「v8 合 | 片子那句 B 合 | farther 留」. From here a community researched is asked by v8, and a told film planned for a community whose research has `sits` opens on where it sits. Nothing on show is touched, and nothing is asked again: on /review's Versions tab every community on show now reads as behind research v8 and `lines.told` v8, which is a reading and no order (CLAUDE.md §11.3). He asked for examples to judge whether all are worth doing again (「给我跑几个例子看看 对比一下值不值得全换」): the next entry.
+
 ---
+
+## 2026-12-27 13:11 UTC — phase1363: demo — research v8 in five numbered steps, its page list with fewer chains, and three films' opening lines written by the plan step with where the community sits (`/demos/research-v8-v2`)
+
+**Owner**, of `/demos/research-v8-v1`: of a tile on the Explore page 「这个不用 地图已经有这个作用了」; of one sentence added to a film's line 「我觉得这个可以」; of fewer chains in the page's list 「好」; and 「v8 里明明有很多步骤 为啥就两个写了steps?」. Parts: research (research layer) and the told lines (lines layer). Nothing written to the database, nothing voiced, no film on show touched; main asks by research v7 and `lines.told` v7 as before.
+
+**Actions** (code on `origin/phase1356/research-prompt`, `6a7d1f9a9`, NOT merged; its entry is on that branch):
+- The research prompt is five numbered steps: its own site, the film's places, the page's, where it sits, a last pass over every name. My first draft had kept v7's two labels and hung three lists under the second — a leftover, as he saw.
+- STEP 3 asks for local places first and, of chains, only the grocery stores people shop at (three at most; I had said one to him and say so on the page), one pharmacy, one hardware store, by branch; no post office, parcel shop, bank or gas station. On the same eight communities: 16.6 local places an answer against v7's 12.1, 3.1 chains against 7.1, none without its branch but 0.4; the film's list as before.
+- A told film's script is handed where its community sits (`where-it-sits.ts`, `whereBlock` in `told-script.ts`): research's `sits`, and the names of `farther` with miles by road for the ones the library holds. A run whose research has neither is written as it was.
+- No tile is built.
+
+**Tried** by the plan step itself, on three films on show whose facts are on their runs (Fox Hills, Inverness at Sugarloaf, Governors Towne Club), through a client that reads and swallows every write, the v8 answer put on the run in memory. Four scripts a film: as today; "the opening or where the film leaves the neighborhood"; the opening line, two places allowed (A); the opening line, one or two places asked for (B).
+- Offered either place, Fox Hills' script put the sentence in its last line, beside the chains. "The opening line" alone: all three open on it, in A and in B.
+- A named the county and no place, three of three. B: "Fox Hills, in unincorporated southeast Cobb County near Sandy Springs, has seven acres of parkland along Sope Creek."; "…It's in Gwinnett County, south of downtown Lawrenceville."; "Governors Towne Club straddles Cobb and Paulding, west of historic Acworth." B is on the branch and is what I advise.
+- No script said a mile or that one place is nearer than another. The rest of each script is as long as without it (23–26 pictures, 13–18 lines).
+- Once the free router did not answer three films at a time: the names went without figures, as built.
+
+**The page** (`apps/web/public/demos/research-v8-v2/`, one file, Chinese): the five steps and the prompt in Chinese with the English behind it; the page list before and after; for each film its opening line three ways and the whole script behind a fold; how to answer in a line.
+
+**To know**: another session's `phase1362` tries one short prompt for all six tellings. Whichever told prompt stays, `whereBlock` is one block and goes into it as it is; this branch's `lines.told` row is numbered 8 and so may theirs be — settle at merge. Three films, one script a wording: enough to see where a sentence lands, not more.
+
+**Next steps, on his word**: merge v8 (research) and the film's sentence (A or B); whether `farther` stays in the prompt, its only reader being that sentence.
+
+Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`told.mts`, `around-arms.mjs`, `build2.py`; scripts in `told/`).
+
+---
+
+## 2026-12-27 13:10 UTC — phase1362: demo — one short prompt for all six tellings (`/demos/lines-final-v2`); what the in-town films had lost
+
+**Owner**, of my proposal to leave the three in-town tellings on main's prompt: 「版本必须要统一 intown到底差在哪里了？你有什么建议？」; of the remedy 「好，现在改改好之后给我 review」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`3ba401dcc`), NOT merged.
+
+**Where they fell short, measured**: each line's words shared out over its pictures, and the pictures told apart as the neighborhood's own or of what is around it. By main's prompt the same day against the short one — Collier Hills 86 words on the neighborhood itself against 20, over 9 of its pictures against 4; Ormewood Park 64 against 23, 8 against 4; Loring Heights 78 against 34, 11 against 6. What is around them came out much as before (92/64, 100/88, 101/97 words). So the loss was the neighborhood itself.
+
+**Why**: structure, not the telling. A community with its own act is several stops in its film (the gate, the pool, the courts, the lake), a line each. An in-town neighborhood is ONE stop, "home", and the short prompt holds a line to one or two sentences, so the whole place had a sentence or two. Main's prompt has the same rule and gets round it with a line of 56 words, pushed by "a buyer must come away knowing how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown" — the list I had taken out as a source of sameness. My first remedy (a principle that the place itself leads; a Fact of the whole neighborhood told over its own streets; each in-town telling's paragraph back; three quarters of the pictures at least, no discount on the words) changed nothing: 12, 15 and 20 pictures again. The second did: the line at the neighborhood itself may run to four or five sentences, one for each thing worth telling of the place, over as many of its pictures; and the send-back for too few pictures says how many of the neighborhood's own are unused.
+
+**Result**, one run a film: Collier Hills 17 pictures, 76 s, 85 words on the neighborhood (main's prompt the same day: 19, 86.5 s, 86); Ormewood Park 20, 78.5 s, 72 (18, 78.5 s, 64); Loring Heights 21, 70.5 s, 47 (23, 87 s, 78). Their Facts told: 2 of 8, 3 of 11, 4 of 9, where the short prompt before had 1, 2 and 2. Ormewood Park's own line is now the Beltline ramp, the old trolley path to the ice-cream shop, houses out of a catalog and the bus to the train, where main's prompt tells of farms and post-war cottages. The four with their own act written again by the same code: 23 to 25 pictures (on show 23 to 26), 76 to 85 s, every one opening on a Fact, no line at a bound.
+
+**Still wrong**: Collier Hills' own line is 85 words, 37 seconds in one breath — the cure for one stop is a long line, and the better cure is the place as several stops (`tellingStops` gives an in-town neighborhood one, where `neighborStops` gives a community one for each thing it has), which is the plan's code and not the prompt. A walk still reads as stations, by either prompt. Loring Heights is 70 s where main's is 87.
+
+**Decisions**: `plan` gives the short prompt and the Facts to every telling again. The count of rules is about 48.
+
+**Next steps**: his word on `/demos/lines-final-v2`. Then the trial option out, `lines.told` v8 with its row, merged — new films only, all six tellings, no film on show touched.
+
+## 2026-12-27 11:23 UTC — phase1360.2: the last page's update is on phones (OTA, narrow, five versions, without the drawer)
+
+**Owner**: 「更新」, of `/demos/last-page-v9`.
+**Sent**: phases 1338, 1343, 1355 and 1360 on each version's own base: 44 `ota/61cfa4e4-5495-48fe-b3e7-f3ddf008319a`, 36 `ota/3cc3c78d-803b-4b4a-8c22-dcf4abf12c1c`, 37 `ota/1053b209-8a5b-4995-8925-d24f61d391ab`, 34 `ota/7e75bf2f-2b0a-4af0-af58-23b400b8b6d2`, 33 `ota/fd20fba5-fea8-4559-bde0-4c2c4238c767`. These are the next bases. The drawer (phase1326) is not in it and is still on hold.
+**Checked**: fingerprints, 1,541 tests on each base, the update list after each; seen in the simulator before, not on a device.
+
+## 2026-12-27 11:22 UTC — phase1361: no hotel among the things to do, and a trail is not a "Route"
+
+**Objective**: owner 2026-12-27, 「改」 to both: hotels out of Things to do, and "Route" not shown as Big Creek Greenway's kind. Part: the page after a film (page layer), on every phone at the deploy.
+**Actions**: `around.ts`: a hotel (by its own Google type) is listed only where the film shows it or research named it; the map search takes no more of them (`pickAround`). `typeLabel` passes over `route`, `premise` and `street_address`: they say where a place is. The phone then prints the kind it stands in ("Outdoors").
+**Decisions**: Chateau Elan (a winery and resort, "hotel" to Google) stays on the 13 pages whose film or research chose it. "Premise" (eight parks) and "Street address" (three places) were not in his list; they are the same fault.
+**Resolution**: 40 pages had a Holiday Inn Express or a Hotel Indigo in the row, none now; each row fills from what stood seventh.
+
+## 2026-12-27 11:21 UTC — phase1360: the shut card says how many communities are near, with three of their photos (`/demos/last-page-v9`)
+
+**Objective**: owner 2026-12-27, of the five ways on `/demos/last-page-v8`: 「a」.
+**Actions**: `PlaceSheet`'s last row: three of the communities' photos, "6 communities near it" and an arrow up; one community has its own words; a place with none keeps the line to Google. "Communities near it, $293K – $1.6M" is out, and `priceSpan` with it. The words are in the four languages.
+**Resolution**: seen in the simulator from the update itself, on the 33 places of Seven Oaks and on Alpharetta. The narrow update made again (`/tmp/percho-scratch/ota1360/`), not sent; those of phases 1338, 1343 and 1355 are not to be sent.
+**Next steps**: 「更新」.
+
+## 2026-12-27 11:20 UTC — phase1359: demo — the told film's short prompt as it would go out, on ten communities drawn at random (`/demos/lines-final-v1`); phase1354 done (133 pages print every fact)
+
+**Owner**, of `/demos/lines-with-facts-v2`: 「e好」; of an opening like "Want to give Big Canoe a trial run?" 「不排斥 但不是主流」; of Explore 「全部显示」; then 「给我review最终版本」. Part: the lines (lines layer). Nothing written to the database by the trial, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`f79fac4cb`), NOT merged.
+
+**phase1354, done** (page layer, his 「全部显示」): after main `b5a7b988d` was deployed and the reference worktree pulled, `community:profile --apply` for the 133 communities on phones whose newest answer holds more than five of a side — 133 pages written, 308 facts printed that were not, 590 lines put in the four other languages (about 103k tokens of the plan). Read back: all 133 print more than five of a side, eight at most; Big Canoe's page has its eight trade-offs.
+
+**The ten**: seed 20261227, from the 353 communities on Facts v1 whose film on show is a told one, one of each telling first, the three of the earlier rounds left out (`pick10.mjs`, `picks10.json` in the session notes). Each written once by the short prompt against a client that swallows writes; beside it the film on show.
+
+**What the ten found, and what was changed for it** (all in `told-script.ts`, `own-facts.ts`, `telling.ts`, `plan.ts` on the branch):
+- *A script refused whole for a line with no words.* Crestmont failed three tries of three, twice: told to let a stop's pictures play, the writer named them with `"text": ""`, and the schema wanted a character. Such a line's pictures now play under the line before, three of a place at most; and an answer that cannot be read says why (`[told] …`), which it never had.
+- *A check that made a true line false.* `widened` read "take the ramp on Delmar to join the trail" as a club's, sent the line back, and it returned "if you're a club member, take your bike to Delmar". "join" is out of its words, and its message no longer names a club. A check by a list of words may note; it should not be what rewrites a line.
+- *The in-town tellings come out thinner.* By the short prompt Collier Hills, Ormewood Park and Loring Heights showed 12, 15 and 20 pictures; by main's prompt the same day 19, 18 and 23; and the walk was a list of minutes. A day, a month and a walk lean on the long prompt's account of how each goes, which the short one gives a sentence; and their Facts name places the film has no picture of (an ice-cream shop by the old trolley path, a farm, a bus stop). So `plan` gives the short prompt and the Facts to a community with its own act only (`neighbor`, `guide`, `one-story`: 318 of the 353), and the three in-town tellings are as they were.
+- Back in the prompt: a place worth seeing is not left out for want of a story (and a script that names under six tenths of the pictures it has room for is sent back); no "cluster", no "feeder" (twice in sixteen scripts once unforbidden; checked); no business's hours. Out: the check that a catch has its good thing beside it, which went by the writer's own citations. The opening is "as a rule one of the +".
+- The seven with their own act, as shown: five open on a Fact and four end on one; pictures within two of the film on show; 62 to 80 seconds against 60 to 88; no line at a bound by the reading of words; no line of a catch — their trade-offs are still to come or have no picture. They were given 0 to 4 Facts and rest 0 to 3 lines on them. Of the 593 communities on v1, the median film would be given 6; 54% six or more, 14% two or fewer.
+
+**The count of rules**, by my taking the prompt apart: about 45 where main's has about 70. Of the forty left out in the first short prompt, six came back, each for a fault seen; nine are new, for the good and the not so good.
+
+**Not in this version**: `retell` (new lines over a film's own photographs) still asks by its old prompt, so no film on show can be told again by this one yet; the film's own search of the community is not narrowed; the surroundings' half is the film's own place facts as before; nothing reads a line against its fact for a fact bent; no picture plays in a silence of its own; /review does not show a line's facts (they are kept on `narration.segments[].facts`).
+
+**Next steps**: his word on `/demos/lines-final-v1`. Then: the trial option out, `lines.told` v8 with its row, merged — new films of communities with their own act only, no film on show touched.
+## 2026-12-27 10:01 UTC — phase1342.1: the facts of every community on phones are of version 1; the other 902 are asked when they are taken to a board
+
+**Objective**: the redo ordered with phase1342, and its scope as the owner then set it, an hour in: 「先做已经上线的581然后停 其他的facts等我们做board的时候一起跟着管线做可以吗？」.
+**Actions**:
+- The job (`com.percho.facts-v1`, driver and results in `~/.config/percho/session-notes/facts-v1-2026-12-27/`) was restarted between two lots to take only pages on phones, and ended at 09:26 UTC: 581 communities asked and checked, none failed, 21.8M tokens; each lot's pages written again by `community:profile --apply`, which also put the new lines in the four other languages. Fifteen communities on show whose pages printed no fact, and so were not among the 581, were asked by hand the same way (13 pages gained facts, one answer held none, Fripp Island below); Kings Cove had been the first, by hand. Job booted out, its plist removed.
+- The 902 communities not on phones: their drafts' facts were deleted (8,877 rows, `drop-unshown.mjs`; owner: 「旧的不用就删掉」). With no fact kept and no stamp of version 1, `factsAsked` is false for each of them (checked: 0 of 902), so the `facts` step asks one by version 1 when it is taken to its board. They are not to be asked in a batch.
+**The result**, against the copy made before (`community-facts-before-v1.json`):
+- `community_facts` holds 4,374 facts of 593 communities, one answer each, none found before version 1 began. It held 14,050 of 1,484.
+- The 582 pages that printed facts: 3,102 facts printed before, 4,306 now. 449 pages print more, 60 as many, 73 fewer (Tuxworth 7 → 2, Idylwilde 9 → 4, Wyndham 7 → 2), 3 none at all (Fieldstone, Piedmont Corners, Gatherings at Herrington): the ask found nothing it would write, or the check took out what it wrote.
+- The check, over the 581: 151 facts put right, 68 taken out, 302 whose page would not open and that stand unread.
+**Issues**:
+- One lot recorded half its places: the reference checkout was pulled (another change of mine) while an invocation of the tool was reading its code. The driver's second pass asked the 24. A job that runs from the reference checkout is not to have it pulled under it.
+- launchd started the finished job again every half minute until it was booted out (59 times; each read the stamps, found nothing to do and ended).
+- Fripp Island has 16 facts of version 1 and prints none: its computed profile is empty (out of state), and `mergeProfile` lays the hand-written one over nothing, so the facts are not carried. As before this change; one small fix, on the owner's word.
+**Next steps**: his look. The pages that came out with fewer facts are his to judge; nothing of before is kept, on his word.
+
+## 2026-12-27 09:47 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
+
+**Owner** 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？」; then, of my report: 「你看看这周边清单的质量怎么样？」, 「给我看 V 八的版本，我看不到」, and of a block on the Explore page and a line in the film 「这两点我不太明白你的意思，你给我出 demo」. Part: research (research layer). Nothing written to the database, no map place bought, no film touched; main asks by v7 as before.
+
+**The prompt** (code on `origin/phase1356/research-prompt`, NOT merged; its own entry is on that branch): one paragraph a list — the film's places, the page's, the ones farther out; `sits`, one sentence on what the city in the address hides, and `farther`, three to five places, neither filmed; no list of kinds left out; the search budget inside the prompt kept; `resolve` keeps a school up to twenty miles (v7's "however far" was dropped at seven). Tried on eight communities drawn at random against v7 and four other wordings: 14.3 places against 13.8, nine kinds, three schools of three, 21 around against 19.3. My first wording cut "Walkable — list all of it" to "nearer is better" and the places within a mile fell from 18 to 9 in the same eight: the two tiers went back word for word. A candidate from a review on Codex the same day, run as written, lost school tiers (2.5 of 3) and a third of the page's places; its question (what a newcomer would miss from the city name alone) is where `sits` came from.
+
+**The AROUND list, read** (30,432 names in the 1,749 answers by v7):
+- Real: 150 names the library does not hold, drawn at random, all answered by the map (the id-only search, free); of the 25 whose answer is a place we hold, 24 are the place meant.
+- The form asked for is kept everywhere: no sentence over eighteen words, none with a rating, none repeating the name, none past five miles by its own count.
+- 38% are chains. The post office is in 62% of answers and a parcel shop in 43% — places `chains.ts` holds are neither shown nor said.
+- Held against the library by name (half of them): local places are 63% at 4.5 stars or over and 13% under the page's own gate for a filled place; chains 40% under it. Measured past five miles: 7% of local, 20% of chains ("Kroger" names no branch). The model's miles are off by 0.8 at the median.
+- What is lost today is the good part: Fox Hills' research named 21, 9 are among its places (Paper Mill Village, Moxie Burger, Fullers Park, The New York Butcher Shoppe are not). `phase1355/around-named`, another session's, looks them up.
+
+**The page** (`apps/web/public/demos/research-v8-v1/`, one self-contained file, Chinese): the prompt in Chinese with the English behind it and the trial's table; the AROUND figures and Fox Hills' list marked; a sketch of one more Explore tile, "Location", and the sheet it opens, for Suwanee Green, Park Meadows (both with a Suwanee address, two counties) and Fox Hills, each line marked by where it comes from — code (county, direction, miles, a free-flow drive from OSRM's public server over coordinates we hold), research (`sits`, `farther`), or the page as it is (rush-hour minutes); and one line of each of the three films on show with a sentence added, written by Codex from that material alone, no search.
+
+**Decisions**: the tile is a tile, as the Explore page is made of (one figure, one line, a sheet behind), not a section. The demo's lines use miles by road, not minutes: OSRM's minutes are without traffic, and a film would say them as a promise. A first draft said "downtown Johns Creek" of the city's middle point; the brief now says what is a named place and what is only a city's centre.
+
+**Seen on the way**: research's own miles cannot be printed — Halcyon is "7" from Park Meadows in the answer and 3.3 by coordinates; and "closer to Sandy Springs than to Marietta Square" (Fox Hills) is 3.8 against 6.2 miles straight and 6.4 against 6.9 by road. Both are said on the page.
+
+**Drivers**, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`trial.mts`, `around-quality.mjs`, `around-ids.mjs`, `demo-geo.mjs`, `lines.mts`, `build.py`; 50 answers in `out/`).
+
+**Next steps, each on his word** (he answers in one line, the page says how): merge v8; change what AROUND asks of chains (then the eight again before any merge); the tile, by code for the 592 on phones first; three films' lines for real.
+
+(Written at 09:30 by the clock; dated a minute after the entry below, which is dated ahead of it, so the file keeps its order.)
+
+---
+
+## 2026-12-27 09:46 UTC — phase1357: the foot of the place's card on the map, five ways (`/demos/last-page-v8`)
+
+**Objective**: owner 2026-12-27, of `/demos/last-page-v7`: 「这下看着好多了。只有一个地方，就是第七步的时候，底下的 communities near 那个地方能不能再设计其他几种方案？」.
+**Actions**: the shut card's last row drawn five ways over the app's own map: A three of the communities' photos and "6 communities near it"; B two buttons, the communities and Google; C no row, a grabber and an arrow; D the communities as chips with their prices; E their photos, half shown. What the card opens on is as it was. Life Time and H Mart, live places.
+**Decisions**: A is my advice. No app code changed.
+**Next steps**: his letter; then the row in `PlaceSheet`, and the narrow update made again.
+
+## 2026-12-27 09:45 UTC — phase1355: a place tapped goes to the map again, beside the community; its card opens on the rest (`/demos/last-page-v7`)
+
+**Objective**: owner 2026-12-27, of `/demos/last-page-v6`: 「点击highlight里的地方 要直接跳转地图上相对community的位置和底部的一句话介绍 点击框框再出communities near and google direction」.
+**Actions**: the two steps of phase1338 are back, with what was settled since: `PlaceSheet` is the card at the map's foot (photo, name, kind and distance, rating, one sentence), and opens on the communities near the place, their prices on the map, and one button, "Directions & reviews on Google". The pop-up over the page (phase1341) is gone.
+**Decisions**:
+- The map draws what the feed card has already read (`?card=`, `state/around.ts`): it is there at the tap. A link without it reads the server.
+- `frameBetween` frames the community and the place in what shows between the title and the shut card, on opening and on folding; `pairRegion` is out. It had put the community's heart against the title for a place due south (H Mart from Seven Oaks).
+- The rating stays on the shut card: he did not say to take it off.
+**Resolution**: seen in the simulator from the update itself, all 33 places of Seven Oaks and Alpharetta: both points in view each time. The narrow update is made again on the five bases (`/tmp/percho-scratch/ota1355/`), not sent. The one of phase1343 is not to be sent.
+**Next steps**: 「更新」, or what he marks.
+
+## 2026-12-27 09:40 UTC — phase1354: a page prints every fact of a side
+
+**Owner**, told that a film will tell two trade-offs at most and leave the others to Explore, and that a page prints five of a side where eight are kept: 「全部显示」. Part: facts (page layer); no film is touched; the ask is word for word what it was and `facts` stays on version 1 (a `same` row).
+
+**Actions**: `OWN_LINES_PRINTED` (= `OWN_LINES_ASKED`, 8) in `own-lines.ts`: what `cleanOwnLines` and `pageFacts` cut a side at, what the profile's schema takes, and twice that the lines a reviewer may mark on a board. `OWN_LINES_MAX` (5) stays in the three asks that speak of it.
+
+**Owed**: the community's ask still tells the writer "the phone prints the first 5, and only the first two before a tap". The second half is so; the first is not any more. It goes out with the ask's next version, not before: a changed sentence is a new wording to key and a reason to wonder what else moved.
+
+**On the phone**: the block on a place's page shows two a side and opens the sheet, which lists all of them; the comparison's card shows all of a side and grows by up to three lines a side. No app code changed; not looked at on a phone.
+
+**Next steps** (this session): merged and deployed first — the old schema refuses a profile with a sixth fact; the reference worktree pulled; then the pages of the communities on version 1 that hold more than five of a side written again.
+
+## 2026-12-27 09:05 UTC — phase1351, done: 31 facts back on the table's good side, 29 on their pages
+
+**Written to production** (owner: 「好 你来给一个长度限制」), after main `cd7d5f161` was deployed and the reference worktree pulled:
+- `community_facts`: the 31 rows of version 1 that stood `left_out: 'rule'` and that the rules now take set to `left_out: null`, in 28 communities (the redo had gone on since I counted 13). The rows as they were: `~/.config/percho/session-notes/facts-line-room-2026-12-27/before-2026-12-27T08-30-02-168Z.json`; the one-off is `fix.ts` beside it, and may be run again (it changes nothing twice).
+- `community:profile <the 28> --apply`: 26 pages written, 54 lines put in the four other languages. Read back: 29 of the 31 facts are on their pages. The other two are a sixth and an eighth trade-off (East Park, Brookshire), and a page prints five a side.
+- Five of the 31 were their community's FIRST trade-off: BridgeMill's club that costs extra, and four about buses or a road at rush hour.
+
+**Risk**: the redo of the facts (`com.percho.facts-v1`) asks by the reference worktree's code; a lot that began before the pull may still have marked a fact by the old rule. `fix.ts` run again when the redo ends finds them.
+
+## 2026-12-27 08:50 UTC — phase1353: demo — the good and the not so good in a told film (`/demos/lines-with-facts-v2`); the code on `phase1347/lines-with-facts`
+
+**Owner**, of three films that opened on what costs extra (`/demos/lines-with-facts-v1`, phase1346): 「不想 一开头的facts不要让人一听就下头」; 「这里我们要balance 好的和不好的 以及选择性的在tour里讲出来然buyer感到有insights 公正 但是不要全是缺点 这部分会在explore里以文字的形式呈现」; of two lines of a catch at most 「可以」; of one more version on the same three 「好」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered.
+
+**What had gone wrong**: my own sentence in the short prompt, "a good thing and its catch go together", and "what you can do here, what you cannot". Counted by the facts each line names, the lines of version D that rest on a Fact were good alone against telling a catch 2 to 4 at BridgeMill and 1 to 4 at Big Canoe, which has seven good facts.
+
+**Actions** (code on `phase1347/lines-with-facts`, pushed at `b58d67513`, NOT merged):
+- `slimPrompt`: a paragraph, THE GOOD AND THE NOT SO GOOD — the film is on the buyer's side and mostly good; when it speaks of a thing that has a catch among the Facts it says the catch with it, after the good, with the way round it where the facts give one; two such lines at most, never one after another, never first or last; what has no good thing on screen to belong to (a fee at the purchase, a fine, dues, traffic, rules on renting, pets, trash, parking) stays on the page under the film. The film's aim no longer says "what would not be theirs".
+- `readScript` holds a short-prompt script to it by the facts each line names (`unbalanced`, `CATCH_LINES = 2`): no catch in the first line or the last, two lines of them at most, none after another, none with no good thing or fact of the film beside it. A Fact as a line keeps it has its side.
+- Written twice. The first wording said "a fee … stays on the page", and BridgeMill's film told nothing of the club's separate membership at all — the writer took "costs extra" for a fee — while it kept the catch about docks. The second says a thing praised carries its catch, and that the catch listed first matters most; `/demos/lines-with-facts-v2` shows that one (E) beside main's (A) and the last round's (D).
+
+**Findings**, one run a film:
+- E opens and ends on something good in all three. Lines resting on a Fact, good alone against telling a catch: BridgeMill 4 to 2 (D: 2 to 4), Big Canoe 3 to 2 (D: 1 to 4), Azalea Square 2 to 0. BridgeMill opens "you can eat at the clubhouse without joining the club", then the three pools with "the private club's pool, golf course and even its playground cost extra".
+- Faults read off E: Big Canoe's golf line is 37 words and says the 27 holes are there "if you join the club", where the Fact says without joining — a fact bent, which no check here reads; its opening ("Want to give Big Canoe a trial run? Stay in a rental…") is the writer's turn on a fact that renters may use the courts; and `unbalanced`'s "only a catch" misfires on BridgeMill's "You can kayak on Lake Allatoona. The Army Corps permits docks only…", whose good half the writer did not name a fact for.
+- What E leaves to the page: BridgeMill two trade-offs, both printed; Big Canoe six, two of them printed nowhere, because a page prints five a side and Big Canoe has eight.
+
+**Next steps**: his reading and picks. Open with him: whether Explore prints every fact of a side; the "only a catch" check to be read off the words, or dropped; a second run that holds each line against the facts it names, as the facts' own check does, for a fact bent. Then as before: ten communities of one city, a picture left to play in silence, the places' own sentences.
 
 ## 2026-12-27 08:45 UTC — phase1352: the last page as it would go out, for his word (`/demos/last-page-v6`)
 

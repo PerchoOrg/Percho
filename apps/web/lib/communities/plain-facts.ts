@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { TourOwnLine } from '../ai/community-tour-prompt';
-import { OWN_LINES_MAX, OWN_LINE_MAX, type OwnLines, cleanOwnLines } from './own-lines';
+import { OWN_LINES_PRINTED, OWN_LINE_MAX, type OwnLines, cleanOwnLines } from './own-lines';
 import { FACTS_WORDS, type FactsLevel } from './wider-facts';
 
 /**
@@ -287,13 +287,13 @@ export async function wordFacts(
   return out;
 }
 
-/** What a page prints of an answer's facts: the ones not left out, five a side, the most telling first. PURE. */
+/** What a page prints of an answer's facts: every one not left out, the most telling first. PURE. */
 export function pageFacts(rows: readonly (FoundFact & WordedFact)[]): OwnLines {
   const of = (side: Side) =>
     rows
       .filter((r) => r.left_out === null && r.plain_side === side && r.plain_line && r.plain_why)
       .sort((a, b) => a.place - b.place)
-      .slice(0, OWN_LINES_MAX)
+      .slice(0, OWN_LINES_PRINTED)
       .map((r) => ({ line: r.plain_line as string, why: r.plain_why as string, source: r.source }));
   return cleanOwnLines({ good: of('good'), watch: of('watch') }, { inPlainWords: true });
 }

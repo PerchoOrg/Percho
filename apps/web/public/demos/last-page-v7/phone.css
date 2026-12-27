@@ -1,0 +1,5 @@
+.ph .full2{touch-action:none}
+.ph .full2 .op{opacity:0;transform:translateY(24px);transition:opacity .22s ease,transform .26s ease}
+.ph .full2.opened .op{opacity:1;transform:none}
+.ph .full2 .rl,.ph .full2 .goo,.ph .full2 .fold1,.ph .full2 .card1{display:none}
+.ph .full2.place:not(.opened) .card1,.ph .full2.opened .rl,.ph .full2.opened .goo,.ph .full2.opened .fold1{display:block}

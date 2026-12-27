@@ -1,7 +1,7 @@
 /**
  * What a reviewer sends about a storyboard (phase1032): `/api/review/boards/<id>`.
  */
-import { OWN_LINES_MAX, OWN_LINE_PRINTED_MAX } from '@/lib/communities/own-lines';
+import { OWN_LINES_PRINTED, OWN_LINE_PRINTED_MAX } from '@/lib/communities/own-lines';
 import { MARK_REASONS } from '@/lib/review/board-view';
 import { z } from 'zod';
 
@@ -27,7 +27,7 @@ export const boardActionBody = z.discriminatedUnion('action', [
     lines: z
       .array(z.string().min(1).max(OWN_LINE_PRINTED_MAX))
       .min(1)
-      .max(2 * OWN_LINES_MAX),
+      .max(2 * OWN_LINES_PRINTED),
   }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
   z.object({ action: z.literal('retry') }),

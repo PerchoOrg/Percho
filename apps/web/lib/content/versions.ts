@@ -104,6 +104,11 @@ export const TRACKS = {
             en: 'A line that comes back a word over its 44 characters is printed all the same, up to 56; how often a bus comes, or a road slow at rush hour, is not a drive time. Nothing in the ask changed.',
             zh: '一行比 44 个字符多出一两个词照样显示，最多 56；「公交多久一班」「高峰期这条路慢」不算开车时间。问法没变。',
           },
+          {
+            since: '2026-12-27T09:40',
+            en: 'A page prints every fact kept of a side, eight at most, where it printed the first five. Nothing in the ask changed.',
+            zh: '页面把每边留下的 Facts 全部显示（最多 8 条），以前只显示前 5 条。问法没变。',
+          },
         ],
       },
     ],
@@ -233,7 +238,7 @@ export const TRACKS = {
       {
         v: 8,
         key: '9f6e30a',
-        since: '2026-12-27T10:00',
+        since: '2026-12-27T10:36',
         en: 'Where the community sits is said once, in one sentence of the opening line: the county or the side of town and one or two places by name, the nearest first; miles by road only where we hold the place. No picture of them. For a community whose research has it (research v8); the others are written as before.',
         zh: '片子里说一次小区在哪：开头那句里加一句（哪个县、城的哪一侧，点一两个地名，近的在前；库里有坐标的才给按路程算的英里数），不配远处的画面。只有调研里有这项的小区（调研 v8）才加，其余照旧。',
       },

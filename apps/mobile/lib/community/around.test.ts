@@ -4,11 +4,11 @@ import {
 	alsoHereLine,
 	aroundRegion,
 	aroundStopAt,
+	frameBetween,
 	googleUrl,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
-	pairRegion,
 	parseAround,
 	ratingLine,
 	regionFrame,
@@ -96,27 +96,6 @@ describe("ratingLine", () => {
 	it("says whose rating it is, without a count, or nothing without a rating", () => {
 		expect(ratingLine({ rating: 4.5 })).toBe("★ 4.5 on Google reviews");
 		expect(ratingLine({})).toBeNull();
-	});
-});
-
-describe("pairRegion", () => {
-	it("holds both points, the pair above the middle", () => {
-		const home = { lat: 34.1, lng: -84.26 };
-		const shop = { lat: 34.12, lng: -84.3 };
-		const r = pairRegion(home, shop);
-		for (const p of [home, shop]) {
-			expect(Math.abs(p.lat - r.latitude)).toBeLessThan(r.latitudeDelta / 2);
-			expect(Math.abs(p.lng - r.longitude)).toBeLessThan(r.longitudeDelta / 2);
-		}
-		expect(r.latitude).toBeLessThan((home.lat + shop.lat) / 2);
-	});
-
-	it("does not zoom past a few streets for a place next door", () => {
-		const r = pairRegion(
-			{ lat: 34.1, lng: -84.26 },
-			{ lat: 34.1001, lng: -84.26 },
-		);
-		expect(r.latitudeDelta).toBe(0.012);
 	});
 });
 
@@ -331,5 +310,33 @@ describe("what a place's card opens (phase1338)", () => {
 			"Joe's",
 		);
 		expect(park?.address).toBe("4780 Webb Bridge Rd");
+	});
+
+	it("does not zoom past a few streets for a place next door", () => {
+		const r = frameBetween(
+			[
+				{ lat: 34.1, lng: -84.26 },
+				{ lat: 34.1001, lng: -84.26 },
+			],
+			{ width: 390, height: 800, top: 100, bottom: 600 },
+		);
+		expect(r?.longitudeDelta).toBeCloseTo(0.0234);
+	});
+
+	it("frames the points in the part of the map that shows", () => {
+		const map = { width: 390, height: 800, top: 100, bottom: 400 };
+		const points = [
+			{ lat: 34.0672, lng: -84.2184 },
+			{ lat: 34.09, lng: -84.19 },
+		];
+		const r = frameBetween(points, map)!;
+		for (const p of points) {
+			const y = 400 - ((p.lat - r.latitude) / r.latitudeDelta) * 800;
+			const x = 195 + ((p.lng - r.longitude) / r.longitudeDelta) * 390;
+			expect(y).toBeGreaterThanOrEqual(143);
+			expect(y).toBeLessThanOrEqual(357);
+			expect(x).toBeGreaterThanOrEqual(43);
+			expect(x).toBeLessThanOrEqual(347);
+		}
 	});
 });

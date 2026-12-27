@@ -139,6 +139,16 @@ const NOT_A_DRAW = new Set([
   'car_wash',
   'auto_parts_store',
 ]);
+/**
+ * A hotel is not somewhere to go from home. The map search brought them in as
+ * things to do, for the pool or the gym Google lists of them: forty pages had a
+ * Holiday Inn Express among six (phase1361; owner: 「改」). One the film shows or
+ * research named is there for what it is — Chateau Elan, a winery — and stays.
+ */
+const HOTEL =
+  /^(hotel|motel|lodging|inn|extended_stay_hotel|resort_hotel|guest_house|hostel|bed_and_breakfast)$/;
+export const isHotel = (primaryType: string | null | undefined): boolean =>
+  HOTEL.test(primaryType ?? '');
 const EAT =
   /(restaurant|^cafe$|coffee_shop|bakery|ice_cream_shop|^bar$|brewery|pub|winery|food_court|deli|sandwich_shop|dessert_shop|tea_house|juice_shop)/;
 const ERRANDS = new Set([
@@ -375,6 +385,10 @@ const GENERIC_TYPES = new Set([
   'store',
   'service',
   'health',
+  // Where it is, and not what: Big Creek Greenway read "Route" (phase1361).
+  'route',
+  'premise',
+  'street_address',
 ]);
 
 /**
@@ -773,7 +787,9 @@ async function readAround(
     ...filmCandidates,
     ...candidates.filter((c) => c.kind !== 'schools').sort((a, b) => a.distanceM - b.distanceM),
   ]);
-  const ranked = candidates.map((c) => ({ ...c, named: named.get(c.poiId) ?? null }));
+  const ranked = candidates
+    .map((c) => ({ ...c, named: named.get(c.poiId) ?? null }))
+    .filter((c) => c.named !== null || !isHotel(c.type));
 
   const url = (path: string) => photoSizedUrl(path, 'around');
   const kinds = groupAround(
