@@ -132,6 +132,13 @@ export const TRACKS = {
           },
         ],
       },
+      {
+        v: 5,
+        key: 'd745654',
+        since: '2026-12-27T03:35',
+        en: 'A 55+ community’s age rule is looked for and comes first among the trade-offs; how much the HOA dues are, and that some homes pay more, are no facts.',
+        zh: '55+ 社区的年龄规定也要找，放在取舍第一条；HOA 费是多少、哪些房子交得多，不再算 facts。',
+      },
     ],
   },
   'around.notes': {

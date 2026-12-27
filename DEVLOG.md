@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 03:40 UTC — phase1335: a community's age rule is one of its facts, not of its research; how much the dues are is no fact
+
+**Objective**: owner 2026-12-26, with his first two answers on `/demos/facts-review-v1` (「不要: 1, 2」 — how much the HOA dues are, and that they differ from home to home): 「年龄限制也应该在facts里不要放在research里了 （research的版本不用变）」. Part: facts (page layer); no film is touched.
+
+**Actions**:
+- `buildResearchPrompt`: the AGE part and its field are gone. `FACTS_ASK` (`own-lines.ts`): the age rule is the first thing to look for and the first trade-off, from the place's own page only; the dues' amount and "some homes pay more" are said not to be facts. What dues take care of, and for which homes, stays.
+- Versions: the research keeps 7, a sixth `same` wording under it; facts v5.
+
+**Tried** (eleven asks, nothing kept, about 200k tokens): Sun City Peachtree, Cooks Farm, Saddlebrook, Brookhaven of East Cobb — the rule found in each, first under trade-offs; River Green, where one section only is 55+, says "One section is for ages 55 and up". None of the three with an amount or a difference in their dues (Azalea Square, Three Bridges, Alstead) has one now. The first wording asked "whether everyone in the home must" and got "the builder doesn't say whether…" in four of five; it now asks for that only where the page says it, and three asked again have none.
+
+**Learnings**:
+- The research had asked the age since 2026-12-24 and nothing read the answer: 20 communities came back 55+, 17 of them not among the nine marked (`profile.age` is the hand-kept `data/community-age.json`); none of the 17 has a page on the phone yet, so each would have gone on show without it. And no kept fact said it of any of the 20 or the nine, because the facts were told "never who lives there".
+- The prompt still says a line is "34 characters or fewer" where `OWN_LINE_MAX` is 44, from before phase1276. Left as it is until his answers change the ask again.
+
+**Next steps**: every community asked stands at facts v4 and reads as behind; none is asked again without his word. His to say: the 26 known 55+ communities asked again (and the 17 marked), the 93 kept facts about the dues' amount (34 of them on phones) marked off, and the rest of the review.
+
 ## 2026-12-27 03:20 UTC — phase1333.1: no "Begun" on /review; a community stopped for want of photos is in "Need photos"
 
 **Owner**: 「还需要制作中的状态吗？」, and to my plan of a state 「缺照片」 in its place: 「缺照片已经在to review里了」.
