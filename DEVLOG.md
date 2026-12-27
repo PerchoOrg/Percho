@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:45 UTC — phase1352: the last page as it would go out, for his word (`/demos/last-page-v6`)
+
+**Objective**: owner 2026-12-27: 「现在给我最终的demo 我来定」.
+**Actions**: the narrow update of phases 1338, 1341 and 1343 put together on each phone version's current app (44, 36, 37, 34, 33) without the drawer, and rehearsed on all five: fingerprints match, tests pass, the bundle builds, nothing sent. That bundle's app in the simulator, recorded in one walk; and a page to touch, Seven Oaks and Alpharetta with the live places.
+**Decisions**: the recording is of the update itself, not of main: main's `CommunityFace` holds the drawer. No home's card is in the demo (FMLS).
+**Issues**: seen on the way, not changed: a hotel stands under Things to do (Holiday Inn Express, a filled place), and Google calls some trails a "Route", which the pop-up prints as their kind.
+**Next steps**: on 「更新」, `/tmp/percho-scratch/ota1343/all.sh`, then a tag each. The earlier `/tmp/percho-scratch/ota1338/` is not to be sent.
+
 ## 2026-12-27 08:35 UTC — phase1351: a fact a word over its row is printed; how often a bus comes is not a drive time
 
 **Owner**, told that BridgeMill's first trade-off was off its page for a 45th character: 「45个字符是谁的限制？」 — mine: `OWN_LINE_MAX = 44`, my reckoning of two rows of half a phone (phase1287), enforced by refusing the whole fact. Then: 「好 你来给一个长度限制」. Part: facts (page layer); no film is touched, and the ask is word for word what it was.
