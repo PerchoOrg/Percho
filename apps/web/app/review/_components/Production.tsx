@@ -214,15 +214,13 @@ function LevelLine({
 const countsOf = (c: KindCoverage): Record<MakeState, number> => ({
   show: c.show.n,
   board: c.board.n,
-  begun: c.begun.n,
-  researched: c.researched.n,
+  researched: c.researched.n + c.begun.n,
   none: c.notStarted.n,
 });
 const sharesOf = (c: KindCoverage): Record<MakeState, number> => ({
   show: c.show.share,
   board: c.board.share,
-  begun: c.begun.share,
-  researched: c.researched.share,
+  researched: c.researched.share + c.begun.share,
   none: c.notStarted.share,
 });
 

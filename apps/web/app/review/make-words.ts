@@ -109,12 +109,11 @@ const en: MakeWords = {
   states: {
     none: 'Not started',
     researched: 'Researched',
-    begun: 'Begun',
     board: 'On a board',
     show: 'On show',
   },
   statesHint:
-    'Researched: only the research is done, no film is begun. Begun: past the research — finding photos, choosing shots — with no board yet, or stopped on the way. On a board: a board is with you, or being fixed or rendered.',
+    'Researched: the research is done, there is no board yet. On a board: a board is with you, or being fixed or rendered. One that stopped for want of photos is under Need photos.',
   listed: 'On the list',
   ofFmls: (pct) => `${pct} of FMLS sales`,
   counted: (day) => `counted ${day}`,
@@ -206,12 +205,11 @@ const zh: MakeWords = {
   states: {
     none: '未开始',
     researched: '已调研',
-    begun: '制作中',
     board: '有 board',
     show: '已上线',
   },
   statesHint:
-    '已调研：只做完调研，片子还没开始。制作中：调研之后的步骤已经开始（找照片、选镜头），但还没出 board，或者停在半路。有 board：在等你审，或正在换照片、渲染。',
+    '已调研：调研做完了，还没出 board。有 board：在等你审，或正在换照片、渲染。因为没照片停下来的，在「缺照片」里。',
   listed: '名单',
   ofFmls: (pct) => `占 FMLS 成交额 ${pct}`,
   counted: (day) => `${day} 统计`,

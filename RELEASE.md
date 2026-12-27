@@ -23,7 +23,8 @@ with everything said, sent, liked and passed on.
 
 ### 2026-12-26
 - Admin, Review: in "To make", a city's or a metro area's name now opens its research, as a neighborhood's does: the question it was asked in full and its version, what came back with its sources, and its facts where they have been asked for
-- Admin, Review: a city whose research is done and whose tour has not been started is counted as "Researched". 95 cities were shown as "Begun". A line under the figures says what each word means
+- Admin, Review: "Begun" is gone from "To make"; a place is not started, researched, on a board or on show, and a line under the figures says what each means. 95 cities that were only researched had been shown as "Begun"
+- Admin, Review: "Need photos" now also lists the neighborhoods that stopped before a storyboard because no photo of the place itself was found. Eleven were in no list
 - App: when a tour ends, two large buttons, Explore and Homes for sale (Communities, for a city), stay at the bottom of the card, in reach while you look through the places nearby. They were above the photos and easy to miss. On phones now: it arrives the second time the app is opened
 - The review console's Versions tab is one table now: a line for each thing that decides content, the version it is at, when that began, what it changed, and how many places are on it or behind it. A change that only reworded a question without changing what comes back no longer counts as a version, and how a place's facts are asked and worded is one line instead of two
 

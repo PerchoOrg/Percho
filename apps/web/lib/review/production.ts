@@ -26,8 +26,14 @@ import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { readAllPages } from '@/lib/supabase/paginate';
 import type { Level } from './queue-view';
 
-export type MakeState = TargetState;
-export const MAKE_STATES = ['none', 'researched', 'begun', 'board', 'show'] as const;
+/**
+ * Where a place stands, as the page says it. A film begun with no board yet
+ * reads as researched: owner 2026-12-26, of a state for it, 「还需要制作中的状态
+ * 吗？」 — a film is there for the hour it takes, and one that stopped for want of
+ * photos is in the "Need photos" queue (`stopped`).
+ */
+export type MakeState = Exclude<TargetState, 'begun'>;
+export const MAKE_STATES = ['none', 'researched', 'board', 'show'] as const;
 
 export interface MakePlace {
   level: Level;
@@ -45,6 +51,14 @@ export interface MakePlace {
 
 export type LevelCount = Record<MakeState, number> & { listed: number };
 
+/** A community whose film stopped before a board: no photo of the community itself was left to show. */
+export interface StoppedPlace {
+  id: string;
+  name: string;
+  city: string;
+  since: string;
+}
+
 export interface VersionCount {
   v: number;
   /** Places whose newest making of the track is this version. */
@@ -58,6 +72,9 @@ export interface Production {
   coverage: { community: KindCoverage; city: KindCoverage };
   area: LevelCount;
   places: MakePlace[];
+  /** How many communities on the list are researched and have no board. */
+  toMake: number;
+  stopped: StoppedPlace[];
   census: Record<string, VersionCount[]>;
   /** `<level>:<place id>` → track → the version its newest making stands on. */
   stamps: Record<string, Record<string, number>>;
@@ -167,6 +184,44 @@ const all = async <T>(
       }>,
   );
 
+/**
+ * The communities `plan` refused for want of a photo of their own, less those
+ * that have had a board since. Asked of the runs at `review` alone — where a
+ * refusal leaves a run — as the refusal lies in `step_results`.
+ */
+async function readStopped(sb: TourDb): Promise<StoppedPlace[]> {
+  const refused = await all<{
+    community_id: string;
+    updated_at: string;
+    communities: { name: string; city: string | null } | null;
+  }>((from, to) =>
+    sb
+      .from('community_tour_runs')
+      .select('community_id, updated_at, communities(name, city)')
+      .eq('status', 'review')
+      .eq('step_results->plan->>error', 'no_community_footage')
+      .order('id')
+      .range(from, to),
+  );
+  const { data: boards, error } = await sb
+    .from('film_boards')
+    .select('community_id')
+    .neq('state', 'closed')
+    .in('community_id', [...new Set(refused.map((r) => r.community_id))]);
+  if (error) throw new Error(error.message);
+  const boarded = new Set(boards.map((b) => b.community_id));
+  const out = new Map<string, StoppedPlace>();
+  for (const r of refused)
+    if (!boarded.has(r.community_id))
+      out.set(r.community_id, {
+        id: r.community_id,
+        name: r.communities?.name ?? '',
+        city: r.communities?.city ?? '',
+        since: r.updated_at,
+      });
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export async function readProduction(sb: TourDb): Promise<Production> {
   // The area tables and the stamps are newer than the typed client's unions know how to join.
   // biome-ignore lint/suspicious/noExplicitAny: reads four tables by name, as the scripts do
@@ -228,6 +283,7 @@ export async function readProduction(sb: TourDb): Promise<Production> {
         .range(from, to),
     ),
   ]);
+  const stopped = await readStopped(sb);
 
   // The film on show is a place's newest ready cut on air; its run is what it was cut from.
   const shown = new Map<string, string>();
@@ -241,15 +297,14 @@ export async function readProduction(sb: TourDb): Promise<Production> {
   for (const f of cityFilms) take(`city:${f.city_id}`, f.run_id, f.created_at);
 
   const areaState = new Map<string, MakeState>();
-  for (const r of areaRuns) if (r.ok === true) areaState.set(r.metro_area_id, 'researched');
-  for (const r of areaRuns) if (r.status !== 'researching') areaState.set(r.metro_area_id, 'begun');
+  for (const r of areaRuns)
+    if (r.ok === true || r.status !== 'researching') areaState.set(r.metro_area_id, 'researched');
   for (const b of areaBoards)
     if (b.metro_area_id) areaState.set(b.metro_area_id, OPEN_BOARD.has(b.state) ? 'board' : 'show');
   const area: LevelCount = {
     listed: areas.length,
     none: 0,
     researched: 0,
-    begun: 0,
     board: 0,
     show: 0,
   };
@@ -276,7 +331,7 @@ export async function readProduction(sb: TourDb): Promise<Production> {
     places: [
       ...coverage.rows
         // A target under the floor keeps its row for a film it may have, and is no longer waited for.
-        .filter((r) => r.overallRank !== null || r.state !== 'none')
+        .filter((r) => r.overallRank !== null || !['none', 'researched'].includes(r.state))
         .map(
           (r): MakePlace => ({
             level: r.kind,
@@ -285,11 +340,13 @@ export async function readProduction(sb: TourDb): Promise<Production> {
             city: r.city || null,
             rank: r.overallRank,
             share: r.share,
-            state: r.state,
+            state: r.state === 'begun' ? 'researched' : r.state,
           }),
         ),
       ...areaPlaces,
     ],
+    toMake: coverage.community.researched.n + coverage.community.begun.n,
+    stopped: stopped.filter((s) => !shown.has(`community:${s.id}`)),
     ...census(stamps, shown),
   };
 }

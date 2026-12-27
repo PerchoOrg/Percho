@@ -1,6 +1,6 @@
 import { currentVersion } from '@/lib/content/versions';
 import { describe, expect, it } from 'vitest';
-import { behind, census } from './production';
+import { behind, census, readProduction } from './production';
 
 const stamp = (over: Record<string, unknown>) => ({
   level: 'community' as const,
@@ -78,5 +78,56 @@ describe('which version each place stands on', () => {
 
   it('counts no place behind for being older than a track’s first written version', () => {
     expect(behind([{ v: 0, all: 55, show: 55 }], 'city.script')).toBe(0);
+  });
+});
+
+describe('where the places stand', () => {
+  /** A database whose tables hold these rows, whatever is asked of them. */
+  const db = (tables: Record<string, unknown[]>) => {
+    const from = (table: string) => {
+      const rows = tables[table] ?? [];
+      const query = Object.assign(Promise.resolve({ data: rows, error: null }), {
+        range: (a: number, b: number) =>
+          Promise.resolve({ data: rows.slice(a, b + 1), error: null }),
+      }) as unknown as Record<string, unknown>;
+      for (const m of ['select', 'order', 'eq', 'is', 'neq', 'in']) query[m] = () => query;
+      return query;
+    };
+    return { from } as unknown as Parameters<typeof readProduction>[0];
+  };
+  const target = (row_id: string, overall_rank: number) => ({
+    kind: 'community',
+    name: row_id,
+    city: 'Atlanta',
+    share: 0.01,
+    overall_rank,
+    row_id,
+    counted_at: '2026-12-26T00:00:00Z',
+  });
+  const refused = (community_id: string) => ({
+    community_id,
+    status: 'review',
+    updated_at: '2026-12-24T10:00:00Z',
+    communities: { name: community_id, city: 'Atlanta' },
+  });
+
+  it('says a film begun with no board is researched, and names the ones stopped for want of photos', async () => {
+    const p = await readProduction(
+      db({
+        film_targets: [target('sweetbay', 1), target('vinings', 2), target('new', 3)],
+        community_tour_runs: [refused('sweetbay'), refused('sweetbay'), refused('vinings')],
+        // Vinings was refused once and has had a board since.
+        film_boards: [{ kind: 'community', community_id: 'vinings', state: 'review' }],
+      }),
+    );
+    expect(p.places.map((x) => [x.name, x.state])).toEqual([
+      ['sweetbay', 'researched'],
+      ['vinings', 'board'],
+      ['new', 'none'],
+    ]);
+    expect(p.toMake).toBe(1);
+    expect(p.stopped).toEqual([
+      { id: 'sweetbay', name: 'sweetbay', city: 'Atlanta', since: '2026-12-24T10:00:00Z' },
+    ]);
   });
 });

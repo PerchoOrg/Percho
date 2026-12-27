@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 03:20 UTC — phase1333.1: no "Begun" on /review; a community stopped for want of photos is in "Need photos"
+
+**Owner**: 「还需要制作中的状态吗？」, and to my plan of a state 「缺照片」 in its place: 「缺照片已经在to review里了」.
+**Found**: nothing was being made in it. Of the 15 communities, 11 were refused by `plan` for `no_community_footage` and 4 are targets with an agent's film alone (St Ives and St Ives Country Club are one row). The "Need photos" queue held none of the 11: it counts boards, and they stopped before one.
+**Actions**
+- `production.ts`: a place's state is none / researched / board / show; begun reads as researched. `stopped` is the communities refused and never boarded since, asked of the runs at `review` alone (106 of them; 0.1 s, 2.7 s cold). The queue's tile counts them and its page lists them, with the city and the day.
+- "To make"'s tile is the production table's own count now (`toMake`), so it is the figure on the chip it opens: 1,319. `countToMake`, a second read for the same thing, is gone.
+- The list no longer holds a target off the list that is only researched; its figure never counted it.
+**Decisions**: `TargetState` keeps `begun` — `film:queue --coverage` prints it in a terminal, where it says a run went past research.
+**Checked**: `pnpm check` green; the figures and the eleven names read off production; the tiles drawn from it and looked at. Not opened signed in.
+**Next steps**: the eleven could be told from the places around them, as the ten marked `film_without_own_footage_at` were (phase1192) — on his word, price first.
+
 ## 2026-12-27 00:40 UTC — phase1333: a city's and a metro area's line on /review opens its research; a city only researched says so
 
 **Objective**: owner: 「admin review 页面，城市和都会区的项目不能点击，不能看到 prompt 和对应的 research 结果，还有 fact，你去修一下」, then 「调研和制作中有什么区别，我不是很明白」.
@@ -43,7 +55,7 @@ rotation, not on the way in.
 - Facts here are read only: they are marked under a board. A place never asked says "not asked for yet" — 3 cities and the 2 areas have been — which is not "none found".
 - The facts' own prompt is not shown at any level: it is not kept on the run.
 **Checked**: `pnpm check` green. The new readers over production, reads only: all 150 cities on the list with research and both areas open with a prompt, a date and places, the ten oldest shapes too. The changed parts drawn from that data to a static page and looked at. NOT opened signed in: making a sign-in link for his account was refused by auto mode.
-**Next steps**: he opens a city and an area on percho.co/review. The table is kept ten minutes, so the new counts can lag a deploy by that much.
+**Next steps**: he opens a city and an area on percho.co/review.
 
 ## 2026-12-26 22:26 UTC — phase1330.1: OTA — the page after a film's two large buttons at its foot; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 

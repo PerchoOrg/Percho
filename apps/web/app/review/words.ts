@@ -128,6 +128,9 @@ const EN = {
   reasonsBecomeRules:
     'A reason that keeps coming back becomes a pipeline rule, so the same kind of photo stops reaching a board.',
   nothingHere: 'Nothing here right now.',
+  stoppedPlaces: (n: number) => `Stopped before a board: no photo of the community · ${n}`,
+  stoppedNote:
+    'Neither the web nor the FMLS listings had a photo of the community itself, so no shots were chosen. Made again when there are some.',
   noFootageFilms: (n: number) => `Films without community footage · ${n}`,
   noFootageNote:
     "Filmed from the places around them. Film again when photos of the community itself come in (an agent's Spotlight, a shoot).",
@@ -435,6 +438,8 @@ const ZH: ReviewWords = {
   noneYet: '还没有。',
   reasonsBecomeRules: '反复出现的原因会写成流程里的规则，同类照片就不会再送来审核。',
   nothingHere: '现在这里没有。',
+  stoppedPlaces: (n) => `还没出 board，没有社区自己的照片 · ${n}`,
+  stoppedNote: '网上和 FMLS 房源里都没找到社区本身的照片，所以没有选镜头。有了照片再做。',
   noFootageFilms: (n) => `没有社区自己素材的片子 · ${n}`,
   noFootageNote: '用周边的地方拍的。等社区本身的照片来了（经纪人的 Spotlight、实拍），再重新做。',
   since: (d) => `自 ${d}`,

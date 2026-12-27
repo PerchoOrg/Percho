@@ -20,7 +20,7 @@ import {
 } from '@/lib/review/boards';
 import { newestResearchRun, readProduction } from '@/lib/review/production';
 import { narrow, pageOf, queueHref, readParams } from '@/lib/review/queue-view';
-import { countToMake, readAnswers } from '@/lib/review/research';
+import { readAnswers } from '@/lib/review/research';
 import { readWiderResearch } from '@/lib/review/wider-research';
 import { createServiceClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
@@ -49,14 +49,10 @@ import { type ReviewWords, wordsOf } from './words';
 
 export const dynamic = 'force-dynamic';
 
-/** Kept five minutes: the page reads itself again every twenty seconds. */
-const toMakeCount = unstable_cache(() => countToMake(createServiceClient()), ['review-to-make'], {
-  revalidate: 300,
-});
-/** Kept ten: every target, every metro area and every stamp is read for it. */
+/** Kept ten minutes: every target, every metro area and every stamp is read for it. */
 const production = unstable_cache(
   () => readProduction(createServiceClient()),
-  ['review-production'],
+  ['review-production', 'phase1333'],
   { revalidate: 600 },
 );
 
@@ -147,6 +143,38 @@ function Card({ it, now, w }: { it: QueueItem; now: number; w: ReviewWords }) {
   );
 }
 
+/** Communities with no footage of their own, under what became of them; nothing when there is none. */
+function PlacesWithout({
+  title,
+  note,
+  places,
+  w,
+}: {
+  title: string;
+  note: string;
+  places: Array<{ key: string; name: string; place: string; since: string }>;
+  w: ReviewWords;
+}) {
+  if (places.length === 0) return null;
+  return (
+    <div className="mt-4 rounded-[10px] border border-line bg-surface p-3 text-sm">
+      <div className="font-semibold">{title}</div>
+      <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">{note}</p>
+      <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
+        {places.map((p) => (
+          <div key={p.key} className="py-0.5">
+            {p.name}
+            <span className="text-ink2">
+              {' '}
+              · {p.place} · {w.since(p.since.slice(0, 10))}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default async function ReviewPage({
   searchParams,
 }: {
@@ -156,10 +184,10 @@ export default async function ReviewPage({
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const sb = createServiceClient();
   const params = readParams(await searchParams);
-  const [items, toMake] = await Promise.all([
+  const [items, made] = await Promise.all([
     readQueue(sb, me.id, params.view === 'cards'),
-    toMakeCount().catch((err) => {
-      console.warn('[review] communities to make not counted', err);
+    production().catch((err) => {
+      console.warn('[review] places to make not read', err);
       return null;
     }),
   ]);
@@ -171,7 +199,7 @@ export default async function ReviewPage({
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} toMake={toMake} params={params} w={w} />
+        <Tabs on="activity" items={items} made={made} params={params} w={w} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
@@ -248,7 +276,7 @@ export default async function ReviewPage({
   if (params.q === 'make') {
     const mw = makeWordsOf(readReviewLang());
     const data = await production();
-    const tabs = <Tabs on="make" items={items} toMake={toMake} params={params} w={w} />;
+    const tabs = <Tabs on="make" items={items} made={made} params={params} w={w} />;
     if (params.tab === 'versions')
       return (
         <>
@@ -345,6 +373,7 @@ export default async function ReviewPage({
 
   const queue = QUEUES.find((q) => q.key === params.q) ?? QUEUES[0];
   const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
+  const stopped = queue?.key === 'waiting' ? (made?.stopped ?? []) : [];
   const inQueue = items.filter((i) => queue?.states.includes(i.state));
   const list = narrow(
     inQueue.map((i) => ({ ...i, since: i.state === 'show' ? i.at : i.cameIn })),
@@ -363,12 +392,20 @@ export default async function ReviewPage({
     <>
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
-      <Tabs on={queue?.key ?? 'review'} items={items} toMake={toMake} params={params} w={w} />
+      <Tabs on={queue?.key ?? 'review'} items={items} made={made} params={params} w={w} />
       <Narrow params={params} inQueue={inQueue} w={w} />
+      <PlacesWithout
+        title={w.stoppedPlaces(stopped.length)}
+        note={w.stoppedNote}
+        places={stopped.map((s) => ({ ...s, key: s.id, place: s.city }))}
+        w={w}
+      />
       {list.length === 0 ? (
-        <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
-          {w.nothingHere}
-        </div>
+        stopped.length > 0 ? null : (
+          <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
+            {w.nothingHere}
+          </div>
+        )
       ) : params.view === 'list' ? (
         <>
           {queue?.key === 'review' ? (
@@ -387,23 +424,12 @@ export default async function ReviewPage({
           ))}
         </div>
       )}
-      {tracked.length > 0 ? (
-        <div className="mt-4 rounded-[10px] border border-line bg-surface p-3 text-sm">
-          <div className="font-semibold">{w.noFootageFilms(tracked.length)}</div>
-          <p className="mt-0.5 mb-2 text-ink2 text-[12.5px]">{w.noFootageNote}</p>
-          <div className="grid gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
-            {tracked.map((t) => (
-              <div key={t.slug} className="py-0.5">
-                {t.name}
-                <span className="text-ink2">
-                  {' '}
-                  · {t.place} · {w.since(t.since.slice(0, 10))}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
+      <PlacesWithout
+        title={w.noFootageFilms(tracked.length)}
+        note={w.noFootageNote}
+        places={tracked.map((t) => ({ ...t, key: t.slug }))}
+        w={w}
+      />
     </>
   );
 }

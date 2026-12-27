@@ -4,6 +4,7 @@
  * and how it is drawn, and the way through its pages.
  */
 import type { QueueItem } from '@/lib/review/boards';
+import type { Production } from '@/lib/review/production';
 import {
   LEVELS,
   type QueueKey,
@@ -34,18 +35,18 @@ export const QUEUES: Array<{
 /**
  * The queues as count tiles, always on top, so every queue is one tap away on a
  * phone. Before them, the communities researched and waiting for a board
- * (phase1297); null when they could not be counted.
+ * (phase1297); `made` is null when they could not be counted.
  */
 export function Tabs({
   on,
   items,
-  toMake,
+  made,
   params,
   w,
 }: {
   on: QueueKey | 'activity';
   items: QueueItem[];
-  toMake: number | null;
+  made: Pick<Production, 'toMake' | 'stopped'> | null;
   params: QueueParams;
   w: ReviewWords;
 }) {
@@ -62,10 +63,13 @@ export function Tabs({
       view: params.view === 'activity' ? 'list' : params.view,
     });
   const tiles = [
-    { key: 'make' as const, n: toMake, act: false },
+    { key: 'make' as const, n: made?.toMake, act: false },
     ...QUEUES.map((q) => ({
       key: q.key,
-      n: items.filter((i) => q.states.includes(i.state)).length,
+      // A film that stopped for want of photos has no board to be counted by.
+      n:
+        items.filter((i) => q.states.includes(i.state)).length +
+        (q.key === 'waiting' ? (made?.stopped.length ?? 0) : 0),
       act: q.act,
     })),
   ];

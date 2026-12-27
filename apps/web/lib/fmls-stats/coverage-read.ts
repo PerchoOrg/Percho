@@ -5,7 +5,7 @@
  * One call for a page: a dozen paged reads, none of them a row at a time. The
  * runs' research lies in `step_results`, too much to read over every run
  * (phase1297), so it is read by id for the runs of communities no run of which
- * went past research — as /review's "To make" does (`lib/review/research.ts`).
+ * went past research.
  *
  * A community target is joined to its Percho row by `film_targets.row_id`,
  * which the count writes as the queues settle it (`build-film-targets.ts`) and
