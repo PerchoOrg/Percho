@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:03 UTC — phase1349: /review's Versions tab is one table that fits a page — what each stands at and where the places stand first, the note last, the prompt behind the name
+
+**Objective**: owner 2026-12-27, watching the facts redo on the tab: 「版本做成一个table 一页就能放下 具体的prompt可以做成一个点击才出现的悬浮框 改了什么是notes放到后面 重要的是现在的版本是啥 以及线上和管线的状态」.
+**Actions**:
+- `VersionsTab` (`Production.tsx`): a line a track and none taller than one — name, version, the day it began, of the places on show how many are on it (and in red how many are behind), of all places the same, and what the version changed as a note at the end, cut to the line. Thirty-odd lines and four group heads: about 900 px.
+- `Pop.tsx` (new, a client component over a `<dialog>`): the name opens the track's history — every version and rewording, with its counts — and the prompt as it is asked today.
+- `lib/content/prompts-today.ts` (new): every prompt track's prompts built for one made-up place. They were built inside `versions.test.ts`; the test reads them from here now, so what the page shows is what the test holds each key to.
+- `make-words.ts`: the tab's words in both languages; five that the old table alone used are gone.
+**Decisions**: the prompt shown is today's wording for a made-up place, and says so — a run's own prompt is on its place's line as before. Places on version 0 (made before a track's first version) are not "behind" by the table's old rule; the two figures of a cell say it without a second rule (facts: 302 of 590 on show while the redo runs).
+**Checked**: rendered with production's own figures and looked at, table and an opened prompt; `next build` passes with the prompt builders in the page; `pnpm check`. Not opened signed in.
+**Next steps**: his look on production.
+
 ## 2026-12-27 08:02 UTC — phase1344: the sentence under a place says what a buyer could do there; all 4,965 written again
 
 **Objective**: owner 2026-12-27: 「这一句话应该告诉buyer 他们能做什么 而不是描述这个地点」, fifty at random on `/demos/place-lines-50-v1`, then 「全部重写」. Part: `around.notes` (page layer), version 2; no film is touched.
@@ -39,6 +51,7 @@ rotation, not on the way in.
 **Resolution**: 4,965 places on the Codex plan in 338 calls and 1.25 M tokens (ask 649 k, check 586 k, asked again 17 k), nothing paid: 4,500 sentences and 465 with nothing to say, most of them shopping centres and small parks nobody has written about. The check refused 44, all of the kind it is there for: "members-only" where nothing says so, an outdoor table, a children's book. 45 read at random: each says something one does there; a few are thin ("Shop for bedding or pick up beauty products").
 **Learnings**: the first read of the runs' whole results timed out; heads first, then the results 25 ids at a time.
 **Next steps**: the pop-up that shows them (phase1341, the rating back in phase1343) is built and not on phones; it waits for his word.
+
 
 ## 2026-12-27 07:57 UTC — phase1348: a place's name is looked up by its number first; what the library holds is not bought again
 
