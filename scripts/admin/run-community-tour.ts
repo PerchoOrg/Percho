@@ -24,6 +24,7 @@
  *                      # an agent's Spotlight: their watermark, end card, voice (phase440)
  *                      # — `pnpm spotlights` runs these by itself (phase556)
  *   pnpm tour avensong --steps around --notes-only --run <id>   # the places' sentences only
+ *   pnpm tour avensong --steps around --dry --run <id>   # which places it would add; nothing written
  *   pnpm tour avensong --steps facts [--city | --area]
  *                      # its Good to know / Trade-off asked alone and put in plain words
  *                      # (phase1307); once a place, so a second run only words what is unworded
@@ -112,7 +113,7 @@ const ALL_STEPS = [
   // already run, and its own header tells you to tag them afterwards.
   'tag',
   // The places for the page after the film (`tour-steps/around.ts`, phase673):
-  // more of each kind than research found, one photo each. Not the film's.
+  // the ones research named for it, one photo each. Not the film's.
   'around',
   // Picture fingerprints, which find copies of one picture (`tour-steps/
   // fingerprint.ts`, phase859). After `tag`; on the Mac (Pillow).
@@ -819,7 +820,9 @@ async function main() {
         result = await tagAll();
         break;
       case 'around':
-        result = city ? { skipped: 'city film' } : await runAround(sb, run, { notesOnly });
+        result = city
+          ? { skipped: 'city film' }
+          : await runAround(sb, run, { notesOnly, dry: process.argv.includes('--dry') });
         break;
       case 'retell':
         {
@@ -983,7 +986,7 @@ async function main() {
     }
     // Which version of its prompt and rules this step's work stands on
     // (`content_stamps`, phase1302). A record, written after the work.
-    if (didTheWork(result))
+    if (didTheWork(result) && !(result as { dry?: boolean } | null)?.dry)
       await stampStep(
         sb,
         {
@@ -1007,7 +1010,7 @@ async function main() {
   // The page's text written again for a place that has a film (phase1218); a
   // new film's comes with its cut, from the render worker.
   // An area has no page yet (phase1262), so nothing of one to put into languages.
-  if (!area && steps.some((s) => PAGE_TEXT_STEPS.has(s)))
+  if (!area && steps.some((s) => PAGE_TEXT_STEPS.has(s)) && !process.argv.includes('--dry'))
     translateLines([slug], city ? 'city' : 'community');
 }
 
@@ -1301,9 +1304,13 @@ function summarise(step: Step, result: unknown): string {
         r.unreached ? `, ${r.unreached} not reached — run tag again` : ''
       }${r.failed ? `, ${r.failed} failed` : ''}`;
     case 'around':
+      if (r.dry) {
+        const would = r.would_add as Array<{ name: string; kind: string }>;
+        return `dry — research named ${r.named}, ${r.named_linked} linked already, ${r.named_found} found, ${would.length} would be added\n${would.map((w) => `    ${w.kind.padEnd(8)} ${w.name}`).join('\n')}`;
+      }
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} place note(s), ${r.written ?? 0} written now${r.notes_error ? ` (notes call failed: ${r.notes_error})` : ''}`;
+        : `research named ${r.named ?? 0} (${r.named_linked ?? 0} linked already), ${r.added} new place(s), ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} place note(s), ${r.written ?? 0} written now${r.notes_error ? ` (notes call failed: ${r.notes_error})` : ''}`;
     case 'plan': {
       // A city plan's warnings name the lines that will not fit their clips.
       const warnings = ((r.plan as { warnings?: unknown[] } | undefined)?.warnings ?? []).map(

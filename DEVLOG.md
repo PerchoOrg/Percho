@@ -28,6 +28,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:24 UTC — phase1366: a community's nearby page is the film's places and the ones research named; nothing fills it — ON MAIN on his word
+
+**Objective**: owner 2026-12-27, of research's AROUND list (`community-tour-prompt.ts`, up to 25 places for the page after a film): 「没人用我们还要他在第一步干啥 这难道不是浪费吗」; then, of the `around` step's map search: 「干脆就都别补，research 里如果没有拿到，那说明它就没有价值 … 单独去补，反而觉得大家都一样」. Part: `around` (page layer), a community's. No prompt is changed, no film is planned again.
+**What was so**: `resolve` reads `pois` alone. A name in `around` was a place on the page only where the map search (or the library) brought the same one in. Counted over the 96 newest communities whose `around` step has run and whose research has the list: 1,835 names, 481 a linked place (26%), 1,354 not; 95 of the 96 have fewer than half of theirs. (Over the 100 newest researched, step run or not: 634 of 1,840.) Read only.
+**Actions** (`tour-steps/around.ts`):
+- `aroundNames` / `namesToFind`: the list's names, less the ones the community links already, by the page's own reading of a name (`namedPlaces`).
+- `findNamed`: each by the library's place of that name, else by its number (`findPlaces`, phase1348), with the community's city and state and the five-mile circle.
+- `pickAround` is those and nothing else: open, pictured, within five miles, of a kind the page shows. No rating bar (research chose them, the chains residents use among them), no six a kind.
+- Out: the five Nearby searches, the library as a supply of places, the rating and review floors, `searchesNeeded`.
+- `--steps around --dry`: which places it would add, nothing written, no stamp, no translation.
+**Decisions**:
+- In the `around` step, not in `resolve`: the film's places are read from `resolve`'s answer (`tourPoiSet`), and a page's place there could reach a film.
+- Only what is made from now on (owner: 「做第一步就够，第二、第三步都不需要专门做」). The pages already made keep the places the map search gave them; nothing is looked up for them and nothing taken off.
+- No row in `versions.ts`: the part's one track is its sentence's prompt (`around.notes`), which is as it was; the order of a page (phase1345) has none either.
+- A kind research names nothing of has no row on the page (`groupAround` already leaves an empty kind out).
+**What else reads these places** (asked by the owner): no shot and no place of a film. Three things do read every linked place: the chains a film that is not told says by name (`chainsNear`), the music's palette (the median distance of the links), and the library a neighbour's `resolve` reads. All three now read what research chose.
+**Other levels** (§11 rule 6): a CITY's page is not changed yet. `city:around` searches no map, but links every pictured place the library holds inside the limits and has `--fill` for a thin kind; by the same word both go, and a city's research does not ask for the weekly shop, so its Groceries row would mostly go with them. Said to the owner; his yes awaited.
+**Not touched**: `resolve`'s own fill of a FILM's places to 24 by rating (`fill-places.ts`, 2026-11-21, for films that ran short). The same kind of thing, in the film layer; it has no track in `versions.ts`, which is why /review's Versions tab does not show it. Told to the owner.
+**Tried on research v8** (2026-12-27, after `phase1356` reached main; the eight v8 answers its trial kept in `~/.config/percho/session-notes/research-prompt-2026-12-27/out/*.G.json`, each list looked up as the step would for a community with nothing linked; nothing written; drivers `v8-around.mts`, `why.mts`, not committed): 158 names, every one found on the map (70 in the library already), 131 would stand on a page (83%): 10 to 22 a community, every community with groceries and outdoors, one (Riverside Station) with nothing to do. The 27 left off: 4 closed, 2 with no photo, 4 past five miles (two of them the wrong branch of a name), 2 that are not places to go (a massage office, a train station), and 15 the page's own table of kinds has no row for — three farmers markets, a bagel shop twice, three bar-and-grills, a business centre, a bakery filed as a non-profit, and three the library holds with no type (Lenox Park, Atlanta Botanical Garden). That table (`aroundKind`) was written for what the map search brought; it is read when a page is asked for, by every level and every page on show, so it is not changed here: put to the owner.
+**Also** (merge of main): `phase1361`'s "no hotel among the things to do" is held for a named place too.
+**Merged on his word** (「合」, 2026-12-27), as `phase1366/around-named` — begun as `phase1355/around-named`, a number main used meanwhile. A community made from here has the page; none on show is touched.
+**Next steps, his yes given to all three in order**: (2) `aroundKind` gets the kinds research names and the table has no row for (farmers market → errands; bagel shop, bar and grill → eat; a park or a garden the library holds with no type → outdoors) — it changes pages on show, so the count of what they gain is shown to him first; (3) a city's page by the same word: read `city:around`, `--dry` a few cities, show him what is left. Not to be done without a trial of film lengths: `resolve`'s fill of a film's places (`fill-places.ts`).
+
 ## 2026-12-27 11:20 UTC — phase1347, on main: a told film's lines are written from the community's Facts, by one short prompt — `lines.told` v9
 
 **Owner**, of the unified prompt on ten communities beside main's (`/demos/lines-final-v3`, phase1365), and of my advice to mend two things first: 「现在上线这一版 先等community research prompt 定了 以后一起重新跑」. So it goes out as it was tried; nothing is told again now. Part: the lines (lines layer). No film on show is touched, no board is planned again, nothing is voiced or rendered by this.
