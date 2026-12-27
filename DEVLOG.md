@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:21 UTC — phase1360: the shut card says how many communities are near, with three of their photos (`/demos/last-page-v9`)
+
+**Objective**: owner 2026-12-27, of the five ways on `/demos/last-page-v8`: 「a」.
+**Actions**: `PlaceSheet`'s last row: three of the communities' photos, "6 communities near it" and an arrow up; one community has its own words; a place with none keeps the line to Google. "Communities near it, $293K – $1.6M" is out, and `priceSpan` with it. The words are in the four languages.
+**Resolution**: seen in the simulator from the update itself, on the 33 places of Seven Oaks and on Alpharetta. The narrow update made again (`/tmp/percho-scratch/ota1360/`), not sent; those of phases 1338, 1343 and 1355 are not to be sent.
+**Next steps**: 「更新」.
+
 ## 2026-12-27 11:20 UTC — phase1359: demo — the told film's short prompt as it would go out, on ten communities drawn at random (`/demos/lines-final-v1`); phase1354 done (133 pages print every fact)
 
 **Owner**, of `/demos/lines-with-facts-v2`: 「e好」; of an opening like "Want to give Big Canoe a trial run?" 「不排斥 但不是主流」; of Explore 「全部显示」; then 「给我review最终版本」. Part: the lines (lines layer). Nothing written to the database by the trial, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`f79fac4cb`), NOT merged.
