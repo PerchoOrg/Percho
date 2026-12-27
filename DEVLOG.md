@@ -28,6 +28,46 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 23:49 UTC — phase1369: the photo-reading prompt tried four ways against the owner's own hand — both rewritings lose; what stands is the prompt as it is less two unread answers, and a short second reading for four new answers (`/demos/photo-prompt-v1`)
+
+**Owner**, of the fifty films made again (phase1368): the new lines are better, the pictures less rich, the structure loose (schools apart, eating apart), the opening unguarded. Then, of the plan to add four answers to the photo reading: 「给我看完整的 prompt … 它现在很长，有没有优化的空间？」, and 「你给codex astra 6.3 xhigh 介绍下背景 让它也写一个版本 然后我要用现在的 codex的 和claude code给的新的版本一起测试找到最终版本」. Part: photo reading as a photo comes in (`tag`, pictures layer). NOTHING is written to `poi_photos`, no prompt in the repo is changed, no film touched.
+
+**A correction to phase1368 first.** That entry and its page said the photographs of other places filed as a community's own were "the community site's area photographs" taken in by `ingest`. Wrong source. Of the twelve I marked "Not this place", eleven are FMLS listing-gallery photographs an agent labelled `Community` or `Aerial View` (the `listings` step; stored as `community_site` with `attribution.fmls`) and one is from a builder's listing page; none is from a community's own website. The class is the one phase641 and the note of 2026-12-08 describe (a whole town filed as the community). The page is corrected in this commit. FMLS galleries are 82% of the own-act shots of the fifty new boards (377 of 461; the community's site 57, Google 27): the act's backbone, not to be dropped by source.
+
+**What the code does today** (read, for his questions): a told film's places are ordered by code — the community, its own things, then the surroundings NEAREST FIRST (`neighborStops`; the old method grouped them by kind, `groupBuckets`) — and the Codex writer names each line's pictures from their one-sentence DESCRIPTIONS, never seeing an image. Nothing pins the opening picture there (`liveOpener` and the curator's `narrative_role` are computed and unread). Schools shown apart from each other: 14 of 27 new boards, 12 of 19 told films on show, 1 of 6 old-method films — a trait of the told path, not of v9. `ai_score` does not rank: 91% of 1,492 film photographs are 0.85, 0.9 or 0.95. By the page's own table of kinds (`aroundKind`) the 9,544 surrounding shots of the 590 films on show are outdoors 3,103, things to do 2,125, eat 1,616, schools 1,448, shops 450, errands 219, and 583 in no kind (farmers markets 82, stations and airports ~90, hospitals and universities ~95, eating places the table's pattern misses ~50).
+
+**The four wordings** (files in `~/.config/percho/session-notes/photo-prompt-2026-12-27/`):
+- *current*: `SYSTEM` of `vision-tagger.ts` as sent, 12,891 characters.
+- *claude*: mine — the usable rule merged by subject (food, rooms, people and animals each once), `applicable_buckets` and `mood` out, four answers in; 10,086 characters.
+- *codex*: `gpt-6.3-astra`, reasoning `xhigh`, from a brief of the background, the measured faults and the constraints (17.6k tokens, 260 s; it saw neither my wording nor a photograph); 10,729 characters. It kept more of the examples, added a score band at 0.85–0.89, and anchored each step of `appeal` with an example.
+- *hybrid*, made after the first results: the current prompt less the two unread answers, the four new ones appended in Codex's words; 13,484 characters. And *trimmed*: the current prompt less the two unread answers and nothing else; 11,341 characters.
+- A SHORT prompt of the four new answers alone, for photographs already read (2,056–2,302 characters), in each of the three wordings.
+
+**The trial** (`trial.mts`, `analyse.py`; `gemini-3.1-flash-lite` as in production, the same context line; 4,951 reads, $6.04): A, the owner's 513 hand labels (`photo-taste-labels.json`); B, 200 photographs of this morning's films and boards, drawn by seed; C, photographs filed as a community's own — 16 known to show another place, 48 known to be its own. The current prompt was read twice, to know what the model's own unrest is.
+
+| | agrees with his hand (513) | refuses what he keeps | keeps what he leaves | film candidates of 200 (usable, ≥ 0.85) | a read |
+|---|---|---|---|---|---|
+| current, twice | 85.0% · 85.2% | 23 · 22 | 54 · 54 | 184 · 181 | $0.00136 |
+| trimmed | 85.4% | 29 | 46 | 181 | $0.00124 |
+| hybrid | 84.0% | 31 | 51 | 173 | $0.00142 |
+| claude | 81.5% | 40 | 55 | 148 | $0.00121 |
+| codex | 80.7% | 23 | 76 | 190 | $0.00121 |
+
+- *The model's own unrest*: two reads by the same prompt part on 19 of 513 verdicts and move 13 of 200 photographs across the 0.85 line.
+- *Both rewritings lose his judgment*, by 18 and 22 photographs of 513 — mine refuses what he keeps, Codex's keeps what he leaves — and where each parts from the current prompt, the current one is with him about two times in three. Mine also takes 40 of 184 film candidates under the line. The examples the patches added are what holds the verdicts: the lesson of the research prompt (phase1356) again. The current prompt was tuned on a part of these very labels and has that advantage; the gap is still ten times the unrest.
+- *The two unread answers can go*: trimmed is within the unrest on every count, 12% shorter, 9% cheaper.
+- *The four new answers asked inside the long prompt* cost the candidates (173) and find another place in 7 of 16; *asked alone by the short prompt* they find it in 14 of 16 with none of the 48 own photographs sent away, and `appeal` spreads (of 157: 2 in 20, 3 in 98, 4 in 37, 5 in 2; inside the long prompt 4 is the commonest). Short against long on the same photographs: `appeal` within one step in all, `part` equal in 133 of 157.
+- *Names are not to be trusted unread*: the short readings named 8 to 11 of the 16, among them "Georgia Institute of Technology", "Topgolf", "Avalon", "Cumming" — and "Cartersville Depot" for Acworth's, "The Well", "Liberty Public Market". A name is a thing to look up near the community, never to print. Missed by every wording: Arden on Lanier's amphitheater (it is Cumming City Center's) and a shipping-container lounge at Upper Westside.
+- `appeal` gives a plain entrance sign 2 ("even a sharp photo of a plain sign"): an opening is chosen by `part`, not by `appeal`.
+
+**What I put to him as the final version**: the reading prompt as it is, less `applicable_buckets` and `mood` (trimmed); the four new answers by a second, short read (`hybrid-short`: Codex's words, the list of parts merged from both) — $0.00048 a photograph, so about $15 for the 31,172 film candidates already read and about $0.08 more for a new community. Not tried: whether `appeal` ranks as his eye would (no labels exist for it).
+
+**Decisions of his standing from this thread, nothing built**: keep research, places and reviewed photographs, and write the lines again from Facts with where the place sits by coordinates; surroundings grouped by kind, the order of the groups left to the telling; a photograph of another place re-filed to that place, an FMLS photograph only ever in the film of the community its listing is in; old photographs get the new answers too (the 31,172); the 43 remade films and the 7 held boards wait for the trial films. He reviews the written plan before anything is built.
+
+**Rules** (§11 rule 6): none changed. `tag` stands at v1.
+
+**Next steps**: his word on the final version; then `tag` v2 (trimmed) and the second reading as a part with a track of its own, each with its row; then the plan's steps in the order he reviewed.
+
 ## 2026-12-27 14:50 UTC — phase1368: fifty films on show made again by the newest of every step — 43 on show, 7 held; worth doing for all, after three mends (`/demos/redo-fifty-v1`)
 
 **Owner**, with research v8, facts v1, `lines.told` v9 and the named nearby places all on main: 「每个步骤的旧的版本还在使用 … 全部用新的逻辑跑50个已经上线的community 做到to review步骤 然后你自己审核上线 看看效果如何 要不要全部重做」. Part: research (research layer), so the film is made again. No code changed.

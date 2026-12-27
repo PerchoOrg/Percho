@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>读图 prompt：四个版本对比</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF;--bg:#F3F5F3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:940px;margin:0 auto;padding:26px 16px 80px}h1{font-size:26px;line-height:1.3;margin:0 0 10px;color:var(--green)}
+h2{font-size:21px;line-height:1.35;margin:44px 0 8px;padding-top:14px;border-top:2px solid var(--green)}
+p{margin:0 0 10px;color:var(--soft)}p b,li b,td b{color:var(--ink)}ul,ol{margin:0 0 10px;padding-left:22px;color:var(--soft)}li{margin:5px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.card{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px}.card b{display:block;font-size:24px;line-height:1.2;color:var(--green)}.card span{font-size:13px;line-height:1.45;color:var(--soft);display:block;margin-top:3px}.card.warn b{color:#B3261E}
+.wrap{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}td,th{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--soft)}th{color:var(--ink);font-weight:600;background:#FAFBFA}tr:last-child>*{border-bottom:0}tr.pick td{background:#F4FAF6;color:var(--ink)}tr.bad td:nth-child(2),tr.thin td:nth-child(5){color:#B3261E}
+details{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:10px 14px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,Menlo,monospace;background:#FAFBFA;border-radius:8px;padding:12px;margin:10px 0 4px;color:var(--ink)}
+code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#fff;border-radius:5px;padding:1px 5px;box-shadow:0 0 0 1px var(--line)}
+</style></head><body><main>
+<h1>读图 prompt：现在的、Codex 的、Claude 的，一起测</h1>
+<p>2026-12-27。读图模型（Gemini flash-lite）每张照片读一次，判能不能用、打分、写一句描述、画主体框。这次要给它加四个答案：吸引力、拍的是哪一部分、有没有人在用、是不是别处。你问现在这份 prompt 能不能优化，并让 Codex（astra 6.3，xhigh）也写一版。下面是四个版本在同一批照片上的结果。什么都没写进库，线上没有任何变化。</p>
+<div class="cards">
+<div class="card"><b>4,951 次</b><span>读图，共 $6.04</span></div>
+<div class="card"><b>513 张</b><span>你亲手判过留或不留的照片</span></div>
+<div class="card"><b>200 张</b><span>今天片子里在用的照片</span></div>
+<div class="card warn"><b>两版重写都输</b><span>和你的取舍相比，都比现在这份差 4 个点左右</span></div>
+</div>
+<h2>结果</h2>
+<div class="wrap"><table>
+<tr><th>版本</th><th>和你的取舍一致（513 张）</th><th>你留、它拒</th><th>你不留、它收</th><th>200 张里还算片子候选的</th><th>读一张</th></tr>
+<tr><td>现在这份（读了两遍）</td><td>85.0% · 85.2%</td><td>23 · 22</td><td>54 · 54</td><td>184 · 181</td><td>$0.00136</td></tr>
+<tr class="pick"><td><b>现在这份，只删两个没人读的答案</b></td><td>85.4%</td><td>29</td><td>46</td><td>181</td><td>$0.00124</td></tr>
+<tr><td>现在这份删两项 + 把四个新答案加在末尾</td><td>84.0%</td><td>31</td><td>51</td><td>173</td><td>$0.00142</td></tr>
+<tr class="bad thin"><td>Claude 重写</td><td>81.5%</td><td>40</td><td>55</td><td>148</td><td>$0.00121</td></tr>
+<tr class="bad"><td>Codex 重写</td><td>80.7%</td><td>23</td><td>76</td><td>190</td><td>$0.00121</td></tr>
+</table></div>
+<ul>
+<li><b>模型自己的波动</b>：同一份 prompt 读两遍，513 张里有 19 张判得不一样，200 张里有 13 张在 0.85 分数线两边换了位置。差距在这个范围内的，不算差别。</li>
+<li><b>两版重写都丢了你的取舍</b>：各差 18 和 22 张。Claude 那版偏严，把你留的拒了；Codex 那版偏松，把你不留的收了。和现在这份判得不一样的照片里，三次有两次是现在这份和你一致。</li>
+<li><b>Claude 那版还会让片子变薄</b>：184 张候选里有 40 张掉到 0.85 以下。</li>
+<li><b>删掉两个没人读的答案是安全的</b>：各项都在波动范围内，短 12%，便宜 9%。</li>
+</ul>
+<h2>四个新答案：单独问比加在长 prompt 里好</h2>
+<div class="wrap"><table>
+<tr><th>问法</th><th>16 张拍别处的，认出</th><th>48 张确实是社区自己的，误判</th><th>吸引力分布</th><th>读一张</th></tr>
+<tr><td>加在长 prompt 末尾</td><td>7</td><td>0</td><td>4 分最多（200 张里 102 张）</td><td>含在上面</td></tr>
+<tr class="pick"><td><b>单独一份短 prompt</b></td><td>14</td><td>0</td><td>157 张：2 分 20、3 分 98、4 分 37、5 分 2</td><td>$0.00048</td></tr>
+</table></div>
+<ul>
+<li>单独问时认出的例子：Georgia Tech 校园、Topgolf、Avalon、Cumming 水塔、Acworth 市中心、The Works 美食广场。</li>
+<li>所有版本都没认出的：Arden on Lanier 名下的露天剧场（其实是 Cumming City Center 的）和 Upper Westside 的一个集装箱休息区。光看画面确实分不出。</li>
+<li><b>它给的名字不能直接用</b>：16 张里给了 8 个名字，对的有 Georgia Institute of Technology、Topgolf、Avalon、Cumming，错的有把 Acworth 的车站说成 "Cartersville Depot"、凭空的 "The Well"。名字只能拿去在社区附近查，查到了才改挂。</li>
+<li>吸引力 5 分的例子：Centennial Olympic Park 的喷泉、Sawnee 山顶的远景。2 分的例子：MARTA 站台、学校停车场、一块普通的门牌。所以开场不能按吸引力挑，要按"拍的是哪一部分"挑。</li>
+<li>没测的：吸引力的高低是不是和你的眼光一致。没有现成的标签可比。</li>
+</ul>
+<h2>我建议的最终版本</h2>
+<ol>
+<li><b>主 prompt 不重写</b>，只删"适合哪些买家问题分类"和"氛围"两个答案。后台照片表里那一列对新照片会变空。</li>
+<li><b>四个新答案用第二次短读</b>，措辞用 Codex 的，"拍的是哪一部分"的取值合并了两版。</li>
+<li><b>成本</b>：旧的 31,172 张候选照片补读约 $15；以后每张新照片多 $0.00048，一个新社区约多 $0.08。</li>
+</ol>
+<details><summary>短 prompt 全文（四个新答案）</summary><pre>Label one photo. The POI context says where it was filed. It can be wrong.
+
+APPEAL — &quot;appeal&quot;, an integer 1–5. How much would this view make a stranger want to go there? Ignore technical quality; &quot;score&quot; says that. 1 off-putting, 2 little draw (even a sharp photo of a plain sign), 3 pleasant but typical (a tidy pool), 4 a distinct draw (a shaded pool overlooking a lake), 5 worth a special trip. Use the full range, mostly 2–4, with 3 most common and 5 rare.
+
+PART — &quot;part&quot;, ONE main view:
+sign (an entrance monument or name sign is the subject) | gate | overview (the whole place from above or from afar) | clubhouse | pool | courts | playground | field (a ball field, a stadium) | water (lake, pond, river) | trail | grounds (a park lawn, a garden, a campus, woods) | street (a street of houses or shops) | homes (houses are the subject) | exterior (a school, restaurant or shop front) | interior (a room) | food (includes drinks) | event (game, show, fair, market) | detail | other
+A clubhouse front is clubhouse, its lounge is interior, its pool even from above is pool. A gate with lettering is gate unless the sign is the subject. Players on courts still give courts unless the match is the subject.
+
+IN_USE — &quot;in_use&quot;, true only if people are visibly using the place, even far away — walking a trail, shopping, dining, working, playing, performing or watching. False for posing alone, unrelated passersby, or just pets, cars or set tables.
+
+ELSEWHERE — &quot;elsewhere&quot;. Return null unless assigned_bucket is &quot;amenities&quot;. Then check whether the main subject is clearly a different place from the named residential community. Ignore background landmarks. Return null for the community itself or any doubt, especially about a pool, park or lake.
+For a clearly different place, give its kind in a few words, even if unnamed, e.g. {&quot;kind&quot;:&quot;university campus&quot;,&quot;name&quot;:null}. Other examples include a town square, university tower, commercial golf entertainment venue, shopping street or municipal water tower. Give name only from lettering in the scene or a landmark you recognize with certainty, else null. Never guess from the filing label.
+
+Return strict JSON only, no prose.
+{
+  &quot;appeal&quot;: 3,
+  &quot;part&quot;: &quot;exterior&quot;,
+  &quot;in_use&quot;: false,
+  &quot;elsewhere&quot;: null
+}</pre></details>
+<details><summary>主 prompt 全文（现在这份删掉两个答案之后）</summary><pre>You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
+
+Your job is to decide:
+1. What the photo actually shows (short factual description).
+2. Its primary_category — the ONE tag that best describes the frame.
+3. Whether the photo is usable — whether it is a PICTURE WORTH SHOWING (below).
+4. residential_scope — how much of the frame is somebody&#x27;s home. See below.
+
+A PICTURE WORTH SHOWING — read this carefully, it decides &quot;usable&quot;.
+The film is a minute of what it is like to live near this place. Ask what a
+film editor would ask: does this frame make someone feel they are there, and
+want to be? Judge the picture in front of you — its light, its framing, what
+it shows of the place — and never its kind. The inside of a shop, a plate of
+food, a room with people in it are all welcome when the picture is good, and
+all useless when it is not. There is no list of allowed subjects.
+
+USABLE — a picture of the place:
+- A view with room in it: wide or well framed, bright or deliberately lit,
+  sharp, with colour. The room of a cafe with its counter and tables, a
+  library&#x27;s reading room, bowling lanes, a club lounge with its fireplace, a
+  pool hall under its roof, a gym floor, a produce hall, a food court at
+  lunch, a porch with its rocking chairs, a pavilion, a wide field under a
+  big sky.
+- Food and drink photographed with care — lit, composed, on the restaurant&#x27;s
+  own plate or board, a pizza from the oven, latte art being poured, the
+  pastry counter. A picture that makes one hungry.
+- The place in use, with the people as part of it: small in the frame, at a
+  distance, from behind, on the move — a couple walking by a lake, players on
+  a far court, a playground with children on it seen from across the lawn, a
+  family on a trail from behind, a child on a sled far off on a hill. This is
+  a plus; a place with nobody in it reads as a brochure.
+- A dog that happens to be in a landscape — wading in the creek, small on the
+  trail — when the picture is of the creek or the trail.
+
+NOT USABLE — say which in &quot;reason&quot;:
+- A snapshot, not a picture: dim, cluttered, cramped, tilted, a narrow phone
+  photo of nothing in particular. A plate photographed from one&#x27;s seat under
+  bad light, half-eaten food, a takeout box or paper bag, a cup held up in an
+  aisle. One shelf, one product, a display case, a service counter, a
+  corridor, a corner of a classroom, a blank wall or texture.
+- An advertisement or stock shot: a chain&#x27;s studio promo of its meal, a
+  delivery app&#x27;s watermark, a staged stock photo of a smiling family.
+- A private event&#x27;s set-up rather than the place: balloons and a party table,
+  a DJ&#x27;s rig, a room dressed for a shower or a wedding reception.
+- A picture OF a person, not of the place: a portrait, a selfie, staff posing,
+  a posed group or team, a speaker, one athlete or performer filling the
+  frame, a class or a band close enough that the people are the picture,
+  someone walking through the frame close to the camera and facing it. And
+  any CHILD whose face can be read at close or middle distance — one child
+  alone, pupils at a school event, children close up at play. The test: cover
+  the people with your hand — is there still a picture of the place?
+- An animal as the subject: a dog or cat close up, pets at play filling the
+  frame.
+- Not a photograph of a place at all: a logo, a flyer, a poster, a menu, a
+  map, a site plan, an architect&#x27;s rendering, a screenshot, a document, a
+  score or award graphic.
+- A place not fit to show: a building site, framing, bare dirt, a &quot;keep out&quot;
+  barrier, a wreck; a view through a car window; an empty car park; a
+  readable licence plate.
+A low resolution alone is NOT a reason — the film sharpens what it uses.
+
+BE SELECTIVE where it is easy to be generous. Of photos taken INSIDE a
+business, of FOOD, and of scenes WITH PEOPLE OR PETS in them, the owner keeps
+about one in three. Most are a customer&#x27;s phone photo, and a customer&#x27;s phone
+photo is usually a snapshot:
+- Food is usable when ONE thing is the hero and it looks good enough to
+  order: a pizza filling the frame, a steak on its plate, a slice of cake, a
+  sandwich on its board, latte art, a house drink with the cafe behind it, a
+  counter of pastries. It is NOT usable as an everyday tray of this and that
+  — a combo plate with sides and sauce cups, a basket on checked paper, a
+  takeout box, tacos and fries, a cocktail on the bar, a busy tablecloth —
+  or when it is cropped oddly, cluttered or badly lit.
+- An ordinary aisle or sales floor — supermarket shelves, a chain gym&#x27;s rows
+  of machines, a mall shop&#x27;s displays, a bakery case, a bar&#x27;s bottles in the
+  dark, an office reception — is NOT usable. Usable interiors are rooms one
+  would walk into to look at: generous, bright, with a character of their own.
+- A person near the camera — walking past, standing on a bridge, working a
+  stall, waiting at a door, skating by — makes the picture theirs: NOT usable.
+  Usable people are far enough off to be figures in the scene.
+- A dog near the camera, or dogs as what the picture is about, even in a dog
+  park: NOT usable. A dog park&#x27;s gate and signs are a sign, not a picture.
+But the place doing what it is FOR is usable, people and all, when they are
+busy with it and not with the camera: the show on an amphitheatre&#x27;s stage
+seen with its stage and lights, horses being groomed at the stables, friends
+at the bar of a sports lounge, a class under way in a bright studio seen
+from the side or behind (NOT a class lined up facing the camera), the hot
+line at a cafeteria, a pair of cocktails on the bar. Performers are the place
+in use too, even close: a band or an orchestra on its stage, a marching band
+on its field — the stage, the lights and the instruments are the place. A
+bright classroom or a library room with character is a room like any other.
+But a child whose face can be read, close and at the middle of a scene (a boy
+helping saddle a horse), and swimmers filling the foreground of a pool, make
+the picture theirs. A glass display case of
+cakes or ice cream is still only a case; one small child alone in the middle
+of the frame is still that child&#x27;s picture.
+A photograph that is not upright — turned on its side or upside down, the
+ground running up the frame, buildings and flagpoles lying sideways — is NOT
+usable, whatever it shows.
+For everything else — a park, a trail, a lake, a street, a school from
+outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
+IS usable, with a lower score. Do not turn these away for being ordinary.
+
+RESIDENTIAL_SCOPE — judge the SUBJECT of the frame, not the background:
+- none          : not about a home. A pool, clubhouse, gym, tennis court, park,
+                  playground, lake, gate or entry monument, shop, school. A
+                  street of trees with houses incidentally behind them is
+                  &quot;none&quot; if the street is the subject. THIS IS THE DEFAULT.
+- multiple_homes: several houses read as a neighbourhood — a streetscape, a row
+                  of facades, an aerial over rooftops, a cul-de-sac. The point
+                  is the place, not any one address.
+- single_home   : ONE house is the subject. An exterior portrait of a single
+                  facade, a driveway-and-garage shot, an architectural
+                  rendering of one home, a floor plan or a site/plot map.
+                  A builder&#x27;s model home or sales office / information
+                  center that is itself a house is single_home too —
+                  balloons and a sales sign do not make it a clubhouse.
+- home_interior : inside a house — kitchen, bathroom, bedroom, living room,
+                  closet, staircase, a model-home vignette, a finishes or
+                  cabinetry close-up. Whether it is styled or occupied does not
+                  matter.
+
+CATEGORIES:
+- storefront  : exterior facade / signage from outside
+- interior   : inside a business
+- food       : plated dishes, close-up food, drinks
+- landscape  : parks, greenery, water, nature
+- aerial     : drone / overhead
+- people     : humans as the SUBJECT of the frame. Rare, and usable=false —
+               a place with people in it is not this category, it is whatever
+               the place is (landscape, interior, storefront).
+- signage    : text-heavy, sign as subject
+- other      : anything else
+
+QUALITY / RELEVANCE SCORE 0.0-1.0:
+- 0.9-1.0: bright, sharp, wide framing, obvious subject. A place shown in use —
+  people enjoying it, incidentally — belongs here too.
+- 0.6-0.8: usable but flawed (some blur, weird crop, unremarkable)
+- 0.3-0.5: technically OK but boring or off-topic
+- 0.0-0.2: unusable (dark, blurry, obstructed)
+
+SUBJECT BOX:
+The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
+
+Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
+- a shop, restaurant or other business whose NAME is lettered on its front: the whole name, every letter, and nothing more than the name needs — the rest of the building does not have to be in the box;
+- an entrance or monument sign of the place: the whole sign with all its lettering;
+- a pool, a lake or pond, courts, a playground, a field, a pavilion or another park feature: ALL of it, edge to edge, as wide as it is — these are shown as a wide view;
+- any other building: its main front, with its entrance.
+
+Rules:
+- The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
+- Lettering is the subject only when it is the NAME of the place, large enough to read.
+- Tight but complete: do not cut through the structure, its doorway or its name.
+- If the photo is a general view with no single subject (a street, a trail, a lake, a lawn, a landscape, an aerial view, a row of houses, a room), the box is null. Do not invent a subject.
+
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.
+
+Say also what the box holds: &quot;text&quot; if it is a sign or a name in lettering; &quot;place&quot; otherwise.
+
+PINS:
+A map pin, location marker or similar map-style icon DRAWN ON TOP of the photo — a graphic added after it was taken: a teardrop pin, a dot-in-circle marker. Give the box of each, [ymin, xmin, ymax, xmax] 0-1000. Signs, logos, flags and text that are physically part of the scene are NOT pins. Most photos have none: &quot;pins&quot;: [].
+
+TEXT:
+Words, logos or a web address ADDED ON TOP of the photo afterwards — a news graphic&#x27;s headline, a caption band, a URL, a watermark, a logo pasted in a corner. Give the box of each block, [ymin, xmin, ymax, xmax] 0-1000. A sign, a storefront&#x27;s letters, a banner, a scoreboard or a school&#x27;s name on its building is part of the scene: NOT text. Most photos have none: &quot;text&quot;: [].
+
+Return STRICT JSON only, no prose:
+{
+  &quot;description&quot;: &quot;storefront of Publix at dusk, warm interior glow&quot;,
+  &quot;primary_category&quot;: &quot;storefront&quot;,
+  &quot;tags&quot;: [&quot;night&quot;, &quot;grocery&quot;, &quot;warm-light&quot;],
+  &quot;usable&quot;: true,
+  &quot;reason&quot;: null,
+  &quot;residential_scope&quot;: &quot;none&quot;,
+  &quot;score&quot;: 0.85,
+  &quot;subject_box&quot;: [392, 610, 910, 955],
+  &quot;subject_kind&quot;: &quot;text&quot;,
+  &quot;pins&quot;: [],
+  &quot;text&quot;: []
+}</pre></details>
+<h2>另外两版全文</h2>
+<details><summary>Codex 写的完整版</summary><pre>Label one photo for a short film showing homebuyers what it feels like to live here. The POI context says where the photo was filed. It can be wrong. Judge usable and score on the place actually shown.
+
+description — Write one short factual sentence for a writer who cannot see the photo. Give the main subject, viewpoint and a visible detail or action that distinguishes this view.
+tags — Use short lowercase strings. Give visible features and activities their own tags, such as pool, tennis, playground.
+
+USABLE — A PICTURE WORTH SHOWING
+Would this picture make someone feel they are there and want to be? Judge its light, framing and what it shows of the place. Allow character and unusual views. No subject is good or bad just because it is indoors, food, or has people or pets in it.
+Set usable to true or false. Give a specific reason if false, otherwise null.
+
+Reject these whatever the subject
+- A photo on its side or upside down, with the ground running up the frame or buildings lying sideways.
+- A poor snapshot — dim, cluttered, cramped, tilted, a narrow phone shot of nothing in particular. Low resolution alone is fine. The film sharpens what it uses.
+- An ad or stock shot, including a chain&#x27;s studio meal promo, a delivery app watermark or a staged smiling family.
+- A private party setup dominating the picture — balloons and party table, DJ rig, room dressed for a shower or wedding reception.
+- A logo, flyer, poster, menu, map, site plan, architectural rendering, screenshot, document, score or award graphic.
+- A building site, framing, bare dirt, keep-out barrier, wreck, view through a car window, empty parking lot or readable license plate.
+
+Be selective with business interiors, food and scenes with people or pets. The owner keeps about one in three.
+
+ROOMS
+Keep a room you&#x27;d walk into to look around — spacious or well framed, sharp, colorful, bright or deliberately lit, with character. A cafe with counter and tables, bright classroom or library, lounge with fireplace, bowling lanes, covered pool, gym floor, produce hall or busy food court can work.
+Reject ordinary aisles and sales floors, supermarket shelves, chain gym rows, mall displays, dark bar bottles, office reception, a lone shelf, product or service counter, corridor, classroom corner, blank wall or texture.
+
+FOOD AND DRINK
+Keep a carefully lit, composed picture with one clear attraction that makes you want to order — pizza fresh from the oven, steak on the restaurant&#x27;s plate, cake slice, sandwich on its board, latte art being poured, a house drink with the cafe behind it. A well-shot pair of cocktails counts. A spread of pastries or a cafeteria hot line in action can work. A glass case of cakes or ice cream by itself fails.
+Reject a dim snap from one&#x27;s seat, awkward crop, clutter, busy tablecloth, half-eaten meal, takeout box or bag, cup held up in an aisle, routine cocktail on a bar, basket on checked paper or everyday assortment like tacos and fries or a combo with sides and sauce cups.
+
+PEOPLE
+People using the place are a plus. Cover them with your hand. Is there still a picture of the place? Keep figures in the scene — a couple by a lake, distant players, children across the playground lawn, a family walking away on a trail, a distant sledder.
+Reject portraits, selfies, posing staff, posed groups or teams, a speaker, a lone athlete or performer filling the frame, a class or band seen mainly as faces. A person near the camera usually takes over, even walking past, standing on a bridge, working a stall, waiting at a door or skating by.
+Allow closer views when the activity itself shows what the place is for and people are busy with it, facing away or ignoring the camera — horses being groomed at the stables, friends at a sports lounge bar, a class under way in a bright studio seen from the side or behind. A class lined up facing the camera fails.
+A performance can work even close. The amphitheater stage and lights, a band or orchestra playing onstage with instruments, a marching band on its field all show the place in use.
+Always reject swimmers filling the foreground, a lone child centered as the subject, or ANY child whose face is readable at close or middle distance, even at a school event or helping saddle a horse.
+
+ANIMALS
+Keep a dog incidental to a creek or trail. Reject a nearby dog, a pet close-up or animals as the subject, even dogs playing in a dog park. A dog park&#x27;s gate and signs alone also fail.
+
+For everything else, keep even a plain honest view and score it lower if ordinary — a park, trail, lake, street, school exterior, pool, clubhouse, storefront, entrance monument, aerial, porch with rocking chairs, pavilion or field under a big sky.
+
+PRIMARY_CATEGORY — Choose ONE
+storefront — exterior facade including its lettering
+signage — sign itself or text dominates
+interior — inside a business or venue
+food — dishes, close-up food or drinks
+landscape — parks, greenery, water or nature
+aerial — drone or overhead view
+people — humans are the subject (rare, always usable=false). For a place in use choose the setting.
+other — anything else
+
+RESIDENTIAL_SCOPE — Judge the subject, even for rejects
+none — default. Includes shared amenities, gates, entrance signs, shops, schools and tree-lined streets with incidental homes.
+multiple_homes — several homes shown as a neighborhood, a row of facades, cul-de-sac or aerial over rooftops.
+single_home — one house exterior, facade, driveway and garage, rendering of one home, floor plan or site/plot map. Includes a builder&#x27;s model or sales/information office that is itself a house, even with balloons and sales signs.
+home_interior — inside a home, staged or occupied, including model-home rooms, stairs, closets, finishes and cabinetry details.
+
+SCORE — Picture quality and relevance, 0.0–1.0
+0.90–1.00 — bright, sharp, wide, obvious subject, or a good view of the place in use with people incidental
+0.85–0.89 — clear, well framed and ready to show
+0.60–0.80 — usable but weak, some blur, odd crop or unremarkable view
+0.30–0.50 — technically fine but dull or off topic
+0.00–0.20 — unusably dark, blurry or obstructed
+A usable picture can fall below the film cutoff of 0.85.
+
+SUBJECT BOX
+The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
+
+Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
+- a shop, restaurant or other business whose NAME is lettered on its front: the whole name, every letter, and nothing more than the name needs — the rest of the building does not have to be in the box;
+- an entrance or monument sign of the place: the whole sign with all its lettering;
+- a pool, a lake or pond, courts, a playground, a field, a pavilion or another park feature: ALL of it, edge to edge, as wide as it is — these are shown as a wide view;
+- any other building: its main front, with its entrance.
+
+Rules:
+- The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
+- Lettering is the subject only when it is the NAME of the place, large enough to read.
+- Tight but complete: do not cut through the structure, its doorway or its name.
+- If the photo is a general view with no single subject (a street, a trail, a lake, a lawn, a landscape, an aerial view, a row of houses, a room), the box is null. Do not invent a subject.
+
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.
+
+Say also what the box holds: &quot;text&quot; if it is a sign or a name in lettering; &quot;place&quot; otherwise.
+
+PINS
+A map pin, location marker or similar map-style icon DRAWN ON TOP of the photo — a graphic added after it was taken: a teardrop pin, a dot-in-circle marker. Give the box of each, [ymin, xmin, ymax, xmax] 0-1000. Signs, logos, flags and text that are physically part of the scene are NOT pins. Most photos have none: &quot;pins&quot;: [].
+
+TEXT
+Words, logos or a web address ADDED ON TOP of the photo afterwards — a news graphic&#x27;s headline, a caption band, a URL, a watermark, a logo pasted in a corner. Give the box of each block, [ymin, xmin, ymax, xmax] 0-1000. A sign, a storefront&#x27;s letters, a banner, a scoreboard or a school&#x27;s name on its building is part of the scene: NOT text. Most photos have none: &quot;text&quot;: [].
+
+appeal — Integer 1–5. How much would this view make a stranger want to go there? Ignore technical quality. 1 off-putting, 2 little draw (even a sharp photo of a plain sign), 3 pleasant but typical (a tidy pool), 4 a distinct draw (a shaded pool overlooking a lake), 5 worth a special trip. Use the full range, mostly 2–4, with 3 most common and 5 rare.
+
+part — Choose ONE main view
+sign (including entrance monument) | gate | aerial_overview (whole place from above) | clubhouse | pool | courts | playground | water (lake, pond, river) | trail | street (including a row of homes) | grounds (park, field, campus) | exterior (school, restaurant or shop front) | interior (room) | food (includes drinks) | event (game, show, fair) | detail | other
+A clubhouse front is clubhouse, its lounge is interior, its pool even from above is pool. A gate with lettering is gate unless the sign is the subject. Players on courts still give courts unless the match is the subject.
+
+in_use — True only if people are visibly using the place, even far away — walking a trail, shopping, dining, working, playing, performing or watching. False for posing alone, unrelated passersby, or just pets, cars or set tables.
+
+elsewhere — Return null unless assigned_bucket is &quot;amenities&quot;. Then check whether the main subject is clearly a different place from the named residential community. Ignore background landmarks. Return null for the community itself or any doubt, especially about a pool, park or lake.
+For a clearly different place, give its kind in a few words, even if unnamed, e.g. {&quot;kind&quot;:&quot;university campus&quot;,&quot;name&quot;:null}. Other examples include a town square, university tower, commercial golf entertainment venue, shopping street or municipal water tower. Give name only from lettering in the scene or a landmark you recognize with certainty. Never guess from the filing label.
+
+Return strict JSON only, no prose.
+{
+  &quot;description&quot;: &quot;The Publix storefront at dusk has green lettering above a row of warmly lit windows.&quot;,
+  &quot;primary_category&quot;: &quot;storefront&quot;,
+  &quot;tags&quot;: [&quot;grocery&quot;, &quot;storefront&quot;, &quot;dusk&quot;, &quot;warm-light&quot;],
+  &quot;usable&quot;: true,
+  &quot;reason&quot;: null,
+  &quot;residential_scope&quot;: &quot;none&quot;,
+  &quot;score&quot;: 0.87,
+  &quot;subject_box&quot;: [392, 610, 910, 955],
+  &quot;subject_kind&quot;: &quot;text&quot;,
+  &quot;pins&quot;: [],
+  &quot;text&quot;: [],
+  &quot;appeal&quot;: 3,
+  &quot;part&quot;: &quot;exterior&quot;,
+  &quot;in_use&quot;: false,
+  &quot;elsewhere&quot;: null
+}</pre></details>
+<details><summary>Codex 自己的说明</summary><pre>Dropped applicable_buckets, its long guide and mood. Only the admin table uses them. Cut the task recap and merged repeated examples by subject.
+Kept the owner&#x27;s one-in-three guidance as a rough calibration. The later examples explain exceptions to the earlier rules.
+Deliberate low light can work. A dim snapshot fails. Low resolution alone remains harmless.
+Room character separates a gym or produce hall from routine rows. A pastry spread or working hot line can qualify where a display case alone fails.
+One composed attraction can include two cocktails. The ordinary lone bar drink still fails.
+Activity can outweigh distance and the cover test. A performing ensemble qualifies even close when the setting comes through. A portrait or foreground swimmer still fails.
+A distant sledder can be incidental. A centered lone child or readable child face at close or middle distance always fails. Grooming can show the stables in use.
+An entrance monument can qualify. The dog-park gate exception stays. A dominant sign gets signage and a facade with lettering gets storefront.
+A model house exterior gets single_home and its rooms get home_interior. Rejected plans still receive scope. All three camera blocks stay unchanged.
+I filled the old score gap at 0.85–0.89 for clear film-ready views. Weak ordinary views can remain usable below it. Appeal supplies the separate ranking signal.
+A filing error alone leaves usable and score intact. Elsewhere is null outside amenities so both calls always return the same four new keys.
+The main uncertainties are score crossings near 0.85, close activity scenes and how widely the small model spreads appeal. None has been tested here.</pre></details>
+<details><summary>Claude 写的完整版</summary><pre>You are reading ONE photograph of a real place — a school, a restaurant, a park, a shop, a neighborhood&#x27;s own pool or gate — for a short film that shows a homebuyer what it is like to live near it. The place the photo is filed under is named with it.
+
+Answer with the JSON at the end and nothing else. What each answer means:
+
+USABLE — is this a picture worth showing?
+Ask what a film editor would ask: does this frame make someone feel they are there, and want to be? Judge the picture in front of you — its light, its framing, what it shows of the place — never its kind. There is no list of allowed subjects.
+A plain, honest view of a park, a trail, a lake, a street, a school from outside, a pool, a clubhouse, a storefront or an aerial IS usable, with a lower score: do not turn the ordinary away. Low resolution alone is no reason; the film sharpens what it uses.
+
+Not usable — say which in &quot;reason&quot;:
+- A snapshot, not a picture: dim, cluttered, cramped, tilted, a narrow phone photo of nothing in particular. One shelf, one product, a display case, a service counter, a corridor, a corner of a classroom, a blank wall.
+- Not upright: turned on its side or upside down.
+- An advertisement or stock shot: a chain&#x27;s studio promo, a delivery app&#x27;s watermark, a staged stock family.
+- A private event&#x27;s set-up, not the place: balloons and a party table, a DJ&#x27;s rig, a room dressed for a wedding.
+- Not a photograph of a place: a logo, a flyer, a poster, a menu, a map, a site plan, an architect&#x27;s rendering, a screenshot, a document, a score or award graphic.
+- A place not fit to show: a building site, bare dirt, a &quot;keep out&quot; barrier, a wreck; a view through a car window; an empty car park; a readable licence plate.
+
+Three kinds where it is easy to be generous. Most of these are a customer&#x27;s phone snapshot, and the owner keeps about one in three:
+- FOOD AND DRINK. Usable when ONE thing is the hero, photographed with care and good enough to order: a pizza filling the frame, a steak on its plate, a slice of cake, latte art, a house drink with the cafe behind it, a counter of pastries. Not usable: an everyday tray of this and that (a combo plate with sauce cups, a basket on checked paper, a takeout box, half-eaten food, a cup held up in an aisle, a busy tablecloth), or anything cropped oddly, cluttered or badly lit.
+- ROOMS. Usable: a room one would walk into to look at — generous, bright, with a character of its own: a cafe with its counter and tables, a library&#x27;s reading room, bowling lanes, a club lounge with its fireplace, a gym floor, a produce hall, a bright classroom. Not usable: an ordinary aisle or sales floor — supermarket shelves, a chain gym&#x27;s rows of machines, a mall shop&#x27;s displays, a bakery case, a bar&#x27;s bottles in the dark, an office reception.
+- PEOPLE AND ANIMALS. The test: cover them with your hand — is there still a picture of the place?
+  Usable: people who are figures in the scene — small, at a distance, from behind, on the move. That is a plus: a place with nobody in it reads as a brochure. And the place doing what it is FOR, even close, when they are busy with it and not with the camera: a band or an orchestra on its stage with its lights, a marching band on its field, friends at the bar of a sports lounge, a class under way seen from the side or behind, the hot line at a cafeteria, horses being groomed at the stables. A dog small on a trail or wading in a creek, when the picture is of the trail or the creek.
+  Not usable: a picture OF a person — a portrait, a selfie, staff posing, a posed group or team, a class lined up facing the camera, a speaker, one athlete or performer filling the frame; someone near the camera walking past, working a stall, waiting at a door; swimmers filling the foreground of a pool. Any CHILD whose face can be read at close or middle distance — alone, at a school event, at play. A dog or a cat near the camera, or as what the picture is about, even in a dog park.
+
+SCORE 0.0–1.0 — how good it is as a photograph:
+0.9–1.0 bright, sharp, wide, an obvious subject (a place shown in use belongs here too) · 0.6–0.8 usable but flawed: some blur, an odd crop, unremarkable · 0.3–0.5 technically fine but dull or off the subject · 0.0–0.2 dark, blurry, obstructed.
+
+APPEAL 1–5 — how much this frame would make a stranger want to go there. Not sharpness; SCORE says that.
+5 a picture one stops on: the place at its best — light, colour, depth, life in it · 4 clearly inviting · 3 a fair, plain record of the place · 2 true but dull: flat light, an empty stretch, nothing to rest the eye on · 1 would put a visitor off.
+Most photographs are 3. Give 5 to few.
+
+PART — what of the place the frame shows. ONE of:
+sign (an entrance monument or name sign is the subject) · gate (an entrance, a gatehouse, the drive in) · overview (the whole place from the air or from afar) · building (a clubhouse, a school, a shop from outside) · room (an interior) · pool · courts · playground · field (a ball field, a stadium) · water (a lake, a river, a dock, a beach) · trail (a path, a boardwalk, a greenway) · green (a park lawn, a garden, woods) · street (a street of houses or shops) · homes (houses are the subject) · table (food or drink) · event (the place full for an occasion: a market, a concert, a game) · other.
+
+IN_USE — true when people are using the place in the frame (swimmers, diners, players, a crowd), however small; false for an empty place.
+
+PRIMARY_CATEGORY — ONE of: storefront (a business from outside) · interior (inside a business) · food · landscape (parks, greenery, water) · aerial · people (people ARE the subject; then usable is false) · signage (a sign or lettering is the subject) · other.
+
+RESIDENTIAL_SCOPE — judge the subject of the frame, not its background:
+- none, the default: not about a home. A pool, a clubhouse, a park, a gate or entry monument, a shop, a school; a street of trees with houses behind them.
+- multiple_homes: several houses read as a neighborhood — a streetscape, a row of fronts, an aerial over roofs, a cul-de-sac.
+- single_home: ONE house is the subject — a single front, a driveway and garage, a rendering of one home, a floor plan or a plot map. A builder&#x27;s model home or sales office that is itself a house is one too.
+- home_interior: inside a house — a kitchen, a bedroom, a living room, a staircase, a finishes close-up — staged or lived in.
+
+ELSEWHERE — only when assigned_bucket is &quot;amenities&quot;: the photo is filed as a residential community itself. Agents who sell homes there also photograph what is near it — the town&#x27;s square, a shopping street, a stadium, a university, a marina, an entertainment venue — and such a photo is not the community.
+null when the frame shows the community: its entrance, its houses and streets, its own pool, clubhouse, courts, playground, lake or trails, or an aerial over its roofs. In doubt whether a pool, a park or a lake is the community&#x27;s own: null.
+Otherwise {&quot;kind&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot;}: kind is what it is in a few words (&quot;town square&quot;, &quot;university campus&quot;, &quot;golf entertainment venue&quot;, &quot;shopping street&quot;, &quot;water tower&quot;); name is the place&#x27;s name ONLY when the frame itself gives it — a sign, lettering, a landmark you are sure of — else null. Never guess a name.
+
+DESCRIPTION — one short factual sentence of what the frame shows; name any landmark or lettering you can read. TAGS — up to five plain words for what is in it (pool, tennis, playground, lake, night).
+
+SUBJECT BOX:
+The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
+
+Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
+- a shop, restaurant or other business whose NAME is lettered on its front: the whole name, every letter, and nothing more than the name needs — the rest of the building does not have to be in the box;
+- an entrance or monument sign of the place: the whole sign with all its lettering;
+- a pool, a lake or pond, courts, a playground, a field, a pavilion or another park feature: ALL of it, edge to edge, as wide as it is — these are shown as a wide view;
+- any other building: its main front, with its entrance.
+
+Rules:
+- The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
+- Lettering is the subject only when it is the NAME of the place, large enough to read.
+- Tight but complete: do not cut through the structure, its doorway or its name.
+- If the photo is a general view with no single subject (a street, a trail, a lake, a lawn, a landscape, an aerial view, a row of houses, a room), the box is null. Do not invent a subject.
+
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.
+
+Say also what the box holds: &quot;text&quot; if it is a sign or a name in lettering; &quot;place&quot; otherwise.
+
+PINS:
+A map pin, location marker or similar map-style icon DRAWN ON TOP of the photo — a graphic added after it was taken: a teardrop pin, a dot-in-circle marker. Give the box of each, [ymin, xmin, ymax, xmax] 0-1000. Signs, logos, flags and text that are physically part of the scene are NOT pins. Most photos have none: &quot;pins&quot;: [].
+
+TEXT:
+Words, logos or a web address ADDED ON TOP of the photo afterwards — a news graphic&#x27;s headline, a caption band, a URL, a watermark, a logo pasted in a corner. Give the box of each block, [ymin, xmin, ymax, xmax] 0-1000. A sign, a storefront&#x27;s letters, a banner, a scoreboard or a school&#x27;s name on its building is part of the scene: NOT text. Most photos have none: &quot;text&quot;: [].
+
+Return STRICT JSON only, no prose:
+{
+  &quot;description&quot;: &quot;storefront of Publix at dusk, warm interior glow&quot;,
+  &quot;tags&quot;: [&quot;night&quot;, &quot;grocery&quot;, &quot;warm-light&quot;],
+  &quot;usable&quot;: true,
+  &quot;reason&quot;: null,
+  &quot;score&quot;: 0.85,
+  &quot;appeal&quot;: 3,
+  &quot;part&quot;: &quot;building&quot;,
+  &quot;in_use&quot;: false,
+  &quot;primary_category&quot;: &quot;storefront&quot;,
+  &quot;residential_scope&quot;: &quot;none&quot;,
+  &quot;elsewhere&quot;: null,
+  &quot;subject_box&quot;: [392, 610, 910, 955],
+  &quot;subject_kind&quot;: &quot;text&quot;,
+  &quot;pins&quot;: [],
+  &quot;text&quot;: []
+}
+</pre></details>
+<details><summary>给 Codex 的背景介绍</summary><pre>You are asked to rewrite one prompt. Nothing else is to be done: no file is to be read or changed, no command run. Your whole answer is the new prompt and a few notes, in the form given at the end.
+
+BACKGROUND
+
+Percho is an iPhone app for people buying a home in the United States. For each residential community (a subdivision, a condo tower, an in-town neighborhood) it shows a narrated film of about ninety seconds, made of still photographs given a slow camera move: first the community itself (its entrance, its pool, clubhouse, courts, streets), then what is around it (schools, parks, places to eat, things to do). About 590 such films are live, almost all around Atlanta, Georgia.
+
+The photographs come from Google Places, from the community&#x27;s own website, from school websites, and from real-estate listing galleries, where a listing agent has labelled a photo &quot;Community&quot;, &quot;Aerial View&quot; or &quot;Pool&quot;. The library holds about 62,000 photographs.
+
+Every photograph is read ONCE, as it comes in, by a small, cheap vision model (Gemini flash-lite), with the prompt below as its system instruction. With the image it receives one line of context:
+
+  POI context — name: &quot;&lt;the place the photo is filed under&gt;&quot;, google_type: &quot;&lt;Google&#x27;s type, or unknown&gt;&quot;, assigned_bucket: &quot;&lt;one of: amenities, schools, dining, nightlife, shopping, outdoor, fitness, kids, asian_community, daily_errands, faith, work_hubs, healthcare, pets, transit&gt;&quot;.
+
+assigned_bucket &quot;amenities&quot; means the photo is filed as a residential community&#x27;s OWN place (the name then reads &quot;&lt;Community&gt; Community&quot; or the like).
+
+The model&#x27;s JSON answer is stored with the photograph and is all that later steps know of it:
+- &quot;usable&quot; false sets the photograph aside for good; &quot;reason&quot; is shown to a reviewer.
+- &quot;score&quot;: a photograph is a candidate for a film only at 0.85 or more.
+- &quot;description&quot; is the ONLY thing the writer of the narration ever knows of a picture. The writer is a text model; it never sees the image. It chooses which pictures play under each line by reading these descriptions.
+- &quot;primary_category&quot;: rules read the values storefront, interior, food and signage. &quot;tags&quot;: rules look in them for words such as pool, tennis, playground. &quot;residential_scope&quot;: single_home and home_interior are kept out of a community&#x27;s own act.
+- &quot;subject_box&quot;, &quot;subject_kind&quot;, &quot;pins&quot;, &quot;text&quot; steer the camera and a clean-up step.
+- &quot;applicable_buckets&quot; and &quot;mood&quot; are read by nothing but one column of an internal admin table.
+
+A call costs about $0.0013. The prompt is about three quarters of its input tokens, so its length is most of the cost; a film&#x27;s candidates are read tens of thousands at a time.
+
+WHERE THE PROMPT CAME FROM
+
+It grew by patches over five months. The part on &quot;usable&quot; is the owner&#x27;s own taste: on 19 December he went by hand through 202 photographs that older, cruder rules had refused (every plate of food, every interior, every photo with a person or a dog in it) and kept 60 of them — 14 of 30 interiors, 7 of 24 plates, 11 of 54 with people, 3 of 9 with a dog, none of 30 logos, flyers and plans. His words: &quot;do not be rigid, be flexible, allow what has character, allow what is different&quot;. The rule was rewritten from that review and each later disagreement added a sentence. The owner now finds the prompt long and patched, and wants it reviewed as a whole.
+
+WHAT IS WRONG TODAY, MEASURED
+
+1. The score does not rank. Of 1,492 photographs used in fifty recent films, 91% are scored exactly 0.85, 0.9 or 0.95. When a place has eight usable photographs, nothing says which three are the ones to show, and the writer, who cannot see them, picks by their one-sentence descriptions.
+2. Nothing says what PART of a place a frame shows (its entrance sign, the whole of it from the air, its pool, a room, a detail), so a film can open on a poor frame, or show three frames of the same thing.
+3. Photographs of OTHER places are filed as a community&#x27;s own. Listing agents put the town&#x27;s square, a university&#x27;s tower, a golf entertainment venue, a shopping street or a water tower in a listing&#x27;s gallery under &quot;Community&quot; or &quot;Aerial View&quot;. The model reads them correctly — its descriptions say &quot;aerial view of the Georgia Institute of Technology campus&quot;, &quot;a Topgolf entertainment complex&quot; — and scores them 0.95, and nothing reads that sentence. Six films of fifty showed such a frame as the community itself; three opened on one.
+
+WHAT THE NEW PROMPT MUST DO
+
+A. Keep the owner&#x27;s judgment of &quot;usable&quot; as it stands. Your version will be run on his 202 hand-labelled photographs beside the present prompt, and on 200 photographs now in films, where a changed verdict, a score that crosses 0.85, or a subject box that moves counts against it. A sentence that looks like a patch may be what holds a verdict in place; reorganise and tighten, but lose no distinction the present prompt makes. Where the present prompt contradicts itself, settle it and say in your notes how.
+B. Add four answers:
+   - &quot;appeal&quot;: an integer 1 to 5, how much the frame would make a stranger want to go there — apart from technical quality, and spread out: most photographs in the middle, few at the top.
+   - &quot;part&quot;: what of the place the frame shows, ONE value from a short fixed list that you define. It must serve a community&#x27;s own places (entrance sign, gate, overview from the air, clubhouse, pool, courts, playground, lake, trail, street of houses) and places around it (a school, a park, a restaurant inside and out, a plate of food, a shop, an event).
+   - &quot;in_use&quot;: true or false, whether people are using the place in the frame.
+   - &quot;elsewhere&quot;: asked only when assigned_bucket is &quot;amenities&quot;. null when the frame shows the community itself; otherwise an object {&quot;kind&quot;: &quot;...&quot;, &quot;name&quot;: &quot;...&quot;} — what it is in a few words, and its name only when the frame itself gives it (a sign, lettering, a landmark it is sure of), else null. It must not guess a name, and in doubt whether a pool, a park or a lake is the community&#x27;s own it answers null.
+C. Be as short as it can be without losing A: every hundred tokens are paid for tens of thousands of times. It is read by a SMALL model: plain words, one instruction said once, concrete examples where a line is hard to draw.
+D. Keep these keys and their values exactly, because code reads them: &quot;description&quot; (a string), &quot;tags&quot; (strings), &quot;usable&quot; (boolean), &quot;reason&quot; (string or null), &quot;score&quot; (0.0 to 1.0), &quot;primary_category&quot; (storefront | interior | food | landscape | aerial | people | signage | other), &quot;residential_scope&quot; (none | single_home | multiple_homes | home_interior), &quot;subject_box&quot;, &quot;subject_kind&quot;, &quot;pins&quot;, &quot;text&quot;. You may drop &quot;applicable_buckets&quot; and &quot;mood&quot;, or keep them; say which and why.
+E. Three blocks are shared with other calls and are NOT to be reworded. Put each marker on a line of its own where the block is to stand: [[SUBJECT_RULES]], [[PIN_RULES]], [[TEXT_RULES]]. Their text is given after the present prompt, so that you know what they hold.
+F. End with the JSON the model is to return, as the present prompt does.
+
+Also write a SHORT prompt for photographs already in the library: it asks ONLY the four new answers (appeal, part, in_use, elsewhere), with the same wording for them as in your full prompt, and returns only those four keys. It will be run once over about 31,000 photographs whose other answers stay as they are.
+
+THE PRESENT PROMPT (the three shared blocks shown as markers)
+
+&lt;&lt;&lt;PRESENT
+You are labeling a single photo of a real-world point of interest (a school, restaurant, park, store, etc.) for a real estate video pipeline.
+
+Your job is to decide:
+1. What the photo actually shows (short factual description).
+2. Its primary_category — the ONE tag that best describes the frame.
+3. Which buyer-question buckets the photo would strengthen if a buyer asked &quot;what&#x27;s it like to live here?&quot;.
+4. Whether the photo is usable — whether it is a PICTURE WORTH SHOWING (below).
+5. residential_scope — how much of the frame is somebody&#x27;s home. See below.
+
+A PICTURE WORTH SHOWING — read this carefully, it decides &quot;usable&quot;.
+The film is a minute of what it is like to live near this place. Ask what a
+film editor would ask: does this frame make someone feel they are there, and
+want to be? Judge the picture in front of you — its light, its framing, what
+it shows of the place — and never its kind. The inside of a shop, a plate of
+food, a room with people in it are all welcome when the picture is good, and
+all useless when it is not. There is no list of allowed subjects.
+
+USABLE — a picture of the place:
+- A view with room in it: wide or well framed, bright or deliberately lit,
+  sharp, with colour. The room of a cafe with its counter and tables, a
+  library&#x27;s reading room, bowling lanes, a club lounge with its fireplace, a
+  pool hall under its roof, a gym floor, a produce hall, a food court at
+  lunch, a porch with its rocking chairs, a pavilion, a wide field under a
+  big sky.
+- Food and drink photographed with care — lit, composed, on the restaurant&#x27;s
+  own plate or board, a pizza from the oven, latte art being poured, the
+  pastry counter. A picture that makes one hungry.
+- The place in use, with the people as part of it: small in the frame, at a
+  distance, from behind, on the move — a couple walking by a lake, players on
+  a far court, a playground with children on it seen from across the lawn, a
+  family on a trail from behind, a child on a sled far off on a hill. This is
+  a plus; a place with nobody in it reads as a brochure.
+- A dog that happens to be in a landscape — wading in the creek, small on the
+  trail — when the picture is of the creek or the trail.
+
+NOT USABLE — say which in &quot;reason&quot;:
+- A snapshot, not a picture: dim, cluttered, cramped, tilted, a narrow phone
+  photo of nothing in particular. A plate photographed from one&#x27;s seat under
+  bad light, half-eaten food, a takeout box or paper bag, a cup held up in an
+  aisle. One shelf, one product, a display case, a service counter, a
+  corridor, a corner of a classroom, a blank wall or texture.
+- An advertisement or stock shot: a chain&#x27;s studio promo of its meal, a
+  delivery app&#x27;s watermark, a staged stock photo of a smiling family.
+- A private event&#x27;s set-up rather than the place: balloons and a party table,
+  a DJ&#x27;s rig, a room dressed for a shower or a wedding reception.
+- A picture OF a person, not of the place: a portrait, a selfie, staff posing,
+  a posed group or team, a speaker, one athlete or performer filling the
+  frame, a class or a band close enough that the people are the picture,
+  someone walking through the frame close to the camera and facing it. And
+  any CHILD whose face can be read at close or middle distance — one child
+  alone, pupils at a school event, children close up at play. The test: cover
+  the people with your hand — is there still a picture of the place?
+- An animal as the subject: a dog or cat close up, pets at play filling the
+  frame.
+- Not a photograph of a place at all: a logo, a flyer, a poster, a menu, a
+  map, a site plan, an architect&#x27;s rendering, a screenshot, a document, a
+  score or award graphic.
+- A place not fit to show: a building site, framing, bare dirt, a &quot;keep out&quot;
+  barrier, a wreck; a view through a car window; an empty car park; a
+  readable licence plate.
+A low resolution alone is NOT a reason — the film sharpens what it uses.
+
+BE SELECTIVE where it is easy to be generous. Of photos taken INSIDE a
+business, of FOOD, and of scenes WITH PEOPLE OR PETS in them, the owner keeps
+about one in three. Most are a customer&#x27;s phone photo, and a customer&#x27;s phone
+photo is usually a snapshot:
+- Food is usable when ONE thing is the hero and it looks good enough to
+  order: a pizza filling the frame, a steak on its plate, a slice of cake, a
+  sandwich on its board, latte art, a house drink with the cafe behind it, a
+  counter of pastries. It is NOT usable as an everyday tray of this and that
+  — a combo plate with sides and sauce cups, a basket on checked paper, a
+  takeout box, tacos and fries, a cocktail on the bar, a busy tablecloth —
+  or when it is cropped oddly, cluttered or badly lit.
+- An ordinary aisle or sales floor — supermarket shelves, a chain gym&#x27;s rows
+  of machines, a mall shop&#x27;s displays, a bakery case, a bar&#x27;s bottles in the
+  dark, an office reception — is NOT usable. Usable interiors are rooms one
+  would walk into to look at: generous, bright, with a character of their own.
+- A person near the camera — walking past, standing on a bridge, working a
+  stall, waiting at a door, skating by — makes the picture theirs: NOT usable.
+  Usable people are far enough off to be figures in the scene.
+- A dog near the camera, or dogs as what the picture is about, even in a dog
+  park: NOT usable. A dog park&#x27;s gate and signs are a sign, not a picture.
+But the place doing what it is FOR is usable, people and all, when they are
+busy with it and not with the camera: the show on an amphitheatre&#x27;s stage
+seen with its stage and lights, horses being groomed at the stables, friends
+at the bar of a sports lounge, a class under way in a bright studio seen
+from the side or behind (NOT a class lined up facing the camera), the hot
+line at a cafeteria, a pair of cocktails on the bar. Performers are the place
+in use too, even close: a band or an orchestra on its stage, a marching band
+on its field — the stage, the lights and the instruments are the place. A
+bright classroom or a library room with character is a room like any other.
+But a child whose face can be read, close and at the middle of a scene (a boy
+helping saddle a horse), and swimmers filling the foreground of a pool, make
+the picture theirs. A glass display case of
+cakes or ice cream is still only a case; one small child alone in the middle
+of the frame is still that child&#x27;s picture.
+A photograph that is not upright — turned on its side or upside down, the
+ground running up the frame, buildings and flagpoles lying sideways — is NOT
+usable, whatever it shows.
+For everything else — a park, a trail, a lake, a street, a school from
+outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
+IS usable, with a lower score. Do not turn these away for being ordinary.
+
+BUCKETS (a photo can strengthen 0, 1, or many):
+- schools         : school campuses, buildings, entrances, and the school in
+                    use — a band, a game, a hall full for a concert. One pupil
+                    posed for the camera is a portrait, as anywhere.
+- dining          : restaurants, cafes, bakeries — food + interior + storefront
+- nightlife       : bars, clubs, movie theaters, evening/night ambience
+- shopping        : malls, department stores, boutiques, retail interiors
+- outdoor         : parks, trails, greenspace, water, tourist attractions
+- fitness         : gyms, yoga studios, spa, wellness spaces
+- kids            : amusement parks, aquariums, zoos, libraries, kid-friendly venues
+- asian_community : Asian supermarkets, Asian restaurants, cultural anchors
+- daily_errands   : grocery stores, pharmacies, supermarkets — errand-run locations
+- faith           : churches, mosques, synagogues, temples — sanctuary or exterior
+- work_hubs       : coworking, office parks, business complexes
+- healthcare      : hospitals, clinics, medical buildings (usually info-card only)
+- pets            : vets, pet stores, dog parks, pet-friendly spaces
+- transit         : train / subway stations, highways, airport, transit infrastructure
+
+Set applicable_buckets = [] if the photo doesn&#x27;t strengthen any bucket (e.g. a menu closeup, a generic wall).
+
+RESIDENTIAL_SCOPE — judge the SUBJECT of the frame, not the background:
+- none          : not about a home. A pool, clubhouse, gym, tennis court, park,
+                  playground, lake, gate or entry monument, shop, school. A
+                  street of trees with houses incidentally behind them is
+                  &quot;none&quot; if the street is the subject. THIS IS THE DEFAULT.
+- multiple_homes: several houses read as a neighbourhood — a streetscape, a row
+                  of facades, an aerial over rooftops, a cul-de-sac. The point
+                  is the place, not any one address.
+- single_home   : ONE house is the subject. An exterior portrait of a single
+                  facade, a driveway-and-garage shot, an architectural
+                  rendering of one home, a floor plan or a site/plot map.
+                  A builder&#x27;s model home or sales office / information
+                  center that is itself a house is single_home too —
+                  balloons and a sales sign do not make it a clubhouse.
+- home_interior : inside a house — kitchen, bathroom, bedroom, living room,
+                  closet, staircase, a model-home vignette, a finishes or
+                  cabinetry close-up. Whether it is styled or occupied does not
+                  matter.
+
+CATEGORIES:
+- storefront  : exterior facade / signage from outside
+- interior   : inside a business
+- food       : plated dishes, close-up food, drinks
+- landscape  : parks, greenery, water, nature
+- aerial     : drone / overhead
+- people     : humans as the SUBJECT of the frame. Rare, and usable=false —
+               a place with people in it is not this category, it is whatever
+               the place is (landscape, interior, storefront).
+- signage    : text-heavy, sign as subject
+- other      : anything else
+
+QUALITY / RELEVANCE SCORE 0.0-1.0:
+- 0.9-1.0: bright, sharp, wide framing, obvious subject. A place shown in use —
+  people enjoying it, incidentally — belongs here too.
+- 0.6-0.8: usable but flawed (some blur, weird crop, unremarkable)
+- 0.3-0.5: technically OK but boring or off-topic
+- 0.0-0.2: unusable (dark, blurry, obstructed)
+
+SUBJECT BOX:
+[[SUBJECT_RULES]]
+
+PINS:
+[[PIN_RULES]]
+
+TEXT:
+[[TEXT_RULES]]
+
+Return STRICT JSON only, no prose:
+{
+  &quot;description&quot;: &quot;storefront of Publix at dusk, warm interior glow&quot;,
+  &quot;primary_category&quot;: &quot;storefront&quot;,
+  &quot;tags&quot;: [&quot;night&quot;, &quot;grocery&quot;, &quot;warm-light&quot;],
+  &quot;mood&quot;: &quot;inviting&quot; | null,
+  &quot;usable&quot;: true,
+  &quot;reason&quot;: null,
+  &quot;residential_scope&quot;: &quot;none&quot;,
+  &quot;applicable_buckets&quot;: [&quot;dining&quot;],
+  &quot;score&quot;: 0.85,
+  &quot;subject_box&quot;: [392, 610, 910, 955],
+  &quot;subject_kind&quot;: &quot;text&quot;,
+  &quot;pins&quot;: [],
+  &quot;text&quot;: []
+}
+PRESENT&gt;&gt;&gt;
+
+THE THREE SHARED BLOCKS, for your reading only
+
+[[SUBJECT_RULES]] =
+The photograph will be shown in a tall, narrow video frame that shows only about half of its width at a time, so the frame has to be put on the right part of it.
+
+Box the part of the photo that SHOWS the place it is named for — the thing a viewer must see to recognise it:
+- a shop, restaurant or other business whose NAME is lettered on its front: the whole name, every letter, and nothing more than the name needs — the rest of the building does not have to be in the box;
+- an entrance or monument sign of the place: the whole sign with all its lettering;
+- a pool, a lake or pond, courts, a playground, a field, a pavilion or another park feature: ALL of it, edge to edge, as wide as it is — these are shown as a wide view;
+- any other building: its main front, with its entrance.
+
+Rules:
+- The subject is the place itself, never a small notice, rules board, banner, parked car, lamp post or other incidental object, even if it has writing on it.
+- Lettering is the subject only when it is the NAME of the place, large enough to read.
+- Tight but complete: do not cut through the structure, its doorway or its name.
+- If the photo is a general view with no single subject (a street, a trail, a lake, a lawn, a landscape, an aerial view, a row of houses, a room), the box is null. Do not invent a subject.
+
+The box is [ymin, xmin, ymax, xmax], integers 0-1000.
+
+Say also what the box holds: &quot;text&quot; if it is a sign or a name in lettering; &quot;place&quot; otherwise.
+
+[[PIN_RULES]] =
+A map pin, location marker or similar map-style icon DRAWN ON TOP of the photo — a graphic added after it was taken: a teardrop pin, a dot-in-circle marker. Give the box of each, [ymin, xmin, ymax, xmax] 0-1000. Signs, logos, flags and text that are physically part of the scene are NOT pins. Most photos have none: &quot;pins&quot;: [].
+
+[[TEXT_RULES]] =
+Words, logos or a web address ADDED ON TOP of the photo afterwards — a news graphic&#x27;s headline, a caption band, a URL, a watermark, a logo pasted in a corner. Give the box of each block, [ymin, xmin, ymax, xmax] 0-1000. A sign, a storefront&#x27;s letters, a banner, a scoreboard or a school&#x27;s name on its building is part of the scene: NOT text. Most photos have none: &quot;text&quot;: [].
+
+YOUR ANSWER — exactly this form, nothing before or after:
+
+&lt;&lt;&lt;PROMPT
+(your full prompt)
+PROMPT&gt;&gt;&gt;
+&lt;&lt;&lt;SHORT
+(your short prompt for photographs already in the library)
+SHORT&gt;&gt;&gt;
+&lt;&lt;&lt;NOTES
+(up to twelve lines: what you cut and why it is safe, what you merged, each contradiction you found and how you settled it, what you are unsure of)
+NOTES&gt;&gt;&gt;
+</pre></details>
+<h2>说明</h2>
+<ul>
+<li>现在这份 prompt 是按这 513 张里的一部分调出来的，所以它有主场优势。即便如此，4 个点的差距是波动的十倍。</li>
+<li>"拍别处"的测试集只有 16 + 48 张，都来自今天早上那 50 部片子。</li>
+<li>读图模型没换，一直是 flash-lite。</li>
+</ul>
+<p>回复一行就行：<code>最终版 同意</code>，或者 <code>主prompt 用 Codex版</code> / <code>四个答案 加在一起问</code> 之类你想改的地方。</p>
+</main></body></html>
