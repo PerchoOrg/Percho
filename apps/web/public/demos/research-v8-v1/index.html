@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>社区调研 v8</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF;--bg:#F3F5F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:26px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 10px;color:var(--green)}
+h2{font-size:21px;line-height:1.35;margin:46px 0 8px;padding-top:14px;border-top:2px solid var(--green)}
+h2 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 9px;margin-right:8px;font-size:16px}
+h3{font-size:17px;margin:22px 0 6px}h3 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:6px}
+p{margin:0 0 10px;color:var(--soft)}p b,li b,td b{color:var(--ink)}
+ul{margin:0 0 10px;padding-left:20px;color:var(--soft)}li{margin:3px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}nav a{background:#fff;border-radius:999px;padding:5px 13px;font-size:14px;color:var(--green);text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+.wrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--soft)}
+th{color:var(--ink);font-weight:600;white-space:nowrap;background:#FAFBFA}tr:last-child>*{border-bottom:0}
+tr.pick td{background:#EEF5F1;color:var(--ink);font-weight:600}tr.bad td.x{color:#B3261E;font-weight:600}
+pre{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;font:13.5px/1.7 ui-monospace,Menlo,"PingFang SC",monospace;white-space:pre-wrap;word-break:break-word;color:var(--ink);margin:10px 0}
+details{margin:10px 0}summary{cursor:pointer;color:var(--green);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.card{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px}.card b{display:block;font-size:26px;line-height:1.2;color:var(--green)}.card span{font-size:13px;line-height:1.45;color:var(--soft);display:block;margin-top:3px}
+.card.warn b{color:#B3261E}
+tr.off td:first-child{color:#B3261E;white-space:nowrap}tr.on td:first-child{color:var(--green);white-space:nowrap}td span{font-size:13px}
+i.chain{font-style:normal;font-size:11px;background:#EDEFEE;color:var(--soft);border-radius:4px;padding:1px 6px;margin-left:4px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:16px 0}
+.phone{background:#fff;border-radius:22px;box-shadow:0 0 0 1px #D5DAD7,0 8px 24px rgba(0,0,0,.10);padding:14px 14px 16px;font-family:-apple-system,"Helvetica Neue",sans-serif}
+.cap{font-size:12px;color:#7A847F;margin:2px 0 8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-height:96px}.tile small{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink)}.tile small u{text-decoration:none;color:#9AA39E;font-size:16px;line-height:1}
+.tile b{display:block;font-size:19px;font-weight:800;line-height:1.25;margin:5px 0 3px}.tile span{font-size:11.5px;line-height:1.4;color:var(--soft);display:block}
+.tile.ghost{opacity:.35}.tile.new{border-color:var(--green);box-shadow:0 0 0 2px rgba(14,69,52,.12)}
+.sheet{border:1px solid var(--line);border-radius:18px;padding:8px 14px 14px}.grab{width:36px;height:4px;border-radius:2px;background:#D5DAD7;margin:2px auto 10px}
+.sheet h4{margin:0 0 6px;font-size:17px}.sits{font-size:13.5px;line-height:1.5;color:var(--ink);margin-bottom:10px}
+.row u{display:block;height:4px;border-radius:2px;background:var(--green);margin-top:5px;text-decoration:none}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row b{display:block;font-size:13.5px;line-height:1.3}.row span{font-size:11.5px;line-height:1.35;color:var(--soft);display:block}.row em{font-style:normal;font-size:12.5px;white-space:nowrap;color:var(--ink)}
+i.src{font-style:normal;font-size:10.5px;border-radius:4px;padding:1px 5px;white-space:nowrap;margin-left:4px;font-family:-apple-system,"PingFang SC",sans-serif}i.code{background:#E3F0EA;color:var(--green)}i.ask{background:#FFF1D6;color:#7A5200}i.have{background:#EDEFEE;color:var(--soft)}
+.cmh{font-size:12px;font-weight:600;margin:12px 0 6px;padding-top:10px;border-top:1px solid var(--line)}.cms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cm b{display:block;font-size:18px;font-weight:800}.cm span{font-size:11px;color:var(--soft)}
+.legend{font-size:13px}.legend i.src{margin:0 4px 0 0}
+.film{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:6px 16px 14px;margin:12px 0}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.ba{grid-template-columns:1fr}}
+.ba p{font:16px/1.6 "New York","Iowan Old Style",Georgia,serif;color:var(--ink);margin:6px 0 0}.tag{font-size:12px;border-radius:5px;padding:1px 8px;background:#EDEFEE;color:var(--soft)}.tag.on{background:var(--green);color:#fff}
+mark{background:#FFE9A8;border-radius:3px;padding:0 2px}
+.ask-box{background:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--green);padding:14px 16px 8px;margin-top:12px}.ask-box p{color:var(--ink)}code{background:#EEF1EF;border-radius:4px;padding:1px 5px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>社区调研 v8：prompt、周边清单的质量、"它在哪"的两个 demo</h1>
+<p>这一页上的东西<b>都还没上线</b>：prompt 在分支上没合并，两个 demo 是示意，页面和片子没有任何改动。数据是真的：试跑的原始回答、库里的坐标、现在片子的台词。</p>
+<nav><a href="#v8">① v8 prompt</a><a href="#around">② 周边清单质量</a><a href="#page">③ Demo：Explore 页"它在哪"</a><a href="#film">④ Demo：片子里加一句</a><a href="#reply">⑤ 怎么回复</a></nav>
+
+<h2 id="v8"><i>1</i>v8 prompt</h2>
+<p>结构从"提问 + 距离 + 七条规则 + 周边"改成<b>三张清单各一段</b>：片子拍的（POIS）、页面上的（AROUND）、更远的（FARTHER，新增）。每张清单自己写明收什么、不收什么。</p>
+<div class="wrap"><table>
+<tr><th>去掉</th><td>问"药房、五金、邮局在哪"（规则本来就不收）· 每份回答 7.6 条"这个种类没有"的解释 · 学校那句怎么措辞的长说明（代码已经在读取时清理）· 类别里的 asian_community、daily_errands、work_hubs、healthcare</td></tr>
+<tr><th>原样保留</th><td>先读小区官网 · 三所学校都要 · 12–15 个地方 · 不要连锁、不要礼拜场所、不要小区自己的设施 · <b>"步行可达的全部列出"这两档距离</b>（试跑证明删不得，见下表）</td></tr>
+<tr><th>新增</th><td><b>sits</b>：一句话，地址里的城市名看不出来的位置（哪个县、城的哪一侧、离谁的市中心更近）· <b>farther</b>：3–5 个更远的地方，最远约 40 分钟车程 · 3 英里外的市中心不再是"不提"，而是放进 farther · 两样都<b>只说、只印，不拍</b></td></tr>
+</table></div>
+<h3>中文对照（实际问的是英文）</h3>
+<pre>调研 {小区名}——{城市 州 邮编}（中心点坐标）的一个住宅小区。用途：一部短片和一个页面，
+给正在决定要不要住这里的人看。对方可能是从外州搬来的，对这一带一无所知。
+
+第 1 步 —— 找到小区自己的网站（HOA、小区、开发商）并读一遍，尤其是 &quot;local info&quot; / &quot;area&quot; 页。
+居民自己列的周边比任何搜索都准，好照片也在那里。记下网址。
+
+第 2 步 —— 三张地点清单，都从小区量距离。每个名字都会拿去 Google Maps 查，所以要按
+Google Maps 的写法拼，带分店名（&quot;Publix Super Market at Windward Commons&quot;，不是 &quot;Publix&quot;），
+不要给街道地址（会让查找变差）。
+
+POIS —— 片子里拍的：12–15 个地方，每个都是这里特有的、而且有东西可看，按两档距离：
+  步行可达（约 0.5 英里内）—— 最好的素材，全部列出。
+  15 分钟车程内（约 7 英里）—— 其余的。越近越好。
+站在住在这个地址的人的角度，按名字回答：
+  孩子上哪所小学、哪所初中、哪所高中？
+    三所都要，用学区今天的叫法，再远也要——学校比清单上任何一项都更决定买不买，
+    缺一级就是买家最先注意到的缺口。小区跨两个学区时，取中心点所在的那个。
+  去哪里散步、跑步、遛狗？
+  周六孩子去哪？大人去哪健身？
+  平日晚上去哪吃？去哪喝咖啡？去哪个本地市场买东西？
+  这里有什么是别的郊区没有的？
+POIS 里不要：
+- 连锁店（Publix、Starbucks、Planet Fitness 之类）。片子只拍这里特有的；居民用的连锁放到 AROUND。
+- 小区自己的大门、泳池、会所、球场——这些走官网那条路径。
+- 3 英里以外的市中心、镇广场、体育场——那是城市的，不是这个小区的，放到 FARTHER。
+三张清单都不要：任何宗教的礼拜场所（公平住房规定，不是口味）；每个郊区都一样、又没什么可看的：
+急诊诊所、银行网点、自助仓储、洗车店。
+同一类最多 2 个，学校除外，所以 12 个地方至少是 6 类。类别：schools、dining、nightlife、shopping、
+outdoor、waterfront、fitness、kids、civic、pets、transit、other。最后对着这张表扫一遍，补上真有而漏掉的。
+
+AROUND —— 周边页面：5 英里内居民每周都用的、最多 25 个【另外的】地方：买菜和日常办事、购物、
+吃喝、玩的、公园和步道。每个配一句居民会说的话，是事实，最多 18 个词
+（例：&quot;沿 Big Creek 的铺装绿道，骑车和推婴儿车长走的人很多&quot;）。不要评分。
+
+FARTHER —— 小区在什么位置，写给从没来过这一带的人。先写一句 &quot;sits&quot;：地址里的城市名
+没告诉新来的人的事——在哪个县、城的哪一侧、离谁的市中心其实最近、市界或县界对面是什么。
+只写&quot;换到同一个城市另一头就不成立&quot;的内容。然后是片子够不到的 3–5 个地方，最远约 40 分钟车程，
+是住这里的人都会提到的：他们当作&quot;自己的&quot;那个市中心或广场；都会区这一侧出名的东西——
+湖、山、体育场、购物或娱乐区、大学、进城的轨道线。小区官网上说&quot;离××很近&quot;的，就属于这里。
+不要医院，也不要大城市本身。
+
+输出 —— 只要 JSON
+{
+  narrative_angle：一句诚实、具体的话，说这个地方的特点
+  community_site：第 1 步找到的小区官网，没有就不写
+  pois：[{ name（Google Maps 原名）, bucket（上面的类别之一）,
+           why（买家为什么在意，最多 10 个词；学校只说是什么学校、多近，不说归谁上）,
+           approx_miles, source（这个地方自己的网站，取照片用）, confidence（high|medium）}]
+  around：[{ name, highlight（一句话，最多 18 个词）, approx_miles }]
+  sits：一句话，说它在哪——地址里的城市名之外的位置
+  farther：[{ name, what（对住这里的人来说它是什么，最多 14 个词）, approx_miles }]
+  short：只有 pois 不到 12 个时才写：一句话说为什么
+}
+
+搜索预算：整个回答最多 25 次搜索、15 次读网页；先答必答的（官网、三所学校、主要超市、最近的公园步道），再餐饮咖啡，再其他；留两次核对用。
+</pre>
+<details><summary>英文原文（以 Fox Hills 为例，912 词，含搜索预算）</summary><pre>Research Fox Hills, a residential community in Marietta GA 30067 (centroid 33.9452, -84.4423), for a
+short film and a page shown to someone deciding whether to live there. They may
+be moving from another state and know nothing of the area.
+
+STEP 1 — find the community&#x27;s own website (HOA, subdivision, builder) and read
+it, especially any &quot;local info&quot; or &quot;area&quot; page. Residents&#x27; own list of what is
+nearby beats any search, and it is where the good photos live. Note the URL.
+
+STEP 2 — three lists of places, each measured from the community. Every name
+is looked up on Google Maps, so spell it exactly as Google Maps does, branch
+included (&quot;Publix Super Market at Windward Commons&quot;, not &quot;Publix&quot;), and give
+no street address: it makes the lookup worse.
+
+POIS — what the film shows: 12 to 15 places, each particular to this place and
+with something to look at, in two tiers of distance:
+  Walkable (under ~0.5 mi) — the strongest material. List all of it.
+  Within a 15-minute drive (~7 mi) — everything else. Nearer is always better.
+Answer these, by name, for someone living at this address:
+  Which ELEMENTARY, which MIDDLE, and which HIGH school do the children go to?
+    Name all three, as the district names them today and however far they are
+    — schools decide more purchases here than anything else on this list, and
+    a missing tier is the gap a buyer notices first. Where the community is
+    split between two zones, take the one its centre falls in.
+  Where do they walk, run, or take a dog?
+  Where do kids go on a Saturday? Where do adults work out?
+  Where do they eat on a weeknight? Take coffee? Shop at a local market?
+  What is the one local thing that is not in every suburb?
+Leave out of POIS:
+- chains — Publix, Starbucks, Planet Fitness and their like. The film shows
+  only what is particular to this place; the chains residents use go under
+  AROUND.
+- the community&#x27;s own gate, pool, clubhouse and courts — those come from its
+  website through a separate path.
+- a downtown, town square or stadium more than 3 miles away — it is the
+  city&#x27;s, not this community&#x27;s, and goes under FARTHER.
+And out of every list: places of worship, of any religion (fair-housing rule,
+not taste), and whatever is identical in every suburb with nothing to look at:
+urgent care, a bank branch, self-storage, a car wash.
+At most 2 of a kind, schools apart, so 12 places are at least six kinds. The
+kinds: schools, dining, nightlife, shopping, outdoor, waterfront, fitness,
+kids, civic, pets, transit, other. Scan them at the end for anything real you
+missed.
+
+AROUND — the page of what is nearby: up to 25 MORE places within 5 miles that
+residents use week to week: groceries and errands, shopping, places to eat and
+drink, things to do, parks and trails. Each with one sentence a resident would
+say about it, a fact, 18 words at most (&quot;Paved greenway along Big Creek,
+popular for cycling and long stroller walks&quot;). No ratings.
+
+FARTHER — where the community sits, for someone who has never been to the
+area. First &quot;sits&quot;, one sentence: what the city in its address does not tell a
+newcomer — the county and the side of town it is on, whose downtown is really
+its nearest, what lies across the city or county line. Only what would not be
+as true at the other end of the same city. Then 3 to 5 places beyond the
+film&#x27;s reach, up to about 40 minutes away, that anyone living here would name:
+the downtown or square they call theirs, and what this side of the metro area
+is known for — a lake, a mountain, a stadium, a shopping or entertainment
+district, a university, the rail line into the city. What the community&#x27;s own
+site says it is near belongs here. Not a hospital, and not the big city itself.
+
+OUTPUT — JSON only, no fences, no preamble
+{
+  &quot;narrative_angle&quot;: &quot;one honest, specific sentence on what defines this place&quot;,
+  &quot;community_site&quot;: &quot;the community&#x27;s own website from STEP 1 — omit if it has none&quot;,
+  &quot;pois&quot;: [{
+    &quot;name&quot;: &quot;exact Google Maps name&quot;,
+    &quot;bucket&quot;: &quot;one of the kinds above&quot;,
+    &quot;why&quot;: &quot;why a buyer cares — 10 words maximum; of a school, what it is and how near, never whose it is&quot;,
+    &quot;approx_miles&quot;: 1.4,
+    &quot;source&quot;: &quot;the place&#x27;s own website, for photos — omit if it has none&quot;,
+    &quot;confidence&quot;: &quot;high|medium&quot;
+  }],
+  &quot;around&quot;: [{&quot;name&quot;: &quot;exact Google Maps name&quot;, &quot;highlight&quot;: &quot;one sentence, 18 words at most&quot;, &quot;approx_miles&quot;: 2.1}],
+  &quot;sits&quot;: &quot;one sentence on where this is, beyond the city in its address&quot;,
+  &quot;farther&quot;: [{&quot;name&quot;: &quot;exact Google Maps name&quot;, &quot;what&quot;: &quot;what it is to people who live here — 14 words at most&quot;, &quot;approx_miles&quot;: 12}],
+  &quot;short&quot;: &quot;only if there are fewer than 12 pois: one line on why&quot;
+}
+
+SEARCH BUDGET: you have at most 25 web searches and 15 page fetches for this whole answer, and none after that. Plan before your first search: answer the must-haves first: (1) the community&#x27;s own website, (2) its zoned elementary, middle and high schools, (3) the main grocery store, (4) the parks, trails and amenities nearest it; then dining and coffee; then everything else (errands, pets, fitness, civic). Do not let the budget run out before 1 to 4 are answered Keep two searches in reserve to check what you are unsure of.</pre></details>
+<h3>试跑：同样 8 个随机抽的在线小区，每种写法各问一遍</h3>
+<div class="wrap"><table>
+<tr><th>写法</th><th>片子地点</th><th>三级学校</th><th>1 英里内</th><th>5 英里外</th><th>周边</th><th>更远</th></tr>
+<tr><td>现行 v7</td><td>13.8</td><td>3.0</td><td>18</td><td>9</td><td>19.3</td><td>—</td></tr>
+<tr class="bad"><td>我的第一版（把两档距离压成"越近越好"）</td><td>14.3</td><td>3.0</td><td class="x">9</td><td class="x">17</td><td>21.0</td><td>5 个</td></tr>
+<tr class="bad"><td>另一份评审的候选稿（原文照跑）</td><td>14.0</td><td class="x">2.5</td><td>19</td><td>7</td><td class="x">13.5</td><td>1 句</td></tr>
+<tr class="pick"><td>v8 最终版</td><td>14.3</td><td>3.0</td><td>16</td><td>2</td><td>21.0</td><td>5 个 + 1 句</td></tr>
+</table></div>
+<p>"1 英里内 / 5 英里外"是 8 个小区合计的片子地点数（学校不算）。样本只有 8 个、各跑一次，都在 Georgia：看得出大的退步，看不出小的差别。</p>
+
+<h2 id="around"><i>2</i>周边清单（AROUND）的质量</h2>
+<p>看的是库里 1,749 份现行回答里的 <b>30,432 个名字</b>，每份中位数 18 个。结论：<b>本地的那六成是好东西，也正是现在丢掉的；连锁的那四成大半是凑数。</b></p>
+<div class="cards">
+<div class="card"><b>150 / 150</b><span>随机抽 150 个库里没有的名字去地图查，全部查得到（只查编号，免费）。能核对的 25 个里 24 个是对的地方</span></div>
+<div class="card"><b>63%</b><span>本地店里 Google 评分 4.5 以上的占比；只有 13% 低于页面自己补点的门槛（4.2 分、40 条评价）</span></div>
+<div class="card warn"><b>38%</b><span>是连锁。62% 的回答列了邮局，43% 列了 UPS / FedEx 门店</span></div>
+<div class="card warn"><b>20%</b><span>的连锁实测超过 5 英里（本地店是 7%）。只写"Kroger"认不出是哪一家</span></div>
+<div class="card warn"><b>0.8 mi</b><span>模型自己估的距离，和实测差的中位数。距离要用坐标算，不能用它写的</span></div>
+<div class="card"><b>0</b><span>条带评分、超字数或重复店名的句子：格式上的要求全都做到了</span></div>
+</div>
+<h3>一个例子：Fox Hills 调研列了 21 个，只有 9 个进了它的地点库</h3>
+<p>页面是从小区的地点库里挑着显示的。调研列的名字没有人拿去地图上查；进了库的这 9 个，是因为地图搜索碰巧也搜到了同一家。</p>
+<div class="wrap"><table><tr class="off"><td>✗ 没人去查</td><td><b>United States Postal Service</b> <i class=chain>连锁</i><br><span>The Lower Roswell Road branch handles packages, stamps and everyday mailing.</span></td><td>2.5 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Paper Mill Village</b><br><span>A cluster of neighborhood restaurants and small businesses makes dinner and errands an easy combination.</span></td><td>2.6 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Moxie Burger</b><br><span>A casual burger spot with outdoor seating for an easy dinner with the kids.</span></td><td>2.6 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Terrell Mill Park</b><br><span>Ballfields, tennis courts and a playground give families several reasons to spend an afternoon here.</span></td><td>3.1 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Parkaire Landing</b><br><span>A former airfield turned shopping center brings groceries, hardware and the public library together.</span></td><td>3.2 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Kroger</b> <i class=chain>连锁</i><br><span>The Parkaire Landing grocery store offers pickup and an in-store pharmacy for weekly errands.</span></td><td>3.2 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Shep&#x27;s Ace Hardware</b> <i class=chain>连锁</i><br><span>Pick up tools, paint and small home repair supplies while shopping at Parkaire Landing.</span></td><td>3.2 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Altitude Trampoline Park</b><br><span>Indoor trampolines give kids somewhere to burn energy on rainy weekends.</span></td><td>3.2 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Ted&#x27;s Montana Grill</b><br><span>A sit-down dinner option serving bison burgers, steaks and American comfort food.</span></td><td>3.2 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Johnny&#x27;s New York Style Pizza</b><br><span>Grab a pizza by the slice or pick up a whole pie after practice.</span></td><td>3.2 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Publix Super Market at Woodlawn Point Shopping Center</b> <i class=chain>连锁</i><br><span>A full grocery shop, deli counter and prescription pickup fit into one stop.</span></td><td>3.7 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Petco</b> <i class=chain>连锁</i><br><span>Restock pet food and supplies alongside the weekly grocery run at Woodlawn Point.</span></td><td>3.7 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Fullers Park</b><br><span>Youth baseball fields, tennis courts and a recreation center connect by footpath to East Cobb Park.</span></td><td>4.1 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Trader Joe&#x27;s</b> <i class=chain>连锁</i><br><span>Stock up on frozen dinners, seasonal groceries and snacks at the Pine Straw Market location.</span></td><td>4.2 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Whole Foods Market</b> <i class=chain>连锁</i><br><span>The Merchant&#x27;s Walk grocery store has prepared meals, fresh produce and bakery counters.</span></td><td>4.3 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Merchants Walk</b><br><span>Combine grocery shopping, specialty stores and a movie without changing shopping centers.</span></td><td>4.3 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>GTC Merchants Walk Cinemas</b><br><span>A neighborhood multiplex for weekend matinees and evening movie dates.</span></td><td>4.3 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Avenue East Cobb</b><br><span>An open-air shopping center with restaurants, boutiques and a central gathering space for community events.</span></td><td>4.5 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>Peach State Pizza</b><br><span>Wood-fired pizzas and patio seating make this an easy dinner stop after shopping.</span></td><td>4.5 mi</td></tr><tr class="off"><td>✗ 没人去查</td><td><b>The New York Butcher Shoppe</b><br><span>Pick up steaks, seafood and prepared sides for a weekend dinner at home.</span></td><td>4.5 mi</td></tr><tr class="on"><td>✓ 进了地点库</td><td><b>Sprouts Farmers Market</b> <i class=chain>连锁</i><br><span>A grocery option for fresh produce, bulk ingredients and specialty dietary staples.</span></td><td>4.5 mi</td></tr></table></div>
+<p>丢掉的那些（Paper Mill Village、Moxie Burger、Fullers Park、The New York Butcher Shoppe…）正是住这里的人会说的地方。把名字查出来放上页面，另一个 session 已经在做（<code>phase1355/around-named</code>，等您的话）。</p>
+<p><b>我的建议</b>（还没改进 prompt，改之前要再试跑）：周边清单里，连锁只留"这家人实际去的那一家超市、药房、五金店"，要写分店全名；邮局、快递门店、银行、加油站不要。腾出来的名额给本地的地方。</p>
+
+<h2 id="page"><i>3</i>Demo：Explore 页上的"它在哪"</h2>
+<p>Explore 页现在是一格一格的：每格一个数字加一行字，点开才是详情。所以我的意思是<b>多一个格子</b>，不是加一长段。</p>
+<p>下面三个小区里，前两个<b>地址都写 Suwanee</b>：Suwanee Green 走路就到市中心，Park Meadows 在另一个县，日常去的是 Halcyon。现在的页面上，这两个看起来是"同一个地方"。</p>
+<p class="legend"><i class="src code">代码算</i>县、方向、距离、车程：用库里的坐标算，592 个在线小区可以一次都有，不花钱。　<i class="src ask">调研</i>那一句话和更远的地名：来自 v8 调研，只有按 v8 问过的小区才有。　<i class="src have">页面已有</i>通勤分钟数：现在就有，只是挪到一起。</p>
+<div class="phones"><div class="phone">
+  <div class="cap">Explore 页上多一个格子</div>
+  <div class="tiles">
+    <div class="tile ghost"><small>Schools</small><b>…</b></div>
+    <div class="tile new"><small>Location <u>›</u></small><b>Gwinnett County</b><span>Suwanee address · Town Center on Main 1 mi · Sugar Hill 4 mi</span></div>
+  </div>
+  <div class="cap">点开是这一页</div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h4>Where Suwanee Green sits</h4>
+    <p class="sits">Suwanee Green sits in northern Gwinnett County on the creek side of Suwanee&#x27;s own downtown, between the railroad and I-85, with Sugar Hill just north and Duluth southwest along Buford Highway.<i class="src ask">调研</i></p>
+    <div class="row"><div><b>Town Center on Main</b><span>to the north</span><u style="width:12%"></u></div><em>0.7 mi · about 4 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Sugar Hill</b><span>the city, to the northeast</span><u style="width:73%"></u></div><em>4 mi · about 9 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Duluth</b><span>the city, to the southwest</span><u style="width:92%"></u></div><em>6 mi · about 10 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Johns Creek</b><span>the city, to the west</span><u style="width:100%"></u></div><em>6 mi · about 16 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Gas South Arena</b><span>Duluth&#x27;s venue for touring concerts, family shows and Atlanta Gladiators hockey.</span></div><em>≈ 7 mi</em><i class="src ask">调研</i></div><div class="row"><div><b>Mall of Georgia</b><span>Buford&#x27;s regional shopping destination for department stores, restaurants and movies.</span></div><em>≈ 8 mi</em><i class="src ask">调研</i></div><div class="row"><div><b>Coolray Field</b><span>Home of the Gwinnett Stripers, Atlanta&#x27;s Triple-A baseball affiliate.</span></div><em>≈ 9 mi</em><i class="src ask">调研</i></div>
+    <div class="cmh">Rush-hour drive, minutes<i class="src have">页面已有</i></div>
+    <div class="cms"><div class="cm"><b>75</b><span>Downtown</span></div><div class="cm"><b>67</b><span>Perimeter</span></div><div class="cm"><b>78</b><span>Airport</span></div></div>
+  </div>
+</div><div class="phone">
+  <div class="cap">Explore 页上多一个格子</div>
+  <div class="tiles">
+    <div class="tile ghost"><small>Schools</small><b>…</b></div>
+    <div class="tile new"><small>Location <u>›</u></small><b>Forsyth County</b><span>Suwanee address · Johns Creek 2 mi · Halcyon 3 mi</span></div>
+  </div>
+  <div class="cap">点开是这一页</div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h4>Where Park Meadows sits</h4>
+    <p class="sits">Despite its Suwanee mailing address, Park Meadows sits in unincorporated southern Forsyth County near the Fulton County line, with Johns Creek&#x27;s emerging downtown closer than Suwanee&#x27;s historic center across the Chattahoochee in Gwinnett County.<i class="src ask">调研</i></p>
+    <div class="row"><div><b>Johns Creek</b><span>the city, to the south</span><u style="width:32%"></u></div><em>2 mi · about 6 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Halcyon</b><span>to the northwest</span><u style="width:52%"></u></div><em>3 mi · about 9 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Duluth</b><span>the city, to the south</span><u style="width:98%"></u></div><em>6 mi · about 12 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Town Center on Main</b><span>to the east</span><u style="width:100%"></u></div><em>6 mi · about 15 min</em><i class="src code">代码算</i></div><div class="row"><div><b>The Collection at Forsyth</b><span>Outdoor shopping, restaurants and a cinema near Georgia 400.</span></div><em>≈ 6 mi</em><i class="src ask">调研</i></div><div class="row"><div><b>Avalon</b><span>Alpharetta&#x27;s shopping and dining district with seasonal outdoor events.</span></div><em>≈ 11 mi</em><i class="src ask">调研</i></div><div class="row"><div><b>Lake Lanier Islands</b><span>Lake Lanier destination for boating, beaches and summer water activities.</span></div><em>≈ 23 mi</em><i class="src ask">调研</i></div>
+    <div class="cmh">Rush-hour drive, minutes<i class="src have">页面已有</i></div>
+    <div class="cms"><div class="cm"><b>76</b><span>Downtown</span></div><div class="cm"><b>56</b><span>Perimeter</span></div><div class="cm"><b>81</b><span>Airport</span></div></div>
+  </div>
+</div><div class="phone">
+  <div class="cap">Explore 页上多一个格子</div>
+  <div class="tiles">
+    <div class="tile ghost"><small>Schools</small><b>…</b></div>
+    <div class="tile new"><small>Location <u>›</u></small><b>Cobb County</b><span>Marietta address · Sandy Springs 4 mi · Truist Park 4 mi</span></div>
+  </div>
+  <div class="cap">点开是这一页</div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h4>Where Fox Hills sits</h4>
+    <p class="sits">Fox Hills is in unincorporated southeast Cobb County, on the East Cobb side of Marietta, closer to downtown Sandy Springs across the Chattahoochee in Fulton County than to Marietta Square.<i class="src ask">调研</i></p>
+    <div class="row"><div><b>Sandy Springs</b><span>the city, to the east</span><u style="width:63%"></u></div><em>4 mi · about 15 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Truist Park</b><span>to the south</span><u style="width:67%"></u></div><em>4 mi · about 13 min</em><i class="src code">代码算</i></div><div class="row"><div><b>The Battery Atlanta</b><span>to the south</span><u style="width:70%"></u></div><em>4 mi · about 14 min</em><i class="src code">代码算</i></div><div class="row"><div><b>Marietta</b><span>the city, to the west</span><u style="width:100%"></u></div><em>6 mi · about 16 min</em><i class="src code">代码算</i></div><div class="row"><div><b>City Springs</b><span>Downtown Sandy Springs&#x27; performing arts center, restaurants and outdoor gathering green.</span></div><em>≈ 4 mi</em><i class="src ask">调研</i></div><div class="row"><div><b>Kennesaw Mountain National Battlefield Park</b><span>Cobb County&#x27;s landmark mountain, wooded hiking trails and Civil War battlefield.</span></div><em>≈ 9 mi</em><i class="src ask">调研</i></div>
+    <div class="cmh">Rush-hour drive, minutes<i class="src have">页面已有</i></div>
+    <div class="cms"><div class="cm"><b>39</b><span>Downtown</span></div><div class="cm"><b>37</b><span>Perimeter</span></div><div class="cm"><b>49</b><span>Airport</span></div></div>
+  </div>
+</div></div>
+<ul>
+<li>车程是<b>不堵车</b>时的路网时间（免费的路网服务），上线时要写明"about"，或者只显示英里。</li>
+<li>标"调研"的距离是模型估的（≈），上线前要查到坐标再算：Park Meadows 的调研说 Halcyon 约 7 英里，按坐标算是 3.3 英里。那句话里"离 A 比离 B 近"也要用坐标核过才印：Fox Hills 到 Sandy Springs 直线 3.8 英里、到 Marietta Square 6.2 英里，可是隔着河，开车是 6.4 对 6.9 英里，差得很少。</li>
+<li>绿色横条是远近的示意：越长越远。真做的时候可以换成一张小地图。</li>
+</ul>
+
+<h2 id="film"><i>4</i>Demo：片子里加一句方位</h2>
+<p>我的意思是：<b>画面不变</b>（还是小区自己的镜头，不拍远处的广场），只在一句台词里交代一下位置。下面是三部现在在线的片子，各改一句。黄色是加进去的字，其余一字未动。没有配音、没有重剪，只是文字示意。</p>
+<div class="film">
+  <h3>Suwanee Green <small>地址写 Suwanee · 在 Gwinnett County</small></h3>
+  <div class="ba"><div><span class="tag">现在第 1 句</span><p>At Suwanee Green, a stone monument marks the entrance, and the pool, clubhouse and playground share one cul-de-sac. The wooden play structure climbs, slides and swings under autumn trees, the first of many playgrounds ahead.</p></div>
+  <div><span class="tag on">加一句之后</span><p>At Suwanee Green, a stone monument marks the entrance, and the pool, clubhouse and playground share one cul-de-sac. <mark>The neighborhood sits in northern Gwinnett County, about a mile by road from Town Center Park.</mark> The wooden play structure climbs, slides and swings under autumn trees, the first of many playgrounds ahead.</p></div></div>
+</div><div class="film">
+  <h3>Park Meadows <small>地址写 Suwanee · 在 Forsyth County</small></h3>
+  <div class="ba"><div><span class="tag">现在第 1 句</span><p>Park Meadows opens with single level brick and siding homes set along sidewalk lined streets near stone mailboxes.</p></div>
+  <div><span class="tag on">加一句之后</span><p>Park Meadows opens with single level brick and siding homes set along sidewalk lined streets near stone mailboxes. <mark>It&#x27;s in southern Forsyth County, about three miles from the center of Johns Creek and about five from Halcyon.</mark></p></div></div>
+</div><div class="film">
+  <h3>Fox Hills <small>地址写 Marietta · 在 Cobb County</small></h3>
+  <div class="ba"><div><span class="tag">现在第 1 句</span><p>Marietta’s Fox Hills has seven acres of creekside parkland.</p></div>
+  <div><span class="tag on">加一句之后</span><p>Marietta’s Fox Hills has seven acres of creekside parkland. <mark>It’s in southeast Cobb County, closer to downtown Sandy Springs than to Marietta Square.</mark></p></div></div>
+</div>
+<ul>
+<li>这三句是 Codex 按给定材料写的（那句 sits、县、代码算的距离），没有让它自己搜。</li>
+<li>真要做，是在写台词那一步把这些材料交给它（现在新片的台词不读这些），只对<b>新做的片子</b>生效；在线的片子不动，除非您点名重讲。</li>
+</ul>
+
+<h2 id="reply"><i>5</i>怎么回复</h2>
+<div class="ask-box">
+<p>一行就行，比如：<code>v8 合 | 周边 改 | 页面 做 | 片子 先做3个</code></p>
+<p><b>v8</b>：合 / 不合 / 要改哪里。<b>周边</b>：按建议改连锁那部分（改完再试跑给您看）/ 不动。<b>页面</b>：做这个格子（先用代码算的部分，592 个都有）/ 不做 / 要改成什么样。<b>片子</b>：先做 3 个真的台词版给您看 / 不做。</p>
+</div>
+</main>
+</body>
+</html>

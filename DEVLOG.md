@@ -28,6 +28,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:47 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
+
+**Owner** 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？」; then, of my report: 「你看看这周边清单的质量怎么样？」, 「给我看 V 八的版本，我看不到」, and of a block on the Explore page and a line in the film 「这两点我不太明白你的意思，你给我出 demo」. Part: research (research layer). Nothing written to the database, no map place bought, no film touched; main asks by v7 as before.
+
+**The prompt** (code on `origin/phase1356/research-prompt`, NOT merged; its own entry is on that branch): one paragraph a list — the film's places, the page's, the ones farther out; `sits`, one sentence on what the city in the address hides, and `farther`, three to five places, neither filmed; no list of kinds left out; the search budget inside the prompt kept; `resolve` keeps a school up to twenty miles (v7's "however far" was dropped at seven). Tried on eight communities drawn at random against v7 and four other wordings: 14.3 places against 13.8, nine kinds, three schools of three, 21 around against 19.3. My first wording cut "Walkable — list all of it" to "nearer is better" and the places within a mile fell from 18 to 9 in the same eight: the two tiers went back word for word. A candidate from a review on Codex the same day, run as written, lost school tiers (2.5 of 3) and a third of the page's places; its question (what a newcomer would miss from the city name alone) is where `sits` came from.
+
+**The AROUND list, read** (30,432 names in the 1,749 answers by v7):
+- Real: 150 names the library does not hold, drawn at random, all answered by the map (the id-only search, free); of the 25 whose answer is a place we hold, 24 are the place meant.
+- The form asked for is kept everywhere: no sentence over eighteen words, none with a rating, none repeating the name, none past five miles by its own count.
+- 38% are chains. The post office is in 62% of answers and a parcel shop in 43% — places `chains.ts` holds are neither shown nor said.
+- Held against the library by name (half of them): local places are 63% at 4.5 stars or over and 13% under the page's own gate for a filled place; chains 40% under it. Measured past five miles: 7% of local, 20% of chains ("Kroger" names no branch). The model's miles are off by 0.8 at the median.
+- What is lost today is the good part: Fox Hills' research named 21, 9 are among its places (Paper Mill Village, Moxie Burger, Fullers Park, The New York Butcher Shoppe are not). `phase1355/around-named`, another session's, looks them up.
+
+**The page** (`apps/web/public/demos/research-v8-v1/`, one self-contained file, Chinese): the prompt in Chinese with the English behind it and the trial's table; the AROUND figures and Fox Hills' list marked; a sketch of one more Explore tile, "Location", and the sheet it opens, for Suwanee Green, Park Meadows (both with a Suwanee address, two counties) and Fox Hills, each line marked by where it comes from — code (county, direction, miles, a free-flow drive from OSRM's public server over coordinates we hold), research (`sits`, `farther`), or the page as it is (rush-hour minutes); and one line of each of the three films on show with a sentence added, written by Codex from that material alone, no search.
+
+**Decisions**: the tile is a tile, as the Explore page is made of (one figure, one line, a sheet behind), not a section. The demo's lines use miles by road, not minutes: OSRM's minutes are without traffic, and a film would say them as a promise. A first draft said "downtown Johns Creek" of the city's middle point; the brief now says what is a named place and what is only a city's centre.
+
+**Seen on the way**: research's own miles cannot be printed — Halcyon is "7" from Park Meadows in the answer and 3.3 by coordinates; and "closer to Sandy Springs than to Marietta Square" (Fox Hills) is 3.8 against 6.2 miles straight and 6.4 against 6.9 by road. Both are said on the page.
+
+**Drivers**, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`trial.mts`, `around-quality.mjs`, `around-ids.mjs`, `demo-geo.mjs`, `lines.mts`, `build.py`; 50 answers in `out/`).
+
+**Next steps, each on his word** (he answers in one line, the page says how): merge v8; change what AROUND asks of chains (then the eight again before any merge); the tile, by code for the 592 on phones first; three films' lines for real.
+
+(Written at 09:30 by the clock; dated a minute after the entry below, which is dated ahead of it, so the file keeps its order.)
+
+---
+
 ## 2026-12-27 09:46 UTC — phase1357: the foot of the place's card on the map, five ways (`/demos/last-page-v8`)
 
 **Objective**: owner 2026-12-27, of `/demos/last-page-v7`: 「这下看着好多了。只有一个地方，就是第七步的时候，底下的 communities near 那个地方能不能再设计其他几种方案？」.
