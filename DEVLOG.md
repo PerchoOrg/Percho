@@ -28,6 +28,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 13:11 UTC — phase1363: demo — research v8 in five numbered steps, its page list with fewer chains, and three films' opening lines written by the plan step with where the community sits (`/demos/research-v8-v2`)
+
+**Owner**, of `/demos/research-v8-v1`: of a tile on the Explore page 「这个不用 地图已经有这个作用了」; of one sentence added to a film's line 「我觉得这个可以」; of fewer chains in the page's list 「好」; and 「v8 里明明有很多步骤 为啥就两个写了steps?」. Parts: research (research layer) and the told lines (lines layer). Nothing written to the database, nothing voiced, no film on show touched; main asks by research v7 and `lines.told` v7 as before.
+
+**Actions** (code on `origin/phase1356/research-prompt`, `6a7d1f9a9`, NOT merged; its entry is on that branch):
+- The research prompt is five numbered steps: its own site, the film's places, the page's, where it sits, a last pass over every name. My first draft had kept v7's two labels and hung three lists under the second — a leftover, as he saw.
+- STEP 3 asks for local places first and, of chains, only the grocery stores people shop at (three at most; I had said one to him and say so on the page), one pharmacy, one hardware store, by branch; no post office, parcel shop, bank or gas station. On the same eight communities: 16.6 local places an answer against v7's 12.1, 3.1 chains against 7.1, none without its branch but 0.4; the film's list as before.
+- A told film's script is handed where its community sits (`where-it-sits.ts`, `whereBlock` in `told-script.ts`): research's `sits`, and the names of `farther` with miles by road for the ones the library holds. A run whose research has neither is written as it was.
+- No tile is built.
+
+**Tried** by the plan step itself, on three films on show whose facts are on their runs (Fox Hills, Inverness at Sugarloaf, Governors Towne Club), through a client that reads and swallows every write, the v8 answer put on the run in memory. Four scripts a film: as today; "the opening or where the film leaves the neighborhood"; the opening line, two places allowed (A); the opening line, one or two places asked for (B).
+- Offered either place, Fox Hills' script put the sentence in its last line, beside the chains. "The opening line" alone: all three open on it, in A and in B.
+- A named the county and no place, three of three. B: "Fox Hills, in unincorporated southeast Cobb County near Sandy Springs, has seven acres of parkland along Sope Creek."; "…It's in Gwinnett County, south of downtown Lawrenceville."; "Governors Towne Club straddles Cobb and Paulding, west of historic Acworth." B is on the branch and is what I advise.
+- No script said a mile or that one place is nearer than another. The rest of each script is as long as without it (23–26 pictures, 13–18 lines).
+- Once the free router did not answer three films at a time: the names went without figures, as built.
+
+**The page** (`apps/web/public/demos/research-v8-v2/`, one file, Chinese): the five steps and the prompt in Chinese with the English behind it; the page list before and after; for each film its opening line three ways and the whole script behind a fold; how to answer in a line.
+
+**To know**: another session's `phase1362` tries one short prompt for all six tellings. Whichever told prompt stays, `whereBlock` is one block and goes into it as it is; this branch's `lines.told` row is numbered 8 and so may theirs be — settle at merge. Three films, one script a wording: enough to see where a sentence lands, not more.
+
+**Next steps, on his word**: merge v8 (research) and the film's sentence (A or B); whether `farther` stays in the prompt, its only reader being that sentence.
+
+Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`told.mts`, `around-arms.mjs`, `build2.py`; scripts in `told/`).
+
+---
+
 ## 2026-12-27 13:10 UTC — phase1362: demo — one short prompt for all six tellings (`/demos/lines-final-v2`); what the in-town films had lost
 
 **Owner**, of my proposal to leave the three in-town tellings on main's prompt: 「版本必须要统一 intown到底差在哪里了？你有什么建议？」; of the remedy 「好，现在改改好之后给我 review」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`3ba401dcc`), NOT merged.
