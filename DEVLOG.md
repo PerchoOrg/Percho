@@ -28,6 +28,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:05 UTC — phase1351, done: 31 facts back on the table's good side, 29 on their pages
+
+**Written to production** (owner: 「好 你来给一个长度限制」), after main `cd7d5f161` was deployed and the reference worktree pulled:
+- `community_facts`: the 31 rows of version 1 that stood `left_out: 'rule'` and that the rules now take set to `left_out: null`, in 28 communities (the redo had gone on since I counted 13). The rows as they were: `~/.config/percho/session-notes/facts-line-room-2026-12-27/before-2026-12-27T08-30-02-168Z.json`; the one-off is `fix.ts` beside it, and may be run again (it changes nothing twice).
+- `community:profile <the 28> --apply`: 26 pages written, 54 lines put in the four other languages. Read back: 29 of the 31 facts are on their pages. The other two are a sixth and an eighth trade-off (East Park, Brookshire), and a page prints five a side.
+- Five of the 31 were their community's FIRST trade-off: BridgeMill's club that costs extra, and four about buses or a road at rush hour.
+
+**Risk**: the redo of the facts (`com.percho.facts-v1`) asks by the reference worktree's code; a lot that began before the pull may still have marked a fact by the old rule. `fix.ts` run again when the redo ends finds them.
+
 ## 2026-12-27 08:50 UTC — phase1353: demo — the good and the not so good in a told film (`/demos/lines-with-facts-v2`); the code on `phase1347/lines-with-facts`
 
 **Owner**, of three films that opened on what costs extra (`/demos/lines-with-facts-v1`, phase1346): 「不想 一开头的facts不要让人一听就下头」; 「这里我们要balance 好的和不好的 以及选择性的在tour里讲出来然buyer感到有insights 公正 但是不要全是缺点 这部分会在explore里以文字的形式呈现」; of two lines of a catch at most 「可以」; of one more version on the same three 「好」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered.
