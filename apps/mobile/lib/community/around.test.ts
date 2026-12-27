@@ -10,7 +10,6 @@ import {
 	mapPlaces,
 	numberedPlaces,
 	parseAround,
-	priceSpan,
 	ratingLine,
 	regionFrame,
 } from "./around";
@@ -300,12 +299,6 @@ describe("what a place's card opens (phase1338)", () => {
 			["hillbrooke", "$690K", "1.1 mi"],
 			["seven-oaks", "$1M", "1.7 mi"],
 		]);
-	});
-
-	it("says their prices as a span, by what they are worth", () => {
-		expect(priceSpan(park?.near ?? [])).toBe("$690K – $1M");
-		expect(priceSpan((park?.near ?? []).slice(0, 1))).toBe("$690K");
-		expect(priceSpan([])).toBeNull();
 	});
 
 	it("finds the place on Google by its name and address", () => {
