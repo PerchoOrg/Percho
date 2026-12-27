@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:12 UTC — phase1336.1: the facts trial's page reads in Chinese, and the new ask has a Chinese rendering beside it (`/demos/facts-ask-v3`)
+
+**Objective**: owner, of the page: 「给我review中文版本的」.
+**Actions**: on the same page and at the same address (his marks in the browser stand, the numbers are as they were): each fact's line and sentence in Chinese, the English under it in small grey; the new ask rendered in Chinese above its English text.
+**Decisions**: the Chinese is the phone's own — 151 of the 327 lines were already in `translations` and are shown as kept; the other 176 were asked with the pipeline's `linePrompt` on Codex (29k tokens) and held to `spaced` and `strangeWord` as `translate-app.ts` holds them. None of those was written: the facts they are of are not kept. The ask's Chinese is mine, for reading; the ask goes out in English.
+**Next steps**: his marks, as before. The new ask stays parked on `phase1337/facts-six-months`.
+
 ## 2026-12-27 04:00 UTC — phase1336: demo — a community's facts asked by what six months there would teach, ten communities beside what is kept (`/demos/facts-ask-v3`); the new ask is parked
 
 **Objective**: owner 2026-12-26, of the facts kept so far: 「facts整体给我的感受太单调 不够生动 buyer没有通过facts知道体验和生活是怎样的」, and 「现在你参考这段对话重新设计facts的prompt」 with his own design: the question a fact answers is 「如果我真的搬到这里，有什么事情是我可能住了半年才会发现的？」; ten dimensions; what to look for by the kind of place; what is not a fact; a fact is a surprise, a delight, a dealbreaker, daily or money; first of all daily friction, what is coming, and whether what a film shows is the buyer's to use. Part: facts (page layer). No film is touched.
