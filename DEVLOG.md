@@ -28,6 +28,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:12 UTC — phase1338.1: demo — the last page and the place's card as built, recorded from the bundle to be sent (`/demos/last-page-v3`); the update rehearsed, not sent
+
+**Owner**: 「先给demo」, to the offer to send phase1338.
+**Actions**:
+- The narrow update made and rehearsed on all five runtimes (44, 36, 37, 34, 33; 1543 / 1536 / 1539 / 1536 / 1530 tests, fingerprints as live), NOT published: `/tmp/percho-scratch/ota1338/` — `patch.diff` is phase1338 on phase1330.1's tags, without the drawer (its two conflicts in `AroundPage` were the old card's own code; `STATIC_MARK_TRACKS` is `false` there, the Android helpers not being on those bases). `all.sh` publishes.
+- `/demos/last-page-v3`: 33 seconds of 44's rehearsed bundle in the simulator, step by step; v2's phone with the built words, to tap; four stills. It loads v1's and v2's folders: keep all three.
+**Next steps**: 「更新」 → `bash /tmp/percho-scratch/ota1338/all.sh` (W=ws6, claim it first; the script stops if anything newer is live).
+
 ## 2026-12-27 04:27 UTC — phase1336.2: the facts trial judged — each fact, old and new, held against its page; what the new ask still gets wrong
 
 **Objective**: owner: 「你对比新旧 给出判断和建议」. Nothing built; the new ask is still parked on `phase1337/facts-six-months`.
