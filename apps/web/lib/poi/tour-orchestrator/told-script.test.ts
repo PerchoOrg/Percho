@@ -85,7 +85,9 @@ describe('the community’s Facts in a script (phase1347)', () => {
   it('asks the short prompt for what may never be said and the film’s room, and for no order of thought', () => {
     const p = scriptPrompt({ ...withFacts, slim: 'It is told the way a guide shows a place.' });
     expect(p).toContain('WHAT MAY NEVER BE SAID');
-    expect(p).toContain('These are the heart of the film, and most of what it tells of them is good.');
+    expect(p).toContain(
+      'These are the heart of the film, and most of what it tells of them is good.',
+    );
     expect(p).toContain('"stops": [1]');
     expect(p).not.toContain('A BUYER MUST COME AWAY KNOWING');
     expect(p).not.toContain('THE FIRST MONTH');
@@ -109,7 +111,7 @@ describe('the community’s Facts in a script (phase1347)', () => {
       { id: 'f2', fact: 'It was a hospital.', source: 'https://b.org' },
     ]);
     expect(got?.problems).toEqual([
-      'stop 1 tells [c1] of everyone: it is so for members of the club',
+      'stop 1 tells [c1] of everyone: it is so for its members, as the fact says',
     ]);
   });
 
@@ -179,10 +181,32 @@ describe('the good and the not so good (phase1347)', () => {
       'the film opens on a catch: open on something a buyer is glad of',
       '3 lines tell a catch: 2 at most, the others are on the page',
       'stops 1 and 2 tell a catch one after another',
-      'stop 1 tells only a catch: the good thing it belongs to comes first',
       'stops 2 and 3 tell a catch one after another',
-      'stop 3 tells only a catch: the good thing it belongs to comes first',
     ]);
+  });
+
+  it('sends back a film that leaves most of its pictures out', () => {
+    const many = {
+      ...slim,
+      stops: [
+        home,
+        ...['a', 'b', 'c', 'd', 'e', 'f'].map((id) => stop(id, `${id}1`, `${id}2`, `${id}3`)),
+        home,
+      ],
+    };
+    const thin = readScript(
+      script([first, { stop: 8, text: 'Home again.', pictures: ['p2'] }]),
+      many,
+    );
+    expect(thin?.problems.join(' ')).toMatch(/shows 2 pictures and has room for about 20/);
+  });
+
+  it('sends back a district’s word for its schools', () => {
+    const got = readScript(
+      script([first, { stop: 2, text: 'Both are in the same school cluster.', pictures: ['p3'] }]),
+      slim,
+    );
+    expect(got?.problems).toContain('stop 2 says "cluster": say which school comes after which');
   });
 
   it('passes a film that opens and ends on the good, a catch beside its good thing', () => {

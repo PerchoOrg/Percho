@@ -336,13 +336,31 @@ function material<T extends TellingShot>(ask: ScriptAsk<T>) {
       ].join('\n');
     })
     .join('\n');
-  // No more words than the pictures carry: a film is as long as its material.
-  const words = Math.min(
+  return { hood: known.hood.map(said).join('\n'), stops, words: wordsRoom(ask) };
+}
+
+/** No more words than the pictures carry: a film is as long as its material. */
+const wordsRoom = <T extends TellingShot>(ask: ScriptAsk<T>): number =>
+  Math.min(
     Math.floor((ask.seconds - 5) * WORDS_PER_SECOND),
     offered(ask.stops).reduce((n, k) => n + wordsOver(k), 0),
   );
-  return { hood: known.hood.map(said).join('\n'), stops, words };
-}
+
+/** The pictures a film has room for: what its length plays, and no more than its stops offer. */
+const pictureRoom = <T extends TellingShot>(ask: ScriptAsk<T>): number =>
+  Math.min(
+    filmPictures(Math.min(ask.seconds, wordsRoom(ask) / WORDS_PER_SECOND + 5)),
+    offered(ask.stops).reduce((n, k) => n + k, 0),
+  );
+/**
+ * The least of that room a script may name before it is sent back. Asked to
+ * say nothing where nothing was worth saying, the short prompt's writer left
+ * whole stops out: three in-town films of the ten tried came back with 11, 14
+ * and 17 pictures where the films on show play 19, 20 and 23, against the
+ * owner's own rule (2026-12-24: 「内容要丰富 有好的照片可以展示生活的 不要浪费」).
+ * `fillLines` adds to what is named, so this is under the whole.
+ */
+const PICTURES_LEAST = 0.6;
 
 const OWN_HEAD = (name: string) =>
   `WHAT SIX MONTHS OF LIVING HERE TEACHES — from ${name}'s own pages, each held against its page. "+" is something a buyer is glad of, "−" something an owner lives with:`;
@@ -378,7 +396,7 @@ THESE COME BEFORE ANY OTHER FACT OF THE COMMUNITY.
  * "the schools are named" two films of three left their schools out; without
  * "a fact over a picture that can carry it" a fee paid at the purchase was told
  * over tennis courts; and with nothing said of the end, one film ended on
- * hauling the trash to the gate.
+ * hauling the trash to the gate. A fourth, later: a school "cluster".
  */
 function slimPrompt<T extends TellingShot>(
   ask: ScriptAsk<T>,
@@ -386,7 +404,7 @@ function slimPrompt<T extends TellingShot>(
 ): string {
   const { hood, stops, words } = material(ask);
   const aim = Math.round((words * 0.8) / 5) * 5;
-  const shown = filmPictures(Math.min(ask.seconds, words / WORDS_PER_SECOND + 5));
+  const shown = pictureRoom(ask);
   const unseen = !ask.stops.some((s) => s.home || s.own);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
 
@@ -419,22 +437,22 @@ HOW TO WRITE IT
 - Speak to "you" where it comes naturally: what living here lets you do.
 - A fact is told over a picture that can carry it.
 - Understood at one hearing by someone who knows nothing here.
-- Nothing is padded. Where there is nothing worth saying, say nothing: pictures may pass without words, and the film may be shorter than its time.
+- No words for the sake of words. Where there is little to say of a stop, say little and let its pictures play: a place worth seeing is not left out for want of a story.
 - Other people and the past earn their time only when they change what you see or do here today.
 
 WHAT MAY NEVER BE SAID
 - Anything the facts do not say. Nothing added, rounded up or stretched, and a fact's reach stays as written: "some homes", "one section", "members".
 - Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
 - Who lives here or whom it suits. Safety, religion, a price, a ranking.
-- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, with the schools.` : ''}
+- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, with the schools.` : ''}
 - Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
-- What a business sells or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
+- What a business sells, its hours or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
 - "I" or "we": the voice does not claim to live here.${unseen ? `\n${unseenRule(ask.name)}` : ''}
 
 THE FILM'S ROOM
 - ${ask.seconds} seconds at most. About ${aim} words of speech, never over ${words}; the rest is pictures and music.
-- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film, on something a buyer is glad of: where the facts have one, what you can do here and not next door.
-- Pictures: about ${shown} in the film. At most ${PLACE_PICTURES} of any one place, as many of the neighborhood itself as it has words for, none twice. A good picture of a stop you keep is not wasted.
+- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film, on something a buyer is glad of: as a rule one of the "+", what you can do here and not next door.
+- Pictures: about ${shown} in the film, for it is a film of pictures: the viewer came to see what living here is like. At most ${PLACE_PICTURES} of any one place, as many of the neighborhood itself as it has words for, none twice. A good picture of a stop you keep is not wasted.
 - A picture carries about ${wordsOver(1)} words. With fewer it plays on without them; a line of more names more pictures.
 - The picture agrees with the words: never one place's name over a picture of another. Where TRUE NOW says a thing has moved or been rebuilt, say where it is now or leave it out.
 - The schools among the stops are named, in the order a child goes through them; one line may take them all in.
@@ -486,8 +504,11 @@ export const CATCH_LINES = 2;
  * 2026-12-27, of three films that opened on what costs extra: 「一开头的facts
  * 不要让人一听就下头」, 「balance 好的和不好的 … 公正 但是不要全是缺点 这部分会在
  * explore里以文字的形式呈现」). A film opens and ends on something good; it
- * tells a catch in two lines at most, never one after another, and never by
- * itself: the good thing it belongs to is in the same line.
+ * tells a catch in two lines at most, never one after another. That a catch
+ * stands beside its good thing is asked for and not checked: a check by the
+ * facts a line names took "You can kayak on the lake. Docks are allowed only
+ * along certain stretches" for a catch alone, its writer having named no fact
+ * for the kayak.
  */
 function unbalanced<T>(lines: readonly ToldLine<T>[]): string[] {
   const sides = lines.map((l) => new Set((l.facts ?? []).flatMap((f) => (f.side ? [f.side] : []))));
@@ -503,8 +524,6 @@ function unbalanced<T>(lines: readonly ToldLine<T>[]): string[] {
     if (!tells[i]) return;
     if (tells[i + 1])
       out.push(`stops ${line.stop} and ${lines[i + 1]?.stop} tell a catch one after another`);
-    if (!sides[i]?.has('good') && !(line.facts ?? []).some((f) => !f.own))
-      out.push(`stop ${line.stop} tells only a catch: the good thing it belongs to comes first`);
   });
   return out;
 }
@@ -518,10 +537,16 @@ export function readScript<T extends TellingShot>(
   try {
     raw = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
   } catch {
+    console.warn(`[told] an answer that is no JSON: ${text.slice(0, 200)}`);
     return null;
   }
   const parsed = scriptSchema.safeParse(raw);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    console.warn(
+      `[told] an answer of another shape: ${parsed.error.issues[0]?.path.join('.')} ${parsed.error.issues[0]?.message}`,
+    );
+    return null;
+  }
 
   const byId = new Map([...pictures(ask.stops)].map(([photo, id]) => [id, photo]));
   const all = ask.stops.flatMap((s) => s.shots);
@@ -616,6 +641,10 @@ export function readScript<T extends TellingShot>(
         `stop ${first} has ${countWords(said)} words over ${named.length} picture(s): ${over()} at most`,
       );
     }
+    // A district's word for its schools, which a buyer has to look up: it came back
+    // in two scripts of sixteen once the short prompt no longer forbade it.
+    const jargon = ask.slim ? said.match(/\b(cluster|feeder)\b/i)?.[0] : undefined;
+    if (jargon) problems.push(`stop ${first} says "${jargon}": say which school comes after which`);
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
     if (dated) problems.push(`stop ${first} says ${dated}: the film is watched after it`);
     const rests = line.facts.flatMap((id) => known.get(id) ?? []);
@@ -638,11 +667,20 @@ export function readScript<T extends TellingShot>(
       ...(rests.length ? { facts: rests } : {}),
     });
   }
-  if (lines.length === 0) return null;
+  if (lines.length === 0) {
+    console.warn(`[told] a script with no line that stands: ${problems.join('; ')}`);
+    return null;
+  }
   if (!taken.has(1)) problems.push('the first stop is left out');
   // Where the film ends is the short prompt's writer's own.
   if (!ask.slim && !taken.has(ask.stops.length)) problems.push('the last stop is left out');
   if (ask.slim) problems.push(...unbalanced(lines));
+  const named = lines.reduce((n, l) => n + l.shots.length, 0);
+  if (ask.slim && named < Math.floor(pictureRoom(ask) * PICTURES_LEAST)) {
+    problems.push(
+      `the film shows ${named} pictures and has room for about ${pictureRoom(ask)}: a place worth seeing is not left out for want of a story — keep it, under a short line or the line before`,
+    );
+  }
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
   for (const school of ask.unseenSchools) {
     const name = school.toLowerCase().replace(/\s+school$/, '');

@@ -50,10 +50,19 @@ describe('factsForFilm', () => {
 describe('widened', () => {
   it('names whom a fact is so for when the line says it of everyone', () => {
     expect(widened('Kids here swim for the Barracudas every June.', team)).toBe(
-      'members of the club',
+      'its members, as the fact says',
     );
     expect(widened('Join the club and your kids can swim for the Barracudas.', team)).toBeNull();
     expect(widened('The pool costs extra, and so does its swim team.', team)).toBeNull();
+  });
+
+  it('does not take joining a trail for joining a club', () => {
+    const ramp = fact(
+      'good',
+      'Bike the Beltline to Krog Street Tunnel',
+      'Take the ramp on Delmar to join the trail north.',
+    );
+    expect(widened('Take your bike to Delmar and ride north.', ramp)).toBeNull();
   });
 
   it('keeps "some homes" some', () => {

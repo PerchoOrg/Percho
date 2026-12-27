@@ -1713,19 +1713,17 @@ async function tellFilm(
       });
   const where = await whereItSits(sb, run);
   const own = of.lines === 'v7' ? [] : await ownFactsOf(sb, run.entity_id);
+  const onFoot = places.flatMap((stop) => {
+    const minutes = of.walk?.get(stop.id);
+    return minutes ? [{ name: stop.name, minutes }] : [];
+  });
   const ask: ScriptAsk<PoolShot> = {
     ...community,
     ...(own.length ? { own } : {}),
-    ...(of.lines === 'short' ? { slim: tellingHint(telling) } : {}),
+    ...(of.lines === 'short' ? { slim: tellingHint(telling, onFoot) } : {}),
     voice: tellingVoice(telling),
     ...(of.city?.heard.length ? { others: of.city.heard } : {}),
-    brief: tellingBrief(
-      telling,
-      places.flatMap((stop) => {
-        const minutes = of.walk?.get(stop.id);
-        return minutes ? [{ name: stop.name, minutes }] : [];
-      }),
-    ),
+    brief: tellingBrief(telling, onFoot),
     mustKnow: mustKnow(telling),
     ...(isInTown(telling)
       ? {}

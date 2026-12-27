@@ -46,9 +46,11 @@ export const renderOwnFacts = (facts: readonly OwnFact[]): string =>
 /** For whom a fact is so, where it is not so for every home. */
 const REACH: ReadonlyArray<{ of: RegExp; kept: RegExp; say: string }> = [
   {
-    of: /\b(club )?members?(hip)?\b|\bjoin(ing)?\b/i,
+    // Not "join": "take the ramp to join the trail" was sent back as a club's, and
+    // the line came back "if you're a club member, take your bike to Delmar".
+    of: /\bmembers?(hip)?\b/i,
     kept: /\bmembers?(hip)?\b|\bjoin|\bclub\b|\bextra\b|\bseparate/i,
-    say: 'members of the club',
+    say: 'its members, as the fact says',
   },
   {
     of: /\b(some|certain|most) (homes|lots|owners|buyers)\b|\bone section\b|\blakefront (owners|homes|lots)\b/i,

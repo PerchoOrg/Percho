@@ -260,13 +260,17 @@ const HINT: Record<Telling, string> = {
   saturday: 'It is told as one Saturday here, morning to night.',
   'first-month':
     'It is told as the first month here: from a stranger to someone who knows the way.',
-  'on-foot': 'It is told on foot, outward from the middle, each place by its minutes.',
+  'on-foot':
+    'It is told on foot, outward from the middle, each place by its minutes on foot from the start, as given below: said in words, and never miles.',
   neighbor: 'It is told the way a neighbor shows a friend around.',
   guide: 'It is told the way a guide shows a place: what is here, in order.',
   'one-story':
     'It is told the way a guide shows a place, but for one thing: what is most worth knowing here gets room, and is told like something you know.',
 };
-export const tellingHint = (telling: Telling): string => HINT[telling];
+export const tellingHint = (
+  telling: Telling,
+  walk: ReadonlyArray<{ name: string; minutes: number }> = [],
+): string => `${HINT[telling]}${minutesOnFoot(walk)}`;
 
 /** What a line is, when the film is told as a story. */
 const STORY_LINES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
@@ -294,10 +298,14 @@ export function tellingBrief(
   telling: Telling,
   walk: ReadonlyArray<{ name: string; minutes: number }> = [],
 ): string {
-  const minutes = walk.length
+  return `${HOW_TOLD[telling]}${minutesOnFoot(walk)}\n\n${lineRules(telling)}`;
+}
+
+/** A walk's minutes, for whoever tells it. */
+function minutesOnFoot(walk: ReadonlyArray<{ name: string; minutes: number }>): string {
+  return walk.length
     ? `\n\nMINUTES ON FOOT FROM THE MIDDLE: ${walk.map((w) => `${w.name} ${w.minutes} min`).join('; ')}`
     : '';
-  return `${HOW_TOLD[telling]}${minutes}\n\n${lineRules(telling)}`;
 }
 
 /** What the search is asked to find out about the place as a whole. */
