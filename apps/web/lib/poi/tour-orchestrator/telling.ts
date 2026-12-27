@@ -253,15 +253,18 @@ export const tellingVoice = (telling: Telling): string =>
       : WARM;
 
 /**
- * How each telling goes, in a sentence, for the short prompt (`slimPrompt`,
- * phase1347): what kind of telling it is, and no order of thought.
+ * How each telling goes, for the short prompt (`slimPrompt`, phase1347): what
+ * kind of telling it is, and for a day, a month and a walk how the device
+ * works, as main's prompt says it — with a sentence each, a walk came back a
+ * list of minutes. No order of thought, and no return at the end.
  */
 const HINT: Record<Telling, string> = {
-  saturday: 'It is told as one Saturday here, morning to night.',
+  saturday:
+    'It is told as one Saturday here, morning to night. Time moves in the words (by nine, mid-afternoon, after dark), lightly; an hour only when it cannot be wrong. It ends after dark.',
   'first-month':
-    'It is told as the first month here: from a stranger to someone who knows the way.',
+    'It is told as the first month here: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour.',
   'on-foot':
-    'It is told on foot, outward from the middle, each place by its minutes on foot from the start, as given below: said in words, and never miles.',
+    'It is told on foot, outward from the middle: leave the car. Each place has its minutes on foot from the start, given below; say them for most places, in words, never the same way twice, and never miles. A place is told for what it is and its minutes come with it: the film is not a list of minutes. It ends at the farthest place.',
   neighbor: 'It is told the way a neighbor shows a friend around.',
   guide: 'It is told the way a guide shows a place: what is here, in order.',
   'one-story':

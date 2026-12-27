@@ -358,9 +358,10 @@ const pictureRoom = <T extends TellingShot>(ask: ScriptAsk<T>): number =>
  * whole stops out: three in-town films of the ten tried came back with 11, 14
  * and 17 pictures where the films on show play 19, 20 and 23, against the
  * owner's own rule (2026-12-24: 「内容要丰富 有好的照片可以展示生活的 不要浪费」).
- * `fillLines` adds to what is named, so this is under the whole.
+ * `fillLines` adds to what is named, so this is under the whole. Six tenths
+ * until a walk of 19 pictures passed with 12.
  */
-const PICTURES_LEAST = 0.6;
+const PICTURES_LEAST = 0.75;
 
 const OWN_HEAD = (name: string) =>
   `WHAT SIX MONTHS OF LIVING HERE TEACHES — from ${name}'s own pages, each held against its page. "+" is something a buyer is glad of, "−" something an owner lives with:`;
@@ -397,13 +398,23 @@ THESE COME BEFORE ANY OTHER FACT OF THE COMMUNITY.
  * "a fact over a picture that can carry it" a fee paid at the purchase was told
  * over tennis courts; and with nothing said of the end, one film ended on
  * hauling the trash to the gate. A fourth, later: a school "cluster".
+ *
+ * And one thing it had never said (owner 2026-12-27: 「版本必须要统一 intown到底
+ * 差在哪里了？」): that the place itself is the lead. Main's prompt holds it in
+ * what "a buyer must come away knowing"; without it three in-town films told
+ * their neighborhood in 20 to 34 words where main's prompt gave it 64 to 86,
+ * over half its pictures, and what was around it came out as before. An
+ * in-town neighborhood has no pool to stand for it: it is its streets, its
+ * houses and its year.
  */
 function slimPrompt<T extends TellingShot>(
   ask: ScriptAsk<T>,
   last?: { text: string; problems: readonly string[] },
 ): string {
   const { hood, stops, words } = material(ask);
-  const aim = Math.round((words * 0.8) / 5) * 5;
+  // Eight tenths of the words until the unified try: fewer words made a shorter
+  // film, not a quieter one (a picture is held as long as its words).
+  const aim = words - 10;
   const shown = pictureRoom(ask);
   const unseen = !ask.stops.some((s) => s.home || s.own);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
@@ -433,25 +444,26 @@ The film is on the buyer's side. Most of what it tells is good, and it is fair: 
 ${stops}
 
 HOW TO WRITE IT
+- The neighborhood itself is the lead and what is around it the support: its own pictures get the most room. Over them tell ${ask.own?.length ? 'what the "+" say first, then ' : ''}what its houses and streets are, what happens here through the year, how one gets about, as far as the facts go.
 - Tell what the picture cannot show, about what is on screen as the words are said.
 - Speak to "you" where it comes naturally: what living here lets you do.
-- A fact is told over a picture that can carry it.
+- A fact is told over a picture that can carry it. One about the neighborhood as a whole is told over the neighborhood's own streets and houses.
 - Understood at one hearing by someone who knows nothing here.
 - No words for the sake of words. Where there is little to say of a stop, say little and let its pictures play: a place worth seeing is not left out for want of a story.
-- Other people and the past earn their time only when they change what you see or do here today.
+- Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
 
 WHAT MAY NEVER BE SAID
 - Anything the facts do not say. Nothing added, rounded up or stretched, and a fact's reach stays as written: "some homes", "one section", "members".
 - Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
 - Who lives here or whom it suits. Safety, religion, a price, a ranking.
-- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, with the schools.` : ''}
+- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, in the order a child goes through them, with the schools or over the neighborhood itself.` : ''}
 - Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
 - What a business sells, its hours or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
 - "I" or "we": the voice does not claim to live here.${unseen ? `\n${unseenRule(ask.name)}` : ''}
 
 THE FILM'S ROOM
 - ${ask.seconds} seconds at most. About ${aim} words of speech, never over ${words}; the rest is pictures and music.
-- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film, on something a buyer is glad of: as a rule one of the "+", what you can do here and not next door.
+- A line is a thought of one or two sentences. The line at the neighborhood itself is the exception: it may run to four or five sentences, one for each thing worth telling of the place, over as many of its pictures. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film, on something a buyer is glad of: as a rule one of the "+", what you can do here and not next door.
 - Pictures: about ${shown} in the film, for it is a film of pictures: the viewer came to see what living here is like. At most ${PLACE_PICTURES} of any one place, as many of the neighborhood itself as it has words for, none twice. A good picture of a stop you keep is not wasted.
 - A picture carries about ${wordsOver(1)} words. With fewer it plays on without them; a line of more names more pictures.
 - The picture agrees with the words: never one place's name over a picture of another. Where TRUE NOW says a thing has moved or been rebuilt, say where it is now or leave it out.
@@ -700,8 +712,15 @@ export function readScript<T extends TellingShot>(
   if (ask.slim) problems.push(...unbalanced(lines));
   const named = lines.reduce((n, l) => n + l.shots.length, 0);
   if (ask.slim && named < Math.floor(pictureRoom(ask) * PICTURES_LEAST)) {
+    // Where the room is: the neighborhood's own pictures first.
+    const home = ask.stops.find((stop) => stop.home);
+    const spare = home?.shots.filter((x) => !used.has(x.photo_id)).length ?? 0;
     problems.push(
-      `the film shows ${named} pictures and has room for about ${pictureRoom(ask)}: a place worth seeing is not left out for want of a story — keep it, under a short line or the line before`,
+      `the film shows ${named} pictures and has room for about ${pictureRoom(ask)}: ${
+        spare > 1
+          ? `${spare} pictures of the neighborhood itself are unused — its line may be four or five sentences, so tell more of the place over more of them; and `
+          : ''
+      }a place worth seeing is not left out for want of a story — keep it, under a short line or the line before`,
     );
   }
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
