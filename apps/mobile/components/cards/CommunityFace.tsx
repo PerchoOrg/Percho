@@ -175,6 +175,7 @@ import Animated, {
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
+import { homesButtonWords } from "../../lib/feed/place-deck";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import {
@@ -853,6 +854,10 @@ export function CommunityFace({
 		aroundOn && isTop,
 		cityFilm ? "city" : "community",
 	);
+	const setRead = useAroundStore((s) => s.setRead);
+	useEffect(() => {
+		if (around) setRead(card.id, around);
+	}, [around, card.id, setRead]);
 	// Where the end card begins, from the server (phase668): the last place's
 	// segment runs to 1, so the segments cannot say.
 	const stopAt = aroundStopAt(around, card.videoUrl);
@@ -976,7 +981,7 @@ export function CommunityFace({
 								more: {
 									target: EXPLORE_TAP_TARGET,
 									label: `Explore ${card.name}`,
-									word: "Explore",
+									words: cityFilm ? "Explore this\ncity" : "Explore this\ncommunity",
 								},
 							}
 						: {})}
@@ -988,8 +993,10 @@ export function CommunityFace({
 										deck.label === "Homes"
 											? `Homes for sale in ${card.name}`
 											: deck.accessibilityLabel,
-									word:
-										deck.label === "Homes" ? "Homes for sale" : "Communities",
+									words:
+										deck.label === "Homes"
+											? homesButtonWords(card.homesForSale)
+											: "Communities\nin this city",
 									icon: deck.label === "Homes" ? "home" : "homes",
 								},
 							}
