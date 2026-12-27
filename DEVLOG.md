@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 07:57 UTC — phase1348: a place's name is looked up by its number first; what the library holds is not bought again
+
+**Objective**: owner 2026-12-27, of the trial on Picketts Plantation: 「那就用编号？然后旧方做fallback」, the rating kept. Where the money went: 11,378 text searches since Dec 13, about $328, 8,270 of them `resolve`'s, at least 3,800 for places already in `pois`.
+**Actions**:
+- `searchTextIds` (`google-places.ts`): the same text search with `places.id` as its whole mask, which Google lists as free (Text Search Essentials, IDs Only).
+- `findPlaces` (`lib/poi/find-places.ts`, new): the numbers; a place we hold read from its row (`storedPlacesById`); one we do not, bought by its number with its rating (2.0¢); and `searchText` as it always was for whatever that does not answer: a refusal, nothing found, or two places to buy where one search costs less.
+- Used by `resolve` for researched names at all three levels, for a community's own places (`own-places.ts`), and by `city:around`. The searches that choose among answers by rating (nearby, a city's kin places) stay as they were.
+**Decisions**:
+- A stored place counts as held only with a photo of ours, the library's own rule: Google's photo references expire. A city's or an area's film tops up to five or ten photos of a place, so there it must hold that many of Google's, or be bought for fresh references; else a city film would have come out with fewer pictures.
+- A community's own places are read from all five answers, by name. Its four to seven searches answer much alike, so one that brings nothing new costs nothing.
+- The ledger names the free call by its own name, priced 0 (`MAPS_PRICE`).
+**Resolution**: four communities looked up again and held against what the old search had stored: 54 of 54 names the same place (three of them dropped then as now, closed or too far), own places the same. 72 free, 16 bought, 6 searched: $0.53, where the old way was $2.52.
+**Issues**: a stored answer is as old as its row, so a shop that has closed since can come back as open. That was so already for a name the library knew whole; it now holds for more of them.
+**Next steps**: Google's bill for Dec 28 is to show the number-only searches at $0 (a check is scheduled). If it does not, `findPlaces` is the one place to change.
+
 ## 2026-12-27 07:55 UTC — phase1346: demo — a community film's lines written four ways from the same material, the community's Facts among it (`/demos/lines-with-facts-v1`); the code parked on `phase1347/lines-with-facts`
 
 **Owner**, over a review of the narration prompts: 「buyer为啥想听别人的故事 除非真实的特别有意义的」; 「facts已经定稿 我的直觉是facts要生动的融入现有的台词并且占有重要比例 言之有物 可以track」; of a share of four to five lines in ten 「可以先试试」; of what is still to come staying on the page 「同意 给多一点确定性比较好」; 「告诉我有多少写死的规则是必须的 我们要控制质量 但是还要保持多样性 同时模型在不断加强 以后规则会成为瓶颈」; 「做出来 看看」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered; main asks by `lines.told` v7 as before.

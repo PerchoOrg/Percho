@@ -49,7 +49,8 @@ import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/arou
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
 import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
-import { type PlaceResult, searchText } from '../../apps/web/lib/poi/google-places.js';
+import { findPlaces } from '../../apps/web/lib/poi/find-places.js';
+import type { PlaceResult } from '../../apps/web/lib/poi/google-places.js';
 import { fetchPhotosForPoi } from '../../apps/web/lib/poi/poi-actions-core.js';
 import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
@@ -236,7 +237,7 @@ async function main() {
       try {
         place =
           (
-            await searchText(`${k.name}, ${city.name}, ${city.state ?? 'GA'}`, {
+            await findPlaces(sb, `${k.name}, ${city.name}, ${city.state ?? 'GA'}`, {
               center: centre,
               radiusMeters: reach,
             })

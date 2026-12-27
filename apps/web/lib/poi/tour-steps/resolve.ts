@@ -8,7 +8,8 @@ import { insideLimits } from '@/lib/cities/region';
  * dropped here rather than reaching the photo fetch.
  */
 import { FIVE_MILES_M } from '@/lib/geo/distance';
-import { idColumnOf, poisTableOf } from './scope';
+import { AREA_PHOTOS_PER_PLACE, CITY_PHOTOS_PER_PLACE } from './photos';
+import { filmedAsCity, idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, saveStep, setRunStatus } from './shared';
 
 /** How far from its centre an area's place may be: the mountains and the coast a weekend reaches. */
@@ -86,7 +87,9 @@ export async function runResolve(sb: TourDb, run: RunRow) {
     return { error: 'no_community_center', message: 'Community has no lat/lng.' };
   }
 
-  const { resolveCandidates } = await import('@/lib/poi/community-tour');
+  const { ADMINISTRATIVE_TYPES, resolveCandidates } = await import('@/lib/poi/community-tour');
+  const { findPlaces } = await import('@/lib/poi/find-places');
+  const { searchText } = await import('@/lib/poi/google-places');
   // Suburban default — the <4 POI widen hook lives at step 4. A city film
   // (phase318) searches the whole town around its centre.
   // An area's places (phase1262) are named with their own cities and lie
@@ -104,9 +107,29 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   const stored = area
     ? []
     : await storedPlacesNear(sb, center, Math.max(radiusMeters, FIVE_MILES_M));
-  const result = area
-    ? await resolveCandidates(candidates, center, radiusMeters, locality, stored, AREA_REACH_M)
-    : await resolveCandidates(candidates, center, radiusMeters, locality, stored);
+  // Its number first, and bought only where the library has it not (phase1348).
+  // An area's name may be a district's before it is a place's (phase1267): then
+  // the answers under the first are wanted too.
+  const photos = area
+    ? AREA_PHOTOS_PER_PLACE
+    : filmedAsCity(run.scope)
+      ? CITY_PHOTOS_PER_PLACE
+      : undefined;
+  const find: typeof searchText = async (query, bias) => {
+    const places = await findPlaces(sb, query, bias, { photos });
+    return area && places[0]?.types?.some((t) => ADMINISTRATIVE_TYPES.has(t))
+      ? searchText(query, bias)
+      : places;
+  };
+  const result = await resolveCandidates(
+    candidates,
+    center,
+    radiusMeters,
+    locality,
+    stored,
+    area ? AREA_REACH_M : undefined,
+    find,
+  );
 
   // The community's own clubhouse / pool / HOA on Google feeds its amenity act
   // (phase366). Research looks outward and never proposes these. If it did
@@ -114,7 +137,7 @@ export async function runResolve(sb: TourDb, run: RunRow) {
   const communityName = research.community?.name;
   if (run.scope.kind === 'community' && communityName) {
     const { findOwnPlaces } = await import('@/lib/poi/own-places');
-    const own = await findOwnPlaces(communityName, locality, center);
+    const own = await findOwnPlaces(sb, communityName, locality, center);
     const ownIds = new Set(own.map((p) => p.place_id));
     result.resolved = [...own, ...result.resolved.filter((r) => !ownIds.has(r.place_id))];
   }

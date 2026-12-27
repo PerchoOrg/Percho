@@ -30,6 +30,7 @@ export const GEMINI_PRICE: Record<string, [number, number]> = {
 export const MAPS_PRICE: Record<string, number> = {
   SearchText: 35,
   'SearchText (location only)': 32,
+  'SearchText (ids only)': 0,
   SearchNearby: 35,
   GetPlace: 20,
   'GetPlace (website)': 20,
