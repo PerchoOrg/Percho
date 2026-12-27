@@ -262,13 +262,20 @@ export const PARTS: readonly Part[] = [
     makers: ['codex'],
     layer: 'lines',
     at: {
-      // Stamped where each is written (`plan.ts`, `retell.ts`, `place-facts.ts`,
+      // Stamped where each is written (`plan.ts`, `retell.ts`, `opening-where.ts`, `place-facts.ts`,
       // `trim-film-shops.ts`), not by the step: a `plan` that keeps its lines
       // writes none, and a told film's script is not a narrated film's.
       community: {
-        steps: ['plan', 'retell'],
+        steps: ['plan', 'retell', 'where'],
         start: 'queue',
-        tracks: ['place.facts', 'lines.told', 'lines.narration', 'lines.retell', 'lines.without'],
+        tracks: [
+          'place.facts',
+          'lines.told',
+          'lines.narration',
+          'lines.retell',
+          'lines.where',
+          'lines.without',
+        ],
         stamps: {},
       },
       // `story` is by name only: a film's direction, out of the run of steps since phase896.

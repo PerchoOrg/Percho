@@ -65,6 +65,9 @@
  *   pnpm tour windward --run <id> --steps retell,generate,assemble --off-air
  *                      # the run's film with its photos and their order untouched, new lines
  *                      # written from facts (phase1162); --liked <file> keeps lines
+ *   pnpm tour windward --run <id> --steps where,generate,assemble --off-air
+ *                      # the run's film with its FIRST line written again to say where the
+ *                      # community sits; every other line and every photo kept (phase1365)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -133,6 +136,10 @@ const ALL_STEPS = [
   // New lines over the film a run holds, its photos and their order untouched
   // (`tour-steps/retell.ts`, phase1162). Community only; by name, not in `film`.
   'retell',
+  // The first line of the film a run holds, written again to say where the
+  // community sits; every other line and every photo kept
+  // (`tour-steps/opening-where.ts`, phase1365). Community only; by name, not in `film`.
+  'where',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
   // there (`community-explore-step.ts`, phase527). Before `assemble` on
@@ -656,6 +663,7 @@ async function main() {
   const { runCitySection } = await import('../../apps/web/lib/poi/tour-steps/city-section.js');
   const { runPlan } = await import('../../apps/web/lib/poi/tour-steps/plan.js');
   const { runRetell } = await import('../../apps/web/lib/poi/tour-steps/retell.js');
+  const { runOpeningWhere } = await import('../../apps/web/lib/poi/tour-steps/opening-where.js');
   const { runTag } = await import('../../apps/web/lib/poi/tour-steps/tag.js');
   const { runAround } = await import('../../apps/web/lib/poi/tour-steps/around.js');
   const { runGenerate, fallBackRefusedShots, withoutNewSeedance } = await import(
@@ -831,6 +839,9 @@ async function main() {
             ...(liked ? { liked: JSON.parse(readFileSync(liked, 'utf8')) as string[] } : {}),
           });
         }
+        break;
+      case 'where':
+        result = city ? { skipped: 'city film' } : await runOpeningWhere(sb, run);
         break;
       case 'plan':
         // Copies of one picture are found by fingerprint (phase860): the photos
@@ -1318,6 +1329,10 @@ function summarise(step: Step, result: unknown): string {
     }
     case 'retell':
       return `${toldLine(r)}${r.lines} lines over the same ${r.shots} shots, ${r.seconds} s${((r.warnings as string[] | undefined) ?? []).map((w) => `\n  WARNING ${w}`).join('')}`;
+    case 'where':
+      return r.after
+        ? `first line ${r.words} words longer, film ${r.was} s → ${r.seconds} s\n  was: ${r.before}\n  now: ${r.after}`
+        : String(r.skipped ?? r.message ?? '');
     case 'generate':
       return `${r.created} clips queued, ${r.requeued} requeued`;
     case 'explore':

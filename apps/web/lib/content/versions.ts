@@ -282,6 +282,20 @@ export const TRACKS = {
       },
     ],
   },
+  'lines.where': {
+    kind: 'prompt',
+    en: 'The first line of a film on show, said again with where its community sits',
+    zh: '在线片子的第一句：补上小区在哪',
+    versions: [
+      {
+        v: 1,
+        key: '0db5981',
+        since: '2026-12-27T11:13',
+        en: 'One line of a film written again, every other line and every photograph kept: its county and the one or two cities that place it, by which way they lie, read off coordinates and city limits, never from memory. No downtown, no minutes, nothing on who lives there; a line that names what the map did not give is not said.',
+        zh: '只重写片子的第一句，其余台词和照片都不动：加上在哪个县、挨着哪一两个城市，材料按坐标和市界算，不靠模型记忆。不说"市中心"、不说分钟、不说住的是什么人；出现地图没给的地名就不采用。',
+      },
+    ],
+  },
   'lines.narration': {
     kind: 'prompt',
     en: 'Lines over a film already cut: a line a section',

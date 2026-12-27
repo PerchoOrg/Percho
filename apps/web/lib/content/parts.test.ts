@@ -50,8 +50,9 @@ describe('the parts of a place’s content', () => {
   });
 
   it('leaves a community’s lines to the code that writes them', () => {
-    // `plan` writes a told script, lines over a kept cut, or none; `retell` its own.
+    // `plan` writes a told script, lines over a kept cut, or none; `retell` and `where` their own.
     expect(tracksOfStep('community', 'retell')).toEqual([]);
+    expect(tracksOfStep('community', 'where')).toEqual([]);
     expect(tracksOfStep('community', 'plan')).not.toContain('lines.told');
     const lines = PARTS.find((p) => p.key === 'lines')?.at.community;
     expect(lines?.stamps).toEqual({});
@@ -60,6 +61,7 @@ describe('the parts of a place’s content', () => {
       'lines.told',
       'lines.narration',
       'lines.retell',
+      'lines.where',
       'lines.without',
     ]);
     // The four other languages are stamped by the script that writes them.

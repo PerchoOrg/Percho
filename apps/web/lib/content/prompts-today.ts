@@ -30,6 +30,7 @@ import { withoutPrompt } from '@/lib/poi/film-recut';
 import { CURATOR_PROMPT } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
+import { openingWherePrompt } from '@/lib/poi/tour-orchestrator/opening-where';
 import {
   checkPrompt as checkPlaceFacts,
   factsPrompt as placeFactsPrompt,
@@ -377,6 +378,20 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       ...(['neighbor', 'guide', 'one-story'] as const).map((t) => retellPrompt(retellAsk(t))),
       retellPrompt(retellAsk('neighbor'), refused),
     ),
+  'lines.where': () => {
+    const ask = {
+      name: lake.name,
+      line: 'Lake Heights has a lake of its own.',
+      placed: {
+        county: 'Mill',
+        addressCity: 'Lakeview',
+        insideAddressCity: false,
+        insideOther: 'Millbrook',
+        near: [{ name: 'Millbrook', side: 'east', miles: 4 }],
+      },
+    };
+    return all(openingWherePrompt(ask), openingWherePrompt(ask, refused));
+  },
   'lines.narration': () =>
     all(
       buildNarrationPrompt({
