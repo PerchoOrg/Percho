@@ -43,6 +43,7 @@ import {
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import { type NearCommunityDTO, communitiesNearPlaces, metres } from './near-places';
 import { schoolNote } from './school-note';
 
 /**
@@ -267,6 +268,10 @@ export interface AroundPlaceDTO {
   reviews?: number;
   /** Google's own one-line description, when it has one. */
   summary?: string;
+  /** Its street address, which with its name finds it on Google (phase1338). */
+  address?: string;
+  /** The communities near it, nearest first; each is in `nearCommunities` (phase1338). */
+  near?: { slug: string; distance: string }[];
 }
 
 export interface AroundKindDTO {
@@ -313,6 +318,8 @@ export interface AroundDTO {
    * that are in no kind — a park-and-ride the film chose.
    */
   filmPlaces?: AroundPlaceDTO[];
+  /** Every community named by a place's `near`, once (phase1338). */
+  nearCommunities?: NearCommunityDTO[];
 }
 
 /**
@@ -341,6 +348,7 @@ export interface AroundCandidate {
   rating?: number | null;
   reviews?: number | null;
   summary?: string | null;
+  address?: string | null;
 }
 
 /** Types that say what a place is registered as, not what it is. */
@@ -461,6 +469,7 @@ export function groupAround(
           ...(c.rating ? { rating: c.rating } : {}),
           ...(c.reviews ? { reviews: c.reviews } : {}),
           ...(c.summary ? { summary: c.summary } : {}),
+          ...(c.address ? { address: c.address } : {}),
         };
       });
     return places.length ? [{ key: kind.key, label: kind.label, places }] : [];
@@ -479,13 +488,6 @@ export function filmShots(clips: unknown): Map<string, string> {
     if (typeof poi === 'string' && typeof photo === 'string' && !out.has(poi)) out.set(poi, photo);
   }
   return out;
-}
-
-/** Metres between two points; short distances, so a flat approximation. */
-function metres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
-  const dy = (a.lat - b.lat) * 111_320;
-  const dx = (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180);
-  return Math.hypot(dx, dy);
 }
 
 const CHUNK = 150;
@@ -556,6 +558,8 @@ interface AroundSource {
   pick: 'near' | 'known';
   /** A city's limits: a place outside is not listed. The film's own places are exempt. */
   within?: (at: { lat: number; lng: number }) => boolean;
+  /** The community whose page it is: it is not near its own places. */
+  communityId?: string;
 }
 
 /**
@@ -599,6 +603,7 @@ async function readAround(
       rating: number | null;
       reviews: number | null;
       summary: string | null;
+      address: string | null;
       lat: number;
       lng: number;
     }
@@ -610,7 +615,7 @@ async function readAround(
       sb
         .from('pois')
         .select(
-          'id, display_name, location, primary_type, types, rating, user_ratings_total, note, summary:raw_place->editorialSummary->>text',
+          'id, display_name, formatted_address, location, primary_type, types, rating, user_ratings_total, note, summary:raw_place->editorialSummary->>text',
         )
         .in('id', chunk),
       sb
@@ -637,6 +642,7 @@ async function readAround(
             typeof highlights[row.id] === 'string'
               ? (highlights[row.id] as string)
               : (row.note ?? (typeof row.summary === 'string' ? row.summary : null)),
+          address: row.formatted_address,
           ...at,
         });
     }
@@ -673,6 +679,7 @@ async function readAround(
         reviews: poi.reviews,
         // Which homes a school takes is not ours to say (`school-note.ts`).
         summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
+        address: poi.address,
         distanceM,
         lat: poi.lat,
         lng: poi.lng,
@@ -720,6 +727,7 @@ async function readAround(
         reviews: poi.reviews,
         // Which homes a school takes is not ours to say (`school-note.ts`).
         summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
+        address: poi.address,
         distanceM,
         lat: poi.lat,
         lng: poi.lng,
@@ -752,17 +760,32 @@ async function readAround(
         ...(c.rating ? { rating: c.rating } : {}),
         ...(c.reviews ? { reviews: c.reviews } : {}),
         ...(c.summary ? { summary: c.summary } : {}),
+        ...(c.address ? { address: c.address } : {}),
       };
     });
 
+  // Not worth the page: without it a place's card has its line to Google.
+  const around = await communitiesNearPlaces(
+    [...kinds.flatMap((k) => k.places), ...filmPlaces],
+    src.communityId,
+  ).catch((err: unknown) => {
+    console.warn('[around] communities near the places not read', err);
+    return null;
+  });
+  const withNear = (p: AroundPlaceDTO): AroundPlaceDTO => {
+    const near = around?.near.get(p.id);
+    return near?.length ? { ...p, near } : p;
+  };
+
   return {
     community: { name: src.name, ...(home ?? {}) },
-    kinds,
+    kinds: kinds.map((k) => ({ ...k, places: k.places.map(withNear) })),
     ...(endCardAt !== null ? { endCardAt } : {}),
     ...(wholeEndCardAt !== null ? { wholeEndCardAt } : {}),
     ...(src.bodyUid ? { bodyUid: src.bodyUid } : {}),
     ...(src.pageLinks && src.pageLinks.length > 0 ? { links: src.pageLinks } : {}),
-    ...(filmPlaces.length > 0 ? { filmPlaces } : {}),
+    ...(filmPlaces.length > 0 ? { filmPlaces: filmPlaces.map(withNear) } : {}),
+    ...(around?.communities.length ? { nearCommunities: around.communities } : {}),
   };
 }
 
@@ -833,6 +856,7 @@ export async function fetchCommunityAround(
     kinds: AROUND_KINDS,
     maxM: AROUND_MAX_M,
     pick: 'near',
+    communityId: community.id,
   });
 }
 

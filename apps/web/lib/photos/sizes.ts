@@ -37,6 +37,8 @@ export const PHOTO_SIZES = {
    * originals run to 2.6 MB.
    */
   cover: { width: 420, height: 560, fit: 'cover', quality: 72, bucket: 'community-covers' },
+  /** A community in the row under a place on the map (phase1338), 126×94pt. */
+  coverWide: { width: 420, height: 315, fit: 'cover', quality: 72, bucket: 'community-covers' },
 } as const;
 
 export type PhotoSize = keyof typeof PHOTO_SIZES;

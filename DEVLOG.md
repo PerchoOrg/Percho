@@ -28,12 +28,35 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:21 UTC — phase1338: a place's card on the map opens on the communities near it, with one line to Google; the last page's two buttons say what they open (built, no OTA)
+
+**Objective**: owner 2026-12-26, on the update of phase1330.1: 「感觉explore什么不明确 并且communities 也不是很明白」; on `/demos/last-page-v2`: 「附近别的社区+google的入口 都要怎么样？」 — its 1, which holds both.
+
+**Actions — server**:
+- `lib/communities/near-places.ts` (tests): for every place of an around answer, the communities on show within three miles, nearest first, six at most, and each one's card price. The set is `fetchCommunityListCards`, what Search and the map hold; the price is the card's own (`communityPriceCell`, `glance.ts`' figure, now exported and given its four parts of a profile).
+- `around.ts`: a place carries `near` (slug, distance) and `address`; the answer carries `nearCommunities`, each once. A failed read is said and leaves them out, not the page. Both the community's and the city's page. Windward's answer 14 → 33 KB before compression.
+- `PHOTO_SIZES.coverWide`, 420 × 315 of a community's cover.
+**Actions — app**:
+- `components/community/PlaceSheet.tsx` in place of `PlaceCard`: a tap or a pull up opens it, a tap on it, on the map or a pull down folds it. Shut it says what a tap gives ("Communities near it, $555K – $1M"). With no community near, the tap goes to Google.
+- `/around/[slug]`: opened, the map moves to the place and the four nearest, in the part of it that shows (`frameBetween`), with their prices as marks; a mark or a tile opens that community.
+- The buttons: "Explore this community" / "16 homes for sale", "Explore this city" / "Communities in this city", two lines at 16 pt, no name. The homes are the card's own count.
+- Eight rows in `lang-words/cards.ts`.
+
+**Decisions**:
+- Google is its SEARCH page for the name and the address, not Google Maps' page: without the Maps app installed a Maps link said "the address is invalid" in the app's browser, and put "better on the app" over the place in Safari. The search page has the photographs, reviews, hours and directions at once, and opens inside the app.
+- Not built, though the demo said it: a school's state rank and an event on the card. Both would have to be matched to the place by name, and a wrong match is a wrong fact.
+- A school's card says which communities are near it, never which it serves.
+
+**Checks**: `pnpm check` green. In a simulator build of this branch against a local server (iPhone 17e): the card opened, folded all three ways, its row, a price mark (Cambridge's page, and back to the card still open), Google inside the app; a school's card; both last pages. Every one of the 33 places on Windward's page and the 34 on Alpharetta's has communities near it, all with a price. Not run: Android, VoiceOver.
+
+**Next steps**: 「更新」 for the phones — narrow, without the drawer (phase1326, on hold). Seven of Windward's 33 sentences are still the fallback ("Well regarded nearby: 4.5 from 1438 reviews").
+
 ## 2026-12-27 04:00 UTC — phase1336: demo — a community's facts asked by what six months there would teach, ten communities beside what is kept (`/demos/facts-ask-v3`); the new ask is parked
 
 **Objective**: owner 2026-12-26, of the facts kept so far: 「facts整体给我的感受太单调 不够生动 buyer没有通过facts知道体验和生活是怎样的」, and 「现在你参考这段对话重新设计facts的prompt」 with his own design: the question a fact answers is 「如果我真的搬到这里，有什么事情是我可能住了半年才会发现的？」; ten dimensions; what to look for by the kind of place; what is not a fact; a fact is a surprise, a delight, a dealbreaker, daily or money; first of all daily friction, what is coming, and whether what a film shows is the buyer's to use. Part: facts (page layer). No film is touched.
 
 **Actions**:
-- The new ask, `buildFactsPrompt` in `own-lines.ts`, is on branch `phase1337/facts-six-months` (`cc13d0e8e`, pushed, NOT merged; its number is taken at the merge) with its test and facts v6 in `versions.ts`. Main asks by v5.
+- The new ask, `buildFactsPrompt` in `own-lines.ts`, is on branch `phase1338/facts-six-months` (`cc13d0e8e`, pushed, NOT merged; its number is taken at the merge) with its test and facts v6 in `versions.ts`. Main asks by v5.
 - What it asks: the kind of place first (ten kinds, it may be several) and that kind's own late-learned things; four questions (is it mine to use, what an ordinary day runs into, will it be like this in three years — proposed / approved / being built / finished, with the date — and what one can do here and not next door); the rest of his dimensions as a list; a line only for a fact that passes one of his five tests, named in "test"; what the app says elsewhere is not a fact; the first two of a list are the two a buyer most needs; a line the buyer can picture.
 - Tried twice on ten communities, one of each kind, nothing kept (`~/.config/percho/session-notes/facts-six-months-2026-12-26/`: `trial.mts`, both rounds, the prompt's text): Kings Cove, Big Canoe, Sugarloaf Country Club, IveyBrooke, Westmont Preserve, Village at Deaton Creek, Park Central, Inman Park, Old Fourth Ward, Wild Timber. About 22k tokens and 100 s a community (v4 took about 17k).
 - `apps/web/public/demos/facts-ask-v3/`: each community's kept facts beside the second round's, every fact with his dimension (sorted by a model, no search) and, the new ones, the test they passed; a "不要" on each new fact, a line a community, one line to paste back. `keys.json` names each numbered fact.

@@ -78,7 +78,9 @@ const SCHOOLS_GROUP = 'Schools';
  * for 103 of 244, the city's typical value; 72 of 230 were more than a
  * quarter off the community's own sales.
  */
-function homesCell(profile: CommunityProfile | null): GlanceCell | null {
+export function communityPriceCell(
+  profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice' | 'estimate' | 'homeValue'> | null,
+): GlanceCell | null {
   const price = profile ? communityPrice(profile) : null;
   if (price) return { value: usdShort(price.mid), label: price.label, topic: 'potential' };
   if (profile?.estimate) {
@@ -205,7 +207,7 @@ export function communityGlance(
   // The schools last since phase1106 (owner, 2026-12-21: 「school放到最后一列」):
   // price, year built, HOA fee, schools.
   const figures = present([
-    homesCell(c.profile),
+    communityPriceCell(c.profile),
     builtCell(c.profile?.homeFacts),
     duesCell(c.profile?.homeFacts),
     featureCell(c.profile?.feature) ?? ageCell(c.profile?.age) ?? schoolsCell(c.profile?.ranks),

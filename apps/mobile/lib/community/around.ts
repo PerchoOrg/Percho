@@ -21,6 +21,22 @@ export interface AroundPlace {
 	reviews?: number;
 	/** Google's own one-line description, when it has one. */
 	summary?: string;
+	/** Its street address, which with its name finds it on Google (phase1338). */
+	address?: string;
+	/** The communities near it, nearest first (phase1338). */
+	near?: NearCommunity[];
+}
+
+/** A community near a place: what its card says of it, and how far it is from the place. */
+export interface NearCommunity {
+	slug: string;
+	name: string;
+	lat: number;
+	lng: number;
+	photoUrl: string;
+	/** The card's own figure, the median price: "$725K". */
+	price?: string;
+	distance: string;
 }
 
 /**
@@ -56,6 +72,64 @@ export function pairRegion(
 		longitude: (a.lng + b.lng) / 2,
 		latitudeDelta,
 		longitudeDelta,
+	};
+}
+
+/**
+ * A place on Google: its photos, reviews, hours and the way there, on one page.
+ *
+ * The search page, not Google Maps' own: without the Maps app a link to that
+ * one says "the address is invalid" in the app's browser, and "better on the
+ * app" over the place in Safari (seen on iOS 26.5, 2026-12-26).
+ */
+export function googleUrl(p: Pick<AroundPlace, "name" | "address">): string {
+	const q = [p.name, p.address].filter(Boolean).join(", ");
+	return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+}
+
+const dollars = (price: string): number =>
+	Number.parseFloat(price.replace(/[$,]/g, "")) *
+	(price.endsWith("M") ? 1_000_000 : price.endsWith("K") ? 1_000 : 1);
+
+/** "$555K – $1M": the least and the most of the communities' prices. */
+export function priceSpan(near: readonly NearCommunity[]): string | null {
+	const prices = near
+		.flatMap((c) => (c.price ? [c.price] : []))
+		.sort((a, b) => dollars(a) - dollars(b));
+	const [low, high] = [prices[0], prices[prices.length - 1]];
+	if (!low || !high) return null;
+	return low === high ? low : `${low} – ${high}`;
+}
+
+/** No closer than this, in degrees of longitude a point: a few streets. */
+const CLOSEST = 0.00006;
+
+/**
+ * The view that puts `points` in the part of the map that can be seen — under
+ * the title, over the opened card — with `pad` points round them. A map's own
+ * fit knows nothing of what lies over it.
+ */
+export function frameBetween(
+	points: ReadonlyArray<{ lat: number; lng: number }>,
+	map: { width: number; height: number; top: number; bottom: number },
+	pad = 44,
+): MapFrame | null {
+	const box = frameOf(points, { lat: 1, lng: 1 }, 0);
+	if (!box) return null;
+	const squash = Math.cos((box.latitude * Math.PI) / 180);
+	const wide = Math.max(1, map.width - pad * 2);
+	const tall = Math.max(1, map.bottom - map.top - pad * 2);
+	const perPoint = Math.max(
+		CLOSEST,
+		box.longitudeDelta / wide,
+		box.latitudeDelta / squash / tall,
+	);
+	const above = map.height / 2 - (map.top + map.bottom) / 2;
+	return {
+		latitude: box.latitude - above * perPoint * squash,
+		longitude: box.longitude,
+		latitudeDelta: perPoint * squash * map.height,
+		longitudeDelta: perPoint * map.width,
 	};
 }
 
@@ -135,8 +209,37 @@ const str = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const num = (v: unknown): v is number =>
 	typeof v === "number" && Number.isFinite(v);
 
-function parsePlace(p: unknown): AroundPlace[] {
+/** The communities the places name, by slug; a malformed one is not there. */
+function parseNearCommunities(
+	raw: unknown,
+): Map<string, Omit<NearCommunity, "distance">> {
+	const out = new Map<string, Omit<NearCommunity, "distance">>();
+	for (const c of Array.isArray(raw) ? raw : []) {
+		const x = (c ?? {}) as Record<string, unknown>;
+		if (!str(x.slug) || !str(x.name) || !num(x.lat) || !num(x.lng)) continue;
+		if (!str(x.photoUrl)) continue;
+		out.set(x.slug, {
+			slug: x.slug,
+			name: x.name,
+			lat: x.lat,
+			lng: x.lng,
+			photoUrl: x.photoUrl,
+			...(str(x.price) ? { price: x.price } : {}),
+		});
+	}
+	return out;
+}
+
+function parsePlace(
+	p: unknown,
+	communities: ReadonlyMap<string, Omit<NearCommunity, "distance">>,
+): AroundPlace[] {
 	const x = (p ?? {}) as Record<string, unknown>;
+	const near = (Array.isArray(x.near) ? x.near : []).flatMap((n) => {
+		const { slug, distance } = (n ?? {}) as Record<string, unknown>;
+		const c = str(slug) ? communities.get(slug) : undefined;
+		return c && str(distance) ? [{ ...c, distance }] : [];
+	});
 	return str(x.id) &&
 		str(x.name) &&
 		str(x.distance) &&
@@ -158,6 +261,8 @@ function parsePlace(p: unknown): AroundPlace[] {
 					...(num(x.rating) ? { rating: x.rating } : {}),
 					...(num(x.reviews) ? { reviews: x.reviews } : {}),
 					...(str(x.summary) ? { summary: x.summary } : {}),
+					...(str(x.address) ? { address: x.address } : {}),
+					...(near.length > 0 ? { near } : {}),
 				},
 			]
 		: [];
@@ -213,7 +318,9 @@ export function parseAround(raw: unknown): Around | null {
 		bodyUid?: unknown;
 		links?: unknown;
 		filmPlaces?: unknown;
+		nearCommunities?: unknown;
 	};
+	const communities = parseNearCommunities(r.nearCommunities);
 	const c = (r.community ?? {}) as {
 		name?: unknown;
 		lat?: unknown;
@@ -229,7 +336,7 @@ export function parseAround(raw: unknown): Around | null {
 		};
 		if (!str(kind.key) || !str(kind.label) || !Array.isArray(kind.places))
 			continue;
-		const places = kind.places.flatMap(parsePlace);
+		const places = kind.places.flatMap((p) => parsePlace(p, communities));
 		if (places.length) kinds.push({ key: kind.key, label: kind.label, places });
 	}
 	const links: AroundLink[] = [];
@@ -248,7 +355,7 @@ export function parseAround(raw: unknown): Around | null {
 		});
 	}
 	const filmPlaces = Array.isArray(r.filmPlaces)
-		? r.filmPlaces.flatMap(parsePlace)
+		? r.filmPlaces.flatMap((p) => parsePlace(p, communities))
 		: [];
 	const region = r.scope === "city" ? parseRegion(r.region) : null;
 	return {
