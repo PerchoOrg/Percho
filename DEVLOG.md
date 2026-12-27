@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:30 UTC — phase1338.2: demo — a place in one tap, no rating (`/demos/last-page-v4`); what Google's rating costs us
+
+**Owner**, on `/demos/last-page-v3`: 「这个看着很不错」; 「点击target后出现的信息的cost是什么 … review和评分数量都是需要call Google api 收费的 我记得我们之前说过不要为了这个花钱 我门不能把google的东西全部搬过来」; 「步骤有点多 能不能合并 点击后就能看到 大致的描述 附近的communities 和google direction之类的 再设计」.
+**Found**:
+- A tap calls nothing: the around answer is our database, and a link to Google is a link (Maps URLs need no key and are not billed).
+- The rating is paid for when a place is FOUND. `NEARBY_FIELD_MASK` asks for `rating` and `userRatingCount`, which are Enterprise fields: $35 a thousand searches and 1,000 free a month, against $32 and 5,000 without them (Google's data-fields and pricing pages, read 2026-12-27). `~/.config/percho/places-ledger.jsonl`, Dec 13–26: 10,032 text searches and 1,346 nearby — about $328 at list with the rating, $161 without; at least $167 more this month.
+- Who needs it: the nearby searches choose by it (`resolve`'s top rated, `around`, `fill-places`), and a city's page orders by the number of reviews (`pick: 'known'`). The searches by NAME, nine in ten of them, only store it.
+- 6,131 of 34,556 stored sentences about places (18%, in 601 of 602 communities) ARE the rating: "Well regarded nearby: 4.5 from 1198 reviews" (`fill-places.ts`, `community-tour.ts`).
+- phase1338 is not sent (its rating line and its second tap are both wrong now).
+**Actions**: `/demos/last-page-v4` — **A** the map screen with the card already open; **B** (recommended) the card over the last page, a small map in it, a pull down back to the photographs. Both: what it is, the communities near it, Directions, See on Google; no rating. It loads v1's, v2's and v3's folders.
+**Next steps**: his A or B; whether searches by name stop asking for the rating (an upsert must then not write null over the ones kept); the rated sentences written again on Codex. B changes 「点击地点跳转到地图」 (2026-12-04).
+
 ## 2026-12-27 05:27 UTC — phase1339: demo — the facts trial's third round: eight asked a side, a check against the page measured, two ways to file a place's facts so none is lost (`/demos/facts-ask-v4`)
 
 **Objective**: the owner's answers to the advice of phase1336.2: of new rules for the ask, 「加规矩要谨慎 是必须要加吗？」; of eight asked and five printed, 「做 不要漏掉」; of a check against the page, 「复查实际有帮助吗？」; of a place asked again, 「如何对每一条验证过的facts进行存档 这样不会丢失 即使改prompt也只是增加而不会减少？」; and 「10个测试看看」. Part: facts (page layer). Nothing written to the database; main asks by v5; the ask stays parked on `phase1337/facts-six-months`.
