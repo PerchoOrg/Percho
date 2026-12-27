@@ -31,7 +31,6 @@ import {
   isComplex,
   isInTown,
   isPrivateAmenity,
-  mustKnow,
   namedTelling,
   tellingBrief,
   tellingForCommunity,
@@ -146,12 +145,6 @@ async function planFilm(
      * called usable again): each after its place's last shot, nothing moved.
      */
     restore?: ReadonlyArray<{ photo_id: string; duration_s: number }>;
-    /**
-     * THE TRIAL OF phase1347, not for main: which prompt writes a told film's
-     * lines. `v7` is main's; `facts` gives it the community's Facts; `short`
-     * gives the Facts to the short prompt (`slimPrompt`).
-     */
-    lines?: LinesTrial;
   } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
@@ -755,7 +748,6 @@ async function planFilm(
         seconds,
         open: choosing && !picked,
         city,
-        lines: opts.lines ?? 'v7',
       });
     } catch (err) {
       return {
@@ -1508,9 +1500,6 @@ type PoolShot = {
   duration_s: number;
   clip_s?: number;
 } & Record<string, unknown>;
-/** THE TRIAL OF phase1347: the prompt a told film's lines are written by. */
-export type LinesTrial = 'v7' | 'facts' | 'short';
-
 /** Tries the script gets before what is still wrong with it is only noted. */
 const SCRIPT_TRIES = 3;
 
@@ -1618,7 +1607,6 @@ async function tellFilm(
     /** No way was named and the place has its own act: which of the three is chosen here. */
     open?: boolean;
     city?: CityTellings | null;
-    lines: LinesTrial;
   },
 ) {
   const { buildSections, voiceForCommunity } = await import('../tour-orchestrator/narration');
@@ -1712,9 +1700,9 @@ async function tellFilm(
         return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
       });
   const where = await whereItSits(sb, run);
-  // One prompt for all six tellings (owner 2026-12-27: 「版本必须要统一」).
-  const short = of.lines === 'short';
-  const own = of.lines === 'v7' ? [] : await ownFactsOf(sb, run.entity_id);
+  // What six months of living there teaches (`own-facts.ts`): the community's
+  // Facts as they stand today, kept with each line that tells one.
+  const own = await ownFactsOf(sb, run.entity_id);
   const onFoot = places.flatMap((stop) => {
     const minutes = of.walk?.get(stop.id);
     return minutes ? [{ name: stop.name, minutes }] : [];
@@ -1722,11 +1710,10 @@ async function tellFilm(
   const ask: ScriptAsk<PoolShot> = {
     ...community,
     ...(own.length ? { own } : {}),
-    ...(short ? { slim: tellingHint(telling, onFoot) } : {}),
+    // One prompt for all six tellings (owner 2026-12-27: 「版本必须要统一」).
+    how: tellingHint(telling, onFoot),
     voice: tellingVoice(telling),
     ...(of.city?.heard.length ? { others: of.city.heard } : {}),
-    brief: tellingBrief(telling, onFoot),
-    mustKnow: mustKnow(telling),
     ...(isInTown(telling)
       ? {}
       : { chains: (await chainsNear(sb, run.entity_id)).map((chain) => chain.name) }),

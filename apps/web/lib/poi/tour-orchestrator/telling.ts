@@ -253,7 +253,7 @@ export const tellingVoice = (telling: Telling): string =>
       : WARM;
 
 /**
- * How each telling goes, for the short prompt (`slimPrompt`, phase1347): what
+ * How each telling goes, for a told film's prompt (`scriptPrompt`, phase1347): what
  * kind of telling it is, and for a day, a month and a walk how the device
  * works, as main's prompt says it — with a sentence each, a walk came back a
  * list of minutes. No order of thought, and no return at the end.

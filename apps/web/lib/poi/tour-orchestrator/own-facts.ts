@@ -1,6 +1,6 @@
 /**
- * A community's Facts as the writer of its film is given them (phase1347,
- * tried on three communities; not on main). PURE.
+ * A community's Facts as the writer of its film is given them (phase1347).
+ * PURE.
  *
  * Owner 2026-12-27: 「我的直觉是facts要生动的融入现有的台词并且占有重要比例 言之
  * 有物 可以track」. Until now a film never saw them: `plan` asked the web about

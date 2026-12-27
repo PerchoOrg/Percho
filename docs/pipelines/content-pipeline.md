@@ -53,6 +53,13 @@ code.
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
 
+A community's told film is written from its Facts (phase1347, `lines.told` v9):
+`plan` reads `community_facts` as they stand that day — the newest answer, less
+what a reviewer marked and what is still to come (`tour-steps/own-facts.ts`) —
+and each line keeps the facts it rests on (`narration.segments[].facts`). It is
+a reading, not a tie: facts asked again later change no film (§11 rule 1), and
+which films tell a fact that has since gone is a read of what the lines kept.
+
 A **home** is not in the table: nothing of a home is made by a model.
 `refresh-fmls-listings.ts` brings the Active homes of filmed communities in
 four times a day, the phone plays their photographs, and a weekly job
