@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 13:13 UTC — phase1364: demo — is asking every community on phones again by research v8 worth it? Eight examples, and my answer: no (`/demos/research-v8-v3`)
+
+**Owner**, merging v8 and the film's sentence (「v8 合 | 片子那句 B 合 | farther 留」): 「给我跑几个例子看看 对比一下值不值得全换」. Nothing written to the database, nothing on show touched. (Written at 10:42 by the clock.)
+
+**Measured**, on the eight communities drawn at random for the trial (each has the research its film was made from, v7 asked again today, and v8):
+- *The film's places*: of 117 names on file, v7 asked again gives back 62 (53%) and v8 67 (57%). An ask draws about half of its places anew whatever its version; v8 changes a film's list no more than asking twice does.
+- *The page's places*: v8 names 12.0 local places a community that are not among its places today; the research on file already names 10.0 such. What the page lacks is the looking up (`phase1355/around-named`), not a new ask.
+- *The film's opening line* — the one thing only v8 brings. Six of the eight are told films; each written again by the plan step with where it sits (three more after the three of phase1363; a client that swallows every write). Five say the county and what the place is by ("Pine Hills spans two counties, from Buckhead's eastern edge in Fulton to Brookhaven in DeKalb."; "From Winnona Park in DeKalb County, you can walk downtown to Decatur Square."). One is poor: Riverside Station's names a farmers market eleven miles off and not the side of the county. Asked for "one or two places", the writer took the one it had miles for.
+- *Whose address says less than it seems*, by coordinates and no model, of the 591 on phones in Georgia whose address city we hold: another city's centre is nearer by a mile or more for 160; the county is not the address city's for 68; the address city's centre is over five miles off for 185; any of the three, 253 (43%).
+
+**My answer on the page**: not all. Films are not made again for a list that is another draw of the same kind (and 592 new boards for him to pass). The page's gain is the other branch's. The sentence matters where the address misleads: 253. Three ways put to him with their cost as estimates — A nothing (new films carry it by themselves); B the sentence for the 253, which needs a small step not yet built (one line written again, the rest of the film's words and every picture kept), ~5% of a Codex week to ask them by v8, ~$25 of voice over three days of its quota, ~2 h of rendering, no board to pass; C everything: 592 boards, ~40% of a Codex week, ~$60 of voice over six days, maps and photos about $900 at $1.5 a community.
+
+**To know**: the six opening lines came from writing each whole script again, so the other lines moved too; B is not that. The estimates are from this log's own figures (27k tokens a research, 75k a film's plan, 2.9M tokens = 2% of a week, ~$0.10 of voice a film, 100 voicings a day), to be counted again before any batch.
+
+**Next steps**: his letter — A, B or C.
+
+---
+
 ## 2026-12-27 13:12 UTC — phase1356: a community's research is asked by v8, in five numbered steps with where the community sits, and a told film says it once — ON MAIN on his word
 
 **Objective**: owner 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 另外一点距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？ 你再想想」. Part: research (research layer). Nothing written to the database, no map call, no film touched. 

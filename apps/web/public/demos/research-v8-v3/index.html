@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>v8：值不值得全换</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF;--bg:#F3F5F3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:26px 16px 80px}h1{font-size:26px;line-height:1.3;margin:0 0 10px;color:var(--green)}
+h2{font-size:21px;line-height:1.35;margin:46px 0 8px;padding-top:14px;border-top:2px solid var(--green)}h2 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 9px;margin-right:8px;font-size:16px}
+h3{font-size:17px;margin:14px 0 6px}h3 small{font-weight:400;color:var(--soft);font-size:13px;margin-left:6px}
+p{margin:0 0 10px;color:var(--soft)}p b,li b,td b{color:var(--ink)}ul{margin:0 0 10px;padding-left:20px;color:var(--soft)}li{margin:3px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}nav a{background:#fff;border-radius:999px;padding:5px 13px;font-size:14px;color:var(--green);text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+.wrap{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:8px 11px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--soft)}th{color:var(--ink);font-weight:600;background:#FAFBFA}tr:last-child>*{border-bottom:0}
+tr.sum td{background:#EEF5F1;color:var(--ink);font-weight:600}td span{font-size:12.5px}
+.verdict{background:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--green);padding:14px 16px 6px;margin:14px 0}.verdict p{color:var(--ink)}
+.film{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:4px 16px 10px;margin:12px 0}
+.one{border:1px solid var(--line);border-radius:10px;padding:8px 14px 10px;margin:8px 0}.one span{font-size:12px;color:var(--soft)}.one p{font:16.5px/1.55 "New York","Iowan Old Style",Georgia,serif;color:var(--ink);margin:3px 0 0}
+.one.pick{border-color:var(--green);background:#EEF5F1}.one.pick span{color:var(--green);font-weight:600}.weak{color:#B3261E;font-size:14px;margin:6px 2px 4px}
+.ask-box{background:#fff;border-radius:14px;box-shadow:0 0 0 2px var(--green);padding:14px 16px 8px;margin-top:12px}.ask-box p{color:var(--ink)}code{background:#EEF1EF;border-radius:4px;padding:1px 5px;font-size:14px}
+</style></head><body><main>
+<h1>v8 已经合并。在线的 592 个小区，值不值得都按 v8 换一遍？</h1>
+<p>v8 和片子那一句（B）已经在 main 上：<b>以后新调研、新做的片子自动按它来</b>。这一页回答的是另一件事：已经在线的要不要回头重做。用的还是那 8 个随机抽的在线小区，<b>没有写库，在线的东西没有动</b>。</p>
+<div class="verdict">
+<p><b>我的结论：不值得全换。</b>v8 带来三样东西，只有一样是在线的小区现在没有、又只有 v8 能给的：</p>
+<ul>
+<li><b>片子拍哪些地方</b>：换不换没有差别。同一个 v7 再问一遍，和库里的结果也只有 53% 相同；v8 是 57%。差别来自"又问了一次"，不来自版本。</li>
+<li><b>页面上的周边</b>：多出来的本地地方，平均每个小区 12 个里有 10 个<b>库里的调研早就列了，只是没人去查</b>。该做的是"把名字查出来"（另一条分支在做），不用重问。</li>
+<li><b>片子第一句交代位置</b>：这是 v8 才有的。但只对地址有误导的小区要紧：按坐标算，在线 591 个里有 <b>253 个</b>（43%）。</li>
+</ul>
+</div>
+<nav><a href="#film">① 片子的地方</a><a href="#page">② 页面周边</a><a href="#line">③ 片子第一句</a><a href="#who">④ 哪些小区地址有误导</a><a href="#cost">⑤ 三种做法和代价</a><a href="#reply">⑥ 怎么回复</a></nav>
+
+<h2 id="film"><i>1</i>片子的地方：v8 和"再问一遍"没有区别</h2>
+<p>每个小区三份名单：库里那份（片子就是按它做的）、今天用 v7 原样再问的一份、今天用 v8 问的一份。看后两份各有多少个名字和库里那份相同。</p>
+<div class="wrap"><table><tr><th>小区</th><th>库里的调研列了</th><th>v7 再问，相同的</th><th>v8 问，相同的</th></tr><tr><td>Inverness at Sugarloaf</td><td>15</td><td>8</td><td>9</td></tr><tr><td>Fox Hills</td><td>15</td><td>8</td><td>6</td></tr><tr><td>Pine Hills</td><td>14</td><td>7</td><td>11</td></tr><tr><td>Willow Point</td><td>15</td><td>6</td><td>6</td></tr><tr><td>Riverside Station</td><td>15</td><td>7</td><td>9</td></tr><tr><td>Governors Towne Club</td><td>13</td><td>7</td><td>8</td></tr><tr><td>Winnona Park</td><td>15</td><td>11</td><td>12</td></tr><tr><td>Briarwood</td><td>15</td><td>8</td><td>6</td></tr>
+<tr class="sum"><td>8 个合计</td><td>117</td><td>62（53%）</td><td>67（57%）</td></tr></table></div>
+<p>每问一次，大约一半的地方会换成另一批同样合理的地方。所以为了"片子的地方"去重问、重做片子，换来的只是另一种抽样，还要您把 592 个新 board 重新审一遍。</p>
+
+<h2 id="page"><i>2</i>页面周边：多出来的地方，大多已经在库里</h2>
+<div class="wrap"><table><tr><th>小区</th><th>现在已关联的地方</th><th>库里调研列了、没查的本地地方</th><th>v8 列了、没关联的本地地方</th><th>v8 的例子</th></tr><tr><td>Inverness at Sugarloaf</td><td>54</td><td>13</td><td>12</td><td><span>Grayson City Park、Dante&#x27;s Pizzeria &amp; Trattoria、Cornbread &amp; Butter、HYRO Park、Gwinnett History Museum</span></td></tr><tr><td>Fox Hills</td><td>54</td><td>8</td><td>13</td><td><span>Paper Mill Village、Moxie Burger、Moxie Taco、Sugar Benders Bakery、Willow Park Boutique</span></td></tr><tr><td>Pine Hills</td><td>54</td><td>12</td><td>13</td><td><span>Roasters、Sushi Kiku、Lenox Park、Confluence Trail、PATH400 Greenway</span></td></tr><tr><td>Willow Point</td><td>54</td><td>13</td><td>9</td><td><span>Olde Towne Pub &amp; Grille、Carlo&#x27;s Pizza、Bagelicious、Stem Wine Bar、Peach State Pizza</span></td></tr><tr><td>Riverside Station</td><td>46</td><td>8</td><td>9</td><td><span>Fritz BBQ Pit Deep Fried Food、Hot Spice Jamaican Restaurant、Sweet Dreams Tasty Treats、Mama&#x27;s Caribbean Grill、Davido&#x27;s Pizza and Wings</span></td></tr><tr><td>Governors Towne Club</td><td>59</td><td>8</td><td>15</td><td><span>Sal&#x27;s Pizza &amp; Bistro、Atami Steak &amp; Sushi、Dallas Landing Park、South Shore Park、Cobblestone Golf Course</span></td></tr><tr><td>Winnona Park</td><td>54</td><td>14</td><td>18</td><td><span>East Decatur Greenway、Twain&#x27;s Brewpub &amp; Billiards、Scott Park、Decatur Library、Decatur Recreation Center</span></td></tr><tr><td>Briarwood</td><td>53</td><td>4</td><td>7</td><td><span>Spot Rd Fruit Stand、Sawnee Mountain Preserve Visitor Center、Sawnee Mountain Preserve Playground、Big Creek Greenway - Sawnee Mountain Preserve Trailhead、Ducktown Community Park</span></td></tr>
+<tr class="sum"><td>平均每个小区</td><td>54</td><td>10.0</td><td>12.0</td><td></td></tr></table></div>
+<p>重问 v8 只比"把库里已有的名字查出来"多 2 个左右。页面要变丰富，靠的是查名字那一步。</p>
+
+<h2 id="line"><i>3</i>片子第一句：这是 v8 才有的</h2>
+<p>8 个里有 6 部是新写法的片子，用管线自己的写台词步骤各重写了一遍（没保存、没配音）。只看第一句：</p>
+<div class="film"><h3>Fox Hills <small>地址写 Marietta · 在 Cobb County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Marietta’s Fox Hills has seven acres of creekside parkland.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>Fox Hills, in unincorporated southeast Cobb County near Sandy Springs, has seven acres of parkland along Sope Creek.</p></div></div><div class="film"><h3>Inverness at Sugarloaf <small>地址写 Lawrenceville · 在 Gwinnett County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Inverness at Sugarloaf sits right across Sugarloaf Parkway from the Gwinnett County Fairgrounds.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>Inverness at Sugarloaf faces the fairgrounds across Sugarloaf Parkway. It’s in Gwinnett County, south of downtown Lawrenceville.</p></div></div><div class="film"><h3>Governors Towne Club <small>地址写 Acworth · 在 Cobb County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Inside the gate at Governors Towne Club, you’re on 735 acres Ken Horton’s company developed around a golf course.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>Governors Towne Club straddles Cobb and Paulding, west of historic Acworth. These 735 acres wrap around a golf course.</p></div></div><div class="film"><h3>Pine Hills <small>地址写 Atlanta · 在 Fulton County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Pine Hills’ private swim and tennis club, Roxboro Valley, sits at the end of Roxboro Drive.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>Pine Hills spans two counties, from Buckhead’s eastern edge in Fulton to Brookhaven in DeKalb. It was a farming community until the early 1900s.</p></div></div><div class="film"><h3>Winnona Park <small>地址写 Decatur · 在 DeKalb County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>George Bucher Scott started Winnona Park in the early 1900s and named it for his wife’s family, the Winns. You’ll find Craftsman bungalows here alongside English Vernacular Revival houses.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>From Winnona Park in DeKalb County, you can walk downtown to Decatur Square. George Bucher Scott began developing the neighborhood in the early 1900s, and these streets have both Craftsman bungalows and English Vernacular Revival houses.</p></div></div><div class="film"><h3>Riverside Station <small>地址写 Decatur · 在 DeKalb County</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Riverside Station has a plaza and pavilion. It’s on River Road behind DeKalb County’s Seminole Road Landfill.</p></div>
+<div class="one pick"><span>按 v8 重写后的第一句</span><p>Riverside Station has its own plaza and pavilion. It’s on River Road behind DeKalb County’s Seminole Road Landfill, about eleven miles by road from Your DeKalb Farmers Market.</p></div><p class="weak">这句不好：它挑了 11 英里外的一个农贸市场来说，没说"在 DeKalb 县南边、Decatur 以南"。六部里就这一部。</p></div>
+<div class="film"><h3>Willow Point <small>地址写 Marietta · 老写法的片子</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Willow Point opens at a stone sign. Here, the pool sits beside the tennis courts, a gazebo overlooks the play, and a small lake hides among wooded streets where deer walk the paths. Mount Bethel Elementary sits 1.3 miles out, Dickerson Middle 1.6.</p></div>
+<div class="one"><span>v8 调研给的位置（这部是老写法的片子，要加这句得整部重讲，没有试写）</span><p>Willow Point is in unincorporated East Cobb County on Marietta&#x27;s far eastern edge, closer to historic downtown Roswell than Marietta Square, with Sandy Springs across the Chattahoochee in Fulton County.</p></div></div><div class="film"><h3>Briarwood <small>地址写 Cumming · 老写法的片子</small></h3>
+<div class="one"><span>在线片子的第一句</span><p>Inside Briarwood, quiet residential streets wind past landscaped greenspaces, private backyards, and a central lap pool deck with lounge chairs and a spa. Down the road, open-air shopping awaits at The Collection at Forsyth.</p></div>
+<div class="one"><span>v8 调研给的位置（这部是老写法的片子，要加这句得整部重讲，没有试写）</span><p>Briarwood is in unincorporated northwest Forsyth County, on the rural side of Sawnee Mountain above downtown Cumming, with Cherokee County and the roads toward Canton to the west.</p></div></div>
+<p>六部里五部说清楚了"在哪个县、挨着谁"，一部（Riverside Station）说得不好。注意：这是把整部台词重写了一遍才得到的第一句，其余的句子也会跟着变；真要给在线片子补这一句，得另做一个"只改第一句、别的不动"的小步骤，现在还没有。</p>
+
+<h2 id="who"><i>4</i>哪些小区的地址有误导：591 个里 253 个</h2>
+<p>不用模型，按坐标算（在线、在 Georgia、地址城市在我们库里的 591 个）：</p>
+<div class="wrap"><table>
+<tr><th>另一个城市的中心更近（近 1 英里以上）</th><td>160 个</td><td><span>例：Overlook 地址写 Marietta，离 Marietta 中心 6.7 英里，离 Sandy Springs 3.1 英里</span></td></tr>
+<tr><th>和地址上的城市不在同一个县</th><td>68 个</td><td><span>例：Grand Cascades 地址写 Suwanee（Gwinnett），人在 Forsyth</span></td></tr>
+<tr><th>离地址城市的中心超过 5 英里</th><td>185 个</td><td><span>例：Embry Hills 地址写 Atlanta，离市中心 11.9 英里，离 Chamblee 2.7 英里</span></td></tr>
+<tr class="sum"><td>三条占任何一条</td><td>253 个（43%）</td><td></td></tr></table></div>
+<p>另外 338 个，地址上的城市就是它实际挨着的城市，第一句加不加位置差别不大。</p>
+
+<h2 id="cost"><i>5</i>三种做法和代价（都是估算，动手前会按实数再报一次）</h2>
+<div class="wrap"><table>
+<tr><th>做法</th><th>买家看到什么变化</th><th>代价</th></tr>
+<tr class="sum"><td>A　都不换<br><span>（我的建议）</span></td><td>在线的不变；新做的片子自动有第一句</td><td>无</td></tr>
+<tr><td>B　只给 253 个补第一句</td><td>这 253 部片子开头多一句位置，画面不变</td><td>先做一个"只改第一句"的小步骤（还没有）；这 253 个按 v8 重问一遍，约占 Codex 一周额度的 5%，不花钱；重新配音约 25 美元，配音额度每天 100 部，要排 3 天；重剪约 2 小时机器时间。不用您重审图</td></tr>
+<tr><td>C　592 个全部按 v8 重做</td><td>第一句有了；片子的地方换一批（不是更好，只是另一批）</td><td>592 个新 board 要您逐个过；写台词约占 Codex 一周额度的 30%，重问约 11%；配音约 60 美元、排 6 天；地图和照片按每个约 1.5 美元算约 900 美元</td></tr>
+</table></div>
+<p>页面周边不在这三种里：它走"把名字查出来"那条分支（<code>phase1355/around-named</code>，另一个 session，等您的话），不需要重问。</p>
+
+<h2 id="reply"><i>6</i>怎么回复</h2>
+<div class="ask-box"><p>回一个字母就行：<code>A</code>（都不换）/ <code>B</code>（给 253 个补第一句，我先把小步骤做出来、拿 5 部给您看，再报实数）/ <code>C</code>（全换）。</p></div>
+</main></body></html>
