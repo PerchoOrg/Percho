@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:46 UTC — phase1339.1: are the facts kept so far worth carrying into the new ask's pages? Measured on the ten: no
+
+**Objective**: owner, of filing by way B with what is kept: 「我觉得到现在为止facts还没有定型 旧的可能都用不了了 如果你能说服我可以reuse 我open to suggestion」, 「你来评测这一版对比 然后告诉我你的建议」; of a kept fact said again, 「替换说法如果对buyer来说更生动 那么旧的就不需要了」; of the check, 「留下」. Nothing built, nothing written to the database.
+**Actions** (`reuse.mts`, `reuse.json` in `~/.config/percho/session-notes/facts-six-months-2026-12-26/`; about 0.2M tokens, no search): the 79 kept facts of the ten communities held to the new standard as the ask words it, and each matched to the fresh ask's facts; then three versions of each community's page judged blind, three times each in a different order — the new alone, the new with the kept that pass the standard, the new with all the kept.
+**Findings**:
+- 15 of the 79 kept do not pass the new standard (a road at an edge, a key card's fee, a fence's small print). Of the 64 that pass, the fresh ask found 46 again, mostly said better. 18 are the kept facts' own — about two a community.
+- Judged with one ask and one order, so that only the kept facts differ: of 30 judgements the new alone was put first 17 times, with the passing kept 9, with all the kept 4; the lines a judge would cut from a page: 1.4, 1.4, 1.7. (A first judging, 19 / 7 / 4, set the fresh ask against way B's pages, whose new facts came from another run: the same answer, less cleanly.)
+- Where the kept facts helped (Wild Timber, IveyBrooke) the fresh ask had found little; where they hurt they stood before better new ones or said a thing twice.
+**Advice given to him**: do not carry what is kept into the new pages. A place asked by the new ask shows that answer's facts alone; the kept rows stay in the table as they are and are printed nowhere once that happens; a place not yet asked again keeps its page. Way B — the ask given what is filed, adding to it, naming what it says better — begins with the new ask's own facts: his 「只增加而不会减少」 holds from there on. I had advised carrying them and named Freedom Parkway as what would be lost; the judge put the page without it first twice of three. What goes with them: the 18, a few of which I would have kept (Big Canoe's fee at the purchase).
+**Next steps**: on his word it is built — the ask as tried, the check that changes three things only and otherwise stamps, columns on `community_facts` for the stamp and for what took a fact's place, `factsOfPage` over the facts filed since the new ask — the ten once through the code, the merge, and the 582 places on phones asked again on his count (about 37k tokens each).
+
 ## 2026-12-27 05:30 UTC — phase1338.2: demo — a place in one tap, no rating (`/demos/last-page-v4`); what Google's rating costs us
 
 **Owner**, on `/demos/last-page-v3`: 「这个看着很不错」; 「点击target后出现的信息的cost是什么 … review和评分数量都是需要call Google api 收费的 我记得我们之前说过不要为了这个花钱 我门不能把google的东西全部搬过来」; 「步骤有点多 能不能合并 点击后就能看到 大致的描述 附近的communities 和google direction之类的 再设计」.
