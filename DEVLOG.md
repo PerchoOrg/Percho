@@ -28,6 +28,57 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:46 UTC — phase1339.1: are the facts kept so far worth carrying into the new ask's pages? Measured on the ten: no
+
+**Objective**: owner, of filing by way B with what is kept: 「我觉得到现在为止facts还没有定型 旧的可能都用不了了 如果你能说服我可以reuse 我open to suggestion」, 「你来评测这一版对比 然后告诉我你的建议」; of a kept fact said again, 「替换说法如果对buyer来说更生动 那么旧的就不需要了」; of the check, 「留下」. Nothing built, nothing written to the database.
+**Actions** (`reuse.mts`, `reuse.json` in `~/.config/percho/session-notes/facts-six-months-2026-12-26/`; about 0.2M tokens, no search): the 79 kept facts of the ten communities held to the new standard as the ask words it, and each matched to the fresh ask's facts; then three versions of each community's page judged blind, three times each in a different order — the new alone, the new with the kept that pass the standard, the new with all the kept.
+**Findings**:
+- 15 of the 79 kept do not pass the new standard (a road at an edge, a key card's fee, a fence's small print). Of the 64 that pass, the fresh ask found 46 again, mostly said better. 18 are the kept facts' own — about two a community.
+- Judged with one ask and one order, so that only the kept facts differ: of 30 judgements the new alone was put first 17 times, with the passing kept 9, with all the kept 4; the lines a judge would cut from a page: 1.4, 1.4, 1.7. (A first judging, 19 / 7 / 4, set the fresh ask against way B's pages, whose new facts came from another run: the same answer, less cleanly.)
+- Where the kept facts helped (Wild Timber, IveyBrooke) the fresh ask had found little; where they hurt they stood before better new ones or said a thing twice.
+**Advice given to him**: do not carry what is kept into the new pages. A place asked by the new ask shows that answer's facts alone; the kept rows stay in the table as they are and are printed nowhere once that happens; a place not yet asked again keeps its page. Way B — the ask given what is filed, adding to it, naming what it says better — begins with the new ask's own facts: his 「只增加而不会减少」 holds from there on. I had advised carrying them and named Freedom Parkway as what would be lost; the judge put the page without it first twice of three. What goes with them: the 18, a few of which I would have kept (Big Canoe's fee at the purchase).
+**Next steps**: on his word it is built — the ask as tried, the check that changes three things only and otherwise stamps, columns on `community_facts` for the stamp and for what took a fact's place, `factsOfPage` over the facts filed since the new ask — the ten once through the code, the merge, and the 582 places on phones asked again on his count (about 37k tokens each).
+
+## 2026-12-27 05:30 UTC — phase1338.2: demo — a place in one tap, no rating (`/demos/last-page-v4`); what Google's rating costs us
+
+**Owner**, on `/demos/last-page-v3`: 「这个看着很不错」; 「点击target后出现的信息的cost是什么 … review和评分数量都是需要call Google api 收费的 我记得我们之前说过不要为了这个花钱 我门不能把google的东西全部搬过来」; 「步骤有点多 能不能合并 点击后就能看到 大致的描述 附近的communities 和google direction之类的 再设计」.
+**Found**:
+- A tap calls nothing: the around answer is our database, and a link to Google is a link (Maps URLs need no key and are not billed).
+- The rating is paid for when a place is FOUND. `NEARBY_FIELD_MASK` asks for `rating` and `userRatingCount`, which are Enterprise fields: $35 a thousand searches and 1,000 free a month, against $32 and 5,000 without them (Google's data-fields and pricing pages, read 2026-12-27). `~/.config/percho/places-ledger.jsonl`, Dec 13–26: 10,032 text searches and 1,346 nearby — about $328 at list with the rating, $161 without; at least $167 more this month.
+- Who needs it: the nearby searches choose by it (`resolve`'s top rated, `around`, `fill-places`), and a city's page orders by the number of reviews (`pick: 'known'`). The searches by NAME, nine in ten of them, only store it.
+- 6,131 of 34,556 stored sentences about places (18%, in 601 of 602 communities) ARE the rating: "Well regarded nearby: 4.5 from 1198 reviews" (`fill-places.ts`, `community-tour.ts`).
+- phase1338 is not sent (its rating line and its second tap are both wrong now).
+**Actions**: `/demos/last-page-v4` — **A** the map screen with the card already open; **B** (recommended) the card over the last page, a small map in it, a pull down back to the photographs. Both: what it is, the communities near it, Directions, See on Google; no rating. It loads v1's, v2's and v3's folders.
+**Next steps**: his A or B; whether searches by name stop asking for the rating (an upsert must then not write null over the ones kept); the rated sentences written again on Codex. B changes 「点击地点跳转到地图」 (2026-12-04).
+
+## 2026-12-27 05:27 UTC — phase1339: demo — the facts trial's third round: eight asked a side, a check against the page measured, two ways to file a place's facts so none is lost (`/demos/facts-ask-v4`)
+
+**Objective**: the owner's answers to the advice of phase1336.2: of new rules for the ask, 「加规矩要谨慎 是必须要加吗？」; of eight asked and five printed, 「做 不要漏掉」; of a check against the page, 「复查实际有帮助吗？」; of a place asked again, 「如何对每一条验证过的facts进行存档 这样不会丢失 即使改prompt也只是增加而不会减少？」; and 「10个测试看看」. Part: facts (page layer). Nothing written to the database; main asks by v5; the ask stays parked on `phase1337/facts-six-months`.
+
+**Actions**:
+- No rule added to the ask. Four of the five I had advised came from one case each and are taken back; the fifth (a plan's state) the ask already has. On the parked branch the ask asks for `OWN_LINES_ASKED` = 8 a side and nothing else is changed (`8ecaf2f37`); `pageFacts` prints five as before.
+- The same ten communities, three steps, all in `~/.config/percho/session-notes/facts-six-months-2026-12-26/` (`round3.mts`, `round3b.mts`, their answers, `verify.mts`): (1) asked for eight a side — 113 facts where five a side gave 86; (2) every kept and new fact held against its page by a second run that may leave it, put it right or drop it; (3) filed with what is kept of the place, two ways.
+- `apps/web/public/demos/facts-ask-v4/`: the answers to his four questions in figures, then each community as the phone would print it by the second way of filing — five a side in Chinese over the English, each marked kept, new or said again, what else is in the pool under a fold, what the check changed under another; a "不要" on every printed fact and one line to paste back.
+
+**Findings**:
+- *The check.* 294 facts checked: 237 left as they were, 35 put right, 1 dropped, 2 put right but too long to keep, 19 whose page would not open. Read one by one, of the 36 changed: 6 a plan's state said further on than its page, 2 about another place than the neighbourhood, 3 a figure or whom it applies to — 11 that matter; 9 a detail the page does not give; 14 neither better nor worse; 2 made worse (a plain "You need a club membership to play golf" turned vague). Nothing invented was found, by the check or by an independent strict read after it (106 judged: 79 wholly on the page, 27 partly, none false; every one of the 14 it had put right read as wholly so). About 12k tokens a community for the new facts.
+- *Filing.* What is kept was never deleted: `community_facts` holds every answer; a fact is "lost" because a page is built from the newest answer alone. Way A — ask as ever, then a run without search matches new to kept and orders them: none lost, but the same thing twice among the five printed in 3 of 10 (the match errs toward keeping both), a trifle among the first two in 3 of 10 (it orders lines without their pages). Way B — the ask is given what is kept, may not say it again, names the kept one a new one takes the place of, and orders kept and new together while it has the pages open; code keeps every kept fact the answer does not name, and gives a kept one its place back when its replacement fails the check: none lost, no doubles among the printed, a weak one among the first two in 1 of 10. The ten: 79 kept, 101 new, 12 of them in place of a kept one, 168 in the pools.
+- *B's cost in kind*: most kept facts stand in their old words; the ask said only 12 of 79 again by the new standard.
+
+**Decisions**: the check and both ways of filing are scripts of the trial, not code: he asked whether and how. B's added section of the ask is beside the scripts (`kept-section.txt`) and under a fold on the page.
+
+**Advice given to him** (his word awaited): keep the check, but let it change three things only — a plan's state, a figure or a date, which place or whom a fact is of — and otherwise only mark a fact as read against its page; file by way B, with two columns on `community_facts` for it (when and how it was checked; which fact took its place) and the page built from the pool, not the newest answer; a fact leaves a page, never the table, for three reasons only: his mark, a check that finds its page no longer says it, a newer fact in its place.
+
+**Next steps**: his marks and his word on the check and on B. Then it is built (a migration that adds columns, `factsOfPage` over the pool, the ask's kept section and its version row), the ten a last time through the code itself, the merge, and the places asked again on his count.
+
+## 2026-12-27 05:12 UTC — phase1338.1: demo — the last page and the place's card as built, recorded from the bundle to be sent (`/demos/last-page-v3`); the update rehearsed, not sent
+
+**Owner**: 「先给demo」, to the offer to send phase1338.
+**Actions**:
+- The narrow update made and rehearsed on all five runtimes (44, 36, 37, 34, 33; 1543 / 1536 / 1539 / 1536 / 1530 tests, fingerprints as live), NOT published: `/tmp/percho-scratch/ota1338/` — `patch.diff` is phase1338 on phase1330.1's tags, without the drawer (its two conflicts in `AroundPage` were the old card's own code; `STATIC_MARK_TRACKS` is `false` there, the Android helpers not being on those bases). `all.sh` publishes.
+- `/demos/last-page-v3`: 33 seconds of 44's rehearsed bundle in the simulator, step by step; v2's phone with the built words, to tap; four stills. It loads v1's and v2's folders: keep all three.
+**Next steps**: 「更新」 → `bash /tmp/percho-scratch/ota1338/all.sh` (W=ws6, claim it first; the script stops if anything newer is live).
+
 ## 2026-12-27 04:27 UTC — phase1336.2: the facts trial judged — each fact, old and new, held against its page; what the new ask still gets wrong
 
 **Objective**: owner: 「你对比新旧 给出判断和建议」. Nothing built; the new ask is still parked on `phase1337/facts-six-months`.

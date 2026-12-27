@@ -1,0 +1,21 @@
+/* On top of v1's and v2's: everything about a place in one go. */
+.pl{padding:4px 16px 12px;display:flex;gap:13px}
+.pl img{flex:none;width:92px;height:92px;border-radius:12px;object-fit:cover}
+.pl div{flex:1;min-width:0}
+.pl b{display:block;font-size:19px;line-height:23px;font-weight:700}
+.pl small{display:block;font-size:13.5px;line-height:18px;color:#5E5E5E;margin-top:2px}
+.pl p{font-size:15px;line-height:20px;margin-top:5px}
+.two2{display:flex;gap:9px;padding:2px 16px 18px}
+.two2 a{flex:1;height:46px;border-radius:12px;border:1.5px solid #0E4534;color:#0E4534;background:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+.two2 svg{width:19px;height:19px}
+/* B: over the last page, which stays where it was */
+.ov{position:absolute;inset:0;z-index:11;visibility:hidden}
+.ov.on{visibility:visible}
+.ov .dk{position:absolute;inset:0;background:rgba(0,0,0,.38);opacity:0;transition:opacity .28s}
+.ov.on .dk{opacity:1}
+.ov .sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);touch-action:pan-x}
+.ov.on .sh{transform:none}
+.still .ov *,.quick .ov *{transition:none}
+.ov .mm{position:relative;height:158px;margin:0 16px 14px;border-radius:14px;overflow:hidden}
+.ov .mm .map{touch-action:auto}
+.ov .mm em{position:absolute;right:8px;bottom:8px;z-index:6;background:#fff;border-radius:99px;padding:4px 10px;font:600 12.5px/17px -apple-system,sans-serif;color:#0E4534;box-shadow:0 1px 4px rgba(0,0,0,.18)}
