@@ -26,6 +26,7 @@ with everything said, sent, liked and passed on.
 - App: a few "Good to know" and "Trade-off" lines that were missing from a neighborhood's page now show: ones that ran a word longer than the row was planned for, and ones about how often a bus comes or a road that is slow at rush hour
 
 ### 2026-12-26
+- App: hotels are no longer listed under Things to do at the end of a tour, and a trail is no longer called a "Route"
 - Admin, Review: the Versions tab reads like the pipeline: a row for each step, a column each for neighborhoods, cities and metro areas, and in each cell the version in use and how many places on show are on it. Click a name to read the prompt itself and what each version changed
 - App: the line under each place at the end of a tour now says what you could do there, not what the place is: "Launch a kayak or walk the paved paths along the Chattahoochee", "Borrow digital books or settle in at a study table". Written again for almost 5,000 places, and each checked against what is known about it
 - Behind the scenes: looking up the places near a new neighborhood costs about a fifth of what it did, because a place Percho already knows is no longer paid for a second time

@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:22 UTC — phase1361: no hotel among the things to do, and a trail is not a "Route"
+
+**Objective**: owner 2026-12-27, 「改」 to both: hotels out of Things to do, and "Route" not shown as Big Creek Greenway's kind. Part: the page after a film (page layer), on every phone at the deploy.
+**Actions**: `around.ts`: a hotel (by its own Google type) is listed only where the film shows it or research named it; the map search takes no more of them (`pickAround`). `typeLabel` passes over `route`, `premise` and `street_address`: they say where a place is. The phone then prints the kind it stands in ("Outdoors").
+**Decisions**: Chateau Elan (a winery and resort, "hotel" to Google) stays on the 13 pages whose film or research chose it. "Premise" (eight parks) and "Street address" (three places) were not in his list; they are the same fault.
+**Resolution**: 40 pages had a Holiday Inn Express or a Hotel Indigo in the row, none now; each row fills from what stood seventh.
+
 ## 2026-12-27 11:21 UTC — phase1360: the shut card says how many communities are near, with three of their photos (`/demos/last-page-v9`)
 
 **Objective**: owner 2026-12-27, of the five ways on `/demos/last-page-v8`: 「a」.
