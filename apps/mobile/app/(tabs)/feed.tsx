@@ -83,6 +83,7 @@ import {
 	FMLS_DMCA_TAP_TARGET,
 	SAVE_TAP_TARGET,
 } from "../../components/cards/tap-targets";
+import { PlaceSheet } from "../../components/community/PlaceSheet";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
 import { FeedTutorial } from "../../components/feed/FeedTutorial";
@@ -101,6 +102,7 @@ import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { useBackKey } from "../../lib/back-key";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
+import { type AroundPlace, mapPlaces } from "../../lib/community/around";
 import { cardBehavior } from "../../lib/feed/behavior";
 import { cardPlace } from "../../lib/feed/card-page";
 import type {
@@ -578,6 +580,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * it — its map, its share, its community. `openMap` is absent for a home
 	 * with nowhere on the map to go.
 	 */
+	/** The place tapped on a card's page after its film (phase1341). */
+	const [placeUp, setPlaceUp] = useState<{
+		place: AroundPlace;
+		from: string | null;
+	} | null>(null);
 	const [more, setMore] = useState<{
 		card: ListingCardV3;
 		openMap?: () => void;
@@ -1964,15 +1971,19 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					});
 				return;
 			}
-			// A place on that page: the full map, on that place, with its card
-			// (owner 2026-12-04: 「点击地点跳转到地图不是列表」).
+			// A place on that page: what it is and what is near it, over the
+			// page (phase1341; it was the full map until his pick of B off
+			// `/demos/last-page-v4`).
 			const aroundPlace = aroundPlaceId(target);
 			if (aroundPlace !== null) {
-				const params = aroundRouteParams(deckRef.current[activeIndex]);
-				if (params)
-					router.push({
-						pathname: "/around/[slug]",
-						params: { ...params, place: aroundPlace },
+				const top = deckRef.current[activeIndex];
+				const around = top && useAroundStore.getState().read[top.id];
+				const place =
+					around && mapPlaces(around).find((p) => p.id === aroundPlace);
+				if (place)
+					setPlaceUp({
+						place,
+						from: around.scope === "city" ? null : around.community.name,
 					});
 				return;
 			}
@@ -2556,6 +2567,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					// A search's result is still Search.
 					activeKey={focus?.kind === "list" ? "search" : "feed"}
 					onSelect={leaveToTab}
+				/>
+			)}
+			{placeUp && (
+				<PlaceSheet
+					{...placeUp}
+					// A community opened from it is over the feed: it steps aside,
+					// and is there again on the way back.
+					visible={focused}
+					onClose={() => setPlaceUp(null)}
+					onCommunity={(slug) => router.push(`/community/${slug}`)}
 				/>
 			)}
 			{/* A home card's "more" (phase543). Mounted only while open. */}

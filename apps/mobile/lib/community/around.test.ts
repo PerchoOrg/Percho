@@ -4,15 +4,12 @@ import {
 	alsoHereLine,
 	aroundRegion,
 	aroundStopAt,
-	frameBetween,
 	googleUrl,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
-	priceSpan,
-	ratingLine,
 	regionFrame,
 } from "./around";
 
@@ -91,13 +88,6 @@ describe("alsoHereLine", () => {
 		).toBe("Regal Avalon, Rumi's Kitchen +1");
 		expect(alsoHereLine(["Eclipse di Luna"])).toBe("Eclipse di Luna");
 		expect(alsoHereLine(undefined)).toBeNull();
-	});
-});
-
-describe("ratingLine", () => {
-	it("says whose rating it is, without a count, or nothing without a rating", () => {
-		expect(ratingLine({ rating: 4.5 })).toBe("★ 4.5 on Google reviews");
-		expect(ratingLine({})).toBeNull();
 	});
 });
 
@@ -324,12 +314,6 @@ describe("what a place's card opens (phase1338)", () => {
 		]);
 	});
 
-	it("says their prices as a span, by what they are worth", () => {
-		expect(priceSpan(park?.near ?? [])).toBe("$690K – $1M");
-		expect(priceSpan((park?.near ?? []).slice(0, 1))).toBe("$690K");
-		expect(priceSpan([])).toBeNull();
-	});
-
 	it("finds the place on Google by its name and address", () => {
 		const url = new URL(
 			googleUrl({ name: "Joe's & Co", address: "1 Main St, Milton, GA" }),
@@ -339,22 +323,5 @@ describe("what a place's card opens (phase1338)", () => {
 			"Joe's",
 		);
 		expect(park?.address).toBe("4780 Webb Bridge Rd");
-	});
-
-	it("frames the points in the part of the map that shows", () => {
-		const map = { width: 390, height: 800, top: 100, bottom: 400 };
-		const points = [
-			{ lat: 34.0672, lng: -84.2184 },
-			{ lat: 34.09, lng: -84.19 },
-		];
-		const r = frameBetween(points, map)!;
-		for (const p of points) {
-			const y = 400 - ((p.lat - r.latitude) / r.latitudeDelta) * 800;
-			const x = 195 + ((p.lng - r.longitude) / r.longitudeDelta) * 390;
-			expect(y).toBeGreaterThanOrEqual(143);
-			expect(y).toBeLessThanOrEqual(357);
-			expect(x).toBeGreaterThanOrEqual(43);
-			expect(x).toBeLessThanOrEqual(347);
-		}
 	});
 });

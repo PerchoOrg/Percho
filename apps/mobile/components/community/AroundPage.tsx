@@ -59,7 +59,6 @@ import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundLevel,
-	type NearCommunity,
 	alsoHereLine,
 	aroundRegion,
 	labelSides,
@@ -443,9 +442,6 @@ export function AroundMap({
 	mapRef,
 	focus,
 	level = "city",
-	near,
-	onNear,
-	onPress,
 }: {
 	around: Around;
 	still?: boolean;
@@ -456,14 +452,6 @@ export function AroundMap({
 	focus?: { lat: number; lng: number } | null;
 	/** Which view a city's map shows; a place opened on is in the city. */
 	level?: AroundLevel;
-	/**
-	 * The communities near the picked place, while its card is open
-	 * (phase1338): each its price at its point, and no other place's photo.
-	 */
-	near?: readonly NearCommunity[];
-	onNear?: (slug: string) => void;
-	/** A tap on the map itself, not on a mark. */
-	onPress?: () => void;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -495,10 +483,6 @@ export function AroundMap({
 			// read once.
 			key={`${wide ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
 			ref={mapRef}
-			onPress={(e) => {
-				// iOS says "press" for a mark's tap too.
-				if (e.nativeEvent.action !== "marker-press") onPress?.();
-			}}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
 			{...androidMap}
@@ -547,49 +531,15 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{near?.map((c) => (
-				<PriceTag
-					key={c.slug}
-					community={c}
-					onPress={onNear ? () => onNear(c.slug) : undefined}
+			{(wide ? [] : mapPlaces(around)).map((p) => (
+				<PhotoPin
+					key={p.id}
+					place={p}
+					selected={p.id === selected}
+					onPress={onSelect ? () => onSelect(p.id) : undefined}
 				/>
 			))}
-			{(wide ? [] : near ? (picked ? [picked] : []) : mapPlaces(around)).map(
-				(p) => (
-					<PhotoPin
-						key={p.id}
-						place={p}
-						selected={p.id === selected}
-						onPress={onSelect ? () => onSelect(p.id) : undefined}
-					/>
-				),
-			)}
 		</MapView>
-	);
-}
-
-/** A community near the picked place: its median price where it stands. */
-function PriceTag({
-	community,
-	onPress,
-}: {
-	community: NearCommunity;
-	onPress?: () => void;
-}) {
-	return (
-		<Marker
-			coordinate={{ latitude: community.lat, longitude: community.lng }}
-			anchor={{ x: 0.5, y: 0.5 }}
-			onPress={onPress}
-			zIndex={1}
-			tracksViewChanges={STATIC_MARK_TRACKS}
-		>
-			<View style={styles.tag}>
-				<Text style={styles.tagText} numberOfLines={1}>
-					{community.price ?? community.name}
-				</Text>
-			</View>
-		</Marker>
 	);
 }
 
@@ -900,20 +850,6 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
-	},
-	tag: {
-		borderRadius: 12,
-		borderWidth: 1.5,
-		borderColor: colors.accent,
-		backgroundColor: colors.bg,
-		paddingHorizontal: 8,
-		paddingVertical: 3,
-	},
-	tagText: {
-		fontFamily: fonts.ui,
-		fontSize: 13,
-		fontWeight: "700",
-		color: colors.accent,
 	},
 	levelsAt: { position: "absolute", top: 8, right: 8 },
 	levels: {

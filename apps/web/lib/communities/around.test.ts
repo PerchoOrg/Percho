@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
-const { aroundKind, filmShots, groupAround, pagePhotoRank, typeLabel } = await import('./around');
+const { aroundKind, filmShots, groupAround, isRatingLine, pagePhotoRank, typeLabel } = await import(
+  './around'
+);
 
 const c = (poiId: string, name: string, kind: string, miles: number) => ({
   poiId,
@@ -355,5 +357,16 @@ describe("groupAround — the film's own places are listed (phase714)", () => {
     const far = [c('1', 'George Pierce Park', 'outdoors', 7)];
     expect(groupAround(far, new Set(), url)).toEqual([]);
     expect(groupAround(far, new Set(), url, 6, { maxM: null })).toHaveLength(1);
+  });
+});
+
+describe('isRatingLine', () => {
+  it('is a line that only says a score, and no other', () => {
+    expect(isRatingLine('Well regarded nearby: 4.5 from 1438 reviews')).toBe(true);
+    expect(isRatingLine('Top-rated nearby: 4.7★ (408 reviews)')).toBe(true);
+    expect(isRatingLine('Walk the shaded paths and let your dog drink from the fountain.')).toBe(
+      false,
+    );
+    expect(isRatingLine('Reviews old films every Thursday.')).toBe(false);
   });
 });
