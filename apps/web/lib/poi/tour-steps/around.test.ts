@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
 vi.mock('@/lib/poi/poi-actions-core', () => ({ fetchPhotosForPoi: async () => ({}) }));
-const { parsePlaceNotes, pickAround, searchesNeeded } = await import('./around');
+const { pickAround, searchesNeeded } = await import('./around');
 
 const center = { lat: 34.1069, lng: -84.2628 };
 const place = (id: string, primaryType: string, extra: Record<string, unknown> = {}) => ({
@@ -69,16 +69,5 @@ describe('searchesNeeded', () => {
       'do',
     ]);
     expect(searchesNeeded(six('eat').slice(0, 5)).map((x) => x.kind)).toContain('eat');
-  });
-});
-
-describe('parsePlaceNotes', () => {
-  it('keeps a sentence per id and drops what is not one', () => {
-    expect(
-      parsePlaceNotes(
-        `\`\`\`json\n{"p1": "  Weekly shop with a hot-food counter. ", "p2": 4, "p3": "", "p4": "${'x'.repeat(200)}"}\n\`\`\``,
-      ),
-    ).toEqual({ p1: 'Weekly shop with a hot-food counter.' });
-    expect(parsePlaceNotes('no json here')).toEqual({});
   });
 });

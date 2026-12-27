@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
-import { buildCityKnownPrompt, buildPlaceNotesPrompt } from '@/lib/ai/community-tour-prompt';
+import {
+  buildCityKnownPrompt,
+  buildPlaceNotesCheckPrompt,
+  buildPlaceNotesPrompt,
+} from '@/lib/ai/community-tour-prompt';
 import { promptKey } from '@/lib/ai/research-versions';
 import { buildAreaResearchPrompt } from '@/lib/cities/area-research';
 import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
@@ -86,7 +90,9 @@ const fact = {
   why: 'Only owners may use it.',
   source: 'lakeheights.org',
 };
-const places = [{ id: 'p1', name: 'Mill Park', type: 'park', miles: 1.2 }];
+const saidPlaces = [
+  { id: 'p1', name: 'Mill Park', type: 'park', known: ['A fenced dog run by the mill.'] },
+];
 
 /** The two prompts of the plain-words pass, for one fixed fact of a level. */
 const wording = (level: 'community' | 'city' | 'area') => [
@@ -308,13 +314,10 @@ const ASKED_TODAY: Record<string, () => string> = {
     ),
   'around.notes': () =>
     wordingKey(
-      buildPlaceNotesPrompt({ community: lake.name, city: lake.city, places }),
-      buildPlaceNotesPrompt({
-        community: 'Milltown',
-        city: null,
-        places,
-        scope: 'city',
-      }),
+      buildPlaceNotesPrompt(saidPlaces),
+      buildPlaceNotesCheckPrompt(
+        saidPlaces.map((p) => ({ ...p, line: 'Let your dog loose in the dog run.' })),
+      ),
     ),
   tag: () => wordingKey(SYSTEM),
   curate: () => wordingKey(CURATOR_PROMPT),
@@ -636,7 +639,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-orchestrator/curator.ts': ['curate'],
   'lib/poi/tour-orchestrator/narration.ts': ['lines.narration'],
   'lib/poi/tour-steps/area-script.ts': ['area.script'],
-  'lib/poi/tour-steps/around.ts': ['around.notes'],
+  'lib/poi/place-lines.ts': ['around.notes'],
   'lib/poi/tour-steps/city-profile.ts': ['city.profile'],
   'lib/poi/tour-steps/city-script.ts': ['city.script', 'city.cards'],
   'lib/poi/tour-steps/city-section.ts': ['city.section'],
@@ -647,7 +650,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   // `scripted` sends the told script's prompt and, for `retell`, the retelling's.
   'lib/poi/tour-steps/plan.ts': ['lines.told', 'lines.retell'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
-  '../../scripts/admin/city-around.ts': ['around.notes', 'city.known'],
+  '../../scripts/admin/city-around.ts': ['city.known'],
   '../../scripts/admin/translate-app.ts': ['translation'],
 };
 
