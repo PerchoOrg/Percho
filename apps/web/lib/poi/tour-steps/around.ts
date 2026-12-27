@@ -1,4 +1,3 @@
-import { buildPlaceNotesPrompt } from '@/lib/ai/community-tour-prompt';
 import { aroundKind } from '@/lib/communities/around';
 /**
  * `around` step (phase673) — the places for the page after a community's
@@ -20,10 +19,10 @@ import { aroundKind } from '@/lib/communities/around';
  */
 import { FIVE_MILES_M, haversineMeters } from '@/lib/geo/distance';
 import { fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
-import { extractJsonObject } from '@/lib/utils/extract-json';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { ADMINISTRATIVE_TYPES, bucketFromPlace } from '../community-tour';
 import { type PlaceResult, searchNearby } from '../google-places';
+import { knownLines, writePlaceLines } from '../place-lines';
 import { isReligiousPlace } from '../religious-content';
 import { nameKey, storedPlacesNear } from '../stored-places';
 import { idColumnOf, ownerOf, poisTableOf } from './scope';
@@ -253,14 +252,13 @@ export async function runAround(
 }
 
 /**
- * Every place's one sentence (phase698): research's where it wrote one, then
- * the place's own stored note, and for the rest one call that is handed the
- * places by name and type. A failed call leaves the notes as they are — said,
- * not thrown.
+ * Every place's one sentence: what a buyer could do there (`lib/poi/place-lines.ts`,
+ * phase1344), written from what this run's research says of it and kept on the
+ * place (`pois.note`, phase707): the next community that links it does not ask
+ * again. What research said stays on the run as `highlights` — what the next
+ * writing is made from, and a school's line on the page.
  *
- * What the call writes is about the place alone, so it is kept on the place
- * (`pois.note`, phase707): the next run, and the next community that links
- * the place, does not ask again.
+ * A place not answered is left as it is — said, not thrown.
  */
 async function placeNotes(
   sb: TourDb,
@@ -270,85 +268,57 @@ async function placeNotes(
   const [{ data: links }, { data: community }] = (await Promise.all([
     sb
       .from(poisTableOf(run.scope))
-      .select('poi_id, intent_bucket, distance_m, pois!inner(display_name, primary_type, note)')
+      .select('poi_id, intent_bucket, pois!inner(display_name, primary_type, types, note)')
       .eq(idColumnOf(run.scope), run.entity_id)
       .neq('status', 'rejected')
       .lte('distance_m', RADIUS_M),
-    sb.from('communities').select('name, city').eq('id', run.entity_id).single(),
+    sb.from('communities').select('name').eq('id', run.entity_id).single(),
   ])) as [
     {
       data: Array<{
         poi_id: string;
         intent_bucket: string | null;
-        distance_m: number | null;
-        pois: { display_name: string; primary_type: string | null; note: string | null } | null;
+        pois: {
+          display_name: string;
+          primary_type: string | null;
+          types: string[] | null;
+          note: string | null;
+        } | null;
       }> | null;
     },
-    { data: { name: string; city: string | null } | null },
+    { data: { name: string } | null },
   ];
-  for (const l of links ?? []) {
-    if (l.pois?.note && l.intent_bucket !== 'amenities' && !highlights[l.poi_id]) {
-      highlights[l.poi_id] = l.pois.note;
-    }
+  const wanting = (links ?? []).flatMap((l) => {
+    const p = l.pois;
+    if (!p || p.note !== null || l.intent_bucket === 'amenities') return [];
+    const kind = aroundKind(
+      p.primary_type,
+      p.types ?? [],
+      l.intent_bucket ?? 'other',
+      p.display_name,
+    );
+    if (!kind || kind === 'schools') return [];
+    return [
+      {
+        id: l.poi_id,
+        name: p.display_name,
+        type: p.primary_type?.replace(/_/g, ' ') ?? null,
+        known: knownLines([highlights[l.poi_id]]),
+      },
+    ];
+  });
+  if (wanting.length === 0 || !community) return { highlights, written: 0 };
+  const { lines } = await writePlaceLines(wanting, community.name);
+  for (const [id, note] of lines) {
+    await sb.from('pois').update({ note }).eq('id', id).is('note', null);
   }
-  const missing = (links ?? [])
-    .filter((l) => l.pois && l.intent_bucket !== 'amenities' && !highlights[l.poi_id])
-    .slice(0, NOTES_MAX);
-  if (missing.length === 0 || !community) return { highlights, written: 0 };
-
-  // Short ids in the prompt: a uuid a line is a third of its tokens.
-  const byShort = new Map(missing.map((l, i) => [`p${i + 1}`, l.poi_id]));
-  const { askWords } = await import('@/lib/ai/words');
-  const answer = await askWords(
-    buildPlaceNotesPrompt({
-      community: community.name,
-      city: community.city,
-      places: missing.map((l, i) => ({
-        id: `p${i + 1}`,
-        name: l.pois?.display_name ?? '',
-        type: l.pois?.primary_type?.replace(/_/g, ' ') ?? null,
-        miles: (l.distance_m ?? 0) / 1609.344,
-      })),
-    }),
-    { label: 'place notes', place: community.name },
-  );
-  if (!answer.ok) return { highlights, written: 0, notes_error: answer.error ?? 'no answer' };
-  const parsed = parsePlaceNotes(answer.text);
-  let written = 0;
-  for (const [short, text] of Object.entries(parsed)) {
-    const id = byShort.get(short);
-    if (id) {
-      highlights[id] = text;
-      written += 1;
-      await sb.from('pois').update({ note: text }).eq('id', id).is('note', null);
-    }
-  }
-  return { highlights, written };
-}
-
-/** How many places one notes call is asked about. */
-const NOTES_MAX = 60;
-/** A sentence, not a paragraph: longer answers are not kept. */
-const NOTE_MAX_CHARS = 160;
-
-/** The notes call's answer as id → sentence; anything else in it is dropped. PURE. */
-export function parsePlaceNotes(raw: string): Record<string, string> {
-  const json = extractJsonObject(raw);
-  if (!json) return {};
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(json);
-  } catch {
-    return {};
-  }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-  const out: Record<string, string> = {};
-  for (const [id, text] of Object.entries(parsed as Record<string, unknown>)) {
-    if (typeof text !== 'string') continue;
-    const line = text.trim().replace(/\s+/g, ' ');
-    if (line && line.length <= NOTE_MAX_CHARS) out[id] = line;
-  }
-  return out;
+  return {
+    highlights,
+    written: lines.size,
+    ...(lines.size < wanting.length
+      ? { notes_error: `${wanting.length - lines.size} not answered` }
+      : {}),
+  };
 }
 
 /**

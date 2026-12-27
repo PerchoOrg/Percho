@@ -666,11 +666,14 @@ async function readAround(
           types: row.types ?? [],
           rating: row.rating,
           reviews: row.user_ratings_total,
-          // The run's own line, then the place's stored one (phase707), then Google's.
+          // What a buyer can do there is the place's own (phase1344); an empty one
+          // says there is nothing worth saying. A school's is what research said of it.
           summary:
-            [highlights[row.id], row.note, row.summary].find(
-              (s): s is string => typeof s === 'string' && s !== '' && !isRatingLine(s),
-            ) ?? null,
+            row.note !== null && !SCHOOLS.has(row.primary_type ?? '')
+              ? row.note || null
+              : ([highlights[row.id], row.note, row.summary].find(
+                  (s): s is string => typeof s === 'string' && s !== '' && !isRatingLine(s),
+                ) ?? null),
           address: row.formatted_address,
           ...at,
         });
@@ -804,7 +807,10 @@ async function readAround(
     [...kinds.flatMap((k) => k.places), ...filmPlaces],
     src.communityId,
   ).catch((err: unknown) => {
-    console.warn('[around] communities near the places not read', err);
+    console.warn(
+      '[around] communities near the places not read',
+      err instanceof Error ? err.message : err,
+    );
     return null;
   });
   const withNear = (p: AroundPlaceDTO): AroundPlaceDTO => {

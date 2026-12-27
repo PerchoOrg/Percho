@@ -124,6 +124,13 @@ export const TRACKS = {
           },
         ],
       },
+      {
+        v: 2,
+        key: '851a7a6',
+        since: '2026-12-27T07:30',
+        en: 'What a buyer could do there, starting with a verb; written from everything on file about the place and read by a second call; no sentence where nothing is known. Not a school’s.',
+        zh: '写买家在那里能做什么，动词开头；依据库里关于这个地方的所有记录来写，再由第二次调用核对；什么都不知道的就不写。学校不写。',
+      },
     ],
   },
   'place.facts': {

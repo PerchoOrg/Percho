@@ -53,7 +53,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-orchestrator/curator.ts': ['curate'],
   'lib/poi/tour-orchestrator/narration.ts': ['lines.narration'],
   'lib/poi/tour-steps/area-script.ts': ['area.script'],
-  'lib/poi/tour-steps/around.ts': ['around.notes'],
+  'lib/poi/place-lines.ts': ['around.notes'],
   'lib/poi/tour-steps/city-profile.ts': ['city.profile'],
   'lib/poi/tour-steps/city-script.ts': ['city.script', 'city.cards'],
   'lib/poi/tour-steps/city-section.ts': ['city.section'],
@@ -64,7 +64,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   // `scripted` sends the told script's prompt and, for `retell`, the retelling's.
   'lib/poi/tour-steps/plan.ts': ['lines.told', 'lines.retell'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
-  '../../scripts/admin/city-around.ts': ['around.notes', 'city.known'],
+  '../../scripts/admin/city-around.ts': ['city.known'],
   '../../scripts/admin/translate-app.ts': ['translation'],
 };
 

@@ -7,7 +7,11 @@
  * wording, not an ask that was sent.
  */
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
-import { buildCityKnownPrompt, buildPlaceNotesPrompt } from '@/lib/ai/community-tour-prompt';
+import {
+  buildCityKnownPrompt,
+  buildPlaceNotesCheckPrompt,
+  buildPlaceNotesPrompt,
+} from '@/lib/ai/community-tour-prompt';
 import { buildAreaResearchPrompt } from '@/lib/cities/area-research';
 import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
@@ -69,7 +73,9 @@ const fact = {
   why: 'Only owners may use it.',
   source: 'lakeheights.org',
 };
-const places = [{ id: 'p1', name: 'Mill Park', type: 'park', miles: 1.2 }];
+const saidPlaces = [
+  { id: 'p1', name: 'Mill Park', type: 'park', known: ['A fenced dog run by the mill.'] },
+];
 
 /** The two prompts of the plain-words pass, for one fixed fact of a level. */
 const wording = (level: 'community' | 'city' | 'area') => [
@@ -295,13 +301,10 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
     ),
   'around.notes': () =>
     all(
-      buildPlaceNotesPrompt({ community: lake.name, city: lake.city, places }),
-      buildPlaceNotesPrompt({
-        community: 'Milltown',
-        city: null,
-        places,
-        scope: 'city',
-      }),
+      buildPlaceNotesPrompt(saidPlaces),
+      buildPlaceNotesCheckPrompt(
+        saidPlaces.map((p) => ({ ...p, line: 'Let your dog loose in the dog run.' })),
+      ),
     ),
   tag: () => all(SYSTEM),
   curate: () => all(CURATOR_PROMPT),
