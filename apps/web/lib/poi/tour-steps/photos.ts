@@ -37,11 +37,11 @@ export const SURROUNDING_POI_BUDGET = 9;
 // Google photos fetched for each of a city's highlights. Five (phase1022.15 — owner: 「改成每个地点抓5个」): a city film uses
 // about twenty photos of ~250 fetched, and every fetch is a paid Place Photo
 // and a paid tag. 2026-12-13 fetched 8.5k Google photos in eleven hours.
-const CITY_PHOTOS_PER_PLACE = 5;
+export const CITY_PHOTOS_PER_PLACE = 5;
 // …and ten for an area's (phase1267 — owner, of the first two area boards: 「照片内容都感觉
 // 不够丰富」): its places are the ones a whole metro is known by, and five photos of each left
 // the script choosing among a wall, a lawn and a sign.
-const AREA_PHOTOS_PER_PLACE = 10;
+export const AREA_PHOTOS_PER_PLACE = 10;
 
 /**
  * Slots reserved for schools, before every other kind of place competes.

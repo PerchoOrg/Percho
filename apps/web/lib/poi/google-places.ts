@@ -208,22 +208,36 @@ export async function searchNearby(input: NearbySearchInput): Promise<PlaceResul
  * text, not the same place — and it lets a caller search a bare name instead
  * of guessing at a street address (owner 2026-08-17).
  */
-export async function searchText(
-  query: string,
-  bias?: { center: { lat: number; lng: number }; radiusMeters: number },
-): Promise<PlaceResult[]> {
+export async function searchText(query: string, bias?: TextBias): Promise<PlaceResult[]> {
   recordPlaces('SearchText');
+  // Same mask as nearby search. It used to request id / name / address /
+  // location only, which quietly disabled two things that read the result:
+  // `photo_count` fed scorePoi, so every agent-resolved POI scored 0 and
+  // the ranking was meaningless; and the "not operational" firewall tested
+  // a businessStatus that was never returned (owner 2026-08-17).
+  return textSearch(query, NEARBY_FIELD_MASK, bias);
+}
+
+/**
+ * The numbers alone of what `searchText` would answer, in its order. A mask of
+ * `places.id` and nothing else is Text Search Essentials (IDs Only), which
+ * Google lists as free without limit; one more field makes it 3.2¢ or 3.5¢.
+ * Read by `findPlaces`.
+ */
+export async function searchTextIds(query: string, bias?: TextBias): Promise<string[]> {
+  recordPlaces('SearchText (ids only)');
+  return (await textSearch(query, 'places.id', bias)).map((p) => p.id);
+}
+
+export type TextBias = { center: { lat: number; lng: number }; radiusMeters: number };
+
+async function textSearch(query: string, mask: string, bias?: TextBias): Promise<PlaceResult[]> {
   const res = await fetch(`${PLACES_BASE}/places:searchText`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'X-Goog-Api-Key': apiKey(),
-      // Same mask as nearby search. It used to request id / name / address /
-      // location only, which quietly disabled two things that read the result:
-      // `photo_count` fed scorePoi, so every agent-resolved POI scored 0 and
-      // the ranking was meaningless; and the "not operational" firewall tested
-      // a businessStatus that was never returned (owner 2026-08-17).
-      'X-Goog-FieldMask': NEARBY_FIELD_MASK,
+      'X-Goog-FieldMask': mask,
     },
     body: JSON.stringify({
       textQuery: query,

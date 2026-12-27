@@ -217,6 +217,8 @@ export async function resolveCandidates(
   stored: readonly PlaceResult[] = [],
   /** How far from the centre a place may be: a community's seven miles, an area's hundred. */
   maxDistanceM: number = MAX_DISTANCE_M,
+  /** How a name is looked up: `resolve` asks for its number first (`findPlaces`). */
+  find: typeof searchText = searchText,
 ): Promise<ResolveResult> {
   const byName = new Map<string, CandidateInput[]>();
   for (const c of candidates) {
@@ -239,7 +241,7 @@ export async function resolveCandidates(
     try {
       // Biased to the community's circle, so a name that exists in fifty
       // states resolves to the one next door.
-      places = known ? [known] : await searchText(query, { center, radiusMeters });
+      places = known ? [known] : await find(query, { center, radiusMeters });
     } catch (err) {
       dropped.push({
         name: first.name,

@@ -16,8 +16,10 @@
  */
 import { haversineMeters } from '@/lib/geo/distance';
 import { ADMINISTRATIVE_TYPES, type ResolvedPoi } from './community-tour';
-import { type PlaceResult, searchText } from './google-places';
+import { findPlaces } from './find-places';
+import type { PlaceResult } from './google-places';
 import { isReligiousPlace } from './religious-content';
+import type { TourDb } from './tour-steps/shared';
 
 /** A clubhouse or pool is inside the community; 2 km covers the big ones. */
 export const OWN_PLACE_MAX_M = 2000;
@@ -183,11 +185,13 @@ export function isOwnPlace(
 
 /** The community's own places, as resolved POIs in the `amenities` bucket. */
 export async function findOwnPlaces(
+  sb: TourDb,
   communityName: string,
   locality: string,
   center: { lat: number; lng: number },
 ): Promise<ResolvedPoi[]> {
   const found = new Map<string, PlaceResult>();
+  const seen = new Map<string, PlaceResult>();
   // The second set runs only when the first found nothing: Hedgerows' HOA
   // place showed up for the bare name, but a community listed only as its
   // association ("<name> HOA") or its swim-and-tennis club would not.
@@ -201,7 +205,18 @@ export async function findOwnPlaces(
       .join(', ');
     let places: PlaceResult[];
     try {
-      places = await searchText(query, { center, radiusMeters: OWN_PLACE_MAX_M });
+      // All five answers are read for the community's name, and these searches
+      // answer much alike: one that brings nothing new costs nothing.
+      places = await findPlaces(
+        sb,
+        query,
+        { center, radiusMeters: OWN_PLACE_MAX_M },
+        {
+          want: 5,
+          uses: (p) => carriesCommunityName(communityName, p.displayName?.text ?? ''),
+          seen,
+        },
+      );
     } catch (err) {
       console.warn('[own-places] search failed', { query, error: (err as Error).message });
       continue;
