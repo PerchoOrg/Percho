@@ -137,7 +137,7 @@ describe('cleanOwnLines', () => {
 });
 
 describe('buildFactsPrompt', () => {
-  it('names the place and its own website, and asks by the agreed list', () => {
+  it('names the place and its own website, and asks what six months there would teach', () => {
     const prompt = buildFactsPrompt({
       name: 'Windward',
       city: 'Alpharetta',
@@ -145,7 +145,15 @@ describe('buildFactsPrompt', () => {
       website: 'https://windwardhomesga.com',
     });
     expect(prompt).toContain('Neighbourhood: Windward, Alpharetta, GA\nIts website: https://');
-    expect(prompt).toContain('whether the community itself limits renting a home out');
+    expect(prompt).toContain('learn only after living there for six\nmonths');
+    // The kind of place first, the four questions, and the test a fact has to pass.
+    for (const part of [
+      '"lake", on a lake',
+      'IS IT MINE TO USE?',
+      '"dealbreaker"',
+      'How much the HOA dues are',
+    ])
+      expect(prompt).toContain(part);
     expect(buildFactsPrompt({ name: 'Hillbrooke', city: null, state: null })).toContain(
       'Neighbourhood: Hillbrooke\n',
     );

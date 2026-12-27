@@ -76,68 +76,26 @@ export const TRACKS = {
     // Kept where phase1297 put them: /review reads a version off a run's stored prompt.
     versions: RESEARCH_VERSIONS,
   },
-  // How the facts are asked for and how they are put in plain words are one
-  // thing (owner 2026-12-26: 「facts怎么问 和白话改写本质一回事 应该合并一起 然后
-  // track版本」): one track, its key the ask's prompt and the two of the
-  // plain-words pass together. Two tracks until phase1315.
+  // A community's facts: the ask, and the check that holds each fact against
+  // its page, are one making and one track. Owner 2026-12-27, of the ask he
+  // ordered every place asked again by: 「这是正式上线的第一版」, 「把这个facts的
+  // prompt 的版本作为v1」. The five ways they were made before it — inside the
+  // research, put in plain words, by a list of seven, asked alone, with the age
+  // rule — were drafts and are numbered no more: a place whose facts are of one
+  // of them stands on 0, before the first (`20261227064500`). How they were
+  // asked for and how they were put in plain words had been one track since
+  // phase1315 (「facts怎么问 和白话改写本质一回事 应该合并一起 然后track版本」).
   facts: {
     kind: 'prompt',
-    en: 'Facts: how they are asked for and put in plain words',
-    zh: 'Facts：怎么问、怎么改成白话',
+    en: 'Facts: how they are asked for and checked',
+    zh: 'Facts：怎么问、怎么复查',
     versions: [
       {
         v: 1,
-        since: '2026-12-23',
-        en: 'Asked inside the research: up to 3 good to know and 3 trade-offs, each with its source, printed as found.',
-        zh: '夹在调研里问：好处、取舍各最多 3 条，都带来源，原样放上页面。',
-        same: [
-          {
-            since: '2026-12-23',
-            en: 'A fact never calls a school “zoned” or “assigned”.',
-            zh: '不说学校是「划片」或「指定」的。',
-          },
-        ],
-      },
-      {
-        v: 2,
-        since: '2026-12-25T08:10',
-        en: 'Put in everyday words; a fact judged unimportant was dropped.',
-        zh: '改成大白话；被判为不重要的直接丢掉。',
-      },
-      {
-        v: 3,
-        since: '2026-12-25T09:54',
-        en: 'By the agreed list of seven things to look for, up to 5 a side; left off the page for two reasons only (true of nearly every neighbourhood, means nothing to someone living there).',
-        zh: '按约定的七项清单逐项找，每边最多 5 条；只有两种情况不放（几乎每个小区都这样、对住户没意义）。',
-        same: [
-          {
-            since: '2026-12-25T17:45',
-            en: 'Nothing is dropped: every fact is worded and kept, the two reasons are marks. A page prints the same.',
-            zh: '什么都不丢：每条都改写并保存，两种情况只做标记。页面上显示的不变。',
-          },
-        ],
-      },
-      {
-        v: 4,
-        key: 'cf4aee0',
-        since: '2026-12-25T18:07',
-        en: 'An ask of its own, out of the research; the same list and the same words.',
-        zh: '单独问一次，不再夹在调研里；清单和改写标准不变。',
-        same: [
-          {
-            key: '1ba3e90',
-            since: '2026-12-26T10:37',
-            en: 'The ask writes each fact in plain words itself, by the same rules: one call, and no rewriting pass after it.',
-            zh: '问的时候就直接写成白话，规则不变：一次问完，后面不再有改写那一步。',
-          },
-        ],
-      },
-      {
-        v: 5,
-        key: 'd745654',
-        since: '2026-12-27T03:35',
-        en: 'A 55+ community’s age rule is looked for and comes first among the trade-offs; how much the HOA dues are, and that some homes pay more, are no facts.',
-        zh: '55+ 社区的年龄规定也要找，放在取舍第一条；HOA 费是多少、哪些房子交得多，不再算 facts。',
+        key: '10a8bba',
+        since: '2026-12-27T06:45',
+        en: 'The first for production. What a buyer would only learn after six months there: the kind of place decides what is looked for first; four questions (is it mine to use, what a day runs into, what changes in three years, what one can do only here); a fact is written only if it is a surprise, a delight, a dealbreaker, daily or money. Eight a side are asked for, a page prints five. Each fact is then held against its page. A place asked again keeps its newest answer alone.',
+        zh: '正式上线的第一版。问「住了半年才会发现什么」：先分小区类型，每类先找它特有的；四个必问（看着有的能不能用、每天会碰到什么、三年后还是不是这样、只有这里才有的体验）；每条要算得上意外、心动、劝退、日常或花钱之一才写。每边问 8 条，页面显示 5 条。问完逐条对着出处复查。重问一个小区，只留最新这一次的。',
       },
     ],
   },

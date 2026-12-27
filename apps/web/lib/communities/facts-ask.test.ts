@@ -6,6 +6,8 @@ import { type FactsTables, factsTestDb } from './__tests__/facts-db';
 const codex = vi.hoisted(() => ({
   asks: [] as string[],
   answer: '{"good":[],"watch":[]}',
+  /** What the check against the pages says of a fact, by its id; "ok" of the rest. */
+  held: {} as Record<string, object>,
   fail: '',
 }));
 vi.mock('../insights/codex', () => ({
@@ -14,8 +16,11 @@ vi.mock('../insights/codex', () => ({
     if (codex.fail) throw new Error(codex.fail);
     codex.asks.push(opts.label ?? '');
     const ids = [...prompt.matchAll(/"id": "(f\d+)"/g)].map((m) => m[1]);
-    const text =
-      prompt.includes('Hold each rewrite') || prompt.includes('hold each rewrite')
+    const text = prompt.includes('hold the fact against it')
+      ? JSON.stringify({
+          facts: ids.map((id) => ({ id, verdict: 'ok', ...(codex.held[id as string] ?? {}) })),
+        })
+      : prompt.includes('Hold each rewrite') || prompt.includes('hold each rewrite')
         ? JSON.stringify({ facts: ids.map((id) => ({ id, verdict: 'ok' })) })
         : prompt.includes('Put every one of them in plain words')
           ? JSON.stringify({
@@ -58,6 +63,7 @@ const rowsOf = (table: string) => (t[table] ?? []) as Array<Record<string, unkno
 beforeEach(() => {
   t = {};
   codex.asks = [];
+  codex.held = {};
   codex.fail = '';
   codex.answer = found('No city property tax', 'Own school district');
 });
@@ -82,7 +88,8 @@ describe('askFactsOf', () => {
       ],
     });
     await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
-    expect(codex.asks).toEqual(['facts lake']);
+    // The ask, then the check that holds each fact a page may print against its page.
+    expect(codex.asks).toEqual(['facts lake', 'facts check lake']);
     expect(
       rowsOf('community_facts').map((r) => [
         r.plain_side,
@@ -108,7 +115,49 @@ describe('askFactsOf', () => {
     const asked = await askFactsOf(factsTestDb(t), 'community', lake, 'the ask', { keep: false });
     expect(asked.rows).toHaveLength(2);
     expect(rowsOf('community_facts')).toEqual([]);
-    expect(codex.asks).toEqual(['facts lake']);
+    expect(codex.asks).toEqual(['facts lake', 'facts check lake']);
+  });
+
+  it('holds a community’s facts against their pages: one put right, one its page does not say, the rest as written', async () => {
+    codex.answer = found('Homes are being built next door', 'A trail is open', 'Fish in the lake');
+    codex.held = {
+      f1: { verdict: 'fix', line: 'Homes are planned next door', why: 'Approved in May 2026.' },
+      f2: { verdict: 'drop', wrong: 'the page is about another town' },
+    };
+    const asked = await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
+    expect(asked.checked).toEqual({ fixed: 1, dropped: 1, closed: 0 });
+    // As it was found stays in `line`; what a buyer reads is the check's.
+    expect(rowsOf('community_facts').map((r) => [r.line, r.plain_line, r.plain_why])).toEqual([
+      ['Homes are being built next door', 'Homes are planned next door', 'Approved in May 2026.'],
+      ['Fish in the lake', 'Fish in the lake', 'It says so.'],
+    ]);
+  });
+
+  it('leaves a community its newest answer alone: what earlier asks found of it is deleted', async () => {
+    const at = '2026-12-25T00:00:00Z';
+    t.community_facts = [
+      ...factRowsOf('community', 'lake', JSON.parse(found('An old one')), 'facts', at),
+      ...factRowsOf('community', 'other', JSON.parse(found('Another place’s')), 'facts', at),
+    ];
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
+    expect(rowsOf('community_facts').map((r) => [r.community_id, r.line])).toEqual([
+      ['other', 'Another place’s'],
+      ['lake', 'No city property tax'],
+      ['lake', 'Own school district'],
+    ]);
+    // An answer with nothing in it leaves the place with none.
+    codex.answer = '{"good":[],"watch":[]}';
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
+    expect(rowsOf('community_facts').map((r) => r.community_id)).toEqual(['other']);
+  });
+
+  it('keeps nothing of an ask whose check gave no verdict: the place stays unasked', async () => {
+    codex.held = { f1: { id: 'x' }, f2: { id: 'y' } };
+    await expect(askFactsOf(factsTestDb(t), 'community', lake, 'the ask')).rejects.toThrow(
+      /no verdict/,
+    );
+    expect(rowsOf('community_facts')).toEqual([]);
+    expect(await factsAsked(factsTestDb(t), 'community', 'lake')).toBe(false);
   });
 });
 
@@ -187,9 +236,9 @@ describe('factsAskedAmong', () => {
       ...factRowsOf('community', 'b', JSON.parse(found('Two')), 'research', '2026-12-25T00:00:00Z'),
     ];
     t.content_stamps = [
-      { level: 'community', place_id: 'c', track: 'facts', version: 4 },
-      // Found inside a research and stamped from history: not an ask of its own.
-      { level: 'community', place_id: 'd', track: 'facts', version: 3 },
+      { level: 'community', place_id: 'c', track: 'facts', version: 1 },
+      // A draft before the track's first version, stamped from history: not an ask on record.
+      { level: 'community', place_id: 'd', track: 'facts', version: 0 },
     ];
     const asked = await factsAskedAmong(factsTestDb(t), 'community', ['a', 'b', 'c', 'd']);
     expect([...asked].sort()).toEqual(['a', 'c']);

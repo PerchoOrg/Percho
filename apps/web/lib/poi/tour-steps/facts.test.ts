@@ -11,7 +11,7 @@ vi.mock('@/lib/insights/codex', () => ({
     if (codex.fail) throw new Error(codex.fail);
     codex.prompts.push(prompt);
     const ids = [...prompt.matchAll(/"id": "(f\d+)"/g)].map((m) => m[1]);
-    const text = /hold each rewrite/i.test(prompt)
+    const text = /hold each rewrite|hold the fact against it/i.test(prompt)
       ? JSON.stringify({ facts: ids.map((id) => ({ id, verdict: 'ok' })) })
       : prompt.includes('Put every one of them in plain words')
         ? JSON.stringify({
@@ -76,6 +76,8 @@ describe('runFacts', () => {
     const result = await runFacts(factsTestDb(t), run(COMMUNITY_TOUR));
     expect(result).toEqual({ ok: true, asked: true, found: 1, worded: 1 });
     expect(codex.prompts[0]).toContain('Neighbourhood: Lake Heights, Atlanta, GA');
+    // And what it finds is held against its pages before it is kept (phase1342).
+    expect(codex.prompts[1]).toContain('about Lake Heights, a neighbourhood in Atlanta, GA,');
     expect(saved).toEqual([['facts', { asked: true, found: 1, worded: 1 }]]);
     expect(t.community_facts).toHaveLength(1);
   });

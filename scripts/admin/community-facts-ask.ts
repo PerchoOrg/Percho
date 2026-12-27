@@ -4,15 +4,17 @@
  *
  * The pipeline asks as a community is taken to a film (the `facts` step,
  * `tour-steps/facts.ts`); this is for many that have their films, asked at
- * once. Each answer is put in plain words as it is kept (phase1316). The
- * newest answer is the one a page is made from, so a page follows with
+ * once. Each answer comes back in plain words, is held against its pages, and
+ * is kept in place of whatever the community had: its facts are its newest
+ * answer and no other (phase1342). A page follows with
  * `community:profile <slug…> --apply`. A city's and a metro area's are
  * `facts:ask`.
  *
  *   pnpm --filter @percho/web community:facts-ask inman-park ansley-park
  *   pnpm --filter @percho/web community:facts-ask inman-park --dry    # print, keep nothing
  *
- * One Codex run a community, on the plan, about 17k tokens and a minute.
+ * Two Codex runs a community, on the plan: the ask (about 22k tokens, two
+ * minutes) and the check (about 9k, half a minute).
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -60,8 +62,11 @@ async function main() {
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!c) throw new Error('no such community');
-    const { rows, seconds, tokens } = await askForFacts(sb, c, { keep: !DRY });
-    console.log(`${slug}: ${rows.length} facts, ${seconds} s, ${tokens ?? '?'} tokens`);
+    const { rows, seconds, tokens, checked } = await askForFacts(sb, c, { keep: !DRY });
+    const held = checked
+      ? `, check: ${checked.fixed} put right, ${checked.dropped} dropped, ${checked.closed} unread`
+      : '';
+    console.log(`${slug}: ${rows.length} facts, ${seconds} s, ${tokens ?? '?'} tokens${held}`);
     if (DRY)
       for (const r of rows)
         console.log(`    ${r.side === 'good' ? '+' : '−'} ${r.line} ← ${r.source}`);

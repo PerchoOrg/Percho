@@ -106,6 +106,24 @@ export async function keepFactsOf(
 export const keepFacts = (sb: Db, rows: readonly FactRow[]): Promise<void> =>
   keepFactsOf(sb, 'community', rows);
 
+/**
+ * Every fact of a place that is not of this answer, deleted (phase1342). Owner
+ * 2026-12-27, of the facts found by earlier asks once a place is asked by the
+ * first production ask: 「旧的不用就删掉」, 「之前的不留」. A place's facts are its
+ * newest answer and nothing else; an answer with no fact in it leaves the
+ * place with none.
+ */
+export async function dropOtherAnswersOf(
+  sb: Db,
+  level: FactsLevel,
+  placeId: string,
+  answer: string,
+): Promise<void> {
+  const { table, id } = FACTS_AT[level];
+  const { error } = await sb.from(table).delete().eq(id, placeId).neq('answer', answer);
+  if (error) throw new Error(`${table}: ${error.message}`);
+}
+
 /** Every row kept for one place, every answer. */
 export async function readFactsOf(
   sb: Db,

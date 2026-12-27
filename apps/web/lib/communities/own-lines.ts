@@ -23,6 +23,13 @@ export const OWN_LINE_MAX = 44;
 export const OWN_WHY_MAX = 160;
 /** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
 export const OWN_LINES_MAX = 5;
+/**
+ * A side as it is asked for: more than a page prints (owner 2026-12-27: 「做 不要
+ * 漏掉」). With five asked, Big Canoe's answer had the mail one fetches and the
+ * trash one carries, and no longer the fee at the purchase: both are worth a
+ * line. All eight are kept; a page prints the first five.
+ */
+export const OWN_LINES_ASKED = 8;
 
 /** How a fact is worded (phase1276; `plain-facts.ts`). */
 export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
@@ -51,47 +58,115 @@ export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said 
   some years ago.`;
 
 /**
- * What a community's facts are asked by. The list was agreed with the owner on
- * ten communities (phases 1281 and 1286): naming what to look for did not
- * narrow what came back, and an open question took real estate agents' own
- * pages for its sources.
+ * What a community's facts are asked by: the first ask for production, version
+ * 1 of the facts (phase1342; tried as "v6" through phases 1336 to 1340, before
+ * the owner said 「这是正式上线的第一版」 and 「把这个facts的prompt 的版本作为v1」).
+ * What it finds is then held against its pages (`facts-check.ts`).
  *
- * The age rule is asked for here since phase1335 (owner 2026-12-26: 「年龄限制也
- * 应该在facts里不要放在research里了」); the research had asked it, and its answer
- * was on no page. How much the dues are, and that they differ from home to
- * home, went out the same day: his first two "不要" on `/demos/facts-review-v1`.
+ * Owner 2026-12-26, having read the facts kept so far on
+ * `/demos/facts-review-v1`: 「facts整体给我的感受太单调 不够生动 buyer没有通过
+ * facts知道体验和生活是怎样的」. What they are for, in his words: 「如果我真的搬到
+ * 这里，有什么事情是我可能住了半年才会发现的？」. His design is what is asked here:
+ *   · the kind of place decides what is looked for first (a lake community's
+ *     water, a condo's parking, a new neighbourhood's unbuilt sections) — one
+ *     list of seven things had been asked of every place alike;
+ *   · four questions before the rest: is what the place shows off the buyer's
+ *     to use, what an ordinary day runs into, what will have changed in three
+ *     years, what one can do here and nowhere near;
+ *   · a fact is written only if a buyer would call it a surprise, a delight, a
+ *     dealbreaker, something daily or something that costs — named in "test".
+ *     Until now a true fact was left out for two reasons only
+ *     (`NOT_WORTH_A_LINE`), and small or dull ones stayed;
+ *   · what the app says elsewhere is not a fact: prices, how much the dues
+ *     are, school grades, drives, the ordinary pool.
+ *
+ * Before it: a list agreed on ten communities (phases 1281 and 1286) — naming
+ * what to look for did not narrow what came back, and an open question took
+ * real estate agents' own pages for its sources; the age rule moved here from
+ * the research in phase1335.
  */
-const FACTS_ASK = `Up to ${OWN_LINES_MAX} things the place itself has that its neighbours do not ("good"), and
-up to ${OWN_LINES_MAX} an owner lives with ("watch"), the most telling first in each — limits on
-renting, fees or memberships that cost extra, an amenity that is not included,
-a second association with dues of its own, a road or a rail line at an edge,
-one way in and out. Each is a fact about the PLACE in 34 characters or fewer,
-no full stop ("Private 200-acre lake", "Pool is a private club"), with one
-plain sentence of why (120 characters at most) and the page that says it.
-Never who lives there, crime, how good the schools are, a price, how much the
-HOA dues are, a home's size or age, a drive time, or the usual amenities (a
-pool, a clubhouse, tennis courts). Never call a school "zoned" for or
-"assigned" to the place: say how near it is. A listing portal's page (Zillow,
-Redfin, Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is fine; never guess.
-Look for each of these in turn, and write down what the pages say of it:
-- whether the community has an age rule (55+, "active adult", housing for older
-  persons): how old a resident must be, and for how many in the home or which
-  section, where the page says so; what it does not say is not mentioned. It is
-  a rule of the place, the one thing about who may live there that is said, and
-  it comes first under "watch". Only from the community's, its association's or
-  its builder's own page, never from the name or the brand
-- whether the community itself limits renting a home out: a cap, a shortest
-  lease, a wait before an owner may. Its own rule, not the city's law
-- whether homes are still being built, by whom, and what is planned next to it
-- what the HOA dues take care of (the lawn, outside walls, the roof, internet),
-  and for which homes where it is not all of them. Not how much the dues are,
-  nor that some homes pay more than others
-- what costs extra: a club, golf, the pool, a boat slip, a fee at the sale
-- what neighbours do together all year: a swim team, a tennis league, clubs,
-  events
-- what is allowed and what is not: pets, fences, parking, boats. That changes
-  to a house need approval is so everywhere: leave it out
-- what stands at its edges: a road, a rail line, a flight path, a park, water`;
+const FACT_KINDS = `- "subdivision", a suburban neighbourhood with an HOA: what the HOA does and
+  forbids, how one drives in and out, parking, renting, sections still to be
+  built, whether one can walk out of it to anything
+- "golf", built around a golf or country club: whether a home comes with a
+  membership or must buy one, what joining costs, a waiting list, who may play
+- "lake", on a lake or with lakes of its own: who may use the water, swimming,
+  docks, which boats, who pays for the dam and the dredging
+- "condo", a condo building or a high-rise: parking spaces and where guests
+  park, the lifts, pets, bills for big repairs shared among the owners, how
+  many homes may be rented
+- "townhomes": who looks after the roof, the outside walls, the yard and the
+  shared ground, each by itself
+- "historic", an old neighbourhood or a historic district: what the district
+  covers and what an owner may not change without leave, street parking, shops
+  and events on its streets
+- "in-town", a city neighbourhood of streets, not a subdivision: the walk to
+  things and where it breaks, transit, places open late, big events, what is to
+  be built
+- "new", a builder still builds or sells there: what is still to be built and
+  when, when the pool or the clubhouse is due, when the builder hands the HOA
+  to the owners, fees that are for now
+- "rural", in the mountains or the country: private roads and who keeps them,
+  steep ground, where the water comes from, septic tanks, internet
+- "55+", age-restricted: who may live there, how long younger guests may stay,
+  what the dues include, what it takes to use the activities and the amenities`;
+
+const FACT_QUESTIONS = `1. IS IT MINE TO USE? Take each thing the neighbourhood shows off — a lake, a
+   golf course, a pool, a gate, trails, a clubhouse — and find out what buying
+   a home there gets you. "Fish and paddle on two private lakes", and "You
+   can't swim in either lake". A golf course, and a membership bought
+   separately. A pool that is a swim club with a waiting list; a gate that
+   closes one section only; a lake that only lakefront owners may use. The
+   thing goes under "good" and its catch under "watch"; where there is no
+   catch, say what one may do there.
+2. WHAT DOES AN ORDINARY DAY RUN INTO? The one way out, the left turn with no
+   light, the right turn and U-turn to go the other way, the gate only
+   residents may use, the shops across a road with no crossing, the parkway
+   that can be crossed at a few places only, the sidewalk that ends at the
+   entrance, the streets closed on festival weekends, the
+   swim meets that fill a street with cars. And the good of the same kind: the
+   back gate one walks through to the grocery store, the path to the
+   elementary school.
+3. WILL IT BE LIKE THIS IN THREE YEARS? The woods behind that are approved for
+   homes, the sections still to be built, what the builder has promised and
+   not yet built (a pool, a dog park, a clubhouse — even where the page gives
+   no date), the shops planned nearby, the road to be widened, the greenway
+   that will reach it. Say which of four it is — proposed, approved, being
+   built, finished — and when, by the page's own date. A proposal over two
+   years old is looked up again: say what became of it, or leave it out.
+4. WHAT CAN YOU DO HERE THAT YOU CANNOT DO NEXT DOOR? Pick up vegetables at the
+   neighbourhood's own farm, ride a bike down the greenway into town, drive a
+   golf cart to the shops, keep a horse, paddle across the lake to a
+   restaurant, swim for the neighbourhood's team, hear a band on every porch
+   one day a year. These are why someone saves a place they had not thought of.`;
+
+const FACT_REST = `- an age rule (55+, "active adult", housing for older persons): how old a
+  resident must be, and for how many in the home or which section, where the
+  page says so; what it does not say is not mentioned. It is a rule of the
+  place, the one thing about who may live there that is said, and it comes
+  first under "watch". Only from the community's, its association's or its
+  builder's own page, never from the name or the brand
+- costs nobody mentions: a second association with dues of its own, a fee paid
+  once at the purchase, a club, a pool or a boat slip that costs extra. The
+  amount, where the page gives it
+- what the HOA dues save an owner from doing: the lawn, the roof, the outside
+  walls, internet — and for which homes, where it is not all of them
+- renting the home out: a cap, a shortest lease, a wait before an owner may, a
+  waiting list today. The community's own rule, not the city's law
+- what the land around does to the homes: a rail line, a flight path, a highway
+  some homes back onto, a plant, a landfill
+- what is not allowed that many people do: parking on the street overnight,
+  keeping an RV or a boat at home, a third pet, a fence
+- upkeep that lands on the owners: private roads, a septic tank, a dam or a
+  lake the owners pay for together
+- how much goes on: a swim team, a tennis league, a market each week, a
+  festival each year`;
+
+const FACT_TESTS = `- "surprise": I did not know that, and would not have guessed it
+- "delight": that makes me want to live here
+- "dealbreaker": knowing that, I might cross this place off
+- "daily": that would touch most of my days here
+- "money": that changes what owning here costs me`;
 
 /** In an answer of 2026-12-23: the line rests on what Percho already held, not on a page. */
 export const OWN_SOURCE_MATERIAL = 'material';
@@ -101,9 +176,11 @@ export const OWN_SOURCE_MATERIAL = 'material';
  * plain words by the ask itself (phase1325). Owner 2026-12-26: 「facts对应的
  * prompt 应该说明白话这一点，一步到位，不要返工」. Until then an answer came back
  * in the pages' own terms and two more calls reworded and checked it; the
- * rules those calls held are in this prompt now (`PLAIN_FACT_RULES`,
- * `NOT_WORTH_A_LINE`). On ten communities asked both ways the one prompt
- * found as many (67 against 72), every line within its length.
+ * rules those calls held are in this prompt now (`PLAIN_FACT_RULES`).
+ *
+ * An answer also says what kind of place it took the neighbourhood for
+ * ("kind") and which test each fact passed ("test"): both are there to make
+ * the ask choose, and neither is kept.
  */
 export function buildFactsPrompt(ctx: {
   name: string;
@@ -113,30 +190,85 @@ export function buildFactsPrompt(ctx: {
   website?: string | null;
 }): string {
   const place = [ctx.city, ctx.state].filter(Boolean).join(', ');
-  return `You are finding what a buyer should know about one neighbourhood before choosing
-it over others near Atlanta.
+  return `A home buyer has just watched a film of one neighbourhood near Atlanta and
+liked it. Find what they would otherwise learn only after living there for six
+months.
 
 Neighbourhood: ${ctx.name}${place ? `, ${place}` : ''}${ctx.website ? `\nIts website: ${ctx.website}` : ''}
 
-Find its association's, civic group's or management company's own site, its
-covenants, FAQ and fee pages, its builder's page if homes are still sold there,
-and the city's pages about it, and read them. A place with no association has a
-neighbourhood group, a city plan or a parks page. From these:
-${FACTS_ASK}
+WHERE TO LOOK
+Its association's, civic group's or management company's own site: the rules
+and covenants, the FAQ and fee pages, the newsletters, the minutes. The pages
+of its club, its lake, its swim team. Its builder's page, if homes are still
+sold there. And what the city and the county have written of it and of the
+land around it: rezoning and site-plan cases, planning agendas, road, sidewalk
+and trail projects. A place with no association has a neighbourhood group, a
+city plan or a parks page.
+A listing portal (Zillow, Redfin, Realtor.com, Homes.com, Compass) is not a
+source, nor is an agent's or a broker's page.
 
-HOW EACH IS WRITTEN — it goes on a home buyer's phone as it comes back from you; nobody rewrites it.
+WHAT KIND OF PLACE IT IS
+Decide first; it may be two or three of these. Each kind has its own things a
+buyer learns late, and those are looked for first:
+${FACT_KINDS}
+
+FOUR QUESTIONS, OF ANY KIND OF PLACE — most facts are answers to these
+${FACT_QUESTIONS}
+
+AND WHAT THE PAGES SAY OF THESE
+${FACT_REST}
+
+WHAT EARNS A LINE
+A buyer reading it would say one of these. Name which, in "test"; a fact that
+earns none is not written, however true:
+${FACT_TESTS}
+So: that a road runs along the neighbourhood, or which road its entrance is on,
+is nothing by itself — what it does to a day is. That there are dues, that
+changes to a house need approval, that a fence needs a permit, is so
+everywhere. The small print of a rule (which stain, which shingle) is nothing;
+a rule that stops what many people do is something. That a builder still sells
+homes is nothing; how much is still to be built, and until when, is. And what a
+buyer would shrug at earns none: a card that costs a few dollars, the pool's
+hours on two days a year, what a builder throws in with a sale.
+
+NOT FACTS — the buyer has these elsewhere, or they tell nothing
+A price; a home's size, age or bedrooms. How much the HOA dues are, or that
+some homes pay more. How good the schools are; and never a school as "zoned"
+for or "assigned" to the place. A drive in minutes. How many shops are near.
+An ordinary pool, tennis courts, gym or clubhouse that comes with the home —
+one that does not come with it is question 1. Who lives there; how safe it is.
+A page's praise: beautiful, quiet, family-friendly, resort-style.
+
+TWO LISTS
+"good" (Good to know): up to ${OWN_LINES_ASKED} a buyer is glad of. "watch" (Trade-off): up to ${OWN_LINES_ASKED} an
+owner lives with. In each, the one that would most change a buyer's mind comes
+first: the phone prints the first ${OWN_LINES_MAX}, and only the first two before a tap, so those
+two are the ones a buyer most needs, and not two of one kind. A cost, a limit on renting, the way
+in and out, a change that is coming or a rail line goes before a rule about
+fences or pets. Where the pages give them, "watch" holds a catch from question
+1, an answer to question 2 and an answer to question 3, and "good" an answer to
+question 4: a rule about pets or guests does not crowd these out. Fewer is
+fine, none is fine: only what a page says, never a
+guess, and never what a page does not say.
+
+HOW EACH IS WRITTEN — it goes on the buyer's phone as it comes back from you; nobody rewrites it.
 The buyer sees only "line"; "why" opens on a tap. "line" is ${OWN_LINE_MAX} characters at most, "why" ${OWN_WHY_MAX}.
 ${PLAIN_FACT_RULES}
+- A line the buyer can picture: what they would do, see or run into, with the thing's own name or number where the
+  page gives one. "Paddle across the lake to dinner", not "Lake access". "Turn right, then U-turn, to head south", not
+  "Limited access". "No swimming in either lake", not "Lake restrictions".
+- A line that only says something "depends" or "varies" tells nothing: find what is so and say that ("Golf takes a
+  separate club membership").
 - Only what the page says. Add no cause, figure or consequence it does not give, and read your "line" alone before
   you keep it: it must not be taken for more than the page says.
 - When only part of the neighbourhood is meant, say "some homes" or "one section", and name the section in "why".
-
-Then mark, in "off", a fact that is one of these two and no other; one that is small or dull is neither:
-"everywhere" and "means nothing":
-${NOT_WORTH_A_LINE}
+- What can go out of date carries its date in "why": the month and year of a vote or a plan, the year of a set of
+  rules or a list of fees.
+- How far is said in miles, blocks or feet, never in minutes. "Households" or "parents", not "families".
+- "source": the full web address of the page that says it.
 
 OUTPUT — JSON only, no fences, no preamble
-{"good":[{"line":"","why":"","source":"the page that says it","off":""}],"watch":[{"line":"","why":"","source":"the page that says it","off":""}]}`;
+{"kind":["subdivision"],"good":[{"line":"","why":"","source":"https://","test":"delight"}],"watch":[{"line":"","why":"","source":"https://","test":"daily"}]}`;
 }
 
 /** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */

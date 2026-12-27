@@ -148,17 +148,14 @@ describe('the stamps of what was made before stamps were kept', () => {
     ]);
   });
 
-  it('puts a community’s facts on their one track: asked alone is the newest, inside a research by how they were found and worded', () => {
+  it('puts a community’s facts on their one track by when they were made: the drafts before its first version stand on 0', () => {
     const of = (askedBy: string, foundAt: string, wordedAt: string | null) =>
       stampsOfFacts('c1', { askedBy, foundAt, wordedAt }).map((s) => [s.track, s.version]);
-    expect(of('facts', '2026-12-25T17:50:00Z', '2026-12-25T17:55:00Z')).toEqual([['facts', 4]]);
-    // By the list of seven and worded by the agreed standard.
-    expect(of('research', '2026-12-25T10:30:00Z', '2026-12-25T11:00:00Z')).toEqual([['facts', 3]]);
-    // The older three a side, worded since: the words are today's, the asking is not.
-    expect(of('research', '2026-12-24T12:00:00Z', '2026-12-25T12:00:00Z')).toEqual([['facts', 2]]);
-    expect(of('research', '2026-12-24T12:00:00Z', '2026-12-25T08:30:00Z')).toEqual([['facts', 2]]);
-    // Never put in plain words: as found.
-    expect(of('research', '2026-12-25T19:00:00Z', null)).toEqual([['facts', 1]]);
-    expect(of('films-2026-12-23', '2026-12-23T12:00:00Z', null)).toEqual([['facts', 1]]);
+    // Asked alone or inside a research, worded or not: before the first version, a draft.
+    expect(of('facts', '2026-12-25T17:50:00Z', '2026-12-25T17:55:00Z')).toEqual([['facts', 0]]);
+    expect(of('research', '2026-12-25T10:30:00Z', '2026-12-25T11:00:00Z')).toEqual([['facts', 0]]);
+    expect(of('films-2026-12-23', '2026-12-23T12:00:00Z', null)).toEqual([['facts', 0]]);
+    // By the first production ask.
+    expect(of('facts', '2026-12-28T03:00:00Z', '2026-12-28T03:00:00Z')).toEqual([['facts', 1]]);
   });
 });

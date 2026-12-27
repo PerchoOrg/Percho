@@ -146,19 +146,17 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
 }
 
 /**
- * A community's facts as they stand: its newest answer, on the one track the
- * ask and the plain words share (phase1315). Asked for alone, it is version 4
- * whenever it was asked (the first were, some minutes before the ask left the
- * research for good). Found inside a research: by the list of seven and worded
- * by the agreed standard it is 3; put in plain words at all, 2; as found, 1.
+ * A community's facts as they stand: its newest answer, on the one track of
+ * its facts, by when it was made. What was found before the track's first
+ * version — the drafts, asked inside a research or alone — stands on 0
+ * (phase1342; until then the drafts were versions 1 to 4, told apart by who
+ * asked and when they were worded).
  */
 export function stampsOfFacts(
   placeId: string,
   newest: { askedBy: string; foundAt: string; wordedAt: string | null },
 ): HistoryStamp[] {
-  const byList = versionAt('facts', newest.foundAt) >= 3;
-  const worded = newest.wordedAt ? versionAt('facts', newest.wordedAt) : 0;
-  const version = newest.askedBy === 'facts' ? 4 : worded >= 3 && byList ? 3 : worded >= 2 ? 2 : 1;
+  const version = versionAt('facts', newest.foundAt);
   return [
     {
       level: 'community',

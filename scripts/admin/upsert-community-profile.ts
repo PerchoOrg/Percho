@@ -46,7 +46,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
-import { wordRows } from '../../apps/web/lib/communities/facts-ask.js';
+import { factsAskedAmong, wordRows } from '../../apps/web/lib/communities/facts-ask.js';
 import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
@@ -401,16 +401,28 @@ async function main() {
   ))
     dropped.set(d.community_id, [...(dropped.get(d.community_id) ?? []), d.line]);
   if (APPLY) await wordRows(sb, kept, new Map(wanted.map((c) => [c.id, c.name])));
+  // A place asked for its facts whose answer held none prints none (phase1342):
+  // a place has its newest answer and no other, so what its page held before
+  // the ask does not stay on it.
+  const askedAndNone = await factsAskedAmong(
+    sb,
+    'community',
+    wanted
+      .filter((c) => !kept.has(c.id) && (c.profile as StoredCommunityProfile | null)?.facts)
+      .map((c) => c.id),
+  );
   const facts = new Map<string, OwnFacts>();
   for (const c of wanted) {
     const rows = kept.get(c.id);
-    // Not worded, or nothing kept: the page keeps the facts it has, less what was dropped on /review.
+    // Not worded, or never asked: the page keeps the facts it has, less what was dropped on /review.
     const page =
       (rows && factsOfPage(rows, dropped.get(c.id))) ??
-      withoutDropped(
-        (c.profile as StoredCommunityProfile | null)?.facts ?? { good: [], watch: [] },
-        dropped.get(c.id) ?? [],
-      );
+      (askedAndNone.has(c.id)
+        ? { good: [], watch: [] }
+        : withoutDropped(
+            (c.profile as StoredCommunityProfile | null)?.facts ?? { good: [], watch: [] },
+            dropped.get(c.id) ?? [],
+          ));
     if (page && page.good.length + page.watch.length > 0) facts.set(c.slug, page);
   }
 
