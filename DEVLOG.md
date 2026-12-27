@@ -41,6 +41,8 @@ rotation, not on the way in.
 
 **Found**: of 842 facts of the 117 communities asked by version 1 when I counted, 13 were `left_out: 'rule'`: 7 for length, 6 for a bus or rush hour read as a drive.
 
+**phase1351.1**, the same hour: counted again before anything was put back, 31 facts were off by a rule, and one of them, "Get 30 minutes of repair work each month", still was: any count of minutes read as a drive. `DRIVE_TIME` now names travel — minutes to, from, away, downtown, in traffic, of a drive, a walk, a ride — and takes minutes of anything else.
+
 **Next steps** (this session): merged and deployed first — the old schema refuses a whole profile for one long line; then the reference worktree pulled, the rows marked `rule` that the rules now take set back to none, and the pages of their communities written again.
 
 ## 2026-12-27 08:14 UTC — phase1350: /review's Versions tab is laid out as the pipeline is — a row a step, a column a level

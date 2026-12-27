@@ -287,14 +287,18 @@ OUTPUT — JSON only, no fences, no preamble
 /** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */
 const PORTAL = /zillow|redfin|realtor\.com|(?:\/\/|\.)homes\.com|trulia|(?:\/\/|\.)compass\.com/i;
 /**
- * A drive told in minutes, which the page's own figures say: "12 min to I-85",
- * "77 minutes downtown". Not how often a bus comes ("every 15 minutes", "40
- * minutes apart"), and not that a road is slow at rush hour: until phase1351
- * both were read as drives, and six facts of the first 842 were off their
- * pages for it.
+ * A drive, a walk or a ride told in minutes, which the page's own figures say:
+ * "12 min to I-85", "77 minutes downtown", "a 20-minute drive". Not how often
+ * a bus comes ("every 15 minutes", "40 minutes apart"), not that a road is slow
+ * at rush hour, and not minutes of anything else ("30 minutes of repair work
+ * each month"): until phase1351 every one of these was read as a drive, and
+ * facts were off their pages for it.
  */
-const DRIVE_TIME =
-  /(?<!\bevery\s)\b\d+[\s-]*(?:min|mins|minutes?)\b(?!\s+(?:or (?:more|so)\s+)?apart)/i;
+const MINUTES = '\\d+[\\s-]*(?:min|mins|minutes?)\\b';
+const DRIVE_TIME = new RegExp(
+  `\\b${MINUTES}[\\s-]*(?:drive|walk|ride|commute|away|to\\b|from\\b|downtown|in traffic|by (?:car|foot|bike))|\\b(?:drive|walk|ride|commute)s? (?:of |is |takes )?(?:about |around |under )?${MINUTES}`,
+  'i',
+);
 /** The amenities every swim-and-tennis community lists — said by the page's own figures. */
 const USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
 const NOT_SAID =
