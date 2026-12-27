@@ -716,11 +716,11 @@ describe('the versions of what decides a place’s content', () => {
   });
 
   it('counts a wording that asks the same of the part as no version of its own', () => {
-    // Five wordings of the research prompt only changed how the facts were asked (owner 2026-12-26).
+    // Six wordings of the research prompt only changed what of the facts was asked in it (owner 2026-12-26).
     expect(currentVersion('research')).toBe(7);
-    expect(versionsOf('research').at(-1)?.same?.length).toBe(5);
+    expect(versionsOf('research').at(-1)?.same?.length).toBe(6);
     // How the facts are asked and worded is one track, and its history is there.
-    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4]);
+    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4, 5]);
     expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);
   });
 

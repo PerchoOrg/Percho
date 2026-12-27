@@ -55,6 +55,11 @@ export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said 
  * ten communities (phases 1281 and 1286): naming what to look for did not
  * narrow what came back, and an open question took real estate agents' own
  * pages for its sources.
+ *
+ * The age rule is asked for here since phase1335 (owner 2026-12-26: 「年龄限制也
+ * 应该在facts里不要放在research里了」); the research had asked it, and its answer
+ * was on no page. How much the dues are, and that they differ from home to
+ * home, went out the same day: his first two "不要" on `/demos/facts-review-v1`.
  */
 const FACTS_ASK = `Up to ${OWN_LINES_MAX} things the place itself has that its neighbours do not ("good"), and
 up to ${OWN_LINES_MAX} an owner lives with ("watch"), the most telling first in each — limits on
@@ -63,17 +68,24 @@ a second association with dues of its own, a road or a rail line at an edge,
 one way in and out. Each is a fact about the PLACE in 34 characters or fewer,
 no full stop ("Private 200-acre lake", "Pool is a private club"), with one
 plain sentence of why (120 characters at most) and the page that says it.
-Never who lives there, crime, how good the schools are, a price, a home's size
-or age, a drive time, or the usual amenities (a pool, a clubhouse, tennis
-courts). Never call a school "zoned" for or "assigned" to the place: say how
-near it is. A listing portal's page (Zillow, Redfin, Realtor.com, Homes.com,
-Compass) is not a source. Fewer is fine, none is fine; never guess.
+Never who lives there, crime, how good the schools are, a price, how much the
+HOA dues are, a home's size or age, a drive time, or the usual amenities (a
+pool, a clubhouse, tennis courts). Never call a school "zoned" for or
+"assigned" to the place: say how near it is. A listing portal's page (Zillow,
+Redfin, Realtor.com, Homes.com, Compass) is not a source. Fewer is fine, none is fine; never guess.
 Look for each of these in turn, and write down what the pages say of it:
+- whether the community has an age rule (55+, "active adult", housing for older
+  persons): how old a resident must be, and for how many in the home or which
+  section, where the page says so; what it does not say is not mentioned. It is
+  a rule of the place, the one thing about who may live there that is said, and
+  it comes first under "watch". Only from the community's, its association's or
+  its builder's own page, never from the name or the brand
 - whether the community itself limits renting a home out: a cap, a shortest
   lease, a wait before an owner may. Its own rule, not the city's law
 - whether homes are still being built, by whom, and what is planned next to it
-- what the HOA dues take care of (the lawn, outside walls, the roof, internet)
-  and whether they differ by section or by type of home
+- what the HOA dues take care of (the lawn, outside walls, the roof, internet),
+  and for which homes where it is not all of them. Not how much the dues are,
+  nor that some homes pay more than others
 - what costs extra: a club, golf, the pool, a boat slip, a fee at the sale
 - what neighbours do together all year: a swim team, a tennis league, clubs,
   events

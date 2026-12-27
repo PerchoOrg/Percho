@@ -91,7 +91,7 @@ A version is a change that makes the part come out otherwise. A wording that
 asks the same of the part — it moved something to a step of its own, or
 tightened a rule that is also held where the part is read — is kept under the
 version it belongs to (`same` in `versions.ts`) and is no version: the
-research prompt's five wordings that only changed how the facts were asked
+research prompt's six wordings that only changed what of the facts was asked
 inside it are version 7. So a place below a track's newest version is always
 a place whose part would come out otherwise today. How a level's facts are
 asked for and how they are put in plain words are one track (`facts`,

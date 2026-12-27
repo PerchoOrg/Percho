@@ -123,6 +123,12 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
         en: 'The facts are no longer asked for here: they are an ask of their own.',
         zh: '这里不再问 facts，改成单独问一次。',
       },
+      {
+        key: 'fd9a7ee',
+        since: '2026-12-27',
+        en: 'The age rule of a 55+ community is no longer asked for here: it is one of the facts.',
+        zh: '55+ 社区的年龄规定不再在这里问，改到 facts 里。',
+      },
     ],
   },
 ];
