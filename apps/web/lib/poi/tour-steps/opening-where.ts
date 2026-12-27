@@ -1,6 +1,6 @@
 import { insideLimits } from '@/lib/cities/region';
 /**
- * `where` step (phase1365): the first line of the film a run holds, written
+ * `where` step (phase1367): the first line of the film a run holds, written
  * again to say where its community sits. See `tour-orchestrator/opening-where.ts`.
  *
  *   pnpm tour <slug> --run <id> --steps where,generate,assemble --off-air

@@ -28,6 +28,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:32 UTC — phase1367: a step that says where a community sits in the first line of a film on show and changes nothing else — built, tried on the thirty that sell most, four cut off air (`/demos/where-first-line-v1`); run on no film on show
+
+**Owner**, of the films on phones against research v8: 「我们是按照销量做的先后 线上的很重要 如果v8好 那就得重做 如果唯一的区别是那一句话就单独跑那一句话？」, and of building it: 「做」. Part: the lines (lines layer), a track of its own, `lines.where` v1. No film on show is touched; the cuts are of trial copies.
+
+**The step** (`pnpm tour <slug> --run <id> --steps where,generate,assemble`; `tour-steps/opening-where.ts`, `tour-orchestrator/opening-where.ts`):
+- *One sentence.* Of the film's first line, the sentence that names the community (else its first) is written again; what stands before and after it, and every other line, is put back by code. Asked for the whole line, the writer ran three sentences of Windward's into one and wrote "Oct." for October in Ansley Park's.
+- *Off the map.* What it may say is computed, not remembered: the county (`communities.county`), whether the point lies inside the limits of the city in its address or of another (`cities.boundary`, all 168 held), the three cities to name (the nearest, the address's own, the next), which way each lies and how far in a straight line. No research is read and none is asked: research had put Halcyon seven miles from Park Meadows, where it is 3.3. Road miles were tried and dropped: OpenStreetMap's free router turned away most calls of twenty films.
+- *Held to it by code*, sent back up to the plan's tries and then not said at all (the film stays as it is): the county must be said; no capitalised name that neither the old sentence nor the map gave; a city on its right side of the place (`wrongWay`: "west of Acworth" against which way Acworth lies, an eighth of the compass allowed); no minutes, no "downtown" or "square" of a city's centre; the old sentence's words still there; no more words than there is room for.
+- *Room.* The stills under the first line are held as long as its words need (`roomForLines`, six seconds a still at most), every later line's times move by as much, and the film may not end past ninety seconds — or past its own length where it runs longer today (`roomToSay`). Tuxedo Park's thirteen words had made 88 seconds 93.5. No room for five words: not said.
+- *Again, not twice.* The line and the stills as they were are kept on the run (`narration.opening_was`); a second run starts from them.
+
+**Tried** (nothing kept): the thirty films on phones that sell most, by the step's own functions. 23 said, none refused by the checks, 7 with no room. Read: natural where there is room for ten words or more ("At Sugarloaf Country Club in Gwinnett County, east of Duluth, the week starts…"; "BridgeMill has a Canton address but sits outside the city, near Holly Springs in Cherokee County." in an earlier round); squeezed where there is room for five to seven (Tuxedo Park's hangs off its sentence after a dash); for a neighbourhood inside Atlanta the map gives "Atlanta, Fulton County, near Brookhaven" and no district — true, and less than a local would say. 63 sentences over three rounds, 29 of them naming a side of a city: none on the wrong side.
+
+**Cut, off air** (trial copies of the on-show runs of the five that sell most; `--steps where`, then `generate,assemble --off-air`): Chastain Park 80 → 80 s, Big Canoe 87 → 89, Tuxedo Park 88 → 90, Windward 91 → 91; Kirkwood has one still under its first line and no room. Each cut checked against the film on show: the first line voiced is the new one, every other line the same, the same photographs in the same order. I have not listened to them. The trial runs' stamps are deleted; the runs and their four cuts remain, marked `trial` and off air.
+
+**Measured for the whole** (585 films on phones with a cut and a first line; 63% run 85 to 90 seconds): within ninety seconds 383 have room (208 of them for five to nine words), 202 have none; with four seconds more allowed, 484 and 101 — 100 of those with one still under the line. The ask is 1,800 tokens and 8 s (86 asks); a film's clips and cut 80 to 90 s; the voice went 167 times today without refusal.
+
+**Decisions**: straight-line miles, said as "about N miles"; the cities' centres are `cities.lat/lng`, so a city is named as a city and never as a downtown. `lines.told` on main had moved to v9 under this branch (phase1347, the short prompt): it carries `whereBlock` as it was, nothing of this step touches it.
+
+**Not done, and his to say**: whether a film may run to 94 seconds for this sentence; and the run itself — I offered a page of every new first line for him to strike before anything is voiced, then by sales from the top. The four other languages of the first line are to be written by the same run.
+
+**Drivers**, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`where-trial.mts`, `where-cuts.mts`, `room.mts`, `cut-check.mjs`, `build4.py`).
+
+---
+
 ## 2026-12-27 11:24 UTC — phase1366: a community's nearby page is the film's places and the ones research named; nothing fills it — ON MAIN on his word
 
 **Objective**: owner 2026-12-27, of research's AROUND list (`community-tour-prompt.ts`, up to 25 places for the page after a film): 「没人用我们还要他在第一步干啥 这难道不是浪费吗」; then, of the `around` step's map search: 「干脆就都别补，research 里如果没有拿到，那说明它就没有价值 … 单独去补，反而觉得大家都一样」. Part: `around` (page layer), a community's. No prompt is changed, no film is planned again.

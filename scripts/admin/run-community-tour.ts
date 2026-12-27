@@ -68,7 +68,7 @@
  *                      # written from facts (phase1162); --liked <file> keeps lines
  *   pnpm tour windward --run <id> --steps where,generate,assemble --off-air
  *                      # the run's film with its FIRST line written again to say where the
- *                      # community sits; every other line and every photo kept (phase1365)
+ *                      # community sits; every other line and every photo kept (phase1367)
  *   pnpm tour windward --steps research,resolve,photos --fresh   # research again; without
  *                      # --fresh a community researched before keeps that research (phase707)
  *                      # FMLS galleries even though the community has photos of its own
@@ -139,7 +139,7 @@ const ALL_STEPS = [
   'retell',
   // The first line of the film a run holds, written again to say where the
   // community sits; every other line and every photo kept
-  // (`tour-steps/opening-where.ts`, phase1365). Community only; by name, not in `film`.
+  // (`tour-steps/opening-where.ts`, phase1367). Community only; by name, not in `film`.
   'where',
   'generate',
   // The Explore page and the card's figures, and the check that they are all
