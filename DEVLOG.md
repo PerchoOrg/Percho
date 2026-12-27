@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 00:40 UTC — phase1333: a city's and a metro area's line on /review opens its research; a city only researched says so
+
+**Objective**: owner: 「admin review 页面，城市和都会区的项目不能点击，不能看到 prompt 和对应的 research 结果，还有 fact，你去修一下」, then 「调研和制作中有什么区别，我不是很明白」.
+**Found**
+- `PlaceTable` linked a line only where `p.level === 'community'` (phase1309), and what it opened (`newestResearchRun`, `readAnswers`) read `community_tour_runs` alone. The prompts and answers were there all along: every researched city and area keeps both.
+- His second question was a wrong label. `readPlaceStates` made a community and an area `researched` until a run is past `researching`, and a city `begun` as soon as it had a run at all. Since phase1331 that was 95 cities under 「制作中」 with nothing but research. Now one rule at the three levels (CLAUDE.md §11.6): cities read 55 on show, 95 researched, 0 begun, 16 not started.
+**Actions**
+- `lib/review/wider-research.ts`: a city's answer (highlights, differentiators, trade-offs, homes, storytelling, everyday places, schools) and an area's (parts, figures, places by chapter) read into one thing, titled lists of lines; the place's facts come from `city_facts` / `metro_area_facts`, less the marked. `_components/WiderResearch.tsx` draws it on the card a community's research has (`ResearchCard`, taken out of `ResearchList`).
+- `newestResearchRun` takes the level. `coverage-read.ts` reads a city run's status and answer. `film:queue --coverage` and `--cities` say "researched" for a city.
+- A line under the figures says what each state means, in both languages.
+**Decisions**
+- A city's or an area's version is its stamp's, as its line in the table has it; only a community's is read off the prompt (`research-versions.ts`).
+- Facts here are read only: they are marked under a board. A place never asked says "not asked for yet" — 3 cities and the 2 areas have been — which is not "none found".
+- The facts' own prompt is not shown at any level: it is not kept on the run.
+**Checked**: `pnpm check` green. The new readers over production, reads only: all 150 cities on the list with research and both areas open with a prompt, a date and places, the ten oldest shapes too. The changed parts drawn from that data to a static page and looked at. NOT opened signed in: making a sign-in link for his account was refused by auto mode.
+**Next steps**: he opens a city and an area on percho.co/review. The table is kept ten minutes, so the new counts can lag a deploy by that much.
+
 ## 2026-12-26 22:26 UTC — phase1330.1: OTA — the page after a film's two large buttons at its foot; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 
 **Owner**: 「更新」, to 「你回 ota，我就只发最后一页这两个按钮的改动，不带抽屉」.

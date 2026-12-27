@@ -7,6 +7,7 @@
 import type { Maker, Start } from '@/lib/content/parts';
 import type { MakeState } from '@/lib/review/production';
 import type { Level } from '@/lib/review/queue-view';
+import type { SectionKey } from '@/lib/review/wider-research';
 import type { ReviewLang } from './words';
 
 export interface MakeWords {
@@ -23,6 +24,8 @@ export interface MakeWords {
   behind: (n: number) => string;
   levels: Record<Level, string>;
   states: Record<MakeState, string>;
+  /** What each of them means, under the figures. */
+  statesHint: string;
   listed: string;
   ofFmls: (pct: string) => string;
   counted: (day: string) => string;
@@ -41,6 +44,11 @@ export interface MakeWords {
   open: string;
   close: string;
   noResearch: string;
+  /** A city's or a metro area's research (`WiderResearch.tsx`). */
+  officialSite: string;
+  noOfficialSite: string;
+  factsNotAsked: string;
+  sections: Record<SectionKey, string>;
   everyState: string;
   versionsHint: string;
   prompt: string;
@@ -105,6 +113,8 @@ const en: MakeWords = {
     board: 'On a board',
     show: 'On show',
   },
+  statesHint:
+    'Researched: only the research is done, no film is begun. Begun: past the research — finding photos, choosing shots — with no board yet, or stopped on the way. On a board: a board is with you, or being fixed or rendered.',
   listed: 'On the list',
   ofFmls: (pct) => `${pct} of FMLS sales`,
   counted: (day) => `counted ${day}`,
@@ -122,6 +132,22 @@ const en: MakeWords = {
   open: 'Research',
   close: 'Close',
   noResearch: 'No research is kept for this place.',
+  officialSite: 'Official site:',
+  noOfficialSite: 'No official site found',
+  factsNotAsked: 'Facts · not asked for yet',
+  sections: {
+    story: 'How the film could tell it',
+    apart: 'What sets it apart from its neighbours',
+    tradeoffs: 'What living there trades off',
+    housing: 'Its homes',
+    places: 'Places for the film',
+    known: 'Everyday places, for its page',
+    schools: 'Schools',
+    compared: 'Compared with',
+    skipped: 'Kinds left out, and why',
+    parts: 'How the area divides',
+    figures: 'Figures for the film',
+  },
   everyState: 'All',
   versionsHint:
     'Every prompt and rule set that decides content, a line each. A version is a change that makes the part come out otherwise; a rewording that asks the same is listed under its version. “On show” counts places whose film is on show, by the run that film was cut from; “All places” adds the ones on older versions after the +.',
@@ -184,6 +210,8 @@ const zh: MakeWords = {
     board: '有 board',
     show: '已上线',
   },
+  statesHint:
+    '已调研：只做完调研，片子还没开始。制作中：调研之后的步骤已经开始（找照片、选镜头），但还没出 board，或者停在半路。有 board：在等你审，或正在换照片、渲染。',
   listed: '名单',
   ofFmls: (pct) => `占 FMLS 成交额 ${pct}`,
   counted: (day) => `${day} 统计`,
@@ -201,6 +229,22 @@ const zh: MakeWords = {
   open: '调研结果',
   close: '收起',
   noResearch: '这个地方没有保存的调研。',
+  officialSite: '官方网站：',
+  noOfficialSite: '没找到官方网站',
+  factsNotAsked: 'Facts · 还没有问过',
+  sections: {
+    story: '片子可以怎么讲',
+    apart: '和周边城市有什么不同',
+    tradeoffs: '住在这里要权衡的',
+    housing: '住宅',
+    places: '片子用的地方',
+    known: '日常去处（放在页面上）',
+    schools: '学校',
+    compared: '拿来比较的城市',
+    skipped: '没放的种类和原因',
+    parts: '都会区怎么分片',
+    figures: '片子用的数据',
+  },
   everyState: '全部',
   versionsHint:
     '每一个决定内容的 prompt 和规则，一行一项。「版本」指做出来的东西会不一样的改动；只是换措辞、结果一样的，列在所属版本下面，不单独算。「已上线」只数片子在线上的地方，按那部片子所用的那次 run 算；「全部地方」里 + 后面是还在旧版本上的。',

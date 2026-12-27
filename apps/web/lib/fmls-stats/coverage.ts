@@ -118,7 +118,7 @@ export function coverageLines(kind: 'community' | 'city', c: KindCoverage): stri
     row('on show', c.show),
     row('on a board', c.board),
     row('begun', c.begun),
-    ...(kind === 'community' ? [row('researched', c.researched)] : []),
+    row('researched', c.researched),
     row('not started', c.notStarted),
     c.ladder.length > 0
       ? `  on show reaches ${c.ladder.map((s) => `${percent(s.to)} with ${s.more} more`).join(', ')}`

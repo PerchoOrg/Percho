@@ -21,6 +21,7 @@ import { type TrackKey, currentVersion } from '@/lib/content/versions';
 import type { KindCoverage, TargetState } from '@/lib/fmls-stats/coverage';
 import { readCoverage } from '@/lib/fmls-stats/coverage-read';
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
+import { idColumnOf, runsTableOf, tourScopeOf } from '@/lib/poi/tour-steps/scope';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import { readAllPages } from '@/lib/supabase/paginate';
 import type { Level } from './queue-view';
@@ -293,12 +294,17 @@ export async function readProduction(sb: TourDb): Promise<Production> {
   };
 }
 
-/** The newest answered research run of a community: what its line in the table opens. */
-export async function newestResearchRun(sb: TourDb, communityId: string): Promise<string | null> {
+/** The newest answered research run of a place: what its line in the table opens. */
+export async function newestResearchRun(
+  sb: TourDb,
+  level: Level,
+  placeId: string,
+): Promise<string | null> {
+  const scope = tourScopeOf(level);
   const { data } = await sb
-    .from('community_tour_runs')
+    .from(runsTableOf(scope))
     .select('id, ok:step_results->agent_research->agents->gemini_a->ok')
-    .eq('community_id', communityId)
+    .eq(idColumnOf(scope), placeId)
     .order('created_at', { ascending: false })
     .limit(10);
   const rows = (data ?? []) as unknown as Array<{

@@ -74,8 +74,13 @@ export async function readPlaceStates(sb: TourDb): Promise<PlaceStates> {
         .order('id')
         .range(from, to),
     ),
-    all<{ city_id: string }>((from, to) =>
-      sb.from('city_tour_runs').select('city_id').order('id').range(from, to),
+    // Few enough (184 on 2026-12-26) to ask about their research in the same read.
+    all<{ city_id: string; status: string; ok: boolean | null }>((from, to) =>
+      sb
+        .from('city_tour_runs')
+        .select('city_id, status, ok:step_results->agent_research->agents->gemini_a->ok')
+        .order('id')
+        .range(from, to),
     ),
   ]);
 
@@ -102,7 +107,8 @@ export async function readPlaceStates(sb: TourDb): Promise<PlaceStates> {
   for (const f of films) community.set(f.community_id, 'show');
 
   const cityState = new Map<string, TargetState>();
-  for (const r of cityRuns) cityState.set(r.city_id, 'begun');
+  for (const r of cityRuns) if (r.ok === true) cityState.set(r.city_id, 'researched');
+  for (const r of cityRuns) if (r.status !== 'researching') cityState.set(r.city_id, 'begun');
   for (const b of boards) if (b.city_id) cityState.set(b.city_id, 'board');
   for (const f of cityFilms) cityState.set(f.city_id, 'show');
   const city = new Map<string, { state: TargetState; row: boolean; id?: string }>();

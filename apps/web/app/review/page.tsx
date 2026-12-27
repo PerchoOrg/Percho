@@ -21,6 +21,7 @@ import {
 import { newestResearchRun, readProduction } from '@/lib/review/production';
 import { narrow, pageOf, queueHref, readParams } from '@/lib/review/queue-view';
 import { countToMake, readAnswers } from '@/lib/review/research';
+import { readWiderResearch } from '@/lib/review/wider-research';
 import { createServiceClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
@@ -28,17 +29,20 @@ import { redirect } from 'next/navigation';
 import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
 import {
+  FACTS_TRACK,
   MAKE_PAGE,
   MakeTabs,
   PipelineTable,
   PlaceFilter,
   PlaceTable,
+  RESEARCH_TRACK,
   Standing,
   VersionsTab,
 } from './_components/Production';
 import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
 import { ResearchList } from './_components/ResearchList';
+import { WiderResearch } from './_components/WiderResearch';
 import { makeWordsOf } from './make-words';
 import { readReviewLang } from './read-lang';
 import { type ReviewWords, wordsOf } from './words';
@@ -271,11 +275,16 @@ export default async function ReviewPage({
         (!typed || p.name.toLowerCase().includes(typed)),
     );
     const cut = pageOf(list, params.page, MAKE_PAGE);
-    // A community's line opens its research: the prompt it was asked with and what came back.
+    // A place's line opens its research: the prompt it was asked with and what came back.
     const opened = params.one ? ofLevel.find((p) => p.id === params.one) : undefined;
-    const run = opened?.id ? await newestResearchRun(sb, opened.id) : null;
-    const details = run ? await readAnswers(sb, [run]) : new Map();
+    const run = opened?.id ? await newestResearchRun(sb, level, opened.id) : null;
+    const details = run && level === 'community' ? await readAnswers(sb, [run]) : new Map();
     const detail = run ? details.get(run) : undefined;
+    const wider =
+      run && opened?.id && level !== 'community'
+        ? await readWiderResearch(sb, level, opened.id, run)
+        : null;
+    const stands = opened?.id ? (data.stamps[`${level}:${opened.id}`] ?? {}) : {};
     return (
       <>
         {tabs}
@@ -298,6 +307,16 @@ export default async function ReviewPage({
                 details={details}
                 now={now}
                 w={w}
+              />
+            ) : wider ? (
+              <WiderResearch
+                name={opened.name}
+                version={stands[RESEARCH_TRACK[level]]}
+                research={wider}
+                factsAsked={stands[FACTS_TRACK[level]] !== undefined}
+                now={now}
+                w={w}
+                mw={mw}
               />
             ) : (
               <div className="rounded-[10px] border border-line bg-surface px-3 py-3 text-ink2 text-sm">

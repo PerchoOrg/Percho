@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
+- Admin, Review: in "To make", a city's or a metro area's name now opens its research, as a neighborhood's does: the question it was asked in full and its version, what came back with its sources, and its facts where they have been asked for
+- Admin, Review: a city whose research is done and whose tour has not been started is counted as "Researched". 95 cities were shown as "Begun". A line under the figures says what each word means
 - App: when a tour ends, two large buttons, Explore and Homes for sale (Communities, for a city), stay at the bottom of the card, in reach while you look through the places nearby. They were above the photos and easy to miss. On phones now: it arrives the second time the app is opened
 - The review console's Versions tab is one table now: a line for each thing that decides content, the version it is at, when that began, what it changed, and how many places are on it or behind it. A change that only reworded a question without changing what comes back no longer counts as a version, and how a place's facts are asked and worded is one line instead of two
 

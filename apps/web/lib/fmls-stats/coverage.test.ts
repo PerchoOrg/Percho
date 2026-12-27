@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type CoverageTarget, coverageLines, coverageOf, percent } from './coverage';
-import { coverageRows } from './coverage-read';
+import { coverageRows, readPlaceStates } from './coverage-read';
 
 const t = (
   overallRank: number | null,
@@ -84,18 +84,55 @@ describe('coverageOf', () => {
 });
 
 describe('coverageLines', () => {
-  it('prints a kind’s coverage, research only where there is research ahead', () => {
+  it('prints a kind’s coverage, a line for each place it can stand', () => {
     const c = coverageOf([t(1, 0.857, 'show'), t(2, 0.05, 'none')]);
     expect(coverageLines('city', c)).toEqual([
       'cities: 2 on the list hold 90.7% of what FMLS sells in a year',
       '  on show          1   85.7%',
       '  on a board       0    0.0%',
       '  begun            0    0.0%',
+      '  researched       0    0.0%',
       '  not started      1    5.0%',
       '  on show reaches 90.0% with 1 more, 90.7% with 1 more',
     ]);
     expect(coverageLines('community', c)[4]).toBe('  researched       0    0.0%');
     expect(percent(0.2189)).toBe('21.9%');
+  });
+});
+
+describe('readPlaceStates', () => {
+  /** A database whose tables hold these rows, whatever is asked of them. */
+  const db = (tables: Record<string, unknown[]>) => {
+    const from = (table: string) => {
+      const query: Record<string, unknown> = {
+        range: (a: number, b: number) =>
+          Promise.resolve({ data: (tables[table] ?? []).slice(a, b + 1), error: null }),
+      };
+      for (const m of ['select', 'order', 'eq', 'is', 'neq', 'in']) query[m] = () => query;
+      return query;
+    };
+    return { from } as unknown as Parameters<typeof readPlaceStates>[0];
+  };
+
+  it('has a city researched until a later step begins its film, as a community is', async () => {
+    const { city } = await readPlaceStates(
+      db({
+        cities: ['Jasper', 'Rome', 'Macon', 'Athens'].map((name) => ({ id: name, name })),
+        city_tour_runs: [
+          { city_id: 'Jasper', status: 'researching', ok: true },
+          { city_id: 'Rome', status: 'researching', ok: null },
+          { city_id: 'Macon', status: 'tagging', ok: true },
+          { city_id: 'Athens', status: 'assembled', ok: true },
+        ],
+        city_tour_assemblies: [{ city_id: 'Athens' }],
+      }),
+    );
+    expect([...city].map(([name, c]) => [name, c.state])).toEqual([
+      ['jasper', 'researched'],
+      ['rome', 'none'],
+      ['macon', 'begun'],
+      ['athens', 'show'],
+    ]);
   });
 });
 
