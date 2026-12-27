@@ -142,7 +142,7 @@ export const TRACKS = {
       {
         v: 6,
         key: '7fe3980',
-        since: '2026-12-27T05:30',
+        since: '2026-12-27T04:00',
         en: 'What a buyer would only learn after six months there: the kind of place decides what is looked for first; four questions (is it mine to use, what a day runs into, what changes in three years, what one can do only here); a fact is written only if it is a surprise, a delight, a dealbreaker, daily or money.',
         zh: '问「住了半年才会发现什么」：先分小区类型，每类先找它特有的；四个必问（看着有的能不能用、每天会碰到什么、三年后还是不是这样、只有这里才有的体验）；每条要算得上意外、心动、劝退、日常或花钱之一才写。',
       },
