@@ -212,6 +212,15 @@ describe('the good and the not so good (phase1347)', () => {
     ]);
   });
 
+  it('says where the community sits, as main’s prompt does', () => {
+    const where = {
+      sits: 'Unincorporated Cobb, by Vinings.',
+      places: [{ name: 'Vinings', miles: 2 }],
+    };
+    expect(scriptPrompt({ ...slim, where })).toContain('WHERE IT SITS');
+    expect(scriptPrompt(slim)).not.toContain('WHERE IT SITS');
+  });
+
   it('sends back a district’s word for its schools', () => {
     const got = readScript(
       script([first, { stop: 2, text: 'Both are in the same school cluster.', pictures: ['p3'] }]),

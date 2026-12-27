@@ -429,7 +429,7 @@ The stops in film order. Round brackets are pictures, by what they show; square 
 
 THE NEIGHBORHOOD AS A WHOLE:
 ${hood}
-${
+${whereBlock(ask.where)}${
   ask.own?.length
     ? `
 ${OWN_HEAD(ask.name)}
