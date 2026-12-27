@@ -28,6 +28,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:21 UTC — phase1338: a place's card on the map opens on the communities near it, with one line to Google; the last page's two buttons say what they open (built, no OTA)
+
+**Objective**: owner 2026-12-26, on the update of phase1330.1: 「感觉explore什么不明确 并且communities 也不是很明白」; on `/demos/last-page-v2`: 「附近别的社区+google的入口 都要怎么样？」 — its 1, which holds both.
+
+**Actions — server**:
+- `lib/communities/near-places.ts` (tests): for every place of an around answer, the communities on show within three miles, nearest first, six at most, and each one's card price. The set is `fetchCommunityListCards`, what Search and the map hold; the price is the card's own (`communityPriceCell`, `glance.ts`' figure, now exported and given its four parts of a profile).
+- `around.ts`: a place carries `near` (slug, distance) and `address`; the answer carries `nearCommunities`, each once. A failed read is said and leaves them out, not the page. Both the community's and the city's page. Windward's answer 14 → 33 KB before compression.
+- `PHOTO_SIZES.coverWide`, 420 × 315 of a community's cover.
+**Actions — app**:
+- `components/community/PlaceSheet.tsx` in place of `PlaceCard`: a tap or a pull up opens it, a tap on it, on the map or a pull down folds it. Shut it says what a tap gives ("Communities near it, $555K – $1M"). With no community near, the tap goes to Google.
+- `/around/[slug]`: opened, the map moves to the place and the four nearest, in the part of it that shows (`frameBetween`), with their prices as marks; a mark or a tile opens that community.
+- The buttons: "Explore this community" / "16 homes for sale", "Explore this city" / "Communities in this city", two lines at 16 pt, no name. The homes are the card's own count.
+- Eight rows in `lang-words/cards.ts`.
+
+**Decisions**:
+- Google is its SEARCH page for the name and the address, not Google Maps' page: without the Maps app installed a Maps link said "the address is invalid" in the app's browser, and put "better on the app" over the place in Safari. The search page has the photographs, reviews, hours and directions at once, and opens inside the app.
+- Not built, though the demo said it: a school's state rank and an event on the card. Both would have to be matched to the place by name, and a wrong match is a wrong fact.
+- A school's card says which communities are near it, never which it serves.
+
+**Checks**: `pnpm check` green. In a simulator build of this branch against a local server (iPhone 17e): the card opened, folded all three ways, its row, a price mark (Cambridge's page, and back to the card still open), Google inside the app; a school's card; both last pages. Every one of the 33 places on Windward's page and the 34 on Alpharetta's has communities near it, all with a price. Not run: Android, VoiceOver.
+
+**Next steps**: 「更新」 for the phones — narrow, without the drawer (phase1326, on hold). Seven of Windward's 33 sentences are still the fallback ("Well regarded nearby: 4.5 from 1438 reviews").
+
 ## 2026-12-27 04:12 UTC — phase1336.1: the facts trial's page reads in Chinese, and the new ask has a Chinese rendering beside it (`/demos/facts-ask-v3`)
 
 **Objective**: owner, of the page: 「给我review中文版本的」.

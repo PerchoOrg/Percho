@@ -178,6 +178,7 @@ import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { homesButtonWords } from "../../lib/feed/place-deck";
 import { filmEdge } from "../../lib/gesture/drawer";
 import {
 	AGENT_TAP_TARGET,
@@ -1109,7 +1110,9 @@ export function CommunityFace({
 									more: {
 										target: EXPLORE_TAP_TARGET,
 										label: `Explore ${card.name}`,
-										word: "Explore",
+										words: cityFilm
+											? "Explore this\ncity"
+											: "Explore this\ncommunity",
 									},
 								}
 							: {})}
@@ -1121,8 +1124,10 @@ export function CommunityFace({
 											deck.label === "Homes"
 												? `Homes for sale in ${card.name}`
 												: deck.accessibilityLabel,
-										word:
-											deck.label === "Homes" ? "Homes for sale" : "Communities",
+										words:
+											deck.label === "Homes"
+												? homesButtonWords(card.homesForSale)
+												: "Communities\nin this city",
 										icon: deck.label === "Homes" ? "home" : "homes",
 									},
 								}

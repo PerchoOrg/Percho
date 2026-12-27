@@ -4,11 +4,14 @@ import {
 	alsoHereLine,
 	aroundRegion,
 	aroundStopAt,
+	frameBetween,
+	googleUrl,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
 	parseAround,
+	priceSpan,
 	ratingLine,
 	regionFrame,
 } from "./around";
@@ -274,5 +277,84 @@ describe("aroundStopAt", () => {
 		).toBe(0.9958);
 		expect(aroundStopAt({ ...around, kinds: [] }, undefined)).toBeUndefined();
 		expect(aroundStopAt(null, undefined)).toBeUndefined();
+	});
+});
+
+describe("what a place's card opens (phase1338)", () => {
+	const near = [
+		{ slug: "hillbrooke", distance: "1.1 mi" },
+		{ slug: "gone", distance: "1.2 mi" },
+		{ slug: "seven-oaks", distance: "1.7 mi" },
+	];
+	const community = (slug: string, price?: string) => ({
+		slug,
+		name: slug,
+		lat: 34.07,
+		lng: -84.2,
+		photoUrl: `https://x/${slug}.jpg`,
+		...(price ? { price } : {}),
+	});
+	const around = parseAround({
+		community: { name: "Windward" },
+		kinds: [
+			{
+				key: "outdoors",
+				label: "Outdoors",
+				places: [
+					{
+						...place("park", 34.0672, -84.2184),
+						address: "4780 Webb Bridge Rd",
+						near,
+					},
+				],
+			},
+		],
+		nearCommunities: [
+			community("hillbrooke", "$690K"),
+			community("seven-oaks", "$1M"),
+			{ slug: "bad" },
+		],
+	});
+	const park = around?.kinds[0]?.places[0];
+
+	it("puts each near community with its distance, and drops one not sent", () => {
+		expect(park?.near?.map((c) => [c.slug, c.price, c.distance])).toEqual([
+			["hillbrooke", "$690K", "1.1 mi"],
+			["seven-oaks", "$1M", "1.7 mi"],
+		]);
+	});
+
+	it("says their prices as a span, by what they are worth", () => {
+		expect(priceSpan(park?.near ?? [])).toBe("$690K – $1M");
+		expect(priceSpan((park?.near ?? []).slice(0, 1))).toBe("$690K");
+		expect(priceSpan([])).toBeNull();
+	});
+
+	it("finds the place on Google by its name and address", () => {
+		const url = new URL(
+			googleUrl({ name: "Joe's & Co", address: "1 Main St, Milton, GA" }),
+		);
+		expect(url.searchParams.get("q")).toBe("Joe's & Co, 1 Main St, Milton, GA");
+		expect(new URL(googleUrl({ name: "Joe's" })).searchParams.get("q")).toBe(
+			"Joe's",
+		);
+		expect(park?.address).toBe("4780 Webb Bridge Rd");
+	});
+
+	it("frames the points in the part of the map that shows", () => {
+		const map = { width: 390, height: 800, top: 100, bottom: 400 };
+		const points = [
+			{ lat: 34.0672, lng: -84.2184 },
+			{ lat: 34.09, lng: -84.19 },
+		];
+		const r = frameBetween(points, map)!;
+		for (const p of points) {
+			const y = 400 - ((p.lat - r.latitude) / r.latitudeDelta) * 800;
+			const x = 195 + ((p.lng - r.longitude) / r.longitudeDelta) * 390;
+			expect(y).toBeGreaterThanOrEqual(143);
+			expect(y).toBeLessThanOrEqual(357);
+			expect(x).toBeGreaterThanOrEqual(43);
+			expect(x).toBeLessThanOrEqual(347);
+		}
 	});
 });

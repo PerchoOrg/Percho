@@ -18,6 +18,9 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Homes: ['房子', '매물', 'Casas', 'Nhà'],
   Map: ['地图', '지도', 'Mapa', 'Bản đồ'],
   Explore: ['探索', '둘러보기', 'Explorar', 'Khám phá'],
+  // The two buttons on the page after a film: what is behind each, in two lines
+  'Explore this community': ['看看这个小区', '이 커뮤니티 둘러보기', 'Explorar esta comunidad', 'Khám phá khu dân cư này'],
+  'Communities in this city': ['这个城市的小区', '이 도시의 커뮤니티', 'Comunidades de esta ciudad', 'Khu dân cư ở thành phố này'],
   Highlights: ['亮点', '하이라이트', 'Lo mejor', 'Nổi bật'],
   // The parts of a city's film
   Overview: ['概况', '개요', 'General', 'Tổng quan'],
@@ -186,6 +189,12 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Tap to open the map': ['点开地图', '탭해서 지도 열기', 'Toca para abrir el mapa', 'Chạm để mở bản đồ'],
   'Also here: {x}': ['这里还有：{x}', '이곳에 함께: {x}', 'También aquí: {x}', 'Cũng ở đây: {x}'],
   '{n} mi from {x}': ['离 {x} {n} 英里', '{x}에서 {n}마일', 'a {n} mi de {x}', 'cách {x} {n} dặm'],
+  'Communities near it': ['附近的小区', '가까운 커뮤니티', 'Comunidades cercanas', 'Khu dân cư gần đó'],
+  'Communities near it, {n}': ['附近的小区，{n}', '가까운 커뮤니티, {n}', 'Comunidades cercanas, {n}', 'Khu dân cư gần đó, {n}'],
+  'Communities near it, {n1} – {n2}': ['附近的小区，{n1} – {n2}', '가까운 커뮤니티, {n1} – {n2}', 'Comunidades cercanas, {n1} – {n2}', 'Khu dân cư gần đó, {n1} – {n2}'],
+  'miles from {x}': ['离 {x} 的英里数', '{x}에서의 거리(마일)', 'millas desde {x}', 'số dặm từ {x}'],
+  'Photos, reviews and hours on Google': ['在 Google 看照片、评价和营业时间', 'Google에서 사진·후기·영업시간 보기', 'Fotos, reseñas y horarios en Google', 'Ảnh, đánh giá và giờ mở cửa trên Google'],
+  'Reviews and hours on Google': ['在 Google 看评价和营业时间', 'Google에서 후기·영업시간 보기', 'Reseñas y horarios en Google', 'Đánh giá và giờ mở cửa trên Google'],
   'Around {x}': ['{x} 周边', '{x} 주변', 'Cerca de {x}', 'Quanh {x}'],
   Around: ['周边', '주변', 'Alrededor', 'Xung quanh'],
   Loading: ['加载中', '불러오는 중', 'Cargando', 'Đang tải'],
