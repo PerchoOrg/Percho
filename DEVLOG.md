@@ -28,6 +28,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:55 UTC — phase1338.3: demo — the place's card with a sentence of what to do there, no second map, one way to Google (`/demos/last-page-v5`); what the data costs to get, and how the order is made
+
+**Owner**, on `/demos/last-page-v4`: B 「好一点 但是上面已经有地图的为什么要显示另一个地图？direction就够了？」; Directions and See on Google 「有什么区别」; 「我的问题是拿到这些数据花不花钱」; 「不要评分你如果确定附近的highlights ranking？你今天是怎么定的？」; 「这一句话应该告诉buyer 他们能做什么 而不是描述这个地点」.
+**Actions**: `/demos/last-page-v5` — B without the small map, one button ("Directions & reviews on Google": the search page has its own directions), the same card from the whole map. It loads v1 to v4: keep them.
+**Found — cost of getting it** (`places-ledger.jsonl`, Dec 13–26, list prices less the free calls): 11,378 searches ≈ $328, 12,191 photographs ≈ $78; sentences are the Codex plan's; the communities and prices are ours. Google's own figure for Maps, December to the 27th: $668.59 (`cloud_costs`).
+**Found — a cheaper way to a place by its name**: a text search for `places.id` ALONE is free without limit (Google's price page). `resolveCandidates` takes the first answer, so the id is enough to know whether the library holds the place; only a new one needs its details, $17 a thousand with 5,000 free a month, without a rating. Tried on 100 researched names, nothing written, nothing billed: 98 first answers right (five I first counted wrong were Fowler Park's own grounds, found exactly), 2 within the five. For those two weeks: 10,032 name searches ≈ $316 → at most ≈ $20 (6,191 places were new).
+**Found — the order today** (`groupAround`): a community's page reads no rating — the film's places, then the nearest to six a kind, chains after, big-box last. The rating decides who gets IN when research was short (`pickAround` 4.2 stars and 40 reviews, `pickFill` 4.3 and 50). A city's page orders by the number of reviews; by how many communities' films use the place, 24 of Alpharetta's 34 are the same.
+**Tried — the sentence**: starts with a verb, one or two things to do, 14 words, from what every community's run has written of the place; no "kids", "family" and the like; a school has none. Windward's 30 in one call of 15 seconds (`/tmp/percho-scratch/endpage/say.ts`, output in the demo's `say.js`); nothing written. 5,021 places have a sentence, 1,314 a rating for one somewhere.
+**Next steps**: his 「都做」 or by number: 1 the card in the app (in place of phase1338's; the OTA in `ota1338/` is not to be sent), 2 every sentence again — a new version of `around.notes`, its row in `versions.ts`, 3 ids first and no rating, and a city by our own films.
+
 ## 2026-12-27 05:46 UTC — phase1339.1: are the facts kept so far worth carrying into the new ask's pages? Measured on the ten: no
 
 **Objective**: owner, of filing by way B with what is kept: 「我觉得到现在为止facts还没有定型 旧的可能都用不了了 如果你能说服我可以reuse 我open to suggestion」, 「你来评测这一版对比 然后告诉我你的建议」; of a kept fact said again, 「替换说法如果对buyer来说更生动 那么旧的就不需要了」; of the check, 「留下」. Nothing built, nothing written to the database.
