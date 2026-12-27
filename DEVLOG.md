@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:27 UTC — phase1336.2: the facts trial judged — each fact, old and new, held against its page; what the new ask still gets wrong
+
+**Objective**: owner: 「你对比新旧 给出判断和建议」. Nothing built; the new ask is still parked on `phase1337/facts-six-months`.
+**Actions**: every fact of the ten communities, kept and new, given to Codex with its source page to be read and held against it (`verify.mts`, `round2-checked.json` in `~/.config/percho/session-notes/facts-six-months-2026-12-26/`; 20 runs, about 0.25M tokens). Then read by me, community by community.
+**Findings**:
+- No fact of either set was found false. Of those whose page opened: kept 47 of 67 wholly on the page (70%), 20 partly; new 53 of 75 (71%), 22 partly. The new ask does not invent more.
+- Where the new ones are "partly" is not where the kept ones are: a plan's state said further on than its page (toll lanes "began" where the page expects a spring start; sidewalk work "underway" where it is planned; lane closures "still" where they are possible), a touch added for the picture ("from home", "inside the gates"), one sum wrong ($1,261 for $1,286), and one rule of a city's minutes that name a street and not the neighbourhood (Westmont Preserve's 5% of homes to rent — to be read by a person before it is ever printed).
+- 33 of 86 new facts carry a year, 3 of 79 kept; 17 rest on a city's, a county's or an agency's page, 10 before.
+- By community: seven better (Kings Cove, Big Canoe, Sugarloaf, IveyBrooke, Westmont Preserve, Village at Deaton Creek, Inman Park), three even (Park Central, Old Fourth Ward, Wild Timber), none worse.
+- What five a side costs: Big Canoe's new ten have the mail, the trash and the roads one may not walk, and no longer the fee at the purchase, the yearly fee to rent out or the amenities that cost extra — all three were in the first round's answer.
+- The first two of a list, which is what the phone shows: in about half the ten one of them is weak or out of place (a road work nearly done, a guest suite's fee, an approval of 2023; Inman Park's review of renovations stands fourth).
+- An ask searches anew: Old Fourth Ward's parkway and Deaton Creek's fee that doubles on 2027-01-01 are in what is kept and not in the new answer.
+**Advice given to him** (his word awaited on each): keep the direction and change the ask once more before it is merged — a plan's state in the page's own verb, nothing that ends within months, "is it mine to use" of the neighbourhood's own things only, one project one fact, an approval over two years old looked up again; ask for eight a side and print five; a second run that holds each fact against its page (state, figures, anything added) and orders the first two; a place asked again is given what is kept of it. Then the same ten a third time, then the merge, then the 582 on phones first (about 32k tokens each with the check, some 19M in all — by today's reading, 2.9M tokens for 2% of the week, about 13% of a week).
+
 ## 2026-12-27 04:21 UTC — phase1338: a place's card on the map opens on the communities near it, with one line to Google; the last page's two buttons say what they open (built, no OTA)
 
 **Objective**: owner 2026-12-26, on the update of phase1330.1: 「感觉explore什么不明确 并且communities 也不是很明白」; on `/demos/last-page-v2`: 「附近别的社区+google的入口 都要怎么样？」 — its 1, which holds both.
