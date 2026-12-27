@@ -28,6 +28,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 06:03 UTC — phase1340: demo — the facts ask and its check as they would go to production, on ten communities drawn at random; whether all are worth asking again (`/demos/facts-ask-v5`)
+
+**Objective**: owner: 「现在还在finalize 第一个线上prompt阶段 旧的不用就删掉」; 「现在给我最终版本的prompt 然后再跑10个 给我review然后告诉我值不值得全部重做」. Part: facts (page layer). Nothing written to the database and nothing deleted; main asks by v5; the ask is parked on `phase1337/facts-six-months` (main merged into it).
+
+**Actions**:
+- The final two prompts: the ask as tried in the third round, word for word (eight a side; no rule added), and the check narrowed to three faults — a plan further on than its page, a figure or a date not the page's, the whole place or everyone where the page means a part — with "drop" for what a page does not say or says of another place (`check-final.txt` in the session notes; it is a script's prompt until he says to build it).
+- Ten communities drawn at random (seed 20261227) from the 569 on phones that were in no earlier trial: Creekview Glen, Brookhaven Fields, Princeton Lakes, Cottage Cove, Hillsdale, Manning on the Square, Sierra Creek, Lake Claire, Cedar Mill, Hutchinson Pointe. The ten of the earlier rounds were chosen by me, one of each kind, and the ask was shaped looking at them.
+- Each asked and checked (`final.mts`), then what the phone prints today and the new page judged blind four times, each order twice (`final-judge.mts`); every fact sorted by his dimensions; Chinese by the pipeline's translator.
+- `apps/web/public/demos/facts-ask-v5/`: my answer and its figures, the ten side by side in Chinese over the English, a "不要" on each new fact, and both prompts in Chinese with the English under a fold.
+
+**Findings**:
+- Judged: the new page first in 36 of 40, and for 9 communities of 10; the old for one, all four times. Read by me: six plainly better, three much the same, one worse.
+- By his dimensions the ten went from 45 facts to 64: is it mine to use 3 → 7, a day's getting about 6 → 16, what is coming 2 → 7 (11 → 30 together); "other" 10 → 1.
+- The check, 65 facts: 47 left, 1 put right (a date), 1 dropped (a road project in another town), 16 whose page would not open (PDFs mostly). Neither change was a mistake.
+- The one that got worse is a place with one fact, and that fact a strong one (Cottage Cove: unpaid dues can get the water cut off, from a news report). The new ask did not come upon it and brought two lines of a county's study instead. An ask searches anew, and a place with little written of it is the most exposed: 124 of the 582 pages on phones hold one or two facts.
+- A random ten are thinner than the ten I chose: 4.5 facts a page today against 7.9.
+- About 21.9k tokens and 112 s an ask, 9.4k and 29 s a check.
+
+**Advice given to him**: worth asking all 582 again, with one safeguard: a place's new page takes the old one's place only when the blind judge prefers it; then the old facts are deleted, as he said; where the old page wins it stays and the new answer is not kept. About 34k tokens a place, some 20M in all (the ledger has 4.7M tokens for 3% of the week: about 13% of a week), an hour and a half at sixteen at once.
+
+**Decisions**: nothing is deleted before the redo runs, and the redo does not run before his word.
+
+**Next steps**: his marks and his word. Then: the parked branch merged with the check as a step of the facts ask (its prompt on the facts track), the redo as a launchd job with the judge, a count before it starts.
+
 ## 2026-12-27 05:55 UTC — phase1338.3: demo — the place's card with a sentence of what to do there, no second map, one way to Google (`/demos/last-page-v5`); what the data costs to get, and how the order is made
 
 **Owner**, on `/demos/last-page-v4`: B 「好一点 但是上面已经有地图的为什么要显示另一个地图？direction就够了？」; Directions and See on Google 「有什么区别」; 「我的问题是拿到这些数据花不花钱」; 「不要评分你如果确定附近的highlights ranking？你今天是怎么定的？」; 「这一句话应该告诉buyer 他们能做什么 而不是描述这个地点」.
