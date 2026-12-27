@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:40 UTC — phase1354: a page prints every fact of a side
+
+**Owner**, told that a film will tell two trade-offs at most and leave the others to Explore, and that a page prints five of a side where eight are kept: 「全部显示」. Part: facts (page layer); no film is touched; the ask is word for word what it was and `facts` stays on version 1 (a `same` row).
+
+**Actions**: `OWN_LINES_PRINTED` (= `OWN_LINES_ASKED`, 8) in `own-lines.ts`: what `cleanOwnLines` and `pageFacts` cut a side at, what the profile's schema takes, and twice that the lines a reviewer may mark on a board. `OWN_LINES_MAX` (5) stays in the three asks that speak of it.
+
+**Owed**: the community's ask still tells the writer "the phone prints the first 5, and only the first two before a tap". The second half is so; the first is not any more. It goes out with the ask's next version, not before: a changed sentence is a new wording to key and a reason to wonder what else moved.
+
+**On the phone**: the block on a place's page shows two a side and opens the sheet, which lists all of them; the comparison's card shows all of a side and grows by up to three lines a side. No app code changed; not looked at on a phone.
+
+**Next steps** (this session): merged and deployed first — the old schema refuses a profile with a sixth fact; the reference worktree pulled; then the pages of the communities on version 1 that hold more than five of a side written again.
+
 ## 2026-12-27 09:05 UTC — phase1351, done: 31 facts back on the table's good side, 29 on their pages
 
 **Written to production** (owner: 「好 你来给一个长度限制」), after main `cd7d5f161` was deployed and the reference worktree pulled:

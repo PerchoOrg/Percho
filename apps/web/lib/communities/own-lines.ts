@@ -34,15 +34,27 @@ export const OWN_LINE_MAX = 44;
  */
 export const OWN_LINE_PRINTED_MAX = 56;
 export const OWN_WHY_MAX = 160;
-/** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
+/**
+ * A side as the asks speak of it: a city's and an area's ask for this many,
+ * and a community's ask still says the phone prints this many — which it no
+ * longer does (`OWN_LINES_PRINTED`); the sentence is owed to its next version.
+ * Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had
+ * filled the three.
+ */
 export const OWN_LINES_MAX = 5;
 /**
- * A side as it is asked for: more than a page prints (owner 2026-12-27: 「做 不要
- * 漏掉」). With five asked, Big Canoe's answer had the mail one fetches and the
- * trash one carries, and no longer the fee at the purchase: both are worth a
- * line. All eight are kept; a page prints the first five.
+ * A community's side as it is asked for (owner 2026-12-27: 「做 不要漏掉」). With
+ * five asked, Big Canoe's answer had the mail one fetches and the trash one
+ * carries, and no longer the fee at the purchase: both are worth a line.
  */
 export const OWN_LINES_ASKED = 8;
+/**
+ * A side as a page prints it: every fact kept (phase1354). It printed the
+ * first five of the eight until a film was to tell two trade-offs at most and
+ * leave the others to the page, and two of Big Canoe's were then nowhere.
+ * Owner 2026-12-27: 「全部显示」.
+ */
+export const OWN_LINES_PRINTED = OWN_LINES_ASKED;
 
 /** How a fact is worded (phase1276; `plain-facts.ts`). */
 export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
@@ -370,10 +382,10 @@ export function cleanOwnLines(raw: unknown, as: As = {}): OwnLines {
     }
     return out;
   };
-  const watch = listOf('watch').slice(0, OWN_LINES_MAX);
+  const watch = listOf('watch').slice(0, OWN_LINES_PRINTED);
   const held = new Set(watch.map((w) => w.line.toLowerCase()));
   const good = listOf('good')
     .filter((g) => !held.has(g.line.toLowerCase()))
-    .slice(0, OWN_LINES_MAX);
+    .slice(0, OWN_LINES_PRINTED);
   return { good, watch };
 }
