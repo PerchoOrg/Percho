@@ -86,6 +86,7 @@ const EN = {
   noOwnSite: 'No site of its own found',
   filmPlaces: 'Places for the film',
   pagePlaces: 'Places around, for its page',
+  fartherPlaces: 'Farther out: where it sits',
   kindsSkipped: 'Kinds left out, and why',
 
   activityHint: 'Who reviewed what this week.',
@@ -402,6 +403,7 @@ const ZH: ReviewWords = {
   noOwnSite: '没找到社区自己的网站',
   filmPlaces: '片子用的地方',
   pagePlaces: '周边的地方（放在社区页上）',
+  fartherPlaces: '更远一点：它在什么位置',
   kindsSkipped: '没放的种类和原因',
 
   activityHint: '这周谁审了什么。',

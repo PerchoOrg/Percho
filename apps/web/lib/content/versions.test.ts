@@ -136,9 +136,10 @@ describe('the versions of what decides a place’s content', () => {
   });
 
   it('counts a wording that asks the same of the part as no version of its own', () => {
-    // Six wordings of the research prompt only changed what of the facts was asked in it (owner 2026-12-26).
-    expect(currentVersion('research')).toBe(7);
-    expect(versionsOf('research').at(-1)?.same?.length).toBe(6);
+    // Six wordings of the research prompt only changed what of the facts was asked in it (owner 2026-12-26):
+    // all six are version 7, and the next that asked otherwise is 8.
+    expect(currentVersion('research')).toBe(8);
+    expect(versionsOf('research').at(-2)?.same?.length).toBe(6);
     // A community's facts are one track, and the first production ask is its first version (owner 2026-12-27).
     expect(versionsOf('facts').map((r) => r.v)).toEqual([1]);
     expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);

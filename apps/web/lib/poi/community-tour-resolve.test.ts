@@ -91,6 +91,35 @@ describe('resolveCandidates — firewall', () => {
     expect(out.dropped[0]!.reason).toContain('not operational');
   });
 
+  it('drops a place past the ceiling, and keeps a school there', async () => {
+    // Nine miles north: Villa Rica High was 9.8 from its community, and the
+    // prompt asks for the three schools "however far they are".
+    const far = place({ location: { latitude: CENTER.lat + 0.13, longitude: CENTER.lng } });
+    searchText.mockResolvedValue([far]);
+    const park = await resolveCandidates([candidate('Far Park')], CENTER, RADIUS, 'Suwanee, GA');
+    expect(park.resolved).toHaveLength(0);
+    expect(park.dropped[0]!.reason).toContain('too far');
+    const school = await resolveCandidates(
+      [{ ...candidate('Far High School'), bucket: 'schools' }],
+      CENTER,
+      RADIUS,
+      'Suwanee, GA',
+    );
+    expect(school.resolved).toHaveLength(1);
+  });
+
+  it('drops a school of the same name a county away', async () => {
+    const wrong = place({ location: { latitude: CENTER.lat + 0.4, longitude: CENTER.lng } });
+    searchText.mockResolvedValue([wrong]);
+    const out = await resolveCandidates(
+      [{ ...candidate('Liberty Elementary School'), bucket: 'schools' }],
+      CENTER,
+      RADIUS,
+      'Suwanee, GA',
+    );
+    expect(out.resolved).toHaveLength(0);
+  });
+
   it('keeps a real POI and scores it on its photo count', async () => {
     searchText.mockResolvedValue([place()]);
     const out = await resolveCandidates(

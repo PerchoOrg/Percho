@@ -61,12 +61,12 @@ describe('which version each place stands on', () => {
   });
 
   it('says how many places on show were made by a version older than today’s', () => {
-    // A wording that asks the same of the film's places is no version (phase1315): the research stands at 7.
-    expect(currentVersion('research')).toBe(7);
+    // A wording that asks the same of the film's places is no version (phase1315): the research stands at 8.
+    expect(currentVersion('research')).toBe(8);
     expect(
       behind(
         [
-          { v: 7, all: 14, show: 6 },
+          { v: 8, all: 14, show: 6 },
           { v: 6, all: 4, show: 4 },
           { v: 4, all: 3, show: 3 },
         ],
