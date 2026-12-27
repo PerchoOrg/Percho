@@ -39,10 +39,14 @@ export interface OpeningWhereAsk {
   /** The film's first line as it is said now. */
   line: string;
   placed: PlacedByCode;
+  /** Words the sentence may gain, when the film has room for fewer than `OPENING_ADDED_MAX`. */
+  room?: number;
 }
 
 /** Words the sentence may gain: a clause, not a second line. */
 export const OPENING_ADDED_MAX = 16;
+/** Fewer than this and nothing can be said: "in Pickens County, near Nelson". */
+export const OPENING_ADDED_MIN = 5;
 
 const SENTENCE_END = /(?<=[.!?])\s+(?=[A-Z“"])/;
 
@@ -109,7 +113,7 @@ Whoever watches may be moving from another state: they know the address and noth
 
 "${sentence}"
 
-Everything the sentence says now stays, in its plain spoken English. It gains ${OPENING_ADDED_MAX} words at most; it may become two sentences. The rest of the line is not yours to touch and is put back as it is.
+Everything the sentence says now stays, in its plain spoken English. It gains ${ask.room ?? OPENING_ADDED_MAX} words at most; it may become two sentences. The rest of the line is not yours to touch and is put back as it is.
 
 WHERE IT SITS, off the map. Say the county, and the one or two cities below that tell a stranger most: the nearest, and the one in its address when that is another.
 ${placedLines(ask.placed)}
@@ -126,6 +130,42 @@ ${last.problems.map((p) => `- ${p}`).join('\n')}
 ${last.text}`
       : ''
   }`;
+}
+
+const COMPASS = [
+  'north',
+  'northeast',
+  'east',
+  'southeast',
+  'south',
+  'southwest',
+  'west',
+  'northwest',
+] as const;
+
+/**
+ * "West of Acworth", said of a place Acworth lies to the west of: the cities
+ * a sentence puts on the wrong side. The map says which way a city lies FROM
+ * the community; the sentence says where the community is FROM the city, so
+ * the two are opposite, give or take an eighth of the compass. PURE.
+ */
+export function wrongWay(said: string, near: PlacedByCode['near']): string[] {
+  const out: string[] = [];
+  for (const city of near) {
+    const name = city.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const told = new RegExp(
+      `\\b(north|south)?-?(east|west)?(?:ern)?\\s+(?:side\\s+|edge\\s+|part\\s+)?of\\s+(?:the\\s+city\\s+of\\s+)?${name}\\b`,
+      'i',
+    ).exec(said);
+    const way = `${told?.[1] ?? ''}${told?.[2] ?? ''}`.toLowerCase();
+    const at = COMPASS.indexOf(way as (typeof COMPASS)[number]);
+    const lies = COMPASS.indexOf(city.side as (typeof COMPASS)[number]);
+    if (!told || at < 0 || lies < 0) continue;
+    const off = Math.abs(((at - ((lies + 4) % 8) + 12) % 8) - 4);
+    if (off > 1)
+      out.push(`${city.name} lies to the ${city.side}, so this place is not ${way} of it`);
+  }
+  return out;
 }
 
 const words = (s: string) => s.toLowerCase().match(/[a-z][a-z'’]*/g) ?? [];
@@ -157,8 +197,8 @@ export function readOpeningWhere(
   const problems: string[] = [];
 
   const gained = countWords(said) - countWords(sentence);
-  if (gained > OPENING_ADDED_MAX)
-    problems.push(`the sentence is ${gained} words longer; ${OPENING_ADDED_MAX} at most`);
+  const room = ask.room ?? OPENING_ADDED_MAX;
+  if (gained > room) problems.push(`the sentence is ${gained} words longer; ${room} at most`);
 
   // What it said before is still said. The address city may go: the county and
   // a city by name now say more than "Marietta's Fox Hills" did.
@@ -191,6 +231,8 @@ export function readOpeningWhere(
     ),
   ];
   if (strange.length) problems.push(`names what the map did not give: ${strange.join(', ')}`);
+
+  problems.push(...wrongWay(said, ask.placed.near));
 
   if (/\bminutes?\b/i.test(said) && !/\bminutes?\b/i.test(sentence))
     problems.push('says minutes: miles, or none');
