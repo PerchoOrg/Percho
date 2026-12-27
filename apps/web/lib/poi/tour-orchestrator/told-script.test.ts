@@ -85,7 +85,7 @@ describe('the community’s Facts in a script (phase1347)', () => {
   it('asks the short prompt for what may never be said and the film’s room, and for no order of thought', () => {
     const p = scriptPrompt({ ...withFacts, slim: 'It is told the way a guide shows a place.' });
     expect(p).toContain('WHAT MAY NEVER BE SAID');
-    expect(p).toContain('These are the heart of the film.');
+    expect(p).toContain('These are the heart of the film, and most of what it tells of them is good.');
     expect(p).toContain('"stops": [1]');
     expect(p).not.toContain('A BUYER MUST COME AWAY KNOWING');
     expect(p).not.toContain('THE FIRST MONTH');
@@ -136,6 +136,70 @@ describe('the community’s Facts in a script (phase1347)', () => {
       readScript(script([first, { stop: 2, text: 'A hospital.', pictures: ['p3'] }]), ask)
         ?.problems,
     ).toEqual(['the last stop is left out']);
+  });
+});
+
+describe('the good and the not so good (phase1347)', () => {
+  const own = [
+    { side: 'good' as const, line: 'Three pools', why: 'A slide too.', source: 'https://club.org' },
+    {
+      side: 'watch' as const,
+      line: 'The pool costs extra',
+      why: 'A club owns it.',
+      source: 'https://hoa.org',
+    },
+    {
+      side: 'watch' as const,
+      line: 'A fee at the purchase',
+      why: 'Paid once.',
+      source: 'https://hoa.org',
+    },
+  ];
+  const slim = { ...ask, own, slim: 'x' };
+  const at = (stop: number, facts: string[], pictures: string[]) => ({
+    stop,
+    text: 'Something is said here.',
+    pictures,
+    facts,
+  });
+
+  it('says so in the short prompt, and holds the film to it', () => {
+    expect(scriptPrompt(slim)).toContain('THE GOOD AND THE NOT SO GOOD');
+    expect(scriptPrompt(slim)).toContain('2 such lines in the film at most');
+    const got = readScript(
+      script([
+        at(1, ['c2'], ['p1']),
+        at(2, ['c1', 'c2'], ['p3']),
+        at(3, ['c3'], ['p4']),
+        at(4, ['c1'], ['p2']),
+      ]),
+      slim,
+    );
+    expect(got?.problems).toEqual([
+      'the film opens on a catch: open on something a buyer is glad of',
+      '3 lines tell a catch: 2 at most, the others are on the page',
+      'stops 1 and 2 tell a catch one after another',
+      'stop 1 tells only a catch: the good thing it belongs to comes first',
+      'stops 2 and 3 tell a catch one after another',
+      'stop 3 tells only a catch: the good thing it belongs to comes first',
+    ]);
+  });
+
+  it('passes a film that opens and ends on the good, a catch beside its good thing', () => {
+    const got = readScript(
+      script([
+        at(1, ['c1'], ['p1']),
+        at(2, ['f2'], ['p3']),
+        at(3, ['c1', 'c2'], ['p4']),
+        at(4, [], ['p2']),
+      ]),
+      slim,
+    );
+    expect(got?.problems).toEqual([]);
+    // The long prompt is not held to it.
+    expect(
+      readScript(script([at(1, ['c2'], ['p1']), at(4, [], ['p2'])]), { ...ask, own })?.problems,
+    ).toEqual([]);
   });
 });
 

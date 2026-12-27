@@ -137,6 +137,8 @@ export interface ToldFact {
   source?: string;
   /** One of the community's Facts, not of the film's own search. */
   own?: boolean;
+  /** And then which list it is on: a buyer is glad of it, or an owner lives with it. */
+  side?: OwnFact['side'];
 }
 
 /**
@@ -167,6 +169,7 @@ export function factsOf<T extends TellingShot>(
       fact: `${f.line}. ${f.why}`,
       source: f.source,
       own: true,
+      side: f.side,
     }),
   );
   return { hood, stops, byId: new Map([...hood, ...stops.flat(), ...own].map((f) => [f.id, f])) };
@@ -388,7 +391,7 @@ function slimPrompt<T extends TellingShot>(
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
 
 WHAT THE FILM IS FOR
-By its end the viewer can picture a week of their own here, knows what would be theirs to use and what would not, and knows what sets this place apart from the next one down the road. The pictures show the place. The voice tells what they cannot: what you can do here, what you cannot, what a day runs into, what it is like when the thing on screen is in use. What this place turns on is yours to find in the facts and the pictures, and it decides what gets the time.
+By its end the viewer wants to come and see it, can picture a week of their own here, and has learned a thing or two a neighbor would tell a friend before they bought. The pictures show the place. The voice tells what they cannot: what you can do here, what it is like when the thing on screen is in use, what sets this place apart from the next one down the road. What this place turns on is yours to find in the facts and the pictures, and it decides what gets the time.
 
 ${ask.voice} ${ask.slim}
 
@@ -402,7 +405,10 @@ ${
     ? `
 ${OWN_HEAD(ask.name)}
 ${renderOwnFacts(ask.own)}
-These are the heart of the film.
+These are the heart of the film, and most of what it tells of them is good.
+
+THE GOOD AND THE NOT SO GOOD
+The film is on the buyer's side. Most of what it tells is good, and it is fair: when it speaks of something that has a catch among the "−" (a gate only one section may use, a trail that closes at dusk), it says the catch with it: after the good, in the same line, with the way round it where the facts give one ("The dock is for members, but anyone may launch a kayak from the beach beside it"). A buyer told of the gate and not of who may use it has been misled. ${CATCH_LINES} such lines in the film at most, so choose which things to tell; the "−" listed first is the one that matters most to a buyer. Never one such line after another, never the first line or the last. What has no good thing on screen to belong to (a fee paid at the purchase, a fine, the dues, traffic, a rule on renting, pets, trash or parking) stays on the page under the film, where everything an owner lives with is in writing.
 `
     : ''
 }
@@ -410,8 +416,8 @@ ${stops}
 
 HOW TO WRITE IT
 - Tell what the picture cannot show, about what is on screen as the words are said.
-- Speak to "you" where it comes naturally: what living here lets you do, and what it keeps you from. A good thing and its catch go together, said once and plainly.
-- A fact is told over a picture that can carry it. A fee, or a rule on renting, pets, trash or parking, with no such picture stays out: the page has it.
+- Speak to "you" where it comes naturally: what living here lets you do.
+- A fact is told over a picture that can carry it.
 - Understood at one hearing by someone who knows nothing here.
 - Nothing is padded. Where there is nothing worth saying, say nothing: pictures may pass without words, and the film may be shorter than its time.
 - Other people and the past earn their time only when they change what you see or do here today.
@@ -427,7 +433,7 @@ WHAT MAY NEVER BE SAID
 
 THE FILM'S ROOM
 - ${ask.seconds} seconds at most. About ${aim} words of speech, never over ${words}; the rest is pictures and music.
-- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film.
+- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film, on something a buyer is glad of: where the facts have one, what you can do here and not next door.
 - Pictures: about ${shown} in the film. At most ${PLACE_PICTURES} of any one place, as many of the neighborhood itself as it has words for, none twice. A good picture of a stop you keep is not wasted.
 - A picture carries about ${wordsOver(1)} words. With fewer it plays on without them; a line of more names more pictures.
 - The picture agrees with the words: never one place's name over a picture of another. Where TRUE NOW says a thing has moved or been rebuilt, say where it is now or leave it out.
@@ -470,6 +476,37 @@ export interface ToldScript<T> {
   problems: string[];
   /** What the writer found the place turns on, in its words. */
   theme?: string;
+}
+
+/** Lines of a film that may tell what an owner lives with (owner 2026-12-27: 「可以」). */
+export const CATCH_LINES = 2;
+
+/**
+ * The good and the not so good, by the facts each line names (owner
+ * 2026-12-27, of three films that opened on what costs extra: 「一开头的facts
+ * 不要让人一听就下头」, 「balance 好的和不好的 … 公正 但是不要全是缺点 这部分会在
+ * explore里以文字的形式呈现」). A film opens and ends on something good; it
+ * tells a catch in two lines at most, never one after another, and never by
+ * itself: the good thing it belongs to is in the same line.
+ */
+function unbalanced<T>(lines: readonly ToldLine<T>[]): string[] {
+  const sides = lines.map((l) => new Set((l.facts ?? []).flatMap((f) => (f.side ? [f.side] : []))));
+  const tells = sides.map((side) => side.has('watch'));
+  const out: string[] = [];
+  if (tells[0]) out.push('the film opens on a catch: open on something a buyer is glad of');
+  if (lines.length > 1 && tells.at(-1))
+    out.push('the film ends on a catch: end on something a buyer is glad of');
+  const n = tells.filter(Boolean).length;
+  if (n > CATCH_LINES)
+    out.push(`${n} lines tell a catch: ${CATCH_LINES} at most, the others are on the page`);
+  lines.forEach((line, i) => {
+    if (!tells[i]) return;
+    if (tells[i + 1])
+      out.push(`stops ${line.stop} and ${lines[i + 1]?.stop} tell a catch one after another`);
+    if (!sides[i]?.has('good') && !(line.facts ?? []).some((f) => !f.own))
+      out.push(`stop ${line.stop} tells only a catch: the good thing it belongs to comes first`);
+  });
+  return out;
 }
 
 /** The script as answered, its pictures found; null when it was no script. */
@@ -605,6 +642,7 @@ export function readScript<T extends TellingShot>(
   if (!taken.has(1)) problems.push('the first stop is left out');
   // Where the film ends is the short prompt's writer's own.
   if (!ask.slim && !taken.has(ask.stops.length)) problems.push('the last stop is left out');
+  if (ask.slim) problems.push(...unbalanced(lines));
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
   for (const school of ask.unseenSchools) {
     const name = school.toLowerCase().replace(/\s+school$/, '');
