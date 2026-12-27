@@ -252,6 +252,22 @@ export const tellingVoice = (telling: Telling): string =>
       ? `${BRISK} It slows down once, for the story.`
       : WARM;
 
+/**
+ * How each telling goes, in a sentence, for the short prompt (`slimPrompt`,
+ * phase1347): what kind of telling it is, and no order of thought.
+ */
+const HINT: Record<Telling, string> = {
+  saturday: 'It is told as one Saturday here, morning to night.',
+  'first-month':
+    'It is told as the first month here: from a stranger to someone who knows the way.',
+  'on-foot': 'It is told on foot, outward from the middle, each place by its minutes.',
+  neighbor: 'It is told the way a neighbor shows a friend around.',
+  guide: 'It is told the way a guide shows a place: what is here, in order.',
+  'one-story':
+    'It is told the way a guide shows a place, but for one thing: what is most worth knowing here gets room, and is told like something you know.',
+};
+export const tellingHint = (telling: Telling): string => HINT[telling];
+
 /** What a line is, when the film is told as a story. */
 const STORY_LINES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
 

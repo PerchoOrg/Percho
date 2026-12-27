@@ -36,6 +36,7 @@ import {
   tellingBrief,
   tellingForCommunity,
   tellingForNeighborhood,
+  tellingHint,
   tellingPlaces,
   tellingSeconds,
   tellingStops,
@@ -66,6 +67,7 @@ import {
   materialSeconds,
   namedSeconds,
 } from './film-length';
+import { ownFactsOf } from './own-facts';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,
@@ -144,6 +146,12 @@ async function planFilm(
      * called usable again): each after its place's last shot, nothing moved.
      */
     restore?: ReadonlyArray<{ photo_id: string; duration_s: number }>;
+    /**
+     * THE TRIAL OF phase1347, not for main: which prompt writes a told film's
+     * lines. `v7` is main's; `facts` gives it the community's Facts; `short`
+     * gives the Facts to the short prompt (`slimPrompt`).
+     */
+    lines?: LinesTrial;
   } = {},
 ) {
   const photosStep = (run.step_results.photos ?? {}) as {
@@ -747,6 +755,7 @@ async function planFilm(
         seconds,
         open: choosing && !picked,
         city,
+        lines: opts.lines ?? 'v7',
       });
     } catch (err) {
       return {
@@ -1499,6 +1508,9 @@ type PoolShot = {
   duration_s: number;
   clip_s?: number;
 } & Record<string, unknown>;
+/** THE TRIAL OF phase1347: the prompt a told film's lines are written by. */
+export type LinesTrial = 'v7' | 'facts' | 'short';
+
 /** Tries the script gets before what is still wrong with it is only noted. */
 const SCRIPT_TRIES = 3;
 
@@ -1606,6 +1618,7 @@ async function tellFilm(
     /** No way was named and the place has its own act: which of the three is chosen here. */
     open?: boolean;
     city?: CityTellings | null;
+    lines: LinesTrial;
   },
 ) {
   const { buildSections, voiceForCommunity } = await import('../tour-orchestrator/narration');
@@ -1699,8 +1712,11 @@ async function tellFilm(
         return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
       });
   const where = await whereItSits(sb, run);
+  const own = of.lines === 'v7' ? [] : await ownFactsOf(sb, run.entity_id);
   const ask: ScriptAsk<PoolShot> = {
     ...community,
+    ...(own.length ? { own } : {}),
+    ...(of.lines === 'short' ? { slim: tellingHint(telling) } : {}),
     voice: tellingVoice(telling),
     ...(of.city?.heard.length ? { others: of.city.heard } : {}),
     brief: tellingBrief(
@@ -1749,7 +1765,20 @@ async function tellFilm(
       if (!at) return [];
       const { index, startClip, endClip, startS, endS } = at;
       const words = countWords(line.text);
-      return [{ index, startClip, endClip, startS, endS, text: line.text, words, trimmed: false }];
+      const facts = line.facts?.length ? { facts: line.facts } : {};
+      return [
+        {
+          index,
+          startClip,
+          endClip,
+          startS,
+          endS,
+          text: line.text,
+          words,
+          trimmed: false,
+          ...facts,
+        },
+      ];
     }),
     voice: voiceForCommunity(run.entity_id, [], community.narration_voice),
     angles: [],

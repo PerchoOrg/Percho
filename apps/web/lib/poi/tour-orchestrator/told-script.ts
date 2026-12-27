@@ -21,6 +21,7 @@
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { z } from 'zod';
 import { LINE_GAP_S, roomForLines } from './line-room';
+import { type OwnFact, ownId, renderOwnFacts, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
 import type { FilmFacts } from './place-facts';
 import { DURATION_MIN, onScreenS } from './scheduler';
@@ -120,6 +121,55 @@ export interface ScriptAsk<T extends TellingShot> {
   others?: readonly string[];
   /** Where the community sits (`where-it-sits.ts`): said once, never shown. */
   where?: WhereItSits;
+  /** The community's Facts (`own-facts.ts`): what six months of living there teaches. */
+  own?: readonly OwnFact[];
+  /**
+   * Asked by the short prompt (`slimPrompt`): how it is told, in a sentence
+   * (`tellingHint`). `brief` and `mustKnow` are then not sent.
+   */
+  slim?: string;
+}
+
+/** A fact as a line names it, and where it is from. */
+export interface ToldFact {
+  id: string;
+  fact: string;
+  source?: string;
+  /** One of the community's Facts, not of the film's own search. */
+  own?: boolean;
+}
+
+/**
+ * Every fact of an ask by the id the prompt gives it: the neighborhood's
+ * first, then each stop's in film order (`f1`…), and the community's Facts
+ * (`c1`…).
+ */
+export function factsOf<T extends TellingShot>(
+  ask: ScriptAsk<T>,
+): {
+  hood: ToldFact[];
+  stops: ToldFact[][];
+  byId: Map<string, ToldFact>;
+} {
+  let n = 0;
+  const numbered = (f: { fact: string; source?: string }): ToldFact => ({
+    id: `f${++n}`,
+    fact: f.fact,
+    ...(f.source ? { source: f.source } : {}),
+  });
+  const hood = ask.facts.neighborhood.map(numbered);
+  const stops = ask.stops.map((s) =>
+    s.home ? [] : (ask.facts.places[s.id]?.facts ?? []).map(numbered),
+  );
+  const own = (ask.own ?? []).map(
+    (f, i): ToldFact => ({
+      id: ownId(i),
+      fact: `${f.line}. ${f.why}`,
+      source: f.source,
+      own: true,
+    }),
+  );
+  return { hood, stops, byId: new Map([...hood, ...stops.flat(), ...own].map((f) => [f.id, f])) };
 }
 
 /**
@@ -225,26 +275,8 @@ export function scriptPrompt<T extends TellingShot>(
   /** The last try and what was wrong with it. */
   last?: { text: string; problems: readonly string[] },
 ): string {
-  const ids = pictures(ask.stops);
-  let n = 0;
-  const said = (fact: string) => `  [f${++n}] ${fact}`;
-  const hood = ask.facts.neighborhood.map((f) => said(f.fact)).join('\n');
-  const stops = ask.stops
-    .map((s, i) => {
-      const notes = s.home ? undefined : ask.facts.places[s.id];
-      return [
-        `STOP ${i + 1} — ${s.home ? 'the neighborhood itself' : s.name}${s.away ? ` [${s.away}]` : ''}`,
-        ...s.shots.map((shot, k) => `  (${ids.get(shot.photo_id)}) ${s.seen[k] ?? ''}`),
-        ...(notes?.facts ?? []).map((f) => said(f.fact)),
-        ...(notes?.warning ? [`  TRUE NOW: ${notes.warning}`] : []),
-      ].join('\n');
-    })
-    .join('\n');
-  // No more words than the pictures carry: a film is as long as its material.
-  const words = Math.min(
-    Math.floor((ask.seconds - 5) * WORDS_PER_SECOND),
-    offered(ask.stops).reduce((n, k) => n + wordsOver(k), 0),
-  );
+  if (ask.slim) return slimPrompt(ask, last);
+  const { hood, stops, words } = material(ask);
   const runs = Math.min(ask.seconds, words / WORDS_PER_SECOND + 5);
   const shown = filmPictures(runs);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. ${ask.voice} Spoken English.
@@ -255,7 +287,7 @@ THE STOPS, in film order. Round brackets are pictures, by what they show; square
 
 THE NEIGHBORHOOD AS A WHOLE — facts for the opening, the end, or wherever one belongs:
 ${hood}
-${whereBlock(ask.where)}
+${whereBlock(ask.where)}${ownRules(ask)}
 ${stops}
 
 A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}
@@ -271,16 +303,139 @@ THE FILM
 ${ask.stops.some((x) => x.away) ? `- ${MILES_RULE}\n` : ''}
 ${houseRules(ask)}
 
-${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${
-    last
-      ? `
+${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"stop": 1, "text": "...", "facts": ["f1"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${again(last)}`;
+}
+
+/** The last try and what to mend in it. */
+const again = (last?: { text: string; problems: readonly string[] }): string =>
+  last
+    ? `
 
 YOUR LAST TRY, and what is wrong with it. Keep what is good, word for word where you can; mend only this:
 ${last.problems.map((p) => `- ${p}`).join('\n')}
 
 ${last.text}`
-      : ''
-  }`;
+    : '';
+
+/** What the writer is given, as the prompt prints it, and the words there is room for. */
+function material<T extends TellingShot>(ask: ScriptAsk<T>) {
+  const ids = pictures(ask.stops);
+  const known = factsOf(ask);
+  const said = (f: ToldFact) => `  [${f.id}] ${f.fact}`;
+  const stops = ask.stops
+    .map((s, i) => {
+      const notes = s.home ? undefined : ask.facts.places[s.id];
+      return [
+        `STOP ${i + 1} — ${s.home ? 'the neighborhood itself' : s.name}${s.away ? ` [${s.away}]` : ''}`,
+        ...s.shots.map((shot, k) => `  (${ids.get(shot.photo_id)}) ${s.seen[k] ?? ''}`),
+        ...(known.stops[i] ?? []).map(said),
+        ...(notes?.warning ? [`  TRUE NOW: ${notes.warning}`] : []),
+      ].join('\n');
+    })
+    .join('\n');
+  // No more words than the pictures carry: a film is as long as its material.
+  const words = Math.min(
+    Math.floor((ask.seconds - 5) * WORDS_PER_SECOND),
+    offered(ask.stops).reduce((n, k) => n + wordsOver(k), 0),
+  );
+  return { hood: known.hood.map(said).join('\n'), stops, words };
+}
+
+const OWN_HEAD = (name: string) =>
+  `WHAT SIX MONTHS OF LIVING HERE TEACHES — from ${name}'s own pages, each held against its page. "+" is something a buyer is glad of, "−" something an owner lives with:`;
+
+/** The community's Facts, and how a film told by the long prompt uses them. */
+const ownRules = <T extends TellingShot>(ask: ScriptAsk<T>): string =>
+  ask.own?.length
+    ? `
+${OWN_HEAD(ask.name)}
+${renderOwnFacts(ask.own)}
+THESE COME BEFORE ANY OTHER FACT OF THE COMMUNITY.
+- The line over something the community has, its lake, its pool, its course, its gate, says what buying a home here gets you there, with its catch in the same line where one of these gives it.
+- The opening rests on one of these wherever a picture of the community can carry it.
+- A "−" is said once and plainly, as a neighbor would: not softened, not dwelt on.
+- Its reach stays as written: "some homes", "one section", "members" are never widened to everyone.
+- No amount of money: that a thing costs extra, never how much.
+- One about fees, renting, pets or parking that no picture of the film can carry stays out: the page has it.
+- Name each one a line rests on in "facts".
+`
+    : '';
+
+/**
+ * The short prompt (phase1347, tried beside the long one): what the film is
+ * for, what may never be said, and the room the film has. Owner 2026-12-27:
+ * 「告诉我有多少写死的规则是必须的 我们要控制质量 但是还要保持多样性 同时模型在
+ * 不断加强 以后规则会成为瓶颈」. Of the long prompt's seventy-odd rules, what is
+ * kept here is what no better writer makes untrue: the law and the licence,
+ * what is so, the owner's own rulings on pictures and length, and how many
+ * words a picture carries. How a film goes — its order of thought, where it
+ * opens, what every film must mention — is the writer's.
+ *
+ * Tried without them on three communities, three rules came back: without
+ * "the schools are named" two films of three left their schools out; without
+ * "a fact over a picture that can carry it" a fee paid at the purchase was told
+ * over tennis courts; and with nothing said of the end, one film ended on
+ * hauling the trash to the gate.
+ */
+function slimPrompt<T extends TellingShot>(
+  ask: ScriptAsk<T>,
+  last?: { text: string; problems: readonly string[] },
+): string {
+  const { hood, stops, words } = material(ask);
+  const aim = Math.round((words * 0.8) / 5) * 5;
+  const shown = filmPictures(Math.min(ask.seconds, words / WORDS_PER_SECOND + 5));
+  const unseen = !ask.stops.some((s) => s.home || s.own);
+  return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
+
+WHAT THE FILM IS FOR
+By its end the viewer can picture a week of their own here, knows what would be theirs to use and what would not, and knows what sets this place apart from the next one down the road. The pictures show the place. The voice tells what they cannot: what you can do here, what you cannot, what a day runs into, what it is like when the thing on screen is in use. What this place turns on is yours to find in the facts and the pictures, and it decides what gets the time.
+
+${ask.voice} ${ask.slim}
+
+WHAT YOU HAVE
+The stops in film order. Round brackets are pictures, by what they show; square brackets are facts.
+
+THE NEIGHBORHOOD AS A WHOLE:
+${hood}
+${
+  ask.own?.length
+    ? `
+${OWN_HEAD(ask.name)}
+${renderOwnFacts(ask.own)}
+These are the heart of the film.
+`
+    : ''
+}
+${stops}
+
+HOW TO WRITE IT
+- Tell what the picture cannot show, about what is on screen as the words are said.
+- Speak to "you" where it comes naturally: what living here lets you do, and what it keeps you from. A good thing and its catch go together, said once and plainly.
+- A fact is told over a picture that can carry it. A fee, or a rule on renting, pets, trash or parking, with no such picture stays out: the page has it.
+- Understood at one hearing by someone who knows nothing here.
+- Nothing is padded. Where there is nothing worth saying, say nothing: pictures may pass without words, and the film may be shorter than its time.
+- Other people and the past earn their time only when they change what you see or do here today.
+
+WHAT MAY NEVER BE SAID
+- Anything the facts do not say. Nothing added, rounded up or stretched, and a fact's reach stays as written: "some homes", "one section", "members".
+- Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
+- Who lives here or whom it suits. Safety, religion, a price, a ranking.
+- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, with the schools.` : ''}
+- Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
+- What a business sells or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
+- "I" or "we": the voice does not claim to live here.${unseen ? `\n${unseenRule(ask.name)}` : ''}
+
+THE FILM'S ROOM
+- ${ask.seconds} seconds at most. About ${aim} words of speech, never over ${words}; the rest is pictures and music.
+- A line is a thought of one or two sentences. It plays over the pictures you name for it, in the order of its words, and it may take in one stop or several that belong to one thought. The lines follow the order of the stops, and the first stop opens the film.
+- Pictures: about ${shown} in the film. At most ${PLACE_PICTURES} of any one place, as many of the neighborhood itself as it has words for, none twice. A good picture of a stop you keep is not wasted.
+- A picture carries about ${wordsOver(1)} words. With fewer it plays on without them; a line of more names more pictures.
+- The picture agrees with the words: never one place's name over a picture of another. Where TRUE NOW says a thing has moved or been rebuilt, say where it is now or leave it out.
+- The schools among the stops are named, in the order a child goes through them; one line may take them all in.
+- The film ends on something of this place a buyer is glad of: never on a fee, a chore or a list of names.
+- Years and route numbers in figures, the rest in words.${ask.stops.some((x) => x.away) ? ' Miles in square brackets after a name may be said, the way a person would.' : ''}
+
+${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"stops": [1], "text": "...", "facts": ["c1", "f3"], "pictures": ["p1", "p2"]}], "left_out": [{"stop": 5, "why": "..."}]}${again(last)}`;
 }
 
 const scriptSchema = z.object({
@@ -288,9 +443,12 @@ const scriptSchema = z.object({
   lines: z
     .array(
       z.object({
-        stop: z.number().int(),
+        stop: z.number().int().optional(),
+        /** The short prompt's: the stops one thought takes in. */
+        stops: z.array(z.number().int()).optional(),
         text: z.string().min(1),
         pictures: z.array(z.string()).default([]),
+        facts: z.array(z.string()).default([]),
       }),
     )
     .min(1),
@@ -303,6 +461,8 @@ export interface ToldLine<T> {
   shots: T[];
   /** The words spoken under each picture, where `fillLines` shared them out. */
   under?: number[];
+  /** The facts it rests on, by the writer's own account (`factsOf`). */
+  facts?: ToldFact[];
 }
 export interface ToldScript<T> {
   lines: ToldLine<T>[];
@@ -335,34 +495,61 @@ export function readScript<T extends TellingShot>(
   const used = new Set<string>();
   const problems: string[] = [];
   const lines: ToldLine<T>[] = [];
-  for (const line of [...parsed.data.lines].sort((a, b) => a.stop - b.stop)) {
-    const stop = ask.stops[line.stop - 1];
-    if (!stop || lines.some((l) => l.stop === line.stop)) continue;
+  const known = factsOf(ask).byId;
+  // Each stop is told once, by the first line that names it.
+  const taken = new Set<number>();
+  const asked = parsed.data.lines
+    .map((line) => ({
+      ...line,
+      at: [
+        ...new Set(line.stops?.length ? line.stops : line.stop === undefined ? [] : [line.stop]),
+      ].sort((a, b) => a - b),
+    }))
+    .sort((a, b) => (a.at[0] ?? 0) - (b.at[0] ?? 0));
+  for (const line of asked) {
+    // The stops one thought takes in: one, or with the short prompt several.
+    const at = line.at.filter((n) => ask.stops[n - 1] && !taken.has(n));
+    const first = at[0];
+    const stop = first === undefined ? undefined : ask.stops[first - 1];
+    if (first === undefined || !stop) continue;
+    const told = at.map((n) => ask.stops[n - 1] as ToldStop<T>);
     const heardOf = line.text
       .trim()
       .split(/(?<=[.!?])\s+/)
       .filter((sentence) => !speaksToTheBuyer(sentence));
     if (heardOf.join(' ') !== line.text.trim()) {
-      problems.push(
-        `stop ${line.stop} promises the listener a school: speak of the school instead`,
-      );
+      problems.push(`stop ${first} promises the listener a school: speak of the school instead`);
     }
     const kept = heardOf.filter((sentence) => !unseen || !claimsItsOwn(sentence, ask.name));
     if (kept.length < heardOf.length) {
       problems.push(
-        `stop ${line.stop} tells of ${ask.name}'s own over a picture of another place: leave that out`,
+        `stop ${first} tells of ${ask.name}'s own over a picture of another place: leave that out`,
       );
     }
     const said = kept.join(' ');
     if (!said) continue;
-    const own = new Set(stop.shots.map((s) => s.photo_id));
+    const own = new Set(told.flatMap((s) => s.shots.map((x) => x.photo_id)));
     const free = (id: string | undefined) => !!id && !used.has(id);
-    const named = line.pictures
+    // Three of a place at most, however many places a line takes in.
+    const placeOf = new Map(told.flatMap((s) => s.shots.map((x) => [x.photo_id, s] as const)));
+    const count = new Map<string, number>();
+    const room = (id: string): boolean => {
+      const place = placeOf.get(id);
+      if (!place || place.home) return true;
+      const n = count.get(place.id) ?? 0;
+      if (n >= PLACE_PICTURES) return false;
+      count.set(place.id, n + 1);
+      return true;
+    };
+    const fit = line.pictures
       .map((p) => byId.get(p))
-      .filter((id): id is string => free(id) && (own.has(id as string) || home.has(id as string)))
-      .slice(0, stop.home ? undefined : PLACE_PICTURES);
+      .filter((id): id is string => free(id) && (own.has(id as string) || home.has(id as string)));
+    const named =
+      told.length === 1 ? fit.slice(0, stop.home ? undefined : PLACE_PICTURES) : fit.filter(room);
     // The first is the place's own, and a line too long for its pictures takes more of them.
-    const spare = stop.shots.map((s) => s.photo_id).filter((id) => free(id) && !named.includes(id));
+    const spare = told
+      .flatMap((s) => s.shots.map((x) => x.photo_id))
+      .filter((id) => free(id) && !named.includes(id));
     if (!own.has(named[0] ?? '') && spare[0]) named.unshift(spare.shift() as string);
     // The line that names the schools no picture shows has names to get through.
     const names = ask.unseenSchools.some((school) =>
@@ -373,35 +560,51 @@ export function readScript<T extends TellingShot>(
         named.map((id) => all.find((s) => s.photo_id === id) as { clip_s?: number }),
         names ? TOLD_STILL_MAX_S : TOLD_STILL_S,
       );
-    while (
-      countWords(said) > over() &&
-      spare.length &&
-      (stop.home || named.length < PLACE_PICTURES)
-    )
-      named.push(spare.shift() as string);
+    while (countWords(said) > over() && spare.length) {
+      const next =
+        told.length > 1
+          ? spare.findIndex(room)
+          : stop.home || named.length < PLACE_PICTURES
+            ? 0
+            : -1;
+      if (next < 0) break;
+      named.push(...spare.splice(next, 1));
+    }
     if (!own.has(named[0] ?? '')) {
-      problems.push(`stop ${line.stop} has no picture of its own left`);
+      problems.push(`stop ${first} has no picture of its own left`);
       continue;
     }
     if (countWords(said) > over()) {
       problems.push(
-        `stop ${line.stop} has ${countWords(said)} words over ${named.length} picture(s): ${over()} at most`,
+        `stop ${first} has ${countWords(said)} words over ${named.length} picture(s): ${over()} at most`,
       );
     }
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
-    if (dated) problems.push(`stop ${line.stop} says ${dated}: the film is watched after it`);
+    if (dated) problems.push(`stop ${first} says ${dated}: the film is watched after it`);
+    const rests = line.facts.flatMap((id) => known.get(id) ?? []);
+    // A Fact told of everyone that its page says of some (`own-facts.ts`).
+    for (const fact of rests) {
+      const i = fact.own ? Number(fact.id.slice(1)) - 1 : -1;
+      const reach = ask.own?.[i] ? widened(said, ask.own[i]) : null;
+      if (reach)
+        problems.push(`stop ${first} tells [${fact.id}] of everyone: it is so for ${reach}`);
+    }
     for (const id of named) used.add(id);
+    for (const n of at) taken.add(n);
+    const shown = told.flatMap((s) => s.shots);
     lines.push({
-      stop: line.stop,
+      stop: first,
       text: said,
       shots: named.map(
-        (id) => stop.shots.find((s) => s.photo_id === id) ?? all.find((s) => s.photo_id === id),
+        (id) => shown.find((s) => s.photo_id === id) ?? all.find((s) => s.photo_id === id),
       ) as T[],
+      ...(rests.length ? { facts: rests } : {}),
     });
   }
   if (lines.length === 0) return null;
-  if (lines[0]?.stop !== 1) problems.push('the first stop is left out');
-  if (lines.at(-1)?.stop !== ask.stops.length) problems.push('the last stop is left out');
+  if (!taken.has(1)) problems.push('the first stop is left out');
+  // Where the film ends is the short prompt's writer's own.
+  if (!ask.slim && !taken.has(ask.stops.length)) problems.push('the last stop is left out');
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
   for (const school of ask.unseenSchools) {
     const name = school.toLowerCase().replace(/\s+school$/, '');

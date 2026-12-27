@@ -56,6 +56,89 @@ const script = (lines: unknown[]) => JSON.stringify({ lines });
 const first = { stop: 1, text: 'Your boxes are on the porch.', pictures: ['p1'] };
 const end = { stop: 4, text: 'That porch looks like a stage.', pictures: ['p2'] };
 
+describe('the community’s Facts in a script (phase1347)', () => {
+  const own = [
+    {
+      side: 'good' as const,
+      line: 'Swim for the Barracudas',
+      why: 'Club members ages 5–18 can compete.',
+      source: 'https://club.org',
+    },
+    {
+      side: 'watch' as const,
+      line: 'The pool costs extra',
+      why: 'A private club owns it.',
+      source: 'https://hoa.org',
+    },
+  ];
+  const withFacts = { ...ask, own };
+
+  it('gives them to the long prompt with their own ids, and leaves main’s prompt as it was', () => {
+    const p = scriptPrompt(withFacts);
+    expect(p).toContain('[c1] + Swim for the Barracudas. Club members ages 5–18 can compete.');
+    expect(p).toContain('[c2] − The pool costs extra.');
+    expect(p).toContain('THESE COME BEFORE ANY OTHER FACT OF THE COMMUNITY');
+    expect(p).toContain('A BUYER MUST COME AWAY KNOWING');
+    expect(scriptPrompt(ask)).not.toContain('SIX MONTHS');
+  });
+
+  it('asks the short prompt for what may never be said and the film’s room, and for no order of thought', () => {
+    const p = scriptPrompt({ ...withFacts, slim: 'It is told the way a guide shows a place.' });
+    expect(p).toContain('WHAT MAY NEVER BE SAID');
+    expect(p).toContain('These are the heart of the film.');
+    expect(p).toContain('"stops": [1]');
+    expect(p).not.toContain('A BUYER MUST COME AWAY KNOWING');
+    expect(p).not.toContain('THE FIRST MONTH');
+    expect(
+      scriptPrompt({ ...withFacts, slim: 'x' }, { text: '{}', problems: ['too long'] }),
+    ).toContain('- too long');
+  });
+
+  it('keeps the facts a line names, and sends back one told of everyone', () => {
+    const got = readScript(
+      script([
+        { ...first, facts: ['c1', 'f1', 'nope'] },
+        { stop: 2, text: 'It was a hospital.', pictures: ['p3'], facts: ['f2'] },
+        end,
+      ]),
+      withFacts,
+    );
+    expect(got?.lines[0]?.facts?.map((f) => f.id)).toEqual(['c1', 'f1']);
+    expect(got?.lines[0]?.facts?.[0]).toMatchObject({ own: true, source: 'https://club.org' });
+    expect(got?.lines[1]?.facts).toEqual([
+      { id: 'f2', fact: 'It was a hospital.', source: 'https://b.org' },
+    ]);
+    expect(got?.problems).toEqual([
+      'stop 1 tells [c1] of everyone: it is so for members of the club',
+    ]);
+  });
+
+  it('lets one thought of the short prompt take in several stops, three pictures of each at most', () => {
+    const slim = { ...withFacts, slim: 'x' };
+    const got = readScript(
+      script([
+        first,
+        {
+          stops: [2, 3],
+          text: 'A hospital then, a gym now.',
+          pictures: ['p3', 'p4', 'p5'],
+        },
+      ]),
+      slim,
+    );
+    expect(got?.lines.map((l) => [l.stop, l.shots.map((s) => s.photo_id)])).toEqual([
+      [1, ['roofs']],
+      [2, ['sign', 'rowers', 'sleds']],
+    ]);
+    // Where it ends is the writer's; a long prompt's film ends on its last stop.
+    expect(got?.problems).toEqual([]);
+    expect(
+      readScript(script([first, { stop: 2, text: 'A hospital.', pictures: ['p3'] }]), ask)
+        ?.problems,
+    ).toEqual(['the last stop is left out']);
+  });
+});
+
 describe('scriptPrompt', () => {
   it('numbers the facts and shows the neighborhood its pictures at both ends', () => {
     const p = scriptPrompt(ask);
