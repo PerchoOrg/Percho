@@ -201,6 +201,17 @@ describe('the good and the not so good (phase1347)', () => {
     expect(thin?.problems.join(' ')).toMatch(/shows 2 pictures and has room for about 20/);
   });
 
+  it('plays the pictures of a line with no words under the line before', () => {
+    const got = readScript(
+      script([first, { stops: [2, 3], text: '', pictures: ['p3', 'p4'] }, { ...end, facts: [] }]),
+      slim,
+    );
+    expect(got?.lines.map((l) => l.shots.map((x) => x.photo_id))).toEqual([
+      ['roofs', 'sign', 'rowers'],
+      ['street'],
+    ]);
+  });
+
   it('sends back a district’s word for its schools', () => {
     const got = readScript(
       script([first, { stop: 2, text: 'Both are in the same school cluster.', pictures: ['p3'] }]),

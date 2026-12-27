@@ -470,7 +470,8 @@ const scriptSchema = z.object({
         stop: z.number().int().optional(),
         /** The short prompt's: the stops one thought takes in. */
         stops: z.array(z.number().int()).optional(),
-        text: z.string().min(1),
+        /** May be empty: pictures the writer left to be looked at (`readScript`). */
+        text: z.string(),
         pictures: z.array(z.string()).default([]),
         facts: z.array(z.string()).default([]),
       }),
@@ -575,6 +576,28 @@ export function readScript<T extends TellingShot>(
     const stop = first === undefined ? undefined : ask.stops[first - 1];
     if (first === undefined || !stop) continue;
     const told = at.map((n) => ask.stops[n - 1] as ToldStop<T>);
+    // A line with no words: told to let a stop's pictures play, the short
+    // prompt's writer names them with nothing to say, and until this was read a
+    // whole script was refused for it (Crestmont, three tries of three, twice).
+    // They play under the line before, three of a place at most.
+    if (!line.text.trim()) {
+      const before = lines.at(-1);
+      if (!before) continue;
+      const seen = new Map<string, number>();
+      for (const p of line.pictures) {
+        const id = byId.get(p);
+        const place = told.find((s) => s.shots.some((x) => x.photo_id === id));
+        const shot = place?.shots.find((x) => x.photo_id === id);
+        if (!id || !place || !shot || used.has(id)) continue;
+        const n = seen.get(place.id) ?? 0;
+        if (!place.home && n >= PLACE_PICTURES) continue;
+        seen.set(place.id, n + 1);
+        used.add(id);
+        before.shots.push(shot);
+      }
+      for (const n of at) taken.add(n);
+      continue;
+    }
     const heardOf = line.text
       .trim()
       .split(/(?<=[.!?])\s+/)

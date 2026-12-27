@@ -1712,7 +1712,16 @@ async function tellFilm(
         return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
       });
   const where = await whereItSits(sb, run);
-  const own = of.lines === 'v7' ? [] : await ownFactsOf(sb, run.entity_id);
+  // A neighborhood told by a day, a month or a walk keeps main's prompt: by
+  // the short one, three of them drawn at random came back with 12, 15 and 20
+  // pictures where main's prompt, the same day, gave 19, 18 and 23, and a walk
+  // came back a list of minutes. Their Facts name places the film has no
+  // picture of, so they are not given them yet either.
+  const short = of.lines === 'short' && !isInTown(telling);
+  const own =
+    of.lines === 'v7' || (of.lines === 'short' && !short)
+      ? []
+      : await ownFactsOf(sb, run.entity_id);
   const onFoot = places.flatMap((stop) => {
     const minutes = of.walk?.get(stop.id);
     return minutes ? [{ name: stop.name, minutes }] : [];
@@ -1720,7 +1729,7 @@ async function tellFilm(
   const ask: ScriptAsk<PoolShot> = {
     ...community,
     ...(own.length ? { own } : {}),
-    ...(of.lines === 'short' ? { slim: tellingHint(telling, onFoot) } : {}),
+    ...(short ? { slim: tellingHint(telling, onFoot) } : {}),
     voice: tellingVoice(telling),
     ...(of.city?.heard.length ? { others: of.city.heard } : {}),
     brief: tellingBrief(telling, onFoot),
