@@ -231,46 +231,69 @@ OUTPUT — JSON only, no fences, no preamble
 {"known": [{"name": "exact Google Maps name", "kind": "outdoors|do|eat|shop|errands", "highlight": "one sentence, 18 words at most"}]}`;
 }
 
+/** A place to write its sentence for, with everything any run has said of it. */
+export interface PlaceToSay {
+  id: string;
+  name: string;
+  type: string | null;
+  known: readonly string[];
+}
+
+const knownOf = (p: Pick<PlaceToSay, 'known'>) => p.known.join(' / ') || '(nothing)';
+
 /**
- * One sentence for each place on the page after a film that research did not
- * write one for (phase698). Research names its own places; the page's come
- * from the map, and only those research happened to name had a line — 13 of
- * Avensong's 29. Owner 2026-12-05: 「we need to add one highlight sentence for
- * this poi on what it is and what you use it for, or why it is good」.
+ * One sentence for each place on the page after a film (phase698), written
+ * again in phase1344: what a buyer could DO there. It was "what it is and what
+ * you use it for"; owner 2026-12-27: 「这一句话应该告诉buyer 他们能做什么 而不是
+ * 描述这个地点」, and of fifty drawn at random (`/demos/place-lines-50-v1`),
+ * 「全部重写」. The place's name and kind stand over the sentence already.
  *
- * Answered from the model's memory, no search: the places are named, typed
- * and located for it, and the sentence says what such a place is for.
+ * Written from what every community's run has said of the place, not from the
+ * model's memory: with nothing to go on it is told to say nothing.
  */
-export function buildPlaceNotesPrompt(ctx: {
-  community: string;
-  city: string | null;
-  places: ReadonlyArray<{ id: string; name: string; type: string | null; miles: number }>;
-  /** The places are a city's own (phase714): `community` is then the city's name. */
-  scope?: 'city';
-}): string {
-  const where = ctx.city ? `${ctx.city}, Georgia` : 'Georgia';
-  const about =
-    ctx.scope === 'city'
-      ? `These places are in and around ${ctx.community}, a city in Georgia.`
-      : `These places are near ${ctx.community}, a residential community in ${where}.`;
-  const lines = ctx.places
-    .map((p) => `${p.id} | ${p.name} | ${p.type ?? 'place'} | ${p.miles.toFixed(1)} mi`)
-    .join('\n');
-  return `${about}
-For each, write ONE sentence a resident would say to a newcomer: what it is,
-and what you use it for or why it is good.
+export function buildPlaceNotesPrompt(places: readonly PlaceToSay[]): string {
+  return `These places are near homes for sale. Somebody thinking of buying one of those
+homes taps a place. For each, write ONE sentence that tells them what THEY could
+do there if they lived nearby.
 
 RULES
-- 18 words at most. Plain words. A fact about this place or this kind of place.
-- Do not repeat the place's name, and do not start with "A" followed by its type alone.
-- No ratings, no prices, no opening hours, no superlatives ("best", "top").
-- Nothing about who goes there or who lives nearby. Never that a school is
-  zoned for, assigned to or serves a neighborhood.
-- If you do not know the place, say what a place of its type is used for.
+- Start with a verb: "Walk", "Pick up", "Let the dog". Speak to the buyer. Not what the place is:
+  its name and kind are already printed over the sentence.
+- Name the real thing to do: the trail, the dog run, the ice rink, the tacos. One or two things,
+  not a list of four.
+- 14 words at most. Plain words. No comma chains.
+- Use only what WHAT WE KNOW says, or what anybody can do at a place of that type. Do not add a
+  feature you are not told of.
+- What we know was written for one neighborhood or another: use what is true of the place itself,
+  never how near it is, or to what.
+- If all you could say is what its kind already says ("Stop in for a meal", "Browse the shops"),
+  answer with an empty string. No sentence is better than an empty one.
+- No ratings, prices, opening hours or superlatives ("best", "top", "premier").
+- Never who goes there or who lives nearby: no "kids", "family", "stroller", "seniors", "students".
+- A private club: say it is for members.
 
-PLACES (id | name | type | distance from ${ctx.scope === 'city' ? 'its centre' : 'the community'})
-${lines}
+PLACES (id | name | type | what we know)
+${places.map((p) => `${p.id} | ${p.name} | ${p.type ?? 'place'} | ${knownOf(p)}`).join('\n')}
 
 OUTPUT — JSON only, no fences, no preamble: an object from id to sentence
 {"<id>": "sentence", "...": "..."}`;
+}
+
+/** Each sentence held against what is known of its place, by a second call that did not write it. */
+export function buildPlaceNotesCheckPrompt(
+  places: readonly (PlaceToSay & { line: string })[],
+): string {
+  return `Each line below is a place, what is known of it, and a sentence somebody wrote about what a
+visitor can do there. Find the sentences that say something nobody told them.
+
+A sentence is WRONG when it names a feature, a dish, an activity or an event that is neither in
+what is known nor plainly true of every place of that type. A supermarket sells bread; a park has
+somewhere to walk; not every park has a pond. Another wording of what is known is not wrong.
+
+PLACES (id | name | type | what is known | the sentence)
+${places.map((p) => `${p.id} | ${p.name} | ${p.type ?? 'place'} | ${knownOf(p)} | ${p.line}`).join('\n')}
+
+OUTPUT — JSON only, no fences, no preamble: an object from the id of each WRONG sentence to what
+it made up, in a few words. An empty object when none is.
+{"<id>": "what was made up"}`;
 }

@@ -38,10 +38,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
-import {
-  buildCityKnownPrompt,
-  buildPlaceNotesPrompt,
-} from '../../apps/web/lib/ai/community-tour-prompt.js';
+import { buildCityKnownPrompt } from '../../apps/web/lib/ai/community-tour-prompt.js';
 import { askWords } from '../../apps/web/lib/ai/words.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
@@ -51,13 +48,11 @@ import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
 import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
 import { findPlaces } from '../../apps/web/lib/poi/find-places.js';
 import type { PlaceResult } from '../../apps/web/lib/poi/google-places.js';
+import { knownLines, writePlaceLines } from '../../apps/web/lib/poi/place-lines.js';
 import { fetchPhotosForPoi } from '../../apps/web/lib/poi/poi-actions-core.js';
 import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
-import { parsePlaceNotes } from '../../apps/web/lib/poi/tour-steps/around.js';
 import { tagPoiPhoto } from '../../apps/web/lib/poi/vision-tagger.js';
-
-const NOTES_PER_CALL = 60;
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -218,6 +213,8 @@ async function main() {
   // just linked; any other is looked up once, by name, inside the limits.
   const known = dry || notesOnly ? [] : await knownPlaces(sb, city, fill ? slug : null);
   const gained: string[] = [];
+  /** What research said of each: what its sentence is written from. */
+  const says = new Map<string, string>();
   for (const k of known) {
     const key = nameKey(k.name);
     // The library's name for it may be longer or shorter than the model's
@@ -306,9 +303,7 @@ async function main() {
       for (const ph of untagged ?? []) await tagPoiPhoto(ph.id as string);
       gained.push(place.displayName?.text ?? k.name);
     }
-    if (k.highlight) {
-      await sb.from('pois').update({ note: k.highlight }).eq('id', poiId).is('note', null);
-    }
+    if (k.highlight) says.set(poiId, k.highlight);
   }
   console.log(
     `known … ${dry || notesOnly ? `not asked (${dry ? 'dry' : '--notes'})` : `${known.length} named, ${gained.length} new to the library${gained.length ? `: ${gained.join(', ')}` : ''}`}`,
@@ -358,39 +353,29 @@ async function main() {
     .filter(
       (r): r is Row =>
         !!r?.raw_place &&
-        !r.note &&
+        r.note === null &&
+        aroundKind(
+          r.raw_place.primaryType ?? null,
+          r.raw_place.types ?? [],
+          bucketFromPlace(r.raw_place),
+          r.raw_place.displayName?.text ?? '',
+        ) !== 'schools' &&
         (inFilm.has(r.id) || linked.get(r.id) === 'candidate' || linked.get(r.id) === 'approved'),
     );
   let written = 0;
-  for (let i = 0; i < wanting.length && !dry; i += NOTES_PER_CALL) {
-    const batch = wanting.slice(i, i + NOTES_PER_CALL);
-    // Short ids in the prompt: a uuid a line is a third of its tokens.
-    const answer = await askWords(
-      buildPlaceNotesPrompt({
-        community: city.name as string,
-        city: null,
-        scope: 'city',
-        places: batch.map((r, n) => ({
-          id: `p${n + 1}`,
-          name: r.raw_place?.displayName?.text ?? '',
-          type: r.raw_place?.primaryType?.replace(/_/g, ' ') ?? null,
-          miles: distance(r.raw_place as PlaceResult) / 1609.344,
-        })),
-      }),
-      { label: 'place notes', place: city.name as string },
+  if (!dry && wanting.length > 0) {
+    const { lines, refused } = await writePlaceLines(
+      wanting.map((r) => ({
+        id: r.id,
+        name: r.raw_place?.displayName?.text ?? '',
+        type: r.raw_place?.primaryType?.replace(/_/g, ' ') ?? null,
+        known: knownLines([says.get(r.id)]),
+      })),
+      city.name as string,
     );
-    if (!answer.ok) {
-      console.warn(`  notes call failed: ${answer.error ?? 'no answer'}`);
-      continue;
-    }
-    for (const [short, text] of Object.entries(parsePlaceNotes(answer.text))) {
-      const row = batch[Number(short.slice(1)) - 1];
-      if (!row) continue;
-      const { error: uErr } = await sb
-        .from('pois')
-        .update({ note: text })
-        .eq('id', row.id)
-        .is('note', null);
+    for (const r of refused) console.log(`  no sentence: ${r.name} — ${r.why}`);
+    for (const [id, note] of lines) {
+      const { error: uErr } = await sb.from('pois').update({ note }).eq('id', id).is('note', null);
       if (!uErr) written += 1;
     }
   }

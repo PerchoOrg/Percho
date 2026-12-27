@@ -6,7 +6,7 @@ import { extractJsonObject } from '@/lib/utils/extract-json';
 
 export interface KnownPlace {
   name: string;
-  /** One sentence on what it is; kept on the place as its note. */
+  /** One sentence on what it is: what its own sentence is written from (`place-lines.ts`). */
   highlight: string | null;
 }
 
