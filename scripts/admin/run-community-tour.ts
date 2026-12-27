@@ -113,7 +113,7 @@ const ALL_STEPS = [
   // already run, and its own header tells you to tag them afterwards.
   'tag',
   // The places for the page after the film (`tour-steps/around.ts`, phase673):
-  // more of each kind than research found, one photo each. Not the film's.
+  // the ones research named for it, one photo each. Not the film's.
   'around',
   // Picture fingerprints, which find copies of one picture (`tour-steps/
   // fingerprint.ts`, phase859). After `tag`; on the Mac (Pillow).
@@ -1305,12 +1305,12 @@ function summarise(step: Step, result: unknown): string {
       }${r.failed ? `, ${r.failed} failed` : ''}`;
     case 'around':
       if (r.dry) {
-        const would = r.would_add as Array<{ name: string; kind: string; from: string }>;
-        return `dry — research named ${r.named}, ${r.named_linked} linked already, ${r.named_found} found, ${r.named_added} would be added; ${would.length - Number(r.named_added)} from the map (${r.searches} search(es))\n${would.map((w) => `    ${w.from.padEnd(8)} ${w.kind.padEnd(8)} ${w.name}`).join('\n')}`;
+        const would = r.would_add as Array<{ name: string; kind: string }>;
+        return `dry — research named ${r.named}, ${r.named_linked} linked already, ${r.named_found} found, ${would.length} would be added\n${would.map((w) => `    ${w.kind.padEnd(8)} ${w.name}`).join('\n')}`;
       }
       return r.skipped
         ? `skipped — ${r.skipped}`
-        : `${r.named_added ?? 0} of research's ${r.named ?? 0} name(s) added (${r.named_linked ?? 0} linked already); ${r.added} new place(s) of ${r.candidates} found, ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} place note(s), ${r.written ?? 0} written now${r.notes_error ? ` (notes call failed: ${r.notes_error})` : ''}`;
+        : `research named ${r.named ?? 0} (${r.named_linked ?? 0} linked already), ${r.added} new place(s), ${r.photos} photo(s), ${r.tagged} tagged, ${Object.keys((r.highlights as object | undefined) ?? {}).length} place note(s), ${r.written ?? 0} written now${r.notes_error ? ` (notes call failed: ${r.notes_error})` : ''}`;
     case 'plan': {
       // A city plan's warnings name the lines that will not fit their clips.
       const warnings = ((r.plan as { warnings?: unknown[] } | undefined)?.warnings ?? []).map(
