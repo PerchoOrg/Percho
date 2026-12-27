@@ -28,6 +28,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:00 UTC — phase1336: demo — a community's facts asked by what six months there would teach, ten communities beside what is kept (`/demos/facts-ask-v3`); the new ask is parked
+
+**Objective**: owner 2026-12-26, of the facts kept so far: 「facts整体给我的感受太单调 不够生动 buyer没有通过facts知道体验和生活是怎样的」, and 「现在你参考这段对话重新设计facts的prompt」 with his own design: the question a fact answers is 「如果我真的搬到这里，有什么事情是我可能住了半年才会发现的？」; ten dimensions; what to look for by the kind of place; what is not a fact; a fact is a surprise, a delight, a dealbreaker, daily or money; first of all daily friction, what is coming, and whether what a film shows is the buyer's to use. Part: facts (page layer). No film is touched.
+
+**Actions**:
+- The new ask, `buildFactsPrompt` in `own-lines.ts`, is on branch `phase1337/facts-six-months` (`cc13d0e8e`, pushed, NOT merged; its number is taken at the merge) with its test and facts v6 in `versions.ts`. Main asks by v5.
+- What it asks: the kind of place first (ten kinds, it may be several) and that kind's own late-learned things; four questions (is it mine to use, what an ordinary day runs into, will it be like this in three years — proposed / approved / being built / finished, with the date — and what one can do here and not next door); the rest of his dimensions as a list; a line only for a fact that passes one of his five tests, named in "test"; what the app says elsewhere is not a fact; the first two of a list are the two a buyer most needs; a line the buyer can picture.
+- Tried twice on ten communities, one of each kind, nothing kept (`~/.config/percho/session-notes/facts-six-months-2026-12-26/`: `trial.mts`, both rounds, the prompt's text): Kings Cove, Big Canoe, Sugarloaf Country Club, IveyBrooke, Westmont Preserve, Village at Deaton Creek, Park Central, Inman Park, Old Fourth Ward, Wild Timber. About 22k tokens and 100 s a community (v4 took about 17k).
+- `apps/web/public/demos/facts-ask-v3/`: each community's kept facts beside the second round's, every fact with his dimension (sorted by a model, no search) and, the new ones, the test they passed; a "不要" on each new fact, a line a community, one line to paste back. `keys.json` names each numbered fact.
+
+**Decisions**:
+- The ask decides the kind of place from the pages it reads. Nothing from the listing feed may go into a request (`own-lines.ts`), and a place is often two kinds.
+- Where a fact applies and its date are written into its sentences ("some homes", "the 2026 rules"), not kept as fields: no column, no change to the page or the app. If he wants them as labels on the phone, that is a migration and an app change.
+- "kind" and "test" are in the answer to make the ask choose; neither is kept.
+- The two marks "everywhere" / "means nothing" are no longer asked for: a fact that passes none of the five tests is not written. That takes back 「先存最完整的版本」 for what is asked from now on; what is kept keeps its marks.
+- Not merged before he has seen the two side by side (§11 rule 4): the board loop asks new communities by whatever main holds.
+- A city's and a metro area's asks are not changed (§11 rule 6): they are to be made again in his own thread.
+
+**Issues**:
+- The first round lost good facts to vivid ones (IveyBrooke's unbuilt dog park, Old Fourth Ward's parkway) and let trifles in (a $25 card, a washer a builder throws in, a pool's hours on meet days). The second says the catch of question 1 and the answers to 2 and 3 are not crowded out, names the trifles, and asks for what a builder has promised and not built. The page shows the second round whole.
+- Still weak in the second: "Guests check in at either gate", "You can't keep fish from the lake", "Sidewalk work is underway on Piedmont"; an approval of May 2023 told with no word of what became of it (the prompt asks that of proposals only).
+- One line of 86 is 45 characters and is marked off by `cleanOwnLines`.
+- By his dimensions the ten went from 79 facts to 86: access 7 → 10, daily 12 → 15, what is coming 6 → 9, life 15 → 23. The count moves little; what a line says moves more. An ask searches anew, so two asks of one place differ.
+
+**Next steps**: his marks. Then the prompt is put right by them, the branch merged (a version row dated then), and he says which places are asked again: every community asked stands at v4.
+
 ## 2026-12-27 03:40 UTC — phase1335: a community's age rule is one of its facts, not of its research; how much the dues are is no fact
 
 **Objective**: owner 2026-12-26, with his first two answers on `/demos/facts-review-v1` (「不要: 1, 2」 — how much the HOA dues are, and that they differ from home to home): 「年龄限制也应该在facts里不要放在research里了 （research的版本不用变）」. Part: facts (page layer); no film is touched.
