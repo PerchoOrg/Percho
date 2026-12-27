@@ -190,11 +190,8 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Also here: {x}': ['这里还有：{x}', '이곳에 함께: {x}', 'También aquí: {x}', 'Cũng ở đây: {x}'],
   '{n} mi from {x}': ['离 {x} {n} 英里', '{x}에서 {n}마일', 'a {n} mi de {x}', 'cách {x} {n} dặm'],
   'Communities near it': ['附近的小区', '가까운 커뮤니티', 'Comunidades cercanas', 'Khu dân cư gần đó'],
-  'Communities near it, {n}': ['附近的小区，{n}', '가까운 커뮤니티, {n}', 'Comunidades cercanas, {n}', 'Khu dân cư gần đó, {n}'],
-  'Communities near it, {n1} – {n2}': ['附近的小区，{n1} – {n2}', '가까운 커뮤니티, {n1} – {n2}', 'Comunidades cercanas, {n1} – {n2}', 'Khu dân cư gần đó, {n1} – {n2}'],
   'miles from {x}': ['离 {x} 的英里数', '{x}에서의 거리(마일)', 'millas desde {x}', 'số dặm từ {x}'],
-  'Photos, reviews and hours on Google': ['在 Google 看照片、评价和营业时间', 'Google에서 사진·후기·영업시간 보기', 'Fotos, reseñas y horarios en Google', 'Ảnh, đánh giá và giờ mở cửa trên Google'],
-  'Reviews and hours on Google': ['在 Google 看评价和营业时间', 'Google에서 후기·영업시간 보기', 'Reseñas y horarios en Google', 'Đánh giá và giờ mở cửa trên Google'],
+  'Directions & reviews on Google': ['在 Google 看路线和评价', 'Google에서 길찾기·후기 보기', 'Cómo llegar y reseñas en Google', 'Chỉ đường và đánh giá trên Google'],
   'Around {x}': ['{x} 周边', '{x} 주변', 'Cerca de {x}', 'Quanh {x}'],
   Around: ['周边', '주변', 'Alrededor', 'Xung quanh'],
   Loading: ['加载中', '불러오는 중', 'Cargando', 'Đang tải'],
@@ -203,5 +200,4 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Eat & drink': ['吃喝', '먹고 마시기', 'Comer y beber', 'Ăn uống'],
   'Things to do': ['好玩的', '즐길 거리', 'Qué hacer', 'Vui chơi'],
   'Well regarded nearby: {n1} from {n2} reviews': ['附近口碑不错：{n2} 条评价，{n1} 分', '주변 평이 좋아요: 리뷰 {n2}개, 평점 {n1}', 'Bien valorado: {n1} con {n2} reseñas', 'Được đánh giá tốt: {n1} từ {n2} đánh giá'],
-  '★ {n} on Google reviews': ['★ {n}（Google 评价）', '★ {n} (Google 리뷰)', '★ {n} en Google', '★ {n} trên Google'],
 };

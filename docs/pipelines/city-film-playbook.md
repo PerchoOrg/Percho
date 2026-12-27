@@ -413,10 +413,10 @@ over the tabs until then): "Explore this city" (filled), "Communities in this
 city". No name in them: a long one shrank the words (「不要写名字了 太小了」), and
 "Explore" and "Communities" alone said too little (「explore什么不明确」).
 
-**A place on the map**: its card opens on the communities near it, each with its
-median price, and one line to Google (owner 2026-12-26: 「附近别的社区+google的
-入口 都要」). Nothing of Google's is copied into it: no photographs, address or
-reviews.
+**A place tapped**, on the page or on its map: one sheet over what was tapped —
+a sentence, the communities near it with their median prices, one button to
+Google (owner 2026-12-27, B of `/demos/last-page-v4` less its map). Nothing of
+Google's is copied into it: no photographs to page, no address, no rating.
 
 **Tools** lead Schools with GreatSchools and Community with Nextdoor.
 

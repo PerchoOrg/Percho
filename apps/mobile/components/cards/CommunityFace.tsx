@@ -910,6 +910,10 @@ export function CommunityFace({
 		aroundOn && isTop,
 		cityFilm ? "city" : "community",
 	);
+	const setRead = useAroundStore((s) => s.setRead);
+	useEffect(() => {
+		if (around) setRead(card.id, around);
+	}, [around, card.id, setRead]);
 	// Where the end card begins, from the server (phase668): the last place's
 	// segment runs to 1, so the segments cannot say.
 	const stopAt = aroundStopAt(around, card.videoUrl);

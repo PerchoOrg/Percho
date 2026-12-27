@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 06:26 UTC — phase1341: a tapped place opens over the last page in one go, no rating anywhere (built, no OTA); fifty sentences of what a buyer can do, at random (`/demos/place-lines-50-v1`); where the places come from
+
+**Owner**, on `/demos/last-page-v5`: of the ids 「没有明白 你再解释一下 google有这么傻？」; of the order 「community主要是根据research的结果走 评分是补地点 很少出现 是这样么？ city为啥不是跟着research的结果走？」; of the sentence's new form 「yes」; of "this card" 「啥卡？ 这只是点击那个地方出现的 不是一个单独的卡片类型」; of writing all again 「先不着急全部重做 做50个sample看看效果再决定」.
+
+**Actions — app**: `PlaceSheet` is a sheet over whatever was tapped (`Modal`, a pull or a tap outside puts it away): the place, its line, the communities near it, "Directions & reviews on Google". On the feed's last page and on `/around` alike. phase1338's card on the map — opened by a second tap, prices as marks, the map moving — is out, with `frameBetween`, `priceSpan`, `ratingLine`. A community opened from the sheet has it still there on the way back.
+**Actions — server**: an around answer carries no `rating` and no `reviews`; a line that is only a score (`isRatingLine`) gives way to the place's own note, or to none. Every phone loses the stars with this, no update needed: all of them read the field as optional.
+**Issue**: the first build read the around answer again at the tap; `json-cache` keeps one a minute and a film is longer, so the tap waited on the network. The card now leaves what it read in `state/around.ts` (`read`) and the feed opens the place from there.
+
+**Found — where a page's places come from** (60 communities at random, 1,729 places less schools): research named 42%; 58% came from Google's nearby searches or the library under the rating gate (734 of 735 have 4.2 stars and 40 reviews). In the FILMS it is 77% research. So the rating is not rare on the page: research names 17 to 25 places and the page shows 32. After the film's places the order is by distance whoever named them, and 3.6 researched places a community are left off for a nearer one of Google's.
+**Found — a city's order**: by reviews since phase722, my reading of 「在全城范围找最亮眼的就好」. Since phase726 the research is asked for the places a resident would name first, and the page takes them in, but the order was never changed to theirs. In 34 cities with such a list, 382 of 836 places shown are on it.
+**Fifty sentences**: drawn at random from those pages, one Codex call, nothing written, none swapped; each read against what is on file: nothing made up, three empty (a mall and two restaurants of which nothing is known). Fourteen of the fifty are a rating today.
+**The ids**: Google's own guide says it: "Send a Text Search (New) request with the field mask set to `places.id`. Requests that return only place IDs are billed under the Places API Text Search Essentials (IDs Only) SKU", whose free cap is "Unlimited". Not built.
+
+**Checks**: `pnpm check`. Simulator build of this branch against a local server: Windward's last page — a tap, the row, a community and back, Google, a pull down to the same place in the photographs; the whole map — a tap on a photograph, a tap outside.
+**Next steps**: his word on (1) all ~5,000 sentences again, (2) one order for both: the film's, then research's, then Google's to fill, (3) ids first, tried on one community and read off the bill. The OTA for the buttons and this sheet, narrow, without the drawer.
+
 ## 2026-12-27 06:03 UTC — phase1340: demo — the facts ask and its check as they would go to production, on ten communities drawn at random; whether all are worth asking again (`/demos/facts-ask-v5`)
 
 **Objective**: owner: 「现在还在finalize 第一个线上prompt阶段 旧的不用就删掉」; 「现在给我最终版本的prompt 然后再跑10个 给我review然后告诉我值不值得全部重做」. Part: facts (page layer). Nothing written to the database and nothing deleted; main asks by v5; the ask is parked on `phase1337/facts-six-months` (main merged into it).
