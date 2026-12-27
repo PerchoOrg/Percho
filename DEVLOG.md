@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 15:10 UTC — phase1365: demo — the unified short prompt on ten more at random, each beside main's prompt the same day (`/demos/lines-final-v3`)
+
+**Owner**, of `/demos/lines-final-v2`: 「用统一版再做10个 对比现在的 给我你的判断和建议」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered. Code on `phase1347/lines-with-facts` (`c44d58aa0`), NOT merged.
+
+**First**: main's told prompt moved while this was parked — `lines.told` v8 (phase1356.1: a told film says once where its community sits, from research v8). The branch is rebased on it and the short prompt carries the same block (`whereBlock`), so what would go out is v9. None of the ten has research v8, so that sentence is not in this trial.
+
+**The ten**: seed 20261228, from the 446 communities on Facts v1 with a told film on show less the thirteen already tried: one of each in-town telling, two of each of the other three, one more (`pick10b.mjs`, `picks10b.json`). Each written twice the same day against a client that swallows writes: by main's prompt (`lines: 'v7'`, which is main's own path) and by the unified one. Then each pair read blind by a second run, each order once (`judge.ts`: five questions in the owner's own terms — can I picture living here, did it tell what six months would, is it fair, is every line clear at one hearing, how much is trivia).
+
+**Result**, one run a film: no run failed. Pictures 234 against 237 over the ten; every unified film opens on a Fact; 37 of the 77 Facts given are told, 1 to 8 a film; four films tell one catch each, none two, none first; no line at a bound in either; length 60 to 90 s against 76 to 90, two plainly shorter (Reunion 64 s against 86, Oakleigh Pointe 60 against 77). The in-town three: 20, 28 and 22 pictures against 21, 26 and 22. The blind reading chose the unified film 19 times of 20 (Reunion split) and counted 12 lines of trivia in them against 108 — on questions I wrote from what the prompt was built for, so it leans its way.
+
+**Faults read off the unified films**:
+- A wordless line's pictures, which phase1347.3 plays under the line before, play under words about another place: a high school and a barbecue under "At Mount Tabor Park, walk facing the bikes". Five films of ten. The words belong over the line's own pictures and the others after them, in quiet — which is also the air no prompt had given.
+- Schools: Reunion's three unseen schools unnamed after three tries; two films end on the list of schools.
+- An in-town neighborhood's own line is long and reads as a list (65 words at Grant Park, 63 at Williams Park): the cost of one stop. The cure is several stops (`tellingStops`).
+
+**Advice given**: mend the first two, write four of the ten again, then the trial option out and `lines.told` v9 for all six tellings, new films only; after that the in-town stops, `retell` on the same prompt, the places' own sentences.
+
 ## 2026-12-27 13:13 UTC — phase1364: demo — is asking every community on phones again by research v8 worth it? Eight examples, and my answer: no (`/demos/research-v8-v3`)
 
 **Owner**, merging v8 and the film's sentence (「v8 合 | 片子那句 B 合 | farther 留」): 「给我跑几个例子看看 对比一下值不值得全换」. Nothing written to the database, nothing on show touched. (Written at 10:42 by the clock.)
