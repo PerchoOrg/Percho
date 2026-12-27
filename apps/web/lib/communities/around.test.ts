@@ -132,6 +132,48 @@ describe('groupAround — a city shows the best known of a kind (phase722)', () 
   });
 });
 
+describe('groupAround — the film’s places, then research’s, then the rest (phase1345)', () => {
+  const places = [
+    { ...c('near', 'Holiday Inn Fitness', 'do', 0.2), reviews: 9000 },
+    { ...c('second', 'Bentwater Golf Club', 'do', 3), named: 1, reviews: 40 },
+    { ...c('first', 'The Bowl', 'do', 4), named: 0, reviews: 10 },
+    { ...c('film', 'Town Green', 'do', 4.9), film: true },
+  ];
+  const ids = (pick: 'near' | 'known', cap: number) =>
+    groupAround(places, new Set(), url, cap, { withFilm: true, pick })[0]?.places.map((p) => p.id);
+
+  it('puts what research named ahead of a nearer or a better-known place', () => {
+    // A community's by distance; a city's in research's own order.
+    expect(ids('near', 6)).toEqual(['film', 'second', 'first', 'near']);
+    expect(ids('known', 6)).toEqual(['film', 'first', 'second', 'near']);
+  });
+
+  it('lets the filled places go first when a kind is full', () => {
+    expect(ids('near', 3)).toEqual(['film', 'second', 'first']);
+  });
+
+  it('puts a chain last among its own, and a discount store last of all', () => {
+    const kinds = groupAround(
+      [
+        { ...c('chain', 'Life Time', 'do', 0.5), named: 0 },
+        { ...c('own', 'The Bowl', 'do', 3), named: 1 },
+        c('filled', 'Ninja Kidz', 'do', 1),
+        c('filledChain', 'Crunch Fitness', 'do', 0.2),
+        { ...c('discount', 'Dollar Tree', 'do', 0.1), type: 'discount_store', named: 2 },
+      ],
+      new Set(),
+      url,
+    );
+    expect(kinds[0]?.places.map((p) => p.id)).toEqual([
+      'own',
+      'chain',
+      'filled',
+      'filledChain',
+      'discount',
+    ]);
+  });
+});
+
 describe('aroundKind — an indoor play park is somewhere to go', () => {
   it('is not the outdoors, whatever its record says', () => {
     expect(aroundKind('park', ['park'], 'kids', 'Ninja Kidz Action Park')).toBe('do');
