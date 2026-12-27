@@ -28,6 +28,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 13:10 UTC — phase1362: demo — one short prompt for all six tellings (`/demos/lines-final-v2`); what the in-town films had lost
+
+**Owner**, of my proposal to leave the three in-town tellings on main's prompt: 「版本必须要统一 intown到底差在哪里了？你有什么建议？」; of the remedy 「好，现在改改好之后给我 review」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`3ba401dcc`), NOT merged.
+
+**Where they fell short, measured**: each line's words shared out over its pictures, and the pictures told apart as the neighborhood's own or of what is around it. By main's prompt the same day against the short one — Collier Hills 86 words on the neighborhood itself against 20, over 9 of its pictures against 4; Ormewood Park 64 against 23, 8 against 4; Loring Heights 78 against 34, 11 against 6. What is around them came out much as before (92/64, 100/88, 101/97 words). So the loss was the neighborhood itself.
+
+**Why**: structure, not the telling. A community with its own act is several stops in its film (the gate, the pool, the courts, the lake), a line each. An in-town neighborhood is ONE stop, "home", and the short prompt holds a line to one or two sentences, so the whole place had a sentence or two. Main's prompt has the same rule and gets round it with a line of 56 words, pushed by "a buyer must come away knowing how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown" — the list I had taken out as a source of sameness. My first remedy (a principle that the place itself leads; a Fact of the whole neighborhood told over its own streets; each in-town telling's paragraph back; three quarters of the pictures at least, no discount on the words) changed nothing: 12, 15 and 20 pictures again. The second did: the line at the neighborhood itself may run to four or five sentences, one for each thing worth telling of the place, over as many of its pictures; and the send-back for too few pictures says how many of the neighborhood's own are unused.
+
+**Result**, one run a film: Collier Hills 17 pictures, 76 s, 85 words on the neighborhood (main's prompt the same day: 19, 86.5 s, 86); Ormewood Park 20, 78.5 s, 72 (18, 78.5 s, 64); Loring Heights 21, 70.5 s, 47 (23, 87 s, 78). Their Facts told: 2 of 8, 3 of 11, 4 of 9, where the short prompt before had 1, 2 and 2. Ormewood Park's own line is now the Beltline ramp, the old trolley path to the ice-cream shop, houses out of a catalog and the bus to the train, where main's prompt tells of farms and post-war cottages. The four with their own act written again by the same code: 23 to 25 pictures (on show 23 to 26), 76 to 85 s, every one opening on a Fact, no line at a bound.
+
+**Still wrong**: Collier Hills' own line is 85 words, 37 seconds in one breath — the cure for one stop is a long line, and the better cure is the place as several stops (`tellingStops` gives an in-town neighborhood one, where `neighborStops` gives a community one for each thing it has), which is the plan's code and not the prompt. A walk still reads as stations, by either prompt. Loring Heights is 70 s where main's is 87.
+
+**Decisions**: `plan` gives the short prompt and the Facts to every telling again. The count of rules is about 48.
+
+**Next steps**: his word on `/demos/lines-final-v2`. Then the trial option out, `lines.told` v8 with its row, merged — new films only, all six tellings, no film on show touched.
+
 ## 2026-12-27 11:23 UTC — phase1360.2: the last page's update is on phones (OTA, narrow, five versions, without the drawer)
 
 **Owner**: 「更新」, of `/demos/last-page-v9`.
