@@ -10,6 +10,7 @@ import {
 	numberedPlaces,
 	pairRegion,
 	parseAround,
+	ratingLine,
 	regionFrame,
 } from "./around";
 
@@ -88,6 +89,13 @@ describe("alsoHereLine", () => {
 		).toBe("Regal Avalon, Rumi's Kitchen +1");
 		expect(alsoHereLine(["Eclipse di Luna"])).toBe("Eclipse di Luna");
 		expect(alsoHereLine(undefined)).toBeNull();
+	});
+});
+
+describe("ratingLine", () => {
+	it("says whose rating it is, without a count, or nothing without a rating", () => {
+		expect(ratingLine({ rating: 4.5 })).toBe("★ 4.5 on Google reviews");
+		expect(ratingLine({})).toBeNull();
 	});
 });
 

@@ -8,8 +8,8 @@
  * 「用户想再点击那个介绍现在没有反应」; of more photographs, the address and the
  * reviews in it, 「我们可以给入口但是不要copy 所有的google的内容来」; of a tap to
  * the map and a second to open the card, 「步骤有点多 能不能合并」; of a small
- * map in it, 「上面已经有地图的为什么要显示另一个地图」. No rating: it is
- * Google's, and asking for it is paid for.
+ * map in it, 「上面已经有地图的为什么要显示另一个地图」. The rating is one line
+ * and no more of the reviews: 「我门还是可以有评分的」 (2026-12-27).
  *
  * The communities are the server's (`lib/communities/near-places.ts`). A place
  * far from any other has none, and the row is not there.
@@ -36,7 +36,11 @@ import Animated, {
 	withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { type AroundPlace, googleUrl } from "../../lib/community/around";
+import {
+	type AroundPlace,
+	googleUrl,
+	ratingLine,
+} from "../../lib/community/around";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
 import { Text } from "../Text";
@@ -70,6 +74,7 @@ export function PlaceSheet({
 	const { height } = useWindowDimensions();
 	const insets = useSafeAreaInsets();
 	const near = place.near ?? [];
+	const rating = ratingLine(place);
 
 	const y = useSharedValue(height);
 	useEffect(() => {
@@ -139,6 +144,7 @@ export function PlaceSheet({
 										.filter(Boolean)
 										.join(" · ")}
 								</Text>
+								{!!rating && <Text style={styles.quiet}>{rating}</Text>}
 								{!!place.summary && (
 									<Text style={styles.line} numberOfLines={4}>
 										{place.summary}
