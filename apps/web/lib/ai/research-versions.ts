@@ -131,6 +131,13 @@ export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
       },
     ],
   },
+  {
+    v: 8,
+    key: 'dbd9916',
+    since: '2026-12-27',
+    en: 'Put in order: a paragraph a list (the film’s places, the page’s, the ones farther out), each saying what belongs in it; the errands the rules refused are no longer asked for the film, and no list of kinds left out. New: where the community sits — one sentence on what the city in its address hides, and three to five places farther out (the town’s centre, what that side of the metro area is known for). Neither is filmed. The search budget is part of the prompt kept.',
+    zh: '重新整理：每张清单一段（片子的、页面的、更远的），各自写明收什么不收什么；片子部分不再问规则本来就不收的日常办事，也不再要「没放的种类」。新增「它在哪」：一句话讲地址里的城市名看不出来的位置（哪个县、城的哪一侧、离谁的市中心更近），外加 3–5 个更远的地方（所属城镇的中心、都会区这一侧出名的东西）。这两样都不拍。搜索预算算进存档的 prompt。',
+  },
 ];
 
 /**

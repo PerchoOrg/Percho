@@ -84,6 +84,7 @@ function Answer({ a, w }: { a: ResearchAnswer; w: ReviewWords }) {
       {a.narrative_angle ? (
         <p className="mt-2.5 mb-0 border-line border-t pt-2 text-[14px]">{a.narrative_angle}</p>
       ) : null}
+      {a.sits ? <p className="mt-1.5 mb-0 text-[13px] text-ink2">{a.sits}</p> : null}
       <div className="mt-1 text-[12.5px] text-ink2">
         {a.community_site ? (
           <>
@@ -135,6 +136,20 @@ function Answer({ a, w }: { a: ResearchAnswer; w: ReviewWords }) {
                 name={p.name}
                 after={miles(p.approx_miles).slice(3)}
                 says={p.highlight}
+              />
+            ))}
+          </div>
+        </Fold>
+      ) : null}
+      {a.farther.length > 0 ? (
+        <Fold title={`${w.fartherPlaces} · ${a.farther.length}`}>
+          <div className="grid gap-x-5 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            {a.farther.map((p) => (
+              <Entry
+                key={p.name}
+                name={p.name}
+                after={miles(p.approx_miles).slice(3)}
+                says={p.what}
               />
             ))}
           </div>

@@ -28,6 +28,53 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:12 UTC — phase1356: a community's research prompt put in order, with where the community sits (v8) — on its branch, NOT merged, his word awaited
+
+**Objective**: owner 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 另外一点距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？ 你再想想」. Part: research (research layer). Nothing written to the database, no map call, no film touched. Branch `phase1356/research-prompt`, pushed.
+
+**Found, in the 1,751 answers on file by v7** (and what `resolve` and the page did with them):
+- The rules are obeyed: 12–15 places in 99.9% of answers, a chain among them in 0.1%, all three schools in 95%. `resolve` drops 3.3% of the names, most of them closed.
+- The film's places lie 1.5 miles out at the median and 98% within five (measured, after `resolve`). Nothing farther is ever named. In the 104 newest answers, 12% say in so many words that the town's own downtown was left out for the three-mile rule ("The HOA mentions Canton Street, but it exceeds the three-mile downtown cutoff"), others the lake, the hospital, the job centres. The rule was made for one fountain in one film (2026-08-18: 「不应该有市中心的喷泉啥的 除非距离真的很近」) and took the town's name out of everything.
+- `buckets_deliberately_skipped` is 7.6 lines an answer of "nothing of this kind": `asian_community` explained in 86 of 104, `work_hubs`, `healthcare`, `transit` in nearly all. Read by one fold on /review.
+- The questions asked for what the rules refused: the pharmacy, the hardware store and the post office are all chains or on the skip list.
+- "The three schools however far they are" (v7) was never true in code: `resolveCandidates` drops everything past seven miles, 38 schools in 1,220 resolved runs (Villa Rica High 9.8, Winder-Barrow High 8.1).
+- The `around` list's names are never looked up on the map. A name reaches the page only where Google's nearby search found the same place: 26% of them (78 communities, 1,417 names). Olde Blind Dog Irish Pub, Fetch Park, Fox Creek Golf Course were named and lost. NOT changed here: `phase1355/around-named` does it.
+- The search plan was added after the run's prompt was stored, so it was in no version.
+
+**Actions** (on the branch):
+- `buildResearchPrompt`: one paragraph a list — POIS (the film), AROUND (the page), FARTHER (new). What is left out of the film is said once, with the reason. Out: the errands question, the list of kinds as a thing to explain, `buckets_deliberately_skipped` (a `short` line in its place, only under twelve), the school wording `schoolNote` already holds, `asian_community`, `daily_errands`, `work_hubs` and `healthcare` as kinds offered (the types keep them for old runs; CLAUDE.md §1 for the first). In: `sits`, one sentence on what the city in the address does not tell, and `farther`, three to five places up to about forty minutes out; a downtown past three miles goes there instead of nowhere. The search budget is inside the prompt, so it is stored and versioned.
+- `research-versions.ts`: v8, key `dbd9916`.
+- `community-tour.ts`: a school may be twenty miles out (`SCHOOL_MAX_DISTANCE_M`), not seven; a school of the same name a county away is still dropped. Tests for both.
+- /review's research view prints `sits` and `farther` (`ResearchList`, `words.ts` in both languages).
+- Nothing reads `sits` or `farther` for a page or a film yet.
+
+**Tried first** (CLAUDE.md §11.4): eight communities drawn at random among the 592 on phones (seeded), each asked by v7 and by each wording, nothing kept. Drivers and all 48 answers: `~/.config/percho/session-notes/research-prompt-2026-12-27/` (`trial.mts`, `compare.mjs`, `near.mjs`, `out/`).
+
+| | places | kinds | school tiers | within 1 mi | past 5 mi | around | farther |
+|---|---|---|---|---|---|---|---|
+| A — v7 as it is | 13.8 | 9.0 | 3.0 | 18 of 86 | 9 | 19.3 | — |
+| C — first refactor, distance in one line | 14.3 | 9.0 | 3.0 | 9 of 89 | 17 | 21.0 | 5.0 |
+| B — C without FARTHER | 14.6 | 9.0 | 3.0 | 6 of 92 | 17 | 19.6 | — |
+| D — the two tiers of distance back | 14.6 | 8.9 | 3.0 | 23 of 92 | 7 | 20.9 | 5.0 |
+| E — the other review's candidate, as written | 14.0 | 7.9 | 2.5 | 19 of 91 | 7 | 13.5 | 1 point |
+| **F — D with `sits` (on the branch)** | 14.3 | 9.0 | 3.0 | 16 of 89 | 2 | 21.0 | 5.0 |
+
+- My first refactor moved the film outward in eight communities of eight. B shows it was not the new list: it was "Walkable — list all of it" cut to "nearer is better". The tiers are back word for word.
+- E is the candidate of a review made the same day on Codex (`~/Documents/Codex/2026-12-27/review-community-research-prompt-refactor/outputs/`), which the owner sent for my view. It reached the same reading of the three-mile rule, and found two things I took over: its question ("what would a newcomer miss from the city name alone?") and one text for the run, the store and /review. As written it lost schools (Briarwood none, Willow Point its elementary: "leave an unresolved tier open"), a third of the page's places, and put a paragraph of "confirm with the district before purchasing" in every answer. Its one `orientation` point was good in about half (Inverness: across the Grayson line) and odd in two.
+- F's `sits`, eight of eight: "Fox Hills is in unincorporated southeast Cobb County, on the East Cobb side of Marietta, closer to downtown Sandy Springs across the Chattahoochee in Fulton County than to Marietta Square."
+
+**Decisions**:
+- The film's pictures stay near. His ruling of August stands and is right: forty films of one side of town would show the same square. What is farther is said and printed, never filmed.
+- Asked inside the research, not alone: the run already reads the community's own site, which is where "minutes from Canton Street" is written; and his word for cities (2026-12-06: 「research的结果应该已经包含了热门景点 … 不要单独搜索这一步」).
+- Not given the city's and the area's research as input (the other review's `reference_points`): unaided, the eight named the places one would expect. Worth doing in code on the page's side, where it costs nothing.
+- Not merged: v8 puts every community on show "behind" on /review's Versions tab, and whether FARTHER exists is his.
+
+**Risks**: `sits` compares distances ("closer to Roswell than to Marietta Square") from the model's own sense; before a page or a line prints one, code holds it against coordinates. Eight communities, one run each: enough to see a third of the near places go, not a small effect. All eight are in Georgia.
+
+**Next steps, each on his word**: (1) merge v8 for communities researched from now on; (2) the page: a "where it sits" block — county and the nearest town centres by code for all 592 at once, `sits` and `farther` as research brings them; (3) the film: one clause, said not shown — `tellFilm` reads neither `narrative_angle` nor this today; (4) the `around` names looked up on the map is another session's work of the same hour, on `phase1355/around-named` (its count is the same 26%), his word awaited there.
+
+---
+
 ## 2026-12-27 08:45 UTC — phase1352: the last page as it would go out, for his word (`/demos/last-page-v6`)
 
 **Objective**: owner 2026-12-27: 「现在给我最终的demo 我来定」.

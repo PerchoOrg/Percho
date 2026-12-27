@@ -13,10 +13,41 @@
  * of memory; and reading the community's own site first, because Aberdeen's
  * HOA page listed four parks inside four miles that the agent never proposed.
  *
+ * Put in order again 2026-12-27 (phase1356; owner: 「感觉里面有很多修修补补 尤其是
+ * 规则这一块」), against the 1,751 answers on file. It had grown back by a rule a
+ * case: questions that asked for what the rules then refused (the pharmacy,
+ * the hardware store, the post office), a list of kinds that returned eight
+ * lines of "nothing of this kind" an answer, a school's wording spelled out
+ * that `schoolNote` holds where it is read. It is one list a paragraph now —
+ * the film's places, the page's, the ones farther out — and each list says
+ * what belongs in it and what does not. The two tiers of distance stayed word
+ * for word: with "nearer is better" in their place the same eight communities
+ * came back with a third of their places within a mile (6 of 92, from 18 of
+ * 86) and twice as many past five. What looks like a patch is tried before it
+ * is cut.
+ *
+ * FARTHER is new with it (owner: 「距离稍微远的现在完全不提 对于一个外州的人 是不是
+ * 错过了一些重要的城市范围的介绍」). The film's places lie a mile and a half out at
+ * the median and 98% within five, and a downtown past three miles was refused
+ * outright — a rule made for one fountain in one film (2026-08-18: 「不应该有
+ * 市中心的喷泉啥的 除非距离真的很近」) that also kept the town's name out of
+ * everything. The pictures stay near; where the community sits is said:
+ * `sits`, one sentence on what the city in the address hides (another review's
+ * question that day: "what would a newcomer miss from the city name alone?" —
+ * Fox Hills has a Marietta address and is nearer Sandy Springs' downtown,
+ * across the river and the county line), and `farther`, three to five places.
+ * Neither is filmed, and nothing prints them yet.
+ *
+ * The search budget is part of what is asked, so it is part of what is kept
+ * and of the version: until phase1356 `research` added it after the run's
+ * prompt was stored, and a change to it would have left no trace.
+ *
  * Output contract is strict JSON. `source` is not proof-of-work — it is a page
  * the photo-ingest panel can later pull imagery from, so it should be the
  * place's own site wherever one exists.
  */
+
+import { withSearchBudget } from './search-budget';
 
 export type TourBucket =
   | 'schools'
@@ -67,7 +98,16 @@ export interface TourResearchOutput {
    */
   community_site?: string;
   pois: TourPoiCandidate[];
-  buckets_deliberately_skipped: Array<{ bucket: string; why: string }>;
+  /** The page's places within five miles: looked up by name where the map search found them too. */
+  around?: Array<{ name: string; highlight: string; approx_miles?: number }>;
+  /** What the city in its address does not tell (phase1356): the county, the side of town, whose downtown is nearest. */
+  sits?: string;
+  /** Where the community sits (phase1356): the town's centre, what its side of the metro area is known for. Never filmed. */
+  farther?: Array<{ name: string; what: string; approx_miles?: number }>;
+  /** Why there are fewer than twelve `pois`, when there are. */
+  short?: string;
+  /** Asked until phase1356: eight lines an answer of kinds with nothing in them. Old runs hold it. */
+  buckets_deliberately_skipped?: Array<{ bucket: string; why: string }>;
 }
 
 /** One line about the place itself, and the page that says it. */
@@ -78,6 +118,13 @@ export interface TourOwnLine {
   why: string;
   source: string;
 }
+
+/**
+ * The order a community's searches go in (phase1018): what every film and
+ * Explore page needs first, the nice-to-haves last.
+ */
+const SEARCH_PLAN =
+  "answer the must-haves first: (1) the community's own website, (2) its zoned elementary, middle and high schools, (3) the main grocery store, (4) the parks, trails and amenities nearest it; then dining and coffee; then everything else (errands, pets, fitness, civic). Do not let the budget run out before 1 to 4 are answered";
 
 export function buildResearchPrompt(ctx: {
   name: string;
@@ -93,88 +140,86 @@ export function buildResearchPrompt(ctx: {
       ? ` (centroid ${ctx.lat.toFixed(4)}, ${ctx.lng.toFixed(4)})`
       : '';
 
-  return `Research ${ctx.name}, a residential community in ${place}${coord}, for a
-short video tour aimed at someone deciding whether to live there.
+  return withSearchBudget(
+    `Research ${ctx.name}, a residential community in ${place}${coord}, for a
+short film and a page shown to someone deciding whether to live there. They may
+be moving from another state and know nothing of the area.
 
 STEP 1 — find the community's own website (HOA, subdivision, builder) and read
 it, especially any "local info" or "area" page. Residents' own list of what is
 nearby beats any search, and it is where the good photos live. Note the URL.
 
-STEP 2 — answer these, by name, for someone living at this address:
-  Where do they buy groceries? Eat on a weeknight? Take coffee?
-  Which ELEMENTARY, which MIDDLE, and which HIGH school do the children go to?
-    Name all three — schools decide more purchases here than anything else on
-    this list, and a missing tier is the gap a buyer notices first.
-  Where do they walk, run, or take a dog?
-  Where do kids go on a Saturday? Where do adults work out?
-  What errands — pharmacy, hardware, post — and where?
-  What is the one local thing that is not in every suburb?
-Each answer is a POI. Buckets exist to classify them afterwards, not to
-prompt you: schools, dining, nightlife, shopping, outdoor, fitness, kids,
-asian_community, daily_errands, work_hubs, healthcare, pets, transit, civic,
-waterfront, other. Scan that list at the end and fill anything real you missed.
+STEP 2 — three lists of places, each measured from the community. Every name
+is looked up on Google Maps, so spell it exactly as Google Maps does, branch
+included ("Publix Super Market at Windward Commons", not "Publix"), and give
+no street address: it makes the lookup worse.
 
-DISTANCE — two tiers, both measured from the community:
+POIS — what the film shows: 12 to 15 places, each particular to this place and
+with something to look at, in two tiers of distance:
   Walkable (under ~0.5 mi) — the strongest material. List all of it.
   Within a 15-minute drive (~7 mi) — everything else. Nearer is always better.
-Give approx_miles for every POI. Beyond 15 minutes is dropped, so do not list it
-— except the schools: the zoned elementary, middle and high go in "pois" however
-far they are, under the names the district uses today. Where the community is
-split between two zones, take the one its centre falls in. That is for choosing
-them: a school's "why" says what the school is and how near ("Middle school with
-a STEM lab, half a mile up Majors Road"), never that it is zoned for, assigned
-to or serves the community — which school a home gets is the district's to say.
-A downtown, town square, stadium or festival street is the city's, not this
-community's: include one only if it is under 3 miles and residents treat it as
-their own.
+Answer these, by name, for someone living at this address:
+  Which ELEMENTARY, which MIDDLE, and which HIGH school do the children go to?
+    Name all three, as the district names them today and however far they are
+    — schools decide more purchases here than anything else on this list, and
+    a missing tier is the gap a buyer notices first. Where the community is
+    split between two zones, take the one its centre falls in.
+  Where do they walk, run, or take a dog?
+  Where do kids go on a Saturday? Where do adults work out?
+  Where do they eat on a weeknight? Take coffee? Shop at a local market?
+  What is the one local thing that is not in every suburb?
+Leave out of POIS:
+- chains — Publix, Starbucks, Planet Fitness and their like. The film shows
+  only what is particular to this place; the chains residents use go under
+  AROUND.
+- the community's own gate, pool, clubhouse and courts — those come from its
+  website through a separate path.
+- a downtown, town square or stadium more than 3 miles away — it is the
+  city's, not this community's, and goes under FARTHER.
+And out of every list: places of worship, of any religion (fair-housing rule,
+not taste), and whatever is identical in every suburb with nothing to look at:
+urgent care, a bank branch, self-storage, a car wash.
+At most 2 of a kind, schools apart, so 12 places are at least six kinds. The
+kinds: schools, dining, nightlife, shopping, outdoor, waterfront, fitness,
+kids, civic, pets, transit, other. Scan them at the end for anything real you
+missed.
 
-RULES
-- 12 to 15 POIs. Returning fewer is a failure — if you cannot reach 12, say why
-  in buckets_deliberately_skipped rather than stopping quietly. Coverage of
-  different kinds of place matters more than depth on any one.
-- Max 2 per bucket, except schools, which may have 3 so every tier fits. With
-  that cap, 12 POIs means at least six kinds of place.
-- No places of worship, of any religion. (Fair-housing rule, not taste.)
-- Skip what looks identical in every US suburb, or has nothing to look at:
-  urgent care, dentists, chain pharmacies, self-storage, insurance offices,
-  recycling and waste sites, car washes, bank branches.
-- No chain in "pois" — Publix, Kroger, Target, Starbucks, Chick-fil-A, Planet
-  Fitness and their like look the same in every suburb, and the film shows
-  only what is particular to this place: the local market, the brewery, the
-  square, the trail, the restaurant people drive in for. The chains residents
-  use belong under AROUND below.
-- Skip the community's own gate, pool, clubhouse and courts — those come from
-  the community's website through a separate path.
-- Names are resolved against Google Places, so spell each one exactly as Google
-  Maps does, including the branch suffix ("Publix Super Market at Windward
-  Commons", not "Publix"). Give no street address — it makes the lookup worse.
+AROUND — the page of what is nearby: up to 25 MORE places within 5 miles that
+residents use week to week: groceries and errands, shopping, places to eat and
+drink, things to do, parks and trails. Each with one sentence a resident would
+say about it, a fact, 18 words at most ("Paved greenway along Big Creek,
+popular for cycling and long stroller walks"). No ratings.
 
-AROUND — then, separately, up to 25 MORE places within 5 miles that residents
-use week to week and that are not in "pois": groceries and errands, shopping,
-places to eat and drink, things to do, parks and trails. Each with one sentence
-a resident would say about it: what it is, and what you use it for or why it
-is good — a fact, 18 words at most ("Large Asian grocer with a hot-food
-counter, where the weekly shop and lunch are one stop", "Paved greenway along
-Big Creek, popular for cycling and long stroller walks"). No ratings, no
-superlatives you cannot source, and do not repeat the place's name. These go
-on a page of nearby places, not in the film. The same skips and spelling
-rules apply.
+FARTHER — where the community sits, for someone who has never been to the
+area. First "sits", one sentence: what the city in its address does not tell a
+newcomer — the county and the side of town it is on, whose downtown is really
+its nearest, what lies across the city or county line. Only what would not be
+as true at the other end of the same city. Then 3 to 5 places beyond the
+film's reach, up to about 40 minutes away, that anyone living here would name:
+the downtown or square they call theirs, and what this side of the metro area
+is known for — a lake, a mountain, a stadium, a shopping or entertainment
+district, a university, the rail line into the city. What the community's own
+site says it is near belongs here. Not a hospital, and not the big city itself.
 
 OUTPUT — JSON only, no fences, no preamble
 {
   "narrative_angle": "one honest, specific sentence on what defines this place",
   "community_site": "the community's own website from STEP 1 — omit if it has none",
-  "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
   "pois": [{
     "name": "exact Google Maps name",
-    "bucket": "one of the buckets above",
-    "why": "why a buyer cares — 10 words maximum",
+    "bucket": "one of the kinds above",
+    "why": "why a buyer cares — 10 words maximum; of a school, what it is and how near, never whose it is",
     "approx_miles": 1.4,
     "source": "the place's own website, for photos — omit if it has none",
     "confidence": "high|medium"
   }],
-  "buckets_deliberately_skipped": [{"bucket": "...", "why": "one line"}]
-}`;
+  "around": [{"name": "exact Google Maps name", "highlight": "one sentence, 18 words at most", "approx_miles": 2.1}],
+  "sits": "one sentence on where this is, beyond the city in its address",
+  "farther": [{"name": "exact Google Maps name", "what": "what it is to people who live here — 14 words at most", "approx_miles": 12}],
+  "short": "only if there are fewer than 12 pois: one line on why"
+}`,
+    SEARCH_PLAN,
+  );
 }
 
 /**
