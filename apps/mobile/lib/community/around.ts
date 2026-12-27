@@ -17,6 +17,7 @@ export interface AroundPlace {
 	alsoHere?: string[];
 	/** What it is, in words — "Supermarket" (phase676). */
 	type?: string;
+	rating?: number;
 	/** Google's own one-line description, when it has one. */
 	summary?: string;
 	/** Its street address, which with its name finds it on Google (phase1338). */
@@ -35,6 +36,16 @@ export interface NearCommunity {
 	/** The card's own figure, the median price: "$725K". */
 	price?: string;
 	distance: string;
+}
+
+/**
+ * "★ 4.5 on Google reviews" — the rating line under a place. Whose rating it
+ * is, and no count: the reviews themselves are not shown (owner 2026-12-05:
+ * 「写清楚Google review 去掉xx reviews since we dont show them」).
+ */
+export function ratingLine(p: Pick<AroundPlace, "rating">): string | null {
+	if (!p.rating) return null;
+	return `★ ${p.rating.toFixed(1)} on Google reviews`;
 }
 
 /**
@@ -200,6 +211,7 @@ function parsePlace(
 						? { alsoHere: x.alsoHere as string[] }
 						: {}),
 					...(str(x.type) ? { type: x.type } : {}),
+					...(num(x.rating) ? { rating: x.rating } : {}),
 					...(str(x.summary) ? { summary: x.summary } : {}),
 					...(str(x.address) ? { address: x.address } : {}),
 					...(near.length > 0 ? { near } : {}),

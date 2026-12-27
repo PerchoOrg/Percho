@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 07:25 UTC — phase1343: the rating is back — taking it off was my reading, not his word
+
+**Owner**, on phase1341: 「谁让你去掉评分了 ？如果我门anyway都要评分补足以及评分的additional cost不是很多 我门还是可以有评分的 你给我说说」.
+**What happened**: he had said not to PAY for ratings and not to move all of Google's over. I took that as "show none", and the server's half of phase1341 took them off every phone at once, without asking. About two hours.
+**Actions**: `rating` in the around answer again; the pop-up has the old line, "★ 4.4 on Google reviews", under the place's kind. `reviews` stays out: no phone ever drew it. A sentence that is only a score still gives way to a real one.
+**Learnings**: a change on the server reaches every phone the moment it is deployed. It needs his word as an OTA does.
+
 ## 2026-12-27 06:50 UTC — phase1342: a community's facts, the first version for production — asked by what six months there would teach, each held against its page, in place of what a place had; every community is asked again
 
 **Objective**: owner 2026-12-27, of the ask and the check tried on ten communities drawn at random (phase1340): 「全部按照现在版本重做 之前的不留 这是正式上线的第一版」, and 「把这个facts的prompt 的版本作为v1」. Part: facts (page layer); no film is touched.

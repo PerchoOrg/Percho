@@ -192,6 +192,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Communities near it': ['附近的小区', '가까운 커뮤니티', 'Comunidades cercanas', 'Khu dân cư gần đó'],
   'miles from {x}': ['离 {x} 的英里数', '{x}에서의 거리(마일)', 'millas desde {x}', 'số dặm từ {x}'],
   'Directions & reviews on Google': ['在 Google 看路线和评价', 'Google에서 길찾기·후기 보기', 'Cómo llegar y reseñas en Google', 'Chỉ đường và đánh giá trên Google'],
+  '★ {n} on Google reviews': ['★ {n}（Google 评价）', '★ {n} (Google 리뷰)', '★ {n} en Google', '★ {n} trên Google'],
   'Around {x}': ['{x} 周边', '{x} 주변', 'Cerca de {x}', 'Quanh {x}'],
   Around: ['周边', '주변', 'Alrededor', 'Xung quanh'],
   Loading: ['加载中', '불러오는 중', 'Cargando', 'Đang tải'],

@@ -416,7 +416,8 @@ city". No name in them: a long one shrank the words (「不要写名字了 太�
 **A place tapped**, on the page or on its map: one sheet over what was tapped —
 a sentence, the communities near it with their median prices, one button to
 Google (owner 2026-12-27, B of `/demos/last-page-v4` less its map). Nothing of
-Google's is copied into it: no photographs to page, no address, no rating.
+Google's is copied into it but the rating on one line: no photographs to page,
+no address, no count of reviews.
 
 **Tools** lead Schools with GreatSchools and Community with Nextdoor.
 
