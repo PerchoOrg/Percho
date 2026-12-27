@@ -104,6 +104,11 @@ export const TRACKS = {
             en: 'A line that comes back a word over its 44 characters is printed all the same, up to 56; how often a bus comes, or a road slow at rush hour, is not a drive time. Nothing in the ask changed.',
             zh: '一行比 44 个字符多出一两个词照样显示，最多 56；「公交多久一班」「高峰期这条路慢」不算开车时间。问法没变。',
           },
+          {
+            since: '2026-12-27T09:40',
+            en: 'A page prints every fact kept of a side, eight at most, where it printed the first five. Nothing in the ask changed.',
+            zh: '页面把每边留下的 Facts 全部显示（最多 8 条），以前只显示前 5 条。问法没变。',
+          },
         ],
       },
     ],

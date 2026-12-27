@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-27
+- App: a neighborhood's "Good to know" and "Trade-off" now list everything found, up to eight of each, where they stopped at five
 - App: a few "Good to know" and "Trade-off" lines that were missing from a neighborhood's page now show: ones that ran a word longer than the row was planned for, and ones about how often a bus comes or a road that is slow at rush hour
 
 ### 2026-12-26
