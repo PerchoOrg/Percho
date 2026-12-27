@@ -23,10 +23,10 @@ export function Pop({
       >
         {label}
       </button>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a dialog is put away by Esc by itself; the click is for its backdrop */}
       <dialog
         ref={ref}
         // The backdrop is the dialog itself: a click that lands on it is outside the box.
-        // biome-ignore lint/a11y/useKeyWithClickEvents: a dialog is put away by Esc by itself; the click is for the backdrop
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}

@@ -53,20 +53,13 @@ export interface MakeWords {
   versionsHint: string;
   prompt: string;
   rules: string;
-  since: string;
   onShow: string;
   allPlaces: string;
   current: string;
   before: string;
   /** Before a later wording of a version: the part it asks for is the same. */
   sameWording: string;
-  item: string;
-  version: string;
   /** Places on show made by an older version. */
-  everyLevel: string;
-  liveCol: string;
-  everyCol: string;
-  notes: string;
   historyTitle: string;
   promptToday: string;
   promptSample: string;
@@ -151,21 +144,14 @@ const en: MakeWords = {
   },
   everyState: 'All',
   versionsHint:
-    'A line each. The name opens the prompt and the history. “On show” counts places whose film is on show, “All places” every place it was made for; before the slash, those on today’s version, after it, all of them.',
+    'A row a step of the pipeline, a column a level. In a cell: the version, the prompt or rule set (click it for the prompt and what each version changed), then places on show on this version / all on show, and in red how many are behind.',
   prompt: 'prompt',
   rules: 'rules',
-  since: 'Since',
   onShow: 'On show',
   allPlaces: 'All places',
   current: 'now',
   before: 'before versions were kept',
   sameWording: 'same version, reworded',
-  item: 'What',
-  version: 'Now',
-  everyLevel: 'Every level',
-  liveCol: 'On show',
-  everyCol: 'All places',
-  notes: 'What this version changed',
   historyTitle: 'Versions',
   promptToday: 'The prompt as it is asked today',
   promptSample: 'Built for a made-up place, to show the wording; not an ask that was sent.',
@@ -249,21 +235,14 @@ const zh: MakeWords = {
   },
   everyState: '全部',
   versionsHint:
-    '一行一项。点名字看 prompt 和版本记录。「线上」只数片子在线上的地方，「所有地方」包括还没上线的；斜杠前面是已经在当前版本上的，后面是总数。',
+    '一行是管线的一步，一列是一个层级。格子里依次是：版本号、这一步用的 prompt 或规则（点开看 prompt 全文和每一版改了什么）、线上已在这一版的地方数 / 线上总数，红字是落后的个数。',
   prompt: 'prompt',
   rules: '规则',
-  since: '开始于',
   onShow: '已上线',
   allPlaces: '全部地方',
   current: '当前',
   before: '开始记版本之前',
   sameWording: '同一版，改过措辞',
-  item: '项',
-  version: '现在',
-  everyLevel: '各层通用',
-  liveCol: '线上',
-  everyCol: '所有地方',
-  notes: '备注：这一版改了什么',
   historyTitle: '版本记录',
   promptToday: '现在用的 prompt',
   promptSample: '用一个虚构的地方生成，只为看措辞，不是真发出去的那一次。',
