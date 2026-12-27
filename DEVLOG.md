@@ -28,6 +28,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 07:52 UTC — phase1345: a page's places stand as film, research, then what Google filled — communities and cities alike
+
+**Objective**: owner 2026-12-26/27: 「community主要是根据research的结果走 评分是补地点 … city为啥不是跟着research的结果走？」, and 「好」 to the rule put to him: the film's places, then the ones research named, then the ones a map search filled. Part: the page after a film (page layer); no film, no call, no spend.
+**Actions**: `lib/communities/named.ts` (new, both levels import it): the names in the newest run's `agent_research`, and which of the page's places each is. `groupAround` puts them after the film's and ahead of the rest. A community's named are nearest first; a city's in research's own order, and only the rest of a city by how many people have rated them.
+**Decisions**:
+- Read when the page is asked for, from the run (about 50 ms, beside the reads already there); no column, no backfill. `community_pois` does not say which of the two a place came from, and an older run's `around.highlights` holds written notes beside research's.
+- A chain is last among its OWN of the three, so a Life Time research named stands ahead of a hotel gym nobody did. The discount and big-box stores stay last of the whole kind (phase712): first tried without that, a Dollar Tree and a Dollar General opened two Shopping rows.
+- A name is one place, the one called exactly that or else the nearest that fits: Ivey Chase's Outdoors was three entries of Rabbit Hill Park.
+- Schools keep their order: they are the listings' own, nothing fills them.
+**Issues**: I had told him six cities have no list. All 55 do: a city researched before December keeps it as `pois`, not `known`.
+**Resolution**: compared before and after on 37 communities and all 55 cities: 81 of 221 and 159 of 329 rows changed, 18 and 57 of them in what stands first (Publix and Kroger now open most Groceries rows).
+**Learnings**: `path` is `PATH` in zsh; do not name a shell variable that.
+**Next steps**: ids first in the place lookups (`phase1346`); the rewritten sentences (`phase1344`) when their run ends.
+
 ## 2026-12-27 07:25 UTC — phase1343: the rating is back — taking it off was my reading, not his word
 
 **Owner**, on phase1341: 「谁让你去掉评分了 ？如果我门anyway都要评分补足以及评分的additional cost不是很多 我门还是可以有评分的 你给我说说」.

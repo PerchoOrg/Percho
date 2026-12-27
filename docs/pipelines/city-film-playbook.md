@@ -387,6 +387,10 @@ design he picked from is `/demos/suwanee-city-ending-v1` and
   内容」) — a city's best-known places are the ones its film uses; left out, the
   page was nineteen shops. The film's places are kept whatever the cap and
   wherever they are (its schools sit outside the limits).
+- After the film's come the places research named, in its own order (a
+  community's: nearest first), and only then the ones a map search filled, best
+  known first (owner 2026-12-27, 「好」; `lib/communities/named.ts`). A chain is
+  last among its own of the three.
 - No title and no count over them (「有必要写出来30 places in suwanee吗？」).
 - Distances are from downtown, said ONCE at the top, never on every tile.
 - Everyday stores stay — a buyer asks whether there is a Home Depot — listed

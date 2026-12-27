@@ -43,6 +43,7 @@ import {
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import { namedPlaces, researchNames } from './named';
 import { type NearCommunityDTO, communitiesNearPlaces, metres } from './near-places';
 import { schoolNote } from './school-note';
 
@@ -64,8 +65,9 @@ const BODY_LEAD_S = 0.3;
 /** Farther than this is not "around" a community. */
 export const AROUND_MAX_M = FIVE_MILES_M;
 /**
- * Places a kind may show; the nearest win. Six since phase669 — the page
- * scrolls now, and three a kind was 「内容不够多」.
+ * Places a kind may show: the film's, the ones research named, then the
+ * nearest (`groupAround`). Six since phase669 — the page scrolls now, and
+ * three a kind was 「内容不够多」.
  */
 export const AROUND_PER_KIND = 6;
 /**
@@ -347,6 +349,8 @@ export interface AroundCandidate {
   rating?: number | null;
   /** How many rated it on Google: a city's order (`pick: 'known'`). */
   reviews?: number | null;
+  /** Where it stands among the places research named (`named.ts`); absent for one it did not. */
+  named?: number | null;
   summary?: string | null;
   address?: string | null;
 }
@@ -395,9 +399,11 @@ export const COMPLEX_M = 300;
  * Group, order and cap the candidates. PURE.
  *
  * One place per name (two Chick-fil-As are one entry, the nearer); each kind
- * keeps its nearest `perKind`, the big-box and discount stores and the
- * chains among them last. The film's own places are left out — or, with `withFilm`, lead their
- * kind and are all kept, whatever the cap and however far they are.
+ * keeps `perKind`: the places research named, then the rest (phase1345; owner:
+ * 「好」 to film, research, then what Google filled), a chain last among its
+ * own of the three and the big-box and discount stores last of all. The film's
+ * own places are left out — or, with `withFilm`, lead their kind and are all
+ * kept, whatever the cap and however far they are.
  */
 export function groupAround(
   candidates: readonly AroundCandidate[],
@@ -410,11 +416,13 @@ export function groupAround(
     /** Null for a scope that is not a radius (a city's limits). */
     maxM?: number | null;
     /**
-     * Which of a kind are shown. `near` (a community's): the nearest. `known`
-     * (a city's, phase722): the ones most people have rated — inside a city
-     * everything is a few minutes' drive, and nearest-to-the-centre put Iron
-     * Tribe Fitness on Johns Creek's page ahead of places ten times as known
-     * (owner: 「城市不需要距离 … 在全城范围找最亮眼的就好」).
+     * Which come first among the named, and among the rest. `near` (a
+     * community's): the nearest. `known` (a city's, phase722): the named in
+     * research's own order, the rest by how many people have rated them —
+     * inside a city everything is a few minutes' drive, and
+     * nearest-to-the-centre put Iron Tribe Fitness on Johns Creek's page ahead
+     * of places ten times as known (owner: 「城市不需要距离 … 在全城范围找最亮眼的
+     * 就好」).
      */
     pick?: 'near' | 'known';
   } = {},
@@ -432,11 +440,14 @@ export function groupAround(
       (!!c.film === !!seen.film && c.distanceM < seen.distanceM);
     if (wins) nearest.set(key, c);
   }
-  const all = [...nearest.values()].sort((a, b) =>
-    opts.pick === 'known'
-      ? (b.reviews ?? 0) - (a.reviews ?? 0) || a.distanceM - b.distanceM
-      : a.distanceM - b.distanceM,
-  );
+  const known = opts.pick === 'known';
+  const rank = (c: AroundCandidate) => c.named ?? null;
+  const all = [...nearest.values()].sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    if ((x === null) !== (y === null)) return x === null ? 1 : -1;
+    if (known && x !== null && y !== null && x !== y) return x - y;
+    return (known ? (b.reviews ?? 0) - (a.reviews ?? 0) : 0) || a.distanceM - b.distanceM;
+  });
   // A centre carries what is inside it (owner 2026-12-04, 「resolve merge」):
   // Avalon, then Rumi's Kitchen and Regal Avalon as its own line, not three
   // tiles of one place. A place the film shows keeps its own tile.
@@ -460,12 +471,18 @@ export function groupAround(
           : 0;
     const ofKind = all.filter((c) => c.kind === kind.key && !merged.has(c.poiId));
     const film = ofKind.filter((c) => c.film);
+    // The film's, research's, the rest: a chain is last in its own of the three.
+    const group = (c: AroundCandidate) => (c.film ? 0 : rank(c) !== null ? 1 : 2);
     const places = [
       ...film,
       ...ofKind.filter((c) => !c.film).slice(0, Math.max(0, perKind - film.length)),
     ]
-      // Stable: the film's places, then nearest first, within each half.
-      .sort((a, b) => practical(a) - practical(b))
+      .sort(
+        (a, b) =>
+          Number(practical(a) === 2) - Number(practical(b) === 2) ||
+          group(a) - group(b) ||
+          practical(a) - practical(b),
+      )
       .map((c) => {
         const also = inside.get(c.poiId);
         return {
@@ -558,6 +575,8 @@ interface AroundSource {
   links: ReadonlyArray<{ poi_id: string; intent_bucket: string | null; distance_m: number | null }>;
   /** A run's own notes by place id (a community's `around` step); a place's stored note is read besides. */
   highlights: Record<string, unknown>;
+  /** What the newest research named, in its order (`researchNames`). */
+  named: readonly string[];
   pageLinks: AroundDTO['links'];
   /** List the film's places among the kinds (phase714). */
   withFilm: boolean;
@@ -746,9 +765,16 @@ async function readAround(
     ];
   });
 
+  // The schools are the listings' own, not research's pick of them.
+  const named = namedPlaces(src.named, [
+    ...filmCandidates,
+    ...candidates.filter((c) => c.kind !== 'schools').sort((a, b) => a.distanceM - b.distanceM),
+  ]);
+  const ranked = candidates.map((c) => ({ ...c, named: named.get(c.poiId) ?? null }));
+
   const url = (path: string) => photoSizedUrl(path, 'around');
   const kinds = groupAround(
-    src.withFilm ? [...filmCandidates.filter((c) => c.kind), ...candidates] : candidates,
+    src.withFilm ? [...filmCandidates.filter((c) => c.kind), ...ranked] : ranked,
     inFilm,
     url,
     AROUND_PER_KIND,
@@ -798,6 +824,18 @@ async function readAround(
   };
 }
 
+/**
+ * What the newest research of a community or a city named. Not worth the page:
+ * without it the places stand as they did, by distance or by how well known.
+ */
+function namedIn(read: {
+  data: ReadonlyArray<{ agents: unknown }> | null;
+  error: { message: string } | null;
+}): string[] {
+  if (read.error) console.warn('[around] what research named not read', read.error.message);
+  return researchNames(read.data?.[0]?.agents);
+}
+
 const isUuid = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
@@ -824,7 +862,7 @@ export async function fetchCommunityAround(
     .select('ordered_clips, cf_stream_uid, body_stream_uid')
     .eq('community_id', community.id)
     .eq('status', 'ready');
-  const [film, links, notes] = await Promise.all([
+  const [film, links, notes, named] = await Promise.all([
     (opts.cut ? films.eq('id', opts.cut) : films.is('agent_film_id', null))
       .order('created_at', { ascending: false })
       .limit(1)
@@ -844,6 +882,13 @@ export async function fetchCommunityAround(
       .not('step_results->around->highlights', 'is', null)
       .order('created_at', { ascending: false })
       .limit(1),
+    sb
+      .from('community_tour_runs')
+      .select('agents:step_results->agent_research->agents')
+      .eq('community_id', community.id)
+      .not('step_results->agent_research->agents', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1),
   ]);
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const withFilm = opts.withFilm === true;
@@ -860,6 +905,7 @@ export async function fetchCommunityAround(
     links: links.data ?? [],
     highlights: ((notes.data?.[0] as { highlights?: unknown } | undefined)?.highlights ??
       {}) as Record<string, unknown>,
+    named: namedIn(named),
     pageLinks: parseCommunityProfile(community.profile)?.links,
     withFilm,
     kinds: AROUND_KINDS,
@@ -883,7 +929,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     .maybeSingle();
   if (error) throw new Error(`around: city read failed: ${error.message}`);
   if (!city) return null;
-  const [film, links] = await Promise.all([
+  const [film, links, named] = await Promise.all([
     sb
       .from('city_tour_assemblies')
       .select('ordered_clips, cf_stream_uid, body_stream_uid')
@@ -897,6 +943,13 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
       .select('poi_id, intent_bucket, distance_m')
       .eq('city_id', city.id)
       .neq('status', 'rejected'),
+    sb
+      .from('city_tour_runs')
+      .select('agents:step_results->agent_research->agents')
+      .eq('city_id', city.id)
+      .not('step_results->agent_research->agents', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1),
   ]);
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
   const home = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
@@ -909,6 +962,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     bodyUid: film.data?.body_stream_uid ?? null,
     links: links.data ?? [],
     highlights: {},
+    named: namedIn(named),
     pageLinks: cityLinks({
       name: city.name,
       county: city.county,
