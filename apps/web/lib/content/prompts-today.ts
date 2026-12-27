@@ -39,7 +39,7 @@ import {
   TELLINGS,
   aboutPlace,
   mustKnow,
-  tellingBrief,
+  tellingHint,
   tellingVoice,
 } from '@/lib/poi/tour-orchestrator/telling';
 import {
@@ -140,8 +140,21 @@ const refused = { text: '{}', problems: ['too long'] };
 const toldAsk = (telling: (typeof TELLINGS)[number]): ScriptAsk<ReturnType<typeof shot>> => ({
   ...of,
   voice: tellingVoice(telling),
-  brief: tellingBrief(telling, [{ name: 'The Mill', minutes: 7 }]),
-  mustKnow: mustKnow(telling),
+  how: tellingHint(telling, [{ name: 'The Mill', minutes: 7 }]),
+  own: [
+    {
+      side: 'good',
+      line: 'Fish and paddle on the lake',
+      why: 'Owners may keep a boat at the dock.',
+      source: 'https://hoa.org',
+    },
+    {
+      side: 'watch',
+      line: 'No swimming in the lake',
+      why: 'The rules of 2024 forbid it.',
+      source: 'https://hoa.org',
+    },
+  ],
   chains: ['Publix'],
   others: ['It opens on the lake.'],
   stops: [itself, mill, pool, itself],
@@ -368,7 +381,8 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
           ],
         },
       }),
-      // No picture of the community itself, and a draft sent back.
+      // A community with no Facts; no picture of the community itself; a draft sent back.
+      toldPrompt({ ...toldAsk('guide'), own: [] }),
       toldPrompt({ ...toldAsk('guide'), stops: [mill] }),
       toldPrompt(toldAsk('neighbor'), refused),
     ),

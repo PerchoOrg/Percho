@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-27
+- Tours: new neighborhood tours are now written from the neighborhood's own "Good to know" and "Trade-off" facts. They say what would be yours to use and what would not, open and end on something good, mention at most two trade-offs where they matter and leave the rest to the Explore page, and spend far less time on local history. Tours already showing are unchanged
 - App: a neighborhood's "Good to know" and "Trade-off" now list everything found, up to eight of each, where they stopped at five
 - App: a few "Good to know" and "Trade-off" lines that were missing from a neighborhood's page now show: ones that ran a word longer than the row was planned for, and ones about how often a bus comes or a road that is slow at rush hour
 

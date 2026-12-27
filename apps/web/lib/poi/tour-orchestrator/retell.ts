@@ -71,19 +71,12 @@ export interface Frame {
 export interface RetellAsk
   extends Pick<
     ScriptAsk<never>,
-    | 'name'
-    | 'city'
-    | 'state'
-    | 'mustKnow'
-    | 'chains'
-    | 'facts'
-    | 'seconds'
-    | 'year'
-    | 'unseenSchools'
-    | 'others'
+    'name' | 'city' | 'state' | 'chains' | 'facts' | 'seconds' | 'year' | 'unseenSchools' | 'others'
   > {
   /** `neighbor`, `guide` or `one-story`: the photos' order is the film's, so no other fits. */
   telling: Telling;
+  /** `mustKnow`: what the film must leave the viewer with. */
+  mustKnow: string;
   frames: readonly Frame[];
   /** The film's present first line, when its first sentence is to stay. */
   opening?: string;

@@ -31,11 +31,11 @@ import {
   isComplex,
   isInTown,
   isPrivateAmenity,
-  mustKnow,
   namedTelling,
   tellingBrief,
   tellingForCommunity,
   tellingForNeighborhood,
+  tellingHint,
   tellingPlaces,
   tellingSeconds,
   tellingStops,
@@ -66,6 +66,7 @@ import {
   materialSeconds,
   namedSeconds,
 } from './film-length';
+import { ownFactsOf } from './own-facts';
 import {
   COMMERCIAL_BUCKETS,
   NEAR_TIER_M,
@@ -1699,18 +1700,20 @@ async function tellFilm(
         return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
       });
   const where = await whereItSits(sb, run);
+  // What six months of living there teaches (`own-facts.ts`): the community's
+  // Facts as they stand today, kept with each line that tells one.
+  const own = await ownFactsOf(sb, run.entity_id);
+  const onFoot = places.flatMap((stop) => {
+    const minutes = of.walk?.get(stop.id);
+    return minutes ? [{ name: stop.name, minutes }] : [];
+  });
   const ask: ScriptAsk<PoolShot> = {
     ...community,
+    ...(own.length ? { own } : {}),
+    // One prompt for all six tellings (owner 2026-12-27: 「版本必须要统一」).
+    how: tellingHint(telling, onFoot),
     voice: tellingVoice(telling),
     ...(of.city?.heard.length ? { others: of.city.heard } : {}),
-    brief: tellingBrief(
-      telling,
-      places.flatMap((stop) => {
-        const minutes = of.walk?.get(stop.id);
-        return minutes ? [{ name: stop.name, minutes }] : [];
-      }),
-    ),
-    mustKnow: mustKnow(telling),
     ...(isInTown(telling)
       ? {}
       : { chains: (await chainsNear(sb, run.entity_id)).map((chain) => chain.name) }),
@@ -1749,7 +1752,20 @@ async function tellFilm(
       if (!at) return [];
       const { index, startClip, endClip, startS, endS } = at;
       const words = countWords(line.text);
-      return [{ index, startClip, endClip, startS, endS, text: line.text, words, trimmed: false }];
+      const facts = line.facts?.length ? { facts: line.facts } : {};
+      return [
+        {
+          index,
+          startClip,
+          endClip,
+          startS,
+          endS,
+          text: line.text,
+          words,
+          trimmed: false,
+          ...facts,
+        },
+      ];
     }),
     voice: voiceForCommunity(run.entity_id, [], community.narration_voice),
     angles: [],
