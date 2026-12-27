@@ -18,6 +18,9 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Homes: ['房子', '매물', 'Casas', 'Nhà'],
   Map: ['地图', '지도', 'Mapa', 'Bản đồ'],
   Explore: ['探索', '둘러보기', 'Explorar', 'Khám phá'],
+  // The two buttons on the page after a film: what is behind each, in two lines
+  'Explore this community': ['看看这个小区', '이 커뮤니티 둘러보기', 'Explorar esta comunidad', 'Khám phá khu dân cư này'],
+  'Communities in this city': ['这个城市的小区', '이 도시의 커뮤니티', 'Comunidades de esta ciudad', 'Khu dân cư ở thành phố này'],
   Highlights: ['亮点', '하이라이트', 'Lo mejor', 'Nổi bật'],
   // The parts of a city's film
   Overview: ['概况', '개요', 'General', 'Tổng quan'],
@@ -185,6 +188,12 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Tap to open the map': ['点开地图', '탭해서 지도 열기', 'Toca para abrir el mapa', 'Chạm để mở bản đồ'],
   'Also here: {x}': ['这里还有：{x}', '이곳에 함께: {x}', 'También aquí: {x}', 'Cũng ở đây: {x}'],
   '{n} mi from {x}': ['离 {x} {n} 英里', '{x}에서 {n}마일', 'a {n} mi de {x}', 'cách {x} {n} dặm'],
+  'Communities near it': ['附近的小区', '가까운 커뮤니티', 'Comunidades cercanas', 'Khu dân cư gần đó'],
+  '{n} communities near it': ['附近有 {n} 个小区', '가까운 커뮤니티 {n}곳', '{n} comunidades cercanas', '{n} khu dân cư gần đó'],
+  '1 community near it': ['附近有 1 个小区', '가까운 커뮤니티 1곳', '1 comunidad cercana', '1 khu dân cư gần đó'],
+  'miles from {x}': ['离 {x} 的英里数', '{x}에서의 거리(마일)', 'millas desde {x}', 'số dặm từ {x}'],
+  'Directions & reviews on Google': ['在 Google 看路线和评价', 'Google에서 길찾기·후기 보기', 'Cómo llegar y reseñas en Google', 'Chỉ đường và đánh giá trên Google'],
+  '★ {n} on Google reviews': ['★ {n}（Google 评价）', '★ {n} (Google 리뷰)', '★ {n} en Google', '★ {n} trên Google'],
   'Around {x}': ['{x} 周边', '{x} 주변', 'Cerca de {x}', 'Quanh {x}'],
   Around: ['周边', '주변', 'Alrededor', 'Xung quanh'],
   Loading: ['加载中', '불러오는 중', 'Cargando', 'Đang tải'],
@@ -193,5 +202,4 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Eat & drink': ['吃喝', '먹고 마시기', 'Comer y beber', 'Ăn uống'],
   'Things to do': ['好玩的', '즐길 거리', 'Qué hacer', 'Vui chơi'],
   'Well regarded nearby: {n1} from {n2} reviews': ['附近口碑不错：{n2} 条评价，{n1} 分', '주변 평이 좋아요: 리뷰 {n2}개, 평점 {n1}', 'Bien valorado: {n1} con {n2} reseñas', 'Được đánh giá tốt: {n1} từ {n2} đánh giá'],
-  '★ {n} on Google reviews': ['★ {n}（Google 评价）', '★ {n} (Google 리뷰)', '★ {n} en Google', '★ {n} trên Google'],
 };
