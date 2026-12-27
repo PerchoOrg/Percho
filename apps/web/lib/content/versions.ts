@@ -139,6 +139,13 @@ export const TRACKS = {
         en: 'A 55+ community’s age rule is looked for and comes first among the trade-offs; how much the HOA dues are, and that some homes pay more, are no facts.',
         zh: '55+ 社区的年龄规定也要找，放在取舍第一条；HOA 费是多少、哪些房子交得多，不再算 facts。',
       },
+      {
+        v: 6,
+        key: '7fe3980',
+        since: '2026-12-27T05:30',
+        en: 'What a buyer would only learn after six months there: the kind of place decides what is looked for first; four questions (is it mine to use, what a day runs into, what changes in three years, what one can do only here); a fact is written only if it is a surprise, a delight, a dealbreaker, daily or money.',
+        zh: '问「住了半年才会发现什么」：先分小区类型，每类先找它特有的；四个必问（看着有的能不能用、每天会碰到什么、三年后还是不是这样、只有这里才有的体验）；每条要算得上意外、心动、劝退、日常或花钱之一才写。',
+      },
     ],
   },
   'around.notes': {

@@ -720,7 +720,7 @@ describe('the versions of what decides a place’s content', () => {
     expect(currentVersion('research')).toBe(7);
     expect(versionsOf('research').at(-1)?.same?.length).toBe(6);
     // How the facts are asked and worded is one track, and its history is there.
-    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4, 5]);
+    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);
   });
 
