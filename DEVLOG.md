@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:14 UTC — phase1350: /review's Versions tab is laid out as the pipeline is — a row a step, a column a level
+
+**Objective**: owner, of the table of phase1349 (a line a track, grouped by level): 「太乱了 rows是管线的步骤和对应的prompt columns是community city area」.
+**Actions**: `VersionsTab` (`Production.tsx`) is a row a step of `PARTS` in the order a place goes through them, a column a level; in a cell each prompt or rule set the step works by there (`TrackCell`): its version, its name, of the places on show how many are on it over all on show, and in red how many are behind. The name opens what phase1349's did: the prompt as asked today and the history, where what each version changed is told. A step that works by no prompt and no rule has no row. Seven words of the old table are gone from `make-words.ts`.
+**Decisions**: "all places" (on show or not) left the cell — it is in the opened history; a cell had no room for two fractions. A track of every level (reading a photo, the four languages) stands in each level's column, with the same figures.
+**Checked**: rendered with production's figures and looked at (nine rows, half a page); `next build`; `pnpm check`. Not opened signed in.
+
 ## 2026-12-27 08:03 UTC — phase1349: /review's Versions tab is one table that fits a page — what each stands at and where the places stand first, the note last, the prompt behind the name
 
 **Objective**: owner 2026-12-27, watching the facts redo on the tab: 「版本做成一个table 一页就能放下 具体的prompt可以做成一个点击才出现的悬浮框 改了什么是notes放到后面 重要的是现在的版本是啥 以及线上和管线的状态」.

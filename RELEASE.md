@@ -22,7 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
-- Admin, Review: the Versions tab is one table that fits a page: for each prompt and rule set, the version it is on, since when, and how many places are on it, on show and in all, with what the version changed as a note at the end of the line. Click a name to read the prompt itself and its history
+- Admin, Review: the Versions tab reads like the pipeline: a row for each step, a column each for neighborhoods, cities and metro areas, and in each cell the version in use and how many places on show are on it. Click a name to read the prompt itself and what each version changed
 - App: the line under each place at the end of a tour now says what you could do there, not what the place is: "Launch a kayak or walk the paved paths along the Chattahoochee", "Borrow digital books or settle in at a study table". Written again for almost 5,000 places, and each checked against what is known about it
 - Behind the scenes: looking up the places near a new neighborhood costs about a fifth of what it did, because a place Percho already knows is no longer paid for a second time
 - App: the places at the end of a tour now start with the ones in the tour, then the ones picked when the neighborhood or city was researched, and only then others nearby. A local favorite no longer sits behind a place that is only closer. On phones now
