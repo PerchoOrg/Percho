@@ -1,4 +1,4 @@
-import { aroundKind } from '@/lib/communities/around';
+import { aroundKind, isHotel } from '@/lib/communities/around';
 /**
  * `around` step (phase673) — the places for the page after a community's
  * film, beyond the ones research found for the film itself.
@@ -96,6 +96,7 @@ export function pickAround(
     if ((p.rating ?? 0) < MIN_RATING || (p.userRatingCount ?? 0) < MIN_REVIEWS) continue;
     if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') continue;
     if ((p.types ?? []).some((t) => ADMINISTRATIVE_TYPES.has(t))) continue;
+    if (isHotel(p.primaryType)) continue;
     const name = p.displayName?.text ?? '';
     if (isReligiousPlace({ name, primaryType: p.primaryType ?? null, types: p.types ?? null })) {
       continue;

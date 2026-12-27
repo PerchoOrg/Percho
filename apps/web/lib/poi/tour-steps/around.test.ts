@@ -27,6 +27,7 @@ describe('pickAround', () => {
         place('c', 'park', { photos: [] }),
         place('d', 'cafe'),
         place('e', 'gym', { location: { latitude: 34.3, longitude: -84.27 } }),
+        place('f', 'hotel', { types: ['hotel', 'gym'] }),
       ] as never,
       { center, have: new Set(['d']), haveByKind: new Map() },
     );
