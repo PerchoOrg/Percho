@@ -1,4 +1,5 @@
 import { aroundKind } from '@/lib/communities/around';
+import { namedPlaces } from '@/lib/communities/named';
 /**
  * `around` step (phase673) — the places for the page after a community's
  * film, beyond the ones research found for the film itself.
@@ -14,17 +15,26 @@ import { aroundKind } from '@/lib/communities/around';
  * photo, tagged. They are not the film's: the plan reads only what `resolve`
  * picked and what a person approved (`tourPoiSet`), and these are neither.
  *
- * Cost per community: five Nearby searches, then for each new place one Place
- * photo and one tag call — at most `AROUND_NEW_MAX` of each.
+ * The places research named for this page come first (phase1355). Its answer
+ * has a list of them (`around`, `community-tour-prompt.ts`) that nothing looked
+ * up: of 1,835 names in 96 communities, 481 were a place the community linked,
+ * and only where the map search happened on the same one. Owner 2026-12-27:
+ * 「没人用我们还要他在第一步干啥 这难道不是浪费吗」. So each name is found by its
+ * number (`findPlaces`), and the map search fills the kinds still short.
+ *
+ * Cost per community: a lookup for each name not yet linked, the Nearby
+ * searches of the kinds still short, then for each new place one Place photo
+ * and one tag call — at most `AROUND_NEW_MAX` of each.
  */
 import { FIVE_MILES_M, haversineMeters } from '@/lib/geo/distance';
 import { fetchPhotosForPoi } from '@/lib/poi/poi-actions-core';
 import { mapLimit } from '@/lib/utils/map-limit';
 import { ADMINISTRATIVE_TYPES, bucketFromPlace } from '../community-tour';
+import { findPlaces } from '../find-places';
 import { type PlaceResult, searchNearby } from '../google-places';
 import { knownLines, writePlaceLines } from '../place-lines';
 import { isReligiousPlace } from '../religious-content';
-import { nameKey, storedPlacesNear } from '../stored-places';
+import { matchStoredPlace, nameKey, storedPlacesNear } from '../stored-places';
 import { idColumnOf, ownerOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep } from './shared';
 
@@ -76,9 +86,14 @@ export interface AroundPick {
   kind: string;
   bucket: string;
   distanceM: number;
+  /** Research named it for the page (phase1355). */
+  named?: true;
 }
 
-/** Which nearby results to add, best first, a few of each kind. PURE. */
+/**
+ * Which places to add: the ones research named, all of them, then the nearby
+ * results, best first, a few of each kind. PURE.
+ */
 export function pickAround(
   candidates: readonly PlaceResult[],
   opts: {
@@ -87,33 +102,57 @@ export function pickAround(
     have: ReadonlySet<string>;
     /** Places the community already shows on the page, by kind. */
     haveByKind: ReadonlyMap<string, number>;
+    /**
+     * What research named for the page, found on the map, in its order. Held
+     * to no rating: research chose them, the chains residents use among them.
+     */
+    named?: readonly PlaceResult[];
   },
 ): AroundPick[] {
   const seen = new Set(opts.have);
-  const scored: Array<AroundPick & { rank: number }> = [];
-  for (const p of candidates) {
-    if (!p.id || seen.has(p.id) || !p.location || !p.photos?.length) continue;
-    if ((p.rating ?? 0) < MIN_RATING || (p.userRatingCount ?? 0) < MIN_REVIEWS) continue;
-    if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') continue;
-    if ((p.types ?? []).some((t) => ADMINISTRATIVE_TYPES.has(t))) continue;
+  const usable = (p: PlaceResult): (AroundPick & { rank: number }) | null => {
+    if (!p.id || seen.has(p.id) || !p.location || !p.photos?.length) return null;
+    if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') return null;
+    if ((p.types ?? []).some((t) => ADMINISTRATIVE_TYPES.has(t))) return null;
     const name = p.displayName?.text ?? '';
     if (isReligiousPlace({ name, primaryType: p.primaryType ?? null, types: p.types ?? null })) {
-      continue;
+      return null;
     }
     const d = haversineMeters(opts.center, { lat: p.location.latitude, lng: p.location.longitude });
-    if (d > RADIUS_M) continue;
+    if (d > RADIUS_M) return null;
     const bucket = bucketFromPlace(p);
     const kind = aroundKind(p.primaryType ?? null, p.types ?? [], bucket, name);
-    if (!kind || kind === 'schools') continue;
+    if (!kind || kind === 'schools') return null;
     seen.add(p.id);
     // Well regarded by many, and near — the same as `fill-places`.
     const rank = (p.rating ?? 0) * Math.log10(p.userRatingCount ?? 1) * (1 - d / (RADIUS_M * 2));
-    scored.push({ place: p, kind, bucket, distanceM: d, rank });
-  }
-  scored.sort((a, b) => b.rank - a.rank || a.place.id.localeCompare(b.place.id));
+    return { place: p, kind, bucket, distanceM: d, rank };
+  };
 
   const count = new Map(opts.haveByKind);
   const out: AroundPick[] = [];
+  for (const p of opts.named ?? []) {
+    if (out.length >= AROUND_NEW_MAX) break;
+    const s = usable(p);
+    if (!s) continue;
+    count.set(s.kind, (count.get(s.kind) ?? 0) + 1);
+    out.push({
+      place: s.place,
+      kind: s.kind,
+      bucket: s.bucket,
+      distanceM: s.distanceM,
+      named: true,
+    });
+  }
+
+  const scored: Array<AroundPick & { rank: number }> = [];
+  for (const p of candidates) {
+    if ((p.rating ?? 0) < MIN_RATING || (p.userRatingCount ?? 0) < MIN_REVIEWS) continue;
+    const s = usable(p);
+    if (s) scored.push(s);
+  }
+  scored.sort((a, b) => b.rank - a.rank || a.place.id.localeCompare(b.place.id));
+
   for (const s of scored) {
     if (out.length >= AROUND_NEW_MAX) break;
     if ((count.get(s.kind) ?? 0) >= PER_KIND) continue;
@@ -121,6 +160,55 @@ export function pickAround(
     out.push({ place: s.place, kind: s.kind, bucket: s.bucket, distanceM: s.distanceM });
   }
   return out;
+}
+
+/** The names of research's list for the page, as written, in its order. PURE. */
+export function aroundNames(agents: unknown): string[] {
+  const out = new Map<string, string>();
+  for (const agent of Object.values((agents ?? {}) as Record<string, { parsed?: unknown }>)) {
+    const list = (agent?.parsed as { around?: unknown } | null | undefined)?.around;
+    if (!Array.isArray(list)) continue;
+    for (const item of list as Array<{ name?: unknown } | null>) {
+      const key = typeof item?.name === 'string' ? nameKey(item.name) : '';
+      if (key && !out.has(key)) out.set(key, (item?.name as string).trim());
+    }
+  }
+  return [...out.values()];
+}
+
+/**
+ * The names the community links no place for, by the page's own reading of a
+ * name (`namedPlaces`): "Publix" is linked where "Publix Super Market at
+ * Bethany Village" is. PURE.
+ */
+export function namesToFind(
+  names: readonly string[],
+  linked: ReadonlyArray<{ poiId: string; name: string }>,
+): string[] {
+  const found = new Set(namedPlaces(names.map(nameKey), linked).values());
+  return names.filter((_, at) => !found.has(at));
+}
+
+/** Each name on the map: the library's place of that name, else looked up by its number. */
+async function findNamed(
+  sb: TourDb,
+  names: readonly string[],
+  of: { center: { lat: number; lng: number }; locality: string; stored: readonly PlaceResult[] },
+): Promise<PlaceResult[]> {
+  const seen = new Map<string, PlaceResult>();
+  const found = await mapLimit(names, 4, async (name) => {
+    const known = matchStoredPlace(name, of.stored, of.center);
+    if (known) return known;
+    try {
+      const query = [name, of.locality].filter(Boolean).join(', ');
+      const bias = { center: of.center, radiusMeters: RADIUS_M };
+      return (await findPlaces(sb, query, bias, { seen }))[0] ?? null;
+    } catch (err) {
+      console.warn('[around] named place not found', { name, error: (err as Error).message });
+      return null;
+    }
+  });
+  return found.flatMap((p) => (p ? [p] : []));
 }
 
 export async function runAround(
@@ -133,6 +221,11 @@ export async function runAround(
      * places are already in.
      */
     notesOnly?: boolean;
+    /**
+     * Say which places would be added and write nothing (`--dry`): no place, no
+     * photo, no note, nothing on the run. The lookups are still paid for.
+     */
+    dry?: boolean;
   } = {},
 ) {
   if (run.scope.kind !== 'community') return { skipped: 'city film' };
@@ -145,9 +238,11 @@ export async function runAround(
   }
   const { data: community } = (await sb
     .from('communities')
-    .select('lat, lng')
+    .select('lat, lng, city, state')
     .eq('id', run.entity_id)
-    .single()) as { data: { lat: number | null; lng: number | null } | null };
+    .single()) as {
+    data: { lat: number | null; lng: number | null; city: string | null; state: string } | null;
+  };
   if (community?.lat == null || community.lng == null) {
     return { error: 'no_community_center', message: 'Community has no lat/lng.' };
   }
@@ -156,9 +251,12 @@ export async function runAround(
   // What the community links already: those are not added twice.
   const { data: links } = (await sb
     .from(poisTableOf(run.scope))
-    .select('poi_id, pois!inner(google_place_id)')
+    .select('poi_id, pois!inner(google_place_id, display_name)')
     .eq(idColumnOf(run.scope), run.entity_id)) as {
-    data: Array<{ poi_id: string; pois: { google_place_id: string | null } | null }> | null;
+    data: Array<{
+      poi_id: string;
+      pois: { google_place_id: string | null; display_name: string } | null;
+    }> | null;
   };
   const have = new Set(
     (links ?? []).flatMap((l) => (l.pois?.google_place_id ? [l.pois.google_place_id] : [])),
@@ -167,7 +265,21 @@ export async function runAround(
   // The library first: what neighbouring communities' runs stored costs
   // nothing to link. Google is asked only for the kinds it leaves short.
   const candidates: PlaceResult[] = await storedPlacesNear(sb, center, RADIUS_M);
-  const searches = searchesNeeded(pickAround(candidates, { center, have, haveByKind: new Map() }));
+  // What research named for the page, first (phase1355).
+  const agents = (run.step_results.agent_research as { agents?: unknown } | undefined)?.agents;
+  const asked = aroundNames(agents);
+  const wanted = namesToFind(
+    asked,
+    (links ?? []).flatMap((l) => (l.pois ? [{ poiId: l.poi_id, name: l.pois.display_name }] : [])),
+  );
+  const named = await findNamed(sb, wanted, {
+    center,
+    locality: [community.city, community.state].filter(Boolean).join(', '),
+    stored: candidates,
+  });
+  const searches = searchesNeeded(
+    pickAround(candidates, { center, have, haveByKind: new Map(), named }),
+  );
   for (const { types } of searches) {
     try {
       candidates.push(
@@ -185,7 +297,28 @@ export async function runAround(
       });
     }
   }
-  const picks = pickAround(candidates, { center, have, haveByKind: new Map() });
+  const picks = pickAround(candidates, { center, have, haveByKind: new Map(), named });
+  const names = {
+    named: asked.length,
+    named_linked: asked.length - wanted.length,
+    named_found: named.length,
+    named_added: picks.filter((p) => p.named).length,
+  };
+  if (opts.dry) {
+    return {
+      dry: true,
+      candidates: candidates.length,
+      searches: searches.length,
+      picked: picks.length,
+      ...names,
+      would_add: picks.map((p) => ({
+        name: p.place.displayName?.text ?? '',
+        kind: p.kind,
+        from: p.named ? 'research' : 'map',
+      })),
+      not_found: wanted.length - named.length,
+    };
+  }
 
   let added = 0;
   let photos = 0;
@@ -242,6 +375,7 @@ export async function runAround(
     candidates: candidates.length,
     searches: searches.length,
     picked: picks.length,
+    ...names,
     added,
     photos,
     tagged,

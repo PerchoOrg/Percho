@@ -28,6 +28,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:00 UTC — phase1355: the places research names for the page are looked up; the map search fills what is short (on its branch, not merged)
+
+**Objective**: owner 2026-12-27, of research's AROUND list (`community-tour-prompt.ts`, up to 25 places for the page after a film): 「没人用我们还要他在第一步干啥 这难道不是浪费吗」, and 「好」 to having the `around` step find them first. Part: `around` (page layer), a community's. No prompt is changed, no film is touched.
+**What was so**: `resolve` reads `pois` alone. A name in `around` was a place on the page only where the map search (or the library) brought the same one in; then it gave the sentence its material and stood ahead of the filled places (phase1345). Counted over the 96 newest communities whose `around` step has run and whose research has the list: 1,835 names, 481 a linked place (26%), 1,354 not; 95 of the 96 have fewer than half of theirs. (Over the 100 newest researched, step run or not: 634 of 1,840.) Read only.
+**Actions** (`tour-steps/around.ts`):
+- `aroundNames` / `namesToFind`: the list's names, less the ones the community links already, by the page's own reading of a name (`namedPlaces`).
+- `findNamed`: each by the library's place of that name, else by its number (`findPlaces`, phase1348), with the community's city and state and the five-mile circle.
+- `pickAround` takes them first (`named`), held to everything a filled place is but the rating — research chose them, the chains residents use among them — and they count toward a kind's six, so the Nearby search of a kind they fill is not made.
+- `--steps around --dry`: which places it would add, nothing written, no stamp, no translation.
+**Decisions**:
+- In the `around` step, not in `resolve`: the film's places are read from `resolve`'s answer (`tourPoiSet`), and a page's place there could reach a film.
+- No row in `versions.ts`: the part's one track is its sentence's prompt (`around.notes`), which is as it was; the order of a page (phase1345) has none either.
+- A city's page is not this: its places are its research's `known` and `highlights`, which `resolve` does look up.
+**Tried, nothing written** (three communities whose step had run): Riverbrooke 13 named, 6 linked, 5 more would be added (Kroger, Lowe's, Culver’s, Five Guys, Mom's Indian Kitchen); Park Towers 19, 7, 8 (Life Time, Target, Egg Harbor Cafe, …); Dixie Hills 15, 3, 7 (Kroger, Proctor Creek Trail, Gordon-White Park, …). 31 names looked up; 11 found and not added — not told apart yet (linked under another name, past five miles, no photo, no kind).
+**Issues**: run again on a community that has its places, the step still adds twenty-odd from the map: it has always counted a kind from nothing (`haveByKind: new Map()`), so every run adds up to 30 more, each a paid photo and a photo reading. Not changed here; it matters only if the places already made are done again.
+**Next steps**: his word to merge (new communities get it from then on). The ~14 names a community that are not on the pages already made are a redo of this part: by count and price first (§11 rule 3), and with the map fill left out.
+
 ## 2026-12-27 09:40 UTC — phase1354: a page prints every fact of a side
 
 **Owner**, told that a film will tell two trade-offs at most and leave the others to Explore, and that a page prints five of a side where eight are kept: 「全部显示」. Part: facts (page layer); no film is touched; the ask is word for word what it was and `facts` stays on version 1 (a `same` row).
