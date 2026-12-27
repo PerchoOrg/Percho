@@ -28,6 +28,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:50 UTC — phase1353: demo — the good and the not so good in a told film (`/demos/lines-with-facts-v2`); the code on `phase1347/lines-with-facts`
+
+**Owner**, of three films that opened on what costs extra (`/demos/lines-with-facts-v1`, phase1346): 「不想 一开头的facts不要让人一听就下头」; 「这里我们要balance 好的和不好的 以及选择性的在tour里讲出来然buyer感到有insights 公正 但是不要全是缺点 这部分会在explore里以文字的形式呈现」; of two lines of a catch at most 「可以」; of one more version on the same three 「好」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered.
+
+**What had gone wrong**: my own sentence in the short prompt, "a good thing and its catch go together", and "what you can do here, what you cannot". Counted by the facts each line names, the lines of version D that rest on a Fact were good alone against telling a catch 2 to 4 at BridgeMill and 1 to 4 at Big Canoe, which has seven good facts.
+
+**Actions** (code on `phase1347/lines-with-facts`, pushed at `b58d67513`, NOT merged):
+- `slimPrompt`: a paragraph, THE GOOD AND THE NOT SO GOOD — the film is on the buyer's side and mostly good; when it speaks of a thing that has a catch among the Facts it says the catch with it, after the good, with the way round it where the facts give one; two such lines at most, never one after another, never first or last; what has no good thing on screen to belong to (a fee at the purchase, a fine, dues, traffic, rules on renting, pets, trash, parking) stays on the page under the film. The film's aim no longer says "what would not be theirs".
+- `readScript` holds a short-prompt script to it by the facts each line names (`unbalanced`, `CATCH_LINES = 2`): no catch in the first line or the last, two lines of them at most, none after another, none with no good thing or fact of the film beside it. A Fact as a line keeps it has its side.
+- Written twice. The first wording said "a fee … stays on the page", and BridgeMill's film told nothing of the club's separate membership at all — the writer took "costs extra" for a fee — while it kept the catch about docks. The second says a thing praised carries its catch, and that the catch listed first matters most; `/demos/lines-with-facts-v2` shows that one (E) beside main's (A) and the last round's (D).
+
+**Findings**, one run a film:
+- E opens and ends on something good in all three. Lines resting on a Fact, good alone against telling a catch: BridgeMill 4 to 2 (D: 2 to 4), Big Canoe 3 to 2 (D: 1 to 4), Azalea Square 2 to 0. BridgeMill opens "you can eat at the clubhouse without joining the club", then the three pools with "the private club's pool, golf course and even its playground cost extra".
+- Faults read off E: Big Canoe's golf line is 37 words and says the 27 holes are there "if you join the club", where the Fact says without joining — a fact bent, which no check here reads; its opening ("Want to give Big Canoe a trial run? Stay in a rental…") is the writer's turn on a fact that renters may use the courts; and `unbalanced`'s "only a catch" misfires on BridgeMill's "You can kayak on Lake Allatoona. The Army Corps permits docks only…", whose good half the writer did not name a fact for.
+- What E leaves to the page: BridgeMill two trade-offs, both printed; Big Canoe six, two of them printed nowhere, because a page prints five a side and Big Canoe has eight.
+
+**Next steps**: his reading and picks. Open with him: whether Explore prints every fact of a side; the "only a catch" check to be read off the words, or dropped; a second run that holds each line against the facts it names, as the facts' own check does, for a fact bent. Then as before: ten communities of one city, a picture left to play in silence, the places' own sentences.
+
 ## 2026-12-27 08:45 UTC — phase1352: the last page as it would go out, for his word (`/demos/last-page-v6`)
 
 **Objective**: owner 2026-12-27: 「现在给我最终的demo 我来定」.
