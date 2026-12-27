@@ -28,6 +28,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:02 UTC — phase1344: the sentence under a place says what a buyer could do there; all 4,965 written again
+
+**Objective**: owner 2026-12-27: 「这一句话应该告诉buyer 他们能做什么 而不是描述这个地点」, fifty at random on `/demos/place-lines-50-v1`, then 「全部重写」. Part: `around.notes` (page layer), version 2; no film is touched.
+**Actions**:
+- *The ask* (`buildPlaceNotesPrompt`): for each place its name, its kind and up to six lines of what research has said of it; back, one sentence of at most fourteen words that starts with what one does there. Only what is known or what anyone can do at such a place; nothing on how near it is, no score, price, hour or superlative, never who goes there (fair housing); a private club is said to be for members. Nothing worth saying is an empty answer.
+- *The check* (`buildPlaceNotesCheckPrompt`): the sentences read by a second call against the same lines; what it finds made up is not kept. Both in `lib/poi/place-lines.ts`, thirty places a call, for a community's `around` step and `city:around` alike.
+- *Where it is kept*: `pois.note`. An empty one now means "asked, nothing worth saying", and the page prints none; only `null` is asked for. Research's own lines stay on the run, as what the next writing is made from, and as a school's line.
+- `pnpm place:lines` (`scripts/admin/place-lines.ts`): every linked place of every community and city, resumable; the old notes are in `~/Workspace/Percho-backups/place-lines/notes-before-v2.json`.
+**Resolution**: 4,965 places on the Codex plan in 338 calls and 1.25 M tokens (ask 649 k, check 586 k, asked again 17 k), nothing paid: 4,500 sentences and 465 with nothing to say, most of them shopping centres and small parks nobody has written about. The check refused 44, all of the kind it is there for: "members-only" where nothing says so, an outdoor table, a children's book. 45 read at random: each says something one does there; a few are thin ("Shop for bedding or pick up beauty products").
+**Learnings**: the first read of the runs' whole results timed out; heads first, then the results 25 ids at a time.
+**Next steps**: the pop-up that shows them (phase1341, the rating back in phase1343) is built and not on phones; it waits for his word.
+
 ## 2026-12-27 07:57 UTC — phase1348: a place's name is looked up by its number first; what the library holds is not bought again
 
 **Objective**: owner 2026-12-27, of the trial on Picketts Plantation: 「那就用编号？然后旧方做fallback」, the rating kept. Where the money went: 11,378 text searches since Dec 13, about $328, 8,270 of them `resolve`'s, at least 3,800 for places already in `pois`.

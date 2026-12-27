@@ -807,7 +807,10 @@ async function readAround(
     [...kinds.flatMap((k) => k.places), ...filmPlaces],
     src.communityId,
   ).catch((err: unknown) => {
-    console.warn('[around] communities near the places not read', err);
+    console.warn(
+      '[around] communities near the places not read',
+      err instanceof Error ? err.message : err,
+    );
     return null;
   });
   const withNear = (p: AroundPlaceDTO): AroundPlaceDTO => {
