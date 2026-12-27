@@ -11,6 +11,10 @@
  * map first, 「相对community的位置和底部的一句话介绍 点击框框再出communities near
  * and google direction」 (phase1355).
  *
+ * The shut card's last row is three of the communities' photos and how many
+ * there are (phase1360, his "a" off `/demos/last-page-v8`): it had been
+ * "Communities near it, $293K – $1.6M", which took thinking about.
+ *
  * The communities are the server's (`lib/communities/near-places.ts`). A place
  * far from any other has none: its card keeps the line to Google alone, and a
  * tap on it goes there.
@@ -26,10 +30,10 @@ import Animated, {
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
+import Svg, { Path } from "react-native-svg";
 import {
 	type AroundPlace,
 	googleUrl,
-	priceSpan,
 	ratingLine,
 } from "../../lib/community/around";
 import { openLink } from "../../lib/open-link";
@@ -41,6 +45,8 @@ const MOVE_MS = 260;
 const PULL = 36;
 const SIDE = 16;
 const TILE_W = 126;
+/** How many of the communities show their photo on the shut card. */
+const FACES = 3;
 
 export function PlaceSheet({
 	place,
@@ -69,7 +75,6 @@ export function PlaceSheet({
 	const near = place.near ?? [];
 	const canOpen = near.length > 0;
 	const toGoogle = () => void openLink(googleUrl(place));
-	const span = priceSpan(near);
 	const rating = ratingLine(place);
 
 	const pull = useSharedValue(0);
@@ -148,15 +153,41 @@ export function PlaceSheet({
 						</View>
 					</View>
 					{!open && (
-						<View style={styles.foot}>
+						<View style={[styles.foot, canOpen && styles.footFaces]}>
+							{canOpen && (
+								<View style={styles.faces}>
+									{near.slice(0, FACES).map((c, i) => (
+										<Image
+											key={c.slug}
+											resizeMethod="resize"
+											source={{ uri: c.photoUrl }}
+											style={[styles.face, i > 0 && styles.faceOver]}
+											resizeMode="cover"
+										/>
+									))}
+								</View>
+							)}
 							<Text style={styles.footText} numberOfLines={1}>
 								{canOpen
-									? span
-										? `Communities near it, ${span}`
-										: "Communities near it"
+									? near.length === 1
+										? "1 community near it"
+										: `${near.length} communities near it`
 									: "Directions & reviews on Google"}
 							</Text>
-							<Text style={styles.footMark}>{canOpen ? "›" : "↗"}</Text>
+							{canOpen ? (
+								<Svg width={20} height={20} viewBox="0 0 24 24">
+									<Path
+										d="M6 15l6-6 6 6"
+										fill="none"
+										stroke={colors.accent}
+										strokeWidth={2.4}
+										strokeLinecap="round"
+										strokeLinejoin="round"
+									/>
+								</Svg>
+							) : (
+								<Text style={styles.footMark}>↗</Text>
+							)}
 						</View>
 					)}
 				</Pressable>
@@ -278,6 +309,17 @@ const styles = StyleSheet.create({
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
+	footFaces: { gap: 10, paddingVertical: 9 },
+	faces: { flexDirection: "row" },
+	face: {
+		width: 32,
+		height: 32,
+		borderRadius: 16,
+		borderWidth: 2,
+		borderColor: colors.bg,
+		backgroundColor: colors.surface2,
+	},
+	faceOver: { marginLeft: -10 },
 	footText: {
 		flex: 1,
 		fontFamily: fonts.ui,

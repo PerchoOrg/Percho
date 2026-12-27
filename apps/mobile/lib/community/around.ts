@@ -60,20 +60,6 @@ export function googleUrl(p: Pick<AroundPlace, "name" | "address">): string {
 	return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 }
 
-const dollars = (price: string): number =>
-	Number.parseFloat(price.replace(/[$,]/g, "")) *
-	(price.endsWith("M") ? 1_000_000 : price.endsWith("K") ? 1_000 : 1);
-
-/** "$555K – $1M": the least and the most of the communities' prices. */
-export function priceSpan(near: readonly NearCommunity[]): string | null {
-	const prices = near
-		.flatMap((c) => (c.price ? [c.price] : []))
-		.sort((a, b) => dollars(a) - dollars(b));
-	const [low, high] = [prices[0], prices[prices.length - 1]];
-	if (!low || !high) return null;
-	return low === high ? low : `${low} – ${high}`;
-}
-
 /** No closer than this, in degrees of longitude a point: a few streets. */
 const CLOSEST = 0.00006;
 
