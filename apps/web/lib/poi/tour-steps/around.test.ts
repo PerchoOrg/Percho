@@ -29,6 +29,7 @@ describe('pickAround', () => {
         place('d', 'cafe'),
         place('e', 'gym', { location: { latitude: 34.3, longitude: -84.27 } }),
         place('f', 'restaurant', { businessStatus: 'CLOSED_PERMANENTLY' }),
+        place('g', 'hotel', { types: ['hotel', 'gym'] }),
         place('a', 'supermarket'),
       ] as never,
       { center, have: new Set(['d']) },

@@ -16,7 +16,7 @@ interface AroundState {
 	/** Bumped per card on "watch again"; the card restarts its film on a change. */
 	replay: Record<string, number>;
 	/**
-	 * What each card has read, for the feed to open a tapped place from
+	 * What each card has read, for the map to open a tapped place from
 	 * (phase1341). Read again at the tap it was a wait: the cache keeps an
 	 * answer a minute, and a film is longer.
 	 */

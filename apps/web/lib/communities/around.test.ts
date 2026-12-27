@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/supabase/server', () => ({ createUncachedServiceClient: () => ({}) }));
-const { aroundKind, filmShots, groupAround, isRatingLine, pagePhotoRank, typeLabel } = await import(
-  './around'
-);
+const { aroundKind, filmShots, groupAround, isHotel, isRatingLine, pagePhotoRank, typeLabel } =
+  await import('./around');
 
 const c = (poiId: string, name: string, kind: string, miles: number) => ({
   poiId,
@@ -316,6 +315,20 @@ describe('typeLabel', () => {
     expect(typeLabel('asian_grocery_store')).toBe('Asian grocery store');
     expect(typeLabel(null)).toBeUndefined();
     expect(typeLabel('non_profit_organization', ['non_profit_organization', 'gym'])).toBe('Gym');
+  });
+
+  it('does not say where a place is for what it is', () => {
+    expect(typeLabel(null, ['route'])).toBeUndefined();
+    expect(typeLabel(null, ['premise', 'street_address'])).toBeUndefined();
+    expect(typeLabel('route', ['route', 'hiking_area'])).toBe('Hiking area');
+  });
+});
+
+describe('isHotel', () => {
+  it('knows a hotel by its own type, not by a pool or rooms it also has', () => {
+    for (const t of ['hotel', 'motel', 'lodging', 'resort_hotel']) expect(isHotel(t)).toBe(true);
+    for (const t of ['golf_course', 'campground', 'hotel_bar', null])
+      expect(isHotel(t)).toBe(false);
   });
 });
 

@@ -82,6 +82,7 @@ import { factsFor, factsOn } from './place-facts';
 import { cityTablesOf, filmedAsCity, idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type LiveOpener, asFootage, computeFinalShots, madeClips, plannedShots } from './shots';
+import { whereItSits } from './where-it-sits';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -1697,6 +1698,7 @@ async function tellFilm(
         const away = stop.home || stop.own ? null : stop.shots[0]?.label_distance;
         return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
       });
+  const where = await whereItSits(sb, run);
   const ask: ScriptAsk<PoolShot> = {
     ...community,
     voice: tellingVoice(telling),
@@ -1723,6 +1725,8 @@ async function tellFilm(
         places.map((stop) => stop.id),
       )
     ).map((school) => school.name),
+    // Where it sits, when its research says (v8): one sentence of the film, no picture.
+    ...(where ? { where } : {}),
   };
   const best = await scripted<ToldScript<PoolShot>>(
     `narration ${run.entity_id}`,

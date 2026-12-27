@@ -113,6 +113,16 @@ export function bucketFromPlace(p: { primaryType?: string; types?: string[] }): 
 export const MAX_DISTANCE_M = SEVEN_MILES_M;
 
 /**
+ * How far a community's school may be. Research is told to name the
+ * elementary, middle and high school "however far they are" (v7), and the
+ * ceiling above dropped them all the same: Villa Rica High at 9.8 miles,
+ * Winder-Barrow High at 8.1 — 38 schools in 1,220 resolved runs. Not
+ * unbounded: a school's name is several schools across a state, and one
+ * resolved a county away is the wrong one.
+ */
+export const SCHOOL_MAX_DISTANCE_M = 20 * 1609;
+
+/**
  * How much a POI's score decays with distance. 1.0 for anything inside the
  * daily orbit, then falling to 0.4 at the ceiling, so a nearer place beats a
  * further one of the same kind without the far one being silently erased —
@@ -332,11 +342,13 @@ export async function resolveCandidates(
         lat: place.location.latitude,
         lng: place.location.longitude,
       });
-      if (d > maxDistanceM) {
+      const reach =
+        first.bucket === 'schools' ? Math.max(maxDistanceM, SCHOOL_MAX_DISTANCE_M) : maxDistanceM;
+      if (d > reach) {
         dropped.push({
           name: first.name,
           bucket: first.bucket,
-          reason: `too far (${(d / 1609).toFixed(1)} mi — a community tour stops at ${(maxDistanceM / 1609).toFixed(0)})`,
+          reason: `too far (${(d / 1609).toFixed(1)} mi — a community tour stops at ${(reach / 1609).toFixed(0)})`,
           agent: group.some((c) => c.agent === 'gemini_a')
             ? group.some((c) => c.agent === 'gemini_b')
               ? 'both'

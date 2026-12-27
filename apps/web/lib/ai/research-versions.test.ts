@@ -27,7 +27,8 @@ describe('the versions of the research prompt', () => {
     expect(researchVersionOf('c5832bf')?.v).toBe(7);
     expect(researchVersionOf('3cf4a8d')?.v).toBe(6);
     expect(researchVersionOf('0000000')).toBeUndefined();
-    expect(RESEARCH_VERSIONS.at(-1)?.v).toBe(7);
+    expect(researchVersionOf('fd9a7ee')?.v).toBe(7);
+    expect(RESEARCH_VERSIONS.at(-1)?.v).toBe(8);
   });
 
   it('is the same version for every community, and however the lines are broken', () => {

@@ -1,4 +1,4 @@
-import { aroundKind } from '@/lib/communities/around';
+import { aroundKind, isHotel } from '@/lib/communities/around';
 import { namedPlaces } from '@/lib/communities/named';
 /**
  * `around` step (phase673) — the places for the page after a community's
@@ -70,6 +70,7 @@ export function pickAround(
     if (!p.id || seen.has(p.id) || !p.location || !p.photos?.length) continue;
     if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') continue;
     if ((p.types ?? []).some((t) => ADMINISTRATIVE_TYPES.has(t))) continue;
+    if (isHotel(p.primaryType)) continue;
     const name = p.displayName?.text ?? '';
     if (isReligiousPlace({ name, primaryType: p.primaryType ?? null, types: p.types ?? null })) {
       continue;

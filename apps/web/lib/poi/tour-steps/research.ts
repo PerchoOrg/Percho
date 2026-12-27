@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
-import { withSearchBudget } from '@/lib/ai/search-budget';
 /**
  * `research` step: what a place's film and page are made from, asked once of
  * the Codex plan with a search — a community's places, a city's highlights, a
@@ -36,13 +35,6 @@ export interface ResearchAttempt {
   error?: string;
   usage?: { input_tokens?: number; output_tokens?: number };
 }
-
-/**
- * The order a community's searches go in on Claude (phase1018): what every
- * film and Explore page needs first, the nice-to-haves last.
- */
-const COMMUNITY_SEARCH_PLAN =
-  "answer the must-haves first: (1) the community's own website, (2) its zoned elementary, middle and high schools, (3) the main grocery store, (4) the parks, trails and amenities nearest it; then dining and coffee; then everything else (errands, pets, fitness, civic). Do not let the budget run out before 1 to 4 are answered";
 
 /** The search, asked once: an answer that names no place is a failure. PURE but for `call`. */
 export async function researchOnPlan(
@@ -122,7 +114,7 @@ async function communityResearch(opts: {
   for (const { name } of AGENTS) {
     const call = async (): Promise<ResearchAttempt> => {
       try {
-        const run = await runCodex(withSearchBudget(prompt, COMMUNITY_SEARCH_PLAN), {
+        const run = await runCodex(prompt, {
           model,
           label: `research ${opts.run.entity_id}`,
           place: opts.place,

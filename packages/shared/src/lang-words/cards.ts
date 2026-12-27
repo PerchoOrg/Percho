@@ -190,6 +190,8 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Also here: {x}': ['这里还有：{x}', '이곳에 함께: {x}', 'También aquí: {x}', 'Cũng ở đây: {x}'],
   '{n} mi from {x}': ['离 {x} {n} 英里', '{x}에서 {n}마일', 'a {n} mi de {x}', 'cách {x} {n} dặm'],
   'Communities near it': ['附近的小区', '가까운 커뮤니티', 'Comunidades cercanas', 'Khu dân cư gần đó'],
+  '{n} communities near it': ['附近有 {n} 个小区', '가까운 커뮤니티 {n}곳', '{n} comunidades cercanas', '{n} khu dân cư gần đó'],
+  '1 community near it': ['附近有 1 个小区', '가까운 커뮤니티 1곳', '1 comunidad cercana', '1 khu dân cư gần đó'],
   'miles from {x}': ['离 {x} 的英里数', '{x}에서의 거리(마일)', 'millas desde {x}', 'số dặm từ {x}'],
   'Directions & reviews on Google': ['在 Google 看路线和评价', 'Google에서 길찾기·후기 보기', 'Cómo llegar y reseñas en Google', 'Chỉ đường và đánh giá trên Google'],
   '★ {n} on Google reviews': ['★ {n}（Google 评价）', '★ {n} (Google 리뷰)', '★ {n} en Google', '★ {n} trên Google'],

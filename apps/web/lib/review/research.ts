@@ -26,6 +26,7 @@ const listOf = <T extends z.ZodTypeAny>(item: T) => z.array(item).catch([]);
 const fact = z.object({ line: words, why: words, source: words });
 const answer = z.object({
   narrative_angle: words,
+  sits: words,
   community_site: words,
   good: listOf(fact),
   watch: listOf(fact),
@@ -42,6 +43,9 @@ const answer = z.object({
   ),
   around: listOf(
     z.object({ name: words, highlight: words, approx_miles: z.number().nullable().catch(null) }),
+  ),
+  farther: listOf(
+    z.object({ name: words, what: words, approx_miles: z.number().nullable().catch(null) }),
   ),
   buckets_deliberately_skipped: listOf(z.object({ bucket: words, why: words })),
 });

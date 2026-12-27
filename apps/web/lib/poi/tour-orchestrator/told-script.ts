@@ -118,7 +118,40 @@ export interface ScriptAsk<T extends TellingShot> {
   unseenSchools: readonly string[];
   /** How other films of its city begin and end: this one is not to sound like them. */
   others?: readonly string[];
+  /** Where the community sits (`where-it-sits.ts`): said once, never shown. */
+  where?: WhereItSits;
 }
+
+/**
+ * Where a community sits, for whoever knows it by its address alone
+ * (phase1356): research's sentence on what the city's name hides, and the
+ * places it named farther out, with miles by road where we hold the place.
+ */
+export interface WhereItSits {
+  sits: string;
+  places: readonly { name: string; miles: number | null }[];
+}
+
+/**
+ * Owner 2026-12-27, of films that never name anything past seven miles:
+ * 「对于一个外州的人 是不是错过了一些重要的城市范围的介绍」, and of one sentence
+ * added to a line (`/demos/research-v8-v1`) 「我觉得这个可以」. Said, not shown:
+ * his ruling of August keeps a far town square out of the pictures.
+ *
+ * In the opening line and nowhere else: offered "or where the film leaves the
+ * neighborhood", Fox Hills' script put it last, beside the chains. And asked
+ * for a place or two, not allowed them: allowed, three scripts of three named
+ * the county and no place ("…is in unincorporated southeast Cobb County");
+ * asked, each said what town it is by ("…near Sandy Springs").
+ */
+export const whereBlock = (where: WhereItSits | undefined): string =>
+  where
+    ? `
+WHERE IT SITS — the viewer may be moving from another state and knows this place by its address alone. Say it ONCE, in one sentence of the opening line: the county or the side of town, and one or two of the places below by name, the nearest first. The picture then is still one of the film's own, so describe none of them. Miles only as given here, rounded, with "about"; never minutes; nothing is nearer than another unless these miles say so.
+  ${where.sits}
+${where.places.map((p) => `  ${p.name}${p.miles === null ? '' : `: about ${p.miles} miles by road`}`).join('\n')}
+`
+    : '';
 
 /** Every picture of the film by its id, the neighborhood's own once. */
 function pictures<T extends TellingShot>(stops: readonly ToldStop<T>[]) {
@@ -222,7 +255,7 @@ THE STOPS, in film order. Round brackets are pictures, by what they show; square
 
 THE NEIGHBORHOOD AS A WHOLE — facts for the opening, the end, or wherever one belongs:
 ${hood}
-
+${whereBlock(ask.where)}
 ${stops}
 
 A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}

@@ -59,12 +59,13 @@ import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundLevel,
+	type MapFrame,
+	type NearCommunity,
 	alsoHereLine,
 	aroundRegion,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
-	pairRegion,
 	regionFrame,
 } from "../../lib/community/around";
 import {
@@ -442,16 +443,27 @@ export function AroundMap({
 	mapRef,
 	focus,
 	level = "city",
+	near,
+	onNear,
+	onPress,
 }: {
 	around: Around;
 	still?: boolean;
 	selected?: string | null;
 	onSelect?: (id: string) => void;
 	mapRef?: Ref<MapView>;
-	/** Open on this place, a few streets either side, instead of on them all. */
-	focus?: { lat: number; lng: number } | null;
+	/** Open on this view instead of on every place. */
+	focus?: MapFrame | null;
 	/** Which view a city's map shows; a place opened on is in the city. */
 	level?: AroundLevel;
+	/**
+	 * The communities near the picked place, while its card is open
+	 * (phase1338): each its price at its point, and no other place's photo.
+	 */
+	near?: readonly NearCommunity[];
+	onNear?: (slug: string) => void;
+	/** A tap on the map itself, not on a mark. */
+	onPress?: () => void;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -460,17 +472,7 @@ export function AroundMap({
 		lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 	const city = around.scope === "city" ? around.region : undefined;
 	const wide = level === "region" && !focus ? regionFrame(around) : null;
-	// Opened on a place: the community and the place together (phase698).
-	const region = !focus
-		? (wide ?? all)
-		: home
-			? pairRegion(home, focus)
-			: {
-					latitude: focus.lat,
-					longitude: focus.lng,
-					latitudeDelta: FOCUS_DELTA,
-					longitudeDelta: FOCUS_DELTA,
-				};
+	const region = focus ?? wide ?? all;
 	const picked =
 		selected && !wide
 			? mapPlaces(around).find((p) => p.id === selected)
@@ -481,8 +483,12 @@ export function AroundMap({
 		<MapView
 			// A new focus or view is a new starting view: `initialRegion` is
 			// read once.
-			key={`${wide ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
+			key={`${wide ? "region" : "places"}|${focus ? `${focus.latitude},${focus.longitude}` : "all"}`}
 			ref={mapRef}
+			onPress={(e) => {
+				// iOS says "press" for a mark's tap too.
+				if (e.nativeEvent.action !== "marker-press") onPress?.();
+			}}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
 			{...androidMap}
@@ -531,15 +537,49 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{(wide ? [] : mapPlaces(around)).map((p) => (
-				<PhotoPin
-					key={p.id}
-					place={p}
-					selected={p.id === selected}
-					onPress={onSelect ? () => onSelect(p.id) : undefined}
+			{near?.map((c) => (
+				<PriceTag
+					key={c.slug}
+					community={c}
+					onPress={onNear ? () => onNear(c.slug) : undefined}
 				/>
 			))}
+			{(wide ? [] : near ? (picked ? [picked] : []) : mapPlaces(around)).map(
+				(p) => (
+					<PhotoPin
+						key={p.id}
+						place={p}
+						selected={p.id === selected}
+						onPress={onSelect ? () => onSelect(p.id) : undefined}
+					/>
+				),
+			)}
 		</MapView>
+	);
+}
+
+/** A community near the picked place: its median price where it stands. */
+function PriceTag({
+	community,
+	onPress,
+}: {
+	community: NearCommunity;
+	onPress?: () => void;
+}) {
+	return (
+		<Marker
+			coordinate={{ latitude: community.lat, longitude: community.lng }}
+			anchor={{ x: 0.5, y: 0.5 }}
+			onPress={onPress}
+			zIndex={1}
+			tracksViewChanges={STATIC_MARK_TRACKS}
+		>
+			<View style={styles.tag}>
+				<Text style={styles.tagText} numberOfLines={1}>
+					{community.price ?? community.name}
+				</Text>
+			</View>
+		</Marker>
 	);
 }
 
@@ -674,9 +714,6 @@ const PHOTO_PIN_ON = 30;
 /** The badge's size; a place's photo is smaller. */
 const HEART = 36;
 const HEART_RED = "#E5484D";
-
-/** How close a focused map opens: a few streets either side. */
-const FOCUS_DELTA = 0.02;
 
 const styles = StyleSheet.create({
 	listThumb: {
@@ -850,6 +887,20 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
+	},
+	tag: {
+		borderRadius: 12,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		backgroundColor: colors.bg,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+	},
+	tagText: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.accent,
 	},
 	levelsAt: { position: "absolute", top: 8, right: 8 },
 	levels: {
