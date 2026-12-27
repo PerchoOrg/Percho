@@ -78,8 +78,11 @@ describe('cleanOwnLines', () => {
         line('Buses come 40 minutes or more apart'),
         line('Bouldercrest buses run 40 minutes apart'),
         line('Expect rush-hour traffic on US 278'),
+        line('Get 30 minutes of repair work each month'),
         line('12 min to I-85'),
         line('A 20-minute drive to the grocery store'),
+        line('Downtown is 25 minutes away'),
+        line('The drive takes about 30 minutes'),
       ],
     });
     expect(out.good).toHaveLength(1);
@@ -87,6 +90,7 @@ describe('cleanOwnLines', () => {
       'Buses come 40 minutes or more apart',
       'Bouldercrest buses run 40 minutes apart',
       'Expect rush-hour traffic on US 278',
+      'Get 30 minutes of repair work each month',
     ]);
   });
 
