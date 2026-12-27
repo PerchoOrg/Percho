@@ -62,7 +62,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-steps/fingerprint.ts': ['scenes'],
   'lib/poi/tour-steps/place-facts.ts': ['place.facts'],
   // `scripted` sends the told script's prompt and, for `retell`, the retelling's.
-  'lib/poi/tour-steps/plan.ts': ['lines.told', 'lines.retell'],
+  'lib/poi/tour-steps/plan.ts': ['lines.told', 'lines.retell', 'lines.where'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
   '../../scripts/admin/city-around.ts': ['city.known'],
   '../../scripts/admin/translate-app.ts': ['translation'],

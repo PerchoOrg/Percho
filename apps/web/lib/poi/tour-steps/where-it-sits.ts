@@ -61,11 +61,18 @@ async function roadMiles(
   points: readonly { lat: number; lng: number }[],
 ): Promise<Array<number | null>> {
   const path = [centre, ...points].map((p) => `${p.lng},${p.lat}`).join(';');
-  try {
-    const res = await fetch(
+  const ask = () =>
+    fetch(
       `https://routing.openstreetmap.de/routed-car/table/v1/driving/${path}?sources=0&annotations=distance`,
       { headers: { 'user-agent': 'percho/1.0' }, signal: AbortSignal.timeout(30_000) },
     );
+  try {
+    let res = await ask();
+    // The free router turns a second caller away for a moment (429): once more, a little later.
+    if (res.status === 429) {
+      await new Promise((done) => setTimeout(done, 3000));
+      res = await ask();
+    }
     if (!res.ok) throw new Error(`the router answered ${res.status}`);
     const table = (await res.json()) as { distances?: Array<Array<number | null>> };
     return points.map((_, i) => {

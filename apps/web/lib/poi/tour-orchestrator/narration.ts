@@ -109,7 +109,10 @@ export const MIN_SECTION_SECONDS = 2.0;
  * after the offset that introduced it — which makes the first step a full
  * duration and every later one a duration less the fade.
  */
-function timeline(clips: NarrationClip[], xfade: number): { starts: number[]; end: number } {
+export function timeline(
+  clips: readonly Pick<NarrationClip, 'duration_s'>[],
+  xfade: number,
+): { starts: number[]; end: number } {
   const starts: number[] = [];
   let t = 0;
   for (const [i, c] of clips.entries()) {
