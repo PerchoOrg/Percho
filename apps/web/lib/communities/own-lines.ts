@@ -18,8 +18,21 @@ export interface OwnLines {
   watch: TourOwnLine[];
 }
 
-/** Two rows of half a phone's width, three at most. 34 until phase1276: a label fitted, a sentence did not. */
+/**
+ * As long as a line is ASKED for: two rows of half a phone's width. 34 until
+ * phase1276: a label fitted, a sentence did not.
+ */
 export const OWN_LINE_MAX = 44;
+/**
+ * As long as a line may be and still be printed (phase1351): three rows of
+ * half the narrowest phone, about. Until now a line was refused at its 45th
+ * character, and of the first 842 facts of version 1 seven were off their
+ * pages for one or two characters, BridgeMill's "Pool, golf and even the
+ * playground cost extra" among them. The 44 was a limit of mine. Owner
+ * 2026-12-27, asked whose it was: 「好 你来给一个长度限制」. The ask is not
+ * changed: a writer still aims at two rows.
+ */
+export const OWN_LINE_PRINTED_MAX = 56;
 export const OWN_WHY_MAX = 160;
 /** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
 export const OWN_LINES_MAX = 5;
@@ -273,7 +286,15 @@ OUTPUT — JSON only, no fences, no preamble
 
 /** `homes.com` as a host of its own: a builder's `somethinghomes.com` is not the portal (phase1285). */
 const PORTAL = /zillow|redfin|realtor\.com|(?:\/\/|\.)homes\.com|trulia|(?:\/\/|\.)compass\.com/i;
-const DRIVE_TIME = /\b\d+\s*(min|mins|minutes?)\b|rush[- ]hour/i;
+/**
+ * A drive told in minutes, which the page's own figures say: "12 min to I-85",
+ * "77 minutes downtown". Not how often a bus comes ("every 15 minutes", "40
+ * minutes apart"), and not that a road is slow at rush hour: until phase1351
+ * both were read as drives, and six facts of the first 842 were off their
+ * pages for it.
+ */
+const DRIVE_TIME =
+  /(?<!\bevery\s)\b\d+[\s-]*(?:min|mins|minutes?)\b(?!\s+(?:or (?:more|so)\s+)?apart)/i;
 /** The amenities every swim-and-tennis community lists — said by the page's own figures. */
 const USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
 const NOT_SAID =
@@ -316,7 +337,8 @@ function lineOf(
   const why = unzoned(text(r.why));
   const source = text(r.source);
   if (!line || !why) return null;
-  if (!anyLength && (line.length > OWN_LINE_MAX || why.length > OWN_WHY_MAX * 1.25)) return null;
+  if (!anyLength && (line.length > OWN_LINE_PRINTED_MAX || why.length > OWN_WHY_MAX * 1.25))
+    return null;
   if (source !== OWN_SOURCE_MATERIAL && !/^https?:\/\//.test(source)) return null;
   if (PORTAL.test(source)) return null;
   if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;

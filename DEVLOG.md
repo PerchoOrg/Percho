@@ -28,6 +28,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 08:35 UTC — phase1351: a fact a word over its row is printed; how often a bus comes is not a drive time
+
+**Owner**, told that BridgeMill's first trade-off was off its page for a 45th character: 「45个字符是谁的限制？」 — mine: `OWN_LINE_MAX = 44`, my reckoning of two rows of half a phone (phase1287), enforced by refusing the whole fact. Then: 「好 你来给一个长度限制」. Part: facts (page layer); no film is touched, and the ask is word for word what it was.
+
+**Actions**:
+- `own-lines.ts`: `OWN_LINE_PRINTED_MAX = 56` — as long as a line may be and still be printed, about three rows of half the narrowest phone he tests on. `OWN_LINE_MAX` (44) stays what a writer is ASKED for, in the ask, the check and the two rewording prompts, so no prompt changed and `facts` stays on version 1 (a `same` row says what changed). `lineOf`, the profile's schema (`zod/community-profile.ts`) and the reviewer's dropped lines (`zod/film-board.ts`) take 56. The phone draws a line as long as it is: no row is cut (`Facts.tsx`).
+- `DRIVE_TIME` no longer takes "every 15 minutes", "40 minutes apart" or "rush-hour" for a drive told in minutes. "12 min to I-85" and "77 minutes downtown" are refused as before.
+- One rule, every level (§11.6): `cleanOwnLines` is the one a city's and a metro area's facts are held to as well, so theirs have the room too. Their rows are not written again here.
+
+**Why 56**: a writer aims at 44 and comes back a word over; the seven refused were 45 and 46 characters. Half of a 375-point phone holds 18 or 19 characters of this type a row, so 56 is three rows where 44 was two and a bit. Past that a line is a sentence, and the sentence has its own place under the line.
+
+**Found**: of 842 facts of the 117 communities asked by version 1 when I counted, 13 were `left_out: 'rule'`: 7 for length, 6 for a bus or rush hour read as a drive.
+
+**Next steps** (this session): merged and deployed first — the old schema refuses a whole profile for one long line; then the reference worktree pulled, the rows marked `rule` that the rules now take set back to none, and the pages of their communities written again.
+
 ## 2026-12-27 08:14 UTC — phase1350: /review's Versions tab is laid out as the pipeline is — a row a step, a column a level
 
 **Objective**: owner, of the table of phase1349 (a line a track, grouped by level): 「太乱了 rows是管线的步骤和对应的prompt columns是community city area」.

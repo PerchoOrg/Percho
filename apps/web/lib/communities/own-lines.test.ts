@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { OWN_LINES_MAX, buildFactsPrompt, cleanOwnLines } from './own-lines';
+import {
+  OWN_LINES_MAX,
+  OWN_LINE_MAX,
+  OWN_LINE_PRINTED_MAX,
+  buildFactsPrompt,
+  cleanOwnLines,
+} from './own-lines';
 
 const line = (
   text: string,
@@ -63,6 +69,34 @@ describe('cleanOwnLines', () => {
     });
     expect(out.good).toEqual([]);
     expect(out.watch.map((w) => w.line)).toEqual(['Rail line at the east edge']);
+  });
+
+  it('takes how often a bus comes and a road slow at rush hour: neither is a drive in minutes', () => {
+    const out = cleanOwnLines({
+      good: [line('Catch a bus to the train every 15 minutes')],
+      watch: [
+        line('Buses come 40 minutes or more apart'),
+        line('Bouldercrest buses run 40 minutes apart'),
+        line('Expect rush-hour traffic on US 278'),
+        line('12 min to I-85'),
+        line('A 20-minute drive to the grocery store'),
+      ],
+    });
+    expect(out.good).toHaveLength(1);
+    expect(out.watch.map((w) => w.line)).toEqual([
+      'Buses come 40 minutes or more apart',
+      'Bouldercrest buses run 40 minutes apart',
+      'Expect rush-hour traffic on US 278',
+    ]);
+  });
+
+  it('prints a line a word over what was asked for, and not one far over', () => {
+    const over = 'Pool, golf and even the playground cost extra';
+    const far = 'Pool, golf, tennis and even the playground all cost extra here';
+    expect(over.length).toBeGreaterThan(OWN_LINE_MAX);
+    expect(far.length).toBeGreaterThan(OWN_LINE_PRINTED_MAX);
+    const out = cleanOwnLines({ watch: [line(over), line(far)] });
+    expect(out.watch.map((w) => w.line)).toEqual([over]);
   });
 
   it('drops a list of the usual amenities from "good" but keeps a caution about one', () => {

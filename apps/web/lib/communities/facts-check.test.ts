@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
-import { OWN_LINE_MAX } from './own-lines';
+import { OWN_LINE_PRINTED_MAX } from './own-lines';
 
 const row = (line: string, over: Record<string, unknown> = {}) => ({
   side: 'watch' as const,
@@ -87,7 +87,7 @@ describe('checkedFacts', () => {
       answer({
         id: 'f1',
         verdict: 'fix',
-        line: 'x'.repeat(OWN_LINE_MAX + 1),
+        line: 'x'.repeat(OWN_LINE_PRINTED_MAX + 1),
         why: 'Too long a line.',
       }),
     );
