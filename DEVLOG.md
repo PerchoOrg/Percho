@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:20 UTC — phase1359: demo — the told film's short prompt as it would go out, on ten communities drawn at random (`/demos/lines-final-v1`); phase1354 done (133 pages print every fact)
+
+**Owner**, of `/demos/lines-with-facts-v2`: 「e好」; of an opening like "Want to give Big Canoe a trial run?" 「不排斥 但不是主流」; of Explore 「全部显示」; then 「给我review最终版本」. Part: the lines (lines layer). Nothing written to the database by the trial, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`f79fac4cb`), NOT merged.
+
+**phase1354, done** (page layer, his 「全部显示」): after main `b5a7b988d` was deployed and the reference worktree pulled, `community:profile --apply` for the 133 communities on phones whose newest answer holds more than five of a side — 133 pages written, 308 facts printed that were not, 590 lines put in the four other languages (about 103k tokens of the plan). Read back: all 133 print more than five of a side, eight at most; Big Canoe's page has its eight trade-offs.
+
+**The ten**: seed 20261227, from the 353 communities on Facts v1 whose film on show is a told one, one of each telling first, the three of the earlier rounds left out (`pick10.mjs`, `picks10.json` in the session notes). Each written once by the short prompt against a client that swallows writes; beside it the film on show.
+
+**What the ten found, and what was changed for it** (all in `told-script.ts`, `own-facts.ts`, `telling.ts`, `plan.ts` on the branch):
+- *A script refused whole for a line with no words.* Crestmont failed three tries of three, twice: told to let a stop's pictures play, the writer named them with `"text": ""`, and the schema wanted a character. Such a line's pictures now play under the line before, three of a place at most; and an answer that cannot be read says why (`[told] …`), which it never had.
+- *A check that made a true line false.* `widened` read "take the ramp on Delmar to join the trail" as a club's, sent the line back, and it returned "if you're a club member, take your bike to Delmar". "join" is out of its words, and its message no longer names a club. A check by a list of words may note; it should not be what rewrites a line.
+- *The in-town tellings come out thinner.* By the short prompt Collier Hills, Ormewood Park and Loring Heights showed 12, 15 and 20 pictures; by main's prompt the same day 19, 18 and 23; and the walk was a list of minutes. A day, a month and a walk lean on the long prompt's account of how each goes, which the short one gives a sentence; and their Facts name places the film has no picture of (an ice-cream shop by the old trolley path, a farm, a bus stop). So `plan` gives the short prompt and the Facts to a community with its own act only (`neighbor`, `guide`, `one-story`: 318 of the 353), and the three in-town tellings are as they were.
+- Back in the prompt: a place worth seeing is not left out for want of a story (and a script that names under six tenths of the pictures it has room for is sent back); no "cluster", no "feeder" (twice in sixteen scripts once unforbidden; checked); no business's hours. Out: the check that a catch has its good thing beside it, which went by the writer's own citations. The opening is "as a rule one of the +".
+- The seven with their own act, as shown: five open on a Fact and four end on one; pictures within two of the film on show; 62 to 80 seconds against 60 to 88; no line at a bound by the reading of words; no line of a catch — their trade-offs are still to come or have no picture. They were given 0 to 4 Facts and rest 0 to 3 lines on them. Of the 593 communities on v1, the median film would be given 6; 54% six or more, 14% two or fewer.
+
+**The count of rules**, by my taking the prompt apart: about 45 where main's has about 70. Of the forty left out in the first short prompt, six came back, each for a fault seen; nine are new, for the good and the not so good.
+
+**Not in this version**: `retell` (new lines over a film's own photographs) still asks by its old prompt, so no film on show can be told again by this one yet; the film's own search of the community is not narrowed; the surroundings' half is the film's own place facts as before; nothing reads a line against its fact for a fact bent; no picture plays in a silence of its own; /review does not show a line's facts (they are kept on `narration.segments[].facts`).
+
+**Next steps**: his word on `/demos/lines-final-v1`. Then: the trial option out, `lines.told` v8 with its row, merged — new films of communities with their own act only, no film on show touched.
 ## 2026-12-27 09:47 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
 
 **Owner** 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？」; then, of my report: 「你看看这周边清单的质量怎么样？」, 「给我看 V 八的版本，我看不到」, and of a block on the Explore page and a line in the film 「这两点我不太明白你的意思，你给我出 demo」. Part: research (research layer). Nothing written to the database, no map place bought, no film touched; main asks by v7 as before.
