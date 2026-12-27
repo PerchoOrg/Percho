@@ -98,7 +98,7 @@ export interface HomeSpan {
  * "material" for what Percho's own research already held.
  */
 export interface CommunityFact {
-  /** 44 characters at most: "You pay extra to use the pool". */
+  /** Asked for in 44 characters, 56 at most: "You pay extra to use the pool". */
   line: string;
   why: string;
   source: string;

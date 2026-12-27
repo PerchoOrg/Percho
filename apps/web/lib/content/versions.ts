@@ -96,6 +96,15 @@ export const TRACKS = {
         since: '2026-12-27T06:45',
         en: 'The first for production. What a buyer would only learn after six months there: the kind of place decides what is looked for first; four questions (is it mine to use, what a day runs into, what changes in three years, what one can do only here); a fact is written only if it is a surprise, a delight, a dealbreaker, daily or money. Eight a side are asked for, a page prints five. Each fact is then held against its page. A place asked again keeps its newest answer alone.',
         zh: '正式上线的第一版。问「住了半年才会发现什么」：先分小区类型，每类先找它特有的；四个必问（看着有的能不能用、每天会碰到什么、三年后还是不是这样、只有这里才有的体验）；每条要算得上意外、心动、劝退、日常或花钱之一才写。每边问 8 条，页面显示 5 条。问完逐条对着出处复查。重问一个小区，只留最新这一次的。',
+        // What a page takes of an answer (`cleanOwnLines`), not what is asked: the
+        // thirteen facts it had kept off were put on their pages the same day.
+        same: [
+          {
+            since: '2026-12-27T08:35',
+            en: 'A line that comes back a word over its 44 characters is printed all the same, up to 56; how often a bus comes, or a road slow at rush hour, is not a drive time. Nothing in the ask changed.',
+            zh: '一行比 44 个字符多出一两个词照样显示，最多 56；「公交多久一班」「高峰期这条路慢」不算开车时间。问法没变。',
+          },
+        ],
       },
     ],
   },

@@ -20,7 +20,7 @@ import {
   WORK_PLACES,
 } from '@percho/shared/community-profile';
 import { z } from 'zod';
-import { OWN_LINES_MAX, OWN_LINE_MAX, OWN_WHY_MAX } from '../communities/own-lines';
+import { OWN_LINES_MAX, OWN_LINE_PRINTED_MAX, OWN_WHY_MAX } from '../communities/own-lines';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const link = z.string().url().startsWith('https://');
@@ -31,7 +31,7 @@ const verdictLine = z.string().min(3).max(30);
 
 /** One researched line: what it says, why it matters, the page that says it or "material". */
 const fact = z.object({
-  line: z.string().min(1).max(OWN_LINE_MAX),
+  line: z.string().min(1).max(OWN_LINE_PRINTED_MAX),
   why: z
     .string()
     .min(1)
