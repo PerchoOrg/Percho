@@ -417,11 +417,14 @@ over the tabs until then): "Explore this city" (filled), "Communities in this
 city". No name in them: a long one shrank the words (「不要写名字了 太小了」), and
 "Explore" and "Communities" alone said too little (「explore什么不明确」).
 
-**A place tapped**, on the page or on its map: one sheet over what was tapped —
-a sentence, the communities near it with their median prices, one button to
-Google (owner 2026-12-27, B of `/demos/last-page-v4` less its map). Nothing of
-Google's is copied into it but the rating on one line: no photographs to page,
-no address, no count of reviews.
+**A place tapped** on the page goes to the map: the community (or the city) and
+the place both in view between the title and the card at the foot, which holds
+one sentence. The card tapped, or pulled up, opens: the communities near it with
+their median prices, on the map too, and one button to Google (owner 2026-12-27,
+of `/demos/last-page-v6`: 「要直接跳转地图上相对community的位置和底部的一句话介绍 点击
+框框再出communities near and google direction」; it had been one sheet over the
+page). Nothing of Google's is copied into it but the rating on one line: no
+photographs to page, no address, no count of reviews.
 
 **Tools** lead Schools with GreatSchools and Community with Nextdoor.
 

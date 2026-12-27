@@ -28,6 +28,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:45 UTC — phase1355: a place tapped goes to the map again, beside the community; its card opens on the rest (`/demos/last-page-v7`)
+
+**Objective**: owner 2026-12-27, of `/demos/last-page-v6`: 「点击highlight里的地方 要直接跳转地图上相对community的位置和底部的一句话介绍 点击框框再出communities near and google direction」.
+**Actions**: the two steps of phase1338 are back, with what was settled since: `PlaceSheet` is the card at the map's foot (photo, name, kind and distance, rating, one sentence), and opens on the communities near the place, their prices on the map, and one button, "Directions & reviews on Google". The pop-up over the page (phase1341) is gone.
+**Decisions**:
+- The map draws what the feed card has already read (`?card=`, `state/around.ts`): it is there at the tap. A link without it reads the server.
+- `frameBetween` frames the community and the place in what shows between the title and the shut card, on opening and on folding; `pairRegion` is out. It had put the community's heart against the title for a place due south (H Mart from Seven Oaks).
+- The rating stays on the shut card: he did not say to take it off.
+**Resolution**: seen in the simulator from the update itself, all 33 places of Seven Oaks and Alpharetta: both points in view each time. The narrow update is made again on the five bases (`/tmp/percho-scratch/ota1355/`), not sent. The one of phase1343 is not to be sent.
+**Next steps**: 「更新」, or what he marks.
+
 ## 2026-12-27 09:40 UTC — phase1354: a page prints every fact of a side
 
 **Owner**, told that a film will tell two trade-offs at most and leave the others to Explore, and that a page prints five of a side where eight are kept: 「全部显示」. Part: facts (page layer); no film is touched; the ask is word for word what it was and `facts` stays on version 1 (a `same` row).

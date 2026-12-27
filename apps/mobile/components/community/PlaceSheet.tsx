@@ -1,64 +1,56 @@
 /**
- * What comes up when a place is tapped — a photo on the page after a film, or
- * on its map: what a buyer can do there, the other communities near it with
- * what each costs, and one way to Google. In one go, over the page it was
- * tapped on; a pull down puts it away (phase1341).
+ * A place on the map, at its foot: what a buyer can do there, in one sentence;
+ * and — tapped, or pulled up — the other communities near it with what each
+ * costs, and one way to Google.
  *
- * The owner, 2026-12-26/27, over five drawings (`/demos/last-page-v1` … `-v5`):
+ * The owner, 2026-12-26/27, over seven drawings (`/demos/last-page-v1` … `-v6`):
  * 「用户想再点击那个介绍现在没有反应」; of more photographs, the address and the
- * reviews in it, 「我们可以给入口但是不要copy 所有的google的内容来」; of a tap to
- * the map and a second to open the card, 「步骤有点多 能不能合并」; of a small
- * map in it, 「上面已经有地图的为什么要显示另一个地图」. The rating is one line
- * and no more of the reviews: 「我门还是可以有评分的」 (2026-12-27).
+ * reviews in it, 「我们可以给入口但是不要copy 所有的google的内容来」; the rating is
+ * one line, 「我门还是可以有评分的」. For one update it all came up at once, over
+ * the page the place was tapped on (phase1341); seen in the app he wanted the
+ * map first, 「相对community的位置和底部的一句话介绍 点击框框再出communities near
+ * and google direction」 (phase1355).
  *
  * The communities are the server's (`lib/communities/near-places.ts`). A place
- * far from any other has none, and the row is not there.
+ * far from any other has none: its card keeps the line to Google alone, and a
+ * tap on it goes there.
  */
-import { useCallback, useEffect } from "react";
-import {
-	Image,
-	Modal,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	View,
-	useWindowDimensions,
-} from "react-native";
-import {
-	Gesture,
-	GestureDetector,
-	GestureHandlerRootView,
-} from "react-native-gesture-handler";
+import { useEffect } from "react";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+	FadeIn,
+	LinearTransition,
 	runOnJS,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	type AroundPlace,
 	googleUrl,
+	priceSpan,
 	ratingLine,
 } from "../../lib/community/around";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
 import { Text } from "../Text";
 
-const IN_MS = 260;
-const OUT_MS = 200;
-/** A pull this far, or this fast, puts it away. */
-const PULL = 70;
-const FLING = 800;
+const MOVE_MS = 260;
+/** How far a pull goes before it opens or folds the card. */
+const PULL = 36;
 const SIDE = 16;
 const TILE_W = 126;
 
 export function PlaceSheet({
 	place,
 	from,
-	visible = true,
+	open,
+	onOpen,
 	onClose,
+	onOpenHeight,
 	onCommunity,
+	bottomInset,
 }: {
 	place: AroundPlace & { kind?: string };
 	/**
@@ -66,175 +58,189 @@ export function PlaceSheet({
 	 * `null` for a city's place, which shows no distance (phase722).
 	 */
 	from: string | null;
-	/** False while another screen is over the one it belongs to. */
-	visible?: boolean;
+	open: boolean;
+	onOpen: () => void;
 	onClose: () => void;
+	/** How much of the screen's foot the open card takes. */
+	onOpenHeight: (height: number) => void;
 	onCommunity: (slug: string) => void;
+	bottomInset: number;
 }) {
-	const { height } = useWindowDimensions();
-	const insets = useSafeAreaInsets();
 	const near = place.near ?? [];
+	const canOpen = near.length > 0;
+	const toGoogle = () => void openLink(googleUrl(place));
+	const span = priceSpan(near);
 	const rating = ratingLine(place);
 
-	const y = useSharedValue(height);
-	useEffect(() => {
-		if (!visible) return;
-		y.value = height;
-		y.value = withTiming(0, { duration: IN_MS });
-	}, [visible, height, y]);
-	const away = useCallback(() => {
-		y.value = withTiming(height, { duration: OUT_MS }, (done) => {
-			if (done) runOnJS(onClose)();
-		});
-	}, [height, onClose, y]);
+	const pull = useSharedValue(0);
 	const drag = Gesture.Pan()
-		// The row of communities keeps its own sideways drag.
-		.activeOffsetY([-12, 12])
-		.failOffsetX([-16, 16])
+		.enabled(canOpen)
+		.activeOffsetY([-10, 10])
+		.failOffsetX([-20, 20])
 		.onChange((e) => {
-			y.value = Math.max(0, e.translationY);
+			// Down follows the finger when there is something to put away; the
+			// other way it only gives.
+			const way = open ? e.translationY : -e.translationY;
+			pull.value = way > 0 && open ? e.translationY : e.translationY * 0.2;
 		})
 		.onEnd((e) => {
-			if (e.translationY > PULL || e.velocityY > FLING) runOnJS(away)();
-			else y.value = withTiming(0, { duration: OUT_MS });
+			if (open && (e.translationY > PULL || e.velocityY > 700))
+				runOnJS(onClose)();
+			if (!open && (e.translationY < -PULL || e.velocityY < -700))
+				runOnJS(onOpen)();
+			pull.value = withTiming(0, { duration: MOVE_MS });
 		});
-	const moved = useAnimatedStyle(() => ({
-		transform: [{ translateY: y.value }],
+	const pulled = useAnimatedStyle(() => ({
+		transform: [{ translateY: pull.value }],
 	}));
+	// Another place's card starts where a card starts.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the place is the trigger
+	useEffect(() => {
+		pull.value = 0;
+	}, [place.id, pull]);
 
 	return (
-		<Modal
-			visible={visible}
-			transparent
-			animationType="fade"
-			onRequestClose={away}
+		<Animated.View
+			layout={LinearTransition.duration(MOVE_MS)}
+			style={[
+				styles.card,
+				open
+					? [styles.open, { paddingBottom: bottomInset }]
+					: { left: SIDE, right: SIDE, bottom: bottomInset + SIDE },
+				pulled,
+			]}
+			onLayout={(e) => {
+				if (open) onOpenHeight(e.nativeEvent.layout.height);
+			}}
 		>
-			<GestureHandlerRootView style={styles.root}>
+			<GestureDetector gesture={drag}>
 				<Pressable
-					style={styles.backdrop}
-					onPress={away}
+					onPress={open ? onClose : canOpen ? onOpen : toGoogle}
 					accessibilityRole="button"
-					accessibilityLabel="Close"
-				/>
-				<GestureDetector gesture={drag}>
-					<Animated.View
-						style={[styles.sheet, { paddingBottom: insets.bottom + 14 }, moved]}
-					>
-						<View style={styles.grabber} />
-						<View style={styles.top}>
-							<Image
-								resizeMethod="resize"
-								source={{ uri: place.photoUrl }}
-								style={styles.photo}
-								resizeMode="cover"
-							/>
-							<View style={styles.text}>
-								<Text
-									style={styles.name}
-									numberOfLines={2}
-									accessibilityRole="header"
-								>
-									{place.name}
+					accessibilityState={canOpen ? { expanded: open } : {}}
+				>
+					{open && <View style={styles.grabber} />}
+					<View style={[styles.row, open && styles.rowOpen]}>
+						<Image
+							resizeMethod="resize"
+							source={{ uri: place.photoUrl }}
+							style={styles.photo}
+							resizeMode="cover"
+						/>
+						<View style={styles.text}>
+							<Text style={styles.name} numberOfLines={2}>
+								{place.name}
+							</Text>
+							<Text style={styles.meta} numberOfLines={2}>
+								{[
+									place.type ?? place.kind,
+									from === null ? "" : `${place.distance} from ${from}`,
+								]
+									.filter(Boolean)
+									.join(" · ")}
+							</Text>
+							{!!rating && <Text style={styles.meta}>{rating}</Text>}
+							{!!place.summary && (
+								<Text style={styles.summary} numberOfLines={3}>
+									{place.summary}
 								</Text>
-								<Text style={styles.quiet} numberOfLines={2}>
-									{[
-										place.type ?? place.kind,
-										from === null ? "" : `${place.distance} from ${from}`,
-									]
-										.filter(Boolean)
-										.join(" · ")}
-								</Text>
-								{!!rating && <Text style={styles.quiet}>{rating}</Text>}
-								{!!place.summary && (
-									<Text style={styles.line} numberOfLines={4}>
-										{place.summary}
-									</Text>
-								)}
-							</View>
+							)}
 						</View>
-						{near.length > 0 && (
-							<>
-								<View style={styles.head}>
-									<Text style={styles.title} accessibilityRole="header">
-										Communities near it
-									</Text>
-									<Text style={styles.quiet} numberOfLines={1}>
-										{`Median price · miles from ${place.name}`}
+					</View>
+					{!open && (
+						<View style={styles.foot}>
+							<Text style={styles.footText} numberOfLines={1}>
+								{canOpen
+									? span
+										? `Communities near it, ${span}`
+										: "Communities near it"
+									: "Directions & reviews on Google"}
+							</Text>
+							<Text style={styles.footMark}>{canOpen ? "›" : "↗"}</Text>
+						</View>
+					)}
+				</Pressable>
+			</GestureDetector>
+			{open && (
+				<Animated.View entering={FadeIn.duration(MOVE_MS)}>
+					<View style={styles.head}>
+						<Text style={styles.title} accessibilityRole="header">
+							Communities near it
+						</Text>
+						<Text style={styles.meta} numberOfLines={1}>
+							{`Median price · miles from ${place.name}`}
+						</Text>
+					</View>
+					<ScrollView
+						horizontal
+						showsHorizontalScrollIndicator={false}
+						contentContainerStyle={styles.rail}
+					>
+						{near.map((c) => (
+							<Pressable
+								key={c.slug}
+								style={({ pressed }) => [
+									styles.tile,
+									pressed && styles.pressed,
+								]}
+								onPress={() => onCommunity(c.slug)}
+								accessibilityRole="button"
+								accessibilityLabel={[c.name, c.price, c.distance]
+									.filter(Boolean)
+									.join(", ")}
+							>
+								<Image
+									resizeMethod="resize"
+									source={{ uri: c.photoUrl }}
+									style={styles.tilePhoto}
+									resizeMode="cover"
+								/>
+								<Text style={styles.tileName} numberOfLines={1}>
+									{c.name}
+								</Text>
+								<View style={styles.tileLine}>
+									{!!c.price && <Text style={styles.price}>{c.price}</Text>}
+									<Text style={styles.meta}>
+										{c.price ? ` · ${c.distance}` : c.distance}
 									</Text>
 								</View>
-								<ScrollView
-									horizontal
-									showsHorizontalScrollIndicator={false}
-									contentContainerStyle={styles.rail}
-								>
-									{near.map((c) => (
-										<Pressable
-											key={c.slug}
-											style={({ pressed }) => [
-												styles.tile,
-												pressed && styles.pressed,
-											]}
-											onPress={() => onCommunity(c.slug)}
-											accessibilityRole="button"
-											accessibilityLabel={[c.name, c.price, c.distance]
-												.filter(Boolean)
-												.join(", ")}
-										>
-											<Image
-												resizeMethod="resize"
-												source={{ uri: c.photoUrl }}
-												style={styles.tilePhoto}
-												resizeMode="cover"
-											/>
-											<Text style={styles.tileName} numberOfLines={1}>
-												{c.name}
-											</Text>
-											<View style={styles.tileLine}>
-												{!!c.price && (
-													<Text style={styles.price}>{c.price}</Text>
-												)}
-												<Text style={styles.quiet}>
-													{c.price ? ` · ${c.distance}` : c.distance}
-												</Text>
-											</View>
-										</Pressable>
-									))}
-								</ScrollView>
-							</>
-						)}
-						<Pressable
-							style={({ pressed }) => [
-								styles.google,
-								pressed && styles.pressed,
-							]}
-							onPress={() => void openLink(googleUrl(place))}
-							accessibilityRole="link"
-						>
-							<Text style={styles.googleText}>
-								Directions & reviews on Google ↗
-							</Text>
-						</Pressable>
-					</Animated.View>
-				</GestureDetector>
-			</GestureHandlerRootView>
-		</Modal>
+							</Pressable>
+						))}
+					</ScrollView>
+					<Pressable
+						style={({ pressed }) => [styles.google, pressed && styles.pressed]}
+						onPress={toGoogle}
+						accessibilityRole="link"
+					>
+						<Text style={styles.googleText}>
+							Directions & reviews on Google ↗
+						</Text>
+					</Pressable>
+				</Animated.View>
+			)}
+		</Animated.View>
 	);
 }
 
 const styles = StyleSheet.create({
-	root: { flex: 1, justifyContent: "flex-end" },
-	backdrop: {
+	card: {
 		position: "absolute",
-		top: 0,
+		borderRadius: 16,
+		backgroundColor: colors.bg,
+		shadowColor: colors.ink,
+		shadowOpacity: 0.18,
+		shadowRadius: 10,
+		shadowOffset: { width: 0, height: 3 },
+		elevation: 4,
+	},
+	open: {
+		left: 0,
 		right: 0,
 		bottom: 0,
-		left: 0,
-		backgroundColor: colors.scrim,
-	},
-	sheet: {
-		borderTopLeftRadius: 24,
-		borderTopRightRadius: 24,
-		backgroundColor: colors.bg,
+		borderBottomLeftRadius: 0,
+		borderBottomRightRadius: 0,
+		borderTopLeftRadius: 20,
+		borderTopRightRadius: 20,
 	},
 	grabber: {
 		alignSelf: "center",
@@ -242,36 +248,64 @@ const styles = StyleSheet.create({
 		height: 5,
 		borderRadius: 3,
 		marginTop: 9,
-		marginBottom: 10,
+		marginBottom: 6,
 		backgroundColor: colors.border,
 	},
-	top: {
-		flexDirection: "row",
-		gap: 13,
-		paddingHorizontal: SIDE,
-		paddingBottom: 16,
-	},
-	photo: {
-		width: 92,
-		height: 92,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
+	row: { flexDirection: "row", gap: 12, padding: 10 },
+	rowOpen: { paddingHorizontal: SIDE, paddingTop: 4, paddingBottom: 14 },
+	photo: { width: 84, height: 84, borderRadius: 10 },
 	text: { flex: 1, gap: 2 },
 	name: {
 		fontFamily: fonts.ui,
-		fontSize: 19,
-		lineHeight: 23,
+		fontSize: 16,
 		fontWeight: "700",
 		color: colors.ink,
 	},
-	quiet: { fontFamily: fonts.ui, fontSize: 13, color: colors.ink2 },
-	line: {
+	meta: { fontFamily: fonts.ui, fontSize: 13, color: colors.ink2 },
+	summary: {
 		fontFamily: fonts.ui,
 		fontSize: 15,
 		lineHeight: 20,
-		marginTop: 3,
+		marginTop: 2,
 		color: colors.ink,
+	},
+	foot: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginHorizontal: 12,
+		paddingVertical: 11,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	footText: {
+		flex: 1,
+		fontFamily: fonts.ui,
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.accent,
+	},
+	footMark: {
+		fontFamily: fonts.ui,
+		fontSize: 18,
+		lineHeight: 20,
+		color: colors.accent,
+	},
+	google: {
+		height: 48,
+		marginHorizontal: SIDE,
+		marginBottom: 10,
+		borderRadius: 12,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	googleText: {
+		fontFamily: fonts.ui,
+		fontSize: 16,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 	head: { paddingHorizontal: SIDE, paddingBottom: 9, gap: 1 },
 	title: {
@@ -280,7 +314,7 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.ink,
 	},
-	rail: { paddingHorizontal: SIDE, gap: 10, paddingBottom: 16 },
+	rail: { paddingHorizontal: SIDE, gap: 10, paddingBottom: 14 },
 	tile: { width: TILE_W },
 	tilePhoto: {
 		width: TILE_W,
@@ -300,21 +334,6 @@ const styles = StyleSheet.create({
 		fontFamily: fonts.ui,
 		fontSize: 13,
 		fontWeight: "700",
-		color: colors.accent,
-	},
-	google: {
-		height: 48,
-		marginHorizontal: SIDE,
-		borderRadius: 12,
-		borderWidth: 1.5,
-		borderColor: colors.accent,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	googleText: {
-		fontFamily: fonts.ui,
-		fontSize: 16,
-		fontWeight: "600",
 		color: colors.accent,
 	},
 	pressed: { opacity: 0.6 },
