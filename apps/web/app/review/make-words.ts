@@ -54,22 +54,24 @@ export interface MakeWords {
   prompt: string;
   rules: string;
   since: string;
-  changed: string;
   onShow: string;
   allPlaces: string;
   current: string;
   before: string;
-  notStamped: string;
   /** Before a later wording of a version: the part it asks for is the same. */
   sameWording: string;
   item: string;
   version: string;
   /** Places on show made by an older version. */
-  behindCol: string;
   everyLevel: string;
-  history: (n: number) => string;
+  liveCol: string;
+  everyCol: string;
+  notes: string;
+  historyTitle: string;
+  promptToday: string;
+  promptSample: string;
+  rulesNoPrompt: string;
   /** Opens a track's line when it has no earlier version, only rewordings or unversioned places. */
-  more: string;
 }
 
 const en: MakeWords = {
@@ -149,23 +151,25 @@ const en: MakeWords = {
   },
   everyState: 'All',
   versionsHint:
-    'Every prompt and rule set that decides content, a line each. A version is a change that makes the part come out otherwise; a rewording that asks the same is listed under its version. “On show” counts places whose film is on show, by the run that film was cut from; “All places” adds the ones on older versions after the +.',
+    'A line each. The name opens the prompt and the history. “On show” counts places whose film is on show, “All places” every place it was made for; before the slash, those on today’s version, after it, all of them.',
   prompt: 'prompt',
   rules: 'rules',
   since: 'Since',
-  changed: 'What changed',
   onShow: 'On show',
   allPlaces: 'All places',
   current: 'now',
   before: 'before versions were kept',
-  notStamped: 'No place has a record of this yet.',
   sameWording: 'same version, reworded',
   item: 'What',
   version: 'Now',
-  behindCol: 'Behind',
   everyLevel: 'Every level',
-  history: (n) => `Earlier versions (${n})`,
-  more: 'More',
+  liveCol: 'On show',
+  everyCol: 'All places',
+  notes: 'What this version changed',
+  historyTitle: 'Versions',
+  promptToday: 'The prompt as it is asked today',
+  promptSample: 'Built for a made-up place, to show the wording; not an ask that was sent.',
+  rulesNoPrompt: 'A set of rules in the code: there is no prompt to show.',
 };
 
 const zh: MakeWords = {
@@ -245,23 +249,25 @@ const zh: MakeWords = {
   },
   everyState: '全部',
   versionsHint:
-    '每一个决定内容的 prompt 和规则，一行一项。「版本」指做出来的东西会不一样的改动；只是换措辞、结果一样的，列在所属版本下面，不单独算。「已上线」只数片子在线上的地方，按那部片子所用的那次 run 算；「全部地方」里 + 后面是还在旧版本上的。',
+    '一行一项。点名字看 prompt 和版本记录。「线上」只数片子在线上的地方，「所有地方」包括还没上线的；斜杠前面是已经在当前版本上的，后面是总数。',
   prompt: 'prompt',
   rules: '规则',
   since: '开始于',
-  changed: '改了什么',
   onShow: '已上线',
   allPlaces: '全部地方',
   current: '当前',
   before: '开始记版本之前',
-  notStamped: '还没有任何地方有这一项的记录。',
   sameWording: '同一版，改过措辞',
   item: '项',
   version: '现在',
-  behindCol: '落后',
   everyLevel: '各层通用',
-  history: (n) => `更早的版本（${n}）`,
-  more: '更多',
+  liveCol: '线上',
+  everyCol: '所有地方',
+  notes: '备注：这一版改了什么',
+  historyTitle: '版本记录',
+  promptToday: '现在用的 prompt',
+  promptSample: '用一个虚构的地方生成，只为看措辞，不是真发出去的那一次。',
+  rulesNoPrompt: '这一项是代码里的规则，没有 prompt 可看。',
 };
 
 export const makeWordsOf = (lang: ReviewLang): MakeWords => (lang === 'zh' ? zh : en);

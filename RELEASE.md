@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
+- Admin, Review: the Versions tab is one table that fits a page: for each prompt and rule set, the version it is on, since when, and how many places are on it, on show and in all, with what the version changed as a note at the end of the line. Click a name to read the prompt itself and its history
 - Behind the scenes: looking up the places near a new neighborhood costs about a fifth of what it did, because a place Percho already knows is no longer paid for a second time
 - App: the places at the end of a tour now start with the ones in the tour, then the ones picked when the neighborhood or city was researched, and only then others nearby. A local favorite no longer sits behind a place that is only closer. On phones now
 - App: the "Good to know" and "Trade-off" lines on a neighborhood's page are being written again, to say what you would otherwise find out only after living there: whether the lake or the golf course is yours to use, what an ordinary day runs into, what is planned next door, what you can do there and nowhere else. Every line is checked against the page it came from before it is shown. Arriving neighborhood by neighborhood over the coming hours, on every phone, with no update needed
