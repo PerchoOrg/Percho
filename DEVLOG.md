@@ -68,6 +68,22 @@ rotation, not on the way in.
 **Not in this version**: `retell` (new lines over a film's own photographs) still asks by its old prompt, so no film on show can be told again by this one yet; the film's own search of the community is not narrowed; the surroundings' half is the film's own place facts as before; nothing reads a line against its fact for a fact bent; no picture plays in a silence of its own; /review does not show a line's facts (they are kept on `narration.segments[].facts`).
 
 **Next steps**: his word on `/demos/lines-final-v1`. Then: the trial option out, `lines.told` v8 with its row, merged — new films of communities with their own act only, no film on show touched.
+## 2026-12-27 10:01 UTC — phase1342.1: the facts of every community on phones are of version 1; the other 902 are asked when they are taken to a board
+
+**Objective**: the redo ordered with phase1342, and its scope as the owner then set it, an hour in: 「先做已经上线的581然后停 其他的facts等我们做board的时候一起跟着管线做可以吗？」.
+**Actions**:
+- The job (`com.percho.facts-v1`, driver and results in `~/.config/percho/session-notes/facts-v1-2026-12-27/`) was restarted between two lots to take only pages on phones, and ended at 09:26 UTC: 581 communities asked and checked, none failed, 21.8M tokens; each lot's pages written again by `community:profile --apply`, which also put the new lines in the four other languages. Fifteen communities on show whose pages printed no fact, and so were not among the 581, were asked by hand the same way (13 pages gained facts, one answer held none, Fripp Island below); Kings Cove had been the first, by hand. Job booted out, its plist removed.
+- The 902 communities not on phones: their drafts' facts were deleted (8,877 rows, `drop-unshown.mjs`; owner: 「旧的不用就删掉」). With no fact kept and no stamp of version 1, `factsAsked` is false for each of them (checked: 0 of 902), so the `facts` step asks one by version 1 when it is taken to its board. They are not to be asked in a batch.
+**The result**, against the copy made before (`community-facts-before-v1.json`):
+- `community_facts` holds 4,374 facts of 593 communities, one answer each, none found before version 1 began. It held 14,050 of 1,484.
+- The 582 pages that printed facts: 3,102 facts printed before, 4,306 now. 449 pages print more, 60 as many, 73 fewer (Tuxworth 7 → 2, Idylwilde 9 → 4, Wyndham 7 → 2), 3 none at all (Fieldstone, Piedmont Corners, Gatherings at Herrington): the ask found nothing it would write, or the check took out what it wrote.
+- The check, over the 581: 151 facts put right, 68 taken out, 302 whose page would not open and that stand unread.
+**Issues**:
+- One lot recorded half its places: the reference checkout was pulled (another change of mine) while an invocation of the tool was reading its code. The driver's second pass asked the 24. A job that runs from the reference checkout is not to have it pulled under it.
+- launchd started the finished job again every half minute until it was booted out (59 times; each read the stamps, found nothing to do and ended).
+- Fripp Island has 16 facts of version 1 and prints none: its computed profile is empty (out of state), and `mergeProfile` lays the hand-written one over nothing, so the facts are not carried. As before this change; one small fix, on the owner's word.
+**Next steps**: his look. The pages that came out with fewer facts are his to judge; nothing of before is kept, on his word.
+
 ## 2026-12-27 09:47 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
 
 **Owner** 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？」; then, of my report: 「你看看这周边清单的质量怎么样？」, 「给我看 V 八的版本，我看不到」, and of a block on the Explore page and a line in the film 「这两点我不太明白你的意思，你给我出 demo」. Part: research (research layer). Nothing written to the database, no map place bought, no film touched; main asks by v7 as before.
