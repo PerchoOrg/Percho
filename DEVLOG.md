@@ -28,6 +28,42 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 14:50 UTC — phase1368: fifty films on show made again by the newest of every step — 43 on show, 7 held; worth doing for all, after three mends (`/demos/redo-fifty-v1`)
+
+**Owner**, with research v8, facts v1, `lines.told` v9 and the named nearby places all on main: 「每个步骤的旧的版本还在使用 … 全部用新的逻辑跑50个已经上线的community 做到to review步骤 然后你自己审核上线 看看效果如何 要不要全部重做」. Part: research (research layer), so the film is made again. No code changed.
+
+**The fifty**: drawn from the 590 community films on show by what each stood on (seed 20261227, `picks.json`): research v4 4, v6 9, v7 37; 15 of the old method (a line a section, no told script) and 35 told; sales rank 25 to 1759, 19 in Atlanta. Not the five of the `where` trial, not Fripp Island, none with a page that prints no fact.
+
+**The run**: one first (Legacy Park, 15 min, through to on show), then 49 under launchd (`com.percho.redo-fifty`, six at a time, from ws6 at `fdf30a0ed`, booted out and its plist moved when done): `tour:batch <slug> --board --fresh`. 50 of 50 reached a board, no step failed, 12:16 to 14:42 UTC. Every run is stamped research v8, `place.facts` v5, `lines.told` v9, `plan.rules` v5. Facts were not asked again (v1 stands for all).
+
+**Spent**, by the ledgers: Codex 7.49M tokens (research 1.36M, place facts and their check 4.3M, lines 1.0M, the other languages 0.6M), the week 26% → 33%; Google Maps 2,185 calls, of them 1,003 id-only searches that cost nothing — about $20; photo reading $1.66; 90 voicings. About $0.5 and 150k tokens a community: the library holds most of a filmed community's places already.
+
+**My review** (his word: mine to pass). Each board as a contact sheet beside the film on show, its lines, and each photograph no person had judged. Rule held to: no photograph plainly wrong (another place, a face close up, one scene twice, nothing to see); a school shown or named; not under four fifths of the film's pictures. A fault sent back once (/review's own send-back), then held. Passes and marks are under the owner's reviewer row — a pass needs an agent's — and each board's note says they are Claude's; `passes.json` has every one.
+- 43 passed and on show: 29 at first look, 14 after one send-back.
+- 7 held, the film on show untouched, each board waiting on /review with the reason: Millcroft (no school shown or named), Arden on Lanier (the town centre as the community's own, twice), 1871 Hollywood, Hearthstone, Sable Chase (thinner), Chestnut Hill and West Oaks (thinner once weak photographs went out).
+- 18 boards sent back, 33 marks: 12 not this place, 11 people close up, 4 one scene twice, 3 nothing to see, 3 other. 27 of them refuse the photograph for every film.
+- One render stopped on `photo_clips_photo_engine_key` (three Buckhead towers sharing photographs were passed in one minute); /review's retry, once, cut it.
+
+**Measured**, fifty films, before → after: pictures 24.1 → 23.2 (fewer in 29, more in 16); of the community itself 7.5 → 9.2; places 11.9 → 10.3; schools shown 1.5 → 1.6; 13.8 of a film's photographs kept; places linked for the page 64 → 81. 49 first lines say where the place sits (Sable Chase's says "Southside" and no more); held against coordinates, none names a wrong side or place. A shot under a line about another place (v9's known fault): 17 films, 0.9 shots a film.
+
+**What it showed**:
+- The old-method films move most. Ellington, Waterhaven, Hammond Hills and Crofton Place are plainly better (shop fronts and a hospital lobby gone, the place itself and places with life in). 5 of the 15 are among the held.
+- A told film comes out as its own photographs, six or seven in ten, under new lines: 33 of 35 on show.
+- *The community site's area photographs are taken for the community's own.* Six of fifty: Arden on Lanier opened on Cumming City Center, Howell Station on Georgia Tech's tower, Kingsley on downtown Acworth's fountain; Dupont Commons had Topgolf, Liberty Park a food hall, the Falls of Autry Mill a town centre. `ingest` ran again on the site research v8 named and its photographs were judged by nobody.
+- *A told script can leave the schools out whole*: Millcroft, three named by research, none shown, none said.
+- *Thinner*: the place itself leads and the surroundings give way; Hearthstone 30 → 22, 1871 Hollywood 24 → 18.
+- A first line of four and five sentences (Crofton Place, Home Park); a board planned again after a send-back no longer holds its lines' facts (`segments[].facts`) — seen in the data, not looked into.
+
+**My answer to him**: yes for all, after three mends in the pipeline — the site's area photographs kept out of the community's act, a check that a school research named is shown or said, and the surroundings' share of a film. As it stands, of the other 540 about 75 would come out worse and near 200 boards would need photographs sent back. All 540: ~81M Codex tokens (three quarters of a week; it turns on January 3), ~$280, ~30 hours of pipeline, 540 boards.
+
+**The page** (`apps/web/public/demos/redo-fifty-v1/`, Chinese): the figures, the judgment, each film with its counts, its first line before and after, and both cuts. It names the 43 replaced cuts, so the nightly prune keeps them until he has looked: take the page down when he has decided.
+
+**Rules** (§11 rule 6): nothing changed at any level.
+
+**Drivers and data**, not committed: `~/.config/percho/session-notes/redo-fifty-2026-12-27/` (`drive.mts`, `sheet.mts`, `sheet.py`, `pass.mts`, `compare.py`, `page.py`; `before.json`, `final.json`, `passes.json`, `reviews.md`, a sheet a board in `boards/`).
+
+**Next steps, on his word**: his line from the page (`修三处再全跑` / `只跑旧式台词的 166 个` / `先不跑`); the seven held boards (keep the old film, or pass); the 27 photographs I refused for every film are his to overturn.
+
 ## 2026-12-27 11:32 UTC — phase1367: a step that says where a community sits in the first line of a film on show and changes nothing else — built, tried on the thirty that sell most, four cut off air (`/demos/where-first-line-v1`); run on no film on show
 
 **Owner**, of the films on phones against research v8: 「我们是按照销量做的先后 线上的很重要 如果v8好 那就得重做 如果唯一的区别是那一句话就单独跑那一句话？」, and of building it: 「做」. Part: the lines (lines layer), a track of its own, `lines.where` v1. No film on show is touched; the cuts are of trial copies.
