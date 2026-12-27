@@ -28,6 +28,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 11:23 UTC — phase1360.2: the last page's update is on phones (OTA, narrow, five versions, without the drawer)
+
+**Owner**: 「更新」, of `/demos/last-page-v9`.
+**Sent**: phases 1338, 1343, 1355 and 1360 on each version's own base: 44 `ota/61cfa4e4-5495-48fe-b3e7-f3ddf008319a`, 36 `ota/3cc3c78d-803b-4b4a-8c22-dcf4abf12c1c`, 37 `ota/1053b209-8a5b-4995-8925-d24f61d391ab`, 34 `ota/7e75bf2f-2b0a-4af0-af58-23b400b8b6d2`, 33 `ota/fd20fba5-fea8-4559-bde0-4c2c4238c767`. These are the next bases. The drawer (phase1326) is not in it and is still on hold.
+**Checked**: fingerprints, 1,541 tests on each base, the update list after each; seen in the simulator before, not on a device.
+
 ## 2026-12-27 11:22 UTC — phase1361: no hotel among the things to do, and a trail is not a "Route"
 
 **Objective**: owner 2026-12-27, 「改」 to both: hotels out of Things to do, and "Route" not shown as Big Creek Greenway's kind. Part: the page after a film (page layer), on every phone at the deploy.
