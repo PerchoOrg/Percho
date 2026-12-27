@@ -1854,9 +1854,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						params: params.scope
 							? {
 									...params,
+									card: top.id,
 									level: useAroundStore.getState().level[top.id] ?? "city",
 								}
-							: params,
+							: { ...params, card: top.id },
 					});
 				return;
 			}
@@ -1864,11 +1865,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			// (owner 2026-12-04: 「点击地点跳转到地图不是列表」).
 			const aroundPlace = aroundPlaceId(target);
 			if (aroundPlace !== null) {
-				const params = aroundRouteParams(deckRef.current[activeIndex]);
-				if (params)
+				const top = deckRef.current[activeIndex];
+				const params = aroundRouteParams(top);
+				if (top && params)
 					router.push({
 						pathname: "/around/[slug]",
-						params: { ...params, place: aroundPlace },
+						params: { ...params, place: aroundPlace, card: top.id },
 					});
 				return;
 			}
