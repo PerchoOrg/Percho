@@ -28,6 +28,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 00:45 UTC — phase1334: demo — ninety sorts of community fact, one real fact each, for the owner to say which are good (`/demos/facts-review-v1`)
+
+**Objective**: owner 2026-12-26: 「把所有的 facts 做一个抽样总结，然后让我逐条 review，目的是告诉你什么样的 fact 是好的 fact」 — his answers are to do two things: a better ask, and a pass over what is kept that takes the noise out. This is the page he answers on; neither of the two is begun.
+
+**Actions**:
+- Read `community_facts` whole (14,050 rows; the newest answer of each of 1,484 communities is 7,938 facts, 7,343 of them printable, 595 marked off). Nothing written to the database.
+- Every one of the 7,938 put in one of 112 written classes ("dues take care of a home's own lawn", "which road one turns in from") by Codex, no search, and once before that by subject with what is doubtful about it (true everywhere, seen on a map, expires, old, a few homes only). About 0.9M tokens on the plan.
+- `apps/web/public/demos/facts-review-v1/`: ninety cards, a class each: the fact as the phone prints it, its page, how many are of its class, four more of them under a fold; 好 / 一般 / 不要, reasons, a line of his own, and a box for what is missing. Kept in the browser, copied as one line. The ninety cover 6,545 of the 7,343 and five classes the rules take off now. `keys.json` beside it: card → class, community, answer, side, place.
+- The working files (each fact with its class, the classes' wording, the scripts) are in `~/.config/percho/session-notes/facts-review-2026-12-26/`.
+
+**Decisions**:
+- He judges a class by one real fact, not 7,938 facts nor a random hundred: a random hundred would have shown him the lawn three times and a landfill never. His answer then reaches every fact of the class.
+- Classes by a model with a written definition, not by word patterns: the first try by patterns put "You need a login" beside "You pay two HOAs", and a "no" on one would have taken the other.
+- My own opinion of each is not on the page: it is his standard that is asked for.
+
+**Issues** (found on the way, not changed):
+- The rules treat like facts unlike: "the builder has sold all its homes" is off the page 49 times and on it 30.
+- `USUAL` in `own-lines.ts` drops any good fact as found with the word tennis or pickleball: 141 of 152 about teams and leagues. `NOT_SAID` drops "Swim team families must volunteer" for the word "families". Both are cards in the last section.
+
+**Next steps**: his line. Then: the standard written from it into `buildFactsPrompt` (a version row: it changes what comes back), the classes he refuses marked off by a pass over what is kept, both tried on a few communities and shown before anything is written.
+
 ## 2026-12-26 22:26 UTC — phase1330.1: OTA — the page after a film's two large buttons at its foot; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 
 **Owner**: 「更新」, to 「你回 ota，我就只发最后一页这两个按钮的改动，不带抽屉」.
