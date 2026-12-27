@@ -28,6 +28,56 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 06:26 UTC — phase1341: a tapped place opens over the last page in one go, no rating anywhere (built, no OTA); fifty sentences of what a buyer can do, at random (`/demos/place-lines-50-v1`); where the places come from
+
+**Owner**, on `/demos/last-page-v5`: of the ids 「没有明白 你再解释一下 google有这么傻？」; of the order 「community主要是根据research的结果走 评分是补地点 很少出现 是这样么？ city为啥不是跟着research的结果走？」; of the sentence's new form 「yes」; of "this card" 「啥卡？ 这只是点击那个地方出现的 不是一个单独的卡片类型」; of writing all again 「先不着急全部重做 做50个sample看看效果再决定」.
+
+**Actions — app**: `PlaceSheet` is a sheet over whatever was tapped (`Modal`, a pull or a tap outside puts it away): the place, its line, the communities near it, "Directions & reviews on Google". On the feed's last page and on `/around` alike. phase1338's card on the map — opened by a second tap, prices as marks, the map moving — is out, with `frameBetween`, `priceSpan`, `ratingLine`. A community opened from the sheet has it still there on the way back.
+**Actions — server**: an around answer carries no `rating` and no `reviews`; a line that is only a score (`isRatingLine`) gives way to the place's own note, or to none. Every phone loses the stars with this, no update needed: all of them read the field as optional.
+**Issue**: the first build read the around answer again at the tap; `json-cache` keeps one a minute and a film is longer, so the tap waited on the network. The card now leaves what it read in `state/around.ts` (`read`) and the feed opens the place from there.
+
+**Found — where a page's places come from** (60 communities at random, 1,729 places less schools): research named 42%; 58% came from Google's nearby searches or the library under the rating gate (734 of 735 have 4.2 stars and 40 reviews). In the FILMS it is 77% research. So the rating is not rare on the page: research names 17 to 25 places and the page shows 32. After the film's places the order is by distance whoever named them, and 3.6 researched places a community are left off for a nearer one of Google's.
+**Found — a city's order**: by reviews since phase722, my reading of 「在全城范围找最亮眼的就好」. Since phase726 the research is asked for the places a resident would name first, and the page takes them in, but the order was never changed to theirs. In 34 cities with such a list, 382 of 836 places shown are on it.
+**Fifty sentences**: drawn at random from those pages, one Codex call, nothing written, none swapped; each read against what is on file: nothing made up, three empty (a mall and two restaurants of which nothing is known). Fourteen of the fifty are a rating today.
+**The ids**: Google's own guide says it: "Send a Text Search (New) request with the field mask set to `places.id`. Requests that return only place IDs are billed under the Places API Text Search Essentials (IDs Only) SKU", whose free cap is "Unlimited". Not built.
+
+**Checks**: `pnpm check`. Simulator build of this branch against a local server: Windward's last page — a tap, the row, a community and back, Google, a pull down to the same place in the photographs; the whole map — a tap on a photograph, a tap outside.
+**Next steps**: his word on (1) all ~5,000 sentences again, (2) one order for both: the film's, then research's, then Google's to fill, (3) ids first, tried on one community and read off the bill. The OTA for the buttons and this sheet, narrow, without the drawer.
+
+## 2026-12-27 06:03 UTC — phase1340: demo — the facts ask and its check as they would go to production, on ten communities drawn at random; whether all are worth asking again (`/demos/facts-ask-v5`)
+
+**Objective**: owner: 「现在还在finalize 第一个线上prompt阶段 旧的不用就删掉」; 「现在给我最终版本的prompt 然后再跑10个 给我review然后告诉我值不值得全部重做」. Part: facts (page layer). Nothing written to the database and nothing deleted; main asks by v5; the ask is parked on `phase1337/facts-six-months` (main merged into it).
+
+**Actions**:
+- The final two prompts: the ask as tried in the third round, word for word (eight a side; no rule added), and the check narrowed to three faults — a plan further on than its page, a figure or a date not the page's, the whole place or everyone where the page means a part — with "drop" for what a page does not say or says of another place (`check-final.txt` in the session notes; it is a script's prompt until he says to build it).
+- Ten communities drawn at random (seed 20261227) from the 569 on phones that were in no earlier trial: Creekview Glen, Brookhaven Fields, Princeton Lakes, Cottage Cove, Hillsdale, Manning on the Square, Sierra Creek, Lake Claire, Cedar Mill, Hutchinson Pointe. The ten of the earlier rounds were chosen by me, one of each kind, and the ask was shaped looking at them.
+- Each asked and checked (`final.mts`), then what the phone prints today and the new page judged blind four times, each order twice (`final-judge.mts`); every fact sorted by his dimensions; Chinese by the pipeline's translator.
+- `apps/web/public/demos/facts-ask-v5/`: my answer and its figures, the ten side by side in Chinese over the English, a "不要" on each new fact, and both prompts in Chinese with the English under a fold.
+
+**Findings**:
+- Judged: the new page first in 36 of 40, and for 9 communities of 10; the old for one, all four times. Read by me: six plainly better, three much the same, one worse.
+- By his dimensions the ten went from 45 facts to 64: is it mine to use 3 → 7, a day's getting about 6 → 16, what is coming 2 → 7 (11 → 30 together); "other" 10 → 1.
+- The check, 65 facts: 47 left, 1 put right (a date), 1 dropped (a road project in another town), 16 whose page would not open (PDFs mostly). Neither change was a mistake.
+- The one that got worse is a place with one fact, and that fact a strong one (Cottage Cove: unpaid dues can get the water cut off, from a news report). The new ask did not come upon it and brought two lines of a county's study instead. An ask searches anew, and a place with little written of it is the most exposed: 124 of the 582 pages on phones hold one or two facts.
+- A random ten are thinner than the ten I chose: 4.5 facts a page today against 7.9.
+- About 21.9k tokens and 112 s an ask, 9.4k and 29 s a check.
+
+**Advice given to him**: worth asking all 582 again, with one safeguard: a place's new page takes the old one's place only when the blind judge prefers it; then the old facts are deleted, as he said; where the old page wins it stays and the new answer is not kept. About 34k tokens a place, some 20M in all (the ledger has 4.7M tokens for 3% of the week: about 13% of a week), an hour and a half at sixteen at once.
+
+**Decisions**: nothing is deleted before the redo runs, and the redo does not run before his word.
+
+**Next steps**: his marks and his word. Then: the parked branch merged with the check as a step of the facts ask (its prompt on the facts track), the redo as a launchd job with the judge, a count before it starts.
+
+## 2026-12-27 05:55 UTC — phase1338.3: demo — the place's card with a sentence of what to do there, no second map, one way to Google (`/demos/last-page-v5`); what the data costs to get, and how the order is made
+
+**Owner**, on `/demos/last-page-v4`: B 「好一点 但是上面已经有地图的为什么要显示另一个地图？direction就够了？」; Directions and See on Google 「有什么区别」; 「我的问题是拿到这些数据花不花钱」; 「不要评分你如果确定附近的highlights ranking？你今天是怎么定的？」; 「这一句话应该告诉buyer 他们能做什么 而不是描述这个地点」.
+**Actions**: `/demos/last-page-v5` — B without the small map, one button ("Directions & reviews on Google": the search page has its own directions), the same card from the whole map. It loads v1 to v4: keep them.
+**Found — cost of getting it** (`places-ledger.jsonl`, Dec 13–26, list prices less the free calls): 11,378 searches ≈ $328, 12,191 photographs ≈ $78; sentences are the Codex plan's; the communities and prices are ours. Google's own figure for Maps, December to the 27th: $668.59 (`cloud_costs`).
+**Found — a cheaper way to a place by its name**: a text search for `places.id` ALONE is free without limit (Google's price page). `resolveCandidates` takes the first answer, so the id is enough to know whether the library holds the place; only a new one needs its details, $17 a thousand with 5,000 free a month, without a rating. Tried on 100 researched names, nothing written, nothing billed: 98 first answers right (five I first counted wrong were Fowler Park's own grounds, found exactly), 2 within the five. For those two weeks: 10,032 name searches ≈ $316 → at most ≈ $20 (6,191 places were new).
+**Found — the order today** (`groupAround`): a community's page reads no rating — the film's places, then the nearest to six a kind, chains after, big-box last. The rating decides who gets IN when research was short (`pickAround` 4.2 stars and 40 reviews, `pickFill` 4.3 and 50). A city's page orders by the number of reviews; by how many communities' films use the place, 24 of Alpharetta's 34 are the same.
+**Tried — the sentence**: starts with a verb, one or two things to do, 14 words, from what every community's run has written of the place; no "kids", "family" and the like; a school has none. Windward's 30 in one call of 15 seconds (`/tmp/percho-scratch/endpage/say.ts`, output in the demo's `say.js`); nothing written. 5,021 places have a sentence, 1,314 a rating for one somewhere.
+**Next steps**: his 「都做」 or by number: 1 the card in the app (in place of phase1338's; the OTA in `ota1338/` is not to be sent), 2 every sentence again — a new version of `around.notes`, its row in `versions.ts`, 3 ids first and no rating, and a city by our own films.
+
 ## 2026-12-27 05:46 UTC — phase1339.1: are the facts kept so far worth carrying into the new ask's pages? Measured on the ten: no
 
 **Objective**: owner, of filing by way B with what is kept: 「我觉得到现在为止facts还没有定型 旧的可能都用不了了 如果你能说服我可以reuse 我open to suggestion」, 「你来评测这一版对比 然后告诉我你的建议」; of a kept fact said again, 「替换说法如果对buyer来说更生动 那么旧的就不需要了」; of the check, 「留下」. Nothing built, nothing written to the database.

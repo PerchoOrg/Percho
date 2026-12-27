@@ -263,9 +263,6 @@ export interface AroundPlaceDTO {
   alsoHere?: string[];
   /** What it is, in words: "Supermarket", "Golf course" (phase676). */
   type?: string;
-  /** Google's rating and how many gave one. */
-  rating?: number;
-  reviews?: number;
   /** Google's own one-line description, when it has one. */
   summary?: string;
   /** Its street address, which with its name finds it on Google (phase1338). */
@@ -345,10 +342,21 @@ export interface AroundCandidate {
   complex?: boolean;
   type?: string | null;
   types?: readonly string[];
-  rating?: number | null;
+  /** How many rated it on Google: a city's order (`pick: 'known'`), and nothing a phone is sent. */
   reviews?: number | null;
   summary?: string | null;
   address?: string | null;
+}
+
+/**
+ * A line that is only what strangers scored a place on Google: "Well regarded
+ * nearby: 4.5 from 1438 reviews", "Top-rated nearby: 4.7★ (408 reviews)" — what
+ * `resolve` writes of a place no research named. It is not shown (phase1341;
+ * owner 2026-12-27: the sentence tells a buyer what they can do there, and
+ * Google's rating is Google's). PURE.
+ */
+export function isRatingLine(line: string): boolean {
+  return /★|\b[\d,]+ reviews?\b/i.test(line);
 }
 
 /** Types that say what a place is registered as, not what it is. */
@@ -466,8 +474,6 @@ export function groupAround(
           photoUrl: photoUrl(c.photoPath),
           ...(also?.length ? { alsoHere: also } : {}),
           ...(typeLabel(c.type, c.types) ? { type: typeLabel(c.type, c.types) } : {}),
-          ...(c.rating ? { rating: c.rating } : {}),
-          ...(c.reviews ? { reviews: c.reviews } : {}),
           ...(c.summary ? { summary: c.summary } : {}),
           ...(c.address ? { address: c.address } : {}),
         };
@@ -600,7 +606,6 @@ async function readAround(
       name: string;
       type: string | null;
       types: string[];
-      rating: number | null;
       reviews: number | null;
       summary: string | null;
       address: string | null;
@@ -615,7 +620,7 @@ async function readAround(
       sb
         .from('pois')
         .select(
-          'id, display_name, formatted_address, location, primary_type, types, rating, user_ratings_total, note, summary:raw_place->editorialSummary->>text',
+          'id, display_name, formatted_address, location, primary_type, types, user_ratings_total, note, summary:raw_place->editorialSummary->>text',
         )
         .in('id', chunk),
       sb
@@ -635,13 +640,12 @@ async function readAround(
           name: row.display_name,
           type: row.primary_type,
           types: row.types ?? [],
-          rating: row.rating,
           reviews: row.user_ratings_total,
           // The run's own line, then the place's stored one (phase707), then Google's.
           summary:
-            typeof highlights[row.id] === 'string'
-              ? (highlights[row.id] as string)
-              : (row.note ?? (typeof row.summary === 'string' ? row.summary : null)),
+            [highlights[row.id], row.note, row.summary].find(
+              (s): s is string => typeof s === 'string' && s !== '' && !isRatingLine(s),
+            ) ?? null,
           address: row.formatted_address,
           ...at,
         });
@@ -675,7 +679,6 @@ async function readAround(
         complex: poi.types.includes('shopping_mall') || poi.type === 'shopping_mall',
         type: poi.type,
         types: poi.types,
-        rating: poi.rating,
         reviews: poi.reviews,
         // Which homes a school takes is not ours to say (`school-note.ts`).
         summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
@@ -723,7 +726,6 @@ async function readAround(
         film: true,
         type: poi.type,
         types: poi.types,
-        rating: poi.rating,
         reviews: poi.reviews,
         // Which homes a school takes is not ours to say (`school-note.ts`).
         summary: poi.summary && kind === 'schools' ? schoolNote(poi.summary) : poi.summary,
@@ -757,8 +759,6 @@ async function readAround(
         lng: c.lng,
         photoUrl: url(c.photoPath),
         ...(type ? { type } : {}),
-        ...(c.rating ? { rating: c.rating } : {}),
-        ...(c.reviews ? { reviews: c.reviews } : {}),
         ...(c.summary ? { summary: c.summary } : {}),
         ...(c.address ? { address: c.address } : {}),
       };

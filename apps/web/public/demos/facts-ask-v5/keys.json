@@ -1,0 +1,400 @@
+[
+ {
+  "slug": "lake-claire",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Bike to Piedmont Park on the BeltLine"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Walk through an old-growth forest"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "Choose between two MARTA stations"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "good",
+    "line": "Grow vegetables on a $50 garden plot"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "good",
+    "line": "Join a drum circle around a fire"
+   },
+   {
+    "n": 6,
+    "id": "N8",
+    "side": "watch",
+    "line": "The pool costs $100 just to get in line"
+   },
+   {
+    "n": 7,
+    "id": "N9",
+    "side": "watch",
+    "line": "Few roads cross the train tracks"
+   },
+   {
+    "n": 8,
+    "id": "N10",
+    "side": "watch",
+    "line": "There’s no lake here"
+   },
+   {
+    "n": 9,
+    "id": "N11",
+    "side": "watch",
+    "line": "Sidewalks still have gaps on two streets"
+   },
+   {
+    "n": 10,
+    "id": "N12",
+    "side": "watch",
+    "line": "The downtown bike path is still a plan"
+   }
+  ]
+ },
+ {
+  "slug": "cedar-mill-dallas",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Rent the clubhouse for a private party"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Get extra parking for a party"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "watch",
+    "line": "No swimming or boating on the lake"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "watch",
+    "line": "Park in the garage first, never the street"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "watch",
+    "line": "Four lanes planned on Cedarcrest Road"
+   },
+   {
+    "n": 6,
+    "id": "N6",
+    "side": "watch",
+    "line": "Keep boats and RVs out of the driveway"
+   },
+   {
+    "n": 7,
+    "id": "N7",
+    "side": "watch",
+    "line": "No solo swims at the pool"
+   }
+  ]
+ },
+ {
+  "slug": "brookhaven-fields",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Ride MARTA straight to the airport"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Join the Halloween parade in costume"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "Shop the Saturday market off Dresden Drive"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "good",
+    "line": "Take a drink for a stroll on Dresden Drive"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "good",
+    "line": "Grow vegetables at Briarwood Park"
+   },
+   {
+    "n": 6,
+    "id": "N7",
+    "side": "watch",
+    "line": "The path to MARTA still has a gap"
+   },
+   {
+    "n": 7,
+    "id": "N8",
+    "side": "watch",
+    "line": "You pay to swim at Briarwood Park"
+   },
+   {
+    "n": 8,
+    "id": "N9",
+    "side": "watch",
+    "line": "Dresden Drive has gaps in its north sidewalk"
+   }
+  ]
+ },
+ {
+  "slug": "sierra-creek",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Walk to Little Mulberry Park"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Ride the waterslide at your own pool"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "Fish from the piers at Little Mulberry Park"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "good",
+    "line": "Ride a horse on a 5.47-mile park trail"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "watch",
+    "line": "773 homes proposed next door"
+   },
+   {
+    "n": 6,
+    "id": "N6",
+    "side": "watch",
+    "line": "You can't bike the nearest park trail"
+   },
+   {
+    "n": 7,
+    "id": "N7",
+    "side": "watch",
+    "line": "More homes approved on Mineral Springs Road"
+   },
+   {
+    "n": 8,
+    "id": "N8",
+    "side": "watch",
+    "line": "No swimming at Little Mulberry Park"
+   }
+  ]
+ },
+ {
+  "slug": "hillsdale",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Bike to the Silver Comet Trail"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Play pickleball without buying gear"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "The HOA handles exterior painting"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "watch",
+    "line": "Lakefront deck work put painting on hold"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "watch",
+    "line": "Plumbing repairs can cut neighbors' water"
+   },
+   {
+    "n": 6,
+    "id": "N6",
+    "side": "watch",
+    "line": "Clubhouse parties cost $150 plus a deposit"
+   },
+   {
+    "n": 7,
+    "id": "N7",
+    "side": "watch",
+    "line": "Even cats need a leash outside"
+   }
+  ]
+ },
+ {
+  "slug": "princeton-lakes",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Walk the paths around the lake"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Take the bus to East Point Station"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "Hear live jazz beside the pool"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "good",
+    "line": "Take swim lessons at the clubhouse"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "good",
+    "line": "Renters can use the amenities too"
+   },
+   {
+    "n": 6,
+    "id": "N6",
+    "side": "watch",
+    "line": "Buying here doesn't get you lake access"
+   }
+  ]
+ },
+ {
+  "slug": "manning-on-the-square",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Walk downtown for dinner and a beer"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Shop the farmers market on Saturdays"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "good",
+    "line": "Hear two days of free music downtown"
+   },
+   {
+    "n": 4,
+    "id": "N4",
+    "side": "watch",
+    "line": "Cumming Street is still under construction"
+   },
+   {
+    "n": 5,
+    "id": "N5",
+    "side": "watch",
+    "line": "The food festival shuts downtown streets"
+   }
+  ]
+ },
+ {
+  "slug": "creekview-glen",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Walk along Nichols Road to Lambert High"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Cool off at Old Atlanta Park’s spray pad"
+   },
+   {
+    "n": 3,
+    "id": "N3",
+    "side": "watch",
+    "line": "Slow to 25 mph near Lambert High"
+   }
+  ]
+ },
+ {
+  "slug": "hutchinson-pointe",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Hutchinson Road lost its truck route status"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "watch",
+    "line": "Seven more apartments planned nearby"
+   }
+  ]
+ },
+ {
+  "slug": "cottage-cove",
+  "new": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Bike to the Silver Comet Trail"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "watch",
+    "line": "Few ways to walk or bike out"
+   }
+  ]
+ }
+]

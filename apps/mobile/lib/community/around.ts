@@ -17,8 +17,6 @@ export interface AroundPlace {
 	alsoHere?: string[];
 	/** What it is, in words — "Supermarket" (phase676). */
 	type?: string;
-	rating?: number;
-	reviews?: number;
 	/** Google's own one-line description, when it has one. */
 	summary?: string;
 	/** Its street address, which with its name finds it on Google (phase1338). */
@@ -37,16 +35,6 @@ export interface NearCommunity {
 	/** The card's own figure, the median price: "$725K". */
 	price?: string;
 	distance: string;
-}
-
-/**
- * "★ 4.5 on Google reviews" — the rating line under a picked place. Whose
- * rating it is, and no count: the reviews themselves are not shown (owner
- * 2026-12-05: 「写清楚Google review 去掉xx reviews since we dont show them」).
- */
-export function ratingLine(p: Pick<AroundPlace, "rating">): string | null {
-	if (!p.rating) return null;
-	return `★ ${p.rating.toFixed(1)} on Google reviews`;
 }
 
 /**
@@ -85,52 +73,6 @@ export function pairRegion(
 export function googleUrl(p: Pick<AroundPlace, "name" | "address">): string {
 	const q = [p.name, p.address].filter(Boolean).join(", ");
 	return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-}
-
-const dollars = (price: string): number =>
-	Number.parseFloat(price.replace(/[$,]/g, "")) *
-	(price.endsWith("M") ? 1_000_000 : price.endsWith("K") ? 1_000 : 1);
-
-/** "$555K – $1M": the least and the most of the communities' prices. */
-export function priceSpan(near: readonly NearCommunity[]): string | null {
-	const prices = near
-		.flatMap((c) => (c.price ? [c.price] : []))
-		.sort((a, b) => dollars(a) - dollars(b));
-	const [low, high] = [prices[0], prices[prices.length - 1]];
-	if (!low || !high) return null;
-	return low === high ? low : `${low} – ${high}`;
-}
-
-/** No closer than this, in degrees of longitude a point: a few streets. */
-const CLOSEST = 0.00006;
-
-/**
- * The view that puts `points` in the part of the map that can be seen — under
- * the title, over the opened card — with `pad` points round them. A map's own
- * fit knows nothing of what lies over it.
- */
-export function frameBetween(
-	points: ReadonlyArray<{ lat: number; lng: number }>,
-	map: { width: number; height: number; top: number; bottom: number },
-	pad = 44,
-): MapFrame | null {
-	const box = frameOf(points, { lat: 1, lng: 1 }, 0);
-	if (!box) return null;
-	const squash = Math.cos((box.latitude * Math.PI) / 180);
-	const wide = Math.max(1, map.width - pad * 2);
-	const tall = Math.max(1, map.bottom - map.top - pad * 2);
-	const perPoint = Math.max(
-		CLOSEST,
-		box.longitudeDelta / wide,
-		box.latitudeDelta / squash / tall,
-	);
-	const above = map.height / 2 - (map.top + map.bottom) / 2;
-	return {
-		latitude: box.latitude - above * perPoint * squash,
-		longitude: box.longitude,
-		latitudeDelta: perPoint * squash * map.height,
-		longitudeDelta: perPoint * map.width,
-	};
 }
 
 /** "Regal Avalon, Rumi's Kitchen +1" — what a centre holds, in one short line. */
@@ -258,8 +200,6 @@ function parsePlace(
 						? { alsoHere: x.alsoHere as string[] }
 						: {}),
 					...(str(x.type) ? { type: x.type } : {}),
-					...(num(x.rating) ? { rating: x.rating } : {}),
-					...(num(x.reviews) ? { reviews: x.reviews } : {}),
 					...(str(x.summary) ? { summary: x.summary } : {}),
 					...(str(x.address) ? { address: x.address } : {}),
 					...(near.length > 0 ? { near } : {}),
