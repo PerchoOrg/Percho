@@ -105,7 +105,7 @@ export const TRACKS = {
             zh: '一行比 44 个字符多出一两个词照样显示，最多 56；「公交多久一班」「高峰期这条路慢」不算开车时间。问法没变。',
           },
           {
-            since: '2026-12-27T09:40',
+            since: '2026-12-27T08:50',
             en: 'A page prints every fact kept of a side, eight at most, where it printed the first five. Nothing in the ask changed.',
             zh: '页面把每边留下的 Facts 全部显示（最多 8 条），以前只显示前 5 条。问法没变。',
           },
@@ -241,6 +241,13 @@ export const TRACKS = {
         since: '2026-12-27T10:36',
         en: 'Where the community sits is said once, in one sentence of the opening line: the county or the side of town and one or two places by name, the nearest first; miles by road only where we hold the place. No picture of them. For a community whose research has it (research v8); the others are written as before.',
         zh: '片子里说一次小区在哪：开头那句里加一句（哪个县、城的哪一侧，点一两个地名，近的在前；库里有坐标的才给按路程算的英里数），不配远处的画面。只有调研里有这项的小区（调研 v8）才加，其余照旧。',
+      },
+      {
+        v: 9,
+        key: '55eb325',
+        since: '2026-12-27T11:20',
+        en: 'One short prompt for all six tellings. The writer is given the community’s Facts (version 1: every one kept of a side, none that is still to come) and names the facts each line rests on. The film opens and ends on something good; it tells a catch in two lines at most, beside the good thing it belongs to, and leaves the others to the page. The place itself leads, and its own line may run to four or five sentences. About 45 rules where there were about 70: no fixed order of thought and no list every film must cover; a line may take in several stops, and a stop’s pictures may play without words.',
+        zh: '六种讲法统一用一个短 prompt。写手拿到这个社区的 Facts（v1：每边留下的全部，还没发生的不给），每句台词记下它用了哪几条。开头和结尾落在好的上；带缺点的最多两句，跟在它所属的好东西后面，其余留给页面。社区自己是主角，讲它的那一句可以有四五句话。规则从约 70 条减到约 45 条：不再规定先讲什么后讲什么，也没有每部必讲的清单；一句话可以讲几个停留点，一个停留点的照片可以不配词。',
       },
     ],
   },

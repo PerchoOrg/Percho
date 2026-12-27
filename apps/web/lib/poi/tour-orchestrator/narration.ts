@@ -533,6 +533,8 @@ export interface NarrationSegment {
   words: number;
   /** Trimmed because it exceeded the section's budget. */
   trimmed: boolean;
+  /** The facts a told line rests on, as its writer named them (`told-script.ts`, phase1347). */
+  facts?: Array<{ id: string; fact: string; source?: string; own?: boolean }>;
 }
 
 /**
