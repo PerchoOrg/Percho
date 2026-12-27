@@ -59,14 +59,13 @@ import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundLevel,
-	type AroundPlace,
+	type NearCommunity,
 	alsoHereLine,
 	aroundRegion,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
 	pairRegion,
-	ratingLine,
 	regionFrame,
 } from "../../lib/community/around";
 import {
@@ -132,16 +131,19 @@ export function AroundPage({
 	 * controls.
 	 *
 	 * Side by side since phase725 (owner: 「有点呆板 搞成左右两个按键」, his pick
-	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its word. No
+	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words. No
 	 * name since phase1330 (owner, on Coosawattee River Resort: 「不要写名字了
-	 * 太小了」) — it is over the card already, and a long one shrank the line.
-	 * `label` is read aloud, with the name; `word` is what shows.
+	 * 太小了」) — it is over the card already, and a long one shrank the line —
+	 * and "Explore" and "Communities" alone said too little (phase1338:
+	 * 「explore什么不明确 并且communities 也不是很明白」), so "this community"
+	 * and "this city" stand where the name did.
+	 * `label` is read aloud, with the name; `words` is what shows, two lines.
 	 */
-	more?: { target: string; label: string; word: string };
+	more?: { target: string; label: string; words: string };
 	deck?: {
 		target: string;
 		label: string;
-		word: string;
+		words: string;
 		icon: "home" | "homes";
 	};
 }) {
@@ -341,11 +343,11 @@ export function AroundPage({
 							<ActionGlyph name="explore" color={colors.onCard} />
 							<Text
 								style={[styles.wayText, styles.wayFirstText]}
-								numberOfLines={1}
+								numberOfLines={2}
 								adjustsFontSizeToFit
 								minimumFontScale={WAY_MIN_SCALE}
 							>
-								{more.word}
+								{more.words}
 							</Text>
 						</View>
 					)}
@@ -359,11 +361,11 @@ export function AroundPage({
 							<ActionGlyph name={deck.icon} color={colors.accent} />
 							<Text
 								style={styles.wayText}
-								numberOfLines={1}
+								numberOfLines={2}
 								adjustsFontSizeToFit
 								minimumFontScale={WAY_MIN_SCALE}
 							>
-								{deck.word}
+								{deck.words}
 							</Text>
 						</View>
 					)}
@@ -376,8 +378,8 @@ export function AroundPage({
 /** The height of the row of discs Watch again sits level with. */
 const CONTROL_H = 36;
 /**
- * How far a way on's word may shrink on a narrow card: half of a 393 pt
- * phone's leaves 109 pt, and "Homes for sale" at 17 is 108.
+ * How far a way on's words may shrink on a narrow card, or in a language
+ * whose words are longer: half of a 393 pt phone's leaves 109 pt.
  */
 const WAY_MIN_SCALE = 0.8;
 /** How much of the picture shows under that row before the page is white. */
@@ -441,6 +443,9 @@ export function AroundMap({
 	mapRef,
 	focus,
 	level = "city",
+	near,
+	onNear,
+	onPress,
 }: {
 	around: Around;
 	still?: boolean;
@@ -451,6 +456,14 @@ export function AroundMap({
 	focus?: { lat: number; lng: number } | null;
 	/** Which view a city's map shows; a place opened on is in the city. */
 	level?: AroundLevel;
+	/**
+	 * The communities near the picked place, while its card is open
+	 * (phase1338): each its price at its point, and no other place's photo.
+	 */
+	near?: readonly NearCommunity[];
+	onNear?: (slug: string) => void;
+	/** A tap on the map itself, not on a mark. */
+	onPress?: () => void;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -482,6 +495,10 @@ export function AroundMap({
 			// read once.
 			key={`${wide ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
 			ref={mapRef}
+			onPress={(e) => {
+				// iOS says "press" for a mark's tap too.
+				if (e.nativeEvent.action !== "marker-press") onPress?.();
+			}}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
 			{...androidMap}
@@ -530,15 +547,49 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{(wide ? [] : mapPlaces(around)).map((p) => (
-				<PhotoPin
-					key={p.id}
-					place={p}
-					selected={p.id === selected}
-					onPress={onSelect ? () => onSelect(p.id) : undefined}
+			{near?.map((c) => (
+				<PriceTag
+					key={c.slug}
+					community={c}
+					onPress={onNear ? () => onNear(c.slug) : undefined}
 				/>
 			))}
+			{(wide ? [] : near ? (picked ? [picked] : []) : mapPlaces(around)).map(
+				(p) => (
+					<PhotoPin
+						key={p.id}
+						place={p}
+						selected={p.id === selected}
+						onPress={onSelect ? () => onSelect(p.id) : undefined}
+					/>
+				),
+			)}
 		</MapView>
+	);
+}
+
+/** A community near the picked place: its median price where it stands. */
+function PriceTag({
+	community,
+	onPress,
+}: {
+	community: NearCommunity;
+	onPress?: () => void;
+}) {
+	return (
+		<Marker
+			coordinate={{ latitude: community.lat, longitude: community.lng }}
+			anchor={{ x: 0.5, y: 0.5 }}
+			onPress={onPress}
+			zIndex={1}
+			tracksViewChanges={STATIC_MARK_TRACKS}
+		>
+			<View style={styles.tag}>
+				<Text style={styles.tagText} numberOfLines={1}>
+					{community.price ?? community.name}
+				</Text>
+			</View>
+		</Marker>
 	);
 }
 
@@ -674,65 +725,6 @@ const PHOTO_PIN_ON = 30;
 const HEART = 36;
 const HEART_RED = "#E5484D";
 
-/**
- * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
- * highlight介绍」): its photo, its kind and distance, Google's rating, Google's
- * own one-line description when there is one, and what a centre holds.
- */
-export function PlaceCard({
-	place,
-	from,
-}: {
-	place: AroundPlace & { kind?: string };
-	/**
-	 * The community the distance is measured from: "0.7 mi from Avensong".
-	 * `null` for a city's place, which shows no distance (phase722).
-	 */
-	from?: string | null;
-}) {
-	const ink = styles.cardInk;
-	const dim = styles.cardDim;
-	const rating = ratingLine(place);
-	return (
-		<View style={styles.card}>
-			<Image
-				resizeMethod="resize"
-				source={{ uri: place.photoUrl }}
-				style={styles.cardPhoto}
-				resizeMode="cover"
-			/>
-			<View style={styles.cardText}>
-				<Text style={[styles.cardName, ink]} numberOfLines={2}>
-					{place.name}
-				</Text>
-				<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
-					{[
-						place.type ?? place.kind,
-						from === null
-							? ""
-							: from
-								? `${place.distance} from ${from}`
-								: place.distance,
-					]
-						.filter(Boolean)
-						.join(" · ")}
-				</Text>
-				{!!rating && <Text style={[styles.cardMeta, dim]}>{rating}</Text>}
-				{!!place.summary && (
-					<Text style={[styles.cardSummary, ink]} numberOfLines={3}>
-						{place.summary}
-					</Text>
-				)}
-				{!!place.alsoHere?.length && (
-					<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
-						Also here: {place.alsoHere.join(", ")}
-					</Text>
-				)}
-			</View>
-		</View>
-	);
-}
-
 /** How close a focused map opens: a few streets either side. */
 const FOCUS_DELTA = 0.02;
 
@@ -743,30 +735,6 @@ const styles = StyleSheet.create({
 		borderRadius: 6,
 		backgroundColor: colors.surface2,
 	},
-	card: {
-		flexDirection: "row",
-		gap: 12,
-		padding: 10,
-		borderRadius: 16,
-		backgroundColor: colors.bg,
-		shadowColor: colors.ink,
-		shadowOpacity: 0.18,
-		shadowRadius: 10,
-		shadowOffset: { width: 0, height: 3 },
-		elevation: 4,
-	},
-	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
-	cardText: { flex: 1, gap: 2 },
-	cardName: { fontFamily: fonts.ui, fontSize: 16, fontWeight: "700" },
-	cardMeta: { fontFamily: fonts.ui, fontSize: 13 },
-	cardSummary: {
-		fontFamily: fonts.ui,
-		fontSize: 14,
-		lineHeight: 19,
-		marginTop: 2,
-	},
-	cardInk: { color: colors.ink },
-	cardDim: { color: colors.ink2 },
 	page: {
 		position: "absolute",
 		top: 0,
@@ -834,8 +802,8 @@ const styles = StyleSheet.create({
 	wayText: {
 		flexShrink: 1,
 		fontFamily: fonts.ui,
-		fontSize: 17,
-		lineHeight: 22,
+		fontSize: 16,
+		lineHeight: 20,
 		fontWeight: "600",
 		color: colors.accent,
 	},
@@ -932,6 +900,20 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
+	},
+	tag: {
+		borderRadius: 12,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		backgroundColor: colors.bg,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+	},
+	tagText: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.accent,
 	},
 	levelsAt: { position: "absolute", top: 8, right: 8 },
 	levels: {

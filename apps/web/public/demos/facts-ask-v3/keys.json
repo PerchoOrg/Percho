@@ -1,0 +1,654 @@
+[
+ {
+  "slug": "kings-cove",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Take a boat out on either lake",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Swim for the Kings Cove Pirates",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Fish in the neighbourhood lakes",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Join or start a tennis team",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 5,
+    "side": "watch",
+    "line": "No swimming or wading in either lake",
+    "test": "dealbreaker",
+    "dim": "access"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "Lower Roswell Road still has lane closures",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "You can't have a private dock",
+    "test": "dealbreaker",
+    "dim": "rules"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "The lakes and trails are members only",
+    "test": "surprise",
+    "dim": "access"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "One pool guest per member present",
+    "test": "surprise",
+    "dim": "rules"
+   }
+  ]
+ },
+ {
+  "slug": "big-canoe",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Hike to two waterfalls from home",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Rent a pontoon for 12 on Lake Petit",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Ride a 200-foot rock slide at the lake",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Play golf without joining the club",
+    "test": "money",
+    "dim": "access"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "Call for help if ice blocks your way home",
+    "test": "surprise",
+    "dim": "daily"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "Joining golf could cost $5,000 upfront",
+    "test": "money",
+    "dim": "fees"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "You can't walk the roads to either gate",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "You can't swim from Lake Petit's shore",
+    "test": "dealbreaker",
+    "dim": "access"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "Your mail doesn't come to your house",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 10,
+    "side": "watch",
+    "line": "Take your trash to the North Gate",
+    "test": "daily",
+    "dim": "daily"
+   }
+  ]
+ },
+ {
+  "slug": "sugarloaf-country-club",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Play 27 holes inside the gates",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "No extra bills for club upgrades",
+    "test": "money",
+    "dim": "fees"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Join tennis leagues year-round",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Play other private courses when you travel",
+    "test": "surprise",
+    "dim": "access"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "More sidewalks on Sugarloaf Parkway",
+    "test": "daily",
+    "dim": "future"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "The three pools are for club members",
+    "test": "dealbreaker",
+    "dim": "access"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "Running a stop sign costs $400",
+    "test": "money",
+    "dim": "rules"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "Golf takes a private club membership",
+    "test": "money",
+    "dim": "access"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "Sugarloaf Parkway is being widened",
+    "test": "daily",
+    "dim": "future"
+   },
+   {
+    "n": 10,
+    "side": "watch",
+    "line": "Guests check in at either gate",
+    "test": "daily",
+    "dim": "daily"
+   }
+  ]
+ },
+ {
+  "slug": "iveybrooke-townhomes",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Walk to Topgolf for a night out",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "The HOA takes care of your yard",
+    "test": "money",
+    "dim": "covers"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "A dog park and art park are planned",
+    "test": "delight",
+    "dim": "future"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Guests have places to park",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 5,
+    "side": "watch",
+    "line": "GA 400 borders the neighbourhood",
+    "test": "dealbreaker",
+    "dim": "around"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "Much of the neighbourhood is still to come",
+    "test": "daily",
+    "dim": "future"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "GA 400 is getting toll lanes",
+    "test": "daily",
+    "dim": "future"
+   }
+  ]
+ },
+ {
+  "slug": "westmont-preserve",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Walk the trails or visit the dog park",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Land along the stream stays protected",
+    "test": "delight",
+    "dim": "other"
+   },
+   {
+    "n": 3,
+    "side": "watch",
+    "line": "Only 5% of homes can be rented out",
+    "test": "dealbreaker",
+    "dim": "renting"
+   },
+   {
+    "n": 4,
+    "side": "watch",
+    "line": "One entrance may go right-turn only",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 5,
+    "side": "watch",
+    "line": "Owners share the cost of pond upkeep",
+    "test": "money",
+    "dim": "upkeep"
+   }
+  ]
+ },
+ {
+  "slug": "village-at-deaton-creek",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Hike over 9 miles of trails close to home",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "HOA dues cover basic yard work",
+    "test": "money",
+    "dim": "covers"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Take a golf cart to the fishing pier",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Play neighbourhood softball twice a year",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "Some homes get roof repairs covered",
+    "test": "money",
+    "dim": "covers"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "This is a 55+ community",
+    "test": "dealbreaker",
+    "dim": "rules"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "Budget $1,261 in HOA fees at purchase",
+    "test": "money",
+    "dim": "fees"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "You can't park on the street overnight",
+    "test": "daily",
+    "dim": "rules"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "No swimming in the lakes, ponds or river",
+    "test": "surprise",
+    "dim": "access"
+   },
+   {
+    "n": 10,
+    "side": "watch",
+    "line": "A third resident pays extra for amenities",
+    "test": "money",
+    "dim": "fees"
+   }
+  ]
+ },
+ {
+  "slug": "park-central",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Borrow a neighbour’s parking spot for free",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Swim laps indoors all winter",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Have a sunset dinner on the roof",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Let your dog run off leash at home",
+    "test": "daily",
+    "dim": "life"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "Two new restaurants proposed on 12th",
+    "test": "delight",
+    "dim": "future"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "You can only drive south on Juniper",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "The guest suite costs extra",
+    "test": "money",
+    "dim": "fees"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "Sidewalk work is underway on Piedmont",
+    "test": "daily",
+    "dim": "future"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "Extra storage costs money",
+    "test": "money",
+    "dim": "fees"
+   }
+  ]
+ },
+ {
+  "slug": "inman-park",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Bike the Beltline to Piedmont Park",
+    "test": "daily",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Go wine tasting on neighbors’ porches",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Catch two MARTA lines at one station",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Pick fresh herbs for dinner at Gordon Park",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "Ride the Beltline south to Grant Park",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "The pool costs extra and its waitlist is shut",
+    "test": "money",
+    "dim": "fees"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "Some homes can't have front-yard parking",
+    "test": "daily",
+    "dim": "rules"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "Festival weekend closes whole streets",
+    "test": "surprise",
+    "dim": "daily"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "Neighbors get a say in major renovations",
+    "test": "dealbreaker",
+    "dim": "rules"
+   }
+  ]
+ },
+ {
+  "slug": "old-fourth-ward",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Bike the BeltLine to Piedmont Park",
+    "test": "daily",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Ride the streetcar downtown for $1",
+    "test": "daily",
+    "dim": "life"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Walk around a lake or cool off in the spray",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Join a neighborhood dinner every 3 months",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 5,
+    "side": "watch",
+    "line": "1,500 apartments planned next door",
+    "test": "surprise",
+    "dim": "future"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "Park visitors use the surrounding streets",
+    "test": "daily",
+    "dim": "daily"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "No swimming or fishing in the park lake",
+    "test": "surprise",
+    "dim": "access"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "Some homes can't add an attached garage",
+    "test": "dealbreaker",
+    "dim": "rules"
+   },
+   {
+    "n": 9,
+    "side": "watch",
+    "line": "The streetcar runs in one direction only",
+    "test": "daily",
+    "dim": "daily"
+   }
+  ]
+ },
+ {
+  "slug": "wild-timber",
+  "new": [
+   {
+    "n": 1,
+    "side": "good",
+    "line": "Fish the Chattahoochee close to home",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 2,
+    "side": "good",
+    "line": "Get first pick of swim team sign-ups",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 3,
+    "side": "good",
+    "line": "Walk a half-mile loop around the lake",
+    "test": "daily",
+    "dim": "life"
+   },
+   {
+    "n": 4,
+    "side": "good",
+    "line": "Play on a neighbourhood tennis team",
+    "test": "delight",
+    "dim": "active"
+   },
+   {
+    "n": 5,
+    "side": "good",
+    "line": "Rent a log cabin for your own party",
+    "test": "delight",
+    "dim": "life"
+   },
+   {
+    "n": 6,
+    "side": "watch",
+    "line": "Swim meets bring cars onto local streets",
+    "test": "surprise",
+    "dim": "daily"
+   },
+   {
+    "n": 7,
+    "side": "watch",
+    "line": "12 homes approved near Ramey Road",
+    "test": "surprise",
+    "dim": "future"
+   },
+   {
+    "n": 8,
+    "side": "watch",
+    "line": "You can't keep fish from the lake",
+    "test": "surprise",
+    "dim": "access"
+   }
+  ]
+ }
+]

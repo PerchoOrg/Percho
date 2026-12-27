@@ -178,6 +178,15 @@ export function placeBandLabel(focus: PlaceFocus, homes?: number): string {
 	return `${homes} ${homes === 1 ? "home" : "homes"} for sale`;
 }
 
+/**
+ * The same on the page after a film, on the button's two lines (phase1338):
+ * "16 homes / for sale".
+ */
+export function homesButtonWords(homes?: number): string {
+	if (homes === undefined || homes <= 0) return "Homes\nfor sale";
+	return `${homes} ${homes === 1 ? "home" : "homes"}\nfor sale`;
+}
+
 export function placeBandAccessibilityLabel(
 	focus: PlaceFocus,
 	homes?: number,

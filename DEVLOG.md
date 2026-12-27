@@ -28,6 +28,76 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 04:27 UTC — phase1336.2: the facts trial judged — each fact, old and new, held against its page; what the new ask still gets wrong
+
+**Objective**: owner: 「你对比新旧 给出判断和建议」. Nothing built; the new ask is still parked on `phase1337/facts-six-months`.
+**Actions**: every fact of the ten communities, kept and new, given to Codex with its source page to be read and held against it (`verify.mts`, `round2-checked.json` in `~/.config/percho/session-notes/facts-six-months-2026-12-26/`; 20 runs, about 0.25M tokens). Then read by me, community by community.
+**Findings**:
+- No fact of either set was found false. Of those whose page opened: kept 47 of 67 wholly on the page (70%), 20 partly; new 53 of 75 (71%), 22 partly. The new ask does not invent more.
+- Where the new ones are "partly" is not where the kept ones are: a plan's state said further on than its page (toll lanes "began" where the page expects a spring start; sidewalk work "underway" where it is planned; lane closures "still" where they are possible), a touch added for the picture ("from home", "inside the gates"), one sum wrong ($1,261 for $1,286), and one rule of a city's minutes that name a street and not the neighbourhood (Westmont Preserve's 5% of homes to rent — to be read by a person before it is ever printed).
+- 33 of 86 new facts carry a year, 3 of 79 kept; 17 rest on a city's, a county's or an agency's page, 10 before.
+- By community: seven better (Kings Cove, Big Canoe, Sugarloaf, IveyBrooke, Westmont Preserve, Village at Deaton Creek, Inman Park), three even (Park Central, Old Fourth Ward, Wild Timber), none worse.
+- What five a side costs: Big Canoe's new ten have the mail, the trash and the roads one may not walk, and no longer the fee at the purchase, the yearly fee to rent out or the amenities that cost extra — all three were in the first round's answer.
+- The first two of a list, which is what the phone shows: in about half the ten one of them is weak or out of place (a road work nearly done, a guest suite's fee, an approval of 2023; Inman Park's review of renovations stands fourth).
+- An ask searches anew: Old Fourth Ward's parkway and Deaton Creek's fee that doubles on 2027-01-01 are in what is kept and not in the new answer.
+**Advice given to him** (his word awaited on each): keep the direction and change the ask once more before it is merged — a plan's state in the page's own verb, nothing that ends within months, "is it mine to use" of the neighbourhood's own things only, one project one fact, an approval over two years old looked up again; ask for eight a side and print five; a second run that holds each fact against its page (state, figures, anything added) and orders the first two; a place asked again is given what is kept of it. Then the same ten a third time, then the merge, then the 582 on phones first (about 32k tokens each with the check, some 19M in all — by today's reading, 2.9M tokens for 2% of the week, about 13% of a week).
+
+## 2026-12-27 04:21 UTC — phase1338: a place's card on the map opens on the communities near it, with one line to Google; the last page's two buttons say what they open (built, no OTA)
+
+**Objective**: owner 2026-12-26, on the update of phase1330.1: 「感觉explore什么不明确 并且communities 也不是很明白」; on `/demos/last-page-v2`: 「附近别的社区+google的入口 都要怎么样？」 — its 1, which holds both.
+
+**Actions — server**:
+- `lib/communities/near-places.ts` (tests): for every place of an around answer, the communities on show within three miles, nearest first, six at most, and each one's card price. The set is `fetchCommunityListCards`, what Search and the map hold; the price is the card's own (`communityPriceCell`, `glance.ts`' figure, now exported and given its four parts of a profile).
+- `around.ts`: a place carries `near` (slug, distance) and `address`; the answer carries `nearCommunities`, each once. A failed read is said and leaves them out, not the page. Both the community's and the city's page. Windward's answer 14 → 33 KB before compression.
+- `PHOTO_SIZES.coverWide`, 420 × 315 of a community's cover.
+**Actions — app**:
+- `components/community/PlaceSheet.tsx` in place of `PlaceCard`: a tap or a pull up opens it, a tap on it, on the map or a pull down folds it. Shut it says what a tap gives ("Communities near it, $555K – $1M"). With no community near, the tap goes to Google.
+- `/around/[slug]`: opened, the map moves to the place and the four nearest, in the part of it that shows (`frameBetween`), with their prices as marks; a mark or a tile opens that community.
+- The buttons: "Explore this community" / "16 homes for sale", "Explore this city" / "Communities in this city", two lines at 16 pt, no name. The homes are the card's own count.
+- Eight rows in `lang-words/cards.ts`.
+
+**Decisions**:
+- Google is its SEARCH page for the name and the address, not Google Maps' page: without the Maps app installed a Maps link said "the address is invalid" in the app's browser, and put "better on the app" over the place in Safari. The search page has the photographs, reviews, hours and directions at once, and opens inside the app.
+- Not built, though the demo said it: a school's state rank and an event on the card. Both would have to be matched to the place by name, and a wrong match is a wrong fact.
+- A school's card says which communities are near it, never which it serves.
+
+**Checks**: `pnpm check` green. In a simulator build of this branch against a local server (iPhone 17e): the card opened, folded all three ways, its row, a price mark (Cambridge's page, and back to the card still open), Google inside the app; a school's card; both last pages. Every one of the 33 places on Windward's page and the 34 on Alpharetta's has communities near it, all with a price. Not run: Android, VoiceOver.
+
+**Next steps**: 「更新」 for the phones — narrow, without the drawer (phase1326, on hold). Seven of Windward's 33 sentences are still the fallback ("Well regarded nearby: 4.5 from 1438 reviews").
+
+## 2026-12-27 04:12 UTC — phase1336.1: the facts trial's page reads in Chinese, and the new ask has a Chinese rendering beside it (`/demos/facts-ask-v3`)
+
+**Objective**: owner, of the page: 「给我review中文版本的」.
+**Actions**: on the same page and at the same address (his marks in the browser stand, the numbers are as they were): each fact's line and sentence in Chinese, the English under it in small grey; the new ask rendered in Chinese above its English text.
+**Decisions**: the Chinese is the phone's own — 151 of the 327 lines were already in `translations` and are shown as kept; the other 176 were asked with the pipeline's `linePrompt` on Codex (29k tokens) and held to `spaced` and `strangeWord` as `translate-app.ts` holds them. None of those was written: the facts they are of are not kept. The ask's Chinese is mine, for reading; the ask goes out in English.
+**Next steps**: his marks, as before. The new ask stays parked on `phase1337/facts-six-months`.
+
+## 2026-12-27 04:00 UTC — phase1336: demo — a community's facts asked by what six months there would teach, ten communities beside what is kept (`/demos/facts-ask-v3`); the new ask is parked
+
+**Objective**: owner 2026-12-26, of the facts kept so far: 「facts整体给我的感受太单调 不够生动 buyer没有通过facts知道体验和生活是怎样的」, and 「现在你参考这段对话重新设计facts的prompt」 with his own design: the question a fact answers is 「如果我真的搬到这里，有什么事情是我可能住了半年才会发现的？」; ten dimensions; what to look for by the kind of place; what is not a fact; a fact is a surprise, a delight, a dealbreaker, daily or money; first of all daily friction, what is coming, and whether what a film shows is the buyer's to use. Part: facts (page layer). No film is touched.
+
+**Actions**:
+- The new ask, `buildFactsPrompt` in `own-lines.ts`, is on branch `phase1337/facts-six-months` (`cc13d0e8e`, pushed, NOT merged; its number is taken at the merge) with its test and facts v6 in `versions.ts`. Main asks by v5.
+- What it asks: the kind of place first (ten kinds, it may be several) and that kind's own late-learned things; four questions (is it mine to use, what an ordinary day runs into, will it be like this in three years — proposed / approved / being built / finished, with the date — and what one can do here and not next door); the rest of his dimensions as a list; a line only for a fact that passes one of his five tests, named in "test"; what the app says elsewhere is not a fact; the first two of a list are the two a buyer most needs; a line the buyer can picture.
+- Tried twice on ten communities, one of each kind, nothing kept (`~/.config/percho/session-notes/facts-six-months-2026-12-26/`: `trial.mts`, both rounds, the prompt's text): Kings Cove, Big Canoe, Sugarloaf Country Club, IveyBrooke, Westmont Preserve, Village at Deaton Creek, Park Central, Inman Park, Old Fourth Ward, Wild Timber. About 22k tokens and 100 s a community (v4 took about 17k).
+- `apps/web/public/demos/facts-ask-v3/`: each community's kept facts beside the second round's, every fact with his dimension (sorted by a model, no search) and, the new ones, the test they passed; a "不要" on each new fact, a line a community, one line to paste back. `keys.json` names each numbered fact.
+
+**Decisions**:
+- The ask decides the kind of place from the pages it reads. Nothing from the listing feed may go into a request (`own-lines.ts`), and a place is often two kinds.
+- Where a fact applies and its date are written into its sentences ("some homes", "the 2026 rules"), not kept as fields: no column, no change to the page or the app. If he wants them as labels on the phone, that is a migration and an app change.
+- "kind" and "test" are in the answer to make the ask choose; neither is kept.
+- The two marks "everywhere" / "means nothing" are no longer asked for: a fact that passes none of the five tests is not written. That takes back 「先存最完整的版本」 for what is asked from now on; what is kept keeps its marks.
+- Not merged before he has seen the two side by side (§11 rule 4): the board loop asks new communities by whatever main holds.
+- A city's and a metro area's asks are not changed (§11 rule 6): they are to be made again in his own thread.
+
+**Issues**:
+- The first round lost good facts to vivid ones (IveyBrooke's unbuilt dog park, Old Fourth Ward's parkway) and let trifles in (a $25 card, a washer a builder throws in, a pool's hours on meet days). The second says the catch of question 1 and the answers to 2 and 3 are not crowded out, names the trifles, and asks for what a builder has promised and not built. The page shows the second round whole.
+- Still weak in the second: "Guests check in at either gate", "You can't keep fish from the lake", "Sidewalk work is underway on Piedmont"; an approval of May 2023 told with no word of what became of it (the prompt asks that of proposals only).
+- One line of 86 is 45 characters and is marked off by `cleanOwnLines`.
+- By his dimensions the ten went from 79 facts to 86: access 7 → 10, daily 12 → 15, what is coming 6 → 9, life 15 → 23. The count moves little; what a line says moves more. An ask searches anew, so two asks of one place differ.
+
+**Next steps**: his marks. Then the prompt is put right by them, the branch merged (a version row dated then), and he says which places are asked again: every community asked stands at v4.
+
 ## 2026-12-27 03:40 UTC — phase1335: a community's age rule is one of its facts, not of its research; how much the dues are is no fact
 
 **Objective**: owner 2026-12-26, with his first two answers on `/demos/facts-review-v1` (「不要: 1, 2」 — how much the HOA dues are, and that they differ from home to home): 「年龄限制也应该在facts里不要放在research里了 （research的版本不用变）」. Part: facts (page layer); no film is touched.

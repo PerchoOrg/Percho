@@ -12,27 +12,37 @@
  * A city's map too (phase714): `?scope=city` reads the city's places and its
  * limits; the switch at the top right turns to the metro round it (phase717),
  * and the map opens on `?level=`, or on the city when a place was tapped.
+ *
+ * The card at the foot opens (phase1338): the communities near the place come
+ * up in it, and the map moves to the place with their prices round it. A tap
+ * on the map, or a pull down, folds it.
  */
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import type MapView from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
-import {
-	AroundMap,
-	LevelSwitch,
-	PlaceCard,
-} from "../../components/community/AroundPage";
+import { AroundMap, LevelSwitch } from "../../components/community/AroundPage";
+import { PlaceSheet } from "../../components/community/PlaceSheet";
 import { BackDisc } from "../../components/page-bar/PageBar";
 import { useCommunityAround } from "../../hooks/use-community-around";
 import {
 	type AroundLevel,
+	frameBetween,
 	mapPlaces,
+	pairRegion,
 	regionFrame,
 } from "../../lib/community/around";
 import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../lib/page-bar";
 import { colors, fonts } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+/** The title under the bar's row. */
+const TITLE_H = 40;
+/** How many of the communities the map makes room for; the rest are in the row. */
+const FRAMED = 4;
+const MOVE_MS = 350;
 
 export default function AroundScreen() {
 	const { slug, place, scope, level } = useLocalSearchParams<{
@@ -63,6 +73,35 @@ export default function AroundScreen() {
 	const [opening] = useState(place ?? null);
 	const openOn = places.find((p) => p.id === opening) ?? null;
 
+	const { width, height } = useWindowDimensions();
+	const map = useRef<MapView>(null);
+	const [open, setOpen] = useState(false);
+	/** The open card's height, once it is laid out; 0 while it is shut. */
+	const [openH, setOpenH] = useState(0);
+	const near = open ? picked?.near : undefined;
+	const top = insets.top + PAGE_BAR_TOP_GAP + PAGE_BAR_ROW + TITLE_H;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: moved once, when the card has opened
+	useEffect(() => {
+		if (openH === 0 || !picked) return;
+		const view = frameBetween(
+			[picked, ...(picked.near ?? []).slice(0, FRAMED)],
+			{ width, height, top, bottom: height - openH },
+		);
+		if (view) map.current?.animateToRegion(view, MOVE_MS);
+	}, [openH]);
+	const fold = () => {
+		if (!open || !picked) return;
+		setOpen(false);
+		setOpenH(0);
+		const { lat, lng } = around?.community ?? {};
+		const home =
+			around?.scope !== "city" && lat !== undefined && lng !== undefined
+				? { lat, lng }
+				: { lat: picked.lat, lng: picked.lng };
+		map.current?.animateToRegion(pairRegion(home, picked), MOVE_MS);
+	};
+	const toCommunity = (to: string) => router.push(`/community/${to}`);
+
 	return (
 		<View style={styles.screen}>
 			{around ? (
@@ -73,6 +112,8 @@ export default function AroundScreen() {
 					// The Region view is not on a place.
 					focus={twoViews && at === "region" ? null : openOn}
 					level={at}
+					mapRef={map}
+					{...(near ? { near, onNear: toCommunity, onPress: fold } : {})}
 				/>
 			) : (
 				<Text style={styles.loading}>Loading…</Text>
@@ -90,18 +131,22 @@ export default function AroundScreen() {
 					{around ? `Around ${around.community.name}` : "Around"}
 				</Text>
 			</View>
-			{around && twoViews && (
+			{around && twoViews && !open && (
 				<View style={[styles.levels, { top: insets.top + PAGE_BAR_TOP_GAP }]}>
 					<LevelSwitch level={at} onPick={setAt} />
 				</View>
 			)}
 			{picked && around && (
-				<View style={[styles.card, { bottom: insets.bottom + 16 }]}>
-					<PlaceCard
-						place={picked}
-						from={around.scope === "city" ? null : around.community.name}
-					/>
-				</View>
+				<PlaceSheet
+					place={picked}
+					from={around.scope === "city" ? null : around.community.name}
+					open={open}
+					onOpen={() => setOpen(true)}
+					onClose={fold}
+					onOpenHeight={setOpenH}
+					onCommunity={toCommunity}
+					bottomInset={insets.bottom}
+				/>
 			)}
 		</View>
 	);
@@ -138,5 +183,4 @@ const styles = StyleSheet.create({
 		height: PAGE_BAR_ROW,
 		justifyContent: "center",
 	},
-	card: { position: "absolute", left: 16, right: 16 },
 });

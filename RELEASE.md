@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
+- App: on the map of what is around a place, a tap on a park's, a shop's or a school's card opens it: the other neighborhoods near it, nearest first, each with its median price, on the card and on the map. Tap one to see it. Its photos, reviews and hours are one tap away on Google, without leaving the app. The two buttons at the end of a tour say what they open: "Explore this community" and "13 homes for sale", "Explore this city" and "Communities in this city". On phones with the next update
 - Admin, Review: in "To make", a city's or a metro area's name now opens its research, as a neighborhood's does: the question it was asked in full and its version, what came back with its sources, and its facts where they have been asked for
 - Admin, Review: "Begun" is gone from "To make"; a place is not started, researched, on a board or on show, and a line under the figures says what each means. 95 cities that were only researched had been shown as "Begun"
 - Admin, Review: "Need photos" now also lists the neighborhoods that stopped before a storyboard because no photo of the place itself was found. Eleven were in no list
