@@ -1,0 +1,3157 @@
+[
+ {
+  "card": 1,
+  "label": "HOA 费是多少",
+  "community": "azalea-square",
+  "community_id": "ec8c6c60-2138-4587-82fc-b2ae1cd2dee2",
+  "answer": "0f6c6bc66f093a14",
+  "side": "watch",
+  "place": 1,
+  "line": "You pay $1,620 a year in HOA dues",
+  "same": 33,
+  "classes": [
+   "dues_figure"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "townes-of-auburn",
+    "line": "You pay $200 a month in HOA dues"
+   },
+   {
+    "community": "lake-forest",
+    "line": "You pay $120 a year in HOA dues up front"
+   },
+   {
+    "community": "waldrop-station",
+    "line": "You pay $500 a year in HOA dues"
+   },
+   {
+    "community": "crest-brooke",
+    "line": "You pay $850 a year in HOA dues"
+   }
+  ]
+ },
+ {
+  "card": 2,
+  "label": "不同的房子 HOA 费不一样",
+  "community": "three-bridges",
+  "community_id": "35c02121-a7f2-44d5-a083-1b430e526345",
+  "answer": "0e1ef180eaa81153",
+  "side": "watch",
+  "place": 1,
+  "line": "Townhomes pay the most in HOA dues",
+  "same": 60,
+  "classes": [
+   "dues_differ",
+   "dues_equal"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "legacy-park",
+    "line": "One section pays two yearly fees"
+   },
+   {
+    "community": "harbour-point",
+    "line": "You pay higher HOA dues for a villa"
+   },
+   {
+    "community": "reunion-country-club",
+    "line": "Townhome owners may pay extra HOA dues"
+   },
+   {
+    "community": "harmony-on-the-lakes",
+    "line": "Some townhomes have monthly upkeep fees"
+   }
+  ]
+ },
+ {
+  "card": 3,
+  "label": "HOA 费包自己院子的剪草、打理",
+  "community": "bellmoore-park",
+  "community_id": "f00f6784-c71c-442a-89b8-47c426d81cf9",
+  "answer": "b6bda85df518bdbe",
+  "side": "good",
+  "place": 0,
+  "line": "The HOA takes care of your lawn",
+  "same": 129,
+  "classes": [
+   "cover_yard"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "lake-harbin",
+    "line": "The HOA tends townhome lawns and exteriors"
+   },
+   {
+    "community": "wards-crossing",
+    "line": "Your lawn care is included"
+   },
+   {
+    "community": "orchards-of-habersham-grove",
+    "line": "HOA dues cover lawn care and watering"
+   },
+   {
+    "community": "courtyards-at-traditions",
+    "line": "HOA dues cover lawn care and trash pickup"
+   }
+  ]
+ },
+ {
+  "card": 4,
+  "label": "HOA 费包屋顶、外墙",
+  "community": "the-views-at-lenox-crossing",
+  "community_id": "1ec4ecac-e9d4-473c-85de-31996bfe6dd7",
+  "answer": "3879280d030d59ff",
+  "side": "good",
+  "place": 0,
+  "line": "The HOA pays to replace your roof",
+  "same": 71,
+  "classes": [
+   "cover_outside"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "cherokee-township",
+    "line": "HOA dues cover roofing and outside paint"
+   },
+   {
+    "community": "lantern-ridge",
+    "line": "The HOA fixes your townhome driveway"
+   },
+   {
+    "community": "carlton-at-hamilton-mill",
+    "line": "HOA dues cover roof and gutter upkeep"
+   },
+   {
+    "community": "the-dakota",
+    "line": "HOA dues help pay for a new roof"
+   }
+  ]
+ },
+ {
+  "card": 5,
+  "label": "HOA 费包水、气、网络、垃圾、除虫",
+  "community": "ashborough-village",
+  "community_id": "dd08f288-e4a6-4b60-9bf9-5fb7cbf28b20",
+  "answer": "9bd43cb8f85b974f",
+  "side": "good",
+  "place": 0,
+  "line": "HOA dues cover gas, water and sewer",
+  "same": 48,
+  "classes": [
+   "cover_bills"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "river-walk-place",
+    "line": "The HOA covers termite damage repairs"
+   },
+   {
+    "community": "the-falls-of-autry-mill",
+    "line": "HOA dues cover your trash pickup"
+   },
+   {
+    "community": "sweetwater-green",
+    "line": "You may pay for cable even if you skip it"
+   },
+   {
+    "community": "spire",
+    "line": "Your HOA dues cover home internet"
+   }
+  ]
+ },
+ {
+  "card": 6,
+  "label": "HOA 费包景观，没说是自己的院子还是公共的地",
+  "community": "burchwood",
+  "community_id": "7bfbf84e-07be-4c33-93e4-4acc57cb8971",
+  "answer": "c34e71b5eb5586da",
+  "side": "good",
+  "place": 0,
+  "line": "Your HOA dues cover landscaping",
+  "same": 55,
+  "classes": [
+   "cover_unsaid"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 7,
+  "shown": [
+   {
+    "community": "surfside-estates",
+    "line": "You pay for upkeep of the private roads"
+   },
+   {
+    "community": "waldrop-station",
+    "line": "HOA dues cover landscaping"
+   },
+   {
+    "community": "the-parks-at-cedar-grove",
+    "line": "HOA maintains shared drives in one section"
+   },
+   {
+    "community": "lake-ivanhoe",
+    "line": "Your dues help look after the lake and dam"
+   }
+  ]
+ },
+ {
+  "card": 7,
+  "label": "买房时多付 HOA 一笔，没说多少",
+  "community": "creekside-3",
+  "community_id": "bbe6e0a7-37bb-47b9-a8ab-bf562eee8592",
+  "answer": "48b32c05b87ee7c3",
+  "side": "watch",
+  "place": 2,
+  "line": "You pay an extra HOA fee when you buy",
+  "same": 120,
+  "classes": [
+   "sale_fee"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "barrett-creek",
+    "line": "You pay extra HOA fees when you buy"
+   },
+   {
+    "community": "the-falls-of-autry-mill",
+    "line": "The HOA charges two fees when you buy"
+   },
+   {
+    "community": "grandview-atlanta",
+    "line": "You pay a moving fee when you buy"
+   },
+   {
+    "community": "west-highlands",
+    "line": "You pay the HOA a fee when you buy"
+   }
+  ]
+ },
+ {
+  "card": 8,
+  "label": "买房时多付 HOA 一笔，说了多少",
+  "community": "gardens-of-harmony",
+  "community_id": "b799e113-d92f-4a1a-a27d-1ee18ddf771b",
+  "answer": "2629d1322327b8d2",
+  "side": "watch",
+  "place": 2,
+  "line": "You pay the HOA $1,750 when you buy",
+  "same": 75,
+  "classes": [
+   "sale_fee_amount"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "shadowbrook",
+    "line": "Pay the HOA $1,250 or $1,800 when you buy"
+   },
+   {
+    "community": "east-park-village",
+    "line": "You pay extra to join the HOA"
+   },
+   {
+    "community": "the-manhattan",
+    "line": "Most buyers pay an extra HOA fee at closing"
+   },
+   {
+    "community": "alstead",
+    "line": "You pay the HOA extra when you buy"
+   }
+  ]
+ },
+ {
+  "card": 9,
+  "label": "泳池、网球要另外付钱",
+  "community": "brookwood-hills",
+  "community_id": "9ec8b6a9-9059-4d43-b630-bb92ebe0a62e",
+  "answer": "bc488e2fff0e6709",
+  "side": "watch",
+  "place": 1,
+  "line": "You pay extra for the pool and tennis",
+  "same": 94,
+  "classes": [
+   "pool_extra"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "townes-at-south-main",
+    "line": "You can join a pool two miles away"
+   },
+   {
+    "community": "lindmoor-woods",
+    "line": "You have to pay to join the pool club"
+   },
+   {
+    "community": "st-ives",
+    "line": "Swimming and tennis cost extra"
+   },
+   {
+    "community": "washington-park",
+    "line": "You pay separately for a city swim pass"
+   }
+  ]
+ },
+ {
+  "card": 10,
+  "label": "高尔夫俱乐部要另外付钱",
+  "community": "bentwater",
+  "community_id": "e7f431d3-f5b3-44ba-b619-3e0aa4a1b049",
+  "answer": "cb02e598072046db",
+  "side": "watch",
+  "place": 0,
+  "line": "You pay extra to join the golf club",
+  "same": 80,
+  "classes": [
+   "golf_extra"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "fairview-park",
+    "line": "You pay extra to join the golf group"
+   },
+   {
+    "community": "the-orchard",
+    "line": "You pay extra to join the club"
+   },
+   {
+    "community": "windermere",
+    "line": "You have to join a private club to golf"
+   },
+   {
+    "community": "lake-dow-north",
+    "line": "Golf and Lake Dow Club cost extra"
+   }
+  ]
+ },
+ {
+  "card": 11,
+  "label": "孩子进游泳队要另外交钱",
+  "community": "mayfair-alpharetta",
+  "community_id": "b196ae6b-5ace-449c-9862-edda8df91f30",
+  "answer": "a8258c81ab24e515",
+  "side": "watch",
+  "place": 1,
+  "line": "You pay extra to join the swim team",
+  "same": 57,
+  "classes": [
+   "team_fee"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 16,
+  "shown": [
+   {
+    "community": "grandview-gwinnett",
+    "line": "Joining the swim team costs extra"
+   },
+   {
+    "community": "cedar-forks",
+    "line": "Tennis teams pay to book courts each season"
+   },
+   {
+    "community": "bradshaw-farm",
+    "line": "Pay less to join the summer swim team"
+   },
+   {
+    "community": "inverness",
+    "line": "You pay extra for the swim team"
+   }
+  ]
+ },
+ {
+  "card": 12,
+  "label": "租会所办活动要付钱",
+  "community": "avocet",
+  "community_id": "028c1389-f11f-473b-9462-231bf442baee",
+  "answer": "eff59c4de7158ed4",
+  "side": "watch",
+  "place": 2,
+  "line": "You pay extra to rent the clubhouse",
+  "same": 83,
+  "classes": [
+   "book_fee"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "wisteria-place",
+    "line": "Some parties at the pavilion cost extra"
+   },
+   {
+    "community": "amberton",
+    "line": "You pay extra to book the clubhouse"
+   },
+   {
+    "community": "oakleigh",
+    "line": "You pay to host a clubhouse party"
+   },
+   {
+    "community": "medlock-bridge",
+    "line": "You pay to book the clubhouse privately"
+   }
+  ]
+ },
+ {
+  "card": 13,
+  "label": "别的小项收费：储物间、搬家费、菜地、访客手环",
+  "community": "park-central",
+  "community_id": "71cb1d7f-e240-4c2d-b83d-eff447cadd5d",
+  "answer": "c1bf13875e16482d",
+  "side": "watch",
+  "place": 2,
+  "line": "You pay extra for storage",
+  "same": 88,
+  "classes": [
+   "extra_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "huntcliff",
+    "line": "Renters pay extra to use the river area"
+   },
+   {
+    "community": "talking-rock-creek-resort",
+    "line": "You pay extra to store a boat or RV"
+   },
+   {
+    "community": "berkeley-lake",
+    "line": "Pay for a garden plot by the lake"
+   },
+   {
+    "community": "ashborough-village",
+    "line": "You can rent a spot for your trailer"
+   }
+  ]
+ },
+ {
+  "card": 14,
+  "label": "HOA 费怎么交：手续费、折扣、自动续费",
+  "community": "barrington-trace",
+  "community_id": "af7e5fba-ee86-42d9-8640-cc2ff1321def",
+  "answer": "2611d26a8b42d8e5",
+  "side": "watch",
+  "place": 4,
+  "line": "You pay extra to pay dues online",
+  "same": 35,
+  "classes": [
+   "pay_how"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 26,
+  "shown": [
+   {
+    "community": "east-spring-lake",
+    "line": "You pay extra to pay HOA dues online"
+   },
+   {
+    "community": "north-springs",
+    "line": "Dues the seller paid still cover you"
+   },
+   {
+    "community": "lavista",
+    "line": "Membership costs more after June 1"
+   },
+   {
+    "community": "springlake",
+    "line": "Pay yearly to join the neighborhood group"
+   }
+  ]
+ },
+ {
+  "card": 15,
+  "label": "俱乐部或泳池要排队、名额满了",
+  "community": "oak-grove-2",
+  "community_id": "ab1d82e0-f7bf-4ecc-b740-28c5eca37889",
+  "answer": "de94779dcb71df4b",
+  "side": "watch",
+  "place": 0,
+  "line": "You may wait two years to use the pool",
+  "same": 32,
+  "classes": [
+   "club_wait"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "meadowcliff",
+    "line": "You may wait 2 to 3 years to join the club"
+   },
+   {
+    "community": "cedar-forks",
+    "line": "The swim and tennis club filled up for 2026"
+   },
+   {
+    "community": "inman-park",
+    "line": "You can't join the pool waitlist right now"
+   },
+   {
+    "community": "lake-dow-north",
+    "line": "You get priority to join Lake Dow Club"
+   }
+  ]
+ },
+ {
+  "card": 16,
+  "label": "俱乐部某一档会员的细则",
+  "community": "polo-golf-country-club",
+  "community_id": "8656471d-16a9-414f-8fa6-df0b848a76ca",
+  "answer": "b6d6eb702b86dd86",
+  "side": "watch",
+  "place": 1,
+  "line": "One golf membership rules out Saturdays",
+  "same": 56,
+  "classes": [
+   "club_terms"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "the-country-club-of-the-south",
+    "line": "You need a golf membership to play"
+   },
+   {
+    "community": "lindmoor-woods",
+    "line": "The seller’s club membership can’t be yours"
+   },
+   {
+    "community": "north-point-2",
+    "line": "You pay to bring guests to the pool"
+   },
+   {
+    "community": "stocktons-mill",
+    "line": "Only one HOA membership per rental home"
+   }
+  ]
+ },
+ {
+  "card": 17,
+  "label": "最多百分之几的房子能出租",
+  "community": "riverwalk-2",
+  "community_id": "b20b9fdb-cf58-4d77-84d2-6cc85eb1af2b",
+  "answer": "cffb0bcc47cf2b55",
+  "side": "watch",
+  "place": 0,
+  "line": "Only 10% of homes can be rented out",
+  "same": 62,
+  "classes": [
+   "rent_cap"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "alcovy-village",
+    "line": "Only 1 in 5 homes can be rented out"
+   },
+   {
+    "community": "element",
+    "line": "Only 1 in 4 homes can be rented out"
+   },
+   {
+    "community": "whitehall-roswell",
+    "line": "Only 1 in 10 homes can be rented out"
+   },
+   {
+    "community": "willowcrest",
+    "line": "One section could cap rentals at 10%"
+   }
+  ]
+ },
+ {
+  "card": 18,
+  "label": "最短租期、不能做短租",
+  "community": "avensong",
+  "community_id": "ff0c3ce8-9319-473b-8712-89ee9218bcb0",
+  "answer": "e6b41e4f5ec935c4",
+  "side": "watch",
+  "place": 0,
+  "line": "You can't rent it out for under 6 months",
+  "same": 85,
+  "classes": [
+   "rent_term"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "wellstone-at-middlecreek",
+    "line": "First leases under a year need HOA approval"
+   },
+   {
+    "community": "eclipse-a-master-condo",
+    "line": "Shorter leases need approval under a year"
+   },
+   {
+    "community": "sibley-forest",
+    "line": "Rent out your home for at least 6 months"
+   },
+   {
+    "community": "heritage-at-roswell",
+    "line": "Your first lease must last 1 to 2 years"
+   }
+  ]
+ },
+ {
+  "card": 19,
+  "label": "出租要 HOA 批准",
+  "community": "the-collection-at-perimeter-park",
+  "community_id": "1ea3df3b-5339-4d0d-8944-8cfd69bc8314",
+  "answer": "15e9714ea4984e96",
+  "side": "watch",
+  "place": 0,
+  "line": "You need HOA approval to rent it out",
+  "same": 109,
+  "classes": [
+   "rent_ok"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 4,
+  "shown": [
+   {
+    "community": "wellington",
+    "line": "You pay yearly to rent out your home"
+   },
+   {
+    "community": "creekstone-estates",
+    "line": "You can only rent out the whole home"
+   },
+   {
+    "community": "windward",
+    "line": "Renters risk eviction for repeat violations"
+   },
+   {
+    "community": "morgan-s-crossing",
+    "line": "Tell the HOA whenever you rent out your home"
+   }
+  ]
+ },
+ {
+  "card": 20,
+  "label": "出租没有限制",
+  "community": "hampton-woods",
+  "community_id": "d9531d4d-7f07-461f-8260-8b2cb2af1266",
+  "answer": "84d830f742a73a99",
+  "side": "good",
+  "place": 0,
+  "line": "The HOA lets you rent your home out",
+  "same": 12,
+  "classes": [
+   "rent_free"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "chestnut-creek",
+    "line": "The HOA lists no limits on renting out"
+   },
+   {
+    "community": "spicers-grove",
+    "line": "Published rules set no cap on rental homes"
+   },
+   {
+    "community": "abbington",
+    "line": "Rules don't cap the number of rental homes"
+   },
+   {
+    "community": "ballentine-pointe",
+    "line": "No limit on how many homes can be rented"
+   }
+  ]
+ },
+ {
+  "card": 21,
+  "label": "加不加入 HOA 自己决定",
+  "community": "north-landing",
+  "community_id": "f7fd81e9-7a94-473d-ae46-14c542477004",
+  "answer": "821dc866debd690a",
+  "side": "good",
+  "place": 0,
+  "line": "You can choose whether to join the HOA",
+  "same": 62,
+  "classes": [
+   "join_choice"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "hammond-hills",
+    "line": "You choose whether to pay annual dues"
+   },
+   {
+    "community": "parks-of-stonecrest",
+    "line": "Joining the neighborhood group costs extra"
+   },
+   {
+    "community": "barrington",
+    "line": "You can choose whether to pay HOA dues"
+   },
+   {
+    "community": "north-druid-woods",
+    "line": "Joining the neighbourhood group is optional"
+   }
+  ]
+ },
+ {
+  "card": 22,
+  "label": "交会费的人才有的待遇",
+  "community": "rivergate",
+  "community_id": "f3e09edc-9c6b-4354-b6e9-5e2b6dec4432",
+  "answer": "69e3b80f1bd19390",
+  "side": "watch",
+  "place": 0,
+  "line": "You must join the HOA for some parties",
+  "same": 58,
+  "classes": [
+   "member_perk"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "lake-colony",
+    "line": "No membership means no pool access"
+   },
+   {
+    "community": "ashview-heights",
+    "line": "Group members can suggest local projects"
+   },
+   {
+    "community": "barrington",
+    "line": "The HOA asks you to pay dues before help"
+   },
+   {
+    "community": "north-buckhead",
+    "line": "Members get 10% off native plants"
+   }
+  ]
+ },
+ {
+  "card": 23,
+  "label": "谁能投票、什么事要投票",
+  "community": "west-end",
+  "community_id": "3899637e-3dc0-43b2-a02b-a6fde43c5927",
+  "answer": "5c6c81dc45440d05",
+  "side": "watch",
+  "place": 3,
+  "line": "Pay dues to vote in the neighborhood group",
+  "same": 40,
+  "classes": [
+   "vote"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "ashview-heights",
+    "line": "You have to attend meetings to vote"
+   },
+   {
+    "community": "camden-pond",
+    "line": "You vote on dues hikes above inflation"
+   },
+   {
+    "community": "stratford-3",
+    "line": "Pay HOA dues to vote at the annual meeting"
+   },
+   {
+    "community": "capitol-view",
+    "line": "Attend two meetings to vote for the board"
+   }
+  ]
+ },
+ {
+  "card": 24,
+  "label": "有一片房子要交两份 HOA",
+  "community": "nesbit-lakes",
+  "community_id": "4049e5f5-c1d2-4bc7-a2e0-2963721a3cf1",
+  "answer": "d671ca72cde49de4",
+  "side": "watch",
+  "place": 1,
+  "line": "In one section, you pay two HOAs",
+  "same": 37,
+  "classes": [
+   "two_hoas"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 7,
+  "shown": [
+   {
+    "community": "fripp-island",
+    "line": "Some homes have a second HOA"
+   },
+   {
+    "community": "white-columns",
+    "line": "The gated area has its own HOA"
+   },
+   {
+    "community": "centennial-lakes",
+    "line": "One section has its own HOA"
+   },
+   {
+    "community": "weston",
+    "line": "Townhomes have their own HOA too"
+   }
+  ]
+ },
+ {
+  "card": 25,
+  "label": "HOA 借钱、大修、官司",
+  "community": "city-heights",
+  "community_id": "64c8c5ad-2eef-4f34-b88b-93bbc0728d4e",
+  "answer": "8428f8bc62259995",
+  "side": "watch",
+  "place": 0,
+  "line": "The HOA borrowed money for major repairs",
+  "same": 22,
+  "classes": [
+   "hoa_money"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "raintree-forest-marietta",
+    "line": "Some of your dues go toward big repairs"
+   },
+   {
+    "community": "stillwater-springs",
+    "line": "23 of 82 HOA accounts were overdue"
+   },
+   {
+    "community": "carlyle-heights",
+    "line": "You may take over repair payments"
+   },
+   {
+    "community": "st-michaels-bay",
+    "line": "There's a dispute over who can use the dock"
+   }
+  ]
+ },
+ {
+  "card": 26,
+  "label": "晚上不能停街上",
+  "community": "providence-club",
+  "community_id": "94316269-2045-45b4-91ca-fa5199565036",
+  "answer": "e62f83a0f68f6363",
+  "side": "watch",
+  "place": 4,
+  "line": "You can't park on the street overnight",
+  "same": 97,
+  "classes": [
+   "street_parking"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "glencree",
+    "line": "You usually can't park on the street"
+   },
+   {
+    "community": "willow-run-johns-creek",
+    "line": "You can park on the street for 4 hours max"
+   },
+   {
+    "community": "ruisseau",
+    "line": "Park on the street only in marked spots"
+   },
+   {
+    "community": "ballentine-pointe",
+    "line": "You can't park on the street"
+   }
+  ]
+ },
+ {
+  "card": 27,
+  "label": "访客车位、固定车位、比赛日停车",
+  "community": "wyndham",
+  "community_id": "c2b53ecf-07e6-44ab-859f-14c1c8cbb495",
+  "answer": "ae84ddf88ed7eebf",
+  "side": "watch",
+  "place": 3,
+  "line": "Guests can use visitor spots 7 days a month",
+  "same": 115,
+  "classes": [
+   "parking_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "riverwalk-2",
+    "line": "You can't park in guest spaces"
+   },
+   {
+    "community": "clairmont-heights",
+    "line": "There are few places to park at Melton Park"
+   },
+   {
+    "community": "the-view-at-shiloh-ridge",
+    "line": "You need permission to park at the clubhouse"
+   },
+   {
+    "community": "sterling-of-dunwoody-condominium-parcel-one",
+    "line": "You can park out of the rain"
+   }
+  ]
+ },
+ {
+  "card": 28,
+  "label": "船、房车、工作车停哪里",
+  "community": "summer-grove",
+  "community_id": "224e56da-7e6a-404a-b1e2-3c0abf132eb7",
+  "answer": "2a57579c5aa6f6fe",
+  "side": "watch",
+  "place": 3,
+  "line": "Keep boats and RVs in your garage",
+  "same": 147,
+  "classes": [
+   "boats_rvs"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "wisteria-place",
+    "line": "Some homes must keep RVs out of sight"
+   },
+   {
+    "community": "hillside-manor",
+    "line": "You can't park a boat, trailer or RV here"
+   },
+   {
+    "community": "cherry-lake",
+    "line": "Two sections limit roadside boat parking"
+   },
+   {
+    "community": "morgan-s-crossing",
+    "line": "Keep boats and trailers inside a garage"
+   }
+  ]
+ },
+ {
+  "card": 29,
+  "label": "围栏的材料、高度、位置",
+  "community": "arden-lake",
+  "community_id": "543876f8-c778-42a5-b3e1-b75434b91994",
+  "answer": "26935487e22a5a69",
+  "side": "watch",
+  "place": 3,
+  "line": "You can't put up a chain-link fence",
+  "same": 118,
+  "classes": [
+   "fence"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "monticello-park",
+    "line": "Fences must stay near the back of the house"
+   },
+   {
+    "community": "ellison-square",
+    "line": "Plans show a fence by neighboring homes"
+   },
+   {
+    "community": "kensley",
+    "line": "Your fence must be black with four rails"
+   },
+   {
+    "community": "great-sky",
+    "line": "Your fence usually has to stay out back"
+   }
+  ]
+ },
+ {
+  "card": 30,
+  "label": "房子外面不能装什么",
+  "community": "woodlands-at-chateau-elan",
+  "community_id": "27938844-c842-45b2-82c0-12c64df9a094",
+  "answer": "fc3b7714448f9dc7",
+  "side": "watch",
+  "place": 3,
+  "line": "You can't install solar panels",
+  "same": 52,
+  "classes": [
+   "outside_ban"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "leafmore-hills",
+    "line": "If you rebuild, the roof can't top 28 feet"
+   },
+   {
+    "community": "chandler-grove",
+    "line": "You can't have a separate workshop"
+   },
+   {
+    "community": "weatherstone-2",
+    "line": "You can’t put up a shed"
+   },
+   {
+    "community": "conner-farm",
+    "line": "You can't use vinyl or aluminum siding"
+   }
+  ]
+ },
+ {
+  "card": 31,
+  "label": "房子外面必须怎么打理",
+  "community": "milton-overlook",
+  "community_id": "1c9f5f05-d767-4808-815f-2611aec94120",
+  "answer": "9dbbdc8994c7a938",
+  "side": "watch",
+  "place": 4,
+  "line": "You must add fresh mulch twice a year",
+  "same": 46,
+  "classes": [
+   "outside_duty"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "soleil-summit-chase",
+    "line": "You must repaint your home every 10 years"
+   },
+   {
+    "community": "weatherstone-conyers",
+    "line": "Front window coverings must be white"
+   },
+   {
+    "community": "estates-at-cameron-manor",
+    "line": "Roofs and paving can't top 45% of your lot"
+   },
+   {
+    "community": "kensley",
+    "line": "You must replace plants in your yard"
+   }
+  ]
+ },
+ {
+  "card": 32,
+  "label": "泳池、球场、公共区域的使用规则",
+  "community": "wellesley-woodstock",
+  "community_id": "f2c669f9-1453-4e24-956f-db30e38a778c",
+  "answer": "c814c55f7e1a5557",
+  "side": "watch",
+  "place": 2,
+  "line": "You can bring 5 pool guests per household",
+  "same": 115,
+  "classes": [
+   "shared_rules"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 4,
+  "shown": [
+   {
+    "community": "norris-lake",
+    "line": "Your household can bring 8 guests a day"
+   },
+   {
+    "community": "oak-creek-estates",
+    "line": "You can't swim as a member's guest"
+   },
+   {
+    "community": "pennbrooke",
+    "line": "Only owners and their guests can swim"
+   },
+   {
+    "community": "deerlake",
+    "line": "You can bring up to 6 guests to the pool"
+   }
+  ]
+ },
+ {
+  "card": 33,
+  "label": "养狗有数量或体重限制",
+  "community": "grandview-atlanta",
+  "community_id": "6632f3b5-8f6d-4bad-9699-41ec0d849462",
+  "answer": "f77fce6f73e98fbc",
+  "side": "watch",
+  "place": 2,
+  "line": "You can't keep a dog over 20 pounds",
+  "same": 24,
+  "classes": [
+   "pets_limit"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "peachtree-walk-atlanta",
+    "line": "You can keep only one dog per condo"
+   },
+   {
+    "community": "whitehawk",
+    "line": "You can have at most two pets per home"
+   },
+   {
+    "community": "mainstreet",
+    "line": "You can keep up to three pets per home"
+   },
+   {
+    "community": "seasons-at-pendergrass",
+    "line": "You can keep up to two dogs per home"
+   }
+  ]
+ },
+ {
+  "card": 34,
+  "label": "不能养鸡、遛狗要牵绳",
+  "community": "bethelview-downs",
+  "community_id": "53e4796f-9d31-4cd9-8c3f-bc0703f37987",
+  "answer": "a0697449ec513a7f",
+  "side": "watch",
+  "place": 4,
+  "line": "You can't keep backyard chickens",
+  "same": 34,
+  "classes": [
+   "pets_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "spring-ridge",
+    "line": "Pets left alone outside need a fence"
+   },
+   {
+    "community": "pine-lake",
+    "line": "No pets on the beach or in the lake"
+   },
+   {
+    "community": "avalon-hills",
+    "line": "One section bans livestock and chicken coops"
+   },
+   {
+    "community": "m-west-ii",
+    "line": "Dogs can run off leash in the preserve"
+   }
+  ]
+ },
+ {
+  "card": 35,
+  "label": "还能买到新房",
+  "community": "jackson-landing",
+  "community_id": "cc824fda-2684-42af-a2df-b7ada1dea63e",
+  "answer": "40a3c8c72c273bc7",
+  "side": "watch",
+  "place": 1,
+  "line": "You can still buy a brand-new home",
+  "same": 100,
+  "classes": [
+   "new_for_sale"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 38,
+  "shown": [
+   {
+    "community": "old-salem-crossing",
+    "line": "You can still buy a brand-new townhome"
+   },
+   {
+    "community": "mallards-landing",
+    "line": "You can still buy a new home here"
+   },
+   {
+    "community": "hillshire-commons",
+    "line": "Buy before a home is built or move in now"
+   },
+   {
+    "community": "cooks-farm-woodstock",
+    "line": "You can move into a new home right away"
+   }
+  ]
+ },
+ {
+  "card": 36,
+  "label": "建商卖完了，只能买二手",
+  "community": "buckley",
+  "community_id": "30e9544b-f2ca-4638-9923-9be3673522df",
+  "answer": "a20cc3d409503ad7",
+  "side": "watch",
+  "place": 0,
+  "line": "You can only buy from an existing owner",
+  "same": 30,
+  "classes": [
+   "sold_out"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 49,
+  "shown": [
+   {
+    "community": "kyle-farm",
+    "line": "You can't buy directly from the builder"
+   },
+   {
+    "community": "manning-on-the-square",
+    "line": "You'll need to buy from an owner"
+   },
+   {
+    "community": "somerset-at-veterans-memorial",
+    "line": "You can't buy a new home from the builder"
+   },
+   {
+    "community": "hidden-springs",
+    "line": "No townhomes are left to build"
+   }
+  ]
+ },
+ {
+  "card": 37,
+  "label": "小区里还在盖房",
+  "community": "magnolia-villas",
+  "community_id": "fae186ca-f158-460b-bb1c-8f7982a3a723",
+  "answer": "4664022a8cc83593",
+  "side": "watch",
+  "place": 1,
+  "line": "Homes are still being built here",
+  "same": 84,
+  "classes": [
+   "still_building"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "madison-at-buice-lake",
+    "line": "New homes are still going up around you"
+   },
+   {
+    "community": "southern-hills",
+    "line": "New homes are still being built here"
+   },
+   {
+    "community": "old-mill",
+    "line": "Work on 40 new townhomes was underway"
+   },
+   {
+    "community": "twin-lakes-2",
+    "line": "New homes are still going up"
+   }
+  ]
+ },
+ {
+  "card": 38,
+  "label": "某条街、某几套房什么时候盖完",
+  "community": "the-estates-at-gainesville-township",
+  "community_id": "17dc2539-e7c0-4cb7-a647-d4ad3e88a913",
+  "answer": "6fe85d8072af5f25",
+  "side": "watch",
+  "place": 1,
+  "line": "Homes are going up on Harbor Ridge Pass",
+  "same": 89,
+  "classes": [
+   "building_spot"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "stiles-rd",
+    "line": "51 more townhomes are being added"
+   },
+   {
+    "community": "edinburgh",
+    "line": "A new home was approved on Grimsby Court"
+   },
+   {
+    "community": "presley-farm",
+    "line": "Part of the neighbourhood is being built"
+   },
+   {
+    "community": "oak-haven",
+    "line": "All the planned homes are finished"
+   }
+  ]
+ },
+ {
+  "card": 39,
+  "label": "旁边要盖新的住宅",
+  "community": "weatherstone-conyers",
+  "community_id": "f87a0665-16a1-4463-90aa-a87002dcd7d4",
+  "answer": "d5adc997975bbbff",
+  "side": "watch",
+  "place": 1,
+  "line": "38 townhomes are planned next door",
+  "same": 111,
+  "classes": [
+   "near_homes"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "bouldercrest-acres",
+    "line": "New homes could go up on Gresham Road"
+   },
+   {
+    "community": "hidden-hills-2",
+    "line": "230 homes proposed on the old golf course"
+   },
+   {
+    "community": "lejardin",
+    "line": "867 more homes could be built here"
+   },
+   {
+    "community": "red-oak-park",
+    "line": "104 homes proposed on Lower Roswell Road"
+   }
+  ]
+ },
+ {
+  "card": 40,
+  "label": "附近的路要拓宽、修路口",
+  "community": "heritage-park",
+  "community_id": "bbc536b7-faee-4be4-a938-146afd049265",
+  "answer": "af13f4d01b0d37fc",
+  "side": "watch",
+  "place": 0,
+  "line": "The city plans to widen Ben Hill Road",
+  "same": 65,
+  "classes": [
+   "near_roads"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "senators-ridge",
+    "line": "Plans call for a wider Dabbs Bridge Road"
+   },
+   {
+    "community": "west-town",
+    "line": "Atlanta plans to widen Huff Road"
+   },
+   {
+    "community": "tallant-farms",
+    "line": "You may get a sidewalk to the town center"
+   },
+   {
+    "community": "overlook-at-old-atlanta",
+    "line": "Widening Old Atlanta Rd would use HOA land"
+   }
+  ]
+ },
+ {
+  "card": 41,
+  "label": "要修步道、公园",
+  "community": "creekside-landing",
+  "community_id": "b604f0c0-e5b0-46b4-8e0a-5d2da55c7877",
+  "answer": "9350b691270ef689",
+  "side": "good",
+  "place": 0,
+  "line": "A trail is planned through the neighborhood",
+  "same": 104,
+  "classes": [
+   "near_trails"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "brookhaven-fields",
+    "line": "A new path to MARTA has funding"
+   },
+   {
+    "community": "horizon-at-laurel-canyon",
+    "line": "A trail could connect you to Great Sky"
+   },
+   {
+    "community": "dunwoody-forest-brookhaven",
+    "line": "Plans for a paved park path were dropped"
+   },
+   {
+    "community": "hunter-hills",
+    "line": "A wetland is planned along the creek"
+   }
+  ]
+ },
+ {
+  "card": 42,
+  "label": "附近要建商场、养老院、信号塔这类",
+  "community": "broadmoor",
+  "community_id": "ae150d38-cde9-4814-9917-d797385117a7",
+  "answer": "1b7d4b673f1bd9bf",
+  "side": "watch",
+  "place": 0,
+  "line": "An assisted living home may go up next door",
+  "same": 64,
+  "classes": [
+   "near_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "bridgetowne",
+    "line": "A new town center is planned nearby"
+   },
+   {
+    "community": "park-meadows",
+    "line": "Drive-through speakers are allowed next door"
+   },
+   {
+    "community": "madison-at-buice-lake",
+    "line": "Shops and restaurants are planned next door"
+   },
+   {
+    "community": "camp-creek-village",
+    "line": "Shops and places to eat are in the plan"
+   }
+  ]
+ },
+ {
+  "card": 43,
+  "label": "几年前的提案，不知道后来怎样",
+  "community": "brighton-park-hoschton",
+  "community_id": "e0689b0e-294c-40cb-aa97-014a7c853297",
+  "answer": "29bb29a44e5d1765",
+  "side": "watch",
+  "place": 0,
+  "line": "37 new homes could go up across the road",
+  "same": 29,
+  "classes": [
+   "near_homes",
+   "near_roads",
+   "near_trails",
+   "near_other"
+  ],
+  "flag": "old",
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "waterford-commons",
+    "line": "Plans called for 144 townhomes nearby"
+   },
+   {
+    "community": "parks-of-stonecrest",
+    "line": "A fire station is planned next door"
+   },
+   {
+    "community": "emerald-estates",
+    "line": "More could be built across the road"
+   },
+   {
+    "community": "hedgerows",
+    "line": "Up to 295 homes got the OK next door"
+   }
+  ]
+ },
+ {
+  "card": 44,
+  "label": "边上是高速或公路",
+  "community": "margaret-mitchell",
+  "community_id": "108f4462-93a7-4895-bc65-12d5ea2a1526",
+  "answer": "af2c9cbc6dfb8d9a",
+  "side": "watch",
+  "place": 0,
+  "line": "I-75 borders the neighbourhood",
+  "same": 132,
+  "classes": [
+   "highway_edge"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "atlantic-station",
+    "line": "I-75/85 runs along the neighborhood's edge"
+   },
+   {
+    "community": "morning-creek-forest",
+    "line": "You'd live near I-85"
+   },
+   {
+    "community": "loring-heights",
+    "line": "You live between I-75 and Northside Drive"
+   },
+   {
+    "community": "sierra-lake",
+    "line": "Matt Highway runs along one edge"
+   }
+  ]
+ },
+ {
+  "card": 45,
+  "label": "边上是主路",
+  "community": "riviere",
+  "community_id": "2aef24aa-6607-4adf-b96b-2a9574c078c6",
+  "answer": "609685f4379cd73c",
+  "side": "watch",
+  "place": 0,
+  "line": "The neighbourhood borders a major road",
+  "same": 161,
+  "classes": [
+   "main_road_edge"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 4,
+  "shown": [
+   {
+    "community": "barrett-greene-parkview",
+    "line": "Barrett Parkway runs along one edge"
+   },
+   {
+    "community": "peachtree-station",
+    "line": "Some homes face a major road"
+   },
+   {
+    "community": "seven-hills",
+    "line": "You live near a four-lane road"
+   },
+   {
+    "community": "inman-park",
+    "line": "DeKalb Avenue runs along the south side"
+   }
+  ]
+ },
+ {
+  "card": 46,
+  "label": "边上是一条普通的路",
+  "community": "statham-place",
+  "community_id": "03a4366a-58de-4f61-9c1b-9426a2bbe83a",
+  "answer": "9122e96e0e7325a9",
+  "side": "watch",
+  "place": 0,
+  "line": "The neighbourhood borders Dooley Town Road",
+  "same": 100,
+  "classes": [
+   "plain_road_edge"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 6,
+  "shown": [
+   {
+    "community": "bailey-fence",
+    "line": "The neighborhood borders two roads"
+   },
+   {
+    "community": "chimney-creek",
+    "line": "The neighborhood borders Pisgah Road"
+   },
+   {
+    "community": "orchards-of-east-cherokee",
+    "line": "The neighborhood is on Hickory Road"
+   },
+   {
+    "community": "spring-meadows",
+    "line": "The neighborhood runs along Stringer Road"
+   }
+  ]
+ },
+ {
+  "card": 47,
+  "label": "从哪条路开进小区",
+  "community": "stiles-rd",
+  "community_id": "10a3bf38-08d5-4b6a-a969-aa5999294a72",
+  "answer": "21e9422a22a58a20",
+  "side": "watch",
+  "place": 2,
+  "line": "You enter from Harrison Road",
+  "same": 130,
+  "classes": [
+   "enter_from"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 4,
+  "shown": [
+   {
+    "community": "briarwood-cumming",
+    "line": "Enter the neighborhood from Dr Bramblett Rd"
+   },
+   {
+    "community": "ivey-township",
+    "line": "You enter from Gulledge Road"
+   },
+   {
+    "community": "overlook-at-marina-bay",
+    "line": "You enter from Cool Springs Road"
+   },
+   {
+    "community": "daniel-park",
+    "line": "You pull straight onto State Route 324"
+   }
+  ]
+ },
+ {
+  "card": 48,
+  "label": "只有一个出入口",
+  "community": "avenbrook",
+  "community_id": "bfa5520e-34a9-4de2-9b93-b729883d589b",
+  "answer": "039dd48e4ef241e7",
+  "side": "watch",
+  "place": 0,
+  "line": "There's only one road in and out",
+  "same": 41,
+  "classes": [
+   "one_way_in"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "overlook-at-peachtree-corners",
+    "line": "Plans show just one way in"
+   },
+   {
+    "community": "roxwood-park",
+    "line": "There's only one way in and out"
+   },
+   {
+    "community": "river-walk-place",
+    "line": "Only one way in is planned"
+   },
+   {
+    "community": "edenglen",
+    "line": "Plans show one way in and out"
+   }
+  ]
+ },
+ {
+  "card": 49,
+  "label": "门口的红绿灯、转弯道、私家路",
+  "community": "glencree",
+  "community_id": "3ccf8d3e-2aca-4f32-9bb6-ed5f626bb260",
+  "answer": "685323a120a5e0ca",
+  "side": "watch",
+  "place": 4,
+  "line": "There's a traffic light at the entrance",
+  "same": 69,
+  "classes": [
+   "entrance_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 6,
+  "shown": [
+   {
+    "community": "thorngate",
+    "line": "30 mph when the school zone lights flash"
+   },
+   {
+    "community": "sherwood-crossing",
+    "line": "You live on private streets"
+   },
+   {
+    "community": "towns-at-webb-gin",
+    "line": "You share an entrance with apartments"
+   },
+   {
+    "community": "griffin-manor",
+    "line": "Seven streets are now public roads"
+   }
+  ]
+ },
+ {
+  "card": 50,
+  "label": "外来的车会不会穿过小区",
+  "community": "wyntree",
+  "community_id": "757e0981-1044-4999-9cdf-45371c8208f1",
+  "answer": "848256acfcda1d31",
+  "side": "watch",
+  "place": 0,
+  "line": "Drivers can cut through the neighbourhood",
+  "same": 53,
+  "classes": [
+   "through_cars"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "cutters-mill",
+    "line": "Plans to slow cars on Mulberry Lane"
+   },
+   {
+    "community": "tuxedo-park",
+    "line": "You drive over bumps on two streets"
+   },
+   {
+    "community": "brookfield-country-club",
+    "line": "Drivers speed and take shortcuts here"
+   },
+   {
+    "community": "wyngate-at-towne-lake",
+    "line": "Cars pass through on Wyngate Parkway"
+   }
+  ]
+ },
+ {
+  "card": 51,
+  "label": "边上有铁路",
+  "community": "pittsburgh",
+  "community_id": "46df43da-b5c4-4e0a-a2f8-fb5d7e1bfb89",
+  "answer": "7be695eabfb559c7",
+  "side": "watch",
+  "place": 2,
+  "line": "Train tracks run along the east side",
+  "same": 54,
+  "classes": [
+   "rail"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "lenox-place",
+    "line": "Train tracks run along the south side"
+   },
+   {
+    "community": "south-on-main-woodstock",
+    "line": "Train tracks run beside Main Street"
+   },
+   {
+    "community": "home-park",
+    "line": "You live next to a rail yard"
+   },
+   {
+    "community": "river-park",
+    "line": "A railroad borders the neighbourhood"
+   }
+  ]
+ },
+ {
+  "card": 52,
+  "label": "旁边有填埋场、污水站、工业地",
+  "community": "carver-hills",
+  "community_id": "c2f50d6f-c6b8-4caa-8f39-b12a7462b316",
+  "answer": "5d85e2f6895bcb2b",
+  "side": "watch",
+  "place": 0,
+  "line": "A closed landfill is across the creek",
+  "same": 48,
+  "classes": [
+   "industry"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "jacob-s-farm",
+    "line": "There's a pump station on Gail Pond Drive"
+   },
+   {
+    "community": "egan-park",
+    "line": "You live a mile from Atlanta's airport"
+   },
+   {
+    "community": "edenwood",
+    "line": "A sewer pipe runs along the creek"
+   },
+   {
+    "community": "jefferson-hills",
+    "line": "There's a sewer pump station here"
+   }
+  ]
+ },
+ {
+  "card": 53,
+  "label": "小区里有地会淹",
+  "community": "deaton-farm",
+  "community_id": "d5a9b4b7-cceb-44ee-80b2-1231e30651f8",
+  "answer": "af9152b27540bf2d",
+  "side": "watch",
+  "place": 1,
+  "line": "Six acres are at risk of flooding",
+  "same": 47,
+  "classes": [
+   "flood"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "creekside-landing-dallas",
+    "line": "Northern lots border a flood zone"
+   },
+   {
+    "community": "villas-at-presley-lake",
+    "line": "Water drains poorly at nearly every home"
+   },
+   {
+    "community": "drew-valley",
+    "line": "Parts of the neighborhood can flood"
+   },
+   {
+    "community": "piedmont-heights",
+    "line": "Land along Clear Creek can flood"
+   }
+  ]
+ },
+ {
+  "card": 54,
+  "label": "只关系到一两户的地形问题",
+  "community": "toney-gardens",
+  "community_id": "52606ca2-593c-415e-957d-9c9d5840554e",
+  "answer": "d659f8df0745159b",
+  "side": "watch",
+  "place": 1,
+  "line": "A creek makes one yard hard to fence",
+  "same": 42,
+  "classes": [
+   "one_lot"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 2,
+  "shown": [
+   {
+    "community": "andover",
+    "line": "Some lots need a 50-foot no-build strip"
+   },
+   {
+    "community": "avensong",
+    "line": "In one section, you may share a side yard"
+   },
+   {
+    "community": "avondale-park-at-mountain-drive",
+    "line": "Trees must screen the west side"
+   },
+   {
+    "community": "greyson-parc",
+    "line": "Don't divert runoff in parts of some yards"
+   }
+  ]
+ },
+ {
+  "card": 55,
+  "label": "地址写的是这个市，实际不归它管",
+  "community": "river-walk-place",
+  "community_id": "4c917342-48b9-46ab-9099-f72fd60aec00",
+  "answer": "8080db76cc1b782c",
+  "side": "watch",
+  "place": 3,
+  "line": "You live outside Lawrenceville city limits",
+  "same": 37,
+  "classes": [
+   "city_line"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "bellehurst",
+    "line": "You live outside Cumming"
+   },
+   {
+    "community": "reflections",
+    "line": "County services depend on your address"
+   },
+   {
+    "community": "saddlebrook-snellville",
+    "line": "Some homes are outside Snellville"
+   },
+   {
+    "community": "willow-creek-4",
+    "line": "Your home could be in Cobb or Cherokee"
+   }
+  ]
+ },
+ {
+  "card": 56,
+  "label": "有名的步道、大公园、河",
+  "community": "north-buckhead",
+  "community_id": "e2c98270-ecd6-4bc1-88e0-a890a5cec16f",
+  "answer": "cdf3d7318c18e828",
+  "side": "good",
+  "place": 2,
+  "line": "Walk or bike on the PATH400 trail",
+  "same": 240,
+  "classes": [
+   "park_named"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "park-towers",
+    "line": "Walk to a park from your building"
+   },
+   {
+    "community": "dupont-commons",
+    "line": "Walk the nearby Whetstone Creek Trail"
+   },
+   {
+    "community": "ozora-lake",
+    "line": "The lake is outside the neighbourhood"
+   },
+   {
+    "community": "adams-park",
+    "line": "Walk all the way around a fishing lake"
+   }
+  ]
+ },
+ {
+  "card": 57,
+  "label": "附近的小公园",
+  "community": "chimney-springs",
+  "community_id": "866acad8-55b2-4233-af91-10a9eb7326a5",
+  "answer": "33d24de57ab342b3",
+  "side": "good",
+  "place": 2,
+  "line": "You have three small parks nearby",
+  "same": 95,
+  "classes": [
+   "park_small"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "springlake",
+    "line": "Two parks here and two more a walk away"
+   },
+   {
+    "community": "dearborn-park-sect-2",
+    "line": "It's a steep walk down to the trail"
+   },
+   {
+    "community": "dearborn-park-sect-2",
+    "line": "Enter the park from Deerwood Drive"
+   },
+   {
+    "community": "cannon-gate",
+    "line": "You live near 25-acre Laurel Park"
+   }
+  ]
+ },
+ {
+  "card": 58,
+  "label": "MARTA、公交",
+  "community": "new-talley-station",
+  "community_id": "6905bab5-c779-4483-a244-dc582bdb797c",
+  "answer": "39a40db474af02ca",
+  "side": "good",
+  "place": 1,
+  "line": "You can walk to the MARTA train",
+  "same": 69,
+  "classes": [
+   "transit"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "adair-park",
+    "line": "Walk straight onto the BeltLine"
+   },
+   {
+    "community": "brookhaven-fields",
+    "line": "Catch a MARTA train in the neighborhood"
+   },
+   {
+    "community": "candler-park",
+    "line": "Take either of two MARTA trains downtown"
+   },
+   {
+    "community": "summerhill-atlanta",
+    "line": "It's about a mile on foot to the train"
+   }
+  ]
+ },
+ {
+  "card": 59,
+  "label": "走路到老城中心、餐馆、商店",
+  "community": "manget",
+  "community_id": "e81ff040-f3e7-4856-a2a0-f7b87c89c4c1",
+  "answer": "dc8bc04207382281",
+  "side": "good",
+  "place": 1,
+  "line": "Walk to Marietta Square",
+  "same": 64,
+  "classes": [
+   "walk_shops"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "berkshire-manor",
+    "line": "Walk to three grocery stores"
+   },
+   {
+    "community": "heritage-at-acworth",
+    "line": "Walk to Main Street for food and shopping"
+   },
+   {
+    "community": "turtle-creek-villas",
+    "line": "You can walk to a gym and shops"
+   },
+   {
+    "community": "manning-on-the-square",
+    "line": "Walk to downtown Alpharetta"
+   }
+  ]
+ },
+ {
+  "card": 60,
+  "label": "附近有店，没说能走到",
+  "community": "the-ivys",
+  "community_id": "3360e7be-b484-469b-a363-cb12d70d2f81",
+  "answer": "c6577a611e293f1c",
+  "side": "good",
+  "place": 0,
+  "line": "You live near the Powers Ferry shops",
+  "same": 102,
+  "classes": [
+   "shops_other"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "1010-midtown",
+    "line": "You live above bars"
+   },
+   {
+    "community": "oakhurst",
+    "line": "Eat or shop around the village park"
+   },
+   {
+    "community": "reynoldstown",
+    "line": "Shop at a Sunday farmers market"
+   },
+   {
+    "community": "orchards-of-stoney-point",
+    "line": "You live half a mile from shops"
+   }
+  ]
+ },
+ {
+  "card": 61,
+  "label": "学校有多近",
+  "community": "townes-at-asbury",
+  "community_id": "1f529ccd-b083-4066-9580-1deb46c6d401",
+  "answer": "b123ff7d4adae802",
+  "side": "good",
+  "place": 0,
+  "line": "An elementary school is 0.3 miles away",
+  "same": 76,
+  "classes": [
+   "school"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "clairmont-place-condo",
+    "line": "Walk to Emory through a tunnel"
+   },
+   {
+    "community": "vickery",
+    "line": "Walk to elementary and middle schools"
+   },
+   {
+    "community": "rosewood-farm",
+    "line": "An elementary school is about ⅓ mile away"
+   },
+   {
+    "community": "arbors-at-richland-creek",
+    "line": "An elementary school is under a mile away"
+   }
+  ]
+ },
+ {
+  "card": 62,
+  "label": "附近有演出、球场、博物馆",
+  "community": "lakewood-heights",
+  "community_id": "22f7a42d-db4b-4337-9adc-049095c45265",
+  "answer": "303f076819e788b3",
+  "side": "good",
+  "place": 2,
+  "line": "Catch outdoor concerts nearby",
+  "same": 56,
+  "classes": [
+   "venue"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "townes-at-south-main",
+    "line": "Walk to outdoor concerts in Kennesaw"
+   },
+   {
+    "community": "the-ridge-at-brumbelow",
+    "line": "The neighbourhood borders a golf club"
+   },
+   {
+    "community": "conley-hills",
+    "line": "Watch bike races for free"
+   },
+   {
+    "community": "halcyon-garden-homes",
+    "line": "The village movie theatre has closed"
+   }
+  ]
+ },
+ {
+  "card": 63,
+  "label": "小区里有高尔夫球场",
+  "community": "chimney-oaks-homer",
+  "community_id": "957e4b6c-71d4-4ad3-93b1-abcb6e6a293c",
+  "answer": "d0005752beda68c6",
+  "side": "good",
+  "place": 0,
+  "line": "Play 18 holes of golf in the neighborhood",
+  "same": 56,
+  "classes": [
+   "golf_here"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "cooper-s-walk",
+    "line": "Your home comes with free golf membership"
+   },
+   {
+    "community": "st-ives",
+    "line": "A private golf course runs through here"
+   },
+   {
+    "community": "bradshaw-farm",
+    "line": "Play golf on a 27-hole course nearby"
+   },
+   {
+    "community": "honey-creek",
+    "line": "You can play golf without joining the club"
+   }
+  ]
+ },
+ {
+  "card": 64,
+  "label": "狗公园",
+  "community": "bennett-farm",
+  "community_id": "f3a5db38-102c-4f97-a964-1f725492d640",
+  "answer": "a17f505062a3d73b",
+  "side": "good",
+  "place": 1,
+  "line": "Take your dog to the neighborhood dog park",
+  "same": 99,
+  "classes": [
+   "dog_park"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "the-enclave-at-whitewater-creek",
+    "line": "Take your dog to a park just for dogs"
+   },
+   {
+    "community": "highland-park-stonecrest",
+    "line": "Use the dog park or play cornhole"
+   },
+   {
+    "community": "the-oaks-at-dawson",
+    "line": "There's a dog park in the neighbourhood"
+   },
+   {
+    "community": "loring-heights",
+    "line": "Take your dog to two fenced areas"
+   }
+  ]
+ },
+ {
+  "card": 65,
+  "label": "公用火炉、烧烤聚会的地方",
+  "community": "haven-at-stanley-road",
+  "community_id": "ea8f2efc-07af-4ea6-a243-b359a6f9d918",
+  "answer": "91bd4281e62f8aed",
+  "side": "good",
+  "place": 4,
+  "line": "Gather around a shared fire pit",
+  "same": 88,
+  "classes": [
+   "fire_pit"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "carmichael-farms",
+    "line": "Get together on a shared lawn"
+   },
+   {
+    "community": "sherwood-crossing",
+    "line": "Meet friends around the fire pit"
+   },
+   {
+    "community": "towne-village-at-suwanee-dam",
+    "line": "There's a shared spot to get together"
+   },
+   {
+    "community": "grant-place",
+    "line": "Sit by a fire at the shared pavilion"
+   }
+  ]
+ },
+ {
+  "card": 66,
+  "label": "公寓楼里的共用设施",
+  "community": "park-regency",
+  "community_id": "26a18a5b-349d-42fc-b2e8-dadc7b6f7a36",
+  "answer": "476c4dd10f540a79",
+  "side": "good",
+  "place": 1,
+  "line": "Your guests can stay in a separate suite",
+  "same": 65,
+  "classes": [
+   "building_perks"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "the-manhattan",
+    "line": "Practice golf indoors in your building"
+   },
+   {
+    "community": "paramount-at-buckhead",
+    "line": "Your building has spa and massage rooms"
+   },
+   {
+    "community": "grandview-atlanta",
+    "line": "Use a shared library and work space"
+   },
+   {
+    "community": "paramount-at-buckhead",
+    "line": "Watch movies in the building's theater"
+   }
+  ]
+ },
+ {
+  "card": 67,
+  "label": "小区自己的湖能钓鱼、划船",
+  "community": "windward",
+  "community_id": "ef8e204b-fc90-4c6e-a58a-8052c4d1e819",
+  "answer": "f99229e12d218c7d",
+  "side": "good",
+  "place": 1,
+  "line": "Use the lake even if you don't live on it",
+  "same": 138,
+  "classes": [
+   "lake_use"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "skylake",
+    "line": "You can fish and kayak on two lakes"
+   },
+   {
+    "community": "berkeley-lake",
+    "line": "Swim off a sandy lake beach"
+   },
+   {
+    "community": "brittany",
+    "line": "There's a year’s wait for a boat rack spot"
+   },
+   {
+    "community": "big-canoe",
+    "line": "Enjoy a sandy beach and slide down a rock"
+   }
+  ]
+ },
+ {
+  "card": 68,
+  "label": "湖里不能做什么",
+  "community": "crabapple-lake-and-parc",
+  "community_id": "6f138997-26a4-4842-bdd8-6ce0d7212f42",
+  "answer": "a85925be5141d811",
+  "side": "watch",
+  "place": 1,
+  "line": "You can’t swim in the lake",
+  "same": 48,
+  "classes": [
+   "lake_ban"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 1,
+  "shown": [
+   {
+    "community": "traditions",
+    "line": "You need permission to swim in the lake"
+   },
+   {
+    "community": "waterside",
+    "line": "No swimming in the lake or private docks"
+   },
+   {
+    "community": "twin-lakes-2",
+    "line": "One boat launch is for motorless boats only"
+   },
+   {
+    "community": "peachtree-heights-east",
+    "line": "You can't swim or boat in the pond"
+   }
+  ]
+ },
+ {
+  "card": 69,
+  "label": "小区自己的步道",
+  "community": "morningbrooke",
+  "community_id": "0b4ac51e-0713-4f2d-8c0c-b0c6d2611bc7",
+  "answer": "c6c96fcfa4f912b8",
+  "side": "good",
+  "place": 1,
+  "line": "You can walk a nature trail close to home",
+  "same": 161,
+  "classes": [
+   "trails"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "bentwater-hoschton",
+    "line": "Take your pet along on the walking trails"
+   },
+   {
+    "community": "lakes-at-cedar-grove",
+    "line": "Walk the trails around five lakes"
+   },
+   {
+    "community": "governors-preserve",
+    "line": "You can hike along the Etowah River"
+   },
+   {
+    "community": "heritage-club",
+    "line": "You can walk around the lakes"
+   }
+  ]
+ },
+ {
+  "card": 70,
+  "label": "有条小溪流过",
+  "community": "twin-creeks",
+  "community_id": "866b09cf-b457-4813-8e61-f11163e957a5",
+  "answer": "f616fcd9aabb5fb5",
+  "side": "good",
+  "place": 0,
+  "line": "A creek runs through the neighbourhood",
+  "same": 49,
+  "classes": [
+   "creek"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "peachtree-hills",
+    "line": "See a creek and waterfall in the park"
+   },
+   {
+    "community": "riverside-walk",
+    "line": "Richland Creek runs along the back"
+   },
+   {
+    "community": "stratford-square",
+    "line": "A stream runs through the neighbourhood"
+   },
+   {
+    "community": "echo-park",
+    "line": "You live next to creekside wetlands"
+   }
+  ]
+ },
+ {
+  "card": 71,
+  "label": "小区自己的绿地、树林",
+  "community": "peachtree-heights-east",
+  "community_id": "43749385-7928-4669-9c14-7a4daa659890",
+  "answer": "70ba2afbc8fe5b58",
+  "side": "good",
+  "place": 0,
+  "line": "Enjoy three private neighborhood parks",
+  "same": 240,
+  "classes": [
+   "green_space"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 5,
+  "shown": [
+   {
+    "community": "adler-springs",
+    "line": "Some homes share a lawn for picnics"
+   },
+   {
+    "community": "mountainbrook",
+    "line": "You live near several ponds"
+   },
+   {
+    "community": "timber-ridge",
+    "line": "Live near protected land along a creek"
+   },
+   {
+    "community": "turtle-cove-monticello",
+    "line": "Some land here must stay open"
+   }
+  ]
+ },
+ {
+  "card": 72,
+  "label": "入口有大门",
+  "community": "steeplechase-hoschton",
+  "community_id": "40f8e52f-7f08-4d92-8eb0-4fcadf4b62d2",
+  "answer": "d0f3aad76b939249",
+  "side": "good",
+  "place": 1,
+  "line": "You enter through a gate",
+  "same": 75,
+  "classes": [
+   "gate"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "parkstone-row",
+    "line": "You live in a gated neighborhood"
+   },
+   {
+    "community": "evanshire",
+    "line": "You live on private streets behind gates"
+   },
+   {
+    "community": "townes-of-auburn",
+    "line": "You enter through gates"
+   },
+   {
+    "community": "the-retreat-at-sterling-on-the-lake",
+    "line": "You live in a gated area with lake access"
+   }
+  ]
+ },
+ {
+  "card": 73,
+  "label": "公用菜园",
+  "community": "atley",
+  "community_id": "fad59b21-1378-466a-abfa-3d67312f22b3",
+  "answer": "ae09803343e53d08",
+  "side": "good",
+  "place": 1,
+  "line": "Grow plants in a shared garden",
+  "same": 58,
+  "classes": [
+   "garden"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "norris-lake",
+    "line": "Grow food in a shared island garden"
+   },
+   {
+    "community": "peachtree-hills",
+    "line": "Visit the community garden in the park"
+   },
+   {
+    "community": "peachtree-park",
+    "line": "Grow food in a garden that waters itself"
+   },
+   {
+    "community": "harmony-auburn",
+    "line": "Grow your own food in a shared garden"
+   }
+  ]
+ },
+ {
+  "card": 74,
+  "label": "有一部分房子有景观",
+  "community": "lake-dow-north",
+  "community_id": "9a2dca0d-acdc-4462-a5cd-1e92cee7f188",
+  "answer": "499f9d0f3c4f74ee",
+  "side": "good",
+  "place": 0,
+  "line": "Some homes overlook the golf course",
+  "same": 40,
+  "classes": [
+   "views"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "governors-preserve",
+    "line": "Some home sites have mountain views"
+   },
+   {
+    "community": "smoke-rise",
+    "line": "Many homes look out on Stone Mountain"
+   },
+   {
+    "community": "park-place-on-peachtree",
+    "line": "See Atlanta's skyline from the tower"
+   },
+   {
+    "community": "laurel-cove-hoschton",
+    "line": "You can buy a home with a water view"
+   }
+  ]
+ },
+ {
+  "card": 75,
+  "label": "房子本身的特点",
+  "community": "griffin-manor",
+  "community_id": "4f8a31c5-5da2-4671-af97-c28d17e145aa",
+  "answer": "896b621a63456453",
+  "side": "good",
+  "place": 0,
+  "line": "You get more than half an acre of land",
+  "same": 92,
+  "classes": [
+   "home_feature"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 3,
+  "shown": [
+   {
+    "community": "autumn-brook-canton",
+    "line": "Some homes have wooded yards"
+   },
+   {
+    "community": "hawthorne-ridge",
+    "line": "You can pick a yard lined with trees"
+   },
+   {
+    "community": "tribute-lofts-condo",
+    "line": "Some lofts have space to live and work"
+   },
+   {
+    "community": "manchester-brookhaven",
+    "line": "Each home was designed for its own lot"
+   }
+  ]
+ },
+ {
+  "card": 76,
+  "label": "列入国家历史名录的老街区",
+  "community": "collier-heights",
+  "community_id": "0216528b-4e77-4fb5-ae86-b351896e29aa",
+  "answer": "e238823889967e96",
+  "side": "good",
+  "place": 0,
+  "line": "You live in a historic neighborhood",
+  "same": 16,
+  "classes": [
+   "historic"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 5,
+  "shown": [
+   {
+    "community": "sylvan-hills",
+    "line": "Big trees shade the streets and homes"
+   },
+   {
+    "community": "east-of-main",
+    "line": "Pass a historic farmhouse on your way in"
+   },
+   {
+    "community": "buckhead-forest",
+    "line": "You'll live in a historic neighborhood"
+   },
+   {
+    "community": "the-stacks",
+    "line": "You live by two restored mill smokestacks"
+   }
+  ]
+ },
+ {
+  "card": 77,
+  "label": "信箱集中在一处",
+  "community": "avenbrook",
+  "community_id": "bfa5520e-34a9-4de2-9b93-b729883d589b",
+  "answer": "039dd48e4ef241e7",
+  "side": "watch",
+  "place": 2,
+  "line": "You pick up mail at a shared spot",
+  "same": 22,
+  "classes": [
+   "mail"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "duncan-farm",
+    "line": "Pick up your mail at shared mailboxes"
+   },
+   {
+    "community": "somerset-at-riverbrook",
+    "line": "Pick up your mail at a shared mail stop"
+   },
+   {
+    "community": "arrington",
+    "line": "Pick up your mail at a shared spot"
+   },
+   {
+    "community": "dawson-grove",
+    "line": "Pick up mail at shared mailboxes"
+   }
+  ]
+ },
+ {
+  "card": 78,
+  "label": "电线埋在地下",
+  "community": "brierfield",
+  "community_id": "c12cdd7c-d779-4d75-8a03-fe629943db45",
+  "answer": "265cb4dbd2e4900b",
+  "side": "good",
+  "place": 0,
+  "line": "Utility lines run underground",
+  "same": 22,
+  "classes": [
+   "buried_lines"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "estates-at-brushy-fork",
+    "line": "All utility lines must run underground"
+   },
+   {
+    "community": "crestwood-marietta",
+    "line": "Utility lines run underground here"
+   },
+   {
+    "community": "overlook-at-marina-bay",
+    "line": "No overhead wires on your street"
+   },
+   {
+    "community": "greyson-parc",
+    "line": "Power lines and other utilities are buried"
+   }
+  ]
+ },
+ {
+  "card": 79,
+  "label": "垃圾、水电、路灯怎么收费",
+  "community": "silver-ridge-2",
+  "community_id": "a94a1460-e051-4bf6-817a-ef097a671b09",
+  "answer": "588def7228a29ee9",
+  "side": "watch",
+  "place": 1,
+  "line": "You get separate city and county bills",
+  "same": 48,
+  "classes": [
+   "utilities"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 5,
+  "shown": [
+   {
+    "community": "bridle-creek-locust-grove",
+    "line": "One section may pay extra for streetlights"
+   },
+   {
+    "community": "porches-at-mobley-lake",
+    "line": "Plans call for homes to use septic tanks"
+   },
+   {
+    "community": "tuscany-hills",
+    "line": "Some homes are planned with septic tanks"
+   },
+   {
+    "community": "greenmont-walk",
+    "line": "The city takes care of your streets"
+   }
+  ]
+ },
+ {
+  "card": 80,
+  "label": "买了房，地还是租的；转售限价",
+  "community": "park-vue",
+  "community_id": "699c85f5-b85f-4aab-9c57-aea055fa7584",
+  "answer": "c94b31993e1995f6",
+  "side": "watch",
+  "place": 0,
+  "line": "With some homes, you rent the land",
+  "same": 14,
+  "classes": [
+   "land_terms"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "grove-park",
+    "line": "Some homes cap what you gain when you sell"
+   },
+   {
+    "community": "pittsburgh",
+    "line": "Six new townhomes are part of a land trust"
+   },
+   {
+    "community": "marina-bay-on-lanier",
+    "line": "The developer gets first dibs on your lot"
+   },
+   {
+    "community": "marina-bay-on-lanier",
+    "line": "You can't sell your boat space on its own"
+   }
+  ]
+ },
+ {
+  "card": 81,
+  "label": "夏天有游泳队",
+  "community": "maple-ridge",
+  "community_id": "7fd5bfee-ca21-4826-af5a-31a76cb191d6",
+  "answer": "b2b94a3802ef6a9d",
+  "side": "good",
+  "place": 0,
+  "line": "Kids can join a summer swim team",
+  "same": 169,
+  "classes": [
+   "swim_team"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 8,
+  "shown": [
+   {
+    "community": "bridgemill",
+    "line": "There's a neighborhood swim team"
+   },
+   {
+    "community": "kingsley",
+    "line": "You can join a summer swim team"
+   },
+   {
+    "community": "windsor-oaks",
+    "line": "Kids here get first shot at the swim team"
+   },
+   {
+    "community": "neely-farm",
+    "line": "Join the neighborhood swim team"
+   }
+  ]
+ },
+ {
+  "card": 82,
+  "label": "读书会、园艺会这类小组",
+  "community": "saddlebrook-way",
+  "community_id": "df7fe4d5-8998-4cb0-bd6b-ec1e2aeca9e1",
+  "answer": "8df1859108ec1d45",
+  "side": "good",
+  "place": 3,
+  "line": "Join a book club that meets every month",
+  "same": 71,
+  "classes": [
+   "clubs"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "sherwood-forest",
+    "line": "The cocktail club meets every three months"
+   },
+   {
+    "community": "arbor-view",
+    "line": "Play in a neighborhood poker league"
+   },
+   {
+    "community": "coopers-pond",
+    "line": "Join a pool team or a Bunco dice group"
+   },
+   {
+    "community": "winnona-park",
+    "line": "Join a book club or play trivia or pool"
+   }
+  ]
+ },
+ {
+  "card": 83,
+  "label": "一起打扫、做义工",
+  "community": "lake-somerset",
+  "community_id": "956ab9ff-33fa-4e1d-bf07-393e9f1a4afb",
+  "answer": "4124afeb718550d5",
+  "side": "good",
+  "place": 4,
+  "line": "Join the neighborhood cleanup each spring",
+  "same": 66,
+  "classes": [
+   "volunteer"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 5,
+  "shown": [
+   {
+    "community": "huntington-west",
+    "line": "Volunteers welcome you when you move in"
+   },
+   {
+    "community": "mount-vernon-woods",
+    "line": "Find a babysitter or dog walker nearby"
+   },
+   {
+    "community": "berkshire-manor",
+    "line": "Help spruce up the entrances"
+   },
+   {
+    "community": "toney-valley",
+    "line": "Volunteer to help John Evans Legacy Park"
+   }
+  ]
+ },
+ {
+  "card": 84,
+  "label": "全年都有邻里活动",
+  "community": "arden-lake",
+  "community_id": "543876f8-c778-42a5-b3e1-b75434b91994",
+  "answer": "26935487e22a5a69",
+  "side": "good",
+  "place": 3,
+  "line": "Join neighborhood events all year",
+  "same": 173,
+  "classes": [
+   "events_all"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 7,
+  "shown": [
+   {
+    "community": "wingfoot-park",
+    "line": "You can get food from trucks right here"
+   },
+   {
+    "community": "serenbe",
+    "line": "Enjoy food and arts events all year"
+   },
+   {
+    "community": "peachtree-hills",
+    "line": "Join summer picnics and holiday events"
+   },
+   {
+    "community": "jefferson-park",
+    "line": "Go to several events each month"
+   }
+  ]
+ },
+ {
+  "card": 85,
+  "label": "一个具体的年度活动",
+  "community": "hanarry-estates",
+  "community_id": "607715b5-69f4-4db0-8a27-15bd54ae37aa",
+  "answer": "8daf06af51e055ba",
+  "side": "good",
+  "place": 2,
+  "line": "Watch the Fourth of July parade",
+  "same": 121,
+  "classes": [
+   "event_one"
+  ],
+  "flag": null,
+  "off": false,
+  "off_already": 6,
+  "shown": [
+   {
+    "community": "reynoldstown",
+    "line": "Enjoy live music at a yearly festival"
+   },
+   {
+    "community": "weston",
+    "line": "Go from home to home for a holiday dinner"
+   },
+   {
+    "community": "ashebrooke",
+    "line": "See holiday lights for charity each year"
+   },
+   {
+    "community": "lake-dow-north",
+    "line": "Enjoy a lakeside barbecue every summer"
+   }
+  ]
+ },
+ {
+  "card": 86,
+  "label": "网球联赛（一提到网球就被拿掉）",
+  "community": "bright-water",
+  "community_id": "41a1041a-88bf-46fa-a81d-4e27d86152db",
+  "answer": "a67662b0ba31e82d",
+  "side": "good",
+  "place": 3,
+  "line": "ALTA and USTA tennis teams",
+  "same": 141,
+  "classes": [
+   "tennis_team"
+  ],
+  "flag": null,
+  "off": true,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "highland-pointe-2",
+    "line": "Year-round tennis leagues"
+   },
+   {
+    "community": "st-charles-square",
+    "line": "Active ALTA tennis teams"
+   },
+   {
+    "community": "wellington",
+    "line": "Adult tennis teams for all levels"
+   },
+   {
+    "community": "bridgemill",
+    "line": "ALTA and USTA tennis leagues"
+   }
+  ]
+ },
+ {
+  "card": 87,
+  "label": "游泳队家长必须做义工（因为有 families 这个词被拿掉）",
+  "community": "inverness",
+  "community_id": "f2c905c3-7e19-47dc-afe0-f3454ccd4add",
+  "answer": "acb0ddc4e427c46a",
+  "side": "watch",
+  "place": 1,
+  "line": "Swim team families must volunteer",
+  "same": 20,
+  "classes": [
+   "team_duty"
+  ],
+  "flag": null,
+  "off": true,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "berkshire",
+    "line": "Swim team families must help at meets"
+   },
+   {
+    "community": "pinewalk",
+    "line": "One parent must be free to help at swim meets"
+   },
+   {
+    "community": "chattahoochee-river-club",
+    "line": "Swim team volunteer requirement"
+   },
+   {
+    "community": "fieldstone-glen",
+    "line": "Swim team families must work 6 shifts"
+   }
+  ]
+ },
+ {
+  "card": 88,
+  "label": "必须加入 HOA",
+  "community": "crestwood-marietta",
+  "community_id": "e3e725c7-c4f0-49e5-b54e-2460d120403a",
+  "answer": "1e595b52a176fd7d",
+  "side": "watch",
+  "place": 2,
+  "line": "You have to join the HOA",
+  "same": 25,
+  "classes": [
+   "join_must"
+  ],
+  "flag": null,
+  "off": true,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "weatherstone-conyers",
+    "line": "You have to pay HOA dues every year"
+   },
+   {
+    "community": "the-falls-of-cherokee",
+    "line": "You have to join the HOA and pay yearly"
+   },
+   {
+    "community": "swan-lake-estates",
+    "line": "You have to join the HOA and pay dues"
+   },
+   {
+    "community": "sentinel-lake",
+    "line": "Every owner must join and pay the HOA"
+   }
+  ]
+ },
+ {
+  "card": 89,
+  "label": "自己的院子和屋顶自己管",
+  "community": "gates-mill",
+  "community_id": "ed6a7539-2e8c-45ca-83c5-4ed7118bbc71",
+  "answer": "759524030c780d31",
+  "side": "watch",
+  "place": 3,
+  "line": "You look after your own lawn and roof",
+  "same": 30,
+  "classes": [
+   "cover_not"
+  ],
+  "flag": null,
+  "off": true,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "deer-valley",
+    "line": "You look after your house and yard"
+   },
+   {
+    "community": "hedgerow",
+    "line": "HOA dues don't cover lawn care"
+   },
+   {
+    "community": "berkeley-hills",
+    "line": "You care for your yard up to the curb"
+   },
+   {
+    "community": "hawthorn-glen",
+    "line": "You take care of your own home"
+   }
+  ]
+ },
+ {
+  "card": 90,
+  "label": "球场、游乐场（一提到 playground、pickleball 就被拿掉）",
+  "community": "wellesley-woodstock",
+  "community_id": "f2c669f9-1453-4e24-956f-db30e38a778c",
+  "answer": "c814c55f7e1a5557",
+  "side": "good",
+  "place": 3,
+  "line": "Adaptive playground swing",
+  "same": 34,
+  "classes": [
+   "playground",
+   "amenity_other"
+  ],
+  "flag": null,
+  "off": true,
+  "off_already": 0,
+  "shown": [
+   {
+    "community": "chadds-ford",
+    "line": "Two pickleball courts"
+   },
+   {
+    "community": "havenstone",
+    "line": "Tennis spectator pavilion"
+   },
+   {
+    "community": "cresswind-at-twin-lakes",
+    "line": "33-court pickleball complex"
+   },
+   {
+    "community": "stocktons-mill",
+    "line": "Pickleball on court two"
+   }
+  ]
+ }
+]
