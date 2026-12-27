@@ -28,7 +28,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-27 15:11 UTC — a community's nearby page is the film's places and the ones research named; nothing fills it (branch `phase1355/around-named`, not merged; to be numbered again)
+## 2026-12-27 11:24 UTC — phase1366: a community's nearby page is the film's places and the ones research named; nothing fills it — ON MAIN on his word
 
 **Objective**: owner 2026-12-27, of research's AROUND list (`community-tour-prompt.ts`, up to 25 places for the page after a film): 「没人用我们还要他在第一步干啥 这难道不是浪费吗」; then, of the `around` step's map search: 「干脆就都别补，research 里如果没有拿到，那说明它就没有价值 … 单独去补，反而觉得大家都一样」. Part: `around` (page layer), a community's. No prompt is changed, no film is planned again.
 **What was so**: `resolve` reads `pois` alone. A name in `around` was a place on the page only where the map search (or the library) brought the same one in. Counted over the 96 newest communities whose `around` step has run and whose research has the list: 1,835 names, 481 a linked place (26%), 1,354 not; 95 of the 96 have fewer than half of theirs. (Over the 100 newest researched, step run or not: 634 of 1,840.) Read only.
@@ -48,9 +48,28 @@ rotation, not on the way in.
 **Not touched**: `resolve`'s own fill of a FILM's places to 24 by rating (`fill-places.ts`, 2026-11-21, for films that ran short). The same kind of thing, in the film layer; it has no track in `versions.ts`, which is why /review's Versions tab does not show it. Told to the owner.
 **Tried on research v8** (2026-12-27, after `phase1356` reached main; the eight v8 answers its trial kept in `~/.config/percho/session-notes/research-prompt-2026-12-27/out/*.G.json`, each list looked up as the step would for a community with nothing linked; nothing written; drivers `v8-around.mts`, `why.mts`, not committed): 158 names, every one found on the map (70 in the library already), 131 would stand on a page (83%): 10 to 22 a community, every community with groceries and outdoors, one (Riverside Station) with nothing to do. The 27 left off: 4 closed, 2 with no photo, 4 past five miles (two of them the wrong branch of a name), 2 that are not places to go (a massage office, a train station), and 15 the page's own table of kinds has no row for — three farmers markets, a bagel shop twice, three bar-and-grills, a business centre, a bakery filed as a non-profit, and three the library holds with no type (Lenox Park, Atlanta Botanical Garden). That table (`aroundKind`) was written for what the map search brought; it is read when a page is asked for, by every level and every page on show, so it is not changed here: put to the owner.
 **Also** (merge of main): `phase1361`'s "no hotel among the things to do" is held for a named place too.
-**Next steps**: his word to merge, and on `aroundKind`. The branch carries a number main has since used (`phase1355/place-on-the-map`): number it again before merging.
+**Merged on his word** (「合」, 2026-12-27), as `phase1366/around-named` — begun as `phase1355/around-named`, a number main used meanwhile. A community made from here has the page; none on show is touched.
+**Next steps, his yes given to all three in order**: (2) `aroundKind` gets the kinds research names and the table has no row for (farmers market → errands; bagel shop, bar and grill → eat; a park or a garden the library holds with no type → outdoors) — it changes pages on show, so the count of what they gain is shown to him first; (3) a city's page by the same word: read `city:around`, `--dry` a few cities, show him what is left. Not to be done without a trial of film lengths: `resolve`'s fill of a film's places (`fill-places.ts`).
 
-## 2026-12-27 15:10 UTC — phase1365: demo — the unified short prompt on ten more at random, each beside main's prompt the same day (`/demos/lines-final-v3`)
+## 2026-12-27 11:20 UTC — phase1347, on main: a told film's lines are written from the community's Facts, by one short prompt — `lines.told` v9
+
+**Owner**, of the unified prompt on ten communities beside main's (`/demos/lines-final-v3`, phase1365), and of my advice to mend two things first: 「现在上线这一版 先等community research prompt 定了 以后一起重新跑」. So it goes out as it was tried; nothing is told again now. Part: the lines (lines layer). No film on show is touched, no board is planned again, nothing is voiced or rendered by this.
+
+**What is on main** (the branch `phase1347/lines-with-facts`, parked since phase1346; its trial option is out):
+- `plan` reads the community's Facts for a told film (`tour-steps/own-facts.ts`): the newest answer's facts a reviewer has not marked, those a page's row once refused for length too, none that is still to come (`isToCome`). All six tellings.
+- `scriptPrompt` (`told-script.ts`) is the short prompt and the only one: what the film is for; the Facts with "the good and the not so good" (opens and ends on something good, a catch in two lines at most beside its good thing, the others left to the page); six lines on how to write, the place itself leading; what may never be said; the film's room. Main's "where it sits" (v8) is carried. The prompt before it, with its fixed order of thought, its recipe for a line and its list every film must cover, is gone from the plan; `retell` still asks by its own (`lines.retell` v5) and uses the same house rules as before.
+- `readScript`: a line keeps the facts it names (`narration.segments[].facts`: id, words, source, side); one line may take in several stops; a line with no words plays its pictures under the line before; sent back for a catch first or last, more than two or two running, a Fact told wider than its page, a district's word for its schools, under three quarters of the pictures there is room for. An answer that cannot be read says why. The last stop may be left out.
+- `lines.told` v9 in `versions.ts`; `prompts-today.ts` shows it on /review's Versions tab; `docs/pipelines/content-pipeline.md` says a film reads its Facts as they stand and is not tied to them after.
+
+**Checked before the merge**: `pnpm check`; and the plan's real path (no option) run once for BridgeMill against a client that swallows writes — 23 pictures, 14 lines, opening "In BridgeMill, you can eat at the club without joining", seven Facts kept with their sides.
+
+**Known and shipped as they are** (he was told of the first two and chose not to wait): a wordless line's pictures play under words about another place (five films of the ten tried); unseen schools can go unnamed after three tries, and a film can end on the list of schools; an in-town neighborhood's own line is long, being one stop; nothing reads a line against its fact for a fact bent; /review does not show a line's facts yet.
+
+**The log's clock, put right**: from phase1354 on I had headed my entries with times I reckoned and never read off the clock — up to four hours ahead (phase1365 said 15:10 at 11:00) — and the entries others wrote in those hours were headed a minute past mine to keep the order. Sixteen headings from phase1351's "done" up now carry the time of their commit (three at the foot within twenty minutes of it, to keep the order), and phase1342.1 stands where its own time puts it. No word under a heading is changed. `date -u` before a heading, every time.
+
+**What happens from now**: a film planned from today is written by v9 — the board loop's new boards among them. Films made before stay as they are; which are behind v9 is a read of the stamps. Nothing is run again until the community research prompt is settled (v8 is being tried in his other thread); then research, facts and lines are run together, by his count.
+
+## 2026-12-27 11:00 UTC — phase1365: demo — the unified short prompt on ten more at random, each beside main's prompt the same day (`/demos/lines-final-v3`)
 
 **Owner**, of `/demos/lines-final-v2`: 「用统一版再做10个 对比现在的 给我你的判断和建议」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered. Code on `phase1347/lines-with-facts` (`c44d58aa0`), NOT merged.
 
@@ -67,7 +86,7 @@ rotation, not on the way in.
 
 **Advice given**: mend the first two, write four of the ten again, then the trial option out and `lines.told` v9 for all six tellings, new films only; after that the in-town stops, `retell` on the same prompt, the places' own sentences.
 
-## 2026-12-27 13:13 UTC — phase1364: demo — is asking every community on phones again by research v8 worth it? Eight examples, and my answer: no (`/demos/research-v8-v3`)
+## 2026-12-27 10:42 UTC — phase1364: demo — is asking every community on phones again by research v8 worth it? Eight examples, and my answer: no (`/demos/research-v8-v3`)
 
 **Owner**, merging v8 and the film's sentence (「v8 合 | 片子那句 B 合 | farther 留」): 「给我跑几个例子看看 对比一下值不值得全换」. Nothing written to the database, nothing on show touched. (Written at 10:42 by the clock.)
 
@@ -85,7 +104,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-27 13:12 UTC — phase1356: a community's research is asked by v8, in five numbered steps with where the community sits, and a told film says it once — ON MAIN on his word
+## 2026-12-27 10:21 UTC — phase1356: a community's research is asked by v8, in five numbered steps with where the community sits, and a told film says it once — ON MAIN on his word
 
 **Objective**: owner 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 另外一点距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？ 你再想想」. Part: research (research layer). Nothing written to the database, no map call, no film touched. 
 
@@ -144,7 +163,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-27 13:11 UTC — phase1363: demo — research v8 in five numbered steps, its page list with fewer chains, and three films' opening lines written by the plan step with where the community sits (`/demos/research-v8-v2`)
+## 2026-12-27 10:20 UTC — phase1363: demo — research v8 in five numbered steps, its page list with fewer chains, and three films' opening lines written by the plan step with where the community sits (`/demos/research-v8-v2`)
 
 **Owner**, of `/demos/research-v8-v1`: of a tile on the Explore page 「这个不用 地图已经有这个作用了」; of one sentence added to a film's line 「我觉得这个可以」; of fewer chains in the page's list 「好」; and 「v8 里明明有很多步骤 为啥就两个写了steps?」. Parts: research (research layer) and the told lines (lines layer). Nothing written to the database, nothing voiced, no film on show touched; main asks by research v7 and `lines.told` v7 as before.
 
@@ -170,7 +189,7 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 
 ---
 
-## 2026-12-27 13:10 UTC — phase1362: demo — one short prompt for all six tellings (`/demos/lines-final-v2`); what the in-town films had lost
+## 2026-12-27 10:13 UTC — phase1362: demo — one short prompt for all six tellings (`/demos/lines-final-v2`); what the in-town films had lost
 
 **Owner**, of my proposal to leave the three in-town tellings on main's prompt: 「版本必须要统一 intown到底差在哪里了？你有什么建议？」; of the remedy 「好，现在改改好之后给我 review」. Part: the lines (lines layer). Nothing written to the database, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`3ba401dcc`), NOT merged.
 
@@ -186,27 +205,43 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 
 **Next steps**: his word on `/demos/lines-final-v2`. Then the trial option out, `lines.told` v8 with its row, merged — new films only, all six tellings, no film on show touched.
 
-## 2026-12-27 11:23 UTC — phase1360.2: the last page's update is on phones (OTA, narrow, five versions, without the drawer)
+## 2026-12-27 10:02 UTC — phase1360.2: the last page's update is on phones (OTA, narrow, five versions, without the drawer)
 
 **Owner**: 「更新」, of `/demos/last-page-v9`.
 **Sent**: phases 1338, 1343, 1355 and 1360 on each version's own base: 44 `ota/61cfa4e4-5495-48fe-b3e7-f3ddf008319a`, 36 `ota/3cc3c78d-803b-4b4a-8c22-dcf4abf12c1c`, 37 `ota/1053b209-8a5b-4995-8925-d24f61d391ab`, 34 `ota/7e75bf2f-2b0a-4af0-af58-23b400b8b6d2`, 33 `ota/fd20fba5-fea8-4559-bde0-4c2c4238c767`. These are the next bases. The drawer (phase1326) is not in it and is still on hold.
 **Checked**: fingerprints, 1,541 tests on each base, the update list after each; seen in the simulator before, not on a device.
 
-## 2026-12-27 11:22 UTC — phase1361: no hotel among the things to do, and a trail is not a "Route"
+## 2026-12-27 10:01 UTC — phase1342.1: the facts of every community on phones are of version 1; the other 902 are asked when they are taken to a board
+
+**Objective**: the redo ordered with phase1342, and its scope as the owner then set it, an hour in: 「先做已经上线的581然后停 其他的facts等我们做board的时候一起跟着管线做可以吗？」.
+**Actions**:
+- The job (`com.percho.facts-v1`, driver and results in `~/.config/percho/session-notes/facts-v1-2026-12-27/`) was restarted between two lots to take only pages on phones, and ended at 09:26 UTC: 581 communities asked and checked, none failed, 21.8M tokens; each lot's pages written again by `community:profile --apply`, which also put the new lines in the four other languages. Fifteen communities on show whose pages printed no fact, and so were not among the 581, were asked by hand the same way (13 pages gained facts, one answer held none, Fripp Island below); Kings Cove had been the first, by hand. Job booted out, its plist removed.
+- The 902 communities not on phones: their drafts' facts were deleted (8,877 rows, `drop-unshown.mjs`; owner: 「旧的不用就删掉」). With no fact kept and no stamp of version 1, `factsAsked` is false for each of them (checked: 0 of 902), so the `facts` step asks one by version 1 when it is taken to its board. They are not to be asked in a batch.
+**The result**, against the copy made before (`community-facts-before-v1.json`):
+- `community_facts` holds 4,374 facts of 593 communities, one answer each, none found before version 1 began. It held 14,050 of 1,484.
+- The 582 pages that printed facts: 3,102 facts printed before, 4,306 now. 449 pages print more, 60 as many, 73 fewer (Tuxworth 7 → 2, Idylwilde 9 → 4, Wyndham 7 → 2), 3 none at all (Fieldstone, Piedmont Corners, Gatherings at Herrington): the ask found nothing it would write, or the check took out what it wrote.
+- The check, over the 581: 151 facts put right, 68 taken out, 302 whose page would not open and that stand unread.
+**Issues**:
+- One lot recorded half its places: the reference checkout was pulled (another change of mine) while an invocation of the tool was reading its code. The driver's second pass asked the 24. A job that runs from the reference checkout is not to have it pulled under it.
+- launchd started the finished job again every half minute until it was booted out (59 times; each read the stamps, found nothing to do and ended).
+- Fripp Island has 16 facts of version 1 and prints none: its computed profile is empty (out of state), and `mergeProfile` lays the hand-written one over nothing, so the facts are not carried. As before this change; one small fix, on the owner's word.
+**Next steps**: his look. The pages that came out with fewer facts are his to judge; nothing of before is kept, on his word.
+
+## 2026-12-27 09:59 UTC — phase1361: no hotel among the things to do, and a trail is not a "Route"
 
 **Objective**: owner 2026-12-27, 「改」 to both: hotels out of Things to do, and "Route" not shown as Big Creek Greenway's kind. Part: the page after a film (page layer), on every phone at the deploy.
 **Actions**: `around.ts`: a hotel (by its own Google type) is listed only where the film shows it or research named it; the map search takes no more of them (`pickAround`). `typeLabel` passes over `route`, `premise` and `street_address`: they say where a place is. The phone then prints the kind it stands in ("Outdoors").
 **Decisions**: Chateau Elan (a winery and resort, "hotel" to Google) stays on the 13 pages whose film or research chose it. "Premise" (eight parks) and "Street address" (three places) were not in his list; they are the same fault.
 **Resolution**: 40 pages had a Holiday Inn Express or a Hotel Indigo in the row, none now; each row fills from what stood seventh.
 
-## 2026-12-27 11:21 UTC — phase1360: the shut card says how many communities are near, with three of their photos (`/demos/last-page-v9`)
+## 2026-12-27 09:40 UTC — phase1360: the shut card says how many communities are near, with three of their photos (`/demos/last-page-v9`)
 
 **Objective**: owner 2026-12-27, of the five ways on `/demos/last-page-v8`: 「a」.
 **Actions**: `PlaceSheet`'s last row: three of the communities' photos, "6 communities near it" and an arrow up; one community has its own words; a place with none keeps the line to Google. "Communities near it, $293K – $1.6M" is out, and `priceSpan` with it. The words are in the four languages.
 **Resolution**: seen in the simulator from the update itself, on the 33 places of Seven Oaks and on Alpharetta. The narrow update made again (`/tmp/percho-scratch/ota1360/`), not sent; those of phases 1338, 1343 and 1355 are not to be sent.
 **Next steps**: 「更新」.
 
-## 2026-12-27 11:20 UTC — phase1359: demo — the told film's short prompt as it would go out, on ten communities drawn at random (`/demos/lines-final-v1`); phase1354 done (133 pages print every fact)
+## 2026-12-27 09:31 UTC — phase1359: demo — the told film's short prompt as it would go out, on ten communities drawn at random (`/demos/lines-final-v1`); phase1354 done (133 pages print every fact)
 
 **Owner**, of `/demos/lines-with-facts-v2`: 「e好」; of an opening like "Want to give Big Canoe a trial run?" 「不排斥 但不是主流」; of Explore 「全部显示」; then 「给我review最终版本」. Part: the lines (lines layer). Nothing written to the database by the trial, nothing voiced or rendered; main asks by `lines.told` v7 as before. Code on `phase1347/lines-with-facts` (`f79fac4cb`), NOT merged.
 
@@ -226,23 +261,7 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 **Not in this version**: `retell` (new lines over a film's own photographs) still asks by its old prompt, so no film on show can be told again by this one yet; the film's own search of the community is not narrowed; the surroundings' half is the film's own place facts as before; nothing reads a line against its fact for a fact bent; no picture plays in a silence of its own; /review does not show a line's facts (they are kept on `narration.segments[].facts`).
 
 **Next steps**: his word on `/demos/lines-final-v1`. Then: the trial option out, `lines.told` v8 with its row, merged — new films of communities with their own act only, no film on show touched.
-## 2026-12-27 10:01 UTC — phase1342.1: the facts of every community on phones are of version 1; the other 902 are asked when they are taken to a board
-
-**Objective**: the redo ordered with phase1342, and its scope as the owner then set it, an hour in: 「先做已经上线的581然后停 其他的facts等我们做board的时候一起跟着管线做可以吗？」.
-**Actions**:
-- The job (`com.percho.facts-v1`, driver and results in `~/.config/percho/session-notes/facts-v1-2026-12-27/`) was restarted between two lots to take only pages on phones, and ended at 09:26 UTC: 581 communities asked and checked, none failed, 21.8M tokens; each lot's pages written again by `community:profile --apply`, which also put the new lines in the four other languages. Fifteen communities on show whose pages printed no fact, and so were not among the 581, were asked by hand the same way (13 pages gained facts, one answer held none, Fripp Island below); Kings Cove had been the first, by hand. Job booted out, its plist removed.
-- The 902 communities not on phones: their drafts' facts were deleted (8,877 rows, `drop-unshown.mjs`; owner: 「旧的不用就删掉」). With no fact kept and no stamp of version 1, `factsAsked` is false for each of them (checked: 0 of 902), so the `facts` step asks one by version 1 when it is taken to its board. They are not to be asked in a batch.
-**The result**, against the copy made before (`community-facts-before-v1.json`):
-- `community_facts` holds 4,374 facts of 593 communities, one answer each, none found before version 1 began. It held 14,050 of 1,484.
-- The 582 pages that printed facts: 3,102 facts printed before, 4,306 now. 449 pages print more, 60 as many, 73 fewer (Tuxworth 7 → 2, Idylwilde 9 → 4, Wyndham 7 → 2), 3 none at all (Fieldstone, Piedmont Corners, Gatherings at Herrington): the ask found nothing it would write, or the check took out what it wrote.
-- The check, over the 581: 151 facts put right, 68 taken out, 302 whose page would not open and that stand unread.
-**Issues**:
-- One lot recorded half its places: the reference checkout was pulled (another change of mine) while an invocation of the tool was reading its code. The driver's second pass asked the 24. A job that runs from the reference checkout is not to have it pulled under it.
-- launchd started the finished job again every half minute until it was booted out (59 times; each read the stamps, found nothing to do and ended).
-- Fripp Island has 16 facts of version 1 and prints none: its computed profile is empty (out of state), and `mergeProfile` lays the hand-written one over nothing, so the facts are not carried. As before this change; one small fix, on the owner's word.
-**Next steps**: his look. The pages that came out with fewer facts are his to judge; nothing of before is kept, on his word.
-
-## 2026-12-27 09:47 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
+## 2026-12-27 09:30 UTC — phase1358: demo — a community's research prompt v8, how good its AROUND list is, and where a community sits on its page and in its film (`/demos/research-v8-v1`); the code parked on `phase1356/research-prompt`
 
 **Owner** 2026-12-27: 「review community research的prompt 然后refactor一下 感觉里面有很多修修补补 尤其是规则这一块 … 距离稍微远的现在完全不提 对于一个外州的人 是不是错过了一些重要的城市范围的介绍？」; then, of my report: 「你看看这周边清单的质量怎么样？」, 「给我看 V 八的版本，我看不到」, and of a block on the Explore page and a line in the film 「这两点我不太明白你的意思，你给我出 demo」. Part: research (research layer). Nothing written to the database, no map place bought, no film touched; main asks by v7 as before.
 
@@ -269,14 +288,14 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 
 ---
 
-## 2026-12-27 09:46 UTC — phase1357: the foot of the place's card on the map, five ways (`/demos/last-page-v8`)
+## 2026-12-27 09:28 UTC — phase1357: the foot of the place's card on the map, five ways (`/demos/last-page-v8`)
 
 **Objective**: owner 2026-12-27, of `/demos/last-page-v7`: 「这下看着好多了。只有一个地方，就是第七步的时候，底下的 communities near 那个地方能不能再设计其他几种方案？」.
 **Actions**: the shut card's last row drawn five ways over the app's own map: A three of the communities' photos and "6 communities near it"; B two buttons, the communities and Google; C no row, a grabber and an arrow; D the communities as chips with their prices; E their photos, half shown. What the card opens on is as it was. Life Time and H Mart, live places.
 **Decisions**: A is my advice. No app code changed.
 **Next steps**: his letter; then the row in `PlaceSheet`, and the narrow update made again.
 
-## 2026-12-27 09:45 UTC — phase1355: a place tapped goes to the map again, beside the community; its card opens on the rest (`/demos/last-page-v7`)
+## 2026-12-27 08:53 UTC — phase1355: a place tapped goes to the map again, beside the community; its card opens on the rest (`/demos/last-page-v7`)
 
 **Objective**: owner 2026-12-27, of `/demos/last-page-v6`: 「点击highlight里的地方 要直接跳转地图上相对community的位置和底部的一句话介绍 点击框框再出communities near and google direction」.
 **Actions**: the two steps of phase1338 are back, with what was settled since: `PlaceSheet` is the card at the map's foot (photo, name, kind and distance, rating, one sentence), and opens on the communities near the place, their prices on the map, and one button, "Directions & reviews on Google". The pop-up over the page (phase1341) is gone.
@@ -287,7 +306,7 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 **Resolution**: seen in the simulator from the update itself, all 33 places of Seven Oaks and Alpharetta: both points in view each time. The narrow update is made again on the five bases (`/tmp/percho-scratch/ota1355/`), not sent. The one of phase1343 is not to be sent.
 **Next steps**: 「更新」, or what he marks.
 
-## 2026-12-27 09:40 UTC — phase1354: a page prints every fact of a side
+## 2026-12-27 08:52 UTC — phase1354: a page prints every fact of a side
 
 **Owner**, told that a film will tell two trade-offs at most and leave the others to Explore, and that a page prints five of a side where eight are kept: 「全部显示」. Part: facts (page layer); no film is touched; the ask is word for word what it was and `facts` stays on version 1 (a `same` row).
 
@@ -299,7 +318,7 @@ Drivers, not committed: `~/.config/percho/session-notes/research-prompt-2026-12-
 
 **Next steps** (this session): merged and deployed first — the old schema refuses a profile with a sixth fact; the reference worktree pulled; then the pages of the communities on version 1 that hold more than five of a side written again.
 
-## 2026-12-27 09:05 UTC — phase1351, done: 31 facts back on the table's good side, 29 on their pages
+## 2026-12-27 08:51 UTC — phase1351, done: 31 facts back on the table's good side, 29 on their pages
 
 **Written to production** (owner: 「好 你来给一个长度限制」), after main `cd7d5f161` was deployed and the reference worktree pulled:
 - `community_facts`: the 31 rows of version 1 that stood `left_out: 'rule'` and that the rules now take set to `left_out: null`, in 28 communities (the redo had gone on since I counted 13). The rows as they were: `~/.config/percho/session-notes/facts-line-room-2026-12-27/before-2026-12-27T08-30-02-168Z.json`; the one-off is `fix.ts` beside it, and may be run again (it changes nothing twice).

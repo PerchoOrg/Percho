@@ -252,6 +252,29 @@ export const tellingVoice = (telling: Telling): string =>
       ? `${BRISK} It slows down once, for the story.`
       : WARM;
 
+/**
+ * How each telling goes, for a told film's prompt (`scriptPrompt`, phase1347): what
+ * kind of telling it is, and for a day, a month and a walk how the device
+ * works, as main's prompt says it — with a sentence each, a walk came back a
+ * list of minutes. No order of thought, and no return at the end.
+ */
+const HINT: Record<Telling, string> = {
+  saturday:
+    'It is told as one Saturday here, morning to night. Time moves in the words (by nine, mid-afternoon, after dark), lightly; an hour only when it cannot be wrong. It ends after dark.',
+  'first-month':
+    'It is told as the first month here: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour.',
+  'on-foot':
+    'It is told on foot, outward from the middle: leave the car. Each place has its minutes on foot from the start, given below; say them for most places, in words, never the same way twice, and never miles. A place is told for what it is and its minutes come with it: the film is not a list of minutes. It ends at the farthest place.',
+  neighbor: 'It is told the way a neighbor shows a friend around.',
+  guide: 'It is told the way a guide shows a place: what is here, in order.',
+  'one-story':
+    'It is told the way a guide shows a place, but for one thing: what is most worth knowing here gets room, and is told like something you know.',
+};
+export const tellingHint = (
+  telling: Telling,
+  walk: ReadonlyArray<{ name: string; minutes: number }> = [],
+): string => `${HINT[telling]}${minutesOnFoot(walk)}`;
+
 /** What a line is, when the film is told as a story. */
 const STORY_LINES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
 
@@ -278,10 +301,14 @@ export function tellingBrief(
   telling: Telling,
   walk: ReadonlyArray<{ name: string; minutes: number }> = [],
 ): string {
-  const minutes = walk.length
+  return `${HOW_TOLD[telling]}${minutesOnFoot(walk)}\n\n${lineRules(telling)}`;
+}
+
+/** A walk's minutes, for whoever tells it. */
+function minutesOnFoot(walk: ReadonlyArray<{ name: string; minutes: number }>): string {
+  return walk.length
     ? `\n\nMINUTES ON FOOT FROM THE MIDDLE: ${walk.map((w) => `${w.name} ${w.minutes} min`).join('; ')}`
     : '';
-  return `${HOW_TOLD[telling]}${minutes}\n\n${lineRules(telling)}`;
 }
 
 /** What the search is asked to find out about the place as a whole. */

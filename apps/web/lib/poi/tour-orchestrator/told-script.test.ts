@@ -40,8 +40,7 @@ const ask: ScriptAsk<S> = {
   city: 'Decatur',
   state: 'GA',
   voice: 'One voice.',
-  brief: 'THE FIRST MONTH',
-  mustKnow: 'how it began',
+  how: 'THE FIRST MONTH',
   stops: [home, stop('solarium', 'sign'), stop('gym', 'rowers', 'sleds'), home],
   facts: {
     neighborhood: [{ fact: 'A trolley line split here.', source: 'https://a.org' }],
@@ -55,6 +54,186 @@ const words = (n: number) => `${Array(n).fill('word').join(' ')}.`;
 const script = (lines: unknown[]) => JSON.stringify({ lines });
 const first = { stop: 1, text: 'Your boxes are on the porch.', pictures: ['p1'] };
 const end = { stop: 4, text: 'That porch looks like a stage.', pictures: ['p2'] };
+
+describe('the community’s Facts in a script (phase1347)', () => {
+  const own = [
+    {
+      side: 'good' as const,
+      line: 'Swim for the Barracudas',
+      why: 'Club members ages 5–18 can compete.',
+      source: 'https://club.org',
+    },
+    {
+      side: 'watch' as const,
+      line: 'The pool costs extra',
+      why: 'A private club owns it.',
+      source: 'https://hoa.org',
+    },
+  ];
+  const withFacts = { ...ask, own };
+
+  it('gives them to the writer with ids of their own, and says nothing of them where there are none', () => {
+    const p = scriptPrompt(withFacts);
+    expect(p).toContain('[c1] + Swim for the Barracudas. Club members ages 5–18 can compete.');
+    expect(p).toContain('[c2] − The pool costs extra.');
+    expect(p).toContain(
+      'These are the heart of the film, and most of what it tells of them is good.',
+    );
+    expect(scriptPrompt(ask)).not.toContain('SIX MONTHS');
+    expect(scriptPrompt(ask)).not.toContain('THE GOOD AND THE NOT SO GOOD');
+  });
+
+  it('asks for what may never be said and the film’s room, and for no list every film must cover', () => {
+    const p = scriptPrompt(withFacts);
+    expect(p).toContain('WHAT MAY NEVER BE SAID');
+    expect(p).toContain('One voice. THE FIRST MONTH');
+    expect(p).toContain('"stops": [1]');
+    expect(p).not.toContain('A BUYER MUST COME AWAY KNOWING');
+    expect(scriptPrompt(withFacts, { text: '{}', problems: ['too long'] })).toContain('- too long');
+  });
+
+  it('keeps the facts a line names, and sends back one told of everyone', () => {
+    const got = readScript(
+      script([
+        { ...first, facts: ['c1', 'f1', 'nope'] },
+        { stop: 2, text: 'It was a hospital.', pictures: ['p3'], facts: ['f2'] },
+        end,
+      ]),
+      withFacts,
+    );
+    expect(got?.lines[0]?.facts?.map((f) => f.id)).toEqual(['c1', 'f1']);
+    expect(got?.lines[0]?.facts?.[0]).toMatchObject({ own: true, source: 'https://club.org' });
+    expect(got?.lines[1]?.facts).toEqual([
+      { id: 'f2', fact: 'It was a hospital.', source: 'https://b.org' },
+    ]);
+    expect(got?.problems).toEqual([
+      'stop 1 tells [c1] of everyone: it is so for its members, as the fact says',
+    ]);
+  });
+
+  it('lets one thought take in several stops, three pictures of each at most', () => {
+    const slim = { ...withFacts };
+    const got = readScript(
+      script([
+        first,
+        {
+          stops: [2, 3],
+          text: 'A hospital then, a gym now.',
+          pictures: ['p3', 'p4', 'p5'],
+        },
+      ]),
+      slim,
+    );
+    expect(got?.lines.map((l) => [l.stop, l.shots.map((s) => s.photo_id)])).toEqual([
+      [1, ['roofs']],
+      [2, ['sign', 'rowers', 'sleds']],
+    ]);
+    // Where it ends is the writer's: the last stop may be left out.
+    expect(got?.problems).toEqual([]);
+  });
+});
+
+describe('the good and the not so good (phase1347)', () => {
+  const own = [
+    { side: 'good' as const, line: 'Three pools', why: 'A slide too.', source: 'https://club.org' },
+    {
+      side: 'watch' as const,
+      line: 'The pool costs extra',
+      why: 'A club owns it.',
+      source: 'https://hoa.org',
+    },
+    {
+      side: 'watch' as const,
+      line: 'A fee at the purchase',
+      why: 'Paid once.',
+      source: 'https://hoa.org',
+    },
+  ];
+  const slim = { ...ask, own };
+  const at = (stop: number, facts: string[], pictures: string[]) => ({
+    stop,
+    text: 'Something is said here.',
+    pictures,
+    facts,
+  });
+
+  it('says so in the prompt, and holds the film to it', () => {
+    expect(scriptPrompt(slim)).toContain('THE GOOD AND THE NOT SO GOOD');
+    expect(scriptPrompt(slim)).toContain('2 such lines in the film at most');
+    const got = readScript(
+      script([
+        at(1, ['c2'], ['p1']),
+        at(2, ['c1', 'c2'], ['p3']),
+        at(3, ['c3'], ['p4']),
+        at(4, ['c1'], ['p2']),
+      ]),
+      slim,
+    );
+    expect(got?.problems).toEqual([
+      'the film opens on a catch: open on something a buyer is glad of',
+      '3 lines tell a catch: 2 at most, the others are on the page',
+      'stops 1 and 2 tell a catch one after another',
+      'stops 2 and 3 tell a catch one after another',
+    ]);
+  });
+
+  it('sends back a film that leaves most of its pictures out', () => {
+    const many = {
+      ...slim,
+      stops: [
+        home,
+        ...['a', 'b', 'c', 'd', 'e', 'f'].map((id) => stop(id, `${id}1`, `${id}2`, `${id}3`)),
+        home,
+      ],
+    };
+    const thin = readScript(
+      script([first, { stop: 8, text: 'Home again.', pictures: ['p2'] }]),
+      many,
+    );
+    expect(thin?.problems.join(' ')).toMatch(/shows 2 pictures and has room for about 20/);
+  });
+
+  it('plays the pictures of a line with no words under the line before', () => {
+    const got = readScript(
+      script([first, { stops: [2, 3], text: '', pictures: ['p3', 'p4'] }, { ...end, facts: [] }]),
+      slim,
+    );
+    expect(got?.lines.map((l) => l.shots.map((x) => x.photo_id))).toEqual([
+      ['roofs', 'sign', 'rowers'],
+      ['street'],
+    ]);
+  });
+
+  it('says where the community sits, as main’s prompt does', () => {
+    const where = {
+      sits: 'Unincorporated Cobb, by Vinings.',
+      places: [{ name: 'Vinings', miles: 2 }],
+    };
+    expect(scriptPrompt({ ...slim, where })).toContain('WHERE IT SITS');
+    expect(scriptPrompt(slim)).not.toContain('WHERE IT SITS');
+  });
+
+  it('sends back a district’s word for its schools', () => {
+    const got = readScript(
+      script([first, { stop: 2, text: 'Both are in the same school cluster.', pictures: ['p3'] }]),
+      slim,
+    );
+    expect(got?.problems).toContain('stop 2 says "cluster": say which school comes after which');
+  });
+
+  it('passes a film that opens and ends on the good, a catch beside its good thing', () => {
+    const got = readScript(
+      script([
+        at(1, ['c1'], ['p1']),
+        at(2, ['f2'], ['p3']),
+        at(3, ['c1', 'c2'], ['p4']),
+        at(4, [], ['p2']),
+      ]),
+      slim,
+    );
+    expect(got?.problems).toEqual([]);
+  });
+});
 
 describe('scriptPrompt', () => {
   it('numbers the facts and shows the neighborhood its pictures at both ends', () => {
@@ -71,7 +250,7 @@ describe('scriptPrompt', () => {
     const pool = { ...stop('pool', 'water'), own: true };
     expect(scriptPrompt({ ...ask, stops: [pool, stop('gym', 'rowers')] })).not.toContain(none);
     expect(scriptPrompt({ ...ask, stops: [stop('gym', 'rowers')] })).toContain(none);
-    expect(scriptPrompt(ask)).toContain('A plan is not a place');
+    expect(scriptPrompt(ask)).toContain('a plan, what is coming');
   });
 });
 
@@ -152,7 +331,6 @@ describe('readScript', () => {
       unseenSchools: ['Beacon Hill Middle School'],
     });
     const said = s?.problems.join() ?? '';
-    expect(said).toContain('the last stop is left out');
     expect(said).toContain('Beacon Hill Middle School is not named');
     expect(said).toContain('10 at most');
   });
@@ -180,9 +358,9 @@ describe('readScript', () => {
     };
     const p = scriptPrompt(guided);
     expect(p).toContain('STOP 3 — gym [0.6 mi]');
-    expect(p).toContain('Miles are in square brackets');
+    expect(p).toContain('Miles in square brackets after a name may be said');
     expect(p).toContain('- begins: "Day one."');
-    expect(scriptPrompt(ask)).not.toContain('Miles are in square brackets');
+    expect(scriptPrompt(ask)).not.toContain('Miles in square brackets');
   });
 
   it('is null when it was no script', () => {
@@ -299,13 +477,13 @@ describe('fillLines', () => {
     expect(fillLines(opening, [own], 90)[0]?.shots).toHaveLength(5);
   });
 
-  it('asks the writer for a picture every three or four seconds, as far as the pictures go', () => {
+  it('tells the writer how many words and pictures the film has room for', () => {
     // Five pictures in all: two of the neighborhood, one sign, two of the gym.
     const p = scriptPrompt(ask);
-    expect(p).toContain('about 37 words in all, never over 47');
-    expect(p).toContain('about 7 of them, three to four and a half seconds each');
-    expect(p).toContain('never more than 3 of one place');
-    expect(p).toContain('over one picture has 9 words at most; over two, 19; over three, 30;');
+    expect(p).toContain('About 37 words of speech, never over 47');
+    expect(p).toContain('Pictures: about 5 in the film');
+    expect(p).toContain('At most 3 of any one place');
+    expect(p).toContain('A picture carries about 9 words');
     const many = {
       ...ask,
       stops: [
@@ -313,8 +491,7 @@ describe('fillLines', () => {
         ...'abcdefghijkl'.split('').map((x) => stop(x, `${x}1`, `${x}2`, `${x}3`, `${x}4`)),
       ],
     };
-    expect(scriptPrompt(many)).toContain('about 26 of them');
-    expect(scriptPrompt(many)).toContain('the time is the only limit');
+    expect(scriptPrompt(many)).toContain('Pictures: about 26 in the film');
     expect(scriptPrompt(many)).not.toMatch(/\d+ to \d+ stops/);
   });
 
