@@ -23,6 +23,13 @@ export const OWN_LINE_MAX = 44;
 export const OWN_WHY_MAX = 160;
 /** A side. Three until phase1287 (owner 2026-12-25: 「做」): seven communities of ten had filled the three. */
 export const OWN_LINES_MAX = 5;
+/**
+ * A side as it is asked for: more than a page prints (owner 2026-12-27: 「做 不要
+ * 漏掉」). With five asked, Big Canoe's answer had the mail one fetches and the
+ * trash one carries, and no longer the fee at the purchase: both are worth a
+ * line. All eight are kept; a page prints the first five.
+ */
+export const OWN_LINES_ASKED = 8;
 
 /** How a fact is worded (phase1276; `plain-facts.ts`). */
 export const PLAIN_FACT_RULES = `- "line": what it means for the person living there, in everyday words, as you would say it to a friend who has never
@@ -230,10 +237,10 @@ one that does not come with it is question 1. Who lives there; how safe it is.
 A page's praise: beautiful, quiet, family-friendly, resort-style.
 
 TWO LISTS
-"good" (Good to know): up to ${OWN_LINES_MAX} a buyer is glad of. "watch" (Trade-off): up to ${OWN_LINES_MAX} an
+"good" (Good to know): up to ${OWN_LINES_ASKED} a buyer is glad of. "watch" (Trade-off): up to ${OWN_LINES_ASKED} an
 owner lives with. In each, the one that would most change a buyer's mind comes
-first: the phone shows the first two before a tap, so those two are the ones a
-buyer most needs, and not two of one kind. A cost, a limit on renting, the way
+first: the phone prints the first ${OWN_LINES_MAX}, and only the first two before a tap, so those
+two are the ones a buyer most needs, and not two of one kind. A cost, a limit on renting, the way
 in and out, a change that is coming or a rail line goes before a rule about
 fences or pets. Where the pages give them, "watch" holds a catch from question
 1, an answer to question 2 and an answer to question 3, and "good" an answer to
