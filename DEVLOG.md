@@ -28,6 +28,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 09:46 UTC — phase1357: the foot of the place's card on the map, five ways (`/demos/last-page-v8`)
+
+**Objective**: owner 2026-12-27, of `/demos/last-page-v7`: 「这下看着好多了。只有一个地方，就是第七步的时候，底下的 communities near 那个地方能不能再设计其他几种方案？」.
+**Actions**: the shut card's last row drawn five ways over the app's own map: A three of the communities' photos and "6 communities near it"; B two buttons, the communities and Google; C no row, a grabber and an arrow; D the communities as chips with their prices; E their photos, half shown. What the card opens on is as it was. Life Time and H Mart, live places.
+**Decisions**: A is my advice. No app code changed.
+**Next steps**: his letter; then the row in `PlaceSheet`, and the narrow update made again.
+
 ## 2026-12-27 09:45 UTC — phase1355: a place tapped goes to the map again, beside the community; its card opens on the rest (`/demos/last-page-v7`)
 
 **Objective**: owner 2026-12-27, of `/demos/last-page-v6`: 「点击highlight里的地方 要直接跳转地图上相对community的位置和底部的一句话介绍 点击框框再出communities near and google direction」.
