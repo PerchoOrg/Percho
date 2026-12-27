@@ -230,6 +230,13 @@ export const TRACKS = {
         en: 'No count of stops: the time is the only limit.',
         zh: '不再限制停留点数量：只看时长。',
       },
+      {
+        v: 8,
+        key: '9f6e30a',
+        since: '2026-12-27T10:00',
+        en: 'Where the community sits is said once, in one sentence of the opening line: the county or the side of town and one or two places by name, the nearest first; miles by road only where we hold the place. No picture of them. For a community whose research has it (research v8); the others are written as before.',
+        zh: '片子里说一次小区在哪：开头那句里加一句（哪个县、城的哪一侧，点一两个地名，近的在前；库里有坐标的才给按路程算的英里数），不配远处的画面。只有调研里有这项的小区（调研 v8）才加，其余照旧。',
+      },
     ],
   },
   'lines.retell': {

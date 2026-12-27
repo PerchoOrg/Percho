@@ -357,6 +357,17 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'lines.told': () =>
     all(
       ...TELLINGS.map((t) => toldPrompt(toldAsk(t))),
+      // Where it sits, as a community researched since v8 has it.
+      toldPrompt({
+        ...toldAsk('guide'),
+        where: {
+          sits: 'Lake Heights is in the county next door to its address.',
+          places: [
+            { name: 'Mill Square', miles: 6 },
+            { name: 'Lake Arena', miles: null },
+          ],
+        },
+      }),
       // No picture of the community itself, and a draft sent back.
       toldPrompt({ ...toldAsk('guide'), stops: [mill] }),
       toldPrompt(toldAsk('neighbor'), refused),

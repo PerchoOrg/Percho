@@ -18,9 +18,10 @@
  * case: questions that asked for what the rules then refused (the pharmacy,
  * the hardware store, the post office), a list of kinds that returned eight
  * lines of "nothing of this kind" an answer, a school's wording spelled out
- * that `schoolNote` holds where it is read. It is one list a paragraph now —
- * the film's places, the page's, the ones farther out — and each list says
- * what belongs in it and what does not. The two tiers of distance stayed word
+ * that `schoolNote` holds where it is read. It is a step a list now, every
+ * step numbered (owner, of a draft that numbered two: 「v8 里明明有很多步骤 为啥
+ * 就两个写了steps?」) — the film's places, the page's, where it sits, a last
+ * pass over the names — and each says what belongs in it and what does not. The two tiers of distance stayed word
  * for word: with "nearer is better" in their place the same eight communities
  * came back with a third of their places within a mile (6 of 92, from 18 of
  * 86) and twice as many past five. What looks like a patch is tried before it
@@ -37,6 +38,12 @@
  * Fox Hills has a Marietta address and is nearer Sandy Springs' downtown,
  * across the river and the county line), and `farther`, three to five places.
  * Neither is filmed, and nothing prints them yet.
+ *
+ * The page's list (STEP 3) asks for local places first and, of chains, only
+ * where the errands are done (owner: 「好」). Read over 30,432 names on file,
+ * the local ones were the good part (63% at 4.5 stars or over) and 38% were
+ * chains, the post office in 62% of answers. On the eight: 16.6 local places
+ * an answer where there were 12.1, three chains where there were seven.
  *
  * The search budget is part of what is asked, so it is part of what is kept
  * and of the version: until phase1356 `research` added it after the run's
@@ -149,13 +156,8 @@ STEP 1 — find the community's own website (HOA, subdivision, builder) and read
 it, especially any "local info" or "area" page. Residents' own list of what is
 nearby beats any search, and it is where the good photos live. Note the URL.
 
-STEP 2 — three lists of places, each measured from the community. Every name
-is looked up on Google Maps, so spell it exactly as Google Maps does, branch
-included ("Publix Super Market at Windward Commons", not "Publix"), and give
-no street address: it makes the lookup worse.
-
-POIS — what the film shows: 12 to 15 places, each particular to this place and
-with something to look at, in two tiers of distance:
+STEP 2 — THE FILM ("pois"): 12 to 15 places, each particular to this place and
+with something to look at, in two tiers of distance from the community:
   Walkable (under ~0.5 mi) — the strongest material. List all of it.
   Within a 15-minute drive (~7 mi) — everything else. Nearer is always better.
 Answer these, by name, for someone living at this address:
@@ -168,38 +170,45 @@ Answer these, by name, for someone living at this address:
   Where do kids go on a Saturday? Where do adults work out?
   Where do they eat on a weeknight? Take coffee? Shop at a local market?
   What is the one local thing that is not in every suburb?
-Leave out of POIS:
+Leave out of the film:
 - chains — Publix, Starbucks, Planet Fitness and their like. The film shows
-  only what is particular to this place; the chains residents use go under
-  AROUND.
+  only what is particular to this place.
 - the community's own gate, pool, clubhouse and courts — those come from its
   website through a separate path.
 - a downtown, town square or stadium more than 3 miles away — it is the
-  city's, not this community's, and goes under FARTHER.
-And out of every list: places of worship, of any religion (fair-housing rule,
-not taste), and whatever is identical in every suburb with nothing to look at:
-urgent care, a bank branch, self-storage, a car wash.
+  city's, not this community's, and goes under STEP 4.
 At most 2 of a kind, schools apart, so 12 places are at least six kinds. The
 kinds: schools, dining, nightlife, shopping, outdoor, waterfront, fitness,
 kids, civic, pets, transit, other. Scan them at the end for anything real you
 missed.
 
-AROUND — the page of what is nearby: up to 25 MORE places within 5 miles that
-residents use week to week: groceries and errands, shopping, places to eat and
-drink, things to do, parks and trails. Each with one sentence a resident would
-say about it, a fact, 18 words at most ("Paved greenway along Big Creek,
-popular for cycling and long stroller walks"). No ratings.
+STEP 3 — THE PAGE ("around"): up to 25 MORE places within 5 miles that
+residents use week to week, the local ones first: places to eat and drink,
+shops, things to do, parks and trails. Of chains, only where the weekly
+errands are really done: the grocery stores people here shop at (three at
+most), one pharmacy, one hardware store, each by its branch's full name. No
+post office, parcel shop, bank or gas station. Each place with one sentence a
+resident would say about it, a fact, 18 words at most ("Paved greenway along
+Big Creek, popular for cycling and long stroller walks"). No ratings.
 
-FARTHER — where the community sits, for someone who has never been to the
-area. First "sits", one sentence: what the city in its address does not tell a
-newcomer — the county and the side of town it is on, whose downtown is really
-its nearest, what lies across the city or county line. Only what would not be
-as true at the other end of the same city. Then 3 to 5 places beyond the
-film's reach, up to about 40 minutes away, that anyone living here would name:
-the downtown or square they call theirs, and what this side of the metro area
-is known for — a lake, a mountain, a stadium, a shopping or entertainment
-district, a university, the rail line into the city. What the community's own
-site says it is near belongs here. Not a hospital, and not the big city itself.
+STEP 4 — WHERE IT SITS ("sits", "farther"), for someone who has never been to
+the area. First "sits", one sentence: what the city in its address does not
+tell a newcomer — the county and the side of town it is on, whose downtown is
+really its nearest, what lies across the city or county line. Only what would
+not be as true at the other end of the same city. Then "farther": 3 to 5
+places beyond the film's reach, up to about 40 minutes away, that anyone
+living here would name: the downtown or square they call theirs, and what
+this side of the metro area is known for — a lake, a mountain, a stadium, a
+shopping or entertainment district, a university, the rail line into the
+city. What the community's own site says it is near belongs here. Not a
+hospital, and not the big city itself.
+
+STEP 5 — go over the three lists once. Every name is looked up on Google Maps,
+so spell it exactly as Google Maps does, branch included ("Publix Super Market
+at Windward Commons", not "Publix"), and give no street address: it makes the
+lookup worse. Take out of every list any place of worship, of any religion
+(fair-housing rule, not taste), and whatever is identical in every suburb with
+nothing to look at: urgent care, self-storage, a car wash.
 
 OUTPUT — JSON only, no fences, no preamble
 {
