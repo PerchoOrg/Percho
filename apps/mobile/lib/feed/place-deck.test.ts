@@ -12,6 +12,7 @@ import type {
 import type { FeedPool } from "./generate-feed";
 import {
 	type SwipeHistory,
+	homesButtonWords,
 	listStart,
 	narrowPool,
 	parsePlaceFocus,
@@ -242,6 +243,10 @@ describe("placeWithin — the place a card is the way into", () => {
 		expect(placeBandLabel(edinburghFocus, 1)).toBe("1 home for sale");
 		// Not known yet: the words alone, never "0".
 		expect(placeBandLabel(edinburghFocus)).toBe("Homes for sale");
+		for (const n of [undefined, 0, 1, 16])
+			expect(homesButtonWords(n).replace("\n", " ")).toBe(
+				placeBandLabel(edinburghFocus, n),
+			);
 		expect(placeBandLabel(edinburghFocus, 0)).toBe("Homes for sale");
 		expect(placeBandLabel(suwanee, 18)).toBe("Browse communities");
 		expect(placeBandAccessibilityLabel(edinburghFocus, 7)).toBe(
