@@ -28,6 +28,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 05:27 UTC — phase1339: demo — the facts trial's third round: eight asked a side, a check against the page measured, two ways to file a place's facts so none is lost (`/demos/facts-ask-v4`)
+
+**Objective**: the owner's answers to the advice of phase1336.2: of new rules for the ask, 「加规矩要谨慎 是必须要加吗？」; of eight asked and five printed, 「做 不要漏掉」; of a check against the page, 「复查实际有帮助吗？」; of a place asked again, 「如何对每一条验证过的facts进行存档 这样不会丢失 即使改prompt也只是增加而不会减少？」; and 「10个测试看看」. Part: facts (page layer). Nothing written to the database; main asks by v5; the ask stays parked on `phase1337/facts-six-months`.
+
+**Actions**:
+- No rule added to the ask. Four of the five I had advised came from one case each and are taken back; the fifth (a plan's state) the ask already has. On the parked branch the ask asks for `OWN_LINES_ASKED` = 8 a side and nothing else is changed (`8ecaf2f37`); `pageFacts` prints five as before.
+- The same ten communities, three steps, all in `~/.config/percho/session-notes/facts-six-months-2026-12-26/` (`round3.mts`, `round3b.mts`, their answers, `verify.mts`): (1) asked for eight a side — 113 facts where five a side gave 86; (2) every kept and new fact held against its page by a second run that may leave it, put it right or drop it; (3) filed with what is kept of the place, two ways.
+- `apps/web/public/demos/facts-ask-v4/`: the answers to his four questions in figures, then each community as the phone would print it by the second way of filing — five a side in Chinese over the English, each marked kept, new or said again, what else is in the pool under a fold, what the check changed under another; a "不要" on every printed fact and one line to paste back.
+
+**Findings**:
+- *The check.* 294 facts checked: 237 left as they were, 35 put right, 1 dropped, 2 put right but too long to keep, 19 whose page would not open. Read one by one, of the 36 changed: 6 a plan's state said further on than its page, 2 about another place than the neighbourhood, 3 a figure or whom it applies to — 11 that matter; 9 a detail the page does not give; 14 neither better nor worse; 2 made worse (a plain "You need a club membership to play golf" turned vague). Nothing invented was found, by the check or by an independent strict read after it (106 judged: 79 wholly on the page, 27 partly, none false; every one of the 14 it had put right read as wholly so). About 12k tokens a community for the new facts.
+- *Filing.* What is kept was never deleted: `community_facts` holds every answer; a fact is "lost" because a page is built from the newest answer alone. Way A — ask as ever, then a run without search matches new to kept and orders them: none lost, but the same thing twice among the five printed in 3 of 10 (the match errs toward keeping both), a trifle among the first two in 3 of 10 (it orders lines without their pages). Way B — the ask is given what is kept, may not say it again, names the kept one a new one takes the place of, and orders kept and new together while it has the pages open; code keeps every kept fact the answer does not name, and gives a kept one its place back when its replacement fails the check: none lost, no doubles among the printed, a weak one among the first two in 1 of 10. The ten: 79 kept, 101 new, 12 of them in place of a kept one, 168 in the pools.
+- *B's cost in kind*: most kept facts stand in their old words; the ask said only 12 of 79 again by the new standard.
+
+**Decisions**: the check and both ways of filing are scripts of the trial, not code: he asked whether and how. B's added section of the ask is beside the scripts (`kept-section.txt`) and under a fold on the page.
+
+**Advice given to him** (his word awaited): keep the check, but let it change three things only — a plan's state, a figure or a date, which place or whom a fact is of — and otherwise only mark a fact as read against its page; file by way B, with two columns on `community_facts` for it (when and how it was checked; which fact took its place) and the page built from the pool, not the newest answer; a fact leaves a page, never the table, for three reasons only: his mark, a check that finds its page no longer says it, a newer fact in its place.
+
+**Next steps**: his marks and his word on the check and on B. Then it is built (a migration that adds columns, `factsOfPage` over the pool, the ask's kept section and its version row), the ten a last time through the code itself, the merge, and the places asked again on his count.
+
 ## 2026-12-27 05:12 UTC — phase1338.1: demo — the last page and the place's card as built, recorded from the bundle to be sent (`/demos/last-page-v3`); the update rehearsed, not sent
 
 **Owner**: 「先给demo」, to the offer to send phase1338.

@@ -1,0 +1,634 @@
+[
+ {
+  "slug": "kings-cove",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K1",
+    "side": "good",
+    "line": "HOA members can use two lakes and trails"
+   },
+   {
+    "n": 2,
+    "id": "K3",
+    "side": "good",
+    "line": "Kids ages 5–18 can join the swim team"
+   },
+   {
+    "n": 3,
+    "id": "N2",
+    "side": "good",
+    "line": "A new bike path along Lower Roswell Road"
+   },
+   {
+    "n": 4,
+    "id": "N1",
+    "side": "good",
+    "line": "You can fish in the private lakes"
+   },
+   {
+    "n": 5,
+    "id": "K2",
+    "side": "good",
+    "line": "You can use an electric boat on both lakes"
+   },
+   {
+    "n": 6,
+    "id": "K5",
+    "side": "watch",
+    "line": "You can't swim in either lake"
+   },
+   {
+    "n": 7,
+    "id": "N6",
+    "side": "watch",
+    "line": "A raised divider on Lower Roswell Road"
+   },
+   {
+    "n": 8,
+    "id": "K4",
+    "side": "watch",
+    "line": "No private docks or tying boats up offshore"
+   },
+   {
+    "n": 9,
+    "id": "N5",
+    "side": "watch",
+    "line": "Nonmembers here can't play as guests"
+   },
+   {
+    "n": 10,
+    "id": "N7",
+    "side": "watch",
+    "line": "Swim team costs up to $155 per child"
+   }
+  ]
+ },
+ {
+  "slug": "big-canoe",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K1",
+    "side": "good",
+    "line": "Live near three private mountain lakes"
+   },
+   {
+    "n": 2,
+    "id": "N1",
+    "side": "good",
+    "line": "Drive through creeks to two waterfalls"
+   },
+   {
+    "n": 3,
+    "id": "K3",
+    "side": "good",
+    "line": "Enjoy a sandy beach and slide down a rock"
+   },
+   {
+    "n": 4,
+    "id": "N3",
+    "side": "good",
+    "line": "Play three different nine-hole courses"
+   },
+   {
+    "n": 5,
+    "id": "N2",
+    "side": "good",
+    "line": "Rent a pontoon for 10 to 12 adults"
+   },
+   {
+    "n": 6,
+    "id": "K7",
+    "side": "watch",
+    "line": "You pay an extra fee when you buy"
+   },
+   {
+    "n": 7,
+    "id": "N10",
+    "side": "watch",
+    "line": "You can't bike on most roads here"
+   },
+   {
+    "n": 8,
+    "id": "N9",
+    "side": "watch",
+    "line": "Joining for golf could cost $5,000 extra"
+   },
+   {
+    "n": 9,
+    "id": "K8",
+    "side": "watch",
+    "line": "Using the shared facilities costs extra"
+   },
+   {
+    "n": 10,
+    "id": "N11",
+    "side": "watch",
+    "line": "There's a wait to dock your boat"
+   }
+  ]
+ },
+ {
+  "slug": "sugarloaf-country-club",
+  "shown": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Kids 15 and under can watch the pros free"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Both gates work around the clock"
+   },
+   {
+    "n": 3,
+    "id": "K1",
+    "side": "good",
+    "line": "You live near a 27-hole golf course"
+   },
+   {
+    "n": 4,
+    "id": "N3",
+    "side": "good",
+    "line": "Club members get a double-loop waterslide"
+   },
+   {
+    "n": 5,
+    "id": "N4",
+    "side": "good",
+    "line": "Play other courses for just the cart fee"
+   },
+   {
+    "n": 6,
+    "id": "N9",
+    "side": "watch",
+    "line": "The pools are for club members and guests"
+   },
+   {
+    "n": 7,
+    "id": "N10",
+    "side": "watch",
+    "line": "Golfers may enter some yards for lost balls"
+   },
+   {
+    "n": 8,
+    "id": "K6",
+    "side": "watch",
+    "line": "The golf course is part of a private club"
+   },
+   {
+    "n": 9,
+    "id": "N11",
+    "side": "watch",
+    "line": "Running a stop sign can cost you $400"
+   },
+   {
+    "n": 10,
+    "id": "N12",
+    "side": "watch",
+    "line": "Sugarloaf Parkway is getting wider"
+   }
+  ]
+ },
+ {
+  "slug": "iveybrooke-townhomes",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K1",
+    "side": "good",
+    "line": "The HOA takes care of your lawn"
+   },
+   {
+    "n": 2,
+    "id": "N1",
+    "side": "good",
+    "line": "Play pickleball across the street"
+   },
+   {
+    "n": 3,
+    "id": "N2",
+    "side": "good",
+    "line": "Guests have places to park throughout"
+   },
+   {
+    "n": 4,
+    "id": "K2",
+    "side": "good",
+    "line": "Walk to Topgolf to hit golf balls"
+   },
+   {
+    "n": 5,
+    "id": "N4",
+    "side": "good",
+    "line": "Drive out toward Mansell or Westside"
+   },
+   {
+    "n": 6,
+    "id": "N5",
+    "side": "watch",
+    "line": "GA 400 next door is getting express lanes"
+   },
+   {
+    "n": 7,
+    "id": "K7",
+    "side": "watch",
+    "line": "More townhomes are planned here"
+   },
+   {
+    "n": 8,
+    "id": "N6",
+    "side": "watch",
+    "line": "Pickleball members get first pick"
+   }
+  ]
+ },
+ {
+  "slug": "westmont-preserve",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K2",
+    "side": "good",
+    "line": "Walk the trails or visit the dog park"
+   },
+   {
+    "n": 2,
+    "id": "N1",
+    "side": "good",
+    "line": "A new trail could link you to Silver Comet"
+   },
+   {
+    "n": 3,
+    "id": "N2",
+    "side": "good",
+    "line": "Streamside land must stay untouched"
+   },
+   {
+    "n": 4,
+    "id": "K3",
+    "side": "good",
+    "line": "You can sit around a shared firepit"
+   },
+   {
+    "n": 5,
+    "id": "N3",
+    "side": "good",
+    "line": "A 25-foot strip of greenery is required"
+   },
+   {
+    "n": 6,
+    "id": "N4",
+    "side": "watch",
+    "line": "Only 5% of homes can be rented out"
+   },
+   {
+    "n": 7,
+    "id": "K4",
+    "side": "watch",
+    "line": "One entrance may allow only right turns"
+   },
+   {
+    "n": 8,
+    "id": "N5",
+    "side": "watch",
+    "line": "The HOA maintains the rainwater ponds"
+   },
+   {
+    "n": 9,
+    "id": "K5",
+    "side": "watch",
+    "line": "Homes are still being built here"
+   },
+   {
+    "n": 10,
+    "id": "N6",
+    "side": "watch",
+    "line": "Homes can be just 10 feet apart"
+   }
+  ]
+ },
+ {
+  "slug": "village-at-deaton-creek",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K4",
+    "side": "good",
+    "line": "HOA dues cover basic yard care"
+   },
+   {
+    "n": 2,
+    "id": "K1",
+    "side": "good",
+    "line": "You can walk over 9 miles of nature trails"
+   },
+   {
+    "n": 3,
+    "id": "K2",
+    "side": "good",
+    "line": "Pick from 90+ clubs, groups and classes"
+   },
+   {
+    "n": 4,
+    "id": "N1",
+    "side": "good",
+    "line": "Take a golf cart to the fishing pier"
+   },
+   {
+    "n": 5,
+    "id": "K5",
+    "side": "good",
+    "line": "The HOA covers roof repairs for villas"
+   },
+   {
+    "n": 6,
+    "id": "N9",
+    "side": "watch",
+    "line": "This is a 55+ community"
+   },
+   {
+    "n": 7,
+    "id": "K7",
+    "side": "watch",
+    "line": "The HOA joining fee rises to $1,950 in 2027"
+   },
+   {
+    "n": 8,
+    "id": "N10",
+    "side": "watch",
+    "line": "Longleaf Drive villas have two HOAs"
+   },
+   {
+    "n": 9,
+    "id": "N12",
+    "side": "watch",
+    "line": "Guests under 4 can't swim in either pool"
+   },
+   {
+    "n": 10,
+    "id": "N11",
+    "side": "watch",
+    "line": "There's another $350 fee at closing"
+   }
+  ]
+ },
+ {
+  "slug": "park-central",
+  "shown": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Residents have reserved parking"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Midtown MARTA station is 0.4 miles away"
+   },
+   {
+    "n": 3,
+    "id": "K2",
+    "side": "good",
+    "line": "Piedmont Park is 0.2 miles away"
+   },
+   {
+    "n": 4,
+    "id": "N3",
+    "side": "good",
+    "line": "Swim laps all winter, then hit the sauna"
+   },
+   {
+    "n": 5,
+    "id": "K3",
+    "side": "good",
+    "line": "Let your dog run free in a private park"
+   },
+   {
+    "n": 6,
+    "id": "K6",
+    "side": "watch",
+    "line": "You can only drive south on Juniper Street"
+   },
+   {
+    "n": 7,
+    "id": "N9",
+    "side": "watch",
+    "line": "Sidewalk work planned near the park"
+   },
+   {
+    "n": 8,
+    "id": "K7",
+    "side": "watch",
+    "line": "You pay extra for the guest suite"
+   },
+   {
+    "n": 9,
+    "id": "N10",
+    "side": "watch",
+    "line": "The July 4 race cuts off 10th Street"
+   },
+   {
+    "n": 10,
+    "id": "K8",
+    "side": "watch",
+    "line": "You pay extra for storage"
+   }
+  ]
+ },
+ {
+  "slug": "inman-park",
+  "shown": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Bike the BeltLine to Piedmont Park"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "A seller can pass on a pool membership"
+   },
+   {
+    "n": 3,
+    "id": "K2",
+    "side": "good",
+    "line": "Catch either of two MARTA train lines"
+   },
+   {
+    "n": 4,
+    "id": "K3",
+    "side": "good",
+    "line": "Tour homes and enjoy a festival each April"
+   },
+   {
+    "n": 5,
+    "id": "N3",
+    "side": "good",
+    "line": "Kids can swim without joining the pool"
+   },
+   {
+    "n": 6,
+    "id": "N7",
+    "side": "watch",
+    "line": "The private pool's waitlist is closed"
+   },
+   {
+    "n": 7,
+    "id": "N8",
+    "side": "watch",
+    "line": "Freight trains run along DeKalb Avenue"
+   },
+   {
+    "n": 8,
+    "id": "N9",
+    "side": "watch",
+    "line": "Some homes can't have front-yard parking"
+   },
+   {
+    "n": 9,
+    "id": "N10",
+    "side": "watch",
+    "line": "Neighbors get a say in some renovations"
+   },
+   {
+    "n": 10,
+    "id": "K8",
+    "side": "watch",
+    "line": "The April festival closes several streets"
+   }
+  ]
+ },
+ {
+  "slug": "old-fourth-ward",
+  "shown": [
+   {
+    "n": 1,
+    "id": "N1",
+    "side": "good",
+    "line": "Bike the BeltLine to Piedmont Park"
+   },
+   {
+    "n": 2,
+    "id": "N2",
+    "side": "good",
+    "line": "Take the streetcar to MARTA trains"
+   },
+   {
+    "n": 3,
+    "id": "K1",
+    "side": "good",
+    "line": "Walk from the BeltLine to Ponce City Market"
+   },
+   {
+    "n": 4,
+    "id": "K2",
+    "side": "good",
+    "line": "Walk from the trail to a park with a lake"
+   },
+   {
+    "n": 5,
+    "id": "K3",
+    "side": "good",
+    "line": "Skate beside the Eastside Trail"
+   },
+   {
+    "n": 6,
+    "id": "K7",
+    "side": "watch",
+    "line": "Freedom Parkway splits the neighborhood"
+   },
+   {
+    "n": 7,
+    "id": "N5",
+    "side": "watch",
+    "line": "148 homes going up at the Civic Center"
+   },
+   {
+    "n": 8,
+    "id": "K6",
+    "side": "watch",
+    "line": "I-75/85 separates some homes from Downtown"
+   },
+   {
+    "n": 9,
+    "id": "N6",
+    "side": "watch",
+    "line": "Some homes can’t add an attached garage"
+   },
+   {
+    "n": 10,
+    "id": "N7",
+    "side": "watch",
+    "line": "Skip swimming and fishing in the park lake"
+   }
+  ]
+ },
+ {
+  "slug": "wild-timber",
+  "shown": [
+   {
+    "n": 1,
+    "id": "K1",
+    "side": "good",
+    "line": "Fish in the Chattahoochee River"
+   },
+   {
+    "n": 2,
+    "id": "N1",
+    "side": "good",
+    "line": "Book a log cabin for your own party"
+   },
+   {
+    "n": 3,
+    "id": "K2",
+    "side": "good",
+    "line": "Walk or jog half a mile around the lake"
+   },
+   {
+    "n": 4,
+    "id": "K3",
+    "side": "good",
+    "line": "Hike for miles through the woods"
+   },
+   {
+    "n": 5,
+    "id": "K4",
+    "side": "good",
+    "line": "Join the summer swim team"
+   },
+   {
+    "n": 6,
+    "id": "K5",
+    "side": "watch",
+    "line": "The city is weighing recreation options"
+   },
+   {
+    "n": 7,
+    "id": "K6",
+    "side": "watch",
+    "line": "Cars park on the streets during swim meets"
+   },
+   {
+    "n": 8,
+    "id": "N5",
+    "side": "watch",
+    "line": "The swim team pool closes at 4 on meet days"
+   },
+   {
+    "n": 9,
+    "id": "N6",
+    "side": "watch",
+    "line": "Swim parents work every meet their kids swim"
+   }
+  ]
+ }
+]
