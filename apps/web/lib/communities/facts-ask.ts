@@ -34,10 +34,12 @@ import { stamp } from '../content/stamps';
 import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { readByIds } from '../supabase/paginate';
+import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
 import {
   type AnyFactRow,
   FACTS_AT,
   type FactRow,
+  dropOtherAnswersOf,
   factRowsOf,
   keepFactsOf,
   newestAnswer,
@@ -45,7 +47,7 @@ import {
   toWord,
 } from './facts-store';
 import { buildFactsPrompt } from './own-lines';
-import { wordFacts, wordedAsFound } from './plain-facts';
+import { answerId, foundFacts, wordFacts, wordedAsFound } from './plain-facts';
 import type { FactsLevel } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
@@ -64,12 +66,13 @@ export const FACTS_TRACK = {
 } as const satisfies Record<FactsLevel, TrackKey>;
 
 /**
- * The version of its track from which a level's facts are asked for alone. A
- * community's were found inside its research until version 4; a stamp of
- * that version or later says the place was asked by itself.
+ * The version of its track from which a level's facts are asked for alone:
+ * the first, at every level. A community's drafts before its first version
+ * (some found inside a research) stand on 0 (phase1342), so a stamp of 1 or
+ * later says the place was asked by itself.
  */
 export const ASKED_ALONE_FROM: Record<FactsLevel, number> = {
-  community: 4,
+  community: 1,
   city: 1,
   area: 1,
 };
@@ -101,10 +104,16 @@ export interface FactsPlace {
 export async function askFactsOf(
   sb: Db,
   level: FactsLevel,
-  place: { id: string; name: string },
+  place: { id: string; name: string; city?: string | null; state?: string | null },
   prompt: string,
   { keep = true } = {},
-): Promise<{ rows: AnyFactRow[]; seconds: number; tokens: number | null }> {
+): Promise<{
+  rows: AnyFactRow[];
+  seconds: number;
+  tokens: number | null;
+  /** A community's: what the check against the pages did. */
+  checked?: { fixed: number; dropped: number; closed: number };
+}> {
   const run = await runCodex(prompt, {
     model: RESEARCH_CODEX_MODEL,
     label: `${LABEL[level]} ${place.id}`,
@@ -116,12 +125,49 @@ export async function askFactsOf(
   if (start < 0 || end <= start) throw new Error('no JSON in the answer');
   const raw = JSON.parse(run.text.slice(start, end + 1));
   const at = new Date().toISOString();
-  const rows = factRowsOf(level, place.id, raw, 'facts', at);
-  // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
-  // phase1325): its words are the row's plain words, and nothing is asked again.
-  if (level === 'community') wordedAsFound(rows as never, raw, at);
+  let rows = factRowsOf(level, place.id, raw, 'facts', at);
+  let seconds = run.seconds;
+  let tokens = run.tokens;
+  let checked: { fixed: number; dropped: number; closed: number } | undefined;
+  if (level === 'community') {
+    // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
+    // phase1325): its words are the row's plain words, and nothing is asked again.
+    wordedAsFound(rows as never, raw, at);
+    // Then each is held against its page (`facts-check.ts`, phase1342): a second
+    // run, which reads. An ask whose check fails is not kept: the place stays unasked.
+    const asked = factsToCheck(rows as FactRow[]);
+    if (asked.length > 0) {
+      const check = await runCodex(
+        buildFactsCheckPrompt(
+          place,
+          asked.map(({ id, row }) => ({
+            id,
+            side: row.plain_side as 'good' | 'watch',
+            line: row.plain_line as string,
+            why: row.plain_why as string,
+            source: row.source,
+          })),
+        ),
+        {
+          model: RESEARCH_CODEX_MODEL,
+          label: `${LABEL[level]} check ${place.id}`,
+          place: place.name,
+          listed: false,
+        },
+      );
+      const held = checkedFacts(rows as FactRow[], asked, check.text);
+      rows = held.rows;
+      checked = { fixed: held.fixed, dropped: held.dropped, closed: held.closed };
+      seconds += check.seconds;
+      tokens = tokens === null || check.tokens === null ? null : tokens + check.tokens;
+    }
+  }
   if (keep) {
     await keepFactsOf(sb, level, rows);
+    // A community has its newest answer and no other (owner 2026-12-27: 「之前的
+    // 不留」): what earlier asks found of it is deleted as this one is kept.
+    if (level === 'community')
+      await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
     // A city's and an area's still come back in their pages' terms: worded here,
     // in the same go, so no ask leaves a fact as found (phase1323).
     if (toWord(rows).length > 0)
@@ -130,7 +176,7 @@ export async function askFactsOf(
       FACTS_TRACK[level],
     ]);
   }
-  return { rows, seconds: run.seconds, tokens: run.tokens };
+  return { rows, seconds, tokens, ...(checked ? { checked } : {}) };
 }
 
 /** A community's ask. */
@@ -138,7 +184,12 @@ export async function askForFacts(
   sb: Db,
   place: FactsPlace,
   opts: { keep?: boolean } = {},
-): Promise<{ rows: FactRow[]; seconds: number; tokens: number | null }> {
+): Promise<{
+  rows: FactRow[];
+  seconds: number;
+  tokens: number | null;
+  checked?: { fixed: number; dropped: number; closed: number };
+}> {
   const asked = await askFactsOf(sb, 'community', place, buildFactsPrompt(place), opts);
   return { ...asked, rows: asked.rows as FactRow[] };
 }

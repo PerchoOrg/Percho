@@ -28,6 +28,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-27 06:50 UTC — phase1342: a community's facts, the first version for production — asked by what six months there would teach, each held against its page, in place of what a place had; every community is asked again
+
+**Objective**: owner 2026-12-27, of the ask and the check tried on ten communities drawn at random (phase1340): 「全部按照现在版本重做 之前的不留 这是正式上线的第一版」, and 「把这个facts的prompt 的版本作为v1」. Part: facts (page layer); no film is touched.
+
+**Actions**:
+- *The ask* (`own-lines.ts`, parked since phase1336 on `phase1337/facts-six-months`): what a buyer would otherwise learn only after six months of living there — the kind of place first, four questions, a line only for a fact that is a surprise, a delight, a dealbreaker, daily or money, eight a side asked for and five printed. Word for word what the ten were asked with.
+- *The check* (`facts-check.ts`, new): each fact a page may print held against its own page by a second run, which may change three things and no others — a plan further on than its page has it, a figure or a date, the whole place where the page means a part — and takes out what a page does not say or says of another place. `askFactsOf` runs it for a community between the ask and the keeping; what it puts right is what a buyer reads (`plain_line`, `plain_why`), as found stays in `line`. An ask whose check gives no verdict is not kept, and the place stays unasked.
+- *In place of what was kept* (`dropOtherAnswersOf`, `facts-store.ts`): as a community's answer is kept, every fact of its earlier answers is deleted. A community's facts are its newest answer and nothing else; an answer with no fact leaves it with none, and `community:profile` prints none for a place asked and found to have none (it had kept the page's old ones).
+- *Version 1* (`versions.ts`): the track `facts` begins with this ask and its check. The five ways the facts were made before are numbered no more; `20261227064500` puts every stamp of theirs on 0; `stampsOfFacts` tells a community's facts by when they were made; `ASKED_ALONE_FROM` is 1 at every level.
+- `community:facts-ask` says what the check did for each place.
+
+**Decisions**:
+- No judge between the old page and the new: I had advised keeping the old where a blind judge preferred it (one of the random ten). His word is that nothing of before is kept.
+- The check's verdict is not stored: no column was added for a first version. What it took out is not kept at all.
+- Every community that has facts is asked again, not only the 582 on phones: nothing of before is to stay, and the 902 others' pages are made from the same table when their films are.
+- A city's and a metro area's facts are not touched (§11 rule 6): theirs are to be made again in his own thread, and their rows are never deleted by an ask.
+
+**Issues**: none in the build. The ask can make a thin place's page poorer than it was (Cottage Cove, phase1340); he was told, and said not to keep.
+
+**Next steps**: the migration pushed; the table copied to a file before anything is deleted; two places asked for real and looked at; then every community under launchd (`com.percho.facts-v1`), the ones on phones first, each lot's pages written again and put in the four other languages as it ends.
+
 ## 2026-12-27 06:26 UTC — phase1341: a tapped place opens over the last page in one go, no rating anywhere (built, no OTA); fifty sentences of what a buyer can do, at random (`/demos/place-lines-50-v1`); where the places come from
 
 **Owner**, on `/demos/last-page-v5`: of the ids 「没有明白 你再解释一下 google有这么傻？」; of the order 「community主要是根据research的结果走 评分是补地点 很少出现 是这样么？ city为啥不是跟着research的结果走？」; of the sentence's new form 「yes」; of "this card" 「啥卡？ 这只是点击那个地方出现的 不是一个单独的卡片类型」; of writing all again 「先不着急全部重做 做50个sample看看效果再决定」.

@@ -9,6 +9,7 @@ import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { buildCityStoryPrompt } from '@/lib/cities/story';
+import { buildFactsCheckPrompt } from '@/lib/communities/facts-check';
 import { buildFactsPrompt } from '@/lib/communities/own-lines';
 import { checkPrompt, rewritePrompt } from '@/lib/communities/plain-facts';
 import {
@@ -268,10 +269,12 @@ const film = [
 /** The key of each prompt track's prompt as it is asked today, for one fixed place. */
 const ASKED_TODAY: Record<string, () => string> = {
   research: () => promptKey(buildResearchPrompt(lake)),
-  // A level's facts are one track: the ask's prompt and the two of the plain-words pass together.
+  // A level's facts are one track: the ask's prompt and the two of the plain-words pass together —
+  // and, a community's, the check that holds each fact against its page.
   facts: () =>
     wordingKey(
       buildFactsPrompt({ ...lake, website: 'https://lakeheights.org' }),
+      buildFactsCheckPrompt(lake, [{ id: 'f1', side: 'good', ...fact }]),
       ...wording('community'),
     ),
   'city.facts': () =>
@@ -719,8 +722,8 @@ describe('the versions of what decides a place’s content', () => {
     // Six wordings of the research prompt only changed what of the facts was asked in it (owner 2026-12-26).
     expect(currentVersion('research')).toBe(7);
     expect(versionsOf('research').at(-1)?.same?.length).toBe(6);
-    // How the facts are asked and worded is one track, and its history is there.
-    expect(versionsOf('facts').map((r) => r.v)).toEqual([1, 2, 3, 4, 5, 6]);
+    // A community's facts are one track, and the first production ask is its first version (owner 2026-12-27).
+    expect(versionsOf('facts').map((r) => r.v)).toEqual([1]);
     expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);
   });
 
@@ -729,7 +732,9 @@ describe('the versions of what decides a place’s content', () => {
     expect(versionAt('plan.rules', '2026-12-24T16:30:00.000Z')).toBe(3);
     expect(versionAt('plan.rules', '2026-12-25T00:00:00Z')).toBe(5);
     expect(versionAt('facts', '2026-12-20T00:00:00Z')).toBe(0);
-    expect(versionAt('facts', '2026-12-25T12:00:00Z')).toBe(3);
+    // The drafts before the facts' first version are no versions.
+    expect(versionAt('facts', '2026-12-25T12:00:00Z')).toBe(0);
+    expect(versionAt('facts', '2026-12-28T00:00:00Z')).toBe(1);
     expect(currentVersion('plan.rules')).toBe(5);
   });
 

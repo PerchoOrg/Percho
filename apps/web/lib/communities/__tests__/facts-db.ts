@@ -21,6 +21,7 @@ export function factsTestDb(tables: FactsTables): any {
     };
     let filter = (_: Row) => true;
     let change: Row | null = null;
+    let removing = false;
     let counting = false;
     const narrow = (next: (r: Row) => boolean) => {
       const was = filter;
@@ -28,6 +29,7 @@ export function factsTestDb(tables: FactsTables): any {
     };
     const run = () => {
       const rows = all().filter(filter);
+      if (removing) tables[table] = all().filter((r) => !rows.includes(r));
       if (change) for (const r of rows) Object.assign(r, change);
       return counting
         ? { count: rows.length, data: null, error: null }
@@ -40,6 +42,14 @@ export function factsTestDb(tables: FactsTables): any {
       },
       eq: (k: string, v: unknown) => {
         narrow((r) => r[k] === v);
+        return chain;
+      },
+      neq: (k: string, v: unknown) => {
+        narrow((r) => r[k] !== v);
+        return chain;
+      },
+      delete: () => {
+        removing = true;
         return chain;
       },
       gte: (k: string, v: number) => {

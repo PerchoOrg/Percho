@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-26
+- App: the "Good to know" and "Trade-off" lines on a neighborhood's page are being written again, to say what you would otherwise find out only after living there: whether the lake or the golf course is yours to use, what an ordinary day runs into, what is planned next door, what you can do there and nowhere else. Every line is checked against the page it came from before it is shown. Arriving neighborhood by neighborhood over the coming hours, on every phone, with no update needed
 - App: at the end of a tour, tap a park, a shop or a school and what matters about it comes up right there: what it is, the other neighborhoods near it with each one's median price, and one button for directions and reviews on Google. Pull it down and you are back where you were. The two buttons say what they open: "Explore this community" and "13 homes for sale", "Explore this city" and "Communities in this city". On phones with the next update
 - App: Google's star ratings are gone from the places around a neighborhood or a city, on every phone now
 - Admin, Review: in "To make", a city's or a metro area's name now opens its research, as a neighborhood's does: the question it was asked in full and its version, what came back with its sources, and its facts where they have been asked for

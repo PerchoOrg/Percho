@@ -95,7 +95,10 @@ research prompt's six wordings that only changed what of the facts was asked
 inside it are version 7. So a place below a track's newest version is always
 a place whose part would come out otherwise today. How a level's facts are
 asked for and how they are put in plain words are one track (`facts`,
-`city.facts`, `area.facts`). /review's "To make" queue is the
+`city.facts`, `area.facts`). A community's facts stand at version 1 since
+phase1342: the ask by what six months of living there would teach, and the
+check of each fact against its page; what was made before it were drafts and
+stand on 0. /review's "To make" queue is the
 table of all this: the places and where they stand, the pipeline with its
 versions, and every version with how many places stand on it.
 

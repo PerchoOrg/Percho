@@ -58,7 +58,10 @@ export const NOT_WORTH_A_LINE = `- It is so of nearly every neighbourhood: said 
   some years ago.`;
 
 /**
- * What a community's facts are asked by (phase1336, facts v6).
+ * What a community's facts are asked by: the first ask for production, version
+ * 1 of the facts (phase1342; tried as "v6" through phases 1336 to 1340, before
+ * the owner said 「这是正式上线的第一版」 and 「把这个facts的prompt 的版本作为v1」).
+ * What it finds is then held against its pages (`facts-check.ts`).
  *
  * Owner 2026-12-26, having read the facts kept so far on
  * `/demos/facts-review-v1`: 「facts整体给我的感受太单调 不够生动 buyer没有通过
