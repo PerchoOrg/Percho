@@ -96,9 +96,11 @@ async function nextCities(take: number) {
         ? 'on a board'
         : r.state === 'begun'
           ? 'begun'
-          : r.row
-            ? 'a row, nothing begun'
-            : 'no row: `pnpm city:add` makes it when its film is started';
+          : r.state === 'researched'
+            ? 'researched, no film begun'
+            : r.row
+              ? 'a row, nothing begun'
+              : 'no row: `pnpm city:add` makes it when its film is started';
     console.log(`#${r.overallRank} ${r.name}  ${percent(r.share)}  ${where}`);
   }
   console.log(`\n${waiting.length} cities on the list without a film on show`);

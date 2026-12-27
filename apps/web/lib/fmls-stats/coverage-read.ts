@@ -5,7 +5,7 @@
  * One call for a page: a dozen paged reads, none of them a row at a time. The
  * runs' research lies in `step_results`, too much to read over every run
  * (phase1297), so it is read by id for the runs of communities no run of which
- * went past research — as /review's "To make" does (`lib/review/research.ts`).
+ * went past research.
  *
  * A community target is joined to its Percho row by `film_targets.row_id`,
  * which the count writes as the queues settle it (`build-film-targets.ts`) and
@@ -74,8 +74,13 @@ export async function readPlaceStates(sb: TourDb): Promise<PlaceStates> {
         .order('id')
         .range(from, to),
     ),
-    all<{ city_id: string }>((from, to) =>
-      sb.from('city_tour_runs').select('city_id').order('id').range(from, to),
+    // Few enough (184 on 2026-12-26) to ask about their research in the same read.
+    all<{ city_id: string; status: string; ok: boolean | null }>((from, to) =>
+      sb
+        .from('city_tour_runs')
+        .select('city_id, status, ok:step_results->agent_research->agents->gemini_a->ok')
+        .order('id')
+        .range(from, to),
     ),
   ]);
 
@@ -102,7 +107,8 @@ export async function readPlaceStates(sb: TourDb): Promise<PlaceStates> {
   for (const f of films) community.set(f.community_id, 'show');
 
   const cityState = new Map<string, TargetState>();
-  for (const r of cityRuns) cityState.set(r.city_id, 'begun');
+  for (const r of cityRuns) if (r.ok === true) cityState.set(r.city_id, 'researched');
+  for (const r of cityRuns) if (r.status !== 'researching') cityState.set(r.city_id, 'begun');
   for (const b of boards) if (b.city_id) cityState.set(b.city_id, 'board');
   for (const f of cityFilms) cityState.set(f.city_id, 'show');
   const city = new Map<string, { state: TargetState; row: boolean; id?: string }>();

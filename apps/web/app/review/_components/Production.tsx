@@ -9,7 +9,8 @@
  *   · what there is to film at each level and where it stands, the films' share
  *     of what FMLS sells beside it — every figure a way into the list;
  *   · the places, a line each, fifty a page, by their place on the list. A
- *     community's research opens from its line.
+ *     place's research opens from its line — a community's; since phase1333 a
+ *     city's and a metro area's too.
  *
  * The other tab is every version of every prompt and rule set, with how many
  * places stand on each. Nothing here is answered: boards are made by the
@@ -213,15 +214,13 @@ function LevelLine({
 const countsOf = (c: KindCoverage): Record<MakeState, number> => ({
   show: c.show.n,
   board: c.board.n,
-  begun: c.begun.n,
-  researched: c.researched.n,
+  researched: c.researched.n + c.begun.n,
   none: c.notStarted.n,
 });
 const sharesOf = (c: KindCoverage): Record<MakeState, number> => ({
   show: c.show.share,
   board: c.board.share,
-  begun: c.begun.share,
-  researched: c.researched.share,
+  researched: c.researched.share + c.begun.share,
   none: c.notStarted.share,
 });
 
@@ -260,6 +259,7 @@ export function Standing({
         params={params}
         mw={mw}
       />
+      <div className="border-line border-t px-3 py-1 text-[12px] text-ink2">{mw.statesHint}</div>
       {data.countedAt ? (
         <div className="border-line border-t px-3 py-1 text-[12px] text-ink2">
           FMLS · {mw.counted(data.countedAt.slice(0, 10))}
@@ -269,12 +269,12 @@ export function Standing({
   );
 }
 
-const RESEARCH_TRACK: Record<Level, TrackKey> = {
+export const RESEARCH_TRACK: Record<Level, TrackKey> = {
   community: 'research',
   city: 'city.research',
   area: 'area.research',
 };
-const FACTS_TRACK: Record<Level, TrackKey> = {
+export const FACTS_TRACK: Record<Level, TrackKey> = {
   community: 'facts',
   city: 'city.facts',
   area: 'area.facts',
@@ -370,7 +370,7 @@ export function PlaceTable({
         <tbody>
           {places.map((p) => {
             const stands = p.id ? (data.stamps[`${p.level}:${p.id}`] ?? {}) : {};
-            const opens = p.level === 'community' && p.id && stands.research !== undefined;
+            const opens = p.id && stands[RESEARCH_TRACK[p.level]] !== undefined;
             return (
               <tr
                 key={`${p.level}|${p.id ?? p.name}|${p.city ?? ''}`}

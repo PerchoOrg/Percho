@@ -1,32 +1,14 @@
 import { type FactRow, factsToCome } from '@/lib/communities/facts-store';
-import { type RunMark, researchedOf, startedOf } from '@/lib/fmls-stats/research-queue';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
-import { readAllPages, readByIds } from '@/lib/supabase/paginate';
+import { readByIds } from '@/lib/supabase/paginate';
 import { z } from 'zod';
 
 const ANSWER = 'step_results->agent_research->agents->gemini_a';
-const MARK = `community_id, status, ok:${ANSWER}->ok, spotlight:step_results->spotlight->>agent_film_id`;
-
-/** The runs of the communities no run of which is past `researching`. */
-async function openRuns(sb: TourDb): Promise<string[]> {
-  const runs = await readAllPages((from, to) =>
-    sb.from('community_tour_runs').select('id, community_id, status').order('id').range(from, to),
-  );
-  const past = new Set(runs.filter((r) => r.status !== 'researching').map((r) => r.community_id));
-  return runs.filter((r) => !past.has(r.community_id)).map((r) => r.id);
-}
 
 const read = async <T>(sb: TourDb, ids: readonly string[], columns: string) =>
   (await readByIds(ids, (batch, from, to) =>
     sb.from('community_tour_runs').select(columns).in('id', batch).order('id').range(from, to),
   )) as unknown as T[];
-
-/** How many communities are researched and have no board: their film has not been started. */
-export async function countToMake(sb: TourDb): Promise<number> {
-  const marks = await read<RunMark>(sb, await openRuns(sb), MARK);
-  const started = startedOf(marks);
-  return [...researchedOf(marks)].filter((id) => !started.has(id)).length;
-}
 
 /** A community's research as /review prints it: the run that holds its newest answer. */
 export interface Researched {

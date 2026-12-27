@@ -2,7 +2,8 @@
  * A community's research (phase1297): the prompt it was asked with, its
  * version, and what came back. Since phase1309 it opens from the community's
  * line in the production table, one at a time; until then ten were printed a
- * page. Nothing here is answered; it is read before the boards are made.
+ * page. Nothing here is answered; it is read before the boards are made. A
+ * city's and a metro area's are `WiderResearch.tsx`, on the same card.
  */
 import { researchVersionOf } from '@/lib/ai/research-versions';
 import type { ResearchAnswer, ResearchDetail, Researched } from '@/lib/review/research';
@@ -25,33 +26,55 @@ export function ResearchList({
 }) {
   return items.map((it) => {
     const d = details.get(it.id);
-    const v = versionOf(it.key);
     return (
-      <section key={it.id} className="mb-3 rounded-[10px] border border-line bg-surface p-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-[16px]">{it.name}</span>
-          <span className="rounded-full bg-green px-2 font-semibold text-[12px] text-white">
-            {v ? `v${v.v}` : w.noVersion}
-          </span>
-          <span className="text-[12.5px] text-ink2">
-            {[it.city, d?.model, `${w.stamp(it.since)} (${w.ago(it.since, now)})`]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </div>
-        {d ? (
-          <>
-            <Fold title={`${w.promptAsked} · ${v ? `v${v.v}` : w.noVersion}`}>
-              <pre className="m-0 whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed">
-                {d.prompt}
-              </pre>
-            </Fold>
-            <Answer a={d.answer} w={w} />
-          </>
-        ) : null}
-      </section>
+      <ResearchCard
+        key={it.id}
+        name={it.name}
+        version={versionOf(it.key)?.v}
+        about={[it.city, d?.model, `${w.stamp(it.since)} (${w.ago(it.since, now)})`]}
+        prompt={d?.prompt}
+        w={w}
+      >
+        {d ? <Answer a={d.answer} w={w} /> : null}
+      </ResearchCard>
     );
   });
+}
+
+/** A place's name, the version it was asked with and when, the prompt itself, and what came back. */
+export function ResearchCard({
+  name,
+  version,
+  about,
+  prompt,
+  w,
+  children,
+}: {
+  name: string;
+  version: number | undefined;
+  about: ReadonlyArray<string | null | undefined>;
+  prompt: string | undefined;
+  w: ReviewWords;
+  children: React.ReactNode;
+}) {
+  const v = version === undefined ? w.noVersion : `v${version}`;
+  return (
+    <section className="mb-3 rounded-[10px] border border-line bg-surface p-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="font-semibold text-[16px]">{name}</span>
+        <span className="rounded-full bg-green px-2 font-semibold text-[12px] text-white">{v}</span>
+        <span className="text-[12.5px] text-ink2">{about.filter(Boolean).join(' · ')}</span>
+      </div>
+      {prompt === undefined ? null : (
+        <Fold title={`${w.promptAsked} · ${v}`}>
+          <pre className="m-0 whitespace-pre-wrap break-words font-mono text-[12px] leading-relaxed">
+            {prompt}
+          </pre>
+        </Fold>
+      )}
+      {children}
+    </section>
+  );
 }
 
 function Answer({ a, w }: { a: ResearchAnswer; w: ReviewWords }) {
@@ -139,7 +162,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-function Entry({
+export function Entry({
   name,
   after,
   says,
@@ -157,7 +180,7 @@ function Entry({
   );
 }
 
-function Fold({ title, children }: { title: string; children: React.ReactNode }) {
+export function Fold({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <details className="mt-2.5 border-line border-t pt-2">
       <summary className="cursor-pointer text-[13px] text-green">{title}</summary>

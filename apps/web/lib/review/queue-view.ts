@@ -9,7 +9,7 @@
 import { isAreaUnit } from '@/lib/cities/area-research';
 import { z } from 'zod';
 
-/** `make`: researched, no board yet (`research.ts`); the rest are boards by where they stand. */
+/** `make`: every place there is to film (`production.ts`); the rest are boards by where they stand. */
 export const QUEUE_KEYS = ['make', 'review', 'fixing', 'rendering', 'show', 'waiting'] as const;
 export type QueueKey = (typeof QUEUE_KEYS)[number];
 
@@ -48,7 +48,7 @@ const queueParams = z.object({
   /** In `make`: the version of the research prompt. */
   v: z.coerce.number().int().min(1).max(999).optional().catch(undefined),
   /** In `make` (phase1309): where a place stands; the places, the pipeline or the versions; the place opened. */
-  st: z.enum(['none', 'researched', 'begun', 'board', 'show']).optional().catch(undefined),
+  st: z.enum(['none', 'researched', 'board', 'show']).optional().catch(undefined),
   tab: z.enum(['list', 'pipeline', 'versions']).catch('list'),
   one: z.string().uuid().optional().catch(undefined),
   sort: z.enum(['new', 'old']).catch('new'),
