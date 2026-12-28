@@ -21,10 +21,10 @@ describe('the versions of the research prompt', () => {
     expect(promptKey(buildResearchPrompt(lake))).toBe(newestResearchKey());
   });
 
-  it('begins at 1 with the wording of 2026-12-27; a prompt of any wording before it stands on 0', () => {
+  it('counts every wording so far as version 1', () => {
     expect(researchVersionOf('abcad9c')).toBe(1);
-    expect(researchVersionOf('fd9a7ee')).toBe(0);
-    expect(researchVersionOf('a7fa3c8')).toBe(0);
+    expect(researchVersionOf('fd9a7ee')).toBe(1);
+    expect(researchVersionOf('a7fa3c8')).toBe(1);
     expect(researchVersionOf('0000000')).toBeUndefined();
   });
 

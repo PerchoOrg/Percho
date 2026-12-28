@@ -17,6 +17,8 @@ A track that only ever had one version is not listed; its number did not change.
 
 ## `research` — Research: the places a community’s film tells
 
+All eight are version 1 since phase1420 (owner 2026-12-28: 「调研全部归成v1」).
+
 - **1** · 2026-08-19 · `a7fa3c8` — The first in this form: the community’s own site, then 12 to 15 places nearby.
 - **2** · 2026-08-19 · `770b290` — Places with nothing to look at are skipped: waste sites, car washes, bank branches.
 - **3** · 2026-08-20 · `cd50429` — Elementary, middle and high school each asked for by name.

@@ -29,6 +29,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:24 UTC — phase1420: all research is version 1; a new community film made with its photographs chosen first, tried on six
+
+**Objective**: owner 2026-12-28, shown 1,861 of 1,911 researched communities as "older": 「如果片子里的地方基本没啥变化 你从系统里应该不区分旧版和新版 都是v1」, and in another thread the same day 「调研全部归成v1」. Then, of how a new film is made: 「我觉得还是先选照片好 … 根据旁白选照片会局限照片并且可能选不到合适的」, 「你查查新community的逻辑是怎么样的」. Part: the records of research; the second is a reading.
+
+**Actions**
+- `lib/ai/research-versions.ts`: the thirteen wordings before the last are wordings of version 1 (`same`), and nothing stands before it. `20261229010000` moves the stamps of all three levels from 0 to 1: 1,861 communities and ten cities; no metro area stood on 0. `was` keeps the number each had.
+- Of 7 against 8 the film's places were measured the same (57% of the places on file given back, 53% by asking 7 twice, phase1364). 4 and 6 let chains into a film and were not measured so; they are version 1 on his word, not on a measure.
+
+**How a new film is made today** (read from `plan.ts`): code picks the places, nearest and best; the writer is given every strong picture of them as a text description, writes the lines and names the pictures for each. It never sees a picture. Code adds one where a still is held long.
+
+**Tried, nothing written** (six communities as if none had a film; the plan's old cut path, then `retell` with the pictures by kind)
+- Script first: 25.5 pictures, 84 s, 42% of lines under ten words. Pictures first: 18, 64 s, 14%. On show: 24.5, 84 s, 10%.
+- The lines come right by the retelling's prompt. The old cut's budgets make a thin film and choose poorly (a parked car for a restaurant): the pictures need the told film's own room.
+- A fault of script first: a line with no words hands its pictures to the line before, so "tacos or a burger at Dakota Blue" ran over two schools.
+
+**Tried again on phase1419 as merged** (owner: 「用最新的方案 测试」; the same six, main `51a0e3597`, nothing written, a photograph's readings kept in memory)
+- 24.2 pictures, 84 s, 7% of lines under ten words, where it sits in the first line of all six, no warnings. Every film opens on the community itself. Of the community itself 5.8 pictures against 8.2 on show.
+- `tag.elsewhere` sent away 35 photographs of the six; looked at one by one, 25 right and 10 the community's own: eight aerials of in-town neighborhoods with the skyline behind ("city skyline"), two of the Historic Grant Park sign. Told to phase1419's session, whose code it is; to be mended before in-town communities are begun in a batch (356 of the 1,300).
+
+**Decisions**: not built here. Another session builds it (phase1419) and has these figures. Branch `phase1416/new-films-where`, which gave the told prompt the map's facts on where a community sits, is **abandoned, never merge**: the retelling's prompt has them, and new films are to be told by it.
+
+**Merged** on his word (「调研全部算 v1 合并」); the stamps moved by `pnpm db:push` after it.
+
+**Next steps**: ten new communities to boards, on his word (「开始跑10个」): the next entry.
+
 ## 2026-12-29 00:11 UTC — phase1425: demo — phase1419 as merged, tested on six communities beside their films on show (`/demos/new-films-test-v1`); nothing changed
 
 **Objective**: owner 2026-12-28, of new films with their photographs chosen first: 「用最新的方案 测试」.
