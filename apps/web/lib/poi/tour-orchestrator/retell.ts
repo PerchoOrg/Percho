@@ -372,6 +372,14 @@ export function readRetell(
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
     if (dated)
       problems.push(`the line from ${line.from} says ${dated}: the film is watched after it`);
+    // "One point six miles": a label's figure read out. Nobody says a distance so.
+    const decimal = said.match(
+      /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+) point (?:zero|one|two|three|four|five|six|seven|eight|nine|\d)\b|\b\d+\.\d+ miles?\b/i,
+    )?.[0];
+    if (decimal)
+      problems.push(
+        `the line from ${line.from} says "${decimal}": say a distance the way a person would ("about a mile and a half", "under two miles")`,
+      );
     // A picture may show a building site; the film plays after it is built.
     const toCome = said.match(/\b(under construction|being built|coming soon)\b/i)?.[0];
     if (toCome)

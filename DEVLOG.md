@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 05:58 UTC — phase1383: a retold line that reads a distance out as a decimal is sent back; where the batch stands
+
+**Objective**: reading the first ten v8 boards (owner: 「直接出渲染不用等我review 有10个新视频的时候给我review」), two of ten said "one point six miles", "two point four miles": a guide's label figure read out. `MILES_RULE` forbids it and nothing checked it.
+
+**Actions**: `readRetell` sends such a line back (a `same` entry under `lines.retell` v8: nothing in the ask changed). Boards made before it that say one are told again.
+
+**Where the batch stands**: the owner passed boards himself on /review at 05:17 and 05:45 UTC, forty in all, of the wording before v8 (v6/v7: the county and the nearest town). Those are his passes and are left alone: each renders and goes on show as he asked, and is told again (v8) on a new board once it is. The v8 batch makes a board a film beside them. No board is passed by me: the first ten v8 films are cut off air from their boards' runs for him to look at, and a pass stays his.
+
 ## 2026-12-28 05:45 UTC — phase1382: where a community sits is a few facts among its own, not a part of the retelling's prompt (`lines.retell` v8); the batch of all 590 boards begun again
 
 **Objective**: owner, on v7's first 37 boards: 「还是感觉不对 只看第一句 千篇一律 并且所有的都没有位置距离数字的信息 你说那么多county名字我也不知道他在哪」; on a version that gave every film its miles from downtown Atlanta: 「要灵活的描述位置 不要只用亚特兰大一个参考系 … 不要写死这第一句话！！！」; and then, of a rewritten section: 「想了想算了不值当 不要专门的为了描述位置一句话写这个prompt 可以把它加给旁白的prompt」. Shown ten told that way he chose 「b」 (as it is: some films give no miles) and 「现在开始批量做」.
