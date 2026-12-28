@@ -657,7 +657,9 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       videoUrl: film.videoUrl,
       citySlug: film.slug,
       ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
-      ...(film.chapters.length > 0 ? { tourChapters: film.chapters } : {}),
+      // No `tourChapters` since phase1410: an app from before it draws a city
+      // film's named parts down the card's left edge when it is given them, and
+      // the community card's bar along the foot when it is not.
       ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
       ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
       heroUrl: film.posterUrl,

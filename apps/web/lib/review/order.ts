@@ -6,8 +6,12 @@
  * A photograph is always under a line. One that is moved goes under the line
  * of the photograph it is dropped beside; the only photograph of a line takes
  * its line along, so no line is ever left with nothing on screen.
+ *
+ * A city's and a metro area's too since phase1410 (owner 2026-12-28: 「City的
+ * review也可以分组 … 可以去更改照片的顺序」). Their lines carry number cards: a
+ * card stays with the words that say it, on whichever photograph is there now.
  */
-import type { BoardGroup } from './board-view';
+import type { BoardGroup, ShotGroup } from './board-view';
 
 /** A line of the board, by its place among the board's lines before anything moved, with its photographs. */
 export interface OrderLine {
@@ -27,6 +31,12 @@ interface Shown {
   groups: readonly BoardGroup[];
 }
 
+/** The most photographs a line of a city's or a metro area's film is written over (`filmLine`, `lib/zod/city-profile.ts`). */
+export const CITY_LINE_MAX = 4;
+/** How many photographs a line of this board may be put over. */
+export const lineMax = (board: { kind: string }): number =>
+  board.kind === 'community' ? Number.POSITIVE_INFINITY : CITY_LINE_MAX;
+
 /** The board as it came. */
 export const orderOf = (board: Shown): Order =>
   board.groups.map((g, line) => ({
@@ -36,8 +46,13 @@ export const orderOf = (board: Shown): Order =>
 
 export const sameOrder = (a: Order, b: Order): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** The order with one photograph moved. The same order where nothing would change. */
-export function movePhoto(order: Order, photo: string, to: DropAt): Order {
+/** The order with one photograph moved. The same order where nothing would change, or its new line has `most` already. */
+export function movePhoto(
+  order: Order,
+  photo: string,
+  to: DropAt,
+  most = Number.POSITIVE_INFINITY,
+): Order {
   const from = order.find((l) => l.photos.includes(photo));
   const into = order.find((l) => l.photos.includes(to.photo));
   if (!from || !into || photo === to.photo) return order;
@@ -48,6 +63,7 @@ export function movePhoto(order: Order, photo: string, to: DropAt): Order {
     const next = rest.indexOf(into) + (at * 2 > into.photos.length ? 1 : 0);
     return [...rest.slice(0, next), from, ...rest.slice(next)];
   }
+  if (from !== into && into.photos.length >= most) return order;
   return order.map((l) => {
     const photos = l.photos.filter((p) => p !== photo);
     if (l !== into) return l === from ? { ...l, photos } : l;
@@ -57,30 +73,75 @@ export function movePhoto(order: Order, photo: string, to: DropAt): Order {
 }
 
 /** The order with this photograph the film's first. */
-export function putFirst(order: Order, photo: string): Order {
+export function putFirst(order: Order, photo: string, most?: number): Order {
   const first = order[0]?.photos[0];
-  return first ? movePhoto(order, photo, { photo: first, side: 'before' }) : order;
+  return first ? movePhoto(order, photo, { photo: first, side: 'before' }, most) : order;
 }
 
-/** The board's shots and lines in this order: numbered anew, each with the number it came with (`was`). */
-export function arranged<S extends { n: number; photoId: string }>(
+/**
+ * A line's number cards over the `n` photographs it has now: a card is up while
+ * its figure is said, so each keeps its place in the line's time and never the
+ * photograph it came on. One a photograph, in their order; those there is no
+ * photograph for are `left`, the last ones.
+ */
+export function cardsOver<C>(
+  cards: ReadonlyArray<C | null>,
+  n: number,
+): { on: Array<C | null>; left: C[] } {
+  if (cards.length === n) return { on: [...cards], left: [] };
+  const held = cards.flatMap((card, i) => (card === null ? [] : [{ card, i }]));
+  const kept = held.slice(0, n);
+  const on: Array<C | null> = Array.from({ length: n }, () => null);
+  let next = 0;
+  kept.forEach(({ card, i }, k) => {
+    const then = Math.floor((i / cards.length) * n);
+    // Room is kept for the cards that follow.
+    const at = Math.min(Math.max(then, next), n - (kept.length - k));
+    on[at] = card;
+    next = at + 1;
+  });
+  return { on, left: held.slice(n).map((h) => h.card) };
+}
+
+/**
+ * The board's shots and lines in this order: numbered anew, each with the
+ * number it came with (`was`). A line's number cards are where they would be
+ * drawn, `left` those that no photograph is left for; of a city's film each
+ * photograph is in the part its line is told in.
+ */
+export function arranged<
+  S extends { n: number; photoId: string; card?: string | null; group?: ShotGroup | null },
+>(
   board: { shots: readonly S[]; groups: readonly BoardGroup[] },
   order: Order,
-): { shots: Array<S & { was: number }>; groups: BoardGroup[] } {
+): { shots: Array<S & { was: number }>; groups: BoardGroup[]; left: string[] } {
   const byPhoto = new Map(board.shots.map((s) => [s.photoId, s]));
   const shots: Array<S & { was: number }> = [];
+  const left: string[] = [];
   const groups = order.map((l) => {
+    const line = board.groups[l.line] ?? { say: null, from: 1, to: 0 };
     const from = shots.length + 1;
-    for (const photo of l.photos) {
-      const s = byPhoto.get(photo);
-      if (s) shots.push({ ...s, was: s.n, n: shots.length + 1 });
-    }
-    return { ...(board.groups[l.line] ?? { say: null }), from, to: shots.length };
+    const own = l.photos.flatMap((photo) => byPhoto.get(photo) ?? []);
+    const cards = cardsOver(
+      board.shots.slice(line.from - 1, line.to).map((s) => s.card ?? null),
+      own.length,
+    );
+    left.push(...cards.left);
+    own.forEach((s, i) => {
+      shots.push({
+        ...s,
+        ...(s.card === undefined ? {} : { card: cards.on[i] ?? null }),
+        ...(line.part ? { group: line.part } : {}),
+        was: s.n,
+        n: shots.length + 1,
+      });
+    });
+    return { ...line, from, to: shots.length };
   });
-  return { shots, groups };
+  return { shots, groups, left };
 }
 
-/** The photographs in runs of one kind (`filmKind`), as they stand: the first number of each run, its kind and how many. */
+/** The photographs in runs of one group, as they stand: the first number of each run, its group and how many. */
 export function runsOf<K extends string>(
   shots: ReadonlyArray<{ n: number; group: K | null }>,
 ): Map<number, { group: K; count: number }> {
@@ -109,12 +170,9 @@ export function isOrderOf(order: Order, board: Shown): boolean {
   );
 }
 
-/**
- * Whether a board's photographs may be moved: a community's. A city's and a
- * metro area's lines carry figure cards tied to their pictures.
- */
-export const movable = (board: Shown & { kind: string; stale: boolean }): boolean =>
-  board.kind === 'community' && !board.stale && isOrderOf(orderOf(board), board);
+/** Whether a board's photographs may be moved: while it still shows its film's plan. */
+export const movable = (board: Shown & { stale: boolean }): boolean =>
+  !board.stale && isOrderOf(orderOf(board), board);
 
 /** An order is kept for a board as it came: one that has since changed on the server has none. */
 export const orderKey = (board: Shown & { id: string }): string =>

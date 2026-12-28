@@ -19,10 +19,11 @@
  * Under a community's photos are its facts (phase1288): a tap leaves one out,
  * with whatever the board is answered. It sends nothing back by itself.
  *
- * A community's photos may be put in another order (phase1392): dragged beside
- * another, or made the first with one tap. The line under each says which it is
- * spoken over now. The order is kept in the browser as marks are, and goes with
- * the board's answer; new lines for it may be asked for instead.
+ * A board's photos may be put in another order (phase1392, a city's and a metro
+ * area's too since phase1410): dragged beside another, or made the first with
+ * one tap. The line under each says which it is spoken over now. The order is
+ * kept in the browser as marks are, and goes with the board's answer; new lines
+ * for it may be asked for instead, of a community's film.
  *
  * Looking holds no board; the first mark on one does, so two reviewers cannot
  * both be marking it, and the server refuses a pass of one somebody else has.

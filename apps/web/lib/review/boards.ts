@@ -9,13 +9,17 @@
  * a `host_commands` row (`action = 'board'`); `scripts/admin/mac-report.ts`
  * runs it and moves the board on.
  */
+import { sectionOf } from '@/lib/cities/chapters';
+import type { FilmShot, NarrationSegment } from '@/lib/cities/film';
 import { sameShots } from '@/lib/cities/film-draft';
 import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
+import { reorderedCityFilm } from '@/lib/cities/reorder';
 import { photoSizedUrl } from '@/lib/photos/sizes';
-import { type FilmKind, filmKind, inParts } from '@/lib/poi/tour-orchestrator/film-kind';
+import { filmKind, inParts } from '@/lib/poi/tour-orchestrator/film-kind';
 import { reorderedFilm } from '@/lib/poi/tour-orchestrator/reorder';
 import { onScreenS } from '@/lib/poi/tour-orchestrator/scheduler';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
+import { readScript, retellingRun, storeScript } from '@/lib/poi/tour-steps/city-draft';
 import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
 import {
   type TourKind,
@@ -26,12 +30,13 @@ import {
   runsTableOf,
   tourScopeOf,
 } from '@/lib/poi/tour-steps/scope';
-import { type TourDb, getRun, saveStep } from '@/lib/poi/tour-steps/shared';
+import { type RunRow, type TourDb, getRun, saveStep } from '@/lib/poi/tour-steps/shared';
 import { HOST_NAME } from '@/lib/worker-hub/report';
 import {
   type BoardGroup,
   type BoardState,
   HOLD_MS,
+  type ShotGroup,
   groupShots,
   heldByOther,
   isPhotoProblem,
@@ -573,8 +578,8 @@ export interface BoardShot {
   tile: string;
   label: string;
   kind: string;
-  /** What kind of place it shows (`filmKind`), of a community's film. */
-  group: FilmKind | null;
+  /** What kind of place it shows (`filmKind`), of a community's film; the part its line is told in, of a city's or a metro area's. */
+  group: ShotGroup | null;
   distance: string;
   source: string;
   paid: boolean;
@@ -605,7 +610,7 @@ export interface BoardDetail {
   withoutOwnFootage: boolean;
   shots: BoardShot[];
   groups: BoardGroup[];
-  /** It came with its photos put together by kind: each kind is headed by its name. */
+  /** It came with its photos put together, by kind or by the parts of the film: each is headed by its name. */
   byKind: boolean;
   own: number;
   seconds: number;
@@ -714,8 +719,8 @@ export async function readBoards(
     const looked = before.get(b.id) ?? null;
     // The lines are the plan's: a run planned again since has none for these shots.
     const stale = planned.map((s) => s.photo_id).join() !== b.photo_ids.join();
-    const shots = shotsOf(b, planned, paths, looked?.seen ?? null, types);
     const said = saidZh?.get(`${kind} ${b.run_id}`);
+    const shots = shotsOf(b, planned, paths, looked?.seen ?? null, types);
     return {
       id: b.id,
       kind,
@@ -739,9 +744,14 @@ export async function readBoards(
         ? [{ say: null, from: 1, to: b.photo_ids.length }]
         : groupShots(b.photo_ids.length, plan.narration?.segments ?? []).map((g) => {
             const words = g.say ? said?.get(g.say) : undefined;
-            return words ? { ...g, zh: words } : g;
+            // A city's and a metro area's film is told in parts, each line in one of them.
+            const part = kind === 'community' ? undefined : partOf(planned[g.from - 1]?.bucket);
+            return { ...g, ...(words ? { zh: words } : {}), ...(part ? { part } : {}) };
           }),
-      byKind: inParts(shots.map((s) => s.group ?? undefined)),
+      byKind:
+        kind === 'community'
+          ? inParts(shots.map((s) => s.group ?? undefined))
+          : shots.every((s) => s.group),
       own: planned.filter((s) => s.bucket === 'amenities').length,
       seconds: planned.length
         ? Math.round(onScreenS(planned.map((s) => Number(s.duration_s ?? 0))))
@@ -785,6 +795,9 @@ function withChinese(
   return { ...facts, good: facts.good.map(both), watch: facts.watch.map(both) };
 }
 
+/** The part of a city's or a metro area's film that a shot is in, by the chapter its plan has it under. */
+const partOf = (bucket: string | null | undefined) => (bucket ? sectionOf(bucket)?.key : undefined);
+
 function shotsOf(
   b: BoardRow,
   planned: PlanShot[],
@@ -822,7 +835,7 @@ function shotsOf(
               types: types.get(s.poi_id ?? '')?.types,
               name: s.label ?? s.poi_name ?? '',
             })
-          : null,
+          : (partOf(s?.bucket) ?? null),
       distance: s?.label_distance ?? '',
       source: p?.fmls ? 'FMLS' : (SOURCE[p?.source ?? ''] ?? p?.source ?? ''),
       paid: s?.engine === 'seedance',
@@ -1007,12 +1020,12 @@ export async function passBoard(
 }
 
 /**
- * A community board's photographs in the order the reviewer gave them
- * (phase1392; owner 2026-12-28: 「应该允许拖拉照片人工调整顺序 尤其是选择第一张」): the
- * run's film is put in it, its lines as they are (`reorderedFilm`), and the
- * board shows it. Sent with the board's answer, so what is passed is what was
- * looked at. An order already taken is taken again without a change: the
- * answer after it may have been refused.
+ * A board's photographs in the order the reviewer gave them (phase1392; owner
+ * 2026-12-28: 「应该允许拖拉照片人工调整顺序 尤其是选择第一张」): the run's film is put
+ * in it, its lines as they are (`reorderedFilm`; `reorderCity` for a city's and
+ * a metro area's), and the board shows it. Sent with the board's answer, so what
+ * is passed is what was looked at. An order already taken is taken again without
+ * a change: the answer after it may have been refused.
  *
  * A film put in order by a person is not put together by kind again when it is
  * told again (`retold.regroup`).
@@ -1021,9 +1034,7 @@ export async function reorderBoard(sb: TourDb, id: string, me: string, order: Or
   const b = await boardOf(sb, id);
   if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
   if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
-  if (b.kind !== 'community')
-    throw new BoardError(400, "only a community board's photos can be moved");
-  const run = await getRun(sb, b.run_id, scopeOf('community'));
+  const run = await getRun(sb, b.run_id, scopeOf(b.kind as BoardKind));
   const step = run?.step_results.photos as unknown as
     | {
         shots?: Array<{ photo_id: string; duration_s: number }>;
@@ -1040,6 +1051,10 @@ export async function reorderBoard(sb: TourDb, id: string, me: string, order: Or
   });
   const photosOf = (o: Order) => JSON.stringify(o.map((l) => l.photos));
   if (sameOrder(order, now) || photosOf(order) === photosOf(now)) return;
+  if (b.kind !== 'community') {
+    if (!(await reorderCity(sb, b, run, order))) throw stale;
+    return;
+  }
   const put = reorderedFilm(film, order);
   if (!put) throw stale;
   const { shots, segments, sections } = put;
@@ -1055,6 +1070,54 @@ export async function reorderBoard(sb: TourDb, id: string, me: string, order: Or
     .eq('id', id)
     .eq('state', 'review');
   if (error) throw new Error(error.message);
+}
+
+/**
+ * The same for a city's film or a metro area's (phase1410): its plan, and the
+ * script the plan was cut from, so a send-back after it plans the film in this
+ * order. False when the script is no longer the one the board shows.
+ *
+ * The run of a film that has been cut is that film's record (phase1308): what
+ * is put in order is the run of its re-telling, as for a send-back
+ * (`mac-report.ts`), and the board is that run's from then on.
+ */
+async function reorderCity(sb: TourDb, b: BoardRow, run: RunRow, order: Order): Promise<boolean> {
+  const step = run.step_results.photos as unknown as {
+    shots: FilmShot[];
+    narration: { segments: NarrationSegment[] };
+    plan?: { city_film?: object };
+  };
+  const script = await readScript(sb, run);
+  const put =
+    script &&
+    reorderedCityFilm(
+      { shots: step.shots, segments: step.narration.segments, script: script.film },
+      order,
+    );
+  if (!put) return false;
+  const { runId } = await retellingRun(sb, run.scope, placeIdOf(b), run.id);
+  const to = runId === run.id ? run : await getRun(sb, runId, run.scope);
+  const kept = to && (await readScript(sb, to));
+  if (!to || !kept) throw new Error(`run ${runId} has no script to put in order`);
+  await storeScript(sb, to, kept.from, put.script);
+  await saveStep(sb, to, 'photos', {
+    ...step,
+    shots: put.shots,
+    cut_poi_ids: [...new Set(put.shots.map((s) => s.poi_id))],
+    plan: { ...step.plan, city_film: { ...step.plan?.city_film, seconds: put.seconds } },
+    narration: { ...step.narration, segments: put.segments },
+  });
+  const { error } = await sb
+    .from('film_boards')
+    .update({
+      run_id: to.id,
+      photo_ids: put.shots.map((s) => s.photo_id),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', b.id)
+    .eq('state', 'review');
+  if (error) throw new Error(error.message);
+  return true;
 }
 
 /**
@@ -1336,6 +1399,8 @@ export async function changeShown(
   const { order, marks, retell } = change;
   if (!order && !marks) throw new BoardError(400, 'nothing was changed');
   const b = await shownBoard(sb, id);
+  if (retell && b.kind !== 'community')
+    throw new BoardError(400, "only a community board's lines can be written again");
   if (!(await planIsTheBoards(sb, b)))
     throw new BoardError(409, 'this film was planned again since it was cut: send it back instead');
   const names = await agentNames(sb, [me]);

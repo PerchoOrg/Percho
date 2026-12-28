@@ -63,10 +63,7 @@ import {
 import { TabBar } from "../../components/TabBar";
 import { AreaFace } from "../../components/cards/AreaFace";
 import { CardPage } from "../../components/cards/CardPage";
-import {
-	CHAPTER_TAP_TARGET,
-	CommunityFace,
-} from "../../components/cards/CommunityFace";
+import { CommunityFace } from "../../components/cards/CommunityFace";
 import { HomePhotoFace } from "../../components/cards/HomePhotoFace";
 import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
@@ -1908,12 +1905,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								? !!top.videoUrl
 								: false;
 				if (hasVideo) setPaused((p) => !p);
-				return;
-			}
-			if (target === CHAPTER_TAP_TARGET) {
-				// A word in a city card's band: the card has already sought the
-				// film; a paused film has to play or the jump looks like nothing.
-				setPaused(false);
 				return;
 			}
 			// The page after a community film (phase663): its controls change

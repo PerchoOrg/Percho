@@ -299,13 +299,6 @@ export interface CommunityCardV3 {
 		lng?: number;
 	}[];
 	/**
-	 * A city film's chapters, in film order — `name` is the chapter's label
-	 * ("Schools"). When present the bar is cut by chapter rather than by place
-	 * and a tap jumps to the chapter's start (phase345); the place label still
-	 * follows `tourSegments`. Never set for a community.
-	 */
-	tourChapters?: readonly { name: string; endFraction: number }[];
-	/**
 	 * The narrator's words, a phrase at a time (phase990) — drawn in the
 	 * card's lower left in place of the name. Absent for a film with none.
 	 */

@@ -353,11 +353,6 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const videoUrl = str(raw.videoUrl);
 	const citySlug = str(raw.citySlug);
 	const segments = tourSegments(raw.tourSegments);
-	// Same shape, same checks: a chapter bar with a bad boundary is as wrong
-	// as a place bar with one.
-	const chapters = tourSegments(raw.tourChapters).map(
-		({ name, endFraction }) => ({ name, endFraction }),
-	);
 	const placeGlance = glance(raw.glance);
 	const subs = parseSubtitles(raw.subtitles);
 	const frameCredits = parseSubtitles(raw.frameCredits);
@@ -372,7 +367,6 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(videoUrl ? { videoUrl } : {}),
 		...(citySlug ? { citySlug } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
-		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
 		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),

@@ -37,7 +37,6 @@ import {
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import type { CityDetailDTO, CityFilmCredits, CityFundamentals } from '@percho/shared/city';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
-import { buildTourChapters } from '@percho/shared/tour-buckets';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
 import { bySection } from './chapters';
@@ -62,8 +61,6 @@ export interface CityFilm {
   posterUrl: string;
   /** One per place the film shows — the card's place label. */
   segments: TourSegment[];
-  /** The film's chapters — the card's progress bar, when the film has them (phase345). */
-  chapters: Array<{ name: string; endFraction: number }>;
   /** The film's subtitles (phase990); empty when it has none. */
   subtitles: FilmSubtitle[];
   /** Who took each Google photo, on the frame (phase1067); empty when none. */
@@ -232,7 +229,7 @@ export async function fetchCityFilms(
     const film = newest.get(city.id);
     if (!film?.cf_stream_uid || !city.geo_unit_id) continue;
     // The card plays the body cut where it draws its own last page, and its
-    // place labels and chapters are measured on that cut.
+    // place labels are measured on that cut.
     const body = bodyUid(film);
     const cut = tourSegments(film.ordered_clips, undefined, body !== null);
     films.set(city.geo_unit_id, {
@@ -246,12 +243,6 @@ export async function fetchCityFilms(
         name,
         endFraction,
         ...(poiId ? { poiId } : {}),
-      })),
-      // The film's SECTIONS, in the card's own segment shape so its parser
-      // reads both alike. Five at most — see `CITY_FILM_SECTIONS`.
-      chapters: buildTourChapters(bySection(cut)).map((c) => ({
-        name: c.label,
-        endFraction: c.endFraction,
       })),
       subtitles: filmSubtitles(film.cues, film.ordered_clips, body !== null),
       frameCredits: photoCredits(film.ordered_clips, body !== null),

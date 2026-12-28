@@ -249,37 +249,10 @@ const BREATH_CYCLES = 6;
  * exists so the deck's tap gesture does not read a bar tap as a bare card tap.
  */
 const SCRUB_TAP_TARGET = "scrub";
-/** How far a finger may drift on a part before the touch is a slide, in points. */
-const CHAPTER_TAP_SLOP = 8;
+/** How far a finger may drift off the bar before the touch is not a tap on it, in points. */
+const BAR_TAP_SLOP = 8;
 /** Sideways travel that starts a scrub of the bar at the film's foot. */
 const BAR_SLIDE_SLOP = 4;
-/**
- * Sideways travel past which a touch on the rail is a swipe of the deck, not a
- * tap. Under the deck pan's own 10pt: the rail has to know the touch is not
- * its own BEFORE the deck takes it, or the cancel that follows reads as a tap.
- */
-const RAIL_SWIPE_SLOP = 6;
-/**
- * How far in from the card's edge a drag along the rail begins (phase1326): a
- * strip round its line. The words beside it are tapped, and an up-and-down
- * drag that starts on them — a third of the card's width — is a swipe up to
- * the page.
- */
-const RAIL_DRAG_WIDTH = 44;
-/** Travel that settles it, under the rail's own 8. */
-const RAIL_LET_GO = 4;
-/**
- * Armed into `tapSlot` by a touch on a city card's rail of parts. The rail
- * seeks the film itself; the feed's only part is to un-pause — a jump into a
- * paused film would look like nothing happened.
- */
-export const CHAPTER_TAP_TARGET = "chapter";
-/**
- * Where that rail runs, down the card's right edge: from under the top-right
- * controls to above the name row.
- */
-const RAIL_TOP = 58;
-const RAIL_BOTTOM = 92;
 /**
  * The card's two ways on — Explore, and the place's own deck — as round
  * buttons with their words, one over the other at the card's lower right, beside
@@ -365,7 +338,10 @@ interface CommunityFaceProps {
 	 * The eyebrow over the name, and what a save is filed as. A CITY with a
 	 * film wears this face too (phase329, owner: "你再看看community card, 要保持
 	 * 一致") — the place label, the progress bar and the bottom row are this
-	 * face's, and a second face kept drifting from it.
+	 * face's, and a second face kept drifting from it. From phase345 to
+	 * phase1410 a city's film was cut into named parts, down the card's side in
+	 * the end (owner 2026-12-28: 「不用专门给 City 卡在左侧分几个部分 … 还是做的跟
+	 * Community 卡片一样，在底下有可以拖动的 Progress Bar」).
 	 */
 	tag?: string;
 	saveKind?: SavedKind;
@@ -427,30 +403,11 @@ export function CommunityFace({
 	/** 0..1 playback position, written by `CardVideo` off the UI thread. */
 	const progress = useSharedValue(0);
 	const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
-	/** The same position, for a city card's rail: it runs top to bottom. */
-	const railFill = useAnimatedStyle(() => ({
-		height: `${progress.value * 100}%`,
-	}));
 	const segments = card.tourSegments ?? [];
-	/**
-	 * A city film is told in PARTS — five at most — and its card names them
-	 * down a rail on its right edge instead of cutting a bar into a dash per
-	 * shot (owner 2026-11-16: "可视化视频进度 模块化内容 可以让人自主选择"; on the right
-	 * since phase360, the band across the foot having gone stale: "审美疲劳 放在
-	 * 右边怎么样"). Everything else
-	 * is cut by place, as it always was. The place LABEL follows `segments`
-	 * either way.
-	 */
-	const chapters = card.tourChapters ?? [];
-	const byChapter = chapters.length > 0;
-	const bars = byChapter ? chapters : segments;
 
 	/* ── Scrubbing ────────────────────────────────────────────────────────── */
 
-	/**
-	 * Measured length of the bar, so a touch can become a fraction: its width,
-	 * or the HEIGHT of a city card's rail, which is dragged up and down.
-	 */
+	/** Measured width of the bar, so a touch can become a fraction. */
 	const barWidth = useSharedValue(0);
 	/** True while a finger is down on the bar; `CardVideo` stops writing then. */
 	const scrubbing = useSharedValue(false);
@@ -458,8 +415,8 @@ export function CommunityFace({
 	const seekTo = useSharedValue(-1);
 	/** Which dash the finger is over, or -1. Drives the floating label. */
 	const scrubIndex = useSharedValue(-1);
-	/** Where a touch on a city card's rail began, and whether it can still be a tap. */
-	const railTouch = useSharedValue({ x: 0, y: 0, live: false });
+	/** Where a touch on the bar began, and whether it can still be a tap. */
+	const barTouch = useSharedValue({ x: 0, y: 0, live: false });
 	const [scrubbedName, setScrubbedName] = useState<string | null>(null);
 
 	/**
@@ -468,10 +425,7 @@ export function CommunityFace({
 	 * A worklet may only close over values Reanimated can serialise, and this is
 	 * read on the UI thread on every move. Numbers, not the segment objects.
 	 */
-	const bounds = useMemo(() => bars.map((bar) => bar.endFraction), [bars]);
-	/** The PLACE boundaries, for the top-left pill — the same array as `bounds`
-	 *  unless the bar is cut by chapter. */
-	const placeBounds = useMemo(
+	const bounds = useMemo(
 		() => segments.map((seg) => seg.endFraction),
 		[segments],
 	);
@@ -487,9 +441,11 @@ export function CommunityFace({
 		() => scrubIndex.value,
 		(index, previous) => {
 			if (index === previous) return;
-			runOnJS(setScrubbedName)(index < 0 ? null : (bars[index]?.name ?? null));
+			runOnJS(setScrubbedName)(
+				index < 0 ? null : (segments[index]?.name ?? null),
+			);
 		},
-		[bars],
+		[segments],
 	);
 
 	/**
@@ -517,16 +473,16 @@ export function CommunityFace({
 	useAnimatedReaction(
 		() => {
 			const ratio = progress.value;
-			for (let i = 0; i < placeBounds.length; i++) {
-				if (ratio <= (placeBounds[i] ?? 1)) return i;
+			for (let i = 0; i < bounds.length; i++) {
+				if (ratio <= (bounds[i] ?? 1)) return i;
 			}
-			return placeBounds.length - 1;
+			return bounds.length - 1;
 		},
 		(index, previous) => {
 			if (index === previous) return;
 			runOnJS(setPlaying)({ id: card.id, index });
 		},
-		[placeBounds, card.id],
+		[bounds, card.id],
 	);
 	const place = segments[placeIndex];
 
@@ -608,44 +564,6 @@ export function CommunityFace({
 			: undefined;
 
 	/**
-	 * Which part the film is in — the lit word on the rail. Same derivation as
-	 * the place above, and stored with its card for the same reason.
-	 */
-	const [chapterAt, setChapterAt] = useState<{
-		id: string;
-		index: number;
-	} | null>(null);
-	useAnimatedReaction(
-		() => {
-			if (!byChapter) return -1;
-			const ratio = progress.value;
-			for (let i = 0; i < bounds.length; i++) {
-				if (ratio <= (bounds[i] ?? 1)) return i;
-			}
-			return bounds.length - 1;
-		},
-		(index, previous) => {
-			if (index === previous || index < 0) return;
-			runOnJS(setChapterAt)({ id: card.id, index });
-		},
-		[bounds, byChapter, card.id],
-	);
-	const chapterIndex = chapterAt?.id === card.id ? chapterAt.index : 0;
-	/**
-	 * Where each part starts in the film (0..1), as plain numbers for the
-	 * gesture's worklets — a hair INSIDE the part: exactly on the boundary still
-	 * reads as the part before it, and the word that lights would be the wrong
-	 * one.
-	 */
-	const partStarts = useMemo(
-		() =>
-			chapters.map((_, i) =>
-				i === 0 ? 0 : Math.min((chapters[i - 1]?.endFraction ?? 0) + 0.002, 1),
-			),
-		[chapters],
-	);
-
-	/**
 	 * Drag the bar to move through the film.
 	 *
 	 * `blocksExternalGesture(deckGesture)` is load-bearing: a scrub is a
@@ -659,12 +577,11 @@ export function CommunityFace({
 	 * would freeze the bar for the rest of the card's life.
 	 */
 	const scrub = useMemo(() => {
-		/** `at` is the touch along the bar: x, or y on a city card's rail. */
-		const locate = (at: number) => {
+		const locate = (x: number) => {
 			"worklet";
-			const length = barWidth.value;
-			if (length <= 0) return 0;
-			return Math.min(Math.max(at / length, 0), 1);
+			const width = barWidth.value;
+			if (width <= 0) return 0;
+			return Math.min(Math.max(x / width, 0), 1);
 		};
 		const dashAt = (ratio: number) => {
 			"worklet";
@@ -678,17 +595,6 @@ export function CommunityFace({
 			const ratio = locate(x);
 			progress.value = ratio;
 			scrubIndex.value = dashAt(ratio);
-		};
-		/**
-		 * A touch on the rail lands on the first frame of the part under the
-		 * finger: the rail is offering "watch Schools", and Schools from the
-		 * middle of a sentence is not that. The rail is a timeline — each word
-		 * sits beside its own stretch of the film — so the part under the finger
-		 * is the part playing at that point.
-		 */
-		const snap = (x: number) => {
-			"worklet";
-			progress.value = partStarts[dashAt(locate(x))] ?? 0;
 		};
 		/**
 		 * Hand the bar back to playback and ask the film to go where the finger
@@ -713,110 +619,40 @@ export function CommunityFace({
 			scrubIndex.value = -1;
 		};
 		/*
-		 * The RAIL runs up and down and the deck pages sideways, so the two do
-		 * not have to contend — and since phase414 they must not: the rail is a
-		 * 112pt column down the card's right side, which is where a swipe to the
-		 * next card starts, and while its pan claimed every touch that landed on
-		 * it and blocked the deck's, those swipes went nowhere (owner,
-		 * 2026-11-28: 「在右侧经常影响滑动」).
-		 *
-		 * It claims only an up-and-down drag now, gives up the moment a touch
-		 * travels sideways, and blocks nothing. A tap still starts the part under
-		 * the finger, but when the touch ENDS: seeking on touch-down, as the bar
-		 * below does, would move the film under every swipe that began here.
-		 */
-		if (byChapter) {
-			/**
-			 * The touch is over. Lifted — or let go of by the gesture system, which
-			 * is how a still tap usually ends here: the deck's own tap wins it —
-			 * without a drag and without going sideways, it was a tap, and the part
-			 * under the finger starts. All three endings call this; the first lands.
-			 */
-			const finish = () => {
-				"worklet";
-				if (!scrubbing.value && railTouch.value.live) {
-					scrubbing.value = true;
-					snap(railTouch.value.y);
-				}
-				railTouch.value = { x: 0, y: 0, live: false };
-				commit();
-			};
-			return Gesture.Pan()
-				.enabled(isTop && !!card.videoUrl)
-				.activeOffsetY([-CHAPTER_TAP_SLOP, CHAPTER_TAP_SLOP])
-				.failOffsetX([-RAIL_SWIPE_SLOP, RAIL_SWIPE_SLOP])
-				.onBegin((e) => {
-					// A still tap here also reaches the deck as a card tap, which
-					// would pause the film it just sought: arm the target that only
-					// makes it play.
-					if (tapSlot) tapSlot.value = { target: CHAPTER_TAP_TARGET };
-					railTouch.value = { x: e.x, y: e.y, live: true };
-				})
-				.onTouchesMove((e, manager) => {
-					const touch = e.allTouches[0];
-					const began = railTouch.value;
-					if (!touch || !began.live) return;
-					if (Math.abs(touch.x - began.x) > RAIL_SWIPE_SLOP) {
-						railTouch.value = { x: began.x, y: began.y, live: false };
-					} else if (
-						began.x > RAIL_DRAG_WIDTH &&
-						Math.abs(touch.y - began.y) > RAIL_LET_GO
-					) {
-						railTouch.value = { x: began.x, y: began.y, live: false };
-						manager.fail();
-					}
-				})
-				.onStart((e) => {
-					scrubbing.value = true;
-					track(e.y);
-				})
-				.onUpdate((e) => {
-					track(e.y);
-				})
-				.onTouchesUp(finish)
-				.onTouchesCancelled(finish)
-				.onFinalize(finish);
-		}
-		/*
-		 * The bar claims a SIDEWAYS drag, as the rail claims an up-and-down one
-		 * (phase1326): it lies along the film's foot, where a swipe up to the
-		 * page starts, and while it took every touch the moment it landed that
-		 * swipe moved the film instead. A still tap seeks when the touch ends —
-		 * lifted, or let go of because the deck's own tap won it.
+		 * The bar claims a SIDEWAYS drag alone (phase1326): it lies along the
+		 * film's foot, where a swipe up to the page starts, and while it took
+		 * every touch the moment it landed that swipe moved the film instead. A
+		 * still tap seeks when the touch ends — lifted, or let go of because the
+		 * deck's own tap won it.
 		 */
 		const finishBar = () => {
 			"worklet";
-			if (!scrubbing.value && railTouch.value.live) {
+			if (!scrubbing.value && barTouch.value.live) {
 				scrubbing.value = true;
-				track(railTouch.value.x);
+				track(barTouch.value.x);
 			}
-			railTouch.value = { x: 0, y: 0, live: false };
+			barTouch.value = { x: 0, y: 0, live: false };
 			commit();
 		};
 		let gesture = Gesture.Pan()
 			.enabled(isTop && !!card.videoUrl)
 			.activeOffsetX([-BAR_SLIDE_SLOP, BAR_SLIDE_SLOP])
-			.failOffsetY([-CHAPTER_TAP_SLOP, CHAPTER_TAP_SLOP])
+			.failOffsetY([-BAR_TAP_SLOP, BAR_TAP_SLOP])
 			.onBegin((e) => {
 				// The deck's tap gesture runs alongside this pan (only the deck's
 				// PAN is blocked below), so a still tap on the bar would also
 				// dispatch as a bare card tap and pause the film it just sought.
-				// Arm a target the feed does not handle — or, on a city card's
-				// rail, one that only makes it play.
+				// Arm a target the feed does not handle.
 				if (tapSlot) {
 					tapSlot.value = { target: SCRUB_TAP_TARGET };
 				}
-				railTouch.value = { x: e.x, y: e.y, live: true };
+				barTouch.value = { x: e.x, y: e.y, live: true };
 			})
 			.onTouchesMove((e) => {
 				const touch = e.allTouches[0];
-				const began = railTouch.value;
-				if (
-					touch &&
-					began.live &&
-					Math.abs(touch.y - began.y) > CHAPTER_TAP_SLOP
-				) {
-					railTouch.value = { x: began.x, y: began.y, live: false };
+				const began = barTouch.value;
+				if (touch && began.live && Math.abs(touch.y - began.y) > BAR_TAP_SLOP) {
+					barTouch.value = { x: began.x, y: began.y, live: false };
 				}
 			})
 			.onStart((e) => {
@@ -837,8 +673,6 @@ export function CommunityFace({
 		return gesture;
 	}, [
 		bounds,
-		byChapter,
-		partStarts,
 		isTop,
 		card.videoUrl,
 		deckGesture,
@@ -848,12 +682,11 @@ export function CommunityFace({
 		scrubbing,
 		seekTo,
 		scrubIndex,
-		railTouch,
+		barTouch,
 	]);
 
 	const onBarLayout = (e: LayoutChangeEvent) => {
-		const { width, height } = e.nativeEvent.layout;
-		barWidth.value = byChapter ? height : width;
+		barWidth.value = e.nativeEvent.layout.width;
 	};
 
 	/** True once this card's tour has passed `CardVideo`'s 82% mark. */
@@ -962,7 +795,7 @@ export function CommunityFace({
 	// a little above it, clear of the figures set into it lower down, which the
 	// subtitle would lie across.
 	const lifted = shape
-		? byChapter
+		? cityFilm
 			? shape.film * CITY_WINDOW_TOP
 			: shape.reach / 2
 		: 0;
@@ -997,13 +830,6 @@ export function CommunityFace({
 					drawerAt && shape ? filmEdge(drawerAt.value, shape) - shape.film : 0,
 			},
 		],
-	}));
-	/** A city's rail of parts needs the film's whole height. */
-	const railStyle = useAnimatedStyle(() => ({
-		opacity:
-			drawerAt && shape && shape.reach > 0
-				? Math.max(0, 1 - (Math.max(0, drawerAt.value) / shape.reach) * 2.5)
-				: 1,
 	}));
 	const exploreButton = !!onExplore && !drawer;
 
@@ -1098,8 +924,7 @@ export function CommunityFace({
 			    round buttons, which stay on it (phase681; owner: 「除了watch
 			    again 应该还是要提供dont like, like, and share buttons, explore
 			    and potential home buttons」); over the place label. The name,
-			    the scrim and the bar — a city's rail of parts — step out while
-			    it is up. */}
+			    the scrim and the bar step out while it is up. */}
 			{showAround && around && (
 				<View style={[filmBox, styles.afterFilm]} pointerEvents="box-none">
 					<AroundPage
@@ -1390,74 +1215,10 @@ export function CommunityFace({
 			    「下面的进度条连续线条会好看吗」; it was a dash per place from
 			    2026-08-23). Still draggable, and a touch still names the place
 			    under the finger. Only for a card that actually plays something. */}
-				{/* A city film's parts: a rail down the card's left edge (the right
-			    until phase581, when Explore's buttons took that side), and a
-			    timeline read top to bottom. The line is the film's progress, a
-			    dot marks where one part hands over to the next, and each part's
-			    name sits level beside its own stretch (the owner's pick of
-			    `/demos/city-card-right-rail-v1/`, 2026-11-20). The playing word
-			    is lit; nothing moves inside a word. A touch on a word starts
-			    that part; a drag along the rail scrubs — up and down, which the
-			    deck's sideways swipe does not contend for.
-
-			    The planner keeps every section to 15% of the film
-			    (`MIN_SECTION_SHARE`), which is about 56pt of this rail: room for
-			    a word's line and a gap either side. */}
-				{!!card.videoUrl && byChapter && !showAround && (
-					<Animated.View
-						style={[StyleSheet.absoluteFill, railStyle]}
-						pointerEvents={open ? "none" : "box-none"}
-					>
-						<LinearGradient
-							colors={["rgba(0,0,0,0.5)", "rgba(0,0,0,0.22)", "transparent"]}
-							locations={[0, 0.2, 0.38]}
-							start={{ x: 0, y: 0 }}
-							end={{ x: 1, y: 0 }}
-							style={styles.scrim}
-							pointerEvents="none"
-						/>
-						<GestureDetector gesture={scrub}>
-							<View style={styles.rail} onLayout={onBarLayout}>
-								{chapters.map((c, i) => (
-									<View
-										key={`${c.name}-${c.endFraction}`}
-										style={[
-											styles.railCell,
-											{
-												flexGrow:
-													c.endFraction - (chapters[i - 1]?.endFraction ?? 0),
-											},
-										]}
-									>
-										<Text
-											style={[
-												styles.railWord,
-												i === chapterIndex && styles.railWordOn,
-											]}
-											numberOfLines={1}
-										>
-											{c.name}
-										</Text>
-									</View>
-								))}
-								<View style={styles.railTrack}>
-									<Animated.View style={[styles.railFill, railFill]} />
-								</View>
-								{chapters.slice(0, -1).map((c) => (
-									<RailDot
-										key={`dot-${c.endFraction}`}
-										progress={progress}
-										at={c.endFraction}
-									/>
-								))}
-							</View>
-						</GestureDetector>
-					</Animated.View>
-				)}
 				{!!card.videoUrl && !showAround && (
 					<FrameCredit author={credit?.text} style={styles.frameCredit} />
 				)}
-				{!!card.videoUrl && !byChapter && !showAround && (
+				{!!card.videoUrl && !showAround && (
 					<GestureDetector gesture={scrub}>
 						{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
 					    padding gives it a ~28pt band while the bar stays 3pt, which
@@ -1488,31 +1249,6 @@ export function CommunityFace({
 			{page}
 			{/* The card's own edge: its foot is white on a white page. */}
 			{!!page && <View style={styles.edge} pointerEvents="none" />}
-		</View>
-	);
-}
-
-/**
- * A dot on the rail's progress line, where one part of a city film hands over
- * to the next. White once the film has passed it. Its own component for the
- * reason `ProgressDash` is: one `useAnimatedStyle` each.
- */
-function RailDot({
-	progress,
-	at,
-}: {
-	progress: SharedValue<number>;
-	at: number;
-}) {
-	const style = useAnimatedStyle(() => ({
-		backgroundColor: progress.value >= at ? "#FFFFFF" : "#8E918E",
-	}));
-	return (
-		<View
-			style={[styles.railDotRing, { top: `${at * 100}%` }]}
-			pointerEvents="none"
-		>
-			<Animated.View style={[styles.railDot, style]} />
 		</View>
 	);
 }
@@ -1714,67 +1450,6 @@ const styles = StyleSheet.create({
 		textShadowOffset: { width: 0, height: 1 },
 		textShadowRadius: 3,
 	},
-	/**
-	 * The rail of parts — down the card's LEFT edge since phase581 (owner,
-	 * with the round buttons on the right: 「把城市的进度条移到左边」), between
-	 * the place pill and the name row. Its cells stack top to bottom, each as tall as
-	 * its part's share of the film (`flexGrow`, inline). Wide enough for the
-	 * longest word and the line; the whole of it takes the touch.
-	 */
-	rail: {
-		position: "absolute",
-		left: 0,
-		top: RAIL_TOP,
-		bottom: RAIL_BOTTOM,
-		width: 112,
-		zIndex: 3,
-	},
-	/** The film's progress: a 2pt line, 15pt in from the card's edge. */
-	railTrack: {
-		position: "absolute",
-		left: 15,
-		top: 0,
-		bottom: 0,
-		width: 2,
-		borderRadius: 1,
-		backgroundColor: "rgba(255,255,255,0.26)",
-	},
-	railFill: { width: 2, borderRadius: 1, backgroundColor: "#FFFFFF" },
-	/** A part's cell: its word level with the middle of its stretch. */
-	railCell: {
-		flexBasis: 0,
-		minHeight: 0,
-		alignItems: "flex-start",
-		justifyContent: "center",
-		paddingLeft: 28,
-		paddingRight: 8,
-	},
-	/**
-	 * The dot's dark ring, centred on the line: 10pt across, so its centre is
-	 * 5pt above `top` and on the line's own centre (15 + 1 from the edge).
-	 */
-	railDotRing: {
-		position: "absolute",
-		left: 11,
-		marginTop: -5,
-		width: 10,
-		height: 10,
-		borderRadius: 5,
-		backgroundColor: "rgba(18,20,18,0.45)",
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	railDot: { width: 6, height: 6, borderRadius: 3 },
-	/** On the photograph, not on a veil — hence the shadow. */
-	railWord: {
-		...redlineText.listingCard.address,
-		fontWeight: "500",
-		color: "rgba(255,255,255,0.66)",
-		textShadowColor: "rgba(0,0,0,0.55)",
-		textShadowOffset: { width: 0, height: 1 },
-		textShadowRadius: 3,
-	},
-	railWordOn: { color: "#FFFFFF", fontWeight: "700" },
 	/** The name + Explore line — what `info` used to be. */
 	infoRow: {
 		flexDirection: "row",

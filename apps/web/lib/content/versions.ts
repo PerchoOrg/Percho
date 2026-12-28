@@ -473,6 +473,13 @@ export const TRACKS = {
         since: '2026-12-25T19:55',
         en: 'A picture for every nine words or so, three of a place at most, no count of lines; chapter orders that differ between cities; a line with no photo gets a view of the town; no signs or drawings, no opening on a school or a hospital.',
         zh: '约 9 个词一张图，每处最多 3 张，不限句数；各城章节顺序错开；没图的句子配城市全景；不放招牌和图纸，不用学校、医院开场。',
+        same: [
+          {
+            since: '2026-12-28T21:00',
+            en: 'A part of the film under 15% of it is held longer as before, and what is still short is a note: the film is not refused for it. The card no longer names the parts.',
+            zh: '某一段不到全片 15% 时照旧把照片放久一点，还不够就只提示，不再拒绝出片。卡片上已经不显示分段了。',
+          },
+        ],
       },
     ],
   },
@@ -544,6 +551,13 @@ export const TRACKS = {
         since: '2026-12-25T04:32',
         en: 'The places of its cities’ films are lent to it, good pictures only, each held 3.3 s or more; every figure said gets its card; no sideways photo.',
         zh: '借用各城市片里的地方，只用好图，每张至少 3.3 秒；说到的数字都有字卡；不用横倒的照片。',
+        same: [
+          {
+            since: '2026-12-28T21:00',
+            en: 'A part of the film under 15% of it is held longer as before, and what is still short is a note: the film is not refused for it. The card no longer names the parts.',
+            zh: '某一段不到全片 15% 时照旧把照片放久一点，还不够就只提示，不再拒绝出片。卡片上已经不显示分段了。',
+          },
+        ],
       },
     ],
   },

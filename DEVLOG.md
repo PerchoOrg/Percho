@@ -29,6 +29,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 20:55 UTC — phase1410: a city card is the community card again — the bar along its foot, no named parts down its side; a city's and a metro area's photos can be put in another order on /review, under the parts of the film
+
+**Objective**: owner 2026-12-28: 「city 卡片的布局 重新做成和community 卡片一样 就是之前的版本 不用专门给 City 卡在左侧分几个部分，字幕就会在视频的中间遮挡画面，这样不好 … 在底下有可以拖动的 Progress Bar，然后 City的review也可以分组，跟 Community 卡片在 Review 的界面一样，可以去分组 Review 照片，可以去替换照片，可以去更改照片的顺序」.
+
+**The card**
+- The named parts down a city card's left edge (phase345 → 360 → 581) are drawn only when the feed sends them. The feed no longer does (`tourChapters`, `app/api/mobile/feed/route.ts`), so every version of the app falls back to the community card's bar by itself, with no update. The code for the rail is out of `CommunityFace` and of the chain behind it (`buildTourChapters`, `CityFilm.chapters`); it goes to phones with whatever update is next.
+- **What stood in the middle of the picture was the number cards.** They are drawn into the film, and began 26% in from the left to clear the rail (`LEFT_EDGE`, `callouts.py`, phase581). They begin at 8.5% again, as before it, and are as wide as they were. Films cut from now on; the 55 on show have theirs in the picture (747 cards) until they are cut again.
+- The 15% a part had to take of its film was the room its name needed on that bar. A short part is held longer as before, but no longer refuses a film (`buildCityFilm`; one send-back in 68 had stopped on it). Written under version 1 of the two film rules as a `same`.
+
+**/review, a city's and a metro area's boards**
+- Photos are headed by the parts of the film (Overview, Schools, Homes, Commute, Life; an area's own five), as a community's are by kind. A photo's number card is shown on it.
+- Photos move as a community's do: dragged, or made the first with the arrow, on To review and on a film on show. Replacing marked photos was there already.
+- `lib/cities/reorder.ts`: a city's film is its script, so the plan (what a pass renders) and the script (what a send-back plans again from) are put in order together. The part and the number cards stay with the line; the move, the engine and the place's name go with the photo. A line that gained or lost a photo is timed again by the city's own cut, no other line is touched.
+- A line's cards keep their place in its time (`cardsOver`). One card a photo: a line left with fewer photos than cards loses the last, and the page names it before anything is sent. Four photos a line at most, which is what a script holds.
+- A film that has been cut keeps its run as its record (phase1308): the order goes on a run of its re-telling, as a send-back's does, and the board is that run's.
+- No "write the lines again" for a city: its lines are its script, and there is no step that writes them over a given order.
+
+**Tested**: read only, all 51 city and area films on show, 2,536 orders: none refused, and what the page draws is what the plan holds, cards included. In Chrome on a throwaway page with real boards, every write intercepted: headings, drag, first photo, mark, send, phone width, both languages. The app in a simulator: a city card beside a community card, the bar dragged and tapped. Not done: a real send-back of a city on production.
+
+**Remaining risks**
+- A marked photo that is its line's only one, of a place with no other usable photo, still stops the re-plan (3 of 68 city send-backs so far): the line would have to be written again.
+- `phase1403/city-film-facts` is parked and also changes `film.ts` and the film rules' rows: it will need a merge by hand.
+- Main still holds the half-open drawer (phase1326): no OTA from main as it is.
+
+**Next steps**: his word on cutting the 55 films again for the cards alone (nothing written or planned again; voices kept where stored), or leaving it to the 47 that would be told again from their Facts (phase1408).
+
 ## 2026-12-28 20:50 UTC — phase1409: an area film's script is written from its research AND its page's Facts (`area.script` v2); Greater Atlanta's and Greater Seattle's films begun again from the new research, to their boards
 
 **Objective**: owner 2026-12-28, the area's research and script being on main (phase1407): 「现在结合research 和facts 给我出编排和旁白我来review」. Two things: the script takes the area's own Facts among its material (lines layer), and the two filmed areas are made again from the new research as far as their boards (research layer — his order; I had told him about $6 an area in Maps and Gemini, and a board to pass).

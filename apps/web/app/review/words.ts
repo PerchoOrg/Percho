@@ -1,8 +1,8 @@
-import type { FilmKind } from '@/lib/poi/tour-orchestrator/film-kind';
 import {
   type MarkReason,
   REASON_HINTS,
   REVIEW_CHECKLIST,
+  type ShotGroup,
   isPhotoProblem,
 } from '@/lib/review/board-view';
 import { type Mark, markWords } from '@/lib/review/photo-marks';
@@ -150,7 +150,7 @@ const EN = {
   keyClear: 'Three times: clear',
   keyWhy: 'A marked photo’s label says why',
   keyMove:
-    'Drag a photo to move it, it goes under the line it lands on; the arrow on it makes it the first',
+    'Drag a photo to move it, it goes under the line it lands on (a city’s line holds four at most); the arrow on it makes it the first',
   opener: 'Opens the film',
   groups: {
     own: 'The community itself',
@@ -160,10 +160,21 @@ const EN = {
     do: 'Things to do',
     shop: 'Shops and errands',
     around: 'Getting around and the practical',
-  } satisfies Record<FilmKind, string> as Record<FilmKind, string>,
+    // The parts of a city's film, and of a metro area's.
+    about: 'Overview',
+    homes: 'Homes',
+    commute: 'Commute',
+    life: 'Life',
+    where: 'Where to live',
+    budget: 'Budget',
+    costs: 'Costs',
+  } satisfies Record<ShotGroup, string> as Record<ShotGroup, string>,
   putFirst: 'Make it the first',
   moved: 'You changed the order. The lines are the same and stay with their photos.',
-  openingMoved: 'The film now opens on another line. Better have the lines written again.',
+  openingMoved: 'The film now opens on another line.',
+  betterTold: 'Better have the lines written again.',
+  cardsLeft: (cards: string[]) =>
+    `No photo is left for ${cards.length === 1 ? 'a number card' : 'number cards'}, so the film will not show: ${cards.join('; ')}.`,
   tellAgain: 'Write the lines again for this order',
   tellAgainHint:
     'About two minutes. It comes back to To review with the new lines before anything is rendered.',
@@ -487,7 +498,8 @@ const ZH: ReviewWords = {
   keyOff: '点两下：照片好，但不适合这部',
   keyClear: '点三下：清除',
   keyWhy: '标记后点照片上的标签选原因',
-  keyMove: '拖动照片可以换位置，拖到哪句台词的照片旁边就归哪句；点照片上的箭头设为第一张',
+  keyMove:
+    '拖动照片可以换位置，拖到哪句台词的照片旁边就归哪句（城市片一句最多 4 张）；点照片上的箭头设为第一张',
   opener: '开场',
   groups: {
     own: '社区自己',
@@ -497,10 +509,19 @@ const ZH: ReviewWords = {
     do: '玩和活动',
     shop: '购物和日常',
     around: '交通和实用',
+    about: '概况',
+    homes: '住房',
+    commute: '通勤',
+    life: '生活',
+    where: '住在哪里',
+    budget: '预算',
+    costs: '生活成本',
   },
   putFirst: '设为第一张',
   moved: '你改了顺序。台词没有变，还跟着各自的照片。',
-  openingMoved: '现在开场换成了另一句台词，建议重写台词。',
+  openingMoved: '现在开场换成了另一句台词。',
+  betterTold: '建议重写台词。',
+  cardsLeft: (cards) => `照片不够放，片子里不会出现这张数字卡片：${cards.join('；')}。`,
   tellAgain: '按这个顺序重写台词',
   tellAgainHint: '大约两分钟。写好会先回到「待审核」给你看，不会直接渲染。',
   orderBack: '恢复原来的顺序',

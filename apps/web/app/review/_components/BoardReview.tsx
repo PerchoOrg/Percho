@@ -4,7 +4,7 @@
  * A storyboard under review (phase1032): every shot in film order with the
  * line spoken over it. Tap a photo to mark it, with one reason; then Pass
  * (rendered, off air) or Send back the marked shots (only they are replaced).
- * A community's photos can be dragged into another order, as on the list.
+ * Its photos can be dragged into another order, as on the list.
  *
  * The board is held while it is open — taken on arrival, kept every few
  * minutes, let go on leaving — so two reviewers never judge one film.
@@ -13,6 +13,7 @@ import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import {
   type Order,
   arranged,
+  lineMax,
   movable,
   movePhoto,
   orderOf,
@@ -200,8 +201,13 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   const heads = board.byKind ? runsOf(view.shots) : null;
   const canMove = movable(board) && held === 'mine' && !busy;
   const drag = useDragPhotos(
-    canMove ? (photo, to) => setOrder(movePhoto(order, photo, to)) : undefined,
+    canMove ? (photo, to) => setOrder(movePhoto(order, photo, to, lineMax(board))) : undefined,
   );
+  /** Whether the photo being dragged would go where the pointer is. */
+  const lands =
+    drag.dragging !== null &&
+    drag.over !== null &&
+    movePhoto(order, drag.dragging, drag.over, lineMax(board)) !== order;
   /** The marks by where each photo stands now: they are kept by the number it came with. */
   const placed = new Map(
     view.shots.flatMap((s) => {
@@ -281,7 +287,9 @@ export function BoardReview({ board }: { board: BoardDetail }) {
           {moved ? (
             <OrderBar
               openingMoved={order[0]?.line !== 0}
+              cardsLeft={view.left}
               busy={busy}
+              tellable={board.kind === 'community'}
               canTellAgain={k === 0}
               onTellAgain={() => act({ action: 'retell' })}
               onUndo={() => setOrder(orderOf(board))}
@@ -299,7 +307,9 @@ export function BoardReview({ board }: { board: BoardDetail }) {
                       {...drag.photoProps(s.photoId)}
                       className={`relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
                     >
-                      {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+                      {lands && drag.over?.photo === s.photoId ? (
+                        <DropBar side={drag.over.side} />
+                      ) : null}
                       <Shot
                         shot={s}
                         mark={marks.get(s.was)}
@@ -308,7 +318,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
                         onMark={(why) => mark(s.was, why)}
                         onFirst={
                           canMove && s.n > 1
-                            ? () => setOrder(putFirst(order, s.photoId))
+                            ? () => setOrder(putFirst(order, s.photoId, lineMax(board)))
                             : undefined
                         }
                       />
