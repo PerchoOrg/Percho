@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:34 UTC — phase1385: nobody else's story in a film's lines is on main, on his word (`lines.told` v10, `lines.retell` v9, `place.facts` v6); he starts the batch himself, in another thread
+
+**Objective**: owner, having seen `/demos/no-stories-v1`: 「这版本可以 上线 然后我在另一个thread里开始批量全部重跑」.
+**Actions**: the branch rebased and merged as tried; what it holds is in the entry of 06:20 below. The three version rows are dated to the merge. `pnpm check` passes. The reference worktree is brought up to main, which is where the batch and the board loop run from; the board loop starts each batch as a process of its own, so it needs no restart.
+**Decisions**: the three lines marked yellow on the page (llamas at a bridge's opening, a sculpture's move, a pool party) are left to the rule as it stands: he passed this version and said nothing of them.
+**For whoever starts the batch**: not started here. `STOPPED` is still in `~/.config/percho/session-notes/retell-batch-2026-12-28/`, and `results.jsonl` holds the 13 boards of v8 and the films "left" as rendering, which `batch.mts` passes over: move it aside (`results-v8.jsonl`) before removing `STOPPED`, or those are not told again. About a dozen copies of runs made on the 28th have no board and no cut: leftovers of the stops.
+
 ## 2026-12-28 06:20 UTC — phase1385, phase1387: nobody else's story in a film's lines — eight films tried, nothing written (`/demos/no-stories-v1`); the retelling batch stopped on his word; the code waits on its branch
 
 **Objective**: owner, of Kirkwood's new cut ("Real estate agent Ashley Derrick used to bring clients to Taproom Coffee. Then she bought the place."): 「不是说过了不care别人的故事吗？这个故事怎么还在 帮我查查」. Then 「停」 to the batch, and 「好」 to the past being told only where it can still be seen. Part: the lines (lines layer), and for new films the place facts they are told from.

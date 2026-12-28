@@ -186,7 +186,7 @@ export const TRACKS = {
       {
         v: 6,
         key: '229717e',
-        since: '2026-12-28T06:17',
+        since: '2026-12-28T06:34',
         en: 'Not who owns, founded, runs or cooks at a place, nor what a shop or a restaurant was before; what a place was before only where one can still see it there.',
         zh: '不查谁开的、谁经营、谁掌勺，也不查店铺以前是什么；一个地方以前是什么，只在今天还看得见时才查。',
       },
@@ -259,7 +259,7 @@ export const TRACKS = {
       {
         v: 10,
         key: 'a05137d',
-        since: '2026-12-28T06:17',
+        since: '2026-12-28T06:34',
         en: 'Nobody else’s story: who owns, founded or cooks at a place is not told, nor given to the writer; of a shop or a restaurant neither is how it began or what stood there before. The past is told for what is left of it to see or use today. A place with nothing else to say of what one does there is given its own sentence from the page. A line that tells whose place it is is sent back.',
         zh: '不讲别人的故事：谁开的、谁创办、谁掌勺都不讲，也不给写手看；店铺和餐馆怎么起家、以前是什么也不给。过去的事只讲今天还看得见、用得上的部分。一个地方没有别的「能做什么」可讲时，给它页面上自己那句。说到店主的台词退回重写。',
       },
@@ -332,7 +332,7 @@ export const TRACKS = {
       {
         v: 9,
         key: '54c93d5',
-        since: '2026-12-28T06:17',
+        since: '2026-12-28T06:34',
         en: 'Nobody else’s story, as in a new film (lines.told v10): who owns, founded or cooks at a place is neither given to the writer nor told; the past is told for what is left of it to see or use today; a place with nothing else to say of what one does there is given its own sentence from the page.',
         zh: '不讲别人的故事，和新片一样（lines.told v10）：谁开的、谁创办、谁掌勺不给写手看，也不讲；过去的事只讲今天还看得见、用得上的部分；一个地方没有别的「能做什么」可讲时，给它页面上自己那句。',
       },

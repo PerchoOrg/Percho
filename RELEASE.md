@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-27
+- Tours: a neighborhood tour no longer tells the stories of shop owners, founders or chefs. It says what you can do at a place today, and speaks of the past only where you can still see it. This holds for tours made or retold from now on; tours already showing change when their new version is approved
 - Tours: 43 neighborhood tours already in the app were made again from scratch with everything learned this month: they are told from the neighborhood's own "Good to know" and "Trade-off" facts, say in their first line where the neighborhood sits, and end on a list of nearby places chosen for that neighborhood. Seven more were made and held back because the new tour was not better than the one playing
 - App: for neighborhoods filmed from now on, the nearby places at the end of a tour are the ones our research picked for that neighborhood — the grocery store, the trail, the restaurants people there use — and no longer padded with whatever rates well on the map
 - Tours: new neighborhood tours are now written from the neighborhood's own "Good to know" and "Trade-off" facts. They say what would be yours to use and what would not, open and end on something good, mention at most two trade-offs where they matter and leave the rest to the Explore page, and spend far less time on local history. Tours already showing are unchanged
