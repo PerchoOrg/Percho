@@ -18,6 +18,7 @@ import {
   factsOfPage,
   readFactsOf,
 } from '@/lib/communities/facts-store';
+import { type OwnFact, factsForFilm } from '@/lib/poi/tour-orchestrator/own-facts';
 import type { CommunityFacts } from '@percho/shared/community-profile';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -29,6 +30,20 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export function cityPageFacts(rows: readonly AnyFactRow[]): CommunityFacts | undefined {
   const facts = factsOfPage(rows, droppedLines(rows));
   return facts && facts.good.length + facts.watch.length > 0 ? facts : undefined;
+}
+
+/**
+ * A city's Facts as the writer of its film is given them: what its page
+ * prints, the good first, less what is still to come — a film plays for a
+ * year or more, and a plan is not a place (`own-facts.ts`). PURE.
+ */
+export function cityFilmFacts(rows: readonly AnyFactRow[]): OwnFact[] {
+  const facts = cityPageFacts(rows);
+  if (!facts) return [];
+  return factsForFilm([
+    ...facts.good.map((f) => ({ side: 'good' as const, ...f })),
+    ...facts.watch.map((f) => ({ side: 'watch' as const, ...f })),
+  ]);
 }
 
 /** The Facts of one city's page, read with the service role. */
