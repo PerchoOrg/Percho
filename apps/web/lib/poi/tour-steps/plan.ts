@@ -1774,10 +1774,10 @@ async function tellFilm(
   return { shots, narration, telling: picked, theme: best.theme };
 }
 
-const placeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const placeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** What the research says of each place it named, by the place's name. */
-function researchedWhy(agents: Record<string, unknown> | undefined): Map<string, string> {
+/** What the research says of each place it named, by the place's name (`placeKey`). */
+export function researchedWhy(agents: Record<string, unknown> | undefined): Map<string, string> {
   const out = new Map<string, string>();
   for (const a of Object.values(agents ?? {})) {
     const parsed = (

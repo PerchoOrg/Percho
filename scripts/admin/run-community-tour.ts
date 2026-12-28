@@ -65,7 +65,8 @@
  *                      # named, `plan` and `retell` choose one from the film's material (phase1175).
  *   pnpm tour windward --run <id> --steps retell,generate,assemble --off-air
  *                      # the run's film with its photos and their order untouched, new lines
- *                      # written from facts (phase1162); --liked <file> keeps lines
+ *                      # written from facts (phase1162); --liked <file> keeps lines;
+ *                      # --regroup puts the same photos together by kind first (phase1373)
  *   pnpm tour windward --run <id> --steps where,generate,assemble --off-air
  *                      # the run's film with its FIRST line written again to say where the
  *                      # community sits; every other line and every photo kept (phase1367)
@@ -835,10 +836,12 @@ async function main() {
       case 'retell':
         {
           // `--liked <file>`: a JSON list of lines written before, to keep;
-          // `--keep-opening`: but the film's present first line stays the first.
+          // `--keep-opening`: but the film's present first line stays the first;
+          // `--regroup`: the same pictures put together by kind first.
           const liked = flagValue(process.argv.slice(2), 'liked');
           result = await runRetell(sb, run, {
             keepOpening: process.argv.includes('--keep-opening'),
+            regroup: process.argv.includes('--regroup'),
             ...(liked ? { liked: JSON.parse(readFileSync(liked, 'utf8')) as string[] } : {}),
           });
         }
