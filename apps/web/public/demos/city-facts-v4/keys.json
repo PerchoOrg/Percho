@@ -1,0 +1,515 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 6,
+    "line": "Walk across the river into Duluth"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 8,
+    "line": "Johns Creek High averaged 1218 on the SAT"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 2,
+    "line": "Wooded country roads still cross Shakerag"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 2,
+    "line": "Newtown has winding streets and shops"
+   },
+   {
+    "n": 5,
+    "id": "fog5",
+    "side": "good",
+    "q": 6,
+    "line": "Dogs get their own sprinklers at Newtown"
+   },
+   {
+    "n": 6,
+    "id": "fow1",
+    "side": "watch",
+    "q": 5,
+    "line": "The worst traffic is by Publix and Target"
+   },
+   {
+    "n": 7,
+    "id": "fow2",
+    "side": "watch",
+    "q": 2,
+    "line": "Houses built before 1980 are hard to find"
+   },
+   {
+    "n": 8,
+    "id": "fow3",
+    "side": "watch",
+    "q": 9,
+    "line": "Most workers leave town for their jobs"
+   },
+   {
+    "n": 9,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 40 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 2,
+    "line": "You can live steps from Whole Foods"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, your city property tax could be $0"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 1,
+    "line": "Bike 8 miles through the woods"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 4,
+    "line": "A $45,000 break on your home's tax value"
+   },
+   {
+    "n": 5,
+    "id": "fog5",
+    "side": "good",
+    "q": 5,
+    "line": "A bus to the train every 20 minutes"
+   },
+   {
+    "n": 6,
+    "id": "fog6",
+    "side": "good",
+    "q": 6,
+    "line": "Two weeks' head start on summer camps"
+   },
+   {
+    "n": 7,
+    "id": "fog7",
+    "side": "good",
+    "q": 8,
+    "line": "Innovation Academy averaged 1,281 on SATs"
+   },
+   {
+    "n": 8,
+    "id": "fog8",
+    "side": "good",
+    "q": 6,
+    "line": "Hear a concert from a 5,000-seat lawn"
+   },
+   {
+    "n": 9,
+    "id": "fow1",
+    "side": "watch",
+    "q": 3,
+    "line": "An Alpharetta ZIP code can be Johns Creek"
+   },
+   {
+    "n": 10,
+    "id": "fow2",
+    "side": "watch",
+    "q": 5,
+    "line": "GA 400 loses a lane near Windward"
+   },
+   {
+    "n": 11,
+    "id": "fow3",
+    "side": "watch",
+    "q": 4,
+    "line": "City services had a higher tax rate"
+   },
+   {
+    "n": 12,
+    "id": "fow4",
+    "side": "watch",
+    "q": 8,
+    "line": "Innovation Academy seats go by lottery"
+   },
+   {
+    "n": 13,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 220 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 1,
+    "line": "Walk from a Town Center condo to dinner"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 6,
+    "line": "Bike four miles through woods and wetlands"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 2,
+    "line": "Old Town has big, tree-filled yards"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 4,
+    "line": "No county police tax inside Suwanee"
+   },
+   {
+    "n": 5,
+    "id": "fog5",
+    "side": "good",
+    "q": 8,
+    "line": "North Gwinnett High averaged 1165 on SATs"
+   },
+   {
+    "n": 6,
+    "id": "fog6",
+    "side": "good",
+    "q": 6,
+    "line": "Old Town has a public fruit orchard"
+   },
+   {
+    "n": 7,
+    "id": "fog7",
+    "side": "good",
+    "q": 7,
+    "line": "A footbridge could link more bike trails"
+   },
+   {
+    "n": 8,
+    "id": "fow1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Suwanee address can be in Forsyth County"
+   },
+   {
+    "n": 9,
+    "id": "fow2",
+    "side": "watch",
+    "q": 5,
+    "line": "Traffic backs up at the turn onto I-85"
+   },
+   {
+    "n": 10,
+    "id": "fow3",
+    "side": "watch",
+    "q": 4,
+    "line": "A second property tax bill comes in fall"
+   },
+   {
+    "n": 11,
+    "id": "fow4",
+    "side": "watch",
+    "q": 5,
+    "line": "McGinnis Ferry won't get you north on I-85"
+   },
+   {
+    "n": 12,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 131 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 4,
+    "line": "Property tax rates are lower than Smyrna’s"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 1,
+    "line": "Bike from Kennesaw Mountain to the Square"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 8,
+    "line": "City schools averaged 1,092 on the SAT"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 5,
+    "line": "Take one bus to Atlanta’s Arts Center"
+   },
+   {
+    "n": 5,
+    "id": "fog5",
+    "side": "good",
+    "q": 6,
+    "line": "Picnic at free concerts on Marietta Square"
+   },
+   {
+    "n": 6,
+    "id": "fog6",
+    "side": "good",
+    "q": 2,
+    "line": "Look west on Kennesaw Avenue for big lots"
+   },
+   {
+    "n": 7,
+    "id": "fog7",
+    "side": "good",
+    "q": 9,
+    "line": "Kennestone Hospital has over 4,000 jobs"
+   },
+   {
+    "n": 8,
+    "id": "fog8",
+    "side": "good",
+    "q": 10,
+    "line": "Property crime reports fell 36% in 5 years"
+   },
+   {
+    "n": 9,
+    "id": "fow1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Marietta address can be outside the city"
+   },
+   {
+    "n": 10,
+    "id": "fow2",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains stop traffic downtown"
+   },
+   {
+    "n": 11,
+    "id": "fow3",
+    "side": "watch",
+    "q": 8,
+    "line": "Out-of-district tuition is $1,500 a year"
+   },
+   {
+    "n": 12,
+    "id": "fow4",
+    "side": "watch",
+    "q": 1,
+    "line": "Some walks near the Square lack sidewalks"
+   },
+   {
+    "n": 13,
+    "id": "fow5",
+    "side": "watch",
+    "q": 2,
+    "line": "Exterior changes can need city approval"
+   },
+   {
+    "n": 14,
+    "id": "fow6",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave town for work"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 291 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 2,
+    "line": "An acre is the minimum on most land"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 2,
+    "line": "Walk to dinner from a Crabapple townhome"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, you could pay no city property tax"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 6,
+    "line": "Ride your horse on Birmingham Park trails"
+   },
+   {
+    "n": 5,
+    "id": "fog5",
+    "side": "good",
+    "q": 4,
+    "line": "A cap on how fast taxable value climbs"
+   },
+   {
+    "n": 6,
+    "id": "fog6",
+    "side": "good",
+    "q": 9,
+    "line": "A software company moved to Deerfield"
+   },
+   {
+    "n": 7,
+    "id": "fow1",
+    "side": "watch",
+    "q": 3,
+    "line": "Most of Milton has no public sewer"
+   },
+   {
+    "n": 8,
+    "id": "fow2",
+    "side": "watch",
+    "q": 7,
+    "line": "Highway 9 widening waits until after 2030"
+   },
+   {
+    "n": 9,
+    "id": "fow3",
+    "side": "watch",
+    "q": 5,
+    "line": "School traffic clogs Birmingham Highway"
+   },
+   {
+    "n": 10,
+    "id": "fow4",
+    "side": "watch",
+    "q": 5,
+    "line": "13 miles of city roads are gravel"
+   },
+   {
+    "n": 11,
+    "id": "fow5",
+    "side": "watch",
+    "q": 4,
+    "line": "Your tax bill helps buy open land"
+   },
+   {
+    "n": 12,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 34 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fog1",
+    "side": "good",
+    "q": 6,
+    "line": "Bike from downtown to a monastery"
+   },
+   {
+    "n": 2,
+    "id": "fog2",
+    "side": "good",
+    "q": 5,
+    "line": "One bus to the train or Stonecrest mall"
+   },
+   {
+    "n": 3,
+    "id": "fog3",
+    "side": "good",
+    "q": 4,
+    "line": "Lower property tax rate than Pine Lake"
+   },
+   {
+    "n": 4,
+    "id": "fog4",
+    "side": "good",
+    "q": 1,
+    "line": "Vegan Caribbean food on Main Street"
+   },
+   {
+    "n": 5,
+    "id": "fow1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 6,
+    "id": "fow2",
+    "side": "watch",
+    "q": 8,
+    "line": "Lithonia High is over capacity"
+   },
+   {
+    "n": 7,
+    "id": "fow3",
+    "side": "watch",
+    "q": 4,
+    "line": "City property tax tops Stonecrest’s"
+   },
+   {
+    "n": 8,
+    "id": "fbi",
+    "side": "watch",
+    "q": 10,
+    "line": "Violent crime: 390 per 100,000 residents"
+   }
+  ]
+ }
+]
