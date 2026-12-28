@@ -7,33 +7,67 @@
  * person, one by one, in the order it plays. So here nothing is chosen: the
  * same photos in the same order, and the lines are laid over them, each photo
  * held as long as its words.
+ *
+ * Told from the community's Facts since phase1373 (`lines.retell` v6). Owner
+ * 2026-12-27, of fifty films made again from nothing: the new lines are
+ * better, the pictures a person had passed were richer. So 「已经选取的旧的照片
+ * 和地点就不用再变了 … 台词根据这些已经 review 过的照片和地点 根据新的 facts
+ * 再生成」: what a told film is for and may never say (`told-script.ts`, v9),
+ * over pictures that stand. The first line says where the place sits, off the
+ * map (`opening-where.ts`). And where a film's pictures stand in parts, one
+ * kind of place after another (`film-kind.ts`), a line keeps to its part:
+ * 「学校应该放在一起来说 吃饭、娱乐也应该放在一起来说」.
  */
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { z } from 'zod';
+import { type FilmKind, KIND_NAMES, inParts, partsOf } from './film-kind';
 import { LINE_GAP_S, roomForLines } from './line-room';
+import { PLACED_RULE, type PlacedByCode, placedLines, wrongWay } from './opening-where';
+import { type OwnFact, ownId, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
 import { onScreenS } from './scheduler';
 import { speaksToTheBuyer } from './school-language';
-import { type Telling, lineRules, tellingVoice } from './telling';
-import { MILES_RULE, type ScriptAsk, TOLD_SECONDS, houseRules, others } from './told-script';
+import { type Telling, tellingHint, tellingVoice } from './telling';
+import {
+  FILM_FOR,
+  MILES_RULE,
+  type ScriptAsk,
+  TOLD_SECONDS,
+  type ToldFact,
+  neverSaid,
+  others,
+  ownBlock,
+  unbalanced,
+} from './told-script';
 import { countWords } from './vo-pass';
 
+/** As few words as the line of a part of one picture may have. */
+const ALONE_LEAST = 6;
 /** Fewer words than this are a remark, not a line. */
 const wordsLeast = (telling: Telling): number => (telling === 'neighbor' ? 13 : 9);
 /** A line takes nine seconds, about; a guide's seven: ten in ninety, seven in sixty. */
-const linesMost = (ask: { seconds: number; telling: Telling }): number =>
-  Math.round(ask.seconds / (ask.telling === 'neighbor' ? 9 : 7));
+const linesMost = (ask: Pick<RetellAsk, 'seconds' | 'telling' | 'frames'>): number =>
+  Math.max(
+    Math.round(ask.seconds / (ask.telling === 'neighbor' ? 9 : 7)),
+    // A part has a line of its own.
+    partsIn(ask.frames).length,
+  );
 
-/** How a film that stands is told again, by telling. */
-const HOW: Partial<Record<Telling, string>> = {
-  neighbor:
-    "Find the one thing that makes this place itself and not the next subdivision down the road. The opening says it plainly, with the place's name; the last line comes back to it, meaning more than it did, whatever picture is last.",
-  guide:
-    'Tell it as a guide would, plainly: the opening names the place and the one thing it turns on, which you find in the facts and the pictures, whatever it is here. Then what is on screen, in the order it comes, each with the fact that belongs to it. Name what the community keeps for itself, and its schools. No scene-setting, no thread, no return at the end.',
-  'one-story':
-    'Tell it as a guide would, plainly: the opening names the place and the one thing it turns on, which you find in the facts and the pictures. Then what is on screen, in order, each with its fact. But one line, about the middle, is THE STORY: the best thing in the facts, told like something you know, with its human end, the longest line of the film and the only one told that way.',
+/** The parts a film stands in, when it stands in parts (`inParts`); else none. */
+const partsIn = (frames: readonly Frame[]) => {
+  const kinds = frames.map((f) => f.kind);
+  return inParts(kinds) ? partsOf(kinds) : [];
 };
+
+/** A school as a line names it: "Lambert" of Lambert High School. */
+const schoolSaid = (name: string): string =>
+  (
+    name.split(/\s+(?:elementary|primary|intermediate|middle|junior|high|academy|school)\b/i)[0] ||
+    name
+  )
+    .trim()
+    .toLowerCase();
 
 /**
  * As long as a film of so many photos runs, unless a length was named: with
@@ -66,6 +100,8 @@ export interface Frame {
   /** How far, as the film's label says it ("0.6 mi"). */
   away?: string;
   clip_s?: number;
+  /** What kind of place it is (`filmKind`). */
+  kind?: FilmKind;
 }
 
 export interface RetellAsk
@@ -75,8 +111,12 @@ export interface RetellAsk
   > {
   /** `neighbor`, `guide` or `one-story`: the photos' order is the film's, so no other fits. */
   telling: Telling;
-  /** `mustKnow`: what the film must leave the viewer with. */
+  /** `mustKnow`: what the film must leave the viewer with, where the community has no Facts. */
   mustKnow: string;
+  /** The community's Facts (`own-facts.ts`): what six months of living there teaches. */
+  own?: readonly OwnFact[];
+  /** Where it sits, by coordinates: said in the first line. */
+  placed?: PlacedByCode | null;
   frames: readonly Frame[];
   /** The film's present first line, when its first sentence is to stay. */
   opening?: string;
@@ -84,34 +124,83 @@ export interface RetellAsk
   liked?: readonly string[];
 }
 
+/**
+ * Every fact of an ask by the id the prompt gives it: the community's as a
+ * whole first, then each place's under its first picture (`f1`…), and the
+ * community's Facts (`c1`…).
+ */
+function factsOf(ask: RetellAsk): {
+  hood: ToldFact[];
+  frames: ToldFact[][];
+  byId: Map<string, ToldFact>;
+} {
+  let n = 0;
+  const numbered = (f: { fact: string; source?: string }): ToldFact => ({
+    id: `f${++n}`,
+    fact: f.fact,
+    ...(f.source ? { source: f.source } : {}),
+  });
+  const hood = ask.facts.neighborhood.map(numbered);
+  const told = new Set<string>();
+  const frames = ask.frames.map((f) => {
+    if (f.placeId === null || told.has(f.placeId)) return [];
+    told.add(f.placeId);
+    return (ask.facts.places[f.placeId]?.facts ?? []).map(numbered);
+  });
+  const own = (ask.own ?? []).map(
+    (f, i): ToldFact => ({
+      id: ownId(i),
+      fact: `${f.line}. ${f.why}`,
+      source: f.source,
+      own: true,
+      side: f.side,
+    }),
+  );
+  return { hood, frames, byId: new Map([...hood, ...frames.flat(), ...own].map((f) => [f.id, f])) };
+}
+
+/** The schools a film shows, by the names it labels them with. */
+const schoolsShown = (frames: readonly Frame[]): string[] => [
+  ...new Set(frames.filter((f) => f.kind === 'schools').map((f) => f.place)),
+];
+
 export function retellPrompt(
   ask: RetellAsk,
   last?: { text: string; problems: readonly string[] },
 ): string {
-  let n = 0;
-  const said = (fact: string) => `  [f${++n}] ${fact}`;
-  const hood = ask.facts.neighborhood.map((f) => said(f.fact)).join('\n');
+  const known = factsOf(ask);
+  const said = (f: ToldFact) => `  [${f.id}] ${f.fact}`;
+  const hood = known.hood.map(said).join('\n');
+  const parts = partsIn(ask.frames);
   const told = new Set<string>();
   const frames = ask.frames
     .map((f, i) => {
       const first = f.placeId !== null && !told.has(f.placeId);
       if (f.placeId) told.add(f.placeId);
       const notes = first && f.placeId ? ask.facts.places[f.placeId] : undefined;
+      const part = parts.find((p) => p.start === i);
       return [
+        ...(part
+          ? [
+              `PART — ${KIND_NAMES[part.kind]}${part.kind === 'own' && part.start > 0 ? ', again' : ''}`,
+            ]
+          : []),
         `${i + 1}. ${f.place}${f.away && first ? ` [${f.away}]` : ''}: ${f.seen}${f.clip_s ? ` (plays ${f.clip_s} seconds, no longer)` : ''}`,
-        ...(notes?.facts ?? []).map((x) => said(x.fact)),
+        ...(known.frames[i] ?? []).map(said),
         ...(notes?.warning ? [`  TRUE NOW: ${notes.warning}`] : []),
       ].join('\n');
     })
     .join('\n');
   const words = Math.floor((ask.seconds - 5) * WORDS_PER_SECOND);
-  return `Write the voice-over for a film about ${ask.name}, a community in ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched by someone who may buy a home there and has never been. ${tellingVoice(ask.telling)} Spoken English.
+  const schools = schoolsShown(ask.frames);
+  const most = linesMost(ask);
+  return `Write the voice-over for a film about ${ask.name}, a community in ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
 
-THE FILM IS CUT. Its ${ask.frames.length} pictures stay, all of them, in this order. You write what is said over them.
+${FILM_FOR}
 
-${lineRules(ask.telling)}
+${tellingVoice(ask.telling)} ${tellingHint(ask.telling)}
 
-${HOW[ask.telling] ?? HOW.neighbor}
+THE FILM IS CUT. Its ${ask.frames.length} pictures stay, all of them, in this order: a person has passed every one. You write what is said over them.
 ${
   ask.opening
     ? `
@@ -127,25 +216,58 @@ ${ask.liked.map((l) => `- ${l}`).join('\n')}
 `
     : ''
 }
-THE PICTURES, by number, with what each shows. Square brackets are facts you may use, under the first picture of their place.
+THE PICTURES, by number, with what each shows. Square brackets are facts you may use, under the first picture of their place.${parts.length ? ' They stand in PARTS, one kind of place after another.' : ''}
 ${frames}
-
-THE COMMUNITY AS A WHOLE — facts for the opening, the end, its own pool or lake or streets, or wherever one belongs:
+${
+  hood
+    ? `
+THE COMMUNITY AS A WHOLE:
 ${hood}
-
+`
+    : ''
+}${
+  ask.placed
+    ? `
+WHERE IT SITS, off the map. The viewer may be moving from another state and knows this place by its address alone. Say it ONCE, in one sentence of the first line: the county, and the one or two cities below that tell a stranger most, the nearest, and the one in its address when that is another. The picture then is still one of the film's own, so describe none of them.
+${placedLines(ask.placed)}
+${PLACED_RULE}
+`
+    : ''
+}${ownBlock(ask.name, ask.own)}${
+  ask.own?.length
+    ? ''
+    : `
 A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask.mustKnow}
+`
+}
+HOW TO WRITE IT
+- ${ask.name} itself is the lead and what is around it the support. Over its own pictures tell ${ask.own?.length ? 'what the "+" say first, then ' : ''}what its houses and streets are, what happens here through the year, how one gets about, as far as the facts go.
+- Tell what the picture cannot show, about what is on screen as the words are said.
+- Speak to "you" where it comes naturally: what living here lets you do.
+- A fact is told over a picture that can carry it. One about the community as a whole is told over the community's own pictures.
+- Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
 
 THE LINES
 - A line plays over a run of pictures, "from" one number "to" another. The runs follow each other with no gap: together they cover every picture, 1 to ${ask.frames.length}.
-- ${linesMost(ask) - 2} TO ${linesMost(ask)} LINES, no more, however many pictures there are. Each is a whole thought of one or two sentences, ${wordsLeast(ask.telling)} to 34 words, that someone who knows nothing here follows at one hearing: it says what the thing is before it says anything about it. A clipped remark over a picture is not a line.
-- So a line runs over several pictures, up to seven. A picture needs no words of its own: parks, shops and streets may go by while you finish a story about one of them, about the community, or about what lies around it. What must not happen is that the words name one place while the picture plainly shows another by name.
+- ${most - 2} TO ${most} LINES, no more, however many pictures there are. Each is a whole thought of one or two sentences, ${wordsLeast(ask.telling)} to 34 words, that someone who knows nothing here follows at one hearing: it says what the thing is before it says anything about it. A clipped remark over a picture is not a line.
+- So a line runs over several pictures, up to seven. A picture needs no words of its own: parks, shops and streets may go by while you finish what you have to say of one of them, of the community, or of what lies around it. What must not happen is that the words name one place while the picture plainly shows another by name.${
+    parts.length
+      ? `\n- A LINE KEEPS TO ITS PART. It does not begin among the schools and end among the shops: a part has a line of its own, or several. A part of a single picture has a short line of its own, ${ALONE_LEAST} to ${wordsOver([{}])} words.`
+      : ''
+  }
 - Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver([{}])} words at most, so nearly every line runs over two or more.
-- THE LAST PICTURE is number ${ask.frames.length}, ${ask.frames.at(-1)?.place}. ${ask.telling === 'neighbor' ? 'The last line begins from what is there and turns home in its words. It does not say "here" or "back home" as if the picture showed it.' : 'The last line is about it, and stops there.'}${ask.frames.some((f) => f.away) && ask.telling !== 'neighbor' ? `\n- ${MILES_RULE}` : ''}
-- The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}. 
+- THE FIRST LINE names ${ask.name}, over the first pictures, and is two sentences at most${ask.placed ? ', one of them saying where it sits' : ''}. It opens on something a buyer is glad of.${
+    schools.length
+      ? `\n- THE SCHOOLS on screen are ${schools.join(', ')}: each is named as it comes on${parts.length ? ', the part in one line or two' : ''}.${ask.unseenSchools.length ? ` ${ask.unseenSchools.join(', ')}, which no picture shows, ${ask.unseenSchools.length > 1 ? 'are' : 'is'} named there too and nowhere else, so that the schools are told together, in the order a child goes through them.` : ''}`
+      : ''
+  }
+- THE LAST PICTURE is number ${ask.frames.length}, ${ask.frames.at(-1)?.place}. The last line is over it, and the film ends on something of this place a buyer is glad of: never on a fee, a chore or a list of names.${ask.frames.some((f) => f.away) && ask.telling !== 'neighbor' ? `\n- ${MILES_RULE}` : ''}
+- The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}.
+- Years and route numbers in figures, the rest in words.
 
-${houseRules(ask)}
+${neverSaid(ask, null)}
 
-${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"from": 1, "to": 3, "text": "... | ... | ...", "facts": ["f1"]}]}${
+${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"from": 1, "to": 3, "text": "... | ... | ...", "facts": ["c1", "f3"]}]}${
     last
       ? `
 
@@ -160,7 +282,14 @@ ${last.text}`
 const answer = z.object({
   turns_on: z.string().optional(),
   lines: z
-    .array(z.object({ from: z.number().int(), to: z.number().int(), text: z.string().min(1) }))
+    .array(
+      z.object({
+        from: z.number().int(),
+        to: z.number().int(),
+        text: z.string().min(1),
+        facts: z.array(z.string()).default([]),
+      }),
+    )
     .min(1),
 });
 
@@ -171,6 +300,8 @@ export interface LaidLine {
   text: string;
   /** Words said over each of its pictures. */
   words: number[];
+  /** The facts it rests on, by the writer's own account (`factsOf`). */
+  facts?: ToldFact[];
 }
 
 /** The lines as answered, laid over every picture; null when it was no script. */
@@ -188,6 +319,8 @@ export function readRetell(
   if (!parsed.success) return null;
   const problems: string[] = [];
   const count = ask.frames.length;
+  const known = factsOf(ask).byId;
+  const parts = partsIn(ask.frames);
   const sorted = [...parsed.data.lines]
     .sort((a, b) => a.from - b.from)
     .filter((l, i, all) => l.from >= 1 && l.from <= count && l.from !== all[i - 1]?.from);
@@ -198,19 +331,21 @@ export function readRetell(
     if (start !== line.from - 1 || end !== line.to - 1) {
       problems.push(`the line from ${line.from} to ${line.to} leaves a gap or runs into the next`);
     }
-    const parts = line.text.split('|').map((p) => p.trim());
-    const said = parts.join(' ').replace(/\s+/g, ' ').trim();
+    const bits = line.text.split('|').map((p) => p.trim());
+    const said = bits.join(' ').replace(/\s+/g, ' ').trim();
     const pictures = end - start + 1;
-    if (parts.length !== pictures) {
+    if (bits.length !== pictures) {
       problems.push(
-        `the line from ${line.from} has ${pictures} picture(s) and ${parts.length - 1} bar(s)`,
+        `the line from ${line.from} has ${pictures} picture(s) and ${bits.length - 1} bar(s)`,
       );
     }
     const words =
-      parts.length === pictures
-        ? parts.map(countWords)
+      bits.length === pictures
+        ? bits.map(countWords)
         : Array.from({ length: pictures }, () => countWords(said) / pictures);
-    if (countWords(said) < wordsLeast(ask.telling)) {
+    // A part of one picture has a short line of its own.
+    const alone = parts.some((p) => p.start === start && p.end === end && start === end);
+    if (countWords(said) < (alone ? ALONE_LEAST : wordsLeast(ask.telling))) {
       problems.push(
         `the line from ${line.from} has ${countWords(said)} words, a remark: make one thought of it and the line beside it`,
       );
@@ -221,13 +356,42 @@ export function readRetell(
         `the line from ${line.from} has ${countWords(said)} words, ${room} at most over its pictures`,
       );
     }
+    const over = parts.filter((p) => p.start <= end && p.end >= start);
+    if (over.length > 1) {
+      const [a, b] = over;
+      problems.push(
+        `the line from ${line.from} runs out of ${KIND_NAMES[a?.kind ?? 'own']} into ${KIND_NAMES[b?.kind ?? 'own']}: end it at picture ${(a?.end ?? 0) + 1}`,
+      );
+    }
     if (speaksToTheBuyer(said)) {
       problems.push(`the line from ${line.from} promises the listener a school`);
     }
+    // A district's word for its schools, which a buyer has to look up.
+    const jargon = said.match(/\b(cluster|feeder)\b/i)?.[0];
+    if (jargon)
+      problems.push(
+        `the line from ${line.from} says "${jargon}": say which school comes after which`,
+      );
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
     if (dated)
       problems.push(`the line from ${line.from} says ${dated}: the film is watched after it`);
-    return { start, end, text: said, words };
+    // A picture may show a building site; the film plays after it is built.
+    const toCome = said.match(/\b(under construction|being built|coming soon)\b/i)?.[0];
+    if (toCome)
+      problems.push(
+        `the line from ${line.from} says "${toCome}": the film is watched after it, say what the place is`,
+      );
+    const rests = line.facts.flatMap((id) => known.get(id) ?? []);
+    // A Fact told of everyone that its page says of some (`own-facts.ts`).
+    for (const fact of rests) {
+      const own = fact.own ? ask.own?.[Number(fact.id.slice(1)) - 1] : undefined;
+      const reach = own ? widened(said, own) : null;
+      if (reach)
+        problems.push(
+          `the line from ${line.from} tells [${fact.id}] of everyone: it is so for ${reach}`,
+        );
+    }
+    return { start, end, text: said, words, ...(rests.length ? { facts: rests } : {}) };
   });
   if (lines.length === 0) return null;
   const most = linesMost(ask);
@@ -236,11 +400,41 @@ export function readRetell(
       `there are ${lines.length} lines, ${most} at most: let some run over more pictures`,
     );
   }
+  const opening = lines[0]?.text ?? '';
+  const sentences = opening.split(/(?<=[.!?])\s+/).filter(Boolean).length;
+  if (sentences > 2) problems.push(`the first line has ${sentences} sentences: two at most`);
+  if (ask.placed) {
+    const county = ask.placed.county;
+    if (county && !opening.toLowerCase().includes(county.toLowerCase()))
+      problems.push(`the first line does not say ${county} County`);
+    problems.push(...wrongWay(opening, ask.placed.near));
+    if (/\bminutes?\b/i.test(opening)) problems.push('the first line says minutes: miles, or none');
+  }
+  problems.push(
+    ...unbalanced(
+      lines.map((l) => ({ stop: l.start + 1, ...(l.facts ? { facts: l.facts } : {}) })),
+      'the lines from',
+    ),
+  );
   const heard = lines.map((l) => l.text.toLowerCase()).join(' ');
   for (const school of ask.unseenSchools) {
     if (!heard.includes(school.toLowerCase().replace(/\s+school$/, ''))) {
       problems.push(`${school} is not named`);
     }
+  }
+  const shown = schoolsShown(ask.frames);
+  for (const school of shown) {
+    if (!heard.includes(schoolSaid(school))) problems.push(`${school} is on screen and not named`);
+  }
+  // The schools are told together: one no picture shows is named where the others are on screen.
+  const among = lines
+    .filter((l) => ask.frames.slice(l.start, l.end + 1).some((f) => f.kind === 'schools'))
+    .map((l) => l.text.toLowerCase())
+    .join(' ');
+  for (const school of shown.length ? ask.unseenSchools : []) {
+    const name = school.toLowerCase().replace(/\s+school$/, '');
+    if (heard.includes(name) && !among.includes(name))
+      problems.push(`${school} is named away from the schools on screen: name it with them`);
   }
   const seconds = onScreenS(
     laidShots(

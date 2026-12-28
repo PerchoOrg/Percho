@@ -6,12 +6,21 @@
  *
  * Changes nothing but the run's lines and how long each still is held: no
  * photo is chosen, approved or set aside, and the music stays. On the Mac.
+ *
+ * Since phase1373 it is told from the community's Facts as they stand today
+ * (`ownFactsOf`), with where the place sits read off the map (`placedByCode`),
+ * and nothing is searched for: what was found out about a place when its film
+ * was made is what is known of it (owner 2026-12-27: 「用旧的 research 结果」),
+ * and for a film made before places were looked up, what its research said of
+ * the place. `--regroup` puts the same pictures together by kind first
+ * (`film-kind.ts`); the first picture stays the first.
  */
 
 import { stamp } from '@/lib/content/stamps';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
+import { filmKind, regroup } from '../tour-orchestrator/film-kind';
 import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
-import { isStory } from '../tour-orchestrator/place-facts';
+import { type FilmFacts, isStory } from '../tour-orchestrator/place-facts';
 import {
   type RetellAsk,
   laidShots,
@@ -22,7 +31,6 @@ import {
 import { onScreenS } from '../tour-orchestrator/scheduler';
 import {
   type Telling,
-  aboutPlace,
   isInTown,
   isWhole,
   mustKnow,
@@ -31,8 +39,18 @@ import {
 } from '../tour-orchestrator/telling';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
-import { factsFor } from './place-facts';
-import { chainsNear, cityTellings, scripted, stampOf, unseenSchoolsOf } from './plan';
+import { placedByCode } from './opening-where';
+import { ownFactsOf } from './own-facts';
+import { factsOn } from './place-facts';
+import {
+  chainsNear,
+  cityTellings,
+  placeKey,
+  researchedWhy,
+  scripted,
+  stampOf,
+  unseenSchoolsOf,
+} from './plan';
 import { type RunRow, type TourDb, saveStep } from './shared';
 import { madeClips } from './shots';
 
@@ -58,29 +76,34 @@ export async function runRetell(
     liked?: readonly string[];
     /** The film's present first sentence stays. */
     keepOpening?: boolean;
+    /** The same pictures put together by kind (`regroup`) before they are told. */
+    regroup?: boolean;
   } = {},
 ) {
   const step = run.step_results.photos as unknown as
     | { shots?: FilmShot[]; narration?: { voice?: string; segments?: Array<{ text?: string }> } }
     | undefined;
-  const film = step?.shots ?? [];
-  if (run.scope.kind !== 'community' || film.length === 0) {
+  const asCut = step?.shots ?? [];
+  if (run.scope.kind !== 'community' || asCut.length === 0) {
     return { error: 'no_film', message: 'this run holds no community film to retell' };
   }
-  const photoIds = film.map((s) => s.photo_id);
+  const photoIds = asCut.map((s) => s.photo_id);
   const outside = [
-    ...new Set(film.filter((s) => s.bucket !== 'amenities').map((s) => s.poi_id ?? '')),
+    ...new Set(asCut.filter((s) => s.bucket !== 'amenities').map((s) => s.poi_id ?? '')),
   ].filter(Boolean);
-  const [{ data: photos }, { data: pois }, { data: community }, made] = await Promise.all([
-    sb.from('poi_photos').select('id, ai_tags').in('id', photoIds),
-    sb.from('pois').select('id, display_name, formatted_address').in('id', outside),
-    sb
-      .from('communities')
-      .select('name, city, state, narration_voice')
-      .eq('id', run.entity_id)
-      .single(),
-    madeClips(sb, photoIds),
-  ]);
+  const [{ data: photos }, { data: pois }, { data: community }, made, own, placed] =
+    await Promise.all([
+      sb.from('poi_photos').select('id, ai_tags').in('id', photoIds),
+      sb.from('pois').select('id, display_name, primary_type, types').in('id', outside),
+      sb
+        .from('communities')
+        .select('name, city, state, narration_voice')
+        .eq('id', run.entity_id)
+        .single(),
+      madeClips(sb, photoIds),
+      ownFactsOf(sb, run.entity_id),
+      placedByCode(sb, run.entity_id),
+    ]);
   if (!community) throw new Error('no such community');
   const seenOf = new Map(
     (photos ?? []).map((p) => [
@@ -90,22 +113,39 @@ export async function runRetell(
   );
   const seen = (id: string) => seenOf.get(id) ?? '';
   const poiOf = new Map((pois ?? []).map((p) => [p.id, p]));
+  const kindOf = (s: FilmShot) =>
+    filmKind({
+      bucket: s.bucket,
+      primaryType: poiOf.get(s.poi_id ?? '')?.primary_type,
+      types: poiOf.get(s.poi_id ?? '')?.types,
+      name: s.label ?? s.poi_name ?? '',
+    });
+  const film = opts.regroup
+    ? regroup(asCut, (s) => ({
+        kind: kindOf(s),
+        place: s.poi_id ?? s.label ?? s.poi_name ?? '',
+        name: s.label ?? s.poi_name ?? '',
+      }))
+    : asCut;
   const shots = film.map((s) => {
     const clip = made.get(s.photo_id);
     return clip === undefined ? s : { ...s, clip_s: clip };
   });
-  const facts = await factsFor(
-    sb,
-    run,
-    community,
-    outside.map((id) => ({
-      id,
-      name: poiOf.get(id)?.display_name ?? '',
-      address: poiOf.get(id)?.formatted_address ?? null,
-      seen: film.filter((s) => s.poi_id === id).map((s) => seen(s.photo_id)),
-    })),
-    aboutPlace('neighbor'),
+  // What is held, and no search: a place looked up for this film, else what its research said of it.
+  const kept = factsOn(run.step_results);
+  const why = researchedWhy(
+    (run.step_results.agent_research as { agents?: Record<string, unknown> } | undefined)?.agents,
   );
+  const facts: FilmFacts = {
+    neighborhood: kept?.neighborhood ?? [],
+    places: Object.fromEntries(
+      outside.flatMap((id) => {
+        const said = why.get(placeKey(poiOf.get(id)?.display_name ?? ''));
+        const notes = kept?.places[id] ?? (said ? { facts: [{ fact: said, source: '' }] } : null);
+        return notes ? [[id, notes]] : [];
+      }),
+    ),
+  };
   // Its photos keep their order, so an in-town telling, which is an order, cannot be given it.
   const named = opts.telling ?? namedTelling(run.step_results);
   const city = await cityTellings(sb, run.entity_id);
@@ -113,7 +153,10 @@ export async function runRetell(
     named && !isInTown(named)
       ? null
       : tellingForCommunity({
-          stories: facts.neighborhood.filter(isStory).length,
+          // Where nothing was looked up for the film, its Facts are what there is to tell.
+          stories:
+            facts.neighborhood.filter(isStory).length ||
+            own.filter((f) => f.side === 'good').length,
           own: new Set(
             film
               .filter((s) => s.bucket === 'amenities' && !isWhole(s.label ?? s.poi_name ?? ''))
@@ -127,11 +170,14 @@ export async function runRetell(
     telling,
     ...(city.heard.length ? { others: city.heard } : {}),
     mustKnow: mustKnow(telling),
+    ...(own.length ? { own } : {}),
+    placed,
     chains: (await chainsNear(sb, run.entity_id)).map((c) => c.name),
     frames: shots.map((s) => ({
       place: s.label ?? s.poi_name ?? '',
       placeId: s.bucket === 'amenities' ? null : (s.poi_id ?? null),
       seen: seen(s.photo_id),
+      kind: kindOf(s),
       ...(s.bucket !== 'amenities' && s.label_distance && s.label_distance !== '0 mi'
         ? { away: s.label_distance }
         : {}),
@@ -163,24 +209,37 @@ export async function runRetell(
       if (!at) return [];
       const { index, startClip, endClip, startS, endS } = at;
       const words = countWords(line.text);
-      return [{ index, startClip, endClip, startS, endS, text: line.text, words, trimmed: false }];
+      const rests = line.facts?.length ? { facts: line.facts } : {};
+      return [
+        {
+          index,
+          startClip,
+          endClip,
+          startS,
+          endS,
+          text: line.text,
+          words,
+          trimmed: false,
+          ...rests,
+        },
+      ];
     }),
     voice:
       step?.narration?.voice ?? voiceForCommunity(run.entity_id, [], community.narration_voice),
     angles: [],
     warnings: best.problems,
   };
-  const why = picked?.why ?? 'named for this film';
+  const chosen = picked?.why ?? 'named for this film';
   await saveStep(sb, run, 'photos', {
     ...step,
     shots: timed,
     narration,
-    story: { key: telling, why, ...(best.theme ? { theme: best.theme } : {}) },
+    story: { key: telling, why: chosen, ...(best.theme ? { theme: best.theme } : {}) },
   });
   if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
   return {
     ok: true,
-    told: { key: telling, why, theme: best.theme ?? null },
+    told: { key: telling, why: chosen, theme: best.theme ?? null },
     shots: timed.length,
     seconds: Number(onScreenS(timed.map((s) => s.duration_s)).toFixed(1)),
     lines: narration.segments.length,
