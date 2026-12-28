@@ -20,7 +20,7 @@ import { stamp } from '@/lib/content/stamps';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { filmKind, regroup } from '../tour-orchestrator/film-kind';
 import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
-import { type FilmFacts, isStory } from '../tour-orchestrator/place-facts';
+import { type FilmFacts, forTheBuyer, isStory } from '../tour-orchestrator/place-facts';
 import {
   type RetellAsk,
   laidShots,
@@ -94,7 +94,7 @@ export async function runRetell(
   const [{ data: photos }, { data: pois }, { data: community }, made, own, where] =
     await Promise.all([
       sb.from('poi_photos').select('id, ai_tags').in('id', photoIds),
-      sb.from('pois').select('id, display_name, primary_type, types').in('id', outside),
+      sb.from('pois').select('id, display_name, primary_type, types, note').in('id', outside),
       sb
         .from('communities')
         .select('name, city, state, narration_voice')
@@ -144,8 +144,11 @@ export async function runRetell(
     places: Object.fromEntries(
       outside.flatMap((id) => {
         const said = why.get(placeKey(poiOf.get(id)?.display_name ?? ''));
-        const notes = kept?.places[id] ?? (said ? { facts: [{ fact: said, source: '' }] } : null);
-        return notes ? [[id, notes]] : [];
+        const notes = kept?.places[id] ?? { facts: said ? [{ fact: said, source: '' }] : [] };
+        const shot = asCut.find((s) => s.poi_id === id);
+        return shot
+          ? [[id, forTheBuyer(notes, { kind: kindOf(shot), line: poiOf.get(id)?.note })]]
+          : [];
       }),
     ),
   };

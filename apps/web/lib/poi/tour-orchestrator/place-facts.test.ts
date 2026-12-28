@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { asChecked, listFacts, passageFor, readCheck, readFacts } from './place-facts';
+import {
+  asChecked,
+  forTheBuyer,
+  listFacts,
+  passageFor,
+  readCheck,
+  readFacts,
+  tellsOfItsOwner,
+} from './place-facts';
 
 const places = [
   { id: 'solarium', name: 'The Solarium', address: null, seen: ['a sign'] },
@@ -40,6 +48,47 @@ describe('the check', () => {
     // The note that it moved is not a fact to say but a warning to keep.
     expect(left.places.market?.warning).toContain('Mead Road');
     expect(readCheck('sorry', all)).toBeNull();
+  });
+});
+
+describe('what a writer is given of a place (phase1385)', () => {
+  const said = (fact: string, kind?: string) => ({ fact, source: 'https://a.org', kind });
+
+  it('is what one can do at a business, never whose it is or how it began', () => {
+    const taproom = {
+      facts: [
+        said('On the first Saturday rescue dogs come to the patio.', 'event'),
+        said('Ashley Derrick brought clients here long before she bought the shop.', 'people'),
+        said('It started as a weekly pop-up at a restaurant called Gato.', 'history'),
+        said('The owner roasts the beans.', 'use'),
+      ],
+      warning: 'Taproom changed hands in July 2025.',
+    };
+    const line = 'Order an espresso.';
+    expect(forTheBuyer(taproom, { kind: 'eat', line })).toEqual({
+      facts: [said('On the first Saturday rescue dogs come to the patio.', 'event')],
+    });
+    // Nothing left that says what to do there: the place's own sentence does.
+    expect(forTheBuyer({ facts: taproom.facts.slice(1) }, { kind: 'eat', line }).facts).toEqual([
+      { fact: 'What one goes there for: Order an espresso.', source: '' },
+    ]);
+  });
+
+  it('keeps the past of a public place, that it moved, and gives a school no such sentence', () => {
+    const park = {
+      facts: [said('Neighbors stopped an expressway here.', 'history')],
+      warning: 'The playground was rebuilt in 2025.',
+    };
+    expect(forTheBuyer(park, { kind: 'outdoors' })).toEqual(park);
+    expect(
+      forTheBuyer({ facts: [] }, { kind: 'schools', line: 'This school serves students.' }).facts,
+    ).toEqual([]);
+  });
+
+  it('knows an owner of a place from the owner of a dog or a home', () => {
+    expect(tellsOfItsOwner("Fellini's cofounder played hard rock.")).toBe(true);
+    expect(tellsOfItsOwner('Then she bought the place.')).toBe(true);
+    expect(tellsOfItsOwner('Dog owners meet here, and homeowners may dock a boat.')).toBe(false);
   });
 });
 

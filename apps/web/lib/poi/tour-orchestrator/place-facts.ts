@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import type { FilmKind } from './film-kind';
 
 const factSchema = z.object({
   fact: z.string().min(1),
@@ -55,6 +56,45 @@ export interface FilmFacts {
   places: Record<string, PlaceNotes>;
 }
 
+/** Whose a place is, or whose idea it was: not a dog's owner, nor a home's. */
+const ITS_OWNER =
+  /(?<!\b(?:dog|pet|home|lot|boat|horse)[ -]?)\b(?:co-?)?owners?\b|\b(?:co-?)?founders?\b|\bchefs?\b|\bchanged hands\b|\bbought the (?:place|shop|business)\b/i;
+export const tellsOfItsOwner = (said: string): boolean => ITS_OWNER.test(said);
+
+/** Somebody's business: how it began, and what stood there before it, is its owner's story. */
+const BUSINESS: ReadonlySet<FilmKind> = new Set(['eat', 'shop']);
+
+/**
+ * What a writer is given of a place around the community (phase1385): what
+ * one can do there, and never whose it is. Owner 2026-12-27: 「buyer为啥想听
+ * 别人的故事 除非真实的特别有意义的」; told that in the prompt alone, the writer
+ * had "on the first Saturday of every month rescue dogs come to the patio" of a
+ * coffee shop and said who bought it.
+ *
+ * By the fact's words too, not by its kind alone: Gigi's founding was filed
+ * under "history", not "people". `line`: the place's own sentence
+ * (`pois.note`), which says what to do there, for a place no other fact says
+ * it of: given beside one, it was told in its stead, and read as an
+ * advertisement. A school's says no such thing.
+ */
+export function forTheBuyer(
+  notes: PlaceNotes,
+  of: { kind: FilmKind; line?: string | null },
+): PlaceNotes {
+  const facts = notes.facts.filter(
+    (f) =>
+      f.kind !== 'people' &&
+      !(f.kind === 'history' && BUSINESS.has(of.kind)) &&
+      !tellsOfItsOwner(f.fact),
+  );
+  const told = facts.some((f) => f.kind === 'use' || f.kind === 'event');
+  const line = told || of.kind === 'schools' ? null : of.line?.trim();
+  return {
+    facts: [...facts, ...(line ? [{ fact: `What one goes there for: ${line}`, source: '' }] : [])],
+    ...(notes.warning && !tellsOfItsOwner(notes.warning) ? { warning: notes.warning } : {}),
+  };
+}
+
 export interface AskedPlace {
   id: string;
   name: string;
@@ -88,13 +128,12 @@ export function factsPrompt(
 For ${neighborhood ? 'the neighborhood itself and for ' : ''}each place below, find what a neighbor of ten years would tell a friend standing in front of it.
 
 GOOD — it changes how you see the picture, or how you would live here:
-- what it was before (a fire station, a hospital, a gas station), and when that changed
-- who started it, and why here
 - what happens there, and when in the week or the year; what it is like on that day
 - how it works for a resident: who may use the pool, the day the market comes, what is free
+- what it was before, only where one can still see it there (a trolley barn one can get married in)
 - what connects it to another place on this list
 - a number only when it surprises (two hundred bands on two hundred porches)
-BAD: what the picture shows; "popular", "beloved", "great for families"; ratings; menus and prices; floor plans, square feet and bedroom counts; permits, and what a plan or a zoning case proposed; anything about who lives here, safety, or what homes will be worth; anything religious; a private person's illness, need or loss.
+BAD: the story of whoever owns, founded, runs or cooks at a place; what a shop or a restaurant was before; what the picture shows; "popular", "beloved", "great for families"; ratings; menus and prices; floor plans, square feet and bedroom counts; permits, and what a plan or a zoning case proposed; anything about who lives here, safety, or what homes will be worth; anything religious; a private person's illness, need or loss.
 SCHOOLS: what the building was, what happens there, the grades it holds, which school comes after it, which part of the neighborhood it serves. Those last two only from the school district's or the school's own page, as it stands this school year. Never its ranking or scores.
 
 THE PLACES, in film order:
