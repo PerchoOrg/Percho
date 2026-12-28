@@ -183,6 +183,13 @@ export const TRACKS = {
         en: 'What a plan or a zoning case proposed is not a fact of the place.',
         zh: '规划或分区申请里提出的东西，不算这个地方的事实。',
       },
+      {
+        v: 6,
+        key: '229717e',
+        since: '2026-12-28T06:34',
+        en: 'Not who owns, founded, runs or cooks at a place, nor what a shop or a restaurant was before; what a place was before only where one can still see it there.',
+        zh: '不查谁开的、谁经营、谁掌勺，也不查店铺以前是什么；一个地方以前是什么，只在今天还看得见时才查。',
+      },
     ],
   },
   // phase1159 (2026-12-23) moved the script's house rules into a function the
@@ -249,6 +256,13 @@ export const TRACKS = {
         en: 'One short prompt for all six tellings. The writer is given the community’s Facts (version 1: every one kept of a side, none that is still to come) and names the facts each line rests on. The film opens and ends on something good; it tells a catch in two lines at most, beside the good thing it belongs to, and leaves the others to the page. The place itself leads, and its own line may run to four or five sentences. About 45 rules where there were about 70: no fixed order of thought and no list every film must cover; a line may take in several stops, and a stop’s pictures may play without words.',
         zh: '六种讲法统一用一个短 prompt。写手拿到这个社区的 Facts（v1：每边留下的全部，还没发生的不给），每句台词记下它用了哪几条。开头和结尾落在好的上；带缺点的最多两句，跟在它所属的好东西后面，其余留给页面。社区自己是主角，讲它的那一句可以有四五句话。规则从约 70 条减到约 45 条：不再规定先讲什么后讲什么，也没有每部必讲的清单；一句话可以讲几个停留点，一个停留点的照片可以不配词。',
       },
+      {
+        v: 10,
+        key: 'a05137d',
+        since: '2026-12-28T06:34',
+        en: 'Nobody else’s story: who owns, founded or cooks at a place is not told, nor given to the writer; of a shop or a restaurant neither is how it began or what stood there before. The past is told for what is left of it to see or use today. A place with nothing else to say of what one does there is given its own sentence from the page. A line that tells whose place it is is sent back.',
+        zh: '不讲别人的故事：谁开的、谁创办、谁掌勺都不讲，也不给写手看；店铺和餐馆怎么起家、以前是什么也不给。过去的事只讲今天还看得见、用得上的部分。一个地方没有别的「能做什么」可讲时，给它页面上自己那句。说到店主的台词退回重写。',
+      },
     ],
   },
   'lines.retell': {
@@ -314,6 +328,13 @@ export const TRACKS = {
             zh: '把距离念成小数的台词（"one point six miles"）退回重写。问法没变。',
           },
         ],
+      },
+      {
+        v: 9,
+        key: '54c93d5',
+        since: '2026-12-28T06:34',
+        en: 'Nobody else’s story, as in a new film (lines.told v10): who owns, founded or cooks at a place is neither given to the writer nor told; the past is told for what is left of it to see or use today; a place with nothing else to say of what one does there is given its own sentence from the page.',
+        zh: '不讲别人的故事，和新片一样（lines.told v10）：谁开的、谁创办、谁掌勺不给写手看，也不讲；过去的事只讲今天还看得见、用得上的部分；一个地方没有别的「能做什么」可讲时，给它页面上自己那句。',
       },
     ],
   },

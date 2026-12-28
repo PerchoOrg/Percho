@@ -17,10 +17,11 @@ import { growShots, keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import { stampedOf } from '../stamped-photos';
+import { filmKind } from '../tour-orchestrator/film-kind';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import type { NarrationResult, StandingScript } from '../tour-orchestrator/narration';
-import { isStory } from '../tour-orchestrator/place-facts';
+import { type FilmFacts, forTheBuyer, isStory } from '../tour-orchestrator/place-facts';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import {
   TELLING_MIN_NEAR,
@@ -1621,7 +1622,7 @@ async function tellFilm(
       ),
     sb
       .from('pois')
-      .select('id, display_name, formatted_address')
+      .select('id, display_name, formatted_address, primary_type, types, note')
       .in('id', [...new Set(of.pool.map((sh) => sh.poi_id ?? ''))].filter(Boolean)),
     sb
       .from('communities')
@@ -1682,7 +1683,24 @@ async function tellFilm(
     })),
     aboutPlace(of.telling),
   );
-  const facts = unseen ? { ...found, neighborhood: withoutPaperwork(found.neighborhood) } : found;
+  const facts: FilmFacts = {
+    neighborhood: unseen ? withoutPaperwork(found.neighborhood) : found.neighborhood,
+    places: Object.fromEntries(
+      places.map((stop) => {
+        const poi = poiById.get(stop.id);
+        const kind = filmKind({
+          bucket: String(stop.shots[0]?.bucket ?? ''),
+          primaryType: poi?.primary_type,
+          types: poi?.types,
+          name: stop.name,
+        });
+        return [
+          stop.id,
+          forTheBuyer(found.places[stop.id] ?? { facts: [] }, { kind, line: poi?.note }),
+        ];
+      }),
+    ),
+  };
   const picked = of.open
     ? tellingForCommunity({
         stories: facts.neighborhood.filter(isStory).length,

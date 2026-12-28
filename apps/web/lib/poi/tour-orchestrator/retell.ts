@@ -25,6 +25,7 @@ import { type FilmKind, KIND_NAMES, inParts, partsOf } from './film-kind';
 import { LINE_GAP_S, roomForLines } from './line-room';
 import { type OwnFact, ownId, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
+import { tellsOfItsOwner } from './place-facts';
 import { onScreenS } from './scheduler';
 import { speaksToTheBuyer } from './school-language';
 import { type Telling, tellingHint, tellingVoice } from './telling';
@@ -32,6 +33,7 @@ import {
   FILM_FOR,
   MILES_RULE,
   type ScriptAsk,
+  THE_VIEWERS_OWN,
   TOLD_SECONDS,
   type ToldFact,
   neverSaid,
@@ -242,7 +244,7 @@ HOW TO WRITE IT
 - Tell what the picture cannot show, about what is on screen as the words are said.${ask.where?.length ? '\n- The viewer may be moving from another state: early in the film, place it for them with one or two of the facts on where it is. Which, and how, is yours.' : ''}
 - Speak to "you" where it comes naturally: what living here lets you do.
 - A fact is told over a picture that can carry it. One about the community as a whole is told over the community's own pictures.
-- Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
+${THE_VIEWERS_OWN}
 
 THE LINES
 - A line plays over a run of pictures, "from" one number "to" another. The runs follow each other with no gap: together they cover every picture, 1 to ${ask.frames.length}.
@@ -368,6 +370,10 @@ export function readRetell(
     if (jargon)
       problems.push(
         `the line from ${line.from} says "${jargon}": say which school comes after which`,
+      );
+    if (ask.frames.slice(start, end + 1).some((f) => f.placeId !== null) && tellsOfItsOwner(said))
+      problems.push(
+        `the line from ${line.from} tells whose place it is: say what one can do there`,
       );
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
     if (dated)

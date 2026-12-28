@@ -317,14 +317,12 @@ export const aboutPlace = (telling: Telling): string =>
     ? 'Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.'
     : "Six to ten for the community itself, and these matter most: what the land was before, who built it and when; what its name comes from; what is unusual in how it was laid out; what its own lake, pool, clubhouse, courts or trails are to the people who use them (a swim team, a garden, a concert series, a work day) and who looks after them; what happens here every year and what that day is like; how one gets to work from here. Its association's or club's own site, its newsletter, the builder, the county and the local paper know.";
 
-const STORY =
-  ' And the one story here a stranger would repeat at dinner: find it in the facts and give it room.';
 /** What the film must leave the viewer with. */
 export const mustKnow = (telling: Telling): string =>
   isInTown(telling)
-    ? `how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown.${STORY}`
+    ? 'how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown.'
     : telling === 'neighbor'
-      ? `what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run.${STORY}`
+      ? 'what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run.'
       : 'what the community keeps for itself; its schools by name, and how the years run; where the everyday errands are; and, where the facts say, how it began.';
 
 /** As long as a film told this way runs, when nobody named its length. */

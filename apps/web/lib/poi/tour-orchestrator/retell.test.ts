@@ -303,6 +303,22 @@ describe('told from the Facts, in parts', () => {
     expect(readRetell(script(lines), parted)?.problems).toEqual([]);
   });
 
+  it('asks again for the story of whoever owns a place, and not over the community itself', () => {
+    const tells = (from: number, text: string) =>
+      readRetell(
+        script([
+          { ...good[0], ...(from === 1 ? { text } : {}) },
+          { ...good[1], ...(from === 3 ? { text } : {}) },
+        ]),
+        { ...ask, opening: undefined },
+      )?.problems.filter((p) => p.includes('whose place it is'));
+    const bought = 'She used to bring her clients here for coffee. | Then she bought the place.';
+    expect(tells(3, bought)).toHaveLength(1);
+    expect(tells(1, 'At Windward the lake is for owners. | They keep a boat at the dock.')).toEqual(
+      [],
+    );
+  });
+
   it('asks again for a building site told as one', () => {
     const s = readRetell(
       script([

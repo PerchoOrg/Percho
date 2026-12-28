@@ -23,7 +23,7 @@ import { z } from 'zod';
 import { LINE_GAP_S, roomForLines } from './line-room';
 import { type OwnFact, ownId, renderOwnFacts, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
-import type { FilmFacts } from './place-facts';
+import { type FilmFacts, tellsOfItsOwner } from './place-facts';
 import { DURATION_MIN, onScreenS } from './scheduler';
 import { speaksToTheBuyer } from './school-language';
 import type { TellingShot, TellingStop } from './telling';
@@ -326,6 +326,15 @@ The film is on the buyer's side. Most of what it tells is good, and it is fair: 
     : '';
 
 /**
+ * Whose life a film is about (phase1385). Owner 2026-12-27: 「buyer为啥想听别人的
+ * 故事 除非真实的特别有意义的」, and 2026-12-28 「好」 to the past being told only
+ * where it can still be seen. "They earn their time only when they change what
+ * you see or do here" left it to the writer, and it told who bought the coffee shop.
+ */
+export const THE_VIEWERS_OWN =
+  "- It is the viewer's life here, not other people's. What somebody did, or what was here before, is told only for what is left of it: a thing one can see or use here today. How the place itself began is a sentence at most.";
+
+/**
  * What no line of a told film may say. `room`: the words the line that names
  * the schools no picture shows may have over one picture, where a film gives
  * it more than another line.
@@ -339,8 +348,9 @@ export const neverSaid = (
 - Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
 - Who lives here or whom it suits. Safety, religion, a price, a ranking.
 - How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, in the order a child goes through them, with the schools or over the neighborhood itself.${room === null ? '' : ` That line may have ${room} words over one picture.`}` : ''}
-- Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
-- What a business sells, its hours or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
+- Anyone who was ill, in need, hurt or died.
+- The story of a business: who owns, founded or cooks at it, how it began, what stood there before it.
+- What a business charges, its hours or how to book it: this is not an advertisement. What one goes there for takes a few words.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
 - "I" or "we": the voice does not claim to live here.`;
 
 /**
@@ -402,7 +412,7 @@ HOW TO WRITE IT
 - A fact is told over a picture that can carry it. One about the neighborhood as a whole is told over the neighborhood's own streets and houses.
 - Understood at one hearing by someone who knows nothing here.
 - No words for the sake of words. Where there is little to say of a stop, say little and let its pictures play: a place worth seeing is not left out for want of a story.
-- Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
+${THE_VIEWERS_OWN}
 
 ${neverSaid(ask, wordsOver(1, TOLD_STILL_MAX_S))}${unseen ? `\n${unseenRule(ask.name)}` : ''}
 
@@ -629,6 +639,8 @@ export function readScript<T extends TellingShot>(
     // in two scripts of sixteen once the prompt no longer forbade it.
     const jargon = said.match(/\b(cluster|feeder)\b/i)?.[0];
     if (jargon) problems.push(`stop ${first} says "${jargon}": say which school comes after which`);
+    if (told.some((s) => !s.home && !s.own) && tellsOfItsOwner(said))
+      problems.push(`stop ${first} tells whose place it is: say what one can do there`);
     const dated = said.match(/\b20\d\d\b/g)?.find((y) => Number(y) >= ask.year);
     if (dated) problems.push(`stop ${first} says ${dated}: the film is watched after it`);
     const rests = line.facts.flatMap((id) => known.get(id) ?? []);
