@@ -1,12 +1,5 @@
 'use client';
 
-import {
-  MARK_REASONS,
-  type MarkReason,
-  PHOTO_REASONS,
-  PLACE_REASONS,
-  isPhotoProblem,
-} from '@/lib/review/board-view';
 /**
  * To review, as a page of photos (phase1264) — the form of the owner's photo
  * pages, on /review with a button: 「想能快速审核 不用点进去就能看到所有照片 …
@@ -34,20 +27,15 @@ import {
  * Looking holds no board; the first mark on one does, so two reviewers cannot
  * both be marking it, and the server refuses a pass of one somebody else has.
  */
-import type { BoardDetail, BoardShot } from '@/lib/review/boards';
+import type { BoardDetail } from '@/lib/review/boards';
 import { type FactMarks, packFacts, tapFact, unpackFacts } from '@/lib/review/fact-marks';
 import {
-  type DropAt,
   type Order,
-  arranged,
   isOrderOf,
   movable,
-  movePhoto,
   orderKey,
   orderOf,
   packOrders,
-  putFirst,
-  runsOf,
   sameOrder,
   unpackOrders,
 } from '@/lib/review/order';
@@ -56,23 +44,19 @@ import {
   type Marks,
   markPhoto,
   marksBody,
-  nextMark,
   packMarks,
+  placedMarks,
   tally,
   toLookAt,
   unpackMarks,
 } from '@/lib/review/photo-marks';
 import type { BoardActionBody } from '@/lib/zod/film-board';
-import { ArrowUpToLine, ChevronDown, Maximize2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Fragment, useCallback, useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { BoardFactsList } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
-import { GroupHead } from './GroupHead';
-import { OrderBar } from './OrderBar';
-import { ShotViewer } from './ShotViewer';
+import { MarkKeys, PhotoGrid } from './PhotoGrid';
 import { answerBoard, boardAction, inOrder, releaseOnLeave } from './board-api';
-import { DropBar, useDragPhotos } from './drag-photos';
 import { useWords } from './lang';
 
 const KEPT = 'percho-review-marks';
@@ -153,17 +137,9 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
     setFactsOut((all) => new Map([...all].filter(([other]) => other !== id)));
   };
-  /** Its marks by where each photo stands now: they are kept by the number it came with. */
   const placed = (id: string, mine: Marks): Marks => {
-    const order = orderFor(id);
     const b = boards.find((x) => x.id === id);
-    if (!order || !b) return mine;
-    return new Map(
-      arranged(b, order).shots.flatMap((s) => {
-        const mark = mine.get(s.was);
-        return mark ? [[s.n, mark] as const] : [];
-      }),
-    );
+    return b ? placedMarks(b, orderFor(id), mine) : mine;
   };
   /** Its marked photos sent back, or the board passed where there are none. */
   const answer = (id: string) => {
@@ -206,13 +182,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
 
   return (
     <div>
-      <p className="mt-0 mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
-        <Key tone="bg-red-700">{w.keyBad}</Key>
-        <Key tone="bg-amber-600">{w.keyOff}</Key>
-        <Key tone="bg-line-strong">{w.keyClear}</Key>
-        <span className="text-ink2">{w.keyWhy}</span>
-        <span className="text-ink2">{w.keyMove}</span>
-      </p>
+      <MarkKeys moving />
       {boards.map((b) => (
         <Block
           key={b.id}
@@ -288,15 +258,6 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   );
 }
 
-function Key({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <i className={`block h-3 w-3 rounded-[3px] ${tone}`} />
-      {children}
-    </span>
-  );
-}
-
 function Block({
   board,
   now,
@@ -327,10 +288,9 @@ function Block({
   onAnswer: () => void;
   onTooFew: () => void;
 }) {
-  const [at, setAt] = useState<number | null>(null);
   const [all, setAll] = useState(false);
-  const close = useCallback(() => setAt(null), []);
   const mine = !board.heldBy && !board.stale && !outcome?.ok;
+  const dim = mine ? '' : 'opacity-45';
 
   const holding = (marks.size > 0 || factsOut.size > 0 || order !== undefined) && mine;
   useEffect(() => {
@@ -350,21 +310,7 @@ function Block({
   const wanted = new Set(
     board.shots.filter((s) => all || look.includes(s) || marks.has(s.n)).map((s) => s.n),
   );
-  const came = orderOf(board);
-  const placedNow = order ?? came;
-  const view = arranged(board, placedNow);
-  const shown = view.shots.filter((s) => wanted.has(s.was));
-  const canMove = mine && !busy && movable(board);
-  const drag = useDragPhotos(
-    canMove ? (photo: string, to: DropAt) => onOrder(movePhoto(placedNow, photo, to)) : undefined,
-  );
   const w = useWords();
-  const line = (n: number) => {
-    const g = view.groups.find((g) => n >= g.from && n <= g.to);
-    return g?.zh ?? g?.say;
-  };
-  // Of what is shown: with some of its photos out of sight a kind is as many as can be seen.
-  const heads = board.byKind ? runsOf(shown) : null;
   const k = marks.size;
   return (
     <section className="mb-3.5 rounded-[12px] border border-line bg-surface">
@@ -417,194 +363,29 @@ function Block({
           </button>
         ) : null}
       </BoardHead>
-      <div className={`px-3 pb-3 ${mine ? '' : 'opacity-45'}`}>
-        {board.stale ? <p className="mt-0 mb-2 text-red-700 text-sm">{w.stale}</p> : null}
-        {board.note ? <p className="mt-0 mb-2 text-[13px] text-amber-800">{board.note}</p> : null}
-        {order && mine ? (
-          <OrderBar
-            openingMoved={order[0]?.line !== 0}
-            busy={busy}
-            canTellAgain={k === 0}
-            onTellAgain={onTellAgain}
-            onUndo={() => onOrder(came)}
-          />
-        ) : null}
-        <div
-          ref={drag.box}
-          className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]"
-        >
-          {shown.map((s) => (
-            <Fragment key={s.photoId}>
-              <GroupHead of={heads?.get(s.n)} />
-              <div
-                {...drag.photoProps(s.photoId)}
-                className={`group relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
-              >
-                {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
-                <Photo
-                  shot={s}
-                  line={line(s.n)}
-                  mark={marks.get(s.was)}
-                  isNew={all && s.fresh}
-                  onTap={mine ? () => onMark(s.was, nextMark(marks.get(s.was))) : undefined}
-                  onReason={(reason) =>
-                    onMark(s.was, { reason, note: marks.get(s.was)?.note ?? null })
-                  }
-                  onOpen={() => setAt(s.n)}
-                  onFirst={
-                    canMove && s.n > 1 ? () => onOrder(putFirst(placedNow, s.photoId)) : undefined
-                  }
-                  group={heads ? null : s.group}
-                />
-              </div>
-            </Fragment>
-          ))}
+      <div className="px-3 pb-3">
+        <div className={dim}>
+          {board.stale ? <p className="mt-0 mb-2 text-red-700 text-sm">{w.stale}</p> : null}
+          {board.note ? <p className="mt-0 mb-2 text-[13px] text-amber-800">{board.note}</p> : null}
         </div>
-        {drag.ghost(board.shots.find((s) => s.photoId === drag.dragging)?.tile)}
+        <PhotoGrid
+          board={board}
+          marks={marks}
+          order={order}
+          only={wanted}
+          sayNew={all}
+          mine={mine}
+          busy={busy}
+          onMark={onMark}
+          onOrder={onOrder}
+          onTellAgain={onTellAgain}
+        />
         {board.kind === 'community' || board.facts ? (
-          <BoardFactsList facts={board.facts} out={factsOut} onTap={mine ? onFact : undefined} />
+          <div className={dim}>
+            <BoardFactsList facts={board.facts} out={factsOut} onTap={mine ? onFact : undefined} />
+          </div>
         ) : null}
       </div>
-      {at !== null ? (
-        <ShotViewer
-          shots={view.shots}
-          groups={view.groups}
-          n={at}
-          mark={marks.get(view.shots[at - 1]?.was ?? at)}
-          onMark={mine ? (mark) => onMark(view.shots[at - 1]?.was ?? at, mark) : undefined}
-          onFirst={
-            canMove
-              ? (photo) => {
-                  onOrder(putFirst(placedNow, photo));
-                  setAt(null);
-                }
-              : undefined
-          }
-          onGo={setAt}
-          onClose={close}
-        />
-      ) : null}
     </section>
-  );
-}
-
-function Photo({
-  shot,
-  line,
-  mark,
-  isNew,
-  onTap,
-  onReason,
-  onOpen,
-  onFirst,
-  group,
-}: {
-  shot: BoardShot;
-  line: string | null | undefined;
-  mark: Mark | undefined;
-  isNew: boolean;
-  /** Marks it; left out where the board is not this reviewer's to judge. */
-  onTap: (() => void) | undefined;
-  onReason: (reason: MarkReason) => void;
-  onOpen: () => void;
-  /** Makes it the film's first; left out for the one that is, and where photos do not move. */
-  onFirst: (() => void) | undefined;
-  /** Its kind, said on the photo where the photos are not headed by kind. */
-  group: BoardShot['group'];
-}) {
-  const w = useWords();
-  const bad = mark ? isPhotoProblem(mark.reason) : false;
-  const edge = mark ? (bad ? 'border-red-700' : 'border-amber-600') : 'border-transparent';
-  return (
-    <div className="relative h-full">
-      <button
-        type="button"
-        onClick={onTap ?? onOpen}
-        aria-label={w.photoAria(shot.n, shot.label)}
-        aria-pressed={onTap ? Boolean(mark) : undefined}
-        className={`block h-full w-full select-none overflow-hidden rounded-[9px] border-[3px] bg-[#eef1ee] p-0 text-left align-top ${edge}`}
-      >
-        <span className="flex h-full flex-col">
-          {shot.tile ? (
-            <img
-              src={shot.tile}
-              alt=""
-              loading="lazy"
-              draggable={false}
-              className={`block aspect-[4/3] w-full object-cover ${mark ? 'opacity-45' : ''}`}
-            />
-          ) : (
-            <span className="block aspect-[4/3] w-full" />
-          )}
-          <span className="px-1.5 py-1.5 text-[12px] text-ink2 leading-[1.35]">
-            <b className="font-semibold text-ink">{shot.label}</b> · {shot.n}
-            {shot.n === 1 ? <b className="font-semibold text-green"> · {w.opener}</b> : null}
-            {group ? <span className="text-green"> · {w.groups[group]}</span> : null}
-            {isNew ? <b className="font-semibold text-red-700"> · {w.isNew}</b> : null}
-            {shot.flagBad && shot.flag ? (
-              <span className="block text-red-700">{w.term(shot.flag)}</span>
-            ) : null}
-            {line ? <span className="line-clamp-4 font-serif">{line}</span> : null}
-          </span>
-        </span>
-      </button>
-      {mark && onTap ? (
-        // A tap marks the kind; the label says why, so the reason is kept too.
-        // The menu lies over the words, unseen, so a long reason can wrap.
-        <span
-          className={`absolute top-2 left-2 flex max-w-[calc(100%-3.25rem)] items-start gap-1 rounded-[10px] px-2.5 py-0.5 font-bold text-[13px] text-white leading-snug ${
-            bad ? 'bg-red-700' : 'bg-amber-600'
-          }`}
-        >
-          {w.markLabel(mark)}
-          <ChevronDown size={14} className="mt-[3px] shrink-0" aria-hidden />
-          <select
-            value={mark.reason}
-            onChange={(e) => {
-              const reason = MARK_REASONS.find((r) => r === e.target.value);
-              if (reason) onReason(reason);
-            }}
-            aria-label={w.whyAria(shot.n)}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          >
-            {(bad ? PHOTO_REASONS : PLACE_REASONS).map((r) => (
-              <option key={r} value={r}>
-                {w.markLabel({ reason: r, note: r === mark.reason ? mark.note : null })}
-              </option>
-            ))}
-          </select>
-        </span>
-      ) : mark ? (
-        <span
-          className={`pointer-events-none absolute top-2 left-2 rounded-full px-2.5 py-0.5 font-bold text-[13px] text-white ${
-            bad ? 'bg-red-700' : 'bg-amber-600'
-          }`}
-        >
-          {w.markLabel(mark)}
-        </span>
-      ) : null}
-      {onTap ? (
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label={w.largeAria(shot.n)}
-          title={w.largeTitle}
-          className="absolute top-2 right-2 rounded bg-black/50 p-1.5 text-white hover:bg-black"
-        >
-          <Maximize2 size={13} />
-        </button>
-      ) : null}
-      {onFirst ? (
-        <button
-          type="button"
-          onClick={onFirst}
-          title={w.putFirst}
-          aria-label={w.putFirst}
-          className="absolute top-10 right-2 rounded bg-black/50 p-1.5 text-white hover:bg-black"
-        >
-          <ArrowUpToLine size={13} />
-        </button>
-      ) : null}
-    </div>
   );
 }
