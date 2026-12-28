@@ -88,6 +88,54 @@ describe('the places an area script may show', () => {
     expect(prompt).toContain(`nor ${PLACE_PICTURES} of it in the whole film`);
     expect(prompt).toContain('Never say who lives in a place');
   });
+
+  it('tells fourteen lines: two of schools by the state’s figures, the work first under commute, two of weather', () => {
+    const prompt = areaScriptPrompt({
+      area: 'Greater Atlanta',
+      state: 'GA',
+      research: {
+        site: null,
+        opening: null,
+        parts: [
+          {
+            name: 'North',
+            cities: ['Roswell'],
+            known_for: 'Offices.',
+            homes: '$640K–$700K',
+            jobs: ['Perimeter Center'],
+            rail: 'none',
+            miles: 22,
+          },
+        ],
+        schools: {
+          run: 'Eleven counties have 15 districts.',
+          measure: 'SAT average, class of 2025',
+          state: { figure: '1,029' },
+          districts: [
+            { name: 'Atlanta Public Schools', figure: '939' },
+            { name: 'Forsyth County Schools', part: 'North', figure: '1,178' },
+          ],
+        },
+        facts: [],
+        places: [],
+      },
+      places: areaScriptPlaces([place('Square', 'where')], pool),
+    });
+    expect(prompt).toContain('Fourteen lines: five for "where"');
+    expect(prompt).toContain('three for "living"');
+    // What is asked of a part reaches the writer under its sentence.
+    expect(prompt).toContain('homes $640K–$700K');
+    expect(prompt).toContain('jobs at Perimeter Center');
+    expect(prompt).toContain('22 miles from the core');
+    // The schools are facts of "where", the highest district first; the lines never rank them.
+    expect(prompt).toContain('Eleven counties have 15 districts. (SAT average, class of 2025)');
+    expect(prompt.indexOf('Forsyth County Schools (North): 1,178')).toBeLessThan(
+      prompt.indexOf('Atlanta Public Schools: 939'),
+    );
+    expect(prompt).toContain("never a district whose figure is under the state's");
+    expect(prompt).toContain('commute: line one, the work');
+    expect(prompt).toContain("living: lines one and two, the year's weather");
+  });
 });
 
 describe("an area's Budget homes", () => {

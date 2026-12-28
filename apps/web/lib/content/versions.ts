@@ -722,6 +722,13 @@ export const TRACKS = {
         en: 'Places that show life (a main street, a market, a waterfront), 46 to 54 of them; never a list of highways.',
         zh: '找能拍出生活的地方（主街、市集、水岸），46–54 个；不再罗列高速。',
       },
+      {
+        v: 3,
+        key: '9f74132',
+        since: '2026-12-28T10:48',
+        en: 'The parts of the area are the spine: each with its four to eight cities, what homes cost there, its job centres, what rail reaches it, its miles from the core and its school districts; no fact with a figure forced on each part. Schools as how they are run and one same measure of the state’s for the large districts beside the state’s figure, never a publisher’s rank or grade. Work first in the commute chapter: how many jobs and their change in a year, the industries, the largest employers by number. Weather first in Life, five facts at least, with what the normals do not say, in long-run figures. A typical home from the Census Bureau, never one sale. The area counted as the Census Bureau counts it; the yearly home tax in dollars. A page for one home or a site that scores places is no source, by code; every fact and school figure is then held against its page, and what a page does not say is not given to the writer.',
+        zh: '片区做骨架：每片问齐四到八个主要城市、房价区间、就业中心、轨道、离核心多少英里、学区；不再给每片硬凑一条带数字的事实。学校讲两样：怎么办学，以及州里对各大学区公布的同一个指标加全州数字，不用任何机构的排名或评级。「通勤」一章先讲工作：总岗位数和一年的变化、行业、按人数排的最大雇主。「Life」先讲天气，至少五条，要有平均数说不出来的（闷热、花粉、烟、阴天和天黑、风暴），都用长期数字。典型的房子用人口普查局的数字，不用单笔成交。都会区的范围按人口普查局的算；每年房产税用美元。单套房的页面和打分网站由代码拦掉，不算出处；问完逐条对着出处复查，对不上的不给写稿用。',
+      },
     ],
   },
   // A metro area's facts begin with the ask the owner settled on 2026-12-28
@@ -768,6 +775,13 @@ export const TRACKS = {
         since: '2026-12-25T04:28',
         en: 'Unhurried: twelve lines of one thought each, 150 to 165 words, no more figures in a line than it has photographs.',
         zh: '放慢：12 句，每句只说一件事，共 150–165 个词，一句里的数字不多于它的图。',
+      },
+      {
+        v: 4,
+        key: 'c2f0951',
+        since: '2026-12-28T10:48',
+        en: 'Fourteen lines from the research of phase1407. Five for where to live: two of them the public schools — how they are run, then the two or three districts whose figure of the state’s measure is highest, beside the state’s, never a rank and never a district under the state’s figure. The commute chapter opens on the work: how many jobs, the largest industry, the two largest employers. Three for Life: two of weather (the summer and the winter; then what the averages do not say), one of weekends. Each part is told with what the research weighs of it: home values, job centres, rail, miles from the core.',
+        zh: '按 phase1407 的新调研写 14 句。「住哪」五句，其中两句讲公立学校：先讲怎么办学，再讲州指标最高的两三个学区和全州数字，不排名，不点低于全州的学区。「通勤」第一句讲工作：多少岗位、最大的行业、最大的两家雇主。「Life」三句：天气两句（夏天和冬天；平均数说不出来的），周末一句。讲每个片区时带上调研给的房价、就业中心、轨道和离核心的英里数。',
       },
     ],
   },

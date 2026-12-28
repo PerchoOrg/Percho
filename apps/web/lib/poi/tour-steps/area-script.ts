@@ -15,7 +15,14 @@
  *     with a sentence a picture: 「字幕怎么那么多？是不是照片太少？」;
  *   · no more than three pictures of one place (2026-12-24, of every film);
  *   · what a place costs you is not said — 「不用在片子里刻意说缺点 我们有facts
- *     部分」 — and neither is who lives there or whether it is safe.
+ *     部分」 — and neither is who lives there or whether it is safe;
+ *   · schools are told (2026-12-28: 「学校肯定是要讲的」), in two lines of
+ *     "where": how they are run, then the two or three districts whose figure
+ *     of the state's own measure is highest, beside the state's — never a
+ *     publisher's rank, never a district under the state's figure;
+ *   · work is the commute chapter's first line (「就业有写到吗？」) and the
+ *     weather has two of Life's three (「留在life里」, weighing more): fourteen
+ *     lines since phase1407, twelve before.
  *
  * One draft, as a city's script (a second only when the call itself fails);
  * what the rules find is kept as notes, never a refusal. The writer is the
@@ -26,6 +33,7 @@ import {
   type AreaPlace,
   type AreaResearch,
   parseAreaResearch,
+  schoolFacts,
 } from '@/lib/cities/area-research';
 import { jsonIn } from '@/lib/cities/ask';
 import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/cities/chapters';
@@ -265,15 +273,28 @@ export function areaScriptPrompt(input: {
 }): string {
   const { area, research, places } = input;
   const sections = AREA_FILM_SECTIONS.map((s) => `${s.chapters[0]} ("${s.label}")`).join(', ');
+  // The schools' figures are facts of "where": how they are run, the state's, then each district's, highest first.
+  const told = [...research.facts, ...schoolFacts(research.schools)];
   const facts = AREA_FILM_CHAPTERS.map(
     (c) =>
-      `${c}:\n${research.facts
+      `${c}:\n${told
         .filter((f) => f.chapter === c)
         .map((f) => `  - ${f.fact}${f.figure ? ` [card: ${f.figure}]` : ''} (${f.source})`)
         .join('\n')}`,
   ).join('\n');
+  // What a research since phase1407 says of each part beside its sentence: prices, jobs, rail, miles.
+  const weighed = (p: AreaResearch['parts'][number]) =>
+    [
+      p.homes ? `homes ${p.homes}` : '',
+      p.jobs?.length ? `jobs at ${p.jobs.slice(0, 4).join('; ')}` : '',
+      p.rail ? `rail: ${p.rail}` : '',
+      p.miles ? `${p.miles} miles from the core` : '',
+    ]
+      .filter(Boolean)
+      .map((s) => `\n      ${s}`)
+      .join('');
   const parts = research.parts
-    .map((p) => `  - ${p.name}: ${p.cities.join(', ')} — ${p.known_for}`)
+    .map((p) => `  - ${p.name}: ${p.cities.join(', ')} — ${p.known_for}${weighed(p)}`)
     .join('\n');
   const offered = places
     .map(
@@ -290,17 +311,17 @@ export function areaScriptPrompt(input: {
 
 THE FILM
 - Five chapters, in this order, each told together: ${sections}.
-- Twelve lines: four for "where" — it is the question they came with — and two for each of the other chapters.
-- Unhurried. The film runs about 1 minute 50 seconds and is 150 to 165 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words, with no more figures in it than it has photographs.
+- Fourteen lines: five for "where" — it is the question they came with — three for "living", and two for each of the other chapters.
+- Unhurried. The film runs about 1 minute 50 seconds and is 175 to 190 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words, with no more figures in it than it has photographs.
 - Each chapter's first sentence makes sense to someone who jumped straight to that chapter.
 
 WHAT EACH CHAPTER TELLS
 The viewer asked these questions. Answer each from FACTS, one thing at a time: a line that hurries through three facts is heard as none.
-- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Line four, if FACTS has it, where the highest-rated public schools are and who rated them; if not, another line on the parts.
+- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Lines four and five, the public schools, where FACTS has them: line four, how they are run — how many districts, by county or by city, which cities run their own. Line five, the two or three districts whose figure is the highest, each with the part of the area it serves, and the state's figure beside them: the figures alone, never "best", "top" or "strong", and never a district whose figure is under the state's. If FACTS has no schools, two more lines on the parts.
 - budget: what a home costs at three levels — the lower, the middle, the upper — each with the two or three cities that sit there.
-- commute: where the jobs are and how long the rush-hour drive to them is from named cities; then how people get to work (the share driving alone, the average trip) and what rail reaches and what it does not.
+- commute: line one, the work — how many jobs the area holds, its largest industry, and the two largest employers with how many each employs. Line two, getting to it — where the job centres are, what rail reaches and what it does not, and how people get to work (the share driving alone, the average trip).
 - costs: the income tax and the sales tax in one line; what a typical owner pays in property tax, county by county, in the other.
-- living: the year's weather — the summer, the winter, the rain; then where weekends go, naming three places.
+- living: lines one and two, the year's weather. One for the summer and the winter: how many days reach 90°F and how warm the nights stay, the snow, the rain. One for what the averages do not say, from FACTS: the damp, the pollen, the smoke, the cloudy days, how early it is dark in December, the storms. Line three, where weekends go, naming three places.
 
 HOW IT IS SAID
 - For the ear. A long number is said short — "6.5 million people", "530,000", never "6,482,182". Money is rounded as people say it — "about $270,000", "around $460,000", never "$268,494" — and a card prints it the same way ("$270K"). A rate, a count of minutes or of days is said as the fact has it, as digits ("4.99 percent", "32 minutes").
@@ -548,7 +569,9 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
     const cut = buildCityFilm({ profile: data, photos: filmPhotos });
     notes.push(
       ...cut.problems,
-      ...unknownFigures(lines, research.facts).map((n) => `a figure the facts do not hold: ${n}`),
+      ...unknownFigures(lines, [...research.facts, ...schoolFacts(research.schools)]).map(
+        (n) => `a figure the facts do not hold: ${n}`,
+      ),
     );
     if (notes.length > 0) console.warn(`[script] notes: ${notes.join(' | ')}`);
     const summary = {

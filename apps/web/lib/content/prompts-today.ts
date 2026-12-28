@@ -12,7 +12,7 @@ import {
   buildPlaceNotesCheckPrompt,
   buildPlaceNotesPrompt,
 } from '@/lib/ai/community-tour-prompt';
-import { buildAreaResearchPrompt } from '@/lib/cities/area-research';
+import { buildAreaResearchCheckPrompt, buildAreaResearchPrompt } from '@/lib/cities/area-research';
 import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
@@ -354,7 +354,43 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
         fill: { kinds: ['eat'], have: ['Mill Park'] },
       }),
     ),
-  'area.research': () => all(buildAreaResearchPrompt({ name: 'Greater Milltown', state: 'GA' })),
+  // The ask, and the check that holds every fact and school figure against its page.
+  'area.research': () =>
+    all(
+      buildAreaResearchPrompt({ name: 'Greater Milltown', state: 'GA' }),
+      buildAreaResearchPrompt({
+        name: 'Greater Milltown',
+        state: 'GA',
+        censusName: 'Milltown-Oldtown, GA-AL',
+        counties: 12,
+      }),
+      buildAreaResearchCheckPrompt(
+        { name: 'Greater Milltown', state: 'GA' },
+        {
+          site: null,
+          opening: null,
+          parts: [],
+          schools: {
+            run: 'Three counties have five districts.',
+            measure: 'SAT average, class of 2026',
+            state: { figure: '1,030', url: 'https://doe.example/state' },
+            districts: [
+              { name: 'Mill County Schools', figure: '1,100', url: 'https://doe.example/mill' },
+            ],
+          },
+          facts: [
+            {
+              chapter: 'commute',
+              fact: 'The average trip is 32 minutes.',
+              figure: '32 min',
+              source: 'ACS 2024',
+              url: 'https://census.gov/x',
+            },
+          ],
+          places: [],
+        },
+      ),
+    ),
   'place.facts': () =>
     all(
       ...TELLINGS.map((t) =>
@@ -644,7 +680,23 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
         research: {
           site: null,
           opening: 'Most of it is not Milltown.',
-          parts: [{ name: 'North', cities: ['Oldtown'], known_for: 'Offices.' }],
+          parts: [
+            {
+              name: 'North',
+              cities: ['Oldtown'],
+              known_for: 'Offices.',
+              homes: '$400K–$500K',
+              jobs: ['Mill Park offices'],
+              rail: 'none',
+              miles: 12,
+            },
+          ],
+          schools: {
+            run: 'Three counties have five districts.',
+            measure: 'SAT average, class of 2026',
+            state: { figure: '1,030' },
+            districts: [{ name: 'Mill County Schools', part: 'North', figure: '1,100' }],
+          },
           facts: [
             {
               chapter: 'commute',
