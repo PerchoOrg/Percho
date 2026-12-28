@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:16 UTC — phase1418: a film card's label runs wider than its figure; demo — a metro area's card and page, the card's four figures three ways, and what to do about a subtitle under every line (`/demos/area-app-v1`)
+
+**Objective**: owner 2026-12-28, told an area's film stays off air for want of a card and a page: 「应该上线 现在做都会区的卡片和页面」; on my plan — Seattle's card dealt to everyone 「好」, the page's first version without rows of figures 「好」, the card's four figures 「还有别的候选吗？问问codex」, and 「给我出demo先」. Having watched the two cuts: 「每句话都字幕视觉疲劳 有咩有别的方案？」 and 「视频左边的文字有几行 第二行可以多放几个单词 不要急着换行 右边还有空位」.
+
+**Actions**
+- `scripts/render-worker/callouts.py`: `LABEL_RIGHT` 0.76 — a figure's label and its source wrap at three quarters of the frame, the figure itself still at `RIGHT_EDGE` (0.585); the round buttons begin about 78% across. "Greater Atlanta · population" had taken two rows. `tests/test_callouts.py`: the band's right edge by kind, and that label on one row. Run with the workers' own Python (`.venv-render`): 12 passed. For films rendered after the workers are next started on this code; the two cuts made today keep the narrow label until cut again.
+- Codex asked for candidate figures (`~/.config/percho/session-notes/area-card-2026-12-28/codex-figures.txt`; 83k tokens): twelve, each from one national source for the hundred largest areas. Its pick: median asking price · average commute · days at 90°F · wet days a year (weather in two of four, as what no choice of suburb changes); a second set of asking price · detached homes · July high · January low; never population or area, a cost-of-living index, a worked mortgage payment, an area-wide school rating, rainfall in inches.
+- The page `apps/web/public/demos/area-app-v1/`: the card for both areas over a frame of each cut, its four figures switchable between my first set and Codex's two (my advice now its first: I take "people" back); the area's page — film, name, Facts in their eight groups under the two halves, two a group with "all N", then the parts with their cities and home values, all from what is kept; four ways with subtitles (none while there is sound and the cards carry the figures, shown when the phone is silent — my advice; a CC button; only between cards; one short row); the label before and after.
+
+**Decisions**: nothing of the app or the server is built until he has chosen; the code map for it is in the session's memory. An area in the app is a geo unit of the level above a city — the app's card kind "area" already means a city.
+
+**Next steps**: his four answers (figures, subtitles and for which films, the page, whether the two films are cut again for the label). Then the server's half, the app's on a branch seen in the simulator, and his word before anything reaches phones.
 ## 2026-12-28 23:15 UTC — phase1403: a city's film is told from its Facts and opens on the photograph its views choose; a city's research asks for the places and the direction alone — on main, on the owner's word
 
 **Objective**: owner 2026-12-28, of `/demos/city-film-facts-v3` (phase1417): 「四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤」, and 「有一点 调研全部归成v1」.

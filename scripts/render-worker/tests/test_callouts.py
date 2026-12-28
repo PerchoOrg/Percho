@@ -11,6 +11,7 @@ sys.path.insert(0, str(REPO / "scripts" / "render-worker"))
 from callouts import (  # noqa: E402
     ARRIVE_S,
     FIGURE_BOTTOM,
+    LABEL_RIGHT,
     LEFT_EDGE,
     RIGHT_EDGE,
     anim_seconds,
@@ -69,11 +70,23 @@ def test_arrived_callout_stays_in_the_band_the_card_leaves_the_film(name, specs)
     # From the margin of the card's own words, not from the middle (phase1410).
     assert left >= W * (LEFT_EDGE - 0.02), f"{name} runs off the side: {box}"
     assert left <= W * 0.12, f"{name} stands in the middle of the picture: {box}"
-    assert right <= W * (RIGHT_EDGE + 0.005), f"{name} runs off the side: {box}"
+    # A figure's label runs further than the figure, still short of the round buttons (78% across).
+    edge = LABEL_RIGHT if name == "stat" else RIGHT_EDGE
+    assert right <= W * (edge + 0.005), f"{name} runs off the side: {box}"
     # The card draws its place pill and controls over the top 8% of the film,
     # and its eyebrow, name, link and progress bar from ~84% down.
     assert top >= H * 0.10, f"{name} sits under the card's top controls: {box}"
     assert bottom <= H * (FIGURE_BOTTOM + 0.02), f"{name} sits too near the card's name: {box}"
+
+
+def test_a_short_label_takes_one_row_where_the_picture_has_room():
+    from callouts import _sans, _wrap  # noqa: PLC0415
+
+    font = _sans(round(W * 0.043), "Semibold")
+    label = "Greater Atlanta · population"
+    assert len(_wrap(label, font, round(W * RIGHT_EDGE) - round(W * LEFT_EDGE), 2)) == 2
+    assert len(_wrap(label, font, round(W * LABEL_RIGHT) - round(W * LEFT_EDGE), 2)) == 1
+    assert LABEL_RIGHT < 0.78, "the round buttons begin about 78% across"
 
 
 def test_a_figure_sits_low_in_the_band():
