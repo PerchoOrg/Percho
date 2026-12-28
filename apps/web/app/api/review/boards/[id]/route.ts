@@ -3,7 +3,9 @@
  * (phase1032): hold / release it, pass it (render and put on show), send marked shots back
  * (re-plan keeping the rest), say a community has too few photos (look again,
  * phase1049), take facts off the community's page (phase1288), send the film on show back with a note, try the Mac's failed
- * work again, or bring a board waiting for photos back to be reviewed. See `lib/review/boards.ts`.
+ * work again, bring a board waiting for photos back to be reviewed, or have a
+ * community's lines written again. A community's photos may be put in another
+ * order with any of its answers (phase1392). See `lib/review/boards.ts`.
  *
  * Reviewer-gated; the board tables are service-role only, so the write runs
  * with the service key after the check (CLAUDE.md §3 rule 7).
@@ -17,8 +19,10 @@ import {
   passBoard,
   releaseBoard,
   reopenBoard,
+  reorderBoard,
   retryBoard,
   sendBack,
+  tellAgain,
   tooFew,
 } from '@/lib/review/boards';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -38,6 +42,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = parsed.data;
   const sb = createServiceClient();
   try {
+    // The order first: what is answered is the board as it was looked at (phase1392).
+    if ('order' in body && body.order) await reorderBoard(sb, id, me.id, body.order);
     switch (body.action) {
       case 'hold':
         return NextResponse.json({ ok: await holdBoard(sb, id, me.id) });
@@ -63,6 +69,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         break;
       case 'reopen':
         await reopenBoard(sb, id);
+        break;
+      case 'retell':
+        await tellAgain(sb, id, me.id, me.user_id);
         break;
     }
     return NextResponse.json({ ok: true });

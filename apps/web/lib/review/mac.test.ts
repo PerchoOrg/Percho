@@ -94,6 +94,8 @@ describe('what the Mac runs for a board (phase1308)', () => {
       'assemble',
       'page',
     ]);
+    // A person put its photos in order: told again, they are never put together by kind.
+    expect(boardTourArgs('retell', { ...of, city: false }).join(' ')).toMatch(/--steps retell$/);
     expect(steps(boardTourArgs('render', { ...of, city: false }))).toEqual([
       'generate',
       'facts',

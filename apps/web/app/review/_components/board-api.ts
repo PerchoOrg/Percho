@@ -1,4 +1,5 @@
 /** The one way the /review pages talk to `/api/review/boards/<id>`. */
+import type { Order } from '@/lib/review/order';
 import type { BoardActionBody } from '@/lib/zod/film-board';
 
 export async function boardAction(
@@ -19,6 +20,12 @@ export async function boardAction(
     ? { ok: json.ok !== false, swapping: json.swapping }
     : { ok: false, error: json.error ?? `failed (${res.status})` };
 }
+
+/** A board's answer with the order its photos were put in, where they were moved (phase1392). */
+export const inOrder = (body: BoardActionBody, order: Order | undefined): BoardActionBody =>
+  order && (body.action === 'pass' || body.action === 'send-back' || body.action === 'retell')
+    ? { ...body, order: order.map((l) => ({ ...l, photos: [...l.photos] })) }
+    : body;
 
 /**
  * A board's answer, with the facts marked on it left out first (phase1288):

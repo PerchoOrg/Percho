@@ -12,6 +12,8 @@
 import { sameShots } from '@/lib/cities/film-draft';
 import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
 import { photoSizedUrl } from '@/lib/photos/sizes';
+import { reorderedFilm } from '@/lib/poi/tour-orchestrator/reorder';
+import { onScreenS } from '@/lib/poi/tour-orchestrator/scheduler';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '@/lib/poi/tour-steps/photos';
 import {
@@ -23,7 +25,7 @@ import {
   runsTableOf,
   tourScopeOf,
 } from '@/lib/poi/tour-steps/scope';
-import type { TourDb } from '@/lib/poi/tour-steps/shared';
+import { type TourDb, getRun, saveStep } from '@/lib/poi/tour-steps/shared';
 import { HOST_NAME } from '@/lib/worker-hub/report';
 import {
   type BoardGroup,
@@ -36,6 +38,7 @@ import {
   toSwap,
 } from './board-view';
 import { type BoardFacts, dropFacts, readFacts } from './facts';
+import { type Order, orderOf, sameOrder } from './order';
 import { type Level, levelOf } from './queue-view';
 
 /** A board's kind is its film's: a community's, a city's, or a metro area's (phase1303). */
@@ -53,7 +56,7 @@ const placedAt = (kind: BoardKind, id: string) =>
 const OWNER_COLUMNS = ['community_id', 'city_id', 'metro_area_id'] as const;
 
 /** What the Mac is asked to do for a board. */
-export const BOARD_COMMANDS = ['replan', 'render', 'live', 'resource'] as const;
+export const BOARD_COMMANDS = ['replan', 'render', 'live', 'resource', 'retell'] as const;
 export type BoardCommand = (typeof BOARD_COMMANDS)[number];
 
 /** Ids per `.in()` read: a filter of ~600 uuids is a URL the API refuses. */
@@ -680,7 +683,9 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
         ? [{ say: null, from: 1, to: b.photo_ids.length }]
         : groupShots(b.photo_ids.length, plan.narration?.segments ?? []),
       own: planned.filter((s) => s.bucket === 'amenities').length,
-      seconds: Math.round(planned.reduce((n, s) => n + Number(s.duration_s ?? 0), 0)),
+      seconds: planned.length
+        ? Math.round(onScreenS(planned.map((s) => Number(s.duration_s ?? 0))))
+        : 0,
       gone: looked ? looked.last.filter((x) => !b.photo_ids.includes(x)).length : 0,
       stream: (b.assembly_id && streams.get(b.assembly_id)) || null,
       facts: facts.get(b.id) ?? null,
@@ -900,6 +905,83 @@ export async function passBoard(
   return { swapping };
 }
 
+/**
+ * A community board's photographs in the order the reviewer gave them
+ * (phase1392; owner 2026-12-28: 「应该允许拖拉照片人工调整顺序 尤其是选择第一张」): the
+ * run's film is put in it, its lines as they are (`reorderedFilm`), and the
+ * board shows it. Sent with the board's answer, so what is passed is what was
+ * looked at. An order already taken is taken again without a change: the
+ * answer after it may have been refused.
+ *
+ * A film put in order by a person is not put together by kind again when it is
+ * told again (`retold.regroup`).
+ */
+export async function reorderBoard(sb: TourDb, id: string, me: string, order: Order) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
+  if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  if (b.kind !== 'community')
+    throw new BoardError(400, "only a community board's photos can be moved");
+  const run = await getRun(sb, b.run_id, scopeOf('community'));
+  const step = run?.step_results.photos as unknown as
+    | {
+        shots?: Array<{ photo_id: string; duration_s: number }>;
+        narration?: { segments?: Array<{ text?: string; startClip?: number; endClip?: number }> };
+        story?: { retold?: unknown };
+      }
+    | undefined;
+  const film = { shots: step?.shots ?? [], segments: step?.narration?.segments ?? [] };
+  const stale = new BoardError(409, 'this board changed since the page was opened: reload it');
+  if (!run || !sameShots(b.photo_ids, film.shots)) throw stale;
+  const now = orderOf({
+    shots: film.shots.map((s) => ({ photoId: s.photo_id })),
+    groups: groupShots(film.shots.length, film.segments),
+  });
+  const photosOf = (o: Order) => JSON.stringify(o.map((l) => l.photos));
+  if (sameOrder(order, now) || photosOf(order) === photosOf(now)) return;
+  const put = reorderedFilm(film, order);
+  if (!put) throw stale;
+  const { shots, segments, sections } = put;
+  await saveStep(sb, run, 'photos', {
+    ...step,
+    shots,
+    narration: { ...step?.narration, segments, sections },
+    ...(step?.story?.retold ? { story: { ...step.story, retold: { regroup: false } } } : {}),
+  });
+  const { error } = await sb
+    .from('film_boards')
+    .update({ photo_ids: shots.map((s) => s.photo_id), updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .eq('state', 'review');
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * New lines for a community board, over its photographs in the order they
+ * stand (phase1392): the Mac writes them and opens the next version, which is
+ * read before anything is rendered.
+ */
+export async function tellAgain(sb: TourDb, id: string, me: string, userId: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'review') throw new BoardError(409, 'this board is not waiting for review');
+  if (b.kind !== 'community')
+    throw new BoardError(400, "only a community board's lines can be written again");
+  if (heldByOther(b, me, Date.now())) throw new BoardError(409, 'someone else is reviewing it');
+  const { error } = await sb
+    .from('film_boards')
+    .update({
+      state: 'fixing',
+      held_by: null,
+      held_at: null,
+      error: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id)
+    .eq('state', 'review');
+  if (error) throw new Error(error.message);
+  await askMac(sb, id, 'retell', userId);
+}
+
 /** A mark as a photo row keeps it: the reason and the reviewer's note. */
 const rejectionOf = (r: { reason: string; note: string | null }) =>
   `board: ${r.reason}${r.note ? ` — ${r.note}` : ''}`.slice(0, 500);
@@ -1111,8 +1193,8 @@ export async function cutBack(sb: TourDb, id: string, me: string, note: string) 
 /** Ask the Mac again for what failed. */
 export async function retryBoard(sb: TourDb, id: string, userId: string) {
   const b = await boardOf(sb, id);
-  // A board in `fixing` was sent back or asked for more photos: retry what it
-  // asked last.
+  // A board in `fixing` was sent back, asked for more photos or for new lines:
+  // retry what it asked last.
   const { data: last } = await sb
     .from('host_commands')
     .select('target')
@@ -1121,10 +1203,11 @@ export async function retryBoard(sb: TourDb, id: string, userId: string) {
     .order('id', { ascending: false })
     .limit(1)
     .maybeSingle();
+  const asked = (last as { target?: string } | null)?.target;
   const command: BoardCommand | null =
     b.state === 'fixing'
-      ? (last as { target?: string } | null)?.target === 'resource'
-        ? 'resource'
+      ? asked === 'resource' || asked === 'retell'
+        ? asked
         : 'replan'
       : b.state === 'rendering'
         ? 'render'

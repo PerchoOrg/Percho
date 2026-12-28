@@ -21,6 +21,9 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-28
+- Admin, Review: you can now put a neighborhood tour's photos in the order you want. Drag a photo to move it (on a phone, hold it a moment first), or tap its arrow to make it the first thing the tour shows. The line under each photo tells you what will be said over it. If the lines no longer fit, one button has them written again for your order and brings the tour back for you to read. The length shown is now the length the tour really plays
+
 ### 2026-12-27
 - Tours: a neighborhood tour no longer tells the stories of shop owners, founders or chefs. It says what you can do at a place today, and speaks of the past only where you can still see it. This holds for tours made or retold from now on; tours already showing change when their new version is approved
 - Tours: 43 neighborhood tours already in the app were made again from scratch with everything learned this month: they are told from the neighborhood's own "Good to know" and "Trade-off" facts, say in their first line where the neighborhood sits, and end on a list of nearby places chosen for that neighborhood. Seven more were made and held back because the new tour was not better than the one playing

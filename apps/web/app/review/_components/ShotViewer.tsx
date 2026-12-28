@@ -18,6 +18,7 @@ export function ShotViewer({
   n,
   mark,
   onMark,
+  onFirst,
   onGo,
   onClose,
 }: {
@@ -27,6 +28,8 @@ export function ShotViewer({
   mark?: Mark;
   /** Left out where a shot is only to be looked at. Null takes the mark back. */
   onMark?: (mark: Mark | null) => void;
+  /** Makes this photo the film's first; left out where photos do not move. */
+  onFirst?: (photo: string) => void;
   onGo: (n: number) => void;
   onClose: () => void;
 }) {
@@ -109,6 +112,11 @@ export function ShotViewer({
             </span>
           ) : null}
           {say ? <p className="mt-3 mb-0 leading-snug">“{say}”</p> : null}
+          {onFirst && n > 1 ? (
+            <button type="button" onClick={() => onFirst(shot.photoId)} className={`mt-3 ${arrow}`}>
+              {w.putFirst}
+            </button>
+          ) : null}
           {onMark ? (
             <div className="mt-4 border-line border-t pt-3">
               <ReasonPicker key={n} mark={mark} onPick={onMark} onClear={() => onMark(null)} wide />
