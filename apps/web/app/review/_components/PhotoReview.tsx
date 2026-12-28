@@ -26,11 +26,30 @@ import {
  * Under a community's photos are its facts (phase1288): a tap leaves one out,
  * with whatever the board is answered. It sends nothing back by itself.
  *
+ * A community's photos may be put in another order (phase1392): dragged beside
+ * another, or made the first with one tap. The line under each says which it is
+ * spoken over now. The order is kept in the browser as marks are, and goes with
+ * the board's answer; new lines for it may be asked for instead.
+ *
  * Looking holds no board; the first mark on one does, so two reviewers cannot
  * both be marking it, and the server refuses a pass of one somebody else has.
  */
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
 import { type FactMarks, packFacts, tapFact, unpackFacts } from '@/lib/review/fact-marks';
+import {
+  type DropAt,
+  type Order,
+  arranged,
+  isOrderOf,
+  movable,
+  movePhoto,
+  orderKey,
+  orderOf,
+  packOrders,
+  putFirst,
+  sameOrder,
+  unpackOrders,
+} from '@/lib/review/order';
 import {
   type Mark,
   type Marks,
@@ -43,17 +62,20 @@ import {
   unpackMarks,
 } from '@/lib/review/photo-marks';
 import type { BoardActionBody } from '@/lib/zod/film-board';
-import { ChevronDown, Maximize2 } from 'lucide-react';
+import { ArrowUpToLine, ChevronDown, Maximize2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { BoardFactsList } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
+import { OrderBar } from './OrderBar';
 import { ShotViewer } from './ShotViewer';
-import { answerBoard, boardAction, releaseOnLeave } from './board-api';
+import { answerBoard, boardAction, inOrder, releaseOnLeave } from './board-api';
+import { DropBar, useDragPhotos } from './drag-photos';
 import { useWords } from './lang';
 
 const KEPT = 'percho-review-marks';
 const KEPT_FACTS = 'percho-review-facts';
+const KEPT_ORDER = 'percho-review-order';
 const NONE: Marks = new Map();
 const NO_FACTS: ReadonlySet<string> = new Set();
 
@@ -65,6 +87,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const w = useWords();
   const [marks, setMarks] = useState<ReadonlyMap<string, Marks>>(new Map());
   const [factsOut, setFactsOut] = useState<FactMarks>(new Map());
+  const [orders, setOrders] = useState<ReadonlyMap<string, Order>>(new Map());
   const [read, setRead] = useState(false);
   const [outcomes, setOutcomes] = useState<ReadonlyMap<string, Outcome>>(new Map());
   const [busy, setBusy] = useState(false);
@@ -74,6 +97,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     try {
       setMarks(unpackMarks(localStorage.getItem(KEPT)));
       setFactsOut(unpackFacts(localStorage.getItem(KEPT_FACTS)));
+      setOrders(unpackOrders(localStorage.getItem(KEPT_ORDER)));
     } catch {
       // A browser that keeps nothing still marks.
     }
@@ -84,10 +108,17 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     try {
       localStorage.setItem(KEPT, packMarks(marks));
       localStorage.setItem(KEPT_FACTS, packFacts(factsOut));
+      const answered = [...outcomes].flatMap(([id, o]) => (o.ok ? [id] : []));
+      localStorage.setItem(
+        KEPT_ORDER,
+        packOrders(
+          new Map([...orders].filter(([key]) => !answered.some((id) => key.startsWith(id)))),
+        ),
+      );
     } catch {
       // As above.
     }
-  }, [marks, factsOut, read]);
+  }, [marks, factsOut, orders, outcomes, read]);
 
   const open = boards.filter((b) => !b.heldBy && !b.stale && !outcomes.get(b.id)?.ok);
   const setMark = (id: string, n: number, mark: Mark | null) =>
@@ -98,8 +129,16 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     const shown = new Set([...(f?.good ?? []), ...(f?.watch ?? [])].map((x) => x.line));
     return new Set([...(factsOut.get(id) ?? NO_FACTS)].filter((line) => shown.has(line)));
   };
+  /** The order its photos were put in, where they were moved and the board is still the one they were moved on. */
+  const orderFor = (id: string): Order | undefined => {
+    const b = boards.find((x) => x.id === id);
+    const order = b && orders.get(orderKey(b));
+    return order && movable(b) && isOrderOf(order, b) && !sameOrder(order, orderOf(b))
+      ? order
+      : undefined;
+  };
   const act = async (id: string, body: BoardActionBody, words: string) => {
-    const r = await answerBoard(id, body, outOf(id));
+    const r = await answerBoard(id, inOrder(body, orderFor(id)), outOf(id));
     setOutcomes((all) =>
       new Map(all).set(
         id,
@@ -112,11 +151,27 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
     setMarks((all) => new Map([...all].filter(([other]) => other !== id)));
     setFactsOut((all) => new Map([...all].filter(([other]) => other !== id)));
   };
+  /** Its marks by where each photo stands now: they are kept by the number it came with. */
+  const placed = (id: string, mine: Marks): Marks => {
+    const order = orderFor(id);
+    const b = boards.find((x) => x.id === id);
+    if (!order || !b) return mine;
+    return new Map(
+      arranged(b, order).shots.flatMap((s) => {
+        const mark = mine.get(s.was);
+        return mark ? [[s.n, mark] as const] : [];
+      }),
+    );
+  };
   /** Its marked photos sent back, or the board passed where there are none. */
   const answer = (id: string) => {
     const mine = marks.get(id) ?? NONE;
     return mine.size > 0
-      ? act(id, { action: 'send-back', marks: marksBody(mine) }, w.sentBackToReplace(mine.size))
+      ? act(
+          id,
+          { action: 'send-back', marks: marksBody(placed(id, mine)) },
+          w.sentBackToReplace(mine.size),
+        )
       : act(
           id,
           { action: 'pass' },
@@ -132,11 +187,13 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
   const count = tally(open.map((b) => marks.get(b.id) ?? NONE));
   const facts = open.reduce((n, b) => n + outOf(b.id).size, 0);
   const photos = open.reduce((n, b) => n + toLookAt(b.shots).length, 0);
+  const moved = open.filter((b) => orderFor(b.id)).length;
   const submit = () => {
     const what = [
       count.clean ? w.confirmPass(count.clean) : '',
       open.some((b) => b.level === 'area') ? w.confirmArea : '',
       count.marked ? w.confirmSendBack(count.marked, count.bad + count.off) : '',
+      moved ? w.confirmMoved(moved) : '',
       facts ? w.confirmFacts(facts) : '',
     ].filter(Boolean);
     if (!window.confirm(what.join('\n'))) return;
@@ -152,6 +209,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
         <Key tone="bg-amber-600">{w.keyOff}</Key>
         <Key tone="bg-line-strong">{w.keyClear}</Key>
         <span className="text-ink2">{w.keyWhy}</span>
+        <span className="text-ink2">{w.keyMove}</span>
       </p>
       {boards.map((b) => (
         <Block
@@ -160,10 +218,13 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
           now={now}
           marks={marks.get(b.id) ?? NONE}
           factsOut={outOf(b.id)}
+          order={orderFor(b.id)}
           outcome={outcomes.get(b.id)}
           busy={busy}
           onMark={(n, mark) => setMark(b.id, n, mark)}
           onFact={(line) => setFactsOut((all) => tapFact(all, b.id, line))}
+          onOrder={(order) => setOrders((all) => new Map(all).set(orderKey(b), order))}
+          onTellAgain={() => alone(() => act(b.id, { action: 'retell' }, w.tellingAgain))}
           onAnswer={() => alone(() => answer(b.id))}
           onTooFew={() => alone(() => act(b.id, { action: 'too-few' }, w.lookingForMore))}
         />
@@ -182,6 +243,7 @@ export function PhotoReview({ boards, now }: { boards: BoardDetail[]; now: numbe
                   {w.nOff(count.off)}
                 </span>
                 {facts ? <> · {w.nFactsOut(facts)}</> : null}
+                {moved ? <> · {w.nMoved(moved)}</> : null}
               </>
             ) : (
               w.pageDone
@@ -238,10 +300,13 @@ function Block({
   now,
   marks,
   factsOut,
+  order,
   outcome,
   busy,
   onMark,
   onFact,
+  onOrder,
+  onTellAgain,
   onAnswer,
   onTooFew,
 }: {
@@ -249,10 +314,14 @@ function Block({
   now: number;
   marks: Marks;
   factsOut: ReadonlySet<string>;
+  /** Its photos as they were put; left out where none was moved. */
+  order: Order | undefined;
   outcome: Outcome | undefined;
   busy: boolean;
   onMark: (n: number, mark: Mark | null) => void;
   onFact: (line: string) => void;
+  onOrder: (order: Order) => void;
+  onTellAgain: () => void;
   onAnswer: () => void;
   onTooFew: () => void;
 }) {
@@ -261,7 +330,7 @@ function Block({
   const close = useCallback(() => setAt(null), []);
   const mine = !board.heldBy && !board.stale && !outcome?.ok;
 
-  const holding = (marks.size > 0 || factsOut.size > 0) && mine;
+  const holding = (marks.size > 0 || factsOut.size > 0 || order !== undefined) && mine;
   useEffect(() => {
     if (!holding) return;
     boardAction(board.id, { action: 'hold' });
@@ -276,9 +345,19 @@ function Block({
   const look = toLookAt(board.shots);
   const part = look.length < board.shots.length;
   // A photo marked on another block is marked here too, one already seen as well.
-  const shown = all ? board.shots : board.shots.filter((s) => look.includes(s) || marks.has(s.n));
+  const wanted = new Set(
+    board.shots.filter((s) => all || look.includes(s) || marks.has(s.n)).map((s) => s.n),
+  );
+  const came = orderOf(board);
+  const placedNow = order ?? came;
+  const view = arranged(board, placedNow);
+  const shown = view.shots.filter((s) => wanted.has(s.was));
+  const canMove = mine && !busy && movable(board);
+  const drag = useDragPhotos(
+    canMove ? (photo: string, to: DropAt) => onOrder(movePhoto(placedNow, photo, to)) : undefined,
+  );
   const w = useWords();
-  const line = (n: number) => board.groups.find((g) => n >= g.from && n <= g.to)?.say;
+  const line = (n: number) => view.groups.find((g) => n >= g.from && n <= g.to)?.say;
   const k = marks.size;
   return (
     <section className="mb-3.5 rounded-[12px] border border-line bg-surface">
@@ -334,31 +413,63 @@ function Block({
       <div className={`px-3 pb-3 ${mine ? '' : 'opacity-45'}`}>
         {board.stale ? <p className="mt-0 mb-2 text-red-700 text-sm">{w.stale}</p> : null}
         {board.note ? <p className="mt-0 mb-2 text-[13px] text-amber-800">{board.note}</p> : null}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]">
+        {order && mine ? (
+          <OrderBar
+            openingMoved={order[0]?.line !== 0}
+            busy={busy}
+            canTellAgain={k === 0}
+            onTellAgain={onTellAgain}
+            onUndo={() => onOrder(came)}
+          />
+        ) : null}
+        <div
+          ref={drag.box}
+          className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]"
+        >
           {shown.map((s) => (
-            <Photo
-              key={s.n}
-              shot={s}
-              line={line(s.n)}
-              mark={marks.get(s.n)}
-              isNew={all && s.fresh}
-              onTap={mine ? () => onMark(s.n, nextMark(marks.get(s.n))) : undefined}
-              onReason={(reason) => onMark(s.n, { reason, note: marks.get(s.n)?.note ?? null })}
-              onOpen={() => setAt(s.n)}
-            />
+            <div
+              key={s.photoId}
+              {...drag.photoProps(s.photoId)}
+              className={`group relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
+            >
+              {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+              <Photo
+                shot={s}
+                line={line(s.n)}
+                mark={marks.get(s.was)}
+                isNew={all && s.fresh}
+                onTap={mine ? () => onMark(s.was, nextMark(marks.get(s.was))) : undefined}
+                onReason={(reason) =>
+                  onMark(s.was, { reason, note: marks.get(s.was)?.note ?? null })
+                }
+                onOpen={() => setAt(s.n)}
+                onFirst={
+                  canMove && s.n > 1 ? () => onOrder(putFirst(placedNow, s.photoId)) : undefined
+                }
+              />
+            </div>
           ))}
         </div>
+        {drag.ghost(board.shots.find((s) => s.photoId === drag.dragging)?.tile)}
         {board.kind === 'community' || board.facts ? (
           <BoardFactsList facts={board.facts} out={factsOut} onTap={mine ? onFact : undefined} />
         ) : null}
       </div>
       {at !== null ? (
         <ShotViewer
-          shots={board.shots}
-          groups={board.groups}
+          shots={view.shots}
+          groups={view.groups}
           n={at}
-          mark={marks.get(at)}
-          onMark={mine ? (mark) => onMark(at, mark) : undefined}
+          mark={marks.get(view.shots[at - 1]?.was ?? at)}
+          onMark={mine ? (mark) => onMark(view.shots[at - 1]?.was ?? at, mark) : undefined}
+          onFirst={
+            canMove
+              ? (photo) => {
+                  onOrder(putFirst(placedNow, photo));
+                  setAt(null);
+                }
+              : undefined
+          }
           onGo={setAt}
           onClose={close}
         />
@@ -375,6 +486,7 @@ function Photo({
   onTap,
   onReason,
   onOpen,
+  onFirst,
 }: {
   shot: BoardShot;
   line: string | null | undefined;
@@ -384,12 +496,14 @@ function Photo({
   onTap: (() => void) | undefined;
   onReason: (reason: MarkReason) => void;
   onOpen: () => void;
+  /** Makes it the film's first; left out for the one that is, and where photos do not move. */
+  onFirst: (() => void) | undefined;
 }) {
   const w = useWords();
   const bad = mark ? isPhotoProblem(mark.reason) : false;
   const edge = mark ? (bad ? 'border-red-700' : 'border-amber-600') : 'border-transparent';
   return (
-    <div className="relative">
+    <div className="relative h-full">
       <button
         type="button"
         onClick={onTap ?? onOpen}
@@ -403,6 +517,7 @@ function Photo({
               src={shot.tile}
               alt=""
               loading="lazy"
+              draggable={false}
               className={`block aspect-[4/3] w-full object-cover ${mark ? 'opacity-45' : ''}`}
             />
           ) : (
@@ -410,6 +525,7 @@ function Photo({
           )}
           <span className="px-1.5 py-1.5 text-[12px] text-ink2 leading-[1.35]">
             <b className="font-semibold text-ink">{shot.label}</b> · {shot.n}
+            {shot.n === 1 ? <b className="font-semibold text-green"> · {w.opener}</b> : null}
             {isNew ? <b className="font-semibold text-red-700"> · {w.isNew}</b> : null}
             {shot.flagBad && shot.flag ? (
               <span className="block text-red-700">{w.term(shot.flag)}</span>
@@ -462,6 +578,17 @@ function Photo({
           className="absolute top-2 right-2 rounded bg-black/50 p-1.5 text-white hover:bg-black"
         >
           <Maximize2 size={13} />
+        </button>
+      ) : null}
+      {onFirst ? (
+        <button
+          type="button"
+          onClick={onFirst}
+          title={w.putFirst}
+          aria-label={w.putFirst}
+          className="absolute top-10 right-2 rounded bg-black/50 p-1.5 text-white hover:bg-black"
+        >
+          <ArrowUpToLine size={13} />
         </button>
       ) : null}
     </div>

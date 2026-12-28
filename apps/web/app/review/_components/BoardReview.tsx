@@ -4,18 +4,30 @@
  * A storyboard under review (phase1032): every shot in film order with the
  * line spoken over it. Tap a photo to mark it, with one reason; then Pass
  * (rendered, off air) or Send back the marked shots (only they are replaced).
+ * A community's photos can be dragged into another order, as on the list.
  *
  * The board is held while it is open — taken on arrival, kept every few
  * minutes, let go on leaving — so two reviewers never judge one film.
  */
 import type { BoardDetail, BoardShot } from '@/lib/review/boards';
+import {
+  type Order,
+  arranged,
+  movable,
+  movePhoto,
+  orderOf,
+  putFirst,
+  sameOrder,
+} from '@/lib/review/order';
 import { type Mark, marksBody } from '@/lib/review/photo-marks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BoardFactsList } from './BoardFactsList';
+import { OrderBar } from './OrderBar';
 import { ReasonPicker } from './ReasonPicker';
-import { answerBoard, boardAction, releaseOnLeave } from './board-api';
+import { answerBoard, boardAction, inOrder, releaseOnLeave } from './board-api';
+import { DropBar, useDragPhotos } from './drag-photos';
 import { useWords } from './lang';
 
 const KEEP_HOLD_MS = 5 * 60_000;
@@ -43,12 +55,15 @@ function Shot({
   picking,
   onTap,
   onMark,
+  onFirst,
 }: {
   shot: BoardShot;
   mark: Mark | undefined;
   picking: boolean;
   onTap: () => void;
   onMark: (mark: Mark) => void;
+  /** Makes it the film's first; left out for the one that is, and where photos do not move. */
+  onFirst: (() => void) | undefined;
 }) {
   const w = useWords();
   const details = [
@@ -76,6 +91,7 @@ function Shot({
             src={shot.url}
             alt=""
             loading="lazy"
+            draggable={false}
             className={`h-full w-full object-cover ${mark ? 'brightness-[.55] grayscale' : ''}`}
           />
         ) : null}
@@ -112,6 +128,12 @@ function Shot({
             </span>
           </>
         ) : null}
+        {shot.n === 1 ? <b className="block font-semibold text-green">{w.opener}</b> : null}
+        {onFirst ? (
+          <button type="button" onClick={onFirst} className="block p-0 text-green underline">
+            {w.putFirst}
+          </button>
+        ) : null}
         {picking && !mark ? <ReasonPicker onPick={onMark} /> : null}
       </figcaption>
     </figure>
@@ -126,6 +148,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   const [factsOut, setFactsOut] = useState<ReadonlySet<string>>(new Set());
   const [picking, setPicking] = useState<number | null>(null);
   const [onlyNew, setOnlyNew] = useState(false);
+  const [order, setOrder] = useState<Order>(() => orderOf(board));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -164,11 +187,25 @@ export function BoardReview({ board }: { board: BoardDetail }) {
   const act = async (body: Parameters<typeof boardAction>[1]) => {
     setBusy(true);
     setError(null);
-    const r = await answerBoard(board.id, body, factsOut);
+    const r = await answerBoard(board.id, inOrder(body, moved ? order : undefined), factsOut);
     setBusy(false);
     if (r.ok) router.push('/review');
     else setError(r.error ?? w.failed);
   };
+
+  const moved = !sameOrder(order, orderOf(board));
+  const view = arranged(board, order);
+  const canMove = movable(board) && held === 'mine' && !busy;
+  const drag = useDragPhotos(
+    canMove ? (photo, to) => setOrder(movePhoto(order, photo, to)) : undefined,
+  );
+  /** The marks by where each photo stands now: they are kept by the number it came with. */
+  const placed = new Map(
+    view.shots.flatMap((s) => {
+      const why = marks.get(s.was);
+      return why ? [[s.n, why] as const] : [];
+    }),
+  );
 
   if (held === 'taken') {
     return (
@@ -237,21 +274,39 @@ export function BoardReview({ board }: { board: BoardDetail }) {
         </div>
       </details>
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_250px]">
-        <div>
-          {board.groups.map((g) => {
-            const shots = board.shots.slice(g.from - 1, g.to).filter((s) => !onlyNew || s.fresh);
+        <div ref={drag.box}>
+          {moved ? (
+            <OrderBar
+              openingMoved={order[0]?.line !== 0}
+              busy={busy}
+              canTellAgain={k === 0}
+              onTellAgain={() => act({ action: 'retell' })}
+              onUndo={() => setOrder(orderOf(board))}
+            />
+          ) : null}
+          {view.groups.map((g) => {
+            const shots = view.shots.slice(g.from - 1, g.to).filter((s) => !onlyNew || s.fresh);
             if (shots.length === 0) return null;
             const grid = (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
                 {shots.map((s) => (
-                  <Shot
-                    key={s.n}
-                    shot={s}
-                    mark={marks.get(s.n)}
-                    picking={picking === s.n}
-                    onTap={() => tap(s.n)}
-                    onMark={(why) => mark(s.n, why)}
-                  />
+                  <div
+                    key={s.photoId}
+                    {...drag.photoProps(s.photoId)}
+                    className={`relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
+                  >
+                    {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+                    <Shot
+                      shot={s}
+                      mark={marks.get(s.was)}
+                      picking={picking === s.was}
+                      onTap={() => tap(s.was)}
+                      onMark={(why) => mark(s.was, why)}
+                      onFirst={
+                        canMove && s.n > 1 ? () => setOrder(putFirst(order, s.photoId)) : undefined
+                      }
+                    />
+                  </div>
                 ))}
               </div>
             );
@@ -280,6 +335,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
               />
             </div>
           ) : null}
+          {drag.ghost(board.shots.find((s) => s.photoId === drag.dragging)?.tile)}
         </div>
         <aside className="sticky top-16 hidden rounded-[10px] border border-line bg-surface p-3 text-[13px] md:block">
           <div className="mb-1.5 font-semibold">{w.markWhen}</div>
@@ -308,7 +364,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
           <button
             type="button"
             disabled={busy || board.stale}
-            onClick={() => act({ action: 'send-back', marks: marksBody(marks) })}
+            onClick={() => act({ action: 'send-back', marks: marksBody(placed) })}
             className="whitespace-nowrap rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-50 sm:px-4"
           >
             {w.sendBackShots(k)}

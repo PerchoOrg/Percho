@@ -80,7 +80,7 @@ export const retellSeconds = (photos: number): number =>
   Math.min(TOLD_SECONDS, Math.max(60, Math.round(photos * 3.6)));
 
 /** As long as one is held: a line of more words goes on over the next. */
-const HELD_MAX_S = 6.5;
+export const HELD_MAX_S = 6.5;
 /** Words that fit over these photos. */
 const wordsOver = (photos: ReadonlyArray<{ clip_s?: number }>): number =>
   Math.floor(

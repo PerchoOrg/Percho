@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:40 UTC — phase1392: a community board's photos can be put in another order on /review, the first one with a tap; the ten retold films are boards waiting for the owner
+
+**Objective**: owner, of the ten of phase1391: 「把这10个放到review里 我来审核 应该允许拖拉照片人工调整顺序 尤其是选择第一张」.
+
+**Actions**
+- The ten are boards on /review (their note begins "Retelling v9, one of the first ten"). The 14 older boards beside them are of `lines.retell` v8, made before the batch was stopped: the batch will replace them.
+- Moving photos, on the list and on a board's own page: dragged with a mouse, or with a finger after holding it a moment (`drag-photos.tsx`, pointer events, no new dependency); an arrow on each photo makes it the first. `lib/review/order.ts` (PURE): a photo goes under the line of the photo it is dropped beside; the only photo of a line takes its line along, so no line is ever left bare. The order is kept in the browser, as marks are.
+- It goes with the board's answer (`order` on `pass`, `send-back`, `retell`), so what is passed is what was looked at. `reorderBoard`: `reorderedFilm` (`tour-orchestrator/reorder.ts`) puts the run's shots in it, keeps every line's words and facts, and shares a line's words out again over its photos where it gained or lost one. Marks go by the photo's new place.
+- "Write the lines again for this order": a new board command `retell` (`mac.ts`, `mac-report.ts`): the Mac runs `--steps retell`, never `--regroup`, and opens the next version for a person to read. A film put in order by a person is marked so (`retold.regroup: false`), and a later send-back does not put it together by kind.
+- The seconds on a board were the clips' plain sum: Ridge Mill read "101" and runs 89. Now less the crossfades.
+
+**Decisions**
+- The lines are not written again by themselves when a photo moves: he may only want another opening picture, and lines he has read would change. The page says when the film opens on another line than it did, and offers the rewrite.
+- A community's boards only: a city's and a metro area's lines carry figure cards tied to their pictures.
+
+**Tested**: over the 24 boards waiting, read only: nothing changes when nothing is moved; each of the 610 photos made first in turn, the film's length moves by 3.8 s at most. In Chrome with three of those boards on a throwaway page: dragging, tapping, both pages, a reload, a swipe that scrolls and a held finger that drags.
+
+**Remaining risks**: a film at ninety seconds can come out a few over after a move; nothing stops it.
+
+**Next steps**: his answers on the ten, then the other 580.
+
 ## 2026-12-28 07:13 UTC — phase1391: the films on show told again by `lines.retell` v9 — ten cut off air for the owner to watch (`/demos/retell-v9-ten`); the other 580 wait for his word
 
 **Objective**: owner: 「根据最新的进展 开始重跑已经上线的所有的community的台词和编排 先给我总结现在管线的状态和版本然后出计划」. The plan he answered: ten films first, off air; once he has passed them the other 580 are told, cut and put on show by themselves (「可以」), what fails a check going to a board on /review; the 43 remade on the 27th start from the film they had before that day (「可以」); Stream is cleared of replaced films when it is nearly full (「快满了就把旧的删一删」).

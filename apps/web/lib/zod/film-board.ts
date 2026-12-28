@@ -5,12 +5,29 @@ import { OWN_LINES_PRINTED, OWN_LINE_PRINTED_MAX } from '@/lib/communities/own-l
 import { MARK_REASONS } from '@/lib/review/board-view';
 import { z } from 'zod';
 
+/**
+ * A community board's photographs as the reviewer put them (`lib/review/order.ts`):
+ * its lines in order, each with the photographs under it. The marks' positions
+ * are in this order.
+ */
+const order = z
+  .array(
+    z.object({
+      line: z.number().int().min(0).max(199),
+      photos: z.array(z.string().uuid()).min(1).max(200),
+    }),
+  )
+  .min(1)
+  .max(200)
+  .optional();
+
 export const boardActionBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('hold') }),
   z.object({ action: z.literal('release') }),
-  z.object({ action: z.literal('pass') }),
+  z.object({ action: z.literal('pass'), order }),
   z.object({
     action: z.literal('send-back'),
+    order,
     marks: z
       .array(
         z.object({
@@ -33,5 +50,6 @@ export const boardActionBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('retry') }),
   z.object({ action: z.literal('too-few') }),
   z.object({ action: z.literal('reopen') }),
+  z.object({ action: z.literal('retell'), order }),
 ]);
 export type BoardActionBody = z.infer<typeof boardActionBody>;

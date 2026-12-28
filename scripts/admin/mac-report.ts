@@ -602,6 +602,8 @@ async function runCommand(id: number): Promise<void> {
  *   resource  a community board marked "Too few photos" (phase1049): research
  *           anew through `plan` on a new run; more shots inside the community
  *           → a new board, none → the board waits for photos
+ *   retell  a community board whose lines are to be written again over its
+ *           photos in the order they stand (phase1392) → a new board
  * A failure is written on the board, which keeps its place in the queue with
  * Try again (of the part that failed: the board is `rendering` or `live`).
  */
@@ -672,7 +674,7 @@ async function runBoardCommand(
       : board.run_id;
   const live = ['film:review', 'live', slug];
   const args =
-    target === 'replan' || target === 'resource' || target === 'render'
+    target === 'replan' || target === 'resource' || target === 'render' || target === 'retell'
       ? boardTourArgs(target, { slug, city, runId: planRun, boardId: board.id })
       : live;
   /** Runs one command; what stopped it, or null when it went through. */
@@ -764,6 +766,17 @@ async function runBoardCommand(
       board.passed_by && next.photo_ids.every((id: string) => board.photo_ids.includes(id));
     if (stands) await passBoard(db, next.id, board.passed_by as string, cmd.requested_by);
     await finish(true, `board v${next.version}${stands ? ', passed as before' : ''}`);
+    return;
+  }
+  if (target === 'retell') {
+    const next = await openBoard(
+      db,
+      board.kind,
+      placeId,
+      board.run_id,
+      `Lines written again over the photos in the order of version ${board.version}. Nobody has read them yet.`,
+    );
+    await finish(true, `board v${next.version}: told again`);
     return;
   }
   if (target === 'render') {

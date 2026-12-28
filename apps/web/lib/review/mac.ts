@@ -16,6 +16,7 @@ const STATE_FOR: Record<(typeof BOARD_COMMANDS)[number], string> = {
   render: 'rendering',
   live: 'live',
   resource: 'fixing',
+  retell: 'fixing',
 };
 
 export interface AskedBoard {
@@ -23,6 +24,7 @@ export interface AskedBoard {
     id: string;
     kind: BoardKind;
     run_id: string;
+    version: number;
     photo_ids: string[];
     created_at: string;
     note: string | null;
@@ -42,7 +44,7 @@ export async function askedBoard(
   const { data: board } = await sb
     .from('film_boards')
     .select(
-      'id, kind, community_id, city_id, metro_area_id, run_id, state, photo_ids, created_at, note, passed_by',
+      'id, kind, community_id, city_id, metro_area_id, run_id, version, state, photo_ids, created_at, note, passed_by',
     )
     .eq('id', parsed.data.boardId)
     .maybeSingle();
@@ -60,8 +62,12 @@ export async function askedBoard(
     .maybeSingle();
   const slug = (place as { slug?: string } | null)?.slug ?? '';
   if (!SLUG.test(slug)) return { refused: 'refused: the place has no usable slug' };
-  const { id, run_id, photo_ids, created_at, note, passed_by } = board;
-  return { board: { id, kind, run_id, photo_ids, created_at, note, passed_by }, slug, placeId };
+  const { id, run_id, version, photo_ids, created_at, note, passed_by } = board;
+  return {
+    board: { id, kind, run_id, version, photo_ids, created_at, note, passed_by },
+    slug,
+    placeId,
+  };
 }
 
 /**
@@ -73,7 +79,7 @@ export async function askedBoard(
  * the pass and the film could differ from the board.
  */
 export function boardTourArgs(
-  target: 'replan' | 'resource' | 'render',
+  target: 'replan' | 'resource' | 'render' | 'retell',
   of: {
     slug: string;
     /** Made the city film's way: a city's board, or a metro area's. */
@@ -86,6 +92,9 @@ export function boardTourArgs(
   if (target === 'replan') {
     return ['tour', of.slug, '--run', of.runId, '--steps', 'plan', '--keep-board', of.boardId];
   }
+  // New lines over the photographs as they stand (phase1392): never `--regroup`,
+  // a person has put them in order.
+  if (target === 'retell') return ['tour', of.slug, '--run', of.runId, '--steps', 'retell'];
   if (target === 'resource') {
     return [
       'tour',
