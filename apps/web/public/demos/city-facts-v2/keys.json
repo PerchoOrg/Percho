@@ -1,0 +1,984 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Walk or bike across the river to Duluth"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "Fulton's lowest city property tax rate"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "Walk under a busy road to Town Center"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "Find brick homes on winding streets"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "meg5",
+    "side": "good",
+    "line": "Look in Ocee for smaller neighborhoods"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "meg6",
+    "side": "good",
+    "line": "Two places to launch a tube or kayak"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "meg7",
+    "side": "good",
+    "line": "Walk past a working farm in Shakerag"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew1",
+    "side": "watch",
+    "line": "No MARTA bus or train stops in town"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "A Duluth address can be in Johns Creek"
+   },
+   {
+    "n": 10,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "The worst traffic is by Medlock's shops"
+   },
+   {
+    "n": 11,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "Autrey Mill has no shopping center"
+   },
+   {
+    "n": 12,
+    "v": "merged",
+    "id": "mew5",
+    "side": "watch",
+    "line": "McGinnis Ferry Road work runs into 2028"
+   },
+   {
+    "n": 13,
+    "v": "merged",
+    "id": "mew6",
+    "side": "watch",
+    "line": "You hire your own trash collector"
+   },
+   {
+    "n": 14,
+    "v": "merged",
+    "id": "mew7",
+    "side": "watch",
+    "line": "Abbotts Bridge Road has lane shifts"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Fulton’s lowest city property tax rate"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "Walk or bike under Medlock Bridge Road"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Walk across the river to Duluth"
+   },
+   {
+    "n": 18,
+    "v": "tight",
+    "id": "tig4",
+    "side": "good",
+    "line": "Older homes near shops in parts of the city"
+   },
+   {
+    "n": 19,
+    "v": "tight",
+    "id": "tig5",
+    "side": "good",
+    "line": "Dinner and groceries in one stop"
+   },
+   {
+    "n": 20,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "About 100,000 cars a day at one crossroads"
+   },
+   {
+    "n": 21,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "Most homes date to 1980–2000"
+   },
+   {
+    "n": 22,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "Few places to shop in parts of the city"
+   },
+   {
+    "n": 23,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "McGinnis Ferry Road is being widened"
+   },
+   {
+    "n": 24,
+    "v": "tight",
+    "id": "tiw5",
+    "side": "watch",
+    "line": "Your ZIP code can point to another city"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Walk from downtown to Avalon"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "At 70, you may owe no city property tax"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "Live among the shops at Avalon"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "Bike through the woods for 12 miles"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "meg5",
+    "side": "good",
+    "line": "A $45,000 break on your home's tax value"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "meg6",
+    "side": "good",
+    "line": "Residents pay half at Wills Park Pool"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "meg7",
+    "side": "good",
+    "line": "Borrow a city bike free for an hour"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew1",
+    "side": "watch",
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "Old Milton Parkway roadwork runs to 2029"
+   },
+   {
+    "n": 10,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "A higher city tax rate than Johns Creek"
+   },
+   {
+    "n": 11,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "Georgia 400 loses a rush-hour lane"
+   },
+   {
+    "n": 12,
+    "v": "merged",
+    "id": "mew5",
+    "side": "watch",
+    "line": "You can't opt out of city trash pickup"
+   },
+   {
+    "n": 13,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Walk to dinner downtown or at Avalon"
+   },
+   {
+    "n": 14,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "A $45,000 break on your home's tax value"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Bike 8 wooded miles along Big Creek"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tig4",
+    "side": "good",
+    "line": "At 70, you may owe no city property tax"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tig5",
+    "side": "good",
+    "line": "Avalon has houses as well as townhomes"
+   },
+   {
+    "n": 18,
+    "v": "tight",
+    "id": "tig6",
+    "side": "good",
+    "line": "Hear a concert from a lawn of 5,000"
+   },
+   {
+    "n": 19,
+    "v": "tight",
+    "id": "tig7",
+    "side": "good",
+    "line": "Borrow a bike free for the first hour"
+   },
+   {
+    "n": 20,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 21,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "GA 400 roadwork is planned overnight"
+   },
+   {
+    "n": 22,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "The new MARTA stops will be for buses"
+   },
+   {
+    "n": 23,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "GA 400 lane closure near Windward Parkway"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Live above the shops at Town Center"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "Bike four miles through woods and wetlands"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "Look north for a house with a big yard"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "City residents get first pick of garden plots"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "meg5",
+    "side": "good",
+    "line": "A new city tax break for homeowners"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "meg6",
+    "side": "good",
+    "line": "Walk through the woods to the playground"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "mew1",
+    "side": "watch",
+    "line": "A Suwanee address can be outside the city"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "Traffic backs up getting onto I-85"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "Expect a second property tax bill"
+   },
+   {
+    "n": 10,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "Parts of the city use septic tanks"
+   },
+   {
+    "n": 11,
+    "v": "merged",
+    "id": "mew5",
+    "side": "watch",
+    "line": "You arrange your own trash pickup"
+   },
+   {
+    "n": 12,
+    "v": "merged",
+    "id": "mew6",
+    "side": "watch",
+    "line": "Old Town homes sit along the railroad"
+   },
+   {
+    "n": 13,
+    "v": "merged",
+    "id": "mew7",
+    "side": "watch",
+    "line": "New I-85 ramps favor Atlanta trips"
+   },
+   {
+    "n": 14,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Bike to Town Center along the creek"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "Buy a townhome beside downtown shops"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Walk under the tracks to the library"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tig4",
+    "side": "good",
+    "line": "Look in Old Town for an older house"
+   },
+   {
+    "n": 18,
+    "v": "tight",
+    "id": "tig5",
+    "side": "good",
+    "line": "Walk through a public fruit orchard"
+   },
+   {
+    "n": 19,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "A Suwanee address can be outside Gwinnett"
+   },
+   {
+    "n": 20,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "The city sends a second property tax bill"
+   },
+   {
+    "n": 21,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "Traffic backs up at the turn onto I-85"
+   },
+   {
+    "n": 22,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "Old Town homes sit beside the railroad"
+   },
+   {
+    "n": 23,
+    "v": "tight",
+    "id": "tiw5",
+    "side": "watch",
+    "line": "The Route 50 bus skips Sundays"
+   },
+   {
+    "n": 24,
+    "v": "tight",
+    "id": "tiw6",
+    "side": "watch",
+    "line": "The creek trail can flood after rain"
+   },
+   {
+    "n": 25,
+    "v": "tight",
+    "id": "tiw7",
+    "side": "watch",
+    "line": "A safer bike crossing is still years away"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Your city tax value stays frozen"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "Bike from Kennesaw Mountain to the Square"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "Picnic at free concerts on the Square"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "Find porch-front cottages near the Square"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "meg5",
+    "side": "good",
+    "line": "One bus gets you to Atlanta's trains"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "meg6",
+    "side": "good",
+    "line": "Park free for dinner on the Square"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "Freight trains stop downtown traffic"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "Some historic homes need a makeover OK"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "City schools can cost outsiders $1,500"
+   },
+   {
+    "n": 10,
+    "v": "merged",
+    "id": "mew5",
+    "side": "watch",
+    "line": "The school tax break stops at one acre"
+   },
+   {
+    "n": 11,
+    "v": "merged",
+    "id": "mew6",
+    "side": "watch",
+    "line": "Lane closures near Kennestone Hospital"
+   },
+   {
+    "n": 12,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Bike from the Square to Kennesaw Mountain"
+   },
+   {
+    "n": 13,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "Lower property tax rates than next door"
+   },
+   {
+    "n": 14,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Bigger lots just north of the Square"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tig4",
+    "side": "good",
+    "line": "Marietta can freeze your home's tax value"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tig5",
+    "side": "good",
+    "line": "Picnic at free concerts on Marietta Square"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tig6",
+    "side": "good",
+    "line": "A new walk toward the Square from West Dixie"
+   },
+   {
+    "n": 18,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "A Marietta address can be outside the city"
+   },
+   {
+    "n": 19,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "Parts of the city need approval for fences"
+   },
+   {
+    "n": 20,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "City schools can cost outsiders $1,500"
+   },
+   {
+    "n": 21,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "The Square's grocery store announced a closure"
+   },
+   {
+    "n": 22,
+    "v": "tight",
+    "id": "tiw5",
+    "side": "watch",
+    "line": "Street parking on the Square tops out at 2 hours"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Most of Milton requires acre-sized lots"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "Walk to dinner in downtown Crabapple"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "At 70, you could pay no city property tax"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "Ride your horse through Birmingham Park"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "meg5",
+    "side": "good",
+    "line": "Look in Deerfield for lakeside townhomes"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "meg6",
+    "side": "good",
+    "line": "A new path to Big Creek Greenway is approved"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "meg7",
+    "side": "good",
+    "line": "Residents pay less at the city pool"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew1",
+    "side": "watch",
+    "line": "An acre often comes with a septic tank"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "Highway 9 widening waits until after 2030"
+   },
+   {
+    "n": 10,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "Milton still has 13 miles of gravel roads"
+   },
+   {
+    "n": 11,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "You hire your own trash collector"
+   },
+   {
+    "n": 12,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Most of Milton has a one-acre minimum"
+   },
+   {
+    "n": 13,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "Lower city tax rate than both neighbours"
+   },
+   {
+    "n": 14,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Walk from dinner to a pond in Crabapple"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tig4",
+    "side": "good",
+    "line": "Ride a horse through woods or meadows"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tig5",
+    "side": "good",
+    "line": "At 70, you could owe no city home tax"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tig6",
+    "side": "good",
+    "line": "Golf carts are legal on some streets"
+   },
+   {
+    "n": 18,
+    "v": "tight",
+    "id": "tig7",
+    "side": "good",
+    "line": "Even rural Birmingham has a Publix"
+   },
+   {
+    "n": 19,
+    "v": "tight",
+    "id": "tig8",
+    "side": "good",
+    "line": "Milton now has two exits on GA 400"
+   },
+   {
+    "n": 20,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "An acre often comes with a septic tank"
+   },
+   {
+    "n": 21,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "Highway 9 widening will wait until 2030+"
+   },
+   {
+    "n": 22,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "Crabapple isn't the main shopping area"
+   },
+   {
+    "n": 23,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "School traffic clogs Birmingham Highway"
+   },
+   {
+    "n": 24,
+    "v": "tight",
+    "id": "tiw5",
+    "side": "watch",
+    "line": "Walking to Publix can mean the roadside"
+   },
+   {
+    "n": 25,
+    "v": "tight",
+    "id": "tiw6",
+    "side": "watch",
+    "line": "Milton still has 13 miles of gravel roads"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "merged",
+    "id": "meg1",
+    "side": "good",
+    "line": "Bike 34 miles of trails from downtown"
+   },
+   {
+    "n": 2,
+    "v": "merged",
+    "id": "meg2",
+    "side": "good",
+    "line": "Catch the 116 bus on Main Street"
+   },
+   {
+    "n": 3,
+    "v": "merged",
+    "id": "meg3",
+    "side": "good",
+    "line": "Main Street is still a local gathering spot"
+   },
+   {
+    "n": 4,
+    "v": "merged",
+    "id": "meg4",
+    "side": "good",
+    "line": "Lower property taxes than Pine Lake"
+   },
+   {
+    "n": 5,
+    "v": "merged",
+    "id": "mew1",
+    "side": "watch",
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 6,
+    "v": "merged",
+    "id": "mew2",
+    "side": "watch",
+    "line": "Property taxes run higher than Stonecrest"
+   },
+   {
+    "n": 7,
+    "v": "merged",
+    "id": "mew3",
+    "side": "watch",
+    "line": "Residents want quieter trains"
+   },
+   {
+    "n": 8,
+    "v": "merged",
+    "id": "mew4",
+    "side": "watch",
+    "line": "Sidewalks fall short in parts of the city"
+   },
+   {
+    "n": 9,
+    "v": "merged",
+    "id": "mew5",
+    "side": "watch",
+    "line": "Residents want more grocery choices"
+   },
+   {
+    "n": 10,
+    "v": "tight",
+    "id": "tig1",
+    "side": "good",
+    "line": "Bike from downtown to Arabia Mountain"
+   },
+   {
+    "n": 11,
+    "v": "tight",
+    "id": "tig2",
+    "side": "good",
+    "line": "Catch a bus to the train on Main Street"
+   },
+   {
+    "n": 12,
+    "v": "tight",
+    "id": "tig3",
+    "side": "good",
+    "line": "Lower property tax than Stone Mountain"
+   },
+   {
+    "n": 13,
+    "v": "tight",
+    "id": "tiw1",
+    "side": "watch",
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 14,
+    "v": "tight",
+    "id": "tiw2",
+    "side": "watch",
+    "line": "Trains run right through downtown"
+   },
+   {
+    "n": 15,
+    "v": "tight",
+    "id": "tiw3",
+    "side": "watch",
+    "line": "City property tax rose in 2026"
+   },
+   {
+    "n": 16,
+    "v": "tight",
+    "id": "tiw4",
+    "side": "watch",
+    "line": "Sidewalks fall short in parts of the city"
+   },
+   {
+    "n": 17,
+    "v": "tight",
+    "id": "tiw5",
+    "side": "watch",
+    "line": "Detached houses are a minority here"
+   }
+  ]
+ }
+]

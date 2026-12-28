@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 04:12 UTC — phase1377: demo — the merged ask for a city's facts on the same six cities, and the same ask with one sentence more (`/demos/city-facts-v2`); nothing kept
+
+**Objective**: owner on `/demos/city-facts-v1`, of my advice to make one ask of the two: 「好」, and of running it on the same six: 「跑」. The third point, five a side in place of eight, he did not answer: it stays at eight.
+
+**Actions** (session notes `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-merged.txt`: my ask of phase1376 with two things of Codex's. Its first question as a question of its own ("WHICH PART OF IT WOULD I LOOK IN?": the choices a buyer has by part of town, the parts by the names people use), held above the subdivision in so many words ("A part is a side of town or a district that many neighbourhoods share, never one subdivision"); my question of the lines that cut a city keeps the lines alone. And its test in "what earns a line": put the next city's name in the line. Seven questions, eight a side.
+- `trial.mts` (`OUT=trial2.json V=merged`): ask and check on the six. `judge2.mts`: the merged page blind against each of the two it was made from, four times a city.
+- Seeing what came back, one more run I was not asked for: `prompt-tight.txt` = the merged ask + one sentence of Codex's that the merge had left behind ("the chores of setting up house, small savings, routine rules, one-off disruptions" earn no line); `trial3.json`, `judge3.mts` (against the merged, blind). Shown to him as a second column, said to be mine and unasked.
+- `build2.py` + `page2.html` → the page: both columns for each city with 「不要」, the first round's two asks folded under them, a choice a city, a choice of five or eight a side; lines from the sixth on are marked.
+
+**What came back**
+- Merged: 70 facts (11.7 a city). Blind against Codex's ask 21 of 24 (five cities, one even); against mine 12–12 (Suwanee, Lithonia, Alpharetta to the merged; Johns Creek, Marietta, Milton to mine). The parts of a city are there, one to three lines a city (Autrey Mill and Ocee, Suwanee North, Deerfield, the Church-Cherokee district), and none is a single subdivision's.
+- The small things are still there: about 10 of the 70 by a count of words (who hauls the trash in four cities of six, first pick of garden plots, a resident's price at the pool, a bike share, lane closures), five of them within the first five of a side. The next-city test does not stop them: they do differ from city to city, and nobody chooses by them.
+- With the sentence: 66 facts, about 2 small ones, no trash line in any city. Blind against the merged it LOST, 7 of 24 (two cities to four). The judge's reasons name what one search found and the other did not (a tax comparison, MARTA), and count the trash line as a merit; I do not read it as the sentence doing harm, and say so on the page as my reading, his to judge.
+- Check, both columns: 137 read, 6 put right, 1 dropped, 7 pages would not open. An ask ~30k tokens, a check ~14k.
+
+**Decisions**
+- Five a side: my advice of phase1376 is taken back on the page. Half the merged ask's small lines sit inside the first five, so a cap does not remove them; with the sentence, what stands from the sixth line on is mostly worth having. Eight stays unless he says five.
+- Not done, told to him: asking each city twice and merging. Three asks of one city found different things (Marietta's tax rates beside its neighbours': in the first round and with the sentence, not in the merged; Johns Creek's "no MARTA": merged yes, with the sentence no). That is the search, not the wording.
+
+**Learnings**: a blind judge of two pages mostly measures which search was luckier, once the asks are this close; a count of the thing he objects to says more. A test of "would it read as well of the next city" passes every small thing that happens to differ.
+
+**Next steps**: his line (「城市 facts 合成版 v2 | 每边: … | slug: 选 … 不要 n,n | 总评: …」; numbers → `keys.json`). Then: the chosen ask into `wider-facts.ts` with a `city.facts` version row in English and Chinese, the check as a step of a city's ask as it is of a community's, the 55 cities on show asked on his count (about 45k tokens each with the check, some 2.5M, ~4% of a Codex week), the 47 facts of the first ask replaced as each city is asked. City facts are on /review only: a city's page printing them is its own piece of work, on his word. Areas after.
+
 ## 2026-12-28 03:46 UTC — phase1376: demo — a city's facts asked two new ways, Codex's own ask and Claude's, on six cities (`/demos/city-facts-v1`); nothing kept, the first ask still on main
 
 **Objective**: owner, of the city and area facts he had refused on 2026-12-25 (「太细枝末节 对moving无关痛痒」) and set aside for a thread of their own: 「现在做 先做city 你让codex来做一版 然后自己再做一版 拿几个city测试」. So: two new asks for a CITY's facts, one designed by Codex and one written by me, tried on a few cities for him to read. Areas wait.
