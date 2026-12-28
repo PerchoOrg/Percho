@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 05:04 UTC — phase1379: demo — a city's facts with school figures, work, and crime as the FBI counts it, on the same six cities (`/demos/city-facts-v4`); nothing kept
+
+**Objective**: owner's answers on `/demos/city-facts-v3`. Schools: 「可以不说好坏但是可以展示一些公开的数据侧面反映好坏？」. Flood zones, storms, a dam, crash spots: 「没意思」. Of "no crime, no safe": 「有咩有什么数据可以展示的 不直接说好坏」, and of crime in Facts: 「要放 但是你要注意别碰线」. The three questions: 「留」. Which part of a city goes to which school: 「不用」. Eight a side: 「先全部保留 8？」 — kept. Asking each city twice: not answered, not done.
+
+**Actions** (session notes `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-four.txt` = phase1378's ask with two questions rewritten. 8: public figures a buyer can judge by, from the state's education department or the district (test results, SAT or ACT averages, courses for college credit, pupils to a teacher, spending per pupil, schools over capacity), each with its year and the state's figure beside it, "the figure speaks", never a figure of who the pupils are, never which part of the city goes to which school; then how the schools work, as before. 10: what the public figures say of crime and policing — the city as a whole, official counts only (the FBI, the state's bureau, the department's yearly report, the city's own survey), never a word of ours for it, never a part of the city, an incident or who; the hazards are gone. "How good the schools are" and "how safe it is; crime" left the not-facts paragraph.
+- `trial.mts`: a fact of question 10 is held to every rule of `cleanOwnLines` but the one that refuses the words "crime" and "safety" (masked for the call, put back after). In production that rule would need the same door, for a city's fact of that question only.
+- `OUT=trial5.json V=four` ask and check on the six; `zh.mts`; `fbi.json`: violent crime for each 100,000 residents in 2025 from the FBI's Crime Data Explorer for the three cities the Safety tile does not have yet (Marietta `GA0330300`, Milton `GA0605700`, Lithonia `GA0440700`; four calls on the public key, to files in the scratch folder), beside the three it has (`city-crime.json`). `build4.py` + `page4.html` → the page.
+
+**What came back**
+- Schools, 7 facts, a figure in five cities of six: SAT averages by high school beside the state's (Johns Creek High 1218 and Northview 1268 against Georgia's 1030; Innovation Academy 1281; North Gwinnett High 1165; Marietta City Schools 1092), Lithonia High at 103% of its capacity; Milton none this time. Work 4. Two of the school figures stand among a side's first two.
+- Crime by the ask's own search: ONE fact in six cities (Marietta, from the department's 2025 report: property offences down 36% in five years). Searching does not find these figures.
+- Crime from the FBI: all six have a full year. Per 100,000: Milton 34, Johns Creek 40, Suwanee 131, Alpharetta 220, Marietta 291, Lithonia 390; Georgia 305, the country 330.
+- 63 facts in all (Johns Creek 8 where the round before had 14: the search again). Check: 64 read, 3 put right, 1 dropped. ~34k tokens an ask, ~14k a check.
+
+**Proposed to him, nothing decided**
+- The crime line is WRITTEN BY CODE from the FBI's count, one sentence for every city ("Violent crime: 40 per 100,000 residents" / "<Department>'s count for 2025, as reported to the FBI. Georgia's figure was 305, the country's 330."), not searched and not worded by a model. It shows a number: that takes back 「不显示具体数量」 of 2026-11-24, so it needs his yes.
+- How it keeps off the line, as told to him: the whole city only; the department's count as the FBI has it; the figure and the state's, no adjective; the same sentence for every city; nothing of who.
+- Told to him as open: which list it goes under is itself a judgement (now: under the state's figure → Good to know, over → Trade-off, the same rule for all); a very small city's rate jumps (Lithonia, some 2,600 people: 390 is about ten reports a year) — a note, or no line, for such a city is his to say; violent crime only is my advice (Suwanee's property rate is two thirds over the state's for shop theft over a small population).
+
+**Next steps**: his line (「城市 facts 第四版 v4 | …」; numbers → `keys.json`) and his answers: the number shown or not, violent only, small cities, the school figures. Then the ask into `wider-facts.ts` with a `city.facts` version row, the crime line as a step of its own beside `city:crime` (ORIs for every city with a department), the 55 on his count.
+
 ## 2026-12-28 04:46 UTC — phase1378: demo — a city's facts with schools, work and risks among the questions, on the same six cities (`/demos/city-facts-v3`); nothing kept
 
 **Objective**: owner, having looked at `/demos/city-facts-v2`: 「没看到关于安全 学区 工作等相关的」. He is right, and the cause is the ask: both asks of phase1376 say, under "not facts", how good the schools are and how safe a place is (the page's Safety and Schools tiles have ratings; the standing rules are never "safe", crime in words only and on the tile), and neither asks about work at all — that one I left out.
