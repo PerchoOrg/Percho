@@ -30,17 +30,42 @@ describe('buildCityResearchPrompt', () => {
       expect(prompt).not.toContain(`"${field}"`);
     }
   });
-  it("asks for the city's telling, and says how other cities' films open (phase896)", () => {
-    const told = buildCityResearchPrompt(johnsCreek, [
-      { city: 'Roswell', opening: 'Roswell began at a mill on Vickery Creek.' },
+  it('asks for the places and the direction alone (version 3)', () => {
+    // What the city's Facts and its figures are asked for by themselves.
+    for (const gone of [
+      'STORYTELLING',
+      'LIVING TRADE-OFFS',
+      'RESIDENTIAL CHARACTER',
+      '"storytelling"',
+      '"tradeoffs"',
+      '"residential_character"',
+      '"school_context"',
+      '"comparison_cities"',
+      '"skipped"',
+      '"location_scope"',
+      '"operating_status"',
+      '"event_timing"',
+      '"buyer_relevance"',
+      'how it got its name',
+    ]) {
+      expect(prompt).not.toContain(gone);
+    }
+    expect(prompt).toContain('Do not research or report them here.');
+    expect(prompt).toContain('Describe the city as it is to live in today.');
+  });
+  it('numbers its steps one to seven, none missing', () => {
+    expect([...prompt.matchAll(/^STEP (\d+) — /gm)].map((m) => m[1])).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
     ]);
-    expect(told).toContain('STEP 10 — STORYTELLING');
-    expect(told).toContain('"storytelling"');
-    expect(told).toContain('* Roswell: Roswell began at a mill on Vickery Creek.');
-    expect(prompt).not.toContain('{{OTHERS}}');
   });
   it('keeps the evidence, the film priorities and the takeaways', () => {
-    for (const field of ['quote', 'film_priority', 'visual_hook', 'three_takeaways', 'tradeoffs']) {
+    for (const field of ['quote', 'film_priority', 'visual_hook', 'three_takeaways']) {
       expect(prompt).toContain(`"${field}"`);
     }
   });

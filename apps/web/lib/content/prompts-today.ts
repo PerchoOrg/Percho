@@ -340,11 +340,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   tag: () => all(SYSTEM),
   curate: () => all(CURATOR_PROMPT),
   'city.research': () =>
-    all(
-      buildCityResearchPrompt({ name: 'Milltown', state: 'GA', lat: 34, lng: -84 }, [
-        { city: 'Oldtown', opening: 'Oldtown began at a ferry.' },
-      ]),
-    ),
+    all(buildCityResearchPrompt({ name: 'Milltown', state: 'GA', lat: 34, lng: -84 })),
   'city.known': () =>
     all(
       buildCityKnownPrompt({ name: 'Milltown', state: 'GA' }),

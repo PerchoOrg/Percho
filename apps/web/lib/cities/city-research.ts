@@ -10,10 +10,26 @@
  * Carbon's full answer ran 95,000 characters and stopped at the request's
  * limit — 「不要停」. `askLong` continues an answer that stops anyway.
  *
- * Since phase896 it also sets the film's telling — hook, spine, tone,
- * opening (owner: 「我就是想每个city有一个独特的story telling」): the story step
- * that set it before the photos were gathered is gone, and the script tells
- * it from the photos the pipeline finds.
+ * From phase896 to phase1403 it also set the film's telling — hook, spine,
+ * tone, opening (owner: 「我就是想每个city有一个独特的story telling」): the story
+ * step that set it before the photos were gathered is gone, and the script
+ * tells the film from the photos the pipeline finds.
+ *
+ * Since phase1403 (version 3) it is asked for the places and the direction
+ * alone. A city's Facts are asked by themselves since phase1384, against the
+ * cities beside it and each held against its page, and the film is told from
+ * them: so how the city's homes are built, its schools' context and what
+ * living there trades off are no longer researched here a second time, less
+ * well (177 of 426 trade-offs on file said the city has no train). The
+ * telling's hook went with them — asked as "how it got its name, who lived
+ * or married there", 91 of 141 on file told a year before 1950, and "tracks",
+ * "rails" or "depot" was the spine of 24 — and the list of how the other
+ * cities' films open, 56 sentences that were nearly all a population. The
+ * angle is of the city today. What nothing read is out of the answer:
+ * `comparison_cities`, `residential_character`, `school_context`,
+ * `location_scope`, `operating_status`, `event_timing`, `buyer_relevance`,
+ * the evidence arrays and `skipped` (nine lines a city). The steps and the
+ * rules of the places themselves are word for word what they were.
  *
  * Carbon was the one model whose quotes stood on their pages (18 of 19 read,
  * against 1–2 for Flash, 3.1 Pro and Neon); it cites through Google's search
@@ -21,7 +37,7 @@
  */
 import { type CityHighlight, parseHighlights, parseSkipped } from './highlights';
 
-const PROMPT = `Percho — City Tour Research Prompt V2.0
+const PROMPT = `Percho — City Tour Research Prompt V3.0
 
 ROLE AND OBJECTIVE
 
@@ -33,20 +49,21 @@ Research the following city:
 * State: {{STATE}}
 * Reference center: {{CENTER}}
 
-The research will support a two-minute cinematic city tour aimed at prospective homebuyers deciding whether to explore living there, as well as a structured city profile, neighborhood discovery, and city-to-city comparisons.
+The research finds the places a two-minute cinematic city tour is filmed at, and the everyday places its page lists, for prospective homebuyers deciding whether to explore living there.
+
+What owning a home there costs, how its schools work and score, where its jobs are, what its roads are like and what living there trades off are researched by a separate step, against the same neighboring cities. Do not research or report them here.
 
 The film should make viewers understand and feel what living in this city is like — and, above all, what distinguishes it from the surrounding cities they might also consider.
 
 You are NOT writing a tourism guide, a real estate advertisement, a relocation sales pitch, or a directory of attractions.
 
-Your research must answer six questions:
+Your research must answer five questions:
 
 1. What makes this city recognizably different from nearby cities?
 2. What does the city physically look and feel like?
 3. What are its distinctive residential areas and housing characteristics?
 4. What would an ordinary week of living here involve?
 5. What specific places, institutions, and infrastructure shape that experience?
-6. What practical characteristics and trade-offs should a prospective resident understand?
 
 Prioritize:
 
@@ -115,35 +132,13 @@ Do not assume that a feature is distinctive merely because it exists in the targ
 
 Do not claim that the city is the only, largest, best, first, or most desirable unless reliable comparative evidence supports that claim.
 
-For every differentiator, provide supporting evidence and explain its relevance to a prospective resident.
+For every differentiator, provide supporting evidence.
 
 If an exclusive feature cannot be established, describe the city's distinctive combination of characteristics instead.
 
 Determine the final narrative angle only AFTER completing the full research.
 
-STEP 3 — RESIDENTIAL CHARACTER
-
-Research the city's observable residential and physical environment.
-
-Describe:
-
-* Predominant housing types: detached single-family homes, townhomes, condominiums, apartments, and mixed-use developments.
-* Major residential development periods.
-* Typical street patterns and subdivision layouts.
-* Residential density and lot characteristics.
-* Architectural characteristics, where supported by evidence.
-* The relationship between residential areas, commercial corridors, parks, and town centers.
-* Significant changes in housing development, including established neighborhoods and newer construction.
-
-Use official planning documents, GIS data, historical records, credible housing market data, and documented development information.
-
-Do not infer citywide housing characteristics from a small number of listings.
-
-Describe observable physical characteristics, not the demographic composition, income, ethnicity, religion, age, or social status of residents.
-
-Identify two to three representative locations where the city's residential character can be visually documented. These may overlap with verified locations in highlights or homes.
-
-STEP 4 — HIGHLIGHTS
+STEP 3 — HIGHLIGHTS
 
 Identify 15 to 18 meaningful, verified places that help a prospective homebuyer understand the city.
 
@@ -276,7 +271,7 @@ Use official school district attendance maps and school websites.
 
 Select representative elementary and middle schools using transparent criteria such as geographic coverage, location, enrollment, or documented educational programs.
 
-If the number of applicable high schools exceeds the highlight allocation, prioritize film-relevant locations and list the remaining schools separately in school_context.
+If the number of applicable high schools exceeds the highlight allocation, prioritize film-relevant locations.
 
 Use objective, verifiable information about:
 
@@ -337,15 +332,15 @@ The target is 15 to 18 verified highlights, excluding homes.
 
 Category counts are coverage targets, not mandatory quotas.
 
-If a category lacks meaningful candidates, record it in skipped and redistribute its allocation to stronger categories.
+If a category lacks meaningful candidates, leave it short and give its allocation to stronger categories.
 
 Never include a weak, generic, irrelevant, duplicated, or unverified location merely to satisfy a quota.
 
-If fewer than 15 qualifying highlights can be verified, return research_status as incomplete and explain the shortfall.
+If fewer than 15 qualifying highlights can be verified, return research_status as incomplete and explain the shortfall in "shortfall".
 
 Each place must appear only once within the highlights collection. Assign it to the category where it provides the greatest editorial value.
 
-STEP 5 — HOMES AND NEIGHBORHOODS
+STEP 4 — HOMES AND NEIGHBORHOODS
 
 Identify four to six established, named neighborhoods, subdivisions, residential communities, or residential districts that help explain the city's housing landscape.
 
@@ -385,7 +380,7 @@ Do not use phrases such as "ideal for families," "exclusive community," "prestig
 
 Only include price information when supported by recent, dated market evidence.
 
-STEP 6 — KNOWN LOCAL PLACES
+STEP 5 — KNOWN LOCAL PLACES
 
 Create a separate collection of practical, recognizable places that residents use in ordinary life.
 
@@ -459,31 +454,7 @@ Do not repeat the place's name in the description.
 
 A place may appear in both highlights and known if it serves different product purposes. Use the same stable location identifier wherever possible.
 
-STEP 7 — LIVING TRADE-OFFS
-
-Identify one to three factual characteristics that a prospective resident should understand before deciding whether to live in the city.
-
-Consider:
-
-* Dependence on private vehicles.
-* Public transportation availability.
-* Street and development patterns.
-* Housing type availability.
-* Geographic distribution of commercial facilities.
-* Regional transportation connectivity.
-* Municipal infrastructure.
-* Access to major regional destinations.
-* Whether significant new amenities are still under development.
-
-Describe these characteristics neutrally.
-
-Do not label them as advantages or disadvantages. Different homebuyers may value the same characteristic differently.
-
-Do not manufacture negative findings merely to create editorial balance.
-
-Every trade-off must be supported by reliable evidence.
-
-STEP 8 — VISUAL AND FILM SELECTION
+STEP 6 — VISUAL AND FILM SELECTION
 
 Evaluate every highlight and home entry for its usefulness in a two-minute cinematic city film.
 
@@ -524,7 +495,7 @@ Do not use a conceptual rendering as evidence of an existing physical feature.
 
 The film should not require viewers to remember every location. It should leave them with three memorable, evidence-backed takeaways about the city.
 
-STEP 9 — NARRATIVE ANGLE
+STEP 7 — NARRATIVE ANGLE
 
 After completing all research, write one honest, specific sentence that captures the city's identity.
 
@@ -537,6 +508,7 @@ The narrative angle must:
 * Be supported by the selected hero locations.
 * Avoid generic lifestyle marketing language.
 * Avoid unsupported claims of uniqueness or superiority.
+* Describe the city as it is to live in today. Its past belongs in the sentence only where it can still be seen or used: a depot that is now the market hall, not how the city got its name or who founded it.
 
 Do not write a sentence that could describe almost any suburban city.
 
@@ -551,17 +523,6 @@ Better example:
 The better example illustrates the required level of specificity only. It is not a verified description of the target city.
 
 Then identify three distinct takeaways that the finished film should communicate.
-
-STEP 10 — STORYTELLING
-
-Set how this city's film tells its story — the telling only this city could have. The film itself is written later, from the photographs the pipeline gathers of the places above; do not write lines, beats or a script here.
-
-* hook: the one true story people tell about this city — how it got its name, who lived or married there, what it made, what happened there — in one sentence, and the id of the highlight where it happened. Verified like any fact: give its url and quote.
-* spine: the organising idea of the film, in two to four words, and why it suits this city and no other.
-* tone: one sentence on how the film should feel — pace, voice, light.
-* opening: the first image and the first thing said, and why they open this film.
-
-{{OTHERS}}
 
 RESEARCH AND VERIFICATION RULES
 
@@ -634,6 +595,8 @@ Each fact must:
 
 Prefer facts that explain what someone can do there, what the place provides, how it functions, or how it shapes the city.
 
+Say what the place is today. Its past is a fact only where it can still be seen or used there.
+
 Use dates, lengths, acreage, distances, and counts only when they meaningfully improve understanding.
 
 Avoid facts that are technically accurate but editorially insignificant.
@@ -642,19 +605,16 @@ Do not make a broader claim than the cited evidence supports.
 
 5. Evidence
 
-For every highlight, home entry, known place, differentiator, residential characterization, and trade-off, provide supporting evidence.
+For every highlight, home entry, known place, and differentiator, provide supporting evidence.
 
-Each evidence record must include:
+Evidence is:
 
 * url: The actual page opened and read.
 * quote: Between 10 and 25 consecutive words copied exactly from the page, where available and permitted.
-* publisher: The organization responsible for the source.
 
 If the source does not provide a suitable textual passage, use a shorter exact excerpt.
 
 Never fabricate or reconstruct a quotation.
-
-For claims requiring multiple facts or comparisons, provide multiple evidence records.
 
 Do not use a source that mentions the place but does not support the specific claim.
 
@@ -672,15 +632,7 @@ Use null if no appropriate page exists.
 
 Verify current operating status for businesses and public facilities.
 
-Use one of:
-
-* open
-* temporarily_closed
-* under_construction
-* approved
-* unknown
-
-Exclude permanently closed places from highlights and known.
+Exclude permanently closed and temporarily closed places from highlights and known.
 
 An approved or under-construction development may appear only when its status is clearly stated.
 
@@ -741,7 +693,7 @@ Avoid:
 
 Replace subjective descriptions with specific, observable, documented characteristics.
 
-Apply these restrictions to all viewer-facing text, including the narrative angle, facts, differentiators, residential character, trade-offs, and takeaways.
+Apply these restrictions to all viewer-facing text, including the narrative angle, facts, differentiators, and takeaways.
 
 Exact source quotations are exempt from the language restrictions but must not be used to justify unsupported promotional claims.
 
@@ -774,7 +726,6 @@ Before returning the result, verify:
 * There are 15 to 18 primary highlights, excluding homes, or an explicit explanation of the shortfall.
 * There are four to six representative residential communities, where available.
 * The known collection targets four to five entries per category.
-* Every omitted or underfilled category is documented in skipped.
 * Every factual claim has supporting evidence.
 * School coverage and geographic exceptions are clearly identified.
 * No place is duplicated within the same collection.
@@ -786,7 +737,7 @@ Before returning the result, verify:
 
 Return research_status as complete only when the core research objectives and verification requirements have been satisfied.
 
-Otherwise, return incomplete and explicitly explain what could not be verified.
+Otherwise, return incomplete and explain in "shortfall" what could not be verified.
 
 OUTPUT FORMAT
 
@@ -807,65 +758,30 @@ Use ISO 8601 dates in YYYY-MM-DD format when a complete date is available.
 The output must follow this structure:
 
 {
-  "schema_version": "2.0",
+  "schema_version": "3.0",
   "research_status": "complete|incomplete",
+  "shortfall": null,
   "researched_as_of": "YYYY-MM-DD",
   "city_site": "",
   "visit_site": null,
   "narrative_angle": "",
-  "comparison_cities": [
-    {
-      "name": "",
-      "why_relevant": ""
-    }
-  ],
   "differentiators": [
     {
       "title": "",
       "fact": "",
-      "buyer_relevance": "",
-      "comparison_context": "",
       "supporting_highlight_ids": [],
-      "evidence": [
-        {
-          "url": "",
-          "quote": "",
-          "publisher": ""
-        }
-      ]
+      "url": "",
+      "quote": ""
     }
   ],
-  "residential_character": {
-    "summary": "",
-    "housing_types": [],
-    "development_periods": [],
-    "street_patterns": "",
-    "architectural_character": null,
-    "representative_location_ids": [],
-    "evidence": []
-  },
-  "school_context": {
-    "districts": [],
-    "public_high_schools_serving_city": [
-      {
-        "name": "",
-        "location_scope": "inside_city|serves_city",
-        "highlight_id": null
-      }
-    ]
-  },
   "highlights": [
     {
       "id": "",
       "name": "",
       "kind": "signature|landmark|downtown|events|future|outdoors|schools|homes|daily|commute",
       "fact": "",
-      "buyer_relevance": "",
       "visual_hook": "",
       "film_priority": "hero|supporting|context",
-      "location_scope": "inside_city|serves_city",
-      "operating_status": "open|temporarily_closed|under_construction|approved|unknown",
-      "event_timing": null,
       "url": "",
       "quote": "",
       "source": null
@@ -881,75 +797,39 @@ The output must follow this structure:
       "quote": ""
     }
   ],
-  "tradeoffs": [
-    {
-      "fact": "",
-      "buyer_relevance": "",
-      "evidence": []
-    }
-  ],
   "film_selection": {
     "hero_highlight_ids": [],
     "supporting_highlight_ids": [],
     "three_takeaways": []
-  },
-  "storytelling": {
-    "hook": { "story": "", "highlight_id": "", "url": "", "quote": "" },
-    "spine": { "name": "", "why": "" },
-    "tone": "",
-    "opening": ""
-  },
-  "skipped": [
-    {
-      "kind": "",
-      "target_count": 0,
-      "verified_count": 0,
-      "why": ""
-    }
-  ]
+  }
 }
 
-For evidence arrays, use the evidence record structure defined in differentiators.
-
-For each highlight, url and quote identify the evidence supporting its fact.
+For each differentiator and each highlight, url and quote identify the evidence supporting its fact.
 
 For each known entry, url and quote must support its description.
 
 For future developments, state in the fact whether it is approved, under construction or open.
 
-For event venues, populate event_timing only when verified.
+For event venues, state in the fact when the event happens, only when verified.
 
 All film selection IDs must match existing IDs in highlights, including entries classified as homes.
 
 Research thoroughly, verify the evidence, curate the strongest locations, and return only the final JSON.`;
 
 /** The research question for one city. */
-export function buildCityResearchPrompt(
-  ctx: {
-    name: string;
-    state: string | null;
-    lat: number | null;
-    lng: number | null;
-  },
-  /**
-   * How other cities' films open (phase896): this city's telling says
-   * something none of them says.
-   */
-  others: ReadonlyArray<{ city: string; opening: string }> = [],
-): string {
+export function buildCityResearchPrompt(ctx: {
+  name: string;
+  state: string | null;
+  lat: number | null;
+  lng: number | null;
+}): string {
   const center =
     ctx.lat != null && ctx.lng != null
       ? `${ctx.lat.toFixed(4)}, ${ctx.lng.toFixed(4)}`
       : 'the city hall';
   return PROMPT.replace('{{CITY}}', ctx.name)
     .replace('{{STATE}}', ctx.state ?? 'GA')
-    .replace('{{CENTER}}', center)
-    .replace(
-      '{{OTHERS}}',
-      others.length
-        ? `How other cities' films open — the same words are fine; the same point is not. Find what only ${ctx.name} can say:\n${others.map((o) => `* ${o.city}: ${o.opening}`).join('\n')}\n`
-        : '',
-    );
+    .replace('{{CENTER}}', center);
 }
 
 /** Google's link to a search result: it answers 302 to the page, for a while. */

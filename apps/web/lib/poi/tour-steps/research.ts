@@ -12,7 +12,6 @@ import {
   buildAreaResearchCheckPrompt,
   buildAreaResearchPrompt,
   checkedAreaResearch,
-  isAreaUnit,
   parseAreaResearch,
 } from '@/lib/cities/area-research';
 import { askLong, jsonIn } from '@/lib/cities/ask';
@@ -26,7 +25,6 @@ import { KIND_BUCKET } from '@/lib/cities/highlights';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import type { Json } from '@/lib/supabase/database.types';
 import { extractJsonObject } from '@/lib/utils/extract-json';
-import { parseCityProfile } from '@/lib/zod/city-profile';
 import { cityTablesOf, filmedAsCity } from './scope';
 import { type RunRow, type TourDb, asJson, bestEffortWrite, mustWrite } from './shared';
 
@@ -208,24 +206,9 @@ async function resolveRedirects(links: readonly string[]) {
 }
 
 async function cityResearch(
-  sb: TourDb,
   city: CitySearchArea,
 ): Promise<{ ok: boolean; text: string; error?: string; prompt: string }> {
-  // How the other cities' films open, so this one's telling is its own
-  // (phase896) — not another row of the same city's.
-  const { data: rows } = await sb
-    .from('cities')
-    .select('name, profile, geo_unit_id')
-    .neq('name', city.name)
-    .not('profile', 'is', null);
-  const others = (rows ?? []).flatMap((c) => {
-    // An area's film is not a city's (phase1262). Areas have their own table
-    // since phase1303; this keeps out a row left in `cities` from before it.
-    if (isAreaUnit(c.geo_unit_id)) return [];
-    const opening = parseCityProfile(c.profile)?.film.lines[0]?.say;
-    return opening ? [{ city: c.name, opening }] : [];
-  });
-  const prompt = buildCityResearchPrompt(city, others);
+  const prompt = buildCityResearchPrompt(city);
   const model = RESEARCH_CODEX_MODEL;
   // An answer already paid for and kept on the Mac (`keepAnswer`, phase1022.2)
   // is read instead of asking again (phase1022.9): `CITY_RESEARCH_ANSWER=<file>`.
@@ -529,7 +512,7 @@ export async function runResearch(
   const result: { ok: boolean; text: string; error?: string; prompt?: string } = cityLike
     ? area
       ? await areaResearch({ ...community, ...(await censusOf(sb, community.id)) })
-      : await cityResearch(sb, community)
+      : await cityResearch(community)
     : await communityResearch({ prompt: communityPrompt, place: community.name, run, sb });
   if (!result.ok) {
     return { ok: false, started: false, error: result.error ?? 'research failed' };
