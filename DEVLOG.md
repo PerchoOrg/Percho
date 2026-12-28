@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:11 UTC — phase1396.1: OTA — a city's page with its Facts; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
+
+**Owner**: 「ota」, to my 「你说"发"我就发 … 只带这一处改动单独发，不把抽屉带出去」.
+**Sent**: the city page's Facts block and the page data's `facts` type, nothing else, on phase1360.2's tags. The five bases have no `CityBody` (it came with the drawer, phase1326, on hold): their city page is drawn in `app/city/[slug].tsx`, the same file in all five, so the block was written into that file — the same lines as phase1396's, under the rankings and above the tiles — and one patch of two files (16 lines) fits all. In ws6 with `/tmp/percho-scratch/ota1396/run.sh` / `all.sh` (the last update's, its own changes moved to "not lost"; they stop if any of the drawer's files are there); all five rehearsed first, then published, the newest update of each runtime being its base before.
+- 44 → `40605175-fe11-479d-b829-8ec3dc003d1e`, 1541/1541
+- 36 → `d036f66e-8153-45e4-a2bc-667483d5ba87`, 1534/1534
+- 37 → `6d8eb146-443e-48e3-a50c-8cc2750f139a`, 1537/1537
+- 34 → `59638302-c80e-49e2-9e26-db3c7061d28e`, 1534/1534
+- 33 → `a42c5614-1067-432e-af4e-3a265b22d8a7`, 1528/1528
+**Next bases: 44 `ota/40605175-fe11-479d-b829-8ec3dc003d1e`, 36 `ota/d036f66e-8153-45e4-a2bc-667483d5ba87`, 37 `ota/6d8eb146-443e-48e3-a50c-8cc2750f139a`, 34 `ota/59638302-c80e-49e2-9e26-db3c7061d28e`, 33 `ota/a42c5614-1067-432e-af4e-3a265b22d8a7`.** Tags on origin.
+**Looked at before it went** (iPhone 17e simulator, 44's own bundle from its base and the patch): Alpharetta's page — rankings, then Facts with two lines a side ("Walk or bike from downtown to Avalon", "10 employers account for 16,307 jobs" / "GA 400 construction runs into 2031", "City tax rates top Roswell's and Milton's") and "All 13 ›", then the tiles. Not on a device.
+**Issues**: the first rehearsal stopped at once — my patch named `components/city/CityBody.tsx`, which no base has. A narrow update is written against the base's files, not main's.
+**Next steps**: the drawer is still on main and still on hold — the next OTA goes narrow too, and now has to carry this block in `app/city/[slug].tsx` forward (it is in the new tags). The crime line: explained to him again, awaiting his word.
+
 ## 2026-12-28 07:58 UTC — phase1396: a city's page draws its Facts — merged on the owner's word; not sent to phones by update
 
 **Objective**: owner 2026-12-28, having the sample of `/demos/city-page-facts-v1` and the tidy of phase1393 before him: 「合并」. Of the twenty-odd small facts I had asked about taking off: 「不用拿」 — they stay.
