@@ -290,6 +290,19 @@ describe('told from the Facts, in parts', () => {
     expect(shared?.problems.join()).toContain('runs out of things to do into getting around');
   });
 
+  it('asks again for a distance read out as a decimal', () => {
+    const s = readRetell(
+      script([
+        lines[0],
+        lines[1],
+        { ...lines[2], text: 'Avalon is one point six miles away, | with a rink all winter.' },
+      ]),
+      parted,
+    );
+    expect(s?.problems.join()).toContain('says "one point six"');
+    expect(readRetell(script(lines), parted)?.problems).toEqual([]);
+  });
+
   it('asks again for a building site told as one', () => {
     const s = readRetell(
       script([

@@ -307,6 +307,13 @@ export const TRACKS = {
         since: '2026-12-28T05:44',
         en: 'Where the place sits is no part of the prompt to itself: how far the centres of the cities round it and of the big city are, and its county, are facts among the community’s own, and the writer is asked only to place it early for a stranger with one or two of them, as it chooses. Every rule and check of v6 and v7 on where is gone.',
         zh: '「在哪」不再是 prompt 里单独的一段：周围几个城市和大城市的 downtown 有多远、在哪个县，只作为小区事实里的几条；只要求开头不久用其中一两条帮外地人定位，怎么说由它定。v6、v7 关于位置的规则和检查全部撤掉。',
+        same: [
+          {
+            since: '2026-12-28T05:57',
+            en: 'A line that reads a distance out as a decimal ("one point six miles") is sent back. Nothing in the ask changed.',
+            zh: '把距离念成小数的台词（"one point six miles"）退回重写。问法没变。',
+          },
+        ],
       },
     ],
   },
