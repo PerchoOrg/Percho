@@ -1,0 +1,893 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Walk to dinner along Abbotts Bridge Road"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Get a riverside park with a Rivermont home"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Fish and play night tennis in Sugar Mill"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "og4",
+    "side": "good",
+    "line": "Look in Ocee for a house from the 1970s"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "og5",
+    "side": "good",
+    "line": "Find brick and stone homes in Autrey Mill"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Six main roads fill up at rush hour"
+   },
+   {
+    "n": 7,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "The sidewalk may end before your street"
+   },
+   {
+    "n": 8,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "Autrey Mill has no neighborhood shops"
+   },
+   {
+    "n": 9,
+    "v": "codex",
+    "id": "ow4",
+    "side": "watch",
+    "line": "Pre-1980 homes are hard to find"
+   },
+   {
+    "n": 10,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Bike across the river into Duluth"
+   },
+   {
+    "n": 11,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "A lower city tax rate than Alpharetta"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Walk under Medlock Bridge Road to dinner"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "Eat your way along Medlock Bridge Road"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lg5",
+    "side": "good",
+    "line": "Six neighborhoods have a trail to the park"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lg6",
+    "side": "good",
+    "line": "Fish beside a working farm in Shakerag"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lg7",
+    "side": "good",
+    "line": "A longer riverside trail is in the works"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "No MARTA bus or train stops in town"
+   },
+   {
+    "n": 18,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "An Alpharetta address can be Johns Creek"
+   },
+   {
+    "n": 19,
+    "v": "claude",
+    "id": "lw3",
+    "side": "watch",
+    "line": "State Bridge and Medlock Bridge back up"
+   },
+   {
+    "n": 20,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "Across the river, school districts change"
+   },
+   {
+    "n": 21,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "You hire your own trash collector"
+   },
+   {
+    "n": 22,
+    "v": "claude",
+    "id": "lw6",
+    "side": "watch",
+    "line": "McGinnis Ferry Road work runs into 2028"
+   },
+   {
+    "n": 23,
+    "v": "claude",
+    "id": "lw7",
+    "side": "watch",
+    "line": "Peachtree Corners skips the city tax"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Walk from downtown to Avalon's shops"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Kayak after work on Lake Windward"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Find a house with a courtyard at Avalon"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "og4",
+    "side": "good",
+    "line": "Look northwest for a bigger yard"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "og5",
+    "side": "good",
+    "line": "Bike straight into Roswell on Big Creek"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "og6",
+    "side": "good",
+    "line": "Try west Kimball Bridge for townhomes"
+   },
+   {
+    "n": 7,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Eastbound mornings are busy on Old Milton"
+   },
+   {
+    "n": 8,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "Budget for an extra bill at Windward"
+   },
+   {
+    "n": 9,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "North Main can feel close but hard to walk"
+   },
+   {
+    "n": 10,
+    "v": "codex",
+    "id": "ow4",
+    "side": "watch",
+    "line": "Windward's pool and tennis cost extra"
+   },
+   {
+    "n": 11,
+    "v": "codex",
+    "id": "ow5",
+    "side": "watch",
+    "line": "Rain can cut off the Big Creek trail"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Bike 8 wooded miles along Big Creek"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "A $45,000 break on taxable home value"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Two walkable spots for dinner and shops"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "Borrow a bike free for the first hour"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lg6",
+    "side": "good",
+    "line": "A bus to the train every 20 minutes"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lg7",
+    "side": "good",
+    "line": "At 70, you may owe no city property tax"
+   },
+   {
+    "n": 18,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 19,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "GA 400 construction stretches into 2031"
+   },
+   {
+    "n": 20,
+    "v": "claude",
+    "id": "lw3",
+    "side": "watch",
+    "line": "GA 400 loses a rush-hour shoulder lane"
+   },
+   {
+    "n": 21,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "You can't opt out of city trash pickup"
+   },
+   {
+    "n": 22,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "Creeks can flood even on a dry day here"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Find big wooded lots in west Old Town"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Bike from Shadowbrook to either park"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Walk under the tracks from Old Town"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "og4",
+    "side": "good",
+    "line": "Find front porches in Stonecypher"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "og5",
+    "side": "good",
+    "line": "Look for townhomes in Suwanee Station"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "og6",
+    "side": "good",
+    "line": "Find half-acre lots off Smithtown Road"
+   },
+   {
+    "n": 7,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Trains can stop you on Suwanee Dam Road"
+   },
+   {
+    "n": 8,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "Rain can flood the creek trail"
+   },
+   {
+    "n": 9,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "Check for septic on Smithtown Road"
+   },
+   {
+    "n": 10,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Walk under the tracks to Old Town"
+   },
+   {
+    "n": 11,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "Lower county tax than in Sugar Hill"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Bike four miles through creekside woods"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "Walk from dinner to a hilltop waterfall"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lg5",
+    "side": "good",
+    "line": "City residents get first pick of garden beds"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lg6",
+    "side": "good",
+    "line": "Hear live music from porch to porch"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lg7",
+    "side": "good",
+    "line": "A footbridge over Peachtree Industrial"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "A Suwanee address can be outside the city"
+   },
+   {
+    "n": 18,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "Trains hold up Suwanee Dam Road"
+   },
+   {
+    "n": 19,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "A second property tax bill due in December"
+   },
+   {
+    "n": 20,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "You hire your own trash collector"
+   },
+   {
+    "n": 21,
+    "v": "claude",
+    "id": "lw6",
+    "side": "watch",
+    "line": "The new I-85 ramps only face south"
+   },
+   {
+    "n": 22,
+    "v": "claude",
+    "id": "lw7",
+    "side": "watch",
+    "line": "Town Center loses parking for Suwanee Fest"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Find a bungalow near the Square"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Bike from the Square to Kennesaw Mountain"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Find bigger lots on Church and Cherokee"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "og4",
+    "side": "good",
+    "line": "Shop for Saturday groceries off the Square"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "og5",
+    "side": "good",
+    "line": "Walk to shops along Sessions Street"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Freight trains stop traffic downtown"
+   },
+   {
+    "n": 7,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "The Loop can cut off a walk to the Square"
+   },
+   {
+    "n": 8,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "Forest Hills additions need a second look"
+   },
+   {
+    "n": 9,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Walk from Kennesaw Mountain to the Square"
+   },
+   {
+    "n": 10,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "Lower property tax rates than both rivals"
+   },
+   {
+    "n": 11,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Pay Marietta Power early and save 10%"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "Free Friday concerts on Marietta Square"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lg5",
+    "side": "good",
+    "line": "At 62, you can stop paying school tax"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lg6",
+    "side": "good",
+    "line": "One bus to Six Flags or a MARTA train"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lg7",
+    "side": "good",
+    "line": "A bike path may follow North Marietta Pkwy"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "A Marietta address can be outside the city"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "Freight trains cut through downtown"
+   },
+   {
+    "n": 18,
+    "v": "claude",
+    "id": "lw3",
+    "side": "watch",
+    "line": "Parts of the city hear military aircraft"
+   },
+   {
+    "n": 19,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "City schools can cost outsiders $1,500"
+   },
+   {
+    "n": 20,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "Downtown street parking stops at 2 hours"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Find an acre or more in Central Milton"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Walk to dinner from Lakeside at Crabapple"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Find townhomes near Crabapple shops"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Expect backups near Arnold Mill Road"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "Check for wells and septic on Arnold Mill"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "Sidewalks thin out north of Crabapple"
+   },
+   {
+    "n": 7,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Most of Milton has room between homes"
+   },
+   {
+    "n": 8,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "At 70, you could pay no city property tax"
+   },
+   {
+    "n": 9,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Ride your horse across 21 public acres"
+   },
+   {
+    "n": 10,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "Dinner and outdoor shows in Crabapple"
+   },
+   {
+    "n": 11,
+    "v": "claude",
+    "id": "lg5",
+    "side": "good",
+    "line": "A cap on how fast your city tax value rises"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg6",
+    "side": "good",
+    "line": "Two ways onto GA 400 from Deerfield"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lg7",
+    "side": "good",
+    "line": "Pay local rates for Alpharetta softball"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "A septic tank can be yours to replace"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "School traffic backs up into Crabapple"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lw3",
+    "side": "watch",
+    "line": "Sidewalks don't join up north of downtown"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "Milton still has 13 miles of gravel roads"
+   },
+   {
+    "n": 18,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "Only every other bus goes to Deerfield"
+   },
+   {
+    "n": 19,
+    "v": "claude",
+    "id": "lw6",
+    "side": "watch",
+    "line": "Highway 9 may get a raised median"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "v": "codex",
+    "id": "og1",
+    "side": "good",
+    "line": "Bike from downtown to Stonecrest Mall"
+   },
+   {
+    "n": 2,
+    "v": "codex",
+    "id": "og2",
+    "side": "good",
+    "line": "Look for bigger homes on Church Street"
+   },
+   {
+    "n": 3,
+    "v": "codex",
+    "id": "og3",
+    "side": "good",
+    "line": "Find porch cottages on Swift Street"
+   },
+   {
+    "n": 4,
+    "v": "codex",
+    "id": "og4",
+    "side": "good",
+    "line": "Look for stone homes on Rock Chapel Road"
+   },
+   {
+    "n": 5,
+    "v": "codex",
+    "id": "ow1",
+    "side": "watch",
+    "line": "Pay higher property taxes than Stonecrest"
+   },
+   {
+    "n": 6,
+    "v": "codex",
+    "id": "ow2",
+    "side": "watch",
+    "line": "Three downtown roads feed one way to I-20"
+   },
+   {
+    "n": 7,
+    "v": "codex",
+    "id": "ow3",
+    "side": "watch",
+    "line": "Check the walk south from Main Street"
+   },
+   {
+    "n": 8,
+    "v": "codex",
+    "id": "ow4",
+    "side": "watch",
+    "line": "A Lithonia address can mean Stonecrest"
+   },
+   {
+    "n": 9,
+    "v": "claude",
+    "id": "lg1",
+    "side": "good",
+    "line": "Bike from downtown onto 34 miles of trails"
+   },
+   {
+    "n": 10,
+    "v": "claude",
+    "id": "lg2",
+    "side": "good",
+    "line": "Take bus 116 from Main Street to the train"
+   },
+   {
+    "n": 11,
+    "v": "claude",
+    "id": "lg3",
+    "side": "good",
+    "line": "Get vegan Caribbean food on Main Street"
+   },
+   {
+    "n": 12,
+    "v": "claude",
+    "id": "lg4",
+    "side": "good",
+    "line": "A new dog park is taking shape"
+   },
+   {
+    "n": 13,
+    "v": "claude",
+    "id": "lw1",
+    "side": "watch",
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 14,
+    "v": "claude",
+    "id": "lw2",
+    "side": "watch",
+    "line": "City property tax went up in 2026"
+   },
+   {
+    "n": 15,
+    "v": "claude",
+    "id": "lw3",
+    "side": "watch",
+    "line": "Sidewalks fall short in parts of the city"
+   },
+   {
+    "n": 16,
+    "v": "claude",
+    "id": "lw4",
+    "side": "watch",
+    "line": "Residents want more grocery choices"
+   },
+   {
+    "n": 17,
+    "v": "claude",
+    "id": "lw5",
+    "side": "watch",
+    "line": "Train tracks cross Main Street downtown"
+   }
+  ]
+ }
+]
