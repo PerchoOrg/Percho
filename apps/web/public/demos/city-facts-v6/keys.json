@@ -1,0 +1,1004 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 4,
+    "line": "Fulton's lowest city property tax rate"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 6,
+    "line": "Walk across the river to Duluth"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 8,
+    "line": "Northview High averaged 1,254 on the SAT"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 9,
+    "line": "Alcon and Emory are the biggest employers"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 9,
+    "line": "About 28,000 jobs inside Johns Creek"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 1,
+    "line": "A 3.6-mile trail along Medlock Bridge Road"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 2,
+    "line": "Country roads in parts of the city"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 9,
+    "line": "Boston Scientific brought 300-plus jobs"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 5,
+    "line": "No MARTA bus or train stops in town"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Six main roads fill up at rush hour"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "92% of workers here left town for work"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 3,
+    "line": "Your mail may say Alpharetta or Duluth"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 1,
+    "line": "Most shopping is set up for driving"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 7,
+    "line": "Jones Bridge Road work runs into 2027"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 40 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Walk to dinner and a movie at Avalon"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 9,
+    "line": "More than three jobs per household"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, you may owe no city property tax"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 6,
+    "line": "Bike eight wooded miles along Big Creek"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 9,
+    "line": "Morgan Stanley employs 2,500 people here"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "About 900 tech companies call it home"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 8,
+    "line": "Innovation Academy’s SAT average was 1,281"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 6,
+    "line": "Residents get first pick of city camps"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Old Milton Parkway backs up east of 400"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "The city tax rate tops Roswell’s"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 8,
+    "line": "Innovation Academy seats go by lottery"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 7,
+    "line": "GA 400 loses a lane near Windward"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 5,
+    "line": "The train trip starts with a bus ride"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 220 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 2,
+    "line": "You can live above Town Center shops"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 8,
+    "line": "North Gwinnett High averaged 1165 on the SAT"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 1,
+    "line": "Walk from Town Center to the playground"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 2,
+    "line": "Look in Old Town for front porches"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 4,
+    "line": "County tax is lower than in Sugar Hill"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Suwanee had nearly 20,000 jobs in town"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 9,
+    "line": "A freight company is the biggest employer"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 6,
+    "line": "Old Town has a public orchard"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Suwanee address can be outside the city"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "93% of working residents had jobs elsewhere"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "City property tax comes on a second bill"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "40,400 vehicles a day on part of Route 317"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 5,
+    "line": "Parts of the creek trail flood in rain"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 7,
+    "line": "Bridge work affects creek trail access"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 131 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 4,
+    "line": "Your home's city tax value can stay put"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 1,
+    "line": "Bike from the mountain to the Square"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 8,
+    "line": "School taxes can disappear at 62"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 8,
+    "line": "Marietta City Schools averaged 1092 SAT"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 9,
+    "line": "Kennestone Hospital employs 4,255 people"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Health care leads the local job market"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 2,
+    "line": "Find older homes with deep front yards"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 6,
+    "line": "Bring a picnic to concerts on the Square"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Marietta address can be outside town"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains cut through downtown"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave town for work"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Some homes need approval for a new look"
+   },
+   {
+    "n": 13,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 291 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 2,
+    "line": "An acre minimum across 85% of Milton"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 1,
+    "line": "Walk to local shops in Crabapple"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 4,
+    "line": "Lower city tax rate than Alpharetta"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 6,
+    "line": "Drive a golf cart around Crabapple"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 8,
+    "line": "Cambridge High's ACT average was 24.6"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 4,
+    "line": "A city property tax break at 65"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 9,
+    "line": "Fulton County Schools tops the jobs list"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 9,
+    "line": "Deerfield is Milton's main jobs hub"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 4,
+    "line": "An acre lot usually means a septic tank"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks run out near Deerfield shops"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave Milton"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "Traffic builds up near GA 400 in Deerfield"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 7,
+    "line": "Highway 9 widening waits until after 2030"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 2,
+    "line": "New townhomes cluster in just two areas"
+   },
+   {
+    "n": 15,
+    "id": "fiw7",
+    "side": "watch",
+    "q": 3,
+    "line": "Parts of Crabapple are in Alpharetta"
+   },
+   {
+    "n": 16,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 34 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 6,
+    "line": "Bike from downtown to Arabia Mountain"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 9,
+    "line": "Factory jobs just north of town"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 1,
+    "line": "Coffee and books on Main Street"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 7,
+    "line": "A new dog park is taking shape"
+   },
+   {
+    "n": 5,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 6,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "Fewer than 1% of workers work in town"
+   },
+   {
+    "n": 7,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "City property taxes went up in 2026"
+   },
+   {
+    "n": 8,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains cut through downtown"
+   },
+   {
+    "n": 9,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 8,
+    "line": "Lithonia High is over capacity"
+   },
+   {
+    "n": 10,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 1,
+    "line": "Walking gets tricky in parts of the city"
+   },
+   {
+    "n": 11,
+    "id": "fiw7",
+    "side": "watch",
+    "q": 2,
+    "line": "Only 393 detached houses in town in 2023"
+   }
+  ]
+ },
+ {
+  "slug": "decatur-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Catch the train right on the town square"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 8,
+    "line": "Decatur High averaged 1,181 on the SAT"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, a school tax break at any income"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 1,
+    "line": "The south side has its own village centre"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 2,
+    "line": "Find a condo along a restaurant strip"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 6,
+    "line": "Hear bands play on front porches"
+   },
+   {
+    "n": 7,
+    "id": "fig8",
+    "side": "good",
+    "q": 9,
+    "line": "Downtown has thousands of government jobs"
+   },
+   {
+    "n": 8,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Decatur address can be outside the city"
+   },
+   {
+    "n": 9,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 4,
+    "line": "The city taxes half your home’s value"
+   },
+   {
+    "n": 10,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 8,
+    "line": "Outside city limits, school can cost $9,158"
+   },
+   {
+    "n": 11,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "No park-and-ride at Decatur station"
+   },
+   {
+    "n": 12,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight tracks cross downtown streets"
+   },
+   {
+    "n": 13,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 4,
+    "line": "Trash and drainage come on the tax bill"
+   },
+   {
+    "n": 14,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 131 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "kennesaw-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Bike from Lindley Lane to Main Street"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 2,
+    "line": "Look west for a house with a big yard"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 6,
+    "line": "Free concerts on the Depot Park lawn"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 8,
+    "line": "Kennesaw Mountain High averaged 1,132 SAT"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 4,
+    "line": "A city property tax break starts at 65"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 6,
+    "line": "Skate free under the lights after dark"
+   },
+   {
+    "n": 7,
+    "id": "fig8",
+    "side": "good",
+    "q": 9,
+    "line": "Retail accounts for the most local jobs"
+   },
+   {
+    "n": 8,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Kennesaw address can be outside town"
+   },
+   {
+    "n": 9,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave town for work"
+   },
+   {
+    "n": 10,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "City property tax comes on top of Cobb’s"
+   },
+   {
+    "n": 11,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "Big events close part of Cherokee Street"
+   },
+   {
+    "n": 12,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 190 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "tucker-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 2,
+    "line": "Look in Smoke Rise for an acre or more"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 4,
+    "line": "Lower property tax rates than Clarkston"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 8,
+    "line": "Tucker High was just under capacity"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 1,
+    "line": "Walk Main Street for dinner and shopping"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 6,
+    "line": "Hike to a waterfall in Henderson Park"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Ricoh and Quest employ over 1,300 here"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 9,
+    "line": "Tucker has nearly 27,000 local jobs"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 6,
+    "line": "Bring a picnic to First Friday concerts"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains can stop traffic at 12 spots"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "Most Tucker workers leave town for work"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks are scarcer on the east side"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "Lawrenceville Highway regularly backs up"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 4,
+    "line": "The city tax is low, but Chamblee wins"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 7,
+    "line": "Part of Northlake joins Tucker in January"
+   }
+  ]
+ },
+ {
+  "slug": "grayson-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Dinner and frozen custard in Uptown"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 4,
+    "line": "No bill for trash or yard waste pickup"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 8,
+    "line": "High schoolers can study veterinary care"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 2,
+    "line": "Look on McConnell Road for older ranches"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 8,
+    "line": "Grayson High averaged 1000 on the SAT"
+   },
+   {
+    "n": 6,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 4,
+    "line": "Grayson adds a city property tax"
+   },
+   {
+    "n": 7,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Highway 20 and Britt Street get backed up"
+   },
+   {
+    "n": 8,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 3,
+    "line": "A Grayson address can be outside town"
+   },
+   {
+    "n": 9,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Townhouses are hard to find in Grayson"
+   },
+   {
+    "n": 10,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks stop short in parts of the city"
+   },
+   {
+    "n": 11,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 9,
+    "line": "Frequent trucks near the industrial park"
+   }
+  ]
+ }
+]

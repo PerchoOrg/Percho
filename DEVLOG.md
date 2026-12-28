@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 05:44 UTC — phase1381: demo — a city's facts, the version to go to production, on ten cities (`/demos/city-facts-v6`); nothing kept, nothing built
+
+**Objective**: owner. Of the crime line, after asking whether a figure, violent crime alone and the placement rule break the fair-housing law (answered from HUD's letter of 2026-04-24, read in full: none does by itself; what is left is a pattern in which cities fall under Trade-off, state law on expansion, private suits; a lawyer's read before live listings stands): 「暴力only」, the placement rule 「好」, a threshold of 10,000 residents 「好」. Then 「给我最终版本」.
+
+**Actions** (session notes `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-final.txt` = phase1380's ask without its tenth question: nine questions (where life happens; which part of it to look in; which side of what line; what owning costs against next door; an ordinary week; what one can do here only; three years on; schools in public figures and in how they work; where the work is), the cities beside it named first, the five tests, the next city's name put in the line, the chores-and-small-savings sentence, a school figure and two facts of work where pages give them, eight a side. Crime is again under "not facts": the ask writes none.
+- The crime line is the code's (`build6.py` stands in for it): "Violent crime: N per 100,000 residents" / "<Department>'s count for 2025, as reported to the FBI. Georgia's figure was 305, the country's 330." — for a city with a department of its own, a full year at the FBI and 10,000 residents or more (`population.json`: the page's own census figure; 11 of the 55 on show are under it, Cumming has no figure); under the state's figure → Good to know, over → Trade-off; last on its side. `fbi.json` gained Decatur (`GA0440100`, 131) and Kennesaw (`GA0330600`, 190).
+- `OUT=trial7.json V=final`: ask and check on TEN cities — the six of the rounds before and four drawn by lot that no wording was tuned against (Decatur, Kennesaw, Tucker, Grayson: the next four of the draw of phase1376). `trial.mts` lets "Public Safety" through as a name and no longer lets any fact say "crime".
+
+**What came back**: 129 facts, 13 a city; schools 14 and work 25, both in every city. Crime line: seven cities (Milton 34, Johns Creek 40, Suwanee 131, Decatur 131, Kennesaw 190, Alpharetta 220, Marietta 291 — all under Georgia's 305, so none under Trade-off here), three without (Lithonia and Grayson under 10,000; Tucker policed by DeKalb County). The four new cities read as the six do: Decatur — the train on the square, Decatur High's SAT, a school tax break at 70, tuition for a pupil from outside, 7,200 government jobs downtown; Tucker — Ricoh 780, Quest 548, PepsiCo 413, 26,871 jobs. Check: 132 read, 2 put right, 3 dropped, 6 pages would not open. ~36k tokens an ask, ~16k a check.
+
+**Issues told to him**
+- The check dropped two true facts of employers (Decatur, Kennesaw): the line said "lead hiring" where the page ranks by how many are employed, and a wrong word is not one of the three faults the check may put right, so it dropped them.
+- Tucker: six facts rest on the city's PDFs, which the check could not open; they stand unread.
+- Two asks of one city still differ by several facts; asking twice was never answered and is not in this version.
+
+**What going live takes** (on the page; awaiting his word)
+1. The ask into `buildCityFactsPrompt` with a `city.facts` version row in English and Chinese; a city's ask written in plain words by itself and held against its pages as a community's is (`askFactsOf`), its newest answer in place of what it had; `NOT_SAID` not to refuse an agency's name.
+2. The crime line as a step of its own beside `city:crime`: an ORI for every city with a department, the threshold, the sentence in the five languages by fixed words.
+3. The 55 on show asked: about 2.9M tokens, 4–5% of a Codex week; the first ask's 47 facts replaced as each is asked.
+4. A city's page printing Facts: today they are on /review only; the app's city page has no such block. An app change, shown to him first.
+
 ## 2026-12-28 05:23 UTC — phase1380: demo — a city's facts with the work question made fuller, on the same six cities (`/demos/city-facts-v5`); nothing kept
 
 **Objective**: owner on `/demos/city-facts-v4`: 「工作还是单薄 可以讲比如都有哪些大公司 不同的行业 多少个就业等等等 好几个我一个都没看到 再改改」. That page had four facts of work in six cities, and none in Alpharetta, Suwanee or Lithonia.
