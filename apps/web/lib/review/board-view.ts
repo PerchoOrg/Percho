@@ -120,6 +120,8 @@ export function heldByOther(
 /** One spoken line and the shots it is spoken over (1-based shot numbers). */
 export interface BoardGroup {
   say: string | null;
+  /** The same in Chinese, for a reviewer who reads in it; left out where nobody wrote it. */
+  zh?: string;
   from: number;
   to: number;
 }

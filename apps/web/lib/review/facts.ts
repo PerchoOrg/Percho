@@ -28,7 +28,12 @@ import type { FactsLevel } from '@/lib/communities/wider-facts';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import type { Json } from '@/lib/supabase/database.types';
 
-export interface BoardFacts extends OwnLines {
+/** A fact, with its Chinese for a reviewer who reads in it (`chinese.ts`). It is answered by its English. */
+export type BoardFact = OwnLines['good'][number] & { zh?: { line?: string; why?: string } };
+
+export interface BoardFacts {
+  good: BoardFact[];
+  watch: BoardFact[];
   /** On the community's page now; else they go on it once the board is passed. */
   onPage: boolean;
   /** A city's or a metro area's: kept, and on no page yet. */

@@ -79,7 +79,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
+import { linesInChinese } from './board-chinese.js';
 import { translateLines } from './translate-new.js';
+
+/** The steps that write a film's lines, or put pictures under them: a run that ends on one stops for its board. */
+const LINES_LAST: ReadonlySet<string> = new Set(['plan', 'retell', 'where', 'section']);
 
 const ALL_STEPS = [
   // A city film's direction — angle, storyline, highlights, the pictures each
@@ -1036,6 +1040,15 @@ async function main() {
     const { openBoard } = await import('../../apps/web/lib/review/boards.js');
     const board = await openBoard(sb, 'area', community.id, runId as string);
     console.log(`board v${board.version} on /review`);
+  }
+  // Lines just written and going to a board: in Chinese too, for a reviewer who
+  // reads in it (phase1395). A run that goes on to the cut has its subtitles.
+  if (LINES_LAST.has(steps.at(-1) ?? '') && !agentFilm) {
+    const said = await linesInChinese(sb, scope, runId as string, community.name).catch((e) => {
+      console.warn(`its lines are not in Chinese yet: ${e instanceof Error ? e.message : e}`);
+      return 0;
+    });
+    if (said > 0) console.log(`${said} line(s) in Chinese for the review`);
   }
   // The page's text written again for a place that has a film (phase1218); a
   // new film's comes with its cut, from the render worker.

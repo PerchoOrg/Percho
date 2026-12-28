@@ -56,6 +56,7 @@
     "community:commute": "tsx ../../scripts/admin/import-community-commute.ts",
     "community:facts-ask": "tsx ../../scripts/admin/community-facts-ask.ts",
     "content:behind": "tsx ../../scripts/admin/content-behind.ts",
+    "review:chinese": "tsx ../../scripts/admin/board-chinese.ts",
     "place:lines": "tsx ../../scripts/admin/place-lines.ts",
     "facts:ask": "tsx ../../scripts/admin/wider-facts-ask.ts",
     "osm:region": "tsx ../../scripts/admin/build-osm-region.ts",

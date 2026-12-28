@@ -22,9 +22,10 @@ export default async function BoardPage({ params }: { params: Promise<{ id: stri
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
-  const board = await readBoard(createServiceClient(), id, me.id);
+  const lang = readReviewLang();
+  const board = await readBoard(createServiceClient(), id, me.id, lang === 'zh');
   if (!board) notFound();
-  const w = wordsOf(readReviewLang());
+  const w = wordsOf(lang);
 
   if (board.state === 'review' && !board.error) return <BoardReview board={board} />;
   if (board.state === 'show' && board.stream) return <CutReview board={board} />;

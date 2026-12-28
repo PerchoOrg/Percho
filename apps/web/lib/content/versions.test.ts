@@ -65,6 +65,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-steps/plan.ts': ['lines.told', 'lines.retell', 'lines.where'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
   '../../scripts/admin/city-around.ts': ['city.known'],
+  '../../scripts/admin/board-chinese.ts': ['translation'],
   '../../scripts/admin/translate-app.ts': ['translation'],
 };
 

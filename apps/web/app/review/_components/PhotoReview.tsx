@@ -47,6 +47,7 @@ import {
   orderOf,
   packOrders,
   putFirst,
+  runsOf,
   sameOrder,
   unpackOrders,
 } from '@/lib/review/order';
@@ -64,9 +65,10 @@ import {
 import type { BoardActionBody } from '@/lib/zod/film-board';
 import { ArrowUpToLine, ChevronDown, Maximize2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState, useTransition } from 'react';
+import { Fragment, useCallback, useEffect, useState, useTransition } from 'react';
 import { BoardFactsList } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
+import { GroupHead } from './GroupHead';
 import { OrderBar } from './OrderBar';
 import { ShotViewer } from './ShotViewer';
 import { answerBoard, boardAction, inOrder, releaseOnLeave } from './board-api';
@@ -357,7 +359,12 @@ function Block({
     canMove ? (photo: string, to: DropAt) => onOrder(movePhoto(placedNow, photo, to)) : undefined,
   );
   const w = useWords();
-  const line = (n: number) => view.groups.find((g) => n >= g.from && n <= g.to)?.say;
+  const line = (n: number) => {
+    const g = view.groups.find((g) => n >= g.from && n <= g.to);
+    return g?.zh ?? g?.say;
+  };
+  // Of what is shown: with some of its photos out of sight a kind is as many as can be seen.
+  const heads = board.byKind ? runsOf(shown) : null;
   const k = marks.size;
   return (
     <section className="mb-3.5 rounded-[12px] border border-line bg-surface">
@@ -427,27 +434,30 @@ function Block({
           className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]"
         >
           {shown.map((s) => (
-            <div
-              key={s.photoId}
-              {...drag.photoProps(s.photoId)}
-              className={`group relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
-            >
-              {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
-              <Photo
-                shot={s}
-                line={line(s.n)}
-                mark={marks.get(s.was)}
-                isNew={all && s.fresh}
-                onTap={mine ? () => onMark(s.was, nextMark(marks.get(s.was))) : undefined}
-                onReason={(reason) =>
-                  onMark(s.was, { reason, note: marks.get(s.was)?.note ?? null })
-                }
-                onOpen={() => setAt(s.n)}
-                onFirst={
-                  canMove && s.n > 1 ? () => onOrder(putFirst(placedNow, s.photoId)) : undefined
-                }
-              />
-            </div>
+            <Fragment key={s.photoId}>
+              <GroupHead of={heads?.get(s.n)} />
+              <div
+                {...drag.photoProps(s.photoId)}
+                className={`group relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
+              >
+                {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+                <Photo
+                  shot={s}
+                  line={line(s.n)}
+                  mark={marks.get(s.was)}
+                  isNew={all && s.fresh}
+                  onTap={mine ? () => onMark(s.was, nextMark(marks.get(s.was))) : undefined}
+                  onReason={(reason) =>
+                    onMark(s.was, { reason, note: marks.get(s.was)?.note ?? null })
+                  }
+                  onOpen={() => setAt(s.n)}
+                  onFirst={
+                    canMove && s.n > 1 ? () => onOrder(putFirst(placedNow, s.photoId)) : undefined
+                  }
+                  group={heads ? null : s.group}
+                />
+              </div>
+            </Fragment>
           ))}
         </div>
         {drag.ghost(board.shots.find((s) => s.photoId === drag.dragging)?.tile)}
@@ -487,6 +497,7 @@ function Photo({
   onReason,
   onOpen,
   onFirst,
+  group,
 }: {
   shot: BoardShot;
   line: string | null | undefined;
@@ -498,6 +509,8 @@ function Photo({
   onOpen: () => void;
   /** Makes it the film's first; left out for the one that is, and where photos do not move. */
   onFirst: (() => void) | undefined;
+  /** Its kind, said on the photo where the photos are not headed by kind. */
+  group: BoardShot['group'];
 }) {
   const w = useWords();
   const bad = mark ? isPhotoProblem(mark.reason) : false;
@@ -526,6 +539,7 @@ function Photo({
           <span className="px-1.5 py-1.5 text-[12px] text-ink2 leading-[1.35]">
             <b className="font-semibold text-ink">{shot.label}</b> · {shot.n}
             {shot.n === 1 ? <b className="font-semibold text-green"> · {w.opener}</b> : null}
+            {group ? <span className="text-green"> · {w.groups[group]}</span> : null}
             {isNew ? <b className="font-semibold text-red-700"> · {w.isNew}</b> : null}
             {shot.flagBad && shot.flag ? (
               <span className="block text-red-700">{w.term(shot.flag)}</span>

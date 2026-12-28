@@ -65,7 +65,7 @@ export function ShotStrip({
                 whole ? 'text-[13px]' : 'line-clamp-3 text-[11.5px] text-ink2'
               }`}
             >
-              {g.say}
+              {g.zh ?? g.say}
             </p>
           ) : null}
         </div>
