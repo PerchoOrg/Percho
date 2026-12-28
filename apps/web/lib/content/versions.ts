@@ -559,6 +559,12 @@ export const TRACKS = {
           },
         ],
       },
+      {
+        v: 2,
+        since: '2026-12-28T21:37',
+        en: 'The film opens on the sight its research names first — its best wide view — and no longer on whichever of the first four sights has the highest mark. A place’s highest-marked wide view is offered to the writer in place of the photograph its scene lists first.',
+        zh: '片子开头用调研点名的第一个地标（它最好的一张全景），不再在前四个地标里按评分挑。每个地方评分最高的全景会给到写稿的，不被「同景归并」排在第一的那张挤掉。',
+      },
     ],
   },
 } as const satisfies Record<string, Track>;

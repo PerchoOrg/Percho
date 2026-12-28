@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 21:37 UTC — phase1413: an area's film opens on the sight its research names first; Greater Atlanta's board opened again with the Jackson Street Bridge in front, its lines as written
+
+**Objective**: owner on Greater Atlanta's new board (phase1409.1): 「感觉第一个开头的照片不够好 不够有这个大都会区的代表性」. It opened on a lake in Piedmont Park with Midtown's towers behind it. Part: the board (pictures layer), level area; the lines are not touched.
+
+**Why it opened there** — two things, found by reading the run's pool:
+- `areaOpenings` pooled the wide views of the first four sights and sorted them by the tagger's mark alone: Piedmont Park's four at 1.00 and 0.95 filled all four places, and the Jackson Street Bridge — the skyline over the freeway, the sight research had named FIRST "for the opening view of the metropolitan area" — was not among them.
+- And the bridge had no good picture to offer: one photograph of a scene is offered, the one the grouping of scenes lists first, and that grouping reads descriptions, not pictures. Of the bridge's skyline it listed a night view of parked cars with the towers small behind them (0.90) before the sunset view the tagger marked 0.95 and a reviewer had approved. A rule that opened on the first sight would have opened on the parked cars.
+
+**Actions**
+- `tour-steps/area-script.ts`: `areaOpenings` — the opening candidates are the wide views of ONE sight, the first of research's own that has any, best mark first. `withBestView` (in `areaScriptPlaces`) — a place's highest-marked wide view is offered in place of the photograph its scene lists first. `reopened` and `runAreaScript(…, { keepLines })` (`pnpm tour <slug> --area --run <id> --steps script --keep-lines`): the script a run holds is kept as written — lines, pictures, cards — and only its first picture gives way to the best opening view, which takes its place and its card; the writer is not called.
+- `versions.ts`: `area.film.rules` version 2. Tests: the first-named sight over a higher mark elsewhere, the next sight when the first has no wide view, the best view offered over its scene's first, kept lines re-opened with nothing else moved.
+- Greater Atlanta, run `791142eb`: `--steps script --keep-lines`, then `--steps plan` → a new board in place of v6. Greater Seattle's opens on the skyline with the Space Needle from Kerry Park, the first sight its research named, and is left as it is.
+
+**Decisions**
+- The research's order is the choice of what stands for an area; the tagger's mark chooses among that sight's pictures. A mark says how good a picture is, not what it is a picture of.
+- The grouping of scenes is not changed: it is every level's, and what it lists first decides which of a scene's pictures every city film is offered. That it ranks by description is said here for whoever next reads it; this change only keeps a place's best wide view from being lost to it, in an area's film. Other levels (§11.6): a city's opening is chosen by a rule of its own (`city-script.ts`, by how much of the frame the view takes) and is not touched.
+
+**Next steps**: his review of the two boards goes on.
+
 ## 2026-12-28 21:25 UTC — phase1409.1: Greater Atlanta's and Greater Seattle's films from the new research and their Facts — both boards on /review, with their lines
 
 **Objective**: the owner's 「现在结合research 和facts 给我出编排和旁白我来review」 carried through: the two runs begun at 20:45 UTC taken to their boards.

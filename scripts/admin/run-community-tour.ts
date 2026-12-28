@@ -30,6 +30,9 @@
  *                      # (phase1307); once a place, so a second run only words what is unworded
  *   pnpm tour canton-ga --city --steps script --run <id> --draft draft.json
  *                      # a draft the writer already wrote taken as the script, no call
+ *   pnpm tour greater-atlanta-ga --area --run <id> --steps script --keep-lines
+ *                      # an area's script kept as written, only its opening photograph chosen
+ *                      # again by the rule (phase1413); then `--steps plan` for its board
  *   pnpm tour greater-atlanta-ga --area --steps film
  *                      # an AREA's film (phase1262; its own tables and `--area` since
  *                      # phase1303; `pnpm area:seed` / `area:add` make its row): research
@@ -800,7 +803,7 @@ async function main() {
         {
           const draft = flagValue(process.argv.slice(2), 'draft');
           result = area
-            ? await runAreaScript(sb, run)
+            ? await runAreaScript(sb, run, { keepLines: process.argv.includes('--keep-lines') })
             : city
               ? await runCityScript(
                   sb,

@@ -10,6 +10,7 @@ import {
   areaScriptPrompt,
   cardsInOrder,
   openOnAView,
+  reopened,
   settleAreaLines,
   showsDwellings,
 } from './area-script';
@@ -136,6 +137,48 @@ describe('the places an area script may show', () => {
     expect(prompt).toContain("never a district whose figure is under the state's");
     expect(prompt).toContain('commute: line one, the work');
     expect(prompt).toContain("living: lines one and two, the year's weather");
+  });
+});
+
+describe('a place’s best wide view', () => {
+  it('is offered in place of the photograph its scene lists first, when that one has the lower mark', () => {
+    const pool = [
+      photo(1, 'Bridge', {
+        description: 'night view of parked cars and the skyline',
+        score: 0.9,
+        scene: 's',
+        sceneRank: 1,
+      }),
+      photo(2, 'Bridge', {
+        description: 'A wide view of the skyline at sunset',
+        score: 0.95,
+        scene: 's',
+        sceneRank: 2,
+      }),
+      photo(3, 'Bridge', {
+        description: 'Motorcycles on the bridge',
+        score: 0.8,
+        scene: 't',
+        sceneRank: 1,
+      }),
+    ];
+    const [bridge] = areaScriptPlaces([place('Bridge', 'where')], pool);
+    expect(bridge?.photos.map((p) => p.id.slice(0, 8))).toEqual(['00000002', '00000003']);
+    expect(areaOpenings(bridge ? [bridge] : []).map((p) => p.id.slice(0, 8))).toEqual(['00000002']);
+  });
+
+  it('changes nothing for a place whose offered photographs hold it already', () => {
+    const pool = [
+      photo(1, 'Park', {
+        description: 'Panoramic view of the lake',
+        score: 1,
+        scene: 's',
+        sceneRank: 1,
+      }),
+      photo(2, 'Park', { description: 'A bench', score: 0.9 }),
+    ];
+    const [park] = areaScriptPlaces([place('Park', 'where')], pool);
+    expect(park?.photos.map((p) => p.id.slice(0, 8))).toEqual(['00000001', '00000002']);
   });
 });
 
@@ -394,21 +437,46 @@ describe("an area film's opening", () => {
   ];
   const shot = (n: number) => ({ photo: String(n).padStart(8, '0') });
 
-  it('is the best wide view of the places that show the area', () => {
-    expect(areaOpenings(places).map((p) => p.id.slice(0, 8))).toEqual(['00000003', '00000001']);
+  it('is a wide view of the sight research names first, whatever mark another sight’s has', () => {
+    // The park's view has the higher mark; the bridge is named first.
+    expect(areaOpenings(places).map((p) => p.id.slice(0, 8))).toEqual(['00000001']);
+    // A first sight with no wide view gives way to the next.
+    const [bridge, park] = places;
+    const none = { ...bridge, photos: bridge?.photos.slice(1) ?? [] } as (typeof places)[number];
+    expect(
+      areaOpenings([none, park as (typeof places)[number]]).map((p) => p.id.slice(0, 8)),
+    ).toEqual(['00000003']);
   });
 
   it('is put in front when the draft opens on something else, and shown once', () => {
     const lines = openOnAView(
       [
-        { chapter: 'where', say: 'One.', shots: [shot(2), shot(1)] },
-        { chapter: 'where', say: 'Two.', shots: [shot(3)] },
+        { chapter: 'where', say: 'One.', shots: [shot(2), shot(3)] },
+        { chapter: 'where', say: 'Two.', shots: [shot(1)] },
       ],
       areaOpenings(places),
     );
     expect(lines.map((l) => l.shots?.map((s) => s.photo))).toEqual([
-      ['00000003', '00000002', '00000001'],
+      ['00000001', '00000002', '00000003'],
     ]);
+  });
+
+  it('takes the first picture’s place and its card on lines kept as written, and nothing else moves', () => {
+    const card = { type: 'stat', big: '6.5 million' };
+    const kept = [
+      { chapter: 'where', say: 'One.', shots: [{ ...shot(3), callout: card }, shot(2)] },
+      { chapter: 'where', say: 'Two.', shots: [shot(1), shot(4)] },
+      { chapter: 'living', say: 'Three.', shots: [shot(5)] },
+    ];
+    expect(reopened(kept, areaOpenings(places))).toEqual([
+      { chapter: 'where', say: 'One.', shots: [{ ...shot(1), callout: card }, shot(2)] },
+      // The view was under this line: it is shown once, in front.
+      { chapter: 'where', say: 'Two.', shots: [shot(4)] },
+      { chapter: 'living', say: 'Three.', shots: [shot(5)] },
+    ]);
+    // Lines that open on the view already are left as they are.
+    const fine = [{ chapter: 'where', say: 'One.', shots: [shot(1), shot(2)] }];
+    expect(reopened(fine, areaOpenings(places))).toEqual(fine);
   });
 
   it('is left alone when the draft already opens on one', () => {

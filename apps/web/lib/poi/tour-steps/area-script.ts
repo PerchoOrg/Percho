@@ -154,6 +154,22 @@ export function showsDwellings(description: string): boolean {
   );
 }
 
+/**
+ * A place's offered photographs with its best wide view among them (phase1413).
+ * One photograph of a scene is offered, the one the grouping of scenes lists
+ * first — and that grouping reads descriptions, not pictures: of the Jackson
+ * Street Bridge's skyline it listed a night view of parked cars (0.90) before
+ * the sunset the tagger marked 0.95, so the sight a film should open on had no
+ * good picture to open with. The highest-marked wide view of a place takes its
+ * scene's place among the offered. PURE.
+ */
+function withBestView(strong: readonly PoolPhoto[], offered: readonly PoolPhoto[]): PoolPhoto[] {
+  const view = strong.filter((p) => isWideView(p.description)).sort((a, b) => b.score - a.score)[0];
+  if (!view || offered.some((p) => p.id === view.id)) return [...offered];
+  const scene = (p: PoolPhoto) => p.scene ?? p.id;
+  return [view, ...offered.filter((p) => scene(p) !== scene(view))].slice(0, PHOTOS_PER_PLACE);
+}
+
 /** A photograph the film may show: not a chain's front under another place's name (`showsAChain`). */
 const mayShow = (p: PoolPhoto) => p.usable && !showsAChain(p.description, p.place);
 
@@ -174,7 +190,7 @@ export function areaScriptPlaces(
         // A Budget line is spoken over homes, whatever else a development's photos hold.
         (place.chapter !== 'budget' || showsDwellings(p.description)),
     );
-    const photos = offeredPhotos(strongOf(own), PHOTOS_PER_PLACE);
+    const photos = withBestView(strongOf(own), offeredPhotos(strongOf(own), PHOTOS_PER_PLACE));
     return photos.length
       ? [{ name: place.name, city: place.city, chapter: place.chapter, shows: place.shows, photos }]
       : [];
@@ -277,18 +293,51 @@ const OPENINGS = 4;
 const AREA_VIEW_PLACES = 4;
 
 /**
- * The film's opening candidates: wide views among the photographs of the
- * first "where" places — the ones research named for the area itself, not a
- * suburb's square — the tagger's best first. PURE.
+ * The film's opening candidates: the wide views of ONE sight — the first of
+ * the "where" places research named for the area itself that has any, the
+ * tagger's best first. PURE.
+ *
+ * Research names those sights in the order people know the area by, and that
+ * order is the choice (phase1413). Until now the wide views of the first four
+ * were pooled and sorted by the tagger's mark alone, and Greater Atlanta
+ * opened on a lake in Piedmont Park with Midtown behind it (1.00) over the
+ * skyline from the Jackson Street Bridge (0.95), the sight named first. Owner
+ * 2026-12-28: 「感觉第一个开头的照片不够好 不够有这个大都会区的代表性」.
  */
 export function areaOpenings(places: readonly AreaScriptPlace[]): PoolPhoto[] {
-  return places
+  const views = places
     .filter((p) => p.chapter === 'where')
     .slice(0, AREA_VIEW_PLACES)
-    .flatMap((p) => p.photos)
-    .filter((p) => isWideView(p.description))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, OPENINGS);
+    .map((p) =>
+      p.photos.filter((ph) => isWideView(ph.description)).sort((a, b) => b.score - a.score),
+    );
+  return (views.find((v) => v.length > 0) ?? []).slice(0, OPENINGS);
+}
+
+/**
+ * The opening put right on lines already written (`--keep-lines`): the first
+ * picture gives way to the best opening view, which takes its place and its
+ * card; a line that showed that view elsewhere shows it no more, and nothing
+ * else moves. Lines that open on a view already are returned as they are. PURE.
+ */
+export function reopened(lines: readonly DraftLine[], openings: readonly PoolPhoto[]): DraftLine[] {
+  const first = lines[0];
+  const ids = openings.map((p) => short(p.id));
+  const was = first?.shots?.[0];
+  if (!was || ids.length === 0 || ids.includes(was.photo ?? '')) return [...lines];
+  const best = ids[0] as string;
+  return lines
+    .map((line, i) => ({
+      ...line,
+      shots:
+        i === 0
+          ? [
+              { ...was, photo: best },
+              ...(line.shots ?? []).slice(1).filter((s) => s.photo !== best),
+            ]
+          : (line.shots ?? []).filter((s) => s.photo !== best),
+    }))
+    .filter((line) => line.shots.length > 0);
 }
 
 /**
@@ -521,7 +570,16 @@ function areaProfile(area: { name: string; state: string }, research: AreaResear
   });
 }
 
-export async function runAreaScript(sb: TourDb, run: RunRow) {
+export async function runAreaScript(
+  sb: TourDb,
+  run: RunRow,
+  /**
+   * `keepLines`: the script the run holds is kept as written — every line, its
+   * pictures and their cards — and only its opening is chosen again by the
+   * rule as it stands now (`reopened`). The writer is not called.
+   */
+  opts: { keepLines?: boolean } = {},
+) {
   if (run.scope.kind !== 'area') {
     return { error: 'not_supported', message: "This script is an area film's step." };
   }
@@ -576,36 +634,52 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
   const page = areaPageFacts(await readFactsOf(sb as never, 'area', run.entity_id));
   const prompt = areaScriptPrompt({ area: area.name, state, research, places, page });
 
+  const kept = opts.keepLines
+    ? (run.step_results.script as { film?: { lines?: DraftLine[] } } | undefined)?.film?.lines
+    : undefined;
+  if (opts.keepLines && !kept?.length) {
+    return { error: 'no_script', message: 'This run holds no script to keep: run script first.' };
+  }
+
   let callError: string | null = null;
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
-    let text: string;
-    try {
-      text = (
-        await runCodex(prompt, {
-          model: RESEARCH_CODEX_MODEL,
-          search: false,
-          label: `script ${run.entity_id}`,
-          place: area.name,
-        })
-      ).text;
-    } catch (err) {
-      callError = (err as Error).message.slice(-400);
-      continue;
+    let lines: DraftLine[];
+    let notes: string[];
+    let draft: { lines?: DraftLine[] } | null = null;
+    if (kept?.length) {
+      // The lines as written, with their pictures and cards: only the opening is chosen again.
+      lines = reopened(kept, areaOpenings(places));
+      notes = [];
+    } else {
+      let text: string;
+      try {
+        text = (
+          await runCodex(prompt, {
+            model: RESEARCH_CODEX_MODEL,
+            search: false,
+            label: `script ${run.entity_id}`,
+            place: area.name,
+          })
+        ).text;
+      } catch (err) {
+        callError = (err as Error).message.slice(-400);
+        continue;
+      }
+      draft = jsonIn(text) as { lines?: DraftLine[] } | null;
+      if (!draft?.lines?.length) {
+        callError = 'the answer held no lines';
+        continue;
+      }
+      // No more than two pictures of one place under a line, as in a city's film.
+      const settled = settleAreaLines(
+        twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
+        byShort,
+      );
+      // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
+      // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
+      lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
+      notes = [...settled.notes];
     }
-    const draft = jsonIn(text) as { lines?: DraftLine[] } | null;
-    if (!draft?.lines?.length) {
-      callError = 'the answer held no lines';
-      continue;
-    }
-    // No more than two pictures of one place under a line, as in a city's film.
-    const settled = settleAreaLines(
-      twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
-      byShort,
-    );
-    // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
-    // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
-    let lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
-    const notes = [...settled.notes];
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {
         lines: ls.map((l) => storedLine(l, byShort, area.name)),
@@ -657,7 +731,8 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
       ).size,
       order: sectionOrder(data.film.lines).join(' → '),
       offered: { places: places.length, photos: offered.length },
-      attempts: attempt + 1,
+      // None for a script kept as written: nothing was asked.
+      attempts: kept?.length ? 0 : attempt + 1,
       warnings: cut.warnings,
       notes,
       said: data.film.lines.map((l) => ({
