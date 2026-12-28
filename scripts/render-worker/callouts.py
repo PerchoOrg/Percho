@@ -68,6 +68,11 @@ LEFT_EDGE = 0.085
 #: smaller — less of the picture under it (phase590) — and well clear of Explore
 #: and the deck, round buttons at the card's lower right from about 78% across.
 RIGHT_EDGE = 0.585
+#: A figure's label and its source run further than the figure itself: they sit
+#: above the round buttons, not beside them, and broken at half the frame a
+#: label of three words took two rows with the right of the picture empty
+#: (owner 2026-12-28: 「第二行可以多放几个单词 不要急着换行 右边还有空位」).
+LABEL_RIGHT = 0.76
 
 WHITE = (255, 255, 255)
 AMBER = (240, 169, 75)  # `accentOnCard` in apps/mobile/theme/tokens.ts
@@ -270,10 +275,11 @@ def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
     big = str(callout.get("big", ""))
     bfont = _fit(big, _serif, round(w * 0.165), inner, round(w * 0.033))
     lfont = _sans(round(w * 0.043), "Semibold")
-    lines = _wrap(str(callout.get("label", "")), lfont, inner, 2)
+    wide = round(w * LABEL_RIGHT) - mx
+    lines = _wrap(str(callout.get("label", "")), lfont, wide, 2)
     source = str(callout.get("source") or "")
     # A credit is set smaller before it is cut (phase590: the block is narrower).
-    sfont = _fit(source, lambda px: _sans(px, "Regular"), round(w * 0.027), inner, round(w * 0.019))
+    sfont = _fit(source, lambda px: _sans(px, "Regular"), round(w * 0.027), wide, round(w * 0.019))
 
     rule_gap, rule_h = round(w * 0.022), max(4, round(w * 0.006))
     label_h = round(len(lines) * lfont.size * 1.28)
@@ -301,7 +307,7 @@ def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
     c.stamp(label_fn, _appear(t, 0.22))
     if source:
         y_source = y_label + label_h + round(sfont.size * 0.5)
-        c.stamp(lambda d: d.text((mx, y_source), _wrap(source, sfont, inner, 1)[0], font=sfont,
+        c.stamp(lambda d: d.text((mx, y_source), _wrap(source, sfont, wide, 1)[0], font=sfont,
                                  fill=WHITE + (180,)), _appear(t, 0.36), rise=0)
 
 
