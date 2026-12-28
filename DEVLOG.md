@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 16:15 UTC — phase1390: every version begins again at 1; the Versions table is a figure a cell; the 590 films on show are told again
+
+**Objective**: owner 2026-12-28: 「所有版本都变成v1 都是在正式推广前 你觉得如何？有没有必须要保留的版本？记着也更新admin里版本表有点乱」; and 「现在正式开始批量跑」.
+
+**The batch, done** (`~/.config/percho/session-notes/retell-v9-2026-12-28/`, phases 1391–1402): 585 of the 590 community films on show are told by `lines.retell` v9 over their own photographs, put together by kind: the ten the owner reviewed and 575 that went on show by themselves, 08:13–16:10 UTC. Every one of the 575 checked against its run: the cut on show, its photographs in order, its music, a video that plays, its length (median 85 s, 92 the longest, 11 over 90). One render failed once (phase1402). Five wait under To review for what their own check says twice over: Riverwood (schools apart), West End, Cannon Gate, Washington Park, Woodstock Downtown (a line longer than its pictures). The 15 films that had taken back an older track the night before have theirs again. 8.1M Codex tokens for the lines and 7.6M for the subtitles; 2,319 voice asks, all answered; Stream cleared of replaced films as it filled.
+
+**Read by me, twenty at random**: most tell what a buyer could use. Weak: Martin Springs says "some homes come with lawn care" over a Home Depot; Carver Hills opens a line on bus numbers; Carter Grove tells who mends planes at the airport; the schools are a bare list in about a third.
+
+**Versions** (`lib/content/versions.ts`)
+- Every track has one version, 1: what it asks today, said as what it does and not as what it changed. What was made before it stands on 0, "older". The number each stamp had is kept (`content_stamps.was`, migration `20261228220000`), and what the numbers were is `docs/pipelines/versions-before-launch.md`.
+- **The one number that had to stay** is not a track's: `poi_photos.curator_version` (3 and 4, on 17,804 photographs) says which photo readings may be used again. Moved with the rest, every photograph would have been read again by the paid model. A test holds it.
+- `behind` counts a place on 0, except on a track whose version 1 is only the ask as it was found (`asFound`): nothing says what came before it differed.
+- A community film counts by the one script its own run was last written by; one told again had counted as told by an old script too.
+- /review's Versions table: a cell counts its own level's places alone, says how many are by today's version and how many by an older one, and nothing where no older one is known; what is run by name now and then is folded away.
+
+**Decisions**: merged after the batch, which wrote its stamps by the old numbers from a checkout of its own. The next change that makes a part come out otherwise is version 2.
+
+**Remaining risks**: a job of another checkout that began before this writes an old number until it is on main; any stamp above 1 is one of those.
+
+**Next steps**: his word on the five; the schools' line, if he wants it.
+
 ## 2026-12-28 12:56 UTC — phase1402.1: `/demos/redo-fifty-v1` taken down; where the retelling batch stands
 
 The page held 74 replaced films on Stream (about 100 of its 2,000 minutes) beside the fifty made again on the 27th; the owner has since had every film told again, so its question is answered. Stream stood at 1,781 minutes with 258 films still to cut, and he had said 「快满了就把旧的删一删」. The page is in git before this commit; its films go by the batch's own clearing.
