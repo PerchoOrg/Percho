@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 03:12 UTC — phase1373: the retelling from Facts is on main, on his word; every film on show goes to a board his way — the 43 remade on the 27th, the seven held and the in-town ones with them
+
+**Objective**: owner, having seen `/demos/retell-facts-v1`: 「现在从头开始做 包括43+7+intown 还是按照之前的流程 先做board 然后我来review之后渲染」. So all 590 films on show, each to a board for him, rendered on his pass — not the 510 I had quoted, and no film cut without his review.
+
+**How I read it** (said to him in the same message, his to overturn): (1) grouped by kind — his own word of the 27th, 「按类别成组」, and what I advised on the page; he named neither order in this message. (2) The 43 remade on the 27th start from the film they had BEFORE that day: its photographs were passed by people, and his finding was that the remade pictures were less rich; the film of the 27th stays on show until he passes the new board. (3) The seven held start from the film on show; their boards of the 27th are closed by the new ones. (4) In-town films are told again too, against my advice on the page; they lose the day, the month or the walk. (5) Nothing is searched for the 171 old-method films: he did not ask for it.
+
+**Actions**
+- `phase1373/retell-from-facts` rebased and merged (see the entry of 02:44 below for what it holds). Added since the trial:
+  - A retold film says so on its run (`photos.story.retold = { regroup }`). A board of one that is sent back, or whose photo was refused since, is re-planned by the Mac as before (`plan --keep-board`: the marked photographs swapped, every other where it stood) and then **told again** the same way, in the same call (`run-community-tour.ts`). Before, the lines of the changed sections alone were rewritten, by the old narration prompt, and a line's `facts` were lost.
+  - `lines.retell` v6 dated to the merge; its row says the send-back rule.
+- `pnpm check` passes.
+
+**Decisions**
+- One film at a time on a COPY of its run (as phase1253's `rework-on-show` did): the run behind the film on show is not written; the copy is told again with `--regroup` and opened as a board with a note; a copy whose retelling fails is removed and the film is as it was.
+- A photograph refused since the film was cut (for every film, or for this community) is taken out of the copy before it is told, and the board's note counts them.
+- The batch stops at its first failure.
+
+**Next steps**: three boards first, read on /review; then the rest under launchd, four at a time (≈ 14,500 Codex tokens a film, ≈ 8.6M in all; no cash until he passes one: ≈ $0.04 of voice and ≈ 4.5 min of the Mac a film).
+
 ## 2026-12-28 02:44 UTC — phase1373–1374: films on show told again from their community's Facts over the photographs they have — eight tried two ways, nothing written (`/demos/retell-facts-v1`); the code waits on its branch for his word
 
 **Objective**: owner 2026-12-27, of the fifty films made again from nothing (phase1368): the new lines are better, the pictures a person had passed were richer, and the structure is loose — 「学校应该放在一起来说 吃饭、娱乐也应该放在一起来说 不要太零散」, 「按类别成组 但是叙事顺序不用固定」, 「你之前版本的开场就不错」. His direction: 「已经选取的旧的照片和地点就不用再变了 … 台词根据这些已经 review 过的照片和地点 根据新的 facts 再生成」, with the one sentence on where the place sits said by itself. After the photo-reading comparison (phase1372) he said 「继续」 to the plan less its reading step: group by kind, keep the opening, lines from Facts over the reviewed photographs, eight communities shown three columns side by side.

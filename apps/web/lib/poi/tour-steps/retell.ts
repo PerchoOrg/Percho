@@ -234,7 +234,14 @@ export async function runRetell(
     ...step,
     shots: timed,
     narration,
-    story: { key: telling, why: chosen, ...(best.theme ? { theme: best.theme } : {}) },
+    // `retold`: a send-back of this film swaps the marked photos and is told again
+    // (`run-community-tour.ts`, the plan step with `--keep-board`).
+    story: {
+      key: telling,
+      why: chosen,
+      ...(best.theme ? { theme: best.theme } : {}),
+      retold: { regroup: Boolean(opts.regroup) },
+    },
   });
   if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
   return {

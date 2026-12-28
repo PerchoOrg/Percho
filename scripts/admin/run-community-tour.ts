@@ -911,6 +911,22 @@ async function main() {
               restore,
             },
           );
+          // A film told again from its Facts (`retell`) and sent back stays one:
+          // the plan has swapped the marked photos where they stood, and its lines
+          // are written again over what now stands (phase1373).
+          const retold = (
+            current.step_results.photos as
+              | { story?: { retold?: { regroup?: boolean } } }
+              | undefined
+          )?.story?.retold;
+          if (retold && argv.includes('--keep-board') && !(result as { error?: string }).error) {
+            const swapped = await getRun(sb, runId as string, scope);
+            if (!swapped) throw new Error(`run ${runId} vanished`);
+            const again = await runRetell(sb, swapped, { regroup: Boolean(retold.regroup) });
+            result = (again as { error?: string }).error
+              ? again
+              : { ...(result as Record<string, unknown>), retold: again };
+          }
         }
         // The community's own photos were all dropped by `tag`, so `listings`
         // saw them pending and stood aside. Now that they are gone it runs

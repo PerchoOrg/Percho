@@ -290,9 +290,9 @@ export const TRACKS = {
       {
         v: 6,
         key: 'fd158f9',
-        since: '2026-12-28T02:45',
-        en: 'Told from the community’s Facts over the film’s own photographs, by the told film’s prompt (lines.told v9): the good and the not so good, nothing that will not be so in a year. The first line is two sentences at most and says where the place sits, off the map: its county and the nearest city. Where the photographs stand in parts, one kind of place after another, a line keeps to its part, and the schools are told together, those no picture shows among them. Nothing is searched for: a place is told by what was found out when its film was made. With --regroup the same photographs are first put together by kind, the first one staying first.',
-        zh: '照片不动，按小区的 Facts 重写台词，用的是新片台词那套规则（lines.told v9）：好的和要知道的都讲，一年后不成立的不讲。第一句最多两句话，并且说出小区在哪（按坐标：哪个县、最近的城市）。照片按类别成段的片子，一句台词只管自己那一段；学校放在一起说，没有照片的学校也在那里说。不再上网查：周边地点用拍片时查到的资料。加 --regroup 时先把同一批照片按类别放到一起，第一张不动。',
+        since: '2026-12-28T03:06',
+        en: 'Told from the community’s Facts over the film’s own photographs, by the told film’s prompt (lines.told v9): the good and the not so good, nothing that will not be so in a year. The first line is two sentences at most and says where the place sits, off the map: its county and the nearest city. Where the photographs stand in parts, one kind of place after another, a line keeps to its part, and the schools are told together, those no picture shows among them. Nothing is searched for: a place is told by what was found out when its film was made. With --regroup the same photographs are first put together by kind, the first one staying first. A board of such a film that is sent back has its marked photographs swapped and is told again the same way.',
+        zh: '照片不动，按小区的 Facts 重写台词，用的是新片台词那套规则（lines.told v9）：好的和要知道的都讲，一年后不成立的不讲。第一句最多两句话，并且说出小区在哪（按坐标：哪个县、最近的城市）。照片按类别成段的片子，一句台词只管自己那一段；学校放在一起说，没有照片的学校也在那里说。不再上网查：周边地点用拍片时查到的资料。加 --regroup 时先把同一批照片按类别放到一起，第一张不动。这样的片子在审核台被退回时，换掉被标的照片，再按同样办法重写台词。',
       },
     ],
   },
