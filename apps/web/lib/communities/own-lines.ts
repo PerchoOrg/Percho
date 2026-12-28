@@ -315,6 +315,13 @@ const DRIVE_TIME = new RegExp(
 const USUAL = /\b(pools?|clubhouse|tennis|pickleball|playground)\b/i;
 const NOT_SAID =
   /\b(safe|safety|crime|family[- ]friendly|families|retirees|prestigious|coveted|sought[- ]after|top[- ]tier|resort[- ]style)\b/i;
+/**
+ * An agency by its own name says nothing of how safe a place is (phase1384):
+ * Marietta's largest employers were off their list for "Cobb County Public
+ * Safety", the third of them.
+ */
+const AGENCY_NAMED = /\bPublic Safety\b/g;
+const notSaid = (s: string) => NOT_SAID.test(s.replace(AGENCY_NAMED, ''));
 
 /**
  * Percho holds no attendance zones (`profile-build.ts`: a page's schools are
@@ -357,7 +364,7 @@ function lineOf(
     return null;
   if (source !== OWN_SOURCE_MATERIAL && !/^https?:\/\//.test(source)) return null;
   if (PORTAL.test(source)) return null;
-  if (DRIVE_TIME.test(line) || NOT_SAID.test(line) || NOT_SAID.test(why)) return null;
+  if (DRIVE_TIME.test(line) || notSaid(line) || notSaid(why)) return null;
   if (CLAIMS_A_ZONE.test(line) || CLAIMS_A_ZONE.test(why)) return null;
   if (list === 'good' && !inPlainWords && !wider && USUAL.test(line)) return null;
   return { line, why, source };

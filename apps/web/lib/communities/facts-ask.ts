@@ -111,7 +111,7 @@ export async function askFactsOf(
   rows: AnyFactRow[];
   seconds: number;
   tokens: number | null;
-  /** A community's: what the check against the pages did. */
+  /** A community's and a city's: what the check against the pages did. */
   checked?: { fixed: number; dropped: number; closed: number };
 }> {
   const run = await runCodex(prompt, {
@@ -129,9 +129,10 @@ export async function askFactsOf(
   let seconds = run.seconds;
   let tokens = run.tokens;
   let checked: { fixed: number; dropped: number; closed: number } | undefined;
-  if (level === 'community') {
+  if (level !== 'area') {
     // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
     // phase1325): its words are the row's plain words, and nothing is asked again.
+    // A city's does the same since its first version (`buildCityFactsPrompt`, phase1384).
     wordedAsFound(rows as never, raw, at);
     // Then each is held against its page (`facts-check.ts`, phase1342): a second
     // run, which reads. An ask whose check fails is not kept: the place stays unasked.
@@ -147,6 +148,7 @@ export async function askFactsOf(
             why: row.plain_why as string,
             source: row.source,
           })),
+          level,
         ),
         {
           model: RESEARCH_CODEX_MODEL,
@@ -165,11 +167,12 @@ export async function askFactsOf(
   if (keep) {
     await keepFactsOf(sb, level, rows);
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
-    // 不留」): what earlier asks found of it is deleted as this one is kept.
-    if (level === 'community')
-      await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
-    // A city's and an area's still come back in their pages' terms: worded here,
-    // in the same go, so no ask leaves a fact as found (phase1323).
+    // 不留」): what earlier asks found of it is deleted as this one is kept. A
+    // city's likewise (owner 2026-12-28, of the first ask's facts: replaced as
+    // each city is asked again).
+    if (level !== 'area') await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
+    // An area's still comes back in its pages' terms: worded here, in the same
+    // go, so no ask leaves a fact as found (phase1323).
     if (toWord(rows).length > 0)
       await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [

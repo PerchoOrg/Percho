@@ -508,17 +508,23 @@ export const TRACKS = {
       },
     ],
   },
+  // A city's facts begin with the ask the owner settled on 2026-12-28 (phase1384:
+  // 「好 这个记为v1」). The ask of 2026-12-25 before it — eight things the next
+  // city over does not have, five a side, put in plain words by two more runs
+  // (key 2f6b914) — was a draft he refused (「太细枝末节 对moving无关痛痒」) and
+  // is numbered no more: the three cities asked by it stand on 0, before the
+  // first (`20261228060000`), as a community's drafts do.
   'city.facts': {
     kind: 'prompt',
-    en: 'A city’s facts: how they are asked for and put in plain words',
-    zh: '城市 Facts：怎么问、怎么改成白话',
+    en: 'A city’s facts: how they are asked for and checked',
+    zh: '城市 Facts：怎么问、怎么复查',
     versions: [
       {
         v: 1,
-        key: '2f6b914',
-        since: '2026-12-25T22:08',
-        en: 'An ask of its own after the city’s figures: eight things to look for that the next city over does not have, five a side; told what the page prints already. In plain words by the community’s two runs, with a city’s examples; left out when true of nearly every city near it.',
-        zh: '在城市底数之后单独问：按八项清单找「隔壁城市没有的」，每边最多 5 条；告诉它页面上已有什么，不重复。白话改写沿用 community 的两轮，换成城市的例子；「附近每个城市都这样」的不放。',
+        key: '6459af5',
+        since: '2026-12-28T06:15',
+        en: 'The first for production. What a mover would only learn after six months there, held against the two to four cities beside it, which the ask names first. Nine questions: where life happens, which part of the city to look in (never one subdivision), the lines that cut it, what owning costs against next door, an ordinary week, what one can do here only, three years on, the schools in public figures and in how they work (no word of ours for how good, never which part goes to which school), and where the work is (the large employers by name and number, the industries, how many jobs). A fact is written only if it is a surprise, a delight, a dealbreaker, weekly or money, and does not read as well with the next city’s name in it; chores, small savings, routine rules and one-off disruptions earn none. Eight a side, a school figure and two facts of work where pages give them. Written in plain words by the ask itself; each fact is then held against its page. No crime: the ask writes none. A city asked again keeps its newest answer alone.',
+        zh: '正式上线的第一版。问「搬来住半年才会发现什么」，并且对着它先点名的两到四个邻居城市来问。九个问题：生活在哪儿发生、城里哪一片该看（只说到片，不说单个小区）、被什么线分开、比隔壁多花少花什么钱、平常一周碰到什么、这里独有的、三年后会变什么、学校（公开数据加怎么运作，不加好坏的评价，不说哪一片上哪所学校）、工作（大雇主的名字和人数、行业、岗位数）。每条要算得上意外、心动、劝退、日常或花钱之一，而且换上邻居的名字读着不一样才写；安家杂事、小钱、例行规定、一次性施工不写。每边最多 8 条，查得到的话至少一条学校数据、两条工作。由提问直接写成白话，问完逐条对着出处复查。不写治安。重问一个城市，只留最新这一次的。',
       },
     ],
   },

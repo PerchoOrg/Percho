@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:02 UTC — phase1384: a city's facts, version 1 — the ask the owner settled, written in plain words by itself and held against its pages; the 55 cities on show to be asked again
+
+**Objective**: owner on `/demos/city-facts-v6`, of writing that version into the code: 「好 这个记为v1」; of asking the 55 cities on show again (about 2.9M tokens of the Codex week, the first ask's 47 facts replaced): 「好」; of a city's page printing its Facts: 「好」 (a sample first, as I told him). The crime line written by code from the FBI's count was step 2 of the four on that page and is the one he did not answer: not built here.
+
+**Actions**
+- `lib/communities/wider-facts.ts`: `buildCityFactsPrompt` is the ask of phase1381 word for word (`prompt-final.txt` of the session notes; two paragraphs wrapped again): the cities beside it named first, nine questions, the five tests, the next city's name put in the line, a school figure and two facts of work where pages give them, eight a side (`OWN_LINES_ASKED`), plain words, `beside` / `test` / `q` in the answer and none of them kept. What the city's page prints goes in under "On this city's page already".
+- `lib/communities/facts-ask.ts`: a city's answer is taken as a community's — its words are its plain words (`wordedAsFound`), each fact is held against its page (`buildFactsCheckPrompt(…, 'city')`: "a city in GA", "the whole city"; a community's check is word for word what it was), and a city asked again keeps its newest answer alone (`dropOtherAnswersOf`). An area's is as it was: found in its pages' terms and worded by two more runs.
+- `lib/communities/own-lines.ts`: "Public Safety" as an agency's name is taken out before `NOT_SAID` is asked; Marietta's largest employers had been refused for "Cobb County Public Safety".
+- `lib/content/versions.ts`: `city.facts` begins at version 1 with this ask (key `6459af5`, since 2026-12-28T06:15); the ask of 2026-12-25 is a draft and numbered no more. Migration `20261228060000_city_facts_first_version.sql` puts the stamps it wrote on 0 (three cities). `prompts-today.ts`: the city's check is among the track's prompts.
+- `scripts/admin/wider-facts-ask.ts` (`facts:ask`): says what the check did, and gives the check the city's state. `docs/pipelines/content-pipeline.md`: a city's facts stand at version 1.
+- Tests: the city's ask (nine questions, eight a side, schools and work, no crime, never a subdivision), a city's answer checked and its older answer deleted, an area's still worded, the check's words by level, the agency's name.
+
+**Tried through the code** (`facts:ask --city grayson-ga --dry`, nothing kept): 11 facts, 224 s, 53k tokens, the check dropped one.
+
+**Decisions**
+- Version 1 covers the ask and its check. The crime line is not part of what a model writes and will be a step of its own, on his word.
+- The 55 are asked from this workspace's checkout, not the reference one: another session's batch runs there, and a pull under a running job lost half a lot on 2026-12-27.
+- `factsAsked` counts a kept answer of the draft as asked. All three such cities are on show and among the 55, so none is left on the draft; a city not on show has no facts.
+
+**Remaining risks**: the check drops a true fact whose line has one wrong word (two of ten in the trial); a page the check cannot open leaves its facts unread; two asks of a city differ by several facts. A school figure under the state's comes back under Trade-off by the ask's own choice — said to the owner with the result.
+
+**Next steps**: `echo | pnpm db:push`; the 55 asked (`facts:ask --city … --again`, several at once), the count and the totals in an entry of their own; then the sample of a city's page with its Facts, and his word on the crime line.
 ## 2026-12-28 05:58 UTC — phase1383: a retold line that reads a distance out as a decimal is sent back; where the batch stands
 
 **Objective**: reading the first ten v8 boards (owner: 「直接出渲染不用等我review 有10个新视频的时候给我review」), two of ten said "one point six miles", "two point four miles": a guide's label figure read out. `MILES_RULE` forbids it and nothing checked it.

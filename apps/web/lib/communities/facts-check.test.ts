@@ -41,6 +41,16 @@ describe('buildFactsCheckPrompt', () => {
       'about Hillbrooke is to go on',
     );
   });
+
+  it('speaks of a city as a city, and of a community word for word as it did', () => {
+    const city = buildFactsCheckPrompt({ name: 'Milltown', state: 'GA' }, [], 'city');
+    expect(city).toContain('about Milltown, a city in GA, is to go on');
+    expect(city).toContain('said of the whole city');
+    expect(city).toContain('ties the fact to this city');
+    expect(city).not.toContain('neighbourhood');
+    const lake = { name: 'Lake Heights', city: 'Atlanta', state: 'GA' };
+    expect(buildFactsCheckPrompt(lake, [], 'community')).toBe(buildFactsCheckPrompt(lake, []));
+  });
 });
 
 describe('factsToCheck', () => {

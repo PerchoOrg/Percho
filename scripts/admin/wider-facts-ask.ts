@@ -12,9 +12,12 @@
  * Kept in `city_facts` / `metro_area_facts`, where /review shows them. Nothing
  * here reaches a buyer: no page prints a city's or an area's facts yet.
  *
- * A community's are `community:facts-ask`. On the Codex plan: one searching
- * run a place and two short ones for the words. It stops before it starts
- * when the plan's week is nearly spent.
+ * A community's are `community:facts-ask`. On the Codex plan: for a city, one
+ * searching run that writes its facts in plain words and one that holds each
+ * against its page (its first version, phase1384), and a city asked again
+ * keeps its newest answer alone; for an area, one searching run and two short
+ * ones for the words. It stops before it starts when the plan's week is
+ * nearly spent.
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -98,12 +101,15 @@ async function main() {
       let rows: AnyFactRow[];
       let askTokens: number | null = 0;
       let seconds = 0;
+      let checked = '';
       if (before) {
         rows = await readFactsOf(sb, level, of.place.id);
       } else {
         const answer = await askFactsOf(sb, level, of.place, of.prompt, { keep: !DRY });
         askTokens = answer.tokens;
         seconds = answer.seconds;
+        if (answer.checked)
+          checked = `, check: ${answer.checked.fixed} put right, ${answer.checked.dropped} dropped, ${answer.checked.closed} unread`;
         rows = DRY ? answer.rows : await readFactsOf(sb, level, of.place.id);
       }
       const wordTokens = await wordRowsOf(
@@ -120,7 +126,7 @@ async function main() {
         )
         .sort((a, b) => a.side.localeCompare(b.side) || a.place - b.place);
       console.log(
-        `${level} ${slug}: ${before ? 'asked before' : 'asked'}, ${newest.length} facts, ${seconds} s, ${askTokens ?? '?'} + ${wordTokens} tokens`,
+        `${level} ${slug}: ${before ? 'asked before' : 'asked'}, ${newest.length} facts, ${seconds} s, ${askTokens ?? '?'} + ${wordTokens} tokens${checked}`,
       );
       for (const r of newest)
         console.log(
@@ -164,7 +170,7 @@ async function placeOfSlug(
   sb: any,
   level: 'city' | 'area',
   slug: string,
-): Promise<{ place: { id: string; name: string }; prompt: string }> {
+): Promise<{ place: { id: string; name: string; state?: string | null }; prompt: string }> {
   if (level === 'city') {
     const { data: c, error } = await sb
       .from('cities')
@@ -174,7 +180,8 @@ async function placeOfSlug(
     if (error) throw new Error(error.message);
     if (!c) throw new Error('no such city');
     return {
-      place: { id: c.id, name: c.name },
+      // Its state goes with it: the check says "a city in GA".
+      place: { id: c.id, name: c.name, state: c.state },
       prompt: buildCityFactsPrompt({
         name: c.name,
         state: c.state,
