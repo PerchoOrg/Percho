@@ -87,6 +87,9 @@ const FILM_RULES: Record<Level, TrackKey> = {
   area: 'area.film.rules',
 };
 
+/** When the first told script was asked for: a telling named by a run before it was a brief to the narration. */
+const TOLD_SINCE = '2026-12-22T20:33';
+
 /** The stamps one run's kept steps stand for. */
 export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
   const out: HistoryStamp[] = [];
@@ -113,8 +116,8 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
       // The wording it was asked with says which; one no list knows is told by its day.
       const known = researchVersionOf(promptKey(r.prompt ?? ''));
       out.push(
-        known
-          ? row('research', known.v, r.ranAt, 'read', r.model)
+        known !== undefined
+          ? row('research', known, r.ranAt, 'read', r.model)
           : row('research', versionAt('research', r.ranAt), r.ranAt, 'date', r.model),
       );
     } else {
@@ -138,7 +141,7 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
   // the told script began, a telling was a brief to the narration. A film told
   // again by `retell` keeps no mark of it in its run, and reads here as told.
   if (level === 'community' && run.plannedAt) {
-    const told = run.told === true && versionAt('lines.told', run.plannedAt) > 0;
+    const told = run.told === true && run.plannedAt.slice(0, 16) >= TOLD_SINCE;
     const track: TrackKey = told ? 'lines.told' : 'lines.narration';
     out.push(row(track, versionAt(track, run.plannedAt), run.plannedAt, 'date'));
   }

@@ -58,8 +58,9 @@ describe('the stamps of what was made before stamps were kept', () => {
       scriptedAt: '2026-12-25T19:00:00Z',
     });
     expect(city.map((s) => [s.track, s.version, s.basis])).toEqual([
-      ['city.research', 2, 'date'],
-      ['city.film.rules', 3, 'date'],
+      ['city.research', 1, 'date'],
+      // Scripted before the rules its version 1 holds: a draft's.
+      ['city.film.rules', 0, 'date'],
     ]);
   });
 
@@ -77,8 +78,8 @@ describe('the stamps of what was made before stamps were kept', () => {
       aroundAt: '2026-12-24T23:00:00Z',
     });
     expect(stamps.map((s) => [s.track, s.version])).toEqual([
-      ['plan.rules', 5],
-      ['around.notes', 1],
+      ['plan.rules', 1],
+      ['around.notes', 0],
       ['lines.narration', 1],
     ]);
   });
@@ -100,13 +101,13 @@ describe('the stamps of what was made before stamps were kept', () => {
       },
     });
     expect(city.map((s) => [s.track, s.version, s.basis])).toEqual([
-      ['city.profile', 1, 'date'],
+      // Older than the track's first version: a draft's, or before versions were kept.
+      ['city.profile', 0, 'date'],
       ['city.story', 1, 'date'],
-      // Older than the track's first version: before versions were kept.
       ['city.shots', 0, 'date'],
       ['scenes', 1, 'date'],
       ['city.script', 1, 'date'],
-      ['city.section', 2, 'date'],
+      ['city.section', 1, 'date'],
     ]);
     const area = stampsOfRun('area', {
       id: 'r3',
@@ -118,7 +119,7 @@ describe('the stamps of what was made before stamps were kept', () => {
     });
     expect(area.map((s) => [s.track, s.version])).toEqual([
       ['scenes', 1],
-      ['area.script', 2],
+      ['area.script', 0],
     ]);
   });
 
@@ -134,16 +135,16 @@ describe('the stamps of what was made before stamps were kept', () => {
         .filter((s) => s.track !== 'plan.rules')
         .map((s) => [s.track, s.version]);
     expect(lines(true, '2026-12-24T17:00:00Z')).toEqual([
-      ['place.facts', 3],
-      ['lines.told', 5],
+      ['place.facts', 0],
+      ['lines.told', 0],
     ]);
     expect(lines(false, '2026-12-24T17:00:00Z')).toEqual([
-      ['place.facts', 3],
+      ['place.facts', 0],
       ['lines.narration', 1],
     ]);
     // A telling before the told script began was a brief to the narration.
     expect(lines(true, '2026-12-20T00:00:00Z')).toEqual([
-      ['place.facts', 3],
+      ['place.facts', 0],
       ['lines.narration', 0],
     ]);
   });

@@ -81,6 +81,7 @@ const EN = {
 
   promptChange: (r: { en: string; zh: string }) => r.en,
   noVersion: 'no version',
+  olderVersion: 'older',
   promptAsked: 'The prompt asked',
   ownSite: 'Its own site:',
   noOwnSite: 'No site of its own found',
@@ -398,6 +399,7 @@ const ZH: ReviewWords = {
 
   promptChange: (r) => r.zh,
   noVersion: '没有版本',
+  olderVersion: '旧版',
   promptAsked: '用的 prompt',
   ownSite: '社区自己的网站：',
   noOwnSite: '没找到社区自己的网站',
