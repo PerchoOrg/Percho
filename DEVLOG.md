@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 22:23 UTC — phase1417: demo — four cities' films cut again off air, each opening chosen by code from its photographs' views (`/demos/city-film-facts-v3`); the read and the choosing wait on `phase1403/city-film-facts`
+
+**Objective**: owner 2026-12-28, between a short read of its own and six more questions in the tagger's prompt (phase1414): 「按照你建议的」 — the short read; the opening and the first pictures chosen by its answers; the four trial films cut again for him.
+
+**Built on `phase1403/city-film-facts`** (rebased on main `384aea5d5`, head `c3c2af210`, pushed, NOT merged; `pnpm check` green)
+- `lib/poi/photo-view.ts` (PURE): a photograph's VIEW — `vantage`, `light`, `shows`, `life`, `warped`, `opens` — its prompt word for word as tried, the reading of an answer, and the two orders code uses: `faults` (a room, the dark, a bent frame: his choosing rules of phase1372) and `openingOrder` (the trial's ranking, unchanged).
+- `lib/poi/tour-steps/views.ts`: the read. Each photograph alone at 768 px by the tagger's model, 300 tokens at most, kept on the photograph as `ai_tags.view`, so read once whatever films show it. Named in `codex-only.test.ts` as a reading of photographs.
+- `city-script.ts`: the photographs a writer is offered are read before it writes (twice over where the new order brings others in); a place's photographs are offered by `faults` before the score; `openingByView` chooses the opening among the landscape photographs of places a film may open on, and says when even that one is weak (a note: "no photograph of … is fit to open a film on"); the writer is told that one photograph, each photograph's view in a few words, and that under the first three lines the pictures are outside and by day wherever their place has one; `settleEnds` makes the chosen photograph the first shot wherever the writer put it; `cityViews` / `openingPhotos` take "wide" from the view where there is one (`seenWide`), the word list where there is none. A trial's run stamps no `tag.view`.
+- Tracks: `tag.view` version 1 (key `e9741e1`), a part of its own in `parts.ts` (a city's, in `script`, self-stamped); `city.script` version 2 is now key `ad4cd73`; `city.film.rules` version 2 says the opening and the offering too.
+
+**The four cuts** (fresh trial re-telling runs, `trials2.json`; the same steps as phase1408, Kennesaw written and planned first and read before the others)
+- 221 photographs read in the four cities (65 / 60 / 67 / 29), about $0.10.
+- Kennesaw 115 s, 14 lines, 30 of 30 shots, 14 cards, 7 lines telling a fact: opens on the concert on the amphitheater lawn from the air, then the depot beside the tracks ("Kennesaw is a railroad town where you can catch a concert beside the working tracks."). Braselton 109 s, 14 lines, 29 of 29, 13 cards, 8: the Town Green with an event on it from the air, then the green. Conyers 110 s, 15 lines, 25 of 25, 11 cards, 7: a street of Olde Town, then three murals running and the horse park at dusk. Dacula 95 s, 11 lines, 24 of 24, 8 cards, 5: City Hall, then one park's lawn and hedges.
+- Nothing on show changed (each city's row, newest ready cut and photograph statuses hashed before and after: the same); no board opened; the twelve stamps the runner wrote for the trial runs deleted (`trial2-stamps-removed.json`). The first seventeen seconds of each cut looked at as frames. **Not heard.**
+
+**What it does not mend, said on the page**
+- The pictures after the opening are a place's own, and a place has what it has: Dacula's second line is three frames of one park, Braselton's The 1904 has only rooms, Conyers' horse park only dusk. The rule is "outside and by day wherever its place has one".
+- The reading is not steady: Conyers' mural patio was read `sign_or_mural` and `warped` in the trial and `street`, unbent, here — from the enhanced file and at the step's own size. It no longer opens the film (a street read `town_centre` outranks it), but two reads of one photograph can differ, as the tagger's own do.
+- Conyers still opens less well than its film on show (the alley of umbrellas), by my look.
+- Calhoun's opening photograph of Augusta: untouched, his word awaited.
+
+**Next steps**: his line (`四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤`). The quote stands as given: 47 films the pipeline wrote, about $1 to read their offered photographs and about $7 of voice, about five hours, each a board for him to pass. On a yes: rebase, the rows' dates, `docs/pipelines/content-pipeline.md` (the new part and that a city's script reads Facts), merge, then by sales.
+
 ## 2026-12-28 22:12 UTC — phase1415: an area's script leans to a landmark seen whole, and away from a view through glass (`area.script` v3); the two boards as he is about to render them
 
 **Objective**: owner 2026-12-28, having sent three photographs back on /review (reason "Other: the photo") — the Municipal Market's meat counters, and two views out of the Space Needle's observation deck through its glass — and read my note that the tagger passes a view through glass at 0.95 where it refuses a view from a car: 「你这个观察很准确 对于大都会区的标志性建筑来讲我觉得overview 会更好 隔着玻璃有反光之类的 不好 不要加死规则 可以加一点暗示 … 不用重跑 对以后的生效」. And 「我准备开始渲染了 还有什么别的问题吗？」.
