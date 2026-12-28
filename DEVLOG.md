@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:12 UTC — phase1397: demo — a metro area's facts after my own read of round two, the same four areas (`/demos/area-facts-v3`); nothing kept, nothing built
+
+**Objective**: owner on `/demos/area-facts-v2` (phase1394): 「我觉得整体效果已经不错了 你再review一下」, and of a fact that is neither good nor a trade-off: 「中性的放good to know」. Part: facts (page layer), level area.
+
+**The read** (all 120 facts of round two; only what showed in two areas or more was taken to the ask)
+- The yearly tax on a home in 1 area of 4 and home insurance in none: the ask named ten costs and the easy ones came back (income tax, sales tax, the car).
+- Sides: most facts describe one place (4 of 4). How homes are built: none in any (the Census figures took the group). A rent in 3 of 4, for a reader who is buying. Weather filled by the normals, with no damp heat or pollen for Atlanta and no dark or smoke for Seattle. Districts side by side dropped by the check in 2 of 4. 22 sources unread, 11 of them Census table tools and 9 PDFs. Eight neutral facts under Trade-off.
+- Left alone: single light facts (390 office jobs, two swimming beaches) — one case each, his to mark.
+
+**Actions** (`~/.config/percho/session-notes/area-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-topics.txt` (round two's kept as `prompt-topics-r2.txt`): the two bills every owner gets come first under costs; a fact of the sides sets two against each other and never describes one town; at least one fact of how homes are built and run, never a rent; weather may have five, the station's name in "why", what the area is known for has a fact of its own; districts side by side only from one page that shows them together; a source is a page that opens as it stands (a Census figure from the county's page on censusreporter.org, a web page before a PDF); a plain fact that is neither is "good".
+- `trial3.mts ask` (the four at once, under five minutes), then the check beside the Chinese; `build3.py` + `page3.html` → the page and `keys.json`.
+
+**What came back**: 131 asked, 125 after the check (Atlanta 31, Seattle 31, Tucson 32, Little Rock 31): weather 20, costs 16, work 15, life 14, sides 16, homes 12, getting about 16, schools 16. Check: 5 put right, 6 dropped, 12 unread. An ask ~50k tokens, a check ~25k.
+- Mended: home tax and insurance in all four; weather five an area with what each is known for (Atlanta's pollen at 14,801 grains and the 2009 flood, Seattle's three clear days in a December and smoke into October, Little Rock's 96°F that feels like 108°F); how homes are built in all four (64% of Seattle-area homes with air conditioning, Tucson's evaporative coolers); no rent; neutral facts under Good to know; Atlanta's sides now say ITP and OTP, and "No MARTA trains in Cobb or Gwinnett"; unread 22 → 12.
+- New faults: the spread of home values dropped by the check in Seattle and Little Rock (three counties in one fact, one county's page as its source); the districts' public figure gone from all four (no one page shows them together); the tax and insurance figures rest on commercial pages (SmartAsset, NerdWallet, Ownwell); Atlanta's jobs fact reversed by the check a third time, and its employers dropped again for the word "hiring".
+
+**My advice, on the page, awaiting his word**: the ask stands as it is; what is left is not the ask's to mend. (1) Home value, yearly home tax and year built, county by county, written by CODE from the Census Bureau's own data, one sentence for every area; the model writes only how homes are built. (2) A district's public figures stay with the city's facts, which have them since version 1; an area tells how schools work. (3) A correction that reverses a fact drops it. (4) Insurance as found, its source shown: there is no official figure by county.
+
+**Next steps**: his word. Then into code: the ask as `buildAreaFactsPrompt` with its version row in English and Chinese (the draft numbered no more), a `topic` on `metro_area_facts`, an area asked and checked as a city is, the three Census lines as a step of their own, and the Facts section of the area's Explore page drawn for him first. No batch: an area is asked as its film is made.
+
 ## 2026-12-28 08:11 UTC — phase1396.1: OTA — a city's page with its Facts; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 
 **Owner**: 「ota」, to my 「你说"发"我就发 … 只带这一处改动单独发，不把抽屉带出去」.
