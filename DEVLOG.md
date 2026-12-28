@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 09:44 UTC — phase1406: demo — a metro area's research asked a new way, its parts as the spine, on four areas (`/demos/area-research-v1`); nothing kept, the ask on main unchanged
+
+**Objective**: owner 2026-12-28, the area's facts settled (phase1399) and the county figures by code set aside (「先不做」): 「接下来做area 的research prompt review」; on my review and plan, of weather 「留在life里」, of schools 「学校肯定是要讲的 但是怎么讲 你给我方案」, then 「做」. Part: research (research layer), level area. A trial for him to read; nothing built.
+
+**The review** (the ask, `lib/cities/area-research.ts` v2, and what it answered for Greater Atlanta and Greater Seattle: `research.json` in the session notes)
+- "Where to live", the chapter that matters most, was the thinnest: a part had one sentence, and "one fact with its figure for each part" brought trivia (a 1.16-acre park, 2,300 boat slips, a 605-acre historic district). What each part costs, where its jobs are and whether trains reach it were all researched, under other chapters, and never set part by part.
+- Weather was half of "Life" and normals only: one line of the film.
+- The rules for sources were written and not held: an estate agent's page for Atlanta's rush-hour drives, single recorded sales from Homes.com and Redfin for "what the money buys", Niche for the schools (a site the city's asks refuse), NerdWallet for insurance; nothing checked a fact against its page.
+- About 55 sourced facts an area, about 24 said in the film; the rest feed nothing (the Census' yearly home tax for eleven Atlanta counties among them), while the area's facts searched for the same again.
+- Small: the places' counts by chapter add to 45–52 under "46 to 54"; Atlanta's stored research was still v1 (its film's places are mostly lent from its cities' films: 16 of 28 shots).
+- Not the ask's to mend: the pictures of "Budget" outside Georgia (developments by name on Google).
+
+**The plan he said 「做」 to**: the parts as the spine (name, cities, what kind of place, home values low to high, job centres, rail, miles from the core, school districts); schools told in two things — how they are run, and ONE same measure of the state's for the large districts with the state's figure, no publisher's rank or grade, the film to name the two or three highest and never the low ones (「片子不刻意说缺点」); weather inside Life, five facts at least, with what the averages do not say; sources held — no single sale, no agent's page, no site that scores places, each fact checked against its page.
+
+**Actions** (`~/.config/percho/session-notes/area-research-review-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-v3.txt`: the ask on main with those changes and no other (`prompt-v2.txt` is main's, dumped from the code). `trial.mts ask` by the production model at high reasoning, the four areas at once; `check`: every fact and every school figure held against its page (a trial prompt: ok / fix / drop / closed). `zh.mts`, `prompt-zh.mts`, `build.py` → the page. Main's ask run again on Greater Atlanta for a like-for-like "before".
+- Two rounds. The first (`prompt-v3a.txt`, `answer-v3a-*.json`) showed four faults of my own making: "two to five cities" a part cut the cities named from 20 to 15 (Roswell, Duluth, Decatur gone); the Census' "what a typical home is" swelled Budget from 13 facts to 37, cited to sites that copy the Census; weather took single days and months out of monthly reports (a sunset on December 4); and my check dropped Seattle's fifteen Zillow values as "a brokerage's". Mended and run again; the page shows the second.
+
+**What came back** (second round): five parts in each area, every field filled; one same state measure in all four (Atlanta: SAT, twelve districts from 888 to 1,181, Georgia 1,029; Seattle: SAT, twelve; Tucson: third-grade English, eight; Little Rock: ACT, twenty-two), from the state's or the district's own pages; weather 11 to 13 facts an area in long-run figures (Atlanta: 47 days at 90°F, July nights at 72°F, 92% humidity at six in the morning, the pollen record, 128 cloudy days, sunset at 5:33 on the shortest day); no single sale, agent's page or Niche in any, one comparison site left (Little Rock's insurance). 56 to 68 facts, 47 to 49 places. Check: 313 read, 7 put right (all Zillow values a month newer), 6 dropped, 7 unread (Arizona's report-card site). An ask ≈ 144k tokens and 17 minutes, a check ≈ 41k: about a fifth over main's.
+
+**Still wrong, told on the page**: the second round names too many cities a part (Atlanta 64, Seattle 60), which stretches a part's home values (the Eastside "$898K–$4.30M", for Medina): four to eight main cities a part when built; Atlanta's east side is folded into "Intown and east", as main's own ask has it; Little Rock gave 22 districts for "six to eight"; two asks of one area share about half their places — so does main's ask asked twice (29 of 48).
+
+**Next steps**: his word. Then into code: the ask with an `area.research` version row, the check as a step of the research, cities a part held to four to eight; the script (`area.script`, the lines layer) follows with two lines for schools and three for Life. Making the two films again from new research is his to order, with its count and price first.
+
 ## 2026-12-28 09:33 UTC — phase1405: demo — a city's research prompt reviewed against its Facts; four cities' films written again from their Facts, and their research asked again by a shorter prompt (`/demos/city-film-facts-v1`); nothing kept, the code waits on `phase1403/city-film-facts`
 
 **Objective**: owner 2026-12-28: 「city facts既然做好了 现在重新review city 的research prompt 目的是最终优化city的编排和台词」; of spending the Codex plan on a trial of four cities: 「跑」.
