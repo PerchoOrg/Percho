@@ -23,21 +23,34 @@
  *     words itself, and each is then held against its page, as a community's.
  *     It is told what the city's page prints already — rankings, history,
  *     what is being built — so that none of it comes back as a fact.
- *   · A METRO AREA is asked what a family moving in from another state learns
- *     in its first year: what the state and the counties take, bringing a car,
- *     how a purchase works, how homes are built, schools as a system, who
- *     sells power and gas, getting about, the year's weather, how the area is
- *     spoken of.
+ *   · A METRO AREA was asked what a family moving in from another state
+ *     learns in its first year, by a list of nine things; he refused that with
+ *     the city's (「同样的 需要改进」). Of a first try made from the city's ask
+ *     (2026-12-28, `/demos/area-facts-v1`): 「不要模仿city 要重新开始想这个问题 …
+ *     你觉得mover会在意什么 什么信息可以帮他做决策？比如对我天气是很重要的因素」.
+ *     Its ask since phase1399 starts from the two things a mover decides —
+ *     whether to move here, and which side of the area to live on — and has
+ *     one test: could the fact change the decision to move, the budget, or
+ *     where they look. Its facts are in eight groups, each always answered
+ *     (`AREA_FACT_TOPICS`; 「主题分组好」), weather among them (「可以」); what
+ *     everyone there knows is not left out, since the reader does not; every
+ *     fact stands on its own measure, since we do not know the reader's home
+ *     or budget (「假设我们不知道预算」); a fact that is neither good nor a
+ *     trade-off is "good" (「中性的放good to know」). One ask an area (「不用单独
+ *     问 太慢」), written in plain words by the ask and held against its pages
+ *     as a city's. Settled over `/demos/area-facts-v2` and `-v3`.
+ *     What homes cost county by county, the yearly tax on one and a district's
+ *     public figures are not the ask's: the first two are to be written by
+ *     code from the Census Bureau's figures, the third is its city's.
  *
  * Never, at any level: who lives there, crime, a word of ours for how good
- * the schools are, a home price, a drive in minutes
+ * the schools are, a home's price, a drive in minutes
  * (`packages/shared/src/lenses.ts` has why). A city's schools may be told in
  * the state's or the district's own figures (owner 2026-12-28: 「可以不说好坏
  * 但是可以展示一些公开的数据侧面反映好坏」).
  *
- * Nothing here reaches a buyer yet. What is found is kept (`city_facts`,
- * `metro_area_facts`) and shown on /review; a page prints it when the owner
- * has seen what comes back.
+ * What is found is kept (`city_facts`, `metro_area_facts`) and shown on
+ * /review. A city's page prints its own (phase1386); an area has no page yet.
  *
  * PURE. Change what an ask says and `versions.test.ts` wants a new row for
  * its track (`city.facts`, `area.facts`: the ask and the plain-words pass are
@@ -46,7 +59,6 @@
 import {
   NOT_WORTH_A_LINE,
   OWN_LINES_ASKED,
-  OWN_LINES_MAX,
   OWN_LINE_MAX,
   OWN_WHY_MAX,
   PLAIN_FACT_RULES,
@@ -54,9 +66,6 @@ import {
 
 /** Whose facts: the three levels of `lib/content/parts.ts`. */
 export type FactsLevel = 'community' | 'city' | 'area';
-
-const OUTPUT = `OUTPUT — JSON only, no fences, no preamble
-{"good":[{"line":"","why":"","source":"the address of the page that says it"}],"watch":[{"line":"","why":"","source":"the address of the page that says it"}]}`;
 
 /** What a city's page prints already (its `profile` step): a fact may not say it again. */
 export interface CityPagePrints {
@@ -320,7 +329,53 @@ export function scoresPlaced<T extends { good?: unknown; watch?: unknown }>(raw:
   return { ...raw, good: lists.good, watch: lists.watch };
 }
 
-/** A metro area's facts asked for by themselves. */
+/**
+ * The groups an area's facts are in, in the order its page shows them: the
+ * four that bear on moving here, then the four that bear on which side.
+ */
+export const AREA_FACT_TOPICS = [
+  'weather',
+  'costs',
+  'work',
+  'life',
+  'sides',
+  'homes',
+  'getting-about',
+  'schools',
+] as const;
+export type AreaFactTopic = (typeof AREA_FACT_TOPICS)[number];
+
+/**
+ * An area's answer as the two lists every level's facts are kept in, each
+ * fact with its group: the ask gives one list, a fact's side on the fact. A
+ * fact of no group is not kept. PURE.
+ */
+export function areaAnswer(raw: unknown): {
+  good: Record<string, unknown>[];
+  watch: Record<string, unknown>[];
+} {
+  const facts = listOf((raw as { facts?: unknown } | null)?.facts).filter((f) =>
+    (AREA_FACT_TOPICS as readonly string[]).includes(words(f.topic)),
+  );
+  const inOrder = [...facts].sort(
+    (x, y) =>
+      AREA_FACT_TOPICS.indexOf(words(x.topic) as AreaFactTopic) -
+      AREA_FACT_TOPICS.indexOf(words(y.topic) as AreaFactTopic),
+  );
+  return {
+    good: inOrder.filter((f) => f.side === 'good'),
+    watch: inOrder.filter((f) => f.side !== 'good'),
+  };
+}
+
+/**
+ * A metro area's facts asked for by themselves: version 1 of the track, the
+ * first for production (phase1399). The answer names the area's sides
+ * ("sides") and, for each fact, which of the three things it could change
+ * ("changes"): both are there to make the ask choose, and neither is kept.
+ * The facts come back in plain words and are then held against their pages
+ * (`facts-check.ts`).
+ */
 export function buildAreaFactsPrompt(ctx: {
   name: string;
   /** Its core city and that city's state. */
@@ -332,59 +387,188 @@ export function buildAreaFactsPrompt(ctx: {
   states?: readonly string[];
   /** How many counties it has. */
   counties?: number;
+  /** Its regional planning commission's site, where Percho has it. */
+  website?: string | null;
 }): string {
   const core = [ctx.coreCity, ctx.state].filter(Boolean).join(', ');
   const census = ctx.censusName
     ? `; the Census Bureau's "${ctx.censusName}" metropolitan area`
     : '';
-  const counties = ctx.counties ? `, ${ctx.counties} counties` : '';
+  const counties = ctx.counties
+    ? `, ${ctx.counties} ${ctx.counties === 1 ? 'county' : 'counties'}`
+    : '';
   const more = (ctx.states ?? []).filter((s) => s !== ctx.state);
   const reach = more.length > 0 ? `; it reaches into ${more.join(', ')}` : '';
-  return `You are finding what a family moving to ${ctx.name} from another state should
-know before it chooses where in the area to live: what people who moved here
-learned in their first year.
+  const site = ctx.website ? `\nIts regional planning commission: ${ctx.website}` : '';
+  return `Someone in another state is deciding two things: whether to move to ${ctx.name},
+and if they do, which side of it to live on. They have watched a film of it
+and liked it. They have never lived there. We do not know where they come
+from, what they earn or what they can spend.
 
-Area: ${ctx.name}${core ? ` (${core})` : ''}${census}${counties}${reach}
-Already in its film, do not repeat: home prices, drive times, the names of
-its parts and cities, rankings, crime.
+Write the Facts of the area's page for them.
 
-Read the state's own pages (revenue, motor vehicles, education, the utility
-regulator), the counties' tax offices, the transit agency's, the airport's,
-the weather service's, and the state REALTOR association's on how a purchase
-works. From these:
-Up to ${OWN_LINES_MAX} things the area gives that most large American metro areas do not
-("good"), and up to ${OWN_LINES_MAX} a newcomer pays, waits for or lives with ("watch"), the
-most telling first in each. Each is a fact about the AREA in a few words, no
-full stop ("One-time tax on a car brought in", "Free pre-K by lottery"), and
-must be so across the area, or name the counties it is so in; one plain
-sentence of why and the page that says it.
-Never who lives there, crime, how good the schools are, a home price or a
-drive time. A listing portal's page, a real estate agent's page and a site
-that scores places by itself are not sources. Fewer is fine, none is fine;
-never guess.
-Look for each of these in turn, and write down what the pages say of it:
-- what the state and the counties take: income tax, sales tax, how a home is
-  assessed, which exemption an owner must apply for and by when, what is
-  spared at an age. Rates with their year
-- bringing a car: the tax or fee when it is registered here, emissions tests
-  and where they apply, the deadline for a licence
-- how buying a home works differently here: who closes the sale, the days a
-  buyer has to back out, what a buyer is usually asked to pay for
-- how homes are built here: basements or slabs, septic outside the cities,
-  an association with a pool as the usual form, what the ground and the
-  climate do to a house
-- schools as a system: districts by county or by city, what an address
-  decides, what the state pays for. Never how good they are
-- power, gas, water, trash and internet: who sells each, whether the buyer
-  chooses the seller, what is hired privately outside a city
-- getting about: how far trains and buses reach, toll lanes and the pass
-  they need, the airport and how it is reached
-- the year's weather and what comes with it: the hot months, pollen, storms,
-  snow or ice and what the area does when it comes
-- how the area is spoken of and governed: the names locals use for its
-  parts, land outside any city, a mailing address that is not a city
+Area: ${ctx.name}${core ? ` (${core})` : ''}${census}${counties}${reach}${site}
 
-${OUTPUT}`;
+THE ONE TEST
+A fact is written only if it could change one of three things for this
+reader: whether they move here ("move"), what they must budget ("budget"), or
+where in the area they look for a home ("where"). Name which, in "changes". A
+fact that could change none of the three is not written, however true or
+curious.
+
+WHAT THIS READER DOES NOT KNOW
+What everyone who lives here knows is exactly what this reader does not. Never
+leave a thing out because it is well known here: how hot the summer is and
+for how long, that nothing can be done without a car, that the area is sixty
+miles across. And since we do not know their home, every fact stands on its
+own measure — how many, how much, how far in miles, in which months — so that
+they can hold it against home; where the same page gives the country's figure
+or another large area's, put it in "why".
+
+EIGHT GROUPS — every group is answered, with two to four facts each; weather may
+have five
+In each group the fact that would most change the reader's mind comes first.
+Something that is coming — a rail line, a tax voted, an employer arriving —
+goes in the group it belongs to, said as proposed, approved, being built or
+finished, with the page's own date.
+
+Whether to move here
+
+"weather" — WHAT IS A YEAR HERE LIKE TO LIVE THROUGH?
+  The hot season: how many days reach 90°F, or 100°F, in which months, and
+  whether the nights cool off; how damp the air is. The cold season: snow and
+  ice, how often, and what the area does when it comes. Sun and grey: clear
+  days and cloudy ones, days with rain, how early it is dark in December.
+  Pollen, smoke, days of bad air. The storms and disasters that come most
+  years — hurricanes, tornadoes, ice, wildfire, flood, earthquake — and what
+  they do: power out, roads shut. What all this asks of a home and a
+  household: air conditioning or none, the summer power bill, the months
+  spent outdoors and the months spent in. From the National Weather Service,
+  NOAA's climate normals and the state's own pages, each figure with its
+  years; the weather station's name goes in "why", never in the line. The
+  averages alone do not fill the group: what the area is known for — damp
+  heat, pollen, smoke, dark winters, a kind of storm — has a fact of its
+  own, with its figure.
+
+"costs" — WHAT DOES LIVING HERE COST, BEYOND THE PRICE OF A HOME?
+  The page prints the yearly tax on a typical home, county by county, from
+  the Census Bureau: that figure is not written here. First what insuring a
+  home costs here and why. Then a state income tax, or none, and what the
+  state takes instead; the sales tax; the break for living in the home you
+  own and whether it must be applied for, and what is spared at an age; a
+  tax on a car brought in, or on a car every year; tolls; power, gas and
+  water. Wherever a page gives a rate, turn it into a sum a household would
+  pay, on a plain example the reader can scale: "on a $30,000 car, $900".
+
+"work" — COULD I, AND MY PARTNER, FIND WORK HERE?
+  The industries the jobs are in and which is the largest. The largest
+  employers by name, with how many each employs here. How many jobs the area
+  holds, and how that changed in a year. The job centres by name, and on
+  which side of the area each stands. Who is arriving, who is leaving or
+  cutting. Every figure with its year.
+
+"life" — WHAT WOULD I DO HERE THAT IS WORTH MOVING FOR?
+  Mountains, a coast, lakes, a national park: how many miles away. Trails and
+  water inside the area. What people here do on a weekend, and in which
+  months. Teams, music, food where a figure or a name carries it. The
+  airport: how many places it flies to without a stop, and which.
+
+Which side to live on
+
+"sides" — HOW IS THE AREA LAID OUT, AND WHAT DIFFERS FROM SIDE TO SIDE?
+  The reader cannot tell one county or suburb from another. Name the area's
+  sides as people there name them — inside and outside a ring road, east and
+  west of a lake, north and south of a river, the names of its quarters — and
+  say what living on each means: which job centres are on it, whether trains
+  reach it, what kind of place it is (towers, old streets with sidewalks,
+  subdivisions with a pool, lake shore, horse country). The lines between
+  them, and what changes when one is crossed. What looks near on a map and is
+  not: a bridge, a ferry, a toll, a river with few crossings, a county the
+  trains do not enter. How many miles across the area is, and from each side
+  to the airport and to the largest job centres. Never who lives on a side.
+  Each fact sets two sides against each other, or one side against the rest
+  — "Inside the ring road, …; outside it, …" — and never describes one town
+  by itself: that belongs to the town's own page.
+  This group matters most: four facts where the pages give them.
+
+"homes" — WHAT IS A HOME HERE, FROM SIDE TO SIDE?
+  The page prints what a typical home is worth and when it was built, county
+  by county, from the Census Bureau: those figures are not written here.
+  Write what they do not say. Where the houses with yards are, and where the
+  condos and townhomes. How homes here are built and run: basements or
+  slabs, an owners' association with a pool as the usual form or a rarity,
+  septic tanks outside the cities, air conditioning or none, what the ground
+  and the weather do to a house. The reader is buying: never a rent, never
+  one listing, never a listing portal's figure.
+
+"getting-about" — HOW WOULD I GET AROUND, DAY TO DAY?
+  Whether a household needs a car for each adult, and where it does not. How
+  far the trains reach and which counties have none. Which way the rush runs,
+  and the roads and crossings where it stands still. Toll lanes: what they
+  cost and the pass they need. The airport: on which side it is, and whether
+  a train reaches it. Distances in miles, never in minutes.
+
+"schools" — HOW DO SCHOOLS WORK HERE?
+  How many school districts the area has, whether they follow the counties or
+  the cities, and what an address therefore decides. Transfers, charter and
+  magnet schools, a lottery. What the state pays for that others do not: a
+  year of school before kindergarten, college credit in high school, college
+  tuition. A district's own results are on its city's page: none here.
+  Never a word of yours for how good a school or a district is, never a
+  figure of who the pupils are, never which address goes to which school.
+
+WHERE TO LOOK
+The National Weather Service and NOAA. The state's own pages: revenue,
+insurance, education, transportation, labour. The Census Bureau and the
+Bureau of Labor Statistics. The regional planning commission and the transit
+agencies. The counties' tax offices. The airport. The regional chamber's list
+of the largest employers. The area's main newspaper and its public radio
+station, for how the sides are spoken of and what residents complain of.
+A source is a page that opens and can be read as it stands. For a Census
+figure give the county's profile page on censusreporter.org, not a table tool
+or a QuickFacts table; where the same thing is on a web page and in a PDF,
+give the web page.
+A listing portal (Zillow, Redfin, Realtor.com, Homes.com, Compass) is not a
+source, nor is an agent's or a broker's page, a moving company's page or a
+relocation guide ("moving to…", "things to know before…"), nor a site that
+scores places by itself (Niche, AreaVibes and the like).
+
+NEVER
+Who lives there, or on which side. How safe it is; crime. The chores of moving
+in, the paperwork, routine rules. A ranking or a "best places" list. A page's
+praise: booming, vibrant, family-friendly, world-class. A guess: only what a
+page says, and never what a page does not say.
+
+GOOD OR TRADE-OFF
+Each fact is "good" (Good to know: the reader is glad of it) or "watch"
+(Trade-off: a resident lives with it). A plain fact that is neither — how the
+area is laid out, how many school districts it has — is "good". A group may
+hold both, or only one.
+
+HOW EACH IS WRITTEN — it goes on the reader's phone as it comes back from you; nobody rewrites it.
+The reader sees only "line"; "why" opens on a tap.
+- "line": what it means for the person living there, in everyday words, as you would say it to a friend moving in
+  from another state. ${OWN_LINE_MAX} characters at most, no full stop. Something they can picture or count: what they would do,
+  see, pay or run into, with the thing's own name or number. "Trains reach only two of the counties", not "Limited
+  heavy rail coverage". "The toll lanes need a pass on the windscreen", not "Transponder required for managed lanes".
+- No word a newcomer has to look up: ad valorem, millage, homestead, unincorporated, deregulated, managed lanes,
+  MSA. Say what it is: "a yearly tax break for living in the home you own", "outside any city". A road, a pass, an
+  agency or a district by name only with what it is, unless everyone in the country knows it.
+- The area's own name is the whole metro area, never its core city alone.
+- "why": one or two plain sentences, ${OWN_WHY_MAX} characters at most, that add what the line does not: how much, how long,
+  in which months, who it applies to, what it is, the country's figure beside it. Never the line again; never "the
+  department states".
+- A line that only says something "depends" or "varies" tells nothing: find what is so and say that.
+- Only what the page says. A sum worked from the page's own rate on a plain example is allowed and must be right;
+  add no other figure, cause or consequence the page does not give.
+- When only one side or some counties are meant, say so in the line, and name them in "why".
+- What can go out of date carries its date in "why": the year of a rate, the month and year of a vote or a plan.
+- How far is said in miles, never in minutes. "Households" or "parents", not "families".
+- "source": the full web address of the page that says it.
+
+OUTPUT — JSON only, no fences, no preamble
+{"sides":["the area's sides, as named"],"facts":[{"topic":"weather","side":"watch","line":"","why":"","source":"https://","changes":"move"}]}
+"topic" is one of: ${AREA_FACT_TOPICS.join(', ')}.`;
 }
 
 // ─── the plain words, by level (`plain-facts.ts`) ──────────────────────────────

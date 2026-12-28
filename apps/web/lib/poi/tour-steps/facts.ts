@@ -43,7 +43,10 @@ export type FactsStepResult =
 async function asking(
   sb: TourDb,
   run: RunRow,
-): Promise<{ place: { id: string; name: string }; prompt: () => string } | null> {
+): Promise<{
+  place: { id: string; name: string; city?: string | null; state?: string | null };
+  prompt: () => string;
+} | null> {
   if (run.scope.kind === 'community') {
     const { data: c } = await sb
       .from('communities')
@@ -75,12 +78,13 @@ async function asking(
   }
   const { data: a } = await sb
     .from('metro_areas')
-    .select('id, name, state, states, core_city, census_name, counties')
+    .select('id, name, state, states, core_city, census_name, counties, website')
     .eq('id', run.entity_id)
     .maybeSingle();
   return a
     ? {
-        place: a,
+        // Its core city goes with it: the check says "the metro area around Atlanta, GA".
+        place: { id: a.id, name: a.name, city: a.core_city, state: a.state },
         prompt: () =>
           buildAreaFactsPrompt({
             name: a.name,
@@ -89,6 +93,7 @@ async function asking(
             censusName: a.census_name,
             states: a.states,
             counties: a.counties.length,
+            website: a.website,
           }),
       }
     : null;

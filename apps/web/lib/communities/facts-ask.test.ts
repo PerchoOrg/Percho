@@ -120,16 +120,41 @@ describe('askFactsOf', () => {
     ]);
   });
 
-  it('words an area’s answer in the same go: its ask still comes back in the pages’ terms', async () => {
-    await askFactsOf(factsTestDb(t), 'area', lake, 'the ask');
-    expect(codex.asks).toEqual([
-      'area facts lake',
-      'area facts in plain words',
-      'area facts in plain words',
-    ]);
-    expect(rowsOf('metro_area_facts').map((r) => [r.line, r.plain_line])).toEqual([
-      ['No city property tax', 'Plain f1'],
-      ['Own school district', 'Plain f2'],
+  it('takes an area’s answer as a city’s: one list read into its groups, plain words by the ask, checked, the newest answer alone', async () => {
+    t.metro_area_facts = factRowsOf(
+      'area',
+      'lake',
+      JSON.parse(found('One of the draft’s')),
+      'facts',
+      '2026-12-25T00:00:00Z',
+    );
+    const fact = (topic: string, side: string, line: string) => ({
+      topic,
+      side,
+      line,
+      why: 'It says so.',
+      source: 'https://state.example/page',
+      changes: 'move',
+    });
+    codex.answer = JSON.stringify({
+      sides: ['Inside the ring road', 'Outside it'],
+      facts: [
+        fact('sides', 'good', 'A ring road divides the area'),
+        fact('weather', 'watch', '47 days a year reach 90°F'),
+        fact('weather', 'good', 'Snow is rare'),
+        fact('no such group', 'good', 'Not kept'),
+      ],
+    });
+    // The check drops the first fact it is shown: the weather group's good one, the groups being in their order.
+    codex.held = { f1: { verdict: 'drop', wrong: 'the page does not say it' } };
+    const asked = await askFactsOf(factsTestDb(t), 'area', lake, 'the ask');
+    expect(codex.asks).toEqual(['area facts lake', 'area facts check lake']);
+    expect(asked.checked).toEqual({ fixed: 0, dropped: 1, closed: 0 });
+    expect(
+      rowsOf('metro_area_facts').map((r) => [r.topic, r.side, r.place, r.line, r.plain_line]),
+    ).toEqual([
+      ['sides', 'good', 1, 'A ring road divides the area', 'A ring road divides the area'],
+      ['weather', 'watch', 0, '47 days a year reach 90°F', '47 days a year reach 90°F'],
     ]);
   });
 

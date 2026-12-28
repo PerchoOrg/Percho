@@ -48,7 +48,7 @@ import {
 } from './facts-store';
 import { buildFactsPrompt } from './own-lines';
 import { answerId, foundFacts, wordFacts, wordedAsFound } from './plain-facts';
-import { type FactsLevel, scoresPlaced } from './wider-facts';
+import { type FactsLevel, areaAnswer, scoresPlaced } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
 type Db = SupabaseClient<any>;
@@ -94,12 +94,13 @@ export interface FactsPlace {
 
 /**
  * One ask of a level: the prompt's answer as rows, kept unless told not to,
- * and put in plain words in the same go (phase1316 — owner 2026-12-26: 「v4是
+ * in plain words as the ask wrote them (phase1316 — owner 2026-12-26: 「v4是
  * 白话版 … facts要一步到位」; until then the wording waited for the place's page
  * or its film's step, and 915 communities asked in one batch held facts as
- * found). One searching Codex run, about 17k tokens and a minute for a
- * community, then the two of the plain-words pass. An answer with no fact in
- * it is an answer: nothing is kept, and the stamp says it was asked.
+ * found). One searching Codex run, then the run that holds each fact against
+ * its page: about 37k tokens for a community, 55k for a city, 75k for a metro
+ * area. An answer with no fact in it is an answer: nothing is kept, and the
+ * stamp says it was asked.
  */
 export async function askFactsOf(
   sb: Db,
@@ -111,7 +112,7 @@ export async function askFactsOf(
   rows: AnyFactRow[];
   seconds: number;
   tokens: number | null;
-  /** A community's and a city's: what the check against the pages did. */
+  /** What the check against the pages did. */
   checked?: { fixed: number; dropped: number; closed: number };
 }> {
   const run = await runCodex(prompt, {
@@ -125,58 +126,55 @@ export async function askFactsOf(
   if (start < 0 || end <= start) throw new Error('no JSON in the answer');
   const answered = JSON.parse(run.text.slice(start, end + 1));
   // A city's test scores go under the list their numbers say, not the one the ask chose (phase1393).
-  const raw = level === 'city' ? scoresPlaced(answered) : answered;
+  // An area's answer is one list, each fact with its group and its side (`areaAnswer`).
+  const raw =
+    level === 'city' ? scoresPlaced(answered) : level === 'area' ? areaAnswer(answered) : answered;
   const at = new Date().toISOString();
   let rows = factRowsOf(level, place.id, raw, 'facts', at);
   let seconds = run.seconds;
   let tokens = run.tokens;
   let checked: { fixed: number; dropped: number; closed: number } | undefined;
-  if (level !== 'area') {
-    // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
-    // phase1325): its words are the row's plain words, and nothing is asked again.
-    // A city's does the same since its first version (`buildCityFactsPrompt`, phase1384).
-    wordedAsFound(rows as never, raw, at);
-    // Then each is held against its page (`facts-check.ts`, phase1342): a second
-    // run, which reads. An ask whose check fails is not kept: the place stays unasked.
-    const asked = factsToCheck(rows as FactRow[]);
-    if (asked.length > 0) {
-      const check = await runCodex(
-        buildFactsCheckPrompt(
-          place,
-          asked.map(({ id, row }) => ({
-            id,
-            side: row.plain_side as 'good' | 'watch',
-            line: row.plain_line as string,
-            why: row.plain_why as string,
-            source: row.source,
-          })),
-          level,
-        ),
-        {
-          model: RESEARCH_CODEX_MODEL,
-          label: `${LABEL[level]} check ${place.id}`,
-          place: place.name,
-          listed: false,
-        },
-      );
-      const held = checkedFacts(rows as FactRow[], asked, check.text);
-      rows = held.rows;
-      checked = { fixed: held.fixed, dropped: held.dropped, closed: held.closed };
-      seconds += check.seconds;
-      tokens = tokens === null || check.tokens === null ? null : tokens + check.tokens;
-    }
+  // A community's ask writes each fact in plain words itself (`buildFactsPrompt`,
+  // phase1325): its words are the row's plain words, and nothing is asked again.
+  // A city's does the same since its first version (`buildCityFactsPrompt`,
+  // phase1384), and a metro area's since its own (`buildAreaFactsPrompt`, phase1399).
+  wordedAsFound(rows as never, raw, at);
+  // Then each is held against its page (`facts-check.ts`, phase1342): a second
+  // run, which reads. An ask whose check fails is not kept: the place stays unasked.
+  const asked = factsToCheck(rows as FactRow[]);
+  if (asked.length > 0) {
+    const check = await runCodex(
+      buildFactsCheckPrompt(
+        place,
+        asked.map(({ id, row }) => ({
+          id,
+          side: row.plain_side as 'good' | 'watch',
+          line: row.plain_line as string,
+          why: row.plain_why as string,
+          source: row.source,
+        })),
+        level,
+      ),
+      {
+        model: RESEARCH_CODEX_MODEL,
+        label: `${LABEL[level]} check ${place.id}`,
+        place: place.name,
+        listed: false,
+      },
+    );
+    const held = checkedFacts(rows as FactRow[], asked, check.text);
+    rows = held.rows;
+    checked = { fixed: held.fixed, dropped: held.dropped, closed: held.closed };
+    seconds += check.seconds;
+    tokens = tokens === null || check.tokens === null ? null : tokens + check.tokens;
   }
   if (keep) {
     await keepFactsOf(sb, level, rows);
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
     // 不留」): what earlier asks found of it is deleted as this one is kept. A
     // city's likewise (owner 2026-12-28, of the first ask's facts: replaced as
-    // each city is asked again).
-    if (level !== 'area') await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
-    // An area's still comes back in its pages' terms: worded here, in the same
-    // go, so no ask leaves a fact as found (phase1323).
-    if (toWord(rows).length > 0)
-      await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
+    // each city is asked again), and an area's, whose draft he refused with the city's.
+    await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
     ]);

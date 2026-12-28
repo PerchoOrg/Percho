@@ -17,7 +17,10 @@ vi.mock('@/lib/insights/codex', () => ({
         ? JSON.stringify({
             facts: ids.map((id) => ({ id, side: 'good', line: `Plain ${id}`, why: 'Plain why.' })),
           })
-        : '{"good":[{"line":"One fact","why":"It says so.","source":"https://a.example/page"}],"watch":[]}';
+        : // An area's answer is one list, each fact with its group; the other levels' is two lists.
+          prompt.startsWith('Someone in another state')
+          ? '{"sides":["North","South"],"facts":[{"topic":"weather","side":"watch","line":"One fact","why":"It says so.","source":"https://a.example/page","changes":"move"}]}'
+          : '{"good":[{"line":"One fact","why":"It says so.","source":"https://a.example/page"}],"watch":[]}';
     return { text, tokens: 100, seconds: 1, searches: 0, model: 'the-model', reasoning: 'low' };
   },
 }));
@@ -101,7 +104,11 @@ describe('runFacts', () => {
     expect(codex.prompts[0]).toContain(
       'Area: Greater Milltown (Milltown, GA); the Census Bureau\'s "Milltown-Oldtown, GA-AL" metropolitan area, 2 counties; it reaches into AL',
     );
-    expect(t.metro_area_facts).toHaveLength(1);
+    // Held against its page as the metro area around its core city, and kept with its group.
+    expect(codex.prompts[1]).toContain(
+      'about Greater Milltown, the metro area around Milltown, GA,',
+    );
+    expect(t.metro_area_facts).toMatchObject([{ topic: 'weather', side: 'watch' }]);
   });
 
   it('stops no film when the ask fails: the failure is saved on the run and the next run asks', async () => {

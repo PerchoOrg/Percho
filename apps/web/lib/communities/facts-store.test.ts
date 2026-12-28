@@ -6,6 +6,7 @@ import {
   factRows,
   factRowsOf,
   factsOfPage,
+  factsToCome,
   placeOf,
   toWord,
 } from './facts-store';
@@ -70,6 +71,16 @@ describe('a city’s and a metro area’s rows', () => {
     expect(city).toMatchObject({ city_id: 'mill', line: 'one', asked_by: 'facts' });
     expect(city).not.toHaveProperty('community_id');
     expect(area && placeOf('area', area)).toBe('metro');
+    // Only an area's table has a column for a fact's group.
+    expect(area).toHaveProperty('topic', null);
+    expect(city).not.toHaveProperty('topic');
+    const grouped = { good: [{ ...raw('one').good[0], topic: 'weather' }], watch: [] };
+    expect(factRowsOf('area', 'metro', grouped, 'facts', '2026-12-25T00:00:00Z')[0]?.topic).toBe(
+      'weather',
+    );
+    expect(
+      factRowsOf('city', 'mill', grouped, 'facts', '2026-12-25T00:00:00Z')[0],
+    ).not.toHaveProperty('topic');
     // The same answer is the same answer at any level.
     expect(city?.answer).toBe(community?.answer);
     expect(Object.values(FACTS_AT).map((l) => l.table)).toEqual([
@@ -77,6 +88,28 @@ describe('a city’s and a metro area’s rows', () => {
       'city_facts',
       'metro_area_facts',
     ]);
+  });
+
+  it('shows an area’s facts group by group in the groups’ order, each group a list of its own', () => {
+    // Six of schools before six of weather in the answer, twelve under Good to know: more than a side holds elsewhere.
+    const facts = (topic: string) =>
+      Array.from({ length: 6 }, (_, i) => ({
+        line: `${topic} ${i + 1}`,
+        why: 'Why.',
+        source: 'https://a.org',
+        topic,
+      }));
+    const rows = factRowsOf(
+      'area',
+      'metro',
+      { good: [...facts('schools'), ...facts('weather')] },
+      'facts',
+      '2026-12-28T00:00:00Z',
+    );
+    const shown = factsToCome(rows).good.map((f) => f.line);
+    expect(shown).toHaveLength(12);
+    expect(shown[0]).toBe('weather 1');
+    expect(shown[6]).toBe('schools 1');
   });
 
   it('keep a reviewer’s mark by the fact’s two wordings', () => {

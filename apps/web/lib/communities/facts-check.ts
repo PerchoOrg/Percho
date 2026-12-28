@@ -1,6 +1,12 @@
 /**
  * A community's facts held against their pages before they are kept
- * (phase1342, facts v6) — and a city's, by the same check (phase1384).
+ * (phase1342, facts v6) — and a city's, by the same check (phase1384), and a
+ * metro area's (phase1399). An area's check has two clauses of its own: its
+ * ask may work a sum from a page's rate ("on a $30,000 car, $900"), which is
+ * no fault where the sum is right; and a correction that would turn a fact
+ * round drops it — a count of jobs published every month had read "lost
+ * 2,700" under Trade-off and come back "gained 4,400" on the same list, three
+ * trials running.
  *
  * Owner 2026-12-27, of a second run that opens each fact's page: 「复查实际有
  * 帮助吗？」 — and, shown what it had changed on ten communities, 「留下」. Of 294
@@ -31,22 +37,40 @@ export function buildFactsCheckPrompt(
   place: { name: string; city?: string | null; state?: string | null },
   facts: readonly FactToCheck[],
   /** What the place is: a community's check says "neighbourhood", word for word as it was. */
-  level: 'community' | 'city' = 'community',
+  level: 'community' | 'city' | 'area' = 'community',
 ): string {
-  const a = level === 'city' ? 'city' : 'neighbourhood';
-  const where = (level === 'city' ? [place.state] : [place.city, place.state])
+  const a = level === 'city' ? 'city' : level === 'area' ? 'area' : 'neighbourhood';
+  const where = (level === 'community' ? [place.city, place.state] : [place.state])
     .filter(Boolean)
     .join(', ');
-  return `Each of these facts about ${place.name}${where ? `, a ${a} in ${where},` : ''} is to go on a home buyer's phone: the buyer reads "line", and "why" on a tap. Open the page given as each one's source, read it, and hold the fact against it.
+  // An area is told by its core city where the caller has it: "the metro area around Atlanta, GA".
+  const around = [place.city, place.state].filter(Boolean).join(', ');
+  const what =
+    level === 'area'
+      ? around
+        ? `, the metro area around ${around},`
+        : ''
+      : where
+        ? `, a ${a} in ${where},`
+        : '';
+  const worked =
+    level === 'area'
+      ? " (a sum worked rightly from the page's own rate on a plain example is no fault)"
+      : '';
+  const turned =
+    level === 'area'
+      ? ' Or putting it right would turn it round: a gain where it says a loss, a rise where it says a fall.'
+      : '';
+  return `Each of these facts about ${place.name}${what} is to go on a home buyer's phone: the buyer reads "line", and "why" on a tap. Open the page given as each one's source, read it, and hold the fact against it.
 
 Answer one of four for each:
 - "ok": the page says it. Leave it exactly as it is. Other words than the page's are no fault, nor is a small thing the page leaves unsaid.
 - "fix": for three faults only, and only where a buyer would act on the difference:
     · a plan is further on in the fact than on the page — "begun" or "under way" where the page says planned, expected or proposed;
-    · a figure or a date is not the page's;
+    · a figure or a date is not the page's${worked};
     · the fact is said of the whole ${a}, or of everyone, where the page means a part of it or some people.
   Change only the words that are wrong and keep the rest as it was. "line" is ${OWN_LINE_MAX} characters at most, "why" ${OWN_WHY_MAX}.
-- "drop": the page does not say it, or is about another place and nothing on it ties the fact to this ${a}.
+- "drop": the page does not say it, or is about another place and nothing on it ties the fact to this ${a}.${turned}
 - "closed": the page would not open, or cannot be read.
 
 JSON only, one entry for every id:

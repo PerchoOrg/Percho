@@ -53,6 +53,32 @@ describe('buildFactsCheckPrompt', () => {
   });
 });
 
+describe('an area’s check', () => {
+  it('speaks of the metro area around its core city, allows a worked sum and drops a fact it would turn round', () => {
+    const area = buildFactsCheckPrompt(
+      { name: 'Greater Milltown', city: 'Milltown', state: 'GA' },
+      [],
+      'area',
+    );
+    expect(area).toContain(
+      'about Greater Milltown, the metro area around Milltown, GA, is to go on',
+    );
+    expect(area).toContain('said of the whole area');
+    expect(area).toContain(
+      "a sum worked rightly from the page's own rate on a plain example is no fault",
+    );
+    expect(area).toContain('putting it right would turn it round');
+    expect(area).not.toContain('neighbourhood');
+    expect(buildFactsCheckPrompt({ name: 'Greater Milltown' }, [], 'area')).toContain(
+      'about Greater Milltown is to go on',
+    );
+    // Neither clause is a city's or a community's.
+    const city = buildFactsCheckPrompt({ name: 'Milltown', state: 'GA' }, [], 'city');
+    expect(city).not.toContain('worked rightly');
+    expect(city).not.toContain('turn it round');
+  });
+});
+
 describe('factsToCheck', () => {
   it('asks about the facts a page may print, not the ones already off it', () => {
     const rows = [row('One'), row('Two', { left_out: 'rule' }), row('Three')];

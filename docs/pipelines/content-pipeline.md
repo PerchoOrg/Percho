@@ -108,6 +108,12 @@ check of each fact against its page; what was made before it were drafts and
 stand on 0. A city's stand at version 1 since phase1384 in the same way: nine
 questions held against the cities beside it, written in plain words by the
 ask, each fact checked against its page; the ask of 2026-12-25 was a draft.
+A metro area's stand at version 1 since phase1399, and are not made from the
+city's ask: they serve the two things a mover decides, whether to move here
+and which side to live on, in eight groups that are each always answered
+(weather, costs, work, life; sides, homes, getting about, schools), by one
+test — could it change the decision to move, the budget, or where they look;
+`metro_area_facts.topic` holds a fact's group.
 /review's "To make" queue is the
 table of all this: the places and where they stand, the pipeline with its
 versions, and every version with how many places stand on it.

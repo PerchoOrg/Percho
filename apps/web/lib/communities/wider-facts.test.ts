@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { NOT_WORTH_A_LINE, PLAIN_FACT_RULES } from './own-lines';
 import { checkPrompt, wordFacts } from './plain-facts';
 import {
+  AREA_FACT_TOPICS,
   FACTS_WORDS,
+  areaAnswer,
   buildAreaFactsPrompt,
   buildCityFactsPrompt,
   printedOnCityPage,
@@ -123,10 +125,59 @@ describe('a metro area’s ask', () => {
     );
   });
 
-  it('looks for the nine things a family from another state learns in its first year', () => {
-    expect(prompt.match(/^- /gm)?.length).toBe(9);
-    expect(prompt).toContain('bringing a car');
-    expect(prompt).toContain('must be so across the area, or name the counties it is so in');
+  it('asks for the two things a mover decides, by one test', () => {
+    expect(prompt).toContain('whether to move to Greater Milltown');
+    expect(prompt).toContain('which side of it to live on');
+    for (const changes of ['"move"', '"budget"', '"where"']) expect(prompt).toContain(changes);
+    expect(prompt).toContain('could change none of the three is not written');
+  });
+
+  it('has eight groups, every one answered, weather among them and the sides weighing most', () => {
+    for (const topic of AREA_FACT_TOPICS) expect(prompt).toContain(`"${topic}" — `);
+    expect(prompt).toContain('every group is answered');
+    expect(prompt).toContain('weather may\nhave five');
+    expect(prompt).toContain('This group matters most');
+    expect(prompt).toContain(`"topic" is one of: ${AREA_FACT_TOPICS.join(', ')}.`);
+  });
+
+  it('does not leave out what everyone there knows, and puts a plain fact under Good to know', () => {
+    expect(prompt).toContain('Never\nleave a thing out because it is well known here');
+    expect(prompt).toContain('A plain fact that is neither');
+  });
+
+  it('leaves a county’s home figures to the Census, a district’s results to its city, and says no crime', () => {
+    expect(prompt).toContain('those figures are not written here');
+    expect(prompt).toContain("A district's own results are on its city's page");
+    expect(prompt).toContain('How safe it is; crime.');
+    expect(prompt).toContain('never a rent');
+  });
+
+  it('names the regional planning commission’s site where Percho has it', () => {
+    expect(
+      buildAreaFactsPrompt({ name: 'Greater Milltown', state: 'GA', website: 'https://r.example' }),
+    ).toContain('Area: Greater Milltown (GA)\nIts regional planning commission: https://r.example');
+  });
+});
+
+describe('areaAnswer', () => {
+  it('reads one list into the two every level keeps, the groups in their order, a fact of no group left out', () => {
+    const f = (topic: string, side: string, line: string) => ({ topic, side, line });
+    const read = areaAnswer({
+      sides: ['North', 'South'],
+      facts: [
+        f('schools', 'good', 'S'),
+        f('weather', 'watch', 'W1'),
+        f('sides', 'good', 'N'),
+        f('weather', 'good', 'W2'),
+        f('traffic', 'good', 'none'),
+        f('costs', 'neither', 'C'),
+      ],
+    });
+    expect(read.good.map((x) => x.line)).toEqual(['W2', 'N', 'S']);
+    // A side that is not "good" is a trade-off.
+    expect(read.watch.map((x) => x.line)).toEqual(['W1', 'C']);
+    expect(areaAnswer({})).toEqual({ good: [], watch: [] });
+    expect(areaAnswer(null)).toEqual({ good: [], watch: [] });
   });
 });
 
