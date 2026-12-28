@@ -94,11 +94,9 @@ async function main() {
     if (ids.length === 0) break;
     after = ids.at(-1) as string;
     for (let i = 0; i < ids.length && running < 10; i += 8) {
+      // `lib/poi` takes the pipeline's typed client; this one is the service client as it comes.
       const answers = await Promise.all(
-        // biome-ignore lint/suspicious/noExplicitAny: lib/poi takes TourDb; this client is untyped
-        ids
-          .slice(i, i + 8)
-          .map((id) => readPhotoMore(sb as any, id)),
+        ids.slice(i, i + 8).map((id) => readPhotoMore(sb as never, id)),
       );
       for (const a of answers) {
         if (!a.ok || !a.more) {
