@@ -43,6 +43,8 @@ rotation, not on the way in.
 - Not in Facts, on his word. Violent crime only (his 「暴力only」). No line for a city under 10,000 residents (his 「好」): Ball Ground, Ellijay, Flowery Branch, Hoschton, Jasper, Lithonia, Stone Mountain; nor for Cumming, whose page has no population figure; nor for the nine policed by their county.
 - The old word stays for four cities rather than going at once: phones on the app as it is would otherwise lose their Safety tile's figure for those four until the update.
 
+**Issues**: the commit rewrote all of `lang-words/places.ts` in the app's code style (I ran the app's formatter on a file of the shared package): 1,678 lines for three entries. Put back as it was with the three entries alone in phase1398.1, minutes later; nothing read differently, but a formatter is run from the package a file belongs to.
+
 **Running**: launchd `com.percho.city-crime-fetch` (`~/.config/percho/session-notes/city-crime-2026-12-28/fetch.mjs`, log `~/Library/Logs/percho-city-crime-fetch.log`) fetches the other 27 cities' figures at the public key's ten an hour, into `figures.json` there; about three hours. When its log says "done": the figures into `city-crime.json` (a commit), the job booted out, its plist removed.
 
 **Next steps**: the narrow update's patch against the bases' own files (the city page is `app/city/[slug].tsx` there), a look in the simulator, the picture to him; the update on his word. `RELEASE.md` when it goes.
