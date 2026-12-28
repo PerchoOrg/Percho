@@ -15,8 +15,11 @@
  * told, and is no number of its own (phase1315). What those five changed is in
  * the facts' own history (`content/versions.ts`, `facts`).
  *
- * It begins at 1 with the wording of 2026-12-27, as every track does
- * (`content/versions.ts`, phase1390).
+ * It begins at 1 (phase1390), and version 1 takes in both wordings of late
+ * December (phase1416): numbered 7 and 8 until then, they find the same places
+ * for the film. On eight communities the later one gave back 57% of the places
+ * on file, and the earlier one asked a second time 53%. Owner 2026-12-28:
+ * 「如果片子里的地方基本没啥变化 你从系统里应该不区分旧版和新版 都是v1」.
  *
  * Change what the prompt asks and its test fails until the new wording has a
  * row here: the next number where the research comes out otherwise, a `same`
@@ -49,15 +52,59 @@ export interface ResearchVersion {
 export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
   {
     v: 1,
-    key: 'abcad9c',
-    since: '2026-12-27',
-    en: 'Five numbered steps: the community’s own site; the film’s places (no chains, the three schools however far); the page’s places, local ones first and of chains only where the weekly errands are done; where the community sits, in one sentence and three to five places farther out; a last pass over every name. The facts are an ask of their own.',
-    zh: '五个编号的步骤：小区官网；片子的地方（不放连锁，三所学校再远也列）；页面的地方，先列本地的，连锁只留每周办事真去的；它在哪，一句话加 3–5 个更远的地方；最后把所有名字过一遍。facts 另外单独问。',
+    key: 'c5832bf',
+    since: '2026-12-22',
+    en: 'The community’s own site first, then the film’s places: no chains, the three schools however far they are. Then the places around, for its page.',
+    zh: '先看小区官网，再列片子的地方：不放连锁，三所学校再远也列。然后是页面用的周边地方。',
+    same: [
+      {
+        key: 'f32d3e8',
+        since: '2026-12-23',
+        en: 'The facts began to be asked for inside this prompt.',
+        zh: 'facts 开始放在这个 prompt 里一起问。',
+      },
+      {
+        key: '4b29ff1',
+        since: '2026-12-23',
+        en: 'A fact never calls a school “zoned” or “assigned”.',
+        zh: 'fact 里不说某所学校是「划片」或「分配」的。',
+      },
+      {
+        key: 'b5c0685',
+        since: '2026-12-24',
+        en: 'A school’s line says what it is and how near, never whom it serves.',
+        zh: '学校那一行只说是什么学校、多近，不说招谁。',
+      },
+      {
+        key: '3e7fde3',
+        since: '2026-12-25',
+        en: 'The facts asked by a list, up to five a side.',
+        zh: 'facts 按清单问，每边最多 5 条。',
+      },
+      {
+        key: 'b15abc4',
+        since: '2026-12-25',
+        en: 'The facts are no longer asked for here: they are an ask of their own.',
+        zh: 'facts 不在这里问了，另外单独问。',
+      },
+      {
+        key: 'fd9a7ee',
+        since: '2026-12-27',
+        en: 'The age rule of a 55+ community is no longer asked for here: it is one of the facts.',
+        zh: '55+ 小区的年龄规定不在这里问了，归到 facts。',
+      },
+      {
+        key: 'abcad9c',
+        since: '2026-12-27',
+        en: 'Put in order as five numbered steps. The page’s places are local ones first, and of chains only where the weekly errands are done. Where the community sits is asked too, in a sentence and three to five places farther out. The film’s places come out as before.',
+        zh: '整理成五个编号的步骤。页面的地方先列本地的，连锁只留每周办事真去的；多问一句它在哪，加 3–5 个更远的地方。片子的地方和之前一样。',
+      },
+    ],
   },
 ];
 
 /**
- * The wordings before version 1 (phase1390; numbered 1 to 7 until then, their
+ * The wordings before version 1 (numbered 1 to 6 until phase1390, their
  * history in `docs/pipelines/versions-before-launch.md`): a stored prompt with
  * one of these keys is an older one, whatever day it was asked.
  */
@@ -68,13 +115,6 @@ const BEFORE_THE_FIRST: ReadonlySet<string> = new Set([
   'd4a222b',
   '39da431',
   '3cf4a8d',
-  'c5832bf',
-  'f32d3e8',
-  '4b29ff1',
-  'b5c0685',
-  '3e7fde3',
-  'b15abc4',
-  'fd9a7ee',
 ]);
 
 /**

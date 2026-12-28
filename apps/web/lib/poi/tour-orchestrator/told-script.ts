@@ -117,8 +117,8 @@ export interface ScriptAsk<T extends TellingShot> {
   unseenSchools: readonly string[];
   /** How other films of its city begin and end: this one is not to sound like them. */
   others?: readonly string[];
-  /** Where the community sits (`where-it-sits.ts`): said once, never shown. */
-  where?: WhereItSits;
+  /** Where it sits, off the map (`whereFacts`): facts among the neighborhood's own. */
+  where?: readonly string[];
   /** The community's Facts (`own-facts.ts`): what six months of living there teaches. */
   own?: readonly OwnFact[];
 }
@@ -152,7 +152,9 @@ export function factsOf<T extends TellingShot>(
     fact: f.fact,
     ...(f.source ? { source: f.source } : {}),
   });
-  const hood = ask.facts.neighborhood.map(numbered);
+  const hood = [...ask.facts.neighborhood, ...(ask.where ?? []).map((fact) => ({ fact }))].map(
+    numbered,
+  );
   const stops = ask.stops.map((s) =>
     s.home ? [] : (ask.facts.places[s.id]?.facts ?? []).map(numbered),
   );
@@ -167,37 +169,6 @@ export function factsOf<T extends TellingShot>(
   );
   return { hood, stops, byId: new Map([...hood, ...stops.flat(), ...own].map((f) => [f.id, f])) };
 }
-
-/**
- * Where a community sits, for whoever knows it by its address alone
- * (phase1356): research's sentence on what the city's name hides, and the
- * places it named farther out, with miles by road where we hold the place.
- */
-export interface WhereItSits {
-  sits: string;
-  places: readonly { name: string; miles: number | null }[];
-}
-
-/**
- * Owner 2026-12-27, of films that never name anything past seven miles:
- * 「对于一个外州的人 是不是错过了一些重要的城市范围的介绍」, and of one sentence
- * added to a line (`/demos/research-v8-v1`) 「我觉得这个可以」. Said, not shown:
- * his ruling of August keeps a far town square out of the pictures.
- *
- * In the opening line and nowhere else: offered "or where the film leaves the
- * neighborhood", Fox Hills' script put it last, beside the chains. And asked
- * for a place or two, not allowed them: allowed, three scripts of three named
- * the county and no place ("…is in unincorporated southeast Cobb County");
- * asked, each said what town it is by ("…near Sandy Springs").
- */
-export const whereBlock = (where: WhereItSits | undefined): string =>
-  where
-    ? `
-WHERE IT SITS — the viewer may be moving from another state and knows this place by its address alone. Say it ONCE, in one sentence of the opening line: the county or the side of town, and one or two of the places below by name, the nearest first. The picture then is still one of the film's own, so describe none of them. Miles only as given here, rounded, with "about"; never minutes; nothing is nearer than another unless these miles say so.
-  ${where.sits}
-${where.places.map((p) => `  ${p.name}${p.miles === null ? '' : `: about ${p.miles} miles by road`}`).join('\n')}
-`
-    : '';
 
 /** Every picture of the film by its id, the neighborhood's own once. */
 function pictures<T extends TellingShot>(stops: readonly ToldStop<T>[]) {
@@ -335,6 +306,16 @@ export const THE_VIEWERS_OWN =
   "- It is the viewer's life here, not other people's. What somebody did, or what was here before, is told only for what is left of it: a thing one can see or use here today. How the place itself began is a sentence at most.";
 
 /**
+ * Where the place sits, for whoever knows it by its address alone: one line of
+ * the ask and no more, its facts among the others (owner 2026-12-28: 「不要专门的
+ * 为了描述位置一句话写这个prompt 可以把它加给旁白的prompt」).
+ */
+export const placeIt = (where: readonly string[] | undefined): string =>
+  where?.length
+    ? '\n- The viewer may be moving from another state: early in the film, place it for them with one or two of the facts on where it is. Which, and how, is yours.'
+    : '';
+
+/**
  * What no line of a told film may say. `room`: the words the line that names
  * the schools no picture shows may have over one picture, where a film gives
  * it more than another line.
@@ -402,12 +383,12 @@ The stops in film order. Round brackets are pictures, by what they show; square 
 
 THE NEIGHBORHOOD AS A WHOLE:
 ${hood}
-${whereBlock(ask.where)}${ownBlock(ask.name, ask.own)}
+${ownBlock(ask.name, ask.own)}
 ${stops}
 
 HOW TO WRITE IT
 - The neighborhood itself is the lead and what is around it the support: its own pictures get the most room. Over them tell ${ask.own?.length ? 'what the "+" say first, then ' : ''}what its houses and streets are, what happens here through the year, how one gets about, as far as the facts go.
-- Tell what the picture cannot show, about what is on screen as the words are said.
+- Tell what the picture cannot show, about what is on screen as the words are said.${placeIt(ask.where)}
 - Speak to "you" where it comes naturally: what living here lets you do.
 - A fact is told over a picture that can carry it. One about the neighborhood as a whole is told over the neighborhood's own streets and houses.
 - Understood at one hearing by someone who knows nothing here.

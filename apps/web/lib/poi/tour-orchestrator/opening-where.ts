@@ -4,9 +4,9 @@
  *
  * Owner 2026-12-27. Films name nothing past seven miles, and somebody moving
  * from another state knows a place by its address alone: 「对于一个外州的人 是不是
- * 错过了一些重要的城市范围的介绍」. A film made from now on is told it by its
- * research (`whereBlock`, research v8). The 592 on phones were made before
- * that, and they are the ones that sell most: 「线上的很重要 … 如果唯一的区别是
+ * 错过了一些重要的城市范围的介绍」. A film made or told again since is given it
+ * among its facts (`where-it-sits.ts`). The 592 on phones that day were made
+ * before that, and they are the ones that sell most: 「线上的很重要 … 如果唯一的区别是
  * 那一句话就单独跑那一句话？」, then 「做」.
  *
  * So one SENTENCE of a film is written again and nothing else is: the rest of

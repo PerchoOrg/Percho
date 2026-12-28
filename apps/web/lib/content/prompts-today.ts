@@ -158,6 +158,7 @@ const toldAsk = (telling: (typeof TELLINGS)[number]): ScriptAsk<ReturnType<typeo
   voice: tellingVoice(telling),
   how: tellingHint(telling, [{ name: 'The Mill', minutes: 7 }]),
   own: lakeFacts,
+  where: ['Downtown Millbrook lies about 4 miles by road to the east.'],
   chains: ['Publix'],
   others: ['It opens on the lake.'],
   stops: [itself, mill, pool, itself],
@@ -424,19 +425,8 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'lines.told': () =>
     all(
       ...TELLINGS.map((t) => toldPrompt(toldAsk(t))),
-      // Where it sits, as a community researched since v8 has it.
-      toldPrompt({
-        ...toldAsk('guide'),
-        where: {
-          sits: 'Lake Heights is in the county next door to its address.',
-          places: [
-            { name: 'Mill Square', miles: 6 },
-            { name: 'Lake Arena', miles: null },
-          ],
-        },
-      }),
-      // A community with no Facts; no picture of the community itself; a draft sent back.
-      toldPrompt({ ...toldAsk('guide'), own: [] }),
+      // A community with no Facts, placed nowhere; no picture of the community itself; a draft sent back.
+      toldPrompt({ ...toldAsk('guide'), own: [], where: [] }),
       toldPrompt({ ...toldAsk('guide'), stops: [mill] }),
       toldPrompt(toldAsk('neighbor'), refused),
     ),

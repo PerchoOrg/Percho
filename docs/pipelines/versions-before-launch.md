@@ -23,7 +23,7 @@ A track that only ever had one version is not listed; its number did not change.
 - **4** · 2026-08-20 · `d4a222b` — The address of the community’s own site is kept.
 - **5** · 2026-12-04 · `39da431` — Up to 25 more places around, for the community’s page.
 - **6** · 2026-12-12 · `3cf4a8d` — A full sentence for each of the places around: what it is and what you use it for.
-- **7** · 2026-12-22 · `c5832bf` — No chains in the film; the three schools however far they are.
+- **7** (version 1 too, since phase1416: it finds the same places as 8) · 2026-12-22 · `c5832bf` — No chains in the film; the three schools however far they are.
   - reworded 2026-12-23 · `f32d3e8` — The facts began to be asked for inside this prompt (their history: Facts).
   - reworded 2026-12-23 · `4b29ff1` — A fact never calls a school “zoned” or “assigned”.
   - reworded 2026-12-24 · `b5c0685` — A school’s line says what it is and how near, never whom it serves; older lines are cleaned where they are read.

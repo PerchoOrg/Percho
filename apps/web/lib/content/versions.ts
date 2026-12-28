@@ -169,6 +169,13 @@ export const TRACKS = {
         en: 'One short prompt for six ways of telling. Written from the community’s Facts, each line naming the ones it rests on; opens and ends on something good, two lines of a catch at most, beside the good thing it belongs to. The place itself leads. Where it sits is said once, early, for a community whose research says it. Nobody else’s story: not who owns, founded or cooks at a place. Ninety seconds at most.',
         zh: '六种讲法共用一个短 prompt。按社区的 Facts 来写，每句记下用了哪几条；开头和结尾落在好的上，带缺点的最多两句，跟在它所属的好东西后面。社区自己是主角；调研里有「在哪」的，开头说一次。不讲别人的故事：谁开的、谁创办、谁掌勺都不讲。最长 90 秒。',
       },
+      {
+        v: 2,
+        key: '7dfe1c0',
+        since: '2026-12-28T22:17',
+        en: 'Every new film is placed for a stranger as the films on show are: how far the cities around are and the county, read off the map, are facts among its own, and the writer uses one or two early, as it chooses. Whichever wording its research was asked by no longer matters.',
+        zh: '每部新片都像在线的片子那样交代位置：离周围城市多远、在哪个县，按地图算好，当作事实给写手，开头用一两条，怎么说由它定。和调研是哪次问的不再有关系。',
+      },
     ],
   },
   'lines.retell': {

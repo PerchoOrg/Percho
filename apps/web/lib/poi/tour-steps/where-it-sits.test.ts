@@ -1,56 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { whereBlock } from '../tour-orchestrator/told-script';
-import { heldByName, sitsOf } from './where-it-sits';
+import type { RunRow, TourDb } from './shared';
+import { citiesToName, sideOf, whereFactsOf } from './where-it-sits';
 
-const research = (parsed: unknown) => ({ agent_research: { agents: { gemini_a: { parsed } } } });
+const fox = { lat: 33.9452, lng: -84.4423 };
+const cities = [
+  { name: 'Marietta', lat: 33.9526, lng: -84.5499 },
+  { name: 'Sandy Springs', lat: 33.9304, lng: -84.3733 },
+  { name: 'Smyrna', lat: 33.884, lng: -84.5144 },
+  { name: 'Savannah', lat: 32.0809, lng: -81.0912 },
+];
 
-describe('where a community sits, for its film', () => {
-  it('reads the sentence and the names of a research that has them', () => {
-    expect(
-      sitsOf(
-        research({
-          sits: ' Fox Hills is in southeast Cobb County. ',
-          farther: [{ name: 'Marietta Square', what: 'The square.' }, { name: ' ' }, null],
-        }),
-      ),
-    ).toEqual({ sits: 'Fox Hills is in southeast Cobb County.', farther: ['Marietta Square'] });
+describe('where a community lies, by coordinates', () => {
+  it('says which way a city is', () => {
+    expect(sideOf(fox, cities[0] as (typeof cities)[number])).toBe('west');
+    expect(sideOf(fox, cities[1] as (typeof cities)[number])).toBe('east');
+    expect(sideOf(fox, { lat: 34.3, lng: -84.44 })).toBe('north');
   });
 
-  it('has nothing for a research asked before version 8', () => {
-    expect(sitsOf(research({ pois: [{ name: 'Mill' }] }))).toBeNull();
-    expect(sitsOf(research({ sits: '' }))).toBeNull();
-    expect(sitsOf({})).toBeNull();
+  it('names the nearest city first, the address’s own, and none across the state', () => {
+    expect(citiesToName(fox, 'Marietta', cities).map((c) => c.name)).toEqual([
+      'Sandy Springs',
+      'Marietta',
+      'Smyrna',
+    ]);
+    expect(citiesToName(fox, 'Savannah', cities).map((c) => c.name)).not.toContain('Savannah');
   });
+});
 
-  it('takes the nearest place of a name, and none from another town', () => {
-    const centre = { lat: 34.09, lng: -84.17 };
-    const held = heldByName(
-      ['Town Center Park', 'Halcyon', 'City Hall'],
-      [
-        { name: 'Town Center Park', lat: 34.05, lng: -84.07 },
-        { name: 'Town Center Park', lat: 33.4, lng: -84.6 },
-        { name: 'halcyon', lat: 34.1, lng: -84.22 },
-        // The same name four hundred miles off.
-        { name: 'City Hall', lat: 30.3, lng: -81.6 },
-      ],
-      centre,
-    );
-    expect(held.get('Town Center Park')?.lat).toBe(34.05);
-    expect(held.has('Halcyon')).toBe(true);
-    expect(held.has('City Hall')).toBe(false);
-  });
-
-  it('gives the writer miles only for a place we hold', () => {
-    const block = whereBlock({
-      sits: 'It is on the Forsyth County side.',
-      places: [
-        { name: 'Halcyon', miles: 5 },
-        { name: 'Avalon', miles: null },
-      ],
-    });
-    expect(block).toContain('It is on the Forsyth County side.');
-    expect(block).toContain('Halcyon: about 5 miles by road');
-    expect(block).toMatch(/\n {2}Avalon\n/);
-    expect(whereBlock(undefined)).toBe('');
+describe('where a film’s community sits', () => {
+  it('is told again from what its run kept, with nothing read', async () => {
+    const facts = ['Downtown Marietta lies about 7 miles by road to the west.'];
+    const run = { step_results: { where_facts: { facts } } } as unknown as RunRow;
+    expect(await whereFactsOf({} as TourDb, run)).toEqual(facts);
   });
 });

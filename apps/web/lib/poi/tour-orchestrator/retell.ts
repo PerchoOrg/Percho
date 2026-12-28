@@ -39,6 +39,7 @@ import {
   neverSaid,
   others,
   ownBlock,
+  placeIt,
   unbalanced,
 } from './told-script';
 import { countWords } from './vo-pass';
@@ -117,9 +118,8 @@ export interface RetellAsk
   /** The community's Facts (`own-facts.ts`): what six months of living there teaches. */
   own?: readonly OwnFact[];
   /**
-   * Where it sits, off the map (`whereFacts`): facts among the community's own,
-   * no part of the prompt to themselves (owner 2026-12-28: 「不要专门的为了描述
-   * 位置一句话写这个prompt 可以把它加给旁白的prompt」).
+   * Where it sits, off the map (`whereFacts`): facts among the community's own
+   * (`placeIt`).
    */
   where?: readonly string[];
   frames: readonly Frame[];
@@ -241,7 +241,7 @@ A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask
 }
 HOW TO WRITE IT
 - ${ask.name} itself is the lead and what is around it the support. Over its own pictures tell ${ask.own?.length ? 'what the "+" say first, then ' : ''}what its houses and streets are, what happens here through the year, how one gets about, as far as the facts go.
-- Tell what the picture cannot show, about what is on screen as the words are said.${ask.where?.length ? '\n- The viewer may be moving from another state: early in the film, place it for them with one or two of the facts on where it is. Which, and how, is yours.' : ''}
+- Tell what the picture cannot show, about what is on screen as the words are said.${placeIt(ask.where)}
 - Speak to "you" where it comes naturally: what living here lets you do.
 - A fact is told over a picture that can carry it. One about the community as a whole is told over the community's own pictures.
 ${THE_VIEWERS_OWN}

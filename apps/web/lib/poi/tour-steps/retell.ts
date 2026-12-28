@@ -39,7 +39,6 @@ import {
 } from '../tour-orchestrator/telling';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
-import { whereFacts } from './opening-where';
 import { ownFactsOf } from './own-facts';
 import { factsOn } from './place-facts';
 import {
@@ -53,6 +52,7 @@ import {
 } from './plan';
 import { type RunRow, type TourDb, saveStep } from './shared';
 import { madeClips } from './shots';
+import { whereFactsOf } from './where-it-sits';
 
 interface FilmShot {
   photo_id: string;
@@ -102,10 +102,7 @@ export async function runRetell(
         .single(),
       madeClips(sb, photoIds),
       ownFactsOf(sb, run.entity_id),
-      // Kept on the run once read: the free router answers one caller at a time, so a
-      // batch reads them before it tells (`where_facts`), and a send-back tells the same.
-      (run.step_results.where_facts as { facts?: string[] } | undefined)?.facts ??
-        whereFacts(sb, run.entity_id),
+      whereFactsOf(sb, run),
     ]);
   if (!community) throw new Error('no such community');
   const seenOf = new Map(
@@ -250,7 +247,6 @@ export async function runRetell(
     },
   });
   if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
-  if (!run.step_results.where_facts) await saveStep(sb, run, 'where_facts', { facts: where });
   return {
     ok: true,
     told: { key: telling, why: chosen, theme: best.theme ?? null },

@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 22:33 UTC — phase1416: a new film says where its community sits the way the films on show do, whatever its research; the research numbered 7 and 8 is one version
+
+**Objective**: owner 2026-12-28, shown that 1,861 of 1,911 researched communities read as "older": 「如果片子里的地方基本没啥变化 你从系统里应该不区分旧版和新版 都是v1」; 「台词里关于第一句位置的描述 以及对facts的用法对所有已经上线的都已经生效 对于新的也应该自动生效」. Parts: the lines of a new film (lines layer); the records of community research.
+
+**What was so before**
+- A film told again takes where its community sits off the map (`whereFacts`, phase1382). A new film took it from its research's `sits`, which only the newest wording asks for: 1,321 communities are researched and not filmed, every one by an older wording, and `pnpm tour` carries that research. Their films would have said nothing of where they are.
+- The community's Facts needed nothing: a new film asks for them by today's ask where a place was never asked alone (`factsOnce`; 1,314 of the 1,321 will be), and its writer already reads them.
+
+**Actions** (branch `phase1416/new-films-where`)
+- `tour-steps/where-it-sits.ts` is now where a community sits off the map (moved out of `opening-where.ts`), and `whereFactsOf` reads it once a run and keeps it (`where_facts`). `plan` and `retell` both call it. The reading of `sits` / `farther` and the prompt's own WHERE IT SITS block are gone; the one line that asks to place it (`placeIt`) is shared, so `lines.retell` did not change (same key).
+- `lines.told` version 2, key `7dfe1c0`. No film on show stands on `lines.told` (590 of 590 are by `lines.retell` 1), so nothing reads as behind for it.
+- `research` version 1 takes in the seven wordings numbered 7 (`research-versions.ts`), and `20261229010000` moves their stamps from 0 to 1. After it: 1,764 on version 1, 147 on 0 (numbered 4 and 6: they let chains into a film; 141 on show, 6 not).
+
+**Tried, nothing written** (the plan step itself, every write swallowed, no paid model): six communities whose research has no `sits` — five say where they are in the first line ("Downtown Atlanta's about two miles away by road", "outside Decatur's city limits"), Fox Hills not at all. The films on show: 435 in the first line, 115 in the second or third, 10 later, 30 never. The same ask, and about the same: he chose it unforced (phase1382). Four more could not run without the paid photo reading and were not run.
+
+**Decisions**: 1 to 6 stay on 0. His condition is that the film's places come out the same, and that was measured for 7 against 8 (57% of the places on file given back, 53% by asking 7 twice) and for no older one.
+
+**Other levels**: a city's and an area's films are about where they are; neither has this fact block nor needs it.
+
+**Issues**: research still asks `sits` and `farther` (he kept `farther` on 2026-12-27); only /review prints them now. A new film's lines are still shorter and more clipped than a retold one's ("Gutbusters for pancakes and sausage."): `lines.told` asks for no least length, `lines.retell` does. Seen, not touched.
+
+**Next steps**: his word to merge; then `pnpm db:push` for the stamps.
+
 ## 2026-12-28 22:12 UTC — phase1415: an area's script leans to a landmark seen whole, and away from a view through glass (`area.script` v3); the two boards as he is about to render them
 
 **Objective**: owner 2026-12-28, having sent three photographs back on /review (reason "Other: the photo") — the Municipal Market's meat counters, and two views out of the Space Needle's observation deck through its glass — and read my note that the tagger passes a view through glass at 0.95 where it refuses a view from a car: 「你这个观察很准确 对于大都会区的标志性建筑来讲我觉得overview 会更好 隔着玻璃有反光之类的 不好 不要加死规则 可以加一点暗示 … 不用重跑 对以后的生效」. And 「我准备开始渲染了 还有什么别的问题吗？」.

@@ -5,15 +5,8 @@ import {
   sentenceToSay,
   wrongWay,
 } from '../tour-orchestrator/opening-where';
-import { citiesToName, roomToSay, sideOf, withOpening } from './opening-where';
+import { roomToSay, withOpening } from './opening-where';
 
-const fox = { lat: 33.9452, lng: -84.4423 };
-const cities = [
-  { name: 'Marietta', lat: 33.9526, lng: -84.5499 },
-  { name: 'Sandy Springs', lat: 33.9304, lng: -84.3733 },
-  { name: 'Smyrna', lat: 33.884, lng: -84.5144 },
-  { name: 'Savannah', lat: 32.0809, lng: -81.0912 },
-];
 const ask = {
   name: 'Fox Hills',
   line: 'Marietta’s Fox Hills has seven acres of creekside parkland.',
@@ -29,23 +22,6 @@ const ask = {
   },
 };
 const answer = (text: string) => JSON.stringify({ text });
-
-describe('where a community lies, by coordinates', () => {
-  it('says which way a city is', () => {
-    expect(sideOf(fox, cities[0] as (typeof cities)[number])).toBe('west');
-    expect(sideOf(fox, cities[1] as (typeof cities)[number])).toBe('east');
-    expect(sideOf(fox, { lat: 34.3, lng: -84.44 })).toBe('north');
-  });
-
-  it('names the nearest city first, the address’s own, and none across the state', () => {
-    expect(citiesToName(fox, 'Marietta', cities).map((c) => c.name)).toEqual([
-      'Sandy Springs',
-      'Marietta',
-      'Smyrna',
-    ]);
-    expect(citiesToName(fox, 'Savannah', cities).map((c) => c.name)).not.toContain('Savannah');
-  });
-});
 
 describe('the first line, said again', () => {
   it('asks with what the map gives and nothing else', () => {
