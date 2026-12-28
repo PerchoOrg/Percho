@@ -29,6 +29,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:01 UTC — phase1389: demo — a metro area's facts asked a new way, from what a community's and a city's settled on, on four areas (`/demos/area-facts-v1`); nothing kept, the draft ask still on main
+
+**Objective**: owner 2026-12-28, the cities' facts being at version 1 and on show: 「你review现在community and city facts 现在开始做大都会圈的 facts」. The area's ask of 2026-12-25 he had refused with the city's (「同样的 需要改进」) and left for after the city. Part: facts (page layer), level area. A first round for him to read; nothing built.
+
+**Read first**: the community's ask and check (`own-lines.ts`, `facts-check.ts`, facts v1), the city's (`buildCityFactsPrompt`, `city.facts` v1) and the six rounds that led to it, the 729 facts the 55 cities print (Atlanta's, Johns Creek's and Marietta's in full), and what is kept of areas: 107 rows in `metro_areas`, all inactive; 18 facts of the draft ask for Greater Atlanta and Greater Seattle, on /review only.
+
+**Actions** (all in `~/.config/percho/session-notes/area-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-area.txt`: the city's version 1 turned to an area. The reader moves in from another state and chooses an area, then a side of it; the three or four AREAS beside it are named first (`beside`); a fact is so of the whole area or sets one side or county against the others, never one city's. Nine questions: which side to live on; what a home here is that it is not elsewhere; what owning costs beyond the price; where the work is; an ordinary week; the schools in public figures (the largest districts side by side by one figure, in one fact) and in how they work; what the year is like to live through; what one can do here only; three years on. The five tests, the other area's name put in the line, the chores sentence, eight a side, a fact of the sides, a school figure and two of work where pages give them, plain words by the ask itself. Sources are the state's and the region's; a moving company's page and a "moving to…" guide are none. The lines of the area's film are given as already told. No crime.
+- `trial.mts ask` then `check` (the community's check, "neighbourhood" said as "area"), by the production model with search, through `cleanOwnLines({ wider })`. Four areas: Greater Atlanta and Greater Seattle (the two with a film), Greater Tucson and Greater Little Rock drawn by lot from the other 105 (`draw.mts`, sha1 of `20261228` + slug). `zh.mts`: Chinese by the pipeline's `linePrompt`; `prompt-zh.mts`: the ask in Chinese. `build.py` + `page.html` → the page and `keys.json`.
+
+**What came back**: 58 facts after the check (Atlanta 14, Seattle 15, Tucson 16, Little Rock 13). By question: sides 5, homes 5, money 10, work 9, the week 7, schools 5, the year 4, only here 9, three years 4. `cleanOwnLines` refused none. Check: 59 read, 2 put right, 1 dropped, 11 pages would not open (six of Seattle's fifteen: Washington's own sites). An ask ~37k tokens, a check ~16k; the whole round with the Chinese about 0.26M, the Codex week at 8% before it.
+
+**My reading, as told to him on the page**
+- Stands: work, schools, money, weather and "only here" brought things of weight a mover would not know in all four (3% of a car's value on bringing it into Georgia; Washington's income tax over $1 million from 2028; over a third of Seattle-area homes without air conditioning; middle-school maths in four Atlanta districts beside the state's; Delta and Northside with 74,000 jobs).
+- Weakest where an area matters most: "which side" has one or two facts an area and they are of train lines, not of what differs between sides; nothing of Atlanta inside and outside the Perimeter. The next round's first change.
+- A few are one town's or one county's (Oro Valley's express bus, Conway's none, Cobb's school tax at 62), a few small (a sewer charge set by winter water).
+- The check turned one fact round and left it on its list: Atlanta's "lost 2,700 jobs in a year" under Trade-off became "gained 4,400" by the next month's release, still under Trade-off. To be handled when built: a correction that reverses a fact drops it.
+- Districts set side by side show which is lower (DeKalb 31% against 47–49%): the state's figure, the same for each, no word added; his to say.
+
+**Put to him, nothing decided**: whether the nine questions are right; whether the year's weather stays (he called a city's flood zones and storms 「没意思」; my advice is to keep it for an area); districts side by side; crime — none by the model here, and a line by code only with his answer on the city's.
+
+**Not done**: no second ask from Codex, as the city's first round had — this one starts from what six rounds settled. No blind judging (phase1377: it measures which search was luckier). The draft ask is still `area.facts` v1 on main and its 18 facts on /review.
+
+**Next steps**: his line (「都会区 facts 第一版 v1 | slug: 选 … 不要 n,n | 总评: …」; numbers → `keys.json` beside the page) and his answers. Then the second round on the same four, the sides first. Once settled: the ask into `buildAreaFactsPrompt`, an area asked as a city is (plain words by the ask, the check with "area", newest answer alone), the track's version row in English and Chinese with the draft numbered no more, and the 107 on his count (about 5.7M tokens by this round's use).
+
 ## 2026-12-28 06:50 UTC — phase1388: demo — a city's page with its Facts, as the app draws it (`/demos/city-page-facts-v1`); the app's change waits on its branch
 
 **Objective**: the sample I owed the owner before a city's page prints its Facts on phones (his 「好」 of 2026-12-28 to step 4; phase1386 is the server's half).

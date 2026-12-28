@@ -1,0 +1,428 @@
+[
+ {
+  "slug": "greater-atlanta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "g1",
+    "side": "good",
+    "q": 1,
+    "line": "Two northern train lines reach the airport"
+   },
+   {
+    "n": 2,
+    "id": "g2",
+    "side": "good",
+    "q": 6,
+    "line": "Georgia pays for a year before kindergarten"
+   },
+   {
+    "n": 3,
+    "id": "g3",
+    "side": "good",
+    "q": 3,
+    "line": "In Cobb, school taxes can end at 62"
+   },
+   {
+    "n": 4,
+    "id": "g4",
+    "side": "good",
+    "q": 8,
+    "line": "Delta alone offers 63 foreign destinations"
+   },
+   {
+    "n": 5,
+    "id": "g5",
+    "side": "good",
+    "q": 4,
+    "line": "Delta and Northside employ over 74,000"
+   },
+   {
+    "n": 6,
+    "id": "g6",
+    "side": "good",
+    "q": 8,
+    "line": "Out west, you can bike to Alabama"
+   },
+   {
+    "n": 7,
+    "id": "g7",
+    "side": "good",
+    "q": 6,
+    "line": "Middle school math across four districts"
+   },
+   {
+    "n": 8,
+    "id": "w1",
+    "side": "watch",
+    "q": 3,
+    "line": "Bringing your car can cost 3% of its value"
+   },
+   {
+    "n": 9,
+    "id": "w2",
+    "side": "watch",
+    "q": 5,
+    "line": "Northwest toll lanes switch direction"
+   },
+   {
+    "n": 10,
+    "id": "w3",
+    "side": "watch",
+    "q": 4,
+    "line": "The region gained 4,400 jobs in a year"
+   },
+   {
+    "n": 11,
+    "id": "w4",
+    "side": "watch",
+    "q": 9,
+    "line": "Five years of roadwork on Georgia 400"
+   },
+   {
+    "n": 12,
+    "id": "w5",
+    "side": "watch",
+    "q": 2,
+    "line": "The ground beneath a house can release radon"
+   },
+   {
+    "n": 13,
+    "id": "w6",
+    "side": "watch",
+    "q": 7,
+    "line": "Spring pollen coats cars and streets yellow"
+   },
+   {
+    "n": 14,
+    "id": "w7",
+    "side": "watch",
+    "q": 5,
+    "line": "Housing costs worry residents most"
+   }
+  ]
+ },
+ {
+  "slug": "greater-seattle-wa",
+  "facts": [
+   {
+    "n": 1,
+    "id": "g1",
+    "side": "good",
+    "q": 1,
+    "line": "Two train lines meet north of Seattle"
+   },
+   {
+    "n": 2,
+    "id": "g2",
+    "side": "good",
+    "q": 6,
+    "line": "College can start tuition-free in grade 11"
+   },
+   {
+    "n": 3,
+    "id": "g3",
+    "side": "good",
+    "q": 9,
+    "line": "You can take a train across a floating bridge"
+   },
+   {
+    "n": 4,
+    "id": "g4",
+    "side": "good",
+    "q": 4,
+    "line": "Amazon has jobs on both sides of the lake"
+   },
+   {
+    "n": 5,
+    "id": "g5",
+    "side": "good",
+    "q": 4,
+    "line": "Business services lead a 2.14M-job market"
+   },
+   {
+    "n": 6,
+    "id": "g6",
+    "side": "good",
+    "q": 4,
+    "line": "Boeing hires in all three counties"
+   },
+   {
+    "n": 7,
+    "id": "g7",
+    "side": "good",
+    "q": 6,
+    "line": "School districts have 16–17 pupils per teacher"
+   },
+   {
+    "n": 8,
+    "id": "g8",
+    "side": "good",
+    "q": 8,
+    "line": "Walk onto a ferry to Bainbridge Island"
+   },
+   {
+    "n": 9,
+    "id": "w1",
+    "side": "watch",
+    "q": 2,
+    "line": "Over a third of homes had no AC in 2023"
+   },
+   {
+    "n": 10,
+    "id": "w2",
+    "side": "watch",
+    "q": 5,
+    "line": "The 520 lake bridge charges both ways"
+   },
+   {
+    "n": 11,
+    "id": "w3",
+    "side": "watch",
+    "q": 3,
+    "line": "Some addresses add a yearly car tax"
+   },
+   {
+    "n": 12,
+    "id": "w4",
+    "side": "watch",
+    "q": 3,
+    "line": "The 1% tax cap doesn’t cap your bill"
+   },
+   {
+    "n": 13,
+    "id": "w5",
+    "side": "watch",
+    "q": 2,
+    "line": "Earthquake cover can leave a big bill"
+   },
+   {
+    "n": 14,
+    "id": "w6",
+    "side": "watch",
+    "q": 7,
+    "line": "The north gets its own strip of storms"
+   },
+   {
+    "n": 15,
+    "id": "w7",
+    "side": "watch",
+    "q": 9,
+    "line": "A state income tax starts above $1 million"
+   }
+  ]
+ },
+ {
+  "slug": "greater-tucson-az",
+  "facts": [
+   {
+    "n": 1,
+    "id": "g1",
+    "side": "good",
+    "q": 8,
+    "line": "Drive up Mount Lemmon for a 20° cooldown"
+   },
+   {
+    "n": 2,
+    "id": "g2",
+    "side": "good",
+    "q": 5,
+    "line": "The buses and streetcar are free"
+   },
+   {
+    "n": 3,
+    "id": "g3",
+    "side": "good",
+    "q": 8,
+    "line": "You can bike a 54-mile loop"
+   },
+   {
+    "n": 4,
+    "id": "g4",
+    "side": "good",
+    "q": 4,
+    "line": "Three employers had over 10,000 jobs each"
+   },
+   {
+    "n": 5,
+    "id": "g5",
+    "side": "good",
+    "q": 1,
+    "line": "Several big employers surround the airport"
+   },
+   {
+    "n": 6,
+    "id": "g6",
+    "side": "good",
+    "q": 4,
+    "line": "Government accounts for nearly 1 in 5 jobs"
+   },
+   {
+    "n": 7,
+    "id": "g7",
+    "side": "good",
+    "q": 3,
+    "line": "Your home's taxable value has a 5% cap"
+   },
+   {
+    "n": 8,
+    "id": "g8",
+    "side": "good",
+    "q": 9,
+    "line": "South-side I-10 is getting a third lane"
+   },
+   {
+    "n": 9,
+    "id": "w1",
+    "side": "watch",
+    "q": 7,
+    "line": "Even October can bring 13 days at 100°F"
+   },
+   {
+    "n": 10,
+    "id": "w2",
+    "side": "watch",
+    "q": 8,
+    "line": "No nonstop flights to New York or Boston"
+   },
+   {
+    "n": 11,
+    "id": "w3",
+    "side": "watch",
+    "q": 1,
+    "line": "Oro Valley's express bus runs twice each way"
+   },
+   {
+    "n": 12,
+    "id": "w4",
+    "side": "watch",
+    "q": 2,
+    "line": "Federal flood maps can miss your lot"
+   },
+   {
+    "n": 13,
+    "id": "w5",
+    "side": "watch",
+    "q": 5,
+    "line": "Road repairs beat traffic as a concern"
+   },
+   {
+    "n": 14,
+    "id": "w6",
+    "side": "watch",
+    "q": 6,
+    "line": "School spending differed by $2,472 a pupil"
+   },
+   {
+    "n": 15,
+    "id": "w7",
+    "side": "watch",
+    "q": 3,
+    "line": "Winter water use sets your sewer bill"
+   },
+   {
+    "n": 16,
+    "id": "w8",
+    "side": "watch",
+    "q": 3,
+    "line": "A $30,000 car can mean $504 in yearly tax"
+   }
+  ]
+ },
+ {
+  "slug": "greater-little-rock-ar",
+  "facts": [
+   {
+    "n": 1,
+    "id": "g1",
+    "side": "good",
+    "q": 8,
+    "line": "Hike from the west side to Oklahoma"
+   },
+   {
+    "n": 2,
+    "id": "g2",
+    "side": "good",
+    "q": 4,
+    "line": "Two medical employers have 15,700 jobs"
+   },
+   {
+    "n": 3,
+    "id": "g3",
+    "side": "good",
+    "q": 3,
+    "line": "Up to $600 off your yearly property tax"
+   },
+   {
+    "n": 4,
+    "id": "g4",
+    "side": "good",
+    "q": 8,
+    "line": "Bike both banks of the Arkansas River"
+   },
+   {
+    "n": 5,
+    "id": "g5",
+    "side": "good",
+    "q": 4,
+    "line": "The region added 4,700 jobs in a year"
+   },
+   {
+    "n": 6,
+    "id": "g6",
+    "side": "good",
+    "q": 3,
+    "line": "At 65, you can freeze your home's tax value"
+   },
+   {
+    "n": 7,
+    "id": "g7",
+    "side": "good",
+    "q": 8,
+    "line": "Fly nonstop to both Dallas airports"
+   },
+   {
+    "n": 8,
+    "id": "w1",
+    "side": "watch",
+    "q": 1,
+    "line": "Most jobs are in Pulaski County"
+   },
+   {
+    "n": 9,
+    "id": "w2",
+    "side": "watch",
+    "q": 3,
+    "line": "You pay property tax on your car yearly"
+   },
+   {
+    "n": 10,
+    "id": "w3",
+    "side": "watch",
+    "q": 2,
+    "line": "A seven-year-old roof can change your cover"
+   },
+   {
+    "n": 11,
+    "id": "w4",
+    "side": "watch",
+    "q": 5,
+    "line": "No express bus from Conway to the core"
+   },
+   {
+    "n": 12,
+    "id": "w6",
+    "side": "watch",
+    "q": 5,
+    "line": "Maumelle Boulevard draws traffic complaints"
+   },
+   {
+    "n": 13,
+    "id": "w7",
+    "side": "watch",
+    "q": 7,
+    "line": "About 76 days a year reach 90°F"
+   }
+  ]
+ }
+]

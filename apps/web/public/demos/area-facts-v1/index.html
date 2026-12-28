@@ -1,0 +1,460 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>都会区 Facts 第一版</title><style>
+:root{--ink:#111;--soft:#5e5e5e;--line:#e0e2df;--green:#0E4534;--bg:#f4f5f3}
+*{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 170px}.txt{max-width:680px}h1{font-size:25px;line-height:1.25;margin:4px 0 10px}p{margin:0 0 10px}ol{margin:0 0 12px;padding-left:22px}ol li{margin:0 0 6px}.txt ul{margin:0 0 12px;padding-left:20px}.txt ul li{margin:0 0 4px}
+h2{font-size:21px;line-height:1.3;margin:0 0 2px}h2 small{font-size:14.5px;font-weight:400;color:var(--soft);margin-left:8px}h3{font-size:14px;color:var(--soft);font-weight:600;margin:0 0 4px}
+.hd{font-size:19px;margin:26px 0 8px}
+table{border-collapse:collapse;font-size:15px;margin:6px 0 10px;width:100%;max-width:420px}td,th{padding:6px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;font-weight:400}td:first-child,th:first-child{text-align:left}th{color:var(--soft);font-size:13.5px;border-top:0}tr.s td{font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}nav a{color:var(--green);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;text-decoration:none;font-size:14.5px;font-weight:600}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 14px 14px;margin:16px 0 0;scroll-margin-top:12px}
+.kd{font-size:14px;color:var(--soft);margin:0 0 12px}.kd em{font-style:normal;background:#eef0ed;color:#333;border-radius:6px;padding:2px 8px;margin-left:6px}
+.two{display:grid;gap:18px}@media(min-width:820px){.two{grid-template-columns:1fr 1fr;gap:26px}}
+.two ul{list-style:none;margin:0;padding:0}.two li{display:flex;gap:9px;padding:9px 0;border-top:1px solid #eceeeb;align-items:flex-start}.two li>div{flex:1;min-width:0}
+.m{width:20px;height:20px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;margin-top:2px}.g .m{background:#E2EDE7;color:var(--green)}.w .m{background:#F6E7D6;color:#7d4512}
+.two b{display:block;font-size:16px;line-height:1.35}.two li span:not(.m){display:block;font-size:14.5px;line-height:1.45;color:#333;margin-top:1px}
+.two small{display:block;font-size:12.5px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}.two small a{color:var(--soft)}.two small i{font-style:normal;background:#eef0ed;color:#444;border-radius:5px;padding:1px 6px;margin-right:6px;white-space:nowrap}.two small i.t{background:#E2EDE7;color:var(--green)}
+.off{font-size:13px;color:#96411a;margin:3px 0 0}.en{font-size:12.5px;line-height:1.4;color:#8a8a8a;margin:4px 0 0}
+button{font:inherit;font-weight:600;border:1px solid #cdd1cc;border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.two button{flex:none;min-width:52px;min-height:44px;font-size:14px;font-weight:500}.two button[aria-pressed=true]{background:#96411a;border-color:#96411a;color:#fff}
+li.no b,li.no span:not(.m){color:#9a9a9a;text-decoration:line-through}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid #cdd1cc;border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);margin-top:12px}textarea{min-height:96px;resize:vertical}
+summary{cursor:pointer;color:var(--green);font-weight:600;padding:6px 0}pre.zh{font:15px/1.7 -apple-system,"PingFang SC",sans-serif}pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,Menlo,monospace;background:#fafaf8;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere;margin:8px 0 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#bar div{max-width:1048px;margin:0 auto;display:flex;gap:8px;align-items:center}#count{flex:1;font-size:14.5px}#copy{background:var(--green);color:#fff;border-color:var(--green);padding:0 16px;min-height:46px}
+#line{display:none;max-width:1048px;margin:8px auto 0;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace}#line.on{display:block}
+
+.txt h2{font-size:19px;margin:26px 0 8px}
+.kd em{margin-left:0;margin-right:6px}.kd em.jn{background:#E2EDE7;color:var(--green);font-weight:600}.kd em.jo{background:#F6E7D6;color:#7d4512;font-weight:600}
+.two small i.first{background:#111;color:#fff}.two small i.c{background:#fff;border:1px solid #cdd1cc;color:#444}
+.two details{margin-top:6px}.rest li{display:block;padding:7px 0}.rest b{font-size:14.5px;font-weight:600}.rest .en{display:block;font-size:12.5px;color:#8a8a8a}
+.chk{margin-top:12px;border-top:1px solid #eceeeb;padding-top:4px}.ch{list-style:none;margin:0;padding:0}.ch li{padding:9px 0;border-top:1px solid #eceeeb}.ch p{margin:0 0 3px;font-size:14.5px;line-height:1.45}.ch .was{color:#777}.ch small{font-size:12.5px;color:var(--soft)}
+.verdict{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:12px 14px;margin:10px 0 14px}.verdict p:last-child{margin:0}
+
+.cols{display:grid;gap:18px}@media(min-width:820px){.cols.c2{grid-template-columns:1fr 1fr;gap:26px}}@media(min-width:1100px){.cols.c3{grid-template-columns:1fr 1fr 1fr;gap:22px}}
+.cols ul{list-style:none;margin:0;padding:0}.cols li{display:flex;gap:9px;padding:9px 0;border-top:1px solid #eceeeb;align-items:flex-start}.cols li>div{flex:1;min-width:0}
+.cols b{display:block;font-size:16px;line-height:1.35}.cols li span:not(.m){display:block;font-size:14.5px;line-height:1.45;color:#333;margin-top:1px}
+.cols small{display:block;font-size:12.5px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}.cols small a{color:var(--soft)}.cols small i{font-style:normal;background:#eef0ed;color:#444;border-radius:5px;padding:1px 6px;margin-right:6px;white-space:nowrap}.cols small i.t{background:#E2EDE7;color:var(--green)}.cols small i.first{background:#111;color:#fff}.cols small i.c{background:#fff;border:1px solid #cdd1cc;color:#444}
+.cols li button{flex:none;min-width:52px;min-height:44px;font-size:14px;font-weight:500}.cols li button[aria-pressed=true]{background:#96411a;border-color:#96411a;color:#fff}
+.cols h3{font-size:15px;color:var(--ink);font-weight:700;margin:0 0 4px}.bs{font-size:13px;color:var(--soft);margin:0 0 4px}
+.jw{margin:0;padding-left:20px;font-size:14.5px}.jw li{margin:0 0 4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #eceeeb;font-size:14.5px}.pick span{font-weight:600}.pick button{min-height:44px;padding:0 14px;font-size:14.5px;font-weight:500}.pick button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+main{max-width:1320px}table.cmp{max-width:680px}table.cmp td,table.cmp th{text-align:left;vertical-align:top;padding:7px 10px 7px 0}table.cmp td:first-child{color:var(--soft);white-space:nowrap}
+.cols small i.six{background:#F6E7D6;color:#7d4512}.prev .cols{margin-top:6px}.gpick{border-top:0;padding-top:0;margin:6px 0 14px}
+.cols small i.hot{background:#0E4534;color:#fff}li.hotrow{background:#f3f8f5;margin:0 -8px;padding-left:8px!important;padding-right:8px!important;border-radius:8px}table.q{max-width:300px}
+.fh{margin-top:14px!important;color:var(--soft)!important;font-weight:600!important;font-size:13.5px!important}
+.wk{list-style:none;padding:0!important}.wk>li{margin:0 0 10px!important}.wk ul{margin:4px 0 0!important}.wk .en{color:#8a8a8a;font-size:12.5px}
+table.ct{max-width:900px;font-size:14px}table.ct td:not(:first-child),table.ct th:not(:first-child){text-align:right;padding-right:6px;white-space:nowrap}table.ct td:first-child{white-space:nowrap}table.ct td,table.ct th{text-align:left;padding:6px 10px 6px 0}pre.tpl{font:14px/1.6 -apple-system,"PingFang SC",sans-serif}
+</style></head><body><main><div class="txt"><h1>都会区 Facts 第一版</h1>
+<div class="verdict"><p><b>我先回看了社区和城市已经定下来的 Facts，照同一个标准写了都会区的问法，在四个都会区上试跑了一遍。</b></p><p>没有写进数据库，没有改线上代码。这是第一轮，请你看方向对不对：九个问题问得对不对，哪些条目你不要。</p></div>
+
+<h2>从社区和城市带过来的</h2>
+<ul><li>标准是同一条：搬来住半年才会发现的事。</li>
+<li>一条 fact 必须是意外、心动、劝退、日常、花钱五样之一。</li>
+<li>先让它点名拿来比的对象；把对方的名字换进去读着一样的，不要。</li>
+<li>安家的杂事、省的小钱、例行规定、一次性的施工，不要。</li>
+<li>学校用公开数据，旁边放州的数字，不加评价。工作写大雇主的名字和人数、行业、岗位数。这两条是你在城市那几轮定的。</li>
+<li>模型直接写成白话，问完逐条对着出处复查，每边最多 8 条。</li>
+<li>不写住的是什么人，不写「安全」，模型不写治安。</li></ul>
+
+<h2>都会区和城市不一样的地方</h2>
+<ul><li><b>读的人是从外州搬来的。</b>他在选两件事：搬到哪个都会区，以及住这个都会区的哪一边。所以拿来比的是别的都会区，由模型自己点名三四个。</li>
+<li><b>一条 fact 要么整个都会区都是这样，要么是拿一边、一个县和其它地方比。</b>只属于一个城市的归城市页面，这里不写。</li>
+<li><b>片子里说过的不重复。</b>亚特兰大和西雅图的片子各有 12 句旁白（所得税率、各县房产税、平均通勤等），我把这些给了模型，让它不要再说一遍。</li>
+<li><b>出处换成州和区域一级的</b>：州政府各部门、区域规划机构、公交机构、县税务局、机场、气象局、劳工统计局。搬家公司的页面和「搬来之前要知道的 N 件事」这类文章不算出处。</li></ul>
+
+<h2>问的九件事</h2>
+<ol><li><b>住哪一边</b>：都会区怎么分片，分界线是什么（环路、河、湖和桥、县界），线两边有什么不同。</li>
+<li><b>房子</b>：这里的房子和别处有什么不一样（地下室、空调、化粪池、HOA 是不是常态），买房流程有什么不同。不写价格。</li>
+<li><b>钱</b>：房价之外的花费。州所得税、各县房产税和减免、销售税、房屋保险、车税、过路费、水电气。</li>
+<li><b>工作</b>：大雇主的名字和人数、行业、岗位总数和一年的变化、就业中心在哪一边。</li>
+<li><b>平常一周</b>：轨道交通通到哪、哪些县没有、哪里堵、收费车道、没车能不能生活、居民自己说最大的问题是什么。</li>
+<li><b>学校</b>：有多少个学区、按县还是按市分；把几个大学区用同一个公开数字并排放在一条里，旁边放州的数字；州出钱的项目（学前班、大学学费）。</li>
+<li><b>一年四季</b>：哪几个月大家不出门，为什么（热、花粉、烟、天黑、雨）；每年都来的风暴会造成什么。不写天气 App 上就有的平均数。</li>
+<li><b>这里独有</b>：别的都会区做不了的事。山、海、湖离多远，跨县的步道，机场直飞哪里。</li>
+<li><b>三年后</b>：要通车的线路、在修的路、投票通过的税、要来或要走的大雇主。写明是提议、已批准、在建还是已完成。</li></ol>
+
+<h2>四个都会区的结果</h2>
+<p>大亚特兰大和大西雅图是有片子的两个。大图森和大小石城是从其余 105 个里抽签抽的，用来看这个问法换一个州还站不站得住。</p>
+<div style="overflow-x:auto"><table class="ct" style="min-width:440px"><tr><th>都会区</th><th>条数</th><th>哪边</th><th>房子</th><th>钱</th><th>工作</th><th>一周</th><th>学校</th><th>四季</th><th>独有</th><th>三年</th></tr><tr><td>大亚特兰大</td><td>14</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td><td>1</td></tr><tr><td>大西雅图</td><td>15</td><td>1</td><td>2</td><td>2</td><td>3</td><td>1</td><td>2</td><td>1</td><td>1</td><td>2</td></tr><tr><td>大图森 *</td><td>16</td><td>2</td><td>1</td><td>3</td><td>2</td><td>2</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td>大小石城 *</td><td>13</td><td>1</td><td>1</td><td>3</td><td>2</td><td>2</td><td>·</td><td>1</td><td>3</td><td>·</td></tr></table></div>
+<p class="en">* 抽签抽到的。「·」是这个问题一条也没有。</p>
+<p>一共 58 条，平均每个都会区 14 条。复查了 59 条：改 2 条，去掉 1 条，11 条出处打不开。每个都会区提问约 37 千 token，复查约 16 千。</p>
+
+<h2>我自己的判断</h2>
+<p><b>站得住的：</b>工作、学校、钱、天气、这里独有，四个都会区都问出了外州人不知道、也有分量的东西。比如带车进佐治亚要交车价 3% 的税；华盛顿州 2028 年起对 100 万以上收入征所得税；西雅图三个县超过三分之一的房子没有空调；亚特兰大四个大学区的初中数学达标率并排；Delta 和 Northside 两家雇了 7.4 万人。</p>
+<p><b>不够好的：</b></p>
+<ul><li><b>「住哪一边」最弱，而这是都会区最该回答的。</b>四个都会区各只有一两条，而且说的是地铁线路，不是「北边和东边有什么不同」。亚特兰大没有一条讲环路内外的区别。这是我下一轮最想改的。</li>
+<li><b>还有几条其实是一个城市或一个县的事。</b>比如图森的 Oro Valley 快线一天两班、小石城的 Conway 没有快线、Cobb 县 62 岁免学校税。</li>
+<li><b>还有小事。</b>图森的「冬天用水量决定下水道费」、「居民最关心修路」这类，我认为不该留。</li>
+<li><b>复查把一条改反了。</b>亚特兰大原来写「一年少了 2,700 个岗位」放在 Trade-off；复查按新一期数据改成「一年多了 4,400 个」，但它还留在 Trade-off 那一栏。写进代码时要处理：复查改了方向的，整条去掉。</li>
+<li><b>西雅图 15 条里有 6 条出处打不开。</b>都是华盛顿州政府的网站，复查读不了，这几条没被核对过。</li>
+<li><b>学区并排那一条，会显出哪个学区低。</b>亚特兰大那条里 DeKalb 是 31%，其它三个是 47% 到 49%。数字是州公布的，四个学区用的同一个数字，没有加评价。留不留请你定。</li></ul>
+
+<h2>要你定的</h2>
+<ol><li><b>九个问题对不对？</b>缺什么，哪个不要。</li>
+<li><b>「一年四季」留不留？</b>城市那轮你说洪水、风暴「没意思」。都会区这条问的是外州人想不到的天气：花粉、100 度的天数、没有空调。我的建议是留。</li>
+<li><b>学区并排的那种条目留不留？</b>见上面最后一条。</li>
+<li><b>治安</b>：这版模型不写。城市那条「代码按 FBI 数字生成一句」你还没回，都会区要不要同样做，等那句话一起定。</li></ol>
+<p>你回了之后我改第二轮，重点改「住哪一边」。方向定了再写进代码、记版本号，107 个都会区要不要都问，到时候先报数量（按这次的用量，全部问一遍约 5.7 百万 token，不另外花钱）。</p>
+
+<h2>怎么审</h2>
+<p>深绿标签的是住哪一边、工作、学校。哪条不好点「不要」，最后点「复制结果」发给我。亚特兰大和西雅图下面折叠着 12 月 25 日那版问出来的条目，可以对比。</p>
+<nav><a href="#greater-atlanta-ga">大亚特兰大</a><a href="#greater-seattle-wa">大西雅图</a><a href="#greater-tucson-az">大图森（亚利桑那）</a><a href="#greater-little-rock-ar">大小石城（阿肯色）</a><a href="#prompt">这版 prompt</a></nav></div>
+<section id="greater-atlanta-ga" data-slug="greater-atlanta-ga"><h2>大亚特兰大<small>Greater Atlanta　有片子</small></h2>
+<div class="cols"><div class="nw"><p class="bs">它拿来比的都会区：Charlotte、Dallas–Fort Worth、New York、Miami</p><h3>Good to know</h3><ul><li class="g "><span class="m">+</span><div><b>1. 北边有2条地铁线通往机场</b><span>白天从 Doraville 或 North Springs 出发，可直达机场。从东边的 Decatur 或 Indian Creek 出发，需在 Five Points 换乘。</span><p class="en">Two northern train lines reach the airport — From Doraville or North Springs, ride straight to the airport by day. From Decatur or Indian Creek to the east, change trains at Five Points.</p><small><i class="first">默认显示</i><i class="hot">住哪一边</i><a href="https://itsmarta.com/uploadedFiles/MARTA_101/System_Information/Rail%20Timetable.pdf" target="_blank" rel="noopener">itsmarta.com</a></small></div><button data-n="1" aria-pressed="false" aria-label="第 1 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>2. Georgia 州出资提供1年免费学前班</b><span>9月1日或之前满4岁的孩子可免费上学前班。报名人数超过名额时，部分项目会抽签或安排候补。</span><p class="en">Georgia pays for a year before kindergarten — Children who turn four by September 1 can attend free pre-K. Some programs use lotteries or waiting lists when there are more applicants than seats.</p><small><i class="first">默认显示</i><i class="hot">学校</i><a href="https://georgia.gov/enroll-child-pre-k" target="_blank" rel="noopener">georgia.gov</a></small></div><button data-n="2" aria-pressed="false" aria-label="第 2 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>3. 在 Cobb，年满62岁可免缴学校税</b><span>房主可为自己的主要住所申请免缴县级学校税。要在当年享受减免，须在4月1日或之前申请。</span><p class="en">In Cobb, school taxes can end at 62 — Homeowners can apply to pay no county school tax on their main home. Apply by April 1 to get the break that year.</p><small><i class="t">钱</i><a href="https://www.cobbtax.org/Property/NewResidentChecklist.pdf" target="_blank" rel="noopener">cobbtax.org</a></small></div><button data-n="3" aria-pressed="false" aria-label="第 3 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>4. 仅 Delta 一家就有63个国际目的地</b><span>2026年7月的航班时刻表显示，从这里可直飞加勒比地区的18个目的地和南美洲的8个目的地，而从 New York 的 JFK 出发则分别为9个和1个。</span><p class="en">Delta alone offers 63 foreign destinations — Its July 2026 nonstop schedule included 18 Caribbean destinations and eight in South America, compared with nine and one from New York’s JFK.</p><small><i class="t">这里独有</i><a href="https://www.atl.com/wp-content/uploads/2026/08/GAAtlanta02a-FIN-2026-OS.pdf#page=186" target="_blank" rel="noopener">atl.com</a></small></div><button data-n="4" aria-pressed="false" aria-label="第 4 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>5. Delta 和 Northside 共雇用超过74,000人</b><span>2025年，将兼职工时合并折算为全职岗位后，Delta Air Lines 有42,090个全职岗位，Northside Hospital 有32,000个。</span><p class="en">Delta and Northside employ over 74,000 — In 2025, Delta Air Lines accounted for 42,090 full-time jobs and Northside Hospital for 32,000, counting part-time hours together.</p><small><i class="hot">工作</i><a href="https://metroatlantachamber.com/wp-content/uploads/2025/03/2025-Top-Employers-Survey.pdf" target="_blank" rel="noopener">metroatlantachamber.com</a></small></div><button data-n="5" aria-pressed="false" aria-label="第 5 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>6. 在西边，可以一路骑车到 Alabama</b><span>铺有硬质路面的 Silver Comet Trail 从 Cobb County 的 Smyrna 一直延伸到州界，全长61.5英里。</span><p class="en">Out west, you can bike to Alabama — The paved Silver Comet Trail runs 61.5 miles from Smyrna in Cobb County to the state line.</p><small><i class="t">这里独有</i><a href="https://www.ajc.com/things-to-do/biking-round-atlanta/TEEURZY5SJA7NOBEBKFPCXUMFE/" target="_blank" rel="noopener">ajc.com</a></small></div><button data-n="6" aria-pressed="false" aria-label="第 6 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>7. 4个学区的初中数学成绩</b><span>2026年春季，数学成绩达到熟练或更高水平的学生比例在 Cobb 为49%，Fulton 为48%，Gwinnett 为47%，DeKalb 为31%。Georgia 全州为39%。</span><p class="en">Middle school math across four districts — In spring 2026, 49% scored proficient or above in Cobb, 48% in Fulton, 47% in Gwinnett and 31% in DeKalb. Georgia’s figure was 39%.</p><small><i class="hot">学校</i><a href="https://scsc.georgia.gov/document/document/2025-2026-state-charter-milestones-results-state-district-comparisonpdf/download#page=4" target="_blank" rel="noopener">scsc.georgia.gov</a></small></div><button data-n="7" aria-pressed="false" aria-label="第 7 条不要">不要</button></li></ul><h3 class="fh">Trade-off</h3><ul><li class="w "><span class="m">−</span><div><b>8. 搬来时带上自己的车，可能要缴车价的3%</b><span>自2019年7月起，新居民在 Georgia 州首次登记原有车辆时，大多数车辆都要缴纳这笔一次性税款。</span><p class="en">Bringing your car can cost 3% of its value — Since July 2019, Georgia has charged new residents this one-time tax when they first register most cars they already own.</p><small><i class="first">默认显示</i><i class="t">钱</i><a href="https://dor.georgia.gov/motor-vehicles/vehicle-registration-license-plates/vehicle-taxes-title-ad-valorem-tax-tavt-and" target="_blank" rel="noopener">dor.georgia.gov</a></small></div><button data-n="8" aria-pressed="false" aria-label="第 8 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>9. 西北部收费车道会变换行车方向</b><span>在 Cobb 和 Cherokee 境内的 I-75 和 I-575 上，收费车道通常早上往南开，傍晚往北开。通行需使用 Peach Pass 或兼容的电子收费标签。</span><p class="en">Northwest toll lanes switch direction — On I-75 and I-575 in Cobb and Cherokee, they generally run south in the morning and north in the evening. You need a Peach Pass or compatible toll tag.</p><small><i class="first">默认显示</i><i class="t">平常一周</i><a href="https://peachpass.com/travel-the-express-lanes/northwest-corridor/" target="_blank" rel="noopener">peachpass.com</a></small></div><button data-n="9" aria-pressed="false" aria-label="第 9 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>10. 本地区一年内新增4,400个就业岗位</b><span>2026年10月，非农就业岗位达3,123,100个。其中，贸易、运输和公用事业合计占比最大，共652,800个，比上年同期增加3,000个。</span><p class="en">The region gained 4,400 jobs in a year — October 2026 counted 3,123,100 nonfarm jobs. Trade, transportation and utilities made up the largest group at 652,800, up 3,000 from a year earlier.</p><small><i class="hot">工作</i><i class="c">复查改过</i><a href="https://www.bls.gov/regions/southeast/summary/BLSSummary_Atlanta.pdf" target="_blank" rel="noopener">bls.gov</a></small></div><button data-n="10" aria-pressed="false" aria-label="第 10 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>11. Georgia 400公路施工将持续5年</b><span>2026年4月，市区以北途经 Fulton 县和 Forsyth 县的新增收费车道开工建设。预计2031年初完工。</span><p class="en">Five years of roadwork on Georgia 400 — Construction began in April 2026 on new toll lanes through Fulton and Forsyth counties north of the city. Completion is expected in early 2031.</p><small><i class="t">三年后</i><a href="https://www.ajc.com/news/2026/04/your-commute-on-ga-400-is-about-to-get-worse-then-itll-get-better-maybe/" target="_blank" rel="noopener">ajc.com</a></small></div><button data-n="11" aria-pressed="false" aria-label="第 11 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>12. 房屋下方的土壤可能释放氡气</b><span>受 Georgia 北部地质条件影响，氡气在这里较为常见。即使是相邻的房屋，氡气浓度也可能不同，因此每栋房屋都需要单独检测空气中的氡气浓度。</span><p class="en">The ground beneath a house can release radon — Northern Georgia’s geology makes this gas more common here. Even homes next door can have different levels, so each needs its own air test.</p><small><i class="t">房子</i><a href="https://dph.georgia.gov/document/document/radon-and-public-health/download" target="_blank" rel="noopener">dph.georgia.gov</a></small></div><button data-n="12" aria-pressed="false" aria-label="第 12 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>13. 春季花粉给汽车和街道铺上一层黄色</b><span>春天这层花粉有一部分来自橡树、松树和柏树。1992年至2018年间，当地几乎所有受研究树种的花粉浓度都有所上升。</span><p class="en">Spring pollen coats cars and streets yellow — Oak, pine and cypress contribute to the spring dusting. From 1992 to 2018, local pollen counts rose for almost every tree type studied.</p><small><i class="t">一年四季</i><a href="https://www.ajc.com/news/think-atlantas-pollen-is-bad-new-study-finds-it-could-get-much-worse/IR5A4DWKZFDTJMLPMJU26SD2C4/" target="_blank" rel="noopener">ajc.com</a></small></div><button data-n="13" aria-pressed="false" aria-label="第 13 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>14. 住房开支最让居民担忧</b><span>在2026年覆盖11个县的调查中，30%的受访者认为住房负担过重是本地区的头号问题，其次是交通拥堵（22%）和经济问题（16%）。</span><p class="en">Housing costs worry residents most — In the 2026 survey across 11 counties, 30% named housing affordability the region’s biggest problem, ahead of traffic at 22% and the economy at 16%.</p><small><i class="t">平常一周</i><a href="https://atlantaregional.org/what-we-do/research-and-innovation/metro-atlanta-speaks-survey-report/" target="_blank" rel="noopener">atlantaregional.org</a></small></div><button data-n="14" aria-pressed="false" aria-label="第 14 条不要">不要</button></li></ul><details class="chk"><summary>复查动了 1 处</summary><ul class="ch"><li><p class="was">原来：该地区1年内减少了2,700个就业岗位 — 2026年9月，非农就业岗位共计3,101,900个。贸易、运输和公用事业合计占比最大，共646,100个，与上年同期持平。</p><p class="now">现在：本地区一年内新增4,400个就业岗位 — 2026年10月，非农就业岗位达3,123,100个。其中，贸易、运输和公用事业合计占比最大，共652,800个，比上年同期增加3,000个。</p><small>10月数据显示，就业岗位由9月报告的减少转为增长。</small></li></ul></details><details class="chk"><summary>12 月 25 日那版问出来的 8 条（你说过不行的）</summary><ul class="rest"><li><b>+ 4岁儿童可免费上全日制学前班</b><span class="en">孩子在9月1日或之前满4岁，Georgia 就会承担180天的学费。部分项目通过抽签分配名额，或设有候补名单。</span></li><li><b>− 搬来时带车需缴一次性税款</b><span class="en">2026年，大多数新迁入者首次为汽车办理 Georgia 车辆所有权证时，需缴纳车价的3%。</span></li><li><b>− 住房房产税减免须主动申请</b><span class="en">你必须在1月1日符合条件。要享受当年的减免，须在4月1日或之前申请，也可在之后为期45天的房屋计税价值异议申诉期内申请。</span></li><li><b>+ 坐地铁就能到机场</b><span class="en">红线和金线的终点站就在国内航班的两个行李提取区之间。去国际航站楼可搭乘免费接驳车。</span></li><li><b>+ 年满62岁，在 Cobb County 可有机会免缴学校税</b><span class="en">如果你拥有自住房且符合条件，就可以申请免除房产税账单中的全部县级学校税。</span></li><li><b>− 部分县要求每年检测汽车尾气</b><span class="en">2026年，Cherokee、Clayton、Cobb、Coweta、DeKalb、Douglas、Fayette、Forsyth、Fulton、Gwinnett、Henry、Paulding 和 Rockdale 各县的大多数2002–2023年款汽油车都要接受检测。</span></li><li><b>+ 天然气供应商自己选</b><span class="en">如果你家由 Atlanta Gas Light 输送天然气，你可以从几家相互竞争的公司中选一家购气。管道仍由 Atlanta Gas Light 运营。</span></li><li><b>− 春夏两季雷雨常见</b><span class="en">雷雨可能伴有破坏性大风、冰雹和龙卷风，尤其是在下午和傍晚。</span></li></ul></details></div></div>
+<div class="pick" role="group" aria-label="Greater Atlanta 怎么样"><span>这个都会区：</span><button data-p="可以">可以</button><button data-p="还不行">还不行</button></div>
+<input placeholder="对这个都会区的结果想说的（可不写）" aria-label="Greater Atlanta 的意见"></section><section id="greater-seattle-wa" data-slug="greater-seattle-wa"><h2>大西雅图<small>Greater Seattle　有片子</small></h2>
+<div class="cols"><div class="nw"><p class="bs">它拿来比的都会区：Portland, OR、San Francisco, CA、Los Angeles, CA、Denver, CO</p><h3>Good to know</h3><ul><li class="g "><span class="m">+</span><div><b>1. 两条轨道交通线在 Seattle 以北交会</b><span>从 Lynnwood 出发，坐一条线可直达机场，坐另一条线可直达 Bellevue 和 Redmond。2026年两条线路都已开通运营。</span><p class="en">Two train lines meet north of Seattle — From Lynnwood, you can ride straight to the airport on one line or Bellevue and Redmond on the other. Both routes were running in 2026.</p><small><i class="first">默认显示</i><i class="hot">住哪一边</i><a href="https://www.soundtransit.org/ride-with-us/know-before-you-go/how-to-ride" target="_blank" rel="noopener">soundtransit.org</a></small></div><button data-n="1" aria-pressed="false" aria-label="第 1 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>2. 11年级起就能免学费修读大学课程</b><span>Washington 的 Running Start 项目让11和12年级学生同时获得高中和大学学分。书本费、杂费和交通费可能仍需另付。</span><p class="en">College can start tuition-free in grade 11 — Washington’s Running Start lets juniors and seniors earn high school and college credit together. Books, fees and travel can still cost extra.</p><small><i class="first">默认显示</i><i class="hot">学校</i><i class="c">出处打不开</i><a href="https://ospi.k12.wa.us/student-success/support-programs/dual-credit-programs/course-based-dual-credit" target="_blank" rel="noopener">ospi.k12.wa.us</a></small></div><button data-n="2" aria-pressed="false" aria-label="第 2 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>3. 可以坐列车过浮桥</b><span>横跨 Lake Washington 的路段于2026年3月开通。新建的7英里轨道经 Mercer Island 连接 Eastside 和 Seattle。</span><p class="en">You can take a train across a floating bridge — The Lake Washington crossing opened in March 2026. Seven miles of new track joined the Eastside to Seattle by way of Mercer Island.</p><small><i class="t">三年后</i><a href="https://www.soundtransit.org/get-to-know-us/news-events/news-releases/link-light-rail-opens-across-lake-washington" target="_blank" rel="noopener">soundtransit.org</a></small></div><button data-n="3" aria-pressed="false" aria-label="第 3 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>4. Amazon 在湖两岸都有工作岗位</b><span>2026年2月，Amazon 在 Seattle 约有49,000名员工，在 Bellevue 约有15,000名员工。短短几年间，Bellevue 的员工人数已增至原来的4倍多。</span><p class="en">Amazon has jobs on both sides of the lake — In February 2026 Amazon employed about 49,000 people in Seattle and 15,000 in Bellevue. Its Bellevue workforce had more than quadrupled in a few years.</p><small><i class="hot">工作</i><a href="https://www.kuow.org/economy/2026-02-27/amazon-is-no-longer-seattle-s-top-employer-but-its-bellevue-headcount-continues-to-climb" target="_blank" rel="noopener">kuow.org</a></small></div><button data-n="4" aria-pressed="false" aria-label="第 4 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>5. 214万个就业岗位中，商业服务业占比最高</b><span>2026年11月，专业和商业服务业共有385,100个就业岗位。初步统计显示，非农就业岗位总数同比增长0.9%。</span><p class="en">Business services lead a 2.14M-job market — Professional and business services accounted for 385,100 jobs in November 2026. The preliminary count of all nonfarm jobs was up 0.9% in a year.</p><small><i class="hot">工作</i><a href="https://www.bls.gov/eag/eag.wa_seattle_msa.htm" target="_blank" rel="noopener">bls.gov</a></small></div><button data-n="5" aria-pressed="false" aria-label="第 5 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>6. Boeing 在3个县都有招聘</b><span>2025年地区雇主报告显示，Amazon 在全州有92,000名员工，Boeing 有67,565名，Microsoft 有54,780名。</span><p class="en">Boeing hires in all three counties — The 2025 regional employer report lists statewide workforces of 92,000 at Amazon, 67,565 at Boeing and 54,780 at Microsoft.</p><small><i class="hot">工作</i><a href="https://greater-seattle.com/wp-content/uploads/2026/05/2025-Greater-Seattle-Economic-Overview-Completed-2026.pdf" target="_blank" rel="noopener">greater-seattle.com</a></small></div><button data-n="6" aria-pressed="false" aria-label="第 6 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>7. 各学区每名教师对应16–17名学生</b><span>2024–25学年，每名教师对应的学生数在 Seattle 为16.03，Kent 为16.76，Tacoma 为17.32，Lake Washington 为17.38，全州为16.93。这些数字反映的是师生配比，并非每班人数。</span><p class="en">School districts have 16–17 pupils per teacher — In 2024–25 Seattle had 16.03, Kent 16.76, Tacoma 17.32 and Lake Washington 17.38, against 16.93 statewide. These are staffing ratios, not class sizes.</p><small><i class="hot">学校</i><i class="c">出处打不开</i><a href="https://ospi.k12.wa.us/sites/default/files/2025-02/allpersonnelsummaryreport2024-25.pdf#page=421" target="_blank" rel="noopener">ospi.k12.wa.us</a></small></div><button data-n="7" aria-pressed="false" aria-label="第 7 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>8. 步行登上前往 Bainbridge Island 的渡轮</b><span>2026年12月，从 Seattle 步行登船，成人往返票价为$11.35。18岁及以下乘客免费。</span><p class="en">Walk onto a ferry to Bainbridge Island — In December 2026 an adult paid $11.35 for the round trip from Seattle on foot. Children through age 18 rode free.</p><small><i class="t">这里独有</i><a href="https://www.wsdot.wa.gov/ferries/fares/faresdetail.aspx?arrivingterm=3&amp;departingterm=7" target="_blank" rel="noopener">wsdot.wa.gov</a></small></div><button data-n="8" aria-pressed="false" aria-label="第 8 条不要">不要</button></li></ul><h3 class="fh">Trade-off</h3><ul><li class="w "><span class="m">−</span><div><b>9. 2023年超过1/3的住宅没有空调</b><span>King、Pierce 和 Snohomish 这3个县的住宅中，2023年有64%装有空调，2015年这一比例仅为34%。</span><p class="en">Over a third of homes had no AC in 2023 — Across King, Pierce and Snohomish counties, 64% of homes had air conditioning in 2023, up from just 34% in 2015.</p><small><i class="first">默认显示</i><i class="t">房子</i><a href="https://www.kuow.org/2026-06-29/five-years-after-the-dome-washington-is-still-vulnerable-to-extreme-heat" target="_blank" rel="noopener">kuow.org</a></small></div><button data-n="9" aria-pressed="false" aria-label="第 9 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>10. 520号公路跨湖大桥双向收费</b><span>2026年，Seattle 与 Bellevue 之间的工作日高峰时段单程过桥费，使用 Good To Go!通行证为$4.90，按邮寄账单缴费为$6.90。</span><p class="en">The 520 lake bridge charges both ways — Between Seattle and Bellevue in 2026, weekday peak tolls were $4.90 each way with a Good To Go! pass or $6.90 by mail.</p><small><i class="first">默认显示</i><i class="t">平常一周</i><i class="c">出处打不开</i><a href="https://wsdot.wa.gov/travel/roads-bridges/toll-roads-bridges-tunnels/sr-520-bridge-tolling" target="_blank" rel="noopener">wsdot.wa.gov</a></small></div><button data-n="10" aria-pressed="false" aria-label="第 10 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>11. 部分地址每年需额外缴纳车辆税</b><span>2026年，在 Sound Transit 辖区内，车辆按新车原始标价和车龄核定价值，税率为1.1%。2028年税率降至0.8%。</span><p class="en">Some addresses add a yearly car tax — Inside the Sound Transit district in 2026, you pay 1.1% of a value based on the car’s original sticker price and age. The rate drops to 0.8% in 2028.</p><small><i class="t">钱</i><a href="https://www.soundtransit.org/get-to-know-us/paying-regional-transit/regional-tax-information" target="_blank" rel="noopener">soundtransit.org</a></small></div><button data-n="11" aria-pressed="false" aria-label="第 11 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>12. 1%的增幅上限并不限制你家的税单涨幅</b><span>这一上限限制的是征税辖区税收总额的增幅。如果你的房子比辖区内其他房子升值更多，房产税涨幅可能更高。</span><p class="en">The 1% tax cap doesn’t cap your bill — It limits how much more a taxing district collects. Your property tax can rise faster if your home gains more value than others in the district.</p><small><i class="t">钱</i><i class="c">出处打不开</i><a href="https://dor.wa.gov/forms-publications/publications-subject/tax-topics/property-tax-how-1-property-tax-levy-limit-works" target="_blank" rel="noopener">dor.wa.gov</a></small></div><button data-n="12" aria-pressed="false" aria-label="第 12 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>13. 有地震保险也可能要自付一大笔钱</b><span>大多数房屋保险不保地震。即使买了地震保险，通常也要先自付相当于房屋建筑保额10%至25%的费用。</span><p class="en">Earthquake cover can leave a big bill — Most home policies exclude quakes. Even with earthquake insurance, you usually pay the first 10% to 25% of the building’s coverage limit.</p><small><i class="t">房子</i><i class="c">出处打不开</i><a href="https://www.insurance.wa.gov/insurance-resources/natural-disasters/disaster-preparedness/earthquake-insurance" target="_blank" rel="noopener">insurance.wa.gov</a></small></div><button data-n="13" aria-pressed="false" aria-label="第 13 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>14. 北部有一条独特的风暴带</b><span>气流绕过 Olympic Peninsula 时分成两股，在 Puget Sound 上空汇合，汇合点常在 Seattle 以北。这条狭窄的地带可能出现降雨、雷鸣或降雪。</span><p class="en">The north gets its own strip of storms — Winds split around the Olympic Peninsula and meet over Puget Sound, often north of Seattle. The narrow band can bring rain, thunder or snow.</p><small><i class="t">一年四季</i><a href="https://www.weather.gov/zse/PSCZ" target="_blank" rel="noopener">weather.gov</a></small></div><button data-n="14" aria-pressed="false" aria-label="第 14 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>15. 年收入超过$100万的部分将征收州所得税</b><span>Washington 已批准9.9%的税率，计划于2028年1月实施。夫妻联合报税的起征点同样为$100万。</span><p class="en">A state income tax starts above $1 million — Washington’s approved 9.9% tax is scheduled for January 2028. The $1 million threshold also applies to married couples filing together.</p><small><i class="t">三年后</i><i class="c">出处打不开</i><a href="https://dor.wa.gov/taxes-rates/income-tax/frequently-asked-questions-about-income-tax" target="_blank" rel="noopener">dor.wa.gov</a></small></div><button data-n="15" aria-pressed="false" aria-label="第 15 条不要">不要</button></li></ul><details class="chk"><summary>12 月 25 日那版问出来的 10 条（你说过不行的）</summary><ul class="rest"><li><b>+ 18岁及以下可免费乘坐公共交通工具</b><span class="en">包括区域公交车、列车和客渡轮。大多数时候连交通卡都不用。</span></li><li><b>− 部分地区每年征收车辆税</b><span class="en">在覆盖 King、Pierce 和 Snohomish 三县部分地区的公共交通区内，2026年的税率为1.1%，按车辆出厂标价根据车龄调整后计算。</span></li><li><b>+ 2026年不用缴州所得税</b><span class="en">从2028年起，Washington 将对经特定调整后年收入超过$100万的部分征税。</span></li><li><b>− 刚买的车可能还要缴税</b><span class="en">如果你在搬家前后90天内在外州购买了自用车，就不能享受新迁入居民的税收优惠。在其他地方已缴的税可能可以抵扣。</span></li><li><b>+ 高中期间可免学费修读大学课程</b><span class="en">符合 Running Start 资格的学生可同时获得高中和大学学分。书本费、杂费和交通费可能需要另付。</span></li><li><b>− 每1至3年需要检查一次化粪池系统</b><span class="en">业主必须安排检查，标准重力式系统至少每3年一次，其他系统每年一次。当地规定可能要求更频繁地检查。</span></li><li><b>− 拼车出行需持通行卡才能免缴部分路段的通行费</b><span class="en">I-405和 SR 167高速公路的快速车道收费时，符合条件的拼车车辆须持有 Good To Go! Flex Pass 才能免费通行。</span></li><li><b>+ 你可能有3个工作日可以取消购房合同</b><span class="en">除非另有约定，期限从你收到卖方按规定提供的房屋情况报告时算起。书面取消合同后，可退回定金，扣除双方约定应付的款项。</span></li><li><b>+ 可以坐列车去机场</b><span class="en">轻轨站和机场航站楼之间有一条平坦、有顶棚的步行通道。</span></li><li><b>− 在 King County，你家门前的路可能没人铲雪</b><span class="en">在市区管辖范围以外，县政府优先清理指定道路。遇到暴风雪时，其他道路不一定会有人铲雪或撒沙。</span></li></ul></details></div></div>
+<div class="pick" role="group" aria-label="Greater Seattle 怎么样"><span>这个都会区：</span><button data-p="可以">可以</button><button data-p="还不行">还不行</button></div>
+<input placeholder="对这个都会区的结果想说的（可不写）" aria-label="Greater Seattle 的意见"></section><section id="greater-tucson-az" data-slug="greater-tucson-az"><h2>大图森（亚利桑那）<small>Greater Tucson　抽签抽到的，没有片子</small></h2>
+<div class="cols"><div class="nw"><p class="bs">它拿来比的都会区：Greater Phoenix、Albuquerque、El Paso、Greater Los Angeles</p><h3>Good to know</h3><ul><li class="g "><span class="m">+</span><div><b>1. 开车上 Mount Lemmon，气温低 20°</b><span>城东北的 Catalina Highway 一路爬升，从仙人掌丛通往松林。夏天山顶的气温通常低 20–30°F。</span><p class="en">Drive up Mount Lemmon for a 20° cooldown — Northeast of town, the Catalina Highway climbs from cactus to pine forest. Summer temperatures up top are often 20–30°F lower.</p><small><i class="first">默认显示</i><i class="t">这里独有</i><i class="c">出处打不开</i><a href="https://tucson.com/lifestyles/recreation/article_8a118433-c6e5-5697-9e02-ea76bd2fea28.html" target="_blank" rel="noopener">tucson.com</a></small></div><button data-n="1" aria-pressed="false" aria-label="第 1 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>2. 公交车和有轨电车免费乘坐</b><span>截至 2026 年 12 月，免费范围还包括快速公交和服务 Marana、Oro Valley、Sahuarita 和 Green Valley 的 Sun Shuttle 线路。</span><p class="en">The buses and streetcar are free — As of December 2026, that includes express buses and Sun Shuttle routes serving Marana, Oro Valley, Sahuarita and Green Valley.</p><small><i class="first">默认显示</i><i class="t">平常一周</i><a href="https://www.suntran.com/routes-services/" target="_blank" rel="noopener">suntran.com</a></small></div><button data-n="2" aria-pressed="false" aria-label="第 2 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>3. 可以骑自行车绕行 54 英里</b><span>The Loop 沿河滨公园环绕山谷。整个路网有超过 138 英里的铺装步道和自行车道，延伸至 Marana 和 Oro Valley。</span><p class="en">You can bike a 54-mile loop — The Loop follows river parks around the valley. Its wider network has over 138 miles of paved paths and bike lanes reaching Marana and Oro Valley.</p><small><i class="t">这里独有</i><a href="https://www.pima.gov/about-the-loop" target="_blank" rel="noopener">pima.gov</a></small></div><button data-n="3" aria-pressed="false" aria-label="第 3 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>4. 3 家雇主各有超过 10,000 名员工</b><span>2023 年，Air Force 有 12,360 名员工，导弹制造商 Raytheon 有 11,410 名，University of Arizona 有 10,830 名。Banner University Medical Center 有 7,120 名。</span><p class="en">Three employers had over 10,000 jobs each — In 2023 the Air Force employed 12,360, missile maker Raytheon 11,410 and the University of Arizona 10,830. Banner University Medical Center had 7,120.</p><small><i class="hot">工作</i><i class="c">出处打不开</i><a href="https://www.tucsonaz.gov/files/sharedassets/public/v/1/pdsd/documents/plan-tucson-2025/general-plan-update-final-document/pt2025-chapter-3.pdf#page=105" target="_blank" rel="noopener">tucsonaz.gov</a></small></div><button data-n="4" aria-pressed="false" aria-label="第 4 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>5. 机场周边有多家大型雇主</b><span>往南和东南方向，有 Raytheon、Davis-Monthan Air Force Base 和 University of Arizona Tech Park，都位于占地 50 平方英里的 Sonoran Corridor 内。</span><p class="en">Several big employers surround the airport — Look south and southeast for Raytheon, Davis-Monthan Air Force Base and the University of Arizona Tech Park, all in the 50-square-mile Sonoran Corridor.</p><small><i class="hot">住哪一边</i><a href="https://www.pima.gov/the-sonoran-corridor-a-regional-economic-catalyst" target="_blank" rel="noopener">pima.gov</a></small></div><button data-n="5" aria-pressed="false" aria-label="第 5 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>6. 每 5 个工作岗位中，近 1 个在政府部门</b><span>据 2026 年 11 月估算，受薪岗位有 412,400 个，同比增加 0.6%。政府部门以 79,600 个居首，教育和医疗保健业以 76,600 个紧随其后。</span><p class="en">Government accounts for nearly 1 in 5 jobs — November 2026 estimates put payroll jobs at 412,400, up 0.6% in a year. Government led with 79,600, followed by education and health care at 76,600.</p><small><i class="hot">工作</i><a href="https://www.bls.gov/eag/eag.az_tucson_msa.htm" target="_blank" rel="noopener">bls.gov</a></small></div><button data-n="6" aria-pressed="false" aria-label="第 6 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>7. 房屋计税价值年涨幅上限为 5%</b><span>Pima County 通常将房产税计税价值的年涨幅限制在 5% 以内。房屋有重大改动时，这一限制可能不再适用。</span><p class="en">Your home&#x27;s taxable value has a 5% cap — Pima County generally limits yearly increases in the value used to calculate property taxes to 5%. Major changes to the home can lift that limit.</p><small><i class="t">钱</i><a href="https://www.asr.pima.gov/Downloads/Brochures/new-homebuyers-propertytax-brochure.pdf" target="_blank" rel="noopener">asr.pima.gov</a></small></div><button data-n="7" aria-pressed="false" aria-label="第 7 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>8. 城南的 I-10 正在加建第 3 条车道</b><span>工程于 2025 年 6 月开工，预计 2028 年完工，其中包括在 Kino Parkway 和 Alvernon Way 之间双向各增设第 3 条车道。</span><p class="en">South-side I-10 is getting a third lane — Construction began in June 2025. A third lane each way between Kino Parkway and Alvernon Way is part of the project due to finish in 2028.</p><small><i class="t">三年后</i><a href="https://azdot.gov/news/new-interchange-opens-i-10-country-club-road-tucson" target="_blank" rel="noopener">azdot.gov</a></small></div><button data-n="8" aria-pressed="false" aria-label="第 8 条不要">不要</button></li></ul><h3 class="fh">Trade-off</h3><ul><li class="w "><span class="m">−</span><div><b>9. 即使到了 10 月，也可能有 13 天气温达到 100°F</b><span>2024 年 10 月就是如此，那一年有 112 天气温达到 100°F。2025 年有 78 天。1991–2020 年间平均每年有 68 天。</span><p class="en">Even October can bring 13 days at 100°F — That happened in 2024, when 112 days reached 100°F. In 2025 there were 78. The 1991–2020 average was 68 days a year.</p><small><i class="first">默认显示</i><i class="t">一年四季</i><a href="https://www.weather.gov/twc/Tucson100syearly" target="_blank" rel="noopener">weather.gov</a></small></div><button data-n="9" aria-pressed="false" aria-label="第 9 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>10. 没有直飞 New York 或 Boston 的航班</b><span>2026 年 12 月，机场公布的直飞目的地包括亚特兰大和 Chicago。飞往 Minneapolis 和 Orange County 的航班仅在部分季节运营。</span><p class="en">No nonstop flights to New York or Boston — In December 2026 the airport listed Atlanta and Chicago among its nonstop destinations. Minneapolis and Orange County flights were seasonal.</p><small><i class="first">默认显示</i><i class="t">这里独有</i><a href="https://flytucson.com/airlines_destinations/nonstop_destinations.php" target="_blank" rel="noopener">flytucson.com</a></small></div><button data-n="10" aria-pressed="false" aria-label="第 10 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>11. Oro Valley 快速公交每个方向各 2 班</b><span>根据 2026 年 8 月的时刻表，107X 往返 Rancho Vistoso 和市中心，工作日每天每个方向仅 2 班，周末停运。</span><p class="en">Oro Valley&#x27;s express bus runs twice each way — The August 2026 timetable gives the 107X just two weekday trips each way between Rancho Vistoso and downtown, with no weekend service.</p><small><i class="hot">住哪一边</i><a href="https://www.suntran.com/wp-content/uploads/RT107X.pdf" target="_blank" rel="noopener">suntran.com</a></small></div><button data-n="11" aria-pressed="false" aria-label="第 11 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>12. 联邦洪水地图可能漏标你家地块的风险</b><span>Pima County 还标出了城市辖区外的其他洪水风险区。你所在小区的地图可能会标出这两类地图都没显示的洪水或侵蚀风险。</span><p class="en">Federal flood maps can miss your lot — Pima County maps additional flood zones outside cities. Your subdivision&#x27;s own map can show flooding or erosion hazards missing from both maps.</p><small><i class="t">房子</i><a href="https://www.pima.gov/local-flood-mapping" target="_blank" rel="noopener">pima.gov</a></small></div><button data-n="12" aria-pressed="false" aria-label="第 12 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>13. 比起堵车，道路维修更受关注</b><span>在 2024 年的地区交通调查中，1,303 人把改善路况列为首要任务。只有 453 人把缓解拥堵排在首位。</span><p class="en">Road repairs beat traffic as a concern — In the region&#x27;s 2024 transportation survey, 1,303 people put improving road conditions first. Only 453 put reducing congestion first.</p><small><i class="t">平常一周</i><a href="https://pagregion.com/news/shaping-your-transportation-future-survey-gathered-priorities/" target="_blank" rel="noopener">pagregion.com</a></small></div><button data-n="13" aria-pressed="false" aria-label="第 13 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>14. 生均教育支出相差 $2,472</b><span>2020 年，Vail Unified 生均支出为 $13,369，Marana Unified 为 $11,977，Tucson Unified 为 $10,897。Arizona 州平均为 $11,170。</span><p class="en">School spending differed by $2,472 a pupil — In 2020, Vail Unified spent $13,369 per pupil, Marana Unified $11,977 and Tucson Unified $10,897. Arizona&#x27;s average was $11,170.</p><small><i class="hot">学校</i><i class="c">出处打不开</i><a href="https://www.azauditor.gov/arizona-school-district-spending-report-district-pages-fiscal-year" target="_blank" rel="noopener">azauditor.gov</a></small></div><button data-n="14" aria-pressed="false" aria-label="第 14 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>15. 冬季用水量决定排污费</b><span>每年 7 月，Pima County 根据 12 月、1 月和 2 月水费账单上的平均用水量重新计算排污费。</span><p class="en">Winter water use sets your sewer bill — Every July, Pima County recalculates sewer charges from the average water use billed in December, January and February.</p><small><i class="t">钱</i><a href="https://www.pima.gov/appeal-on-winter-quarter-average" target="_blank" rel="noopener">pima.gov</a></small></div><button data-n="15" aria-pressed="false" aria-label="第 15 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>16. 一辆$30,000的车每年可能要缴$504的税</b><span>根据 Arizona 在2021年给出的新车示例，首次登记时缴税$504，第2年缴$435.67，第3年缴$364.87，另有其他费用。</span><p class="en">A $30,000 car can mean $504 in yearly tax — Arizona&#x27;s 2021 example for a new car shows $504 at first registration, $435.67 the second year and $364.87 the third, before other fees.</p><small><i class="t">钱</i><a href="https://azdot.gov/sites/default/files/2019/08/AZ-registration-fees.pdf" target="_blank" rel="noopener">azdot.gov</a></small></div><button data-n="16" aria-pressed="false" aria-label="第 16 条不要">不要</button></li></ul></div></div>
+<div class="pick" role="group" aria-label="Greater Tucson 怎么样"><span>这个都会区：</span><button data-p="可以">可以</button><button data-p="还不行">还不行</button></div>
+<input placeholder="对这个都会区的结果想说的（可不写）" aria-label="Greater Tucson 的意见"></section><section id="greater-little-rock-ar" data-slug="greater-little-rock-ar"><h2>大小石城（阿肯色）<small>Greater Little Rock　抽签抽到的，没有片子</small></h2>
+<div class="cols"><div class="nw"><p class="bs">它拿来比的都会区：Northwest Arkansas、Memphis、Dallas–Fort Worth、Hot Springs</p><h3>Good to know</h3><ul><li class="g "><span class="m">+</span><div><b>1. 从西区徒步到 Oklahoma</b><span>Ouachita Trail 从 Pinnacle Mountain State Park 出发，沿 Lake Maumelle 延伸22英里，再继续横穿 Arkansas。</span><p class="en">Hike from the west side to Oklahoma — The Ouachita Trail starts at Pinnacle Mountain State Park, follows Lake Maumelle for 22 miles and continues across Arkansas.</p><small><i class="first">默认显示</i><i class="t">这里独有</i><a href="https://www.agfc.com/things-to-do/nature-trails/lake-maumelle-maumelle-river-wma-nature-trails/" target="_blank" rel="noopener">agfc.com</a></small></div><button data-n="1" aria-pressed="false" aria-label="第 1 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>2. 2家医疗机构共有15,700个就业岗位</b><span>2024年，University of Arkansas for Medical Sciences 有9,100名员工，Baptist Health 有6,600名。Little Rock Air Force Base 有7,460名员工。</span><p class="en">Two medical employers have 15,700 jobs — In 2024, the University of Arkansas for Medical Sciences employed 9,100 people and Baptist Health employed 6,600. Little Rock Air Force Base employed 7,460.</p><small><i class="first">默认显示</i><i class="hot">工作</i><i class="c">出处打不开</i><a href="https://littlerock.gov/wp-content/uploads/2026-Budget-pdf-2-19-2026-Corrected-Final.pdf#page=386" target="_blank" rel="noopener">littlerock.gov</a></small></div><button data-n="2" aria-pressed="false" aria-label="第 2 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>3. 每年房产税最高可减免$600</b><span>2026年，如果你拥有住房并将其作为主要住所，可通过所在县的房产估价官申请 Arkansas 的这项税收减免。</span><p class="en">Up to $600 off your yearly property tax — In 2026, you can apply through your county assessor for the Arkansas tax break on the home you own and live in as your main residence.</p><small><i class="t">钱</i><a href="https://pulaskicountyassessor.net/wp-content/uploads/HomesteadLetterFillable2026.pdf" target="_blank" rel="noopener">pulaskicountyassessor.net</a></small></div><button data-n="3" aria-pressed="false" aria-label="第 3 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>4. 沿 Arkansas River 两岸骑行</b><span>全长15.6英里的环线途经 Clinton Presidential Bridge 和 Big Dam Bridge。更长的 Arkansas River Trail 环线全长88英里，一直延伸到 Conway。</span><p class="en">Bike both banks of the Arkansas River — A 15.6-mile loop crosses the Clinton Presidential Bridge and Big Dam Bridge. The longer, 88-mile Arkansas River Trail loop reaches Conway.</p><small><i class="t">这里独有</i><a href="https://www.arkansas.com/experiences/discover/attraction-listings/arkansas-river-trail" target="_blank" rel="noopener">arkansas.com</a></small></div><button data-n="4" aria-pressed="false" aria-label="第 4 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>5. 该地区一年新增4,700个工作岗位</b><span>2026年10月，非农就业岗位达399,900个。贸易、运输和公用事业以83,200个居首，教育和医疗服务业以68,700个紧随其后。</span><p class="en">The region added 4,700 jobs in a year — October 2026 had 399,900 nonfarm jobs. Trade, transportation and utilities led with 83,200, followed by education and health services with 68,700.</p><small><i class="hot">工作</i><i class="c">复查改过</i><a href="https://www.bls.gov/regions/southwest/summary/blssummary_littlerock.pdf" target="_blank" rel="noopener">bls.gov</a></small></div><button data-n="5" aria-pressed="false" aria-label="第 5 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>6. 年满65岁可冻结房屋计税价值</b><span>在 Arkansas，购房时已满65岁且符合条件的业主可在购房时申请。大规模改建仍可能提高房屋计税价值。</span><p class="en">At 65, you can freeze your home&#x27;s tax value — Arkansas lets eligible owners apply at purchase if already 65 or older. Major improvements can still raise the value used for taxes.</p><small><i class="t">钱</i><i class="c">出处打不开</i><a href="https://www.dfa.arkansas.gov/wp-content/uploads/AACD-Annual-Report-2024-3.pdf#page=25" target="_blank" rel="noopener">dfa.arkansas.gov</a></small></div><button data-n="6" aria-pressed="false" aria-label="第 6 条不要">不要</button></li><li class="g "><span class="m">+</span><div><b>7. 可直飞 Dallas 的两座机场</b><span>2026年，Clinton National Airport 列出的直飞目的地包括 Dallas Love Field 和 Dallas–Fort Worth，还有 Chicago O&#x27;Hare 和 New York LaGuardia。</span><p class="en">Fly nonstop to both Dallas airports — In 2026, Clinton National Airport lists Dallas Love Field and Dallas–Fort Worth, plus nonstop flights to Chicago O&#x27;Hare and New York LaGuardia.</p><small><i class="t">这里独有</i><a href="https://clintonairport.com/destinations/" target="_blank" rel="noopener">clintonairport.com</a></small></div><button data-n="7" aria-pressed="false" aria-label="第 7 条不要">不要</button></li></ul><h3 class="fh">Trade-off</h3><ul><li class="w "><span class="m">−</span><div><b>8. 大多数工作岗位集中在 Pulaski County</b><span>2017–21年间，13,630人跨过 Arkansas River，从 North Little Rock 前往 Little Rock 上班，另有8,105人反向通勤。</span><p class="en">Most jobs are in Pulaski County — In 2017–21, 13,630 people commuted across the Arkansas River from North Little Rock to Little Rock and 8,105 made the reverse trip.</p><small><i class="first">默认显示</i><i class="hot">住哪一边</i><a href="https://metroplan.org/commuting-flows-in-central-arkansas/" target="_blank" rel="noopener">metroplan.org</a></small></div><button data-n="8" aria-pressed="false" aria-label="第 8 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>9. 汽车每年都要缴财产税</b><span>Arkansas 每年对汽车等个人财产征税，与住房房产税分开征收。</span><p class="en">You pay property tax on your car yearly — Arkansas taxes personal belongings such as cars each year, separately from the property tax on your home.</p><small><i class="first">默认显示</i><i class="t">钱</i><a href="https://www.dfa.arkansas.gov/wp-content/uploads/faqs-2023.pdf" target="_blank" rel="noopener">dfa.arkansas.gov</a></small></div><button data-n="9" aria-pressed="false" aria-label="第 9 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>10. 屋顶满7年，保险保障可能有变</b><span>自2023年11月起，Arkansas 允许保险公司对使用满7年的屋顶按年限确定赔付额，并可要求风灾和冰雹损失单独计算免赔额。</span><p class="en">A seven-year-old roof can change your cover — Since November 2023, Arkansas has allowed insurers to set payouts by roof age from seven years on and require a separate wind and hail deductible.</p><small><i class="t">房子</i><a href="https://portal.insurance.arkansas.gov/LegalPubsPublic/Documents/Bulletins/bulletin_17-2023.pdf" target="_blank" rel="noopener">portal.insurance.arkansas.gov</a></small></div><button data-n="10" aria-pressed="false" aria-label="第 10 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>11. Conway 没有直达市中心的快线公交</b><span>2026年，Conway 的预约公交仍仅在当地服务区内运行。Rock Region METRO 在当地没有定班公交或快线公交。</span><p class="en">No express bus from Conway to the core — In 2026, Conway&#x27;s on-demand bus service stays within its local zone. Rock Region METRO runs no scheduled or express bus routes there.</p><small><i class="t">平常一周</i><a href="https://rrmetro.org/metro_connect_zones/conway/" target="_blank" rel="noopener">rrmetro.org</a></small></div><button data-n="11" aria-pressed="false" aria-label="第 11 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>12. Maumelle Boulevard 交通拥堵引发投诉</b><span>在 Metroplan 的2024年拥堵调查中，68份回复提到了 Maumelle Boulevard，是提到 Interstate 630的31份的两倍多。</span><p class="en">Maumelle Boulevard draws traffic complaints — In Metroplan&#x27;s 2024 congestion survey, 68 responses flagged Maumelle Boulevard, more than twice the 31 that flagged Interstate 630.</p><small><i class="t">平常一周</i><a href="https://metroplan.org/wp-content/uploads/2026/01/Board-packet_8-27-25updated.pdf#page=32" target="_blank" rel="noopener">metroplan.org</a></small></div><button data-n="12" aria-pressed="false" aria-label="第 12 条不要">不要</button></li><li class="w "><span class="m">−</span><div><b>13. 每年约有76天气温达到90°F</b><span>1991–2020年，Little Rock 机场平均每年有76.4天达到这一温度。2023年有100天达到90°F，15天达到100°F。</span><p class="en">About 76 days a year reach 90°F — The 1991–2020 average at Little Rock&#x27;s airport was 76.4 days. In 2023, 100 days reached 90°F and 15 reached 100°F.</p><small><i class="t">一年四季</i><a href="https://forecast.weather.gov/product.php?format=CI&amp;glossary=1&amp;issuedby=LIT&amp;product=CLA&amp;site=NWS&amp;version=3" target="_blank" rel="noopener">forecast.weather.gov</a></small></div><button data-n="13" aria-pressed="false" aria-label="第 13 条不要">不要</button></li></ul><details class="chk"><summary>复查动了 2 处</summary><ul class="ch"><li><p class="was">原来：该地区一年新增4,300个工作岗位 — 2026年8月，非农就业岗位达395,500个。贸易、运输和公用事业以82,600个居首，教育和医疗服务业以68,000个紧随其后。</p><p class="now">现在：该地区一年新增4,700个工作岗位 — 2026年10月，非农就业岗位达399,900个。贸易、运输和公用事业以83,200个居首，教育和医疗服务业以68,700个紧随其后。</p><small>10月报告中的就业岗位总数和同比增幅均有不同。</small></li><li><p class="was">原来：各校生均支出相差数千美元 — 2024–25学年，Little Rock 生均支出为$16,832，Pulaski County Special 为$15,412，Conway 为$11,648，Cabot 为$11,088。Arkansas 全州平均为$12,963。</p><p class="now">去掉了</p><small>本页仅列出 Little Rock 和全州的支出数据。</small></li></ul></details></div></div>
+<div class="pick" role="group" aria-label="Greater Little Rock 怎么样"><span>这个都会区：</span><button data-p="可以">可以</button><button data-p="还不行">还不行</button></div>
+<input placeholder="对这个都会区的结果想说的（可不写）" aria-label="Greater Little Rock 的意见"></section>
+<div class="txt"><p class="hd"><b>总的意见</b></p><textarea id="all" aria-label="总的意见" placeholder="比如：方向对 / 还缺什么 / 哪个问题不要"></textarea>
+<h2 id="prompt">这版 prompt</h2>
+<p>发给模型的是英文，中文是对照。花括号里的是代码填进去的：都会区的名字、核心城市、人口普查局的叫法、县数、区域规划机构的网站、片子里的旁白。</p>
+<details open><summary>中文对照</summary><pre class="zh">一位从没在 {NAME} 住过的购房者刚看完一部介绍那里的影片，
+很喜欢这个地方。购房者要从外州搬来，正在挑选都会区：
+是选这里，还是选另外几个备选都会区中的一个？如果选这里，又该住在
+哪一边？找出那些通常要在那里住上半年才能知道的事——
+哪些会让购房者选定 {NAME}，哪些又可能让购房者把它
+从备选名单上划掉。
+
+地区：{NAME}{CORE}{CENSUS}{COUNTIES}{REACH}{WEBSITE}
+
+先列出其他备选都会区
+列出准备搬家的人会拿来与这里比较的三四个都会区：
+既包括规模和类型相近、人们常在其间做选择的都会区，也包括
+搬来这里的人最常来自的都会区。填在 &quot;beside&quot; 里。下面所有问题
+都要以这些都会区为参照。
+
+什么算是一个都会区的事实
+要么整个都会区都是如此，要么能看出区内某一边或某个县与
+其他地方有何不同。只有某座城市才有的，写在那座城市的页面上；
+只有某个街区才有的，写在那个街区的页面上。两者都不写在这里。
+
+去哪里查
+州政府各部门的官网：税务、教育、交通、保险、劳工。
+区域规划委员会的规划文件和居民调查，调查里记录了
+居民抱怨的问题。各公共交通机构。各县的税务部门。
+机场。美国国家气象局。美国劳工统计局和
+人口普查局。地区商会或经济发展部门公布的
+最大雇主名单。当地主要报纸和公共广播电台，
+用来了解居民在争论什么。论坛可以提供查证的线索，
+但事实必须有上述某个页面作为依据。
+房源网站（Zillow、Redfin、Realtor.com、Homes.com、Compass）不能用作
+来源，房产经纪人或经纪公司的页面、搬家公司的页面、
+搬迁指南（“搬到……”“……之前要知道的事”）也不能用，
+自行给各地打分的网站（Niche、AreaVibes 等）同样不能用。
+
+九个问题——大多数事实都是对这些问题的回答
+1. 我会住在哪一边？说清楚这个都会区的布局：各个方位和
+   片区要用当地人的叫法，让购房者能在地图上找到，
+   还要说清楚它们之间的分界——环路、河流、湖泊和湖上的桥、
+   县界。说出跨过每道分界线后有什么变化：有没有火车可坐、
+   要交多少税、公共服务由市里还是县里提供、
+   离机场和就业集中的地方各有多少英里。尤其要找出
+   初来乍到的人会以为差不多的两个片区，看看选哪边有什么区别。
+   绝不写哪一边住着什么人。
+2. 这里的房子跟我原来住的地方有什么不同？当地以哪几类住宅
+   为主，各自集中在哪一边。房子怎么建：有地下室还是直接建在
+   混凝土地基板上，每块宅地有多大，砖砌还是木结构，有没有
+   空调。有业主协会、配公共泳池的小区是常见
+   还是少见。市区以外用的化粪池和水井。当地的地质和天气
+   对房子有什么影响。还有哪些地方的购房手续不一样：
+   谁来办理交割，买方有多少天可以反悔。
+   绝不写房价。
+3. 在这里持有住房，除了房价还要花多少钱？州里收不收个人所得税，
+   如果不收，改收什么税。逐县比较房产税；自有住房用来自住
+   能享受什么减免，是否需要申请，房屋计税价值的涨幅有没有
+   上限，到了什么年龄能减免哪些税。
+   销售税。在这里给房子买保险要花多少钱，为什么，
+   用州保险部门自己的数据。把车从外州带来要不要交税，
+   每年要不要为车交税。道路通行费。电费、燃气费和水费。
+   写费率要带上年份，如果同一页面也列出了某个备选都会区的
+   同项数据，就放在一起比较。
+4. 工作都在哪里？列出当地最大的几家雇主的名称，以及
+   每家雇了多少人。工作岗位分布在哪些行业——医疗、
+   科技、物流、电影、航空航天、政府部门——哪个行业的岗位
+   最多。整个都会区有多少个工作岗位，一年里有何变化。
+   列出各个就业集中区的名称，以及各自在都会区的哪一边。哪些雇主
+   要迁来，哪些要迁走或裁员。每个数字都要带上年份。
+5. 平常一周里会碰上什么？火车最远通到哪里，哪些县没有火车。
+   大家常走哪些路，哪里容易堵。哪些车道收费，
+   需要哪种通行卡。日常出行离不开哪些桥梁、隧道或渡轮。
+   在哪里生活可以没车，在哪里不行。
+   机场在哪里，怎么去。当地的居民调查中，
+   居民说自己面临的最大问题是什么。
+6. 学校怎么样？看数据，也看制度。当地有多少个学区，
+   学区是按县划分还是按市划分。找州教育部门公布的、
+   购房者能据以自行判断的数据：考试成绩、SAT 或 ACT 平均分、
+   可修大学学分的课程选修情况、生均教育支出。
+   在同一条事实里，用同一项数据并列比较当地最大的几个学区，
+   标明年份，并在旁边列出全州数据。
+   让数字说话：绝不自己评价学校或学区的好坏，
+   也绝不列出有关学生群体构成的数据。还要说清楚制度：
+   住址决定什么，如何跨学区转学，特许学校和磁石学校怎么招生，
+   是否抽签；哪些费用本州出钱、别的州却不出——
+   比如上幼儿园前一年的学前教育费用、大学学费。绝不写哪个住址对应哪所学校。
+7. 在这里过上一年是什么感受？哪几个月大家都待在室内，
+   为什么：闷热潮湿、花粉、烟霾、天色昏暗、阴雨连绵。
+   哪些风暴几乎年年都来，会造成什么后果：停电、树木倒伏、
+   一英寸的积雪就能让一座城市停摆。房子要为此做哪些准备。
+   查气象局和州政府自己的页面，每个数字都要注明涵盖的年份。
+   不要天气应用里就能看到的平均值。
+8. 有什么事在这里能做，在其他备选都会区却做不了？山、海岸、
+   湖泊或国家公园，离这里有多少英里。能漂流的河，横跨
+   几个县的步道。这里的人周末能做什么，是那些地方的人做不了的。
+   机场有哪些直飞航班，飞往哪里。
+9. 三年后会有什么变化？即将开通的铁路线、正在增建的车道、
+   已投票决定上调或下调的税、即将迁入或迁出的大型雇主、
+   体育场或世界级活动。说清楚属于以下四个阶段中的哪一个——
+   已提出、已批准、在建、已完成——以及时间，以页面上注明的日期为准。
+   两年多以前的提案要重新查证：说清楚后来怎么样了，
+   否则就不写。
+
+什么值得写成一条
+准备搬家的人读完后，会说出下面某句话。在 &quot;test&quot; 里填上对应的名称；
+一条事实如果哪句都对不上，再真实也不写：
+- &quot;surprise&quot;：这事我不知道，也想不到
+- &quot;delight&quot;：这让我想住在这里
+- &quot;dealbreaker&quot;：知道这件事后，我可能会改选别的都会区
+- &quot;daily&quot;：住在这里，差不多每周都会碰上这件事
+- &quot;money&quot;：这会改变我在这里的生活开销
+然后把这条里的地名换成某个备选都会区的名字。如果读起来
+照样成立，就找出真正影响选择的区别，否则删掉。高峰时段路上堵、
+有机场、夏天热、有职业球队或科技行业正在发展，
+单说这些都没什么用。规定里的细枝末节没什么用；
+一项规定让很多人平常做的事在这里做不了，就值得写。
+准备搬家的人觉得无所谓的事也不值得写：搬进新家时的琐事、
+省一点小钱、例行规定、只发生一次的临时不便。
+
+不算事实——这些购房者在页面上已经能看到，或者看了也说明不了什么
+人口和人口增长、收入、房价和租金。都会区、区内城市或学校的
+排名，以及“最佳居住地”榜单。开车上班或去任何地方
+要多少分钟。{FILM}
+那里住着什么人，哪一边住着什么人；当地是否安全；犯罪情况：一概不要自己评论。
+页面上的溢美之词：蓬勃发展、充满活力、适合家庭居住、世界一流。
+
+两份清单
+&quot;good&quot;（值得知道的好事）：最多 8 条，写准备搬家的人会高兴听到的事。&quot;watch&quot;（需要权衡的事）：最多
+8 条，写住在那里就得接受的事。每份清单都把最可能让人改变主意的一条
+放在最前面：手机上点开前只能看到前两条，所以这两条必须是准备搬家的人
+最需要知道的，而且不能是同一类事。只要来源页面提供了相关信息，
+两份清单合起来就要有一条关于住在哪一边的事实（问题 1）、
+一项学校数据（问题 6），以及至少两条关于工作的事实（问题 4）：
+当地的大雇主有哪些，以及当地有哪些类型的工作岗位、数量有多少。
+少几条可以，一条也没有也可以：只写页面上说了的，绝不猜测，页面没说的绝不写。
+
+每条怎么写——你返回的内容会原样显示在购房者的手机上，没人会改写。
+购房者只能看到 &quot;line&quot;；点一下才会展开 &quot;why&quot;。
+- &quot;line&quot;：用日常的话说清楚这对住在那里的人意味着什么，就像说给一个要从外州
+  搬来的朋友听。最多 44 个字符，末尾不加句号。要让人脑中有画面：会做什么、看到什么、付多少钱
+  或碰上什么，页面给了具体名称或数字就用上。写“只有两个县通火车”[Trains reach only two of the
+  counties]，别写“重型轨道交通覆盖有限”[Limited heavy rail coverage]。写“你可以自己选向哪家公司买燃气”[You choose the company you buy gas from]，别写“天然气市场
+  已放开管制”[Deregulated natural gas market]。写“走收费车道，得在挡风玻璃上贴通行卡”[The toll lanes need a pass on the windscreen]，别写“管控车道须配备应答器”[Transponder required for managed lanes]。
+- 不用初来乍到的人还得查的词：从价计税、千分税率、自住房宅地、非建制地区、放松管制、管控车道、
+  公共交通导向型、MSA。直接说是什么意思：“住在自己买的房子里，每年都能减税”[a yearly tax break for living in the home you own]、“不在任何城市的辖区内”[outside any city]。
+  提到道路、通行卡、机构或学区的名称时，要一并说明它是什么，除非全国人人都知道。
+- 这个都会区的名字始终指整个都会区，绝不能只指中心城市。
+- &quot;why&quot;：用一两句大白话，最多 160 个字符，补充 &quot;line&quot; 没说的内容：多少钱、多长时间、
+  适用于谁、具体是什么，或某个备选都会区有什么不同。绝不重复 &quot;line&quot;；绝不写“该部门
+  表示”[the department states] 或“州法律规定”[state law provides]。
+- 一条内容如果只说“视情况而定”[depends] 或“各有不同”[varies]，就等于什么也没说：查清楚实际情况，直接写出来。
+- 只写页面说了的。不要添加页面没给出的原因、数字或后果。决定保留之前，把 &quot;line&quot; 单独读一遍：
+  不能让人从中读出超出页面原意的意思。
+- 如果只涉及部分县或某一边，要在 &quot;line&quot; 里说清楚（“在部分县”[in some counties]、“在河的
+  北边”[north of the river]），并在 &quot;why&quot; 里写出具体名称。
+- 可能过时的信息要在 &quot;why&quot; 里注明日期：投票或规划要写明年月，费率要写明年份。
+- 距离用英里表示，绝不用分钟。用“住户”[Households] 或“家长”[parents]，别用“家庭”[families]。
+- &quot;source&quot;：写明这件事的页面的完整网址。
+
+输出——只要 JSON，不加代码围栏，不加开场白
+{&quot;beside&quot;:[&quot;&quot;,&quot;&quot;],&quot;good&quot;:[{&quot;line&quot;:&quot;&quot;,&quot;why&quot;:&quot;&quot;,&quot;source&quot;:&quot;https://&quot;,&quot;test&quot;:&quot;delight&quot;,&quot;q&quot;:8}],&quot;watch&quot;:[{&quot;line&quot;:&quot;&quot;,&quot;why&quot;:&quot;&quot;,&quot;source&quot;:&quot;https://&quot;,&quot;test&quot;:&quot;daily&quot;,&quot;q&quot;:5}]}
+&quot;q&quot; 是这条事实所回答的问题的编号，如果哪个问题都没回答，就填 0。
+</pre></details>
+<details><summary>英文原文</summary><pre>A home buyer who has never lived in {NAME} has just watched a film of it and
+liked it. They are moving from another state and are choosing a metro area:
+this one, or one of the areas beside it. And if this one, which side of it to
+live on. Find what they would otherwise learn only after living there for six
+months — what would make them choose {NAME}, and what might make them cross it
+off.
+
+Area: {NAME}{CORE}{CENSUS}{COUNTIES}{REACH}{WEBSITE}
+
+FIRST, THE AREAS BESIDE IT
+Name the three or four metro areas a mover would weigh against this one:
+those of about its size and kind that people choose between, and the ones its
+newcomers most often come from. Give them in &quot;beside&quot;. Everything below is
+asked against them.
+
+WHAT A FACT OF AN AREA IS
+It is so of the whole area, or it sets one side or county of the area against
+the others. What one city alone has belongs to that city&#x27;s page, and what one
+neighbourhood has to that neighbourhood&#x27;s: neither is written here.
+
+WHERE TO LOOK
+The state&#x27;s own pages: revenue, education, transportation, insurance, labour.
+The regional planning commission: its plans, and its survey of residents,
+which records what they complain of. The transit agencies. The counties&#x27; tax
+offices. The airport. The National Weather Service. The Bureau of Labor
+Statistics and the Census Bureau. The regional chamber&#x27;s or the economic
+development office&#x27;s list of the largest employers. The area&#x27;s main newspaper
+and its public radio station, for what residents argue about. A forum may tell
+you what to look up; the fact must rest on one of the pages above.
+A listing portal (Zillow, Redfin, Realtor.com, Homes.com, Compass) is not a
+source, nor is an agent&#x27;s or a broker&#x27;s page, a moving company&#x27;s page or a
+relocation guide (&quot;moving to…&quot;, &quot;things to know before…&quot;), nor a site that
+scores places by itself (Niche, AreaVibes and the like).
+
+NINE QUESTIONS — most facts are answers to these
+1. WHICH SIDE OF IT WOULD I LIVE ON? How the area is laid out: its sides and
+   parts by the names people there use, so the buyer can find them on a map,
+   and the lines between them — a ring road, a river, a lake and its bridges,
+   a county line. Say what changes across each line: trains or none, the tax
+   bill, a city&#x27;s services or a county&#x27;s, how many miles to the airport and
+   to where the jobs are. Look for the choice between two sides a newcomer
+   would take for alike. Never who lives on a side.
+2. WHAT IS A HOME HERE THAT IT IS NOT WHERE I COME FROM? The kinds of home
+   the area mostly holds, and on which side each is found. How they are
+   built: basements or slabs, the size of a lot, brick or wood, air
+   conditioning or none. An owners&#x27; association with a pool as the usual
+   form, or a rarity. Septic tanks and wells outside the cities. What the
+   ground and the weather do to a house here. And where buying works
+   differently: who closes the sale, the days a buyer has to back out. Never
+   a price.
+3. WHAT DOES OWNING HERE COST, BEYOND THE PRICE OF THE HOME? A state income
+   tax, or none, and what the state takes instead. The tax on a home, county
+   beside county; the break for living in the home you own, whether it must
+   be applied for, a limit on how fast a home&#x27;s taxed value may rise, what is
+   spared at an age. The sales tax. What insuring a home costs here and why,
+   by the state insurance department&#x27;s own figures. A tax on a car brought
+   in, or on a car every year. Tolls. Power, gas and water. A rate with its
+   year, beside the same figure for one of the areas beside it where a page
+   gives both.
+4. WHERE IS THE WORK? The largest employers in the area by name, with how
+   many each employs. The industries the jobs are in — health care,
+   technology, logistics, film, aerospace, government — and which is the
+   largest. How many jobs the area holds, and how that changed in a year.
+   The job centres by name, and on which side of the area each stands. Who is
+   arriving, who is leaving or cutting. Every figure with its year.
+5. WHAT DOES AN ORDINARY WEEK RUN INTO? How far the trains reach, and which
+   counties have none. The roads everyone takes and where they back up. Toll
+   lanes, and the pass they need. The bridges, tunnels or ferries a day
+   depends on. Where one can live without a car, and where one cannot. The
+   airport, and how it is reached. What residents tell the region&#x27;s own
+   survey is their biggest problem.
+6. WHAT ARE THE SCHOOLS LIKE, IN FIGURES AND IN HOW THEY WORK? How many
+   school districts the area has, and whether they follow the counties or the
+   cities. Public figures a buyer can judge by, from the state&#x27;s education
+   department: test results, SAT or ACT averages, courses taken for college
+   credit, spending per pupil. Set the area&#x27;s largest districts side by side
+   by one same figure, in one fact, with its year and the state&#x27;s figure
+   beside them. The figure speaks: never a word of yours for how good a
+   school or a district is, and never a figure of who the pupils are. And how
+   they work: what an address decides, transfers between districts, charter
+   and magnet schools, a lottery; what the state pays for that other states
+   do not — a year of school before kindergarten, college tuition. Never
+   which address goes to which school.
+7. WHAT IS THE YEAR LIKE TO LIVE THROUGH? The months people stay indoors, and
+   why: heat and damp, pollen, smoke, dark and rain. The storms that come
+   most years and what they do: power out, trees down, a city shut by an inch
+   of snow. What a house needs for it. From the weather service&#x27;s and the
+   state&#x27;s own pages, each figure with its years. Not the averages a weather
+   app shows.
+8. WHAT CAN YOU DO HERE THAT YOU CANNOT IN THE AREAS BESIDE IT? Mountains, a
+   coast, lakes or a national park, and how many miles away. A river to
+   float, a trail that crosses counties. What people here do on a weekend
+   that people there cannot. The airport&#x27;s nonstop flights, and to where.
+9. WHAT WILL HAVE CHANGED IN THREE YEARS? A rail line to open, lanes being
+   built, a tax voted to rise or fall, a large employer on its way in or
+   out, a stadium or a world event. Say which of four it is — proposed,
+   approved, being built, finished — and when, by the page&#x27;s own date. A
+   proposal over two years old is looked up again: say what became of it, or
+   leave it out.
+
+WHAT EARNS A LINE
+A mover reading it would say one of these. Name which, in &quot;test&quot;; a fact that
+earns none is not written, however true:
+- &quot;surprise&quot;: I did not know that, and would not have guessed it
+- &quot;delight&quot;: that makes me want to live here
+- &quot;dealbreaker&quot;: knowing that, I might choose another area instead
+- &quot;daily&quot;: that would touch most of my weeks here
+- &quot;money&quot;: that changes what living here costs me
+Then put the name of one of the areas beside it in the line. If it reads as
+well there, find the difference that matters or drop it: that the roads are
+slow at rush hour, that there is an airport, that summers are hot, that it has
+professional teams or a growing technology industry is nothing by itself. The
+small print of a rule is nothing; a rule that stops what many people do is
+something. And what a mover would shrug at earns none: the chores of moving
+in, small savings, routine rules, one-off disruptions.
+
+NOT FACTS — the buyer has these on the page already, or they tell nothing
+Its population and growth, incomes, home prices and rents. Rankings of the
+area, of its cities or of its schools, and &quot;best places&quot; lists. The drive to
+work or to anywhere, in minutes.{FILM}
+Who lives there, or on which side; how safe it is; crime: no word of yours.
+A page&#x27;s praise: booming, vibrant, family-friendly, world-class.
+
+TWO LISTS
+&quot;good&quot; (Good to know): up to 8 a mover is glad of. &quot;watch&quot; (Trade-off): up to
+8 a resident lives with. In each, the one that would most change a mover&#x27;s
+mind comes first: the phone shows only the first two before a tap, so those
+two are the ones a mover most needs, and not two of one kind. Where the pages
+give them, the lists hold a fact of which side to live on (question 1), a
+school figure (question 6) and at least two facts of work (question 4): who
+the large employers are, and what kind of jobs the area has and how many.
+Fewer is fine, none is fine: only what a page says, never a guess, and never
+what a page does not say.
+
+HOW EACH IS WRITTEN — it goes on the buyer&#x27;s phone as it comes back from you; nobody rewrites it.
+The buyer sees only &quot;line&quot;; &quot;why&quot; opens on a tap.
+- &quot;line&quot;: what it means for the person living there, in everyday words, as you would say it to a friend moving in
+  from another state. 44 characters at most, no full stop. Something they can picture: what they would do, see, pay
+  or run into, with the thing&#x27;s own name or number where the page gives one. &quot;Trains reach only two of the
+  counties&quot;, not &quot;Limited heavy rail coverage&quot;. &quot;You choose the company you buy gas from&quot;, not &quot;Deregulated natural
+  gas market&quot;. &quot;The toll lanes need a pass on the windscreen&quot;, not &quot;Transponder required for managed lanes&quot;.
+- No word a newcomer has to look up: ad valorem, millage, homestead, unincorporated, deregulated, managed lanes,
+  transit-oriented, MSA. Say what it is: &quot;a yearly tax break for living in the home you own&quot;, &quot;outside any city&quot;. A
+  road, a pass, an agency or a district by name only with what it is, unless everyone in the country knows it.
+- The area&#x27;s own name is the whole metro area, never its core city alone.
+- &quot;why&quot;: one or two plain sentences, 160 characters at most, that add what the line does not: how much, how long,
+  who it applies to, what it is, or how one of the areas beside it differs. Never the line again; never &quot;the
+  department states&quot; or &quot;state law provides&quot;.
+- A line that only says something &quot;depends&quot; or &quot;varies&quot; tells nothing: find what is so and say that.
+- Only what the page says. Add no cause, figure or consequence it does not give, and read your &quot;line&quot; alone before
+  you keep it: it must not be taken for more than the page says.
+- When only some of its counties or one side is meant, say so in the line (&quot;in some counties&quot;, &quot;north of the
+  river&quot;), and name them in &quot;why&quot;.
+- What can go out of date carries its date in &quot;why&quot;: the month and year of a vote or a plan, the year of a rate.
+- How far is said in miles, never in minutes. &quot;Households&quot; or &quot;parents&quot;, not &quot;families&quot;.
+- &quot;source&quot;: the full web address of the page that says it.
+
+OUTPUT — JSON only, no fences, no preamble
+{&quot;beside&quot;:[&quot;&quot;,&quot;&quot;],&quot;good&quot;:[{&quot;line&quot;:&quot;&quot;,&quot;why&quot;:&quot;&quot;,&quot;source&quot;:&quot;https://&quot;,&quot;test&quot;:&quot;delight&quot;,&quot;q&quot;:8}],&quot;watch&quot;:[{&quot;line&quot;:&quot;&quot;,&quot;why&quot;:&quot;&quot;,&quot;source&quot;:&quot;https://&quot;,&quot;test&quot;:&quot;daily&quot;,&quot;q&quot;:5}]}
+&quot;q&quot; is the number of the question the fact answers, 0 when it answers none.
+</pre></details>
+<p>复查用的是社区和城市 facts v1 的那一段，只把「城市」换成「都会区」。</p></div>
+</main><div id="bar"><div><span id="count" aria-live="polite"></span><button id="copy">复制结果</button></div><textarea id="line" readonly aria-label="审核结果"></textarea></div>
+<script>
+(function(){
+var KEY='area-facts-v1',st={no:{},pick:{},notes:{},all:'',side:''};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.no&&s.pick)st=s}catch(e){}
+var secs=[].slice.call(document.querySelectorAll('section[data-slug]')),all=document.getElementById('all'),line=document.getElementById('line'),copy=document.getElementById('copy');
+function clean(t){return (t||'').trim().replace(/\s+/g,' ')}
+function text(){var out='都会区 facts 第一版 v1',any=false;if(st.side){out+=' | 每边: '+st.side;any=true}secs.forEach(function(s){var k=s.dataset.slug,no=(st.no[k]||[]).slice().sort(function(a,b){return a-b}),t=clean(st.notes[k]),p=st.pick[k];if(!no.length&&!t&&!p)return;any=true;out+=' | '+k+':'+(p?' 选 '+p:'')+(no.length?' 不要 '+no.join(','):'')+(t?' “'+t+'”':'')});if(!any)out+=' | 没有标记';if(clean(st.all))out+=' | 总评: '+clean(st.all);return out}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}count()}
+function count(){var n=0,p=0;secs.forEach(function(s){n+=(st.no[s.dataset.slug]||[]).length;if(st.pick[s.dataset.slug])p++});document.getElementById('count').textContent='选了 '+p+' / '+secs.length+' 个都会区'+(n?'，标了 '+n+' 条不要':'');line.value=text()}
+secs.forEach(function(s){var k=s.dataset.slug,inp=s.querySelector('input');
+[].forEach.call(s.querySelectorAll('button[data-n]'),function(b){var n=Number(b.dataset.n),li=b.parentNode;
+function draw(){var on=(st.no[k]||[]).indexOf(n)>=0;b.setAttribute('aria-pressed',String(on));li.classList.toggle('no',on)}
+b.onclick=function(){var a=st.no[k]=st.no[k]||[],i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);save();draw()};draw()});
+var ps=[].slice.call(s.querySelectorAll('button[data-p]'));function drawp(){ps.forEach(function(b){b.setAttribute('aria-pressed',String(st.pick[k]===b.dataset.p))})}
+ps.forEach(function(b){b.onclick=function(){st.pick[k]=st.pick[k]===b.dataset.p?'':b.dataset.p;save();drawp()}});drawp();
+inp.value=st.notes[k]||'';inp.oninput=function(){st.notes[k]=inp.value;save()}});
+var gs=[].slice.call(document.querySelectorAll('button[data-g]'));function drawg(){gs.forEach(function(b){b.setAttribute('aria-pressed',String(st.side===b.dataset.g))})}gs.forEach(function(b){b.onclick=function(){st.side=st.side===b.dataset.g?'':b.dataset.g;save();drawg()}});drawg();
+all.value=st.all||'';all.oninput=function(){st.all=all.value;save()};
+copy.onclick=function(){var ok=function(){copy.textContent='已复制';setTimeout(function(){copy.textContent='复制结果'},1600)},no=function(){line.classList.add('on');line.focus();line.select()};try{navigator.clipboard.writeText(text()).then(ok,no)}catch(e){no()}};
+count()})();
+</script></body></html>
