@@ -2300,7 +2300,8 @@ export async function runCityScript(
     problems = [
       ...beatProblems,
       ...placeProblems(lines, live, short, photoless, city.name),
-      ...openingProblems(lines, live, short, city.name, blanked),
+      // An opening the views chose is not held to the word list's "wide".
+      ...(opens ? [] : openingProblems(lines, live, short, city.name, blanked)),
       ...closingProblems(lines, live, short, blanked),
       ...cityViewProblems(lines, live, short, city.name),
       ...shapeProblems(
