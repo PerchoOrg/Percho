@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:36 UTC — phase1400: demo — a city's Safety tile with its violent-crime figure, as the update draws it (`/demos/city-safety-figure-v1`); the update rehearsed, not sent
+
+**Objective**: the look I owe the owner before phase1398's change goes to phones.
+
+**Actions**
+- The narrow update's patch written against the bases' own files (`/tmp/percho-scratch/ota1398/patch.diff`, five files, 123 lines): the bases draw a city's page in `app/city/[slug].tsx`, so main's change to `CityBody.tsx` was applied to that file (the same lines); `lib/city/page.ts` and its test, `packages/shared/src/city.ts`, eight lines of `lang-words/places.ts`. The five bases hold these files alike.
+- Seen in the simulator (iPhone 17e, base 44 + the patch, reading production): Atlanta's page — Safety "737" over "violent crimes per 100,000 · Georgia 305" — and its sheet: Atlanta 737, Georgia 305, United States 330, the caption, the FBI's link; no pips, no word for which way it leans.
+- All five rehearsed (`DRY=1 all.sh`): fingerprints right, 1,542 / 1,535 / 1,538 / 1,535 / 1,529 tests, each runtime's newest update its base (phase1396.1's), the drawer in none.
+- Page: the two captures, what the server sends today (11 cities), what is still being fetched (27), which cities get no figure.
+
+**Next steps**: his 「ota」 → `bash /tmp/percho-scratch/ota1398/all.sh` from a claimed workspace (the script names ws6), the tags, `RELEASE.md`. The fetch (`com.percho.city-crime-fetch`) ends by itself; its figures then go into `city-crime.json`.
+
 ## 2026-12-28 08:32 UTC — phase1399: a metro area's facts, version 1 — the ask the owner settled, in eight groups, written in plain words by itself and held against its pages
 
 **Objective**: owner on `/demos/area-facts-v3` (phase1397), of the ask going into the code as advised there: 「可以」. Part: facts (page layer), level area. Nothing of it reaches a buyer: an area has no page yet.

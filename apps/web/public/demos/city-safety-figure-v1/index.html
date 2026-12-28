@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>城市页面上的治安数字</title><style>
+:root{--ink:#111;--soft:#5e5e5e;--line:#e0e2df;--green:#0E4534;--bg:#f4f5f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}h1{font-size:25px;line-height:1.25;margin:4px 0 10px}h2{font-size:19px;margin:26px 0 8px}p{margin:0 0 10px}ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 5px}
+.verdict{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:12px 14px;margin:10px 0 14px}.verdict p:last-child{margin:0}
+.shots{display:grid;gap:18px;margin:14px 0}@media(min-width:640px){.shots{grid-template-columns:1fr 1fr}}
+figure{margin:0}figure img{display:block;width:100%;max-width:390px;height:auto;border:1px solid var(--line);border-radius:22px;background:#fff}figcaption{font-size:14.5px;color:var(--soft);margin-top:8px;max-width:390px}
+</style></head><body><main>
+<h1>城市页面上的治安数字：样子</h1>
+<div class="verdict"><p><b>这是要发出去的那个包在模拟器里的截图，数据是线上的。还没发到手机上。</b></p><p>你说「ota」我就发。</p></div>
+
+<h2>样子</h2>
+<ul><li>在 Safety 格子里：大字是这个城市的数字，下面一行写「每 10 万居民暴力犯罪数 · Georgia 305」。</li>
+<li>点开格子：三行，城市、佐治亚州、全美，各一个数字。没有圆点，没有「高于」「低于」这类字。</li>
+<li>每个城市都是同一个位置、同一种写法。截图用的是 Atlanta，数字高于州。</li></ul>
+
+<div class="shots">
+<figure><img src="/demos/city-safety-figure-v1/page.jpg" width="780" height="1688" alt="Atlanta 的城市页面：Safety 格子显示 737，下面一行是每 10 万居民暴力犯罪数和佐治亚州的 305"><figcaption>Atlanta 的页面。Safety 格子显示 737，下面是州的数字。</figcaption></figure>
+<figure><img src="/demos/city-safety-figure-v1/sheet.jpg" width="780" height="1688" alt="点开 Safety 之后：Atlanta 737，Georgia 305，United States 330，下面是说明和 FBI 的链接"><figcaption>点开之后。三行数字，下面是说明和 FBI 的链接。</figcaption></figure>
+</div>
+
+<h2>现在的状态</h2>
+<ul><li><b>服务器已经在发数字</b>，目前有 11 个城市：Milton 34、Johns Creek 40、Decatur 131、Suwanee 131、Duluth 173、Kennesaw 190、Alpharetta 220、Marietta 291、Conyers 398、Douglasville 491、Atlanta 737。佐治亚州 305，全美 330。</li>
+<li><b>其余 27 个城市的数字在后台取</b>，FBI 的公开接口每小时只让取 10 个，大约还要三小时。取到一个，页面上就多一个，不用再发更新。</li>
+<li><b>不显示的城市</b>：不足一万人的 8 个，没有自己警局的 9 个。它们的 Safety 格子还是现在的自然灾害评级。</li>
+<li><b>没更新的手机不受影响</b>：原来显示「低于佐治亚州」的 4 个城市照旧，新加的城市在旧版里不显示任何治安文字。</li>
+<li>五个 App 版本都演练过了，测试全过。</li></ul>
+
+<h2>要你定的</h2>
+<ul><li>样子可以的话，回「ota」。</li></ul>
+</main></body></html>
