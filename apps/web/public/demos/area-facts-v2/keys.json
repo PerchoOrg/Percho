@@ -1,0 +1,862 @@
+[
+ {
+  "slug": "greater-atlanta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "f2",
+    "topic": "weather",
+    "side": "watch",
+    "line": "47 days a year reach 90°F"
+   },
+   {
+    "n": 2,
+    "id": "f3",
+    "topic": "weather",
+    "side": "watch",
+    "line": "Even an inch of snow can ice the roads"
+   },
+   {
+    "n": 3,
+    "id": "f1",
+    "topic": "weather",
+    "side": "good",
+    "line": "Snow averages just 2.2 inches a year"
+   },
+   {
+    "n": 4,
+    "id": "f4",
+    "topic": "weather",
+    "side": "watch",
+    "line": "Rain or snow falls on 116 days a year"
+   },
+   {
+    "n": 5,
+    "id": "f6",
+    "topic": "costs",
+    "side": "watch",
+    "line": "State income tax takes $499 per $10,000"
+   },
+   {
+    "n": 6,
+    "id": "f7",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Bring a $30,000 car and pay $900 in tax"
+   },
+   {
+    "n": 7,
+    "id": "f8",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Sales tax adds $6 to $8.90 on $100"
+   },
+   {
+    "n": 8,
+    "id": "f5",
+    "topic": "costs",
+    "side": "good",
+    "line": "Cobb drops county school tax at 62"
+   },
+   {
+    "n": 9,
+    "id": "f12",
+    "topic": "work",
+    "side": "watch",
+    "line": "3.1 million jobs, up 4,400 in a year"
+   },
+   {
+    "n": 10,
+    "id": "f9",
+    "topic": "work",
+    "side": "good",
+    "line": "Trade and transport lead the job market"
+   },
+   {
+    "n": 11,
+    "id": "f10",
+    "topic": "work",
+    "side": "good",
+    "line": "Delta alone accounts for 42,090 jobs"
+   },
+   {
+    "n": 12,
+    "id": "f11",
+    "topic": "work",
+    "side": "good",
+    "line": "Cobb has 390 office jobs on the way"
+   },
+   {
+    "n": 13,
+    "id": "f13",
+    "topic": "life",
+    "side": "good",
+    "line": "Fly nonstop to over 160 US destinations"
+   },
+   {
+    "n": 14,
+    "id": "f14",
+    "topic": "life",
+    "side": "good",
+    "line": "Paddle 48 miles of the Chattahoochee"
+   },
+   {
+    "n": 15,
+    "id": "f15",
+    "topic": "life",
+    "side": "good",
+    "line": "Walk or bike to two Eastside food halls"
+   },
+   {
+    "n": 16,
+    "id": "f19",
+    "topic": "sides",
+    "side": "watch",
+    "line": "A 62.7-mile ring road divides the area"
+   },
+   {
+    "n": 17,
+    "id": "f16",
+    "topic": "sides",
+    "side": "good",
+    "line": "Northside office parks have train stops"
+   },
+   {
+    "n": 18,
+    "id": "f17",
+    "topic": "sides",
+    "side": "good",
+    "line": "Northwest, 96,000 jobs cluster in Cobb"
+   },
+   {
+    "n": 19,
+    "id": "f18",
+    "topic": "sides",
+    "side": "good",
+    "line": "Eastside Decatur has three train stops"
+   },
+   {
+    "n": 20,
+    "id": "f20",
+    "topic": "homes",
+    "side": "good",
+    "line": "Southern home values start below $170,000"
+   },
+   {
+    "n": 21,
+    "id": "f22",
+    "topic": "homes",
+    "side": "watch",
+    "line": "East and northeast, homes top $350,000"
+   },
+   {
+    "n": 22,
+    "id": "f23",
+    "topic": "homes",
+    "side": "watch",
+    "line": "North in Forsyth, the midpoint is $550,400"
+   },
+   {
+    "n": 23,
+    "id": "f21",
+    "topic": "homes",
+    "side": "good",
+    "line": "In South Fulton, 78% of homes stand alone"
+   },
+   {
+    "n": 24,
+    "id": "f25",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "Four in five commuters drive alone"
+   },
+   {
+    "n": 25,
+    "id": "f26",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "The trains stop short of outer suburbs"
+   },
+   {
+    "n": 26,
+    "id": "f24",
+    "topic": "getting-about",
+    "side": "good",
+    "line": "Two train lines reach the airport"
+   },
+   {
+    "n": 27,
+    "id": "f27",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "Toll lanes cost at least $1 for 10 miles"
+   },
+   {
+    "n": 28,
+    "id": "f29",
+    "topic": "schools",
+    "side": "watch",
+    "line": "There are 37 public school systems"
+   },
+   {
+    "n": 29,
+    "id": "f30",
+    "topic": "schools",
+    "side": "watch",
+    "line": "Decatur's city limits decide school entry"
+   },
+   {
+    "n": 30,
+    "id": "f31",
+    "topic": "schools",
+    "side": "watch",
+    "line": "Four districts graduated 81% to 92%"
+   },
+   {
+    "n": 31,
+    "id": "f28",
+    "topic": "schools",
+    "side": "good",
+    "line": "Georgia pays for preschool at age four"
+   }
+  ]
+ },
+ {
+  "slug": "greater-seattle-wa",
+  "facts": [
+   {
+    "n": 1,
+    "id": "f2",
+    "topic": "weather",
+    "side": "watch",
+    "line": "About 156 wet days a year at the airport"
+   },
+   {
+    "n": 2,
+    "id": "f1",
+    "topic": "weather",
+    "side": "good",
+    "line": "Summer nights cool to about 57°F"
+   },
+   {
+    "n": 3,
+    "id": "f3",
+    "topic": "weather",
+    "side": "watch",
+    "line": "The airport averages 25 freezing nights"
+   },
+   {
+    "n": 4,
+    "id": "f4",
+    "topic": "weather",
+    "side": "watch",
+    "line": "Seattle leaves some streets unplowed"
+   },
+   {
+    "n": 5,
+    "id": "f5",
+    "topic": "costs",
+    "side": "good",
+    "line": "No state income tax on wages in 2026"
+   },
+   {
+    "n": 6,
+    "id": "f7",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Seattle adds $105.50 to a $1,000 purchase"
+   },
+   {
+    "n": 7,
+    "id": "f8",
+    "topic": "costs",
+    "side": "watch",
+    "line": "A local car tax can cost $330 a year"
+   },
+   {
+    "n": 8,
+    "id": "f6",
+    "topic": "costs",
+    "side": "good",
+    "line": "A property tax break can start at 61"
+   },
+   {
+    "n": 9,
+    "id": "f9",
+    "topic": "work",
+    "side": "good",
+    "line": "Greater Seattle has over 2 million jobs"
+   },
+   {
+    "n": 10,
+    "id": "f10",
+    "topic": "work",
+    "side": "good",
+    "line": "Business services employ the most people"
+   },
+   {
+    "n": 11,
+    "id": "f11",
+    "topic": "work",
+    "side": "good",
+    "line": "Everett has 35,000 Boeing jobs"
+   },
+   {
+    "n": 12,
+    "id": "f12",
+    "topic": "work",
+    "side": "watch",
+    "line": "Finance and information jobs are shrinking"
+   },
+   {
+    "n": 13,
+    "id": "f13",
+    "topic": "life",
+    "side": "good",
+    "line": "Mount Rainier is 60 miles from Seattle"
+   },
+   {
+    "n": 14,
+    "id": "f14",
+    "topic": "life",
+    "side": "good",
+    "line": "Bike 20 miles from Seattle to Bothell"
+   },
+   {
+    "n": 15,
+    "id": "f15",
+    "topic": "life",
+    "side": "good",
+    "line": "Two swimming beaches on Lake Sammamish"
+   },
+   {
+    "n": 16,
+    "id": "f16",
+    "topic": "life",
+    "side": "good",
+    "line": "Fly nonstop to 36 places abroad"
+   },
+   {
+    "n": 17,
+    "id": "f17",
+    "topic": "sides",
+    "side": "good",
+    "line": "Trains now cross the lake to the Eastside"
+   },
+   {
+    "n": 18,
+    "id": "f18",
+    "topic": "sides",
+    "side": "good",
+    "line": "The Eastside has its own downtown towers"
+   },
+   {
+    "n": 19,
+    "id": "f19",
+    "topic": "sides",
+    "side": "good",
+    "line": "Everett is 25 miles north of Seattle"
+   },
+   {
+    "n": 20,
+    "id": "f20",
+    "topic": "sides",
+    "side": "watch",
+    "line": "Tacoma is 35 miles south of Seattle"
+   },
+   {
+    "n": 21,
+    "id": "f22",
+    "topic": "homes",
+    "side": "watch",
+    "line": "Typical home values run $526,600–$859,900"
+   },
+   {
+    "n": 22,
+    "id": "f23",
+    "topic": "homes",
+    "side": "watch",
+    "line": "Typical monthly rent tops $1,800"
+   },
+   {
+    "n": 23,
+    "id": "f24",
+    "topic": "homes",
+    "side": "watch",
+    "line": "Owners with mortgages pay $2,423–$3,273"
+   },
+   {
+    "n": 24,
+    "id": "f21",
+    "topic": "homes",
+    "side": "good",
+    "line": "More standalone houses north and south"
+   },
+   {
+    "n": 25,
+    "id": "f26",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "Everett and Tacoma trains favor rush hour"
+   },
+   {
+    "n": 26,
+    "id": "f25",
+    "topic": "getting-about",
+    "side": "good",
+    "line": "South King County has an airport train"
+   },
+   {
+    "n": 27,
+    "id": "f27",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "The 520 bridge charges both ways"
+   },
+   {
+    "n": 28,
+    "id": "f28",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "I-405 toll lanes can cost $15 a trip"
+   },
+   {
+    "n": 29,
+    "id": "f31",
+    "topic": "schools",
+    "side": "watch",
+    "line": "Your address decides your school district"
+   },
+   {
+    "n": 30,
+    "id": "f30",
+    "topic": "schools",
+    "side": "good",
+    "line": "College classes can be tuition-free at 16"
+   }
+  ]
+ },
+ {
+  "slug": "greater-tucson-az",
+  "facts": [
+   {
+    "n": 1,
+    "id": "f3",
+    "topic": "weather",
+    "side": "watch",
+    "line": "68 days a year reach 100°F"
+   },
+   {
+    "n": 2,
+    "id": "f4",
+    "topic": "weather",
+    "side": "watch",
+    "line": "Summer storms can close roads"
+   },
+   {
+    "n": 3,
+    "id": "f1",
+    "topic": "weather",
+    "side": "good",
+    "line": "January afternoons average 66.5°F"
+   },
+   {
+    "n": 4,
+    "id": "f2",
+    "topic": "weather",
+    "side": "good",
+    "line": "A whole year brings 10.61 inches of rain"
+   },
+   {
+    "n": 5,
+    "id": "f6",
+    "topic": "costs",
+    "side": "watch",
+    "line": "TEP's Basic plan averages about $150 a month"
+   },
+   {
+    "n": 6,
+    "id": "f5",
+    "topic": "costs",
+    "side": "good",
+    "line": "Arizona takes 2.5% of taxable income"
+   },
+   {
+    "n": 7,
+    "id": "f7",
+    "topic": "costs",
+    "side": "watch",
+    "line": "A $30,000 new car owes $504 in tax"
+   },
+   {
+    "n": 8,
+    "id": "f8",
+    "topic": "costs",
+    "side": "watch",
+    "line": "In Tucson city, $100 can cost $108.70"
+   },
+   {
+    "n": 9,
+    "id": "f9",
+    "topic": "work",
+    "side": "good",
+    "line": "Greater Tucson has 412,400 payroll jobs"
+   },
+   {
+    "n": 10,
+    "id": "f10",
+    "topic": "work",
+    "side": "good",
+    "line": "The university employs nearly 20,000"
+   },
+   {
+    "n": 11,
+    "id": "f11",
+    "topic": "work",
+    "side": "good",
+    "line": "Government is the biggest job sector"
+   },
+   {
+    "n": 12,
+    "id": "f12",
+    "topic": "life",
+    "side": "good",
+    "line": "A 24-mile drive takes you up into pines"
+   },
+   {
+    "n": 13,
+    "id": "f13",
+    "topic": "life",
+    "side": "good",
+    "line": "Over 138 miles of paved paths and lanes"
+   },
+   {
+    "n": 14,
+    "id": "f14",
+    "topic": "life",
+    "side": "good",
+    "line": "Fly nonstop to Chicago, Seattle or Atlanta"
+   },
+   {
+    "n": 15,
+    "id": "f18",
+    "topic": "sides",
+    "side": "watch",
+    "line": "The two ends of the park are 30 miles apart"
+   },
+   {
+    "n": 16,
+    "id": "f15",
+    "topic": "sides",
+    "side": "good",
+    "line": "Downtown has a streetcar to campus"
+   },
+   {
+    "n": 17,
+    "id": "f16",
+    "topic": "sides",
+    "side": "good",
+    "line": "The Southeast Side has a tech campus"
+   },
+   {
+    "n": 18,
+    "id": "f17",
+    "topic": "sides",
+    "side": "good",
+    "line": "Oro Valley sits between two mountain ranges"
+   },
+   {
+    "n": 19,
+    "id": "f19",
+    "topic": "homes",
+    "side": "good",
+    "line": "The typical owned home is worth $319,700"
+   },
+   {
+    "n": 20,
+    "id": "f20",
+    "topic": "homes",
+    "side": "good",
+    "line": "Inside Tucson city, the median is $266,200"
+   },
+   {
+    "n": 21,
+    "id": "f22",
+    "topic": "homes",
+    "side": "watch",
+    "line": "In Oro Valley, the median is $475,700"
+   },
+   {
+    "n": 22,
+    "id": "f21",
+    "topic": "homes",
+    "side": "good",
+    "line": "Median rent is $1,212 a month"
+   },
+   {
+    "n": 23,
+    "id": "f24",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "The streetcar runs just 3.9 miles"
+   },
+   {
+    "n": 24,
+    "id": "f25",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "Southeast I-10 roadwork runs into 2028"
+   },
+   {
+    "n": 25,
+    "id": "f23",
+    "topic": "getting-about",
+    "side": "good",
+    "line": "Two bus routes go to the airport"
+   },
+   {
+    "n": 26,
+    "id": "f28",
+    "topic": "schools",
+    "side": "watch",
+    "line": "One county has 17 school districts"
+   },
+   {
+    "n": 27,
+    "id": "f26",
+    "topic": "schools",
+    "side": "good",
+    "line": "You can apply outside your school district"
+   },
+   {
+    "n": 28,
+    "id": "f27",
+    "topic": "schools",
+    "side": "good",
+    "line": "Pupils per teacher range from 15 to 19"
+   },
+   {
+    "n": 29,
+    "id": "f29",
+    "topic": "schools",
+    "side": "watch",
+    "line": "Charter school places can go by lottery"
+   }
+  ]
+ },
+ {
+  "slug": "greater-little-rock-ar",
+  "facts": [
+   {
+    "n": 1,
+    "id": "f2",
+    "topic": "weather",
+    "side": "watch",
+    "line": "About 76 days a year reach 90°F"
+   },
+   {
+    "n": 2,
+    "id": "f3",
+    "topic": "weather",
+    "side": "watch",
+    "line": "July nights cool off to about 71°F"
+   },
+   {
+    "n": 3,
+    "id": "f4",
+    "topic": "weather",
+    "side": "watch",
+    "line": "One tornado knocked out power 60,000 times"
+   },
+   {
+    "n": 4,
+    "id": "f1",
+    "topic": "weather",
+    "side": "good",
+    "line": "Snow averages under 4 inches a year"
+   },
+   {
+    "n": 5,
+    "id": "f6",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Arkansas taxes income up to 3.7%"
+   },
+   {
+    "n": 6,
+    "id": "f7",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Little Rock’s sales tax adds $69 to $800"
+   },
+   {
+    "n": 7,
+    "id": "f8",
+    "topic": "costs",
+    "side": "watch",
+    "line": "Yearly home taxes run from $634 to $1,642"
+   },
+   {
+    "n": 8,
+    "id": "f5",
+    "topic": "costs",
+    "side": "good",
+    "line": "Live in your own home and save up to $600"
+   },
+   {
+    "n": 9,
+    "id": "f9",
+    "topic": "work",
+    "side": "good",
+    "line": "Greater Little Rock added 4,700 jobs"
+   },
+   {
+    "n": 10,
+    "id": "f10",
+    "topic": "work",
+    "side": "good",
+    "line": "Trade and transport lead the job market"
+   },
+   {
+    "n": 11,
+    "id": "f11",
+    "topic": "work",
+    "side": "good",
+    "line": "Three big employers are in health care"
+   },
+   {
+    "n": 12,
+    "id": "f12",
+    "topic": "work",
+    "side": "good",
+    "line": "A jet maker announced 800 airport jobs"
+   },
+   {
+    "n": 13,
+    "id": "f13",
+    "topic": "life",
+    "side": "good",
+    "line": "You can bike an 88-mile river trail loop"
+   },
+   {
+    "n": 14,
+    "id": "f14",
+    "topic": "life",
+    "side": "good",
+    "line": "West Little Rock has a mountain to climb"
+   },
+   {
+    "n": 15,
+    "id": "f15",
+    "topic": "life",
+    "side": "good",
+    "line": "You can fly nonstop to over 15 places"
+   },
+   {
+    "n": 16,
+    "id": "f16",
+    "topic": "life",
+    "side": "good",
+    "line": "New York and Washington are nonstop"
+   },
+   {
+    "n": 17,
+    "id": "f19",
+    "topic": "sides",
+    "side": "watch",
+    "line": "The river splits the two downtowns"
+   },
+   {
+    "n": 18,
+    "id": "f17",
+    "topic": "sides",
+    "side": "good",
+    "line": "Conway is a college town 30 miles north"
+   },
+   {
+    "n": 19,
+    "id": "f18",
+    "topic": "sides",
+    "side": "good",
+    "line": "Jacksonville is on the air base side"
+   },
+   {
+    "n": 20,
+    "id": "f20",
+    "topic": "sides",
+    "side": "watch",
+    "line": "Bryant is 15 miles southwest of downtown"
+   },
+   {
+    "n": 21,
+    "id": "f21",
+    "topic": "homes",
+    "side": "good",
+    "line": "Typical home values span $130,200–$232,700"
+   },
+   {
+    "n": 22,
+    "id": "f22",
+    "topic": "homes",
+    "side": "good",
+    "line": "Typical monthly rents span $788–$1,080"
+   },
+   {
+    "n": 23,
+    "id": "f23",
+    "topic": "homes",
+    "side": "watch",
+    "line": "Pulaski’s typical home dates to 1981"
+   },
+   {
+    "n": 24,
+    "id": "f25",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "More than 3 in 4 commuters drive alone"
+   },
+   {
+    "n": 25,
+    "id": "f26",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "The streetcar runs just 3.4 miles"
+   },
+   {
+    "n": 26,
+    "id": "f27",
+    "topic": "getting-about",
+    "side": "watch",
+    "line": "Regular bus routes stay in Pulaski County"
+   },
+   {
+    "n": 27,
+    "id": "f24",
+    "topic": "getting-about",
+    "side": "good",
+    "line": "You can book a ride to the airport"
+   },
+   {
+    "n": 28,
+    "id": "f30",
+    "topic": "schools",
+    "side": "watch",
+    "line": "Pulaski County has four school districts"
+   },
+   {
+    "n": 29,
+    "id": "f28",
+    "topic": "schools",
+    "side": "good",
+    "line": "You can apply outside your home district"
+   },
+   {
+    "n": 30,
+    "id": "f29",
+    "topic": "schools",
+    "side": "good",
+    "line": "High schoolers can get college fees paid"
+   }
+  ]
+ }
+]

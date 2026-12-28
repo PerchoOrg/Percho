@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:48 UTC — phase1394: demo — a metro area's facts thought again from a mover's two decisions, in eight groups, on the same four areas (`/demos/area-facts-v2`); round one refused; nothing kept, nothing built
+
+**Objective**: owner on `/demos/area-facts-v1` (phase1389): 「不要模仿city 要重新开始想这个问题 做大都会区的视频卡片 explore页面加一个facts section 你觉得mover会在意什么 什么信息可以帮他做决策？比如对我天气是很重要的因素你现在都没提到 你再好好想想」. Part: facts (page layer), level area — the Facts section of an area's Explore page.
+
+**Why round one failed** (mine): the city's filters are backwards for an area. "Reads as well with another area's name → drop" and my own "that summers are hot is nothing by itself" remove exactly what an outsider needs measured; "not the averages a weather app shows" and "the film has told it" pushed the basics out (weather: 4 facts of 58, Seattle's a curiosity); the areas it was weighed against were peers, where a mover weighs against HOME, which we do not know.
+
+**What he settled, in order**
+- My seven topics (weather first, as the one thing no suburb escapes): 「可以」; facts shown in groups by topic: 「主题分组好」; weather a group that is always there: 「可以」.
+- He set Codex's own answer beside mine (「结合codex的回答 … 给我出方案」): an area's facts serve two decisions — move here, and which side to live on; "which side" is the most valuable part (inside and outside a ring road, east and west of a lake, near on a map and a bridge away) — so my "the sides are the film's job, not the Facts'" is taken back; a rate turned into the reader's own sum; crime left to the city and the community (an area is too wide for it to guide anything); one test — could it change the decision to move, the budget, or the range searched. Three levels: area — why move, which side; city — why this city; community — the days lived there.
+- On my plan: one ask a topic 「不用单独问 太慢」; what a budget buys 「假设我们不知道预算」; forty minutes 「太长 改进prompt然后同时开跑」; into code once he has read the final 「可以」; no batch of the 107, an area is asked as its film is made 「好」.
+
+**Actions** (`~/.config/percho/session-notes/area-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-topics.txt`, written anew and not from the city's: the reader and the two decisions; ONE TEST with "changes" = move / budget / where; what everyone there knows is what this reader does not, and every fact stands on its own measure; eight groups, each answered with two to four facts — weather, costs beyond the price (a rate as a sum on a plain example), work, life / sides (four where the pages give them), homes (the spread county by county from the Census survey, since the budget is unknown), getting about, schools; what is coming goes in its own group with its state; no crime, no chores, no peers named, the film's lines not given.
+- `trial2.mts`: one ask an area, the four at once; each group through `cleanOwnLines` by itself (it keeps eight a side); the check as before with one clause more (a sum worked rightly from the page's own rate is no fault), run beside the Chinese (`zh2.mts`). `build2.py` + `page2.html` → the page, grouped as a phone would group it, and `keys.json`.
+
+**What came back**: 122 facts asked, 120 after the check (Atlanta 31, Seattle 30, Tucson 29, Little Rock 30); every group answered in every area (weather 16, costs 16, work 15, life 14, sides 16, homes 15, getting about 15, schools 13). By "changes": where 58, move 35, budget 27. `cleanOwnLines` refused none. Check: 5 put right, 2 dropped, 22 pages would not open (Census and state data pages). An ask ~44k tokens and four to five minutes, a check ~28k; the four areas asked in under six minutes.
+
+**My reading, as on the page**
+- Better: weather has three or four measured facts an area (47 days at 90°F in Atlanta and July nights at 72°F; 3.8 such days and 156 wet ones in Seattle; 68 days at 100°F in Tucson); costs are sums ($2,994 of Georgia income tax on $60,000; $900 on a $30,000 car brought in); homes give the spread ($222,300 in Clayton to $550,400 in Forsyth); the sides have matter (96,000 jobs at Cumberland; trains across Lake Washington since March 2026).
+- Not yet: most "sides" facts describe one place and do not set two sides against each other, and Atlanta still has none that says what living inside and outside the Perimeter means; Good to know / Trade-off is forced on neutral facts ("Tacoma is 35 miles south"); a few are light (390 office jobs to come, two swimming beaches), two are of rent; the districts-side-by-side fact was dropped in two areas of four because its source was one district's page; the check again reversed Atlanta's jobs fact (down 14,300 → up 4,400) and left it under Trade-off; Atlanta's weather has no pollen this time — two asks of an area differ, as a city's do.
+
+**Put to him, nothing decided**: whether the direction is settled; a third kind beside Good to know and Trade-off for a neutral fact; for the sides, giving the ask what we already hold (the film's parts, their cities and prices) to find the differences from, in place of a search from nothing.
+
+**Other levels (§11.6)**: nothing of a community's or a city's ask is touched. The draft ask is still `area.facts` v1 on main with its 18 facts on /review.
+
+**Next steps**: his line (「都会区 facts 第二版 v2 | slug: 选 … 不要 n,n | 总评: …」; numbers → `keys.json`) and his answers. Then, on his word: the ask into `buildAreaFactsPrompt`, a `topic` on `metro_area_facts`, an area asked and checked as a city is with a correction that reverses a fact dropping it, the version row in English and Chinese, and the Facts section of the area's Explore page drawn for him first.
+
 ## 2026-12-28 07:43 UTC — phase1393: the cities' facts after the owner's read — three sentences every city had, figures over five years old, and who places a school score; still version 1
 
 **Objective**: owner 2026-12-28: 「你来review结果告诉我判断」. I read all 729 facts of the 55 cities and told him: sound and far from the draft, with four things to mend before a page prints them. His answers: a school score's list decided by code, under the state's figure → Trade-off, otherwise Good to know (「好」); the three sentences that came back from city after city kept only where a city has something of its own (「好」); no figure over five years old (「好」); 「小改动还算v1 补几个就行」. The fourth, some twenty small things (parking, a pool's price, a grocery store on the bypass), he did not answer: left as they are.
