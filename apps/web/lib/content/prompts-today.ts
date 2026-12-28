@@ -283,7 +283,7 @@ const film = [
 export const PROMPTS_TODAY: Record<string, () => string[]> = {
   research: () => [buildResearchPrompt(lake)],
   // A level's facts are one track: the ask's prompt and the two of the plain-words pass together —
-  // and, a community's, the check that holds each fact against its page.
+  // and, a community's and a city's, the check that holds each fact against its page.
   facts: () =>
     all(
       buildFactsPrompt({ ...lake, website: 'https://lakeheights.org' }),
@@ -304,6 +304,11 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
           planning: [{ title: 'A new town green' }],
         }),
       }),
+      buildFactsCheckPrompt(
+        { name: 'Milltown', state: 'GA' },
+        [{ id: 'f1', side: 'good', ...fact }],
+        'city',
+      ),
       ...wording('city'),
     ),
   'area.facts': () =>

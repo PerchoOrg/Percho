@@ -35,14 +35,23 @@ describe('a city’s ask', () => {
     expect(buildCityFactsPrompt({ name: 'Milltown', state: null })).not.toContain('- Its rankings');
   });
 
-  it('looks for the eight things, five a side, and never for who lives there or how good the schools are', () => {
-    expect(prompt.match(/^- /gm)?.length).toBe(3 + 8);
-    expect(prompt).toContain('Up to 5 things living in this city gives');
-    expect(prompt).toContain('city limits and the mailing address');
+  it('asks nine questions against the cities beside it, eight a side, with the schools and the work among them', () => {
+    expect(prompt.match(/^\d\. [A-Z]{4}/gm)?.length).toBe(9);
+    expect(prompt).toContain('FIRST, THE CITIES BESIDE IT');
+    expect(prompt).toContain('up to 8 a mover is glad of');
+    expect(prompt).toContain('8. WHAT ARE THE SCHOOLS LIKE, IN FIGURES AND IN HOW THEY WORK?');
+    expect(prompt).toContain('9. WHERE IS THE WORK?');
+    expect(prompt).toContain('a school figure (question 8) and at least two facts\nof work');
+    expect(prompt).toContain('{"beside":["",""],"good":[{"line":"","why":"","source":');
+  });
+
+  it('writes no crime and no word for how good a school is, and never which part goes to which school', () => {
     expect(prompt).toMatch(
-      /Never who lives there, crime, how good the schools are, a home price, a drive\s+time or a ranking/,
+      /Who lives there; how safe it is; crime: the page has the official count/,
     );
-    expect(prompt).toContain('{"good":[{"line":"","why":"","source":');
+    expect(prompt).toMatch(/never a\s+word of yours for how good a school is/);
+    expect(prompt).toMatch(/Never which part of the city goes to\s+which school/);
+    expect(prompt).toMatch(/never one subdivision/);
   });
 });
 

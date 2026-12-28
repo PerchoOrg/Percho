@@ -71,6 +71,19 @@ describe('cleanOwnLines', () => {
     expect(out.watch.map((w) => w.line)).toEqual(['Rail line at the east edge']);
   });
 
+  it('takes an agency by its own name: "Public Safety" says nothing of how safe a place is', () => {
+    const employers = {
+      line: 'Kennestone Hospital employs 4,255 people',
+      why: 'Dobbins Air Reserve Base employed 2,000 and Cobb County Public Safety employed 1,600.',
+      source: 'https://www.mariettaga.gov/report',
+    };
+    const out = cleanOwnLines(
+      { good: [employers, { ...employers, line: 'Public safety is strong here' }] },
+      { inPlainWords: true },
+    );
+    expect(out.good.map((g) => g.line)).toEqual(['Kennestone Hospital employs 4,255 people']);
+  });
+
   it('takes how often a bus comes and a road slow at rush hour: neither is a drive in minutes', () => {
     const out = cleanOwnLines({
       good: [line('Catch a bus to the train every 15 minutes')],

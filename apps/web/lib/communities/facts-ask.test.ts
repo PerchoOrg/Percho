@@ -103,9 +103,31 @@ describe('askFactsOf', () => {
     ]);
   });
 
-  it('words a city’s answer in the same go: its ask still comes back in the pages’ terms', async () => {
-    await askFactsOf(factsTestDb(t), 'city', lake, 'the ask');
+  it('takes a city’s answer as its plain words too, holds it against its pages, and leaves the city its newest answer alone', async () => {
+    t.city_facts = factRowsOf(
+      'city',
+      'lake',
+      JSON.parse(found('One of the first ask’s')),
+      'facts',
+      '2026-12-25T00:00:00Z',
+    );
+    codex.held = { f2: { verdict: 'drop', wrong: 'the page does not say it' } };
+    const asked = await askFactsOf(factsTestDb(t), 'city', lake, 'the ask');
+    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake']);
+    expect(asked.checked).toEqual({ fixed: 0, dropped: 1, closed: 0 });
     expect(rowsOf('city_facts').map((r) => [r.line, r.plain_line])).toEqual([
+      ['No city property tax', 'No city property tax'],
+    ]);
+  });
+
+  it('words an area’s answer in the same go: its ask still comes back in the pages’ terms', async () => {
+    await askFactsOf(factsTestDb(t), 'area', lake, 'the ask');
+    expect(codex.asks).toEqual([
+      'area facts lake',
+      'area facts in plain words',
+      'area facts in plain words',
+    ]);
+    expect(rowsOf('metro_area_facts').map((r) => [r.line, r.plain_line])).toEqual([
       ['No city property tax', 'Plain f1'],
       ['Own school district', 'Plain f2'],
     ]);
@@ -165,14 +187,10 @@ describe('factsOnce', () => {
   it('asks a place that was never asked, keeps what is found and words it', async () => {
     const done = await factsOnce(factsTestDb(t), 'city', lake, () => 'the ask');
     expect(done).toEqual({ asked: true, found: 2, worded: 2 });
-    expect(codex.asks).toEqual([
-      'city facts lake',
-      'city facts in plain words',
-      'city facts in plain words',
-    ]);
+    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake']);
     expect(rowsOf('city_facts').map((r) => [r.city_id, r.line, r.plain_line, r.asked_by])).toEqual([
-      ['lake', 'No city property tax', 'Plain f1', 'facts'],
-      ['lake', 'Own school district', 'Plain f2', 'facts'],
+      ['lake', 'No city property tax', 'No city property tax', 'facts'],
+      ['lake', 'Own school district', 'Own school district', 'facts'],
     ]);
     // The ask says which version made them: asking and wording are one thing, on one track.
     expect(rowsOf('content_stamps').map((s) => [s.level, s.place_id, s.track])).toEqual([
