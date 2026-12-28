@@ -29,6 +29,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 12:56 UTC — phase1402.1: `/demos/redo-fifty-v1` taken down; where the retelling batch stands
+
+The page held 74 replaced films on Stream (about 100 of its 2,000 minutes) beside the fifty made again on the 27th; the owner has since had every film told again, so its question is answered. Stream stood at 1,781 minutes with 258 films still to cut, and he had said 「快满了就把旧的删一删」. The page is in git before this commit; its films go by the batch's own clearing.
+
+The batch: 319 of 580 on show at 12:54 UTC, 1.3 a minute; nothing has failed since 08:52. Three wait under To review for what their own check says (Riverwood, West End, Cannon Gate).
+
 ## 2026-12-28 10:48 UTC — phase1407: a metro area's research, version 3 — its parts as the spine, schools by the state's own measure, work and weather weighing more, every fact held against its page; the script tells fourteen lines from it (`area.script` v4)
 
 **Objective**: owner on `/demos/area-research-v1` (phase1406): 「就业有写到吗？」 — it was not: the research asked where the jobs are, for the drive to them, and never whether there is work — and, of work asked first in the commute chapter with the rest going into the code as proposed: 「好」. Parts: research (research layer) and the lines (lines layer), level area. Nothing on show is touched: an area has no film on show.
