@@ -42,7 +42,6 @@ describe('buildCityResearchPrompt', () => {
       '"school_context"',
       '"comparison_cities"',
       '"skipped"',
-      '"location_scope"',
       '"operating_status"',
       '"event_timing"',
       '"buyer_relevance"',

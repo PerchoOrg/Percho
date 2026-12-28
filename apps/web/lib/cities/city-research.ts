@@ -27,9 +27,11 @@
  * cities' films open, 56 sentences that were nearly all a population. The
  * angle is of the city today. What nothing read is out of the answer:
  * `comparison_cities`, `residential_character`, `school_context`,
- * `location_scope`, `operating_status`, `event_timing`, `buyer_relevance`,
- * the evidence arrays and `skipped` (nine lines a city). The steps and the
- * rules of the places themselves are word for word what they were.
+ * `operating_status`, `event_timing`, `buyer_relevance`, the evidence arrays
+ * and `skipped` (nine lines a city). `location_scope` stays though nothing
+ * reads it: asked without it, two cities of four answered "incomplete" for
+ * having nowhere to say a school stands outside the limits. The steps and
+ * the rules of the places themselves are word for word what they were.
  *
  * Carbon was the one model whose quotes stood on their pages (18 of 19 read,
  * against 1–2 for Flash, 3.1 Pro and Neon); it cites through Google's search
@@ -782,6 +784,7 @@ The output must follow this structure:
       "fact": "",
       "visual_hook": "",
       "film_priority": "hero|supporting|context",
+      "location_scope": "inside_city|serves_city",
       "url": "",
       "quote": "",
       "source": null

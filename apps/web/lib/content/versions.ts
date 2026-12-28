@@ -329,7 +329,7 @@ export const TRACKS = {
       },
       {
         v: 3,
-        key: '0a0ae06',
+        key: '75e0116',
         since: '2026-12-28T09:00',
         en: 'The places and the direction alone. What the city’s Facts are asked for by themselves is not researched here again: how its homes are built, its schools’ context, what living there trades off. No hook, tone or opening, and no list of how other cities’ films open; the angle is of the city today, its past only where it can still be seen or used. The steps and rules of the places are word for word what they were.',
         zh: '只问地方和方向。城市 Facts 已经单独问的东西这里不再重复调研：住宅形态、学校背景、取舍。不再要钩子、语气和开场，也不再附其它城市的开头句；角度写今天的城市，过去只在今天还看得到、用得上时才提。地方相关的步骤和规则一字未动。',
