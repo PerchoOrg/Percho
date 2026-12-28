@@ -22,7 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-28
-- Tours: 585 of the 590 neighborhood tours have been told again. They speak from the neighborhood's own "Good to know" and "Trade-off" facts, say what you can do there, and keep the schools together, the parks together and the places to eat together. The photos are the ones you know
+- Tours: 587 of the 590 neighborhood tours have been told again. They speak from the neighborhood's own "Good to know" and "Trade-off" facts, say what you can do there, and keep the schools together, the parks together and the places to eat together. The photos are the ones you know
 - Admin, Review: every prompt and rule begins again at version 1, ahead of launch. The Versions tab is easier to read: each cell says how many places are made the current way and how many an older way
 - Admin, Review: a tour already on show can now be changed where you look at it. Press "Change photos or order" under On show, then tap the photos that will not do, drag the others into place or pick another first photo, and send it. It goes back to To review with your changes (photos you marked are replaced first), and the tour on show keeps playing until you pass the new one. It also keeps its music, which a tour sent back could lose
 - Tours: a tour that has just been replaced with a newer one plays at once. For its first ten seconds or so it could come up black

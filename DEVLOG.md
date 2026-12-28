@@ -33,7 +33,7 @@ rotation, not on the way in.
 
 **Objective**: owner 2026-12-28: 「所有版本都变成v1 都是在正式推广前 你觉得如何？有没有必须要保留的版本？记着也更新admin里版本表有点乱」; and 「现在正式开始批量跑」.
 
-**The batch, done** (`~/.config/percho/session-notes/retell-v9-2026-12-28/`, phases 1391–1402): 585 of the 590 community films on show are told by `lines.retell` v9 over their own photographs, put together by kind: the ten the owner reviewed and 575 that went on show by themselves, 08:13–16:10 UTC. Every one of the 575 checked against its run: the cut on show, its photographs in order, its music, a video that plays, its length (median 85 s, 92 the longest, 11 over 90). One render failed once (phase1402). Five wait under To review for what their own check says twice over: Riverwood (schools apart), West End, Cannon Gate, Washington Park, Woodstock Downtown (a line longer than its pictures). The 15 films that had taken back an older track the night before have theirs again. 8.1M Codex tokens for the lines and 7.6M for the subtitles; 2,319 voice asks, all answered; Stream cleared of replaced films as it filled.
+**The batch, done** (`~/.config/percho/session-notes/retell-v9-2026-12-28/`, phases 1391–1402): 587 of the 590 community films on show are told by `lines.retell` v9 over their own photographs, put together by kind: the ten the owner reviewed and 577 that went on show by themselves, 08:13–16:10 UTC. Every one of them checked against its run: the cut on show, its photographs in order, its music, a video that plays, its length (median 85 s, 92 the longest, 11 over 90). One render failed once (phase1402). Five waited under To review for what their own check said twice over; told once more after the batch, Riverwood and Woodstock Downtown came right and went on show. Three wait: West End, Cannon Gate and Washington Park, whose one school picture is too short for the line that names three schools (21, 9 and 29 words over 12, 8 and 12). The 15 films that had taken back an older track the night before have theirs again. 8.1M Codex tokens for the lines and 7.6M for the subtitles; 2,319 voice asks, all answered; Stream cleared of replaced films as it filled.
 
 **Read by me, twenty at random**: most tell what a buyer could use. Weak: Martin Springs says "some homes come with lawn care" over a Home Depot; Carver Hills opens a line on bus numbers; Carter Grove tells who mends planes at the airport; the schools are a bare list in about a third.
 
@@ -48,7 +48,7 @@ rotation, not on the way in.
 
 **Remaining risks**: a job of another checkout that began before this writes an old number until it is on main; any stamp above 1 is one of those.
 
-**Next steps**: his word on the five; the schools' line, if he wants it.
+**Next steps**: his word on the three; the schools' line, if he wants it.
 
 ## 2026-12-28 12:56 UTC — phase1402.1: `/demos/redo-fifty-v1` taken down; where the retelling batch stands
 
