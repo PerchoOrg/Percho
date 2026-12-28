@@ -27,6 +27,7 @@ import {
 } from '@/lib/communities/wider-facts';
 import { filmPrompt, linePrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
 import { withoutPrompt } from '@/lib/poi/film-recut';
+import { MORE_SYSTEM } from '@/lib/poi/photo-more';
 import { CURATOR_PROMPT } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
@@ -321,6 +322,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       ),
     ),
   tag: () => all(SYSTEM),
+  'tag.more': () => all(MORE_SYSTEM),
   curate: () => all(CURATOR_PROMPT),
   'city.research': () =>
     all(

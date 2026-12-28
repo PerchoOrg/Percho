@@ -187,9 +187,9 @@ export const PARTS: readonly Part[] = [
     makers: ['photo-model'],
     layer: 'pictures',
     at: {
-      community: { steps: ['tag'], start: 'run', tracks: ['tag'] },
-      city: { steps: ['tag'], start: 'run', tracks: ['tag'] },
-      area: { steps: ['tag'], start: 'run', tracks: ['tag'] },
+      community: { steps: ['tag'], start: 'run', tracks: ['tag', 'tag.more'] },
+      city: { steps: ['tag'], start: 'run', tracks: ['tag', 'tag.more'] },
+      area: { steps: ['tag'], start: 'run', tracks: ['tag', 'tag.more'] },
     },
   },
   {

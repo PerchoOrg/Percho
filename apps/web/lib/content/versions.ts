@@ -381,6 +381,28 @@ export const TRACKS = {
         since: '2026-12-25T04:28',
         en: 'As asked when versions began: a picture worth showing, the subject’s box, map pins, words stamped on, upright.',
         zh: '开始记版本时的问法：值不值得放、主体框、地图图钉、后加的文字、是否正放。',
+        same: [
+          {
+            key: '315c7f2',
+            since: '2026-12-27T23:59',
+            en: 'Two answers nothing read are no longer asked for (which buyer questions a photo suits, its mood). Read beside the wording before on the owner’s 513 hand labels and 200 film photographs: the same verdicts and scores, within what two reads by one prompt differ by.',
+            zh: '不再问两个没人读的答案（适合哪些买家问题、氛围）。在你手判的 513 张和片子里的 200 张上和之前的问法对比过：判断和分数一样，差别在同一份问法读两遍的波动之内。',
+          },
+        ],
+      },
+    ],
+  },
+  'tag.more': {
+    kind: 'prompt',
+    en: 'Photo reading, a second time: how much a frame draws one in, what of the place it shows, whether it is in use, whether it is another place',
+    zh: '第二次读图：吸引力、拍的是哪一部分、有没有人在用、是不是别处',
+    versions: [
+      {
+        v: 1,
+        key: '3b6b98d',
+        since: '2026-12-27T23:59',
+        en: 'Four answers the first reading does not give, asked alone: appeal 1–5, the part of the place, in use or not, and — of a photograph filed as a community’s own — the other place it shows. Tried on 16 photographs known to show another place and 48 known not to: 14 found, none sent away.',
+        zh: '第一次读图没有的四个答案，单独问：吸引力 1–5、拍的是哪一部分、有没有人在用，以及归在社区自己名下的照片是不是拍的别处。在 16 张确定拍别处、48 张确定是社区自己的照片上试过：认出 14 张，误判 0 张。',
       },
     ],
   },

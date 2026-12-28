@@ -31,6 +31,7 @@ import { TEXT_RULES, textFromModel } from '@/lib/poi/overlay-text';
 import { PICTURE_RULE } from '@/lib/poi/picture-rule';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
+import type { Json } from '@/lib/supabase/database.types';
 import { createServiceClient } from '@/lib/supabase/server';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 
@@ -83,6 +84,8 @@ export type PhotoAiTags = {
   text: number[][];
   /** The PICTURE rule `usable` was judged by (`picture-rule.ts`); absent before phase1066. */
   picture_rule?: number;
+  /** The second reading (`photo-more.ts`): appeal, part, in use, another place. */
+  more?: Json;
 };
 
 // ─── prompt ────────────────────────────────────────────────────────────────
@@ -95,6 +98,14 @@ export type PhotoAiTags = {
 // logos, flyers and plans. `scripts/admin/photo-taste-eval.ts` runs this prompt
 // against those labels; change the prompt only with that number in hand.
 //
+// `applicable_buckets` and `mood` are no longer asked for (phase1370): nothing
+// but one column of an admin table read them, and their guide was a ninth of
+// the prompt. Read beside the prompt as it was, on those labels and on 200
+// film photographs: 85.4% with his hand against 85.0% and 85.2%, 181 film
+// candidates against 184 and 181 — inside what two reads by one prompt differ
+// by. Two rewritings of the whole rule, mine and Codex's, lost 18 and 22 of
+// the 513 verdicts: the examples are what holds them. Do not tidy this.
+//
 // It replaces the PEOPLE rule of phase1063.19 (a band on its stage and a class
 // in a gym usable — he left both out here) and, before that, the August rule
 // that any identifiable child or clear adult face was unusable.
@@ -103,9 +114,8 @@ export const SYSTEM = `You are labeling a single photo of a real-world point of 
 Your job is to decide:
 1. What the photo actually shows (short factual description).
 2. Its primary_category — the ONE tag that best describes the frame.
-3. Which buyer-question buckets the photo would strengthen if a buyer asked "what's it like to live here?".
-4. Whether the photo is usable — whether it is a PICTURE WORTH SHOWING (below).
-5. residential_scope — how much of the frame is somebody's home. See below.
+3. Whether the photo is usable — whether it is a PICTURE WORTH SHOWING (below).
+4. residential_scope — how much of the frame is somebody's home. See below.
 
 A PICTURE WORTH SHOWING — read this carefully, it decides "usable".
 The film is a minute of what it is like to live near this place. Ask what a
@@ -201,26 +211,6 @@ For everything else — a park, a trail, a lake, a street, a school from
 outside, a pool, a clubhouse, a storefront, an aerial — a plain honest view
 IS usable, with a lower score. Do not turn these away for being ordinary.
 
-BUCKETS (a photo can strengthen 0, 1, or many):
-- schools         : school campuses, buildings, entrances, and the school in
-                    use — a band, a game, a hall full for a concert. One pupil
-                    posed for the camera is a portrait, as anywhere.
-- dining          : restaurants, cafes, bakeries — food + interior + storefront
-- nightlife       : bars, clubs, movie theaters, evening/night ambience
-- shopping        : malls, department stores, boutiques, retail interiors
-- outdoor         : parks, trails, greenspace, water, tourist attractions
-- fitness         : gyms, yoga studios, spa, wellness spaces
-- kids            : amusement parks, aquariums, zoos, libraries, kid-friendly venues
-- asian_community : Asian supermarkets, Asian restaurants, cultural anchors
-- daily_errands   : grocery stores, pharmacies, supermarkets — errand-run locations
-- faith           : churches, mosques, synagogues, temples — sanctuary or exterior
-- work_hubs       : coworking, office parks, business complexes
-- healthcare      : hospitals, clinics, medical buildings (usually info-card only)
-- pets            : vets, pet stores, dog parks, pet-friendly spaces
-- transit         : train / subway stations, highways, airport, transit infrastructure
-
-Set applicable_buckets = [] if the photo doesn't strengthen any bucket (e.g. a menu closeup, a generic wall).
-
 RESIDENTIAL_SCOPE — judge the SUBJECT of the frame, not the background:
 - none          : not about a home. A pool, clubhouse, gym, tennis court, park,
                   playground, lake, gate or entry monument, shop, school. A
@@ -273,11 +263,9 @@ Return STRICT JSON only, no prose:
   "description": "storefront of Publix at dusk, warm interior glow",
   "primary_category": "storefront",
   "tags": ["night", "grocery", "warm-light"],
-  "mood": "inviting" | null,
   "usable": true,
   "reason": null,
   "residential_scope": "none",
-  "applicable_buckets": ["dining"],
   "score": 0.85,
   "subject_box": [392, 610, 910, 955],
   "subject_kind": "text",
@@ -352,7 +340,7 @@ export async function tagPoiPhoto(
 
   const { data: photo, error: photoErr } = await admin
     .from('poi_photos')
-    .select('id, poi_id, storage_path, tagged_at')
+    .select('id, poi_id, storage_path, tagged_at, ai_tags')
     .eq('id', poiPhotoId)
     .maybeSingle();
   if (photoErr || !photo) {
@@ -457,6 +445,7 @@ export async function tagPoiPhoto(
   const scoreRaw = typeof parsed.score === 'number' ? parsed.score : 0.5;
   const score = Math.max(0, Math.min(1, scoreRaw));
 
+  const kept = (photo.ai_tags as { more?: Json } | null)?.more;
   const aiTags: PhotoAiTags = {
     description: typeof parsed.description === 'string' ? parsed.description.slice(0, 500) : '',
     primary_category: cat,
@@ -468,6 +457,8 @@ export async function tagPoiPhoto(
     pins: pinsFromModel(parsed.pins),
     text: textFromModel(parsed.text),
     picture_rule: PICTURE_RULE,
+    // The second reading (`photo-more.ts`) is its own call: kept as it is.
+    ...(kept !== undefined ? { more: kept } : {}),
   };
 
   const { error: updErr } = await admin

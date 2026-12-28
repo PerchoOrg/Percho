@@ -36,6 +36,7 @@ const NOT_WORDS: Record<string, string> = {
   'apps/web/lib/ai/prices.ts': 'the price tables',
   'scripts/admin/claude-spend.ts': 'reads the ledger',
   'apps/web/lib/poi/vision-tagger.ts': 'reads a photograph as it comes in',
+  'apps/web/lib/poi/photo-more.ts': 'reads a photograph a second time',
   'apps/web/lib/poi/tour-orchestrator/curator.ts': 'reads a photograph as it reaches a film',
   'apps/web/lib/poi/subject-box.ts': 'finds a photograph’s subject',
   'apps/web/lib/poi/name-sign.ts': 'finds the frame of a video that reads a name',

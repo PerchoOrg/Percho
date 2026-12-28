@@ -184,8 +184,20 @@ export async function runTag(sb: TourDb, run: RunRow) {
     );
   }
 
+  // The second reading of what a film could show (`photo-more.ts`, phase1370):
+  // how much a frame draws one in, what of the place it shows, whether it is
+  // another place. After the filter, so nothing refused is read; within what
+  // is left of the clock — the rest is read by the next run.
+  const { readMoreOf, unreadMore } = await import('@/lib/poi/photo-more');
+  const more = await readMoreOf(
+    sb,
+    await unreadMore(sb, poiIds),
+    Math.max(0, TAG_BUDGET_MS - (Date.now() - startedAt)),
+  );
+
   await saveStep(sb, fresh, 'tag', {
     phase: 'done',
+    more,
     enhance_queued: toEnhance.length,
     tagged,
     total: untagged.length,

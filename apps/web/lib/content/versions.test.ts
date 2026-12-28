@@ -49,6 +49,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/film-recut.ts': ['lines.without'],
   // The catch-up call: its rules are `SUBJECT_RULES`, which the tagger's own text holds.
   'lib/poi/subject-box.ts': ['tag'],
+  'lib/poi/photo-more.ts': ['tag.more'],
   'lib/poi/vision-tagger.ts': ['tag'],
   'lib/poi/tour-orchestrator/curator.ts': ['curate'],
   'lib/poi/tour-orchestrator/narration.ts': ['lines.narration'],

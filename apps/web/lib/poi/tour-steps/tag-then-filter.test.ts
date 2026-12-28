@@ -16,6 +16,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const tagPoiPhoto = vi.fn();
 vi.mock('@/lib/poi/vision-tagger', () => ({ tagPoiPhoto }));
 
+// The second reading (`photo-more.ts`): which photos it is owed, and the reading.
+const unreadMore = vi.fn();
+const readMoreOf = vi.fn();
+vi.mock('@/lib/poi/photo-more', () => ({ unreadMore, readMoreOf }));
+
 const tourPoiIds = vi.fn();
 vi.mock('../tour-poi-set', () => ({ tourPoiIds }));
 
@@ -54,6 +59,8 @@ beforeEach(() => {
   getRun.mockResolvedValue({ ...(run as object), step_results: { filter: { phase: 'review' } } });
   runFilter.mockResolvedValue({ ok: true, judged: 10, rejected: 3, kept: 7, awaitingReview: true });
   tagPoiPhoto.mockResolvedValue({ ok: true });
+  unreadMore.mockResolvedValue([]);
+  readMoreOf.mockResolvedValue({ read: 0, failed: 0, unreached: 0 });
 });
 
 describe('runTag → runFilter', () => {
@@ -87,6 +94,22 @@ describe('runTag → runFilter', () => {
     const savedWith = saveStep.mock.calls.at(-1)?.[1] as { step_results: Record<string, unknown> };
     // The snapshot `runTag` was handed has no `filter` key; the re-read does.
     expect(savedWith.step_results).toHaveProperty('filter');
+  });
+
+  it('reads what the filter kept a second time, after the filter, and says how many', async () => {
+    unreadMore.mockResolvedValue(['a', 'c']);
+    readMoreOf.mockResolvedValue({ read: 2, failed: 0, unreached: 0 });
+    await runTag(fakeSb(['a', 'b', 'c']), run);
+    expect(readMoreOf).toHaveBeenCalledWith(expect.anything(), ['a', 'c'], expect.any(Number));
+    expect(runFilter.mock.invocationCallOrder[0]).toBeLessThan(
+      unreadMore.mock.invocationCallOrder[0] as number,
+    );
+    expect(saveStep).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.anything(),
+      'tag',
+      expect.objectContaining({ phase: 'done', more: { read: 2, failed: 0, unreached: 0 } }),
+    );
   });
 
   it('does NOT filter when the clock cut the loop short', async () => {
