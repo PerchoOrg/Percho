@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:54 UTC — phase1393.1: eight thin cities asked again by the amended ask; 674 facts on 55 cities
+
+**Objective**: the last of the owner's 「小改动还算v1 补几个就行」 (phase1393): the cities the tidy left thin, asked again.
+
+**Actions**: `facts:ask --city <slug> --again` from the workspace checkout on main, four processes of two: Dallas, Loganville, Dacula, Stockbridge, Villa Rica, Snellville, Sugar Hill, Lithonia. Each keeps its new answer alone; the run put its new lines in the other four languages (174 lines). `reask.log` in `~/.config/percho/session-notes/city-facts-v1-2026-12-28/`.
+
+**Result**: all eight asked and checked, none failed; 91 facts for the eight (they had 73 printable after the tidy), about 52k tokens a city, 0.41M in all. The check put right 5 and dropped 2. `city_facts` now gives 674 facts a page prints over the 55 cities, nine at the least (Dallas).
+- The amended ask does what it was changed for: none of the eight says "most residents leave town" bare (Lithonia's has its share, under 1%), a city tax comes with a neighbour's ("Dallas charges a city tax Hiram skips", "City property tax tops Stonecrest’s"), a sidewalk with its street.
+- Scores were placed by the code: Dacula High 998 and Lanier High 1,023 under Trade-off, Paulding's district over the state's under Good to know. Snellville has one of each — Brookwood High 1,089 and South Gwinnett High 877 — which the rule puts on opposite lists of one city's page; said to the owner.
+- Snellville has its school lines, Sugar Hill its work ("Over 7,000 people work in Sugar Hill").
+- Small things are still written here and there ("Main Street has a pizza place and a grill", "The new library is right downtown"): the point he has not answered.
+
+**Next steps**: his word on the city page's look (`/demos/city-page-facts-v1`; the app's change on `phase1387/city-page-facts-app`), on the small things, and on the crime line.
+
 ## 2026-12-28 07:48 UTC — phase1394: demo — a metro area's facts thought again from a mover's two decisions, in eight groups, on the same four areas (`/demos/area-facts-v2`); round one refused; nothing kept, nothing built
 
 **Objective**: owner on `/demos/area-facts-v1` (phase1389): 「不要模仿city 要重新开始想这个问题 做大都会区的视频卡片 explore页面加一个facts section 你觉得mover会在意什么 什么信息可以帮他做决策？比如对我天气是很重要的因素你现在都没提到 你再好好想想」. Part: facts (page layer), level area — the Facts section of an area's Explore page.
