@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 04:46 UTC — phase1378: demo — a city's facts with schools, work and risks among the questions, on the same six cities (`/demos/city-facts-v3`); nothing kept
+
+**Objective**: owner, having looked at `/demos/city-facts-v2`: 「没看到关于安全 学区 工作等相关的」. He is right, and the cause is the ask: both asks of phase1376 say, under "not facts", how good the schools are and how safe a place is (the page's Safety and Schools tiles have ratings; the standing rules are never "safe", crime in words only and on the tile), and neither asks about work at all — that one I left out.
+
+**Actions** (session notes `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-wide.txt` = the merged ask with the sentence (`prompt-tight.txt`, the column I had advised; he has not chosen between the two) + three questions, ten in all, eight a side as before:
+  8 how the schools WORK (a district of the city's own or the county's, transfers, charter and magnet schools and lotteries, schools over capacity, built, closed or about to be redrawn, who pays school tax) — never how good;
+  9 where the work is (employers and job centres in the city or at its edge, whether residents work in it or leave, internet for work at home);
+  10 what can go wrong that a newcomer would not think of (flood zones and flood insurance, storms and power cuts, a dam upstream, where the city's own plan says crashes gather) — never crime, never "safe".
+  The district clause left the question of the lines that cut a city for question 8. An answer names the question each fact answers (`q`, not kept), which the page prints as a tag.
+- `trial.mts` (`OUT=trial4.json V=wide`) ask and check, `zh.mts`, `build3.py` + `page3.html` → the page. No blind judging this round (phase1377: it measures which search was luckier).
+
+**What came back**: 67 facts on the six; schools 6, work 4, risks 6, every city with at least one of the three. Suwanee: no school tax at 62; Alpharetta: a high school by lottery, the large employers along GA 400; Marietta: ,500 a year for a pupil from outside the district, crashes with people on foot around the Square; Johns Creek: 92% of working residents leave the city for work, the dam's warning horns not heard at Rogers Bridge; Lithonia: under 1 in 100 works in the city; Milton: crashes gather at Bethany Bend and Highway 9. None of the three stands among the first two of a side, which is what a phone shows before a tap: those are still taxes, the address and the roads. No trash line. Check: 68 read, 2 put right, 1 dropped, 1 page would not open. `cleanOwnLines` refused none (it refuses "safety" and "crime" as words; none came). ~31k tokens an ask, ~15k a check.
+
+**Decisions put to him, none taken**
+- Whether the three questions stay (my advice: yes).
+- Crime in Facts: not asked for. The city page has "Violent crime · below Georgia's rate" on the Safety tile for the four cities whose own police report (`city-crime.json`), his ruling of 2026-11-24 (words only, no count). My advice: keep it there and out of Facts; a version with it only on his word.
+- A line that says which part of a city goes to which school: Suwanee's "two public school areas" (most of the city North Gwinnett, south of McGinnis Ferry Road Peachtree Ridge). It does not say "zoned" and is a zone all the same; the standing rule sends a buyer's address to the district. My leaning: not kept; the ask would say so in question 8.
+
+**Next steps**: his line (「城市 facts 第三版 v3 | slug: … 不要 n,n | 总评: …」; numbers → `keys.json`) and his three answers, with the two still open from phase1377 (which column, five or eight a side, asking twice). Then the ask into `wider-facts.ts` with its version row, and the 55 on his count.
+
 ## 2026-12-28 04:12 UTC — phase1377: demo — the merged ask for a city's facts on the same six cities, and the same ask with one sentence more (`/demos/city-facts-v2`); nothing kept
 
 **Objective**: owner on `/demos/city-facts-v1`, of my advice to make one ask of the two: 「好」, and of running it on the same six: 「跑」. The third point, five a side in place of eight, he did not answer: it stays at eight.

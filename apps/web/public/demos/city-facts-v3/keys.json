@@ -1,0 +1,501 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig1",
+    "side": "good",
+    "q": 4,
+    "line": "Lower city tax rates than Alpharetta’s"
+   },
+   {
+    "n": 2,
+    "id": "wig2",
+    "side": "good",
+    "q": 6,
+    "line": "Walk across the river into Duluth"
+   },
+   {
+    "n": 3,
+    "id": "wig3",
+    "side": "good",
+    "q": 1,
+    "line": "Bike to the river along State Bridge Road"
+   },
+   {
+    "n": 4,
+    "id": "wig4",
+    "side": "good",
+    "q": 2,
+    "line": "Newtown has older homes near the shops"
+   },
+   {
+    "n": 5,
+    "id": "wig5",
+    "side": "good",
+    "q": 2,
+    "line": "Shakerag still has wooded country roads"
+   },
+   {
+    "n": 6,
+    "id": "wig6",
+    "side": "good",
+    "q": 9,
+    "line": "Walk from the office to lunch in Tech Park"
+   },
+   {
+    "n": 7,
+    "id": "wig7",
+    "side": "good",
+    "q": 6,
+    "line": "Town Center is expanding outdoor drinking"
+   },
+   {
+    "n": 8,
+    "id": "wig8",
+    "side": "good",
+    "q": 8,
+    "line": "Johns Creek High transfer deadline passed"
+   },
+   {
+    "n": 9,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 5,
+    "line": "No MARTA bus or train inside the city"
+   },
+   {
+    "n": 10,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "The worst traffic is by Publix and Target"
+   },
+   {
+    "n": 11,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave town for work"
+   },
+   {
+    "n": 12,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Downsizing here can mean a short list"
+   },
+   {
+    "n": 13,
+    "id": "wiw5",
+    "side": "watch",
+    "q": 7,
+    "line": "Highway 141 is due for two more lanes"
+   },
+   {
+    "n": 14,
+    "id": "wiw6",
+    "side": "watch",
+    "q": 10,
+    "line": "You won't hear the dam's warning horns"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig1",
+    "side": "good",
+    "q": 1,
+    "line": "Bike 8 wooded miles along Big Creek"
+   },
+   {
+    "n": 2,
+    "id": "wig2",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, you could owe no city property tax"
+   },
+   {
+    "n": 3,
+    "id": "wig3",
+    "side": "good",
+    "q": 2,
+    "line": "Live steps from dinner and a movie"
+   },
+   {
+    "n": 4,
+    "id": "wig4",
+    "side": "good",
+    "q": 5,
+    "line": "Catch a bus to the train every 20 minutes"
+   },
+   {
+    "n": 5,
+    "id": "wig5",
+    "side": "good",
+    "q": 4,
+    "line": "$45,000 off the home value the city taxes"
+   },
+   {
+    "n": 6,
+    "id": "wig6",
+    "side": "good",
+    "q": 6,
+    "line": "Horse shows in a downtown park"
+   },
+   {
+    "n": 7,
+    "id": "wig7",
+    "side": "good",
+    "q": 9,
+    "line": "Big employers cluster along GA 400"
+   },
+   {
+    "n": 8,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 5,
+    "line": "Old Milton Parkway backs up east of GA 400"
+   },
+   {
+    "n": 9,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 3,
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 10,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 7,
+    "line": "GA 400 express lanes are years away"
+   },
+   {
+    "n": 11,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 8,
+    "line": "Innovation Academy seats go by lottery"
+   },
+   {
+    "n": 12,
+    "id": "wiw5",
+    "side": "watch",
+    "q": 10,
+    "line": "Creeks can flood even on a dry day here"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig2",
+    "side": "good",
+    "q": 2,
+    "line": "You can live above the shops downtown"
+   },
+   {
+    "n": 2,
+    "id": "wig3",
+    "side": "good",
+    "q": 1,
+    "line": "Walk under the tracks to Old Town"
+   },
+   {
+    "n": 3,
+    "id": "wig4",
+    "side": "good",
+    "q": 8,
+    "line": "At 62, you may owe no school tax"
+   },
+   {
+    "n": 4,
+    "id": "wig5",
+    "side": "good",
+    "q": 5,
+    "line": "Take the bus downtown to two malls"
+   },
+   {
+    "n": 5,
+    "id": "wig6",
+    "side": "good",
+    "q": 6,
+    "line": "Old Town has a public orchard"
+   },
+   {
+    "n": 6,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Suwanee address can be outside the city"
+   },
+   {
+    "n": 7,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Traffic backs up at the turn onto I-85"
+   },
+   {
+    "n": 8,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "City property tax comes on a second bill"
+   },
+   {
+    "n": 9,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 8,
+    "line": "Suwanee has two public school areas"
+   },
+   {
+    "n": 10,
+    "id": "wiw5",
+    "side": "watch",
+    "q": 5,
+    "line": "Only two streets cross the tracks directly"
+   },
+   {
+    "n": 11,
+    "id": "wiw6",
+    "side": "watch",
+    "q": 10,
+    "line": "Rain can flood the creek trail"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig1",
+    "side": "good",
+    "q": 4,
+    "line": "Lower property tax rates than both rivals"
+   },
+   {
+    "n": 2,
+    "id": "wig2",
+    "side": "good",
+    "q": 1,
+    "line": "Bike from the Square to Kennesaw Mountain"
+   },
+   {
+    "n": 3,
+    "id": "wig3",
+    "side": "good",
+    "q": 8,
+    "line": "Apply for a different elementary school"
+   },
+   {
+    "n": 4,
+    "id": "wig4",
+    "side": "good",
+    "q": 2,
+    "line": "Find 1920s houses north of the Square"
+   },
+   {
+    "n": 5,
+    "id": "wig5",
+    "side": "good",
+    "q": 6,
+    "line": "Free Friday concerts on Marietta Square"
+   },
+   {
+    "n": 6,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Marietta address can be outside town"
+   },
+   {
+    "n": 7,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains stop downtown traffic"
+   },
+   {
+    "n": 8,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 8,
+    "line": "City schools cost outsiders $1,500 a year"
+   },
+   {
+    "n": 9,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Some home makeovers need city approval"
+   },
+   {
+    "n": 10,
+    "id": "wiw5",
+    "side": "watch",
+    "q": 4,
+    "line": "The school tax break stops at one acre"
+   },
+   {
+    "n": 11,
+    "id": "wiw6",
+    "side": "watch",
+    "q": 10,
+    "line": "The Square has a pedestrian crash history"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig1",
+    "side": "good",
+    "q": 2,
+    "line": "An acre is the minimum across most of town"
+   },
+   {
+    "n": 2,
+    "id": "wig2",
+    "side": "good",
+    "q": 1,
+    "line": "Walk to dinner and school in Crabapple"
+   },
+   {
+    "n": 3,
+    "id": "wig3",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, you could pay no city property tax"
+   },
+   {
+    "n": 4,
+    "id": "wig4",
+    "side": "good",
+    "q": 7,
+    "line": "A second way onto GA 400 just opened"
+   },
+   {
+    "n": 5,
+    "id": "wig5",
+    "side": "good",
+    "q": 6,
+    "line": "Walk a former golf course and fish the pond"
+   },
+   {
+    "n": 6,
+    "id": "wig6",
+    "side": "good",
+    "q": 6,
+    "line": "Get local rates for some Alpharetta sports"
+   },
+   {
+    "n": 7,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 4,
+    "line": "An acre often comes with a septic tank"
+   },
+   {
+    "n": 8,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 1,
+    "line": "Shopping trips put you on busy Highway 9"
+   },
+   {
+    "n": 9,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 5,
+    "line": "Milton still has 13 miles of gravel roads"
+   },
+   {
+    "n": 10,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 10,
+    "line": "Crashes cluster at Bethany Bend and Hwy 9"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "wig1",
+    "side": "good",
+    "q": 6,
+    "line": "Bike from downtown to Arabia Mountain"
+   },
+   {
+    "n": 2,
+    "id": "wig2",
+    "side": "good",
+    "q": 5,
+    "line": "One bus from Main Street to two stations"
+   },
+   {
+    "n": 3,
+    "id": "wig3",
+    "side": "good",
+    "q": 7,
+    "line": "A trail extension toward Main Street"
+   },
+   {
+    "n": 4,
+    "id": "wiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 5,
+    "id": "wiw2",
+    "side": "watch",
+    "q": 4,
+    "line": "City property taxes went up in 2026"
+   },
+   {
+    "n": 6,
+    "id": "wiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "Almost everyone works outside the city"
+   },
+   {
+    "n": 7,
+    "id": "wiw4",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks fall short near Main Street"
+   },
+   {
+    "n": 8,
+    "id": "wiw5",
+    "side": "watch",
+    "q": 1,
+    "line": "Residents want more grocery choices"
+   },
+   {
+    "n": 9,
+    "id": "wiw6",
+    "side": "watch",
+    "q": 10,
+    "line": "A tricky rail crossing by the cemetery"
+   }
+  ]
+ }
+]
