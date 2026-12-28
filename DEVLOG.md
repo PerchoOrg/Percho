@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 22:12 UTC — phase1415: an area's script leans to a landmark seen whole, and away from a view through glass (`area.script` v3); the two boards as he is about to render them
+
+**Objective**: owner 2026-12-28, having sent three photographs back on /review (reason "Other: the photo") — the Municipal Market's meat counters, and two views out of the Space Needle's observation deck through its glass — and read my note that the tagger passes a view through glass at 0.95 where it refuses a view from a car: 「你这个观察很准确 对于大都会区的标志性建筑来讲我觉得overview 会更好 隔着玻璃有反光之类的 不好 不要加死规则 可以加一点暗示 … 不用重跑 对以后的生效」. And 「我准备开始渲染了 还有什么别的问题吗？」.
+
+**Actions**
+- `tour-steps/area-script.ts`: one sentence under THE PHOTOGRAPHS — of a landmark everyone knows the area by, a view of the whole of it (from outside, across the water, from the air) tells more than a view from inside it, and a picture taken through glass tends to carry its reflections: where a place has both, lean to the first. A leaning the writer weighs; nothing is refused for it, and the tagger is not changed. `area.script` version 3 (`5a002eb`). Nothing is made again: it holds for the next area film.
+
+**The send-back, as it went** (no code of mine): the Mac re-planned both boards within a minute — Greater Atlanta v8 `988bf23c`, Greater Seattle v7 `baa54dcc` — each marked photograph giving way to another of the same place, every line kept. I looked at what came in: the market's is another meat counter, the Needle's first is another view through the deck's glass, its second the Needle from outside. `swapRejectedPhotos` (`lib/cities/film.ts`) takes the first photograph of the place that is not refused: not the best, and blind to likeness. The text tests of likeness there are (`sameScene`, `sameSubject`) were tried on these pairs and are wrong both ways for the Needle (two deck views "different", a deck view and the Needle from the air "the same"): no rule was built on them.
+
+**Told to him before he renders** (read off the boards as they stand; no blocker found — the plan reports no problem, both films 115 s)
+- Greater Seattle's picture under "Bellevue at $1.35 million" is 526×631 pixels and marked 0.5 (One88 Condominium): it will be soft on a full screen. It is the only photograph of the place the film may use: two better exteriors were refused at the filter as "listing photo — one home, not the community", a community film's rule that an area's Budget development should not be held to. If he sends it back the shot leaves its line, and its card with it.
+- The state's school figure is printed over a picture that is not the state's (a high school in Gwinnett; the Washington State Fair's hall); Seattle's line of the districts shows "4" before "48" where the voice says them the other way.
+- The weather lines sit over whatever place was left.
+- Not problems: a card's label of up to 64 characters is wrapped onto two rows by the renderer; one of Atlanta's Budget pictures reads "rejected" in the photo table because a community's filter refused it as one home, which is what a Budget line is spoken over.
+
+**Next steps**: his renders (a pass cuts each film off air). For the next area: the filter's "one home" rule kept from an area's Budget places; a state figure's card placed on a picture of no single school.
+
 ## 2026-12-28 21:39 UTC — phase1414: trial — the six answers asked inside the tagger's own prompt, two wordings, against asking them in a short read of their own; nothing changed
 
 **Objective**: owner 2026-12-28, of the six answers read off a photograph for a city film's opening (phase1412), which I had advised as a short second read: 「城市的图片也有一个tag过程吧 为啥不能把这个加到那个tag prompt里？」. A city's photographs are tagged by the same step and prompt as a community's (`vision-tagger.ts`, `SYSTEM`). My reason for a read apart was the photo-reading trial's finding on four OTHER answers (phase1369); it had not been tried on these six. Tried.
