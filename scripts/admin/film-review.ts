@@ -48,6 +48,7 @@ import { createClient } from '@supabase/supabase-js';
 import { CITY_FILM_SECTIONS } from '../../apps/web/lib/cities/chapters';
 import { cityLinks } from '../../apps/web/lib/cities/links';
 import { cityPageGaps } from '../../apps/web/lib/cities/page-check';
+import { videoState } from '../../apps/web/lib/cloudflare/stream';
 import { fetchCityAround } from '../../apps/web/lib/communities/around';
 import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
@@ -763,6 +764,19 @@ async function cityPageAfterFilm(slug: string) {
   });
 }
 
+/**
+ * Until Stream can play the film: some twelve seconds after its upload. Put on
+ * show at once, it was a black card for them (phase1402).
+ */
+async function playable(slug: string, uid: string | null) {
+  if (!uid) throw new Error(`${slug}: its cut has no video`);
+  for (let i = 0; i < 60; i++) {
+    if ((await videoState(uid)) === 'ready') return;
+    await new Promise((r) => setTimeout(r, 5000));
+  }
+  throw new Error(`${slug}: FAILED — Stream cannot play its video yet`);
+}
+
 async function live(slugs: string[]) {
   // An area is on no card and has no page yet (phase1262): nothing to put on show.
   if (scope.kind === 'area') throw new Error("an area's film is not put on show yet");
@@ -786,6 +800,7 @@ async function live(slugs: string[]) {
         continue;
       }
     }
+    await playable(slug, pending.cf_stream_uid);
     // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
     const shown = await putOnShow(sb as any, scope, pending.id);
     if ('error' in shown) throw new Error(`${slug}: ${shown.message}`);

@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:47 UTC — phase1402: the retelling batch is seen on /review and goes on show by itself, on his word; the music script no longer deletes a track that is there; a film goes on show once it can be played
+
+**Objective**: owner, having reviewed the ten (all on show): 「现在正式开始批量跑」; then, of the Rendering tab being empty: 「要走审核台」.
+
+**Actions**
+- The batch had begun by itself at 08:13 as the plan said (told, cut, put on show, no board): twenty films, by sales, from Chastain Park to Old Fourth Ward. All twenty checked against their runs: the film on show, its photos, its music, its length. Stopped at 08:42 on his word.
+- 08:43–08:50 it only told and opened boards for him to pass: I had read his words so. He meant to see where each film stands: 「我的意思是走审核台让我能看到状态 但是还是自动上线 不要等我approval 同时各个launchd跑的任务的并发都拉满（之前最大的值）」.
+- Since 08:52 (`batch.mts auto`, launchd `com.percho.retell-v9`): a film told has a board under Rendering, is cut, and goes On show by itself; its board says nobody passed it. Only a film whose lines fail their own check twice, or that runs past 92 seconds, waits under To review. The 42 communities with two Facts or fewer go like the others. Twenty-four told at once (the widest the facts redo ran) and eight cut at once (five until now).
+- **East Lake's render failed for a track that was on the Mac a minute later.** `pull-bgm.sh` runs in each of nine render workers every 15 minutes and looked names up with `echo "$list" | grep -q`: grep leaves at its first match, `echo` is killed by the closed pipe, and under `pipefail` a name that is in the list reads as not in it. With every core busy: 8 of 18,000 looks, and none when the machine is idle. At that rate some three tracks an hour were deleted and fetched again. Here-strings now: 0 of 18,000. The same function keeps a rejected track off the Mac, and could have let one in.
+- `film:review live` waits until Stream can play the cut: it takes about twelve seconds after the upload (10 to 14 in fourteen films), and a film put on show at once could not be played for them.
+
+**Issue of my own making**: the load test for that left 28 busy loops running for five minutes (`kill` of `jobs -p` does nothing in zsh); found by the load, killed by hand.
+
+**Next steps**: the batch's end. When every film on show is of v9, phase1390 (every version from 1) is merged.
+
 ## 2026-12-28 08:47 UTC — phase1401: ON HOLD — a city's violent-crime figure on its Safety tile. Not sent to phones, and the server no longer sends it
 
 **Owner**: 「先不做这块」, of `/demos/city-safety-figure-v1` and my 「样子可以的话回"ota"」.

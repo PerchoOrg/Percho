@@ -71,7 +71,11 @@ echo "Excluded tracks (rejected + pending): $(echo "$rejected_list" | grep -c . 
 
 is_rejected() {
     local candidate="$1"
-    echo "$rejected_list" | grep -qxF "$candidate"
+    # Not `echo … | grep -q`: grep leaves at its first match, and on a busy Mac
+    # `echo` may still be writing. It is then killed by the closed pipe, and with
+    # pipefail a track that IS in the list reads as not in it (8 of 18,000 looks
+    # with every core busy, phase1402; 0 this way).
+    grep -qxF "$candidate" <<< "$rejected_list"
 }
 
 total=0
@@ -95,7 +99,9 @@ for vibe in "${VIBES[@]}"; do
     for local_file in "$BGM_DIR/$vibe"/*.mp3; do
         [ -e "$local_file" ] || continue
         base=$(basename "$local_file")
-        if ! echo "$remote_files" | grep -qx "$base"; then
+        # As in `is_rejected`: read wrongly here, a track a film was about to play
+        # was deleted and its render failed (East Lake, 2026-12-28).
+        if ! grep -qxF "$base" <<< "$remote_files"; then
             echo "  del    $vibe/$base (removed from Storage)"
             rm -f "$local_file"
         elif is_rejected "$vibe/$base"; then

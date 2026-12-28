@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-28
+- Tours: a tour that has just been replaced with a newer one plays at once. For its first ten seconds or so it could come up black
+- Tours: twenty of the best-selling neighborhoods, Chastain Park, Big Canoe and Tuxedo Park among them, have their tours told again from their own facts, with the schools together, the parks together and the places to eat together. The others follow through the day
 - App: a city's page now has its own "Good to know" and "Trade-off", like a neighborhood's, under its rankings: what you would otherwise learn only after living there a while. For each of the 55 cities that means things like how its property tax compares with the city next door, whether an address with the city's name is really inside it, the trains and buses, the biggest employers by name and how many jobs the city holds, and how its high schools score next to the state. Every line names the page it comes from.
 - Admin, Review: photos that belong together now sit under a heading: the community itself, schools, parks and the outdoors, food and drink, and so on, each with how many there are
 - Admin, Review: choose Chinese and the tour's lines and the neighborhood's facts are in Chinese too, not only the buttons. Open a photo or the tour's own page to see the English beside it
