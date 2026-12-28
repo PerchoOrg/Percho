@@ -17,7 +17,7 @@
  * place and track. Plain objects, so the answer can be kept.
  */
 import { PARTS, LEVELS as PART_LEVELS } from '@/lib/content/parts';
-import { type TrackKey, currentVersion } from '@/lib/content/versions';
+import { TRACKS, type Track, type TrackKey, currentVersion } from '@/lib/content/versions';
 import type { KindCoverage, TargetState } from '@/lib/fmls-stats/coverage';
 import { readCoverage } from '@/lib/fmls-stats/coverage-read';
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
@@ -99,6 +99,18 @@ const OF_A_FILM = new Set<string>(
   ),
 );
 
+/**
+ * The ways a community film's lines are written, one of which wrote a film's:
+ * told new, told again over its photographs, or a line a section. A film on
+ * show stands on the one its own run was last written by, and on no other: a
+ * film told again counted, until phase1390, as told by an old script too.
+ */
+const WRITES_LINES: ReadonlySet<string> = new Set([
+  'lines.told',
+  'lines.retell',
+  'lines.narration',
+]);
+
 interface Stamp {
   level: Level;
   place_id: string;
@@ -137,6 +149,15 @@ export function census(
     of.set(v, c);
     c[which] += 1;
   };
+  const wrote = new Map<string, Stamp>();
+  for (const s of [...newest.values(), ...onShow.values()]) {
+    if (!WRITES_LINES.has(s.track)) continue;
+    const place = `${s.level}:${s.place_id}`;
+    const own = (of: Stamp) => (of.run_id && of.run_id === shown.get(place) ? 1 : 0);
+    const was = wrote.get(place);
+    if (!was || own(s) > own(was) || (own(s) === own(was) && s.made_at > was.made_at))
+      wrote.set(place, s);
+  }
   for (const [k, s] of newest) {
     const place = `${s.level}:${s.place_id}`;
     const row = byPlace[place] ?? {};
@@ -144,6 +165,7 @@ export function census(
     row[s.track] = s.version;
     bump(s.track, s.version, 'all');
     if (!shown.has(place)) continue;
+    if (WRITES_LINES.has(s.track) && wrote.get(place)?.track !== s.track) continue;
     // A film's track on show is the film's run's, when that run has a stamp of it.
     const playing = OF_A_FILM.has(s.track) ? (onShow.get(k) ?? s) : s;
     bump(s.track, playing.version, 'show');
@@ -163,14 +185,15 @@ export function census(
 /**
  * Places on show made with a version older than today's. A version is a
  * change that makes the part come out otherwise (`versions.ts`, phase1315), so
- * each of them would come out otherwise now. A place at version 0 — made
- * before the track's first written version — is not counted: for a track
- * whose history was not written out that is every older place, and nothing
- * says its wording differed. PURE.
+ * each of them would come out otherwise now. A place on 0 was made before the
+ * track's version 1 — by one of the drafts numbered until phase1390 — and is
+ * counted, except on a track whose version 1 is only the ask as it was found
+ * (`asFound`): nothing says what came before it was asked for otherwise. PURE.
  */
 export function behind(counts: readonly VersionCount[] | undefined, track: TrackKey): number {
   const now = currentVersion(track);
-  return (counts ?? []).filter((c) => c.v > 0 && c.v < now).reduce((n, c) => n + c.show, 0);
+  const from = (TRACKS[track] as Track).asFound ? 1 : 0;
+  return (counts ?? []).filter((c) => c.v >= from && c.v < now).reduce((n, c) => n + c.show, 0);
 }
 
 const all = async <T>(

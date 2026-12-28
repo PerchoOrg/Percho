@@ -12,13 +12,19 @@
  *     place's research opens from its line — a community's; since phase1333 a
  *     city's and a metro area's too.
  *
- * The other tab is every version of every prompt and rule set, with how many
- * places stand on each. Nothing here is answered: boards are made by the
+ * The other tab is every prompt and rule set with its version, and how many
+ * places on show stand on it. Nothing here is answered: boards are made by the
  * loops and by the owner's word.
  */
 import { PARTS, LEVELS as PART_LEVELS } from '@/lib/content/parts';
 import { PROMPTS_TODAY } from '@/lib/content/prompts-today';
-import { TRACKS, type TrackKey, currentVersion, versionsOf } from '@/lib/content/versions';
+import {
+  TRACKS,
+  type Track,
+  type TrackKey,
+  currentVersion,
+  versionsOf,
+} from '@/lib/content/versions';
 import type { KindCoverage } from '@/lib/fmls-stats/coverage';
 import {
   type LevelCount,
@@ -290,7 +296,7 @@ function Mark({ track, v, mw }: { track: TrackKey; v: number | undefined; mw: Ma
         v >= currentVersion(track) ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'
       }`}
     >
-      v{v}
+      {v === 0 ? mw.older : `v${v}`}
     </span>
   );
 }
@@ -432,109 +438,149 @@ export function PlaceTable({
   );
 }
 
-/** The level a track is of: its own, or every level's when more than one makes a part by it. */
-/** One prompt or rule set in a cell: its name (which opens the prompt and the history), its version, where the places stand. */
-function TrackCell({
+/** Run by name now and then, or for a repair: told under the others, not among them. */
+const SELDOM: ReadonlySet<TrackKey> = new Set<TrackKey>([
+  'lines.narration',
+  'lines.where',
+  'lines.without',
+  'city.story',
+  'city.section',
+]);
+
+/**
+ * How many of a level's places on show stand on each version of a track. A
+ * metro area's film is kept off air, so its places are counted as made.
+ */
+function countsAt(data: ProductionData, level: Level, track: TrackKey): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const [place, on] of Object.entries(level === 'area' ? data.stamps : data.shown)) {
+    const v = on[track];
+    if (v !== undefined && place.startsWith(`${level}:`)) out.set(v, (out.get(v) ?? 0) + 1);
+  }
+  return out;
+}
+
+/** What a track is by today and was before: its versions with their places, then the prompt itself. */
+function TrackDetail({
   track: key,
+  counts,
+  w,
+  mw,
+}: {
+  track: TrackKey;
+  counts: Map<number, number>;
+  w: ReviewWords;
+  mw: MakeWords;
+}) {
+  const track: Track = TRACKS[key];
+  const now = currentVersion(key);
+  const prompts = track.kind === 'prompt' ? (PROMPTS_TODAY[key]?.() ?? []) : [];
+  return (
+    <>
+      <table className="mb-3 w-full text-[12.5px]">
+        <tbody>
+          {[...versionsOf(key)].reverse().map((r) => (
+            <tr key={r.v} className="border-line border-t align-top first:border-t-0">
+              <td className="w-14 py-1">
+                <Mark track={key} v={r.v} mw={mw} />
+              </td>
+              <td className="py-1 pr-3">
+                {w.promptChange(r)}
+                {(r.same ?? []).map((x) => (
+                  <div key={x.since + x.en} className="text-[12px] text-ink2">
+                    {mw.sameWording} {x.since.replace('T', ' ')} — {w.promptChange(x)}
+                  </div>
+                ))}
+              </td>
+              <td className="w-[120px] whitespace-nowrap py-1 text-right text-ink2">
+                {r.since.slice(0, 10)}
+                {track.asFound && r.v === now ? null : (
+                  <div>
+                    {mw.onShow} {counts.get(r.v) ?? 0}
+                  </div>
+                )}
+              </td>
+            </tr>
+          ))}
+          {counts.get(0) && !track.asFound ? (
+            <tr className="border-line border-t align-top">
+              <td className="py-1">
+                <Mark track={key} v={0} mw={mw} />
+              </td>
+              <td className="py-1 pr-3 text-ink2">{mw.before}</td>
+              <td className="whitespace-nowrap py-1 text-right text-ink2">
+                {mw.onShow} {counts.get(0)}
+              </td>
+            </tr>
+          ) : null}
+        </tbody>
+      </table>
+      {prompts.length > 0 ? (
+        <>
+          <div className="font-semibold">{mw.promptToday}</div>
+          <div className="mb-1 text-[12px] text-ink2">{mw.promptSample}</div>
+          {prompts.map((text, i) => (
+            <pre
+              // biome-ignore lint/suspicious/noArrayIndexKey: a track's prompts are a fixed list in a fixed order
+              key={i}
+              className="mb-2 whitespace-pre-wrap rounded-lg border border-line bg-bg p-2.5 font-mono text-[11.5px] leading-[1.5]"
+            >
+              {text}
+            </pre>
+          ))}
+        </>
+      ) : (
+        <div className="text-ink2">{mw.rulesNoPrompt}</div>
+      )}
+    </>
+  );
+}
+
+/** One prompt or rule set in a cell: its version, its name (which opens it), and where the places on show stand. */
+function TrackLine({
+  track: key,
+  level,
+  alone,
   data,
   w,
   mw,
-}: { track: TrackKey; data: ProductionData; w: ReviewWords; mw: MakeWords }) {
-  const track = TRACKS[key];
-  const versions = versionsOf(key);
-  const now = versions.at(-1);
-  const counts = new Map((data.census[key] ?? []).map((c) => [c.v, c]));
-  const at = now ? counts.get(now.v) : undefined;
-  const late = behind(data.census[key], key);
-  const shown = [...counts.values()].reduce((n, c) => n + c.show, 0);
-  const prompts = track.kind === 'prompt' ? (PROMPTS_TODAY[key]?.() ?? []) : [];
+}: {
+  track: TrackKey;
+  level: Level;
+  /** The only one in its cell: the row has said what it is. */
+  alone: boolean;
+  data: ProductionData;
+  w: ReviewWords;
+  mw: MakeWords;
+}) {
+  const track: Track = TRACKS[key];
+  const now = currentVersion(key);
+  const counts = countsAt(data, level, key);
+  const places = Object.keys(level === 'area' ? data.stamps : data.shown).filter((p) =>
+    p.startsWith(`${level}:`),
+  ).length;
+  const older = track.asFound ? 0 : [...counts].reduce((n, [v, on]) => n + (v < now ? on : 0), 0);
   const name = said(mw.lang, track);
+  const kind = track.kind === 'prompt' ? mw.prompt : mw.rules;
   return (
-    <div className="flex items-baseline gap-1.5 whitespace-nowrap py-[1px]">
-      <span className="rounded-full bg-green px-1.5 font-semibold text-[11px] text-white">
-        v{now?.v ?? 0}
-      </span>
-      <span className="min-w-0 truncate">
-        <Pop
-          label={name.split(/[：:]/)[0]}
-          title={
-            <>
-              {name}{' '}
-              <span className="font-normal text-ink2">
-                · {track.kind === 'prompt' ? mw.prompt : mw.rules} · {key} · v{now?.v ?? 0}
-              </span>
-            </>
-          }
-          close={mw.close}
-        >
-          <div className="mb-1 font-semibold">{mw.historyTitle}</div>
-          <table className="mb-3 w-full text-[12.5px]">
-            <tbody>
-              {[...versions].reverse().map((r) => (
-                <tr key={r.v} className="border-line border-t align-top">
-                  <td className="w-10 py-1">
-                    <span
-                      className={`rounded-full px-1.5 font-semibold text-[11px] ${r.v === now?.v ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'}`}
-                    >
-                      v{r.v}
-                    </span>
-                  </td>
-                  <td className="w-[112px] whitespace-nowrap py-1 pr-2 text-ink2">
-                    {r.since.replace('T', ' ')}
-                  </td>
-                  <td className="py-1 pr-2">
-                    {w.promptChange(r)}
-                    {(r.same ?? []).map((s) => (
-                      <div key={s.since + s.en} className="text-[12px] text-ink2">
-                        {mw.sameWording} {s.since.replace('T', ' ')} — {w.promptChange(s)}
-                      </div>
-                    ))}
-                  </td>
-                  <td className="w-[150px] whitespace-nowrap py-1 text-right text-ink2">
-                    {mw.onShow} {counts.get(r.v)?.show ?? 0} · {mw.allPlaces}{' '}
-                    {counts.get(r.v)?.all ?? 0}
-                  </td>
-                </tr>
-              ))}
-              {counts.get(0) ? (
-                <tr className="border-line border-t">
-                  <td className="py-1 text-ink2">v0</td>
-                  <td />
-                  <td className="py-1 text-ink2">{mw.before}</td>
-                  <td className="whitespace-nowrap py-1 text-right text-ink2">
-                    {mw.onShow} {counts.get(0)?.show ?? 0} · {mw.allPlaces}{' '}
-                    {counts.get(0)?.all ?? 0}
-                  </td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-          {prompts.length > 0 ? (
-            <>
-              <div className="font-semibold">{mw.promptToday}</div>
-              <div className="mb-1 text-[12px] text-ink2">{mw.promptSample}</div>
-              {prompts.map((text, i) => (
-                <pre
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a track's prompts are a fixed list in a fixed order
-                  key={i}
-                  className="mb-2 whitespace-pre-wrap rounded-lg border border-line bg-bg p-2.5 font-mono text-[11.5px] leading-[1.5]"
-                >
-                  {text}
-                </pre>
-              ))}
-            </>
+    <div className="flex items-baseline gap-1.5 py-[2px]">
+      <Mark track={key} v={now} mw={mw} />
+      <Pop label={alone ? kind : name.split(/[：:]/)[0]} title={name} close={mw.close}>
+        <TrackDetail track={key} counts={counts} w={w} mw={mw} />
+      </Pop>
+      {track.asFound || counts.size === 0 ? null : (
+        <span className="ml-auto whitespace-nowrap pl-2 tabular-nums">
+          {older === 0 ? (
+            // A number only where every place has a record: some were made before stamps were kept.
+            <span className="text-green">✓{counts.get(now) === places ? ` ${places}` : ''}</span>
           ) : (
-            <div className="text-ink2">{mw.rulesNoPrompt}</div>
+            <>
+              {counts.get(now) ?? 0}
+              <span className="ml-1.5 text-amber-700">{mw.olderCount(older)}</span>
+            </>
           )}
-        </Pop>
-      </span>
-      {counts.size > 0 ? (
-        <span className="ml-auto pl-1 tabular-nums">
-          <span className="font-semibold">{at?.show ?? 0}</span>
-          <span className="text-ink2">/{shown}</span>
-          {late ? <span className="ml-1 font-semibold text-red-700">−{late}</span> : null}
         </span>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -543,11 +589,11 @@ function TrackCell({
  * The versions as the pipeline is laid out (owner 2026-12-27, of a line a
  * track: 「太乱了 rows是管线的步骤和对应的prompt columns是community city area」): a
  * row a step, in the order a place goes through them; a column a level; in a
- * cell, each prompt or rule set that step works by there — its version, then
- * of the places on show how many are on it, and in red how many are behind.
- * A name opens the prompt as it is asked today and the history, where what
- * each version changed is told. A step that works by no prompt and no rule
- * has no row. (A line a track, grouped by level, in phases 1315 and 1349.)
+ * cell, what that step works by there. Since phase1390 (owner 2026-12-28:
+ * 「所有版本都变成v1 … 更新admin里版本表有点乱」) every one begins at 1, a cell counts
+ * its own level's places alone, says how many are on the version of today and
+ * how many on an older one, and nothing where no older one is known; what is
+ * run by name now and then is put away under the rest.
  */
 export function VersionsTab({
   data,
@@ -561,12 +607,12 @@ export function VersionsTab({
     <>
       <p className="mt-0 mb-2 text-[12.5px] text-ink2">{mw.versionsHint}</p>
       <div className={`${box} overflow-x-auto`}>
-        <table className="w-full min-w-[860px] table-fixed text-[12.5px]">
+        <table className="w-full min-w-[860px] table-fixed text-[13px]">
           <thead>
-            <tr className="border-line border-b text-left text-[11.5px] text-ink2">
-              <th className="w-[190px] px-3 py-1 font-medium">{mw.step}</th>
+            <tr className="border-line border-b text-left text-[12px] text-ink2">
+              <th className="w-[210px] px-3 py-1.5 font-medium">{mw.step}</th>
               {PART_LEVELS.map((level) => (
-                <th key={level} className="px-3 py-1 font-medium">
+                <th key={level} className="px-3 py-1.5 font-medium">
                   {mw.levels[level]}
                 </th>
               ))}
@@ -574,20 +620,41 @@ export function VersionsTab({
           </thead>
           <tbody>
             {rows.map(({ part, i }) => (
-              <tr key={part.key} className="border-line border-t align-top">
-                <td className="px-3 py-1">
+              <tr key={part.key} className="border-line border-t align-top first:border-t-0">
+                <td className="px-3 py-2">
                   <span className="text-ink2">{i}</span>{' '}
                   <span className="font-semibold">{said(mw.lang, part)}</span>
                 </td>
                 {PART_LEVELS.map((level) => {
                   const tracks = (part.at[level]?.tracks ?? []) as TrackKey[];
+                  const main = tracks.filter((t) => !SELDOM.has(t));
+                  const seldom = tracks.filter((t) => SELDOM.has(t));
+                  const lineOf = (t: TrackKey) => (
+                    <TrackLine
+                      key={t}
+                      track={t}
+                      level={level}
+                      alone={tracks.length === 1}
+                      data={data}
+                      w={w}
+                      mw={mw}
+                    />
+                  );
                   return (
-                    <td key={level} className="border-line border-l px-3 py-1">
+                    <td key={level} className="border-line border-l px-3 py-1.5">
                       {tracks.length === 0 ? (
                         <span className="text-ink2">{mw.noSuchPart}</span>
                       ) : (
-                        tracks.map((t) => <TrackCell key={t} track={t} data={data} w={w} mw={mw} />)
+                        main.map(lineOf)
                       )}
+                      {seldom.length > 0 ? (
+                        <details>
+                          <summary className="cursor-pointer text-[12px] text-ink2">
+                            {mw.seldom(seldom.length)}
+                          </summary>
+                          {seldom.map(lineOf)}
+                        </details>
+                      ) : null}
                     </td>
                   );
                 })}

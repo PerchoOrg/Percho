@@ -54,17 +54,18 @@ export interface MakeWords {
   prompt: string;
   rules: string;
   onShow: string;
-  allPlaces: string;
-  current: string;
+  /** The mark of a place made before version 1. */
+  older: string;
+  olderCount: (n: number) => string;
+  /** What is run by name now and then, put away under the others. */
+  seldom: (n: number) => string;
+  /** What version 0 was. */
   before: string;
   /** Before a later wording of a version: the part it asks for is the same. */
   sameWording: string;
-  /** Places on show made by an older version. */
-  historyTitle: string;
   promptToday: string;
   promptSample: string;
   rulesNoPrompt: string;
-  /** Opens a track's line when it has no earlier version, only rewordings or unversioned places. */
 }
 
 const en: MakeWords = {
@@ -144,15 +145,15 @@ const en: MakeWords = {
   },
   everyState: 'All',
   versionsHint:
-    'A row a step of the pipeline, a column a level. In a cell: the version, the prompt or rule set (click it for the prompt and what each version changed), then places on show on this version / all on show, and in red how many are behind.',
+    'A row a step, a column a level. Every prompt and rule set began again at v1 before launch. Click a name for what it does and the prompt itself. On the right, places on show made by today’s version, and in amber those made by an older one.',
   prompt: 'prompt',
   rules: 'rules',
   onShow: 'On show',
-  allPlaces: 'All places',
-  current: 'now',
-  before: 'before versions were kept',
+  older: 'older',
+  olderCount: (n) => `older ${n}`,
+  seldom: (n) => `${n} seldom used`,
+  before: 'Made by a draft from before v1. It would come out otherwise today.',
   sameWording: 'same version, reworded',
-  historyTitle: 'Versions',
   promptToday: 'The prompt as it is asked today',
   promptSample: 'Built for a made-up place, to show the wording; not an ask that was sent.',
   rulesNoPrompt: 'A set of rules in the code: there is no prompt to show.',
@@ -235,15 +236,15 @@ const zh: MakeWords = {
   },
   everyState: '全部',
   versionsHint:
-    '一行是管线的一步，一列是一个层级。格子里依次是：版本号、这一步用的 prompt 或规则（点开看 prompt 全文和每一版改了什么）、线上已在这一版的地方数 / 线上总数，红字是落后的个数。',
+    '一行是管线的一步，一列是一个层级。所有 prompt 和规则在正式推广前统一从 v1 开始。点名字看它做什么和 prompt 全文。右边是线上用现在这一版做的地方数，橙色是用旧版做的。',
   prompt: 'prompt',
   rules: '规则',
   onShow: '已上线',
-  allPlaces: '全部地方',
-  current: '当前',
-  before: '开始记版本之前',
+  older: '旧版',
+  olderCount: (n) => `旧版 ${n}`,
+  seldom: (n) => `少用的 ${n} 项`,
+  before: 'v1 之前的草稿版做的，今天重做会不一样。',
   sameWording: '同一版，改过措辞',
-  historyTitle: '版本记录',
   promptToday: '现在用的 prompt',
   promptSample: '用一个虚构的地方生成，只为看措辞，不是真发出去的那一次。',
   rulesNoPrompt: '这一项是代码里的规则，没有 prompt 可看。',

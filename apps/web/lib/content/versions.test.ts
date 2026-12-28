@@ -5,15 +5,7 @@ import { promptKey } from '@/lib/ai/research-versions';
 import { CURATOR_READS_FROM } from '@/lib/poi/tour-orchestrator/curator';
 import { describe, expect, it } from 'vitest';
 import { PROMPTS_TODAY } from './prompts-today';
-import {
-  TRACKS,
-  TRACK_KEYS,
-  type TrackKey,
-  currentVersion,
-  newestKey,
-  versionAt,
-  versionsOf,
-} from './versions';
+import { TRACKS, TRACK_KEYS, type TrackKey, newestKey, versionAt, versionsOf } from './versions';
 
 /**
  * What tells one wording of a prompt from another: a short hash of its text,
@@ -132,29 +124,21 @@ describe('the versions of what decides a place’s content', () => {
     }
   });
 
-  it('keeps the curator’s number: a reading kept under it or later stands', () => {
-    expect(currentVersion('curate')).toBe(CURATOR_READS_FROM);
+  it('leaves the number a kept photo reading carries alone: renumbering it would have every photograph read again, paid', () => {
+    // `poi_photos.curator_version` holds 3 and 4 (17,804 photographs on 2026-12-28); the track's own number began at 1.
+    expect(CURATOR_READS_FROM).toBe(3);
   });
 
-  it('counts a wording that asks the same of the part as no version of its own', () => {
-    // Six wordings of the research prompt only changed what of the facts was asked in it (owner 2026-12-26):
-    // all six are version 7, and the next that asked otherwise is 8.
-    expect(currentVersion('research')).toBe(8);
-    expect(versionsOf('research').at(-2)?.same?.length).toBe(6);
-    // A community's facts are one track, and the first production ask is its first version (owner 2026-12-27).
-    expect(versionsOf('facts').map((r) => r.v)).toEqual([1]);
+  it('keeps how a level’s facts are asked for and worded as one track', () => {
     expect(TRACK_KEYS.filter((k) => /facts\.(ask|words)$/.test(k))).toEqual([]);
   });
 
   it('says which version something made at a moment stood on', () => {
-    expect(versionAt('plan.rules', '2026-12-21T10:00:00Z')).toBe(1);
-    expect(versionAt('plan.rules', '2026-12-24T16:30:00.000Z')).toBe(3);
-    expect(versionAt('plan.rules', '2026-12-25T00:00:00Z')).toBe(5);
-    expect(versionAt('facts', '2026-12-20T00:00:00Z')).toBe(0);
-    // The drafts before the facts' first version are no versions.
+    // The drafts before a track's version 1 are no versions.
+    expect(versionAt('plan.rules', '2026-12-24T16:30:00.000Z')).toBe(0);
+    expect(versionAt('plan.rules', '2026-12-25T00:00:00Z')).toBe(1);
     expect(versionAt('facts', '2026-12-25T12:00:00Z')).toBe(0);
     expect(versionAt('facts', '2026-12-28T00:00:00Z')).toBe(1);
-    expect(currentVersion('plan.rules')).toBe(5);
   });
 
   it('names, with its track, every file that sends a prompt (a new one that asks? give it a track)', () => {
