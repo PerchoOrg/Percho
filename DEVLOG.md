@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 05:23 UTC — phase1380: demo — a city's facts with the work question made fuller, on the same six cities (`/demos/city-facts-v5`); nothing kept
+
+**Objective**: owner on `/demos/city-facts-v4`: 「工作还是单薄 可以讲比如都有哪些大公司 不同的行业 多少个就业等等等 好几个我一个都没看到 再改改」. That page had four facts of work in six cities, and none in Alpharetta, Suwanee or Lithonia.
+
+**Actions** (session notes `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `prompt-five.txt` = phase1379's ask with question 9 rewritten — the largest employers by name with how many each employs (the city's yearly financial report lists its ten principal employers; the economic development office the head offices and who is arriving or leaving), the industries the jobs are in and which is largest, how many jobs the city holds beside how many of its residents work, whether residents work in the city or leave and for where, the districts where offices and plants stand, every figure with its year; the clause on internet for work at home is gone — and one sentence in "two lists": where the pages give them, the lists hold a school figure and at least two facts of work (the community ask's own way of keeping a question from being crowded out).
+- `OUT=trial6.json V=five` ask and check on the six; `zh.mts`; `build5.py` + `page5.html` → the page, with a summary of each city's work facts above the cards. The FBI line and the four questions of phase1379 stand on it as before.
+
+**What came back**: 76 facts (63 the round before). Work 14, in every city: Alpharetta — about 900 technology companies, Morgan Stanley 2,500 with ADP 2,200, Equifax 2,100, Jackson Healthcare 2,000, Fiserv 1,907; Johns Creek — Alcon 1,700 and Emory Johns Creek Hospital 1,100, 28,166 jobs with professional and technical services first, 92% of working residents leaving; Marietta — Wellstar Kennestone 4,255, 14,859 jobs in health and social care; Milton — 11,613 jobs, Deerfield the centre, Fulton County Schools 962; Suwanee — no employers by name, education 14% of jobs, 93% leave and 19,229 come in; Lithonia — one fact, under 1% work in the city. Schools 9, in every city (Milton High's AP pass rate and Alpharetta High's SAT new). Check: 80 read, 2 put right, 4 dropped, 4 pages would not open, 1 correction not taken.
+
+**Issues**
+- `cleanOwnLines` refused Marietta's fact of its largest employers: its "why" names "Cobb County Public Safety", and `NOT_SAID` refuses the word "safety" anywhere. Put back by hand in the trial (its place in the answer is not on record; it stands beside the other fact of work) and Marietta checked again. Before any of this is built, the rule must let an agency's name through.
+- Crime by search again: Marietta two facts, each with Georgia's rate set beside the department's own from somewhere else — the check dropped one and disputed the other; Suwanee the police's response time; four cities nothing. The line written from the FBI's count is still my advice.
+
+**Next steps**: his line (「城市 facts 第五版 v5 | …」; numbers → `keys.json`), and the four answers still owed from phase1379 on the crime line. Then the build as listed there, with the `NOT_SAID` fix.
+
 ## 2026-12-28 05:04 UTC — phase1379: demo — a city's facts with school figures, work, and crime as the FBI counts it, on the same six cities (`/demos/city-facts-v4`); nothing kept
 
 **Objective**: owner's answers on `/demos/city-facts-v3`. Schools: 「可以不说好坏但是可以展示一些公开的数据侧面反映好坏？」. Flood zones, storms, a dam, crash spots: 「没意思」. Of "no crime, no safe": 「有咩有什么数据可以展示的 不直接说好坏」, and of crime in Facts: 「要放 但是你要注意别碰线」. The three questions: 「留」. Which part of a city goes to which school: 「不用」. Eight a side: 「先全部保留 8？」 — kept. Asking each city twice: not answered, not done.

@@ -1,0 +1,606 @@
+[
+ {
+  "slug": "johns-creek-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 6,
+    "line": "Walk across the river to Duluth"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 8,
+    "line": "Johns Creek High averaged 1,212 on the SAT"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 1,
+    "line": "Walk from Trader Joe’s to dinner"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 1,
+    "line": "A 3.6-mile trail along Medlock Bridge Road"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 9,
+    "line": "Alcon and Emory account for 2,800 jobs"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Professional and technical jobs lead here"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 7,
+    "line": "Townhomes are coming beside the shops"
+   },
+   {
+    "n": 8,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 5,
+    "line": "Six main roads fill up at rush hour"
+   },
+   {
+    "n": 9,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 1,
+    "line": "Most neighborhoods lack sidewalks"
+   },
+   {
+    "n": 10,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 9,
+    "line": "92% of working residents work elsewhere"
+   },
+   {
+    "n": 11,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Few houses date from before 1980"
+   },
+   {
+    "n": 12,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 4,
+    "line": "A smaller city tax break than Alpharetta"
+   },
+   {
+    "n": 13,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 40 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "alpharetta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Two places to walk to dinner"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 9,
+    "line": "About 900 tech companies call it home"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 6,
+    "line": "Eight wooded miles to bike or walk"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, you could owe no city home tax"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 8,
+    "line": "Alpharetta High averaged 1,207 on the SAT"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Morgan Stanley employs 2,500 here"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 6,
+    "line": "Residents get first pick of summer camps"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 1,
+    "line": "Borrow a bike downtown, return it at Avalon"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "An Alpharetta address can be outside town"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 7,
+    "line": "GA 400 roadwork stretches into 2031"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 5,
+    "line": "East-west roads carry the heaviest traffic"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 2,
+    "line": "Small houses are a narrow slice of town"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 5,
+    "line": "Some bus stops get service every 40 minutes"
+   },
+   {
+    "n": 14,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 4,
+    "line": "Short-term rentals face a 5% cap"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 220 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "suwanee-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 1,
+    "line": "Bike four miles through woods and wetlands"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 2,
+    "line": "Find big wooded lots in parts of the city"
+   },
+   {
+    "n": 3,
+    "id": "fig4",
+    "side": "good",
+    "q": 4,
+    "line": "No county police tax in Suwanee"
+   },
+   {
+    "n": 4,
+    "id": "fig5",
+    "side": "good",
+    "q": 6,
+    "line": "Walk through a public orchard in Old Town"
+   },
+   {
+    "n": 5,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Education accounts for 14% of local jobs"
+   },
+   {
+    "n": 6,
+    "id": "fig7",
+    "side": "good",
+    "q": 7,
+    "line": "A footbridge is planned over a busy road"
+   },
+   {
+    "n": 7,
+    "id": "fig8",
+    "side": "good",
+    "q": 10,
+    "line": "Police report a 3:56 emergency response"
+   },
+   {
+    "n": 8,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Suwanee address can be in Forsyth County"
+   },
+   {
+    "n": 9,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "93% of local workers leave town for work"
+   },
+   {
+    "n": 10,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 4,
+    "line": "The usual homeowner tax break stops short"
+   },
+   {
+    "n": 11,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 8,
+    "line": "Gwinnett’s SAT average was 1003"
+   },
+   {
+    "n": 12,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 5,
+    "line": "40,400 vehicles a day on one main road"
+   },
+   {
+    "n": 13,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 131 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "marietta-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 4,
+    "line": "Lower property tax rates than Smyrna"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 1,
+    "line": "Bike from the Square to Kennesaw Mountain"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 8,
+    "line": "Marietta students averaged 1,092 on the SAT"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 4,
+    "line": "The city can freeze your home's tax value"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 6,
+    "line": "Free Friday concerts on Marietta Square"
+   },
+   {
+    "n": 6,
+    "id": "figX",
+    "side": "good",
+    "q": 9,
+    "line": "Kennestone Hospital employs 4,255 people"
+   },
+   {
+    "n": 7,
+    "id": "fig6",
+    "side": "good",
+    "q": 9,
+    "line": "Over 14,000 jobs in health and social care"
+   },
+   {
+    "n": 8,
+    "id": "fig7",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime fell over five years"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Marietta address can be outside the city"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight trains stop downtown traffic"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks are missing near the Square"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 8,
+    "line": "City schools can cost outsiders $1,500"
+   },
+   {
+    "n": 13,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave town for work"
+   },
+   {
+    "n": 14,
+    "id": "fiw7",
+    "side": "watch",
+    "q": 7,
+    "line": "Sewer work means detours near Kennestone"
+   },
+   {
+    "n": 15,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 291 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "milton-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 2,
+    "line": "Over a third of Milton is farms and horses"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 1,
+    "line": "Walk from the library to dinner downtown"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 4,
+    "line": "At 70, city property tax can drop to $0"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 8,
+    "line": "Milton High reported 89% passing AP exams"
+   },
+   {
+    "n": 5,
+    "id": "fig5",
+    "side": "good",
+    "q": 6,
+    "line": "Bike a 2.5-mile loop on an old golf course"
+   },
+   {
+    "n": 6,
+    "id": "fig6",
+    "side": "good",
+    "q": 7,
+    "line": "A new path to the Big Creek Greenway"
+   },
+   {
+    "n": 7,
+    "id": "fig7",
+    "side": "good",
+    "q": 9,
+    "line": "Deerfield is Milton's biggest job hub"
+   },
+   {
+    "n": 8,
+    "id": "fig8",
+    "side": "good",
+    "q": 9,
+    "line": "Fulton County Schools employs 962 here"
+   },
+   {
+    "n": 9,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 2,
+    "line": "Most of Milton is outside the sewer area"
+   },
+   {
+    "n": 10,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "Most working residents leave Milton"
+   },
+   {
+    "n": 11,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 5,
+    "line": "Highway 9's widening is years away"
+   },
+   {
+    "n": 12,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 5,
+    "line": "Bus service mostly serves Deerfield"
+   },
+   {
+    "n": 13,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 8,
+    "line": "Milton High closed to school choice transfers"
+   },
+   {
+    "n": 14,
+    "id": "fbi",
+    "side": "good",
+    "q": 10,
+    "line": "Violent crime: 34 per 100,000 residents"
+   }
+  ]
+ },
+ {
+  "slug": "lithonia-ga",
+  "facts": [
+   {
+    "n": 1,
+    "id": "fig1",
+    "side": "good",
+    "q": 6,
+    "line": "Bike from downtown onto 34 miles of trails"
+   },
+   {
+    "n": 2,
+    "id": "fig2",
+    "side": "good",
+    "q": 4,
+    "line": "Lower property taxes than Stone Mountain"
+   },
+   {
+    "n": 3,
+    "id": "fig3",
+    "side": "good",
+    "q": 7,
+    "line": "A dog park is being built"
+   },
+   {
+    "n": 4,
+    "id": "fig4",
+    "side": "good",
+    "q": 8,
+    "line": "Lithonia High offers college courses"
+   },
+   {
+    "n": 5,
+    "id": "fiw1",
+    "side": "watch",
+    "q": 3,
+    "line": "A Lithonia address can be in Stonecrest"
+   },
+   {
+    "n": 6,
+    "id": "fiw2",
+    "side": "watch",
+    "q": 9,
+    "line": "Fewer than 1% of workers work in town"
+   },
+   {
+    "n": 7,
+    "id": "fiw3",
+    "side": "watch",
+    "q": 4,
+    "line": "Property taxes are higher than Stonecrest"
+   },
+   {
+    "n": 8,
+    "id": "fiw4",
+    "side": "watch",
+    "q": 8,
+    "line": "Lithonia High is over capacity"
+   },
+   {
+    "n": 9,
+    "id": "fiw5",
+    "side": "watch",
+    "q": 1,
+    "line": "Sidewalks fall short in parts of the city"
+   },
+   {
+    "n": 10,
+    "id": "fiw6",
+    "side": "watch",
+    "q": 1,
+    "line": "Residents want more grocery choices"
+   },
+   {
+    "n": 11,
+    "id": "fiw7",
+    "side": "watch",
+    "q": 5,
+    "line": "Freight tracks cross Main Street"
+   },
+   {
+    "n": 12,
+    "id": "fbi",
+    "side": "watch",
+    "q": 10,
+    "line": "Violent crime: 390 per 100,000 residents"
+   }
+  ]
+ }
+]
