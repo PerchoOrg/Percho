@@ -29,6 +29,43 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:20 UTC — phase1385, phase1387: nobody else's story in a film's lines — eight films tried, nothing written (`/demos/no-stories-v1`); the retelling batch stopped on his word; the code waits on its branch
+
+**Objective**: owner, of Kirkwood's new cut ("Real estate agent Ashley Derrick used to bring clients to Taproom Coffee. Then she bought the place."): 「不是说过了不care别人的故事吗？这个故事怎么还在 帮我查查」. Then 「停」 to the batch, and 「好」 to the past being told only where it can still be seen. Part: the lines (lines layer), and for new films the place facts they are told from.
+
+**Why it was still there**
+- His ruling of the 27th (「buyer为啥想听别人的故事 除非真实的特别有意义的」) stood in the prompt as "Other people and the past earn their time only when they change what you see or do here today": the writer's to weigh. Two lines down the same prompt said "People are named for what they started, built or run".
+- The search for a place's facts asked for "who started it, and why here". The runs behind 443 of the 590 films hold 2,025 facts of the kind `people`, and a retelling searches for nothing new.
+- Nothing checked it. In the 44 films retold by then, at least ten lines in seven films were an owner's, a founder's or a cook's story; Edgewood's film on show tells the Taproom one too, and two more.
+- The writer had better: of Taproom it held "on the first Saturday of every month rescue dogs come to the patio", and chose the owner.
+
+**Actions**
+- Batch: `STOPPED` written, `com.percho.retell-batch` booted out at 06:03 UTC; the session that ran it told, and it stands by. 13 boards were done by v8. Copies of runs cut off mid-film have no board (a dozen); to be removed by whoever starts it again.
+- Branch `phase1385/no-other-peoples-stories` (`dcb997775`, pushed, **NOT on main**; `pnpm check` passes): `lines.told` v10, `lines.retell` v9, `place.facts` v6.
+  - `forTheBuyer` (`tour-orchestrator/place-facts.ts`), for a new film and a retelling alike: no fact of the kind `people`; of somewhere to eat or shop none of the kind `history` either; none whose words tell of its owner, founder or chef, a "changed hands" warning among them. A place with no `use` or `event` left is given its own sentence from the page (`pois.note`, "what a buyer could do there").
+  - One sentence of the prompt in place of the soft one (`THE_VIEWERS_OWN`); the story of a business is among what may never be said; "people are named for…" is gone, and so is "the one story a stranger would repeat at dinner" (`mustKnow`, for a community with no Facts).
+  - A line over another place that names an owner, founder or chef is sent back (`tellsOfItsOwner`).
+  - The search no longer asks who started a place, nor what a shop was before.
+- Trial, nothing written (`~/.config/percho/session-notes/no-stories-2026-12-28/`: `trial.mts` swallows every write, `ask.mts`, `reach.mts`, `page.py`): Kirkwood, Edgewood, Tuxedo Park, Seven Hills, Downtown Alpharetta, Candler Park, BridgeMill, North Buckhead. Two rounds.
+
+**What the eight show**
+- Stories of owners, founders and cooks: 11 lines before, none after. 63 to 88 seconds; no problem left in any.
+- Three lines still tell of something past (llamas at a bridge's opening; a sculpture's move; one pool party): marked on the page, his to say.
+- The new search, on Kirkwood and Downtown Alpharetta: no owner in either; of the same places it found a covered patio, workshops on the first and third Thursdays, two-hour lessons at the wheel.
+
+**Decisions**
+- By the fact's words as well as its kind: Gigi's founding was filed under `history`.
+- The place's own sentence only where no use or event is left. Given beside one (the first round) it was told in its stead — Kirkwood lost the dogs again — and read as an advertisement.
+- No example in the new sentence: examples are copied (the where trial of the same day).
+- Lost with the kind `people`: a few that said who may use a place ("for members and their invited guests"). The community's own Facts hold the ones that matter.
+- Other levels (§11.6): the city's and the metro area's scripts have prompts of their own and are not changed.
+
+**Found, not mended**
+- Of 3,389 places (schools apart) in the 452 films whose places were looked up, 2,699 keep a use or an event, 631 fall back to the page's sentence, 59 have the past alone or nothing. Those lines are plain ("For pizza, there's Fellini's on Roswell Road"). Looking such places up again by the new search would mend them: his call, not begun.
+- 138 films have no place facts at all, as said on the 28th at 02:44.
+
+**Next steps**: his word on `/demos/no-stories-v1`. Then the branch rebased and merged, and the batch begun again from its first film: all 590, the 13 of v8 and those he passed by v6 and v7 with them, ≈ 8.6M Codex tokens, no cash until he passes a board.
+
 ## 2026-12-28 06:16 UTC — phase1386: a city's page data carries its Facts; the app does not draw them yet
 
 **Objective**: owner 2026-12-28, of a city's page printing its Facts (step 4 of `/demos/city-facts-v6`): 「好」. I had told him the app's part would be shown to him first. This is the server's half, which no buyer sees: the city's page data gains `facts`, and the app on phones today ignores a field it does not know.
