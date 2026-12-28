@@ -328,9 +328,9 @@ export const TRACKS = {
         zh: '整座城市一个问题：亮点和每个亮点该拍什么，以及片子怎么讲——钩子、主线、语气、和别的城市不重样的开场。',
       },
       {
-        v: 3,
+        v: 2,
         key: '75e0116',
-        since: '2026-12-28T09:00',
+        since: '2026-12-28T18:00',
         en: 'The places and the direction alone. What the city’s Facts are asked for by themselves is not researched here again: how its homes are built, its schools’ context, what living there trades off. No hook, tone or opening, and no list of how other cities’ films open; the angle is of the city today, its past only where it can still be seen or used. The steps and rules of the places are word for word what they were.',
         zh: '只问地方和方向。城市 Facts 已经单独问的东西这里不再重复调研：住宅形态、学校背景、取舍。不再要钩子、语气和开场，也不再附其它城市的开头句；角度写今天的城市，过去只在今天还看得到、用得上时才提。地方相关的步骤和规则一字未动。',
       },
@@ -496,7 +496,7 @@ export const TRACKS = {
         ],
       },
       {
-        v: 5,
+        v: 2,
         since: '2026-12-28T18:00',
         en: 'A Homes or Commute line that still holds one picture long takes more from its section’s own — other neighbourhoods’ houses, a road, a station or the city seen wide — and with none of those the town’s centre from outside: a tax or a bus has no place of its own to show.',
         zh: '住房或通勤的句子如果一张图还是停得太久，就从本段自己的图里再取：别的小区的房子、道路、车站、城市全景；都没有就用镇中心的外景。税、巴士这类事没有自己的地方可拍。',

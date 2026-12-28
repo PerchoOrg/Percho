@@ -30,7 +30,7 @@ describe('buildCityResearchPrompt', () => {
       expect(prompt).not.toContain(`"${field}"`);
     }
   });
-  it('asks for the places and the direction alone (version 3)', () => {
+  it('asks for the places and the direction alone (phase1403)', () => {
     // What the city's Facts and its figures are asked for by themselves.
     for (const gone of [
       'STORYTELLING',

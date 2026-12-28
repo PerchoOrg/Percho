@@ -15,7 +15,7 @@
  * step that set it before the photos were gathered is gone, and the script
  * tells the film from the photos the pipeline finds.
  *
- * Since phase1403 (version 3) it is asked for the places and the direction
+ * Since phase1403 (version 2) it is asked for the places and the direction
  * alone. A city's Facts are asked by themselves since phase1384, against the
  * cities beside it and each held against its page, and the film is told from
  * them: so how the city's homes are built, its schools' context and what
