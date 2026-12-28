@@ -82,7 +82,23 @@ interface PlanShot {
   engine?: string | null;
   duration_s?: number | null;
   label_distance?: string | null;
-  callout?: { big?: string; label?: string } | null;
+  callout?: {
+    big?: string;
+    label?: string;
+    /** A line's figures as one card (`lib/cities/held-cards.ts`): the rows `up`..`to` arrive on this photograph. */
+    rows?: Array<{ big: string; label: string }>;
+    up?: number;
+    to?: number;
+  } | null;
+}
+/** The figure a photograph brings on screen, as the board prints it under the photograph. */
+function cardWords(card: PlanShot['callout']): string | null {
+  const said = card?.rows
+    ? card.rows.slice(card.up ?? 0, card.to ?? card.rows.length)
+    : card?.big
+      ? [{ big: card.big, label: card.label ?? '' }]
+      : [];
+  return said.length ? said.map((r) => `${r.big} · ${r.label}`).join(' / ') : null;
 }
 interface PlanStep {
   shots?: PlanShot[];
@@ -117,6 +133,7 @@ async function plansOf(sb: TourDb, kind: BoardKind, runIds: string[]) {
 }
 
 /** The shots of a community run's plan taken inside the community. */
+
 export async function ownShotsOf(sb: TourDb, runId: string): Promise<number> {
   const plan = (await plansOf(sb, 'community', [runId])).get(runId);
   return (plan?.shots ?? []).filter((s) => s.bucket === 'amenities').length;
@@ -844,7 +861,7 @@ function shotsOf(
         ? `${p?.pins ? 'Map pin' : 'Overlaid words'} ${p?.cleaned ? 'removed' : 'NOT removed'}`
         : null,
       flagBad: marked && !p?.cleaned,
-      card: s?.callout?.big ? `${s.callout.big} · ${s.callout.label ?? ''}` : null,
+      card: cardWords(s?.callout),
     };
   });
 }

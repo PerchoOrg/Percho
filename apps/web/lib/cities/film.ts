@@ -24,6 +24,7 @@ import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { WORDS_PER_SECOND } from '@/lib/poi/tour-orchestrator/pace';
 import type { CityFilmCallout, CityFilmLine, CityProfile } from '@/lib/zod/city-profile';
 import { MIN_SECTION_SHARE, sectionOf, sectionStretch, shortSections } from './chapters';
+import { type DrawnCard, oneCardALine } from './held-cards';
 
 /** What the cut needs to know about one of the city's photos. */
 export interface FilmPhoto {
@@ -62,7 +63,7 @@ export interface FilmShot {
   label_distance: '';
   sort_order: number;
   /** Drawn over the clip by the render worker at assembly. */
-  callout?: CityFilmCallout;
+  callout?: DrawnCard;
 }
 
 export interface NarrationSegment {
@@ -415,5 +416,11 @@ export function buildCityFilm(input: {
   if (problems.length === 0 && (seconds < 60 || seconds > 120)) {
     warnings.push(`the film runs ${Math.round(seconds)}s — the owner asked for one to two minutes`);
   }
-  return { shots, segments, problems, warnings, seconds };
+  return {
+    shots: input.profile.film.cards === 'line' ? oneCardALine(shots, segments) : shots,
+    segments,
+    problems,
+    warnings,
+    seconds,
+  };
 }

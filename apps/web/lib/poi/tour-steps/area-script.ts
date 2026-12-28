@@ -469,7 +469,8 @@ THE PHOTOGRAPHS
 
 CARDS
 - What the voice says, the screen prints: EVERY figure a line says gets a card on the photograph that is on screen as it is said — each price with its city, each drive, each rate, each count of days. One card a photograph.
-- A line about a part of the area gets a card that names the part: {"type":"stat","big":"North","label":"Dunwoody · Roswell · Alpharetta","said":"North"}.
+- A card is a figure. A line that says none — a part of the area, a weekend — has no card.
+- The film draws a line's cards as one block, a row a figure. Cards of one line that measure the same thing end in the same words ("Marietta · typical home", "Alpharetta · typical home"): the block says them once.
 - A figure's card is {"type":"stat","big":"$460K","label":"Marietta · typical home","source":"Zillow, 2026","said":"$460,000"}: "big" at most 12 characters, "label" the city or the thing first, "said" the exact words of the line that say it.
 
 THE OPENING
@@ -689,6 +690,8 @@ export async function runAreaScript(
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {
         lines: ls.map((l) => storedLine(l, byShort, area.name)),
+        // A line's figures are one card that lists them and stays (`held-cards.ts`).
+        cards: 'line',
       });
     // A film past its length gives up the last line of its longest chapter,
     // never a chapter's second: the draft is not sent back.

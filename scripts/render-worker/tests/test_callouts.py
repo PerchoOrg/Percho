@@ -45,6 +45,16 @@ CALLOUTS = {
         ],
     },
 }
+LIST = {
+    "type": "list",
+    "heading": "Typical home",
+    "rows": [
+        {"big": "$470K", "label": "Tacoma"},
+        {"big": "$570K", "label": "Federal Way"},
+        {"big": "$730K", "label": "Black Diamond"},
+    ],
+    "source": "Zillow, November 2026",
+}
 # The schema's limits, all at once: the longest strings it will ever be handed.
 WORDS_64 = "wide words fill every label right up to the limit of the schema"[:64]
 WORDS_48 = "a source line as long as the schema allows it to"[:48]
@@ -139,3 +149,34 @@ def test_the_count_line_is_antialiased():
     blended = [p for p in pixels if 70 < p[0] < 200 and p[0] - p[2] > 40 and p[1] - p[2] > 15]
     assert solid, "no amber line drawn"
     assert len(blended) > len(solid) * 0.05, "the line's edge is hard: no antialiasing"
+
+
+def _ink(img):
+    return img.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
+
+
+def test_a_list_arrives_once_and_stands_still_while_its_rows_come():
+    first = {**LIST, "up": 0, "to": 1}
+    second = {**LIST, "up": 1, "to": 2}
+    # The clip it arrives on waits for the crossfade, as every card does.
+    assert draw_callout(first, W, H, ARRIVE_S - 0.05, 5.0).getbbox() is None
+    # On the line's next clip it is there from the first frame, exactly as the last clip left it.
+    assert draw_callout(second, W, H, 0.0, 5.0).tobytes() == draw_callout(first, W, H, 10.0, 12.0).tobytes()
+    # Its next row comes once the clip has settled, under the rows already up.
+    grown = draw_callout(second, W, H, 10.0, 12.0)
+    assert grown.tobytes() != draw_callout(second, W, H, 0.0, 5.0).tobytes()
+    assert _ink(grown)[1] == _ink(draw_callout(first, W, H, 10.0, 12.0))[1], "the block moved"
+    assert anim_seconds(second, 5.0) < 2.0
+
+
+@pytest.mark.parametrize("rows", [
+    LIST["rows"],
+    [{"big": "W" * 12, "label": WORDS_64[:40]}] * 4,
+], ids=["typical", "longest"])
+def test_a_whole_list_stays_in_the_band(rows):
+    card = {"type": "list", "heading": WORDS_64[:48], "rows": rows, "source": (WORDS_48 + " · ") * 2,
+            "up": len(rows), "to": len(rows)}
+    left, top, right, bottom = _ink(draw_callout(card, W, H, 10.0, 12.0))
+    assert W * (LEFT_EDGE - 0.02) <= left <= W * 0.12
+    assert right <= W * (LABEL_RIGHT + 0.005)
+    assert top >= H * 0.10 and bottom <= H * (FIGURE_BOTTOM + 0.02)

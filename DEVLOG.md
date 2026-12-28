@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:58 UTC — phase1424: an area film has one card a line — a line's figures are a list that arrives once and stays (`area.film.rules` v3, `area.script` v4)
+
+**Objective**: the owner on the sample of phase1421 (`/demos/card-list-v1`): 「逐行出」 — one card a line, its rows arriving as each figure is said. Layer: the film's RULES (how its cards are drawn) and one sentence of the script's prompt; no line, photograph or research is touched.
+
+**Actions**:
+- `apps/web/lib/cities/held-cards.ts` (new, with tests) — `oneCardALine(shots, lines)`: a card with no digit in it (a part's name) is not drawn; a line's one figure is the card it was; two or more are a `list` on every clip of the line from the first figure's on, each with the rows up before the clip (`up`) and by its end (`to`). `listOf` says once what the rows' labels share at either end ("Tacoma · typical home" → "Typical home" over "Tacoma") and names a publisher once.
+- The SCRIPT is unchanged in shape: a line's shots still carry a `stat` each, in the order said, so a send-back spreads them as before (`cardsOver`). The list is made where the film's shots are: `buildCityFilm` and `reorderedCityFilm`, when the film says `cards: 'line'` (new, optional, in `cityProfileSchema.film`); `area-script.ts` writes it on every area film.
+- `scripts/render-worker/callouts.py` — `_list_block`: heading, rule, rows (label beside the figure where all fit, under it where one does not, a second row of words where the block has room), credit. Rows before `up` are drawn from the clip's first frame, so the block stands still through the crossfade; the rest arrive once the clip settles. Tests: a later clip's first frame equals the earlier clip's held frame; the longest list stays in the band.
+- The prompt's card rules: the card that named a part of the area is gone ("A card is a figure"), and cards of one line that measure one thing end in the same words. `area.script` v4 (`c8fbc14`), `area.film.rules` v3.
+- /review prints under a photograph the figure it brings on (`cardWords`).
+
+**Tried first, nothing written**: the rule over the two films' stored plans — Greater Atlanta 29 cards → 10, Greater Seattle 31 → 11; every card of both drawn to a sheet and looked at (`~/.config/percho/session-notes/area-card-2026-12-28/held/`).
+
+**Other levels**: a city's film does not have this — its `film.cards` is unset and each figure stays on its photograph. The rule is one module; switching a city's film to it is one field, on the owner's word.
+
+**Known**: three long labels that share nothing (Seattle's jobs line) are cut with "…" rather than let the block climb over the picture. The writer is now asked to end like cards alike, which shortens them in films written from here on.
+
+**Next steps**: the two films cut again (this and phase1418's wider label) once the render workers run this code — they take it on a restart, and another thread's batch of city films is rendering.
+
 ## 2026-12-28 23:47 UTC — phase1423: the batch of cities' films stopped, on the owner's word; where it stands
 
 **Objective**: owner 2026-12-28, of the batch begun in phase1422: 「先别批量跑」.

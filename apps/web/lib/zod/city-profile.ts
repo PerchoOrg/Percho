@@ -270,6 +270,12 @@ export const cityProfileSchema = z.object({
      * a line uses that chapter.
      */
     signature: z.string().min(2).max(14).optional(),
+    /**
+     * `line`: a line's figures are drawn as one card that lists them and stays
+     * while its pictures change (`lib/cities/held-cards.ts`) — an area film's
+     * way. Left out, each figure is a card on its own photograph.
+     */
+    cards: z.literal('line').optional(),
   }),
 });
 export type CityProfile = z.infer<typeof cityProfileSchema>;

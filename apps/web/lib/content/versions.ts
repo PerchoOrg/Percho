@@ -616,6 +616,13 @@ export const TRACKS = {
         en: 'A leaning, not a rule: of a landmark everyone knows the area by, the writer leans to a view of the whole of it — from outside, across the water, from the air — before a view from inside it, and away from a picture taken through glass, where a place has both.',
         zh: '加了一句倾向，不是硬规则：都会区的标志性建筑，写稿的优先选能看到整体的照片（从外面、隔着水面、从空中），而不是从建筑里面往外拍的；隔着玻璃拍的容易有反光，同一个地方两种都有时选前一种。',
       },
+      {
+        v: 4,
+        key: 'c8fbc14',
+        since: '2026-12-28T23:56',
+        en: 'A card is a figure: a line that says none — a part of the area, a weekend — has no card, and the cards that named the parts are gone. Cards of one line that measure the same thing end in the same words, which the film says once over them.',
+        zh: '卡片只给数字：讲片区、讲周末的句子没有数字就不出卡片，原来写片区名字的卡片不要了。同一句里量同一件事的几张卡片，后半句用一样的词（「Marietta · typical home」），片子里只在上面写一次。',
+      },
     ],
   },
   'area.film.rules': {
@@ -641,6 +648,12 @@ export const TRACKS = {
         since: '2026-12-28T21:37',
         en: 'The film opens on the sight its research names first — its best wide view — and no longer on whichever of the first four sights has the highest mark. A place’s highest-marked wide view is offered to the writer in place of the photograph its scene lists first.',
         zh: '片子开头用调研点名的第一个地标（它最好的一张全景），不再在前四个地标里按评分挑。每个地方评分最高的全景会给到写稿的，不被「同景归并」排在第一的那张挤掉。',
+      },
+      {
+        v: 3,
+        since: '2026-12-28T23:56',
+        en: 'One card a line. A line’s figures are one card that lists them, a row arriving as each is said, and it stays while the line’s photographs change behind it; a line’s one figure is the card it was; a card with no figure in it is not drawn. Before, every photograph brought a card of its own.',
+        zh: '一句旁白最多一张卡片：一句里的几个数字列在同一张卡片里，说到哪个出哪一行，卡片停着不动，照片在后面换；一句只有一个数字时和以前一样；没有数字的卡片不画。以前是每张照片蹦一张。',
       },
     ],
   },

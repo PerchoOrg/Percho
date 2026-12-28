@@ -17,6 +17,7 @@ import { groupShots } from '@/lib/review/board-view';
 import { CITY_LINE_MAX, type Order, cardsOver, isOrderOf } from '@/lib/review/order';
 import { type FilmShot, type NarrationSegment, buildCityFilm } from './film';
 import type { FilmScript } from './film-draft';
+import { oneCardALine } from './held-cards';
 
 /** Null when the order is not of this film, or the script is not the one it was planned from. */
 export function reorderedCityFilm(
@@ -112,7 +113,8 @@ export function reorderedCityFilm(
     });
   }
   return {
-    shots,
+    // A film whose lines have one card each has them made again over the photographs as they now stand.
+    shots: film.script.cards === 'line' ? oneCardALine(shots, segments) : shots,
     segments,
     script: { ...film.script, lines: put },
     seconds: at - TOUR_XFADE_S * Math.max(0, shots.length - 1),
