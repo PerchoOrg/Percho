@@ -47,6 +47,7 @@ import { filmScriptSchema } from '@/lib/cities/film-draft';
 import { type CityHighlight, KIND_CHAPTER, highlightsOf } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { readFactsOf } from '@/lib/communities/facts-store';
+import { stamp } from '@/lib/content/stamps';
 import { RESEARCH_CODEX_MODEL } from '@/lib/insights/codex';
 import {
   CITY_FILM_CHAPTERS,
@@ -55,13 +56,16 @@ import {
 } from '@/lib/zod/city-profile';
 import { factHost } from '@percho/shared/community-profile';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
+import { faults, fromAbove, openingOrder, viewWords } from '../photo-view';
 import { refuseStamped, stampedOf } from '../stamped-photos';
 import { type OwnFact, ownId } from '../tour-orchestrator/own-facts';
 import { CATCH_LINES, PLACE_PICTURES, TOLD_STILL_AIM_S } from '../tour-orchestrator/told-script';
+import { VISION_MODEL } from '../vision-tagger';
 import { otherCitiesFilms, readScript, storeScript } from './city-draft';
 import { cityFundamentalsSchema } from './city-profile';
 import { renderPython } from './fingerprint';
 import { type RunRow, type TourDb, saveStep } from './shared';
+import { readViews } from './views';
 
 /** Photos of one place shown to the writer; of the city's general views. */
 const PHOTOS_PER_PLACE = 5;
@@ -207,11 +211,16 @@ const PER_SCENE = 1;
  * `PER_SCENE` of any one scene, so the choice is between different pictures. PURE.
  */
 export function offeredPhotos(own: readonly PoolPhoto[], max: number): PoolPhoto[] {
+  // The owner's own choosing rules come before the score (phase1403): outside
+  // before a room, light before dark, a frame no lens has bent. An order only:
+  // a place that is all rooms is still offered its rooms.
+  const order = (a: PoolPhoto, b: PoolPhoto) =>
+    faults(a.view) - faults(b.view) || b.score - a.score;
   return [...own]
     .filter((p) => (p.sceneRank ?? 1) <= PER_SCENE)
-    .sort((a, b) => (a.sceneRank ?? 1) - (b.sceneRank ?? 1) || b.score - a.score)
+    .sort((a, b) => (a.sceneRank ?? 1) - (b.sceneRank ?? 1) || order(a, b))
     .slice(0, max)
-    .sort((a, b) => b.score - a.score);
+    .sort(order);
 }
 
 /**
@@ -487,6 +496,16 @@ export function isWideView(description: string): boolean {
   );
 }
 
+/**
+ * A photo seen from above, by its view where it has been read (phase1403):
+ * the word list took an indoor court ("an overhead view of people playing")
+ * and a mural beside a patio ("overhead hanging umbrellas") for views of a
+ * city. PURE.
+ */
+export function seenWide(p: Pick<PoolPhoto, 'description' | 'view'>): boolean {
+  return p.view ? fromAbove(p.view) && !p.view.warped : isWideView(p.description);
+}
+
 /** How many pixels across a 9:16 frame cut from a photo keeps. PURE. */
 function frameWidth(p: { width: number | null; height: number | null }): number {
   return Math.round(Math.min(p.width ?? 0, ((p.height ?? 0) * 9) / 16));
@@ -521,7 +540,7 @@ export function cityViews(
       place.photos
         .filter(
           (p) =>
-            isWideView(p.description) &&
+            seenWide(p) &&
             !blanked.has(p.id) &&
             (place.general || (names.test(p.description) && !showsHomes(p.description))),
         )
@@ -553,6 +572,38 @@ export function opensAFilm(
   );
 }
 
+/**
+ * The photograph a film opens on, chosen by the views (phase1403): of the
+ * places a film may open on, the landscape photograph `openingOrder` puts
+ * first — a place research marked to carry the film, then the score, where
+ * two are alike. `weak` when even that one was read as no opening: the city
+ * has no photograph to open on, and its film says so in its notes. Null when
+ * none has been read. PURE.
+ */
+export function openingByView(
+  places: readonly ScriptPlace[],
+  blanked: ReadonlySet<string> = new Set(),
+): { photo: PoolPhoto; place: ScriptPlace; weak: boolean } | null {
+  const best = places
+    .filter(opensAFilm)
+    .flatMap((place) =>
+      place.photos.flatMap((photo) =>
+        photo.view && (photo.width ?? 0) > (photo.height ?? 0) && !blanked.has(photo.id)
+          ? [
+              {
+                photo,
+                place,
+                view: photo.view,
+                tie: Number(place.general || place.priority === 'hero') + photo.score / 10,
+              },
+            ]
+          : [],
+      ),
+    )
+    .sort(openingOrder)[0];
+  return best ? { photo: best.photo, place: best.place, weak: best.view.opens === 'weak' } : null;
+}
+
 /** A closing shot may be softer than the opening: it is on screen as the film ends. */
 const CLOSING_MIN_PX = 720;
 
@@ -573,9 +624,7 @@ export function openingPhotos(
   minPx = OPENING_MIN_PX,
 ): PoolPhoto[] {
   return places.flatMap((place) =>
-    place.photos.filter(
-      (p) => isWideView(p.description) && frameWidth(p) >= minPx && !blanked.has(p.id),
-    ),
+    place.photos.filter((p) => seenWide(p) && frameWidth(p) >= minPx && !blanked.has(p.id)),
   );
 }
 
@@ -631,9 +680,30 @@ export function settleEnds(
    * may close on one.
    */
   cityName?: string,
+  /**
+   * The photograph the views chose to open on (`openingByView`): the film's
+   * first shot is it, wherever the writer put it — a line that holds it
+   * gives it up for line 1's own first.
+   */
+  opening?: PoolPhoto,
 ): DraftLine[] {
   const ofCity = cityName ? cityViews(places, cityName, blanked) : [];
   const out = lines.map((l) => ({ ...l, shots: (l.shots ?? []).map((sh) => ({ ...sh })) }));
+  const head = out[0]?.shots[0];
+  if (opening && head && head.photo !== short(opening.id)) {
+    const first = out[0] as (typeof out)[number];
+    const held = first.shots.findIndex((sh) => sh.photo === short(opening.id));
+    if (held > 0) {
+      // In line 1 already: it moves up.
+      first.shots.unshift(...first.shots.splice(held, 1));
+    } else {
+      // In another line, or in none: the two change places, or it comes in.
+      const holder = out.flatMap((l) => l.shots).find((sh) => sh.photo === short(opening.id));
+      const was = head.photo;
+      head.photo = short(opening.id);
+      if (holder) holder.photo = was;
+    }
+  }
   const used = () => new Set(out.flatMap((l) => l.shots.map((sh) => sh.photo)));
   const placeOf = (photo: string | undefined) =>
     places.find((pl) => pl.photos.some((p) => short(p.id) === photo));
@@ -664,15 +734,17 @@ export function settleEnds(
   };
   const first = out[0];
   if (first) {
-    if (ofCity.length > 0) settle(first, 'first', ofCity, true);
+    if (opening) {
+      // Chosen: nothing to settle.
+    } else if (ofCity.length > 0) settle(first, 'first', ofCity, true);
     else settle(first, 'first', openingPhotos(places, blanked));
-    const opening = first.shots[0];
-    if (opening) opening.seedance = false;
+    const firstShot = first.shots[0];
+    if (firstShot) firstShot.seedance = false;
   }
   const last = out[out.length - 1];
   if (last && out.length > 1) {
     const own = new Set(last.shots.flatMap((sh) => placeOf(sh.photo)?.poiId ?? []));
-    const opening = first?.shots[0]?.photo;
+    const opened = first?.shots[0]?.photo;
     const fit = openingPhotos(
       places.filter((pl) => (pl.general && !ownKindOnly(last)) || own.has(pl.poiId)),
       blanked,
@@ -682,7 +754,7 @@ export function settleEnds(
       last,
       'last',
       [...fit, ...(ownKindOnly(last) ? [] : ofCity.filter((p) => !fit.includes(p)))].filter(
-        (p) => short(p.id) !== opening,
+        (p) => short(p.id) !== opened,
       ),
     );
   }
@@ -1699,13 +1771,19 @@ export function scriptPrompt(input: {
    * `telling` is then only how the city differs and its takeaways.
    */
   living?: readonly OwnFact[];
+  /**
+   * The photograph the film opens on, chosen by the views (`openingByView`):
+   * the writer is told it, not offered a choice it cannot see.
+   */
+  openingShot?: { id: string; description: string; place: string };
 }): string {
   if (input.direction?.length) return directedPrompt({ ...input, direction: input.direction });
   const living = input.living?.length ? input.living : null;
   const place = (p: ScriptPlace) =>
     `[${p.key}] ${p.name}${p.general ? ' — general views of the city: any line may use them' : ''}${p.chapter ? ` — chapter "${p.chapter}"` : ''}${p.priority === 'hero' || p.priority === 'supporting' ? ` — research: ${p.priority}` : ''}\n  ${
       p.fact ? `FACT: ${p.fact}` : 'no checked fact — show it; say only what its photos show'
-    }\n${p.photos.map((ph) => `  ${input.short(ph.id)} [${ph.score.toFixed(2)}] | ${ph.description.slice(0, 130)}`).join('\n')}`;
+    }\n${p.photos.map((ph) => `  ${input.short(ph.id)} [${ph.score.toFixed(2)}]${ph.view ? ` ${viewWords(ph.view)}` : ''} | ${ph.description.slice(0, 130)}`).join('\n')}`;
+  const viewed = input.places.some((p) => p.photos.some((ph) => ph.view));
   return `Write the narration of a film of about a minute and fifty seconds about ${input.city}, ${input.state}, for someone deciding whether to buy a home there. It is spoken over photographs of the city's places.
 
 Return ONLY JSON:
@@ -1716,7 +1794,7 @@ Return ONLY JSON:
 THE FILM
 - Show as much of living there as fits. There is NO set number of lines or places: the length is the only limit — AT MOST ${FILM_WORDS} words in all, ${MAX_FILM_S} seconds at the narrator's pace: count them before you answer. A place with much to tell gets a line of 14 to ${LINE_WORDS} words, never more; a place with a good picture and little to tell gets a short one of 7 to 12, not none. Plain sentences a person would say aloud to a friend, not a brochure.
 - Every line is ABOUT A PLACE in PLACES and is spoken over that place's photos. THE PICTURE CHANGES ABOUT EVERY FOUR SECONDS — one photo for every 9 words or so: one under a line of up to 10 words, two up to 18, three past that — so the film shows about 25. Count a place's photos before you write its line: over a place with ONE photo a line is 10 words at most, and any other fact goes to a place with more. At most ${PLACE_PICTURES} of one place, each showing something else of it, never one building again. Two places of the same kind may share a line (two parks, an elementary and a middle school). A place is told under ONE line only; a photo is used once. EVERY line has at least one photo of PLACES, by its id, never null: a Homes line in a town with no photo of homes goes over a view of the town.
-- PICTURES THAT SHOW LIFE COME FIRST: a market with people at its stalls, a festival on the green, karts on the track, before an empty lawn, an office's front or a thing hung on a wall. A good picture of a place people go to is not left out while a dull one plays. The number in brackets is how good a picture it is, 1 the best: of two that fit take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
+${viewed ? `- THE FIRST THREE LINES ARE THE FILM'S FACE. Each photo below says where it was taken from, its light and what it is of. Under the first three lines the pictures are taken outside and by day wherever their place has one: no room, no dusk or night, nothing bent by the lens, and never the same view twice.\n` : ''}- PICTURES THAT SHOW LIFE COME FIRST: a market with people at its stalls, a festival on the green, karts on the track, before an empty lawn, an office's front or a thing hung on a wall. A good picture of a place people go to is not left out while a dull one plays. The number in brackets is how good a picture it is, 1 the best: of two that fit take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 - A line about a figure with no place of its own (home value, income) goes over a place that shows it: homes over a neighbourhood's photos — the ones that show its houses, never a pool, a clubhouse or a sign under a home's price.
 - THE COMMUTE IS TOLD FROM THE CITY, not from a subdivision: the drive is "from ${input.city}" — a Commute line never names a neighbourhood. Its pictures, best first: a road, a bridge, a rail line or a station; the city's centre or the city from the air, whatever place that photo is filed under; only when PLACES holds none of these, neighbourhoods' widest aerials, two under a line, shown and not named; and in a town with none of those either, its main street or its best-known building from outside. NEVER a pool, a government office, a school, a wall, a park or an attraction: they say nothing of a drive.
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
@@ -1759,9 +1837,11 @@ SAYING NUMBERS
 ${living ? LIVING_CARD_KIT : CARD_KIT}
 
 ${living ? `${livingBlock(input.city, living)}\n` : ''}OPENING — ${
-    input.cityOpening
-      ? `the film's first shot is ${input.city} itself, seen from the air: one of ${input.opening.join(', ')}. Line 1 is about the city as a whole and is spoken over it; a place line 1 names comes second.`
-      : `the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}.`
+    input.openingShot
+      ? `the film's first shot is ${input.openingShot.id}: "${input.openingShot.description.slice(0, 130)}" (${input.openingShot.place}). It is chosen: line 1 is spoken over it, and any other photo of line 1 comes after it.`
+      : input.cityOpening
+        ? `the film's first shot is ${input.city} itself, seen from the air: one of ${input.opening.join(', ')}. Line 1 is about the city as a whole and is spoken over it; a place line 1 names comes second.`
+        : `the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}.`
   } Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.${
     living
       ? `\nLINE 1 IS THE CITY IN ONE SENTENCE: "${input.city}" and research's reading of it${input.angle ? ` (${input.angle})` : ''}, in plain words a person would say aloud — what the city is known by that the cities beside it do not have. It tells none of the "+": they begin at line 2.`
@@ -1860,6 +1940,34 @@ export async function runCityScript(
     if (!opts.dry) await refuseStamped(sb, marked);
     for (const p of pool) if (marked.includes(p.id)) p.usable = false;
     places = scriptPlaces(pool, highlights, city.name, found);
+  }
+  // Where each offered photograph was taken from and what it is of
+  // (phase1403, `photo-view.ts`): read once and kept on the photograph. What
+  // is offered is ordered by it, so a second look reads what the new order
+  // brought in.
+  let viewsRead = 0;
+  for (let pass = 0; pass < 3; pass++) {
+    const unread = places
+      .flatMap((p) => p.photos.map((ph) => ({ id: ph.id, place: p.name, view: ph.view })))
+      .filter((ph) => !ph.view);
+    if (unread.length === 0) break;
+    const { views, read } = await readViews(sb, unread, {
+      town: `${city.name}, ${city.state}`,
+      keep: !opts.dry,
+    });
+    viewsRead += read;
+    if (views.size === 0) break;
+    for (const p of pool) {
+      const view = views.get(p.id);
+      if (view) p.view = view;
+    }
+    places = scriptPlaces(pool, highlights, city.name, found);
+  }
+  // Not for a trial's run: its film is not the place's (`plan.ts`).
+  if (viewsRead > 0 && !opts.dry && !run.step_results.trial) {
+    await stamp(sb, { level: 'city', placeId: city.id, runId: run.id, model: VISION_MODEL }, [
+      'tag.view',
+    ]);
   }
   // Only a pool too small to make a film at all stops the step (phase1022.13 —
   // owner on Lithonia's 18: 「不跳过 有啥拍啥」).
@@ -2011,9 +2119,18 @@ export async function runCityScript(
   let attempts = 0;
   for (; attempts < ATTEMPTS; attempts++) {
     const live = places;
+    // The film opens on the photograph the views choose (phase1403), where
+    // they have been read; the writer is told it.
+    const opens = direction ? null : openingByView(live, blanked);
     // The last shot is the city's own wide view, kept back from the writer
-    // (phase903); the checks still know it.
-    const closing = direction ? null : closingReserve(live, blanked, city.name);
+    // (phase903); the checks still know it. Never the opening's.
+    const closing = direction
+      ? null
+      : closingReserve(
+          live.map((p) => ({ ...p, photos: p.photos.filter((ph) => ph.id !== opens?.photo.id) })),
+          blanked,
+          city.name,
+        );
     const offered = closing
       ? live
           .map((p) => ({ ...p, photos: p.photos.filter((ph) => ph.id !== closing.id) }))
@@ -2051,6 +2168,15 @@ export async function runCityScript(
               ...(direction ? { direction } : {}),
               ...(telling ? { telling } : {}),
               ...(living.length ? { living } : {}),
+              ...(opens
+                ? {
+                    openingShot: {
+                      id: short(opens.photo.id),
+                      description: opens.photo.description,
+                      place: opens.place.name,
+                    },
+                  }
+                : {}),
             }),
             // The strongest model writes the film (phase861, and since phase896
             // every film: it sets the sections and their order from the photos):
@@ -2134,6 +2260,7 @@ export async function runCityScript(
             short,
             blanked,
             city.name,
+            opens?.photo,
           ),
         ),
         closing ? short(closing.id) : undefined,
@@ -2219,6 +2346,12 @@ export async function runCityScript(
       ...longLines(lines),
       ...commuteFromANeighbourhood(lines, live, city.name),
       ...dropped,
+      // A city with nothing to open on is said, not hidden behind its least bad.
+      ...(opens?.weak
+        ? [
+            `no photograph of ${city.name} is fit to open a film on — the least weak is ${short(opens.photo.id)} ("${opens.photo.description.slice(0, 70)}"): it wants a picture of its centre first`,
+          ]
+        : []),
     ];
 
     const film = {

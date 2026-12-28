@@ -1,3 +1,4 @@
+import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 /**
  * The photos a city film may be cut from (phase849): every photo behind a
  * place linked to the city, each marked usable or not by the rules a
@@ -6,7 +7,7 @@
  * Read by the `script` step, which chooses from the usable ones, and by the
  * admin page, which shows each highlight against the photos it has.
  */
-import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
+import { type PhotoView, parseView } from '@/lib/poi/photo-view';
 import { judgedAsPicture } from '@/lib/poi/picture-rule';
 import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
 import { CITY_TOUR, type TourScope, cityTablesOf } from '@/lib/poi/tour-steps/scope';
@@ -58,6 +59,8 @@ export interface PoolPhoto {
   scene?: string;
   /** 1 for the scene's best photo, 2 for the next … */
   sceneRank?: number;
+  /** Where it was taken from and what it is of, once read (`lib/poi/photo-view.ts`). */
+  view?: PhotoView;
 }
 
 /**
@@ -324,6 +327,7 @@ export async function readCityPhotoPool(
     tags?: string[];
     usable?: boolean;
     primary_category?: string;
+    view?: unknown;
   };
   const photos = rows.map((r): PoolPhoto & { hash: string | null; dhash: string | null } => {
     const tags = (r.ai_tags ?? {}) as Tags;
@@ -381,6 +385,7 @@ export async function readCityPhotoPool(
       usable: !why,
       ...(why ? { why } : {}),
       ...(rejected ? { rejected } : {}),
+      ...(parseView(tags.view) ? { view: parseView(tags.view) as PhotoView } : {}),
       hash: r.content_hash,
       dhash: r.dhash,
     };
