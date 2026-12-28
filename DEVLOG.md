@@ -29,6 +29,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:32 UTC — phase1399: a metro area's facts, version 1 — the ask the owner settled, in eight groups, written in plain words by itself and held against its pages
+
+**Objective**: owner on `/demos/area-facts-v3` (phase1397), of the ask going into the code as advised there: 「可以」. Part: facts (page layer), level area. Nothing of it reaches a buyer: an area has no page yet.
+
+**Actions**
+- `lib/communities/wider-facts.ts`: `buildAreaFactsPrompt` is round three's ask (`prompt-topics.txt` of the session notes) with the two things taken out that were to be: what a home is worth, when it was built and its yearly tax county by county ("the page prints … from the Census Bureau: not written here"), and a district's public figure ("on its city's page"). The planning commission's site goes in where `metro_areas.website` has it. `AREA_FACT_TOPICS` names the eight groups in the order a page shows them; `areaAnswer` reads the ask's one list into the two every level keeps, groups in their order, a fact of no group left out.
+- `lib/communities/facts-ask.ts`: an area is asked as a city is — its words are its plain words (`wordedAsFound`), each fact is held against its page, and an area asked again keeps its newest answer alone. The two wording runs after an area's ask are gone from `askFactsOf`.
+- `lib/communities/facts-check.ts`: `buildFactsCheckPrompt(…, 'area')` — "the metro area around Atlanta, GA", "the whole area", and two clauses that are an area's alone: a sum worked rightly from the page's own rate is no fault; a correction that would turn a fact round drops it. A community's and a city's check are word for word what they were (their keys did not move).
+- `lib/communities/plain-facts.ts`, `facts-store.ts`: a fact carries its group (`topic`) into `metro_area_facts` and no other table; `pageFacts` lists an area's facts group by group, each group held to a side's length by itself (two flat lists cut at eight a side would have shown /review 16 of 30).
+- Migration `20261228083000_area_facts_first_version.sql`: `metro_area_facts.topic` (additive, one of the eight or null), and the two stamps the draft wrote on `area.facts` put on 0. `database.types.ts` by hand, three lines.
+- `lib/content/versions.ts`: `area.facts` begins at version 1 with this ask (key `f4b7886`); the ask of 2026-12-25 is a draft and numbered no more. `prompts-today.ts`: the area's check is among the track's prompts.
+- `tour-steps/facts.ts`, `scripts/admin/wider-facts-ask.ts` (`facts:ask --area`): the area's core city and its site go to the ask and the check; the script prints each fact's group. `docs/pipelines/content-pipeline.md`.
+- Tests: the ask (two decisions, one test, eight groups, nothing well known left out, the Census' and the city's parts left alone, no crime, no rent), `areaAnswer`, an area's answer checked with its draft deleted and its groups kept, the check's words by level, a group column for an area's rows only, twelve facts of two groups all shown in the groups' order, the step.
+
+**Tried through the code** (`facts:ask --area … --dry`, nothing kept; `code-atlanta.json`, `code-seattle.json` in the session notes): Greater Atlanta 30 facts, 427 s, 73k tokens, the check put 1 right and dropped 2; Greater Seattle 31 facts, 334 s, 60k tokens, 9 unread (Washington's own sites). Every group answered in both. Without the Census figures the homes group holds what was wanted of it (two in three Cobb homes standing alone, Midtown's condos, septic in Gwinnett; 64% of Seattle-area homes with air conditioning). Atlanta's weather: 47 days at 90°F, the pollen record, Helene, snow, 116 wet days.
+
+**Decisions**
+- One ask's output shape is kept as it was tried ({"facts":[…]} with a side on each fact) and read into good / watch in code, so that everything downstream — rows, the check, a reviewer's mark, /review — is the city's path unchanged.
+- The two clauses of the check are the area's alone. Other levels (§11.6): a community's and a city's asks work no sums, and none of theirs was seen turned round; if one is, the clause is one line to give them, with a `same` row.
+- /review shows an area's facts in two lists as before, now in the groups' order and not cut; the group's name is not drawn there. A page that shows the groups under headings is the area's Explore page, to be drawn for him first.
+- No area is asked by this: 「不批量问 107 个」. Greater Atlanta and Greater Seattle still hold the draft's 18 facts on /review; asking those two again (≈135k tokens) waits on his word (§11.3).
+- Made in the session's own worktree: every workspace of the pool was claimed.
+
+**Remaining risks**: the ask now says "the page prints" a county's home value, year built and yearly tax — true only once the step that writes them from the Census Bureau's figures is built (next). The check's "turn it round" clause was run on two areas, in neither of which the jobs fact came back reversed; it is not yet seen to fire. Seattle's state sites still would not open for the check.
+
+**Next steps**: `echo | pnpm db:push`; the three Census lines (home value, year built, yearly home tax, county by county) as a step of their own for an area; the Facts section of the area's Explore page drawn for him, with those lines in it; his word on asking Greater Atlanta and Greater Seattle again.
 ## 2026-12-28 08:23 UTC — phase1398: a city's violent crime as its figure on the Safety tile, beside the state's — for every city that has one, and no word of ours for it
 
 **Objective**: owner 2026-12-28, of the crime line the city facts' version 1 left to code: 「要做 但是如果是trade off怎么办？」. Three cities fetched to answer him are over Georgia's 305 for each 100,000 (Atlanta 737, Douglasville 491, Conyers 398). Four ways put to him — under Trade-off by the rule; every city under Good to know; not in Facts at all but on the Safety tile, the figure with the state's beside it, the same for every city; show only the ones under the state's (never). My advice the third: Facts has two lists and a line in it must take a side, the tile has none. His word: 「同意」. It takes back 「只定性 … 不显示具体数量」 of 2026-11-24.

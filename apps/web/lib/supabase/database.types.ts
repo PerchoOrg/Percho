@@ -4101,6 +4101,7 @@ export type Database = {
           plain_why: string | null
           side: string
           source: string
+          topic: string | null
           why: string
           worded_at: string | null
         }
@@ -4119,6 +4120,7 @@ export type Database = {
           plain_why?: string | null
           side: string
           source: string
+          topic?: string | null
           why: string
           worded_at?: string | null
         }
@@ -4137,6 +4139,7 @@ export type Database = {
           plain_why?: string | null
           side?: string
           source?: string
+          topic?: string | null
           why?: string
           worded_at?: string | null
         }

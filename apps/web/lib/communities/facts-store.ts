@@ -64,12 +64,15 @@ export function factRowsOf(
 ): AnyFactRow[] {
   const facts = foundFacts(raw);
   const answer = answerId(facts);
+  // Only an area's table has a column for the group a fact is in.
+  const kept = ({ topic, ...f }: (typeof facts)[number]) =>
+    level === 'area' ? { ...f, topic: topic ?? null } : f;
   return facts.map((f) => ({
     [FACTS_AT[level].id]: placeId,
     answer,
     asked_by: askedBy,
     found_at: foundAt,
-    ...f,
+    ...kept(f),
     plain_side: null,
     plain_line: null,
     plain_why: null,

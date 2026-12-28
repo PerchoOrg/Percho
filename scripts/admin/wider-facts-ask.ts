@@ -15,12 +15,11 @@
  * app's other four languages as the run ends (`--no-translate` leaves that to
  * a later `app:translate`); no page prints an area's yet.
  *
- * A community's are `community:facts-ask`. On the Codex plan: for a city, one
- * searching run that writes its facts in plain words and one that holds each
- * against its page (its first version, phase1384), and a city asked again
- * keeps its newest answer alone; for an area, one searching run and two short
- * ones for the words. It stops before it starts when the plan's week is
- * nearly spent.
+ * A community's are `community:facts-ask`. On the Codex plan: one searching
+ * run that writes the facts in plain words and one that holds each against
+ * its page (a city's first version, phase1384; an area's, phase1399), and a
+ * place asked again keeps its newest answer alone. It stops before it starts
+ * when the plan's week is nearly spent.
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -137,7 +136,7 @@ async function main() {
       );
       for (const r of newest)
         console.log(
-          `    ${r.side === 'good' ? '+' : '−'} ${r.plain_line ?? r.line}${r.left_out ? `   [off the page: ${r.left_out}]` : ''}\n        ${r.plain_why ?? r.why}\n        as found: ${r.line} ← ${r.source}`,
+          `    ${r.side === 'good' ? '+' : '−'} ${r.topic ? `[${r.topic}] ` : ''}${r.plain_line ?? r.line}${r.left_out ? `   [off the page: ${r.left_out}]` : ''}\n        ${r.plain_why ?? r.why}\n        as found: ${r.line} ← ${r.source}`,
         );
       results.push({
         level,
@@ -178,7 +177,10 @@ async function placeOfSlug(
   sb: any,
   level: 'city' | 'area',
   slug: string,
-): Promise<{ place: { id: string; name: string; state?: string | null }; prompt: string }> {
+): Promise<{
+  place: { id: string; name: string; city?: string | null; state?: string | null };
+  prompt: string;
+}> {
   if (level === 'city') {
     const { data: c, error } = await sb
       .from('cities')
@@ -201,13 +203,14 @@ async function placeOfSlug(
   }
   const { data: a, error } = await sb
     .from('metro_areas')
-    .select('id, name, state, states, core_city, census_name, counties')
+    .select('id, name, state, states, core_city, census_name, counties, website')
     .eq('slug', slug)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!a) throw new Error('no such metro area');
   return {
-    place: { id: a.id, name: a.name },
+    // Its core city goes with it: the check says "the metro area around Atlanta, GA".
+    place: { id: a.id, name: a.name, city: a.core_city, state: a.state },
     prompt: buildAreaFactsPrompt({
       name: a.name,
       coreCity: a.core_city,
@@ -215,6 +218,7 @@ async function placeOfSlug(
       censusName: a.census_name,
       states: a.states ?? [],
       counties: (a.counties ?? []).length,
+      website: a.website,
     }),
   };
 }

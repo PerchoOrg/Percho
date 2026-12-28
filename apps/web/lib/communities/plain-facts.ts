@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { TourOwnLine } from '../ai/community-tour-prompt';
 import { OWN_LINES_PRINTED, OWN_LINE_MAX, type OwnLines, cleanOwnLines } from './own-lines';
-import { FACTS_WORDS, type FactsLevel } from './wider-facts';
+import { AREA_FACT_TOPICS, type AreaFactTopic, FACTS_WORDS, type FactsLevel } from './wider-facts';
 
 /**
  * A community's researched facts: every one kept, and put in the words a
@@ -39,6 +39,8 @@ export interface FoundFact extends TourOwnLine {
   side: Side;
   /** Its place in that list, the most telling first. */
   place: number;
+  /** A metro area's only: the group it is in (`AREA_FACT_TOPICS`). */
+  topic?: AreaFactTopic | null;
 }
 
 /** The words written for it; `left_out` is why it is off the page. */
@@ -58,7 +60,13 @@ export function foundFacts(raw: { good?: unknown; watch?: unknown }): FoundFact[
     return list
       .map((item) => {
         const r = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-        return { line: text(r.line), why: text(r.why), source: text(r.source) };
+        const topic = AREA_FACT_TOPICS.find((t) => t === r.topic);
+        return {
+          line: text(r.line),
+          why: text(r.why),
+          source: text(r.source),
+          ...(topic ? { topic } : {}),
+        };
       })
       .filter((f) => f.line && f.why && f.source)
       .map((f, place) => ({ side, place, ...f }));
@@ -289,11 +297,21 @@ export async function wordFacts(
 
 /** What a page prints of an answer's facts: every one not left out, the most telling first. PURE. */
 export function pageFacts(rows: readonly (FoundFact & WordedFact)[]): OwnLines {
-  const of = (side: Side) =>
-    rows
+  const of = (side: Side, among: readonly (FoundFact & WordedFact)[]) =>
+    among
       .filter((r) => r.left_out === null && r.plain_side === side && r.plain_line && r.plain_why)
       .sort((a, b) => a.place - b.place)
       .slice(0, OWN_LINES_PRINTED)
       .map((r) => ({ line: r.plain_line as string, why: r.plain_why as string, source: r.source }));
-  return cleanOwnLines({ good: of('good'), watch: of('watch') }, { inPlainWords: true });
+  const lists = (among: readonly (FoundFact & WordedFact)[]) =>
+    cleanOwnLines({ good: of('good', among), watch: of('watch', among) }, { inPlainWords: true });
+  // A metro area's facts are in groups (phase1399): each group is a list of
+  // its own, held to a side's length by itself, and the groups follow one
+  // another in their order.
+  if (!rows.some((r) => r.topic)) return lists(rows);
+  const groups = AREA_FACT_TOPICS.map((topic) => lists(rows.filter((r) => r.topic === topic)));
+  return {
+    good: groups.flatMap((g) => g.good),
+    watch: groups.flatMap((g) => g.watch),
+  };
 }

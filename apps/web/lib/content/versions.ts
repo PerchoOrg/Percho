@@ -724,17 +724,24 @@ export const TRACKS = {
       },
     ],
   },
+  // A metro area's facts begin with the ask the owner settled on 2026-12-28
+  // (phase1399: 「可以」, over `/demos/area-facts-v2` and `-v3`). The ask of
+  // 2026-12-25 before it — nine things a family from another state learns in
+  // its first year, five a side, put in plain words by two more runs (key
+  // ce647fe) — was a draft he refused with the city's (「同样的 需要改进」) and
+  // is numbered no more: the two areas asked by it stand on 0, before the
+  // first (`20261228083000`), as a city's drafts do.
   'area.facts': {
     kind: 'prompt',
-    en: 'A metro area’s facts: how they are asked for and put in plain words',
-    zh: '都会区 Facts：怎么问、怎么改成白话',
+    en: 'A metro area’s facts: how they are asked for and checked',
+    zh: '都会区 Facts：怎么问、怎么复查',
     versions: [
       {
         v: 1,
-        key: 'ce647fe',
-        since: '2026-12-25T22:08',
-        en: 'An ask of its own after the research: nine things a family from another state learns in its first year, five a side. In plain words by the community’s two runs, with an area’s examples; left out when true of nearly every large metro area.',
-        zh: '在调研之后单独问：外州搬来的一家人第一年才知道的九类事，每边最多 5 条。白话改写沿用 community 的两轮，换成都会区的例子；「几乎每个大都会区都这样」的不放。',
+        key: 'f4b7886',
+        since: '2026-12-28T08:32',
+        en: 'The first for production. For someone in another state deciding two things: whether to move here, and which side of the area to live on. One test: a fact is written only if it could change the decision to move, the budget, or where they look. What everyone there knows is not left out, and every fact stands on its own measure, since we know neither the reader’s home nor their budget. Eight groups, each always answered with two to four facts: weather (up to five, with what the area is known for), costs beyond the price (a rate turned into a sum), work (industries, employers by name and number, jobs and their change), life; then the sides (each fact sets two against each other), homes (how they are built and run), getting about, schools (how they work). A fact that is neither good nor a trade-off is Good to know. What a home is worth and its yearly tax county by county are left to the Census Bureau’s figures, a district’s results to its city’s page; no crime, no chores of moving in. One ask an area, written in plain words by the ask itself; each fact is then held against its page, a sum worked from the page’s rate allowed, a correction that would turn a fact round dropping it. An area asked again keeps its newest answer alone.',
+        zh: '正式上线的第一版。读的人在外州，要决定两件事：要不要搬来，搬来住哪一边。只有一条标准：这条信息能不能改变搬不搬、预算、或看房范围。本地人都知道的事不省；因为不知道他从哪来、预算多少，每条都带自己的数字。八组，每组必答，每组 2 到 4 条：天气（最多 5 条，当地出名的那一样单独一条）、房价之外的钱（税率换算成一笔钱）、工作（行业、大雇主的名字和人数、岗位数和变化）、生活方式；然后是片区（每条都是两边对比）、房子（怎么盖的、怎么管的）、出行、学校（制度怎么运作）。谈不上好坏的事实放 Good to know。各县的房价和每年房产税留给人口普查局的数据，学区成绩留给城市页面；不写治安，不写搬家的杂事。一个都会区只问一次，由提问直接写成白话；问完逐条对着出处复查，按出处税率算出的例子允许，复查会把意思改反的整条去掉。重问一个都会区，只留最新这一次的。',
       },
     ],
   },
