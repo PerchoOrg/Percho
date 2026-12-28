@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 21:25 UTC — phase1409.1: Greater Atlanta's and Greater Seattle's films from the new research and their Facts — both boards on /review, with their lines
+
+**Objective**: the owner's 「现在结合research 和facts 给我出编排和旁白我来review」 carried through: the two runs begun at 20:45 UTC taken to their boards.
+
+**Actions** (from main `fb99ef15c`, this session's worktree; logs in `~/.config/percho/session-notes/area-research-review-2026-12-28/tour-*.log`)
+- Research by the pipeline's own step, both at once: Greater Atlanta 1,160 s, 399 searches, 69 facts, 49 places, five parts, twelve districts by SAT; the check dropped 5. Greater Seattle 1,118 s, 455 searches, 84 facts, 49 places, five parts, ten districts by the state's English standard; the check put 2 right.
+- `pnpm tour <slug> --area --run <id> --steps film`: research and facts carried (asked before: 30 and 31 facts), 46 places found on the map in each and 3 not (Atlanta: Five Points and Doraville came back as a neighbourhood and a city, Buford Dam Park is shut for now; Seattle: Pike Place Market came back as a neighbourhood, two farmers markets are shut). 172 and 216 new Google photographs; Atlanta was lent 138 places of 23 city films and 28 filmed communities' homes, Seattle none. Tagged, grouped into scenes, the script written from the research and the page's Facts (`area.script` v2), planned.
+- Boards, both `review`, v6: Greater Atlanta `aac21f63-5ab6-456f-9b60-a08e02752e42` (run `791142eb`), Greater Seattle `4cb78b43-e7db-403e-92ac-54f4d9bae281` (run `8a4a0a38`). The boards of the research of before (v5) were closed by the new ones. Fourteen lines over 34 pictures and 115 seconds each; their lines are in Chinese on /review.
+
+**Issues**
+- Google refused 6 of Atlanta's photographs and 8 of Seattle's at its limit of photo fetches a minute (HTTP 429): the two ran at once. They were not fetched again; the places they belong to have others.
+- The script's notes say "a figure the facts do not hold" for every rounded figure (6.5 for 6,482,182; 230000 for a value said as $230,000): the note reads a rounded figure as unknown. Notes only, as before; worth mending where it is read.
+- Seen in the boards, for his eye: the school lines sit over photographs of schools lent from city films (Discovery High School, Peachtree Ridge High School), and the STATE's figure is printed over one school's picture; Seattle's line of the school districts prints "4" and "48" in the other order than said, over two parks; a weather line shows whatever place is left (a ballpark under "72°F"). 26 of Atlanta's 46 pictures and 31 of Seattle's 57 are approved for their place; the rest await his pass with the board.
+- Each film is 115 s against the 97 s of the boards before: two lines more.
+
+**Spend**: 388 new Google photographs and 98 lookups of a place by name; 401 photographs read by the photo model. The Dashboard's Google card has the billed sum once Google posts it.
+
+**Next steps**: his review of the two boards. A pass cuts each film off air, as an area's film is (`mac-report.ts`).
+
 ## 2026-12-28 21:18 UTC — phase1412: demo — a city film's opening chosen by code from six more plain answers read off each photograph alone (`/demos/city-film-openings-v2`); nothing changed
 
 **Objective**: owner 2026-12-28, of the opening chosen by a photo model shown the candidates (phase1411): 「community是怎么选的？ 照片tag多提供一点信息会有帮助吗？给文本模型喂照片太贵了」.
