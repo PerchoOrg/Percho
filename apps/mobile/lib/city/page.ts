@@ -169,6 +169,7 @@ type City = Pick<
 	| "everyday"
 	| "hazards"
 	| "crime"
+	| "violentCrime"
 	| "holding"
 	| "price"
 >;
@@ -402,12 +403,25 @@ type Finding = Pick<CityTile, "figure" | "line">;
 const placeNo = (place: string | undefined) =>
 	Number((place ?? "").replace(/[^\d]/g, "")) || Number.MAX_SAFE_INTEGER;
 
+/** A rate as the page prints it: "1,041". */
+export const crimeRate = (rate: number) =>
+	Math.round(rate).toLocaleString("en-US");
+
 /**
- * Safety: violent crime in a word against the state's rate (owner 2026-11-24:
- * "只定性 … 不显示具体数量"); for a city with no figure, FEMA's overall
- * natural-hazard rating.
+ * Safety: the city's violent crime for each 100,000 residents, with the
+ * state's figure after it (phase1398; owner 2026-12-28: the figure itself for
+ * every city that has one, the same way, and no word of ours for whether it
+ * is high or low). Until the server sends it, the word it sent before
+ * (2026-11-24: "只定性 … 不显示具体数量"); for a city with no figure, FEMA's
+ * overall natural-hazard rating.
  */
 function safetyTile(d: City): Finding | null {
+	if (d.violentCrime) {
+		return {
+			figure: crimeRate(d.violentCrime.rate),
+			line: `violent crimes per 100,000 · ${d.violentCrime.against} ${crimeRate(d.violentCrime.stateRate)}`,
+		};
+	}
 	if (d.crime) {
 		return {
 			figure: d.crime.violent,

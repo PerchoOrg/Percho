@@ -210,9 +210,24 @@ const CRIME = crimeFile as {
   against: string;
   cities: Record<
     string,
-    { agency: string; year: number; violentPer100k: number; statePer100k: number }
+    {
+      agency: string;
+      year: number;
+      violentPer100k: number;
+      statePer100k: number;
+      usPer100k?: number;
+    }
   >;
 };
+
+/**
+ * The four cities whose page said violent crime in a word before the figure
+ * itself was shown (phase385 to phase1398). The app as it was then draws
+ * `crime` and knows nothing of `violentCrime`: it keeps the word for these
+ * four, and is sent no word for a city added since — "Above" was never to be
+ * Percho's to say of a city. To go when no phone runs that app.
+ */
+const SAID_IN_A_WORD = new Set(['alpharetta-ga', 'duluth-ga', 'johns-creek-ga', 'suwanee-ga']);
 
 /**
  * A rate against the state's, in words. Half the state's rate or less is
@@ -236,9 +251,30 @@ export function crimeLevel(rate: number, stateRate: number): CrimeLevel {
  */
 export function cityCrime(slug: string): CityDetailDTO['crime'] | undefined {
   const c = CRIME.cities[slug];
-  if (!c || !(c.statePer100k > 0)) return undefined;
+  if (!c || !(c.statePer100k > 0) || !SAID_IN_A_WORD.has(slug)) return undefined;
   return {
     violent: crimeLevel(c.violentPer100k, c.statePer100k),
+    against: CRIME.against,
+    year: c.year,
+    agency: c.agency,
+    source: { name: 'FBI Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' },
+  };
+}
+
+/**
+ * The city's violent crime as a figure: for each 100,000 residents, with the
+ * state's and the country's beside it, the year, who reported it and where to
+ * read it (phase1398). `city-crime.json` holds a city only if it has a police
+ * department of its own, a full year at the FBI and 10,000 residents or more
+ * (`scripts/admin/import-city-crime.ts`).
+ */
+export function cityViolentCrime(slug: string): CityDetailDTO['violentCrime'] | undefined {
+  const c = CRIME.cities[slug];
+  if (!c || !(c.statePer100k > 0)) return undefined;
+  return {
+    rate: c.violentPer100k,
+    stateRate: c.statePer100k,
+    ...(c.usPer100k ? { usRate: c.usPer100k } : {}),
     against: CRIME.against,
     year: c.year,
     agency: c.agency,

@@ -295,6 +295,35 @@ describe("the five tiles", () => {
 		expect(crimeLevel({})).toBe(0);
 	});
 
+	// phase1398, owner 2026-12-28: the figure itself, and no word of ours for it.
+	it("says violent crime as its figure beside the state's, where the server sends one", () => {
+		const violentCrime = {
+			rate: 1041,
+			stateRate: 305,
+			usRate: 330,
+			against: "Georgia",
+			year: 2025,
+			agency: "Milltown Police Department",
+			source: { name: "FBI Crime Data Explorer" },
+		};
+		const crime = {
+			violent: "Well above" as const,
+			against: "Georgia",
+			year: 2025,
+			agency: "Milltown Police Department",
+			source: { name: "FBI Crime Data Explorer" },
+		};
+		const safety = cityTiles({ ...city, crime, violentCrime }).find(
+			(t) => t.key === "safety",
+		);
+		expect(safety).toEqual({
+			key: "safety",
+			label: "Safety",
+			figure: "1,041",
+			line: "violent crimes per 100,000 · Georgia 305",
+		});
+	});
+
 	it("names the closest everyday place of each kind", () => {
 		const everyday = [
 			{
