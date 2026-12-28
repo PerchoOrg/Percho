@@ -151,7 +151,10 @@ export async function runAssemble(
     // A film made the city's way keeps its script on its run until a cut of
     // it is asked for (phase1308, `lib/cities/film-draft.ts`): on /review
     // that is the render after a pass. Now the place's row takes it.
-    const onRow = filmedAsCity(run.scope) ? await scriptOntoRow(sb, run) : null;
+    // Not a trial run's (phase1403): its cut is for looking at, and the film
+    // on show goes on playing over the row's own script.
+    const onRow =
+      filmedAsCity(run.scope) && !run.step_results.trial ? await scriptOntoRow(sb, run) : null;
     if (onRow && !onRow.written && onRow.why) {
       console.warn(`${run.scope.logPrefix} the script is not on the row: ${onRow.why}`);
     }

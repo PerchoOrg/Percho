@@ -53,6 +53,19 @@ code.
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
 
+A city's film is told from its Facts too (phase1403, `city.script` version 2):
+`script` reads `city_facts` as its page prints them, less what is still to
+come; at least half its lines tell one, each in the section it belongs to, and
+each line keeps the facts it rests on (`film.lines[].facts`). Before it writes,
+the photographs it is offered are read for their VIEW — where each was taken
+from, its light, what fills the frame, whether it could open a film
+(`lib/poi/photo-view.ts`, track `tag.view`): a short read of its own by the
+photo model, kept on the photograph (`ai_tags.view`). Code chooses the opening
+by those answers and tells the writer; a place's photographs are offered
+outside before a room and light before dark. A city's research finds the
+places and the direction and no longer the telling: the same version 1, a
+wording of it.
+
 A community's told film is written from its Facts (phase1347):
 `plan` reads `community_facts` as they stand that day — the newest answer, less
 what a reviewer marked and what is still to come (`tour-steps/own-facts.ts`) —

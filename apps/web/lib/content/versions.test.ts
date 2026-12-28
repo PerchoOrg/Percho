@@ -50,6 +50,7 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-steps/city-script.ts': ['city.script', 'city.cards'],
   'lib/poi/tour-steps/city-section.ts': ['city.section'],
   'lib/poi/tour-steps/city-shots.ts': ['city.shots'],
+  'lib/poi/tour-steps/views.ts': ['tag.view'],
   'lib/poi/tour-steps/city-story.ts': ['city.story'],
   'lib/poi/tour-steps/fingerprint.ts': ['scenes'],
   'lib/poi/tour-steps/place-facts.ts': ['place.facts'],

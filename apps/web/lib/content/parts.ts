@@ -193,6 +193,21 @@ export const PARTS: readonly Part[] = [
     },
   },
   {
+    key: 'views',
+    en: 'A second short reading: where a photograph was taken from and what it is of',
+    zh: '读图补充：从哪拍、什么光、拍的是什么',
+    makers: ['photo-model'],
+    layer: 'pictures',
+    // Read where it is needed, of the photographs a city's writer is offered,
+    // and kept on the photograph: the read stamps itself (`city-script.ts`).
+    selfStamped: true,
+    at: {
+      community: null,
+      city: { steps: ['script'], start: 'run', tracks: ['tag.view'], stamps: {} },
+      area: null,
+    },
+  },
+  {
     key: 'shots',
     en: 'More pictures searched for; one scene kept once',
     zh: '补图搜索、同景归并',

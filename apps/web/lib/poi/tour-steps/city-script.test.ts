@@ -1,6 +1,7 @@
 import { jsonIn } from '@/lib/cities/ask';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
+import type { PhotoView } from '../photo-view';
 import {
   MAX_FILM_CARDS,
   type ScriptPlace,
@@ -22,6 +23,7 @@ import {
   lineToDrop,
   longLines,
   offeredPhotos,
+  openingByView,
   openingPhotos,
   openingProblems,
   opensAFilm,
@@ -32,6 +34,8 @@ import {
   placeProblems,
   schoolsRule,
   scriptPlaces,
+  scriptPrompt,
+  seenWide,
   settleEnds,
   shapeProblems,
   showsHomes,
@@ -1511,5 +1515,256 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     expect(notes).toEqual([
       "line 1 tells the commute from Deer Creek Farms — the drive is the city's",
     ]);
+  });
+});
+
+describe('a line of the whole city takes its pictures from its section (phase1403)', () => {
+  const photo = (id: string, poiId: string, description: string) =>
+    ({ id, poiId, score: 0.9, description }) as PoolPhoto;
+  const place = (name: string, chapter: string | null, photos: PoolPhoto[], general = false) =>
+    ({
+      key: name,
+      poiId: name,
+      name,
+      chapter,
+      fact: null,
+      general,
+      made: general,
+      photos,
+    }) as ScriptPlace;
+  const creek = place('creek', 'homes', [
+    photo('creek-1', 'creek', 'Aerial view of homes on a cul-de-sac'),
+  ]);
+  const glen = place('glen', 'homes', [
+    photo('glen-1', 'glen', 'A row of brick houses with front porches'),
+    photo('glen-pool', 'glen', 'The neighborhood pool and clubhouse beside houses'),
+  ]);
+  const square = place('square', 'downtown', [
+    photo('square-lobby', 'square', 'The lobby inside the old hotel'),
+    photo('square-1', 'square', 'Storefronts along the main street'),
+  ]);
+  const road = place('exit', 'commute', [
+    photo('exit-1', 'exit', 'The interchange from the overpass'),
+  ]);
+  const short = (id: string) => id;
+  const long = Array(21).fill('word').join(' ');
+  const shown = (lines: ReturnType<typeof fillStills>) => lines[0]?.shots?.map((s) => s.photo);
+
+  it("gives a Homes line another neighbourhood's houses, never its pool", () => {
+    const film = [{ say: long, chapter: 'homes', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, glen, square], short))).toEqual([
+      'creek-1',
+      'glen-1',
+      'square-1',
+    ]);
+  });
+  it('gives a Commute line a road, then the centre from outside', () => {
+    const film = [{ say: long, chapter: 'commute', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, square, road], short))).toEqual([
+      'creek-1',
+      'exit-1',
+      'square-1',
+    ]);
+  });
+  it('leaves a line of any other section to its own place', () => {
+    const film = [{ say: long, chapter: 'schools', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, glen, square, road], short))).toEqual(['creek-1']);
+  });
+});
+
+describe('the opening chosen by the views (phase1403)', () => {
+  const v = (over: Partial<PhotoView> = {}): PhotoView => ({
+    vantage: 'street',
+    light: 'day',
+    shows: 'one_building',
+    life: 'none',
+    warped: false,
+    opens: 'fair',
+    ...over,
+  });
+  const photo = (id: string, view: PhotoView | undefined, score = 0.9, upright = false) =>
+    ({
+      id,
+      poiId: id,
+      score,
+      description: id,
+      width: upright ? 1000 : 2000,
+      height: upright ? 2000 : 1000,
+      ...(view ? { view } : {}),
+    }) as PoolPhoto;
+  const place = (name: string, chapter: string | null, photos: PoolPhoto[], more = {}) =>
+    ({
+      key: name,
+      poiId: name,
+      name,
+      chapter,
+      fact: null,
+      general: false,
+      made: false,
+      photos,
+      ...more,
+    }) as ScriptPlace;
+  const roof = photo('roof', v({ vantage: 'air', opens: 'weak' }), 0.95);
+  const concert = photo(
+    'concert',
+    v({ vantage: 'air', shows: 'event_or_crowd', life: 'crowd', light: 'dusk', opens: 'strong' }),
+  );
+  const court = photo('court', v({ vantage: 'inside', shows: 'other', opens: 'weak' }), 1);
+  const city = place('Milltown', null, [roof, concert, court], { general: true, made: true });
+
+  it('opens on the concert, not the roof a word called aerial', () => {
+    expect(openingByView([city])?.photo.id).toBe('concert');
+    expect(openingByView([city])?.weak).toBe(false);
+  });
+  it('never opens on a neighbourhood, a school or an upright photograph', () => {
+    const strong = v({ shows: 'town_centre', vantage: 'air', opens: 'strong' });
+    const homes = place('Glen', 'homes', [photo('glen', strong)]);
+    const school = place('Mill High', 'schools', [photo('school', strong)]);
+    const tall = place('Tower', 'signature', [photo('tall', strong, 0.9, true)]);
+    expect(openingByView([homes, school, tall])).toBeNull();
+  });
+  it('says a city has nothing to open on, and gives its least weak', () => {
+    const lawn = photo('lawn', v({ shows: 'lawn_or_path', opens: 'weak' }));
+    const hall = photo('hall', v({ opens: 'weak' }));
+    const got = openingByView([
+      place('Park', 'outdoor', [lawn]),
+      place('Hall', 'downtown', [hall]),
+    ]);
+    expect(got?.photo.id).toBe('hall');
+    expect(got?.weak).toBe(true);
+  });
+  it('leaves the old way to a city whose photographs were not read', () => {
+    expect(openingByView([place('Park', 'outdoor', [photo('unread', undefined)])])).toBeNull();
+  });
+
+  it('makes that photograph the first shot, wherever the writer put it', () => {
+    const short = (id: string) => id;
+    const film = [
+      { say: 'Milltown.', shots: [{ photo: 'roof' }, { photo: 'court' }] },
+      { say: 'The lawn.', shots: [{ photo: 'concert' }] },
+    ];
+    const got = settleEnds(film, [city], short, new Set(), 'Milltown', concert);
+    expect(got.map((l) => l.shots?.map((s) => s.photo))).toEqual([['concert', 'court'], ['roof']]);
+    const held = [{ say: 'Milltown.', shots: [{ photo: 'roof' }, { photo: 'concert' }] }];
+    expect(
+      settleEnds(held, [city], short, new Set(), 'Milltown', concert)[0]?.shots?.map(
+        (x) => x.photo,
+      ),
+    ).toEqual(['concert', 'roof']);
+  });
+
+  it('takes a view for wide by where it was taken from, once it is read', () => {
+    expect(
+      seenWide({
+        description: 'An overhead view of people playing pickleball',
+        view: v({ vantage: 'inside' }),
+      }),
+    ).toBe(false);
+    expect(
+      seenWide({ description: 'A street of shopfronts', view: v({ vantage: 'raised' }) }),
+    ).toBe(true);
+    expect(seenWide({ description: 'Aerial view of the square' })).toBe(true);
+  });
+
+  it('offers a place its outside, daylight photographs before a better-scored night', () => {
+    const night = photo('night', v({ light: 'night' }), 0.95);
+    const day = photo('day', v(), 0.9);
+    const unread = photo('unread', undefined, 0.85);
+    expect(offeredPhotos([night, day, unread], 2).map((p) => p.id)).toEqual(['day', 'unread']);
+    expect(offeredPhotos([night], 2).map((p) => p.id)).toEqual(['night']);
+  });
+
+  it('tells the writer each view and the one opening', () => {
+    const prompt = scriptPrompt({
+      city: 'Milltown',
+      state: 'GA',
+      facts: {},
+      angle: null,
+      signature: null,
+      places: [city],
+      short: (id: string) => id,
+      usedOrders: [],
+      problems: [],
+      last: null,
+      opening: [],
+      openingShot: { id: 'concert', description: 'A concert on the lawn', place: 'Milltown' },
+    });
+    expect(prompt).toContain('concert [0.90] from the air, dusk, an event, a crowd | concert');
+    expect(prompt).toContain(
+      'the film\'s first shot is concert: "A concert on the lawn" (Milltown). It is chosen',
+    );
+    expect(prompt).toContain("THE FIRST THREE LINES ARE THE FILM'S FACE");
+  });
+});
+
+describe("a film told from the city's Facts (phase1403)", () => {
+  const ask = {
+    city: 'Milltown',
+    state: 'GA',
+    facts: {},
+    angle: null,
+    signature: null,
+    places: [],
+    short: (id: string) => id,
+    usedOrders: [],
+    problems: [],
+    last: null,
+    opening: [],
+    telling: { differs: [], takeaways: [] },
+  };
+  const living = [
+    {
+      side: 'good' as const,
+      line: 'No town property tax on your home',
+      why: 'In 2025 Milltown charged $0 and Oldtown $272.10.',
+      source: 'https://www.milltown.gov/tax',
+    },
+    {
+      side: 'watch' as const,
+      line: 'Trucks crowd the Highway 53 exit',
+      why: 'The 2025 plan says so.',
+      source: 'https://www.milltown.gov/plan',
+    },
+  ];
+
+  it('gives the writer each fact by an id, its side and its page, and asks which a line tells', () => {
+    const prompt = scriptPrompt({ ...ask, living });
+    expect(prompt).toContain('[c1] + No town property tax on your home. In 2025');
+    expect(prompt).toContain('[c2] − Trucks crowd the Highway 53 exit.');
+    expect(prompt).toContain('(milltown.gov)');
+    expect(prompt).toContain('"facts": ["c2"]');
+    expect(prompt).toContain('AT LEAST HALF THE LINES');
+    // The census pairs and a building's square feet are not asked of such a film.
+    expect(prompt).not.toContain('the median rent and household income');
+    expect(prompt).not.toContain('THE TELLING is set');
+  });
+
+  it('leaves the prompt asked today word for word where no facts are given', () => {
+    const today = scriptPrompt(ask);
+    expect(today).not.toContain('SIX MONTHS');
+    expect(today).not.toContain('"facts"');
+    expect(scriptPrompt({ ...ask, living: [] })).toBe(today);
+  });
+
+  it('keeps on a stored line the facts its writer named, and carries stored ones through', () => {
+    const shots = [{ photo: 'aaaaaaaa' }];
+    const told = storedLine(
+      { say: 'No town tax.', facts: ['c1', 'c9'], shots },
+      new Map(),
+      'Milltown',
+      living,
+    );
+    expect(told.facts).toEqual([
+      {
+        fact: 'No town property tax on your home. In 2025 Milltown charged $0 and Oldtown $272.10.',
+        source: 'https://www.milltown.gov/tax',
+      },
+    ]);
+    expect(
+      storedLine({ say: 'No town tax.', facts: told.facts, shots }, new Map(), 'Milltown').facts,
+    ).toEqual(told.facts);
+    expect(storedLine({ say: 'A park.', shots }, new Map(), 'Milltown', living)).not.toHaveProperty(
+      'facts',
+    );
   });
 });

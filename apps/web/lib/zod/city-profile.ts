@@ -172,6 +172,15 @@ const filmLine = z.object({
   chapter: z.enum(CITY_FILM_CHAPTERS).optional(),
   /** The pictures the line is spoken over, in order. Never empty. */
   shots: z.array(filmShot).min(1).max(4),
+  /**
+   * The city's Facts the line rests on, by its writer's own account, as they
+   * stood when it was written (`city-script.ts`): which films tell a fact that
+   * has since gone is a read of these.
+   */
+  facts: z
+    .array(z.object({ fact: z.string().min(1).max(400), source: z.string().max(400).optional() }))
+    .max(6)
+    .optional(),
 });
 export type CityFilmLine = z.infer<typeof filmLine>;
 

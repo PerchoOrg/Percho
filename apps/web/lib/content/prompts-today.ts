@@ -1,11 +1,3 @@
-/**
- * Every prompt a step asks with, as it is asked today, for one fixed place
- * (phase1349). They were built inside `versions.test.ts`, which holds each
- * track's newest key to them; /review's Versions tab shows them too (owner
- * 2026-12-27: 「具体的prompt可以做成一个点击才出现的悬浮框」), so they are built
- * here and the test reads them. The place is made up: what is shown is the
- * wording, not an ask that was sent.
- */
 import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
 import {
   buildCityKnownPrompt,
@@ -27,6 +19,15 @@ import {
 } from '@/lib/communities/wider-facts';
 import { filmPrompt, linePrompt, scriptPrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
 import { withoutPrompt } from '@/lib/poi/film-recut';
+/**
+ * Every prompt a step asks with, as it is asked today, for one fixed place
+ * (phase1349). They were built inside `versions.test.ts`, which holds each
+ * track's newest key to them; /review's Versions tab shows them too (owner
+ * 2026-12-27: 「具体的prompt可以做成一个点击才出现的悬浮框」), so they are built
+ * here and the test reads them. The place is made up: what is shown is the
+ * wording, not an ask that was sent.
+ */
+import { buildViewPrompt } from '@/lib/poi/photo-view';
 import { CURATOR_PROMPT } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
@@ -338,13 +339,10 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       ),
     ),
   tag: () => all(SYSTEM),
+  'tag.view': () => all(buildViewPrompt({ place: 'Mill Park', town: 'Milltown, GA' })),
   curate: () => all(CURATOR_PROMPT),
   'city.research': () =>
-    all(
-      buildCityResearchPrompt({ name: 'Milltown', state: 'GA', lat: 34, lng: -84 }, [
-        { city: 'Oldtown', opening: 'Oldtown began at a ferry.' },
-      ]),
-    ),
+    all(buildCityResearchPrompt({ name: 'Milltown', state: 'GA', lat: 34, lng: -84 })),
   'city.known': () =>
     all(
       buildCityKnownPrompt({ name: 'Milltown', state: 'GA' }),
@@ -598,6 +596,43 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'city.script': () =>
     all(
       cityScriptPrompt(cityAsk),
+      // Its photographs read for their views, and the opening the views chose.
+      cityScriptPrompt({
+        ...cityAsk,
+        places: cityPlaces.map((p) => ({
+          ...p,
+          photos: p.photos.map((ph) => ({
+            ...ph,
+            view: {
+              vantage: 'air' as const,
+              light: 'day' as const,
+              shows: 'town_centre' as const,
+              life: 'some' as const,
+              warped: false,
+              opens: 'strong' as const,
+            },
+          })),
+        })),
+        openingShot: { id: '2aaaaaaa', description: 'The square from the air.', place: 'Milltown' },
+      }),
+      // Told from the city's Facts, as every city that has them is.
+      cityScriptPrompt({
+        ...cityAsk,
+        living: [
+          {
+            side: 'good',
+            line: 'No town property tax on your home',
+            why: 'In 2025 Milltown charged $0 and Oldtown $272.10.',
+            source: 'https://www.milltown.example/tax',
+          },
+          {
+            side: 'watch',
+            line: 'Trucks crowd the Highway 53 exit',
+            why: 'The 2025 town plan says so.',
+            source: 'https://www.milltown.example/plan',
+          },
+        ],
+      }),
       // Nothing but the places; a draft sent back; a direction to follow beat by beat.
       cityScriptPrompt({
         ...cityAsk,
