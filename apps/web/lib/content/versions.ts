@@ -442,7 +442,7 @@ export const TRACKS = {
       {
         v: 2,
         key: '817cba8',
-        since: '2026-12-28T10:30',
+        since: '2026-12-28T18:00',
         en: 'Told from the city’s Facts. The writer is given what the city’s page prints of them, less what is still to come; at least half the lines tell one, each in the section it belongs to, and each line keeps the facts it rests on. Homes and Commute keep one line of figures each. A trade-off is told only as the catch of a good thing, two lines at most, never first or last. Line 1 is the city in one sentence, by research’s reading of it, never its population; the past only for what is left of it to see or use. Cards print a fact’s own figure first and no building’s square feet. Research’s hook, tone, opening and trade-offs are not given to the writer. A city with no facts yet is told as before.',
         zh: '按城市 Facts 来讲。写稿拿到页面上印的 Facts（还没发生的不给）；至少一半的句子讲 Fact，各进它该在的那一段，每句记下它讲的是哪条。住房和通勤各只留一句数字。不好的事只作为一件好事后面的代价来讲，全片最多两句，不放开头结尾。第一句用一句话说这座城是什么样（按调研的角度），不讲人口；过去只讲今天还看得到、用得上的。字卡优先印 Fact 里的数字，不印建筑面积。调研定的钩子、语气、开场和取舍不再给写稿。还没有 Facts 的城市照旧。',
       },
@@ -497,7 +497,7 @@ export const TRACKS = {
       },
       {
         v: 5,
-        since: '2026-12-28T10:30',
+        since: '2026-12-28T18:00',
         en: 'A Homes or Commute line that still holds one picture long takes more from its section’s own — other neighbourhoods’ houses, a road, a station or the city seen wide — and with none of those the town’s centre from outside: a tax or a bus has no place of its own to show.',
         zh: '住房或通勤的句子如果一张图还是停得太久，就从本段自己的图里再取：别的小区的房子、道路、车站、城市全景；都没有就用镇中心的外景。税、巴士这类事没有自己的地方可拍。',
       },
