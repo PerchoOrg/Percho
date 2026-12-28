@@ -69,6 +69,54 @@ const schoolSaid = (name: string): string =>
     .trim()
     .toLowerCase();
 
+/** Words that say where and nothing else: "It's in … County, near …". */
+const WHERE_WORDS = new Set(
+  `it it's its is sits lies you you're are in near the of and a an about just right part side edge
+  north south east west northeast northwest southeast southwest northern southern eastern western
+  county counties city limits inside outside between both from by miles mile unincorporated area
+  one two three four five six seven eight nine ten half georgia`.split(/\s+/),
+);
+const wordsOf = (text: string): string[] =>
+  (text.toLowerCase().match(/[a-z0-9][a-z0-9'’]*/g) ?? []).map((w) => w.replace(/['’]s$/, ''));
+
+/**
+ * A sentence that says where a place sits and nothing more: taken away the
+ * names the map gave, the place's own and the words of direction, nothing is
+ * left. "It's in Cherokee County, near Holly Springs and outside Canton."
+ * PURE.
+ */
+export function saysOnlyWhere(sentence: string, name: string, placed: PlacedByCode): boolean {
+  const names = new Set(
+    wordsOf(
+      [
+        name,
+        placed.county,
+        placed.addressCity,
+        placed.insideOther,
+        ...placed.near.map((n) => n.name),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ),
+  );
+  const said = wordsOf(sentence);
+  return said.length > 0 && said.every((w) => names.has(w) || WHERE_WORDS.has(w));
+}
+
+/** "At Great Sky in Canton, ...": a first line that opens on where the place is. PURE. */
+export const opensOnWhere = (line: string, name: string): boolean =>
+  new RegExp(
+    `^(?:at|in)\\s+(?:the\\s+)?${name.replace(/^the\s+/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
+    'i',
+  ).test(line.trim());
+
+/** "Outside Canton", "outside Buford's city limits": the limits said, not the side. PURE. */
+const saysOutside = (text: string, city: string): boolean =>
+  new RegExp(
+    `\\boutside\\s+(?:of\\s+)?(?:the\\s+city\\s+(?:limits\\s+)?of\\s+)?${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
+    'i',
+  ).test(text);
+
 /**
  * As long as a film of so many photos runs, unless a length was named: with
  * eighteen photos under twice the words, each stood still for five seconds and
@@ -228,7 +276,11 @@ ${hood}
 }${
   ask.placed
     ? `
-WHERE IT SITS, off the map. The viewer may be moving from another state and knows this place by its address alone. Say it ONCE, in one sentence of the first line: the county, and the one or two cities below that tell a stranger most, the nearest, and the one in its address when that is another. The picture then is still one of the film's own, so describe none of them.
+WHERE IT SITS, off the map. The viewer may be moving from another state and knows this place by its address alone. The sentence of the first line that names ${ask.name} also says, once and in passing, where it sits: the county, and the one or two cities below that tell a stranger most, the nearest, and the one in its address when that is another. It is a phrase inside that sentence, never a sentence of its own: "It's in Cherokee County, near Holly Springs" after the sentence that names the place is a label, not a line. Where it lies outside a city's limits, say which side of that city it is on ("east of Duluth"), not that it is "outside" it. The sentence begins with what it is about, never with "At ${ask.name}" or "In ${ask.name}": a film that opens on where it is sounds like every other. As these do, each in its own way; the words and the turn of the sentence are yours, not theirs:
+- Before Big Canoe, Samuel Weaver built two mills here in Pickens County, near Nelson.
+- Tuxedo Park began with summer estates along West Paces Ferry Road, in Fulton County near Brookhaven.
+- Chastain Park, in Sandy Springs in Fulton County, is wooded streets wrapped around a city park.
+The picture then is still one of the film's own, so describe none of the cities.
 ${placedLines(ask.placed)}
 ${PLACED_RULE}
 `
@@ -256,7 +308,7 @@ THE LINES
       : ''
   }
 - Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver([{}])} words at most, so nearly every line runs over two or more.
-- THE FIRST LINE names ${ask.name}, over the first pictures, and is two sentences at most${ask.placed ? ', one of them saying where it sits' : ''}. It opens on something a buyer is glad of.${
+- THE FIRST LINE names ${ask.name}, over the first pictures, and is two sentences at most${ask.placed ? '; the one that names it says, in passing, where it sits' : ''}. It opens on something a buyer is glad of.${
     schools.length
       ? `\n- THE SCHOOLS on screen are ${schools.join(', ')}: each is named as it comes on${parts.length ? ', the part in one line or two' : ''}.${ask.unseenSchools.length ? ` ${ask.unseenSchools.join(', ')}, which no picture shows, ${ask.unseenSchools.length > 1 ? 'are' : 'is'} named there too and nowhere else, so that the schools are told together, in the order a child goes through them.` : ''}`
       : ''
@@ -409,6 +461,22 @@ export function readRetell(
       problems.push(`the first line does not say ${county} County`);
     problems.push(...wrongWay(opening, ask.placed.near));
     if (/\bminutes?\b/i.test(opening)) problems.push('the first line says minutes: miles, or none');
+    const label = opening
+      .split(/(?<=[.!?])\s+/)
+      .find((sentence) => saysOnlyWhere(sentence, ask.name, ask.placed as PlacedByCode));
+    if (label)
+      problems.push(
+        `the first line says where it sits in a sentence of its own ("${label}"): say it in passing, inside the sentence that names ${ask.name}`,
+      );
+    if (opensOnWhere(opening, ask.name))
+      problems.push(
+        `the first line begins "${opening.split(/[,.]/)[0]}": begin with what it is about`,
+      );
+    const city = ask.placed.addressCity;
+    if (city && ask.placed.insideAddressCity === false && saysOutside(opening, city))
+      problems.push(
+        `the first line says it is outside ${city}: say which side of ${city} it lies on`,
+      );
   }
   problems.push(
     ...unbalanced(
