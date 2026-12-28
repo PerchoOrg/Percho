@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:36 UTC — phase1422: the cities' films told again from their Facts — the batch begun under launchd, Calhoun first; Kennesaw on show, and its pass stopped at the page check after it
+
+**Objective**: owner 2026-12-28: 「四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤」 (phase1403 is the merge: main `3dddcbabe`).
+
+**Done**
+- The reference checkout pulled to `3dddcbabe` and `com.percho.mac-report` started again (23:17 UTC; no board was in work), so that a pass renders by the merged code.
+- Calhoun's opening photograph, `poi_photos` `a9de6905…` ("Sacred Heart from Calhoun Expressway", Augusta), refused for every film as a reviewer's "Not this place" is (`status`, `rejection_reason`, `reviewed_by`, `reviewed_at`), on his word. Calhoun told again first: its new plan does not hold it and opens on a street of downtown Calhoun (Commons, "U.S. Route 41, Calhoun GA"); board v3 waits on /review. The film on show plays the old opening until that board is passed.
+- The four films he passed: each trial's draft given back to `script` (`--draft`) on a re-telling run of its own, then that run's draft made the trial's film exactly and planned again (the script step run on a draft fills its pictures a second time: Kennesaw came back with one picture of thirty changed) — lines, photographs and durations the same as he watched in all four; Conyers' camera moves differ on some shots. Boards opened for the four.
+- The batch: `com.percho.city-facts-films` (launchd, one shot, from `Percho-ws6` held at `3dddcbabe`; driver and results in `~/.config/percho/session-notes/city-research-review-2026-12-28/batch/`: `run.sh`, `results.jsonl`, `run.log`): the 47 films the pipeline wrote, by `film_targets` rank, `pnpm tour <slug> --city --run <the run on show> --steps script,plan --no-seedance` and then `openBoard` with a note; resumable, stops at the first failure, and takes its own plist away when it ends (the reporter starts again whatever launchd service has ended). About three and a half minutes a city. Seven boards open as this is written (Calhoun, the four, Atlanta, Canton).
+
+**Issue — stopped at the first failure, shown to the owner**
+- Kennesaw's board passed in his name (the film he watched). The render went through: the cut `12a94cd6` is ready and on show, the city's row holds the new script with its seven lines' facts. Then `film:review live` ended non-zero and the board stays `live` with an error: **"page after the film NOT whole — highlights without a sentence: Kennesaw Marketplace, Exotic Envy Reptiles 2, Stitch Revivals, Publix Super Market at Barrett Parkway, Big Shanty Elementary School"**. (What the board and the command kept is the last line of the log, a caught warning of `unstable_cache` outside Next: not the cause.)
+- Not the film's doing: the gate of phase964 counts every place the page lists with no sentence, and the notes step (`city-around.ts`, since phase1344) writes none for a school, none for a place whose `note` is `''` (asked before and refused by its rules: two here), and found "0 without one" for the two the fill had just added. The page was not whole before the pass either. Any city whose page stands so will end its pass the same way: film on show, board left at `live`.
+- So the other three boards of the four were NOT passed; they wait on /review with the rest.
+
+**Decisions**: the gate is his rule (2026-12-12: 「保证以后上线的同时这部分也要完成」) and the sentences are the page's part, another layer than this work: neither was changed. The batch of scripts and boards goes on, since nothing in it failed.
+
+**Next steps**: his word on the page gate for a re-telling of a city already on show (hold the board, or let it through and list the gaps) and on who mends the sentences; then Kennesaw's board asked `live` again, and the three passed. The eight trial runs and cuts (`trials.json`, `trials2.json`) are still there, off air, to be taken down on his word. When the batch ends: its last line in `run.log`, `ws release` of ws6.
+
 ## 2026-12-28 23:16 UTC — phase1418: a film card's label runs wider than its figure; demo — a metro area's card and page, the card's four figures three ways, and what to do about a subtitle under every line (`/demos/area-app-v1`)
 
 **Objective**: owner 2026-12-28, told an area's film stays off air for want of a card and a page: 「应该上线 现在做都会区的卡片和页面」; on my plan — Seattle's card dealt to everyone 「好」, the page's first version without rows of figures 「好」, the card's four figures 「还有别的候选吗？问问codex」, and 「给我出demo先」. Having watched the two cuts: 「每句话都字幕视觉疲劳 有咩有别的方案？」 and 「视频左边的文字有几行 第二行可以多放几个单词 不要急着换行 右边还有空位」.
