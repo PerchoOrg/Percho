@@ -721,6 +721,15 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
             photos: [photo('1aaaaaaa', 'Mill Park'), photo('1bbbbbbb', 'Mill Park', 0.8)],
           },
         ],
+        page: [
+          {
+            chapter: 'living',
+            side: 'watch',
+            line: '47 days a year reach 90°F',
+            why: 'Most fall between June and September.',
+            source: 'ncei.noaa.gov',
+          },
+        ],
       }),
     ),
 };

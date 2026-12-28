@@ -22,7 +22,12 @@
  *     publisher's rank, never a district under the state's figure;
  *   · work is the commute chapter's first line (「就业有写到吗？」) and the
  *     weather has two of Life's three (「留在life里」, weighing more): fourteen
- *     lines since phase1407, twelve before.
+ *     lines since phase1407, twelve before;
+ *   · the area's own Facts are among what it is written from (2026-12-28:
+ *     「现在结合research 和facts 给我出编排和旁白」): what its page prints under
+ *     Good to know and Trade-off, each already held against its source, is put
+ *     to the writer by chapter (`areaPageFacts`). A trade-off is said only
+ *     where a chapter's own question is about it — the page has the rest.
  *
  * One draft, as a city's script (a second only when the call itself fails);
  * what the rules find is kept as notes, never a refusal. The writer is the
@@ -39,6 +44,8 @@ import { jsonIn } from '@/lib/cities/ask';
 import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/cities/chapters';
 import { type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
+import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
+import type { AreaFactTopic } from '@/lib/communities/wider-facts';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
 import { showsAChain } from '@/lib/poi/chains';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
@@ -67,6 +74,53 @@ export const PLACE_PICTURES = 3;
 /** A film runs to here and no further — under two minutes: a line of its longest chapter is left out past it. */
 const MAX_FILM_S = 120;
 const ATTEMPTS = 2;
+
+/** A fact of the area's page as the writer is given it, under the chapter its group belongs to. */
+export interface AreaPageFact {
+  chapter: AreaChapter;
+  side: 'good' | 'watch';
+  line: string;
+  why: string;
+  /** The site of the page that says it: what a card names as its source. */
+  source: string;
+}
+
+/** The film's chapter each group of the page's Facts is told in. */
+const CHAPTER_OF_TOPIC: Record<AreaFactTopic, AreaChapter> = {
+  sides: 'where',
+  schools: 'where',
+  homes: 'budget',
+  work: 'commute',
+  'getting-about': 'commute',
+  costs: 'costs',
+  weather: 'living',
+  life: 'living',
+};
+
+/**
+ * What the area's page prints of its newest answer, by the film's chapters:
+ * the facts in plain words that are in a group, not left off the page and not
+ * marked by a reviewer. PURE.
+ */
+export function areaPageFacts(rows: readonly AnyFactRow[]): AreaPageFact[] {
+  return newestAnswer(rows)
+    .filter((r) => r.topic && r.left_out === null && !r.dropped_at && r.plain_line && r.plain_why)
+    .sort((a, b) => (a.side === b.side ? a.place - b.place : a.side === 'good' ? -1 : 1))
+    .map((r) => ({
+      chapter: CHAPTER_OF_TOPIC[r.topic as AreaFactTopic],
+      side: (r.plain_side ?? r.side) as 'good' | 'watch',
+      line: r.plain_line as string,
+      why: r.plain_why as string,
+      source: r.source.replace(/^https?:\/\/(?:www\.)?/, '').split('/')[0] ?? '',
+    }));
+}
+
+/** A page's fact as a fact a line's figures are held to. */
+const asFact = (f: AreaPageFact) => ({
+  chapter: f.chapter,
+  fact: `${f.line}. ${f.why}`,
+  source: f.source,
+});
 
 export interface AreaScriptPlace {
   name: string;
@@ -270,8 +324,24 @@ export function areaScriptPrompt(input: {
   state: string;
   research: AreaResearch;
   places: readonly AreaScriptPlace[];
+  /** The Facts of the area's page (`areaPageFacts`): none for an area not asked yet. */
+  page?: readonly AreaPageFact[];
 }): string {
   const { area, research, places } = input;
+  const page = input.page ?? [];
+  const onPage = page.length
+    ? `
+
+WHAT THE AREA'S PAGE SAYS — its Facts, by chapter
+These are printed on the area's page under Good to know (+) and Trade-off (−), each already read against its source. The film is written from both: FACTS gives each chapter its figures, and these say what living here is like beyond them. In at least four of the five chapters, one line carries something of these that FACTS does not have, in the place the chapter's telling gives it. A figure in one may be said, with its card, as a figure of FACTS may. The film is not a list of drawbacks — the page has them: a − is said only where a chapter's own question is about it (the summer's heat, the drive to work, a tax), plainly and once.
+${AREA_FILM_CHAPTERS.map(
+  (c) =>
+    `${c}:\n${page
+      .filter((f) => f.chapter === c)
+      .map((f) => `  ${f.side === 'good' ? '+' : '−'} ${f.line} — ${f.why} (${f.source})`)
+      .join('\n')}`,
+).join('\n')}`
+    : '';
   const sections = AREA_FILM_SECTIONS.map((s) => `${s.chapters[0]} ("${s.label}")`).join(', ');
   // The schools' figures are facts of "where": how they are run, the state's, then each district's, highest first.
   const told = [...research.facts, ...schoolFacts(research.schools)];
@@ -357,7 +427,7 @@ THE PARTS OF THE AREA
 ${parts}
 
 FACTS
-${facts}
+${facts}${onPage}
 
 PLACES AND THEIR PHOTOGRAPHS
 ${offered}
@@ -502,7 +572,9 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
     ...(p.rejected ? { rejected: p.rejected } : {}),
   }));
   const state = area.state ?? 'GA';
-  const prompt = areaScriptPrompt({ area: area.name, state, research, places });
+  // What the area's page prints, where it was asked: the film is written from the research and from these.
+  const page = areaPageFacts(await readFactsOf(sb as never, 'area', run.entity_id));
+  const prompt = areaScriptPrompt({ area: area.name, state, research, places, page });
 
   let callError: string | null = null;
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
@@ -569,9 +641,11 @@ export async function runAreaScript(sb: TourDb, run: RunRow) {
     const cut = buildCityFilm({ profile: data, photos: filmPhotos });
     notes.push(
       ...cut.problems,
-      ...unknownFigures(lines, [...research.facts, ...schoolFacts(research.schools)]).map(
-        (n) => `a figure the facts do not hold: ${n}`,
-      ),
+      ...unknownFigures(lines, [
+        ...research.facts,
+        ...schoolFacts(research.schools),
+        ...page.map(asFact),
+      ]).map((n) => `a figure the facts do not hold: ${n}`),
     );
     if (notes.length > 0) console.warn(`[script] notes: ${notes.join(' | ')}`);
     const summary = {
