@@ -198,11 +198,12 @@ export const PARTS: readonly Part[] = [
     zh: '读图补充：从哪拍、什么光、拍的是什么',
     makers: ['photo-model'],
     layer: 'pictures',
-    // Read where it is needed, of the photographs a city's writer is offered,
-    // and kept on the photograph: the read stamps itself (`city-script.ts`).
+    // Read where it is needed, of the photographs a city's writer is offered
+    // and of those that would play as a new community film's own, and kept on
+    // the photograph: the read stamps itself (`city-script.ts`, `plan.ts`).
     selfStamped: true,
     at: {
-      community: null,
+      community: { steps: ['plan'], start: 'queue', tracks: ['tag.elsewhere'], stamps: {} },
       city: { steps: ['script'], start: 'run', tracks: ['tag.view'], stamps: {} },
       area: null,
     },
@@ -250,13 +251,15 @@ export const PARTS: readonly Part[] = [
     key: 'plan',
     en: 'The board: which pictures, in what order',
     zh: '编排：选图、顺序',
-    makers: ['code', 'photo-model'],
+    makers: ['code', 'codex', 'photo-model'],
     layer: 'pictures',
     at: {
       community: {
         steps: ['plan'],
         start: 'queue',
-        tracks: ['plan.rules', 'curate'],
+        tracks: ['plan.rules', 'pictures.pick', 'curate'],
+        // The choice is stamped where it is asked: a send-back's plan asks for none.
+        stamps: { plan: ['plan.rules', 'curate'] },
       },
       city: {
         steps: ['plan'],
@@ -279,18 +282,11 @@ export const PARTS: readonly Part[] = [
     at: {
       // Stamped where each is written (`plan.ts`, `retell.ts`, `opening-where.ts`, `place-facts.ts`,
       // `trim-film-shops.ts`), not by the step: a `plan` that keeps its lines
-      // writes none, and a told film's script is not a narrated film's.
+      // writes none, and a told film's lines are not a narrated film's.
       community: {
         steps: ['plan', 'retell', 'where'],
         start: 'queue',
-        tracks: [
-          'place.facts',
-          'lines.told',
-          'lines.narration',
-          'lines.retell',
-          'lines.where',
-          'lines.without',
-        ],
+        tracks: ['place.facts', 'lines.narration', 'lines.retell', 'lines.where', 'lines.without'],
         stamps: {},
       },
       // `story` is by name only: a film's direction, out of the run of steps since phase896.

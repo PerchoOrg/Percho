@@ -101,15 +101,11 @@ const OF_A_FILM = new Set<string>(
 
 /**
  * The ways a community film's lines are written, one of which wrote a film's:
- * told new, told again over its photographs, or a line a section. A film on
+ * told over its photographs, or a line a section. A film on
  * show stands on the one its own run was last written by, and on no other: a
  * film told again counted, until phase1390, as told by an old script too.
  */
-const WRITES_LINES: ReadonlySet<string> = new Set([
-  'lines.told',
-  'lines.retell',
-  'lines.narration',
-]);
+const WRITES_LINES: ReadonlySet<string> = new Set(['lines.retell', 'lines.narration']);
 
 interface Stamp {
   level: Level;

@@ -44,7 +44,7 @@ code.
 | 6 | Reading each photograph as it comes in | photo model | `tag` | `tag` | `tag` | pictures |
 | 7 | More pictures searched for; one scene once | Codex, Maps | — | `shots` `fingerprint` | `fingerprint` | pictures |
 | 8 | Places around, each with a sentence | Maps, Codex | `around` | `page` | — | page |
-| 9 | The board: which pictures, in what order | rules, photo model | `plan` | `plan` | `plan` | pictures |
+| 9 | The board: which pictures, in what order | rules, Codex, photo model | `plan` | `plan` | `plan` | pictures |
 | 10 | The lines: narration and cards | Codex | `plan`, `retell` | `script`, `cards`, `section` | `script` | lines |
 | ★ | The board is reviewed on /review | a person | | | | |
 | 11 | Each photograph made a shot | the Mac | `generate` | `generate` | `generate` | pictures |
@@ -66,7 +66,17 @@ outside before a room and light before dark. A city's research finds the
 places and the direction and no longer the telling: the same version 1, a
 wording of it.
 
-A community's told film is written from its Facts (phase1347):
+A new community film's photographs are settled before a word of it is written
+(phase1419), as a city's never are and a film told again always were. `plan`
+offers a place's strong pictures less the upright, the rooms and the dark ones
+where it has three better (`plainest`), and less what came with a home for sale
+and shows the town (`elsewhere.ts`); one ask chooses among them
+(`pick-pictures.ts`); they are put together by kind (`regroup`); the places
+shown are looked up, no others; and the lines are written over them by the
+prompt a film on show is told again by (`tellOver`). A film sent back on
+/review has the marked pictures swapped and is told the same way.
+
+It is written from its Facts (phase1347):
 `plan` reads `community_facts` as they stand that day — the newest answer, less
 what a reviewer marked and what is still to come (`tour-steps/own-facts.ts`) —
 and each line keeps the facts it rests on (`narration.segments[].facts`). It is

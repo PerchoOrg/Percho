@@ -19,7 +19,11 @@
 import { stamp } from '@/lib/content/stamps';
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { filmKind, regroup } from '../tour-orchestrator/film-kind';
-import { buildSections, voiceForCommunity } from '../tour-orchestrator/narration';
+import {
+  type NarrationResult,
+  buildSections,
+  voiceForCommunity,
+} from '../tour-orchestrator/narration';
 import { type FilmFacts, forTheBuyer, isStory } from '../tour-orchestrator/place-facts';
 import {
   type RetellAsk,
@@ -31,12 +35,12 @@ import {
 import { onScreenS } from '../tour-orchestrator/scheduler';
 import {
   type Telling,
-  isInTown,
   isWhole,
   mustKnow,
   namedTelling,
   tellingForCommunity,
 } from '../tour-orchestrator/telling';
+import { withoutPaperwork } from '../tour-orchestrator/told-script';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
 import { whereFacts } from './opening-where';
@@ -66,27 +70,33 @@ interface FilmShot {
   clip_s?: number;
 }
 
-export async function runRetell(
+/** How a film is told over its photographs. */
+interface TellOpts {
+  /** `neighbor`, `guide` or `one-story`; else the one its facts ask for. */
+  telling?: Telling | null;
+  /** Lines written for this film before, to keep where they fit. */
+  liked?: readonly string[];
+  /** The film's present first sentence, to stay. */
+  opening?: string;
+  /** The same pictures put together by kind (`regroup`) before they are told. */
+  regroup?: boolean;
+  /** The voice it is spoken in already. */
+  voice?: string;
+}
+
+/**
+ * The lines of a community's film, written over these photographs: a film on
+ * show told again (`runRetell`), one whose photographs a reviewer swapped, and
+ * a new one whose photographs are just chosen (`tellFilm`, phase1419) — one
+ * prompt for all three. Nothing is saved but what the map says of where the
+ * community sits. Null when no script came back.
+ */
+export async function tellOver<S extends FilmShot>(
   sb: TourDb,
   run: RunRow,
-  opts: {
-    /** `neighbor`, `guide` or `one-story`; else the one its facts ask for. */
-    telling?: Telling | null;
-    /** Lines written for this film before, to keep where they fit. */
-    liked?: readonly string[];
-    /** The film's present first sentence stays. */
-    keepOpening?: boolean;
-    /** The same pictures put together by kind (`regroup`) before they are told. */
-    regroup?: boolean;
-  } = {},
+  asCut: readonly S[],
+  opts: TellOpts = {},
 ) {
-  const step = run.step_results.photos as unknown as
-    | { shots?: FilmShot[]; narration?: { voice?: string; segments?: Array<{ text?: string }> } }
-    | undefined;
-  const asCut = step?.shots ?? [];
-  if (run.scope.kind !== 'community' || asCut.length === 0) {
-    return { error: 'no_film', message: 'this run holds no community film to retell' };
-  }
   const photoIds = asCut.map((s) => s.photo_id);
   const outside = [
     ...new Set(asCut.filter((s) => s.bucket !== 'amenities').map((s) => s.poi_id ?? '')),
@@ -108,6 +118,7 @@ export async function runRetell(
         whereFacts(sb, run.entity_id),
     ]);
   if (!community) throw new Error('no such community');
+  if (!run.step_results.where_facts) await saveStep(sb, run, 'where_facts', { facts: where });
   const seenOf = new Map(
     (photos ?? []).map((p) => [
       p.id,
@@ -139,8 +150,10 @@ export async function runRetell(
   const why = researchedWhy(
     (run.step_results.agent_research as { agents?: Record<string, unknown> } | undefined)?.agents,
   );
+  // Its owner let it have a film with no picture of itself: its paperwork is not told over others' places.
+  const unseen = !film.some((s) => s.bucket === 'amenities');
   const facts: FilmFacts = {
-    neighborhood: kept?.neighborhood ?? [],
+    neighborhood: unseen ? withoutPaperwork(kept?.neighborhood ?? []) : (kept?.neighborhood ?? []),
     places: Object.fromEntries(
       outside.flatMap((id) => {
         const said = why.get(placeKey(poiOf.get(id)?.display_name ?? ''));
@@ -152,24 +165,22 @@ export async function runRetell(
       }),
     ),
   };
-  // Its photos keep their order, so an in-town telling, which is an order, cannot be given it.
   const named = opts.telling ?? namedTelling(run.step_results);
   const city = await cityTellings(sb, run.entity_id);
-  const picked =
-    named && !isInTown(named)
-      ? null
-      : tellingForCommunity({
-          // Where nothing was looked up for the film, its Facts are what there is to tell.
-          stories:
-            facts.neighborhood.filter(isStory).length ||
-            own.filter((f) => f.side === 'good').length,
-          own: new Set(
-            film
-              .filter((s) => s.bucket === 'amenities' && !isWhole(s.label ?? s.poi_name ?? ''))
-              .map((s) => s.label ?? s.poi_name),
-          ).size,
-          used: city.used,
-        });
+  const picked = named
+    ? null
+    : tellingForCommunity({
+        // Where nothing was looked up for the film, its Facts are what there is to tell.
+        stories:
+          facts.neighborhood.filter(isStory).length || own.filter((f) => f.side === 'good').length,
+        own: new Set(
+          film
+            .filter((s) => s.bucket === 'amenities' && !isWhole(s.label ?? s.poi_name ?? ''))
+            .map((s) => s.label ?? s.poi_name),
+        ).size,
+        unseen,
+        used: city.used,
+      });
   const telling = picked?.key ?? (named as Telling);
   const ask: RetellAsk = {
     ...community,
@@ -193,7 +204,7 @@ export async function runRetell(
     seconds: namedSeconds(run.step_results) ?? retellSeconds(film.length),
     year: new Date().getFullYear(),
     unseenSchools: (await unseenSchoolsOf(sb, run.entity_id, outside)).map((s) => s.name),
-    ...(opts.keepOpening ? { opening: step?.narration?.segments?.[0]?.text } : {}),
+    ...(opts.opening ? { opening: opts.opening } : {}),
     ...(opts.liked?.length ? { liked: opts.liked } : {}),
   };
   const best = await scripted(
@@ -202,12 +213,12 @@ export async function runRetell(
     (last) => retellPrompt(ask, last),
     (text) => readRetell(text, ask),
   );
-  if (!best) return { error: 'narration_failed', message: 'no script came back — retell again' };
+  if (!best) return null;
   await stamp(sb, stampOf(run), ['lines.retell']);
 
   const timed = laidShots(shots, best.lines);
   const sections = buildSections(timed, TOUR_XFADE_S, true);
-  const narration = {
+  const narration: NarrationResult = {
     ok: true,
     sections,
     segments: best.lines.flatMap((line, i) => {
@@ -230,33 +241,57 @@ export async function runRetell(
         },
       ];
     }),
-    voice:
-      step?.narration?.voice ?? voiceForCommunity(run.entity_id, [], community.narration_voice),
+    voice: opts.voice ?? voiceForCommunity(run.entity_id, [], community.narration_voice),
     angles: [],
     warnings: best.problems,
   };
-  const chosen = picked?.why ?? 'named for this film';
-  await saveStep(sb, run, 'photos', {
-    ...step,
+  return {
     shots: timed,
     narration,
-    // `retold`: a send-back of this film swaps the marked photos and is told again
-    // (`run-community-tour.ts`, the plan step with `--keep-board`).
+    picked,
     story: {
       key: telling,
-      why: chosen,
+      why: picked?.why ?? 'named for this film',
       ...(best.theme ? { theme: best.theme } : {}),
+      // A send-back of this film swaps the marked photos and is told again (`plan.ts`).
       retold: { regroup: Boolean(opts.regroup) },
     },
+  };
+}
+
+export async function runRetell(
+  sb: TourDb,
+  run: RunRow,
+  opts: Omit<TellOpts, 'opening' | 'voice'> & {
+    /** The film's present first sentence stays. */
+    keepOpening?: boolean;
+  } = {},
+) {
+  const step = run.step_results.photos as unknown as
+    | { shots?: FilmShot[]; narration?: { voice?: string; segments?: Array<{ text?: string }> } }
+    | undefined;
+  const asCut = step?.shots ?? [];
+  if (run.scope.kind !== 'community' || asCut.length === 0) {
+    return { error: 'no_film', message: 'this run holds no community film to retell' };
+  }
+  const { keepOpening, ...how } = opts;
+  const opening = keepOpening ? step?.narration?.segments?.[0]?.text : undefined;
+  const voice = step?.narration?.voice;
+  const told = await tellOver(sb, run, asCut, {
+    ...how,
+    ...(opening ? { opening } : {}),
+    ...(voice ? { voice } : {}),
   });
+  if (!told) return { error: 'narration_failed', message: 'no script came back — retell again' };
+  const { shots, narration, picked, story } = told;
+  await saveStep(sb, run, 'photos', { ...step, shots, narration, story });
   if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
-  if (!run.step_results.where_facts) await saveStep(sb, run, 'where_facts', { facts: where });
   return {
     ok: true,
-    told: { key: telling, why: chosen, theme: best.theme ?? null },
-    shots: timed.length,
-    seconds: Number(onScreenS(timed.map((s) => s.duration_s)).toFixed(1)),
+    told: { key: story.key, why: story.why, theme: story.theme ?? null },
+    shots: shots.length,
+    seconds: Number(onScreenS(shots.map((s) => s.duration_s)).toFixed(1)),
     lines: narration.segments.length,
-    warnings: best.problems,
+    warnings: narration.warnings,
   };
 }

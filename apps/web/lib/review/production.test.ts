@@ -56,7 +56,7 @@ describe('which version each place stands on', () => {
     const lines = (over: Record<string, unknown>) => stamp({ version: 1, ...over });
     const { census: counts, shown } = census(
       [
-        lines({ track: 'lines.told', version: 0, run_id: 'first' }),
+        lines({ track: 'lines.narration', version: 0, run_id: 'first' }),
         lines({
           track: 'lines.retell',
           run_id: 'copy',
@@ -65,7 +65,7 @@ describe('which version each place stands on', () => {
         // Told again on a board that waits: not what is on show.
         lines({
           place_id: 'b',
-          track: 'lines.told',
+          track: 'lines.narration',
           version: 0,
           run_id: 'b-first',
         }),
@@ -77,8 +77,8 @@ describe('which version each place stands on', () => {
       ]),
     );
     expect(shown['community:a']).toEqual({ 'lines.retell': 1 });
-    expect(shown['community:b']).toEqual({ 'lines.told': 0 });
-    expect(counts['lines.told']).toEqual([{ v: 0, all: 2, show: 1 }]);
+    expect(shown['community:b']).toEqual({ 'lines.narration': 0 });
+    expect(counts['lines.narration']).toEqual([{ v: 0, all: 2, show: 1 }]);
     expect(counts['lines.retell']).toEqual([{ v: 1, all: 2, show: 1 }]);
   });
 

@@ -38,6 +38,8 @@ const NOT_WORDS: Record<string, string> = {
   'apps/web/lib/poi/vision-tagger.ts': 'reads a photograph as it comes in',
   'apps/web/lib/poi/tour-orchestrator/curator.ts': 'reads a photograph as it reaches a film',
   'apps/web/lib/poi/subject-box.ts': 'finds a photograph’s subject',
+  'apps/web/lib/poi/tour-steps/elsewhere.ts':
+    'reads whether a photograph filed as the community’s own shows another place',
   'apps/web/lib/poi/tour-steps/views.ts':
     'reads where a photograph was taken from and what it is of',
   'apps/web/lib/poi/name-sign.ts': 'finds the frame of a video that reads a name',

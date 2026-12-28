@@ -17,11 +17,15 @@ import { growShots, keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
 import { stampedOf } from '../stamped-photos';
-import { filmKind } from '../tour-orchestrator/film-kind';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
-import type { NarrationResult, StandingScript } from '../tour-orchestrator/narration';
-import { type FilmFacts, forTheBuyer, isStory } from '../tour-orchestrator/place-facts';
+import type { StandingScript } from '../tour-orchestrator/narration';
+import {
+  type PickAsk,
+  type Picked,
+  pickPrompt,
+  readPicks,
+} from '../tour-orchestrator/pick-pictures';
 import { COMMUNITY_SEEDANCE_MAX_CLIPS } from '../tour-orchestrator/scheduler';
 import {
   TELLING_MIN_NEAR,
@@ -30,32 +34,19 @@ import {
   type Telling,
   aboutPlace,
   isComplex,
-  isInTown,
   isPrivateAmenity,
   namedTelling,
   tellingBrief,
-  tellingForCommunity,
-  tellingForNeighborhood,
-  tellingHint,
   tellingPlaces,
   tellingSeconds,
   tellingStops,
-  tellingVoice,
 } from '../tour-orchestrator/telling';
 import {
   PLACE_PICTURES,
-  type ScriptAsk,
   TOLD_STILL_MAX_S,
-  type ToldScript,
-  fillLines,
   fillTold,
   filmPictures,
   keepStops,
-  readScript,
-  scriptPrompt,
-  toldSeconds,
-  toldShots,
-  withoutPaperwork,
 } from '../tour-orchestrator/told-script';
 import { tourPoiSet } from '../tour-poi-set';
 import { planCityFilm } from './city-plan';
@@ -84,7 +75,6 @@ import { factsFor, factsOn } from './place-facts';
 import { cityTablesOf, filmedAsCity, idColumnOf, poisTableOf } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type LiveOpener, asFootage, computeFinalShots, madeClips, plannedShots } from './shots';
-import { whereItSits } from './where-it-sits';
 
 /**
  * `plan` step — the shot list, run AFTER the owner's photo review.
@@ -361,15 +351,10 @@ async function planFilm(
       .in('id', outsideIds.slice(i, i + 100));
     for (const row of named ?? []) nameByPoiId.set(row.id, row.display_name);
   }
-  // An in-town neighborhood told by a day, a month or a walk (`telling.ts`): its
-  // film is what can be reached on foot, the neighborhood being the act.
+  // A film told from facts, over photographs chosen first (`tellFilm`): every new
+  // community film, on the Mac, where its facts are looked up. Which of the
+  // three ways it is told is settled once they are in (`tellOver`).
   let telling = run.scope.kind === 'community' ? namedTelling(run.step_results) : null;
-  // No way named: one of the six is chosen for it (phase1175), on the Mac, where
-  // the facts are looked up. An in-town neighborhood is told by what lies in
-  // walking distance of it, and that is settled here, before the cut; which of
-  // the other three a community gets is settled once its facts are in
-  // (`tellFilm`), `neighbor` standing in till then.
-  let picked: { key: Telling; why: string } | null = null;
   const choosing =
     !telling &&
     run.scope.kind === 'community' &&
@@ -378,29 +363,18 @@ async function planFilm(
     !opts.keepLines &&
     !opts.fill &&
     !process.env.VERCEL;
-  const city =
-    choosing || (telling && !keep && !opts.fill) ? await cityTellings(sb, run.entity_id) : null;
-  if (choosing) {
-    const within = (metres: number) =>
-      outsideIds.filter((id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= metres);
-    const walkable = within(TELLING_REACH_M);
-    if (
-      within(TELLING_NEAR_M).length >= TELLING_MIN_NEAR &&
-      (await isPlainNeighborhood(sb, run.entity_id))
-    ) {
-      picked = tellingForNeighborhood({
-        walkable: walkable.length,
-        evenings: walkable.filter((id) =>
-          ['dining', 'nightlife'].includes(bucketByPoiId.get(id) ?? ''),
-        ).length,
-        used: city?.used ?? {},
-      });
-      telling = picked.key;
-    } else {
-      telling = 'neighbor';
-    }
-  }
-  const inTown = isInTown(telling);
+  if (choosing) telling = 'neighbor';
+  // An in-town neighborhood shows what can be reached on foot, the
+  // neighborhood being the act; it is told as any other film is (owner
+  // 2026-12-28, of the day, the month and the walk it was told by until then:
+  // 「统一 全部和在线的统一」).
+  const inTown =
+    telling !== null &&
+    !spotlightId &&
+    outsideIds.filter(
+      (id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= TELLING_NEAR_M,
+    ).length >= TELLING_MIN_NEAR &&
+    (await isPlainNeighborhood(sb, run.entity_id));
   const notOurs = inTown ? await notTheNeighborhood(sb, amenityIds) : null;
   if (notOurs) amenityIds = amenityIds.filter((id) => !notOurs.places.has(id));
   const surrounding = preferNearPois({
@@ -540,6 +514,24 @@ async function planFilm(
   const story = await storyFor(sb, run, links, amenityIds);
   const lead = story?.lead ?? [];
 
+  // What came with the homes for sale as the community's own and is the town's
+  // (`elsewhere.ts`): asked of a new film's candidates, once a photograph.
+  if (telling && !keep && !opts.fill && !process.env.VERCEL) {
+    const { data: of } = await sb
+      .from('communities')
+      .select('name, city, state')
+      .eq('id', run.entity_id)
+      .single();
+    if (of && amenityIds.length > 0) {
+      const { readElsewhereOf } = await import('./elsewhere');
+      const asked = await readElsewhereOf(sb, amenityIds, of);
+      if (asked.read > 0) {
+        console.warn(`  own photos: ${asked.elsewhere} of ${asked.read} read show another place`);
+        await stamp(sb, stampOf(run), ['tag.elsewhere']);
+      }
+    }
+  }
+
   const liveOpener = await liveOpenerOf(sb, run);
   // Google photos found to carry a stock photo's mark (`hasStampMark`).
   const stamped = new Set<string>();
@@ -678,15 +670,6 @@ async function planFilm(
     cutPoiIds = [...new Set([...cutPoiIds, ...plannedShots(run).map((sh) => sh.poi_id)])];
   }
   if (telling) computed = await compute(cutPoiIds, true);
-  // A walk is told in minutes by the streets, so it is ordered by them too.
-  const walk =
-    telling === 'on-foot'
-      ? await walkFromCentre(
-          sb,
-          run,
-          (computed.shots as Array<{ poi_id?: string | null }>).map((sh) => sh.poi_id ?? ''),
-        )
-      : null;
   // No film without the community in it (owner 2026-11-22). The rule was the
   // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
   // shots were a shopping centre's page banners, and with those gone the cut
@@ -699,19 +682,7 @@ async function planFilm(
     (computed.shots as Array<{ bucket?: string | null }>).filter((sh) => sh.bucket === 'amenities')
       .length;
   const withoutFootage = async () => {
-    if (inTown) {
-      const near = new Set(
-        (computed.shots as Array<{ poi_id?: string | null }>)
-          .map((sh) => sh.poi_id ?? '')
-          .filter((id) => (distanceByPoiId.get(id) ?? Number.POSITIVE_INFINITY) <= TELLING_NEAR_M),
-      );
-      if (near.size < TELLING_MIN_NEAR) {
-        return {
-          error: 'no_community_footage',
-          message: `only ${near.size} place(s) shown within half a mile — the neighborhood itself is not in the film`,
-        };
-      }
-    } else if (ownShotsOf() === 0 && !(await filmWithoutOwnFootage(sb, run.entity_id))) {
+    if (ownShotsOf() === 0 && !(await filmWithoutOwnFootage(sb, run.entity_id))) {
       return {
         error: 'no_community_footage',
         message:
@@ -725,13 +696,11 @@ async function planFilm(
   const nothingOfIt = telling && !keep ? await withoutFootage() : null;
   if (nothingOfIt) return nothingOfIt;
 
-  // Told from facts, the script comes first and the shots are cut to it
-  // (`told-script.ts`, phase1146).
+  // The photographs are chosen first and the lines written over them (phase1419).
   let told: Awaited<ReturnType<typeof tellFilm>> | undefined;
   if (telling && opts.fill) {
     const filled = await fillFilm(sb, run, {
       telling,
-      walk,
       pool: computed.shots as unknown as PoolShot[],
       distanceByPoiId,
       seconds,
@@ -742,23 +711,16 @@ async function planFilm(
   } else if (telling && !keep) {
     try {
       told = await tellFilm(sb, run, {
-        telling,
-        walk,
         pool: computed.shots as unknown as PoolShot[],
         distanceByPoiId,
         seconds,
-        open: choosing && !picked,
-        city,
+        inTown,
       });
     } catch (err) {
       return {
         error: 'narration_failed',
         message: `the film could not be told (${(err as Error).message.slice(-300)}) — plan again`,
       };
-    }
-    if (told.telling) {
-      picked = told.telling;
-      telling = picked.key;
     }
     computed = { ...computed, shots: told.shots };
     cutPoiIds = [...new Set(told.shots.map((sh) => sh.poi_id ?? ''))].filter(Boolean);
@@ -862,7 +824,7 @@ async function planFilm(
       sb,
       run,
       plannedCut,
-      telling ? { telling, walk } : (story?.brief ?? null),
+      telling ? { telling } : (story?.brief ?? null),
       keep || opts.keepLines || opts.fill
         ? (await import('../tour-orchestrator/narration')).standingScriptOf(run.step_results.photos)
         : undefined,
@@ -960,11 +922,7 @@ async function planFilm(
     cut_poi_ids: cutPoiIds,
     ...(telling
       ? {
-          story: {
-            key: telling,
-            why: picked?.why ?? 'named for this film',
-            ...(told?.theme ? { theme: told.theme } : {}),
-          },
+          story: told?.story ?? { key: telling, why: 'named for this film' },
         }
       : story
         ? { story: { key: story.key, why: story.why } }
@@ -976,12 +934,18 @@ async function planFilm(
     bgm,
     ...(kept ? { kept } : {}),
   });
-  if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
+  if (told?.picked) await saveStep(sb, run, 'telling', { ...told.picked, chosen: true });
   await setRunStatus(sb, run, 'tagging');
   return {
     ok: true,
     ...(telling
-      ? { told: { key: telling, why: picked?.why ?? 'named', theme: told?.theme ?? null } }
+      ? {
+          told: {
+            key: told?.story.key ?? telling,
+            why: told?.story.why ?? 'named',
+            theme: told?.story.theme ?? null,
+          },
+        }
       : {}),
     shots: shots.length,
     dropped: dropped.length,
@@ -1207,8 +1171,8 @@ async function writeNarration(
   sb: TourDb,
   run: RunRow,
   shots: unknown[],
-  /** The story's brief — or an in-town film's telling, briefed here once its places are known. */
-  told: string | null | { telling: Telling; walk: Map<string, number> | null } = null,
+  /** The story's brief — or a told film's telling. */
+  told: string | null | { telling: Telling } = null,
   standing?: StandingScript,
 ) {
   const telling = told && typeof told === 'object' ? told.telling : null;
@@ -1292,15 +1256,7 @@ async function writeNarration(
   let story = typeof told === 'string' ? told : null;
   if (telling) {
     const known = researchedWhy(agents);
-    const walk = typeof told === 'object' ? told?.walk : null;
-    story = tellingBrief(
-      telling,
-      poiIds.flatMap((id) => {
-        const minutes = walk?.get(id);
-        const name = facts[id]?.name;
-        return minutes && name ? [{ name, minutes }] : [];
-      }),
-    );
+    story = tellingBrief(telling);
     // The line is about being there: no miles to recite (`telling.ts`).
     for (const f of Object.values(facts)) {
       f.miles = null;
@@ -1430,14 +1386,18 @@ export async function cityTellings(sb: TourDb, communityId: string): Promise<Cit
   return out;
 }
 
-/** An in-town neighborhood, by the film targets' own reading of it (`fmls-stats/targets.ts`). */
+/**
+ * An in-town neighborhood, by the film targets' own reading of it
+ * (`fmls-stats/targets.ts`). By the row the target was settled on (`row_id`,
+ * phase1304): `community_id` is what a name matched when the list was written,
+ * and missed 145 of the 356 waiting on 2026-12-28.
+ */
 async function isPlainNeighborhood(sb: TourDb, communityId: string): Promise<boolean> {
   const { data } = await sb
     .from('film_targets')
     .select('form')
-    .eq('community_id', communityId)
-    .limit(1);
-  return data?.[0]?.form === 'plain';
+    .or(`row_id.eq.${communityId},community_id.eq.${communityId}`);
+  return (data ?? []).some((t) => t.form === 'plain');
 }
 
 /** The everyday chains near a community, by brand (`chainsToSay`). */
@@ -1553,7 +1513,6 @@ async function fillFilm(
   run: RunRow,
   of: {
     telling: Telling;
-    walk: Map<string, number> | null;
     pool: readonly PoolShot[];
     distanceByPoiId: ReadonlyMap<string, number | null>;
     seconds: number | null;
@@ -1571,13 +1530,7 @@ async function fillFilm(
     return clip === undefined ? sh : { ...sh, clip_s: clip };
   };
   const pool: Array<PoolShot & { stop?: number }> = of.pool.map(asMade);
-  const stops = tellingStops(pool, of.telling, {
-    out: (id) => {
-      const metres = of.distanceByPoiId.get(id) ?? null;
-      return of.walk && metres !== 0 ? (of.walk.get(id) ?? null) : metres;
-    },
-    time: () => null,
-  });
+  const stops = tellingStops(pool, (id) => of.distanceByPoiId.get(id) ?? null);
   const shots = script
     ? fillTold(film.map(asMade), script, stops, of.seconds ?? tellingSeconds(of.telling))
     : null;
@@ -1591,205 +1544,103 @@ async function fillFilm(
 }
 
 /**
- * An in-town film told from facts (phase1146): its places in the telling's
- * order with every strong picture of each, what was found out about them, the
- * script written from both, and the shots cut to the script.
+ * A new community film (phase1419): its photographs are chosen first, then
+ * what is told over them. Until then the writer named its pictures as it
+ * wrote (phase1146), and only a film on show was told over photographs that
+ * stood. Owner 2026-12-28: 「全部和在线的统一」. So the choice is an ask of its
+ * own (`pick-pictures.ts`), the places it shows are looked up and no others,
+ * and the lines are the retelling's (`tellOver`), its pictures put together by
+ * kind as theirs are.
  */
 async function tellFilm(
   sb: TourDb,
   run: RunRow,
   of: {
-    telling: Telling;
-    walk: Map<string, number> | null;
+    /** The strong pictures of every place the film may show, the nearest places first. */
     pool: readonly PoolShot[];
     distanceByPoiId: ReadonlyMap<string, number | null>;
     /** The length named for it, if one was. */
     seconds: number | null;
-    /** No way was named and the place has its own act: which of the three is chosen here. */
-    open?: boolean;
-    city?: CityTellings | null;
+    inTown: boolean;
   },
 ) {
-  const { buildSections, voiceForCommunity } = await import('../tour-orchestrator/narration');
-  const { countWords } = await import('../tour-orchestrator/vo-pass');
-  const [{ data: photos }, { data: pois }, { data: community }] = await Promise.all([
+  const [{ data: photos }, { data: pois }, { data: community }, own] = await Promise.all([
     sb
       .from('poi_photos')
-      .select('id, ai_tags, curator_tags')
+      .select('id, ai_tags')
       .in(
         'id',
         of.pool.map((sh) => sh.photo_id),
       ),
     sb
       .from('pois')
-      .select('id, display_name, formatted_address, primary_type, types, note')
+      .select('id, display_name, formatted_address')
       .in('id', [...new Set(of.pool.map((sh) => sh.poi_id ?? ''))].filter(Boolean)),
-    sb
-      .from('communities')
-      .select('name, city, state, narration_voice')
-      .eq('id', run.entity_id)
-      .single(),
+    sb.from('communities').select('name, city, state').eq('id', run.entity_id).single(),
+    ownFactsOf(sb, run.entity_id),
   ]);
   if (!community) throw new Error('no such community');
-  const photoById = new Map((photos ?? []).map((p) => [p.id, p]));
-  const poiById = new Map((pois ?? []).map((p) => [p.id, p]));
-  const seen = (id: string) =>
-    (photoById.get(id)?.ai_tags as { description?: string } | null)?.description ?? '';
-  const made = await madeClips(
-    sb,
-    of.pool.map((sh) => sh.photo_id),
+  const seenOf = new Map(
+    (photos ?? []).map((p) => [
+      p.id,
+      (p.ai_tags as { description?: string } | null)?.description ?? '',
+    ]),
   );
-  const pool = of.pool.map((sh) => {
-    const clip = made.get(sh.photo_id);
-    return clip === undefined ? sh : { ...sh, clip_s: clip };
+  const seen = (id: string) => seenOf.get(id) ?? '';
+  const poiById = new Map((pois ?? []).map((p) => [p.id, p]));
+  const stops = tellingStops(of.pool, (id) => of.distanceByPoiId.get(id) ?? null).map((stop) => {
+    const away = stop.home || stop.own ? null : stop.shots[0]?.label_distance;
+    return {
+      ...stop,
+      name: stop.home
+        ? community.name
+        : (poiById.get(stop.id)?.display_name ?? stop.shots[0]?.poi_name ?? ''),
+      seen: stop.shots.map((sh) => seen(sh.photo_id)),
+      ...(typeof away === 'string' ? { away } : {}),
+    };
   });
-  const stops = tellingStops(pool, of.telling, {
-    out: (id) => {
-      const metres = of.distanceByPoiId.get(id) ?? null;
-      return of.walk && metres !== 0 ? (of.walk.get(id) ?? null) : metres;
-    },
-    time: (id) =>
-      (photoById.get(id)?.curator_tags as { time_of_day?: number } | null)?.time_of_day ?? null,
-  }).map((stop) => ({
-    ...stop,
-    name: stop.home
-      ? community.name
-      : (poiById.get(stop.id)?.display_name ?? stop.shots[0]?.poi_name ?? ''),
-    seen: stop.shots.map((sh) => seen(sh.photo_id)),
-  }));
-  // Its pool is the community as much as its gate is. With neither, only where
-  // the owner let the film go without (`filmWithoutOwnFootage`).
-  const unseen = !stops.some((stop) => stop.home || stop.own);
-  if (unseen && !(await filmWithoutOwnFootage(sb, run.entity_id)))
-    throw new Error('no picture of the community itself');
-  // Such a film opens on the nearest place that is nobody's business: a school,
-  // a park, before the takeaway at the corner.
-  if (unseen) {
-    const first = stops.findIndex(
-      (stop) => !COMMERCIAL_BUCKETS.has(String(stop.shots[0]?.bucket ?? '')),
-    );
-    if (first > 0) stops.unshift(...stops.splice(first, 1));
-  }
-  const places = stops.filter((stop) => !stop.home && !stop.own);
-  const found = await factsFor(
+  const ask: PickAsk<PoolShot> = {
+    ...community,
+    stops,
+    own,
+    room: filmPictures(of.seconds ?? undefined),
+  };
+  const picked = await scripted<Picked<PoolShot>>(
+    `pictures ${run.entity_id}`,
+    community.name,
+    (last) => pickPrompt(ask, last),
+    (text) => readPicks(text, ask),
+  );
+  if (!picked) throw new Error('no choice of pictures came back');
+  for (const p of picked.problems) console.warn(`  pictures: ${p}`);
+  await stamp(sb, stampOf(run), ['pictures.pick']);
+
+  const shown = new Set(
+    picked.shots.filter((sh) => sh.bucket !== 'amenities').map((sh) => sh.poi_id ?? ''),
+  );
+  const facts = await factsFor(
     sb,
     run,
     community,
-    places.map((stop) => ({
-      id: stop.id,
-      name: stop.name,
-      address: poiById.get(stop.id)?.formatted_address ?? null,
-      seen: stop.seen,
-    })),
-    aboutPlace(of.telling),
+    stops
+      .filter((stop) => shown.has(stop.id))
+      .map((stop) => ({
+        id: stop.id,
+        name: stop.name,
+        address: poiById.get(stop.id)?.formatted_address ?? null,
+        seen: picked.shots.filter((sh) => sh.poi_id === stop.id).map((sh) => seen(sh.photo_id)),
+      })),
+    aboutPlace(of.inTown),
   );
-  const facts: FilmFacts = {
-    neighborhood: unseen ? withoutPaperwork(found.neighborhood) : found.neighborhood,
-    places: Object.fromEntries(
-      places.map((stop) => {
-        const poi = poiById.get(stop.id);
-        const kind = filmKind({
-          bucket: String(stop.shots[0]?.bucket ?? ''),
-          primaryType: poi?.primary_type,
-          types: poi?.types,
-          name: stop.name,
-        });
-        return [
-          stop.id,
-          forTheBuyer(found.places[stop.id] ?? { facts: [] }, { kind, line: poi?.note }),
-        ];
-      }),
-    ),
-  };
-  const picked = of.open
-    ? tellingForCommunity({
-        stories: facts.neighborhood.filter(isStory).length,
-        own: stops.filter((stop) => stop.own).length,
-        unseen,
-        used: of.city?.used ?? {},
-      })
-    : null;
-  const telling = picked?.key ?? of.telling;
-  // A guide may say how far a thing is: the film's own label for it.
-  const told = isInTown(telling)
-    ? stops
-    : stops.map((stop) => {
-        const away = stop.home || stop.own ? null : stop.shots[0]?.label_distance;
-        return typeof away === 'string' && telling !== 'neighbor' ? { ...stop, away } : stop;
-      });
-  const where = await whereItSits(sb, run);
-  // What six months of living there teaches (`own-facts.ts`): the community's
-  // Facts as they stand today, kept with each line that tells one.
-  const own = await ownFactsOf(sb, run.entity_id);
-  const onFoot = places.flatMap((stop) => {
-    const minutes = of.walk?.get(stop.id);
-    return minutes ? [{ name: stop.name, minutes }] : [];
-  });
-  const ask: ScriptAsk<PoolShot> = {
-    ...community,
-    ...(own.length ? { own } : {}),
-    // One prompt for all six tellings (owner 2026-12-27: 「版本必须要统一」).
-    how: tellingHint(telling, onFoot),
-    voice: tellingVoice(telling),
-    ...(of.city?.heard.length ? { others: of.city.heard } : {}),
-    ...(isInTown(telling)
-      ? {}
-      : { chains: (await chainsNear(sb, run.entity_id)).map((chain) => chain.name) }),
-    stops: told,
-    facts,
-    seconds: of.seconds ?? toldSeconds(tellingSeconds(telling), told),
-    year: new Date().getFullYear(),
-    unseenSchools: (
-      await unseenSchoolsOf(
-        sb,
-        run.entity_id,
-        places.map((stop) => stop.id),
-      )
-    ).map((school) => school.name),
-    // Where it sits, when its research says (v8): one sentence of the film, no picture.
-    ...(where ? { where } : {}),
-  };
-  const best = await scripted<ToldScript<PoolShot>>(
-    `narration ${run.entity_id}`,
-    community.name,
-    (last) => scriptPrompt(ask, last),
-    (text) => readScript(text, ask),
+  const { tellOver } = await import('./retell');
+  const told = await tellOver(
+    sb,
+    { ...run, step_results: { ...run.step_results, place_facts: facts } } as unknown as RunRow,
+    picked.shots,
+    { regroup: true },
   );
-  if (!best) throw new Error('no script came back');
-  // The lines were written now, by this wording (`content_stamps`, phase1310):
-  // a plan that keeps its lines or only adds pictures writes none.
-  await stamp(sb, stampOf(run), ['lines.told']);
-  const lines = fillLines(best.lines, told, ask.seconds);
-  const shots = toldShots(lines);
-  const sections = buildSections(shots, TOUR_XFADE_S, true);
-  const narration: NarrationResult = {
-    ok: true,
-    sections,
-    segments: lines.flatMap((line, i) => {
-      const at = sections[i];
-      if (!at) return [];
-      const { index, startClip, endClip, startS, endS } = at;
-      const words = countWords(line.text);
-      const facts = line.facts?.length ? { facts: line.facts } : {};
-      return [
-        {
-          index,
-          startClip,
-          endClip,
-          startS,
-          endS,
-          text: line.text,
-          words,
-          trimmed: false,
-          ...facts,
-        },
-      ];
-    }),
-    voice: voiceForCommunity(run.entity_id, [], community.narration_voice),
-    angles: [],
-    warnings: best.problems,
-  };
-  return { shots, narration, telling: picked, theme: best.theme };
+  if (!told) throw new Error('no script came back');
+  return told;
 }
 
 export const placeKey = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -1811,48 +1662,6 @@ export function researchedWhy(agents: Record<string, unknown> | undefined): Map<
     for (const p of parsed?.pois ?? []) if (p.name && p.why) out.set(placeKey(p.name), p.why);
   }
   return out;
-}
-
-/**
- * Minutes on foot from the neighborhood's centre to each place of the film,
- * by the streets (OpenStreetMap's foot router, free). A film told by them
- * cannot guess them: no answer stops the plan.
- */
-async function walkFromCentre(
-  sb: TourDb,
-  run: RunRow,
-  poiIds: readonly string[],
-): Promise<Map<string, number>> {
-  const ids = [...new Set(poiIds)].filter(Boolean);
-  const [{ data: centre }, { data: pois }] = await Promise.all([
-    sb.from('communities').select('lat, lng').eq('id', run.entity_id).maybeSingle(),
-    sb.from('pois').select('id, raw_place').in('id', ids),
-  ]);
-  const stops = (pois ?? []).flatMap((p) => {
-    const at = (p.raw_place as { location?: { latitude?: number; longitude?: number } } | null)
-      ?.location;
-    return at?.latitude && at.longitude
-      ? [{ id: p.id as string, lat: at.latitude, lng: at.longitude }]
-      : [];
-  });
-  if (!centre?.lat || !centre.lng || stops.length === 0) return new Map();
-  const points = [{ lat: centre.lat, lng: centre.lng }, ...stops]
-    .map((p) => `${p.lng},${p.lat}`)
-    .join(';');
-  const res = await fetch(
-    `https://routing.openstreetmap.de/routed-foot/table/v1/foot/${points}?sources=0&annotations=duration`,
-    { headers: { 'user-agent': 'percho/1.0' }, signal: AbortSignal.timeout(30_000) },
-  );
-  if (!res.ok) throw new Error(`walking minutes: the router answered ${res.status}`);
-  const table = (await res.json()) as { durations?: Array<Array<number | null>> };
-  return new Map(
-    stops.flatMap((s, i) => {
-      const seconds = table.durations?.[0]?.[i + 1];
-      return typeof seconds === 'number'
-        ? [[s.id, Math.max(1, Math.round(seconds / 60))] as const]
-        : [];
-    }),
-  );
 }
 
 /**

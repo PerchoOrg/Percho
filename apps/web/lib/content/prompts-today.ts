@@ -18,6 +18,7 @@ import {
   printedOnCityPage,
 } from '@/lib/communities/wider-facts';
 import { filmPrompt, linePrompt, scriptPrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
+import { buildElsewherePrompt } from '@/lib/poi/elsewhere';
 import { withoutPrompt } from '@/lib/poi/film-recut';
 /**
  * Every prompt a step asks with, as it is asked today, for one fixed place
@@ -33,22 +34,13 @@ import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
 import { openingWherePrompt } from '@/lib/poi/tour-orchestrator/opening-where';
 import type { OwnFact } from '@/lib/poi/tour-orchestrator/own-facts';
+import { type PickAsk, pickPrompt } from '@/lib/poi/tour-orchestrator/pick-pictures';
 import {
   checkPrompt as checkPlaceFacts,
   factsPrompt as placeFactsPrompt,
 } from '@/lib/poi/tour-orchestrator/place-facts';
 import { type RetellAsk, retellPrompt } from '@/lib/poi/tour-orchestrator/retell';
-import {
-  TELLINGS,
-  aboutPlace,
-  mustKnow,
-  tellingHint,
-  tellingVoice,
-} from '@/lib/poi/tour-orchestrator/telling';
-import {
-  type ScriptAsk,
-  scriptPrompt as toldPrompt,
-} from '@/lib/poi/tour-orchestrator/told-script';
+import { aboutPlace, mustKnow } from '@/lib/poi/tour-orchestrator/telling';
 import { areaScriptPrompt } from '@/lib/poi/tour-steps/area-script';
 import { researchPrompt as cityLookedUp, wordsPrompt } from '@/lib/poi/tour-steps/city-profile';
 import {
@@ -154,19 +146,12 @@ const lakeFacts: OwnFact[] = [
     source: 'https://hoa.org',
   },
 ];
-const toldAsk = (telling: (typeof TELLINGS)[number]): ScriptAsk<ReturnType<typeof shot>> => ({
+const pickAsk: PickAsk<ReturnType<typeof shot>> = {
   ...of,
-  voice: tellingVoice(telling),
-  how: tellingHint(telling, [{ name: 'The Mill', minutes: 7 }]),
+  stops: [itself, pool, mill],
   own: lakeFacts,
-  chains: ['Publix'],
-  others: ['It opens on the lake.'],
-  stops: [itself, mill, pool, itself],
-  facts: filmFacts,
-  seconds: 90,
-  year: 2026,
-  unseenSchools: ['Mill High'],
-});
+  room: 26,
+};
 const retellAsk = (telling: RetellAsk['telling']): RetellAsk => ({
   ...of,
   telling,
@@ -391,7 +376,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
     ),
   'place.facts': () =>
     all(
-      ...TELLINGS.map((t) =>
+      ...[true, false].map((inTown) =>
         placeFactsPrompt(
           of,
           [
@@ -402,7 +387,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
               seen: ['a water wheel'],
             },
           ],
-          aboutPlace(t),
+          aboutPlace(inTown),
           '2026-12-25',
         ),
       ),
@@ -419,25 +404,15 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       ),
       checkPlaceFacts(of, filmFacts.neighborhood, new Map()),
     ),
-  'lines.told': () =>
+  'pictures.pick': () =>
     all(
-      ...TELLINGS.map((t) => toldPrompt(toldAsk(t))),
-      // Where it sits, as a community researched since v8 has it.
-      toldPrompt({
-        ...toldAsk('guide'),
-        where: {
-          sits: 'Lake Heights is in the county next door to its address.',
-          places: [
-            { name: 'Mill Square', miles: 6 },
-            { name: 'Lake Arena', miles: null },
-          ],
-        },
-      }),
-      // A community with no Facts; no picture of the community itself; a draft sent back.
-      toldPrompt({ ...toldAsk('guide'), own: [] }),
-      toldPrompt({ ...toldAsk('guide'), stops: [mill] }),
-      toldPrompt(toldAsk('neighbor'), refused),
+      pickPrompt(pickAsk),
+      // A community with no Facts; no picture of the community itself; a choice sent back.
+      pickPrompt({ ...pickAsk, own: [] }),
+      pickPrompt({ ...pickAsk, stops: [mill] }),
+      pickPrompt(pickAsk, refused),
     ),
+  'tag.elsewhere': () => all(buildElsewherePrompt(of)),
   'lines.retell': () =>
     all(
       ...(['neighbor', 'guide', 'one-story'] as const).map((t) => retellPrompt(retellAsk(t))),
@@ -448,6 +423,8 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
         where: [],
         frames: retellAsk('guide').frames.map(({ kind: _, ...frame }) => frame),
       }),
+      // No picture of the community itself.
+      retellPrompt({ ...retellAsk('guide'), frames: retellAsk('guide').frames.slice(1) }),
       retellPrompt(retellAsk('neighbor'), refused),
     ),
   'lines.where': () => {

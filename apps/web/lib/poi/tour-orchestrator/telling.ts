@@ -1,43 +1,25 @@
 /**
- * How an in-town neighborhood's film is told (phase1139). PURE.
+ * How a community's film is told (phase1153, phase1175). PURE.
  *
- * Owner 2026-12-22, on a neighborhood with no pool and no clubhouse: 「可以换
- * 一种叙事方式 比如 what a day looks like? what a life experience looks like?」 —
- * the ways were drawn on `/demos/neighborhood-stories-v1`, and each of the
- * first three films takes one. A community with a gate and a pool keeps
- * `story.ts`: its own act first, then what is around it.
+ * Owner 2026-12-22: 「新的台词写得生动 有温度 旧的直接干练 各有利弊 我想要的是多元化
+ * 的台词而不是一成不变的」.
  *
- *  - `saturday`     one day, morning to night, by the light in the pictures
- *  - `first-month`  from a stranger's first walk to knowing the way
- *  - `on-foot`      outward from the middle, each place by its minutes on foot
- *
- * And a community with a gate and a pool is told from facts too, three ways
- * (phase1153, phase1175 — owner 2026-12-22: 「新的台词写得生动 有温度 旧的直接干练
- * 各有利弊 我想要的是多元化的台词而不是一成不变的」, then 「讲法风格比较重要 先定
- * 这6个」):
- *
- *  - `neighbor`     warm: a thread found in the facts, and the end comes back to it
+ *  - `neighbor`     warm: the way a neighbor shows a friend around
  *  - `guide`        brisk: what is here, in order, a fact a place
- *  - `one-story`    a guide who stops once, for the one story worth telling
+ *  - `one-story`    a guide who stops once, for the one thing most worth knowing
+ *
+ * An in-town neighborhood had three of its own (phase1139): a Saturday, the
+ * first month, a walk. Each was an order of the pictures, and the films on show
+ * have theirs put together by kind: 「统一 全部和在线的统一」 (2026-12-28). What it
+ * keeps of its own is what it shows: what can be reached on foot.
  *
  * What a film is ABOUT is not on any list here (「主题是素材决定的 不要写死」): the
  * writer finds it in the facts and the pictures and says what it found
  * (`turns_on`, kept with the plan).
  */
 
-export const TELLINGS = [
-  'saturday',
-  'first-month',
-  'on-foot',
-  'neighbor',
-  'guide',
-  'one-story',
-] as const;
+export const TELLINGS = ['neighbor', 'guide', 'one-story'] as const;
 export type Telling = (typeof TELLINGS)[number];
-/** A neighborhood told by what is in walking distance; the rest is a community with its own act. */
-const OWN_ACT: readonly Telling[] = ['neighbor', 'guide', 'one-story'];
-export const isInTown = (telling: Telling | null): boolean =>
-  telling !== null && !OWN_ACT.includes(telling);
 
 /** The telling named on a run, or null. */
 export function namedTelling(stepResults: unknown): Telling | null {
@@ -45,7 +27,7 @@ export function namedTelling(stepResults: unknown): Telling | null {
   return TELLINGS.find((t) => t === key) ?? null;
 }
 
-/** About half an hour's walk: what a film told on foot may show. */
+/** About half an hour's walk: what an in-town neighborhood's film may show. */
 export const TELLING_REACH_M = 2575;
 /**
  * How many of its ranked places a told film is offered: as many as it takes
@@ -80,28 +62,8 @@ export const isPrivateAmenity = (description: string | undefined): boolean =>
 export const isComplex = (types: readonly (string | null | undefined)[]): boolean =>
   types.some((t) => /^(apartment|condominium|housing)_(building|complex)$/.test(t ?? ''));
 
-/** The hour a kind of place belongs to, when its picture is plain daylight. */
-const HOUR: Record<string, number> = {
-  fitness: 26,
-  daily_errands: 34,
-  schools: 38,
-  outdoor: 42,
-  kids: 46,
-  civic: 52,
-  shopping: 56,
-  pets: 60,
-  dining: 68,
-  nightlife: 95,
-};
-const MORNING = /\b(coffee|caf[eé]|bakery|farmers market|bread|doughnuts?|bagels?)\b/i;
-/** The Curator's reading of a picture that shows no particular hour. */
-const PLAIN_DAY = 50;
-const DUSK = 75;
-
 /** The id of the stop that is the neighborhood itself. */
 export const HOME = 'home';
-
-const NO_ENDING = new Set(['fitness', 'daily_errands', 'schools', 'healthcare', 'transit']);
 
 export interface TellingShot {
   photo_id: string;
@@ -122,81 +84,16 @@ export interface TellingStop<T> {
   shots: T[];
 }
 
-/**
- * The places in the telling's order, each with its pictures; which of them the
- * film keeps, and which pictures, is the writer's (`told-script.ts`).
- *
- * The neighborhood's own pictures — its streets, its sign, the view over its
- * roofs — are one place, "home", and open the film. A month ends at home
- * again; a day does when home has a picture after dark; a walk ends at its
- * farthest place.
- */
-export function tellingStops<T extends TellingShot>(
-  shots: readonly T[],
-  telling: Telling,
-  of: {
-    /** How far out a place is, in any one unit: minutes on foot for a walk. 0 is home. */
-    out: (poiId: string) => number | null;
-    /** 0 dawn … 100 night, the Curator's reading of the picture. */
-    time: (photoId: string) => number | null;
-  },
-): TellingStop<T>[] {
-  if (!isInTown(telling)) return neighborStops(shots, of.out);
-  const time = (s: T) => of.time(s.photo_id) ?? PLAIN_DAY;
-  const blocks = new Map<string, T[]>();
-  for (const s of shots) {
-    const id = s.poi_id ?? s.photo_id;
-    const key = of.out(id) === 0 ? HOME : id;
-    blocks.set(key, [...(blocks.get(key) ?? []), s]);
-  }
-  const home: TellingStop<T> = {
-    id: HOME,
-    home: true,
-    shots: (blocks.get(HOME) ?? []).map((s) => ({ ...s, home: true })),
-  };
-  blocks.delete(HOME);
-  const hour = (s: T) => {
-    const t = time(s);
-    if (t !== PLAIN_DAY) return t;
-    return MORNING.test(s.poi_name ?? '') ? 22 : (HOUR[s.bucket ?? ''] ?? PLAIN_DAY);
-  };
-  const places = [...blocks.entries()].map(([id, own], i) => ({
-    i,
-    out: of.out(id) ?? Number.POSITIVE_INFINITY,
-    hour: Math.min(...own.map(hour)),
-    stop: { id, home: false, shots: [...own].sort((a, b) => time(a) - time(b)) },
-  }));
-  places.sort((a, b) =>
-    telling === 'saturday'
-      ? a.hour - b.hour || a.out - b.out || a.i - b.i
-      : a.out - b.out || a.i - b.i,
-  );
-  // A walk that ends at a gym or a school's gate has no ending.
-  if (telling === 'on-foot') {
-    while (places.length > 3 && NO_ENDING.has(places.at(-1)?.stop.shots[0]?.bucket ?? '')) {
-      places.pop();
-    }
-  }
-  const backHome =
-    home.shots.length > 1 &&
-    (telling === 'first-month' ||
-      (telling === 'saturday' && home.shots.some((s) => time(s) >= DUSK)));
-  return [
-    ...(home.shots.length ? [home] : []),
-    ...places.map((p) => p.stop),
-    ...(backHome ? [home] : []),
-  ];
-}
-
 /** The community as a whole, not one thing it has: its gate, its houses, its lawns. */
 const WHOLE = /\b(Entrance|Neighborhood|Amenities|Green Space)$|^Near /;
 export const isWhole = (label: string): boolean => WHOLE.test(label);
 
 /**
- * A community's own act a thing at a time, in the cut's order, then the places
- * around it, the nearest first, and home again.
+ * A film's places, each with its pictures: the community itself, each thing it
+ * has in the cut's order, then the places around it, the nearest first.
+ * `out`: how far out a place is.
  */
-function neighborStops<T extends TellingShot>(
+export function tellingStops<T extends TellingShot>(
   shots: readonly T[],
   out: (poiId: string) => number | null,
 ): TellingStop<T>[] {
@@ -219,7 +116,6 @@ function neighborStops<T extends TellingShot>(
     ...(home.shots.length ? [home] : []),
     ...own.values(),
     ...[...around.values()].sort((a, b) => far(a) - far(b)),
-    ...(home.shots.length > 1 ? [home] : []),
   ];
 }
 
@@ -228,12 +124,6 @@ const GUIDE =
 
 /** How each telling goes, for whoever writes a line of it. */
 const HOW_TOLD: Record<Telling, string> = {
-  saturday:
-    'It is told as ONE SATURDAY, morning to night, in this order. Time moves in the words (by nine, mid-afternoon, after dark), lightly; an hour only when it cannot be wrong. It ends after dark, and the last line should make the day feel like one that could be had again next week.',
-  'first-month':
-    'It is told as THE FIRST MONTH: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour. The last line returns to where the first began, and something learned on the way has changed what is seen.',
-  'on-foot':
-    "It is told ON FOOT, outward from the middle: leave the car. Each place's minutes are given below; say them for most places, in words, never the same way twice, and only those: never miles. Each is counted from the start, not from the place before. It ends at the farthest place.",
   neighbor:
     'It is told by A NEIGHBOR SHOWING YOU AROUND, in this order: in at the gate, through what the community keeps for itself, out to what is near, and home again. Find the one thing that makes this place itself and not the next subdivision down the road; say it in the first line or two, and let the last line come back to it, meaning more than it did. The pool, the courts and the playground are on screen: speak of one only when there is something to tell about it.',
   guide: GUIDE,
@@ -252,28 +142,14 @@ export const tellingVoice = (telling: Telling): string =>
       ? `${BRISK} It slows down once, for the story.`
       : WARM;
 
-/**
- * How each telling goes, for a told film's prompt (`scriptPrompt`, phase1347): what
- * kind of telling it is, and for a day, a month and a walk how the device
- * works, as main's prompt says it — with a sentence each, a walk came back a
- * list of minutes. No order of thought, and no return at the end.
- */
+/** How each telling goes, for a told film's prompt (`retellPrompt`): what kind of telling it is, and no more. */
 const HINT: Record<Telling, string> = {
-  saturday:
-    'It is told as one Saturday here, morning to night. Time moves in the words (by nine, mid-afternoon, after dark), lightly; an hour only when it cannot be wrong. It ends after dark.',
-  'first-month':
-    'It is told as the first month here: from the day the boxes arrive to knowing the way without a map. The lines count forward (day one, the first Saturday, the second week), lightly, not in every line. It begins as a stranger and ends as someone who could give a friend this tour.',
-  'on-foot':
-    'It is told on foot, outward from the middle: leave the car. Each place has its minutes on foot from the start, given below; say them for most places, in words, never the same way twice, and never miles. A place is told for what it is and its minutes come with it: the film is not a list of minutes. It ends at the farthest place.',
   neighbor: 'It is told the way a neighbor shows a friend around.',
   guide: 'It is told the way a guide shows a place: what is here, in order.',
   'one-story':
     'It is told the way a guide shows a place, but for one thing: what is most worth knowing here gets room, and is told like something you know.',
 };
-export const tellingHint = (
-  telling: Telling,
-  walk: ReadonlyArray<{ name: string; minutes: number }> = [],
-): string => `${HINT[telling]}${minutesOnFoot(walk)}`;
+export const tellingHint = (telling: Telling): string => HINT[telling];
 
 /** What a line is, when the film is told as a story. */
 const STORY_LINES = `WHAT IS WRONG WITH THE USUAL VOICE-OVER: it says what the picture already shows ("You walk past the playground"). The viewer can see. They came to be told.
@@ -296,34 +172,21 @@ export const lineRules = (telling: Telling): string =>
       ? `${GUIDE_LINES}\nTHE ONE STORY is the exception: told like something you know, not read out, with what it took or what it changed, clear at one hearing.`
       : STORY_LINES;
 
-/** How the film is told, with a walk's minutes in film order. */
-export function tellingBrief(
-  telling: Telling,
-  walk: ReadonlyArray<{ name: string; minutes: number }> = [],
-): string {
-  return `${HOW_TOLD[telling]}${minutesOnFoot(walk)}\n\n${lineRules(telling)}`;
-}
-
-/** A walk's minutes, for whoever tells it. */
-function minutesOnFoot(walk: ReadonlyArray<{ name: string; minutes: number }>): string {
-  return walk.length
-    ? `\n\nMINUTES ON FOOT FROM THE MIDDLE: ${walk.map((w) => `${w.name} ${w.minutes} min`).join('; ')}`
-    : '';
-}
+/** How the film is told, for a line written by itself (`runNarration`). */
+export const tellingBrief = (telling: Telling): string =>
+  `${HOW_TOLD[telling]}\n\n${lineRules(telling)}`;
 
 /** What the search is asked to find out about the place as a whole. */
-export const aboutPlace = (telling: Telling): string =>
-  isInTown(telling)
+export const aboutPlace = (inTown: boolean): string =>
+  inTown
     ? 'Four to six for the neighborhood: how it began, what its houses are, its one big day of the year, how the school years go, how one gets downtown.'
     : "Six to ten for the community itself, and these matter most: what the land was before, who built it and when; what its name comes from; what is unusual in how it was laid out; what its own lake, pool, clubhouse, courts or trails are to the people who use them (a swim team, a garden, a concert series, a work day) and who looks after them; what happens here every year and what that day is like; how one gets to work from here. Its association's or club's own site, its newsletter, the builder, the county and the local paper know.";
 
 /** What the film must leave the viewer with. */
 export const mustKnow = (telling: Telling): string =>
-  isInTown(telling)
-    ? 'how this place began and what its houses are; its one big day of the year; how the school years run; how one gets downtown.'
-    : telling === 'neighbor'
-      ? 'what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run.'
-      : 'what the community keeps for itself; its schools by name, and how the years run; where the everyday errands are; and, where the facts say, how it began.';
+  telling === 'neighbor'
+    ? 'what was here before and how the place began; what its houses are; what people do together here, and when; how the school years run.'
+    : 'what the community keeps for itself; its schools by name, and how the years run; where the everyday errands are; and, where the facts say, how it began.';
 
 /** As long as a film told this way runs, when nobody named its length. */
 export const tellingSeconds = (telling: Telling): number =>
@@ -362,24 +225,5 @@ export function tellingForCommunity(of: {
   return {
     key: fewest(fits, of.used),
     why: `${of.stories} thing(s) to tell of the community itself, ${of.unseen ? 'no picture of it' : `${of.own} of its own on screen`}${usedSay(fits, of.used)}`,
-  };
-}
-
-/** And an in-town neighborhood, from what lies in walking distance of it. */
-export function tellingForNeighborhood(of: {
-  /** Places with a picture within half an hour's walk. */
-  walkable: number;
-  /** Of them, places for an evening: dinner, a bar, music. */
-  evenings: number;
-  used: Readonly<Record<string, number>>;
-}): { key: Telling; why: string } {
-  const fits: Telling[] = [
-    'first-month',
-    ...(of.evenings >= 3 ? (['saturday'] as const) : []),
-    ...(of.walkable >= 12 ? (['on-foot'] as const) : []),
-  ];
-  return {
-    key: fewest(fits, of.used),
-    why: `${of.walkable} place(s) in walking distance, ${of.evenings} for an evening${usedSay(fits, of.used)}`,
   };
 }

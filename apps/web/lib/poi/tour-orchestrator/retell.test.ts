@@ -391,3 +391,38 @@ describe('a school no picture shows', () => {
     expect(together?.problems).toEqual([]);
   });
 });
+
+describe('a community no picture shows', () => {
+  it('is not spoken of as if it were on screen', () => {
+    const ask: RetellAsk = {
+      name: 'New Talley Station',
+      city: 'Decatur',
+      state: 'GA',
+      telling: 'guide',
+      mustKnow: 'its schools',
+      frames: [
+        { place: 'Legacy Park', placeId: 'park', seen: 'a playground', kind: 'outdoors' },
+        { place: 'Legacy Park', placeId: 'park', seen: 'a lawn', kind: 'outdoors' },
+      ],
+      facts: { neighborhood: [], places: {} },
+      seconds: 60,
+      year: 2026,
+      unseenSchools: [],
+    };
+    const none = 'NO PICTURE OF NEW TALLEY STATION ITSELF';
+    expect(retellPrompt(ask)).toContain(none);
+    const own = { place: 'New Talley Station Pool', placeId: null, seen: 'a pool' };
+    expect(retellPrompt({ ...ask, frames: [own, ...ask.frames] })).not.toContain(none);
+    const s = readRetell(
+      script([
+        {
+          from: 1,
+          to: 2,
+          text: 'New Talley Station has its own fishing lake | a short walk down the road.',
+        },
+      ]),
+      ask,
+    );
+    expect(s?.problems.join()).toContain("tells of New Talley Station's own over a picture");
+  });
+});
