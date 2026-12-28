@@ -148,33 +148,32 @@ export const TRACKS = {
     versions: [
       {
         v: 1,
-        key: '229717e',
+        // `229717e` until phase1419: its sample here lost the in-town tellings' copies; the ask is the same.
+        key: '4446121',
         since: '2026-12-28T06:34',
         en: 'Two or three facts a place, each with the page it came from and its kind (history, an event, a use, a record), then a second run that holds every one against its page. Not who owns, founded or cooks at a place, nor what a shop was before; no floor plans or permits; what a plan proposed is not a fact.',
         zh: '每个地方两三条事实，都带出处和类型（历史、活动、用途、记录），再跑一遍逐条对照原页面。不查谁开的、谁掌勺、店铺以前是什么；不要户型和许可证；规划里提出的东西不算事实。',
       },
     ],
   },
-  // phase1159 (2026-12-23) moved the script's house rules into a function the
-  // retelling shares; nothing it asks changed, so that is no version.
-  'lines.told': {
+  'pictures.pick': {
     kind: 'prompt',
-    en: 'A new film’s lines: the script, written before the pictures are laid under it',
-    zh: '新片台词：先写稿，再把图铺在词下面',
+    en: 'A new film’s photographs: which are shown, before a word is written',
+    zh: '新片选图：先定用哪些照片，再写词',
     versions: [
       {
         v: 1,
-        key: 'a05137d',
-        since: '2026-12-28T06:34',
-        en: 'One short prompt for six ways of telling. Written from the community’s Facts, each line naming the ones it rests on; opens and ends on something good, two lines of a catch at most, beside the good thing it belongs to. The place itself leads. Where it sits is said once, early, for a community whose research says it. Nobody else’s story: not who owns, founded or cooks at a place. Ninety seconds at most.',
-        zh: '六种讲法共用一个短 prompt。按社区的 Facts 来写，每句记下用了哪几条；开头和结尾落在好的上，带缺点的最多两句，跟在它所属的好东西后面。社区自己是主角；调研里有「在哪」的，开头说一次。不讲别人的故事：谁开的、谁创办、谁掌勺都不讲。最长 90 秒。',
+        key: '6fc92e0',
+        since: '2026-12-28T23:40',
+        en: 'Asked before any line is written, by what each photograph shows: about as many as ninety seconds play, three of a place at most, the community itself in the lead, then a week of living there; and which one the film opens on. The community’s good Facts go with it, so that there is a picture to tell each over.',
+        zh: '写词之前先问：按每张照片拍的是什么来选，大约够放 90 秒，每处最多 3 张，小区自己是主角，再加上在这里过一周会去的地方；并选出开场的一张。同时给它看小区的「Good to know」，好让每条都有画面可配。',
       },
     ],
   },
   'lines.retell': {
     kind: 'prompt',
-    en: 'Told again: new lines over a film’s own photographs',
-    zh: '重讲台词：照片不动，词重写',
+    en: 'The lines, written over photographs that are settled: a new film’s, and a film told again',
+    zh: '台词：照片先定好，再照着写（新片和重讲都是这一套）',
     versions: [
       {
         v: 1,
@@ -182,6 +181,14 @@ export const TRACKS = {
         since: '2026-12-28T06:34',
         en: 'A film on show told again by the new film’s rules, over the photographs it has: put together by kind, the first one staying first, the schools in one place. Written from the community’s Facts and what was found out when the film was made; nothing is searched for. How far the cities around are, and the county, are facts the writer may use to place it.',
         zh: '在线的片子照新片的规则重讲，照片不换：按类别放到一起，第一张不动，学校集中讲。依据社区的 Facts 和拍片时查到的资料，不再上网查。离周围城市多远、在哪个县，作为事实给写手，用不用由它定。',
+        same: [
+          {
+            key: 'ddcba0f',
+            since: '2026-12-28T23:40',
+            en: 'New films are written by it too, once their photographs are chosen: the script that named its own pictures as it was written is gone. A community no picture shows is not spoken of as if it were on screen. Nothing else in the ask changed.',
+            zh: '新片选好照片后也用它写词；以前那套「边写边挑照片」不再用。没有自己照片的小区，不说得像画面上就是它。其余问法没变。',
+          },
+        ],
       },
     ],
   },
@@ -240,6 +247,12 @@ export const TRACKS = {
         en: 'The lines are written first and the pictures laid under them: three pictures of a place at most, one every three or four seconds, ninety seconds the only limit on length.',
         zh: '先写词，再把图铺在词下面：每个地方最多 3 张，三四秒一张，长度只有 90 秒这一个上限。',
       },
+      {
+        v: 2,
+        since: '2026-12-28T23:40',
+        en: 'The photographs are settled first and put together by kind, schools with schools and food with food, as on the films on show; the lines are written over them. Of a place with better ones, the upright, the rooms and the dark ones are not offered. A photograph of the town filed as the community’s own stays out. An in-town neighborhood shows what can be reached on foot and is told as any other.',
+        zh: '先定照片、按类别排好（学校跟学校、吃的跟吃的），再写词，和在线的片子一样。一个地方有更好的照片时，竖图、室内、天黑的不拿来选。归在小区名下、拍的却是镇上的照片不用。市区老街区只放走路能到的地方，讲法和别的小区一样。',
+      },
     ],
   },
 
@@ -262,6 +275,20 @@ export const TRACKS = {
   // A read of its own, after `tag` (phase1403): asked inside the tagger's
   // prompt the six came back blunter and moved its `primary_category` on one
   // photograph in seven (phase1414).
+  'tag.elsewhere': {
+    kind: 'prompt',
+    en: 'Photo reading: whether a photo filed as the community’s own shows another place',
+    zh: '读图补充：归在小区名下的照片，拍的是不是别处',
+    versions: [
+      {
+        v: 1,
+        key: '6154061',
+        since: '2026-12-28T23:40',
+        en: 'One question of each photograph that came with a home for sale and could play as the community itself: is its subject clearly another place, the town’s square or a shopping centre? Any doubt is the community’s.',
+        zh: '房源带来的、可能当成小区自己画面的照片，每张问一句：主体是不是明显在别处，比如镇中心、购物中心？拿不准就算小区自己的。',
+      },
+    ],
+  },
   'tag.view': {
     kind: 'prompt',
     en: 'Photo reading, a second short one: where it was taken from and what it is of',

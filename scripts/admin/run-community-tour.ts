@@ -61,10 +61,8 @@
  *                      # (phase1032; the Mac runs it for the board)
  *   pnpm tour old-town-suwanee --steps plan --seconds 90         # a film of the length the owner
  *                      # named (60–120), kept on the run and carried to later ones (phase1063.20)
- *   pnpm tour grant-park --steps plan --telling on-foot          # an in-town neighborhood told by
- *                      # a day, a month or a walk; kept and carried as the length is (phase1139)
- *                      # Six ways in all: saturday, first-month, on-foot for an in-town neighborhood;
- *                      # neighbor, guide, one-story for a community with its own act. With none
+ *   pnpm tour windward --steps plan --telling guide          # how a film is told: neighbor, guide or
+ *                      # one-story, kept and carried as the length is (phase1139). With none
  *                      # named, `plan` and `retell` choose one from the film's material (phase1175).
  *   pnpm tour windward --run <id> --steps retell,generate,assemble --off-air
  *                      # the run's film with its photos and their order untouched, new lines
@@ -325,7 +323,7 @@ function parseArgs(): {
   fresh: boolean;
   /** `--seconds N`: the film's length, as typed. */
   seconds?: string;
-  /** `--telling KEY`: how an in-town film is told (`telling.ts`). */
+  /** `--telling KEY`: how a film is told (`telling.ts`). */
   telling?: string;
   /** The cut stays off air (a city's always does). */
   offAir: boolean;
@@ -634,7 +632,7 @@ async function main() {
     await saveStep(sb, current, 'length', { seconds: n });
     console.log(`length … ${n} s\n`);
   }
-  // `--telling on-foot`: how this film is told (`telling.ts`).
+  // `--telling guide`: how this film is told (`telling.ts`).
   if (telling !== undefined) {
     const { TELLINGS } = await import('../../apps/web/lib/poi/tour-orchestrator/telling.js');
     const key = TELLINGS.find((t) => t === telling);
@@ -918,9 +916,10 @@ async function main() {
               restore,
             },
           );
-          // A film told again from its Facts (`retell`) and sent back stays one:
-          // the plan has swapped the marked photos where they stood, and its lines
-          // are written again over what now stands (phase1373).
+          // A film told over its photographs — told again (`retell`), or new since
+          // phase1419 — and sent back stays one: the plan has swapped the marked
+          // photos where they stood, and its lines are written again over what now
+          // stands (phase1373).
           const retold = (
             current.step_results.photos as
               | { story?: { retold?: { regroup?: boolean } } }

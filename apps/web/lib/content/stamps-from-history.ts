@@ -139,10 +139,11 @@ export function stampsOfRun(level: Level, run: HistoryRun): HistoryStamp[] {
   // A community film's lines were written with its plan: told from facts where
   // the run names a telling, narrated over the cut where it names none. Before
   // the told script began, a telling was a brief to the narration. A film told
-  // again by `retell` keeps no mark of it in its run, and reads here as told.
+  // again by `retell` keeps no mark of it in its run, and reads here as told. The
+  // told script's own track ended with it (phase1419): `lines.retell` is a told film's.
   if (level === 'community' && run.plannedAt) {
     const told = run.told === true && run.plannedAt.slice(0, 16) >= TOLD_SINCE;
-    const track: TrackKey = told ? 'lines.told' : 'lines.narration';
+    const track: TrackKey = told ? 'lines.retell' : 'lines.narration';
     out.push(row(track, versionAt(track, run.plannedAt), run.plannedAt, 'date'));
   }
   return out;

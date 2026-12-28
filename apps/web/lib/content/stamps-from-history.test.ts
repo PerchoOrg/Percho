@@ -136,7 +136,7 @@ describe('the stamps of what was made before stamps were kept', () => {
         .map((s) => [s.track, s.version]);
     expect(lines(true, '2026-12-24T17:00:00Z')).toEqual([
       ['place.facts', 0],
-      ['lines.told', 0],
+      ['lines.retell', 0],
     ]);
     expect(lines(false, '2026-12-24T17:00:00Z')).toEqual([
       ['place.facts', 0],

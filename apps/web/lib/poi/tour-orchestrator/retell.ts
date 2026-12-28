@@ -25,21 +25,22 @@ import { type FilmKind, KIND_NAMES, inParts, partsOf } from './film-kind';
 import { LINE_GAP_S, roomForLines } from './line-room';
 import { type OwnFact, ownId, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
-import { tellsOfItsOwner } from './place-facts';
+import { type FilmFacts, tellsOfItsOwner } from './place-facts';
 import { onScreenS } from './scheduler';
 import { speaksToTheBuyer } from './school-language';
 import { type Telling, tellingHint, tellingVoice } from './telling';
 import {
   FILM_FOR,
   MILES_RULE,
-  type ScriptAsk,
   THE_VIEWERS_OWN,
   TOLD_SECONDS,
   type ToldFact,
+  claimsItsOwn,
   neverSaid,
   others,
   ownBlock,
   unbalanced,
+  unseenRule,
 } from './told-script';
 import { countWords } from './vo-pass';
 
@@ -105,11 +106,20 @@ export interface Frame {
   kind?: FilmKind;
 }
 
-export interface RetellAsk
-  extends Pick<
-    ScriptAsk<never>,
-    'name' | 'city' | 'state' | 'chains' | 'facts' | 'seconds' | 'year' | 'unseenSchools' | 'others'
-  > {
+export interface RetellAsk {
+  name: string;
+  city: string | null;
+  state: string | null;
+  facts: FilmFacts;
+  seconds: number;
+  /** The year it is: a line that names it, or a later one, is soon old. */
+  year: number;
+  /** Everyday chains nearby: a clause for them at most. */
+  chains?: readonly string[];
+  /** Schools near it that no picture shows: a buyer hears their names. */
+  unseenSchools: readonly string[];
+  /** How other films of its city begin and end: this one is not to sound like them. */
+  others?: readonly string[];
   /** `neighbor`, `guide` or `one-story`: the photos' order is the film's, so no other fits. */
   telling: Telling;
   /** `mustKnow`: what the film must leave the viewer with, where the community has no Facts. */
@@ -165,6 +175,10 @@ function factsOf(ask: RetellAsk): {
   );
   return { hood, frames, byId: new Map([...hood, ...frames.flat(), ...own].map((f) => [f.id, f])) };
 }
+
+/** No picture of the community itself: its owner let it have a film without (phase1192). */
+const unseen = (ask: Pick<RetellAsk, 'frames'>): boolean =>
+  ask.frames.every((f) => f.placeId !== null);
 
 /** The schools a film shows, by the names it labels them with. */
 const schoolsShown = (frames: readonly Frame[]): string[] => [
@@ -264,7 +278,7 @@ THE LINES
 - The film runs ${ask.seconds} seconds at most: about ${words - 12} words in all, never over ${words}.
 - Years and route numbers in figures, the rest in words.
 
-${neverSaid(ask, null)}
+${neverSaid(ask)}${unseen(ask) ? `\n${unseenRule(ask.name)}` : ''}
 
 ${others(ask.others)}OUTPUT — JSON only: {"turns_on": "what this place turns on, as you found it, in a few words", "lines": [{"from": 1, "to": 3, "text": "... | ... | ...", "facts": ["c1", "f3"]}]}${
     last
@@ -365,6 +379,10 @@ export function readRetell(
     if (speaksToTheBuyer(said)) {
       problems.push(`the line from ${line.from} promises the listener a school`);
     }
+    if (unseen(ask) && said.split(/(?<=[.!?])\s+/).some((s) => claimsItsOwn(s, ask.name)))
+      problems.push(
+        `the line from ${line.from} tells of ${ask.name}'s own over a picture of another place: leave that out`,
+      );
     // A district's word for its schools, which a buyer has to look up.
     const jargon = said.match(/\b(cluster|feeder)\b/i)?.[0];
     if (jargon)

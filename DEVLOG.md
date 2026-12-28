@@ -29,6 +29,42 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:45 UTC — phase1419: a new community film's photographs are settled first, then its lines, by the same prompt as the films on show (`pictures.pick` v1, `tag.elsewhere` v1, `plan.rules` v2; `lines.told` ends)
+
+**Objective**: owner 2026-12-28, before the communities with no film are begun: 「有没有什么需要改的？」. Of the five things I named, 「都改」; of in-town neighbourhoods, 「统一 全部和在线的统一」; and 「新的先选照片 再根据照片写旁白 还是反过来？」. Then five new communities to /review for him.
+
+**What was found** (read only). 1,300 communities hold research and no film; one of them has Facts (the drafts were deleted on his word on the 27th; the `facts` step asks each on its way to a board). What he had passed for the films on show was the retelling, and a new film did not come out of it: its writer chose the pictures as it wrote. On the 49 films made from nothing on the 27th: schools in two places or more in 14 of 45, food in 15 of 44, a first line of more than two sentences in 18; six of the fifty showed the town as the community. A told film sent back had its changed sections written by the oldest prompt.
+
+**Actions** (part: the board, the lines; layer: pictures)
+- `tellFilm` (`tour-steps/plan.ts`): pictures chosen by an ask of their own (`tour-orchestrator/pick-pictures.ts`), then the places shown are looked up and no others, then `tellOver` (`tour-steps/retell.ts`) — the retelling's own core — puts them together by kind and writes the lines. A new film is marked `retold`, so a send-back swaps the marked pictures and tells it again, as the films on show.
+- The four choosing rules of phase1372 in the pool (`plainest`): of a place with three better ones, the upright, the rooms and the dark ones are not offered; eight of a place are offered where it was three. By `ai_tags.view` where a photograph has one (the cities' reading), else by the tagger's category and words.
+- `lib/poi/elsewhere.ts` + `tour-steps/elsewhere.ts`: one question of each photograph that came with a home for sale and could play as the community itself, kept on it (`ai_tags.elsewhere`).
+- In town: the Saturday, the first month and the walk are gone (each was an order of the pictures); what stays is that only what can be reached on foot is shown. `isPlainNeighborhood` goes by `film_targets.row_id` too: 356 of the 1,300 are in town, `community_id` alone found 211.
+- `retellPrompt` word for word as it was (key `54c93d5` with the old samples); one case added, a community no picture shows, carried over from the script.
+- Gone with their tests: the told script's prompt and reader, the three in-town tellings, `whereItSits` (a film told by the retelling is placed off the map, whatever its research). The session of phase1416 dropped its own branch for this one.
+
+**Tried** (`~/.config/percho/session-notes/new-films-2026-12-28/`, nothing of a film written): eight of the fifty planned again from the photographs the library holds. Each beside its script-first film of the 27th and the film on show:
+
+| | new | 27th | on show |
+|---|---|---|---|
+| pictures | 24.0 | 24.1 | 26.0 |
+| of the community itself | 6.5 | 10.5 | 8.8 |
+| seconds | 83 | 80 | 83 |
+| runs of one kind / kinds | 5.6 / 5.6 | 7.5 / 5.0 | 6.6 / 5.8 |
+| lines under ten words, a film | 0.8 | 3.1 | 0.9 |
+
+The other session tried it on six more by the old cut's budgets: lines as good, films thin (18 pictures). `elsewhere`: 16 of 16 known, 0 of 48 of the community's own, twice; on photographs nobody had sorted, 96 of Arden on Lanier's 118 — twenty-four looked at, all of them Cumming's centre and its surroundings. A send-back run dry on Garden Hills: two marked pictures gone, the other 26 kept, told again.
+
+**Issues**: my trial driver read the first save of a run, which carries the old film; the first five trials showed the 27th's films as new. Found on the contact sheet, run again.
+
+**Decisions**: photographs first, where he had asked which it is: it is what the films on show are, he had said to unify, and the trials bear it out. Fewer pictures of the community itself is the town's photographs gone, not a rule. `plan.rules` is version 2: the films on show read as behind it on /review, which is a reading and no order.
+
+**Other levels** (§11.6): a city and a metro area write a script that names its photographs; not touched.
+
+**Remaining**: the free router answers one caller at a time, so communities planned side by side may be told miles in a straight line. One community in ten has no listing photograph of its own (12 of 120 sampled); to be checked, for nothing, before Maps is paid for a batch.
+
+**Next steps**: five new communities on /review for him.
+
 ## 2026-12-28 23:36 UTC — phase1422: the cities' films told again from their Facts — the batch begun under launchd, Calhoun first; Kennesaw on show, and its pass stopped at the page check after it
 
 **Objective**: owner 2026-12-28: 「四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤」 (phase1403 is the merge: main `3dddcbabe`).

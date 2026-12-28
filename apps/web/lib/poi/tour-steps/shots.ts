@@ -7,6 +7,7 @@
 
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { showsAChain } from '@/lib/poi/chains';
+import { showsElsewhere } from '@/lib/poi/elsewhere';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { borrowsTheName } from '@/lib/poi/own-places';
 import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
@@ -23,6 +24,7 @@ import {
   amenityOf,
   communityActSlots,
 } from '@/lib/poi/tour-orchestrator/amenity';
+import { OFFERED_PER_PLACE, plainest } from '@/lib/poi/tour-orchestrator/pick-pictures';
 import type { TourPlanPhoto } from '@/lib/poi/tour-orchestrator/plan';
 import type { PhotoAnnotation } from '@/lib/poi/tour-orchestrator/types';
 import { type TourScope, idColumnOf, poisTableOf } from './scope';
@@ -151,12 +153,6 @@ const CLIPS_BY_BUCKET: Record<string, number> = {
   other: 1,
 };
 const DEFAULT_CLIPS_PER_POI = 2;
-/**
- * Pictures of one place a told film's writer is shown, which is as many as a
- * film plays of one (`PLACE_PICTURES` — owner 2026-12-24: 「同一个地方不要超过三张」).
- */
-const ROOMY_CLIPS_PER_POI = 3;
-
 function clipsAllowedFor(bucket: string | null | undefined): number {
   return CLIPS_BY_BUCKET[bucket ?? ''] ?? DEFAULT_CLIPS_PER_POI;
 }
@@ -797,6 +793,8 @@ export const WORDS_LEFT_DROP_REASON = 'words on the photo too large to take out'
 /** Found by `hasStampMark` (`lib/poi/stamp-mark.ts`) in `runPlan`, phase1052. */
 export const STAMP_DROP_REASON = "a stock photo's mark stamped in the corner";
 
+export const OUTSHONE_DROP_REASON =
+  'upright, a room or after dark, and its place has three pictures that are none of these';
 export const OTHER_PLACE_DROP_REASON = "names another place — the town's, not the community's own";
 
 export function initialVerdict(
@@ -1068,8 +1066,9 @@ export async function computeFinalShots(
   /** Photos a previous pass found a stock-photo mark on (`hasStampMark`). */
   stamped: ReadonlySet<string> = new Set(),
   /**
-   * Every strong picture of each place, not the best one or two: a told film's
-   * writer chooses among them (`told-script.ts`).
+   * The strong pictures of each place, not the best one or two, less the ones
+   * its own better ones make needless (`plainest`): a told film is chosen from
+   * them (`pick-pictures.ts`).
    */
   roomy = false,
 ): Promise<{ shots: unknown[]; dropped: unknown[]; plan: unknown }> {
@@ -1292,7 +1291,11 @@ export async function computeFinalShots(
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: LISTING_FRAME_DROP_REASON });
         continue;
       }
-      if (!ownerPick && p.source !== 'agent_upload' && namesOtherPlace(tags.description, ownName)) {
+      if (
+        !ownerPick &&
+        p.source !== 'agent_upload' &&
+        (showsElsewhere(tags) || namesOtherPlace(tags.description, ownName))
+      ) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: OTHER_PLACE_DROP_REASON });
         continue;
       }
@@ -1331,11 +1334,11 @@ export async function computeFinalShots(
     if (live > 0) availableByAmenity.set(amenity, (availableByAmenity.get(amenity) ?? 0) + live);
   }
   const amenitySlots = communityActSlots(availableByAmenity, {
-    // A told film's writer is shown all of the community there is: three of
-    // each thing it has, no count for the whole (owner 2026-12-24: 「一个
+    // A told film is chosen from all of the community there is: eight of each
+    // thing it has, no count for the whole (owner 2026-12-24: 「一个
     // community没有照片数量上线 时间最长是90秒」). It was sixteen.
     budget: roomy ? Number.POSITIVE_INFINITY : COMMUNITY_ACT_CLIP_BUDGET,
-    ceiling: clipsAllowedFor('amenities'),
+    ceiling: roomy ? OFFERED_PER_PLACE : clipsAllowedFor('amenities'),
     // And of its streets, every picture that is not another's scene again: it
     // was eight (owner, the same day: 「不要规定这个上线没意义」).
     ...(roomy ? { streets: Number.POSITIVE_INFINITY } : {}),
@@ -1404,7 +1407,7 @@ export async function computeFinalShots(
     const allowed = groupAmenity
       ? (slotsLeft.get(groupAmenity) ?? 0)
       : roomy
-        ? ROOMY_CLIPS_PER_POI
+        ? OFFERED_PER_PLACE
         : clipsAllowedFor(buckets?.get(arr[0]!.poi_id));
     // One ESTABLISHING frame is promoted ahead of the score order.
     //
@@ -1452,9 +1455,15 @@ export async function computeFinalShots(
       ((r.ai_tags ?? {}) as { description?: string }).description;
     const kept = [...mine];
     const repeats = new Set<string>();
+    const strong = roomy ? ranked.filter((r) => r.status !== 'rejected' && isStrongPicture(r)) : [];
+    const best = new Set(
+      plainest(strong, (r) => ({ width: r.width_px, height: r.height_px, tags: r.ai_tags })),
+    );
+    const outshone = new Set(strong.filter((r) => !best.has(r)).map((r) => r.id));
     for (const r of [...rest, ...(lead ? [lead] : []), ...places]) {
       if (kept.length - mine.length >= Math.max(0, allowed - mine.length)) break;
       if (roomy && kept.length > 0 && !isStrongPicture(r)) continue;
+      if (outshone.has(r.id)) continue;
       const name = groupAmenity ? ownName : (poiName.get(r.poi_id) ?? '');
       if (
         r.status !== 'rejected' &&
@@ -1482,15 +1491,17 @@ export async function computeFinalShots(
       const reason =
         row.status === 'rejected'
           ? 'rejected in Review'
-          : repeats.has(row.id)
-            ? SAME_SUBJECT_DROP_REASON
-            : tags.usable === false
-              ? 'tagger-unusable'
-              : groupAmenity
-                ? allowed === 0
-                  ? `${AMENITY_LABEL[groupAmenity]} got no slot in the community act's ${COMMUNITY_ACT_CLIP_BUDGET} clips`
-                  : `not in the top ${allowed} for ${AMENITY_LABEL[groupAmenity]}`
-                : `not in the top ${allowed} for this place`;
+          : outshone.has(row.id)
+            ? OUTSHONE_DROP_REASON
+            : repeats.has(row.id)
+              ? SAME_SUBJECT_DROP_REASON
+              : tags.usable === false
+                ? 'tagger-unusable'
+                : groupAmenity
+                  ? allowed === 0
+                    ? `${AMENITY_LABEL[groupAmenity]} got no slot in the community act's ${COMMUNITY_ACT_CLIP_BUDGET} clips`
+                    : `not in the top ${allowed} for ${AMENITY_LABEL[groupAmenity]}`
+                  : `not in the top ${allowed} for this place`;
       dropped.push({ photo_id: row.id, poi_id: row.poi_id, reason });
     }
   }
