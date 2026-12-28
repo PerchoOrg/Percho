@@ -262,6 +262,16 @@ export function cityCrime(slug: string): CityDetailDTO['crime'] | undefined {
 }
 
 /**
+ * ON HOLD (phase1401). Owner 2026-12-28, shown the figure on the Safety tile
+ * (`/demos/city-safety-figure-v1`): 「先不做这块」. While this is true no page
+ * is sent `violentCrime`, so nothing draws it — not the app on phones, not a
+ * build made from main, which holds the tile that would. Everything else is
+ * kept as built: to take it up again, set this to false, finish the figures
+ * (`scripts/admin/import-city-crime.ts`) and send the app's update.
+ */
+export const VIOLENT_CRIME_FIGURE_ON_HOLD = true;
+
+/**
  * The city's violent crime as a figure: for each 100,000 residents, with the
  * state's and the country's beside it, the year, who reported it and where to
  * read it (phase1398). `city-crime.json` holds a city only if it has a police
