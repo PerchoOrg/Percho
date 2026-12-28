@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:44 UTC — phase1384.1: the facts of every city on show are of version 1
+
+**Objective**: the redo the owner said 「好」 to on 2026-12-28: the 55 cities on show asked again by version 1 of a city's facts (phase1384), the first ask's facts replaced.
+
+**Actions**
+- launchd `com.percho.city-facts-v1` → `~/.config/percho/session-notes/city-facts-v1-2026-12-28/redo.mjs`: `facts:ask --city <slug> --again` for each city, eleven at once, from the workspace checkout `Percho-ws7` on main (jobs of other sessions were running from the reference checkout); what was left was read off the stamps. 06:06 to 06:43 UTC, one pass. The job booted out and its plist removed when its log said "done" (launchd had started it again every half minute once it ended, each time to find nothing left).
+- Before it: `city-facts-before-v1.json` in that folder (29 facts of Dawsonville, Marietta and Suwanee by the draft ask, their three stamps already on 0 by `20261228060000`).
+- After it: `app:translate --apply --lines <the 55> --city` for the new lines in the other four languages (phase1386 put a city's facts among its lines).
+
+**Result** (`tally.mjs`, `redo-results.json`)
+- 55 of 55 asked and checked, none failed. `city_facts` holds 731 facts, one answer a city, nothing of the draft: 729 a page may print (392 Good to know, 337 Trade-off), 2 kept off by the rules. Every city has at least ten; the fewest are Dacula, Grayson and Loganville with 10, the most Johns Creek and Fairburn with 16.
+- The check: 20 put right, 8 dropped, 32 on pages it could not open (Atlanta 7 and Stone Mountain among them), which stand unread.
+- 3.0M tokens, 55k a city with its check, 273 s a city; 37 minutes in all.
+- Stamps on `city.facts`: 55 on version 1, the three of the draft on 0.
+
+**Remaining risks**: the 32 unread facts are as the ask wrote them. No page prints any of this yet: the server sends it (phase1386) and the app's block is on a branch for the owner to see first. The reference checkout `~/Workspace/Percho` asks a NEW city's facts by whatever it was last pulled to; it is behind phase1384 until its next pull.
+
+**Next steps**: the app's city page with its Facts, seen in the simulator and shown to him; his word on the crime line; then a metro area's facts.
+
 ## 2026-12-28 06:34 UTC — phase1385: nobody else's story in a film's lines is on main, on his word (`lines.told` v10, `lines.retell` v9, `place.facts` v6); he starts the batch himself, in another thread
 
 **Objective**: owner, having seen `/demos/no-stories-v1`: 「这版本可以 上线 然后我在另一个thread里开始批量全部重跑」.
