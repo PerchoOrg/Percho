@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:47 UTC — phase1423: the batch of cities' films stopped, on the owner's word; where it stands
+
+**Objective**: owner 2026-12-28, of the batch begun in phase1422: 「先别批量跑」.
+
+**State**: nothing of it is running. The job had ended by itself at 23:39 UTC, at its first failure, and taken its plist away (`launchctl list` holds no `com.percho.city-facts-films`; no `pnpm tour` of it is left). `batch/STOP` is set in `~/.config/percho/session-notes/city-research-review-2026-12-28/`, so the driver does nothing if it is started; it is not to be started again without his word.
+- Eight cities were written and planned before it stopped: Calhoun, Kennesaw, Braselton, Conyers, Dacula (the four he watched, and Calhoun for its photograph), then Atlanta, Canton, Marietta by sales. Seven boards wait on /review (Calhoun v3, Braselton v3, Conyers v5, Dacula v3, Atlanta v2, Canton v2, Marietta v4): each film on show plays on until its board is passed, and none has been. Kennesaw's is on show (cut `12a94cd6`), its board at `live` with the page check's error (phase1422).
+- **Where it stopped — Woodstock**: the script was written (15 lines, 27 shots) and `plan` refused it: "4 shots play as Seedance — a film has at most 3 (photos with a cached clip count)". Four of the photographs the writer chose have a Seedance clip made already, and a made clip counts toward the three. Its re-telling run `9fdf7174…` holds the draft and no plan; no board. Not looked into further.
+- The other 39 of the 47 are untouched.
+
+**Left as they are, his word awaited on each**: the seven waiting boards (closed, or kept for him to look at); Kennesaw's board and the page gate; Woodstock; the eight trial runs and cuts of the two rounds; whether and how the rest are told again. ws6 released.
+
 ## 2026-12-28 23:45 UTC — phase1419: a new community film's photographs are settled first, then its lines, by the same prompt as the films on show (`pictures.pick` v1, `tag.elsewhere` v1, `plan.rules` v2; `lines.told` ends)
 
 **Objective**: owner 2026-12-28, before the communities with no film are begun: 「有没有什么需要改的？」. Of the five things I named, 「都改」; of in-town neighbourhoods, 「统一 全部和在线的统一」; and 「新的先选照片 再根据照片写旁白 还是反过来？」. Then five new communities to /review for him.
