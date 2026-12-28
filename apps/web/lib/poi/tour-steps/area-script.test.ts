@@ -5,6 +5,7 @@ import { budgetCities, lentPlaces } from './area-homes';
 import {
   PLACE_PICTURES,
   areaOpenings,
+  areaPageFacts,
   areaScriptPlaces,
   areaScriptPrompt,
   cardsInOrder,
@@ -135,6 +136,67 @@ describe('the places an area script may show', () => {
     expect(prompt).toContain("never a district whose figure is under the state's");
     expect(prompt).toContain('commute: line one, the work');
     expect(prompt).toContain("living: lines one and two, the year's weather");
+  });
+});
+
+describe('the Facts of an area’s page, for its script', () => {
+  const row = (topic: string | null, side: 'good' | 'watch', place: number, over = {}) => ({
+    metro_area_id: 'a',
+    answer: 'one',
+    asked_by: 'facts' as const,
+    found_at: '2026-12-28T08:00:00Z',
+    side,
+    place,
+    line: `${topic} ${side} ${place}`,
+    why: 'Why.',
+    source: 'https://www.ncei.noaa.gov/access/x',
+    topic: topic as never,
+    plain_side: side,
+    plain_line: `${topic} ${side} ${place}`,
+    plain_why: 'Why.',
+    left_out: null,
+    worded_at: '2026-12-28T08:00:00Z',
+    ...over,
+  });
+
+  it('are the newest answer’s printable ones, under the chapter their group is told in', () => {
+    const facts = areaPageFacts([
+      row('weather', 'watch', 0),
+      row('work', 'good', 1),
+      row('sides', 'good', 0),
+      row('costs', 'watch', 1, { left_out: 'rule' }),
+      row('life', 'good', 2, { dropped_at: '2026-12-28T09:00:00Z' }),
+      row(null, 'good', 3),
+      row('homes', 'good', 0, { answer: 'old', found_at: '2026-12-25T00:00:00Z' }),
+    ]);
+    expect(facts.map((f) => [f.chapter, f.side, f.line])).toEqual([
+      ['where', 'good', 'sides good 0'],
+      ['commute', 'good', 'work good 1'],
+      ['living', 'watch', 'weather watch 0'],
+    ]);
+    expect(facts[0]?.source).toBe('ncei.noaa.gov');
+  });
+
+  it('are put to the writer by chapter, with when a trade-off may be said; none, and the prompt says nothing of a page', () => {
+    const research = { site: null, opening: null, parts: [], facts: [], places: [] };
+    const places = areaScriptPlaces([place('Square', 'where')], [photo(1, 'Square')]);
+    const with_ = areaScriptPrompt({
+      area: 'Greater Atlanta',
+      state: 'GA',
+      research,
+      places,
+      page: areaPageFacts([row('weather', 'watch', 0), row('sides', 'good', 0)]),
+    });
+    expect(with_).toContain("WHAT THE AREA'S PAGE SAYS — its Facts, by chapter");
+    expect(with_).toContain('  − weather watch 0 — Why. (ncei.noaa.gov)');
+    expect(with_).toContain('  + sides good 0 — Why. (ncei.noaa.gov)');
+    expect(with_).toContain("a − is said only where a chapter's own question is about it");
+    expect(with_).toContain(
+      'In at least four of the five chapters, one line carries something of these',
+    );
+    expect(
+      areaScriptPrompt({ area: 'Greater Atlanta', state: 'GA', research, places }),
+    ).not.toContain("THE AREA'S PAGE");
   });
 });
 

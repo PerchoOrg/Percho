@@ -525,6 +525,13 @@ export const TRACKS = {
         en: 'Fourteen lines. Five for where to live, two of them the public schools; the commute chapter opens on the work; three for Life, two of them the weather. Each part is told with what the research weighs of it: home values, job centres, rail, miles from the core.',
         zh: '14 句：「住哪」五句，其中两句讲公立学校；「通勤」第一句讲工作；「Life」三句，其中两句讲天气。讲每个片区时带上房价、就业中心、轨道和离核心的英里数。',
       },
+      {
+        v: 2,
+        key: 'a4c17c9',
+        since: '2026-12-28T20:50',
+        en: 'Written from the research and from the area’s own Facts: what its page prints under Good to know and Trade-off, each already held against its source, is put to the writer by chapter, and a figure in one may be said with its card. A trade-off is said only where a chapter’s own question is about it; the film is not a list of drawbacks.',
+        zh: '结合调研和都会区自己的 Facts 来写：页面上 Good to know / Trade-off 的每一条（都已对过出处）按章节给写稿的，里面的数字可以说、可以上卡片。Trade-off 只有在那一章本来就问到它时才说（夏天的热、通勤、税），说一次；片子不罗列缺点。',
+      },
     ],
   },
   'area.film.rules': {

@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 20:50 UTC — phase1409: an area film's script is written from its research AND its page's Facts (`area.script` v2); Greater Atlanta's and Greater Seattle's films begun again from the new research, to their boards
+
+**Objective**: owner 2026-12-28, the area's research and script being on main (phase1407): 「现在结合research 和facts 给我出编排和旁白我来review」. Two things: the script takes the area's own Facts among its material (lines layer), and the two filmed areas are made again from the new research as far as their boards (research layer — his order; I had told him about $6 an area in Maps and Gemini, and a board to pass).
+
+**Actions**
+- `tour-steps/area-script.ts`: `areaPageFacts` — what the area's page prints of its newest answer (in plain words, in a group, not left off, not marked on /review), each under the film's chapter its group is told in (sides and schools → where, homes → budget, work and getting about → commute, costs → costs, weather and life → living), its source the site of its page. `runAreaScript` reads them (`readFactsOf`) and `areaScriptPrompt` puts them to the writer after FACTS: the film is written from both, at least four of the five chapters carry one thing of the page's that the research's facts do not have, a figure in one may be said with its card, and a trade-off is said only where a chapter's own question is about it — 「不用在片子里刻意说缺点」 stands. A line's figures are held to the page's facts too. An area never asked has no such section.
+- `versions.ts`: `area.script` version 2 (`a4c17c9`). Every track begins again at 1 since another thread's phase1390 (「所有版本都变成v1」): what phase1407's entry calls research "v3" and script "v4" are each version 1 there. Tests: the facts given by chapter, the section and its rule, none for an area not asked.
+- Tried, nothing kept (`script-dry.mts`, over the runs' old photographs): with the Facts merely offered, the lines came back as without them; asked to carry them into four chapters, they hold "Your address determines your school across 37 county and city districts", "Atlanta, with condos along Peachtree", "Bellevue spans four", "no income tax through 2027", "December averages 18 wet days. The solstice sunset comes at 4:20." The chapters fix most of what a line says: the Facts colour a film, they do not re-make it.
+- The two films: `pnpm tour greater-atlanta-ga --area --steps research` and the same for Greater Seattle, from main's code in this session's worktree (runs `791142eb`, `8a4a0a38`); then `--run <id> --steps resolve,photos,listings,tag,script,plan` from main once this is merged, each ending on its board on /review. The `facts` step is not run: both hold their version-1 answer.
+
+**Decisions**: the research is asked by the pipeline's own step rather than taken from the trial's files: Seattle's trial answer was made by a wording two clauses older than the one merged, and a run made by hand is a state nothing else knows how to read. The boards open of the research of before stay as they are until the new ones are there.
+
+**Next steps**: the two boards, with their lines, for his review; what they cost in Maps and Gemini, read off the ledgers, in the entry that reports them.
+
 ## 2026-12-28 18:27 UTC — phase1408: demo — four cities' films told from their Facts, cut off air for the owner to watch (`/demos/city-film-facts-v2`); the step's new way and research's shorter ask wait on `phase1403/city-film-facts`
 
 **Objective**: owner 2026-12-28, of `/demos/city-film-facts-v1` (phase1405): 「好」 to going on with the film told from Facts — two mends first, then the four films cut off air for him, then the count and price for the films on show. Of research v3 reaching only cities researched from now on: 「为啥不管已经做的？」 — a question, not a yes: v3 is not merged.
