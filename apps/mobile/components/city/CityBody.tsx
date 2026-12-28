@@ -43,6 +43,7 @@ import {
 	parts,
 } from "../community/ExploreParts";
 import { HoldingCost } from "../community/ExploreSheets";
+import { FactsBlock } from "../community/Facts";
 import { ReviewsSection } from "../community/ReviewsSection";
 import { WrongOnPage } from "../community/WrongOnPage";
 import {
@@ -191,6 +192,13 @@ export function CityBody({
 				<View style={styles.badges}>
 					<RankingBadges rankings={rankings} />
 				</View>
+			)}
+
+			{/* What a mover would learn of the city only after living there, before
+			    the figures, as on a community's page (phase1396; owner 2026-12-28,
+			    of a city's page printing its Facts: 「好」). */}
+			{data.facts && (
+				<FactsBlock name={data.name} slug={data.slug} facts={data.facts} />
 			)}
 
 			{/* Two across; the fifth stays half the row, at the left. */}

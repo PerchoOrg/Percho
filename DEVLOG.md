@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:58 UTC — phase1396: a city's page draws its Facts — merged on the owner's word; not sent to phones by update
+
+**Objective**: owner 2026-12-28, having the sample of `/demos/city-page-facts-v1` and the tidy of phase1393 before him: 「合并」. Of the twenty-odd small facts I had asked about taking off: 「不用拿」 — they stay.
+
+**Actions**: the commit of branch `phase1387/city-page-facts-app` (`75788f6e8`) taken onto main under this number (another agent's work took 1387): `apps/mobile/components/city/CityBody.tsx` mounts the community page's `FactsBlock` under the rankings and above the five tiles, when the page data has `facts` (phase1386). No new string, no native change. `RELEASE.md`: one line under 2026-12-28.
+
+**Decisions**: merged, not published. An update to the production channel is a release and takes his word each time; main also still holds the swipe-up drawer of phase1326, which he put on hold (「先不要ota」), so an update of this alone would go narrow from the last update's tag. Said to him.
+
+**State of a city's facts**: version 1 with its amended wording on main; 55 cities, 674 facts a page prints, in five languages; the server sends them; the app on main draws them. Not built: the crime line from the FBI's count (unanswered). Not pulled: the reference checkout, while other sessions' jobs run from it.
+
 ## 2026-12-28 07:56 UTC — phase1395: on /review a film's photos are headed by their kind, and its lines and facts are in Chinese for a reviewer who reads in Chinese
 
 **Objective**: owner, about to review the ten: 「同一个组别的照片能不能也显示组名出来便于review ？」 and 「review里选择中文 那么台词和facts能显示中文吗？我门应该在生产的时候已经有翻译好的了吧？」.
