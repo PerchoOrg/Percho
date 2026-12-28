@@ -206,7 +206,10 @@ NINE QUESTIONS — most facts are answers to these
    pupils are. And how they work: a district of the city's own or the
    county's, transfers, charter and magnet schools, a lottery, who pays
    school tax and who is spared it. Never which part of the city goes to
-   which school.
+   which school. A test score — an SAT or ACT average, a share who passed —
+   carries its two numbers in "score": the school's or the district's, and
+   the state's for the same year. The numbers decide which list it goes
+   under, not you.
 9. WHERE IS THE WORK? The largest employers in the city by name, with how
    many each employs: the city's yearly financial report lists its ten
    principal employers, and its economic development office the head offices
@@ -232,6 +235,11 @@ rule is nothing; a rule that stops what many people do is something. What is
 so of the whole metro area or the whole state belongs to the area's page, not
 here. And what a mover would shrug at earns none: the chores of setting up
 house, small savings, routine rules, one-off disruptions.
+Three things are so of nearly every city here, and are written only with what
+sets this city apart from those beside it: that most residents work elsewhere
+(written with a share or a destination unlike its neighbours'), that sidewalks
+stop somewhere (written of a named road or part of the city), and that a city
+tax comes on top of the county's (written with the rate beside a neighbour's).
 
 NOT FACTS — the buyer has these on the page already, or they tell nothing
 Its population and growth, incomes, home values and rents. The schools'
@@ -270,12 +278,46 @@ The buyer sees only "line"; "why" opens on a tap.
   you keep it: it must not be taken for more than the page says.
 - When only part of the city is meant, say "parts of the city", and name the part in "why".
 - What can go out of date carries its date in "why": the month and year of a vote or a plan, the year of a rate.
+  A count or a share more than five years old is not written.
 - How far is said in miles or blocks, never in minutes. "Households" or "parents", not "families".
 - "source": the full web address of the page that says it.
 
 OUTPUT — JSON only, no fences, no preamble
 {"beside":["",""],"good":[{"line":"","why":"","source":"https://","test":"delight","q":5}],"watch":[{"line":"","why":"","source":"https://","test":"daily","q":4}]}
-"q" is the number of the question the fact answers, 0 when it answers none.`;
+"q" is the number of the question the fact answers, 0 when it answers none.
+A fact that states a test score also has "score":{"here":1181,"state":1029}; "state" is null where no page gives the state's.`;
+}
+
+/**
+ * A city's answer with each test score under the list its two numbers put it
+ * in (phase1393). Owner 2026-12-28, of fifteen cities whose school score the
+ * ask had put under Trade-off by its own choice: the code decides, by the rule
+ * he gave the crime line — under the state's figure, Trade-off; at it or over,
+ * Good to know. A score with no state figure beside it is Good to know: with
+ * nothing to hold it against, no list says it is poor. A fact that moves takes
+ * the place it had in its own list. PURE.
+ */
+export function scoresPlaced<T extends { good?: unknown; watch?: unknown }>(raw: T): T {
+  const lists = { good: [] as unknown[], watch: [] as unknown[] };
+  const moved: Array<{ to: 'good' | 'watch'; at: number; item: unknown }> = [];
+  for (const side of ['good', 'watch'] as const) {
+    const items = Array.isArray(raw[side]) ? (raw[side] as unknown[]) : [];
+    items.forEach((item, at) => {
+      const score = (
+        item && typeof item === 'object' ? (item as { score?: unknown }).score : null
+      ) as {
+        here?: unknown;
+        state?: unknown;
+      } | null;
+      const here = typeof score?.here === 'number' ? score.here : null;
+      const state = typeof score?.state === 'number' ? score.state : null;
+      const to = here === null ? side : state !== null && here < state ? 'watch' : 'good';
+      if (to === side) lists[side].push(item);
+      else moved.push({ to, at, item });
+    });
+  }
+  for (const m of moved) lists[m.to].splice(Math.min(m.at, lists[m.to].length), 0, m.item);
+  return { ...raw, good: lists.good, watch: lists.watch };
 }
 
 /** A metro area's facts asked for by themselves. */

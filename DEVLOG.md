@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:43 UTC — phase1393: the cities' facts after the owner's read — three sentences every city had, figures over five years old, and who places a school score; still version 1
+
+**Objective**: owner 2026-12-28: 「你来review结果告诉我判断」. I read all 729 facts of the 55 cities and told him: sound and far from the draft, with four things to mend before a page prints them. His answers: a school score's list decided by code, under the state's figure → Trade-off, otherwise Good to know (「好」); the three sentences that came back from city after city kept only where a city has something of its own (「好」); no figure over five years old (「好」); 「小改动还算v1 补几个就行」. The fourth, some twenty small things (parking, a pool's price, a grocery store on the bypass), he did not answer: left as they are.
+
+**What the read found** (`~/.config/percho/session-notes/city-facts-v1-2026-12-28/facts-v1.json`, every fact as it stood)
+- School figures in 50 cities, employers or job counts in 53, a part of the city to look in in 46; no crime, no "safe", nobody's who; no portal, forum or scoring site among 180 hosts.
+- "Most working residents leave town for work" in 34 cities, sidewalks that stop in 23, a city tax on top of the county's in 17: one sentence with another name in it. The ask's "at least two facts of work" had made the first a filler.
+- 49 facts named a year of 2021 or before; read one by one, 15 are counts or shares of 2020 or earlier (jobs, commuting), the rest a study's finding, a housing count or a date in passing.
+- School scores: 26 under Good to know, 15 under Trade-off, by the ask's own choice. **I told him Winder-Barrow High's 1040 was on the wrong side; it was not** — its page sets it beside the state's 1077 of the same class of 2022, and I had held it against a later year's figure. Every score with a state figure beside it already sat where the rule puts it. The three with none (Covington's 27% in biology, McDonough High's 52%, Stockbridge High's 65%) had been put under Trade-off by the ask.
+
+**Actions**
+- `lib/communities/wider-facts.ts`, the ask: the three sentences are written only with what sets the city apart (a share or a destination unlike its neighbours', a named road or part of the city, the rate beside a neighbour's); a count or a share more than five years old is not written; a fact that states a test score carries `"score":{"here":…,"state":…}`. `scoresPlaced` (PURE): a score under the state's figure goes under `watch`, one at or over it — or with no state figure beside it — under `good`, in the place it had; `askFactsOf` runs it on a city's answer before anything is made of it.
+- `lib/content/versions.ts`: a `same` wording under `city.facts` version 1 (key `8c6da8c`), in English and Chinese; no new version, on his word.
+- The 55 as they stand (`tidy.mjs` in the session notes, each line checked against what was read before it is touched): 70 facts off the page and kept in the table — 55 as `left_out = 'everywhere'` (27 of leaving for work, 14 of sidewalks, 14 of the city tax), 15 as `'rule'` (the old figures); the three scores with no state figure to `plain_side = 'good'`; Monroe's "trucks can now bypass downtown" given its capital. 729 → 659 facts a page prints. Kept where the line itself has the thing: Johns Creek's and Suwanee's shares, Fairburn's 4%, Dahlonega's 25 miles; a sidewalk named by its road; a tax set beside a neighbour's (Covington, Ellijay, Flowery Branch, Grayson).
+
+**Decisions**: off the page by `left_out`, not deleted and not a reviewer's mark: /review shows them with their reason, and one update puts a line back. A score with no state figure is Good to know rather than left to the ask: with nothing to hold it against, no list should say it is poor — told to him as my reading of his rule.
+
+**Next steps**: eight cities left thin are asked again by the amended ask (Dallas 7 facts, Loganville 8, Dacula, Stockbridge and Villa Rica 9, Snellville with no school line, Sugar Hill and Lithonia with no work left), their lines translated; the result in an entry of its own. Then his word on the city page's look, and on the crime line.
+
 ## 2026-12-28 07:40 UTC — phase1392: a community board's photos can be put in another order on /review, the first one with a tap; the ten retold films are boards waiting for the owner
 
 **Objective**: owner, of the ten of phase1391: 「把这10个放到review里 我来审核 应该允许拖拉照片人工调整顺序 尤其是选择第一张」.

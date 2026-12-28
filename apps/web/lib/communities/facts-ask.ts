@@ -48,7 +48,7 @@ import {
 } from './facts-store';
 import { buildFactsPrompt } from './own-lines';
 import { answerId, foundFacts, wordFacts, wordedAsFound } from './plain-facts';
-import type { FactsLevel } from './wider-facts';
+import { type FactsLevel, scoresPlaced } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
 type Db = SupabaseClient<any>;
@@ -123,7 +123,9 @@ export async function askFactsOf(
   const start = run.text.indexOf('{');
   const end = run.text.lastIndexOf('}');
   if (start < 0 || end <= start) throw new Error('no JSON in the answer');
-  const raw = JSON.parse(run.text.slice(start, end + 1));
+  const answered = JSON.parse(run.text.slice(start, end + 1));
+  // A city's test scores go under the list their numbers say, not the one the ask chose (phase1393).
+  const raw = level === 'city' ? scoresPlaced(answered) : answered;
   const at = new Date().toISOString();
   let rows = factRowsOf(level, place.id, raw, 'facts', at);
   let seconds = run.seconds;

@@ -546,6 +546,17 @@ export const TRACKS = {
         since: '2026-12-28T06:15',
         en: 'The first for production. What a mover would only learn after six months there, held against the two to four cities beside it, which the ask names first. Nine questions: where life happens, which part of the city to look in (never one subdivision), the lines that cut it, what owning costs against next door, an ordinary week, what one can do here only, three years on, the schools in public figures and in how they work (no word of ours for how good, never which part goes to which school), and where the work is (the large employers by name and number, the industries, how many jobs). A fact is written only if it is a surprise, a delight, a dealbreaker, weekly or money, and does not read as well with the next city’s name in it; chores, small savings, routine rules and one-off disruptions earn none. Eight a side, a school figure and two facts of work where pages give them. Written in plain words by the ask itself; each fact is then held against its page. No crime: the ask writes none. A city asked again keeps its newest answer alone.',
         zh: '正式上线的第一版。问「搬来住半年才会发现什么」，并且对着它先点名的两到四个邻居城市来问。九个问题：生活在哪儿发生、城里哪一片该看（只说到片，不说单个小区）、被什么线分开、比隔壁多花少花什么钱、平常一周碰到什么、这里独有的、三年后会变什么、学校（公开数据加怎么运作，不加好坏的评价，不说哪一片上哪所学校）、工作（大雇主的名字和人数、行业、岗位数）。每条要算得上意外、心动、劝退、日常或花钱之一，而且换上邻居的名字读着不一样才写；安家杂事、小钱、例行规定、一次性施工不写。每边最多 8 条，查得到的话至少一条学校数据、两条工作。由提问直接写成白话，问完逐条对着出处复查。不写治安。重问一个城市，只留最新这一次的。',
+        // Owner 2026-12-28, having read the 55 cities' answers: 「小改动还算v1」. What the
+        // ask writes less of, and who chooses a score's list; the part a page prints
+        // is the same.
+        same: [
+          {
+            key: '8c6da8c',
+            since: '2026-12-28T07:45',
+            en: 'Three things that came back from city after city are written only with what sets this city apart: that most residents work elsewhere, that sidewalks stop somewhere, that a city tax comes on top of the county’s. A count or a share more than five years old is not written. A test score carries its two numbers, the school’s and the state’s, and the code puts it under Trade-off when it is under the state’s and under Good to know otherwise, where the ask had chosen.',
+            zh: '三句几乎每个城市都一样的话（多数居民出城上班、人行道到某处就断、市税加在县税上面），只在这个城市有特别之处时才写。五年以上的数字不写。学校分数要带两个数：学校或学区的、州的；放哪一栏由代码定（低于州的放 Trade-off，其余放 Good to know），不再由提问自己选。',
+          },
+        ],
       },
     ],
   },
