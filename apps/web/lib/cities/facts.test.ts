@@ -1,7 +1,7 @@
 /** A city's Facts for its page (phase1386). */
 import { factRowsOf } from '@/lib/communities/facts-store';
 import { describe, expect, it } from 'vitest';
-import { cityPageFacts } from './facts';
+import { cityFilmFacts, cityPageFacts } from './facts';
 
 const answer = (at: string, ...lines: Array<[side: 'good' | 'watch', line: string]>) =>
   factRowsOf(
@@ -90,5 +90,21 @@ describe('cityPageFacts', () => {
       plain_why: null,
     }));
     expect(cityPageFacts(raw)).toBeUndefined();
+  });
+});
+
+describe('cityFilmFacts (phase1403)', () => {
+  it('gives a film what the page prints, the good first, less what is still to come', () => {
+    const rows = answer(
+      '2026-12-28T07:00:00Z',
+      ['watch', 'Trucks crowd the Highway 53 exit'],
+      ['good', 'No town property tax on your home'],
+      ['good', 'A new bridge will be built over Route 316'],
+    );
+    expect(cityFilmFacts(rows).map((f) => [f.side, f.line])).toEqual([
+      ['good', 'No town property tax on your home'],
+      ['watch', 'Trucks crowd the Highway 53 exit'],
+    ]);
+    expect(cityFilmFacts([])).toEqual([]);
   });
 });

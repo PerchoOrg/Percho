@@ -32,6 +32,7 @@ import {
   placeProblems,
   schoolsRule,
   scriptPlaces,
+  scriptPrompt,
   settleEnds,
   shapeProblems,
   showsHomes,
@@ -1511,5 +1512,77 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
     expect(notes).toEqual([
       "line 1 tells the commute from Deer Creek Farms — the drive is the city's",
     ]);
+  });
+});
+
+describe("a film told from the city's Facts (phase1403, a trial)", () => {
+  const ask = {
+    city: 'Milltown',
+    state: 'GA',
+    facts: {},
+    angle: null,
+    signature: null,
+    places: [],
+    short: (id: string) => id,
+    usedOrders: [],
+    problems: [],
+    last: null,
+    opening: [],
+    telling: { differs: [], takeaways: [] },
+  };
+  const living = [
+    {
+      side: 'good' as const,
+      line: 'No town property tax on your home',
+      why: 'In 2025 Milltown charged $0 and Oldtown $272.10.',
+      source: 'https://www.milltown.gov/tax',
+    },
+    {
+      side: 'watch' as const,
+      line: 'Trucks crowd the Highway 53 exit',
+      why: 'The 2025 plan says so.',
+      source: 'https://www.milltown.gov/plan',
+    },
+  ];
+
+  it('gives the writer each fact by an id, its side and its page, and asks which a line tells', () => {
+    const prompt = scriptPrompt({ ...ask, living });
+    expect(prompt).toContain('[c1] + No town property tax on your home. In 2025');
+    expect(prompt).toContain('[c2] − Trucks crowd the Highway 53 exit.');
+    expect(prompt).toContain('(milltown.gov)');
+    expect(prompt).toContain('"facts": ["c2"]');
+    expect(prompt).toContain('AT LEAST HALF THE LINES');
+    // The census pairs and a building's square feet are not asked of such a film.
+    expect(prompt).not.toContain('the median rent and household income');
+    expect(prompt).not.toContain('THE TELLING is set');
+  });
+
+  it('leaves the prompt asked today word for word where no facts are given', () => {
+    const today = scriptPrompt(ask);
+    expect(today).not.toContain('SIX MONTHS');
+    expect(today).not.toContain('"facts"');
+    expect(scriptPrompt({ ...ask, living: [] })).toBe(today);
+  });
+
+  it('keeps on a stored line the facts its writer named, and carries stored ones through', () => {
+    const shots = [{ photo: 'aaaaaaaa' }];
+    const told = storedLine(
+      { say: 'No town tax.', facts: ['c1', 'c9'], shots },
+      new Map(),
+      'Milltown',
+      living,
+    );
+    expect(told.facts).toEqual([
+      {
+        fact: 'No town property tax on your home. In 2025 Milltown charged $0 and Oldtown $272.10.',
+        source: 'https://www.milltown.gov/tax',
+      },
+    ]);
+    expect(
+      storedLine({ say: 'No town tax.', facts: told.facts, shots }, new Map(), 'Milltown').facts,
+    ).toEqual(told.facts);
+    expect(storedLine({ say: 'A park.', shots }, new Map(), 'Milltown', living)).not.toHaveProperty(
+      'facts',
+    );
   });
 });
