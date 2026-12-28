@@ -9,6 +9,7 @@
  * chapter — so each is read into the same thing, titled lists of lines, and the
  * page draws those. What a line says stays as research wrote it.
  */
+import { parseAreaResearch, schoolFacts } from '@/lib/cities/area-research';
 import { AREA_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { readFactsOf } from '@/lib/communities/facts-store';
 import { runsTableOf, tourScopeOf } from '@/lib/poi/tour-steps/scope';
@@ -117,7 +118,12 @@ const areaAnswer = part({
   narrative_angle: words,
   community_site: words,
   area: part({
-    parts: listOf(z.object({ name: words, cities: many, known_for: words })),
+    // What a research since phase1407 says of a part beside its sentence.
+    parts: listOf(
+      z.object({ name: words, cities: many, known_for: words, homes: words, rail: words }),
+    ),
+    // Read by the research's own reading (`parseAreaResearch`): absent before phase1407.
+    schools: z.unknown(),
     facts: listOf(
       z.object({ chapter: words, fact: words, figure: words, source: words, url: words }),
     ),
@@ -249,13 +255,21 @@ function areaOf(parsed: unknown): WiderAnswer {
         key: 'parts',
         lines: a.area.parts.map((p) => ({
           name: p.name,
-          after: p.cities.join(', '),
-          says: p.known_for,
+          after: dotted(p.cities.join(', '), p.homes),
+          says: told(p.known_for, p.rail),
         })),
       },
       {
         key: 'figures',
-        lines: a.area.facts.map((f) => ({
+        // The schools' figures stand among "Where to live", as a script is given them.
+        lines: [
+          ...a.area.facts,
+          ...schoolFacts(parseAreaResearch({ schools: a.area.schools }).schools).map((f) => ({
+            ...f,
+            figure: f.figure ?? '',
+            url: f.url ?? '',
+          })),
+        ].map((f) => ({
           name: f.fact,
           after: dotted(f.figure, chapter(f.chapter)),
           says: f.source,

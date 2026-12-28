@@ -114,6 +114,12 @@ and which side to live on, in eight groups that are each always answered
 (weather, costs, work, life; sides, homes, getting about, schools), by one
 test — could it change the decision to move, the budget, or where they look;
 `metro_area_facts.topic` holds a fact's group.
+A metro area's research stands at version 3 since phase1407: its parts are the
+spine (cities, home values, job centres, rail, miles from the core, school
+districts), schools are told by one measure of the state's, work comes first
+in the commute chapter and weather first in Life, and every fact is held
+against its page before a script is written from it; its script (version 4)
+tells fourteen lines from that.
 /review's "To make" queue is the
 table of all this: the places and where they stand, the pipeline with its
 versions, and every version with how many places stand on it.

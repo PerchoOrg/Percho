@@ -7,8 +7,11 @@ import { buildResearchPrompt } from '@/lib/ai/community-tour-prompt';
  * request since phase1312, when the Gemini calls it began as were taken out.
  */
 import {
+  type AreaResearch,
   areaResearchGap,
+  buildAreaResearchCheckPrompt,
   buildAreaResearchPrompt,
+  checkedAreaResearch,
   isAreaUnit,
   parseAreaResearch,
 } from '@/lib/cities/area-research';
@@ -326,23 +329,79 @@ const AREA_BUCKET = {
  * community's is — the owner's rule for research since 2026-12-22 (「每次用api
  * 做research 太贵了」). A spent allowance fails the step; nothing paid stands in.
  * The answer is kept in the slot every later step reads (`gemini_a`).
+ *
+ * Since phase1407 a second run holds every fact against its page before the
+ * answer is kept (`askAreaResearch`): a film prints these figures. A check
+ * that fails fails the step, as the ask's own failure does — a research is not
+ * kept unchecked.
  */
-async function areaResearch(area: {
+/** An area as its research is asked: by name, and by the Census Bureau's count of it where its row has one. */
+interface AreaAsked {
   id: string;
   name: string;
   state: string | null;
-}): Promise<{ ok: boolean; text: string; error?: string; prompt: string }> {
+  censusName?: string | null;
+  counties?: number | null;
+}
+
+export async function askAreaResearch(area: AreaAsked) {
+  const model = RESEARCH_CODEX_MODEL;
+  const run = await runCodex(buildAreaResearchPrompt(area), {
+    model,
+    reasoning: 'high',
+    label: `research ${area.id}`,
+    place: area.name,
+    timeoutMs: 40 * 60 * 1000,
+  });
+  const found = parseAreaResearch(jsonIn(run.text));
+  // A research too thin for a film is told as it is: nothing of it is checked.
+  if (areaResearchGap(found)) return { run, research: found, checked: null };
+  const check = await runCodex(buildAreaResearchCheckPrompt(area, found), {
+    model,
+    label: `research check ${area.id}`,
+    place: area.name,
+    timeoutMs: 30 * 60 * 1000,
+  });
+  const held = checkedAreaResearch(found, check.text);
+  return {
+    run,
+    research: held.research,
+    checked: {
+      fixed: held.fixed,
+      dropped: held.dropped,
+      closed: held.closed,
+      seconds: check.seconds,
+      tokens: check.tokens,
+    },
+  };
+}
+
+/** How the Census Bureau names and counts an area: nothing for a row that has neither. */
+async function censusOf(
+  sb: TourDb,
+  areaId: string,
+): Promise<{ censusName?: string; counties?: number }> {
+  const { data } = await sb
+    .from('metro_areas')
+    .select('census_name, counties')
+    .eq('id', areaId)
+    .maybeSingle();
+  return {
+    ...(data?.census_name ? { censusName: data.census_name } : {}),
+    ...(data?.counties?.length ? { counties: data.counties.length } : {}),
+  };
+}
+
+async function areaResearch(
+  area: AreaAsked,
+): Promise<{ ok: boolean; text: string; error?: string; prompt: string }> {
   const prompt = buildAreaResearchPrompt(area);
   const model = RESEARCH_CODEX_MODEL;
   let run: Awaited<ReturnType<typeof runCodex>>;
+  let research: AreaResearch;
+  let checked: Awaited<ReturnType<typeof askAreaResearch>>['checked'];
   try {
-    run = await runCodex(prompt, {
-      model,
-      reasoning: 'high',
-      label: `research ${area.id}`,
-      place: area.name,
-      timeoutMs: 40 * 60 * 1000,
-    });
+    ({ run, research, checked } = await askAreaResearch(area));
   } catch (err) {
     const error = (err as Error).message.slice(-500);
     return {
@@ -351,7 +410,6 @@ async function areaResearch(area: {
       text: JSON.stringify({ gemini_a: { model, ok: false, parsed: null, error } }),
     };
   }
-  const research = parseAreaResearch(jsonIn(run.text));
   const gap = areaResearchGap(research);
   const parsed = {
     narrative_angle: research.opening,
@@ -378,6 +436,8 @@ async function areaResearch(area: {
         seconds: run.seconds,
         searches: run.searches,
         usage: { output_tokens: run.tokens ?? undefined },
+        // What the check against the pages did: put right, dropped, unread.
+        ...(checked ? { checked } : {}),
         ok: !gap,
         parsed: gap ? null : parsed,
         // The answer as it came, when it cannot be used: for a look, never a second call.
@@ -468,7 +528,7 @@ export async function runResearch(
   const area = run.scope.kind === 'area';
   const result: { ok: boolean; text: string; error?: string; prompt?: string } = cityLike
     ? area
-      ? await areaResearch(community)
+      ? await areaResearch({ ...community, ...(await censusOf(sb, community.id)) })
       : await cityResearch(sb, community)
     : await communityResearch({ prompt: communityPrompt, place: community.name, run, sb });
   if (!result.ok) {
