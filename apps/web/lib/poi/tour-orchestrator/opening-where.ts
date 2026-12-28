@@ -81,7 +81,11 @@ export function sentenceToSay(
   };
 }
 
-const placedLines = (p: PlacedByCode): string =>
+/** How a place off the map may be said, and what may not be added to it. */
+export const PLACED_RULE = `Only what is listed here: no other place, no district, nothing from memory. A city is named as a city ("near Sandy Springs", "south of Lawrenceville"), never as a downtown or a square. A direction or "near" is enough; a figure only where it helps, as "about N miles". Never minutes. No "just", no "only", no superlative, nothing on who lives here.`;
+
+/** Where it lies, as a writer is given it: a line a thing. */
+export const placedLines = (p: PlacedByCode): string =>
   [
     p.addressCity
       ? `Its address says ${p.addressCity}.${
@@ -118,7 +122,7 @@ Everything the sentence says now stays, in its plain spoken English. It gains ${
 WHERE IT SITS, off the map. Say the county, and the one or two cities below that tell a stranger most: the nearest, and the one in its address when that is another.
 ${placedLines(ask.placed)}
 
-Only what is listed here: no other place, no district, nothing from memory. A city is named as a city ("near Sandy Springs", "south of Lawrenceville"), never as a downtown or a square. A direction or "near" is enough; a figure only where it helps, as "about N miles". Never minutes. No "just", no "only", no superlative, nothing on who lives here.
+${PLACED_RULE}
 
 OUTPUT — JSON only: {"text": "that one sentence as it is now said"}${
     last

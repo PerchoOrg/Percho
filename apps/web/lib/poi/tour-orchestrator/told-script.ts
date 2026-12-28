@@ -247,25 +247,6 @@ export function claimsItsOwn(sentence: string, name: string): boolean {
   return its.test(sentence);
 }
 
-/** What holds for every line of a told film, whoever chose its pictures. */
-export function houseRules(
-  ask: Pick<ScriptAsk<TellingShot>, 'year' | 'chains' | 'unseenSchools'>,
-): string {
-  return `RULES
-- The film plays for a year or more: nothing that expires. No "now closed for the season", no "this January", no "next year"; a thing that moved "has moved to" where it is. No year from ${ask.year} on: when a fact dates something that comes round every year, say when it comes round ("every October"), and only what holds each time.
-- Only these facts. Do not round, merge, stretch or explain them. Two may share a line when one completes the other.
-- NOT AN ADVERTISEMENT. A shop, a gym or a restaurant is in the film for what it was, who started it or what it is to the street, never for what it sells, its classes or how to book. If its facts say only that, leave it out.${ask.chains?.length ? ` Everyday stores are close by (${ask.chains.join(', ')}): one clause may say so where a line has room, or none.` : ''}
-- A COMMUNITY TOO NEW TO HAVE A STORY: parcels, approvals, permits, a builder's announcements are paperwork, and nobody repeats paperwork. Never open or close on them. A plan is not a place: what was planned, proposed or zoned is not said to be there, and who "is building" it is old news by next year. Say plainly and kindly that the place is new, or tell the one thing about how it was laid out that a person living there would notice, and let the stories be the ones around it.
-- An event is told by what happens on the day, never by its name alone.
-- PEOPLE: name only who started, built or runs a thing. Never anyone who was ill, in need, helped, hurt or died, by name or as "one family", though a paper told it.
-- Write "you" for the viewer. Never say who lives here or whom it suits: no families, couples, young, old, diverse.
-- SCHOOLS: a school is told by its name and what the facts say of it: its building, its grades, what comes after it, which side it serves. How the years run is said in plain words ("kindergarten through fifth here, then sixth through eighth at Howard"), never "cluster", "feeder", "zone" or "serves". Never "your child", "will attend" or "assigned to", never how good it is.${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: name ${ask.unseenSchools.length > 1 ? 'them' : 'it'} once, in the line about a school, as close by too, the schools in the order a child goes through them. That line may have ${wordsOver(1, TOLD_STILL_MAX_S)} words over one picture.` : ''}
-- Never a floor plan: no square feet, no bedroom count, no plan's name, no builder's option.
-- No price, no ranking, no safety, no religion, no "beloved", "vibrant", "nestled", "hidden gem", "boasts", "offers", "charm".
-- The lines are read on screen too: years, "5K" and a bus route in figures (1883), minutes in words.
-- Never "I", "me" or "we". No dash. No question. Do not name the city more than once.`;
-}
-
 /** The last try and what to mend in it. */
 const again = (last?: { text: string; problems: readonly string[] }): string =>
   last
@@ -323,6 +304,45 @@ const PICTURES_LEAST = 0.75;
 const OWN_HEAD = (name: string) =>
   `WHAT SIX MONTHS OF LIVING HERE TEACHES — from ${name}'s own pages, each held against its page. "+" is something a buyer is glad of, "−" something an owner lives with:`;
 
+/** What a told film is for, whoever chose its pictures (`lines.told` v9). */
+export const FILM_FOR = `WHAT THE FILM IS FOR
+By its end the viewer wants to come and see it, can picture a week of their own here, and has learned a thing or two a neighbor would tell a friend before they bought. The pictures show the place. The voice tells what they cannot: what you can do here, what it is like when the thing on screen is in use, what sets this place apart from the next one down the road. What this place turns on is yours to find in the facts and the pictures, and it decides what gets the time.`;
+
+/**
+ * The community's Facts as a writer is given them, and how the good and the
+ * not so good are told (owner 2026-12-27: 「balance 好的和不好的」). Empty
+ * where a community has none.
+ */
+export const ownBlock = (name: string, own: readonly OwnFact[] | undefined): string =>
+  own?.length
+    ? `
+${OWN_HEAD(name)}
+${renderOwnFacts(own)}
+These are the heart of the film, and most of what it tells of them is good.
+
+THE GOOD AND THE NOT SO GOOD
+The film is on the buyer's side. Most of what it tells is good, and it is fair: when it speaks of something that has a catch among the "−" (a gate only one section may use, a trail that closes at dusk), it says the catch with it: after the good, in the same line, with the way round it where the facts give one ("The dock is for members, but anyone may launch a kayak from the beach beside it"). A buyer told of the gate and not of who may use it has been misled. ${CATCH_LINES} such lines in the film at most, so choose which things to tell; the "−" listed first is the one that matters most to a buyer. Never one such line after another, never the first line or the last. What has no good thing on screen to belong to (a fee paid at the purchase, a fine, the dues, traffic, a rule on renting, pets, trash or parking) stays on the page under the film, where everything an owner lives with is in writing.
+`
+    : '';
+
+/**
+ * What no line of a told film may say. `room`: the words the line that names
+ * the schools no picture shows may have over one picture, where a film gives
+ * it more than another line.
+ */
+export const neverSaid = (
+  ask: Pick<ScriptAsk<TellingShot>, 'year' | 'chains' | 'unseenSchools'>,
+  room: number | null,
+): string =>
+  `WHAT MAY NEVER BE SAID
+- Anything the facts do not say. Nothing added, rounded up or stretched, and a fact's reach stays as written: "some homes", "one section", "members".
+- Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
+- Who lives here or whom it suits. Safety, religion, a price, a ranking.
+- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, in the order a child goes through them, with the schools or over the neighborhood itself.${room === null ? '' : ` That line may have ${room} words over one picture.`}` : ''}
+- Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
+- What a business sells, its hours or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
+- "I" or "we": the voice does not claim to live here.`;
+
 /**
  * A told film's prompt since phase1347 (`lines.told` v9; owner 2026-12-27, of
  * it tried on twenty-three communities: 「现在上线这一版」): what the film is
@@ -363,8 +383,7 @@ export function scriptPrompt<T extends TellingShot>(
   const unseen = !ask.stops.some((s) => s.home || s.own);
   return `Write the voice-over for a film about ${ask.name}, a neighborhood of ${[ask.city, ask.state].filter(Boolean).join(', ')}. It is watched on a phone by someone who may buy a home there and has never been. Spoken English, heard once; the same words are the subtitles.
 
-WHAT THE FILM IS FOR
-By its end the viewer wants to come and see it, can picture a week of their own here, and has learned a thing or two a neighbor would tell a friend before they bought. The pictures show the place. The voice tells what they cannot: what you can do here, what it is like when the thing on screen is in use, what sets this place apart from the next one down the road. What this place turns on is yours to find in the facts and the pictures, and it decides what gets the time.
+${FILM_FOR}
 
 ${ask.voice} ${ask.how}
 
@@ -373,18 +392,7 @@ The stops in film order. Round brackets are pictures, by what they show; square 
 
 THE NEIGHBORHOOD AS A WHOLE:
 ${hood}
-${whereBlock(ask.where)}${
-  ask.own?.length
-    ? `
-${OWN_HEAD(ask.name)}
-${renderOwnFacts(ask.own)}
-These are the heart of the film, and most of what it tells of them is good.
-
-THE GOOD AND THE NOT SO GOOD
-The film is on the buyer's side. Most of what it tells is good, and it is fair: when it speaks of something that has a catch among the "−" (a gate only one section may use, a trail that closes at dusk), it says the catch with it: after the good, in the same line, with the way round it where the facts give one ("The dock is for members, but anyone may launch a kayak from the beach beside it"). A buyer told of the gate and not of who may use it has been misled. ${CATCH_LINES} such lines in the film at most, so choose which things to tell; the "−" listed first is the one that matters most to a buyer. Never one such line after another, never the first line or the last. What has no good thing on screen to belong to (a fee paid at the purchase, a fine, the dues, traffic, a rule on renting, pets, trash or parking) stays on the page under the film, where everything an owner lives with is in writing.
-`
-    : ''
-}
+${whereBlock(ask.where)}${ownBlock(ask.name, ask.own)}
 ${stops}
 
 HOW TO WRITE IT
@@ -396,14 +404,7 @@ HOW TO WRITE IT
 - No words for the sake of words. Where there is little to say of a stop, say little and let its pictures play: a place worth seeing is not left out for want of a story.
 - Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
 
-WHAT MAY NEVER BE SAID
-- Anything the facts do not say. Nothing added, rounded up or stretched, and a fact's reach stays as written: "some homes", "one section", "members".
-- Anything that will not be so in a year: a plan, what is coming, "now", "this year", a year from ${ask.year} on, an amount of money.
-- Who lives here or whom it suits. Safety, religion, a price, a ranking.
-- How good a school is, or that a home is "zoned" for or "assigned" to one, or what "your child" will do. A school is its name, its grades and the order a child goes through them, in plain words: no "cluster", no "feeder".${ask.unseenSchools.length ? ` No picture shows ${ask.unseenSchools.join(', ')}: ${ask.unseenSchools.length > 1 ? 'they are' : 'it is'} named once all the same, in the order a child goes through them, with the schools or over the neighborhood itself. That line may have ${wordsOver(1, TOLD_STILL_MAX_S)} words over one picture.` : ''}
-- Anyone who was ill, in need, hurt or died. People are named for what they started, built or run.
-- What a business sells, its hours or how to book it: this is not an advertisement.${ask.chains?.length ? ` The everyday stores close by (${ask.chains.join(', ')}) may be said in a clause.` : ''}
-- "I" or "we": the voice does not claim to live here.${unseen ? `\n${unseenRule(ask.name)}` : ''}
+${neverSaid(ask, wordsOver(1, TOLD_STILL_MAX_S))}${unseen ? `\n${unseenRule(ask.name)}` : ''}
 
 THE FILM'S ROOM
 - ${ask.seconds} seconds at most. About ${aim} words of speech, never over ${words}; the rest is pictures and music.
@@ -467,7 +468,11 @@ export const CATCH_LINES = 2;
  * along certain stretches" for a catch alone, its writer having named no fact
  * for the kayak.
  */
-function unbalanced<T>(lines: readonly ToldLine<T>[]): string[] {
+export function unbalanced(
+  lines: ReadonlyArray<{ stop: number; facts?: readonly ToldFact[] }>,
+  /** What a line is called by its number: a stop, or the picture a line begins at. */
+  called = 'stops',
+): string[] {
   const sides = lines.map((l) => new Set((l.facts ?? []).flatMap((f) => (f.side ? [f.side] : []))));
   const tells = sides.map((side) => side.has('watch'));
   const out: string[] = [];
@@ -480,7 +485,7 @@ function unbalanced<T>(lines: readonly ToldLine<T>[]): string[] {
   lines.forEach((line, i) => {
     if (!tells[i]) return;
     if (tells[i + 1])
-      out.push(`stops ${line.stop} and ${lines[i + 1]?.stop} tell a catch one after another`);
+      out.push(`${called} ${line.stop} and ${lines[i + 1]?.stop} tell a catch one after another`);
   });
   return out;
 }

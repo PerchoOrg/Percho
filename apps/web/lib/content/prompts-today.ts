@@ -31,6 +31,7 @@ import { CURATOR_PROMPT } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
 import { buildNarrationPrompt, buildSections } from '@/lib/poi/tour-orchestrator/narration';
 import { openingWherePrompt } from '@/lib/poi/tour-orchestrator/opening-where';
+import type { OwnFact } from '@/lib/poi/tour-orchestrator/own-facts';
 import {
   checkPrompt as checkPlaceFacts,
   factsPrompt as placeFactsPrompt,
@@ -138,24 +139,25 @@ const filmFacts = {
   },
 };
 const refused = { text: '{}', problems: ['too long'] };
+const lakeFacts: OwnFact[] = [
+  {
+    side: 'good',
+    line: 'Fish and paddle on the lake',
+    why: 'Owners may keep a boat at the dock.',
+    source: 'https://hoa.org',
+  },
+  {
+    side: 'watch',
+    line: 'No swimming in the lake',
+    why: 'The rules of 2024 forbid it.',
+    source: 'https://hoa.org',
+  },
+];
 const toldAsk = (telling: (typeof TELLINGS)[number]): ScriptAsk<ReturnType<typeof shot>> => ({
   ...of,
   voice: tellingVoice(telling),
   how: tellingHint(telling, [{ name: 'The Mill', minutes: 7 }]),
-  own: [
-    {
-      side: 'good',
-      line: 'Fish and paddle on the lake',
-      why: 'Owners may keep a boat at the dock.',
-      source: 'https://hoa.org',
-    },
-    {
-      side: 'watch',
-      line: 'No swimming in the lake',
-      why: 'The rules of 2024 forbid it.',
-      source: 'https://hoa.org',
-    },
-  ],
+  own: lakeFacts,
   chains: ['Publix'],
   others: ['It opens on the lake.'],
   stops: [itself, mill, pool, itself],
@@ -170,14 +172,24 @@ const retellAsk = (telling: RetellAsk['telling']): RetellAsk => ({
   mustKnow: mustKnow(telling),
   chains: ['Publix'],
   others: ['It opens on the lake.'],
+  own: lakeFacts,
+  placed: {
+    county: 'Mill',
+    addressCity: 'Lakeview',
+    insideAddressCity: false,
+    insideOther: 'Millbrook',
+    near: [{ name: 'Millbrook', side: 'east', miles: 4 }],
+  },
   frames: [
-    { place: 'Lake Heights Clubhouse', placeId: null, seen: 'a lawn' },
+    { place: 'Lake Heights Clubhouse', placeId: null, seen: 'a lawn', kind: 'own' },
+    { place: 'Lake Elementary School', placeId: 'school', seen: 'a brick front', kind: 'schools' },
     {
       place: 'The Mill',
       placeId: 'mill',
       seen: 'a water wheel',
       away: '0.6 mi',
       clip_s: 4,
+      kind: 'do',
     },
   ],
   facts: filmFacts,
@@ -390,6 +402,13 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'lines.retell': () =>
     all(
       ...(['neighbor', 'guide', 'one-story'] as const).map((t) => retellPrompt(retellAsk(t))),
+      // A community with no Facts, placed nowhere, its pictures in no parts.
+      retellPrompt({
+        ...retellAsk('guide'),
+        own: [],
+        placed: null,
+        frames: retellAsk('guide').frames.map(({ kind: _, ...frame }) => frame),
+      }),
       retellPrompt(retellAsk('neighbor'), refused),
     ),
   'lines.where': () => {
