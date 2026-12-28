@@ -23,7 +23,6 @@ import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { z } from 'zod';
 import { type FilmKind, KIND_NAMES, inParts, partsOf } from './film-kind';
 import { LINE_GAP_S, roomForLines } from './line-room';
-import { PLACED_RULE, type PlacedByCode, placedLines, wrongWay } from './opening-where';
 import { type OwnFact, ownId, widened } from './own-facts';
 import { WORDS_PER_SECOND } from './pace';
 import { onScreenS } from './scheduler';
@@ -68,54 +67,6 @@ const schoolSaid = (name: string): string =>
   )
     .trim()
     .toLowerCase();
-
-/** Words that say where and nothing else: "It's in … County, near …". */
-const WHERE_WORDS = new Set(
-  `it it's its is sits lies you you're are in near the of and a an about just right part side edge
-  north south east west northeast northwest southeast southwest northern southern eastern western
-  county counties city limits inside outside between both from by miles mile unincorporated area
-  one two three four five six seven eight nine ten half georgia`.split(/\s+/),
-);
-const wordsOf = (text: string): string[] =>
-  (text.toLowerCase().match(/[a-z0-9][a-z0-9'’]*/g) ?? []).map((w) => w.replace(/['’]s$/, ''));
-
-/**
- * A sentence that says where a place sits and nothing more: taken away the
- * names the map gave, the place's own and the words of direction, nothing is
- * left. "It's in Cherokee County, near Holly Springs and outside Canton."
- * PURE.
- */
-export function saysOnlyWhere(sentence: string, name: string, placed: PlacedByCode): boolean {
-  const names = new Set(
-    wordsOf(
-      [
-        name,
-        placed.county,
-        placed.addressCity,
-        placed.insideOther,
-        ...placed.near.map((n) => n.name),
-      ]
-        .filter(Boolean)
-        .join(' '),
-    ),
-  );
-  const said = wordsOf(sentence);
-  return said.length > 0 && said.every((w) => names.has(w) || WHERE_WORDS.has(w));
-}
-
-/** "At Great Sky in Canton, ...": a first line that opens on where the place is. PURE. */
-export const opensOnWhere = (line: string, name: string): boolean =>
-  new RegExp(
-    `^(?:at|in)\\s+(?:the\\s+)?${name.replace(/^the\s+/i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
-    'i',
-  ).test(line.trim());
-
-/** "Outside Canton", "outside Buford's city limits": the limits said, not the side. PURE. */
-const saysOutside = (text: string, city: string): boolean =>
-  new RegExp(
-    `\\boutside\\s+(?:of\\s+)?(?:the\\s+city\\s+(?:limits\\s+)?of\\s+)?${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`,
-    'i',
-  ).test(text);
 
 /**
  * As long as a film of so many photos runs, unless a length was named: with
@@ -163,8 +114,12 @@ export interface RetellAsk
   mustKnow: string;
   /** The community's Facts (`own-facts.ts`): what six months of living there teaches. */
   own?: readonly OwnFact[];
-  /** Where it sits, by coordinates: said in the first line. */
-  placed?: PlacedByCode | null;
+  /**
+   * Where it sits, off the map (`whereFacts`): facts among the community's own,
+   * no part of the prompt to themselves (owner 2026-12-28: 「不要专门的为了描述
+   * 位置一句话写这个prompt 可以把它加给旁白的prompt」).
+   */
+  where?: readonly string[];
   frames: readonly Frame[];
   /** The film's present first line, when its first sentence is to stay. */
   opening?: string;
@@ -188,7 +143,9 @@ function factsOf(ask: RetellAsk): {
     fact: f.fact,
     ...(f.source ? { source: f.source } : {}),
   });
-  const hood = ask.facts.neighborhood.map(numbered);
+  const hood = [...ask.facts.neighborhood, ...(ask.where ?? []).map((fact) => ({ fact }))].map(
+    numbered,
+  );
   const told = new Set<string>();
   const frames = ask.frames.map((f) => {
     if (f.placeId === null || told.has(f.placeId)) return [];
@@ -273,18 +230,6 @@ THE COMMUNITY AS A WHOLE:
 ${hood}
 `
     : ''
-}${
-  ask.placed
-    ? `
-WHERE IT SITS, off the map. The viewer may be moving from another state and knows this place by its address alone. The sentence of the first line that names ${ask.name} also says, once and in passing, where it sits: the county, and the one or two cities below that tell a stranger most, the nearest, and the one in its address when that is another. It is a phrase inside that sentence, never a sentence of its own: "It's in Cherokee County, near Holly Springs" after the sentence that names the place is a label, not a line. Where it lies outside a city's limits, say which side of that city it is on ("east of Duluth"), not that it is "outside" it. The sentence begins with what it is about, never with "At ${ask.name}" or "In ${ask.name}": a film that opens on where it is sounds like every other. As these do, each in its own way; the words and the turn of the sentence are yours, not theirs:
-- Before Big Canoe, Samuel Weaver built two mills here in Pickens County, near Nelson.
-- Tuxedo Park began with summer estates along West Paces Ferry Road, in Fulton County near Brookhaven.
-- Chastain Park, in Sandy Springs in Fulton County, is wooded streets wrapped around a city park.
-The picture then is still one of the film's own, so describe none of the cities.
-${placedLines(ask.placed)}
-${PLACED_RULE}
-`
-    : ''
 }${ownBlock(ask.name, ask.own)}${
   ask.own?.length
     ? ''
@@ -294,7 +239,7 @@ A BUYER MUST COME AWAY KNOWING, somewhere in the film and never as a list: ${ask
 }
 HOW TO WRITE IT
 - ${ask.name} itself is the lead and what is around it the support. Over its own pictures tell ${ask.own?.length ? 'what the "+" say first, then ' : ''}what its houses and streets are, what happens here through the year, how one gets about, as far as the facts go.
-- Tell what the picture cannot show, about what is on screen as the words are said.
+- Tell what the picture cannot show, about what is on screen as the words are said.${ask.where?.length ? '\n- The viewer may be moving from another state: early in the film, place it for them with one or two of the facts on where it is. Which, and how, is yours.' : ''}
 - Speak to "you" where it comes naturally: what living here lets you do.
 - A fact is told over a picture that can carry it. One about the community as a whole is told over the community's own pictures.
 - Other people and the past earn their time only when they change what you see or do here today. How the place began is a sentence at most, and only where it explains what is on screen.
@@ -308,7 +253,7 @@ THE LINES
       : ''
   }
 - Put | in the text where the next picture comes in: as many as the line has pictures, less one, in the middle of a sentence if need be. A picture is on screen for two seconds at least, about five words. One picture alone holds ${wordsOver([{}])} words at most, so nearly every line runs over two or more.
-- THE FIRST LINE names ${ask.name}, over the first pictures, and is two sentences at most${ask.placed ? '; the one that names it says, in passing, where it sits' : ''}. It opens on something a buyer is glad of.${
+- THE FIRST LINE names ${ask.name}, over the first pictures, and is two sentences at most. It opens on something a buyer is glad of.${
     schools.length
       ? `\n- THE SCHOOLS on screen are ${schools.join(', ')}: each is named as it comes on${parts.length ? ', the part in one line or two' : ''}.${ask.unseenSchools.length ? ` ${ask.unseenSchools.join(', ')}, which no picture shows, ${ask.unseenSchools.length > 1 ? 'are' : 'is'} named there too and nowhere else, so that the schools are told together, in the order a child goes through them.` : ''}`
       : ''
@@ -455,29 +400,6 @@ export function readRetell(
   const opening = lines[0]?.text ?? '';
   const sentences = opening.split(/(?<=[.!?])\s+/).filter(Boolean).length;
   if (sentences > 2) problems.push(`the first line has ${sentences} sentences: two at most`);
-  if (ask.placed) {
-    const county = ask.placed.county;
-    if (county && !opening.toLowerCase().includes(county.toLowerCase()))
-      problems.push(`the first line does not say ${county} County`);
-    problems.push(...wrongWay(opening, ask.placed.near));
-    if (/\bminutes?\b/i.test(opening)) problems.push('the first line says minutes: miles, or none');
-    const label = opening
-      .split(/(?<=[.!?])\s+/)
-      .find((sentence) => saysOnlyWhere(sentence, ask.name, ask.placed as PlacedByCode));
-    if (label)
-      problems.push(
-        `the first line says where it sits in a sentence of its own ("${label}"): say it in passing, inside the sentence that names ${ask.name}`,
-      );
-    if (opensOnWhere(opening, ask.name))
-      problems.push(
-        `the first line begins "${opening.split(/[,.]/)[0]}": begin with what it is about`,
-      );
-    const city = ask.placed.addressCity;
-    if (city && ask.placed.insideAddressCity === false && saysOutside(opening, city))
-      problems.push(
-        `the first line says it is outside ${city}: say which side of ${city} it lies on`,
-      );
-  }
   problems.push(
     ...unbalanced(
       lines.map((l) => ({ stop: l.start + 1, ...(l.facts ? { facts: l.facts } : {}) })),

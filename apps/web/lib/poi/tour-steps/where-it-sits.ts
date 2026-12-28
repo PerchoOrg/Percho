@@ -56,7 +56,7 @@ export function heldByName(
 }
 
 /** Miles by road from the centre to each point, in their order (OpenStreetMap's car router, free). */
-async function roadMiles(
+export async function roadMiles(
   centre: { lat: number; lng: number },
   points: readonly { lat: number; lng: number }[],
 ): Promise<Array<number | null>> {
@@ -67,13 +67,15 @@ async function roadMiles(
       { headers: { 'user-agent': 'percho/1.0' }, signal: AbortSignal.timeout(30_000) },
     );
   try {
-    let res = await ask();
-    // The free router turns a second caller away for a moment (429): once more, a little later.
-    if (res.status === 429) {
-      await new Promise((done) => setTimeout(done, 3000));
-      res = await ask();
+    // The free router turns a second caller away for a moment (429), or drops
+    // the call: up to three more times, each a little later.
+    let res: Response | null = null;
+    for (let tries = 0; tries < 4; tries++) {
+      if (tries) await new Promise((done) => setTimeout(done, 3000 * tries));
+      res = await ask().catch(() => null);
+      if (res && res.status !== 429) break;
     }
-    if (!res.ok) throw new Error(`the router answered ${res.status}`);
+    if (!res?.ok) throw new Error(`the router answered ${res?.status ?? 'nothing'}`);
     const table = (await res.json()) as { distances?: Array<Array<number | null>> };
     return points.map((_, i) => {
       const metres = table.distances?.[0]?.[i + 1];

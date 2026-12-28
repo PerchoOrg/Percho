@@ -29,6 +29,7 @@ import { countWords } from '../tour-orchestrator/vo-pass';
 import { MATERIAL_SECONDS_MAX } from './film-length';
 import { scripted, stampOf } from './plan';
 import { type RunRow, type TourDb, saveStep } from './shared';
+import { roadMiles } from './where-it-sits';
 
 /** A city this far off says nothing of where a community sits. */
 const NEAR_M = 20 * 1609.34;
@@ -133,6 +134,65 @@ export async function placedByCode(sb: TourDb, communityId: string): Promise<Pla
       miles: Math.max(1, Math.round(haversineMeters(centre, n) / 1609.34)),
     })),
   };
+}
+
+/** A big city past this says nothing of where a community sits. */
+const BIG_CITY_M = 100 * 1609.34;
+
+/**
+ * Where a community sits, as facts a film may tell (phase1382): how far the
+ * centres of the cities round it are, by road, and which way; the big city of
+ * its area the same; its county, and whose limits hold it. Nothing is asked of
+ * a model. Where the free router gives no miles they are in a straight line,
+ * and the fact says so.
+ */
+export async function whereFacts(sb: TourDb, communityId: string): Promise<string[]> {
+  const placed = await placedByCode(sb, communityId);
+  if (!placed) return [];
+  const { data: c } = (await sb
+    .from('communities')
+    .select('state, lat, lng')
+    .eq('id', communityId)
+    .maybeSingle()) as { data: { state: string; lat: number; lng: number } | null };
+  if (!c) return [];
+  const centre = { lat: c.lat, lng: c.lng };
+  const [{ data: metros }, { data: all }] = await Promise.all([
+    sb
+      .from('metro_areas')
+      .select('core_city, state')
+      .not('core_city', 'is', null)
+      .not('population', 'is', null)
+      .order('population', { ascending: false })
+      .limit(200),
+    sb.from('cities').select('name, state, lat, lng').not('lat', 'is', null),
+  ]);
+  const cities = (all ?? []) as Array<{ name: string; state: string; lat: number; lng: number }>;
+  const big = (metros ?? [])
+    .flatMap((m) => cities.filter((city) => city.name === m.core_city && city.state === m.state))
+    .find((city) => haversineMeters(centre, city) <= BIG_CITY_M);
+  const near = placed.near.flatMap((n) => {
+    const at = cities.find((city) => city.name === n.name && city.state === c.state);
+    return at ? [at] : [];
+  });
+  const told = [...near, ...(big && !near.some((n) => n.name === big.name) ? [big] : [])];
+  const road = told.length ? await roadMiles(centre, told) : [];
+  const facts = told.map((city, i) => {
+    const miles = road[i] ?? Math.max(1, Math.round(haversineMeters(centre, city) / 1609.34));
+    return `Downtown ${city.name}${city.name === placed.addressCity ? ', the city in its address,' : ''} lies about ${miles} mile${miles === 1 ? '' : 's'} ${road[i] == null ? 'in a straight line' : 'by road'} to the ${sideOf(centre, city)}.`;
+  });
+  if (placed.county) {
+    const city = placed.addressCity;
+    facts.push(
+      `It is in ${placed.county} County${
+        city && placed.insideAddressCity === true
+          ? `, inside ${city}'s city limits`
+          : city && placed.insideAddressCity === false
+            ? `, outside ${city}'s city limits${placed.insideOther ? ` and inside ${placed.insideOther}'s` : ''}`
+            : ''
+      }.`,
+    );
+  }
+  return facts;
 }
 
 interface FilmShot {

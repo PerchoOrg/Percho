@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type RetellAsk,
-  laidShots,
-  opensOnWhere,
-  readRetell,
-  retellPrompt,
-  retellSeconds,
-  saysOnlyWhere,
-} from './retell';
+import { type RetellAsk, laidShots, readRetell, retellPrompt, retellSeconds } from './retell';
 import { onScreenS } from './scheduler';
 
 const ask: RetellAsk = {
@@ -200,13 +192,9 @@ describe('told from the Facts, in parts', () => {
       { side: 'good', line: 'You can sail on the lake', why: 'It is 195 acres', source: 'a' },
       { side: 'watch', line: 'The lake club is for members', why: 'It costs extra', source: 'b' },
     ],
-    placed: {
-      county: 'Fulton',
-      addressCity: 'Alpharetta',
-      insideAddressCity: true,
-      insideOther: null,
-      near: [{ name: 'Milton', side: 'northwest', miles: 4 }],
-    },
+    where: [
+      'Downtown Alpharetta, the city in its address, lies about 3 miles by road to the southwest.',
+    ],
     seconds: 60,
     year: 2026,
     unseenSchools: [],
@@ -215,7 +203,7 @@ describe('told from the Facts, in parts', () => {
     {
       from: 1,
       to: 2,
-      text: 'Windward, in Fulton County southeast of Milton, has a lake of 195 acres. | You can sail all of it.',
+      text: 'Windward, three miles from downtown Alpharetta, has a lake of 195 acres. | You can sail all of it.',
       facts: ['c1'],
     },
     {
@@ -223,20 +211,22 @@ describe('told from the Facts, in parts', () => {
       to: 4,
       text: 'Creek View Elementary comes first, | and Alpharetta High School is where the years end.',
     },
-    { from: 5, to: 6, text: 'At Avalon you can skate | all through the winter.', facts: ['f1'] },
+    { from: 5, to: 6, text: 'At Avalon you can skate | all through the winter.', facts: ['f2'] },
   ];
 
   it('gives the Facts, where it sits and the parts, and no list to cover', () => {
     const p = retellPrompt(parted);
     expect(p).toContain('[c1] + You can sail on the lake. It is 195 acres');
     expect(p).toContain('THE GOOD AND THE NOT SO GOOD');
-    expect(p).toContain('- It is in Fulton County.');
+    // Where it sits is a fact among the community's own, with a word on using it.
+    expect(p).toContain('[f1] Downtown Alpharetta, the city in its address, lies about 3 miles');
+    expect(p).toContain('place it for them with one or two of the facts on where it is');
+    expect(p).not.toContain('WHERE IT SITS');
     expect(p).toContain('PART — the community itself\n1. Windward Lake');
     expect(p).toContain('PART — schools\n3. Creek View Elementary School');
     expect(p).toContain('A LINE KEEPS TO ITS PART');
     expect(p).toContain('THE SCHOOLS on screen are Creek View Elementary School, Alpharetta High');
     expect(p).not.toContain('A BUYER MUST COME AWAY KNOWING');
-    expect(p).not.toContain('THE COMMUNITY AS A WHOLE');
     // A film that goes from one kind to another and back has no parts to keep to.
     const mixed = { ...parted, frames: [...parted.frames].reverse() };
     expect(retellPrompt({ ...mixed, frames: [...mixed.frames, ...parted.frames] })).not.toContain(
@@ -251,7 +241,7 @@ describe('told from the Facts, in parts', () => {
     expect(s?.lines[2]?.facts?.[0]?.fact).toBe('You can skate here.');
   });
 
-  it('asks again for a line across two parts, a school unnamed and a first line that says no county', () => {
+  it('asks again for a line across two parts, a school unnamed and a first line of three sentences', () => {
     const s = readRetell(
       script([
         { from: 1, to: 3, text: 'Windward has a lake. | You can sail it. | Then school.' },
@@ -265,7 +255,6 @@ describe('told from the Facts, in parts', () => {
     );
     const said = s?.problems.join('; ') ?? '';
     expect(said).toContain('the first line has 3 sentences');
-    expect(said).toContain('does not say Fulton County');
     expect(said).toContain('Creek View Elementary School is on screen and not named');
     expect(said).toContain(
       'the line from 4 runs out of schools into things to do: end it at picture 4',
@@ -316,12 +305,12 @@ describe('told from the Facts, in parts', () => {
     expect(s?.problems.join()).toContain('says "under construction"');
   });
 
-  it('asks again for a film that opens on a catch, or puts the place on the wrong side', () => {
+  it('asks again for a film that opens on a catch', () => {
     const s = readRetell(
       script([
         {
           ...lines[0],
-          text: 'Windward sits in Fulton County, northwest of Milton. | Its lake club is for members only.',
+          text: 'Windward has a lake of 195 acres to sail on. | Its lake club is for members only.',
           facts: ['c2'],
         },
         lines[1],
@@ -331,7 +320,6 @@ describe('told from the Facts, in parts', () => {
     );
     const said = s?.problems.join('; ') ?? '';
     expect(said).toContain('opens on a catch');
-    expect(said).toContain('Milton lies to the northwest');
   });
 });
 
@@ -372,89 +360,5 @@ describe('a school no picture shows', () => {
       ask,
     );
     expect(together?.problems).toEqual([]);
-  });
-});
-
-describe('where it sits, in passing', () => {
-  const placed = {
-    county: 'Cherokee',
-    addressCity: 'Canton',
-    insideAddressCity: false,
-    insideOther: null,
-    near: [
-      { name: 'Holly Springs', side: 'southeast', miles: 3 },
-      { name: 'Canton', side: 'northeast', miles: 5 },
-    ],
-  };
-
-  it('knows a sentence that says only where from one that says something there', () => {
-    const only = (s: string) => saysOnlyWhere(s, 'BridgeMill', placed);
-    expect(only("It's in Cherokee County, near Holly Springs and outside Canton.")).toBe(true);
-    expect(only('BridgeMill sits in Cherokee County, about five miles southwest of Canton.')).toBe(
-      true,
-    );
-    expect(only('Before BridgeMill, miners dug here in Cherokee County, near Holly Springs.')).toBe(
-      false,
-    );
-    expect(only('You can eat at the clubhouse without joining.')).toBe(false);
-  });
-
-  it('asks for it inside the sentence that names the place, and never as "outside" a city', () => {
-    const ask: RetellAsk = {
-      name: 'BridgeMill',
-      city: 'Canton',
-      state: 'GA',
-      telling: 'guide',
-      mustKnow: 'its club',
-      placed,
-      frames: [
-        { place: 'BridgeMill Entrance', placeId: null, seen: 'a sign', kind: 'own' },
-        { place: 'BridgeMill Pool', placeId: null, seen: 'a pool', kind: 'own' },
-      ],
-      facts: { neighborhood: [], places: {} },
-      seconds: 60,
-      year: 2026,
-      unseenSchools: [],
-    };
-    const p = retellPrompt(ask);
-    expect(p).toContain('The sentence of the first line that names BridgeMill also says');
-    expect(p).toContain('never a sentence of its own');
-    const label = readRetell(
-      JSON.stringify({
-        lines: [
-          {
-            from: 1,
-            to: 2,
-            text: "You can eat at BridgeMill's clubhouse without joining. | It's in Cherokee County, near Holly Springs and outside Canton.",
-          },
-        ],
-      }),
-      ask,
-    );
-    const said = label?.problems.join('; ') ?? '';
-    expect(said).toContain('in a sentence of its own');
-    expect(said).toContain('says it is outside Canton');
-    const folded = readRetell(
-      JSON.stringify({
-        lines: [
-          {
-            from: 1,
-            to: 2,
-            text: 'You can eat at the BridgeMill club in Cherokee County, near Holly Springs, | without ever joining it.',
-          },
-        ],
-      }),
-      ask,
-    );
-    expect(folded?.problems).toEqual([]);
-  });
-});
-
-describe('opensOnWhere', () => {
-  it('is a first line that begins at the place, by name', () => {
-    expect(opensOnWhere('At Great Sky in Canton, you can swim laps.', 'Great Sky')).toBe(true);
-    expect(opensOnWhere('In The Manor, the week starts at the club.', 'The Manor')).toBe(true);
-    expect(opensOnWhere('You can swim laps at Great Sky in Canton.', 'Great Sky')).toBe(false);
-    expect(opensOnWhere('At dusk, Great Sky goes quiet.', 'Great Sky')).toBe(false);
   });
 });
