@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:13 UTC — phase1391: the films on show told again by `lines.retell` v9 — ten cut off air for the owner to watch (`/demos/retell-v9-ten`); the other 580 wait for his word
+
+**Objective**: owner: 「根据最新的进展 开始重跑已经上线的所有的community的台词和编排 先给我总结现在管线的状态和版本然后出计划」. The plan he answered: ten films first, off air; once he has passed them the other 580 are told, cut and put on show by themselves (「可以」), what fails a check going to a board on /review; the 43 remade on the 27th start from the film they had before that day (「可以」); Stream is cleared of replaced films when it is nearly full (「快满了就把旧的删一删」).
+
+**Where it stood**: 590 community films on show, none by v9. Lines: 162 a line a section, 390 told new (v5–v9), 38 told again on the night (v6/v7).
+
+**Issues — found before starting**
+- **A retold film took back an old track.** The 160 new tracks of 2026-12-25 were put on the cuts alone (`swap-film-music.ts`, sound only); the runs behind them still name the track before. A copy of a run is cut with the run's track, so 15 of the 39 films put on show at 05:20–06:22 play an older one, and 138 of the 590 would have. The batch now gives each copy the track of the film on show (of the film before it, where that is one of the 15).
+- Stream holds 1,414 of 2,000 minutes and 590 films need 825: the batch reads the figure before each cut and runs `prune-superseded-films.ts --days 0.25 --apply` at 1,850.
+
+**Actions**
+- `~/.config/percho/session-notes/retell-v9-2026-12-28/batch.mts` (`ten` | `live` | `run`), run from ws7 so that nobody's pull moves the code under it. A film that fails is tried once more, then the batch stops. A film put on show gets a board that says nobody passed it.
+- The 20 copies of runs the stops of the night left behind (no board, no cut, the same research as an older run) are deleted; kept in `leftovers.json` beside the script.
+- The ten, drawn at random (three never looked up around, two in-town, one of the 43): told and cut in 12 minutes, none failed. Checked: all off air, the films on show unchanged, the music theirs, every video plays, 67–91 s.
+
+**What the ten show**: a film is as good as its Facts. Ridge Mill (1 Fact) opens on a fire station's room for hire, Hollydale (4) on a sidewalk; Medlock Bridge's schools are a bare list. 42 of the 590 have two Facts or fewer.
+
+**Decisions**: no rule is added to the prompt (his word of the 28th).
+
+**Next steps**: his word on the ten, then `run` under launchd. Then phase1390 (branch pushed, not merged): every version begins again at 1; it is merged and its migration pushed when the batch has ended, since the batch writes stamps by the old numbers.
+
 ## 2026-12-28 07:01 UTC — phase1389: demo — a metro area's facts asked a new way, from what a community's and a city's settled on, on four areas (`/demos/area-facts-v1`); nothing kept, the draft ask still on main
 
 **Objective**: owner 2026-12-28, the cities' facts being at version 1 and on show: 「你review现在community and city facts 现在开始做大都会圈的 facts」. The area's ask of 2026-12-25 he had refused with the city's (「同样的 需要改进」) and left for after the city. Part: facts (page layer), level area. A first round for him to read; nothing built.
