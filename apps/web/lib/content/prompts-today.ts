@@ -25,7 +25,7 @@ import {
   buildCityFactsPrompt,
   printedOnCityPage,
 } from '@/lib/communities/wider-facts';
-import { filmPrompt, linePrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
+import { filmPrompt, linePrompt, scriptPrompt, shorterPrompt } from '@/lib/lang/translate-prompts';
 import { withoutPrompt } from '@/lib/poi/film-recut';
 import { CURATOR_PROMPT } from '@/lib/poi/tour-orchestrator/curator';
 import { INSIGHT_ANGLES } from '@/lib/poi/tour-orchestrator/insights';
@@ -496,6 +496,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
         shorterPrompt(lang, ['a line that ran too long for the card']),
       ]),
       linePrompt(['Good to know', 'A lake only owners may use']),
+      scriptPrompt(['The lake came first.']),
     ),
   'city.profile': () =>
     all(

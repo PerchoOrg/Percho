@@ -17,13 +17,15 @@ import {
   movePhoto,
   orderOf,
   putFirst,
+  runsOf,
   sameOrder,
 } from '@/lib/review/order';
 import { type Mark, marksBody } from '@/lib/review/photo-marks';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { BoardFactsList } from './BoardFactsList';
+import { GroupHead } from './GroupHead';
 import { OrderBar } from './OrderBar';
 import { ReasonPicker } from './ReasonPicker';
 import { answerBoard, boardAction, inOrder, releaseOnLeave } from './board-api';
@@ -195,6 +197,7 @@ export function BoardReview({ board }: { board: BoardDetail }) {
 
   const moved = !sameOrder(order, orderOf(board));
   const view = arranged(board, order);
+  const heads = board.byKind ? runsOf(view.shots) : null;
   const canMove = movable(board) && held === 'mine' && !busy;
   const drag = useDragPhotos(
     canMove ? (photo, to) => setOrder(movePhoto(order, photo, to)) : undefined,
@@ -290,34 +293,41 @@ export function BoardReview({ board }: { board: BoardDetail }) {
             const grid = (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(110px,1fr))] gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
                 {shots.map((s) => (
-                  <div
-                    key={s.photoId}
-                    {...drag.photoProps(s.photoId)}
-                    className={`relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
-                  >
-                    {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
-                    <Shot
-                      shot={s}
-                      mark={marks.get(s.was)}
-                      picking={picking === s.was}
-                      onTap={() => tap(s.was)}
-                      onMark={(why) => mark(s.was, why)}
-                      onFirst={
-                        canMove && s.n > 1 ? () => setOrder(putFirst(order, s.photoId)) : undefined
-                      }
-                    />
-                  </div>
+                  <Fragment key={s.photoId}>
+                    {s.n === g.from ? null : <GroupHead of={heads?.get(s.n)} />}
+                    <div
+                      {...drag.photoProps(s.photoId)}
+                      className={`relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
+                    >
+                      {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+                      <Shot
+                        shot={s}
+                        mark={marks.get(s.was)}
+                        picking={picking === s.was}
+                        onTap={() => tap(s.was)}
+                        onMark={(why) => mark(s.was, why)}
+                        onFirst={
+                          canMove && s.n > 1
+                            ? () => setOrder(putFirst(order, s.photoId))
+                            : undefined
+                        }
+                      />
+                    </div>
+                  </Fragment>
                 ))}
               </div>
             );
             return (
-              <div
-                key={g.from}
-                className="mb-2.5 rounded-[10px] border border-line bg-surface p-2.5"
-              >
-                {g.say ? <p className="mt-0 mb-2 text-[14px]">{g.say}</p> : null}
-                {grid}
-              </div>
+              <Fragment key={g.from}>
+                <div className="mb-1.5">
+                  <GroupHead of={heads?.get(g.from)} />
+                </div>
+                <div className="mb-2.5 rounded-[10px] border border-line bg-surface p-2.5">
+                  {g.say ? <p className="mt-0 mb-2 text-[14px]">{g.zh ?? g.say}</p> : null}
+                  {g.zh ? <p className="-mt-1 mb-2 text-[12.5px] text-ink2">{g.say}</p> : null}
+                  {grid}
+                </div>
+              </Fragment>
             );
           })}
           {board.kind === 'community' || board.facts ? (

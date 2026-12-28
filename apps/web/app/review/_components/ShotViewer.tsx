@@ -49,7 +49,8 @@ export function ShotViewer({
 
   const shot = shots[n - 1];
   if (!shot) return null;
-  const say = groups.find((g) => n >= g.from && n <= g.to)?.say;
+  const line = groups.find((g) => n >= g.from && n <= g.to);
+  const say = line?.say;
   const details = [
     shot.kind ? `${w.term(shot.kind)}${shot.distance ? ` ${shot.distance}` : ''}` : '',
     w.term(shot.source),
@@ -111,7 +112,12 @@ export function ShotViewer({
               {shot.card}
             </span>
           ) : null}
-          {say ? <p className="mt-3 mb-0 leading-snug">“{say}”</p> : null}
+          {line?.zh ? <p className="mt-3 mb-0 leading-snug">{line.zh}</p> : null}
+          {say ? (
+            <p className={`mb-0 leading-snug ${line?.zh ? 'mt-1.5 text-ink2 text-xs' : 'mt-3'}`}>
+              “{say}”
+            </p>
+          ) : null}
           {onFirst && n > 1 ? (
             <button type="button" onClick={() => onFirst(shot.photoId)} className={`mt-3 ${arrow}`}>
               {w.putFirst}

@@ -95,6 +95,22 @@ Answer with one row for each line, and nothing else:
 number | the shorter line`;
 }
 
+/**
+ * A film's lines whole, in Chinese, for whoever reviews its board (phase1395):
+ * a board is read before the film is cut, and its subtitles come after.
+ */
+export function scriptPrompt(lines: readonly string[]): string {
+  return `Put what the narrator of a short film about a neighborhood or a city near Atlanta says into Chinese (Simplified), for a person who reads it before the film is made.
+
+Say each line the way a narrator who grew up with the language would: short, plain, in its own word order. Say everything that is said and nothing more.
+Keep names of people, cities, parks, streets, shops, libraries and neighborhoods in English${ATLANTA.zh}. ${SUBTITLES.zh.school} Figures in digits; miles stay miles (英里).
+
+${lines.map((l, i) => `${i + 1} | ${l}`).join('\n')}
+
+Write one row for each line, and nothing else:
+number | the Chinese`;
+}
+
 export function linePrompt(lines: readonly string[]): string {
   return `You translate lines from the pages of an app about neighborhoods and cities near Atlanta: headings, notes, a city's history, what a place is.
 

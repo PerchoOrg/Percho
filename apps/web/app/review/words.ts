@@ -1,3 +1,4 @@
+import type { FilmKind } from '@/lib/poi/tour-orchestrator/film-kind';
 import {
   type MarkReason,
   REASON_HINTS,
@@ -150,6 +151,15 @@ const EN = {
   keyMove:
     'Drag a photo to move it, it goes under the line it lands on; the arrow on it makes it the first',
   opener: 'Opens the film',
+  groups: {
+    own: 'The community itself',
+    schools: 'Schools',
+    outdoors: 'Parks and the outdoors',
+    eat: 'Food and drink',
+    do: 'Things to do',
+    shop: 'Shops and errands',
+    around: 'Getting around and the practical',
+  } satisfies Record<FilmKind, string> as Record<FilmKind, string>,
   putFirst: 'Make it the first',
   moved: 'You changed the order. The lines are the same and stay with their photos.',
   openingMoved: 'The film now opens on another line. Better have the lines written again.',
@@ -470,6 +480,15 @@ const ZH: ReviewWords = {
   keyWhy: '标记后点照片上的标签选原因',
   keyMove: '拖动照片可以换位置，拖到哪句台词的照片旁边就归哪句；点照片上的箭头设为第一张',
   opener: '开场',
+  groups: {
+    own: '社区自己',
+    schools: '学校',
+    outdoors: '公园和户外',
+    eat: '餐饮',
+    do: '玩和活动',
+    shop: '购物和日常',
+    around: '交通和实用',
+  },
   putFirst: '设为第一张',
   moved: '你改了顺序。台词没有变，还跟着各自的照片。',
   openingMoved: '现在开场换成了另一句台词，建议重写台词。',

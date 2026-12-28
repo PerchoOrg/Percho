@@ -489,6 +489,14 @@ export const TRACKS = {
         since: '2026-12-24T06:34',
         en: 'As asked when versions began: a film’s subtitles written from the narrator’s whole script, a language at a time, told how many rows there is room for; a page’s lines kept about as long as the English; names left in English.',
         zh: '开始记版本时的问法：字幕按整段旁白来写，一次一种语言，并告知最多几行；页面文字和英文差不多长；人名地名保留英文。',
+        same: [
+          {
+            key: 'f710135',
+            since: '2026-12-28T08:10',
+            en: 'A board’s lines are put into Chinese too, for the reviewer, before the film is cut. How the app’s own words are asked for did not change.',
+            zh: '审核台上的台词也翻成中文给审核的人看，不用等渲染。app 自己的文字怎么翻没有变。',
+          },
+        ],
       },
     ],
   },

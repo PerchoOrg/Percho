@@ -386,6 +386,7 @@ export default async function ReviewPage({
           sb,
           cut.items.map((i) => i.id),
           me.id,
+          readReviewLang() === 'zh',
         )
       : [];
   return (

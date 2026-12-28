@@ -12,6 +12,7 @@
 import { sameShots } from '@/lib/cities/film-draft';
 import { BOARD_REASON_PREFIX, bindsEveryCity } from '@/lib/cities/photo-verdict';
 import { photoSizedUrl } from '@/lib/photos/sizes';
+import { type FilmKind, filmKind, inParts } from '@/lib/poi/tour-orchestrator/film-kind';
 import { reorderedFilm } from '@/lib/poi/tour-orchestrator/reorder';
 import { onScreenS } from '@/lib/poi/tour-orchestrator/scheduler';
 import { isOffAir } from '@/lib/poi/tour-steps/assemble';
@@ -37,7 +38,8 @@ import {
   newSince,
   toSwap,
 } from './board-view';
-import { type BoardFacts, dropFacts, readFacts } from './facts';
+import { chineseLines, chineseOfRuns } from './chinese';
+import { type BoardFact, type BoardFacts, dropFacts, readFacts } from './facts';
 import { type Order, orderOf, sameOrder } from './order';
 import { type Level, levelOf } from './queue-view';
 
@@ -79,7 +81,11 @@ interface PlanShot {
 }
 interface PlanStep {
   shots?: PlanShot[];
-  narration?: { segments?: Array<{ text?: string; startClip?: number; endClip?: number }> };
+  narration?: {
+    segments?: Array<{ text?: string; startClip?: number; endClip?: number }>;
+    /** Its lines in Chinese, by their English (`scripts/admin/board-chinese.ts`). */
+    zh?: Record<string, string>;
+  };
 }
 
 /**
@@ -567,6 +573,8 @@ export interface BoardShot {
   tile: string;
   label: string;
   kind: string;
+  /** What kind of place it shows (`filmKind`), of a community's film. */
+  group: FilmKind | null;
   distance: string;
   source: string;
   paid: boolean;
@@ -597,6 +605,8 @@ export interface BoardDetail {
   withoutOwnFootage: boolean;
   shots: BoardShot[];
   groups: BoardGroup[];
+  /** It came with its photos put together by kind: each kind is headed by its name. */
+  byKind: boolean;
   own: number;
   seconds: number;
   gone: number;
@@ -617,12 +627,41 @@ const SOURCE: Record<string, string> = {
   agent_upload: 'Uploaded',
 };
 
-export async function readBoard(sb: TourDb, id: string, me: string): Promise<BoardDetail | null> {
-  return (await readBoards(sb, [id], me))[0] ?? null;
+export async function readBoard(
+  sb: TourDb,
+  id: string,
+  me: string,
+  zh = false,
+): Promise<BoardDetail | null> {
+  return (await readBoards(sb, [id], me, zh))[0] ?? null;
 }
 
-/** These boards with every shot and line, in the order asked for: one, or a page of the list. */
-export async function readBoards(sb: TourDb, ids: string[], me: string): Promise<BoardDetail[]> {
+/** What Google says each of these places is, by its id: what a photo's kind is told by. */
+async function typesOf(sb: TourDb, ids: readonly string[]) {
+  const reads = await Promise.all(
+    chunks([...new Set(ids)]).map((part) =>
+      sb.from('pois').select('id, primary_type, types').in('id', part),
+    ),
+  );
+  return new Map(
+    reads.flatMap(({ data, error }) => {
+      if (error) throw new Error(error.message);
+      return data.map((p) => [p.id, p] as const);
+    }),
+  );
+}
+
+/**
+ * These boards with every shot and line, in the order asked for: one, or a page
+ * of the list. With `zh`, their lines and facts in Chinese beside the English,
+ * wherever they have been written (`chinese.ts`).
+ */
+export async function readBoards(
+  sb: TourDb,
+  ids: string[],
+  me: string,
+  zh = false,
+): Promise<BoardDetail[]> {
   if (ids.length === 0) return [];
   const { data, error } = await sb.from('film_boards').select(BOARD_COLUMNS).in('id', ids);
   if (error) throw new Error(error.message);
@@ -650,6 +689,21 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       runs('area'),
     ]);
   const plansByKind = { community: communityPlans, city: cityPlans, area: areaPlans };
+  const [types, saidZh, factsZh] = await Promise.all([
+    typesOf(
+      sb,
+      [...communityPlans.values()].flatMap((p) => (p.shots ?? []).flatMap((s) => s.poi_id ?? [])),
+    ),
+    zh ? linesInChinese(sb, plansByKind) : null,
+    zh
+      ? chineseLines(
+          sb,
+          [...facts.values()].flatMap((f) =>
+            [...f.good, ...f.watch].flatMap((x) => [x.line, x.why]),
+          ),
+        )
+      : null,
+  ]);
   const nameOf = (id: string | null) => (id ? (names.get(id) ?? 'someone') : null);
   const now = Date.now();
   return boards.map((b) => {
@@ -660,6 +714,8 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
     const looked = before.get(b.id) ?? null;
     // The lines are the plan's: a run planned again since has none for these shots.
     const stale = planned.map((s) => s.photo_id).join() !== b.photo_ids.join();
+    const shots = shotsOf(b, planned, paths, looked?.seen ?? null, types);
+    const said = saidZh?.get(`${kind} ${b.run_id}`);
     return {
       id: b.id,
       kind,
@@ -678,20 +734,55 @@ export async function readBoards(sb: TourDb, ids: string[], me: string): Promise
       shownAt: b.shown_at,
       shownBy: nameOf(b.shown_by),
       withoutOwnFootage: place?.withoutOwnFootage ?? false,
-      shots: shotsOf(b, planned, paths, looked?.seen ?? null),
+      shots,
       groups: stale
         ? [{ say: null, from: 1, to: b.photo_ids.length }]
-        : groupShots(b.photo_ids.length, plan.narration?.segments ?? []),
+        : groupShots(b.photo_ids.length, plan.narration?.segments ?? []).map((g) => {
+            const words = g.say ? said?.get(g.say) : undefined;
+            return words ? { ...g, zh: words } : g;
+          }),
+      byKind: inParts(shots.map((s) => s.group ?? undefined)),
       own: planned.filter((s) => s.bucket === 'amenities').length,
       seconds: planned.length
         ? Math.round(onScreenS(planned.map((s) => Number(s.duration_s ?? 0))))
         : 0,
       gone: looked ? looked.last.filter((x) => !b.photo_ids.includes(x)).length : 0,
       stream: (b.assembly_id && streams.get(b.assembly_id)) || null,
-      facts: facts.get(b.id) ?? null,
+      facts: withChinese(facts.get(b.id) ?? null, factsZh),
       stale,
     };
   });
+}
+
+/** Every run's lines in Chinese, by its kind and id. */
+async function linesInChinese(sb: TourDb, plans: Record<BoardKind, Map<string, PlanStep>>) {
+  const all = await Promise.all(
+    (Object.keys(plans) as BoardKind[]).map(async (kind) => {
+      const runs = [...plans[kind]].map(([id, plan]) => ({
+        id,
+        lines: (plan.narration?.segments ?? []).flatMap((s) => s.text?.trim() || []),
+        ...(plan.narration?.zh ? { zh: plan.narration.zh } : {}),
+      }));
+      return [...(await chineseOfRuns(sb, kind, runs))].map(
+        ([id, said]) => [`${kind} ${id}`, said] as const,
+      );
+    }),
+  );
+  return new Map(all.flat());
+}
+
+/** A board's facts with what of them there is in Chinese beside each. PURE. */
+function withChinese(
+  facts: BoardFacts | null,
+  said: ReadonlyMap<string, string> | null,
+): BoardFacts | null {
+  if (!facts || !said) return facts;
+  const both = (f: BoardFact): BoardFact => {
+    const line = said.get(f.line);
+    const why = said.get(f.why);
+    return line || why ? { ...f, zh: { ...(line ? { line } : {}), ...(why ? { why } : {}) } } : f;
+  };
+  return { ...facts, good: facts.good.map(both), watch: facts.watch.map(both) };
 }
 
 function shotsOf(
@@ -699,6 +790,7 @@ function shotsOf(
   planned: PlanShot[],
   paths: Awaited<ReturnType<typeof photoPaths>>,
   seen: string[] | null,
+  types: Awaited<ReturnType<typeof typesOf>>,
 ): BoardShot[] {
   const byId = new Map(planned.map((s) => [s.photo_id, s]));
   const fresh = newSince(b.photo_ids, seen);
@@ -722,6 +814,15 @@ function shotsOf(
       tile: p?.path ? photoSizedUrl(p.path, 'around', p.at) : '',
       label: s?.label ?? s?.poi_name ?? '',
       kind: kindOf,
+      group:
+        b.kind === 'community' && s
+          ? filmKind({
+              bucket: s.bucket,
+              primaryType: types.get(s.poi_id ?? '')?.primary_type,
+              types: types.get(s.poi_id ?? '')?.types,
+              name: s.label ?? s.poi_name ?? '',
+            })
+          : null,
       distance: s?.label_distance ?? '',
       source: p?.fmls ? 'FMLS' : (SOURCE[p?.source ?? ''] ?? p?.source ?? ''),
       paid: s?.engine === 'seedance',

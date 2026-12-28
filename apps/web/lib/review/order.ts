@@ -75,9 +75,25 @@ export function arranged<S extends { n: number; photoId: string }>(
       const s = byPhoto.get(photo);
       if (s) shots.push({ ...s, was: s.n, n: shots.length + 1 });
     }
-    return { say: board.groups[l.line]?.say ?? null, from, to: shots.length };
+    return { ...(board.groups[l.line] ?? { say: null }), from, to: shots.length };
   });
   return { shots, groups };
+}
+
+/** The photographs in runs of one kind (`filmKind`), as they stand: the first number of each run, its kind and how many. */
+export function runsOf<K extends string>(
+  shots: ReadonlyArray<{ n: number; group: K | null }>,
+): Map<number, { group: K; count: number }> {
+  const out = new Map<number, { group: K; count: number }>();
+  let open: { group: K; count: number } | null = null;
+  for (const s of shots) {
+    if (s.group && open?.group === s.group) open.count += 1;
+    else {
+      open = s.group ? { group: s.group, count: 1 } : null;
+      if (open) out.set(s.n, open);
+    }
+  }
+  return out;
 }
 
 /** Whether an order is of this board: each of its lines once, each of its photographs once. */

@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 07:56 UTC — phase1395: on /review a film's photos are headed by their kind, and its lines and facts are in Chinese for a reviewer who reads in Chinese
+
+**Objective**: owner, about to review the ten: 「同一个组别的照片能不能也显示组名出来便于review ？」 and 「review里选择中文 那么台词和facts能显示中文吗？我门应该在生产的时候已经有翻译好的了吧？」.
+
+**What there was**: the facts of a page are in `translations` (139 of the ten boards' 142 lines). A film's lines were not: the app's four languages are written after a film is cut, as subtitle rows of a few words. A board is read before that.
+
+**Actions**
+- Kinds: a board's shots carry their kind (`filmKind`, the one the retelling puts them together by); a board that came put together by kind has each run headed by its name and count (`GroupHead.tsx`), on the list and on its own page. Another board says the kind on each photo.
+- `lib/review/chinese.ts`, read only: facts by their English; lines from the run (`narration.zh`), else from the subtitles of a cut with the same words, put together again under their lines. By the words the subtitles and the script share, not by time: a line's `startS` is where it was planned and the voice drifts from it. Where a row's number is off by one, the names in it say which line it is of (Dove Lake's last three were).
+- `scripts/admin/board-chinese.ts`: a run that stops for its board after its lines were written has them put into Chinese there and then (`run-community-tour.ts`; `plan`, `retell`, `where`, `section`), one ask on the Codex plan: twelve lines, 9 s, 1,800 tokens. Kept on the run by their English, so a line written again since has none; not in `translations`, whose every line is sent to the phones. `pnpm review:chinese` does the boards that have none. A `same` wording under the `translation` track.
+- The English is what is kept, marked and voiced; a line with no Chinese is shown in English. A board's own page and the large view show both.
+
+**Tested**: the ten and 20 boards on show, read only: every line in Chinese (107 and 220), 0.6 s for ten. The dragging tests of phase1392 again on the page with headings; a held finger carried past the top edge.
+
+**Remaining risks**: the Chinese put together from subtitles reads in short pieces, and one row in Winnona Park's stands under the line after its own.
+
 ## 2026-12-28 07:54 UTC — phase1393.1: eight thin cities asked again by the amended ask; 674 facts on 55 cities
 
 **Objective**: the last of the owner's 「小改动还算v1 补几个就行」 (phase1393): the cities the tidy left thin, asked again.

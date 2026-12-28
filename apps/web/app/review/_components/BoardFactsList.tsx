@@ -57,6 +57,7 @@ export function BoardFactsList({
                         disabled={!onTap}
                         aria-pressed={onTap ? off : undefined}
                         onClick={() => onTap?.(f.line)}
+                        title={f.zh ? `${f.line} — ${f.why}` : undefined}
                         className={`block w-full rounded-[9px] border-2 bg-[#eef1ee] px-2.5 py-1.5 text-left ${
                           off
                             ? 'border-red-700'
@@ -65,7 +66,7 @@ export function BoardFactsList({
                       >
                         <span className="flex items-start gap-2 text-[14px] text-ink leading-snug">
                           <span className={`font-semibold ${off ? 'line-through opacity-60' : ''}`}>
-                            {f.line}
+                            {f.zh?.line ?? f.line}
                           </span>
                           {off ? (
                             <span className="ml-auto shrink-0 rounded-full bg-red-700 px-2 font-bold text-[12px] text-white">
@@ -74,7 +75,7 @@ export function BoardFactsList({
                           ) : null}
                         </span>
                         <span className="mt-0.5 block text-[12.5px] text-ink2 leading-snug">
-                          {f.why}
+                          {f.zh?.why ?? f.why}
                         </span>
                       </button>
                       <Source of={f.source} />
