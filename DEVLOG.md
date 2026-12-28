@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 18:27 UTC — phase1408: demo — four cities' films told from their Facts, cut off air for the owner to watch (`/demos/city-film-facts-v2`); the step's new way and research's shorter ask wait on `phase1403/city-film-facts`
+
+**Objective**: owner 2026-12-28, of `/demos/city-film-facts-v1` (phase1405): 「好」 to going on with the film told from Facts — two mends first, then the four films cut off air for him, then the count and price for the films on show. Of research v3 reaching only cities researched from now on: 「为啥不管已经做的？」 — a question, not a yes: v3 is not merged.
+
+**What changed on `phase1403/city-film-facts`** (rebased on main `2f0bd19c0`, pushed, NOT merged; `pnpm check` green; head `0505842b3`)
+- The opening (`scriptPrompt`): line 1 is the city in one sentence by research's reading of it, said where the opening shot is given, and tells none of the Facts — they begin at line 2. Conyers had opened on "a drink in a city-marked cup" four wordings running: its opening shot can only be its downtown, and the writer took the downtown's fact. It opens "Conyers is a railroad town with its own Olympic park."
+- Pictures (`fillStills`, `city.film.rules` version 2): a Homes or Commute line that still holds one picture long takes more from its section's own — other neighbourhoods' houses, a road or the city seen wide — and with none of those the town's centre from outside. A tax or a bus has no place of its own.
+- The film told from Facts is the `script` step's way (`city.script` version 2, key `817cba8`): it reads `city_facts` for every city, and a city with none is told as before. No option is left.
+- `assemble` leaves the city's row alone for a trial run (`step_results.trial`): until now any cut of a city's run put its draft on the row, so a trial cut would have changed the script under the film on show.
+- The version rows are each their track's version 2, main having begun every track again at 1 (phase1390) while the branch was parked: `city.research` (key `75e0116`), `city.script`, `city.film.rules`.
+
+**The four cuts** (drivers in `~/.config/percho/session-notes/city-research-review-2026-12-28/`: `make-trial.mts`, `read-run.mjs`, `rows.mjs`, `export-cuts.mjs`, `build-page2.py`; `trials.json` holds the runs)
+- For each city a trial re-telling run made by hand as `retellingRun` makes one (`carryForRetelling`, the trial mark, `carried_from` set aside from the start), then from the workspace on the branch `pnpm tour <slug> --city --run <trial> --steps script,plan --no-seedance`, the plan read, and `--steps generate,assemble --no-seedance --off-air`. Braselton first and whole, the other three after it.
+- Braselton 110 s, 14 lines, 30 of 30 shots, 12 cards, 7 lines telling a fact; Conyers 111 s, 16 lines, 23 of 23, 12 cards, 8; Kennesaw 111 s, 14 lines, 29 of 29, 16 cards, 7; Dacula 101 s, 12 lines, 24 of 24, 9 cards, 6. All four dated off air; the stream's own length read back for each, and five or six frames of each looked at (cards drawn, no blank frame). **I did not hear them.**
+- Nothing on show changed: each city's `profile`, `description`, status, newest ready cut and every photograph's status hashed before the first step and after the last — the same. No board was opened. The twelve `content_stamps` rows the runner wrote for the trial runs were deleted (a copy in `trial-stamps-removed.json`): they named versions of the branch's table, and a trial's film is not the place's.
+- Still weak, said on the page: Conyers has few photographs (9 of its 16 lines over one, two of them held 8.5–9 s) and a card that prints a bus route's number as a figure; Dacula holds three stills 8–9.5 s, has 9 cards for the rule's 12, and prints the home value over a park pavilion; Kennesaw still opens on its rank and the 1862 engine; a few lines are small things where the Facts have nothing.
+
+**The page** (`apps/web/public/demos/city-film-facts-v2/index.html`, Chinese): each city's new film beside the one on show, what I checked, both films' lines; why research v3 does not ask the cities already researched again; the count and price for the films on show.
+
+**Told to the owner**
+- Why not the cities already done: the new script does not read what v3 takes out (the four cuts stand on their v2 research, not asked again), v3 finds the same places as v2 within what asking twice moves, and asking 151 cities again is about 33 hours and 20M tokens of the Codex plan and then films made again from other places. They get better by the script, not by research; a city whose places are poor can be named and researched alone.
+- The films on show: 47 the pipeline wrote can be told again this way; the 8 written by hand (Alpharetta, Buford, Cumming, Duluth, Johns Creek, Peachtree Corners, Sugar Hill, Suwanee) the pipeline does not replace. About $0.15 a film (the voice, by last week's community figure, and a few cents of photo reading), about $7 in all; about 6 minutes a film as Braselton ran (script 66 s, clips 51 s, cut 242 s), about 5 hours one after another. The photographs change, so each is a new board for him to pass.
+
+**Decisions**: the trial runs and their cuts are left where they are, marked and off air, until he has watched; the opening's rule was moved rather than worded a fifth time; what a card may print (a route's number) and a price over a picture that shows no home are not mended before his word on the films.
+
+**Next steps**: his line (`四部 可以 | 47部 做 | 调研v3 合`). On the films: merge the script's commits with their rows' dates set, restart nothing (the step runs in the runner), then the 47 by sales, each to a board. On research: merge `.2` and `.5` with the row's date. Afterwards the four trial runs and cuts are taken down on his word (they are Percho's own, not anybody's upload).
+
 ## 2026-12-28 16:15 UTC — phase1390: every version begins again at 1; the Versions table is a figure a cell; the 590 films on show are told again
 
 **Objective**: owner 2026-12-28: 「所有版本都变成v1 都是在正式推广前 你觉得如何？有没有必须要保留的版本？记着也更新admin里版本表有点乱」; and 「现在正式开始批量跑」.
