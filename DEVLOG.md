@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:16 UTC — phase1386: a city's page data carries its Facts; the app does not draw them yet
+
+**Objective**: owner 2026-12-28, of a city's page printing its Facts (step 4 of `/demos/city-facts-v6`): 「好」. I had told him the app's part would be shown to him first. This is the server's half, which no buyer sees: the city's page data gains `facts`, and the app on phones today ignores a field it does not know.
+
+**Actions**
+- `lib/cities/facts.ts`: `cityPageFacts(rows)` (PURE) — a city's newest answer by `factsOfPage`, without the lines a reviewer marked on /review (`droppedLines`) and the ones the rules keep off; nothing when that leaves no fact or the answer is not in plain words. `fetchCityFacts` reads `city_facts` with the service role (RLS on, no policy), as `detail.ts` already reads the city's price and film; only what a page prints leaves it.
+- `lib/cities/detail.ts`: `fetchCityDetail` puts `facts` on the page data, read as the page is asked for, like its hazards and crime row. `packages/shared/src/city.ts`: `CityDetailDTO.facts?: CommunityFacts`.
+- `lib/lang/lines.ts`: `cityLines` lists each fact's line and the sentence under it, so `app:translate` puts them in the other four languages. `scripts/admin/wider-facts-ask.ts`: a city asked and kept is translated as the run ends (`--no-translate` leaves it).
+- Tests: `facts.test.ts` (the newest answer alone, a marked line and a left-out one off, nothing for an unworded answer), a city's facts among its lines.
+
+**Decisions**: read at request time, not written into `cities.profile`: a city has no step that writes its page from tables, and a fact marked on /review should be gone with the next read. No new policy on `city_facts`: the table holds what a page must not print (left out, dropped) beside what it may.
+
+**Next steps**: when the 55 are asked (`com.percho.city-facts-v1`, running), `app:translate --apply --lines <the 55> --city`; then the app's half on a branch — `FactsBlock` first in `CityBody`, as on a community's page — seen in the simulator and shown to him before it is merged. The crime line still awaits his word.
+
 ## 2026-12-28 06:02 UTC — phase1384: a city's facts, version 1 — the ask the owner settled, written in plain words by itself and held against its pages; the 55 cities on show to be asked again
 
 **Objective**: owner on `/demos/city-facts-v6`, of writing that version into the code: 「好 这个记为v1」; of asking the 55 cities on show again (about 2.9M tokens of the Codex week, the first ask's 47 facts replaced): 「好」; of a city's page printing its Facts: 「好」 (a sample first, as I told him). The crime line written by code from the FBI's count was step 2 of the four on that page and is the one he did not answer: not built here.
