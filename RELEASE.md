@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-28
+- Tours: city tours are being told again, the way neighborhood tours were. Instead of the population and what a home costs on average, a city's tour now says what living there gives and costs next to the city beside it: a town with no property tax of its own, the bus that goes downtown, the road that backs up at school pickup, how its high schools score against the state. Each tour opens on a stronger picture of the city, picked for what it shows rather than by a word in its caption. They reach phones city by city as each is reviewed
 - App: a city's card now looks and works like a neighborhood's. The list of parts down its left side is gone, and one progress bar runs along the bottom: drag it or tap it to move through the tour. On phones now, no update needed
 - Tours: in city tours made from now on, the figures on screen (a home price, a school's rank) sit at the lower left instead of over the middle of the picture. Tours already showing keep theirs where they are until they are made again
 - Admin, Review: a city's or a metro area's photos can be put in the order you want, as a neighborhood's can, both before a tour goes on show and after. They now sit under headings for the parts of the tour: Overview, Schools, Homes, Commute, Life. The figure that will be on screen is shown on its photo, and if a move leaves a figure without a photo, the page says which one before you send it

@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 23:15 UTC — phase1403: a city's film is told from its Facts and opens on the photograph its views choose; a city's research asks for the places and the direction alone — on main, on the owner's word
+
+**Objective**: owner 2026-12-28, of `/demos/city-film-facts-v3` (phase1417): 「四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤」, and 「有一点 调研全部归成v1」.
+
+**What is on main with this merge** (the branch of phase1405 to phase1417's pages, each tried before it: their entries below hold the measures)
+- `city.script` version 2: `script` reads `city_facts` and tells at least half the film's lines from them, each in its section, each line keeping the facts it rests on (`film.lines[].facts`); Homes and Commute keep one line of figures each; a trade-off is the catch of a good thing, two lines at most; line 1 is the city in one sentence by research's reading; the past only for what is left of it. A city with no facts is told as before.
+- `tag.view` version 1, a new part (`views`, a city's, self-stamped): six answers read off each offered photograph alone by the photo model and kept on it (`ai_tags.view`, `lib/poi/photo-view.ts`, `tour-steps/views.ts`).
+- `city.film.rules` version 2: the opening is the photograph `openingByView` chooses, told to the writer and made the first shot; a place's photographs are offered outside before a room and light before dark; a Homes or Commute line held long takes more pictures from its section; a city with no photograph fit to open on is named in its script's notes.
+- `city.research`: the places and the direction alone (no residential character, trade-offs, storytelling or list of other cities' openings; the fields nothing read gone). **Version 1 still**, on his word: the new wording is a `same` of it (key `75e0116`), so no city researched before it reads as behind — it finds the same places (phase1405), and what it no longer asks the script no longer reads.
+- `assemble` leaves the place's row alone for a trial's run.
+- `docs/pipelines/content-pipeline.md` says the above; RELEASE.md has the line for it.
+
+**Decisions**
+- The four films he passed are made on show by the pipeline's own path, not by promoting the trial cuts: a trial's plan stamped no photograph and its script never reached the row, and to do both by hand is to do `plan` and `assemble` by hand. Each trial's draft is given back to `script` as written (`--draft`), planned on a re-telling run of its own, opened as a board, and that board passed on his 「四部 可以」: the lines and photographs he watched, voiced again.
+- Other levels (CLAUDE.md §11.6): a community's film has read its Facts since phase1347 and an area's since phase1409, each by its own prompt; the view read is a city's alone so far — a community's opening is its own footage and the Curator's `opener`, and nothing was tried there.
+
+**Next steps, begun in the entries above this one**: Calhoun's opening photograph (of Augusta) refused for every film; the 47 films the pipeline wrote told again by sales, one board each, Calhoun first; the reference checkout pulled and `mac-report` started again so that a pass renders by this code.
+
 ## 2026-12-28 22:23 UTC — phase1417: demo — four cities' films cut again off air, each opening chosen by code from its photographs' views (`/demos/city-film-facts-v3`); the read and the choosing wait on `phase1403/city-film-facts`
 
 **Objective**: owner 2026-12-28, between a short read of its own and six more questions in the tagger's prompt (phase1414): 「按照你建议的」 — the short read; the opening and the first pictures chosen by its answers; the four trial films cut again for him.
