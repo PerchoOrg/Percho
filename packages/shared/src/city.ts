@@ -29,6 +29,7 @@
  * floods has a basis. Neither is part of the stored, researched profile.
  */
 
+import type { CommunityFacts } from './community-profile';
 import type { ReviewDimension } from './review-dimensions';
 import type { FilmSubtitle } from './subtitles';
 
@@ -189,6 +190,13 @@ export interface CityDetailDTO extends CityFundamentals {
    * resident, against the state's rate — in words only (see the header). Absent
    * for a city with no department of its own or no full year of figures.
    */
+  /**
+   * The city's Facts — Good to know, Trade-off — as a community's page has
+   * them (phase1386): what a mover would learn only after six months there,
+   * each with the page that says it. Read from `city_facts` as the page is
+   * asked for; absent for a city not asked yet or with nothing found.
+   */
+  facts?: CommunityFacts;
   crime?: {
     violent: CrimeLevel;
     /** "Georgia" */

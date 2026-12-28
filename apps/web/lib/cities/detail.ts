@@ -41,6 +41,7 @@ import { buildTourChapters } from '@percho/shared/tour-buckets';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
 import { bySection } from './chapters';
+import { fetchCityFacts } from './facts';
 import { cityForecast } from './forecasts';
 import {
   articleLinks,
@@ -407,6 +408,10 @@ export async function fetchCityDetail(
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
   const price = (await cityPriceById(createUncachedServiceClient(), city.id)).get(city.id);
+  const facts = await fetchCityFacts(createUncachedServiceClient(), city.id).catch((err) => {
+    console.warn('[city] facts unavailable', err);
+    return undefined;
+  });
   return {
     id: city.id,
     ...(price ? { price } : {}),
@@ -430,6 +435,7 @@ export async function fetchCityDetail(
       }),
     },
     credits,
+    ...(facts ? { facts } : {}),
     ...(crime ? { crime } : {}),
     ...(hazards ? { hazards } : {}),
     ...(everyday ? { everyday } : {}),

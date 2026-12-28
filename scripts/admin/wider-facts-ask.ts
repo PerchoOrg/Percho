@@ -8,9 +8,12 @@
  *   … --dry              # asks and words, prints, keeps nothing
  *   … --out facts.json   # what came back, as a file
  *   … --again            # asks even where the place was asked before
+ *   … --no-translate     # leaves a city's new lines in English for a later `app:translate`
  *
- * Kept in `city_facts` / `metro_area_facts`, where /review shows them. Nothing
- * here reaches a buyer: no page prints a city's or an area's facts yet.
+ * Kept in `city_facts` / `metro_area_facts`, where /review shows them. A
+ * city's page prints its own (phase1386), so a city's new lines are put in the
+ * app's other four languages as the run ends (`--no-translate` leaves that to
+ * a later `app:translate`); no page prints an area's yet.
  *
  * A community's are `community:facts-ask`. On the Codex plan: for a city, one
  * searching run that writes its facts in plain words and one that holds each
@@ -33,6 +36,7 @@ import {
   printedOnCityPage,
 } from '../../apps/web/lib/communities/wider-facts.js';
 import { readCodexLimits } from '../../apps/web/lib/insights/codex.js';
+import { translateLines } from './translate-new.js';
 
 const ARGS = process.argv.slice(2);
 const DRY = ARGS.includes('--dry');
@@ -72,7 +76,7 @@ async function main() {
   const places = asked(ARGS);
   if (places.length === 0) {
     console.error(
-      'Usage: facts:ask [--city <slug> …] [--area <slug> …] [--dry] [--again] [--out <file>]',
+      'Usage: facts:ask [--city <slug> …] [--area <slug> …] [--dry] [--again] [--no-translate] [--out <file>]',
     );
     process.exit(1);
   }
@@ -94,6 +98,8 @@ async function main() {
 
   const results: unknown[] = [];
   const failed: string[] = [];
+  /** The cities whose page has new lines. */
+  const written: string[] = [];
   for (const { level, slug } of places) {
     try {
       const of = await placeOfSlug(sb, level, slug);
@@ -111,6 +117,7 @@ async function main() {
         if (answer.checked)
           checked = `, check: ${answer.checked.fixed} put right, ${answer.checked.dropped} dropped, ${answer.checked.closed} unread`;
         rows = DRY ? answer.rows : await readFactsOf(sb, level, of.place.id);
+        if (!DRY && level === 'city') written.push(slug);
       }
       const wordTokens = await wordRowsOf(
         sb,
@@ -157,6 +164,7 @@ async function main() {
       console.warn(`${level} ${slug}: FAILED ${err instanceof Error ? err.message : err}`);
     }
   }
+  if (!ARGS.includes('--no-translate')) translateLines(written, 'city');
   if (OUT) {
     writeFileSync(OUT, `${JSON.stringify(results, null, 1)}\n`);
     console.log(`written to ${OUT}`);

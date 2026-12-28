@@ -29,6 +29,8 @@ export function cityLines(city: CityDetailDTO): string[] {
     city.education.note,
     ...parts(city.growth.takeaway),
     ...(city.forecast ? [city.forecast.takeaway] : []),
+    // The city's facts (phase1386), as a community's: the line and the sentence under it.
+    ...[...(city.facts?.good ?? []), ...(city.facts?.watch ?? [])].flatMap((f) => [f.line, f.why]),
   ]);
 }
 

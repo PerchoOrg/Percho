@@ -27,6 +27,24 @@ describe('the lines a page draws', () => {
     expect(lines).toContain('county');
   });
 
+  it('lists a city’s facts: each line and the sentence under it', () => {
+    const lines = cityLines({
+      ...city,
+      facts: {
+        good: [
+          {
+            line: 'Catch the train on the square',
+            why: 'The station is on the Blue Line.',
+            source: 'https://itsmarta.com',
+          },
+        ],
+        watch: [],
+      },
+    });
+    expect(lines).toContain('Catch the train on the square');
+    expect(lines).toContain('The station is on the Blue Line.');
+  });
+
   it('lists no name', () => {
     expect(cityLines(city)).not.toContain('Suwanee');
     expect(cityLines(city)).not.toContain('Town Center Park');
