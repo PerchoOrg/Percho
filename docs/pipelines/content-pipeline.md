@@ -53,7 +53,7 @@ code.
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
 
-A community's told film is written from its Facts (phase1347, `lines.told` v9):
+A community's told film is written from its Facts (phase1347):
 `plan` reads `community_facts` as they stand that day — the newest answer, less
 what a reviewer marked and what is still to come (`tour-steps/own-facts.ts`) —
 and each line keeps the facts it rests on (`narration.segments[].facts`). It is
@@ -90,6 +90,8 @@ figures.
   places whose words it wrote).
 - What was made before stamps were kept gets a version from when it was made
   (`versionAt`): 0 when that is before a track's first version.
+- A community film on show stands on the one script its own run was last
+  written by: told new, told again (`retell`) or a line a section.
 
 "Which places are behind version N of part X" is a read of the stamps. The
 redo is that part, for those places.
@@ -97,29 +99,34 @@ redo is that part, for those places.
 A version is a change that makes the part come out otherwise. A wording that
 asks the same of the part — it moved something to a step of its own, or
 tightened a rule that is also held where the part is read — is kept under the
-version it belongs to (`same` in `versions.ts`) and is no version: the
-research prompt's six wordings that only changed what of the facts was asked
-inside it are version 7. So a place below a track's newest version is always
-a place whose part would come out otherwise today. How a level's facts are
-asked for and how they are put in plain words are one track (`facts`,
-`city.facts`, `area.facts`). A community's facts stand at version 1 since
-phase1342: the ask by what six months of living there would teach, and the
-check of each fact against its page; what was made before it were drafts and
-stand on 0. A city's stand at version 1 since phase1384 in the same way: nine
-questions held against the cities beside it, written in plain words by the
-ask, each fact checked against its page; the ask of 2026-12-25 was a draft.
-A metro area's stand at version 1 since phase1399, and are not made from the
-city's ask: they serve the two things a mover decides, whether to move here
-and which side to live on, in eight groups that are each always answered
-(weather, costs, work, life; sides, homes, getting about, schools), by one
-test — could it change the decision to move, the budget, or where they look;
-`metro_area_facts.topic` holds a fact's group.
-A metro area's research stands at version 3 since phase1407: its parts are the
-spine (cities, home values, job centres, rail, miles from the core, school
-districts), schools are told by one measure of the state's, work comes first
-in the commute chapter and weather first in Life, and every fact is held
-against its page before a script is written from it; its script (version 4)
-tells fourteen lines from that.
+version it belongs to (`same` in `versions.ts`) and is no version. So a place
+below a track's newest version is always a place whose part would come out
+otherwise today. How a level's facts are asked for and how they are put in
+plain words are one track (`facts`, `city.facts`, `area.facts`).
+
+Every track began again at version 1 on 2026-12-28 (phase1390), before anybody
+was invited in: version 1 is what was asked that day. What was made before it
+was made by a draft and stands on 0, "older" on /review; the number it had is
+kept on its stamp (`was`), and what those numbers were is in
+`versions-before-launch.md`. A track whose version 1 is only the ask as it was
+found when versions began (`asFound`) has no known older one: its 0 is not
+behind. The number a kept photo reading carries
+(`poi_photos.curator_version`) is not one of these and never moves with them:
+it says which readings may be used again.
+
+A metro area's facts are not made from the city's ask (phase1399): they serve
+the two things a mover decides, whether to move here and which side to live
+on, in eight groups that are each always answered (weather, costs, work, life;
+sides, homes, getting about, schools), by one test — could it change the
+decision to move, the budget, or where they look; `metro_area_facts.topic`
+holds a fact's group.
+
+A metro area's research (phase1407) has its parts as the spine (cities, home
+values, job centres, rail, miles from the core, school districts), schools are
+told by one measure of the state's, work comes first in the commute chapter
+and weather first in Life, and every fact is held against its page before a
+script is written from it; its script tells fourteen lines from that.
+
 /review's "To make" queue is the
 table of all this: the places and where they stand, the pipeline with its
 versions, and every version with how many places stand on it.

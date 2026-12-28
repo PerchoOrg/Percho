@@ -21,14 +21,11 @@ describe('the versions of the research prompt', () => {
     expect(promptKey(buildResearchPrompt(lake))).toBe(newestResearchKey());
   });
 
-  it('counts a wording that asks the same of the places as the version it is kept under', () => {
-    // The five that only changed how the facts were asked are version 7 (phase1315).
-    expect(researchVersionOf('b15abc4')?.v).toBe(7);
-    expect(researchVersionOf('c5832bf')?.v).toBe(7);
-    expect(researchVersionOf('3cf4a8d')?.v).toBe(6);
+  it('begins at 1 with the wording of 2026-12-27; a prompt of any wording before it stands on 0', () => {
+    expect(researchVersionOf('abcad9c')).toBe(1);
+    expect(researchVersionOf('fd9a7ee')).toBe(0);
+    expect(researchVersionOf('a7fa3c8')).toBe(0);
     expect(researchVersionOf('0000000')).toBeUndefined();
-    expect(researchVersionOf('fd9a7ee')?.v).toBe(7);
-    expect(RESEARCH_VERSIONS.at(-1)?.v).toBe(8);
   });
 
   it('is the same version for every community, and however the lines are broken', () => {

@@ -52,6 +52,36 @@ describe('which version each place stands on', () => {
     ]);
   });
 
+  it('counts a film on show by the script that last wrote it, and by no other', () => {
+    const lines = (over: Record<string, unknown>) => stamp({ version: 1, ...over });
+    const { census: counts, shown } = census(
+      [
+        lines({ track: 'lines.told', version: 0, run_id: 'first' }),
+        lines({
+          track: 'lines.retell',
+          run_id: 'copy',
+          made_at: '2026-12-28T10:00:00Z',
+        }),
+        // Told again on a board that waits: not what is on show.
+        lines({
+          place_id: 'b',
+          track: 'lines.told',
+          version: 0,
+          run_id: 'b-first',
+        }),
+        lines({ place_id: 'b', track: 'lines.retell', run_id: 'b-copy' }),
+      ],
+      new Map([
+        ['community:a', 'copy'],
+        ['community:b', 'b-first'],
+      ]),
+    );
+    expect(shown['community:a']).toEqual({ 'lines.retell': 1 });
+    expect(shown['community:b']).toEqual({ 'lines.told': 0 });
+    expect(counts['lines.told']).toEqual([{ v: 0, all: 2, show: 1 }]);
+    expect(counts['lines.retell']).toEqual([{ v: 1, all: 2, show: 1 }]);
+  });
+
   it('counts a page part on show by its newest making, whatever run made the film', () => {
     const { census: counts } = census(
       [stamp({ track: 'facts', version: 4 })],
@@ -61,14 +91,13 @@ describe('which version each place stands on', () => {
   });
 
   it('says how many places on show were made by a version older than today’s', () => {
-    // A wording that asks the same of the film's places is no version (phase1315): the research stands at 8.
-    expect(currentVersion('research')).toBe(8);
+    // A place on 0 was made by a draft from before version 1 (phase1390).
+    const now = currentVersion('research');
     expect(
       behind(
         [
-          { v: 8, all: 14, show: 6 },
-          { v: 6, all: 4, show: 4 },
-          { v: 4, all: 3, show: 3 },
+          { v: now, all: 14, show: 6 },
+          { v: 0, all: 7, show: 7 },
         ],
         'research',
       ),
@@ -76,7 +105,7 @@ describe('which version each place stands on', () => {
     expect(behind(undefined, 'research')).toBe(0);
   });
 
-  it('counts no place behind for being older than a track’s first written version', () => {
+  it('counts no place behind on a track whose version 1 is only the ask as it was found', () => {
     expect(behind([{ v: 0, all: 55, show: 55 }], 'city.script')).toBe(0);
   });
 });

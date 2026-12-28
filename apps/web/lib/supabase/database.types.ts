@@ -2552,6 +2552,7 @@ export type Database = {
           run_id: string | null
           track: string
           version: number
+          was: number | null
         }
         Insert: {
           basis?: string
@@ -2563,6 +2564,7 @@ export type Database = {
           run_id?: string | null
           track: string
           version: number
+          was?: number | null
         }
         Update: {
           basis?: string
@@ -2574,6 +2576,7 @@ export type Database = {
           run_id?: string | null
           track?: string
           version?: number
+          was?: number | null
         }
         Relationships: []
       }

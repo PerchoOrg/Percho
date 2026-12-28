@@ -30,7 +30,7 @@ export function ResearchList({
       <ResearchCard
         key={it.id}
         name={it.name}
-        version={versionOf(it.key)?.v}
+        version={versionOf(it.key)}
         about={[it.city, d?.model, `${w.stamp(it.since)} (${w.ago(it.since, now)})`]}
         prompt={d?.prompt}
         w={w}
@@ -57,12 +57,16 @@ export function ResearchCard({
   w: ReviewWords;
   children: React.ReactNode;
 }) {
-  const v = version === undefined ? w.noVersion : `v${version}`;
+  const v = version === undefined ? w.noVersion : version === 0 ? w.olderVersion : `v${version}`;
   return (
     <section className="mb-3 rounded-[10px] border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="font-semibold text-[16px]">{name}</span>
-        <span className="rounded-full bg-green px-2 font-semibold text-[12px] text-white">{v}</span>
+        <span
+          className={`rounded-full px-2 font-semibold text-[12px] ${version ? 'bg-green text-white' : 'bg-amber-100 text-amber-900'}`}
+        >
+          {v}
+        </span>
         <span className="text-[12.5px] text-ink2">{about.filter(Boolean).join(' · ')}</span>
       </div>
       {prompt === undefined ? null : (
