@@ -12,10 +12,12 @@ thing, and leaves with the clip.
 
 The callout SPECS are written by the web side from `cities.profile`
 (`apps/web/lib/cities/film.ts`, schema in `lib/zod/city-profile.ts`); this file
-only draws what it is handed. Two kinds:
+only draws what it is handed. Three kinds:
 
   stat  — one figure, what it measures, who says so.
   count — a figure that changed: it counts up beside a small line chart.
+  list  — a line's figures in one block, a row each: it arrives once and stays
+          while the line's pictures change behind it (`_list_block`).
 
 A place NAME is not drawn here: the phone draws it in the card's place pill,
 as it does for every community film (phase329; phase174 took community labels
@@ -51,6 +53,8 @@ COUNT_MAX_S = 2.6
 COUNT_MIN_S = 1.2
 #: What a counter leaves of its clip: its arrival before, a held result after.
 COUNT_REST_S = 2.4
+# Between two rows of a list that arrive on the same clip.
+ROW_APART_S = 0.9
 
 #: Above the card's own text (eyebrow and name from ~85% down), low enough to
 #: leave the picture's subject in view. It was 0.69 after "不要和底部的city名字
@@ -250,6 +254,9 @@ def anim_seconds(callout: dict[str, Any], clip_seconds: float) -> float:
     """When the callout has finished arriving; the frame after this is held."""
     if callout.get("type") == "count":
         return ARRIVE_S + 0.3 + count_seconds(clip_seconds) + 0.1
+    if callout.get("type") == "list":
+        coming = int(callout.get("to", 0)) - int(callout.get("up", 0))
+        return ARRIVE_S + 0.4 + ELEMENT_S + 0.1 + ROW_APART_S * max(0, coming - 1)
     return ARRIVE_S + 0.4 + ELEMENT_S + 0.1
 
 
@@ -309,6 +316,112 @@ def _figure_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
         y_source = y_label + label_h + round(sfont.size * 0.5)
         c.stamp(lambda d: d.text((mx, y_source), _wrap(source, sfont, wide, 1)[0], font=sfont,
                                  fill=WHITE + (180,)), _appear(t, 0.36), rise=0)
+
+
+def _list_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
+    """`list`: a heading, a row a figure, a source — one block for a whole line.
+
+    The owner, on a film that put a figure on every photograph: 「我说的是数字卡片
+    每个照片都蹦出来一个」 (2026-12-28). A line's figures are one block that is
+    drawn over each of the line's clips: the rows before `up` were up when this
+    clip began and are drawn from its first frame, so the block stands still
+    through the crossfade; the rows from `up` to `to` arrive on this clip, as
+    they are said; the rows after are still to come and leave their room empty.
+    `up` 0 is the clip the block itself arrives on.
+    """
+    w, h = c.w, c.h
+    mx = round(w * LEFT_EDGE)
+    wide = round(w * LABEL_RIGHT) - mx
+    rows = [(str(r.get("big", "")), str(r.get("label", ""))) for r in callout.get("rows") or []]
+    if not rows:
+        return
+    up = max(0, min(len(rows), int(callout.get("up", 0))))
+    to = max(up, min(len(rows), int(callout.get("to", len(rows)))))
+    heading = str(callout.get("heading") or "")
+    source = str(callout.get("source") or "")
+
+    gap = round(w * 0.03)
+    widest = max(rows, key=lambda r: len(r[0]))[0]
+    bfont = _fit(widest, _serif, round(w * 0.092), round(w * 0.34), round(w * 0.05))
+    big_w = max(_PROBE.textlength(big, font=bfont) for big, _ in rows)
+    beside = wide - big_w - gap
+    longest = max((label for _, label in rows), key=len)
+    # A label stands beside its figure where every one has room there, a little smaller if it
+    # must be, and under it where one has not.
+    lfont = _fit(longest, lambda px: _sans(px, "Semibold"), round(w * 0.043), beside, round(w * 0.036))
+    stacked = any(_PROBE.textlength(label, font=lfont) > beside for _, label in rows)
+    if stacked:
+        lfont = _sans(round(w * 0.036), "Semibold")
+    big_h = round(bfont.size * 1.18)
+
+    hfont = _sans(round(w * 0.040), "Semibold")
+    head = _wrap(heading, hfont, wide, 2) if heading else []
+    head_h = round(len(head) * hfont.size * 1.28)
+    # A line's figures may have two publishers: their names take a second row before they are set small.
+    sfont = _sans(round(w * 0.025), "Regular")
+    credit = _wrap(source, sfont, wide, 2) if source else []
+    source_h = round(sfont.size * (0.6 + 1.3 * len(credit)))
+    rule_gap, rule_h = round(w * 0.02), max(4, round(w * 0.006))
+
+    def laid(most: int):
+        """Each row's label in rows of words, each row's height, and where the block begins."""
+        words = [_wrap(label, lfont, wide, most) if stacked else [label] for _, label in rows]
+        tall = [big_h + (round(lfont.size * (0.4 + 1.3 * len(ws))) if stacked else 0) for ws in words]
+        top = round(h * FIGURE_BOTTOM) - (
+            head_h + (rule_gap if head else 0) + rule_h + rule_gap + sum(tall) + source_h
+        )
+        return words, tall, top
+
+    # A long label takes a second row of words, unless the block would then cover the picture.
+    words, tall, y = laid(2)
+    if y < h * 0.33:
+        words, tall, y = laid(1)
+
+    # What was up before this clip is there from its first frame.
+    was = up > 0
+    frame = (lambda delay=0.0: 1.0) if was else (lambda delay=0.0: _appear(t, delay))
+    _scrim(c, frame())
+
+    def head_fn(d):
+        for i, line in enumerate(head):
+            d.text((mx, y + i * hfont.size * 1.28), line, font=hfont, fill=WHITE + (245,))
+
+    if head:
+        c.stamp(head_fn, frame())
+    y_rule = y + head_h + (rule_gap if head else 0)
+    grow = frame(0.14)
+    c.stamp(
+        lambda d: d.rounded_rectangle(
+            (mx, y_rule, mx + max(rule_h, round(w * 0.13 * grow)), y_rule + rule_h),
+            radius=rule_h // 2, fill=AMBER + (255,),
+        ),
+        1.0 if grow > 0 else 0.0, rise=0,
+    )
+    y_rows = y_rule + rule_h + rule_gap
+    for i, (big, label) in enumerate(rows[:to]):
+        yy = y_rows + sum(tall[:i])
+        # A row that comes with the block follows its rule in; one that joins it comes as the clip settles.
+        a = 1.0 if i < up else _appear(t, (0.0 if was else 0.22) + ROW_APART_S * (i - up))
+
+        def row_fn(d, big=big, label=label, yy=yy, under=words[i]):
+            base = yy + bfont.getmetrics()[0]
+            d.text((mx, base), big, font=bfont, fill=WHITE + (255,), anchor="ls")
+            if stacked:
+                for k, line in enumerate(under):
+                    d.text((mx, base + round(lfont.size * 1.3 * (k + 1))), line,
+                           font=lfont, fill=WHITE + (235,), anchor="ls")
+            else:
+                d.text((mx + big_w + gap, base), label, font=lfont, fill=WHITE + (245,), anchor="ls")
+
+        c.stamp(row_fn, a)
+    if source:
+        y_source = y_rows + sum(tall) + round(sfont.size * 0.5)
+
+        def credit_fn(d):
+            for i, line in enumerate(credit):
+                d.text((mx, y_source + i * sfont.size * 1.3), line, font=sfont, fill=WHITE + (180,))
+
+        c.stamp(credit_fn, frame(0.36), rise=0)
 
 
 def _count_block(c: _Canvas, callout: dict[str, Any], t: float, clip_seconds: float) -> None:
@@ -427,6 +540,8 @@ def draw_callout(callout: dict[str, Any], w: int, h: int, t: float, clip_seconds
         _figure_block(c, callout, t)
     elif kind == "count":
         _count_block(c, callout, t, clip_seconds)
+    elif kind == "list":
+        _list_block(c, callout, t)
     return c.img
 
 
