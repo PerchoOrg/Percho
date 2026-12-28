@@ -539,6 +539,13 @@ export const TRACKS = {
         en: 'Written from the research and from the area’s own Facts: what its page prints under Good to know and Trade-off, each already held against its source, is put to the writer by chapter, and a figure in one may be said with its card. A trade-off is said only where a chapter’s own question is about it; the film is not a list of drawbacks.',
         zh: '结合调研和都会区自己的 Facts 来写：页面上 Good to know / Trade-off 的每一条（都已对过出处）按章节给写稿的，里面的数字可以说、可以上卡片。Trade-off 只有在那一章本来就问到它时才说（夏天的热、通勤、税），说一次；片子不罗列缺点。',
       },
+      {
+        v: 3,
+        key: '5a002eb',
+        since: '2026-12-28T22:12',
+        en: 'A leaning, not a rule: of a landmark everyone knows the area by, the writer leans to a view of the whole of it — from outside, across the water, from the air — before a view from inside it, and away from a picture taken through glass, where a place has both.',
+        zh: '加了一句倾向，不是硬规则：都会区的标志性建筑，写稿的优先选能看到整体的照片（从外面、隔着水面、从空中），而不是从建筑里面往外拍的；隔着玻璃拍的容易有反光，同一个地方两种都有时选前一种。',
+      },
     ],
   },
   'area.film.rules': {

@@ -28,6 +28,11 @@
  *     Good to know and Trade-off, each already held against its source, is put
  *     to the writer by chapter (`areaPageFacts`). A trade-off is said only
  *     where a chapter's own question is about it — the page has the rest.
+ *   · of a landmark, the whole of it from outside before a view from inside
+ *     it through glass — a leaning said to the writer, not a rule (2026-12-28,
+ *     having sent back two views out of the Space Needle's deck: 「对于大都会区的
+ *     标志性建筑来讲我觉得overview 会更好 隔着玻璃有反光之类的 不好 不要加死规则
+ *     可以加一点暗示」).
  *
  * One draft, as a city's script (a second only when the call itself fails);
  * what the rules find is kept as notes, never a refusal. The writer is the
@@ -454,6 +459,7 @@ THE PHOTOGRAPHS
 - Every line is spoken over TWO or THREE photographs — three only under a line of 14 words or more: a picture stays three to four seconds, long enough to be looked at.
 - Show the place LIVED IN. Before an empty lawn or a building's front, take the photograph with something going on in it: a market with people at the stalls, a concert on a green, a street of restaurants at night, boats on the water, a full ballpark, children in a fountain. A courthouse or a city hall only when nothing else shows that city.
 - Vary them: never two alike in a row — two views from the air, two squares, two buildings' fronts — and not the same kind of picture line after line.
+- Of a landmark everyone knows the area by, a view that takes in the whole of it — from outside, from across the water, from the air — tells more than a view from inside it, and a picture taken through glass tends to carry its reflections: where a place has both, lean to the first.
 - A photograph is of a place the line names, or of a place in a city the line names, or shows the very thing the line says (a train under a line about rail). Give them in the order the line says them.
 - A line about what homes cost is spoken over photographs of HOMES, in the cities it names where PLACES has them (the places marked HOMES) — never over a park, a city hall or a market.
 - Use the ids from PLACES. Never the same photograph twice in the film; no more than two photographs of one place under a line, nor ${PLACE_PICTURES} of it in the whole film.

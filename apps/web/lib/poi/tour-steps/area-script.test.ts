@@ -136,6 +136,9 @@ describe('the places an area script may show', () => {
     );
     expect(prompt).toContain("never a district whose figure is under the state's");
     expect(prompt).toContain('commute: line one, the work');
+    // A leaning, not a rule: nothing refuses a picture for it.
+    expect(prompt).toContain('a picture taken through glass tends to carry its reflections');
+    expect(prompt).toContain('lean to the first');
     expect(prompt).toContain("living: lines one and two, the year's weather");
   });
 });
