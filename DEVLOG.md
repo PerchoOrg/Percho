@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:47 UTC — phase1401: ON HOLD — a city's violent-crime figure on its Safety tile. Not sent to phones, and the server no longer sends it
+
+**Owner**: 「先不做这块」, of `/demos/city-safety-figure-v1` and my 「样子可以的话回"ota"」.
+
+**Actions**
+- No update sent. The narrow update of phase1400 stays rehearsed in `/tmp/percho-scratch/ota1398/` and is not to be run.
+- `lib/cities/links.ts`: `VIOLENT_CRIME_FIGURE_ON_HOLD = true`; `fetchCityDetail` sends no `violentCrime` while it is. Phase1398 had the server sending the figure for eleven cities since this morning: no phone drew it (the app there does not know the field), but main's app does, and a build or an update made from main would have shown it. With the hold nothing can.
+- The fetch of the other 27 cities' figures stopped: `com.percho.city-crime-fetch` booted out, its plist removed. It had fetched none (the hour's allowance was spent on the checks before it); `figures.json` in the session notes keeps the twelve in hand.
+- Left as built: `cityViolentCrime`, the type, the tile and its sheet in the app, the words, `city-crime.json` with eleven cities, the import script's 38 departments. The four cities that said violent crime in a word say it as before.
+
+**To take it up again**: his word; then the flag to false, `pnpm --filter @percho/web city:crime` for the remaining figures (about three hours on the public key), the update from `/tmp/percho-scratch/ota1398/` if its bases are still the newest (else made again on the new ones).
+
 ## 2026-12-28 08:41 UTC — phase1399.1: Greater Atlanta and Greater Seattle hold their facts of version 1 — the answers already asked through the code, kept; not asked a second time
 
 **Objective**: I had asked the owner whether to ask the two filmed areas again by version 1 (≈135k tokens). His answer: 「刚才不是已经问好了吗 为啥还要问？」. He is right: both had just been asked through the merged code, and checked, as the trial of phase1399 — with `--dry`, so nothing was kept. The answers were in the session notes; asking again would have spent the tokens twice and brought back different facts from the ones just read.
