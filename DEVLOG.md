@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:23 UTC — phase1398: a city's violent crime as its figure on the Safety tile, beside the state's — for every city that has one, and no word of ours for it
+
+**Objective**: owner 2026-12-28, of the crime line the city facts' version 1 left to code: 「要做 但是如果是trade off怎么办？」. Three cities fetched to answer him are over Georgia's 305 for each 100,000 (Atlanta 737, Douglasville 491, Conyers 398). Four ways put to him — under Trade-off by the rule; every city under Good to know; not in Facts at all but on the Safety tile, the figure with the state's beside it, the same for every city; show only the ones under the state's (never). My advice the third: Facts has two lists and a line in it must take a side, the tile has none. His word: 「同意」. It takes back 「只定性 … 不显示具体数量」 of 2026-11-24.
+
+**Actions**
+- `packages/shared/src/city.ts`: `CityDetailDTO.violentCrime` — rate, the state's, the country's, year, department, source. `lib/cities/links.ts`: `cityViolentCrime`; `cityCrime` (the word: "Below", "Above"…) is now sent for the four cities that had it and no other (`SAID_IN_A_WORD`): the app on phones today draws that word and would have said "Well above" of Atlanta the day its figure was added. `lib/cities/detail.ts` sends both.
+- `apps/web/lib/cities/city-crime.json`: 11 cities with a figure in hand (the four, and Atlanta, Conyers, Decatur, Douglasville, Kennesaw, Marietta, Milton), each with the country's 330. `scripts/admin/import-city-crime.ts`: 38 departments — every city on show with one of its own and 10,000 residents or more — the country's figure, what the file holds kept, and a refused request waited out (the public key gives ten an hour).
+- The app, `lib/city/page.ts` and `components/city/CityBody.tsx`: the Safety tile reads "291" over "violent crimes per 100,000 · Georgia 305"; its sheet has three rows — the city, the state, the United States — with no pips and no "below" or "above", the caption and the FBI's link. Where the server sends no figure, the tile is as it was (the word for the four until the update, else FEMA's rating). Words in the four other languages (`lang-words/places.ts`).
+- Tests: the figure and its neighbours on the wire, no word for a city added since, nothing under 10,000 or without a department; the tile as a figure.
+
+**Decisions**
+- Not in Facts, on his word. Violent crime only (his 「暴力only」). No line for a city under 10,000 residents (his 「好」): Ball Ground, Ellijay, Flowery Branch, Hoschton, Jasper, Lithonia, Stone Mountain; nor for Cumming, whose page has no population figure; nor for the nine policed by their county.
+- The old word stays for four cities rather than going at once: phones on the app as it is would otherwise lose their Safety tile's figure for those four until the update.
+
+**Running**: launchd `com.percho.city-crime-fetch` (`~/.config/percho/session-notes/city-crime-2026-12-28/fetch.mjs`, log `~/Library/Logs/percho-city-crime-fetch.log`) fetches the other 27 cities' figures at the public key's ten an hour, into `figures.json` there; about three hours. When its log says "done": the figures into `city-crime.json` (a commit), the job booted out, its plist removed.
+
+**Next steps**: the narrow update's patch against the bases' own files (the city page is `app/city/[slug].tsx` there), a look in the simulator, the picture to him; the update on his word. `RELEASE.md` when it goes.
+
 ## 2026-12-28 08:12 UTC — phase1397: demo — a metro area's facts after my own read of round two, the same four areas (`/demos/area-facts-v3`); nothing kept, nothing built
 
 **Objective**: owner on `/demos/area-facts-v2` (phase1394): 「我觉得整体效果已经不错了 你再review一下」, and of a fact that is neither good nor a trade-off: 「中性的放good to know」. Part: facts (page layer), level area.

@@ -7,6 +7,7 @@ import {
   cityHazards,
   cityLinks,
   citySchools,
+  cityViolentCrime,
   crimeLevel,
   schoolSite,
 } from './links';
@@ -207,6 +208,33 @@ describe('cityCrime', () => {
     expect(cityCrime('sugar-hill-ga')).toBeUndefined();
     expect(cityCrime('buford-ga')).toBeUndefined();
     expect(cityCrime('nowhere-ga')).toBeUndefined();
+  });
+
+  it('keeps the word for the four cities that had it, and sends none for a city added since', () => {
+    expect(cityCrime('suwanee-ga')?.violent).toBe('Well below');
+    // Atlanta's figure is over the state's: the app before phase1398 is never sent "Above".
+    expect(cityViolentCrime('atlanta-ga')).toBeDefined();
+    expect(cityCrime('atlanta-ga')).toBeUndefined();
+  });
+});
+
+describe('cityViolentCrime', () => {
+  it('sends the figure with the state’s and the country’s beside it, the year and who reported it', () => {
+    expect(cityViolentCrime('duluth-ga')).toEqual({
+      rate: 173,
+      stateRate: 305,
+      usRate: 330,
+      against: 'Georgia',
+      year: 2025,
+      agency: 'Duluth Police Department',
+      source: { name: 'FBI Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' },
+    });
+  });
+
+  it('says nothing for a city with no department of its own, or under 10,000 residents', () => {
+    expect(cityViolentCrime('sugar-hill-ga')).toBeUndefined();
+    expect(cityViolentCrime('lithonia-ga')).toBeUndefined();
+    expect(cityViolentCrime('nowhere-ga')).toBeUndefined();
   });
 });
 

@@ -20,6 +20,7 @@ import {
 	cityTiles,
 	crimeFigure,
 	crimeLevel,
+	crimeRate,
 	glancePart,
 	hazardLevel,
 	otherRankings,
@@ -268,7 +269,50 @@ export function CityBody({
 				>
 					{sheet === "safety" && (
 						<>
-							{data.crime && (
+							{data.violentCrime && (
+								<>
+									<Text style={styles.sheetTitle}>Violent crime</Text>
+									{/* The figure, the state's and the country's, one under the
+									    other: no pips, no word for which way it leans (phase1398). */}
+									<PlaceRow
+										name={data.name}
+										figure={crimeRate(data.violentCrime.rate)}
+									/>
+									<PlaceRow
+										name={data.violentCrime.against}
+										figure={crimeRate(data.violentCrime.stateRate)}
+									/>
+									{!!data.violentCrime.usRate && (
+										<PlaceRow
+											name="United States"
+											figure={crimeRate(data.violentCrime.usRate)}
+										/>
+									)}
+									<Text style={styles.sheetCaption}>
+										Violent crimes reported to the {data.violentCrime.agency} in{" "}
+										{data.violentCrime.year}, for each 100,000 residents, beside{" "}
+										{data.violentCrime.against}'s figure and the country's. One
+										figure for the whole city: it says nothing about a single
+										street or neighbourhood, and it counts only what was
+										reported.
+									</Text>
+									{!!data.violentCrime.source.url && (
+										<Pressable
+											onPress={() =>
+												openSite(data.violentCrime?.source.url ?? "")
+											}
+											accessibilityRole="link"
+											hitSlop={6}
+											style={styles.sheetLinks}
+										>
+											<Text style={styles.sheetLink}>
+												{data.violentCrime.source.name} ↗
+											</Text>
+										</Pressable>
+									)}
+								</>
+							)}
+							{!data.violentCrime && data.crime && (
 								<>
 									<Text style={styles.sheetTitle}>Violent crime</Text>
 									<PlaceRow
@@ -301,7 +345,9 @@ export function CityBody({
 								<>
 									<Text
 										style={
-											data.crime ? styles.sheetHeadSpaced : styles.sheetTitle
+											data.violentCrime || data.crime
+												? styles.sheetHeadSpaced
+												: styles.sheetTitle
 										}
 									>
 										Natural hazards

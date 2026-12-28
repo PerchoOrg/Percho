@@ -1,30 +1,83 @@
 {
-  "asOf": "2026-11-24",
+  "asOf": "2026-12-28",
   "against": "Georgia",
   "cities": {
     "alpharetta-ga": {
       "agency": "Alpharetta Police Department",
       "year": 2025,
       "violentPer100k": 220,
-      "statePer100k": 305
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "atlanta-ga": {
+      "agency": "Atlanta Police Department",
+      "year": 2025,
+      "violentPer100k": 737,
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "conyers-ga": {
+      "agency": "Conyers Police Department",
+      "year": 2025,
+      "violentPer100k": 398,
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "decatur-ga": {
+      "agency": "Decatur Police Department",
+      "year": 2025,
+      "violentPer100k": 131,
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "douglasville-ga": {
+      "agency": "Douglasville Police Department",
+      "year": 2025,
+      "violentPer100k": 491,
+      "statePer100k": 305,
+      "usPer100k": 330
     },
     "duluth-ga": {
       "agency": "Duluth Police Department",
       "year": 2025,
       "violentPer100k": 173,
-      "statePer100k": 305
+      "statePer100k": 305,
+      "usPer100k": 330
     },
     "johns-creek-ga": {
       "agency": "Johns Creek Police Department",
       "year": 2025,
       "violentPer100k": 40,
-      "statePer100k": 305
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "kennesaw-ga": {
+      "agency": "Kennesaw Police Department",
+      "year": 2025,
+      "violentPer100k": 190,
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "marietta-ga": {
+      "agency": "Marietta Police Department",
+      "year": 2025,
+      "violentPer100k": 291,
+      "statePer100k": 305,
+      "usPer100k": 330
+    },
+    "milton-ga": {
+      "agency": "Milton Police Department",
+      "year": 2025,
+      "violentPer100k": 34,
+      "statePer100k": 305,
+      "usPer100k": 330
     },
     "suwanee-ga": {
       "agency": "Suwanee Police Department",
       "year": 2025,
       "violentPer100k": 131,
-      "statePer100k": 305
+      "statePer100k": 305,
+      "usPer100k": 330
     }
   }
 }

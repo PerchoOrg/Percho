@@ -50,6 +50,7 @@ import {
   cityHazards,
   cityLinks,
   citySchools,
+  cityViolentCrime,
   schoolSite,
 } from './links';
 import { cityPeople, withPeopleStat } from './population';
@@ -405,6 +406,7 @@ export async function fetchCityDetail(
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
   const crime = cityCrime(city.slug);
+  const violentCrime = cityViolentCrime(city.slug);
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
   const price = (await cityPriceById(createUncachedServiceClient(), city.id)).get(city.id);
@@ -437,6 +439,7 @@ export async function fetchCityDetail(
     credits,
     ...(facts ? { facts } : {}),
     ...(crime ? { crime } : {}),
+    ...(violentCrime ? { violentCrime } : {}),
     ...(hazards ? { hazards } : {}),
     ...(everyday ? { everyday } : {}),
     ...(reviews ? { reviews } : {}),

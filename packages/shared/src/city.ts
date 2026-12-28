@@ -207,6 +207,27 @@ export interface CityDetailDTO extends CityFundamentals {
     source: CitySource;
   };
   /**
+   * Violent crime for each 100,000 residents in the last full year, as the
+   * city's own police department reported it to the FBI, with the state's
+   * figure and the country's beside it (phase1398). Owner 2026-12-28: the
+   * figure itself, on the Safety tile of every city with a department of its
+   * own and 10,000 residents or more, the same way for each — and no word of
+   * Percho's for whether it is high or low (it takes back 「只定性 … 不显示
+   * 具体数量」 of 2026-11-24, which `crime` above still serves to the app as
+   * it was before this). One figure for the whole city, never a part of it.
+   */
+  violentCrime?: {
+    rate: number;
+    stateRate: number;
+    usRate?: number;
+    /** "Georgia" */
+    against: string;
+    year: number;
+    /** "Duluth Police Department" */
+    agency: string;
+    source: CitySource;
+  };
+  /**
    * Everyday places around the city's centre, by kind — groceries, a
    * warehouse club, a pharmacy, a park, a library, a hospital — nearest first, straight-
    * line miles (phase383; owner 2026-11-24: "convenient 不只是距离downtown和
