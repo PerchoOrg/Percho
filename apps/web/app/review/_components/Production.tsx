@@ -571,8 +571,11 @@ function TrackLine({
       {track.asFound || counts.size === 0 ? null : (
         <span className="ml-auto whitespace-nowrap pl-2 tabular-nums">
           {older === 0 ? (
-            // A number only where every place has a record: some were made before stamps were kept.
-            <span className="text-green">✓{counts.get(now) === places ? ` ${places}` : ''}</span>
+            // A number only where every place has a record, some were made before stamps were
+            // kept; and for a film's lines, which one script of several wrote.
+            <span className="text-green">
+              ✓{counts.get(now) === places || key.startsWith('lines.') ? ` ${counts.get(now)}` : ''}
+            </span>
           ) : (
             <>
               {counts.get(now) ?? 0}
