@@ -4,11 +4,13 @@
  * Boards that are past review, or parked, as a list (phase1264): each with
  * its photos in the film's order and the line under them, the film one tap
  * away (owner 2026-12-24: 「onshow 的也可以看到具体的照片和编排 不是只有video」).
+ * The photos of one on show can be changed where they are (`ChangeShown`).
  */
 import type { BoardDetail } from '@/lib/review/boards';
 import { useCallback, useState } from 'react';
 import { BoardFactsList, FactsOnShow } from './BoardFactsList';
 import { BoardHead, PLAIN_BUTTON } from './BoardHead';
+import { ChangeShown } from './ChangeShown';
 import { RetryButton } from './RetryButton';
 import { ShotStrip } from './ShotStrip';
 import { ShotViewer } from './ShotViewer';
@@ -28,6 +30,7 @@ export function BoardList({ boards, now }: { boards: BoardDetail[]; now: number 
 function Row({ board, now }: { board: BoardDetail; now: number }) {
   const [at, setAt] = useState<number | null>(null);
   const [watching, setWatching] = useState(false);
+  const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<{ ok: boolean; words: string } | null>(null);
   const w = useWords();
@@ -63,10 +66,22 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
             {watching ? w.closeFilm : w.watch}
           </button>
         ) : null}
-        {board.state === 'show' && !said?.ok ? (
-          <button type="button" disabled={busy} onClick={sendBack} className={PLAIN_BUTTON}>
-            {w.sendBackDots}
-          </button>
+        {board.state === 'show' && !said?.ok && !changing ? (
+          <>
+            {board.stale ? null : (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setChanging(true)}
+                className={PLAIN_BUTTON}
+              >
+                {w.changePhotos}
+              </button>
+            )}
+            <button type="button" disabled={busy} onClick={sendBack} className={PLAIN_BUTTON}>
+              {w.sendBackDots}
+            </button>
+          </>
         ) : null}
         {board.error ? <RetryButton id={board.id} /> : null}
         {board.state === 'waiting' && !board.error ? (
@@ -90,7 +105,18 @@ function Row({ board, now }: { board: BoardDetail; now: number }) {
               className="aspect-[9/16] w-full max-w-[260px] rounded-xl border-0 bg-black"
             />
           ) : null}
-          <ShotStrip shots={board.shots} groups={board.groups} onOpen={setAt} />
+          {changing ? (
+            <ChangeShown
+              board={board}
+              onStop={() => setChanging(false)}
+              onSent={(words) => {
+                setChanging(false);
+                setSaid({ ok: true, words });
+              }}
+            />
+          ) : (
+            <ShotStrip shots={board.shots} groups={board.groups} onOpen={setAt} />
+          )}
         </div>
         {board.kind !== 'community' && !board.facts ? null : board.state === 'show' ? (
           <FactsOnShow board={board} />

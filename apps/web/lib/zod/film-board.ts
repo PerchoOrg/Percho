@@ -21,6 +21,18 @@ const order = z
   .max(200)
   .optional();
 
+/** The shots marked, by their place on the board, each with its reason. */
+const marks = z
+  .array(
+    z.object({
+      position: z.number().int().min(1).max(200),
+      reason: z.enum(MARK_REASONS),
+      note: z.string().trim().max(300).nullish(),
+    }),
+  )
+  .min(1)
+  .max(100);
+
 export const boardActionBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('hold') }),
   z.object({ action: z.literal('release') }),
@@ -28,16 +40,7 @@ export const boardActionBody = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('send-back'),
     order,
-    marks: z
-      .array(
-        z.object({
-          position: z.number().int().min(1).max(200),
-          reason: z.enum(MARK_REASONS),
-          note: z.string().trim().max(300).nullish(),
-        }),
-      )
-      .min(1)
-      .max(100),
+    marks,
   }),
   z.object({
     action: z.literal('drop-facts'),
@@ -47,6 +50,14 @@ export const boardActionBody = z.discriminatedUnion('action', [
       .max(2 * OWN_LINES_PRINTED),
   }),
   z.object({ action: z.literal('cut-back'), note: z.string().trim().min(1).max(1000) }),
+  // The photographs of a film on show changed (phase1404): put in another order,
+  // marked, or both; `retell` asks for new lines over the new order.
+  z.object({
+    action: z.literal('change-shown'),
+    order,
+    marks: marks.optional(),
+    retell: z.boolean().optional(),
+  }),
   z.object({ action: z.literal('retry') }),
   z.object({ action: z.literal('too-few') }),
   z.object({ action: z.literal('reopen') }),

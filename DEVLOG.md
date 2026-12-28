@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 09:16 UTC — phase1404: the photos of a film on show can be changed on /review, as on To review, and the film goes back there
+
+**Objective**: owner: 「admin review 已上线的也应该支持类似to review里 对照片或者顺序的改动 然后重新打回to review」. Until now a film on show could only be sent back with a written note, its new board opened, and the photos marked there.
+
+**Actions**
+- "Change photos or order" on every film under On show, on the list and on the film's own page: the same photo grid as To review (tap to mark, drag, the arrow for the first, new lines for the order). `PhotoGrid.tsx` is that grid, moved out of `PhotoReview.tsx` unchanged; `ChangeShown.tsx` is it on a film on show, with one button that sends everything.
+- `change-shown` on the board route → `changeShown` (`lib/review/boards.ts`): the film's next board, answered at once. An order alone: the board waits under To review in it. Photos marked: `sendBack`, so the Mac replaces them first and its board comes after. New lines: `tellAgain`. The film stays on show until the new one is passed. No schema change, nothing new on the Mac.
+- The list stops re-reading itself while a film is being changed (`data-changing`, `Refresh.tsx`): with the retelling batch putting one on show a minute, the film would have slid to the next page and its marks with it.
+
+**Issues — found before building**
+- **A film sent back could lose its music.** 85 films on show (84 communities, one city) play a track given to them after their cut (`swap-film-music.ts`); the run behind them still names the one before, and a new cut takes the run's. `backToReview` puts the track the film plays on its run first, for a send-back with a note too. A re-plan (photos replaced) chooses music by its own rule, as before.
+
+**Decisions**
+- By level: marks on all three; the order on a community's only, as on To review (a city's and a metro area's lines carry figure cards tied to their pictures).
+- The board is of the same run, as a send-back with a note always was; a city's re-plan starts its own run on the Mac (`retellingRun`).
+- A film whose run was planned again since its cut is refused (409): it can still be sent back with a note. None is so today.
+
+**Tested**: read only, all 559 films on show: each can be marked, and each of the 11,896 photos of the 508 community films made first in turn loses no photo and no line. In Chrome on a throwaway page with three of those films and one board of To review, every write intercepted: what is sent has the order on screen and the marks on the right photos; phone width; To review as it was. Five tests in `reorder-board.test.ts`. Not done: a real send-back on production.
+
+**Remaining risks**: the retelling batch passes over a board only while the Mac is working on it, so a film it has not reached yet, changed here, has its new board closed by the batch's.
+
 ## 2026-12-28 08:47 UTC — phase1402: the retelling batch is seen on /review and goes on show by itself, on his word; the music script no longer deletes a track that is there; a film goes on show once it can be played
 
 **Objective**: owner, having reviewed the ten (all on show): 「现在正式开始批量跑」; then, of the Rendering tab being empty: 「要走审核台」.

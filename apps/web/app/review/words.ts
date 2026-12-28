@@ -72,7 +72,7 @@ const EN = {
     },
     show: {
       title: 'On show',
-      hint: 'Every film on show. Open one to watch it; send it back if something is wrong.',
+      hint: 'Every film on show. Watch it, change its photos or their order, or send it back with a note.',
     },
     waiting: {
       title: 'Need photos',
@@ -165,7 +165,7 @@ const EN = {
   openingMoved: 'The film now opens on another line. Better have the lines written again.',
   tellAgain: 'Write the lines again for this order',
   tellAgainHint:
-    'About two minutes. It comes back here with the new lines before anything is rendered.',
+    'About two minutes. It comes back to To review with the new lines before anything is rendered.',
   orderBack: 'Undo the order',
   tellingAgain: 'Lines being written again · it comes back to To review',
   nMoved: (n: number) => `order changed in ${n}`,
@@ -245,6 +245,13 @@ const EN = {
   closeFilm: 'Close the film',
   watch: '▶ Watch',
   sendBackDots: 'Send back…',
+  changePhotos: 'Change photos or order',
+  changeStays: 'This film stays on show until the new one is passed.',
+  changeStop: 'Leave as it is',
+  changeSwap: (n: number) => `Replace ${n}, then To review`,
+  changeOrder: 'To review in this order',
+  changedOrder: 'Back in To review, in your order',
+  changedSwap: (n: number) => `${n} being replaced · it comes back to To review`,
   tryAgain: 'Try again',
   reviewThis: 'Review this board',
 
@@ -412,7 +419,7 @@ const ZH: ReviewWords = {
       hint: '不用做什么。Mac 正在替换退回的照片，换完回到「待审核」。',
     },
     rendering: { title: '渲染中', hint: '不用做什么。Mac 正在做片子，做好就上线。' },
-    show: { title: '已上线', hint: '所有上线的片子。点开可以看；有问题就退回。' },
+    show: { title: '已上线', hint: '所有上线的片子。可以看片、改照片或顺序，也可以写明问题退回。' },
     waiting: {
       title: '缺照片',
       hint: '先放着：社区里的照片太少，或某个镜头没有更好的照片可换。点开看原因；你觉得能通过就重新审核。',
@@ -493,7 +500,7 @@ const ZH: ReviewWords = {
   moved: '你改了顺序。台词没有变，还跟着各自的照片。',
   openingMoved: '现在开场换成了另一句台词，建议重写台词。',
   tellAgain: '按这个顺序重写台词',
-  tellAgainHint: '大约两分钟。写好会先回到这里给你看，不会直接渲染。',
+  tellAgainHint: '大约两分钟。写好会先回到「待审核」给你看，不会直接渲染。',
   orderBack: '恢复原来的顺序',
   tellingAgain: '正在重写台词 · 写好会回到「待审核」',
   nMoved: (n) => `${n} 部改了顺序`,
@@ -567,6 +574,13 @@ const ZH: ReviewWords = {
   closeFilm: '关掉片子',
   watch: '▶ 看片',
   sendBackDots: '退回…',
+  changePhotos: '改照片或顺序',
+  changeStays: '新片通过之前，现在这部一直在线上。',
+  changeStop: '不改了',
+  changeSwap: (n) => `换掉 ${n} 张，回到待审核`,
+  changeOrder: '按这个顺序回到待审核',
+  changedOrder: '已按你的顺序回到「待审核」',
+  changedSwap: (n) => `正在换 ${n} 张 · 换好回到「待审核」`,
   tryAgain: '再试一次',
   reviewThis: '重新审核',
 

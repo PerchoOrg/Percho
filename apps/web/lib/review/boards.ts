@@ -1273,22 +1273,80 @@ export async function tooFew(sb: TourDb, id: string, me: string, userId: string)
 }
 
 /**
+ * A film on show back in To review: a new board of the same run. The run takes
+ * the track the film plays first — music given to a film after its cut
+ * (`swap-film-music.ts`) is on the newer cut alone, and the run cut again would
+ * bring the old track back.
+ */
+async function backToReview(sb: TourDb, b: BoardRow, note: string) {
+  const kind = b.kind as BoardKind;
+  const scope = scopeOf(kind);
+  let q = sb
+    .from(assembliesTableOf(scope))
+    .select('bgm, created_at')
+    .eq('run_id', b.run_id)
+    .eq('status', 'ready')
+    .order('created_at', { ascending: false })
+    .limit(1);
+  if (kind === 'community') q = q.is('agent_film_id', null);
+  const [{ data: cuts, error }, run] = await Promise.all([q, getRun(sb, b.run_id, scope)]);
+  if (error) throw new Error(error.message);
+  const cut = cuts?.[0];
+  const pathOf = (bgm: unknown) => (bgm as { path?: string } | null | undefined)?.path;
+  const step = run?.step_results.photos as { bgm?: unknown } | undefined;
+  if (run && step && cut && !isOffAir(cut.created_at) && pathOf(cut.bgm)) {
+    if (pathOf(cut.bgm) !== pathOf(step.bgm))
+      await saveStep(sb, run, 'photos', { ...step, bgm: cut.bgm });
+  }
+  return openBoard(sb, kind, placeIdOf(b), b.run_id, note);
+}
+
+async function shownBoard(sb: TourDb, id: string) {
+  const b = await boardOf(sb, id);
+  if (b.state !== 'show') throw new BoardError(409, 'this film is not on show');
+  return b;
+}
+
+/**
  * The film on show is not right: the same shots go back on a new board with
  * the note on top, so a reviewer can mark the photos the note is about. The
  * film stays on show until the new board's cut replaces it.
  */
 export async function cutBack(sb: TourDb, id: string, me: string, note: string) {
-  const b = await boardOf(sb, id);
-  if (b.state !== 'show') throw new BoardError(409, 'this film is not on show');
-  const placeId = placeIdOf(b);
+  const b = await shownBoard(sb, id);
   const names = await agentNames(sb, [me]);
-  await openBoard(
+  await backToReview(sb, b, `${names.get(me) ?? 'A reviewer'} on the cut: ${note}`);
+}
+
+/**
+ * The photographs of a film on show changed where it is looked at (phase1404;
+ * owner 2026-12-28: 「已上线的也应该支持类似to review里 对照片或者顺序的改动 然后重新
+ * 打回to review」): its new board, answered at once as one in To review is. Put in
+ * another order, it waits there in it; with photos marked, or new lines asked
+ * for, the Mac does that first and its board comes back after. The film stays
+ * on show until the new board's cut replaces it.
+ */
+export async function changeShown(
+  sb: TourDb,
+  id: string,
+  me: string,
+  userId: string,
+  change: { order?: Order; marks?: Parameters<typeof sendBack>[4]; retell?: boolean },
+) {
+  const { order, marks, retell } = change;
+  if (!order && !marks) throw new BoardError(400, 'nothing was changed');
+  const b = await shownBoard(sb, id);
+  if (!(await planIsTheBoards(sb, b)))
+    throw new BoardError(409, 'this film was planned again since it was cut: send it back instead');
+  const names = await agentNames(sb, [me]);
+  const next = await backToReview(
     sb,
-    b.kind as BoardKind,
-    placeId,
-    b.run_id,
-    `${names.get(me) ?? 'A reviewer'} on the cut: ${note}`,
+    b,
+    `${names.get(me) ?? 'A reviewer'} changed ${order ? 'the order of its photos' : 'its photos'} on the film on show.`,
   );
+  if (order) await reorderBoard(sb, next.id, me, order);
+  if (marks) await sendBack(sb, next.id, me, userId, marks);
+  else if (retell) await tellAgain(sb, next.id, me, userId);
 }
 
 /** Ask the Mac again for what failed. */

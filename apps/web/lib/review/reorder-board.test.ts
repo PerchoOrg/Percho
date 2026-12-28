@@ -1,10 +1,25 @@
-/** A board answered in the order its reviewer put its photos in (phase1392). */
+/** A board answered in the order its reviewer put its photos in (phase1392), and a film on show sent back changed (phase1404). */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { type passBoard, reorderBoard, retryBoard, tellAgain } from './boards';
+import {
+  changeShown,
+  cutBack,
+  type passBoard,
+  reorderBoard,
+  retryBoard,
+  tellAgain,
+} from './boards';
 import { type Order, orderOf, putFirst } from './order';
 
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
+
+const NEW = {
+  state: 'review',
+  held_by: null,
+  held_at: null,
+  error: null,
+  created_at: '2026-12-28',
+};
 
 /** The PostgREST calls these functions make, over rows in memory. */
 function db(tables: Tables) {
@@ -17,11 +32,28 @@ function db(tables: Tables) {
     };
     const one = () => Promise.resolve({ ...run(), data: run().data[0] ?? null });
     const chain = {
-      select: () => chain,
+      select: (what = '') => {
+        if (what.includes('photos:step_results->photos'))
+          kept = kept.map((r) => ({ ...r, photos: (r.step_results as Row).photos }));
+        return chain;
+      },
       order: () => chain,
       limit: () => chain,
       eq: (k: string, v: unknown) => {
         if (!k.includes('->')) kept = kept.filter((r) => r[k] === v);
+        return chain;
+      },
+      neq: (k: string, v: unknown) => {
+        kept = kept.filter((r) => r[k] !== v);
+        return chain;
+      },
+      is: (k: string, v: unknown) => {
+        kept = kept.filter((r) => (r[k] ?? null) === v);
+        return chain;
+      },
+      or: () => chain,
+      overlaps: (k: string, v: unknown[]) => {
+        kept = kept.filter((r) => (r[k] as unknown[]).some((x) => v.includes(x)));
         return chain;
       },
       in: (k: string, v: unknown[]) => {
@@ -32,8 +64,15 @@ function db(tables: Tables) {
         change = v;
         return chain;
       },
-      insert: (v: Row) => {
-        tables[table] = [...(tables[table] ?? []), v];
+      insert: (v: Row | Row[]) => {
+        kept = [v].flat();
+        // What the table fills in by itself.
+        if (table === 'film_boards') for (const r of kept) Object.assign(r, { id: 'b2', ...NEW });
+        tables[table] = [...(tables[table] ?? []), ...kept];
+        return chain;
+      },
+      upsert: (v: Row[]) => {
+        tables[table] = [...(tables[table] ?? []), ...v];
         return Promise.resolve({ error: null });
       },
       maybeSingle: one,
@@ -159,5 +198,76 @@ describe('new lines for the order', () => {
     boardRow().error = 'retell … FAILED';
     await retryBoard(db(t), 'b1', 'user');
     expect(t.host_commands?.map((c) => c.target)).toEqual(['retell', 'retell']);
+  });
+});
+
+describe('a film on show changed and sent back to be reviewed', () => {
+  const newBoard = () => t.film_boards?.[1] as Row;
+  const asked = () => (t.host_commands ?? []).map((c) => [c.target, c.args]);
+  beforeEach(() => {
+    Object.assign(boardRow(), { state: 'show', version: 3, assembly_id: 'a1' });
+    t.agents = [{ id: 'me', name: 'Roy Xue' }];
+    t.tour_assemblies = [
+      { id: 'a1', run_id: 'r1', status: 'ready', created_at: '2026-12-27', bgm: { path: 'old' } },
+    ];
+    Object.assign(photos(), { bgm: { path: 'old' } });
+  });
+
+  it('waits in To review in the order it was put in, nothing asked of the Mac', async () => {
+    await changeShown(db(t), 'b1', 'me', 'user', { order: putFirst(order, 'park') });
+    expect(boardRow().state).toBe('closed');
+    expect(newBoard()).toMatchObject({
+      state: 'review',
+      version: 4,
+      run_id: 'r1',
+      photo_ids: ['park', 'gate', 'homes', 'school'],
+      note: 'Roy changed the order of its photos on the film on show.',
+    });
+    expect(photos().shots.map((s) => s.photo_id)).toEqual(newBoard().photo_ids);
+    expect(asked()).toEqual([]);
+  });
+
+  it('has its marked photos replaced first, found by where they stand in the new order', async () => {
+    await changeShown(db(t), 'b1', 'me', 'user', {
+      order: putFirst(order, 'park'),
+      marks: [{ position: 1, reason: 'Blurry' }],
+    });
+    expect(newBoard().state).toBe('fixing');
+    expect(asked()).toEqual([['replan', { boardId: 'b2' }]]);
+    expect(t.film_board_marks).toMatchObject([
+      { board_id: 'b2', photo_id: 'park', reason: 'Blurry', marked_by: 'me' },
+    ]);
+    expect(t.poi_photos?.find((p) => p.id === 'park')).toMatchObject({ status: 'rejected' });
+  });
+
+  it('has its lines written again for the order when that is asked for', async () => {
+    await changeShown(db(t), 'b1', 'me', 'user', { order: putFirst(order, 'park'), retell: true });
+    expect(newBoard().state).toBe('fixing');
+    expect(asked()).toEqual([['retell', { boardId: 'b2' }]]);
+  });
+
+  it('keeps the music it plays, given to it after it was cut', async () => {
+    const swapped = { path: 'new', title: 'Given later' };
+    t.tour_assemblies?.unshift({
+      id: 'a2',
+      run_id: 'r1',
+      status: 'ready',
+      created_at: '2026-12-28',
+      bgm: swapped,
+    });
+    await cutBack(db(t), 'b1', 'me', 'the third photo');
+    expect(photos().bgm).toEqual(swapped);
+    expect(newBoard()).toMatchObject({ state: 'review', note: 'Roy on the cut: the third photo' });
+  });
+
+  it('is refused when nothing was changed, when it is not on show, and when its plan moved', async () => {
+    const moved = { order: putFirst(order, 'park') };
+    await expect(changeShown(db(t), 'b1', 'me', 'user', {})).rejects.toThrow(/nothing/);
+    boardRow().state = 'closed';
+    await expect(changeShown(db(t), 'b1', 'me', 'user', moved)).rejects.toThrow(/not on show/);
+    boardRow().state = 'show';
+    photos().shots.reverse();
+    await expect(changeShown(db(t), 'b1', 'me', 'user', moved)).rejects.toThrow(/planned again/);
+    expect(t.film_boards).toHaveLength(1);
   });
 });

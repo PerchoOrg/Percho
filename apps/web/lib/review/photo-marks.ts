@@ -7,6 +7,7 @@
  * with nothing marked is passed, one with a mark is sent back.
  */
 import { MARK_REASONS, type MarkReason, isPhotoProblem } from './board-view';
+import { type Order, arranged } from './order';
 import { MARK_REASON } from './photo-page';
 
 export type Mark = { reason: MarkReason; note: string | null };
@@ -53,6 +54,21 @@ export function markPhoto(
     out.set(b.id, marks);
   }
   return out;
+}
+
+/** A board's marks by where each photo stands in this order: they are kept by the number it came with. PURE. */
+export function placedMarks(
+  board: Parameters<typeof arranged>[0],
+  order: Order | undefined,
+  marks: Marks,
+): Marks {
+  if (!order) return marks;
+  return new Map(
+    arranged(board, order).shots.flatMap((s) => {
+      const mark = marks.get(s.was);
+      return mark ? [[s.n, mark] as const] : [];
+    }),
+  );
 }
 
 /** What a mark is called on the photo: a tap's two in short, any other by its reason. */

@@ -2,7 +2,8 @@
  * POST /api/review/boards/<id> — what a reviewer does with a storyboard
  * (phase1032): hold / release it, pass it (render and put on show), send marked shots back
  * (re-plan keeping the rest), say a community has too few photos (look again,
- * phase1049), take facts off the community's page (phase1288), send the film on show back with a note, try the Mac's failed
+ * phase1049), take facts off the community's page (phase1288), send the film on show back with a note
+ * or with its photos changed (phase1404), try the Mac's failed
  * work again, bring a board waiting for photos back to be reviewed, or have a
  * community's lines written again. A community's photos may be put in another
  * order with any of its answers (phase1392). See `lib/review/boards.ts`.
@@ -13,6 +14,7 @@
 import { requireReviewer } from '@/lib/auth/require-reviewer';
 import {
   BoardError,
+  changeShown,
   cutBack,
   dropBoardFacts,
   holdBoard,
@@ -43,7 +45,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const sb = createServiceClient();
   try {
     // The order first: what is answered is the board as it was looked at (phase1392).
-    if ('order' in body && body.order) await reorderBoard(sb, id, me.id, body.order);
+    // A film on show takes its order on the board it is sent back as.
+    if (body.action !== 'change-shown' && 'order' in body && body.order)
+      await reorderBoard(sb, id, me.id, body.order);
     switch (body.action) {
       case 'hold':
         return NextResponse.json({ ok: await holdBoard(sb, id, me.id) });
@@ -60,6 +64,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         break;
       case 'cut-back':
         await cutBack(sb, id, me.id, body.note);
+        break;
+      case 'change-shown':
+        await changeShown(sb, id, me.id, me.user_id, body);
         break;
       case 'retry':
         await retryBoard(sb, id, me.user_id);

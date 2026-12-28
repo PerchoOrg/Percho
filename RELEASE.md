@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-28
+- Admin, Review: a tour already on show can now be changed where you look at it. Press "Change photos or order" under On show, then tap the photos that will not do, drag the others into place or pick another first photo, and send it. It goes back to To review with your changes (photos you marked are replaced first), and the tour on show keeps playing until you pass the new one. It also keeps its music, which a tour sent back could lose
 - Tours: a tour that has just been replaced with a newer one plays at once. For its first ten seconds or so it could come up black
 - Tours: twenty of the best-selling neighborhoods, Chastain Park, Big Canoe and Tuxedo Park among them, have their tours told again from their own facts, with the schools together, the parks together and the places to eat together. The others follow through the day
 - App: a city's page now has its own "Good to know" and "Trade-off", like a neighborhood's, under its rankings: what you would otherwise learn only after living there a while. For each of the 55 cities that means things like how its property tax compares with the city next door, whether an address with the city's name is really inside it, the trains and buses, the biggest employers by name and how many jobs the city holds, and how its high schools score next to the state. Every line names the page it comes from.
