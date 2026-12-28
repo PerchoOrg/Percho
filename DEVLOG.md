@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 21:39 UTC — phase1414: trial — the six answers asked inside the tagger's own prompt, two wordings, against asking them in a short read of their own; nothing changed
+
+**Objective**: owner 2026-12-28, of the six answers read off a photograph for a city film's opening (phase1412), which I had advised as a short second read: 「城市的图片也有一个tag过程吧 为啥不能把这个加到那个tag prompt里？」. A city's photographs are tagged by the same step and prompt as a community's (`vision-tagger.ts`, `SYSTEM`). My reason for a read apart was the photo-reading trial's finding on four OTHER answers (phase1369); it had not been tried on these six. Tried.
+
+**Tried, nothing written to the library** (`tags-appended.mts`, `tags-appended2.mts` in `~/.config/percho/session-notes/city-research-review-2026-12-28/`; the two prompts beside them as `tag-prompt-appended.txt`, `-appended2.txt`): the same 192 candidates of sixteen cities at 768 px by `gemini-3.1-flash-lite`, as `tag` calls it — the prompt as it is, twice (the reading's own unrest); with the six answers and their rules put before the answer's shape and the six keys last in it; and with the six asked first, every choice of `shows` pressed, "strong" said to be rare. 768 reads, $1.10 ($0.0014 a read: three times the short read's $0.00046, the prompt being 2,269 words), in the ledger.
+- The tagger's own verdicts hold: `usable` the same on 190 and 191 of 192 (unrest 190); the score moves a mean 0.028 and 0.036 (unrest 0.027), and crosses the 0.85 line on 23 and 27 photographs (unrest 17).
+- Its `primary_category` does not: changed on 27 and 32 of 192 (unrest 5) — `aerial` to `landscape` or `other`, `landscape` and `storefront` to `other`. `scriptPlaces`, the Curator's batch and the choosing rules read it.
+- The six come out blunter than asked alone. First wording: `shows` the same as alone on 139 of 192 with `street`, `event_or_crowd`, `roof_or_lot` and `object` all but gone (a concert is a park), `warped` found on 4 against 17, `opens` strong for 117 against 70. Second wording: the classes and the spread of `opens` come back (68 strong / 61 fair / 63 weak), `shows` still the same as alone on 143 only.
+- The opening code picks from them is the eye's (phase1411) in 10 and 8 of 16, against 11 from the short read; the second wording puts Stockbridge back on its country club's roof and Dacula on its library's door.
+
+**Told to the owner**: it can be added, and for a photograph tagged from now on that costs nothing more; two wordings both came back blunter than the short read and move a category the rules already read on one photograph in seven. Either way the photographs tagged before must be read for the six, and by the whole tag prompt that is three times the price and judges `usable` and the score again on photographs he has reviewed. So my advice stays a short read of its own, for old and new alike (one wording, one track): about $1 for the 47 cities' offered photographs, about $0.03 a new city — or about $0.14 if every photograph of a new city is read. A third wording inside the tag prompt is about $0.30 a round if he would rather have one step.
+
+**Spent on the opening's trials in all**: $0.33 (the eye, twice) + $0.18 (the short read) + $1.10 (this).
+
+**Next steps**: his word between the two; then, on `phase1403/city-film-facts`, the read with its track, the opening and the Overview's pictures chosen by its answers, and the four trial films cut again.
+
 ## 2026-12-28 21:37 UTC — phase1413: an area's film opens on the sight its research names first; Greater Atlanta's board opened again with the Jackson Street Bridge in front, its lines as written
 
 **Objective**: owner on Greater Atlanta's new board (phase1409.1): 「感觉第一个开头的照片不够好 不够有这个大都会区的代表性」. It opened on a lake in Piedmont Park with Midtown's towers behind it. Part: the board (pictures layer), level area; the lines are not touched.
