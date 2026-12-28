@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 06:50 UTC — phase1388: demo — a city's page with its Facts, as the app draws it (`/demos/city-page-facts-v1`); the app's change waits on its branch
+
+**Objective**: the sample I owed the owner before a city's page prints its Facts on phones (his 「好」 of 2026-12-28 to step 4; phase1386 is the server's half).
+
+**Actions**
+- Branch `phase1387/city-page-facts-app` (pushed, NOT merged; `75788f6e8`): `apps/mobile/components/city/CityBody.tsx` mounts the community page's `FactsBlock` under the rankings and above the five tiles — two lines a side, "All N ›" opening every fact with its source. No new string, no new style.
+- Seen in the app itself: the branch's bundle (`expo export:embed`) put into the kept 1.3.0 simulator build, on the spare iPhone 17e, opened at `percho://city/decatur-ga` and driven by the XCUITest harness; it reads production, so it shows Decatur's facts of version 1 as asked an hour before. Two captures: the page, and the sheet behind "All 14 ›".
+- Page `apps/web/public/demos/city-page-facts-v1/`: the two captures, where the block sits, what is and is not done.
+
+**Issues**: the first `app:translate --lines` for the 55 cities translated nothing — zsh does not split an unquoted variable, so the 55 slugs went in as one name ("0 of 1 place(s) have a film"). Run again through `xargs`: 2,676 page lines, 1,431 to translate; running as this is written.
+
+**Next steps**: his word on the place and the look; then the branch is merged (its number taken again from main: another agent's branch also says 1387) and sent to phones — and before any update from main, the hold on the swipe-up drawer (phase1326) is dealt with as its note says. The crime line awaits his word.
+
 ## 2026-12-28 06:44 UTC — phase1384.1: the facts of every city on show are of version 1
 
 **Objective**: the redo the owner said 「好」 to on 2026-12-28: the 55 cities on show asked again by version 1 of a city's facts (phase1384), the first ask's facts replaced.

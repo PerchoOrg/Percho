@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>城市页面上的 Facts</title><style>
+:root{--ink:#111;--soft:#5e5e5e;--line:#e0e2df;--green:#0E4534;--bg:#f4f5f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}h1{font-size:25px;line-height:1.25;margin:4px 0 10px}h2{font-size:19px;margin:26px 0 8px}p{margin:0 0 10px}ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 5px}
+.verdict{background:#fff;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:12px 14px;margin:10px 0 14px}.verdict p:last-child{margin:0}
+.shots{display:grid;gap:18px;margin:14px 0}@media(min-width:640px){.shots{grid-template-columns:1fr 1fr}}
+figure{margin:0}figure img{display:block;width:100%;max-width:390px;height:auto;border:1px solid var(--line);border-radius:22px;background:#fff}figcaption{font-size:14.5px;color:var(--soft);margin-top:8px;max-width:390px}
+</style></head><body><main>
+<h1>城市页面上的 Facts：样子</h1>
+<div class="verdict"><p><b>这是真 App 在模拟器里的截图，用的是线上刚重问出来的数据。还没合并，手机上现在看不到。</b></p><p>你说可以，我就合并并发到手机上。</p></div>
+
+<h2>放在哪</h2>
+<ul><li>城市页面里，排名那一排的下面、五个格子的上面。</li>
+<li>用的就是社区页面那块 Facts，没有新做样式：默认每边显示两条，点「All 14 ›」打开全部，每条带出处。</li></ul>
+
+<div class="shots">
+<figure><img src="/demos/city-page-facts-v1/page.jpg" width="780" height="1688" alt="Decatur 的城市页面：排名下面是 Facts，左边 Good to know 两条，右边 Trade-off 两条，再下面是五个格子"><figcaption>Decatur 的页面。Facts 在排名和格子之间，每边先显示两条。</figcaption></figure>
+<figure><img src="/demos/city-page-facts-v1/sheet.jpg" width="780" height="1688" alt="点开后的全部 Facts：每条一行标题，下面一两句说明和出处网站"><figcaption>点「All 14 ›」之后。每条下面是说明和出处。</figcaption></figure>
+</div>
+
+<h2>现在的状态</h2>
+<ul><li><b>55 个上线城市都按 v1 重问完了。</b>一共 731 条，每个城市至少 10 条，没有失败的。</li>
+<li><b>服务器已经在返回这些 Facts。</b>旧版 App 不认识这个字段，所以买家现在看不到任何变化。</li>
+<li><b>中文、韩文、西班牙文、越南文</b>正在翻，翻完 App 里切换语言就跟着变。截图是英文界面。</li>
+<li><b>治安那一条还没有。</b>按 FBI 数字生成的那条你还没说做不做。</li></ul>
+
+<h2>要你定的</h2>
+<ul><li>位置和样子可以的话，说一声，我合并并发到手机上。</li>
+<li>想换位置（比如放到最上面、排名之前）也告诉我。</li></ul>
+</main></body></html>
