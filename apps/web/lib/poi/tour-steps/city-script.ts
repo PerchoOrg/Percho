@@ -1604,7 +1604,7 @@ ${input.places.map(place).join('\n')}${
  * The cards of a film told from the city's Facts: a fact's own figure first,
  * the census pairs down to one a section, no building's square feet.
  */
-const LIVING_CARD_KIT = `- CARDS — 12 to 16 in the film. A figure a line says gets its card, on the shot it is said over:
+const LIVING_CARD_KIT = `- CARDS — 12 to 16 in the film: count them before you answer. Every figure a line says gets its card, on the shot it is said over:
     a fact's own figure — a tax on $100,000 of value, a score beside the state's, how many an employer employs, a trail's miles — its "source" the publisher of the fact's page and its year ("City of Braselton, 2025");
     Overview: the city's ranking, where FACTS holds one.
     Schools: each school on screen, its standing or its score beside the state's.
@@ -1637,7 +1637,7 @@ THESE ARE THE HEART OF THE FILM. By its end the viewer knows what choosing ${cit
 - A fact is told over a picture that can carry it: the place it names, when PLACES holds that place; a fact about the city as a whole over its section's own pictures — a tax over homes, a school figure over a school, an employer over the road or the town from the air. A fact no picture here can carry stays on the page under the film.
 - Homes and Commute each keep ONE line of the figures from FACTS (what a home costs; the drive) and give the rest to these. Schools sets a school's figure beside the state's where a fact gives both.
 - The film is on the buyer's side: most of what it tells is good, and it is fair. A "−" is told as the catch of a good thing — after it, in the same line or the next, with the way round it where the fact gives one. ${CATCH_LINES} such lines in the film at most, never one after another, never the first line or the last; the "−" listed first matters most.
-- A fact keeps its reach and its figures as written: nothing added, stretched, or made rounder than saying a number aloud makes it.
+- A fact keeps its reach and its figures as written: nothing added, stretched, or made rounder than saying a number aloud makes it, and no "only", "first" or "largest" that it does not say.
 `;
 }
 
@@ -1696,7 +1696,7 @@ THE FILM
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
 - WHAT IS SAID IS WHAT IS ON SCREEN (owner: the narration fits the pictures closely). A line's photos play in the order its words come to them: the place it names first is on screen first. Choose each photo for what its description shows of what the line says — a line about the trail plays the trail, a line about the stage plays the stage, a line about the clubhouse plays the clubhouse. A figure is said over the place it belongs to, its callout on that shot. Never speak of a place, a school or a number over another place's picture.
 - NEVER DESCRIBE THE PICTURE. The viewer can see the lawn, the benches, the buses: a line says what cannot be seen — what the place is, when it was built, what happens there, what it means for living here. A place with no checked fact still gets a line that SAYS something, from FACTS: a school its standing, a neighbourhood what homes cost, a park the city's own figures. If nothing can be said about a place, do not use it.
-- The first line says "${input.city}" and ${living ? 'the one thing among the "+" below that most sets it apart from the cities beside it — never how many people live here or how fast it grew —' : 'what kind of place it is,'} over the town's centre or the place it is best known for — NEVER over a neighbourhood, an apartment complex, a school or a hospital; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
+- The first line says "${input.city}" and ${living ? 'what kind of place it is to live in today, by research\'s reading of it: the thing it is known by that the cities beside it do not have, told as what one can do there. A "+" opens the film only when it is that thing. Never how many people live here or how fast it grew. It is spoken' : 'what kind of place it is,'} over the town's centre or the place it is best known for — NEVER over a neighbourhood, an apartment complex, a school or a hospital; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
 - Chapters, each ONE unbroken block:
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     Schools section: "schools"      Homes section: "homes"      Commute section: "commute"
