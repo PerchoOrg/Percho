@@ -594,6 +594,24 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'city.script': () =>
     all(
       cityScriptPrompt(cityAsk),
+      // Told from the city's Facts, as every city that has them is.
+      cityScriptPrompt({
+        ...cityAsk,
+        living: [
+          {
+            side: 'good',
+            line: 'No town property tax on your home',
+            why: 'In 2025 Milltown charged $0 and Oldtown $272.10.',
+            source: 'https://www.milltown.example/tax',
+          },
+          {
+            side: 'watch',
+            line: 'Trucks crowd the Highway 53 exit',
+            why: 'The 2025 town plan says so.',
+            source: 'https://www.milltown.example/plan',
+          },
+        ],
+      }),
       // Nothing but the places; a draft sent back; a direction to follow beat by beat.
       cityScriptPrompt({
         ...cityAsk,

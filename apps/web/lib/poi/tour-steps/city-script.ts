@@ -1183,7 +1183,13 @@ const saysItsPlace = (p: PoolPhoto) =>
  * Street Park held one photo of its gate for ten and a half seconds with the
  * festival on its lawn unused. A Commute line, whose drive is no place, and a
  * Homes line whose neighbourhood has no more take a second picture from
- * `views`, of a neighbourhood they do not show. PURE.
+ * `views`, of a neighbourhood they do not show; and with no view free, or
+ * still held long, more from their section's own (phase1403): other
+ * neighbourhoods' houses under a Homes line, a road, a station or the city
+ * seen wide under a Commute line; and with none of those either, the town's
+ * centre from outside. A fact of the whole city — a tax, a bus, an employer —
+ * has no place of its own, and Conyers, with two photographs of homes in all,
+ * told four of them over one photograph each for eight to ten seconds. PURE.
  */
 export function fillStills(
   lines: readonly DraftLine[],
@@ -1216,6 +1222,25 @@ export function fillStills(
             views.find((ph) => free(ph) && !shown.has(ph.poiId)))
         : undefined;
     };
+    const ofItsSection = () =>
+      (line.chapter === 'homes'
+        ? places
+            .filter((p) => p.chapter === 'homes')
+            .flatMap((p) =>
+              p.photos.filter((ph) => showsHomes(ph.description) && !AMENITY.test(ph.description)),
+            )
+        : places.flatMap((p) =>
+            p.chapter === 'commute'
+              ? p.photos
+              : p.general || p.chapter === 'downtown'
+                ? p.photos.filter((ph) => isWideView(ph.description))
+                : [],
+          )
+      ).find(free) ??
+      places
+        .filter((p) => p.general || ['downtown', 'signature', 'history'].includes(p.chapter ?? ''))
+        .flatMap((p) => p.photos)
+        .find((ph) => free(ph) && !/\b(interior|inside|indoor|lobby)\b/i.test(ph.description));
     // A line stores four shots at the most, none held for less than it takes to look.
     while (
       shots.length < 4 &&
@@ -1238,7 +1263,7 @@ export function fillStills(
         }
       }
       if (!spare && (line.chapter === 'commute' || line.chapter === 'homes')) {
-        spare = spareView();
+        spare = spareView() ?? ofItsSection();
         at = shots.length;
       }
       if (!spare) break;
@@ -1617,7 +1642,8 @@ const LIVING_CARD_KIT = `- CARDS — 12 to 16 in the film: count them before you
  * The city's Facts as the film's writer is given them, and how they are told
  * (phase1403). Until now a city's film never saw them: of the 674 facts on
  * the 55 cities' pages about one in twenty-five had its words in a film,
- * which told the census and the size of each place instead. They are told as
+ * which told the census and the size of each place instead (owner 2026-12-28,
+ * of telling a film from them: 「好」). They are told as
  * a community's are (`told-script.ts`, owner 2026-12-27: 「facts要生动的融入现有
  * 的台词并且占有重要比例 言之有物 可以track」; 「balance 好的和不好的」): at least
  * half the lines, each naming what it tells, a trade-off only as the catch of
@@ -1696,7 +1722,7 @@ THE FILM
 - Lead with the places. Say what a resident would tell you standing there — the FACT under each place — and let the figures from FACTS arrive as callouts over the picture they belong to, not as a list of numbers read aloud.
 - WHAT IS SAID IS WHAT IS ON SCREEN (owner: the narration fits the pictures closely). A line's photos play in the order its words come to them: the place it names first is on screen first. Choose each photo for what its description shows of what the line says — a line about the trail plays the trail, a line about the stage plays the stage, a line about the clubhouse plays the clubhouse. A figure is said over the place it belongs to, its callout on that shot. Never speak of a place, a school or a number over another place's picture.
 - NEVER DESCRIBE THE PICTURE. The viewer can see the lawn, the benches, the buses: a line says what cannot be seen — what the place is, when it was built, what happens there, what it means for living here. A place with no checked fact still gets a line that SAYS something, from FACTS: a school its standing, a neighbourhood what homes cost, a park the city's own figures. If nothing can be said about a place, do not use it.
-- The first line says "${input.city}" and ${living ? 'what kind of place it is to live in today, by research\'s reading of it: the thing it is known by that the cities beside it do not have, told as what one can do there. A "+" opens the film only when it is that thing. Never how many people live here or how fast it grew. It is spoken' : 'what kind of place it is,'} over the town's centre or the place it is best known for — NEVER over a neighbourhood, an apartment complex, a school or a hospital; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
+- The first line says "${input.city}" and ${living ? 'what kind of place it is to live in today, never how many people live here or how fast it grew,' : 'what kind of place it is,'} over the town's centre or the place it is best known for — NEVER over a neighbourhood, an apartment complex, a school or a hospital; every line names the place it is over, so it makes sense heard on its own. Never say a street address.
 - Chapters, each ONE unbroken block:
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     Schools section: "schools"      Homes section: "homes"      Commute section: "commute"
@@ -1736,7 +1762,11 @@ ${living ? `${livingBlock(input.city, living)}\n` : ''}OPENING — ${
     input.cityOpening
       ? `the film's first shot is ${input.city} itself, seen from the air: one of ${input.opening.join(', ')}. Line 1 is about the city as a whole and is spoken over it; a place line 1 names comes second.`
       : `the film's first shot is the place line 1 names, seen WIDE — from the air or across the whole of it: ${input.opening.length ? `one of ${input.opening.join(', ')}` : 'its widest photo'}.`
-  } Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.
+  } Never a trail, a detail, a sign or a close-up. The LAST shot of the film is a wide view too.${
+    living
+      ? `\nLINE 1 IS THE CITY IN ONE SENTENCE: "${input.city}" and research's reading of it${input.angle ? ` (${input.angle})` : ''}, in plain words a person would say aloud — what the city is known by that the cities beside it do not have. It tells none of the "+": they begin at line 2.`
+      : ''
+  }
 
 SEEDANCE — optional: "seedance": true on at most 3 shots in the film, never the opening shot. Only a photo that is water, trees or sky in motion — a river, a waterfall, a lake, a canopy — with no people, no readable sign and no building front filling the frame.
 
@@ -1761,17 +1791,7 @@ export async function runCityScript(
    * as its answer, no call made — Canton's first draft was refused on a rule
    * since lifted, and the call after it came back empty twice.
    */
-  opts: {
-    dry?: boolean;
-    fundamentals?: unknown;
-    draft?: unknown;
-    /**
-     * TRIAL (phase1403): the film is told from the city's Facts
-     * (`livingBlock`). To be every film's way, or to come out, on the owner's
-     * word — not to be merged as an option.
-     */
-    living?: boolean;
-  } = {},
+  opts: { dry?: boolean; fundamentals?: unknown; draft?: unknown } = {},
 ) {
   if (run.scope.kind !== 'city') {
     return { error: 'not_supported', message: "A script is a city film's step." };
@@ -1915,7 +1935,9 @@ export async function runCityScript(
         }
       | undefined
   )?.agents?.gemini_a?.parsed;
-  const living = opts.living ? cityFilmFacts(await readFactsOf(sb, 'city', city.id)) : [];
+  // The city's Facts (phase1403): the film is told from them. A city that has
+  // none yet is told as before, from its figures and its places' own facts.
+  const living = cityFilmFacts(await readFactsOf(sb, 'city', city.id));
   // Research's telling (phase896), less its pages: what the film tells.
   const context = research?.context;
   // A research from before phase896 has no storytelling: its differences and

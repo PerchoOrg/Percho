@@ -1515,7 +1515,61 @@ describe('phase1022 — rules from the Hoschton / Dacula reviews', () => {
   });
 });
 
-describe("a film told from the city's Facts (phase1403, a trial)", () => {
+describe('a line of the whole city takes its pictures from its section (phase1403)', () => {
+  const photo = (id: string, poiId: string, description: string) =>
+    ({ id, poiId, score: 0.9, description }) as PoolPhoto;
+  const place = (name: string, chapter: string | null, photos: PoolPhoto[], general = false) =>
+    ({
+      key: name,
+      poiId: name,
+      name,
+      chapter,
+      fact: null,
+      general,
+      made: general,
+      photos,
+    }) as ScriptPlace;
+  const creek = place('creek', 'homes', [
+    photo('creek-1', 'creek', 'Aerial view of homes on a cul-de-sac'),
+  ]);
+  const glen = place('glen', 'homes', [
+    photo('glen-1', 'glen', 'A row of brick houses with front porches'),
+    photo('glen-pool', 'glen', 'The neighborhood pool and clubhouse beside houses'),
+  ]);
+  const square = place('square', 'downtown', [
+    photo('square-lobby', 'square', 'The lobby inside the old hotel'),
+    photo('square-1', 'square', 'Storefronts along the main street'),
+  ]);
+  const road = place('exit', 'commute', [
+    photo('exit-1', 'exit', 'The interchange from the overpass'),
+  ]);
+  const short = (id: string) => id;
+  const long = Array(21).fill('word').join(' ');
+  const shown = (lines: ReturnType<typeof fillStills>) => lines[0]?.shots?.map((s) => s.photo);
+
+  it("gives a Homes line another neighbourhood's houses, never its pool", () => {
+    const film = [{ say: long, chapter: 'homes', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, glen, square], short))).toEqual([
+      'creek-1',
+      'glen-1',
+      'square-1',
+    ]);
+  });
+  it('gives a Commute line a road, then the centre from outside', () => {
+    const film = [{ say: long, chapter: 'commute', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, square, road], short))).toEqual([
+      'creek-1',
+      'exit-1',
+      'square-1',
+    ]);
+  });
+  it('leaves a line of any other section to its own place', () => {
+    const film = [{ say: long, chapter: 'schools', shots: [{ photo: 'creek-1' }] }];
+    expect(shown(fillStills(film, [creek, glen, square, road], short))).toEqual(['creek-1']);
+  });
+});
+
+describe("a film told from the city's Facts (phase1403)", () => {
   const ask = {
     city: 'Milltown',
     state: 'GA',
