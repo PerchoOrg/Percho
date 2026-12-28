@@ -16,6 +16,7 @@ code{font:13px/1.5 ui-monospace,Menlo,monospace;background:#fff;border-radius:5p
 <h1>读图 prompt：现在的、Codex 的、Claude 的，一起测</h1>
 <p>2026-12-27。读图模型（Gemini flash-lite）每张照片读一次，判能不能用、打分、写一句描述、画主体框。这次要给它加四个答案：吸引力、拍的是哪一部分、有没有人在用、是不是别处。你问现在这份 prompt 能不能优化，并让 Codex（astra 6.3，xhigh）也写一版。下面是四个版本在同一批照片上的结果。什么都没写进库，线上没有任何变化。</p>
 <p style="background:#FFF1D6;color:#7A5200;border-radius:10px;padding:10px 14px"><b style="color:#7A5200">12 月 28 日补充：</b>这页量的主要是「拒掉坏照片」和你的取舍是否一致，没有量「选到好照片的能力」。下面的"最终版本"因此还不算定论。完整比对需要你先在 <a href="/demos/photo-picks-v1">/demos/photo-picks-v1</a> 上挑一遍照片。</p>
+<p style="background:#FFF1D6;color:#7A5200;border-radius:10px;padding:10px 14px"><b style="color:#7A5200">比对结果（12 月 28 日）：</b>按你挑的 12 个地方和我按同一标准挑的 28 个地方来量，没有哪一版读图 prompt 比现在这份更会选好照片；「吸引力」分数和你的选择没有关系（等于抛硬币）。所以下面"最终版本"里的四个新答案不做了，主 prompt 也不改。选图出错的地方各种办法都一样：室内休息室、夜场比赛、同一画面的第二张、竖拍的随手照。</p>
 <div class="cards">
 <div class="card"><b>4,951 次</b><span>读图，共 $6.04</span></div>
 <div class="card"><b>513 张</b><span>你亲手判过留或不留的照片</span></div>
