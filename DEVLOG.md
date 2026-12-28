@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 08:41 UTC — phase1399.1: Greater Atlanta and Greater Seattle hold their facts of version 1 — the answers already asked through the code, kept; not asked a second time
+
+**Objective**: I had asked the owner whether to ask the two filmed areas again by version 1 (≈135k tokens). His answer: 「刚才不是已经问好了吗 为啥还要问？」. He is right: both had just been asked through the merged code, and checked, as the trial of phase1399 — with `--dry`, so nothing was kept. The answers were in the session notes; asking again would have spent the tokens twice and brought back different facts from the ones just read.
+
+**Actions** (`~/.config/percho/session-notes/area-facts-2026-12-28/`)
+- `backup.mts`: the 18 facts of the draft ask → `area-facts-before-v1.json`.
+- `keep.mts --apply`, run from main's code (`82f8a13ad`): the facts of `code-atlanta.json` and `code-seattle.json` as rows, each with its group as the script had printed it beside the fact (the file itself did not hold the group; every fact matched its printed line), their plain words as the ask wrote them and the check left them, `found_at` the minute they were asked; kept by `keepFactsOf`, the draft's answer deleted by `dropOtherAnswersOf`, and `area.facts` stamped — the work the stamp stands for was done by that code an hour before.
+
+**Result**: Greater Atlanta 30 facts (weather 5, costs 4, work 2, life 4, sides 4, homes 3, getting about 4, schools 4), Greater Seattle 31 (5, 4, 4, 3, 4, 3, 4, 4); one answer an area, nothing of the draft; /review shows 16 + 14 and 17 + 14. Stamps: both areas on version 1, the draft's on 0.
+
+**Learnings**: a trial through the code that is good enough to be the result should be kept, not thrown away and bought again; `facts:ask --out` leaves a fact's group out of its file — worth adding when the script is next touched.
+
+**Remaining risks**: Seattle's answer has 9 facts whose pages the check could not open; they stand as the ask wrote them. Not in the other four languages: no page prints an area's facts yet.
+
+**Next steps**: the three Census lines by code; the Facts section of the area's Explore page drawn for him.
+
 ## 2026-12-28 08:36 UTC — phase1400: demo — a city's Safety tile with its violent-crime figure, as the update draws it (`/demos/city-safety-figure-v1`); the update rehearsed, not sent
 
 **Objective**: the look I owe the owner before phase1398's change goes to phones.
