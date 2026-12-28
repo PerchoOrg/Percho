@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 03:39 UTC — phase1375: where a place sits said in passing, inside the sentence that names it (`lines.retell` v7); the batch stopped at ten boards, fifty first on his word
+
+**Objective**: owner, on the first boards of the retelling batch (phase1373): 「先停一下 我看了几个感觉第一句没有之前测试的时候对位置的描述那么好 … It’s in Cherokee County, near Holly Springs and outside Canton. 之前 Before Big Canoe, Samuel Weaver built two mills here in Pickens County, near Nelson. 有啥不一样？」
+
+**Issues — why**: the `where` step he liked (phase1367, `/demos/where-first-line-v1`) rewrote ONE sentence that already said something and folded the place into it, sixteen words at most. v6's retelling asked for "one sentence of the first line" on where it sits, and with "two sentences at most" the writer gave every film a fact, then a label: ten of ten boards read "…. It's in X County, near Y." "Outside Canton" was the city-limits line said as it was given. The trial of the night before (`retell-facts-v1`) already showed it ("It's in Canton, in Cherokee County.") and I did not see it. Batch stopped by hand at once (launchd job out, `STOPPED` written): 10 boards open, nothing rendered.
+
+**Actions** (`lib/poi/tour-orchestrator/retell.ts`, tests):
+- Where is a phrase inside the sentence that names the place, never its own sentence; outside a city's limits is said by the side of the city; models: Big Canoe, Tuxedo Park, Chastain Park from the where trial, none beginning "At".
+- Checks: `saysOnlyWhere` (a first-line sentence that is nothing but the map's names and words of direction), "outside <address city>", `opensOnWhere` (first line begins "At/In <name>").
+- Tried on the ten boards' runs with nothing written, three rounds: v6 wording 10 of 10 labels; folded but 6 of 10 opening "At <name> in …"; one model swapped, 8 of 10 "At"; with the opening rule and check, 10 of 10 folded, none opening on the place, no problem left. Left: "here in Fulton County" in three, Waterhaven's place hung on its HOA. Owner: 「跑」, then 「先跑50个」.
+- `lines.retell` v7 (`e456f62`).
+
+**Next steps**: fifty boards (the ten again, the six other held films of the 27th, the 34 best-selling films on show next) by `batch.mts` under launchd; his review on /review; then the rest on his word.
+
 ## 2026-12-28 03:12 UTC — phase1373: the retelling from Facts is on main, on his word; every film on show goes to a board his way — the 43 remade on the 27th, the seven held and the in-town ones with them
 
 **Objective**: owner, having seen `/demos/retell-facts-v1`: 「现在从头开始做 包括43+7+intown 还是按照之前的流程 先做board 然后我来review之后渲染」. So all 590 films on show, each to a board for him, rendered on his pass — not the 510 I had quoted, and no film cut without his review.

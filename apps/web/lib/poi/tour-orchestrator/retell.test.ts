@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type RetellAsk, laidShots, readRetell, retellPrompt, retellSeconds } from './retell';
+import {
+  type RetellAsk,
+  laidShots,
+  opensOnWhere,
+  readRetell,
+  retellPrompt,
+  retellSeconds,
+  saysOnlyWhere,
+} from './retell';
 import { onScreenS } from './scheduler';
 
 const ask: RetellAsk = {
@@ -207,7 +215,7 @@ describe('told from the Facts, in parts', () => {
     {
       from: 1,
       to: 2,
-      text: 'Windward sits in Fulton County, southeast of Milton. | You can sail on its 195-acre lake.',
+      text: 'Windward, in Fulton County southeast of Milton, has a lake of 195 acres. | You can sail all of it.',
       facts: ['c1'],
     },
     {
@@ -364,5 +372,89 @@ describe('a school no picture shows', () => {
       ask,
     );
     expect(together?.problems).toEqual([]);
+  });
+});
+
+describe('where it sits, in passing', () => {
+  const placed = {
+    county: 'Cherokee',
+    addressCity: 'Canton',
+    insideAddressCity: false,
+    insideOther: null,
+    near: [
+      { name: 'Holly Springs', side: 'southeast', miles: 3 },
+      { name: 'Canton', side: 'northeast', miles: 5 },
+    ],
+  };
+
+  it('knows a sentence that says only where from one that says something there', () => {
+    const only = (s: string) => saysOnlyWhere(s, 'BridgeMill', placed);
+    expect(only("It's in Cherokee County, near Holly Springs and outside Canton.")).toBe(true);
+    expect(only('BridgeMill sits in Cherokee County, about five miles southwest of Canton.')).toBe(
+      true,
+    );
+    expect(only('Before BridgeMill, miners dug here in Cherokee County, near Holly Springs.')).toBe(
+      false,
+    );
+    expect(only('You can eat at the clubhouse without joining.')).toBe(false);
+  });
+
+  it('asks for it inside the sentence that names the place, and never as "outside" a city', () => {
+    const ask: RetellAsk = {
+      name: 'BridgeMill',
+      city: 'Canton',
+      state: 'GA',
+      telling: 'guide',
+      mustKnow: 'its club',
+      placed,
+      frames: [
+        { place: 'BridgeMill Entrance', placeId: null, seen: 'a sign', kind: 'own' },
+        { place: 'BridgeMill Pool', placeId: null, seen: 'a pool', kind: 'own' },
+      ],
+      facts: { neighborhood: [], places: {} },
+      seconds: 60,
+      year: 2026,
+      unseenSchools: [],
+    };
+    const p = retellPrompt(ask);
+    expect(p).toContain('The sentence of the first line that names BridgeMill also says');
+    expect(p).toContain('never a sentence of its own');
+    const label = readRetell(
+      JSON.stringify({
+        lines: [
+          {
+            from: 1,
+            to: 2,
+            text: "You can eat at BridgeMill's clubhouse without joining. | It's in Cherokee County, near Holly Springs and outside Canton.",
+          },
+        ],
+      }),
+      ask,
+    );
+    const said = label?.problems.join('; ') ?? '';
+    expect(said).toContain('in a sentence of its own');
+    expect(said).toContain('says it is outside Canton');
+    const folded = readRetell(
+      JSON.stringify({
+        lines: [
+          {
+            from: 1,
+            to: 2,
+            text: 'You can eat at the BridgeMill club in Cherokee County, near Holly Springs, | without ever joining it.',
+          },
+        ],
+      }),
+      ask,
+    );
+    expect(folded?.problems).toEqual([]);
+  });
+});
+
+describe('opensOnWhere', () => {
+  it('is a first line that begins at the place, by name', () => {
+    expect(opensOnWhere('At Great Sky in Canton, you can swim laps.', 'Great Sky')).toBe(true);
+    expect(opensOnWhere('In The Manor, the week starts at the club.', 'The Manor')).toBe(true);
+    expect(opensOnWhere('You can swim laps at Great Sky in Canton.', 'Great Sky')).toBe(false);
+    expect(opensOnWhere('At dusk, Great Sky goes quiet.', 'Great Sky')).toBe(false);
   });
 });
