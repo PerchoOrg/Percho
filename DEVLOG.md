@@ -47,6 +47,17 @@ rotation, not on the way in.
 **Decisions**: the gate is his rule (2026-12-12: 「保证以后上线的同时这部分也要完成」) and the sentences are the page's part, another layer than this work: neither was changed. The batch of scripts and boards goes on, since nothing in it failed.
 
 **Next steps**: his word on the page gate for a re-telling of a city already on show (hold the board, or let it through and list the gaps) and on who mends the sentences; then Kennesaw's board asked `live` again, and the three passed. The eight trial runs and cuts (`trials.json`, `trials2.json`) are still there, off air, to be taken down on his word. When the batch ends: its last line in `run.log`, `ws release` of ws6.
+## 2026-12-28 23:36 UTC — phase1421: demo — one card a line, listing its figures and staying up (`/demos/card-list-v1`); what he meant was the cards, not the subtitles
+
+**Objective**: I had read 「每句话都字幕视觉疲劳」 as the subtitles and drawn four ways with them. Owner: 「我不是说字幕 我说的是数字卡片 每个照片都蹦出来一个」, and of subtitles 「字幕是用户选择 要永远尊重选择」 — they are not touched. The card's figures: 「B - 要用统一风格的卡片 和city community一样」. Cut the two films again for the wider label: 「要」. Of three ways to thin the cards (a line's main figure only; one card a line that lists its figures and stays; cards in Budget and Costs alone): 「给我出2的demo」.
+
+**Why there were so many**: "EVERY figure a line says gets a card" is the area script's own rule since phase1271 (his 2026-12-25 「显示的数字以及文字不够多 没有跟上旁白介绍的」), with one card a photograph: 34 pictures, nearly 30 cards.
+
+**Actions**: `~/.config/percho/session-notes/area-card-2026-12-28/list/make.py` — Greater Seattle's Budget line over its own three photographs, cut twice without sound by the worker's own drawing code: a card a picture as it is, and one card ("Typical home", a row a city as each is said, the source) that arrives once and stays while the pictures change behind it. The page sets the two clips side by side with the rule it would be: a line has one card at most; like figures in a line are rows of it; a line with no figure has none — about ten cards in a film of fourteen lines.
+
+**Not done**: nothing in the worker or the script's rules; the two films are not cut again yet — held to be cut once, with this and the wider label, and because another thread's batch of city films was rendering (the workers take new code only on a restart).
+
+**Next steps**: his word on the sample and on rows arriving one by one or together; then a `list` card in `callouts.py` held across a line's clips, the script's card rule (`area.script`, `area.film.rules`), and the two cuts.
 
 ## 2026-12-28 23:16 UTC — phase1418: a film card's label runs wider than its figure; demo — a metro area's card and page, the card's four figures three ways, and what to do about a subtitle under every line (`/demos/area-app-v1`)
 
