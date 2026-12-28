@@ -29,6 +29,37 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 03:46 UTC — phase1376: demo — a city's facts asked two new ways, Codex's own ask and Claude's, on six cities (`/demos/city-facts-v1`); nothing kept, the first ask still on main
+
+**Objective**: owner, of the city and area facts he had refused on 2026-12-25 (「太细枝末节 对moving无关痛痒」) and set aside for a thread of their own: 「现在做 先做city 你让codex来做一版 然后自己再做一版 拿几个city测试」. So: two new asks for a CITY's facts, one designed by Codex and one written by me, tried on a few cities for him to read. Areas wait.
+
+**Actions** (all in `~/.config/percho/session-notes/city-facts-2026-12-28/`; no code on main changed, nothing written to the database)
+- `brief.txt` → Codex (astra, high, search on; chat "City facts · prompt design"): his words on what a mover weighs and on the first ask's results (Marietta, Suwanee, Dawsonville as a buyer read them), his six-months standard for a community, what a city's page prints already, the hard rules, the first city ask and the community's facts v1 as attachments. Its answer: `prompt-codex.txt` + `codex-notes.txt` (25.8k tokens, 17 searches).
+- `prompt-claude.txt`: mine, written while Codex's run was out and before I read it.
+- `trial.mts ask` then `check`: both asks on six cities by the production model (`RESEARCH_CODEX_MODEL`, search on), through `cleanOwnLines({ wider })`, then the community's check (`buildFactsCheckPrompt`, "neighbourhood" said as "city"). `judge.mts`: the two pages blind, four times a city, each order twice. `zh.mts`: Chinese by the pipeline's `linePrompt`; `prompt-zh.mts`: both asks in Chinese. `build.py` + `page.html` → the page and `keys.json` (the page's numbers to version and fact).
+- The six: Johns Creek, Alpharetta, Suwanee (his own example of three a newcomer cannot tell apart), Marietta (the one he had read and refused), and Milton and Lithonia drawn by lot from the other active cities (sha1 of `20261228` + slug).
+
+**The two asks**
+- Codex's: a buyer who liked this city's film and the two next to it; five questions (where would I look for a home, by part of town; how much of the film's life on a Tuesday; which side of town by eight in the morning; what would I start doing most weeks; the biggest thing to live with); the test is "swap in the next city's name"; no fields beyond good/watch; forums as leads only.
+- Mine: the cities beside it named first (`beside`, not kept); six questions (where life happens; one place or several, by the lines that cut it; what owning costs or spares against next door; what an ordinary week runs into; what one can do here only; what will have changed in three years beyond what the page names); the community's five tests named in `test`.
+- Both keep the hard rules, 44 / 160 characters, up to 8 a side.
+
+**What came back**
+- Facts a city after the check: Codex's 51 in all (8.5), mine 72 (12). Refused by `cleanOwnLines`: none of either. Check: Codex's 52 read, 1 dropped, 2 pages would not open; mine 74 read, 2 put right, 2 dropped, 4 would not open.
+- Blind: mine first 16 of 24, Codex's 8; by city mine 3 (Johns Creek, Marietta, Milton, each 4–0), Codex's 1 (Alpharetta 4–0), 2 even (Suwanee 2–2; Lithonia 2–2, the judge taking whichever stood first). Lines the judge would cut, a city: Codex's 1.8, mine 3.4.
+- My reading. Codex's says where in a city to look and for which kind of home, which is his "Where should I live?"; it slides to single subdivisions (Windward's fee at closing, Sugar Mill's courts, a LinkedIn page for Rivermont), gave Lithonia three lines of house styles, says next to nothing of money or of the next city, and rests on plans of 2016 and 2019 in places. Mine says what differs from next door (tax rates side by side, an address outside the limits, MARTA or none, freight trains, GA 400 lanes to 2031, Dobbins' aircraft, septic in Milton); its later lines bring the trifles back (who hauls the trash in three cities, first pick of garden beds, two-hour parking, a bike share's free hour), and Johns Creek's rests on one local news site for 13 of 14. Neither finds much of what residents complain of.
+- Cost: an ask ~29k tokens (Codex's) and ~30k (mine), a check ~14k and ~16k. The whole trial, with the design, the Chinese and the judging, about 0.7M tokens, some 1% of the Codex week.
+
+**Decisions**
+- Shown as asked: two versions, labelled, the first ask's kept facts beside them where a city has them (Marietta, Suwanee). No third, merged ask run before he has read these.
+- My advice on the page, awaiting his word: one ask from the two (mine as the frame, Codex's first question held to parts of a city and never one subdivision, its "swap in the next city's name" test), five a side in place of eight (the trifles sit from the fourth line on), the same six once more, then a version row and the 55 on show on his count.
+
+**Issues**: `look.mts` wrote a scratch file into the reference checkout's `apps/web` (cwd of `npx tsx`); moved out at once, nothing committed. Scripts there now write by full path.
+
+**Learnings**: 8 a side invites filling at city level as it did not for a community: a city's own site has an endless supply of small true things. A local news site passes "the local newspaper" and can then carry a whole answer.
+
+**Next steps**: his line from the page (「城市 facts 两版 v1 | slug: 选 … 不要 n,n | 总评: …」; numbers → `keys.json` beside the page). Then the merged ask on the six. The first ask (`city.facts` v1) stays on main and its 47 facts on /review until a new one replaces them. Areas after the city is settled.
+
 ## 2026-12-28 03:39 UTC — phase1375: where a place sits said in passing, inside the sentence that names it (`lines.retell` v7); the batch stopped at ten boards, fifty first on his word
 
 **Objective**: owner, on the first boards of the retelling batch (phase1373): 「先停一下 我看了几个感觉第一句没有之前测试的时候对位置的描述那么好 … It’s in Cherokee County, near Holly Springs and outside Canton. 之前 Before Big Canoe, Samuel Weaver built two mills here in Pickens County, near Nelson. 有啥不一样？」
