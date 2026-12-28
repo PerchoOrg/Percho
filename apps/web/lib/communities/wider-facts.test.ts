@@ -7,6 +7,7 @@ import {
   buildAreaFactsPrompt,
   buildCityFactsPrompt,
   printedOnCityPage,
+  scoresPlaced,
 } from './wider-facts';
 
 describe('a city’s ask', () => {
@@ -52,6 +53,54 @@ describe('a city’s ask', () => {
     expect(prompt).toMatch(/never a\s+word of yours for how good a school is/);
     expect(prompt).toMatch(/Never which part of the city goes to\s+which school/);
     expect(prompt).toMatch(/never one subdivision/);
+  });
+
+  it('writes the three things every city has only with what sets this one apart, no figure over five years old, and a score with its two numbers', () => {
+    expect(prompt).toMatch(/Three things are so of nearly every city here/);
+    expect(prompt).toContain('A count or a share more than five years old is not written.');
+    expect(prompt).toContain('"score":{"here":1181,"state":1029}');
+    expect(prompt).toMatch(/The numbers decide which list it goes\s+under, not you/);
+  });
+});
+
+describe('scoresPlaced', () => {
+  const fact = (line: string, score?: { here: number; state: number | null }) => ({
+    line,
+    why: 'It says so.',
+    source: 'https://milltown.example',
+    ...(score ? { score } : {}),
+  });
+
+  it('puts a score under the state’s figure with the trade-offs and one at or over it with the good, in the place it had', () => {
+    const placed = scoresPlaced({
+      beside: ['Oldtown'],
+      good: [fact('A'), fact('Mill High averaged 948', { here: 948, state: 1029 }), fact('B')],
+      watch: [fact('C'), fact('D'), fact('Town High averaged 1,181', { here: 1181, state: 1029 })],
+    });
+    expect(placed.good.map((f) => (f as { line: string }).line)).toEqual([
+      'A',
+      'B',
+      'Town High averaged 1,181',
+    ]);
+    expect(placed.watch.map((f) => (f as { line: string }).line)).toEqual([
+      'C',
+      'Mill High averaged 948',
+      'D',
+    ]);
+    expect(placed.beside).toEqual(['Oldtown']);
+  });
+
+  it('takes a score with no state figure beside it as good to know, and leaves every other fact where the ask put it', () => {
+    const placed = scoresPlaced({
+      good: [fact('A')],
+      watch: [fact('52% read at grade level', { here: 52, state: null }), fact('C')],
+    });
+    expect(placed.good.map((f) => (f as { line: string }).line)).toEqual([
+      '52% read at grade level',
+      'A',
+    ]);
+    expect(placed.watch.map((f) => (f as { line: string }).line)).toEqual(['C']);
+    expect(scoresPlaced({})).toEqual({ good: [], watch: [] });
   });
 });
 
