@@ -29,6 +29,48 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 02:44 UTC — phase1373–1374: films on show told again from their community's Facts over the photographs they have — eight tried two ways, nothing written (`/demos/retell-facts-v1`); the code waits on its branch for his word
+
+**Objective**: owner 2026-12-27, of the fifty films made again from nothing (phase1368): the new lines are better, the pictures a person had passed were richer, and the structure is loose — 「学校应该放在一起来说 吃饭、娱乐也应该放在一起来说 不要太零散」, 「按类别成组 但是叙事顺序不用固定」, 「你之前版本的开场就不错」. His direction: 「已经选取的旧的照片和地点就不用再变了 … 台词根据这些已经 review 过的照片和地点 根据新的 facts 再生成」, with the one sentence on where the place sits said by itself. After the photo-reading comparison (phase1372) he said 「继续」 to the plan less its reading step: group by kind, keep the opening, lines from Facts over the reviewed photographs, eight communities shown three columns side by side.
+
+**Actions**
+- Branch `phase1373/retell-from-facts` (`99a705356`, pushed, **NOT on main**; `pnpm check` passes on it):
+  - `lib/poi/tour-orchestrator/film-kind.ts` — `filmKind`: seven kinds for a film's pictures (the community itself, schools, outdoors, food and drink, things to do, shops and errands, getting around and the practical). The page's table (`aroundKind`) decides where it has an answer and is **not changed**; a film shows places a page leaves off, so the rest fall to their type, name or research bucket. `regroup`: a film's own pictures put together by kind — nothing added or left out, the first picture stays first, a closing return to the community stays, the community's own pictures keep their order, kinds come in the order the film first shows them, a place's pictures together, schools elementary → middle → high, and a film that does not come home does not end on schools, shops or the practical. `partsOf` / `inParts`.
+  - `retell` is `lines.retell` **v6** (`versions.ts`, key `fd158f9`): the told film's prompt (v9) over pictures that stand — `FILM_FOR`, `ownBlock` (the Facts and the balance), `neverSaid`, `unbalanced` are now exports of `told-script.ts`, the told prompt's wording unchanged (`versions.test.ts` holds its key); `placedLines` / `PLACED_RULE` exported from `opening-where.ts` likewise. New in the ask: the community's Facts (`ownFactsOf`), where it sits by coordinates (`placedByCode`), each picture's kind. New checks: first line two sentences at most, says the county, puts no city on the wrong side, no minutes; a line keeps to its part where the film stands in parts (a part of one picture has a short line of its own); every school on screen named; a school no picture shows named among the schools on screen; catch lines as a told film's; a Fact's reach kept; "cluster"/"feeder"; "under construction". A line keeps the facts it rests on (`segments[].facts`), as a told film's do.
+  - `tour-steps/retell.ts` **searches for nothing** now: a place is told by what the run's `place_facts` hold, else by what its research said of it (`researchedWhy`, now exported). Before, a retelling looked up every place the run had not looked up. `--regroup` on `pnpm tour … --steps retell`. `houseRules` had no caller left and is removed.
+- Trial, nothing written (`~/.config/percho/session-notes/retell-from-facts-2026-12-28/`: `trial.mts` runs `runRetell` against a client that swallows every write; `kinds.mts`, `thumbs.mts`, `page.py`, `read.py`): eight films on show — three made the old way (Great Sky, Hamilton Mill, Millcroft), five told (BridgeMill guide, Seven Hills neighbor, North Buckhead one-story, Kirkwood in-town, West Oaks neighbor); Millcroft and West Oaks are two of the seven held on /review. Each told twice: pictures in the order they play, and regrouped.
+- Page `apps/web/public/demos/retell-facts-v1/` (phase1374, on main): each film in three columns, a line with the pictures under it, kinds as colours, the Facts a line rests on as tags. 194 small copies of the films' own pictures in `demo-assets/retell-facts-v1/`.
+
+**What the eight show**
+- First line says the county: 0 of 8 on show → 8 of 8, both ways. Facts told: 4.5 a film (36 in 8) in order, 4.25 regrouped; none in the three old-method films before.
+- Runs of one kind: 67 in the eight as they play → 49 regrouped (8.4 → 6.1 a film). Schools apart in one of the eight today, none regrouped.
+- Length 96 s on average on show (seven of eight over the owner's ninety) → 81 s; words the same (168 → 173). `retellSeconds` is unchanged: 3.6 s a picture, ninety at most.
+- Problems left after three tries: none in 16. Codex: 14,500 tokens a film, 1.5 calls.
+- Over all 590 films on show (read only, `kinds.mts --all`): 39 stand in parts already; regrouping moves no picture in 27, one to five in 62, six or more in 501.
+
+**Issues**
+- My trial driver kept the wrong write for a film whose telling is chosen (`saveStep('telling')` comes after `photos` and carries the run as the database has it): the first sixteen showed three films with their old lines. Found by reading Millcroft; driver takes the first write now; all run again. 0.25M tokens lost to it.
+- Kinds as first written put Guston's Grille (`bar_and_grill`, also an event venue) among things to do, Hot Wheels Skate Center (also a "park") outdoors and Blankets Creek's bike trails among the gyms. `filmKind` now reads the type before the page's table for those three cases; tests name them.
+- A part of one picture sharing its neighbour's line put The Home Depot's words over Lanier High School. A part of one picture has a short line of its own now (six words at least).
+- Regrouped by first appearance alone, Millcroft ended on The Home Depot and Great Sky on Publix: hence the rule on endings.
+
+**Found, not mended**
+- **Old-method films have thin lines for what is around them.** Their runs hold no `place_facts` (171 of the 547 films on show that were not remade on 12-27), so a retelling has the research's one sentence a place, or nothing: "If you lift weights, Gold's Gym is under a mile away." The community's own lines are good (Facts). Mending it is a place-facts search for those films — Codex tokens, not measured; his call.
+- **An in-town film loses its telling.** A retelling cannot keep a day, a month or a walk (`runRetell` picks one of the three community tellings): Kirkwood's "first month" comes out plain. 37 such films among the 547. I advise leaving them.
+- "Puckett's Mill Elementary Schoo" is the place's name as Google gave it (`pois.display_name`); the film on show labels it so too. A regrouped script said it as written.
+- Told's own rule in `tour-steps/plan.ts` (surroundings nearest first, `neighborStops`) is **unchanged**: a film made from now on is still not grouped by kind. Whether new films take `regroup`'s order is `plan.rules` work, after his word on this page.
+- The page's `aroundKind` table is unchanged; its misses (a bar and grill, a hospital, a station) are `filmKind`'s to catch for films only.
+
+**Decisions**
+- The code is not merged: `lines.retell` v6 changes what a retelling comes out as, and §11.4 has it tried and shown first. Told v9 went the same way (tried from its branch, merged on 「现在上线这一版」).
+- The retelling stops searching (§11.1: new lines are not new research; his 「用旧的 research 结果」). Other levels: a city film and an area film have no retell step; nothing to carry over.
+- One rule, every level (§11.6): what a film is for, the Facts' balance and what may never be said are the told film's own text, imported, not copied. `filmKind` and `regroup` are community-only today; a city film is cut by chapter.
+
+**Next steps**
+- His line on `/demos/retell-facts-v1`: `成组` or `顺序不变`. Then rebase `phase1373/retell-from-facts`, set the v6 row's `since`, merge.
+- Quoted to him: 510 films (547 less the 37 in-town) ≈ 7.4M Codex tokens, ≈ $20 of voice, ≈ 38 h of the Mac's rendering; nothing begun. The 43 films remade on 12-27 and the seven held boards are decided with it.
+- Still open from phase1372: the four choosing rules for NEW films (one copy of a view, wide before upright, outside before a room, light before dark) — his yes or no.
+
 ## 2026-12-28 01:44 UTC — phase1372: the photo reading held to PICKS — no wording of it chooses better than the one in use; `appeal` does not rank; what goes wrong is rooms, night and action, copies and upright snapshots, and four plain rules mend as much as a stronger model's eye
 
 **Owner**, of `/demos/photo-picks-v1`: 「你之前版本的开场就不错」 and 「你来审 我给提供一点datapoints」, with his line for twelve of the forty places (59 picked of 89 photographs, no "不要", one opening: Howell Station's, The Optimist's sign among flowers). Nothing written to the library; no prompt changed.

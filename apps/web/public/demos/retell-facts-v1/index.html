@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>照片不动，按 Facts 重写台词：8 部试片</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF;--bg:#F3F5F3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1320px;margin:0 auto;padding:22px 12px 80px}h1{font-size:24px;line-height:1.3;margin:0 0 10px;color:var(--green)}
+.top{max-width:820px}.top p,.top li{color:var(--soft)}.top b{color:var(--ink)}.top p{margin:0 0 10px}.top ul{margin:0 0 12px;padding-left:20px}
+.say{background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;margin:14px 0}.say code{background:#EEF1EF;border-radius:6px;padding:1px 7px;font:14px ui-monospace,Menlo,monospace;color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.key i,.tag i{font-style:normal;font-size:12px;border-radius:999px;padding:1px 9px;color:#fff;white-space:nowrap}
+.k-own{--k:#0E4534}.k-schools{--k:#B4530A}.k-outdoors{--k:#2E7D32}.k-eat{--k:#C2185B}.k-do{--k:#5E35B1}.k-shop{--k:#00838F}.k-around{--k:#546E7A}
+i[class^="k-"]{background:var(--k)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}nav a{background:#fff;border-radius:999px;padding:4px 14px;font-size:14px;color:var(--green);text-decoration:none;box-shadow:0 0 0 1px var(--line)}
+section{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 12px;margin:18px 0}
+h2{font-size:20px;margin:0 0 4px}h2 small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.sum{margin:6px 0 10px;padding-left:20px;color:var(--soft);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(290px,1fr));gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.col{background:var(--bg);border-radius:12px;padding:8px;scroll-snap-align:start;min-width:0}
+.col h3{font-size:15px;margin:2px 4px 8px;color:var(--green)}.col h3 small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+.ln{background:#fff;border-radius:10px;padding:8px;margin:0 0 8px}.ln p{margin:6px 2px 2px;font-size:15px;line-height:1.5}
+.tag{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:6px}.tag span{font-size:12px;color:var(--soft);line-height:1.3}
+.strip{display:flex;flex-wrap:wrap;gap:3px}.strip img{width:64px;height:48px;object-fit:cover;border-radius:4px;border-bottom:4px solid var(--k);background:#EEF1EF}
+.fx{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fx span{font-size:12px;border-radius:6px;padding:1px 7px;line-height:1.5}.fx .g{background:#E6F4EA;color:#17603A}.fx .w{background:#FFF1DC;color:#8A4B00}
+.warn{font-size:12px;color:#9A2B2B;margin:4px 4px 0}
+</style></head><body><main>
+<div class="top">
+<h1>照片不动，按 Facts 重写台词：8 部试片</h1>
+<p>这页什么都没改：没有写进数据库，没有配音，线上的片子一部没动。只是把 8 部线上片子的台词，用新办法各写了两遍，和线上的并排给你看。</p>
+<p><b>三栏是同一批照片，一张不多一张不少。</b>左：线上现在。中：新台词，照片顺序不变。右：新台词，同一批照片按类别放到一起（第一张照片不动，学校按 小学 → 初中 → 高中）。</p>
+<p><b>怎么看</b>：每一格是一句台词和它盖住的照片。照片下面的色条是类别。绿色标签是这句用到的小区 Facts（+ 是好事），橙色是住进去要知道的事（−）。</p>
+<div class="key"><i class="k-own">社区自己</i><i class="k-schools">学校</i><i class="k-outdoors">户外</i><i class="k-eat">吃喝</i><i class="k-do">玩乐</i><i class="k-shop">购物日常</i><i class="k-around">出行实用</i></div>
+
+<p><b>8 部量出来的</b></p>
+<ul>
+<li>第一句说出「它在哪」：线上 0 部 → 新台词 8 部都有（县 + 最近的城市，按坐标算，不靠模型记忆）。</li>
+<li>小区 Facts 进了台词：平均每部 4 到 5 条。带「−」的一部最多两句，不放在开头和结尾。</li>
+<li>成组后学校都在一处，按 小学 → 初中 → 高中；没有照片的学校也在那一句里说，不再单独出现。</li>
+<li>类别来回切换：线上平均 8.4 段，成组后 6.1 段。</li>
+<li>片长：线上平均 96 秒（8 部里 7 部超过 90 秒）→ 新版平均 81 秒，8 部都在 90 秒以内。字数没少（168 → 173 个词），少掉的是没话说的空镜时间。</li>
+<li>写完自查不过关的会退回重写，最多三次。8 部 × 2 种写法，最后剩下的问题：0。</li>
+<li>成本：每部约 1.45 万 Codex token，不花现金。配音和渲染要等你定了再做。</li>
+</ul>
+
+<p><b>我看到的问题，照实说</b></p>
+<ul>
+<li><b>旧式台词的片子，周边那几句偏平。</b>Great Sky、Hamilton Mill、Millcroft 当年没有查过周边每个地点的资料，所以现在只能说「Gold’s Gym 不到一英里」这种话。小区自己那几句是好的（来自 Facts）。BridgeMill、Seven Hills 这类查过资料的片子没有这个问题。线上这样的片子有 171 部。</li>
+<li><b>in-town 片会丢掉原来的讲法。</b>Kirkwood 线上是「搬来的第一个月」，重写后变成普通讲法，信息更实，味道少了。这类片子线上有 37 部，我建议先不动。</li>
+<li><b>成组以后我加了一条规则</b>：片子如果不是回到小区收尾，就不拿学校、买菜、医院收尾，最后一段留给公园、餐厅或者演出。Millcroft 原来会停在 Home Depot。</li>
+<li>Hamilton Mill 的「Puckett’s Mill Elementary Schoo」是 Google 地名本身少了一个字母，线上片子的字幕现在也是这样，要单独改地名。</li>
+</ul>
+
+<div class="say"><b>看完回我一句就行</b>：<code>成组</code> 或 <code>顺序不变</code>；哪一部哪一句不行，直接说片名。数量和价钱我在对话里报，你说做再做。</div>
+</div>
+
+<nav><a href="#great-sky">Great Sky</a><a href="#hamilton-mill">Hamilton Mill</a><a href="#millcroft">Millcroft</a><a href="#bridgemill">Bridgemill</a><a href="#seven-hills">Seven Hills</a><a href="#north-buckhead">North Buckhead</a><a href="#kirkwood">Kirkwood</a><a href="#west-oaks">West Oaks</a></nav>
+<section id="great-sky"><h2>Great Sky<small>Canton · 32 张照片 · 线上这版：旧式台词</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 10 段 → 成组后 7 段</li><li>用到的 Facts：顺序不变 7 条，成组 8 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>104 秒 · 8 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Entrance · Great Sky Clubhouse · Great Sky Pool · Great Sky Courts · Great Sky Playground · Great Sky Lake · Great Sky Walking Trails · Great Sky Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2eb15b10-9d69-4508-8877-ab2db5bf0775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f76ad3e8-7638-4c5b-a64f-1698022578e6.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f3ec7727-0538-4c75-89ba-3822a27234d9.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/835c9709-f5ed-462b-ac35-0ed964399162.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dd569e4d-5a0f-47ad-abd3-029d265bb8e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8db69535-254a-45c1-ae14-f769ae85d33a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bddfbbe0-71bc-4508-981a-93d788a6d0b2.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1c2bdce3-2b62-48ba-a8a5-a210cfa2f211.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6696324d-d607-4a71-bb1a-f3ce71bec6f4.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/302425b2-8822-4aee-a97c-059566f4baa6.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fa12568f-ff60-4991-b577-c73e76bc2fba.jpg" alt=""></div>
+<p>At Great Sky, a child casts a line from a reedy shore, and the whole place seems arranged around water like that. Wooded trails carry families down to fishing spots, past tennis courts, a pool, and a clubhouse warmed by a big stone fireplace. From above, rooftops give way to forest, with mountains on the horizon and Canton&#x27;s historic downtown a short drive away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Hickory Log Creek Reservoir</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/accfc3e1-be3d-4ba2-9fcb-c87d97c21461.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/738dbf74-2f09-4d5b-9308-a51daabb7064.jpg" alt=""></div>
+<p>Calm blue waters reflect dense trees along Hickory Log Creek Reservoir.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Etowah River Park · Boling Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/64d75e3a-f732-4b8e-addd-673a05001e04.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3054eb55-5c33-4809-99a2-d6cfa20ae398.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bfb084c9-bd54-4c7a-b7cd-781301e46f17.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c80a597-f3a5-4118-8c73-049b9a3c9efb.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60755f3e-8c76-4293-bdcf-fa8451b7f089.jpg" alt=""></div>
+<p>Etowah River Park winds a boardwalk through trees past its CANTON bridge. Boling Park fills with cross-country meets, and everyday errands at Publix, The Home Depot and Workout Anytime stay quick.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>The Mill on Etowah</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b9e9629-335e-4f80-9d22-e9106c71fdb9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b8494dee-8b8b-43fe-8804-b63879bb3b01.jpg" alt=""></div>
+<p>Historic brick buildings surround outdoor courtyard seating at The Mill on Etowah.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><i class="k-around">出行实用</i><span>Reformation Brewery (Canton) · Bizarre Coffee (CANTON) · Northside Hospital Cherokee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5885b988-123e-4f60-bedf-0a710888bc06.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9e404066-86d2-4096-baee-50135b58bfa6.jpg" alt=""><img loading="lazy" class="k-around" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aa1c848a-0708-45cc-8b4f-98ccecb7b752.jpg" alt=""></div>
+<p>Patio seating lines Reformation Brewery and Bizarre Coffee, opposite the glass facade of Northside Hospital Cherokee.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Teasley Middle School · Cherokee High School · R M Moore Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712920b9-f898-4a36-8fde-f10027fafbbd.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/83119667-38ac-4421-8c3c-8476ebb7a461.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Teasley Middle, Cherokee High with new construction underway, and R.M. Moore Elementary.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Riverstone Village</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/81dd7c2f-82ec-46a2-b6c0-d1702a3eb4d7.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/194af144-c738-495b-811c-a072da969536.jpg" alt=""></div>
+<p>Riverstone Village, under two miles away, means Sidelines Grille and patio dinners.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Riverstone Corner Bistro</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c0856ac6-59ee-4b4c-85e3-530728d04dd4.jpg" alt=""></div>
+<p>Bistro dinner, then home to the lake.</p>
+</div>
+<div class="ln"><div class="tag"><span>没有台词的画面</span></div><div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/681a7018-ff49-46f5-bc67-25d06af0ff35.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e2e024af-1d15-45e0-8c16-ada1e5dc04fa.jpg" alt=""></div></div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>88 秒 · 13 句 · 向导式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Entrance · Great Sky Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2eb15b10-9d69-4508-8877-ab2db5bf0775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f76ad3e8-7638-4c5b-a64f-1698022578e6.jpg" alt=""></div>
+<p>You can kayak right from Great Sky. It’s in Canton, in Cherokee County.</p>
+<div class="fx"><span class="g">+ Kayak or fish right from Great Sky</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Pool · Great Sky Courts</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f3ec7727-0538-4c75-89ba-3822a27234d9.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/835c9709-f5ed-462b-ac35-0ed964399162.jpg" alt=""></div>
+<p>Swim in the twenty-five-meter lap pool or join a neighborhood tennis team.</p>
+<div class="fx"><span class="g">+ Swim laps or take the water slide</span><span class="g">+ Play for a neighborhood tennis team</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Playground · Great Sky Lake · Great Sky Walking Trails</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dd569e4d-5a0f-47ad-abd3-029d265bb8e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8db69535-254a-45c1-ae14-f769ae85d33a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bddfbbe0-71bc-4508-981a-93d788a6d0b2.jpg" alt=""></div>
+<p>There’s a walking club here and miles of lakeside trails winding through the woods.</p>
+<div class="fx"><span class="g">+ Walk miles of trails along the water</span><span class="g">+ Play for a neighborhood tennis team</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Neighborhood · Great Sky Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1c2bdce3-2b62-48ba-a8a5-a210cfa2f211.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6696324d-d607-4a71-bb1a-f3ce71bec6f4.jpg" alt=""></div>
+<p>Some Crescent Pointe homes include front and back yard care. One section, Encore, is for adults fifty-five and up.</p>
+<div class="fx"><span class="g">+ Some homes get front and back yard care</span><span class="w">− One section is for adults 55 and up</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Walking Trails · Great Sky Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/302425b2-8822-4aee-a97c-059566f4baa6.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fa12568f-ff60-4991-b577-c73e76bc2fba.jpg" alt=""></div>
+<p>Take a fishing rod along. You can cast from shore.</p>
+<div class="fx"><span class="g">+ Kayak or fish right from Great Sky</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Hickory Log Creek Reservoir</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/accfc3e1-be3d-4ba2-9fcb-c87d97c21461.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/738dbf74-2f09-4d5b-9308-a51daabb7064.jpg" alt=""></div>
+<p>You can canoe on Hickory Log Creek Reservoir, but you can’t swim or paddleboard there.</p>
+<div class="fx"><span class="g">+ Kayak or fish right from Great Sky</span><span class="w">− No swimming or paddleboarding in the lake</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Etowah River Park · Boling Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/64d75e3a-f732-4b8e-addd-673a05001e04.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3054eb55-5c33-4809-99a2-d6cfa20ae398.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bfb084c9-bd54-4c7a-b7cd-781301e46f17.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c80a597-f3a5-4118-8c73-049b9a3c9efb.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60755f3e-8c76-4293-bdcf-fa8451b7f089.jpg" alt=""></div>
+<p>At Etowah River Park, take the wooded boardwalk. Boling Park has riverside trails, running tracks and courts, and hosts cross-country meets.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><i class="k-eat">吃喝</i><span>The Mill on Etowah · Reformation Brewery (Canton) · Bizarre Coffee (CANTON)</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b9e9629-335e-4f80-9d22-e9106c71fdb9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b8494dee-8b8b-43fe-8804-b63879bb3b01.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5885b988-123e-4f60-bedf-0a710888bc06.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9e404066-86d2-4096-baee-50135b58bfa6.jpg" alt=""></div>
+<p>The old textile mill hosts family events on its lawn. Reformation Brewery holds trivia nights and concerts by the river.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-around">出行实用</i><span>Northside Hospital Cherokee</span></div>
+<div class="strip"><img loading="lazy" class="k-around" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aa1c848a-0708-45cc-8b4f-98ccecb7b752.jpg" alt=""></div>
+<p>Northside Hospital Cherokee has emergency care around the clock.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Teasley Middle School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712920b9-f898-4a36-8fde-f10027fafbbd.jpg" alt=""></div>
+<p>Teasley Middle School is under a mile and a half away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Cherokee High School · R M Moore Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/83119667-38ac-4421-8c3c-8476ebb7a461.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Next comes Cherokee High School. R M Moore Elementary School is the first of the three.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><i class="k-do">玩乐</i><span>Publix Super Market at Laurel Canyon Village · Workout Anytime Canton</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/681a7018-ff49-46f5-bc67-25d06af0ff35.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e2e024af-1d15-45e0-8c16-ada1e5dc04fa.jpg" alt=""></div>
+<p>Publix is under a mile away. Workout Anytime is nearby.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><i class="k-eat">吃喝</i><span>Riverstone Village · Riverstone Corner Bistro</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/81dd7c2f-82ec-46a2-b6c0-d1702a3eb4d7.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/194af144-c738-495b-811c-a072da969536.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c0856ac6-59ee-4b4c-85e3-530728d04dd4.jpg" alt=""></div>
+<p>At Riverstone Village, you can dine outside. Riverstone Corner Bistro is under two miles from home.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>89 秒 · 13 句 · 向导式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Entrance · Great Sky Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2eb15b10-9d69-4508-8877-ab2db5bf0775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f76ad3e8-7638-4c5b-a64f-1698022578e6.jpg" alt=""></div>
+<p>Great Sky hosts events every month, including game nights. It’s in Canton, in Cherokee County.</p>
+<div class="fx"><span class="g">+ Join neighborhood events every month</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Pool · Great Sky Courts</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f3ec7727-0538-4c75-89ba-3822a27234d9.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/835c9709-f5ed-462b-ac35-0ed964399162.jpg" alt=""></div>
+<p>You can swim laps, ride the waterslide or join a neighborhood tennis team.</p>
+<div class="fx"><span class="g">+ Swim laps or take the water slide</span><span class="g">+ Play for a neighborhood tennis team</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Playground · Great Sky Lake · Great Sky Walking Trails</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dd569e4d-5a0f-47ad-abd3-029d265bb8e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8db69535-254a-45c1-ae14-f769ae85d33a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bddfbbe0-71bc-4508-981a-93d788a6d0b2.jpg" alt=""></div>
+<p>Great Sky’s trails run for miles along the water’s edge and through the woods.</p>
+<div class="fx"><span class="g">+ Walk miles of trails along the water</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1c2bdce3-2b62-48ba-a8a5-a210cfa2f211.jpg" alt=""></div>
+<p>Some homes include yard care, but one section, Encore, is fifty-five-plus.</p>
+<div class="fx"><span class="g">+ Some homes get front and back yard care</span><span class="w">− One section is for adults 55 and up</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Great Sky Clubhouse · Great Sky Walking Trails · Great Sky Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6696324d-d607-4a71-bb1a-f3ce71bec6f4.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/302425b2-8822-4aee-a97c-059566f4baa6.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fa12568f-ff60-4991-b577-c73e76bc2fba.jpg" alt=""></div>
+<p>Join the neighborhood walking club or take a rod down to fish from the bank.</p>
+<div class="fx"><span class="g">+ Play for a neighborhood tennis team</span><span class="g">+ Kayak or fish right from Great Sky</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Hickory Log Creek Reservoir</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/accfc3e1-be3d-4ba2-9fcb-c87d97c21461.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/738dbf74-2f09-4d5b-9308-a51daabb7064.jpg" alt=""></div>
+<p>You can kayak Hickory Log Creek Reservoir from here, but you can’t swim or paddleboard.</p>
+<div class="fx"><span class="g">+ Kayak or fish right from Great Sky</span><span class="w">− No swimming or paddleboarding in the lake</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Etowah River Park · Boling Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/64d75e3a-f732-4b8e-addd-673a05001e04.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3054eb55-5c33-4809-99a2-d6cfa20ae398.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bfb084c9-bd54-4c7a-b7cd-781301e46f17.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c80a597-f3a5-4118-8c73-049b9a3c9efb.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60755f3e-8c76-4293-bdcf-fa8451b7f089.jpg" alt=""></div>
+<p>At Etowah River Park, take the boardwalk through the woods. Boling Park has trails, courts and running tracks. It also hosts cross-country meets.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>The Mill on Etowah · Workout Anytime Canton</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b9e9629-335e-4f80-9d22-e9106c71fdb9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b8494dee-8b8b-43fe-8804-b63879bb3b01.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e2e024af-1d15-45e0-8c16-ada1e5dc04fa.jpg" alt=""></div>
+<p>The Mill on Etowah hosts family events on the lawn. Workout Anytime is nearby, too.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-around">出行实用</i><span>Northside Hospital Cherokee</span></div>
+<div class="strip"><img loading="lazy" class="k-around" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aa1c848a-0708-45cc-8b4f-98ccecb7b752.jpg" alt=""></div>
+<p>Northside Hospital Cherokee provides round-the-clock emergency care.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>R M Moore Elementary School · Teasley Middle School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/83119667-38ac-4421-8c3c-8476ebb7a461.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712920b9-f898-4a36-8fde-f10027fafbbd.jpg" alt=""></div>
+<p>First comes R M Moore Elementary School, then Teasley Middle School, under two miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Cherokee High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Next comes Cherokee High School, from freshman through senior year.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Publix Super Market at Laurel Canyon Village · Riverstone Village</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/681a7018-ff49-46f5-bc67-25d06af0ff35.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/81dd7c2f-82ec-46a2-b6c0-d1702a3eb4d7.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/194af144-c738-495b-811c-a072da969536.jpg" alt=""></div>
+<p>Publix is under a mile away. At Riverstone Village, you can eat out on the patio.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Reformation Brewery (Canton) · Bizarre Coffee (CANTON) · Riverstone Corner Bistro</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5885b988-123e-4f60-bedf-0a710888bc06.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9e404066-86d2-4096-baee-50135b58bfa6.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c0856ac6-59ee-4b4c-85e3-530728d04dd4.jpg" alt=""></div>
+<p>Reformation Brewery hosts trivia and concerts. Between morning coffee and dinner at Riverstone Corner Bistro, you’ve got a lake to explore.</p>
+<div class="fx"><span class="g">+ Kayak or fish right from Great Sky</span></div>
+</div>
+</div></div></section><section id="hamilton-mill"><h2>Hamilton Mill<small>Mulberry · 26 张照片 · 线上这版：旧式台词</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 6 段 → 成组后 5 段</li><li>用到的 Facts：顺序不变 4 条，成组 4 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>91 秒 · 7 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Clubhouse · Hamilton Mill Pool · Hamilton Mill Courts · Hamilton Mill Golf Course · Hamilton Mill Lake · Hamilton Mill Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2e9a72f7-0804-41b1-b01c-dbfbb52b8156.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5ea9be1-6418-4cd1-a09a-67f6d5b34691.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3bfdda8-0953-41ee-a9d4-6045b22b2972.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c81f0078-563d-4c8e-ad94-e056aa65720e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c02807e-575c-4941-81ab-a88d2cd319d7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b48b994-5d1c-414a-b99c-ff226cf3df75.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a8d06d4c-dc02-4c89-89d6-18bf92c51d69.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4b0c0b5f-edf1-452d-8c5f-b7f8284f0009.jpg" alt=""></div>
+<p>At Hamilton Mill, the week starts under the clubhouse clock tower, where the stone pool deck looks over a green common. Overhead, the tennis and pickleball courts fill out the club grounds, and fairways bend past a pond. A white pier reaches over the water, and homes sit back among the trees.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Mulberry Park Disc Golf Entrance · Little Mulberry Park, Dacula Entrance</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1e77f8c5-cc39-496e-9e07-31e73156a823.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0a20a695-8255-483d-bb44-98c85be503ce.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6632b84e-1f33-4579-a0ab-ad83bef0a347.jpg" alt=""></div>
+<p>Little Mulberry Park is a still lake in autumn color, and a paved path winding through meadow and woods.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><i class="k-do">玩乐</i><span>Duncan Creek Park · Catch Air</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6c2ba237-5d15-4e34-9696-349cb7f627ba.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/79127c4b-6fa1-4946-9f09-3e6eb14c1445.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60b4f940-0577-41a8-95d1-28b09d80a07e.jpg" alt=""></div>
+<p>Duncan Creek Park has concrete skate bowls and a playground under tall pines; Catch Air moves the slides indoors.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Gwinnett County Public Library - Hamilton Mill Branch</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/35e71d9b-3df8-498f-8fed-8183ab640db3.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eb80fbf9-e635-483b-b32f-248f62e02329.jpg" alt=""></div>
+<p>Gwinnett&#x27;s public library keeps a branch of tall windows and reading tables.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Puckett&#x27;s Mill Elementary Schoo · Mill Creek High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97a72e53-a70f-4af0-b776-fe1b6ce94758.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbf97b20-0b96-4125-83c5-6e23b6cb5a75.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4922ac3e-db95-4664-aed3-0d5266c92936.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fb9a9d92-4d28-4820-a49e-65d86eafd142.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/db89487c-b1ab-4e90-a20b-160826442810.jpg" alt=""></div>
+<p>Puckett&#x27;s Mill Elementary keeps a pergola and fire pit; Mill Creek High holds graduation on its football field. Frank N. Osborne Middle is 2.9 miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Gold&#x27;s Gym</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fab5ba8c-1e17-4056-b647-b2aae44b8411.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cfea9f0a-1516-4c64-8abe-2c88c24a8792.jpg" alt=""></div>
+<p>Gold&#x27;s Gym lines up red strength machines, and I-85 is five minutes.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Toyama Sushi &amp; Hibachi AYCE · Wild Wing Cafe · Old Fountain Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ee38cf2f-d798-4f15-97d5-e4f724952dc5.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/50170a84-41ce-41d9-a06d-22329513a510.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d509da44-f1fb-428b-8cb8-e501e52c7c9d.jpg" alt=""></div>
+<p>Dinner is hibachi at Toyama, and ALDI, Dollar General and The Home Depot keep errands short.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>88 秒 · 12 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Clubhouse · Hamilton Mill Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2e9a72f7-0804-41b1-b01c-dbfbb52b8156.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5ea9be1-6418-4cd1-a09a-67f6d5b34691.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3bfdda8-0953-41ee-a9d4-6045b22b2972.jpg" alt=""></div>
+<p>There’s a swim team in Hamilton Mill, in Mulberry, Gwinnett County. The Hammerheads take kids from four through eighteen, and one season they had two hundred and nine swimmers.</p>
+<div class="fx"><span class="g">+ Kids can swim for the Hammerheads</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Courts</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c81f0078-563d-4c8e-ad94-e056aa65720e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c02807e-575c-4941-81ab-a88d2cd319d7.jpg" alt=""></div>
+<p>Sign up for open pickleball at Millview on Wednesday evenings or Friday afternoons.</p>
+<div class="fx"><span class="g">+ Join a pickleball game twice a week</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Golf Course · Hamilton Mill Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b48b994-5d1c-414a-b99c-ff226cf3df75.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a8d06d4c-dc02-4c89-89d6-18bf92c51d69.jpg" alt=""></div>
+<p>You can launch a paddle boat at designated spots on Lake Mulberry. Fishing’s fine with a license, but swimming’s off limits.</p>
+<div class="fx"><span class="g">+ Fish from shore or take a paddle boat out</span><span class="w">− No swimming in Lake Mulberry</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4b0c0b5f-edf1-452d-8c5f-b7f8284f0009.jpg" alt=""></div>
+<p>Single-family homes line the wooded streets and cul-de-sacs here.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Mulberry Park Disc Golf Entrance · Little Mulberry Park, Dacula Entrance</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1e77f8c5-cc39-496e-9e07-31e73156a823.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0a20a695-8255-483d-bb44-98c85be503ce.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6632b84e-1f33-4579-a0ab-ad83bef0a347.jpg" alt=""></div>
+<p>Little Mulberry Park has two entrances nearby. Take the Dacula entrance for a paved walk through the meadow and woods.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Duncan Creek Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6c2ba237-5d15-4e34-9696-349cb7f627ba.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/79127c4b-6fa1-4946-9f09-3e6eb14c1445.jpg" alt=""></div>
+<p>Duncan Creek Park has a lighted skate park, ballfields and a walking track.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Catch Air</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60b4f940-0577-41a8-95d1-28b09d80a07e.jpg" alt=""></div>
+<p>On rainy days, there’s indoor play at Catch Air.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Gwinnett County Public Library - Hamilton Mill Branch</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/35e71d9b-3df8-498f-8fed-8183ab640db3.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eb80fbf9-e635-483b-b32f-248f62e02329.jpg" alt=""></div>
+<p>The Hamilton Mill library branch is on Highway 124.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Puckett&#x27;s Mill Elementary Schoo · Mill Creek High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97a72e53-a70f-4af0-b776-fe1b6ce94758.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbf97b20-0b96-4125-83c5-6e23b6cb5a75.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4922ac3e-db95-4664-aed3-0d5266c92936.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fb9a9d92-4d28-4820-a49e-65d86eafd142.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/db89487c-b1ab-4e90-a20b-160826442810.jpg" alt=""></div>
+<p>Puckett&#x27;s Mill Elementary School is under two miles away. Next comes Frank N. Osborne Middle School, then Mill Creek High School, from the start of ninth grade through graduation in twelfth.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Gold&#x27;s Gym</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fab5ba8c-1e17-4056-b647-b2aae44b8411.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cfea9f0a-1516-4c64-8abe-2c88c24a8792.jpg" alt=""></div>
+<p>If you lift weights, Gold’s Gym is under a mile away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Toyama Sushi &amp; Hibachi AYCE · Wild Wing Cafe</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ee38cf2f-d798-4f15-97d5-e4f724952dc5.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/50170a84-41ce-41d9-a06d-22329513a510.jpg" alt=""></div>
+<p>You can eat at Toyama or catch the game outside at Wild Wing Cafe.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Old Fountain Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d509da44-f1fb-428b-8cb8-e501e52c7c9d.jpg" alt=""></div>
+<p>From Old Fountain Tavern, it’s under a mile home.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>88 秒 · 11 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2e9a72f7-0804-41b1-b01c-dbfbb52b8156.jpg" alt=""></div>
+<p>Even four-year-olds can swim for Hamilton Mill. It’s in Mulberry, Gwinnett County.</p>
+<div class="fx"><span class="g">+ Kids can swim for the Hammerheads</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5ea9be1-6418-4cd1-a09a-67f6d5b34691.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3bfdda8-0953-41ee-a9d4-6045b22b2972.jpg" alt=""></div>
+<p>The Hammerheads take swimmers through age eighteen. One season, that one neighborhood team had two hundred and nine swimmers.</p>
+<div class="fx"><span class="g">+ Kids can swim for the Hammerheads</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Courts · Hamilton Mill Golf Course</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c81f0078-563d-4c8e-ad94-e056aa65720e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c02807e-575c-4941-81ab-a88d2cd319d7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9b48b994-5d1c-414a-b99c-ff226cf3df75.jpg" alt=""></div>
+<p>For pickleball at the Millview courts, you can sign up for open play Wednesday evenings or Friday afternoons.</p>
+<div class="fx"><span class="g">+ Join a pickleball game twice a week</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Hamilton Mill Lake · Hamilton Mill Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a8d06d4c-dc02-4c89-89d6-18bf92c51d69.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4b0c0b5f-edf1-452d-8c5f-b7f8284f0009.jpg" alt=""></div>
+<p>Lake Mulberry has designated spots to launch a paddle boat. You can fish from shore with a license, but you can’t swim.</p>
+<div class="fx"><span class="g">+ Fish from shore or take a paddle boat out</span><span class="w">− No swimming in Lake Mulberry</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Mulberry Park Disc Golf Entrance · Little Mulberry Park, Dacula Entrance</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1e77f8c5-cc39-496e-9e07-31e73156a823.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0a20a695-8255-483d-bb44-98c85be503ce.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6632b84e-1f33-4579-a0ab-ad83bef0a347.jpg" alt=""></div>
+<p>Little Mulberry Park’s disc golf entrance is a mile away. Take the Dacula entrance for a paved walk through the meadow and woods.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Duncan Creek Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6c2ba237-5d15-4e34-9696-349cb7f627ba.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/79127c4b-6fa1-4946-9f09-3e6eb14c1445.jpg" alt=""></div>
+<p>Duncan Creek Park has lights for skating and a walking track, too.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Catch Air · Gwinnett County Public Library - Hamilton Mill Branch</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/60b4f940-0577-41a8-95d1-28b09d80a07e.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/35e71d9b-3df8-498f-8fed-8183ab640db3.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eb80fbf9-e635-483b-b32f-248f62e02329.jpg" alt=""></div>
+<p>When it rains, try Catch Air or the Hamilton Mill library over on Highway 124.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Gold&#x27;s Gym</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fab5ba8c-1e17-4056-b647-b2aae44b8411.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cfea9f0a-1516-4c64-8abe-2c88c24a8792.jpg" alt=""></div>
+<p>If you like lifting weights, there’s a Gold’s Gym nearby.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Puckett&#x27;s Mill Elementary Schoo · Mill Creek High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97a72e53-a70f-4af0-b776-fe1b6ce94758.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbf97b20-0b96-4125-83c5-6e23b6cb5a75.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4922ac3e-db95-4664-aed3-0d5266c92936.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fb9a9d92-4d28-4820-a49e-65d86eafd142.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/db89487c-b1ab-4e90-a20b-160826442810.jpg" alt=""></div>
+<p>Puckett&#x27;s Mill Elementary Schoo is under two miles away. Next comes Frank N. Osborne Middle School, then Mill Creek High School. Mill Creek has held graduation out on its football field.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Toyama Sushi &amp; Hibachi AYCE · Wild Wing Cafe</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ee38cf2f-d798-4f15-97d5-e4f724952dc5.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/50170a84-41ce-41d9-a06d-22329513a510.jpg" alt=""></div>
+<p>You can have dinner at Toyama or watch a game on the patio at Wild Wing Cafe.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Old Fountain Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d509da44-f1fb-428b-8cb8-e501e52c7c9d.jpg" alt=""></div>
+<p>And on Auburn Road, Old Fountain Tavern’s under a mile from home.</p>
+</div>
+</div></div></section><section id="millcroft"><h2>Millcroft<small>Buford · 31 张照片 · 线上这版：旧式台词 · 留在审核台的 7 部之一，线上还是旧片</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 9 段 → 成组后 6 段</li><li>用到的 Facts：顺序不变 4 条，成组 3 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>104 秒 · 6 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Entrance · Millcroft Clubhouse · Millcroft Pool · Millcroft Walking Trails · Millcroft Amenities · Millcroft Neighborhood · Millcroft Green Space · Millcroft Fitness Center</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/59c09b10-0e0a-441b-a169-d29c59da6202.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97028907-25d9-4b03-a4c3-ce3890063bfd.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4972897d-fe55-4a9f-aac7-6a259ee59e53.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/43c76d62-6617-429a-9152-7588f8917414.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53ead094-f9c1-4c0a-8600-0f66b19e9f59.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14b2a950-b0f6-4193-9ecd-c308bf73d067.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/88e10d5d-1856-4f67-a41f-666cbeea5da6.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ba6fce91-22e0-4bf8-ad4b-07dcf61abf2e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b04335a-7c78-42f0-9984-862a62cb0326.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/16d2255d-42c8-4480-9845-6be13ff2ed22.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/303caaa0-5a19-4140-848b-6ec9909090d1.jpg" alt=""></div>
+<p>Millcroft starts at a monument sign, a short drive from Mall of Georgia, and past it the streets go quiet. Inside, a covered pavilion gathers lounge chairs around a stone fireplace and a granite prep island, the pool spreads beyond, and a shaded dirt trail slips into the woods. Treadmills line a gym with garage-style doors, and brick townhouses sit behind black metal fencing.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Sims Lake Park Suwanee · George Pierce Park · Town Center Park · E.E. Robinson Park Baseball/Softball Complex</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0da5e28d-dd2f-4ac7-a684-2ae99f671a09.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/952307b3-5b20-45b1-842b-b7fd2c686edd.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aea1f79d-89f1-42cb-a9de-55344ab53684.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5e1089d-b7a0-4ee3-9043-bb4742c88a86.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bd7bedd1-e540-4daf-9c4a-4bac32b5b869.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5403c095-f51f-44dc-9a24-f73be2779efc.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/852d363a-b07e-4225-8781-6d0e5e3143ec.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f86a6830-c50a-45f4-9a9d-6e937471ee51.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1cca8377-0330-4f94-bc08-fcf2afc17bbd.jpg" alt=""></div>
+<p>Outside the neighborhood, four parks round out the week. Sims Lake Park runs a wooden pier to a covered pavilion, George Pierce Park threads a boardwalk through green marsh, and Town Center Park&#x27;s entrance arches in trophies. At E.E. Robinson Park, children climb a multi-level playground of slides.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Indio Brewing</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/128f2a11-4680-40f1-9393-116c9ab7db5b.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5aaaa361-62f6-4642-bc2f-35b8221964e3.jpg" alt=""></div>
+<p>Indio Brewing strings lights over its patio; I-985 is six minutes away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><i class="k-outdoors">户外</i><span>The Bowl at Sugar Hill · Sugar Hill Splash Pad</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a0b12d6b-0292-45d3-83e9-a396a2c6f113.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3ec2a30-4f22-4fb6-ac6e-9b6958eed6b2.jpg" alt=""></div>
+<p>The Bowl&#x27;s terraced lawn faces its stage; Sugar Hill&#x27;s splash pad sprays.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Lanier High School · Sugar Hill Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/34d92050-3e17-45dd-9054-945b6c3b6044.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f040dac6-59f2-49bc-ae0a-78d73c11e363.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dc933356-2399-4695-9766-51a79a7d2fbd.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f889f1c5-4968-44fd-b758-7a922c23d0a4.jpg" alt=""></div>
+<p>Lanier High is a short walk away, field and all. Sugar Hill Elementary is close; Lanier Middle School, five miles.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><i class="k-eat">吃喝</i><i class="k-do">玩乐</i><span>The Home Depot · Rico’s World Kitchen · E Center</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a51a4e68-02d5-4bfc-a9f4-5b083977611b.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a21ca091-9762-49ba-b028-5f02b0b7f945.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c538acc-0dbb-48e0-a2c9-8a73d0c039c3.jpg" alt=""></div>
+<p>Rico&#x27;s World Kitchen glows at dusk, and quick Costco, Dollar Tree and Ace Hardware runs end on quiet streets.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>89 秒 · 9 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Entrance · Millcroft Clubhouse · Millcroft Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/59c09b10-0e0a-441b-a169-d29c59da6202.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97028907-25d9-4b03-a4c3-ce3890063bfd.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4972897d-fe55-4a9f-aac7-6a259ee59e53.jpg" alt=""></div>
+<p>Millcroft has entrances on Buford Highway and Woodward Mill Road. It’s in Gwinnett County near Sugar Hill, outside Buford but with a Buford address.</p>
+<div class="fx"><span class="g">+ You can drive in from two different roads</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Pool · Millcroft Walking Trails · Millcroft Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/43c76d62-6617-429a-9152-7588f8917414.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53ead094-f9c1-4c0a-8600-0f66b19e9f59.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14b2a950-b0f6-4193-9ecd-c308bf73d067.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/88e10d5d-1856-4f67-a41f-666cbeea5da6.jpg" alt=""></div>
+<p>Swim a bit, dry off on a walk through the woods, then grill supper by the pool and eat by the fireplace.</p>
+<div class="fx"><span class="g">+ Grill by the pool or gather at a fire pit</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Neighborhood · Millcroft Green Space</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ba6fce91-22e0-4bf8-ad4b-07dcf61abf2e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b04335a-7c78-42f0-9984-862a62cb0326.jpg" alt=""></div>
+<p>Some homes have guest parking out front. The HOA even mows some fenced backyards.</p>
+<div class="fx"><span class="g">+ Some homes have guest parking out front</span><span class="g">+ The HOA even mows some fenced yards</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><i class="k-outdoors">户外</i><span>Millcroft Fitness Center · Sims Lake Park Suwanee</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/16d2255d-42c8-4480-9845-6be13ff2ed22.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/303caaa0-5a19-4140-848b-6ec9909090d1.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0da5e28d-dd2f-4ac7-a684-2ae99f671a09.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/952307b3-5b20-45b1-842b-b7fd2c686edd.jpg" alt=""></div>
+<p>When it rains, you can walk right here in the gym. Otherwise, take your coffee to Sims Lake Park and watch the fountain from the pier.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>George Pierce Park · Town Center Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aea1f79d-89f1-42cb-a9de-55344ab53684.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5e1089d-b7a0-4ee3-9043-bb4742c88a86.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bd7bedd1-e540-4daf-9c4a-4bac32b5b869.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5403c095-f51f-44dc-9a24-f73be2779efc.jpg" alt=""></div>
+<p>George Pierce Park has a boardwalk through the marsh. That’s two parks so far, and Town Center Park makes three within two and a half miles.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>E.E. Robinson Park Baseball/Softball Complex</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/852d363a-b07e-4225-8781-6d0e5e3143ec.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f86a6830-c50a-45f4-9a9d-6e937471ee51.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1cca8377-0330-4f94-bc08-fcf2afc17bbd.jpg" alt=""></div>
+<p>Take a towel to E.E. Robinson Park, even if the plan is to stick to the playground.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><i class="k-do">玩乐</i><i class="k-outdoors">户外</i><span>Indio Brewing · The Bowl at Sugar Hill · Sugar Hill Splash Pad</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/128f2a11-4680-40f1-9393-116c9ab7db5b.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5aaaa361-62f6-4642-bc2f-35b8221964e3.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a0b12d6b-0292-45d3-83e9-a396a2c6f113.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3ec2a30-4f22-4fb6-ac6e-9b6958eed6b2.jpg" alt=""></div>
+<p>Meet friends at Indio Brewing before an outdoor concert at the Bowl at Sugar Hill. Both are under two miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Lanier High School · Sugar Hill Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/34d92050-3e17-45dd-9054-945b6c3b6044.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f040dac6-59f2-49bc-ae0a-78d73c11e363.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dc933356-2399-4695-9766-51a79a7d2fbd.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f889f1c5-4968-44fd-b758-7a922c23d0a4.jpg" alt=""></div>
+<p>Lanier High School is close enough to walk to from Millcroft. The school years run from Sugar Hill Elementary School to Lanier Middle School to high school.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><i class="k-eat">吃喝</i><i class="k-do">玩乐</i><span>The Home Depot · Rico’s World Kitchen · E Center</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a51a4e68-02d5-4bfc-a9f4-5b083977611b.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a21ca091-9762-49ba-b028-5f02b0b7f945.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c538acc-0dbb-48e0-a2c9-8a73d0c039c3.jpg" alt=""></div>
+<p>When you come see Millcroft, stay for supper at Rico’s World Kitchen, less than three miles away.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>89 秒 · 9 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Entrance · Millcroft Clubhouse · Millcroft Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/59c09b10-0e0a-441b-a169-d29c59da6202.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/97028907-25d9-4b03-a4c3-ce3890063bfd.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4972897d-fe55-4a9f-aac7-6a259ee59e53.jpg" alt=""></div>
+<p>Millcroft’s homeowners’ association even mows some fenced backyards. You’re in Gwinnett County near Sugar Hill, outside Buford’s city limits despite the Buford address.</p>
+<div class="fx"><span class="g">+ The HOA even mows some fenced yards</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Pool · Millcroft Walking Trails · Millcroft Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/43c76d62-6617-429a-9152-7588f8917414.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53ead094-f9c1-4c0a-8600-0f66b19e9f59.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14b2a950-b0f6-4193-9ecd-c308bf73d067.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/88e10d5d-1856-4f67-a41f-666cbeea5da6.jpg" alt=""></div>
+<p>After a swim or a walk in the woods, you can grill supper and eat under cover by the poolside fireplace.</p>
+<div class="fx"><span class="g">+ Grill by the pool or gather at a fire pit</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Millcroft Neighborhood · Millcroft Green Space · Millcroft Fitness Center</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ba6fce91-22e0-4bf8-ad4b-07dcf61abf2e.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b04335a-7c78-42f0-9984-862a62cb0326.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/16d2255d-42c8-4480-9845-6be13ff2ed22.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/303caaa0-5a19-4140-848b-6ec9909090d1.jpg" alt=""></div>
+<p>Some homes have guest parking out front, across from the fire pits. On rainy days you can take your walk in the gym.</p>
+<div class="fx"><span class="g">+ Grill by the pool or gather at a fire pit</span><span class="g">+ Some homes have guest parking out front</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Sims Lake Park Suwanee · George Pierce Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0da5e28d-dd2f-4ac7-a684-2ae99f671a09.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/952307b3-5b20-45b1-842b-b7fd2c686edd.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/aea1f79d-89f1-42cb-a9de-55344ab53684.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a5e1089d-b7a0-4ee3-9043-bb4742c88a86.jpg" alt=""></div>
+<p>At Sims Lake Park you can walk right out over the water. Closer still, George Pierce Park has a boardwalk over the marsh.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Town Center Park · E.E. Robinson Park Baseball/Softball Complex · Sugar Hill Splash Pad</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bd7bedd1-e540-4daf-9c4a-4bac32b5b869.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5403c095-f51f-44dc-9a24-f73be2779efc.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/852d363a-b07e-4225-8781-6d0e5e3143ec.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f86a6830-c50a-45f4-9a9d-6e937471ee51.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1cca8377-0330-4f94-bc08-fcf2afc17bbd.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b3ec2a30-4f22-4fb6-ac6e-9b6958eed6b2.jpg" alt=""></div>
+<p>Four parks are within two and a half miles of Millcroft. At E.E. Robinson Park, you can go from the playground straight to the splash pad, and Sugar Hill has another.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Indio Brewing · Rico’s World Kitchen</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/128f2a11-4680-40f1-9393-116c9ab7db5b.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5aaaa361-62f6-4642-bc2f-35b8221964e3.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a21ca091-9762-49ba-b028-5f02b0b7f945.jpg" alt=""></div>
+<p>You can eat on the patio at Indio Brewing or in a converted station at Rico’s World Kitchen.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Sugar Hill Elementary School · Lanier High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f889f1c5-4968-44fd-b758-7a922c23d0a4.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/34d92050-3e17-45dd-9054-945b6c3b6044.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f040dac6-59f2-49bc-ae0a-78d73c11e363.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dc933356-2399-4695-9766-51a79a7d2fbd.jpg" alt=""></div>
+<p>After Sugar Hill Elementary School and Lanier Middle School comes Lanier High School. It’s an easy walk from Millcroft, three tenths of a mile.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>The Home Depot</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a51a4e68-02d5-4bfc-a9f4-5b083977611b.jpg" alt=""></div>
+<p>Home Depot’s handy for that inevitable second trip.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>The Bowl at Sugar Hill · E Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a0b12d6b-0292-45d3-83e9-a396a2c6f113.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7c538acc-0dbb-48e0-a2c9-8a73d0c039c3.jpg" alt=""></div>
+<p>You can catch an outdoor concert at the Bowl at Sugar Hill less than two miles from home.</p>
+</div>
+</div></div></section><section id="bridgemill"><h2>Bridgemill<small>Canton · 23 张照片 · 线上这版：向导式</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 6 段 → 成组后 5 段</li><li>用到的 Facts：顺序不变 7 条，成组 6 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>96 秒 · 14 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Entrance</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/148c632a-8586-43b7-97d1-fbe7d48c4317.jpg" alt=""></div>
+<p>BridgeMill in Canton centers on its athletic club.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8dc3d1d5-f554-4fc6-9036-49d764c77a94.jpg" alt=""></div>
+<p>Social membership includes the pool, playground and fitness center.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1e54844-4385-4e48-91dc-7e8558d4a775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ada6c6ae-2965-449c-ab7c-5a5b96d1b9d4.jpg" alt=""></div>
+<p>The pool covers two acres. Only club members can join BridgeMill’s competitive swim team.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Courts</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf4e1de-4480-47e6-84d9-fc7419dfcf0d.jpg" alt=""></div>
+<p>You can play tennis here, too.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Golf Course</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f2d1512a-85c1-498a-8d1c-64f5d622f28e.jpg" alt=""></div>
+<p>The sixteenth green sits on an island.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/826a94b1-41cb-4460-acf4-320ee169a7c6.jpg" alt=""></div>
+<p>Wednesday farmers market beside the playground, April through October.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/29dc3f75-bbf3-490b-adc6-b6df98743dbc.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/65ffc4ed-f8d8-4971-b00c-0433e0507f7a.jpg" alt=""></div>
+<p>You can kayak on the lake just beyond these houses. Publix is close by for groceries.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alessandro&#x27;s Italian Cafe &amp; Pizzeria</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c3a1ca92-3163-4e7e-83bd-80acfb823039.jpg" alt=""></div>
+<p>Alessandro’s founders brought their family cooking from New York.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>B &amp; B Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d664bdf-bdc4-4763-8006-a1833921fa50.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7af05d69-5d2d-4354-a556-f4bcfa195e5b.jpg" alt=""></div>
+<p>The Butcher and Bottle on Sixes Road became B&amp;B Tavern in 2020.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Blankets Creek Mountain Bike Trails</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53f4b4b0-f836-4b8f-a720-42134ca82c98.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5dcf2c45-9b66-4046-a0bc-5f5a5a592af7.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ff9f5c3f-e5c5-47de-9f8a-d4757511d1b9.jpg" alt=""></div>
+<p>Two miles out at Blankets Creek, the Dwelling Loop changes direction with the day. Volunteers dug the original loop by hand.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Cherokee Mills Park Boat Ramp</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/795eb3a3-f5b9-419e-838e-2ca6275e6b68.jpg" alt=""></div>
+<p>Cherokee Mills has three public ramps and trailer parking.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alma Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b9f4e3ce-e272-4686-8c37-8be20d95b5b4.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1f817ca3-62c5-4f32-94dd-e0917628bcd7.jpg" alt=""></div>
+<p>At Alma Coffee, the family roasting the beans grows them in Honduras.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Cherokee High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Liberty Elementary School, Sixes Elementary School, then Freedom Middle School. Cherokee High’s moved beside Teasley Middle, six miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Neighborhood · Bridgemill Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/70e41133-ed23-448c-9a9a-be2692cf0a9a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c229b92c-123d-4434-99c9-1ab8532ae570.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/824a79bb-1b94-4dc6-b5ec-bbf94ca6943d.jpg" alt=""></div>
+<p>Long before these houses, miners dug three pits and two shafts at the Sixes gold mine along Sixes Creek.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>82 秒 · 12 句 · 向导式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Entrance · Bridgemill Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/148c632a-8586-43b7-97d1-fbe7d48c4317.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8dc3d1d5-f554-4fc6-9036-49d764c77a94.jpg" alt=""></div>
+<p>You can eat at BridgeMill’s clubhouse without joining. BridgeMill’s in Cherokee County near Holly Springs, outside Canton’s city limits.</p>
+<div class="fx"><span class="g">+ Eat at the club without joining</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1e54844-4385-4e48-91dc-7e8558d4a775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ada6c6ae-2965-449c-ab7c-5a5b96d1b9d4.jpg" alt=""></div>
+<p>Three pools connect at the club’s two-acre water park. Pool access, golf and even the playground cost extra.</p>
+<div class="fx"><span class="g">+ Swim between three connected pools</span><span class="w">− Pool, golf and even the playground cost extra</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Courts · Bridgemill Golf Course</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf4e1de-4480-47e6-84d9-fc7419dfcf0d.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f2d1512a-85c1-498a-8d1c-64f5d622f28e.jpg" alt=""></div>
+<p>The club has ten lighted pickleball courts. Golfers aim for an island on the sixteenth.</p>
+<div class="fx"><span class="g">+ Play pickleball under the lights</span><span class="g">+ Aim for an island on the 16th hole</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/826a94b1-41cb-4460-acf4-320ee169a7c6.jpg" alt=""></div>
+<p>The farmers market runs Wednesdays by the playground, April through October.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/29dc3f75-bbf3-490b-adc6-b6df98743dbc.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/65ffc4ed-f8d8-4971-b00c-0433e0507f7a.jpg" alt=""></div>
+<p>You can kayak on Lake Allatoona. Dock permits are limited to certain stretches of shoreline.</p>
+<div class="fx"><span class="w">− You can’t put a dock anywhere you like</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alessandro&#x27;s Italian Cafe &amp; Pizzeria · B &amp; B Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c3a1ca92-3163-4e7e-83bd-80acfb823039.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d664bdf-bdc4-4763-8006-a1833921fa50.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7af05d69-5d2d-4354-a556-f4bcfa195e5b.jpg" alt=""></div>
+<p>Alessandro’s is under a mile away. The old Butcher and Bottle became B&amp;B Tavern in 2020.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Blankets Creek Mountain Bike Trails</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53f4b4b0-f836-4b8f-a720-42134ca82c98.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5dcf2c45-9b66-4046-a0bc-5f5a5a592af7.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ff9f5c3f-e5c5-47de-9f8a-d4757511d1b9.jpg" alt=""></div>
+<p>At Blankets Creek, the Dwelling Loop changes direction with the day. The two jump trails don’t.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Cherokee Mills Park Boat Ramp</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/795eb3a3-f5b9-419e-838e-2ca6275e6b68.jpg" alt=""></div>
+<p>Cherokee Mills opens three public boat ramps seasonally, as lake levels allow.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alma Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b9f4e3ce-e272-4686-8c37-8be20d95b5b4.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1f817ca3-62c5-4f32-94dd-e0917628bcd7.jpg" alt=""></div>
+<p>The family roasting at Alma Coffee grows the beans in Honduras.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Cherokee High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Schools include Liberty Elementary School, Sixes Elementary School and Freedom Middle School. Cherokee High School opened this campus about six miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Neighborhood · Bridgemill Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/70e41133-ed23-448c-9a9a-be2692cf0a9a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c229b92c-123d-4434-99c9-1ab8532ae570.jpg" alt=""></div>
+<p>Sixes Road takes you straight from BridgeMill to Interstate 575.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/824a79bb-1b94-4dc6-b5ec-bbf94ca6943d.jpg" alt=""></div>
+<p>On movie nights, club members can watch from the pool.</p>
+<div class="fx"><span class="g">+ Watch a movie from the pool</span></div>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>83 秒 · 12 句 · 向导式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Entrance · Bridgemill Clubhouse</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/148c632a-8586-43b7-97d1-fbe7d48c4317.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8dc3d1d5-f554-4fc6-9036-49d764c77a94.jpg" alt=""></div>
+<p>At BridgeMill, you can eat at the club without joining. You’re in Cherokee County near Holly Springs, outside Canton.</p>
+<div class="fx"><span class="g">+ Eat at the club without joining</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1e54844-4385-4e48-91dc-7e8558d4a775.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ada6c6ae-2965-449c-ab7c-5a5b96d1b9d4.jpg" alt=""></div>
+<p>The private club has three connected pools. HOA dues don’t cover swimming, golf or even the playground.</p>
+<div class="fx"><span class="g">+ Swim between three connected pools</span><span class="w">− Pool, golf and even the playground cost extra</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Courts · Bridgemill Golf Course</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf4e1de-4480-47e6-84d9-fc7419dfcf0d.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f2d1512a-85c1-498a-8d1c-64f5d622f28e.jpg" alt=""></div>
+<p>All ten pickleball courts have lights. On the sixteenth hole, golfers aim for an island.</p>
+<div class="fx"><span class="g">+ Play pickleball under the lights</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/826a94b1-41cb-4460-acf4-320ee169a7c6.jpg" alt=""></div>
+<p>The farmers market runs Wednesdays beside the playground, April through October.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Lake</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/29dc3f75-bbf3-490b-adc6-b6df98743dbc.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/65ffc4ed-f8d8-4971-b00c-0433e0507f7a.jpg" alt=""></div>
+<p>You can have a dock on Lake Allatoona, but the Army Corps restricts docks to designated stretches.</p>
+<div class="fx"><span class="w">− You can’t put a dock anywhere you like</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alessandro&#x27;s Italian Cafe &amp; Pizzeria</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c3a1ca92-3163-4e7e-83bd-80acfb823039.jpg" alt=""></div>
+<p>At Alessandro’s, the family cooks the way Alessandro taught them.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>B &amp; B Tavern</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d664bdf-bdc4-4763-8006-a1833921fa50.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7af05d69-5d2d-4354-a556-f4bcfa195e5b.jpg" alt=""></div>
+<p>The old Butcher and Bottle became B&amp;B Tavern in 2020.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Alma Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b9f4e3ce-e272-4686-8c37-8be20d95b5b4.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1f817ca3-62c5-4f32-94dd-e0917628bcd7.jpg" alt=""></div>
+<p>The family roasting at Alma Coffee grows the beans in Honduras.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Blankets Creek Mountain Bike Trails</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/53f4b4b0-f836-4b8f-a720-42134ca82c98.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5dcf2c45-9b66-4046-a0bc-5f5a5a592af7.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/ff9f5c3f-e5c5-47de-9f8a-d4757511d1b9.jpg" alt=""></div>
+<p>At Blankets Creek, the Dwelling Loop changes direction with the day. Its two downhill jump trails don’t.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Cherokee Mills Park Boat Ramp</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/795eb3a3-f5b9-419e-838e-2ca6275e6b68.jpg" alt=""></div>
+<p>Cherokee Mills opens three public boat ramps as lake levels allow.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Cherokee High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7b4b4c88-fed7-451f-8634-7b74807dbe70.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b97cf35f-03c4-417e-b12c-6d25de6034cd.jpg" alt=""></div>
+<p>Local schools include Liberty Elementary School and Sixes Elementary School, then Freedom Middle School and Cherokee High School, about six miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Bridgemill Neighborhood · Bridgemill Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/70e41133-ed23-448c-9a9a-be2692cf0a9a.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c229b92c-123d-4434-99c9-1ab8532ae570.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/824a79bb-1b94-4dc6-b5ec-bbf94ca6943d.jpg" alt=""></div>
+<p>On movie nights at BridgeMill, club members can watch the show without getting out of the pool.</p>
+<div class="fx"><span class="g">+ Watch a movie from the pool</span></div>
+</div>
+</div></div></section><section id="seven-hills"><h2>Seven Hills<small>Dallas · 18 张照片 · 线上这版：邻居式</small></h2><ul class="sum"><li>学校在片子里：线上 2 处 → 成组后 1 处</li><li>类别来回切换：线上 8 段 → 成组后 6 段</li><li>用到的 Facts：顺序不变 3 条，成组 3 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>85 秒 · 12 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Green Space</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dfa5e5b8-2f93-44e8-b567-057ee340ccd4.jpg" alt=""></div>
+<p>In 2024, NatureWalk’s activities director even organized pet walks.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712d5235-5395-418d-bcfb-41543c8c4bed.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/acb5fe54-1c71-45f3-85a7-0f1d4279f300.jpg" alt=""></div>
+<p>TEMCO Associates started the Seven Hills homeowners association in 2003. All these houses share a whole water park.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Courts</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8bfb26aa-9702-433c-b1ae-db49160c52e9.jpg" alt=""></div>
+<p>NatureWalk had somebody teaching tennis full time in 2024.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3ffebdfb-135f-49ed-8624-37c2960bd704.jpg" alt=""></div>
+<p>Stratford’s pool is for adults. Younger guests play here.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Premiere Team Fitness Corporation</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/15ae829c-5aef-4eb8-91e8-aeda16b888fe.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b83b49bd-05dd-4ef0-a369-620a29ed83be.jpg" alt=""></div>
+<p>Skyler Cashion owns Premiere Team Fitness. She turned pro in women’s figure competition.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Seven Hills Brewhouse &amp; Kitchen</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8b0ec332-c002-4a74-8df3-e088605c3620.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8a9694a-3504-4a1d-843b-5a6d20daebb2.jpg" alt=""></div>
+<p>This brewhouse started with an introduction. Two league tennis players met two guys who brewed beer in their garage.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Izee&#x27;s Coffee &amp; Biscuits</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/30c53223-68b3-43a8-a25b-55da72b3363d.jpg" alt=""></div>
+<p>Isaac Vallorani owns Izee’s with his mom and dad.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Crossroads Middle School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/435d35a3-0118-4470-b0a6-f3dfd684cceb.jpg" alt=""></div>
+<p>Floyd L Shelton Elementary’s nearby, then Crossroads Middle here. It opened in 2024 to ease crowding.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Crossroads Public Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0e9c85f3-3945-4b87-94c4-910951ec5271.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6b9a3949-a814-4bcd-9473-47b1feba1d73.jpg" alt=""></div>
+<p>At Crossroads Library, you can sign up at the children’s desk to read a thousand books together before kindergarten.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Burnt Hickory Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14060289-7759-45c8-859a-d541e04eb35c.jpg" alt=""></div>
+<p>Burnt Hickory Park covers about 160 acres all told.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>North Paulding High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f7dbe5cf-24df-4055-8876-c3029add72a0.jpg" alt=""></div>
+<p>Then North Paulding High. Its band welcomed Crossroads Middle.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Amenities · Seven Hills Clubhouse · Seven Hills Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e03eccc0-384b-4dd0-8f2d-5ddd0b1633e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07c7ed1a-1514-4950-86a0-a7eca5b465a5.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5342d81f-cab7-4c7a-81b9-db9e312ec048.jpg" alt=""></div>
+<p>Back home in NatureWalk, you’ve got miles of trails to hike. The dog can organize the next walk.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>63 秒 · 6 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Green Space · Seven Hills Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dfa5e5b8-2f93-44e8-b567-057ee340ccd4.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712d5235-5395-418d-bcfb-41543c8c4bed.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/acb5fe54-1c71-45f3-85a7-0f1d4279f300.jpg" alt=""></div>
+<p>Seven Hills has group walks for dogs and a thirteen-acre water park for people. It’s in Paulding County, about seven miles from Dallas and Acworth.</p>
+<div class="fx"><span class="g">+ Join pet walks and cornhole tournaments</span><span class="g">+ Use a 13-acre water park close to home</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Courts · Seven Hills Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8bfb26aa-9702-433c-b1ae-db49160c52e9.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3ffebdfb-135f-49ed-8624-37c2960bd704.jpg" alt=""></div>
+<p>In NatureWalk, the same full-time activities director plans the cornhole tournaments and the story times.</p>
+<div class="fx"><span class="g">+ Join pet walks and cornhole tournaments</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Premiere Team Fitness Corporation</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/15ae829c-5aef-4eb8-91e8-aeda16b888fe.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b83b49bd-05dd-4ef0-a369-620a29ed83be.jpg" alt=""></div>
+<p>At Premiere Team Fitness, you can try a workout free. Personal training comes in groups of six.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Seven Hills Brewhouse &amp; Kitchen · Izee&#x27;s Coffee &amp; Biscuits</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8b0ec332-c002-4a74-8df3-e088605c3620.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8a9694a-3504-4a1d-843b-5a6d20daebb2.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/30c53223-68b3-43a8-a25b-55da72b3363d.jpg" alt=""></div>
+<p>Seven Hills Brewhouse started with two league tennis players and two guys brewing beer in their garage. Isaac Vallorani owns Izee’s with his parents.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><i class="k-do">玩乐</i><i class="k-outdoors">户外</i><i class="k-schools">学校</i><span>Crossroads Middle School · Crossroads Public Library · Burnt Hickory Park · North Paulding High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/435d35a3-0118-4470-b0a6-f3dfd684cceb.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0e9c85f3-3945-4b87-94c4-910951ec5271.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6b9a3949-a814-4bcd-9473-47b1feba1d73.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14060289-7759-45c8-859a-d541e04eb35c.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f7dbe5cf-24df-4055-8876-c3029add72a0.jpg" alt=""></div>
+<p>Students at Floyd L Shelton Elementary School and Crossroads Middle School can use their PLAY cards to request books from over three hundred libraries across Georgia. So can students at North Paulding High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Amenities · Seven Hills Clubhouse · Seven Hills Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e03eccc0-384b-4dd0-8f2d-5ddd0b1633e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07c7ed1a-1514-4950-86a0-a7eca5b465a5.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5342d81f-cab7-4c7a-81b9-db9e312ec048.jpg" alt=""></div>
+<p>In NatureWalk, golf cart paths connect the neighborhoods. You’ve got miles of trails to walk or bike, including the Pumpkinvine Creek Greenway.</p>
+<div class="fx"><span class="g">+ Get around NatureWalk by golf cart</span></div>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>64 秒 · 7 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Green Space · Seven Hills Pool</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/dfa5e5b8-2f93-44e8-b567-057ee340ccd4.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/712d5235-5395-418d-bcfb-41543c8c4bed.jpg" alt=""></div>
+<p>At Seven Hills, you can join a pet walk. It’s in Paulding County, near Acworth and outside Dallas city limits.</p>
+<div class="fx"><span class="g">+ Join pet walks and cornhole tournaments</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Pool · Seven Hills Courts · Seven Hills Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/acb5fe54-1c71-45f3-85a7-0f1d4279f300.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8bfb26aa-9702-433c-b1ae-db49160c52e9.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3ffebdfb-135f-49ed-8624-37c2960bd704.jpg" alt=""></div>
+<p>The neighborhood water park covers thirteen acres. For a little competition on dry land, the activities director puts on cornhole tournaments.</p>
+<div class="fx"><span class="g">+ Use a 13-acre water park close to home</span><span class="g">+ Join pet walks and cornhole tournaments</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Premiere Team Fitness Corporation · Crossroads Public Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/15ae829c-5aef-4eb8-91e8-aeda16b888fe.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b83b49bd-05dd-4ef0-a369-620a29ed83be.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0e9c85f3-3945-4b87-94c4-910951ec5271.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/6b9a3949-a814-4bcd-9473-47b1feba1d73.jpg" alt=""></div>
+<p>At Premiere Team Fitness, personal training means you and five others. At Crossroads Public Library, you can borrow a pass for four to an Alliance Theatre Family Series show.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Seven Hills Brewhouse &amp; Kitchen · Izee&#x27;s Coffee &amp; Biscuits</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8b0ec332-c002-4a74-8df3-e088605c3620.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8a9694a-3504-4a1d-843b-5a6d20daebb2.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/30c53223-68b3-43a8-a25b-55da72b3363d.jpg" alt=""></div>
+<p>Seven Hills Brewhouse is a mile away. So is the drive-through at Izee’s Coffee and Biscuits.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Crossroads Middle School · North Paulding High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/435d35a3-0118-4470-b0a6-f3dfd684cceb.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f7dbe5cf-24df-4055-8876-c3029add72a0.jpg" alt=""></div>
+<p>The local schools are Floyd L Shelton Elementary School, Crossroads Middle School and North Paulding High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Burnt Hickory Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/14060289-7759-45c8-859a-d541e04eb35c.jpg" alt=""></div>
+<p>Beyond the playground, Burnt Hickory Park has nature trails.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Seven Hills Amenities · Seven Hills Clubhouse · Seven Hills Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e03eccc0-384b-4dd0-8f2d-5ddd0b1633e7.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07c7ed1a-1514-4950-86a0-a7eca5b465a5.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5342d81f-cab7-4c7a-81b9-db9e312ec048.jpg" alt=""></div>
+<p>In NatureWalk, you can hike or bike for miles. And if friends invite you to supper a few streets over, you can take the golf cart.</p>
+<div class="fx"><span class="g">+ Get around NatureWalk by golf cart</span></div>
+</div>
+</div></div></section><section id="north-buckhead"><h2>North Buckhead<small>Atlanta · 23 张照片 · 线上这版：一个故事</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 10 段 → 成组后 7 段</li><li>用到的 Facts：顺序不变 4 条，成组 4 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>100 秒 · 12 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Amenities · North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d2d5c5c9-89d9-4e63-b76c-45127208b826.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9ea33fd8-64de-46cc-9d66-6ba66f38db48.jpg" alt=""></div>
+<p>In North Buckhead, Georgia 400 and MARTA’s Red Line cut several streets in two.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Mountain Way Common</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2629f2bc-4d61-433a-8592-71a5abd7d5d8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9df37972-2619-4816-9c2e-f7c79e4a6211.jpg" alt=""></div>
+<p>At Mountain Way Common, crews once stored materials for the overpass that shelters the swings.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Nancy Creek Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8472fb02-cc89-474f-8872-659d413fada8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8149c361-f893-44fd-8acc-d1bc38ca8607.jpg" alt=""></div>
+<p>Little Nancy Creek Park has a playground and a waiting list for its 21 community garden plots.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>District Fitness</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5a904faf-f224-42b8-bf8b-fe50c4675c45.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/edc9a70c-8daa-4d49-85ad-f32d301b871e.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/33a9e897-0635-4ca6-9998-93d62967591b.jpg" alt=""></div>
+<p>Two families own District Fitness and run it together.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Phipps Plaza</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1996d3e9-1341-4d90-b6b2-103598186c4d.jpg" alt=""></div>
+<p>Circle Phipps Plaza’s first two floors for a mile.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Fellini&#x27;s Pizza</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b4dd937a-26f8-4d2f-9e1f-c80759ad532b.jpg" alt=""></div>
+<p>Fellini’s stays open till midnight every night, Sundays included.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Lenox Square</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2ba6b2a5-147b-4336-9c99-086635b8f3ba.jpg" alt=""></div>
+<p>Each July Fourth, runners set out from Lenox Square.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Atlanta History Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/834fae53-a56f-4a41-8649-0775f755ac9d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7947fb25-b81a-4c67-8b6d-6c70a89264db.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eaa3e726-89f0-4942-894b-d443789e5bd4.jpg" alt=""></div>
+<p>At the History Center, you can visit Swan House and see the Texas. In 1862, somebody stole the General, and this engine’s crew chased it north toward Chattanooga.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Buckhead Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cb48de0b-0cab-48dc-8727-80f387432ac2.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fbe8ac66-f976-4b3e-abdf-aaf6f0466442.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/256f3b2e-e197-43d1-bfa7-f504aa747641.jpg" alt=""></div>
+<p>Frank Fleming’s Storyteller stands outside Buckhead Library. Inside, you’ll find the children’s section and computers you can use.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Wender &amp; Roberts Pharmacy</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/11860e20-f57c-4854-8fca-f68ee65fd60c.jpg" alt=""></div>
+<p>Wender and Roberts Pharmacy started on Peachtree in 1918.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>North Atlanta High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e9c31050-c030-453c-afbf-0a76fd004676.jpg" alt=""></div>
+<p>Nearby, it’s Sarah Smith Elementary, then Sutton Middle. North Atlanta High is over four miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/54a2d3b8-8bd3-44f5-8a2b-6e272ce9e21c.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/52225afa-fc06-4b8b-a9f6-598cb0ed879f.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f46b1cc5-f96b-4c1e-b4d1-73c676e2a91f.jpg" alt=""></div>
+<p>Those townhomes are at Buckhead Park North, with Publix close by for groceries. When North Buckhead was farmland, Wieuca Road was called Stephens Mill Road.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>82 秒 · 11 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Amenities · North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d2d5c5c9-89d9-4e63-b76c-45127208b826.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9ea33fd8-64de-46cc-9d66-6ba66f38db48.jpg" alt=""></div>
+<p>North Buckhead has nearly three continuous miles of bike trail. It’s in Atlanta, in Fulton County, west of Brookhaven.</p>
+<div class="fx"><span class="g">+ Bike across an 80-foot-high trail bridge</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Mountain Way Common</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2629f2bc-4d61-433a-8592-71a5abd7d5d8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9df37972-2619-4816-9c2e-f7c79e4a6211.jpg" alt=""></div>
+<p>At Mountain Way Common, PATH400 takes you across an eighty-foot-high bridge. When it opened, neighborhood pets and llamas paraded across it.</p>
+<div class="fx"><span class="g">+ Bike across an 80-foot-high trail bridge</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Nancy Creek Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8472fb02-cc89-474f-8872-659d413fada8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8149c361-f893-44fd-8acc-d1bc38ca8607.jpg" alt=""></div>
+<p>Little Nancy Creek Park has twenty-one garden plots. To grow vegetables here, join the waiting list.</p>
+<div class="fx"><span class="g">+ Grow vegetables at Little Nancy Creek Park</span><span class="w">− All 21 park garden plots are taken</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>District Fitness</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5a904faf-f224-42b8-bf8b-fe50c4675c45.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/edc9a70c-8daa-4d49-85ad-f32d301b871e.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/33a9e897-0635-4ca6-9998-93d62967591b.jpg" alt=""></div>
+<p>At District Fitness, workouts change daily. Thursdays are for heavier lifting, Wednesdays for glutes and core.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Phipps Plaza</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1996d3e9-1341-4d90-b6b2-103598186c4d.jpg" alt=""></div>
+<p>For an indoor mile, circle Phipps Plaza’s first two floors.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><i class="k-shop">购物日常</i><span>Fellini&#x27;s Pizza · Lenox Square</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b4dd937a-26f8-4d2f-9e1f-c80759ad532b.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2ba6b2a5-147b-4336-9c99-086635b8f3ba.jpg" alt=""></div>
+<p>Every Fourth of July, the Peachtree Road Race starts at Lenox Square.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Atlanta History Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/834fae53-a56f-4a41-8649-0775f755ac9d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7947fb25-b81a-4c67-8b6d-6c70a89264db.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eaa3e726-89f0-4942-894b-d443789e5bd4.jpg" alt=""></div>
+<p>The Atlanta History Center keeps the railroad marker Atlanta grew up around right beside the locomotive.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Buckhead Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cb48de0b-0cab-48dc-8727-80f387432ac2.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fbe8ac66-f976-4b3e-abdf-aaf6f0466442.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/256f3b2e-e197-43d1-bfa7-f504aa747641.jpg" alt=""></div>
+<p>The bronze outside Buckhead Library is called The Storyteller. It came from Buckhead Triangle Park.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Wender &amp; Roberts Pharmacy</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/11860e20-f57c-4854-8fca-f68ee65fd60c.jpg" alt=""></div>
+<p>Wender &amp; Roberts Pharmacy has customer accounts going back fifty years.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><i class="k-own">社区自己</i><span>North Atlanta High School · North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e9c31050-c030-453c-afbf-0a76fd004676.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/54a2d3b8-8bd3-44f5-8a2b-6e272ce9e21c.jpg" alt=""></div>
+<p>First comes Sarah Smith Elementary School, then Sutton Middle School, then North Atlanta High School, a little over four miles away.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/52225afa-fc06-4b8b-a9f6-598cb0ed879f.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f46b1cc5-f96b-4c1e-b4d1-73c676e2a91f.jpg" alt=""></div>
+<p>From Stratford Road, skip the detour to Peachtree Road. A footbridge takes you over Georgia 400 straight to Buckhead Station.</p>
+<div class="fx"><span class="g">+ Walk over GA 400 straight to MARTA</span></div>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>83 秒 · 12 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Amenities · North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d2d5c5c9-89d9-4e63-b76c-45127208b826.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9ea33fd8-64de-46cc-9d66-6ba66f38db48.jpg" alt=""></div>
+<p>Bike nearly three miles without leaving PATH400. North Buckhead’s in Atlanta, in Fulton County, west of Brookhaven.</p>
+<div class="fx"><span class="g">+ Bike across an 80-foot-high trail bridge</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Mountain Way Common</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2629f2bc-4d61-433a-8592-71a5abd7d5d8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9df37972-2619-4816-9c2e-f7c79e4a6211.jpg" alt=""></div>
+<p>When PATH400’s eighty-foot-high bridge opened at Mountain Way Common, neighborhood pets paraded across it. So did llamas.</p>
+<div class="fx"><span class="g">+ Bike across an 80-foot-high trail bridge</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Little Nancy Creek Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8472fb02-cc89-474f-8872-659d413fada8.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8149c361-f893-44fd-8acc-d1bc38ca8607.jpg" alt=""></div>
+<p>Little Nancy Creek Park has twenty-one garden plots. To grow vegetables there, join the waiting list.</p>
+<div class="fx"><span class="g">+ Grow vegetables at Little Nancy Creek Park</span><span class="w">− All 21 park garden plots are taken</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>District Fitness</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5a904faf-f224-42b8-bf8b-fe50c4675c45.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/edc9a70c-8daa-4d49-85ad-f32d301b871e.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/33a9e897-0635-4ca6-9998-93d62967591b.jpg" alt=""></div>
+<p>District Fitness changes workouts daily. Thursdays are for heavier lifting. Wednesdays are for glutes and core.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Atlanta History Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/834fae53-a56f-4a41-8649-0775f755ac9d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7947fb25-b81a-4c67-8b6d-6c70a89264db.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/eaa3e726-89f0-4942-894b-d443789e5bd4.jpg" alt=""></div>
+<p>At the Atlanta History Center, tour Swan House, the Inmans’ 1928 home. The locomotive Texas chased the stolen General.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Buckhead Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/cb48de0b-0cab-48dc-8727-80f387432ac2.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/fbe8ac66-f976-4b3e-abdf-aaf6f0466442.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/256f3b2e-e197-43d1-bfa7-f504aa747641.jpg" alt=""></div>
+<p>Meet The Storyteller outside Buckhead Library. Inside, pick out a book and read together under the skylights.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Phipps Plaza · Lenox Square</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1996d3e9-1341-4d90-b6b2-103598186c4d.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/2ba6b2a5-147b-4336-9c99-086635b8f3ba.jpg" alt=""></div>
+<p>Circle Phipps Plaza’s first two floors for a mile. The Peachtree Road Race starts at Lenox Square.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Wender &amp; Roberts Pharmacy</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/11860e20-f57c-4854-8fca-f68ee65fd60c.jpg" alt=""></div>
+<p>Wender and Roberts Pharmacy has accounts going back fifty years.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Fellini&#x27;s Pizza</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b4dd937a-26f8-4d2f-9e1f-c80759ad532b.jpg" alt=""></div>
+<p>Fellini’s started in Little Five Points in 1982.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>North Atlanta High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e9c31050-c030-453c-afbf-0a76fd004676.jpg" alt=""></div>
+<p>Sarah Smith Elementary School, Sutton Middle School, then North Atlanta High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/54a2d3b8-8bd3-44f5-8a2b-6e272ce9e21c.jpg" alt=""></div>
+<p>The high school’s under five miles from North Buckhead.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>North Buckhead Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/52225afa-fc06-4b8b-a9f6-598cb0ed879f.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f46b1cc5-f96b-4c1e-b4d1-73c676e2a91f.jpg" alt=""></div>
+<p>From Stratford Road, take the footbridge over Georgia 400 straight to Buckhead Station, skipping Peachtree Road altogether.</p>
+<div class="fx"><span class="g">+ Walk over GA 400 straight to MARTA</span></div>
+</div>
+</div></div></section><section id="kirkwood"><h2>Kirkwood<small>Atlanta · 21 张照片 · 线上这版：第一个月</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 9 段 → 成组后 6 段</li><li>用到的 Facts：顺序不变 6 条，成组 5 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>93 秒 · 13 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Entrance</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/94a93c7c-6338-47dc-a0d3-cf2f9bb403f3.jpg" alt=""></div>
+<p>Day one. Kirkwood’s streetcar days left Victorians and bungalows.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Elmyriachi</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/147fc33b-fe27-4909-bea6-569ae560f527.jpg" alt=""></div>
+<p>Elmyr’s owners opened Elmyriachi with their longtime cook.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Taproom Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1b62c25d-7606-4263-a3a8-d78d1b620484.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf8a994-296e-4268-95be-8acf612a78cd.jpg" alt=""></div>
+<p>First Saturday, coffee at Taproom, where Ashley Derrick used to bring real estate clients. Then she bought the place.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Bob &amp; Harriet&#x27;s Home Bar</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbb6ba9f-da14-45a7-86f2-afa9934e15c7.jpg" alt=""></div>
+<p>Tuesday nights, musicians jam at Bob and Harriet’s.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Sati Yoga &amp; Wellness</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8a3828df-1b2f-49f6-a981-3dad8b7f758f.jpg" alt=""></div>
+<p>A former orthopedic surgeon opened Sati Yoga.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Atlanta Clay Works</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3b540907-6d7c-40b3-8582-2825d47b03f9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f21401d9-4f56-4b09-8d4d-017d389ff763.jpg" alt=""></div>
+<p>These artists pooled their money when their studio closed. They started over in Cabbagetown and moved here in 2016.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Kirkwood Branch Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/40025c15-b902-4ae9-9ef8-e2bd7378d18f.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/be193d0c-034f-4854-b360-9168c797f124.jpg" alt=""></div>
+<p>Week two, chess at Kirkwood Library. If the board’s put away, ask at the desk.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Playground · Kirkwood Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7cd90463-5d5e-4a85-beda-ae22a873fdc0.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7ff9ba74-74b5-4259-81a5-38cfcac5ce71.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/73affea3-eadb-4572-8f0e-3b51663e2c49.jpg" alt=""></div>
+<p>Over at Bessie Branham Park, the neighborhood’s 2013 Play Day lineup included table tennis.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Bessie Branham Recreation Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/496a32e3-2ad1-42d6-953a-075615894827.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8294d03-1806-4e66-9f3b-35041aad5c29.jpg" alt=""></div>
+<p>Every May, Spring Fling’s street market brings over 150 artists here. The festival helps pay for school improvements.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Fred A. Toomer Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9544896b-cfdb-4611-bf12-5b70d702f915.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c90b0251-fdc5-4ba7-9d00-a2e786b69eb7.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e8f0fc8d-9495-4cce-b4ab-020fac86c85e.jpg" alt=""></div>
+<p>At Toomer Elementary, it’s kindergarten through fifth grade. Then come Martin Luther King, Jr. Middle School and Maynard Holbrook Jackson High School, both nearby.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Kirkwood-Wlliamson Urban Forest</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c4b0004-6748-4236-ad6e-13b144b35c4d.jpg" alt=""></div>
+<p>This garden’s in what’s now called Williamson Urban Forest.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Pullman Yards</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a48f474c-d700-46e8-a13c-33a57c54507f.jpg" alt=""></div>
+<p>Pullman slid railcars sideways to fix fourteen at once.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7a08d663-6f9e-44e7-b62a-d3b8f5f6ac65.jpg" alt=""></div>
+<p>A month in, you’re the guide. “Blue Line downtown.”</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>76 秒 · 10 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><i class="k-eat">吃喝</i><span>Kirkwood Entrance · Elmyriachi</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/94a93c7c-6338-47dc-a0d3-cf2f9bb403f3.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/147fc33b-fe27-4909-bea6-569ae560f527.jpg" alt=""></div>
+<p>Kirkwood’s Craftsman bungalows date from its streetcar days. It’s in Atlanta, in DeKalb County near Decatur.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Taproom Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1b62c25d-7606-4263-a3a8-d78d1b620484.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf8a994-296e-4268-95be-8acf612a78cd.jpg" alt=""></div>
+<p>Ashley Derrick brought her real estate clients to Taproom Coffee. Then she bought the place.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><i class="k-do">玩乐</i><span>Bob &amp; Harriet&#x27;s Home Bar · Sati Yoga &amp; Wellness</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbb6ba9f-da14-45a7-86f2-afa9934e15c7.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8a3828df-1b2f-49f6-a981-3dad8b7f758f.jpg" alt=""></div>
+<p>Try Tuesday night’s old-time jam at Bob and Harriet’s or unheated yoga at Sati.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Atlanta Clay Works</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3b540907-6d7c-40b3-8582-2825d47b03f9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f21401d9-4f56-4b09-8d4d-017d389ff763.jpg" alt=""></div>
+<p>At Atlanta Clay Works, you can meet the artists as they work.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Kirkwood Branch Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/40025c15-b902-4ae9-9ef8-e2bd7378d18f.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/be193d0c-034f-4854-b360-9168c797f124.jpg" alt=""></div>
+<p>For chess at the library, ask for the board up front.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><i class="k-do">玩乐</i><span>Kirkwood Playground · Kirkwood Amenities · Bessie Branham Recreation Center</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7cd90463-5d5e-4a85-beda-ae22a873fdc0.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7ff9ba74-74b5-4259-81a5-38cfcac5ce71.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/73affea3-eadb-4572-8f0e-3b51663e2c49.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/496a32e3-2ad1-42d6-953a-075615894827.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8294d03-1806-4e66-9f3b-35041aad5c29.jpg" alt=""></div>
+<p>Every May, Kirkwood’s Spring Fling opens historic and renovated homes for tours. The art market draws more than a hundred and fifty artists and closes streets around Bessie Branham Park.</p>
+<div class="fx"><span class="g">+ Tour neighbours&#x27; homes every spring</span><span class="w">− Spring Fling closes roads near the park</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Fred A. Toomer Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9544896b-cfdb-4611-bf12-5b70d702f915.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c90b0251-fdc5-4ba7-9d00-a2e786b69eb7.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e8f0fc8d-9495-4cce-b4ab-020fac86c85e.jpg" alt=""></div>
+<p>Fred A. Toomer Elementary School, about a third of a mile away, serves kindergarten through fifth grade. Next come Martin Luther King, Jr. Middle School and Maynard Holbrook Jackson High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Kirkwood-Wlliamson Urban Forest</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c4b0004-6748-4236-ad6e-13b144b35c4d.jpg" alt=""></div>
+<p>Walk through Williamson Urban Forest without crossing a single road.</p>
+<div class="fx"><span class="g">+ Walk through a protected 8+ acre forest</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Pullman Yards</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a48f474c-d700-46e8-a13c-33a57c54507f.jpg" alt=""></div>
+<p>Pullman Yards’ night market is half a mile away. Parking costs extra.</p>
+<div class="fx"><span class="g">+ Shop a night market every weekend</span><span class="w">− Parking at Pullman Yards costs extra</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7a08d663-6f9e-44e7-b62a-d3b8f5f6ac65.jpg" alt=""></div>
+<p>You can bike from park to park on the Trolley Trail.</p>
+<div class="fx"><span class="g">+ Bike from Gilliam Park to Coan Park</span></div>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>75 秒 · 11 句 · 一个故事</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Entrance · Kirkwood Playground</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/94a93c7c-6338-47dc-a0d3-cf2f9bb403f3.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7cd90463-5d5e-4a85-beda-ae22a873fdc0.jpg" alt=""></div>
+<p>Bike the Trolley Trail from Gilliam Park to Coan Park. Kirkwood’s in Atlanta, in DeKalb County, southwest of Decatur.</p>
+<div class="fx"><span class="g">+ Bike from Gilliam Park to Coan Park</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Amenities</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7ff9ba74-74b5-4259-81a5-38cfcac5ce71.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/73affea3-eadb-4572-8f0e-3b51663e2c49.jpg" alt=""></div>
+<p>Kirkwood’s Craftsman bungalows go back to streetcar days. Some homes sit near the CSX tracks.</p>
+<div class="fx"><span class="w">− Some homes are near the CSX rail line</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Elmyriachi · Taproom Coffee</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/147fc33b-fe27-4909-bea6-569ae560f527.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1b62c25d-7606-4263-a3a8-d78d1b620484.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/0cf8a994-296e-4268-95be-8acf612a78cd.jpg" alt=""></div>
+<p>Ashley Derrick used to take her real estate clients out for coffee at Taproom. Then she bought the place.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Bob &amp; Harriet&#x27;s Home Bar</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/bbb6ba9f-da14-45a7-86f2-afa9934e15c7.jpg" alt=""></div>
+<p>Tuesday nights, Bob and Harriet’s hosts an old-time music jam.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Sati Yoga &amp; Wellness · Atlanta Clay Works</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/8a3828df-1b2f-49f6-a981-3dad8b7f758f.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/3b540907-6d7c-40b3-8582-2825d47b03f9.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/f21401d9-4f56-4b09-8d4d-017d389ff763.jpg" alt=""></div>
+<p>Try unheated yoga at Sati or pottery at Atlanta Clay Works, where you can meet the artists.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Kirkwood Branch Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/40025c15-b902-4ae9-9ef8-e2bd7378d18f.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/be193d0c-034f-4854-b360-9168c797f124.jpg" alt=""></div>
+<p>Don’t see the chessboard at Kirkwood Library? Ask at the front desk.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Bessie Branham Recreation Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/496a32e3-2ad1-42d6-953a-075615894827.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d8294d03-1806-4e66-9f3b-35041aad5c29.jpg" alt=""></div>
+<p>Each May, Kirkwood’s Spring Fling opens homes for tours but closes streets around Bessie Branham Park.</p>
+<div class="fx"><span class="g">+ Tour neighbours&#x27; homes every spring</span><span class="w">− Spring Fling closes roads near the park</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Pullman Yards</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a48f474c-d700-46e8-a13c-33a57c54507f.jpg" alt=""></div>
+<p>At Pullman Yards, crews slid train cars sideways for repairs.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Fred A. Toomer Elementary School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/9544896b-cfdb-4611-bf12-5b70d702f915.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c90b0251-fdc5-4ba7-9d00-a2e786b69eb7.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e8f0fc8d-9495-4cce-b4ab-020fac86c85e.jpg" alt=""></div>
+<p>Fred A. Toomer Elementary School is under half a mile away. Next comes Martin Luther King, Jr. Middle School, then Maynard Holbrook Jackson High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Kirkwood-Wlliamson Urban Forest</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5c4b0004-6748-4236-ad6e-13b144b35c4d.jpg" alt=""></div>
+<p>Explore over eight acres on foot in Williamson Urban Forest.</p>
+<div class="fx"><span class="g">+ Walk through a protected 8+ acre forest</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>Kirkwood Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7a08d663-6f9e-44e7-b62a-d3b8f5f6ac65.jpg" alt=""></div>
+<p>From Edgewood–Candler Park station, MARTA takes you straight downtown.</p>
+</div>
+</div></div></section><section id="west-oaks"><h2>West Oaks<small>Woodstock · 22 张照片 · 线上这版：邻居式 · 留在审核台的 7 部之一，线上还是旧片</small></h2><ul class="sum"><li>学校在片子里：线上 1 处 → 成组后 1 处</li><li>类别来回切换：线上 9 段 → 成组后 7 段</li><li>用到的 Facts：顺序不变 1 条，成组 1 条</li></ul><div class="cols"><div class="col"><h3>线上现在<small>98 秒 · 12 句</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Entrance · West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/80b6d5c4-2ce8-4f43-a370-483c4adaf806.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/12943c7f-9f90-4561-a8b0-d468d17ed754.jpg" alt=""></div>
+<p>In West Oaks, the houses are detached. The streets, though, meet Hames Road two at a time.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Guston&#x27;s Grille Woodstock</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d29777e-fb2f-475b-8917-7b05000902ef.jpg" alt=""></div>
+<p>Guston’s has Friday karaoke. Saturday, the band takes over.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>The Woodstock Coffee Company</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a7ee22ee-7923-4686-a142-65611cd08c27.jpg" alt=""></div>
+<p>This coffee business started in a garage in 2015.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Hot Wheels Skate Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/156cf5a5-8da4-4161-98f2-7b3cfaab9711.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d251b47-5369-4ddf-8329-cc2c16c40fbe.jpg" alt=""></div>
+<p>When the Finleys bought Hot Wheels, they asked customers what needed changing. Mostly, the carpet and the pizza.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Dupree Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/124e1eac-e56c-4cd6-8a60-b94ef388e146.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/67683717-0eb6-4f5e-8b46-2fb74cc8bc5e.jpg" alt=""></div>
+<p>Here at Dupree Park, city crews built a boardwalk in 2017. The fish got underwater shelters.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Downtown Woodstock</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a66d4953-2bfb-40a2-86cd-b5a511533f68.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c023c81d-6f30-42fb-aad5-9e803c817994.jpg" alt=""></div>
+<p>Downtown, Elm Street Cultural Arts Village goes by Woodstock Arts these days.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>The Park at City Center</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7d42524d-0218-48a8-9718-18f1aa60e254.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/26bca871-7d8a-44a9-80c3-fff6cc525586.jpg" alt=""></div>
+<p>Here, chairs can arrive the morning before summer concerts.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Woofstock Dog Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d4069544-c609-4e7c-a08a-e35daf3b9481.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1fc1d67c-2fda-46ba-9954-db296e8b3767.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4836f7a4-2772-4815-bc6b-ec59d44a394b.jpg" alt=""></div>
+<p>The Walden Chase apartments stood here until flooding destroyed them in 2009. The city used a federal disaster grant to buy what’s now Woofstock Dog Park.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Woodstock Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e23fc897-f200-4bea-8305-5fba117ac44d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07523f12-b2dd-49a4-ad6d-80e156a72e08.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/611d171f-35d4-43fe-ae98-52878f77301b.jpg" alt=""></div>
+<p>That’s Rose Creek Library. Over on Main Street, the other library had a twenty seven year head start.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>River Ridge High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5541d62b-c8e6-4c7e-938c-79597781d089.jpg" alt=""></div>
+<p>Little River Elementary’s nearby. After Mill Creek Middle comes River Ridge High, ninth through twelfth.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Mill Creek Middle School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/25f68e59-fc34-4fb6-80a8-46e8f987c0cc.jpg" alt=""></div>
+<p>Here at Mill Creek Middle, it’s sixth through eighth.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b6804d71-2ca1-45d2-97e8-78c8d182b122.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1f628d8-575f-4418-8e6d-bded27bfc9e7.jpg" alt=""></div>
+<p>West Oaks Place and Trail share one intersection, Way and Drive another. That last word gets you home.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 顺序不变<small>77 秒 · 9 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Entrance · West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/80b6d5c4-2ce8-4f43-a370-483c4adaf806.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/12943c7f-9f90-4561-a8b0-d468d17ed754.jpg" alt=""></div>
+<p>You can walk toward Highway 92 on the Hames Road sidewalk. West Oaks is in Cherokee County, about a mile outside Woodstock.</p>
+<div class="fx"><span class="g">+ Walk along Hames Road toward Highway 92</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Guston&#x27;s Grille Woodstock · The Woodstock Coffee Company</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d29777e-fb2f-475b-8917-7b05000902ef.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a7ee22ee-7923-4686-a142-65611cd08c27.jpg" alt=""></div>
+<p>It’s a mile to Guston’s for Friday karaoke. Woodstock Coffee Company delivers by hand.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Hot Wheels Skate Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/156cf5a5-8da4-4161-98f2-7b3cfaab9711.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d251b47-5369-4ddf-8329-cc2c16c40fbe.jpg" alt=""></div>
+<p>Hot Wheels rents Skate Mates to steady younger skaters. Kids fifteen and under need a grown-up along.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Dupree Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/124e1eac-e56c-4cd6-8a60-b94ef388e146.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/67683717-0eb6-4f5e-8b46-2fb74cc8bc5e.jpg" alt=""></div>
+<p>Dupree Park keeps two fields open for pickup games. Bring a fishing pole for the pond, too.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><i class="k-outdoors">户外</i><span>Downtown Woodstock · The Park at City Center</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a66d4953-2bfb-40a2-86cd-b5a511533f68.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c023c81d-6f30-42fb-aad5-9e803c817994.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7d42524d-0218-48a8-9718-18f1aa60e254.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/26bca871-7d8a-44a9-80c3-fff6cc525586.jpg" alt=""></div>
+<p>Downtown’s Saturday farmers market runs from April through December. For summer concerts at City Center, chairs can go out after six in the morning, the day before the show.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Woofstock Dog Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d4069544-c609-4e7c-a08a-e35daf3b9481.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1fc1d67c-2fda-46ba-9954-db296e8b3767.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4836f7a4-2772-4815-bc6b-ec59d44a394b.jpg" alt=""></div>
+<p>Walk the trails from downtown toward Woodstock High School and you’ll pass through Woofstock Dog Park.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Woodstock Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e23fc897-f200-4bea-8305-5fba117ac44d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07523f12-b2dd-49a4-ad6d-80e156a72e08.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/611d171f-35d4-43fe-ae98-52878f77301b.jpg" alt=""></div>
+<p>Adults with library cards can borrow a Woodstock Arts theater pass for four. You can’t reserve it, though.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>River Ridge High School · Mill Creek Middle School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5541d62b-c8e6-4c7e-938c-79597781d089.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/25f68e59-fc34-4fb6-80a8-46e8f987c0cc.jpg" alt=""></div>
+<p>Before River Ridge High School, there’s Little River Elementary School, then Mill Creek Middle School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b6804d71-2ca1-45d2-97e8-78c8d182b122.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1f628d8-575f-4418-8e6d-bded27bfc9e7.jpg" alt=""></div>
+<p>When you come see West Oaks, start in the backyard. Some houses back right up to the woods.</p>
+</div>
+</div>
+<div class="col"><h3>新台词 · 按类别成组<small>73 秒 · 9 句 · 邻居式</small></h3>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Entrance · West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/80b6d5c4-2ce8-4f43-a370-483c4adaf806.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/12943c7f-9f90-4561-a8b0-d468d17ed754.jpg" alt=""></div>
+<p>Take the sidewalk on Hames Road’s west side toward Highway 92. West Oaks sits in Cherokee County, southwest of Woodstock.</p>
+<div class="fx"><span class="g">+ Walk along Hames Road toward Highway 92</span></div>
+</div>
+<div class="ln"><div class="tag"><i class="k-eat">吃喝</i><span>Guston&#x27;s Grille Woodstock · The Woodstock Coffee Company</span></div>
+<div class="strip"><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d29777e-fb2f-475b-8917-7b05000902ef.jpg" alt=""><img loading="lazy" class="k-eat" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a7ee22ee-7923-4686-a142-65611cd08c27.jpg" alt=""></div>
+<p>Friday’s karaoke night at Guston’s, a mile away. Woodstock Coffee Company still delivers by hand.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Hot Wheels Skate Center</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/156cf5a5-8da4-4161-98f2-7b3cfaab9711.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1d251b47-5369-4ddf-8329-cc2c16c40fbe.jpg" alt=""></div>
+<p>At Hot Wheels, younger skaters can rent a Skate Mate to help them balance.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-do">玩乐</i><span>Woodstock Library</span></div>
+<div class="strip"><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/e23fc897-f200-4bea-8305-5fba117ac44d.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/07523f12-b2dd-49a4-ad6d-80e156a72e08.jpg" alt=""><img loading="lazy" class="k-do" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/611d171f-35d4-43fe-ae98-52878f77301b.jpg" alt=""></div>
+<p>At the library, adult cardholders can borrow a theater pass for four regular admissions to a Woodstock Arts show.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Dupree Park · The Park at City Center</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/124e1eac-e56c-4cd6-8a60-b94ef388e146.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/67683717-0eb6-4f5e-8b46-2fb74cc8bc5e.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/7d42524d-0218-48a8-9718-18f1aa60e254.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/26bca871-7d8a-44a9-80c3-fff6cc525586.jpg" alt=""></div>
+<p>Dupree Park keeps two fields open for pickup games, picnics and kite flying. For summer concerts downtown, put your chair out after six the morning before the show.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-outdoors">户外</i><span>Woofstock Dog Park</span></div>
+<div class="strip"><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/d4069544-c609-4e7c-a08a-e35daf3b9481.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/1fc1d67c-2fda-46ba-9954-db296e8b3767.jpg" alt=""><img loading="lazy" class="k-outdoors" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/4836f7a4-2772-4815-bc6b-ec59d44a394b.jpg" alt=""></div>
+<p>Two trails meet at Woofstock, linking downtown with the area around Woodstock High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-shop">购物日常</i><span>Downtown Woodstock</span></div>
+<div class="strip"><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a66d4953-2bfb-40a2-86cd-b5a511533f68.jpg" alt=""><img loading="lazy" class="k-shop" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/c023c81d-6f30-42fb-aad5-9e803c817994.jpg" alt=""></div>
+<p>Downtown’s farmers market runs Saturday mornings, April through December. At Woodstock Arts’ Lantern Series concerts, table decorations sometimes win prizes.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-schools">学校</i><span>Mill Creek Middle School · River Ridge High School</span></div>
+<div class="strip"><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/25f68e59-fc34-4fb6-80a8-46e8f987c0cc.jpg" alt=""><img loading="lazy" class="k-schools" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/5541d62b-c8e6-4c7e-938c-79597781d089.jpg" alt=""></div>
+<p>After Little River Elementary School comes Mill Creek Middle School, then River Ridge High School.</p>
+</div>
+<div class="ln"><div class="tag"><i class="k-own">社区自己</i><span>West Oaks Neighborhood</span></div>
+<div class="strip"><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/b6804d71-2ca1-45d2-97e8-78c8d182b122.jpg" alt=""><img loading="lazy" class="k-own" src="https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/demo-assets/retell-facts-v1/a1f628d8-575f-4418-8e6d-bded27bfc9e7.jpg" alt=""></div>
+<p>When you visit, look out back. Some West Oaks homes border the woods.</p>
+</div>
+</div></div></section>
+</main></body></html>
