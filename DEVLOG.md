@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-28 05:45 UTC — phase1382: where a community sits is a few facts among its own, not a part of the retelling's prompt (`lines.retell` v8); the batch of all 590 boards begun again
+
+**Objective**: owner, on v7's first 37 boards: 「还是感觉不对 只看第一句 千篇一律 并且所有的都没有位置距离数字的信息 你说那么多county名字我也不知道他在哪」; on a version that gave every film its miles from downtown Atlanta: 「要灵活的描述位置 不要只用亚特兰大一个参考系 … 不要写死这第一句话！！！」; and then, of a rewritten section: 「想了想算了不值当 不要专门的为了描述位置一句话写这个prompt 可以把它加给旁白的prompt」. Shown ten told that way he chose 「b」 (as it is: some films give no miles) and 「现在开始批量做」.
+
+**What went wrong, in order** (mine): (1) the films on show were researched before v8, so I told where from the map — county and the nearest towns by a straight line — where what he had passed (`/demos/research-v8-v1`) was research's own sentence and the places it named; I did not say it was a lesser thing. (2) Asked why the boards' first lines were worse, I took the fault for the sentence standing alone and forced it into the naming sentence with the county required (v7): thirty-seven first lines of one shape, no figure in any. (3) I then required Atlanta's miles in every first line (branch `phase1376/where-from-research`, with a `sits` ask of its own; **abandoned, never merged**): one reference for every film. Each mend was another rule on one sentence.
+
+**Actions** (`lines.retell` v8, key `6412faa`):
+- The WHERE IT SITS section, v7's three checks and the first-line clause on where are gone from `tour-orchestrator/retell.ts`. `whereFacts` (`tour-steps/opening-where.ts`) gives a few facts — "Downtown Canton, the city in its address, lies about 6 miles by road to the northeast.", the same for the two other nearest cities and for the core city of the biggest metro area within a hundred miles, and the county with whose limits hold it — which stand among the community's own facts (`[f…]`). One line asks the writer to place it early for a stranger with one or two of them, as it chooses. Nothing is asked of a model for it and nothing checked.
+- The facts are kept on the run (`where_facts`): the free router answers one caller at a time (eight of ten trial films got straight-line miles with three running), so the batch reads them one at a time before it tells, and a send-back tells from the same. `roadMiles` tries four times; miles it cannot get are in a straight line and the fact says so.
+- Tried on the ten, nothing written: six or seven ways of saying it in ten; three give a figure; two say the county and "outside …'s city limits" (the county fact, copied). I offered to drop that fact; he chose to go as it is.
+
+**Next steps**: all 590 on show to boards (the fifty first: the 37 open boards are replaced), under launchd, first failure stops it; he reviews, a pass renders.
+
 ## 2026-12-28 05:23 UTC — phase1380: demo — a city's facts with the work question made fuller, on the same six cities (`/demos/city-facts-v5`); nothing kept
 
 **Objective**: owner on `/demos/city-facts-v4`: 「工作还是单薄 可以讲比如都有哪些大公司 不同的行业 多少个就业等等等 好几个我一个都没看到 再改改」. That page had four facts of work in six cities, and none in Alpharetta, Suwanee or Lithonia.

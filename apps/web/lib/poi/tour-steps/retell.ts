@@ -8,7 +8,7 @@
  * photo is chosen, approved or set aside, and the music stays. On the Mac.
  *
  * Since phase1373 it is told from the community's Facts as they stand today
- * (`ownFactsOf`), with where the place sits read off the map (`placedByCode`),
+ * (`ownFactsOf`), with where the place sits read off the map as facts among them (`whereFacts`),
  * and nothing is searched for: what was found out about a place when its film
  * was made is what is known of it (owner 2026-12-27: 「用旧的 research 结果」),
  * and for a film made before places were looked up, what its research said of
@@ -39,7 +39,7 @@ import {
 } from '../tour-orchestrator/telling';
 import { countWords } from '../tour-orchestrator/vo-pass';
 import { namedSeconds } from './film-length';
-import { placedByCode } from './opening-where';
+import { whereFacts } from './opening-where';
 import { ownFactsOf } from './own-facts';
 import { factsOn } from './place-facts';
 import {
@@ -91,7 +91,7 @@ export async function runRetell(
   const outside = [
     ...new Set(asCut.filter((s) => s.bucket !== 'amenities').map((s) => s.poi_id ?? '')),
   ].filter(Boolean);
-  const [{ data: photos }, { data: pois }, { data: community }, made, own, placed] =
+  const [{ data: photos }, { data: pois }, { data: community }, made, own, where] =
     await Promise.all([
       sb.from('poi_photos').select('id, ai_tags').in('id', photoIds),
       sb.from('pois').select('id, display_name, primary_type, types').in('id', outside),
@@ -102,7 +102,10 @@ export async function runRetell(
         .single(),
       madeClips(sb, photoIds),
       ownFactsOf(sb, run.entity_id),
-      placedByCode(sb, run.entity_id),
+      // Kept on the run once read: the free router answers one caller at a time, so a
+      // batch reads them before it tells (`where_facts`), and a send-back tells the same.
+      (run.step_results.where_facts as { facts?: string[] } | undefined)?.facts ??
+        whereFacts(sb, run.entity_id),
     ]);
   if (!community) throw new Error('no such community');
   const seenOf = new Map(
@@ -171,7 +174,7 @@ export async function runRetell(
     ...(city.heard.length ? { others: city.heard } : {}),
     mustKnow: mustKnow(telling),
     ...(own.length ? { own } : {}),
-    placed,
+    ...(where.length ? { where } : {}),
     chains: (await chainsNear(sb, run.entity_id)).map((c) => c.name),
     frames: shots.map((s) => ({
       place: s.label ?? s.poi_name ?? '',
@@ -244,6 +247,7 @@ export async function runRetell(
     },
   });
   if (picked) await saveStep(sb, run, 'telling', { ...picked, chosen: true });
+  if (!run.step_results.where_facts) await saveStep(sb, run, 'where_facts', { facts: where });
   return {
     ok: true,
     told: { key: telling, why: chosen, theme: best.theme ?? null },

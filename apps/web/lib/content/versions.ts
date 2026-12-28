@@ -301,6 +301,13 @@ export const TRACKS = {
         en: 'Where the place sits is a phrase inside the sentence of the first line that names it, never a sentence of its own; a place outside a city’s limits is said by the side of the city it is on; the first line does not begin “At” or “In” the place.',
         zh: '「在哪」放进第一句里点到小区名字的那句话，不单独成句；在市界外的说在城市哪一边，不说 outside；第一句不以「At/In + 小区名」开头。',
       },
+      {
+        v: 8,
+        key: '6412faa',
+        since: '2026-12-28T05:44',
+        en: 'Where the place sits is no part of the prompt to itself: how far the centres of the cities round it and of the big city are, and its county, are facts among the community’s own, and the writer is asked only to place it early for a stranger with one or two of them, as it chooses. Every rule and check of v6 and v7 on where is gone.',
+        zh: '「在哪」不再是 prompt 里单独的一段：周围几个城市和大城市的 downtown 有多远、在哪个县，只作为小区事实里的几条；只要求开头不久用其中一两条帮外地人定位，怎么说由它定。v6、v7 关于位置的规则和检查全部撤掉。',
+      },
     ],
   },
   'lines.where': {

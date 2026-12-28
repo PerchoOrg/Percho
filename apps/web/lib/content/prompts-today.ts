@@ -173,13 +173,7 @@ const retellAsk = (telling: RetellAsk['telling']): RetellAsk => ({
   chains: ['Publix'],
   others: ['It opens on the lake.'],
   own: lakeFacts,
-  placed: {
-    county: 'Mill',
-    addressCity: 'Lakeview',
-    insideAddressCity: false,
-    insideOther: 'Millbrook',
-    near: [{ name: 'Millbrook', side: 'east', miles: 4 }],
-  },
+  where: ['Downtown Millbrook lies about 4 miles by road to the east.'],
   frames: [
     { place: 'Lake Heights Clubhouse', placeId: null, seen: 'a lawn', kind: 'own' },
     { place: 'Lake Elementary School', placeId: 'school', seen: 'a brick front', kind: 'schools' },
@@ -406,7 +400,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       retellPrompt({
         ...retellAsk('guide'),
         own: [],
-        placed: null,
+        where: [],
         frames: retellAsk('guide').frames.map(({ kind: _, ...frame }) => frame),
       }),
       retellPrompt(retellAsk('neighbor'), refused),
