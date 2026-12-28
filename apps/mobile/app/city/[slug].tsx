@@ -74,6 +74,7 @@ import {
 	parts,
 } from "../../components/community/ExploreParts";
 import { HoldingCost } from "../../components/community/ExploreSheets";
+import { FactsBlock } from "../../components/community/Facts";
 import { NameBand } from "../../components/community/NameBand";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
@@ -405,6 +406,13 @@ export default function CityScreen() {
 						<View style={styles.badges}>
 							<RankingBadges rankings={rankings} />
 						</View>
+					)}
+
+					{/* What a mover would learn of the city only after living there, before
+					    the figures, as on a community's page (phase1396; owner 2026-12-28,
+					    of a city's page printing its Facts: 「好」). */}
+					{data.facts && (
+						<FactsBlock name={data.name} slug={data.slug} facts={data.facts} />
 					)}
 
 					{/* Two across; the fifth stays half the row, at the left. */}
