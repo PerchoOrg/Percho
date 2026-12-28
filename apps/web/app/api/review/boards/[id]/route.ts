@@ -5,7 +5,7 @@
  * phase1049), take facts off the community's page (phase1288), send the film on show back with a note
  * or with its photos changed (phase1404), try the Mac's failed
  * work again, bring a board waiting for photos back to be reviewed, or have a
- * community's lines written again. A community's photos may be put in another
+ * community's lines written again. A board's photos may be put in another
  * order with any of its answers (phase1392). See `lib/review/boards.ts`.
  *
  * Reviewer-gated; the board tables are service-role only, so the write runs

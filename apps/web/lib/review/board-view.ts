@@ -2,6 +2,11 @@
  * What a storyboard shows and who may hold it (phase1032). PURE — shared by
  * the /review pages and the scripts that open boards.
  */
+import type { FilmPart } from '@/lib/cities/chapters';
+import type { FilmKind } from '@/lib/poi/tour-orchestrator/film-kind';
+
+/** What a film's photographs are put under on its board: the kind of place each shows, or the part of a city's or a metro area's film its line is told in. */
+export type ShotGroup = FilmKind | FilmPart;
 
 /**
  * The reasons a reviewer gives for a shot they send back, in two kinds
@@ -122,6 +127,8 @@ export interface BoardGroup {
   say: string | null;
   /** The same in Chinese, for a reviewer who reads in it; left out where nobody wrote it. */
   zh?: string;
+  /** The part of a city's or a metro area's film it is told in. */
+  part?: FilmPart;
   from: number;
   to: number;
 }

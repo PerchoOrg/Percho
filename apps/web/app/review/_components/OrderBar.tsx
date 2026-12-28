@@ -6,14 +6,20 @@ import { useWords } from './lang';
 /** What changing the order did, and what can be done about it. */
 export function OrderBar({
   openingMoved,
+  cardsLeft,
   busy,
+  tellable,
   canTellAgain,
   onTellAgain,
   onUndo,
 }: {
   /** The film opens on a line that was not its first. */
   openingMoved: boolean;
+  /** Number cards whose line has no photo left for them. */
+  cardsLeft: string[];
   busy: boolean;
+  /** Its lines can be written again for an order: a community's film alone. */
+  tellable: boolean;
   /** Not with photos marked: sending those back changes the lines too. */
   canTellAgain: boolean;
   onTellAgain: () => void;
@@ -24,9 +30,16 @@ export function OrderBar({
     <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[9px] border border-green/40 bg-green/5 px-2.5 py-2 text-[13px]">
       <span className="mr-auto">
         {w.moved}
-        {openingMoved ? <b className="text-amber-800"> {w.openingMoved}</b> : null}
+        {openingMoved ? (
+          <b className="text-amber-800">
+            {' '}
+            {w.openingMoved}
+            {tellable ? ` ${w.betterTold}` : ''}
+          </b>
+        ) : null}
+        {cardsLeft.length > 0 ? <b className="text-amber-800"> {w.cardsLeft(cardsLeft)}</b> : null}
       </span>
-      {canTellAgain ? (
+      {tellable && canTellAgain ? (
         <button
           type="button"
           disabled={busy}

@@ -182,10 +182,12 @@ No two consecutive cities share a spine or an opening. Record each film here:
 
 ### 2.2 The chapters (owner 2026-11-16/17: "模块化内容 可以让人自主选择 … 每一个章节可以做得独立一些可以单独拉出来看 … 每个city尽量覆盖")
 
-A city film is told in chapters a viewer can jump to — the card's bar is cut by
-them, the city page (app and web) has a chip for each — because nobody wants all
-of it: one buyer only compares schools across cities. Every line's `chapter` is
-one of these; the list is the same for every city.
+A city film is told in chapters a viewer can jump to — the city page (app and
+web) has a chip for each — because nobody wants all of it: one buyer only
+compares schools across cities. Every line's `chapter` is one of these; the list
+is the same for every city. The CARD does not show them since phase1410 (owner
+2026-12-28: 「不用专门给 City 卡在左侧分几个部分 … 还是做的跟 Community 卡片一样，在底下有
+可以拖动的 Progress Bar」); it did from phase345, on its foot and then on its side.
 
 | `chapter` | Chip | The question it answers | What it always contains | |
 |---|---|---|---|---|
@@ -205,8 +207,9 @@ one of these; the list is the same for every city.
 Never a chapter: safety ("安全数据先不放"), who lives there, places of worship.
 
 **What the viewer sees is five sections, not twelve chapters** (owner 2026-11-17:
-"不要太多太密 大致的划分几个就好"). The card's bar, its row of names and the page
-chips group the chapters (`CITY_FILM_SECTIONS` in `lib/cities/chapters.ts`):
+"不要太多太密 大致的划分几个就好"). The page's chips, and the headings over a
+film's photos on /review, group the chapters (`CITY_FILM_SECTIONS` in
+`lib/cities/chapters.ts`):
 
 | Section | Its chapters |
 |---|---|
@@ -216,14 +219,16 @@ chips group the chapters (`CITY_FILM_SECTIONS` in `lib/cities/chapters.ts`):
 | Commute | `commute` |
 | Life | `daily`, `outdoor`, `downtown`, `events` |
 
-A section is one stretch of the bar, so its chapters sit together in the film —
-the profile check refuses a split section. The sections may come in any order.
+A section's chapters sit together in the film — the profile check refuses a
+split section. The sections may come in any order. A reviewer who moves photos
+or lines on /review is not held to this.
 
-**Every section takes at least 15% of the film** (`MIN_SECTION_SHARE`; the plan
-step refuses a film with a shorter one). The card's bar is a timeline — a dot
-where one section hands over to the next, each name under its own stretch — and
-a name needs room: owner 2026-11-18, "确定一个区间最少时长 不完全均匀可以接受 但是
-某个太短不好看". 15% of the narrowest card (343 pt) is 51 pt, which "Commute" fits
+**Every section takes at least 15% of the film** (`MIN_SECTION_SHARE`). It was
+the room a section's name needed on the card's bar, so since phase1410 the plan
+step holds a short section's pictures longer, as before, and only says what is
+still short: it refuses no film for it. The card's bar was a timeline — a dot
+where one section handed over to the next, each name under its own stretch —
+owner 2026-11-18, "确定一个区间最少时长 不完全均匀可以接受 但是某个太短不好看". 15% of the narrowest card (343 pt) is 51 pt, which "Commute" fits
 at 85% of full size; Alpharetta's first cut had Homes at 9% and Commute at 8% and
 the names collided. In a 1:55 film that is about 17 s a section, so Homes and
 Commute are two lines each, not one: value and trend, then rent and income;
@@ -238,21 +243,8 @@ profile that breaks the first four; `pnpm city:profile <slug> --check`):
 - the four required chapters are there, and the film opens on the overview;
 - a `signature` chapter has its name in `film.signature`;
 - a chapter's first sentence stands on its own — no "it also had…", no pronoun
-  reaching back into the chapter before; the card prints "CITY · <chapter>";
+  reaching back into the chapter before;
 - at least two shots, and its own callouts;
-- on the card every SECTION's name is visible without a touch (owner 2026-11-17:
-  "如果不点击下面的进度条章节名不自己显示 我怎么知道有哪些章节呢？") — a band across
-  the card's foot, edge to edge, that is a timeline: one line along its top edge
-  is the film's progress, a dot marks where each section hands over to the next,
-  and each name sits under its own stretch, the playing one lit; a tap starts a
-  section, a drag scrubs; nothing moves inside a word (his picks of the demos at
-  `/demos/city-card-bottom-v3/` and `/demos/city-card-band-dots-v1/`, 2026-11-18);
-  — **since phase360 the timeline runs down the card's RIGHT edge** (his pick of
-  `/demos/city-card-right-rail-v1/`, 2026-11-20: the band across the foot had
-  gone stale): the line fills top to bottom, a dot at each handover, each name
-  level beside its own stretch; tap to start a part, slide along it to scrub.
-  Keep a callout's label inside the left 75% of the frame — the rail's words
-  begin at about 78%;
 - the four required chapters say the same KIND of thing in every city, so one
   city's Schools can be watched against another's.
 
@@ -308,9 +300,10 @@ seedance 比如第一个 总体不要超过三个就好".
 - **Place names are drawn by the card**, top-left, not burned into the film — and
   only for a real named place. No pill on maps, streets, skylines, art, or the
   opening aerial (the card already shows the city's name).
-- Figures sit in the band the card leaves free: **55–69 % of the frame height**.
-  The card draws its pill and controls over the top 8 % and its name, link and
-  progress bar from ~84 % down.
+- Figures sit in the band the card leaves free, ending at **77 % of the frame
+  height**, from the card's left margin to a little past the middle (`LEFT_EDGE`,
+  `RIGHT_EDGE` in `callouts.py`). The card draws its pill and controls over the
+  top 8 % and its words and progress bar from ~84 % down.
 
 **Facts**
 - Every figure has a named source and year; rankings only where a publisher

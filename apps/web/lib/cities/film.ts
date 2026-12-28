@@ -399,10 +399,12 @@ export function buildCityFilm(input: {
     }
   }
 
-  // Every section long enough to carry its name on the card's bar. Only for a
-  // film written in chapters throughout — an older script has no sections.
+  // A section still short of its share is said, not refused: the share was the
+  // room its name needed on the card's bar, and the card has drawn none since
+  // phase1410. Only for a film written in chapters throughout — an older script
+  // has no sections.
   if (problems.length === 0 && lines.every((l) => l.chapter)) {
-    problems.push(
+    warnings.push(
       ...shortSections(
         segments.map((s, i) => ({ chapter: lines[i]?.chapter, seconds: s.endS - s.startS })),
       ),

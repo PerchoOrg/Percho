@@ -66,8 +66,9 @@ def test_arrived_callout_stays_in_the_band_the_card_leaves_the_film(name, specs)
     box = img.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
     assert box is not None, "the callout drew nothing"
     left, top, right, bottom = box
-    # A city card's rail of parts runs down the left edge (phase581).
-    assert left >= W * (LEFT_EDGE - 0.02), f"{name} runs under the card's rail: {box}"
+    # From the margin of the card's own words, not from the middle (phase1410).
+    assert left >= W * (LEFT_EDGE - 0.02), f"{name} runs off the side: {box}"
+    assert left <= W * 0.12, f"{name} stands in the middle of the picture: {box}"
     assert right <= W * (RIGHT_EDGE + 0.005), f"{name} runs off the side: {box}"
     # The card draws its place pill and controls over the top 8% of the film,
     # and its eyebrow, name, link and progress bar from ~84% down.

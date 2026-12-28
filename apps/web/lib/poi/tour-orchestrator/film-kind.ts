@@ -153,10 +153,10 @@ export function regroup<T>(shots: readonly T[], of: (shot: T) => Placed): T[] {
 }
 
 /** The parts a film falls into: each run of one kind, by its first and last picture from 0. */
-export function partsOf(
-  kinds: readonly (FilmKind | undefined)[],
-): Array<{ kind: FilmKind; start: number; end: number }> {
-  const out: Array<{ kind: FilmKind; start: number; end: number }> = [];
+export function partsOf<K extends string = FilmKind>(
+  kinds: readonly (K | undefined)[],
+): Array<{ kind: K; start: number; end: number }> {
+  const out: Array<{ kind: K; start: number; end: number }> = [];
   kinds.forEach((kind, i) => {
     if (!kind) return;
     const last = out.at(-1);
@@ -171,10 +171,10 @@ export function partsOf(
  * the head and again at the foot if it likes. A film that is not goes from
  * one kind to another and back, and nothing can be asked of its parts.
  */
-export function inParts(kinds: readonly (FilmKind | undefined)[]): boolean {
+export function inParts(kinds: readonly (string | undefined)[]): boolean {
   if (kinds.length === 0 || kinds.some((k) => !k)) return false;
   const parts = partsOf(kinds);
-  const seen = new Set<FilmKind>();
+  const seen = new Set<string>();
   return parts.every((part, i) => {
     const again = seen.has(part.kind);
     seen.add(part.kind);

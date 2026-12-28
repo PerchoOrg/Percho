@@ -313,6 +313,22 @@ describe('buildCityFilm', () => {
     ]);
   });
 
+  it('says a section that is still short of its share, and cuts the film all the same', () => {
+    const long = Array.from({ length: 60 }, () => 'word').join(' ');
+    const film = buildCityFilm({
+      profile: profileOf([
+        { say: long, chapter: 'overview', shots: [{ photo: 'aaaaaaaa' }] },
+        { say: 'Four schools.', chapter: 'schools', shots: [{ photo: 'bbbbbbbb' }] },
+        { say: long, chapter: 'homes', shots: [{ photo: 'eeeeeeee' }] },
+        { say: long, chapter: 'commute', shots: [{ photo: 'ffffffff' }] },
+      ]),
+      photos,
+    });
+    expect(film.problems).toEqual([]);
+    expect(film.warnings.join()).toMatch(/"Schools" section runs/);
+    expect(film.shots).toHaveLength(4);
+  });
+
   it("gives the signature chapter's shots the city's own name for it", () => {
     const profile = profileOf([
       { say: eight, chapter: 'overview', shots: [{ photo: 'aaaaaaaa' }] },

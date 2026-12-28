@@ -196,32 +196,3 @@ export function tourGroupProgress(
   }
   return out;
 }
-
-/** One chapter of a city film on the card's progress bar. */
-export interface TourChapter {
-  key: string;
-  label: string;
-  /** 0..1 — where the chapter ENDS. */
-  endFraction: number;
-}
-
-/**
- * A city film's chapters, in film order: consecutive segments of one chapter
- * become one stretch of the bar (owner 2026-11-16: "可视化视频进度 模块化内容
- * 可以让人自主选择"). A chapter the film returns to later is a second stretch —
- * the bar is a timeline, so it never reorders.
- *
- * Empty unless EVERY segment belongs to a named chapter: a bar that is part
- * chapters and part unnamed gaps would promise a jump it cannot label.
- */
-export function buildTourChapters(segments: readonly TourSegment[]): TourChapter[] {
-  const out: TourChapter[] = [];
-  for (const seg of segments) {
-    const label = seg.bucket ? (seg.bucketLabel ?? bucketLabel(seg.bucket)) : null;
-    if (!seg.bucket || !label) return [];
-    const last = out[out.length - 1];
-    if (last && last.key === seg.bucket) last.endFraction = seg.endFraction;
-    else out.push({ key: seg.bucket, label, endFraction: seg.endFraction });
-  }
-  return out;
-}

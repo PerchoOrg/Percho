@@ -6,7 +6,7 @@ import { MARK_REASONS } from '@/lib/review/board-view';
 import { z } from 'zod';
 
 /**
- * A community board's photographs as the reviewer put them (`lib/review/order.ts`):
+ * A board's photographs as the reviewer put them (`lib/review/order.ts`):
  * its lines in order, each with the photographs under it. The marks' positions
  * are in this order.
  */

@@ -59,14 +59,15 @@ COUNT_REST_S = 2.4
 #: capped by a short screen crops the film's top and bottom, which brings a
 #: figure nearer the name: at 0.77 a 480 pt card still has about 17 pt between.
 FIGURE_BOTTOM = 0.77
-#: Nothing starts left of this: a city card names its parts down its LEFT edge
-#: (phase581; the right edge from phase360 until then), the words ending at
-#: about 23% of the width.
-LEFT_EDGE = 0.26
-#: Nor reaches past this: Explore and the deck are round buttons at the card's
-#: lower right (phase580), from about 78% across. Half the frame's width, so a
-#: long figure is set smaller than it was — less of the picture under it.
-RIGHT_EDGE = 0.76
+#: Nothing starts left of this: the margin of the words on the card's own foot.
+#: It was 0.26 from phase581 to phase1410, clear of a city card's named parts
+#: down its left edge, which put a figure in the middle of the picture (owner
+#: 2026-12-28: 「在左侧分几个部分，字幕就会在视频的中间遮挡画面，这样不好」).
+LEFT_EDGE = 0.085
+#: Nor reaches past this: half the frame's width, so a long figure is set
+#: smaller — less of the picture under it (phase590) — and well clear of Explore
+#: and the deck, round buttons at the card's lower right from about 78% across.
+RIGHT_EDGE = 0.585
 
 WHITE = (255, 255, 255)
 AMBER = (240, 169, 75)  # `accentOnCard` in apps/mobile/theme/tokens.ts

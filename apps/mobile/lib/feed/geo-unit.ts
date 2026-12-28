@@ -56,12 +56,6 @@ export interface GeoUnit {
 		lat?: number;
 		lng?: number;
 	}[];
-	/**
-	 * The film's chapters, in film order — `name` is the chapter's label
-	 * ("Schools"). When present the card's bar is cut by chapter instead of by
-	 * place, so a viewer can jump to the part they came for (phase345).
-	 */
-	tourChapters?: readonly { name: string; endFraction: number }[];
 	/** The film's subtitles (phase990); absent when it has none. */
 	subtitles?: readonly FilmSubtitle[];
 	/** Who took each Google photo, credited on the frame's lower right (phase1067). */

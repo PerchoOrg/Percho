@@ -17,8 +17,9 @@ import type { CityFilmChapter, CityFilmLine } from '@/lib/zod/city-profile';
 /**
  * The few SECTIONS a viewer navigates by (phase348). Twelve chapters is how a
  * film is WRITTEN; eleven names on a phone card is a wall — owner 2026-11-17:
- * "不要太多太密 大致的划分几个就好". So the card's bar, its row of names and the
- * city page's chips show these five, each a run of chapters.
+ * "不要太多太密 大致的划分几个就好". So the city page's chips show these five,
+ * each a run of chapters, and /review heads a film's photographs by them. The
+ * card did too until phase1410.
  */
 export const CITY_FILM_SECTIONS = [
   {
@@ -68,11 +69,15 @@ export const AREA_FILM_CHAPTERS = AREA_FILM_SECTIONS.map((s) => s.chapters[0]);
  * A name needs room: 15% of the narrowest card (343 pt) is 51 pt, which the
  * longest name, "Commute", fits at a point under full size. Below that the
  * names collide — Alpharetta's Homes was 9% and Commute 8%.
+ *
+ * The card has drawn no sections since phase1410, so a film is no longer
+ * refused for one that is short (`buildCityFilm`): it is held longer as before,
+ * and what is still short is a note.
  */
 export const MIN_SECTION_SHARE = 0.15;
 
 /**
- * The sections that take less of the film than a section may, as problems.
+ * The sections that take less of the film than a section may, a line each.
  * `parts` is the film in order: each line's chapter and how long it runs.
  */
 export function shortSections(
@@ -90,7 +95,7 @@ export function shortSections(
     .filter(([, seconds]) => seconds / total < MIN_SECTION_SHARE)
     .map(
       ([label, seconds]) =>
-        `the "${label}" section runs ${Math.round(seconds)}s, ${Math.round((seconds / total) * 100)}% of the film — a section needs ${Math.round(MIN_SECTION_SHARE * 100)}% (about ${need}s here) so its name fits under its stretch of the bar; give it another line, or shorten the others`,
+        `the "${label}" section runs ${Math.round(seconds)}s, ${Math.round((seconds / total) * 100)}% of the film, under ${Math.round(MIN_SECTION_SHARE * 100)}% (about ${need}s here)`,
     );
 }
 
@@ -137,8 +142,11 @@ export function sectionStretch(
   return out;
 }
 
+/** A part of a city's film, or of a metro area's: its section's key. */
+export type FilmPart = (typeof CITY_FILM_SECTIONS | typeof AREA_FILM_SECTIONS)[number]['key'];
+
 /** The section a chapter belongs to; null for a key that is not a chapter. */
-export function sectionOf(chapter: string): { key: string; label: string } | null {
+export function sectionOf(chapter: string): { key: FilmPart; label: string } | null {
   const section = [...CITY_FILM_SECTIONS, ...AREA_FILM_SECTIONS].find((s) =>
     (s.chapters as readonly string[]).includes(chapter),
   );

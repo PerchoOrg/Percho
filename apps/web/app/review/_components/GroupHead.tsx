@@ -1,9 +1,10 @@
 'use client';
 
 /**
- * The name of a kind over its photos (phase1395; owner 2026-12-28:
- * 「同一个组别的照片能不能也显示组名出来便于review」), across the whole row, on a
- * board whose photos came put together by kind.
+ * The name of a group over its photos (phase1395; owner 2026-12-28:
+ * 「同一个组别的照片能不能也显示组名出来便于review」), across the whole row: on a
+ * community's board whose photos came put together by kind, and on a city's or
+ * a metro area's, by the parts its film is told in (phase1410).
  */
 import type { BoardShot } from '@/lib/review/boards';
 import { useWords } from './lang';

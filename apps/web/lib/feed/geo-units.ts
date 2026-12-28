@@ -66,8 +66,6 @@ export interface GeoUnitDTO {
   videoUrl?: string;
   citySlug?: string;
   tourSegments?: Array<{ name: string; endFraction: number }>;
-  /** The film's chapters, for the card's progress bar: `name` is the chapter's label (phase345). */
-  tourChapters?: Array<{ name: string; endFraction: number }>;
   /** The film's subtitles (phase990); absent when it has none. */
   subtitles?: FilmSubtitle[];
   /** The place line and figures the phone prints under a filmed city's card (phase378). */

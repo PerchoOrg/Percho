@@ -18,6 +18,7 @@ import {
   type DropAt,
   type Order,
   arranged,
+  lineMax,
   movable,
   movePhoto,
   orderOf,
@@ -91,14 +92,22 @@ export function PhotoGrid({
   const view = arranged(board, placedNow);
   const shown = view.shots.filter((s) => !only || only.has(s.was));
   const canMove = mine && !busy && movable(board);
+  const most = lineMax(board);
   const drag = useDragPhotos(
-    canMove ? (photo: string, to: DropAt) => onOrder(movePhoto(placedNow, photo, to)) : undefined,
+    canMove
+      ? (photo: string, to: DropAt) => onOrder(movePhoto(placedNow, photo, to, most))
+      : undefined,
   );
+  /** Whether the photo being dragged would go where the pointer is: not under a line that has all it may hold. */
+  const lands =
+    drag.dragging !== null &&
+    drag.over !== null &&
+    movePhoto(placedNow, drag.dragging, drag.over, most) !== placedNow;
   const line = (n: number) => {
     const g = view.groups.find((g) => n >= g.from && n <= g.to);
     return g?.zh ?? g?.say;
   };
-  // Of what is shown: with some of its photos out of sight a kind is as many as can be seen.
+  // Of what is shown: with some of its photos out of sight a group is as many as can be seen.
   const heads = board.byKind ? runsOf(shown) : null;
   return (
     <>
@@ -106,7 +115,9 @@ export function PhotoGrid({
         {order && mine ? (
           <OrderBar
             openingMoved={order[0]?.line !== 0}
+            cardsLeft={view.left}
             busy={busy}
+            tellable={board.kind === 'community'}
             canTellAgain={marks.size === 0}
             onTellAgain={onTellAgain}
             onUndo={() => onOrder(came)}
@@ -123,7 +134,7 @@ export function PhotoGrid({
                 {...drag.photoProps(s.photoId)}
                 className={`group relative ${drag.dragging === s.photoId ? 'opacity-30' : ''}`}
               >
-                {drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
+                {lands && drag.over?.photo === s.photoId ? <DropBar side={drag.over.side} /> : null}
                 <Photo
                   shot={s}
                   line={line(s.n)}
@@ -135,7 +146,9 @@ export function PhotoGrid({
                   }
                   onOpen={() => setAt(s.n)}
                   onFirst={
-                    canMove && s.n > 1 ? () => onOrder(putFirst(placedNow, s.photoId)) : undefined
+                    canMove && s.n > 1
+                      ? () => onOrder(putFirst(placedNow, s.photoId, most))
+                      : undefined
                   }
                   group={heads ? null : s.group}
                 />
@@ -155,7 +168,7 @@ export function PhotoGrid({
           onFirst={
             canMove
               ? (photo) => {
-                  onOrder(putFirst(placedNow, photo));
+                  onOrder(putFirst(placedNow, photo, most));
                   setAt(null);
                 }
               : undefined
@@ -189,7 +202,7 @@ function Photo({
   onOpen: () => void;
   /** Makes it the film's first; left out for the one that is, and where photos do not move. */
   onFirst: (() => void) | undefined;
-  /** Its kind, said on the photo where the photos are not headed by kind. */
+  /** Its group, said on the photo where the photos are not headed by group. */
   group: BoardShot['group'];
 }) {
   const w = useWords();
@@ -223,6 +236,11 @@ function Photo({
             {isNew ? <b className="font-semibold text-red-700"> · {w.isNew}</b> : null}
             {shot.flagBad && shot.flag ? (
               <span className="block text-red-700">{w.term(shot.flag)}</span>
+            ) : null}
+            {shot.card ? (
+              <span className="my-0.5 block w-fit rounded bg-green/10 px-1 text-green">
+                {shot.card}
+              </span>
             ) : null}
             {line ? <span className="line-clamp-4 font-serif">{line}</span> : null}
           </span>

@@ -1,8 +1,12 @@
+import { filmScriptSchema } from '@/lib/cities/film-draft';
 import { describe, expect, it } from 'vitest';
 import {
+  CITY_LINE_MAX,
   type Order,
   arranged,
+  cardsOver,
   isOrderOf,
+  lineMax,
   movable,
   movePhoto,
   orderKey,
@@ -104,10 +108,82 @@ describe('a board in the order it was put', () => {
     ).toBe(false);
   });
 
-  it('is for a community’s board, and for one that still shows its film', () => {
+  it('is for a board that still shows its film', () => {
     expect(movable(board)).toBe(true);
-    expect(movable({ ...board, kind: 'city' })).toBe(false);
     expect(movable({ ...board, stale: true })).toBe(false);
+  });
+});
+
+describe('a city’s board', () => {
+  const city = {
+    ...board,
+    kind: 'city',
+    shots: board.shots.map((s) => ({
+      ...s,
+      card: s.photoId === 'homes' ? '71% · own' : s.photoId === 'gate' ? '$350,600 · value' : null,
+      group: 'homes' as const,
+    })),
+    groups: board.groups.map((g, i) => ({
+      ...g,
+      part: (['homes', 'schools', 'life'] as const)[i],
+    })),
+  };
+  const view = (o: Order) =>
+    arranged(city, o).shots.map((s) => `${s.photoId} ${s.group} ${s.card ?? '-'}`);
+
+  it('puts a moved photo in the part of the film it landed in, and leaves the cards with their words', () => {
+    expect(view(movePhoto(order, 'park', { photo: 'gate', side: 'before' }))).toEqual([
+      'park homes $350,600 · value',
+      'gate homes 71% · own',
+      'homes homes -',
+      'school schools -',
+      'trail life -',
+      'pond life -',
+    ]);
+    expect(view(movePhoto(order, 'gate', { photo: 'homes', side: 'after' })).slice(0, 2)).toEqual([
+      'homes homes $350,600 · value',
+      'gate homes 71% · own',
+    ]);
+  });
+
+  it('says which card has no photo left', () => {
+    const o = movePhoto(order, 'gate', { photo: 'pond', side: 'after' });
+    expect(view(o)[0]).toBe('homes homes $350,600 · value');
+    expect(arranged(city, o).left).toEqual(['71% · own']);
+    expect(arranged(city, order).left).toEqual([]);
+  });
+
+  it('puts no fifth photo under a line, which is what its script holds', () => {
+    const most = lineMax(city);
+    expect(most).toBe(CITY_LINE_MAX);
+    const four = movePhoto(order, 'gate', { photo: 'park', side: 'before' }, most);
+    expect(four[2]?.photos).toHaveLength(4);
+    expect(movePhoto(four, 'homes', { photo: 'park', side: 'before' }, most)).not.toBe(four);
+    const three = { line: 0, photos: ['a', 'b'] };
+    const full = [three, { line: 1, photos: ['c', 'd', 'e', 'f'] }];
+    expect(movePhoto(full, 'a', { photo: 'c', side: 'before' }, most)).toBe(full);
+    expect(movePhoto(full, 'a', { photo: 'c', side: 'before' }, lineMax(board))).not.toBe(full);
+    const script = (n: number) => ({
+      lines: Array.from({ length: 4 }, () => ({
+        say: 'A line.',
+        shots: Array.from({ length: n }, () => ({ photo: '0123abcd' })),
+      })),
+    });
+    expect(filmScriptSchema.safeParse(script(CITY_LINE_MAX)).success).toBe(true);
+    expect(filmScriptSchema.safeParse(script(CITY_LINE_MAX + 1)).success).toBe(false);
+  });
+});
+
+describe('a line’s number cards over the photos it has now', () => {
+  it('keep their order and their place in the line’s time', () => {
+    expect(cardsOver(['a', 'b'], 2).on).toEqual(['a', 'b']);
+    expect(cardsOver(['a', 'b'], 3).on).toEqual(['a', 'b', null]);
+    expect(cardsOver([null, 'b'], 4).on).toEqual([null, null, 'b', null]);
+    expect(cardsOver([null, null, 'c'], 2).on).toEqual([null, 'c']);
+    expect(cardsOver(['a', null, 'c'], 2).on).toEqual(['a', 'c']);
+    expect(cardsOver([null, 'b', 'c'], 2)).toEqual({ on: ['b', 'c'], left: [] });
+    expect(cardsOver(['a', 'b', 'c'], 2)).toEqual({ on: ['a', 'b'], left: ['c'] });
+    expect(cardsOver([null, 'b'], 1)).toEqual({ on: ['b'], left: [] });
   });
 });
 
