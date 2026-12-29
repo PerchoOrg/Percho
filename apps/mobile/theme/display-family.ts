@@ -8,3 +8,5 @@
  * tests load with no React Native (`typography.ts` has the long version).
  */
 export const DISPLAY_FAMILY = "New York" as const;
+/** How wide a subtitle is drawn, against the table in `lib/feed/subtitles.ts`. */
+export const SUBTITLE_WIDTH = 1;

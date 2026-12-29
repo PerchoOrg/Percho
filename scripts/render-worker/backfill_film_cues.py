@@ -17,9 +17,13 @@ Usage (from the repo root, with the render venv):
     python3 scripts/render-worker/backfill_film_cues.py <table> <assembly-id> [...]
     python3 scripts/render-worker/backfill_film_cues.py <table> <assembly-id> --apply
     python3 scripts/render-worker/backfill_film_cues.py <table> --playing [--apply]
+    python3 scripts/render-worker/backfill_film_cues.py <table> --playing --extras [--apply]
 
 <table> is tour_assemblies or city_tour_assemblies. `--playing` takes the cut
 each community or city plays (its newest ready cut of Percho's own).
+`--extras` keeps the cues a film has and adds where a sentence starts and the
+script's commas (phase1451), hearing nothing; a film whose lines would be cut
+otherwise now is cut again as above.
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import worker  # noqa: E402  (loads .env.local)
-from captions import film_narration, line_cues  # noqa: E402
+from captions import film_narration, line_cues, with_extras  # noqa: E402
 from narration_timing import narration_line_path, pace_tempo, plan_narration_starts  # noqa: E402
 from xfade import crossfade_total  # noqa: E402
 
@@ -142,6 +146,21 @@ def backfill(table: str, row: dict[str, Any], apply: bool) -> bool:
     return True
 
 
+def add_extras(table: str, row: dict[str, Any], apply: bool) -> bool:
+    narration = row.get("narration") or {}
+    had = narration.get("cues") or []
+    if not had:
+        print(f"{table} {row['id']}: skipped — no subtitles")
+        return False
+    texts = [s.get("text") or "" for s in narration.get("segments") or []]
+    cues = with_extras(texts, had)
+    if cues is None:
+        return backfill(table, row, apply)
+    if apply and cues != had:
+        worker.sb_patch(table, {"id": f"eq.{row['id']}"}, {"narration": film_narration(narration, cues)})
+    return True
+
+
 def playing(table: str) -> list[dict[str, Any]]:
     """Each community's or city's newest ready cut of Percho's own."""
     owner = "city_id" if table == "city_tour_assemblies" else "community_id"
@@ -169,6 +188,7 @@ def main() -> None:
     ap.add_argument("table", choices=["tour_assemblies", "city_tour_assemblies"])
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--playing", action="store_true")
+    ap.add_argument("--extras", action="store_true")
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
     extra = "" if args.table == "city_tour_assemblies" else ",agent_film_id"
@@ -181,7 +201,8 @@ def main() -> None:
                 "id": f"eq.{i}",
             })
         ]
-    done = sum(backfill(args.table, r, args.apply) for r in rows)
+    give = add_extras if args.extras else backfill
+    done = sum(give(args.table, r, args.apply) for r in rows)
     print(f"{done}/{len(rows)} film(s) {'given' if args.apply else 'would get'} subtitles")
 
 

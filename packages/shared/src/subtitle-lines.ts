@@ -48,6 +48,8 @@ const NAME = 0.3;
 const SMALL_WORD = 0.12;
 const FIGURE_FIRST = 0.25;
 const LONE_REMAINDER = 0.12;
+/** Where the script has a comma, the cutter's own `_PAUSE_SAVING`. */
+const PAUSE = -0.01;
 
 /** Ends in a digit: "2.0," is done with, "1.9" waits for its "miles". */
 const FIGURE = /^[$≈~]?\d(?:[\d.,]*\d)?[KMB]?$/;
@@ -65,7 +67,7 @@ function pieces(lines: readonly SpokenLine[]): Piece[] {
     for (const w of words) {
       const start = from + ((to - from) * at) / length;
       at += w.length;
-      if (w === '' ) continue;
+      if (w === '') continue;
       if (w === BREAK || /^\s+$/.test(w)) {
         glue = w === BREAK ? '' : ' ';
         continue;
@@ -83,6 +85,7 @@ function pieces(lines: readonly SpokenLine[]): Piece[] {
           from: start,
           cost:
             (first ? 0 : INSIDE) +
+            (last.endsWith(',') ? PAUSE : 0) +
             (CAPITAL.test(last) && CAPITAL.test(w) && !first ? NAME : 0) +
             (/^\d/.test(w) ? FIGURE_FIRST : 0) +
             (SMALL.test(last) ? SMALL_WORD : 0),
@@ -114,7 +117,9 @@ export function fillLines(
     all
       .slice(i, j)
       .map((p, k) => (k === 0 ? p.text : p.glue + p.text))
-      .join('');
+      .join('')
+      // The change of line is the pause.
+      .replace(/,$/, '');
   // best[i]: the least cost of laying the pieces from i on, and where the first line of that ends.
   const best: { cost: number; next: number }[] = Array(all.length + 1);
   best[all.length] = { cost: 0, next: all.length };
