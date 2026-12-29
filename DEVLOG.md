@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:46 UTC — phase1441: an area film opens as a local would say it, and its photographs are an area's, not a neighbourhood's (`area.script` v7)
+
+**Objective**: the owner on Greater Atlanta's board v9. Of its first line ("Of 6.5 million people who call Atlanta home, only 530,000 live inside city limits."): 「没有之前那版的好 就是住这的人。。。」 — he means phase1433's "When someone says they live in Atlanta, they might live nowhere near this skyline." And of its pictures: 「都会区和community不一样 最好不要有那种市场里几个人那种过于生活化的照片」.
+
+**Actions** (`area-script.ts`, the prompt):
+- Line one is what an outsider gets wrong, said over the opening view as a local would say it to a visitor, with NO figure; the two figures that prove it begin line two.
+- The photographs: "Show the place LIVED IN" (a market with people at the stalls, children in a fountain) was written for this film from the community's rule and is the reverse of what he asks. Now: an area is seen from further back — a skyline, a view from the air, a whole street or square, a full stadium, a station with its train; of two that fit, the wide view; never a close picture of a few people at a stall, at a table, in a classroom or on a playground, nor a room where the place has a picture from outside.
+
+**Other levels**: a community's and a city's film keep "photos show life" (his 2026-12-19 word, for them).
+
+**Issue, mine**: phase1438's log-only merge went to main after a `pnpm check` that had failed on `rank.test.ts`'s timing (the Mac was rendering) — my command read the status of the `echo` after it, not of the check. No code was in that merge; the check is now the command's own condition, run again once on that one flake.
+
 ## 2026-12-29 07:31 UTC — phase1440: ten more cities' films by the floating 15%, a board each on /review; Milton told twice, the first time without its Facts
 
 **Objective**: owner 2026-12-28: 「跑10个」, after phase1437.
