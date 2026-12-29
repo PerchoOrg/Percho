@@ -71,6 +71,18 @@ def test_every_claimed_assembly_table_is_reclaimed():
         assert f'"{table}"' in block
 
 
+def test_an_enhancement_is_taken_back_too():
+    # Fifteen photos sat in 'processing' after the restart of 2026-12-29, and a
+    # community's run waits for its photos. The claim has to write the clock the
+    # reclaim reads, or nothing would ever be old enough.
+    src = WORKER.read_text()
+    claim = src[src.index("def claim_enhance_job"): src.index("def process_enhance_job")]
+    assert '"enhanced_status": "processing", "enhanced_at": _now_iso()' in claim
+    reclaim = src[src.index("def reclaim_stale_jobs"): src.index("CPU_ONLY =")]
+    assert "for table in ENHANCE_TABLES" in reclaim
+    assert '"enhanced_at": f"lt.{cutoff}"' in reclaim
+
+
 def test_generated_videos_is_excluded():
     # It has no updated_at — creation is its only clock — so "stuck for 30
     # minutes" cannot be asked of it without a schema change.

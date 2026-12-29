@@ -150,6 +150,8 @@ export function recordPlaces(method: string): void {
 
 const JSON_TIMEOUT_MS = 20_000;
 const MEDIA_TIMEOUT_MS = 60_000;
+/** Between the tries of a photo Google refuses for now: 75 s or more in all. */
+const PHOTO_WAITS_S = [5, 10, 20, 40];
 
 const NEARBY_FIELD_MASK = [
   'places.id',
@@ -393,10 +395,20 @@ export async function fetchPhotoBinary(
 
   const url = `${PLACES_BASE}/${photoName}/media?${params.toString()}`;
   recordPlaces('GetPhotoMedia');
-  const res = await fetch(url, {
-    headers: { 'X-Goog-Api-Key': apiKey() },
-    signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),
-  });
+  const ask = () =>
+    fetch(url, {
+      headers: { 'X-Goog-Api-Key': apiKey() },
+      signal: AbortSignal.timeout(MEDIA_TIMEOUT_MS),
+    });
+  let res = await ask();
+  // Its limit is by the minute, and a photo refused was never fetched again:
+  // two area films at once lost fourteen (2026-12-28). Asked again until the
+  // minute has turned (phase1474).
+  for (const seconds of PHOTO_WAITS_S) {
+    if (res.status !== 429) break;
+    await new Promise((r) => setTimeout(r, seconds * (1000 + Math.random() * 500)));
+    res = await ask();
+  }
 
   if (!res.ok) {
     const err = await res.text();

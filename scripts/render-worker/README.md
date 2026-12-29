@@ -43,6 +43,8 @@ page → `POST /api/listings/[id]/generate-tour` inserts a placeholder
   Without either piece it silently falls back to FSRCNN_x2 and keeps working;
   `enhance.py --self-check` prints which backend is live.
   `ENHANCE_THREADS` overrides the intra-op thread count (defaults to all cores).
+  CoreML's compiled copy of the net is kept in `~/.cache/percho-coreml` (128 MB,
+  made again if deleted); without it every photo wrote its own.
 - Repo checked out at `~/Percho` with `.env.local` containing
   `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
   `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`.

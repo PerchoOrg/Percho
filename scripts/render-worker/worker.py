@@ -1167,7 +1167,8 @@ def claim_enhance_job() -> tuple[str, list[dict[str, Any]]] | None:
             if sb_patch(
                 table,
                 {"id": f"eq.{row['id']}", "enhanced_status": "eq.queued"},
-                {"enhanced_status": "processing"},
+                # The clock `reclaim_stale_jobs` reads; the finish writes it again.
+                {"enhanced_status": "processing", "enhanced_at": _now_iso()},
             ):
                 claimed.append(row)
         if claimed:
@@ -2763,6 +2764,19 @@ def reclaim_stale_jobs() -> None:
                     f"[reclaim] {table}: {len(rows)} stale {stuck} row(s) -> {restore}",
                     flush=True,
                 )
+        except Exception:
+            traceback.print_exc()
+    # A photo's enhancement too (phase1474): the restart of 2026-12-29 left
+    # fifteen in 'processing', and a run waits for its photos.
+    for table in ENHANCE_TABLES:
+        try:
+            rows = sb_patch(
+                table,
+                {"enhanced_status": "eq.processing", "enhanced_at": f"lt.{cutoff}"},
+                {"enhanced_status": "queued"},
+            )
+            if rows:
+                print(f"[reclaim] {table}: {len(rows)} stale enhancement(s) -> queued", flush=True)
         except Exception:
             traceback.print_exc()
 

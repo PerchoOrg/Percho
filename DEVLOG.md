@@ -29,6 +29,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 22:48 UTC — phase1474: batches made faster — 24 boards at once, photos judged before they are enlarged, eight films at a time, one CoreML model kept; on a branch, for the owner's look
+
+**Objective**: his goal is the whole of KW North Atlanta's list (603 names). His word on the plan: 「按照你的新方案把这四处先改了，改好之后让我 review 完了开始做调研」. Not merged, no worker started again: he looks first.
+
+**Actions**:
+- **Boards, 24 at once** (`run-community-batch.ts`; six before, `--api-parallel` still sets another number; a city's stay two). Past the first six, one more every 20 s. A board opens on /review as its plan lands, not when the last of the batch has.
+- **Judged first, enlarged after** (`store-photo.ts`): the photos of a community's site, a school's, a city's, Commons and FMLS are stored without a place in the enhance queue; `tag` queues what its filter keeps, as it has for Google's since phase524. Every order of steps that stores photos has `tag` after it (community, city, area).
+- **Films, eight at a time** (`BOARD_PARALLEL` in `mac-report.ts`, five before; the page's own copy of the number with it).
+- **One CoreML model kept** (`enhance.py`, `~/.cache/percho-coreml`, 128 MB): the first process compiles it under a lock, the others open it; a copy that will not open costs no photo, the net is compiled for that run as before.
+- What 24 at once needed: the run waits for its photos as long as they keep coming and an hour past the last (`settleEnhancements`; 20 minutes in all before); a photo a dead worker held goes back in the queue after half an hour (`reclaim_stale_jobs`; the claim now writes the clock it reads); a photo Google refuses for the minute is asked for again, 75 s in all (`fetchPhotoBinary`).
+
+**Found**:
+- Since 2026-12-24, 24,944 photos of those sources were enlarged and 10,621 of them (43%) were refused; of every photo enlarged, 32%.
+- 82 of the board loop's 357 runs stopped waiting at 20 minutes with photos still in the queue (1 to 36 of them), and `plan` drops what was not enlarged. Renders go before enhancement, so a busy hour of films was enough.
+- The disk was full at 13:17 UTC today: photos failed with "Saving the CoreML model failed" and "No space left on device". Each photo wrote a 64 MB model and its compiled copy.
+- 15 photos have been in `processing` since 13:14–13:26 today, or longer: held by workers that were started again. Their claim wrote no clock, so they are to be queued by hand once this is merged.
+- The free road router, which answers one caller at a time, turned no run away today (110 runs, six at once): its retries are enough.
+
+**Checks**: one photo through the old and the new `enhance.py`: the same bytes; 7.8 s → 6.1 s alone. Six at once on an empty cache: the same bytes, no model in the temp folder. Twelve photos, six at once: 1,630 → 2,063 an hour with the GPU free, no difference (679, 642) while films were being cut. typecheck, lint, unreachable 0; `pnpm test` web 3,451 / mobile 1,674 (the ranking's timing test failed beside the other suites and passed alone); `pnpm test:py` 303.
+
+**Decisions**: 24 is what the enlarging of photos keeps up with (~2,100 an hour, ~37 a community once the refused are left out: ~57 communities), at ~27 minutes a board. Cities stay at two by default; a batch of them can be given a number.
+
+**Remaining**: nothing here has run on a real batch. Twelve films at a time against eight is to be measured when there are passed boards. A film's clips and the photos share the GPU: while films are cut, photos wait.
+
+**Next steps**: his look; then merge, pull into the reference worktree, start the render workers and `mac-report` again by their drain, queue the 15 photos, and begin the research.
+
 ## 2026-12-29 22:12 UTC — phase1473: OTA — metro areas' names on the Search map; 1.3.0 (44) and 1.2.0 (36), narrow
 
 **Owner**: told the map's metro areas were not in the phones' update (phase1472), 「做这个」.
