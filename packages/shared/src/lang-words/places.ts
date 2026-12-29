@@ -422,6 +422,12 @@ export const PLACES: Readonly<Record<string, Said>> = {
   Costs: ['开销', '비용', 'Costos', 'Chi phí'],
   Weather: ['天气', '날씨', 'Clima', 'Thời tiết'],
   'Sources: {x}': ['数据来源：{x}', '출처: {x}', 'Fuentes: {x}', 'Nguồn: {x}'],
+  // Its tiles (phase1465): "5 parts", "47 days" over "at 90°F · 116 wet days a year", "1 fact"
+  '1 part': ['1 个片区', '권역 1곳', '1 zona', '1 khu vực'],
+  '{n} parts': ['{n} 个片区', '권역 {n}곳', '{n} zonas', '{n} khu vực'],
+  '{n} days': ['{n} 天', '{n}일', '{n} días', '{n} ngày'],
+  'at 90°F': ['90°F 以上', '90°F 이상', 'a 90°F o más', 'từ 90°F trở lên'],
+  '1 fact': ['1 条事实', '사실 1개', '1 dato', '1 thông tin'],
   "Couldn't load this neighbourhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
   "What's nearby": ['附近有什么', '주변 정보', 'Qué hay cerca', 'Gần đây có gì'],
 

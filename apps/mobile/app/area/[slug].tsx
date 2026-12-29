@@ -1,12 +1,13 @@
 /**
- * `/area/[slug]` — a metro area: its film, its four figures, where in it to
- * live, and its Facts by group (phase1461).
+ * `/area/[slug]` — a metro area: its film, its Facts, and its tiles — where
+ * in it to live, cost, commute, weather, schools, life (phase1461).
  *
  * The destination of a metro area card's Explore (owner, 2026-12-28:
  * 「现在做都会区的卡片和页面」). Built as the city's page is — the same hero, the
- * same name band, the same heart — over a body of its own
- * (`components/area/AreaBody.tsx`): an area has no tiles and no sheets, and
- * its Facts come in groups.
+ * same name band, the same heart — and, since his 「explore页面需要整体和city
+ * community保持一致」 (2026-12-29), the same body: one block of Facts, tiles
+ * that open sheets, the sources at the foot (`components/area/AreaBody.tsx`).
+ * `?open=<tile>` opens on that tile's sheet, as a city's does.
  *
  * No Map and no Share on the film: the map's marks are cities and
  * communities, and the site has no film page for an area to send.
@@ -39,7 +40,10 @@ import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 export default function AreaScreen() {
-	const { slug } = useLocalSearchParams<{ slug: string }>();
+	const { slug, open } = useLocalSearchParams<{
+		slug: string;
+		open?: string;
+	}>();
 	const insets = useSafeAreaInsets();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there, as a city's page is.
@@ -154,7 +158,7 @@ export default function AreaScreen() {
 						name={data.name}
 						place={where}
 					/>
-					<AreaBody data={data} />
+					<AreaBody data={data} width={width} open={open} />
 				</View>
 			</ScrollView>
 			{status.backing}
