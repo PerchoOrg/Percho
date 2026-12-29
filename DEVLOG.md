@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:31 UTC — phase1440: ten more cities' films by the floating 15%, a board each on /review; Milton told twice, the first time without its Facts
+
+**Objective**: owner 2026-12-28: 「跑10个」, after phase1437.
+
+**Actions**: Milton, Sandy Springs, Powder Springs, Douglasville, Flowery Branch, Cartersville, Snellville, Dawsonville, McDonough and Covington, `script,plan --no-seedance` on a re-telling run and a board each (driver `batch/ten.sh`), 07:04 to 07:26 UTC, no failure.
+
+**What came of them**: Schools 13–19%, Commute 15–16%, Homes 12–19%, Life 28–40%. Photographs held 8 s or more: 6, in three of the ten (8 of 19 before): Flowery Branch 3, Sandy Springs 2, Dawsonville 1; five of the six are a school with one good photograph.
+
+**Issues**
+- **Milton's first (v5) was not told from its Facts.** Its run carried the beats of 2026-12-10 (`step_results.story`), and `script` takes a direction before the Facts. The only one of the 47 with beats. The owner passed it before this was seen, and it is on show (`a4dc3726`). Told again on a run of its own without `story`: v6 on /review, 14 lines, 7 of them a fact.
+- **Sandy Springs' send-back was planned by old code.** The reference checkout was still at `bfd11f6a2`: the wait that was to pull it when the Mac was idle hung on The Georgia Club's board, which stands at `rendering` with an error ("duplicate key … photo_clips_photo_engine_key"). Checked now by `host_commands` with no `done_at`, not by board states; pulled, `mac-report` started again, and Sandy Springs planned again: v11, with his two marks kept.
+
+**Next steps**: his pass of the ten; the 18 cities left on his word. The Georgia Club wants "Try again".
+
 ## 2026-12-29 07:16 UTC — phase1438: Greater Atlanta's board, written and planned the new way — v9 on /review
 
 **Actions**: `pnpm tour greater-atlanta-ga --area --run e2aef11e… --steps script,plan` → re-telling run `856ab9fd`, board `7f731a3a` v9 in review. 14 lines, 29 photographs of 26 places, 113 s, 15 figures (the note fires at one over fourteen; not refused). It opens on Midtown's skyline from Piedmont Park's terrace (1,701 of its own pixels across), then the Beltline; 26 of 29 photographs are 700 pixels or more across once upright, 3 are soft — Lakeside Preserve (324), Waverly Village (480), Virginia-Highland (432), homes whose places have no larger picture. The pair of figures in line one and the two tax rates are a two-row list card; every other card is the figure card as it was.
