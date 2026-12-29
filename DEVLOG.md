@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:13 UTC — phase1451.1: the phone lays the subtitles to its own width, one row, with the script's commas — built, not sent to phones
+
+**Objective**: the owner: 「一行」, 「加」 off v14, after 「按钮下面不留空 字幕右边就是按钮 能不能根据手机实际宽度动态调整呢」 (phases 1446, 1448, 1449).
+
+**Actions**
+- Worker (`captions.py`): a cue also says `starts` (the first line of a sentence) and `punctuated` (its words with the script's commas, where they have any). Its `text` is as it was, so apps on phones and stored translations (found by the lines' text) are not touched. "A hundred and fifty" is 150: it was "100 and 50" in 23 films on show.
+- `backfill_film_cues.py --extras`: adds the two to stored cues, hearing nothing; a film whose lines the figures change is cut again from its kept recordings, as before. A script line the film had no room to say has no cues and is passed over (8 films).
+- Server: `filmSubtitles` passes both on; Chinese lines go out with the breaks allowed between words, which the phone cannot find itself.
+- Phone: `laidSubtitles` (`lib/feed/subtitles.ts`) joins a sentence's lines and fills them to the measured room with `fillLines`, the picks page's own function; `useSubtitles` moved to `lib/lang/use-subtitles.ts`. The width table is the system face's; Android's serif has a factor (`SUBTITLE_WIDTH`); the phone's text size counts. `CommunityFace` keeps 75 clear for the buttons, not 88; `TourHero` has what the switch leaves.
+
+**Decisions**: `fillLines`' weights are left alone: against the demo's own filler it fills 72.5% to 73.5% at 428, and it also lays the picks page. It learned the comma only (a small preference to end there; none shown at a line's end). Chinese keeps its spaces for commas. `fonts.display` ("New York") not drawing on iPhones is left as a question of its own.
+
+**Seen in the simulator** (a 428 pt phone, his size; the branch's bundle in the 1.3.0 build, production's data): Flowery Branch's card says "Older homes surround Main Street" where his capture had "Older homes surround"; Waterhaven's "on one of 4 courts, or play tennis, then join" ends beside the button; the cards in Chinese; both Explore pages beside Photos · Video. Found there: with the drawer (phase1326, on hold) a city's lowest button is "Community", wider than its disc — that card keeps 88.
+
+**Data**: all 679 newest cuts given the two fields (before: `cues-before-1451.json` in the session's scratchpad); only the 24 with the figure put right changed a word or a time, their lines heard within 0.02 s; no script touched. Their four languages asked again on Codex (324k tokens). Live: 676 films on show, every one says where its sentences start.
+
+**Checks**: `pnpm check` green (mobile 1598, web 3388), `pnpm test:py` 297.
+
+**Until an OTA** phones show the lines as they were cut. A film cut by a worker still on the old code has no `starts` and is shown as cut: run `backfill_film_cues.py <table> --playing --extras --apply` after the workers' restart.
+
+**Next steps**: 「ota」 — narrow, on each runtime's own base, which have no drawer: `lib/feed/subtitles.ts`, `lib/lang/films.ts`, `lib/lang/use-subtitles.ts`, `theme/display-family*.ts`, the two components, `packages/shared/src/subtitle*.ts`. RELEASE.md with it.
+
 ## 2026-12-29 09:45 UTC — phase1451: Greater Atlanta cut again without its last photograph; Greater Seattle's board by the same rules — the log
 
 **Greater Atlanta**: `--steps plan,generate,assemble --off-air` on the passed run `7dbc8744` → re-telling run `add61916`, cut `3d23973b` (Stream `665bf6c25f5da9fa58844dd48407a304`), off air. Read against the cut before it: 28 photographs → 27, the one gone the food hall's corridor, the rest the same in the same order; eleven cards, every one a single figure. The last line plays over the Beltline alone, 7.5 s. It was planned from the branch's code while the merge of phase1449 waited on `rank.test.ts`'s timing (load average 67); the merge went in once the check passed, and the reference checkout was pulled so the Mac's own re-plans hold the rule.
