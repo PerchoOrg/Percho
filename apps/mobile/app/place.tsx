@@ -12,8 +12,9 @@
  * A pushed page, so back is the way out and nothing is remembered: the app
  * always opens on the feed.
  *
- * Since phase742 it also opens on a `list` — what the Search tab's finder
- * found, from the tile tapped (`primeList` in `lib/feed/place-deck.ts`).
+ * Since phase742 it also opens on a `list` — the places a screen lists, from
+ * the one tapped, which is how every place outside the feed opens
+ * (`lib/place/open-card.ts`).
  */
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";

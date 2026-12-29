@@ -44,6 +44,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { Alert } from "../../lib/lang/alert";
+import { openPlace } from "../../lib/place/open-card";
 import {
 	type RequestWhere,
 	requestCommunity,
@@ -159,7 +160,7 @@ export function EmptySearchActions({
 								style={[styles.cand, on && styles.candOn]}
 								onPress={() =>
 									c.slug
-										? router.push(`/community/${c.slug}`)
+										? void openPlace([], `/community/${c.slug}`, "search")
 										: onPick(on ? null : c.id)
 								}
 								accessibilityRole="button"

@@ -90,8 +90,13 @@ import {
 	PicksSheet,
 } from "../../components/feed/QuestionSheets";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { useBuried } from "../../hooks/use-buried";
 import { useCfScores } from "../../hooks/use-cf-scores";
-import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
+import {
+	askPlaceCard,
+	primePlacePool,
+	useFeedPool,
+} from "../../hooks/use-feed-pool";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
@@ -126,12 +131,12 @@ import {
 	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
-	listStart,
 	narrowPool,
 	placeButtonLabel,
 	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
+	placeList,
 	placeWithin,
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
@@ -183,6 +188,7 @@ import {
 } from "../../lib/listings-in-app";
 import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
+import { openPlace as openPlaceCard } from "../../lib/place/open-card";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -451,8 +457,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const place = focus?.kind === "list" ? undefined : focus;
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
+	const buried = useBuried(inPlace);
 	/** The bar a place's page draws under itself: a buyer's, or an agent's. */
 	const barTabs = useBarTabs();
+	/** The tab a list is on; an agent's bar has people on its Agent tab. */
+	const listTab = (id: string) => {
+		const { tab } = placeList(id);
+		return barTabs.tabs.some((t) => t.key === tab) ? tab : "agent";
+	};
 
 	const stage = useFunnelStore((s) => s.stage);
 	const stageHydrated = useFunnelStore((s) => s.hydrated);
@@ -754,34 +766,37 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 *
 	 * A neighbourhood's own deck is its homes and nothing else (phase783), and
 	 * it opens on a pool that holds the neighbourhood before its homes are
-	 * read — so there, ready means the homes are in.
+	 * read — so there, ready means the homes are in. A list brings its own
+	 * cards.
 	 */
 	const poolReady =
-		place?.kind === "community"
+		focus?.kind === "list" ||
+		(place?.kind === "community"
 			? pool.listings.length > 0
 			: pool.listings.length + pool.communities.length + pool.geoUnits.length >
-				0;
+				0);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `samplerPoolSize` (DEV-only), `poolReady` and `scope?.unitId` are recompose TRIGGERS, not values this effect reads directly (it reads `poolRef`). Biome sees no read and calls them unnecessary; without `poolReady` the production deck composes once from the still-empty pool and stays blank forever.
 	useEffect(() => {
 		if (!hydrated) return;
 		const s = useFeedSession.getState();
 		// A place's own deck is its cards in order — nothing for the composer
-		// to ration, and nothing to loop.
+		// to ration, and nothing to loop. A list's likewise, seen or not: the
+		// buyer chose where in it to start, and pages both ways from there.
 		if (focus) {
 			setDeck(
-				placeDeck(
-					place
-						? placePool(dealPool(), place, testHomesRef.current)
-						: dealPool(),
-					focus.kind,
-					swipeHistory(),
-				),
+				focus.kind === "list"
+					? placeList(focus.id).cards
+					: placeDeck(
+							placePool(dealPool(), focus, testHomesRef.current),
+							focus.kind,
+							swipeHistory(),
+						),
 			);
 			setComposedPoolReady(poolReady);
 			setEngineExhausted(true);
-			// A search's result opens on the tile that was tapped.
-			setActiveIndex(focus.kind === "list" ? listStart() : 0);
+			// A list opens on the one that was tapped.
+			setActiveIndex(focus.kind === "list" ? placeList(focus.id).start : 0);
 			return;
 		}
 		/**
@@ -880,10 +895,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const s = useFeedSession.getState();
 		const current = deckRef.current;
 		if (focus) {
+			// A list is dealt whole.
+			if (focus.kind === "list") return;
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
 			const more = placeDeck(
-				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
+				placePool(dealPool(), focus, testHomesRef.current),
 				focus.kind,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
@@ -907,7 +924,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		setDeck((d) => [...d, ...result.cards]);
 
 		setEngineExhausted(result.exhausted);
-	}, [stage, focus, place, dealPool]);
+	}, [stage, focus, dealPool]);
 
 	/**
 	 * A shared link opened the app here (phase337, owner: "跳转到app的explore页面
@@ -918,9 +935,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * The param is consumed and cleared, so coming back to the tab does not
 	 * put the card on top again. The card comes from the pool — the same card
 	 * a swipe would reach — so while the pool has not loaded it, more pages
-	 * are fetched; if the whole pool is in and it is not there (a community
-	 * with no film, say), its page opens instead, so the link never lands on
-	 * nothing.
+	 * are fetched; if the whole pool is in and it is not there, the server is
+	 * asked for it by name (`askPlaceCard`: a film put on show since the app
+	 * opened). With no card there either (a community with no film, say), its
+	 * page opens instead, so the link never lands on nothing.
 	 */
 	const { shared } = useLocalSearchParams<{ shared?: string }>();
 	const [pendingShare, setPendingShare] = useState<SharedRef | null>(null);
@@ -963,12 +981,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			fetchMore();
 			return;
 		}
-		setPendingShare(null);
-		router.push(
-			pendingShare.kind === "community"
-				? `/community/${pendingShare.slug}`
-				: `/city/${pendingShare.slug}`,
-		);
+		let live = true;
+		void askPlaceCard(pendingShare).then((asked) => {
+			if (!live) return;
+			setPendingShare(null);
+			if (asked) setDeck((d) => putOnTop(d, activeIndex, asked));
+			else router.push(`/${pendingShare.kind}/${pendingShare.slug}`);
+		});
+		return () => {
+			live = false;
+		};
 	}, [pendingShare, deck.length, pool, exhausted, fetchMore, activeIndex]);
 
 	// The front card's and the next card's Explore pages, and the page after
@@ -2345,7 +2367,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					 * end has not been reached — between a failed request's retries
 					 * too, where it used to leave the card's place blank (phase844).
 					 */}
-					{(deck.length === 0 && !showExhausted) || sharing ? (
+					{(deck.length === 0 && !showExhausted) || sharing || buried ? (
 						<View style={styles.cardContainer}>
 							<CardSkeleton />
 						</View>
@@ -2354,7 +2376,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							<ExhaustedCard
 								headline={
 									focus.kind === "list"
-										? "That’s the end of what you found"
+										? placeList(focus.id).tab === "search"
+											? "That’s the end of what you found"
+											: "That’s all of them for now"
 										: `That’s all of ${focus.name || "this place"} for now`
 								}
 								onBack={backOrFeed}
@@ -2431,8 +2455,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				<TabBar
 					tabs={barTabs.tabs}
 					badges={barTabs.badges}
-					// A search's result is still Search.
-					activeKey={focus?.kind === "list" ? "search" : "feed"}
+					// A list's deck is still the tab the list is on.
+					activeKey={focus?.kind === "list" ? listTab(focus.id) : "feed"}
 					onSelect={leaveToTab}
 				/>
 			)}
@@ -2464,7 +2488,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								onPress={() => {
 									setMore(null);
 									emitGesture("explore_tap", more.card);
-									router.push(`/community/${more.card.communityId}`);
+									void openPlaceCard(
+										[],
+										`/community/${more.card.communityId}`,
+										"feed",
+									);
 								}}
 							/>
 						)}
