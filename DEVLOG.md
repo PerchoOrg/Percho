@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:21 UTC — phase1448: demo — the buttons stay, the phone lays the subtitles to its own width (`/demos/film-subtitles-v13`); the subtitle's face on a phone is the system's, not New York
+
+**Objective**: the owner, off v12, with a capture of Flowery Branch: 「按钮下面不留空 字幕右边就是按钮 能不能根据手机实际宽度动态调整呢？你看看我这手机上显示的空白太多了」. v12's raised buttons are out.
+
+**Found** in his capture (1284 × 2778, a 428 pt phone):
+- **New York never draws.** `fonts.display` falls back to the system face: "Older homes surround" is 159 pt there, 160 in SF semibold 15. `captions.py` measures with New York's table, which is wider, so every line is cut short of even the 246 it is given. Corrects phase1446's check "with New York loaded".
+- The card is the screen less 22 (`GUTTER` 11), not less 32 as phase1446 and `MAX_EM`'s note have it: 406 on his phone, so today's place for a line is 294 (256 at 390) and the lines are cut for 246.
+- A name is kept whole at the price of a half-empty line: "Older homes surround | Main Street" is one sentence that fits his phone's line.
+
+**Actions**: the demo, Flowery Branch first. The buttons where they are; a line runs to 8 pt short of the lowest one (75 from the card's edge, 88 today); rows are filled as text wraps, and only the change of screen is chosen with care, since a name broken over two rows on one screen is still read whole. In the system face, at the phone's own width.
+
+**Measured** (676 films, English, at 428): today 4.3 words, 1.7 s a screen, lines 60% full, 5% of sentences whole on a screen; one row 5.5, 2.2 s, 73%, 15%; two rows 9.3, 3.7 s, 73%, 75%. At 390, two rows: 8.4 words, 3.4 s, 62% whole. The share counts each sentence's last line, which is what is left over.
+
+**Checks**: headless Chrome at 1440, 390 and 428, every film, language and mode: no line over its room, none within 6 pt of a button, no page overflow.
+
+**Next steps**: one row or two is his. Then as phase1446's next steps, with these margins and the system face; whether `fonts.display` should be made to draw or be given up is a question of its own (it holds for every title and price).
+
 ## 2026-12-29 09:05 UTC — phase1446: demo — subtitles over the card's whole width, one line or two (`/demos/film-subtitles-v12`); why they stop halfway
 
 **Objective**: the owner: 「feed里的字幕要尽量占满一行的位置 之前修过但是感觉还是不行 文字总是到一半就停了 几个几个的蹦」, then 「出demo」.
