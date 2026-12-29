@@ -54,11 +54,19 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   // script (403), confirmed by search. Sammamish is Lake Washington's in its
   // north and Issaquah's in its south: the one with more schools in it.
   'bellevue, wa': 'https://bsd405.org/',
+  'edmonds, wa': 'https://www.edmonds.wednet.edu/',
   'issaquah, wa': 'https://www.isd411.org/',
   'kirkland, wa': 'https://www.lwsd.org/',
+  // Edmonds School District serves Lynnwood too (phase1464; the five new
+  // districts' sites are the state's own list's, ospi.k12.wa.us).
+  'lynnwood, wa': 'https://www.edmonds.wednet.edu/',
+  'mercer island, wa': 'https://www.mercerislandschools.org/',
   'redmond, wa': 'https://www.lwsd.org/',
+  'renton, wa': 'https://www.rentonschools.us/',
   'sammamish, wa': 'https://www.lwsd.org/',
   'seattle, wa': 'https://www.seattleschools.org/',
+  'shoreline, wa': 'https://www.shorelineschools.org/',
+  'woodinville, wa': 'https://www.nsd.org/',
   // Calhoun City Schools (phase1022.14).
   calhoun: 'https://www.calhounschools.org/',
   // City school systems of wave 3 (phase1022.12); both refuse a script (403),
