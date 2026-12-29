@@ -1,6 +1,6 @@
 import type { CityFilmChapter, CityFilmLine } from '@/lib/zod/city-profile';
 import { describe, expect, it } from 'vitest';
-import { bySection, chapterProblems, sectionOf } from './chapters';
+import { bySection, chapterProblems, sectionOf, sectionStretch, shortSections } from './chapters';
 
 const line = (chapter?: CityFilmChapter): CityFilmLine =>
   ({
@@ -84,5 +84,75 @@ describe('sections', () => {
       { bucket: 'dining' },
       {},
     ]);
+  });
+});
+
+describe('shortSections', () => {
+  const part = (chapter: CityFilmChapter, seconds: number) => ({ chapter, seconds });
+
+  it('passes a film whose sections each take 15% or more', () => {
+    expect(
+      shortSections([
+        part('overview', 10),
+        part('signature', 15),
+        part('schools', 18),
+        part('homes', 17),
+        part('commute', 17),
+        part('outdoor', 12),
+        part('events', 11),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('names a section too short to carry its name, and what it needs', () => {
+    const problems = shortSections([
+      part('overview', 42),
+      part('schools', 17),
+      part('homes', 10),
+      part('commute', 9),
+      part('outdoor', 35),
+    ]);
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain('the "Homes" section runs 10s, 9% of the film');
+    expect(problems[0]).toContain('about 17s here');
+    expect(problems[1]).toContain('"Commute"');
+  });
+});
+
+describe('sectionStretch (phase1022.3)', () => {
+  it("holds a section a second short of 15% instead of refusing it — Flowery Branch's Schools", () => {
+    const parts = [
+      { chapter: 'overview', seconds: 30 },
+      { chapter: 'homes', seconds: 20 },
+      { chapter: 'schools', seconds: 16 },
+      { chapter: 'commute', seconds: 20 },
+      { chapter: 'outdoor', seconds: 24 },
+    ];
+    const got = sectionStretch(parts);
+    expect([...got.keys()]).toEqual(['schools']);
+    const d = got.get('schools') ?? 0;
+    expect(d).toBe(1);
+    expect((16 + d) / (110 + d)).toBeGreaterThanOrEqual(0.15);
+  });
+  it('brings two short sections there together (phase1300)', () => {
+    const parts = [
+      { chapter: 'overview', seconds: 24 },
+      { chapter: 'schools', seconds: 15 },
+      { chapter: 'homes', seconds: 21 },
+      { chapter: 'commute', seconds: 15.5 },
+      { chapter: 'outdoor', seconds: 34 },
+    ];
+    const got = sectionStretch(parts);
+    const held = parts.map((p) => ({ ...p, seconds: p.seconds + (got.get(p.chapter) ?? 0) }));
+    expect([...got.keys()]).toEqual(['schools', 'commute']);
+    expect(shortSections(held)).toEqual([]);
+  });
+  it('goes three seconds toward it for a section far short, and no further (phase1437)', () => {
+    expect([
+      ...sectionStretch([
+        { chapter: 'overview', seconds: 80 },
+        { chapter: 'schools', seconds: 8 },
+      ]),
+    ]).toEqual([['schools', 3]]);
   });
 });

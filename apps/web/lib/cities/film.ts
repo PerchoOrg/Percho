@@ -23,6 +23,7 @@
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { WORDS_PER_SECOND } from '@/lib/poi/tour-orchestrator/pace';
 import type { CityFilmCallout, CityFilmLine, CityProfile } from '@/lib/zod/city-profile';
+import { MIN_SECTION_SHARE, sectionOf, sectionStretch, shortSections } from './chapters';
 import { type DrawnCard, oneCardALine } from './held-cards';
 
 /** What the cut needs to know about one of the city's photos. */
@@ -99,6 +100,8 @@ const LINE_AIR_S = 0.6;
 const SEEDANCE_S = 4;
 /** Owner 2026-11-17: "总体不要超过三个就好". */
 export const MAX_SEEDANCE_SHOTS = 3;
+/** The longest a picture is held to bring its section to its share: the picture changes every 3 to 5 seconds. */
+const HOLD_MAX_S = 5;
 /** Shorter than this and a clip is two crossfades with nothing between them. */
 const MIN_SHOT_S = 2.5;
 
@@ -391,10 +394,67 @@ export function buildCityFilm(input: {
     );
   }
 
-  // No section is held longer to fill a share of the film (phase1436): the 15%
-  // was room for its name on the card's bar, which the card has not drawn since
-  // phase1410, and it held one photograph of a school for nine seconds. Owner
-  // 2026-12-28: 「没有的话 那不要硬凑」.
+  // A section a few seconds short of its share holds its pictures a little
+  // longer (phase1022.3), half a second at a time and none past `HOLD_MAX_S`:
+  // each line's last picture first, which leaves the voice where it is. All of
+  // it went on that one picture until phase1437, and one photograph of
+  // Woodstock High stood for nine seconds.
+  if (problems.length === 0 && lines.every((l) => l.chapter)) {
+    const stretch = sectionStretch(
+      segments.map((s, i) => ({ chapter: lines[i]?.chapter, seconds: s.endS - s.startS })),
+    );
+    const held: string[] = [];
+    if (stretch.size > 0) {
+      for (const [key, seconds] of stretch) {
+        const own = segments.filter((_, i) => sectionOf(lines[i]?.chapter ?? '')?.key === key);
+        const ends = own.map((seg) => seg.endClip);
+        const rest = own.flatMap((seg) =>
+          Array.from({ length: seg.endClip - seg.startClip }, (_, k) => seg.startClip + k),
+        );
+        let left = seconds;
+        for (const clips of [ends, rest]) {
+          for (let gave = true; gave && left > 0; ) {
+            gave = false;
+            for (const c of clips) {
+              const shot = shots[c];
+              if (!shot || left <= 0 || shot.engine === 'seedance') continue;
+              if (shot.duration_s + 0.5 > HOLD_MAX_S) continue;
+              shot.duration_s += 0.5;
+              left -= 0.5;
+              gave = true;
+            }
+          }
+        }
+        if (left < seconds) held.push(`${key} ${seconds - left}s`);
+      }
+      // Re-time every line from its clips.
+      let t = 0;
+      for (const seg of segments) {
+        seg.startS = t;
+        for (let c = seg.startClip; c <= seg.endClip; c++) t += shots[c]?.duration_s ?? 0;
+        seg.endS = t;
+      }
+      at = t;
+      if (held.length > 0) {
+        warnings.push(
+          `held ${held.join(', ')} longer toward ${Math.round(MIN_SECTION_SHARE * 100)}% of the film`,
+        );
+      }
+    }
+  }
+
+  // A section still short of its share is said, not refused: the share was the
+  // room its name needed on the card's bar, and the card has drawn none since
+  // phase1410. Only for a film written in chapters throughout — an older script
+  // has no sections.
+  if (problems.length === 0 && lines.every((l) => l.chapter)) {
+    warnings.push(
+      ...shortSections(
+        segments.map((s, i) => ({ chapter: lines[i]?.chapter, seconds: s.endS - s.startS })),
+      ),
+    );
+  }
+
   const seconds = at - XFADE_S * Math.max(0, shots.length - 1);
   if (problems.length === 0 && (seconds < 60 || seconds > 120)) {
     warnings.push(`the film runs ${Math.round(seconds)}s — the owner asked for one to two minutes`);

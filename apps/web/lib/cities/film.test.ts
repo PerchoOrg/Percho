@@ -314,7 +314,7 @@ describe('buildCityFilm', () => {
     ]);
   });
 
-  it('holds no picture longer for a section that takes little of the film (phase1436)', () => {
+  it('says a section that is still short of its share, and cuts the film all the same', () => {
     const long = Array.from({ length: 60 }, () => 'word').join(' ');
     const film = buildCityFilm({
       profile: profileOf([
@@ -326,8 +326,28 @@ describe('buildCityFilm', () => {
       photos,
     });
     expect(film.problems).toEqual([]);
-    expect(film.warnings.join()).not.toMatch(/Schools|held/);
-    expect(film.shots[1]?.duration_s).toBeLessThan(4);
+    expect(film.warnings.join()).toMatch(/"Schools" section runs/);
+    expect(film.shots).toHaveLength(4);
+  });
+
+  it('brings a section toward its share over all its pictures, none held past five seconds (phase1437)', () => {
+    const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ');
+    const film = buildCityFilm({
+      profile: profileOf([
+        { say: words(30), chapter: 'overview', shots: [{ photo: 'aaaaaaaa' }] },
+        {
+          say: words(10),
+          chapter: 'schools',
+          shots: [{ photo: 'bbbbbbbb' }, { photo: 'cccccccc' }],
+        },
+        { say: words(30), chapter: 'homes', shots: [{ photo: 'eeeeeeee' }] },
+        { say: words(30), chapter: 'commute', shots: [{ photo: 'ffffffff' }] },
+      ]),
+      photos,
+    });
+    const schools = film.shots.filter((s) => s.bucket === 'schools').map((s) => s.duration_s);
+    expect(film.warnings.join()).toMatch(/held schools/);
+    expect(Math.max(...schools)).toBeLessThanOrEqual(5);
   });
 
   it("gives the signature chapter's shots the city's own name for it", () => {

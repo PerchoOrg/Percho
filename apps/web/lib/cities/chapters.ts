@@ -60,6 +60,93 @@ export const AREA_FILM_SECTIONS = [
 /** An area film's chapters, in the order it tells them. */
 export const AREA_FILM_CHAPTERS = AREA_FILM_SECTIONS.map((s) => s.chapters[0]);
 
+/**
+ * What a section takes of the film, about (phase354).
+ *
+ * The card draws the sections as a timeline: a dot where one hands over to the
+ * next and each section's name under its own stretch (owner 2026-11-18: "把字放
+ * 到对应的区间下面 … 确定一个区间最少时长 不完全均匀可以接受 但是某个太短不好看").
+ * A name needs room: 15% of the narrowest card (343 pt) is 51 pt, which the
+ * longest name, "Commute", fits at a point under full size. Below that the
+ * names collide — Alpharetta's Homes was 9% and Commute 8%.
+ *
+ * The card has drawn no sections since phase1410. The share stays for what it
+ * does to the film (owner 2026-12-28, when phase1436 had taken it out: 「这条规则
+ * 一定程度上平衡了几个部分 打下一个好的基础 不要删 … 不强求这个 可以上下浮动」): a
+ * mark to aim at. A section short of it is given more good pictures first
+ * (`fillStills`), then held a little longer with none past `HOLD_MAX_S`, and
+ * what is still short stays so, a note.
+ */
+export const MIN_SECTION_SHARE = 0.15;
+
+/**
+ * The sections that take less of the film than a section may, a line each.
+ * `parts` is the film in order: each line's chapter and how long it runs.
+ */
+export function shortSections(
+  parts: ReadonlyArray<{ chapter: string | undefined; seconds: number }>,
+): string[] {
+  const total = parts.reduce((a, p) => a + p.seconds, 0);
+  if (total <= 0) return [];
+  const bySection = new Map<string, number>();
+  for (const part of parts) {
+    const section = part.chapter ? sectionOf(part.chapter) : null;
+    if (section) bySection.set(section.label, (bySection.get(section.label) ?? 0) + part.seconds);
+  }
+  const need = Math.ceil(total * MIN_SECTION_SHARE);
+  return [...bySection]
+    .filter(([, seconds]) => seconds / total < MIN_SECTION_SHARE)
+    .map(
+      ([label, seconds]) =>
+        `the "${label}" section runs ${Math.round(seconds)}s, ${Math.round((seconds / total) * 100)}% of the film, under ${Math.round(MIN_SECTION_SHARE * 100)}% (about ${need}s here)`,
+    );
+}
+
+/** The most a short section's pictures are held past its voice, all of them together. */
+export const MAX_SECTION_STRETCH_S = 3;
+
+/**
+ * Seconds to add to each section short of `MIN_SECTION_SHARE`, as far as
+ * `MAX_SECTION_STRETCH_S` goes toward it (phase1022.3). Flowery Branch's
+ * Schools, rewritten after the owner took out its only Cherokee Bluff photo,
+ * ran 16 s where the floor was 17 and the plan refused the film for a second
+ * (owner 2026-12-11: 「永远不要退稿」). Its photos are held that much longer
+ * instead — a pause, not a refusal. Rounded up to half a second. PURE.
+ */
+export function sectionStretch(
+  parts: ReadonlyArray<{ chapter: string | undefined; seconds: number }>,
+): Map<string, number> {
+  const total = parts.reduce((a, p) => a + p.seconds, 0);
+  const bySection = new Map<string, number>();
+  for (const part of parts) {
+    const section = part.chapter ? sectionOf(part.chapter) : null;
+    if (section) bySection.set(section.key, (bySection.get(section.key) ?? 0) + part.seconds);
+  }
+  const out = new Map<string, number>();
+  if (total <= 0) return out;
+  // Seconds given to one section make the film longer and another's share
+  // smaller (phase1300: Schools and Commute both short), so it is worked out
+  // again until nothing changes.
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (const [key, seconds] of bySection) {
+      const others = [...out].reduce((a, [k, d]) => (k === key ? a : a + d), 0);
+      const film = total + others;
+      if (seconds / film >= MIN_SECTION_SHARE) continue;
+      // (s + d) / (T + d) ≥ share  ⇔  d ≥ (share·T − s) / (1 − share)
+      const d = Math.min(
+        MAX_SECTION_STRETCH_S,
+        Math.ceil(((MIN_SECTION_SHARE * film - seconds) / (1 - MIN_SECTION_SHARE)) * 2 - 1e-9) / 2,
+      );
+      if (d > (out.get(key) ?? 0)) {
+        out.set(key, d);
+        changed = true;
+      }
+    }
+  }
+  return out;
+}
+
 /** A part of a city's film, or of a metro area's: its section's key. */
 export type FilmPart = (typeof CITY_FILM_SECTIONS | typeof AREA_FILM_SECTIONS)[number]['key'];
 
