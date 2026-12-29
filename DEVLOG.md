@@ -29,6 +29,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:16 UTC — phase1438: Greater Atlanta's board, written and planned the new way — v9 on /review
+
+**Actions**: `pnpm tour greater-atlanta-ga --area --run e2aef11e… --steps script,plan` → re-telling run `856ab9fd`, board `7f731a3a` v9 in review. 14 lines, 29 photographs of 26 places, 113 s, 15 figures (the note fires at one over fourteen; not refused). It opens on Midtown's skyline from Piedmont Park's terrace (1,701 of its own pixels across), then the Beltline; 26 of 29 photographs are 700 pixels or more across once upright, 3 are soft — Lakeside Preserve (324), Waverly Village (480), Virginia-Highland (432), homes whose places have no larger picture. The pair of figures in line one and the two tax rates are a two-row list card; every other card is the figure card as it was.
+
+**Next steps**: the owner's pass or send-back on /review; a pass renders it off air. Greater Seattle waits on his word. The trial run `05cf39bf` and its cut `ab104c98` (phase1433's demo) are still there, dated off air.
+
 ## 2026-12-29 07:13 UTC — phase1438: an area film is EXPLAINED, on facts, with ten to fourteen figures; its photographs are sharp where a place has sharp ones (`area.script` v6, `area.film.rules` v4)
 
 **Objective**: the owner on the demo cut of phase1433 (Codex's telling B, place marks, two figures): 「屏幕style不要变」, 「整体感觉照片质量还是不够好 尤其是头几个」, 「旁白矫枉过正 facts和数字过于少了」, and 「不要demo 出review board给我看」. So: the telling he chose, with its facts and figures back; the figure card as it was; better pictures; a board, not a sample. Layers: LINES and PICTURES — a new board and his pass. Greater Atlanta only (「先不做Seattle」).
