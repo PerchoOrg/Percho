@@ -33,6 +33,9 @@
  *   pnpm tour greater-atlanta-ga --area --run <id> --steps script --keep-lines
  *                      # an area's script kept as written, only its opening photograph chosen
  *                      # again by the rule (phase1413); then `--steps plan` for its board
+ *   pnpm tour greater-atlanta-ga --area --run <id> --steps script,plan,generate,assemble --keep-photos --off-air
+ *                      # an area's film told again over the photographs it has, in their order
+ *                      # (phase1429): new lines and their cards, no new picture and no new board
  *   pnpm tour greater-atlanta-ga --area --steps film
  *                      # an AREA's film (phase1262; its own tables and `--area` since
  *                      # phase1303; `pnpm area:seed` / `area:add` make its row): research
@@ -801,7 +804,10 @@ async function main() {
         {
           const draft = flagValue(process.argv.slice(2), 'draft');
           result = area
-            ? await runAreaScript(sb, run, { keepLines: process.argv.includes('--keep-lines') })
+            ? await runAreaScript(sb, run, {
+                keepLines: process.argv.includes('--keep-lines'),
+                keepPhotos: process.argv.includes('--keep-photos'),
+              })
             : city
               ? await runCityScript(
                   sb,

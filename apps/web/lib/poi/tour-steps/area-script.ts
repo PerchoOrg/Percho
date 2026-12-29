@@ -79,6 +79,8 @@ export const PLACE_PICTURES = 3;
 /** A film runs to here and no further — under two minutes: a line of its longest chapter is left out past it. */
 const MAX_FILM_S = 120;
 const ATTEMPTS = 2;
+/** What a film says in numbers (owner 2026-12-29: 「太多数字了 像是罗列facts的感觉」). */
+const MAX_FIGURES = 10;
 
 /** A fact of the area's page as the writer is given it, under the chapter its group belongs to. */
 export interface AreaPageFact {
@@ -436,16 +438,17 @@ ${AREA_FILM_CHAPTERS.map(
 THE FILM
 - Five chapters, in this order, each told together: ${sections}.
 - Fourteen lines: five for "where" — it is the question they came with — three for "living", and two for each of the other chapters.
-- Unhurried. The film runs about 1 minute 50 seconds and is 175 to 190 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words, with no more figures in it than it has photographs.
+- Unhurried. The film runs about 1 minute 50 seconds and is 175 to 190 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words.
+- It is a film, not a table. The whole film says TEN figures at most, counting each number said. A line says one figure, or two that are heard as one thing — a pair set against each other (the area and its core city), the two ends of a range ("from about $230,000 to $740,000"). Never three; never a run of places each with its own number ("$230,000 in East Point, $260,000 in Stone Mountain, $370,000 in Lawrenceville"): that is heard as a list read out, and the area's page has the list. Where FACTS has a figure for each of several places, say how far they spread, name where the low end and the high end lie, and tell what the difference is like. At least four lines say no figure at all.
 - Each chapter's first sentence makes sense to someone who jumped straight to that chapter.
 
 WHAT EACH CHAPTER TELLS
 The viewer asked these questions. Answer each from FACTS, one thing at a time: a line that hurries through three facts is heard as none.
-- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Lines four and five, the public schools, where FACTS has them: line four, how they are run — how many districts, by county or by city, which cities run their own. Line five, the two or three districts whose figure is the highest, each with the part of the area it serves, and the state's figure beside them: the figures alone, never "best", "top" or "strong", and never a district whose figure is under the state's. If FACTS has no schools, two more lines on the parts.
-- budget: what a home costs at three levels — the lower, the middle, the upper — each with the two or three cities that sit there.
-- commute: line one, the work — how many jobs the area holds, its largest industry, and the two largest employers with how many each employs. Line two, getting to it — where the job centres are, what rail reaches and what it does not, and how people get to work (the share driving alone, the average trip).
-- costs: the income tax and the sales tax in one line; what a typical owner pays in property tax, county by county, in the other.
-- living: lines one and two, the year's weather. One for the summer and the winter: how many days reach 90°F and how warm the nights stay, the snow, the rain. One for what the averages do not say, from FACTS: the damp, the pollen, the smoke, the cloudy days, how early it is dark in December, the storms. Line three, where weekends go, naming three places.
+- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Lines four and five, the public schools, where FACTS has them: line four, how they are run — how many districts, by county or by city, which cities run their own. Line five, the two or three districts whose figure is the highest, each named with the part of the area it serves, and ONE figure for them all — the highest of them, or how far they stand over the state's — never a figure a district: never "best", "top" or "strong", and never a district whose figure is under the state's. If FACTS has no schools, two more lines on the parts.
+- budget: line one, how far the typical home's price spreads across the area — its low end and its high end, and where each lies. Line two, the middle: the one figure most of the area sits near, the cities there, and what kind of home that is (from their photographs: a street of houses, townhomes, towers of condos).
+- commute: line one, the work — its largest industry and its two largest employers by name, with one figure: how many jobs the area holds. Line two, getting to it — where the job centres are, what rail reaches and what it does not, with one figure: the average trip, or the share who drive alone.
+- costs: the income tax and the sales tax in one line; in the other, what a typical owner pays in property tax a year — the range across its counties, naming the lowest and the highest.
+- living: lines one and two, the year's weather. One for the summer and the winter, with one figure — how many days reach 90°F — and the rest in words: the nights, the snow, the rain. One for what the averages do not say, from FACTS: the damp, the pollen, the smoke, the cloudy days, how early it is dark in December, the storms. Line three, where weekends go, naming three places.
 
 HOW IT IS SAID
 - For the ear. A long number is said short — "6.5 million people", "530,000", never "6,482,182". Money is rounded as people say it — "about $270,000", "around $460,000", never "$268,494" — and a card prints it the same way ("$270K"). A rate, a count of minutes or of days is said as the fact has it, as digits ("4.99 percent", "32 minutes").
@@ -468,7 +471,7 @@ THE PHOTOGRAPHS
 - The number in brackets is how good a picture it is, 1 the best. Of two that fit a line, take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 
 CARDS
-- What the voice says, the screen prints: EVERY figure a line says gets a card on the photograph that is on screen as it is said — each price with its city, each drive, each rate, each count of days. One card a photograph.
+- What the voice says, the screen prints: every figure a line says gets a card on the photograph that is on screen as it is said. One card a photograph. The two ends of a range are ONE card: {"type":"stat","big":"$230K–$740K","label":"typical home · East Point to Brookhaven","source":"Zillow, 2026","said":"$230,000"}.
 - A card is a figure. A line that says none — a part of the area, a weekend — has no card.
 - The film draws a line's cards as one block, a row a figure. Cards of one line that measure the same thing end in the same words ("Marietta · typical home", "Alpharetta · typical home"): the block says them once.
 - A figure's card is {"type":"stat","big":"$460K","label":"Marietta · typical home","source":"Zillow, 2026","said":"$460,000"}: "big" at most 12 characters, "label" the city or the thing first, "said" the exact words of the line that say it.
@@ -490,6 +493,51 @@ ${offered}
 
 Answer with only this JSON:
 {"lines":[{"chapter":"where","say":"…","shots":[{"photo":"1a2b3c4d"},{"photo":"…","callout":{"type":"stat","big":"…","label":"…","source":"…","said":"…"}}]}]}`;
+}
+
+/**
+ * What the writer is told when a film is TOLD AGAIN (phase1429): its
+ * photographs were looked at and passed, so they stay — the same ones, in the
+ * same order, under the same lines — and only what is said over them is
+ * written anew. PURE.
+ */
+export function keptPhotographs(
+  lines: readonly DraftLine[],
+  byShort: ReadonlyMap<string, PoolPhoto>,
+): string {
+  const rows = lines.map((line, i) => {
+    const shots = (line.shots ?? []).map((s) => {
+      const p = byShort.get(short(s.photo ?? ''));
+      return `${short(s.photo ?? '')}${p ? ` (${p.place})` : ''}`;
+    });
+    return `${i + 1}. [${line.chapter ?? ''}] ${shots.join(' · ')}`;
+  });
+  return `
+
+THE PHOTOGRAPHS ARE ALREADY CHOSEN
+This film has been made once, and its photographs were looked at and passed. They stay: the same ${lines.length} lines, each over the photographs it has here, in this order. Write every line anew FOR ITS PHOTOGRAPHS — the cities and places a line names are the ones its photographs show, by what PLACES says of each — and give each line back with exactly these photographs. What is said of choosing photographs above does not apply.
+${rows.join('\n')}`;
+}
+
+/** A line told again over the photographs it had: the writer's words and cards, the film's own pictures. PURE. */
+export function overKeptPhotographs(
+  written: readonly DraftLine[],
+  kept: readonly DraftLine[],
+): DraftLine[] | null {
+  if (written.length !== kept.length) return null;
+  return kept.map((was, i) => {
+    const now = written[i] as DraftLine;
+    const cards = (now.shots ?? []).flatMap((s) => (s.callout ? [s.callout] : []));
+    return {
+      ...now,
+      chapter: was.chapter,
+      // The cards ride on the line's photographs; `cardsInOrder` puts each where its words fall.
+      shots: (was.shots ?? []).map(({ callout: _was, ...shot }, j) => ({
+        ...shot,
+        ...(cards[j] ? { callout: cards[j] } : {}),
+      })),
+    } as DraftLine;
+  });
 }
 
 /**
@@ -584,8 +632,12 @@ export async function runAreaScript(
    * `keepLines`: the script the run holds is kept as written — every line, its
    * pictures and their cards — and only its opening is chosen again by the
    * rule as it stands now (`reopened`). The writer is not called.
+   *
+   * `keepPhotos`: the film is told again over the photographs it has — the
+   * same ones in the same order under the same lines (`keptPhotographs`); the
+   * writer writes what is said and its cards, and chooses no picture.
    */
-  opts: { keepLines?: boolean } = {},
+  opts: { keepLines?: boolean; keepPhotos?: boolean } = {},
 ) {
   if (run.scope.kind !== 'area') {
     return { error: 'not_supported', message: "This script is an area film's step." };
@@ -625,7 +677,8 @@ export async function runAreaScript(
       message: `${offered.length} usable photo(s) of ${places.length} place(s) in ${area.name} — too few for a film of pictures (${MIN_POOL} at least). Run photos and tag first.`,
     };
   }
-  const byShort = new Map(offered.map((p) => [short(p.id), p]));
+  // Every usable photograph by its short id: one a kept film shows may not be the one its scene offers now.
+  const byShort = new Map([...pool, ...offered].map((p) => [short(p.id), p]));
   const filmPhotos: FilmPhoto[] = pool.map((p) => ({
     id: p.id,
     poiId: p.poiId,
@@ -641,10 +694,11 @@ export async function runAreaScript(
   const page = areaPageFacts(await readFactsOf(sb as never, 'area', run.entity_id));
   const prompt = areaScriptPrompt({ area: area.name, state, research, places, page });
 
-  const kept = opts.keepLines
-    ? (run.step_results.script as { film?: { lines?: DraftLine[] } } | undefined)?.film?.lines
-    : undefined;
-  if (opts.keepLines && !kept?.length) {
+  const held = (run.step_results.script as { film?: { lines?: DraftLine[] } } | undefined)?.film
+    ?.lines;
+  const kept = opts.keepLines ? held : undefined;
+  const pictures = opts.keepPhotos ? held : undefined;
+  if ((opts.keepLines || opts.keepPhotos) && !held?.length) {
     return { error: 'no_script', message: 'This run holds no script to keep: run script first.' };
   }
 
@@ -661,7 +715,7 @@ export async function runAreaScript(
       let text: string;
       try {
         text = (
-          await runCodex(prompt, {
+          await runCodex(pictures ? prompt + keptPhotographs(pictures, byShort) : prompt, {
             model: RESEARCH_CODEX_MODEL,
             search: false,
             label: `script ${run.entity_id}`,
@@ -677,15 +731,25 @@ export async function runAreaScript(
         callError = 'the answer held no lines';
         continue;
       }
-      // No more than two pictures of one place under a line, as in a city's film.
-      const settled = settleAreaLines(
-        twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
-        byShort,
-      );
-      // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
-      // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
-      lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
-      notes = [...settled.notes];
+      if (pictures) {
+        const over = overKeptPhotographs(draft.lines, pictures);
+        if (!over) {
+          callError = `the answer held ${draft.lines.length} lines for the film's ${pictures.length}`;
+          continue;
+        }
+        lines = cardsInOrder(over);
+        notes = [];
+      } else {
+        // No more than two pictures of one place under a line, as in a city's film.
+        const settled = settleAreaLines(
+          twoAPlace(draft.lines, (photo) => byShort.get(photo)?.poiId),
+          byShort,
+        );
+        // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
+        // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
+        lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
+        notes = [...settled.notes];
+      }
     }
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {
@@ -722,6 +786,13 @@ export async function runAreaScript(
     }
     const data = profile.data;
     const cut = buildCityFilm({ profile: data, photos: filmPhotos });
+    // A temperature a count is of ("days reach 90°F") is its measure, not a figure.
+    const figures = lines.reduce(
+      (n, l) => n + (l.say?.match(/\d[\d,.]*\b(?!\s?°)/g)?.length ?? 0),
+      0,
+    );
+    if (figures > MAX_FIGURES)
+      notes.push(`${figures} figures said — a film says ${MAX_FIGURES} at most`);
     notes.push(
       ...cut.problems,
       ...unknownFigures(lines, [

@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:56 UTC — phase1429: an area film says ten figures at most, never a run of places each with its number (`area.script` v5); a film can be told again over the photographs it has (`--keep-photos`)
+
+**Objective**: the owner on `/demos/area-figures-v1`: the lines' direction and density 「可以」; the card 「如果一句没有三个数字 卡片感觉不用变」 — the card stays as it is drawn, none of the three drawings is built. Layer: LINES (the script's prompt). The two films are told again over the same photographs: no picture changes, no new board.
+
+**Actions**:
+- `area-script.ts`, the prompt: "It is a film, not a table" — ten figures at most; a line says one figure, or two heard as one thing (a pair set against each other, the two ends of a range, which are ONE card: `$230K–$740K`); never three, never a place a number; at least four lines with none. Budget is the spread and then the middle; property tax its range across the counties; the highest districts share one figure; the work and the summer one figure each. `area.script` v5 (`f1ec502`).
+- `keepPhotos` (`pnpm tour <area> --area --run <id> --steps script,plan,generate,assemble --keep-photos --off-air`): the writer is given the prompt and, after it, each line's photographs in order with the place each shows (`keptPhotographs`), and writes every line FOR its photographs. Whatever comes back, the film's pictures and chapters are its own (`overKeptPhotographs`); a draft of another count of lines is asked again. `area.film.rules` v3 gets a `same` row: a film made new is planned as before.
+- A note, never a refusal, when more than ten figures are said; a temperature a count is of ("days reach 90°F") is not counted.
+
+**Tried first, nothing written** (both areas, over their own photographs): 14 lines each, 189 and 192 words; Greater Seattle 9 figures, Greater Atlanta 10; every line names what its photographs show. The property tax that differed in phase1427's trial was that trial's own — it read an older research file; from the run's research it is the film's $3,300–$4,500.
+
+**Other levels**: a city's film is not touched; its prompt asks for figures its own way.
+
+**What is left of phase1424**: a line now holds two figures at most, so the list card is a pair at most (the area and its core city; two taxes). It stays in the code for those.
+
+**Next steps**: the two films told again by the command above, off air; links to the owner.
+
 ## 2026-12-29 00:45 UTC — phase1428: demo — the sentence under a place, before and now, for the 61 places that have none (`/demos/place-sentences-v1`); why Woodstock's plan and Kennesaw's board stopped; nothing changed
 
 **Objective**: owner 2026-12-28: 「用最新的规则做city好像卡住了 查查原因」, then of Kennesaw's page check 「是regression吗」, 「修之前给我看之前好的 和现在"坏的"对比」, 「给我看网页上review的那种对比 我不知道这个问题是不是一个真的问题」.
