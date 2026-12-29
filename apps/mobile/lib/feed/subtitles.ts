@@ -125,6 +125,14 @@ export function subtitleEm(text: string): number {
 }
 
 /**
+ * How far a line may run over its room (phase1466): `adjustsFontSizeToFit` draws
+ * it at 14.3 pt, not 15, sooner than send a word that nearly fits to the next.
+ * A sentence's last line goes to 13.9, so that no word is left alone.
+ */
+const LINE_OVER = 1.05;
+const LAST_LINE_OVER = 1.08;
+
+/**
  * The lines as wide as this phone has room for (phase1451; owner, 2026-12-29:
  * 「能不能根据手机实际宽度动态调整呢」). The worker cuts them for the narrowest
  * card; here a sentence's are joined and filled again, its remainder last.
@@ -146,8 +154,12 @@ export function laidSubtitles(
 		sentences[sentences.length - 1]?.push([from, to, punctuated ?? text]);
 	}
 	return sentences.flatMap((sentence) =>
-		fillLines(sentence, subtitleEm, maxEm, words === english).map(
-			([from, to, text]) => ({ from, to, text }),
-		),
+		fillLines(
+			sentence,
+			subtitleEm,
+			maxEm * LINE_OVER,
+			words === english,
+			maxEm * LAST_LINE_OVER,
+		).map(([from, to, text]) => ({ from, to, text })),
 	);
 }
