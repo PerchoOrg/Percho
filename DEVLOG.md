@@ -43,6 +43,15 @@ rotation, not on the way in.
 **Issues**: the Mac's disk was full from about 13:15 to 13:29 UTC, no command could start; it came back by itself (12 GB), nothing was deleted and no step was lost.
 
 **Next steps**: Redmond, Sammamish, Issaquah, a board each; the owner's pass of the three.
+## 2026-12-29 13:21 UTC — phase1460.1: the eight hand-written cities are boards on /review, told from their Facts; the Mac's disk is full
+
+**Actions**: Johns Creek v1, Alpharetta v1, Cumming v3, Duluth v3, Buford v5, Peachtree Corners v4, Sugar Hill v1 and Suwanee v2, each researched again for its places and written from its Facts (6 to 8 lines a film). No failure. 24 to 34 photographs a film, nearly nine in ten not in the film on show; every section 14% or more; every home value over a neighbourhood. About $12 in all. The city rows are as they were (`profile` compared with the copy taken before).
+
+**Issue**: one picture of a lake, from the county's tourism page (exploregwinnett.org/things-to-do), had been filed as the own view of four cities (Suwanee, Peachtree Corners, Duluth, Buford) and stood in two of these films. Swapped for pictures from each city's own page, and the four copies refused. The other pictures two cities' films share are of a school both send pupils to: right as they are.
+
+**The disk**: 171 MB free of 460 GB at 13:20 UTC; a shell command failed on it. This session's own scratch deleted (286 MB). What is large, left for the owner: `~/Library/Caches/percho-share-cuts` 25 GB (made again when missing), `.claude/worktrees` 62 GB (93 of them). A render needs room: the eight are best passed after some is made.
+
+**Next steps**: his pass of the eight; his word on the disk. No new city films.
 
 ## 2026-12-29 12:02 UTC — phase1462: six more cities around Seattle, on the owner's word; Bellevue's board on /review; homes and schools found by the pipeline outside Georgia
 
