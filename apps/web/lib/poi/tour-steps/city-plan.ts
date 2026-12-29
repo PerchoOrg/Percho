@@ -232,6 +232,15 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   const verdictRows = await readCityVerdictRows(sb, run.entity_id, run.scope);
   const verdictOf = (r: PhotoRow) => cityVerdict(r, verdictRows.get(r.id));
 
+  // An area's film shows no people and nothing taken too near (`area-picture.ts`): what its
+  // pool will not offer is not put in a refused photograph's place either, and one the script
+  // holds from before the rule gives way like a refused one.
+  const notAnAreas = new Map<string, string>();
+  if (run.scope.kind === 'area') {
+    for (const p of await readCityPhotoPool(sb, run.entity_id, city.name, {}, run.scope))
+      if (!p.usable && p.why && /an area’s film/.test(p.why)) notAnAreas.set(p.id, p.why);
+  }
+
   const photos: FilmPhoto[] = rows.map((r) => ({
     id: r.id,
     poiId: r.poi_id,
@@ -242,7 +251,7 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     seedanceReady: seedanceReady.has(r.id),
     rejected: (() => {
       const v = verdictOf(r);
-      if (v.status !== 'rejected') return undefined;
+      if (v.status !== 'rejected') return notAnAreas.get(r.id);
       return `${v.everywhere ? 'rejected everywhere' : 'rejected for this city'}${v.reason ? ` (${v.reason})` : ''}`;
     })(),
   }));

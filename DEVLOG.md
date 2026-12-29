@@ -40,6 +40,17 @@ rotation, not on the way in.
 **Checks**: headless Chrome at 1440, 390 and 428: no line over its room, none at a button, no page overflow.
 
 **Next steps**: his yes on the commas, then the app as phase1448 has it, one row.
+## 2026-12-29 09:25 UTC — phase1449: an area's picture rules are held at its pool — a refused photograph is never replaced by one with people (`area.film.rules` v8)
+
+**Objective**: the owner on Greater Atlanta's board, passed as v16 and cut: 「最后一张照片还是有人 其他不错」.
+
+**What happened**: board v14 ended on Ponce City Market's front (a pedestrian in it, which its description did not say). He sent it back; the Mac's re-plan put another of the place in its stead — the food hall's corridor, full of people — because `hasPeople` and `tooNear` (phase1441, 1445) stood only where the WRITER is offered photographs. The steps that put a photograph in a refused one's place read the pool's `usable`, which knew nothing of them.
+
+**Resolution**: `lib/cities/area-picture.ts` (new) holds both rules, and `readCityPhotoPool` applies them when the scope is an area: such a photograph is unusable, with its reason. So the writer's list, `refilled`, `swapMarked` and — through `FilmPhoto.rejected` in `city-plan.ts` — `swapRejectedPhotos` all obey. `hasPeople` also takes the Curator's reading where a photograph has one: people in front (not in the middle distance — he passed Krog Street Market's entrance, read so). `tooNear` gains a display case. `area-script.ts` keeps only `showsAChain` of its own.
+
+**Checked on the passed plan**: of its 28 photographs the rule refuses one, the last. Ponce City Market has no photograph left that an area may show (every other is a room, a case of pastries or has people), so the last line plays over the Beltline alone.
+
+**Other levels**: a city's and a community's pools are untouched (`scope.kind === 'area'`).
 
 ## 2026-12-29 09:21 UTC — phase1448: demo — the buttons stay, the phone lays the subtitles to its own width (`/demos/film-subtitles-v13`); the subtitle's face on a phone is the system's, not New York
 

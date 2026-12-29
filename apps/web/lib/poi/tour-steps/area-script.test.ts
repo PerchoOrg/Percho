@@ -1,3 +1,4 @@
+import { hasPeople, tooNear } from '@/lib/cities/area-picture';
 import type { AreaPlace } from '@/lib/cities/area-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { describe, expect, it } from 'vitest';
@@ -9,14 +10,12 @@ import {
   areaScriptPlaces,
   areaScriptPrompt,
   cardsInOrder,
-  hasPeople,
   keptPhotographs,
   openOnAView,
   overKeptPhotographs,
   reopened,
   settleAreaLines,
   showsDwellings,
-  tooNear,
 } from './area-script';
 import { strongOf, unhurried } from './city-script';
 
@@ -630,5 +629,14 @@ describe('an area film shows no people (phase1445)', () => {
       'A dirt trail leading through lush trees toward a calm, wide river.',
     ])
       expect(hasPeople(d)).toBe(false);
+  });
+
+  it('takes the Curator’s reading once a photograph has one: people in front', () => {
+    const quiet = 'Exterior view of Ponce City Market brick building under a clear sky';
+    expect(hasPeople(quiet, { people_prominence: 'foreground' })).toBe(true);
+    // Further off in a wide view is not people in the picture.
+    expect(hasPeople(quiet, { people_prominence: 'midground' })).toBe(false);
+    expect(hasPeople(quiet, { people_prominence: 'background' })).toBe(false);
+    expect(tooNear('The interior corridor of Ponce City Market food hall')).toBe(true);
   });
 });

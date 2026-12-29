@@ -23,6 +23,7 @@ import {
 } from '@/lib/poi/tour-steps/shots';
 import type { Json } from '@/lib/supabase/database.types';
 import { readAllPages } from '@/lib/supabase/paginate';
+import { notAnAreasPicture } from './area-picture';
 import { cityVerdict } from './photo-verdict';
 import { readCityVerdictRows } from './photo-verdict-store';
 
@@ -347,29 +348,32 @@ export async function readCityPhotoPool(
             ? 'the tagger found it unusable'
             : isEditorialReject(tags)
               ? 'food, an interior or a close-up — not a place'
-              : // A photo the tagger judged as a picture has had its people
-                // judged too — a picture OF a person is unusable there; the
-                // place in use is not (phase1066, owner 2026-12-19: the same
-                // rule for city films, 「要」).
-                !judgedAsPicture(tags) &&
-                  (showsPeople(r.curator_tags, tags) || describesPeople(tags.description)) &&
-                  !streetWithPassersBy(tags.description, r.curator_tags)
-                ? 'people in the picture'
-                : describesNoPlace(tags.description)
-                  ? 'traffic, a gas station or a sign — not a place'
-                  : // What a community's film drops as not the place — a
-                    // close-up, a place seen through a net, another school's
-                    // photo — is not a city's place either (phase1069.3:
-                    // Etowah High's field through netting, which the owner
-                    // had refused on Eagle Watch, came back in Woodstock's).
-                    // Not its sign rule: a landmark's entrance is a city's
-                    // to show, and `describesNoPlace` already has the rest.
-                    (notThePlace(tags.description, link?.pois?.display_name ?? '') ??
-                    (!fillsTheFrame(r.width_px, r.height_px)
-                      ? 'too small to fill the frame'
-                      : overlaidWords(tags.description, r.enhanced_meta)
-                        ? 'words laid over the picture'
-                        : undefined));
+              : // An area's film is stricter than a city's (`area-picture.ts`).
+                scope.kind === 'area' && notAnAreasPicture(tags.description, r.curator_tags)
+                ? (notAnAreasPicture(tags.description, r.curator_tags) as string)
+                : // A photo the tagger judged as a picture has had its people
+                  // judged too — a picture OF a person is unusable there; the
+                  // place in use is not (phase1066, owner 2026-12-19: the same
+                  // rule for city films, 「要」).
+                  !judgedAsPicture(tags) &&
+                    (showsPeople(r.curator_tags, tags) || describesPeople(tags.description)) &&
+                    !streetWithPassersBy(tags.description, r.curator_tags)
+                  ? 'people in the picture'
+                  : describesNoPlace(tags.description)
+                    ? 'traffic, a gas station or a sign — not a place'
+                    : // What a community's film drops as not the place — a
+                      // close-up, a place seen through a net, another school's
+                      // photo — is not a city's place either (phase1069.3:
+                      // Etowah High's field through netting, which the owner
+                      // had refused on Eagle Watch, came back in Woodstock's).
+                      // Not its sign rule: a landmark's entrance is a city's
+                      // to show, and `describesNoPlace` already has the rest.
+                      (notThePlace(tags.description, link?.pois?.display_name ?? '') ??
+                      (!fillsTheFrame(r.width_px, r.height_px)
+                        ? 'too small to fill the frame'
+                        : overlaidWords(tags.description, r.enhanced_meta)
+                          ? 'words laid over the picture'
+                          : undefined));
     return {
       id: r.id,
       poiId: r.poi_id,
