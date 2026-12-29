@@ -59,12 +59,20 @@ const DEVELOPMENT_SEARCHES = [
  * What a buyer calls the development a map place is, or null for one that is
  * none: a builder's or an agent's office, a building of flats to rent, a
  * shelter or an association that houses people in need (Seattle's search
- * answered with two villages of tiny homes and Plymouth Housing). The
+ * answered with two villages of tiny homes and Plymouth Housing), a home for
+ * the old (all four of Mercer Island's answers were: the map files most of
+ * them under `health`, and they call themselves "… Living"). The
  * builder goes from the name ("Arborstone by Tri Pointe Homes", "KB Home Camas
  * Ridge"): on the card it read as an advertisement. PURE.
  */
-export function developmentName(name: string, primaryType: string | null | undefined) {
+export function developmentName(
+  name: string,
+  primaryType: string | null | undefined,
+  types: readonly string[] = [],
+) {
   if (/apartment|lodging|hotel|store|restaurant|agency|storage|school/.test(primaryType ?? ''))
+    return null;
+  if (types.includes('health') || /\b(living|senior|retirement|memory care)\b/i.test(name))
     return null;
   const plain = name
     .replace(/\s+(by|from)\s+.+$/i, '')
@@ -74,7 +82,7 @@ export function developmentName(name: string, primaryType: string | null | undef
     .trim();
   if (
     !plain ||
-    /\b(apartments?|realty|real estate|realtors?|propert(y|ies)|management|mortgage|construction|contractors?|builders?|remodeling|rentals?|storage|senior living|assisted living|mobile home|rv|tiny homes?|shelter|supportive|affordable|transitional|mission|housing authority)\b/i.test(
+    /\b(apartments?|realty|real estate|realtors?|propert(y|ies)|management|mortgage|construction|contractors?|builders?|remodeling|rentals?|storage|mobile home|rv|tiny homes?|shelter|supportive|affordable|transitional|mission|housing authority)\b/i.test(
       plain,
     ) ||
     /\b(homes?|housing|communities|group|inc|llc|company)\.?$/i.test(plain)
@@ -201,7 +209,7 @@ async function developmentsOnTheMap(
       radiusMeters: 10_000,
     });
     for (const place of places) {
-      const name = developmentName(place.displayName?.text ?? '', place.primaryType);
+      const name = developmentName(place.displayName?.text ?? '', place.primaryType, place.types);
       const at = place.location;
       if (!name || !at || found.has(place.id)) continue;
       if ((place.photos?.length ?? 0) < DEVELOPMENT_LEAST) continue;
