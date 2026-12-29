@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 01:39 UTC — phase1432: the owner on the two retold area films: 「不是很好 你再让codex设计设计」 — Codex's diagnosis and two designs (`/demos/area-film-design-v1`)
+
+**Objective**: he did not say which part. Codex was given everything (his words at each turn, both films' lines and cards as cut, Greater Atlanta's photographs line by line, how the card is drawn) and asked to diagnose first, then design the telling twice and the screen twice, each telling as a full Atlanta narration over the same photographs. Brief and answer: `~/.config/percho/session-notes/area-card-2026-12-28/design/codex-design-prompt.txt`, `codex-design.md`. Nothing written; no film touched.
+
+**What it says**: fewer figures did not change the TELLING — with the numbers out, the lines are a list of place names ("from … through … to …" is still a table row read aloud); the photographs show life and the narration reports (employment by industry) or describes what the picture already shows; forty seconds pass before anything is felt, and the film opens on a statistic. Two tellings: A "a week in Atlanta" (second person, no statistic at all, a few short phrases on screen), B "how Atlanta fits together" (a local explaining it: the Perimeter, downtowns of their own, why a job's address decides the search; two prices only, as one comparison). Two screens: a rare short phrase set in the picture; or a light place-and-direction mark, with the film's one price comparison arriving whole, once. Its pick: B with the place mark. Also: both cuts run over length (130 s, 122 s for a 110 s film).
+
+**Next steps**: the owner's choice. Either telling is a new `area.script` version and a new on-screen element in the worker; tried on the two areas with nothing written before any cut.
+
 ## 2026-12-29 01:37 UTC — phase1431: a new film's own photographs are waited for, it is begun with three at least, and where it sits is told without its address; the first five new communities told again
 
 **Objective**: owner, on my review of the first five new boards: of "Your address says X, but you're in Y" in four of five, 「修」; of a school past seven miles that no picture shows going unnamed, 「不是个问题吗 7英里已经很远了」 (left as it is); of a floor on a community's own pictures, 「3张」. Part: the board and the lines; layer: pictures and lines.
