@@ -31,7 +31,11 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import { KIND_WORD, type PlaceLines } from "../../lib/place/lines";
+import {
+	KIND_WORD,
+	type PlaceKind,
+	type PlaceLines,
+} from "../../lib/place/lines";
 import { colors, radii } from "../../theme/tokens";
 import { PlaceRow } from "../PlaceRow";
 import { Tick } from "../agent/picks/flow-ui";
@@ -41,7 +45,7 @@ export interface MapRailCard {
 	/** Its page's route — also what identifies it to the map's tap resolver. */
 	path: string;
 	/** Leads the second line; left out where every card is a community. */
-	kind?: "community" | "listing";
+	kind?: PlaceKind;
 	lines: PlaceLines;
 	thumbUrl?: string;
 	mlsNumber?: string;

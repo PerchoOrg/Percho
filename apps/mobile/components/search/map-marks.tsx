@@ -5,7 +5,7 @@
  * (phase1132; owner, 2026-12-21: 「和search一致 显示名字 不要显示价格」), so the
  * two are the same drawing at the same zoom.
  */
-import { Image, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 import { type LatLng, Marker } from "react-native-maps";
 import type { PlaceCluster } from "../../lib/search/map-places";
 import { colors } from "../../theme/tokens";
@@ -59,9 +59,11 @@ export function withAlpha(hex: string, alpha: number): string {
  */
 const COMMUNITY_PAD = 36;
 const COMMUNITY_LABEL_H = 30;
+const COMMUNITY_LABEL_W = 108;
 const COMMUNITY_LABEL_GAP = -1;
 const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
 const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
+const NAME_ANCHOR = { x: 0.5, y: 0.5 };
 
 /** A community is its own FACE — the cover photo in a green ring (owner,
  *  2026-09-13: "Use hero pic for communities, same circle size or little
@@ -108,7 +110,16 @@ export function CommunityMark({
 			zIndex={active ? 3 : picked ? 2 : 1}
 			onPress={onPress}
 		>
-			<View style={markStyles.markWrap} accessibilityLabel={name}>
+			{/* Not collapsable: a view that draws nothing is dropped, and Apple
+			    Maps sizes a mark by the first view left. That was the 26pt dot,
+			    41pt into its column: every photograph stood 41pt right of its
+			    place and 5 below, and a tap on it was measured from there
+			    (phase1468; seen on the owner's phone 2026-11-28). */}
+			<View
+				collapsable={false}
+				style={markStyles.communityBox}
+				accessibilityLabel={name}
+			>
 				{/* The pad is the real tap target — transparent, finger-sized. */}
 				<View style={markStyles.markPad}>
 					<View
@@ -135,7 +146,7 @@ export function CommunityMark({
 				{/* The label slot is ALWAYS in the layout so the mark sits at the
 				    same offset whether or not its words are shown — they come and
 				    go with zoom, and the marks must not hop when they do. */}
-				<View style={markStyles.markLabelBox}>
+				<View style={[markStyles.markLabelBox, markStyles.communityLabelBox]}>
 					{labelled ? (
 						// Two lines, not one: "Medlock Bridge Village" is a real
 						// community name and no single line at a sane map width
@@ -181,6 +192,48 @@ export function CountMark({
 	);
 }
 
+/**
+ * A city's name, or a metro area's, that opens (phase1468). Owner, 2026-12-29:
+ * 「点放大后击不了城市或者都会区」. A tap brings its card up, as a community's
+ * mark does. On a label of its own, where a name that is only geography is grey
+ * type: it says it can be tapped, and it lies over communities' photographs,
+ * which bare type cannot be read on.
+ */
+export function PlaceNameMark({
+	coordinate,
+	name,
+	active,
+	onPress,
+}: {
+	coordinate: LatLng;
+	name: string;
+	/** Its card is the one up on the rail. */
+	active: boolean;
+	onPress: () => void;
+}) {
+	return (
+		<Marker
+			// Not tracked, so a change of drawing is a new mark.
+			key={active ? "on" : "off"}
+			coordinate={coordinate}
+			// The middle, on Android too: taps are measured from it (`offName`).
+			anchor={NAME_ANCHOR}
+			zIndex={active ? 3 : 2}
+			tracksViewChanges={false}
+			onPress={onPress}
+		>
+			<View style={[markStyles.openLabel, active && markStyles.openLabelOn]}>
+				<Text
+					style={[markStyles.openName, active && markStyles.openNameOn]}
+					numberOfLines={1}
+				>
+					{name}
+				</Text>
+			</View>
+		</Marker>
+	);
+}
+
 export const markStyles = StyleSheet.create({
 	// ── Mini marks: community photo dots & home price chips ───────────────────
 	// The owner's pick after seeing tiles and teardrops on the phone
@@ -194,6 +247,22 @@ export const markStyles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	// An iPhone's community mark is its pad alone, the dot's middle on the
+	// place, and its name hangs below: a frame as wide as the name would take
+	// its neighbours' taps. Android draws a mark as a picture of its whole box,
+	// so there it is the column that `COMMUNITY_ANCHOR` places.
+	communityBox:
+		Platform.OS === "ios"
+			? { width: COMMUNITY_PAD, height: COMMUNITY_PAD }
+			: { alignItems: "center" },
+	communityLabelBox:
+		Platform.OS === "ios"
+			? {
+					position: "absolute",
+					top: COMMUNITY_PAD,
+					left: (COMMUNITY_PAD - COMMUNITY_LABEL_W) / 2,
+				}
+			: {},
 	// Reserved whether or not the words are drawn — see note in the marker.
 	// TWO lines' worth, reserved whether one is used or none: the marker has
 	// no `anchor`, so iOS centres this whole column on the coordinate and a
@@ -204,7 +273,7 @@ export const markStyles = StyleSheet.create({
 	// truncation (owner, 2026-09-14: "a lot of truncated").
 	markLabelBox: {
 		height: COMMUNITY_LABEL_H,
-		width: 108,
+		width: COMMUNITY_LABEL_W,
 		alignItems: "center",
 		marginTop: COMMUNITY_LABEL_GAP,
 	},
@@ -264,23 +333,40 @@ export const markStyles = StyleSheet.create({
 		textShadowRadius: 3,
 	},
 	placeMark: { alignItems: "center" },
+	// 22 since phase1468; it was 28 (owner, 2026-12-29: 「感觉那个绿色的点…
+	// 有点大」). The reach of a tap is `clusterAt`'s, not the dot's.
 	placeDot: {
-		minWidth: 28,
-		height: 28,
-		paddingHorizontal: 7,
-		borderRadius: 14,
+		minWidth: 22,
+		height: 22,
+		paddingHorizontal: 5,
+		borderRadius: 11,
 		backgroundColor: colors.accent,
-		borderWidth: 2,
+		borderWidth: 1.5,
 		borderColor: colors.surface,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	placeCount: {
 		...textStyles.caption,
-		fontSize: 13,
+		fontSize: 12,
 		fontWeight: "700",
+		letterSpacing: 0,
 		color: colors.surface,
 	},
+	// Its size is what `offName` measures a tap by.
+	openLabel: {
+		height: 22,
+		paddingHorizontal: 7,
+		borderRadius: 11,
+		borderWidth: 1,
+		borderColor: colors.pos,
+		backgroundColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	openLabelOn: { borderColor: colors.ink },
+	openName: { ...textStyles.caption, fontWeight: "700", color: colors.pos },
+	openNameOn: { color: colors.ink },
 	placeName: {
 		...textStyles.caption,
 		marginTop: 2,
