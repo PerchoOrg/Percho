@@ -132,7 +132,7 @@ const ALL_STEPS = [
   'fingerprint',
   // A city film's profile and script, written by the pipeline (phase843):
   // census figures and checked research, then the film's lines and their
-  // photos. City only; a city whose profile was written by hand keeps it.
+  // photos. City only; a profile written by hand keeps its page, and only its film is told again.
   'profile',
   'script',
   // More figure cards on a film already written, its lines and photos kept
